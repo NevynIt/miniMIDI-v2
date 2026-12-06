@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="458" viewBox="0 0 1000 458" role="img" aria-labelledby="title desc">
+  <title id="title">Typed firmware connectors on the Base</title>
+  <desc id="desc">Local and remote surfaces submit typed edits to core zero and render acknowledged snapshots. Musical events enter the router on core zero. It sends timed events to the synth and DSP on core one, which writes PCM blocks to the Audio board.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L8 4 0 8Z" fill="#406074"/>
+    </marker>
+    <style>
+      text {font-family: "Segoe UI", Arial, sans-serif; fill:#152f42}
+      .heading {font-size:30px;font-weight:700}
+      .tag {font-size:15px;font-weight:700;letter-spacing:1px;fill:#396177}
+      .name {font-size:22px;font-weight:700}
+      .detail {font-size:17px;fill:#345369}
+      .edge {font-size:16px;font-weight:600;fill:#294d63}
+      .link {fill:none;stroke:#406074;stroke-width:2.5;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="998" height="456" rx="26" fill="#f3f7fa" stroke="#d4e0e8" stroke-width="2"/>
+  <text x="35" y="54" class="heading">How a surface connects to the Base</text>
+
+  <rect x="35" y="99" width="252" height="133" rx="14" fill="#e5eef5"/>
+  <text x="53" y="129" class="tag">SURFACE STATE</text>
+  <text x="53" y="162" class="name">Panel · APC · Web</text>
+  <text x="53" y="192" class="detail">Page, focus and LED frame</text>
+
+  <rect x="35" y="262" width="252" height="118" rx="14" fill="#e5eef5"/>
+  <text x="53" y="292" class="tag">MUSICAL INPUT</text>
+  <text x="53" y="324" class="name">Piano · pedals</text>
+  <text x="53" y="352" class="detail">Also APC or Web keybed</text>
+
+  <rect x="451" y="99" width="513" height="281" rx="16" fill="#ffffff" stroke="#bfd3df" stroke-width="2"/>
+  <text x="470" y="130" class="tag">BASE · AUTHORITATIVE MUSICAL STATE</text>
+  <rect x="470" y="151" width="201" height="206" rx="11" fill="#dff1ed"/>
+  <text x="487" y="181" class="tag">CORE 0</text>
+  <text x="487" y="211" class="name">Session + router</text>
+  <text x="487" y="242" class="detail">Route edits, patch,</text>
+  <text x="487" y="265" class="detail">transport and routing</text>
+  <text x="487" y="327" class="detail">Routes MIDI to peers</text>
+
+  <rect x="774" y="151" width="172" height="206" rx="11" fill="#f5ebd8"/>
+  <text x="790" y="181" class="tag" style="fill:#765521">CORE 1</text>
+  <text x="790" y="211" class="name">Synth + DSP</text>
+  <text x="790" y="242" class="detail">Voices, filters</text>
+  <text x="790" y="265" class="detail">and audio blocks</text>
+
+  <path class="link" d="M287 172H469"/>
+  <text x="369" y="160" class="edge" text-anchor="middle">Typed edit</text>
+  <path class="link" d="M470 213H289"/>
+  <text x="369" y="201" class="edge" text-anchor="middle">State snapshot</text>
+  <path class="link" d="M287 312H469"/>
+  <text x="369" y="300" class="edge" text-anchor="middle">MIDI event</text>
+  <path class="link" d="M672 303H773"/>
+  <text x="722" y="265" class="edge" text-anchor="middle">Timed</text>
+  <text x="722" y="285" class="edge" text-anchor="middle">events</text>
+
+  <path class="link" d="M857 357V401"/>
+  <rect x="729" y="402" width="235" height="35" rx="9" fill="#ede5d7"/>
+  <text x="846" y="426" class="edge" text-anchor="middle">PCM → Audio → sound</text>
+  <text x="35" y="421" class="detail">One contract directory. Each arrow connects named peers.</text>
+</svg>

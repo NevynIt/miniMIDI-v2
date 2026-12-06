@@ -4,13 +4,13 @@ The [board index](../README.md#board-projects) covers the KiCad projects under `
 
 ## Fabrication and assembly
 
-The Gerber and drill ZIPs are prototype references. The current editable layouts include [assembly markings](../hardware/ASSEMBLY_MARKINGS.md) added after the ZIPs were exported. Regenerate plots from the editable board when the current silkscreen is needed. Compact Base remains an engineering design with an editable project.
+The Gerber and drill ZIPs are prototype references. The A2 Two-slot Base ZIP covers the dual-face layout and both silkscreen faces. Compare other archived exports with the current editable layouts for [assembly markings](../hardware/ASSEMBLY_MARKINGS.md). Compact Base remains an engineering design with an editable project.
 
-The standard minimum plated drill is 0.30 mm. Keep the Four-slot Base outline intact at 280 × 50 mm for fabrication. Its 140 and 210 mm markings are guides for separately validated user cuts. The two-slot variant has its own finished 140 × 50 mm outline. Compact Base and the stack modules have 69.8 × 50 mm outlines. The 70 mm bay pitch gives adjacent modules a nominal 0.2 mm PCB-edge gap.
+The standard minimum plated drill is 0.30 mm. Keep the Four-slot Base outline intact at 280 × 50 mm for fabrication. Its 140 and 210 mm markings are guides for separately validated user cuts. The Two-slot Base has a finished 140 × 50 mm outline and two bays per face. Compact Base and the stack modules have 69.8 × 50 mm outlines. The 70 mm bay pitch gives adjacent modules a nominal 0.2 mm PCB-edge gap.
 
 | Board | Gerbers and drills | Assembly and interfaces |
 | --- | --- | --- |
-| Two-slot Base | [ZIP](../hardware/base-two-slot/fabrication/Base_A1_2Slot_Gerbers.zip) | [BOM](../hardware/base-two-slot/bom.csv), [placement](../hardware/base-two-slot/placement.csv) |
+| Two-slot Base | [A2 dual-face ZIP](../hardware/base-two-slot/fabrication/Base_A2_2Slot_Gerbers.zip) | [BOM](../hardware/base-two-slot/bom.csv), [placement](../hardware/base-two-slot/placement.csv), [bay layout](../hardware/base-two-slot/README.md#bay-layout-and-discovery) |
 | Four-slot Base | [ZIP](../hardware/base/fabrication/Base_A1_Gerbers.zip) | [BOM](../hardware/base/bom.csv), [placement](../hardware/base/placement.csv) |
 | Compact Base | Engineering design | [Design notes](../hardware/base-dual-face/README.md), [connector pinout](../hardware/base-dual-face/interface/connector_pinout.csv) |
 | Processing | [ZIP](../hardware/processing/fabrication/Processing_A3_Gerbers.zip) | [Top BOM](../hardware/processing/assembly/JLCPCB-top-BOM.csv), [top placement](../hardware/processing/assembly/JLCPCB-top-CPL.csv) |

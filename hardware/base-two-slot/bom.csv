@@ -110,3 +110,11 @@ R95,10k,Universal:R_0805_364d7,False,A1 active-high VBUS sense,
 R96,10k,Universal:R_0805_364d7,False,A1 active-high VBUS sense,
 J110,DEBUG 1x10 / DNP,Universal:Debug_1x10_P2_54,True,A1 design,Optional passive probe connector; no separate GPIOs
 J111,DEBUG 1x10 / DNP,Universal:Debug_1x10_P2_54,True,A1 design,Optional passive probe connector; no separate GPIOs
+J104,SLOT 3 A / 1x14 socket,Universal:Socket_1x14_11f39,False,New universal-interface design,Bottom-side through-hole socket. Install on the underside after top-side reflow.
+J105,SLOT 3 B / 1x14 socket,Universal:Socket_1x14_11f39,False,New universal-interface design,Bottom-side through-hole socket. Install on the underside after top-side reflow.
+R220,10k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised
+R221,10k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised
+J106,SLOT 4 A / 1x14 socket,Universal:Socket_1x14_11f39,False,New universal-interface design,Bottom-side through-hole socket. Install on the underside after top-side reflow.
+J107,SLOT 4 B / 1x14 socket,Universal:Socket_1x14_11f39,False,New universal-interface design,Bottom-side through-hole socket. Install on the underside after top-side reflow.
+R230,10k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised
+R231,10k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised

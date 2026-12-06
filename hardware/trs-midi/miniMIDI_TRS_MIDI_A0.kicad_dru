@@ -1,0 +1,10 @@
+(version 1)
+(rule "General hole to copper" (constraint hole_clearance (min 0.30mm)))
+(rule "Round NPTH locator hole to copper"
+ (condition "(A.Pad_Type == 'NPTH, mechanical' && A.Hole_Size_X == A.Hole_Size_Y) || (B.Pad_Type == 'NPTH, mechanical' && B.Hole_Size_X == B.Hole_Size_Y)")
+ (constraint hole_clearance (min 0.25mm)))
+(rule "Conventional through via annular width" (condition "A.Type == 'Via'")
+ (constraint annular_width (min 0.175mm)))
+(rule "USB top coupled geometry" (layer "F.Cu")
+ (condition "A.inDiffPair('USB_SERVICE')")
+ (constraint track_width (opt 0.218mm)) (constraint diff_pair_gap (opt 0.182mm)))

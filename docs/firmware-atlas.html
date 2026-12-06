@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>miniMIDI v2 · Firmware module atlas</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f5f6f7;
+    --white: #fff;
+    --ink: #172a3a;
+    --muted: #4a6374;
+    --stroke: #d7e1e7;
+    --control: #8d4a14;
+    --midi: #195fa3;
+    --audio: #6552a5;
+    --status: #167267;
+    --storage: #6a5429;
+    --hardware: #586976;
+  }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 system-ui, sans-serif }
+  button, a { touch-action: manipulation }
+  a { color: #155e85; text-underline-offset: .2em }
+  button { font: inherit }
+  :focus-visible { outline: 3px solid #1667a2; outline-offset: 3px }
+  .masthead { color: #f4f9fa; background: #102b3c; padding: 32px clamp(22px,5vw,70px) 25px }
+  .masthead p { margin: 0 0 8px; color: #b7d8df; font-size: .88rem; font-weight: 650 }
+  .masthead h1 { margin: 0; font-size: clamp(2.15rem, 5vw, 3.75rem); line-height: 1.07; letter-spacing: -.055em }
+  .topnav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 21px }
+  .topnav a { display: inline-block; color: #def1f3; font-weight: 650; padding: 6px 12px; border-radius: 6px; text-decoration: none }
+  .topnav a[aria-current] { color: #102b3c; background: #e4f2f1 }
+  main { max-width: 1620px; margin: 0 auto; padding: 27px clamp(16px,3vw,48px) 48px }
+  .workspace { display: grid; grid-template-columns: minmax(210px, 244px) minmax(0, 1fr); align-items: start; gap: 24px }
+  .scenario-nav { display: grid; align-content: start; gap: 5px }
+  .scenario-nav h2 { font-size: 1rem; margin: 0 0 5px }
+  .scenario-nav a { display: grid; grid-template-columns: 2rem 1fr; gap: 4px; padding: 7px 8px; text-decoration: none; color: var(--ink); border-radius: 6px; font-size: .86rem; line-height: 1.28 }
+  .scenario-nav a span:first-child { font-variant-numeric: tabular-nums; color: #4c6676 }
+  .scenario-nav a:hover, .scenario-nav a[aria-current] { background: #dfece9 }
+  .scenario-nav a[aria-current] { font-weight: 720; box-shadow: inset 3px 0 #197466 }
+  .mobile-nav { display: none }
+  .sequence-view { display: block }
+  .sequence-view .scenario-nav { display: none }
+  .sequence-view .mobile-nav { display: grid; width: min(100%, 530px); gap: 4px; font-size: .88rem; font-weight: 650; margin-bottom: 10px }
+  .sequence-view .mobile-nav select { padding: 5px 8px; border: 1px solid #aebfc8; border-radius: 6px; background: white; color: var(--ink); font: inherit }
+  .case, .overview { background: var(--white); border: 1px solid var(--stroke); border-radius: 13px; min-width: 0; padding: clamp(16px,2.4vw,32px) }
+  .case h2, .overview h2 { margin: 0; font-size: clamp(1.7rem,3.8vw,2.5rem); line-height: 1.13; letter-spacing: -.035em }
+  .case h3, .overview h3 { margin: 0; font-size: 1.2rem }
+  .case p, .overview p { margin: 8px 0 15px }
+  .case .placement { color: var(--muted); font-size: .87rem; margin: 0 0 9px; font-weight: 640 }
+  .switcher { display: flex; flex-wrap: wrap; gap: 6px; padding: 5px; background: #edf2f5; border-radius: 7px; width: fit-content; margin: 18px 0 16px }
+  .switcher a { padding: 6px 12px; border-radius: 5px; color: var(--ink); text-decoration: none; font-weight: 650; font-size: .9rem }
+  .switcher a[aria-current] { background: #173a50; color: white }
+  .caption, .legend { color: var(--muted); font-size: .9rem }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 15px; margin: 10px 0 15px }
+  .legend span { display: inline-flex; align-items: center; gap: 6px }
+  .legend i { width: 15px; height: 3px; border-radius: 2px; background: var(--edge) }
+  .module-chip { display: inline-block; color: #16374a; background: #e9f1f5; border: 1px solid #c9dbe5; border-radius: 6px; padding: 4px 8px; font-weight: 650; font-size: .84rem; text-decoration: none }
+  .module-chip:hover { background: #d4e9ef }
+  .actor { background: #f1f2f4; border-color: #dee2e6; color: #3b5060 }
+  .node-place { display: block; color: var(--muted); font-weight: 550; font-size: .7rem }
+  .wires { margin: 8px 0 14px; border-top: 1px solid var(--stroke) }
+  .wire-group { display: grid; grid-template-columns: minmax(105px,.8fr) minmax(0,3fr); gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--stroke) }
+  .wire-group > .module-chip { justify-self: start }
+  .wire-outputs { display: grid; gap: 5px }
+  .wire { display: grid; grid-template-columns: minmax(120px, 1.55fr) minmax(0,1fr); align-items: center; gap: 9px }
+  .wire > .module-chip { justify-self: start }
+  .wire-connector { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--edge); font-size: .81rem; font-weight: 680 }
+  .wire-connector span { overflow-wrap: anywhere }
+  .wire-connector .shaft { flex: 1 0 13px; min-width: 13px; height: 1.5px; background: currentColor; position: relative; margin-right: 4px }
+  .wire-connector .shaft::after { content: ""; position: absolute; right: 0; top: -3.1px; width: 7px; height: 7px; border-top: 1.5px solid; border-right: 1.5px solid; transform: rotate(45deg) }
+  .scroller { overflow-x: auto; overscroll-behavior-inline: contain; border: 1px solid var(--stroke); border-radius: 8px; margin: 0 0 10px }
+  .seq { display: block; font-family: system-ui, sans-serif }
+  .seq .lane { stroke: #b7c8d3; stroke-width: 1.1; stroke-dasharray: 4 4 }
+  .seq .lane-back { fill: #e9f1f5; stroke: #cadbe3 }
+  .seq .actor-back { fill: #f8efe2; stroke: #e4d3b9 }
+  .seq .app-back { fill: #e6f4ed; stroke: #bfded0 }
+  .seq .actor-bar { fill: #875725 }
+  .seq .lane-bar { fill: #285d7d }
+  .seq .app-bar { fill: #247761 }
+  .seq .lane-kind { fill: white; font-size: 8.5px; font-weight: 750; letter-spacing: .3px }
+  .seq text { fill: #172a3a; font-size: 13px }
+  .seq .seq-place { fill: #4a6374; font-size: 10px; font-weight: 650 }
+  .seq .seq-note { fill: #344c60; font-size: 12.5px }
+  .seq .seq-number { fill: #4f6578; font-size: 11px; font-weight: 700 }
+  .seq .seq-stage { fill: #254c60; font-size: 11px; font-weight: 750 }
+  .seq a:hover rect { fill: #d4e9ef }
+  .step-list { margin: 9px 0 16px }
+  .step-list li { padding: 3px 0 }
+  .phase-select { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; color: var(--muted); font-size: .88rem; margin-bottom: 12px }
+  .phase-select select { padding: 5px 8px; border: 1px solid #aebfc8; border-radius: 6px; background: white; color: var(--ink); font: inherit }
+  .case-footer { margin-top: 21px; padding: 12px 15px; border-radius: 7px; background: #edf5f2; border-left: 3px solid #1f7e71 }
+  .case-footer p { margin: 0 0 4px }
+  .sources { color: var(--muted); font-size: .9rem; margin-top: 13px }
+  .pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 16px; margin-top: 21px }
+  .flow { display: grid; gap: 6px; margin: 12px 0 23px }
+  .flow-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px }
+  .flow-row > strong { min-width: 105px; font-size: .9rem }
+  .flow-row .path-label { flex: 0 0 100%; color: #355467 }
+  .flow-row .flow-arrow { color: #4a6374; font-weight: 700 }
+  .directory { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 290px),1fr)); gap: 10px; margin-top: 12px }
+  .group { margin-top: 28px }
+  .module-card { padding: 14px; border: 1px solid var(--stroke); border-radius: 8px; background: #f7fafb }
+  .module-card:target, .module-card.selected { border-color: #277e75; background: #e9f4f1 }
+  .module-card h4 { margin: 0 0 4px; font-size: 1.05rem }
+  .module-card .meta { margin: 0; color: var(--muted); font-size: .8rem; overflow-wrap: anywhere }
+  .module-card dl { display: grid; grid-template-columns: 54px 1fr; gap: 4px 8px; margin: 9px 0 0; font-size: .86rem }
+  .module-card dt { color: #364f63; font-weight: 700 }
+  .module-card dd { margin: 0; overflow-wrap: anywhere }
+  .module-card .refs { font-size: .81rem; margin: 10px 0 0 }
+  .model-controls { display: flex; flex-wrap: wrap; gap: 12px 17px; margin: 14px 0 }
+  .model-controls label { display: grid; gap: 4px; font-size: .88rem; font-weight: 650 }
+  .model-controls select { padding: 6px 8px; border: 1px solid #aebfc8; border-radius: 6px; background: white; color: var(--ink); font: inherit }
+  .model-stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(144px,1fr)); gap: 7px; margin: 14px 0 17px }
+  .model-stats div { padding: 10px 12px; background: #eaf3f3; color: #23465d; border-radius: 6px; font-size: .84rem }
+  .model-stats strong { display: block; font-size: 1.35rem; color: var(--ink); font-variant-numeric: tabular-nums }
+  .model-table { width: 100%; border-collapse: collapse; font-size: .88rem }
+  .model-table td, .model-table th { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--stroke) }
+  .model-table .metric { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums }
+  .frame-table { border-spacing: 3px; table-layout: fixed; min-width: 650px; width: 100%; padding: 8px; font-size: .86rem }
+  .frame-table th { padding: 5px; font-variant-numeric: tabular-nums }
+  .frame-table td { border-radius: 5px; text-align: center; vertical-align: middle; padding: 8px 3px; background: #eaf0f3; font-weight: 650 }
+  .frame-table td small { display: block; font-size: .73rem; font-weight: 500 }
+  .frame-table .base { background: #dcedf6 }
+  .frame-table .processing { background: #e8e1f6 }
+  .frame-table .midiio { background: #daeee7 }
+  .frame-table .guard { background: #fbecd8 }
+  @media (max-width: 760px) {
+    .workspace { display: block }
+    .scenario-nav { display: none }
+    .mobile-nav { display: grid; margin: 0 0 10px; gap: 4px; font-weight: 650; font-size: .9rem }
+    select { width: 100%; padding: 7px; font: inherit; background: white; color: var(--ink); border-color: #7d94a3; border-radius: 6px }
+    .wire-group { grid-template-columns: minmax(74px,.68fr) minmax(0,1.9fr); gap: 7px }
+    .wire { grid-template-columns: minmax(64px,1fr) minmax(68px,1fr); gap: 6px }
+    .module-chip, .wire-connector { font-size: .74rem }
+  }
+  @media print {
+    body { background: white }
+    .masthead { padding: 0 0 15px; color: black; background: white }
+    .masthead p { color: #345 }
+    .topnav, .scenario-nav, .mobile-nav, .switcher, .pager { display: none }
+    main { padding: 0 }
+    .workspace { display: block }
+    .case, .overview { border: none; padding: 0 }
+    .scroller { overflow: visible }
+    .seq { max-width: 100%; height: auto }
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <p>miniMIDI v2 · Proposed interfaces</p>
+  <h1>Firmware module atlas</h1>
+  <nav class="topnav" aria-label="Atlas sections">
+    <a id="nav-cases" href="#apc-base">15 scenarios</a>
+    <a id="nav-modules" href="#modules">Module directory</a>
+    <a id="nav-tdm" href="#tdm">TDM frame</a>
+    <a id="nav-polling" href="#polling">Button polling</a>
+    <a href="firmware-research/README.md">Research papers ↗</a>
+  </nav>
+</header>
+<main id="atlas"></main>
+<noscript><p>This reference needs JavaScript to draw the module diagrams. See the <a href="firmware-research/06-contracts-and-agent-work.md">ownership research</a> for the text outline.</p></noscript>
+<script id="atlas-data">
+const groups = {
+  platform: "Boot, runtime and hardware binding",
+  midi: "Musical I/O and routing",
+  surfaces: "Control surfaces and feedback",
+  project: "Session, patches and storage",
+  musical: "Clock, sequencing and sound",
+  node: "Stack commissioning and TDM messages",
+  desktop: "Computer tools"
+};
+const kinds = {
+  midi: ["MIDI / gesture", "#195fa3"],
+  control: ["Control / request", "#8d4a14"],
+  status: ["Response / state", "#167267"],
+  audio: ["Audio / timed render", "#6552a5"],
+  storage: ["Package / storage", "#6a5429"],
+  hardware: ["Physical interface", "#586976"]
+};
+// ID, display name, owner group, placement, state owned, control, input, output.
+const modules = [
+  ["boot","Boot","platform","Base / Processing · startup","Startup state, safe outputs and recovery decision.",
+    "start(profile), requestRecovery(reason)",
+    "Reset cause, board profile, resource verdict, audio and codec readiness.",
+    "Starts Runtime; requests inventory and resources; authorizes Codec Config to unmute or leaves safe outputs."],
+  ["runtime","Runtime","platform","Base / Processing · cores 0 + 1","Service schedule, execution budgets and watchdog progress.",
+    "registerService(hook, budget), start(), requestStop()",
+    "Monotonic time, IRQ/DMA readiness, service and render heartbeats.",
+    "Calls registered service and render hooks within budgets; reports health to Boot; refreshes watchdog on progress."],
+  ["resource_plan","Resource Plan","platform","Base / Processing · startup","Resource allocation and collision checks per target.",
+    "allocate(profile, inventory, requestedInstances)",
+    "BoardProfile pin and controller tables, discovered hardware, endpoint demands.",
+    "Instance leases for GPIO, selected I²C devices, PIO/DMA and audio lanes; typed collision/capacity errors."],
+  ["stack_i2c","Stack I²C","platform","Base · service","Controller and mux selection, transaction ordering and recovery.",
+    "submit(selectedPath, transaction), resetBranch(path)",
+    "Path, I²C address, read/write span, deadline; physical IRQ as a service hint.",
+    "Completion, data or failure to Discovery, commissioning, Buttons, OLED and Codec Config."],
+  ["discovery","Discovery","platform","Base · service","Inventory keyed by branch, height and provisioned module identity.",
+    "scan(profile), readInventory()",
+    "Selected I²C probe/read results and module descriptor bytes.",
+    "Inventory with capability and health records for Boot and Resource Plan; absence or invalid descriptor status."],
+  ["usb_device","USB Device","midi","Base / Processing · computer-facing","Native USB descriptors, cables, receive/transmit queues and connection generation.",
+    "configure(descriptors), service(), sendMidi(endpoint, event)",
+    "USB MIDI packets from computer; normalized outgoing MIDI from Router.",
+    "Normalized MidiEvent and PortAttached/PortDetached to Router; USB MIDI packets to computer; CDC diagnostics on its own interface."],
+  ["usb_host","USB Host","midi","Two-slot Base / Four-slot Base / Processing · instrument-facing","PIO USB host state, device/cable mapping, queues and generations.",
+    "configure(qualifiedProfile), service(), sendMidi(endpoint, event)",
+    "Packets and attach/detach from USB instruments; outbound MidiEvent from Router.",
+    "Normalized MIDI and endpoint lifecycle to Router; encoded packets to APC, piano or synth."],
+  ["serial_midi","Serial MIDI","midi","TRS MIDI · firmware target","UART/PIO parser state, running status and transmit FIFO per serial port.",
+    "configure(uartLease), service(), sendMidi(endpoint, event)",
+    "Serial bytes from local optocouplers and UART/PIO; typed output events addressed to a local port.",
+    "Normalized input events with board and port identity to local TDM Packets; encoded bytes to local serial output drivers."],
+  ["cv_gate","CV and Gate I/O","midi","Eurorack CV and gate · firmware target","Per-channel calibration, gate edge state, output timing and safe defaults.",
+    "configure(channelProfile, calibration), schedulePitch(), scheduleGate(), safeOutputs()",
+    "ADC samples and gate/clock edges. Typed pitch, CV and gate requests from the local mapping.",
+    "Calibrated CV and timestamped edge events. Scheduled DAC, gate, clock and trigger outputs."],
+  ["midi_router","MIDI Router","midi","Base, optional Processing · service","Local port registry, owned routes, endpoint generations and note-release ledger.",
+    "bindPort(), setRoutes(), gateRoutes(), ingest(event)",
+    "Timestamped MIDI and port lifecycle from local adapters, TDM ingress and internal sources; edits from the owner Session.",
+    "Panel traffic to surfaces, addressed musical events to local/remote instruments and MIDI outputs, timed local voice events to Audio Graph; route results to its Session."],
+  ["midi_rules","MIDI Rules","midi","Base / Processing · service","Bounded transform state per route instance.",
+    "prepare(instructionList), reset(), transform(event)",
+    "MidiEvent and locally prepared instruction list from the active route.",
+    "Bounded list of transformed events to Router; may filter all results."],
+  ["apc_surface","APC Controller","surfaces","Base / Processing · service","APC model/map, local page and last rendered pad state.",
+    "configure(model, panelIn, feedbackOut), refresh()",
+    "Panel-cable MidiEvent from Router, accepted/rejected edits and SurfaceSnapshot from Session or its proxy.",
+    "Typed route and synth edits addressed to the owning Session. Panel feedback MIDI returns through the Router to the APC LEDs. Keybed MIDI enters the Router separately."],
+  ["web_surface","Web MIDI Surface","surfaces","Base · service","Published Note/CC surface map and binding to one logical panel port.",
+    "configure(panelEndpoints, mapping), resync()",
+    "Panel MIDI via Router; SurfaceSnapshot and edit results from Session.",
+    "Typed session intents; revision-linked feedback encoded into panel MIDI and sent through Router."],
+  ["buttons","Button Bank","surfaces","Base · service · per panel","Input sample history, debounce and held state per button bank.",
+    "configure(selectedDevice, keyMap, debounce), sample()",
+    "TCA9555 input registers through Stack I²C and an IRQ/service hint.",
+    "ButtonEdge(instance, key, time, pressed) to Panel Surface."],
+  ["panel_surface","Panel Surface","surfaces","Base · service · per panel","Page, focus and mapping for a physical UI instance.",
+    "configure(gestureMap, displays), refresh()",
+    "ButtonEdge from Button Bank and committed SurfaceSnapshot from Session.",
+    "Typed edits to Session; DisplayFrame to OLED or matrix view to Pixel Output."],
+  ["oled","OLED Output","surfaces","Base · service · per display","Pending framebuffer, dirty regions and bus progress.",
+    "configure(selectedDevice, geometry), submitFrame(frame)",
+    "DisplayFrame and selected I²C lease.",
+    "Bounded dirty-region transactions to Stack I²C; readiness or error to the surface."],
+  ["pixels","Pixel Output","surfaces","Base / Processing · per strip or matrix","GPIO/PIO/DMA lease, pending frame and brightness limit per sink.",
+    "configure(pinLease, geometry, powerLimit), submitFrame(frame)",
+    "PixelFrame from a renderer; DMA completion from its PIO/DMA path.",
+    "Addressable LED waveform and completion counters. New display frames can supersede old ones."],
+  ["key_lights","Key Lights","surfaces","Base · service · per view","Key-to-pixel map, orientation and selected view per instance.",
+    "configure(noteMap, physicalOrSoundingView), render(view)",
+    "PhysicalKeyView from Router or SoundingNoteView from Audio Graph; sustain and release state.",
+    "PixelFrame to the particular Pixel Output assigned to this instrument."],
+  ["session","Session","project","Base / Processing · one per active owner","Local published revisions and enabled domains. Base owns global routes/transport. Processing owns the synth/effect settings of its local engines.",
+    "setRouteEnabled(RouteAddr), setSynthParameter(SynthAddr, SynthParam), setEffectParameter(EffectAddr, EffectParam); typed domain reads",
+    "Typed edits and addressed TDM requests; prepared local plan, render acknowledgements and domain readbacks.",
+    "Local typed writes and readback with owner node, domain revision and intent ID. A remote surface receives an owner projection."],
+  ["patch_loader","Patch Loader","project","Base / Processing · service","Bounded inactive plan arena while validating a package.",
+    "prepare(bytes, targetCapabilities), discard(stagedId)",
+    "Package bytes from storage or maintenance transfer; operator versions, budgets and available resources.",
+    "PreparedPatch or structured errors to Session. Staging preserves the active plan."],
+  ["flash_store","Flash Store","project","Base / Processing · maintenance","Durable generation and commit markers in reserved flash slots.",
+    "readLatestValid(), commit(activeRevision, quietLease)",
+    "Package bytes for the active revision; stopped-runtime lease; verified flash partition.",
+    "Verified durable generation or error to Session; latest valid package to Patch Loader at restart."],
+  ["sd_store","SD Store","project","Base / Processing · service","Media attachment, file handles and queued file transfers.",
+    "open(), readChunk(), appendChunk(), sync(), close()",
+    "SD medium, bounded import/export requests or recorder chunks.",
+    "Package chunks to Patch Loader; write results and media errors to Recorder. Owns filesystem calls and file I/O."],
+  ["transport","Transport","musical","Base · service","Tempo, beat position, clock source and transport epoch.",
+    "setTempo(), selectClock(), start(), stop()",
+    "Clock/Start/Stop MIDI from the selected Router port; edits from Session.",
+    "TransportWindow and epoch changes to Sequencer; readback to Session."],
+  ["sequencer","Sequencer","musical","Base · service","Pattern/step state and pending work for one playback epoch.",
+    "loadPattern(), armTrack(), cancelEpoch()",
+    "TransportWindow and epoch state from Transport; patterns and track configuration.",
+    "Timestamped MidiEvent and CancelSourceEpoch to Router under an explicit sequencer source identity."],
+  ["audio_graph","Audio Graph","musical","Base / Processing · audio core","Active block plan, sample timeline, buffers and process scheduling.",
+    "stagePlan(), activateAtBlock(), enqueueTimedEvent(), enqueueParameter()",
+    "Timed MIDI from Router, staged revisions from the local Session, AudioBlock/BlockDeadline from TDM I/O.",
+    "Calls synth and effect operators, writes PCM to TDM I/O, sends sounding-note/readiness/applied-state projections, and forks a bounded recorder tap."],
+  ["reference_synth","Reference Synth","musical","Base / Processing · audio core · per instrument","Voice allocation, pitch, envelopes and sustain behavior.",
+    "prepare(spec, preset), applyParameter(), resetVoices()",
+    "Typed voice events including Note On/Off and CC64 with sample offsets, passed by Audio Graph.",
+    "PCM and VoiceState, including finished voices, back to Audio Graph."],
+  ["biquad","Biquad","musical","Base / Processing · audio core · per effect","Filter history and smoothed coefficient state.",
+    "prepare(spec, params), applyParameter(), reset()",
+    "Input block and scheduled parameter changes from Audio Graph.",
+    "Filtered block to Audio Graph under a fixed work and memory bound."],
+  ["audio_tdm","TDM I/O","musical","Base clock owner / CPU board followers","PIO/DMA stream state, frame count and physical writer mask.",
+    "configure(slotPlan), startClockOrFollow(), armAt(epoch, frame), stopSafe()",
+    "PCM blocks, scheduled message words, global BCLK/FS and DMA completions.",
+    "Frame-tagged PCM to Audio Graph, message words to TDM Packets and timed bus output. Enforces high impedance outside owned windows."],
+  ["codec_config","Codec Config","musical","Base · startup / service","TLV320AIC3101 setup, mute, reset and ADC output arming state.",
+    "configureMuted(), armAdc(), unmute(), resetSafe()",
+    "Selected Audio I²C path, assigned slots, expected audio clock and readiness permission.",
+    "Register transactions via Stack I²C, reset/arm GPIO control, readiness/fault result to Boot."],
+  ["recorder","Recorder","musical","Base / Processing · service with audio tap","Recording state, bounded chunk queue and dropout accounting.",
+    "arm(tap, format), start(), stopAndFinalize()",
+    "Timestamped PCM from Audio Graph; start/stop from Session; SD completions.",
+    "Bounded write/flush requests to SD Store; finalized-file or failed-take result and buffer status to Session."],
+  ["tdm_packets","TDM Packets","node","Base / Processing / TRS MIDI","Bounded per-source TX/RX streams, sequence, generation and dispatch by registered message type.",
+    "sendMidi(EndpointAddr), setSynthParameter(SynthAddr), setRouteEnabled(RouteAddr), publishStatus()",
+    "Typed requests, MIDI events and responses; ordered low words and frame epochs from TDM I/O.",
+    "Scheduled packet fragments to TDM I/O. Valid addressed messages to local Session, MIDI Router, Serial MIDI or another typed endpoint."],
+  ["stack_setup","Stack Setup","node","Base / MCU board · commissioning","Node identity, staged schedule and generation; no runtime MIDI data.",
+    "commission(node, slotPlan), resetLease(), verifyAssignment()",
+    "Discovery inventory, capability response and schedule hash via selected I²C during commissioning.",
+    "Stages verified slot/epoch assignments in TDM I/O. Live arm, health and application messages then travel on TDM."],
+  ["patch_compiler","Patch Compiler","desktop","Computer · host tool","Source parsing, stable name resolution and package generation.",
+    "compile(source, capabilities)",
+    "Editable routes, operators, DSP graph and target capabilities.",
+    "Versioned patch package and source diagnostics. User copies it to SD or uses a maintenance transfer."],
+  ["web_app","Browser Surface","desktop","Computer · Web MIDI","Selected ports, page, UI focus and provisional editor state.",
+    "connect(), selectPorts(), requestRefresh()",
+    "Human gestures, Web MIDI port events and acknowledged panel MIDI.",
+    "Panel Note/CC to the board USB device and visible rendering of confirmed state."]
+];
+const actors = {
+  "$apc": "APC Key 25 mk2", "$piano": "Piano / pedal", "$speaker": "Audio / line out",
+  "$keys": "Key LEDs A / B", "$stack": "Stack hardware", "$operator": "Player / operator",
+  "$computer": "USB computer", "$clock": "External MIDI clock", "$sd": "microSD card",
+  "$amplifier": "External synth", "$flash": "Onboard flash", "$tdm": "Shared TDM lanes",
+  "$din": "MIDI jack / UART", "$usb": "USB cable", "$ui": "UI board"
+};
+const papers = {
+  lineage: ["Earlier project evidence","01-project-lineage.md"],
+  midi: ["MIDI and control surfaces","02-midi-and-surfaces.md"],
+  dsp: ["DSP and synth research","03-dsp-and-synth.md"],
+  patch: ["Patch and storage research","04-programmable-patches.md"],
+  hardware: ["Board and node research","05-hardware-and-processing-nodes.md"],
+  contracts: ["Agent and contract ownership","06-contracts-and-agent-work.md"],
+  tdm: ["TDM framing and slot ownership","08-tdm-peer-transport.md"],
+  polling: ["I²C polling model","09-button-polling.md"]
+};
+// Cases use stable instance IDs. Each step references a directed standing connection by key.
+const cases = [
+  {
+    id:"apc-base", title:"APC controls routes and synths", place:"Two-slot Base or Four-slot Base · USB host · APC Key 25 mk2", sources:["midi","lineage","contracts"],
+    intro:"Panel pads and knobs issue typed edits or update panel feedback. A key played on the APC keybed takes a separate MIDI route to an instrument. The Audio Graph schedules work and the Reference Synth generates sound.",
+    nodes:["$apc","usb_host","midi_router","apc_surface","session","audio_graph","reference_synth"],
+    links:{
+      inUsb:["$apc","usb_host","hardware","USB MIDI · panel or keybed"], ingest:["usb_host","midi_router","midi","MidiEvent(cable, endpoint)"],
+      panel:["midi_router","apc_surface","midi","APC panel destination"], edit:["apc_surface","session","control","SetRouteEnabled / SetSynthParameter"],
+      configure:["session","midi_router","control","RouteEnableChange"], configured:["midi_router","session","status","RouteApplied + revision"],
+      parameter:["session","audio_graph","control","SynthParameterUpdate"], applied:["audio_graph","session","status","ParameterApplied + revision"],
+      view:["session","apc_surface","status","SurfaceSnapshot"], feedback:["apc_surface","midi_router","midi","PanelFeedback MIDI"],
+      send:["midi_router","usb_host","midi","sendMidi(panelOut)"], led:["usb_host","$apc","hardware","USB MIDI · pad feedback"],
+      play:["midi_router","audio_graph","audio","TimedVoiceEvent from keybed"], synth:["audio_graph","reference_synth","audio","Scheduled voice or parameter operation"], pcm:["reference_synth","audio_graph","audio","Rendered PCM + voice state"]
+    },
+    phases:[
+      ["Pad changes a route", [["inUsb","Press the mapped route pad"],["ingest","Decode the panel cable"],["panel","Deliver to APC Controller"],["edit","SetRouteEnabled(route, true)"],["configure","Apply route change"],["configured","Confirm the new route revision"]]],
+      ["Knob adjusts the synth", [["inUsb","Turn the cutoff knob"],["ingest","Tag the CC as panel input"],["panel","Deliver CC to APC Controller"],["edit","SetSynthParameter(cutoff, value)"],["parameter","Stage the parameter update"],["synth","Apply it to the addressed synth"],["applied","Acknowledge the applied value"]]],
+      ["Committed feedback", [["view","Project the committed route and cutoff"],["feedback","Encode the pad LED color"],["send","Address the panel output"],["led","Update the APC LED"]]],
+      ["Play a key on the separate keybed", [["inUsb","Play a key"],["ingest","Tag the note as keybed input"],["play","Route the note to the local instrument"],["synth","Run the synth at the sample offset"],["pcm","Return synthesized audio to the graph"]]]
+    ],
+    check:"Panel edits and LED messages stay on the control path. Playing the physical keybed reaches the instrument once. The synth owns voices and the graph owns audio scheduling."
+  },
+  {
+    id:"apc-processing", title:"APC plugged into Processing", place:"Processing USB Host · local synth settings · Base routes", sources:["midi","tdm","contracts"],
+    intro:"Processing hosts the APC and can route its keybed to a local synth. The Processing Session owns that synth’s settings. A route pad addressing the Base sends a typed broadcast on TDM, and only the Base Session applies it.",
+    nodes:["$apc","usb_host@Processing","midi_router@Processing","apc_surface@Processing","session@Processing","audio_graph@Processing","reference_synth@Processing","tdm_packets@Processing","$tdm","tdm_packets@Base","session@Base","midi_router@Base"],
+    links:{
+      usb:["$apc","usb_host@Processing","hardware","USB MIDI · keybed or panel"], midi:["usb_host@Processing","midi_router@Processing","midi","MidiEvent + cable identity"],
+      sound:["midi_router@Processing","audio_graph@Processing","audio","TimedVoiceEvent"], panel:["midi_router@Processing","apc_surface@Processing","midi","Panel destination"],
+      synth:["audio_graph@Processing","reference_synth@Processing","audio","Render voice / apply parameter"],
+      synthEdit:["apc_surface@Processing","session@Processing","control","SetSynthParameter(SynthAddr[Processing])"],
+      param:["session@Processing","audio_graph@Processing","control","SynthParameterUpdate"],
+      paramAck:["audio_graph@Processing","session@Processing","status","SynthParameterApplied"],
+      localView:["session@Processing","apc_surface@Processing","status","Processing SynthView"],
+      edit:["apc_surface@Processing","tdm_packets@Processing","control","SetRouteEnabled(RouteAddr[Base])"],
+      transmit:["tdm_packets@Processing","$tdm","hardware","Processing slot words via local TDM I/O"],
+      receive:["$tdm","tdm_packets@Base","hardware","Observed words via Base TDM I/O"],
+      intent:["tdm_packets@Base","session@Base","control","Validated Base route intent"],
+      route:["session@Base","midi_router@Base","control","RouteEnableChange"],
+      applied:["midi_router@Base","session@Base","status","RouteApplied"],
+      view:["session@Base","tdm_packets@Base","status","Base RouteView + intent ID"],
+      write:["tdm_packets@Base","$tdm","hardware","Base slot words via TDM I/O"],
+      projection:["$tdm","tdm_packets@Processing","hardware","Observed words via Processing TDM I/O"],
+      show:["tdm_packets@Processing","apc_surface@Processing","status","Authoritative Base RouteView"],
+      encode:["apc_surface@Processing","midi_router@Processing","midi","PanelFeedback MIDI"],
+      send:["midi_router@Processing","usb_host@Processing","midi","sendMidi(panelOut)"],
+      out:["usb_host@Processing","$apc","hardware","USB MIDI · pad feedback"]
+    },
+    phases:[
+      ["Processing owns its notes and synth settings", [["usb","Play an APC key"],["midi","Identify the keybed port"],["sound","Schedule the local note"],["synth","Play on the Processing synth"],["usb","Turn a synth knob"],["midi","Identify the panel port"],["panel","Decode a Processing board synth gesture"],["synthEdit","Edit Processing’s cutoff"],["param","Queue the local change"],["synth","Apply it at the render boundary"],["paramAck","Acknowledge the actual value"],["localView","Publish the Processing synth value"]]],
+      ["Processing broadcasts a Base route edit", [["usb","Press the Base route pad"],["midi","Identify the panel port"],["panel","Decode the mapped pad"],["edit","Address the route edit to Base"],["transmit","Write the next assigned message words"],["receive","Base observes and validates the message"],["intent","Submit to the route owner"],["route","Change the Base route"],["applied","Confirm route application"]]],
+      ["The Base publishes the result", [["view","Publish the confirmed route revision"],["write","Transmit in the Base’s assigned slots"],["projection","Processing receives the broadcast"],["show","Refresh the authoritative route view"],["encode","Build the LED MIDI feedback"],["send","Select the local panel cable"],["out","Apply the pad color"]]]
+    ],
+    check:"Cutoff is stored and applied on Processing. Base alone commits its route. Both boards observe TDM traffic. An acknowledgement and the owner revision govern panel feedback."
+  },
+  {
+    id:"piano-sustain", title:"DIN piano, sustain and Base synth", place:"TRS MIDI → TDM → Base → Audio board", sources:["midi","dsp","tdm"],
+    intro:"The DIN piano uses an adapter on the TRS MIDI board’s Type A input. Its driver preserves notes and CC64. TDM carries normalized events to the Base Router, and the Base synth owns the voices and sustain behavior.",
+    nodes:["$piano","$din@TRS MIDI","serial_midi@TRS MIDI","tdm_packets@TRS MIDI","$tdm","tdm_packets@Base","midi_router@Base","audio_graph@Base","reference_synth@Base","biquad@Base","audio_tdm@Base","$speaker"],
+    links:{
+      bytes:["$piano","$din@TRS MIDI","hardware","DIN → Type A TRS · MIDI current loop"],
+      uart:["$din@TRS MIDI","serial_midi@TRS MIDI","hardware","UART bytes · local port"],
+      transmit:["serial_midi@TRS MIDI","tdm_packets@TRS MIDI","midi","Timestamped MidiEvent from serial port"],
+      wire:["tdm_packets@TRS MIDI","$tdm","hardware","Assigned TRS MIDI slots via local TDM I/O"],
+      observe:["$tdm","tdm_packets@Base","hardware","Broadcast receive via Base TDM I/O"],
+      ingress:["tdm_packets@Base","midi_router@Base","midi","MidiEvent(source node, port, generation)"],
+      timed:["midi_router@Base","audio_graph@Base","audio","TimedVoiceEvent / CC64"], boundary:["audio_tdm@Base","audio_graph@Base","audio","BlockDeadline(firstFrame)"],
+      voice:["audio_graph@Base","reference_synth@Base","audio","render(VoiceEvent[], block)"], pcm:["reference_synth@Base","audio_graph@Base","audio","Voice PCM + VoiceState"],
+      effect:["audio_graph@Base","biquad@Base","audio","process(block, parameters)"], filtered:["biquad@Base","audio_graph@Base","audio","Filtered block"],
+      submit:["audio_graph@Base","audio_tdm@Base","audio","submitPcm(firstFrame, block)"], out:["audio_tdm@Base","$speaker","hardware","Codec PCM · BCLK / FS"]
+    },
+    phases:[
+      ["Capture on TRS MIDI and route on the Base", [["bytes","Play C4 at the DIN piano"],["uart","Deliver isolated input bytes to RP2350"],["transmit","Normalize Note On and velocity"],["wire","Transmit in the TRS MIDI board’s slots"],["observe","Read the broadcast on Base"],["ingress","Deliver the event to the Base Router"],["timed","Resolve the instrument and frame time"]]],
+      ["Render on the Base", [["boundary","Wake at a DMA block boundary"],["voice","Render the voice at its sample offset"],["pcm","Return synthesized PCM"],["effect","Filter the stereo block"],["filtered","Return filtered stereo PCM"],["submit","Queue the codec output block"],["out","Play through Audio"]]],
+      ["Pedal and release use the same path", [["bytes","Send pedal down, Note Off, then pedal up"],["uart","Receive the ordered serial bytes"],["transmit","Preserve full CC64 values"],["wire","Publish the ordered events"],["observe","Receive them on Base"],["ingress","Resume the same route"],["timed","Queue each event for the instrument"],["voice","Hold after Note Off and release on pedal-up"],["pcm","Report the released voice and envelope tail"]]]
+    ],
+    check:"Verify the DIN-to-Type-A path, TDM event delivery and sustain on TRS MIDI. This profile places routing on Base and uses the Serial MIDI driver and TDM endpoint on TRS MIDI."
+  },
+  {
+    id:"key-lights", title:"Two independent key-light views", place:"Two-slot Base or Four-slot Base · two GPIO leases", sources:["midi","hardware"],
+    intro:"One strip follows physical keys. The other shows transformed pitches and sustained voices. The same renderer and pixel driver are instantiated twice with separate maps, pins and buffers.",
+    nodes:["$piano","usb_host","midi_router","audio_graph","key_lights@Physical","key_lights@Sounding","pixels@A","pixels@B","$keys"],
+    links:{
+      input:["$piano","usb_host","hardware","USB MIDI · note / CC64"], events:["usb_host","midi_router","midi","MidiEvent"],
+      raw:["midi_router","key_lights@Physical","status","PhysicalKeyView"], play:["midi_router","audio_graph","audio","Transformed TimedVoiceEvent"],
+      sounding:["audio_graph","key_lights@Sounding","status","SoundingNoteView"],
+      frameA:["key_lights@Physical","pixels@A","status","PixelFrame · view A"], frameB:["key_lights@Sounding","pixels@B","status","PixelFrame · view B"],
+      a:["pixels@A","$keys","hardware","WS2812 · TERM0 A"], b:["pixels@B","$keys","hardware","WS2812 · TERM0 B"]
+    },
+    phases:[
+      ["Same input, two projections", [["input","Play C4 with +12 routing"],["events","Admit the original key"],["raw","Publish physical C4"],["play","Schedule transformed C5"],["sounding","Publish sounding C5"],["frameA","Map C4 using orientation A"],["a","Light strip A"],["frameB","Map C5 using orientation B"],["b","Light strip B"]]],
+      ["Release with sustain held", [["input","Release the key with pedal down"],["events","Update key and pedal state"],["raw","Clear the physical key"],["play","Deliver Note Off under sustain"],["sounding","Keep the sounding key active"],["frameA","Queue the cleared frame for A"],["frameB","Queue the sustained frame for B"]]]
+    ],
+    check:"GPIO leases, frame queues and note maps are separate. A slow or absent strip cannot exhaust the MIDI or audio queues."
+  },
+  {
+    id:"dual-panels", title:"Two button banks and OLEDs", place:"Two-slot Base or Four-slot Base · two UI boards", sources:["polling","hardware","contracts"],
+    intro:"Both UI boards can use expander address 0x20 and the same OLED address. Each driver receives a selected path. Each panel keeps its own page and gets common committed state.",
+    nodes:["$ui","stack_i2c","buttons@A","buttons@B","panel_surface@A","panel_surface@B","session","midi_router","oled@A","oled@B"],
+    links:{
+      readA:["buttons@A","stack_i2c","control","Read expander @ path A"], readB:["buttons@B","stack_i2c","control","Read expander @ path B"],
+      bus:["stack_i2c","$ui","hardware","Mux select → expander/OLED transfer → close"],
+      bytesA:["stack_i2c","buttons@A","status","Input bits for A"], bytesB:["stack_i2c","buttons@B","status","Input bits for B"],
+      edgeA:["buttons@A","panel_surface@A","midi","ButtonEdge(A)"], edgeB:["buttons@B","panel_surface@B","midi","ButtonEdge(B)"],
+      edit:["panel_surface@A","session","control","SetRouteEnabled"], route:["session","midi_router","control","RouteEnableChange"],
+      applied:["midi_router","session","status","RouteApplied"], viewA:["session","panel_surface@A","status","SurfaceSnapshot(A)"],
+      viewB:["session","panel_surface@B","status","SurfaceSnapshot(B)"], screenA:["panel_surface@A","oled@A","status","DisplayFrame(A)"],
+      screenB:["panel_surface@B","oled@B","status","DisplayFrame(B)"],
+      writeA:["oled@A","stack_i2c","control","Dirty OLED chunk @ path A"],
+      writeB:["oled@B","stack_i2c","control","Dirty OLED chunk @ path B"]
+    },
+    phases:[
+      ["Poll and distinguish the panels", [["readA","Schedule bank A read"],["bus","Open A, read 0x20, close"],["bytesA","Deliver A register bits"],["edgeA","Emit debounced route button"],["readB","Schedule bank B read"],["bus","Open B, read 0x20, close"],["bytesB","Deliver B register bits"],["edgeB","Navigate page B locally"]]],
+      ["Commit and repaint both displays", [["edit","Submit the route edit from A"],["route","Commit to Router"],["applied","Publish applied route result"],["viewA","Project state for panel A"],["viewB","Project the same revision for panel B"],["screenA","Render panel A’s current page"],["screenB","Render panel B’s current page"],["writeA","Queue a dirty chunk on path A"],["writeB","Queue a dirty chunk on path B"],["bus","Service OLED chunks separately"]]]
+    ],
+    check:"Bank A changes the route once. Both panels show the same revision and independent pages. At 100 kHz two strictly selected banks polled every 10 ms use about 24% of bus time before OLED work."
+  },
+  {
+    id:"web-midi", title:"Browser reconnect and parameter edit", place:"PC ↔ USB Device, APC ↔ USB Host", sources:["midi","lineage"],
+    intro:"The PC hosts the Base’s computer-facing USB Device. On the other connector the Base’s USB Host hosts the physical APC. The browser reconnects and edits through its panel port while the APC keybed keeps its own route.",
+    nodes:["web_app","$usb@PC link","usb_device@Base","midi_router@Base","web_surface@Base","session@Base","audio_graph@Base","usb_host@Base","$apc"],
+    links:{
+      browser:["web_app","$usb@PC link","hardware","PC sends Web MIDI on USB"], inUsb:["$usb@PC link","usb_device@Base","hardware","PC USB → Base native device"], ingest:["usb_device@Base","midi_router@Base","midi","MidiEvent(webPanelIn, generation)"],
+      panel:["midi_router@Base","web_surface@Base","midi","Web panel destination"], intent:["web_surface@Base","session@Base","control","ReadSurface / SetSynthParameter"],
+      change:["session@Base","audio_graph@Base","control","SynthParameterUpdate"], ack:["audio_graph@Base","session@Base","status","ParameterApplied"],
+      state:["session@Base","web_surface@Base","status","SurfaceSnapshot / edit result"], feedback:["web_surface@Base","midi_router@Base","midi","Web panel feedback MIDI"],
+      toUsb:["midi_router@Base","usb_device@Base","midi","sendMidi(webPanelOut)"], usbReturn:["usb_device@Base","$usb@PC link","hardware","Base native USB → PC"],
+      toWeb:["$usb@PC link","web_app","hardware","PC delivers Web MIDI feedback"],
+      apc:["$apc","usb_host@Base","hardware","APC peripheral → Base host connector"],
+      keys:["usb_host@Base","midi_router@Base","midi","MidiEvent(apcKeybed)"], play:["midi_router@Base","audio_graph@Base","audio","Timed keybed note"]
+    },
+    phases:[
+      ["Reconnect the computer-facing device port", [["browser","Request a full panel refresh"],["inUsb","Receive on the PC-facing connector"],["ingest","Admit the current web binding"],["panel","Deliver refresh to surface"],["intent","Read the Base projection"],["state","Return committed values"],["feedback","Encode a full refresh"],["toUsb","Select the web feedback cable"],["usbReturn","Return over the native device port"],["toWeb","Replace the browser projection"]]],
+      ["Change cutoff while the instrument port stays live", [["browser","Send a cutoff gesture"],["inUsb","Receive it from the computer"],["ingest","Tag it as web panel input"],["panel","Decode at Web MIDI Surface"],["intent","Edit the local synth cutoff"],["change","Queue the parameter"],["apc","Play a key on the physical APC"],["keys","Admit its independent keybed event"],["play","Deliver the timed note"],["ack","Acknowledge the applied parameter"],["state","Publish the confirmed value"],["feedback","Encode the value for the browser"],["toUsb","Select web feedback output"],["usbReturn","Return via the PC connector"],["toWeb","Render the confirmed cutoff"]]]
+    ],
+    check:"Reconnect the browser without resetting the APC host binding. A denied or ambiguous Web MIDI port shows disconnected and issues no edits."
+  },
+  {
+    id:"midi-split", title:"Split and transpose MIDI to two outputs", place:"Two-slot Base or Four-slot Base · TRS MIDI and USB Host outputs", sources:["midi","patch","tdm"],
+    intro:"A compiled rule runs for each chosen branch. A low branch can transpose to a DIN bass synth while a high branch sends untransposed to USB.",
+    nodes:["$computer","usb_device@Base","midi_router@Base","midi_rules@Base","tdm_packets@Base","$tdm","tdm_packets@TRS MIDI","serial_midi@TRS MIDI","$amplifier@Bass","usb_host@Base","$amplifier@Lead"],
+    links:{
+      input:["$computer","usb_device@Base","hardware","PC-facing USB · music port"], normalized:["usb_device@Base","midi_router@Base","midi","MidiEvent with endpoint and generation"],
+      transform:["midi_router@Base","midi_rules@Base","midi","Evaluate ordered route instructions"], result:["midi_rules@Base","midi_router@Base","midi","Bounded result / filtered event"],
+      din:["midi_router@Base","tdm_packets@Base","midi","MidiOut(EndpointAddr[TrsMidi, bassOut])"],
+      transmit:["tdm_packets@Base","$tdm","hardware","Broadcast in Base message words"],
+      observe:["$tdm","tdm_packets@TRS MIDI","hardware","TRS MIDI observes bus words"],
+      dispatch:["tdm_packets@TRS MIDI","serial_midi@TRS MIDI","midi","Deliver to owned bass output"],
+      dinWire:["serial_midi@TRS MIDI","$amplifier@Bass","hardware","Serial port + Type A-to-DIN cable"],
+      usb:["midi_router@Base","usb_host@Base","midi","sendMidi(leadOut)"], usbWire:["usb_host@Base","$amplifier@Lead","hardware","Instrument-facing USB · lead port"]
+    },
+    phases:[
+      ["Low note to the TRS MIDI", [["input","Play C3"],["normalized","Admit Note On"],["transform","Evaluate split and −12 transpose"],["result","Return C2 for bass only"],["din","Address the TRS MIDI’s bass output"],["transmit","Publish from the Base’s slots"],["observe","Read the broadcast on TRS MIDI"],["dispatch","Queue to the addressed UART"],["dinWire","Play C2 at the bass synth"]]],
+      ["High note and matching releases", [["input","Play C5"],["normalized","Admit Note On"],["transform","Evaluate the high branch"],["result","Return C5 for lead only"],["usb","Record the delivery at leadOut"],["usbWire","Play C5 at the lead synth"],["input","Release both keys"],["normalized","Admit both Note Off events"],["transform","Apply rules under the current route"],["result","Return matched releases"],["din","Send the C2 release"],["usb","Send the C5 release"]]]
+    ],
+    check:"The split threshold and targets are patch data. Each release matches the delivered pitch and channel. Route changes with notes held use the cleanup path in scenario 14."
+  },
+  {
+    id:"cold-boot", title:"Boot safely and discover a stack", place:"Base · one Audio · optional UI and pixel boards", sources:["hardware","lineage","dsp"],
+    intro:"Boot discovers boards and configures peripherals over I²C. Stack Setup stages a writer schedule in each CPU node. TDM clock and epoch are verified before any follower emits audio or messages.",
+    nodes:["boot","runtime","discovery","stack_i2c","$stack","resource_plan","stack_setup","stack_setup@Processing","codec_config","audio_tdm","audio_graph","$tdm","audio_tdm@Processing"],
+    links:{
+      start:["boot","runtime","control","Start safe services"], scan:["boot","discovery","control","Scan profile branches"],
+      probe:["discovery","stack_i2c","control","Probe height / read descriptor"], transfer:["stack_i2c","$stack","hardware","Branch and module mux transaction"],
+      probeBack:["stack_i2c","discovery","status","Descriptor / absence"], inventory:["discovery","boot","status","Inventory + faults"],
+      request:["boot","resource_plan","control","Allocate profile + inventory"], leases:["resource_plan","boot","status","Instance leases or conflict"],
+      assign:["boot","stack_setup","control","Commission unique node and slot plan"],
+      provision:["stack_setup","stack_i2c","control","Selected boot-only assignment"],
+      target:["stack_i2c","stack_setup@Processing","hardware","Selected I²C commissioning link"],
+      staged:["stack_setup@Processing","audio_tdm@Processing","control","Stage slot and epoch, TX high impedance"],
+      clock:["boot","audio_tdm","control","Start BCLK / FS with silent TX"], configure:["boot","codec_config","control","Configure muted / arm ADC / unmute"],
+      registers:["codec_config","stack_i2c","control","Selected Audio register writes"], health:["codec_config","boot","status","Codec ready / fault"],
+      schedule:["audio_tdm","audio_graph","audio","Silent-probe block deadline"], heartbeat:["audio_graph","runtime","status","Render progress"],
+      sync:["audio_tdm","$tdm","hardware","BCLK / FS and Base sync words"],
+      observe:["$tdm","audio_tdm@Processing","hardware","Frame lock and activation epoch"],
+      ready:["runtime","boot","status","Required progress observed"]
+    },
+    phases:[
+      ["Discover and assign with outputs safe", [["start","Set safe pins and start service watchdog"],["scan","Begin profile-specific scan"],["probe","Probe all height addresses"],["transfer","Select and read each defined branch"],["probeBack","Report missing heights and descriptor data"],["inventory","Return discovered capabilities"],["request","Plan per-board resources and slots"],["leases","Approve conflict-free resources"],["assign","Commission a Processing board assignment"],["provision","Send the boot-only record"],["target","Stage the approved node assignment"],["staged","Load the schedule with TX still off"]]],
+      ["Start TDM and bring up Audio", [["clock","Drive the Base clock and silence"],["sync","Transmit frame sync and epoch"],["observe","Follower locks and awaits its arm frame"],["configure","Request muted codec setup"],["registers","Write codec registers through its mux path"],["health","Report codec configuration ready"],["schedule","Wake the first silent render"],["heartbeat","Confirm render progress"],["ready","Report startup health"],["configure","Authorize codec arm and unmute"]]]
+    ],
+    check:"Compact Base needs source-current qualification before stack power. A collision, missing required clock or codec failure leaves audio safe and diagnostics available."
+  },
+  {
+    id:"import-patch", title:"Compile, import and reject a bad patch", place:"Computer → microSD → Base · preparation only", sources:["patch","contracts"],
+    intro:"The host produces the package. The Base stages it only after structure, board capabilities, memory, MIDI fan-out and native audio graph checks.",
+    nodes:["$operator","patch_compiler","$sd","sd_store","session","patch_loader"],
+    links:{
+      source:["$operator","patch_compiler","storage","Editable patch source"], copy:["patch_compiler","$sd","storage","Versioned package via user copy"],
+      load:["$operator","session","control","ImportPatch request"], chunk:["session","sd_store","storage","Read bounded patch package"],
+      read:["$sd","sd_store","hardware","Package file data"], bytes:["sd_store","session","storage","Owned bytes / read error"],
+      prepare:["session","patch_loader","control","prepare(bytes, targetCapabilities)"], staged:["patch_loader","session","status","PreparedPatch / validation error"],
+      outcome:["session","$operator","status","Staged ID / diagnostic"]
+    },
+    phases:[
+      ["Build and stage a valid package", [["source","Compile the edited route and synth graph"],["copy","Copy the emitted package to SD"],["load","Select Import on the Base"],["chunk","Open and read within package bounds"],["read","Fetch the file data"],["bytes","Return complete owned bytes"],["prepare","Validate and prepare the inactive arena"],["staged","Return a staged plan ID"],["outcome","Report ready to Apply"]]],
+      ["Reject a corrupt or unsupported file", [["load","Select the incompatible package"],["chunk","Read the bounded package"],["read","Return file data"],["bytes","Hand over bytes"],["prepare","Reject the version or budget mismatch"],["staged","Return the precise error"],["outcome","Keep the active revision playing"]]]
+    ],
+    check:"A staged valid patch survives SD removal because preparation holds no borrowed card buffers. A bad package never reaches the audio core."
+  },
+  {
+    id:"apply-patch", title:"Apply a patch while a key is held", place:"Base · revisioned handoff between service and audio cores", sources:["patch","dsp","contracts"],
+    intro:"A complete patch waits for a quiet boundary. Existing releases follow the old route and audio state. The new revision becomes visible only after Router and Audio Graph have applied it.",
+    nodes:["$operator","session","midi_router","audio_graph","reference_synth","audio_tdm"],
+    links:{
+      request:["$operator","session","control","Apply(stagedId, expectedRevision)"], gate:["session","midi_router","control","Gate attacks / publish prepared routes"],
+      held:["midi_router","session","status","Notes / sustain / route revision"], release:["midi_router","audio_graph","audio","Old-revision release events"],
+      synth:["audio_graph","reference_synth","audio","Release / render old voices"], drained:["reference_synth","audio_graph","status","Voices idle"], quiet:["audio_graph","session","status","Old plan drained"],
+      activate:["session","audio_graph","control","Activate prepared plan at block"], boundary:["audio_tdm","audio_graph","audio","BlockDeadline(firstFrame)"],
+      applied:["audio_graph","session","status","AudioRevisionApplied"], show:["session","$operator","status","Deferred / Applied snapshot"]
+    },
+    phases:[
+      ["Old revision releases", [["request","Apply with a held note"],["gate","Gate affected new attacks and pedal-down"],["held","Report why the route is still busy"],["show","Show deferred status"],["release","Deliver Note Off and pedal-up to old plan"],["synth","Finish the old voice tail"],["drained","Identify a quiet synth"],["quiet","Confirm audio is ready for replacement"]]],
+      ["Publish one coordinated revision", [["activate","Schedule the prepared graph and retirement"],["boundary","Reach the next audio block boundary"],["applied","Acknowledge the new audio revision"],["gate","Commit routes before reopening ingress"],["held","Acknowledge the new route revision"],["show","Publish the applied patch"]]]
+    ],
+    check:"A held key or unconfirmed external release can defer Apply. Timeout reopens the old plan and reports the cause. No note is replayed across the revision boundary."
+  },
+  {
+    id:"save-recovery", title:"Save and recover after interrupted flash", place:"Base · explicit Save · two durable slots", sources:["patch","lineage","hardware"],
+    intro:"Apply and Save are separate operations. Flash Store writes the inactive slot while stopped and marks the record committed only after verification.",
+    nodes:["$operator","session","runtime","flash_store","$flash","boot","patch_loader"],
+    links:{
+      save:["$operator","session","control","Save(activeRevision)"], pause:["session","runtime","control","Request coordinated stop"],
+      lease:["runtime","session","status","Quiet lease / resumed status"], commit:["session","flash_store","storage","commit(bytes, quietLease)"],
+      media:["flash_store","$flash","hardware","QSPI erase / program / read"], result:["flash_store","session","status","Durable generation / failure"],
+      show:["session","$operator","status","Saved / save failed / recovered revision"],
+      restore:["boot","flash_store","control","Read newest valid committed slot"], package:["flash_store","boot","storage","Verified package bytes"],
+      prepare:["boot","patch_loader","control","Prepare recovery package"], load:["patch_loader","session","status","Prepared boot revision"]
+    },
+    phases:[
+      ["Normal save", [["save","Request durable save of the active patch"],["pause","Stop audio and coordinate flash users"],["lease","Grant the quiet lease"],["commit","Commit to the inactive slot"],["media","Write, verify, then write commit marker"],["result","Reread and confirm durable generation"],["show","Report that the patch is saved"]]],
+      ["Interrupted write, separate restart", [["restore","Boot after power loss before commit"],["media","Read and validate both records"],["package","Return the previous valid generation"],["prepare","Prepare the recovered package"],["load","Install coherent startup revision"],["show","Report the revision that was recovered"]]]
+    ],
+    check:"An interrupted write chooses the previous valid patch, and two invalid slots enter factory recovery. Save has a visible stopped interval."
+  },
+  {
+    id:"sequencer-clock", title:"Clocked pattern playback and Stop", place:"Base · transport epoch · local synth destination", sources:["lineage","midi","contracts"],
+    intro:"Transport owns beat position and epoch. Sequencer emits regular MIDI through Router. A Stop cancels queued playback and releases only that sequencer source.",
+    nodes:["$clock","usb_host","midi_router","transport","sequencer","audio_graph","session"],
+    links:{
+      wire:["$clock","usb_host","hardware","USB instrument · Start / Clock / Stop"], midi:["usb_host","midi_router","midi","Timestamped realtime MIDI"],
+      tick:["midi_router","transport","midi","ClockEvent(source, timestamp)"], schedule:["transport","sequencer","control","TransportWindow / StopEpoch"],
+      play:["sequencer","midi_router","midi","MidiEvent(source, dueTime, epoch)"], cancel:["sequencer","midi_router","control","CancelSourceEpoch"],
+      render:["midi_router","audio_graph","audio","Timed note / release for source"], state:["transport","session","status","Transport snapshot"]
+    },
+    phases:[
+      ["Start and play one step", [["wire","Receive Start and Clock"],["midi","Preserve realtime message order"],["tick","Consume the selected clock source"],["schedule","Publish the schedulable beat window"],["play","Queue the pattern Note On"],["render","Schedule it on the target instrument"],["state","Report playing position"]]],
+      ["Stop ends this playback epoch", [["wire","Receive Stop"],["midi","Timestamp the stop"],["tick","Stop the current epoch"],["schedule","Invalidate Sequencer lookahead"],["cancel","Cancel pending work from that epoch"],["render","Release voices owned by the sequencer"],["state","Show transport stopped"]]]
+    ],
+    check:"A pending step cannot fire after Stop. Live playing remains active. Clock loss uses the same epoch cancellation policy."
+  },
+  {
+    id:"remote-effect", title:"Run a stereo effect on Processing", place:"Base clock owner · Processing DSP owner · shared TDM", sources:["tdm","dsp","patch"],
+    intro:"With slots already commissioned, the Base sends PCM and broadcasts typed effect edits on TDM. Processing Session owns the effect parameters and publishes the applied value. Base and Processing each run their own Audio Graph and TDM I/O.",
+    nodes:["session@Base","tdm_packets@Base","audio_graph@Base","audio_tdm@Base","$tdm","audio_tdm@Processing","tdm_packets@Processing","session@Processing","audio_graph@Processing","biquad@Processing","$speaker"],
+    links:{
+      control:["session@Base","tdm_packets@Base","control","Forward SetEffectParameter(EffectAddr[Processing])"],
+      wordsOut:["tdm_packets@Base","audio_tdm@Base","control","Packet fragments in low words"],
+      wordsIn:["audio_tdm@Processing","tdm_packets@Processing","status","Frame-tagged low words"],
+      dispatch:["tdm_packets@Processing","session@Processing","control","Validated edit for Processing effect"],
+      plan:["session@Processing","audio_graph@Processing","control","Stage local effect update"], ready:["audio_graph@Processing","session@Processing","status","EffectParamApplied"],
+      confirm:["session@Processing","tdm_packets@Processing","status","Publish EffectView + intent ID"],
+      ackOut:["tdm_packets@Processing","audio_tdm@Processing","control","Reply fragments in low words"],
+      ackIn:["audio_tdm@Base","tdm_packets@Base","status","Received reply words"],
+      ack:["tdm_packets@Base","session@Base","status","Owner acknowledgement for readback"],
+      tx:["audio_graph@Base","audio_tdm@Base","audio","Stereo send PCM / codec output PCM"],
+      laneOut:["audio_tdm@Base","$tdm","hardware","Base-owned slots: sample + message"],
+      laneInProcessing:["$tdm","audio_tdm@Processing","hardware","Processing samples shared data lines"],
+      ingest:["audio_tdm@Processing","audio_graph@Processing","audio","ReceivedBlock + firstFrame"],
+      process:["audio_graph@Processing","biquad@Processing","audio","Process stereo block"], filtered:["biquad@Processing","audio_graph@Processing","audio","Filtered block"],
+      txBack:["audio_graph@Processing","audio_tdm@Processing","audio","Stereo return block"],
+      laneBack:["audio_tdm@Processing","$tdm","hardware","Processing-owned slots: sample + message"],
+      laneInBase:["$tdm","audio_tdm@Base","hardware","Base samples shared data lines"],
+      receive:["audio_tdm@Base","audio_graph@Base","audio","Frame-aligned return PCM"], lineOut:["audio_tdm@Base","$speaker","hardware","Codec playback PCM"],
+      fail:["tdm_packets@Base","audio_graph@Base","control","NodeUnavailable → bypass / mute"]
+    },
+    phases:[
+      ["Address a live effect edit to Processing", [["control","Send a typed edit to the Processing owner"],["wordsOut","Queue Base message fragments"],["laneOut","Broadcast the edit in Base words"],["laneInProcessing","Sample the Base words"],["wordsIn","Extract and reconstruct the message"],["dispatch","Deliver to Processing Session"],["plan","Queue the local parameter update"],["process","Apply it in the effect’s render block"],["ready","Confirm application to Processing Session"]]],
+      ["Stream audio and return the applied value", [["tx","Queue a stereo PCM send"],["laneOut","Broadcast it in Base slots"],["laneInProcessing","Capture the Base slots"],["ingest","Deliver aligned PCM to Audio Graph"],["process","Run the local effect"],["filtered","Return filtered stereo PCM"],["txBack","Queue wet PCM"],["confirm","Publish the applied effect value"],["ackOut","Queue response fragments alongside PCM"],["laneBack","Transmit only in Processing-owned slots"],["laneInBase","Capture Processing’s broadcast"],["receive","Align wet return to the Base timeline"],["ackIn","Reassemble the Processing response"],["ack","Expose confirmed owner readback"],["tx","Submit final codec block"],["lineOut","Play on Audio"]]],
+      ["Fault path", [["fail","On expired Processing status, select dry path or mute"]]]
+    ],
+    check:"Measure round-trip audio, concurrent commands and driver output-enable on reset. Begin with one writer per data lane, then qualify scheduled shared-lane handoffs."
+  },
+  {
+    id:"detach-cleanup", title:"Disconnect, release and rebind", place:"Two-slot Base or Four-slot Base · USB input removed while sustain is down", sources:["midi","patch","lineage"],
+    intro:"A device attachment generation scopes queued events and voice ownership. The Router retires the removed source while preserving desired routes and other controllers’ voices.",
+    nodes:["$apc","usb_host","midi_router","audio_graph","usb_device","session","apc_surface"],
+    links:{
+      unplug:["$apc","usb_host","hardware","USB attach / detach"], life:["usb_host","midi_router","status","PortDetached / PortAttached(generation)"],
+      ingress:["usb_host","midi_router","midi","MidiEvent with generation"], cleanup:["midi_router","audio_graph","audio","ReleaseSource(generation)"],
+      external:["midi_router","usb_device","midi","Scoped Note Off / sustain cleanup"], routeState:["midi_router","session","status","Route binding state"],
+      feedback:["session","apc_surface","status","SurfaceSnapshot after reconnect"]
+    },
+    phases:[
+      ["Retire the disconnected generation", [["unplug","Disconnect while pedal is down"],["life","Retire the old USB attachment"],["cleanup","Release only this source’s local voices and hold"],["external","Clean up owned voices at still-reachable destinations"],["routeState","Report desired routes pending"]]],
+      ["Bind only the fresh attachment", [["unplug","Reconnect the same controller"],["life","Admit the verified new generation"],["ingress","Discard any late event from the old generation"],["routeState","Publish resolved route state for fresh input"],["feedback","Refresh the controller projection"]]]
+    ],
+    check:"A still-reachable output gets scoped cleanup where the routing policy owns the voices. If an output is gone, no stale release or attack is replayed to its replacement."
+  },
+  {
+    id:"record-to-sd", title:"Record a performance to microSD", place:"Base surface · Processing recording and local SD", sources:["tdm","dsp","patch"],
+    intro:"A Base control asks Processing to record an explicit tap. Processing Session owns the recording state. Recorder consumes local PCM blocks and publishes take status. The file stays on Processing’s card.",
+    nodes:["$operator","session@Base","tdm_packets@Base","$tdm","tdm_packets@Processing","session@Processing","recorder@Processing","audio_graph@Processing","sd_store@Processing","$sd@Processing"],
+    links:{
+      request:["$operator","session@Base","control","Arm / Start / Stop recording"],
+      forward:["session@Base","tdm_packets@Base","control","RecordStart / RecordStop(RecorderAddr[Processing])"],
+      wireOut:["tdm_packets@Base","$tdm","hardware","Transmit Base message words"],
+      onProcessing:["$tdm","tdm_packets@Processing","hardware","Processing receives broadcast"],
+      decode:["tdm_packets@Processing","session@Processing","control","Addressed recorder operation"],
+      record:["session@Processing","recorder@Processing","control","RecordingRequest(local tap, format)"],
+      attach:["recorder@Processing","audio_graph@Processing","control","Enable / disable bounded PCM tap"],
+      blocks:["audio_graph@Processing","recorder@Processing","audio","Timestamped PCM chunks"],
+      write:["recorder@Processing","sd_store@Processing","storage","Open / append / finalize WAV"],
+      wire:["sd_store@Processing","$sd@Processing","hardware","SD data and filesystem writes"],
+      result:["sd_store@Processing","recorder@Processing","status","Write / flush completion or media fault"],
+      take:["recorder@Processing","session@Processing","status","TakeState / dropout or finalized file"],
+      publish:["session@Processing","tdm_packets@Processing","status","Owner TakeView"],
+      wireBack:["tdm_packets@Processing","$tdm","hardware","Transmit Processing status words"],
+      onBase:["$tdm","tdm_packets@Base","hardware","Base receives broadcast"],
+      readback:["tdm_packets@Base","session@Base","status","Processing take readback"],
+      view:["session@Base","$operator","status","Recording status"]
+    },
+    phases:[
+      ["Start from the Base, capture on Processing", [["request","Arm and start the chosen tap"],["forward","Address Processing Recorder"],["wireOut","Send the typed operation"],["onProcessing","Receive on the Processing assignment"],["decode","Deliver to Processing Session"],["record","Start the local recorder"],["write","Open the output file"],["attach","Enable the audio tap"],["blocks","Deliver ordered PCM chunks"],["write","Append outside the render path"],["wire","Write buffered data to Processing microSD"],["result","Report write completion"],["take","Publish active take status"]]],
+      ["Stop, finalize and return status", [["request","Stop the recording"],["forward","Address Processing’s active take"],["wireOut","Broadcast the stop"],["onProcessing","Receive the addressed request"],["decode","Stop through Processing Session"],["record","Close tap admission"],["attach","Disable new PCM capture"],["write","Drain, finalize and sync"],["result","Return durable close or error"],["take","Report finalized or failed take"],["publish","Send confirmed owner status"],["wireBack","Broadcast the response"],["onBase","Observe the response on Base"],["readback","Update the Base projection"],["view","Show file name or fault"]]]
+    ],
+    check:"An SD stall stays local to the recorder queues. Base shows the Processing-owned recording result. Measure render deadlines and the card-removal recovery path."
+  }
+];
+const paths = {
+  "apc-base": [
+    ["Edit routes or synth parameters", ["$apc","usb_host","midi_router","apc_surface","session"]],
+    ["Return applied state to the pads", ["session","apc_surface","midi_router","usb_host","$apc"]],
+    ["Play through the separate keybed port", ["$apc","usb_host","midi_router","audio_graph","reference_synth"]]
+  ],
+  "apc-processing": [
+    ["Play the Processing synth locally", ["$apc","usb_host@Processing","midi_router@Processing","audio_graph@Processing","reference_synth@Processing"]],
+    ["Edit the Processing synth locally", ["apc_surface@Processing","session@Processing","audio_graph@Processing","reference_synth@Processing"]],
+    ["Address a Base route edit on TDM", ["apc_surface@Processing","tdm_packets@Processing","$tdm","tdm_packets@Base","session@Base"]]
+  ],
+  "piano-sustain": [
+    ["Capture on TRS MIDI and broadcast", ["$piano","$din@TRS MIDI","serial_midi@TRS MIDI","tdm_packets@TRS MIDI","$tdm"]],
+    ["Route and play on the Base", ["$tdm","tdm_packets@Base","midi_router@Base","audio_graph@Base","reference_synth@Base"]]
+  ],
+  "key-lights": [
+    ["Physical pitch", ["midi_router","key_lights@Physical","pixels@A","$keys"]],
+    ["Sounding pitch", ["midi_router","audio_graph","key_lights@Sounding","pixels@B","$keys"]]
+  ],
+  "dual-panels": [
+    ["Panel A submits the edit", ["stack_i2c","buttons@A","panel_surface@A","session","midi_router"]],
+    ["Panel B renders shared state", ["session","panel_surface@B","oled@B","stack_i2c"]]
+  ],
+  "web-midi": [
+    ["PC panel path", ["web_app","$usb@PC link","usb_device@Base","midi_router@Base","web_surface@Base","session@Base"]],
+    ["Instrument path", ["$apc","usb_host@Base","midi_router@Base","audio_graph@Base"]]
+  ],
+  "midi-split": [
+    ["Evaluate patch rules", ["$computer","usb_device@Base","midi_router@Base","midi_rules@Base","midi_router@Base"]],
+    ["Low branch to DIN", ["midi_router@Base","tdm_packets@Base","$tdm","tdm_packets@TRS MIDI","serial_midi@TRS MIDI","$amplifier@Bass"]],
+    ["High branch to USB instrument", ["midi_router@Base","usb_host@Base","$amplifier@Lead"]]
+  ],
+  "cold-boot": [
+    ["Discover the stack", ["boot","discovery","stack_i2c","$stack"]],
+    ["Commission the Processing slot plan", ["boot","stack_setup","stack_i2c","stack_setup@Processing","audio_tdm@Processing"]],
+    ["Lock to the Base clock", ["boot","audio_tdm","$tdm","audio_tdm@Processing"]]
+  ],
+  "import-patch": [
+    ["Transfer the package", ["$operator","patch_compiler","$sd","sd_store","session"]],
+    ["Prepare and report", ["session","patch_loader","session","$operator"]]
+  ],
+  "apply-patch": [
+    ["Prepare and acknowledge the new audio revision", ["$operator","session","audio_graph","session"]],
+    ["Commit routes and publish", ["session","midi_router","session","$operator"]]
+  ],
+  "save-recovery": [
+    ["Commit the inactive slot", ["$operator","session","flash_store","$flash"]],
+    ["Recover a revision at boot", ["flash_store","boot","patch_loader","session"]]
+  ],
+  "sequencer-clock": [
+    ["Clock and schedule", ["$clock","usb_host","midi_router","transport","sequencer"]],
+    ["Play or cancel through the same source", ["transport","sequencer","midi_router","audio_graph"]]
+  ],
+  "remote-effect": [
+    ["Address an effect edit to Processing", ["tdm_packets@Base","audio_tdm@Base","$tdm","audio_tdm@Processing","tdm_packets@Processing","session@Processing"]],
+    ["Share PCM and return wet audio", ["audio_tdm@Base","$tdm","audio_tdm@Processing","audio_graph@Processing","biquad@Processing","audio_graph@Processing","audio_tdm@Processing","$tdm","audio_tdm@Base"]]
+  ],
+  "detach-cleanup": [
+    ["Release the departed source", ["$apc","usb_host","midi_router","audio_graph"]],
+    ["Report the new binding", ["usb_host","midi_router","session","apc_surface"]]
+  ],
+  "record-to-sd": [
+    ["Address the Processing recording owner", ["session@Base","tdm_packets@Base","$tdm","tdm_packets@Processing","session@Processing","recorder@Processing"]],
+    ["Capture and write on Processing", ["audio_graph@Processing","recorder@Processing","sd_store@Processing","$sd@Processing"]]
+  ]
+};
+</script>
+<script id="atlas-view">
+const root = document.getElementById("atlas");
+const byId = Object.fromEntries(modules.map(entry => [entry[0], entry]));
+
+function esc(value) {
+  const entities = {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
+  return String(value).replace(/[&<>"']/g, char => entities[char]);
+}
+
+function node(id) {
+  const [type, instance] = id.split("@");
+  const external = type.startsWith("$");
+  const category = type === "$operator" ? "operator" : external ? "hardware" : byId[type]?.[2] === "desktop" ? "app" : "firmware";
+  const onBase = ["A","B","Physical","Sounding"].includes(instance);
+  const place = category === "firmware" ? (onBase ? "Base · " + instance : instance || "Base") :
+    category === "app" ? "PC" : instance;
+  return {type, instance, place, category, label: byId[type]?.[1] ?? actors[type], external};
+}
+
+function instanceName(id) {
+  const {label, place} = node(id);
+  return place ? label + " (" + place + ")" : label;
+}
+
+function chip(id) {
+  const {type, place, external, label} = node(id);
+  const text = esc(label) + (place ? '<small class="node-place">' + esc(place) + "</small>" : "");
+  if (external) return '<span class="module-chip actor">' + text + "</span>";
+  return '<a class="module-chip" href="#module/' + type + '">' + text + "</a>";
+}
+
+function paperLinks(ids) {
+  return ids.map(id => {
+    const [label, path] = papers[id];
+    return '<a href="firmware-research/' + path + '">' + esc(label) + "</a>";
+  }).join(" · ");
+}
+
+function legend(test) {
+  const used = new Set(Object.values(test.links).map(link => link[2]));
+  const marks = Object.entries(kinds).filter(([id]) => used.has(id)).map(([, [label, color]]) =>
+    '<span style="--edge:' + color + '"><i aria-hidden="true"></i>' + esc(label) + "</span>");
+  return '<div class="legend" aria-label="Connector colors">' + marks.join("") + "</div>";
+}
+
+function connections(test) {
+  const all = Object.values(test.links);
+  return '<div class="wires" aria-label="Standing module connections">' + test.nodes.map(from => {
+    const outgoing = all.filter(link => link[0] === from);
+    if (!outgoing.length) return "";
+    const wires = outgoing.map(([, to, kind, port]) => {
+      const [label, color] = kinds[kind];
+      return '<div class="wire"><div class="wire-connector" style="--edge:' + color + '">' +
+        '<span title="' + esc(label) + '">' + esc(port) + '</span>' +
+        '<span class="shaft" aria-label="to"></span>' +
+        "</div>" + chip(to) + "</div>";
+    });
+    return '<div class="wire-group">' + chip(from) + '<div class="wire-outputs">' + wires.join("") + "</div></div>";
+  }).join("") + "</div>";
+}
+
+function wrap(value, columns) {
+  const lines = [];
+  let line = "";
+  for (const word of value.split(" ")) {
+    if (line && line.length + word.length + 1 > columns) {
+      lines.push(line);
+      line = word;
+    } else {
+      line += (line ? " " : "") + word;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function svgText(lines, x, y, spacing, attrs = "") {
+  return '<text x="' + x + '" y="' + y + '" ' + attrs + '>' + lines.map((line, i) =>
+    '<tspan x="' + x + '" dy="' + (i ? spacing : 0) + '">' + esc(line) + "</tspan>"
+  ).join("") + "</text>";
+}
+
+function sequence(test, phaseIndex = -1) {
+  const phases = phaseIndex < 0 ? test.phases : [test.phases[phaseIndex]];
+  const participantSet = new Set(phases.flatMap(([, steps]) => steps.flatMap(([key]) => test.links[key].slice(0, 2))));
+  const participants = test.nodes.filter(id => participantSet.has(id));
+  const left = 300;
+  const laneWidth = 94;
+  const width = left + laneWidth * participants.length + 4;
+  const x = Object.fromEntries(participants.map((id, i) => [id, left + laneWidth * (i + .5)]));
+  let y = 107;
+  let counter = phaseIndex < 0 ? 0 : test.phases.slice(0, phaseIndex).reduce((sum, [, steps]) => sum + steps.length, 0);
+  const chart = [];
+  const notes = [];
+  for (const [phase, steps] of phases) {
+    chart.push('<rect x="0" y="' + (y - 6) + '" width="' + width + '" height="25" fill="#eaf2f4"/>');
+    chart.push(svgText([phase], 13, y + 10, 0, 'class="seq-stage"'));
+    notes.push("<strong>" + esc(phase) + "</strong><ol>");
+    y += 28;
+    for (const [key, detail] of steps) {
+      const [from, to, kind, port] = test.links[key];
+      const [label, color] = kinds[kind];
+      const lines = wrap(detail, 39);
+      const number = ++counter;
+      const middle = y + 12;
+      const sign = Math.sign(x[to] - x[from]);
+      const start = x[from] + 3 * sign;
+      const stop = x[to] - 4 * sign;
+      const gap = stop - 7 * sign;
+      const lineStyle = kind === "status" ? ' stroke-dasharray="5 3"' : "";
+      chart.push('<g><title>' + esc(port + " · " + label) + '</title><line x1="' + start + '" y1="' + middle +
+        '" x2="' + gap + '" y2="' + middle + '" stroke="' + color + '" stroke-width="2"' + lineStyle + '/>' +
+        '<path d="M' + stop + ' ' + middle + 'L' + gap + ' ' + (middle - 4) + 'L' + gap + ' ' + (middle + 4) +
+        'Z" fill="' + color + '"/><circle cx="' + x[from] + '" cy="' + middle + '" r="2.6" fill="' + color + '"/></g>');
+      chart.push(svgText([String(number).padStart(2, "0")], 14, y + 16, 0, 'class="seq-number"'));
+      chart.push(svgText(lines, 42, y + 16, 15, 'class="seq-note"'));
+      notes.push("<li>" + esc(instanceName(from)) + " → " + esc(instanceName(to)) + " · " + esc(detail) + "</li>");
+      y += Math.max(25, lines.length * 15 + 10);
+    }
+    notes.push("</ol>");
+    y += 10;
+  }
+  const lifelines = participants.map(id => '<line class="lane" x1="' + x[id] + '" y1="97" x2="' + x[id] + '" y2="' + (y - 8) + '"/>').join("");
+  const headers = participants.map(id => {
+    const who = node(id);
+    const labelLines = wrap(who.label, 12);
+    const variants = {operator:["Operator","actor"], hardware:["Hardware","actor"], app:["PC software","app"], firmware:["Firmware","lane"]};
+    const [layer, style] = variants[who.category];
+    const box = '<rect class="' + style + '-back" x="' + (x[id] - 43) +
+      '" y="12" width="86" height="81" rx="6"/><rect class="' + style + '-bar" x="' +
+      (x[id] - 39) + '" y="17" width="78" height="15" rx="3"/>' +
+      svgText([layer], x[id], 28, 0, 'text-anchor="middle" class="lane-kind"');
+    const name = svgText(labelLines, x[id], who.place ? 48 : (labelLines.length > 1 ? 51 : 61), 13,
+      'text-anchor="middle" font-weight="680" style="font-size:11.5px"');
+    const place = who.place ? svgText([who.place], x[id], 85, 0, 'text-anchor="middle" class="seq-place"') : "";
+    return who.external ? box + name + place : '<a href="#module/' + who.type + '" aria-label="' + esc(instanceName(id)) + '">' + box + name + place + "</a>";
+  }).join("");
+  return '<div class="scroller" tabindex="0" role="region" aria-label="Sequence diagram. Scroll horizontally to see all lifelines.">' +
+    '<svg class="seq" width="' + width + '" height="' + y + '" viewBox="0 0 ' + width + " " + y +
+    '" role="img" aria-labelledby="seqTitle" xmlns="http://www.w3.org/2000/svg"><title id="seqTitle">' +
+    esc(test.title) + ' · time runs down</title><rect width="100%" height="100%" fill="white"/>' +
+    '<line x1="' + (left - 7) + '" y1="13" x2="' + (left - 7) + '" y2="' + (y - 10) +
+    '" stroke="#d7e1e7"/>' + headers + lifelines + chart.join("") + '</svg></div>' +
+    '<details class="step-list"><summary>Read the sequence as text</summary>' + notes.join("") + '</details>';
+}
+
+function scenario(test, mode) {
+  const index = cases.indexOf(test);
+  const firstFocus = test.nodes.length > 10 ? 0 : -1;
+  const items = cases.map((item, i) => '<a href="#' + item.id + "/" + mode + '"' +
+    (item === test ? ' aria-current="page"' : "") + "><span>" + String(i + 1).padStart(2, "0") +
+    "</span><span>" + esc(item.title) + "</span></a>");
+  const options = cases.map((item, i) => '<option value="' + item.id + '"' + (item === test ? " selected" : "") +
+    ">" + (i + 1) + ". " + esc(item.title) + "</option>");
+  const switches = ["connections", "sequence"].map(view => '<a href="#' + test.id + "/" + view + '"' +
+    (view === mode ? ' aria-current="page"' : "") + ">" + (view === "sequence" ? "Sequence ↓" : "Connections →") + "</a>");
+  const link = (i, label) => cases[i] ? '<a href="#' + cases[i].id + "/" + mode + '">' + label + "</a>" : "<span></span>";
+  const figure = mode === "sequence" ?
+    '<h3>Interactions over time</h3><p class="caption">Read down. Each lifeline names its layer and board. Dashed arrows carry acknowledgements or state updates.</p>' +
+    '<label class="phase-select">Focus phase <select id="focus-phase"><option value="-1">All phases</option>' +
+    test.phases.map(([phase], i) => '<option value="' + i + '"' + (i === firstFocus ? " selected" : "") + '>' + esc(phase) + "</option>").join("") +
+    '</select></label>' + legend(test) + '<div id="phase-diagram">' + sequence(test, firstFocus) + "</div>" :
+    '<h3>Module paths</h3>' + flow(paths[test.id]) +
+    '<h3>All standing connections</h3><p class="caption">Read each wire from its source to its destination. Select any module for its interface.</p>' + legend(test) + connections(test);
+  root.innerHTML = '<div class="workspace' + (mode === "sequence" ? " sequence-view" : "") + '"><nav class="scenario-nav" aria-label="Scenario list"><h2>Scenarios</h2>' +
+    items.join("") + '</nav><div><label class="mobile-nav">Scenario<select id="choose-case">' + options.join("") +
+    '</select></label><article class="case"><p class="placement">' + String(index + 1).padStart(2, "0") +
+    " / " + cases.length + " · " + esc(test.place) + '</p><h2 id="case-title">' + esc(test.title) + '</h2><p>' + esc(test.intro) +
+    '</p><nav class="switcher" aria-label="Scenario views">' + switches.join("") + "</nav>" + figure +
+    '<div class="case-footer"><strong>Acceptance</strong><p>' + esc(test.check) + '</p></div>' +
+    (test.id === "dual-panels" ? '<p><a href="#polling">Run the button polling model →</a></p>' : "") + '<div class="sources">' +
+    paperLinks(test.sources) + '</div><nav class="pager" aria-label="Adjacent scenarios">' + link(index - 1, "← Previous scenario") +
+    link(index + 1, "Next scenario →") + "</nav></article></div></div>";
+  document.getElementById("choose-case").addEventListener("change", event => {
+    location.hash = event.currentTarget.value + "/" + mode;
+  });
+  document.getElementById("focus-phase")?.addEventListener("change", event => {
+    document.getElementById("phase-diagram").innerHTML = sequence(test, Number(event.currentTarget.value));
+  });
+}
+
+function flow(rows) {
+  return '<div class="flow">' + rows.map(([name, ids]) =>
+    '<div class="flow-row"><strong class="path-label">' + esc(name) + "</strong>" +
+    ids.map(chip).join('<span class="flow-arrow" aria-label="connects to">→</span>') + "</div>").join("") + "</div>";
+}
+
+const pollingPresets = {
+  one: ["One UI, idle OLED", "flat", 1, 100, 10, 0, "chunks", 2],
+  two: ["Two UIs, dirty OLED updates", "flat", 2, 100, 10, 128, "chunks", 2],
+  four: ["Four UIs, dirty OLED updates", "flat", 4, 100, 10, 128, "chunks", 2],
+  stress: ["Four UIs, 5 ms sampling", "flat", 4, 100, 5, 0, "chunks", 2],
+  full: ["Four UIs, full OLED transfers", "flat", 4, 100, 10, 1024, "whole", 2],
+  fast: ["Four UIs, 400 kHz candidate", "flat", 4, 400, 5, 128, "chunks", 2],
+  compact: ["Compact Base, one UI per face", "compact", 2, 100, 10, 128, "chunks", 2]
+};
+
+function modelPolls([, profile, panels, khz, periodMs, oledRate, mode, consecutive]) {
+  const duration = 3000000;
+  const period = periodMs * 1000;
+  const domains = profile === "flat" ? 1 : 2;
+  const selectBytes = domains === 1 ? 8 : 4;
+  const setupUs = domains === 1 ? 30 : 20;
+  const us = bytes => Math.ceil((bytes + selectBytes) * 9000 / khz + setupUs);
+  const pollUs = us(5);
+  const chunkBytes = mode === "whole" ? 1024 : 16;
+  const oledUs = us(7 + chunkBytes);
+  const results = [];
+  const samples = Array.from({length: panels}, () => []);
+  let maxLag = 0;
+  for (let bus = 0; bus < domains; bus++) {
+    const jobs = [];
+    const busPanels = [];
+    for (let panel = bus; panel < panels; panel += domains) {
+      busPanels.push(panel);
+      const offset = Math.floor(period * Math.floor(panel / domains) / Math.ceil(panels / domains));
+      for (let due = offset; due < duration; due += period) jobs.push({panel, due, work: pollUs, button: true});
+      if (oledRate) {
+        const interval = Math.ceil(1000000 * chunkBytes / oledRate);
+        const first = 1000 + Math.floor(panel * interval / panels);
+        for (let due = first; due < duration; due += interval) jobs.push({panel, due, work: oledUs, button: false});
+      }
+    }
+    jobs.sort((a,b) => a.due - b.due);
+    const pending = {button: [], oled: []};
+    const trace = [];
+    let next = 0, time = 0, busy = 0, oledDone = 0;
+    while (time < duration && (next < jobs.length || pending.button.length || pending.oled.length)) {
+      if (!pending.button.length && !pending.oled.length && jobs[next].due > time) time = jobs[next].due;
+      while (next < jobs.length && jobs[next].due <= time) {
+        const job = jobs[next++];
+        pending[job.button ? "button" : "oled"].push(job);
+      }
+      const job = pending.button.shift() ?? pending.oled.shift();
+      const end = time + job.work;
+      busy += Math.min(end, duration) - time;
+      trace.push({...job, start: time, end});
+      if (end <= duration) {
+        if (job.button) {
+          samples[job.panel].push(end);
+          maxLag = Math.max(maxLag, time - job.due);
+        } else oledDone++;
+      }
+      time = end;
+    }
+    const offered = busPanels.length * (pollUs / period + oledRate * oledUs / (chunkBytes * 1000000));
+    results.push({trace, offered, busy: busy / duration, oledDone, oledOffered: jobs.filter(job => !job.button).length});
+  }
+  let maxStable = 0;
+  for (const seen of samples) {
+    for (let i = consecutive; i < seen.length; i++) maxStable = Math.max(maxStable, seen[i] - seen[i - consecutive]);
+  }
+  return {pollUs, oledUs, results, maxLag, maxStable};
+}
+
+function pollingView() {
+  const options = Object.entries(pollingPresets).map(([id, [label]]) =>
+    '<option value="' + id + '">' + esc(label) + "</option>").join("");
+  function field(id, label, values) {
+    return '<label>' + label + '<select id="' + id + '">' + values.map(([value, name]) =>
+      '<option value="' + value + '">' + name + "</option>").join("") + "</select></label>";
+  }
+  root.innerHTML = '<article class="overview"><h2>Button polling on the Base</h2>' +
+    '<p>I²C serves the UI and setup peripherals. Audio and messages between CPU boards use the independent TDM clock and data lanes.</p>' +
+    '<div class="model-controls"><label>Scenario<select id="poll-preset">' + options + "</select></label>" +
+    field("poll-profile","Board", [["flat","Two-slot / Four-slot Base"],["compact","Compact Base"]]) +
+    field("poll-count","Button banks", [[1,1],[2,2],[3,3],[4,4]]) +
+    field("poll-khz","I²C speed", [[100,"100 kHz"],[400,"400 kHz"]]) +
+    field("poll-period","Poll period", [[5,"5 ms"],[10,"10 ms"],[20,"20 ms"]]) +
+    field("poll-oled","OLED bytes/s per board", [[0,0],[128,128],[512,512],[1024,1024],[10240,10240]]) +
+    field("poll-mode","OLED transfer", [["chunks","16-byte chunks"],["whole","1 KiB whole image"]]) +
+    field("poll-debounce","Confirmations", [[2,"2 samples"],[3,"3 samples"]]) +
+    '</div><div id="poll-result" aria-live="polite"></div><h3>Scenario comparison</h3>' +
+    '<div class="scroller"><table class="model-table"><thead><tr><th>Profile</th><th class="metric">Offered load</th><th class="metric">Poll wait</th><th class="metric">Stable-edge delay</th></tr></thead><tbody>' +
+    Object.values(pollingPresets).map(preset => {
+      const value = modelPolls(preset);
+      return "<tr><td>" + esc(preset[0]) + '</td><td class="metric">' + Math.max(...value.results.map(bus => bus.offered * 100)).toFixed(0) +
+        '%</td><td class="metric">' + (value.maxLag / 1000).toFixed(1) + ' ms</td><td class="metric">' +
+        (value.maxStable / 1000).toFixed(1) + " ms</td></tr>";
+    }).join("") + "</tbody></table></div>" +
+    '<p class="sources">' + paperLinks(["polling","hardware"]) + ' · <a href="#dual-panels/sequence">Two-panel sequence</a></p></article>';
+  const preset = document.getElementById("poll-preset");
+  const inputs = ["profile","count","khz","period","oled","mode","debounce"].map(id => document.getElementById("poll-" + id));
+  const show = () => {
+    const [profile, count, khz, period, oled, mode, debounce] = inputs.map(item => item.value);
+    const compact = profile === "compact";
+    for (const option of inputs[1].options) option.disabled = compact && Number(option.value) > 2;
+    const panels = Math.min(Number(count), compact ? 2 : 4);
+    inputs[1].value = String(panels);
+    const result = modelPolls(["",profile,panels,Number(khz),Number(period),Number(oled),mode,Number(debounce)]);
+    const pct = value => (100 * value).toFixed(1) + "%";
+    const ms = value => (value / 1000).toFixed(2) + " ms";
+    const peak = key => Math.max(...result.results.map(bus => bus[key]));
+    const span = 50000, x = us => 66 + us * 708 / span;
+    const trace = result.results.map((bus,i) => {
+      const y = 33 + i * 36;
+      return '<text x="12" y="' + (y + 13) + '" fill="#345369">I²C ' + (i + 1) + '</text>' +
+        '<rect x="66" y="' + y + '" width="708" height="20" rx="4" fill="#eaf0f3"/>' +
+        bus.trace.filter(job => job.start < span).map(job => '<rect x="' + x(job.start) + '" y="' + (y + 2) +
+          '" width="' + (x(Math.min(span,job.end)) - x(job.start)) + '" height="16" fill="' +
+          (job.button ? "#236a92" : "#b47238") + '"><title>' +
+          (job.button ? "Button " : "OLED ") + (job.panel + 1) + " · " + ms(job.start) + " to " + ms(job.end) +
+          "</title></rect>").join("");
+    }).join("");
+    const ticks = Array.from({length:6}, (_, i) =>
+      '<text x="' + x(i * 10000) + '" y="19" text-anchor="middle" fill="#456074">' + i * 10 + "</text>").join("");
+    document.getElementById("poll-result").innerHTML =
+      '<div class="model-stats"><div><strong>' + pct(peak("offered")) + '</strong>Requested load on busiest bus</div><div><strong>' +
+      ms(result.maxLag) + '</strong>Longest poll wait before transfer</div><div><strong>' + ms(result.maxStable) +
+      '</strong>Longest modeled stable-edge recognition</div><div><strong>' + ms(result.pollUs) + '</strong>One selected bank read</div></div>' +
+      '<h3>First 50 ms of bus time</h3><div class="legend"><span style="--edge:#236a92"><i></i>Button read</span><span style="--edge:#b47238"><i></i>OLED write</span></div>' +
+      '<svg viewBox="0 0 805 ' + (66 + 36 * (result.results.length - 1)) + '" width="100%" role="img" aria-label="Modeled button and display time on each I²C controller, in milliseconds" font-family="system-ui" font-size="12">' +
+      ticks + '<text x="790" y="19" fill="#456074">ms</text>' + trace + '</svg><p class="caption">Priority goes to waiting button reads once the current transfer ends. Offered load above 100% accumulates backlog. The 3 s model includes mux traffic and estimated START/STOP overhead. It excludes retries and measured firmware overhead.</p>';
+  };
+  const applyPreset = () => {
+    pollingPresets[preset.value].slice(1).forEach((value,i) => { inputs[i].value = String(value); });
+    show();
+  };
+  preset.addEventListener("change", applyPreset);
+  for (const input of inputs) input.addEventListener("change", show);
+  preset.value = "four";
+  applyPreset();
+}
+
+function tdmView() {
+  const idle = null;
+  const base = ["Base","PCM + message","base"];
+  const processing = ["Processing","PCM + message","processing"];
+  const midiIo = ["TRS MIDI","Message","midiio"];
+  const guard = ["Guard","High-Z","guard"];
+  const processingOne = ["Processing 1","PCM + message","processing"];
+  const processingTwo = ["Processing 2","PCM + message","processing"];
+  const d0 = [base,base,idle,idle,idle,idle,idle,idle];
+  const d2 = [midiIo,midiIo,midiIo,idle,idle,idle,idle,idle];
+  const d3 = Array(8).fill(idle);
+  const tables = {
+    exclusive: [d0,[processing,processing,idle,idle,idle,idle,idle,idle],d2,d3],
+    guarded: [d0,[processingOne,processingOne,guard,processingTwo,processingTwo,guard,idle,idle],d2,d3]
+  };
+  root.innerHTML = '<article class="overview"><h2>One broadcast TDM frame</h2>' +
+    '<p>The Base clocks four parallel data lanes. This example uses 48 kHz frames and 32-bit slots. Each row has one writer per slot. Every board can observe the traffic on the shared wires.</p>' +
+    '<label class="phase-select">Illustrative slot map <select id="tdm-layout"><option value="exclusive">One writer per lane</option><option value="guarded">Two Processing boards share D1</option></select></label>' +
+    '<div id="tdm-map" class="scroller"></div>' +
+    '<h3>One owned 32-bit word</h3>' +
+    '<div class="model-stats"><div><strong>Bits 31–16</strong>Signed PCM16 sample</div><div><strong>Bits 15–0</strong>Next 16-bit message word</div></div>' +
+    '<p>An eight-word short packet takes up to about 167 µs at one message word per frame, or 83 µs at two, before queueing and DMA service. The owner consumes its words in scheduled order. An addressed edit acts only at the destination Session.</p>' +
+    '<p class="sources">' + paperLinks(["tdm"]) + ' · <a href="#remote-effect/sequence">Remote effect sequence</a> · <a href="#apc-processing/sequence">APC on Processing sequence</a></p></article>';
+  const input = document.getElementById("tdm-layout");
+  function show() {
+    const header = Array.from({length:8}, (_, slot) => '<th scope="col">' + (slot * 32) + '–' + (slot * 32 + 31) + '</th>').join("");
+    const rows = tables[input.value].map((lane, i) => '<tr><th scope="row">D' + i + '</th>' +
+      lane.map(slot => slot ? '<td class="' + slot[2] + '">' + slot[0] + '<small>' + slot[1] + "</small></td>" : '<td>—<small>Idle</small></td>').join("") + "</tr>").join("");
+    document.getElementById("tdm-map").innerHTML =
+      '<table class="frame-table"><caption>256 BCLK periods · 20.83 µs per frame</caption><thead><tr><th>Lane</th>' +
+      header + "</tr></thead><tbody>" + rows + "</tbody></table>";
+  }
+  input.addEventListener("change", show);
+  show();
+}
+
+function moduleDirectory(selected) {
+  const overviewPaths = [
+    ["Musical MIDI", ["usb_host", "midi_router", "midi_rules", "midi_router", "audio_graph", "reference_synth"]],
+    ["Surface edit", ["apc_surface", "session", "audio_graph"]],
+    ["Audio output", ["audio_graph", "biquad", "audio_graph", "audio_tdm", "$speaker"]],
+    ["Patch staging", ["patch_compiler", "sd_store", "session", "patch_loader"]],
+    ["Processing control", ["session@Base", "tdm_packets@Base", "$tdm", "tdm_packets@Processing", "session@Processing", "audio_graph@Processing"]]
+  ];
+  const index = Object.entries(groups).map(([id, title]) =>
+    '<a href="#group/' + id + '">' + esc(title) + "</a>").join(" · ");
+  const cards = Object.entries(groups).map(([group, title]) => {
+    const entries = modules.filter(entry => entry[2] === group).map(entry => {
+      const [id, label, , place, owns, control, input, output] = entry;
+      const uses = cases.map((test, i) => test.nodes.some(item => node(item).type === id) ?
+        '<a href="#' + test.id + '" title="' + esc(test.title) + '">' + (i + 1) + "</a>" : "").filter(Boolean);
+      const brief = '../firmware/' + (group === "desktop" ? "tools/" : "modules/") + id + '/README.md';
+      return '<article id="module-' + id + '" class="module-card' + (id === selected ? " selected" : "") + '"><h4>' + esc(label) +
+        '</h4><p class="meta"><code>' + id + '</code> · ' + esc(place) + '</p><dl><dt>Owns</dt><dd>' + esc(owns) +
+        '</dd><dt>Control</dt><dd>' + esc(control) + '</dd><dt>Input</dt><dd>' + esc(input) + '</dd><dt>Output</dt><dd>' +
+        esc(output) + '</dd></dl><p class="refs"><a href="' + brief + '">Initial brief</a>' +
+        (uses.length ? " · Scenarios · " + uses.join(" · ") : "") + "</p></article>";
+    });
+    return '<section class="group" id="group-' + group + '"><h3>' + esc(title) + '</h3><div class="directory">' +
+      entries.join("") + "</div></section>";
+  });
+  root.innerHTML = '<article class="overview"><h2>Module directory</h2><p>Each firmware ID is a proposed <code>firmware/modules/&lt;id&gt;/</code> owner. ' +
+    'Target assembly owns instance wiring and board profiles. The contract owner publishes the port shapes and their timing and ownership rules.</p>' +
+    '<h3>Connections at a glance</h3>' + flow(overviewPaths) + '<p>' + index + '</p>' + cards.join("") +
+    '<p class="sources">' + paperLinks(["contracts", "hardware", "lineage"]) + "</p></article>";
+}
+
+function draw() {
+  const [page, detail] = location.hash.slice(1).split("/");
+  const directory = ["module", "modules", "group"].includes(page);
+  const polling = page === "polling";
+  const tdm = page === "tdm";
+  for (const [id, active] of [["nav-cases", !directory && !polling && !tdm], ["nav-modules", directory], ["nav-polling", polling], ["nav-tdm", tdm]]) {
+    const item = document.getElementById(id);
+    if (active) item.setAttribute("aria-current", "page");
+    else item.removeAttribute("aria-current");
+  }
+  if (tdm) {
+    tdmView();
+    window.scrollTo(0, 0);
+  } else if (polling) {
+    pollingView();
+    window.scrollTo(0, 0);
+  } else if (directory) {
+    moduleDirectory(page === "module" ? detail : "");
+    const target = page === "module" ? "module-" + detail : "group-" + detail;
+    document.getElementById(target)?.scrollIntoView({block:"start"});
+  } else {
+    const test = cases.find(item => item.id === page) ?? cases[0];
+    scenario(test, detail === "sequence" ? "sequence" : "connections");
+    window.scrollTo(0, 0);
+  }
+}
+
+window.addEventListener("hashchange", draw);
+draw();
+</script>
+</body>
+</html>

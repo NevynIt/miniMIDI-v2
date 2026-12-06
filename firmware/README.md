@@ -1,10 +1,18 @@
 # Firmware
 
-miniMIDI v2 firmware is planned for the Raspberry Pi Pico SDK with CMake. The SDK version, board definitions, and build targets are pending.
+The [initial module briefs](module-briefs.md) give each firmware module and computer tool an owned directory, interface, first implementation slice and acceptance fixture.
 
-- Use the [four-slot Base A1 GPIO map](../hardware/base/interface/base_gpio_map.csv) or the [two-slot GPIO map](../hardware/base-two-slot/interface/base_gpio_map.csv) for the chosen flat base. See the [stack connector pinout](../hardware/base/interface/connector_pinout.csv) and [debug pinout](../hardware/base/interface/debug_pinout.csv).
-- Use the [Compact Base A0 GPIO map](../hardware/base-dual-face/interface/gpio_map.csv) for the dual-face controller and distinguish the two stack faces by discovery bus.
-- Use the Processing A3 [root schematic](../hardware/processing/miniMIDI_Processing_A3.kicad_sch) and [stack, discovery and service sheet](../hardware/processing/03_Stack_discovery_and_service.kicad_sch) for the RP2350A target, TDM, and IRQ wiring.
+The [firmware module atlas](../docs/firmware-atlas.html#apc-base) lists proposed module interfaces and shows standing connections and sequence diagrams for 15 scenarios. The [scenario index](../docs/firmware-research/07-module-interface-decisions.md) links to each view.
+
+The [firmware architecture recommendation](../docs/firmware-research/README.md) illustrates typed connectors, patch format and processing placement. See the [TDM transport proposal](../docs/firmware-research/08-tdm-peer-transport.md) and [button polling model](../docs/firmware-atlas.html#polling).
+
+Firmware for the RP2040 and RP2350 targets is planned for the Raspberry Pi Pico SDK with CMake. The SDK version, board definitions, and build targets are pending.
+
+The [illustrated breadboard build guide](breadboard-builds.md) covers USB-only bring-up and off-the-shelf add-ons for development without custom PCBs.
+
+- Use the [Four-slot Base GPIO map](../hardware/base/interface/base_gpio_map.csv) or the [Two-slot Base GPIO map](../hardware/base-two-slot/interface/base_gpio_map.csv) for the chosen flat base. See the [stack connector pinout](../hardware/base/interface/connector_pinout.csv) and [debug pinout](../hardware/base/interface/debug_pinout.csv).
+- Use the [Compact Base GPIO map](../hardware/base-dual-face/interface/gpio_map.csv) for the dual-face controller and distinguish the two stack faces by discovery bus.
+- See the [Processing root schematic](../hardware/processing/miniMIDI_Processing_A3.kicad_sch) and [stack, discovery and service sheet](../hardware/processing/03_Stack_discovery_and_service.kicad_sch) for RP2350A, TDM and IRQ wiring. The [Wireless Processing notes](../hardware/processing-esp32/START_HERE.md) cover the ESP32-S3 board.
 - Use the [Audio connector pinout](../hardware/audio/connector_pinout.csv), [UI button map](../hardware/ui/button_map.csv), [OLED pinout](../hardware/ui/oled_pinout.csv), and [LED pixel map](../hardware/led/Interface/pixel_map.csv) when implementing the module interfaces.
 - Spacer advances the logical stack height without an I²C discovery device. The Base firmware needs to continue scanning past the empty address. See the [spacer wiring](../hardware/spacer/connector_pinout.csv).
 

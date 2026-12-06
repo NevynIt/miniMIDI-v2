@@ -110,3 +110,11 @@ R95,50.0,13.0,0.0,F.Cu,VBUS sensing
 R96,55.0,13.0,0.0,F.Cu,VBUS sensing
 J110,1.7,12.3,0.0,F.Cu,Test
 J111,138.3,12.3,0.0,F.Cu,Test
+J104,65.0,8.49,180.0,B.Cu,Bottom discovery bay 3
+J105,8.0,8.49,180.0,B.Cu,Bottom discovery bay 3
+R220,114.0,42.0,0.0,F.Cu,Bottom discovery bay 3
+R221,114.0,44.4,0.0,F.Cu,Bottom discovery bay 3
+J106,75.0,41.51,0.0,B.Cu,Bottom discovery bay 4
+J107,132.0,41.51,0.0,B.Cu,Bottom discovery bay 4
+R230,122.5,37.0,0.0,F.Cu,Bottom discovery bay 4
+R231,121.5,39.4,0.0,F.Cu,Bottom discovery bay 4

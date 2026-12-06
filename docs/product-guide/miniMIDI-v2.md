@@ -2,15 +2,15 @@
 
 A visual guide to the modular MIDI and audio hardware.
 
-![KiCad 3D render of the exploded Two-slot Base assembly, with Processing and UI on the left and Audio and LED on the right](assets/two-slot-exploded.png)
+![KiCad 3D render of the Two-slot Base with Processing and UI in top bay 1 and Audio and LED in top bay 2](assets/two-slot-exploded.png)
 
-Start with the Two-slot Base. Add Processing and Audio below the controls and RGB panel. The same module interface works across the Four-slot Base and Compact Base.
+Start with the Two-slot Base. The example uses its top bays for Processing and Audio, with UI and LED above them. Two more bays are available underneath.
 
-Engineering prototype · Nine active boards · KiCad 10.0.8
+Engineering prototype · Eleven active boards · KiCad 10.0.8
 
 ## What goes where
 
-miniMIDI v2 is a modular platform for building and testing MIDI-controlled instruments and audio processors. The base connects the modules, distributes power and gives firmware a way to find and configure each board.
+miniMIDI v2 is a modular platform for MIDI, audio, and Eurorack control. The base connects the modules, distributes power, and gives firmware a way to find and configure each board.
 
 ![System map of the two-slot build, showing the USB, control, audio and pixel paths](assets/system-map.svg)
 
@@ -28,21 +28,21 @@ The LED module adds an 8 × 8 RGB panel. The illustrated build places it at the 
 
 ## Choose a base
 
-All three bases use the same A/B module interface. Choose the footprint and the way you want the modules to face before choosing the stack order.
+Each A/B bay supports four mechanical and discovery positions. Verify loaded power and bus timing on the intended build.
 
-![The three base boards shown to a common scale with their connector positions identified](assets/base-comparison.png)
+![The three bases at the same scale, with top and underside bay counts and module positions for each face](assets/base-comparison.png)
 
 ### Two-slot Base · 140 × 50 mm
 
-Two side-by-side stacks with the same controller, USB device/host, dedicated 5 V inlet and microSD as the Four-slot Base. The finished 140 mm edge makes this a purpose-built short board. Discovery uses mux channels 0 and 1.
+Two bays per face give **8 top + 8 bottom** positions. The 140 mm board has USB device and host ports, a dedicated 5 V inlet, and microSD. All four bays use the same discovery mux.
 
 ### Four-slot Base · 280 × 50 mm
 
-Four side-by-side stacks at 70 mm pitch. Controller circuitry occupies the first two bays. Bays 3 and 4 carry the backplane onward. The 140 and 210 mm markings are user-cut references on an intact fabrication outline.
+Four side-by-side bays at 70 mm pitch give **16 top + 0 bottom** positions. The 140 and 210 mm markings are user-cut references on an intact fabrication outline.
 
 ### Compact Base · 69.8 × 50 mm
 
-One upward stack and one downward stack, with up to four logical positions per face. A single USB-C device port also supplies power. Independent discovery buses identify the faces, which share the audio bus and power budget.
+One bay above and one below give **4 top + 4 bottom** positions. A single USB-C device port also supplies power. The faces use independent I²C discovery buses and share audio and power.
 
 ## Stack a module
 
@@ -52,15 +52,33 @@ Think of a **bay** as a physical connector pair on the base, and a **height** as
 
 ### Align A to A and B to B
 
-Match the pin-1 marks on both rows. Across the two-slot base, bay 1 is at 0° and bay 2 at 180°. Across four bays the pattern is 0° / 180° / 0° / 180°. The asymmetric row locations provide an orientation cue.
+Match the pin-1 marks on both rows. On the Two-slot Base top, bay 1 is at 0° and bay 2 at 180°. On the Four-slot Base top, the pattern is 0° / 180° / 0° / 180°.
 
 ### Rotate at each pass-through
 
-Both Processing boards, Audio and Spacer have underside male pins and topside female sockets. The socket pair is laid out for the next board to rotate 180° in its plane. Both boards still face outward in the same direction.
+Processing, Wireless Processing, Audio, TRS MIDI, Eurorack CV and gate, and Spacer pass signals through. Their lower pins and upper sockets place the next board 180° around, still facing outward.
 
 ### End with the controls or LEDs
 
 UI and LED have lower headers only. Put either at the outward end of a stack. Use the mounting holes and hardware supports to carry load, and check USB plugs, jack tails, and switch and OLED clearance.
+
+## Locate the Two-slot Base bays
+
+The board has two side-by-side bay locations. Each location has a top socket pair and an underside socket pair. The opposite-side pair is offset to clear the socket bodies and tails.
+
+![Bay map showing 1 and 2 on top, 3 and 4 underneath viewed through the board, and 4 and 3 from below, with A/B connector references](assets/two-slot-bays.svg)
+
+### Looking down from the top
+
+Read bays **1 / 2** from left to right on the top face. Looking through the PCB in the same orientation, bays **3 / 4** sit below them from left to right.
+
+### Looking directly at the underside
+
+Turn the base over left-to-right. The underside reads **4 / 3**. Match the bay labels and A/B pin-1 marks on that mating face. The first lower module's components point outward.
+
+### Four positions per bay
+
+Each bay starts at height `000` and supports four mechanical and discovery positions. The four stacks share system power and TDM. Check mechanical support, loaded power, and bus timing on the intended build.
 
 ## Build on both faces
 
@@ -78,7 +96,7 @@ Top starts on I²C0 at height 000. Bottom starts on I²C1 at height 000. The sam
 
 ### Qualify the entire load
 
-The four positions per face describe the connector and discovery capacity. The two stacks draw from one 5 V source. Check support, clearance, source current, inrush and audio timing with the intended combination.
+The Compact Base has four mechanical and discovery positions on each face. Both stacks draw from one 5 V source. Check support, clearance, source current, inrush and audio timing with the intended combination.
 
 ## What the base manages
 
@@ -88,7 +106,7 @@ The base RP2350A handles the system-facing ports and coordinates the modules. Th
 
 ### Power and startup
 
-The flat bases use a dedicated 5 V inlet and distribute stack power. Compact uses its device receptacle and holds stack power off while firmware qualifies source current through the USB-C CC pins. Shared reset and IRQ signals support startup and module events.
+The Two-slot and Four-slot bases use a dedicated 5 V inlet. The Compact Base uses its device receptacle and holds stack power off while firmware checks source current through the USB-C CC pins. Shared reset and IRQ support startup and module events.
 
 ### Audio clocks and time slots
 
@@ -102,11 +120,11 @@ Hardware slot-ID straps identify the bay on boards that read them. TERM0 and TER
 
 The base first chooses a discovery branch. Each module with discovery hardware has its own addressed switch. Opening that switch's channel 0 exposes the module descriptor EEPROM.
 
-![Two-slot I²C tree showing the root switch, both branches and the isolated module EEPROMs](assets/i2c-tree.svg)
+![Two-slot I²C tree showing root mux channels 0 through 3, their top and underside bays, and an isolated module EEPROM](assets/i2c-tree.svg)
 
 ### Select a branch
 
-On the Two-slot Base, the RP2350A opens channel 0 or 1 on the root switch at `0x72`. The Four-slot Base uses channels 0–3. Software can scan one bay at a time, so separate bays can reuse the same module addresses.
+The Two-slot and Four-slot bases use root mux `0x72`. Channels 0–3 select bays 1–4 in order. Each bay starts at height `000`. Scan one branch at a time so addresses can repeat across bays.
 
 ### Read a descriptor
 
@@ -136,7 +154,7 @@ The EEPROM address `0x50` repeats behind each module switch. The UI also uses a 
 
 ## Assemble and bring up
 
-This two-slot example uses four functional modules. Start with a power-off fit check, then bring up one branch at a time before populating both stacks.
+This example uses the two top bays for four modules. Start with a power-off fit check, then bring up one branch at a time before populating both top stacks.
 
 ![Assembly sequence from bare base to lower modules to terminal boards and discovery check](assets/assembly.svg)
 
@@ -146,7 +164,7 @@ Fit Processing in bay 1 and Audio in bay 2 using the pin-1 marks. Rotate UI and 
 
 ### 2 · Prepare the supplies and modules
 
-Use the flat base's dedicated regulated 5 V inlet. Confirm current headroom and the LED power and data selectors before applying power. If the LED rail uses an external supply, keep the common ground and select only the intended input. Provision the module descriptors as needed.
+Use the Two-slot Base's dedicated regulated 5 V inlet. Confirm current headroom and the LED power and data selectors before applying power. If the LED rail uses an external supply, keep a common ground and select the intended input. Provision module descriptors as needed.
 
 ### 3 · Verify before adding load
 
@@ -154,31 +172,33 @@ At 100 kHz, expect `0x70` and `0x71` on each example branch. Read each `0x50` de
 
 ## Two-slot Base
 
-The 140 mm flat base for the example build. Its RP2350A controls two bays while both stacks share audio clocks, data and the protected 5 V path.
+The 140 × 50 mm dual-face base for the example build. Its RP2350A manages two top bays and two underside bays with shared TDM and 5 V.
 
-![Front orthographic KiCad view of the two-slot base](assets/base-two-slot-front.png)
+![Top KiCad view of the Two-slot Base, showing bays 1 and 2](assets/base-two-slot-front.png)
 
-![Underside orthographic KiCad view of the two-slot base](assets/base-two-slot-bottom.png)
+![Direct underside KiCad view of the Two-slot Base, showing bays 4 and 3 from left to right](assets/base-two-slot-bottom.png)
 
-![Populated KiCad perspective of the two-slot base](assets/base-two-slot-perspective.png)
+![Populated KiCad perspective of the top of the Two-slot Base](assets/base-two-slot-perspective.png)
+
+![Populated KiCad perspective of the underside of the Two-slot Base](assets/base-two-slot-underside-perspective.png)
 
 ### Connect
 
-J1 USB device · J2 USB host · J10 dedicated 5 V · J6 microSD. J100/J101 serve bay 1 and J102/J103 serve bay 2.
+J1 USB device · J2 USB host · J10 dedicated 5 V · J6 microSD. A/B pairs by bay are J100/J101, J102/J103, J104/J105 and J106/J107.
 
 ### Stack
 
-Two A/B socket pairs at 70 mm pitch. Bay 1 faces 0° and bay 2 faces 180°. Start both stacks at height 000.
+Two bays per face, four logical positions per bay. Top reads 1 / 2. Direct underside reads 4 / 3. Capacity is 8 top + 8 bottom.
 
 ### Discover
 
-Root switch `0x72` uses channel 0 for bay 1 and channel 1 for bay 2. The two branches share system power and TDM.
+Root mux `0x72` channels 0–3 select bays 1–4. Each bay starts at `000`. Loaded power and TDM timing require prototype checks.
 
 [Open schematic PDF](schematics/base-two-slot.pdf)
 
 ## Four-slot Base
 
-The Four-slot Base carries four physical module bays on one face, with active controller circuitry concentrated in the first two.
+The Four-slot Base has four physical bays on top for 16 top + 0 bottom positions. The controller circuitry is in the first two bays.
 
 ![Front orthographic KiCad view of the four-slot base](assets/base-front.png)
 
@@ -202,7 +222,7 @@ Root switch `0x72` uses channels 0–3 for bays 1–4. Slot-ID straps encode 00�
 
 ## Compact Base
 
-The compact RP2350A base puts one A/B socket pair on each face of a 69.8 × 50 mm board.
+The 69.8 × 50 mm RP2350A base has one A/B bay on each face for 4 top + 4 bottom positions.
 
 ![Front orthographic KiCad view of the Compact Base](assets/base-dual-face-front.png)
 
@@ -346,6 +366,56 @@ The discovery circuit stays on stack 5 V in either LED power mode. The local swi
 
 [Open schematic PDF](schematics/led.pdf)
 
+## TRS MIDI
+
+Four Type A TRS MIDI inputs and four outputs for connecting physical MIDI instruments and controllers.
+
+![Front orthographic KiCad view of TRS MIDI](assets/trs-midi-front.png)
+
+![Underside orthographic KiCad view of TRS MIDI, with port labels and USB service pinout](assets/trs-midi-bottom.png)
+
+![Populated KiCad perspective of TRS MIDI](assets/trs-midi-perspective.png)
+
+### Connect
+
+Four 3.5 mm Type A jacks on each long edge. The mirrored layout keeps inputs and outputs at the same physical positions after a 180° turn. The individual port numbers rotate with the board.
+
+### Stack
+
+The 69.8 × 50 mm board uses the Processing stack footprint and pass-through headers. An RP2350A has 2 MiB of QSPI flash and no PSRAM.
+
+### USB service
+
+A six-pin short-edge header connects to a USB-C breakout for native USB data, UF2 flashing, and standalone 5 V. Check the assembled stack, plugs, and MIDI behavior on hardware.
+
+[Open schematic PDF](schematics/trs-midi.pdf)
+[Open KiCad project](../../hardware/trs-midi/miniMIDI_TRS_MIDI_A0.kicad_pro)
+
+## Eurorack CV and gate
+
+Two CV and two gate/clock inputs and two CV and two gate/clock outputs for patching miniMIDI to a modular rack.
+
+![Front orthographic KiCad view of Eurorack CV and gate](assets/eurorack-cv-front.png)
+
+![Underside orthographic KiCad view of Eurorack CV and gate, with port labels and USB service pinout](assets/eurorack-cv-bottom.png)
+
+![Populated KiCad perspective of Eurorack CV and gate](assets/eurorack-cv-perspective.png)
+
+### Connect
+
+Each long edge has a CV input, gate/clock input, CV output, and gate/clock output. The mirrored 4 + 4 layout keeps signal roles and directions in the same places through a 180° turn.
+
+### Stack
+
+The 69.8 × 50 mm board uses the Processing stack footprint and pass-through headers. An RP2350A has 2 MiB of QSPI flash and no PSRAM.
+
+### USB service
+
+The six-pin short-edge header provides native USB data, UF2 flashing, and standalone 5 V over a USB-C breakout. Check plug fit, input protection, and pitch calibration on hardware.
+
+[Open schematic PDF](schematics/eurorack-cv.pdf)
+[Open KiCad project](../../hardware/eurorack-cv/miniMIDI_Eurorack_CV_A0.kicad_pro)
+
 ## Spacer
 
 A passive two-layer board that adds mechanical separation, rotates the next module and advances its logical height.
@@ -378,12 +448,12 @@ Connector letters and pin numbers are logical across modules. Follow the actual 
 
 ### Reading the PCB views
 
-Front and underside are straight-on KiCad renders viewed from the named face. The perspectives use the PCB's assigned models, including generic headers and component envelopes. Some optional connectors are modeled. The OLED mounts separately. Check clearances with the actual parts.
+Front and underside are straight-on KiCad renders. The views include generic headers and component envelopes. Two Eurorack components use matching VSSOP and QFN models. Some optional connectors are shown. The OLED mounts separately. Check clearances with the actual parts.
 
-### Reading the schematic links
+### Reading local links
 
-Each board page links to its own KiCad schematic PDF. Open the guide in a PDF reader that supports links to local files. Keep `schematics` next to the main PDF and `assets` next to the Markdown when moving the guide.
+Use a PDF reader that supports local links. Keep `schematics` next to the PDF and `assets` next to the Markdown. Keep the guide in its repository location to follow KiCad project links.
 
 ### Project status
 
-The document describes the active engineering designs and the intended firmware behavior. The two-slot assembly, electrical loads and signal timing still require hardware validation.
+TRS MIDI and Eurorack CV and gate pass KiCad ERC, DRC, connectivity, and schematic parity. Prototype checks cover the assembled stack, plug fit, and hardware behavior.

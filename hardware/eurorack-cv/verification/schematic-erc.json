@@ -1,0 +1,61 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-06T16:24:52",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.8",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/adede7a0-a26f-5233-a545-c0d33d96acde",
+            "violations": []
+        },
+        {
+            "path": "/RP2350A, clock, flash and debug/",
+            "uuid_path": "/adede7a0-a26f-5233-a545-c0d33d96acde/7302f011-b56c-546a-943a-9e3632637b57",
+            "violations": []
+        },
+        {
+            "path": "/USB service, boot and local power/",
+            "uuid_path": "/adede7a0-a26f-5233-a545-c0d33d96acde/17d92a14-2608-58a3-bc5e-55c36889202b",
+            "violations": []
+        },
+        {
+            "path": "/Stack, discovery and TDM/",
+            "uuid_path": "/adede7a0-a26f-5233-a545-c0d33d96acde/b5d9a253-65c0-5375-b926-cdb198415f98",
+            "violations": []
+        },
+        {
+            "path": "/Patch connector circuits/",
+            "uuid_path": "/adede7a0-a26f-5233-a545-c0d33d96acde/e38fb1e1-511a-56dd-9bab-8890dcdf4839",
+            "violations": []
+        },
+        {
+            "path": "/Precision converters and analog supply/",
+            "uuid_path": "/adede7a0-a26f-5233-a545-c0d33d96acde/265500b6-049e-5709-ad09-456c6b500475",
+            "violations": []
+        }
+    ],
+    "source": "miniMIDI_Eurorack_CV_A0.kicad_sch"
+}

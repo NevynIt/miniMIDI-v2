@@ -1,0 +1,2 @@
+(fp_lib_table (version 7)
+ (lib (name "ModuleIO")(type "KiCad")(uri "${KIPRJMOD}/ModuleIO.pretty")(options "")(descr "Board project library")))

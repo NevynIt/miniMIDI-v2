@@ -1,5 +1,9 @@
-Slot,Header,Reference,Pin1_X_mm,Pin1_Y_mm,Pitch_Y_mm,Orientation_deg
-1,A,J100,5,8.49,2.54,0
-1,B,J101,62,8.49,2.54,0
-2,A,J102,135,41.51,-2.54,180
-2,B,J103,78,41.51,-2.54,180
+Slot,Header,Reference,Pin1_X_mm,Pin1_Y_mm,Pitch_Y_mm,Orientation_deg,Side
+1,A,J100,5.0,8.49,2.54,0,Top
+1,B,J101,62.0,8.49,2.54,0,Top
+2,A,J102,135.0,41.51,-2.54,180,Top
+2,B,J103,78.0,41.51,-2.54,180,Top
+3,A,J104,65.0,8.49,2.54,0,Bottom
+3,B,J105,8.0,8.49,2.54,0,Bottom
+4,A,J106,75.0,41.51,-2.54,180,Bottom
+4,B,J107,132.0,41.51,-2.54,180,Bottom

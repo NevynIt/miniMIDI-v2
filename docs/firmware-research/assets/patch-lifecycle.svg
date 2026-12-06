@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="350" viewBox="0 0 1000 350" role="img" aria-labelledby="title desc">
+  <title id="title">Patch authoring, validation, activation and save</title>
+  <desc id="desc">A computer compiles a patch and sends it through SD or maintenance transfer. The Base stages and validates it. The MIDI route runs a bounded event plan and audio uses a compiled schedule of native blocks. Flash Save is a separate transaction.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L8 4 0 8Z" fill="#406074"/>
+    </marker>
+    <style>
+      text {font-family:"Segoe UI",Arial,sans-serif;fill:#152f42}
+      .heading {font-size:30px;font-weight:700}
+      .name {font-size:22px;font-weight:700}
+      .detail {font-size:17px;fill:#345369}
+      .tag {font-size:15px;font-weight:700;letter-spacing:1px;fill:#396177}
+      .link {fill:none;stroke:#406074;stroke-width:2.5;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="998" height="348" rx="26" fill="#f3f7fa" stroke="#d4e0e8" stroke-width="2"/>
+  <text x="35" y="53" class="heading">From editable patch to live performance</text>
+  <rect x="35" y="105" width="200" height="120" rx="13" fill="#e5eef5"/>
+  <text x="52" y="133" class="tag">COMPUTER</text>
+  <text x="52" y="164" class="name">Edit + compile</text>
+  <text x="52" y="195" class="detail">Routes, synths, effects</text>
+
+  <rect x="330" y="105" width="236" height="120" rx="13" fill="#dff1ed"/>
+  <text x="346" y="133" class="tag">BASE · STAGING</text>
+  <text x="346" y="164" class="name">Validate + prepare</text>
+  <text x="346" y="195" class="detail">Limits, IDs and capabilities</text>
+
+  <rect x="685" y="87" width="280" height="153" rx="13" fill="#f5ebd8"/>
+  <text x="702" y="116" class="tag" style="fill:#765521">LIVE · ONE PATCH REVISION</text>
+  <text x="702" y="151" class="name">MIDI event plan</text>
+  <text x="702" y="177" class="detail">Bounded rules per event</text>
+  <text x="702" y="207" class="name">Native audio blocks</text>
+  <text x="702" y="230" class="detail">Scheduled signal graph</text>
+
+  <path class="link" d="M235 166H328"/>
+  <text x="281" y="143" class="detail" text-anchor="middle">SD or USB</text>
+  <path class="link" d="M567 166H683"/>
+  <text x="626" y="143" class="detail" text-anchor="middle">Quiet Apply</text>
+
+  <path class="link" d="M826 240V270"/>
+  <rect x="577" y="272" width="388" height="45" rx="10" fill="#e5eef5"/>
+  <text x="771" y="301" class="detail" text-anchor="middle">Explicit Save → durable flash revision</text>
+  <text x="330" y="301" class="detail">Rejected patch → keep playing</text>
+</svg>

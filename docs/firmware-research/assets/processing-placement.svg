@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="318" viewBox="0 0 1000 318" role="img" aria-labelledby="title desc">
+  <title id="title">Local audio and optional Processing</title>
+  <desc id="desc">The Base supplies the clock and global routing. Audio provides analog sound input and output. Processing owns its local synth and effects. I²C commissions the stack. Shared TDM broadcasts PCM and messages during use.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L8 4 0 8Z" fill="#406074"/>
+    </marker>
+    <marker id="arrow-back" markerWidth="8" markerHeight="8" refX="1" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M8 0L0 4 8 8Z" fill="#406074"/>
+    </marker>
+    <style>
+      text {font-family:"Segoe UI",Arial,sans-serif;fill:#152f42}
+      .heading {font-size:30px;font-weight:700}
+      .name {font-size:22px;font-weight:700}
+      .detail {font-size:17px;fill:#345369}
+      .tag {font-size:15px;font-weight:700;letter-spacing:1px;fill:#396177}
+      .link {fill:none;stroke:#406074;stroke-width:2.5;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="998" height="316" rx="26" fill="#f3f7fa" stroke="#d4e0e8" stroke-width="2"/>
+  <text x="35" y="54" class="heading">Start on the Base. Add processing where it helps.</text>
+  <rect x="35" y="100" width="184" height="152" rx="13" fill="#e5eef5"/>
+  <text x="52" y="131" class="tag">ANALOG I/O</text>
+  <text x="52" y="164" class="name">Audio</text>
+  <text x="52" y="195" class="detail">Stereo in / out</text>
+  <text x="52" y="220" class="detail">Codec</text>
+
+  <rect x="336" y="100" width="305" height="152" rx="13" fill="#dff1ed"/>
+  <text x="355" y="131" class="tag">FIRST PROTOTYPE</text>
+  <text x="355" y="164" class="name">Base RP2350A</text>
+  <text x="355" y="195" class="detail">Routing, transport, synth and DSP</text>
+  <text x="355" y="220" class="detail">Supplies audio clocks</text>
+
+  <rect x="790" y="100" width="175" height="152" rx="13" fill="#f5ebd8"/>
+  <text x="808" y="131" class="tag" style="fill:#765521">ADD LATER</text>
+  <text x="808" y="164" class="name">Processing</text>
+  <text x="808" y="195" class="detail">Effect first</text>
+  <text x="808" y="220" class="detail">Synth, recorder</text>
+
+  <path class="link" style="marker-start:url(#arrow-back)" d="M222 182H333"/>
+  <text x="278" y="157" class="detail" text-anchor="middle">Codec PCM</text>
+  <path class="link" style="marker-start:url(#arrow-back)" d="M644 153H787"/>
+  <text x="716" y="130" class="detail" text-anchor="middle">I²C setup only</text>
+  <path class="link" style="marker-start:url(#arrow-back)" d="M644 214H787"/>
+  <text x="716" y="188" class="detail" text-anchor="middle">TDM broadcast</text>
+  <text x="716" y="239" class="detail" text-anchor="middle">PCM + messages</text>
+  <text x="35" y="286" class="detail">The Base owns global routes and clocks. Each processing board owns its local synth and DSP settings.</text>
+</svg>

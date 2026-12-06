@@ -1,38 +1,42 @@
 # miniMIDI v2
 
-miniMIDI v2 is a stackable hardware platform for experimenting with MIDI-controlled instruments and audio processors. Choose a base, add RP2350A or ESP32-S3 processing and stereo audio I/O, then finish the stack with buttons, an OLED, or an 8 × 8 RGB panel.
+miniMIDI v2 is a stackable hardware platform for experimenting with MIDI-controlled instruments and audio processors. Choose a base, then add processing, stereo audio, TRS MIDI, or Eurorack CV and gate. Finish the stack with buttons, an OLED, or an 8 × 8 RGB panel.
 
-![KiCad 3D render of the exploded Two-slot Base assembly, with Processing and UI on the left and Audio and LED on the right](docs/product-guide/assets/two-slot-exploded.png)
+![KiCad 3D render of the Two-slot Base with Processing and UI in top bay 1 and Audio and LED in top bay 2](docs/product-guide/assets/two-slot-exploded.png)
 
 [**Visual guide (PDF)**](docs/product-guide/miniMIDI-v2.pdf) · [**Read the guide on GitHub**](docs/product-guide/miniMIDI-v2.md) · [**Board projects**](#board-projects) · [**Firmware notes**](firmware/README.md)
 
 ## Start with two slots
 
-The illustrated build puts **Processing + UI** in bay 1 and **Audio + LED** in bay 2. The base distributes 5 V from a dedicated inlet and provides USB device and host ports and microSD storage. The upper boards provide controls and visual feedback while the lower boards handle processing and analog audio.
+The illustrated build puts **Processing + UI** in top bay 1 and **Audio + LED** in top bay 2. The Two-slot Base also has two underside bays. It distributes 5 V from a dedicated inlet and provides USB device and host ports and microSD storage.
 
-| Base | Footprint | How modules fit |
-| --- | --- | --- |
-| **Two-slot Base** | 140 × 50 mm | Two side-by-side stacks. A compact flat layout for the example build. |
-| **Four-slot Base** | 280 × 50 mm | Four side-by-side stacks for a wider layout. |
-| **Compact Base** | 69.8 × 50 mm | One stack per face with independent I²C discovery buses and a single USB-C device and power port. |
+| Base | Footprint | Top bays | Underside bays | Module positions |
+| --- | --- | ---: | ---: | --- |
+| **Two-slot Base** | 140 × 50 mm | 2 | 2 | 8 top + 8 bottom |
+| **Four-slot Base** | 280 × 50 mm | 4 | 0 | 16 top + 0 bottom |
+| **Compact Base** | 69.8 × 50 mm | 1 | 1 | 4 top + 4 bottom |
+
+Each bay supports four mechanical and discovery positions. Loaded power, physical fit, and bus timing require prototype checks for the intended build.
 
 ![Two-slot, four-slot and compact base footprints at the same scale](docs/product-guide/assets/base-comparison.png)
 
 ## How the stack works
 
-- **Mating.** Each bay has two 14-pin rows. Match the A/B rows and their pin-1 marks. Rotate the next board 180° above a pass-through board. UI and LED are end modules.
-- **Discovery.** Flat bases select a bay through the I²C switch at `0x72`. Compact Base uses a separate bus for each face. On each branch, height straps set module switch addresses `0x70`, `0x71`, `0x73`, and `0x77`. Each addressed switch exposes its module EEPROM at `0x50`.
+- **Mating.** Each bay has two 14-pin rows. Match the A/B rows and their pin-1 marks. Build outward from the base on either face, rotating the next board 180° at each pass-through step. UI and LED are end modules.
+- **Discovery.** The Two-slot and Four-slot bases select bays 1–4 with channels 0–3 of the I²C switch at `0x72`. Compact Base uses a separate bus for each face. Every bay starts at height `000` and uses module switch addresses `0x70`, `0x71`, `0x73`, and `0x77`. Each addressed switch exposes its module EEPROM at `0x50`.
 - **Shared signals.** The base distributes stack power and clocks the digital audio bus. Per-bay terminal signals support functions such as RGB data. A Spacer passes signals through and advances the logical height without an I²C device at that position.
 
 ![Two-slot I²C discovery tree](docs/product-guide/assets/i2c-tree.svg)
 
+On the Two-slot Base, bays **1 / 2** are top left/right. Looking through the board from above, bays **3 / 4** are underneath at left/right. Viewed directly from below, the bay order reads **4 / 3**. The [bay map](docs/product-guide/miniMIDI-v2.md#locate-the-two-slot-base-bays) labels the A/B connector rows for both faces.
+
 ## Board projects
 
-Open the `.kicad_pro` files in **KiCad 10.0.8** with their local libraries and child sheets in place. The [visual guide](docs/product-guide/miniMIDI-v2.md) includes color front, underside, and populated 3D views of all nine boards.
+Open the `.kicad_pro` files in **KiCad 10.0.8** with their local libraries and child sheets in place. The [visual guide](docs/product-guide/miniMIDI-v2.md) includes color front, underside, and populated 3D views of all eleven boards.
 
 | Board | Role | KiCad | Schematic | Design notes |
 | --- | --- | --- | --- | --- |
-| **Two-slot Base** | Flat two-bay controller and backplane | [Project](hardware/base-two-slot/miniMIDI_Base_A1_2Slot.kicad_pro) | [PDF](docs/product-guide/schematics/base-two-slot.pdf) | [Two-slot layout](hardware/base-two-slot/README.md) |
+| **Two-slot Base** | Dual-face controller and backplane with two bays per face | [Project](hardware/base-two-slot/miniMIDI_Base_A1_2Slot.kicad_pro) | [PDF](docs/product-guide/schematics/base-two-slot.pdf) | [Two-slot layout](hardware/base-two-slot/README.md) |
 | **Four-slot Base** | Flat four-bay controller and backplane | [Project](hardware/base/miniMIDI_Base_A1.kicad_pro) | [PDF](docs/product-guide/schematics/base.pdf) | [Routing and interface](hardware/base/README.md) |
 | **Compact Base** | Two-face controller and backplane | [Project](hardware/base-dual-face/miniMIDI_Base_DualFace_A0.kicad_pro) | [PDF](docs/product-guide/schematics/base-dual-face.pdf) | [Dual-face stacking](hardware/base-dual-face/README.md) |
 | **Processing** | Stackable RP2350A, local USB and storage | [Project](hardware/processing/miniMIDI_Processing_A3.kicad_pro) | [PDF](docs/product-guide/schematics/processing.pdf) | [Routing and assembly](hardware/processing/START_HERE.md) |
@@ -40,7 +44,17 @@ Open the `.kicad_pro` files in **KiCad 10.0.8** with their local libraries and c
 | **Audio** | Stereo codec with through-hole TRS jacks | [Project](hardware/audio/miniMIDI_Audio.kicad_pro) | [PDF](docs/product-guide/schematics/audio.pdf) | [Jack wiring and fit](hardware/audio/README.md) |
 | **UI** | Twelve buttons and an I²C OLED header | [Project](hardware/ui/miniMIDI_UI.kicad_pro) | [PDF](docs/product-guide/schematics/ui.pdf) | [Switch and display fit](hardware/ui/README.md) |
 | **LED** | 64-pixel RGB terminal with external power option | [Project](hardware/led/miniMIDI_LED.kicad_pro) | [PDF](docs/product-guide/schematics/led.pdf) | [Jumpers and expansion](hardware/led/README.md) |
+| **TRS MIDI** | Four Type A TRS MIDI inputs and four outputs | [Project](hardware/trs-midi/miniMIDI_TRS_MIDI_A0.kicad_pro) | [PDF](docs/product-guide/schematics/trs-midi.pdf) | [Port layout and USB service](hardware/trs-midi/README.md) |
+| **Eurorack CV and gate** | Two CV and two gate/clock inputs, plus two CV and two gate/clock outputs | [Project](hardware/eurorack-cv/miniMIDI_Eurorack_CV_A0.kicad_pro) | [PDF](docs/product-guide/schematics/eurorack-cv.pdf) | [Patch layout and USB service](hardware/eurorack-cv/README.md) |
 | **Spacer** | Passive pass-through, rotation and height step | [Project](hardware/spacer/miniMIDI_Spacer.kicad_pro) | [PDF](docs/product-guide/schematics/spacer.pdf) | [Spacer wiring](hardware/spacer/README.md) |
+
+## MIDI and Eurorack modules
+
+Both modules put four jacks along each long edge of a 69.8 × 50 mm board that fits the Processing stack footprint. The mirrored positions keep signal roles and directions at the same physical locations through a 180° turn. Each board uses an RP2350A with 2 MiB of QSPI flash and no PSRAM.
+
+A six-pin header on the short edge connects to a USB-C breakout for native USB data, UF2 flashing, and 5 V standalone power. [USB service header](hardware/standalone-usb.md)
+
+The routed A0 layouts pass KiCad ERC, DRC, connectivity, and schematic parity. An assembled stack, plug fit, and hardware behavior still need prototype checks. [TRS MIDI verification](hardware/trs-midi/verification/README.md) · [Eurorack verification](hardware/eurorack-cv/verification/README.md)
 
 ## Build and verification
 

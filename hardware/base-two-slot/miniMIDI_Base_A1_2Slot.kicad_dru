@@ -1,5 +1,5 @@
 (version 1)
-# USB-A1 four-layer prototype. 0.24 mm trunks and 0.16 mm coupled gaps over In1.Cu.
+# Two-slot Base A2 on the standard four-layer stack. 0.24 mm trunks and 0.16 mm coupled gaps over In1.Cu.
 # Full-speed USB-C fanouts, passives, and the short reversible-contact taps locally set the gap.
 
 (rule "USB data track width"
@@ -21,3 +21,15 @@
 
 (rule "Mechanically drilled through-vias only"
   (constraint disallow micro_via blind_via buried_via))
+
+# Constraints from the supplied board rules for the standard four-layer stack.
+(rule "Minimum conventional via dimensions"
+ (condition "A.Type == 'Via'")
+ (constraint via_diameter (min 0.65mm))
+ (constraint hole_size (min 0.30mm))
+ (constraint annular_width (min 0.175mm)))
+
+(rule "Component drill spacing"
+ (condition "A.Type == 'Pad' && B.Type == 'Pad'")
+ (constraint hole_to_hole (min 0.45mm)))
+

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1100" height="352" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1100 352" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1100" height="352"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-352)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="1100" height="352" rx="18" ry="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(96%,96%,94%); fill-rule: evenodd;"/>
+			<text x="32" y="318" style="font-family: Helvetica-Bold; font-size: 16px;fill: rgb(13%,45%,33%); stroke:none;" transform="translate(0,636) scale(1,-1)">LOOKING DOWN FROM THE TOP</text>
+			<text x="615" y="318" style="font-family: Helvetica-Bold; font-size: 16px;fill: rgb(13%,45%,33%); stroke:none;" transform="translate(0,636) scale(1,-1)">LOOKING DIRECTLY AT THE UNDERSIDE</text>
+			<path d="M 582,300 L 582,46 Z" style="stroke: rgb(81%,85%,82%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="141" y="287" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,574) scale(1,-1)">Left</text>
+			<text x="356" y="287" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,574) scale(1,-1)">Right</text>
+			<text x="32" y="245" style="font-family: Helvetica-Bold; font-size: 16px;fill: rgb(14%,37%,54%); stroke:none;" transform="translate(0,490) scale(1,-1)">Top face</text>
+			<text x="32" y="157" style="font-family: Helvetica-Bold; font-size: 16px;fill: rgb(40%,29%,53%); stroke:none;" transform="translate(0,314) scale(1,-1)">Opposite</text>
+			<text x="32" y="138" style="font-family: Helvetica-Bold; font-size: 16px;fill: rgb(40%,29%,53%); stroke:none;" transform="translate(0,276) scale(1,-1)">face below</text>
+			<path d="M 241,209 L 241,185 Z" style="stroke: rgb(28%,38%,36%); stroke-linecap: butt; stroke-width: 1.5; stroke-dasharray: 6, 6;"/>
+			<rect x="140" y="209" width="202" height="67" rx="9" ry="9" style="stroke: rgb(81%,85%,82%); stroke-linecap: butt; stroke-width: 1; fill: rgb(88%,92%,96%); fill-rule: evenodd;"/>
+			<text x="153" y="252" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(14%,37%,54%); stroke:none;" transform="translate(0,504) scale(1,-1)">Bay 1</text>
+			<text x="153" y="231" style="font-family: Helvetica; font-size: 13px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,462) scale(1,-1)">A J100   ·   B J101</text>
+			<rect x="140" y="118" width="202" height="67" rx="9" ry="9" style="stroke: rgb(81%,85%,82%); stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,90%,96%); fill-rule: evenodd;"/>
+			<text x="153" y="161" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(40%,29%,53%); stroke:none;" transform="translate(0,322) scale(1,-1)">Bay 3</text>
+			<text x="153" y="140" style="font-family: Helvetica; font-size: 13px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,280) scale(1,-1)">A J104   ·   B J105</text>
+			<path d="M 456,209 L 456,185 Z" style="stroke: rgb(28%,38%,36%); stroke-linecap: butt; stroke-width: 1.5; stroke-dasharray: 6, 6;"/>
+			<rect x="355" y="209" width="202" height="67" rx="9" ry="9" style="stroke: rgb(81%,85%,82%); stroke-linecap: butt; stroke-width: 1; fill: rgb(88%,92%,96%); fill-rule: evenodd;"/>
+			<text x="368" y="252" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(14%,37%,54%); stroke:none;" transform="translate(0,504) scale(1,-1)">Bay 2</text>
+			<text x="368" y="231" style="font-family: Helvetica; font-size: 13px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,462) scale(1,-1)">A J102   ·   B J103</text>
+			<rect x="355" y="118" width="202" height="67" rx="9" ry="9" style="stroke: rgb(81%,85%,82%); stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,90%,96%); fill-rule: evenodd;"/>
+			<text x="368" y="161" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(40%,29%,53%); stroke:none;" transform="translate(0,322) scale(1,-1)">Bay 4</text>
+			<text x="368" y="140" style="font-family: Helvetica; font-size: 13px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,280) scale(1,-1)">A J106   ·   B J107</text>
+			<text x="32" y="85" style="font-family: Helvetica; font-size: 15px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,170) scale(1,-1)">Bays 3 and 4 sit below bays 1 and 2 at the same two horizontal locations.</text>
+			<rect x="616" y="107" width="451" height="156" rx="10" ry="10" style="stroke: rgb(81%,85%,82%); stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<circle cx="628" cy="250" r="4" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(81%,85%,82%); fill-rule: evenodd;"/>
+			<circle cx="628" cy="120" r="4" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(81%,85%,82%); fill-rule: evenodd;"/>
+			<circle cx="1055" cy="250" r="4" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(81%,85%,82%); fill-rule: evenodd;"/>
+			<circle cx="1055" cy="120" r="4" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(81%,85%,82%); fill-rule: evenodd;"/>
+			<text x="650" y="279" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,558) scale(1,-1)">Left</text>
+			<text x="861" y="279" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,558) scale(1,-1)">Right</text>
+			<rect x="640" y="152" width="196" height="70" rx="9" ry="9" style="stroke: rgb(81%,85%,82%); stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,90%,96%); fill-rule: evenodd;"/>
+			<text x="653" y="198" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(40%,29%,53%); stroke:none;" transform="translate(0,396) scale(1,-1)">Bay 4</text>
+			<text x="653" y="177" style="font-family: Helvetica; font-size: 13px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,354) scale(1,-1)">A J106   ·   B J107</text>
+			<rect x="847" y="152" width="196" height="70" rx="9" ry="9" style="stroke: rgb(81%,85%,82%); stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,90%,96%); fill-rule: evenodd;"/>
+			<text x="860" y="198" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(40%,29%,53%); stroke:none;" transform="translate(0,396) scale(1,-1)">Bay 3</text>
+			<text x="860" y="177" style="font-family: Helvetica; font-size: 13px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,354) scale(1,-1)">A J104   ·   B J105</text>
+			<text x="616" y="85" style="font-family: Helvetica; font-size: 15px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,170) scale(1,-1)">Turn the base over left-to-right to see this orientation.</text>
+			<path d="M 32,59 L 1067,59 Z" style="stroke: rgb(81%,85%,82%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="32" y="30" style="font-family: Helvetica; font-size: 17px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,60) scale(1,-1)">Match A to A and B to B using the pin-1 marks on the face you are fitting.</text>
+		</g>
+	</g>
+</svg>
