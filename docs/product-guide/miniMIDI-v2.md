@@ -2,7 +2,7 @@
 
 A visual guide to the modular MIDI and audio hardware.
 
-![Exploded two-slot build with Processing and UI on the left, and Audio and RGB on the right](assets/two-slot-exploded.png)
+![KiCad 3D render of the exploded Two-slot Base assembly, with Processing and UI on the left and Audio and LED on the right](assets/two-slot-exploded.png)
 
 Start with the Two-slot Base. Add Processing and Audio below the controls and RGB panel. The same module interface works across the Four-slot Base and Compact Base.
 

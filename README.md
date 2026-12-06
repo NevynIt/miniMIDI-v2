@@ -2,7 +2,7 @@
 
 miniMIDI v2 is a stackable hardware platform for experimenting with MIDI-controlled instruments and audio processors. Choose a base, add RP2350A or ESP32-S3 processing and stereo audio I/O, then finish the stack with buttons, an OLED, or an 8 × 8 RGB panel.
 
-![Exploded two-slot miniMIDI build with Processing and UI on the left, and Audio and RGB on the right](docs/product-guide/assets/two-slot-exploded.png)
+![KiCad 3D render of the exploded Two-slot Base assembly, with Processing and UI on the left and Audio and LED on the right](docs/product-guide/assets/two-slot-exploded.png)
 
 [**Visual guide (PDF)**](docs/product-guide/miniMIDI-v2.pdf) · [**Read the guide on GitHub**](docs/product-guide/miniMIDI-v2.md) · [**Board projects**](#board-projects) · [**Firmware notes**](firmware/README.md)
 
