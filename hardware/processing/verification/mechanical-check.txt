@@ -1,0 +1,2 @@
+Outline 70 × 50 mm. 9 fixed header footprints. All SMT bodies and lands inside 50 × 50 mm.
+240 plated through vias at 0.65/0.30 mm. Minimum component hole wall spacing 1.5400 mm.

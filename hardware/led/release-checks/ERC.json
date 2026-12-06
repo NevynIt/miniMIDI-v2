@@ -1,0 +1,106 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-05T23:05:52",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.8",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/9dd575a2-7076-4372-a316-d6f99e58740a",
+            "violations": []
+        },
+        {
+            "path": "/Pixels row 1/",
+            "uuid_path": "/9dd575a2-7076-4372-a316-d6f99e58740a/778b931e-2a30-43f1-9f18-aebbe164ae6c",
+            "violations": []
+        },
+        {
+            "path": "/Pixels row 2/",
+            "uuid_path": "/9dd575a2-7076-4372-a316-d6f99e58740a/d3e48006-cbf9-49d0-add3-8350f2fb1794",
+            "violations": []
+        },
+        {
+            "path": "/Pixels row 3/",
+            "uuid_path": "/9dd575a2-7076-4372-a316-d6f99e58740a/ca075c53-391b-45ec-9da8-73af8cfafdb1",
+            "violations": []
+        },
+        {
+            "path": "/Pixels row 4/",
+            "uuid_path": "/9dd575a2-7076-4372-a316-d6f99e58740a/099e4127-5e30-4110-be8c-0ff651166798",
+            "violations": []
+        },
+        {
+            "path": "/Pixels row 5/",
+            "uuid_path": "/9dd575a2-7076-4372-a316-d6f99e58740a/120abb08-cc66-4361-a031-db04d42f5c6f",
+            "violations": []
+        },
+        {
+            "path": "/Pixels row 6/",
+            "uuid_path": "/9dd575a2-7076-4372-a316-d6f99e58740a/1acf41f7-1439-4a2b-a65c-5cdf6e682a15",
+            "violations": []
+        },
+        {
+            "path": "/Pixels row 7/",
+            "uuid_path": "/9dd575a2-7076-4372-a316-d6f99e58740a/7697c08f-a9cd-4cc2-9916-8d8f523af1fc",
+            "violations": []
+        },
+        {
+            "path": "/Pixels row 8/",
+            "uuid_path": "/9dd575a2-7076-4372-a316-d6f99e58740a/0d951570-3e1b-47b4-a323-4cbf3a90bcba",
+            "violations": []
+        },
+        {
+            "path": "/Backplane/",
+            "uuid_path": "/9dd575a2-7076-4372-a316-d6f99e58740a/1854dea1-471b-4e09-a7d0-14671a56356e",
+            "violations": []
+        },
+        {
+            "path": "/Mechanical/",
+            "uuid_path": "/9dd575a2-7076-4372-a316-d6f99e58740a/b38de962-ec44-4d7e-8059-5aedb09776c3",
+            "violations": []
+        },
+        {
+            "path": "/Discovery/",
+            "uuid_path": "/9dd575a2-7076-4372-a316-d6f99e58740a/ccbc7960-63ee-4ec6-96b9-6da948972f9f",
+            "violations": []
+        },
+        {
+            "path": "/Power/",
+            "uuid_path": "/9dd575a2-7076-4372-a316-d6f99e58740a/fd5b499e-75be-4b17-abbf-5238dd0a6ae3",
+            "violations": []
+        },
+        {
+            "path": "/Data/",
+            "uuid_path": "/9dd575a2-7076-4372-a316-d6f99e58740a/4dbfaf7c-1fef-4af3-ae25-f07895298214",
+            "violations": []
+        },
+        {
+            "path": "/Expansion/",
+            "uuid_path": "/9dd575a2-7076-4372-a316-d6f99e58740a/0bd12a33-f82a-44ee-b13c-97df7a6cc0a5",
+            "violations": []
+        }
+    ],
+    "source": "miniMIDI_LED_A1.kicad_sch"
+}

@@ -1,0 +1,51 @@
+{
+  "identical_pair_tracks_and_vias": 83,
+  "sample_step_mm": 0.05,
+  "sample_offsets_mm": [
+    -0.35,
+    -0.23,
+    -0.15,
+    0,
+    0.15,
+    0.23,
+    0.35
+  ],
+  "nets": {
+    "USB_DEVICE_PORT_N / F.Cu": {
+      "length_mm": 14.6154,
+      "samples": 2156,
+      "baseline_ground": 1902,
+      "variant_ground": 1902,
+      "lost_samples": 0,
+      "gained_samples": 0,
+      "centerline_lost_samples": 0
+    },
+    "USB_DEVICE_PORT_P / F.Cu": {
+      "length_mm": 13.114,
+      "samples": 1946,
+      "baseline_ground": 1801,
+      "variant_ground": 1801,
+      "lost_samples": 0,
+      "gained_samples": 0,
+      "centerline_lost_samples": 0
+    },
+    "USB_NATIVE_PHY_N / F.Cu": {
+      "length_mm": 5.1391,
+      "samples": 763,
+      "baseline_ground": 763,
+      "variant_ground": 763,
+      "lost_samples": 0,
+      "gained_samples": 0,
+      "centerline_lost_samples": 0
+    },
+    "USB_NATIVE_PHY_P / F.Cu": {
+      "length_mm": 5.1391,
+      "samples": 763,
+      "baseline_ground": 736,
+      "variant_ground": 736,
+      "lost_samples": 0,
+      "gained_samples": 0,
+      "centerline_lost_samples": 0
+    }
+  }
+}

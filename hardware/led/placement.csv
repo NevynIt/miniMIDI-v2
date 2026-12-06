@@ -1,0 +1,161 @@
+Reference,X_mm_top_view,Y_mm_top_view,KiCad_Rotation_deg,Side,Group
+C1,17.5,10.0,0.0,F.Cu,Pixels row 1
+C2,22.5,10.0,0.0,F.Cu,Pixels row 1
+C3,27.5,10.0,0.0,F.Cu,Pixels row 1
+C4,32.5,10.0,0.0,F.Cu,Pixels row 1
+C5,37.5,10.0,0.0,F.Cu,Pixels row 1
+C6,42.5,10.0,0.0,F.Cu,Pixels row 1
+C7,47.5,10.0,0.0,F.Cu,Pixels row 1
+C8,52.5,10.0,0.0,F.Cu,Pixels row 1
+C9,52.5,15.0,180.0,F.Cu,Pixels row 2
+C10,47.5,15.0,180.0,F.Cu,Pixels row 2
+C11,42.5,15.0,180.0,F.Cu,Pixels row 2
+C12,37.5,15.0,180.0,F.Cu,Pixels row 2
+C13,32.5,15.0,180.0,F.Cu,Pixels row 2
+C14,27.5,15.0,180.0,F.Cu,Pixels row 2
+C15,22.5,15.0,180.0,F.Cu,Pixels row 2
+C16,17.5,15.0,180.0,F.Cu,Pixels row 2
+C17,17.5,20.0,0.0,F.Cu,Pixels row 3
+C18,22.5,20.0,0.0,F.Cu,Pixels row 3
+C19,27.5,20.0,0.0,F.Cu,Pixels row 3
+C20,32.5,20.0,0.0,F.Cu,Pixels row 3
+C21,37.5,20.0,0.0,F.Cu,Pixels row 3
+C22,42.5,20.0,0.0,F.Cu,Pixels row 3
+C23,47.5,20.0,0.0,F.Cu,Pixels row 3
+C24,52.5,20.0,0.0,F.Cu,Pixels row 3
+C25,52.5,25.0,180.0,F.Cu,Pixels row 4
+C26,47.5,25.0,180.0,F.Cu,Pixels row 4
+C27,42.5,25.0,180.0,F.Cu,Pixels row 4
+C28,37.5,25.0,180.0,F.Cu,Pixels row 4
+C29,32.5,25.0,180.0,F.Cu,Pixels row 4
+C30,27.5,25.0,180.0,F.Cu,Pixels row 4
+C31,22.5,25.0,180.0,F.Cu,Pixels row 4
+C32,17.5,25.0,180.0,F.Cu,Pixels row 4
+C33,17.5,30.0,0.0,F.Cu,Pixels row 5
+C34,22.5,30.0,0.0,F.Cu,Pixels row 5
+C35,27.5,30.0,0.0,F.Cu,Pixels row 5
+C36,32.5,30.0,0.0,F.Cu,Pixels row 5
+C37,37.5,30.0,0.0,F.Cu,Pixels row 5
+C38,42.5,30.0,0.0,F.Cu,Pixels row 5
+C39,47.5,30.0,0.0,F.Cu,Pixels row 5
+C40,52.5,30.0,0.0,F.Cu,Pixels row 5
+C41,52.5,35.0,180.0,F.Cu,Pixels row 6
+C42,47.5,35.0,180.0,F.Cu,Pixels row 6
+C43,42.5,35.0,180.0,F.Cu,Pixels row 6
+C44,37.5,35.0,180.0,F.Cu,Pixels row 6
+C45,32.5,35.0,180.0,F.Cu,Pixels row 6
+C46,27.5,35.0,180.0,F.Cu,Pixels row 6
+C47,22.5,35.0,180.0,F.Cu,Pixels row 6
+C48,17.5,35.0,180.0,F.Cu,Pixels row 6
+C49,17.5,40.0,0.0,F.Cu,Pixels row 7
+C50,22.5,40.0,0.0,F.Cu,Pixels row 7
+C51,27.5,40.0,0.0,F.Cu,Pixels row 7
+C52,32.5,40.0,0.0,F.Cu,Pixels row 7
+C53,37.5,40.0,0.0,F.Cu,Pixels row 7
+C54,42.5,40.0,0.0,F.Cu,Pixels row 7
+C55,47.5,40.0,0.0,F.Cu,Pixels row 7
+C56,52.5,40.0,0.0,F.Cu,Pixels row 7
+C57,52.5,45.0,180.0,F.Cu,Pixels row 8
+C58,47.5,45.0,180.0,F.Cu,Pixels row 8
+C59,42.5,45.0,180.0,F.Cu,Pixels row 8
+C60,37.5,45.0,180.0,F.Cu,Pixels row 8
+C61,32.5,45.0,180.0,F.Cu,Pixels row 8
+C62,27.5,45.0,180.0,F.Cu,Pixels row 8
+C63,22.5,45.0,180.0,F.Cu,Pixels row 8
+C64,17.5,45.0,180.0,F.Cu,Pixels row 8
+C100,55.95,13.55,90.0,F.Cu,Discovery
+C101,58.06,47.9,0.0,F.Cu,Discovery
+C103,18.25,2.4,90.0,F.Cu,Power
+C104,57.15,2.049999,180.0,F.Cu,Power
+C105,56.6,9.3,0.0,F.Cu,Power
+C120,36.8,3.6,180.0,F.Cu,Power
+C121,13.45,5.5,90.0,F.Cu,Data
+C122,22.5,3.22,0.0,F.Cu,Power
+D1,17.5,7.5,0.0,F.Cu,Pixels row 1
+D2,22.5,7.5,0.0,F.Cu,Pixels row 1
+D3,27.5,7.5,0.0,F.Cu,Pixels row 1
+D4,32.5,7.5,0.0,F.Cu,Pixels row 1
+D5,37.5,7.5,0.0,F.Cu,Pixels row 1
+D6,42.5,7.5,0.0,F.Cu,Pixels row 1
+D7,47.5,7.5,0.0,F.Cu,Pixels row 1
+D8,52.5,7.5,0.0,F.Cu,Pixels row 1
+D9,52.5,12.5,180.0,F.Cu,Pixels row 2
+D10,47.5,12.5,180.0,F.Cu,Pixels row 2
+D11,42.5,12.5,180.0,F.Cu,Pixels row 2
+D12,37.5,12.5,180.0,F.Cu,Pixels row 2
+D13,32.5,12.5,180.0,F.Cu,Pixels row 2
+D14,27.5,12.5,180.0,F.Cu,Pixels row 2
+D15,22.5,12.5,180.0,F.Cu,Pixels row 2
+D16,17.5,12.5,180.0,F.Cu,Pixels row 2
+D17,17.5,17.5,0.0,F.Cu,Pixels row 3
+D18,22.5,17.5,0.0,F.Cu,Pixels row 3
+D19,27.5,17.5,0.0,F.Cu,Pixels row 3
+D20,32.5,17.5,0.0,F.Cu,Pixels row 3
+D21,37.5,17.5,0.0,F.Cu,Pixels row 3
+D22,42.5,17.5,0.0,F.Cu,Pixels row 3
+D23,47.5,17.5,0.0,F.Cu,Pixels row 3
+D24,52.5,17.5,0.0,F.Cu,Pixels row 3
+D25,52.5,22.5,180.0,F.Cu,Pixels row 4
+D26,47.5,22.5,180.0,F.Cu,Pixels row 4
+D27,42.5,22.5,180.0,F.Cu,Pixels row 4
+D28,37.5,22.5,180.0,F.Cu,Pixels row 4
+D29,32.5,22.5,180.0,F.Cu,Pixels row 4
+D30,27.5,22.5,180.0,F.Cu,Pixels row 4
+D31,22.5,22.5,180.0,F.Cu,Pixels row 4
+D32,17.5,22.5,180.0,F.Cu,Pixels row 4
+D33,17.5,27.5,0.0,F.Cu,Pixels row 5
+D34,22.5,27.5,0.0,F.Cu,Pixels row 5
+D35,27.5,27.5,0.0,F.Cu,Pixels row 5
+D36,32.5,27.5,0.0,F.Cu,Pixels row 5
+D37,37.5,27.5,0.0,F.Cu,Pixels row 5
+D38,42.5,27.5,0.0,F.Cu,Pixels row 5
+D39,47.5,27.5,0.0,F.Cu,Pixels row 5
+D40,52.5,27.5,0.0,F.Cu,Pixels row 5
+D41,52.5,32.5,180.0,F.Cu,Pixels row 6
+D42,47.5,32.5,180.0,F.Cu,Pixels row 6
+D43,42.5,32.5,180.0,F.Cu,Pixels row 6
+D44,37.5,32.5,180.0,F.Cu,Pixels row 6
+D45,32.5,32.5,180.0,F.Cu,Pixels row 6
+D46,27.5,32.5,180.0,F.Cu,Pixels row 6
+D47,22.5,32.5,180.0,F.Cu,Pixels row 6
+D48,17.5,32.5,180.0,F.Cu,Pixels row 6
+D49,17.5,37.5,0.0,F.Cu,Pixels row 7
+D50,22.5,37.5,0.0,F.Cu,Pixels row 7
+D51,27.5,37.5,0.0,F.Cu,Pixels row 7
+D52,32.5,37.5,0.0,F.Cu,Pixels row 7
+D53,37.5,37.5,0.0,F.Cu,Pixels row 7
+D54,42.5,37.5,0.0,F.Cu,Pixels row 7
+D55,47.5,37.5,0.0,F.Cu,Pixels row 7
+D56,52.5,37.5,0.0,F.Cu,Pixels row 7
+D57,52.5,42.5,180.0,F.Cu,Pixels row 8
+D58,47.5,42.5,180.0,F.Cu,Pixels row 8
+D59,42.5,42.5,180.0,F.Cu,Pixels row 8
+D60,37.5,42.5,180.0,F.Cu,Pixels row 8
+D61,32.5,42.5,180.0,F.Cu,Pixels row 8
+D62,27.5,42.5,180.0,F.Cu,Pixels row 8
+D63,22.5,42.5,180.0,F.Cu,Pixels row 8
+D64,17.5,42.5,180.0,F.Cu,Pixels row 8
+H1,5.0,3.0,0.0,F.Cu,Mechanical
+H2,65.0,3.0,0.0,F.Cu,Mechanical
+H3,5.0,47.0,0.0,F.Cu,Mechanical
+H4,65.0,47.0,0.0,F.Cu,Mechanical
+J100,5.0,8.49,180.0,B.Cu,Backplane
+J101,62.0,8.49,180.0,B.Cu,Backplane
+J110,1.75,21.19,0.0,F.Cu,Expansion
+J111,68.25,28.81,180.0,F.Cu,Expansion
+JP100,46.15,47.95,0.0,F.Cu,Discovery
+JP110,28.0,2.5,90.0,F.Cu,Power
+JP111,12.55,20.4,0.0,F.Cu,Data
+R100,57.0,26.0,0.0,F.Cu,Discovery
+R101,57.0,29.0,0.0,F.Cu,Discovery
+R102,57.0,32.0,0.0,F.Cu,Discovery
+R105,49.8,47.9,0.0,F.Cu,Discovery
+R106,57.0,35.0,0.0,F.Cu,Discovery
+R107,57.0,38.0,0.0,F.Cu,Discovery
+R120,13.0,13.75,0.0,F.Cu,Data
+R121,13.0,16.25,0.0,F.Cu,Data
+R122,13.0,44.0,0.0,F.Cu,Data
+U100,57.5,19.5,90.0,F.Cu,Discovery
+U101,57.28,43.15,270.0,F.Cu,Discovery
+U103,57.0,6.0,0.0,F.Cu,Power
+U110,13.0,10.0,0.0,F.Cu,Data

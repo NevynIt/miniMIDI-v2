@@ -1,0 +1,5 @@
+Reference,Function,X_mm,Y_mm,Rotation_deg,Edge
+J2,IN1 / stereo,20,6.1,180,front
+J5,OUT2 / line,50,6.1,180,front
+J4,OUT1 / line,20,43.9,0,rear
+J3,IN2 / stereo,50,43.9,0,rear

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1100" height="352" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1100 352" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1100" height="352"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-352)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="1100" height="352" rx="18" ry="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(96%,96%,94%); fill-rule: evenodd;"/>
+			<text x="32" y="318" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,636) scale(1,-1)">EXTERNAL CONNECTIONS</text>
+			<text x="355" y="318" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,636) scale(1,-1)">BASE A1 · TWO-SLOT</text>
+			<text x="710" y="318" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,636) scale(1,-1)">STACK MODULES</text>
+			<rect x="32" y="233" width="216" height="59" rx="9" ry="9" style="stroke: rgb(81%,85%,82%); stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="45" y="268" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(14%,37%,54%); stroke:none;" transform="translate(0,536) scale(1,-1)">Computer</text>
+			<text x="45" y="247" style="font-family: Helvetica; font-size: 13px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,494) scale(1,-1)">USB device link</text>
+			<path d="M 249,262 L 334,262 Z" style="stroke: rgb(14%,37%,54%); stroke-linecap: butt; stroke-width: 2.5;"/>
+			<polygon points="334 262, 325.1301 257.3822, 325.1301 266.6178" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,37%,54%); fill-rule: evenodd;"/>
+			<rect x="32" y="157" width="216" height="59" rx="9" ry="9" style="stroke: rgb(81%,85%,82%); stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="45" y="192" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(14%,37%,54%); stroke:none;" transform="translate(0,384) scale(1,-1)">USB peripheral</text>
+			<text x="45" y="171" style="font-family: Helvetica; font-size: 13px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,342) scale(1,-1)">USB host link</text>
+			<path d="M 249,186 L 334,186 Z" style="stroke: rgb(14%,37%,54%); stroke-linecap: butt; stroke-width: 2.5;"/>
+			<polygon points="334 186, 325.1301 181.3822, 325.1301 190.6178" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,37%,54%); fill-rule: evenodd;"/>
+			<rect x="32" y="81" width="216" height="59" rx="9" ry="9" style="stroke: rgb(81%,85%,82%); stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="45" y="116" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(58%,31%,11%); stroke:none;" transform="translate(0,232) scale(1,-1)">Regulated 5 V</text>
+			<text x="45" y="95" style="font-family: Helvetica; font-size: 13px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,190) scale(1,-1)">Dedicated power inlet</text>
+			<path d="M 249,110 L 334,110 Z" style="stroke: rgb(58%,31%,11%); stroke-linecap: butt; stroke-width: 2.5;"/>
+			<polygon points="334 110, 325.1301 105.3822, 325.1301 114.6178" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(58%,31%,11%); fill-rule: evenodd;"/>
+			<rect x="334" y="78" width="275" height="217" rx="13" ry="13" style="stroke: rgb(81%,85%,82%); stroke-linecap: butt; stroke-width: 1; fill: rgb(87%,94%,89%); fill-rule: evenodd;"/>
+			<text x="356" y="258" style="font-family: Helvetica-Bold; font-size: 27px;fill: rgb(13%,45%,33%); stroke:none;" transform="translate(0,516) scale(1,-1)">RP2350A</text>
+			<text x="357" y="225" style="font-family: Helvetica; font-size: 16px;fill: rgb(7%,18%,17%); stroke:none;" transform="translate(0,450) scale(1,-1)">USB device and host</text>
+			<text x="357" y="197" style="font-family: Helvetica; font-size: 16px;fill: rgb(7%,18%,17%); stroke:none;" transform="translate(0,394) scale(1,-1)">microSD storage</text>
+			<text x="357" y="169" style="font-family: Helvetica; font-size: 16px;fill: rgb(7%,18%,17%); stroke:none;" transform="translate(0,338) scale(1,-1)">I²C discovery switch</text>
+			<text x="357" y="141" style="font-family: Helvetica; font-size: 16px;fill: rgb(7%,18%,17%); stroke:none;" transform="translate(0,282) scale(1,-1)">Clock, audio and terminal signals</text>
+			<text x="357" y="113" style="font-family: Helvetica; font-size: 16px;fill: rgb(7%,18%,17%); stroke:none;" transform="translate(0,226) scale(1,-1)">Stack power and control</text>
+			<path d="M 610,236 L 706,236 Z" style="stroke: rgb(13%,45%,33%); stroke-linecap: butt; stroke-width: 2.5;"/>
+			<polygon points="706 236, 697.1301 231.3822, 697.1301 240.6178" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(13%,45%,33%); fill-rule: evenodd;"/>
+			<path d="M 610,126 L 706,126 Z" style="stroke: rgb(13%,45%,33%); stroke-linecap: butt; stroke-width: 2.5;"/>
+			<polygon points="706 126, 697.1301 121.3822, 697.1301 130.6178" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(13%,45%,33%); fill-rule: evenodd;"/>
+			<text x="640.658" y="249" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,498) scale(1,-1)">Bay 1</text>
+			<text x="640.658" y="139" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,278) scale(1,-1)">Bay 2</text>
+			<rect x="706" y="222" width="166" height="62" rx="9" ry="9" style="stroke: rgb(81%,85%,82%); stroke-linecap: butt; stroke-width: 1; fill: rgb(88%,92%,96%); fill-rule: evenodd;"/>
+			<text x="719" y="260" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(14%,37%,54%); stroke:none;" transform="translate(0,520) scale(1,-1)">Processing</text>
+			<text x="719" y="239" style="font-family: Helvetica; font-size: 13px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,478) scale(1,-1)">RP2350A node</text>
+			<path d="M 873,252 L 899,252 Z" style="stroke: rgb(13%,45%,33%); stroke-linecap: butt; stroke-width: 2.5;"/>
+			<polygon points="899 252, 890.1301 247.3822, 890.1301 256.6178" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(13%,45%,33%); fill-rule: evenodd;"/>
+			<rect x="900" y="222" width="167" height="62" rx="9" ry="9" style="stroke: rgb(81%,85%,82%); stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,90%,96%); fill-rule: evenodd;"/>
+			<text x="913" y="260" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(40%,29%,53%); stroke:none;" transform="translate(0,520) scale(1,-1)">UI controls</text>
+			<text x="913" y="239" style="font-family: Helvetica; font-size: 13px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,478) scale(1,-1)">Buttons + OLED</text>
+			<rect x="706" y="110" width="166" height="62" rx="9" ry="9" style="stroke: rgb(81%,85%,82%); stroke-linecap: butt; stroke-width: 1; fill: rgb(88%,92%,96%); fill-rule: evenodd;"/>
+			<text x="719" y="148" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(14%,37%,54%); stroke:none;" transform="translate(0,296) scale(1,-1)">Audio codec</text>
+			<text x="719" y="127" style="font-family: Helvetica; font-size: 13px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,254) scale(1,-1)">Stereo TRS I/O</text>
+			<path d="M 873,141 L 899,141 Z" style="stroke: rgb(13%,45%,33%); stroke-linecap: butt; stroke-width: 2.5;"/>
+			<polygon points="899 141, 890.1301 136.3822, 890.1301 145.6178" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(13%,45%,33%); fill-rule: evenodd;"/>
+			<rect x="900" y="110" width="167" height="62" rx="9" ry="9" style="stroke: rgb(81%,85%,82%); stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,90%,96%); fill-rule: evenodd;"/>
+			<text x="913" y="148" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(40%,29%,53%); stroke:none;" transform="translate(0,296) scale(1,-1)">RGB panel</text>
+			<text x="913" y="127" style="font-family: Helvetica; font-size: 13px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,254) scale(1,-1)">64 pixels</text>
+			<text x="706" y="199" style="font-family: Helvetica; font-size: 15px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,398) scale(1,-1)">Lower module</text>
+			<text x="900" y="199" style="font-family: Helvetica; font-size: 15px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,398) scale(1,-1)">Outward terminal</text>
+			<text x="706" y="87" style="font-family: Helvetica; font-size: 15px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,174) scale(1,-1)">Lower module</text>
+			<text x="900" y="87" style="font-family: Helvetica; font-size: 15px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,174) scale(1,-1)">Outward terminal</text>
+			<path d="M 32,55 L 1067,55 Z" style="stroke: rgb(81%,85%,82%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="32" y="29" style="font-family: Helvetica; font-size: 17px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,58) scale(1,-1)">Terminal boards mount above the lower modules. Their control and pixel data come from the base.</text>
+		</g>
+	</g>
+</svg>

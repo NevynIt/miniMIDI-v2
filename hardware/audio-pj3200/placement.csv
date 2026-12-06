@@ -1,0 +1,89 @@
+Reference,X_mm,Y_mm,Rotation_deg,Side,Group
+C32,39.65,23.25,90.0,F.Cu,Codec and analog
+C16,40.4,46.1,0.0,F.Cu,Codec and analog
+C8,23.8,30.4,90.0,F.Cu,Codec and analog
+J3,50.0,43.9,0.0,F.Cu,Codec and analog
+C13,34.5,33.5,90.0,F.Cu,Codec and analog
+R11,46.8,17.1,180.0,F.Cu,Codec and analog
+R22,20.5,25.1,90.0,F.Cu,Codec and analog
+R17,37.25,19.6,180.0,F.Cu,Codec and analog
+C11,41.8,34.7,180.0,F.Cu,Codec and analog
+R14,12.8,32.8,90.0,F.Cu,Codec and analog
+U5,17.6,27.2,90.0,F.Cu,Power and startup
+C15,33.0,48.5,0.0,F.Cu,Codec and analog
+C21,43.2,43.6,0.0,F.Cu,Codec and analog
+C6,23.8,24.0,90.0,F.Cu,Codec and analog
+R12,50.5,17.1,90.0,F.Cu,Codec and analog
+R20,42.3,13.7,90.0,F.Cu,Codec and analog
+R9,24.8,33.3,90.0,F.Cu,Codec and analog
+R18,34.75,18.6,270.0,F.Cu,Codec and analog
+C17,29.0,43.55,270.0,F.Cu,Codec and analog
+C33,43.75,23.25,90.0,F.Cu,Codec and analog
+NT1,35.4,30.4,0.0,F.Cu,Codec and analog
+U4,17.6,23.1,90.0,F.Cu,Power and startup
+R19,27.5,15.4,90.0,F.Cu,Codec and analog
+U2,33.0,44.5,180.0,F.Cu,Power and startup
+C30,39.9,28.3,0.0,F.Cu,Codec and analog
+C31,43.6,28.9,0.0,F.Cu,Codec and analog
+C22,14.1,24.4,180.0,F.Cu,Codec and analog
+U7,53.0,24.6,90.0,F.Cu,Power and startup
+C12,38.3,37.1,90.0,F.Cu,Codec and analog
+R5,16.7,17.0,90.0,F.Cu,Codec and analog
+C29,40.9,32.2,0.0,F.Cu,Codec and analog
+C27,30.4,34.2,90.0,F.Cu,Codec and analog
+R16,57.6,17.1,90.0,F.Cu,Codec and analog
+C14,34.5,37.5,180.0,F.Cu,Codec and analog
+C18,29.0,47.5,270.0,F.Cu,Codec and analog
+C26,32.65,30.15,0.0,F.Cu,Codec and analog
+R10,20.8,32.8,90.0,F.Cu,Codec and analog
+R13,16.7,32.8,90.0,F.Cu,Codec and analog
+R6,12.8,17.0,90.0,F.Cu,Codec and analog
+C1,27.5,21.5,90.0,F.Cu,Codec and analog
+R7,53.3,32.2,90.0,F.Cu,Codec and analog
+U3,40.7,40.5,90.0,F.Cu,Power and startup
+R8,57.0,32.2,180.0,F.Cu,Codec and analog
+R3,46.8,32.4,90.0,F.Cu,Codec and analog
+C9,29.6,23.5,90.0,F.Cu,Codec and analog
+C28,37.4,30.0,0.0,F.Cu,Codec and analog
+R2,23.0,16.9,90.0,F.Cu,Codec and analog
+C5,23.8,20.8,90.0,F.Cu,Codec and analog
+C25,30.4,17.5,270.0,F.Cu,Codec and analog
+R23,20.5,29.0,90.0,F.Cu,Codec and analog
+J5,50.0,6.1,180.0,F.Cu,Codec and analog
+C7,20.8,21.2,180.0,F.Cu,Codec and analog
+C19,36.8,43.55,0.0,F.Cu,Codec and analog
+R15,54.0,17.1,90.0,F.Cu,Codec and analog
+C2,27.0,25.5,90.0,F.Cu,Codec and analog
+J2,20.0,6.1,180.0,F.Cu,Codec and analog
+R24,46.5,21.1,0.0,F.Cu,Codec and analog
+R21,47.7,27.0,0.0,F.Cu,Codec and analog
+C24,31.5,20.5,270.0,F.Cu,Codec and analog
+C23,58.0,20.35,0.0,F.Cu,Codec and analog
+C4,27.5,31.2,90.0,F.Cu,Codec and analog
+R4,50.0,32.4,180.0,F.Cu,Codec and analog
+U1,35.0,25.0,0.0,F.Cu,Codec and analog
+R1,20.0,16.9,90.0,F.Cu,Codec and analog
+C10,30.1,26.4,90.0,F.Cu,Codec and analog
+C20,44.5,39.35,90.0,F.Cu,Codec and analog
+J4,20.0,43.9,0.0,F.Cu,Codec and analog
+U6,43.5,18.1,0.0,F.Cu,Power and startup
+C3,27.0,28.0,90.0,F.Cu,Codec and analog
+J100,5.0,8.49,180.0,B.Cu,Backplane
+J101,62.0,8.49,180.0,B.Cu,Backplane
+J102,65.0,41.51,180.0,F.Cu,Backplane
+J103,8.0,41.51,180.0,F.Cu,Backplane
+H1,5.0,3.0,0.0,F.Cu,Mechanical
+H2,65.0,3.0,0.0,F.Cu,Mechanical
+H3,5.0,47.0,0.0,F.Cu,Mechanical
+H4,65.0,47.0,0.0,F.Cu,Mechanical
+U100,35.0,12.3,0.0,F.Cu,Discovery
+U101,35.0,4.0,0.0,F.Cu,Discovery
+R100,12.0,23.0,90.0,F.Cu,Discovery
+R101,12.0,27.0,90.0,F.Cu,Discovery
+R102,12.0,30.0,180.0,F.Cu,Discovery
+R103,58.2,24.0,90.0,F.Cu,Discovery
+R104,57.7,35.5,180.0,F.Cu,Discovery
+R105,41.2,6.6,0.0,F.Cu,Discovery
+JP100,41.0,4.0,0.0,F.Cu,Discovery
+C100,27.6,9.6,180.0,F.Cu,Discovery
+C101,40.4,2.0,0.0,F.Cu,Discovery

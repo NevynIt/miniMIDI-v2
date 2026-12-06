@@ -1,0 +1,9 @@
+Face,Bus,Logical_depth,Height2_Height1_Height0,Module_mux_address
+top,I2C0,1,000,0x70
+top,I2C0,2,001,0x71
+top,I2C0,3,011,0x73
+top,I2C0,4,111,0x77
+bottom,I2C1,1,000,0x70
+bottom,I2C1,2,001,0x71
+bottom,I2C1,3,011,0x73
+bottom,I2C1,4,111,0x77

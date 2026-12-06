@@ -1,0 +1,31 @@
+GPIO,Signal,Notes
+0,RAM_CS_N,
+1,NC,
+2,TERM0_S0,
+3,TERM1_S0,
+4,CFG_SDA_S0,Top hardware I2C0 SDA
+5,CFG_SCL_S0,Top hardware I2C0 SCL
+6,TERM0_S1,
+7,TERM1_S1,
+8,RESET_RELEASE,
+9,ADC_BUS_ARM,
+10,CFG_SDA_S1,Bottom hardware I2C1 SDA
+11,CFG_SCL_S1,Bottom hardware I2C1 SCL
+12,MODULE_IRQ_N,
+13,USB_VBUS_DET,
+14,STACK_POWER_EN,Keep low until USB-C source and load budget are qualified
+15,I2C_RESET_N,Shared discovery mux reset
+16,SD_MISO,
+17,SD_CS_N,
+18,SD_CLK,
+19,SD_MOSI,
+20,BCLK_DRV,
+21,FS_DRV,
+22,CODEC_RX_DRV,
+23,CODEC_TX,
+24,MCU_D0,
+25,MCU_D1,
+26,MCU_D2,
+27,MCU_D3,
+28,CC1_SENSE,"ADC2, CC1 through 1:2 divider with filter capacitor"
+29,CC2_SENSE,"ADC3, CC2 through 1:2 divider with filter capacitor"

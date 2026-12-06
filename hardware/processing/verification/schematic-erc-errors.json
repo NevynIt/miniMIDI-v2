@@ -1,0 +1,90 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-05T19:48:56",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error"
+    ],
+    "kicad_version": "10.0.8",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/2a4c6004-e2ce-5367-b635-8c2e2fec21ba",
+            "violations": []
+        },
+        {
+            "path": "/CPU and support processor/",
+            "uuid_path": "/2a4c6004-e2ce-5367-b635-8c2e2fec21ba/683ecd93-3467-5c95-a43a-eca58bd5caee",
+            "violations": []
+        },
+        {
+            "path": "/CPU core support/",
+            "uuid_path": "/2a4c6004-e2ce-5367-b635-8c2e2fec21ba/6edb695f-f762-5c31-9873-6b1fb7ce4a94",
+            "violations": []
+        },
+        {
+            "path": "/CPU supply decoupling/",
+            "uuid_path": "/2a4c6004-e2ce-5367-b635-8c2e2fec21ba/5cad52ba-daa8-52a8-9ac7-b4d1ad7e40d8",
+            "violations": []
+        },
+        {
+            "path": "/QSPI memory/",
+            "uuid_path": "/2a4c6004-e2ce-5367-b635-8c2e2fec21ba/fb22bdb3-834d-5980-8b96-521d62c2f2cc",
+            "violations": []
+        },
+        {
+            "path": "/SD storage/",
+            "uuid_path": "/2a4c6004-e2ce-5367-b635-8c2e2fec21ba/e4b7aec6-438d-5cdb-b739-d83611206804",
+            "violations": []
+        },
+        {
+            "path": "/USB device and native role/",
+            "uuid_path": "/2a4c6004-e2ce-5367-b635-8c2e2fec21ba/7174442a-58df-512d-822e-21c8c18ed33e",
+            "violations": []
+        },
+        {
+            "path": "/USB host and PHY selection/",
+            "uuid_path": "/2a4c6004-e2ce-5367-b635-8c2e2fec21ba/d394bc90-d13b-5ece-9af6-e402efdbce66",
+            "violations": []
+        },
+        {
+            "path": "/Local power/",
+            "uuid_path": "/2a4c6004-e2ce-5367-b635-8c2e2fec21ba/22c06907-d02a-5f49-8649-280c17bb3c59",
+            "violations": []
+        },
+        {
+            "path": "/Backplane and TDM/",
+            "uuid_path": "/2a4c6004-e2ce-5367-b635-8c2e2fec21ba/8d597563-dff7-5ac7-8643-5923ef384d20",
+            "violations": []
+        },
+        {
+            "path": "/Discovery and IRQ/",
+            "uuid_path": "/2a4c6004-e2ce-5367-b635-8c2e2fec21ba/7ff65f73-26c0-5d4b-80ae-7eb38db05184",
+            "violations": []
+        },
+        {
+            "path": "/Mechanical and test/",
+            "uuid_path": "/2a4c6004-e2ce-5367-b635-8c2e2fec21ba/e0762906-c029-5f26-adf3-e4da0770b608",
+            "violations": []
+        }
+    ],
+    "source": "miniMIDI_Processing_A3.kicad_sch"
+}

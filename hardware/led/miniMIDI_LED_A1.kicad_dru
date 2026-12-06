@@ -1,0 +1,10 @@
+(version 1)
+(rule "Selector and expansion power"
+  (condition "A.Type == 'Track' && (A.NetName == '+5V_EXT' || A.NetName == '+5V_STACK')")
+  (constraint track_width (min 0.40mm)))
+(rule "Backplane B return land"
+  (condition "A.Type == 'Pad' && A.Reference == 'J101' && A.NetName == 'GND'")
+  (constraint zone_connection solid))
+(rule "Bulk capacitor return land"
+  (condition "A.Type == 'Pad' && A.Reference == 'C122' && A.NetName == 'GND'")
+  (constraint zone_connection solid))

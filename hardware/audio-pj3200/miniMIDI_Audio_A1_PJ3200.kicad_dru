@@ -1,0 +1,4 @@
+(version 1)
+# Source rules: 0.15mm min track, 0.16mm min clearance; preferred 0.20mm.
+(rule "Nominal via annular width" (condition "A.Type == 'Via'") (constraint annular_width (min 0.175mm)))
+(rule "Dedicated inner ground reference" (layer "In1.Cu") (constraint disallow track))

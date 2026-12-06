@@ -1,0 +1,23 @@
+(version 1)
+# USB-A1 four-layer prototype. 0.24 mm trunks and 0.16 mm coupled gaps over In1.Cu.
+# Full-speed USB-C fanouts, passives, and the short reversible-contact taps locally set the gap.
+
+(rule "USB data track width"
+  (condition "A.Type == 'Track' && A.NetClass == 'USB full speed'")
+  (constraint track_width (min 0.16mm) (opt 0.24mm) (max 0.24mm)))
+
+(rule "USB pair working gap"
+  (condition "A.NetClass == 'USB full speed' && AB.isCoupledDiffPair()")
+  (constraint clearance (min 0.16mm))
+  (constraint diff_pair_gap (min 0.16mm) (opt 0.16mm)))
+
+(rule "USB PHY escapes on the top layer"
+  (condition "A.inDiffPair('USB_NATIVE_PHY') || A.inDiffPair('USB_PIO_PHY')")
+  (constraint disallow via))
+
+(rule "USB PHY breakout length skew"
+  (condition "A.inDiffPair('USB_NATIVE_PHY') || A.inDiffPair('USB_PIO_PHY')")
+  (constraint skew (max 1mm) (within_diff_pairs)))
+
+(rule "Mechanically drilled through-vias only"
+  (constraint disallow micro_via blind_via buried_via))

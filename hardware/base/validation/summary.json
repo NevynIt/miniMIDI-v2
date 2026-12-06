@@ -1,0 +1,14 @@
+{
+  "kicad_version": "10.0.8",
+  "erc_violations": 0,
+  "board_drc_violations": 0,
+  "schematic_parity_issues": 0,
+  "unconnected_items": 0,
+  "through_vias": {
+    "0.65 / 0.30 mm": 435
+  },
+  "component_solder_lands_within_zone": {
+    "1": 63,
+    "2": 37
+  }
+}

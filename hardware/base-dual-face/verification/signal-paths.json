@@ -1,0 +1,344 @@
+{
+  "usb": {
+    "A": {
+      "positive": {
+        "runs": [
+          {
+            "net": "USB_NATIVE_PHY_P",
+            "approx_route_mm": 5.139,
+            "via_transitions": 0
+          },
+          {
+            "net": "USB_DEVICE_PORT_P",
+            "approx_route_mm": 19.01,
+            "via_transitions": 3
+          }
+        ],
+        "total_mm": 24.149
+      },
+      "negative": {
+        "runs": [
+          {
+            "net": "USB_NATIVE_PHY_N",
+            "approx_route_mm": 5.139,
+            "via_transitions": 0
+          },
+          {
+            "net": "USB_DEVICE_PORT_N",
+            "approx_route_mm": 19.001,
+            "via_transitions": 3
+          }
+        ],
+        "total_mm": 24.14
+      }
+    },
+    "B": {
+      "positive": {
+        "runs": [
+          {
+            "net": "USB_NATIVE_PHY_P",
+            "approx_route_mm": 5.139,
+            "via_transitions": 0
+          },
+          {
+            "net": "USB_DEVICE_PORT_P",
+            "approx_route_mm": 10.122,
+            "via_transitions": 0
+          }
+        ],
+        "total_mm": 15.261
+      },
+      "negative": {
+        "runs": [
+          {
+            "net": "USB_NATIVE_PHY_N",
+            "approx_route_mm": 5.139,
+            "via_transitions": 0
+          },
+          {
+            "net": "USB_DEVICE_PORT_N",
+            "approx_route_mm": 10.122,
+            "via_transitions": 0
+          }
+        ],
+        "total_mm": 15.261
+      }
+    }
+  },
+  "qspi": {
+    "QSPI_CLK": {
+      "U4.6": {
+        "net": "QSPI_CLK",
+        "approx_route_mm": 16.828,
+        "via_transitions": 2
+      },
+      "U3.6": {
+        "net": "QSPI_CLK",
+        "approx_route_mm": 28.872,
+        "via_transitions": 4
+      }
+    },
+    "QSPI_D0": {
+      "U4.5": {
+        "net": "QSPI_D0",
+        "approx_route_mm": 14.207,
+        "via_transitions": 2
+      },
+      "U3.5": {
+        "net": "QSPI_D0",
+        "approx_route_mm": 26.25,
+        "via_transitions": 4
+      }
+    },
+    "QSPI_D1": {
+      "U4.2": {
+        "net": "QSPI_D1",
+        "approx_route_mm": 27.016,
+        "via_transitions": 4
+      },
+      "U3.2": {
+        "net": "QSPI_D1",
+        "approx_route_mm": 15.161,
+        "via_transitions": 2
+      }
+    },
+    "QSPI_D2": {
+      "U4.3": {
+        "net": "QSPI_D2",
+        "approx_route_mm": 15.203,
+        "via_transitions": 2
+      },
+      "U3.3": {
+        "net": "QSPI_D2",
+        "approx_route_mm": 14.708,
+        "via_transitions": 2
+      }
+    },
+    "QSPI_D3": {
+      "U4.7": {
+        "net": "QSPI_D3",
+        "approx_route_mm": 18.013,
+        "via_transitions": 5
+      },
+      "U3.7": {
+        "net": "QSPI_D3",
+        "approx_route_mm": 29.808,
+        "via_transitions": 6
+      }
+    },
+    "FLASH_CS_N": {
+      "U3.1": {
+        "net": "FLASH_CS_N",
+        "approx_route_mm": 18.119,
+        "via_transitions": 0
+      }
+    },
+    "RAM_CS_N": {
+      "U4.1": {
+        "net": "RAM_CS_N",
+        "approx_route_mm": 15.159,
+        "via_transitions": 2
+      }
+    }
+  },
+  "tdm": {
+    "J100": {
+      "BCLK": {
+        "runs": [
+          {
+            "net": "BCLK_DRV",
+            "approx_route_mm": 7.37,
+            "via_transitions": 0
+          },
+          {
+            "net": "BCLK",
+            "approx_route_mm": 52.094,
+            "via_transitions": 2
+          }
+        ],
+        "total_mm": 59.464
+      },
+      "FS": {
+        "runs": [
+          {
+            "net": "FS_DRV",
+            "approx_route_mm": 16.325,
+            "via_transitions": 2
+          },
+          {
+            "net": "FS",
+            "approx_route_mm": 63.248,
+            "via_transitions": 3
+          }
+        ],
+        "total_mm": 79.573
+      },
+      "CODEC_RX": {
+        "runs": [
+          {
+            "net": "CODEC_RX_DRV",
+            "approx_route_mm": 12.558,
+            "via_transitions": 2
+          },
+          {
+            "net": "CODEC_RX",
+            "approx_route_mm": 46.587,
+            "via_transitions": 2
+          }
+        ],
+        "total_mm": 59.145
+      },
+      "CODEC_TX": {
+        "runs": [
+          {
+            "net": "CODEC_TX",
+            "approx_route_mm": 58.441,
+            "via_transitions": 3
+          }
+        ],
+        "total_mm": 58.441
+      },
+      "MCU_D0": {
+        "runs": [
+          {
+            "net": "MCU_D0",
+            "approx_route_mm": 62.741,
+            "via_transitions": 4
+          }
+        ],
+        "total_mm": 62.741
+      },
+      "MCU_D1": {
+        "runs": [
+          {
+            "net": "MCU_D1",
+            "approx_route_mm": 52.677,
+            "via_transitions": 2
+          }
+        ],
+        "total_mm": 52.677
+      },
+      "MCU_D2": {
+        "runs": [
+          {
+            "net": "MCU_D2",
+            "approx_route_mm": 50.098,
+            "via_transitions": 3
+          }
+        ],
+        "total_mm": 50.098
+      },
+      "MCU_D3": {
+        "runs": [
+          {
+            "net": "MCU_D3",
+            "approx_route_mm": 95.138,
+            "via_transitions": 11
+          }
+        ],
+        "total_mm": 95.138
+      }
+    },
+    "J102": {
+      "BCLK": {
+        "runs": [
+          {
+            "net": "BCLK_DRV",
+            "approx_route_mm": 7.37,
+            "via_transitions": 0
+          },
+          {
+            "net": "BCLK",
+            "approx_route_mm": 29.452,
+            "via_transitions": 1
+          }
+        ],
+        "total_mm": 36.822
+      },
+      "FS": {
+        "runs": [
+          {
+            "net": "FS_DRV",
+            "approx_route_mm": 16.325,
+            "via_transitions": 2
+          },
+          {
+            "net": "FS",
+            "approx_route_mm": 26.778,
+            "via_transitions": 1
+          }
+        ],
+        "total_mm": 43.103
+      },
+      "CODEC_RX": {
+        "runs": [
+          {
+            "net": "CODEC_RX_DRV",
+            "approx_route_mm": 12.558,
+            "via_transitions": 2
+          },
+          {
+            "net": "CODEC_RX",
+            "approx_route_mm": 22.268,
+            "via_transitions": 1
+          }
+        ],
+        "total_mm": 34.826
+      },
+      "CODEC_TX": {
+        "runs": [
+          {
+            "net": "CODEC_TX",
+            "approx_route_mm": 57.864,
+            "via_transitions": 2
+          }
+        ],
+        "total_mm": 57.864
+      },
+      "MCU_D0": {
+        "runs": [
+          {
+            "net": "MCU_D0",
+            "approx_route_mm": 34.49,
+            "via_transitions": 3
+          }
+        ],
+        "total_mm": 34.49
+      },
+      "MCU_D1": {
+        "runs": [
+          {
+            "net": "MCU_D1",
+            "approx_route_mm": 39.528,
+            "via_transitions": 3
+          }
+        ],
+        "total_mm": 39.528
+      },
+      "MCU_D2": {
+        "runs": [
+          {
+            "net": "MCU_D2",
+            "approx_route_mm": 38.981,
+            "via_transitions": 1
+          }
+        ],
+        "total_mm": 38.981
+      },
+      "MCU_D3": {
+        "runs": [
+          {
+            "net": "MCU_D3",
+            "approx_route_mm": 32.817,
+            "via_transitions": 2
+          }
+        ],
+        "total_mm": 32.817
+      }
+    }
+  },
+  "fixed_geometry_mm": {
+    "width": 69.8,
+    "height": 50
+  }
+}

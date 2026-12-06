@@ -1,0 +1,17 @@
+(footprint
+  "XKB_PJ-3200_TRS_THT"
+  (version 20240108)
+  (generator pcbnew)
+  (layer "F.Cu")
+  (descr "XKB PJ-3200 THT TRS. Plug face at local +Y. Confirm terminal mapping on stock.")
+  (attr through_hole)
+  (fp_rect (start -3 -5.5) (end 3 5.5) (stroke (width 0.1) (type default)) (fill none) (layer "F.Fab"))
+  (fp_rect (start -2.5 5.5) (end 2.5 8.5) (stroke (width 0.1) (type default)) (fill none) (layer "F.Fab"))
+  (fp_rect (start -3.25 -5.75) (end 3.25 8.75) (stroke (width 0.05) (type default)) (fill none) (layer "F.CrtYd"))
+  (pad "4" thru_hole oval (at 2.4 -3.6) (size 1.25 1.85) (drill oval 0.7 1.3) (layers "*.Cu" "*.Mask"))
+  (pad "2" thru_hole oval (at -2.4 1.4) (size 1.25 1.85) (drill oval 0.7 1.3) (layers "*.Cu" "*.Mask"))
+  (pad "3" thru_hole oval (at 2.4 3.4) (size 1.25 1.85) (drill oval 0.7 1.3) (layers "*.Cu" "*.Mask"))
+  (pad "" np_thru_hole circle (at 0 3.4) (size 1.2 1.2) (drill 1.2) (layers "*.Cu" "*.Mask"))
+  (pad "" np_thru_hole circle (at 0 -2.6) (size 1.2 1.2) (drill 1.2) (layers "*.Cu" "*.Mask"))
+  (model "${KIPRJMOD}/3dmodels/PJ-3200-envelope.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+)

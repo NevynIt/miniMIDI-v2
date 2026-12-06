@@ -1,0 +1,1 @@
+(sym_lib_table (lib (name "Universal") (type "KiCad") (uri "${KIPRJMOD}/Universal.kicad_sym") (options "") (descr "A1 source-derived symbols")))

@@ -1,0 +1,89 @@
+Reference,Value,Footprint,DNP,Source,Notes,Candidate_MPN
+C32,100n,Universal:C_0603_R90_88296,False,miniMIDI_Audio_A0_L09/C32,Source-derived; placement and interface revised,
+C16,100n,Universal:C_0805_Hand_caac4,False,miniMIDI_Audio_A0_L09/C16,Source-derived; placement and interface revised,
+C8,1n / C0G,Universal:C_0805_Hand_R270_daa4e,False,miniMIDI_Audio_A0_L09/C8,Source-derived; placement and interface revised,
+J3,IN2 / stereo,Universal:XKB_PJ-3200_TRS_THT,False,miniMIDI_Audio_A0_L09/J3,Source-derived; placement and interface revised Confirm the actual PJ-3200 T/R/S mapping and tail clearance.,PJ-3200
+C13,10u / 16V,Universal:C_1206_R270_028c4,False,miniMIDI_Audio_A0_L09/C13,Source-derived; placement and interface revised,
+R11,100R,Universal:R_0805_Hand_R90_1e9c7,False,miniMIDI_Audio_A0_L09/R11,Source-derived; placement and interface revised,
+R22,10k,Universal:R_0805_Hand_R180_ba7a0,False,miniMIDI_Audio_A0_L09/R22,Source-derived; placement and interface revised,
+R17,0R,Universal:R_0603_9d813,False,miniMIDI_Audio_A0_L09/R17,Source-derived; placement and interface revised,
+C11,10u / 16V,Universal:C_1206_R180_9786c,False,miniMIDI_Audio_A0_L09/C11,Source-derived; placement and interface revised,
+R14,1M,Universal:R_0805_Hand_R270_fb8c0,False,miniMIDI_Audio_A0_L09/R14,Source-derived; placement and interface revised,
+U5,TPS3808G18DBVR,Universal:SOT23_6_DBV_d8f03,False,miniMIDI_Audio_A0_L09/U5,Source-derived; placement and interface revised,TPS3808G18DBVR
+C15,100n,Universal:C_0805_Hand_caac4,False,miniMIDI_Audio_A0_L09/C15,Source-derived; placement and interface revised,
+C21,2.2u / 6.3V,Universal:C_0805_R90_a999e,False,miniMIDI_Audio_A0_L09/C21,Source-derived; placement and interface revised,
+C6,1n / C0G,Universal:C_0805_Hand_R180_8a8d3,False,miniMIDI_Audio_A0_L09/C6,Source-derived; placement and interface revised,
+R12,100R,Universal:R_0805_Hand_R90_1e9c7,False,miniMIDI_Audio_A0_L09/R12,Source-derived; placement and interface revised,
+R20,10k,Universal:R_0805_Hand_R90_1e9c7,False,miniMIDI_Audio_A0_L09/R20,Source-derived; placement and interface revised,
+R9,100R,Universal:R_0805_Hand_R90_1e9c7,False,miniMIDI_Audio_A0_L09/R9,Source-derived; placement and interface revised,
+R18,33R,Universal:R_0805_Hand_9e2a7,False,miniMIDI_Audio_A0_L09/R18,Source-derived; placement and interface revised,
+C17,10u / 10V,Universal:C_0805_R90_a999e,False,miniMIDI_Audio_A0_L09/C17,"Direct protected stack 5V, local input decoupling retained from L09.",
+C33,1u,Universal:C_0805_R90_a999e,False,miniMIDI_Audio_A0_L09/C33,Source-derived; placement and interface revised,
+NT1,GROUND TIE,Universal:NetTie_2_AudioGround_d2fc9,False,miniMIDI_Audio_A0_L09/NT1,Source-derived; placement and interface revised,
+U4,TPS3808G33DBVR,Universal:SOT23_6_DBV_d8f03,False,miniMIDI_Audio_A0_L09/U4,Source-derived; placement and interface revised,TPS3808G33DBVR
+R19,10k,Universal:R_0805_Hand_R90_1e9c7,False,miniMIDI_Audio_A0_L09/R19,Source-derived; placement and interface revised,
+U2,TLV75533PDBVR,Universal:SOT23_5_DBV_a88c5,False,miniMIDI_Audio_A0_L09/U2,"Direct protected stack 5V, local input decoupling retained from L09.",TLV75533PDBVR
+C30,100n,Universal:C_0805_Hand_R90_12f4c,False,miniMIDI_Audio_A0_L09/C30,Source-derived; placement and interface revised,
+C31,1u,Universal:C_0805_R90_a999e,False,miniMIDI_Audio_A0_L09/C31,Source-derived; placement and interface revised,
+C22,100n,Universal:C_0805_Hand_R90_12f4c,False,miniMIDI_Audio_A0_L09/C22,Source-derived; placement and interface revised,
+U7,SN74HCS74DR,Universal:SOIC14_D_P1_27_Hand_R90_ed8a2,False,miniMIDI_Audio_A0_L09/U7,Source-derived; placement and interface revised,SN74HCS74DR
+C12,10u / 16V,Universal:C_1206_R270_028c4,False,miniMIDI_Audio_A0_L09/C12,Source-derived; placement and interface revised,
+R5,1M,Universal:R_0805_Hand_R90_1e9c7,False,miniMIDI_Audio_A0_L09/R5,Source-derived; placement and interface revised,
+C29,1u,Universal:C_0805_R180_2408e,False,miniMIDI_Audio_A0_L09/C29,Source-derived; placement and interface revised,
+C27,1u,Universal:C_0805_R180_2408e,False,miniMIDI_Audio_A0_L09/C27,Source-derived; placement and interface revised,
+R16,1M,Universal:R_0805_Hand_R90_1e9c7,False,miniMIDI_Audio_A0_L09/R16,Source-derived; placement and interface revised,
+C14,10u / 16V,Universal:C_1206_R90_745ba,False,miniMIDI_Audio_A0_L09/C14,Source-derived; placement and interface revised,
+C18,2.2u / 10V,Universal:C_0805_R180_2408e,False,miniMIDI_Audio_A0_L09/C18,"Direct protected stack 5V, local input decoupling retained from L09.",
+C26,100n,Universal:C_0805_Hand_R90_12f4c,False,miniMIDI_Audio_A0_L09/C26,Source-derived; placement and interface revised,
+R10,100R,Universal:R_0805_Hand_R90_1e9c7,False,miniMIDI_Audio_A0_L09/R10,Source-derived; placement and interface revised,
+R13,1M,Universal:R_0805_Hand_9e2a7,False,miniMIDI_Audio_A0_L09/R13,Source-derived; placement and interface revised,
+R6,1M,Universal:R_0805_Hand_R270_fb8c0,False,miniMIDI_Audio_A0_L09/R6,Source-derived; placement and interface revised,
+C1,2.2u / 16V,Universal:C_0805_R90_a999e,False,miniMIDI_Audio_A0_L09/C1,Source-derived; placement and interface revised,
+R7,1M,Universal:R_0805_Hand_R270_fb8c0,False,miniMIDI_Audio_A0_L09/R7,Source-derived; placement and interface revised,
+U3,TLV75518PDBVR,Universal:SOT23_5_DBV_a88c5,False,miniMIDI_Audio_A0_L09/U3,Source-derived; placement and interface revised,TLV75518PDBVR
+R8,1M,Universal:R_0805_Hand_R90_1e9c7,False,miniMIDI_Audio_A0_L09/R8,Source-derived; placement and interface revised,
+R3,100R,Universal:R_0805_Hand_9e2a7,False,miniMIDI_Audio_A0_L09/R3,Source-derived; placement and interface revised,
+C9,100n,Universal:C_0805_Hand_R90_12f4c,False,miniMIDI_Audio_A0_L09/C9,Source-derived; placement and interface revised,
+C28,100n,Universal:C_0805_Hand_R90_12f4c,False,miniMIDI_Audio_A0_L09/C28,Source-derived; placement and interface revised,
+R2,100R,Universal:R_0805_Hand_R180_ba7a0,False,miniMIDI_Audio_A0_L09/R2,Source-derived; placement and interface revised,
+C5,1n / C0G,Universal:C_0805_Hand_R270_daa4e,False,miniMIDI_Audio_A0_L09/C5,Source-derived; placement and interface revised,
+C25,1u,Universal:C_0805_R90_a999e,False,miniMIDI_Audio_A0_L09/C25,Source-derived; placement and interface revised,
+R23,100k,Universal:R_0805_Hand_R180_ba7a0,False,miniMIDI_Audio_A0_L09/R23,Source-derived; placement and interface revised,
+J5,OUT2 / line,Universal:XKB_PJ-3200_TRS_THT,False,miniMIDI_Audio_A0_L09/J5,"Line-level only (high impedance load), not headphone output; OUT2 uses AC-coupled high-power drivers. Confirm the actual PJ-3200 T/R/S mapping and tail clearance.",PJ-3200
+C7,1n / C0G,Universal:C_0805_Hand_R270_daa4e,False,miniMIDI_Audio_A0_L09/C7,Source-derived; placement and interface revised,
+C19,4.7u / 10V,Universal:C_0805_R180_2408e,False,miniMIDI_Audio_A0_L09/C19,Source-derived; placement and interface revised,
+R15,1M,Universal:R_0805_Hand_9e2a7,False,miniMIDI_Audio_A0_L09/R15,Source-derived; placement and interface revised,
+C2,2.2u / 16V,Universal:C_0805_R270_34f9b,False,miniMIDI_Audio_A0_L09/C2,Source-derived; placement and interface revised,
+J2,IN1 / stereo,Universal:XKB_PJ-3200_TRS_THT,False,miniMIDI_Audio_A0_L09/J2,Source-derived; placement and interface revised Confirm the actual PJ-3200 T/R/S mapping and tail clearance.,PJ-3200
+R24,100k,Universal:R_0805_Hand_R270_fb8c0,False,miniMIDI_Audio_A0_L09/R24,Source-derived; placement and interface revised,
+R21,100k,Universal:R_0805_Hand_R270_fb8c0,False,miniMIDI_Audio_A0_L09/R21,Source-derived; placement and interface revised,
+C24,100n,Universal:C_0805_Hand_R90_12f4c,False,miniMIDI_Audio_A0_L09/C24,Source-derived; placement and interface revised,
+C23,100n,Universal:C_0805_Hand_R90_12f4c,False,miniMIDI_Audio_A0_L09/C23,Source-derived; placement and interface revised,
+C4,2.2u / 16V,Universal:C_0805_R270_34f9b,False,miniMIDI_Audio_A0_L09/C4,Source-derived; placement and interface revised,
+R4,100R,Universal:R_0805_Hand_R270_fb8c0,False,miniMIDI_Audio_A0_L09/R4,Source-derived; placement and interface revised,
+U1,TLV320AIC3101IRHBR,Universal:VQFN32_RHB_5x5_P0_5_EP3_45_R180_4a505,False,miniMIDI_Audio_A0_L09/U1,Source-derived; placement and interface revised,TLV320AIC3101IRHBR
+R1,100R,Universal:R_0805_Hand_R180_ba7a0,False,miniMIDI_Audio_A0_L09/R1,Source-derived; placement and interface revised,
+C10,100n,Universal:C_0805_Hand_R180_8a8d3,False,miniMIDI_Audio_A0_L09/C10,Source-derived; placement and interface revised,
+C20,2.2u / 10V,Universal:C_0805_R90_a999e,False,miniMIDI_Audio_A0_L09/C20,Source-derived; placement and interface revised,
+J4,OUT1 / line,Universal:XKB_PJ-3200_TRS_THT,False,miniMIDI_Audio_A0_L09/J4,OUT1 uses AC-coupled codec line outputs. Confirm the actual PJ-3200 T/R/S mapping and tail clearance.,PJ-3200
+U6,TS5A3166DBVR,Universal:SOT23_5_DBV_R90_628e6,False,miniMIDI_Audio_A0_L09/U6,Source-derived; placement and interface revised,TS5A3166DBVR
+C3,2.2u / 16V,Universal:C_0805_R270_34f9b,False,miniMIDI_Audio_A0_L09/C3,Source-derived; placement and interface revised,
+J100,LOWER A / 1x14 male,Universal:Header_1x14_6a5a6,False,New universal-interface design,14-pin male candidate. Verify mechanical fit against the actual stack.,M20-9991446
+J101,LOWER B / 1x14 male,Universal:Header_1x14_6a5a6,False,New universal-interface design,14-pin male candidate. Verify mechanical fit against the actual stack.,M20-9991446
+J102,UPPER A / 1x14 socket,Universal:Socket_1x14_11f39,False,New universal-interface design,14-pin female candidate. Upper HEIGHT0 contact J103.10 intentionally open. Verify mechanical fit against the actual stack.,M20-7821446
+J103,UPPER B / 1x14 socket,Universal:Socket_1x14_11f39,False,New universal-interface design,14-pin female candidate. Upper HEIGHT0 contact J103.10 intentionally open. Verify mechanical fit against the actual stack.,M20-7821446
+H1,M2 / 2.2mm NPTH,Universal:MountingHole_2_99bb3,False,New universal-interface design,,
+H2,M2 / 2.2mm NPTH,Universal:MountingHole_2_99bb3,False,New universal-interface design,,
+H3,M2 / 2.2mm NPTH,Universal:MountingHole_2_99bb3,False,New universal-interface design,,
+H4,M2 / 2.2mm NPTH,Universal:MountingHole_2_99bb3,False,New universal-interface design,,
+U100,TCA9546ADR,Universal:SOIC_16_3_9x9_9mm_P1_27mm_6a8b1,False,miniMIDI_Carrier_A5_L10/U4,Source-derived; placement and interface revised,TCA9546ADR
+U101,AT24C02C-SSHM,Universal:SOIC8_bda74,False,New universal-interface design,0x50 module ID EEPROM; factory/programming jig must provide contents. WP high during normal use.,AT24C02C-SSHM
+R100,10k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised,
+R101,10k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised,
+R102,10k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised,
+R103,10k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised,
+R104,10k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised,
+R105,10k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised,
+JP100,EEPROM WRITE ENABLE (DNP short),Universal:SolderJumper2_597eb,False,New universal-interface design,Bridge only when provisioning EEPROM. Normal configuration is open.,
+C100,100n,Universal:C_0805_5b562,False,New universal-interface design,Source-derived; placement and interface revised,
+C101,100n,Universal:C_0805_5b562,False,New universal-interface design,Source-derived; placement and interface revised,

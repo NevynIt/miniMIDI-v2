@@ -1,0 +1,26 @@
+(version 1)
+# Source: supplied drc.md. Preferred routing .20mm; board floor .15mm tracks/.16mm clearance.
+# U1 uses source-floor .16mm local pad clearance (inherited corner gap ~.183mm).
+(rule "General hole to copper" (constraint hole_clearance (min 0.30mm)))
+(rule "Round NPTH locator hole to copper"
+ (condition "(A.Pad_Type == 'NPTH, mechanical' && A.Hole_Size_X == A.Hole_Size_Y) || (B.Pad_Type == 'NPTH, mechanical' && B.Hole_Size_X == B.Hole_Size_Y)")
+ (constraint hole_clearance (min 0.25mm)))
+
+# Nominal routing geometry. Fine-pitch pad launches retain the 0.15 mm board minimum.
+(rule "USB top coupled geometry"
+ (layer "F.Cu")
+ (condition "A.inDiffPair('USB_SW') || A.inDiffPair('USB_J1') || A.inDiffPair('USB_J2')")
+ (constraint track_width (opt 0.218mm))
+ (constraint diff_pair_gap (opt 0.162mm)))
+
+(rule "PIO PHY top coupled geometry"
+ (layer "F.Cu")
+ (condition "A.inDiffPair('PIO_USB')")
+ (constraint track_width (opt 0.236mm))
+ (constraint diff_pair_gap (opt 0.164mm)))
+
+(rule "USB inner coupled geometry"
+ (layer "In2.Cu")
+ (condition "A.inDiffPair('PIO_SW') || A.inDiffPair('NATIVE_A')")
+ (constraint track_width (opt 0.20mm))
+ (constraint diff_pair_gap (opt 0.18mm)))

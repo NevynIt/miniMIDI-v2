@@ -1,0 +1,1293 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-05T23:08:37",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.8",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/2a4c6004-e2ce-5367-b635-8c2e2fec21ba",
+            "violations": [
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 101.9
+                            },
+                            "uuid": "6676b34b-7873-57c1-8adf-5281c6718099"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Symbol U1 Pin 1 [IOVDD, Power input, Line]",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 101.9
+                            },
+                            "uuid": "b444eb36-7686-574d-bae9-47ebd22d040d"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 104.44
+                            },
+                            "uuid": "b0e209dd-8e99-546e-b2a8-67fbd12bd939"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 106.98
+                            },
+                            "uuid": "62361759-68f1-5617-b799-7d0134d76d65"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 109.52
+                            },
+                            "uuid": "b836169a-e2f3-514e-a591-ad5b110d4fcf"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 112.06
+                            },
+                            "uuid": "9f22864a-51f9-5dc1-bb00-801adeb9a7ce"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 114.6
+                            },
+                            "uuid": "b9956a0f-012f-5b4c-9bdc-c3ed6b530e7e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 117.14
+                            },
+                            "uuid": "3233afd0-92b1-5a63-8fdf-b65b202371a8"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 119.68
+                            },
+                            "uuid": "df0e93a1-cf88-5dda-a38a-fb23aba51c7c"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 122.22
+                            },
+                            "uuid": "63cfbccf-88c4-56ee-badd-ef58b9194d52"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 124.76
+                            },
+                            "uuid": "378c4aad-d37b-5d9c-8c22-77b6eec59fea"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 127.3
+                            },
+                            "uuid": "71cb8274-e2be-5cd8-bf0a-21d3c6639536"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 129.84
+                            },
+                            "uuid": "54b119e4-feb4-5223-8d4b-d18acd66515d"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 132.38
+                            },
+                            "uuid": "247b7f85-691d-58a1-9d39-9c631e8b19e7"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 134.92
+                            },
+                            "uuid": "e9bdf637-7b3e-532e-9d6f-0dcff17196ea"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 137.46
+                            },
+                            "uuid": "9b7f5181-88a2-5276-b13d-7e27fc1d6902"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 140.0
+                            },
+                            "uuid": "b0919be8-374a-5c0e-90c1-939f60f51492"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 142.54
+                            },
+                            "uuid": "61139138-4a8b-50af-a7f2-3c1b3023be44"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 145.08
+                            },
+                            "uuid": "a8fc1c72-c418-5b09-b216-1ea676edf82e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 147.62
+                            },
+                            "uuid": "5228ed4a-ee2b-5944-a1cf-7615b5a711d3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 150.16
+                            },
+                            "uuid": "a9eec607-7933-59d0-bcb5-7b35c2ddcc93"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 152.7
+                            },
+                            "uuid": "38eb89c0-9197-5fae-86b0-188601bf2d37"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 155.24
+                            },
+                            "uuid": "8865da53-62f2-5d81-8917-cbd13a5ee686"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 157.78
+                            },
+                            "uuid": "af2336c3-d5b7-5e04-b21c-d32405db42f0"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 160.32
+                            },
+                            "uuid": "df97242c-484c-567d-b45b-1dfa1c97ebc9"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 162.86
+                            },
+                            "uuid": "08b087f3-5579-5fac-8e0c-f7188d6c985e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 165.4
+                            },
+                            "uuid": "0e42739d-04dc-58e1-bd5f-fea08df545ca"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 167.94
+                            },
+                            "uuid": "b787f2a4-1844-5e33-9035-84321469cfb6"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 170.48
+                            },
+                            "uuid": "8d404ac6-2d59-5b3b-927d-747e12ff638b"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 173.02
+                            },
+                            "uuid": "3e38976c-64d6-566e-a187-283c710f6f8a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 175.56
+                            },
+                            "uuid": "bab348a8-a125-50d6-89b1-62bd28700859"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 128.41,
+                                "y": 178.1
+                            },
+                            "uuid": "ac960ec5-8a8f-5c68-b888-897d436b4b62"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 101.9
+                            },
+                            "uuid": "3b8ad666-93c5-5a68-b1ff-84ed4f796711"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 104.44
+                            },
+                            "uuid": "e50d7880-1d96-500b-964e-21fa58b28b7c"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 106.98
+                            },
+                            "uuid": "0e8fdcc7-a78b-5353-80aa-7154a0140860"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 109.52
+                            },
+                            "uuid": "448d080f-3c97-54e8-9b7b-c0f1ba34210f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 112.06
+                            },
+                            "uuid": "74a290ce-a415-5c69-956b-9b1b34c42441"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 114.6
+                            },
+                            "uuid": "de4fe64d-b14b-597e-8f30-5904dbb08b1e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 117.14
+                            },
+                            "uuid": "3624830d-6f29-56e3-9027-148000f8ef66"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 119.68
+                            },
+                            "uuid": "1d8915e2-5f2e-57b6-85c9-3736ada89a3b"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 122.22
+                            },
+                            "uuid": "538d460a-9ea3-5a89-99f9-e6fbda2da951"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 124.76
+                            },
+                            "uuid": "47edc623-e664-556e-ab09-e3900df9ec59"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 127.3
+                            },
+                            "uuid": "907e2b37-7f85-5f15-a40a-04076e21782e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 129.84
+                            },
+                            "uuid": "77b33cf5-7840-5af2-bd47-70fc66d9aea2"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 132.38
+                            },
+                            "uuid": "ab264ab7-e922-5aa9-b11d-76f667e94aff"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 134.92
+                            },
+                            "uuid": "5cbafac8-e9c2-5e7a-9cd5-1a9d85ac782b"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 137.46
+                            },
+                            "uuid": "503c9495-c4f3-524d-b47f-1e49e5e53f4e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 140.0
+                            },
+                            "uuid": "07826e41-466d-558f-aca1-a2178f0230ab"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 142.54
+                            },
+                            "uuid": "044d5a36-7350-5762-b87c-623d4fdea11f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 145.08
+                            },
+                            "uuid": "a4ceaf0b-33ca-5140-86b9-02104785632f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 147.62
+                            },
+                            "uuid": "e9b3d6f3-f772-56c4-8bd3-43d8ae8f60d0"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 150.16
+                            },
+                            "uuid": "e92f64d9-5152-5a42-b4f0-1a0d1eda27c7"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 152.7
+                            },
+                            "uuid": "c8c3acdf-3112-5266-98cb-aa2971d5bfcb"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 155.24
+                            },
+                            "uuid": "6572a610-1dfa-5223-ac41-23acb66f06c9"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 157.78
+                            },
+                            "uuid": "2be3f429-61f2-5d9b-ac1c-8f1eea3d1e82"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 160.32
+                            },
+                            "uuid": "39233237-2b94-51a4-b586-5e242b0b0c49"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 162.86
+                            },
+                            "uuid": "1eaf238c-38ec-5260-8a4c-46f6a7b9b690"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 165.4
+                            },
+                            "uuid": "462b37ad-192a-58b5-8e8c-308176d38833"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 167.94
+                            },
+                            "uuid": "6a182c18-e91f-5275-8f77-64d421b56eb9"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 170.48
+                            },
+                            "uuid": "7e204519-19d5-5e91-bd96-c996dbfc637f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 173.02
+                            },
+                            "uuid": "c0e53676-dbce-5b1f-b77d-ca902a68ef7e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 3,81 mm",
+                            "pos": {
+                                "x": 171.59,
+                                "y": 175.56
+                            },
+                            "uuid": "0e9f3d89-058c-5262-a281-627207dd647d"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 5,08 mm",
+                            "pos": {
+                                "x": 105.41,
+                                "y": 142.875
+                            },
+                            "uuid": "2c46fd54-800b-5b63-8558-5947153fadc8"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Symbol J104 Pin 1 [3V3, Passive, Line]",
+                            "pos": {
+                                "x": 105.41,
+                                "y": 142.875
+                            },
+                            "uuid": "40fafeb8-37e0-54b4-b501-01608df0c680"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 5,08 mm",
+                            "pos": {
+                                "x": 105.41,
+                                "y": 145.415
+                            },
+                            "uuid": "d9628633-9c03-59b1-aa24-55ddfbe4f451"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 5,08 mm",
+                            "pos": {
+                                "x": 105.41,
+                                "y": 147.955
+                            },
+                            "uuid": "fd874f26-1e39-5d93-ae6a-182f725cbac5"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 5,08 mm",
+                            "pos": {
+                                "x": 105.41,
+                                "y": 150.495
+                            },
+                            "uuid": "1f9ba124-749c-53b4-b79b-345767ed022d"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 5,08 mm",
+                            "pos": {
+                                "x": 105.41,
+                                "y": 153.035
+                            },
+                            "uuid": "863505aa-9bf8-5aa1-886e-81bf5cad2277"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 5,08 mm",
+                            "pos": {
+                                "x": 105.41,
+                                "y": 155.575
+                            },
+                            "uuid": "3fba1002-7f1c-5a0c-99c0-e95d164be861"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 5,08 mm",
+                            "pos": {
+                                "x": 189.23,
+                                "y": 142.875
+                            },
+                            "uuid": "22a38e7c-003b-5053-a73f-6028a6df7dc1"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Symbol J105 Pin 1 [3V3, Passive, Line]",
+                            "pos": {
+                                "x": 189.23,
+                                "y": 142.875
+                            },
+                            "uuid": "248e4434-307d-5f8d-bb9d-449dd38ce9a9"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 5,08 mm",
+                            "pos": {
+                                "x": 189.23,
+                                "y": 145.415
+                            },
+                            "uuid": "2b12a26a-c424-57fa-a02e-0cd731e3dbc1"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 5,08 mm",
+                            "pos": {
+                                "x": 189.23,
+                                "y": 147.955
+                            },
+                            "uuid": "88ee4b2b-a398-5e34-b8b2-98cd388610c4"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 5,08 mm",
+                            "pos": {
+                                "x": 189.23,
+                                "y": 150.495
+                            },
+                            "uuid": "9b217645-3579-57f5-bef2-57f2b39805d3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 5,08 mm",
+                            "pos": {
+                                "x": 189.23,
+                                "y": 153.035
+                            },
+                            "uuid": "25b7f374-27b9-52c9-bd12-d5510aaadac8"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 5,08 mm",
+                            "pos": {
+                                "x": 189.23,
+                                "y": 155.575
+                            },
+                            "uuid": "72201766-40ce-5fdb-8539-898bac54832e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 5,08 mm",
+                            "pos": {
+                                "x": 243.84,
+                                "y": 137.795
+                            },
+                            "uuid": "ab87da2c-c16e-5425-ae7f-2767ad2c5c4f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Symbol R34 Pin 1 [Passive, Line]",
+                            "pos": {
+                                "x": 243.84,
+                                "y": 137.795
+                            },
+                            "uuid": "bfa347e6-518c-5778-a6ad-1d24226a9902"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 5,08 mm",
+                            "pos": {
+                                "x": 243.84,
+                                "y": 140.335
+                            },
+                            "uuid": "2de2789c-bbdd-5ec6-9e4a-1bcf760419d5"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Label connected to only one pin",
+                    "items": [
+                        {
+                            "description": "Global Label 'HEIGHT_NEXT0'",
+                            "pos": {
+                                "x": 374.65,
+                                "y": 48.26
+                            },
+                            "uuid": "bfc3c7c2-d1b9-54ed-bc2a-0de8ea727ab5"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "isolated_pin_label"
+                }
+            ]
+        },
+        {
+            "path": "/CPU and support processor/",
+            "uuid_path": "/2a4c6004-e2ce-5367-b635-8c2e2fec21ba/683ecd93-3467-5c95-a43a-eca58bd5caee",
+            "violations": []
+        },
+        {
+            "path": "/CPU core support/",
+            "uuid_path": "/2a4c6004-e2ce-5367-b635-8c2e2fec21ba/6edb695f-f762-5c31-9873-6b1fb7ce4a94",
+            "violations": []
+        },
+        {
+            "path": "/CPU supply decoupling/",
+            "uuid_path": "/2a4c6004-e2ce-5367-b635-8c2e2fec21ba/5cad52ba-daa8-52a8-9ac7-b4d1ad7e40d8",
+            "violations": []
+        },
+        {
+            "path": "/QSPI memory/",
+            "uuid_path": "/2a4c6004-e2ce-5367-b635-8c2e2fec21ba/fb22bdb3-834d-5980-8b96-521d62c2f2cc",
+            "violations": []
+        },
+        {
+            "path": "/SD storage/",
+            "uuid_path": "/2a4c6004-e2ce-5367-b635-8c2e2fec21ba/e4b7aec6-438d-5cdb-b739-d83611206804",
+            "violations": []
+        },
+        {
+            "path": "/USB device and native role/",
+            "uuid_path": "/2a4c6004-e2ce-5367-b635-8c2e2fec21ba/7174442a-58df-512d-822e-21c8c18ed33e",
+            "violations": []
+        },
+        {
+            "path": "/USB host and PHY selection/",
+            "uuid_path": "/2a4c6004-e2ce-5367-b635-8c2e2fec21ba/d394bc90-d13b-5ece-9af6-e402efdbce66",
+            "violations": []
+        },
+        {
+            "path": "/Local power/",
+            "uuid_path": "/2a4c6004-e2ce-5367-b635-8c2e2fec21ba/22c06907-d02a-5f49-8649-280c17bb3c59",
+            "violations": []
+        },
+        {
+            "path": "/Backplane and TDM/",
+            "uuid_path": "/2a4c6004-e2ce-5367-b635-8c2e2fec21ba/8d597563-dff7-5ac7-8643-5923ef384d20",
+            "violations": []
+        },
+        {
+            "path": "/Discovery and IRQ/",
+            "uuid_path": "/2a4c6004-e2ce-5367-b635-8c2e2fec21ba/7ff65f73-26c0-5d4b-80ae-7eb38db05184",
+            "violations": []
+        },
+        {
+            "path": "/Mechanical and test/",
+            "uuid_path": "/2a4c6004-e2ce-5367-b635-8c2e2fec21ba/e0762906-c029-5f26-adf3-e4da0770b608",
+            "violations": []
+        }
+    ],
+    "source": "miniMIDI_Processing_A3.kicad_sch"
+}

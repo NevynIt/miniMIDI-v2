@@ -1,0 +1,13 @@
+{
+  "mating_pads_checked": 112,
+  "debug_pins_checked": 20,
+  "mounting_holes_checked": 16,
+  "copper_objects": {
+    "F.Cu": 1601,
+    "In1.Cu": 99,
+    "In2.Cu": 846,
+    "B.Cu": 760,
+    "via": 435
+  },
+  "preserved_footprint_positions_and_physical_pin_coordinates": 127
+}

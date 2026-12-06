@@ -1,0 +1,5 @@
+Reference,Pin1_X_mm,Pin1_Y_mm,Rotation_deg,Pitch_Y_mm,Side
+J100,5,8.49,0,2.54,B.Cu
+J101,62,8.49,0,2.54,B.Cu
+J102,65,41.51,180,-2.54,F.Cu
+J103,8,41.51,180,-2.54,F.Cu

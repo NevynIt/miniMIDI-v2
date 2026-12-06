@@ -1,0 +1,5 @@
+Pin,Signal,Note
+1,GND,Board-side pinout. Verify the OLED and harness by signal name before applying power.
+2,+3V3,Board-side pinout. Verify the OLED and harness by signal name before applying power.
+3,LOCAL_SCL,Board-side pinout. Verify the OLED and harness by signal name before applying power.
+4,LOCAL_SDA,Board-side pinout. Verify the OLED and harness by signal name before applying power.

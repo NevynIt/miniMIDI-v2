@@ -1,0 +1,14 @@
+F.Cu over In1.Cu 0.218 0.162 0.004 None 95.97
+F.Cu over In1.Cu 0.218 0.162 0.004 0.22 93.74
+F.Cu over In1.Cu 0.218 0.162 0.003 None 95.27
+F.Cu over In1.Cu 0.218 0.162 0.003 0.22 93.03
+F.Cu over In1.Cu 0.218 0.162 0.0027 None 94.26
+F.Cu over In1.Cu 0.218 0.162 0.0027 0.22 92.02
+In2.Cu over B.Cu 0.2 0.18 0.004 None 91.28
+In2.Cu over B.Cu 0.2 0.18 0.004 0.22 89.22
+In2.Cu over B.Cu 0.2 0.18 0.003 None 91.05
+In2.Cu over B.Cu 0.2 0.18 0.003 0.22 88.95
+In2.Cu over B.Cu 0.2 0.18 0.0027 None 90.44
+In2.Cu over B.Cu 0.2 0.18 0.0027 0.22 88.34
+None 93.08589646151891
+0.22 90.93975151581101

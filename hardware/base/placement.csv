@@ -1,0 +1,128 @@
+Reference,X_mm,Y_mm,Rotation_deg,Side,Group
+C3,37.18,18.42,0.0,F.Cu,CPU and memory
+R18,33.525,16.45,90.0,F.Cu,Power and USB
+C27,12.0,11.0,90.0,F.Cu,Power and USB
+U1,35.0,25.0,0.0,F.Cu,CPU and memory
+C10,44.45,25.15,0.0,F.Cu,CPU and memory
+U9,16.0,10.55,-90.0,F.Cu,Power and USB
+L1,37.45,16.35,0.0,F.Cu,CPU and memory
+SW1,45.0,44.0,0.0,F.Cu,CPU and memory
+C22,94.5,20.0,0.0,F.Cu,Power and USB
+C14,32.12,18.86,90.0,F.Cu,CPU and memory
+U4,24.0,21.6,90.0,F.Cu,CPU and memory
+R7,98.5,45.0,90.0,F.Cu,Power and USB
+R27,28.6,4.75,90.0,F.Cu,Power and USB
+C21,19.25,19.1,0.0,F.Cu,CPU and memory
+U2,89.0,17.0,90.0,F.Cu,Power and USB
+R11,103.0,41.0,90.0,F.Cu,Power and USB
+R31,18.7,12.45,0.0,F.Cu,Power and USB
+R5,19.8,21.6,0.0,F.Cu,CPU and memory
+J6,91.0,49.0,0.0,F.Cu,Power and USB
+R3,40.5,36.5,0.0,F.Cu,CPU and memory
+C23,99.25,13.0,180.0,F.Cu,Power and USB
+C26,85.0,23.0,0.0,F.Cu,Power and USB
+R14,12.8,18.2,0.0,F.Cu,Power and USB
+C20,31.3,13.7,0.0,F.Cu,CPU and memory
+C5,37.3,35.6,90.0,F.Cu,CPU and memory
+C17,29.85,21.85,90.0,F.Cu,CPU and memory
+R8,99.0,41.0,90.0,F.Cu,Power and USB
+R32,16.92,15.91,180.0,F.Cu,Power and USB
+R10,103.0,45.0,90.0,F.Cu,Power and USB
+R9,83.0,46.0,90.0,F.Cu,Power and USB
+C31,12.9,23.0,0.0,F.Cu,Power and USB
+R30,28.8,25.525,180.0,F.Cu,Power and USB
+U8,35.175,10.4,90.0,F.Cu,Power and USB
+C9,39.6,31.0,90.0,F.Cu,CPU and memory
+U3,26.5,11.95,90.0,F.Cu,CPU and memory
+C2,42.0,19.5,-90.0,F.Cu,CPU and memory
+J2,16.0,0.125,0.0,F.Cu,Power and USB
+SW2,53.0,44.0,0.0,F.Cu,CPU and memory
+Y1,34.0,34.15,0.0,F.Cu,CPU and memory
+R22,46.0,30.0,0.0,F.Cu,Power and USB
+R19,34.875,16.45,90.0,F.Cu,Power and USB
+C11,44.6,22.15,90.0,F.Cu,CPU and memory
+R23,46.0,33.0,0.0,F.Cu,Power and USB
+R1,42.0,16.3,-90.0,F.Cu,CPU and memory
+R29,29.58,24.075,180.0,F.Cu,Power and USB
+C28,118.0,13.0,0.0,F.Cu,Power and USB
+R13,15.85,19.5,90.0,F.Cu,Power and USB
+R2,34.83,31.31,90.0,F.Cu,CPU and memory
+J5,29.0,45.0,90.0,F.Cu,CPU and memory
+C24,106.35,12.85,0.0,F.Cu,Power and USB
+R4,25.25,5.75,0.0,F.Cu,CPU and memory
+U6,12.85,15.15,0.0,F.Cu,Power and USB
+C4,30.45,34.2,90.0,F.Cu,CPU and memory
+C6,30.55,19.0,90.0,F.Cu,CPU and memory
+J1,35.175,0.125,0.0,F.Cu,Power and USB
+U5,103.0,16.0,0.0,F.Cu,Power and USB
+C8,28.25,32.0,90.0,F.Cu,CPU and memory
+C13,41.0,13.4,0.0,F.Cu,CPU and memory
+C1,37.18,20.14,0.0,F.Cu,CPU and memory
+R21,46.0,27.0,0.0,F.Cu,Power and USB
+C7,28.55,29.8,0.0,F.Cu,CPU and memory
+C18,31.3,30.0,0.0,F.Cu,CPU and memory
+R6,21.0,28.0,0.0,F.Cu,CPU and memory
+C12,42.0,23.2,90.0,F.Cu,CPU and memory
+R28,41.7,8.35,90.0,F.Cu,Power and USB
+C25,104.4,20.0,0.0,F.Cu,Power and USB
+C19,42.0,27.0,90.0,F.Cu,CPU and memory
+J10,103.0,0.125,0.0,F.Cu,Power and USB
+R90,96.0,9.0,90.0,F.Cu,Power and USB
+R91,110.0,9.0,90.0,F.Cu,Power and USB
+F1,103.0,10.0,0.0,F.Cu,Power and USB
+U90,110.2,16.0,180.0,F.Cu,Power
+R92,114.1,18.65,0.0,F.Cu,Power
+C90,111.2,21.0,0.0,F.Cu,Power
+U100,115.0,34.0,0.0,F.Cu,Discovery
+C100,119.95,27.75,0.0,F.Cu,Discovery
+R1000,105.0,27.0,0.0,F.Cu,Discovery
+R1001,105.0,30.0,0.0,F.Cu,Discovery
+R1010,125.0,21.0,0.0,F.Cu,Discovery
+R1011,125.0,24.0,0.0,F.Cu,Discovery
+R1020,48.0,36.0,0.0,F.Cu,Discovery
+R1021,53.0,36.0,0.0,F.Cu,Discovery
+J100,5.0,8.49,0.0,F.Cu,Backplane
+J101,62.0,8.49,0.0,F.Cu,Backplane
+R200,103.0,34.0,0.0,F.Cu,Discovery
+R201,103.0,37.0,0.0,F.Cu,Discovery
+H1,5.0,3.0,0.0,F.Cu,Mechanical
+H2,65.0,3.0,0.0,F.Cu,Mechanical
+H3,5.0,47.0,0.0,F.Cu,Mechanical
+H4,65.0,47.0,0.0,F.Cu,Mechanical
+J102,135.0,41.51,180.0,F.Cu,Backplane
+J103,78.0,41.51,180.0,F.Cu,Backplane
+R210,107.5,35.0,0.0,F.Cu,Discovery
+R211,107.5,37.4,0.0,F.Cu,Discovery
+H5,75.0,3.0,0.0,F.Cu,Mechanical
+H6,135.0,3.0,0.0,F.Cu,Mechanical
+H7,75.0,47.0,0.0,F.Cu,Mechanical
+H8,135.0,47.0,0.0,F.Cu,Mechanical
+J104,145.0,8.49,0.0,F.Cu,Backplane
+J105,202.0,8.49,0.0,F.Cu,Backplane
+R220,114.0,42.0,0.0,F.Cu,Discovery
+R221,114.0,44.4,0.0,F.Cu,Discovery
+H9,145.0,3.0,0.0,F.Cu,Mechanical
+H10,205.0,3.0,0.0,F.Cu,Mechanical
+H11,145.0,47.0,0.0,F.Cu,Mechanical
+H12,205.0,47.0,0.0,F.Cu,Mechanical
+J106,275.0,41.51,180.0,F.Cu,Backplane
+J107,218.0,41.51,180.0,F.Cu,Backplane
+R230,122.5,37.0,0.0,F.Cu,Discovery
+R231,121.5,39.4,0.0,F.Cu,Discovery
+H13,215.0,3.0,0.0,F.Cu,Mechanical
+H14,275.0,3.0,0.0,F.Cu,Mechanical
+H15,215.0,47.0,0.0,F.Cu,Mechanical
+H16,275.0,47.0,0.0,F.Cu,Mechanical
+TP1,55.0,17.0,0.0,F.Cu,Test
+TP2,16.0,22.5,0.0,F.Cu,Test
+TP3,46.0,5.0,0.0,F.Cu,Test
+TP4,86.0,28.0,0.0,F.Cu,Test
+TP5,86.0,31.0,0.0,F.Cu,Test
+Q1,50.0,9.0,0.0,F.Cu,VBUS sensing
+Q2,55.0,9.0,0.0,F.Cu,VBUS sensing
+R93,49.0,5.0,0.0,F.Cu,VBUS sensing
+R94,53.0,5.0,0.0,F.Cu,VBUS sensing
+R95,50.0,13.0,0.0,F.Cu,VBUS sensing
+R96,55.0,13.0,0.0,F.Cu,VBUS sensing
+J110,1.7,12.3,0.0,F.Cu,Test
+J111,138.3,12.3,0.0,F.Cu,Test

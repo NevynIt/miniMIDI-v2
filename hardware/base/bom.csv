@@ -1,0 +1,128 @@
+Reference,Value,Footprint,DNP,Source,Notes
+C3,4.7u X5R,Universal:C_0603_5a33c,False,UI_Base_A5_L04_review/C3,"0603 X5R. Verify effective capacitance, tolerance and ESR at the operating bias."
+R18,27R,Universal:R_0603_bedf0,False,UI_Base_A5_L04_review/R18,RP2350 native USB series termination per datasheet; verify USB geometry
+C27,100n,Universal:C_0805_4142c,False,UI_Base_A5_L04_review/C27,Source-derived; placement and interface revised
+U1,RP2350A,Universal:RP2350A_QFN60_7x7_EP3_4_d9a35,False,UI_Base_A5_L04_review/U1,Source-derived; placement and interface revised
+C10,100n,Universal:C_0603_5a33c,False,UI_Base_A5_L04_review/C10,Source-derived; placement and interface revised
+U9,TPD2EUSB30DRTR,Universal:TI_DRT_SOT_9X3_e6f8e,False,UI_Base_A5_L04_review/U9,Source-derived; placement and interface revised
+L1,3.3u / AOTA-B201610S3R3-101-T,Universal:Inductor_2016_candidate_0dd56,False,UI_Base_A5_L04_review/L1,Install the polarity-marked AOTA-B201610S3R3-101-T with the dot at pad 1 (+1V1).
+SW1,RESET,Universal:Tactile_4x3_candidate_ec8c1,False,UI_Base_A5_L04_review/SW1,Source-derived; placement and interface revised
+C22,10u X7R,Universal:C_0805_4142c,False,UI_Base_A5_L04_review/C22,Source-derived; placement and interface revised
+C14,100n,Universal:C_0603_5a33c,False,UI_Base_A5_L04_review/C14,Source-derived; placement and interface revised
+U4,APS6404L-3SQR-SN,Universal:SOIC_8_3_9x4_9mm_b4854,False,UI_Base_A5_L04_review/U4,Source-derived; placement and interface revised
+R7,10k,Universal:R_0805_364d7,False,UI_Base_A5_L04_review/R7,Source-derived; placement and interface revised
+R27,5.1k 1%,Universal:R_0805_364d7,False,UI_Base_A5_L04_review/R27,Source-derived; placement and interface revised
+C21,100n,Universal:C_0805_4142c,False,UI_Base_A5_L04_review/C21,Source-derived; placement and interface revised
+U2,NCP1117ST33T3G,Universal:SOT_223_3_TabPin2_fe905,False,UI_Base_A5_L04_review/U2,Source-derived; placement and interface revised
+R11,10k,Universal:R_0805_364d7,False,UI_Base_A5_L04_review/R11,Source-derived; placement and interface revised
+R31,15k 1%,Universal:R_0805_364d7,False,UI_Base_A5_L04_review/R31,Source-derived; placement and interface revised
+R5,2.2k,Universal:R_0603_bedf0,False,UI_Base_A5_L04_review/R5,Source-derived; placement and interface revised
+J6,microSD socket,Universal:GCT_MEM2085_candidate_ea657,False,UI_Base_A5_L04_review/J6,"GCT MEM2085-00-115-00-A. Check the actual insertion, solder and enclosure clearance."
+R3,10k,Universal:R_0603_bedf0,False,UI_Base_A5_L04_review/R3,Source-derived; placement and interface revised
+C23,1u X7R,Universal:C_0805_4142c,False,UI_Base_A5_L04_review/C23,Source-derived; placement and interface revised
+C26,10u ESR-rated,Universal:Tantalum_3216_candidate_6bd8e,False,UI_Base_A5_L04_review/C26,Source-derived; placement and interface revised
+R14,100k 0.5%,Universal:R_0805_364d7,False,UI_Base_A5_L04_review/R14,Source-derived; placement and interface revised
+C20,100n,Universal:C_0603_5a33c,False,UI_Base_A5_L04_review/C20,Source-derived; placement and interface revised
+C5,15p C0G,Universal:C_0603_5a33c,False,UI_Base_A5_L04_review/C5,Source-derived; placement and interface revised
+C17,100n,Universal:C_0603_5a33c,False,UI_Base_A5_L04_review/C17,Source-derived; placement and interface revised
+R8,10k,Universal:R_0805_364d7,False,UI_Base_A5_L04_review/R8,Source-derived; placement and interface revised
+R32,15k 1%,Universal:R_0603_bedf0,False,UI_Base_A5_L04_review/R32,Source-derived; placement and interface revised
+R10,10k,Universal:R_0805_364d7,False,UI_Base_A5_L04_review/R10,Source-derived; placement and interface revised
+R9,10k,Universal:R_0805_364d7,False,UI_Base_A5_L04_review/R9,Source-derived; placement and interface revised
+C31,4.7u / 10V,Universal:C_1206_1f75b,False,UI_Base_A5_L04_review/C31,Source-derived; placement and interface revised
+R30,22R (trial),Universal:R_0603_bedf0,False,UI_Base_A5_L04_review/R30,Source-derived; placement and interface revised
+U8,TPD2EUSB30DRTR,Universal:TI_DRT_SOT_9X3_e6f8e,False,UI_Base_A5_L04_review/U8,Source-derived; placement and interface revised
+C9,100n,Universal:C_0603_5a33c,False,UI_Base_A5_L04_review/C9,Source-derived; placement and interface revised
+U3,W25Q128JVSIQ,Universal:SOIC_8_5_3x5_3mm_3dede,False,UI_Base_A5_L04_review/U3,Source-derived; placement and interface revised
+C2,4.7u X5R,Universal:C_0805_4142c,False,UI_Base_A5_L04_review/C2,Source-derived; placement and interface revised
+J2,GCT USB4215-03-A / HOST,Universal:GCT_USB4215_03_A_16contact_12land_1188a,False,UI_Base_A5_L04_review/J2,Source-derived; placement and interface revised
+SW2,BOOTSEL,Universal:Tactile_4x3_candidate_ec8c1,False,UI_Base_A5_L04_review/SW2,Source-derived; placement and interface revised
+Y1,12 MHz ABM8-272-T3,Universal:Crystal_3225_4P_cbb20,False,UI_Base_A5_L04_review/Y1,Source-derived; placement and interface revised
+R22,22R,Universal:R_0603_bedf0,False,UI_Base_A5_L04_review/R22,Source-derived; placement and interface revised
+R19,27R,Universal:R_0603_bedf0,False,UI_Base_A5_L04_review/R19,RP2350 native USB series termination per datasheet; verify USB geometry
+C11,100n,Universal:C_0603_5a33c,False,UI_Base_A5_L04_review/C11,Source-derived; placement and interface revised
+R23,22R,Universal:R_0603_bedf0,False,UI_Base_A5_L04_review/R23,Source-derived; placement and interface revised
+R1,33R,Universal:R_0603_bedf0,False,UI_Base_A5_L04_review/R1,Source-derived; placement and interface revised
+R29,22R (trial),Universal:R_0603_bedf0,False,UI_Base_A5_L04_review/R29,Source-derived; placement and interface revised
+C28,220uF / 10V POSCAP 10TPE220MIL,Universal:POSCAP_D3L_7_3x4_3mm_a71fa,False,UI_Base_A5_L04_review/C28,Source-derived; placement and interface revised
+R13,10k,Universal:R_0805_364d7,False,UI_Base_A5_L04_review/R13,Source-derived; placement and interface revised
+R2,1k,Universal:R_0603_bedf0,False,UI_Base_A5_L04_review/R2,Source-derived; placement and interface revised
+J5,SWD,Universal:PinHeader_1x03_P2_54mm_Vertical_4580c,False,UI_Base_A5_L04_review/J5,Source-derived; placement and interface revised
+C24,10n / 25V,Universal:C_0805_4142c,False,UI_Base_A5_L04_review/C24,Source-derived; placement and interface revised
+R4,10k,Universal:R_0603_bedf0,False,UI_Base_A5_L04_review/R4,Source-derived; placement and interface revised
+U6,TPS25821DSST,Universal:WSON_12_2x3mm_P0_5mm_EP_1814e,False,UI_Base_A5_L04_review/U6,Source-derived; placement and interface revised
+C4,15p C0G,Universal:C_0603_5a33c,False,UI_Base_A5_L04_review/C4,Source-derived; placement and interface revised
+C6,100n,Universal:C_0603_5a33c,False,UI_Base_A5_L04_review/C6,Source-derived; placement and interface revised
+J1,GCT USB4215-03-A / DEVICE,Universal:GCT_USB4215_03_A_16contact_12land_1188a,False,UI_Base_A5_L04_review/J1,Source-derived; placement and interface revised
+U5,TPS22918DBVR,Universal:SOT_23_6_1b0c9,False,UI_Base_A5_L04_review/U5,Source-derived; placement and interface revised
+C8,100n,Universal:C_0603_5a33c,False,UI_Base_A5_L04_review/C8,Source-derived; placement and interface revised
+C13,100n,Universal:C_0603_5a33c,False,UI_Base_A5_L04_review/C13,Source-derived; placement and interface revised
+C1,4.7u X5R,Universal:C_0603_5a33c,False,UI_Base_A5_L04_review/C1,"0603 X5R. Verify effective capacitance, tolerance and ESR at the operating bias."
+R21,22R,Universal:R_0603_bedf0,False,UI_Base_A5_L04_review/R21,Source-derived; placement and interface revised
+C7,100n,Universal:C_0603_5a33c,False,UI_Base_A5_L04_review/C7,Source-derived; placement and interface revised
+C18,100n,Universal:C_0603_5a33c,False,UI_Base_A5_L04_review/C18,Source-derived; placement and interface revised
+R6,1k,Universal:R_0805_364d7,False,UI_Base_A5_L04_review/R6,Source-derived; placement and interface revised
+C12,100n,Universal:C_0603_5a33c,False,UI_Base_A5_L04_review/C12,Source-derived; placement and interface revised
+R28,5.1k 1%,Universal:R_0805_364d7,False,UI_Base_A5_L04_review/R28,Source-derived; placement and interface revised
+C25,10u X7R,Universal:C_1206_1f75b,False,UI_Base_A5_L04_review/C25,Source-derived; placement and interface revised
+C19,100n,Universal:C_0603_5a33c,False,UI_Base_A5_L04_review/C19,Source-derived; placement and interface revised
+J10,USB-C 5V POWER / no data,Universal:GCT_USB4215_03_A_16contact_12land_1188a,False,UI_Base_A5_L04_review/J1,Source-derived; placement and interface revised
+R90,5.1k 1%,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised
+R91,5.1k 1%,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised
+F1,3A candidate / verify supply,Universal:Fuse_2410_a3379,False,miniMIDI_Carrier_A5_L10/F1,Source-derived; placement and interface revised
+U90,TPS2553DBVR,Universal:SOT_23_6_cc984,False,miniMIDI_Carrier_A5_L10/U3,Always enabled. Current-limit setpoint and thermal/current budget require review.
+R92,20k 1% (1.3A typ; verify),Universal:R_0805_24ecf,False,New universal-interface design,"Provisional common input limit, see power review"
+C90,10u,Universal:C_0805_5b562,False,New universal-interface design,Source-derived; placement and interface revised
+U100,TCA9546ADR,Universal:SOIC_16_3_9x9_9mm_P1_27mm_6a8b1,False,miniMIDI_Carrier_A5_L10/U4,Source-derived; placement and interface revised
+C100,100n,Universal:C_0805_5b562,False,New universal-interface design,Source-derived; placement and interface revised
+R1000,4.7k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised
+R1001,4.7k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised
+R1010,4.7k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised
+R1011,4.7k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised
+R1020,10k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised
+R1021,10k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised
+J100,SLOT 1 A / 1x14 socket,Universal:Socket_1x14_11f39,False,New universal-interface design,
+J101,SLOT 1 B / 1x14 socket,Universal:Socket_1x14_11f39,False,New universal-interface design,
+R200,10k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised
+R201,10k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised
+H1,M2 / 2.2mm NPTH,Universal:MountingHole_2_99bb3,False,New universal-interface design,
+H2,M2 / 2.2mm NPTH,Universal:MountingHole_2_99bb3,False,New universal-interface design,
+H3,M2 / 2.2mm NPTH,Universal:MountingHole_2_99bb3,False,New universal-interface design,
+H4,M2 / 2.2mm NPTH,Universal:MountingHole_2_99bb3,False,New universal-interface design,
+J102,SLOT 2 A / 1x14 socket,Universal:Socket_1x14_11f39,False,New universal-interface design,
+J103,SLOT 2 B / 1x14 socket,Universal:Socket_1x14_11f39,False,New universal-interface design,
+R210,10k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised
+R211,10k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised
+H5,M2 / 2.2mm NPTH,Universal:MountingHole_2_99bb3,False,New universal-interface design,
+H6,M2 / 2.2mm NPTH,Universal:MountingHole_2_99bb3,False,New universal-interface design,
+H7,M2 / 2.2mm NPTH,Universal:MountingHole_2_99bb3,False,New universal-interface design,
+H8,M2 / 2.2mm NPTH,Universal:MountingHole_2_99bb3,False,New universal-interface design,
+J104,SLOT 3 A / 1x14 socket,Universal:Socket_1x14_11f39,False,New universal-interface design,
+J105,SLOT 3 B / 1x14 socket,Universal:Socket_1x14_11f39,False,New universal-interface design,
+R220,10k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised
+R221,10k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised
+H9,M2 / 2.2mm NPTH,Universal:MountingHole_2_99bb3,False,New universal-interface design,
+H10,M2 / 2.2mm NPTH,Universal:MountingHole_2_99bb3,False,New universal-interface design,
+H11,M2 / 2.2mm NPTH,Universal:MountingHole_2_99bb3,False,New universal-interface design,
+H12,M2 / 2.2mm NPTH,Universal:MountingHole_2_99bb3,False,New universal-interface design,
+J106,SLOT 4 A / 1x14 socket,Universal:Socket_1x14_11f39,False,New universal-interface design,
+J107,SLOT 4 B / 1x14 socket,Universal:Socket_1x14_11f39,False,New universal-interface design,
+R230,10k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised
+R231,10k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised
+H13,M2 / 2.2mm NPTH,Universal:MountingHole_2_99bb3,False,New universal-interface design,
+H14,M2 / 2.2mm NPTH,Universal:MountingHole_2_99bb3,False,New universal-interface design,
+H15,M2 / 2.2mm NPTH,Universal:MountingHole_2_99bb3,False,New universal-interface design,
+H16,M2 / 2.2mm NPTH,Universal:MountingHole_2_99bb3,False,New universal-interface design,
+TP1,USB_VBUS_DET,Universal:TestPoint_ad9c2,False,New universal-interface design,
+TP2,USB_FAULT_N,Universal:TestPoint_ad9c2,False,New universal-interface design,
+TP3,USB_C_VBUS,Universal:TestPoint_ad9c2,False,New universal-interface design,
+TP4,+3V3,Universal:TestPoint_ad9c2,False,New universal-interface design,
+TP5,GND,Universal:TestPoint_ad9c2,False,New universal-interface design,
+Q1,BSS138,Universal:SOT23_BSS138_legacy,False,Legacy UI Base Q1; A1 dual inversion,
+Q2,BSS138,Universal:SOT23_BSS138_legacy,False,Legacy UI Base Q1; A1 dual inversion,
+R93,10k,Universal:R_0805_364d7,False,A1 active-high VBUS sense,
+R94,100k,Universal:R_0805_364d7,False,A1 active-high VBUS sense,
+R95,10k,Universal:R_0805_364d7,False,A1 active-high VBUS sense,
+R96,10k,Universal:R_0805_364d7,False,A1 active-high VBUS sense,
+J110,DEBUG 1x10 / DNP,Universal:Debug_1x10_P2_54,True,A1 design,Optional passive probe connector; no separate GPIOs
+J111,DEBUG 1x10 / DNP,Universal:Debug_1x10_P2_54,True,A1 design,Optional passive probe connector; no separate GPIOs

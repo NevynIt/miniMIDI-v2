@@ -1,0 +1,31 @@
+GPIO,Signal,Notes
+GP0,RAM_CS_N,
+GP1,I2C_RESET_N,
+GP2,TERM0_S0,I2C1 / UART via F11; shared hardware controllers
+GP3,TERM1_S0,I2C1 / UART via F11; shared hardware controllers
+GP4,USB_PIO_PHY_P,
+GP5,USB_PIO_PHY_N,
+GP6,TERM0_S1,I2C1 / UART via F11; shared hardware controllers
+GP7,TERM1_S1,I2C1 / UART via F11; shared hardware controllers
+GP8,RESET_RELEASE,
+GP9,ADC_BUS_ARM,
+GP10,NC,Unused on the two-slot board
+GP11,NC,Unused on the two-slot board
+GP12,MODULE_IRQ_N,
+GP13,USB_VBUS_DET,"F10 hardware VBUS input, active high"
+GP14,NC,Unused on the two-slot board
+GP15,NC,Unused on the two-slot board
+GP16,SD_MISO,
+GP17,SD_CS_N,
+GP18,SD_CLK,
+GP19,SD_MOSI,
+GP20,BCLK_DRV,
+GP21,FS_DRV,
+GP22,CODEC_RX_DRV,
+GP23,CODEC_TX,
+GP24,MCU_D0,
+GP25,MCU_D1,
+GP26,MCU_D2,
+GP27,MCU_D3,
+GP28,ROOT_SDA,
+GP29,ROOT_SCL,

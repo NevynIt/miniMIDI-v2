@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1100" height="352" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1100 352" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1100" height="352"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-352)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="1100" height="352" rx="18" ry="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(96%,96%,94%); fill-rule: evenodd;"/>
+			<text x="32" y="321" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,642) scale(1,-1)">TWO-SLOT A1 · EXAMPLE DISCOVERY PATH</text>
+			<rect x="31" y="155" width="176" height="67" rx="9" ry="9" style="stroke: rgb(81%,85%,82%); stroke-linecap: butt; stroke-width: 1; fill: rgb(87%,94%,89%); fill-rule: evenodd;"/>
+			<text x="44" y="198" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(13%,45%,33%); stroke:none;" transform="translate(0,396) scale(1,-1)">Base RP2350A</text>
+			<text x="44" y="177" style="font-family: Helvetica; font-size: 13px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,354) scale(1,-1)">Root I²C controller</text>
+			<path d="M 208,188 L 252,188 Z" style="stroke: rgb(13%,45%,33%); stroke-linecap: butt; stroke-width: 2.5;"/>
+			<polygon points="252 188, 243.1301 183.3822, 243.1301 192.6178" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(13%,45%,33%); fill-rule: evenodd;"/>
+			<rect x="253" y="155" width="175" height="67" rx="9" ry="9" style="stroke: rgb(81%,85%,82%); stroke-linecap: butt; stroke-width: 1; fill: rgb(87%,94%,89%); fill-rule: evenodd;"/>
+			<text x="266" y="198" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(13%,45%,33%); stroke:none;" transform="translate(0,396) scale(1,-1)">Root switch</text>
+			<text x="266" y="177" style="font-family: Helvetica; font-size: 13px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,354) scale(1,-1)">0x72 · choose bay</text>
+			<path d="M 429,188 L 469,188 Z" style="stroke: rgb(13%,45%,33%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 469,263 L 469,113 Z" style="stroke: rgb(13%,45%,33%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 469,263 L 533,263 Z" style="stroke: rgb(14%,37%,54%); stroke-linecap: butt; stroke-width: 2.5;"/>
+			<polygon points="533 263, 524.1301 258.3822, 524.1301 267.6178" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,37%,54%); fill-rule: evenodd;"/>
+			<text x="483.193" y="273" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(14%,37%,54%); stroke:none;" transform="translate(0,546) scale(1,-1)">CH 0</text>
+			<text x="535" y="297" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(14%,37%,54%); stroke:none;" transform="translate(0,594) scale(1,-1)">BAY 1</text>
+			<path d="M 533,263 L 1033,263 Z" style="stroke: rgb(14%,37%,54%); stroke-linecap: butt; stroke-width: 2.5;"/>
+			<circle cx="665" cy="263" r="4" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,37%,54%); fill-rule: evenodd;"/>
+			<path d="M 665,261 L 665,249 Z" style="stroke: rgb(14%,37%,54%); stroke-linecap: butt; stroke-width: 2.5;"/>
+			<polygon points="665 249, 660.3822 257.8699, 669.6178 257.8699" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,37%,54%); fill-rule: evenodd;"/>
+			<rect x="555" y="210" width="220" height="38" rx="9" ry="9" style="stroke: rgb(81%,85%,82%); stroke-linecap: butt; stroke-width: 1; fill: rgb(88%,92%,96%); fill-rule: evenodd;"/>
+			<text x="568" y="223.0" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(14%,37%,54%); stroke:none;" transform="translate(0,446) scale(1,-1)">Processing · 0x70</text>
+			<text x="569" y="188" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,376) scale(1,-1)">CH 0  →  EEPROM 0x50</text>
+			<circle cx="921" cy="263" r="4" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,37%,54%); fill-rule: evenodd;"/>
+			<path d="M 921,261 L 921,249 Z" style="stroke: rgb(14%,37%,54%); stroke-linecap: butt; stroke-width: 2.5;"/>
+			<polygon points="921 249, 916.3822 257.8699, 925.6178 257.8699" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,37%,54%); fill-rule: evenodd;"/>
+			<rect x="811" y="210" width="220" height="38" rx="9" ry="9" style="stroke: rgb(81%,85%,82%); stroke-linecap: butt; stroke-width: 1; fill: rgb(88%,92%,96%); fill-rule: evenodd;"/>
+			<text x="824" y="223.0" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(14%,37%,54%); stroke:none;" transform="translate(0,446) scale(1,-1)">UI · 0x71</text>
+			<text x="825" y="188" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,376) scale(1,-1)">CH 0  →  EEPROM 0x50</text>
+			<path d="M 469,113 L 533,113 Z" style="stroke: rgb(40%,29%,53%); stroke-linecap: butt; stroke-width: 2.5;"/>
+			<polygon points="533 113, 524.1301 108.3822, 524.1301 117.6178" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(40%,29%,53%); fill-rule: evenodd;"/>
+			<text x="483.193" y="123" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(40%,29%,53%); stroke:none;" transform="translate(0,246) scale(1,-1)">CH 1</text>
+			<text x="535" y="147" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(40%,29%,53%); stroke:none;" transform="translate(0,294) scale(1,-1)">BAY 2</text>
+			<path d="M 533,113 L 1033,113 Z" style="stroke: rgb(40%,29%,53%); stroke-linecap: butt; stroke-width: 2.5;"/>
+			<circle cx="665" cy="113" r="4" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(40%,29%,53%); fill-rule: evenodd;"/>
+			<path d="M 665,111 L 665,99 Z" style="stroke: rgb(40%,29%,53%); stroke-linecap: butt; stroke-width: 2.5;"/>
+			<polygon points="665 99, 660.3822 107.8699, 669.6178 107.8699" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(40%,29%,53%); fill-rule: evenodd;"/>
+			<rect x="555" y="60" width="220" height="38" rx="9" ry="9" style="stroke: rgb(81%,85%,82%); stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,90%,96%); fill-rule: evenodd;"/>
+			<text x="568" y="73.0" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(40%,29%,53%); stroke:none;" transform="translate(0,146) scale(1,-1)">Audio · 0x70</text>
+			<text x="569" y="38" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,76) scale(1,-1)">CH 0  →  EEPROM 0x50</text>
+			<circle cx="921" cy="113" r="4" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(40%,29%,53%); fill-rule: evenodd;"/>
+			<path d="M 921,111 L 921,99 Z" style="stroke: rgb(40%,29%,53%); stroke-linecap: butt; stroke-width: 2.5;"/>
+			<polygon points="921 99, 916.3822 107.8699, 925.6178 107.8699" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(40%,29%,53%); fill-rule: evenodd;"/>
+			<rect x="811" y="60" width="220" height="38" rx="9" ry="9" style="stroke: rgb(81%,85%,82%); stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,90%,96%); fill-rule: evenodd;"/>
+			<text x="824" y="73.0" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(40%,29%,53%); stroke:none;" transform="translate(0,146) scale(1,-1)">RGB · 0x71</text>
+			<text x="825" y="38" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,76) scale(1,-1)">CH 0  →  EEPROM 0x50</text>
+			<text x="31" y="53" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(13%,45%,33%); stroke:none;" transform="translate(0,106) scale(1,-1)">Root switch selects the bay.</text>
+			<text x="31" y="30" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(13%,45%,33%); stroke:none;" transform="translate(0,60) scale(1,-1)">Module switch selects local devices.</text>
+		</g>
+	</g>
+</svg>

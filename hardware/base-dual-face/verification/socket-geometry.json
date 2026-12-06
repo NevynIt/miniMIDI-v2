@@ -1,0 +1,56 @@
+{
+  "outline_mm": [
+    69.8,
+    50
+  ],
+  "sockets": {
+    "J100": {
+      "layer": "F.Cu",
+      "pin_1_mm": [
+        5.0,
+        8.49
+      ],
+      "pin_14_mm": [
+        5.0,
+        41.51
+      ]
+    },
+    "J101": {
+      "layer": "F.Cu",
+      "pin_1_mm": [
+        62.0,
+        8.49
+      ],
+      "pin_14_mm": [
+        62.0,
+        41.51
+      ]
+    },
+    "J102": {
+      "layer": "B.Cu",
+      "pin_1_mm": [
+        65.0,
+        8.49
+      ],
+      "pin_14_mm": [
+        65.0,
+        41.51
+      ]
+    },
+    "J103": {
+      "layer": "B.Cu",
+      "pin_1_mm": [
+        8.0,
+        8.49
+      ],
+      "pin_14_mm": [
+        8.0,
+        41.51
+      ]
+    }
+  },
+  "front_smd_footprints": 85,
+  "opposite_face_min_hole_centers_mm": 3.0,
+  "opposite_face_min_finished_hole_clearance_mm": 2.0,
+  "conventional_through_vias": 277
+}

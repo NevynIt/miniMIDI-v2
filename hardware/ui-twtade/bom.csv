@@ -1,0 +1,54 @@
+Reference,Value,Footprint,DNP,Source,Notes
+R4,10k,Universal:R_0805_24ecf,False,Panel/R4,10k local bus pull-up; adjust or omit only after accounting for actual OLED onboard pull-ups and rise time.
+R5,10k,Universal:R_0805_24ecf,False,Panel/R5,10k local bus pull-up; adjust or omit only after accounting for actual OLED onboard pull-ups and rise time.
+J100,LOWER A / 1x14 male,Universal:Header_1x14_6a5a6,False,New universal-interface design,Underside 2.54 mm 1x14 male. Confirm actual body and mating heights on Base A1.
+J101,LOWER B / 1x14 male,Universal:Header_1x14_6a5a6,False,New universal-interface design,Underside 2.54 mm 1x14 male. Confirm actual body and mating heights on Base A1.
+H1,M2 / 2.2mm NPTH,Universal:MountingHole_2_99bb3,False,New universal-interface design,2.2 mm non-plated mounting hole. No board-mounted component.
+H2,M2 / 2.2mm NPTH,Universal:MountingHole_2_99bb3,False,New universal-interface design,2.2 mm non-plated mounting hole. No board-mounted component.
+H3,M2 / 2.2mm NPTH,Universal:MountingHole_2_99bb3,False,New universal-interface design,2.2 mm non-plated mounting hole. No board-mounted component.
+H4,M2 / 2.2mm NPTH,Universal:MountingHole_2_99bb3,False,New universal-interface design,2.2 mm non-plated mounting hole. No board-mounted component.
+U100,TCA9546ADR,Universal:SOIC-16_3.9x9.9mm_P1.27mm,False,miniMIDI_Carrier_A5_L10/U4,TCA9546ADR uses the verified narrow SOIC-16 land pattern. C100 is adjacent to pin 16.
+U101,AT24C02C-SSHM-T,Universal:SOIC-8_3.9x4.9mm_P1.27mm,False,New universal-interface design,Order AT24C02C-SSHM-T (narrow SOIC-8). 0x50 descriptor EEPROM.
+R100,10k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised
+R101,10k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised
+R102,10k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised
+R105,10k,Universal:R_0805_24ecf,False,New universal-interface design,Source-derived; placement and interface revised
+JP100,EEPROM WRITE ENABLE (DNP short),Universal:SolderJumper2_597eb,False,New universal-interface design,"Bare-board feature, no component or paste. Leave open except during EEPROM provisioning."
+C100,100n,Universal:C_0805_5b562,False,New universal-interface design,Source-derived; placement and interface revised
+C101,100n,Universal:C_0805_5b562,False,New universal-interface design,Source-derived; placement and interface revised
+C103,10u,Universal:C_0805_5b562,False,New universal-interface design,"10 uF 0805, X7R or X5R, 10 V minimum rating. Check effective bulk capacitance at 5 V."
+U103,TLV75533PDBVR,Universal:SOT-23-5,False,miniMIDI_Carrier_A5_L10/U1,"TLV75533PDBVR, TI DBV SOT-23-5."
+C104,2.2u X7R,Universal:C_0805_5b562,False,New universal-interface design,"2.2 uF X7R 0805. Select at least 0.47 uF effective at 3.3 V, including tolerance and bias."
+C105,2.2u X7R,Universal:C_0805_5b562,False,New universal-interface design,"2.2 uF X7R 0805. Select at least 0.47 uF effective at 5 V, including tolerance and bias."
+C110,100n,Universal:C_0805_5b562,False,New universal-interface design,Source-derived; placement and interface revised
+J1,OLED I2C 4P - VERIFY PIN ORDER,Universal:Header_1x04_P2p54_centered_REVIEW,False,A1 new design,2.54 mm top header. GND/3V3/SCL/SDA. Candidate harness to Joy-IT SBC-OLED01. Verify fit and wiring.
+C69,4.7u X7R,Universal:C_0805_5b562,False,A1 new design,Local OLED supply bypass; check effective capacitance.
+U110,TCA9555PWR,Universal:TSSOP-24_4.4x7.8mm_P0.65mm,False,A1 new design,"TCA9555PWR, PW TSSOP-24; KiCad 0.65 mm-pitch land pattern checked against TI PW0024A."
+SW1,T1 TWTADE B07C7211PJ,Universal:TWTADE_6x6x5_THT_centered,False,TWTADE kit and existing A1 locations,"Owner stock. Verify 6.5 x 4.5 mm hole pattern, 5 mm actuator height and operation at about 0.7 mA."
+R120,4.7k,Universal:R_0805_24ecf,False,A1 new design,Dedicated active-low button pull-up. Keep near signal input where practical.
+SW2,T2 TWTADE B07C7211PJ,Universal:TWTADE_6x6x5_THT_centered,False,TWTADE kit and existing A1 locations,"Owner stock. Verify 6.5 x 4.5 mm hole pattern, 5 mm actuator height and operation at about 0.7 mA."
+R121,4.7k,Universal:R_0805_24ecf,False,A1 new design,Dedicated active-low button pull-up. Keep near signal input where practical.
+SW3,T3 TWTADE B07C7211PJ,Universal:TWTADE_6x6x5_THT_centered,False,TWTADE kit and existing A1 locations,"Owner stock. Verify 6.5 x 4.5 mm hole pattern, 5 mm actuator height and operation at about 0.7 mA."
+R122,4.7k,Universal:R_0805_24ecf,False,A1 new design,Dedicated active-low button pull-up. Keep near signal input where practical.
+SW4,R1 TWTADE B07C7211PJ,Universal:TWTADE_6x6x5_THT_centered,False,TWTADE kit and existing A1 locations,"Owner stock. Verify 6.5 x 4.5 mm hole pattern, 5 mm actuator height and operation at about 0.7 mA."
+R123,4.7k,Universal:R_0805_24ecf,False,A1 new design,Dedicated active-low button pull-up. Keep near signal input where practical.
+SW5,R2 TWTADE B07C7211PJ,Universal:TWTADE_6x6x5_THT_centered,False,TWTADE kit and existing A1 locations,"Owner stock. Verify 6.5 x 4.5 mm hole pattern, 5 mm actuator height and operation at about 0.7 mA."
+R124,4.7k,Universal:R_0805_24ecf,False,A1 new design,Dedicated active-low button pull-up. Keep near signal input where practical.
+SW6,R3 TWTADE B07C7211PJ,Universal:TWTADE_6x6x5_THT_centered,False,TWTADE kit and existing A1 locations,"Owner stock. Verify 6.5 x 4.5 mm hole pattern, 5 mm actuator height and operation at about 0.7 mA."
+R125,4.7k,Universal:R_0805_24ecf,False,A1 new design,Dedicated active-low button pull-up. Keep near signal input where practical.
+SW7,B1 TWTADE B07C7211PJ,Universal:TWTADE_6x6x5_THT_centered,False,TWTADE kit and existing A1 locations,"Owner stock. Verify 6.5 x 4.5 mm hole pattern, 5 mm actuator height and operation at about 0.7 mA."
+R126,4.7k,Universal:R_0805_24ecf,False,A1 new design,Dedicated active-low button pull-up. Keep near signal input where practical.
+SW8,B2 TWTADE B07C7211PJ,Universal:TWTADE_6x6x5_THT_centered,False,TWTADE kit and existing A1 locations,"Owner stock. Verify 6.5 x 4.5 mm hole pattern, 5 mm actuator height and operation at about 0.7 mA."
+R127,4.7k,Universal:R_0805_24ecf,False,A1 new design,Dedicated active-low button pull-up. Keep near signal input where practical.
+SW9,B3 TWTADE B07C7211PJ,Universal:TWTADE_6x6x5_THT_centered,False,TWTADE kit and existing A1 locations,"Owner stock. Verify 6.5 x 4.5 mm hole pattern, 5 mm actuator height and operation at about 0.7 mA."
+R128,4.7k,Universal:R_0805_24ecf,False,A1 new design,Dedicated active-low button pull-up. Keep near signal input where practical.
+SW10,L1 TWTADE B07C7211PJ,Universal:TWTADE_6x6x5_THT_centered,False,TWTADE kit and existing A1 locations,"Owner stock. Verify 6.5 x 4.5 mm hole pattern, 5 mm actuator height and operation at about 0.7 mA."
+R129,4.7k,Universal:R_0805_24ecf,False,A1 new design,Dedicated active-low button pull-up. Keep near signal input where practical.
+SW11,L2 TWTADE B07C7211PJ,Universal:TWTADE_6x6x5_THT_centered,False,TWTADE kit and existing A1 locations,"Owner stock. Verify 6.5 x 4.5 mm hole pattern, 5 mm actuator height and operation at about 0.7 mA."
+R130,4.7k,Universal:R_0805_24ecf,False,A1 new design,Dedicated active-low button pull-up. Keep near signal input where practical.
+SW12,L3 TWTADE B07C7211PJ,Universal:TWTADE_6x6x5_THT_centered,False,TWTADE kit and existing A1 locations,"Owner stock. Verify 6.5 x 4.5 mm hole pattern, 5 mm actuator height and operation at about 0.7 mA."
+R131,4.7k,Universal:R_0805_24ecf,False,A1 new design,Dedicated active-low button pull-up. Keep near signal input where practical.
+TP110,P06 spare,Universal:TestPad_1p5,False,A1 new design,Bare-board 1.5 mm probe pad. No component or paste.
+TP111,P07 spare,Universal:TestPad_1p5,False,A1 new design,Bare-board 1.5 mm probe pad. No component or paste.
+TP112,P16 spare,Universal:TestPad_1p5,False,A1 new design,Bare-board 1.5 mm probe pad. No component or paste.
+TP113,P17 spare,Universal:TestPad_1p5,False,A1 new design,Bare-board 1.5 mm probe pad. No component or paste.

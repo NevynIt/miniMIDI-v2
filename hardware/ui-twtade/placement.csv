@@ -1,0 +1,54 @@
+Reference,X_mm,Y_mm,Rotation_deg,Side,Group
+R4,41.8,13,90,F.Cu,OLED
+R5,41.8,16,0,F.Cu,OLED
+J100,5,8.49,180,B.Cu,Backplane
+J101,62,8.49,180,B.Cu,Backplane
+H1,5,3,0,F.Cu,Mechanical
+H2,65,3,0,F.Cu,Mechanical
+H3,5,47,0,F.Cu,Mechanical
+H4,65,47,0,F.Cu,Mechanical
+U100,24.6,22,0,F.Cu,Discovery
+U101,44.6,23,0,F.Cu,Discovery
+R100,21.7,33.5,90,F.Cu,Discovery
+R101,24.5,33.5,90,F.Cu,Discovery
+R102,27.1,32.4,90,F.Cu,Discovery
+R105,47.7,31.9,90,F.Cu,Discovery
+JP100,46.5,36.7,0,F.Cu,Discovery
+C100,30.1,17,90,F.Cu,Discovery
+C101,48.8,19.1,0,F.Cu,Discovery
+C103,28,36.8,0,F.Cu,Power
+U103,35,35.6,0,F.Cu,Power
+C104,39.15,34.65,0,F.Cu,Power
+C105,31.3,34.65,0,F.Cu,Power
+C110,40.65,19.5,0,F.Cu,Expander
+J1,35,12.5,0,F.Cu,OLED
+C69,27.5,15.1,0,F.Cu,OLED
+U110,35,25,0,F.Cu,Expander
+SW1,25,5,90,F.Cu,Buttons
+R120,25,11.8,90,F.Cu,Button pullups
+SW2,35,5,90,F.Cu,Buttons
+R121,35,15.3,180,F.Cu,Button pullups
+SW3,45,5,90,F.Cu,Buttons
+R122,44,11.8,90,F.Cu,Button pullups
+SW4,55,15,0,F.Cu,Buttons
+R123,48.6,15,90,F.Cu,Button pullups
+SW5,55,25,0,F.Cu,Buttons
+R124,48.1,27,0,F.Cu,Button pullups
+SW6,55,35,0,F.Cu,Buttons
+R125,45.1,33.5,90,F.Cu,Button pullups
+SW7,25,45,-90,F.Cu,Buttons
+R126,25,38.2,90,F.Cu,Button pullups
+SW8,35,45,-90,F.Cu,Buttons
+R127,35,38.7,180,F.Cu,Button pullups
+SW9,45,45,-90,F.Cu,Buttons
+R128,43.5,38.2,90,F.Cu,Button pullups
+SW10,15,15,180,F.Cu,Buttons
+R129,21.9,15,0,F.Cu,Button pullups
+SW11,15,25,180,F.Cu,Buttons
+R130,21.9,29,0,F.Cu,Button pullups
+SW12,15,35,180,F.Cu,Buttons
+R131,21.9,36.5,0,F.Cu,Button pullups
+TP110,13,5,0,F.Cu,Spare probes
+TP111,17,5,0,F.Cu,Spare probes
+TP112,53,45,0,F.Cu,Spare probes
+TP113,57,45,0,F.Cu,Spare probes

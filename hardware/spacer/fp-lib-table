@@ -1,0 +1,2 @@
+(fp_lib_table (version 7)
+ (lib (name "Universal")(type "KiCad")(uri "${KIPRJMOD}/Universal.pretty")(options "")(descr "miniMIDI mating geometry")))

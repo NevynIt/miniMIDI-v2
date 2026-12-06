@@ -1,0 +1,26 @@
+[
+  {
+    "mode": "Stack",
+    "feed_mV": 28.7,
+    "matrix_mV": 2.8,
+    "return_mV": 0.6,
+    "max_total_mV": 32.1,
+    "worst_led": "D57"
+  },
+  {
+    "mode": "External left",
+    "feed_mV": 18.4,
+    "matrix_mV": 2.8,
+    "return_mV": 1.5,
+    "max_total_mV": 22.8,
+    "worst_led": "D57"
+  },
+  {
+    "mode": "External right",
+    "feed_mV": 22.1,
+    "matrix_mV": 2.8,
+    "return_mV": 2.4,
+    "max_total_mV": 27.3,
+    "worst_led": "D61"
+  }
+]

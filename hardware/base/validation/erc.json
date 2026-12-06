@@ -1,0 +1,72 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-05T20:10:46",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.8",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/fdd256f8-e489-46c1-b467-2a8bce000f3d",
+            "violations": []
+        },
+        {
+            "path": "/01 CPU and memory/",
+            "uuid_path": "/fdd256f8-e489-46c1-b467-2a8bce000f3d/d88b0c78-104a-4724-a64e-cbff0efc508f",
+            "violations": []
+        },
+        {
+            "path": "/02 Power and USB/",
+            "uuid_path": "/fdd256f8-e489-46c1-b467-2a8bce000f3d/27ec867c-8fc1-4d4f-b6d0-443b4bf61f61",
+            "violations": []
+        },
+        {
+            "path": "/03 Power/",
+            "uuid_path": "/fdd256f8-e489-46c1-b467-2a8bce000f3d/aa85d9d6-d670-4832-a575-1de8c937615f",
+            "violations": []
+        },
+        {
+            "path": "/04 Discovery/",
+            "uuid_path": "/fdd256f8-e489-46c1-b467-2a8bce000f3d/74a53b56-2415-4b98-a59f-b1469c8e9435",
+            "violations": []
+        },
+        {
+            "path": "/05 Backplane/",
+            "uuid_path": "/fdd256f8-e489-46c1-b467-2a8bce000f3d/b43759af-d6d6-4c61-9ca9-40132df9d663",
+            "violations": []
+        },
+        {
+            "path": "/06 Mechanical/",
+            "uuid_path": "/fdd256f8-e489-46c1-b467-2a8bce000f3d/7dc4f45b-3c13-4a46-b5fd-977679a5a151",
+            "violations": []
+        },
+        {
+            "path": "/07 Test/",
+            "uuid_path": "/fdd256f8-e489-46c1-b467-2a8bce000f3d/1833cc54-f919-4fce-a888-ba3c9ca8203a",
+            "violations": []
+        }
+    ],
+    "source": "miniMIDI_Base_A1.kicad_sch"
+}

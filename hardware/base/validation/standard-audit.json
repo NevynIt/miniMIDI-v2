@@ -1,0 +1,429 @@
+{
+  "outline_mm": [
+    280,
+    50
+  ],
+  "preserved_footprint_positions_and_physical_pin_coordinates": 127,
+  "mounting_holes": 16,
+  "component_solder_lands_within_zone": {
+    "1": 63,
+    "2": 37
+  },
+  "smd_side": "F.Cu",
+  "minimum_component_pad_hole_separation_mm": 1.54,
+  "minimum_component_pad_hole_separation_pair": [
+    "J100-1",
+    "J100-2"
+  ],
+  "checked_visible_top_silk_reference_fields": 127,
+  "through_vias": {
+    "0.65 / 0.30 mm": 435
+  },
+  "coupled_usb_width_mm": 0.24,
+  "coupled_usb_gap_mm": 0.16,
+  "usb_primary_tracks": {
+    "USB_NATIVE_PHY_P": {
+      "top_centreline_mm": 5.1392,
+      "centreline_mm_at_0.24_mm_width": 2.1569,
+      "missing_In1_ground_mm": 0.0,
+      "longest_ground_gap_mm": 0.0
+    },
+    "USB_DEVICE_PORT_P": {
+      "top_centreline_mm": 10.1222,
+      "centreline_mm_at_0.24_mm_width": 3.1831,
+      "missing_In1_ground_mm": 0.0,
+      "longest_ground_gap_mm": 0.0
+    },
+    "USB_NATIVE_PHY_N": {
+      "top_centreline_mm": 5.1392,
+      "centreline_mm_at_0.24_mm_width": 2.1569,
+      "missing_In1_ground_mm": 0.0,
+      "longest_ground_gap_mm": 0.0
+    },
+    "USB_DEVICE_PORT_N": {
+      "top_centreline_mm": 10.1222,
+      "centreline_mm_at_0.24_mm_width": 3.1831,
+      "missing_In1_ground_mm": 0.0,
+      "longest_ground_gap_mm": 0.0
+    },
+    "USB_PIO_PHY_P": {
+      "top_centreline_mm": 1.45,
+      "centreline_mm_at_0.24_mm_width": 0,
+      "missing_In1_ground_mm": 0.0,
+      "longest_ground_gap_mm": 0.0
+    },
+    "USB_HOST_PORT_P": {
+      "top_centreline_mm": 27.9845,
+      "centreline_mm_at_0.24_mm_width": 19.9764,
+      "missing_In1_ground_mm": 0.0,
+      "longest_ground_gap_mm": 0.0
+    },
+    "USB_PIO_PHY_N": {
+      "top_centreline_mm": 2.23,
+      "centreline_mm_at_0.24_mm_width": 0,
+      "missing_In1_ground_mm": 0.0,
+      "longest_ground_gap_mm": 0.0
+    },
+    "USB_HOST_PORT_N": {
+      "top_centreline_mm": 27.6356,
+      "centreline_mm_at_0.24_mm_width": 19.9761,
+      "missing_In1_ground_mm": 0.0,
+      "longest_ground_gap_mm": 0.0
+    }
+  },
+  "tdm_additional_ground_area_on_optional_slots_mm2": 5722.9,
+  "fast_copper_before": {
+    "BCLK": {
+      "trace_mm_by_layer": {
+        "F.Cu": 45.708,
+        "B.Cu": 266.446,
+        "In2.Cu": 21.725
+      },
+      "through_vias": 5,
+      "trace_mm_at_least_0.2_wide": 0.0,
+      "total_copper_mm": 333.879
+    },
+    "BCLK_DRV": {
+      "trace_mm_by_layer": {
+        "F.Cu": 7.232
+      },
+      "through_vias": 0,
+      "trace_mm_at_least_0.2_wide": 0.0,
+      "total_copper_mm": 7.232
+    },
+    "CODEC_RX": {
+      "trace_mm_by_layer": {
+        "F.Cu": 71.56,
+        "B.Cu": 145.44,
+        "In2.Cu": 80.537
+      },
+      "through_vias": 7,
+      "trace_mm_at_least_0.2_wide": 0.0,
+      "total_copper_mm": 297.537
+    },
+    "CODEC_RX_DRV": {
+      "trace_mm_by_layer": {
+        "F.Cu": 6.351,
+        "In2.Cu": 2.599
+      },
+      "through_vias": 2,
+      "trace_mm_at_least_0.2_wide": 0.0,
+      "total_copper_mm": 8.95
+    },
+    "CODEC_TX": {
+      "trace_mm_by_layer": {
+        "F.Cu": 117.386,
+        "B.Cu": 48.515,
+        "In2.Cu": 169.217
+      },
+      "through_vias": 9,
+      "trace_mm_at_least_0.2_wide": 0.0,
+      "total_copper_mm": 335.119
+    },
+    "FLASH_CS_N": {
+      "trace_mm_by_layer": {
+        "F.Cu": 30.067,
+        "B.Cu": 14.157
+      },
+      "through_vias": 2,
+      "trace_mm_at_least_0.2_wide": 0.0,
+      "total_copper_mm": 44.224
+    },
+    "FS": {
+      "trace_mm_by_layer": {
+        "F.Cu": 36.046,
+        "B.Cu": 120.783,
+        "In2.Cu": 158.047
+      },
+      "through_vias": 3,
+      "trace_mm_at_least_0.2_wide": 0.0,
+      "total_copper_mm": 314.876
+    },
+    "FS_DRV": {
+      "trace_mm_by_layer": {
+        "F.Cu": 2.186,
+        "B.Cu": 16.889
+      },
+      "through_vias": 2,
+      "trace_mm_at_least_0.2_wide": 0.0,
+      "total_copper_mm": 19.075
+    },
+    "MCU_D0": {
+      "trace_mm_by_layer": {
+        "F.Cu": 148.446,
+        "B.Cu": 91.751,
+        "In1.Cu": 2.742,
+        "In2.Cu": 73.656
+      },
+      "through_vias": 9,
+      "trace_mm_at_least_0.2_wide": 0.0,
+      "total_copper_mm": 316.595
+    },
+    "MCU_D1": {
+      "trace_mm_by_layer": {
+        "F.Cu": 140.237,
+        "B.Cu": 52.814,
+        "In2.Cu": 109.521
+      },
+      "through_vias": 5,
+      "trace_mm_at_least_0.2_wide": 0.0,
+      "total_copper_mm": 302.572
+    },
+    "MCU_D2": {
+      "trace_mm_by_layer": {
+        "F.Cu": 127.275,
+        "B.Cu": 76.699,
+        "In2.Cu": 88.349
+      },
+      "through_vias": 8,
+      "trace_mm_at_least_0.2_wide": 0.0,
+      "total_copper_mm": 292.324
+    },
+    "MCU_D3": {
+      "trace_mm_by_layer": {
+        "F.Cu": 100.143,
+        "B.Cu": 168.719,
+        "In1.Cu": 1.599,
+        "In2.Cu": 36.81
+      },
+      "through_vias": 8,
+      "trace_mm_at_least_0.2_wide": 0.0,
+      "total_copper_mm": 307.27
+    },
+    "QSPI_CLK": {
+      "trace_mm_by_layer": {
+        "F.Cu": 3.143,
+        "B.Cu": 11.2,
+        "In2.Cu": 11.904
+      },
+      "through_vias": 3,
+      "trace_mm_at_least_0.2_wide": 0.0,
+      "total_copper_mm": 26.247
+    },
+    "QSPI_D0": {
+      "trace_mm_by_layer": {
+        "F.Cu": 3.095,
+        "B.Cu": 9.329,
+        "In2.Cu": 11.828
+      },
+      "through_vias": 3,
+      "trace_mm_at_least_0.2_wide": 0.0,
+      "total_copper_mm": 24.253
+    },
+    "QSPI_D1": {
+      "trace_mm_by_layer": {
+        "F.Cu": 3.143,
+        "B.Cu": 9.809,
+        "In2.Cu": 12.036
+      },
+      "through_vias": 3,
+      "trace_mm_at_least_0.2_wide": 0.0,
+      "total_copper_mm": 24.987
+    },
+    "QSPI_D2": {
+      "trace_mm_by_layer": {
+        "F.Cu": 2.841,
+        "In2.Cu": 17.527
+      },
+      "through_vias": 3,
+      "trace_mm_at_least_0.2_wide": 0.0,
+      "total_copper_mm": 20.369
+    },
+    "QSPI_D3": {
+      "trace_mm_by_layer": {
+        "F.Cu": 4.541,
+        "B.Cu": 6.924,
+        "In2.Cu": 19.391
+      },
+      "through_vias": 5,
+      "trace_mm_at_least_0.2_wide": 0.0,
+      "total_copper_mm": 30.857
+    },
+    "RAM_CS_N": {
+      "trace_mm_by_layer": {
+        "F.Cu": 10.993,
+        "In2.Cu": 5.025
+      },
+      "through_vias": 2,
+      "trace_mm_at_least_0.2_wide": 0.0,
+      "total_copper_mm": 16.017
+    }
+  },
+  "fast_copper_after": {
+    "BCLK": {
+      "trace_mm_by_layer": {
+        "F.Cu": 45.708,
+        "B.Cu": 266.446,
+        "In2.Cu": 21.725
+      },
+      "through_vias": 5,
+      "trace_mm_at_least_0.2_wide": 245.864,
+      "total_copper_mm": 333.879
+    },
+    "BCLK_DRV": {
+      "trace_mm_by_layer": {
+        "F.Cu": 7.232
+      },
+      "through_vias": 0,
+      "trace_mm_at_least_0.2_wide": 4.248,
+      "total_copper_mm": 7.232
+    },
+    "CODEC_RX": {
+      "trace_mm_by_layer": {
+        "F.Cu": 71.56,
+        "B.Cu": 145.42,
+        "In2.Cu": 80.537
+      },
+      "through_vias": 7,
+      "trace_mm_at_least_0.2_wide": 223.724,
+      "total_copper_mm": 297.517
+    },
+    "CODEC_RX_DRV": {
+      "trace_mm_by_layer": {
+        "F.Cu": 6.387,
+        "In2.Cu": 2.439
+      },
+      "through_vias": 2,
+      "trace_mm_at_least_0.2_wide": 4.619,
+      "total_copper_mm": 8.826
+    },
+    "CODEC_TX": {
+      "trace_mm_by_layer": {
+        "F.Cu": 117.481,
+        "B.Cu": 48.515,
+        "In2.Cu": 169.259
+      },
+      "through_vias": 9,
+      "trace_mm_at_least_0.2_wide": 259.319,
+      "total_copper_mm": 335.255
+    },
+    "FLASH_CS_N": {
+      "trace_mm_by_layer": {
+        "F.Cu": 30.067,
+        "B.Cu": 14.157
+      },
+      "through_vias": 2,
+      "trace_mm_at_least_0.2_wide": 12.9,
+      "total_copper_mm": 44.224
+    },
+    "FS": {
+      "trace_mm_by_layer": {
+        "F.Cu": 36.046,
+        "B.Cu": 120.783,
+        "In2.Cu": 158.047
+      },
+      "through_vias": 3,
+      "trace_mm_at_least_0.2_wide": 176.484,
+      "total_copper_mm": 314.876
+    },
+    "FS_DRV": {
+      "trace_mm_by_layer": {
+        "F.Cu": 2.191,
+        "B.Cu": 11.534
+      },
+      "through_vias": 2,
+      "trace_mm_at_least_0.2_wide": 11.534,
+      "total_copper_mm": 13.725
+    },
+    "MCU_D0": {
+      "trace_mm_by_layer": {
+        "F.Cu": 148.43,
+        "B.Cu": 91.786,
+        "In1.Cu": 2.742,
+        "In2.Cu": 73.643
+      },
+      "through_vias": 9,
+      "trace_mm_at_least_0.2_wide": 193.571,
+      "total_copper_mm": 316.601
+    },
+    "MCU_D1": {
+      "trace_mm_by_layer": {
+        "F.Cu": 140.231,
+        "B.Cu": 52.808,
+        "In2.Cu": 109.515
+      },
+      "through_vias": 5,
+      "trace_mm_at_least_0.2_wide": 192.683,
+      "total_copper_mm": 302.554
+    },
+    "MCU_D2": {
+      "trace_mm_by_layer": {
+        "F.Cu": 127.266,
+        "B.Cu": 76.681,
+        "In2.Cu": 88.357
+      },
+      "through_vias": 8,
+      "trace_mm_at_least_0.2_wide": 145.317,
+      "total_copper_mm": 292.305
+    },
+    "MCU_D3": {
+      "trace_mm_by_layer": {
+        "F.Cu": 100.205,
+        "B.Cu": 168.701,
+        "In1.Cu": 1.599,
+        "In2.Cu": 36.81
+      },
+      "through_vias": 8,
+      "trace_mm_at_least_0.2_wide": 175.825,
+      "total_copper_mm": 307.314
+    },
+    "QSPI_CLK": {
+      "trace_mm_by_layer": {
+        "F.Cu": 3.189,
+        "B.Cu": 11.195,
+        "In2.Cu": 11.904
+      },
+      "through_vias": 3,
+      "trace_mm_at_least_0.2_wide": 0.0,
+      "total_copper_mm": 26.288
+    },
+    "QSPI_D0": {
+      "trace_mm_by_layer": {
+        "F.Cu": 3.095,
+        "B.Cu": 9.329,
+        "In2.Cu": 11.828
+      },
+      "through_vias": 3,
+      "trace_mm_at_least_0.2_wide": 10.023,
+      "total_copper_mm": 24.253
+    },
+    "QSPI_D1": {
+      "trace_mm_by_layer": {
+        "F.Cu": 3.143,
+        "B.Cu": 9.809,
+        "In2.Cu": 12.036
+      },
+      "through_vias": 3,
+      "trace_mm_at_least_0.2_wide": 11.391,
+      "total_copper_mm": 24.987
+    },
+    "QSPI_D2": {
+      "trace_mm_by_layer": {
+        "F.Cu": 2.901,
+        "In2.Cu": 17.533
+      },
+      "through_vias": 3,
+      "trace_mm_at_least_0.2_wide": 7.354,
+      "total_copper_mm": 20.434
+    },
+    "QSPI_D3": {
+      "trace_mm_by_layer": {
+        "F.Cu": 3.002,
+        "B.Cu": 4.897,
+        "In2.Cu": 19.391
+      },
+      "through_vias": 4,
+      "trace_mm_at_least_0.2_wide": 3.697,
+      "total_copper_mm": 27.29
+    },
+    "RAM_CS_N": {
+      "trace_mm_by_layer": {
+        "F.Cu": 10.987,
+        "In2.Cu": 5.025
+      },
+      "through_vias": 2,
+      "trace_mm_at_least_0.2_wide": 0.0,
+      "total_copper_mm": 16.011
+    }
+  }
+}

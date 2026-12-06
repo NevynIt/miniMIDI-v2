@@ -1,0 +1,11 @@
+(footprint "Inductor_2016_candidate_0dd56"
+  (version 20240108)
+  (generator pcbnew)
+  (layer "F.Cu")
+  (attr smd)
+  (fp_rect (start -1.2 -0.95) (end 1.2 0.95) (stroke (width .1) (type default)) (fill none) (layer "F.Fab"))
+  (fp_rect (start -1.32 -1.07) (end 1.32 1.07) (stroke (width .05) (type default)) (fill none) (layer "F.CrtYd"))
+  (pad "1" smd rect (layers "F.Cu" "F.Mask" "F.Paste") (at -0.7 0) (size 0.7 1.7))
+  (pad "2" smd rect (layers "F.Cu" "F.Mask" "F.Paste") (at 0.7 0) (size 0.7 1.7))
+  (fp_circle (center -1.53 0.78) (end -1.41 0.78) (stroke (width 0.15) (type default)) (fill solid) (layer "F.SilkS"))
+ (model "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Abracon_AOTA-B201610S.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0))))
