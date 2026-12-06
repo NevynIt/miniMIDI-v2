@@ -8,20 +8,20 @@ miniMIDI v2 is a stackable hardware platform for experimenting with MIDI-control
 
 ## Start with two slots
 
-The illustrated build puts **Processing A3 + UI** in bay 1 and **Audio + LED** in bay 2. The base distributes 5 V from a dedicated inlet and provides USB device and host ports and microSD storage. The upper boards provide controls and visual feedback while the lower boards handle processing and analog audio.
+The illustrated build puts **Processing + UI** in bay 1 and **Audio + LED** in bay 2. The base distributes 5 V from a dedicated inlet and provides USB device and host ports and microSD storage. The upper boards provide controls and visual feedback while the lower boards handle processing and analog audio.
 
 | Base | Footprint | How modules fit |
 | --- | --- | --- |
-| **Base A1 2-Slot** | 140 × 50 mm | Two side-by-side stacks. A compact flat layout for the example build. |
-| **Base A1 4-Slot** | 280 × 50 mm | Four side-by-side stacks for a wider layout. |
-| **Compact Base A0** | 69.8 × 50 mm | One stack per face with independent I²C discovery buses and a single USB-C device and power port. |
+| **Two-slot Base** | 140 × 50 mm | Two side-by-side stacks. A compact flat layout for the example build. |
+| **Four-slot Base** | 280 × 50 mm | Four side-by-side stacks for a wider layout. |
+| **Compact Base** | 69.8 × 50 mm | One stack per face with independent I²C discovery buses and a single USB-C device and power port. |
 
 ![Two-slot, four-slot and compact base footprints at the same scale](docs/product-guide/assets/base-comparison.png)
 
 ## How the stack works
 
 - **Mating.** Each bay has two 14-pin rows. Match the A/B rows and their pin-1 marks. Rotate the next board 180° above a pass-through board. UI and LED are end modules.
-- **Discovery.** Flat bases select a bay through the I²C switch at `0x72`. Compact Base A0 uses a separate bus for each face. On each branch, height straps set module switch addresses `0x70`, `0x71`, `0x73`, and `0x77`. Each addressed switch exposes its module EEPROM at `0x50`.
+- **Discovery.** Flat bases select a bay through the I²C switch at `0x72`. Compact Base uses a separate bus for each face. On each branch, height straps set module switch addresses `0x70`, `0x71`, `0x73`, and `0x77`. Each addressed switch exposes its module EEPROM at `0x50`.
 - **Shared signals.** The base distributes stack power and clocks the digital audio bus. Per-bay terminal signals support functions such as RGB data. A Spacer passes signals through and advances the logical height without an I²C device at that position.
 
 ![Two-slot I²C discovery tree](docs/product-guide/assets/i2c-tree.svg)
@@ -32,11 +32,11 @@ Open the `.kicad_pro` files in **KiCad 10.0.8** with their local libraries and c
 
 | Board | Role | KiCad | Schematic | Design notes |
 | --- | --- | --- | --- | --- |
-| **Base A1 2-Slot** | Flat two-bay controller and backplane | [Project](hardware/base-two-slot/miniMIDI_Base_A1_2Slot.kicad_pro) | [PDF](docs/product-guide/schematics/base-two-slot.pdf) | [Two-slot layout](hardware/base-two-slot/README.md) |
-| **Base A1 4-Slot** | Flat four-bay controller and backplane | [Project](hardware/base/miniMIDI_Base_A1.kicad_pro) | [PDF](docs/product-guide/schematics/base.pdf) | [Routing and interface](hardware/base/README.md) |
-| **Compact Base A0** | Two-face controller and backplane | [Project](hardware/base-dual-face/miniMIDI_Base_DualFace_A0.kicad_pro) | [PDF](docs/product-guide/schematics/base-dual-face.pdf) | [Dual-face stacking](hardware/base-dual-face/README.md) |
-| **Processing A3** | Stackable RP2350A, local USB and storage | [Project](hardware/processing/miniMIDI_Processing_A3.kicad_pro) | [PDF](docs/product-guide/schematics/processing.pdf) | [Routing and assembly](hardware/processing/START_HERE.md) |
-| **Processing ESP32 A1** | ESP32-S3 with Wi-Fi, Bluetooth LE, optional microSD, and selectable stack or standalone USB-C power | [Project](hardware/processing-esp32/miniMIDI_Processing_ESP32_A1.kicad_pro) | [PDF](docs/product-guide/schematics/processing-esp32.pdf) | [Routing and assembly](hardware/processing-esp32/START_HERE.md) |
+| **Two-slot Base** | Flat two-bay controller and backplane | [Project](hardware/base-two-slot/miniMIDI_Base_A1_2Slot.kicad_pro) | [PDF](docs/product-guide/schematics/base-two-slot.pdf) | [Two-slot layout](hardware/base-two-slot/README.md) |
+| **Four-slot Base** | Flat four-bay controller and backplane | [Project](hardware/base/miniMIDI_Base_A1.kicad_pro) | [PDF](docs/product-guide/schematics/base.pdf) | [Routing and interface](hardware/base/README.md) |
+| **Compact Base** | Two-face controller and backplane | [Project](hardware/base-dual-face/miniMIDI_Base_DualFace_A0.kicad_pro) | [PDF](docs/product-guide/schematics/base-dual-face.pdf) | [Dual-face stacking](hardware/base-dual-face/README.md) |
+| **Processing** | Stackable RP2350A, local USB and storage | [Project](hardware/processing/miniMIDI_Processing_A3.kicad_pro) | [PDF](docs/product-guide/schematics/processing.pdf) | [Routing and assembly](hardware/processing/START_HERE.md) |
+| **Wireless Processing** | ESP32-S3 with Wi-Fi, Bluetooth LE, optional microSD, and selectable stack or standalone USB-C power | [Project](hardware/processing-esp32/miniMIDI_Processing_ESP32_A1.kicad_pro) | [PDF](docs/product-guide/schematics/processing-esp32.pdf) | [Routing and assembly](hardware/processing-esp32/START_HERE.md) |
 | **Audio** | Stereo codec with through-hole TRS jacks | [Project](hardware/audio/miniMIDI_Audio.kicad_pro) | [PDF](docs/product-guide/schematics/audio.pdf) | [Jack wiring and fit](hardware/audio/README.md) |
 | **UI** | Twelve buttons and an I²C OLED header | [Project](hardware/ui/miniMIDI_UI.kicad_pro) | [PDF](docs/product-guide/schematics/ui.pdf) | [Switch and display fit](hardware/ui/README.md) |
 | **LED** | 64-pixel RGB terminal with external power option | [Project](hardware/led/miniMIDI_LED.kicad_pro) | [PDF](docs/product-guide/schematics/led.pdf) | [Jumpers and expansion](hardware/led/README.md) |

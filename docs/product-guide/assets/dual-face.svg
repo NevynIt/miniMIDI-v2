@@ -18,7 +18,7 @@
 			<text x="334" y="268" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(7%,18%,17%); stroke:none;" transform="translate(0,536) scale(1,-1)">Upper stack</text>
 			<text x="334" y="247" style="font-family: Helvetica; font-size: 15px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,494) scale(1,-1)">I²C0 · slot ID 0</text>
 			<rect x="58" y="174" width="255" height="18" rx="3" ry="3" style="stroke: rgb(13%,45%,33%); stroke-linecap: butt; stroke-width: 1; fill: rgb(87%,94%,89%); fill-rule: evenodd;"/>
-			<text x="334" y="188" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(7%,18%,17%); stroke:none;" transform="translate(0,376) scale(1,-1)">Compact Base A0</text>
+			<text x="334" y="188" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(7%,18%,17%); stroke:none;" transform="translate(0,376) scale(1,-1)">Compact Base</text>
 			<text x="334" y="167" style="font-family: Helvetica; font-size: 15px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,334) scale(1,-1)">Shared audio and power</text>
 			<rect x="58" y="94" width="255" height="18" rx="3" ry="3" style="stroke: rgb(13%,45%,33%); stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,90%,96%); fill-rule: evenodd;"/>
 			<text x="334" y="108" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(7%,18%,17%); stroke:none;" transform="translate(0,216) scale(1,-1)">Lower stack</text>

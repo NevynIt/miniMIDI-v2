@@ -4,9 +4,9 @@ A visual guide to the modular MIDI and audio hardware.
 
 ![Exploded two-slot build with Processing and UI on the left, and Audio and RGB on the right](assets/two-slot-exploded.png)
 
-Start with the two-slot Base A1. Add processing and audio below the controls and RGB panel. The same module interface works across the wider four-slot base and the Compact Base A0.
+Start with the Two-slot Base. Add Processing and Audio below the controls and RGB panel. The same module interface works across the Four-slot Base and Compact Base.
 
-Engineering prototype · Nine active board revisions · KiCad 10.0.8
+Engineering prototype · Nine active boards · KiCad 10.0.8
 
 ## What goes where
 
@@ -20,7 +20,7 @@ A computer can connect to the flat base's USB device port, and a compatible USB 
 
 ### Process and connect audio
 
-Processing A3 adds an RP2350A with local USB and storage. Processing ESP32 A1 adds Wi-Fi and Bluetooth LE and can run standalone on USB-C power. Audio connects stereo analog I/O to the digital audio bus.
+Processing provides an RP2350A with local USB and storage. Wireless Processing adds Wi-Fi and Bluetooth LE and can run standalone on USB-C power. Audio connects stereo analog I/O to the digital audio bus.
 
 ### Show feedback
 
@@ -32,15 +32,15 @@ All three bases use the same A/B module interface. Choose the footprint and the 
 
 ![The three base boards shown to a common scale with their connector positions identified](assets/base-comparison.png)
 
-### Two-slot Base A1 · 140 × 50 mm
+### Two-slot Base · 140 × 50 mm
 
-Two side-by-side stacks with the same controller, USB device/host, dedicated 5 V inlet and microSD as the wide A1. The finished 140 mm edge makes this a purpose-built short board. Discovery uses mux channels 0 and 1.
+Two side-by-side stacks with the same controller, USB device/host, dedicated 5 V inlet and microSD as the Four-slot Base. The finished 140 mm edge makes this a purpose-built short board. Discovery uses mux channels 0 and 1.
 
-### Four-slot Base A1 · 280 × 50 mm
+### Four-slot Base · 280 × 50 mm
 
 Four side-by-side stacks at 70 mm pitch. Controller circuitry occupies the first two bays. Bays 3 and 4 carry the backplane onward. The 140 and 210 mm markings are user-cut references on an intact fabrication outline.
 
-### Compact Base A0 · 69.8 × 50 mm
+### Compact Base · 69.8 × 50 mm
 
 One upward stack and one downward stack, with up to four logical positions per face. A single USB-C device port also supplies power. Independent discovery buses identify the faces, which share the audio bus and power budget.
 
@@ -64,7 +64,7 @@ UI and LED have lower headers only. Put either at the outward end of a stack. Us
 
 ## Build on both faces
 
-Compact Base A0 puts a standard module on each side of the base. The first lower module flips left-to-right so its component face points down and its underside pins enter the lower sockets.
+The Compact Base puts a standard module on each side of the board. The first lower module flips left-to-right so its component face points down and its underside pins enter the lower sockets.
 
 ![Compact base side view and top-view socket stagger with separate discovery buses](assets/dual-face.svg)
 
@@ -106,13 +106,13 @@ The base first chooses a discovery branch. Each module with discovery hardware h
 
 ### Select a branch
 
-On two-slot A1, the RP2350A opens channel 0 or 1 on the root switch at `0x72`. Four-slot A1 uses channels 0–3. Software can scan one bay at a time, so separate bays can reuse the same module addresses.
+On the Two-slot Base, the RP2350A opens channel 0 or 1 on the root switch at `0x72`. The Four-slot Base uses channels 0–3. Software can scan one bay at a time, so separate bays can reuse the same module addresses.
 
 ### Read a descriptor
 
 Probe a height address. If its module switch responds, select channel 0 and read the provisioned descriptor at `0x50`. Close the selected channel before moving on so devices with repeated addresses stay isolated.
 
-### Select the face on Compact
+### Select a Compact Base face
 
 Use I²C0 for the upper face or I²C1 for the lower face in place of root-switch selection. The address identifies position within that bus. The two faces retain a shared reset and audio backplane.
 
@@ -152,7 +152,7 @@ Use the flat base's dedicated regulated 5 V inlet. Confirm current headroom and 
 
 At 100 kHz, expect `0x70` and `0x71` on each example branch. Read each `0x50` descriptor. Exercise controls, LEDs and audio in stages while checking rail droop, inrush and timing. Bring-up requires firmware and provisioned modules.
 
-## Base A1 · Two-slot
+## Two-slot Base
 
 The 140 mm flat base for the example build. Its RP2350A controls two bays while both stacks share audio clocks, data and the protected 5 V path.
 
@@ -176,9 +176,9 @@ Root switch `0x72` uses channel 0 for bay 1 and channel 1 for bay 2. The two bra
 
 [Open schematic PDF](schematics/base-two-slot.pdf)
 
-## Base A1 · Four-slot
+## Four-slot Base
 
-The full-width A1 carries four physical module bays on one face, with active controller circuitry concentrated in the first two.
+The Four-slot Base carries four physical module bays on one face, with active controller circuitry concentrated in the first two.
 
 ![Front orthographic KiCad view of the four-slot base](assets/base-front.png)
 
@@ -200,15 +200,15 @@ Root switch `0x72` uses channels 0–3 for bays 1–4. Slot-ID straps encode 00�
 
 [Open schematic PDF](schematics/base.pdf)
 
-## Compact Base A0 · Dual-face
+## Compact Base
 
 The compact RP2350A base puts one A/B socket pair on each face of a 69.8 × 50 mm board.
 
-![Front orthographic KiCad view of the Compact Base A0](assets/base-dual-face-front.png)
+![Front orthographic KiCad view of the Compact Base](assets/base-dual-face-front.png)
 
-![Underside orthographic KiCad view of the Compact Base A0](assets/base-dual-face-bottom.png)
+![Underside orthographic KiCad view of the Compact Base](assets/base-dual-face-bottom.png)
 
-![Populated top KiCad perspective of the Compact Base A0](assets/base-dual-face-perspective.png)
+![Populated top KiCad perspective of the Compact Base](assets/base-dual-face-perspective.png)
 
 ![Populated underside KiCad perspective showing the opposing sockets](assets/base-dual-face-underside-perspective.png)
 
@@ -226,15 +226,15 @@ I²C0 above, I²C1 below. Scan `0x70`, `0x71`, `0x73`, `0x77` independently on e
 
 [Open schematic PDF](schematics/base-dual-face.pdf)
 
-## Processing A3
+## Processing
 
 A stackable RP2350A processing node with QSPI flash and PSRAM, local microSD and two USB-C data ports.
 
-![Front orthographic KiCad view of Processing A3](assets/processing-front.png)
+![Front orthographic KiCad view of Processing](assets/processing-front.png)
 
-![Underside orthographic KiCad view of Processing A3](assets/processing-bottom.png)
+![Underside orthographic KiCad view of Processing](assets/processing-bottom.png)
 
-![Populated KiCad perspective of Processing A3](assets/processing-perspective.png)
+![Populated KiCad perspective of Processing](assets/processing-perspective.png)
 
 ### Connect
 
@@ -250,15 +250,15 @@ The module switch and descriptor EEPROM expose the board to the base. Firmware c
 
 [Open schematic PDF](schematics/processing.pdf)
 
-## Processing ESP32 A1
+## Wireless Processing
 
 A stackable ESP32-S3 processing node with 2.4 GHz Wi-Fi and Bluetooth LE hardware for wireless MIDI.
 
-![Front orthographic KiCad view of Processing ESP32 A1](assets/processing-esp32-front.png)
+![Front orthographic KiCad view of Wireless Processing](assets/processing-esp32-front.png)
 
-![Underside orthographic KiCad view of Processing ESP32 A1](assets/processing-esp32-bottom.png)
+![Underside orthographic KiCad view of Wireless Processing](assets/processing-esp32-bottom.png)
 
-![Populated KiCad perspective of Processing ESP32 A1](assets/processing-esp32-perspective.png)
+![Populated KiCad perspective of Wireless Processing](assets/processing-esp32-perspective.png)
 
 ### Connect
 
@@ -266,7 +266,7 @@ J1 is the USB-C device and standalone power port. With power disconnected, set J
 
 ### Stack
 
-The board mates like Processing A3. The upper pair carries stack 5 V and shared signals to the next board after a 180° rotation. USB power serves this processor only.
+It uses the same connector positions as Processing. The upper pair carries stack 5 V and shared signals to the next board after a 180° rotation. USB power serves this processor only.
 
 ### Discover
 

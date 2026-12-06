@@ -19,7 +19,7 @@
 			<text x="51" y="262" style="font-family: Helvetica-Bold; font-size: 23px;fill: rgb(14%,37%,54%); stroke:none;" transform="translate(0,524) scale(1,-1)">1</text>
 			<text x="218" y="262" style="font-family: Helvetica-Bold; font-size: 22px;fill: rgb(7%,18%,17%); stroke:none;" transform="translate(0,524) scale(1,-1)">000</text>
 			<text x="381" y="262" style="font-family: Helvetica-Bold; font-size: 22px;fill: rgb(14%,37%,54%); stroke:none;" transform="translate(0,524) scale(1,-1)">0x70</text>
-			<text x="598" y="263" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(14%,37%,54%); stroke:none;" transform="translate(0,526) scale(1,-1)">Processing A3 responds</text>
+			<text x="598" y="263" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(14%,37%,54%); stroke:none;" transform="translate(0,526) scale(1,-1)">Processing responds</text>
 			<rect x="32" y="184" width="1035" height="48" rx="7" ry="7" style="stroke: rgb(81%,85%,82%); stroke-linecap: butt; stroke-width: 1; fill: rgb(97%,92%,83%); fill-rule: evenodd;"/>
 			<text x="51" y="201" style="font-family: Helvetica-Bold; font-size: 23px;fill: rgb(58%,31%,11%); stroke:none;" transform="translate(0,402) scale(1,-1)">2</text>
 			<text x="218" y="201" style="font-family: Helvetica-Bold; font-size: 22px;fill: rgb(7%,18%,17%); stroke:none;" transform="translate(0,402) scale(1,-1)">001</text>

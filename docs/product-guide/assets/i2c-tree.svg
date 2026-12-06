@@ -11,7 +11,7 @@
 	<g id="group" transform="scale(1,-1) translate(0,-352)" style="clip-path: url(#clip)">
 		<g transform="">
 			<rect x="0" y="0" width="1100" height="352" rx="18" ry="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(96%,96%,94%); fill-rule: evenodd;"/>
-			<text x="32" y="321" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,642) scale(1,-1)">TWO-SLOT A1 · EXAMPLE DISCOVERY PATH</text>
+			<text x="32" y="321" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,642) scale(1,-1)">TWO-SLOT BASE · EXAMPLE DISCOVERY PATH</text>
 			<rect x="31" y="155" width="176" height="67" rx="9" ry="9" style="stroke: rgb(81%,85%,82%); stroke-linecap: butt; stroke-width: 1; fill: rgb(87%,94%,89%); fill-rule: evenodd;"/>
 			<text x="44" y="198" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(13%,45%,33%); stroke:none;" transform="translate(0,396) scale(1,-1)">Base RP2350A</text>
 			<text x="44" y="177" style="font-family: Helvetica; font-size: 13px;fill: rgb(28%,38%,36%); stroke:none;" transform="translate(0,354) scale(1,-1)">Root I²C controller</text>
