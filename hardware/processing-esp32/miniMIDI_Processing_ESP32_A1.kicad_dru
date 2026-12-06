@@ -1,0 +1,23 @@
+(version 1)
+# General mechanical rules from verification/PCB_DESIGN_RULES.md.
+(rule "General hole to copper"
+  (constraint hole_clearance (min 0.30mm)))
+(rule "Round NPTH locator hole to copper"
+  (condition "(A.Pad_Type == 'NPTH, mechanical' && A.Hole_Size_X == A.Hole_Size_Y) || (B.Pad_Type == 'NPTH, mechanical' && B.Hole_Size_X == B.Hole_Size_Y)")
+  (constraint hole_clearance (min 0.25mm)))
+(rule "JLCPCB component hole spacing"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad'")
+  (constraint hole_to_hole (min 0.45mm)))
+(rule "Conventional plated through vias"
+  (condition "A.Type == 'Via'")
+  (constraint annular_width (min 0.175mm))
+  (constraint hole_size (min 0.30mm))
+  (constraint via_diameter (min 0.65mm)))
+(rule "No blind or buried vias"
+  (condition "A.Type == 'Via' && (A.Via_Type == 'Blind/buried' || A.Via_Type == 'Micro')")
+  (constraint disallow via))
+(rule "USB coupled top copper"
+  (condition "A.inDiffPair('USB_CONN') || A.inDiffPair('USB_PHY')")
+  (layer "F.Cu")
+  (constraint track_width (opt 0.23mm))
+  (constraint diff_pair_gap (opt 0.17mm)))

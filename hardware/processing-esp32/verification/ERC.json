@@ -1,0 +1,46 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-06T11:39:02",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.8",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/7221f4ba-064a-5cc6-88be-3b5010b11a0e",
+            "violations": []
+        },
+        {
+            "path": "/USB device and power/",
+            "uuid_path": "/7221f4ba-064a-5cc6-88be-3b5010b11a0e/3dc21730-2375-56a8-8c3c-93f1eba6bb13",
+            "violations": []
+        },
+        {
+            "path": "/Stack, discovery and audio/",
+            "uuid_path": "/7221f4ba-064a-5cc6-88be-3b5010b11a0e/eec84ac8-a4ff-5082-a821-7e7ca005f3aa",
+            "violations": []
+        }
+    ],
+    "source": "miniMIDI_Processing_ESP32_A1.kicad_sch"
+}

@@ -6,11 +6,11 @@ The underside parts keys use the printed codes and reference designators. Mounti
 
 - **Dot** follows the component’s pin-1 cue. For L1 it follows the polarity dot toward the +1V1 pad. That is pad 1 on Base A1 and A1 2-Slot, and pad 2 on Processing A3.
 - **Plus** identifies the positive lead or terminal of a polarized capacitor.
-- **LED A1 pixel bar** matches the package-mark edge along the GND/DI side. Verify the actual tape orientation on the first footprint. [Worldsemi WS2812C-2020-V6 datasheet](https://datasheet.lcsc.com/datasheet/pdf/8c7f104c99e52e4adb687ae84e594e95.pdf?productCode=C55109522#page=2)
+- **LED pixel bar** matches the package-mark edge along the GND/DI side. Verify the actual tape orientation on the first footprint. [Worldsemi WS2812C-2020-V6 datasheet](https://datasheet.lcsc.com/datasheet/pdf/8c7f104c99e52e4adb687ae84e594e95.pdf?productCode=C55109522#page=2)
 - **Stack and connector dots** are on the mounting face of the part. Read bottom-side plots from the underside.
 - Distinctive packages and mechanically keyed connectors can be identified by their footprint. Factory fabrication ZIPs already in the repository predate these markings.
 
-## Audio A1 PJ-3200
+## Audio
 
 | Mark | Part | Package | BOM part number | References |
 | --- | --- | --- | --- | --- |
@@ -133,7 +133,7 @@ Match L1’s package dot to pad 1 on the +1V1 side.
 | Y | 5.1k 1% | 0805 | See BOM | R27, R28, R90, R91 |
 | Z | 22R (trial) | 0603 | See BOM | R29, R30 |
 
-## LED A1
+## LED
 
 | Mark | Part | Package | BOM part number | References |
 | --- | --- | --- | --- | --- |
@@ -196,11 +196,11 @@ Use the KiCad fabrication layers or the assembly lookup for these crowded placem
 - R31 (X) at (49.00, 15.50) mm on the top
 - J104 at (2.00, 25.00) mm on the top
 
-## Spacer A2
+## Spacer
 
 The pin-1 labels identify the connectors on each face.
 
-## UI A1 TWTADE
+## UI
 
 | Mark | Part | Package | BOM part number | References |
 | --- | --- | --- | --- | --- |

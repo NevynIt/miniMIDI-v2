@@ -6,7 +6,7 @@ A visual guide to the modular MIDI and audio hardware.
 
 Start with the two-slot Base A1. Add processing and audio below the controls and RGB panel. The same module interface works across the wider four-slot base and the Compact Base A0.
 
-Engineering prototype · Eight active board revisions · KiCad 10.0.8
+Engineering prototype · Nine active board revisions · KiCad 10.0.8
 
 ## What goes where
 
@@ -20,11 +20,11 @@ A computer can connect to the flat base's USB device port, and a compatible USB 
 
 ### Process and connect audio
 
-The Processing A3 adds a second RP2350A, local storage and USB options. Audio A1 PJ-3200 provides stereo analog inputs and line outputs through a codec connected to the digital audio bus.
+Processing A3 adds an RP2350A with local USB and storage. Processing ESP32 A1 adds Wi-Fi and Bluetooth LE and can run standalone on USB-C power. Audio connects stereo analog I/O to the digital audio bus.
 
 ### Show feedback
 
-The LED A1 adds an 8 × 8 RGB panel. The illustrated build places it at the top of the right-hand stack, leaving both its pixels and the left-hand controls accessible.
+The LED module adds an 8 × 8 RGB panel. The illustrated build places it at the top of the right-hand stack, leaving both its pixels and the left-hand controls accessible.
 
 ## Choose a base
 
@@ -56,7 +56,7 @@ Match the pin-1 marks on both rows. Across the two-slot base, bay 1 is at 0° an
 
 ### Rotate at each pass-through
 
-Processing, Audio and Spacer have underside male pins and topside female sockets. The socket pair is laid out for the next board to rotate 180° in its plane. Both boards still face outward in the same direction.
+Both Processing boards, Audio and Spacer have underside male pins and topside female sockets. The socket pair is laid out for the next board to rotate 180° in its plane. Both boards still face outward in the same direction.
 
 ### End with the controls or LEDs
 
@@ -128,7 +128,7 @@ Every bay starts at height bits **000**. A pass-through board or Spacer advances
 
 ### A silent position still counts
 
-In the illustrated left stack, inserting Spacer A2 between Processing and UI changes the UI address from `0x71` to `0x73`. With no I²C device on the spacer, `0x71` is silent. Continue the scan through all four candidates.
+In the illustrated left stack, inserting Spacer between Processing and UI changes the UI address from `0x71` to `0x73`. With no I²C device on the spacer, `0x71` is silent. Continue the scan through all four candidates.
 
 ### Fixed addresses can repeat
 
@@ -250,15 +250,39 @@ The module switch and descriptor EEPROM expose the board to the base. Firmware c
 
 [Open schematic PDF](schematics/processing.pdf)
 
-## Audio A1 · PJ-3200
+## Processing ESP32 A1
 
-A TLV320AIC3101 codec converts between stereo analog signals and the digital audio backplane. This variant uses four through-hole PJ-3200 jacks.
+A stackable ESP32-S3 processing node with 2.4 GHz Wi-Fi and Bluetooth LE hardware for wireless MIDI.
 
-![Front orthographic KiCad view of Audio A1 PJ-3200](assets/audio-pj3200-front.png)
+![Front orthographic KiCad view of Processing ESP32 A1](assets/processing-esp32-front.png)
 
-![Underside orthographic KiCad view of Audio A1 PJ-3200](assets/audio-pj3200-bottom.png)
+![Underside orthographic KiCad view of Processing ESP32 A1](assets/processing-esp32-bottom.png)
 
-![Populated KiCad perspective of Audio A1 PJ-3200](assets/audio-pj3200-perspective.png)
+![Populated KiCad perspective of Processing ESP32 A1](assets/processing-esp32-perspective.png)
+
+### Connect
+
+J1 is the USB-C device and standalone power port. With power disconnected, set JP1 to USB for standalone use or STACK for stack power. J6 is the optional microSD socket. Route the external antenna lead clear of USB cables and metalwork.
+
+### Stack
+
+The board mates like Processing A3. The upper pair carries stack 5 V and shared signals to the next board after a 180° rotation. USB power serves this processor only.
+
+### Discover
+
+The height-addressed switch exposes the descriptor EEPROM at `0x50`. The base supplies the digital audio clock. Wireless MIDI operation depends on firmware.
+
+[Open schematic PDF](schematics/processing-esp32.pdf)
+
+## Audio
+
+A TLV320AIC3101 codec converts between stereo analog signals and the digital audio backplane. Four through-hole PJ-3200 jacks connect the analog signals.
+
+![Front orthographic KiCad view of Audio](assets/audio-front.png)
+
+![Underside orthographic KiCad view of Audio](assets/audio-bottom.png)
+
+![Populated KiCad perspective of Audio](assets/audio-perspective.png)
 
 ### Connect
 
@@ -272,17 +296,17 @@ The rotated upper sockets allow another module above the codec. The base supplie
 
 The module switch exposes its descriptor and codec control bus. The base coordinates reset and arming for the codec's output onto the shared data path.
 
-[Open schematic PDF](schematics/audio-pj3200.pdf)
+[Open schematic PDF](schematics/audio.pdf)
 
-## UI A1 · TWTADE
+## UI
 
 A terminal board for twelve momentary through-hole buttons and a separately mounted I²C OLED.
 
-![Front orthographic KiCad view of UI A1 TWTADE](assets/ui-twtade-front.png)
+![Front orthographic KiCad view of UI](assets/ui-front.png)
 
-![Underside orthographic KiCad view of UI A1 TWTADE](assets/ui-twtade-bottom.png)
+![Underside orthographic KiCad view of UI](assets/ui-bottom.png)
 
-![Populated KiCad perspective of UI A1 TWTADE](assets/ui-twtade-perspective.png)
+![Populated KiCad perspective of UI](assets/ui-perspective.png)
 
 ### Connect
 
@@ -296,17 +320,17 @@ Lower A/B headers only. Fit at the outward end with the buttons and OLED accessi
 
 Module switch at the height address, EEPROM `0x50`, button expander `0x20` and typically OLED `0x3C`. The expander can signal through the module IRQ line.
 
-[Open schematic PDF](schematics/ui-twtade.pdf)
+[Open schematic PDF](schematics/ui.pdf)
 
-## LED A1 · RGB terminal
+## LED
 
 An 8 × 8 matrix of WS2812C RGB pixels. The base can drive it through TERM0, and the expansion connectors also support chained pixel data.
 
-![Front orthographic KiCad view of LED A1](assets/led-front.png)
+![Front orthographic KiCad view of LED](assets/led-front.png)
 
-![Underside orthographic KiCad view of LED A1](assets/led-bottom.png)
+![Underside orthographic KiCad view of LED](assets/led-bottom.png)
 
-![Populated KiCad perspective of LED A1](assets/led-perspective.png)
+![Populated KiCad perspective of LED](assets/led-perspective.png)
 
 ### Connect
 
@@ -322,15 +346,15 @@ The discovery circuit stays on stack 5 V in either LED power mode. The local swi
 
 [Open schematic PDF](schematics/led.pdf)
 
-## Spacer A2
+## Spacer
 
 A passive two-layer board that adds mechanical separation, rotates the next module and advances its logical height.
 
-![Front orthographic KiCad view of Spacer A2](assets/spacer-front.png)
+![Front orthographic KiCad view of Spacer](assets/spacer-front.png)
 
-![Underside orthographic KiCad view of Spacer A2](assets/spacer-bottom.png)
+![Underside orthographic KiCad view of Spacer](assets/spacer-bottom.png)
 
-![Populated KiCad perspective of Spacer A2](assets/spacer-perspective.png)
+![Populated KiCad perspective of Spacer](assets/spacer-perspective.png)
 
 ### Connect
 

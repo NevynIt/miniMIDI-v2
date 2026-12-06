@@ -1,0 +1,45 @@
+Designators,Quantity,Value,Footprint,Manufacturer part number,LCSC/JLCPCB code,Assembly
+C1,1,1u / 16V,C_0805,,,Top reflow
+C10,1,1u,C_0805,,,Top reflow
+C11,1,10u / 10V,C_0805,,,Top reflow
+C2,1,10u / 16V,C_0805,,,Top reflow
+C3,1,100n / 16V,C_0805,,,Top reflow
+"C4, C5, C8",3,22u / 10V,C_1206,,,Top reflow
+"C6, C9, C100, C101, C102",5,100n,C_0805,,,Top reflow
+C7,1,1n,C_0805,,,Top reflow
+"H1, H2, H3, H4",4,M2 / 2.2 mm,MountingHole_2_99bb3,,,PCB feature
+J1,1,USB4215-03-A,GCT_USB4215_03_A_16contact_12land,USB4215-03-A,C37616412,Top reflow
+J100,1,Lower A,Header_1x14_6a5a6,,,Hand fit
+J101,1,Lower B,Header_1x14_6a5a6,,,Hand fit
+J102,1,Upper A,Socket_1x14_11f39,,,Hand fit
+J103,1,Upper B,Socket_1x14_11f39,,,Hand fit
+J5,1,UART / 3.3 V,UART_Pogo_1x06,,,PCB feature
+J6,1,MEM2085-00-115-00-A,GCT_MEM2085_candidate,MEM2085-00-115-00-A,C7301405,Optional
+JP1,1,5 V source select,PinHeader_1x03_P2_54mm_Vertical,M20-9990345,,Hand fit
+JP100,1,BRIDGE TO WRITE,SolderJumper2_597eb,,,PCB feature
+L1,1,4.7uH,L_Bourns-SRN4018,SRN4018-4R7M,,Top reflow
+Q100,1,BSS138,SOT-23,BSS138,,Top reflow
+R1,1,24.9k 1%,R_0805,,,Top reflow
+R106,1,100k,R_0805,,,Top reflow
+R107,1,47k,R_0603,,,Top reflow
+"R108, R109",2,100k,R_0603,,,Top reflow
+"R120, R121, R122, R123, R124, R125, R126, R129, R130",9,33R,R_0805,,,Top reflow
+"R127, R128",2,1k,R_0805,,,Top reflow
+"R131, R132",2,47k,R_0805,,,Top reflow
+"R2, R3",2,22R,R_0603,,,Top reflow
+"R4, R5",2,5.1k 1%,R_0805,,,Top reflow
+R6,1,221k 1%,R_0805,,,Top reflow
+R7,1,100k 1%,R_0805,,,Top reflow
+"R8, R9, R10, R11, R12, R13, R14, R15, R100, R101, R102, R103, R104, R105",14,10k,R_0805,,,Top reflow
+SW1,1,RESET,Tactile_4x3_candidate,TS-1088-AR02016,C720477,Top reflow
+SW2,1,BOOT,Tactile_4x3_candidate,TS-1088-AR02016,C720477,Top reflow
+U1,1,ESP32-S3-WROOM-1U-N8R2,ESP32-S3-WROOM-1U_Stencil,ESP32-S3-WROOM-1U-N8R2,C3013944,Top reflow
+U100,1,TCA9546ADR,SOIC_16_3_9x9_9mm_P1_27mm_6a8b1,TCA9546ADR,C2653349,Top reflow
+U101,1,AT24C02C-SSHM,SOIC_8_3_9x4_9mm,AT24C02C-SSHM-T,C6203,Top reflow
+U2,1,TPS2553DBVR,SOT-23-6,TPS2553DBVR,C55266,Top reflow
+U3,1,AP63203WU-7,TSOT-23-6,AP63203WU-7,C780769,Top reflow
+U4,1,TPD2EUSB30DRTR,TI_DRT_SOT_9X3,TPD2EUSB30DRTR,,Top reflow
+U5,1,TLV3012BIDBVR,SOT-23-6,TLV3012BIDBVR,,Top reflow
+U6,1,SN74LVC2G126DCTR,SSOP-8_2.95x2.8mm_P0.65mm,SN74LVC2G126DCTR,C183273,Top reflow
+JP1-shunt,1,Two-position source selection shunt,2.54 mm shunt,M7567-05,,Hand fit
+ANT1,1,External 50 Ω 2.4 GHz antenna and short U.FL/MHF I lead,Remote,See START_HERE.md,,Hand fit

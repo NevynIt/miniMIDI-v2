@@ -1,0 +1,112 @@
+{
+  "outline_mm": [
+    69.8,
+    50.0
+  ],
+  "identical_stack_and_mounting_pads": 60,
+  "power_selector": {
+    "JP1_pin_nets": {
+      "1": "+5V_STACK",
+      "2": "+5V_SELECTED",
+      "3": "USB_VBUS"
+    },
+    "stack_shunt_pins": [
+      1,
+      2
+    ],
+    "standalone_USB_shunt_pins": [
+      2,
+      3
+    ]
+  },
+  "surface_mount_layers": [
+    "F.Cu"
+  ],
+  "plated_through_vias": 211,
+  "via_diameter_and_drill_mm": [
+    [
+      0.65,
+      0.3
+    ]
+  ],
+  "usb_paths": {
+    "AP": {
+      "connector_to_resistor": {
+        "planar_mm": 7.6811,
+        "via_barrel_mm": 2.622,
+        "total_mm": 10.3031
+      },
+      "resistor_to_module": {
+        "planar_mm": 1.8975,
+        "via_barrel_mm": 0.0,
+        "total_mm": 1.8975
+      },
+      "total_mm": 12.2006
+    },
+    "AN": {
+      "connector_to_resistor": {
+        "planar_mm": 4.6182,
+        "via_barrel_mm": 0.0,
+        "total_mm": 4.6182
+      },
+      "resistor_to_module": {
+        "planar_mm": 1.8975,
+        "via_barrel_mm": 0.0,
+        "total_mm": 1.8975
+      },
+      "total_mm": 6.5157
+    },
+    "BP": {
+      "connector_to_resistor": {
+        "planar_mm": 4.6059,
+        "via_barrel_mm": 0.0,
+        "total_mm": 4.6059
+      },
+      "resistor_to_module": {
+        "planar_mm": 1.8975,
+        "via_barrel_mm": 0.0,
+        "total_mm": 1.8975
+      },
+      "total_mm": 6.5034
+    },
+    "BN": {
+      "connector_to_resistor": {
+        "planar_mm": 7.1308,
+        "via_barrel_mm": 0.0,
+        "total_mm": 7.1308
+      },
+      "resistor_to_module": {
+        "planar_mm": 1.8975,
+        "via_barrel_mm": 0.0,
+        "total_mm": 1.8975
+      },
+      "total_mm": 9.0283
+    }
+  },
+  "usb_path_skew_mm": {
+    "A": 5.6849,
+    "B": 2.5249
+  },
+  "usb_ground_reference_projection": {
+    "USB_CONN_P": {
+      "samples": 79,
+      "on_ground_reference": 79,
+      "local_clearances_mm": []
+    },
+    "USB_CONN_N": {
+      "samples": 78,
+      "on_ground_reference": 78,
+      "local_clearances_mm": []
+    },
+    "USB_PHY_P": {
+      "samples": 39,
+      "on_ground_reference": 39,
+      "local_clearances_mm": []
+    },
+    "USB_PHY_N": {
+      "samples": 39,
+      "on_ground_reference": 39,
+      "local_clearances_mm": []
+    }
+  }
+}

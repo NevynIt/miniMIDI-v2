@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "Wireless")(type "KiCad")(uri "${KIPRJMOD}/Wireless.pretty")(options "")(descr "miniMIDI Wireless Processing"))
+)

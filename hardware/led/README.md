@@ -1,6 +1,6 @@
-# miniMIDI RGB terminal · A1
+# LED
 
-Open **miniMIDI_LED_A1.kicad_pro** in KiCad 10. The schematic has one sheet for control and power and two sheets for the pixel cascade. The project also includes the routed two-layer PCB and its symbol and footprint libraries. The terminal has an 8 × 8 WS2812C-2020-V6 array, a selectable stack or external LED supply, and a separate stack-powered discovery circuit.
+Open **miniMIDI_LED.kicad_pro** in KiCad 10. The schematic has one sheet for control and power and two sheets for the pixel cascade. The project also includes the routed two-layer PCB and its symbol and footprint libraries. The terminal has an 8 × 8 WS2812C-2020-V6 array, a selectable stack or external LED supply, and a separate stack-powered discovery circuit.
 
 | File or directory | Contents |
 | --- | --- |
