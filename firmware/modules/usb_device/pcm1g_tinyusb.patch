@@ -1,0 +1,462 @@
+diff --git a/src/device/dcd.h b/src/device/dcd.h
+--- a/src/device/dcd.h
++++ b/src/device/dcd.h
+@@ -55,7 +55,8 @@
+ typedef struct TU_ATTR_ALIGNED(4) {
+   uint8_t rhport;
+   uint8_t event_id;
++  uint32_t pcm1g_tag;  // Private: meaningful only with matching event kind and endpoint.
+ 
+   union {
+     // BUS RESET
+     struct {
+@@ -193,46 +194,46 @@
+ extern void dcd_event_handler(dcd_event_t const * event, bool in_isr);
+ 
+ // helper to send bus signal event
+ TU_ATTR_ALWAYS_INLINE static inline void dcd_event_bus_signal (uint8_t rhport, dcd_eventid_t eid, bool in_isr) {
+-  dcd_event_t event;
++  dcd_event_t event = {.pcm1g_tag = 0};
+   event.rhport = rhport;
+   event.event_id = eid;
+   dcd_event_handler(&event, in_isr);
+ }
+ 
+ // helper to send bus reset event
+ TU_ATTR_ALWAYS_INLINE static inline  void dcd_event_bus_reset (uint8_t rhport, tusb_speed_t speed, bool in_isr) {
+-  dcd_event_t event;
++  dcd_event_t event = {.pcm1g_tag = 0};
+   event.rhport = rhport;
+   event.event_id = DCD_EVENT_BUS_RESET;
+   event.bus_reset.speed = speed;
+   dcd_event_handler(&event, in_isr);
+ }
+ 
+ // helper to send setup received
+ TU_ATTR_ALWAYS_INLINE static inline void dcd_event_setup_received(uint8_t rhport, uint8_t const * setup, bool in_isr) {
+-  dcd_event_t event;
++  dcd_event_t event = {.pcm1g_tag = 0};
+   event.rhport = rhport;
+   event.event_id = DCD_EVENT_SETUP_RECEIVED;
+   memcpy(&event.setup_received, setup, sizeof(tusb_control_request_t));
+   dcd_event_handler(&event, in_isr);
+ }
+ 
+ // helper to send transfer complete event
+ TU_ATTR_ALWAYS_INLINE static inline void dcd_event_xfer_complete (uint8_t rhport, uint8_t ep_addr, uint32_t xferred_bytes, uint8_t result, bool in_isr) {
+-  dcd_event_t event;
++  dcd_event_t event = {.pcm1g_tag = 0};
+   event.rhport = rhport;
+   event.event_id = DCD_EVENT_XFER_COMPLETE;
+   event.xfer_complete.ep_addr = ep_addr;
+   event.xfer_complete.len     = xferred_bytes;
+   event.xfer_complete.result  = result;
+   dcd_event_handler(&event, in_isr);
+ }
+ 
+ TU_ATTR_ALWAYS_INLINE static inline void dcd_event_sof(uint8_t rhport, uint32_t frame_count, bool in_isr) {
+-  dcd_event_t event;
++  dcd_event_t event = {.pcm1g_tag = 0};
+   event.rhport = rhport;
+   event.event_id = DCD_EVENT_SOF;
+   event.sof.frame_count = frame_count;
+   dcd_event_handler(&event, in_isr);
+ }
+diff --git a/src/device/usbd.c b/src/device/usbd.c
+--- a/src/device/usbd.c
++++ b/src/device/usbd.c
+@@ -349,14 +349,18 @@
+ #if OSAL_MUTEX_REQUIRED
+   tu_static osal_mutex_def_t _ubsd_mutexdef;
+   tu_static osal_mutex_t _usbd_mutex;
+ #else
+   #define _usbd_mutex   NULL
+ #endif
+ 
++#include "pcm1g_native_hooks.h"
++
+ TU_ATTR_ALWAYS_INLINE static inline bool queue_event(dcd_event_t const * event, bool in_isr) {
+-  TU_ASSERT(osal_queue_send(_usbd_q, event, in_isr));
++  const bool committed = osal_queue_send(_usbd_q, event, in_isr);
++  p1g_native_queue(event, in_isr, committed);
++  TU_ASSERT(committed);
+   tud_event_hook_cb(event->rhport, event->event_id, in_isr);
+   return true;
+ }
+ 
+ //--------------------------------------------------------------------+
+@@ -589,22 +593,24 @@
+   // Loop until there is no more events in the queue
+   while (1) {
+     dcd_event_t event;
+     if (!osal_queue_receive(_usbd_q, &event, timeout_ms)) return;
++    const bool pcm1g_ep0_match = p1g_native_pop(&event);
+ 
+ #if CFG_TUSB_DEBUG >= CFG_TUD_LOG_LEVEL
+     if (event.event_id == DCD_EVENT_SETUP_RECEIVED) TU_LOG_USBD("\r\n"); // extra line for setup
+     TU_LOG_USBD("USBD %s ", event.event_id < DCD_EVENT_COUNT ? _usbd_event_str[event.event_id] : "CORRUPTED");
+ #endif
+ 
+     switch (event.event_id) {
+       case DCD_EVENT_BUS_RESET:
+         TU_LOG_USBD(": %s Speed\r\n", tu_str_speed[event.bus_reset.speed]);
+         usbd_reset(event.rhport);
+         _usbd_dev.speed = event.bus_reset.speed;
++        p1_native_bus_reset();
+         break;
+ 
+       case DCD_EVENT_UNPLUGGED:
+         TU_LOG_USBD("\r\n");
+         usbd_reset(event.rhport);
+         tud_umount_cb();
+         break;
+@@ -613,28 +619,32 @@
+         TU_ASSERT(_usbd_queued_setup > 0,);
+         _usbd_queued_setup--;
+         TU_LOG_BUF(CFG_TUD_LOG_LEVEL, &event.setup_received, 8);
+         if (_usbd_queued_setup) {
++          p1g_native_skip(event.pcm1g_tag);
+           TU_LOG_USBD("  Skipped since there is other SETUP in queue\r\n");
+           break;
+         }
+ 
+         // Mark as connected after receiving 1st setup packet.
+         // But it is easier to set it every time instead of wasting time to check then set
+         _usbd_dev.connected = 1;
+ 
+         // mark both in & out control as free
+         _usbd_dev.ep_status[0][TUSB_DIR_OUT].busy = 0;
+         _usbd_dev.ep_status[0][TUSB_DIR_OUT].claimed = 0;
+         _usbd_dev.ep_status[0][TUSB_DIR_IN].busy = 0;
+         _usbd_dev.ep_status[0][TUSB_DIR_IN].claimed = 0;
+ 
+         // Process control request
+-        if (!process_control_request(event.rhport, &event.setup_received)) {
++        p1g_native_dispatch(&event, _usbd_dev.cfg_num);
++        const bool ctrl_ok = process_control_request(event.rhport, &event.setup_received);
++        p1g_native_dispatch_end(ctrl_ok);
++        if (!ctrl_ok) {
+           TU_LOG_USBD("  Stall EP0\r\n");
+           // Failed -> stall both control endpoint IN and OUT
+           dcd_edpt_stall(event.rhport, 0);
+           dcd_edpt_stall(event.rhport, 0 | TUSB_DIR_IN_MASK);
+         }
+         break;
+ 
+       case DCD_EVENT_XFER_COMPLETE: {
+@@ -641,22 +651,29 @@
+         // Invoke the class callback associated with the endpoint address
+         uint8_t const ep_addr = event.xfer_complete.ep_addr;
+         uint8_t const epnum = tu_edpt_number(ep_addr);
+         uint8_t const ep_dir = tu_edpt_dir(ep_addr);
++        const bool iso = ep_addr == PCM1_TRACE_EP;
++        const bool dispatch = !iso || p1_native_consume_begin(
++            event.xfer_complete.result == XFER_RESULT_SUCCESS, event.xfer_complete.len, event.pcm1g_tag);
++        bool dispatched_ok = true;
+ 
+         TU_LOG_USBD("on EP %02X with %u bytes\r\n", ep_addr, (unsigned int) event.xfer_complete.len);
+ 
+         _usbd_dev.ep_status[epnum][ep_dir].busy = 0;
+         _usbd_dev.ep_status[epnum][ep_dir].claimed = 0;
+ 
+         if (0 == epnum) {
+-          usbd_control_xfer_cb(event.rhport, ep_addr, (xfer_result_t) event.xfer_complete.result,
+-                               event.xfer_complete.len);
+-        } else {
++          const bool control_ok = usbd_control_xfer_cb(event.rhport, ep_addr,
++                            (xfer_result_t) event.xfer_complete.result, event.xfer_complete.len);
++          if (pcm1g_ep0_match) p1g_native_finish(control_ok, _usbd_dev.cfg_num);
++        } else if (dispatch) {
+           usbd_class_driver_t const* driver = get_driver(_usbd_dev.ep2drv[epnum][ep_dir]);
+           TU_ASSERT(driver,);
+ 
+           TU_LOG_USBD("  %s xfer callback\r\n", driver->name);
+-          driver->xfer_cb(event.rhport, ep_addr, (xfer_result_t) event.xfer_complete.result, event.xfer_complete.len);
++          dispatched_ok = driver->xfer_cb(event.rhport, ep_addr,
++                        (xfer_result_t) event.xfer_complete.result, event.xfer_complete.len);
+         }
++        if (iso) p1_native_consume_end(dispatched_ok);
+         break;
+       }
+@@ -877,13 +894,23 @@
+     case TUSB_REQ_RCPT_INTERFACE: {
+       uint8_t const itf = tu_u16_low(p_request->wIndex);
+       TU_VERIFY(itf < TU_ARRAY_SIZE(_usbd_dev.itf2drv));
+ 
+       usbd_class_driver_t const * driver = get_driver(_usbd_dev.itf2drv[itf]);
++      if (itf <= PCM1_TRACE_AS && p_request->bmRequestType_bit.type == TUSB_REQ_TYPE_STANDARD &&
++          p_request->bRequest == TUSB_REQ_SET_INTERFACE) {
++        const unsigned action = p1_native_set_prepare(p_request, _usbd_dev.cfg_num);
++        if (action == PCM1_TRACE_ACK) return tud_control_status(rhport, p_request);
++        if (action != PCM1_TRACE_CLASS) return false; // no generic SET_INTERFACE ACK fallback
++        const bool ok = driver && p1_native_set_enter(p_request) &&
++                        invoke_class_control(rhport, driver, p_request);
++        p1_native_set_finished(ok, p_request->wValue == 1);
++        return ok;
++      }
+       TU_VERIFY(driver);
+ 
+       // all requests to Interface (STD or Class) is forwarded to class driver.
+       // notable requests are: GET HID REPORT DESCRIPTOR, SET_INTERFACE, GET_INTERFACE
+       if ( !invoke_class_control(rhport, driver, p_request) ) {
+         // For GET_INTERFACE and SET_INTERFACE, it is mandatory to respond even if the class
+         // driver doesn't use alternate settings or implement this
+         TU_VERIFY(TUSB_REQ_TYPE_STANDARD == p_request->bmRequestType_bit.type);
+@@ -1205,12 +1232,12 @@
+       if (_usbd_dev.suspended) {
+         _usbd_dev.suspended = 0;
+ 
+-        dcd_event_t const event_resume = {.rhport = event->rhport, .event_id = DCD_EVENT_RESUME};
++        dcd_event_t const event_resume = {.rhport = event->rhport, .event_id = DCD_EVENT_RESUME, .pcm1g_tag = 0};
+         queue_event(&event_resume, in_isr);
+       }
+ 
+       if (tu_bit_test(_usbd_dev.sof_consumer, SOF_CONSUMER_USER)) {
+-        dcd_event_t const event_sof = {.rhport = event->rhport, .event_id = DCD_EVENT_SOF, .sof.frame_count = event->sof.frame_count};
++        dcd_event_t const event_sof = {.rhport = event->rhport, .event_id = DCD_EVENT_SOF, .pcm1g_tag = 0, .sof.frame_count = event->sof.frame_count};
+         queue_event(&event_sof, in_isr);
+       }
+       break;
+@@ -1272,11 +1299,12 @@
+ // Helper to defer an isr function
+ void usbd_defer_func(osal_task_func_t func, void* param, bool in_isr) {
+   dcd_event_t event = {
+       .rhport   = 0,
+       .event_id = USBD_EVENT_FUNC_CALL,
++      .pcm1g_tag = 0,
+   };
+   event.func_call.func  = func;
+   event.func_call.param = param;
+ 
+   queue_event(&event, in_isr);
+ }
+@@ -1485,18 +1513,19 @@
+ bool usbd_edpt_iso_activate(uint8_t rhport, tusb_desc_endpoint_t const* desc_ep) {
+ #ifdef TUP_DCD_EDPT_ISO_ALLOC
+   rhport = _usbd_rhport;
+ 
+   uint8_t const epnum = tu_edpt_number(desc_ep->bEndpointAddress);
+   uint8_t const dir = tu_edpt_dir(desc_ep->bEndpointAddress);
+ 
+   TU_ASSERT(epnum < CFG_TUD_ENDPPOINT_MAX);
+   TU_ASSERT(tu_edpt_validate(desc_ep, (tusb_speed_t) _usbd_dev.speed));
++  if (desc_ep->bEndpointAddress == PCM1_TRACE_EP && !p1_native_iso_enter()) return false;
+ 
+   _usbd_dev.ep_status[epnum][dir].stalled = 0;
+   _usbd_dev.ep_status[epnum][dir].busy = 0;
+   _usbd_dev.ep_status[epnum][dir].claimed = 0;
+   return dcd_edpt_iso_activate(rhport, desc_ep);
+ #else
+   (void) rhport; (void) desc_ep;
+   return false;
+ #endif
+diff --git a/src/device/usbd_control.c b/src/device/usbd_control.c
+--- a/src/device/usbd_control.c
++++ b/src/device/usbd_control.c
+@@ -31,7 +31,8 @@
+ #include "dcd.h"
+ #include "tusb.h"
+ #include "device/usbd_pvt.h"
++#include "pcm1g_native_hooks.h"
+ 
+ //--------------------------------------------------------------------+
+ // Callback weak stubs (called if application does not provide)
+ //--------------------------------------------------------------------+
+@@ -69,8 +70,16 @@
+ 
+ // Queue ZLP status transaction
+ static inline bool status_stage_xact(uint8_t rhport, const tusb_control_request_t* request) {
+   // Opposite to endpoint in Data Phase
+   const uint8_t ep_addr = request->bmRequestType_bit.direction ? EDPT_CTRL_OUT : EDPT_CTRL_IN;
+-  return usbd_edpt_xfer(rhport, ep_addr, NULL, 0);
++  if (rhport != 0 || ep_addr != EDPT_CTRL_IN || !p1g_native_status_shape(request)) {
++    return usbd_edpt_xfer(rhport, ep_addr, NULL, 0);
++  }
++  const uint32_t key = p1g_native_lock();
++  p1g_native_begin(request);
++  const bool ok = usbd_edpt_xfer(rhport, ep_addr, NULL, 0);
++  p1g_native_submit_return(ok);
++  p1g_native_unlock(key);
++  return ok;
+ }
+ 
+@@ -152,11 +161,13 @@
+ bool usbd_control_xfer_cb(uint8_t rhport, uint8_t ep_addr, xfer_result_t result, uint32_t xferred_bytes) {
+   (void) result;
+ 
+   // Endpoint Address is opposite to direction bit, this is Status Stage complete event
+   if (tu_edpt_dir(ep_addr) != _ctrl_xfer.request.bmRequestType_bit.direction) {
+     TU_ASSERT(0 == xferred_bytes);
+ 
++    p1g_native_context(&_ctrl_xfer.request, ep_addr, result, xferred_bytes);
++
+     // invoke optional dcd hook if available
+     dcd_edpt0_status_complete(rhport, &_ctrl_xfer.request);
+ 
+     if (_ctrl_xfer.complete_cb) {
+diff --git a/src/portable/raspberrypi/rp2040/dcd_rp2040.c b/src/portable/raspberrypi/rp2040/dcd_rp2040.c
+--- a/src/portable/raspberrypi/rp2040/dcd_rp2040.c
++++ b/src/portable/raspberrypi/rp2040/dcd_rp2040.c
+@@ -146,28 +146,53 @@
+ static void hw_endpoint_xfer(uint8_t ep_addr, uint8_t* buffer, uint16_t total_bytes) {
+   struct hw_endpoint* ep = hw_endpoint_get_by_addr(ep_addr);
+   hw_endpoint_xfer_start(ep, buffer, total_bytes);
+ }
+ 
++#include "pcm1g_native_hooks.h"
++
++bool p1g_dcd_ep0_idle(void) {
++  return !hw_endpoint_get_by_num(0, TUSB_DIR_IN)->active &&
++         !hw_endpoint_get_by_num(0, TUSB_DIR_OUT)->active;
++}
++
+ static void __tusb_irq_path_func(hw_handle_buff_status)(void) {
+   uint32_t remaining_buffers = usb_hw->buf_status;
+   pico_trace("buf_status = 0x%08lx\r\n", remaining_buffers);
+   uint bit = 1u;
+   for (uint8_t i = 0; remaining_buffers && i < USB_MAX_ENDPOINTS * 2; i++) {
+     if (remaining_buffers & bit) {
+-      // clear this in advance
+-      usb_hw_clear->buf_status = bit;
+-
+       // IN transfer for even i, OUT transfer for odd i
+       struct hw_endpoint* ep = hw_endpoint_get_by_num(i >> 1u, (i & 1u) ? TUSB_DIR_OUT : TUSB_DIR_IN);
++      const bool iso = i == 2u * tu_edpt_number(PCM1_TRACE_EP);
++      uint32_t tag = 0;
++      if (iso) {
++        tag = p1_native_irq_begin();
++      } else if (i < 2) {
++        const uint32_t b = *ep->buffer_control;
++        const bool sole_active = ep->active && !hw_endpoint_get_by_num(0, TUSB_DIR_OUT)->active;
++        tag = p1g_native_terminal(ep->ep_addr, remaining_buffers, sole_active, b);
++      }
+ 
++      // clear this in advance
++      usb_hw_clear->buf_status = bit;
++
+       // Continue xfer
+       bool done = hw_endpoint_xfer_continue(ep);
+       if (done) {
+-        // Notify
+-        dcd_event_xfer_complete(0, ep->ep_addr, ep->xferred_len, XFER_RESULT_SUCCESS, true);
++        // Only the matching endpoint's native proof can carry a nonzero tag.
++        if (i < 2 && tag && !p1g_native_ep_done(tag, ep->xferred_len == 0)) tag = 0;
++        const dcd_event_t complete = {
++          .rhport = 0, .event_id = DCD_EVENT_XFER_COMPLETE, .pcm1g_tag = tag,
++          .xfer_complete = {.ep_addr = ep->ep_addr, .result = XFER_RESULT_SUCCESS, .len = ep->xferred_len}
++        };
++        dcd_event_handler(&complete, true);
+         hw_endpoint_reset_transfer(ep);
++      } else if (iso) {
++        p1_native_irq_incomplete();
++      } else if (tag) {
++        (void)p1g_native_ep_done(tag, false);
+       }
+       remaining_buffers &= ~bit;
+     }
+     bit <<= 1u;
+   }
+@@ -215,7 +240,11 @@
+ }
+ 
+ static void __tusb_irq_path_func(dcd_rp2040_irq)(void) {
+   uint32_t const status = usb_hw->ints;
++  const bool old_ep0 = !p1g_dcd_ep0_idle() || (usb_hw->buf_status & 3u) ||
++      ((usb_dpram->ep_buf_ctrl[0].in | usb_dpram->ep_buf_ctrl[0].out) &
++       (USB_BUF_CTRL_AVAIL | ((uint32_t)USB_BUF_CTRL_AVAIL << 16)));
++  p1g_native_edge(status, (status & USB_INTS_SETUP_REQ_BITS) != 0, old_ep0);
+   uint32_t handled = 0;
+ 
+   if (status & USB_INTF_DEV_SOF_BITS) {
+@@ -263,14 +292,26 @@
+   if (status & USB_INTS_SETUP_REQ_BITS) {
+     handled |= USB_INTS_SETUP_REQ_BITS;
+     uint8_t const* setup = remove_volatile_cast(uint8_t const*, &usb_dpram->setup_packet);
+ 
++    const volatile uint8_t* observed = (const volatile uint8_t*) &usb_dpram->setup_packet;
++    uint8_t before[sizeof(tusb_control_request_t)];
++    for (size_t j = 0; j < sizeof before; ++j) before[j] = observed[j];
++
+     // reset pid to both 1 (data and ack)
+     reset_ep0();
+ 
+     // Pass setup packet to tiny usb
+-    dcd_event_setup_received(0, setup, true);
++    dcd_event_t event = {.rhport = 0, .event_id = DCD_EVENT_SETUP_RECEIVED, .pcm1g_tag = 0};
++    memcpy(&event.setup_received, setup, sizeof event.setup_received);
++    const uint8_t* queued = (const uint8_t*) &event.setup_received;
++    bool coherent = true;
++    for (size_t j = 0; j < sizeof before; ++j) {
++      if (before[j] != queued[j] || observed[j] != queued[j]) { coherent = false; break; }
++    }
++    event.pcm1g_tag = p1g_native_setup(&event.setup_received, before, coherent);
++    dcd_event_handler(&event, true);
+     usb_hw_clear->sie_status = USB_SIE_STATUS_SETUP_REC_BITS;
+   }
+ 
+ #if FORCE_VBUS_DETECT == 0
+   // Since we force VBUS detect On, device will always think it is connected and
+@@ -515,8 +556,19 @@
+ bool dcd_edpt_xfer(__unused uint8_t rhport, uint8_t ep_addr, uint8_t* buffer, uint16_t total_bytes) {
+   assert(rhport == 0);
++  if (ep_addr == PCM1_TRACE_EP) {
++    struct hw_endpoint* ep = hw_endpoint_get_by_addr(ep_addr);
++    const uint32_t key = p1_native_guard_begin();
++    bool ok = p1_native_submit(total_bytes, ep->wMaxPacketSize, ep->active);
++    if (ok) {
++      hw_endpoint_xfer(ep_addr, buffer, total_bytes);
++      ok = p1_native_publish_ok();
++    }
++    p1_native_guard_end(key);
++    return ok;
++  }
+   hw_endpoint_xfer(ep_addr, buffer, total_bytes);
+   return true;
+ }
+ 
+ void dcd_edpt_stall(uint8_t rhport, uint8_t ep_addr) {
+   (void) rhport;
+diff --git a/src/portable/raspberrypi/rp2040/rp2040_usb.c b/src/portable/raspberrypi/rp2040/rp2040_usb.c
+--- a/src/portable/raspberrypi/rp2040/rp2040_usb.c
++++ b/src/portable/raspberrypi/rp2040/rp2040_usb.c
+@@ -93,7 +93,9 @@
+   ep->user_buf = 0;
+ }
+ 
++#include "pcm1g_native_hooks.h"
++
+ void __tusb_irq_path_func(_hw_endpoint_buffer_control_update32)(struct hw_endpoint* ep, uint32_t and_mask,
+                                                                uint32_t or_mask) {
+   uint32_t value = 0;
+ 
+@@ -116,8 +118,11 @@
+     }
+   }
+ 
+   *ep->buffer_control = value;
++  if ((or_mask & USB_BUF_CTRL_AVAIL) && tu_edpt_number(ep->ep_addr) == 0) {
++    p1g_native_publish(ep->ep_addr, !ep->rx && ep->active, ep->buffer_control, value);
++  }
+ }
+ 
+ // prepare buffer, return buffer control
+ static uint32_t __tusb_irq_path_func(prepare_ep_buffer)(struct hw_endpoint* ep, uint8_t buf_id) {
+@@ -184,11 +189,18 @@
+ 
+   *ep->endpoint_control = ep_ctrl;
+ 
+   TU_LOG(3, "  Prepare BufCtrl: [0] = 0x%04x  [1] = 0x%04x\r\n", tu_u32_low16(buf_ctrl), tu_u32_high16(buf_ctrl));
+ 
+   // Finally, write to buffer_control which will trigger the transfer
+   // the next time the controller polls this dpram address
++  const bool trace_iso = !is_host && ep->ep_addr == PCM1_TRACE_EP;
++  if (trace_iso && !p1_native_pre_bank()) return;
+   _hw_endpoint_buffer_control_set_value32(ep, buf_ctrl);
++  if (trace_iso) {
++    const uint16_t first = (uint16_t)ep->hw_data_buf[0] |
++                           (uint16_t)((uint16_t)ep->hw_data_buf[1] << 8);
++    p1_native_bank_published(ep_ctrl, buf_ctrl, first);
++  }
+ }
+ 
+ void hw_endpoint_xfer_start(struct hw_endpoint* ep, uint8_t* buffer, uint16_t total_len) {

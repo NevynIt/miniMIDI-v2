@@ -1,0 +1,29 @@
+option(MM2_NATIVE "Use the diagnostic RP2040 backend instead of the host fake" OFF)
+option(MM2_USB_DEVICE_TEST "Build the isolated Device host conformance executable" ON)
+set(mm2_dir "${CMAKE_CURRENT_LIST_DIR}")
+set(mm2_contracts "${mm2_dir}/../../../contracts")
+
+if(MM2_NATIVE)
+    if(NOT TARGET pico_unique_id OR NOT TARGET tinyusb_device)
+        message(FATAL_ERROR "Initialize the pinned diagnostic Pico SDK first")
+    endif()
+    # Strong marker required by the patched TinyUSB BUS_RESET branch.
+    # No stock/host stack target is used here as a fallback.
+    add_library(mm2_usb_device INTERFACE)
+    target_sources(mm2_usb_device INTERFACE
+        "${mm2_dir}/device.c" "${mm2_dir}/device_cdc.c"
+        "${mm2_dir}/backend_tinyusb.c" "${mm2_dir}/usb_descriptors.c")
+    target_include_directories(mm2_usb_device INTERFACE "${mm2_dir}" "${mm2_contracts}")
+    target_compile_features(mm2_usb_device INTERFACE c_std_11)
+    target_compile_definitions(mm2_usb_device INTERFACE MM2_DEVICE_USE_NATIVE=1)
+    target_link_libraries(mm2_usb_device INTERFACE pico_stdlib pico_unique_id tinyusb_device)
+else()
+    add_library(mm2_usb_device STATIC device.c device_cdc.c backend_fake.c)
+    target_include_directories(mm2_usb_device PUBLIC "${mm2_dir}" "${mm2_contracts}")
+    target_compile_features(mm2_usb_device PUBLIC c_std_11)
+    if(MM2_USB_DEVICE_TEST)
+        add_executable(mm2_usb_device_test test_device.c)
+        target_link_libraries(mm2_usb_device_test PRIVATE mm2_usb_device)
+        add_test(NAME mm2_usb_device_component COMMAND mm2_usb_device_test)
+    endif()
+endif()

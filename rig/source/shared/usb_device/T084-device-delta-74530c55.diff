@@ -1,0 +1,81 @@
+--- a/pcm1d_backend_tinyusb.c
++++ b/pcm1db_backend_tinyusb.c
+@@ -3,10 +3,12 @@
+ 
+ #include "device/dcd.h"
+ #include "hardware/structs/usb.h"
++#include "hardware/structs/rosc.h"
+ #include "hardware/structs/nvic.h"
+ #include "hardware/regs/intctrl.h"
+ #include "hardware/sync.h"
+ #include "pico/time.h"
++#include "pico/stdlib.h"
+ #include "pico/unique_id.h"
+ #include "tusb.h"
+ 
+@@ -22,6 +24,35 @@
+                (int)P1_REQ_ACK == (int)PCM1D_ACK &&
+                (int)P1_REQ_CLASS == (int)PCM1D_CLASS, "overlay request actions");
+ 
++/* Same bounded read-only ROSC sampler as T065. Separate BSS, never exposed
++   via USB. Strong corroboration across samples, not guaranteed unique. */
++static volatile uint64_t p1d2_boot_cookie;
++enum { COOKIE_BITS = 64, COOKIE_MAX_PAIRS = 1024 };
++
++static bool publish_boot_cookie(void)
++{
++    const uint32_t ready = ROSC_STATUS_ENABLED_BITS | ROSC_STATUS_STABLE_BITS;
++    if ((rosc_hw->status & ready) != ready) return false;
++    unsigned width = 0, ones = 0;
++    uint64_t candidate = 0;
++    for (unsigned pair = 0; pair < COOKIE_MAX_PAIRS && width < COOKIE_BITS; ++pair) {
++        busy_wait_at_least_cycles(173u + (pair & 63u));
++        const uint32_t a = rosc_hw->randombit & 1u;
++        busy_wait_at_least_cycles(269u + (pair & 31u));
++        const uint32_t b = rosc_hw->randombit & 1u;
++        if (a == b) continue;
++        candidate = (candidate << 1) | a;
++        ones += a;
++        ++width;
++    }
++    /* Reject incomplete/skewed streams and identical 32-bit halves.
++       This is a health gate, not a min-entropy estimate. No fallback token. */
++    if ((rosc_hw->status & ready) != ready || width != COOKIE_BITS || ones < 16 || ones > 48 ||
++        (uint32_t)candidate == (uint32_t)(candidate >> 32)) return false;
++    p1d2_boot_cookie = candidate;
++    return true;
++}
++
+ bool p1_platform_init(mm_pcm1 *d)
+ {
+     if (owner) return false;
+@@ -29,6 +60,7 @@
+         wd_fail(&d->withdrawal, WD_CHIP_CLOCK, (struct wd_sample){.us=time_us_64()});
+         return false;
+     }
++    if (!publish_boot_cookie()) return false; /* nonzero witness or no USB; no retry */
+     const tusb_rhport_init_t init = {.role=TUSB_ROLE_DEVICE, .speed=TUSB_SPEED_FULL};
+     owner = d;
+     if (tusb_init(0, &init)) return true;
+@@ -365,7 +397,7 @@
+     char serial[2 * PICO_UNIQUE_BOARD_ID_SIZE_BYTES + 1];
+     switch (index) {
+     case 1: s = "MiniMIDI"; break;
+-    case 2: s = "MiniMIDI V2 PCM IN YD p1d1"; break;
++    case 2: s = "MiniMIDI V2 PCM IN YD p1d2"; break;
+     case 3: pico_get_unique_board_id_string(serial, sizeof(serial)); s = serial; break;
+     case 4: s = "PCM diagnostic"; break;
+     case 5: s = "Mono S16 capture"; break;
+--- a/pcm1d_wire.c
++++ b/pcm1db_wire.c
+@@ -2,8 +2,8 @@
+ 
+ #include <string.h>
+ 
+-/* Raw private p1d1 device and unchanged T034 config, without host/compiler struct packing. */
+-const uint8_t p1_device_descriptor[] = {0x12, 0x01, 0x00, 0x02, 0xef, 0x02, 0x01, 0x40, 0xfe, 0xca, 0x09, 0x40, 0x03, 0x03, 0x01, 0x02, 0x03, 0x01};
++/* Raw private p1d2 device and unchanged T034 config, without host/compiler struct packing. */
++const uint8_t p1_device_descriptor[] = {0x12, 0x01, 0x00, 0x02, 0xef, 0x02, 0x01, 0x40, 0xfe, 0xca, 0x09, 0x40, 0x04, 0x03, 0x01, 0x02, 0x03, 0x01};
+ const uint8_t p1_config_descriptor[] = {
+     0x09, 0x02, 0x7f, 0x00, 0x02, 0x01, 0x00, 0x80, 0x32, /* config */
+     0x08, 0x0b, 0x00, 0x02, 0x01, 0x00, 0x20, 0x04, /* IAD */

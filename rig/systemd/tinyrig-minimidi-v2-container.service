@@ -1,0 +1,13 @@
+[Unit]
+Description=TinyRig MiniMIDI factory and managed package supervisor
+
+[Service]
+Type=simple
+WorkingDirectory=/home/jill/minimidi-v2-container
+EnvironmentFile=/home/jill/.local/state/tinyrig/p-fc4d07a370f1013c/inbox-container.env
+ExecStart=/home/jill/.local/bin/tinyrig container start --project rig/project.toml --state-dir /home/jill/.local/state/tinyrig/p-fc4d07a370f1013c --inbox-port 8766 --manage-packages
+ExecStop=-/home/jill/.local/bin/tinyrig --state-dir /home/jill/.local/state/tinyrig/p-fc4d07a370f1013c stop
+TimeoutStopSec=45
+
+[Install]
+WantedBy=default.target

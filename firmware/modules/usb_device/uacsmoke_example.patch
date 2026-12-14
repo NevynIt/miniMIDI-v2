@@ -1,0 +1,63 @@
+diff --git a/src/main.c b/src/main.c
+--- a/src/main.c
++++ b/src/main.c
+@@ -401,25 +401,17 @@
+   (void) ep_in;
+   (void) cur_alt_setting;
+ 
+-  tud_audio_write ((uint8_t *)test_buffer_audio, CFG_TUD_AUDIO_EP_SZ_IN - 2);
+-
+-  return true;
+-}
+-
+-bool tud_audio_tx_done_post_load_cb(uint8_t rhport, uint16_t n_bytes_copied, uint8_t itf, uint8_t ep_in, uint8_t cur_alt_setting)
+-{
+-  (void) rhport;
+-  (void) n_bytes_copied;
+-  (void) itf;
+-  (void) ep_in;
+-  (void) cur_alt_setting;
+-
+-  for (size_t cnt = 0; cnt < (CFG_TUD_AUDIO_EP_SZ_IN - 2) / 2; cnt++)
+-  {
+-    test_buffer_audio[cnt] = startVal++;
+-  }
+-
+-  return true;
++  // Fill the packet before the first and all subsequent primes.
++  _Static_assert(sizeof(test_buffer_audio) == 96, "48 mono S16 samples per frame");
++  for (size_t cnt = 0; cnt < TU_ARRAY_SIZE(test_buffer_audio); cnt++)
++  {
++    test_buffer_audio[cnt] = (uint16_t)(startVal + cnt);
++  }
++
++  TU_VERIFY(tud_audio_write((const uint8_t *)test_buffer_audio,
++                            sizeof(test_buffer_audio)) == sizeof(test_buffer_audio));
++  startVal = (uint16_t)(startVal + TU_ARRAY_SIZE(test_buffer_audio));
++  return true;
+ }
+ 
+ bool tud_audio_set_itf_close_EP_cb(uint8_t rhport, tusb_control_request_t const * p_request)
+diff --git a/src/usb_descriptors.c b/src/usb_descriptors.c
+--- a/src/usb_descriptors.c
++++ b/src/usb_descriptors.c
+@@ -54,7 +54,7 @@
+ 
+     .idVendor           = 0xCafe,
+     .idProduct          = USB_PID,
+-    .bcdDevice          = 0x0100,
++    .bcdDevice          = 0x0105,
+ 
+     .iManufacturer      = 0x01,
+     .iProduct           = 0x02,
+@@ -129,8 +129,8 @@
+ char const* string_desc_arr [] =
+ {
+     (const char[]) { 0x09, 0x04 }, // 0: is supported language is English (0x0409)
+-    "PaniRCorp",                   // 1: Manufacturer
+-    "MicNode",                     // 2: Product
++    "MiniMIDI",                    // 1: Manufacturer
++    "MiniMIDI YD UAC2 smoke 1",      // 2: Product
+     NULL,                          // 3: Serials will use unique ID if possible
+     "UAC2",                        // 4: Audio Interface
+ 

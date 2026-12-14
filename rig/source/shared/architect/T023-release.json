@@ -1,0 +1,17 @@
+{
+  "release": "O001-T023-v1",
+  "sha256": {
+    "T023-contract.md": "85d4be1ff4dff7e0c150bb8c2cca1374270ceb39ab71c297807008c831e6e911",
+    "T023-mm2_diag.h": "9e72ac16b02d086a2f1f03bf10d42d1fea92278fa12894fd0f7883856363deec",
+    "T023-mm2_diag_fake.h": "670d98a98c3e1abce29545caa2be4aeda9aaeb1e7a88bbc5337e75787e321e2f",
+    "T023-oracle.json": "d6916e08968164f248729c9ce1c3419f7f8b0d7d861779127de4826b26f95599",
+    "T023-reset.patch": "775bd985023c6b66fe39e1715f964b8aa71da60e1bf46f44e3a75fb67d8b453f"
+  },
+  "slice1HeaderSHA256": "348ff6adc16980efd93bbdc6063368b80463e6ef25ded06c30456b1565eea508",
+  "sdk": "a1438dff1d38bd9c65dbd693f0e5db4b9ae91779",
+  "tinyusb": "86ad6e56c1700e85f1c5678607a762cfe3aa2f47",
+  "baseUsbdGitBlob": "2a6081673caf48c095119b57558e9924c2e9a255",
+  "baseUsbdSHA256": "f15a6da11eca127b792bd04d3270e6ea3901b0a29c24f462d5687d63da1df6cb",
+  "derivedUsbdSHA256": "830410d8efc4194b677b7da5dc800846f34614690df2a6a59bf19e8481c45917",
+  "marker": "mm2_native_bus_reset_applied"
+}

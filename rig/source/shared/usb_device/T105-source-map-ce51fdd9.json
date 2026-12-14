@@ -1,0 +1,57 @@
+{
+  "task": "T105",
+  "phase": "owner source proposal; offline-only, no native build or bench release",
+  "sdk": "a1438dff1d38bd9c65dbd693f0e5db4b9ae91779",
+  "tinyusb": "86ad6e56c1700e85f1c5678607a762cfe3aa2f47",
+  "stock_manifest": {
+    "shared": "builder/T105-stock-audio-test-86ad6e56/source-identities.tsv",
+    "sha256": "313964f03d93d7aee58b94addc3ebe5535b935aefd1999b8a88db6a31c29cfab"
+  },
+  "yd": {
+    "board": "yd_rp2040_4mb",
+    "header_sha256": "1b5ef41055c8585d2f1a4328ba7d8fe1d80fe31ad4d56f2f80dfa6dd8fac33c5",
+    "flash_length": 4194304
+  },
+  "identity": {
+    "vid": "cafe",
+    "pid": "4010",
+    "bcdDevice": "0105",
+    "iProduct": 2,
+    "product": "MiniMIDI YD UAC2 smoke 1",
+    "serial": "stock TinyUSB BSP SDK board unique ID, uppercase hex"
+  },
+  "deviceFiles": [
+    {
+      "repo": "firmware/modules/usb_device/uacsmoke_CMakeLists.txt",
+      "scratch": "CMakeLists.txt",
+      "sha256": "2c0d243fc9c2678ccf94a49822b44253e6aab096c17c32b9abc9d576b7fd3969"
+    },
+    {
+      "repo": "firmware/modules/usb_device/uacsmoke_example.patch",
+      "scratch": "example.patch",
+      "sha256": "88523e654f7517629a48a4f4262efc5159b928dc2b69316800693f771a525fd9"
+    }
+  ],
+  "stockFiles": [
+    {
+      "upstream": "examples/device/audio_test/src/main.c",
+      "scratch": "src/main.c",
+      "base_sha256": "702bbaa37b6d8e2159e2a6dc6e669805aaf99cfd37c44c8b905ac9261812bc2d",
+      "copied_final_sha256": "356d1ec2453f5f563288dc17807f4470fdd0b9a452dc1b1984604dfc92f462da"
+    },
+    {
+      "upstream": "examples/device/audio_test/src/tusb_config.h",
+      "scratch": "src/tusb_config.h",
+      "base_sha256": "6ac9958cb98eef7301b1b8b0c335de51fa4ae14486a96401665922ba55fa9556",
+      "copied_final_sha256": "6ac9958cb98eef7301b1b8b0c335de51fa4ae14486a96401665922ba55fa9556"
+    },
+    {
+      "upstream": "examples/device/audio_test/src/usb_descriptors.c",
+      "scratch": "src/usb_descriptors.c",
+      "base_sha256": "0e5bd09a66e974cf2dd64db245b2642d1cd86e8037a259a7385e8fb2d1872e86",
+      "copied_final_sha256": "ac7a2943a27578bec8b699dd590036c63e715bb6012d4beff11ee4bb637f0525"
+    }
+  ],
+  "patch_scope": "apply example.patch only to ordinary app copies at scratch root; no TinyUSB stack/BSP patch",
+  "binary": "mm_uacsmoke.elf only on future separate Builder release"
+}

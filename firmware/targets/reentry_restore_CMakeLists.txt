@@ -1,0 +1,113 @@
+cmake_minimum_required(VERSION 3.19)
+option(MM2_NATIVE "Build the separate Reentry restoration profile for the YD" OFF)
+
+get_filename_component(MM2_FIRMWARE "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+set(MM2_SLICE1 "${MM2_FIRMWARE}/contracts")
+set(MM2_CONTRACTS_DIR "${MM2_SLICE1}")
+
+function(mm2_require_sha path digest)
+    if(NOT EXISTS "${path}")
+        message(FATAL_ERROR "Missing exact T023 input: ${path}")
+    endif()
+    file(SHA256 "${path}" actual)
+    if(NOT actual STREQUAL digest)
+        message(FATAL_ERROR "T023 input hash mismatch: ${path} (${actual})")
+    endif()
+endfunction()
+
+mm2_require_sha("${MM2_SLICE1}/slice1.h"
+    348ff6adc16980efd93bbdc6063368b80463e6ef25ded06c30456b1565eea508)
+mm2_require_sha("${MM2_CONTRACTS_DIR}/mm2_diag.h"
+    9e72ac16b02d086a2f1f03bf10d42d1fea92278fa12894fd0f7883856363deec)
+
+# Frozen traffic/host-readiness contracts. T042 does not select this build's UF2.
+mm2_require_sha("${MM2_CONTRACTS_DIR}/T023-release.json"
+    297487434b3a7eb04b846f478d45cd0a6c3ec17939ae490d5eb1053af37e36a8)
+mm2_require_sha("${MM2_CONTRACTS_DIR}/T042-release.json"
+    f146d71e7864fad09d0c2d35b23f704313651015bc513c88ee1f743fe6614f04)
+mm2_require_sha("${MM2_CONTRACTS_DIR}/T042-J2-v1.json"
+    92f28eec3146117bf6b3bc668eab7d3943cf955cc6a3653fd7b1e9fd96dcd46c)
+
+if(MM2_NATIVE)
+    if(NOT PICO_SDK_PATH OR NOT EXISTS "${PICO_SDK_PATH}/external/pico_sdk_import.cmake")
+        message(FATAL_ERROR "Pass -DPICO_SDK_PATH=<T002 pinned Pico SDK>")
+    endif()
+    if(NOT PICO_BOARD STREQUAL "yd_rp2040_4mb")
+        message(FATAL_ERROR "Use -DPICO_BOARD=yd_rp2040_4mb with the T002 board header directory")
+    endif()
+    if(NOT PICO_TINYUSB_PATH)
+        message(FATAL_ERROR "Pass -DPICO_TINYUSB_PATH=<disposable pinned T023 TinyUSB overlay>")
+    endif()
+    get_filename_component(overlay "${PICO_TINYUSB_PATH}" REALPATH)
+    get_filename_component(stock "${PICO_SDK_PATH}/lib/tinyusb" REALPATH)
+    if(overlay STREQUAL stock)
+        message(FATAL_ERROR "Restoration requires the exact private T023 overlay, not stock TinyUSB")
+    endif()
+    get_filename_component(usbd "${overlay}/src/device/usbd.c" REALPATH)
+    string(FIND "${usbd}" "${overlay}/" inside)
+    if(NOT inside EQUAL 0)
+        message(FATAL_ERROR "usbd.c escaped the private T023 overlay")
+    endif()
+    mm2_require_sha("${usbd}"
+        830410d8efc4194b677b7da5dc800846f34614690df2a6a59bf19e8481c45917)
+    set(PICO_TINYUSB_PATH "${overlay}" CACHE PATH "Exact private T023 TinyUSB root" FORCE)
+    include("${PICO_SDK_PATH}/external/pico_sdk_import.cmake")
+    project(minimidi_reentry_restore LANGUAGES C CXX ASM)
+    pico_sdk_init()
+    if(NOT PICO_PLATFORM STREQUAL "rp2040")
+        message(FATAL_ERROR "The Reentry 2 native profile requires RP2040")
+    endif()
+    set(MM2_USB_VID 0xCAFE CACHE INTERNAL "Private Reentry restoration lab VID")
+    set(MM2_USB_PID 0x4009 CACHE INTERNAL "Private Reentry restoration lab PID")
+    set(MM2_USB_BCD_DEVICE 0x0202)
+    set(MM2_USB_PRODUCT "MiniMIDI V2 Reentry YD r2v2")
+else()
+    project(minimidi_reentry_restore LANGUAGES C)
+    enable_testing()
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    mm2_require_sha("${MM2_CONTRACTS_DIR}/mm2_diag_fake.h"
+        670d98a98c3e1abce29545caa2be4aeda9aaeb1e7a88bbc5337e75787e321e2f)
+    mm2_require_sha("${MM2_CONTRACTS_DIR}/oracle.json"
+        d6916e08968164f248729c9ce1c3419f7f8b0d7d861779127de4826b26f95599)
+endif()
+
+foreach(peer IN ITEMS midi_router session usb_device/reentry2)
+    add_subdirectory("${MM2_FIRMWARE}/modules/${peer}" "${CMAKE_CURRENT_BINARY_DIR}/${peer}")
+endforeach()
+
+add_executable(mm2_reentry_restore assembly.c)
+target_compile_features(mm2_reentry_restore PRIVATE c_std_11)
+target_include_directories(mm2_reentry_restore PRIVATE "${MM2_CONTRACTS_DIR}")
+target_link_libraries(mm2_reentry_restore PRIVATE mm2_usb_device mm1_midi_router mm1_session)
+if(MM2_NATIVE)
+    target_sources(mm2_reentry_restore PRIVATE yd_main.c)
+    target_link_libraries(mm2_reentry_restore PRIVATE pico_stdlib)
+    pico_enable_stdio_usb(mm2_reentry_restore 0)
+    pico_enable_stdio_uart(mm2_reentry_restore 0)
+    pico_add_extra_outputs(mm2_reentry_restore)
+else()
+    set(oracle "${MM2_CONTRACTS_DIR}/oracle.json")
+    set(header "${CMAKE_CURRENT_BINARY_DIR}/oracle.h")
+    add_custom_command(OUTPUT "${header}"
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/oracle_header.py" "${oracle}" "${header}"
+        DEPENDS "${oracle}" "${CMAKE_CURRENT_LIST_DIR}/oracle_header.py"
+        VERBATIM)
+    add_custom_target(mm2_restore_oracle DEPENDS "${header}")
+    add_dependencies(mm2_reentry_restore mm2_restore_oracle)
+    target_sources(mm2_reentry_restore PRIVATE host_main.c)
+    target_include_directories(mm2_reentry_restore PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+    set_target_properties(mm2_reentry_restore PROPERTIES C_EXTENSIONS OFF)
+    foreach(mode IN ITEMS coalesced split seeded live-fault no-reset queued-only mount-early parser)
+        add_test(NAME "mm2_${mode}" COMMAND mm2_reentry_restore "${mode}")
+    endforeach()
+    # Host-only explicit rejection of a FAIL/lost binding as J4. Baseline
+    # controller, tested trace and comparator come from unchanged T029 files.
+    add_executable(mm2_restore_fail_j4 assembly.c fail_j4.c)
+    add_dependencies(mm2_restore_fail_j4 mm2_restore_oracle)
+    target_compile_features(mm2_restore_fail_j4 PRIVATE c_std_11)
+    target_include_directories(mm2_restore_fail_j4 PRIVATE
+        "${MM2_CONTRACTS_DIR}" "${CMAKE_CURRENT_BINARY_DIR}")
+    target_link_libraries(mm2_restore_fail_j4 PRIVATE mm2_usb_device mm1_midi_router mm1_session)
+    set_target_properties(mm2_restore_fail_j4 PROPERTIES C_EXTENSIONS OFF)
+    add_test(NAME mm2_fail_is_not_j4 COMMAND mm2_restore_fail_j4)
+endif()

@@ -1,0 +1,86 @@
+{
+  "task": "T059",
+  "scope": "Private inert observer; offline host and object/ELF only. No permit, audio, flash/bench, or release.",
+  "sdk_commit": "a1438dff1d38bd9c65dbd693f0e5db4b9ae91779",
+  "tinyusb_commit": "86ad6e56c1700e85f1c5678607a762cfe3aa2f47",
+  "stock_provenance": {
+    "path": "builder/T056-pinned-tinyusb-ep0-excerpts.md",
+    "sha256": "5da69265a1139cf6e36e98107349988952fdd0e61b36f7fded6594969a0b457c"
+  },
+  "files": [
+    {
+      "source": "firmware/modules/usb_device/ep0obs_CMakeLists.txt",
+      "scratch": "CMakeLists.txt",
+      "sha256": "fe1c1f01cbec6809b74e6edd5ada9ef53aed8a266cfd92ebc1361c02f936b531"
+    },
+    {
+      "source": "firmware/modules/usb_device/ep0obs_tusb_config.h",
+      "scratch": "tusb_config.h",
+      "sha256": "8d60f50d81c9c8d68128a3ce84d2fe9c68edfae48032a2cf3c8bea77e90824fe"
+    },
+    {
+      "source": "firmware/modules/usb_device/ep0obs_main.c",
+      "scratch": "ep0obs_main.c",
+      "sha256": "f3aa4e217ad87619189a679c8889600998f35a6debcb9ea6f482e429d9a62e47"
+    },
+    {
+      "source": "firmware/modules/usb_device/ep0obs_native.c",
+      "scratch": "ep0obs_native.c",
+      "sha256": "06eca4c6b899b372f3a43042792a2b40fa48afbc634ca6f3542382eebe8cd919"
+    },
+    {
+      "source": "firmware/modules/usb_device/ep0obs_native.h",
+      "scratch": "ep0obs_native.h",
+      "sha256": "3d6ecb24dc4dc0f8df0f45da4e3332a80634435a53b95ee2db42edf6efda771a"
+    },
+    {
+      "source": "firmware/modules/usb_device/ep0obs_trace.c",
+      "scratch": "ep0obs_trace.c",
+      "sha256": "d865cd25d4cd1294a3a2295479ea2713ca22df594e2f3be418b20d0129e96b55"
+    },
+    {
+      "source": "firmware/modules/usb_device/ep0obs_trace.h",
+      "scratch": "ep0obs_trace.h",
+      "sha256": "28413763f6c159793c97c8f321c5b70176c4b4da3855fb0484846ec85bc04434"
+    },
+    {
+      "source": "firmware/modules/usb_device/ep0obs_test.c",
+      "scratch": "ep0obs_test.c",
+      "sha256": "fd7b1e700ee84164ad5a35088e3c3d34f7923978d3e98d2608ae1e22a38a9051"
+    },
+    {
+      "source": "firmware/modules/usb_device/ep0obs_tinyusb.patch",
+      "scratch": "ep0obs_tinyusb.patch",
+      "sha256": "9078c3eac903963ff41f1db8964c0cb1f883b5bfd0928b9571577ebc75c9f047"
+    }
+  ],
+  "pristine_tinyusb_inputs": [
+    {
+      "path": "src/device/usbd_control.c",
+      "git_blob": "c9700fd9dbd379d43e8a7b3e870aa9338d6b7932",
+      "base_sha256": "f22f7a5b833670e2736dbdbffc00d7cd081b934d54e191aafd25375ee2427ee3"
+    },
+    {
+      "path": "src/device/dcd.h",
+      "git_blob": "789552d47a3ec5acc503cde35c4095637de388c2",
+      "base_sha256": "6c1e262648c70347ce37bf086ac48fc428560464162217b808065ddaec5104a1"
+    },
+    {
+      "path": "src/device/usbd.c",
+      "git_blob": "2a6081673caf48c095119b57558e9924c2e9a255",
+      "base_sha256": "f15a6da11eca127b792bd04d3270e6ea3901b0a29c24f462d5687d63da1df6cb"
+    },
+    {
+      "path": "src/portable/raspberrypi/rp2040/dcd_rp2040.c",
+      "git_blob": "af08b549dcc50d6fe96f0b754ccf74cd0be7280d",
+      "base_sha256": "05910abe0b71c9c16894c797e4808ffc684ca17fc070524b83555f8449b720d0"
+    },
+    {
+      "path": "src/portable/raspberrypi/rp2040/rp2040_usb.c",
+      "git_blob": "43f48da3968c0ce18b454df053d41dae988ff070",
+      "base_sha256": "99d3c85cfacff165dd952d192023416e6f763658d7c52d75fb8b77243e673c3b"
+    }
+  ],
+  "derivative_hashes": "Independent private archive/plain git apply receipt to be supplied by Builder; stop on mismatch or any offset/fuzz.",
+  "supersedes_sha256": "e24f23608d5ea0509f6cae13ffd0c1cd43a64a9b38510af48199f078310eb6b2"
+}

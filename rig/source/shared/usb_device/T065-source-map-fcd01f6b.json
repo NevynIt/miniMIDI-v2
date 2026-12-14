@@ -1,0 +1,128 @@
+{
+  "task": "T065",
+  "scope": "Private inert YD build input only; no wire readout, permit, Audio/AS, staging/bench.",
+  "t063_plan": {
+    "ref": "usb_device/T063-inert-native-plan.md",
+    "sha256": "e65084241d47eaafb28858ef80691ebe1542c8073b8fea872107f588e301184c"
+  },
+  "t059_baseline": {
+    "map": "usb_device/T059-source-map-3990463f.json",
+    "sha256": "3990463fc90af5e3ea813607d24877523979e91fa88ce59bf24b100430649bef",
+    "receipt": "builder/T059-3990463f-offline.md",
+    "receipt_sha256": "87973450a79d560cedaeeb407588c40fa7e056dc6bc513119bbbcb259b061665"
+  },
+  "sdk_commit": "a1438dff1d38bd9c65dbd693f0e5db4b9ae91779",
+  "board": {
+    "name": "yd_rp2040_4mb",
+    "header": "yd_rp2040_4mb.h",
+    "header_sha256": "1b5ef41055c8585d2f1a4328ba7d8fe1d80fe31ad4d56f2f80dfa6dd8fac33c5",
+    "flash_origin": "0x10000000",
+    "flash_bytes": "0x00400000",
+    "boot2_reference_sha256": "7299078ca15ddbe106b0efe5df43e3eede6e4fcbca0264c0792b9267bb5bca15"
+  },
+  "files": [
+    {
+      "source": "firmware/modules/usb_device/ep0obs_tusb_config.h",
+      "scratch": "tusb_config.h",
+      "sha256": "8d60f50d81c9c8d68128a3ce84d2fe9c68edfae48032a2cf3c8bea77e90824fe",
+      "origin": "exact T059 3990463f"
+    },
+    {
+      "source": "firmware/modules/usb_device/ep0obs_native.c",
+      "scratch": "ep0obs_native.c",
+      "sha256": "06eca4c6b899b372f3a43042792a2b40fa48afbc634ca6f3542382eebe8cd919",
+      "origin": "exact T059 3990463f"
+    },
+    {
+      "source": "firmware/modules/usb_device/ep0obs_native.h",
+      "scratch": "ep0obs_native.h",
+      "sha256": "3d6ecb24dc4dc0f8df0f45da4e3332a80634435a53b95ee2db42edf6efda771a",
+      "origin": "exact T059 3990463f"
+    },
+    {
+      "source": "firmware/modules/usb_device/ep0obs_trace.c",
+      "scratch": "ep0obs_trace.c",
+      "sha256": "d865cd25d4cd1294a3a2295479ea2713ca22df594e2f3be418b20d0129e96b55",
+      "origin": "exact T059 3990463f"
+    },
+    {
+      "source": "firmware/modules/usb_device/ep0obs_trace.h",
+      "scratch": "ep0obs_trace.h",
+      "sha256": "28413763f6c159793c97c8f321c5b70176c4b4da3855fb0484846ec85bc04434",
+      "origin": "exact T059 3990463f"
+    },
+    {
+      "source": "firmware/modules/usb_device/ep0obs_test.c",
+      "scratch": "ep0obs_test.c",
+      "sha256": "fd7b1e700ee84164ad5a35088e3c3d34f7923978d3e98d2608ae1e22a38a9051",
+      "origin": "exact T059 3990463f"
+    },
+    {
+      "source": "firmware/modules/usb_device/ep0obs_tinyusb.patch",
+      "scratch": "ep0obs_tinyusb.patch",
+      "sha256": "9078c3eac903963ff41f1db8964c0cb1f883b5bfd0928b9571577ebc75c9f047",
+      "origin": "exact T059 3990463f"
+    },
+    {
+      "source": "firmware/modules/usb_device/ep0yd_main.c",
+      "scratch": "ep0yd_main.c",
+      "sha256": "c6cb5072732ea06a3338a8290b405cc053645ab96a3ce9ddeca590b2f8bc71f6",
+      "origin": "new T065"
+    },
+    {
+      "source": "firmware/modules/usb_device/ep0yd_CMakeLists.txt",
+      "scratch": "CMakeLists.txt",
+      "sha256": "74927e0ac571d50b062e9046195a9107b3e4d87c88b8e78e467191533e56d7c1",
+      "origin": "new T065"
+    }
+  ],
+  "overlay": {
+    "share_patch": "usb_device/T059-tinyusb-9078c3ea.patch",
+    "sha256": "9078c3eac903963ff41f1db8964c0cb1f883b5bfd0928b9571577ebc75c9f047",
+    "files": [
+      {
+        "path": "src/device/usbd_control.c",
+        "git_blob": "c9700fd9dbd379d43e8a7b3e870aa9338d6b7932",
+        "base_sha256": "f22f7a5b833670e2736dbdbffc00d7cd081b934d54e191aafd25375ee2427ee3",
+        "derived_sha256": "365500f8f563ca756ba090035c8b44ff2cc6d236e12cdfdbccf00006e60a1331"
+      },
+      {
+        "path": "src/device/dcd.h",
+        "git_blob": "789552d47a3ec5acc503cde35c4095637de388c2",
+        "base_sha256": "6c1e262648c70347ce37bf086ac48fc428560464162217b808065ddaec5104a1",
+        "derived_sha256": "9169fae9ea21b077e7105754b47469cd47b54a90326af86599f4c3a3d2d12ca1"
+      },
+      {
+        "path": "src/device/usbd.c",
+        "git_blob": "2a6081673caf48c095119b57558e9924c2e9a255",
+        "base_sha256": "f15a6da11eca127b792bd04d3270e6ea3901b0a29c24f462d5687d63da1df6cb",
+        "derived_sha256": "7970686df413b3af14ebaff7135ec3748449bece11a10960ed0e19de85f5c7bb"
+      },
+      {
+        "path": "src/portable/raspberrypi/rp2040/dcd_rp2040.c",
+        "git_blob": "af08b549dcc50d6fe96f0b754ccf74cd0be7280d",
+        "base_sha256": "05910abe0b71c9c16894c797e4808ffc684ca17fc070524b83555f8449b720d0",
+        "derived_sha256": "f35aaf90d5ca49bd3b3e0beb98e8617be8826ef2c02381a0019623cd61456e05"
+      },
+      {
+        "path": "src/portable/raspberrypi/rp2040/rp2040_usb.c",
+        "git_blob": "43f48da3968c0ce18b454df053d41dae988ff070",
+        "base_sha256": "99d3c85cfacff165dd952d192023416e6f763658d7c52d75fb8b77243e673c3b",
+        "derived_sha256": "d4bcd321f6861bfded49d4395b31d7858821fff561d83d9f2e9aab025e3385d3"
+      }
+    ]
+  },
+  "expected": {
+    "device_hex": "1201000200000040fecaf940020000010201",
+    "configuration_hex": "090222000101008032090400000103000000092111010001224d000705820308000a",
+    "product": "MiniMIDI V2 EP0 Observe YD v1",
+    "serial": "SDK unique board ID, 16 hex digits (expected board 5044187858B16B0C; not verified on this image)",
+    "stimulus_setup_hex": "405e4f5300020000",
+    "native_link_target": "ep0yd_link",
+    "cookie_symbol": "ep0obs_yd_boot_cookie",
+    "observation_symbol": "observation",
+    "cookie_limit": "Require ROSC STATUS ENABLED|STABLE sampled before and after bounded window. 64 unequal pair bits, maximum 1024 pairs / 2048 volatile samples; nonzero with 16..48 ones and nonidentical halves, no USB init on reject."
+  },
+  "tinyusb_commit": "86ad6e56c1700e85f1c5678607a762cfe3aa2f47",
+  "supersedes_sha256": "eab70f473215f1e4abffc88be76e0fb26d9697a6ef7ac103afb41235db9ef29a"
+}

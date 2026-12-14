@@ -1,0 +1,22 @@
+{
+  "planPurpose": "T131 Boot1 b1v1 identity plan; review-only, not bench authorization",
+  "port": "3-1",
+  "bus": 3,
+  "vid": "cafe",
+  "pid": "4009",
+  "serial": "5044187858B16B0C",
+  "manufacturer": "miniMIDI",
+  "product": "MiniMIDI V2 Boot1 YD b1v1",
+  "bcdDevice": "0501",
+  "config": 1,
+  "descriptorSha256": "0e7544d42699d953c2e530637647f43946457f7086b7a7675e9efa8ab52e2e98",
+  "candidate": {
+    "build": "T107-8b9af75807a4 canonical Boot1 b1v1 ELF; T108 exact private UF2",
+    "elfSha256": "b5349a658e532de966fff9d4936d9d35e5f4b35c0caea23922f906d8d94259a5",
+    "uf2Sha256": "2a4996f3c997af57d5485986202a66bffb09870ae4cfc55bb17e6a1a40d106f8",
+    "manifestSha256": "979caed6a462c7d119ed30a758687b9c663aee307ae94a680b6301bcee10e2f0"
+  },
+  "transitionTimeoutUs": 30000000,
+  "freshTimeoutUs": 30000000,
+  "responseTimeoutUs": 2000000
+}

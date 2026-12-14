@@ -1,0 +1,155 @@
+--- a/src/device/usbd.c
++++ b/src/device/usbd.c
+@@ -26,4 +26,5 @@
+ 
+ #include "tusb_option.h"
++#include "pcm1_native_hooks.h"
+ 
+ #if CFG_TUD_ENABLED
+@@ -355,7 +356,11 @@
+ 
+ TU_ATTR_ALWAYS_INLINE static inline bool queue_event(dcd_event_t const * event, bool in_isr) {
+-  TU_ASSERT(osal_queue_send(_usbd_q, event, in_isr));
++  bool const sent = osal_queue_send(_usbd_q, event, in_isr);
++  if (event->event_id == DCD_EVENT_XFER_COMPLETE && event->xfer_complete.ep_addr == PCM1_TRACE_EP) {
++    p1_native_queue(sent, event->xfer_complete.result == XFER_RESULT_SUCCESS, event->xfer_complete.len);
++  }
++  TU_ASSERT(sent);
+   tud_event_hook_cb(event->rhport, event->event_id, in_isr);
+   return true;
+ }
+ 
+@@ -600,6 +605,7 @@
+       case DCD_EVENT_BUS_RESET:
+         TU_LOG_USBD(": %s Speed\r\n", tu_str_speed[event.bus_reset.speed]);
+         usbd_reset(event.rhport);
+         _usbd_dev.speed = event.bus_reset.speed;
++        p1_native_bus_reset();
+         break;
+ 
+@@ -640,24 +646,30 @@
+       case DCD_EVENT_XFER_COMPLETE: {
+         // Invoke the class callback associated with the endpoint address
+         uint8_t const ep_addr = event.xfer_complete.ep_addr;
+         uint8_t const epnum = tu_edpt_number(ep_addr);
+         uint8_t const ep_dir = tu_edpt_dir(ep_addr);
++        bool const p1_xfer = ep_addr == PCM1_TRACE_EP;
++        bool const dispatch = !p1_xfer || p1_native_consume_begin(
++            event.xfer_complete.result == XFER_RESULT_SUCCESS, event.xfer_complete.len);
++        bool dispatched_ok = true;
+ 
+         TU_LOG_USBD("on EP %02X with %u bytes\r\n", ep_addr, (unsigned int) event.xfer_complete.len);
+ 
+         _usbd_dev.ep_status[epnum][ep_dir].busy = 0;
+         _usbd_dev.ep_status[epnum][ep_dir].claimed = 0;
+ 
+         if (0 == epnum) {
+           usbd_control_xfer_cb(event.rhport, ep_addr, (xfer_result_t) event.xfer_complete.result,
+                                event.xfer_complete.len);
+-        } else {
++        } else if (dispatch) {
+           usbd_class_driver_t const* driver = get_driver(_usbd_dev.ep2drv[epnum][ep_dir]);
+           TU_ASSERT(driver,);
+ 
+           TU_LOG_USBD("  %s xfer callback\r\n", driver->name);
+-          driver->xfer_cb(event.rhport, ep_addr, (xfer_result_t) event.xfer_complete.result, event.xfer_complete.len);
++          dispatched_ok = driver->xfer_cb(event.rhport, ep_addr,
++              (xfer_result_t) event.xfer_complete.result, event.xfer_complete.len);
+         }
++        if (p1_xfer) p1_native_consume_end(dispatched_ok);
+         break;
+       }
+ 
+@@ -881,8 +893,19 @@
+       usbd_class_driver_t const * driver = get_driver(_usbd_dev.itf2drv[itf]);
+       TU_VERIFY(driver);
+ 
++      if (itf <= PCM1_TRACE_AS && p_request->bmRequestType_bit.type == TUSB_REQ_TYPE_STANDARD &&
++          p_request->bRequest == TUSB_REQ_SET_INTERFACE) {
++        unsigned const action = p1_native_set_prepare(p_request->bmRequestType,
++            p_request->wValue, p_request->wIndex, p_request->wLength);
++        if (action == PCM1_TRACE_ACK) return tud_control_status(rhport, p_request);
++        if (action != PCM1_TRACE_CLASS) return false;
++        bool const ok = invoke_class_control(rhport, driver, p_request);
++        p1_native_set_finished(ok);
++        return ok;
++      }
++
+       // all requests to Interface (STD or Class) is forwarded to class driver.
+       // notable requests are: GET HID REPORT DESCRIPTOR, SET_INTERFACE, GET_INTERFACE
+       if ( !invoke_class_control(rhport, driver, p_request) ) {
+         // For GET_INTERFACE and SET_INTERFACE, it is mandatory to respond even if the class
+         // driver doesn't use alternate settings or implement this
+--- a/src/portable/raspberrypi/rp2040/dcd_rp2040.c
++++ b/src/portable/raspberrypi/rp2040/dcd_rp2040.c
+@@ -26,4 +26,5 @@
+ 
+ #include "tusb_option.h"
++#include "pcm1_native_hooks.h"
+ 
+ #if CFG_TUD_ENABLED && (CFG_TUSB_MCU == OPT_MCU_RP2040) && !CFG_TUD_RPI_PIO_USB
+@@ -153,21 +154,25 @@
+   pico_trace("buf_status = 0x%08lx\r\n", remaining_buffers);
+   uint bit = 1u;
+   for (uint8_t i = 0; remaining_buffers && i < USB_MAX_ENDPOINTS * 2; i++) {
+     if (remaining_buffers & bit) {
++      bool const trace = i == 2u * tu_edpt_number(PCM1_TRACE_EP);
++      if (trace) p1_native_irq_begin();
+       // clear this in advance
+       usb_hw_clear->buf_status = bit;
+ 
+       // IN transfer for even i, OUT transfer for odd i
+       struct hw_endpoint* ep = hw_endpoint_get_by_num(i >> 1u, (i & 1u) ? TUSB_DIR_OUT : TUSB_DIR_IN);
+ 
+       // Continue xfer
+       bool done = hw_endpoint_xfer_continue(ep);
+       if (done) {
+         // Notify
+         dcd_event_xfer_complete(0, ep->ep_addr, ep->xferred_len, XFER_RESULT_SUCCESS, true);
+         hw_endpoint_reset_transfer(ep);
+-      }
++      } else if (trace) {
++        p1_native_irq_incomplete();
++      }
+       remaining_buffers &= ~bit;
+     }
+     bit <<= 1u;
+   }
+@@ -514,7 +519,18 @@
+ 
+ bool dcd_edpt_xfer(__unused uint8_t rhport, uint8_t ep_addr, uint8_t* buffer, uint16_t total_bytes) {
+   assert(rhport == 0);
++  if (ep_addr == PCM1_TRACE_EP) {
++    struct hw_endpoint* ep = hw_endpoint_get_by_addr(ep_addr);
++    uint32_t const irq_key = p1_native_guard_begin();
++    bool ok = p1_native_submit(total_bytes, ep->wMaxPacketSize, ep->active);
++    if (ok) {
++      hw_endpoint_xfer(ep_addr, buffer, total_bytes);
++      ok = p1_native_publish_ok();
++    }
++    p1_native_guard_end(irq_key);
++    return ok;
++  }
+   hw_endpoint_xfer(ep_addr, buffer, total_bytes);
+   return true;
+ }
+ 
+--- a/src/portable/raspberrypi/rp2040/rp2040_usb.c
++++ b/src/portable/raspberrypi/rp2040/rp2040_usb.c
+@@ -27,3 +27,4 @@
+ 
+ #include "tusb_option.h"
++#include "pcm1_native_hooks.h"
+ 
+@@ -187,6 +188,11 @@
+   TU_LOG(3, "  Prepare BufCtrl: [0] = 0x%04x  [1] = 0x%04x\r\n", tu_u32_low16(buf_ctrl), tu_u32_high16(buf_ctrl));
+ 
+   // Finally, write to buffer_control which will trigger the transfer
+   // the next time the controller polls this dpram address
+   _hw_endpoint_buffer_control_set_value32(ep, buf_ctrl);
++  if (!is_host && ep->ep_addr == PCM1_TRACE_EP) {
++    uint16_t const first = (uint16_t)ep->hw_data_buf[0] |
++                          (uint16_t)((uint16_t)ep->hw_data_buf[1] << 8);
++    p1_native_bank_published(ep_ctrl, buf_ctrl, first);
++  }
+ }

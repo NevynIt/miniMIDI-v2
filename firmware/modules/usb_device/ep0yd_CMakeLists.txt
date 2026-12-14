@@ -1,0 +1,40 @@
+cmake_minimum_required(VERSION 3.13)
+if(NOT "${PICO_BOARD}" STREQUAL "yd_rp2040_4mb")
+    message(FATAL_ERROR "Use the pinned T002 YD 4 MiB board, not the generic Pico profile")
+endif()
+if(NOT IS_DIRECTORY "${PICO_SDK_PATH}" OR NOT IS_ABSOLUTE "${PICO_TINYUSB_PATH}")
+    message(FATAL_ERROR "Pass pinned PICO_SDK_PATH and an absolute private T059 overlay")
+endif()
+
+function(ep0yd_require_sha path digest)
+    if(NOT EXISTS "${path}")
+        message(FATAL_ERROR "Missing pinned input: ${path}")
+    endif()
+    file(SHA256 "${path}" actual)
+    if(NOT "${actual}" STREQUAL "${digest}")
+        message(FATAL_ERROR "Wrong pinned input bytes: ${path}")
+    endif()
+endfunction()
+ep0yd_require_sha("${PICO_BOARD_HEADER_DIRS}/yd_rp2040_4mb.h"
+    1b5ef41055c8585d2f1a4328ba7d8fe1d80fe31ad4d56f2f80dfa6dd8fac33c5)
+ep0yd_require_sha("${PICO_TINYUSB_PATH}/src/device/dcd.h"
+    9169fae9ea21b077e7105754b47469cd47b54a90326af86599f4c3a3d2d12ca1)
+ep0yd_require_sha("${PICO_TINYUSB_PATH}/src/device/usbd.c"
+    7970686df413b3af14ebaff7135ec3748449bece11a10960ed0e19de85f5c7bb)
+ep0yd_require_sha("${PICO_TINYUSB_PATH}/src/device/usbd_control.c"
+    365500f8f563ca756ba090035c8b44ff2cc6d236e12cdfdbccf00006e60a1331)
+ep0yd_require_sha("${PICO_TINYUSB_PATH}/src/portable/raspberrypi/rp2040/dcd_rp2040.c"
+    f35aaf90d5ca49bd3b3e0beb98e8617be8826ef2c02381a0019623cd61456e05)
+ep0yd_require_sha("${PICO_TINYUSB_PATH}/src/portable/raspberrypi/rp2040/rp2040_usb.c"
+    d4bcd321f6861bfded49d4395b31d7858821fff561d83d9f2e9aab025e3385d3)
+
+include("${PICO_SDK_PATH}/external/pico_sdk_import.cmake")
+project(ep0yd_link C CXX ASM)
+pico_sdk_init()
+add_executable(ep0yd_link ep0yd_main.c ep0obs_native.c ep0obs_trace.c)
+target_compile_features(ep0yd_link PRIVATE c_std_11)
+target_include_directories(ep0yd_link PRIVATE "${CMAKE_CURRENT_LIST_DIR}")
+target_link_libraries(ep0yd_link PRIVATE tinyusb_device pico_stdlib pico_unique_id)
+pico_enable_stdio_usb(ep0yd_link 0)
+pico_enable_stdio_uart(ep0yd_link 0)
+# Deliberately no pico_add_extra_outputs: link/inspection only.

@@ -1,0 +1,152 @@
+{
+  "task": "T084",
+  "scope": "Private p1d2 source-only boot witness, no package, staging, host/target, or wire responder.",
+  "parent": {
+    "map": "usb_device/T080-source-map-3a3cd465.json",
+    "sha256": "3a3cd465d3db8538370791c33284624a93fe5484163201e2a349e562c4de76a8",
+    "elf_sha256": "fae194465691ff41d63dd81d059d18547302bf7577c806361e91d17f96c08c68",
+    "receipt": "builder/T081-3a3cd465/README.md"
+  },
+  "sampler": {
+    "map": "usb_device/T065-source-map-fcd01f6b.json",
+    "sha256": "fcd01f6b79c587171ebbeeca4b5bdac63218cfef9bf6574bca1e91d9968a127b",
+    "source_sha256": "c6cb5072732ea06a3338a8290b405cc053645ab96a3ce9ddeca590b2f8bc71f6",
+    "precedent": "T065/T066 offline qualification; T068 on the inert fixture only"
+  },
+  "delta": {
+    "path": "usb_device/T084-device-delta-74530c55.diff",
+    "sha256": "74530c55a37578585f122fd7e2da2e4e20c56efd3839cd4b3d48d1c5b2cb8406"
+  },
+  "sdk": "a1438dff1d38bd9c65dbd693f0e5db4b9ae91779",
+  "tinyusb": "86ad6e56c1700e85f1c5678607a762cfe3aa2f47",
+  "board": {
+    "name": "yd_rp2040_4mb",
+    "header_sha256": "1b5ef41055c8585d2f1a4328ba7d8fe1d80fe31ad4d56f2f80dfa6dd8fac33c5",
+    "flash_bytes": "0x00400000"
+  },
+  "files": [
+    {
+      "source": "firmware/modules/usb_device/pcm1d_CMakeLists.txt",
+      "scratch": "firmware/modules/usb_device/pcm1d/CMakeLists.txt",
+      "sha256": "06b7117fc0d0421dabba654b6af272baee29d3fc15b0a8716a3fe04e3c62eb1e"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1d_backend_fake.c",
+      "scratch": "firmware/modules/usb_device/pcm1d/backend_fake.c",
+      "sha256": "0927670c0040f34712e8e5e891b0a07453818375c3c3f0c5d97989ec51666156"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1db_backend_tinyusb.c",
+      "scratch": "firmware/modules/usb_device/pcm1d/backend_tinyusb.c",
+      "sha256": "d14c7f7ff0bd7ea63ae4d50b6f3c04fd68aa1a72bf90035734d136db6dd9c2ad"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1d_core.c",
+      "scratch": "firmware/modules/usb_device/pcm1d/core.c",
+      "sha256": "5e7fcfa7a160b9db86e6407e617230f395ad29392a9c9f08463dd1ab5d32f2cf"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1d_core.h",
+      "scratch": "firmware/modules/usb_device/pcm1d/core.h",
+      "sha256": "a08fab121fdf502c97ebff1f5f7ac75b4b6a755429a668acde5c192f8b845bd8"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1d_main.c",
+      "scratch": "firmware/modules/usb_device/pcm1d/main.c",
+      "sha256": "79b4d4892871269332bdc2b0c03bd9a01272e69037585d926df5e3df2598ad60"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1d_native_clock.c",
+      "scratch": "firmware/modules/usb_device/pcm1d/native_clock.c",
+      "sha256": "b166e63e5c6cf7b3a6ebad6671bd3b50dd7afd8e3317069b55374e78cb81bdf3"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1d_native_hooks.h",
+      "scratch": "firmware/modules/usb_device/pcm1d/pcm1d_native_hooks.h",
+      "sha256": "aa78bfff49d8d93b55121190d129d7595f27a68e8e05df5fd984a23bd7eb41a7"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1d_pcm1_instance.h",
+      "scratch": "firmware/modules/usb_device/pcm1d/pcm1_instance.h",
+      "sha256": "0b1cbc5059ed1be8695b13f3f548643d1942bf594f0889e04de9e167880467f2"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1d_test.c",
+      "scratch": "firmware/modules/usb_device/pcm1d/test.c",
+      "sha256": "ce298bfbbffdd5a73408ac5744eacf22935dacb6748d342baf36b5b3d291d02b"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1d_tinyusb.patch",
+      "scratch": "firmware/modules/usb_device/pcm1d/tinyusb.patch",
+      "sha256": "000b5ab1ced3624a0ccf9acfe5e3dec53ca8ec74a810c4b86b927e14f9c6f3c3"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1d_tusb_config.h",
+      "scratch": "firmware/modules/usb_device/pcm1d/tusb_config.h",
+      "sha256": "7e4c100532c3811be9c713cbcae0da4fb78e9fe3b297b1e92eb5fb5ff6632dbc"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1db_wire.c",
+      "scratch": "firmware/modules/usb_device/pcm1d/wire.c",
+      "sha256": "03bdb58c69906f9748cb83bbcb2e552dd1b76040006bde0204b7e9dfd4d793de"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1d_withdraw.c",
+      "scratch": "firmware/modules/usb_device/pcm1d/withdraw.c",
+      "sha256": "5b4c20ff9fb245af35f4051907bd98e036f46dcb7d645bdd9c0879271467a364"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1d_withdraw.h",
+      "scratch": "firmware/modules/usb_device/pcm1d/withdraw.h",
+      "sha256": "986f2e15da3c0c1f7aa79445d1d90693b7a304f78237fdee9effa40a67b8247e"
+    }
+  ],
+  "contracts": [
+    {
+      "ref": "architect/T034-pcm1.h",
+      "scratch": "firmware/contracts/pcm1.h",
+      "sha256": "798ae940fe39f06cdad30f32e64b864a02a94736d9a941166db9b272bc4e87a0"
+    }
+  ],
+  "overlay": {
+    "ref": "usb_device/T080-tinyusb-000b5ab1.patch",
+    "sha256": "000b5ab1ced3624a0ccf9acfe5e3dec53ca8ec74a810c4b86b927e14f9c6f3c3",
+    "files": [
+      {
+        "path": "src/device/dcd.h",
+        "git_blob": "789552d47a3ec5acc503cde35c4095637de388c2",
+        "base_sha256": "6c1e262648c70347ce37bf086ac48fc428560464162217b808065ddaec5104a1"
+      },
+      {
+        "path": "src/device/usbd.c",
+        "git_blob": "2a6081673caf48c095119b57558e9924c2e9a255",
+        "base_sha256": "f15a6da11eca127b792bd04d3270e6ea3901b0a29c24f462d5687d63da1df6cb"
+      },
+      {
+        "path": "src/portable/raspberrypi/rp2040/dcd_rp2040.c",
+        "git_blob": "af08b549dcc50d6fe96f0b754ccf74cd0be7280d",
+        "base_sha256": "05910abe0b71c9c16894c797e4808ffc684ca17fc070524b83555f8449b720d0"
+      },
+      {
+        "path": "src/portable/raspberrypi/rp2040/rp2040_usb.c",
+        "git_blob": "43f48da3968c0ce18b454df053d41dae988ff070",
+        "base_sha256": "99d3c85cfacff165dd952d192023416e6f763658d7c52d75fb8b77243e673c3b"
+      },
+      {
+        "path": "src/class/audio/audio_device.c",
+        "git_blob": "8a130b7e2f20ac57fd632f3fadac05f1bb5e593f",
+        "base_sha256": "a60fd989258c22616512ca9c88d3f69610f96230760787f3f07eed02cfa8123f"
+      }
+    ],
+    "derived": "Separate fresh clean exact archive replay hash receipt required from assigned peer before any linked evidence."
+  },
+  "expected": {
+    "identity": "cafe:4009/0304 MiniMIDI V2 PCM IN YD p1d2",
+    "device_hex": "12010002ef020140feca0940040301020301",
+    "SRAM_symbol": "p1d2_boot_cookie",
+    "SRAM_bytes": 8,
+    "bounds": "T065 64 unequal-pair bits; max1024 pairs/2048 RO RANDOMBIT reads, both STATUS checks ENABLED|STABLE, 16..48 ones and distinct halves",
+    "initialization": "BSS zero; successful FC0/chip initialization first, one nonzero publication before owner/USB init, sampler failure omits USB init without retry; no other reader/writer",
+    "derived": "Independent exact offline requalification and new SRAM map required"
+  }
+}

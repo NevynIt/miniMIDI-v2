@@ -1,0 +1,17 @@
+usb_hotplug = "/dev/tinyrig/minimidi"
+base_image = "localhost/tinyrig-pico-bench:2.2.0"
+runtime = "/home/jill/.local/state/tinyrig/p-fc4d07a370f1013c/runtime/crun"
+keep_groups = true
+packages = ["alsa-utils", "tcpdump"]
+midi_sequencer = true
+
+[usb.target]
+path = "3-1"
+ids = ["*"]
+serial = true
+sound = true
+trace = true
+
+[usb.probe]
+path = "3-2"
+ids = ["2e8a:000c"]

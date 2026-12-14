@@ -1,0 +1,371 @@
+{
+  "task": "T054",
+  "objective": "O001",
+  "stem": "T054-907b644dc8dd",
+  "id": "907b644dc8dd3d06bc7ab9fee2060e1388b0b2301660b7f11193a991f17553d7",
+  "num": 42,
+  "sourceHead": "b7d049b7928736f2a582e05019bb034376b11d2d",
+  "baselineSourceSHA256": "5349e8089ef9e1e3d1cfe124e1734bffee5d979a8d772a58264aaa04e938e4ed",
+  "baselineElfSHA256": "c179c70dc0117e0e1a9dc7013e245ef3b2e03823277c1ed00a12555254eedfe4",
+  "baselineMapSHA256": "3c158817e9eda07edb4f815ae75b19b001381c78440ed387928a4c62b7bf7e48",
+  "deviceOwnerMapSHA256": "a46a51ddeb055dd9980e987c58afe8af3e070df1895410fa834b77d6faf7dc33",
+  "trafficReleaseSHA256": "297487434b3a7eb04b846f478d45cd0a6c3ec17939ae490d5eb1053af37e36a8",
+  "readinessReleaseSHA256": "f146d71e7864fad09d0c2d35b23f704313651015bc513c88ee1f743fe6614f04",
+  "readinessRefs": {
+    "testing/T044-checker.cjs": {
+      "sha": "233d5581aa60602229db26294accced6ea875b981a07fdb5061b22517831b2cc",
+      "bytes": 61400
+    },
+    "testing/T044-offline-receipt.txt": {
+      "sha": "d03e085c78df212ce13177a22f4fb66214843c9bf2538f6ece5b4b15af7cf7b0",
+      "bytes": 7078
+    },
+    "hardware_testing/t043-collect.py": {
+      "sha": "d125ceb4f7e6cd299f3da0194deb32f9d94fb58cb46cc5fdf92e51d1b303bb0a",
+      "bytes": 41110
+    },
+    "hardware_testing/t043-expanded-part-0": {
+      "sha": "dfb3b8cada9ffd362a2bb5517edc26015a45290b97f35bfa8051eff39fc89f49",
+      "bytes": 40000
+    },
+    "hardware_testing/t043-expanded-part-1": {
+      "sha": "cd4fd0adea8500f168e4bfcadfdaf0cc6d20abaef7ebfb36bb067f583bf15878",
+      "bytes": 33075
+    }
+  },
+  "readinessJoinedSHA256": "91a6d652418c41eb8a0dc8feaea8e54fe08d3f0c9ba1508b380605fba0e8b1e5",
+  "checksum": "integrator/T054-907b644dc8dd.sha256",
+  "parts": {
+    "contracts": {
+      "path": "integrator/T054-907b644dc8dd-contracts.json",
+      "sha256": "f3d44c034b6b3d19fa3f4fcb5e13fb60d4a800e05ada3dceb847e02278cdc638",
+      "bytes": 34843
+    },
+    "device": {
+      "path": "integrator/T054-907b644dc8dd-device.json",
+      "sha256": "c9923bf2f1724bb92250ca3aaaed957cd982702679e41373f44a5a993b3a4efa",
+      "bytes": 42762
+    },
+    "device-test": {
+      "path": "integrator/T054-907b644dc8dd-device-test.json",
+      "sha256": "8738a68ee8adaeb4ba07f0e8a10702bdd834bee43078eda89d63b0e928384cca",
+      "bytes": 22680
+    },
+    "peers": {
+      "path": "integrator/T054-907b644dc8dd-peers.json",
+      "sha256": "cf52640a1ccd87c54636794ef1f6b633389fdd60f5ac239b83cc9bc1303b9bdb",
+      "bytes": 25726
+    },
+    "provenance": {
+      "path": "integrator/T054-907b644dc8dd-provenance.json",
+      "sha256": "3cff84e804739f7ec33587ed7ad7d7552423c431275a35a01b11a7a0ee587df6",
+      "bytes": 49376
+    },
+    "readiness": {
+      "path": "integrator/T054-907b644dc8dd-readiness.json",
+      "sha256": "60b120b8e725117ffcd9bd57b4df89763a103bae9afc80e0b97a52a882f42279",
+      "bytes": 28258
+    },
+    "targets": {
+      "path": "integrator/T054-907b644dc8dd-targets.json",
+      "sha256": "10f2393d84a79e01acde640be2fff0cf13bea7b570870535d6321868722c2693",
+      "bytes": 45363
+    }
+  },
+  "entries": [
+    {
+      "kind": "frozen-share",
+      "source": "integrator/T025-5349e8089ef9-contracts.json :: firmware/contracts/T023-contract.md",
+      "scratch": "firmware/contracts/T023-contract.md",
+      "sha256": "85d4be1ff4dff7e0c150bb8c2cca1374270ceb39ab71c297807008c831e6e911",
+      "part": "contracts"
+    },
+    {
+      "kind": "frozen-share",
+      "source": "integrator/T025-5349e8089ef9-contracts.json :: firmware/contracts/T023-release.json",
+      "scratch": "firmware/contracts/T023-release.json",
+      "sha256": "297487434b3a7eb04b846f478d45cd0a6c3ec17939ae490d5eb1053af37e36a8",
+      "part": "contracts"
+    },
+    {
+      "kind": "frozen-share",
+      "source": "integrator/T025-5349e8089ef9-contracts.json :: firmware/contracts/T023-reset.patch",
+      "scratch": "firmware/contracts/T023-reset.patch",
+      "sha256": "775bd985023c6b66fe39e1715f964b8aa71da60e1bf46f44e3a75fb67d8b453f",
+      "part": "contracts"
+    },
+    {
+      "kind": "share",
+      "source": "integrator/T025-5349e8089ef9-filemap.json",
+      "scratch": "firmware/contracts/T029-baseline-filemap.json",
+      "sha256": "3c158817e9eda07edb4f815ae75b19b001381c78440ed387928a4c62b7bf7e48",
+      "part": "provenance"
+    },
+    {
+      "kind": "share",
+      "source": "architect/T042-J2-v1.json",
+      "scratch": "firmware/contracts/T042-J2-v1.json",
+      "sha256": "92f28eec3146117bf6b3bc668eab7d3943cf955cc6a3653fd7b1e9fd96dcd46c",
+      "part": "readiness"
+    },
+    {
+      "kind": "share",
+      "source": "architect/T042-J2-v1.md",
+      "scratch": "firmware/contracts/T042-J2-v1.md",
+      "sha256": "638ba5b6a0eb73806d4345362d829071d8de0e9e41b7a81084b978242122624a",
+      "part": "readiness"
+    },
+    {
+      "kind": "share",
+      "source": "architect/T042-release.json",
+      "scratch": "firmware/contracts/T042-release.json",
+      "sha256": "f146d71e7864fad09d0c2d35b23f704313651015bc513c88ee1f743fe6614f04",
+      "part": "readiness"
+    },
+    {
+      "kind": "share",
+      "source": "testing/T044-offline-receipt.txt",
+      "scratch": "firmware/contracts/T044-offline-receipt.txt",
+      "sha256": "d03e085c78df212ce13177a22f4fb66214843c9bf2538f6ece5b4b15af7cf7b0",
+      "part": "readiness"
+    },
+    {
+      "kind": "share",
+      "source": "architect/T050-boundary-note.md",
+      "scratch": "firmware/contracts/T050-boundary-note.md",
+      "sha256": "62a2772d0e47ad76a63b8495c4517f02e0f6f154c4f34dfcbfbe3e286ad2ee87",
+      "part": "readiness"
+    },
+    {
+      "kind": "share",
+      "source": "architect/T050-restore.md",
+      "scratch": "firmware/contracts/T050-restore.md",
+      "sha256": "c2f2461c33ff595c48f41bd09adbe5bee7c785de5cf597e4ef845284aee63986",
+      "part": "readiness"
+    },
+    {
+      "kind": "share",
+      "source": "usb_device/T053-device-48f8b2eb.patch",
+      "scratch": "firmware/contracts/T053-device.patch",
+      "sha256": "48f8b2ebb742ffc825d054e5bc48e1c89fde7cd3ff907884fe13c11a15cd3f0e",
+      "part": "provenance"
+    },
+    {
+      "kind": "share",
+      "source": "usb_device/T053-source-map-a46a51dd.json",
+      "scratch": "firmware/contracts/T053-source-map.json",
+      "sha256": "a46a51ddeb055dd9980e987c58afe8af3e070df1895410fa834b77d6faf7dc33",
+      "part": "provenance"
+    },
+    {
+      "kind": "frozen-share",
+      "source": "integrator/T025-5349e8089ef9-contracts.json :: firmware/contracts/mm2_diag.h",
+      "scratch": "firmware/contracts/mm2_diag.h",
+      "sha256": "9e72ac16b02d086a2f1f03bf10d42d1fea92278fa12894fd0f7883856363deec",
+      "part": "contracts"
+    },
+    {
+      "kind": "frozen-share",
+      "source": "integrator/T025-5349e8089ef9-contracts.json :: firmware/contracts/mm2_diag_fake.h",
+      "scratch": "firmware/contracts/mm2_diag_fake.h",
+      "sha256": "670d98a98c3e1abce29545caa2be4aeda9aaeb1e7a88bbc5337e75787e321e2f",
+      "part": "contracts"
+    },
+    {
+      "kind": "frozen-share",
+      "source": "integrator/T025-5349e8089ef9-contracts.json :: firmware/contracts/oracle.json",
+      "scratch": "firmware/contracts/oracle.json",
+      "sha256": "d6916e08968164f248729c9ce1c3419f7f8b0d7d861779127de4826b26f95599",
+      "part": "contracts"
+    },
+    {
+      "kind": "frozen-share",
+      "source": "integrator/T025-5349e8089ef9-contracts.json :: firmware/contracts/slice1.h",
+      "scratch": "firmware/contracts/slice1.h",
+      "sha256": "348ff6adc16980efd93bbdc6063368b80463e6ef25ded06c30456b1565eea508",
+      "part": "contracts"
+    },
+    {
+      "kind": "frozen-share",
+      "source": "integrator/T025-5349e8089ef9-peers.json :: firmware/modules/midi_router/CMakeLists.txt",
+      "scratch": "firmware/modules/midi_router/CMakeLists.txt",
+      "sha256": "e3e84c5cd867d58a7780adcf211f8bda9293b1918e60f727095ad8ed764f1075",
+      "part": "peers"
+    },
+    {
+      "kind": "frozen-share",
+      "source": "integrator/T025-5349e8089ef9-peers.json :: firmware/modules/midi_router/mm1_router.c",
+      "scratch": "firmware/modules/midi_router/mm1_router.c",
+      "sha256": "bb0435ffb6cd8dd84f7a8e64ff4374756881c4cc2f90221fa71d5bfd4c73ead0",
+      "part": "peers"
+    },
+    {
+      "kind": "frozen-share",
+      "source": "integrator/T025-5349e8089ef9-peers.json :: firmware/modules/midi_router/mm1_router_instance.h",
+      "scratch": "firmware/modules/midi_router/mm1_router_instance.h",
+      "sha256": "2f318cbed8e2bcf0274fe13e79fd61dddafaf63015b0ffeee55a4cd5c36409b4",
+      "part": "peers"
+    },
+    {
+      "kind": "frozen-share",
+      "source": "integrator/T025-5349e8089ef9-peers.json :: firmware/modules/midi_router/test_mm1_router.c",
+      "scratch": "firmware/modules/midi_router/test_mm1_router.c",
+      "sha256": "af4fc046fa00e9e99c9e1e5aa1f33cdbc38a8923feaef3bcb0012a3f168d8b25",
+      "part": "peers"
+    },
+    {
+      "kind": "frozen-share",
+      "source": "integrator/T025-5349e8089ef9-peers.json :: firmware/modules/session/CMakeLists.txt",
+      "scratch": "firmware/modules/session/CMakeLists.txt",
+      "sha256": "dd79e765f1b2a8a6405562a8f95e3be7a571a628d6f808786ed21476486199a5",
+      "part": "peers"
+    },
+    {
+      "kind": "frozen-share",
+      "source": "integrator/T025-5349e8089ef9-peers.json :: firmware/modules/session/mm1_session.c",
+      "scratch": "firmware/modules/session/mm1_session.c",
+      "sha256": "3c6b6608d3b00b46833dede124f05c5f5b271bad84032e0f81b58da1cfc95f48",
+      "part": "peers"
+    },
+    {
+      "kind": "frozen-share",
+      "source": "integrator/T025-5349e8089ef9-peers.json :: firmware/modules/session/mm1_session_instance.h",
+      "scratch": "firmware/modules/session/mm1_session_instance.h",
+      "sha256": "46933a527b7edda3fff42a988b7ce4a005212717abbc1486d96491d34d5b0f78",
+      "part": "peers"
+    },
+    {
+      "kind": "frozen-share",
+      "source": "integrator/T025-5349e8089ef9-peers.json :: firmware/modules/session/test_mm1_session.c",
+      "scratch": "firmware/modules/session/test_mm1_session.c",
+      "sha256": "5afe3fc07ca8dfb4caf2de2a451f01412d85b2140fd127df3137ec13a61af4c9",
+      "part": "peers"
+    },
+    {
+      "kind": "frozen-share",
+      "source": "integrator/T025-5349e8089ef9-device.json :: firmware/modules/usb_device/reentry2/CMakeLists.txt",
+      "scratch": "firmware/modules/usb_device/reentry2/CMakeLists.txt",
+      "sha256": "5e73b506257926d114b9f9e2e3e24d6a239af91e2fb3727716c6f844774a3108",
+      "part": "device"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/modules/usb_device/r2restore_backend_fake.c",
+      "scratch": "firmware/modules/usb_device/reentry2/backend_fake.c",
+      "sha256": "3cb6e0d487ccc89a06ae31e5d9db39ab915595ae2987cf965558ad0e410398f6",
+      "part": "device"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/modules/usb_device/r2restore_backend_tinyusb.c",
+      "scratch": "firmware/modules/usb_device/reentry2/backend_tinyusb.c",
+      "sha256": "f0f057148117580fba1ab809a3c1276a49e2ed63f0082073a462df59cbf0bb17",
+      "part": "device"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/modules/usb_device/r2restore_device.c",
+      "scratch": "firmware/modules/usb_device/reentry2/device.c",
+      "sha256": "4f5468a160b3419dd76174f09ffa359b057b07c96b817aeba0d1200caa521943",
+      "part": "device"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/modules/usb_device/r2restore_device_backend.h",
+      "scratch": "firmware/modules/usb_device/reentry2/device_backend.h",
+      "sha256": "f5f33e906e207265688714c1fee4bcd4e3f55c2de76a9299ecc664a3847b0b63",
+      "part": "device"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/modules/usb_device/r2restore_device_cdc.c",
+      "scratch": "firmware/modules/usb_device/reentry2/device_cdc.c",
+      "sha256": "7a866e6949243ede430f6fb45561217b056f117ca6d4e84b8a72a63ea2732fd8",
+      "part": "device"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/modules/usb_device/r2restore_mm2_device_instance.h",
+      "scratch": "firmware/modules/usb_device/reentry2/mm2_device_instance.h",
+      "sha256": "64ff748546c4593e5d9326ccac4fd79fcaf54bb63a0c129ff20e5a18497f455b",
+      "part": "device"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/modules/usb_device/r2restore_test_device.c",
+      "scratch": "firmware/modules/usb_device/reentry2/test_device.c",
+      "sha256": "ac21a66f6a56e7d29552d83a0bcd24b2d9624f61ab6b5c022de814efae018622",
+      "part": "device-test"
+    },
+    {
+      "kind": "frozen-share",
+      "source": "integrator/T025-5349e8089ef9-device.json :: firmware/modules/usb_device/reentry2/tusb_config.h",
+      "scratch": "firmware/modules/usb_device/reentry2/tusb_config.h",
+      "sha256": "3412ab70ed2a1b879102bca6d509a497a82ba823e75fbe23a1d424b1d9e2df6e",
+      "part": "device"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/modules/usb_device/r2restore_usb_descriptors.c",
+      "scratch": "firmware/modules/usb_device/reentry2/usb_descriptors.c",
+      "sha256": "a75c3da5d6399dc2f874a8f16cd8d5203684de17f1165c60c1f8d7730bd13f56",
+      "part": "device"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/targets/reentry_restore_BUILD.md",
+      "scratch": "firmware/targets/reentry_restore/BUILD.md",
+      "sha256": "6c58fa37ad7c8552cd2854f2e347c332fa51469c04db92ce9e2d5062bfe8172b",
+      "part": "targets"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/targets/reentry_restore_CMakeLists.txt",
+      "scratch": "firmware/targets/reentry_restore/CMakeLists.txt",
+      "sha256": "fb65c5acfdaf6c1c058e899600e114396142ed3b85aed4ce7cc774314cd56111",
+      "part": "targets"
+    },
+    {
+      "kind": "frozen-share",
+      "source": "integrator/T025-5349e8089ef9-targets.json :: firmware/targets/reentry2/assembly.c",
+      "scratch": "firmware/targets/reentry_restore/assembly.c",
+      "sha256": "5890a9fc5ada7dfdbb60ca1f6f0c51c0888d8a5c3d96dcb8eab580e649546944",
+      "part": "targets"
+    },
+    {
+      "kind": "frozen-share",
+      "source": "integrator/T025-5349e8089ef9-targets.json :: firmware/targets/reentry2/assembly.h",
+      "scratch": "firmware/targets/reentry_restore/assembly.h",
+      "sha256": "e3f63d4c85f221b2414c5064a9bff7eb1fd866522d59f135c4b4ca1311d32ba7",
+      "part": "targets"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/targets/reentry_restore_fail_j4.c",
+      "scratch": "firmware/targets/reentry_restore/fail_j4.c",
+      "sha256": "3f885f83b83c05656e17e2111049cbc1dfaeb50425be3fd83578ca67564e0569",
+      "part": "targets"
+    },
+    {
+      "kind": "frozen-share",
+      "source": "integrator/T025-5349e8089ef9-targets.json :: firmware/targets/reentry2/host_main.c",
+      "scratch": "firmware/targets/reentry_restore/host_main.c",
+      "sha256": "8f4a8148609532b0bffa9e50f1440a908697f64eb3982eac6e4fbacef3282d96",
+      "part": "targets"
+    },
+    {
+      "kind": "frozen-share",
+      "source": "integrator/T025-5349e8089ef9-targets.json :: firmware/targets/reentry2/oracle_header.py",
+      "scratch": "firmware/targets/reentry_restore/oracle_header.py",
+      "sha256": "2dfeaf9e5246cf8cef2868967ddd8c80b2d9298ac01879d8088664f187708fe9",
+      "part": "targets"
+    },
+    {
+      "kind": "frozen-share",
+      "source": "integrator/T025-5349e8089ef9-targets.json :: firmware/targets/reentry2/yd_main.c",
+      "scratch": "firmware/targets/reentry_restore/yd_main.c",
+      "sha256": "1d0e58985908505ba3fae8b5a9f498df948fdb9c82f2e49f1b5030e0a8036ed2",
+      "part": "targets"
+    }
+  ]
+}

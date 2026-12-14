@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.13)
+include("${PICO_SDK_PATH}/external/pico_sdk_import.cmake")
+project(t016_bootsel C CXX ASM)
+pico_sdk_init()
+add_executable(t016_bootsel entry.S bootsel.c)
+target_link_libraries(t016_bootsel PRIVATE pico_bootrom_headers)
+target_link_options(t016_bootsel PRIVATE -nostdlib -nostartfiles -Wl,--build-id=none "LINKER:-T,${CMAKE_CURRENT_LIST_DIR}/sram.ld")

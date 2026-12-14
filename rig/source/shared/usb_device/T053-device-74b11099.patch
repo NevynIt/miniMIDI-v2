@@ -1,0 +1,754 @@
+diff --git a/firmware/modules/usb_device/reentry2/backend_fake.c b/firmware/modules/usb_device/reentry2/backend_fake.c
+--- a/firmware/modules/usb_device/reentry2/backend_fake.c
++++ b/firmware/modules/usb_device/reentry2/backend_fake.c
+@@ -75,12 +75,26 @@
+ 
+ bool mm2_backend_pullup(mm2_device *d, bool connected)
+ {
++    if (connected) {
++        ++d->fake.set_calls;
++        if (d->fake.fail_set) return false;
++    }
+     if (d->fake.pullup == connected) return false;
+     d->fake.pullup = connected;
+     d->fake.wire = false;
+     return true; /* does not enqueue any reset or mount */
+ }
+ 
++struct mm2_bus_sample mm2_backend_sample(mm2_device *d)
++{
++    const struct mm2_fake_io *const f = &d->fake;
++    uint32_t flags = f->pullup ? f->post_flags : f->pre_flags;
++    if (f->pullup && !f->false_readback) flags |= MM2_R_UP;
++    if (f->pullup && !f->suppress_j) flags |= MM2_R_J;
++    if (f->edge_len) flags |= MM2_R_QUEUE;
++    return (struct mm2_bus_sample){.flags = flags};
++}
++
+ bool mm2_backend_configured(mm2_device *d) { return d->fake.wire; }
+ bool mm2_backend_midi_pending(mm2_device *d) { return d->fake.rx_len != 0; }
+ 
+diff --git a/firmware/modules/usb_device/reentry2/backend_tinyusb.c b/firmware/modules/usb_device/reentry2/backend_tinyusb.c
+--- a/firmware/modules/usb_device/reentry2/backend_tinyusb.c
++++ b/firmware/modules/usb_device/reentry2/backend_tinyusb.c
+@@ -1,6 +1,8 @@
+ #include "device_backend.h"
+ 
+ #include "device/dcd.h"
++#include "hardware/structs/nvic.h"
++#include "hardware/structs/usb.h"
+ #include "hardware/sync.h"
+ #include "pico/time.h"
+ #include "tusb.h"
+@@ -57,6 +59,31 @@
+     return d == owner && (connected ? tud_connect() : tud_disconnect());
+ }
+ 
++struct mm2_bus_sample mm2_backend_sample(mm2_device *d)
++{
++    (void)d;
++    struct mm2_bus_sample s = {0};
++    /* Normal register addresses only. The caller excludes the USB IRQ;
++       the peripheral may nevertheless change during either observation. */
++    s.sie_ctrl = usb_hw->sie_ctrl;
++    s.sie_status = usb_hw->sie_status;
++    s.intr = usb_hw->intr;
++    s.ints = usb_hw->ints;
++    s.nvic_pending = nvic_hw->ispr & (UINT32_C(1) << USBCTRL_IRQ);
++    if (s.sie_ctrl & USB_SIE_CTRL_PULLUP_EN_BITS) s.flags |= MM2_R_UP;
++    /* Pinned SIE line-state encoding: full-speed idle J is DP=1, DM=0. */
++    if (((s.sie_status & USB_SIE_STATUS_LINE_STATE_BITS) >>
++         USB_SIE_STATUS_LINE_STATE_LSB) == 1u) s.flags |= MM2_R_J;
++    if ((s.sie_status & USB_SIE_STATUS_BUS_RESET_BITS) ||
++        ((s.intr | s.ints) & USB_INTS_BUS_RESET_BITS)) s.flags |= MM2_R_RESET;
++    if ((s.sie_status & USB_SIE_STATUS_SETUP_REC_BITS) ||
++        ((s.intr | s.ints) & USB_INTS_SETUP_REQ_BITS)) s.flags |= MM2_R_SETUP;
++    if ((s.intr | s.ints) & USB_INTS_BUFF_STATUS_BITS) s.flags |= MM2_R_BUFFER;
++    if (s.nvic_pending) s.flags |= MM2_R_IRQ;
++    if (tud_task_event_ready()) s.flags |= MM2_R_QUEUE;
++    return s;
++}
++
+ bool mm2_backend_configured(mm2_device *d)
+ {
+     return d == owner && tud_mounted();
+diff --git a/firmware/modules/usb_device/reentry2/device.c b/firmware/modules/usb_device/reentry2/device.c
+--- a/firmware/modules/usb_device/reentry2/device.c
++++ b/firmware/modules/usb_device/reentry2/device.c
+@@ -5,16 +5,47 @@
+ enum { MIDI_BUDGET = 4, OFF_MIN_US = 1000000, OFF_MAX_US = 1500000,
+        RECONFIG_TIMEOUT_US = 10000000 };
+ 
+-static void lifecycle_bad_locked(mm2_device *d, enum mm2_fault why)
++static uint32_t restore_order(mm2_device *d)
+ {
++    if (d->restore.ordinal != UINT32_MAX) ++d->restore.ordinal;
++    return d->restore.ordinal;
++}
++
++static void record_fault_locked(mm2_device *d, enum mm2_fault why, enum mm2_reason where)
++{
++    struct mm2_restore_record *const r = &d->restore;
++    if (!r->first_fault) {
++        r->first_fault = (uint32_t)why;
++        r->first_reason = (uint32_t)where;
++        r->first_state = d->state;
++        r->first_ordinal = restore_order(d);
++        r->first_fault_us = mm2_backend_now(d);
++    }
+     d->fault |= (uint32_t)why;
++}
++
++static void fail_at_locked(mm2_device *d, enum mm2_fault why, enum mm2_reason where)
++{
++    record_fault_locked(d, why, where);
+     d->life_bad = true;
+ }
+ 
++static void lifecycle_bad_locked(mm2_device *d, enum mm2_fault why)
++{
++    fail_at_locked(d, why, MM2_R_OTHER);
++}
++
++static void fail_at(mm2_device *d, enum mm2_fault why, enum mm2_reason where)
++{
++    const uint32_t lock = mm2_backend_lock();
++    fail_at_locked(d, why, where);
++    mm2_backend_unlock(lock);
++}
++
+ void mm2_fail(mm2_device *d, enum mm2_fault why)
+ {
+     const uint32_t lock = mm2_backend_lock();
+-    d->fault |= (uint32_t)why;
++    record_fault_locked(d, why, MM2_R_OTHER);
+     mm2_backend_unlock(lock);
+ }
+ 
+@@ -54,10 +85,12 @@
+ {
+     const uint32_t lock = mm2_backend_lock();
+     if (bump_locked(d, &d->posted)) {
+-        if (d->state == MM2_WAIT_FRESH && !d->mounts && d->on_order) {
++        if (d->state == MM2_WAIT_FRESH && !d->life_bad && !d->fault &&
++            !d->mounts && d->on_order && d->restore.idle_j_seen) {
+             if (bump_locked(d, &d->queued)) d->queue_order = order_locked(d);
+         } else if (d->state != MM2_BOOT) {
+-            lifecycle_bad_locked(d, MM2_F_EDGE);
++            fail_at_locked(d, MM2_F_EDGE, d->state == MM2_PULLUP_OFF ?
++                           MM2_R_OFF_QUEUE : MM2_R_UNQUALIFIED_QUEUE);
+         }
+     }
+     mm2_backend_unlock(lock);
+@@ -67,15 +100,16 @@
+ {
+     const uint32_t lock = mm2_backend_lock();
+     if (d->processed >= d->posted) {
+-        lifecycle_bad_locked(d, MM2_F_EDGE);
++        fail_at_locked(d, MM2_F_EDGE, MM2_R_UNQUALIFIED_APPLY);
+     } else if (bump_locked(d, &d->processed)) {
+         if (d->state == MM2_BOOT) {
+             d->initial_mount = false;
+-        } else if (d->state == MM2_WAIT_FRESH && !d->mounts &&
+-                   d->applied < d->queued) {
++        } else if (d->state == MM2_WAIT_FRESH && !d->life_bad && !d->fault &&
++                   !d->mounts && d->applied < d->queued) {
+             if (bump_locked(d, &d->applied)) d->apply_order = order_locked(d);
+         } else {
+-            lifecycle_bad_locked(d, MM2_F_EDGE);
++            fail_at_locked(d, MM2_F_EDGE, d->state == MM2_PULLUP_OFF ?
++                           MM2_R_OFF_APPLY : MM2_R_UNQUALIFIED_APPLY);
+             d->lost = true; /* actual processed hardware/class loss */
+         }
+     }
+@@ -87,14 +121,15 @@
+     const uint32_t lock = mm2_backend_lock();
+     if (d->state == MM2_BOOT && !d->initial_mount && d->posted == d->processed) {
+         d->initial_mount = true;
+-    } else if (d->state == MM2_WAIT_FRESH && !d->life_bad && !d->mounts &&
++    } else if (d->state == MM2_WAIT_FRESH && !d->life_bad && !d->fault &&
++               d->restore.idle_j_seen && !d->mounts &&
+                d->posted == d->processed && d->queued && d->queued == d->applied &&
+                d->on_order < d->queue_order && d->queue_order < d->apply_order) {
+         d->mounts = 1;
+         d->applied_at_mount = d->applied;
+         d->mount_order = order_locked(d);
+     } else {
+-        lifecycle_bad_locked(d, MM2_F_EDGE);
++        fail_at_locked(d, MM2_F_EDGE, MM2_R_MOUNT);
+     }
+     mm2_backend_unlock(lock);
+ }
+@@ -104,9 +139,10 @@
+     const uint32_t lock = mm2_backend_lock();
+     if (d->state == MM2_BOOT) {
+         d->initial_mount = false;
+-    } else if (d->state != MM2_PULLUP_OFF &&
+-               (d->state != MM2_WAIT_FRESH || d->mounts)) {
+-        lifecycle_bad_locked(d, MM2_F_EDGE);
++    } else {
++        /* Loss notification is separate from the deliberate pull-up change.
++           It never cancels an already-owed SET, nor opens class access. */
++        fail_at_locked(d, MM2_F_EDGE, MM2_R_UMOUNT);
+         d->lost = true;
+     }
+     mm2_backend_unlock(lock);
+@@ -119,6 +155,8 @@
+         !links.cut || !links.rebound || !links.snapshot) return false;
+     memset(d, 0, sizeof(*d));
+     d->links = links;
++    d->restore.magic = UINT32_C(0x31525352); /* "RSR1", little endian */
++    d->restore.version = 1;
+     d->ready = mm2_backend_init(d);
+     return d->ready;
+ }
+@@ -131,7 +169,7 @@
+ static void detach_one(mm2_device *d, uint16_t port)
+ {
+     if (d->links.io.detach(d->links.io.ctx, handle(d, port)) != MM1_OK)
+-        mm2_fail_lifecycle(d, MM2_F_LINK);
++        fail_at(d, MM2_F_LINK, MM2_R_DETACH);
+ }
+ 
+ static void retire_bindings(mm2_device *d)
+@@ -155,10 +193,11 @@
+ 
+ static bool fence_complete_locked(mm2_device *d, bool fresh)
+ {
+-    if (d->life_bad || d->posted != d->processed || !mm2_backend_configured(d))
++    if (d->life_bad || d->fault || d->posted != d->processed || !mm2_backend_configured(d))
+         return false;
+     if (!fresh) return d->state == MM2_BOOT && d->initial_mount;
+-    return d->state == MM2_WAIT_FRESH && d->mounts == 1 && d->applied > 0 &&
++    return d->state == MM2_WAIT_FRESH && d->restore.idle_j_seen &&
++           d->mounts == 1 && d->applied > 0 &&
+            d->queued == d->applied && d->applied_at_mount == d->applied &&
+            d->on_order && d->on_order < d->queue_order &&
+            d->queue_order < d->apply_order && d->apply_order < d->mount_order;
+@@ -213,7 +252,7 @@
+ 
+     d->links.rebound(ctx, d->generation);
+     lock = mm2_backend_lock();
+-    if (d->life_bad || d->posted != d->processed || !mm2_backend_configured(d) ||
++    if (d->life_bad || d->fault || d->posted != d->processed || !mm2_backend_configured(d) ||
+         mm2_backend_midi_pending(d)) {
+         lifecycle_bad_locked(d, MM2_F_EDGE);
+     } else {
+@@ -240,35 +279,123 @@
+     if (off) {
+         d->off_us = mm2_backend_now(d);
+         d->state = MM2_PULLUP_OFF;
++        struct mm2_restore_record *const r = &d->restore;
++        r->original_gen = d->generation;
++        r->off_us = r->last_off_tick_us = d->off_us;
++        r->off_posted = d->posted;
++        r->off_processed = d->processed;
++        r->off_ordinal = restore_order(d);
++        r->owed = 1; /* independent of any outcome of the callbacks below */
+     } else {
+         lifecycle_bad_locked(d, MM2_F_EDGE);
+     }
+     mm2_backend_unlock(lock);
+-    if (off) retire_bindings(d);
++    if (!off) return;
++    retire_bindings(d);
++    if (d->cdc_discard) fail_at(d, MM2_F_IO, MM2_R_DIRTY_APP);
++    /* Copy the same owner evidence used by READ, not private Router state. */
++    mm2_local *const s = &d->local_copy;
++    memset(s, 0, sizeof(*s));
++    d->links.snapshot(d->links.io.ctx, s);
++    lock = mm2_backend_lock();
++    d->restore.saved_us = s->saved_us;
++    d->restore.controller_fault = s->sticky_fault;
++    d->restore.controller_staged = s->staged;
++    d->restore.controller_cancelled = s->cancelled;
++    d->restore.controller_mask = s->x_mask;
++    d->restore.controller_rows = s->nrow;
++    if (s->sticky_fault || s->token != d->restore.token || s->old_gen != d->generation)
++        lifecycle_bad_locked(d, MM2_F_CONTROLLER);
++    mm2_backend_unlock(lock);
+ }
+ 
++enum { MM2_R_PENDING = MM2_R_RESET | MM2_R_SETUP | MM2_R_QUEUE |
++                       MM2_R_IRQ | MM2_R_BUFFER };
++
++static void record_idle_j_locked(mm2_device *d, struct mm2_bus_sample sample, uint64_t now)
++{
++    if (d->life_bad || d->fault || d->restore.idle_j_seen) return;
++    if ((sample.flags & MM2_R_PENDING) || !(sample.flags & MM2_R_UP) ||
++        d->posted != d->processed || d->posted != d->restore.after_posted) {
++        d->restore.boundary_bad = 1;
++        fail_at_locked(d, MM2_F_EDGE, MM2_R_POST_SET);
++        return;
++    }
++    /* A clean post-SET line sample before the first eligible reset enqueue.
++       Neither a sampled J nor the later IRQ dates the electrical SE0 onset. */
++    if (sample.flags & MM2_R_J) {
++        d->restore.idle_j_seen = 1;
++        d->restore.j_us = now;
++    }
++}
++
++static void restore_locked(mm2_device *d, uint64_t now, bool reversed)
++{
++    struct mm2_restore_record *const r = &d->restore;
++    r->owed = 0; /* consume before backend call, including failure */
++    r->attempts = 1;
++    r->attempt_ordinal = restore_order(d);
++    r->attempt_us = now;
++    if (reversed) fail_at_locked(d, MM2_F_TIMEOUT, MM2_R_CLOCK);
++    else if (now - d->off_us > OFF_MAX_US) fail_at_locked(d, MM2_F_TIMEOUT, MM2_R_LATE);
++
++    r->before = mm2_backend_sample(d);
++    r->before_posted = d->posted;
++    r->before_processed = d->processed;
++    if ((r->before.flags & (MM2_R_UP | MM2_R_PENDING)) ||
++        d->posted == UINT32_MAX || d->posted != d->processed || d->posted != r->off_posted ||
++        d->processed != r->off_processed) {
++        r->boundary_bad = 1;
++        fail_at_locked(d, MM2_F_EDGE, MM2_R_PRE_SET);
++    }
++
++    r->set_returned = mm2_backend_pullup(d, true) ? 1u : 0u;
++    r->after = mm2_backend_sample(d);
++    r->after_posted = d->posted;
++    r->after_processed = d->processed;
++    r->returned_us = mm2_backend_now(d);
++    r->returned_ordinal = restore_order(d);
++    r->readback = (r->after.flags & MM2_R_UP) ? 1u : 0u;
++    if ((r->after.flags & MM2_R_PENDING) || r->after_posted != r->before_posted ||
++        r->after_processed != r->before_processed || r->after_posted != r->after_processed) {
++        r->boundary_bad = 1;
++        fail_at_locked(d, MM2_F_EDGE, MM2_R_POST_SET);
++    }
++    if (!r->set_returned || !r->readback) {
++        fail_at_locked(d, MM2_F_EDGE, r->set_returned ? MM2_R_READBACK : MM2_R_SET_FAILED);
++        return; /* never retry; no confirmed software ON record */
++    }
++
++    d->on_us = r->returned_us;
++    d->on_order = order_locked(d);
++    d->state = MM2_WAIT_FRESH;
++    if (r->returned_us < now || r->returned_us < d->off_us ||
++        reversed || r->returned_us - d->off_us < OFF_MIN_US) {
++        fail_at_locked(d, MM2_F_TIMEOUT, MM2_R_CLOCK);
++    } else if (r->returned_us - d->off_us > OFF_MAX_US) {
++        fail_at_locked(d, MM2_F_TIMEOUT, MM2_R_LATE);
++    } else {
++        r->timing_ok = 1;
++    }
++    record_idle_j_locked(d, r->after, r->returned_us);
++}
++
+ static void run_timer(mm2_device *d)
+ {
+     const uint32_t lock = mm2_backend_lock();
+-    if (!d->life_bad && d->state == MM2_PULLUP_OFF) {
++    if (d->restore.owed) {
+         const uint64_t now = mm2_backend_now(d);
+-        if (now < d->off_us || now - d->off_us > OFF_MAX_US) {
+-            lifecycle_bad_locked(d, MM2_F_TIMEOUT);
+-        } else if (now - d->off_us >= OFF_MIN_US) {
+-            if (d->posted != d->processed || !mm2_backend_pullup(d, true)) {
+-                lifecycle_bad_locked(d, MM2_F_EDGE);
+-            } else {
+-                d->on_us = mm2_backend_now(d);
+-                if (d->on_us < d->off_us || d->on_us - d->off_us > OFF_MAX_US)
+-                    lifecycle_bad_locked(d, MM2_F_TIMEOUT);
+-                d->on_order = order_locked(d);
+-                d->state = MM2_WAIT_FRESH;
+-            }
+-        }
+-    } else if (!d->life_bad && d->state == MM2_WAIT_FRESH) {
++        const bool reversed = now < d->restore.last_off_tick_us;
++        d->restore.last_off_tick_us = now;
++        if (reversed || now - d->off_us >= OFF_MIN_US)
++            restore_locked(d, now, reversed);
++    } else if (!d->life_bad && !d->fault && d->state == MM2_WAIT_FRESH) {
+         const uint64_t now = mm2_backend_now(d);
+-        if (now < d->on_us || now - d->on_us > RECONFIG_TIMEOUT_US)
+-            lifecycle_bad_locked(d, MM2_F_TIMEOUT);
++        if (now < d->on_us || now - d->on_us > RECONFIG_TIMEOUT_US) {
++            fail_at_locked(d, MM2_F_TIMEOUT, MM2_R_NO_CONFIG);
++        } else if (!d->restore.idle_j_seen) {
++            record_idle_j_locked(d, mm2_backend_sample(d), now);
++        }
+     }
+     mm2_backend_unlock(lock);
+ }
+diff --git a/firmware/modules/usb_device/reentry2/device_backend.h b/firmware/modules/usb_device/reentry2/device_backend.h
+--- a/firmware/modules/usb_device/reentry2/device_backend.h
++++ b/firmware/modules/usb_device/reentry2/device_backend.h
+@@ -26,6 +26,8 @@
+ void mm2_backend_unlock(uint32_t);
+ uint64_t mm2_backend_now(mm2_device *);
+ bool mm2_backend_pullup(mm2_device *, bool connected);
++/* Called with the sole owner's short IRQ guard; read only, no W1C. */
++struct mm2_bus_sample mm2_backend_sample(mm2_device *);
+ bool mm2_backend_configured(mm2_device *);
+ bool mm2_backend_midi_pending(mm2_device *);
+ bool mm2_backend_read_midi(mm2_device *, uint8_t p[4]);
+diff --git a/firmware/modules/usb_device/reentry2/device_cdc.c b/firmware/modules/usb_device/reentry2/device_cdc.c
+--- a/firmware/modules/usb_device/reentry2/device_cdc.c
++++ b/firmware/modules/usb_device/reentry2/device_cdc.c
+@@ -125,6 +125,9 @@
+         mm2_fail(d, MM2_F_CONTROLLER);
+         make_error(d, '3');
+     } else {
++        /* Retain the ARM identity before any later cut callback can stop. */
++        d->restore.token = token;
++        d->restore.original_gen = d->generation;
+         make_ack(d, token);
+     }
+ }
+diff --git a/firmware/modules/usb_device/reentry2/mm2_device_instance.h b/firmware/modules/usb_device/reentry2/mm2_device_instance.h
+--- a/firmware/modules/usb_device/reentry2/mm2_device_instance.h
++++ b/firmware/modules/usb_device/reentry2/mm2_device_instance.h
+@@ -6,6 +6,36 @@
+ 
+ /* Static storage only. Assembly must not inspect or mutate these fields. */
+ enum { MM2_REQUEST_BYTES = 19, MM2_REPLY_BYTES = 164 + 24 * MM2_ROWS };
++/* Digested retained diagnostic, not wire or public ABI. Verify actual RP2040
++   DWARF for each candidate before a separately authorized SRAM read. */
++enum {
++    MM2_R_UP = 1u, MM2_R_J = 2u, MM2_R_RESET = 4u, MM2_R_SETUP = 8u,
++    MM2_R_QUEUE = 16u, MM2_R_IRQ = 32u, MM2_R_BUFFER = 64u
++};
++struct mm2_bus_sample {
++    uint32_t sie_ctrl, sie_status, intr, ints, nvic_pending, flags;
++};
++enum mm2_reason {
++    MM2_R_OTHER = 1, MM2_R_OFF_QUEUE, MM2_R_OFF_APPLY,
++    MM2_R_UNQUALIFIED_QUEUE, MM2_R_UNQUALIFIED_APPLY, MM2_R_MOUNT,
++    MM2_R_UMOUNT, MM2_R_DETACH, MM2_R_DIRTY_APP,
++    MM2_R_LATE, MM2_R_CLOCK, MM2_R_PRE_SET, MM2_R_POST_SET,
++    MM2_R_SET_FAILED, MM2_R_READBACK, MM2_R_NO_CONFIG
++};
++struct mm2_restore_record {
++    uint64_t token, saved_us, off_us, attempt_us, returned_us, j_us, first_fault_us;
++    uint64_t last_off_tick_us;
++    struct mm2_bus_sample before, after;
++    uint32_t magic, version, original_gen, owed, attempts, set_returned, readback;
++    uint32_t timing_ok, boundary_bad, idle_j_seen;
++    uint32_t ordinal, off_ordinal, attempt_ordinal, returned_ordinal;
++    uint32_t first_fault, first_reason, first_state, first_ordinal;
++    uint32_t off_posted, off_processed, before_posted, before_processed;
++    uint32_t after_posted, after_processed;
++    uint32_t controller_fault, controller_staged, controller_cancelled;
++    uint32_t controller_mask, controller_rows;
++};
++
+ #ifndef MM2_DEVICE_USE_NATIVE
+ enum { MM2_FAKE_PACKETS = 8, MM2_FAKE_RX_BYTES = 256,
+        MM2_FAKE_TX_BYTES = 1024, MM2_FAKE_EDGES = 32 };
+@@ -15,7 +45,8 @@
+     uint8_t edge[MM2_FAKE_EDGES], rx_len, tx_len, edge_len;
+     size_t cdc_rx_len, cdc_tx_len;
+     uint64_t now;
+-    bool pullup, wire, overflow;
++    uint32_t pre_flags, post_flags, set_calls;
++    bool pullup, wire, overflow, fail_set, false_readback, suppress_j;
+ };
+ #endif
+ 
+@@ -35,6 +66,8 @@
+     volatile bool life_bad, lost, bound, initial_mount;
+     volatile uint32_t order, queued, applied, mounts, applied_at_mount;
+     volatile uint32_t on_order, queue_order, apply_order, mount_order, admit_order;
++    /* Existing Device stamps and controller local remain separately retained. */
++    struct mm2_restore_record restore;
+ #ifndef MM2_DEVICE_USE_NATIVE
+     struct mm2_fake_io fake;
+ #endif
+diff --git a/firmware/modules/usb_device/reentry2/test_device.c b/firmware/modules/usb_device/reentry2/test_device.c
+--- a/firmware/modules/usb_device/reentry2/test_device.c
++++ b/firmware/modules/usb_device/reentry2/test_device.c
+@@ -1,4 +1,4 @@
+-#include "mm2_device_instance.h"
++#include "device_backend.h"
+ #include "mm2_diag_fake.h"
+ 
+ #include <stdio.h>
+@@ -26,7 +26,7 @@
+     mm1_handle tx;
+     unsigned arms, cuts, rebounds, ingests, edge_count, reads;
+     struct { char op; mm1_handle h; } edges[12];
+-    bool ask_cut, refuse_arm, echo;
++    bool ask_cut, refuse_arm, echo, refuse_detach;
+ };
+ 
+ static void edge(struct fixture *f, char op, mm1_handle h)
+@@ -48,8 +48,9 @@
+ 
+ static mm1_flow detach(void *ctx, mm1_handle h)
+ {
+-    edge(ctx, 'D', h);
+-    return MM1_OK;
++    struct fixture *const f = ctx;
++    edge(f, 'D', h);
++    return f->refuse_detach ? MM1_REFUSED : MM1_OK;
+ }
+ 
+ static mm1_flow ingest(void *ctx, mm1_event e)
+@@ -261,21 +262,26 @@
+     CHECK(start(&f) && arm_good(&f));
+     if (separate_ticks) {
+         CHECK(put(&f, "R AABC"));
+-        tick(&f); /* six bytes in the application parser */
++        /* Leave bytes in the OLD class queue, not the app parser. */
+     } else {
+         const mm1_note unobserved = {0x90, 51, 22};
+         CHECK(mm2_device_send(&f.dev, f.tx, unobserved) == MM1_ACCEPTED);
+         CHECK(put(&f, "R 99990000\n"));
+-        tick(&f); /* 32 accepted, unread; 156 still in app reply slot */
++        /* Finish writes to the fake class queue without draining host IN.
++           Positive reentry owns no partial application reply at cut. */
++        for (unsigned i = 0; i < 8; ++i) tick(&f);
+     }
+ 
+     CHECK(fire_cut(&f));
+     mm2_fake_advance_us(&f.dev, 999999);
+     tick(&f);
+-    CHECK(f.edge_count == 4 && !mm2_fake_put_midi(&f.dev, ordinary));
++    CHECK(f.edge_count == 4 && f.dev.restore.owed && !f.dev.fake.set_calls &&
++          !mm2_fake_put_midi(&f.dev, ordinary));
+     mm2_fake_advance_us(&f.dev, 1);
+     tick(&f);
+-    CHECK(f.edge_count == 4 && f.rebounds == 0);
++    CHECK(f.edge_count == 4 && f.rebounds == 0 && !f.dev.restore.owed &&
++          f.dev.fake.set_calls == 1 && f.dev.restore.timing_ok &&
++          f.dev.restore.idle_j_seen && !f.dev.restore.boundary_bad);
+ 
+     mm2_fake_reset_queued(&f.dev);
+     if (separate_ticks) {
+@@ -312,7 +318,7 @@
+           word(p, W_QUEUE_ORDER) < word(p, W_APPLY_ORDER) &&
+           word(p, W_APPLY_ORDER) < word(p, W_MOUNT_ORDER) &&
+           word(p, W_MOUNT_ORDER) < word(p, W_ADMIT_ORDER));
+-    CHECK(word(p, W_CDC_DISCARD) == (separate_ticks ? 6u : ONE_ROW - 32u));
++    CHECK(word(p, W_CDC_DISCARD) == 0);
+ 
+     f.echo = true;
+     CHECK(mm2_fake_put_midi(&f.dev, ordinary));
+@@ -355,7 +361,13 @@
+     restore_pullup(&before_on);
+     mm2_fake_configure(&before_on.dev);
+     tick(&before_on);
+-    CHECK(before_on.edge_count == 4 && before_on.rebounds == 0);
++    CHECK(before_on.edge_count == 4 && before_on.rebounds == 0 &&
++          before_on.dev.fake.set_calls == 1 && before_on.dev.on_us &&
++          before_on.dev.restore.first_reason == MM2_R_OFF_QUEUE &&
++          before_on.dev.restore.off_posted == before_on.dev.restore.off_processed &&
++          before_on.dev.restore.before_posted == before_on.dev.restore.before_processed &&
++          before_on.dev.restore.before_posted == before_on.dev.restore.off_posted + 1 &&
++          !before_on.dev.queued && !before_on.dev.applied);
+ 
+     struct fixture fenced_midi = {0};
+     CHECK(start(&fenced_midi) && arm_good(&fenced_midi) && fire_cut(&fenced_midi));
+@@ -379,9 +391,183 @@
+     return true;
+ }
+ 
++static void fresh_attempt(struct fixture *f)
++{
++    mm2_fake_reset_queued(&f->dev);
++    mm2_fake_reset_processed(&f->dev);
++    mm2_fake_configure(&f->dev);
++    tick(f);
++}
++
++static bool refused_fresh(struct fixture *f)
++{
++    uint8_t bytes[MM2_REPLY_BYTES + 1], p[4];
++    fresh_attempt(f);
++    CHECK(f->dev.generation == 1 && !f->dev.admit_order && !f->rebounds &&
++          f->edge_count == 4 && f->ingests == 1 && f->cuts == 1);
++    /* If the mock class is physically present, application services stay
++       RAM-only. Neither an ARM nor a READ can dispatch in the failed cut. */
++    (void)put(f, "R 1A2B3C4D\nA DEADBEEF12345678\n");
++    (void)mm2_fake_put_midi(&f->dev, ordinary);
++    CHECK(collect(f, bytes, sizeof(bytes)) == 0);
++    CHECK(f->arms == 1 && f->ingests == 1 && !mm2_fake_take_midi(&f->dev, p));
++    CHECK(mm2_device_send(&f->dev, f->tx, (mm1_note){0x90, 60, 55}) == MM1_OFFLINE);
++    CHECK(f->dev.fake.set_calls == 1 && f->dev.restore.attempts == 1 &&
++          !f->dev.restore.owed);
++    return true;
++}
++
++static bool check_timing(void)
++{
++    static const uint32_t due[] = {1000000, 1500000, 1500001};
++    for (unsigned i = 0; i < sizeof(due) / sizeof(*due); ++i) {
++        struct fixture f = {0};
++        CHECK(start(&f) && arm_good(&f) && fire_cut(&f));
++        CHECK(f.dev.restore.owed && f.dev.restore.original_gen == 1 &&
++              f.dev.restore.token == UINT64_C(0x12345678abcdef01) &&
++              f.dev.restore.controller_staged == 1 &&
++              f.dev.restore.controller_cancelled == 1);
++        mm2_fake_advance_us(&f.dev, 999999);
++        tick(&f);
++        CHECK(!f.dev.fake.set_calls && f.dev.restore.owed);
++        mm2_fake_advance_us(&f.dev, due[i] - 999999);
++        tick(&f);
++        const struct mm2_restore_record *const r = &f.dev.restore;
++        CHECK(f.dev.fake.set_calls == 1 && r->attempts == 1 && !r->owed &&
++              r->set_returned && r->readback && r->returned_us == r->attempt_us &&
++              r->attempt_us - r->off_us == due[i] && f.dev.on_us == r->returned_us &&
++              r->off_ordinal < r->attempt_ordinal && r->attempt_ordinal < r->returned_ordinal);
++        if (i < 2) {
++            CHECK(r->timing_ok && !f.dev.fault && r->idle_j_seen);
++            fresh_attempt(&f);
++            CHECK(f.rebounds == 1 && f.dev.generation == 2 && f.dev.fake.set_calls == 1);
++        } else {
++            CHECK(!r->timing_ok && r->first_reason == MM2_R_LATE && f.dev.life_bad);
++            CHECK(refused_fresh(&f));
++        }
++    }
++
++    struct fixture f = {0};
++    CHECK(start(&f) && arm_good(&f) && fire_cut(&f));
++    mm2_fake_advance_us(&f.dev, 300000);
++    tick(&f);
++    CHECK(!f.dev.fake.set_calls);
++    --f.dev.fake.now; /* regress while still above off_us */
++    tick(&f);
++    CHECK(f.dev.restore.first_reason == MM2_R_CLOCK && !f.dev.restore.timing_ok &&
++          f.dev.fake.set_calls == 1 && f.dev.on_us);
++    CHECK(refused_fresh(&f));
++    return true;
++}
++
++static bool check_restore_faults(void)
++{
++    for (unsigned kind = 0; kind < 10; ++kind) {
++        struct fixture f = {0};
++        CHECK(start(&f) && arm_good(&f));
++        if (kind == 2) f.refuse_detach = true;
++        if (kind == 8) {
++            CHECK(put(&f, "R AABC"));
++            tick(&f); /* six old bytes in parser: explicitly disqualify */
++        }
++        if (kind == 9) {
++            CHECK(put(&f, "R 12345678\n"));
++            tick(&f); /* 32-byte prefix queued; old app suffix remains */
++        }
++        CHECK(fire_cut(&f));
++        if (kind == 0) {
++            mm2_fake_reset_queued(&f.dev);
++            mm2_fake_reset_processed(&f.dev); /* paired, both OFF: still fatal */
++        } else if (kind == 1) {
++            mm2_fake_reset_queued(&f.dev); /* undrained at SET */
++        } else if (kind == 3) {
++            f.dev.fake.pre_flags = MM2_R_RESET; /* latched but not yet enqueued */
++        } else if (kind == 4) {
++            f.dev.fake.post_flags = MM2_R_SETUP; /* first seen across SET */
++        } else if (kind == 5) {
++            f.dev.fake.pre_flags = MM2_R_SETUP;
++        } else if (kind == 6) {
++            f.dev.fake.fail_set = true;
++        } else if (kind == 7) {
++            f.dev.fake.false_readback = true;
++        }
++        restore_pullup(&f);
++        const struct mm2_restore_record *const r = &f.dev.restore;
++        CHECK(f.dev.fake.set_calls == 1 && r->attempts == 1 && !r->owed &&
++              f.dev.life_bad && r->first_fault && !r->idle_j_seen);
++        if (kind < 2) {
++            CHECK(r->first_reason == MM2_R_OFF_QUEUE && r->boundary_bad && f.dev.on_us);
++            CHECK((r->before_posted == r->before_processed) == (kind == 0));
++        } else if (kind == 2) {
++            CHECK(r->first_reason == MM2_R_DETACH && r->first_fault == MM2_F_LINK && f.dev.on_us);
++        } else if (kind < 6) {
++            CHECK(r->boundary_bad && f.dev.on_us &&
++                  r->first_reason == (kind == 4 ? MM2_R_POST_SET : MM2_R_PRE_SET));
++            CHECK(r->before_posted == r->before_processed &&
++                  r->after_posted == r->after_processed);
++            if (kind == 4 || kind == 5) {
++                /* Model a stale SETUP's worst-case configure callback
++                   before BUS_RESET in the same DCD dispatch order. */
++                mm2_fake_configure(&f.dev);
++            }
++        } else if (kind < 8) {
++            CHECK(!f.dev.on_us && !f.dev.on_order && !r->readback &&
++                  r->set_returned == (kind == 7 ? 1u : 0u) &&
++                  r->first_reason == (kind == 7 ? MM2_R_READBACK : MM2_R_SET_FAILED));
++        } else {
++            CHECK(r->first_reason == MM2_R_DIRTY_APP && f.dev.cdc_discard != 0 && f.dev.on_us);
++        }
++        CHECK(refused_fresh(&f));
++    }
++
++    struct fixture no_off = {0};
++    CHECK(start(&no_off) && arm_good(&no_off));
++    no_off.dev.fake.pullup = false; /* backend refuses CLR; no debt */
++    CHECK(mm2_fake_put_midi(&no_off.dev, marker));
++    tick(&no_off);
++    restore_pullup(&no_off);
++    CHECK(no_off.cuts == 1 && no_off.edge_count == 2 && no_off.dev.life_bad &&
++          !no_off.dev.restore.owed && !no_off.dev.restore.attempts && !no_off.dev.fake.set_calls);
++    return true;
++}
++
++static bool check_idle_and_loss(void)
++{
++    struct fixture f = {0};
++    CHECK(start(&f) && arm_good(&f) && fire_cut(&f));
++    f.dev.fake.suppress_j = true;
++    restore_pullup(&f);
++    CHECK(f.dev.on_us && !f.dev.restore.idle_j_seen && !f.dev.fault);
++    CHECK(refused_fresh(&f)); /* no observed clean J, no eligible reset */
++    CHECK(f.dev.restore.first_reason == MM2_R_UNQUALIFIED_QUEUE);
++
++    struct fixture loss = {0};
++    CHECK(start(&loss) && arm_good(&loss) && fire_cut(&loss));
++    restore_pullup(&loss);
++    mm2_edge_loss(&loss.dev); /* isolated model of a native loss callback */
++    CHECK(refused_fresh(&loss) && loss.dev.restore.first_reason == MM2_R_UMOUNT);
++
++    struct fixture late = {0};
++    uint8_t p[MM2_REPLY_BYTES + 1];
++    CHECK(start(&late) && arm_good(&late) && fire_cut(&late));
++    restore_pullup(&late);
++    fresh_attempt(&late);
++    CHECK(late.rebounds == 1 && late.dev.generation == 2 && late.edge_count == 6);
++    mm2_fake_reset_queued(&late.dev);
++    mm2_fake_reset_processed(&late.dev);
++    mm2_fake_configure(&late.dev);
++    tick(&late);
++    CHECK(late.dev.life_bad && late.dev.generation == 2 && late.rebounds == 1 &&
++          late.edge_count == 8 && late.dev.restore.attempts == 1 && late.dev.fake.set_calls == 1);
++    (void)put(&late, "R 11110000\n");
++    CHECK(collect(&late, p, sizeof(p)) == 0);
++    return true;
++}
++
+ int main(void)
+ {
+-    if (!framing() || !cutover(false) || !cutover(true) || !negative_edges()) return 1;
+-    puts("PASS: Reentry 2 Device framing, cut, epoch fence and raced-edge negatives (host fake)");
++    if (!framing() || !cutover(false) || !cutover(true) || !negative_edges() ||
++        !check_timing() || !check_restore_faults() || !check_idle_and_loss()) return 1;
++    puts("PASS: Reentry 2 one-shot restore, retained fault and strict admission (host fake)");
+     return 0;
+ }
+diff --git a/firmware/modules/usb_device/reentry2/usb_descriptors.c b/firmware/modules/usb_device/reentry2/usb_descriptors.c
+--- a/firmware/modules/usb_device/reentry2/usb_descriptors.c
++++ b/firmware/modules/usb_device/reentry2/usb_descriptors.c
+@@ -17,7 +17,7 @@
+     .bMaxPacketSize0 = CFG_TUD_ENDPOINT0_SIZE,
+     .idVendor = 0xCAFE,
+     .idProduct = 0x4009,
+-    .bcdDevice = 0x0201,
++    .bcdDevice = 0x0202,
+     .iManufacturer = STR_MANUFACTURER,
+     .iProduct = STR_PRODUCT,
+     .iSerialNumber = STR_SERIAL,
+@@ -57,7 +57,7 @@
+     char serial[2 * PICO_UNIQUE_BOARD_ID_SIZE_BYTES + 1];
+     switch (index) {
+     case STR_MANUFACTURER: s = "miniMIDI"; break;
+-    case STR_PRODUCT: s = "MiniMIDI V2 Reentry YD r2v1"; break;
++    case STR_PRODUCT: s = "MiniMIDI V2 Reentry YD r2v2"; break;
+     case STR_SERIAL:
+         pico_get_unique_board_id_string(serial, sizeof(serial));
+         s = serial;

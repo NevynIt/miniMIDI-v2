@@ -1,0 +1,271 @@
+{
+  "task": "T074",
+  "objective": "O001",
+  "stem": "T074-bbd6422169de",
+  "id": "bbd6422169de7154876d4a4aad68687f72ff4de0faf1b3b266bbcec7a9ad37c0",
+  "num": 32,
+  "sourceHead": "b7d049b7928736f2a582e05019bb034376b11d2d",
+  "contractReleaseSHA256": "345a3e48387c8918b0e913e00290c7017045e0e380901280428368913ceca245",
+  "deviceOwnerMapSHA256": "657de01c59c40074ed99b328ef21f10a0615435a9bc6a1d09348642c8f85f065",
+  "mergedOverlayReceiptSHA256": "afbbcd6ebdb14dd3f418f2df9cd862080caffe405a078bc565aecb4220c0ed6b",
+  "mergedPatchSHA256": "0506ffb87c51cfa7f94d0aafab8a84aa3480e6c3823a5b9c53402ab109f858bc",
+  "checksum": "integrator/T074-bbd6422169de.sha256",
+  "parts": {
+    "contracts": {
+      "path": "integrator/T074-bbd6422169de-contracts.json",
+      "sha256": "f39fc9785a9e240e3301355c9d186cf958a25e6d9349cdd891054ad2365a6f2d",
+      "bytes": 55484
+    },
+    "device-core": {
+      "path": "integrator/T074-bbd6422169de-device-core.json",
+      "sha256": "872a66464ad4b2e0fb8d72954c163725370a8e04610b05a8ed17aaa82491be18",
+      "bytes": 47953
+    },
+    "device-native": {
+      "path": "integrator/T074-bbd6422169de-device-native.json",
+      "sha256": "b62832ea7b82625c78b46496e7abfb3f421afafe43bc8b5f5266444455d1fbed",
+      "bytes": 41085
+    },
+    "device-test": {
+      "path": "integrator/T074-bbd6422169de-device-test.json",
+      "sha256": "fbe707571e6b97d64e2d8d020e758f557fd187d1bb48a835df7d3989dcc44cce",
+      "bytes": 18043
+    },
+    "provenance": {
+      "path": "integrator/T074-bbd6422169de-provenance.json",
+      "sha256": "af47854b89818d4c753da0618900fe7d78aaa49c51337f9b91652a2ee8e15384",
+      "bytes": 19376
+    },
+    "targets": {
+      "path": "integrator/T074-bbd6422169de-targets.json",
+      "sha256": "9b140cec4388b251a3c8923dbceaac6cf5d365a76995edcabc89e310c12831c1",
+      "bytes": 25170
+    }
+  },
+  "entries": [
+    {
+      "kind": "share",
+      "source": "architect/T034-pcm1.md",
+      "scratch": "firmware/contracts/T034-pcm1.md",
+      "sha256": "1626fc857146a3454e02bfee6a77a5a4c5402c99d59ec406d211ea2edbe383d3",
+      "part": "contracts"
+    },
+    {
+      "kind": "share",
+      "source": "architect/T034-release.json",
+      "scratch": "firmware/contracts/T034-release.json",
+      "sha256": "e908a0de85089ecb7feee028d49c72f205284f59568f5c9b5aecc8b9d65714b3",
+      "part": "contracts"
+    },
+    {
+      "kind": "share",
+      "source": "architect/T069-p1g1.json",
+      "scratch": "firmware/contracts/T069-p1g1.json",
+      "sha256": "1f8489161ad0ed8d1fafff4e262de538a8ab05008c4b1278f04d5c1aee8be39b",
+      "part": "contracts"
+    },
+    {
+      "kind": "share",
+      "source": "architect/T069-p1g1.md",
+      "scratch": "firmware/contracts/T069-p1g1.md",
+      "sha256": "cba0b171aa8199ba82fdd946fac94947d8f94937e04c1221bf6234be15186e33",
+      "part": "contracts"
+    },
+    {
+      "kind": "share",
+      "source": "architect/T069-release.json",
+      "scratch": "firmware/contracts/T069-release.json",
+      "sha256": "345a3e48387c8918b0e913e00290c7017045e0e380901280428368913ceca245",
+      "part": "contracts"
+    },
+    {
+      "kind": "share",
+      "source": "usb_device/T070-source-map-657de01c.json",
+      "scratch": "firmware/contracts/T070-source-map.json",
+      "sha256": "657de01c59c40074ed99b328ef21f10a0615435a9bc6a1d09348642c8f85f065",
+      "part": "provenance"
+    },
+    {
+      "kind": "share",
+      "source": "environment/T070-0506ffb8-replay.md",
+      "scratch": "firmware/contracts/T072-exact-replay.md",
+      "sha256": "bbb0fd40d4d99ffc091ceeebd998e9b104279d39cd6ea695bf1a54f38dde992f",
+      "part": "provenance"
+    },
+    {
+      "kind": "share",
+      "source": "environment/T072-merged-overlay.md",
+      "scratch": "firmware/contracts/T072-merged-overlay.md",
+      "sha256": "36899d70e88b59fc4623b2666faaa16fc2654bf947f44f93be4225c26116803b",
+      "part": "provenance"
+    },
+    {
+      "kind": "share",
+      "source": "environment/T070-0506ffb8-overlay-receipt.json",
+      "scratch": "firmware/contracts/T072-overlay-receipt.json",
+      "sha256": "afbbcd6ebdb14dd3f418f2df9cd862080caffe405a078bc565aecb4220c0ed6b",
+      "part": "provenance"
+    },
+    {
+      "kind": "share",
+      "source": "architect/T034-samples.py",
+      "scratch": "firmware/contracts/pcm1-samples.py",
+      "sha256": "2ad1f10387e9fe008b2082e059c393c79e0a601ceeb6d5acf620cbc6c69d43d0",
+      "part": "contracts"
+    },
+    {
+      "kind": "share",
+      "source": "architect/T034-pcm1.h",
+      "scratch": "firmware/contracts/pcm1.h",
+      "sha256": "798ae940fe39f06cdad30f32e64b864a02a94736d9a941166db9b272bc4e87a0",
+      "part": "contracts"
+    },
+    {
+      "kind": "share",
+      "source": "architect/T034-pcm1.json",
+      "scratch": "firmware/contracts/pcm1.json",
+      "sha256": "75910e4d4e3feb6c3a4b025b331f8309f3883800f9cc8da69c2969fd1cea6f95",
+      "part": "contracts"
+    },
+    {
+      "kind": "derived",
+      "source": "T072 exact receipt plus unchanged Audio verified stock/T039",
+      "scratch": "firmware/contracts/pcm1g-overlay.sha256",
+      "sha256": "b2a3d6f7b41477f10b31d2b913e4054a73ec58e4af076c9da4efcfd469d2d6ed",
+      "part": "provenance"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/modules/usb_device/pcm1g_CMakeLists.txt",
+      "scratch": "firmware/modules/usb_device/pcm1g/CMakeLists.txt",
+      "sha256": "d3c2a32397cee6488bfe383c9d844fe6f132aad33d688698be1a5183412315c7",
+      "part": "device-core"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/modules/usb_device/pcm1g_backend_fake.c",
+      "scratch": "firmware/modules/usb_device/pcm1g/backend_fake.c",
+      "sha256": "d0511e5fc0ce6c105f06fc35a57bf021c3a9b5dc58563961a53e0c45f700388d",
+      "part": "device-core"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/modules/usb_device/pcm1g_backend_tinyusb.c",
+      "scratch": "firmware/modules/usb_device/pcm1g/backend_tinyusb.c",
+      "sha256": "b40cdafd91e12b99a9c88e155e32aa2958450fe6e3a333804eb8333fbca1dafc",
+      "part": "device-native"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/modules/usb_device/pcm1g_core.c",
+      "scratch": "firmware/modules/usb_device/pcm1g/core.c",
+      "sha256": "986c384eb70d3a76595f09954d44661e0d583b0f686882b5c39b3c82eb03399e",
+      "part": "device-core"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/modules/usb_device/pcm1g_core.h",
+      "scratch": "firmware/modules/usb_device/pcm1g/core.h",
+      "sha256": "168d2218db5eb663f80b2ef1f89d4184e06b156ad21389a0445fd41294b99875",
+      "part": "device-core"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/modules/usb_device/pcm1g_ep0.c",
+      "scratch": "firmware/modules/usb_device/pcm1g/ep0.c",
+      "sha256": "0be66e49fdbafa19eb7ba39e96c22dda7274989956a12af0b1bdebd6b7ca2a43",
+      "part": "device-core"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/modules/usb_device/pcm1g_ep0.h",
+      "scratch": "firmware/modules/usb_device/pcm1g/ep0.h",
+      "sha256": "f48f4ded368b6f5c81a2a303b3b82c924e3f8d99e3e773a76199f35f21d839a3",
+      "part": "device-core"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/modules/usb_device/pcm1g_gate.c",
+      "scratch": "firmware/modules/usb_device/pcm1g/gate.c",
+      "sha256": "f00d4237a203105cb1f239ff9282644c141f0888e43257c9e13d1a6ad93d9e57",
+      "part": "device-core"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/modules/usb_device/pcm1g_gate.h",
+      "scratch": "firmware/modules/usb_device/pcm1g/gate.h",
+      "sha256": "e9f9e493dc7433b618845dcf076a138f3fd1298b1e7787dfe35f745c7ffbc316",
+      "part": "device-core"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/modules/usb_device/pcm1g_native_ep0.c",
+      "scratch": "firmware/modules/usb_device/pcm1g/native_ep0.c",
+      "sha256": "8ea44009f434fd20f4e39b314c5af24d376900f3d775793bfc08db348e481263",
+      "part": "device-native"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/modules/usb_device/pcm1g_pcm1_instance.h",
+      "scratch": "firmware/modules/usb_device/pcm1g/pcm1_instance.h",
+      "sha256": "41fa9f9de68813f0c5e69caf9293fdf0cf93d0cafcc02b96cad755837f5cf9ed",
+      "part": "device-core"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/modules/usb_device/pcm1g_native_hooks.h",
+      "scratch": "firmware/modules/usb_device/pcm1g/pcm1g_native_hooks.h",
+      "sha256": "34328c5198e00ee13512b0f43a7810cece4bf9d2d67c5b1951d968b9f88cddca",
+      "part": "device-native"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/modules/usb_device/pcm1g_test.c",
+      "scratch": "firmware/modules/usb_device/pcm1g/test.c",
+      "sha256": "34bf2158643d00049c150755a626e3928eedaebef3a3ff00b616a47c1d735a61",
+      "part": "device-test"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/modules/usb_device/pcm1g_tinyusb.patch",
+      "scratch": "firmware/modules/usb_device/pcm1g/tinyusb.patch",
+      "sha256": "0506ffb87c51cfa7f94d0aafab8a84aa3480e6c3823a5b9c53402ab109f858bc",
+      "part": "device-native"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/modules/usb_device/pcm1g_wire.c",
+      "scratch": "firmware/modules/usb_device/pcm1g/wire.c",
+      "sha256": "63afcb3b09a44e7ae57417cb17518eef5f67ab438415e67b50b73334d74b3681",
+      "part": "device-core"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/targets/pcm1g_BUILD.md",
+      "scratch": "firmware/targets/pcm1g/BUILD.md",
+      "sha256": "6a009cabd9fcc39919c5729481b45a6f50b4f0e10ebfe0434f03eaf686b92841",
+      "part": "targets"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/targets/pcm1g_CMakeLists.txt",
+      "scratch": "firmware/targets/pcm1g/CMakeLists.txt",
+      "sha256": "acd7e2bf42c6e9cba439e96a372e6440bb7e18c8e6344bff67bc9c8594dd7e7b",
+      "part": "targets"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/targets/pcm1g_verify_host.py",
+      "scratch": "firmware/targets/pcm1g/verify_host.py",
+      "sha256": "f00ea3fe66a4b21b80078768f46fb0f584975001b27646284a32e018c7cba0b1",
+      "part": "targets"
+    },
+    {
+      "kind": "repo",
+      "source": "firmware/targets/pcm1g_yd_main.c",
+      "scratch": "firmware/targets/pcm1g/yd_main.c",
+      "sha256": "36f007b9830f70e656f4695aa6449a1e1032152b8738a83c74438538f09a9679",
+      "part": "targets"
+    }
+  ]
+}

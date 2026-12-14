@@ -1,0 +1,36 @@
+cmake_minimum_required(VERSION 3.19)
+project(minimidi_runtime1_host LANGUAGES C)
+
+if(CMAKE_CROSSCOMPILING OR MM1_USB_DEVICE_NATIVE)
+    message(FATAL_ERROR "Runtime1 is host fake-USB only; no SDK or ARM target")
+endif()
+enable_testing()
+set(MM1_USB_DEVICE_NATIVE OFF)
+get_filename_component(RUNTIME1_FIRMWARE "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+set(RUNTIME1_CONTRACTS "${RUNTIME1_FIRMWARE}/contracts")
+set(RUNTIME1_MODULE "${RUNTIME1_FIRMWARE}/modules/boot")
+
+foreach(peer IN ITEMS usb_device midi_router session)
+    add_subdirectory("${RUNTIME1_FIRMWARE}/modules/${peer}" "${CMAKE_CURRENT_BINARY_DIR}/${peer}")
+endforeach()
+
+add_library(mm_boot1 STATIC "${RUNTIME1_MODULE}/boot_base_usb.c")
+target_compile_features(mm_boot1 PUBLIC c_std_11)
+target_include_directories(mm_boot1 PUBLIC "${RUNTIME1_MODULE}" "${RUNTIME1_CONTRACTS}")
+target_link_libraries(mm_boot1 PUBLIC mm1_midi_router mm1_session)
+set_target_properties(mm_boot1 PROPERTIES C_EXTENSIONS OFF)
+
+set(RUNTIME1_MODULE "${RUNTIME1_FIRMWARE}/modules/runtime")
+add_executable(mm_runtime1_host slice1_assembly.c host_main.c
+    "${RUNTIME1_MODULE}/mm_runtime_base_usb.c" "${RUNTIME1_CONTRACTS}/slice1_golden.c")
+target_include_directories(mm_runtime1_host PRIVATE "${RUNTIME1_MODULE}")
+target_link_libraries(mm_runtime1_host PRIVATE mm_boot1 mm1_usb_device)
+set_target_properties(mm_runtime1_host PROPERTIES C_EXTENSIONS OFF)
+
+add_executable(test_boot_base_usb "${RUNTIME1_FIRMWARE}/modules/boot/test_boot_base_usb.c")
+target_link_libraries(test_boot_base_usb PRIVATE mm_boot1)
+set_target_properties(test_boot_base_usb PROPERTIES C_EXTENSIONS OFF)
+
+add_test(NAME runtime1_boot_module COMMAND test_boot_base_usb)
+add_test(NAME runtime1_ready_trace COMMAND mm_runtime1_host "${RUNTIME1_CONTRACTS}/slice1_smoke.tsv")
+add_test(NAME runtime1_refused_no_io COMMAND mm_runtime1_host --rejected)

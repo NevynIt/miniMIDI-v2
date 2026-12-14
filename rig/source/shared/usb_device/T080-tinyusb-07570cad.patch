@@ -1,0 +1,420 @@
+diff --git a/src/device/dcd.h b/src/device/dcd.h
+--- a/src/device/dcd.h
++++ b/src/device/dcd.h
+@@ -55,7 +55,8 @@
+ typedef struct TU_ATTR_ALIGNED(4) {
+   uint8_t rhport;
+   uint8_t event_id;
++  uint32_t pcm1d_tag; /* private, SETUP sequence or matched EP81 ticket by event kind */
+ 
+   union {
+     // BUS RESET
+     struct {
+@@ -193,46 +194,46 @@
+ extern void dcd_event_handler(dcd_event_t const * event, bool in_isr);
+ 
+ // helper to send bus signal event
+ TU_ATTR_ALWAYS_INLINE static inline void dcd_event_bus_signal (uint8_t rhport, dcd_eventid_t eid, bool in_isr) {
+-  dcd_event_t event;
++  dcd_event_t event = {.pcm1d_tag = 0};
+   event.rhport = rhport;
+   event.event_id = eid;
+   dcd_event_handler(&event, in_isr);
+ }
+ 
+ // helper to send bus reset event
+ TU_ATTR_ALWAYS_INLINE static inline  void dcd_event_bus_reset (uint8_t rhport, tusb_speed_t speed, bool in_isr) {
+-  dcd_event_t event;
++  dcd_event_t event = {.pcm1d_tag = 0};
+   event.rhport = rhport;
+   event.event_id = DCD_EVENT_BUS_RESET;
+   event.bus_reset.speed = speed;
+   dcd_event_handler(&event, in_isr);
+ }
+ 
+ // helper to send setup received
+ TU_ATTR_ALWAYS_INLINE static inline void dcd_event_setup_received(uint8_t rhport, uint8_t const * setup, bool in_isr) {
+-  dcd_event_t event;
++  dcd_event_t event = {.pcm1d_tag = 0};
+   event.rhport = rhport;
+   event.event_id = DCD_EVENT_SETUP_RECEIVED;
+   memcpy(&event.setup_received, setup, sizeof(tusb_control_request_t));
+   dcd_event_handler(&event, in_isr);
+ }
+ 
+ // helper to send transfer complete event
+ TU_ATTR_ALWAYS_INLINE static inline void dcd_event_xfer_complete (uint8_t rhport, uint8_t ep_addr, uint32_t xferred_bytes, uint8_t result, bool in_isr) {
+-  dcd_event_t event;
++  dcd_event_t event = {.pcm1d_tag = 0};
+   event.rhport = rhport;
+   event.event_id = DCD_EVENT_XFER_COMPLETE;
+   event.xfer_complete.ep_addr = ep_addr;
+   event.xfer_complete.len     = xferred_bytes;
+   event.xfer_complete.result  = result;
+   dcd_event_handler(&event, in_isr);
+ }
+ 
+ TU_ATTR_ALWAYS_INLINE static inline void dcd_event_sof(uint8_t rhport, uint32_t frame_count, bool in_isr) {
+-  dcd_event_t event;
++  dcd_event_t event = {.pcm1d_tag = 0};
+   event.rhport = rhport;
+   event.event_id = DCD_EVENT_SOF;
+   event.sof.frame_count = frame_count;
+   dcd_event_handler(&event, in_isr);
+ }
+diff --git a/src/device/usbd.c b/src/device/usbd.c
+--- a/src/device/usbd.c
++++ b/src/device/usbd.c
+@@ -349,14 +349,40 @@
+ #if OSAL_MUTEX_REQUIRED
+   tu_static osal_mutex_def_t _ubsd_mutexdef;
+   tu_static osal_mutex_t _usbd_mutex;
+ #else
+   #define _usbd_mutex   NULL
+ #endif
+ 
++#include "pcm1d_native_hooks.h"
++
++static uint32_t pcm1d_dispatch_tag;
++
++void p1d_usbd_sample(struct wd_sample *s) {
++  s->setup = pcm1d_dispatch_tag;
++  s->config = _usbd_dev.cfg_num;
++  if (_usbd_q && !_usbd_queued_setup && !tud_task_event_ready()) s->flags |= WD_Q_EMPTY;
++  if (_usbd_dev.ep_status[1][TUSB_DIR_IN].busy) s->flags |= WD_USBD_BUSY;
++  if (_usbd_dev.ep_status[1][TUSB_DIR_IN].claimed) s->flags |= WD_USBD_CLAIM;
++  if (_usbd_dev.ep_status[1][TUSB_DIR_IN].stalled) s->flags |= WD_USBD_STALL;
++}
++
++bool p1d_usbd_retire_owner(uint32_t tag) {
++  struct wd_sample s = {0};
++  p1d_usbd_sample(&s);
++  if (!tag || tag != s.setup || s.config != 1 ||
++      (s.flags & (WD_Q_EMPTY|WD_USBD_BUSY|WD_USBD_STALL)) != (WD_Q_EMPTY|WD_USBD_BUSY) ||
++      !p1d_native_retire_guard()) return false;
++  _usbd_dev.ep_status[1][TUSB_DIR_IN].busy = 0;
++  _usbd_dev.ep_status[1][TUSB_DIR_IN].claimed = 0;
++  return true;
++}
++
+ TU_ATTR_ALWAYS_INLINE static inline bool queue_event(dcd_event_t const * event, bool in_isr) {
+-  TU_ASSERT(osal_queue_send(_usbd_q, event, in_isr));
++  const bool committed = osal_queue_send(_usbd_q, event, in_isr);
++  p1d_native_queue(event, in_isr, committed);
++  TU_ASSERT(committed);
+   tud_event_hook_cb(event->rhport, event->event_id, in_isr);
+   return true;
+ }
+ 
+ //--------------------------------------------------------------------+
+@@ -595,15 +621,16 @@
+     if (event.event_id == DCD_EVENT_SETUP_RECEIVED) TU_LOG_USBD("\r\n"); // extra line for setup
+     TU_LOG_USBD("USBD %s ", event.event_id < DCD_EVENT_COUNT ? _usbd_event_str[event.event_id] : "CORRUPTED");
+ #endif
+ 
+     switch (event.event_id) {
+       case DCD_EVENT_BUS_RESET:
+         TU_LOG_USBD(": %s Speed\r\n", tu_str_speed[event.bus_reset.speed]);
+         usbd_reset(event.rhport);
+         _usbd_dev.speed = event.bus_reset.speed;
++        p1d_native_bus_reset();
+         break;
+ 
+       case DCD_EVENT_UNPLUGGED:
+         TU_LOG_USBD("\r\n");
+         usbd_reset(event.rhport);
+         tud_umount_cb();
+@@ -625,15 +652,18 @@
+         // mark both in & out control as free
+         _usbd_dev.ep_status[0][TUSB_DIR_OUT].busy = 0;
+         _usbd_dev.ep_status[0][TUSB_DIR_OUT].claimed = 0;
+         _usbd_dev.ep_status[0][TUSB_DIR_IN].busy = 0;
+         _usbd_dev.ep_status[0][TUSB_DIR_IN].claimed = 0;
+ 
+         // Process control request
+-        if (!process_control_request(event.rhport, &event.setup_received)) {
++        pcm1d_dispatch_tag = event.pcm1d_tag;
++        const bool ctrl_ok = process_control_request(event.rhport, &event.setup_received);
++        pcm1d_dispatch_tag = 0;
++        if (!ctrl_ok) {
+           TU_LOG_USBD("  Stall EP0\r\n");
+           // Failed -> stall both control endpoint IN and OUT
+           dcd_edpt_stall(event.rhport, 0);
+           dcd_edpt_stall(event.rhport, 0 | TUSB_DIR_IN_MASK);
+         }
+         break;
+ 
+@@ -641,22 +671,27 @@
+         // Invoke the class callback associated with the endpoint address
+         uint8_t const ep_addr = event.xfer_complete.ep_addr;
+         uint8_t const epnum = tu_edpt_number(ep_addr);
+         uint8_t const ep_dir = tu_edpt_dir(ep_addr);
++        const bool iso = ep_addr == WD_EP81;
++        const bool dispatch = !iso || p1d_native_consume_begin(&event);
++        bool dispatched_ok = true;
+ 
+         TU_LOG_USBD("on EP %02X with %u bytes\r\n", ep_addr, (unsigned int) event.xfer_complete.len);
+ 
+         _usbd_dev.ep_status[epnum][ep_dir].busy = 0;
+         _usbd_dev.ep_status[epnum][ep_dir].claimed = 0;
+ 
+         if (0 == epnum) {
+           usbd_control_xfer_cb(event.rhport, ep_addr, (xfer_result_t) event.xfer_complete.result,
+                                event.xfer_complete.len);
+-        } else {
++        } else if (dispatch) {
+           usbd_class_driver_t const* driver = get_driver(_usbd_dev.ep2drv[epnum][ep_dir]);
+           TU_ASSERT(driver,);
+ 
+           TU_LOG_USBD("  %s xfer callback\r\n", driver->name);
+-          driver->xfer_cb(event.rhport, ep_addr, (xfer_result_t) event.xfer_complete.result, event.xfer_complete.len);
++          dispatched_ok = driver->xfer_cb(event.rhport, ep_addr,
++                        (xfer_result_t) event.xfer_complete.result, event.xfer_complete.len);
+         }
++        if (iso) p1d_native_consume_end(dispatched_ok);
+         break;
+       }
+@@ -877,13 +912,22 @@
+     case TUSB_REQ_RCPT_INTERFACE: {
+       uint8_t const itf = tu_u16_low(p_request->wIndex);
+       TU_VERIFY(itf < TU_ARRAY_SIZE(_usbd_dev.itf2drv));
+ 
+       usbd_class_driver_t const * driver = get_driver(_usbd_dev.itf2drv[itf]);
++      if (itf <= PCM1D_AS && p_request->bmRequestType_bit.type == TUSB_REQ_TYPE_STANDARD &&
++          p_request->bRequest == TUSB_REQ_SET_INTERFACE) {
++        const unsigned action = p1d_native_set_prepare(p_request, pcm1d_dispatch_tag, _usbd_dev.cfg_num);
++        if (action == PCM1D_ACK) return tud_control_status(rhport, p_request);
++        if (action != PCM1D_CLASS) return false;
++        const bool ok = driver && invoke_class_control(rhport, driver, p_request);
++        p1d_native_set_finished(ok);
++        return ok; // never generic SET_INTERFACE ACK fallback
++      }
+       TU_VERIFY(driver);
+ 
+       // all requests to Interface (STD or Class) is forwarded to class driver.
+       // notable requests are: GET HID REPORT DESCRIPTOR, SET_INTERFACE, GET_INTERFACE
+       if ( !invoke_class_control(rhport, driver, p_request) ) {
+         // For GET_INTERFACE and SET_INTERFACE, it is mandatory to respond even if the class
+         // driver doesn't use alternate settings or implement this
+         TU_VERIFY(TUSB_REQ_TYPE_STANDARD == p_request->bmRequestType_bit.type);
+@@ -1205,12 +1249,12 @@
+       if (_usbd_dev.suspended) {
+         _usbd_dev.suspended = 0;
+ 
+-        dcd_event_t const event_resume = {.rhport = event->rhport, .event_id = DCD_EVENT_RESUME};
++        dcd_event_t const event_resume = {.rhport = event->rhport, .event_id = DCD_EVENT_RESUME, .pcm1d_tag = 0};
+         queue_event(&event_resume, in_isr);
+       }
+ 
+       if (tu_bit_test(_usbd_dev.sof_consumer, SOF_CONSUMER_USER)) {
+-        dcd_event_t const event_sof = {.rhport = event->rhport, .event_id = DCD_EVENT_SOF, .sof.frame_count = event->sof.frame_count};
++        dcd_event_t const event_sof = {.rhport = event->rhport, .event_id = DCD_EVENT_SOF, .pcm1d_tag = 0, .sof.frame_count = event->sof.frame_count};
+         queue_event(&event_sof, in_isr);
+       }
+       break;
+@@ -1272,11 +1316,12 @@
+ // Helper to defer an isr function
+ void usbd_defer_func(osal_task_func_t func, void* param, bool in_isr) {
+   dcd_event_t event = {
+       .rhport   = 0,
+       .event_id = USBD_EVENT_FUNC_CALL,
++      .pcm1d_tag = 0,
+   };
+   event.func_call.func  = func;
+   event.func_call.param = param;
+ 
+   queue_event(&event, in_isr);
+ }
+diff --git a/src/portable/raspberrypi/rp2040/dcd_rp2040.c b/src/portable/raspberrypi/rp2040/dcd_rp2040.c
+--- a/src/portable/raspberrypi/rp2040/dcd_rp2040.c
++++ b/src/portable/raspberrypi/rp2040/dcd_rp2040.c
+@@ -146,28 +146,66 @@
+ static void hw_endpoint_xfer(uint8_t ep_addr, uint8_t* buffer, uint16_t total_bytes) {
+   struct hw_endpoint* ep = hw_endpoint_get_by_addr(ep_addr);
+   hw_endpoint_xfer_start(ep, buffer, total_bytes);
+ }
+ 
++#include "pcm1d_native_hooks.h"
++
++uint32_t p1d_dcd_owner_flags(void) {
++  struct hw_endpoint* ep = hw_endpoint_get_by_addr(WD_EP81);
++  if (ep->ep_addr != WD_EP81 || ep->rx || ep->transfer_type != TUSB_XFER_ISOCHRONOUS ||
++      ep->wMaxPacketSize != WD_BYTES || ep->buffer_control != &usb_dpram->ep_buf_ctrl[1].in ||
++      ep->endpoint_control != &usb_dpram->ep_ctrl[0].in ||
++      ep->hw_data_buf != &usb_dpram->epx_data[0] || ep->remaining_len || ep->xferred_len) return 0;
++  return ep->active ? WD_DCD_LIVE : WD_DCD_IDLE;
++}
++
++bool p1d_dcd_read_p0(uint8_t out[WD_BYTES]) {
++  if (p1d_dcd_owner_flags() != WD_DCD_LIVE) return false;
++  const volatile uint8_t* src = &usb_dpram->epx_data[0];
++  for (unsigned i=0; i<WD_BYTES; ++i) out[i] = src[i];
++  return true;
++}
++
++bool p1d_dcd_clear_held(uint32_t old_ep, uint32_t old_bank) {
++  if (!p1d_hw_quiet() || usb_hw->abort != WD_ABORT_MASK || usb_hw->abort_done != WD_ABORT_MASK ||
++      usb_dpram->ep_ctrl[0].in != old_ep || usb_dpram->ep_buf_ctrl[1].in != old_bank ||
++      p1d_dcd_owner_flags() != WD_DCD_LIVE) return false;
++  /* Only here: active bank still owned under fresh DONE and ABORT. */
++  usb_dpram->ep_buf_ctrl[1].in = 0;
++  usb_dpram->ep_ctrl[0].in = old_ep & ~WD_EP_ENABLE;
++  hw_endpoint_reset_transfer(hw_endpoint_get_by_addr(WD_EP81));
++  return true;
++}
++
+ static void __tusb_irq_path_func(hw_handle_buff_status)(void) {
+   uint32_t remaining_buffers = usb_hw->buf_status;
+   pico_trace("buf_status = 0x%08lx\r\n", remaining_buffers);
+   uint bit = 1u;
+   for (uint8_t i = 0; remaining_buffers && i < USB_MAX_ENDPOINTS * 2; i++) {
+     if (remaining_buffers & bit) {
++      const bool iso = i == 2u * tu_edpt_number(WD_EP81);
++      const uint32_t tag = iso ? p1d_native_irq_begin() : 0;
++      if (iso && !tag) p1d_native_irq_unclear(); /* preserve pre-clear failure evidence */
+       // clear this in advance
+       usb_hw_clear->buf_status = bit;
+ 
+       // IN transfer for even i, OUT transfer for odd i
+       struct hw_endpoint* ep = hw_endpoint_get_by_num(i >> 1u, (i & 1u) ? TUSB_DIR_OUT : TUSB_DIR_IN);
+ 
+-      // Continue xfer
+-      bool done = hw_endpoint_xfer_continue(ep);
+-      if (done) {
+-        // Notify
+-        dcd_event_xfer_complete(0, ep->ep_addr, ep->xferred_len, XFER_RESULT_SUCCESS, true);
+-        hw_endpoint_reset_transfer(ep);
++      if (!iso || tag) {
++        const bool done = hw_endpoint_xfer_continue(ep);
++        if (done) {
++          const dcd_event_t complete = {
++            .rhport = 0, .event_id = DCD_EVENT_XFER_COMPLETE, .pcm1d_tag = tag,
++            .xfer_complete = {.ep_addr = ep->ep_addr, .result = XFER_RESULT_SUCCESS, .len = ep->xferred_len}
++          };
++          dcd_event_handler(&complete, true);
++          hw_endpoint_reset_transfer(ep);
++        } else if (iso) {
++          p1d_native_irq_unclear();
++        }
+       }
+       remaining_buffers &= ~bit;
+     }
+     bit <<= 1u;
+   }
+@@ -263,14 +301,26 @@
+   if (status & USB_INTS_SETUP_REQ_BITS) {
+     handled |= USB_INTS_SETUP_REQ_BITS;
+     uint8_t const* setup = remove_volatile_cast(uint8_t const*, &usb_dpram->setup_packet);
+ 
++    const volatile uint8_t* observed = (const volatile uint8_t*) &usb_dpram->setup_packet;
++    uint8_t before[sizeof(tusb_control_request_t)];
++    for (size_t j=0; j<sizeof before; ++j) before[j]=observed[j];
++
+     // reset pid to both 1 (data and ack)
+     reset_ep0();
+ 
+     // Pass setup packet to tiny usb
+-    dcd_event_setup_received(0, setup, true);
++    dcd_event_t event = {.rhport = 0, .event_id = DCD_EVENT_SETUP_RECEIVED, .pcm1d_tag = 0};
++    memcpy(&event.setup_received, setup, sizeof event.setup_received);
++    const uint8_t* queued = (const uint8_t*) &event.setup_received;
++    bool coherent = !(status & USB_INTS_BUS_RESET_BITS);
++    for (size_t j=0; j<sizeof before; ++j) {
++      if (before[j] != queued[j] || observed[j] != queued[j]) { coherent=false; break; }
++    }
++    event.pcm1d_tag = p1d_native_setup(coherent);
++    dcd_event_handler(&event, true);
+     usb_hw_clear->sie_status = USB_SIE_STATUS_SETUP_REC_BITS;
+   }
+ 
+ #if FORCE_VBUS_DETECT == 0
+   // Since we force VBUS detect On, device will always think it is connected and
+@@ -515,8 +565,19 @@
+ bool dcd_edpt_xfer(__unused uint8_t rhport, uint8_t ep_addr, uint8_t* buffer, uint16_t total_bytes) {
+   assert(rhport == 0);
++  if (ep_addr == WD_EP81) {
++    struct hw_endpoint* ep = hw_endpoint_get_by_addr(ep_addr);
++    const uint32_t key = p1d_native_guard_begin();
++    bool ok = p1d_native_submit(total_bytes, ep->wMaxPacketSize, ep->active);
++    if (ok) {
++      hw_endpoint_xfer(ep_addr, buffer, total_bytes);
++      ok = p1d_native_publish_ok();
++    }
++    p1d_native_guard_end(key);
++    return ok;
++  }
+   hw_endpoint_xfer(ep_addr, buffer, total_bytes);
+   return true;
+ }
+ 
+ void dcd_edpt_stall(uint8_t rhport, uint8_t ep_addr) {
+   (void) rhport;
+diff --git a/src/portable/raspberrypi/rp2040/rp2040_usb.c b/src/portable/raspberrypi/rp2040/rp2040_usb.c
+--- a/src/portable/raspberrypi/rp2040/rp2040_usb.c
++++ b/src/portable/raspberrypi/rp2040/rp2040_usb.c
+@@ -93,7 +93,9 @@
+   ep->user_buf = 0;
+ }
+ 
++#include "pcm1d_native_hooks.h"
++
+ void __tusb_irq_path_func(_hw_endpoint_buffer_control_update32)(struct hw_endpoint* ep, uint32_t and_mask,
+                                                                uint32_t or_mask) {
+   uint32_t value = 0;
+ 
+@@ -184,11 +186,18 @@
+ 
+   *ep->endpoint_control = ep_ctrl;
+ 
+   TU_LOG(3, "  Prepare BufCtrl: [0] = 0x%04x  [1] = 0x%04x\r\n", tu_u32_low16(buf_ctrl), tu_u32_high16(buf_ctrl));
+ 
+   // Finally, write to buffer_control which will trigger the transfer
+   // the next time the controller polls this dpram address
++  const bool trace_iso = !is_host && ep->ep_addr == WD_EP81;
++  if (trace_iso && !p1d_native_pre_bank()) return;
+   _hw_endpoint_buffer_control_set_value32(ep, buf_ctrl);
++  if (trace_iso) {
++    const uint16_t first = (uint16_t)ep->hw_data_buf[0] |
++                           (uint16_t)((uint16_t)ep->hw_data_buf[1] << 8);
++    p1d_native_bank_published(ep_ctrl, buf_ctrl, first);
++  }
+ }
+ 
+ void hw_endpoint_xfer_start(struct hw_endpoint* ep, uint8_t* buffer, uint16_t total_len) {
+diff --git a/src/class/audio/audio_device.c b/src/class/audio/audio_device.c
+--- a/src/class/audio/audio_device.c
++++ b/src/class/audio/audio_device.c
+@@ -1755,8 +1755,10 @@
++#include "pcm1d_native_hooks.h"
++
+ static bool audiod_set_interface(uint8_t rhport, tusb_control_request_t const *p_request) {
+   (void) rhport;
+ 
+   // Here we need to do the following:
+ 
+   // 1. Find the audio driver assigned to the given interface to be set
+   // Since one audio driver interface has to be able to cover an unknown number of interfaces (AC, AS + its alternate settings), the best memory efficient way to solve this is to always search through the descriptors.
+   // The audio driver is mapped to an audio function by a reference pointer to the corresponding AC interface of this audio function which serves as a starting point for searching
+@@ -1945,8 +1947,10 @@
+         p_desc = tu_desc_next(p_desc);
+       }
+ 
+       TU_VERIFY(foundEPs == nEps);
+ 
+       // Invoke one callback for a final set interface
+       TU_VERIFY(tud_audio_set_itf_cb(rhport, p_request));
++      TU_VERIFY(p1d_native_audio_final(p_request, audio->alt_setting[idxItf],
++                audio->ep_in, audio->ep_in_as_intf_num, tu_fifo_count(&audio->ep_in_ff)));
+ 
+@@ -2027,10 +2031,8 @@
+ 
+ #if CFG_TUD_AUDIO_ENABLE_EP_IN && CFG_TUD_AUDIO_EP_IN_FLOW_CONTROL
+   audiod_calc_tx_packet_sz(audio);
+ #endif
+ 
+-  tud_control_status(rhport, p_request);
+-
+-  return true;
++  return tud_control_status(rhport, p_request);
+ }
+ 

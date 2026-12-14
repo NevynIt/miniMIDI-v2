@@ -1,0 +1,140 @@
+{
+  "task": "T070",
+  "scope": "Private PCM1G1 Device component; offline source and fake/model qualification only; no native action.",
+  "release": {
+    "path": "architect/T069-release.json",
+    "sha256": "345a3e48387c8918b0e913e00290c7017045e0e380901280428368913ceca245"
+  },
+  "sdk": "a1438dff1d38bd9c65dbd693f0e5db4b9ae91779",
+  "tinyusb": "86ad6e56c1700e85f1c5678607a762cfe3aa2f47",
+  "board": "yd_rp2040_4mb",
+  "files": [
+    {
+      "source": "firmware/modules/usb_device/pcm1g_CMakeLists.txt",
+      "scratch": "firmware/modules/usb_device/pcm1g/CMakeLists.txt",
+      "sha256": "d3c2a32397cee6488bfe383c9d844fe6f132aad33d688698be1a5183412315c7"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1g_backend_fake.c",
+      "scratch": "firmware/modules/usb_device/pcm1g/backend_fake.c",
+      "sha256": "d0511e5fc0ce6c105f06fc35a57bf021c3a9b5dc58563961a53e0c45f700388d"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1g_backend_tinyusb.c",
+      "scratch": "firmware/modules/usb_device/pcm1g/backend_tinyusb.c",
+      "sha256": "b40cdafd91e12b99a9c88e155e32aa2958450fe6e3a333804eb8333fbca1dafc"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1g_core.c",
+      "scratch": "firmware/modules/usb_device/pcm1g/core.c",
+      "sha256": "986c384eb70d3a76595f09954d44661e0d583b0f686882b5c39b3c82eb03399e"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1g_core.h",
+      "scratch": "firmware/modules/usb_device/pcm1g/core.h",
+      "sha256": "168d2218db5eb663f80b2ef1f89d4184e06b156ad21389a0445fd41294b99875"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1g_ep0.c",
+      "scratch": "firmware/modules/usb_device/pcm1g/ep0.c",
+      "sha256": "0be66e49fdbafa19eb7ba39e96c22dda7274989956a12af0b1bdebd6b7ca2a43"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1g_ep0.h",
+      "scratch": "firmware/modules/usb_device/pcm1g/ep0.h",
+      "sha256": "f48f4ded368b6f5c81a2a303b3b82c924e3f8d99e3e773a76199f35f21d839a3"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1g_gate.c",
+      "scratch": "firmware/modules/usb_device/pcm1g/gate.c",
+      "sha256": "f00d4237a203105cb1f239ff9282644c141f0888e43257c9e13d1a6ad93d9e57"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1g_gate.h",
+      "scratch": "firmware/modules/usb_device/pcm1g/gate.h",
+      "sha256": "e9f9e493dc7433b618845dcf076a138f3fd1298b1e7787dfe35f745c7ffbc316"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1g_native_ep0.c",
+      "scratch": "firmware/modules/usb_device/pcm1g/native_ep0.c",
+      "sha256": "8ea44009f434fd20f4e39b314c5af24d376900f3d775793bfc08db348e481263"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1g_native_hooks.h",
+      "scratch": "firmware/modules/usb_device/pcm1g/pcm1g_native_hooks.h",
+      "sha256": "34328c5198e00ee13512b0f43a7810cece4bf9d2d67c5b1951d968b9f88cddca"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1g_pcm1_instance.h",
+      "scratch": "firmware/modules/usb_device/pcm1g/pcm1_instance.h",
+      "sha256": "41fa9f9de68813f0c5e69caf9293fdf0cf93d0cafcc02b96cad755837f5cf9ed"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1g_test.c",
+      "scratch": "firmware/modules/usb_device/pcm1g/test.c",
+      "sha256": "34bf2158643d00049c150755a626e3928eedaebef3a3ff00b616a47c1d735a61"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1g_tinyusb.patch",
+      "scratch": "firmware/modules/usb_device/pcm1g/tinyusb.patch",
+      "sha256": "0506ffb87c51cfa7f94d0aafab8a84aa3480e6c3823a5b9c53402ab109f858bc"
+    },
+    {
+      "source": "firmware/modules/usb_device/pcm1g_wire.c",
+      "scratch": "firmware/modules/usb_device/pcm1g/wire.c",
+      "sha256": "63afcb3b09a44e7ae57417cb17518eef5f67ab438415e67b50b73334d74b3681"
+    }
+  ],
+  "contracts": [
+    {
+      "ref": "architect/T034-pcm1.h",
+      "scratch": "firmware/contracts/pcm1.h",
+      "sha256": "798ae940fe39f06cdad30f32e64b864a02a94736d9a941166db9b272bc4e87a0"
+    },
+    {
+      "ref": "architect/T069-p1g1.json",
+      "scratch": "firmware/contracts/T069-p1g1.json",
+      "sha256": "1f8489161ad0ed8d1fafff4e262de538a8ab05008c4b1278f04d5c1aee8be39b"
+    }
+  ],
+  "overlay": {
+    "path": "usb_device/T070-tinyusb-0506ffb8.patch",
+    "sha256": "0506ffb87c51cfa7f94d0aafab8a84aa3480e6c3823a5b9c53402ab109f858bc",
+    "receipt_path": "environment/T070-0506ffb8-overlay-receipt.json",
+    "receipt_sha256": "afbbcd6ebdb14dd3f418f2df9cd862080caffe405a078bc565aecb4220c0ed6b",
+    "paths": {
+      "src/device/usbd_control.c": {
+        "git_blob": "c9700fd9dbd379d43e8a7b3e870aa9338d6b7932",
+        "base_sha256": "f22f7a5b833670e2736dbdbffc00d7cd081b934d54e191aafd25375ee2427ee3",
+        "derived_sha256": "b62b369cae45f1297c03c1787ec71f0632d71f58a66f532911dda1122dd19354"
+      },
+      "src/device/dcd.h": {
+        "git_blob": "789552d47a3ec5acc503cde35c4095637de388c2",
+        "base_sha256": "6c1e262648c70347ce37bf086ac48fc428560464162217b808065ddaec5104a1",
+        "derived_sha256": "7e80db0dbad236488fb1466a8d38adbcf10cd415ab0cc53fbe51a60d0b1d361c"
+      },
+      "src/device/usbd.c": {
+        "git_blob": "2a6081673caf48c095119b57558e9924c2e9a255",
+        "base_sha256": "f15a6da11eca127b792bd04d3270e6ea3901b0a29c24f462d5687d63da1df6cb",
+        "derived_sha256": "7141ee54843e953792a24ceee0d791ca279e15e83a2c4850caff0a7bf66d1c23"
+      },
+      "src/portable/raspberrypi/rp2040/dcd_rp2040.c": {
+        "git_blob": "af08b549dcc50d6fe96f0b754ccf74cd0be7280d",
+        "base_sha256": "05910abe0b71c9c16894c797e4808ffc684ca17fc070524b83555f8449b720d0",
+        "derived_sha256": "287899059873b595ee42d868bb7affc931845956eae54e7dcc866fa3db7b629a"
+      },
+      "src/portable/raspberrypi/rp2040/rp2040_usb.c": {
+        "git_blob": "43f48da3968c0ce18b454df053d41dae988ff070",
+        "base_sha256": "99d3c85cfacff165dd952d192023416e6f763658d7c52d75fb8b77243e673c3b",
+        "derived_sha256": "941e76dfdc3376b7ec4da3f98932d8128d6b9b07f0c9bbe11c059bad2a8de59d"
+      }
+    }
+  },
+  "source_only_expected": {
+    "deviceHex": "12010002ef020140feca0940020301020301",
+    "configHex": "09027f000201008032080b0002010020040904000000010120000924010002ff2e000008240a100505000011240201130700100100000000000000000c2403020101000110000000090401000001022005090401010101022005102401020001010000000100000000000624020102100705810d6000010825010000000000",
+    "pcm_epoch1_sha256": "dd5afde4715439833577e2d682ce843b9777430f2c2f70460026b638da8e532a",
+    "queue_item_rp2040_bytes": 16,
+    "queue_tag_offset": 4
+  }
+}

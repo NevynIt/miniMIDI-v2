@@ -1,0 +1,17 @@
+[Unit]
+Description=Qwen4 local inference for the MiniMIDI TinyRig factory
+
+[Service]
+Type=simple
+UMask=0077
+MemoryLow=72G
+MemoryAccounting=yes
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=180
+ExecStartPre=/bin/sh -ec 'if test -S /home/jill/.local/state/tinyrig/p-fc4d07a370f1013c/local-inference.sock; then /usr/bin/rm -- /home/jill/.local/state/tinyrig/p-fc4d07a370f1013c/local-inference.sock; fi'
+ExecStart=/home/jill/.cache/tinyrig-local/qwen4-evidence-pilot/llama-b13171/llama-server --model /home/jill/.cache/tinyrig-local/qwen4-q8/Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf --alias qwen4-local --host /home/jill/.local/state/tinyrig/p-fc4d07a370f1013c/local-inference.sock --n-gpu-layers 99 --parallel 10 --ctx-size 1310720 --cont-batching --cache-prompt --slot-prompt-similarity 0.65 --reasoning on --jinja --no-webui --flash-attn on --cache-type-k f16 --cache-type-v f16 --lazy-mode off --log-verbosity 3
+ExecStartPost=/bin/sh -c 'until /usr/bin/curl --silent --fail --max-time 3 --unix-socket /home/jill/.local/state/tinyrig/p-fc4d07a370f1013c/local-inference.sock http://localhost/health >/dev/null; do sleep 1; done'
+
+[Install]
+WantedBy=default.target

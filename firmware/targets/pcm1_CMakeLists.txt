@@ -1,0 +1,90 @@
+cmake_minimum_required(VERSION 3.19)
+option(PCM1_NATIVE "Build the private-lab PCM-only YD diagnostic instead of host replay" OFF)
+
+get_filename_component(PCM1_FIRMWARE "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+set(PCM1_CONTRACTS_DIR "${PCM1_FIRMWARE}/contracts")
+
+function(pcm1_require_sha path digest)
+    if(NOT EXISTS "${path}")
+        message(FATAL_ERROR "Missing pinned PCM1 input: ${path}")
+    endif()
+    file(SHA256 "${path}" actual)
+    if(NOT actual STREQUAL digest)
+        message(FATAL_ERROR "PCM1 input hash mismatch: ${path} (${actual})")
+    endif()
+endfunction()
+
+function(pcm1_require_overlay_file root rel hash)
+    get_filename_component(derived "${root}/${rel}" REALPATH)
+    string(FIND "${derived}" "${root}/" inside)
+    if(NOT inside EQUAL 0)
+        message(FATAL_ERROR "PCM1 overlay input escaped private root: ${rel}")
+    endif()
+    pcm1_require_sha("${derived}" "${hash}")
+endfunction()
+
+pcm1_require_sha("${PCM1_CONTRACTS_DIR}/T034-release.json"
+    e908a0de85089ecb7feee028d49c72f205284f59568f5c9b5aecc8b9d65714b3)
+pcm1_require_sha("${PCM1_CONTRACTS_DIR}/pcm1.h"
+    798ae940fe39f06cdad30f32e64b864a02a94736d9a941166db9b272bc4e87a0)
+pcm1_require_sha("${PCM1_CONTRACTS_DIR}/pcm1.json"
+    75910e4d4e3feb6c3a4b025b331f8309f3883800f9cc8da69c2969fd1cea6f95)
+
+if(PCM1_NATIVE)
+    if(NOT PICO_SDK_PATH OR NOT EXISTS "${PICO_SDK_PATH}/external/pico_sdk_import.cmake")
+        message(FATAL_ERROR "Pass -DPICO_SDK_PATH=<T002 SDK>")
+    endif()
+    if(NOT PICO_BOARD STREQUAL "yd_rp2040_4mb")
+        message(FATAL_ERROR "Use -DPICO_BOARD=yd_rp2040_4mb with the T002 board header directory")
+    endif()
+    if(NOT PICO_TINYUSB_PATH OR NOT EXISTS "${PICO_TINYUSB_PATH}/src/device/usbd.c")
+        message(FATAL_ERROR "Pass -DPICO_TINYUSB_PATH=<T039 private PCM1 overlay>")
+    endif()
+    get_filename_component(overlay "${PICO_TINYUSB_PATH}" REALPATH)
+    get_filename_component(stock "${PICO_SDK_PATH}/lib/tinyusb" REALPATH)
+    if(overlay STREQUAL stock)
+        message(FATAL_ERROR "PCM1 native requires its private PCM1 overlay, not stock TinyUSB")
+    endif()
+    # Exact T039 apply receipt a0945dd8…; Audio class source remains unpatched.
+    pcm1_require_overlay_file("${overlay}" "src/device/usbd.c"
+        960bb1c8b30c13250cccd5faeff61ddd2147330e6413557f17d885282d6c5ee0)
+    pcm1_require_overlay_file("${overlay}" "src/portable/raspberrypi/rp2040/dcd_rp2040.c"
+        a6851554c14cd465c51e3d3f886c85e072bd0b8fca82e8702dc9a5930bbdf5b7)
+    pcm1_require_overlay_file("${overlay}" "src/portable/raspberrypi/rp2040/rp2040_usb.c"
+        462c44829246fc515254bf837c8a01210c2f448f4d08f0291aa25b34886a92e1)
+    pcm1_require_overlay_file("${overlay}" "src/class/audio/audio_device.c"
+        a60fd989258c22616512ca9c88d3f69610f96230760787f3f07eed02cfa8123f)
+    set(PICO_TINYUSB_PATH "${overlay}" CACHE PATH "Exact private PCM1 TinyUSB root" FORCE)
+    include("${PICO_SDK_PATH}/external/pico_sdk_import.cmake")
+    project(minimidi_pcm1 LANGUAGES C CXX ASM)
+    pico_sdk_init()
+    if(NOT PICO_PLATFORM STREQUAL "rp2040")
+        message(FATAL_ERROR "PCM1 native is an RP2040 profile")
+    endif()
+else()
+    project(minimidi_pcm1 LANGUAGES C)
+    enable_testing()
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    pcm1_require_sha("${PCM1_CONTRACTS_DIR}/pcm1-samples.py"
+        2ad1f10387e9fe008b2082e059c393c79e0a601ceeb6d5acf620cbc6c69d43d0)
+endif()
+
+add_subdirectory("${PCM1_FIRMWARE}/modules/usb_device/pcm1"
+    "${CMAKE_CURRENT_BINARY_DIR}/usb_device_pcm1")
+
+if(PCM1_NATIVE)
+    add_executable(mm_pcm1_capture yd_main.c)
+    target_compile_features(mm_pcm1_capture PRIVATE c_std_11)
+    target_include_directories(mm_pcm1_capture PRIVATE "${PCM1_CONTRACTS_DIR}")
+    target_link_libraries(mm_pcm1_capture PRIVATE mm_pcm1_device pico_stdlib)
+    pico_enable_stdio_usb(mm_pcm1_capture 0)
+    pico_enable_stdio_uart(mm_pcm1_capture 0)
+    pico_add_extra_outputs(mm_pcm1_capture)
+else()
+    if(NOT TARGET pcm1_test)
+        message(FATAL_ERROR "Host oracle requires Device's linked pcm1_test (PCM1_DEVICE_TEST=ON)")
+    endif()
+    add_test(NAME pcm1_host_oracle
+        COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_LIST_DIR}/oracle_header.py"
+                "${PCM1_CONTRACTS_DIR}" "$<TARGET_FILE:pcm1_test>")
+endif()

@@ -1,0 +1,494 @@
+schema_version = 1
+
+[project]
+name = "miniMIDI v2"
+factory = "embedded-firmware"
+factory_version = "1.0.0"
+repository = ".."
+inbox_seat = "strategist"
+manager_seat = "project_manager"
+instructions = """
+Read hardware/bench-m5.md for the connected hardware and verified access.
+The module briefs, shared
+contracts and target plan are pinned to b7d049b7928736f2a582e05019bb034376b11d2d.
+Use those as the design references. The approved objective and assignment set
+today's scope. Describe results at the level actually exercised: host, target,
+or physical bench. The operator owns physical actions and publication.
+"""
+
+[paths]
+interfaces = "firmware/contracts"
+modules = "firmware/modules"
+tools = "firmware/tools"
+integration = "firmware/targets"
+tests = "firmware/tests"
+documentation = "docs/firmware"
+hardware = "docs/bench-evidence"
+build = "out"
+
+[budget]
+max_concurrent = 3
+prefer_warm_seats = true
+
+[local_inference]
+url = "http://127.0.0.1:39188/v1"
+unix_socket = true
+max_concurrent = 4
+context_tokens = 131072
+
+[local_inference.models]
+qwen4-local = ["low", "high", "xhigh"]
+
+[seats.strategist]
+template = "strategist"
+instructions = """
+For the fresh start, the prior team’s product-only handoff is in strategist/product-handoff-inventory.md in the project share. Jill’s prior product guidance is in strategist/operator-product-guidance.md. Use these as product reference when relevant to the operator’s current directions.
+Speak with Jill in the Inbox. Make the current result and any decision she actually needs to make easy to see.
+"""
+
+[seats.project_manager]
+template = "project_manager"
+instructions = """
+Use the published module boundaries. Make progress on the approved slice and escalate a real blocker or decision.
+Plan short runs of related work for the same few seats so their context stays warm. Give the current owners useful follow-ups while the slice is moving, and bring in another seat when its expertise matters. Move on when work stalls or the slice is done. Keep normal acceptance and avoid messages sent only to keep a cache warm.
+The module implementers run locally. Plan short runs of related module work with a few owners so their conversations stay warm. Architecture, independent tests and integration provide the separate evidence needed for acceptance.
+"""
+
+[seats.architect]
+template = "architect"
+instructions = """
+Own the shared contracts in firmware/contracts and decisions that affect more than one module.
+"""
+
+[seats.reviewer]
+template = "reviewer"
+instructions = """
+Ground assigned reviews in the pinned briefs and the approved objective.
+"""
+
+[seats.researcher]
+template = "researcher"
+instructions = """
+Use the pinned firmware and hardware notes as the starting point for project research.
+"""
+
+[seats.documentation]
+template = "documentation"
+instructions = """
+Own docs/firmware and make the accepted pilot easy to run and understand.
+"""
+
+[seats.testing]
+template = "testing"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own independent tests in firmware/tests. Describe the behavior each result actually demonstrates.
+"""
+
+[seats.builder]
+template = "builder"
+instructions = """
+Own generated outputs in out. Keep host and target build evidence distinct.
+"""
+
+[seats.integrator]
+template = "integrator"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write", "git_commit"]
+instructions = """
+Own firmware/targets and the host or target assembly for the approved slice.
+"""
+
+[seats.hardware_evidence]
+template = "hardware_evidence"
+instructions = """
+Own docs/bench-evidence for approved operator-run checks.
+"""
+
+[seats.boot]
+template = "implementer"
+local = true
+module_name = "Boot"
+module_path = "firmware/modules/boot"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own startup state, safe outputs and recovery decision.
+Use firmware/modules/boot/README.md and the accepted shared contracts.
+"""
+
+[seats.runtime]
+template = "implementer"
+local = true
+module_name = "Runtime"
+module_path = "firmware/modules/runtime"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own service schedule, execution budgets and watchdog progress.
+Use firmware/modules/runtime/README.md and the accepted shared contracts.
+"""
+
+[seats.resource_plan]
+template = "implementer"
+local = true
+module_name = "Resource Plan"
+module_path = "firmware/modules/resource_plan"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own resource allocation and collision checks per target.
+Use firmware/modules/resource_plan/README.md and the accepted shared contracts.
+"""
+
+[seats.stack_i2c]
+template = "implementer"
+local = true
+module_name = "Stack I²C"
+module_path = "firmware/modules/stack_i2c"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own controller and mux selection, transaction ordering and recovery.
+Use firmware/modules/stack_i2c/README.md and the accepted shared contracts.
+"""
+
+[seats.discovery]
+template = "implementer"
+local = true
+module_name = "Discovery"
+module_path = "firmware/modules/discovery"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own inventory keyed by branch, height and provisioned module identity.
+Use firmware/modules/discovery/README.md and the accepted shared contracts.
+"""
+
+[seats.usb_device]
+template = "implementer"
+local = true
+module_name = "USB Device"
+module_path = "firmware/modules/usb_device"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own native USB descriptors, cables, receive/transmit queues and connection generation.
+Use firmware/modules/usb_device/README.md and the accepted shared contracts.
+"""
+
+[seats.usb_host]
+template = "implementer"
+local = true
+module_name = "USB Host"
+module_path = "firmware/modules/usb_host"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own pIO USB host state, device/cable mapping, queues and generations.
+Use firmware/modules/usb_host/README.md and the accepted shared contracts.
+"""
+
+[seats.serial_midi]
+template = "implementer"
+local = true
+module_name = "Serial MIDI"
+module_path = "firmware/modules/serial_midi"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own uART/PIO parser state, running status and transmit FIFO per serial port.
+Use firmware/modules/serial_midi/README.md and the accepted shared contracts.
+"""
+
+[seats.cv_gate]
+template = "implementer"
+local = true
+module_name = "CV and Gate I/O"
+module_path = "firmware/modules/cv_gate"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own calibration per channel, input-edge state, scheduled outputs and safe defaults on Eurorack CV and gate.
+Use firmware/modules/cv_gate/README.md and the accepted shared contracts.
+"""
+
+[seats.midi_router]
+template = "implementer"
+local = true
+module_name = "MIDI Router"
+module_path = "firmware/modules/midi_router"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own local port registry, owned routes, endpoint generations and note-release ledger.
+Use firmware/modules/midi_router/README.md and the accepted shared contracts.
+"""
+
+[seats.midi_rules]
+template = "implementer"
+local = true
+module_name = "MIDI Rules"
+module_path = "firmware/modules/midi_rules"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own bounded transform state per route instance.
+Use firmware/modules/midi_rules/README.md and the accepted shared contracts.
+"""
+
+[seats.apc_surface]
+template = "implementer"
+local = true
+module_name = "APC Controller"
+module_path = "firmware/modules/apc_surface"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own aPC model/map, local page and last rendered pad state.
+Use firmware/modules/apc_surface/README.md and the accepted shared contracts.
+"""
+
+[seats.web_surface]
+template = "implementer"
+local = true
+module_name = "Web MIDI Surface"
+module_path = "firmware/modules/web_surface"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own published Note/CC surface map and binding to one logical panel port.
+Use firmware/modules/web_surface/README.md and the accepted shared contracts.
+"""
+
+[seats.buttons]
+template = "implementer"
+local = true
+module_name = "Button Bank"
+module_path = "firmware/modules/buttons"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own input sample history, debounce and held state per button bank.
+Use firmware/modules/buttons/README.md and the accepted shared contracts.
+"""
+
+[seats.panel_surface]
+template = "implementer"
+local = true
+module_name = "Panel Surface"
+module_path = "firmware/modules/panel_surface"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own page, focus and mapping for a physical UI instance.
+Use firmware/modules/panel_surface/README.md and the accepted shared contracts.
+"""
+
+[seats.oled]
+template = "implementer"
+local = true
+module_name = "OLED Output"
+module_path = "firmware/modules/oled"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own pending framebuffer, dirty regions and bus progress.
+Use firmware/modules/oled/README.md and the accepted shared contracts.
+"""
+
+[seats.pixels]
+template = "implementer"
+local = true
+module_name = "Pixel Output"
+module_path = "firmware/modules/pixels"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own gPIO/PIO/DMA lease, pending frame and brightness limit per sink.
+Use firmware/modules/pixels/README.md and the accepted shared contracts.
+"""
+
+[seats.key_lights]
+template = "implementer"
+local = true
+module_name = "Key Lights"
+module_path = "firmware/modules/key_lights"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own key-to-pixel map, orientation and selected view per instance.
+Use firmware/modules/key_lights/README.md and the accepted shared contracts.
+"""
+
+[seats.session]
+template = "implementer"
+local = true
+module_name = "Session"
+module_path = "firmware/modules/session"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own local published revisions and enabled domains. Base owns global routes/transport. Processing owns the synth/effect settings of its local engines.
+Use firmware/modules/session/README.md and the accepted shared contracts.
+"""
+
+[seats.patch_loader]
+template = "implementer"
+local = true
+module_name = "Patch Loader"
+module_path = "firmware/modules/patch_loader"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own bounded inactive plan arena while validating a package.
+Use firmware/modules/patch_loader/README.md and the accepted shared contracts.
+"""
+
+[seats.flash_store]
+template = "implementer"
+local = true
+module_name = "Flash Store"
+module_path = "firmware/modules/flash_store"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own durable generation and commit markers in reserved flash slots.
+Use firmware/modules/flash_store/README.md and the accepted shared contracts.
+"""
+
+[seats.sd_store]
+template = "implementer"
+local = true
+module_name = "SD Store"
+module_path = "firmware/modules/sd_store"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own media attachment, file handles and queued file transfers.
+Use firmware/modules/sd_store/README.md and the accepted shared contracts.
+"""
+
+[seats.transport]
+template = "implementer"
+local = true
+module_name = "Transport"
+module_path = "firmware/modules/transport"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own tempo, beat position, clock source and transport epoch.
+Use firmware/modules/transport/README.md and the accepted shared contracts.
+"""
+
+[seats.sequencer]
+template = "implementer"
+local = true
+module_name = "Sequencer"
+module_path = "firmware/modules/sequencer"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own pattern/step state and pending work for one playback epoch.
+Use firmware/modules/sequencer/README.md and the accepted shared contracts.
+"""
+
+[seats.audio_graph]
+template = "implementer"
+local = true
+module_name = "Audio Graph"
+module_path = "firmware/modules/audio_graph"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own active block plan, sample timeline, buffers and process scheduling.
+Use firmware/modules/audio_graph/README.md and the accepted shared contracts.
+"""
+
+[seats.reference_synth]
+template = "implementer"
+local = true
+module_name = "Reference Synth"
+module_path = "firmware/modules/reference_synth"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own voice allocation, pitch, envelopes and sustain behavior.
+Use firmware/modules/reference_synth/README.md and the accepted shared contracts.
+"""
+
+[seats.biquad]
+template = "implementer"
+local = true
+module_name = "Biquad"
+module_path = "firmware/modules/biquad"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own filter history and smoothed coefficient state.
+Use firmware/modules/biquad/README.md and the accepted shared contracts.
+"""
+
+[seats.audio_tdm]
+template = "implementer"
+local = true
+module_name = "TDM I/O"
+module_path = "firmware/modules/audio_tdm"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own pIO/DMA stream state, frame count and physical writer mask.
+Use firmware/modules/audio_tdm/README.md and the accepted shared contracts.
+"""
+
+[seats.codec_config]
+template = "implementer"
+local = true
+module_name = "Codec Config"
+module_path = "firmware/modules/codec_config"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own tLV320AIC3101 setup, mute, reset and ADC output arming state.
+Use firmware/modules/codec_config/README.md and the accepted shared contracts.
+"""
+
+[seats.recorder]
+template = "implementer"
+local = true
+module_name = "Recorder"
+module_path = "firmware/modules/recorder"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own recording state, bounded chunk queue and dropout accounting.
+Use firmware/modules/recorder/README.md and the accepted shared contracts.
+"""
+
+[seats.tdm_packets]
+template = "implementer"
+local = true
+module_name = "TDM Packets"
+module_path = "firmware/modules/tdm_packets"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own bounded per-source TX/RX streams, sequence, generation and dispatch by registered message type.
+Use firmware/modules/tdm_packets/README.md and the accepted shared contracts.
+"""
+
+[seats.stack_setup]
+template = "implementer"
+local = true
+module_name = "Stack Setup"
+module_path = "firmware/modules/stack_setup"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own node identity, staged schedule and generation. No runtime MIDI data.
+Use firmware/modules/stack_setup/README.md and the accepted shared contracts.
+"""
+
+[seats.patch_compiler]
+template = "implementer"
+local = true
+module_name = "Patch Compiler"
+module_path = "firmware/tools/patch_compiler"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own source parsing, stable name resolution and package generation.
+Use firmware/tools/patch_compiler/README.md and the accepted shared contracts.
+"""
+
+[seats.web_app]
+template = "implementer"
+local = true
+module_name = "Browser Surface"
+module_path = "firmware/tools/web_app"
+capabilities = ["message", "task_read", "task_report", "file_read", "file_write"]
+instructions = """
+Own selected ports, page, UI focus and provisional editor state.
+Use firmware/tools/web_app/README.md and the accepted shared contracts.
+"""
+
+[seats.hardware_testing]
+template = "hardware_testing"
+bench_path = "hardware"
+evidence_path = "docs/bench-tests"
+instructions = """
+Use hardware/bench-m5.md as the starting point for the test instance.
+Verify that the current target and CLI match the assigned bench check.
+Use the device shell with standard OpenOCD and picotool commands. The selected USB ports follow reconnects under /dev/bus/usb. Current selected serial endpoints are under /dev/bench-serial.
+"""
+
+
+[seats.environment]
+template = "environment"
+network_domains = ["github.com", "api.github.com", "raw.githubusercontent.com", "codeload.github.com", "release-assets.githubusercontent.com", "developer.arm.com", "armkeil.blob.core.windows.net"]

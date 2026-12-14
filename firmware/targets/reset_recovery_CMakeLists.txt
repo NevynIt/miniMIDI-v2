@@ -1,0 +1,37 @@
+cmake_minimum_required(VERSION 3.19)
+project(minimidi_reset_recovery_host LANGUAGES C)
+
+if(CMAKE_CROSSCOMPILING OR MM1_USB_DEVICE_NATIVE)
+    message(FATAL_ERROR "Reset-recovery integration is host fake-USB only")
+endif()
+
+enable_testing()
+set(MM1_USB_DEVICE_TEST ON)
+
+get_filename_component(RESET_FIRMWARE "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+set(RESET_RUNTIME1 "${RESET_FIRMWARE}/targets/runtime1")
+
+# Keep the accepted Runtime1 integration intact: it registers the T006 joined
+# golden and existing Boot, refused-start, and Device component tests.
+add_subdirectory("${RESET_RUNTIME1}" "${CMAKE_CURRENT_BINARY_DIR}/runtime1")
+
+# T132 scenario remains in Runtime's owner file; only its build/CTest wiring is
+# here. It links the exact Boot/Router/Session targets from Runtime1.
+add_executable(test_runtime_reset_recovery
+    "${RESET_FIRMWARE}/modules/runtime/test_runtime_reset_recovery.c"
+    "${RESET_FIRMWARE}/modules/runtime/mm_runtime_base_usb.c")
+target_include_directories(test_runtime_reset_recovery PRIVATE
+    "${RESET_FIRMWARE}/modules/runtime")
+target_link_libraries(test_runtime_reset_recovery PRIVATE mm_boot1)
+set_target_properties(test_runtime_reset_recovery PROPERTIES C_EXTENSIONS OFF)
+add_test(NAME runtime1_reset_recovery COMMAND test_runtime_reset_recovery)
+add_test(NAME runtime1_reset_recovery_leak_control
+    COMMAND test_runtime_reset_recovery --leak)
+
+# T134 Device scenario is also owner-authored. Link the same real Device target
+# and fake backend already used by the T006 integration, without copying logic.
+add_executable(test_usb_device_freshsession
+    "${RESET_FIRMWARE}/modules/usb_device/freshsession_test.c")
+target_link_libraries(test_usb_device_freshsession PRIVATE mm1_usb_device)
+set_target_properties(test_usb_device_freshsession PROPERTIES C_EXTENSIONS OFF)
+add_test(NAME usb_device_freshsession COMMAND test_usb_device_freshsession)

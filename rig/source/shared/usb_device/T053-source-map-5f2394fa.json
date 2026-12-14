@@ -1,0 +1,111 @@
+{
+  "task": "T053",
+  "baselineSourceSHA256": "5349e8089ef9e1e3d1cfe124e1734bffee5d979a8d772a58264aaa04e938e4ed",
+  "baselineElfSHA256": "c179c70dc0117e0e1a9dc7013e245ef3b2e03823277c1ed00a12555254eedfe4",
+  "devicePatch": {
+    "source": "usb_device/T053-device-74b11099.patch",
+    "sha256": "74b110993750d9de40c0a84d4aeb13351280a088d89ccf539d60be41e25642c4"
+  },
+  "filemap": [
+    {
+      "source": "firmware/modules/usb_device/r2restore_backend_fake.c",
+      "scratch": "firmware/modules/usb_device/reentry2/backend_fake.c",
+      "baselineSHA256": "714f021a2c5f7afd5a8d13925b4db172f851cc584b172f0af7075db678026c46",
+      "sha256": "3cb6e0d487ccc89a06ae31e5d9db39ab915595ae2987cf965558ad0e410398f6"
+    },
+    {
+      "source": "firmware/modules/usb_device/r2restore_backend_tinyusb.c",
+      "scratch": "firmware/modules/usb_device/reentry2/backend_tinyusb.c",
+      "baselineSHA256": "047a3d32f1880afbc3b42b7f0602e6c3c2bf5b69f4f3f6536887e9a4f3339d1b",
+      "sha256": "8e67e16a4de033e6502e28f112bb10d16f836ee7d1bdcffed00d1fa84dda732e"
+    },
+    {
+      "source": "firmware/modules/usb_device/r2restore_device.c",
+      "scratch": "firmware/modules/usb_device/reentry2/device.c",
+      "baselineSHA256": "ed0f85508b66a6b618f6a7575ed5855b7303b849e2cb7f0e61007760ad55885b",
+      "sha256": "4f5468a160b3419dd76174f09ffa359b057b07c96b817aeba0d1200caa521943"
+    },
+    {
+      "source": "firmware/modules/usb_device/r2restore_device_backend.h",
+      "scratch": "firmware/modules/usb_device/reentry2/device_backend.h",
+      "baselineSHA256": "180167853ae897cab0368a769659be2009bfd0df8ef5876589af64d6d60e26d4",
+      "sha256": "f5f33e906e207265688714c1fee4bcd4e3f55c2de76a9299ecc664a3847b0b63"
+    },
+    {
+      "source": "firmware/modules/usb_device/r2restore_device_cdc.c",
+      "scratch": "firmware/modules/usb_device/reentry2/device_cdc.c",
+      "baselineSHA256": "aaf83a347da68f092e93ec6cd189821a1f8fb8ea7674505941c48c2ae83d798f",
+      "sha256": "7a866e6949243ede430f6fb45561217b056f117ca6d4e84b8a72a63ea2732fd8"
+    },
+    {
+      "source": "firmware/modules/usb_device/r2restore_mm2_device_instance.h",
+      "scratch": "firmware/modules/usb_device/reentry2/mm2_device_instance.h",
+      "baselineSHA256": "eda80d00a8dc77e2c255c476e2f84936ea228c53faab57004465a7a66aaf726e",
+      "sha256": "64ff748546c4593e5d9326ccac4fd79fcaf54bb63a0c129ff20e5a18497f455b"
+    },
+    {
+      "source": "firmware/modules/usb_device/r2restore_test_device.c",
+      "scratch": "firmware/modules/usb_device/reentry2/test_device.c",
+      "baselineSHA256": "c11f47766928e55db32537275d8774bec73ced0b535e8a71ea37a8bfc93ec592",
+      "sha256": "ac21a66f6a56e7d29552d83a0bcd24b2d9624f61ab6b5c022de814efae018622"
+    },
+    {
+      "source": "firmware/modules/usb_device/r2restore_usb_descriptors.c",
+      "scratch": "firmware/modules/usb_device/reentry2/usb_descriptors.c",
+      "baselineSHA256": "db40680c218bdb8654db6c55282b8d75bb63cfe2b184a7618e9e58a161bc2e2f",
+      "sha256": "a75c3da5d6399dc2f874a8f16cd8d5203684de17f1165c60c1f8d7730bd13f56"
+    }
+  ],
+  "unchanged": [
+    {
+      "source": "firmware/modules/usb_device/reentry2_CMakeLists.txt",
+      "immutablePart": "integrator/T025-5349e8089ef9-device.json",
+      "scratch": "firmware/modules/usb_device/reentry2/CMakeLists.txt",
+      "sha256": "5e73b506257926d114b9f9e2e3e24d6a239af91e2fb3727716c6f844774a3108"
+    },
+    {
+      "source": "firmware/modules/usb_device/reentry2_tusb_config.h",
+      "immutablePart": "integrator/T025-5349e8089ef9-device.json",
+      "scratch": "firmware/modules/usb_device/reentry2/tusb_config.h",
+      "sha256": "3412ab70ed2a1b879102bca6d509a497a82ba823e75fbe23a1d424b1d9e2df6e"
+    }
+  ],
+  "contracts": [
+    {
+      "source": "architect/T023-mm2_diag.h",
+      "scratch": "firmware/contracts/mm2_diag.h",
+      "sha256": "9e72ac16b02d086a2f1f03bf10d42d1fea92278fa12894fd0f7883856363deec"
+    },
+    {
+      "source": "architect/T023-mm2_diag_fake.h",
+      "scratch": "firmware/contracts/mm2_diag_fake.h",
+      "sha256": "670d98a98c3e1abce29545caa2be4aeda9aaeb1e7a88bbc5337e75787e321e2f"
+    },
+    {
+      "source": "firmware/contracts/slice1.h",
+      "scratch": "firmware/contracts/slice1.h",
+      "sha256": "348ff6adc16980efd93bbdc6063368b80463e6ef25ded06c30456b1565eea508"
+    }
+  ],
+  "overlay": {
+    "source": "architect/T023-reset.patch",
+    "sha256": "775bd985023c6b66fe39e1715f964b8aa71da60e1bf46f44e3a75fb67d8b453f",
+    "derivedUSBD": "830410d8efc4194b677b7da5dc800846f34614690df2a6a59bf19e8481c45917"
+  },
+  "profile": {
+    "VID": "cafe",
+    "PID": "4009",
+    "bcdDevice": "0202",
+    "product": "MiniMIDI V2 Reentry YD r2v2"
+  },
+  "design": [
+    {
+      "source": "architect/T050-restore.md",
+      "sha256": "c2f2461c33ff595c48f41bd09adbe5bee7c785de5cf597e4ef845284aee63986"
+    },
+    {
+      "source": "architect/T050-boundary-note.md",
+      "sha256": "62a2772d0e47ad76a63b8495c4517f02e0f6f154c4f34dfcbfbe3e286ad2ee87"
+    }
+  ]
+}

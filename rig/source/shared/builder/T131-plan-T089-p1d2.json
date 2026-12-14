@@ -1,0 +1,22 @@
+{
+  "planPurpose": "T131 offline review pin only; not permission or instruction to run against M5",
+  "port": "3-1",
+  "bus": 3,
+  "vid": "cafe",
+  "pid": "4009",
+  "serial": "5044187858B16B0C",
+  "manufacturer": "miniMIDI",
+  "product": "MiniMIDI V2 PCM IN YD p1d2",
+  "bcdDevice": "0304",
+  "config": 1,
+  "descriptorSha256": "952407a721ad7e023ae2f0bf92f84599d620e228cbb1cdd6532efaf33e2d6f3c",
+  "candidate": {
+    "build": "T088-f908893a canonical p1d2 ELF; T089 exact private UF2 package",
+    "elfSha256": "b7aa538c24ba710db7b692c814048a6a1d6bbf2a1692a15ae26750d893e81aa4",
+    "uf2Sha256": "ee288a58c30b7f592a41cf6f3fcf8f31eae3a16f4d84cc25b6b51bcb6ea4d0b1",
+    "manifestSha256": "0fa63a91d2e13714937777dca57c463e9a1276b8b3b5de1f9639e1bdf0fe7355"
+  },
+  "transitionTimeoutUs": 30000000,
+  "freshTimeoutUs": 30000000,
+  "responseTimeoutUs": 2000000
+}

@@ -1,0 +1,19 @@
+--- a/src/device/usbd.c
++++ b/src/device/usbd.c
+@@ -31,6 +31,8 @@
+ #include "device/dcd.h"
+ #include "tusb.h"
+ #include "common/tusb_private.h"
++
++extern void mm2_native_bus_reset_applied(uint8_t rhport);
+ 
+ #include "device/usbd.h"
+ #include "device/usbd_pvt.h"
+@@ -601,6 +603,7 @@
+         TU_LOG_USBD(": %s Speed\r\n", tu_str_speed[event.bus_reset.speed]);
+         usbd_reset(event.rhport);
+         _usbd_dev.speed = event.bus_reset.speed;
++        mm2_native_bus_reset_applied(event.rhport);
+         break;
+ 
+       case DCD_EVENT_UNPLUGGED:

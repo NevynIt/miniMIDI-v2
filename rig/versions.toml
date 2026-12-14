@@ -1,0 +1,3 @@
+tinyrig_revision = "9d364d123e2f5262f48f178a277b05d86e8783ed"
+pico_sdk_revision = "a1438dff1d38bd9c65dbd693f0e5db4b9ae91779"
+tinyusb_revision = "86ad6e56c1700e85f1c5678607a762cfe3aa2f47"

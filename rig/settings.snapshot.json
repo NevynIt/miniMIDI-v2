@@ -1,0 +1,194 @@
+{
+  "seat_model_overrides": {
+    "apc_surface": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "architect": {
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "local": false
+    },
+    "audio_graph": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "audio_tdm": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "biquad": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "boot": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "builder": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "buttons": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "codec_config": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "cv_gate": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "discovery": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "documentation": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "environment": {
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "local": false
+    },
+    "flash_store": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "hardware_evidence": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "hardware_testing": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "integrator": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "key_lights": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "midi_router": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "midi_rules": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "oled": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "panel_surface": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "patch_compiler": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "patch_loader": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "pixels": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "project_manager": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "recorder": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "reference_synth": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "researcher": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "reviewer": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "runtime": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "sd_store": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "sequencer": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "serial_midi": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "session": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "stack_i2c": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "stack_setup": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "strategist": {
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "local": false
+    },
+    "tdm_packets": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "testing": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "transport": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "usb_device": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "usb_host": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "web_app": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    },
+    "web_surface": {
+      "model": "gpt-6-luna",
+      "effort": "low"
+    }
+  },
+  "controls": {
+    "budget_override": false,
+    "budget_paused": false,
+    "budget_speed": 0,
+    "budget_target": 0.0,
+    "manual_context_rotation": true
+  }
+}

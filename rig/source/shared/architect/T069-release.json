@@ -1,0 +1,20 @@
+{
+  "release": "O001-T069-p1g1-v1",
+  "files": {
+    "architect/T069-p1g1.md": "cba0b171aa8199ba82fdd946fac94947d8f94937e04c1221bf6234be15186e33",
+    "architect/T069-p1g1.json": "1f8489161ad0ed8d1fafff4e262de538a8ab05008c4b1278f04d5c1aee8be39b"
+  },
+  "inherited": {
+    "architect/T034-release.json": "e908a0de85089ecb7feee028d49c72f205284f59568f5c9b5aecc8b9d65714b3",
+    "architect/T034-pcm1.json": "75910e4d4e3feb6c3a4b025b331f8309f3883800f9cc8da69c2969fd1cea6f95",
+    "architect/T034-samples.py": "2ad1f10387e9fe008b2082e059c393c79e0a601ceeb6d5acf620cbc6c69d43d0",
+    "architect/T034-pcm1.md": "1626fc857146a3454e02bfee6a77a5a4c5402c99d59ec406d211ea2edbe383d3"
+  },
+  "precedents": {
+    "architect/T055-next-pcm.md": "f3200d4402acb180cab5945264145b12b25ff1b7ee07a7f8ae90798fc613b5da",
+    "usb_device/T056-ep0-feasibility.md": "b3ded7a928f1a80965b5626b43ae31d08df80d1a87632a9b06731b2a69aabbee",
+    "usb_device/T059-source-map-3990463f.json": "3990463fc90af5e3ea813607d24877523979e91fa88ce59bf24b100430649bef",
+    "builder/T066-fcd01f6b/build-manifest.json": "eb0bc065cbefa7c1ad5ac683f42401ec9a9a9a3d14f7159ef0ebba9ed2e81dd8",
+    "testing/T068-independent.md": "ff85c1e96b362e5dc356e399b800f96ee302bc77895f5c17429cbba2f0abc9e6"
+  }
+}

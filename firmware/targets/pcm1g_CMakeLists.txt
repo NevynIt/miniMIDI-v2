@@ -1,0 +1,111 @@
+cmake_minimum_required(VERSION 3.19)
+option(PCM1G_NATIVE "Build the private-lab PCM1G1 YD profile" OFF)
+
+get_filename_component(PCM1G_FIRMWARE "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+set(PCM1G_CONTRACTS "${PCM1G_FIRMWARE}/contracts")
+
+function(pcm1g_require_sha path digest)
+    if(NOT EXISTS "${path}")
+        message(FATAL_ERROR "Missing pinned PCM1G1 input: ${path}")
+    endif()
+    file(SHA256 "${path}" actual)
+    if(NOT actual STREQUAL digest)
+        message(FATAL_ERROR "PCM1G1 input hash mismatch: ${path} (${actual})")
+    endif()
+endfunction()
+
+pcm1g_require_sha("${PCM1G_CONTRACTS}/T069-release.json"
+    345a3e48387c8918b0e913e00290c7017045e0e380901280428368913ceca245)
+pcm1g_require_sha("${PCM1G_CONTRACTS}/T069-p1g1.json"
+    1f8489161ad0ed8d1fafff4e262de538a8ab05008c4b1278f04d5c1aee8be39b)
+pcm1g_require_sha("${PCM1G_CONTRACTS}/T034-release.json"
+    e908a0de85089ecb7feee028d49c72f205284f59568f5c9b5aecc8b9d65714b3)
+pcm1g_require_sha("${PCM1G_CONTRACTS}/pcm1.h"
+    798ae940fe39f06cdad30f32e64b864a02a94736d9a941166db9b272bc4e87a0)
+pcm1g_require_sha("${PCM1G_CONTRACTS}/pcm1.json"
+    75910e4d4e3feb6c3a4b025b331f8309f3883800f9cc8da69c2969fd1cea6f95)
+
+if(PCM1G_NATIVE)
+    if(NOT PICO_SDK_PATH OR NOT EXISTS "${PICO_SDK_PATH}/external/pico_sdk_import.cmake")
+        message(FATAL_ERROR "Pass -DPICO_SDK_PATH=<T002 SDK>")
+    endif()
+    if(NOT PICO_BOARD STREQUAL "yd_rp2040_4mb")
+        message(FATAL_ERROR "Use the T002 -DPICO_BOARD=yd_rp2040_4mb profile")
+    endif()
+    if(NOT PICO_TINYUSB_PATH OR NOT EXISTS "${PICO_TINYUSB_PATH}/src/device/usbd.c")
+        message(FATAL_ERROR "Pass -DPICO_TINYUSB_PATH=<T072 private merged PCM1G1 overlay>")
+    endif()
+    get_filename_component(overlay "${PICO_TINYUSB_PATH}" REALPATH)
+    get_filename_component(stock "${PICO_SDK_PATH}/lib/tinyusb" REALPATH)
+    if(overlay STREQUAL stock)
+        message(FATAL_ERROR "PCM1G1 native requires its exact private merged overlay, not stock TinyUSB")
+    endif()
+    # List only comes from the independently derived T072 receipt as a
+    # manifest input, not from claims in the tree being configured.
+    file(STRINGS "${PCM1G_CONTRACTS}/pcm1g-overlay.sha256" pins ENCODING UTF-8)
+    if(NOT pins)
+        message(FATAL_ERROR "Missing exact merged PCM1G1 overlay hashes")
+    endif()
+    set(pinned_paths)
+    foreach(pin IN LISTS pins)
+        if(NOT pin MATCHES "^([0-9a-f]+)  (src/[A-Za-z0-9_./-]+)$")
+            message(FATAL_ERROR "Unexpected PCM1G1 overlay pin: ${pin}")
+        endif()
+        set(digest "${CMAKE_MATCH_1}")
+        set(rel "${CMAKE_MATCH_2}")
+        string(LENGTH "${digest}" hash_length)
+        if(NOT hash_length EQUAL 64 OR rel IN_LIST pinned_paths OR rel MATCHES "(^|/)\\.\\.(/|$)")
+            message(FATAL_ERROR "Invalid or duplicate PCM1G1 overlay pin: ${rel}")
+        endif()
+        list(APPEND pinned_paths "${rel}")
+        get_filename_component(derived "${overlay}/${rel}" REALPATH)
+        string(FIND "${derived}" "${overlay}/" inside)
+        if(NOT inside EQUAL 0)
+            message(FATAL_ERROR "PCM1G1 overlay source escaped private root: ${rel}")
+        endif()
+        pcm1g_require_sha("${derived}" "${digest}")
+    endforeach()
+    if(NOT "src/device/usbd.c" IN_LIST pinned_paths)
+        message(FATAL_ERROR "Missing required merged USBD input")
+    endif()
+    set(PICO_TINYUSB_PATH "${overlay}" CACHE PATH "Exact private PCM1G1 TinyUSB root" FORCE)
+    set(pcm1g_native_config "${PCM1G_FIRMWARE}/modules/usb_device/pcm1g/tusb_config.h")
+    pcm1g_require_sha("${pcm1g_native_config}"
+        7e4c100532c3811be9c713cbcae0da4fb78e9fe3b297b1e92eb5fb5ff6632dbc)
+    include("${PICO_SDK_PATH}/external/pico_sdk_import.cmake")
+    project(minimidi_pcm1g LANGUAGES C CXX ASM)
+    pico_sdk_init()
+    if(NOT PICO_PLATFORM STREQUAL "rp2040")
+        message(FATAL_ERROR "PCM1G1 is an RP2040 profile")
+    endif()
+else()
+    project(minimidi_pcm1g LANGUAGES C)
+    enable_testing()
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    pcm1g_require_sha("${PCM1G_CONTRACTS}/pcm1-samples.py"
+        2ad1f10387e9fe008b2082e059c393c79e0a601ceeb6d5acf620cbc6c69d43d0)
+endif()
+
+add_subdirectory("${PCM1G_FIRMWARE}/modules/usb_device/pcm1g"
+    "${CMAKE_CURRENT_BINARY_DIR}/usb_device_pcm1g")
+
+if(PCM1G_NATIVE)
+    add_executable(mm_pcm1g_capture yd_main.c)
+    target_compile_features(mm_pcm1g_capture PRIVATE c_std_11)
+    target_include_directories(mm_pcm1g_capture PRIVATE "${PCM1G_CONTRACTS}")
+    # TinyUSB's interface sources are compiled in this consuming target,
+    # so force the exact isolated config for every one of those TUs.
+    target_compile_definitions(mm_pcm1g_capture PRIVATE
+        "CFG_TUSB_CONFIG_FILE=\"${pcm1g_native_config}\"")
+    target_link_libraries(mm_pcm1g_capture PRIVATE mm_pcm1g_device pico_stdlib)
+    pico_enable_stdio_usb(mm_pcm1g_capture 0)
+    pico_enable_stdio_uart(mm_pcm1g_capture 0)
+    pico_add_extra_outputs(mm_pcm1g_capture)
+else()
+    if(NOT TARGET pcm1g_test)
+        message(FATAL_ERROR "Host oracle requires the Device-linked pcm1g_test")
+    endif()
+    add_test(NAME pcm1g_host_oracle
+        COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_LIST_DIR}/verify_host.py"
+                "${PCM1G_CONTRACTS}" "$<TARGET_FILE:pcm1g_test>")
+endif()
