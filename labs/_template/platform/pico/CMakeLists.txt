@@ -1,0 +1,12 @@
+cmake_minimum_required(VERSION 3.25)
+if(NOT DEFINED ENV{PICO_SDK_PATH})
+  message(FATAL_ERROR "Set PICO_SDK_PATH to an installed, pinned Pico SDK")
+endif()
+include("$ENV{PICO_SDK_PATH}/external/pico_sdk_import.cmake")
+project(lab_pico_probe LANGUAGES C CXX ASM)
+pico_sdk_init()
+set(LAB_BUILD_HOST_TOOLS OFF CACHE BOOL "" FORCE)
+add_subdirectory(../.. "${CMAKE_CURRENT_BINARY_DIR}/core")
+add_executable(lab_pico_probe main.cpp)
+target_link_libraries(lab_pico_probe PRIVATE lab_core pico_stdlib)
+# An ELF link probe only; not a hardware test or an audio driver.

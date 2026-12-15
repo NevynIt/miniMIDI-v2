@@ -1,0 +1,10 @@
+{
+  "template_version": "0.1.0",
+  "cmake_minimum": "3.25",
+  "generator": "Ninja",
+  "cxx_standard": 20,
+  "emscripten": "3.1.64",
+  "node_reference": "22.16.0",
+  "python_minimum": "3.9",
+  "pico_sdk": "agent must select and record an exact revision before claiming target verification"
+}

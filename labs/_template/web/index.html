@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>miniMIDI lab starter</title>
+<style>
+body{font:16px system-ui;max-width:920px;margin:3rem auto;padding:0 1rem;line-height:1.55;background:#101820;color:#eef3f6}
+h1{margin-bottom:.2rem}small{color:#b5c5ce}textarea,input,button{font:inherit;padding:.6rem;border-radius:.35rem;border:1px solid #6b828e}
+textarea{width:95%;min-height:5rem}label{display:block;margin:1rem 0}.controls{display:flex;flex-wrap:wrap;gap:.7rem;margin:1rem 0}
+button{cursor:pointer}pre{padding:1rem;background:#1b2a34;white-space:pre-wrap;overflow-wrap:anywhere}table{border-collapse:collapse;width:100%}td,th{padding:.3rem .6rem;text-align:right;border-bottom:1px solid #475b67}
+</style>
+<h1>miniMIDI lab starter</h1>
+<p>Portable C++ → WebAssembly → inspectable results</p>
+<small>This gain example tests the scaffold. It is not the synth experiment. No audio or hardware access.</small>
+<p id="version">Loading WASM…</p>
+<label>Signed 16-bit samples, comma separated<textarea id="samples">-32768,-1001,0,1000,20000,32767</textarea></label>
+<label>Gain Q8 (256 = unity, valid 0–1024)<input id="gain" type="number" step="1" value="128"></label>
+<div class="controls">
+<button id="run" disabled>Process block</button><button id="reset" disabled>Reset example</button>
+<button id="export" disabled>Export scenario</button><button id="smoke" disabled>Run browser smoke tests</button>
+</div>
+<label>Import exported scenario<input id="import" type="file" accept="application/json,.json" disabled></label>
+<pre id="status" role="status" aria-live="polite">Loading…</pre>
+<table><thead><tr><th>Index</th><th>Input</th><th>C++ output</th></tr></thead><tbody id="results"></tbody></table>
+<script type="module" src="./app.mjs"></script>
+</html>

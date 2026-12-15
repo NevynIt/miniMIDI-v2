@@ -2,7 +2,7 @@
 
 Independent C++ experiments recovered from the original miniMIDI project, developed on a PC, explored through WebAssembly, and designed for later Pico integration.
 
-**Initial state: briefs only.** This scaffold contains shared guidance and twelve experiment briefs. It does not contain implemented libraries, build targets, working web applications, or passing test results. No development agents have been launched by creating these files.
+**Current state: twelve briefs plus a portable starter template.** The experiments themselves are not implemented. The starter includes C++ example code, build presets, tests and a browser workbench scaffold; native checks have passed, while WASM/browser/Pico validation remains pending. No development agents have been launched by creating these files.
 
 ## Purpose
 
@@ -39,7 +39,19 @@ Every experiment begins with its own `BRIEF.md`. All are currently **briefed, no
 | [usb-descriptors](usb-descriptors/BRIEF.md) | Can a C++ tool generate and independently validate USB configurations? | Function editor, endpoint map, decoded bytes, export |
 | [diagnostics](diagnostics/BRIEF.md) | Can diagnostics be useful without disrupting the work being diagnosed? | Filtering, sinks, queue occupancy, overload and failure injection |
 
-Suggested pilots: **fixed-point, dsp-vm, and audio-buffers**. These are suggestions, not prerequisites; every lab must be able to start independently.
+**Selected first experiment: synth-engine.** Its [START_HERE.md](synth-engine/START_HERE.md) asks the first agent to validate the starter, then build a native/WASM oscillator-and-envelope workbench. Other labs remain independent; none is a prerequisite.
+
+## Standard starter
+
+Use [the template](_template/README.md) for the standard layout, native/sanitizer/WASM presets, test fixtures, browser bindings and local tools. It is copied, not linked as a shared runtime. The sample gain operation is plumbing, not an experiment implementation.
+
+```sh
+# From the repository root; preview first, then explicitly copy one lab:
+python3 labs/tools/new_lab.py synth-engine
+python3 labs/tools/new_lab.py synth-engine --apply
+```
+
+Existing briefs are preserved; other collisions are refused. Generated build files and caches are excluded, and the destination verification record starts unverified. The first synth assignment explicitly allows reusable template/initializer fixes before experiment work. See the [preparation evidence](_template/docs/verification.md) for what has actually been run.
 
 ## Give one lab to one agent
 
