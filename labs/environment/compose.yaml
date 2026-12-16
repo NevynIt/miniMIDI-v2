@@ -8,7 +8,7 @@ services:
         CODEX_VERSION: ${CODEX_VERSION:-latest}
         EMSDK_VERSION: ${EMSDK_VERSION:-3.1.64}
         PICO_SDK_VERSION: ${PICO_SDK_VERSION:-2.1.1}
-        PLAYWRIGHT_VERSION: ${PLAYWRIGHT_VERSION:-1.51.1}
+        PLAYWRIGHT_VERSION: ${PLAYWRIGHT_VERSION:-1.51.0}
     hostname: minimidi-labs
     restart: unless-stopped
     stop_grace_period: 90s
