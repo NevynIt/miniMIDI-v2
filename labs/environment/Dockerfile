@@ -3,7 +3,7 @@ ARG DEBIAN_FRONTEND=noninteractive
 ARG EMSDK_VERSION=3.1.64
 ARG PICO_SDK_VERSION=2.1.1
 ARG CODEX_VERSION=latest
-ARG PLAYWRIGHT_VERSION=1.51.1
+ARG PLAYWRIGHT_VERSION=1.51.0
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates git curl wget sudo bash tini procps file jq unzip zip rsync util-linux \
     build-essential clang clang-format clang-tidy gdb cmake ninja-build pkg-config \
