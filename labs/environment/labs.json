@@ -1,0 +1,50 @@
+[
+  {
+    "name": "dsp-vm",
+    "port": 8101
+  },
+  {
+    "name": "synth-engine",
+    "port": 8102
+  },
+  {
+    "name": "fixed-point",
+    "port": 8103
+  },
+  {
+    "name": "audio-buffers",
+    "port": 8104
+  },
+  {
+    "name": "object-store",
+    "port": 8105
+  },
+  {
+    "name": "config-compiler",
+    "port": 8106
+  },
+  {
+    "name": "parser-engine",
+    "port": 8107
+  },
+  {
+    "name": "lua-runtime",
+    "port": 8108
+  },
+  {
+    "name": "midi-processor",
+    "port": 8109
+  },
+  {
+    "name": "sequencer",
+    "port": 8110
+  },
+  {
+    "name": "usb-descriptors",
+    "port": 8111
+  },
+  {
+    "name": "diagnostics",
+    "port": 8112
+  }
+]

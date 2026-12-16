@@ -1,0 +1,57 @@
+# One miniMIDI Labs development container
+
+One persistent Linux Docker container, one headless Codex Remote Control host, independent Git worktrees and sessions for each experiment. No TinyRig, SSH server, desktop application or factory. The common environment borrows the explicit provisioning/mount approach from TinyRig, not its runtime.
+
+## First setup (Linux host with Docker Engine, Compose v2, Git and Python 3)
+
+Run from this directory:
+
+```sh
+./labs.sh prepare   # download reference snapshots and build the image
+./labs.sh up        # start in background; prepares worktrees
+./labs.sh login     # sign in to ChatGPT using the printed device URL/code
+./labs.sh pair      # generate a short-lived phone pairing code
+```
+
+Open the Remote section in the ChatGPT mobile app, use its add/pair host flow and enter the manual pairing code if offered. Use the same ChatGPT account. Device-code login and phone pairing are different steps. If device login is disabled, enable the relevant account security setting if permitted. If pairing fails, run pair again and check status/logs. Do not share codes or copy auth files to Git. Headless Remote Control is experimental and may depend on the app version/account/workspace. The commands follow the [official CLI reference](https://developers.openai.com/codex/cli/reference); actual phone pairing has not been tested.
+
+Docker's restart policy is unless-stopped. On Linux, ensure Docker itself starts at boot (e.g. enable docker.service on a systemd Docker Engine host). After the initial login the entrypoint starts the managed Codex daemon automatically, and periodically checks it using the idempotent daemon start command. Home, Codex state, Git data and worktrees are named volumes; do not delete these volumes to restart or upgrade. No sessions are automatically launched. Stop/restart may interrupt active work.
+
+## Work from the phone
+
+All twelve worktrees are prepared on first startup by default. To prepare only DSP-VM initially, set LAB_INITIAL=dsp-vm in a local .env before startup. Use LAB_INITIAL=none to defer all worktrees. Select the corresponding checkout as the project in Remote, or its lab subfolder if the app allows folder selection. Start a normal session (no need for an extra app-generated worktree). First assignment:
+
+> Work in /workspace/labs/dsp-vm/labs/dsp-vm on branch labs/dsp-vm. Read the parent labs/AGENTS.md and BRIEF.md. Build on /reference/miniMIDI, complete the full DSP-VM experiment, and commit your work locally. Use web port 8101. Do not push or change other labs.
+
+For any other lab substitute its name and port from labs.json. If not prepared, use ./labs.sh lab NAME on the host or ask an existing session to run lab-worktree NAME. lab-worktree list shows existing checkouts and ports; the helper does not launch a new session or switch another session's cwd.
+
+```sh
+./labs.sh lab list
+./labs.sh lab dsp-vm
+./labs.sh fetch
+./labs.sh shell
+./labs.sh status
+./labs.sh logs
+./labs.sh stop
+./labs.sh restart
+```
+
+Base clone: /workspace/miniMIDI-v2. Each lab checkout: /workspace/labs/NAME; its actual experiment is under labs/NAME. Branches track origin/main for pulling/merging upstream changes. No automatic reset/pull in existing worktrees; coordinate integration and shared changes manually. Local commits survive container recreation. To review/export on the host, use docker compose exec -T -u agent labs git -C /workspace/labs/dsp-vm format-patch --stdout origin/main..HEAD > dsp-vm.patch (or create a Git bundle). Review and push from a separately authorized host checkout, not from this container.
+
+## Common tools and audio
+
+Native GCC/Clang, ARM GCC + Pico SDK, CMake/Ninja, Emscripten, Node, Python, Chromium/Playwright (JS and Python), FFmpeg, SoX, ALSA and a PulseAudio null sink with monitor. The build references can be overridden in .env or Compose build arguments. Use a current Codex CLI supporting remote-control start/pair; the image checks those commands during build. No toolchain or browser build has yet been executed for this environment.
+
+Serve workbenches on 0.0.0.0 inside the container with their assigned ports 8101–8112. Docker maps these only to host loopback; use an authenticated SSH tunnel or trusted private network proxy from the phone to listen/interact if desired. Codex Remote Control does not automatically publish arbitrary web apps. Do not expose unauthenticated development servers publicly. Headless audio can be rendered/recorded and inspected; listen through a browser running the workbench, or review audio files. No microphone or physical audio device is passed through. Actual Chromium/audio behavior is pending validation.
+
+## Access and boundaries
+
+YOLO configuration is applied on first startup in the dedicated Codex home. Existing user config is not overwritten; check effective settings in sessions. All sessions share one Unix account, tools, network, Codex login, Git object database and filesystem; worktrees separate normal work, not security permissions. Agents can install packages using sudo inside the container, but package changes affect everyone and are lost on image recreation unless added to the Dockerfile. There is no host Docker socket, privileged mode, host home, SSH forwarding, host Git credentials or physical devices. Use a dedicated machine or VM if stronger isolation is needed; unrestricted outbound networking and sudo are not a hardened hostile-code boundary.
+
+Public HTTPS Git fetch/pull and local commits work without GitHub credentials. A disabled push URL and push.default=nothing prevent accidental pushes. Actual lack of write authorization relies on not supplying GitHub write credentials or enabling write-capable GitHub integrations; YOLO agents could change local Git settings. Keep the Codex auth volume private and use only trusted source/dependencies.
+
+Reference repos in repositories.json are cloned once on the host and mounted read-only at /reference. Legacy miniMIDI is pinned to the original experiment snapshot; gridpico uses its main tip at preparation. Existing snapshots are retained rather than updated automatically; record their commit IDs. To refresh, stop the container and deliberately replace the relevant snapshot. Add other public HTTPS repositories to the manifest as required. No host personal directory is mounted.
+
+## Status
+
+Provisioning source only. No image built, no container started, no login performed, no remote-control session paired and no worktree/agent created by this commit.

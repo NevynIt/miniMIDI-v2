@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+repo=/workspace/miniMIDI-v2
+root=/workspace/labs
+manifest=/opt/lab/labs.json
+mkdir -p "$root"
+exec 9>/workspace/.worktree.lock
+flock 9
+init() {
+    if [[ ! -e "$repo" ]]; then
+        local tmp
+        tmp=$(mktemp -d /workspace/.clone.XXXXXX)
+        trap 'rm -rf "$tmp"' RETURN
+        git -c credential.helper= clone --branch "${LAB_BASE:-main}" "${LAB_REPO:-https://github.com/NevynIt/miniMIDI-v2.git}" "$tmp/repo"
+        mv "$tmp/repo" "$repo"
+        rm -rf "$tmp"
+        trap - RETURN
+    fi
+    git -C "$repo" rev-parse --is-inside-work-tree >/dev/null
+    git -C "$repo" config user.name "miniMIDI Labs"
+    git -C "$repo" config user.email "labs@localhost"
+    git -C "$repo" config credential.helper ""
+    git -C "$repo" config remote.origin.pushurl disabled://remote-push-not-allowed
+    git -C "$repo" config protocol.disabled.allow never
+    git -C "$repo" config push.default nothing
+    for ref in /reference/*; do
+        if [[ -d "$ref/.git" ]] && ! git config --global --get-all safe.directory | grep -Fxq "$ref"; then
+            git config --global --add safe.directory "$ref"
+        fi
+    done
+}
+prepare() {
+    local name=$1 dest branch port
+    jq -e --arg name "$name" 'any(.[]; .name == $name)' "$manifest" >/dev/null || { echo "Unknown lab: $name" >&2; exit 2; }
+    dest="$root/$name"
+    branch="labs/$name"
+    port=$(jq -r --arg name "$name" '.[] | select(.name == $name) | .port' "$manifest")
+    if [[ -e "$dest" ]]; then
+        [[ $(git -C "$dest" branch --show-current) == "$branch" ]] || { echo "Existing checkout is not on $branch; leaving it untouched." >&2; exit 1; }
+    elif git -C "$repo" show-ref --verify --quiet "refs/heads/$branch"; then
+        git -C "$repo" worktree add "$dest" "$branch"
+    else
+        git -C "$repo" worktree add -b "$branch" "$dest" "origin/${LAB_BASE:-main}"
+        git -C "$dest" branch --set-upstream-to="origin/${LAB_BASE:-main}" "$branch"
+    fi
+    test -f "$dest/labs/$name/BRIEF.md"
+    printf 'Lab: %s\nCheckout: %s\nWork directory: %s/labs/%s\nBranch: %s\nWeb port: %s\n' "$name" "$dest" "$dest" "$name" "$branch" "$port"
+}
+init
+case "${1:-list}" in
+    init) ;;
+    list) jq -r '.[] | "\(.name)  port=\(.port)"' "$manifest"; git -C "$repo" worktree list ;;
+    fetch) git -C "$repo" fetch origin "${LAB_BASE:-main}" ;;
+    all) while read -r name; do prepare "$name"; done < <(jq -r '.[].name' "$manifest") ;;
+    *) prepare "$1" ;;
+esac

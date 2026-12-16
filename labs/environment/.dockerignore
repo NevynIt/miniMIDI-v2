@@ -1,0 +1,6 @@
+*
+!Dockerfile
+!entrypoint.sh
+!lab-worktree
+!agent.toml
+!labs.json

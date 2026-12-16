@@ -31,7 +31,11 @@ Each agent owns a whole experiment, not just its first demo. [AGENTS.md](AGENTS.
 | [usb-descriptors](usb-descriptors/BRIEF.md) | C++ composite-USB descriptor generation, inspection and export |
 | [diagnostics](diagnostics/BRIEF.md) | Logging, filtering, sinks, buffering and useful failure diagnostics |
 
-**Start with the synth:** [agent assignment](synth-engine/START_HERE.md).
+**Current first experiment: DSP-VM.** Start from its brief. The [synth assignment](synth-engine/START_HERE.md) remains available.
+
+## Development environment
+
+The optional [shared Docker environment](environment/README.md) provides one persistent Codex Remote Control host, the native/Pico/WASM toolchains, browser/audio tooling and independent Git worktrees. Manage sessions directly from the phone; no factory is involved. Provisioning is not yet run.
 
 ## Structure and starter
 

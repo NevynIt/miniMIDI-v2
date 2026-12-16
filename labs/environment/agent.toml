@@ -1,0 +1,44 @@
+# Only inside this dedicated development container.
+sandbox_mode = "danger-full-access"
+approval_policy = "never"
+web_search = "live"
+cli_auth_credentials_store = "file"
+
+[projects."/workspace/miniMIDI-v2"]
+trust_level = "trusted"
+
+[projects."/workspace/labs/dsp-vm"]
+trust_level = "trusted"
+
+[projects."/workspace/labs/synth-engine"]
+trust_level = "trusted"
+
+[projects."/workspace/labs/fixed-point"]
+trust_level = "trusted"
+
+[projects."/workspace/labs/audio-buffers"]
+trust_level = "trusted"
+
+[projects."/workspace/labs/object-store"]
+trust_level = "trusted"
+
+[projects."/workspace/labs/config-compiler"]
+trust_level = "trusted"
+
+[projects."/workspace/labs/parser-engine"]
+trust_level = "trusted"
+
+[projects."/workspace/labs/lua-runtime"]
+trust_level = "trusted"
+
+[projects."/workspace/labs/midi-processor"]
+trust_level = "trusted"
+
+[projects."/workspace/labs/sequencer"]
+trust_level = "trusted"
+
+[projects."/workspace/labs/usb-descriptors"]
+trust_level = "trusted"
+
+[projects."/workspace/labs/diagnostics"]
+trust_level = "trusted"

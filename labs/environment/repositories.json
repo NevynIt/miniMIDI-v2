@@ -1,0 +1,14 @@
+{
+  "references": [
+    {
+      "name": "miniMIDI",
+      "url": "https://github.com/NevynIt/miniMIDI.git",
+      "ref": "0554c951f9e52ea1ed30e5dffdb40c7ba37192d5"
+    },
+    {
+      "name": "gridpico",
+      "url": "https://github.com/NevynIt/gridpico.git",
+      "ref": "main"
+    }
+  ]
+}

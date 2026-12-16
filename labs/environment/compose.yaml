@@ -1,0 +1,37 @@
+name: minimidi-labs
+services:
+  labs:
+    image: minimidi-labs:dev
+    build:
+      context: .
+      args:
+        CODEX_VERSION: ${CODEX_VERSION:-latest}
+        EMSDK_VERSION: ${EMSDK_VERSION:-3.1.64}
+        PICO_SDK_VERSION: ${PICO_SDK_VERSION:-2.1.1}
+        PLAYWRIGHT_VERSION: ${PLAYWRIGHT_VERSION:-1.51.1}
+    hostname: minimidi-labs
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: false
+    shm_size: 1gb
+    pids_limit: 4096
+    environment:
+      LAB_REPO: https://github.com/NevynIt/miniMIDI-v2.git
+      LAB_BASE: main
+      LAB_INITIAL: ${LAB_INITIAL:-all}
+    volumes:
+      - workspace:/workspace
+      - home:/home/agent
+      - type: bind
+        source: ./.state/references
+        target: /reference
+        read_only: true
+        bind:
+          create_host_path: false
+    # Only loopback web-workbench ports. Remote Control uses its outbound relay.
+    ports:
+      - "127.0.0.1:8101-8112:8101-8112"
+    # No host home, SSH agent, Docker socket, host devices or host networking.
+volumes:
+  workspace:
+  home:
