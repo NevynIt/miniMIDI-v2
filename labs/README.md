@@ -44,9 +44,12 @@ A small selection of upstream skills is available across all labs, not a mandato
 | Collection | Selected skills |
 | --- | --- |
 | [Matt Pocock](https://github.com/mattpocock/skills) | grill-me, grill-with-docs, diagnosing-bugs, codebase-design, research, handoff, retro, teach; supporting grilling, domain-modeling, writing-for-agents |
+| [Lauren Tan — PStack](https://github.com/cursor/plugins/tree/main/pstack) | sharpen, why, benchmark-checklist, ketchup, four engineering principles; supporting bro |
 | [Visual Explainer](https://github.com/nicobailon/visual-explainer) | Interactive visual explanations and HTML diagrams |
 | [Ponytail](https://github.com/DietrichGebert/ponytail) | Reuse code and avoid overengineering while completing the task |
 | [Playwright Interactive](https://github.com/openai/skills/tree/main/skills/.curated/playwright-interactive) | Interactive browser debugging and workbench checks |
+
+**[Skills guide](SKILLS.md)** — when to use each skill, example prompts, and discovery in existing sessions.
 
 Sources and pinned revisions are recorded in [the installer](environment/install-skills.py). No automatic upstream updates. Skills must not override local-only Git, hardware ownership, or other Labs boundaries. In Codex, invoke a skill by name (e.g. `$grill-me`), or ask the agent to read the installed skill if the client doesn't provide a picker.
 
