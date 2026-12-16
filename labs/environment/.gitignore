@@ -1,3 +1,5 @@
 /.state/
 /.env
 /__pycache__/
+
+/usb.local.json

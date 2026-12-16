@@ -1,17 +1,19 @@
-# USB descriptor tooling
+# USB composite device — real Pico experiment
 
-**Goal:** bring Jill's descriptor generator into a reusable C++ tool with browser configuration, validation and inspection, covering the composite-device scenarios explored in the original work. Follow [shared guidance](../AGENTS.md).
+**Goal:** complete Jill's USB device work into a working, reusable composite USB profile, recognized by a real computer and exercised on a Pico. Preserve the existing generator/descriptor work and turn it into actual firmware. Follow [shared guidance](../AGENTS.md).
 
 ## Original work
 
-Read [uti/usb_descr](https://github.com/NevynIt/miniMIDI/tree/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/uti/usb_descr): `build_descriptor.py` and `tusb_const.py`. Compare [src](https://github.com/NevynIt/miniMIDI/tree/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src) files `autogen_usb_descriptors.h`, `autogen_tusb_config.h` and `mod_USB.cpp`. Preserve useful generator logic/configuration concepts while porting the implementation to C++; retain the Python as a reference where helpful.
+Read [uti/usb_descr](https://github.com/NevynIt/miniMIDI/tree/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/uti/usb_descr) and the original [src](https://github.com/NevynIt/miniMIDI/tree/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src): autogen_usb_descriptors.h, autogen_tusb_config.h, mod_USB.cpp, mod_USB_Audio.cpp, mod_USB_MIDI.cpp, mod_USB_CDC.cpp and mod_USB_MSC.cpp. There is already composite descriptor generation, stereo audio callbacks and time-indexed buffering to build on. Do not assume the old implementation has been verified for the new profile.
 
 ## Full experiment
 
-Develop the device/function model, descriptor generation, decoding/inspection, validation and deterministic firmware-facing export. Cover MIDI, CDC, MSC and the audio configurations investigated by the old generator, including composite combinations. Include the v2 target of four bidirectional MIDI virtual cables plus one CDC and one MSC function. Distinguish functions, interfaces, endpoints, jacks and cables.
+Deliver a standalone Pico SDK/TinyUSB firmware and useful host tooling. The target composite profile is four bidirectional MIDI 1.0 virtual cables, two stereo audio pairs in each direction (four channels in, four out), fixed PCM16 at 48 kHz, CDC and MSC. Investigate three stereo pairs each way as an additional profile: establish the full-speed USB bandwidth, worst-case packet sizes, feedback/clocking, endpoint and RP2040 USB DPRAM constraints rather than claiming all combinations fit. Prefer a multichannel stream in each direction where appropriate; make stereo-pair routing and actual host exposure understandable. If the host exposes one multichannel device, distinguish that from multiple independent stereo devices.
 
-Use identified USB specification revisions and stack/controller constraints to resolve unsupported or ambiguous configurations. Complete useful configuration breadth rather than stopping at one minimal MIDI descriptor. Clearly explain real limits rather than silently accepting invalid combinations.
+Demonstrate independent per-channel test tones, full-duplex audio loopback/recording and MIDI echo on all four cables. CDC provides diagnostics. For MSC use a harmless synthetic/test image or other explicitly authorized storage, never the host disk. No synth, DSP-VM or TDM dependency: simple generated samples and local buffers suffice. Verify enumeration, actual MIDI/audio transfers, channel mapping, stable sustained duplex operation, reconnect/reset and any resource limits on the real host and Pico. Retain a known-working firmware artifact and recovery instructions.
 
-The web app should edit functions, show interface/endpoint/cable allocations and decoded bytes, report problems, import descriptor data and export usable source/configuration artifacts.
+Keep the portable C++ descriptor model/generator, inspection, validation, firmware-facing export and useful browser workbench from the original assignment. Use the actual stack profile, not a disconnected UI model. Make host-side scripts/examples practical for replaying and measuring audio/MIDI. USB conformance and other operating systems are not established by one Linux bench.
 
-Test representative composites, independently checked descriptor bytes, invalid configurations and generated consumers. Actual host enumeration remains a hardware check, not something byte inspection proves. Explain original generator decisions, changes, supported profiles and Pico/stack integration. The host editor need not fit on the Pico; its generated output must be usable there.
+## Hardware
+
+Use the [USB bench](../environment/USB.md) only when Jill authorizes this agent. The main Pico is the target; the second Pico is its debug probe. Confirm model, USB ports and SWD recovery before deploying. Flash, reset and debug the target via OpenOCD or picotool as appropriate; leave the probe firmware untouched. Other agents must not use the bench concurrently. Report actual hardware results and any unsupported configurations. Keep all experiment changes in this lab; production firmware integration comes later.

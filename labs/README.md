@@ -28,10 +28,10 @@ Each agent owns a whole experiment, not just its first demo. [AGENTS.md](AGENTS.
 | [lua-runtime](lua-runtime/BRIEF.md) | Scripted control, bindings, consoles and binary packing |
 | [midi-processor](midi-processor/BRIEF.md) | Stateful routing, filtering, transformations and rulesets |
 | [sequencer](sequencer/BRIEF.md) | Musical scheduling, loops, transport and timed control/envelopes |
-| [usb-descriptors](usb-descriptors/BRIEF.md) | C++ composite-USB descriptor generation, inspection and export |
+| [usb-descriptors](usb-descriptors/BRIEF.md) | Working Pico composite USB firmware, multichannel audio/MIDI, descriptor tooling and real-host validation |
 | [diagnostics](diagnostics/BRIEF.md) | Logging, filtering, sinks, buffering and useful failure diagnostics |
 
-**Current first experiment: DSP-VM.** Start from its brief. The [synth assignment](synth-engine/START_HERE.md) remains available.
+**First two experiments: DSP-VM and USB composite device.** Run the DSP-VM independently; USB is a real-Pico experiment with operator-authorized hardware access. Multi-Pico TDM follows later. The [synth assignment](synth-engine/START_HERE.md) remains available.
 
 ## Development environment
 

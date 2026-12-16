@@ -7,6 +7,9 @@ One persistent Linux Docker container, one headless Codex Remote Control host, i
 Run from this directory:
 
 ```sh
+./labs.sh usb-list  # identify dedicated target and debug probe USB ports
+# Configure usb.local.json as described in USB.md, then:
+./labs.sh usb-setup # one-time host USB hotplug provisioning
 ./labs.sh prepare   # download reference snapshots and build the image
 ./labs.sh up        # start in background; prepares worktrees
 ./labs.sh login     # sign in to ChatGPT using the printed device URL/code
@@ -19,7 +22,7 @@ Docker's restart policy is unless-stopped. On Linux, ensure Docker itself starts
 
 ## Work from the phone
 
-All twelve worktrees are prepared on first startup by default. To prepare only DSP-VM initially, set LAB_INITIAL=dsp-vm in a local .env before startup. Use LAB_INITIAL=none to defer all worktrees. Select the corresponding checkout as the project in Remote, or its lab subfolder if the app allows folder selection. Start a normal session (no need for an extra app-generated worktree). First assignment:
+All twelve worktrees are prepared on first startup by default. To prepare only DSP-VM initially, set LAB_INITIAL=dsp-vm in a local .env before startup. Use LAB_INITIAL=none to defer all worktrees. Select the corresponding checkout as the project in Remote, or its lab subfolder if the app allows folder selection. Start a normal session (no need for an extra app-generated worktree). First assignment (DSP-VM):
 
 > Work in /workspace/labs/dsp-vm/labs/dsp-vm on branch labs/dsp-vm. Read the parent labs/AGENTS.md and BRIEF.md. Build on /reference/miniMIDI, complete the full DSP-VM experiment, and commit your work locally. Use web port 8101. Do not push or change other labs.
 
@@ -38,15 +41,19 @@ For any other lab substitute its name and port from labs.json. If not prepared, 
 
 Base clone: /workspace/miniMIDI-v2. Each lab checkout: /workspace/labs/NAME; its actual experiment is under labs/NAME. Branches track origin/main for pulling/merging upstream changes. No automatic reset/pull in existing worktrees; coordinate integration and shared changes manually. Local commits survive container recreation. To review/export on the host, use docker compose exec -T -u agent labs git -C /workspace/labs/dsp-vm format-patch --stdout origin/main..HEAD > dsp-vm.patch (or create a Git bundle). Review and push from a separately authorized host checkout, not from this container.
 
+## Physical Pico bench
+
+See [USB hardware setup](USB.md). The standard container includes selected target/probe ports, hotplug-safe USB/serial/ALSA nodes, OpenOCD and picotool. Configure the actual host ports once; there is no separate enable switch. Only an operator-authorized session should use the bench; all YOLO sessions technically share access.
+
 ## Common tools and audio
 
 Native GCC/Clang, ARM GCC + Pico SDK, CMake/Ninja, Emscripten, Node, Python, Chromium/Playwright (JS and Python), FFmpeg, SoX, ALSA and a PulseAudio null sink with monitor. The build references can be overridden in .env or Compose build arguments. Use a current Codex CLI supporting remote-control start/pair; the image checks those commands during build. No toolchain or browser build has yet been executed for this environment.
 
-Serve workbenches on 0.0.0.0 inside the container with their assigned ports 8101–8112. Docker maps these only to host loopback; use an authenticated SSH tunnel or trusted private network proxy from the phone to listen/interact if desired. Codex Remote Control does not automatically publish arbitrary web apps. Do not expose unauthenticated development servers publicly. Headless audio can be rendered/recorded and inspected; listen through a browser running the workbench, or review audio files. No microphone or physical audio device is passed through. Actual Chromium/audio behavior is pending validation.
+Serve workbenches on 0.0.0.0 inside the container with their assigned ports 8101–8112. Docker maps these only to host loopback; use an authenticated SSH tunnel or trusted private network proxy from the phone to listen/interact if desired. Codex Remote Control does not automatically publish arbitrary web apps. Do not expose unauthenticated development servers publicly. Headless audio can be rendered/recorded and inspected; listen through a browser running the workbench, or review audio files. No unrelated microphone or sound card is passed through; the selected Pico USB audio interfaces are available. Actual Chromium/audio behavior is pending validation.
 
 ## Access and boundaries
 
-YOLO configuration is applied on first startup in the dedicated Codex home. Existing user config is not overwritten; check effective settings in sessions. All sessions share one Unix account, tools, network, Codex login, Git object database and filesystem; worktrees separate normal work, not security permissions. Agents can install packages using sudo inside the container, but package changes affect everyone and are lost on image recreation unless added to the Dockerfile. There is no host Docker socket, privileged mode, host home, SSH forwarding, host Git credentials or physical devices. Use a dedicated machine or VM if stronger isolation is needed; unrestricted outbound networking and sudo are not a hardened hostile-code boundary.
+YOLO configuration is applied on first startup in the dedicated Codex home. Existing user config is not overwritten; check effective settings in sessions. All sessions share one Unix account, tools, network, Codex login, Git object database and filesystem; worktrees separate normal work, not security permissions. Agents can install packages using sudo inside the container, but package changes affect everyone and are lost on image recreation unless added to the Dockerfile. There is no host Docker socket, privileged mode, host home, SSH forwarding, host Git credentials or unrelated physical devices. Use a dedicated machine or VM if stronger isolation is needed; unrestricted outbound networking and sudo are not a hardened hostile-code boundary.
 
 Public HTTPS Git fetch/pull and local commits work without GitHub credentials. A disabled push URL and push.default=nothing prevent accidental pushes. Actual lack of write authorization relies on not supplying GitHub write credentials or enabling write-capable GitHub integrations; YOLO agents could change local Git settings. Keep the Codex auth volume private and use only trusted source/dependencies.
 
@@ -54,4 +61,4 @@ Reference repos in repositories.json are cloned once on the host and mounted rea
 
 ## Status
 
-Provisioning source only. No image built, no container started, no login performed, no remote-control session paired and no worktree/agent created by this commit.
+Provisioning source only; USB hotplug and debug tools have not been tested on the server. No image built, no container started, no login performed, no remote-control session paired and no worktree/agent created by this commit.

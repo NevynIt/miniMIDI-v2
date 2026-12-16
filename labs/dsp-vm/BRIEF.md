@@ -15,3 +15,7 @@ Demonstrate meaningful synthesis and processing programs, including composition 
 The web workbench should edit programs, inspect/disassemble them, step and run execution, show registers/buffers and display or play the resulting signals. Include reusable example programs beyond a load/gain demonstration.
 
 Test supported instructions and representative programs, malformed inputs and execution limits; compare results and performance with native equivalents where useful. Explain the instruction model, recovered code, changes and Pico-facing runtime requirements. The deliverable is a usable programmable DSP experiment, not just an interpreter skeleton.
+
+## Independence
+
+Develop and run the complete VM with ordinary in-memory sample blocks and local legacy DSP helpers, on PC/WASM. USB streaming, final shared audio buffers and multi-Pico TDM transport are separate experiments, not dependencies. Keep a portable processing API suitable for later integration; optional Pico compile/benchmark work does not require exclusive hardware access unless the operator assigns it.

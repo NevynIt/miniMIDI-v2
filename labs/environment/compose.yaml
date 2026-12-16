@@ -13,6 +13,14 @@ services:
     restart: unless-stopped
     stop_grace_period: 90s
     privileged: false
+    cap_drop:
+      - MKNOD
+    # Hotplugged minors are allowed only for device nodes published by the host selector.
+    device_cgroup_rules:
+      - "c 189:* rw"  # USB/libusb
+      - "c 166:* rw"  # CDC ACM
+      - "c 188:* rw"  # USB serial
+      - "c 116:* rw"  # ALSA PCM/control/RawMIDI
     shm_size: 1gb
     pids_limit: 4096
     environment:
@@ -28,10 +36,28 @@ services:
         read_only: true
         bind:
           create_host_path: false
+      - type: bind
+        source: /dev/minimidi-labs/usb
+        target: /dev/bus/usb
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /dev/minimidi-labs/serial
+        target: /dev/lab-serial
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /dev/minimidi-labs/sound
+        target: /dev/snd
+        read_only: true
+        bind:
+          create_host_path: false
     # Only loopback web-workbench ports. Remote Control uses its outbound relay.
     ports:
       - "127.0.0.1:8101-8112:8101-8112"
-    # No host home, SSH agent, Docker socket, host devices or host networking.
+    # No host home, SSH agent, Docker socket, host disks or host networking.
 volumes:
   workspace:
   home:
