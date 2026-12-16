@@ -3,6 +3,7 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 compose() { docker compose "$@"; }
 agent() { compose exec -u agent labs "$@"; }
+skills() { compose exec -T -u agent labs python3 - < install-skills.py; }
 require_usb() {
     for dir in usb serial sound; do
         [[ -d /dev/minimidi-labs/$dir ]] || {
@@ -13,7 +14,8 @@ require_usb() {
 }
 case "${1:-help}" in
     prepare) python3 prepare-references.py; compose build ;;
-    up) require_usb; python3 prepare-references.py; compose up -d --no-build ;;
+    up) require_usb; python3 prepare-references.py; compose up -d --no-build; skills ;;
+    skills) skills ;;
     usb-list) python3 usb-host.py list ;;
     usb-setup) sudo python3 usb-host.py select ;;
     login) agent codex login --device-auth ;;
@@ -26,5 +28,5 @@ case "${1:-help}" in
     stop) compose stop ;;
     restart) require_usb; compose restart ;;
     *)
-        printf '%s\n' "Usage: $0 {prepare|up|login|pair|status|logs|shell|lab NAME|fetch|stop|restart|usb-list|usb-setup}" ;;
+        printf '%s\n' "Usage: $0 {prepare|up|login|pair|status|logs|shell|lab NAME|fetch|stop|restart|usb-list|usb-setup|skills}" ;;
 esac
