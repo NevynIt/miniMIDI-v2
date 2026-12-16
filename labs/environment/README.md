@@ -43,6 +43,10 @@ Base clone: /workspace/miniMIDI-v2. Each lab checkout: /workspace/labs/NAME; its
 
 See [USB hardware setup](USB.md). The standard container includes selected target/probe ports, hotplug-safe USB/serial/ALSA nodes, OpenOCD and picotool. Select the connected devices once with `./labs.sh usb-setup`; the physical ports are saved and VID/PID changes do not matter. Only an operator-authorized session should use the bench; all YOLO sessions technically share access.
 
+## Agent skills
+
+`./labs.sh up` installs the pinned [Labs skill selection](../README.md#agent-skills) in the persistent agent home. For an already-running container, run `./labs.sh skills` instead: no rebuild, restart, or login is required. Start a new Codex session to discover the skills. Existing skill directories are preserved; to adopt a different pinned version, review it and move the old directory aside deliberately. The installer copies complete skill folders without running upstream installers. Playwright Interactive needs `js_repl` (enabled when the CLI supports it); ordinary Playwright remains available. Visual Explainer reuses the installed browser toolchain; use headless output instead of opening a host desktop. In Codex, read referenced helper skills directly when an upstream instruction names another harness's Skill tool.
+
 ## Common tools and audio
 
 Native GCC/Clang, ARM GCC + Pico SDK, CMake/Ninja, Emscripten, Node, Python, Chromium/Playwright (JS and Python), FFmpeg, SoX, ALSA and a PulseAudio null sink with monitor. The build references can be overridden in .env or Compose build arguments. Use a current Codex CLI supporting remote-control start/pair; the image checks those commands during build. No toolchain or browser build has yet been executed for this environment.
