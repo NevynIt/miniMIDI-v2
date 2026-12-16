@@ -33,6 +33,7 @@ select {
   color: inherit;
   accent-color: var(--mint);
 }
+.action,
 button,
 select,
 input[type='number'] {
@@ -49,6 +50,7 @@ select,
 input[type='range'] {
   cursor: pointer;
 }
+.action:hover,
 button:hover,
 select:hover {
   border-color: var(--muted);
@@ -478,21 +480,6 @@ main > .panel {
   margin: 6px 0;
   flex-wrap: wrap;
 }
-dialog {
-  background: var(--panel);
-  color: var(--ink);
-  max-width: min(620px, 96%);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  line-height: 1.6;
-}
-dialog::backdrop {
-  background: #08090bc9;
-}
-dialog pre {
-  white-space: pre-wrap;
-  font-size: 12px;
-}
 @media (max-width: 980px) {
   .grid {
     grid-template-columns: 1fr;
@@ -590,4 +577,247 @@ dialog pre {
 }
 #params output {
   font-size: 15px;
+}
+.action {
+  color: var(--ink);
+  text-decoration: none;
+}
+.hexBody {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  font: 13px var(--mono);
+  container-type: inline-size;
+}
+#instructionView,
+#fileView {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.hexTop {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 14px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.hexTop button,
+.hexTop select,
+.hexTop input {
+  font: 12px system-ui;
+  padding: 5px 9px;
+}
+.hexTop input {
+  width: 75px;
+}
+.hexTop:first-child {
+  border-bottom: 1px solid var(--line);
+}
+#hexRange,
+#fileRange {
+  color: var(--muted);
+}
+#hexSelection {
+  flex: 1;
+  max-height: 4.7em;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+#opGuide {
+  color: var(--mint);
+  text-decoration: none;
+  font-weight: bold;
+}
+#opGuide:hover {
+  text-decoration: underline;
+}
+#hexRows,
+#fileRows {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+.hexRow {
+  display: grid;
+  grid-template-columns: 8ch 6ch 3ch 10ch 1fr;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  line-height: 1.55;
+  padding: 4px 14px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+.hexRow span {
+  white-space: pre;
+}
+.hexRow span:last-child {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.hexRow span:nth-child(-n + 2),
+.hexRow.heading {
+  color: var(--muted);
+}
+.hexRow.heading {
+  font-size: inherit;
+  background: #1a1e23;
+  padding-block: 9px;
+}
+.hexRow.heading span:nth-child(4) {
+  word-spacing: 1ch;
+}
+.hexRow span:nth-child(3),
+.opcode {
+  color: var(--mint);
+  font-weight: bold;
+}
+.hexRow span:nth-child(4),
+.operand {
+  color: var(--gold);
+}
+.hexRow[aria-current] {
+  background: #223937;
+  box-shadow: inset 3px 0 var(--mint);
+}
+.hexRow:focus-visible,
+#fileRows button:focus-visible {
+  outline-offset: -2px;
+}
+.hexRow.hasBreak span:first-child {
+  color: #ff9798;
+  text-decoration: underline;
+}
+.byteFields {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  padding: 0 14px 14px;
+  font: bold 19px var(--mono);
+  color: var(--muted);
+}
+.byteFields span,
+.byteFields button {
+  font: inherit;
+  border: none;
+  padding: 9px 3px;
+  text-align: center;
+  background: #22262c;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.byteFields small {
+  display: block;
+  font: 12px var(--mono);
+  margin-top: 5px;
+}
+.byteFields .opcode {
+  background: #203b33;
+}
+#fileRows {
+  padding: 8px 14px;
+}
+#fileRows div {
+  display: grid;
+  grid-template-columns: 8ch repeat(8, 3ch) 1fr;
+  color: var(--muted);
+  align-items: center;
+  line-height: 1.9;
+}
+#fileRows button,
+#fileRows span {
+  text-align: center;
+  font: inherit;
+  border: none;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+}
+#fileRows span {
+  color: var(--ink);
+}
+#fileRows button.currentByte,
+#fileRows button:hover {
+  background: #304541;
+}
+#fileRows samp {
+  grid-column: 10;
+  margin-left: 2ch;
+  white-space: pre;
+  font: inherit;
+}
+#fileRows .sectionStart {
+  box-shadow: inset 0 -2px var(--mint);
+}
+@container (max-width:450px) {
+  .hexRow,
+  #fileRows {
+    font-size: 12px;
+    padding-inline: 9px;
+  }
+  .hexTop {
+    gap: 6px;
+    padding: 7px 9px;
+  }
+  .hexRow {
+    grid-template-columns: 7ch 5ch 3ch 9ch 1fr;
+  }
+  .byteFields {
+    padding: 0 9px 9px;
+  }
+  #fileRows samp {
+    display: none;
+  }
+}
+@container (max-width:355px) {
+  .hexRow {
+    grid-template-columns: 7ch 5ch 3ch 8ch;
+    justify-content: space-between;
+  }
+  .hexRow span:last-child {
+    grid-column: 1/-1;
+  }
+  .hexRow.heading span:last-child {
+    display: none;
+  }
+  #hexRange {
+    font-size: 10px;
+  }
+  .hexTop {
+    gap: 4px;
+  }
+}
+@media (max-width: 430px) {
+  .editor .bar {
+    padding-inline: 6px;
+    gap: 2px;
+    justify-content: space-between;
+  }
+  .editor .bar button {
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+}
+.hexLabel {
+  font-size: 12px;
+  padding: 8px 14px 5px;
+  color: #a6c4df;
+  overflow-wrap: anywhere;
+}
+
+.byteFields button small {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.byteFields button:hover {
+  background: #433628;
 }

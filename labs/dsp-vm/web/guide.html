@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>DSP Lab guide · miniMIDI</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="guide.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg
+          viewBox="0 0 42 32"
+          width="36"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3.6"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M3 14v4m7-11v18m7-22v26m7-18v10m7-16v22m7-15v8" /></svg
+        >miniMIDI <span>DSP Lab guide</span>
+      </div>
+      <nav aria-label="Guide sections">
+        <a href="#opcodes">Opcodes</a><a href="#tour">Lab tour</a><a href="#assembly">Assembly</a
+        ><a href="#format">DVM1</a>
+      </nav>
+      <a class="action" href="./">Open lab ↗</a>
+    </header>
+    <main>
+      <section id="opcodes">
+        <div class="atlas">
+          <div class="index">
+            <div class="title">
+              <h1>Opcode guide</h1>
+              <span id="count" aria-live="polite"></span>
+            </div>
+            <div class="finder">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <circle cx="10" cy="10" r="7" />
+                <path d="m15 15 6 6" />
+              </svg>
+              <input
+                id="search"
+                type="search"
+                placeholder="Find a name, hex byte or effect…"
+                aria-label="Find an opcode by name, hex byte or effect"
+              />
+              <kbd>/</kbd>
+            </div>
+            <div id="families" role="group" aria-label="Filter by family"></div>
+            <div id="tiles"></div>
+            <p id="noMatch" hidden>No matches. <button id="clear">Show all opcodes</button></p>
+            <p class="hint">Select a byte to try it. <a href="#assembly">Read the operands ↓</a></p>
+          </div>
+          <article class="panel" id="detail" aria-label="Instruction details">
+            <div class="title">
+              <span id="category"></span><a id="charge" href="#budget"></a
+              ><a class="back" href="#opcodes">↑ Index</a>
+            </div>
+            <h2><span id="byte"></span> <strong id="mnemonic"></strong> <span id="syntax"></span></h2>
+            <p id="effect"></p>
+            <p id="note"></p>
+            <div class="lesson">
+              <div class="title">
+                <select id="demoProfile" aria-label="Example precision">
+                  <option value="FLOAT32">Float32</option>
+                  <option value="FIXED16">Fixed16</option>
+                  <option value="FIXED32">Fixed32</option>
+                  <option value="FLOAT64">Float64</option>
+                </select>
+                <span>48 kHz</span>
+                <button id="copy">Copy code</button>
+              </div>
+              <pre id="snippet"></pre>
+              <div class="byteFields" id="fields" aria-label="Instruction encoding"></div>
+              <div class="experiment">
+                <div id="watch" aria-live="polite"></div>
+                <button class="primary" id="step" disabled>Step →</button>
+              </div>
+              <p id="error" role="alert" hidden></p>
+            </div>
+            <div id="related"></div>
+          </article>
+        </div>
+      </section>
+      <section id="tour">
+        <h2>Lab tour</h2>
+        <p class="intro">Pick a patch. Each link opens a fresh bench so your current draft stays put.</p>
+        <div class="cards">
+          <article>
+            <span class="number">01 / PLAY</span>
+            <h3><a href="./?patch=pluck" target="_blank" rel="noopener">Strike a note ↗</a></h3>
+            <p>
+              Press <b>Play</b> in Twin pluck. Move Pitch, hit <b>Attack</b>, then <b>Release</b>. Follow the
+              two oscillators in Signal flow. Click a stage to inspect its first hit.
+            </p>
+            <p>
+              The trace follows the first frame after attack, up to 2,048 instructions. Later branches can
+              sound different.
+            </p>
+          </article>
+          <article>
+            <span class="number">02 / INPUT</span>
+            <h3><a href="./?patch=echo" target="_blank" rel="noopener">Feed the echo ↗</a></h3>
+            <p>
+              Start with Demo beat. Raise Feedback, then use <b>Bypass</b> to compare. Try a test tone, loop a
+              WAV or choose a microphone and grant access. Press Play again if prompted.
+            </p>
+            <p>
+              Use headphones at low volume for the mic. <b>Stop</b> releases it. <b>Record</b> twice to save a
+              stereo WAV, up to 60 seconds.
+            </p>
+          </article>
+          <article>
+            <span class="number">03 / CONTROL</span>
+            <h3><a href="./?patch=lowpass" target="_blank" rel="noopener">Sweep the filter ↗</a></h3>
+            <p>
+              Open <b>MIDI surface</b>. Move the CC74 slider and Send, or connect a controller. Both routes
+              drive the same R12 as the Cutoff slider. Watch Spectrum as the highs fade.
+            </p>
+            <p>
+              Change the last number on the cutoff declaration to rebind it. <b>Apply</b> with Ctrl/⌘ Enter.
+              The simulator works without a device.
+            </p>
+          </article>
+          <article>
+            <span class="number">04 / DEBUG</span>
+            <h3><a href="./?patch=click" target="_blank" rel="noopener">Catch the click ↗</a></h3>
+            <p>
+              Play, click <code>lit phase, 0</code> and <b>Set breakpoint</b>. Open Hex. Step once and see R0
+              reset. Rewind to repeat the captured block while audio continues.
+            </p>
+            <p>
+              Delete the reset in Assembly. Apply with <b>Keep state</b>, then <b>Test edit on capture</b>.
+              Compare the mint edit with the amber original.
+            </p>
+          </article>
+          <article>
+            <span class="number">05 / RECOVER</span>
+            <h3><a href="./?patch=runaway" target="_blank" rel="noopener">Escape a loop ↗</a></h3>
+            <p>
+              Play Runaway loop. The VM exhausts its budget and passes dry audio through. A generator would go
+              silent. Replace <code>jmp loop</code> with <code>jnz x, loop</code> and Apply.
+            </p>
+            <p>
+              A failed assembly leaves the active program intact. Hex, Disassembly and .dvm all follow that
+              last successful build.
+            </p>
+          </article>
+          <article>
+            <span class="number">06 / COMPARE</span>
+            <h3><a href="./?patch=glass" target="_blank" rel="noopener">Listen for rounding ↗</a></h3>
+            <p>
+              Use <b>Compare profiles</b> to render one second in four builds. Listen to the players and
+              compare channel 0 RMS error against Float64. Lower error in dBFS means a closer numerical match.
+            </p>
+            <p>
+              Changing the main profile stops playback. <b>Restart</b> clears state. Comparison uses offline
+              input and excludes live mic samples.
+            </p>
+          </article>
+        </div>
+        <div class="strip">
+          <div>
+            <h3>Capture a moment</h3>
+            <p>
+              <b>Capture</b> freezes input, starting state and the event for one block. Without playback,
+              <b>Debug block</b> uses a preview. Step runs one instruction. Run stops at the next breakpoint
+              or block end. Retest with the same profile and channel counts.
+            </p>
+          </div>
+          <div>
+            <h3>Save a session</h3>
+            <p>
+              Save <b>.dsp</b> for the editable draft, <b>.dvm</b> for the active build, or <b>.json</b> for
+              both sources, controls and debugger state. A session can contain captured microphone audio.
+              Reopen it with the same build. Reconnect devices or reload the WAV separately.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section id="assembly">
+        <h2>Assembly</h2>
+        <p class="intro">One register bank per patch. Names resolve to numbers when you assemble.</p>
+        <div class="chain">
+          <code>setup</code><span>→</span><code>attack / release / stop</code><span>→</span><code>block</code
+          ><span>→</span><code>sample × frames</code>
+        </div>
+        <div class="strip">
+          <div>
+            <h3>Follow one block</h3>
+            <p>
+              Write each hook as a label followed by a colon. Setup runs once. At most one event runs per
+              block, followed by block and then sample for each frame. Missing hooks are skipped. End with
+              <a href="#op-ret">RET</a>.
+            </p>
+            <p>
+              Use <a href="#op-call">CALL</a> for your own labels. A name like <code>advance</code> runs only
+              when called or reached by normal execution. Use <code>;</code> or <code>#</code> for comments.
+            </p>
+          </div>
+          <div>
+            <h3>Choose what survives</h3>
+            <p>
+              R0…R63 and I0…I7 persist across hooks. X, Y and OUT clear at hook entry and are shared with
+              calls. OUT is a temporary. Use <a href="#op-write">WRITE</a> to send audio to an output.
+            </p>
+            <p>
+              Keep state transfers compatible named values and writable buffers. Match name, kind and
+              parameter range/unit or buffer length. Setup runs again. Reissue <a href="#op-sel">SEL</a> for
+              indirect selections.
+            </p>
+          </div>
+        </div>
+        <div class="columns">
+          <article>
+            <h3>Declarations</h3>
+            <dl>
+              <dt>.io 1 2</dt>
+              <dd>One input and two outputs. Allow 0–8 in and 1–8 out.</dd>
+              <dt>.param pitch r12 55 880 220 hz 74</dt>
+              <dd>
+                Name, slot, minimum, maximum, default, unit and CC. Use a dash for no CC. The host writes the
+                normalized fraction. TUNE and COEFF recover the declared value.
+              </dd>
+              <dt>.state env auto 0</dt>
+              <dd>Persistent signal with an initial value. Put fixed slots before automatic allocations.</dd>
+              <dt>.index cursor r1 0</dt>
+              <dd>Unsigned word for a phase or counter.</dd>
+              <dt>.meter level r15</dt>
+              <dd>Write here to publish a signal to the panel.</dd>
+              <dt>.reserve history auto 4</dt>
+              <dd>Allocate consecutive registers, naming the first.</dd>
+              <dt>.alias cutoff r12</dt>
+              <dd>Give a register another name without allocating space.</dd>
+              <dt>.buffer delay b0 9600</dt>
+              <dd>Writable sample storage. The length is in samples.</dd>
+              <dt>.table shape b1 0 1 0 -1</dt>
+              <dd>Read-only samples for a wavetable or lookup.</dd>
+            </dl>
+          </article>
+          <article>
+            <h3>Operand key</h3>
+            <dl>
+              <dt>dst · test · phase · seed</dt>
+              <dd>
+                Registers. Destinations must be writable. Parameters are read-only even through indirect
+                stores.
+              </dd>
+              <dt>signal · q</dt>
+              <dd>
+                Register or literal from −1 to +1. Fixed16 and Fixed32 use saturating Q1.15 and Q1.31. Float32
+                and Float64 allow headroom in registers.
+              </dd>
+              <dt>word · bits · mask · length · index · step</dt>
+              <dd>
+                Register or unsigned literal, 0…4,294,967,295. Integer arithmetic wraps at 32 bits. Phase
+                wraps at the build’s phase width.
+              </dd>
+              <dt>param · residual</dt>
+              <dd>A declared parameter register or, for the residual, a dedicated writable register.</dd>
+              <dt>indirect · base</dt>
+              <dd>
+                I0…I7 select a buffer or numbered register base. Index 0 addresses the base itself. Use
+                LKP_ARR and STORE to move data through OUT.
+              </dd>
+              <dt>channel · buffer · source</dt>
+              <dd>
+                Channel numbers start at 0. Buffer operands use B0…B7, IN0…IN7 or OUT0…OUT7. A writable
+                destination excludes inputs and tables.
+              </dd>
+              <dt>history · coeffs</dt>
+              <dd>
+                First register of four state slots or five coefficient slots. Keep both ranges disjoint.
+              </dd>
+              <dt>label · kernel</dt>
+              <dd>
+                A program label or one of the compiled kernels <code>fold</code>, <code>drive</code> and
+                <code>ring</code>.
+              </dd>
+            </dl>
+          </article>
+        </div>
+        <div class="strip" id="budget">
+          <div>
+            <h3>Work per block</h3>
+            <p>
+              The budget is <code>2,048 + 512 × frames</code>, shared by all hooks. Work units bound execution
+              and do not predict clock cycles. In the guide, N is the destination buffer length. Demos run
+              four frames at 48 kHz.
+            </p>
+          </div>
+          <div>
+            <h3>Patch limits</h3>
+            <p>
+              4,096 instructions · 128 distinct literal words · 16 nested calls · 65,536 samples across eight
+              tables and scratch buffers · 1–256 frames per block · 1 MiB per program.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section id="format">
+        <h2>Inside a DVM1 file</h2>
+        <p class="intro">Choose Hex in the lab. Read one row as four bytes, from left to right.</p>
+        <div class="columns">
+          <article>
+            <h3><a href="#op-mul">mul x, r12</a></h3>
+            <div class="byteFields">
+              <span class="opcode">04<small>MUL</small></span
+              ><span class="operand">40<small>X</small></span
+              ><span class="operand">0C<small>R12</small></span
+              ><span>00<small>unused</small></span>
+            </div>
+            <p>
+              The mint byte selects the instruction. A, B and C hold operands. Here X is multiplied by R12.
+              R0…R63 encode as 00…3F, then X, Y and OUT as 40, 41 and 42.
+            </p>
+            <p>
+              In signal and word operands, 80…FF select a literal pool entry. For SEL the high bit selects a
+              register base. Buffers B0, IN0 and OUT0 start at 00, 08 and 10 respectively.
+            </p>
+          </article>
+          <article>
+            <h3><a href="#op-jnz">jnz r2, loop</a></h3>
+            <div class="byteFields">
+              <span class="opcode">11<small>JNZ</small></span
+              ><span class="operand">02<small>R2</small></span
+              ><span class="operand">04<small>PC low</small></span
+              ><span class="operand">01<small>PC high</small></span>
+            </div>
+            <p>
+              If R2 is nonzero, jump to PC 260. Branches store a 16-bit PC low byte first, so
+              <code>04 01</code> becomes <code>0x0104</code>. JMP and CALL leave A unused.
+            </p>
+            <p>
+              The PC counts instructions from zero. The offset counts bytes from the start of the file. Find
+              any instruction at <code>code start + 4 × PC</code>.
+            </p>
+          </article>
+        </div>
+        <div class="chain">
+          <code>header</code> → <code>definitions &amp; literals</code> → <code>count</code> →
+          <code>code</code> → <code>source lines</code> → <code>checksum</code>
+        </div>
+        <p>
+          Open <b>Full file</b> to jump between sections. The first eight bytes contain DVM1, precision, phase
+          width and input/output counts. Register, buffer and label records precede the literal pool. Each
+          instruction has a two-byte source line in the trailing map. A four-byte FNV-1a checksum closes the
+          file.
+        </p>
+        <p>
+          A .dvm carries the build profile and phase width. Reassemble the source to change them. Opening a
+          binary reconstructs canonical assembly with numbered registers. Keep your .dsp to preserve comments
+          and aliases.
+        </p>
+      </section>
+      <footer>
+        <a href="#opcodes">↑ Opcode index</a> <a href="reference.txt">Plain text reference</a>
+        <a href="./">Open lab ↗</a>
+      </footer>
+    </main>
+    <script type="module" src="guide.js"></script>
+  </body>
+</html>

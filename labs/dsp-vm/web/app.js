@@ -1,23 +1,15 @@
+import { inspectImage } from './hex.js'
 import { paths } from './flow.js'
-import { Engine } from './engine.js'
+import { Engine, moduleFor } from './engine.js'
 import { generate, paint, wav, spectrum } from './audio.js'
 
 const $ = (id) => document.getElementById(id)
-const modules = new Map()
-async function moduleFor(profile) {
-  if (!['FIXED16', 'FIXED32', 'FLOAT32', 'FLOAT64'].includes(profile)) throw Error('Unknown profile')
-  if (!modules.has(profile))
-    modules.set(
-      profile,
-      fetch('./' + profile + '.wasm').then(async (r) => WebAssembly.compile(await r.arrayBuffer())),
-    )
-  return modules.get(profile)
-}
 const editor = $('sourceText')
 let active,
   revision = 0,
   draft = '',
-  binaryMode = false,
+  view = 'source',
+  displayHex,
   selected = 0,
   bp = -1,
   dirty = false
@@ -78,9 +70,17 @@ function syncEditor() {
 }
 function lineAt(pc) {
   if (!active) return 0
-  return binaryMode ? active.binaryLines[pc] : active.code[pc]?.line
+  return view === 'source' ? active.code[pc]?.line : active.binaryLines[pc]
+}
+function selectedPC() {
+  if (!selected || (dirty && view === 'source')) return -1
+  return active.code.findIndex((_, pc) => lineAt(pc) === selected)
 }
 function highlight() {
+  if (view === 'hex') {
+    displayHex(selectedPC(), bp)
+    return
+  }
   const lines = editor.value.split('\n'),
     marked = bp < 0 ? 0 : lineAt(bp)
   let html = '',
@@ -109,18 +109,36 @@ function highlight() {
 function selectLine(line) {
   if (!line) return
   selected = line
-  editor.scrollTop = Math.max(0, (line - 1) * 22 - editor.clientHeight * 0.38)
+  if (view !== 'hex') editor.scrollTop = Math.max(0, (line - 1) * 22 - editor.clientHeight * 0.38)
   highlight()
 }
-function tab(binary) {
+function tab(next, pc = selectedPC()) {
   if (!active) return
-  binaryMode = binary
-  editor.readOnly = binary
-  editor.value = binary ? active.listing : draft
-  $('binaryTab').classList.toggle('active', binary)
-  $('sourceTab').classList.toggle('active', !binary)
+  view = next
+  const hex = view === 'hex'
+  $('editorView').hidden = hex
+  $('hexPanel').hidden = !hex
+  for (const id of ['source', 'binary', 'hex']) {
+    $(id + 'Tab').classList.toggle('active', view === id)
+    $(id + 'Tab').setAttribute('aria-pressed', String(view === id))
+  }
   selected = 0
-  highlight()
+  if (hex) {
+    displayHex = inspectImage(active, (i) => selectLine(lineAt(i)))
+    if (pc < 0) pc = captureRev === revision && debug?.f.pc() >= 0 ? debug.f.pc() : 0
+  } else {
+    editor.readOnly = view === 'binary'
+    editor.value = editor.readOnly ? active.listing : draft
+    if (dirty && !editor.readOnly) pc = -1
+  }
+  if (pc >= 0) {
+    const line = lineAt(pc)
+    if (!hex) {
+      const start = editor.value.split('\n', line - 1).reduce((n, s) => n + s.length + 1, 0)
+      editor.setSelectionRange(start, start)
+    }
+    selectLine(line)
+  } else highlight()
 }
 editor.onscroll = syncEditor
 editor.oninput = () => {
@@ -138,14 +156,13 @@ editor.onkeydown = (e) => {
     e.preventDefault()
     $('apply').click()
   }
-  if (e.key === 'Tab' && !binaryMode) {
+  if (e.key === 'Tab' && view === 'source') {
     e.preventDefault()
     editor.setRangeText('  ', editor.selectionStart, editor.selectionEnd, 'end')
     editor.oninput()
   }
 }
-bind('sourceTab', () => tab(false))
-bind('binaryTab', () => tab(true))
+for (const name of ['source', 'binary', 'hex']) bind(name + 'Tab', () => tab(name))
 function postProgram(keep) {
   send('load', {
     image: active.image,
@@ -172,7 +189,7 @@ async function apply(data = draft, keep = $('keep').checked, profile = $('profil
   } catch (e) {
     const line = e.message.match(/Line (\d+)/)
     if (line && data === draft) {
-      tab(false)
+      tab('source', -1)
       selectLine(+line[1])
     }
     throw e
@@ -213,7 +230,7 @@ async function apply(data = draft, keep = $('keep').checked, profile = $('profil
   dirty = false
   draft = sourceText
   $('profile').value = profile
-  tab(false)
+  tab(view === 'hex' ? 'hex' : 'source', -1)
   notice()
   setStatus()
   controls()
@@ -239,7 +256,7 @@ bind('reset', async () => {
   await apply(active.source, false)
   if (pending !== active.source) {
     draft = pending
-    tab(false)
+    tab('source', -1)
     editor.oninput()
   }
 })
@@ -785,11 +802,11 @@ function capture(data, focus) {
   }
   if (focus) $('debug').scrollIntoView({ block: 'nearest' })
 }
-function rewind() {
+function rewind(focus = false) {
   debug.restore(frozen.state)
   for (let i = 0; i < debug.ins; i++) debug.inputs[i].set(frozen.inputs[i])
   debug.f.start(frozen.n, frozen.event)
-  inspect(false)
+  inspect(focus)
 }
 function inspectAt(pc) {
   if (captureRev !== revision) {
@@ -822,7 +839,7 @@ function inspect(focus) {
   } else trace += 'PC ' + pc + '　' + op
   if (fault) trace += '　' + fault
   $('trace').textContent = trace
-  if (focus && current && pc >= 0 && (!dirty || binaryMode)) selectLine(lineAt(pc))
+  if (focus && current && pc >= 0 && (!dirty || view !== 'source')) selectLine(lineAt(pc))
   $('step').disabled = $('run').disabled = pc < 0 || !!fault
   const regs = $('registers')
   regs.replaceChildren()
@@ -882,7 +899,7 @@ bind('capture', () => {
     $('debug').scrollIntoView({ block: 'nearest' })
   }
 })
-bind('rewind', rewind)
+bind('rewind', () => rewind(true))
 bind('step', () => {
   debug.f.step()
   inspect(true)
@@ -902,8 +919,9 @@ bind('break', () => {
     notice()
     return
   }
-  if (dirty && !binaryMode) throw Error('Apply your draft first or select an instruction in Disassembly.')
-  const pc = active.code.findIndex((_, i) => lineAt(i) === selected)
+  if (dirty && view === 'source')
+    throw Error('Apply your draft first or select an instruction in Disassembly or Hex.')
+  const pc = selectedPC()
   if (pc < 0) throw Error('Click an instruction in the editor first.')
   bp = pc
   highlight()
@@ -1035,7 +1053,7 @@ async function loadSession(s) {
   preview()
   draft = s.draft
   dirty = draft !== active.source
-  tab(false)
+  tab('source', -1)
   frozen = c
   frozen.pinned = true
   debug = engine
@@ -1065,8 +1083,6 @@ bind(
   },
   'change',
 )
-bind('help', async () => {
-  $('guide').showModal()
-  $('reference').textContent = await (await fetch('reference.txt')).text()
-})
+const example = new URLSearchParams(location.search).get('patch')
+if (example && Array.from($('patch').options).some((o) => o.value === example)) $('patch').value = example
 choose().catch(report)

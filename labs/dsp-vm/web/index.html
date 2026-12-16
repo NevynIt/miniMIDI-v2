@@ -35,7 +35,7 @@
         <option value="dvm">Program · .dvm</option>
         <option value="json">Session · .json</option>
       </select>
-      <button id="help">Guide</button>
+      <a class="action" id="help" href="guide.html" target="_blank" rel="noopener">Guide ↗</a>
     </header>
     <main>
       <section class="toolbar">
@@ -76,10 +76,11 @@
         <section class="panel editor">
           <div class="bar">
             <button class="tab active" id="sourceTab">Assembly</button
-            ><button class="tab" id="binaryTab">Disassembly</button><span class="spacer"></span
+            ><button class="tab" id="binaryTab">Disassembly</button
+            ><button class="tab" id="hexTab">Hex</button><span class="spacer"></span
             ><button class="apply" id="apply" title="Ctrl or Cmd + Enter">Apply ↵</button>
           </div>
-          <div class="code">
+          <div class="code" id="editorView">
             <pre id="numbers" aria-hidden="true"></pre>
             <pre id="highlight" aria-hidden="true"></pre>
             <textarea
@@ -90,6 +91,39 @@
               autocapitalize="off"
               aria-label="Assembly editor"
             ></textarea>
+          </div>
+          <div class="code" id="hexPanel" hidden>
+            <div class="hexBody">
+              <div class="hexTop">
+                <strong>DVM1</strong
+                ><span id="hexRange" title="Instruction offsets in the active program"></span>
+                <span class="spacer"></span><button id="fileToggle">Full file</button>
+              </div>
+              <div id="instructionView">
+                <div class="hexRow heading">
+                  <span>Offset</span><span>PC</span><span>Op</span><span>A B C</span><span>Instruction</span>
+                </div>
+                <div id="hexRows" aria-label="Compiled instructions"></div>
+                <div class="hexTop">
+                  <span id="hexSelection" aria-live="polite"></span><a id="opGuide" target="_blank" rel="noopener"></a>
+                </div>
+                <div class="byteFields" id="hexFields"></div>
+              </div>
+              <div id="fileView" hidden>
+                <div class="hexTop">
+                  <select id="fileSection" aria-label="Jump to file section"></select>
+                  <span class="spacer"></span><span id="fileRange"></span>
+                </div>
+                <div id="fileRows"></div>
+                <div class="hexTop">
+                  <button id="filePrev" aria-label="Previous page">←</button>
+                  <label
+                    >Page <input id="filePage" type="number" min="1" value="1" /> <span id="filePages"></span
+                  ></label>
+                  <button id="fileNext" aria-label="Next page">→</button>
+                </div>
+              </div>
+            </div>
           </div>
           <div class="foot">
             <span id="stats"></span><span class="spacer"></span
@@ -202,25 +236,6 @@
         </div>
       </section>
     </main>
-    <dialog id="guide">
-      <form method="dialog"><button style="float: right">Close</button></form>
-      <h2>DSP Lab guide</h2>
-      <p>
-        Choose a patch. Play starts audio and triggers attack. Edit the source and Apply with Ctrl/⌘ Enter.
-        Restart clears state. Use headphones and a low volume before monitoring a microphone.
-      </p>
-      <p>
-        Capture freezes one block and its starting state. Select an assembly instruction and Set breakpoint to
-        catch the next hit. Step, run or rewind the copy while live playback continues. A session includes
-        that capture, which may contain microphone audio.
-      </p>
-      <p>
-        Use MIDI surface to send a CC or connect a controller. Edit the CC at the end of a parameter
-        declaration to change its binding. The panel and MIDI both drive the same numbered register.
-      </p>
-      <h3>Reference</h3>
-      <pre id="reference"></pre>
-    </dialog>
     <script type="module" src="app.js"></script>
   </body>
 </html>

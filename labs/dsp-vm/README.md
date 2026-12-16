@@ -11,13 +11,15 @@ tools/web.sh
 python3 -m http.server 8101 --bind 127.0.0.1 --directory dist
 ```
 
-Open [the workbench](http://localhost:8101). The workbench runs locally. No server-side DSP, MIDI router, Lua interpreter or board is required. Use localhost or HTTPS for the audio worklet and device permissions. **Play** enables audio. Use headphones at low volume before monitoring a microphone. **Stop** releases the input.
+Open [the workbench](http://localhost:8101) or its [interactive guide](http://localhost:8101/guide.html). The workbench runs locally. No server-side DSP, MIDI router, Lua interpreter or board is required. Use localhost or HTTPS for the audio worklet and device permissions. **Play** enables audio. Use headphones at low volume before monitoring a microphone. **Stop** releases the input.
 
 | Try | What to do |
 |---|---|
 | Play | Start **Twin pluck**, change Pitch, then Attack again. Try **Glass keys** for indexed interpolation or **Twin voices** for two calls to one scripted oscillator with different register ranges. |
 | Process | Select **Tape echo** and the demo beat. Try a WAV loop or microphone. Compare dry/wet, bypass, waveform and spectrum. Record downloads stereo PCM16, capped at 60 seconds. |
 | Route | Select **Stereo low-pass**. Open MIDI surface and move CC74. Cutoff is R12. Change its CC in the declaration, Apply and test the new mapping. Try **Ducking** with stereo input, **Robot voice** or **Overdrive**. |
+| Inspect | Pick an instruction in Assembly, then open **Hex**. Mint marks the opcode. Follow a branch by clicking its target PC, or open **Full file** to inspect the exact .dvm bytes. The mnemonic links to a runnable example in the guide. |
+| Learn | In the [opcode guide](http://localhost:8101/guide.html#op-next), type a mnemonic or byte like `1D`. Step NEXT, then compare SAMPLE and ADV. Switch precision to see how rounding changes the result. |
 | Debug | Play **Find the click**. Click `lit phase, 0` and set a breakpoint. Step to see the reset. Remove that instruction, Apply with Keep state, then Test edit on capture. Compare the captured and edited outputs. |
 | Recover | Run **Runaway loop**. Inspect the flagged instruction and change `jmp loop` to `jnz x, loop`. Apply to restore processing. |
 | Compare | Compare profiles assembles the active source in four separate WASM builds and measures channel 0 against Float64. The one-second renders use the demo, test tone, WAV or silence. Live microphone samples stay in the capture path. |
@@ -37,6 +39,7 @@ build-FLOAT32/cli disasm build-FLOAT32/filter.dvm
 build-FLOAT32/cli render build-FLOAT32/filter.dvm build-FLOAT32/filter.wav 74 40
 build-FLOAT32/bench
 python3 tools/render_check.py
+node tests/guide.mjs         # requires tools/web.sh
 node tests/parity.mjs        # requires tools/web.sh and tools/check.sh
 python3 tests/browser.py     # requires running server and Playwright Chromium
 ```
@@ -56,7 +59,7 @@ Use FIXED with 16 or 32, FLOAT with 32 or 64. Phase accepts 16 or 32 independent
 
 ## Integration
 
-- [Assembly guide](web/reference.txt) · [Example patches](examples/) · [VM interface](include/dsp/vm.hpp) · [Instruction definitions](include/dsp/ops.inc)
+- [Guide design notes and references](docs/guide-inspiration.md) · [Assembly quick reference](web/reference.txt) · [Example patches](examples/) · [VM interface](include/dsp/vm.hpp) · [Instruction definitions](include/dsp/ops.inc)
 - [Machine, bounds and format](docs/machine.md) · [Decisions](docs/adr/) · [Measurements and limitations](docs/results.md) · [Original work](NOTICE.md)
 - [Scope](SCOPE.md) · [Glossary](GLOSSARY.md) · [Original brief](BRIEF.md)
 

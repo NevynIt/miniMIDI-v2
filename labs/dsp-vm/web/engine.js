@@ -70,3 +70,14 @@ export class Engine {
     return new Float32Array(this.bytes.buffer, this.f.buffer(i), this.f.length(i))
   }
 }
+
+const modules = new Map()
+export async function moduleFor(profile) {
+  if (!['FIXED16', 'FIXED32', 'FLOAT32', 'FLOAT64'].includes(profile)) throw Error('Unknown profile')
+  if (!modules.has(profile))
+    modules.set(
+      profile,
+      fetch('./' + profile + '.wasm').then(async (r) => WebAssembly.compile(await r.arrayBuffer())),
+    )
+  return modules.get(profile)
+}
