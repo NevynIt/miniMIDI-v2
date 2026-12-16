@@ -35,7 +35,20 @@ Each agent owns a whole experiment, not just its first demo. [AGENTS.md](AGENTS.
 
 ## Development environment
 
-The optional [shared Docker environment](environment/README.md) provides one persistent Codex Remote Control host, the native/Pico/WASM toolchains, browser/audio tooling and independent Git worktrees. Manage sessions directly from the phone; no factory is involved. Provisioning is not yet run.
+The optional [shared Docker environment](environment/README.md) provides one persistent Codex Remote Control host, the native/Pico/WASM toolchains, browser/audio tooling and independent Git worktrees. Manage sessions directly from the phone; no factory is involved. The environment has been built and started on Jill's server.
+
+## Agent skills
+
+A small selection of upstream skills is available across all labs, not a mandatory workflow. The full experiment remains the deliverable. From `labs/environment/`, run `./labs.sh skills` to install into the running container, or `./labs.sh up` for normal setup.
+
+| Collection | Selected skills |
+| --- | --- |
+| [Matt Pocock](https://github.com/mattpocock/skills) | grill-me, grill-with-docs, diagnosing-bugs, codebase-design, research, handoff, retro, teach; supporting grilling, domain-modeling, writing-for-agents |
+| [Visual Explainer](https://github.com/nicobailon/visual-explainer) | Interactive visual explanations and HTML diagrams |
+| [Ponytail](https://github.com/DietrichGebert/ponytail) | Reuse code and avoid overengineering while completing the task |
+| [Playwright Interactive](https://github.com/openai/skills/tree/main/skills/.curated/playwright-interactive) | Interactive browser debugging and workbench checks |
+
+Sources and pinned revisions are recorded in [the installer](environment/install-skills.py). No automatic upstream updates. Skills must not override local-only Git, hardware ownership, or other Labs boundaries. In Codex, invoke a skill by name (e.g. `$grill-me`), or ask the agent to read the installed skill if the client doesn't provide a picker.
 
 ## Structure and starter
 
