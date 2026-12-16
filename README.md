@@ -62,6 +62,10 @@ The boards are engineering prototypes. Firmware development and bench checks for
 
 Download or clone the repository to keep the PDF guide's [schematic files](docs/product-guide/schematics) beside it. The Markdown guide and the table above also link directly to the schematic PDFs on GitHub.
 
+## miniMIDI Labs
+
+[Independent software experiments](labs/README.md) recover and complete the original miniMIDI code using native C++, WebAssembly workbenches and Pico hardware where applicable. The [shared development container](labs/environment/README.md) supports independent Codex sessions and includes a [curated set of agent skills](labs/README.md#agent-skills) for design, debugging, research and interactive visualization.
+
 ## License
 
 [MIT](LICENSE)
