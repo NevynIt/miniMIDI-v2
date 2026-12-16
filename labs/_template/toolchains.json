@@ -1,10 +1,11 @@
 {
   "template_version": "0.1.0",
+  "version_policy": "Starting references, not mandatory toolchain pins. Use suitable tools and record actual versions.",
   "cmake_minimum": "3.25",
   "generator": "Ninja",
   "cxx_standard": 20,
   "emscripten": "3.1.64",
   "node_reference": "22.16.0",
   "python_minimum": "3.9",
-  "pico_sdk": "agent must select and record an exact revision before claiming target verification"
+  "pico_sdk": "Not configured; optional target check. Record the SDK revision when used."
 }

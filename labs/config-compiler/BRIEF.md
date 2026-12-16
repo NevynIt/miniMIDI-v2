@@ -1,51 +1,17 @@
-# Configuration compiler and package lab
+# Configuration compiler and packages
 
-**Status:** Brief only; no lab implementation or verification yet.  
-**Owned directory:** `labs/config-compiler/`  
-**Shared requirements:** [../AGENTS.md](../AGENTS.md)
+**Goal:** realize the configuration language and compilation/linking workflow Jill outlined, reusing the parser, packing and storage work wherever useful. Follow [shared guidance](../AGENTS.md).
 
-## Objective
+## Original work
 
-Turn readable configuration into a documented, portable binary package with inspectable symbols, references and validation. Separate the host authoring/compiler tool from a small embedded-facing validator/loader. Reconsider the legacy language where simplification improves clarity; do not silently pretend a new format is backward compatible.
+[todo.md](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/todo.md) is the main language/package design: literals, packages, labels, references, alignment, Lua expressions, assembly blocks and linking. Related implementation lives in [src/ast](https://github.com/NevynIt/miniMIDI/tree/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/ast), [src/lua_pack](https://github.com/NevynIt/miniMIDI/tree/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/lua_pack), and [mod_config.cpp](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/mod_config.cpp). The notes describe intent, not a finished compiler.
 
-## Legacy evidence and starting points
+## Full experiment
 
-Baseline: original miniMIDI commit `0554c951f9e52ea1ed30e5dffdb40c7ba37192d5`.
+Complete a usable source-to-package pipeline: parsing, typed values, package definitions, symbols, internal/external references, alignment, diagnostics, linking, binary inspection and a consumer/loader. Address the Lua-assisted generation and DSP assembly-block ideas as part of the intended language breadth, rather than automatically dropping them from the assignment. Reuse existing implementations or make suitable local integrations; do not wait for sibling labs.
 
-- [todo.md](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/todo.md): the principal language/compiler/linker design notes, including packages, labels, references, padding, Lua expressions, custom assembly blocks, and proposed reference/label tables.
-- [src/ast/](https://github.com/NevynIt/miniMIDI/tree/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/ast): parser infrastructure to investigate, not proof of an end-to-end configuration compiler.
-- [mod_config.cpp](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/mod_config.cpp): a potential legacy consumer whose pointer and storage assumptions must not dictate the portable package ABI.
+Choose practical syntax and format details, documenting changes from the original proposal. Keep generated packages portable rather than embedding host pointers. The embedded consumer can be much smaller than the host compiler.
 
-The source establishes a design to recover. It does not establish that the full language, linker and loader are complete or tested.
+The web app should edit realistic configurations, show errors/symbols/references, compile and link packages, inspect output and demonstrate consumption. Include examples that exercise the language together, not just two linked objects.
 
-## Scope and boundaries
-
-Write a language specification for a deliberately small useful subset. Define source parsing, typed intermediate representation, diagnostics with source spans, deterministic serialization, symbol resolution, relocations and loader validation. Specify sizes, byte order, alignment, versions, limits and integrity policy. Packages must not contain desktop addresses or native C++ layouts.
-
-Support literals, named packages/objects, labels and explicit references first. Specify duplicate/unresolved symbols, reference bounds, forward references, cycles and deterministic ordering. The loader must validate input before publishing usable objects. Keep the compiler's richer memory needs separate from the embedded loader's bounded profile.
-
-Lua evaluation and embedded DSP assembly are optional later extensions, disabled or explicitly rejected until implemented and tested. Do not execute arbitrary host code while importing configuration. The package format proposed here is a lab format, not a unilateral replacement for v2 firmware contracts.
-
-Use a local parser and tiny consumer fixture initially. The parser-engine, Lua, DSP VM and object-store labs are optional integration candidates; none should block this work.
-
-## First working slice
-
-Compile a package with two named objects and one forward reference. Validate/load it through the small C++ consumer, compare expected bytes and resolved references, and expose the same pipeline in a WASM editor. Demonstrate a malformed source and a corrupted binary being rejected with useful diagnostics.
-
-## Web workbench
-
-Provide source editing, a pipeline view, diagnostics linked to source spans, symbols/references, a byte inspector and decoded package structure. Show which stage produced each error. Export source, binary and build/options manifest; support repeatable round trips without embedding machine-specific pointers.
-
-## Acceptance checks
-
-- Hand-reviewed golden binaries in addition to round-trip tests.
-- Boundary integers, strings/escapes, alignment, empty and maximum-sized fields, and deterministic output.
-- Duplicate/unresolved symbols, forward references, allowed/disallowed cycles, excessive counts and relocation overflow.
-- Truncated/corrupted input, unsupported versions and out-of-bounds references rejected by the loader without partial publication.
-- Seeded/fuzzed source and binary inputs with documented time/memory limits.
-- Exact native/WASM package-byte and diagnostic-location agreement for the supported subset.
-- A standalone consumer example that needs neither the compiler nor the browser at runtime.
-
-## Pico handoff and completion
-
-Document a host-tool versus embedded-loader split, loader storage requirements and ownership rules, and how a later object store or DSP VM could consume the result. Cross-build the embedded-facing slice when tooling is available; fitting the complete compiler/editor on the Pico is not required. Explain retained and rejected parts of the old language and provide migration notes for any intentionally incompatible changes. Apply the shared completion requirements.
+Test representative programs, generated bytes, resolution errors and invalid packages. Explain the language, recovered ideas, usage and remaining gaps. Deliver a coherent compiler workflow with a Pico-facing output/loader, not merely a parser prototype.

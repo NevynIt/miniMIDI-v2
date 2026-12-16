@@ -1,50 +1,17 @@
-# Audio buffering and TDM-model lab
+# Audio buffering and TDM exploration
 
-**Status:** Brief only; no lab implementation or verification yet.  
-**Owned directory:** `labs/audio-buffers/`  
-**Shared requirements:** [../AGENTS.md](../AGENTS.md)
+**Goal:** complete the multitrack buffering and synchronization experiment and make its operation visible under realistic simulated conditions. Follow [shared guidance](../AGENTS.md).
 
-## Objective
+## Original work
 
-Make audio-buffer ownership, scheduling, latency, and synchronization explicit and testable under virtual time. Recover the old time-indexed buffer idea, then investigate a separate logical TDM frame model. Browser simulations must not be presented as validation of physical PIO, DMA, codec, or bus timing.
+Read [src](https://github.com/NevynIt/miniMIDI/tree/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src): `mod_DSP.h`, `hwConfig.h`, `mod_USB_Audio.cpp`, `mod_USB.cpp` and `mod_I2S_Audio.cpp`. The old code includes time-indexed audio slots and unfinished I/O/synchronization work, not an established TDM driver.
 
-## Legacy evidence and starting points
+Inspect the [ref design files](https://github.com/NevynIt/miniMIDI/tree/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/ref): `DSP Buffers.pptx`, `MiniDSP buffers.xlsx`, `mM_Audio.pptx`. Their contents were not reviewed when preparing these briefs. The [v2 TDM proposal](../../docs/firmware-research/08-tdm-peer-transport.md) is additional context, not legacy implementation evidence.
 
-Baseline: original miniMIDI commit `0554c951f9e52ea1ed30e5dffdb40c7ba37192d5`.
+## Full experiment
 
-- [mod_DSP.h](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/mod_DSP.h) and [hwConfig.h](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/hwConfig.h): a `buffers[track][slot][sample]` store, time-derived slot selection, and a configuration of 10 tracks, 8 temporal slots, 48 samples per 1 ms slot at 48 kHz, with 16-bit samples.
-- [mod_USB_Audio.cpp](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/mod_USB_Audio.cpp) and [mod_USB.cpp](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/mod_USB.cpp): producer/consumer slot offsets and USB synchronization work, including unfinished resynchronization notes.
-- [mod_I2S_Audio.cpp](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/mod_I2S_Audio.cpp): largely placeholder methods and commented startup calls, not an established TDM driver.
+Develop producer/processor/consumer buffering, track and slot management, ownership, scheduling, latency, startup/restart, overruns/underruns and synchronization between independent clocks. Explore drift, jitter, delayed processing and recovery policies. Add logical TDM frame packing, channel mapping and sample/slot widths. Clearly distinguish temporal buffer slots from channel slots inside a TDM frame.
 
-Additional source material to inspect: [DSP Buffers.pptx](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/ref/DSP%20Buffers.pptx), [MiniDSP buffers.xlsx](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/ref/MiniDSP%20buffers.xlsx), and [mM_Audio.pptx](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/ref/mM_Audio.pptx). Their contents were not reviewed when preparing this scaffold; do not infer them from filenames.
+Build an interactive web simulator with track/buffer timelines, ownership, clock controls, TDM frame views and fault injection. Support meaningful multitrack scenarios and replayable runs, not just a ring-buffer animation.
 
-The existing [v2 TDM proposal](../../docs/firmware-research/08-tdm-peer-transport.md) is optional later integration context, not a validated legacy implementation or permission to change firmware contracts.
-
-## Scope and boundaries
-
-Model producer/processor/consumer ownership, publication and release, block sequence numbers, deadlines, latency, underruns, overruns, and reset/restart. Distinguish **temporal buffer slots** from **channel slots within a TDM frame** in both API and UI.
-
-Inject virtual clocks and deterministic scheduling. Simulate independent clock drift, jitter, service delays, dropped callbacks and resynchronization. Define what happens when data is missing or late; do not conceal errors by silently repeating, dropping, or inventing samples. Drift correction policy must be explicit; a full resampler is not required for the initial experiment.
-
-Add logical TDM packing/unpacking with configurable channel count, slot width, valid sample width and channel mapping. State byte order and sign-extension rules. Keep this independent of a particular codec, PIO program, DMA engine, browser timer, or actual bus waveform.
-
-## First working slice
-
-Reproduce the legacy 48 kHz / 1 ms / 8-slot configuration in a deterministic C++ simulator. Feed tagged counter samples through one producer and consumer, then inject one delayed service event. Show ownership and the resulting error in native tests and an animated WASM timeline. Add multi-clock and TDM cases incrementally.
-
-## Web workbench
-
-Show tracks versus time, slot ownership, block IDs, fill levels, latency, clock drift and error counters. Provide pause/step, speed control, clock settings and fault injection. Offer a separate TDM frame/channel view. Export seed, configuration, event schedule and expected trace for headless replay; animation speed must not control simulation correctness.
-
-## Acceptance checks
-
-- Wrap-around, startup priming, reset, stream restart, capacity exhaustion, stale consumers and delayed producers.
-- No premature buffer reuse, duplicate consumption, silent overwrite or channel cross-talk in the supported ownership model.
-- Independent reference traces for sustained drift and injected delays; resynchronization reports its discontinuities.
-- Exact native/WASM agreement for tagged samples, ownership transitions, counters and logical timestamps.
-- TDM golden vectors covering sample/slot-width differences, signed extremes, channel permutations and malformed frames.
-- Long virtual runs and timestamp rollover cases without relying on real-time sleeping.
-
-## Pico handoff and completion
-
-Document fixed memory sizing, DMA alignment/lifetime assumptions, callback contracts, interrupt/main-loop or multicore publication requirements, and the difference between sequential model correctness and real concurrent implementation. Supply a target validation checklist rather than an untested driver. Explicitly reserve physical clock accuracy, ISR load, DMA handoff, cache/barrier requirements where applicable, and codec framing for later hardware work. Apply the shared completion requirements.
+Use the original configurations as examples while making the model extensible. Test representative data flows, wraparound, timing faults, resynchronization and framing. Explain recovered design choices, remaining limitations and the adapters needed for Pico DMA/PIO integration. PC/WASM simulation should cover the logical experiment; physical timing remains separate hardware work.

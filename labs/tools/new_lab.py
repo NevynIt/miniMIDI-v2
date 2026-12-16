@@ -47,10 +47,10 @@ def main():
                 raise ValueError(f'Parent is not a directory: {parent}')
         text = path.read_text(encoding='utf-8')
         if relative.as_posix() == 'docs/verification.md':
-            text = (f'# Verification: {args.name}\n\nStatus: **not run** for this lab.\n\n'
-                    'Copied from starter 0.1.0; template results are not experiment evidence. '
-                    'Record native, WASM parity, real-browser, Pico cross-build and hardware '
-                    'checks separately, with commit, versions, commands, results and artifacts.\n')
+            text = (f'# Checks: {args.name}\n\nStatus: **not run** for this lab.\n\n'
+                    'Template results do not verify this experiment. Summarize useful checks '
+                    'and remaining limitations here or in the README as development proceeds. '
+                    'PC/browser results do not establish physical Pico behavior.\n')
         plan.append((target, text))
     for target, _ in plan:
         print(('CREATE ' if args.apply else 'WOULD CREATE ') + str(target.relative_to(ROOT)))

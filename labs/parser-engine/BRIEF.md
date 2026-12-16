@@ -1,51 +1,15 @@
-# Parser, grammar and regex lab
+# Parser, grammar and regex engine
 
-**Status:** Brief only; no lab implementation or verification yet.  
-**Owned directory:** `labs/parser-engine/`  
-**Shared requirements:** [../AGENTS.md](../AGENTS.md)
+**Goal:** complete and consolidate Jill's parsing experiments into understandable C++ tools that can support the original configuration and packing use cases. Follow [shared guidance](../AGENTS.md).
 
-## Objective
+## Original work
 
-Extract the useful ideas from the legacy parsing experiments into a small, explainable C++ parsing component. Determine whether maintaining a custom engine is worthwhile, and make parser behavior and costs visible. A reasoned redesign is preferable to preserving every generation of the original abstractions.
+Read [src/ast](https://github.com/NevynIt/miniMIDI/tree/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/ast), particularly `ast.h`, `ast_char.h`, `ast_grammar.h`, `grammar.gram`, `regex.h`, `replace.h` and their helpers. [todo.md](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/todo.md) supplies unfinished design notes. Explore the different generations and history; preserve useful ideas rather than assuming a clean rewrite is preferable.
 
-## Legacy evidence and starting points
+## Full experiment
 
-Baseline: original miniMIDI commit `0554c951f9e52ea1ed30e5dffdb40c7ba37192d5`.
+Develop parsing primitives, grammar representation/loading, captures and trees, source locations, useful diagnostics, tracing, regex matching and replacement/transformation facilities. Recover the grammar-description and self-parsing experiments where useful. Choose a coherent API and supported semantics; make recursion, backtracking and resource behavior understandable rather than leaving accidental hangs.
 
-- [grammar.gram](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/ast/grammar.gram): a grammar-description experiment with sequences, alternatives, repetition, decorators, regex and transformations.
-- [ast.h](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/ast/ast.h), [ast_char.h](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/ast/ast_char.h), and [ast_grammar.h](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/ast/ast_grammar.h): implementation starting points to audit.
-- [regex.h](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/ast/regex.h), [replace.h](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/ast/replace.h), and [todo.md](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/todo.md): matching/replacement work and unfinished parser-design ideas.
+The web workbench should edit grammars and input, inspect trees/captures/spans, explore matching and replacement, and show why a parse succeeds or fails. Include realistic examples drawn from the existing language/packing work as well as small teaching examples.
 
-Historical self-parsing or testing notes are leads to reproduce, not a substitute for a fresh test suite.
-
-## Scope and boundaries
-
-Specify a minimal grammar model covering literals/tokens, sequences, alternatives, repetition, captures and source spans. Define choice/backtracking semantics, whitespace handling, end-of-input, errors and limits. Decide explicitly whether the first version is byte-oriented or Unicode-aware.
-
-Provide a structured result and an optional trace that can explain success and failure. Define behavior for empty matches, zero-progress repetition, recursive grammars and left recursion; reject unsupported cases instead of hanging. Measure stack depth, memory and work on adversarial input.
-
-Add a documented regex/replacement subset only where it supports the experiment. Do not promise PCRE compatibility, arbitrary grammar compilation, unbounded backtracking or a general compiler framework. Compare a simpler custom design or a suitable existing dependency if that materially reduces complexity, documenting licensing and tradeoffs.
-
-This lab owns generic parsing primitives and their exploration tools. Configuration-package semantics and Lua binary-field semantics belong to their respective labs. No compiler or Lua integration is required to start.
-
-## First working slice
-
-Parse a tiny expression or record grammar into a structured tree with source spans and an error position. Build native golden tests and a WASM grammar/input workbench. Add trace visualization and a deliberately pathological zero-progress/recursive case with a bounded outcome.
-
-## Web workbench
-
-Show grammar, input, parse tree, highlighted spans, captures, failure locations, trace and resource counters. Allow switching between success and malformed examples, limiting steps/depth, and exporting cases for native replay. If grammar editing is not yet supported, label the fixed grammar honestly rather than presenting a nonfunctional editor.
-
-## Acceptance checks
-
-- Positive and negative fixtures with exact trees, captures, consumed lengths and error positions.
-- Empty input, ambiguous alternatives, nested repetition, malformed escapes and end-of-input behavior.
-- Empty-match repetition, recursive cycles and deep nesting cannot cause unbounded execution in the supported profile.
-- Regex/replacement tests match the declared subset; unsupported syntax yields explicit errors.
-- Seeded mutation/fuzz tests, sanitizer runs and independently checked examples.
-- Native/WASM agreement for trees, spans, errors and deterministic trace data.
-- Benchmarks for successful, failing and adversarial inputs, not only favorable examples.
-
-## Pico handoff and completion
-
-Document an allocation strategy, optional arena or fixed-capacity mode where useful, recursion/work limits, and what belongs on the host rather than the embedded target. Keep tracing optional so it does not dictate runtime memory. Explain which legacy concepts survived, which were dropped, and why. Apply the shared completion requirements without requiring a self-hosting grammar as a completion gate.
+Test across the supported features, combinations and significant malformed/pathological inputs. Use measurements to investigate actual performance concerns, not as a reason to stall broad implementation. Explain how the engine works, which old abstractions survived and how to extend it. Keep PC/WASM operation and an embedded-appropriate profile in view. A single fixed grammar or expression parser is not the full experiment.
