@@ -27,6 +27,17 @@ SOURCES = [
      ["skills/ponytail"]),
     ("openai/skills", "49f948faa9258a0c61caceaf225e179651397431",
      ["skills/.curated/playwright-interactive"]),
+    ("cursor/plugins", "ddb8f8d2a0ba1b73f23431b5f03c80a3dfc6a108", [
+        "pstack/skills/sharpen",
+        "pstack/skills/why",
+        "pstack/skills/benchmark-checklist",
+        "pstack/skills/ketchup",
+        "pstack/skills/principle-never-block-on-the-human",
+        "pstack/skills/principle-outcome-oriented-execution",
+        "pstack/skills/principle-prove-it-works",
+        "pstack/skills/principle-separate-before-serializing-shared-state",
+        "pstack/skills/bro",  # ketchup's voice reference
+    ]),
 ]
 DEST = Path.home() / ".agents" / "skills"
 
@@ -77,6 +88,13 @@ def install():
                 with tempfile.TemporaryDirectory(prefix=".install-", dir=DEST) as staging:
                     ready = Path(staging) / src.name
                     shutil.copytree(src, ready)
+                    # Preserve PStack's upstream explicit-invocation policy in Codex.
+                    # Its disable-model-invocation field is from another harness.
+                    if repo == "cursor/plugins":
+                        metadata = ready / "agents" / "openai.yaml"
+                        if not metadata.exists():
+                            metadata.parent.mkdir(exist_ok=True)
+                            metadata.write_text("policy:\n  allow_implicit_invocation: false\n")
                     (ready / ".minimidi-source.json").write_text(json.dumps({
                         "repository": repo, "revision": revision, "path": path
                     }, indent=2) + "\n")
