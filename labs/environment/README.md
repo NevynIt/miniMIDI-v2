@@ -7,9 +7,7 @@ One persistent Linux Docker container, one headless Codex Remote Control host, i
 Run from this directory:
 
 ```sh
-./labs.sh usb-list  # identify dedicated target and debug probe USB ports
-# Configure usb.local.json as described in USB.md, then:
-./labs.sh usb-setup # one-time host USB hotplug provisioning
+./labs.sh usb-setup # select the Pico and probe from the numbered USB list
 ./labs.sh prepare   # download reference snapshots and build the image
 ./labs.sh up        # start in background; prepares worktrees
 ./labs.sh login     # sign in to ChatGPT using the printed device URL/code
@@ -43,7 +41,7 @@ Base clone: /workspace/miniMIDI-v2. Each lab checkout: /workspace/labs/NAME; its
 
 ## Physical Pico bench
 
-See [USB hardware setup](USB.md). The standard container includes selected target/probe ports, hotplug-safe USB/serial/ALSA nodes, OpenOCD and picotool. Configure the actual host ports once; there is no separate enable switch. Only an operator-authorized session should use the bench; all YOLO sessions technically share access.
+See [USB hardware setup](USB.md). The standard container includes selected target/probe ports, hotplug-safe USB/serial/ALSA nodes, OpenOCD and picotool. Select the connected devices once with `./labs.sh usb-setup`; the physical ports are saved and VID/PID changes do not matter. Only an operator-authorized session should use the bench; all YOLO sessions technically share access.
 
 ## Common tools and audio
 

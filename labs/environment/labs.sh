@@ -6,7 +6,7 @@ agent() { compose exec -u agent labs "$@"; }
 require_usb() {
     for dir in usb serial sound; do
         [[ -d /dev/minimidi-labs/$dir ]] || {
-            echo "Configure the dedicated Pico and probe ports: ./labs.sh usb-list, then ./labs.sh usb-setup (see USB.md)." >&2
+            echo "Select the Pico and probe once with ./labs.sh usb-setup." >&2
             exit 1
         }
     done
@@ -15,10 +15,7 @@ case "${1:-help}" in
     prepare) python3 prepare-references.py; compose build ;;
     up) require_usb; python3 prepare-references.py; compose up -d --no-build ;;
     usb-list) python3 usb-host.py list ;;
-    usb-setup)
-        python3 usb-host.py check usb.local.json >/dev/null
-        sudo python3 usb-host.py install usb.local.json
-        ;;
+    usb-setup) sudo python3 usb-host.py select ;;
     login) agent codex login --device-auth ;;
     pair) agent codex remote-control start >/dev/null; agent codex remote-control pair ;;
     status) compose ps; compose exec -T -u agent labs codex login status || true ;;
