@@ -1,0 +1,36 @@
+.io 1 2                         inputs, outputs
+.param pitch r12 55 880 220 hz 74
+         name reg min max default unit CC
+.state env auto 0               persistent signal
+.index cursor r1 0              unsigned word
+.meter level r15                published signal
+.reserve filter_state auto 4    consecutive slots
+.alias cutoff r12               assembly-time name
+.buffer history b0 9600         writable samples
+.table shape b1 0 1 0 -1        read-only samples
+
+setup, attack, release, stop, block and sample are labels followed by a colon. Use ret to end a hook. Call advance or another custom label explicitly. Block runs before the sample loop.
+
+R0…R63 persist. X, Y, OUT are hook temporaries. Signal literals span −1 to 1. Parameters store normalized values. Tune and coeff read the declared Hz range. Integer operands are unsigned 32-bit words. Operands below are destination first.
+
+mov x, 0.5       add x, y        sub x, y
+mul x, gain      abs x           clip x
+mulcarry x, gain, r5             fixed residual in R5
+lit r2, 4        inc r2          dec r2
+iadd r2, 1       isub r2, 1      imul r2, 4
+shl r2, 1        shr r2, 1       band r2, 15
+wrap r2, 8       frame x         size y
+jmp loop         jz x, done      jnz r2, loop
+call shape       ret
+read x, 0        write 0, x
+tune r2, pitch   sample x, r0    adv r0, r2
+next x, r0, r2   noise x, r1
+sel i0, b0       lkp_arr i0, r1  store i0, r1
+lookup i0, r0    interp i0, r0
+native drive, x, amount          ring / fold / drive
+coeff r20, cutoff, 0.7           five coefficients
+filter x, r4, r20                four history slots
+clear out0       copy out0, in0  mix out0, in1
+gain out0, 0.5   biquad out0, r4, r20
+
+Use lkp_arr to read OUT by index, store to write OUT by index. Lookup and interp use unsigned phase over the entire table. Select a buffer or numbered register with sel. I0…I7 retain their selection. The example patches demonstrate all signal paths.
