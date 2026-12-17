@@ -26,7 +26,7 @@
         <span>DSP Lab guide</span>
       </div>
       <nav aria-label="Guide sections">
-        <a href="#opcodes">Opcodes</a><a href="#assembly">Assembly</a><a href="#instruments">Instruments</a>
+        <a href="#opcodes">Opcodes</a><a href="#assembly">Assembly</a><a href="#instruments">Instruments</a><a href="#midi">MIDI</a>
         <a href="#studio">Studio</a><a href="#tour">Lab tour</a><a href="#format">Files</a>
       </nav>
       <a class="action" href="./">Open lab ↗</a>
@@ -764,6 +764,145 @@ block:
         </details>
         <p><a href="#instruments">Next · Turn a sine wave into a playable instrument →</a></p>
       </section>
+      <section id="midi">
+        <span class="number">MIDI / First performance</span>
+        <h2>One key. Three chimes.</h2>
+        <p class="intro"><a href="studio.html?patch=harmony">Open Harmony ↗</a> and press <b>Listen</b>.
+          Then hold <b>A</b> on your computer keyboard for C4. Move <b>Minor</b> past 63.
+          Hear the middle note move down a semitone while the two outer notes keep ringing.
+          Try <a href="studio.html?patch=harmony&amp;sound=glass">the same chord through Glass ↗</a>.</p>
+        <div class="chain">
+          <code>C4</code><span>→</span><code>Harmony</code><span>→</span>
+          <code>D4 F♯4 A4</code><span>→</span><code>Chimes × 6</code>
+        </div>
+        <div class="cards">
+          <article>
+            <span class="number">01 / READ</span><h3>Give a message a name</h3>
+            <pre class="refExample">.in midi keys
+.out midi chord
+.group m auto midi
+
+block:
+  each m, keys, notes
+    iadd m.key, 2
+    emit chord, m
+    iadd m.key, 4
+    emit chord, m
+    iadd m.key, 3
+    emit chord, m
+  end
+  ret</pre>
+            <p>These are the fixed-major instructions. Copy them into an empty Studio editor under
+              <code>@part Harmony - mute</code> to try a MIDI-only filter. It appears in the monitor.
+              The full example adds the switch, shared notes and a local synth.</p>
+          </article>
+          <article>
+            <span class="number">02 / WRITE</span><h3>Every EMIT makes a copy</h3>
+            <p>The key starts at 60. Add 2 for D4, then 4 for F♯4, then 3 for A4.
+              Each <a href="#op-emit">EMIT</a> keeps the pitch it saw. Running the same code for a release ends those notes.</p>
+            <p>Hold C4, add G4, then release C4. Both chords use A4. Harmony counts its two uses and releases A4 only when G4 ends.</p>
+            <p><code>each m, keys, attack</code> selects new strikes.
+              <code>release</code> includes both Note Off and a zero-velocity Note On.
+              The original status stays available for faithful copying.</p>
+            <p>Try <code>each m, *</code> to walk all inputs, or select a specific type such as
+              <code>cc</code>, <code>bend</code>, <code>program</code>, <code>clock</code> or <code>stop</code>.
+              An empty input skips the loop. The rest of the block runs.</p>
+          </article>
+          <article>
+            <span class="number">03 / TRACE</span><h3>Find the exact strike</h3>
+            <p>Click a note marker on MIDI out. For simultaneous notes, pick a returned note under the timeline. Studio jumps to its generating instruction.
+              Inspect the source line, four encoded bytes and allocated registers. Step once to append the record.
+              Select MIDI output words to see what changed.</p>
+            <p>Choose <b>Attack · key</b> and 62, add a breakpoint and run to stop. In Debug you can pause live.
+              Use <b>Review trace</b> for Back and <b>Return to live</b> to recover the paused instruction.</p>
+            <p>Click an input event, edit its key, velocity or offset, then <b>Edit input &amp; fork</b>.
+              Compare A/B to hear the result. Match its release when changing a pitch.
+              Use Previous and Next to jump between blocks with MIDI.</p>
+          </article>
+        </div>
+        <h3 class="chapter">From microphone to bass</h3>
+        <div class="chain"><code>Mic</code><span>→</span><code>Envelope</code><span>→</span>
+          <code>Tremolo audio + C2 + CC74</code></div>
+        <p class="intro"><a href="studio.html?patch=vocal">Open Vocal Bass ↗</a>. Listen to the two synthetic syllables.
+          Choose Microphone, use headphones and hold C4 while singing two short sounds.
+          Stretch keeps very short attacks audible. Set it to zero to hear the raw crossings.</p>
+        <div class="cards">
+          <article><h3>Build a note</h3>
+            <pre class="refExample">make hit, note_on, 1
+lit hit.key, C2
+to7 hit.velocity, level
+emit bassline, hit</pre>
+            <p>Declare <code>.group hit auto midi</code>, a signal called <code>level</code> and
+              <code>.out midi bassline</code>. Use the fragment at a crossing. Your code chooses when to release the note.
+              <a href="#op-to7">TO7</a> converts half scale to 64.
+              <a href="#op-from7">FROM7</a> converts a seven-bit value to a normalized signal.</p>
+          </article>
+          <article><h3>Choose a destination</h3>
+            <p>Use <a href="#decl-in">.in</a> and <a href="#decl-out">.out</a> for every named port.
+              Audio channels start at zero. MIDI ports start at one in each direction.
+              <code>emit selected, m</code> also accepts a register containing the output number.</p>
+            <pre class="refExample">@route Harmony.chord Keys
+@route Light.lights Count.bus</pre>
+            <p>Put each <a href="#decl-route">@route</a> after both parts in the same package. Route an independent part to an instrument
+              or a later independent part's input. A connected instrument receives the generated notes.
+              A batch runs before its first sample. Incoming timed events retain their offsets.</p>
+          </article>
+          <article><h3>Use real devices</h3>
+            <p>Click <b>Connect MIDI</b> and choose the local port beside each input.
+              The computer keyboard has its own destination. Use the output menus to connect one local output to a MIDI device.
+              Leave Monitor only selected for silent inspection.</p>
+            <p>Replay stays local. <b>Send this batch</b> explicitly sends the displayed events to the chosen port.
+              Include releases when auditioning external notes. Avoid routing a device back into itself.</p>
+          </article>
+        </div>
+        <h3 class="chapter">Read the working message</h3>
+        <div class="cards">
+          <article><h3>Nine registers</h3>
+            <p><code>m.status</code> stores the full status byte.
+              <code>m.data1</code> is also <code>m.key</code> or <code>m.cc</code>.
+              <code>m.data2</code> is also <code>m.velocity</code> or <code>m.value</code>.
+              <code>m.length</code> counts one to three bytes.</p>
+            <p><code>m.port</code> selects the local input. <code>m.time</code> shows its frame offset.
+              <code>m.channel</code> is 1–16. <code>m.voice</code> is zero for standard allocation or a one-based voice number.
+              Leave <code>m.original</code> alone. It records the initial status for channel edits.</p>
+          </article>
+          <article><h3>Four raw words</h3>
+            <p>Read the low and high bytes of each 16-bit word in pairs.</p>
+            <pre class="refExample">0   status    data1
+1   data2     length
+2   port      input offset
+3   voice     invalid flag</pre>
+            <p><a href="#op-mread">MREAD</a> and <a href="#op-mpeek">MPEEK</a> take a word index.
+              <a href="#op-mpoke">MPOKE</a> edits the output before handoff.
+              The list holds 64 records by default. Change it with <a href="#decl-capacity">.capacity</a>.
+              If full, later messages including releases are dropped.</p>
+          </article>
+          <article><h3>Open the loop</h3>
+            <p>Find <a href="#op-mcount">MCOUNT</a>, <a href="#op-mload">MLOAD</a> and <a href="#op-mmatch">MMATCH</a>
+              in the expansion of <code>each</code>. An index starts at zero. Compare it with the count before every read.</p>
+            <p><code>jeq</code>, <code>jne</code>, <code>jlt</code> and <code>jge</code> take two unsigned words and a target label.
+              Studio shows their expanded comparisons and scratch registers.
+              Write pitches as <code>C4</code>, <code>Fs4</code>, <code>Bb3</code> or a number. Use “s” for sharp because # starts a comment.</p>
+          </article>
+        </div>
+        <h3 class="chapter">Five more experiments</h3>
+        <div class="cards">
+          <article><h3><a href="studio.html?patch=strum">Strum ↗</a></h3>
+            <p>Use one keyboard for <b>keys</b> and a second one for <b>hits</b>. Hold C, E and G on the first. Tap any note on the second to play the chord. Move E to E♭ and strike again. Listen plays both parts for you.</p></article>
+          <article><h3><a href="studio.html?patch=highest">Highest ↗</a></h3>
+            <p>Inspect a whole chord before playing its highest key. Release a lower key and hear the surviving voice darken as the shared count falls.</p></article>
+          <article><h3><a href="studio.html?patch=split">Split ↗</a></h3>
+            <p>Read the assembly that sends low notes to voices 1–3 and high notes to 4–6. Watch the slot change on each attack.</p></article>
+          <article><h3><a href="studio.html?patch=clock">Clock Glow ↗</a></h3>
+            <p>Send Clock to transport and play a note on keys to change tremolo depth. The patch measures ticks between pulses. Stop leaves it running at the last speed. <code>phase_max</code> is the largest phase word in this build.</p></article>
+          <article><h3>Play Harmony over USB</h3>
+            <p>Download the <a href="artifacts/dsp-vm-pico-rp2040.uf2">Pico</a> or
+              <a href="artifacts/dsp-vm-pico2-rp2350.uf2">Pico 2</a> firmware. Hold BOOTSEL while connecting and copy the matching file to the mounted drive. This replaces the firmware.</p>
+            <p>Monitor the stereo input from miniMIDI Harmony. Send C4 to its MIDI port and listen for D major. Disable MIDI thru to avoid feedback.</p></article>
+          <article><h3><a href="studio.html?patch=pulse">Pulse ↗</a></h3>
+            <p>Leave the keyboard alone. A portless oscillator writes a shared value. A second part emits CC74 and a third counts changes with <a href="#op-action">ACTION</a>. This rack is silent.</p></article>
+        </div>
+      </section>
       <section id="instruments">
         <span class="number">02 / From a patch to a keyboard</span>
         <h2>Three notes. Two voices.</h2>
@@ -1086,6 +1225,8 @@ sample:
           Match precision and phase width for binaries. Reopen sessions in the same tool and build. Use WAV to
           share the sound alone.
         </p>
+        <p>Named ports and custom MIDI capacities use DVM2. It adds capacity and four port lists after the eight-byte header.
+          The instruction format and trailing source lines stay the same. A DVR1 rack can contain both program versions.</p>
         <h3 class="chapter">Inside a DVM1 file</h3>
         <p class="intro">Choose Hex in the lab. Read one row as four bytes, from left to right.</p>
         <div class="columns">

@@ -1,5 +1,6 @@
 // miniMIDI USB descriptor lab external engine. Only init allocates.
 #include "engine.hpp"
+#include "audio.hpp"
 #include "dsp/rack.hpp"
 #if DSP_USB_RAM
 extern "C" {
@@ -12,13 +13,29 @@ constexpr uint8_t package[] = {
 #include "rack.inc"
 };
 dsp::Rack rack(rate);
-bool used[channels];
+bool used[channels], mono;
+struct Packet {
+  uint8_t bytes[4];
+};
+mm::Ring<Packet, 128> returned;
 static_assert(std::is_same_v<dsp::Sample, int16_t> && DSP_PHASE_BITS == 32);
 } // namespace
+bool receive(uint8_t *packet) {
+  Packet next;
+  if (!returned.pop(&next, 1))
+    return false;
+  std::copy_n(next.bytes, 4, packet);
+  return true;
+}
 bool init() {
   if (!rack.loadPackage(package))
     return false;
+  // Mono racks feed the same summed signal to every USB output.
+  mono = std::none_of(rack.parts.begin(), rack.parts.end(), [](const auto &p) {
+    return p.mix && p.vm->program().outputs > 1;
+  });
   for (int c = 0; c < channels; ++c) {
+    mono &= rack.outputBus[c] == rack.outputBus[0];
     used[c] = rack.inputBus[c] >= 0;
     for (auto &p : rack.parts)
       used[c] |= p.vm->program().inputs > c;
@@ -33,18 +50,16 @@ bool process(Input in, Output out, Events midi) {
   if (midi.size() > maxEvents)
     return false;
   for (auto m : midi) {
-    int type;
-    if (m.cin == 8 || (m.cin == 9 && !m.data2))
-      type = E::Off;
-    else if (m.cin == 9)
-      type = E::On;
-    else if (m.cin == 11)
-      type = E::CC;
-    else
+    int length = dsp::midiLength(m.status);
+    if (!length || m.cin == 4 || (length > 1 && m.data1 >= 128) || (length > 2 && m.data2 >= 128))
       continue;
-    if (m.data1 < 128 && m.data2 < 128)
-      events[count++] = {0,       type,   m.port, 1 + (m.status & 15),
-                         m.data1, m.data2};
+    events[count++] = {0,
+                       E::Raw,
+                       m.port,
+                       1 + (m.status & 15),
+                       length > 1 ? m.data1 : 0,
+                       length > 2 ? m.data2 : 0,
+                       double(m.status)};
   }
   const int16_t *lanes[dsp::Channels] = {};
   int16_t samples[channels][frames];
@@ -56,7 +71,26 @@ bool process(Input in, Output out, Events midi) {
     }
   if (!rack.begin(frames, nullptr, {events, count}, lanes) || !rack.run())
     return false;
+  for (auto &part : rack.parts) {
+    auto &list = part.vm->outgoing;
+    for (unsigned j = 0; j < list.count; ++j) {
+      auto m = list.get(j);
+      if (!m.valid(part.vm->program().midiOutputs()) || m.port > ports)
+        continue;
+      unsigned cin = m.status < 240    ? m.status >> 4
+                     : m.status >= 248 ? 15
+                     : m.length == 1   ? 5
+                                       : m.length;
+      Packet packet{{uint8_t(((m.port - 1) << 4) | cin), m.status, m.data1, m.data2}};
+      returned.push(&packet, 1);
+    }
+  }
   for (int c = 0; c < channels; ++c) {
+    if (mono && c) {
+      for (auto &frame : out)
+        frame.sample[c] = frame.sample[0];
+      continue;
+    }
     int32_t mix[frames] = {};
     if (rack.outputBus[c] >= 0)
       std::copy_n(rack.shared[rack.outputBus[c]].data(), frames, mix);

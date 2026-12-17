@@ -93,6 +93,8 @@ static bool validArg(const Program &p, char type, int v) {
   bool reg = v <= Out;
   bool lit = v >= Constants && size_t(v - Constants) < p.literals.size();
   switch (type) {
+  case 'm':
+    return v <= RegCount - MidiFields;
   case 'r':
     return reg;
   case 'v':
@@ -133,6 +135,19 @@ static bool validArg(const Program &p, char type, int v) {
 // by the external control path, even when it overlaps a DSP history range.
 int writes(Op op, int operand) {
   switch (op) {
+  case Op::mload:
+  case Op::make:
+    return operand == 0 ? MidiFields : 0;
+  case Op::mcount:
+  case Op::mroom:
+  case Op::mfailed:
+  case Op::mmatch:
+  case Op::mread:
+  case Op::mpeek:
+  case Op::to7:
+  case Op::from7:
+  case Op::ult:
+    return operand == 0;
   case Op::adsr:
     return operand == 0 ? 4 : 0;
   case Op::decay:
@@ -143,6 +158,7 @@ int writes(Op op, int operand) {
   case Op::dec:
   case Op::iadd:
   case Op::isub:
+  case Op::idiv:
   case Op::imul:
   case Op::shl:
   case Op::shr:
@@ -179,7 +195,7 @@ int writes(Op op, int operand) {
   }
 }
 string validate(const Program &p) {
-  if (p.inputs < 0 || p.inputs > Channels || p.outputs < 1 || p.outputs > Channels)
+  if (p.inputs < 0 || p.inputs > Channels || p.outputs < 0 || p.outputs > Channels)
     return "Invalid channel layout";
   if (p.code.empty() || p.code.size() > MaxCode || p.lines.size() != p.code.size() ||
       p.literals.size() > 128 || p.labels.size() > MaxCode)
@@ -190,6 +206,18 @@ string validate(const Program &p) {
   auto declare = [&](const string &s) {
     return identifier(s) && regId(s) < 0 && bufferId(s) < 0 && names.insert(s).second;
   };
+  if (!p.capacity || p.capacity > 128)
+    return "Invalid MIDI capacity";
+  if ((!p.ports[0].empty() || !p.ports[1].empty() || p.midiInputs() || p.midiOutputs()) &&
+      (int(p.ports[0].size()) != p.inputs || int(p.ports[1].size()) != p.outputs))
+    return "Named audio ports disagree with channel layout";
+  for (auto &side : p.ports) {
+    if (side.size() > Channels)
+      return "Too many ports";
+    for (auto &name : side)
+      if (!declare(name))
+        return "Invalid or duplicate port " + name;
+  }
   for (auto &r : p.regs) {
     if (r.kind.empty()) {
       if (!r.name.empty())
@@ -243,6 +271,10 @@ string validate(const Program &p) {
     string err = "Line " + to_string(p.lines[pc]) + ": ";
     if (i.op >= Op::Count)
       return err + "Unknown opcode";
+    if ((i.op == Op::emit || i.op == Op::mpoke || i.op == Op::mpeek) && !p.midiOutputs())
+      return err + "Declare a MIDI output";
+    if ((i.op == Op::mload || i.op == Op::mread) && !p.midiInputs())
+      return err + "Declare a MIDI input";
     auto spec = specs[int(i.op)];
     if ((i.op == Op::mulcarry || i.op == Op::decay) && (i.a == i.c || i.b == i.c))
       return err + "Use a separate residual register";
@@ -299,7 +331,29 @@ struct Row {
   unsigned line;
   vector<string> tokens;
 };
+static int musicalLiteral(const string &name) {
+  if (name.size() < 2)
+    return -1;
+  auto pos = string_view("c d ef g a b").find(name[0]);
+  if (pos == string_view::npos)
+    return -1;
+  int delta = name[1] == 's' ? 1 : name[1] == 'b' ? -1 : 0;
+  auto octave = name.substr(delta ? 2 : 1);
+  int n = octave == "-1" ? -1 : indexOf(octave, "", 10);
+  if (n < 0 && octave != "-1")
+    return -1;
+  int v = 12 * (n + 1) + int(pos) + delta;
+  return v >= 0 && v <= 127 ? v : -1;
+}
 Result assemble(string_view text) {
+  static const unordered_map<string, int> midiTypes{
+      {"notes", 1},      {"attack", 2},         {"release", 3},
+      {"note_off", 128}, {"note_on", 144},      {"pressure", 160},
+      {"cc", 176},       {"program", 192},      {"channel_pressure", 208},
+      {"bend", 224},     {"quarter", 241},      {"position", 242},
+      {"song", 243},     {"tune_request", 246}, {"end_sysex", 247},
+      {"clock", 248},    {"start", 250},        {"continue", 251},
+      {"stop", 252},     {"sense", 254},        {"reset", 255}};
   Program p;
   unsigned line = 0;
   auto fail = [&](string why) -> Result { return {{}, "Line " + to_string(line) + ": " + why}; };
@@ -307,6 +361,38 @@ Result assemble(string_view text) {
     return fail("Invalid source size or NUL");
   unordered_map<string, int> regs, bufs;
   vector<Row> rows;
+  bool named = false, legacy = false;
+  unordered_map<string, int> ports;
+  struct Loop {
+    string group, top, end;
+  };
+  vector<Loop> loops;
+  vector<pair<unsigned, string>> inputNames;
+  // Lower shorthand before relocation. Bind scratch words only after seeing
+  // all explicit register uses, including aliases and declarations below code.
+  vector<string> temps;
+  auto temp = [&]() {
+    temps.push_back("__scratch" + to_string(temps.size()));
+    return temps.back();
+  };
+  string cmp;
+  auto compare = [&]() {
+    if (cmp.empty())
+      cmp = temp();
+    return cmp;
+  };
+  auto push = [&](vector<string> args) { rows.push_back({line, std::move(args)}); };
+  auto label = [&](string name) { p.labels.push_back({name, unsigned(rows.size())}); };
+  auto branch = [&](const string &op, string a, string b, string dest) {
+    string c = compare();
+    if (op == "jlt" || op == "jge")
+      push({"ult", c, a, b});
+    else {
+      push({"lit", c, a});
+      push({"isub", c, b});
+    }
+    push({op == "jeq" || op == "jge" ? "jz" : "jnz", c, dest});
+  };
   istringstream input{string(text)};
   string s;
   while (getline(input, s)) {
@@ -341,10 +427,62 @@ Result assemble(string_view text) {
         return fail("Too many operands");
       if (rows.size() >= MaxCode)
         return fail("Too many instructions");
-      rows.push_back({line, std::move(t)});
+      if (cmd == "each" && (t.size() == 3 || t.size() == 4)) {
+        auto id = to_string(rows.size());
+        Loop loop{t[1], "__each" + id, "__end" + id};
+        if (any_of(loops.begin(), loops.end(), [&](auto &v) { return v.group == loop.group; }))
+          return fail("Use a separate message for nested each");
+        loops.push_back(loop);
+        auto cursor = temp(), test = compare();
+        push({"lit", cursor, "0"});
+        label(loop.top);
+        push({"mcount", test});
+        push({"isub", test, cursor});
+        push({"jz", test, loop.end});
+        push({"mload", t[1], cursor});
+        push({"inc", cursor});
+        if (t[2] != "*") {
+          inputNames.emplace_back(line, t[2]);
+          branch("jne", t[1] + ".port", t[2], loop.top);
+        }
+        if (t.size() == 4) {
+          if (!midiTypes.contains(t[3]))
+            return fail("Unknown MIDI filter");
+          push({"mmatch", test, t[1], to_string(midiTypes.at(t[3]))});
+          push({"jz", test, loop.top});
+        }
+      } else if (cmd == "end" && t.size() == 1) {
+        if (loops.empty())
+          return fail("Unexpected end");
+        push({"jmp", loops.back().top});
+        label(loops.back().end);
+        loops.pop_back();
+      } else if ((cmd == "jeq" || cmd == "jne" || cmd == "jlt" || cmd == "jge") && t.size() == 4)
+        branch(cmd, t[1], t[2], t[3]);
+      else {
+        if (cmd == "make" && t.size() == 4 && midiTypes.contains(t[2]))
+          t[2] = to_string(midiTypes.at(t[2]));
+        push(std::move(t));
+      }
       continue;
     }
-    if (cmd == ".io" && t.size() == 3) {
+    if ((cmd == ".in" || cmd == ".out") && t.size() == 3) {
+      if (legacy || (t[1] != "midi" && t[1] != "audio"))
+        return fail("Use .in/.out audio|midi name without .io");
+      named = true;
+      auto &port = p.ports[2 * (t[1] == "midi") + (cmd == ".out")];
+      if (port.size() >= Channels)
+        return fail("At most eight ports per kind and direction");
+      port.push_back(t[2]);
+      ports[t[2]] = int(port.size()) - (t[1] == "audio");
+      p.inputs = p.ports[0].size();
+      p.outputs = p.ports[1].size();
+    } else if (cmd == ".capacity" && t.size() == 2) {
+      p.capacity = indexOf(t[1], "", 129);
+    } else if (cmd == ".io" && t.size() == 3) {
+      if (named)
+        return fail("Use named ports or .io");
+      legacy = true;
       p.inputs = indexOf(t[1], "", Channels + 1);
       p.outputs = indexOf(t[2], "", Channels + 1);
     } else if (((cmd == ".buffer" || cmd == ".shared") && t.size() == 4) ||
@@ -381,7 +519,7 @@ Result assemble(string_view text) {
       auto *bank = cmd == ".group" ? layout(t[3]) : nullptr;
       if (cmd == ".group") {
         if (!bank || !identifier(t[1]) || regId(t[1]) >= 0 || bufferId(t[1]) >= 0)
-          return fail("Use .group name auto|rN fm6|fm2|pole|vca");
+          return fail("Use .group name auto|rN fm6|fm2|pole|vca|midi");
         count = int(bank->fields.size());
       }
       if (count < 1)
@@ -401,6 +539,14 @@ Result assemble(string_view text) {
         return fail("Expected unused register range or auto");
       if (bank && !regs.emplace(t[1],id).second)
         return fail("Duplicate group name");
+      if (bank && bank->name == "midi") {
+        for (auto alias : {"_key", "_cc"})
+          if (!regs.emplace(t[1] + alias, id + 1).second)
+            return fail("Duplicate message field");
+        for (auto alias : {"_velocity", "_value"})
+          if (!regs.emplace(t[1] + alias, id + 2).second)
+            return fail("Duplicate message field");
+      }
       for (int n = 0; n < count; n++) {
         Register &r = p.regs[id + n];
         if (bank) {
@@ -433,6 +579,41 @@ Result assemble(string_view text) {
       }
     } else
       return fail("Unknown directive or wrong argument count: " + cmd);
+  }
+  if (!loops.empty())
+    return fail("Missing end for each");
+  for (auto &[at, key] : inputNames) {
+    line = at;
+    if (find(p.ports[2].begin(), p.ports[2].end(), key) == p.ports[2].end())
+      return fail("Expected MIDI input name or *");
+  }
+  if (!temps.empty()) {
+    set<int> used;
+    for (auto &[key, id] : regs)
+      used.insert(id);
+    for (auto &row : rows)
+      for (auto &arg : row.tokens) {
+        int base = regId(arg);
+        // Keep implicit multi-register instructions clear too.
+        if (base >= 0) {
+          int width = row.tokens[0] == "filter" || row.tokens[0] == "biquad" ||
+                              row.tokens[0] == "coeff" || row.tokens[0] == "adsr"
+                          ? 5
+                          : 1;
+          for (int k = 0; k < width; k++)
+            used.insert(base + k);
+        }
+      }
+    int id = RegCount;
+    for (auto &t : temps) {
+      do {
+        --id;
+      } while (id >= 0 && (!p.regs[id].name.empty() || used.contains(id)));
+      if (id < 0 || !regs.emplace(t, id).second)
+        return fail("No scratch register available for shorthand");
+      p.regs[id].kind = "index";
+      p.regs[id].name = t;
+    }
   }
   for (auto &row : rows) {
     line = row.line;
@@ -471,14 +652,25 @@ Result assemble(string_view text) {
       } else if (k == 'i')
         v = indexOf(a, "i", 8);
       else if (k == 'h' || k == 'o')
-        v = indexOf(a, "", Channels);
+        v = ports.contains(a) ? int(find(p.ports[k == 'o'].begin(), p.ports[k == 'o'].end(), a) -
+                                    p.ports[k == 'o'].begin())
+                              : indexOf(a, "", Channels);
       else if (k == 'd' && v >= 0)
         v += Constants;
       else if (k == 'b' || k == 'w' || k == 'd')
         v = bufs.contains(a) ? bufs[a] : bufferId(a);
       else if ((k == 'v' || k == 'n') && v < 0) {
         double x;
-        if (!number(a, x) || (k == 'n' ? (x < 0 || x > UINT32_MAX || trunc(x) != x) : abs(x) > 1))
+        if (k == 'n' && ports.contains(a)) {
+          if (i.op == Op::emit && find(p.ports[3].begin(), p.ports[3].end(), a) == p.ports[3].end())
+            return fail("Expected a MIDI output port");
+          x = ports.at(a);
+        } else if (k == 'n' && a == "phase_max")
+          x = numeric_limits<Phase>::max();
+        else if (k == 'n' && musicalLiteral(a) >= 0)
+          x = musicalLiteral(a);
+        else if (!number(a, x) ||
+                 (k == 'n' ? (x < 0 || x > UINT32_MAX || trunc(x) != x) : abs(x) > 1))
           return fail("Invalid literal " + a);
         Word val = k == 'n' ? Word(x) : toWord(encode(x));
         auto it = find(p.literals.begin(), p.literals.end(), val);
@@ -534,7 +726,17 @@ string instruction(const Program &p, unsigned pc) {
 }
 string disassemble(const Program &p) {
   ostringstream out;
-  out << setprecision(17) << ".io " << p.inputs << " " << p.outputs << "\n";
+  out << setprecision(17);
+  bool named = false;
+  for (int i = 0; i < 4; i++)
+    for (auto &name : p.ports[i]) {
+      out << (i & 1 ? ".out " : ".in ") << (i < 2 ? "audio " : "midi ") << name << "\n";
+      named = true;
+    }
+  if (!named)
+    out << ".io " << p.inputs << " " << p.outputs << "\n";
+  if (p.capacity != 64)
+    out << ".capacity " << p.capacity << "\n";
   for (int n = 0; n < RegCount; n++) {
     auto &r = p.regs[n];
     if (r.kind.empty())
@@ -635,11 +837,21 @@ static uint32_t checksum(const uint8_t *data, size_t n) {
 }
 vector<uint8_t> save(const Program &p) {
   Writer w;
-  w.u(0x314d5644);
+  bool extended = p.capacity != 64 ||
+                  any_of(p.ports.begin(), p.ports.end(), [](auto &v) { return !v.empty(); });
+  w.u(extended ? 0x324d5644 : 0x314d5644);
   w.u(profile, 1);
   w.u(DSP_PHASE_BITS, 1);
   w.u(p.inputs, 1);
   w.u(p.outputs, 1);
+  if (extended) {
+    w.u(p.capacity, 1);
+    for (auto &v : p.ports) {
+      w.u(v.size(), 1);
+      for (auto &port : v)
+        w.str(port);
+    }
+  }
   for (auto &r : p.regs) {
     w.str(r.curve == -1 ? r.kind : "mapped");
     if (r.kind.empty())
@@ -690,10 +902,22 @@ Result load(const uint8_t *data, size_t size) {
     return {{}, "Bad program checksum"};
   Reader r{data, size - 4};
   Program p;
-  if (r.u() != 0x314d5644 || r.u(1) != profile || r.u(1) != DSP_PHASE_BITS)
+  auto version = r.u();
+  if ((version != 0x314d5644 && version != 0x324d5644) || r.u(1) != profile ||
+      r.u(1) != DSP_PHASE_BITS)
     return {{}, "Wrong version, profile or phase width"};
   p.inputs = r.u(1);
   p.outputs = r.u(1);
+  if (version == 0x324d5644) {
+    p.capacity = r.u(1);
+    for (auto &v : p.ports) {
+      auto count = r.u(1);
+      if (count > Channels)
+        return {{}, "Invalid port count"};
+      while (count--)
+        v.push_back(r.str());
+    }
+  }
   for (auto &x : p.regs) {
     x.kind = r.str();
     if (x.kind.empty())

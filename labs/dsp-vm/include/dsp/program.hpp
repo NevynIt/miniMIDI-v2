@@ -1,5 +1,5 @@
 #pragma once
-#include "numeric.hpp"
+#include "midi.hpp"
 #include <array>
 #include <span>
 #include <string>
@@ -67,6 +67,11 @@ struct Label {
 };
 struct Program {
   int inputs = 0, outputs = 1;
+  // Audio in, audio out, MIDI in, MIDI out. Names never reach the instruction loop.
+  std::array<std::vector<std::string>, 4> ports;
+  unsigned capacity = 64;
+  unsigned midiInputs() const { return ports[2].size(); }
+  unsigned midiOutputs() const { return ports[3].size(); }
   std::array<Register, RegCount> regs;
   std::array<Buffer, Buffers> buffers;
   std::vector<Label> labels;

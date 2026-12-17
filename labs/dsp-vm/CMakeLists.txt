@@ -53,6 +53,11 @@ else()
   add_executable(rack_tests tests/rack.cpp)
   target_link_libraries(rack_tests PRIVATE dsp)
   add_test(NAME rack COMMAND rack_tests WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+  add_executable(msp_tests tests/msp.cpp)
+  target_link_libraries(msp_tests PRIVATE dsp)
+  add_test(NAME msp COMMAND msp_tests WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+  add_executable(midi_bench tests/midi_bench.cpp)
+  target_link_libraries(midi_bench PRIVATE dsp)
 endif()
 
 # Optional host experiment. It does not enter the firmware or the audio worklet.

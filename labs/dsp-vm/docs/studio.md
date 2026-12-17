@@ -1,5 +1,7 @@
 # Studio · play, stop, follow the write
 
+[Play Harmony, inspect an emitted note or sing a bass line](midi.md). The MIDI chapter covers named program ports, optional voice allocation, local batches, live stepping, replay and USB. The original audio rack below remains available.
+
 [Run the lab](../README.md#run) · [Open Studio](http://localhost:8101/studio.html) · [Play the guided examples](http://localhost:8101/guide.html#studio) · [Read the decisions](trace-scope.md)
 
 ```text

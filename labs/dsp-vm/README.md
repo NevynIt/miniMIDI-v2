@@ -1,13 +1,29 @@
 # miniMIDI DSP-VM Lab
 
-The [shared scope](SCOPE.md) covers audio, [MIDI Signal Processing](SCOPE.md#midi-signal-processing) and mixed programs. Studio currently renders audio and accepts MIDI. Program access to ordered MIDI records and generated outputs is planned work.
+**[Play Harmony](http://localhost:8101/studio.html?patch=harmony)** · [Sing a bass line](http://localhost:8101/studio.html?patch=vocal) · [MIDI assembly](http://localhost:8101/guide.html#midi) · [Tests and timings](docs/midi.md)
 
-**Write assembly → hear the C++ render → capture a block → step through it → test your edit.**
+Hold **A** on your computer keyboard. C4 becomes D4, F♯4 and A4. Move **Minor** past 63 to change just the third. Click a note under the trace to find the instruction that played it.
 
-**[Open Studio](http://localhost:8101/studio.html)** for polyphonic MIDI, multi-patch playback and time travel. The [patch bench](http://localhost:8101/) edits one program with a separate one-block capture.
+## Put Harmony on a board
+
+**[Download Pico · RP2040](artifacts/dsp-vm-pico-rp2040.uf2)** · **[Download Pico 2 · RP2350](artifacts/dsp-vm-pico2-rp2350.uf2)**
+
+1. Hold **BOOTSEL** while connecting the stock board with a USB data cable. Copy the matching UF2 to the mounted drive. This replaces the existing firmware.
+2. After restart, monitor **miniMIDI Harmony** as a stereo USB input at 48 kHz. Disable MIDI thru. Send C4 to its MIDI port or open **START.HTM** on the MINIMIDI drive in a browser with Web MIDI.
+3. Listen for a chord and record the three returned notes. Sweep CC1 and release C4. The chimes ring out.
+
+Rebuild both images from this directory with `tools/boards.sh`. It uses CMake, Ninja, a host C++20 compiler, Python 3, Arm GCC, the Pico SDK (`PICO_SDK_PATH`, default `/opt/pico-sdk`), picotool and the sibling USB descriptor lab. The script runs the [USB host test](tests/usb_harmony.cpp) and prints each UF2 target. Both images passed the build and target checks.
+
+**[Real RP2040 results](docs/midi.md#harmony-on-the-rp2040)** · Running from SRAM, Harmony returned all 170 expected messages with zero missed audio deadlines in five takes. Four simultaneous keys generating ten attacks exceeded the time budget. Flash timing and physical Pico 2 tests remain open.
+
+## Explore the workbench
+
+[Studio](http://localhost:8101/studio.html) runs audio programs, MIDI processors and mixed instruments in the same C++ VM. [Seven performances](docs/midi.md#play-the-seven-programs) show named inputs and outputs, a second keyboard, voice assignment, modulation and effects. The [patch bench](http://localhost:8101/) edits one program with a separate one-block capture.
 
 | Studio | Try this |
 |---|---|
+| Trace MIDI | In Harmony, add an attack breakpoint on 62 and select Debug. Press A. Review trace enables Back. Return to live restores the stop. |
+| Play together | Open [Strum](http://localhost:8101/studio.html?patch=strum). Hold a chord on keys and tap hits on a second controller. Listen plays a recorded example. |
 | Listen | Open [Glass & Wire](http://localhost:8101/studio.html?patch=duet) and press Listen. Scrub the six-voice chords on channel 1 and four-voice melody on channel 2. |
 | Play | Open Glass ensemble. Connect MIDI, or press Play chord. Use Voices to change the limit, channel, input port and allocation policy. |
 | Trace | Arm and play. Capture while listening, or Pause to stop the whole rack. Click an instruction, then Run to stop. Scrub or zoom a block to see the same registers and shared cells at every frame. |
@@ -61,10 +77,14 @@ build-FLOAT32/cli assemble examples/lowpass.dsp build-FLOAT32/filter.dvm
 build-FLOAT32/cli disasm build-FLOAT32/filter.dvm
 build-FLOAT32/cli render build-FLOAT32/filter.dvm build-FLOAT32/filter.wav 74 40
 build-FLOAT32/bench
+build-FIXED16/cli trace examples/harmony.rack 0 -1
+build-FIXED16/midi_bench     # compare native, VM and split programs
 python3 tools/render_check.py
 node tests/guide.mjs         # requires tools/web.sh
 node tests/studio.mjs        # use --measure for the checkpoint experiment
+node tests/msp.mjs           # byte, PC, sample and occurrence parity with native C++
 node tests/parity.mjs        # requires tools/web.sh and tools/check.sh
+python3 tests/msp.py         # simulated MIDI receivers, breakpoint and trace edits
 python3 tests/studio.py      # requires running server and Playwright Chromium
 python3 tests/tutorial.py    # interactive lessons and editor links on mobile
 python3 tests/phone.py       # cached assets, interrupted startup and first touch

@@ -96,10 +96,13 @@ class StudioProcessor extends AudioWorkletProcessor {
           if (from === 0) out[c].set(m.outputs[c].subarray(0, BLOCK))
           else if (from < BLOCK) out[c].set(m.outputs[c].subarray(from, BLOCK))
         }
+      const midi = m.midiParts.length ? m.messages() : []
+      if (!stopped && midi.length) this.port.postMessage({ rev: this.rev, midi })
       if (record) {
         const block = {
           state,
           events,
+          midi,
           input: inputData.slice(0, 2).map((ch) => ch.slice()),
           audio: m.outputs[0].slice(0, BLOCK),
           lanes: this.watches.map((w) => m.read(w.cell)),

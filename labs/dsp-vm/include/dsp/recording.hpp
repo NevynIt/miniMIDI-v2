@@ -18,6 +18,13 @@ public:
   };
   explicit Recording(Rack &r, unsigned duration = 5, size_t bytes = 16 * 1024 * 1024)
       : debug(r), limit(bytes), window(size_t(duration) * r.hz) {}
+  ~Recording() { audition(true); }
+  // Seek and subsequent stepping simulate external effects. Only an explicit
+  // audition or a fresh live capture enables callbacks again.
+  void audition(bool enabled) {
+    for (auto &p : debug.rack.parts)
+      p.vm->replay = !enabled;
+  }
   Debugger debug;
   std::vector<Cell> watches;
   bool capture(unsigned n, const float *const *inputs, std::span<const Event> events = {});

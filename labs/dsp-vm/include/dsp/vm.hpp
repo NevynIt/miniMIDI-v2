@@ -35,6 +35,15 @@ public:
   const Trace &trace() const { return t; }
   const State &state() const { return s; }
   View buffer(int index);
+  MidiBuffer incoming, outgoing;
+  uint32_t actions = 0;
+  void (*onAction)(void *, uint32_t) = nullptr;
+  void *actionContext = nullptr;
+#ifndef DSP_CORE_ONLY
+  bool replay = false;
+  unsigned stepBase = 0;
+  int lastInput = -1;
+#endif
   void preserve(const VM &);
   bool control(int reg, double value);
   double mapped(int reg, unsigned position) const;
@@ -42,7 +51,7 @@ public:
   bool midi(unsigned cc, unsigned value);
   double value(int reg) const;
   void begin(int frames, Hook event = Hook::Count);
-  bool step();
+  bool step() { return execute(true); }
   bool running() const { return t.pc >= 0 && t.fault == Fault::None; }
   bool run(int breakpoint = -1);
   // Channel-major host blocks. On runtime failure, dry where available or silence.
@@ -65,6 +74,7 @@ private:
   void refresh(int);
   void invoke(Hook, int frame);
   void prepare(int n);
+  void startPrepared(Hook event);
   int post = -1;
   bool valid = false;
   unsigned hz;
@@ -89,6 +99,7 @@ private:
   int frames = 0;
   Hook event = Hook::Count;
   Trace t;
+  bool execute(bool single);
   void schedule();
   void fail(Fault e) { t.fault = e; }
   bool charge(unsigned n);

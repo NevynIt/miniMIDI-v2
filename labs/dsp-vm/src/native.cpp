@@ -18,10 +18,15 @@ constexpr Field fmFields[] = {OP(1),
 constexpr Field poleFields[] = {{"memory", false, true}, {"amount"}};
 constexpr Field ampFields[] = {
     {"gain", false, true}, {"target"}, {"rise"}, {"fall"}};
+constexpr Field midiFields[] = {{"status", true},  {"data1", true}, {"data2", true},
+                                {"length", true},  {"port", true},  {"time", true},
+                                {"channel", true}, {"voice", true}, {"original", true}};
+static_assert(std::size(midiFields) == MidiFields);
 constexpr Layout layouts[] = {{"fm6", fmFields},
                               {"fm2", {fmFields, 6}},
                               {"pole", poleFields},
-                              {"vca", ampFields}};
+                              {"vca", ampFields},
+                              {"midi", midiFields}};
 
 Sample wave(Phase p) {
   static constexpr uint32_t table[] = {

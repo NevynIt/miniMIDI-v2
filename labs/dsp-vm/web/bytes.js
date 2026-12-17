@@ -1,10 +1,10 @@
-// DVM1 ends with the code, a 16-bit source line per PC and a 32-bit checksum.
+// DVM1 and DVM2 end with the code, a 16-bit source line per PC and a 32-bit checksum.
 // Work from the fixed-size tail, leaving the variable-length records to the VM.
 export function codeOffset(image, count) {
   const offset = image.length - 4 - 6 * count
   const view = new DataView(image.buffer, image.byteOffset, image.byteLength)
   if (offset < 12 || view.getUint32(offset - 4, true) !== count)
-    throw Error('Unexpected DVM1 instruction layout')
+    throw Error('Unexpected instruction layout')
   return offset
 }
 export const hex = (n, width = 2) => n.toString(16).toUpperCase().padStart(width, '0')

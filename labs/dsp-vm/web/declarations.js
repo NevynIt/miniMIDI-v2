@@ -2,7 +2,8 @@
 export const declarationGroups = {
   Registers: ['.param', '.state', '.index', '.meter', '.reserve', '.group', '.alias'],
   'Audio and storage': ['.io', '.buffer', '.table', '.shared', '.stream'],
-  'Studio rack': ['@instrument', '@part', '@track', '@package'],
+  Ports: ['.in', '.out', '.capacity'],
+  'Studio rack': ['@instrument', '@part', '@track', '@route', '@package'],
 }
 
 const name = (word, use) => ['name', word, use]
@@ -10,6 +11,48 @@ const slot = (reg, use) => ['slot', reg, use + ' Use R0–R63 or auto.']
 const bank = (id, use) => ['buffer', id, use + ' Use an unused B0–B7 in this program.']
 
 export const declarations = {
+  '.in': {
+    title: 'Name a signal input',
+    purpose: 'The first named port replaces the default audio layout. Declare only the signals you need.',
+    fields: [
+      ['type', 'midi', 'Use midi for events or audio for one channel.'],
+      name('keys', 'The first MIDI port is number 1. Audio channel numbers start at 0.'),
+    ],
+    use: 'mcount r0',
+    result: 'R0 counts all messages in the input window, including zero on a rest.',
+    bad: '.in cc keys',
+    fix: 'CC is a message type. Use a MIDI input and filter with each.',
+    links: ['decl-out', 'op-mload'],
+  },
+  '.out': {
+    title: 'Publish a signal output',
+    purpose: 'Name a MIDI destination or an audio channel, up to eight of each.',
+    fields: [
+      ['type', 'audio', 'Choose audio or midi.'],
+      name('left', 'Use this name in a WRITE or an EMIT for that signal type.'),
+    ],
+    use: 'write left, 0.25',
+    result: 'The first audio lane carries a quarter-scale signal.',
+    bad: '.out midi left',
+    fix: 'WRITE needs an audio output. Use EMIT for MIDI.',
+    links: ['decl-in', 'op-emit'],
+  },
+  '.capacity': {
+    title: 'Size a MIDI window',
+    purpose: 'Reserve room for a bounded number of messages before playback.',
+    fields: [
+      [
+        'records',
+        '32',
+        '1–128 records per direction in use. The default is 64. All output ports share one list.',
+      ],
+    ],
+    use: '.out midi chord\nmroom r0',
+    result: 'R0 reports the space still available in the output.',
+    bad: '.capacity 0',
+    fix: 'Choose at least one record. A program with no MIDI ports reserves no MIDI storage.',
+    links: ['op-mroom', 'op-mfailed'],
+  },
   '.param': {
     title: 'Give a control a register',
     purpose:
@@ -107,15 +150,21 @@ export const declarations = {
     links: ['arg-history', 'arg-coeffs', 'arg-state', 'decl-alias'],
   },
   '.group': {
-    title: 'Give a compiled operator its registers',
-    purpose: 'The assembler packs a known set of fields into consecutive registers. Each voice gets its own phases and memory.',
+    title: 'Name a group of registers',
+    purpose:
+      'The assembler packs a known set of fields into consecutive registers. Each voice gets its own phases and memory.',
     fields: [
       name('bell', 'Names the base. Refer to a field by appending its path, as in bell.op2.level.'),
       slot('auto', 'First free run of enough registers.'),
-      ['layout', 'fm6', 'fm6 needs 21 words, fm2 needs 6, pole needs 2 and vca needs 4. Every field starts at zero.'],
+      [
+        'layout',
+        'fm6',
+        'fm6 needs 21 words, fm2 needs 6, pole needs 2, vca needs 4 and midi needs 9. Every field starts at zero.',
+      ],
     ],
     use: 'mov bell.op1.level, 0.4\nnote bell.op1.step, 0.543307\nnative fm5, x, bell',
-    result: 'With an empty bank, the first phase, step and level land in R0, R1 and R2. The call writes X and advances the phases. The first sample of a sine at zero phase is zero.',
+    result:
+      'With an empty bank, the first phase, step and level land in R0, R1 and R2. The call writes X and advances the phases. The first sample of a sine at zero phase is zero.',
     bad: '.group bell r44 fm6',
     fix: '21 words would end at R64. R43 is the last possible start for fm6.',
     links: ['arg-kernel', 'arg-bank', 'op-native', 'decl-index'],
@@ -144,14 +193,14 @@ export const declarations = {
       [
         'outputs',
         '2',
-        '1–8 output channels. Two outputs expose OUT0 and OUT1. They start each block silent.',
+        '0–8 output channels. Two outputs expose OUT0 and OUT1. They start each block silent.',
       ],
     ],
     use: 'read x, 0\nwrite 0, x\nwrite 1, x',
     result:
       'In sample, this sends one input to both outputs. A channel number selects one frame. A name like IN0 selects the whole block.',
-    bad: '.io 1 0',
-    fix: 'At least one output is required. In Studio, a control-only part can use mute to stay out of the mix.',
+    bad: '.io 1 9',
+    fix: 'The upper limit is eight. A control-only program can declare .io 0 0.',
     links: ['arg-channel', 'arg-source', 'arg-buffer', 'decl-part'],
   },
   '.buffer': {
@@ -290,6 +339,25 @@ export const declarations = {
     bad: '@track b1 0',
     fix: 'An endpoint includes a direction. Choose in0 or out0.',
     links: ['decl-stream', 'decl-io', 'arg-channel'],
+  },
+  '@route': {
+    title: 'Send a finished MIDI batch',
+    purpose:
+      'Write this after the parts it connects. The producer runs its full window before the receiver begins.',
+    fields: [
+      ['source', 'Pulse.beat', 'A free-running part and one of its MIDI output names, joined with a dot.'],
+      [
+        'destination',
+        'Count.bus',
+        'Use a later independent part and its MIDI input, or just an instrument name to play its voices.',
+      ],
+    ],
+    use: '@part Pulse - mute\n.out midi beat\n.group m auto midi\nblock:\n  make m, clock, 0\n  emit beat, m\n  ret\n@part Count - mute\n.in midi bus\n.index received auto 0\nblock:\n  mcount received\n  ret\n@route Pulse.beat Count.bus',
+    result:
+      'Count receives one Clock each block. This illustrates routing. A real MIDI clock needs a tempo source.',
+    bad: '@route Count.bus Pulse.beat',
+    fix: 'Count.bus is an input. Start with a declared MIDI output in the same package.',
+    links: ['decl-part', 'decl-in', 'decl-out', 'op-emit'],
   },
   '@package': {
     title: 'Start a new set of instrument names',

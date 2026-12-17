@@ -1,0 +1,96 @@
+; SPLIT · explicit voice allocation. C4 and higher use the upper three.
+@instrument Keys 6 b3 0 oldest 0 0
+@part Split - mute
+.in midi keys
+.out midi notes
+.group m auto midi
+.index low auto 0
+.index high auto 0
+.index slotid auto 0
+.index token auto 0
+.buffer owners b0 6
+setup:
+  sel i0, owners
+  ret
+block:
+  each m, keys, notes
+    lit token, m.key
+    inc token
+    mmatch x, m, 2
+    jz x, up
+    jlt m.key, C4, lower
+    lit slotid, high
+    iadd slotid, 3
+    inc high
+    wrap high, 3
+    jmp assign
+lower:
+    lit slotid, low
+    inc low
+    wrap low, 3
+assign:
+    lit out, token
+    store i0, slotid
+    jmp send
+up:
+    lit slotid, 0
+find:
+    lkp_arr i0, slotid
+    jeq out, token, releasekey
+    inc slotid
+    jlt slotid, 6, find
+    jmp skip
+releasekey:
+    lit out, 0
+    store i0, slotid
+send:
+    lit m.voice, slotid
+    inc m.voice
+    emit notes, m
+skip:
+  end
+  ret
+@part Chimes Keys mix
+.shared notes b3 18
+.group bell auto fm2
+.group env auto vca
+.index cell auto 0
+.param colour auto 0 0.6 0.18 ratio -
+setup:
+  sel i0, notes
+  mov bell.op1.level, 0.15
+  mov env.rise, 0.005
+  mov env.fall, 0.00015
+  ret
+attack:
+  slot cell
+  lkp_arr i0, cell
+  note bell.op1.step, out
+  lit bell.op2.step, bell.op1.step
+  shl bell.op2.step, 1
+  inc cell
+  lkp_arr i0, cell
+  mov env.target, out
+  ret
+release:
+  mov env.target, 0
+  ret
+stop:
+  mov env.gain, 0
+  mov env.target, 0
+  ret
+block:
+  mov bell.op2.level, colour
+  ret
+sample:
+  native fm2, x, bell
+  native vca, x, env
+  write 0, x
+  ret
+postblock:
+  jnz env.gain, tail
+  jnz env.target, tail
+  done
+tail:
+  ret
+@route Split.notes Keys

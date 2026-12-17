@@ -237,7 +237,12 @@ API double partRaw(int i, int r, int high) {
 API int partIndirect(int i, int idx) { return unit(i).state().indirect.at(idx); }
 API int globalLength(int b) { return machine->shared.at(b).size(); }
 API int isStream(int b) { return machine->streaming.at(b); }
-API int partLength(int part, int buf) { return unit(part).buffer(buf).size; }
+API int partLength(int part, int buf) {
+  auto &v = unit(part);
+  if (buf == 24 || buf == 25)
+    return 4 * (buf == 24 ? v.incoming : v.outgoing).count;
+  return v.buffer(buf).size;
+}
 API double partFactor(int part, int r) { return unit(part).factor(r); }
 API int rackSnapshot() {
   machine->snapshot(checkpoint);
@@ -261,5 +266,60 @@ API int affected(int i, int col) {
     return w[i].first;
   default:
     return w[i].count;
+  }
+}
+
+// Host-only views of bounded MIDI buffers. The audio path reads the same bytes
+// that the VM and the handoff see. Steps are local to the recorded block.
+API int lessonMidi(int query) {
+  if (!query)
+    return vm->incoming.append({144, 60, 96, 3, 1});
+  if (query == 1)
+    return vm->outgoing.count;
+  if (query == 2)
+    return vm->outgoing.word(0);
+  return vm->actions;
+}
+API int midiInfo(int part, int out, int row, int field) {
+  auto &v = unit(part);
+  auto &list = out ? v.outgoing : v.incoming;
+  if (row < 0) {
+    if (field == 0)
+      return list.count;
+    if (field == 1)
+      return list.dropped;
+    if (field == 2)
+      return list.capacity();
+    if (field == 3)
+      return v.actions;
+    if (field == 4)
+      return machine->parts[part].connected;
+    return 0;
+  }
+  if (unsigned(row) >= list.count)
+    return -1;
+  auto &o = list.origins[row];
+  switch (field) {
+  case 0:
+  case 1:
+  case 2:
+  case 3:
+    return list.word(4 * row + field);
+  case 4:
+    return o.step;
+  case 5:
+    return o.frame;
+  case 6:
+    return o.pc;
+  case 7:
+    return o.input;
+  case 8:
+    return o.edit;
+  case 9:
+    return o.original.status | int(o.original.data1) << 8 | int(o.original.data2) << 16;
+  case 10:
+    return list.get(row).valid(out ? v.program().midiOutputs() : v.program().midiInputs());
+  default:
+    return -1;
   }
 }

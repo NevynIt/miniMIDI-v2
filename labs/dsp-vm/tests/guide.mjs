@@ -40,6 +40,7 @@ function reference(module, engine) {
   for (const [key, d] of Object.entries(declarations)) {
     const build = (line) => {
       if (key.startsWith('@')) {
+        if (key === '@route') return new Machine(module, rate, [d.use.replace(declarationLine(key),line)])
         const ending = key === '@part' ? '' : 'block:\nret'
         return new Machine(module, rate, [[line, d.use, ending].join('\n')])
       }

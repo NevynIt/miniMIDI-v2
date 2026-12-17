@@ -76,6 +76,7 @@ bool Rack::transfer(std::vector<uint8_t> *out, std::span<const uint8_t> in) {
     io.flag(p.asleep);
     io.flag(v.s.fresh);
     io.flag(v.finished);
+    io.scalar(v.actions);
     io.span(v.s.r.data(), v.s.r.size());
     io.span(v.s.indirect.data(), v.s.indirect.size());
     if (!out) {
@@ -104,6 +105,14 @@ bool Rack::transfer(std::vector<uint8_t> *out, std::span<const uint8_t> in) {
 bool Rack::edit(int part, int buffer, int at, double value, bool raw) {
   if (at < 0 || !std::isfinite(value) || part < -1 || part >= int(parts.size()))
     return false;
+  if (buffer == 25 && part >= 0) {
+    auto &list = parts[part].vm->outgoing;
+    if (unsigned(at) >= list.count * 4 || value < 0 || value > 65535 || std::trunc(value) != value)
+      return false;
+    list.write(at, uint16_t(value));
+    list.origins[at / 4].edit = steps;
+    return true;
+  }
   if (buffer >= 0) {
     View v{};
     if (part == -1) {
@@ -151,6 +160,16 @@ int Rack::destinations(Write (&spans)[9]) const {
     if (int n = writes(ins.op, i))
       reg(args[i], n);
   switch (ins.op) {
+  case Op::mpoke: {
+    auto idx = ins.a < Constants ? vm.s.r[ins.a] : vm.p.literals[ins.a - Constants];
+    if (idx < vm.outgoing.count * 4)
+      buf(25, int(idx), 1);
+    break;
+  }
+  case Op::emit:
+    if (vm.outgoing.count < vm.outgoing.capacity())
+      buf(25, int(vm.outgoing.count * 4), 4);
+    break;
   case Op::native: {
     auto bank = native(ins.a)->bank;
     if (bank) {
@@ -207,6 +226,8 @@ double Cell::read(Rack &rack) const {
   auto &vm = *rack.parts[part].vm;
   if (buffer < 0)
     return vm.value(at);
+  if (buffer == 24 || buffer == 25)
+    return (buffer == 24 ? vm.incoming : vm.outgoing).word(at);
   auto v = vm.buffer(buffer);
   return unsigned(at) < v.size ? decode(v.data[at]) : 0;
 }
@@ -225,9 +246,26 @@ void Debugger::observe(Rack::Write w, int e, bool changed) {
     last = rack.steps;
     event = e;
     writer = pc = -1;
+    // The allocator can be driven by a local batch before the first host event.
+    // Reuse the retained EMIT site for that single handoff.
+    if (e < 0 && rack.delivery && rack.phase == Rack::Events) {
+      auto &d = rack.batch[rack.delivery - 1];
+      writer = d.from;
+      auto &o = rack.parts[writer].vm->outgoing.origins[d.record];
+      last = o.step;
+      pc = o.pc;
+    }
   }
   for (auto &s : stops)
-    if ((s.op == 7 || (s.op == 8 && changed)) && s.cell.inside(w))
+    if ((s.op == 12 && w.part == -1 && w.buffer >= 0 &&
+         std::any_of(rack.instruments.begin(), rack.instruments.end(),
+                     [&](auto &inst) {
+                       auto slot = int(s.test) - 1;
+                       return slot >= 0 && slot < int(inst.voices.size()) && inst.bus == w.buffer &&
+                              inst.base + slot * 3 + 2 == w.first &&
+                              inst.voices[slot].mode == Voice::Key;
+                     })) ||
+        ((s.op == 7 || (s.op == 8 && changed)) && s.cell.inside(w)))
       external = true;
 }
 bool Debugger::begin(int n, const float *const *inputs, std::span<const Event> list) {
@@ -278,6 +316,8 @@ Debugger::Result Debugger::drive(int stepLimit, int frameLimit, bool armed, bool
     if (armed)
       for (size_t k = 0; k < stops.size() && k < old.size(); k++) {
         auto &b = stops[k];
+        if (b.op >= 9)
+          continue;
         if (b.op >= 7) {
           if (writes(b.cell)) {
             if (b.op == 7)
@@ -294,6 +334,8 @@ Debugger::Result Debugger::drive(int stepLimit, int frameLimit, bool armed, bool
         }
       }
     skipCurrent = false;
+    auto &outgoing = rack.parts[who].vm->outgoing;
+    auto written = outgoing.count, lost = outgoing.dropped;
     int before = rack.steps;
     rack.step(!live);
     if (rack.active() && rack.parts[rack.current].vm->trace().fault != Fault::None)
@@ -307,6 +349,15 @@ Debugger::Result Debugger::drive(int stepLimit, int frameLimit, bool armed, bool
     if (armed) {
       for (size_t k = 0; k < stops.size() && k < old.size(); k++) {
         auto &b = stops[k];
+        if (b.op == 11 && outgoing.dropped > lost)
+          hit = true;
+        if ((b.op == 9 || b.op == 10 || b.op == 13) && outgoing.count > written) {
+          auto note = outgoing.get(written);
+          if ((b.op == 9 && note.attack() && note.data1 == b.test) ||
+              (b.op == 13 && note.release() && note.data1 == b.test) ||
+              (b.op == 10 && note.kind() == 176 && note.data1 == b.cell.at && note.data2 >= b.test))
+            hit = true;
+        }
         if (b.op == 8 && writes(b.cell) && old[k] != b.cell.read(rack))
           hit = true;
       }

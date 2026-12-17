@@ -1,6 +1,19 @@
 import { duet, performanceEvents } from './duet.js'
 import { moduleFor } from './engine.js'
-import { Machine, BLOCK, cc, control, noteOn, noteOff, trigger, keyName, panic, describe } from './machine.js'
+import {
+  Machine,
+  BLOCK,
+  cc,
+  control,
+  noteOn,
+  noteOff,
+  trigger,
+  keyName,
+  panic,
+  describe,
+  byteHex,
+  shortLength,
+} from './machine.js'
 import { Tape, beginBranch, append, PERIOD, LIMIT } from './tape.js'
 import { generate, paint, wav, spectrum } from './audio.js'
 import { hex } from './bytes.js'
@@ -126,6 +139,12 @@ async function example() {
                 '@part Test - mix\n' + (await load('click.dsp')),
               ]
             : [await load(name + '.rack')]
+  if (name === 'harmony' && new URLSearchParams(location.search).get('sound') === 'glass') {
+    // Reuse the same authored filter. Swap only the parts that render its chord.
+    const glass = await load('ensemble.rack')
+    const voices = glass.slice(glass.indexOf('@part Pulse'))
+    packages[0] = packages[0].replace(/@part Chimes[\s\S]*?(?=@route )/, voices + '\n')
+  }
   if (name === 'prism') {
     const route = new URLSearchParams(location.search).get('fm')
     if (['1', '5', '32'].includes(route))
@@ -133,7 +152,8 @@ async function example() {
   }
   if (name === 'duo' && new URLSearchParams(location.search).get('policy') === 'drop')
     packages[0] = packages[0].replace(' oldest ', ' drop ')
-  $('source').value = name === 'track' ? 'demo' : 'off'
+  $('source').value =
+    name === 'track' ? 'demo' : name === 'vocal' ? 'voice' : name === 'clock' ? 'tone' : 'off'
   await install(packages, $('profile').value, true, name)
 }
 async function install(packages, mode = $('profile').value, reset = true, exampleName = 'custom') {
@@ -166,8 +186,11 @@ async function install(packages, mode = $('profile').value, reset = true, exampl
     const b = m.buses.find((b) => b.id === 2) || m.buses[0]
     watches.push({ cell: [-1, b.id, 0] })
   }
-  selected = m.parts.find((p) => p.group >= 0)?.i || 0
-  const meter = m.parts[selected].regs.find((r) => r.type === '.meter' || r.name === 'env')
+  selected = m.midiParts[0] ?? m.parts.find((p) => p.group >= 0)?.i ?? 0
+  midiSetup()
+  const meter = m.parts[selected].regs.find(
+    (r) => r.type === '.meter' || r.name === 'env' || r.name === 'level',
+  )
   cell = [selected, -1, meter?.id ?? 0]
   watches.push({ cell: cell.slice() })
   if (exampleName === 'duet') watches.push({ cell: [7, -1, 5] }, { cell: [-1, 4, 2] })
@@ -392,7 +415,7 @@ function controlsAtCursor() {
   const positions = new Map()
   for (let i = 0; i <= tape.index; i++) {
     const b = tape.blocks[i]
-    const events = i === tape.index ? b.events.slice(0, m.f.rackPosition(3)) : b.events
+    const events = i === tape.index ? tape.eventsAt(i).slice(0, m.f.rackPosition(3)) : tape.eventsAt(i)
     for (const e of events) if (e[1] === 2) positions.set(e[4], e[5])
   }
   for (const p of m.parts.filter((p) => p.voice === 0))
@@ -408,7 +431,11 @@ function send(e, time) {
   if (!m) return
   if (paused) {
     // Retain releases that arrived while there was no audio clock to consume them.
-    if ([1, 3, 6].includes(e[1]) || (e[1] === 2 && [64, 120, 123].includes(e[4]))) {
+    if (
+      [1, 3, 6].includes(e[1]) ||
+      (e[1] === 7 && (e[6] & 240) === 144 && !e[5]) ||
+      (e[1] === 2 && [64, 120, 123].includes(e[4]))
+    ) {
       if (deferred.length >= 128) deferred.splice(0, deferred.length, panic)
       else deferred.push(e)
     }
@@ -467,11 +494,38 @@ function mock() {
     ch = first?.channel || 1
   const keys = [60, 64, 67, 71, 74, 79]
   const score = $('example').value === 'duet' ? performanceEvents() : null
-  const length = score ? 3450 : Math.ceil((0.55 * rate) / BLOCK)
+  const kind = $('example').value
+  const length = score
+    ? 3450
+    : Math.ceil(((kind === 'vocal' || kind === 'harmony' ? 1.25 : 0.55) * rate) / BLOCK)
   for (let i = 0; i < length; i++) {
     const events = i ? [] : [...initial, trigger(1)]
     if (score) events.push(...(score.get(i) || []))
-    else if (instrument) {
+    else if (kind === 'clock') {
+      if (!i) events.push([0, 7, 1, 0, 0, 0, 250], noteOn(60, 106, 2))
+      if (i < 105 && i % 5 === 0) events.push([0, 7, 1, 0, 0, 0, 248])
+      if (i === 105) events.push([0, 7, 1, 0, 0, 0, 252])
+    } else if (kind === 'harmony') {
+      if (i === 0) events.push(noteOn(60))
+      if (i === 90) events.push(noteOn(67))
+      if (i === 170) events.push(cc(1, 127, 1, 1))
+      if (i === 255) events.push(noteOff(60))
+      if (i === 350) events.push(noteOff(67))
+    } else if (kind === 'vocal') {
+      if (i === 0) events.push(noteOn(60))
+      if (i === Math.floor((0.88 * rate) / BLOCK)) events.push(noteOff(60))
+    } else if (kind === 'pulse') {
+      // Autonomous. No test notes.
+    } else if (kind === 'strum') {
+      if (!i) events.push(...[60, 64, 67].map((k) => noteOn(k)))
+      if (i === 85) events.push(noteOff(64), noteOn(63))
+      if (i === 5 || i === 95) events.push(noteOn(48, 108, 2))
+      if (i === 62 || i === 160) events.push(noteOff(48, 2))
+      if (i === 190) events.push(...[60, 63, 67].map((k) => noteOff(k)))
+    } else if (kind === 'highest') {
+      if (!i) events.push(...[60, 64, 67].map((k) => noteOn(k)))
+      if ([36, 72, 108].includes(i)) events.push(noteOff([60, 64, 67][i / 36 - 1]))
+    } else if (instrument || m.inputParts.length) {
       if (i % 12 === 0 && i / 12 < keys.length) events.push(noteOn(keys[i / 12], 94, port, ch))
       if (i === 110) for (const k of keys) events.push(noteOff(k, port, ch))
     }
@@ -482,13 +536,21 @@ function mock() {
     const state = i % PERIOD === 0 ? engine.snapshot() : null
     engine.start(input, events)
     engine.f.rackDrive(-1, -1, 0, 0, 1)
-    const b = { input, events, state, lanes: watches.map((w) => engine.read(w.cell)), audio: engine.audio() }
+    const b = {
+      input,
+      events,
+      midi: engine.messages(),
+      state,
+      lanes: watches.map((w) => engine.read(w.cell)),
+      audio: engine.audio(),
+    }
     append(blocks, b, score ? 10 : 2, rate)
     if (engine.steps > 100000 || blocks.bytes > LIMIT * 0.5) break
   }
   setTape(blocks)
 }
 function setTape(blocks, stop) {
+  parked = null
   clearAuditions()
   detail = null
   tape = new Tape(m, blocks, watches)
@@ -517,6 +579,7 @@ function start() {
 }
 async function startAudio() {
   if (paused) {
+    restoreLive()
     if (tape.status === 4) throw Error('Fix the fault or step back before resuming.')
     post('resume', { data: tape.resume() })
     paused = false
@@ -544,6 +607,7 @@ async function startAudio() {
     node.port.onmessage = wrap(({ data: d }) => {
       if (d.error) throw Error(d.error)
       if (d.rev !== rev || !node) return
+      if (d.midi) monitor(d.midi)
       if (d.voices) {
         if (!paused) updateVoices(d.voices)
         $('work').textContent = d.steps.toLocaleString() + ' ops / block'
@@ -583,6 +647,7 @@ async function stopAudio() {
   const old = ctx
   ctx = node = stream = scopes = source = null
   paused = false
+  parked = null
   $('sustain').ariaPressed = 'false'
   active(false)
   if (old) await old.close()
@@ -714,6 +779,257 @@ on('fine', () => {
 })
 on('message', () => msg())
 
+// Port assignments are Studio I/O. Patches only see local numbers.
+const assignments = new Map()
+const musicNames = { 9: 'Attack', 10: 'CC', 11: 'Overflow', 12: 'Voice', 13: 'Release' }
+let editEvent = null,
+  lastMonitor = 0,
+  parked = null
+const typed = () => m.inputParts.length || m.midiParts.length
+function inputOptions() {
+  const names = new Map()
+  for (const p of m.parts)
+    p.midiIn.forEach((name, i) => {
+      if (m.f.midiInfo(p.i, 0, -1, 4) & (1 << (i + 1))) return
+      if (!names.has(i + 1)) names.set(i + 1, new Set())
+      names.get(i + 1).add(name)
+    })
+  return Array.from(names, ([id, set]) => opt(id + ' · ' + [...set].join(' / '), id))
+}
+function bindDevices(reset = false) {
+  const previous = reset ? '' : $('external').value
+  $('external').replaceChildren(
+    opt('Monitor only', ''),
+    ...[...(midi?.outputs?.values() || [])]
+      .filter((p) => p.state !== 'disconnected')
+      .map((p) => opt(p.name || p.id, p.id)),
+  )
+  if ([...$('external').options].some((o) => o.value === previous)) $('external').value = previous
+  $('portAssignments').replaceChildren()
+  for (const p of midi?.inputs?.values() || []) {
+    if (p.state === 'disconnected' || !$('localPort').options.length) continue
+    const id = ports.get(p.id),
+      field = el('select')
+    field.append(...inputOptions())
+    const mapped = assignments.get(id) || id
+    if ([...field.options].some((o) => +o.value === mapped)) field.value = mapped
+    assignments.set(id, +field.value)
+    field.onchange = () => {
+      releasePort(assignments.get(id))
+      assignments.set(id, +field.value)
+    }
+    const label = el('label', (p.name || 'Device') + ' → ')
+    label.append(field)
+    $('portAssignments').append(label)
+  }
+  $('sendBatch').disabled = true
+  if (!reset && tape) midiTrace()
+}
+function midiSetup() {
+  parked = null
+  $('midiPanel').hidden = $('midiTrace').hidden = !typed()
+  $('eventEditor').hidden = true
+  $('localPort').replaceChildren(...inputOptions())
+  $('localPort').parentElement.hidden = !$('localPort').options.length
+  $('localOutput').replaceChildren(
+    ...m.parts.flatMap((p) => p.midiOut.map((name, i) => opt(p.label + ' · ' + name, p.i + '/' + (i + 1)))),
+  )
+  $('localOutput').disabled = $('external').disabled = !m.midiParts.length
+  $('monitor').replaceChildren(el('samp', 'Play to monitor MIDI'))
+  $('midiHint').textContent =
+    {
+      harmony: 'Hold C4 · move Minor past 63 · add G4 to share A4.',
+      vocal: 'Hold C4 · try the two syllables or sing into the mic.',
+      highest: 'Play a chord · the highest new note wins.',
+      clock: 'Feed Clock into transport · tap a note on keys for depth · Stop holds the tempo.',
+      split: 'Low keys use voices 1–3 · high keys use 4–6.',
+      strum: 'Hold a chord on keys · tap hits on a second keyboard for rhythm.',
+      pulse: 'No keys needed · Pulse moves CC74 and feeds the counter.',
+    }[$('example').value] || 'Select Debug to stop live playback on a musical event.'
+  bindDevices(true)
+}
+function playMessages(list) {
+  const port = midi?.outputs?.get($('external').value)
+  if (!port || port.state === 'disconnected') return
+  for (const item of list) {
+    if (item.valid && item.part + '/' + item.port === $('localOutput').value)
+      try {
+        port.send(new Uint8Array(item.data))
+      } catch (e) {
+        msg(e.message)
+        break
+      }
+  }
+}
+function midiLabel(item, bytes = item.data) {
+  if (item.dropped) return item.dropped + ' dropped'
+  const [s, a, b] = bytes,
+    kind = s & 240
+  if (kind === 128 || kind === 144)
+    return (kind === 144 && b ? 'On ' : 'Off ') + keyName(a) + (kind === 144 && b ? ' × ' + b : '')
+  if (kind === 176) return 'CC' + a + ' → ' + b
+  return { 248: 'Clock', 250: 'Start', 251: 'Continue', 252: 'Stop' }[s] || bytes.map(byteHex).join(' ')
+}
+function badge(item, live = false) {
+  const part = m.parts[item.part]
+  const text =
+    (item.dropped ? '' : (part.midiOut[item.port - 1] || 'P' + item.port) + ' · ') +
+    (item.dropped || item.valid ? '' : 'Rejected · ') +
+    midiLabel(item)
+  const chip = live || item.dropped ? el('span', text) : button(text, () => goToEmit(item))
+  if (!item.valid) chip.className = 'lost'
+  if (!item.dropped) {
+    chip.title = part.label + ' · ' + item.data.map(byteHex).join(' ') + ' · PC ' + item.pc
+    if (!live) {
+      chip.append(el('small', 'PC ' + item.pc))
+      if (item.edit >= 0)
+        chip.title += ' · was ' + midiLabel(item, item.original) + ' · edit at op ' + item.edit
+    }
+  }
+  return chip
+}
+function monitor(list) {
+  playMessages(list)
+  if (performance.now() - lastMonitor < 60 && list.every((x) => x.data?.[0] >> 4 === 11)) return
+  lastMonitor = performance.now()
+  $('monitor').replaceChildren(...list.slice(-16).map((item) => badge(item, true)))
+}
+function review() {
+  if (!paused || parked) return
+  parked = { tape, steps: m.steps, status: tape.status, frame: m.part < 0 ? m.frame : -1 }
+  const saved = tape
+  tape = new Tape(m, saved.blocks, watches)
+  tape.branches = saved.branches.map((b) => ({ ...beginBranch(), edits: b.edits.slice() }))
+  tape.selected = saved.selected
+  tape.seek(saved.index, parked.steps, parked.frame)
+}
+function restoreLive() {
+  if (!parked) return
+  tape = parked.tape
+  tape.seek(tape.index, parked.steps, parked.frame)
+  tape.status = parked.status
+  parked = null
+}
+on('review', () => move(() => (parked ? restoreLive() : review())))
+function goToEmit(item, index = tape.index) {
+  review()
+  move(() => {
+    follow = true
+    tape.seek(index, item.step)
+  })
+  const part = m.parts[item.part],
+    line = part.code[item.pc]?.line
+  const source =
+    item.input >= 0 ? m.messages(0).find((e) => e.part === item.part && e.i === item.input) : null
+  msg(
+    part.label +
+      ' · line ' +
+      line +
+      ' · ' +
+      midiLabel(item, item.original) +
+      (source ? ' · last input read · ' + midiLabel(source) : ' · generated') +
+      (item.edit >= 0 ? ' · edited at op ' + item.edit : ''),
+  )
+}
+function midiTrace() {
+  if (!typed()) return
+  const view = tape.messagesAt(),
+    actual = m.messages()
+  const preview = tape.status !== 0 && view.length > 0 && (!paused || parked)
+  const rows = preview ? view : actual
+  const children = []
+  for (const item of rows.slice(0, 128)) {
+    children.push(badge(item))
+    if (item.edit >= 0)
+      children.push(
+        button('Edit · ' + midiLabel(item, item.original) + ' → ' + midiLabel(item), () => {
+          review()
+          move(() => tape.seek(tape.index, item.edit))
+        }),
+      )
+  }
+  $('messages').replaceChildren(...children)
+  const actionCount = m.parts.reduce((n, p) => n + m.f.midiInfo(p.i, 1, -1, 3), 0)
+  const lost = m.inputParts.reduce((n, p) => n + m.f.midiInfo(p, 0, -1, 1), 0)
+  $('midiStatus').textContent =
+    (preview ? 'Recorded · ' : tape.status ? 'Pending · ' : '') +
+    rows.filter((x) => !x.dropped).length +
+    ' output records · ' +
+    actionCount +
+    ' actions' +
+    (lost ? ' · ' + lost + ' input drops' : '') +
+    (rows.length ? ' · click a note to inspect' : '')
+  $('sendBatch').disabled =
+    !$('external').value ||
+    (!preview && tape.status !== 0) ||
+    !rows.some((x) => x.valid && x.part + '/' + x.port === $('localOutput').value)
+}
+function nearby(dir) {
+  review()
+  for (let i = tape.index + dir; i >= 0 && i < tape.blocks.length; i += dir) {
+    if (tape.messagesAt(i).length || tape.eventsAt(i).some((e) => [0, 1, 2, 7].includes(e[1]))) {
+      move(() => tape.seek(i))
+      return
+    }
+  }
+  render()
+  msg('No more recorded MIDI in this direction.')
+}
+on('olderMidi', () => nearby(-1))
+on('newerMidi', () => nearby(1))
+on('external', () => midiTrace(), 'change')
+on('localOutput', () => midiTrace(), 'change')
+on('sendBatch', () => playMessages(tape.status === 0 ? m.messages() : tape.messagesAt()))
+on(
+  'musicKind',
+  () => {
+    const op = +$('musicKind').value
+    $('musicCC').hidden = op !== 10
+    $('musicValue').hidden = op === 11
+    $('musicValue').value = op === 12 ? 1 : op === 10 ? 64 : 62
+  },
+  'change',
+)
+on('musicBreak', () => {
+  const op = +$('musicKind').value,
+    test = +$('musicValue').value,
+    id = +$('musicCC').value
+  if (
+    ![test, id].every((x) => Number.isInteger(x) && x >= 0 && x <= 127) ||
+    (op === 12 && (test < 1 || test > 16))
+  )
+    throw Error('Use MIDI values 0–127 or voice 1–16')
+  rule([0, -1, op === 10 ? id : 0, -1, op, test])
+})
+function editInput(i, e) {
+  editEvent = { index: tape.index, id: tape.blocks[tape.index].events.indexOf(e), e }
+  for (const edit of tape.branch.edits)
+    if (edit.i === tape.index && edit.data === e) editEvent.id = edit.event
+  $('eventFrame').value = e[0]
+  $('eventKey').value = e[4]
+  $('eventValue').value = e[5]
+  $('eventEditor').hidden = false
+}
+on('cancelEvent', () => {
+  $('eventEditor').hidden = true
+})
+on('forkEvent', () => {
+  const { index, id, e } = editEvent
+  if (tape.index !== index || id < 0) throw Error('Select an input in this block')
+  const data = e.slice()
+  data[0] = +$('eventFrame').value
+  data[4] = +$('eventKey').value
+  data[5] = +$('eventValue').value
+  if (![data[0], data[4], data[5]].every((x) => Number.isInteger(x) && x >= 0 && x <= 127))
+    throw Error('Use whole values from 0 to 127')
+  review()
+  move(() => {
+    tape.forkEvent(id, data)
+    tape.audio(offline)
+  })
+  $('eventEditor').hidden = true
+})
+
 let midi,
   sourceId = 0
 const ports = new Map(),
@@ -722,18 +1038,21 @@ function releasePort(id) {
   send([0, 3, id, 0, 0, 0, 0])
 }
 function midiInput(port, bytes, time) {
-  if (!node || bytes.length < 3) return
-  const [status, a, b] = bytes,
+  if (!node || !bytes.length || bytes.length !== shortLength(bytes[0])) return
+  const [status, a = 0, b = 0] = bytes,
     op = status & 240,
     ch = 1 + (status & 15)
   if (
-    (+$('channel').value && ch !== +$('channel').value) ||
+    (status < 240 && +$('channel').value && ch !== +$('channel').value) ||
     ($('port').value !== 'all' && +$('port').value !== port)
   )
     return
-  if (op === 144 && b) send(noteOn(a, b, port, ch), time)
+  if (m.inputParts.length) port = assignments.get(port) || 1
+  if (op === 144 && !b && m.inputParts.length) send([0, 7, port, ch, a, 0, status], time)
+  else if (op === 144 && b) send(noteOn(a, b, port, ch), time)
   else if (op === 128 || op === 144) send([0, 1, port, ch, a, b, 0], time)
   else if (op === 176) send(cc(a, b, port, ch), time)
+  else if (m.inputParts.length) send([0, 7, port, status < 240 ? ch : 0, a, b, status], time)
 }
 function detect() {
   const previous = $('port').value
@@ -753,6 +1072,7 @@ function detect() {
   }
   $('port').replaceChildren(...options)
   if (options.some((o) => o.value === previous)) $('port').value = previous
+  bindDevices()
   $('connect').textContent = connected.size ? 'MIDI · ' + connected.size + ' connected' : 'No MIDI devices'
 }
 on('connect', async () => {
@@ -790,12 +1110,12 @@ function off(id) {
 }
 async function down(id, key) {
   if (!m || paused || fingers.has(id)) return
-  const k = { key, port: +$('port').value || 1, ch: +$('channel').value || 1 }
+  const k = { key, port: +$('localPort').value || +$('port').value || 1, ch: +$('channel').value || 1 }
   fingers.set(id, k)
   if (!node) await start()
   if (!node || fingers.get(id) !== k) return
   k.started = performance.now()
-  if (m.parts.some((p) => p.group >= 0)) send(noteOn(key, 104, k.port, k.ch))
+  if (m.inputParts.length || m.parts.some((p) => p.group >= 0)) send(noteOn(key, 104, k.port, k.ch))
   else send(trigger(1))
   if (k.released) off(id)
 }
@@ -859,7 +1179,8 @@ on('chord', async () => {
 })
 
 const reg = (i) => ['X', 'Y', 'OUT'][i - 64] || 'R' + i
-const buf = (b) => (b < 8 ? 'B' + b : b < 16 ? 'IN' + (b - 8) : 'OUT' + (b - 16))
+const buf = (b) =>
+  b === 24 ? 'MIDI in' : b === 25 ? 'MIDI out' : b < 8 ? 'B' + b : b < 16 ? 'IN' + (b - 8) : 'OUT' + (b - 16)
 const title = ([p, b, i]) =>
   (p < 0 ? '' : m.parts[p].label + ' · ') + (b < 0 ? reg(i) : buf(b) + '[' + i + ']')
 const count = ([p, b]) =>
@@ -934,12 +1255,14 @@ function renderInspection() {
     $('rules').replaceChildren(
       ...stops.map((s) =>
         button(
-          (s[4] >= 7
-            ? (s[4] === 7 ? 'Write ' : 'Change ') + title(s)
-            : m.parts[s[0]].label +
-              ' · PC ' +
-              s[3] +
-              (s[4] ? ' if ' + reg(s[2]) + ['', '=', '≠', '<', '≤', '>', '≥'][s[4]] + s[5] : '')) + ' ×',
+          (s[4] >= 9
+            ? musicNames[s[4]] + (s[4] === 10 ? s[2] + ' ≥ ' : ' ') + (s[4] === 11 ? '' : s[5])
+            : s[4] >= 7
+              ? (s[4] === 7 ? 'Write ' : 'Change ') + title(s)
+              : m.parts[s[0]].label +
+                ' · PC ' +
+                s[3] +
+                (s[4] ? ' if ' + reg(s[2]) + ['', '=', '≠', '<', '≤', '>', '≥'][s[4]] + s[5] : '')) + ' ×',
           () => rule(s),
         ),
       ),
@@ -1044,6 +1367,7 @@ on('edit', () => {
   )
 })
 on('writer', () => {
+  review()
   const hit = tape.lastWriter(cell)
   follow = true
   render()
@@ -1053,8 +1377,10 @@ on('writer', () => {
       : hit.edit
         ? 'Edited at this position.'
         : hit.event >= 0
-          ? 'Event · ' + describe(tape.block.events[hit.event])
-          : 'Writer · ' + m.parts[hit.part].label + ' · PC ' + hit.pc,
+          ? 'Event · ' + describe(tape.eventsAt()[hit.event])
+          : hit.part < 0
+            ? 'Host write'
+            : 'Writer · ' + m.parts[hit.part].label + ' · PC ' + hit.pc,
   )
 })
 function changeWatches(list) {
@@ -1103,6 +1429,9 @@ function render() {
     if (cell[0] !== -1 && cell[0] !== m.part) cell = [m.part, -1, 0]
     selected = m.part
   }
+  $('review').hidden = !paused
+  $('review').textContent = parked ? 'Return to live' : 'Review trace'
+  for (const id of ['back', 'rewind', 'seek', 'branch', 'discard']) $(id).disabled = paused && !parked
   $('seek').max = tape.end
   $('seek').value = tape.cursor
   const status =
@@ -1129,7 +1458,7 @@ function render() {
     ...tape.branches.map((b, i) => opt(i ? 'Edit ' + String.fromCharCode(65 + i) : 'A · Original', i)),
   )
   $('branch').value = tape.selected
-  $('discard').disabled = !tape.selected
+  $('discard').disabled = !tape.selected || (paused && !parked)
   $('compare').disabled = tape.branches.length < 2
   if (!node || paused) {
     $('capacity').textContent = (tape.used / 1048576).toFixed(2) + ' / 16 MiB'
@@ -1138,12 +1467,16 @@ function render() {
     $('work').textContent = m.steps + ' ops · ' + m.rate + ' Hz'
   }
   $('eventLog').replaceChildren(
-    ...tape.block.events.map((e, i) => {
-      const label = el('span', describe(e))
+    ...tape.eventsAt().map((e, i) => {
+      const label =
+        typed() && [0, 1, 2, 7].includes(e[1])
+          ? button(describe(e), () => editInput(i, e))
+          : el('span', describe(e))
       if (i < m.f.rackPosition(3)) label.style.color = colors[1]
       return label
     }),
   )
+  midiTrace()
   $('laneList').replaceChildren(
     ...watches.map((w, i) => {
       const btn = button(title(w.cell) + ' · ' + num(m.read(w.cell)) + ' ×', () =>
@@ -1158,12 +1491,14 @@ function render() {
   if (!node || paused) drawScope()
 }
 const plotStart = (width) => (width > 520 ? 145 : 83)
+let noteMarkers = []
 function plot() {
   const canvas = $('plot'),
     d = devicePixelRatio || 1
   const width = canvas.clientWidth
   if (!width) return
-  const height = Math.max(122, 46 + 32 * watches.length)
+  const mic = typed() && tape.blocks.some((block) => block.input.length)
+  const height = Math.max(122, 46 + 32 * watches.length + (mic ? 32 : 0) + (typed() ? 52 : 0))
   canvas.style.height = height + 'px'
   canvas.width = width * d
   canvas.height = height * d
@@ -1176,7 +1511,11 @@ function plot() {
     if (!detail || detail.index !== tape.index || detail.branch !== b || detail.list !== tape.watches) {
       const view = offline
       view.restore(tape.startState)
-      const zoomed = new Tape(view, [{ ...tape.block, state: tape.startState }], watches)
+      const zoomed = new Tape(
+        view,
+        [{ ...tape.block, events: tape.eventsAt(), state: tape.startState }],
+        watches,
+      )
       zoomed.branch.edits = tape.edits.map((e) => ({ ...e, i: 0 }))
       zoomed.open(0)
       const values = Array.from({ length: BLOCK }, (_, n) => {
@@ -1238,11 +1577,18 @@ function plot() {
     -peak,
     peak,
   )
+  if (mic) {
+    const input = blocks.map((a, i) => {
+      const samples = zoom ? tape.block.input[0]?.subarray(i, i + 1) : a.input[0]
+      return samples ? [Math.min(0, ...samples), Math.max(0, ...samples)] : [0, 0]
+    })
+    lane('Mic / input', 46, 32, colors[2], input, -1, 1)
+  }
   watches.forEach((w, j) => {
     const data = blocks.map((a, i) => (b.lanes.get(i) || a.lanes)[j] ?? 0)
     lane(
       title(w.cell),
-      46 + j * 32,
+      (mic ? 78 : 46) + j * 32,
       32,
       colors[(j + 1) % colors.length],
       data.map((v) => [v, v]),
@@ -1250,6 +1596,40 @@ function plot() {
       Math.max(0.0001, ...data),
     )
   })
+  noteMarkers = []
+  if (typed()) {
+    const start = plotStart(width),
+      top = height - 22
+    g.fillStyle = colors[1]
+    g.fillText('MIDI in', 6, top - 12)
+    g.fillText('MIDI out', 6, top + 14)
+    const begin = zoom ? tape.index : 0,
+      end = zoom ? tape.index + 1 : tape.blocks.length
+    const at = (i, offset) => start + ((width - start) * (i - begin + offset / BLOCK)) / (end - begin)
+    for (let i = begin; i < end; i++) {
+      for (const [offset, type] of tape.eventsAt(i)) {
+        if (![0, 1, 2, 7].includes(type)) continue
+        g.fillStyle = type === 0 ? colors[0] : type === 1 ? colors[2] : colors[1]
+        g.fillRect(at(i, offset), top - 24, 2, 13)
+      }
+      for (const e of tape.messagesAt(i)) {
+        const x = at(i, e.frame || 0),
+          kind = e.data?.[0] >> 4
+        const on = kind === 9 && e.data[2],
+          off = kind === 8 || (kind === 9 && !on)
+        g.fillStyle = e.dropped || !e.valid ? '#ff7373' : on ? colors[0] : off ? colors[2] : colors[1]
+        if (kind === 11) {
+          const h = 1 + (16 * e.data[2]) / 127
+          g.fillRect(x, top + 18 - h, 1, h)
+        } else {
+          g.fillRect(x, top + (on ? 0 : off ? 9 : 5), 3, 8)
+          if (on || off) noteMarkers.push({ x, y: top + (on ? 4 : 13), index: i, item: e })
+        }
+      }
+    }
+    g.fillStyle = colors[1]
+    g.fillRect(start + (width - start) * cursor, top - 26, 1, 48)
+  }
   syncPlayheads()
 }
 function move(fn) {
@@ -1315,6 +1695,14 @@ on('plot', (e) => {
   const r = $('plot').getBoundingClientRect(),
     left = plotStart(r.width)
   const fraction = Math.max(0, Math.min(1, (e.clientX - r.left - left) / (r.width - left)))
+  const x = e.clientX - r.left,
+    y = e.clientY - r.top
+  const hits = noteMarkers.filter((marker) => Math.abs(x - marker.x) <= 6 && Math.abs(y - marker.y) <= 6)
+  if (hits.length) {
+    hits.sort((a, b) => Math.hypot(x - a.x, y - a.y) - Math.hypot(x - b.x, y - b.y))
+    return goToEmit(hits[0].item, hits[0].index)
+  }
+  if (paused && !parked) return
   seek(zoom ? tape.index * BLOCK + fraction * BLOCK : fraction * tape.end)
 })
 // Audition playback follows the media clock without seeking or rerendering the VM.
@@ -1536,7 +1924,11 @@ async function restoreSession(data) {
     (b === -1
       ? part >= 0 && i < 67
       : b >= 0 &&
-        (part < 0 ? b < 8 && i < check.f.globalLength(b) : b < 24 && i < check.f.partLength(part, b)))
+        (part < 0
+          ? b < 8 && i < check.f.globalLength(b)
+          : b < 24
+            ? i < check.f.partLength(part, b)
+            : (b === 24 || b === 25) && i < 4 * check.f.midiInfo(part, b - 24, -1, 2)))
   check.start([], [])
   if (
     !Array.isArray(data.initial) ||
@@ -1549,10 +1941,10 @@ async function restoreSession(data) {
     data.stops.some(
       (s) =>
         !tuple(s, 6) ||
-        !validCell(s) ||
+        (s[4] < 9 && !validCell(s)) ||
         !Number.isInteger(s[4]) ||
         s[4] < 0 ||
-        s[4] > 8 ||
+        s[4] > 13 ||
         (s[4] < 7 && s[0] < 0),
     )
   )
@@ -1560,6 +1952,8 @@ async function restoreSession(data) {
   for (const b of blocks) {
     if (b.state) check.restore(b.state)
     check.start(b.input, b.events)
+    check.f.rackDrive(-1, -1, 0, 0, 1)
+    b.midi = check.messages()
   }
   for (const w of data.watches) if (!tuple(w.cell, 3) || !validCell(w.cell)) throw Error('Invalid lane')
   if (
@@ -1575,8 +1969,12 @@ async function restoreSession(data) {
             !blocks[e.i] ||
             !Number.isInteger(e.step) ||
             e.step < 0 ||
-            !tuple(e.args, 5) ||
-            !validCell(e.args),
+            (e.event != null
+              ? !Number.isInteger(e.event) ||
+                !blocks[e.i].events[e.event] ||
+                !tuple(e.data, 7) ||
+                ![0, 1, 2, 7].includes(e.data[1])
+              : !tuple(e.args, 5) || !validCell(e.args)),
         ),
     )
   )
@@ -1683,7 +2081,21 @@ window.addEventListener('resize', () => {
 on('retry', () => location.reload())
 try {
   library = await Promise.all(
-    ['ensemble', 'modulator', 'carrier', 'track', 'keys', 'prism'].map(async (name) => ({
+    [
+      'ensemble',
+      'modulator',
+      'carrier',
+      'track',
+      'keys',
+      'prism',
+      'harmony',
+      'vocal',
+      'pulse',
+      'split',
+      'highest',
+      'clock',
+      'strum',
+    ].map(async (name) => ({
       name,
       data: await load(name + '.rack'),
       checked: name === 'ensemble',
@@ -1691,7 +2103,25 @@ try {
   )
   catalog()
   const patch = new URLSearchParams(location.search).get('patch')
-  if (['pluck', 'pair', 'ensemble', 'track', 'duet', 'fault', 'duo', 'prism'].includes(patch))
+  if (
+    [
+      'pluck',
+      'pair',
+      'ensemble',
+      'track',
+      'duet',
+      'fault',
+      'duo',
+      'prism',
+      'harmony',
+      'vocal',
+      'pulse',
+      'split',
+      'highest',
+      'clock',
+      'strum',
+    ].includes(patch)
+  )
     $('example').value = patch
   await example()
   document.querySelector('main').inert = false

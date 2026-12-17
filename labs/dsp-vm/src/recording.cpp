@@ -11,6 +11,7 @@ bool Recording::capture(unsigned n, const float *const *inputs, std::span<const 
   auto &r = debug.rack;
   if (!n || n > Frames || n > window || events.size() > Rack::MaxEvents || branches.size() > 1)
     return false;
+  audition(true);
   Block b;
   r.snapshot(b.state);
   b.frames = n;
@@ -42,6 +43,7 @@ bool Recording::capture(unsigned n, const float *const *inputs, std::span<const 
 bool Recording::seek(size_t target, int step, size_t branch) {
   if (target >= blocks.size() || branch >= branches.size())
     return false;
+  audition(false);
   const auto &edits = branches[branch];
   auto start = edits.empty() ? target : std::min(target, edits.front().block);
   auto &r = debug.rack;

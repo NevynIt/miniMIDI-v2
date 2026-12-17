@@ -1,0 +1,46 @@
+; PULSE · A free-running modulation source. Stop is just another optional input.
+@part Light - mute
+.out midi lights
+.shared pulse b2 1
+.group lamp auto midi
+.index previous auto 128
+setup:
+  make lamp, cc, 1
+  lit lamp.cc, 74
+  sel i0, pulse
+  ret
+block:
+  lkp_arr i0, 0
+  to7 lamp.value, out
+  jeq lamp.value, previous, quiet
+  emit lights, lamp
+  lit previous, lamp.value
+quiet:
+  ret
+@part Oscillator - mute
+.io 0 0
+.shared pulse b2 1
+.index phase auto 0
+.index step auto 0
+.param rate auto 0.1 14 2 hz 1 log
+block:
+  tune step, rate
+  size x
+  imul step, x
+  next out, phase, step
+  mul out, 0.48
+  add out, 0.5
+  sel i0, pulse
+  store i0, 0
+  ret
+@part Count - mute
+.in midi bus
+.group m auto midi
+.index changes auto 0
+block:
+  each m, bus, cc
+    inc changes
+    action m.value
+  end
+  ret
+@route Light.lights Count.bus

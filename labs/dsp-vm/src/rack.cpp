@@ -9,8 +9,8 @@ void Rack::publish(int g, int v, Hook hook) {
   auto &voice = inst.voices[v];
   unsigned cell = inst.base + v * 3;
   auto *dst = shared[inst.bus].data() + cell;
-  const Sample values[] = {encode(std::max(0, voice.key) / 127.), encode(voice.velocity / 127.),
-                           encode(hook == Hook::Attack ? 1 : 0)};
+  const Sample values[] = {midiLevel(std::max(0, voice.key)), midiLevel(voice.velocity),
+                           hook == Hook::Attack ? encode(1) : Sample(0)};
   for (int j = 0; j < 3; j++) {
 #ifndef DSP_CORE_ONLY
     const bool changed = dst[j] != values[j];
@@ -42,10 +42,69 @@ void Rack::publish(int g, int v, Hook hook) {
       part.pending = hook;
     }
 }
-void Rack::apply(const Event &e) {
+namespace {
+Message message(const Event &e) {
+  unsigned status = e.type == Event::Raw ? unsigned(e.value)
+                                         : (e.type == Event::On    ? 144
+                                            : e.type == Event::Off ? 128
+                                                                   : 176) +
+                                               std::max(0, e.channel - 1);
+  return {uint8_t(status),
+          uint8_t(e.a),
+          uint8_t(e.b),
+          uint8_t(midiLength(status)),
+          uint8_t(std::max(e.source, 1)),
+          uint8_t(e.frame)};
+}
+int eventType(Message m) {
+  return m.attack()        ? Event::On
+         : m.release()     ? Event::Off
+         : m.kind() == 176 ? Event::CC
+                           : Event::Raw;
+}
+} // namespace
+void Rack::handoff(int from) {
+  auto &vm = *parts[from].vm;
+  for (unsigned k = 0; k < vm.outgoing.count; k++) {
+    auto m = vm.outgoing.get(k);
+    if (!m.valid(vm.program().midiOutputs()))
+      continue;
+    for (auto &route : routes) {
+      if (route.from != from || route.port != m.port)
+        continue;
+      if (route.input) {
+        auto copy = m;
+        copy.port = route.input;
+        auto &input = parts[route.to].vm->incoming;
+        if (input.append(copy)) {
+#ifndef DSP_CORE_ONLY
+          input.origins[input.count - 1] = vm.outgoing.origins[k];
+#endif
+        }
+      } else if (eventType(m) != Event::Raw) {
+        batch.push_back({route.to, m});
+#ifndef DSP_CORE_ONLY
+        batch.back().from = from;
+        batch.back().record = k;
+#endif
+      }
+    }
+  }
+}
+void Rack::apply(const Event &e, int target, int voice) {
+  if (e.type == Event::Raw) {
+    auto m = message(e);
+    int kind = eventType(m);
+    if (kind != Event::Raw)
+      apply({e.frame, kind, e.source, m.channel(), m.data1, m.data2}, target, voice);
+    return;
+  }
   if (e.type == Event::Control || e.type == Event::CC || e.type == Event::Trigger) {
     for (size_t j = 0; j < parts.size(); j++) {
       auto &p = parts[j];
+      if (p.staged || (target >= 0 && p.group != target) ||
+          (target < 0 && e.type == Event::CC && p.group >= 0 && instruments[p.group].routed))
+        continue;
       if (p.group >= 0) {
         auto &i = instruments[p.group];
         if (e.type == Event::CC && ((i.source && e.source && i.source != e.source) ||
@@ -81,6 +140,9 @@ void Rack::apply(const Event &e) {
   }
   for (int g = 0; g < int(instruments.size()); g++) {
     auto &inst = instruments[g];
+    if ((target >= 0 && g != target) ||
+        (target < 0 && inst.routed && e.type != Event::Panic && e.type != Event::Disconnect))
+      continue;
     if (e.type != Event::Panic && ((inst.source && e.source && inst.source != e.source) ||
                                    (inst.channel && e.channel && inst.channel != e.channel)))
       continue;
@@ -95,6 +157,18 @@ void Rack::apply(const Event &e) {
       a.age = ++clock;
       publish(g, v, Hook::Release);
     };
+    if (voice && (e.type == Event::On || e.type == Event::Off)) {
+      if (voice > n)
+        continue;
+      auto &direct = voices[voice - 1];
+      if (e.type == Event::On && e.b) {
+        ++clock;
+        direct = {Voice::Key, e.a, e.b, e.source, e.channel, clock, clock};
+        publish(g, voice - 1, Hook::Attack);
+      } else
+        release(voice - 1);
+      continue;
+    }
     if (e.type == Event::On && e.b > 0 && held.size() < 128) {
       int free = -1, tail = -1, old = -1;
       for (int v = 0; v < n; v++) {
@@ -188,9 +262,13 @@ bool Rack::begin(int n, const float *const *input, std::span<const Event> list,
     return false;
   int last = -1;
   for (auto &e : list) {
-    if (e.frame < last || e.frame >= n || e.type < 0 || e.type > Event::Panic || e.source < 0 ||
-        e.source > 255 || e.channel < 0 || e.channel > 16 || e.a < 0 || e.a > 127 || e.b < 0 ||
-        e.b > 127 || !std::isfinite(e.value) || (e.type == Event::Trigger && (e.a < 1 || e.a > 3)))
+    if (e.frame < 0 || e.frame < last || e.frame >= n || e.type < 0 || e.type > Event::Raw ||
+        e.source < 0 || e.source > 255 || e.channel < 0 || e.channel > 16 || e.a < 0 || e.a > 127 ||
+        e.b < 0 || e.b > 127 || !std::isfinite(e.value) ||
+        (e.type == Event::Trigger && (e.a < 1 || e.a > 3)))
+      return false;
+    if (e.type == Event::Raw && (e.value < 128 || e.value > 255 || e.value != std::trunc(e.value) ||
+                                 !message(e).valid(255)))
       return false;
     last = e.frame;
   }
@@ -198,7 +276,10 @@ bool Rack::begin(int n, const float *const *input, std::span<const Event> list,
   frames = n;
   count = list.size();
   steps = eventIndex = frame = scan = 0;
-  phase = Setup;
+  phase = routes.empty() ? Setup : Sources;
+  producer = -1;
+  batch.clear();
+  delivery = 0;
   for (int b = 0; b < Buffers; b++)
     if (streaming[b])
       std::fill_n(shared[b].data(), n, Sample{});
@@ -220,6 +301,29 @@ bool Rack::begin(int n, const float *const *input, std::span<const Event> list,
     p.started = false;
     p.pending = Hook::Count;
     vm.prepare(n);
+    auto &inputList = vm.incoming;
+    inputList.clear();
+    if (!p.disabled && (vm.p.midiInputs() || p.staged)) {
+      for (auto &e : list) {
+        if (p.staged && e.type == Event::Control && p.definition == e.a && e.b < RegCount)
+          vm.control(e.b, e.value);
+        if (e.type != Event::On && e.type != Event::Off && e.type != Event::CC &&
+            e.type != Event::Raw)
+          continue;
+        auto m = message(e);
+        if (m.port > vm.p.midiInputs() || (p.connected & (1u << m.port)))
+          continue;
+        if (p.staged && m.kind() == 176)
+          vm.midi(m.data1, m.data2);
+        if (inputList.append(m)) {
+#ifndef DSP_CORE_ONLY
+          auto &origin = inputList.origins[inputList.count - 1];
+          origin = {};
+          origin.input = int(&e - list.data());
+#endif
+        }
+      }
+    }
     for (int c = 0; c < vm.p.inputs; c++)
       copyInput(c, vm.mem[Input + c].data());
   }
@@ -236,7 +340,7 @@ bool Rack::runChains() {
   unsigned n = 0;
   auto length = unsigned(frames - frame);
   for (auto &p : parts) {
-    if (p.disabled || p.asleep)
+    if (p.staged || p.disabled || p.asleep)
       continue;
     auto &v = *p.vm;
     if (v.finished)
@@ -247,17 +351,17 @@ bool Rack::runChains() {
       return false;
     lanes[n++] = &v;
   }
-  for (int i = frame; i < frames; ++i) {
-    for (unsigned j = 0; j < n; ++j) {
-      auto &chain = lanes[j]->chain;
-      Sample x = 0;
-      for (unsigned k = 0; k < chain.count; ++k)
-        x = chain.calls[k].run(x,chain.calls[k].base);
-      chain.output[i] = x;
-    }
-  }
+  // No events, shared access or branching remain. Finish each private
+  // voice in declaration order, keeping the call list local to this loop.
   for (unsigned j = 0; j < n; ++j) {
     auto &vm = *lanes[j];
+    const auto &chain = vm.chain;
+    for (int i = frame; i < frames; ++i) {
+      Sample x = chain.calls[0].run(0, chain.calls[0].base);
+      for (unsigned k = 1; k < chain.count; ++k)
+        x = chain.calls[k].run(x, chain.calls[k].base);
+      chain.output[i] = x;
+    }
     vm.invoke(Hook::Sample,frames-1);
     vm.s.r[X] = toWord(vm.chain.output[frames-1]);
     vm.t.pc = -1;
@@ -274,6 +378,27 @@ bool Rack::runChains() {
 void Rack::schedule([[maybe_unused]] bool live) {
   current = -1;
   while (phase != End) {
+    if (phase == Sources) {
+      if (producer >= 0 && !parts[producer].disabled)
+        handoff(producer);
+      while (++producer < int(parts.size())) {
+        auto &part = parts[producer];
+        if (!part.staged || part.disabled)
+          continue;
+        auto &vm = *part.vm;
+        vm.startPrepared(Hook::Count);
+#ifndef DSP_CORE_ONLY
+        vm.stepBase = steps;
+#endif
+        if (vm.running()) {
+          current = producer;
+          frame = vm.trace().frame;
+          return;
+        }
+      }
+      frame = 0;
+      phase = Setup;
+    }
     if (phase == Events) {
 #ifndef DSP_CORE_ONLY
       if (frame > 0 && frame == until && std::none_of(parts.begin(), parts.end(), [](auto &p) {
@@ -281,7 +406,12 @@ void Rack::schedule([[maybe_unused]] bool live) {
           }))
         return;
 #endif
-      if (eventIndex < count && events[eventIndex].frame == frame) {
+      if (delivery < batch.size()) {
+        auto &d = batch[delivery++];
+        auto &m = d.message;
+        apply({0, eventType(m), m.port, m.channel(), m.data1, m.data2}, d.group, m.voice);
+        phase = Hooks;
+      } else if (eventIndex < count && events[eventIndex].frame == frame) {
         apply(events[eventIndex++]);
         phase = Hooks;
       } else
@@ -292,7 +422,7 @@ void Rack::schedule([[maybe_unused]] bool live) {
       int j = scan++;
       auto &p = parts[j];
       auto &vm = *p.vm;
-      if (p.disabled)
+      if (p.staged || p.disabled)
         continue;
       Hook h = Hook::Count;
       if (phase == Setup && vm.s.fresh) {
@@ -320,6 +450,9 @@ void Rack::schedule([[maybe_unused]] bool live) {
       if (h == Hook::Count)
         continue;
       vm.invoke(h, frame);
+#ifndef DSP_CORE_ONLY
+      vm.stepBase = steps - vm.t.steps;
+#endif
       if (vm.running()) {
         current = j;
         return;
@@ -384,6 +517,8 @@ bool Rack::step(bool debug) {
   auto &vm = *p.vm;
   if (vm.running()) {
     vm.step();
+    if (p.staged)
+      frame = vm.trace().frame;
     ++steps;
   }
   if (vm.trace().fault != Fault::None) {
@@ -404,7 +539,7 @@ bool Rack::run(bool debug) {
     auto &p = parts[current];
     unsigned before = p.vm->trace().steps;
     while (p.vm->running())
-      p.vm->step();
+      p.vm->execute(false);
     steps += p.vm->trace().steps - before;
     if (p.vm->trace().fault != Fault::None) {
       if (debug)

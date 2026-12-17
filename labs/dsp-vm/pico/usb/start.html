@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>miniMIDI · Harmony</title>
+<style>
+body{background:#101518;color:#e4ecec;font:17px/1.6 system-ui;margin:9vh auto;max-width:39em;padding:1em}
+b,small{color:#86eac7}h1{font-size:clamp(2rem,7vw,3.8rem);line-height:1.04}
+button{color:inherit;background:#253034;border:1px solid #49595b;padding:1em;border-radius:8px;font:inherit;touch-action:none}
+button:active{background:#266854}input{accent-color:#86eac7;width:55%}section{display:flex;gap:.45em;flex-wrap:wrap}
+output{display:block;color:#ffca80;min-height:2em}p{color:#b4c1c3}
+</style>
+<small>miniMIDI · DSP Lab / USB</small>
+<h1>One key.<br>Three <b>chimes.</b></h1>
+<p>Harmony is running on your board. Monitor <b>miniMIDI Harmony</b> as a stereo USB input in your audio app at 48 kHz. Send C4 to its MIDI port and record D4, F♯4 and A4. Keep MIDI thru off to avoid feedback.</p>
+<p>Or try this keyboard in a browser with Web MIDI. Hold C, add G and listen for a continuous A. Sweep CC1 to change just the third.</p>
+<button id="connect">Connect Harmony</button>
+<output id="result">Waiting for the USB MIDI port</output>
+<section id="keys"></section>
+<p>Major <input type="range" min="0" max="127" value="0" id="mode" aria-label="Chord mode"> Minor</p>
+<script>
+let port
+const active=new Set()
+connect.onclick=async()=>{
+ try {
+  const midi=await navigator.requestMIDIAccess()
+  const match=p=>/harmony/i.test(p.name)
+  port=[...midi.outputs.values()].find(match)
+  if(!port)throw Error('Choose the Harmony MIDI port in your music app.')
+  result.textContent='Connected · hold a key'
+  for(const p of midi.inputs.values())if(match(p))p.onmidimessage=e=>{
+    result.textContent='Returned MIDI · '+[...e.data].map(x=>x.toString(16).padStart(2,'0')).join(' ')
+  }
+ }catch(e){result.textContent=e.message}
+}
+function release(k){if(active.delete(k))port.send([128,k,0])}
+for(const [i,n] of ['C','D','E','F','G','A','B'].entries()){
+ const key=document.createElement('button'),k=60+[0,2,4,5,7,9,11][i]
+ key.textContent=n
+ key.onpointerdown=e=>{if(port&&!active.has(k)){key.setPointerCapture(e.pointerId);active.add(k);port.send([144,k,96])}}
+ key.onlostpointercapture=()=>release(k)
+ keys.append(key)
+}
+mode.oninput=()=>port?.send([176,1,+mode.value])
+onblur=onpagehide=()=>active.forEach(release)
+</script></html>

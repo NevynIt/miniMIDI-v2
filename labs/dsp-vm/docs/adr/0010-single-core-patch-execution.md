@@ -2,7 +2,7 @@
 
 A complex patch runs as one unit. Its instances share an audio clock and run on one core in manifest declaration order. Each instance keeps its [own register bank](0007-patch-register-bank.md) and private scratch buffers. The [installer](0019-link-named-buffers-at-installation.md) resolves shared names once. Each active VM uses a local numbered slot to access the corresponding cells.
 
-Group controls by instance. A MIDI CC reaches every matching binding, even when two instances assign different meanings to the same register number.
+Group controls by instance. A MIDI CC reaches every matching binding [on the path the author chooses](0027-let-instruments-interpret-their-inputs.md), even when two instances assign different meanings to the same register number.
 
 Later instructions see earlier writes in the same cycle. Multiple patches can deliberately accumulate, replace or process values in place. Warn about likely accidental overwrites during compilation or in host tools only, keeping warning logic out of Pico builds.
 

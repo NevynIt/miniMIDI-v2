@@ -20,10 +20,14 @@ The web workbench should edit programs, inspect/disassemble them, step and run e
 
 Test supported instructions and representative programs, malformed inputs and execution limits; compare results and performance with native equivalents where useful. Explain the instruction model, recovered code, changes and Pico-facing runtime requirements. The deliverable is a usable programmable DSP experiment, not just an interpreter skeleton.
 
-## Extension under review
+## Agreed MIDI and mixed program experiment
 
-Start with the existing audio assembler, runtime and debugger. Compare native and VM execution for a MIDI-only harmonizer, a sink with no signal outputs and a mixed voice-to-bass program. Measure event order, audio fidelity, latency, peak memory and idle work. Use the [independent tests](SCOPE.md#independent-experiment) to guide implementation choices. These capabilities are planned work.
+Start with the existing audio assembler, runtime and debugger. Compare native and VM execution for a MIDI-only harmonizer, a sink with no signal outputs and a mixed voice-to-bass program. Measure event order, audio fidelity, latency, peak memory and idle work. Use the [independent tests](SCOPE.md#independent-experiment) to guide implementation choices. The [implementation and measurements](docs/midi.md) cover the portable runtime, Studio and the two board builds.
+
+Demonstrate [one key playing a chord](SCOPE.md#one-key-two-results) in Studio and on both Pico targets. Run the harmonizer in assembly. The board returns the generated notes over USB MIDI and plays the same notes through a local instrument over USB audio. Studio can use real and simulated devices and inspect the program's input and output.
+
+The receiving synth applies a [batch of generated notes](docs/adr/0028-use-the-device-buffer-map-for-midi.md#finish-the-list-before-handing-it-over) before its first sample of the tick. Let [Harmony](SCOPE.md#two-keys-one-shared-note) decide when to release a shared pitch and [Vocal Bass](SCOPE.md#play-the-bass-with-your-voice) decide how long a short trigger should sound. Both decisions belong in the assembly examples.
 
 ## Independence
 
-Develop and run the complete VM with ordinary in-memory sample blocks and local legacy DSP helpers, on PC/WASM. USB streaming, final shared audio buffers and multi-Pico TDM transport are separate experiments, not dependencies. Keep a portable processing API suitable for later integration. Build both [Pico demo UF2s](../AGENTS.md#two-ready-to-flash-demos) offline. Physical benchmarking is optional and requires an authorized bench session.
+Develop and run the complete VM on PC/WASM with in-memory sample blocks, ordered MIDI records and local legacy DSP helpers. Keep USB integration in the board demo adapter. The portable engine can run independently of USB streaming, the final shared audio buffers and multi-Pico TDM transport. Build both [Pico demo UF2s](../AGENTS.md#two-ready-to-flash-demos) offline. Physical benchmarking is optional and requires an authorized bench session.

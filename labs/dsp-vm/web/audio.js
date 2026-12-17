@@ -39,6 +39,19 @@ export function generate(kind, rate) {
       const t = i / rate,
         beat = t % 0.5
       if (kind === 'tone') return 0.45 * Math.sin(2 * Math.PI * 220 * t)
+      if (kind === 'voice') {
+        const x = t % 1
+        const a = x < 0.5 ? 0.38 : 0.86,
+          u = (x % 0.5) - 0.07
+        if (u < 0 || u >= 0.23) return 0
+        const phi = 2 * Math.PI * (142 * u - 31 * u * u)
+        return (
+          a *
+          Math.min(1, u * 120) *
+          (1 - u / 0.23) *
+          (0.56 * Math.sin(phi) + 0.25 * Math.sin(3 * phi) + 0.19 * Math.sin(6 * phi))
+        )
+      }
       if (kind !== 'demo') return 0
       const kick =
         0.64 * Math.sin(2 * Math.PI * (60 * beat + 3 * (1 - Math.exp(-beat * 60)))) * Math.exp(-beat * 12)
