@@ -51,15 +51,31 @@ A named performance control whose value can affect several parameters, each over
 
 The shared musical position, tempo and running state that synchronized parts follow.
 
+**MIDI clock**
+
+A stream of timing pulses that a **transport** can follow. An individual pulse carries no beat number or song position.
+
+**Freewheeling**
+
+Continuing a running **transport** at its last steady tempo after the external **MIDI clock** disappears. The two devices can drift apart.
+
+**This is one**
+
+A player's cue that the current moment is beat one of a new bar on the shared **transport**. A **track** marked Continue keeps its place.
+
 **Performance preset**
 
 A selection of routes, musical parts and sounds recalled together. Each part can be changed independently.
 
 ### Recording and arranging
 
+**Handoff**
+
+The point at which a destination accepts a **musical event** from the sequencer. The sound can reach the listener later.
+
 **Track**
 
-An independently controllable part of a performance, such as bass or percussion.
+An independently controllable part of a performance, such as bass or percussion, with at most one active **pattern** at a time.
 _Avoid_ using this term alone for an audio track when both meanings are possible.
 
 **Arpeggiator**
@@ -73,7 +89,7 @@ _Avoid_ calling a repeat of recorded sound a **note echo**.
 
 **Spill**
 
-The continuation of **note echoes** from a hit already played and of sounding tails after their source stops.
+The continuation of **note echoes** from a hit already played and of sounding tails after normal Stop. The echoes travel through whichever connections are available when sent.
 
 **Take**
 
@@ -81,19 +97,39 @@ One pass of recorded notes, control changes or sound.
 
 **Overdub**
 
-A new **take** added while earlier material plays.
+A continuous recording added while earlier material plays. One overdub can span several **loop passes**. The player can mute a pass or undo the entire overdub.
 
 **Loop**
 
 A repeating span of musical events or sound. Its duration may follow the **transport** or run independently.
 
+**Loop pass**
+
+One trip through a **loop** from its start to the next repeat. Muting a recorded pass silences what the player added during that trip on subsequent repeats.
+
+**Retrospective capture**
+
+Keeping a phrase that reached the **recording port** before the player asked to save it. The phrase can become a new **pattern** or an **overdub** on a playing pattern.
+
+**Unmatched attack**
+
+A recorded note start with no corresponding release in the complete performance being examined. A note that ends on the next **loop pass** has a release.
+
 **Pattern**
 
-An editable phrase of timed notes and controls on a **track**. The same phrase can come from a live **take** or step editing.
+An editable phrase of timed notes and controls on a **track**. It can contain a live **take**, multiple **overdubs** and step edits.
+
+**Pattern launch**
+
+The moment a **pattern** starts playing on a **track**. A launch can be requested in advance.
+
+**Pattern chain**
+
+A repeating sequence of **patterns** on one **track**. Each pattern plays for its full length before the next begins.
 
 **Scene**
 
-A coordinated selection of **patterns** or **loops** across **tracks**.
+A coordinated choice of what to launch, leave running or stop across **tracks**. Several scenes can use the same **pattern**.
 
 **Capture point**
 
