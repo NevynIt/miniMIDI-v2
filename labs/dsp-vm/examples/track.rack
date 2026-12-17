@@ -1,0 +1,21 @@
+@track b0 in0
+@track b1 out0
+@track b1 out1
+@part Paint - mute
+.stream dry b0
+.stream wet b1
+.table taper b5 0 0.05 0.3 0.7 1
+.param level r12 0 1 0.6 gain 74 b5
+block:
+  copy wet, dry
+  gain wet, level
+  ret
+@part Filter - mute
+.stream wet b1
+.param cutoff r12 100 18000 1400 hz 71 log
+.reserve history r1 4
+.reserve coefficients r20 5
+postblock:
+  coeff coefficients, cutoff, 0.7
+  biquad wet, history, coefficients
+  ret

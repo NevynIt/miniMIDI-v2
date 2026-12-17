@@ -2,6 +2,8 @@
 
 **Goal:** complete Jill's musical sequencing and looping-control ideas, reusing the older engine and extending the later scheduling work into a usable standalone C++ module. Follow [shared guidance](../AGENTS.md).
 
+For the design discussion, see the [shared orchestration goals](../ORCHESTRATION.md) and [proposed sequencer experiment](SCOPE.md).
+
 ## Original work
 
 Read [src v0/sequencer.cpp](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src%20v0/sequencer.cpp), its related types and [src v0/miniMIDI.md](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src%20v0/miniMIDI.md). Compare [mod_Sequencer.cpp](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/mod_Sequencer.cpp) and its header: the later callback queue is only part of the musical experiment.

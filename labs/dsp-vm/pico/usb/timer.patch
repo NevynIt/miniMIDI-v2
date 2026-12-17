@@ -1,0 +1,14 @@
+--- a/firmware/device.cpp
++++ b/firmware/device.cpp
+@@ -63,9 +63,9 @@
+ }
+ void setup_alarm(int id) {
+     hardware_alarm_claim(id);
+-    irq_set_exclusive_handler(TIMER_IRQ_0 + id, id ? wake1 : wake0);
++    irq_set_exclusive_handler(hardware_alarm_get_irq_num(id), id ? wake1 : wake0);
+     hw_set_bits(&timer_hw->inte, 1u << id);
+-    irq_set_enabled(TIMER_IRQ_0 + id, true);
++    irq_set_enabled(hardware_alarm_get_irq_num(id), true);
+     systick_hw->rvr = 0xffffff;
+     systick_hw->cvr = 0;
+     systick_hw->csr = 5;

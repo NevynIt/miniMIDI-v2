@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f6f1" />
+    <title>miniMIDI · USB lab</title>
+    <link rel="icon" href="data:," />
+    <link href="style.css" rel="stylesheet" />
+    <script defer src="model.js"></script>
+    <script defer src="app.js"></script>
+    <script defer src="studio.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="shell mast">
+        <a class="brand" href="/minimidi" aria-label="miniMIDI index">
+          <svg
+            width="35"
+            height="30"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="4"
+            stroke-linecap="round"
+            viewBox="0 0 35 30"
+            aria-hidden="true"
+          >
+            <path d="M3 13v10m7-16v13m7-6v10m7-19v14m7-8v11" /></svg
+          >miniMIDI <small>USB lab</small>
+        </a>
+        <nav aria-label="Workspace">
+          <button data-page="designer" aria-pressed="true">Profile</button
+          ><button data-page="bench">Live bench</button><button data-page="results">Results</button>
+        </nav>
+        <button class="connect" id="connect"><i></i><span>Connect Pico</span></button>
+      </div>
+    </header>
+    <main class="shell">
+      <div class="notice" role="alert" id="error" hidden></div>
+      <section id="designer">
+        <div class="intro">
+          <div>
+            <p class="eyebrow">01 / Designer</p>
+            <h1>USB profile</h1>
+          </div>
+          <div class="actions">
+            <input id="file" type="file" accept=".json,application/json" hidden />
+            <button id="open" class="text">Open JSON</button>
+            <button id="save">Save JSON</button
+            ><button class="primary" id="export" disabled>Export header <span>↓</span></button>
+          </div>
+        </div>
+        <div class="columns">
+          <div class="instrument">
+            <div class="between">
+              <div>
+                <p class="eyebrow">Signal path</p>
+                <h2 id="boardname">miniMIDI USB Lab</h2>
+              </div>
+              <b class="chip" id="validity">Loading</b>
+            </div>
+            <div id="map" aria-label="USB routing diagram"></div>
+            <div class="budget">
+              <div>
+                <div class="between">
+                  <span>Periodic USB time</span><strong id="usb-number"></strong>
+                </div>
+                <div class="track"><i id="usb-bar"></i></div>
+              </div>
+              <div>
+                <div class="between"><span>USB DPRAM</span><strong id="ram-number"></strong></div>
+                <div class="track"><i id="ram-bar"></i></div>
+              </div>
+            </div>
+            <p id="validation" aria-live="polite"></p>
+          </div>
+          <div class="settings panel">
+            <div class="between">
+              <h2>Configuration</h2>
+              <button class="text" id="reset">Reset</button>
+            </div>
+            <label>Product name<input id="name" maxlength="31" autocomplete="off" /></label>
+            <div>
+              <p class="label">Playback × capture</p>
+              <div class="segments" role="group" aria-label="Channel count">
+                <button data-ch="2">2 × 2</button><button data-ch="4" aria-pressed="true">4 × 4</button
+                ><button data-ch="6">6 × 6</button>
+              </div>
+              <p class="hint" id="pairs"></p>
+            </div>
+            <div>
+              <p class="label">MIDI ports · In + out</p>
+              <div class="segments" role="group" aria-label="MIDI port count" id="port-count">
+                <button data-ports="1">1</button><button data-ports="2">2</button
+                ><button data-ports="3">3</button><button data-ports="4">4</button
+                ><button data-ports="5">5</button><button data-ports="6">6</button>
+              </div>
+              <div class="fields" id="cables"></div>
+            </div>
+            <div class="details"><span>CDC diagnostics</span><span>Read-only MSC</span></div>
+          </div>
+        </div>
+        <section class="panel inspect">
+          <div class="between">
+            <h2>Descriptor inspector</h2>
+            <div class="segments" role="group" aria-label="Inspector view">
+              <button data-format="eps" aria-pressed="true">Endpoints</button
+              ><button data-format="hex">Raw bytes</button>
+            </div>
+          </div>
+          <p class="hint" id="compare">Offline design · C++ / WebAssembly</p>
+          <div id="eps" class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Function</th>
+                  <th>Interface</th>
+                  <th>Address</th>
+                  <th>Type</th>
+                  <th>Max packet</th>
+                </tr>
+              </thead>
+              <tbody id="eplist"></tbody>
+            </table>
+          </div>
+          <pre id="hex" hidden></pre>
+        </section>
+        <section class="panel inspect between">
+          <div>
+            <p class="eyebrow">DSP-VM / Test on hardware</p>
+            <h2>MIDI + audio in → Pico → WAV out</h2>
+            <p class="hint">
+              Use your saved JSON when building the kit. Flash the Pico to apply changes.
+            </p>
+          </div>
+          <div class="actions">
+            <a class="button" href="/six.uf2" download="miniMIDI-rp2040-six.uf2">6-port studio ↓</a>
+            <a class="button primary" href="/dsp-vm-pico.zip" download>DSP-VM kit ↓</a>
+          </div>
+        </section>
+      </section>
+      <section id="bench" hidden>
+        <div class="intro">
+          <div>
+            <p class="eyebrow">02 / Hardware</p>
+            <h1>Live bench</h1>
+          </div>
+          <button id="quiet" class="primary" disabled>Stop signals ■</button>
+        </div>
+        <div id="offline" class="panel">
+          <h2>Connect a Pico running the lab firmware</h2>
+          <p>
+            Use the Linux bench to measure audio, echo MIDI and watch both cores. Connect only when you
+            have exclusive bench access.
+          </p>
+          <div class="actions">
+            <button class="primary" id="join">Connect Pico</button
+            ><button data-go="results">View saved results</button>
+          </div>
+        </div>
+        <div id="online" hidden>
+          <section class="panel studio" id="studio" hidden>
+            <div class="between">
+              <div>
+                <p class="eyebrow">DSP-VM / On the Pico</p>
+                <h2>Six-voice Keys</h2>
+              </div>
+              <div class="actions">
+                <select id="return" aria-label="Listen to USB capture">
+                  <option value="mix">Keys + effects</option>
+                  <option value="0">Keys · 1–2</option>
+                  <option value="2">Effects · 3</option>
+                  <option value="3">Dry · 4</option>
+                </select>
+                <button class="primary" id="listen">Start &amp; listen</button>
+              </div>
+            </div>
+            <div class="routing">
+              <div>
+                <label class="switch">Keys<input type="checkbox" id="synth" /></label>
+                <select id="cable" aria-label="Instrument MIDI cable"></select
+                ><span>→ Capture 1–2</span>
+              </div>
+              <div>
+                <span>Playback 3 →</span>
+                <label class="switch">Robot voice<input type="checkbox" id="robot" /></label>
+                <label class="switch">Reverb<input type="checkbox" id="reverb" /></label>
+                <span>→ Capture 3 · Dry 4</span>
+              </div>
+            </div>
+            <div class="piano" id="piano" role="group" aria-label="Play notes over USB MIDI"></div>
+            <div id="instant" class="loads"></div>
+            <div class="between">
+              <div class="actions">
+                <button id="chord">Hold six notes</button>
+                <button id="phrase">Play voice sample ▶</button>
+              </div>
+              <div id="voices" class="number"></div>
+            </div>
+            <p class="hint" id="listen-hint"></p>
+          </section>
+          <section class="panel studio between" id="engine" hidden>
+            <div>
+              <p class="eyebrow">DSP-VM / External engine</p>
+              <h2 id="engine-status"></h2>
+              <p class="hint">
+                Use your DAW for MIDI and audio. Disconnect before running the kit tests.
+              </p>
+            </div>
+            <button id="arm" class="primary">Start engine</button>
+          </section>
+          <p class="notice" id="older" hidden>
+            Live instruments require the 4 × 4 <a href="/studio.uf2" download>studio firmware</a>.
+          </p>
+          <div class="columns">
+            <div class="instrument telemetry">
+              <div class="between">
+                <div>
+                  <p class="eyebrow" id="identity">USB</p>
+                  <h2 id="physical"></h2>
+                </div>
+                <b class="chip">Live</b>
+              </div>
+              <p class="hint" id="activity"></p>
+              <div id="cores"></div>
+              <p class="hint">
+                Since last clear, including stream stops · Peak windows of 1 ms (USB) and 1.33 ms (audio)
+              </p>
+              <div class="metrics" id="live-stats"></div>
+              <div class="between">
+                <span id="feedback"></span><button class="text" id="clear">Clear counters</button>
+              </div>
+            </div>
+            <div class="panel settings">
+              <h2>Signal generator</h2>
+              <div id="signals"></div>
+              <p class="hint">
+                A tone replaces loopback on its channel. Set a pitch between 20 Hz and 20 kHz.
+              </p>
+              <div class="toggles">
+                <label class="switch">Audio loopback<input id="loop" type="checkbox" /></label
+                ><label class="switch">MIDI echo<input id="echo" type="checkbox" /></label>
+              </div>
+              <button id="record">Record 2 seconds</button>
+              <p class="hint">Captures the current signal. Stop other audio apps first.</p>
+            </div>
+          </div>
+          <div id="recording" class="panel" hidden>
+            <div class="between">
+              <h2>Recorded channels</h2>
+              <a href="/capture.wav" download="miniMIDI.wav">Save WAV ↓</a>
+            </div>
+            <div id="waves"></div>
+          </div>
+          <div class="panel runner">
+            <div>
+              <h2>Round-trip test</h2>
+              <p class="hint">
+                5 seconds of 48 kHz duplex audio and MIDI on all connected ports. Starts and ends with
+                signals off.
+              </p>
+            </div>
+            <div class="actions">
+              <label
+                >Queue depth<select id="depth">
+                  <option value="2">2 ms</option>
+                  <option value="3" selected>3 ms</option>
+                  <option value="4">4 ms</option>
+                  <option value="8">8 ms</option>
+                </select></label
+              >
+              <label class="switch">900 µs DSP load<input type="checkbox" id="dsp" /></label
+              ><button id="run" class="primary">Run test ▶</button>
+            </div>
+            <div id="last" aria-live="polite"></div>
+          </div>
+          <div class="panel inspect">
+            <h2>RawMIDI traffic</h2>
+            <div id="ports"></div>
+          </div>
+        </div>
+      </section>
+      <section id="results" hidden>
+        <div class="intro">
+          <div>
+            <p class="eyebrow">03 / Recorded on Linux</p>
+            <h1>Bench results</h1>
+          </div>
+          <div class="actions">
+            <a class="button" href="/studio.json" download>Studio data ↓</a>
+            <a class="button primary" href="/studio.uf2" download="miniMIDI-rp2040-studio.uf2"
+              >Studio firmware ↓</a
+            >
+          </div>
+        </div>
+        <div id="studio-results" hidden></div>
+        <div id="evidence">No saved measurements yet.</div>
+      </section>
+      <footer><span>miniMIDI · USB device lab</span><span>RP2040 / Full speed</span></footer>
+    </main>
+  </body>
+</html>

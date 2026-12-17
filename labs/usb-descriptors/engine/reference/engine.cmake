@@ -1,0 +1,1 @@
+pico_set_binary_type(mm_usb copy_to_ram)

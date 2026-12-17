@@ -1,0 +1,46 @@
+@instrument Keys 2 b3 0 oldest 1 0
+@part Sine Keys mix
+.shared notes b3 48             ; Read the same B3 that Keys writes. Room for up to 16 triples.
+.index phase r0 0               ; Each voice keeps its own oscillator position in R0.
+.index step r1 0                ; Each voice has its own pitch increment too.
+.index cell r2 0                ; The cursor will move from note to velocity to gate.
+.state velocity r3 0            ; Keep velocity here after OUT is reused for the gate.
+.state level r4 0               ; ADSR writes the current amplitude here.
+.index stage r5 0               ; 0 idle, 1 attack, 2 decay, 3 sustain, 4 release.
+.index elapsed r6 0             ; The number of samples elapsed in this envelope segment.
+.state startlevel r7 0          ; Remember where this segment began, including on retrigger.
+.param rise r12 0.001 1 0.02 s 73 log ; Attack takes 20 ms by default. CC73 changes it.
+.param fall r13 0.001 1 0.06 s 75 log ; Decay takes 60 ms from the peak to the sustain level.
+.param hold r14 0 1 0.6 ratio 70 ; Sustain is a level. Hold at 60 percent while the gate is high.
+.param tail r15 0.01 2 0.2 s 72 log ; Release fades from the current level to zero in 200 ms.
+
+setup:                          ; Prepare the selector even if always is enabled before any note.
+  sel i0, notes                 ; I0 now selects the entire B3 buffer for this VM.
+  slot cell                     ; SLOT writes the first index for this voice, either 0 or 3.
+  iadd cell, 2                  ; Point at the gate until an attack moves the cursor.
+  ret                           ; Leave I0 selected. It persists across hooks.
+
+attack:                         ; The instrument has already published note, velocity and gate.
+  slot cell                     ; Return to the first cell on every new assignment.
+  lkp_arr i0, cell              ; OUT receives note number divided by 127.
+  note step, out                ; Convert that normalized key to a phase increment.
+  inc cell                      ; Advance to the velocity cell.
+  lkp_arr i0, cell              ; OUT now holds velocity divided by 127.
+  mov velocity, out             ; Save it in R3 before OUT is cleared at the next hook.
+  inc cell                      ; Park R2 on the gate, cell 2 or 5.
+  lit stage, 0                  ; Restart the envelope even if the previous gate was still high.
+  ret                           ; The next sample uses this pitch and velocity.
+
+sample:                         ; Read the gate every frame so Note Off can start the release.
+  lkp_arr i0, cell              ; A held gate is high. A release writes zero.
+  adsr level, out, rise         ; Update R4 through R7 using the gate and parameters R12 through R15.
+  jz stage, sleep               ; Jump to sleep only after ADSR reports stage zero.
+  next x, phase, step           ; Generate one sine sample at this voice’s pitch.
+  mul x, velocity               ; Scale by how hard the key was struck.
+  mul x, level                  ; Apply the envelope to both the held note and the release tail.
+  mul x, 0.2                    ; Leave mixing headroom for the other voice.
+  write 0, x                    ; Feed the part’s mono output to the rack mixer.
+  ret                           ; End the sounding path before the sleep label.
+sleep:                          ; This ordinary label is the target of JZ.
+  done                          ; Tell the scheduler this part can sleep after the frame.
+  ret                           ; End the hook. DONE alone does not return.

@@ -1,0 +1,38 @@
+JOBS ?= 6
+EMS ?= /opt/emsdk/upstream/emscripten
+PLAYWRIGHT_PYTHON ?= /opt/browser-venv/bin/python
+export PATH := $(PATH):$(EMS)
+.PHONY: all native test web check clean sanitize serve bench pico baseline
+all: native web
+native:
+	cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+	cmake --build build -j $(JOBS)
+baseline:
+	cmake -S . -B build-off -G Ninja -DCMAKE_BUILD_TYPE=Release -DMM_LUA=OFF
+	cmake --build build-off -j $(JOBS)
+test: native
+	ctest --test-dir build --output-on-failure
+	python3 tests/ports.py
+web:
+	emcmake cmake -S . -B build-web -G Ninja -DCMAKE_BUILD_TYPE=Release
+	cmake --build build-web -j $(JOBS)
+	python3 tools/web.py
+serve: web
+	python3 -m http.server 8108 --directory dist
+check: test web
+	node tests/parity.cjs
+	python3 tests/golden.py
+	$(PLAYWRIGHT_PYTHON) tests/browser.py
+sanitize:
+	cmake -S . -B build-san -G Ninja -DCMAKE_BUILD_TYPE=Debug -DMM_SAN=ON
+	cmake --build build-san -j $(JOBS)
+	build-san/tests
+bench: native baseline
+	build/benchmark
+	python3 tools/measure.py
+	build-off/cadence
+	build/cadence
+pico:
+	bash tools/pico.sh
+clean:
+	rm -rf build build-web build-off build-san build-pico build-pico-off dist

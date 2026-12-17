@@ -1,0 +1,248 @@
+#include "dsp/rack.hpp"
+#include <cctype>
+#include <set>
+#include <sstream>
+
+namespace dsp {
+namespace {
+using Bytes = std::vector<uint8_t>;
+void push(Bytes &b, uint32_t n) {
+  for (int j = 0; j < 4; j++)
+    b.push_back(uint8_t(n >> (8 * j)));
+}
+bool pop(std::span<const uint8_t> &in, std::span<const uint8_t> &field) {
+  if (in.size() < 4)
+    return false;
+  unsigned n = 0;
+  for (int j = 0; j < 4; j++)
+    n |= unsigned(in[j]) << (8 * j);
+  in = in.subspan(4);
+  if (n > in.size())
+    return false;
+  field = in.first(n);
+  in = in.subspan(n);
+  return true;
+}
+bool nameOK(const std::string &name) {
+  return !name.empty() && name.size() <= 40 &&
+         std::all_of(name.begin(), name.end(),
+                     [](unsigned char c) { return std::isalnum(c) || c == '_' || c == '-'; }) &&
+         name != "-";
+}
+unsigned hash(std::span<const uint8_t> v) {
+  uint32_t h = 2166136261u;
+  for (auto b : v)
+    h = (h ^ b) * 16777619u;
+  return h;
+}
+} // namespace
+bool Rack::bind(int b, unsigned size, bool stream) {
+  if (b < 0 || b >= Buffers || size > MaxSamples)
+    return false;
+  auto &v = shared[b];
+  if (v.empty())
+    streaming[b] = stream;
+  if (streaming[b] != stream)
+    return false;
+  if (v.size() < size) {
+    v.resize(size);
+    for (auto &part : parts)
+      if (part.vm->p.buffers[b].storage != Buffer::Private)
+        part.vm->external[b] = v.data();
+  }
+  return true;
+}
+bool Rack::add(std::string_view source) { return parse(source, {}, false); }
+bool Rack::loadPackage(std::span<const uint8_t> in) {
+  auto bad = [&]() {
+    error = "Invalid DVR1 package or checksum";
+    return false;
+  };
+  if (in.size() < 12 || in.size() > MaxFile ||
+      std::string_view((const char *)in.data(), 4) != "DVR1")
+    return bad();
+  auto h = hash(in.first(in.size() - 4));
+  for (int i = 0; i < 4; i++)
+    if (uint8_t(h >> (8 * i)) != in[in.size() - 4 + i])
+      return bad();
+  in = in.subspan(4, in.size() - 8);
+  std::span<const uint8_t> text;
+  if (!pop(in, text))
+    return bad();
+  return parse({(const char *)text.data(), text.size()}, in, true);
+}
+Bytes Rack::package() const {
+  Bytes out = {'D', 'V', 'R', '1'};
+  push(out, layout.size());
+  out.insert(out.end(), layout.begin(), layout.end());
+  for (auto &p : parts)
+    if (!p.voice) {
+      auto code = save(p.vm->p);
+      push(out, code.size());
+      out.insert(out.end(), code.begin(), code.end());
+    }
+  push(out, hash(out));
+  return out;
+}
+std::string Rack::manifest() const {
+  std::istringstream lines(layout);
+  std::string line, out;
+  size_t j = 0;
+  while (std::getline(lines, line)) {
+    out += line + "\n";
+    if (line.starts_with("@part ")) {
+      while (j < parts.size() && parts[j].voice)
+        ++j;
+      if (j < parts.size())
+        out += disassemble(parts[j++].vm->p);
+    }
+  }
+  return out;
+}
+bool Rack::parse(std::string_view text, std::span<const uint8_t> bytes, bool binary) {
+  auto bad = [&](std::string why) {
+    error = std::move(why);
+    return false;
+  };
+  if (text.empty() || text.size() > MaxFile || text.find('\0') != text.npos ||
+      layout.size() + text.size() > MaxFile)
+    return bad("Invalid rack size");
+  std::istringstream lines{std::string(text)};
+  std::string line, partName, source, mode;
+  size_t first = instruments.size(), start = parts.size();
+  size_t local = first;
+  if (start)
+    layout += "@package\n";
+  int group = -1;
+  std::set<std::string> seen;
+  auto close = [&]() {
+    if (partName.empty())
+      return true;
+    Result result;
+    if (binary) {
+      std::span<const uint8_t> field;
+      if (!pop(bytes, field))
+        return bad("Missing program");
+      result = load(field.data(), field.size());
+    } else
+      result = assemble(source);
+    if (!result)
+      return bad(partName + " · " + result.error);
+    auto program = std::make_shared<const Program>(std::move(result.program));
+    int n = group < 0 ? 1 : int(instruments[group].voices.size());
+    if (parts.size() + n > MaxParts)
+      return bad("At most 64 VM instances");
+    allocation += n * (program->inputs + program->outputs) * Frames;
+    for (int b = 0; b < Buffers; b++) {
+      auto &d = program->buffers[b];
+      if (d.storage == Buffer::Private)
+        allocation += n * d.size;
+      else if (!bind(b, d.size, d.storage == Buffer::Stream))
+        return bad("Incompatible persistent and streaming declarations for B" + std::to_string(b));
+    }
+    if (allocation > MaxSamples * 4)
+      return bad("Private sample limit exceeded");
+    for (int v = 0; v < n; v++) {
+      Part p;
+      p.name = partName;
+      p.group = group;
+      p.voice = v;
+      p.definition = definitions;
+      p.mix = mode == "mix";
+      p.vm = std::make_unique<VM>(program, hz, true);
+      for (int b = 0; b < Buffers; b++)
+        if (program->buffers[b].storage != Buffer::Private)
+          p.vm->external[b] = shared[b].data();
+      if (group >= 0) {
+        auto &inst = instruments[group];
+        p.vm->slot = inst.base + 3 * v;
+        p.asleep = !inst.continuous;
+      }
+      parts.push_back(std::move(p));
+    }
+    ++definitions;
+    source.clear();
+    partName.clear();
+    return true;
+  };
+  while (std::getline(lines, line)) {
+    if (line.empty() || line[0] != '@') {
+      if (!partName.empty() && !binary)
+        source += line + "\n";
+      else if (line.find_first_not_of(" \t\r") != line.npos && line[0] != ';' && line[0] != '#')
+        return bad("Expected @part, @instrument or @track");
+      continue;
+    }
+    if (!close())
+      return false;
+    if (line == "@package" || line == "@package\r") {
+      local = instruments.size();
+      seen.clear();
+      layout += "@package\n";
+      continue;
+    }
+    std::istringstream ls(line);
+    std::string tag, name, extra;
+    if (!(ls >> tag >> name) || !nameOK(name))
+      return bad("Invalid declaration name");
+    if (tag == "@instrument") {
+      Instrument i;
+      i.name = name;
+      int voices;
+      std::string policy, continuous;
+      char b;
+      if (!(ls >> voices >> b >> i.bus >> i.base >> policy >> i.channel >> i.source) || b != 'b' ||
+          voices < 1 || voices > 16 || i.base < 0 || i.base > int(MaxSamples) - 3 * voices ||
+          (policy != "oldest" && policy != "drop") || i.channel < 0 || i.channel > 16 ||
+          i.source < 0 || i.source > 255 || instruments.size() >= 16 || !seen.insert(name).second)
+        return bad("Use @instrument name 1..16 bN base oldest|drop channel port [always]");
+      if (ls >> continuous) {
+        if (continuous != "always")
+          return bad("Unknown instrument flag");
+        i.continuous = true;
+      }
+      if (!bind(i.bus, i.base + 3 * voices, false))
+        return bad("Invalid voice bus");
+      i.oldest = policy == "oldest";
+      i.voices.resize(voices);
+      i.held.reserve(128);
+      i.pedals.reserve(32);
+      instruments.push_back(std::move(i));
+    } else if (tag == "@track") {
+      std::string edge;
+      if (name.size() != 2 || name[0] != 'b' || !(ls >> edge) || edge.size() < 3 || edge.size() > 4)
+        return bad("Use @track bN in0 or out0");
+      int b = name[1] - '0', ch = edge.back() - '0';
+      edge.pop_back();
+      if ((edge != "in" && edge != "out") || ch < 0 || ch >= Channels || !bind(b, Frames, true))
+        return bad("Invalid audio track");
+      (edge == "in" ? inputBus : outputBus)[ch] = b;
+    } else if (tag == "@part") {
+      std::string target;
+      if (!(ls >> target >> mode) || (mode != "mix" && mode != "mute"))
+        return bad("Use @part name instrument|- mix|mute");
+      group = -1;
+      if (target != "-") {
+        for (size_t n = local; n < instruments.size(); n++)
+          if (instruments[n].name == target)
+            group = int(n);
+        if (group == -1)
+          return bad("Unknown instrument " + target);
+      }
+      partName = name;
+    } else
+      return bad("Unknown declaration " + tag);
+    if (ls >> extra)
+      return bad("Unexpected value " + extra);
+    layout += line + "\n";
+  }
+  if (!close())
+    return false;
+  if (start == parts.size() || !bytes.empty())
+    return bad("Missing part or trailing data");
+  for (size_t i = first; i < instruments.size(); i++)
+    if (std::none_of(parts.begin(), parts.end(), [i](auto &p) { return p.group == int(i); }))
+      return bad("Instrument needs at least one part");
+  return true;
+}
+} // namespace dsp

@@ -1,0 +1,37 @@
+cmake_minimum_required(VERSION 3.20)
+set(PICO_DEFAULT_BOOT_STAGE2 boot2_generic_03h)
+include($ENV{PICO_SDK_PATH}/external/pico_sdk_import.cmake)
+project(mm_lua_probe LANGUAGES C CXX ASM)
+set(CMAKE_CXX_STANDARD 20)
+pico_sdk_init()
+option(MM_LUA "Include disposable Lua" ON)
+option(MM_WIRED_UART "Use external UART pins instead of internal loopback" OFF)
+set(MM_DSP OFF)
+include(../engine.cmake)
+add_executable(lua_probe usb/device.cpp usb/disk.cpp adapter.cpp)
+target_compile_definitions(mm PUBLIC PICO_ON_DEVICE=1)
+target_compile_options(mm PRIVATE -fstack-usage)
+if(MM_LUA)
+  # Always parse Lua numbers with a period. Newlib still uses locale data for strtod.
+  target_compile_options(upstream PRIVATE -fstack-usage "-Dlua_getlocaledecpoint()='.'")
+  target_sources(mm PRIVATE lua_stack.S)
+  target_compile_definitions(mm PUBLIC MM_LEASE_STACK=1)
+endif()
+target_include_directories(lua_probe PRIVATE usb)
+target_compile_definitions(lua_probe PRIVATE MM_EXTERNAL_ENGINE=1 PICO_RP2040_USB_DEVICE_UFRAME_FIX=1
+  PICO_STACK_SIZE=8192 PICO_CORE1_STACK_SIZE=4096 PICO_MALLOC_PANIC=0
+  MM_WIRED_UART=$<BOOL:${MM_WIRED_UART}>)
+target_link_libraries(lua_probe PRIVATE mm pico_stdlib pico_multicore pico_unique_id hardware_clocks tinyusb_device)
+pico_add_extra_outputs(lua_probe)
+# Leave 8 KiB for control and IRQs. Move the
+# core 0 stack below scratch X and exclude its full extent from sbrk.
+file(READ "${PICO_SDK_PATH}/src/rp2_common/pico_crt0/rp2040/memmap_default.ld" layout)
+string(REPLACE "LENGTH = 256k" "LENGTH = 248k" layout "${layout}")
+string(REPLACE "0x20041000, LENGTH = 4k" "0x2003e000, LENGTH = 8k" layout "${layout}")
+if(NOT layout MATCHES "LENGTH = 248k" OR NOT layout MATCHES "LENGTH = 8k")
+  message(FATAL_ERROR "Unexpected RP2040 linker script in this SDK")
+endif()
+# The SDK places libm in RAM by default. frexp is only needed by Lua here.
+string(REPLACE "*(.init)" "*(.init)\n        *libm.a:*frexp.o(.text*)" layout "${layout}")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/lua_probe.ld" "${layout}")
+pico_set_linker_script(lua_probe "${CMAKE_CURRENT_BINARY_DIR}/lua_probe.ld")

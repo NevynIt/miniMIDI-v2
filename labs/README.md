@@ -14,6 +14,8 @@ Original code + unfinished ideas
 
 Each agent owns a whole experiment, not just its first demo. [AGENTS.md](AGENTS.md) contains the shared essentials; architecture, workflow and depth are otherwise the agent's responsibility. Meaningful testing supports development across the full scope rather than repeatedly gating a small subset.
 
+See [One performance across miniMIDI](ORCHESTRATION.md) for the shared musical goals and proposed boundaries between labs.
+
 ## Experiments
 
 | Lab | Intended result |
