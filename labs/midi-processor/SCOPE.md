@@ -1,6 +1,6 @@
 # MIDI patchbay and programmable filters · Midnight Glass
 
-**Design interview in progress.** [Full brief](BRIEF.md) · [Vocabulary](GLOSSARY.md) · [Recording](docs/adr/0001-record-the-routed-input.md) · [Patching](docs/adr/0002-separate-patching-from-processing.md) · [Direct calls](docs/adr/0003-allow-direct-control.md) · [Programmed harmony](docs/adr/0004-program-the-whole-harmonizer.md)
+**Design interview in progress.** [Latest round](#jills-fourth-round) · [Full brief](BRIEF.md) · [Vocabulary](GLOSSARY.md) · [Decisions](docs/adr/)
 
 ## Play C. Hear D major.
 
@@ -40,7 +40,7 @@ Test both. The behaviour of existing gates during a cable edit or program replac
 |---|---|
 | Filter authoring | Write all of Harmony in assembly. Its musical choices and gate behaviour belong to the filter program. |
 | VM reuse | Test the same DSP assembler, opcodes, interpreter and program flow first. MSP names the workload. Whether it needs separate VM machinery is an experimental question. |
-| Time | Collect messages over short windows, run the program on the populated input and dispatch the output. Jill is comfortable with low millisecond latency. Measure the whole chain. |
+| Time | Collect messages over short windows, let the program inspect the window and dispatch its output. Jill is comfortable with a few milliseconds of latency. Measure the whole chain. |
 | Ports | The program can choose different outputs for different messages. The patchbay connects those outputs to the rig. A single stream with local port numbers is Jill's proposed representation to test. |
 
 ### A window can contain rests, chords and retriggers
@@ -105,6 +105,38 @@ The take contains two messages. Repeat with the filter also emitting the four co
 
 For independent replay, keep window boundaries, input order, starting state and observed shared reads alongside the workbench trace. Compare a simulated DSP reader with the expected score. Measure the first read that sees each write and the first audible change separately. The MIDI take keeps its usual meaning.
 
+## Jill's fourth round
+
+| Question | Direction for the Pico |
+|---|---|
+| Q12 · Choosing a window | Custom durations are appealing but may be too costly. Start with one regular interval for the experiment. A program can remember attacks across windows. Leave independent schedules per patch open. |
+| Q13 · The first instant of G | Use [ordinary execution order](docs/adr/0006-share-local-values-with-dsp.md). Show the author which core runs each part and in what order. When MSP writes the held count and DSP reads next on that core, the value is already there. Skip any special wait for the attack. |
+| Q14 · Silent keyboard | [Explicitly supported in scope](docs/adr/0007-allow-output-without-midi-input.md). A program can read Pulse and emit a CC while its MIDI input count is zero. Silence at the input can produce either silence or music at the output. |
+
+For the first test, let MSP read the last value of Pulse, then let DSP advance Pulse. On the next pass MSP sees the updated value. With no keys pressed, compare a passthrough filter against a program that sends only changes in the controller value. Trace the reads, MIDI output and actual deliveries. This test can use a simulated Pulse.
+
+### Play the bass with your voice
+
+**Jill's idea for discussion.** Give an author the option of writing one patch that reads audio, MIDI and shared values together and emits both audio and MIDI. Here is a proposed rehearsal.
+
+```text
+Mic · “da … DA”  ─┐                 ┌─► voice with tremolo
+Keys · hold C4   ─┼─► one patch ────┼─► C2 on/off for each syllable
+Shared Pulse     ─┘                 └─► CC74 follows vocal level
+```
+
+Press C4 in an earlier window. Sing twice with a gap, then release the key. Use the same envelope follower to shape the voice, trigger the bass and move CC74. Pulse supplies tremolo. Expect two C2 attacks, two releases and a higher controller peak on the louder syllable. No new key messages arrive during either syllable. Try a short burst whose attack and release both occur within one block. The final level alone would hide the hit.
+
+| What could be shared | Smallest experiment |
+|---|---|
+| One assembly program | Read the key selection, follow the audio level once and use that result for both outputs. A patch can append messages as crossings occur and let the host dispatch them after processing. |
+| One patchbay | Describe the connections once. Try binding audio streams to compatible inputs, delivering ordered MIDI records to MIDI inputs and exposing the local shared cells used by the patch. Let the program perform the conversion from sound to notes. |
+| One runtime | Compare that program with separate MSP and DSP programs on the same core, using the same inputs and expected performance. Also measure a MIDI-only program and an audio-only program to find the cost of unused capabilities. |
+
+**Existing evidence.** [Sidechain](../dsp-vm/examples/sidechain.dsp) follows a signal's level. [Prism](../dsp-vm/examples/prism.rack#L28-L95) combines block, sample and postblock work in one part. The [rack](../dsp-vm/include/dsp/rack.hpp#L51-L95) receives events privately. The [USB engine](../usb-descriptors/src/engine.hpp#L6-L22) accepts MIDI and returns audio. The proposed patch needs program access to incoming records and a way to return generated ones. Keep [routing outside the audio instruction loop](../dsp-vm/docs/adr/0006-direct-register-operands.md) in the first comparison.
+
+**Pico check.** Try the USB example's existing 64 frames at 48 kHz as one interval, about 1.33 ms. Use prerecorded or generated syllables for repeatable comparison. Count RAM, copies, peak event capacity, longest block, missed audio deadlines and actual MIDI delivery delay. Exercise a full output buffer during a release. Report board timings only when measured. The example interval is a starting point for the experiment.
+
 ## What goes into a take
 
 The recorder listens to one port. Every event arriving there goes into the take in order. Change the routing while keeping the instrument's input the same.
@@ -133,13 +165,13 @@ inputs ──► [ordered input records] ──► DSP-VM program ──► [ord
 | [Block and sample execution](../dsp-vm/src/vm.cpp#L248-L289) with [integer operations, branches and indexed access](../dsp-vm/src/vm.cpp#L451-L564) | Try a loop inside the block entry point. Also test running the sample step over populated records only. Both candidates must make the whole input window available before the first output. |
 | [Declared buffers with individual sizes](../dsp-vm/src/program.cpp#L347-L364) and [persistent state](../dsp-vm/src/vm.cpp#L78-L108) | Use separate read and write positions. Check input count, output capacity, output count and retained gate state across empty windows. |
 | [Audio reads and writes](../dsp-vm/src/vm.cpp#L565-L573) both use the current frame. [SIZE](../dsp-vm/src/vm.cpp#L666-L671) reports frames. | Establish how a program can write three records for a single input using general buffers. A frame count alone cannot describe this result. |
-| [Program validation](../dsp-vm/src/program.cpp#L181-L189) requires an output channel. [Preparation](../dsp-vm/src/vm.cpp#L225-L239) requires a positive frame count and [execution cost](../dsp-vm/src/vm.cpp#L290-L297) is bounded using that count. | For the harmonizer, try skipping an empty window entirely. Measure the cost of satisfying the audio layout and the effect of the frame budget on a burst of messages. |
+| [Program validation](../dsp-vm/src/program.cpp#L181-L189) requires an output channel. [Preparation](../dsp-vm/src/vm.cpp#L225-L239) requires a positive frame count and [execution cost](../dsp-vm/src/vm.cpp#L290-L297) is bounded using that count. | Keep the event count independent of the frame count. Verify output from Pulse with zero input messages. Measure idle cost, audio layout overhead and the effect of the frame budget on bursts. |
 | [Buffer cells depend on the numeric profile](../dsp-vm/include/dsp/numeric.hpp#L12-L23). [Stores check finite values](../dsp-vm/src/vm.cpp#L554-L562) and the [audio path scales and clips samples](../dsp-vm/src/vm.cpp#L702-L717). | Verify exact round trips for message bytes, ports, counts and times. Include high bits and zeroes. Charge any packing and copying to the candidate being measured. |
 | The [rack receives a separate list of timed events](../dsp-vm/src/rack.cpp#L185-L201) and [applies them in order](../dsp-vm/src/rack.cpp#L274-L289). | That list feeds the instrument host. The filter experiment must expose records to the program and consume its emitted records. Today's rack already playing MIDI proves only the instrument side. |
 
 Try the unchanged instruction set first. If a concrete limitation appears, compare the smallest change that addresses it against that baseline. Record the exact input that exposed the problem. Keep the [existing audio program model](../dsp-vm/docs/adr/0006-direct-register-operands.md) intact. A common VM can run independent programs on different schedules.
 
-**Measure the cost of a chain.** Try 1 ms windows as an example. Compare passing one collected window through successive filters in the same service cycle with waiting for a fresh window at each filter. Measure end-to-end delay, jitter and ordering through several stages, including a direct path that rejoins a processed one. Exercise explicit feedback separately. A short wait at each hop can add up to a noticeable musical delay.
+**Measure the cost of a chain.** Pass one collected window through successive filters in the same service cycle. Check for additional waits at each hop. Measure end-to-end delay, jitter and ordering through several stages, including a direct path that rejoins a processed one. Exercise explicit feedback separately.
 
 ## What would make this convincing?
 
@@ -190,7 +222,7 @@ Complete the [MIDI processor brief](BRIEF.md) under the [lab guidance](../AGENTS
 3. **Change the take by changing a route.** Run the seven-event score. Move the recording connection between one source, a combination and all three. Try recording the chord or the arpeggiator output. Show exactly what arrived at the recording port and how to play it back without accidentally applying the same transformation twice.
 4. **Learn a control.** Compare replacing a matching patch default with stacking a learned assignment. Count deliveries before voice distribution. Preserve intentional fan-out and competing writers. Test an echoed panel update alongside a deliberate return route. Compare sending MIDI from a simulated Lua caller with making a direct call to Swing.
 5. **Exercise the handoffs.** Explore the original scheduling hooks with a trigger that needs a release and a simulated sequencer. On normal Stop, let two already triggered note echoes finish while new steps cease. DSP instruments own the sound and its decay. Keep the last applied control setting until another change arrives.
-6. **Play three keys to shape one note.** Use the [whole-window example](#jills-third-round). Change the grouping and compare the emitted notes. Trace the shared count into a simulated instrument. Verify the two takes with and without explicit count messages.
+6. **Play three keys to shape one note.** Use the [whole-window example](#jills-third-round). Change the grouping and compare the emitted notes. Trace the shared count into a simulated instrument. Verify the two takes with and without explicit count messages. Then let a simulated Pulse drive CCs through empty input windows. Show execution order and measure idle work.
 
 Prototype each choice an experiment can settle. Compare alternatives on the same traces under load, including disconnects, feedback, exhausted capacity and a fault during chord generation. Track generated messages separately from dispatched messages. Measure latency, memory, event loss, release behaviour and the cost of tracing. Distinguish host results from Pico measurements. Recommend an option from the observed results. Bring musical preferences and product trade-offs to Jill before committing to them.
 
@@ -198,8 +230,7 @@ Prototype each choice an experiment can settle. Compare alternatives on the same
 
 | Musical choice for Jill | Rehearsal |
 |---|---|
-| Can an author set how long incoming attacks count as a group? | Play the same rolled chord on two devices that service MIDI at different rates. |
-| Should a local instrument be able to depend on a shared value for the very start of a note? | Listen for whether the first instant of G already has the brightness of three held keys. |
-| Can a changing DSP value drive MIDI output while the keyboard is idle? | Try following Pulse on an external synth through explicit controller messages, even when the MIDI input window is empty. |
+| Should one author be able to write the entire voice and bass example in a single program? | Calculate the vocal envelope once and use it to shape audio, gate notes and move CC74. |
+| How far should a common patchbay go? | Patch the mic, keys, audio return and bass synth together, with Pulse visible as a shared value. Move the bass to a second synth while the voice stays put. |
 
 Keep the musical behaviour of individual programs separate from the behaviour of the rig when a cable or instrument disappears. Measure VM reuse, window duration, port representation and processing order before recommending an implementation.
