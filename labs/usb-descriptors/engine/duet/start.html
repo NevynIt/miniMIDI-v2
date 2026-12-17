@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Duet • miniMIDI</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f3f2ea;
+      color: #162f32;
+      font: 15px system-ui;
+    }
+    main {
+      width: min(1080px, 94%);
+      margin: 24px auto;
+    }
+    header,
+    .row,
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header {
+      margin-bottom: 20px;
+    }
+    .actions {
+      justify-content: flex-start;
+      gap: 7px;
+    }
+    b {
+      font-size: 20px;
+      letter-spacing: -0.7px;
+    }
+    small,
+    .tag,
+    output {
+      font: 12px monospace;
+      letter-spacing: 0.5px;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+    button,
+    select {
+      cursor: pointer;
+      background: #fffef9;
+      border: 1px solid #d5dad3;
+      border-radius: 10px;
+      font-weight: 600;
+      padding: 10px 15px;
+    }
+    button:hover:enabled {
+      filter: brightness(0.94);
+    }
+    button:disabled,
+    select:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    .primary {
+      color: white;
+      background: #143a3c;
+      border-color: transparent;
+    }
+    .live {
+      background: #c9fa79;
+      color: #123238;
+      border-color: transparent;
+    }
+    .banner {
+      background: #123335;
+      color: #fcfdf0;
+      border-radius: 20px;
+      padding: 20px 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+    h1 {
+      font-size: 46px;
+      line-height: 1;
+      letter-spacing: -2px;
+      margin: 0 0 8px;
+    }
+    p {
+      line-height: 1.55;
+      margin: 5px 0;
+    }
+    #status {
+      color: #d2e0d9;
+    }
+    .meters {
+      display: flex;
+      gap: 8px;
+      flex-direction: column;
+    }
+    .meters small {
+      color: #caedd9;
+    }
+    .track {
+      height: 6px;
+      border-radius: 6px;
+      background: #41605e;
+      overflow: hidden;
+    }
+    .track i {
+      display: block;
+      background: #c9fa79;
+      width: 0;
+      height: 100%;
+    }
+    #hint {
+      color: #47615f;
+      font-size: 13px;
+      margin: 12px 4px;
+    }
+    #input {
+      max-width: 100%;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 16px 0;
+    }
+    .part,
+    .lua {
+      border-radius: 18px;
+      padding: 20px;
+      min-width: 0;
+      background: #fffef9;
+      border: 1px solid #dcdfd4;
+    }
+    .part {
+      --tint: #d9ceff;
+      --ink: #6a4fac;
+    }
+    .part + .part {
+      --tint: #ffdaae;
+      --ink: #b55224;
+    }
+    h2 {
+      font-size: 26px;
+      margin: 0;
+      letter-spacing: -1px;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--tint);
+      padding: 5px 8px;
+      border-radius: 7px;
+      font: 700 12px monospace;
+    }
+    .patches,
+    .sliders {
+      display: flex;
+      gap: 6px;
+      margin: 16px 0;
+    }
+    .patches button {
+      flex: 1;
+      padding: 10px 2px;
+      font-size: 14px;
+    }
+    .patches button[aria-pressed="true"] {
+      border-color: transparent;
+      background: var(--tint);
+    }
+    .sliders {
+      gap: 15px;
+    }
+    .sliders label {
+      min-width: 0;
+      flex: 1;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .sliders input {
+      display: block;
+      width: 100%;
+      margin: 7px 0 0;
+      accent-color: var(--ink);
+    }
+    output {
+      float: right;
+    }
+    .keys {
+      height: 122px;
+      display: flex;
+      position: relative;
+      gap: 3px;
+      isolation: isolate;
+    }
+    .keys button {
+      flex: 1;
+      padding: 0 0 14px;
+      display: grid;
+      align-content: end;
+      border-radius: 5px 5px 10px 10px;
+      background: #f4f4ec;
+      box-shadow: inset 0 -4px #dce0d4;
+      touch-action: none;
+      user-select: none;
+      min-width: 0;
+    }
+    .keys .sharp {
+      height: 57%;
+      background: #163235;
+      position: absolute;
+      top: 0;
+      width: 8%;
+      z-index: 1;
+      border: none;
+      box-shadow: inset 0 -4px #0a2222;
+    }
+    .keys button.down {
+      background: var(--tint);
+      transform: translateY(3px);
+      box-shadow: none;
+    }
+    .lua h2 {
+      font-size: 22px;
+    }
+    .lua .grid {
+      margin-bottom: 0;
+    }
+    textarea,
+    pre,
+    #cmd {
+      background: #102e30;
+      color: #d9ffad;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font: 13px/1.5 monospace;
+      width: 100%;
+      resize: vertical;
+      min-width: 0;
+    }
+    textarea {
+      height: 168px;
+    }
+    pre {
+      height: 116px;
+      margin: 0 0 6px;
+      overflow: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: #ecf0e2;
+    }
+    form {
+      display: flex;
+      gap: 6px;
+    }
+    #cmd {
+      padding: 10px;
+      background: #e8ebe4;
+      color: #163235;
+    }
+    details {
+      margin-top: 14px;
+      font-size: 14px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    @media (max-width: 770px) {
+      .grid,
+      .banner {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .part,
+      .lua,
+      .banner {
+        padding: 14px;
+      }
+      button,
+      select {
+        padding: 9px 10px;
+        font-size: 13px;
+      }
+      h1 {
+        font-size: 36px;
+      }
+      .sliders {
+        gap: 7px;
+      }
+      .sliders label {
+        font-size: 12px;
+      }
+      output {
+        float: none;
+        margin-left: 4px;
+      }
+      main {
+        margin: 14px auto;
+      }
+    }
+    section.lua {
+      margin: 14px 0;
+      padding: 16px;
+    }
+    section .actions {
+      margin-top: 10px;
+    }
+    section select {
+      max-width: 100%;
+      min-width: 0;
+    }
+    #route {
+      font-size: 14px;
+      margin: 10px 0 0;
+    }
+    #wet {
+      width: 115px;
+      vertical-align: middle;
+    }
+    meter {
+      accent-color: #248071;
+    }
+  </style>
+  <main>
+    <header>
+      <b>∿ miniMIDI</b>
+      <div class="actions">
+        <button id="connect" class="primary">Connect Pico</button>
+        <button id="sound">Enable audio</button>
+        <button id="play" class="live">▶ Play duet</button>
+        <button id="stop">Stop all</button>
+      </div>
+    </header>
+    <div class="banner">
+      <div>
+        <h1>Duet</h1>
+        <p id="status" role="status">Open in desktop Chrome or Edge. Connect and select miniMIDI Duet.</p>
+      </div>
+      <div class="meters">
+        <div class="row"><small>CORE 0 / USB + LUA</small><small id="cpu0">—</small></div>
+        <div class="track"><i id="bar0"></i></div>
+        <div class="row"><small>CORE 1 / DSP-VM</small><small id="cpu1">—</small></div>
+        <div class="track"><i id="bar1"></i></div>
+        <small id="timing">48 kHz · Stereo in / out · 64 frames</small>
+      </div>
+    </div>
+    <p>
+      <a href="APC.HTM" target="_blank" rel="noopener">Open APC patchbay ↗</a> · Leave this tab open for
+      audio and live values.
+    </p>
+    <p id="hint">
+      Use headphones. Enable audio to hear the Pico’s USB return, or monitor it in your DAW. No software
+      synth runs in this page.
+    </p>
+    <section class="lua">
+      <div class="row">
+        <b>USB playback → DSP-VM → return</b
+        ><label>Return <meter id="meter" min="0" max="1" value="0"></meter></label>
+      </div>
+      <div class="actions">
+        <select id="fx" aria-label="Playback effect">
+          <option>Dry</option>
+          <option>Echo · 160 ms</option>
+          <option>Reverb</option>
+          <option>Drive</option>
+        </select>
+        <label>Send <input id="wet" type="range" min="0" max="127" value="84" /></label>
+        <label><input id="synthfx" type="checkbox" /> Include synth</label>
+        <button id="ping">Test USB path</button>
+      </div>
+      <p id="route">Play computer audio to Duet. Monitor the return on separate speakers or headphones.</p>
+      <div class="actions">
+        <select hidden id="input" aria-label="USB audio input"></select>
+        <select hidden id="sink" aria-label="Listen on"></select>
+        <select hidden id="target" aria-label="Send test to"></select>
+      </div>
+    </section>
+    <div class="grid" id="parts"></div>
+    <div class="lua">
+      <div class="row">
+        <h2>Lua on the Pico</h2>
+        <small id="mem">5.4.8 / USB serial</small>
+        <div class="actions">
+          <select id="example" aria-label="Lua example">
+            <option>Two hands</option>
+            <option>Change patches</option>
+            <option>Brightness sweep</option></select
+          ><button id="run" class="primary">Run script</button>
+        </div>
+      </div>
+      <div class="grid">
+        <textarea id="code" spellcheck="false" aria-label="Lua editor"></textarea>
+        <div>
+          <pre id="log" role="log">Enter lua to open a shell. Try ?2+5 and exit.</pre>
+          <form>
+            <input
+              id="cmd"
+              aria-label="Serial command"
+              placeholder="eval print(_VERSION)"
+              autocomplete="off"
+              spellcheck="false"
+            /><button>Send</button>
+          </form>
+        </div>
+      </div>
+      <details>
+        <summary>MIDI map &amp; serial commands</summary>
+        <p>
+          Choose Prism or Reed as a MIDI port. Each accepts any channel and steals its oldest note after two
+          voices. Program Change 0–3 selects sounds from left to right. CC 74 controls depth, 71 tone, 73
+          attack, 72 release, 7 level and 64 sustain. The keyboards and Lua send to the matching MIDI
+          outputs. <code>echo 1</code> also returns incoming MIDI. Avoid feedback loops.
+          <code>echo 0</code> disables it.
+        </p>
+        <p>
+          USB playback L/R mixes into stereo capture when the engine is active. Use <code>engine 1</code> to
+          arm it or play a note. Keep the computer’s audio output on headphones. <b>Stop all</b> closes Lua
+          and resets the instruments.
+        </p>
+        <p>
+          Run short scripts with <code>eval</code> or use the interactive <code>lua</code> shell. Exit the
+          shell before running a script. Use printable ASCII and up to 767 bytes per command. Try
+          <code>run /flash/duet.lua</code>, <code>program 2 3</code>, <code>cc 1 74 40</code>,
+          <code>key 2 55 96</code> and <code>key 2 55 0</code>. Use <code>clear</code> to reset meters.
+        </p>
+      </details>
+    </div>
+  </main>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const banks = [
+      ["Prism", "Mist", "Spark", "Glass"],
+      ["Reed", "Bass", "Flute", "Wire"],
+    ];
+    const shortcuts = ["asdfghjk", "zxcvbnm,"],
+      held = new Set(),
+      bindings = {};
+    let port,
+      writer,
+      reader,
+      previous,
+      timer,
+      stream,
+      context,
+      closing = false;
+    const report = (s) => ($("status").textContent = s);
+    function log(line) {
+      const el = $("log");
+      el.textContent = (el.textContent + "\n" + line).slice(-4096);
+      el.scrollTop = el.scrollHeight;
+    }
+    function write(cmd) {
+      if (!writer) return;
+      if (!/^[ -~]{1,767}$/.test(cmd)) {
+        log("Use 1–767 printable ASCII characters.");
+        return;
+      }
+      return writer.write(new TextEncoder().encode(cmd + "\n")).catch(() => disconnect());
+    }
+    function controls(active) {
+      document.querySelectorAll("button:not(#connect),.part input").forEach((e) => (e.disabled = !active));
+      $("connect").textContent = active ? "Disconnect" : "Connect Pico";
+    }
+    function key(el, on) {
+      if (!writer || held.has(el) === on) return;
+      if (on) held.add(el);
+      else held.delete(el);
+      el.classList.toggle("down", on);
+      write("key " + el.dataset.port + " " + el.dataset.note + " " + (on ? 94 : 0));
+    }
+    function release() {
+      for (const el of held) key(el, false);
+    }
+    banks.forEach((bank, i) => {
+      const p = i + 1,
+        part = document.createElement("section");
+      part.className = "part";
+      part.innerHTML =
+        '<div class="row"><div><span class="badge">PORT 0' +
+        p +
+        "</span> <small>" +
+        (i ? "2" : "6") +
+        '-operator FM</small></div><small id="voices' +
+        p +
+        '">0 / 2 voices</small></div><div class="patches"></div><div class="sliders"></div><div class="keys"></div>';
+      $("parts").append(part);
+      bank.forEach((name, j) => {
+        const b = document.createElement("button");
+        b.textContent = name;
+        b.id = "patch" + p + j;
+        b.setAttribute("aria-pressed", j === 0);
+        b.onclick = () => write("program " + p + " " + j);
+        part.querySelector(".patches").append(b);
+      });
+      ["Depth", "Tone", "Level"].forEach((name, j) => {
+        const l = document.createElement("label"),
+          cc = [74, 71, 7][j],
+          id = "param" + p + j;
+        l.innerHTML =
+          name + '<output id="v' + id + '"></output><input type="range" min="0" max="127" id="' + id + '">';
+        part.querySelector(".sliders").append(l);
+        const input = $(id);
+        input.oninput = () => {
+          $("v" + id).value = input.value;
+          write("cc " + p + " " + cc + " " + input.value);
+        };
+        input.value = [
+          [66, 74, 100],
+          [20, 46, 100],
+        ][i][j];
+        $("v" + id).value = input.value;
+      });
+      let white = 0;
+      for (let n = 0; n < 13; ++n) {
+        const b = document.createElement("button");
+        b.dataset.port = p;
+        b.dataset.note = (i ? 48 : 60) + n;
+        b.setAttribute("aria-label", "Port " + p + " note " + b.dataset.note);
+        if ([1, 3, 6, 8, 10].includes(n)) {
+          b.className = "sharp";
+          b.style.left = white * 12.5 - 4 + "%";
+        } else {
+          let k = shortcuts[i][white++];
+          bindings[k] = b;
+          b.textContent = k.toUpperCase();
+        }
+        b.onpointerdown = (e) => {
+          b.setPointerCapture(e.pointerId);
+          key(b, true);
+        };
+        b.onlostpointercapture = () => key(b, false);
+        b.onkeydown = (e) => {
+          if (e.key === " " || e.key === "Enter") key(b, true);
+        };
+        b.onkeyup = () => key(b, false);
+        part.querySelector(".keys").append(b);
+      }
+    });
+    window.onkeydown = (e) => {
+      if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.target.matches("input,textarea,select"))
+        return;
+      const el = bindings[e.key.toLowerCase()];
+      if (el) key(el, true);
+    };
+    window.onkeyup = (e) => {
+      const el = bindings[e.key.toLowerCase()];
+      if (el) key(el, false);
+    };
+    window.onblur = release;
+    function stop() {
+      release();
+      write("quiet");
+    }
+    $("stop").onclick = stop;
+    $("play").onclick = () => {
+      write("run /flash/duet.lua");
+      log("› run /flash/duet.lua");
+    };
+    const examples = [
+      `local send = mm.midi.send
+for i,n in ipairs({60,64,67,72,71,67}) do
+  send(1,144,n,90)
+  send(2,144,n-12,80)
+  mm.sleep(210)
+  send(1,128,n,0)
+  send(2,128,n-12,0)
+end
+print("Done")`,
+      `print(mm.dsp.patch(1, 2))
+print(mm.dsp.patch(2, 1))
+mm.midi.send(1,144,67,92)
+mm.midi.send(2,144,48,100)
+mm.sleep(650)
+mm.midi.send(1,128,67,0)
+mm.midi.send(2,128,48,0)`,
+      `mm.synth.note(60,96)
+for v=0,120,5 do
+  mm.dsp.cc(1,74,v)
+  mm.sleep(65)
+end
+mm.synth.note(60,0)
+print("Sweep complete")`,
+    ];
+    $("example").onchange = () => ($("code").value = examples[$("example").selectedIndex]);
+    $("example").onchange();
+    $("run").onclick = () => {
+      log("› eval");
+      write("eval " + $("code").value.trim().replace(/\r?\n/g, " "));
+    };
+    document.querySelector("form").onsubmit = (e) => {
+      e.preventDefault();
+      const cmd = $("cmd").value.trim();
+      if (cmd) {
+        log("› " + cmd);
+        write(cmd);
+        $("cmd").value = "";
+      }
+    };
+    function update(s) {
+      if (!s.duet) {
+        report("Select the Pico running Duet.");
+        return;
+      }
+      const d = s.duet;
+      if (!previous) {
+        controls(true);
+        report("Connected · Try A S D F and Z X C V, or press Play duet.");
+        if (!s.engine[0]) write("engine 1");
+      } else
+        for (let i = 0; i < 2; ++i) {
+          const a = s["core" + i],
+            b = previous["core" + i],
+            dt = a[1] - b[1];
+          if (dt > 0) {
+            const pct = (100 * (a[0] - b[0])) / dt;
+            $("cpu" + i).textContent = pct.toFixed(1) + "% busy";
+            $("bar" + i).style.width = Math.min(100, pct) + "%";
+          }
+        }
+      if (s.fx && !$("wet").matches(":active") && !$("fx").matches(":focus")) {
+        $("fx").selectedIndex = s.fx[0];
+        if (s.fx[0] || s.fx[2]) $("wet").value = s.fx[1];
+        $("synthfx").checked = !!s.fx[2];
+      }
+      $("route").textContent =
+        (s.streams & 2 ? "USB playback active" : "Send computer audio to Duet") +
+        " · " +
+        (s.streams & 1 ? "Return open" : "Enable audio to hear the return") +
+        " · " +
+        (s.engine[0] ? "DSP running" : "DSP stopped");
+      previous = s;
+      for (let i = 0; i < 2; i++) {
+        const p = i + 1;
+        $("voices" + p).textContent = d[i + 2] + " / 2 voices";
+        for (let j = 0; j < 4; j++) $("patch" + p + j).setAttribute("aria-pressed", j === d[i]);
+        if (s.engine[0])
+          for (let j = 0; j < 3; j++) {
+            const id = "param" + p + j;
+            if (!$(id).matches(":active")) {
+              $(id).value = (s.knobs[i] >> (8 * j)) & 127;
+              $("v" + id).value = $(id).value;
+            }
+          }
+      }
+      $("mem").textContent = d[4] ? (d[4] / 1024).toFixed(1) + " KiB active" : "Lua dormant";
+      $("timing").textContent =
+        s.maxBlockUs + " µs worst · " + s.miss + " missed · " + (s.under + s.over) + " queue errors";
+    }
+    async function disconnect() {
+      if (closing) return;
+      closing = true;
+      clearInterval(timer);
+      stop();
+      controls(false);
+      previous = null;
+      stopAudio();
+      try {
+        await reader?.cancel();
+        await writer?.close();
+      } catch {}
+      reader?.releaseLock();
+      writer?.releaseLock();
+      try {
+        await port?.close();
+      } catch {}
+      port = writer = reader = null;
+      closing = false;
+      report("Disconnected. Connect the Pico to play again.");
+    }
+    async function connect() {
+      if (port) return disconnect();
+      try {
+        port = await navigator.serial.requestPort({
+          filters: [{ usbVendorId: 0xcafe, usbProductId: 0x4052 }],
+        });
+        await port.open({ baudRate: 115200 });
+        await port.setSignals({ dataTerminalReady: true });
+        writer = port.writable.getWriter();
+        reader = port.readable.getReader();
+        await write("status");
+        timer = setInterval(() => write("status"), 400);
+        let buffer = "";
+        const decoder = new TextDecoder();
+        while (!closing) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop();
+          for (const line of lines) {
+            if (line.startsWith('{"us":')) {
+              try {
+                update(JSON.parse(line));
+                continue;
+              } catch {}
+            }
+            if (line && line !== "OK") log(line);
+          }
+        }
+        if (!closing) await disconnect();
+      } catch (e) {
+        if (!closing) {
+          await disconnect();
+          report(e.message);
+        }
+      }
+    }
+    let meterTimer, source, analyser, probe;
+    function applyFx() {
+      if (!previous?.fx) return report("Connect the Duet FX firmware first.");
+      write("fx " + $("fx").selectedIndex + " " + $("wet").value + " " + Number($("synthfx").checked));
+    }
+    $("synthfx").onchange = $("fx").onchange = $("wet").onchange = applyFx;
+    function stopAudio() {
+      clearInterval(meterTimer);
+      source?.disconnect();
+      stream?.getTracks().forEach((t) => t.stop());
+      stream = source = analyser = null;
+      context?.close();
+      context = null;
+      probe?.close();
+      probe = null;
+      for (const el of ["input", "sink", "target"]) $(el).hidden = true;
+      $("meter").value = 0;
+      $("sound").textContent = "Enable audio";
+    }
+    const isPico = (d) => /minimidi|cafe:4052/i.test(d.label);
+    function selectDevice(el, devices, prompt, preferred) {
+      el.replaceChildren(new Option(prompt, ""), ...devices.map((d) => new Option(d.label, d.deviceId)));
+      el.value = preferred?.deviceId || "";
+      el.hidden = false;
+    }
+    async function listen(id) {
+      try {
+        if (!id) {
+          stopAudio();
+          context = new AudioContext();
+          await context.resume();
+          const access = await navigator.mediaDevices.getUserMedia({ audio: true });
+          access.getTracks().forEach((t) => t.stop());
+          const devices = (await navigator.mediaDevices.enumerateDevices()).filter(
+            (d) => d.deviceId && !["default", "communications"].includes(d.deviceId),
+          );
+          const inputs = devices.filter((d) => d.kind === "audioinput");
+          const outputs = devices.filter((d) => d.kind === "audiooutput");
+          const matches = inputs.filter(isPico);
+          selectDevice($("input"), inputs, "Choose Duet input", matches.length === 1 ? matches[0] : null);
+          const speakers = outputs.filter((d) => !isPico(d));
+          const board = outputs.filter(isPico);
+          if (context.setSinkId) {
+            selectDevice($("sink"), speakers, "Choose headphones / speakers", speakers[0]);
+            selectDevice(
+              $("target"),
+              outputs,
+              "Choose Duet test output",
+              board.length === 1 ? board[0] : null,
+            );
+            if ($("sink").value) await context.setSinkId($("sink").value);
+          } else $("sink").hidden = true;
+          id = $("input").value;
+        }
+        if (!id || (context.setSinkId && !$("sink").value)) {
+          $("hint").textContent = "Select Duet input and separate headphones or speakers below.";
+          return;
+        }
+        if (id === $("sink").value) throw Error("Choose separate speakers");
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            deviceId: { exact: id },
+            channelCount: 2,
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false,
+          },
+        });
+        source = context.createMediaStreamSource(stream);
+        analyser = context.createAnalyser();
+        analyser.fftSize = 2048;
+        const samples = new Float32Array(analyser.fftSize);
+        const gain = context.createGain();
+        gain.gain.value = 0.55;
+        source.connect(analyser).connect(gain).connect(context.destination);
+        await context.resume();
+        let last = 0;
+        meterTimer = setInterval(() => {
+          analyser.getFloatTimeDomainData(samples);
+          let peak = 0;
+          for (const v of samples) peak = Math.max(peak, Math.abs(v));
+          $("meter").value = Math.sqrt(peak);
+          if (peak > 0.0002) last = Date.now();
+          $("hint").textContent =
+            context.state !== "running"
+              ? "Audio paused · mute and enable again"
+              : Date.now() - last < 1400
+                ? "Signal received · check your selected speakers if silent"
+                : "Listening · press Play duet or send audio to the Pico.";
+        }, 100);
+        $("sound").textContent = "Mute audio";
+        if (!previous?.engine[0]) await write("engine 1");
+      } catch (e) {
+        stopAudio();
+        $("hint").textContent = e.message + " · Monitor Duet capture in your DAW.";
+      }
+    }
+    $("input").onchange = () => {
+      clearInterval(meterTimer);
+      source?.disconnect();
+      stream?.getTracks().forEach((t) => t.stop());
+      stream = null;
+      if ($("input").value) listen($("input").value);
+    };
+    $("sink").onchange = async () => {
+      try {
+        if (!$("sink").value) return stopAudio();
+        await context.setSinkId($("sink").value);
+        if (!stream && $("input").value) await listen($("input").value);
+      } catch (e) {
+        stopAudio();
+        report(e.message);
+      }
+    };
+    $("ping").onclick = async () => {
+      try {
+        if (!stream || !$("target").value || !context.setSinkId)
+          return report(
+            "Enable audio and select Duet as test output, or play a track to Duet from another app.",
+          );
+        if ($("target").value === $("sink").value) return report("Use separate test and monitor outputs.");
+        if (probe) return;
+        applyFx();
+        probe = new AudioContext({ sinkId: $("target").value });
+        await probe.resume();
+        const osc = probe.createOscillator(),
+          envelope = probe.createGain(),
+          t = probe.currentTime + 0.25;
+        osc.frequency.value = 880;
+        osc.frequency.exponentialRampToValueAtTime(330, t + 0.06);
+        envelope.gain.setValueAtTime(0, t);
+        envelope.gain.linearRampToValueAtTime(0.32, t + 0.003);
+        envelope.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+        osc.connect(envelope).connect(probe.destination);
+        osc.start(t);
+        osc.stop(t + 0.1);
+        const active = probe;
+        setTimeout(() => {
+          if (probe === active) {
+            probe.close();
+            probe = null;
+          }
+        }, 1800);
+        report("Sent a short chirp to the selected USB output. Watch Return.");
+      } catch (e) {
+        probe?.close();
+        probe = null;
+        report(e.message);
+      }
+    };
+    $("sound").onclick = () => {
+      if (stream) {
+        stopAudio();
+        $("hint").textContent = "Audio muted.";
+      } else listen();
+    };
+    $("connect").onclick = connect;
+    window.onpagehide = stop;
+    controls(false);
+    if (!navigator.serial) {
+      $("connect").disabled = true;
+      report("Web Serial unavailable. Open START.HTM in desktop Chrome or Edge.");
+    }
+  </script>
+</html>

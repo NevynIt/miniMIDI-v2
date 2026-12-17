@@ -11,6 +11,11 @@
 #include "audio.hpp"
 #include "command.hpp"
 #include "engine.hpp"
+#ifdef MM_DUET
+#include "duet.hpp"
+#include <unistd.h>
+extern "C" char __StackLimit;
+#endif
 #ifndef MM_EXTERNAL_ENGINE
 #include "studio.hpp"
 #endif
@@ -365,6 +370,14 @@ void status() {
     field("tones", {get(control.tones)});
     const auto mode = get(control.patch);
 #ifdef MM_EXTERNAL_ENGINE
+#ifdef MM_DUET
+    field("knobs", {engine::knobsFor(0), engine::knobsFor(1)});
+    auto panel = duet::panel();
+    auto fx = duet::fxState();
+    field("fx", {fx & 255, (fx >> 8) & 127, fx >> 16});
+    field("duet", {panel & 15, (panel >> 4) & 15, (panel >> 8) & 15, (panel >> 12) & 15, duet::luaBytes(),
+                   uint32_t(uintptr_t(&__StackLimit) - uintptr_t(sbrk(0)))});
+#endif
     field("maxProcessUs", {a.longestProcess});
     field("engine", {mode & 1, get(engineReady), a.events, a.faults});
 #else
@@ -398,11 +411,32 @@ void status() {
     if (used < sizeof line && tud_cdc_write_available() >= used)
         tud_cdc_write(line, used);
 }
+#ifdef MM_DUET
+uint16_t generated[2];
+void stopGenerated() {
+    for (unsigned port = 0; port < 2; ++port) {
+        for (unsigned ch = 0; ch < 16; ++ch)
+            if ((generated[port] & (1u << ch)) && tud_mounted()) {
+                uint8_t packet[] = {uint8_t(port * 16 + 11), uint8_t(176 + ch), 120, 0};
+                if (!tud_midi_packet_write(packet))
+                    ++stats.drops;
+            }
+        generated[port] = 0;
+    }
+}
+#endif
 bool pagePlaying;
 void quiet() {
     pagePlaying = false;
     echo = false;
+#ifdef MM_DUET
+    stopGenerated();
+    duet::fx(0, 0);
+    if (get(control.patch) & 1)
+        patch(0, 1, true);
+#else
     patch(0, 1, true);
+#endif
     put(control.tones, 0);
     put(control.loop, 0);
     load0 = 0;
@@ -432,10 +466,26 @@ void command(const char* s) {
     auto& x = args[0];
     auto& y = args[1];
     auto& z = args[2];
+#ifdef MM_DUET
+    if ((mm::match(s, "fx", args, 2) || mm::match(s, "fx", args, 3)) && x <= 3 && y <= 127 && z <= 1) {
+        duet::fx(x, y | (z << 8));
+        if (!(get(control.patch) & 1))
+            patch(1, 1);
+    } else if (mm::match(s, "program", args, 2) && x >= 1 && x <= 2 && y < 4) {
+        duet::send(x, 192, y, 0);
+    } else if (mm::match(s, "cc", args, 3) && x >= 1 && x <= 2 && y < 128 && z < 128) {
+        duet::send(x, 176, y, z);
+    } else
+#endif
+#ifdef MM_DUET
+        if (mm::match(s, "key", args, 3) && x >= 1 && x <= 2 && y < 128 && z < 128) {
+        duet::send(x, z ? 0x9f : 0x8f, y, z);
+#else
     if (mm::match(s, "key", args, 3) && x >= 1 && x <= MM_MIDI_PORTS && y < 128 && z < 128 &&
         (get(control.patch) & 1)) {
         uint8_t packet[] = {uint8_t(z ? 9 : 8), uint8_t(z ? 0x9f : 0x8f), uint8_t(y), uint8_t(z)};
         route_packet(x - 1, packet);
+#endif
         pagePlaying = true;
     } else if (!strcmp(s, "status"))
         status();
@@ -466,8 +516,19 @@ void command(const char* s) {
         load0 = x;
         put(control.work, y);
         slices = z;
-    } else if (!strcmp(s, "quiet"))
+    }
+#ifdef MM_DUET
+    else if (!strcmp(s, "quiet")) {
+        duet::close();
         quiet();
+    } else if (*s) {
+        duet::line(s);
+        return;
+    }
+#else
+    else if (!strcmp(s, "quiet"))
+        quiet();
+#endif
     else {
         tud_cdc_write_str("ERR\n");
         return;
@@ -484,11 +545,20 @@ void service() {
             continue;
         }
         stats.midi[index]++;
+#ifdef MM_DUET
+        if (!echo && !(get(control.patch) & 1) && get(engineReady) && (packet[0] & 15) >= 8 &&
+            (packet[0] & 15) <= 14)
+            patch(1, 1);
+#endif
         route_packet(index, packet);
         if (echo && !tud_midi_packet_write(packet))
             ++stats.drops;
     }
+#ifdef MM_DUET
+    static char buffer[768];
+#else
     static char buffer[96];
+#endif
     static unsigned used;
     static bool invalid;
     while (tud_cdc_available()) {
@@ -508,6 +578,28 @@ void service() {
     }
 }
 } // namespace
+#ifdef MM_DUET
+void duet::send(int port, int status, int a, int b) {
+    if (port == 0 && status == 176) {
+        stopGenerated();
+        patch(0, 1, true);
+        return;
+    }
+    if (!port)
+        port = 1;
+    if (port < 1 || port > 2 || status < 128 || status >= 240 || a > 127 || b > 127 || !get(engineReady))
+        return;
+    if (!(get(control.patch) & 1))
+        patch(1, 1);
+    uint8_t packet[] = {uint8_t(((port - 1) << 4) | (status >> 4)), uint8_t(status), uint8_t(a), uint8_t(b)};
+    if ((status >> 4) == 9 && b)
+        generated[port - 1] |= 1u << (status & 15);
+    route_packet(port - 1, packet);
+    if (!tud_midi_packet_write(packet))
+        ++stats.drops;
+    pagePlaying = true;
+}
+#endif
 extern "C" {
 uint8_t const* tud_descriptor_device_cb() {
     return device_bytes;
@@ -640,6 +732,10 @@ bool tud_audio_tx_done_pre_load_cb(uint8_t, uint8_t, uint8_t, uint8_t) {
     return true;
 }
 void tud_cdc_line_state_cb(uint8_t, bool dtr, bool) {
+#ifdef MM_DUET
+    if (!dtr)
+        duet::disconnect();
+#endif
     if (!dtr && pagePlaying)
         quiet();
 }
@@ -647,6 +743,9 @@ void tud_mount_cb() {
     pico_drive_mount();
 }
 void tud_umount_cb() {
+#ifdef MM_DUET
+    duet::disconnect();
+#endif
     put(control.streaming, 0);
     capture_armed = false;
     quiet();
@@ -665,6 +764,9 @@ int main() {
 #else
     multicore_launch_core1(audio_core);
 #endif
+#ifdef MM_DUET
+    duet::init();
+#endif
     setup_alarm(0);
     tusb_init();
     usb.start();
@@ -675,6 +777,10 @@ int main() {
             if (tud_mounted())
                 service();
         }
+#ifdef MM_DUET
+        if (tud_mounted())
+            duet::poll();
+#endif
         auto t = now();
         if (due(t, next)) {
             usb.sample();
