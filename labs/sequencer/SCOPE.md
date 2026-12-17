@@ -1,8 +1,8 @@
 # Sequencer proposal · Play, overdub, undo
 
-**For discussion · 17 December 2026** · [Full brief](BRIEF.md) · [How the labs fit together](../ORCHESTRATION.md)
+**For discussion · 17 December 2026** · [Full brief](BRIEF.md) · [Midnight Glass](../ORCHESTRATION.md#midnight-glass) · [Lab review](../orchestration/REVIEW.md#sequencer)
 
-**Start the sequencer now.** Build a headless C++ sequencer for recording and arranging musical events. The question is whether you can change the performer, controller, sound or clock without losing a take, its feel or a note release.
+**Keep the music playable without a screen.** The proposed headless C++ sequencer records, generates and arranges timed musical events on the Pico. The question is whether you can change the performer, controller, sound or clock while keeping the take and its feel. Settle the scope with Jill before implementation.
 
 [Listen to the 19-second example](fixtures/atlas-prism.mp3) · [Inspect the score and results](fixtures/README.md)
 
@@ -15,7 +15,16 @@ This listening example uses existing Lua and DSP builds with an offline score. T
 1. **Play without pressing Record.** Recover the last two bars from a bounded history. See the notes, their original timing and any pedal movements. Repeat with a free first take and choose how many beats it spans.
 2. **Overdub a reply.** Come in a little late on purpose. Switch to the step editor and move one other note. The late attack stays late. Undo just the reply while the bass keeps running.
 3. **Hand it over.** Queue a variation from a second controller. Close the first one. When it returns, it sees the current beat, pending change, active notes and take history. The queue survives the departure of the caller.
-4. **Try to break it.** Play the same pitch live and in a loop. Hold the pedal, change tempo and stop the loop. The live note survives. Replay the incident one event at a time, including the releases.
+4. **Let it spill.** Play over the loop. Stop just after a hit that triggers two note echoes. Hear both finish. Inspect the releases when live notes and playback overlap. Leave external voice collisions audible and avoid resetting another player's controls.
+
+## What belongs here
+
+| The musician wants to… | Sequencer responsibility | Partner |
+|---|---|---|
+| Arpeggiate a held chord | Generate timed notes live, even before recording or starting a song. Keep playing when the destination changes. | MIDI can build a chord immediately and route the result. DSP-VM or external gear sounds the notes. |
+| Capture a performance | Select one recording port and keep every arriving event in order, with timing and overdub membership. See [Q1](../orchestration/REVIEW.md#first-round-with-jill). | MIDI routing decides which sources reach the port, individually or merged. An audio recorder preserves rendered sound. |
+| Move a control while the clip plays | Record or emit ordered changes. Also expose settings such as Swing to other callers. | The destination reports its latest applied value. The [shared rehearsal](../orchestration/BUFFERS.md#one-block-three-writers) distinguishes events from that value. |
+| Stop one part | Stop producing fresh steps from that part. Preserve releases and note echoes already triggered. | DSP-VM handles voice and audio tails. Panic is a separate explicit action. |
 
 The same performance should run against a virtual clock on a PC, in the browser through WebAssembly, and with no screen or synth attached. A local sound preview makes timing audible. An optional adapter plays the same score on Prism.
 
@@ -37,7 +46,7 @@ Use “overdub this track at the next bar” as the first example. These are res
 |---|---|
 | Caller to owner | A request ID, a stable target, a musical operation and when it should take effect. Distinguish immediate, next boundary and explicit position. |
 | Clock and inputs to engine | Time window, run identity, selected source and timestamped notes, pedals and controls. Preserve event origin through transformations. |
-| Engine to destinations | Ordered events with time, source and note identity, plus scoped cancellation. Audio placement belongs at the graph boundary. |
+| Engine to destinations | Ordered events with time and source, enough information to pair ordinary releases, and cancellation of future work for one part. The destination maps time to audio frames. |
 | Owner to callers | Queued, applied, cancelled or rejected, with effective time and reason where relevant. A fresh snapshot exposes active state and available limits. |
 
 Keep the timing path bounded. The engine can run with scripting, rendering and detailed tracing switched off. Make a full queue visible and protect releases. A slow display can skip old frames.
@@ -54,12 +63,12 @@ Keep the timing path bounded. The engine can run with scripting, rendering and d
 
 ## Work that can overlap
 
-| Start | Independent work | First meeting point |
+| Lab | Independent work after scope review | First meeting point |
 |---|---|---|
-| Now | Sequencer owns recording, time and playback. MIDI owns route and gesture handling. | Exchange a timed take. Release a P-85 key after changing mode. Stop the loop while another source holds the same pitch. |
-| Now | DSP keeps developing sounds. Lua keeps developing scripting and lifecycle. | Replay the [reference phrase](fixtures/atlas-prism.csv). Replace the temporary input with a one-shot script that installs it and exits. Confirm the script can stay closed. |
-| Alongside those | Audio buffers test repeated writes, sample positions, fades and storage. | Send a record request for the next bar. Compare its requested and actual first sample, including when capacity is exhausted. |
-| Once two callers work | Compare the provisional interfaces, then decide which contracts and labs to publish separately. | Reconnect a surface during playback and recover state from the headless owner. |
+| MIDI, sequencer and DSP-VM | Supply simulated neighbours for the same [performance](../ORCHESTRATION.md#midnight-glass). Surfaces interpret gestures, MIDI routes, the sequencer arranges events and DSP-VM renders. | Compare note order and control changes. Switch sounds while arpeggiating. |
+| Lua | Install a pattern, request a launch and exit. | Replay the [reference phrase](fixtures/atlas-prism.csv) with the script closed. |
+| Audio buffers and looper | Explore track timing and ring wrap independently of the looper's sample storage, fades and overdubs. | Compare a next-bar request with the first recorded frame, including a rejected request when full. |
+| Surfaces | Compare provisional interfaces once two callers can drive the same commands. | Reconnect during playback and recover current and pending state. |
 
 For the first run, supply local input traces, an event log, a small audible output and a simulated audio destination. Keep the full router, physical surfaces, Lua runtime, instrument implementation and sample storage independently replaceable. Exercise real neighbors as they become available.
 

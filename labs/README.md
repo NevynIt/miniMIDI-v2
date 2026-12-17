@@ -14,26 +14,26 @@ Original code + unfinished ideas
 
 Each agent owns a whole experiment, not just its first demo. [AGENTS.md](AGENTS.md) contains the shared essentials; architecture, workflow and depth are otherwise the agent's responsibility. Meaningful testing supports development across the full scope rather than repeatedly gating a small subset.
 
-See [One performance across miniMIDI](ORCHESTRATION.md) for the shared musical goals and proposed boundaries between labs.
+**[Midnight Glass](ORCHESTRATION.md#midnight-glass)** brings MIDI, sequencer and DSP-VM together. See [events, shared values and audio](orchestration/BUFFERS.md) for the handoffs and [three lab reviews](orchestration/REVIEW.md) for the independent experiments and questions for Jill.
 
 ## Experiments
 
 | Lab | Intended result |
 | --- | --- |
-| [synth-engine](synth-engine/BRIEF.md) | Oscillators, harmonic/formant synthesis, envelopes, modulation, filters, voices and instruments |
+| [synth-engine](synth-engine/BRIEF.md) | Reference sounds, operator development and comparisons for the DSP-VM instrument runtime |
 | [fixed-point](fixed-point/BRIEF.md) | Reusable arithmetic, conversions, numerical policies and performance exploration |
-| [dsp-vm](dsp-vm/BRIEF.md) | Programmable DSP execution, authoring/debugging tools and meaningful sound-processing programs |
+| [dsp-vm](dsp-vm/BRIEF.md) | Instruments, synthesis, sound effects, programmable DSP execution and authoring/debugging tools |
 | [audio-buffers](audio-buffers/BRIEF.md) | Multitrack buffering, scheduling, synchronization and logical TDM exploration |
 | [object-store](object-store/BRIEF.md) | Persistent objects, references, updates, recovery and compaction |
 | [config-compiler](config-compiler/BRIEF.md) | Configuration language, compiler, linking and usable binary packages |
 | [parser-engine](parser-engine/BRIEF.md) | Parsing, grammar tooling, regex, replacement and understandable execution |
 | [lua-runtime](lua-runtime/BRIEF.md) | Scripted control, bindings, consoles and binary packing |
-| [midi-processor](midi-processor/BRIEF.md) | Stateful routing, filtering, transformations and rulesets |
-| [sequencer](sequencer/BRIEF.md) | Musical scheduling, loops, transport and timed control/envelopes |
+| [midi-processor](midi-processor/BRIEF.md) | Stateful routing, filtering, immediate transformations, Learn and rulesets |
+| [sequencer](sequencer/BRIEF.md) | Live arpeggiation, musical scheduling, recording, overdubs, loops, transport and automation |
 | [usb-descriptors](usb-descriptors/BRIEF.md) | Working Pico composite USB firmware, multichannel audio/MIDI, descriptor tooling and real-host validation |
 | [diagnostics](diagnostics/BRIEF.md) | Logging, filtering, sinks, buffering and useful failure diagnostics |
 
-**First two experiments: DSP-VM and USB composite device.** Run the DSP-VM independently; USB is a real-Pico experiment with operator-authorized hardware access. Multi-Pico TDM follows later. The [synth assignment](synth-engine/START_HERE.md) remains available.
+**Parallel scope review.** MIDI, sequencer and DSP-VM can rehearse independently with simulated neighbours. Audio buffers can investigate logical TDM and clock behaviour separately. Physical multi-Pico timing requires hardware evidence. The [USB experiment](usb-descriptors/README.md) uses operator-authorized hardware.
 
 ## Development environment
 
@@ -72,4 +72,4 @@ The helper refuses collisions rather than overwriting work. Labs remain independ
 
 Source references start at [miniMIDI `0554c951`](https://github.com/NevynIt/miniMIDI/tree/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5). Explore related code and history as needed. Briefs describe assignments, not claims that those capabilities already work.
 
-At this guidance revision, the repository contains briefs and the starter, not completed lab implementations. The starter's [recorded checks](_template/docs/verification.md) are separate from experiment results. PC/browser results do not establish physical Pico timing or hardware correctness; integration into the firmware comes later.
+See the [DSP](dsp-vm/README.md), [Lua](lua-runtime/README.md) and [USB](usb-descriptors/README.md) workbenches for existing work. The starter's [recorded checks](_template/docs/verification.md) are separate from experiment results. PC/browser results do not establish physical Pico timing or hardware correctness.

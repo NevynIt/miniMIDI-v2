@@ -2,6 +2,8 @@
 
 **Goal:** complete the stateful routing, filtering and transformation engine from Jill's original design, with an explorable configuration and event flow. Follow [shared guidance](../AGENTS.md).
 
+**Scope for discussion.** [Midnight Glass](../ORCHESTRATION.md#midnight-glass) places immediate harmony, routing and MIDI Learn here. Separate surfaces recognise device gestures. Explore the old timing hooks by completing a trigger that lacks a release or requesting a timed action from a simulated sequencer. The sequencer owns the live arp and timed note echoes. See the [MIDI review](../orchestration/REVIEW.md#midi-processor).
+
 ## Original work
 
 Read [src v0/miniMIDI.md](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src%20v0/miniMIDI.md) and [src v0](https://github.com/NevynIt/miniMIDI/tree/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src%20v0): `process_msg.cpp`, `process_cmd.cpp`, `data_types.h`, MIDI and configuration code. The later [mod_USB_MIDI.cpp](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/mod_USB_MIDI.cpp) is a placeholder, not a completed replacement for the older engine.

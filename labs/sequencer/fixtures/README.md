@@ -26,7 +26,7 @@ Use the CSV row order for ties. Events fall in half-open blocks, including the f
 
 In one 64-frame block, play C4 at frame 4. At 24, release it and attack the same pitch with the same velocity. Release the second note at 48. Repeat with the block split exactly at 24. Both transitions at 24 must arrive in order, even though the gate looks unchanged afterwards. Then use two sources and disconnect just one.
 
-This proposed test comes from the DSP worktree's `docs/firmware-research/10-voice-events.md`. Its same-pitch case is separate from the listening comparison above.
+This proposed test comes from the [voice-event discussion](../../../docs/firmware-research/10-voice-events.md#one-shared-test). The [Midnight Glass score](../../orchestration/BUFFERS.md#one-block-three-writers) adds three control changes. Both are separate from the listening comparison above.
 
 ## What was measured
 

@@ -2,6 +2,8 @@
 
 **Goal:** complete Jill's programmable DSP engine and its authoring/debugging experience, preserving the useful instruction and wave-processing ideas. Follow [shared guidance](../AGENTS.md).
 
+**Performance scope.** [ADR 0016](docs/adr/0016-synthesis-in-patches.md) places instruments, synthesis and effects in the patch runtime. [Midnight Glass](../ORCHESTRATION.md#midnight-glass) explores the handoff from routed events to that runtime. See [events, values and audio](../orchestration/BUFFERS.md) and the [DSP review](../orchestration/REVIEW.md#dsp-vm). The existing [DSP scope](SCOPE.md) and decisions still apply.
+
 ## Original work
 
 Start in [src/dsp](https://github.com/NevynIt/miniMIDI/tree/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/dsp): `exec_asm.h/.cpp`, `wave_opCodes.h`, `wave_script_wave.h`, `wave_logic_wave.h`, `wave_logic_base.h`, and related operators. Read [todo.md](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/todo.md) for assembly/configuration ideas. Distinguish the dedicated DSP interpreter from Lua.
