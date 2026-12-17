@@ -169,6 +169,22 @@ block:
   trace(messages);
   CHECK(messages.state().r[14] == 101 && messages.outgoing.get(0).data2 == 64);
   CHECK(messages.state().r[11] == 0x3c90 && messages.actions == 1);
+  // All MIDI notes must agree with the reference, including table and
+  // non-table rates, live dispatch, and one-instruction debugging.
+  auto pitch = compile("block:\n from7 r1,r0\n note r2,r1\n inc r0\n ret");
+  for (unsigned rate : {44100, 48000, 96000}) {
+    VM live(pitch, rate), stepped(pitch, rate);
+    for (int key = 0; key < 128; ++key) {
+      live.begin(48);
+      CHECK(live.run());
+      stepped.begin(48);
+      trace(stepped);
+      CHECK(live.state().r == stepped.state().r);
+      CHECK(live.state().r[1] == toWord(encode(key / 127.)));
+      CHECK(live.state().r[2] == increment(440 * std::exp2((key - 69) / 12.), rate));
+      CHECK(live.trace().cost == stepped.trace().cost && live.trace().steps == 4);
+    }
+  }
   for (int i = 0; i < int(Op::Count); i++)
     if (!executed.contains(Op(i)))
       std::cerr << "Missing " << specs[i].name << "\n";

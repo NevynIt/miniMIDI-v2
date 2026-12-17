@@ -25,20 +25,22 @@
      parser.add_argument(
          "--recover", action="store_true", help="Allow recovery of a target that does not enumerate"
      )
-@@ -76,7 +90,11 @@
+@@ -76,7 +90,13 @@
      if args.image and (not args.image.is_file() or args.image.suffix != ".uf2"):
          parser.error("Missing UF2 image")
      serial = read(TARGET, "serial").upper()
 -    if not boot() and serial != FLASH_ID and (serial or not args.recover):
 +    if args.ram and args.image:
 +        check_ram(args.image)
-+    running_ram = (args.ram and args.reset and serial == "E"*16 and
-+                   read(TARGET,"idVendor") == "cafe" and read(TARGET,"idProduct") == "4054")
++    pid = read(TARGET, "idProduct")
++    harmony = pid == "4052" and read(TARGET, "product") == "miniMIDI Harmony"
++    running_ram = (args.ram and args.reset and serial == "E" * 16
++                   and read(TARGET, "idVendor") == "cafe" and (pid == "4054" or harmony))
 +    if not running_ram and not boot() and serial != FLASH_ID and (serial or not args.recover):
          raise SystemExit("Target has changed or is absent")
      previous = read(TARGET, "devnum")
      if args.reset:
-@@ -114,7 +132,22 @@
+@@ -114,7 +134,22 @@
          if result.returncode:
              raise SystemExit(result.stdout + result.stderr)
      time.sleep(0.8)

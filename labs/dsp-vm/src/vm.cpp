@@ -90,6 +90,10 @@ void VM::reset() {
     auto &r = p.regs[i];
     if (r.kind == "param")
       control(i, r.initial);
+#if DSP_FIXED
+    else if (r.initial == 0)
+      continue; // Already zeroed with State. Avoid soft-float conversion on reset.
+#endif
     else if (r.kind == "index")
       s.r[i] = Word(r.initial);
     else
@@ -337,9 +341,31 @@ static Sample biquad(Sample x, Word *h, const Word *k) {
   h[2] = toWord(y);
   return y;
 }
-bool VM::step() {
+#if DSP_FIXED
+static unsigned midiPosition(Sample v) {
+  return (Wide(std::max<Sample>(0, v)) * 127 + one / 2) >> (bits - 1);
+}
+#if DSP_PRECISION == 16
+// The USB engine runs at 48 kHz. Share this table across every voice.
+static constexpr auto usbPitch = [] {
+  std::array<Phase, 128> table{};
+  constexpr double semitone = 1.0594630943592953;
+  double step = 440 * cycle / 48000;
+  for (int k = 69; k >= 0; --k, step /= semitone)
+    table[k] = Phase(step + .5);
+  step = 440 * cycle / 48000;
+  for (int k = 69; k < 128; ++k, step *= semitone)
+    table[k] = Phase(step + .5);
+  return table;
+}();
+#endif
+#endif
+// Keep the live interpreter in one stack frame until a hook returns.
+// The debugger exits at the same instruction boundary after a single step.
+bool VM::execute(bool single) {
   if (!running())
     return false;
+dispatch:
   if (size_t(t.pc) >= p.code.size()) {
     fail(Fault::PC);
     return false;
@@ -445,7 +471,7 @@ bool VM::step() {
   case Op::to7: {
     auto v = val(b);
 #if DSP_FIXED
-    r[a] = (Wide(std::max<Sample>(0, v)) * 127 + one / 2) >> (bits - 1);
+    r[a] = midiPosition(v);
 #else
     if (!std::isfinite(v))
       fail(Fault::Numeric);
@@ -456,11 +482,7 @@ bool VM::step() {
   }
   case Op::from7: {
     auto v = std::min<Word>(127, word(b));
-#if DSP_FIXED
-    put(a, saturate((Wide(v) * one + 63) / 127));
-#else
-    put(a, Sample(v) / 127);
-#endif
+    put(a, midiLevel(v));
     break;
   }
   case Op::action:
@@ -492,6 +514,12 @@ bool VM::step() {
     finished = true;
     break;
   case Op::note: {
+#if DSP_FIXED && DSP_PRECISION == 16
+    if (hz == 48000) {
+      r[a] = usbPitch[midiPosition(val(b))];
+      break;
+    }
+#endif
     double note = decode(val(b));
     if (!std::isfinite(note))
       fail(Fault::Numeric);
@@ -810,14 +838,17 @@ bool VM::step() {
   if (t.fault == Fault::None) {
     if (size_t(next) >= p.code.size())
       fail(Fault::PC);
-    else
+    else {
       t.pc = next;
+      if (!single)
+        goto dispatch;
+    }
   }
   return running();
 }
 bool VM::run(int breakpoint) {
   while (running() && t.pc != breakpoint)
-    step();
+    execute(breakpoint >= 0);
   if (t.fault != Fault::None) {
     fallback();
     return false;

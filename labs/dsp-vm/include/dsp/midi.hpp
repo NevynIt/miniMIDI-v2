@@ -30,6 +30,14 @@ constexpr int midiLength(unsigned status) {
     return 0;
   }
 }
+// Exact 7-bit input to unipolar signal, including saturated full scale.
+inline Sample midiLevel(unsigned value) {
+#if DSP_FIXED
+  return saturate((Wide(value) * one + 63) / 127);
+#else
+  return Sample(value / 127.);
+#endif
+}
 struct Message {
   uint8_t status = 0, data1 = 0, data2 = 0, length = 0;
   uint8_t port = 0, time = 0, voice = 0, invalid = 0;

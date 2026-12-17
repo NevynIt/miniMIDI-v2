@@ -13,7 +13,7 @@ constexpr uint8_t package[] = {
 #include "rack.inc"
 };
 dsp::Rack rack(rate);
-bool used[channels];
+bool used[channels], mono;
 struct Packet {
   uint8_t bytes[4];
 };
@@ -30,7 +30,12 @@ bool receive(uint8_t *packet) {
 bool init() {
   if (!rack.loadPackage(package))
     return false;
+  // Mono racks feed the same summed signal to every USB output.
+  mono = std::none_of(rack.parts.begin(), rack.parts.end(), [](const auto &p) {
+    return p.mix && p.vm->program().outputs > 1;
+  });
   for (int c = 0; c < channels; ++c) {
+    mono &= rack.outputBus[c] == rack.outputBus[0];
     used[c] = rack.inputBus[c] >= 0;
     for (auto &p : rack.parts)
       used[c] |= p.vm->program().inputs > c;
@@ -81,6 +86,11 @@ bool process(Input in, Output out, Events midi) {
     }
   }
   for (int c = 0; c < channels; ++c) {
+    if (mono && c) {
+      for (auto &frame : out)
+        frame.sample[c] = frame.sample[0];
+      continue;
+    }
     int32_t mix[frames] = {};
     if (rack.outputBus[c] >= 0)
       std::copy_n(rack.shared[rack.outputBus[c]].data(), frames, mix);

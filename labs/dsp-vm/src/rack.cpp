@@ -9,8 +9,8 @@ void Rack::publish(int g, int v, Hook hook) {
   auto &voice = inst.voices[v];
   unsigned cell = inst.base + v * 3;
   auto *dst = shared[inst.bus].data() + cell;
-  const Sample values[] = {encode(std::max(0, voice.key) / 127.), encode(voice.velocity / 127.),
-                           encode(hook == Hook::Attack ? 1 : 0)};
+  const Sample values[] = {midiLevel(std::max(0, voice.key)), midiLevel(voice.velocity),
+                           hook == Hook::Attack ? encode(1) : Sample(0)};
   for (int j = 0; j < 3; j++) {
 #ifndef DSP_CORE_ONLY
     const bool changed = dst[j] != values[j];
@@ -351,17 +351,17 @@ bool Rack::runChains() {
       return false;
     lanes[n++] = &v;
   }
-  for (int i = frame; i < frames; ++i) {
-    for (unsigned j = 0; j < n; ++j) {
-      auto &chain = lanes[j]->chain;
-      Sample x = 0;
-      for (unsigned k = 0; k < chain.count; ++k)
-        x = chain.calls[k].run(x,chain.calls[k].base);
-      chain.output[i] = x;
-    }
-  }
+  // No events, shared access or branching remain. Finish each private
+  // voice in declaration order, keeping the call list local to this loop.
   for (unsigned j = 0; j < n; ++j) {
     auto &vm = *lanes[j];
+    const auto &chain = vm.chain;
+    for (int i = frame; i < frames; ++i) {
+      Sample x = chain.calls[0].run(0, chain.calls[0].base);
+      for (unsigned k = 1; k < chain.count; ++k)
+        x = chain.calls[k].run(x, chain.calls[k].base);
+      chain.output[i] = x;
+    }
     vm.invoke(Hook::Sample,frames-1);
     vm.s.r[X] = toWord(vm.chain.output[frames-1]);
     vm.t.pc = -1;
@@ -539,7 +539,7 @@ bool Rack::run(bool debug) {
     auto &p = parts[current];
     unsigned before = p.vm->trace().steps;
     while (p.vm->running())
-      p.vm->step();
+      p.vm->execute(false);
     steps += p.vm->trace().steps - before;
     if (p.vm->trace().fault != Fault::None) {
       if (debug)

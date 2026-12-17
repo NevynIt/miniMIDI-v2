@@ -51,7 +51,7 @@ public:
   bool midi(unsigned cc, unsigned value);
   double value(int reg) const;
   void begin(int frames, Hook event = Hook::Count);
-  bool step();
+  bool step() { return execute(true); }
   bool running() const { return t.pc >= 0 && t.fault == Fault::None; }
   bool run(int breakpoint = -1);
   // Channel-major host blocks. On runtime failure, dry where available or silence.
@@ -99,6 +99,7 @@ private:
   int frames = 0;
   Hook event = Hook::Count;
   Trace t;
+  bool execute(bool single);
   void schedule();
   void fail(Fault e) { t.fault = e; }
   bool charge(unsigned n);

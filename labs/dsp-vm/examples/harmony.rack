@@ -12,13 +12,17 @@
 .index velocity auto 0
 .index channel auto 1
 .index down auto 0
+.index page auto 0
+.index limit auto 0
 .buffer held b0 128
 .buffer uses b1 128
 .buffer channels b2 128
+.buffer counts b4 16
 setup:
   sel i0, held
   sel i1, uses
   sel i2, channels
+  sel i3, counts
   ret
 block:
   ; Change only the third of each held chord.
@@ -28,7 +32,15 @@ block:
   isub x, wanted
   lit wanted, x
   jeq third, wanted, play
-  lit key, 0
+  ; Each count covers eight adjacent keys. Skip empty ranges on the Pico.
+  lit page, 0
+pages:
+  lkp_arr i3, page
+  jz out, next_page
+  lit key, page
+  shl key, 3
+  lit limit, key
+  iadd limit, 8
 scan:
   lkp_arr i0, key
   jz out, skip
@@ -45,11 +57,16 @@ scan:
   call tone
 skip:
   inc key
-  jlt key, 128, scan
+  jlt key, limit, scan
+next_page:
+  inc page
+  jlt page, 16, pages
   lit third, wanted
 play:
   each m, keys, notes
     lit key, m.key
+    lit page, key
+    shr page, 3
     lit channel, m.channel
     lit velocity, m.velocity
     mmatch down, m, 2
@@ -60,6 +77,9 @@ play:
     store i0, key
     lit out, channel
     store i2, key
+    lkp_arr i3, page
+    inc out
+    store i3, page
     jmp triad
 up:
     lkp_arr i0, key
@@ -68,6 +88,9 @@ up:
     store i0, key
     lkp_arr i2, key
     lit channel, out
+    lkp_arr i3, page
+    dec out
+    store i3, page
 triad:
     lit n.key, key
     iadd n.key, 2

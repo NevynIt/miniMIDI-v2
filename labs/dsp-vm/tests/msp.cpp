@@ -74,6 +74,22 @@ static void harmony() {
   expect(render(r, {key(60, false)}), {-62, -66, -69});
   CHECK(r.restore(checkpoint));
   expect(render(r, {key(60, false)}), {-62, -66, -69});
+
+  // Keep the other chord in the same eight-key range active. Duplicate
+  // attacks and unmatched releases must leave the occupancy count alone.
+  r.reset();
+  Event minor{0, Event::CC, 1, 1, 1, 127};
+  expect(render(r, {key(60), key(62)}), {62, 66, 69, 64, 68, 71});
+  expect(render(r, {key(60), key(61, false)}), {});
+  expect(render(r, {key(60, false)}), {-62, -66, -69});
+  expect(render(r, {minor}), {-68, 67});
+  expect(render(r, {key(62, false)}), {-64, -67, -71});
+  CHECK(fromWord(0) == r.parts[0].vm->buffer(4).data[7]);
+  // Opposite ends of the keyboard. Ignore out-of-range generated notes.
+  r.reset();
+  expect(render(r, {key(120), key(0), key(127)}), {122, 126, 2, 6, 9});
+  expect(render(r, {minor}), {-6, 5, -126, 125});
+  expect(render(r, {key(0, false), key(120, false), key(127, false)}), {-2, -5, -9, -122, -125});
 }
 static void records() {
   Rack r;

@@ -84,33 +84,33 @@ python3 tests/msp.py
 
 ### Host measurements
 
-[Benchmark source](../tests/midi_bench.cpp) · Linux x86-64, release build, 32-bit phase, 48 frames at 48 kHz. Values are median nanoseconds per window over seven timed runs. The native references verify matching outputs before timing. These measurements exclude the operating system's audio and MIDI devices.
+[Benchmark source](../tests/midi_bench.cpp) · Linux x86-64, release build, 32-bit phase, 48 frames at 48 kHz. Each invocation times seven batches and reports the median nanoseconds per window. The table gives the median of five invocations per profile. The native references verify matching outputs before timing. These measurements exclude the operating system's audio and MIDI devices.
 
 | Work per window | Fixed16 | Fixed32 | Float32 | Float64 |
 |---|---:|---:|---:|---:|
-| Native fixed triads | 11.5 | 11.1 | 12.4 | 12.2 |
-| VM explicit loop | 429.0 | 399.0 | 390.1 | 418.3 |
-| VM each | 478.0 | 455.9 | 457.4 | 483.3 |
-| VM each, empty | 17.8 | 16.7 | 17.5 | 17.1 |
-| One VM sample per record | 407.5 | 391.0 | 401.9 | 432.6 |
-| Native C7 action sink | 5.0 | 7.1 | 5.0 | 12.3 |
-| VM C7 action sink | 356.1 | 484.7 | 364.2 | 554.9 |
-| Native voice detector and stereo | 111.8 | 109.8 | 88.2 | 99.3 |
-| One mixed VM | 2,249.3 | 2,220.7 | 2,412.2 | 2,560.8 |
-| Separate audio and MIDI VMs | 2,943.2 | 2,776.3 | 2,897.4 | 2,928.8 |
+| Native fixed triads | 11.4 | 11.3 | 11.2 | 12.0 |
+| VM explicit loop | 262.0 | 268.0 | 266.5 | 280.2 |
+| VM each | 323.7 | 328.7 | 329.2 | 331.8 |
+| VM each, empty | 13.0 | 12.5 | 12.9 | 12.8 |
+| One VM sample per record | 279.2 | 285.8 | 293.5 | 297.5 |
+| Native C7 action sink | 5.2 | 6.1 | 7.1 | 6.0 |
+| VM C7 action sink | 256.4 | 256.4 | 310.6 | 254.9 |
+| Native voice detector and stereo | 113.3 | 116.4 | 85.2 | 96.2 |
+| One mixed VM | 1,433.6 | 1,431.3 | 1,505.5 | 1,533.8 |
+| Separate audio and MIDI VMs | 1,810.3 | 1,878.6 | 1,948.5 | 1,985.4 |
 
 The triad test transforms seven notes plus one ignored CC into 21 records. It measures the fixed chord loop, excluding the full Harmony patch's held-note accounting and synth. The explicit loop used 64 instruction bytes and 101 steps. The shorthand used 76 bytes and 134 steps, including the port check. One sample per event worked for the filter but needed a dummy frame on an empty input. A common block loop lets a mixed patch keep its audio frame count independent of MIDI activity.
 
-The vocal comparison uses the same held key, pulses and constant modulation value. The split implementation copies the envelope between the two calls. The single program is faster in all four profiles. Keep `each` as the default authoring form. Consider compiled operations for expensive sample processing once measured on target. A chain of one, three and six transposers took 0.26, 0.49 and 0.81 µs in Fixed16. A hit supplied at frame 30 arrived after all six within the same call.
+The vocal comparison uses the same held key, pulses and constant modulation value. The split implementation copies the envelope between the two calls. The single program had a lower median in all four profiles. The ranges overlapped on this shared host. Keep `each` as the default authoring form. Consider compiled operations for expensive sample processing once measured on target. A chain of one, three and six transposers took 0.24, 0.41 and 0.66 µs in Fixed16. A hit supplied at frame 30 arrived after all six within the same call.
 
 | Complete rack | Fixed16 | Fixed32 | Float32 | Float64 |
 |---|---:|---:|---:|---:|
-| Harmony package load peak, bytes | 59,457 | 63,333 | 62,773 | 74,269 |
+| Harmony package load peak, bytes | 59,725 | 63,633 | 63,073 | 74,645 |
 | Vocal Bass package load peak, bytes | 56,042 | 58,640 | 58,320 | 65,704 |
-| Harmony longest 48-frame render, µs | 16.2 | 15.5 | 19.8 | 22.2 |
-| Vocal Bass longest 48-frame render, µs | 5.4 | 5.5 | 14.8 | 7.4 |
+| Harmony longest 48-frame render, µs | 5.4 | 14.2 | 24.1 | 19.0 |
+| Vocal Bass longest 48-frame render, µs | 4.3 | 4.2 | 6.7 | 7.2 |
 
-Peak bytes count ordinary C++ heap requests during package loading with host tracing enabled. Add 4,616 bytes for the rack object. This excludes the caller's image, allocator overhead and stack. The host reported zero playback allocations and zero missed block deadlines in 1,000 windows per combination of rack, profile and size (48, 64 and 128 frames). These are observed maxima on a shared host. They give no guarantee of Pico performance or USB latency.
+Peak bytes count ordinary C++ heap requests during package loading with host tracing enabled. Add 4,616 bytes for the rack object. This excludes the caller's image, allocator overhead and stack. The host reported zero playback allocations and zero missed block deadlines in each of five runs of 1,000 windows per combination of rack, profile and size (48, 64 and 128 frames). These are observed maxima on a shared host. They give no guarantee of Pico performance or USB latency.
 
 ## Two USB firmware images
 
@@ -118,7 +118,49 @@ Peak bytes count ordinary C++ heap requests during package loading with host tra
 
 | Image | Target reported by picotool | ELF text | ELF BSS |
 |---|---|---:|---:|
-| [Pico](../artifacts/dsp-vm-pico-rp2040.uf2) | rp2040 | 139,368 B | 63,392 B |
-| [Pico 2](../artifacts/dsp-vm-pico2-rp2350.uf2) | rp2350-arm-s | 134,836 B | 62,744 B |
+| [Pico](../artifacts/dsp-vm-pico-rp2040.uf2) | rp2040 | 140,868 B | 63,392 B |
+| [Pico 2](../artifacts/dsp-vm-pico2-rp2350.uf2) | rp2350-arm-s | 135,784 B | 62,748 B |
 
-The [USB host fixture](../tests/usb_harmony.cpp) runs the actual adapter and embedded package, verifies return packets, the chord switch, shared A4, stereo audio and the release tail. Both files passed target inspection. Physical USB enumeration, return latency and execution margins on these images still need a hardware run. Earlier Prism board measurements apply only to that earlier firmware.
+The [USB host fixture](../tests/usb_harmony.cpp) tests the embedded package, return packets, shared A4, stereo audio, six voices and release tails. Both flash files passed target inspection. The physical run below used the same source and patch in SRAM. Flash execution and RP2350 hardware timing remain untested.
+
+## Harmony on the RP2040
+
+**The updated patch met every deadline in the six-voice score.** Hold C4, move CC1, release with velocity zero, then play C4 and G4 together. Their shared A4 stays up until both keys lift. Finally press C4 and D4 together and change both thirds with CC1.
+
+One stock RP2040 ran the release SRAM build at 125 MHz with SDK 2.1.1. The USB host recorded stereo PCM16 at 48 kHz. Each DSP block of 64 frames gets 1,333 or 1,334 µs. I alternated the original build (`d90c98c`) and the updated build five times, rebooting between takes. Each four-second recording includes 14 input messages and 34 expected returns.
+
+| Per take, median [range] | Original | Updated |
+|---|---:|---:|
+| Longest block including service time, µs | 2,212 [2,210–2,214] | 1,103 [1,103–1,105] |
+| Longest engine call, µs | 2,200 [2,199–2,202] | 1,091 [1,091–1,092] |
+| DSP core busy, % | 38.12 [38.12–38.15] | 31.85 [31.83–31.87] |
+| Median USB MIDI round trip, ms | 2.37 [2.11–2.70] | 2.29 [1.59–2.60] |
+| Missed blocks, all five takes | 15 of 13,940 | 0 of 13,946 |
+| Capture underruns, all five takes | 2 | 0 |
+
+Counters cover the score after capture starts, from about 150 ms to 3.87 s. The original also missed a block on each USB mount. The update missed none on mount. Round trip runs from the host RawMIDI write to reading the entire reply. Its ranges overlap. The test checks every MIDI byte, left and right equality, the recorded pitches, clipping and final silence.
+
+**Where the time went.** Changing CC1 used to scan all 128 keys. Harmony now spends 16 cells on counts, one per eight keys, and skips empty ranges. The interpreter keeps a hook in one call until it returns, with the same checks and single-step boundaries. Fixed16 at 48 kHz uses one compile-time pitch table. A private native chain can finish each voice in turn after the last event. The adapter sums a mono rack once for both USB lanes.
+
+### How hard can you hit it?
+
+Each burst arrives as one RawMIDI write. These are peak block times across five attacks with recording active. The instrument has six voices. Extra generated notes still leave over MIDI and can steal a voice locally.
+
+| Input keys | Generated attacks | Block time, µs | Late attacks |
+|---|---:|---:|---:|
+| C4, D4 | 6 | 1,103–1,113 | 0/5 |
+| C4, E4, G4 | 6 | 1,203–1,204 | 0/5 |
+| C4, D4, F4 | 8 | 1,274 | 0/5 |
+| C4, D4, F4, A♭4 | 10 | 1,436–1,437 | 5/5 |
+| Ten keys spaced ten semitones apart | 30 | 2,694 | 5/5 |
+
+All bursts returned the expected notes and releases. Ten simultaneous input keys caused an audio underrun in each trial. Keep some margin for other processing. These examples give observed costs for specific chords, with no universal limit on the number of keys.
+
+### Repeat on the assigned bench
+
+```sh
+tools/boards.sh --ram                 # build and inspect only
+pico/usb/harmony-ram.sh --bursts      # hardware, five takes and a separate overload test
+```
+
+Use the [shared bench](../../environment/USB.md) only while assigned, with audio and MIDI clients closed. The [runner](../pico/usb/harmony-ram.sh) needs ALSA utilities, patch, OpenOCD and the lab probe. It checks the board, loads SRAM, runs the [score](../pico/usb/harmony_bench.py) and resets back into flash. WAV files and JSON counters land in `build-harmony/recordings/`. A deadline miss in the main score fails the test. The optional burst test reports overload separately. If interrupted, run `python3 build-harmony/host/deploy.py --ram --reset` or power cycle the target.

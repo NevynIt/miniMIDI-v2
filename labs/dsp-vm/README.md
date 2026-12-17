@@ -12,7 +12,9 @@ Hold **A** on your computer keyboard. C4 becomes D4, F♯4 and A4. Move **Minor*
 2. After restart, monitor **miniMIDI Harmony** as a stereo USB input at 48 kHz. Disable MIDI thru. Send C4 to its MIDI port or open **START.HTM** on the MINIMIDI drive in a browser with Web MIDI.
 3. Listen for a chord and record the three returned notes. Sweep CC1 and release C4. The chimes ring out.
 
-Rebuild both images from this directory with `tools/boards.sh`. It uses CMake, Ninja, a host C++20 compiler, Python 3, Arm GCC, the Pico SDK (`PICO_SDK_PATH`, default `/opt/pico-sdk`), picotool and the sibling USB descriptor lab. The script runs the [USB host test](tests/usb_harmony.cpp) and prints each UF2 target. Both targets and the embedded package passed these checks. These images still need a physical board test.
+Rebuild both images from this directory with `tools/boards.sh`. It uses CMake, Ninja, a host C++20 compiler, Python 3, Arm GCC, the Pico SDK (`PICO_SDK_PATH`, default `/opt/pico-sdk`), picotool and the sibling USB descriptor lab. The script runs the [USB host test](tests/usb_harmony.cpp) and prints each UF2 target. Both images passed the build and target checks.
+
+**[Real RP2040 results](docs/midi.md#harmony-on-the-rp2040)** · Running from SRAM, Harmony returned all 170 expected messages with zero missed audio deadlines in five takes. Four simultaneous keys generating ten attacks exceeded the time budget. Flash timing and physical Pico 2 tests remain open.
 
 ## Explore the workbench
 
