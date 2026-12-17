@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Train · miniMIDI Sequencer</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f3f2ea;color:#123335;font:500 14px/1.45 system-ui,sans-serif;margin:0 auto;width:min(1140px,96%);padding:20px 0 42px}
+header,header .row,header .actions,#monitor,.end{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{background:#123335;color:#fbfbf2;padding:clamp(16px,2.4vw,32px);border-radius:24px;margin-bottom:20px;gap:16px;justify-content:space-between}
+header h1{font-size:clamp(34px,4vw,54px);letter-spacing:-.06em;line-height:1;margin:7px 0}
+header .label,header .bar{font:700 12px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.11em;color:#c9fa79}
+header .row{justify-content:space-between}
+header .actions{max-width:380px;justify-content:flex-end}
+header .row,header .trip,#monitor{width:100%}
+header button,#monitor select{font:650 13px system-ui;cursor:pointer;color:inherit;background:#234748;padding:10px 14px;border:1px solid #ffffff47;border-radius:11px;min-width:0;max-width:100%}
+header button:enabled:hover{border-color:white}
+header #connect,header #listen.active{background:#c9fa79;color:#123335;border-color:transparent}
+header #panic{color:#ffb6a7}
+header button:disabled{opacity:.55;cursor:default}
+header p,.end p{margin:0}
+header p{color:#d7e4dc;font-size:13px}
+#monitor[hidden],#notice[hidden]{display:none}
+#notice{color:#ffd98e}
+#journey{display:grid;grid-template-columns:repeat(16, 1fr);margin:7px 0 9px;gap:4px}
+#journey i{background:var(--tone);height:9px;opacity:.38;border-radius:3px}
+#journey .past{opacity:.78}
+#journey .now{opacity:1;outline:2px solid white;outline-offset:1px}
+.end{justify-content:space-between;font-size:12px;color:#496763;padding:12px 0}
+#sq-keys button::after{content:attr(data-shortcut);display:block;font:600 10px ui-monospace,monospace;opacity:.65;margin-top:5px}
+#metrics{font-family:ui-monospace,monospace}
+@media(max-width:760px){header .actions{justify-content:start}header button{font-size:12px;padding:8px 10px}body{padding-top:7px}header{gap:12px}#journey{gap:3px}}
+</style>
+<header>
+ <div>
+  <div class="label">miniMIDI / Pico · 01</div>
+  <h1>Night Train</h1>
+  <p>8 tracks &nbsp;·&nbsp; 16 bars &nbsp;·&nbsp; Live from the Pico</p>
+ </div>
+ <div class="actions">
+  <button id="connect">Connect Pico</button>
+  <button id="listen">Listen</button>
+  <button id="manual" disabled>Take control</button>
+  <button id="restart" disabled>Restart show</button>
+  <button id="panic" disabled>Panic</button>
+ </div>
+ <div class="trip">
+  <div class="row"><span id="section" class="label">The show starts on power-up</span><span id="pos" class="bar">USB · 48 kHz</span></div>
+  <div id="journey" aria-hidden="true"></div>
+  <p id="guide">Connect to the board in Chrome or Edge. Use Listen to monitor its stereo USB input.</p>
+ </div>
+ <div id="monitor" hidden><label for="source">Pico audio input</label><select id="source"></select><button id="openInput">Start listening</button></div>
+ <p hidden id="notice" role="status"></p>
+</header>
+<script>
+/* SERIAL */
+</script>
+<main id="sequencer">
+<!-- SCORE -->
+</main>
+<footer class="end"><p>Fixed16 · Edits live in RAM. Closing this page leaves the band playing.</p><span id="metrics"></span></footer>
+</html>

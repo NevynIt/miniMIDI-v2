@@ -35,3 +35,9 @@ make score-page SCORE_ROOT=/workspace/labs/usb-descriptors/labs/usb-descriptors/
 | `one`, `stop` | Mark beat one now, or stop new steps with spill. |
 
 The editor uses one global score and real board readback. A quarter-second status cadence shows sampled position, not every sixteenth. Enabling or changing the arp uses the integrator's transport-resetting command. The rest of the editor leaves pad gestures and audio outside the sequencer core.
+
+## Final check · 23:21 UTC
+
+The imported `pages/sequencer.html» and `editor.hpp» match the files here byte for byte. Commit `56a4267» contains both. The page and adapter passed again against the reduced 8-track, 3-slot, 256-row engine and current stage. No additional import is needed.
+
+[Standalone Night Train](../README.md#night-train) ships separately for [Pico](../artifacts/sequencer-pico-rp2040.uf2) and [Pico 2](../artifacts/sequencer-pico2-rp2350.uf2). It uses the same grid with its own UI shell and Fixed16 sound. The private USB ID is `CAFE:4111». Both images passed static checks. No board access from this lab.

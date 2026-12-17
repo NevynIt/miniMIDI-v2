@@ -1,14 +1,16 @@
-#include "grooves.hpp"
+#include "engine.hpp"
 #include "mini/sequencer.hpp"
+#include "pico/multicore.h"
 #include "pico/stdlib.h"
 #include "tusb.h"
+#include "usb.hpp"
 #include <cstdio>
 #include <cstring>
 namespace {
 using namespace mini;
 unsigned usbDrops, peakUs, overruns;
 int selected = 5;
-bool arpMode = false;
+uint32_t audioPeak;
 uint8_t last = 0;
 void output(void *, const Output &o) {
   if (o.port == Port::Cue || !tud_midi_mounted()) return;
@@ -18,7 +20,26 @@ void output(void *, const Output &o) {
   uint8_t packet[] = {code, m.status, m.a, m.b};
   if (!tud_midi_packet_write(packet)) ++usbDrops;
 }
-Sequencer seq({nullptr, output});
+train::Engine engine({nullptr, output});
+auto &music = engine.music;
+auto &seq = music.seq;
+
+void render() {
+  while (true) {
+    if (!engine.ready()) {
+      __wfe();
+      continue;
+    }
+    const auto start = time_us_32();
+    train::Stereo block[64];
+    engine.render(block);
+    // Filling the ring with no host is harmless. The first poll discards stale audio.
+    train::capture.push(block, 64);
+    const auto elapsed = time_us_32() - start;
+    using Cursor = train::Engine::Events;
+    if (elapsed > Cursor::read(audioPeak)) Cursor::publish(audioPeak, elapsed);
+  }
+}
 void say(const char *line) {
   if (tud_cdc_connected() && tud_cdc_write_available() >= strlen(line)) tud_cdc_write_str(line);
 }
@@ -30,26 +51,24 @@ void show() {
            "%u, full %u, USB drops %u\r\n",
            t.playing ? "PLAY" : "STOP", t.milliBpm / 1000, selected + 1,
            char('A' + seq.head(selected).slot), (unsigned long)(t.position / beat + 1),
-           t.recorder >= 0 ? "REC " : "", arpMode ? "ARP" : "keys", seq.rows(), seq.voices(), peakUs,
+           t.recorder >= 0 ? "REC " : "", music.arp ? "ARP" : "keys", seq.rows(), seq.voices(), peakUs,
            overruns, seq.stats().overflow, usbDrops);
   say(buffer);
 }
 void key(Midi m) {
-  if (arpMode)
-    seq.input(Input::Arp, m, selected);
-  else
-    seq.input(Input::Monitor, m, selected);
-  seq.input(Input::Record, m, selected);
+  music.key(m, selected);
 }
 void cmd(char c) {
   auto t = seq.transport();
   Target target{selected, seq.head(selected).slot};
   auto when = t.playing ? When::NextBar : When::Now;
   Result r;
+  if (std::strchr(" abfp!", c)) music.manual();
   if (c >= '1' && c <= '8') {
     if (last) key(Midi::note(last, 0, selected));
     last = 0;
     selected = c - '1';
+    if (music.arp) music.arp = selected + 1;
   } else if (c == ' ') {
     if (last) key(Midi::note(last, 0, selected));
     last = 0;
@@ -68,25 +87,32 @@ void cmd(char c) {
   else if (c == 'r') {
     if (t.recorder >= 0)
       seq.endTake();
-    else
+    else {
       r = seq.overdub(selected);
+      if (r) music.manual();
+    }
   } else if (c == 'u')
     r = seq.undo(target);
-  else if (c == 'c')
+  else if (c == 'c') {
     r = seq.capture(target);
-  else if (c == 'o')
+    if (r) music.manual();
+  } else if (c == 'o')
     seq.markOne();
   else if (c == '!') {
-    seq.panic();
+    music.command("panic");
     last = 0;
   } else if (c == 'p') {
     if (last) {
       key(Midi::note(last, 0, selected));
       last = 0;
     }
-    arpMode = !arpMode;
+    music.arp = music.arp ? 0 : selected + 1;
+  } else if (c == 'j') {
+    last = 0;
+    music.load(1, true);
   } else if (c == '?')
-    say("\r\nminiMIDI  /  SPACE run-stop   +/- tempo   1..8 track   m mute\r\na b f scenes   o mark "
+    say("\r\nNight Train  /  j restart show   SPACE run-stop   +/- tempo   1..8 track   m mute\r\na b "
+        "f scenes   o mark "
         "one   r overdub   u undo   c capture\r\np arp   z x v n keys (repeat key to lift)   ! panic   "
         ". stats\r\n");
   else if (c == 'z' || c == 'x' || c == 'v' || c == 'n') {
@@ -99,21 +125,57 @@ void cmd(char c) {
   if (!r) say("Unavailable here. For Capture, play two complete bars first.\r\n");
   show();
 }
+// Single-byte console stays usable. Only @ starts a request/reply line.
+struct Console {
+  bool framed = false, bad = false;
+  unsigned n = 0;
+  char line[192], reply[1024];
+  void consume(char c) {
+    if (!framed) {
+      if (c == '@') {
+        framed = true;
+        n = 0;
+        bad = false;
+      } else if (c)
+        cmd(c);
+      return;
+    }
+    if (c == '\r') return;
+    if (c != '\n') {
+      if (c < ' ' || n >= sizeof line - 1)
+        bad = true;
+      else
+        line[n++] = c;
+      return;
+    }
+    framed = false;
+    line[n] = 0;
+    if (bad)
+      std::strcpy(reply, "ERR");
+    else if (!std::strcmp(line, "status"))
+      music.status(reply, sizeof reply, train::Engine::Events::read(audioPeak), peakUs, overruns,
+                   usbDrops, engine.overflow, train::under);
+    else
+      music.dispatch(line, reply, sizeof reply);
+    tud_cdc_write_str(reply);
+    tud_cdc_write_char('\n');
+  }
+} console;
 } // namespace
 int main() {
   gpio_init(PICO_DEFAULT_LED_PIN);
   gpio_set_dir(PICO_DEFAULT_LED_PIN, GPIO_OUT);
   tusb_init();
-  demo::load(seq);
-  seq.play();
+  music.load(1, true);
+  multicore_launch_core1(render);
   uint64_t next = time_us_64();
-  bool connected = false;
   while (true) {
     tud_task();
-    if (!connected && tud_cdc_connected()) cmd('?');
-    connected = tud_cdc_connected();
-    for (unsigned i = 0; i < 8 && tud_cdc_available(); ++i)
-      cmd(char(tud_cdc_read_char()));
+    if (!tud_cdc_connected()) console.framed = false;
+    for (unsigned i = 0; i < 64 && tud_cdc_connected() && tud_cdc_available() &&
+                         tud_cdc_write_available() > sizeof console.reply;
+         ++i)
+      console.consume(char(tud_cdc_read_char()));
     tud_cdc_write_flush();
     uint8_t pkt[4];
     for (unsigned i = 0; i < 16 && tud_midi_packet_read(pkt); ++i) {
@@ -129,7 +191,8 @@ int main() {
       // Each service window is 48 reference frames. No time spent waiting for a USB host.
       next += 1000;
       auto start = time_us_32();
-      seq.advance(48);
+      engine.tick();
+      __sev();
       auto elapsed = time_us_32() - start;
       if (elapsed > peakUs) peakUs = elapsed;
       auto t = seq.transport();

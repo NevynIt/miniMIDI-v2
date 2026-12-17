@@ -1494,6 +1494,7 @@ $('help').onclick = () =>
 <dt>Loop a reply</dt><dd>R toggles overdub. Add a part each time around. Mute a pass below the keys or undo the entire take. Try Free loop without a clock.</dd>
 <dt>Perform</dt><dd>Hold a chord with Arp enabled. Track… controls its speed options, echoes and the recording source. Open Scenes for chains and variations. Inspector shows what the engine handed off.</dd>
 <dt>Keep the performance</dt><dd>Save and Open replay your command history. WAV renders four bars of the current selection from the start. Panic clears voices and tails.</dd>
+${location.protocol.startsWith('http') ? '<dt>Night Train</dt><dd><a href="night-train.html" target="_blank" rel="noopener">Play the 16-bar Fixed16 show</a> · <a href="night-train.html" download>Download for offline play</a></dd>' : ''}
 <dt>Play offline</dt><dd>${location.protocol.startsWith('http') ? '<a download href="miniMIDI-sequencer.html">Download this workbench</a> and open the HTML file in a browser.' : 'This copy works offline.'}</dd>
 </dl>`);
 function wire() {

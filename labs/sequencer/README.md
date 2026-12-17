@@ -1,16 +1,32 @@
 # miniMIDI Sequencer
 
-[Play After Hours · 9 seconds](fixtures/after-hours.mp3) · [Open the local workbench](http://localhost:8110/) · [Atlas with an undoable reply](fixtures/atlas-reply.json) · [C++ interface](docs/interface.md)
+[Hear Night Train · 34 seconds](fixtures/night-train.mp3) · [Play the browser version](http://localhost:8110/night-train.html) · [Open the full workbench](http://localhost:8110/) · [C++ interface](docs/interface.md)
 
 **Stock boards** · [Download Pico · RP2040](artifacts/sequencer-pico-rp2040.uf2) · [Download Pico 2 · RP2350](artifacts/sequencer-pico2-rp2350.uf2)
 
-Hold **BOOTSEL** while plugging in the board with a USB data cable. Release it and copy the matching UF2 to the mounted drive. This replaces the existing firmware. The board reboots into **After Hours**. Expect the onboard LED to pulse with the beat and USB MIDI to carry all eight parts. Use a serial terminal on the new USB CDC port. Press `?` for help, `1` then `m` to drop the kick, `m` to bring it back, `b` for a variation and `.` for timing and USB statistics. No other hardware is needed for the controls. Both images passed build and target checks. Physical USB and timing tests are pending.
+## Night Train
 
-To hear the board, open the workbench, stop browser playback, press **MIDI**, select **Sequencer** as input and enable channels as tracks. Leave the output off to avoid a return path. Web MIDI needs a supporting browser, permission and localhost or HTTPS. The board sends MIDI. The separate browser monitor or an external instrument supplies the sound.
+**A bass line, then a band.** Four parts start the loop. The other four join at bar 3. A fill leads into a two-bar breakdown, and the band comes back at bar 11. The Pico plays this 16-bar arrangement of After Hours on its own at 112 BPM.
+
+1. Hold **BOOTSEL** while connecting a stock Pico or Pico 2 with a USB data cable. Release it and copy the matching UF2 to the mounted drive. This replaces the firmware. Expect the board to reboot and the beat LED to pulse.
+2. Open **NIGHTTRAIN → START.HTM** in desktop Chrome or Edge. **Listen** asks for audio input permission. Choose the Pico input if prompted. Use headphones or computer speakers for output. You can also monitor **miniMIDI Sequencer** as a stereo 48 kHz USB recording input in a DAW.
+3. **Connect Pico** brings up the live score. Shift-click a hat and set **Hits** to 3. Launch **C** for a fill and **B** for the comeback. Select **Pluck → Overdub**, play `A S D F G H J K`, then **End take**. Mute a pass or **Undo take**.
+
+Editing a hit leaves the automatic arrangement running. Launch a scene, record a take or use **Take control** to lead the band yourself. **Stop** lets committed echoes finish. **Panic** cuts the sound. Closing the controller leaves the board playing. Edits live in RAM. **Restart show** and power cycling restore the original score.
+
+**Without a board**, open [Night Train](http://localhost:8110/night-train.html) and press **Start show**. The self-contained HTML runs the same C++ player and Fixed16 sound engine locally. The MP3 is a native render. Both UF2s passed cross-build, target and embedded drive checks. Physical USB, listening and timing tests remain with the bench integrator.
+
+![Night Train playing in the browser with Pluck selected and a new kick on step 2](fixtures/night-train.png)
+
+[How the Pico plays it](docs/interface.md#night-train-on-the-pico) · [Ensemble integration](ensemble/HANDOFF.md) · [Serial controls](pico/PLAY.TXT)
+
+## Full workbench
+
+[Play After Hours · 9 seconds](fixtures/after-hours.mp3) · [Atlas with an undoable reply](fixtures/atlas-reply.json)
 
 ![The eight tracks of After Hours with the bass selected, a step editor and a playable keyboard](fixtures/workbench.png)
 
-## Your first minute
+### Your first minute in the workbench
 
 | Try this | What you should hear |
 |---|---|
@@ -32,13 +48,16 @@ From `labs/sequencer` in the Labs environment, use `make serve`. Open [port 8110
 | Command | Result |
 |---|---|
 | `make native` | C++17 replay tool and tests. Try `printf 'load 1 71\nplay\nadvance 48000\n' \| build/replay`. |
-| `make web` | Emscripten and Python build `dist/` and `dist/miniMIDI-sequencer.html`. |
-| `make check` | Native checks, Node/WASM comparison, Playwright Chromium on desktop and phone, UF2 validation. Set `PY_BROWSER` for a different Python with Playwright and Chromium. |
+| `make web` | Emscripten, C++20 and Python build the full workbench and the standalone files `dist/miniMIDI-sequencer.html` and `dist/night-train.html`. |
+| `make performance` | Render one 16-bar loop to `build/night-train.s16` as stereo 48 kHz signed 16-bit PCM. |
+| `make night-train` | Compare native and WebAssembly audio, then exercise the offline controller and browser performance in Chromium. |
+| `make score-page` | Run the Ensemble adapter and UI against the local C++ core. See the [handoff](ensemble/HANDOFF.md) for the reduced build. |
+| `make check` | Native, WebAssembly, Night Train, Ensemble, desktop and phone browser tests, plus UF2 validation. Set `PY_BROWSER` for a different Python with Playwright and Chromium. |
 | `make sanitize` · `make bench` | Address and undefined-behaviour checks, then desktop timing. |
 | `make neighbours` | Optional real Lua 5.4 and Prism integration using the sibling labs, CMake and C++20. Produces `build/prism.f32`. |
-| `make pico` | Both release images using Pico SDK 2.1.1 with TinyUSB, Arm GCC, CMake, Ninja, Python and picotool. Set `PICO_SDK_PATH` if needed. |
+| `make pico` | Both UF2s and the embedded `build/START.HTM`. Uses Pico SDK 2.1.1 with TinyUSB, Arm GCC, CMake, Ninja, Python and picotool. Set `PICO_SDK_PATH` if needed. |
 
-To embed the headless engine, link `mini::sequencer` from [CMake](CMakeLists.txt). [The public header](include/mini/sequencer.hpp) owns no UI, browser, MIDI driver, patch wiring, Lua VM, synth or sample buffer. P-85 and APC gestures stay with the surface modules. The USB demo and browser sessions use RAM. Save to a file in the browser to keep your work.
+To embed the headless engine, link `mini::sequencer` from [CMake](CMakeLists.txt). [The public header](include/mini/sequencer.hpp) owns no UI, browser, MIDI driver, patch wiring, Lua VM, synth or sample buffer. P-85 and APC gestures stay with the surface modules. The full workbench can save and reopen sessions. Night Train uses the [USB lab](../usb-descriptors/) in this checkout for its audio, DSP tables and demo drive. Its build products stay inside the sequencer lab.
 
 [Design and measurements](docs/interface.md) · [Agreed playing behaviour](INTERVIEW.md) · [Experiment brief](BRIEF.md) · [Reference performance](fixtures/README.md)
 

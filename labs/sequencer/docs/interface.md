@@ -91,12 +91,32 @@ The desktop benchmark serviced 60,000 one-millisecond windows per score on an AM
 
 There were no queue overflows or calls over 1 ms in those two runs. A simulated 120 ms interruption in After Hours left three events late at handoff, the oldest by 4,581 frames. Indexing the active slot cost 3,328 bytes and cut the dense desktop p99 from 14.06 to 7.90 µs in a paired comparison with matching output checksums.
 
-| Cross-build | ELF text | ELF BSS including engine | Engine alone |
-|---|---:|---:|---:|
-| RP2040 | 69,060 B | 84,216 B | 77,568 B |
-| RP2350 ARM | 63,400 B | 83,572 B | 77,568 B |
+## Night Train on the Pico
 
-Arm GCC 12.2.1, Release, Pico SDK 2.1.1. Host engine size is 77,576 bytes. The demo reserves a 4 KiB stack. BSS excludes stack use. Both UF2s passed picotool and page, address, family and magic checks. **Physical timing, USB enumeration, input jitter and actual stack headroom are unmeasured.** The USB demo runs 48-frame windows and forwards messages at service time. `.` gives peak engine time, late windows, overflow and USB drops. USB MIDI transmission does not promise sub-millisecond offsets.
+The [conductor](../pico/session.hpp) uses public requests to cue one bar ahead. Changing a hit preserves those cues. Taking control cancels the queued group. The [Ensemble editor](../ensemble/editor.hpp) works with the same API on both the full engine and the integrator's smaller build. The hardware page reads the board over Web Serial and can monitor its USB capture stream. All timing, recording and synthesis continue on the board when the page closes.
+
+```text
+USB MIDI + serial → core 0 · 48 frames → USB MIDI out
+                         │
+               256 ordered events
+                         ↓
+                    core 1 · 64 frames → stereo ring → USB audio in the DAW
+```
+
+Core 0 advances the sequencer once per millisecond. USB MIDI leaves at service time. Core 1 waits for 64 published frames, applies only the events belonging to that block in order, and renders 48 kHz stereo. The sound starts at block precision, up to 63 frames early within a block. Song loads reset musical time independently of the shared frame counter. The capture ring holds 1,024 stereo frames. The first USB poll discards stale audio and waits for four milliseconds of new audio. Host playback sent into the board is discarded.
+
+Tracks 1–4 play the [Ensemble percussion kit](../pico/kit.hpp). Tracks 5–8 share the six voices of [Keys](../../usb-descriptors/src/studio.hpp). The USB lab's [DSP-VM snapshot and credits](../../usb-descriptors/dsp-vm/NOTICE.md) supply the reference program, gain and tuning tables and voice allocator. The [demo mixer](../pico/sound.hpp) adds a short stereo delay. The Pico uses Fixed16 with 32-bit phase. Keys reserves its vectors at boot. The sequencer itself uses fixed storage.
+
+| Night Train release | Main RAM through `__end__` | Of which `.bss` | Space to `__HeapLimit` before boot allocations |
+|---|---:|---:|---:|
+| RP2040 | 235,620 B | 101,972 B | 26,524 B |
+| RP2350 ARM | 227,444 B | 101,244 B | 296,844 B |
+
+Arm GCC 12.2.1, Pico SDK 2.1.1, Release. The totals include code copied to RAM. Each core has a separate 4 KiB stack. The [read-only FAT12 drive](../../usb-descriptors/pico-drive/) stays in flash. The engine alone occupies 77,568 bytes on Arm and 77,576 on the host. The private prototype USB ID is `CAFE:4111`.
+
+Both UF2s passed picotool, address, family and embedded file checks. The native and WebAssembly performances matched across 1,645,760 stereo frames at 112 BPM. Peak magnitude was 13,758 of 32,768 with zero clipped samples or queue overflows. The browser test used the real native engine behind a test serial link. A separate AudioWorklet test measured sound from the WebAssembly build. **Physical USB enumeration, sustained audio, timing, input jitter and stack headroom remain unmeasured.**
+
+To check a board, read peak tick and audio times, late ticks, USB MIDI drops and capture underruns at the foot of the controller. A tick has 1,000 µs and a sound block about 1,333 µs. A serial terminal can also use `?` for help, `.` for stats, `1` then `m` to drop the kick, `b` to launch a variation and `j` to reload. Close the other serial controller first.
 
 ## Lineage and limits
 

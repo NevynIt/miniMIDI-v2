@@ -1,0 +1,15 @@
+NIGHT TRAIN / miniMIDI Sequencer
+
+Night Train starts when you power the board. The onboard LED marks the beat.
+Listen to miniMIDI Sequencer as a stereo USB recording input (48 kHz) in your
+DAW, or open START.HTM from this drive in desktop Chrome or Edge and use Listen.
+Choose headphones or speakers on your computer as the playback device.
+
+Connect to edit the actual board. Tap a step to change the rhythm. Shift-click
+a hat and give it three hits. Try scene C for a fill, then scene B on the
+next bar. Select Pluck, press Overdub, play A S D F G H J K and End take.
+Undo take removes that layer. Restart show resets all edits. Edits live in RAM.
+
+The board sends USB MIDI too. Avoid routing this straight back to its input.
+Serial console option at 115200 baud: ? for help, . for stats, j to reload.
+Only one serial controller can connect at once. Unplugging loses changes.
