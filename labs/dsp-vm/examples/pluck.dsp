@@ -1,7 +1,7 @@
 ; Native oscillators through a scripted envelope
 .io 0 2
-.param pitch r12 55 880 220 hz 74
-.param decay r13 0 1 0.9998 ratio 71
+.param pitch r12 55 880 220 hz 74 log
+.param decay r13 0.05 10 0.72 t60 71 log
 .param colour r14 0 1 0.32 mix 1
 .index phase auto 0
 .index overtone auto 0
@@ -44,5 +44,5 @@ shape:
 advance:
   adv phase, step
   adv overtone, octave
-  mulcarry envelope, decay, residual
+  decay envelope, decay, residual
   ret

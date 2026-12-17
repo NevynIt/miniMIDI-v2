@@ -215,6 +215,7 @@ async function apply(data = draft, keep = $('keep').checked, profile = $('profil
   if (node && old.profile !== profile) stop()
   active = {
     ...meta,
+    engine,
     profile,
     module,
     source: sourceText,
@@ -279,11 +280,17 @@ async function choose() {
     $('patch').value = ''
     return
   }
-  const res = await fetch('examples/' + name + '.dsp')
+  const res = await fetch(new URL('./examples/' + name + '.dsp', import.meta.url))
   if (!res.ok) throw Error('Example unavailable')
   await apply(await res.text(), false)
 }
 bind('patch', choose, 'change')
+let fineMode = false
+bind('fine', () => {
+  fineMode = !fineMode
+  $('fine').ariaPressed = String(fineMode)
+  controls()
+})
 function controls() {
   const panel = $('params')
   panel.replaceChildren()
@@ -299,18 +306,27 @@ function controls() {
     desc.textContent = 'R' + r.id + (r.cc && r.cc !== '-' ? '  /  CC ' + r.cc : '')
     if (r.type === '.param') {
       const slider = document.createElement('input')
+      const coarse = r.cc !== '-' && !fineMode
+      r.coarse = coarse
+      r.desc = desc
       Object.assign(slider, {
         type: 'range',
-        min: r.lo,
-        max: r.hi,
-        step: 'any',
-        value: active.values.get(r.id),
+        min: coarse ? 0 : r.lo,
+        max: coarse ? 127 : r.hi,
+        step: coarse ? 1 : 'any',
         id: 'control' + r.id,
       })
       slider.setAttribute('aria-label', r.name)
-      slider.oninput = () => setValue(r, +slider.value)
+      slider.oninput = () => (coarse ? cc(+r.cc, +slider.value) : setValue(r, +slider.value))
       label.append(slider)
-      out.textContent = fmt(+slider.value) + ' ' + r.unit
+      if (!coarse) {
+        const field = document.createElement('input')
+        Object.assign(field, { type: 'number', step: 'any', min: r.lo, max: r.hi, id: 'exact' + r.id })
+        field.setAttribute('aria-label', r.name + ' exact value')
+        field.onchange = () => setValue(r, Math.min(r.hi, Math.max(r.lo, +field.value)))
+        label.append(field)
+      }
+      showValue(r, slider, out, active.values.get(r.id))
     } else out.textContent = '0'
     label.append(desc)
     panel.append(label)
@@ -318,10 +334,30 @@ function controls() {
   if (!panel.children.length) panel.textContent = 'No external controls declared.'
 }
 let previewTimer
-function setValue(r, value, notify = true) {
+function showValue(r, slider, out, value) {
+  const f = active.engine.f
+  f.control(r.id, value)
+  const actual = f.value(r.id)
+  let pos = r.position
+  if (pos === undefined && r.cc !== '-') {
+    pos = 0
+    for (let i = 1; i <= 127; i++)
+      if (Math.abs(f.mapped(r.id, i) - value) < Math.abs(f.mapped(r.id, pos) - value)) pos = i
+  }
+  slider.value = r.coarse ? pos : value
+  if (!r.coarse) slider.nextSibling.value = value
+  out.textContent = fmt(actual) + ' ' + (r.unit === 't60' ? 's' : r.unit)
+  r.desc.textContent =
+    (r.cc === '-' ? '' : 'CC' + r.cc + ' · ' + (r.position === undefined ? '≈' : '') + pos + ' → ') +
+    (r.curve || 'linear') +
+    ' → R' +
+    r.id +
+    (r.unit === 't60' ? ' × ' + f.factor(r.id).toFixed(8) : '')
+}
+function setValue(r, value, notify = true, pos) {
+  r.position = pos
   active.values.set(r.id, value)
-  $('control' + r.id).value = value
-  $('value' + r.id).textContent = fmt(value) + ' ' + r.unit
+  showValue(r, $('control' + r.id), $('value' + r.id), value)
   if (notify) send('value', { id: r.id, value })
   if (!node) {
     clearTimeout(previewTimer)
@@ -368,9 +404,9 @@ function cc(id, v) {
   $('ccValue').value = v
   $('ccOut').value = v
   const targets = active.regs.filter((r) => r.type === '.param' && r.cc === String(id))
-  targets.forEach((r) => setValue(r, r.lo + ((r.hi - r.lo) * v) / 127, false))
+  targets.forEach((r) => setValue(r, active.engine.f.mapped(r.id, v), false, v))
   send('cc', { cc: id, value: v })
-  notice(targets.length ? '' : 'CC ' + id + ' is unbound. Edit the last field of .param and Apply.')
+  notice(targets.length ? '' : 'CC ' + id + ' is unbound. Edit the CC field of .param and Apply.')
 }
 bind('midiToggle', () => {
   $('midiPanel').hidden = !$('midiPanel').hidden
@@ -441,8 +477,8 @@ function renderOffline(module, frames, input, profile = active.profile) {
 }
 function preview() {
   const input = sourceData(),
-    res = renderOffline(active.module, 1024, input)
-  previewData = [active.ins ? input[0].subarray(0, 1024) : new Float32Array(1024), res.output]
+    res = renderOffline(active.module, 8192, input)
+  previewData = [active.ins ? input[0].subarray(0, 8192) : new Float32Array(8192), res.output]
   if (!node) {
     draw()
     meters(active.regs.filter((r) => r.type === '.meter').map((r) => res.e.f.value(r.id)))
@@ -454,12 +490,12 @@ function draw() {
   let traces = previewData
   if (node && analysers) {
     traces = analysers.map((a) => {
-      const data = new Float32Array(spec ? a.frequencyBinCount : a.fftSize)
-      if (spec) a.getFloatFrequencyData(data)
-      else a.getFloatTimeDomainData(data)
+      const data = new Float32Array(a.fftSize)
+      a.getFloatTimeDomainData(data)
       return data
     })
-  } else if (spec) traces = traces.map(spectrum)
+  }
+  traces = spec ? traces.map(spectrum) : traces.map((x) => (node ? x.subarray(-1024) : x.subarray(0, 1024)))
   paint(
     $('signal'),
     [
@@ -467,11 +503,12 @@ function draw() {
       [traces[1], '#89edc4'],
     ],
     spec,
+    rate(),
   )
   $('mode').textContent =
     (node ? 'LIVE' : 'PREVIEW') +
     '   /   ' +
-    (spec ? '0 – ' + rate() / 2000 + ' kHz' : 'Ch 1  ·  ' + (1024000 / rate()).toFixed(1) + ' ms')
+    (spec ? 'LOG Hz · dBFS' : 'Ch 1  ·  ' + (1024000 / rate()).toFixed(1) + ' ms')
   $('rate').textContent = rate() / 1000 + ' kHz'
 }
 function display(isSpec) {
@@ -497,7 +534,7 @@ function animate(now) {
 async function context() {
   if (!ctx) {
     ctx = new AudioContext({ sampleRate: 48000 })
-    await ctx.audioWorklet.addModule('worklet.js')
+    await ctx.audioWorklet.addModule(new URL('./worklet.js', import.meta.url))
   }
   await ctx.resume()
 }
@@ -602,7 +639,7 @@ async function play() {
   }
   analysers = [ctx.createAnalyser(), ctx.createAnalyser()]
   for (const a of analysers) {
-    a.fftSize = 1024
+    a.fftSize = 8192
     a.smoothingTimeConstant = 0.5
   }
   node.connect(analysers[1])

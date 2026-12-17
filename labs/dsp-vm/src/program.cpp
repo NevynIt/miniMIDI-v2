@@ -2,11 +2,11 @@
 #include <cctype>
 #include <cstdlib>
 #include <cstring>
-#include <limits>
-#include <sstream>
 #include <iomanip>
-#include <unordered_map>
+#include <limits>
 #include <set>
+#include <sstream>
+#include <unordered_map>
 
 namespace dsp {
 using namespace std;
@@ -131,8 +131,11 @@ static bool validArg(const Program &p, char type, int v) {
 }
 // Descriptors also define which operands are written. A parameter is owned
 // by the external control path, even when it overlaps a DSP history range.
-static int writes(Op op, int operand) {
+int writes(Op op, int operand) {
   switch (op) {
+  case Op::adsr:
+    return operand == 0 ? 4 : 0;
+  case Op::decay:
   case Op::mulcarry:
     return operand == 0 || operand == 2;
   case Op::adv:
@@ -156,6 +159,8 @@ static int writes(Op op, int operand) {
   case Op::mul:
   case Op::read:
   case Op::sample:
+  case Op::slot:
+  case Op::note:
   case Op::tune:
     return operand == 0;
   case Op::native:
@@ -179,8 +184,8 @@ string validate(const Program &p) {
   if (p.code.empty() || p.code.size() > MaxCode || p.lines.size() != p.code.size() ||
       p.literals.size() > 128 || p.labels.size() > MaxCode)
     return "Invalid program size";
-  if (p.entry("sample") < 0 && p.entry("block") < 0)
-    return "Expected sample: or block:";
+  if (p.entry("sample") < 0 && p.entry("block") < 0 && p.entry("postblock") < 0)
+    return "Expected sample:, block: or postblock:";
   set<string> names;
   auto declare = [&](const string &s) {
     return identifier(s) && regId(s) < 0 && bufferId(s) < 0 && names.insert(s).second;
@@ -199,6 +204,14 @@ string validate(const Program &p) {
       if (r.low >= r.high || r.high - r.low < 1e-12 || abs(r.low) > 1e9 || abs(r.high) > 1e9 ||
           r.initial < r.low || r.initial > r.high || r.cc < -1 || r.cc > 127 || !identifier(r.unit))
         return "Invalid parameter " + r.name;
+      if (r.curve < -2 || r.curve >= Buffers || (r.curve == -2 && r.low < 1e-12))
+        return "Invalid control curve";
+      if (r.curve >= 0) {
+        const auto &table = p.buffers[r.curve].table;
+        if (table.size() < 2 ||
+            std::any_of(table.begin(), table.end(), [](auto v) { return v < 0; }))
+          return "Curve requires a table of 2 or more fractions in 0..1";
+      }
     } else if (r.kind == "index") {
       if (r.initial < 0 || r.initial > UINT32_MAX || trunc(r.initial) != r.initial)
         return "Invalid index";
@@ -207,6 +220,10 @@ string validate(const Program &p) {
   }
   unsigned total = 0;
   for (auto &b : p.buffers) {
+    if (b.storage > Buffer::Stream ||
+        (b.storage != Buffer::Private && (!b.size || !b.table.empty())) ||
+        (b.storage == Buffer::Stream && b.size != Frames))
+      return "Invalid shared buffer";
     if (!b.size && b.name.empty() && b.table.empty())
       continue;
     if (!declare(b.name) || !b.size || b.size > MaxSamples - total ||
@@ -227,8 +244,38 @@ string validate(const Program &p) {
     if (i.op >= Op::Count)
       return err + "Unknown opcode";
     auto spec = specs[int(i.op)];
-    if (i.op == Op::mulcarry && (i.a == i.c || i.b == i.c))
+    if ((i.op == Op::mulcarry || i.op == Op::decay) && (i.a == i.c || i.b == i.c))
       return err + "Use a separate residual register";
+    if (i.op == Op::decay && (i.b >= RegCount || p.regs[i.b].unit != "t60" ||
+                              p.regs[i.b].low < 0.05 || p.regs[i.b].high > 60))
+      return err + "DECAY needs a t60 parameter in 0.05..60 seconds";
+    if (i.op == Op::native) {
+      auto *k = native(i.a);
+      if (k && k->bank) {
+        auto fields = k->bank->fields;
+        if (i.c + fields.size() > RegCount || (i.b >= i.c && i.b < i.c + fields.size()))
+          return err + "Invalid group range or overlapping destination";
+        auto &first = p.regs[i.c].name;
+        auto suffix = std::string("_") + fields.front().name;
+        if (!first.ends_with(suffix) || first.size() <= suffix.size())
+          return err + "Expected .group of type " + string(k->bank->name);
+        auto prefix = first.substr(0, first.size() - suffix.size()) + "_";
+        for (auto &field : fields) {
+          auto &r = p.regs[i.c + (&field - fields.data())];
+          if (r.kind != (field.index ? "index" : "state") || r.name != prefix + field.name)
+            return err + "Expected group field " + prefix + field.name;
+        }
+      }
+    }
+    if (i.op == Op::adsr) {
+      if (i.c > RegCount - 4)
+        return err + "ADSR needs four parameters";
+      for (int k = 0; k < 4; ++k) {
+        auto &r = p.regs[i.c + k];
+        if (r.kind != "param" || r.low < 0 || r.high > (k == 2 ? 1 : 60))
+          return err + "Expected ADSR times in seconds and sustain in 0..1";
+      }
+    }
     int args[] = {i.a, i.b, i.c};
     for (int n = 0; spec.args[n]; n++) {
       char k = spec.args[n];
@@ -300,16 +347,20 @@ Result assemble(string_view text) {
     if (cmd == ".io" && t.size() == 3) {
       p.inputs = indexOf(t[1], "", Channels + 1);
       p.outputs = indexOf(t[2], "", Channels + 1);
-    } else if ((cmd == ".buffer" && t.size() == 4) || (cmd == ".table" && t.size() >= 4)) {
+    } else if (((cmd == ".buffer" || cmd == ".shared") && t.size() == 4) ||
+               (cmd == ".stream" && t.size() == 3) || (cmd == ".table" && t.size() >= 4)) {
       int id = indexOf(t[2], "b", Buffers);
       if (id < 0 || !p.buffers[id].name.empty())
         return fail("Expected unused B0..B7");
       Buffer &b = p.buffers[id];
       b.name = t[1];
       bufs[t[1]] = id;
-      if (cmd == ".buffer")
-        b.size = indexOf(t[3], "", MaxSamples + 1);
-      else {
+      if (cmd != ".table") {
+        b.storage = cmd == ".shared"   ? Buffer::Shared
+                    : cmd == ".stream" ? Buffer::Stream
+                                       : Buffer::Private;
+        b.size = cmd == ".stream" ? Frames : indexOf(t[3], "", MaxSamples + 1);
+      } else {
         for (size_t k = 3; k < t.size(); k++) {
           double v;
           if (!number(t[k], v) || abs(v) > 1)
@@ -323,10 +374,16 @@ Result assemble(string_view text) {
       if (regs.size() > 512 || id < 0 || !identifier(t[1]) || regId(t[1]) >= 0 ||
           !regs.emplace(t[1], id).second)
         return fail("Invalid alias");
-    } else if ((cmd == ".param" && t.size() == 8) ||
-               ((cmd == ".index" || cmd == ".state") && t.size() == 4) ||
+    } else if ((cmd == ".param" && (t.size() == 8 || t.size() == 9)) ||
+               ((cmd == ".index" || cmd == ".state" || cmd == ".group") && t.size() == 4) ||
                (cmd == ".meter" && t.size() == 3) || (cmd == ".reserve" && t.size() == 4)) {
       int count = cmd == ".reserve" ? indexOf(t[3], "", RegCount + 1) : 1;
+      auto *bank = cmd == ".group" ? layout(t[3]) : nullptr;
+      if (cmd == ".group") {
+        if (!bank || !identifier(t[1]) || regId(t[1]) >= 0 || bufferId(t[1]) >= 0)
+          return fail("Use .group name auto|rN fm6|fm2|pole|vca");
+        count = int(bank->fields.size());
+      }
       if (count < 1)
         return fail("Invalid register count");
       int id = indexOf(t[2], "r", RegCount);
@@ -342,8 +399,18 @@ Result assemble(string_view text) {
       }
       if (!freeRange(id))
         return fail("Expected unused register range or auto");
+      if (bank && !regs.emplace(t[1],id).second)
+        return fail("Duplicate group name");
       for (int n = 0; n < count; n++) {
         Register &r = p.regs[id + n];
+        if (bank) {
+          const auto &field = bank->fields[n];
+          r.kind = field.index ? "index" : "state";
+          r.name = t[1] + "_" + field.name;
+          if (!regs.emplace(r.name,id+n).second)
+            return fail("Duplicate group field");
+          continue;
+        }
         r.kind = cmd == ".reserve" ? "state" : cmd.substr(1);
         r.name = t[1] + (n ? "_" + to_string(n) : "");
         if (!regs.emplace(r.name, id + n).second)
@@ -352,6 +419,12 @@ Result assemble(string_view text) {
           if (!number(t[3], r.low) || !number(t[4], r.high) || !number(t[5], r.initial))
             return fail("Bad parameter range");
           r.unit = t[6];
+          if (t.size() == 9 && t[8] != "linear") {
+            if (t[8] == "log")
+              r.curve = -2;
+            else if ((r.curve = indexOf(t[8], "b", Buffers)) < 0)
+              return fail("Use linear, log or a table B0..B7");
+          }
           r.cc = indexOf(t[7], "", 128);
           if (r.cc < 0 && t[7] != "-")
             return fail("CC must be 0..127 or -");
@@ -376,6 +449,9 @@ Result assemble(string_view text) {
     for (unsigned n = 0; n + 1 < t.size(); n++) {
       auto &a = t[n + 1];
       char k = spec->args[n];
+      // Qualified fields and their flat disassembly spelling address the same word.
+      if (isalpha((unsigned char)a[0]) || a[0] == '_')
+        replace(a.begin(), a.end(), '.', '_');
       int v = regs.contains(a) ? regs[a] : regId(a);
       if (k == 'j') {
         int pc = p.entry(a);
@@ -466,7 +542,10 @@ string disassemble(const Program &p) {
     out << "." << r.kind << " " << r.name << " r" << n;
     if (r.kind == "param")
       out << " " << r.low << " " << r.high << " " << r.initial << " " << r.unit << " "
-          << (r.cc < 0 ? "-" : to_string(r.cc));
+          << (r.cc < 0 ? "-" : to_string(r.cc))
+          << (r.curve == -2  ? " log"
+              : r.curve >= 0 ? " b" + to_string(r.curve)
+                             : "");
     else if (r.kind != "meter")
       out << " " << r.initial;
     out << "\n";
@@ -475,7 +554,14 @@ string disassemble(const Program &p) {
     auto &b = p.buffers[n];
     if (!b.size)
       continue;
-    out << (b.table.empty() ? ".buffer " : ".table ") << b.name << " b" << n;
+    if (b.storage == Buffer::Stream) {
+      out << ".stream " << b.name << " b" << n << "\n";
+      continue;
+    }
+    out << (b.storage == Buffer::Shared ? ".shared "
+            : b.table.empty()           ? ".buffer "
+                                        : ".table ")
+        << b.name << " b" << n;
     if (b.table.empty())
       out << " " << b.size;
     else
@@ -555,7 +641,7 @@ vector<uint8_t> save(const Program &p) {
   w.u(p.inputs, 1);
   w.u(p.outputs, 1);
   for (auto &r : p.regs) {
-    w.str(r.kind);
+    w.str(r.curve == -1 ? r.kind : "mapped");
     if (r.kind.empty())
       continue;
     w.str(r.name);
@@ -565,11 +651,13 @@ vector<uint8_t> save(const Program &p) {
       w.real(r.high);
       w.str(r.unit);
       w.u(r.cc + 1, 1);
+      if (r.curve != -1)
+        w.u(r.curve + 2, 1);
     }
   }
   for (auto &b : p.buffers) {
     w.str(b.name);
-    w.u(b.size);
+    w.u(b.size | (unsigned(b.storage) << 24));
     w.u(b.table.size());
     for (auto x : b.table)
       w.u(toWord(x), sizeof(Sample));
@@ -612,17 +700,25 @@ Result load(const uint8_t *data, size_t size) {
       continue;
     x.name = r.str();
     x.initial = r.real();
-    if (x.kind == "param") {
+    if (x.kind == "param" || x.kind == "mapped") {
       x.low = r.real();
       x.high = r.real();
       x.unit = r.str();
       x.cc = int(r.u(1)) - 1;
+      if (x.kind == "mapped") {
+        x.kind = "param";
+        x.curve = int(r.u(1)) - 2;
+      }
     }
   }
   unsigned budget = MaxSamples;
   for (auto &b : p.buffers) {
     b.name = r.str();
-    b.size = r.count(budget);
+    auto packed = r.u();
+    if (packed >> 24 > 2 || (packed & 0xffffff) > budget)
+      return {{}, "Invalid storage or size"};
+    b.storage = Buffer::Storage(packed >> 24);
+    b.size = packed & 0xffffff;
     budget -= b.size;
     b.table.resize(r.count(b.size));
     for (auto &x : b.table)

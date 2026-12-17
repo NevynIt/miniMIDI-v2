@@ -1,7 +1,7 @@
 ; Run the same scripted oscillator twice with two register ranges
 .io 0 2
-.param bass r12 55 440 110 hz 74
-.param lead r13 110 880 330 hz 71
+.param bass r12 55 440 110 hz 74 log
+.param lead r13 110 880 330 hz 71 log
 .param level r14 0 1 0.45 gain 1
 .index phase_a r0 0
 .index step_a r1 0

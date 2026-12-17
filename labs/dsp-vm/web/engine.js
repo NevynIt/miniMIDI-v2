@@ -48,10 +48,11 @@ export class Engine {
       regs = [],
       buffers = []
     for (const row of listing.split('\n')) {
-      const [type, name, id, lo, hi, initial, unit, cc] = row.split(' ')
+      const [type, name, id, lo, hi, initial, unit, cc, curve] = row.split(' ')
       if (['.state', '.index', '.param', '.meter'].includes(type)) {
-        regs.push({ type, name, id: +id.slice(1), lo: +lo, hi: +hi, initial: +initial, unit, cc })
-      } else if (type === '.table' || type === '.buffer') buffers.push({ id: +id.slice(1), name })
+        regs.push({ type, name, id: +id.slice(1), lo: +lo, hi: +hi, initial: +initial, unit, cc, curve })
+      } else if (['.table', '.buffer', '.shared', '.stream'].includes(type))
+        buffers.push({ id: +id.slice(1), name, global: type === '.shared' || type === '.stream' })
     }
     for (let i = 0; i < this.ins; i++) buffers.push({ id: 8 + i, name: 'Input ' + i })
     for (let i = 0; i < this.outs; i++) buffers.push({ id: 16 + i, name: 'Output ' + i })
@@ -77,7 +78,10 @@ export async function moduleFor(profile) {
   if (!modules.has(profile))
     modules.set(
       profile,
-      fetch('./' + profile + '.wasm').then(async (r) => WebAssembly.compile(await r.arrayBuffer())),
+      fetch(new URL('./' + profile + '.wasm', import.meta.url)).then(async (r) => {
+        if (!r.ok) throw Error('Could not load ' + profile + ' audio engine (HTTP ' + r.status + ')')
+        return WebAssembly.compile(await r.arrayBuffer())
+      }),
     )
   return modules.get(profile)
 }

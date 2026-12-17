@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
+import { Machine } from '../web/machine.js'
 import { Engine } from '../web/engine.js'
 import os from 'node:os'
 import path from 'node:path'
@@ -8,6 +9,17 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vm-'))
 try {
   for (const mode of ['FLOAT32', 'FIXED16', 'FIXED32', 'FLOAT64']) {
     const m = await WebAssembly.compile(fs.readFileSync('dist/' + mode + '.wasm'))
+    for (const name of fs.readdirSync('examples').filter((x) => x.endsWith('.rack'))) {
+      const file = path.join(dir, 'test.dvr')
+      const a = new Machine(m, 48000, [fs.readFileSync('examples/' + name, 'utf8')])
+      fs.writeFileSync(file, a.image)
+      const cli = (...args) => execFileSync('build-' + mode + '/cli', args, { encoding: 'utf8' })
+      assert.equal(cli('disasm', file), a.source)
+      cli('pack', 'examples/' + name, file)
+      const b = new Machine(m, 48000, [fs.readFileSync(file)])
+      assert.deepEqual(b.image, a.image, name)
+    }
+    console.log(mode, 'compiled rack exchange passed')
     const e = new Engine(m),
       f = e.f
     for (const name of fs.readdirSync('examples').filter((x) => x.endsWith('.dsp'))) {

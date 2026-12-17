@@ -1,8 +1,8 @@
 ; Scripted wavetable instrument, independent phase and modulation rates
 .io 0 2
 .table glass b0 0 0.45 0.25 1 0.2 -0.75 -0.2 -0.85
-.param pitch r12 50 880 330 hz 74
-.param speed r13 0.25 12 3 hz 1
+.param pitch r12 50 880 330 hz 74 log
+.param speed r13 0.25 12 3 hz 1 log
 .index phase auto 0
 .index step auto 0
 .index slow auto 0

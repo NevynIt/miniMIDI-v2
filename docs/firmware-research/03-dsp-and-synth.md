@@ -34,7 +34,7 @@ The old RP2040 generator test timed 30 repetitions of sample filling with interr
 | Sine | 8.54 μs | 29.37 μs | 3.4× |
 | Formant | 104.25 μs | 102.46 μs | 1.0× |
 
-The low-cost waves show how expensive instruction dispatch can be relative to a simple kernel. The similar formant results show that dispatch overhead depends on the work each operation does. Re-run the old comparison with equivalent waveforms and the same compiler, block size, sample format and clock. Add a version that dispatches each kernel once per block.
+The [timing table](https://github.com/NevynIt/miniMIDI/commit/9350cb3be71f7dd2e174706a4ac3aa83169bf3eb) predates [the opcode executor](https://github.com/NevynIt/miniMIDI/commit/6a8cf7e9e96e58f3a0b970cc480279581ce9c34e). The committed test only constructs plain waves, so the scriptable workload and its overhead cannot be isolated from those numbers. See the [source review](../../labs/dsp-vm/docs/original-synth-bench.md) and [matched six-voice test](../../labs/dsp-vm/docs/voice-bench.md). Repeat the comparison under real audio load on the board.
 
 ## Candidate comparison
 

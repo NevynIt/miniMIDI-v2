@@ -2,6 +2,8 @@ import { Engine, moduleFor } from './engine.js'
 import { hex, describeBytes } from './bytes.js'
 import { instructions } from './opcodes.js'
 import { lesson } from './lesson.js'
+import { learn } from './tutorial.js'
+import { initReference, showReference, operandLinks } from './language.js'
 
 const $ = (id) => document.getElementById(id)
 const search = $('search')
@@ -80,8 +82,12 @@ search.onkeydown = (e) => {
   }
 }
 document.addEventListener('keydown', (e) => {
-  if (e.key === '/' && !e.ctrlKey && !e.metaKey && e.target !== search) {
+  if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.target.matches('input, textarea, select')) {
     e.preventDefault()
+    if ($('opcodes').hidden) {
+      location.hash = 'opcodes'
+      route()
+    }
     search.focus()
     search.select()
   }
@@ -172,7 +178,7 @@ function showEntry(entry, scroll) {
   tiles.forEach((tile, i) => tile.setAttribute('aria-current', String(i === index)))
   $('byte').textContent = '0x' + hex(index)
   $('mnemonic').textContent = entry.name.toUpperCase()
-  $('syntax').textContent = entry.args
+  $('syntax').replaceChildren(...operandLinks(entry))
   $('detail').dataset.family = entry.family
   $('category').textContent = entry.family
   $('charge').textContent = entry.cost + ' work'
@@ -182,6 +188,12 @@ function showEntry(entry, scroll) {
     'Related',
     ...entry.related.map((name) => link(instructions.find((e) => e.name === name))),
   )
+  if (entry.name === 'native') {
+    const lesson = document.createElement('a')
+    lesson.href = '#native'
+    lesson.textContent = 'Hear Prism →'
+    $('related').append(lesson)
+  }
   document.title = entry.name.toUpperCase() + ' · DSP Lab guide'
   prepare()
   if (scroll) {
@@ -189,10 +201,29 @@ function showEntry(entry, scroll) {
     target.scrollIntoView({ block: 'start' })
   }
 }
-function route() {
-  const entry = instructions.find((e) => '#op-' + e.name === location.hash)
+async function route() {
+  const hash = location.hash
+  const entry = instructions.find((e) => '#op-' + e.name === hash)
+  const destination = showReference(hash.slice(1)) ?? $(hash.slice(1))
+  const chapter = destination?.closest('main > section') ?? $('opcodes')
+  for (const section of document.querySelectorAll('main > section')) section.hidden = section !== chapter
+  for (const a of document.querySelectorAll('nav a')) {
+    if (a.hash === '#' + chapter.id) a.setAttribute('aria-current', 'page')
+    else a.removeAttribute('aria-current')
+  }
   if (entry || !selected) showEntry(entry ?? instructions.find((e) => e.name === 'next'), !!entry)
+  const lesson = learn(chapter.id)
+  if (!entry) {
+    document.title = document.querySelector('nav [aria-current]').textContent + ' · DSP Lab guide'
+    if (destination && destination !== chapter) {
+      if (destination.tagName === 'DETAILS') destination.open = true
+      // The annotated listings above the anchor change height while loading.
+      await lesson
+      if (location.hash === hash) destination.scrollIntoView({ block: 'start' })
+    } else window.scrollTo(0, 0)
+  }
 }
+initReference()
 window.addEventListener('hashchange', route)
 filter()
 route()

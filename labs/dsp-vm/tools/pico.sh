@@ -11,6 +11,9 @@ for board in pico pico2; do
   build-$mode/cli assemble examples/pluck.dsp "$dir/pluck.dvm"
   python3 -c 'import sys; print(",".join(map(str,open(sys.argv[1],"rb").read())))' "$dir/pluck.dvm" > "$dir/program.inc"
   cmake -S pico -B "$dir" -G Ninja -DCMAKE_BUILD_TYPE=Release -DPICO_BOARD="$board" -DDSP_ARITHMETIC="${mode%??}" -DDSP_PRECISION="${mode: -2}" -DDSP_PHASE_BITS="${DSP_PHASE_BITS:-32}"
-  cmake --build "$dir" --target probe
+  build-$mode/cli pack examples/ensemble.rack "$dir/ensemble.dvr"
+  python3 -c 'import sys; print(",".join(map(str,open(sys.argv[1],"rb").read())))' "$dir/ensemble.dvr" > "$dir/rack.inc"
+  cmake --build "$dir" --target probe rack_probe
+  arm-none-eabi-size "$dir/rack_probe.elf"
   arm-none-eabi-size "$dir/probe.elf"
 done

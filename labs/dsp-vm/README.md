@@ -2,6 +2,22 @@
 
 **Write assembly → hear the C++ render → capture a block → step through it → test your edit.**
 
+**[Open Studio](http://localhost:8101/studio.html)** for polyphonic MIDI, multi-patch playback and time travel. The [patch bench](http://localhost:8101/) edits one program with a separate one-block capture.
+
+| Studio | Try this |
+|---|---|
+| Listen | Open [Glass & Wire](http://localhost:8101/studio.html?patch=duet) and press Listen. Scrub the six-voice chords on channel 1 and four-voice melody on channel 2. |
+| Play | Open Glass ensemble. Connect MIDI, or press Play chord. Use Voices to change the limit, channel, input port and allocation policy. |
+| Trace | Arm and play. Capture while listening, or Pause to stop the whole rack. Click an instruction, then Run to stop. Scrub or zoom a block to see the same registers and shared cells at every frame. |
+| Explain | Open Orbit × Beacon. Break on writes to B2[0]. Find the last writer, then step across the write. Change Beacon R12 with Edit & fork and listen to both runs. |
+| Wire | Combine packages in Library. In Streaming filter, choose a WAV or mic. In Twin pluck, CC71 controls 50 ms to 10 seconds. |
+
+[Write a first patch](http://localhost:8101/guide.html#assembly) · [Build a two-voice instrument](http://localhost:8101/guide.html#instruments) · [Studio guide](http://localhost:8101/guide.html#studio) · [Runtime and verification](docs/studio.md)
+
+**[Hear Prism](http://localhost:8101/guide.html#native)** · [Play the rack](http://localhost:8101/studio.html?patch=prism) · [Duo bell](http://localhost:8101/?patch=duobell) · [RP2040 timings](docs/prism.md) · [USB handoff](pico/usb/README.md)
+
+[Pico experiment · Six FM voices on one DSP core](docs/fm-pico.md) · [Build the tests](tests/fm/README.md)
+
 ## Run
 
 From `labs/dsp-vm` with CMake, Ninja, Python 3, a C++20 compiler and Emscripten on PATH or in `/opt/emsdk`:
@@ -11,6 +27,8 @@ tools/web.sh
 python3 -m http.server 8101 --bind 127.0.0.1 --directory dist
 ```
 
+For a hosted build, serve the whole `dist/` directory, including `assets-<hash>/`. The HTML links to one build of the JavaScript, worklets, WASM, styles and examples together. Revalidate HTML on navigation. Versioned assets can be cached across visits.
+
 Open [the workbench](http://localhost:8101) or its [interactive guide](http://localhost:8101/guide.html). The workbench runs locally. No server-side DSP, MIDI router, Lua interpreter or board is required. Use localhost or HTTPS for the audio worklet and device permissions. **Play** enables audio. Use headphones at low volume before monitoring a microphone. **Stop** releases the input.
 
 | Try | What to do |
@@ -19,6 +37,7 @@ Open [the workbench](http://localhost:8101) or its [interactive guide](http://lo
 | Process | Select **Tape echo** and the demo beat. Try a WAV loop or microphone. Compare dry/wet, bypass, waveform and spectrum. Record downloads stereo PCM16, capped at 60 seconds. |
 | Route | Select **Stereo low-pass**. Open MIDI surface and move CC74. Cutoff is R12. Change its CC in the declaration, Apply and test the new mapping. Try **Ducking** with stereo input, **Robot voice** or **Overdrive**. |
 | Inspect | Pick an instruction in Assembly, then open **Hex**. Mint marks the opcode. Follow a branch by clicking its target PC, or open **Full file** to inspect the exact .dvm bytes. The mnemonic links to a runnable example in the guide. |
+| Look up syntax | The [declaration reference](http://localhost:8101/guide.html#declarations) explains every field. Click a placeholder such as [phase](http://localhost:8101/guide.html#arg-phase) in any opcode to see accepted [operands](http://localhost:8101/guide.html#operands), an example and a common mistake. |
 | Learn | In the [opcode guide](http://localhost:8101/guide.html#op-next), type a mnemonic or byte like `1D`. Step NEXT, then compare SAMPLE and ADV. Switch precision to see how rounding changes the result. |
 | Debug | Play **Find the click**. Click `lit phase, 0` and set a breakpoint. Step to see the reset. Remove that instruction, Apply with Keep state, then Test edit on capture. Compare the captured and edited outputs. |
 | Recover | Run **Runaway loop**. Inspect the flagged instruction and change `jmp loop` to `jnz x, loop`. Apply to restore processing. |
@@ -40,7 +59,11 @@ build-FLOAT32/cli render build-FLOAT32/filter.dvm build-FLOAT32/filter.wav 74 40
 build-FLOAT32/bench
 python3 tools/render_check.py
 node tests/guide.mjs         # requires tools/web.sh
+node tests/studio.mjs        # use --measure for the checkpoint experiment
 node tests/parity.mjs        # requires tools/web.sh and tools/check.sh
+python3 tests/studio.py      # requires running server and Playwright Chromium
+python3 tests/tutorial.py    # interactive lessons and editor links on mobile
+python3 tests/phone.py       # cached assets, interrupted startup and first touch
 python3 tests/browser.py     # requires running server and Playwright Chromium
 ```
 
@@ -59,8 +82,9 @@ Use FIXED with 16 or 32, FLOAT with 32 or 64. Phase accepts 16 or 32 independent
 
 ## Integration
 
+- [Trace and multi-patch design](docs/trace-scope.md) · [Instrument proposal](../../docs/firmware-research/10-voice-events.md) · [Six-voice benchmark](docs/voice-bench.md)
 - [Guide design notes and references](docs/guide-inspiration.md) · [Assembly quick reference](web/reference.txt) · [Example patches](examples/) · [VM interface](include/dsp/vm.hpp) · [Instruction definitions](include/dsp/ops.inc)
 - [Machine, bounds and format](docs/machine.md) · [Decisions](docs/adr/) · [Measurements and limitations](docs/results.md) · [Original work](NOTICE.md)
 - [Scope](SCOPE.md) · [Glossary](GLOSSARY.md) · [Original brief](BRIEF.md)
 
-For a compile-only board check, run `tools/pico.sh` after the native matrix with the same phase width and an installed Pico SDK. It embeds the host-assembled pluck in a Fixed16 Pico and a Float32 Pico 2 Arm probe. Nothing is flashed. A board run, audio drivers, transport, full MIDI routing and multi-board timing remain separate.
+For a compile-only board check, run `tools/pico.sh` after the native matrix with the same phase width and an installed Pico SDK. It embeds the host-assembled pluck and compiled six-voice ensemble in separate Fixed16 Pico and Float32 Pico 2 Arm probes. The separate [USB engine](pico/usb/README.md) runs an embedded rack on RP2040 and cross-builds for RP2350. TDM and multi-board timing remain open.

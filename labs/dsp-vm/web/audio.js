@@ -48,11 +48,12 @@ export function generate(kind, rate) {
     })
   return [make(0), make(1)]
 }
-export function paint(canvas, series, spectrum = false) {
+export function paint(canvas, series, spectrum = false, rate = 48000) {
   const scale = devicePixelRatio || 1,
     w = (canvas.width = canvas.clientWidth * scale),
     h = (canvas.height = canvas.clientHeight * scale)
   const g = canvas.getContext('2d')
+  if (spectrum) return drawSpectrum(g, w, h, scale, series, rate)
   g.lineWidth = scale
   g.strokeStyle = '#253034'
   g.beginPath()
@@ -85,26 +86,95 @@ export function paint(canvas, series, spectrum = false) {
         hi = Math.max(hi, values[j])
       }
       const x = (i * w) / Math.max(values.length - 1, 1)
-      const y = (v) =>
-        spectrum ? h * Math.max(0.13, Math.min(1, -v / 96)) : h * (0.5 - 0.43 * Math.max(-1, Math.min(1, v)))
+      const y = (v) => h * (0.5 - 0.43 * Math.max(-1, Math.min(1, v)))
       g.lineTo(x, y(hi))
       if (hi !== lo) g.lineTo(x, y(lo))
     }
     g.stroke()
   })
 }
-// Hann-window DFT for a stopped preview. Live audio uses the browser analyser.
+// One Hann-window FFT for live and stopped displays. Return single-sided dBFS.
 export function spectrum(x) {
-  const n = Math.min(1024, x.length)
-  return Float32Array.from({ length: n / 2 }, (_, k) => {
-    let re = 0,
-      im = 0
-    for (let i = 0; i < n; i++) {
-      const a = (2 * Math.PI * i) / n,
-        v = x[i] * (0.5 - 0.5 * Math.cos(a))
-      re += v * Math.cos(k * a)
-      im -= v * Math.sin(k * a)
+  const n = 2 ** Math.floor(Math.log2(Math.min(8192, x.length)))
+  if (n < 2) return new Float32Array()
+  const re = new Float64Array(n),
+    im = new Float64Array(n)
+  for (let i = 0, j = 0; i < n; i++) {
+    re[j] = x[i] * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n))
+    let bit = n >> 1
+    while (j & bit) {
+      j ^= bit
+      bit >>= 1
     }
-    return 20 * Math.log10((Math.hypot(re, im) * 4) / n + 1e-10)
-  })
+    j |= bit
+  }
+  for (let len = 2; len <= n; len *= 2) {
+    for (let k = 0; k < len / 2; k++) {
+      const c = Math.cos((2 * Math.PI * k) / len),
+        s = -Math.sin((2 * Math.PI * k) / len)
+      for (let i = k; i < n; i += len) {
+        const j = i + len / 2,
+          r = c * re[j] - s * im[j],
+          q = s * re[j] + c * im[j]
+        re[j] = re[i] - r
+        im[j] = im[i] - q
+        re[i] += r
+        im[i] += q
+      }
+    }
+  }
+  return Float32Array.from(
+    { length: n / 2 },
+    (_, i) => 20 * Math.log10(Math.max(1e-10, (Math.hypot(re[i], im[i]) * (i ? 4 : 2)) / n)),
+  )
+}
+function drawSpectrum(g, width, height, d, series, rate) {
+  g.scale(d, d)
+  const w = width / d,
+    h = height / d,
+    left = 33,
+    top = 32,
+    base = h - 23
+  const X = (f) => left + ((w - left - 8) * Math.log(f / 20)) / Math.log(rate / 40)
+  const Y = (db) => top + (base - top) * Math.min(1, Math.max(0, -db / 96))
+  g.font = '10px monospace'
+  g.fillStyle = '#9aa8b2'
+  g.strokeStyle = '#293339'
+  g.lineWidth = 1
+  g.beginPath()
+  for (let db = 0; db >= -96; db -= 24) {
+    g.moveTo(left, Y(db))
+    g.lineTo(w, Y(db))
+    g.fillText(db, 6, Y(db) + 3)
+  }
+  let last = -50
+  for (const f of [20, 30, 50, 100, 200, 300, 500, 1000, 2000, 3000, 5000, 10000, 20000]) {
+    const x = X(f)
+    if (x > w - 12) break
+    g.moveTo(x, top)
+    g.lineTo(x, base)
+    if (x - last > 31) {
+      g.fillText(f >= 1000 ? f / 1000 + 'k' : f, x - 6, h - 6)
+      last = x
+    }
+  }
+  g.stroke()
+  for (const [values, color] of series) {
+    if (!values?.length) continue
+    g.beginPath()
+    g.strokeStyle = color
+    g.lineWidth = 1.6
+    let px = -1,
+      peak = -Infinity
+    for (let k = Math.ceil((40 * values.length) / rate); k < values.length; k++) {
+      const x = Math.floor(X((k * rate) / (2 * values.length)))
+      if (x !== px) {
+        if (px >= 0) g.lineTo(px, Y(peak))
+        px = x
+        peak = values[k]
+      } else peak = Math.max(peak, values[k])
+    }
+    if (px >= 0) g.lineTo(px, Y(peak))
+    g.stroke()
+  }
 }

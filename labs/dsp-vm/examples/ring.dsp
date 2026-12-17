@@ -1,6 +1,6 @@
 ; Metallic voice modulation
 .io 1 2
-.param carrier r12 20 640 86 hz 74
+.param carrier r12 20 640 86 hz 74 log
 .index phase r1 0
 .index step r2 0
 block:

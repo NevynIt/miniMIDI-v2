@@ -110,6 +110,13 @@ header {
   font-weight: 750;
   letter-spacing: -0.8px;
 }
+.brand a {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+  color: inherit;
+  text-decoration: none;
+}
 .brand svg {
   color: var(--mint);
 }
@@ -820,4 +827,19 @@ main > .panel {
 }
 .byteFields button:hover {
   background: #433628;
+}
+.studioLink {
+  color: var(--mint);
+  text-decoration: none;
+  font-weight: 600;
+}
+#params label {
+  min-width: 0;
+}
+#params small {
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+#params input[type='number'] {
+  grid-row: 5;
 }

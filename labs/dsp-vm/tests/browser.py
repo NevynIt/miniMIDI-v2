@@ -192,7 +192,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     guide = opened.value
     guide.on("pageerror", lambda e: errors.append(str(e)))
     expect(guide.locator("#assembly")).to_contain_text(".param")
-    expect(guide.locator("#tiles a")).to_have_count(44)
+    expect(guide.locator("#tiles a")).to_have_count(49)
     expect(guide.locator("#step")).to_be_enabled()
     for width in [320, 360, 768, 1024, 1360]:
         guide.set_viewport_size({"width":width,"height":850})

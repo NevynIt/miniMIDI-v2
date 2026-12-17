@@ -1,5 +1,9 @@
 # Verification notes
 
+[Prism](prism.md) covers the current six-operator VM, additional compiled effects and the USB bench. The RP2350 results are build checks only.
+
+[Studio verification and updated board probes](studio.md) cover the extension to 49 instructions. The older data below describes the single-patch baseline.
+
 ## Signal checks
 
 - GCC 12.2 release builds passed the native suite in all four profiles with 32-bit phase. All 44 opcodes executed. Tests include nested calls, bad branches, bounded loops, indirect addressing, input ownership, lifecycle, block-size changes, stereo histories, a feedback impulse, program transfer and replay.

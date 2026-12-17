@@ -1,11 +1,12 @@
-#include "dsp/vm.hpp"
+#include "dsp/recording.hpp"
 #include <fstream>
 #include <iostream>
 #include <iterator>
 using namespace dsp;
 int main(int argc, char **argv) {
   if (argc < 3) {
-    std::cerr << "cli assemble|disasm|render source.dsp|program.dvm [output] [CC value]\n";
+    std::cerr << "cli assemble|disasm|render|pack|trace "
+                 "source.dsp|program.dvm|rack.rack|package.dvr [output] [CC value]\n";
     return 2;
   }
   std::string cmd = argv[1];
@@ -15,6 +16,46 @@ int main(int argc, char **argv) {
     return 1;
   }
   std::string data{std::istreambuf_iterator<char>(src), {}};
+  if (cmd == "pack" || cmd == "trace" || data.starts_with("DVR1")) {
+    Rack rack;
+    if (!(data.starts_with("DVR1") ? rack.loadPackage({(const uint8_t *)data.data(), data.size()})
+                                   : rack.add(data))) {
+      std::cerr << rack.error << std::endl;
+      return 1;
+    }
+    if (cmd == "pack" && argc == 4) {
+      auto image = rack.package();
+      std::ofstream out(argv[3], std::ios::binary);
+      out.write((char *)image.data(), image.size());
+      return out ? 0 : 1;
+    }
+    if (cmd == "disasm") {
+      std::cout << rack.manifest();
+      return 0;
+    }
+    if (cmd != "trace")
+      return 2;
+    Recording recording(rack);
+    Event events[] = {{0, Event::Trigger, 0, 0, 1}, {0, Event::On, 1, 1, 60, 96}};
+    for (int b = 0; b < 32; b++)
+      if (!recording.capture(128, nullptr, {events, b ? 0u : 2u}))
+        return 1;
+    size_t block = argc > 3 ? std::atoi(argv[3]) : 0;
+    int step = argc > 4 ? std::atoi(argv[4]) : 0;
+    if (!recording.seek(block, step))
+      return 1;
+    std::cout << "Block " << block << " frame " << rack.frame << " step " << rack.steps
+              << std::endl;
+    for (auto &part : rack.parts) {
+      auto &v = *part.vm;
+      std::cout << part.name << " voice " << part.voice << " PC " << v.trace().pc << " "
+                << reason(v.trace().fault) << std::endl;
+      for (int i = 0; i <= Out; i++)
+        std::cout << "R" << i << "=" << v.value(i) << ((i + 1) % 6 ? ' ' : '\n');
+      std::cout << std::endl;
+    }
+    return 0;
+  }
   auto result =
       data.starts_with("DVM1") ? load((const uint8_t *)data.data(), data.size()) : assemble(data);
   if (!result) {

@@ -1,17 +1,43 @@
+DSP assembly   ·   guide.html#assembly   ·   examples/tone.dsp
+
+Field reference   ·   guide.html#declarations   ·   guide.html#operands
+
+Write a patch (.dsp) in the bench or put it under @part in Studio (.rack).
+Assembly ignores case. Commas or spaces separate operands. One instruction
+per line. A dot declares storage or wiring. A label names the next instruction.
+
+  shape: mul x, 0.2   ; multiply X in place. # also starts a comment.
+
 .io 1 2                         inputs, outputs
-.param pitch r12 55 880 220 hz 74
-         name reg min max default unit CC
+.param pitch r12 55 880 220 hz 74 log
+         name reg min max default unit CC curve
+         Use - for no CC. Curve is optional. Choose linear, log or a table ID.
 .state env auto 0               persistent signal
 .index cursor r1 0              unsigned word
 .meter level r15                published signal
 .reserve filter_state auto 4    consecutive slots
+.group bell auto fm6            21 words, e.g. bell.op2.level
 .alias cutoff r12               assembly-time name
-.buffer history b0 9600         writable samples
+.buffer history b0 9600         private writable samples
 .table shape b1 0 1 0 -1        read-only samples
 
-setup, attack, release, stop, block and sample are labels followed by a colon. Use ret to end a hook. Call advance or another custom label explicitly. Block runs before the sample loop.
+Setup runs once. Each block runs block, sample once per frame, then postblock.
+Include at least one of those last three hooks. Use attack, release and stop
+for events. Finish each path with RET. A new label alone does not return.
 
-R0…R63 persist. X, Y, OUT are hook temporaries. Signal literals span −1 to 1. Parameters store normalized values. Tune and coeff read the declared Hz range. Integer operands are unsigned 32-bit words. Operands below are destination first.
+  block:
+    tune r1, pitch
+    ret
+  sample:
+    next x, r0, r1
+    mul x, 0.2
+    write 0, x
+    ret
+
+R0…R63 and selectors I0…I7 persist. X, Y and OUT clear at hook entry.
+Signals use literals from −1 to 1. Integer operands use unsigned 32-bit words.
+Parameters store normalized fractions. At 220 Hz, pitch above holds 0.2.
+TUNE and COEFF read the declared Hz value. CC curves run in the DSP.
 
 mov x, 0.5       add x, y        sub x, y
 mul x, gain      abs x           clip x
@@ -28,9 +54,45 @@ next x, r0, r2   noise x, r1
 sel i0, b0       lkp_arr i0, r1  store i0, r1
 lookup i0, r0    interp i0, r0
 native drive, x, amount          ring / fold / drive
+native fm5, x, bell              fm1 / fm5 / fm32 use fm6
+native pole, x, tone             fm2 / pole / vca use matching groups
 coeff r20, cutoff, 0.7           five coefficients
 filter x, r4, r20                four history slots
 clear out0       copy out0, in0  mix out0, in1
 gain out0, 0.5   biquad out0, r4, r20
 
 Use lkp_arr to read OUT by index, store to write OUT by index. Lookup and interp use unsigned phase over the entire table. Select a buffer or numbered register with sel. I0…I7 retain their selection. The example patches demonstrate all signal paths.
+
+Instruments   ·   guide.html#instruments   ·   examples/duo.rack
+
+@instrument Keys 2 b3 0 oldest 1 0
+            name voices bus base policy channel port [always]
+@part Sine Keys mix
+      name instrument|- mix|mute
+
+Start directives in column one. Match names exactly. Put assembly immediately
+after @part. Use - for a free-running part. Each bound part gets one VM per
+voice. Parts run in declaration order within each phase, then by voice index.
+
+Channel or port 0 accepts any. A full instrument reuses a release tail first.
+With all keys held, oldest steals the oldest note and drop ignores the new one.
+CC64 holds released keys at 64 or above. Use always to keep idle voices running.
+
+Before attack, the instrument writes note/127, velocity/127 and gate to three
+adjacent cells. SLOT returns base + 3 × voice index. Voice 2 above uses B3[3…5].
+When the gate falls, let ADSR reach stage zero before DONE, then RET.
+
+.shared notes b3 48               persistent shared storage
+.stream wet b2                    current audio block
+.param time r13 0.05 10 0.72 t60 71 log
+slot r4                           first cell for this voice
+note r1, out                      normalized MIDI note to phase increment
+adsr r6, out, r12                 state R6..9 and parameters R12..15
+decay r2, time, r3                exponential envelope and residual
+done                              signal completion after the current frame
+@track b0 in0                     input channel 0 fills stream B0
+@track b1 out0                    send stream B1 to output channel 0
+@package                          new local names, same shared buffers
+
+Use .shared for persistent cells and .stream for a fresh window each block.
+Export a single program as .dvm or the complete rack as .dvr.

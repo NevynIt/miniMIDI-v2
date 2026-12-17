@@ -21,27 +21,22 @@ const char *reason(Fault e) {
   }
 }
 VM::VM(Program program, unsigned rate)
-    : p(std::move(program)), hz(std::clamp(rate, 8000u, 384000u)) {
+    : VM(std::make_shared<const Program>(std::move(program)), rate) {}
+VM::VM(std::shared_ptr<const Program> program, unsigned rate, bool linked)
+    : owner(std::move(program)), p(*owner), hz(std::clamp(rate, 8000u, 384000u)) {
   if (!validate(p).empty()) {
-    p = Program{};
-    p.outputs = 0;
     fail(Fault::Layout);
     return;
   }
   const char *names[] = {"setup", "attack", "release", "stop", "block", "sample"};
   for (int i = 0; i < int(Hook::Count); i++)
     hooks[i] = p.entry(names[i]);
-  for (int i = 0; i < RegCount; i++) {
-    auto &r = p.regs[i];
-    if (r.kind == "param")
-      control(i, r.initial);
-    else if (r.kind == "index")
-      s.r[i] = Word(r.initial);
-    else
-      s.r[i] = toWord(encode(r.initial));
-  }
-  s.indirect.fill(255);
+  valid = true;
+  post = p.entry("postblock");
+  reset();
   for (int i = 0; i < Buffers; i++) {
+    if (linked && p.buffers[i].storage != Buffer::Private)
+      continue;
     mem[i] = p.buffers[i].table;
     mem[i].resize(p.buffers[i].size);
   }
@@ -52,16 +47,67 @@ VM::VM(Program program, unsigned rate)
   for (auto i : p.code)
     if (i.op == Op::native)
       kernels[i.a] = native(i.a);
+#if DSP_FIXED && DSP_NATIVE_CHAIN
+  resolveChain();
+#endif
+}
+#if DSP_FIXED && DSP_NATIVE_CHAIN
+void VM::resolveChain() {
+  int pc = hooks[int(Hook::Sample)];
+  if (pc < 0)
+    return;
+  unsigned n = 0, cost = 2; // WRITE and RET
+  while (size_t(pc + 1) < p.code.size()) {
+    auto ins = p.code[pc++];
+    if (ins.op == Op::write && ins.b == X && n && p.code[pc].op == Op::ret) {
+      chain.count = n;
+      chain.cost = cost;
+      chain.output = mem[Output + ins.a].data();
+      return;
+    }
+    if (ins.op != Op::native || ins.b != X || n == std::size(chain.calls))
+      return;
+    auto *kernel = kernels[ins.a];
+    if (!kernel->group)
+      return;
+    chain.calls[n++] = {kernel->group, s.r.data() + ins.c};
+    cost += 1 + kernel->cost;
+  }
+}
+#endif
+void VM::reset() {
+  s = {};
+  finished = false;
+  t = {};
+  for (int i = 0; i < RegCount; i++) {
+    auto &r = p.regs[i];
+    if (r.kind == "param")
+      control(i, r.initial);
+    else if (r.kind == "index")
+      s.r[i] = Word(r.initial);
+    else
+      s.r[i] = toWord(encode(r.initial));
+  }
+  s.indirect.fill(255);
+
+  for (int i = 0; i < Buffers; i++)
+    if (p.buffers[i].table.empty() && p.buffers[i].storage == Buffer::Private)
+      std::fill(mem[i].begin(), mem[i].end(), Sample{});
 }
 View VM::buffer(int i) {
   if (i < 0 || i >= int(mem.size()))
     return {};
+  if (i < Buffers && p.buffers[i].storage != Buffer::Private) {
+    auto &b = p.buffers[i];
+    return {external[i] ? external[i] : mem[i].data(),
+            b.storage == Buffer::Stream ? unsigned(frames) : b.size, true};
+  }
   auto &m = mem[i];
   return {m.data(), unsigned(i < Buffers ? m.size() : std::min(size_t(frames), m.size())),
           i >= Output || (i < Buffers && p.buffers[i].table.empty())};
 }
 void VM::preserve(const VM &old) {
-  if (hz != old.hz)
+  if (!valid || !old.valid || hz != old.hz)
     return;
   for (int i = 0; i < RegCount; i++) {
     auto &r = p.regs[i];
@@ -70,8 +116,10 @@ void VM::preserve(const VM &old) {
     for (int j = 0; j < RegCount; j++) {
       auto &prev = old.p.regs[j];
       if (r.name == prev.name && r.kind == prev.kind && r.low == prev.low && r.high == prev.high &&
-          r.unit == prev.unit)
+          r.unit == prev.unit) {
         s.r[i] = old.s.r[j];
+        refresh(i);
+      }
     }
   }
   for (int i = 0; i < Buffers; i++) {
@@ -92,7 +140,59 @@ bool VM::control(int reg, double v) {
   if (r.kind != "param")
     return false;
   s.r[reg] = toWord(encode(std::clamp((v - r.low) / (r.high - r.low), 0., 1.)));
+  refresh(reg);
   return true;
+}
+namespace {
+[[maybe_unused]] unsigned lossBits(unsigned rate) {
+#if DSP_FIXED && DSP_PRECISION == 16
+  return unsigned(std::bit_width(rate)) + 8;
+#else
+  (void)rate;
+  return 31;
+#endif
+}
+} // namespace
+void VM::refresh(int reg) {
+  auto &r = p.regs[reg];
+  if (r.kind != "param" || r.unit != "t60" || r.low < .05 || r.high > 60)
+    return;
+  auto v = value(reg);
+  if (!std::isfinite(v) || v < .049 || v > 61) {
+    losses[reg] = 0;
+    return;
+  }
+  double exponent = -6.907755278982137 / (v * hz);
+#if DSP_FIXED
+  losses[reg] = Word(std::round(-std::expm1(exponent) * double(uint32_t(1) << lossBits(hz))));
+#else
+  losses[reg] = toWord(Sample(std::exp(exponent)));
+#endif
+}
+double VM::factor(int reg) const {
+  if (reg < 0 || reg >= RegCount)
+    return 0;
+#if DSP_FIXED
+  return 1 - double(losses[reg]) / double(uint32_t(1) << lossBits(hz));
+#else
+  return fromWord(losses[reg]);
+#endif
+}
+double VM::mapped(int reg, unsigned position) const {
+  if (reg < 0 || reg >= RegCount || position > 127)
+    return 0;
+  auto &r = p.regs[reg];
+  double x = position / 127.;
+  if (r.curve == -2)
+    return position == 127 ? r.high : r.low * std::pow(r.high / r.low, x);
+  if (r.curve >= 0) {
+    auto &tab = p.buffers[r.curve].table;
+    double k = x * (tab.size() - 1);
+    auto j = std::min(size_t(k), tab.size() - 2);
+    auto fraction = [](Sample a) { return a == encode(1) ? 1. : double(decode(a)); };
+    x = fraction(tab[j]) + (k - j) * (fraction(tab[j + 1]) - fraction(tab[j]));
+  }
+  return r.low + (r.high - r.low) * x;
 }
 bool VM::midi(unsigned cc, unsigned v) {
   if (cc > 127 || v > 127)
@@ -100,7 +200,7 @@ bool VM::midi(unsigned cc, unsigned v) {
   bool ok = false;
   for (int j = 0; j < RegCount; j++)
     if (p.regs[j].cc == int(cc)) {
-      s.r[j] = toWord(encode(v / 127.));
+      control(j, mapped(j, v));
       ok = true;
     }
   return ok;
@@ -108,24 +208,48 @@ bool VM::midi(unsigned cc, unsigned v) {
 double VM::value(int i) const {
   if (i < 0 || i > Out)
     return 0;
-  auto v = decode(fromWord(s.r[i]));
+#if DSP_FIXED
+  double v = double(fromWord(s.r[i])) / one;
+#else
+  double v = fromWord(s.r[i]);
+#endif
   if (i >= RegCount)
     return v;
   auto &r = p.regs[i];
   if (r.kind == "index")
     return uint32_t(s.r[i]);
+  if (r.kind == "param" && fromWord(s.r[i]) == encode(1))
+    return r.high;
   return r.low + v * (r.high - r.low);
 }
-void VM::begin(int n, Hook e) {
+void VM::prepare(int n) {
   t = {};
-  event = e;
-  if (p.code.empty() || n < 1 || n > Frames) {
+  manual = false;
+  if (!valid || n < 1 || n > Frames) {
     fail(Fault::Layout);
     return;
   }
   frames = n;
   for (int i = 0; i < p.outputs; i++)
     std::fill_n(mem[Output + i].data(), n, Sample{});
+  for (int i = 0; i < Buffers; i++)
+    if (p.buffers[i].storage == Buffer::Stream && !external[i])
+      std::fill_n(mem[i].data(), n, Sample{});
+}
+void VM::invoke(Hook h, int frame) {
+  manual = true;
+  t.pc = h == Hook::Post ? post : hooks[int(h)];
+  t.frame = frame;
+  t.hook = h;
+  t.depth = 0;
+  if (t.pc >= 0)
+    s.r[X] = s.r[Y] = s.r[Out] = 0;
+}
+void VM::begin(int n, Hook e) {
+  prepare(n);
+  if (t.fault != Fault::None)
+    return;
+  event = e;
   // Start the first available hook. Missing hooks incur no dispatch.
   if (s.fresh && hooks[0] >= 0) {
     t.pc = hooks[0];
@@ -150,9 +274,18 @@ void VM::schedule() {
     return;
   if (t.hook == Hook::Sample)
     t.frame++;
+  if (t.hook == Hook::Post) {
+    t.pc = -1;
+    return;
+  }
   if (t.frame < frames && start(Hook::Sample))
     return;
-  t.pc = -1;
+  t.pc = post;
+  if (post >= 0) {
+    t.hook = Hook::Post;
+    t.frame = frames - 1;
+    s.r[X] = s.r[Y] = s.r[Out] = 0;
+  }
 }
 bool VM::charge(unsigned n) {
   if (n > unsigned(2048 + frames * 512) - t.cost) {
@@ -196,6 +329,7 @@ bool VM::step() {
     fail(Fault::PC);
     return false;
   }
+  ++t.steps;
   if (!charge(1))
     return false;
   auto ins = p.code[t.pc];
@@ -209,7 +343,6 @@ bool VM::step() {
     else
       r[reg] = toWord(v);
   };
-  t.steps++;
   switch (ins.op) {
   case Op::mov:
   case Op::lit:
@@ -224,6 +357,78 @@ bool VM::step() {
   case Op::mul:
     put(a, scale(val(a), val(b)));
     break;
+  case Op::slot:
+    r[a] = slot;
+    break;
+  case Op::done:
+    finished = true;
+    break;
+  case Op::note: {
+    double note = decode(val(b));
+    if (!std::isfinite(note))
+      fail(Fault::Numeric);
+    else
+      r[a] =
+          increment(440 * std::exp2((std::round(std::clamp(note, 0., 1.) * 127) - 69) / 12.), hz);
+    break;
+  }
+  case Op::decay: {
+    if (val(a) < 0 || !losses[b]) {
+      fail(Fault::Numeric);
+      break;
+    }
+#if DSP_FIXED
+    using Product = std::make_unsigned_t<Wide>;
+    unsigned bits = lossBits(hz);
+    Product mask = (Product(1) << bits) - 1;
+    Product product = Product(val(a)) * losses[b] + (r[c] & mask);
+    put(a, Sample(val(a) - Sample(product >> bits)));
+    r[c] = Word(product & mask);
+#else
+    put(a, scale(val(a), fromWord(losses[b])));
+    r[c] = 0;
+#endif
+    break;
+  }
+  case Op::adsr: {
+    // Four consecutive words hold level, segment, elapsed samples and start level.
+    auto &stage = r[a + 1], &age = r[a + 2], &start = r[a + 3];
+    bool gate = val(b) > 0;
+    if ((gate && (stage == 0 || stage >= 4)) || (!gate && stage > 0 && stage != 4)) {
+      stage = gate ? 1 : 4;
+      age = 0;
+      start = r[a];
+    }
+    if (!stage) {
+      r[a] = 0;
+      break;
+    }
+    if (stage == 3) {
+      put(a, encode(value(c + 2)));
+      break;
+    }
+    double seconds = value(c + (stage == 1 ? 0 : stage == 2 ? 1 : 3));
+    if (!std::isfinite(seconds) || seconds < 0 || seconds > 61 || !std::isfinite(value(c + 2))) {
+      fail(Fault::Numeric);
+      break;
+    }
+    auto count = std::max(1u, unsigned(seconds * hz + .5));
+    Sample end = stage == 1 ? encode(1) : stage == 2 ? encode(value(c + 2)) : 0;
+    if (age >= count - 1) {
+      put(a, end);
+      start = r[a];
+      age = 0;
+      stage = stage == 1 ? 2 : stage == 2 ? 3 : 0;
+    } else {
+      ++age;
+#if DSP_FIXED
+      put(a, Sample(fromWord(start) + (int64_t(end) - fromWord(start)) * int64_t(age) / count));
+#else
+      put(a, fromWord(start) + (end - fromWord(start)) * Sample(age) / count);
+#endif
+    }
+    break;
+  }
   case Op::mulcarry: {
 #if DSP_FIXED
     // Feed discarded low bits back into the next multiply. A slowly decaying
@@ -294,7 +499,10 @@ bool VM::step() {
     break;
   case Op::ret:
     if (!t.depth) {
-      schedule();
+      if (manual)
+        t.pc = -1;
+      else
+        schedule();
       return running();
     }
     next = stack[--t.depth];
@@ -402,7 +610,7 @@ bool VM::step() {
   case Op::native: {
     auto k = kernels[a];
     if (charge(k->cost))
-      put(b, k->run(val(b), val(c)));
+      put(b, k->group ? k->group(val(b), r.data() + c) : k->run(val(b), val(c)));
     break;
   }
   case Op::coeff:
@@ -550,6 +758,8 @@ bool VM::restore(std::span<const uint8_t> bytes) {
       return false;
   }
   s = tmp;
+  for (int i = 0; i < RegCount; i++)
+    refresh(i);
   for (int i = 0; i < Buffers; i++)
     if (p.buffers[i].table.empty())
       take(mem[i].data(), mem[i].size() * sizeof(Sample));

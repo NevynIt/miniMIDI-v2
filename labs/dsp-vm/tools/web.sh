@@ -3,7 +3,6 @@ set -eu
 cd "$(dirname "$0")/.."
 if ! command -v emcmake >/dev/null; then source "${EMSDK:-/opt/emsdk}/emsdk_env.sh"; fi
 mkdir -p dist
-cp -R web/. examples dist/
 cp NOTICE.md ../../LICENSE dist/
 for mode in FLOAT32 FIXED16 FIXED32 FLOAT64; do
   dir=build-wasm-$mode
@@ -11,3 +10,4 @@ for mode in FLOAT32 FIXED16 FIXED32 FLOAT64; do
   cmake --build "$dir"
   cp "$dir/engine.wasm" "dist/$mode.wasm"
 done
+python3 tools/web_assets.py

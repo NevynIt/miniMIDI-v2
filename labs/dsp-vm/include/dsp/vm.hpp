@@ -1,9 +1,10 @@
 #pragma once
 #include "program.hpp"
+#include <memory>
 #include <span>
 
 namespace dsp {
-enum class Hook { Setup, Attack, Release, Stop, Block, Sample, Count };
+enum class Hook { Setup, Attack, Release, Stop, Block, Sample, Count, Post };
 enum class Fault { None, Address, Limit, Stack, PC, Numeric, Layout };
 const char *reason(Fault);
 struct Trace {
@@ -26,6 +27,9 @@ struct State {
 class VM {
 public:
   explicit VM(Program program, unsigned rate = 48000);
+  VM(std::shared_ptr<const Program>, unsigned rate, bool linked = false);
+  VM(const VM &) = delete;
+  VM &operator=(const VM &) = delete;
   const Program &program() const { return p; }
   unsigned rate() const { return hz; }
   const Trace &trace() const { return t; }
@@ -33,6 +37,8 @@ public:
   View buffer(int index);
   void preserve(const VM &);
   bool control(int reg, double value);
+  double mapped(int reg, unsigned position) const;
+  double factor(int reg) const;
   bool midi(unsigned cc, unsigned value);
   double value(int reg) const;
   void begin(int frames, Hook event = Hook::Count);
@@ -48,13 +54,38 @@ public:
   bool restore(std::span<const uint8_t>);
 
 private:
-  Program p;
+  friend class Rack;
+  std::shared_ptr<const Program> owner;
+  const Program &p;
+  std::array<Sample *, Buffers> external{};
+  std::array<Word, RegCount> losses{};
+  unsigned slot = 0;
+  bool manual = false, finished = false;
+  void reset();
+  void refresh(int);
+  void invoke(Hook, int frame);
+  void prepare(int n);
+  int post = -1;
+  bool valid = false;
   unsigned hz;
   State s;
   std::array<std::vector<Sample>, Buffers + Channels * 2> mem;
   std::array<int, int(Hook::Count)> hooks{};
   std::array<int, 16> stack{};
   std::array<const Native *, 256> kernels{};
+#if DSP_FIXED && DSP_NATIVE_CHAIN
+  // Only for a straight-line sample hook with private state and a single WRITE.
+  struct Call {
+    Sample (*run)(Sample, Word *);
+    Word *base;
+  };
+  struct Chain {
+    Call calls[4];
+    unsigned count = 0, cost = 0;
+    Sample *output = nullptr;
+  } chain{};
+  void resolveChain();
+#endif
   int frames = 0;
   Hook event = Hook::Count;
   Trace t;

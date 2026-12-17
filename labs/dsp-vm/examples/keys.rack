@@ -1,0 +1,63 @@
+@instrument Keys 6 b3 0 oldest 0 0
+@part Pluck Keys mix
+; A paired oscillator with a per-note decay and a short release
+.shared notes b3 48
+.param colour r12 0 1 0.32 mix 74
+.param decay r13 0.05 10 0.72 t60 71 log
+.param rise r16 0.0005 1 0.002 s 73 log
+.param fall r17 0 1 0.01 s -
+.param hold r18 0 1 1 ratio -
+.param tail r19 0.01 2 0.12 s 72 log
+.index phase r0 0
+.index octave r1 0
+.index step r2 0
+.index second r3 0
+.index cell r4 0
+.state level r5 0
+.index residual r6 0
+.state gate r7 0
+.index stage r8 0
+.index elapsed r9 0
+.state startlevel r10 0
+attack:
+  slot cell
+  sel i0, notes
+  lkp_arr i0, cell
+  note step, out
+  lit second, step
+  shl second, 1
+  inc cell
+  lkp_arr i0, cell
+  mov level, out
+  inc cell
+  lit residual, 0
+  lit stage, 0
+  ret
+stop:
+  lit level, 0
+  lit stage, 0
+  ret
+block:
+  ; Continuous voices can run before the first note.
+  slot cell
+  iadd cell, 2
+  sel i0, notes
+  ret
+sample:
+  lkp_arr i0, cell
+  adsr gate, out, rise
+  jz stage, sleep
+  next x, phase, step
+  next y, octave, second
+  mul y, colour
+  mul x, 0.62
+  add x, y
+  mul x, gate
+  mul x, level
+  mul x, 0.22
+  write 0, x
+  decay level, decay, residual
+  ret
+sleep:
+  done
+  ret

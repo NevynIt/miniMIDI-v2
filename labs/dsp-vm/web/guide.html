@@ -10,21 +10,24 @@
   <body>
     <header>
       <div class="brand">
-        <svg
-          viewBox="0 0 42 32"
-          width="36"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="3.6"
-          stroke-linecap="round"
-          aria-hidden="true"
-        >
-          <path d="M3 14v4m7-11v18m7-22v26m7-18v10m7-16v22m7-15v8" /></svg
-        >miniMIDI <span>DSP Lab guide</span>
+        <a href="/minimidi">
+          <svg
+            viewBox="0 0 42 32"
+            width="36"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3.6"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M3 14v4m7-11v18m7-22v26m7-18v10m7-16v22m7-15v8" /></svg
+          >miniMIDI
+        </a>
+        <span>DSP Lab guide</span>
       </div>
       <nav aria-label="Guide sections">
-        <a href="#opcodes">Opcodes</a><a href="#tour">Lab tour</a><a href="#assembly">Assembly</a
-        ><a href="#format">DVM1</a>
+        <a href="#opcodes">Opcodes</a><a href="#assembly">Assembly</a><a href="#instruments">Instruments</a>
+        <a href="#studio">Studio</a><a href="#tour">Lab tour</a><a href="#format">Files</a>
       </nav>
       <a class="action" href="./">Open lab ↗</a>
     </header>
@@ -35,6 +38,10 @@
             <div class="title">
               <h1>Opcode guide</h1>
               <span id="count" aria-live="polite"></span>
+            </div>
+            <div class="startLinks">
+              <a href="#assembly">First patch →</a><a href="#instruments">Instruments →</a><a href="#native">Play Prism →</a>
+              <a href="#declarations">Declarations →</a><a href="#operands">Operands →</a>
             </div>
             <div class="finder">
               <svg
@@ -60,7 +67,9 @@
             <div id="families" role="group" aria-label="Filter by family"></div>
             <div id="tiles"></div>
             <p id="noMatch" hidden>No matches. <button id="clear">Show all opcodes</button></p>
-            <p class="hint">Select a byte to try it. <a href="#assembly">Read the operands ↓</a></p>
+            <p class="hint">
+              Select a byte to try it. Tap an operand in the instruction heading for its meaning.
+            </p>
           </div>
           <article class="panel" id="detail" aria-label="Instruction details">
             <div class="title">
@@ -129,8 +138,8 @@
               drive the same R12 as the Cutoff slider. Watch Spectrum as the highs fade.
             </p>
             <p>
-              Change the last number on the cutoff declaration to rebind it. <b>Apply</b> with Ctrl/⌘ Enter.
-              The simulator works without a device.
+              Change 74 before <code>log</code> in the cutoff declaration to rebind it. <b>Apply</b> with
+              Ctrl/⌘ Enter. The simulator works without a device.
             </p>
           </article>
           <article>
@@ -189,115 +198,521 @@
           </div>
         </div>
       </section>
-      <section id="assembly">
-        <h2>Assembly</h2>
-        <p class="intro">One register bank per patch. Names resolve to numbers when you assemble.</p>
+      <section id="studio">
+        <h2>Play and trace a whole instrument</h2>
+        <p class="intro">
+          <a href="studio.html">Open Studio ↗</a> · Start with Glass ensemble. The first trace already
+          contains a six-note performance. For two instruments, open
+          <a href="studio.html?patch=duet">Glass &amp; Wire</a> and press <b>Listen</b>. Follow the chords on
+          channel 1 and the melody on channel 2.
+        </p>
         <div class="chain">
-          <code>setup</code><span>→</span><code>attack / release / stop</code><span>→</span><code>block</code
-          ><span>→</span><code>sample × frames</code>
+          <code>MIDI</code><span>→</span><code>Keys × 6</code><span>→</span><code>B3</code><span>→</span
+          ><code>Glass</code><span>←</span><code>B2 · Pulse</code>
+        </div>
+        <div class="cards">
+          <article>
+            <span class="number">01 / PLAY</span>
+            <h3>Play six notes</h3>
+            <p>
+              Click <b>Connect MIDI</b> and allow access to your keyboard. Choose an input and channel, or use
+              all. You can also use the piano, A S D F G H J K or <b>Play chord</b>. With the patch menu
+              focused, use ↑ and ↓ to switch patches and play the keys straight away.
+            </p>
+            <p>
+              <b>Voices</b> changes the limit and allocation policy. The default prefers free voices, then the
+              oldest release tail, then the oldest held note. Choose Drop new to protect held notes. Try
+              sustain and watch the voice indicators.
+            </p>
+          </article>
+          <article>
+            <span class="number">02 / TRACE</span>
+            <h3>Catch a change</h3>
+            <p>
+              Arm before you play. <b>Capture</b> keeps playback going. <b>Pause</b> enters Debug, freezes all
+              parts and drops incoming mic audio. <b>Resume</b> starts at the selected point. Keep Live on
+              stage so a fault only disables its VM.
+            </p>
+            <p>
+              Click an instruction to break just before it. Set an optional register condition first.
+              Breakpoints interrupt counted runs in replay and live Debug. Click the red stop label to remove
+              it.
+            </p>
+          </article>
+          <article>
+            <span class="number">03 / FOLLOW</span>
+            <h3>Find a writer</h3>
+            <p>
+              Choose Orbit × Beacon. Select B2 cell 0, press <b>Break on write</b>, then <b>Run to stop</b>.
+              <b>Last writer</b> returns to Orbit’s STORE. Step to see exactly what Beacon will read.
+            </p>
+            <p>
+              <b>On change</b> skips repeated writes of the same value. <b>Step</b> executes one opcode.
+              <b>Cycle</b> finishes the current audio frame across all parts. A whole-buffer instruction is
+              one step.
+            </p>
+          </article>
+          <article>
+            <span class="number">04 / REWIND</span>
+            <h3>Hear an alternate take</h3>
+            <p>
+              Add lanes for a register or a range of buffer cells. The overview samples at block boundaries.
+              <b>Zoom block</b> shows individual frames. Drag the cursor or use Back for one instruction.
+            </p>
+            <p>
+              Select Beacon, choose R12, enter 660 and click <b>Edit &amp; fork</b>. Compare A/B uses the same
+              recorded input and MIDI. The original and up to three edits share a 16 MiB history budget.
+            </p>
+            <p>
+              <b>Listen</b> shows a gold line across the lanes. Comparing takes gives each player its own
+              labelled line. Pause or scrub either player without moving the debugger. Zoom shows the line
+              only while playback is inside the selected block.
+            </p>
+          </article>
+          <article>
+            <span class="number">05 / SHAPE</span>
+            <h3>Give decay room</h3>
+            <p>
+              In Twin pluck, turn CC71 from 0 to 127. Decay spans 50 ms to 10 seconds, measured to −60 dB. A
+              log curve gives the same ratio for equal knob movements. <b>Fine</b> edits one parameter in its
+              own units.
+            </p>
+            <p>
+              In Spectrum, each octave has the same width. An 8,192-sample window makes bass easier to
+              distinguish. At 48 kHz it spans 171 ms, so the display follows transients more slowly than
+              Waveform.
+            </p>
+          </article>
+          <article>
+            <span class="number">06 / SHARE</span>
+            <h3>Build a composition</h3>
+            <p>
+              In Library choose multiple packages, move them into order and activate. Equal B numbers share
+              cells. Try modulator before carrier and then reverse them. Edit assembly to see the manifest and
+              all program bodies.
+            </p>
+            <p>
+              Save editable <b>.rack</b>, compiled <b>.dvr</b> or a <b>.json</b> session with the selected
+              recording. Capture first if you want to keep a live take. Sessions can include mic audio.
+              Hardware connections stay local.
+            </p>
+          </article>
+        </div>
+        <p>
+          <a href="#instruments">Build a two-voice instrument →</a> ·
+          <a href="#routing">Connect instruments and tracks →</a>
+        </p>
+      </section>
+      <section id="assembly">
+        <span class="number">01 / From text to sound</span>
+        <h2>Write your first oscillator</h2>
+        <p class="intro">
+          Four declarations. Two entry points. One sine wave. Tap a line to see what the assembler makes of
+          it.
+        </p>
+        <div class="startLinks quickRef">
+          <span class="number">Reference</span> <a href="#declarations">Declarations →</a
+          ><a href="#operands">Operands →</a>
+        </div>
+        <div class="workshop">
+          <article id="toneSource" class="sourceCard" aria-label="Annotated tone source">
+            <div class="rail">
+              <strong>tone.dsp</strong><button class="copySource" disabled>Copy all</button>
+              <a href="./?patch=tone" target="_blank" rel="noopener">Edit in bench ↗</a>
+            </div>
+            <div class="sourceRows">Loading example…</div>
+          </article>
+          <div class="reading">
+            <article class="explanation" id="toneNote" aria-live="polite"></article>
+            <article class="scopeCard">
+              <div class="rail">
+                <strong id="pitchHz">220 Hz</strong><span>48 kHz · Float32</span>
+                <button class="primary" id="hearTone" disabled>▶ Listen</button>
+              </div>
+              <svg
+                id="tonePlot"
+                viewBox="0 0 480 96"
+                preserveAspectRatio="none"
+                role="img"
+                aria-label="First 16 milliseconds of audio"
+              >
+                <path />
+              </svg>
+              <div class="knob">
+                <label for="pitchCC">CC74 <output id="ccReadout"></output></label>
+                <input type="range" min="0" max="127" value="64" id="pitchCC" disabled />
+                <button id="pitchReset">Default</button>
+              </div>
+              <div class="rail readout" id="pitchPath"></div>
+            </article>
+          </div>
+        </div>
+        <p class="guideError" role="alert" hidden></p>
+        <p class="tryIt">
+          <b>Go up an octave.</b> Choose Edit in bench. Change the default pitch from <code>220</code> to
+          <code>440</code> on line 2. Uncheck <b>Keep state</b> so the new default takes effect. Press Apply,
+          then Play. The wave now completes twice as many cycles per second.
+        </p>
+        <div class="shortcuts">
+          <a href="#line-syntax">Line syntax</a><a href="#timing">When code runs</a
+          ><a href="#recipes">Code patterns</a> <a href="#declarations">Declarations</a
+          ><a href="#operands">Operands</a><a href="#trouble">Fix a patch</a>
+        </div>
+
+        <h3 id="line-syntax" class="chapter">Read a line of assembly</h3>
+        <div class="tokens" aria-label="Anatomy of an assembly line">
+          <span><code>shape:</code>optional label</span>
+          <span><a href="#op-mul">mul</a>instruction</span>
+          <span><code>x,</code>destination</span>
+          <span><code>0.2</code>signal literal</span>
+          <span><code>; quieter</code>comment</span>
         </div>
         <div class="strip">
           <div>
-            <h3>Follow one block</h3>
+            <h3>What gets compiled?</h3>
             <p>
-              Write each hook as a label followed by a colon. Setup runs once. At most one event runs per
-              block, followed by block and then sample for each frame. Missing hooks are skipped. End with
-              <a href="#op-ret">RET</a>.
+              A dot starts a declaration. A label names the next instruction. Only instructions get numbered
+              addresses. The program counter (PC) holds the address of the next instruction. Here
+              <code>mul x, 0.2</code> means <code>X ← X × 0.2</code>. Most arithmetic changes its first
+              operand.
             </p>
             <p>
-              Use <a href="#op-call">CALL</a> for your own labels. A name like <code>advance</code> runs only
-              when called or reached by normal execution. Use <code>;</code> or <code>#</code> for comments.
+              One instruction per line. Commas and spaces separate operands. Both <code>;</code> and
+              <code>#</code> start comments. Blank lines and indentation are yours to use.
             </p>
           </div>
           <div>
-            <h3>Choose what survives</h3>
+            <h3>Where do names go?</h3>
             <p>
-              R0…R63 and I0…I7 persist across hooks. X, Y and OUT clear at hook entry and are shared with
-              calls. OUT is a temporary. Use <a href="#op-write">WRITE</a> to send audio to an output.
+              DSP assembly ignores case. Use letters, digits and underscores, up to 40 characters. Start with
+              a letter or underscore. Labels can point forward. Keep register names like <code>r0</code> and
+              <code>x</code> free.
             </p>
             <p>
-              Keep state transfers compatible named values and writable buffers. Match name, kind and
-              parameter range/unit or buffer length. Setup runs again. Reissue <a href="#op-sel">SEL</a> for
-              indirect selections.
+              In the example, <code>tune step, pitch</code> becomes <code>tune r1, r12</code>. Tap TUNE above
+              to see the bytes. A name costs no lookup at playback.
             </p>
           </div>
         </div>
-        <div class="columns">
+
+        <details>
+          <summary>What does a register actually hold?</summary>
+          <div class="strip">
+            <div>
+              <h3>One slot, two ways to read it</h3>
+              <p>
+                <code>mov r8, 1</code> writes a full-scale signal. <code>lit r8, 1</code> writes the integer
+                one. The instruction chooses how to read those bits. Use <code>add</code> for signals and
+                <code>iadd</code> for counters. Copying a register preserves the bits without converting them.
+              </p>
+            </div>
+            <div>
+              <h3>Choose how long it lives</h3>
+              <p>
+                Use X, Y or OUT while computing one sample. Save a value in R0–R63 to keep it for the next
+                sample. Name a signal with <code>.state</code> or a counter with <code>.index</code> to set
+                its initial value and tell the debugger how to display it. Use <code>.shared</code> for a
+                value another voice must see.
+              </p>
+            </div>
+          </div>
+        </details>
+
+        <h3 id="timing" class="chapter">When does a line run?</h3>
+        <div class="chain">
+          <code>setup</code> → <code>block</code> → <code>sample × frames</code> → <code>postblock</code>
+        </div>
+        <div class="cards">
           <article>
-            <h3>Declarations</h3>
-            <dl>
-              <dt>.io 1 2</dt>
-              <dd>One input and two outputs. Allow 0–8 in and 1–8 out.</dd>
-              <dt>.param pitch r12 55 880 220 hz 74</dt>
-              <dd>
-                Name, slot, minimum, maximum, default, unit and CC. Use a dash for no CC. The host writes the
-                normalized fraction. TUNE and COEFF recover the declared value.
-              </dd>
-              <dt>.state env auto 0</dt>
-              <dd>Persistent signal with an initial value. Put fixed slots before automatic allocations.</dd>
-              <dt>.index cursor r1 0</dt>
-              <dd>Unsigned word for a phase or counter.</dd>
-              <dt>.meter level r15</dt>
-              <dd>Write here to publish a signal to the panel.</dd>
-              <dt>.reserve history auto 4</dt>
-              <dd>Allocate consecutive registers, naming the first.</dd>
-              <dt>.alias cutoff r12</dt>
-              <dd>Give a register another name without allocating space.</dd>
-              <dt>.buffer delay b0 9600</dt>
-              <dd>Writable sample storage. The length is in samples.</dd>
-              <dt>.table shape b1 0 1 0 -1</dt>
-              <dd>Read-only samples for a wavetable or lookup.</dd>
-            </dl>
+            <span class="number">ONCE</span>
+            <h3>Prepare</h3>
+            <p>
+              <code>setup:</code> runs on a fresh instance. Select a buffer or initialize a counter here. In
+              the bench, Keep state transfers compatible named values before setup runs again.
+            </p>
           </article>
           <article>
-            <h3>Operand key</h3>
-            <dl>
-              <dt>dst · test · phase · seed</dt>
-              <dd>
-                Registers. Destinations must be writable. Parameters are read-only even through indirect
-                stores.
-              </dd>
-              <dt>signal · q</dt>
-              <dd>
-                Register or literal from −1 to +1. Fixed16 and Fixed32 use saturating Q1.15 and Q1.31. Float32
-                and Float64 allow headroom in registers.
-              </dd>
-              <dt>word · bits · mask · length · index · step</dt>
-              <dd>
-                Register or unsigned literal, 0…4,294,967,295. Integer arithmetic wraps at 32 bits. Phase
-                wraps at the build’s phase width.
-              </dd>
-              <dt>param · residual</dt>
-              <dd>A declared parameter register or, for the residual, a dedicated writable register.</dd>
-              <dt>indirect · base</dt>
-              <dd>
-                I0…I7 select a buffer or numbered register base. Index 0 addresses the base itself. Use
-                LKP_ARR and STORE to move data through OUT.
-              </dd>
-              <dt>channel · buffer · source</dt>
-              <dd>
-                Channel numbers start at 0. Buffer operands use B0…B7, IN0…IN7 or OUT0…OUT7. A writable
-                destination excludes inputs and tables.
-              </dd>
-              <dt>history · coeffs</dt>
-              <dd>
-                First register of four state slots or five coefficient slots. Keep both ranges disjoint.
-              </dd>
-              <dt>label · kernel</dt>
-              <dd>
-                A program label or one of the compiled kernels <code>fold</code>, <code>drive</code> and
-                <code>ring</code>.
-              </dd>
-            </dl>
+            <span class="number">PER BLOCK</span>
+            <h3>Prepare and finish</h3>
+            <p>
+              <code>block:</code> computes values such as pitch increments once. <code>postblock:</code> can
+              filter a completed audio buffer. At 48 kHz, 128 frames last about 2.67 ms.
+            </p>
           </article>
+          <article>
+            <span class="number">PER FRAME</span>
+            <h3>Make one sample</h3>
+            <p>
+              <code>sample:</code> runs once per frame, even in stereo. Read, calculate, then write each
+              output. X, Y and OUT clear at hook entry. R0–R63 and I0–I7 persist.
+            </p>
+          </article>
+        </div>
+        <p>
+          <b>Events can enter between frames.</b> Studio handles ordered events before the affected sample. A
+          newly active voice runs its block hook before its first sample. One part can receive multiple events
+          in a block. The single-patch bench applies one pending lifecycle event before the block.
+        </p>
+        <p>
+          Use <code>attack:</code> for a new note, <code>release:</code> for key release after sustain, and
+          <code>stop:</code> for a hard stop. Hooks are optional, but every program needs at least one of
+          <code>block:</code>, <code>sample:</code> or <code>postblock:</code>. End each path with
+          <a href="#op-ret">RET</a>.
+        </p>
+
+        <h3 id="recipes" class="chapter">Four patterns worth stealing</h3>
+        <details open>
+          <summary>Turn a MIDI knob into a useful number</summary>
+          <div class="recipe">
+            <pre class="exampleCode">.param pitch r12 55 880 220 hz 74 log</pre>
+            <div>
+              <p>
+                Read left to right. Give <b>pitch</b> register <b>R12</b>, range <b>55–880</b>, default
+                <b>220 Hz</b>, controller <b>74</b> and a <b>log</b> curve.
+              </p>
+              <p>
+                At 220 Hz the stored fraction is (220 − 55) / (880 − 55) = <b>0.2</b>.
+                <code>mul x, pitch</code> uses 0.2. <code>tune step, pitch</code> uses 220 Hz. Try the slider
+                above.
+              </p>
+            </div>
+          </div>
+          <div class="recipe">
+            <pre class="exampleCode">
+.table taper b5 0 0.05 0.3 0.7 1
+.param level r12 0 1 0.6 gain 74 b5</pre
+            >
+            <div>
+              <p>
+                Omit the curve for linear. Use <code>log</code> with positive endpoints or supply a table ID
+                for a custom curve. The DSP interpolates between table entries in 0…1 when a CC arrives. Use
+                <code>-</code> instead of a CC number for manual control.
+              </p>
+              <p>
+                <a href="studio.html?patch=track" target="_blank" rel="noopener">Try the custom taper ↗</a> ·
+                <a href="studio.html?patch=pluck" target="_blank" rel="noopener"
+                  >Try CC71 decay in seconds ↗</a
+                >
+              </p>
+            </div>
+          </div>
+        </details>
+        <details>
+          <summary>Branch, call a helper and return</summary>
+          <div class="recipe">
+            <pre class="exampleCode" data-assemble>
+.io 1 1
+.param gain r12 0 1 0.5 gain 7
+sample:
+  read x, 0
+  jz x, send
+  call shape
+send:
+  write 0, x
+  ret
+shape:
+  mul x, gain
+  ret</pre
+            >
+            <div>
+              <p>
+                Start at <code>sample:</code>. If every bit of X is zero, <a href="#op-jz">JZ</a> skips the
+                call. Otherwise <a href="#op-call">CALL</a> saves the return PC and jumps to
+                <code>shape:</code>. Its RET comes back to WRITE. The next RET ends the hook.
+              </p>
+              <p>
+                Labels do not stop execution. Calls share X, Y, OUT and the entire bank with the caller. Agree
+                on which registers a helper may overwrite.
+              </p>
+              <p>
+                For a loop, initialize a word with <code>lit r0, 4</code>, put a label before the body, then
+                use <code>dec r0</code> and <code>jnz r0, loop</code>. Give every loop a way out.
+              </p>
+            </div>
+          </div>
+        </details>
+        <details>
+          <summary>Build a 200 ms delay with a circular buffer</summary>
+          <div class="recipe">
+            <pre class="exampleCode" data-assemble>
+.io 1 1
+.buffer history b0 9600
+.index cursor r1 0
+setup:
+  sel i0, history
+  ret
+sample:
+  lkp_arr i0, cursor
+  write 0, out
+  read out, 0
+  store i0, cursor
+  inc cursor
+  wrap cursor, 9600
+  ret</pre
+            >
+            <div>
+              <p>
+                A circular delay stores 9,600 samples, or 200 ms at 48 kHz. <a href="#op-sel">SEL</a> binds I0
+                to B0. <a href="#op-lkp_arr">LKP_ARR</a> reads the old cell into OUT. WRITE plays it. READ
+                replaces OUT with fresh input and <a href="#op-store">STORE</a> saves that input.
+              </p>
+              <div class="chain"><code>9598</code> → <code>9599</code> → <code>0</code> → <code>1</code></div>
+              <p>
+                WRAP brings the cursor back before the next access. Swapping the read and store would play the
+                new sample immediately.
+                <a href="./?patch=echo" target="_blank" rel="noopener">Add feedback in Tape echo ↗</a>
+              </p>
+            </div>
+          </div>
+        </details>
+        <details>
+          <summary>Address a different register each block</summary>
+          <div class="recipe">
+            <pre class="exampleCode" data-assemble>
+.state left r8 0.6
+.state right r9 0.4
+.index pick r0 0
+block:
+  sel i0, left
+  lkp_arr i0, pick
+  mul out, 0.5
+  store i0, pick
+  inc pick
+  wrap pick, 2
+  ret</pre
+            >
+            <div>
+              <p>
+                Selecting R8 makes index 0 address R8 and index 1 address R9. The first block halves 0.6, the
+                next halves 0.4. The index changes while the compiled base stays fixed.
+              </p>
+              <p>
+                Register offsets are bounded by R63. Indirect writes to parameters still fault.
+                <a href="./?patch=twins" target="_blank" rel="noopener">See one oscillator called twice ↗</a>
+              </p>
+            </div>
+          </div>
+        </details>
+        <div class="reference" id="declarations">
+          <div class="rail">
+            <h3 class="chapter">Declarations</h3>
+            <a href="#operands">Operands ↓</a>
+          </div>
+          <p>
+            Declarations tell the assembler what exists before the first instruction runs. A dot defines
+            something in one program. Studio uses <code>@</code> to connect programs in a rack.
+          </p>
+          <p class="hint">
+            Read the fields from left to right. Brackets mean optional. An ellipsis means you can repeat a
+            value. Omit both symbols in your code.
+          </p>
+          <div class="referenceLayout">
+            <div>
+              <div id="declIndex" class="termIndex" role="group" aria-label="Choose a declaration"></div>
+              <details>
+                <summary>How are names and slots assigned?</summary>
+                <p>
+                  Use 1–40 letters, digits or underscores. Start with a letter or underscore. DSP names ignore
+                  case. Give registers and buffers unique names and avoid built-in names such as X, R0 and
+                  IN0.
+                </p>
+                <p>
+                  Claim fixed slots first. Then <code>auto</code> takes the first free range, starting at R0,
+                  in declaration order. It never moves earlier allocations. Once assembled, a name costs no
+                  lookup.
+                </p>
+                <p>
+                  For example, after <code>.index phase r0 0</code> and <code>.meter peak r3</code>,
+                  <code>.reserve hist auto 4</code> skips the two-slot gap and takes R4–R7. A later
+                  <code>.state env auto 0</code> takes R1.
+                </p>
+              </details>
+              <details>
+                <summary>Which storage should I choose?</summary>
+                <dl>
+                  <dt>.state · .index</dt>
+                  <dd>
+                    A single signal or whole number per VM. No declaration is needed to touch a bare R
+                    register.
+                  </dd>
+                  <dt>.buffer · .table</dt>
+                  <dd>Private samples per VM. A buffer is writable, a table is read-only.</dd>
+                  <dt>.shared · .stream</dt>
+                  <dd>
+                    Cells visible to multiple parts in Studio. Pick .shared for values that persist and
+                    .stream for the current audio block.
+                  </dd>
+                </dl>
+                <p>
+                  Each program has eight B slots and a total of 65,536 cells across all four kinds. A stream
+                  reserves 256 cells even for shorter blocks.
+                </p>
+              </details>
+              <details>
+                <summary>How do I write a rack?</summary>
+                <p>
+                  Put each lowercase @ directive in column one. Separate fields with spaces. Write comments on
+                  their own lines. Rack names are case-sensitive and use 1–40 letters, digits, underscores or
+                  hyphens. A dash alone means no instrument.
+                </p>
+                <p>
+                  Declare instruments and tracks before their parts. A part needs a program below it.
+                  <a href="#manifest">See a complete instrument →</a>
+                </p>
+              </details>
+            </div>
+            <div id="declCards"></div>
+          </div>
+        </div>
+
+        <div class="reference" id="operands">
+          <div class="rail">
+            <h3 class="chapter">Operands</h3>
+            <a href="#declarations">Declarations ↑</a>
+          </div>
+          <p>
+            An operand fills a position in an instruction. In <code>mul x, 0.2</code>, <b>x</b> fills
+            <code>dst</code> and <b>0.2</b> fills <code>signal</code>. Use the names below to see what fits
+            each position.
+          </p>
+          <div class="referenceLayout">
+            <div>
+              <div id="argIndex" class="termIndex" role="group" aria-label="Choose an operand"></div>
+              <details>
+                <summary>What can I write here?</summary>
+                <dl>
+                  <dt>Register · r1 or step</dt>
+                  <dd>
+                    Storage identified by number or name. X, Y and OUT reset at every hook entry. R0–R63 keep
+                    their values. A .param is read-only to the patch.
+                  </dd>
+                  <dt>Literal · 1 or 0.5</dt>
+                  <dd>
+                    A fixed number in the program. MOV encodes a signal, LIT an unsigned word. Passing an
+                    existing register to either copies its bits unchanged.
+                  </dd>
+                  <dt>Buffer · b0, in0, out0</dt>
+                  <dd>
+                    A whole array. For READ and WRITE, pass the channel number instead. For individual cells
+                    select a base with SEL and use an index.
+                  </dd>
+                  <dt>Label · loop</dt>
+                  <dd>
+                    A location in code. The assembler replaces its name with the target instruction address.
+                  </dd>
+                </dl>
+              </details>
+            </div>
+            <div id="argCards"></div>
+          </div>
         </div>
         <div class="strip" id="budget">
           <div>
             <h3>Work per block</h3>
             <p>
-              The budget is <code>2,048 + 512 × frames</code>, shared by all hooks. Work units bound execution
-              and do not predict clock cycles. In the guide, N is the destination buffer length. Demos run
-              four frames at 48 kHz.
+              The budget is <code>2,048 + 512 × frames</code>, shared by all hooks in one VM. Work units bound
+              execution and do not predict clock cycles. In the guide, N is the destination buffer length.
+              Opcode demos run four frames at 48 kHz.
             </p>
           </div>
           <div>
@@ -308,9 +723,370 @@
             </p>
           </div>
         </div>
+        <details id="trouble">
+          <summary>Why is my patch silent or failing?</summary>
+          <dl>
+            <dt>Expected unused register range or auto</dt>
+            <dd>
+              A previous declaration already claimed a slot. Check the end of every .reserve range and put
+              automatic allocations last.
+            </dd>
+            <dt>Invalid literal 440</dt>
+            <dd>
+              MOV takes a signal literal in −1…1. Put Hz in a .param and use TUNE. For an integer counter use
+              LIT.
+            </dd>
+            <dt>Cannot write a control input</dt>
+            <dd>
+              Copy a .param into X or a .state before changing it. Check multi-register writes such as ADSR
+              too.
+            </dd>
+            <dt>Buffer bounds or write protection</dt>
+            <dd>
+              Check the last SEL, the buffer length and the index. Wrap a circular cursor before its next use.
+              Tables and input channels are read-only.
+            </dd>
+            <dt>The meter moves but I hear nothing</dt>
+            <dd>
+              OUT is scratch storage. Use WRITE to reach a channel, then check the part is mixed or routed to
+              an output track.
+            </dd>
+            <dt>Fell off the end of code</dt>
+            <dd>
+              End every path with RET. A new label does not end the previous hook. Check each branch target.
+            </dd>
+            <dt>Execution budget exhausted</dt>
+            <dd>
+              Check for a loop that never reaches zero. Move a whole-buffer operation from sample to block or
+              postblock. <a href="#budget">Check the budget →</a>
+            </dd>
+          </dl>
+        </details>
+        <p><a href="#instruments">Next · Turn a sine wave into a playable instrument →</a></p>
       </section>
+      <section id="instruments">
+        <span class="number">02 / From a patch to a keyboard</span>
+        <h2>Three notes. Two voices.</h2>
+        <p class="intro">
+          An instrument decides which voice gets each MIDI note. A voice runs its own copy of the patch. Hold
+          C and E, then add G. Which note gets the last word?
+        </p>
+        <article class="allocator">
+          <div class="rail">
+            <strong>Keys × 2</strong><span>Port 1 · Ch 1</span>
+            <label
+              >When full
+              <select id="policy" disabled>
+                <option value="oldest">Steal oldest</option>
+                <option value="drop">Drop new</option>
+              </select></label
+            >
+            <button class="primary" id="hearDuo" disabled>▶ Listen</button>
+          </div>
+          <div id="events" role="group" aria-label="Select a MIDI event"></div>
+          <div class="voiceGrid" id="voiceGrid"></div>
+          <p id="decision" aria-live="polite">Loading the two-voice example…</p>
+        </article>
+        <p class="guideError" role="alert" hidden></p>
+        <p class="hint">
+          Pick any event to inspect the VM about 11 ms later, or after the final release. Switch policy at G4
+          to compare. The curves show R4 over the whole phrase. The vertical line marks the displayed instant.
+        </p>
+        <div class="shortcuts">
+          <a href="#manifest">Wiring</a><a href="#voice-code">Voice code</a><a href="#envelope">ADSR</a>
+          <a href="#routing">Combining patches</a><a href="#native">Native FM</a><a href="#devices">MIDI devices</a>
+        </div>
+        <h3 id="manifest" class="chapter">Wire the instrument</h3>
+        <p>
+          A <b>.rack</b> composition contains a manifest and one or more DSP programs. Start each
+          <code>@</code> directive in column one. Write directives in lowercase and match instrument names
+          exactly. Use channel 1–16 and port 1–255. Zero in either field accepts all.
+        </p>
+        <div class="tokens" aria-label="Instrument fields in order">
+          <span><code>@instrument</code>declare</span><span><code>Keys</code>name</span
+          ><span><code>2</code>voices</span> <span><code>b3</code>buffer</span
+          ><span><code>0</code>base cell</span><span><code id="policyToken">oldest</code>policy</span>
+          <span><code>1</code>channel</span><span><code>0</code>any port</span>
+        </div>
+        <div class="strip">
+          <div>
+            <h3>One part per voice</h3>
+            <p>
+              <code>@part Sine Keys mix</code> attaches the Sine program to Keys. The assembly below it runs
+              twice, each time with private registers. The mixer sums both outputs. Adding another part bound
+              to Keys gives four VMs with two note assignments.
+            </p>
+            <p>
+              Use <code>@part Pulse - mute</code> for a single free-running modulator. The dash skips
+              allocation. A muted part can still write shared cells.
+            </p>
+          </div>
+          <div>
+            <h3>Three cells per voice</h3>
+            <p>
+              <code>.shared notes b3 48</code> exposes B3 under the local name <b>notes</b>. Two voices need
+              six cells. Reserving 48 lets you raise polyphony to 16 without editing the program.
+            </p>
+            <p>
+              <a href="#op-slot">SLOT</a> returns <code>base + 3 × voice index</code>, counting from zero. At
+              base 0, voice 2 gets cells 3, 4 and 5. At base 12 it gets 15, 16 and 17.
+            </p>
+          </div>
+        </div>
+        <div class="chain">
+          <code>Voice 1 · C4</code> → <code>B3[0] = 60 / 127</code> <code>B3[1] = 96 / 127</code>
+          <code>B3[2] = 1</code>
+        </div>
+        <p>
+          The three adjacent cells hold note, velocity and gate. The instrument publishes them
+          <b>before</b> calling attack. Note Off lowers the gate when sustain allows it. The note and velocity
+          remain readable, even after the voice sleeps.
+        </p>
+
+        <h3 id="voice-code" class="chapter">Write one voice</h3>
+        <p class="intro">
+          Open each part of the source. Tap any line to follow its operands. Copy all includes the entire
+          runnable composition.
+        </p>
+        <div class="workshop">
+          <article id="duoSource" class="sourceCard" aria-label="Annotated instrument source">
+            <div class="rail">
+              <strong>duo.rack</strong><button class="copySource" disabled>Copy all</button>
+              <a id="openDuo" href="studio.html?patch=duo" target="_blank" rel="noopener"
+                >Edit in Studio ↗</a
+              >
+            </div>
+            <div class="sourceTabs" role="group" aria-label="Instrument source sections"></div>
+            <div class="sourceRows">Loading example…</div>
+          </article>
+          <div class="reading">
+            <article class="explanation" id="duoNote" aria-live="polite"></article>
+            <article class="scopeCard" id="envelope">
+              <h3>Shape the note with ADSR</h3>
+              <svg
+                viewBox="0 0 350 112"
+                class="adsr"
+                role="img"
+                aria-label="Amplitude rises to peak, falls to 60 percent sustain, then fades to zero after key release"
+              >
+                <path d="M8 96H342 M8 48H342 M8 16H342" stroke="var(--line)" />
+                <path d="M8 96L44 16 117 48H231L342 96" fill="none" stroke="var(--mint)" stroke-width="2.5" />
+                <path d="M44 16V96 M117 48V96 M231 15V96" stroke="var(--muted)" stroke-dasharray="3 4" />
+                <g fill="currentColor" font-size="12">
+                  <text x="12" y="108">20 ms</text>
+                  <text x="67" y="108">60 ms</text>
+                  <text x="148" y="108">60%</text>
+                  <text x="264" y="108">200 ms</text>
+                  <text x="223" y="11">↓ gate off</text>
+                </g>
+                <g fill="var(--mint)" font-size="13">
+                  <text x="12" y="42">A</text>
+                  <text x="84" y="25">D</text>
+                  <text x="164" y="41">S</text>
+                  <text x="290" y="64">R</text>
+                </g>
+              </svg>
+              <p>
+                <code>adsr level, out, rise</code> reads the gate in OUT. Attack, decay, sustain and release
+                occupy <b>R12–R15</b> in order. Only sustain is a level.
+              </p>
+              <p>
+                <b>R4–R7</b> store level, stage, elapsed samples and start level. Stage zero means idle. Let
+                the tail finish before <a href="#op-done">DONE</a>, then return.
+              </p>
+            </article>
+          </div>
+        </div>
+        <p class="tryIt">
+          <b>Try a third voice.</b> Choose Edit in Studio above, then Edit assembly. Change
+          <code>Keys 2</code> to <code>Keys 3</code> and press Compile &amp; apply. Play a chord. The third
+          voice now reads B3[6–8].
+        </p>
+        <details>
+          <summary>What happens on sustain, stealing and retrigger?</summary>
+          <div class="strip">
+            <div>
+              <h3>Who wins?</h3>
+              <p>
+                Both policies prefer a free voice, then the earliest release tail. With every voice held,
+                <code>oldest</code> replaces the oldest note and <code>drop</code> ignores the new one. A late
+                Note Off for the stolen key leaves its replacement playing.
+              </p>
+              <p>
+                CC64 at 64 or above holds released notes. Lower the pedal value to start their tails. A Note
+                On with zero velocity acts as Note Off.
+              </p>
+            </div>
+            <div>
+              <h3>When does a VM sleep?</h3>
+              <p>
+                Silence alone never frees a voice. Each bound part signals DONE after its work ends. Append
+                <code>always</code> to the instrument line to keep modulation or feedback running between
+                notes.
+              </p>
+              <p>
+                A reassigned part can keep state from the previous note. This patch clears the ADSR stage on
+                attack to start a new rise even when the gate stays high. The oscillator keeps its phase.
+              </p>
+            </div>
+          </div>
+        </details>
+        <h3 class="chapter" id="routing">Connect the parts</h3>
+        <div class="cards">
+          <article>
+            <span class="number">01 / ONE MODULATOR</span>
+            <h3><a href="studio.html?patch=ensemble" target="_blank" rel="noopener">Glass ensemble ↗</a></h3>
+            <p>
+              Pulse writes tremolo to B2[0]. Six Glass voices read it in the same frame and get their notes
+              from B3. That is seven instances on one clock.
+            </p>
+            <p>
+              Parts run in declaration order within each phase, then by voice number within a part. Move a
+              reader above its writer to read the previous value in a persistent cell.
+            </p>
+          </article>
+          <article>
+            <span class="number">02 / TWO INSTRUMENTS</span>
+            <h3><a href="studio.html?patch=duet" target="_blank" rel="noopener">Glass &amp; Wire ↗</a></h3>
+            <p>
+              Press Listen. Channel 1 feeds six chord voices on B3. Channel 2 feeds four melody voices on B4.
+              Set both channels to 1 under Voices to layer them on the same keyboard.
+            </p>
+            <p>
+              <code>@package</code> starts a new group of local instrument names. Shared addresses stay
+              global. Using B3[0] in two packages connects them, even with different local names.
+            </p>
+          </article>
+          <article>
+            <span class="number">03 / AUDIO TRACKS</span>
+            <h3><a href="studio.html?patch=track" target="_blank" rel="noopener">Streaming filter ↗</a></h3>
+            <p>
+              <code>@track b0 in0</code> fills a stream from the first audio input.
+              <code>@track b1 out0</code> sends B1 to the left channel. Add <code>@track b1 out1</code> to
+              mirror it.
+            </p>
+            <p>
+              Declare <code>.stream wet b1</code> in each reader or writer. Each block gets a fresh window.
+              Use a muted part to process the track without also mixing its own output.
+            </p>
+          </article>
+        </div>
+        <h3 id="native" class="chapter">Prism · change the wiring, keep the patch</h3>
+        <p class="intro">
+          Play the same two notes through three six-operator FM routings. Each arrow means “modulates”.
+          The last operator on each line feeds the mix. Operator 6 also feeds back into itself.
+        </p>
+        <article class="allocator" id="fmLesson">
+          <div class="rail">
+            <strong>Fixed16 · 48 kHz</strong>
+            <button data-fm="5">FM 5</button><button data-fm="1">FM 1</button><button data-fm="32">FM 32</button>
+            <button id="hearFM" class="primary" disabled>▶ Listen</button>
+          </div>
+          <div class="fmPaths" id="fmPaths" aria-live="polite"></div>
+          <div class="rail">
+            <strong><code id="fmCall">native fm5, x, bell</code></strong>
+            <a id="openPrism" href="studio.html?patch=prism" target="_blank" rel="noopener">Edit in Studio ↗</a>
+          </div>
+        </article>
+        <p class="hint">Your browser runs the Prism assembly in the C++ VM. Changing the routing swaps one kernel name. FM 5 has three pairs, FM 1 has two stacks and FM 32 mixes all six directly.</p>
+        <div class="workshop fmBench">
+          <article class="sourceCard">
+            <div class="rail"><strong>Inside the Tines voice</strong><a href="#op-native">NATIVE ↗</a></div>
+            <pre>.group bell auto fm6
+.group tone auto pole
+.group env auto vca
+
+sample:
+  native fm5, x, bell
+  native pole, x, tone
+  native vca, x, env
+  write 0, x
+  ret</pre>
+          </article>
+          <div>
+            <h4>Read one sample from top to bottom</h4>
+            <p><b>Bell</b> replaces X with the FM mix. <b>Tone</b> smooths X with a one-pole low-pass. <b>Env</b> moves the gain toward the target and multiplies X by it. WRITE sends the result to the voice output.</p>
+            <p>This excerpt needs the rest of the patch to make sound. Every <a href="#decl-group">.group</a> starts at zero. In Prism, <code>setup:</code> sets levels, <code>attack:</code> sets pitch and velocity, and <code>release:</code> sets the gain target to zero.</p>
+            <p>Want to write part of the oscillator yourself? <a href="./?patch=duobell" target="_blank" rel="noopener">Duo bell ↗</a> adds a scripted sub oscillator to a compiled FM pair.</p>
+          </div>
+        </div>
+        <div class="tokens" aria-label="Prism register map">
+          <span><code>R0–17</code>6 × phase, step, level</span><span><code>R18–20</code>feedback, last, prior</span>
+          <span><code>R21–22</code>memory, amount</span><span><code>R23–26</code>gain, target, rise, fall</span>
+        </div>
+        <p>
+          Set a breakpoint on the first NATIVE in Tines. Step once. Watch <code>bell.op2.phase</code> (R3) advance
+          and the feedback history change. The debugger treats a compiled call as one instruction.
+          Use <code>mov bell.op2.level, 0.3</code> to set the modulation depth from assembly.
+        </p>
+        <details>
+          <summary>Kernel operands, state and work charges</summary>
+          <dl class="nativeSpecs">
+            <dt>fm1 · fm5 · fm32</dt><dd>Use an <b>fm6</b> group. Costs 50, 49 or 46 work units respectively.
+            Each operator reads an unsigned step and a signed level, then advances the phase. The call writes six phases plus last and prior. Feed NOTE or TUNE into a step. Feedback scales the sum of the two previous operator 6 samples.</dd>
+            <dt>fm2</dt><dd>Use an <b>fm2</b> group for one pair, operator 2 into 1. Six slots, the same first two triples as fm6. Both phases advance. Costs 16.</dd>
+            <dt>pole</dt><dd>Use a <b>pole</b> group. Memory moves toward the incoming sample by amount on each call.
+            Amount 0 holds the previous sample and 1 follows the input. Costs 5.</dd>
+            <dt>vca</dt><dd>Use a <b>vca</b> group. Rise and fall are positive gain increments per sample. Set target to velocity on attack and zero on release. Gain moves by at most one increment each sample. Costs 6.</dd>
+            <dt>ring · drive · fold</dt><dd>Pass a scalar signal as operand three. These take 2, 4 and 5 units. No group is required.</dd>
+          </dl>
+          <p>Each voice has its own registers. The assembler replaces a group name with a base register number.
+            Disassembly expands the group into .index and .state fields, so bell.op2.level appears as bell_op2_level.
+            Keep the destination outside the group.</p>
+        </details>
+        <p class="tryIt"><b>Follow the shared motion.</b> Change CC1 for speed, CC74 for brightness, CC71 for tone and CC7 for volume.
+          Motion writes B2[0] once per block. Every Tines voice reads it and scales its modulators.
+          Each voice adds to B1 in postblock before Master applies gain. USB lanes 3 and 4 pass through unchanged.</p>
+        <p>On RP2040 the two-voice patch took 786 µs at its slowest in a 12-second USB run. The same score reached 2,365 µs with ordinary dispatch.
+          Live fixed-point racks can resolve up to four grouped NATIVE calls on X followed by WRITE and RET when the remaining frames have no pending events.
+          Insert a regular instruction anywhere in the chain to use ordinary execution. Stepping always uses the interpreter.</p>
+        <h3 class="chapter" id="devices">Play it from a keyboard</h3>
+        <ol class="steps">
+          <li>
+            <b>Choose an input.</b> Use Connect MIDI on localhost or HTTPS and grant access. Pick the port and
+            channel in the top row. On a phone without Web MIDI, use the piano or Play chord.
+          </li>
+          <li>
+            <b>Route to an instrument.</b> In Voices, select channel 1–16 and the device’s port number, or
+            zero for any. Input filters and instrument filters must both match. Apply voices rebuilds the
+            rack.
+          </li>
+          <li>
+            <b>Trace C4.</b> Open the two-voice example, choose Debug, click the first LKP_ARR under attack
+            for voice 1 and play middle C on channel 1. Select B3[0] and press Last writer. Expect a Note On
+            with key 60.
+          </li>
+        </ol>
+        <p class="hint">
+          Up to 16 instruments, 16 voices per instrument and 64 expanded instances per rack. Each voice of a
+          two-part instrument uses two instances. <a href="#studio">Explore capture, replay and patches →</a>
+        </p>
+      </section>
+
       <section id="format">
-        <h2>Inside a DVM1 file</h2>
+        <h2>From source to a compiled patch</h2>
+        <div class="strip">
+          <div>
+            <h3>Patch bench</h3>
+            <p>
+              <code>.dsp</code> keeps editable assembly, comments and aliases. <code>.dvm</code> stores one
+              compiled program. A bench JSON session includes its draft and one captured block.
+            </p>
+          </div>
+          <div>
+            <h3>Studio</h3>
+            <p>
+              <code>.rack</code> keeps the manifest and program sources. <code>.dvr</code> bundles the
+              manifest and compiled programs into one DVR1 file. A Studio JSON session carries the recording
+              and edits, including any captured microphone audio.
+            </p>
+          </div>
+        </div>
+        <p>
+          Match precision and phase width for binaries. Reopen sessions in the same tool and build. Use WAV to
+          share the sound alone.
+        </p>
+        <h3 class="chapter">Inside a DVM1 file</h3>
         <p class="intro">Choose Hex in the lab. Read one row as four bytes, from left to right.</p>
         <div class="columns">
           <article>
@@ -365,7 +1141,7 @@
         </p>
       </section>
       <footer>
-        <a href="#opcodes">↑ Opcode index</a> <a href="reference.txt">Plain text reference</a>
+        <a href="#opcodes">Opcode index</a> <a href="reference.txt">Plain text reference</a>
         <a href="./">Open lab ↗</a>
       </footer>
     </main>

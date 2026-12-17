@@ -1,0 +1,39 @@
+"""Publish HTML only after its complete, versioned set of browser assets exists."""
+
+from hashlib import sha256
+from pathlib import Path
+from shutil import copyfile
+
+dist = Path("dist")
+web = Path("web")
+files = {p.name: p for p in web.iterdir() if p.is_file() and p.suffix != ".html"}
+files.update({str(p): p for p in Path("examples").iterdir() if p.is_file()})
+files.update({p.name: p for p in dist.glob("*.wasm")})
+
+# Relative module imports, worklets, WASM and example data must all come from
+# the same build, even on a phone that cached the previous patch bench.
+digest = sha256()
+for name, path in sorted(files.items()):
+    digest.update(name.encode() + b"\0" + sha256(path.read_bytes()).digest())
+version = "assets-" + digest.hexdigest()[:16]
+for name, path in files.items():
+    target = dist / version / name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if not target.exists():
+        temp = target.with_name(target.name + ".tmp")
+        copyfile(path, temp)
+        temp.replace(target)
+    # Keep the original paths for existing clients and native/WASM tests.
+    if path != dist / name:
+        (dist / name).parent.mkdir(parents=True, exist_ok=True)
+        copyfile(path, dist / name)
+
+for page in web.glob("*.html"):
+    html = page.read_text()
+    for name in files:
+        if name.endswith((".js", ".css")):
+            html = html.replace(f'"{name}"', f'"{version}/{name}"')
+    temp = dist / (page.name + ".tmp")
+    temp.write_text(html)
+    temp.replace(dist / page.name)
+print("Published", version)

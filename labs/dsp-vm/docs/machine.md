@@ -1,5 +1,7 @@
 # The DSP machine
 
+See [Studio](studio.md) for multi-patch scheduling, timed notes and recording.
+
 ## Callers
 
 ```cpp
@@ -12,9 +14,9 @@ bool ok = patch.process(inputs, outputs, 128, dsp::Hook::Attack);
 
 Prepare one VM per independent patch outside rendering. Supply planar arrays of float channel pointers matching the declared layout, with 1–256 frames per channel. A null input is silent. The host owns the arrays and serializes control changes, migration and block execution. Read meters with `value(reg)`. For native sample storage use `begin(n,event)`, fill input views via `buffer(Input+i)`, `run()`, then read `buffer(Output+i)`. Respect the returned lengths and write permissions. The host supplies input data and treats tables as immutable.
 
-The render loop uses preallocated memory. On a valid block it starts setup once, dispatches at most one optional attack/release/stop event, runs block once, then runs sample per frame. Missing hooks are skipped. End hooks with RET. A CALL can enter any label including advance, which is deliberately under the author’s control. SAMPLE reads the sine table at the current phase. ADV adds the step modulo phase width. NEXT performs both. Repeated reads at the same phase agree.
+The render loop uses preallocated memory. On a valid block it starts setup once, dispatches at most one optional attack/release/stop event, runs block once, then runs sample per frame and an optional postblock. Missing hooks are skipped. End hooks with RET. A CALL can enter any label including advance, which is deliberately under the author’s control. SAMPLE reads the sine table at the current phase. ADV adds the step modulo phase width. NEXT performs both. Repeated reads at the same phase agree.
 
-Split blocks at a desired event boundary for precise native scheduling. This also invokes block again. The workbench applies controls at block boundaries and coalesces lifecycle requests received before the next block to the last request. Its simulator maps CC numbers 0–127 linearly to parameter ranges on any channel. Real MIDI input is optional. Device profiles, channel routing and physical LED feedback belong to future adapters.
+Split blocks at a desired event boundary for precise native scheduling. This also invokes block again. The workbench applies controls at block boundaries and coalesces lifecycle requests received before the next block to the last request. The default control curve is linear. Append log or a table ID to a parameter declaration to map CC positions through a curve in C++. Real MIDI input is optional. Device profiles, channel routing and physical LED feedback belong to future adapters.
 
 ## Storage and arithmetic
 
@@ -23,7 +25,7 @@ Split blocks at a desired event boundary for precise native scheduling. This als
 - Signals are Q1.15 or Q1.31 with saturating arithmetic, or IEEE float/double with headroom. MOV copies bits. ADD/SUB/MUL operate on signals. CLIP limits to ±1, including before host output. Fixed MUL rounds a widened product. MULCARRY saves low product bits in a separate register for long decays. Floating builds clear that register. Integer instructions use unsigned 32-bit wrapping values and mask shifts to five bits. JZ/JNZ test raw zero. Register cells have 32 bits except Float64 cells, which have 64. Fixed16 saves memory in sample buffers.
 - COEFF computes five normalized RBJ low-pass coefficients at control rate. Fixed coefficients use two additional integer bits and the accumulator sacrifices two product bits for headroom. FILTER and BIQUAD use four consecutive history registers. Use disjoint coefficient, history and signal slots. See [Stereo low-pass](../examples/lowpass.dsp). TUNE and COEFF use floating-point calculations even in fixed builds. Keep them out of the inner loop on RP2040.
 - SEL binds an indirect register to a numbered buffer or a register base. LKP_ARR reads OUT and STORE writes OUT using the current unsigned index. A register base can access up to R63. LOOKUP and INTERP use phase to traverse a buffer cyclically. The final interpolation interval wraps to its first element. Global raw pointers and unchecked negative indices from the original are removed.
-- [Native kernels](../src/native.cpp) have stable numeric IDs, names, bounded stateless C++ functions and work charges. Add an entry and rebuild the target and assembler together. Incompatible changes require a program version change. Scripted operators are callable labels using explicit register arguments or numbered regions, as in [Twin voices](../examples/twins.dsp).
+- [Native kernels](../src/native.cpp) have stable numeric IDs, names, bounded C++ functions and work charges. Scalar calls take two signals. Grouped calls take a signal and the numeric base of a validated register layout. All state remains in the VM. See [Prism](prism.md) for layouts, work costs and the fixed-point shortcut. Add an entry and rebuild the target and assembler together. Incompatible changes require a program version change. Scripted operators are callable labels using explicit register arguments or numbered regions, as in [Twin voices](../examples/twins.dsp).
 
 ## Bounds and faults
 

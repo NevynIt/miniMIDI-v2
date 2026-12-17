@@ -1,0 +1,78 @@
+@instrument Keys 6 b3 0 oldest 0 0
+@part Pulse - mute
+; One shared tremolo signal across all six voices
+.shared depth b2 1
+.param speed r12 0.3 14 4 hz 1 log
+.index phase r0 0
+.index step r1 0
+block:
+  tune step, speed
+  sel i0, depth
+  ret
+sample:
+  next out, phase, step
+  mul out, 0.18
+  add out, 0.78
+  store i0, 0
+  ret
+@part Glass Keys mix
+.shared controls b3 48
+.shared depth b2 1
+.param rise r12 0.002 1 0.01 s 73 log
+.param fall r13 0.01 2 0.3 s 75 log
+.param hold r14 0 1 0.52 ratio 70
+.param tail r15 0.02 4 0.4 s 72 log
+.param colour r16 0 0.48 0.18 ratio 74
+.index phase r0 0
+.index step r1 0
+.index phase2 r2 0
+.index step2 r3 0
+.index cell r4 0
+.state strength r5 0
+.state env r6 0
+.index stage r7 0
+.index elapsed r8 0
+.state startlevel r9 0
+attack:
+  slot cell
+  sel i0, controls
+  lkp_arr i0, cell
+  note step, out
+  lit step2, step
+  shl step2, 1
+  inc cell
+  lkp_arr i0, cell
+  mov strength, out
+  inc cell
+  lit stage, 0
+  sel i1, depth
+  ret
+stop:
+  lit strength, 0
+  lit stage, 0
+  ret
+block:
+  ; Continuous voices can run before the first note.
+  slot cell
+  iadd cell, 2
+  sel i0, controls
+  sel i1, depth
+  ret
+sample:
+  lkp_arr i0, cell
+  adsr env, out, rise
+  jz stage, sleep
+  next x, phase, step
+  next y, phase2, step2
+  mul y, colour
+  add x, y
+  mul x, env
+  mul x, strength
+  lkp_arr i1, 0
+  mul x, out
+  mul x, 0.21
+  write 0, x
+  ret
+sleep:
+  done
+  ret

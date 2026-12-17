@@ -44,3 +44,4 @@ RP2350A Arm, the block size and the eight-voice limit are starting targets. v2 t
 7. [Module interfaces and scenario index](07-module-interface-decisions.md) — board-local typed Session ownership and all 15 scenarios.
 8. [TDM peer transport](08-tdm-peer-transport.md) — 32-bit words, broadcast addressing, slot ownership, sequencing and bench tests.
 9. [Button polling](09-button-polling.md) — selected I²C costs, logical simulations and OLED contention.
+10. [From routed notes to instrument voices](10-voice-events.md) — proposed shared contract and a repeated-note test.

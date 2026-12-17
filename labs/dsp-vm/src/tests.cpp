@@ -1,10 +1,10 @@
 #include "dsp/vm.hpp"
-#include <iostream>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <iostream>
 #include <random>
 #include <set>
-#include <cstring>
 using namespace dsp;
 #define CHECK(e)                                                                                   \
   do {                                                                                             \
@@ -52,6 +52,22 @@ static void exercise() {
   phase.begin(1);
   trace(phase);
   CHECK(phase.state().r[X] == phase.state().r[Y] && phase.state().r[0] == 12);
+  VM life(compile(R"(
+.param a r10 0 1 0.002 s -
+.param d r11 0 1 0.1 s -
+.param s r12 0 1 0.6 ratio -
+.param tail r13 0 1 0.2 s -
+block:
+  slot r0
+  note r1, 0.543307
+  adsr r2, 1, a
+  mulcarry r2, 0.8, r7
+  done
+  ret
+)"));
+  life.begin(4);
+  trace(life);
+  CHECK(life.state().r[1] == increment(440, 48000));
   VM math(compile(R"(
 .io 1 1
 .alias tmp r0
@@ -117,7 +133,7 @@ sample:
   wav.begin(32);
   trace(wav);
   for (auto n :
-       {"pluck", "lowpass", "drive", "sidechain", "glass", "ring", "echo", "click", "twins"}) {
+       {"duobell", "pluck", "lowpass", "drive", "sidechain", "glass", "ring", "echo", "click", "twins"}) {
     VM v(compile(example(n)));
     for (auto hook : {Hook::Attack, Hook::Release, Hook::Stop}) {
       v.begin(32, hook);

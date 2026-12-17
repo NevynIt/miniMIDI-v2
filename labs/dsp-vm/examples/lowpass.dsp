@@ -1,6 +1,6 @@
 ; RBJ coefficients once per block with independent stereo histories
 .io 2 2
-.param cutoff r12 200 9600 1250 hz 74
+.param cutoff r12 200 9600 1250 hz 74 log
 .param resonance r13 0 1 0.707 q 71
 .reserve left auto 4
 .reserve right auto 4

@@ -10,3 +10,13 @@ add_executable(probe probe.cpp)
 target_link_libraries(probe PRIVATE dsp pico_stdlib)
 target_compile_definitions(probe PRIVATE PICO_STACK_SIZE=0x8000)
 target_include_directories(probe PRIVATE "${CMAKE_BINARY_DIR}")
+
+# Standalone experiment, excluded from the normal firmware probe.
+add_executable(voice_probe EXCLUDE_FROM_ALL ../tests/voice_bench.cpp)
+target_link_libraries(voice_probe PRIVATE dsp pico_stdlib)
+target_compile_definitions(voice_probe PRIVATE DSP_VOICE_PROBE=1 PICO_STACK_SIZE=0x8000)
+
+add_executable(rack_probe EXCLUDE_FROM_ALL rack_probe.cpp)
+target_link_libraries(rack_probe PRIVATE dsp pico_stdlib)
+target_compile_definitions(rack_probe PRIVATE PICO_STACK_SIZE=0x8000)
+target_include_directories(rack_probe PRIVATE "${CMAKE_BINARY_DIR}")

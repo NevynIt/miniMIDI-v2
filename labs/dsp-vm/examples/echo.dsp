@@ -1,4 +1,4 @@
-; Echo uses a shared circular buffer and a moving index
+; Echo uses a private circular buffer and a moving index
 .io 1 2
 .buffer history b0 9600
 .index cursor r1 0

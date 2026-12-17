@@ -9,16 +9,19 @@
   <body>
     <header>
       <div class="brand">
-        <svg
-          viewBox="0 0 42 32"
-          width="39"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="3.6"
-          stroke-linecap="round"
-        >
-          <path d="M3 14v4m7-11v18m7-22v26m7-18v10m7-16v22m7-15v8" /></svg
-        >miniMIDI <span>DSP Lab</span>
+        <a href="/minimidi">
+          <svg
+            viewBox="0 0 42 32"
+            width="39"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3.6"
+            stroke-linecap="round"
+          >
+            <path d="M3 14v4m7-11v18m7-22v26m7-18v10m7-16v22m7-15v8" /></svg
+          >miniMIDI
+        </a>
+        <span>DSP Lab</span>
       </div>
       <div class="spacer"></div>
       <span class="light" id="status">Loading</span>
@@ -35,6 +38,7 @@
         <option value="dvm">Program · .dvm</option>
         <option value="json">Session · .json</option>
       </select>
+      <a class="action studioLink" href="studio.html">Studio · MIDI &amp; trace ↗</a>
       <a class="action" id="help" href="guide.html" target="_blank" rel="noopener">Guide ↗</a>
     </header>
     <main>
@@ -51,6 +55,8 @@
             <option value="twins">08　Twin voices</option>
             <option value="click">09　Find the click</option>
             <option value="runaway">10　Runaway loop</option>
+            <option value="tone">11　First oscillator</option>
+            <option value="duobell">12　Duo bell · FM pair</option>
             <option value="" hidden>Custom patch</option>
           </select></label
         >
@@ -105,7 +111,8 @@
                 </div>
                 <div id="hexRows" aria-label="Compiled instructions"></div>
                 <div class="hexTop">
-                  <span id="hexSelection" aria-live="polite"></span><a id="opGuide" target="_blank" rel="noopener"></a>
+                  <span id="hexSelection" aria-live="polite"></span
+                  ><a id="opGuide" target="_blank" rel="noopener"></a>
                 </div>
                 <div class="byteFields" id="hexFields"></div>
               </div>
@@ -165,11 +172,13 @@
             <div class="bar">
               <h2>Parameters</h2>
               <div class="spacer"></div>
-              <button id="midiToggle" class="tab">MIDI surface ↓</button>
+              <button class="tab" id="fine" aria-pressed="false">Fine</button
+              ><button id="midiToggle" class="tab">MIDI surface ↓</button>
             </div>
             <div id="params"></div>
             <div class="foot" id="midiPanel" hidden>
-              <label>CC <input id="cc" type="number" min="0" max="127" value="74" /></label>
+              <a class="studioLink" href="studio.html?patch=pluck">Play polyphonic MIDI in Studio ↗</a
+              ><label>CC <input id="cc" type="number" min="0" max="127" value="74" /></label>
               <label
                 ><input
                   id="ccValue"

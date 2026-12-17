@@ -1,9 +1,10 @@
 #pragma once
 #include "numeric.hpp"
 #include <array>
+#include <span>
 #include <string>
-#include <vector>
 #include <string_view>
+#include <vector>
 
 namespace dsp {
 constexpr int RegCount = 64, X = 64, Y = 65, Out = 66, Constants = 128, Channels = 8, Buffers = 8,
@@ -20,9 +21,7 @@ struct Instruction {
   uint8_t a, b, c;
 };
 static_assert(sizeof(Instruction) == 4);
-constexpr int target(Instruction i) {
-  return i.b + i.c * 256;
-}
+constexpr int target(Instruction i) { return i.b + i.c * 256; }
 struct Spec {
   const char *name;
   const char *args;
@@ -32,22 +31,34 @@ inline constexpr Spec specs[] = {
 #include "ops.inc"
 #undef INST
 };
-// Trusted, stateless kernels. Keep IDs stable across compatible builds.
+struct Field {
+  const char *name;
+  bool index = false, written = false;
+};
+struct Layout {
+  std::string_view name;
+  std::span<const Field> fields;
+};
+const Layout *layout(std::string_view);
+// Persistent kernel state lives exclusively in the caller's registers.
 struct Native {
   uint8_t id;
   std::string_view name;
   Sample (*run)(Sample, Sample);
   unsigned cost;
+  Sample (*group)(Sample, Word *) = nullptr;
+  const Layout *bank = nullptr;
 };
 const Native *native(unsigned id);
 struct Register {
   std::string name, kind, unit;
   double low = 0, high = 1, initial = 0;
-  int cc = -1;
+  int cc = -1, curve = -1; // -1 linear, -2 log, otherwise table number
 };
 struct Buffer {
   std::string name;
   unsigned size = 0;
+  enum Storage { Private, Shared, Stream } storage = Private;
   std::vector<Sample> table;
 };
 struct Label {
@@ -74,5 +85,6 @@ std::string disassemble(const Program &);
 std::string instruction(const Program &, unsigned pc);
 std::vector<uint8_t> save(const Program &);
 Result load(const uint8_t *, size_t);
+int writes(Op op, int operand);
 std::string validate(const Program &);
 } // namespace dsp
