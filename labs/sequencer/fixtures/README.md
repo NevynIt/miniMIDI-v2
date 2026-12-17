@@ -6,7 +6,9 @@
 
 **Use the same notes to compare different modules.** The first pass is the Lua lab's Atlas instrument. The next three use the DSP lab's Prism rack. The middle Prism pass adds eight high notes. One of those notes is 12 ms late on purpose.
 
-This is an offline reference, made on 17 December 2026 with the local lab builds. A prepared score supplies the extra part and its removal. Live overdub, undo, the production routing path and Pico integration remain to be tested.
+This is an offline reference, made on 17 December 2026 with the local lab builds. A prepared score supplies the extra part and its removal.
+
+**Play it yourself.** Open [the editable reply](atlas-reply.json) in the [workbench](../README.md), press Play, then Undo. For the real Lua and Prism handoff, run `make neighbours`. The [native rehearsal](../examples/jam.cpp) records a reply during lap one, plays it during lap two, then undoes the take for lap three. The 64-frame render matched the original hash below. This test runs on the host.
 
 ## What to replay
 

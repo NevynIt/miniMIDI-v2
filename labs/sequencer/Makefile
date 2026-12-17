@@ -1,0 +1,54 @@
+CXX ?= g++
+EMS ?= /opt/emsdk/upstream/emscripten
+export PATH := $(PATH):$(EMS)
+CXXFLAGS := -Iinclude -std=c++17 -Wall -Wextra -Wpedantic -O2
+CORE := src/editor.cpp src/player.cpp src/transport.cpp src/record.cpp
+HEADERS := $(wildcard include/mini/*.hpp include/mini/detail/*.hpp src/*.hpp examples/*.hpp)
+.PHONY: all test check sanitize native web serve pico bench
+all: native web
+build:
+	mkdir -p build
+build/check: $(CORE) tests/check.cpp $(HEADERS) | build
+	$(CXX) $(CXXFLAGS) $(filter %.cpp,$^) -o $@
+test: build/check
+	./build/check
+sanitize: | build
+	$(CXX) $(CXXFLAGS) -O1 -g -no-pie -fsanitize=address,undefined -fno-omit-frame-pointer $(CORE) tests/check.cpp -o build/sanitize
+	./build/sanitize
+
+ADAPTER := $(CORE) src/lab.cpp examples/grooves.cpp
+native: build/replay build/check
+build/replay: $(ADAPTER) $(HEADERS) examples/grooves.hpp | build
+	$(CXX) $(CXXFLAGS) -Iexamples $(ADAPTER) -o $@
+build/engine.js: $(ADAPTER) $(HEADERS) examples/grooves.hpp | build
+	em++ $(CXXFLAGS) -Iexamples $(ADAPTER) -O3 --no-entry -sMODULARIZE=1 -sEXPORT_NAME=createSequencer -sFILESYSTEM=0 -sSINGLE_FILE=1 -sENVIRONMENT=web,node -sEXPORTED_RUNTIME_METHODS=ccall -sALLOW_MEMORY_GROWTH=1 -o $@
+web: build/engine.js
+	python3 tools/web.py
+serve: web
+	python3 -m http.server 8110 --bind 0.0.0.0 --directory dist
+
+pico:
+	bash tools/pico.sh
+
+LUA_DIR := build/lua-5.4.8/src
+build/lua-5.4.8/src/liblua.a: ../lua-runtime/vendor/lua-5.4.8.tar.gz | build
+	tar -xzf $< -C build
+	$(MAKE) -C $(LUA_DIR) liblua.a
+.PHONY: neighbours parity browser
+neighbours: $(LUA_DIR)/liblua.a
+	cmake -S ../dsp-vm -B build/prism -DCMAKE_BUILD_TYPE=Release
+	cmake --build build/prism --target dsp --parallel 4
+	$(CXX) $(CXXFLAGS) -std=c++20 -ffp-contract=off -I../dsp-vm/include -Ibuild/prism -I$(LUA_DIR) -DDSP_FIXED=0 -DDSP_NATIVE_CHAIN=1 -DDSP_PHASE_BITS=32 -DDSP_PRECISION=32 $(CORE) examples/jam.cpp build/prism/libdsp.a $< -lm -o build/jam
+	./build/jam
+	sha256sum build/prism.f32
+parity: build/replay build/engine.js
+	node tests/parity.cjs
+PY_BROWSER ?= $(if $(wildcard /opt/browser-venv/bin/python),/opt/browser-venv/bin/python,python3)
+browser: web
+	$(PY_BROWSER) tests/browser.py
+check: test parity browser
+	python3 tools/check_uf2.py
+build/bench: $(CORE) tests/bench.cpp examples/grooves.cpp examples/grooves.hpp $(HEADERS) | build
+	$(CXX) $(CXXFLAGS) -Iexamples $(filter %.cpp,$^) -o $@
+bench: build/bench
+	./build/bench

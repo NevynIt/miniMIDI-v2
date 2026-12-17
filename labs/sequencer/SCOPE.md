@@ -1,5 +1,7 @@
 # Sequencer scope · Play, overdub, undo
 
+[**Play the implemented experiment**](README.md) · [API, checks and limits](docs/interface.md)
+
 **Scope review · 17 December 2026** · [Full brief](BRIEF.md) · [Midnight Glass](../ORCHESTRATION.md#midnight-glass) · [Lab review](../orchestration/REVIEW.md#sequencer)
 
 **Keep the music playable without a screen.** The headless C++ sequencer will record, generate and arrange timed musical events on the Pico. The first playtest should let you catch a riff, overdub a reply, move a bass hit and undo the reply from a different controller. The bass edit and the original feel should survive.
@@ -12,7 +14,7 @@
 
 ![The original Atlas sound, the same notes on Prism, an extra part and a return to the original notes](fixtures/atlas-prism.png)
 
-This listening example uses existing Lua and DSP builds with an offline score. The live operations below are proposed work.
+The original listening example uses a prepared score. The [live sequencer experiment](README.md) now includes an editable take and a separate Lua and Prism replay.
 
 ## The first performance
 
