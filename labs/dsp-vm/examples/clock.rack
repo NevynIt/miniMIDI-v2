@@ -1,0 +1,80 @@
+; CLOCK GLOW · one tremolo cycle per quarter note. Stop keeps the last speed.
+@part Glow - mix
+.in midi transport
+.in midi keys
+.in audio mic
+.out audio left
+.out audio right
+.out midi lights
+.group m auto midi
+.group lamp auto midi
+.index phase auto 0
+.index step auto 0
+.index since auto 0
+.index clocked auto 0
+.index previous auto 128
+.index running auto 1
+.index depth auto 90
+.param free auto 0.1 16 2 hz 1 log
+.shared pulse b2 1
+.state amount auto 0
+setup:
+  sel i0, pulse
+  make lamp, cc, 1
+  lit lamp.cc, 74
+  ret
+block:
+  jnz clocked, follow
+  tune step, free
+follow:
+  each m, transport
+    jeq m.status, 250, startclock
+    jeq m.status, 251, resumeclock
+    jeq m.status, 252, stopclock
+    jne m.status, 248, skip
+    jz running, skip
+    jz clocked, anchor
+    jz since, skip
+    lit step, phase_max
+    idiv step, 24
+    idiv step, since
+anchor:
+    lit clocked, 1
+    lit since, 0
+    jmp skip
+startclock:
+    lit phase, 0
+resumeclock:
+    lit running, 1
+    lit clocked, 0
+    jmp skip
+stopclock:
+    lit running, 0
+skip:
+  end
+  size x
+  iadd since, x
+  each m, keys, attack
+    lit depth, m.velocity
+  end
+  from7 amount, depth
+  mul amount, 0.5
+  ret
+sample:
+  next out, phase, step
+  mul out, amount
+  add out, 0.5
+  store i0, 0
+  read x, mic
+  mul x, out
+  write left, x
+  write right, x
+  ret
+postblock:
+  lkp_arr i0, 0
+  to7 lamp.value, out
+  jeq previous, lamp.value, quiet
+  lit previous, lamp.value
+  emit lights, lamp
+quiet:
+  ret

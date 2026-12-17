@@ -28,6 +28,13 @@ for name, path in files.items():
         (dist / name).parent.mkdir(parents=True, exist_ok=True)
         copyfile(path, dist / name)
 
+for source in Path("artifacts").glob("dsp-vm-*.uf2"):
+    target = dist / source
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temp = target.with_suffix(".tmp")
+    copyfile(source, temp)
+    temp.replace(target)
+
 for page in web.glob("*.html"):
     html = page.read_text()
     for name in files:

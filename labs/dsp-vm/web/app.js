@@ -977,6 +977,7 @@ bind('retest', async () => {
   for (const [id, value] of active.values) trial.f.control(id, value)
   frozen.inputs.forEach((ch, i) => trial.inputs[i].set(ch))
   if (trial.f.render(frozen.n, frozen.event, -1) < 0) throw Error(trial.string(trial.f.fault()))
+  if (!trial.outs) throw Error('This program has no audio outputs. Use Studio to trace MIDI.')
   let peak = 0
   frozen.outputs.forEach((ch, i) =>
     ch.forEach((x, j) => (peak = Math.max(peak, Math.abs(x - trial.outputs[i][j])))),

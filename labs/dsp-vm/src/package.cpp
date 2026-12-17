@@ -141,7 +141,7 @@ bool Rack::parse(std::string_view text, std::span<const uint8_t> bytes) {
 
   std::string line, partName, source, mode;
   size_t first = instruments.size(), start = parts.size();
-  size_t local = first;
+  size_t local = first, localPart = start;
   if (start)
     layout += "@package\n";
   int group = -1;
@@ -164,6 +164,8 @@ bool Rack::parse(std::string_view text, std::span<const uint8_t> bytes) {
     if (parts.size() + n > MaxParts)
       return bad("At most 64 VM instances");
     allocation += n * (program->inputs + program->outputs) * Frames;
+    allocation += n * (bool(program->midiInputs()) + bool(program->midiOutputs())) *
+                  program->capacity * sizeof(Message) / sizeof(Sample);
     for (int b = 0; b < Buffers; b++) {
       auto &d = program->buffers[b];
       if (d.storage == Buffer::Private)
@@ -213,6 +215,7 @@ bool Rack::parse(std::string_view text, std::span<const uint8_t> bytes) {
       return false;
     if (line == "@package" || line == "@package\r") {
       local = instruments.size();
+      localPart = parts.size();
       seen.clear();
       layout += "@package\n";
       continue;
@@ -220,6 +223,58 @@ bool Rack::parse(std::string_view text, std::span<const uint8_t> bytes) {
     Fields ls{line};
     auto tag = ls.next();
     std::string name(ls.next());
+    if (tag == "@route") {
+      // Links are resolved once, within the current package. Only forward
+      // edges are allowed here. The public patch matrix lives outside Rack.
+      auto dest = ls.next();
+      auto split = name.find('.');
+      if (split == name.npos || dest.empty() || !ls.next().empty() || routes.size() >= 64)
+        return bad("Use @route Part.output Instrument or Part.input after both declarations");
+      auto partId = [&](std::string_view key) {
+        int result = -1;
+        for (size_t j = localPart; j < parts.size(); j++)
+          if (parts[j].name == key) {
+            if (result >= 0 || parts[j].group >= 0)
+              return -1;
+            result = int(j);
+          }
+        return result;
+      };
+      auto portId = [&](int part, int side, std::string_view key) {
+        if (part < 0)
+          return 0;
+        auto &ports = parts[part].vm->program().ports[side];
+        for (size_t i = 0; i < ports.size(); i++)
+          if (ports[i] == key)
+            return int(i) + 1;
+        return 0;
+      };
+      int from = partId(name.substr(0, split));
+      int port = portId(from, 3, name.substr(split + 1));
+      if (!port)
+        return bad("Unknown MIDI output " + name);
+      int to = -1, input = 0;
+      auto dot = dest.find('.');
+      if (dot != dest.npos) {
+        to = partId(dest.substr(0, dot));
+        input = portId(to, 2, dest.substr(dot + 1));
+        if (!input || to <= from)
+          return bad("Expected a later part's MIDI input");
+        parts[to].connected |= 1u << input;
+      } else {
+        for (size_t i = local; i < instruments.size(); i++)
+          if (instruments[i].name == dest)
+            to = int(i);
+        if (to < 0)
+          return bad("Unknown destination instrument");
+        instruments[to].routed = true;
+        batch.reserve(batch.capacity() + parts[from].vm->program().capacity);
+      }
+      parts[from].staged = true;
+      routes.push_back({from, port, to, input});
+      layout += line + "\n";
+      continue;
+    }
     if (!nameOK(name))
       return bad("Invalid declaration name");
     if (tag == "@instrument") {

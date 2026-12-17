@@ -1,6 +1,7 @@
 // Names match the placeholders in the opcode guide. A role can have different
 // accepted forms or access modes depending on the instruction.
 export const operandGroups = {
+  MIDI: ['message', 'kind', 'status', 'midichannel', 'port', 'limit'],
   Values: ['dst', 'signal', 'word', 'param'],
   'Counting and branches': ['bits', 'mask', 'length', 'test', 'label'],
   'Memory and audio': ['indirect', 'base', 'index', 'channel', 'buffer', 'source'],
@@ -21,6 +22,65 @@ const envelope = `.param rise r12 0 1 0.02 s 73
 .param tail r15 0 2 0.2 s 72`
 
 export const operands = {
+  message: {
+    title: 'Working message',
+    accepts: 'A .group of type midi or its base register.',
+    rule: 'Nine consecutive words hold the status, data bytes, length, local input, offset, channel, voice and original status.',
+    setup: '.group m auto midi',
+    good: 'make m, note_on, 1',
+    result: 'The group holds a fresh note on channel 1.',
+    bad: 'make r61, note_on, 1',
+    fix: 'Reserve all nine registers together with .group m auto midi.',
+  },
+  kind: {
+    title: 'Gesture or message type',
+    accepts: 'A numeric class or status family, or a register containing it.',
+    rule: 'Use 1 for either note edge, 2 for attack or 3 for release. Channel messages match their high nibble with the low bits cleared.',
+    setup: '.group m auto midi\nmake m, note_off, 1',
+    good: 'mmatch r12, m, 3',
+    result: 'R12 becomes one.',
+    bad: 'mmatch r12, m, 0.5',
+    fix: 'Use an integer class. The each shorthand also accepts names.',
+  },
+  status: {
+    title: 'Message type',
+    accepts: 'A name such as note_on, cc or clock, or a raw status word.',
+    rule: 'MAKE sets the length and clears the data bytes. It combines the channel voice status with the requested channel.',
+    setup: '.group m auto midi',
+    good: 'make m, cc, 1',
+    result: 'Set m.cc and m.value before emitting the controller.',
+    bad: 'make m, chord, 1',
+    fix: 'Build a chord by emitting several note messages.',
+  },
+  midichannel: {
+    title: 'MIDI channel',
+    accepts: '1–16 for channel messages. Use zero for system messages.',
+    rule: 'This chooses the channel carried in a message. The port is chosen at emission.',
+    setup: '.group m auto midi',
+    good: 'make m, note_on, 3',
+    result: 'The status byte is 146.',
+    bad: 'make m, note_on, 2.5',
+    fix: 'Use a whole number.',
+  },
+  port: {
+    title: 'Local MIDI output',
+    accepts: 'A declared MIDI output, one-based number or register.',
+    rule: 'The rack or host connects the output. A register lets the program pick a port while playing.',
+    setup: '.out midi chord\n.group m auto midi\nmake m, clock, 0',
+    good: 'emit chord, m',
+    result: 'Append a one-byte clock.',
+    bad: 'emit missing, m',
+    fix: 'Declare the destination with .out midi chord.',
+  },
+  limit: {
+    title: 'Exclusive upper bound',
+    accepts: 'A raw register or unsigned literal, including a key name.',
+    rule: 'ULT compares words as unsigned integers. An equal value returns zero.',
+    good: 'ult r0, 59, C4',
+    result: '59 is below 60 so R0 becomes one.',
+    bad: 'ult r0, 59, -1',
+    fix: 'Use a nonnegative limit.',
+  },
   dst: {
     title: 'Destination register',
     accepts: writable,
@@ -86,8 +146,9 @@ export const operands = {
     rule: 'WRAP takes the remainder after division by this count. Zero assembles but faults when executed. The count is independent of any selected buffer.',
     good: 'wrap r1, 8',
     result: 'Valid results are 0–7. A cursor at 8 returns to 0 and 11 becomes 3.',
-    bad: 'wrap r1, b0',
-    fix: 'A buffer ID does not supply a length. Pass its cell count. For a stream, get the current block length with SIZE.',
+    setup: '.buffer delay b0 8',
+    bad: 'wrap r1, delay',
+    fix: 'A buffer name does not supply a length. B0 in a numeric context is the note B0. Pass its cell count. For a stream, get the current block length with SIZE.',
   },
   test: {
     title: 'Register to test',
@@ -229,7 +290,8 @@ export const operands = {
   },
   bank: {
     title: 'Register group or scalar input',
-    accepts: 'Use an fm6 group for fm1, fm5 or fm32. The fm2, pole and vca kernels use a group of the same name. Drive, fold and ring take a signal instead.',
+    accepts:
+      'Use an fm6 group for fm1, fm5 or fm32. The fm2, pole and vca kernels use a group of the same name. Drive, fold and ring take a signal instead.',
     rule: 'The group name resolves to its first register. Keep the destination outside the group. Field names and types must match the layout.',
     setup: '.group bell auto fm6',
     good: 'native fm5, x, bell',

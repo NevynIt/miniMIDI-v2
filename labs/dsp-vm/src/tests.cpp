@@ -140,6 +140,35 @@ sample:
       trace(v);
     }
   }
+  VM messages(compile(R"(
+.in midi keys
+.out midi synth
+.group m auto midi
+block:
+  mcount r10
+  mread r11, 0
+  mload m, 0
+  mmatch r12, m, 2
+  from7 r13, m.velocity
+  to7 r14, r13
+  make m, note_on, 1
+  lit m.key, C4
+  to7 m.velocity, 0.5
+  emit synth, m
+  mpeek r15, 1
+  mpoke 1, r15
+  mroom r16
+  mfailed r17
+  ult r18, 1, 2
+  idiv r10, 1
+  action r10
+  ret
+)"));
+  messages.incoming.append({144, 60, 101, 3, 1});
+  messages.begin(48);
+  trace(messages);
+  CHECK(messages.state().r[14] == 101 && messages.outgoing.get(0).data2 == 64);
+  CHECK(messages.state().r[11] == 0x3c90 && messages.actions == 1);
   for (int i = 0; i < int(Op::Count); i++)
     if (!executed.contains(Op(i)))
       std::cerr << "Missing " << specs[i].name << "\n";

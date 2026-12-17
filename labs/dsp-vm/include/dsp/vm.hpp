@@ -35,6 +35,15 @@ public:
   const Trace &trace() const { return t; }
   const State &state() const { return s; }
   View buffer(int index);
+  MidiBuffer incoming, outgoing;
+  uint32_t actions = 0;
+  void (*onAction)(void *, uint32_t) = nullptr;
+  void *actionContext = nullptr;
+#ifndef DSP_CORE_ONLY
+  bool replay = false;
+  unsigned stepBase = 0;
+  int lastInput = -1;
+#endif
   void preserve(const VM &);
   bool control(int reg, double value);
   double mapped(int reg, unsigned position) const;
@@ -65,6 +74,7 @@ private:
   void refresh(int);
   void invoke(Hook, int frame);
   void prepare(int n);
+  void startPrepared(Hook event);
   int post = -1;
   bool valid = false;
   unsigned hz;

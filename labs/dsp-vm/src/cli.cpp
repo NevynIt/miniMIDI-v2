@@ -53,11 +53,34 @@ int main(int argc, char **argv) {
       for (int i = 0; i <= Out; i++)
         std::cout << "R" << i << "=" << v.value(i) << ((i + 1) % 6 ? ' ' : '\n');
       std::cout << std::endl;
+      for (auto *list : {&v.incoming, &v.outgoing}) {
+        if (!list->capacity())
+          continue;
+        std::cout << (list == &v.incoming ? "MIDI in " : "MIDI out ") << list->count << "/"
+                  << list->capacity() << " dropped " << list->dropped << "\n";
+        for (unsigned j = 0; j < list->count; j++) {
+          const auto m = list->get(j);
+          std::cout << "  port " << int(m.port) << " bytes " << int(m.status);
+          if (m.length >= 2)
+            std::cout << " " << int(m.data1);
+          if (m.length >= 3)
+            std::cout << " " << int(m.data2);
+          if (list == &v.outgoing) {
+            const auto &origin = list->origins[j];
+            std::cout << " PC " << origin.pc << " step " << origin.step;
+            if (!m.valid(v.program().midiOutputs()))
+              std::cout << " rejected";
+          } else
+            std::cout << " frame " << int(m.time);
+          std::cout << "\n";
+        }
+      }
     }
     return 0;
   }
-  auto result =
-      data.starts_with("DVM1") ? load((const uint8_t *)data.data(), data.size()) : assemble(data);
+  auto result = (data.starts_with("DVM1") || data.starts_with("DVM2"))
+                    ? load((const uint8_t *)data.data(), data.size())
+                    : assemble(data);
   if (!result) {
     std::cerr << result.error << "\n";
     return 1;
@@ -69,6 +92,10 @@ int main(int argc, char **argv) {
   }
   if (argc < 4 || (cmd != "assemble" && cmd != "render"))
     return 2;
+  if (cmd == "render" && !p.outputs) {
+    std::cerr << "No audio outputs for WAV. Use trace with a rack to inspect MIDI.\n";
+    return 1;
+  }
   std::ofstream out(argv[3], std::ios::binary);
   if (!out)
     return 1;

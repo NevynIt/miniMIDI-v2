@@ -5,7 +5,7 @@
 namespace dsp {
 // One ordered machine. Prepare a replacement and load all selected packages off the audio path.
 struct Event {
-  enum Type { On, Off, CC, Disconnect, Control, Trigger, Panic };
+  enum Type { On, Off, CC, Disconnect, Control, Trigger, Panic, Raw };
   int frame = 0, type = On, source = 1, channel = 1, a = 0, b = 0;
   double value = 0;
 };
@@ -21,7 +21,7 @@ struct Held {
 struct Instrument {
   std::string name;
   int bus = 0, base = 0, channel = 0, source = 0;
-  bool oldest = true, continuous = false;
+  bool oldest = true, continuous = false, routed = false;
   std::vector<Voice> voices;
   std::vector<Held> held;
   std::vector<int> pedals;
@@ -30,6 +30,8 @@ struct Part {
   std::string name;
   int group = -1, voice = 0, definition = 0;
   bool mix = true, disabled = false, asleep = false, started = false;
+  bool staged = false;
+  unsigned connected = 0;
   Hook pending = Hook::Count;
   std::unique_ptr<VM> vm;
 };
@@ -84,14 +86,30 @@ private:
   uint64_t clock = 0;
   std::array<Event, MaxEvents> events;
   int count = 0, scan = 0;
-  enum Phase { Setup, Events, Hooks, Blocks, Samples, After, End } phase = End;
+  enum Phase { Sources, Setup, Events, Hooks, Blocks, Samples, After, End } phase = End;
   template<bool binary> bool parse(std::string_view, std::span<const uint8_t>);
   bool bind(int, unsigned, bool);
   void schedule(bool live = false);
 #if DSP_FIXED && DSP_NATIVE_CHAIN
   bool runChains();
 #endif
-  void apply(const Event &);
+  struct Route {
+    int from, port, to, input;
+  }; // input 0 selects a rack instrument
+  struct Delivery {
+    int group;
+    Message message;
+#ifndef DSP_CORE_ONLY
+    int from = -1;
+    unsigned record = 0;
+#endif
+  };
+  std::vector<Route> routes;
+  std::vector<Delivery> batch;
+  unsigned delivery = 0;
+  int producer = -1;
+  void handoff(int);
+  void apply(const Event &, int group = -1, int voice = 0);
   void publish(int, int, Hook);
   void fault(Part &);
 };

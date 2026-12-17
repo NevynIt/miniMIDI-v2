@@ -11,6 +11,7 @@ struct Cell {
 struct Stop {
   Cell cell;
   int pc = -1, op = 0; // 0 unconditional, 1..6 = != < <= > >=, 7 any write, 8 changed
+  // 9 attack, 10 CC threshold, 11 overflow, 12 voice assignment, 13 release
   double test = 0;
 };
 class Debugger {

@@ -117,8 +117,8 @@ with sync_playwright() as pw:
     el('#duoNote a[href="#decl-instrument"]').tap()
     expect(el("#decl-instrument h4")).to_be_in_viewport()
     expect(el("#decl-instrument")).to_contain_text("always")
-    expect(el("#declIndex a")).to_have_count(16)
-    expect(el("#argIndex a")).to_have_count(30)
+    expect(el("#declIndex a")).to_have_count(20)
+    expect(el("#argIndex a")).to_have_count(36)
     broken = page.evaluate(
         """() => [...document.querySelectorAll('.reference a')]
         .map(a=>a.hash.slice(1)).filter(id=>id.startsWith('op-') ?
@@ -152,7 +152,7 @@ with sync_playwright() as pw:
         (examples / "prism.rack").read_text().replace("native fm5,", "native fm1,")
     )
     prism.close()
-    for chapter in ["assembly", "instruments", "studio", "opcodes", "tour", "format"]:
+    for chapter in ["assembly", "instruments", "midi", "studio", "opcodes", "tour", "format"]:
         el(f'nav a[href="#{chapter}"]').tap()
         expect(el("#" + chapter)).to_be_visible()
         el("#" + chapter + " details").evaluate_all("ds=>ds.forEach(d=>d.open=true)")

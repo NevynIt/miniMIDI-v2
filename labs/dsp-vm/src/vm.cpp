@@ -31,6 +31,10 @@ VM::VM(std::shared_ptr<const Program> program, unsigned rate, bool linked)
   const char *names[] = {"setup", "attack", "release", "stop", "block", "sample"};
   for (int i = 0; i < int(Hook::Count); i++)
     hooks[i] = p.entry(names[i]);
+  if (p.midiInputs())
+    incoming.reserve(p.capacity);
+  if (p.midiOutputs())
+    outgoing.reserve(p.capacity);
   valid = true;
   post = p.entry("postblock");
   reset();
@@ -77,6 +81,9 @@ void VM::resolveChain() {
 #endif
 void VM::reset() {
   s = {};
+  incoming.clear();
+  outgoing.clear();
+  actions = 0;
   finished = false;
   t = {};
   for (int i = 0; i < RegCount; i++) {
@@ -225,6 +232,11 @@ double VM::value(int i) const {
 void VM::prepare(int n) {
   t = {};
   manual = false;
+  outgoing.clear();
+#ifndef DSP_CORE_ONLY
+  lastInput = -1;
+  stepBase = 0;
+#endif
   if (!valid || n < 1 || n > Frames) {
     fail(Fault::Layout);
     return;
@@ -247,6 +259,9 @@ void VM::invoke(Hook h, int frame) {
 }
 void VM::begin(int n, Hook e) {
   prepare(n);
+  startPrepared(e);
+}
+void VM::startPrepared(Hook e) {
   if (t.fault != Fault::None)
     return;
   event = e;
@@ -344,6 +359,119 @@ bool VM::step() {
       r[reg] = toWord(v);
   };
   switch (ins.op) {
+  case Op::mcount:
+    r[a] = incoming.count;
+    break;
+  case Op::mroom:
+    r[a] = outgoing.capacity() - outgoing.count;
+    break;
+  case Op::mfailed:
+    r[a] = outgoing.dropped;
+    break;
+  case Op::make:
+  case Op::mload: {
+    Message m;
+    if (ins.op == Op::mload) {
+      auto idx = word(b);
+      if (idx >= incoming.count) {
+        fail(Fault::Address);
+        break;
+      }
+      m = incoming.get(idx);
+#ifndef DSP_CORE_ONLY
+      lastInput = int(idx);
+#endif
+    } else {
+      auto status = word(b), ch = word(c);
+      if (status >= 128 && status <= 255 && (status >= 240 || (ch && ch <= 16))) {
+        m.status = status < 240 ? (status & 240) | (ch - 1) : status;
+        m.length = midiLength(m.status);
+      }
+    }
+    const Word fields[] = {m.status, m.data1,           m.data2, m.length, m.port,
+                           m.time,   Word(m.channel()), m.voice, m.status};
+    static_assert(std::size(fields) == MidiFields);
+    std::copy_n(fields, MidiFields, &r[a]);
+    break;
+  }
+  case Op::mmatch: {
+    Message m{uint8_t(r[b]), uint8_t(r[b + 1]), uint8_t(r[b + 2])};
+    r[a] = m.matches(word(c));
+    break;
+  }
+  case Op::emit: {
+    Word port = word(a), status = r[b], channel = r[b + 6];
+    bool invalid = port > 255 || status > 255 || r[b + 1] > 127 || r[b + 2] > 127 || r[b + 3] > 3 ||
+                   r[b + 7] > 16;
+    // Editing status directly can change the channel. Explicit channel edits win.
+    if (status < 240 && status == r[b + 8]) {
+      if (!channel || channel > 16)
+        invalid = true;
+      else
+        status = (status & 240) | (channel - 1);
+    }
+    Message m{uint8_t(status), uint8_t(r[b + 1]), uint8_t(r[b + 2]), uint8_t(r[b + 3]),
+              uint8_t(port),   uint8_t(r[b + 5]), uint8_t(r[b + 7]), uint8_t(invalid)};
+    if (outgoing.append(m)) {
+#ifndef DSP_CORE_ONLY
+      outgoing.origins[outgoing.count - 1] = {
+          int(stepBase + t.steps - 1), t.pc, t.frame, lastInput, -1, m};
+#endif
+    }
+    break;
+  }
+  case Op::mread:
+  case Op::mpeek: {
+    auto &list = ins.op == Op::mread ? incoming : outgoing;
+    if (word(b) >= 4 * list.count)
+      fail(Fault::Address);
+    else
+      r[a] = list.word(word(b));
+    break;
+  }
+  case Op::mpoke:
+    if (word(a) >= 4 * outgoing.count)
+      fail(Fault::Address);
+    else {
+      outgoing.write(word(a), uint16_t(word(b)));
+#ifndef DSP_CORE_ONLY
+      outgoing.origins[word(a) / 4].edit = int(stepBase + t.steps - 1);
+#endif
+    }
+    break;
+  case Op::ult:
+    r[a] = uint32_t(word(b)) < uint32_t(word(c));
+    break;
+  case Op::to7: {
+    auto v = val(b);
+#if DSP_FIXED
+    r[a] = (Wide(std::max<Sample>(0, v)) * 127 + one / 2) >> (bits - 1);
+#else
+    if (!std::isfinite(v))
+      fail(Fault::Numeric);
+    else
+      r[a] = Word(std::clamp(v, Sample(0), Sample(1)) * 127 + Sample(0.5));
+#endif
+    break;
+  }
+  case Op::from7: {
+    auto v = std::min<Word>(127, word(b));
+#if DSP_FIXED
+    put(a, saturate((Wide(v) * one + 63) / 127));
+#else
+    put(a, Sample(v) / 127);
+#endif
+    break;
+  }
+  case Op::action:
+    ++actions;
+#ifndef DSP_CORE_ONLY
+    if (replay)
+      break;
+#endif
+    if (onAction)
+      onAction(actionContext, uint32_t(word(a)));
+    break;
   case Op::mov:
   case Op::lit:
     r[a] = word(b);
@@ -453,6 +581,12 @@ bool VM::step() {
     break;
   case Op::isub:
     r[a] = uint32_t(r[a] - word(b));
+    break;
+  case Op::idiv:
+    if (!uint32_t(word(b)))
+      fail(Fault::Numeric);
+    else
+      r[a] = uint32_t(r[a]) / uint32_t(word(b));
     break;
   case Op::imul:
     r[a] = uint32_t(r[a] * word(b));
@@ -691,6 +825,7 @@ bool VM::run(int breakpoint) {
   return true;
 }
 void VM::fallback() {
+  outgoing.clear();
   for (int i = 0; i < p.outputs; i++) {
     auto dst = mem[Output + i].begin();
     if (p.inputs)

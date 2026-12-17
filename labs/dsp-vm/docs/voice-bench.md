@@ -1,6 +1,6 @@
 # Six voices, one sound, four rendering paths
 
-**[Design decision](adr/0016-synthesis-in-patches.md).** Give the [instrument](adr/0015-instrument-voices.md) one allocator and one patch. Keep the patch programmable. Make a few compiled generators available for frequently repeated work. Keep the [synth lab](../../synth-engine/BRIEF.md) as a source of tested operators and reference sounds. The experiment gives no performance reason to carry a second MIDI, preset and voice management system into the firmware.
+**[Design decision](adr/0016-synthesis-in-patches.md).** The instrument in this comparison uses one [allocator](adr/0015-instrument-voices.md) and one patch. Other instruments can [handle input differently](adr/0027-let-instruments-interpret-their-inputs.md). Keep the patch programmable. Make a few compiled generators available for frequently repeated work. Keep the [synth lab](../../synth-engine/BRIEF.md) as a source of tested operators and reference sounds. The experiment gives no performance reason to carry a second MIDI, preset and voice management system into the firmware.
 
 The [historical comparison](original-synth-bench.md) measured wave templates before the opcode executor appeared. This [new test](../tests/voice_bench.cpp) compares equivalent C++ templates and DSP assembly using today's primitives. It measures the cost of the rendering choices, without claiming to time the original binary.
 

@@ -5,6 +5,7 @@ export const PERIOD = 16
 export const blockSize = (b) =>
   512 +
   b.events.length * 128 +
+  (b.midi?.length || 0) * 384 +
   (b.state?.length || 0) +
   b.input.length * BLOCK * 4 +
   (b.audio?.byteLength || 0) +
@@ -23,7 +24,14 @@ export function append(blocks, b, seconds, rate) {
   }
 }
 export function beginBranch() {
-  return { edits: [], stateBytes: 0, checkpoints: new Map(), audio: new Map(), lanes: new Map() }
+  return {
+    edits: [],
+    midi: new Map(),
+    stateBytes: 0,
+    checkpoints: new Map(),
+    audio: new Map(),
+    lanes: new Map(),
+  }
 }
 // Branches reference immutable input and original checkpoints. Only edited
 // continuations need their own checkpoints and audio, which can be evicted.
@@ -47,7 +55,31 @@ export class Tape {
     return this.blocks[this.index]
   }
   get edits() {
-    return this.branch.edits.filter((e) => e.i === this.index)
+    return this.branch.edits.filter((e) => e.i === this.index && e.event == null)
+  }
+  eventsAt(i = this.index) {
+    const events = this.blocks[i].events
+    const changes = this.branch.edits.filter((e) => e.i === i && e.event != null)
+    if (!changes.length) return events
+    const next = events.slice()
+    for (const edit of changes) next[edit.event] = edit.data
+    return next.sort((a, b) => a[0] - b[0])
+  }
+  forkEvent(event, data) {
+    const i = this.index
+    if (!this.blocks[i].events[event]) throw Error('Missing input event')
+    const edits = this.branch.edits.filter((e) => e.i < i || (e.i === i && e.event != null))
+    if (this.branches.length >= 4 || this.used + 256 * (edits.length + 1) > LIMIT)
+      throw Error('Discard an edited history to make room')
+    const b = beginBranch()
+    b.edits = [...edits, { i, event, data, step: 0 }]
+    this.branches.push(b)
+    this.selected = this.branches.length - 1
+    this.seek(i)
+  }
+  messagesAt(i = this.index) {
+    if (i >= (this.branch.edits[0]?.i ?? Infinity)) return this.branch.midi.get(i) || []
+    return this.blocks[i].midi || []
   }
   get cursor() {
     return this.index * BLOCK + this.m.frame
@@ -61,7 +93,8 @@ export class Tape {
       this.branches.reduce(
         (n, b) =>
           n +
-          b.edits.length * 128 +
+          b.edits.length * 256 +
+          b.midi.size * 96 +
           b.audio.size * (BLOCK * 4 + 240 + this.watches.length * 16) +
           b.stateBytes +
           128 * b.checkpoints.size,
@@ -75,6 +108,7 @@ export class Tape {
       b.checkpoints.clear()
       b.stateBytes = 0
       b.lanes.clear()
+      b.midi.clear()
       b.audio.clear()
     }
   }
@@ -91,12 +125,18 @@ export class Tape {
       this.branch.stateBytes += this.startState.length
       this.trim()
     }
-    this.m.start(b.input, b.events)
+    this.m.start(b.input, this.eventsAt(i))
     this.applied = 0
     this.status = 1
   }
   finish() {
     if (!this.selected || this.index < (this.branch.edits[0]?.i ?? Infinity)) return
+    if (this.m.midiParts.length) {
+      const list = this.m.messages()
+      this.branch.stateBytes += 384 * (list.length - (this.branch.midi.get(this.index)?.length || 0))
+      if (list.length) this.branch.midi.set(this.index, list)
+      else this.branch.midi.delete(this.index)
+    }
     this.branch.audio.set(this.index, this.m.audio())
     this.branch.lanes.set(
       this.index,
@@ -183,7 +223,7 @@ export class Tape {
       (e) => e.i < this.index || (e.i === this.index && e.step <= this.m.steps),
     )
     if (this.branches.length >= 4) throw Error('Four histories retained. Remove an edited branch first.')
-    if (this.used + 128 * (saved.length + 1) > LIMIT) throw Error('History memory full')
+    if (this.used + 256 * (saved.length + 1) > LIMIT) throw Error('History memory full')
     if (!this.m.f.rackEdit(...args)) throw Error('Use a writable cell and a value in range')
     const b = beginBranch()
     b.edits = [...saved, { i: this.index, step: this.m.steps, args }]
@@ -228,7 +268,9 @@ export class Tape {
   }
   audio(copy, branch = this.selected) {
     const t = new Tape(copy, this.blocks, this.watches)
-    t.branch.edits = this.branches[branch].edits
+    // Populate the same bounded continuation cache used by the trace lanes.
+    t.branches = this.branches
+    t.selected = branch
     const channels = [new Float32Array(t.end), new Float32Array(t.end)]
     copy.restore(t.blocks[0].state)
     for (let i = 0; i < t.blocks.length; i++) {
@@ -242,7 +284,7 @@ export class Tape {
   resume() {
     return {
       state: this.startState,
-      events: this.block.events,
+      events: this.eventsAt(),
       input: this.block.input,
       steps: this.m.steps,
       idleFrame: this.m.part < 0 ? this.m.frame : -1,

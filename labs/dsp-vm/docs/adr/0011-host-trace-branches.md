@@ -4,4 +4,4 @@ On PC and WASM, changing a register or writable buffer in the past creates a sep
 
 Keep conditional breakpoints, data watchpoints and navigation to the last writer in the browser interface only.
 
-Bound the rolling recorder by duration and memory. All histories share one memory ceiling and a finite count limit. Aim for up to four histories including the original when capacity permits. Use measurements to set the actual limits and avoid running every retained history continuously. Replay recorded audio inputs, MIDI and control events identically for audible and visual comparison.
+Bound the rolling recorder by duration and memory. All histories share one memory ceiling and a finite count limit. Aim for up to four histories including the original when capacity permits. Use measurements to set the actual limits and avoid running every retained history continuously. Replay the same recorded inputs except for explicit edits in the selected branch. A change to one recorded MIDI event recomputes the dependent output and leaves the original take available for comparison.

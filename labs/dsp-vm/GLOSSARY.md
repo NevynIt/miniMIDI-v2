@@ -1,11 +1,14 @@
 # DSP virtual machine
 
-The DSP lab covers authoring, playing and inspecting programmable audio.
+The DSP-VM lab covers authoring, playing and inspecting audio, [MIDI](#midi-signal-processing) and mixed programs.
 
 ## Language
 
 **DSP program**
-A reusable set of audio instructions and entry points. It can implement a sound from arithmetic or combine **native operators** and **scripted operators**.
+A reusable set of instructions and entry points for audio, **MIDI Signal Processing** or both. It can also act on a **shared value**.
+
+**Mixed program**
+A **DSP program** that works with both audio and MIDI. For example, a singer’s loudness can shape the sound and trigger bass notes in the same program.
 
 **Patch**
 A playable arrangement of **native operators** and **scripted operators** with their parameters, connections and buffers.
@@ -17,7 +20,7 @@ One running copy of a **patch** with its own **register bank**, parameters and p
 A group of **patch instances** that run as a single **patch**. Its compiled package is self-contained. Its instances communicate through **shared buffers** and run in declaration order within each phase.
 
 **Instrument**
-A musical destination with a **patch**, a **polyphony** limit, a **voice allocation** policy and a defined connection from each **voice** to its controls.
+A playable sound that gives musical meaning to its inputs. An instrument can respond to a whole chord together, assign notes to **voices** or combine both approaches.
 
 **Voice**
 One place in an **instrument** for a note and its release tail. Each voice has its own **patch instance**, which can itself contain several parts.
@@ -26,7 +29,10 @@ One place in an **instrument** for a note and its release tail. Each voice has i
 The maximum number of simultaneous **voices** in one **instrument**.
 
 **Voice allocation**
-The rules an **instrument** uses to assign notes to **voices**, including what happens when every voice is occupied.
+The assignment of notes to **voices**, including the choice of what happens when every voice is occupied.
+
+**Voice allocator**
+An optional part of an **instrument** that manages **voice allocation**. A six-voice pad can use one allocator for the notes chosen by a harmonizer.
 
 **Installed patch**
 A **patch** stored on a device with **linking** complete. It remains available when it leaves the **active set**.
@@ -46,11 +52,11 @@ A named, ordered sequence of adjacent registers in one **register bank**. A grou
 **Scripted operator**
 A **DSP program** used inside another **DSP program**.
 
-**Channel**
-One stream of samples within an audio input or output. A stereo signal has two channels.
+**Audio channel**
+One stream of samples. A program can process a stereo pair together and expose left and right on separate **signal ports**.
 
 **Audio frame**
-One sample instant across all **channels**. A stereo frame contains a left sample and a right sample.
+One sample instant across all **audio channels**. A stereo frame contains a left sample and a right sample.
 
 **DSP cycle**
 One **audio frame** of progress across all running **patches** on the same audio clock. The number of instructions in a cycle can vary.
@@ -121,7 +127,10 @@ A connection from an output **audio track** on one device to an input **audio tr
 The version of a **DSP program** being edited.
 
 **Active program**
-The version of a **DSP program** currently processing audio. It can keep playing while the **draft** changes.
+The version of a **DSP program** currently running. It can keep playing while the **draft** changes.
+
+**Autonomous program**
+A **DSP program** that can produce signals or change state without incoming signals. A modulator can keep advancing and writing a **shared value** with no public **signal ports**.
 
 **Parameter**
 A named, externally controllable value of a **DSP program**, with a range, unit and default. Its meaning is independent of the **control surface**.
@@ -144,6 +153,9 @@ A saved experiment with editable source, settings, captured audio and debugger s
 **Execution trace**
 An ordered history of DSP instructions and the values observed during a run. It can cover several interacting **patches**.
 
+**Musical breakpoint**
+A debugger stop triggered by a musical event or condition, such as a note on a chosen output, a controller crossing a threshold or a **voice** assignment.
+
 **Trace window**
 The interval of an **execution trace** still available for inspection and replay. A rolling window retains the most recent history within the chosen time and memory limits.
 
@@ -152,6 +164,16 @@ A copy of an interval of DSP execution for independent inspection and replay. Li
 
 **DSP pause**
 A stop at a common execution point for every running **patch**. The patches retain their state and audio output is silent until playback resumes.
+
+**Live step**
+Forward execution from a **DSP pause**. An action performed during a live step can affect connected equipment.
+
+**Trace replay**
+Reconstruction of a recorded run from its captured state and inputs. It lets the author revisit earlier instructions and inspect the resulting actions.
+
+**Transport Stop**
+A musical signal that playback has stopped. A **patch** can continue producing sound or modulation through a transport Stop.
+_Avoid_ confusing this with a **DSP pause**.
 
 **Trace branch**
 An alternative continuation of an **execution trace** from a chosen point. The original run remains available for comparison.
@@ -166,10 +188,61 @@ An explicit step in a **wave**’s evolution. A **DSP program** can sample the s
 The arithmetic format and precision chosen for a build of the DSP engine.
 
 **Native operator**
-A built-in audio operation available to a **DSP program**.
+A compiled operation available to a **DSP program**. It can process a signal or perform an action.
 
 **Dry signal**
 The input before the effect.
 
 **Wet signal**
 The processed sound before mixing with the **dry signal**.
+
+## MIDI Signal Processing
+
+**Signal port**
+A named input or output for a particular kind of signal. Each public audio port carries one **audio channel**. A MIDI port can carry several **MIDI channels**.
+
+**MIDI merge**
+The combination of messages from several sources into one ordered input. The receiving **DSP program** sees the resulting **signal port** and messages. Two identical messages still count as two events.
+
+**Short MIDI message**
+A complete MIDI 1.0 message of one to three bytes, such as a timing clock, a program change or a note attack.
+
+**MIDI record**
+One occurrence of a MIDI message with its local **signal port** in a **processing window**. A record can carry a more precise time. Its place in the sequence distinguishes events at the same instant.
+
+**Working message**
+A MIDI message an author can create or change while preparing a performance. A harmonizer can change its pitch three times and leave three distinct **MIDI records** in the output.
+
+**MIDI buffer**
+A bounded sequence of **MIDI records** for a **processing window**. Its count is the number of records present. Its capacity is the number that can fit.
+
+**MIDI output handoff**
+The point at which the program finishes preparing its outgoing **MIDI records** and makes the result available to the next stage. A receiving instrument may sound the notes later.
+
+**Local output**
+A **signal port** chosen by a program for an outgoing signal. Bass and Lights can be separate local outputs even when their messages share a **MIDI buffer**.
+
+**MIDI channel**
+One of the sixteen numbered destinations for channel messages within a MIDI 1.0 stream. Two **signal ports** can each carry notes on channel 1.
+
+**MIDI Signal Processing (MSP)**
+Processing a performance as ordered MIDI messages. Examples include generating a chord, changing velocity and selecting an output **signal port**.
+
+**MIDI filter**
+A programmable part of the rig with its own input and output **signal ports**. Its program can emit messages from incoming events, its playing state or a **shared value**, even during an empty **processing window**. A note of identical pitch at its input and output represents two distinct events.
+_Avoid_ using “filter” on its own when a sound processor such as a low-pass filter is also in the discussion.
+
+**Passthrough**
+A behaviour of a connected **MIDI filter** that emits a matching message for each incoming message. The filter still receives the performance.
+
+**Processing window**
+An interval of performance time whose ordered MIDI messages a **DSP program** can consider together before emitting its first result. An empty MIDI window spans time even when it contains no incoming messages.
+
+**Shared value**
+A current setting or measurement that a **MIDI filter** and a DSP patch deliberately share on one device. For example, the number of held keys can control how bright an instrument sounds.
+
+**Gate**
+The active interval between a note's attack and release. In a harmonizer, one input gate can control several independently emitted output notes, even when none shares the input pitch. An instrument may keep sounding after release.
+
+**Ruleset**
+A collection of rules that match incoming events or the current playing state and specify the actions to take. Several rules can respond to one event.

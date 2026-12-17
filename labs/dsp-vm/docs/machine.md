@@ -33,7 +33,7 @@ Split blocks at a desired event boundary for precise native scheduling. This als
 |---|---|
 | Source or compiled input | 1 MiB, 65,535 source lines, 40-character identifiers |
 | Code | 4,096 instructions, 128 distinct literal words, 16 nested calls |
-| Audio | 0–8 inputs and 1–8 outputs, 8–384 kHz clamped at preparation |
+| Audio | 0–8 inputs and 0–8 outputs, 8–384 kHz clamped at preparation |
 | Tables and scratch | Eight slots with 65,536 samples total |
 | Work per block | 2,048 + 512 × frame count, shared across every hook and call |
 
@@ -41,7 +41,13 @@ Each instruction costs one unit, plus declared native work, 80 for coefficient d
 
 A native processing fault returns false and supplies dry input repeated across available outputs or silence for a generator. Inspect `trace()` for the faulting PC, hook, frame, stack depth and charge. The browser holds fallback until re-application, retaining a copy of the failed block for inspection. Discard or restart a faulty instance before relying on its state. Invalid frame counts return false without touching host output. A bad draft leaves the active instance intact.
 
-## DVM1
+## Programs with MIDI
+
+The [MIDI guide](midi.md) covers the working message registers, loop expansion, signal conversion, raw record words, shared output capacity and local routes. Use `.in` and `.out` for named ports or `.io 0 0` for a program that needs no signal lanes. A rack gathers host events once per window. Local producers run before the batch drives the instrument host.
+
+## DVM1 and DVM2
+
+DVM2 adds a one-byte record capacity and four counted port-name lists immediately after the eight-byte header. Their order is audio inputs, audio outputs, MIDI inputs and MIDI outputs. DVM1 remains the default for programs with no named ports and default capacity. Both use the same four-byte instruction and source-line encoding. Existing opcode numbers are unchanged. Older loaders need the new instruction and channel validation to run new programs.
 
 The source of truth is [program.cpp](../src/program.cpp). Little-endian DVM1 begins with the four-byte magic, precision byte (high bit for fixed), phase width, input and output counts. Register declarations, buffer metadata and tables, labels, literal words, instructions and source line numbers follow. Each instruction is opcode plus three operand bytes. Branches place a 16-bit PC in the last two. Signal and integer literals reference pool indices starting at 128. Native IDs and direct register numbers require no symbol lookup. FNV-1a detects accidental corruption and provides no authentication. The loader independently validates program structure.
 

@@ -9,7 +9,12 @@ export function lesson(engine, entry, phaseBits) {
     .replace('{eighth}', turn / 8)
     .split('\n')
   const hook = ['frame', 'read', 'write'].includes(entry.name) ? 'sample:' : 'block:'
-  const source = ['.io 1 1', ...lines.filter((s) => s.startsWith('.')), hook]
+  const midi = entry.family === 'MIDI'
+  const source = [
+    ...(midi ? ['.in midi keys', '.out midi lights', '.group m auto midi'] : ['.io 1 1']),
+    ...lines.filter((s) => s.startsWith('.')),
+    hook,
+  ]
   for (const s of lines.filter((s) => !s.startsWith('.'))) source.push(s.endsWith(':') ? s : '  ' + s)
   if (source.at(-1) !== '  ret') source.push('  ret')
   engine.build(source.join('\n'), 48000)
@@ -18,11 +23,18 @@ export function lesson(engine, entry, phaseBits) {
   const offset = codeOffset(engine.binary, code.length) + 4 * pc
   const { f } = engine
   engine.inputs[0].set([0.5, -0.5, 0.25, 0.125])
+  if (midi) f.lessonMidi(0)
   f.start(4, 6)
   f.resume(pc)
   if (pc < 0 || f.pc() !== pc || engine.string(f.fault())) throw Error('Could not reach ' + entry.name)
   const value = (label) => {
     switch (label) {
+      case 'Records':
+        return f.lessonMidi(1)
+      case 'Word0':
+        return f.lessonMidi(2)
+      case 'Actions':
+        return f.lessonMidi(3)
       case 'PC':
         return f.pc()
       case 'Stack':

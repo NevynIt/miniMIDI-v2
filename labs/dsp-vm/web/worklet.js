@@ -75,11 +75,11 @@ class Processor extends AudioWorkletProcessor {
     this.event = 6
     for (let i = 0; i < output.length; i++) {
       const dry = v.ins ? v.inputs[i % v.ins] : null,
-        wet = v.outputs[i % v.outs],
+        wet = v.outs ? v.outputs[i % v.outs] : null,
         dest = output[i]
       for (let j = 0; j < n; j++) {
         const d = dry ? dry[j] : 0
-        dest[j] = this.failed ? d : d * (1 - this.mix) + wet[j] * this.mix
+        dest[j] = this.failed ? d : d * (1 - this.mix) + (wet ? wet[j] : 0) * this.mix
       }
     }
     if (this.record) this.port.postMessage({ kind: 'record', samples: output })

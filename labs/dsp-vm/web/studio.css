@@ -480,3 +480,91 @@ footer {
 #pc {
   overflow-wrap: anywhere;
 }
+
+#midiPanel {
+  margin-bottom: 16px;
+}
+#midiPanel .bar,
+#musical,
+#midiTrace .row,
+#monitor {
+  flex-wrap: wrap;
+  gap: 7px;
+}
+#midiPanel select {
+  max-width: min(235px, 100%);
+}
+#midiPanel label,
+#eventEditor label {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  min-width: 0;
+}
+#portAssignments {
+  display: contents;
+}
+#monitor,
+#musical {
+  padding: 9px 16px;
+}
+#monitor {
+  background: #101517;
+  min-height: 47px;
+  font: 12px monospace;
+}
+#monitor span,
+#messages button {
+  border: 1px solid #33594d;
+  background: #162a25;
+  color: var(--mint);
+  border-radius: 6px;
+  padding: 5px 8px;
+}
+#monitor .lost,
+#messages .lost {
+  color: var(--gold);
+  border-color: #785445;
+  background: #31231e;
+}
+#midiTrace {
+  padding: 0 16px 13px;
+}
+#midiTrace .row {
+  margin-top: 6px;
+}
+#midiPanel input,
+#eventEditor input {
+  width: 70px;
+}
+#messages small {
+  color: #b0b9c9;
+  margin-left: 6px;
+}
+#eventLog button {
+  color: var(--accent);
+}
+#midiStatus {
+  overflow-wrap: anywhere;
+}
+#monitor,
+#messages {
+  max-height: 145px;
+  overflow-y: auto;
+}
+#musical .subtle {
+  flex: 1 1 220px;
+}
+@media (max-width: 600px) {
+  #midiPanel .spacer,
+  #midiTrace .spacer {
+    display: none;
+  }
+  #midiPanel .bar {
+    padding: 10px;
+    height: auto;
+  }
+  #midiPanel select {
+    max-width: 176px;
+  }
+}
