@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ensemble · miniMIDI</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #123335;
+        background: #f3f2ea;
+        font:
+          15px/1.45 system-ui,
+          sans-serif;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #deck,
+      .view {
+        max-width: 1180px;
+        width: 95%;
+        margin: 16px auto;
+      }
+      #deck .top,
+      #deck .row,
+      #deck nav,
+      #home .row,
+      #home .launch {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      #deck .top,
+      #home .row {
+        justify-content: space-between;
+      }
+      #deck .brand {
+        font-weight: 750;
+        letter-spacing: -0.8px;
+        font-size: 21px;
+        color: #123335;
+        text-decoration: none;
+      }
+      #deck .brand span {
+        color: #607875;
+        font-weight: 450;
+      }
+      #deck button,
+      #home button,
+      #deck select,
+      #deck nav a,
+      #home a {
+        font: 650 14px system-ui;
+        color: #123335;
+        background: white;
+        padding: 10px 15px;
+        border: 1px solid #12333525;
+        border-radius: 12px;
+        cursor: pointer;
+        text-decoration: none;
+        max-width: 100%;
+      }
+      #deck #plug,
+      #home #goShow {
+        color: white;
+        background: #123335;
+      }
+      #deck #panic {
+        color: #aa3e22;
+        background: #ffe4d5;
+      }
+      #deck nav {
+        margin: 16px 0 0;
+        gap: 5px;
+        border-bottom: 1px solid #12333526;
+        padding-bottom: 12px;
+      }
+      #deck nav a {
+        background: transparent;
+        border-color: transparent;
+      }
+      #deck nav a[aria-current],
+      #deck nav a:hover,
+      #home a:hover {
+        background: #c9fa79;
+      }
+      #deck button:disabled,
+      #home button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      #deck small,
+      #home small {
+        font:
+          600 12px/1.4 ui-monospace,
+          monospace;
+        letter-spacing: 0.3px;
+      }
+      #deck .strip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: 13px;
+        margin: 12px 0;
+      }
+      #deck .chip {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+      }
+      #deck meter {
+        width: 76px;
+        height: 12px;
+      }
+      #deck #notice {
+        position: fixed;
+        bottom: 15px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #123335;
+        color: white;
+        border: 1px solid #ffffff44;
+        box-shadow: 0 6px 26px #162b3533;
+        border-radius: 12px;
+        padding: 12px 20px;
+        max-width: 95vw;
+        z-index: 99;
+      }
+      #deck #monitor {
+        padding: 10px;
+        background: #dfe9df;
+        border-radius: 15px;
+      }
+      #home .hero {
+        position: relative;
+        overflow: hidden;
+        background: #123335;
+        color: white;
+        padding: clamp(20px, 4vw, 48px);
+        border-radius: 24px;
+        isolation: isolate;
+      }
+      #home .hero small {
+        color: #c9fa79;
+      }
+      #home h1 {
+        font-size: clamp(40px, 7vw, 76px);
+        letter-spacing: -0.06em;
+        line-height: 1;
+        margin: 18px 0;
+      }
+      #home .hero p {
+        max-width: 465px;
+        color: #d9ede7;
+        font-size: 16px;
+      }
+      #home .launch {
+        margin-top: 24px;
+      }
+      #home #goShow {
+        background: #c9fa79;
+        color: #123335;
+        padding: 14px 22px;
+        font-size: 16px;
+      }
+      #home #rings {
+        position: absolute;
+        inset: 0 0 0 auto;
+        width: 48%;
+        height: 100%;
+        z-index: -1;
+      }
+      #home #rings path {
+        fill: none;
+        stroke-width: 2;
+      }
+      #home .tiles {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin: 14px 0;
+      }
+      #home .tiles a {
+        padding: 20px;
+        display: grid;
+        gap: 8px;
+        border-radius: 18px;
+        font: 14px/1.4 system-ui;
+      }
+      #home .tiles b {
+        font-size: 20px;
+        letter-spacing: -0.6px;
+      }
+      #home .tiles small {
+        color: #526a69;
+      }
+      #home .tiles a:first-child {
+        background: #e8e1ff;
+      }
+      #home .tiles a:nth-child(2) {
+        background: #ffe0c4;
+      }
+      #home .tiles a:nth-child(3) {
+        background: #caeee8;
+      }
+      #home .tiles a:nth-child(4) {
+        background: #e1f3bb;
+      }
+      #home .tiles a:hover {
+        outline: 2px solid #123335;
+      }
+      #home .extra {
+        border-radius: 18px;
+        background: white;
+        padding: 16px 20px;
+        margin: 12px 0;
+      }
+      #home .extra p {
+        margin: 5px 0;
+      }
+      #home .extra a {
+        padding: 6px 9px;
+      }
+      #home .extra button[aria-pressed="true"] {
+        background: #c9fa79;
+      }
+      #home #songState {
+        font: 600 14px monospace;
+      }
+      @media (max-width: 850px) {
+        #home .tiles {
+          grid-template-columns: 1fr 1fr;
+        }
+        #home #rings {
+          opacity: 0.24;
+        }
+        #deck nav a,
+        #deck button,
+        #deck select {
+          padding: 9px 10px;
+        }
+        #deck .brand {
+          width: 100%;
+        }
+      }
+      @media (max-width: 480px) {
+        #home .tiles a {
+          padding: 12px;
+        }
+        #deck nav a,
+        #deck button {
+          font-size: 13px;
+          padding: 9px 7px;
+        }
+        #home .tiles b {
+          font-size: 17px;
+        }
+        #deck meter {
+          width: 50px;
+        }
+        #deck .strip {
+          gap: 4px;
+        }
+        #deck small {
+          font-size: 11px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header id="deck">
+      <div class="top">
+        <a class="brand" href="#home">∿ miniMIDI <span> /  Ensemble</span></a>
+        <div class="row">
+          <button id="plug">Connect Pico</button><button id="listen">Listen</button
+          ><button id="panic" disabled>Stop all</button>
+        </div>
+      </div>
+      <div class="strip">
+        <span id="linkState" role="status">Open in Chrome or Edge · USB device</span>
+        <div class="row">
+          <small class="chip">USB <meter id="m0" max="100"></meter><span id="u0">–</span></small>
+          <small class="chip">DSP <meter id="m1" max="100"></meter><span id="u1">–</span></small>
+          <small id="xruns">48 kHz · Fixed16</small>
+        </div>
+      </div>
+      <div class="row" id="monitor" hidden>
+        <select id="capture" aria-label="Pico stereo input"></select>
+        →
+        <select id="speaker" aria-label="Headphones or speakers"></select>
+        <meter id="signal" max="1"></meter><small id="audible"></small>
+      </div>
+      <nav aria-label="Instrument pages">
+        <a href="#home">Live set</a><a href="#synth">DSP-VM</a><a href="#sequencer">Sequencer</a
+        ><a href="#patchbay">Patchbay</a><a href="#lua">Lua</a>
+        <a href="APC.HTM" target="_blank" rel="noopener">APC ↗</a>
+      </nav>
+      <div id="notice" role="status" hidden></div>
+    </header>
+    <div id="home" class="view">
+      <section class="hero">
+        <svg id="rings" viewBox="0 0 500 310" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+        <small>LIVE SET   /   01    •   ON THE PICO</small>
+        <h1>First Light</h1>
+        <p>
+          Eight tracks, two FM synths and a four-piece kit. Let Lua sweep the bells, then steer the band
+          from here.
+        </p>
+        <div class="launch">
+          <button id="goShow" disabled>▶ Play First Light</button
+          ><span id="songState">Connect Pico → Listen → Play</span>
+        </div>
+      </section>
+      <div class="extra row">
+        <div>
+          <b>Take it somewhere</b>
+          <p>Changes land on the next bar.</p>
+        </div>
+        <div class="launch">
+          <button data-scene="0">A · Dawn</button><button data-scene="1">B · Lift</button
+          ><button data-scene="2">Fill</button><button id="newTake">Clear meters</button>
+        </div>
+      </div>
+      <div class="tiles">
+        <a href="#synth"
+          ><small>01   /   SOUND</small><b>DSP-VM ↗</b>Play a chord. Edit the assembly and load all voices
+          into the Pico.</a
+        >
+        <a href="#sequencer"
+          ><small>02   /   TIME</small><b>Sequencer ↗</b>Draw a rhythm, overdub a reply and bring in a
+          second scene.</a
+        >
+        <a href="#patchbay"
+          ><small>03   /   FLOW</small><b>Patchbay ↗</b>Rewire a part, split the stereo return or turn one
+          note into three.</a
+        >
+        <a href="#lua"
+          ><small>04   /   CODE</small><b>Lua ↗</b>Run Tide, change its melody or improvise in the live
+          console.</a
+        >
+      </div>
+      <section class="extra">
+        <b>One cable · two MIDI pairs · stereo both ways</b>
+        <p>
+          Connect to miniMIDI Duet. Use Listen with separate headphones or monitor the stereo input in your
+          DAW. To send notes to another instrument, patch a row to USB A or B. Disable MIDI thru to prevent
+          loops.
+        </p>
+        <p>
+          The Pico keeps sequencing when you disconnect this editor. Closing the editor ends browser
+          monitoring and the serial Lua session. Changes live in RAM until reset. Playing First Light
+          replaces the current sequence and routes.
+        </p>
+        <p id="timing"></p>
+        <div class="launch">
+          <a href="KNOBS.PDF" target="_blank">APC knob guide ↗</a
+          ><a href="BAND.TXT" target="_blank">Factory rack ↗</a><a href="SHOW.LUA" download>Tide ↓</a>
+        </div>
+      </section>
+    </div>
+    <script src="BUILD.JS"></script>
+    <script>
+      /*CONTROL*/
+    </script>
+    <!--EDITORS-->
+    <script>
+      Ensemble.openPage();
+    </script>
+  </body>
+</html>

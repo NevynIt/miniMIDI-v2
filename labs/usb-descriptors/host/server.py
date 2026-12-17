@@ -18,6 +18,28 @@ from studio import AUDIO, PCM, midi, route, voice
 
 FILES = {
     "/": "web/index.html",
+    "/ensemble-pico.uf2": "artifacts/miniMIDI-ensemble-pico.uf2",
+    "/ensemble-pico2.uf2": "artifacts/miniMIDI-ensemble-pico2.uf2",
+    "/First-Light.html": "artifacts/First-Light.html",
+    "/first-light.mp3": "artifacts/first-light.mp3",
+    "/ensemble/": "build/ensemble/START.HTM",
+    **{
+        "/ensemble/" + name: "build/ensemble/" + name
+        for name in (
+            "START.HTM",
+            "SYNTH.HTM",
+            "SEQ.HTM",
+            "LUA.HTM",
+            "PATCH.HTM",
+            "BUILD.JS",
+            "APC.HTM",
+            "KNOBS.PDF",
+            "SHOW.LUA",
+            "BAND.TXT",
+            "HARMONY.DSP",
+            "NOTICE.TXT",
+        )
+    },
     "/apc.html": "artifacts/apc.html",
     "/app.js": "web/app.js",
     "/studio.js": "web/studio.js",

@@ -5,6 +5,10 @@
 #include "engine.hpp"
 #include "pico/stdlib.h"
 #include "tusb.h"
+#ifdef MM_ENSEMBLE
+#include "band.hpp"
+#include "lua/pico/stack.hpp"
+#endif
 
 namespace duet {
 namespace {
@@ -20,7 +24,7 @@ mm::Ring<Message, 64> pending;
 // temporarily hands TinyUSB to alarm 2. Neither Lua nor its bindings call
 // TinyUSB in this region. A disconnect is handled after returning to main.
 volatile bool leased;
-void pump() {
+void __not_in_flash_func(pump)() {
     timer_hw->intr = 4;
     if (!leased)
         return;
@@ -28,15 +32,17 @@ void pump() {
         tud_task_ext(0, true);
     timer_hw->alarm[2] = timer_hw->timerawl + 125;
 }
+void acquire() {
+    leased = true;
+    timer_hw->alarm[2] = timer_hw->timerawl + 125;
+}
+void release() {
+    leased = false;
+    timer_hw->armed = 4;
+}
 struct Lease {
-    Lease() {
-        leased = true;
-        timer_hw->alarm[2] = timer_hw->timerawl + 125;
-    }
-    ~Lease() {
-        leased = false;
-        timer_hw->armed = 4;
-    }
+    Lease() { acquire(); }
+    ~Lease() { release(); }
 };
 void notify(int port, int status, int a, int b) {
     Message m{port, status, a, b};
@@ -50,14 +56,34 @@ void notify(int port, int status, int a, int b) {
 } // namespace
 void init() {
     hardware_alarm_claim(2);
-    irq_set_exclusive_handler(TIMER_IRQ_2, pump);
+    irq_set_exclusive_handler(TIMER_ALARM_IRQ_NUM(timer_hw, 2), pump);
     hw_set_bits(&timer_hw->inte, 4u);
-    irq_set_enabled(TIMER_IRQ_2, true);
+    irq_set_enabled(TIMER_ALARM_IRQ_NUM(timer_hw, 2), true);
     station.synth.notify = notify;
     station.synth.memory.capacity = 64 * 1024;
     station.limits.slice = 96;
     station.limits.perState = 36 * 1024;
 }
+#ifdef MM_ENSEMBLE
+UsbWindow::UsbWindow() : owner(!leased) {
+    if (owner)
+        acquire();
+}
+UsbWindow::~UsbWindow() {
+    if (owner)
+        release();
+}
+void workspace(void* base) {
+    station.workspace = static_cast<unsigned char*>(base);
+    station.synth.memory.stack = 24 * 1024;
+    memset(base, 0xa5, 24 * 1024);
+}
+bool upload(unsigned slot, const uint8_t* bytes, unsigned size) {
+    close();
+    Lease l;
+    return mm::onStack(station, [&]() { return band::load(bytes, size, slot); });
+}
+#endif
 void line(const char* text) {
     Lease l;
     station.line(0, text);

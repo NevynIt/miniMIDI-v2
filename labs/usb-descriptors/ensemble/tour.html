@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>First Light · miniMIDI Ensemble</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0 auto;
+        padding: 24px 18px 48px;
+        max-width: 980px;
+        background: #f3f2ea;
+        color: #113437;
+        font:
+          16px/1.45 system-ui,
+          sans-serif;
+      }
+      header,
+      .strip,
+      nav {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      header {
+        margin-bottom: 20px;
+        font-size: 21px;
+        font-weight: 750;
+        letter-spacing: -0.7px;
+      }
+      small,
+      .mono {
+        font:
+          600 12px/1.4 ui-monospace,
+          monospace;
+        letter-spacing: 0.03em;
+      }
+      main {
+        padding: clamp(20px, 4vw, 36px);
+        background: #113437;
+        color: #f6faf1;
+        border-radius: 26px;
+      }
+      main small {
+        color: #c9fa79;
+      }
+      h1 {
+        font-size: clamp(43px, 8vw, 82px);
+        letter-spacing: -0.065em;
+        margin: 8px 0 18px;
+        line-height: 1.04;
+      }
+      button {
+        color: inherit;
+        font-weight: 680;
+        cursor: pointer;
+        background: white;
+        font-size: 15px;
+        border-radius: 14px;
+        padding: 12px 16px;
+        border: 0;
+      }
+      button:hover {
+        box-shadow: 0 0 0 2px #87aa54;
+      }
+      button:focus-visible {
+        outline: 3px solid #e59656;
+      }
+      #play,
+      button[aria-pressed="true"] {
+        background: #c9fa79;
+        color: #113437;
+      }
+      #play {
+        min-width: 132px;
+        font-size: 18px;
+        padding: 17px;
+      }
+      #scrub {
+        display: block;
+        width: 100%;
+        height: 100px;
+        margin: 12px 0 14px;
+        cursor: pointer;
+        position: relative;
+      }
+      #scrub input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        cursor: pointer;
+        opacity: 0;
+      }
+      #scrub:focus-within {
+        outline: 2px solid #c9fa79;
+      }
+      svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      #scene {
+        color: #ffceab;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin: 12px 0 8px;
+      }
+      .stats article {
+        padding: 18px;
+        border-radius: 18px;
+        background: white;
+      }
+      article b {
+        display: block;
+        font-size: clamp(24px, 4.7vw, 41px);
+        letter-spacing: -0.05em;
+        line-height: 1.3;
+      }
+      .track {
+        margin: 8px 0;
+        height: 8px;
+        background: #edeee5;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .track i {
+        display: block;
+        width: 0;
+        height: 100%;
+        background: #428586;
+        transition: width 0.12s;
+      }
+      #bar1 {
+        background: #a488cd;
+      }
+      #bar2 {
+        background: #faac73;
+      }
+      footer {
+        font-size: 13px;
+        color: #405d5f;
+        margin-bottom: 26px;
+      }
+      nav {
+        justify-content: flex-start;
+        gap: 8px;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin-top: 12px;
+        border: 1px solid #d1d9cb;
+        border-radius: 18px;
+      }
+      img[hidden] {
+        display: none;
+      }
+      p {
+        margin: 8px 0;
+      }
+      h2 {
+        font-size: 24px;
+        letter-spacing: -0.035em;
+        margin: 0 0 12px;
+      }
+      @media (max-width: 620px) {
+        .stats {
+          grid-template-columns: 1fr 1fr;
+        }
+        .stats article:nth-child(3) {
+          grid-column: span 2;
+        }
+        .stats article {
+          padding: 13px;
+        }
+        nav button {
+          font-size: 14px;
+          padding: 10px 12px;
+        }
+        #play {
+          padding: 13px;
+          font-size: 16px;
+        }
+        header {
+          font-size: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>∿ miniMIDI / Ensemble <small>BENCH RECORDING · RP2040 / 125 MHz</small></header>
+    <main>
+      <small>STEREO USB CAPTURE · 112 BPM · FIXED16</small>
+      <div class="strip">
+        <h1>First Light</h1>
+        <button id="play">▶ Listen</button>
+      </div>
+      <p>Eight tracks. Five FM voices. Four drums. Lua sweeps the bells while the Pico plays.</p>
+      <label id="scrub">
+        <svg
+          viewBox="0 0 900 100"
+          preserveAspectRatio="none"
+          role="img"
+          aria-label="Recorded waveform"
+        ></svg>
+        <input type="range" min="0" max="16" step=".01" value="0" aria-label="Seek in recording" />
+      </label>
+      <div class="strip mono"><span id="scene">A / Dawn</span><span id="clock">0.0 / 16.0 s</span></div>
+      <audio id="take" preload="auto" src="data:audio/mpeg;base64,@audio@"></audio>
+    </main>
+    <div class="stats">
+      <article>
+        <small>CORE 0 / USB + CONTROL</small><b id="cpu0"></b>
+        <div class="track"><i id="bar0"></i></div>
+        <span id="avg0"></span>
+      </article>
+      <article>
+        <small>CORE 1 / AUDIO</small><b id="cpu1"></b>
+        <div class="track"><i id="bar1"></i></div>
+        <span id="avg1"></span>
+      </article>
+      <article>
+        <small>SLOWEST AUDIO BLOCK</small><b id="worst"></b>
+        <div class="track"><i id="bar2"></i></div>
+        <span>1,333 µs budget · 0 misses</span>
+      </article>
+    </div>
+    <footer>
+      Recorded from the original Pico with stereo audio flowing both ways. Drag the waveform to see measured
+      load at quarter-second intervals. Averages cover 15 seconds.
+    </footer>
+    <h2>Inside the Pico drive</h2>
+    <nav aria-label="Editor screenshots">
+      <button>DSP-VM</button><button>Sequencer</button><button>Patchbay</button><button>Lua</button>
+    </nav>
+    <p id="caption"></p>
+    <img alt="The three-voice Ice bells patch installed on the Pico" src="data:image/png;base64,@synth@" />
+    <img hidden alt="A step edit on the running Pico sequencer" src="data:image/png;base64,@sequencer@" />
+    <img hidden alt="The edited MIDI and audio connections" src="data:image/png;base64,@patchbay@" />
+    <img hidden alt="Tide running on the Pico" src="data:image/png;base64,@lua@" />
+    <script>
+      const take = /*DATA*/ null,
+        $ = (id) => document.getElementById(id),
+        player = $("take"),
+        slider = document.querySelector("input"),
+        svg = document.querySelector("svg");
+      const bars = take.bars.map((v, i) => {
+        const r = document.createElementNS(svg.namespaceURI, "rect"),
+          h = Math.max(2, v * 98);
+        r.setAttribute("x", 5 * i);
+        r.setAttribute("y", 50 - h / 2);
+        r.setAttribute("height", h);
+        r.setAttribute("width", 3);
+        r.setAttribute("rx", 1.5);
+        svg.append(r);
+        return r;
+      });
+      $("play").onclick = () => (player.paused ? player.play() : player.pause());
+      slider.oninput = () => {
+        player.currentTime = +slider.value;
+        update();
+      };
+      for (let i = 0; i < 2; i++) $("avg" + i).textContent = take.avg[i].toFixed(1) + "% average";
+      $("worst").textContent = take.worst.toLocaleString("en-US") + " µs";
+      $("bar2").style.width = take.worst / 13.333 + "%";
+      function update() {
+        const t = player.currentTime;
+        const row = take.points.find((x) => x[0] >= t) || take.points.at(-1);
+        const showing = t >= take.start && t <= take.points.at(-1)[0];
+        const cpu = showing ? row.slice(1, 3) : take.avg;
+        for (let i = 0; i < 2; i++) {
+          $("cpu" + i).textContent = cpu[i].toFixed(1) + "%";
+          $("bar" + i).style.width = cpu[i] + "%";
+        }
+        $("scene").textContent =
+          (["A / Dawn", "B / Lift", "Fill"][row[3]] || "Tail") + " · " + (row[4] === 1 ? "Echo" : "Reverb");
+        slider.value = t;
+        $("clock").textContent = t.toFixed(1) + " / 16.0 s";
+        $("play").textContent = player.ended ? "↻ Again" : player.paused ? "▶ Listen" : "Ⅱ Pause";
+        bars.forEach((b, i) => b.setAttribute("fill", i / 180 < t / 16 ? "#c9fa79" : "#75adab"));
+      }
+      for (const name of ["play", "pause", "timeupdate", "ended", "seeked"])
+        player.addEventListener(name, update);
+      update();
+      const shots = [...document.querySelectorAll("img")],
+        tabs = [...document.querySelectorAll("nav button")];
+      const captions = [
+        "Ice bells loaded into Reed. Holding A, D and G uses all three voices.",
+        "A kick lands on step three. The new note is stored in the score on the Pico.",
+        "Echo answers sends the synths left and their wet return right.",
+        "The Pico runs Tide and reports its Lua heap as the score plays.",
+      ];
+      tabs.forEach(
+        (tab, i) =>
+          (tab.onclick = () => {
+            tabs.forEach((b, j) => {
+              b.setAttribute("aria-pressed", j === i);
+              shots[j].hidden = j !== i;
+            });
+            $("caption").textContent = captions[i];
+          }),
+      );
+      tabs[0].click();
+    </script>
+  </body>
+</html>

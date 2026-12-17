@@ -6,7 +6,23 @@ set(CMAKE_CXX_STANDARD 20)
 pico_sdk_init()
 add_executable(mm_usb device.cpp)
 include(../pico-drive/drive.cmake)
-if(MM_DUET)
+if(MM_ENSEMBLE)
+    set(band "${CMAKE_CURRENT_SOURCE_DIR}/../ensemble")
+    set(generated "${CMAKE_CURRENT_SOURCE_DIR}/../build/ensemble")
+    pico_demo_drive(mm_usb ENSEMBLE "${generated}/START.HTM"
+        "${band}/pages/BUILD.JS" "${band}/pages/SHOW.LUA"
+        "${generated}/SYNTH.HTM" "${generated}/SEQ.HTM" "${generated}/PATCH.HTM" "${generated}/LUA.HTM"
+        "${generated}/APC.HTM" "${generated}/KNOBS.PDF" "${generated}/BAND.TXT"
+        "${generated}/HARMONY.DSP" ../engine/duet/lua/examples/duet.lua "${generated}/NOTICE.TXT")
+    add_subdirectory("${band}/sequencer" seq-core)
+    target_sources(mm_usb PRIVATE "${band}/patchbay/src/engine.cpp"
+        "${band}/sequencer/examples/grooves.cpp" "${band}/band.cpp")
+    target_include_directories(mm_usb PRIVATE "${band}" "${generated}"
+        "${band}/patchbay/include" "${band}/sequencer/examples")
+    target_compile_definitions(mm_usb PRIVATE MM_ENSEMBLE=1)
+    target_link_libraries(mm_usb mini_sequencer)
+    target_compile_options(mm_usb PRIVATE -fstack-usage)
+elseif(MM_DUET)
     pico_demo_drive(mm_usb DUET ../engine/duet/start.html ../build/APC.HTM ../build/RACK.TXT ../engine/duet/lua/examples/duet.lua)
 else()
     pico_demo_drive(mm_usb MINIMIDI ../demo/start.html ../demo/README.TXT)
