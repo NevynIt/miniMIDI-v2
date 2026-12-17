@@ -18,6 +18,7 @@ from studio import AUDIO, PCM, midi, route, voice
 
 FILES = {
     "/": "web/index.html",
+    "/apc.html": "artifacts/apc.html",
     "/app.js": "web/app.js",
     "/studio.js": "web/studio.js",
     "/style.css": "web/style.css",

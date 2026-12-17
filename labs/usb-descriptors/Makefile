@@ -87,3 +87,55 @@ build/studio-test: tests/studio.cpp src/studio.hpp build/keys.hpp $(DSP_OBJECTS)
 .PHONY: kit
 kit:
 	python3 host/kit.py
+
+.PHONY: duet
+duet: build/profile duet-pack
+	python3 host/export.py artifacts/duet.json
+	cp engine/duet/duet.rack build/RACK.TXT
+	cp artifacts/apc.html build/APC.HTM
+	cmake -G Ninja -S firmware -B build/duet -DCMAKE_BUILD_TYPE=Release -DMM_ENGINE="$(abspath engine/duet)" -DMM_DUET=ON
+	cmake --build build/duet --parallel 6
+	arm-none-eabi-size build/duet/mm_usb.elf
+
+.PHONY: duet-pack
+duet-pack: | build
+	cmake -G Ninja -S engine/duet/vm -B build/duet-pack -DCMAKE_BUILD_TYPE=Release -DDSP_ARITHMETIC=FIXED -DDSP_PRECISION=16
+	cmake --build build/duet-pack --target cli
+	build/duet-pack/cli pack engine/duet/duet.rack build/duet.dvr
+	python3 -c 'from pathlib import Path; print(",".join(map(str,Path("build/duet.dvr").read_bytes())))' >build/duet.inc
+
+.PHONY: duet-kit
+duet-kit: duet midi-host
+	cp build/duet/mm_usb.uf2 artifacts/miniMIDI-duet.uf2
+	python3 host/duet_kit.py
+
+.PHONY: midi-host
+midi-host: duet-pack
+	@set -e; for board in pico pico2; do \
+	  cmake -G Ninja -S usb-host -B build/host-$$board -DPICO_BOARD=$$board -DCMAKE_BUILD_TYPE=Release; \
+	  cmake --build build/host-$$board --parallel 6; \
+	  cp build/host-$$board/midi_host.uf2 artifacts/miniMIDI-host-$$board.uf2; \
+	done
+
+.PHONY: test-host
+test-host: test-host-audio | build
+	$(CXX) -std=c++20 -Wall -Wextra -pedantic usb-host/test.cpp -o build/test-host
+	build/test-host
+	$(CXX) -std=c++20 -Wall -Wextra -pedantic usb-host/test_apc.cpp -o build/test-apc
+	build/test-apc
+
+.PHONY: test-host-audio
+test-host-audio: duet-pack
+	cmake -G Ninja -S engine/duet/vm -B build/host-vm -DCMAKE_BUILD_TYPE=Release -DDSP_CORE_ONLY=ON -DDSP_ARITHMETIC=FIXED -DDSP_PRECISION=16 -DCMAKE_CXX_FLAGS=-DMM_DUET=1
+	cmake --build build/host-vm --parallel 6
+	mkdir -p build/host-test
+	printf '#define MM_CHANNELS 2\n#define MM_MIDI_PORTS 2\n' >build/host-test/profile.h
+	$(CXX) -std=c++20 -O2 -Wall -Wextra -Ibuild/host-test -Ibuild/host-vm -Ibuild -Isrc -Iengine/duet/vm/include \
+	  -DMM_DUET=1 -DDSP_CORE_ONLY=1 -DDSP_FIXED=1 -DDSP_NATIVE_CHAIN=1 -DDSP_PHASE_BITS=32 -DDSP_PRECISION=16 \
+	  usb-host/test_audio.cpp engine/duet/engine.cpp build/host-vm/libdsp.a -o build/test-audio
+	build/test-audio
+
+.PHONY: apc-preview
+apc-preview: | build
+	$(EMXX) -std=c++20 -Oz usb-host/preview.cpp --no-entry -sEXPORTED_FUNCTIONS=_edit -sSINGLE_FILE=1 -sENVIRONMENT=web -sWASM_ASYNC_COMPILATION=0 -o build/apc.js
+	python3 -c 'from pathlib import Path as P; P("artifacts/apc.html").write_text(P("usb-host/preview.html").read_text().replace("/*WASM*/",P("build/apc.js").read_text()))'

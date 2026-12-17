@@ -1,5 +1,9 @@
 # miniMIDI · USB device lab
 
+[**Duet**](DUET.md) · [Flash the combined synth + Lua demo](artifacts/miniMIDI-duet.uf2) · [Hear the board](artifacts/duet.wav) · [Download sources](artifacts/miniMIDI-duet.zip)
+
+[APC knob guide](artifacts/APC-keys.pdf) · [APC patchbay offline + live](artifacts/apc.html) · [**Standalone USB synth + headset**](USB-HOST.md) · [Pico host](artifacts/miniMIDI-host-pico.uf2) · [Pico 2 host](artifacts/miniMIDI-host-pico2.uf2) · [Startup cue](artifacts/host-startup.wav)
+
 A standalone RP2040 USB device, Linux test tools and an offline-capable profile editor. One multichannel device carries two stereo pairs in each direction. Choose **1–6 bidirectional MIDI ports** independently of audio. The default stays at four.
 
 [Download the DSP-VM kit](artifacts/dsp-vm-pico.zip) · [Plug in an engine](HANDOFF.md) · [Six-port studio UF2](artifacts/miniMIDI-rp2040-six.uf2) · [Six-port profile](artifacts/six.json)

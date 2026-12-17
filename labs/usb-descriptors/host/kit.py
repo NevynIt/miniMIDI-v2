@@ -6,6 +6,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = [
+    "apc.html",
     "NOTICES.txt",
     "duo.json",
     "six.json",
@@ -63,6 +64,7 @@ def bundle():
             if (
                 p.is_file()
                 and not p.is_symlink()
+                and "engine/duet" not in p.as_posix()
                 and (
                     p.suffix
                     in {

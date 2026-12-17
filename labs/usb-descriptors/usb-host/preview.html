@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>
+    miniMIDI · APC patchbay
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f3f2ea;
+      color: #143735;
+      font:
+        16px/1.45 system-ui,
+        sans-serif;
+    }
+    main {
+      width: min(920px, 95vw);
+      margin: 4vh auto;
+    }
+    header,
+    section,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    b {
+      font-size: 21px;
+      letter-spacing: -0.7px;
+    }
+    small,
+    output {
+      font:
+        600 13px ui-monospace,
+        monospace;
+    }
+    h1 {
+      font-size: clamp(34px, 6vw, 57px);
+      letter-spacing: -0.055em;
+      line-height: 1.04;
+      margin: 32px 0 10px;
+    }
+    p {
+      margin: 0 0 22px;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      background: #fff;
+      color: inherit;
+      padding: 9px 13px;
+      border-radius: 10px;
+      font: inherit;
+      font-weight: 650;
+    }
+    button:hover:enabled {
+      filter: brightness(1.14);
+    }
+    button:disabled {
+      cursor: default;
+    }
+    article {
+      padding: clamp(9px, 2.4vw, 25px);
+      background: #112e30;
+      border-radius: 24px;
+      color: white;
+    }
+    #pads {
+      display: grid;
+      grid-template-columns: 1.55fr repeat(8, 1fr);
+      align-items: center;
+      gap: clamp(3px, 0.8vw, 9px);
+      margin: 14px 0 20px;
+    }
+    #pads > * {
+      min-width: 0;
+      text-align: center;
+      font-size: clamp(9px, 1.5vw, 14px);
+    }
+    #pads button {
+      padding: 0;
+      aspect-ratio: 1.65;
+      border-radius: 7px;
+      background: #1f4041;
+      border: 1px solid #ffffff0f;
+    }
+    #pads button.src {
+      background: none;
+      text-align: left;
+      border: none;
+      color: white;
+      aspect-ratio: auto;
+    }
+    #pads button.src:disabled {
+      opacity: 0.45;
+    }
+    #pads button[data-v="1"],
+    #pads button[data-v="2"] {
+      background: #557171;
+    }
+    #pads button[data-v="21"] {
+      background: #bdff81;
+      box-shadow: 0 0 14px #a5fa5926;
+    }
+    #pads button[data-v="9"] {
+      background: #ffb653;
+    }
+    #pads button[data-v="5"] {
+      background: #ff7468;
+    }
+    #pads button[data-v="2"] {
+      background: #846560;
+    }
+    #shift {
+      background: #315052;
+      font-size: 14px;
+    }
+    #shift[aria-pressed="true"] {
+      background: #cfbaff;
+      color: #143735;
+    }
+    output {
+      color: #c9fa79;
+      font-size: 14px;
+    }
+    section {
+      margin: 18px 0;
+      justify-content: start;
+    }
+    label {
+      padding: 7px 10px;
+      background: white;
+      border-radius: 10px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    input {
+      accent-color: #176355;
+    }
+    .legend {
+      font-size: 13px;
+      color: #c5d8d6;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .legend span:before {
+      content: "● ";
+      color: var(--c);
+    }
+    @media (max-width: 600px) {
+      #pads button {
+        aspect-ratio: 0.86;
+        border-radius: 4px;
+      }
+      #pads {
+        grid-template-columns: 2fr repeat(8, 1fr);
+      }
+      section {
+        gap: 5px;
+      }
+      label {
+        font-size: 12px;
+      }
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+    #knobs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    #knobs > div {
+      text-align: center;
+      padding: 11px 0;
+      border-radius: 14px;
+      background: #ded6fa;
+    }
+    #knobs > div:nth-child(n + 5) {
+      background: #ffd9bc;
+    }
+    #knobs > div:nth-child(4n) {
+      background: #c9f49c;
+    }
+    #knobs div div {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 6px 0;
+    }
+    #knobs button {
+      padding: 4px 9px;
+      background: #ffffffa8;
+    }
+    #knobs i {
+      display: block;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #163738;
+      transform: rotate(var(--angle));
+      box-shadow: inset 0 0 0 3px #385352;
+    }
+    #knobs i:after {
+      content: "";
+      display: block;
+      width: 3px;
+      height: 12px;
+      background: white;
+      margin: auto;
+      position: relative;
+      top: 3px;
+    }
+    #link,
+    #go {
+      background: #163738;
+      color: white;
+    }
+    #ports {
+      display: grid;
+      gap: 6px;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      margin: 12px 0;
+    }
+    select {
+      display: block;
+      width: 100%;
+      margin-top: 5px;
+      padding: 7px;
+    }
+    #message {
+      font-size: 14px;
+      margin: 10px 0;
+    }
+    @media (max-width: 620px) {
+      #knobs {
+        gap: 3px;
+      }
+      #knobs small {
+        font-size: 10px;
+      }
+      #knobs button {
+        padding: 2px 4px;
+      }
+      #knobs i {
+        width: 24px;
+        height: 24px;
+      }
+      #knobs i:after {
+        height: 7px;
+      }
+      #knobs div div {
+        gap: 2px;
+      }
+      #knobs strong {
+        font-size: 12px;
+      }
+      #knobs > div {
+        min-width: 0;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <b>∿ miniMIDI</b><small>APC KEY 25 MK2 / <span id="mode">OFFLINE SIMULATOR</span></small
+      ><button id="link">Set up live MIDI</button>
+    </header>
+    <h1>Patch your keys.</h1>
+    <p>Tap a pad to connect a source to a destination. Tap a row name to trace a note.</p>
+    <p id="message" role="status">Simulated devices · no MIDI or audio leaves this page.</p>
+    <div id="setup" hidden>
+      <p>
+        Connect the Pico in Duet device mode and the APC to your computer. Choose the Duet ports in order.
+        Use the APC’s first input for keys and its second for pads and knobs. Only assign the APC panel
+        output to LEDs. Avoid MIDI thru loops.
+      </p>
+      <div id="ports"></div>
+      <button id="go">Start live MIDI</button>
+    </div>
+    <div id="knobs"></div>
+    <article>
+      <div class="row">
+        <small>5 × 8 &nbsp; / &nbsp; ROUTES</small
+        ><button id="shift" aria-pressed="false">Shift · rows 2–6</button>
+      </div>
+      <div id="pads"></div>
+      <div class="legend">
+        <span style="--c: #bdff81">Connected</span><span style="--c: #ffb653">Waiting</span
+        ><span style="--c: #ff7468">Muted</span><span style="--c: #839999">Available</span>
+      </div>
+      <hr style="border: 0; border-top: 1px solid #ffffff26; margin: 18px 0" />
+      <output id="result">Try APC Keys → Reed to layer both synths.</output>
+    </article>
+    <section id="devices"><small>PLUG IN</small></section>
+    <p>
+      Green routes are on. Hold Shift on the APC for row six. Turn FX Type to select Dry, Echo, Reverb or
+      Drive. FX Send adds the synth to the effect.
+    </p>
+    <small>LIVE MIDI REQUIRES THE DUET DEVICE UF2 · HOST MODE RUNS THE PATCHBAY ON THE PICO</small>
+  </main>
+  <script>
+    /*WASM*/
+  </script>
+  <script>
+    const el = (id) => document.getElementById(id),
+      edit = Module._edit;
+    const src = ["APC Keys", "USB 1", "USB 2", "USB 3", "USB 4", "USB 5"],
+      dst = ["Prism", "Reed", "USB 1", "USB 2", "USB 3", "USB 4", "USB 5", "Mute"];
+    let shifted = false,
+      online = [true, true, true, true, false, false],
+      audio = true;
+    const press = (n) => {
+      edit(1, n, 127);
+      edit(1, n, 0);
+      flush();
+    };
+    function trace(i) {
+      const mask = edit(4, i, 0);
+      const routes = dst.filter((_, k) => mask & (1 << k) && (k > 1 || audio));
+      el("result").textContent = src[i] + " → " + (routes.join(" + ") || "No active destination");
+    }
+    function draw() {
+      edit(2, 0, +audio);
+      leds();
+      const grid = el("pads");
+      grid.replaceChildren();
+      function add(tag, label) {
+        const node = document.createElement(tag);
+        node.textContent = label;
+        grid.append(node);
+        return node;
+      }
+      for (const name of ["", ...dst]) add("span", name);
+      for (let row = 0; row < 5; row++) {
+        const i = row + Number(shifted),
+          key = add("button", src[i]);
+        key.className = "src";
+        key.disabled = !online[i];
+        key.onclick = () => {
+          trace(i);
+          if (live) {
+            const epoch = generation;
+            receive(i, [144, 60, 78]);
+            setTimeout(() => {
+              if (epoch === generation) receive(i, [128, 60, 0]);
+            }, 350);
+          }
+        };
+        for (let col = 0; col < 8; col++) {
+          const n = (4 - row) * 8 + col,
+            v = edit(3, n, 0),
+            b = add("button", "");
+          b.dataset.v = v;
+          b.id = "pad" + n;
+          b.disabled = !v;
+          b.setAttribute("aria-label", src[i] + " to " + dst[col]);
+          b.setAttribute("aria-pressed", [21, 9, 5].includes(v));
+          b.onclick = () => {
+            press(n);
+            draw();
+            trace(i);
+            el("pad" + n).focus();
+          };
+        }
+      }
+    }
+    edit(0, 0, 1);
+    for (let i = 1; i <= 5; i++) {
+      edit(0, i, 1);
+      if (!online[i]) edit(0, i, 0);
+    }
+    for (const [i, name] of ["Headset", ...src.slice(1)].entries()) {
+      const l = document.createElement("label"),
+        c = document.createElement("input");
+      c.type = "checkbox";
+      c.checked = online[i];
+      l.append(c, " " + name);
+      el("devices").append(l);
+      c.onchange = () => {
+        if (i) {
+          online[i] = c.checked;
+          edit(0, i, +c.checked);
+        } else audio = c.checked;
+        draw();
+        trace(0);
+      };
+    }
+    el("shift").onclick = () => {
+      shifted = !shifted;
+      edit(1, 98, shifted ? 127 : 0);
+      el("shift").setAttribute("aria-pressed", shifted);
+      draw();
+    };
+    let access,
+      live = false,
+      outs = [],
+      ins = [],
+      led,
+      lastLED = [],
+      channels = [],
+      generation = 0;
+    const names = [
+      "A · Patch",
+      "A · Depth",
+      "A · Level",
+      "FX · Type",
+      "B · Patch",
+      "B · Depth",
+      "B · Level",
+      "FX · Send",
+    ];
+    const options = [
+      ["Prism", "Mist", "Spark", "Glass"],
+      null,
+      null,
+      ["Dry", "Echo", "Reverb", "Drive"],
+      ["Reed", "Bass", "Flute", "Wire"],
+    ];
+    function paint() {
+      for (let i = 0; i < 8; i++) {
+        const v = edit(7, i, 0),
+          dial = el("k" + i);
+        dial.querySelector("strong").textContent = options[i]?.[v] ?? v;
+        dial.style.setProperty("--angle", (v / (options[i] ? 3 : 127)) * 260 - 130 + "deg");
+      }
+    }
+    for (let i = 0; i < 8; i++) {
+      const dial = document.createElement("div");
+      dial.id = "k" + i;
+      dial.innerHTML =
+        "<small>" +
+        (i + 1) +
+        " · " +
+        names[i] +
+        '</small><div><button aria-label="Decrease ' +
+        names[i] +
+        '">−</button><i></i><button aria-label="Increase ' +
+        names[i] +
+        '">+</button></div><strong></strong>';
+      dial
+        .querySelectorAll("button")
+        .forEach((btn, j) => (btn.onclick = () => receive(6, [176, 48 + i, j ? 1 : 127])));
+      el("knobs").append(dial);
+    }
+    function midi(port, msg) {
+      if (!port || port.state === "disconnected") return;
+      try {
+        port.send(msg);
+      } catch (e) {
+        el("message").textContent = e.message;
+      }
+    }
+    function flush() {
+      for (let j = 0; j < 7; j++) {
+        let packed;
+        while ((packed = edit(6, j, 0))) {
+          if (!live || !outs[j]) continue;
+          const s = packed >> 16,
+            a = (packed >> 8) & 255,
+            b = packed & 255;
+          if (s >> 4 == 9 || (s >> 4 == 11 && a == 64)) channels[j] |= 1 << (s & 15);
+          midi(outs[j], s >> 4 == 12 || s >> 4 == 13 ? [s, a] : [s, a, b]);
+        }
+      }
+    }
+    function leds() {
+      if (!live || !led) return;
+      for (let n = 0; n < 40; n++) {
+        const c = edit(3, n, 0);
+        if (c !== lastLED[n]) midi(led, [150, n, c]);
+        lastLED[n] = c;
+      }
+    }
+    function receive(index, [s, a, b = 0]) {
+      if (s < 128 || s >= 240 || a === undefined) return;
+      edit(5, index, (s << 16) | (a << 8) | b);
+      flush();
+      if (index === 6) {
+        if (s >> 4 === 11) {
+          paint();
+          return;
+        }
+        shifted = !!edit(9, 0, 0);
+        el("shift").setAttribute("aria-pressed", shifted);
+        draw();
+      } else if (s >> 4 === 9 && b) trace(index);
+    }
+    function reset() {
+      generation++;
+      for (const input of ins) if (input) input.onmidimessage = null;
+      outs.forEach((port, j) => {
+        for (let c = 0; c < 16; c++)
+          if (channels[j] & (1 << c)) {
+            midi(port, [176 + c, 64, 0]);
+            midi(port, [176 + c, 120, 0]);
+          }
+      });
+      if (led) for (let n = 0; n < 40; n++) midi(led, [150, n, 0]);
+      led = null;
+      lastLED = [];
+      channels = [];
+      outs = [];
+      ins = [];
+      live = false;
+      edit(8, 0, 0);
+      shifted = false;
+      el("shift").setAttribute("aria-pressed", false);
+    }
+    function simulate() {
+      reset();
+      online = [true, true, true, true, false, false];
+      audio = true;
+      for (let i = 0; i < 6; i++) {
+        edit(0, i, 1);
+        if (!online[i]) edit(0, i, 0);
+        el("devices").querySelectorAll("input")[i].checked = online[i];
+      }
+      el("devices").hidden = false;
+      el("mode").textContent = "OFFLINE SIMULATOR";
+      el("message").textContent = "Simulated devices · no MIDI or audio leaves this page.";
+      el("link").textContent = "Set up live MIDI";
+      el("setup").hidden = true;
+      el("result").textContent = "Try APC Keys → Reed to layer both synths.";
+      draw();
+      paint();
+    }
+    function configure() {
+      const ports = el("ports");
+      ports.replaceChildren();
+      function add(id, title, devices) {
+        const label = document.createElement("label"),
+          select = document.createElement("select");
+        select.id = id;
+        select.append(new Option("Unassigned", ""));
+        for (const p of devices.values())
+          if (p.state === "connected") select.append(new Option(p.name, p.id));
+        label.append(title, select);
+        ports.append(label);
+      }
+      add("dest0", "A · Duet Prism", access.outputs);
+      add("dest1", "B · Duet Reed", access.outputs);
+      add("src0", "APC · Keys", access.inputs);
+      add("src6", "APC · Panel", access.inputs);
+      add("lights", "APC · Panel LEDs", access.outputs);
+      for (let j = 1; j <= 5; j++) {
+        add("src" + j, "USB " + j + " · In", access.inputs);
+        add("dest" + (j + 1), "USB " + j + " · Out", access.outputs);
+      }
+      el("setup").hidden = false;
+      el("link").textContent = "Cancel setup";
+      el("message").textContent =
+        "Preview only until you start. Select both Duet outputs. All other ports are optional.";
+    }
+    el("link").onclick = async () => {
+      if (live || !el("setup").hidden) {
+        simulate();
+        return;
+      }
+      if (!navigator.requestMIDIAccess) {
+        el("message").textContent = "Web MIDI unavailable. Try desktop Chrome or Edge.";
+        return;
+      }
+      try {
+        access = await navigator.requestMIDIAccess({ sysex: false });
+        access.onstatechange = (e) => {
+          if (live && e.port.state === "disconnected" && [...outs, ...ins, led].includes(e.port)) {
+            simulate();
+            el("message").textContent =
+              "MIDI port removed · live routing stopped. Reconnect and select ports again.";
+          }
+        };
+        configure();
+      } catch (e) {
+        el("message").textContent = "MIDI access unavailable · " + e.message;
+      }
+    };
+    el("go").onclick = () => {
+      const pick = (id, ports) => ports.get(el(id).value);
+      const inputs = Array.from({ length: 7 }, (_, i) => pick("src" + i, access.inputs));
+      const outputs = Array.from({ length: 7 }, (_, i) => pick("dest" + i, access.outputs));
+      const panel = pick("lights", access.outputs);
+      const unique = (ports) => new Set(ports.filter(Boolean)).size === ports.filter(Boolean).length;
+      if (!outputs[0] || !outputs[1] || !unique(inputs) || !unique([...outputs, panel])) {
+        el("message").textContent = "Pick two different Duet outputs and use each MIDI port only once.";
+        return;
+      }
+      if ([...inputs, ...outputs, panel].some((p) => p?.state === "disconnected")) {
+        el("message").textContent = "Device changed. Cancel and reopen setup.";
+        return;
+      }
+      reset();
+      outs = outputs;
+      ins = inputs;
+      led = panel;
+      live = true;
+      audio = true;
+      online = [true];
+      edit(0, 0, 1);
+      for (let i = 1; i <= 5; i++) {
+        online[i] = !!ins[i];
+        const flags = (ins[i] ? 2 : 0) | (outs[i + 1] ? 4 : 0);
+        edit(0, i, flags || 1);
+        if (!flags) edit(0, i, 0);
+      }
+      const epoch = generation;
+      ins.forEach((port, i) => {
+        if (port)
+          port.onmidimessage = (e) => {
+            if (epoch === generation) receive(i, e.data);
+          };
+      });
+      el("devices").hidden = true;
+      el("setup").hidden = true;
+      el("mode").textContent = "LIVE MIDI · COMPUTER BRIDGE";
+      el("link").textContent = "Stop live MIDI";
+      el("message").textContent =
+        "Live · tap APC Keys to play a test note. Monitor in START.HTM or a DAW. Dials show local edits from defaults. See START.HTM for actual values.";
+      el("result").textContent = "APC Keys → Prism";
+      draw();
+      paint();
+    };
+    window.addEventListener("pagehide", () => {
+      if (live) simulate();
+    });
+    paint();
+
+    draw();
+  </script>
+</html>

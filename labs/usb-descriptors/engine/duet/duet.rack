@@ -1,0 +1,139 @@
+; Prism from DSP-VM adapted for stereo USB with a second two-operator instrument.
+@instrument Glass 2 b3 0 oldest 0 1
+@instrument Reed 2 b4 0 oldest 0 2
+
+@part Prism Glass mix
+.shared notes b3 6
+.group bell auto fm6
+.group tone auto pole
+.group env auto vca
+.index cell auto 0
+.param brightness auto 0 1 0.52 ratio 74
+.param colour auto 0 1 0.58 ratio 71
+.param rise auto 0 1 0.6693 ratio 73
+.param fall auto 0 1 0.0394 ratio 72
+setup:
+  sel i0, notes
+  mov bell.op1.level, 0.28
+  mov bell.op3.level, 0.14
+  mov bell.op5.level, 0.08
+  mov bell.feedback, 0.18
+  ret
+attack:
+  slot cell
+  lkp_arr i0, cell
+  note bell.op1.step, out
+  lit bell.op2.step, bell.op1.step
+  shl bell.op2.step, 1
+  lit bell.op3.step, bell.op1.step
+  lit bell.op4.step, bell.op1.step
+  imul bell.op4.step, 3
+  lit bell.op5.step, bell.op2.step
+  lit bell.op6.step, bell.op1.step
+  imul bell.op6.step, 5
+  inc cell
+  lkp_arr i0, cell
+  mov env.target, out
+  ret
+release:
+  mov env.target, 0
+  ret
+stop:
+  mov env.gain, 0
+  mov env.target, 0
+  ret
+block:
+  mov bell.op2.level, brightness
+  mov bell.op4.level, brightness
+  mul bell.op4.level, 0.55
+  mov bell.op6.level, brightness
+  mul bell.op6.level, 0.25
+  mov tone.amount, colour
+  mov env.rise, rise
+  mul env.rise, 0.006
+  add env.rise, 0.00006
+  mov env.fall, fall
+  mul env.fall, 0.003
+  add env.fall, 0.00004
+  ret
+sample:
+  native fm5, x, bell
+  native pole, x, tone
+  native vca, x, env
+  write 0, x
+  ret
+postblock:
+  jnz env.gain, tail
+  jnz env.target, tail
+  done
+tail:
+  ret
+
+@part Wire Reed mix
+.shared notes b4 6
+.group pair auto fm2
+.group tone auto pole
+.group env auto vca
+.index cell auto 0
+.param brightness auto 0 1 0.16 ratio 74
+.param colour auto 0 1 0.36 ratio 71
+.param rise auto 0 1 0.6693 ratio 73
+.param fall auto 0 1 0.1417 ratio 72
+setup:
+  sel i0, notes
+  mov pair.op1.level, 0.45
+  ret
+attack:
+  slot cell
+  lkp_arr i0, cell
+  note pair.op1.step, out
+  lit pair.op2.step, pair.op1.step
+  imul pair.op2.step, 3
+  inc cell
+  lkp_arr i0, cell
+  mov env.target, out
+  ret
+release:
+  mov env.target, 0
+  ret
+stop:
+  mov env.gain, 0
+  mov env.target, 0
+  ret
+block:
+  mov pair.op2.level, brightness
+  mov tone.amount, colour
+  mov env.rise, rise
+  mul env.rise, 0.006
+  add env.rise, 0.00006
+  mov env.fall, fall
+  mul env.fall, 0.003
+  add env.fall, 0.00004
+  ret
+sample:
+  native fm2, x, pair
+  native pole, x, tone
+  native vca, x, env
+  write 0, x
+  ret
+postblock:
+  jnz env.gain, tail
+  jnz env.target, tail
+  done
+tail:
+  ret
+
+; One mono send from stereo USB playback. The dry path stays stereo.
+@part Space - mix
+.io 1 1
+.group filter auto pole
+.group room auto space
+block:
+  mov filter.amount, 0.48
+  ret
+sample:
+  read x, 0
+  native pole, x, filter
+  native space, x, room
+  write 0, x
+  ret

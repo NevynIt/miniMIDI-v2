@@ -75,7 +75,7 @@ def run(
             "request": [seconds, depth, period, periods, load0, load1, sliced, int(midi)],
             "diagnostics": diagnostics,
         }
-        uf2 = ROOT / "build/pico/mm_usb.uf2"
+        uf2 = ROOT / "build" / ("duet" if "duet" in device else "pico") / "mm_usb.uf2"
         if uf2.exists():
             meta["local_uf2_sha256"] = hashlib.sha256(uf2.read_bytes()).hexdigest()
         last = None
