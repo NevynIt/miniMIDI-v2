@@ -79,7 +79,7 @@ The [old package notes](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea
 
 ## From a key to six voices
 
-The [shared voice event proposal](../../../docs/firmware-research/10-voice-events.md) covers the router, sequencer, instruments and DSP. The original wave code supplied envelopes and lifecycle hooks. Wiring routed notes into that path is new work. Studio plays notes from connected MIDI devices through the selected input ports and channels. The original single-patch [browser input](../web/app.js) handles CC, the [VM](../src/vm.cpp) has attack, release and stop hooks and [Twin pluck](../examples/pluck.dsp) tunes from a frequency parameter.
+The [shared voice event proposal](../../../docs/firmware-research/10-voice-events.md) covers the Patchbay, sequencer, instruments and DSP. The original wave code supplied envelopes and lifecycle hooks. Wiring routed notes into that path is new work. Studio plays notes from connected MIDI devices through the selected input ports and channels. The original single-patch [browser input](../web/app.js) handles CC, the [VM](../src/vm.cpp) has attack, release and stop hooks and [Twin pluck](../examples/pluck.dsp) tunes from a frequency parameter.
 
 ```text
              Pad · 6 voices · one complex patch
@@ -88,7 +88,7 @@ Note On E4 → allocate voice 2 → B3[6..8] → envelope → oscillator
                                          modulation     mixer
 ```
 
-The example uses zero-based voice numbers and three cells per voice. Two instruments can receive the same notes yet choose different voices. Two patches can also follow one voice by reading its addresses directly. Trace the router event, voice assignment, cell writes and each reader with the voice and part identified. A seek must restore the allocator, held notes and pedal state as well as VM state.
+The example uses zero-based voice numbers and three cells per voice. Two instruments can receive the same notes yet choose different voices. Two patches can also follow one voice by reading its addresses directly. Trace the event delivered by the Patchbay, voice assignment, cell writes and each reader with the voice and part identified. A seek must restore the allocator, held notes and pedal state as well as VM state.
 
 ### Agreed behavior and tests
 

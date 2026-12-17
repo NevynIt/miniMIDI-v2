@@ -8,7 +8,7 @@
 | Placement | Base / Processing / TRS MIDI |
 | Control | `sendMidi(EndpointAddr), setSynthParameter(SynthAddr), setRouteEnabled(RouteAddr), publishStatus()` |
 | Inputs | Typed requests, MIDI events and responses; ordered low words and frame epochs from TDM I/O. |
-| Outputs | Scheduled packet fragments to TDM I/O. Valid addressed messages to local Session, MIDI Router, Serial MIDI or another typed endpoint. |
+| Outputs | Scheduled packet fragments to TDM I/O. Valid addressed messages to local Session, Patchbay, Serial MIDI or another typed endpoint. |
 
 ## First implementation
 

@@ -7,12 +7,12 @@
 | Writable directory | `firmware/modules/audio_graph/` |
 | Placement | Base / Processing · audio core |
 | Control | `stagePlan(), activateAtBlock(), enqueueTimedEvent(), enqueueParameter()` |
-| Inputs | Timed MIDI from Router, staged revisions from the local Session, AudioBlock/BlockDeadline from TDM I/O. |
+| Inputs | Timed MIDI from Patchbay, staged revisions from the local Session, AudioBlock/BlockDeadline from TDM I/O. |
 | Outputs | Calls synth and effect operators, writes PCM to TDM I/O, sends sounding-note/readiness/applied-state projections, and forks a bounded recorder tap. |
 
 ## First implementation
 
-Run the prepared block schedule and pass frame-offset events to the synth and effects. Coordinate plan swaps at an audio boundary and expose bounded readback and recording taps.
+The [Patchbay](../patchbay/README.md) chooses the connections and order of attached effects. The Audio Graph owns the work of mixing and rendering those connections. Run the prepared block schedule and pass frame-offset events to the synth and effects. Coordinate plan swaps at an audio boundary and expose bounded readback and recording taps.
 
 ## Acceptance fixture
 

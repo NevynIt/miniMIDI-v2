@@ -1,6 +1,6 @@
 # From routed notes to instrument voices
 
-**Discussion draft for the MIDI processor, sequencer, synth engine and DSP VM.** The shared decision concerns how an instrument receives a performance. The [contract owner](../../firmware/contracts/README.md) would publish accepted types and conformance fixtures separately.
+**Discussion draft for Patchbay, sequencer, synth engine and DSP-VM.** The shared decision concerns how an instrument receives a performance. The [contract owner](../../firmware/contracts/README.md) would publish accepted types and conformance fixtures separately.
 
 ## What exists
 
@@ -9,7 +9,7 @@ The original miniMIDI had [envelope logic](https://github.com/NevynIt/miniMIDI/b
 ## Instrument model agreed for the DSP experiment
 
 ```text
-Keyboard or sequencer → MIDI router → timed musical events
+Keyboard or sequencer → Patchbay → timed musical events
                                            ├─ Bass instrument · 1 voice
                                            └─ Pad instrument  · 6 voices
                                                      ↓
@@ -24,14 +24,14 @@ The same routed performance can play both instruments. Each instrument chooses i
 
 | Owner | Proposed contract |
 |---|---|
-| [MIDI Router](../../firmware/modules/midi_router/README.md) | Match source, connection generation, cable and channel. Route each note to its destination and remember the delivered pitch and note identity through release. Normalize velocity-zero Note On to release. Preserve explicit release velocity. |
-| [Audio Graph](../../firmware/modules/audio_graph/README.md) | Turn timestamps into offsets within the audio block. Supply a bounded list in frame order with a stable order for coincident events. A full queue or device disconnect needs a bounded way to release affected notes. |
+| [Patchbay](../../firmware/modules/patchbay/README.md) | Deliver messages unchanged over the [current connections](../../labs/patchbay/docs/adr/0002-separate-patching-from-processing.md). An edit sends nothing. A filter may keep its own pitch and gate history. |
+| [Audio Graph](../../firmware/modules/audio_graph/README.md) | Turn timestamps into offsets within the audio block. Supply a bounded list in frame order with a stable order for coincident events. Distinguish queue faults and physical device loss from route edits. |
 | [Instrument](../../firmware/modules/reference_synth/README.md) | Allocate or reuse a voice, track pedal and key ownership, write its wired cells and deliver its triggers. Keep a note identity separate from a reusable voice number. |
 | Voice patch | Read controls from the assigned cells. Generate the sound and its release tail. Scripted and compiled generators can exchange values through the same shared buffers. |
 
-A possible layout gives voice 0 the cells `B3[0..2]` for note, velocity and gate, voice 1 the cells `B3[3..5]` and so on. The author chooses the addresses. Another instrument reading the same cells follows those changes. The router can send the same notes to two instruments even if they use different addresses.
+A possible layout gives voice 0 the cells `B3[0..2]` for note, velocity and gate, voice 1 the cells `B3[3..5]` and so on. The author chooses the addresses. Another instrument reading the same cells follows those changes. The Patchbay can send the same notes to two instruments even if they use different addresses.
 
-Use the [existing event vocabulary](../firmware-atlas.html#piano-sustain) and [scoped release rules](02-midi-and-surfaces.md). The common data must express note-on, note-off, pedal changes and scoped cleanup. A note identity links an attack to its release independently of voice allocation. A held key can outlive a stolen voice. A release tail can outlive its key.
+Use the [existing event vocabulary](../firmware-atlas.html#piano-sustain) for note-on, note-off and pedal changes. Distinguish [device lifecycle](02-midi-and-surfaces.md#firmware-boundary) from MIDI delivery. Within an instrument, a note identity can link an attack to a received release independently of voice allocation. A held key can outlive a stolen voice. A release tail can outlive its key.
 
 ## One shared test
 

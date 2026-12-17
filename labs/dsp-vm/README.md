@@ -1,4 +1,6 @@
-# miniMIDI DSP Lab
+# miniMIDI DSP-VM Lab
+
+The [shared scope](SCOPE.md) covers audio, [MIDI Signal Processing](SCOPE.md#midi-signal-processing) and mixed programs. Studio currently renders audio and accepts MIDI. Program access to ordered MIDI records and generated outputs is planned work.
 
 **Write assembly → hear the C++ render → capture a block → step through it → test your edit.**
 
@@ -31,7 +33,7 @@ Use `0.0.0.0` inside the Labs container and `127.0.0.1` for local development ou
 
 For a hosted build, serve the whole `dist/` directory, including `assets-<hash>/`. The HTML links to one build of the JavaScript, worklets, WASM, styles and examples together. Revalidate HTML on navigation. Versioned assets can be cached across visits.
 
-Open [the workbench](http://localhost:8101) or its [interactive guide](http://localhost:8101/guide.html). The workbench runs locally. No server-side DSP, MIDI router, Lua interpreter or board is required. Use localhost or HTTPS for the audio worklet and device permissions. **Play** enables audio. Use headphones at low volume before monitoring a microphone. **Stop** releases the input.
+Open [the workbench](http://localhost:8101) or its [interactive guide](http://localhost:8101/guide.html). The workbench runs locally. No server-side DSP, Patchbay, Lua interpreter or board is required. Use localhost or HTTPS for the audio worklet and device permissions. **Play** enables audio. Use headphones at low volume before monitoring a microphone. **Stop** releases the input.
 
 | Try | What to do |
 |---|---|

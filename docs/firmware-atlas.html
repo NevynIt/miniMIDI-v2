@@ -204,12 +204,12 @@ const modules = [
     "Inventory with capability and health records for Boot and Resource Plan; absence or invalid descriptor status."],
   ["usb_device","USB Device","midi","Base / Processing · computer-facing","Native USB descriptors, cables, receive/transmit queues and connection generation.",
     "configure(descriptors), service(), sendMidi(endpoint, event)",
-    "USB MIDI packets from computer; normalized outgoing MIDI from Router.",
-    "Normalized MidiEvent and PortAttached/PortDetached to Router; USB MIDI packets to computer; CDC diagnostics on its own interface."],
+    "USB MIDI packets from computer; normalized outgoing MIDI from Patchbay.",
+    "Normalized MidiEvent and PortAttached/PortDetached to Patchbay; USB MIDI packets to computer; CDC diagnostics on its own interface."],
   ["usb_host","USB Host","midi","Two-slot Base / Four-slot Base / Processing · instrument-facing","PIO USB host state, device/cable mapping, queues and generations.",
     "configure(qualifiedProfile), service(), sendMidi(endpoint, event)",
-    "Packets and attach/detach from USB instruments; outbound MidiEvent from Router.",
-    "Normalized MIDI and endpoint lifecycle to Router; encoded packets to APC, piano or synth."],
+    "Packets and attach/detach from USB instruments; outbound MidiEvent from Patchbay.",
+    "Normalized MIDI and endpoint lifecycle to Patchbay; encoded packets to APC, piano or synth."],
   ["serial_midi","Serial MIDI","midi","TRS MIDI · firmware target","UART/PIO parser state, running status and transmit FIFO per serial port.",
     "configure(uartLease), service(), sendMidi(endpoint, event)",
     "Serial bytes from local optocouplers and UART/PIO; typed output events addressed to a local port.",
@@ -218,22 +218,18 @@ const modules = [
     "configure(channelProfile, calibration), schedulePitch(), scheduleGate(), safeOutputs()",
     "ADC samples and gate/clock edges. Typed pitch, CV and gate requests from the local mapping.",
     "Calibrated CV and timestamped edge events. Scheduled DAC, gate, clock and trigger outputs."],
-  ["midi_router","MIDI Router","midi","Base, optional Processing · service","Local port registry, owned routes, endpoint generations and note-release ledger.",
-    "bindPort(), setRoutes(), gateRoutes(), ingest(event)",
-    "Timestamped MIDI and port lifecycle from local adapters, TDM ingress and internal sources; edits from the owner Session.",
-    "Panel traffic to surfaces, addressed musical events to local/remote instruments and MIDI outputs, timed local voice events to Audio Graph; route results to its Session."],
-  ["midi_rules","MIDI Rules","midi","Base / Processing · service","Bounded transform state per route instance.",
-    "prepare(instructionList), reset(), transform(event)",
-    "MidiEvent and locally prepared instruction list from the active route.",
-    "Bounded list of transformed events to Router; may filter all results."],
-  ["apc_surface","APC Controller","surfaces","Base / Processing · service","APC model/map, local page and last rendered pad state.",
-    "configure(model, panelIn, feedbackOut), refresh()",
-    "Panel-cable MidiEvent from Router, accepted/rejected edits and SurfaceSnapshot from Session or its proxy.",
-    "Typed route and synth edits addressed to the owning Session. Panel feedback MIDI returns through the Router to the APC LEDs. Keybed MIDI enters the Router separately."],
+  ["patchbay","Patchbay","midi","Base, optional Processing · service","Typed public ports, active connections, endpoint generations, ordered chains and delayed Return pairs.",
+    "Bind ports, enable or disable routes, order inserts and create Returns.",
+    "Published MIDI and audio ports, endpoint changes and explicit wiring edits.",
+    "Current connections for MIDI delivery and audio rendering, plus the applied wiring or an edit rejection."],
+  ["apc_surface","APC Controller","surfaces","Base / Processing · service","APC model, knob and pad map, local page and last rendered pad state.",
+    "`configure(model, panelIn, feedbackOut), refresh()`",
+    "Panel MIDI from the Patchbay, explicit surface configuration and acknowledged state from Session.",
+    "Configured CCs or typed edits, plus LED feedback on a separate port. The keybed has its own musical path."],
   ["web_surface","Web MIDI Surface","surfaces","Base · service","Published Note/CC surface map and binding to one logical panel port.",
     "configure(panelEndpoints, mapping), resync()",
-    "Panel MIDI via Router; SurfaceSnapshot and edit results from Session.",
-    "Typed session intents; revision-linked feedback encoded into panel MIDI and sent through Router."],
+    "Panel MIDI via Patchbay; SurfaceSnapshot and edit results from Session.",
+    "Typed session intents; revision-linked feedback encoded into panel MIDI and sent through Patchbay."],
   ["buttons","Button Bank","surfaces","Base · service · per panel","Input sample history, debounce and held state per button bank.",
     "configure(selectedDevice, keyMap, debounce), sample()",
     "TCA9555 input registers through Stack I²C and an IRQ/service hint.",
@@ -252,7 +248,7 @@ const modules = [
     "Addressable LED waveform and completion counters. New display frames can supersede old ones."],
   ["key_lights","Key Lights","surfaces","Base · service · per view","Key-to-pixel map, orientation and selected view per instance.",
     "configure(noteMap, physicalOrSoundingView), render(view)",
-    "PhysicalKeyView from Router or SoundingNoteView from Audio Graph; sustain and release state.",
+    "Original key events from the patchbay or SoundingNoteView from Audio Graph.",
     "PixelFrame to the particular Pixel Output assigned to this instrument."],
   ["session","Session","project","Base / Processing · one per active owner","Local published revisions and enabled domains. Base owns global routes/transport. Processing owns the synth/effect settings of its local engines.",
     "setRouteEnabled(RouteAddr), setSynthParameter(SynthAddr, SynthParam), setEffectParameter(EffectAddr, EffectParam); typed domain reads",
@@ -272,15 +268,19 @@ const modules = [
     "Package chunks to Patch Loader; write results and media errors to Recorder. Owns filesystem calls and file I/O."],
   ["transport","Transport","musical","Base · service","Tempo, beat position, clock source and transport epoch.",
     "setTempo(), selectClock(), start(), stop()",
-    "Clock/Start/Stop MIDI from the selected Router port; edits from Session.",
+    "Clock/Start/Stop MIDI from the selected Patchbay port; edits from Session.",
     "TransportWindow and epoch changes to Sequencer; readback to Session."],
   ["sequencer","Sequencer","musical","Base · service","Pattern/step state and pending work for one playback epoch.",
     "loadPattern(), armTrack(), cancelEpoch()",
     "TransportWindow and epoch state from Transport; patterns and track configuration.",
-    "Timestamped MidiEvent and CancelSourceEpoch to Router under an explicit sequencer source identity."],
+    "Timestamped MIDI events under an explicit sequencer source identity."],
+  ["dsp_vm","DSP-VM","musical","Base / Processing · execution placement under review","Program state, registers and bounded audio and MIDI buffers per instance.",
+    "Prepare a program and run a processing window.",
+    "Declared audio inputs, ordered MIDI events and shared values. A MIDI window may be empty.",
+    "Audio and ordered MIDI on the program's local ports. A sink may act without emitting a signal."],
   ["audio_graph","Audio Graph","musical","Base / Processing · audio core","Active block plan, sample timeline, buffers and process scheduling.",
     "stagePlan(), activateAtBlock(), enqueueTimedEvent(), enqueueParameter()",
-    "Timed MIDI from Router, staged revisions from the local Session, AudioBlock/BlockDeadline from TDM I/O.",
+    "Timed MIDI from Patchbay, staged revisions from the local Session, AudioBlock/BlockDeadline from TDM I/O.",
     "Calls synth and effect operators, writes PCM to TDM I/O, sends sounding-note/readiness/applied-state projections, and forks a bounded recorder tap."],
   ["reference_synth","Reference Synth","musical","Base / Processing · audio core · per instrument","Voice allocation, pitch, envelopes and sustain behavior.",
     "prepare(spec, preset), applyParameter(), resetVoices()",
@@ -305,7 +305,7 @@ const modules = [
   ["tdm_packets","TDM Packets","node","Base / Processing / TRS MIDI","Bounded per-source TX/RX streams, sequence, generation and dispatch by registered message type.",
     "sendMidi(EndpointAddr), setSynthParameter(SynthAddr), setRouteEnabled(RouteAddr), publishStatus()",
     "Typed requests, MIDI events and responses; ordered low words and frame epochs from TDM I/O.",
-    "Scheduled packet fragments to TDM I/O. Valid addressed messages to local Session, MIDI Router, Serial MIDI or another typed endpoint."],
+    "Scheduled packet fragments to TDM I/O. Valid addressed messages to local Session, Patchbay, Serial MIDI or another typed endpoint."],
   ["stack_setup","Stack Setup","node","Base / MCU board · commissioning","Node identity, staged schedule and generation; no runtime MIDI data.",
     "commission(node, slotPlan), resetLease(), verifyAssignment()",
     "Discovery inventory, capability response and schedule hash via selected I²C during commissioning.",
@@ -340,16 +340,16 @@ const papers = {
 const cases = [
   {
     id:"apc-base", title:"APC controls routes and synths", place:"Two-slot Base or Four-slot Base · USB host · APC Key 25 mk2", sources:["midi","lineage","contracts"],
-    intro:"Panel pads and knobs issue typed edits or update panel feedback. A key played on the APC keybed takes a separate MIDI route to an instrument. The Audio Graph schedules work and the Reference Synth generates sound.",
-    nodes:["$apc","usb_host","midi_router","apc_surface","session","audio_graph","reference_synth"],
+    intro:"This APC setup maps a pad and a knob to typed edits. A knob configured to send CC74 keeps sending CC74 through a sound swap. Selecting a different surface setup is a separate choice. A key played on the APC keybed takes a separate MIDI route to an instrument. The Audio Graph schedules work and the Reference Synth generates sound.",
+    nodes:["$apc","usb_host","patchbay","apc_surface","session","audio_graph","reference_synth"],
     links:{
-      inUsb:["$apc","usb_host","hardware","USB MIDI · panel or keybed"], ingest:["usb_host","midi_router","midi","MidiEvent(cable, endpoint)"],
-      panel:["midi_router","apc_surface","midi","APC panel destination"], edit:["apc_surface","session","control","SetRouteEnabled / SetSynthParameter"],
-      configure:["session","midi_router","control","RouteEnableChange"], configured:["midi_router","session","status","RouteApplied + revision"],
+      inUsb:["$apc","usb_host","hardware","USB MIDI · panel or keybed"], ingest:["usb_host","patchbay","midi","MidiEvent(cable, endpoint)"],
+      panel:["patchbay","apc_surface","midi","APC panel destination"], edit:["apc_surface","session","control","SetRouteEnabled / SetSynthParameter"],
+      configure:["session","patchbay","control","RouteEnableChange"], configured:["patchbay","session","status","RouteApplied + revision"],
       parameter:["session","audio_graph","control","SynthParameterUpdate"], applied:["audio_graph","session","status","ParameterApplied + revision"],
-      view:["session","apc_surface","status","SurfaceSnapshot"], feedback:["apc_surface","midi_router","midi","PanelFeedback MIDI"],
-      send:["midi_router","usb_host","midi","sendMidi(panelOut)"], led:["usb_host","$apc","hardware","USB MIDI · pad feedback"],
-      play:["midi_router","audio_graph","audio","TimedVoiceEvent from keybed"], synth:["audio_graph","reference_synth","audio","Scheduled voice or parameter operation"], pcm:["reference_synth","audio_graph","audio","Rendered PCM + voice state"]
+      view:["session","apc_surface","status","SurfaceSnapshot"], feedback:["apc_surface","patchbay","midi","PanelFeedback MIDI"],
+      send:["patchbay","usb_host","midi","sendMidi(panelOut)"], led:["usb_host","$apc","hardware","USB MIDI · pad feedback"],
+      play:["patchbay","audio_graph","audio","TimedVoiceEvent from keybed"], synth:["audio_graph","reference_synth","audio","Scheduled voice or parameter operation"], pcm:["reference_synth","audio_graph","audio","Rendered PCM + voice state"]
     },
     phases:[
       ["Pad changes a route", [["inUsb","Press the mapped route pad"],["ingest","Decode the panel cable"],["panel","Deliver to APC Controller"],["edit","SetRouteEnabled(route, true)"],["configure","Apply route change"],["configured","Confirm the new route revision"]]],
@@ -362,10 +362,10 @@ const cases = [
   {
     id:"apc-processing", title:"APC plugged into Processing", place:"Processing USB Host · local synth settings · Base routes", sources:["midi","tdm","contracts"],
     intro:"Processing hosts the APC and can route its keybed to a local synth. The Processing Session owns that synth’s settings. A route pad addressing the Base sends a typed broadcast on TDM, and only the Base Session applies it.",
-    nodes:["$apc","usb_host@Processing","midi_router@Processing","apc_surface@Processing","session@Processing","audio_graph@Processing","reference_synth@Processing","tdm_packets@Processing","$tdm","tdm_packets@Base","session@Base","midi_router@Base"],
+    nodes:["$apc","usb_host@Processing","patchbay@Processing","apc_surface@Processing","session@Processing","audio_graph@Processing","reference_synth@Processing","tdm_packets@Processing","$tdm","tdm_packets@Base","session@Base","patchbay@Base"],
     links:{
-      usb:["$apc","usb_host@Processing","hardware","USB MIDI · keybed or panel"], midi:["usb_host@Processing","midi_router@Processing","midi","MidiEvent + cable identity"],
-      sound:["midi_router@Processing","audio_graph@Processing","audio","TimedVoiceEvent"], panel:["midi_router@Processing","apc_surface@Processing","midi","Panel destination"],
+      usb:["$apc","usb_host@Processing","hardware","USB MIDI · keybed or panel"], midi:["usb_host@Processing","patchbay@Processing","midi","MidiEvent + cable identity"],
+      sound:["patchbay@Processing","audio_graph@Processing","audio","TimedVoiceEvent"], panel:["patchbay@Processing","apc_surface@Processing","midi","Panel destination"],
       synth:["audio_graph@Processing","reference_synth@Processing","audio","Render voice / apply parameter"],
       synthEdit:["apc_surface@Processing","session@Processing","control","SetSynthParameter(SynthAddr[Processing])"],
       param:["session@Processing","audio_graph@Processing","control","SynthParameterUpdate"],
@@ -375,14 +375,14 @@ const cases = [
       transmit:["tdm_packets@Processing","$tdm","hardware","Processing slot words via local TDM I/O"],
       receive:["$tdm","tdm_packets@Base","hardware","Observed words via Base TDM I/O"],
       intent:["tdm_packets@Base","session@Base","control","Validated Base route intent"],
-      route:["session@Base","midi_router@Base","control","RouteEnableChange"],
-      applied:["midi_router@Base","session@Base","status","RouteApplied"],
+      route:["session@Base","patchbay@Base","control","RouteEnableChange"],
+      applied:["patchbay@Base","session@Base","status","RouteApplied"],
       view:["session@Base","tdm_packets@Base","status","Base RouteView + intent ID"],
       write:["tdm_packets@Base","$tdm","hardware","Base slot words via TDM I/O"],
       projection:["$tdm","tdm_packets@Processing","hardware","Observed words via Processing TDM I/O"],
       show:["tdm_packets@Processing","apc_surface@Processing","status","Authoritative Base RouteView"],
-      encode:["apc_surface@Processing","midi_router@Processing","midi","PanelFeedback MIDI"],
-      send:["midi_router@Processing","usb_host@Processing","midi","sendMidi(panelOut)"],
+      encode:["apc_surface@Processing","patchbay@Processing","midi","PanelFeedback MIDI"],
+      send:["patchbay@Processing","usb_host@Processing","midi","sendMidi(panelOut)"],
       out:["usb_host@Processing","$apc","hardware","USB MIDI · pad feedback"]
     },
     phases:[
@@ -394,22 +394,22 @@ const cases = [
   },
   {
     id:"piano-sustain", title:"DIN piano, sustain and Base synth", place:"TRS MIDI → TDM → Base → Audio board", sources:["midi","dsp","tdm"],
-    intro:"The DIN piano uses an adapter on the TRS MIDI board’s Type A input. Its driver preserves notes and CC64. TDM carries normalized events to the Base Router, and the Base synth owns the voices and sustain behavior.",
-    nodes:["$piano","$din@TRS MIDI","serial_midi@TRS MIDI","tdm_packets@TRS MIDI","$tdm","tdm_packets@Base","midi_router@Base","audio_graph@Base","reference_synth@Base","biquad@Base","audio_tdm@Base","$speaker"],
+    intro:"The DIN piano uses an adapter on the TRS MIDI board’s Type A input. Its driver preserves notes and CC64. TDM carries normalized events to the Base Patchbay, and the Base synth owns the voices and sustain behavior.",
+    nodes:["$piano","$din@TRS MIDI","serial_midi@TRS MIDI","tdm_packets@TRS MIDI","$tdm","tdm_packets@Base","patchbay@Base","audio_graph@Base","reference_synth@Base","biquad@Base","audio_tdm@Base","$speaker"],
     links:{
       bytes:["$piano","$din@TRS MIDI","hardware","DIN → Type A TRS · MIDI current loop"],
       uart:["$din@TRS MIDI","serial_midi@TRS MIDI","hardware","UART bytes · local port"],
       transmit:["serial_midi@TRS MIDI","tdm_packets@TRS MIDI","midi","Timestamped MidiEvent from serial port"],
       wire:["tdm_packets@TRS MIDI","$tdm","hardware","Assigned TRS MIDI slots via local TDM I/O"],
       observe:["$tdm","tdm_packets@Base","hardware","Broadcast receive via Base TDM I/O"],
-      ingress:["tdm_packets@Base","midi_router@Base","midi","MidiEvent(source node, port, generation)"],
-      timed:["midi_router@Base","audio_graph@Base","audio","TimedVoiceEvent / CC64"], boundary:["audio_tdm@Base","audio_graph@Base","audio","BlockDeadline(firstFrame)"],
+      ingress:["tdm_packets@Base","patchbay@Base","midi","MidiEvent(source node, port, generation)"],
+      timed:["patchbay@Base","audio_graph@Base","audio","TimedVoiceEvent / CC64"], boundary:["audio_tdm@Base","audio_graph@Base","audio","BlockDeadline(firstFrame)"],
       voice:["audio_graph@Base","reference_synth@Base","audio","render(VoiceEvent[], block)"], pcm:["reference_synth@Base","audio_graph@Base","audio","Voice PCM + VoiceState"],
       effect:["audio_graph@Base","biquad@Base","audio","process(block, parameters)"], filtered:["biquad@Base","audio_graph@Base","audio","Filtered block"],
       submit:["audio_graph@Base","audio_tdm@Base","audio","submitPcm(firstFrame, block)"], out:["audio_tdm@Base","$speaker","hardware","Codec PCM · BCLK / FS"]
     },
     phases:[
-      ["Capture on TRS MIDI and route on the Base", [["bytes","Play C4 at the DIN piano"],["uart","Deliver isolated input bytes to RP2350"],["transmit","Normalize Note On and velocity"],["wire","Transmit in the TRS MIDI board’s slots"],["observe","Read the broadcast on Base"],["ingress","Deliver the event to the Base Router"],["timed","Resolve the instrument and frame time"]]],
+      ["Capture on TRS MIDI and route on the Base", [["bytes","Play C4 at the DIN piano"],["uart","Deliver isolated input bytes to RP2350"],["transmit","Normalize Note On and velocity"],["wire","Transmit in the TRS MIDI board’s slots"],["observe","Read the broadcast on Base"],["ingress","Deliver the event to the Base Patchbay"],["timed","Resolve the instrument and frame time"]]],
       ["Render on the Base", [["boundary","Wake at a DMA block boundary"],["voice","Render the voice at its sample offset"],["pcm","Return synthesized PCM"],["effect","Filter the stereo block"],["filtered","Return filtered stereo PCM"],["submit","Queue the codec output block"],["out","Play through Audio"]]],
       ["Pedal and release use the same path", [["bytes","Send pedal down, Note Off, then pedal up"],["uart","Receive the ordered serial bytes"],["transmit","Preserve full CC64 values"],["wire","Publish the ordered events"],["observe","Receive them on Base"],["ingress","Resume the same route"],["timed","Queue each event for the instrument"],["voice","Hold after Note Off and release on pedal-up"],["pcm","Report the released voice and envelope tail"]]]
     ],
@@ -418,31 +418,31 @@ const cases = [
   {
     id:"key-lights", title:"Two independent key-light views", place:"Two-slot Base or Four-slot Base · two GPIO leases", sources:["midi","hardware"],
     intro:"One strip follows physical keys. The other shows transformed pitches and sustained voices. The same renderer and pixel driver are instantiated twice with separate maps, pins and buffers.",
-    nodes:["$piano","usb_host","midi_router","audio_graph","key_lights@Physical","key_lights@Sounding","pixels@A","pixels@B","$keys"],
+    nodes:["$piano","usb_host","patchbay","audio_graph","key_lights@Physical","key_lights@Sounding","pixels@A","pixels@B","$keys"],
     links:{
-      input:["$piano","usb_host","hardware","USB MIDI · note / CC64"], events:["usb_host","midi_router","midi","MidiEvent"],
-      raw:["midi_router","key_lights@Physical","status","PhysicalKeyView"], play:["midi_router","audio_graph","audio","Transformed TimedVoiceEvent"],
+      input:["$piano","usb_host","hardware","USB MIDI · note / CC64"], events:["usb_host","patchbay","midi","MidiEvent"],
+      raw:["patchbay","key_lights@Physical","midi","Key events before the filter"], play:["patchbay","audio_graph","audio","Transformed TimedVoiceEvent"],
       sounding:["audio_graph","key_lights@Sounding","status","SoundingNoteView"],
       frameA:["key_lights@Physical","pixels@A","status","PixelFrame · view A"], frameB:["key_lights@Sounding","pixels@B","status","PixelFrame · view B"],
       a:["pixels@A","$keys","hardware","WS2812 · TERM0 A"], b:["pixels@B","$keys","hardware","WS2812 · TERM0 B"]
     },
     phases:[
-      ["Same input, two projections", [["input","Play C4 with +12 routing"],["events","Admit the original key"],["raw","Publish physical C4"],["play","Schedule transformed C5"],["sounding","Publish sounding C5"],["frameA","Map C4 using orientation A"],["a","Light strip A"],["frameB","Map C5 using orientation B"],["b","Light strip B"]]],
-      ["Release with sustain held", [["input","Release the key with pedal down"],["events","Update key and pedal state"],["raw","Clear the physical key"],["play","Deliver Note Off under sustain"],["sounding","Keep the sounding key active"],["frameA","Queue the cleared frame for A"],["frameB","Queue the sustained frame for B"]]]
+      ["Same input, two projections", [["input","Play C4 with a +12 filter"],["events","Admit the original key"],["raw","Forward original C4 to Key Lights"],["play","Schedule transformed C5"],["sounding","Publish sounding C5"],["frameA","Map C4 using orientation A"],["a","Light strip A"],["frameB","Map C5 using orientation B"],["b","Light strip B"]]],
+      ["Release with sustain held", [["input","Release the key with pedal down"],["events","Forward the pedal and key events"],["raw","Clear the physical key"],["play","Deliver Note Off under sustain"],["sounding","Keep the sounding key active"],["frameA","Queue the cleared frame for A"],["frameB","Queue the sustained frame for B"]]]
     ],
     check:"GPIO leases, frame queues and note maps are separate. A slow or absent strip cannot exhaust the MIDI or audio queues."
   },
   {
     id:"dual-panels", title:"Two button banks and OLEDs", place:"Two-slot Base or Four-slot Base · two UI boards", sources:["polling","hardware","contracts"],
     intro:"Both UI boards can use expander address 0x20 and the same OLED address. Each driver receives a selected path. Each panel keeps its own page and gets common committed state.",
-    nodes:["$ui","stack_i2c","buttons@A","buttons@B","panel_surface@A","panel_surface@B","session","midi_router","oled@A","oled@B"],
+    nodes:["$ui","stack_i2c","buttons@A","buttons@B","panel_surface@A","panel_surface@B","session","patchbay","oled@A","oled@B"],
     links:{
       readA:["buttons@A","stack_i2c","control","Read expander @ path A"], readB:["buttons@B","stack_i2c","control","Read expander @ path B"],
       bus:["stack_i2c","$ui","hardware","Mux select → expander/OLED transfer → close"],
       bytesA:["stack_i2c","buttons@A","status","Input bits for A"], bytesB:["stack_i2c","buttons@B","status","Input bits for B"],
       edgeA:["buttons@A","panel_surface@A","midi","ButtonEdge(A)"], edgeB:["buttons@B","panel_surface@B","midi","ButtonEdge(B)"],
-      edit:["panel_surface@A","session","control","SetRouteEnabled"], route:["session","midi_router","control","RouteEnableChange"],
-      applied:["midi_router","session","status","RouteApplied"], viewA:["session","panel_surface@A","status","SurfaceSnapshot(A)"],
+      edit:["panel_surface@A","session","control","SetRouteEnabled"], route:["session","patchbay","control","RouteEnableChange"],
+      applied:["patchbay","session","status","RouteApplied"], viewA:["session","panel_surface@A","status","SurfaceSnapshot(A)"],
       viewB:["session","panel_surface@B","status","SurfaceSnapshot(B)"], screenA:["panel_surface@A","oled@A","status","DisplayFrame(A)"],
       screenB:["panel_surface@B","oled@B","status","DisplayFrame(B)"],
       writeA:["oled@A","stack_i2c","control","Dirty OLED chunk @ path A"],
@@ -450,23 +450,23 @@ const cases = [
     },
     phases:[
       ["Poll and distinguish the panels", [["readA","Schedule bank A read"],["bus","Open A, read 0x20, close"],["bytesA","Deliver A register bits"],["edgeA","Emit debounced route button"],["readB","Schedule bank B read"],["bus","Open B, read 0x20, close"],["bytesB","Deliver B register bits"],["edgeB","Navigate page B locally"]]],
-      ["Commit and repaint both displays", [["edit","Submit the route edit from A"],["route","Commit to Router"],["applied","Publish applied route result"],["viewA","Project state for panel A"],["viewB","Project the same revision for panel B"],["screenA","Render panel A’s current page"],["screenB","Render panel B’s current page"],["writeA","Queue a dirty chunk on path A"],["writeB","Queue a dirty chunk on path B"],["bus","Service OLED chunks separately"]]]
+      ["Commit and repaint both displays", [["edit","Submit the route edit from A"],["route","Commit to Patchbay"],["applied","Publish applied route result"],["viewA","Project state for panel A"],["viewB","Project the same revision for panel B"],["screenA","Render panel A’s current page"],["screenB","Render panel B’s current page"],["writeA","Queue a dirty chunk on path A"],["writeB","Queue a dirty chunk on path B"],["bus","Service OLED chunks separately"]]]
     ],
     check:"Bank A changes the route once. Both panels show the same revision and independent pages. At 100 kHz two strictly selected banks polled every 10 ms use about 24% of bus time before OLED work."
   },
   {
     id:"web-midi", title:"Browser reconnect and parameter edit", place:"PC ↔ USB Device, APC ↔ USB Host", sources:["midi","lineage"],
     intro:"The PC hosts the Base’s computer-facing USB Device. On the other connector the Base’s USB Host hosts the physical APC. The browser reconnects and edits through its panel port while the APC keybed keeps its own route.",
-    nodes:["web_app","$usb@PC link","usb_device@Base","midi_router@Base","web_surface@Base","session@Base","audio_graph@Base","usb_host@Base","$apc"],
+    nodes:["web_app","$usb@PC link","usb_device@Base","patchbay@Base","web_surface@Base","session@Base","audio_graph@Base","usb_host@Base","$apc"],
     links:{
-      browser:["web_app","$usb@PC link","hardware","PC sends Web MIDI on USB"], inUsb:["$usb@PC link","usb_device@Base","hardware","PC USB → Base native device"], ingest:["usb_device@Base","midi_router@Base","midi","MidiEvent(webPanelIn, generation)"],
-      panel:["midi_router@Base","web_surface@Base","midi","Web panel destination"], intent:["web_surface@Base","session@Base","control","ReadSurface / SetSynthParameter"],
+      browser:["web_app","$usb@PC link","hardware","PC sends Web MIDI on USB"], inUsb:["$usb@PC link","usb_device@Base","hardware","PC USB → Base native device"], ingest:["usb_device@Base","patchbay@Base","midi","MidiEvent(webPanelIn, generation)"],
+      panel:["patchbay@Base","web_surface@Base","midi","Web panel destination"], intent:["web_surface@Base","session@Base","control","ReadSurface / SetSynthParameter"],
       change:["session@Base","audio_graph@Base","control","SynthParameterUpdate"], ack:["audio_graph@Base","session@Base","status","ParameterApplied"],
-      state:["session@Base","web_surface@Base","status","SurfaceSnapshot / edit result"], feedback:["web_surface@Base","midi_router@Base","midi","Web panel feedback MIDI"],
-      toUsb:["midi_router@Base","usb_device@Base","midi","sendMidi(webPanelOut)"], usbReturn:["usb_device@Base","$usb@PC link","hardware","Base native USB → PC"],
+      state:["session@Base","web_surface@Base","status","SurfaceSnapshot / edit result"], feedback:["web_surface@Base","patchbay@Base","midi","Web panel feedback MIDI"],
+      toUsb:["patchbay@Base","usb_device@Base","midi","sendMidi(webPanelOut)"], usbReturn:["usb_device@Base","$usb@PC link","hardware","Base native USB → PC"],
       toWeb:["$usb@PC link","web_app","hardware","PC delivers Web MIDI feedback"],
       apc:["$apc","usb_host@Base","hardware","APC peripheral → Base host connector"],
-      keys:["usb_host@Base","midi_router@Base","midi","MidiEvent(apcKeybed)"], play:["midi_router@Base","audio_graph@Base","audio","Timed keybed note"]
+      keys:["usb_host@Base","patchbay@Base","midi","MidiEvent(apcKeybed)"], play:["patchbay@Base","audio_graph@Base","audio","Timed keybed note"]
     },
     phases:[
       ["Reconnect the computer-facing device port", [["browser","Request a full panel refresh"],["inUsb","Receive on the PC-facing connector"],["ingest","Admit the current web binding"],["panel","Deliver refresh to surface"],["intent","Read the Base projection"],["state","Return committed values"],["feedback","Encode a full refresh"],["toUsb","Select the web feedback cable"],["usbReturn","Return over the native device port"],["toWeb","Replace the browser projection"]]],
@@ -476,23 +476,23 @@ const cases = [
   },
   {
     id:"midi-split", title:"Split and transpose MIDI to two outputs", place:"Two-slot Base or Four-slot Base · TRS MIDI and USB Host outputs", sources:["midi","patch","tdm"],
-    intro:"A compiled rule runs for each chosen branch. A low branch can transpose to a DIN bass synth while a high branch sends untransposed to USB.",
-    nodes:["$computer","usb_device@Base","midi_router@Base","midi_rules@Base","tdm_packets@Base","$tdm","tdm_packets@TRS MIDI","serial_midi@TRS MIDI","$amplifier@Bass","usb_host@Base","$amplifier@Lead"],
+    intro:"A DSP-VM program transposes low notes for a DIN bass synth and sends high notes untransposed to a USB synth. Prepare the split in the web editor. The Patchbay connects the published outputs.",
+    nodes:["$computer","usb_device@Base","patchbay@Base","dsp_vm@Base","tdm_packets@Base","$tdm","tdm_packets@TRS MIDI","serial_midi@TRS MIDI","$amplifier@Bass","usb_host@Base","$amplifier@Lead"],
     links:{
-      input:["$computer","usb_device@Base","hardware","PC-facing USB · music port"], normalized:["usb_device@Base","midi_router@Base","midi","MidiEvent with endpoint and generation"],
-      transform:["midi_router@Base","midi_rules@Base","midi","Evaluate ordered route instructions"], result:["midi_rules@Base","midi_router@Base","midi","Bounded result / filtered event"],
-      din:["midi_router@Base","tdm_packets@Base","midi","MidiOut(EndpointAddr[TrsMidi, bassOut])"],
+      input:["$computer","usb_device@Base","hardware","PC-facing USB · music port"], normalized:["usb_device@Base","patchbay@Base","midi","MidiEvent with endpoint and generation"],
+      transform:["patchbay@Base","dsp_vm@Base","midi","Deliver the input to the split filter"], result:["dsp_vm@Base","patchbay@Base","midi","Bounded result / filtered event"],
+      din:["patchbay@Base","tdm_packets@Base","midi","MidiOut(EndpointAddr[TrsMidi, bassOut])"],
       transmit:["tdm_packets@Base","$tdm","hardware","Broadcast in Base message words"],
       observe:["$tdm","tdm_packets@TRS MIDI","hardware","TRS MIDI observes bus words"],
       dispatch:["tdm_packets@TRS MIDI","serial_midi@TRS MIDI","midi","Deliver to owned bass output"],
       dinWire:["serial_midi@TRS MIDI","$amplifier@Bass","hardware","Serial port + Type A-to-DIN cable"],
-      usb:["midi_router@Base","usb_host@Base","midi","sendMidi(leadOut)"], usbWire:["usb_host@Base","$amplifier@Lead","hardware","Instrument-facing USB · lead port"]
+      usb:["patchbay@Base","usb_host@Base","midi","sendMidi(leadOut)"], usbWire:["usb_host@Base","$amplifier@Lead","hardware","Instrument-facing USB · lead port"]
     },
     phases:[
       ["Low note to the TRS MIDI", [["input","Play C3"],["normalized","Admit Note On"],["transform","Evaluate split and −12 transpose"],["result","Return C2 for bass only"],["din","Address the TRS MIDI’s bass output"],["transmit","Publish from the Base’s slots"],["observe","Read the broadcast on TRS MIDI"],["dispatch","Queue to the addressed UART"],["dinWire","Play C2 at the bass synth"]]],
-      ["High note and matching releases", [["input","Play C5"],["normalized","Admit Note On"],["transform","Evaluate the high branch"],["result","Return C5 for lead only"],["usb","Record the delivery at leadOut"],["usbWire","Play C5 at the lead synth"],["input","Release both keys"],["normalized","Admit both Note Off events"],["transform","Apply rules under the current route"],["result","Return matched releases"],["din","Send the C2 release"],["usb","Send the C5 release"]]]
+      ["High note and matching releases", [["input","Play C5"],["normalized","Admit Note On"],["transform","Evaluate the high branch"],["result","Return C5 for lead only"],["usb","Send the result to leadOut"],["usbWire","Play C5 at the lead synth"],["input","Release both keys"],["normalized","Admit both Note Off events"],["transform","Deliver both releases to the filter"],["result","Return matched releases"],["din","Send the C2 release"],["usb","Send the C5 release"]]]
     ],
-    check:"The split threshold and targets are patch data. Each release matches the delivered pitch and channel. Route changes with notes held use the cleanup path in scenario 14."
+    check:"With intact cables, the filter releases both pitches. Pull a cable before key-up and that sink misses its release. The edit itself sends nothing."
   },
   {
     id:"cold-boot", title:"Boot safely and discover a stack", place:"Base · one Audio · optional UI and pixel boards", sources:["hardware","lineage","dsp"],
@@ -539,20 +539,20 @@ const cases = [
   },
   {
     id:"apply-patch", title:"Apply a patch while a key is held", place:"Base · revisioned handoff between service and audio cores", sources:["patch","dsp","contracts"],
-    intro:"A complete patch waits for a quiet boundary. Existing releases follow the old route and audio state. The new revision becomes visible only after Router and Audio Graph have applied it.",
-    nodes:["$operator","session","midi_router","audio_graph","reference_synth","audio_tdm"],
+    intro:"This proposed full patch swap waits for quiet while the existing connections stay active. An ordinary matrix edit changes the wiring directly.",
+    nodes:["$operator","session","patchbay","audio_graph","reference_synth","audio_tdm"],
     links:{
-      request:["$operator","session","control","Apply(stagedId, expectedRevision)"], gate:["session","midi_router","control","Gate attacks / publish prepared routes"],
-      held:["midi_router","session","status","Notes / sustain / route revision"], release:["midi_router","audio_graph","audio","Old-revision release events"],
+      request:["$operator","session","control","Apply(stagedId, expectedRevision)"], gate:["session","patchbay","control","Prepare or publish routes"],
+      held:["audio_graph","session","status","Instrument busy"], release:["patchbay","audio_graph","audio","MIDI over current connections"],
       synth:["audio_graph","reference_synth","audio","Release / render old voices"], drained:["reference_synth","audio_graph","status","Voices idle"], quiet:["audio_graph","session","status","Old plan drained"],
       activate:["session","audio_graph","control","Activate prepared plan at block"], boundary:["audio_tdm","audio_graph","audio","BlockDeadline(firstFrame)"],
-      applied:["audio_graph","session","status","AudioRevisionApplied"], show:["session","$operator","status","Deferred / Applied snapshot"]
+      revision:["patchbay","session","status","Routes applied"], applied:["audio_graph","session","status","AudioRevisionApplied"], show:["session","$operator","status","Deferred / Applied snapshot"]
     },
     phases:[
-      ["Old revision releases", [["request","Apply with a held note"],["gate","Gate affected new attacks and pedal-down"],["held","Report why the route is still busy"],["show","Show deferred status"],["release","Deliver Note Off and pedal-up to old plan"],["synth","Finish the old voice tail"],["drained","Identify a quiet synth"],["quiet","Confirm audio is ready for replacement"]]],
-      ["Publish one coordinated revision", [["activate","Schedule the prepared graph and retirement"],["boundary","Reach the next audio block boundary"],["applied","Acknowledge the new audio revision"],["gate","Commit routes before reopening ingress"],["held","Acknowledge the new route revision"],["show","Publish the applied patch"]]]
+      ["Old revision releases", [["request","Apply with a held note"],["gate","Prepare without changing the wiring"],["held","Report that voices are active"],["show","Show deferred status"],["release","Forward key-up and pedal-up as usual"],["synth","Finish the old voice tail"],["drained","Identify a quiet synth"],["quiet","Confirm audio is ready for replacement"]]],
+      ["Publish one coordinated revision", [["activate","Schedule the prepared graph and retirement"],["boundary","Reach the next audio block boundary"],["applied","Acknowledge the new audio revision"],["gate","Commit the prepared routes"],["revision","Acknowledge the new route revision"],["show","Publish the applied patch"]]]
     ],
-    check:"A held key or unconfirmed external release can defer Apply. Timeout reopens the old plan and reports the cause. No note is replayed across the revision boundary."
+    check:"A busy instrument can defer a full Apply in this experiment. A timeout leaves the existing plan active. No message is replayed across the revision boundary."
   },
   {
     id:"save-recovery", title:"Save and recover after interrupted flash", place:"Base · explicit Save · two durable slots", sources:["patch","lineage","hardware"],
@@ -574,19 +574,19 @@ const cases = [
   },
   {
     id:"sequencer-clock", title:"Clocked pattern playback and Stop", place:"Base · transport epoch · local synth destination", sources:["lineage","midi","contracts"],
-    intro:"Transport owns beat position and epoch. Sequencer emits regular MIDI through Router. A Stop cancels queued playback and releases only that sequencer source.",
-    nodes:["$clock","usb_host","midi_router","transport","sequencer","audio_graph","session"],
+    intro:"Transport owns the beat. Stop cancels fresh steps still in the sequencer. Releases and triggered echoes travel through the current wiring.",
+    nodes:["$clock","usb_host","patchbay","transport","sequencer","audio_graph","session"],
     links:{
-      wire:["$clock","usb_host","hardware","USB instrument · Start / Clock / Stop"], midi:["usb_host","midi_router","midi","Timestamped realtime MIDI"],
-      tick:["midi_router","transport","midi","ClockEvent(source, timestamp)"], schedule:["transport","sequencer","control","TransportWindow / StopEpoch"],
-      play:["sequencer","midi_router","midi","MidiEvent(source, dueTime, epoch)"], cancel:["sequencer","midi_router","control","CancelSourceEpoch"],
-      render:["midi_router","audio_graph","audio","Timed note / release for source"], state:["transport","session","status","Transport snapshot"]
+      wire:["$clock","usb_host","hardware","USB instrument · Start / Clock / Stop"], midi:["usb_host","patchbay","midi","Timestamped realtime MIDI"],
+      tick:["patchbay","transport","midi","ClockEvent(source, timestamp)"], schedule:["transport","sequencer","control","TransportWindow / StopEpoch"],
+      play:["sequencer","patchbay","midi","MidiEvent(source, dueTime, epoch)"],
+      render:["patchbay","audio_graph","audio","Timed note / release for source"], state:["transport","session","status","Transport snapshot"]
     },
     phases:[
       ["Start and play one step", [["wire","Receive Start and Clock"],["midi","Preserve realtime message order"],["tick","Consume the selected clock source"],["schedule","Publish the schedulable beat window"],["play","Queue the pattern Note On"],["render","Schedule it on the target instrument"],["state","Report playing position"]]],
-      ["Stop ends this playback epoch", [["wire","Receive Stop"],["midi","Timestamp the stop"],["tick","Stop the current epoch"],["schedule","Invalidate Sequencer lookahead"],["cancel","Cancel pending work from that epoch"],["render","Release voices owned by the sequencer"],["state","Show transport stopped"]]]
+      ["Stop ends this playback epoch", [["wire","Receive Stop"],["midi","Timestamp the stop"],["tick","Stop the current epoch"],["schedule","Cancel fresh steps still in Sequencer"],["play","Emit releases and committed echoes"],["render","Forward over current connections"],["state","Show transport stopped"]]]
     ],
-    check:"A pending step cannot fire after Stop. Live playing remains active. Clock loss uses the same epoch cancellation policy."
+    check:"An accepted step may still sound. A fresh step still in the sequencer stays silent. Live playing continues."
   },
   {
     id:"remote-effect", title:"Run a stereo effect on Processing", place:"Base clock owner · Processing DSP owner · shared TDM", sources:["tdm","dsp","patch"],
@@ -622,19 +622,19 @@ const cases = [
   },
   {
     id:"detach-cleanup", title:"Disconnect, release and rebind", place:"Two-slot Base or Four-slot Base · USB input removed while sustain is down", sources:["midi","patch","lineage"],
-    intro:"A device attachment generation scopes queued events and voice ownership. The Router retires the removed source while preserving desired routes and other controllers’ voices.",
-    nodes:["$apc","usb_host","midi_router","audio_graph","usb_device","session","apc_surface"],
+    intro:"Physical device removal retires an attachment. This example lets the instrument react to a lost source. A matrix edit alone sends no device-loss notification.",
+    nodes:["$apc","usb_host","patchbay","audio_graph","usb_device","session","apc_surface"],
     links:{
-      unplug:["$apc","usb_host","hardware","USB attach / detach"], life:["usb_host","midi_router","status","PortDetached / PortAttached(generation)"],
-      ingress:["usb_host","midi_router","midi","MidiEvent with generation"], cleanup:["midi_router","audio_graph","audio","ReleaseSource(generation)"],
-      external:["midi_router","usb_device","midi","Scoped Note Off / sustain cleanup"], routeState:["midi_router","session","status","Route binding state"],
+      unplug:["$apc","usb_host","hardware","USB attach / detach"], life:["usb_host","patchbay","status","PortDetached / PortAttached(generation)"],
+      ingress:["usb_host","patchbay","midi","MidiEvent with generation"], cleanup:["patchbay","audio_graph","status","PortDetached(generation)"],
+      external:["patchbay","usb_device","midi","MIDI from another connected source"], routeState:["patchbay","session","status","Route binding state"],
       feedback:["session","apc_surface","status","SurfaceSnapshot after reconnect"]
     },
     phases:[
-      ["Retire the disconnected generation", [["unplug","Disconnect while pedal is down"],["life","Retire the old USB attachment"],["cleanup","Release only this source’s local voices and hold"],["external","Clean up owned voices at still-reachable destinations"],["routeState","Report desired routes pending"]]],
+      ["Retire the disconnected generation", [["unplug","Disconnect while pedal is down"],["life","Retire the old USB attachment"],["cleanup","Release only this source’s local voices and hold"],["external","Forward music from a different source"],["routeState","Report desired routes pending"]]],
       ["Bind only the fresh attachment", [["unplug","Reconnect the same controller"],["life","Admit the verified new generation"],["ingress","Discard any late event from the old generation"],["routeState","Publish resolved route state for fresh input"],["feedback","Refresh the controller projection"]]]
     ],
-    check:"A still-reachable output gets scoped cleanup where the routing policy owns the voices. If an output is gone, no stale release or attack is replayed to its replacement."
+    check:"The instrument can release local voices on device loss. The Patchbay generates no MIDI and never replays old traffic to a replacement."
   },
   {
     id:"record-to-sd", title:"Record a performance to microSD", place:"Base surface · Processing recording and local SD", sources:["tdm","dsp","patch"],
@@ -668,35 +668,35 @@ const cases = [
 ];
 const paths = {
   "apc-base": [
-    ["Edit routes or synth parameters", ["$apc","usb_host","midi_router","apc_surface","session"]],
-    ["Return applied state to the pads", ["session","apc_surface","midi_router","usb_host","$apc"]],
-    ["Play through the separate keybed port", ["$apc","usb_host","midi_router","audio_graph","reference_synth"]]
+    ["Edit routes or synth parameters", ["$apc","usb_host","patchbay","apc_surface","session"]],
+    ["Return applied state to the pads", ["session","apc_surface","patchbay","usb_host","$apc"]],
+    ["Play through the separate keybed port", ["$apc","usb_host","patchbay","audio_graph","reference_synth"]]
   ],
   "apc-processing": [
-    ["Play the Processing synth locally", ["$apc","usb_host@Processing","midi_router@Processing","audio_graph@Processing","reference_synth@Processing"]],
+    ["Play the Processing synth locally", ["$apc","usb_host@Processing","patchbay@Processing","audio_graph@Processing","reference_synth@Processing"]],
     ["Edit the Processing synth locally", ["apc_surface@Processing","session@Processing","audio_graph@Processing","reference_synth@Processing"]],
     ["Address a Base route edit on TDM", ["apc_surface@Processing","tdm_packets@Processing","$tdm","tdm_packets@Base","session@Base"]]
   ],
   "piano-sustain": [
     ["Capture on TRS MIDI and broadcast", ["$piano","$din@TRS MIDI","serial_midi@TRS MIDI","tdm_packets@TRS MIDI","$tdm"]],
-    ["Route and play on the Base", ["$tdm","tdm_packets@Base","midi_router@Base","audio_graph@Base","reference_synth@Base"]]
+    ["Route and play on the Base", ["$tdm","tdm_packets@Base","patchbay@Base","audio_graph@Base","reference_synth@Base"]]
   ],
   "key-lights": [
-    ["Physical pitch", ["midi_router","key_lights@Physical","pixels@A","$keys"]],
-    ["Sounding pitch", ["midi_router","audio_graph","key_lights@Sounding","pixels@B","$keys"]]
+    ["Physical pitch", ["patchbay","key_lights@Physical","pixels@A","$keys"]],
+    ["Sounding pitch", ["patchbay","audio_graph","key_lights@Sounding","pixels@B","$keys"]]
   ],
   "dual-panels": [
-    ["Panel A submits the edit", ["stack_i2c","buttons@A","panel_surface@A","session","midi_router"]],
+    ["Panel A submits the edit", ["stack_i2c","buttons@A","panel_surface@A","session","patchbay"]],
     ["Panel B renders shared state", ["session","panel_surface@B","oled@B","stack_i2c"]]
   ],
   "web-midi": [
-    ["PC panel path", ["web_app","$usb@PC link","usb_device@Base","midi_router@Base","web_surface@Base","session@Base"]],
-    ["Instrument path", ["$apc","usb_host@Base","midi_router@Base","audio_graph@Base"]]
+    ["PC panel path", ["web_app","$usb@PC link","usb_device@Base","patchbay@Base","web_surface@Base","session@Base"]],
+    ["Instrument path", ["$apc","usb_host@Base","patchbay@Base","audio_graph@Base"]]
   ],
   "midi-split": [
-    ["Evaluate patch rules", ["$computer","usb_device@Base","midi_router@Base","midi_rules@Base","midi_router@Base"]],
-    ["Low branch to DIN", ["midi_router@Base","tdm_packets@Base","$tdm","tdm_packets@TRS MIDI","serial_midi@TRS MIDI","$amplifier@Bass"]],
-    ["High branch to USB instrument", ["midi_router@Base","usb_host@Base","$amplifier@Lead"]]
+    ["Run the MIDI split program in DSP-VM", ["$computer","usb_device@Base","patchbay@Base","dsp_vm@Base","patchbay@Base"]],
+    ["Low branch to DIN", ["patchbay@Base","tdm_packets@Base","$tdm","tdm_packets@TRS MIDI","serial_midi@TRS MIDI","$amplifier@Bass"]],
+    ["High branch to USB instrument", ["patchbay@Base","usb_host@Base","$amplifier@Lead"]]
   ],
   "cold-boot": [
     ["Discover the stack", ["boot","discovery","stack_i2c","$stack"]],
@@ -709,23 +709,23 @@ const paths = {
   ],
   "apply-patch": [
     ["Prepare and acknowledge the new audio revision", ["$operator","session","audio_graph","session"]],
-    ["Commit routes and publish", ["session","midi_router","session","$operator"]]
+    ["Commit routes and publish", ["session","patchbay","session","$operator"]]
   ],
   "save-recovery": [
     ["Commit the inactive slot", ["$operator","session","flash_store","$flash"]],
     ["Recover a revision at boot", ["flash_store","boot","patch_loader","session"]]
   ],
   "sequencer-clock": [
-    ["Clock and schedule", ["$clock","usb_host","midi_router","transport","sequencer"]],
-    ["Play or cancel through the same source", ["transport","sequencer","midi_router","audio_graph"]]
+    ["Clock and schedule", ["$clock","usb_host","patchbay","transport","sequencer"]],
+    ["Play through the current connections", ["transport","sequencer","patchbay","audio_graph"]]
   ],
   "remote-effect": [
     ["Address an effect edit to Processing", ["tdm_packets@Base","audio_tdm@Base","$tdm","audio_tdm@Processing","tdm_packets@Processing","session@Processing"]],
     ["Share PCM and return wet audio", ["audio_tdm@Base","$tdm","audio_tdm@Processing","audio_graph@Processing","biquad@Processing","audio_graph@Processing","audio_tdm@Processing","$tdm","audio_tdm@Base"]]
   ],
   "detach-cleanup": [
-    ["Release the departed source", ["$apc","usb_host","midi_router","audio_graph"]],
-    ["Report the new binding", ["usb_host","midi_router","session","apc_surface"]]
+    ["Report the departed source", ["$apc","usb_host","patchbay","audio_graph"]],
+    ["Report the new binding", ["usb_host","patchbay","session","apc_surface"]]
   ],
   "record-to-sd": [
     ["Address the Processing recording owner", ["session@Base","tdm_packets@Base","$tdm","tdm_packets@Processing","session@Processing","recorder@Processing"]],
@@ -1095,7 +1095,7 @@ function tdmView() {
 
 function moduleDirectory(selected) {
   const overviewPaths = [
-    ["Musical MIDI", ["usb_host", "midi_router", "midi_rules", "midi_router", "audio_graph", "reference_synth"]],
+    ["Musical MIDI", ["usb_host", "patchbay", "dsp_vm", "patchbay", "audio_graph", "reference_synth"]],
     ["Surface edit", ["apc_surface", "session", "audio_graph"]],
     ["Audio output", ["audio_graph", "biquad", "audio_graph", "audio_tdm", "$speaker"]],
     ["Patch staging", ["patch_compiler", "sd_store", "session", "patch_loader"]],

@@ -3,8 +3,8 @@
 | Context | Start here |
 |---|---|
 | [Performance](labs/orchestration/GLOSSARY.md) | Playing, routing, recording, and controlling a live rig |
-| [MIDI processor](labs/midi-processor/GLOSSARY.md) | Patchbay connections, programmable MIDI filters and gates |
-| [DSP-VM](labs/dsp-vm/GLOSSARY.md) | Instruments, patches, voices, buffer sharing, and audio tracks |
+| [Patchbay](labs/patchbay/GLOSSARY.md) | MIDI and audio ports, routes and inserts |
+| [DSP-VM](labs/dsp-vm/GLOSSARY.md) | Instruments, patches, voices, buffers, audio tracks and [MIDI Signal Processing](labs/dsp-vm/GLOSSARY.md#midi-signal-processing) |
 | [Lua](labs/lua-runtime/GLOSSARY.md) | Scripts and the lifetime of their work |
 | [USB](labs/usb-descriptors/GLOSSARY.md) | Device interfaces and host connections |
 

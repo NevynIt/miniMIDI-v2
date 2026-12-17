@@ -14,6 +14,10 @@
 
 Bind the computer's Web MIDI ports to the published board panel protocol. Render confirmed route and synth settings with a visible pending or disconnected state.
 
+## Composite wiring
+
+The [scope discussion](../../../labs/orchestration/GRAPH.md#read-the-ports) places complex multiport authoring in the browser. Try a mic and a key feeding one program that outputs both audio and MIDI. Expose a simple group, leave its private wiring intact during a matrix edit and close the editor. The prepared rig should keep playing. The browser may also edit an independent [surface setup](../../../labs/orchestration/PLAY.md#change-only-what-you-choose).
+
 ## Acceptance fixture
 
 With fake ports, test access denial, port selection, a route edit, cutoff readback and reconnect. The browser requests a new snapshot and drops events from the departed port generation.

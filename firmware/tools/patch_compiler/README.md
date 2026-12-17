@@ -14,6 +14,10 @@
 
 Compile the first editable routes and native audio graph into a deterministic, versioned package for an explicit capability profile. Emit source-located errors.
 
+## Typed port experiments
+
+Explore [offline authoring](../../../labs/orchestration/PLAY.md#bring-the-workshop-with-the-instrument) using the browser, device SD and available assembly tools. Keep signal types and directions distinct from channel counts, event counts and knobs. Prepare a composite with its selected public ports. The same published connections should work with a compatible native implementation. Installing the result leaves the current selection alone.
+
 ## Acceptance fixture
 
 Compile the same source twice and compare bytes. Load the valid package with Patch Loader. Reject an unknown operator, incompatible board role and a graph exceeding resource bounds.

@@ -24,7 +24,9 @@ All twelve worktrees are prepared on first startup by default. To prepare only D
 
 > Work in /workspace/labs/dsp-vm/labs/dsp-vm on branch labs/dsp-vm. Read the parent labs/AGENTS.md and BRIEF.md. Build on /reference/miniMIDI, complete the full DSP-VM experiment, and commit your work locally. Use web port 8101. Do not push or change other labs.
 
-For any other lab substitute its name and port from labs.json. If not prepared, use ./labs.sh lab NAME on the host or ask an existing session to run lab-worktree NAME. lab-worktree list shows existing checkouts and ports; the helper does not launch a new session or switch another session's cwd.
+For routing, choose `/workspace/labs/patchbay` on branch `labs/patchbay` and open [labs/patchbay/BRIEF.md](../patchbay/BRIEF.md). The Patchbay workbench uses port 8109. For audio, MIDI processing or mixed programs, choose `/workspace/labs/dsp-vm` on `labs/dsp-vm`. Start at [labs/dsp-vm/BRIEF.md](../dsp-vm/BRIEF.md). All three use the same workbench on port 8101.
+
+For other labs, use the names and ports in [labs.json](labs.json). Run `./labs.sh lab NAME` on the host or `lab-worktree NAME` inside the container. `lab-worktree list` shows checkouts, ports and the roles of the collaborating music labs. The helper leaves running sessions in place.
 
 ```sh
 ./labs.sh lab list

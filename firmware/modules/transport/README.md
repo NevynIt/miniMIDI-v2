@@ -7,7 +7,7 @@
 | Writable directory | `firmware/modules/transport/` |
 | Placement | Base · service |
 | Control | `setTempo(), selectClock(), start(), stop()` |
-| Inputs | Clock/Start/Stop MIDI from the selected Router port; edits from Session. |
+| Inputs | Clock/Start/Stop MIDI from the selected Patchbay port; edits from Session. |
 | Outputs | TransportWindow and epoch changes to Sequencer; readback to Session. |
 
 ## First implementation

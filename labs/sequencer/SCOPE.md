@@ -21,10 +21,12 @@ This listening example uses existing Lua and DSP builds with an offline score. T
 
 | The musician wants to… | Sequencer responsibility | Partner |
 |---|---|---|
-| Arpeggiate a held chord | Generate timed notes live, even before recording or starting a song. Keep playing when the destination changes. | MIDI can build a chord immediately and route the result. DSP-VM or external gear sounds the notes. |
-| Capture a performance | Select one recording port and keep every arriving event in order, with timing and overdub membership. See [Q1](../orchestration/REVIEW.md#first-round-with-jill). | MIDI routing decides which sources reach the port, individually or merged. An audio recorder preserves rendered sound. |
+| Arpeggiate a held chord | Generate timed notes live, even before recording or starting a song. Keep playing when the destination changes. | A [DSP-VM MIDI program](../dsp-vm/SCOPE.md#midi-signal-processing) can build a chord immediately. The [Patchbay](../patchbay/BRIEF.md) routes the result. DSP-VM or external gear sounds the notes. |
+| Capture a performance | Select one recording port and keep every arriving event in order, with timing and overdub membership. See [Q1](../orchestration/REVIEW.md#first-round-with-jill). | Patchbay connections determine the sources at the [recording port](docs/adr/0001-record-the-routed-input.md). An audio recorder preserves rendered sound. |
 | Move a control while the clip plays | Record or emit ordered changes. Also expose settings such as Swing to other callers. | The destination reports its latest applied value. The [shared rehearsal](../orchestration/BUFFERS.md#one-block-three-writers) distinguishes events from that value. |
-| Stop one part | Stop producing fresh steps from that part. Preserve releases and note echoes already triggered. | DSP-VM handles voice and audio tails. Panic is a separate explicit action. |
+| Stop one part | Cancel [fresh steps still with the sequencer](../orchestration/docs/adr/0002-stop-at-handoff.md). Emit releases and triggered echoes through the current wiring. | DSP-VM handles voice and audio tails. Panic is a separate explicit action. |
+
+One clock advances the engine independently of how many cables are connected. Expose [recording and command inputs, playback and automation outputs and timed processors](../orchestration/GRAPH.md#one-sequencer-several-moments-in-time). A recording cable pulled after an attack can leave an incomplete take. How to play that take belongs to the sequencer review.
 
 The same performance should run against a virtual clock on a PC, in the browser through WebAssembly, and with no screen or synth attached. A local sound preview makes timing audible. An optional adapter plays the same score on Prism.
 
@@ -35,7 +37,7 @@ The same performance should run against a virtual clock on a PC, in the browser 
 | Musical time and transport | Feed the same clock to the sequencer and a metronome. Switch tempo, seek and inject a delayed clock update. Compare scheduled and actual times. |
 | Event recording and pattern editing | Open one performance as a live take, a step grid and a timeline. Keep original event times and overdub membership through edits and save/reload. |
 | A small C++ interface | Drive the same requests from a native caller and a web controller. Add Lua and MIDI adapters without adding gesture or display concepts to the core. |
-| Repeatable performances | Save inputs, edits, clock changes, random seed and expected outputs. Replay the same case in a router, a renderer or a debugger. |
+| Repeatable performances | Save inputs, edits, clock changes, random seed and expected outputs. Replay the same case in the Patchbay, a renderer or a debugger. |
 | A timing and memory budget | Measure late events, peak queue use, event storage, undo depth and worst service time for realistic music and bursts. Report hardware evidence separately. |
 
 ### Agree on behavior before fixing the interface
@@ -65,12 +67,12 @@ Keep the timing path bounded. The engine can run with scripting, rendering and d
 
 | Lab | Independent work after scope review | First meeting point |
 |---|---|---|
-| MIDI, sequencer and DSP-VM | Supply simulated neighbours for the same [performance](../ORCHESTRATION.md#midnight-glass). Surfaces interpret gestures, MIDI routes, the sequencer arranges events and DSP-VM renders. | Compare note order and control changes. Switch sounds while arpeggiating. |
+| Patchbay, sequencer and DSP-VM | Supply simulated neighbours for the same [performance](../ORCHESTRATION.md#midnight-glass). Surfaces interpret gestures. Patchbay connects ports. The sequencer arranges events. DSP-VM programs transform notes and render sound. | Compare note order and control changes. Switch sounds while arpeggiating. |
 | Lua | Install a pattern, request a launch and exit. | Replay the [reference phrase](fixtures/atlas-prism.csv) with the script closed. |
 | Audio buffers and looper | Explore track timing and ring wrap independently of the looper's sample storage, fades and overdubs. | Compare a next-bar request with the first recorded frame, including a rejected request when full. |
 | Surfaces | Compare provisional interfaces once two callers can drive the same commands. | Reconnect during playback and recover current and pending state. |
 
-For the first run, supply local input traces, an event log, a small audible output and a simulated audio destination. Keep the full router, physical surfaces, Lua runtime, instrument implementation and sample storage independently replaceable. Exercise real neighbors as they become available.
+For the first run, supply local input traces, an event log, a small audible output and a simulated audio destination. Keep the Patchbay, physical surfaces, Lua runtime, instrument implementation and sample storage independently replaceable. Exercise real neighbors as they become available.
 
 ### Two decisions worth learning from
 

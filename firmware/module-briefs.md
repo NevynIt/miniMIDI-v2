@@ -2,6 +2,8 @@
 
 The 32 firmware modules and two computer tools each have an owned directory, proposed interface, first implementation slice and acceptance fixture. The [firmware atlas](../docs/firmware-atlas.html) illustrates the main integration paths in 15 scenarios.
 
+**Revised musical scope.** The [Patchbay](../labs/patchbay/BRIEF.md) connects MIDI and audio, including chains and Returns. [DSP-VM](../labs/dsp-vm/BRIEF.md) covers instruments, effects, [MIDI processing](../labs/dsp-vm/SCOPE.md#midi-signal-processing) and mixed programs. The [port model](../labs/orchestration/GRAPH.md#read-the-ports) also applies to native routines. How much execution code the programs share remains open.
+
 Assign the brief’s directory to one implementation agent. Supply the published [shared contracts](contracts/README.md) and fixtures as read-only inputs. The [target assembly](targets/README.md) owner builds the end-to-end profile and handles changes that cross module boundaries.
 
 ## Boot, runtime and hardware binding
@@ -22,8 +24,7 @@ Assign the brief’s directory to one implementation agent. Supply the published
 | [USB Host](modules/usb_host/README.md) | Two-slot Base / Four-slot Base / Processing · instrument-facing | [01](../docs/firmware-atlas.html#apc-base) · [02](../docs/firmware-atlas.html#apc-processing) · [04](../docs/firmware-atlas.html#key-lights) · [06](../docs/firmware-atlas.html#web-midi) · [07](../docs/firmware-atlas.html#midi-split) · [12](../docs/firmware-atlas.html#sequencer-clock) · [14](../docs/firmware-atlas.html#detach-cleanup) |
 | [Serial MIDI](modules/serial_midi/README.md) | TRS MIDI · firmware target | [03](../docs/firmware-atlas.html#piano-sustain) · [07](../docs/firmware-atlas.html#midi-split) |
 | [CV and Gate I/O](modules/cv_gate/README.md) | Eurorack CV and gate · firmware target | [Standalone USB](../hardware/eurorack-cv/README.md#standalone-usb) |
-| [MIDI Router](modules/midi_router/README.md) | Base, optional Processing · service | [01](../docs/firmware-atlas.html#apc-base) · [02](../docs/firmware-atlas.html#apc-processing) · [03](../docs/firmware-atlas.html#piano-sustain) · [04](../docs/firmware-atlas.html#key-lights) · [05](../docs/firmware-atlas.html#dual-panels) · [06](../docs/firmware-atlas.html#web-midi) · [07](../docs/firmware-atlas.html#midi-split) · [10](../docs/firmware-atlas.html#apply-patch) · [12](../docs/firmware-atlas.html#sequencer-clock) · [14](../docs/firmware-atlas.html#detach-cleanup) |
-| [MIDI Rules](modules/midi_rules/README.md) | Base / Processing · service | [07](../docs/firmware-atlas.html#midi-split) |
+| [Patchbay](modules/patchbay/README.md) | Base, optional Processing · service | [01](../docs/firmware-atlas.html#apc-base) · [02](../docs/firmware-atlas.html#apc-processing) · [03](../docs/firmware-atlas.html#piano-sustain) · [04](../docs/firmware-atlas.html#key-lights) · [05](../docs/firmware-atlas.html#dual-panels) · [06](../docs/firmware-atlas.html#web-midi) · [07](../docs/firmware-atlas.html#midi-split) · [10](../docs/firmware-atlas.html#apply-patch) · [12](../docs/firmware-atlas.html#sequencer-clock) · [14](../docs/firmware-atlas.html#detach-cleanup) |
 
 ## Control surfaces and feedback
 
@@ -52,6 +53,7 @@ Assign the brief’s directory to one implementation agent. Supply the published
 | --- | --- | --- |
 | [Transport](modules/transport/README.md) | Base · service | [12](../docs/firmware-atlas.html#sequencer-clock) |
 | [Sequencer](modules/sequencer/README.md) | Base · service | [12](../docs/firmware-atlas.html#sequencer-clock) |
+| [DSP-VM](modules/dsp_vm/README.md) | Base / Processing · execution placement under review | [07](../docs/firmware-atlas.html#midi-split) |
 | [Audio Graph](modules/audio_graph/README.md) | Base / Processing · audio core | [01](../docs/firmware-atlas.html#apc-base) · [02](../docs/firmware-atlas.html#apc-processing) · [03](../docs/firmware-atlas.html#piano-sustain) · [04](../docs/firmware-atlas.html#key-lights) · [06](../docs/firmware-atlas.html#web-midi) · [08](../docs/firmware-atlas.html#cold-boot) · [10](../docs/firmware-atlas.html#apply-patch) · [12](../docs/firmware-atlas.html#sequencer-clock) · [13](../docs/firmware-atlas.html#remote-effect) · [14](../docs/firmware-atlas.html#detach-cleanup) · [15](../docs/firmware-atlas.html#record-to-sd) |
 | [Reference Synth](modules/reference_synth/README.md) | Base / Processing · audio core · per instrument | [01](../docs/firmware-atlas.html#apc-base) · [02](../docs/firmware-atlas.html#apc-processing) · [03](../docs/firmware-atlas.html#piano-sustain) · [10](../docs/firmware-atlas.html#apply-patch) |
 | [Biquad](modules/biquad/README.md) | Base / Processing · audio core · per effect | [03](../docs/firmware-atlas.html#piano-sustain) · [13](../docs/firmware-atlas.html#remote-effect) |

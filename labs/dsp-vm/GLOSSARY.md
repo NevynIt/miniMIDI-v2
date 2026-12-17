@@ -1,6 +1,6 @@
 # DSP virtual machine
 
-The DSP lab covers authoring, playing and inspecting programmable audio.
+The DSP-VM lab covers authoring, playing and inspecting audio, [MIDI](#midi-signal-processing) and mixed programs.
 
 ## Language
 
@@ -173,3 +173,30 @@ The input before the effect.
 
 **Wet signal**
 The processed sound before mixing with the **dry signal**.
+
+## MIDI Signal Processing
+
+**Signal port**
+A named input or output for a particular kind of signal. A MIDI port can carry several notes at once.
+
+**MIDI Signal Processing (MSP)**
+Processing a performance as ordered MIDI messages. Examples include generating a chord, changing velocity and selecting an output **signal port**.
+
+**MIDI filter**
+A programmable part of the rig with its own input and output **signal ports**. Its program can emit messages from incoming events, its playing state or a **shared value**, even during an empty **processing window**. A note of identical pitch at its input and output represents two distinct events.
+_Avoid_ using “filter” on its own when a sound processor such as a low-pass filter is also in the discussion.
+
+**Passthrough**
+A behaviour of a connected **MIDI filter** that emits a matching message for each incoming message. The filter still receives the performance.
+
+**Processing window**
+An interval of performance time whose ordered messages a **MIDI filter** can consider together before emitting its first result. Several messages can occur at the same instant. An empty window has no incoming MIDI messages.
+
+**Shared value**
+A current setting or measurement that a **MIDI filter** and a DSP patch deliberately share on one device. For example, the number of held keys can control how bright an instrument sounds.
+
+**Gate**
+The active interval between a note's attack and release. In a harmonizer, one input gate can control several independently emitted output notes, even when none shares the input pitch. An instrument may keep sounding after release.
+
+**Ruleset**
+A collection of rules that match incoming events or the current playing state and specify the actions to take. Several rules can respond to one event.

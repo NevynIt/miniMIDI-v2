@@ -7,12 +7,12 @@
 | Writable directory | `firmware/modules/key_lights/` |
 | Placement | Base · service · per view |
 | Control | `configure(noteMap, physicalOrSoundingView), render(view)` |
-| Inputs | PhysicalKeyView from Router or SoundingNoteView from Audio Graph; sustain and release state. |
+| Inputs | Original key events from the patchbay or SoundingNoteView from Audio Graph. |
 | Outputs | PixelFrame to the particular Pixel Output assigned to this instrument. |
 
 ## First implementation
 
-Map physical key state or sounding notes to a configured strip view. Handle orientation, transpose and held-by-sustain status from explicit projections.
+Use events from before the filter to show the physical keys, or the instrument's sounding notes to show sustained and transposed pitches. Keep display state in the surface.
 
 ## Acceptance fixture
 

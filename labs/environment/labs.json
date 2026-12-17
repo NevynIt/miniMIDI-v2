@@ -1,6 +1,7 @@
 [
   {
     "name": "dsp-vm",
+    "role": "Instruments, audio effects, MIDI processing and mixed programs",
     "port": 8101
   },
   {
@@ -32,11 +33,13 @@
     "port": 8108
   },
   {
-    "name": "midi-processor",
+    "name": "patchbay",
+    "role": "MIDI and audio connections, effect chains and Returns",
     "port": 8109
   },
   {
     "name": "sequencer",
+    "role": "Musical timing, recording, playback and automation",
     "port": 8110
   },
   {

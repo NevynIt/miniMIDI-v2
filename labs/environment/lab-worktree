@@ -45,11 +45,12 @@ prepare() {
     fi
     test -f "$dest/labs/$name/BRIEF.md"
     printf 'Lab: %s\nCheckout: %s\nWork directory: %s/labs/%s\nBranch: %s\nWeb port: %s\n' "$name" "$dest" "$dest" "$name" "$branch" "$port"
+    jq -r --arg name "$name" '.[] | select(.name == $name and .role) | "Role: \(.role)"' "$manifest"
 }
 init
 case "${1:-list}" in
     init) ;;
-    list) jq -r '.[] | "\(.name)  port=\(.port)"' "$manifest"; git -C "$repo" worktree list ;;
+    list) jq -r '.[] | "\(.name)  port=\(.port)" + (if .role then "  " + .role else "" end)' "$manifest"; git -C "$repo" worktree list ;;
     fetch) git -C "$repo" fetch origin "${LAB_BASE:-main}" ;;
     all) while read -r name; do prepare "$name"; done < <(jq -r '.[].name' "$manifest") ;;
     *) prepare "$1" ;;

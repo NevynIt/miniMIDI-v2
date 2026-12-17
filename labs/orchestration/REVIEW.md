@@ -1,27 +1,61 @@
-# Midnight Glass · three lab reviews
+# Midnight Glass · scope by owner
 
 **Scope discussion with Jill · 17 December 2026** · [The performance](../ORCHESTRATION.md#midnight-glass) · [Common score](BUFFERS.md#one-block-three-writers) · [Vocabulary](GLOSSARY.md)
 
 **Start with the same jam.** Enable harmony before playing C. Try the chord directly, then play it again with the live arp. Overdub a reply and move Colour over automation. Let another board move it again. Route the next notes to external gear. Stop the loop after a hit that triggers two echoes. Listen to what carries on.
 
-**Review status.** MIDI processor, sequencer and DSP-VM have reviewed the shared rehearsal and the seven-event score together. Jill's MIDI rounds have since clarified [connections](../midi-processor/SCOPE.md#jills-first-round), [filter programs](../midi-processor/SCOPE.md#jills-second-round) and [window access and local sharing](../midi-processor/SCOPE.md#jills-third-round). Synchronizing Pulse to tempo remains open.
+**Agreed scope.** [Patchbay](../patchbay/BRIEF.md) owns the wiring. [DSP-VM](../dsp-vm/BRIEF.md) owns audio, [MIDI processing and mixed programs](../dsp-vm/SCOPE.md#midi-signal-processing). Use distinct scores to measure how much assembly and runtime code they can share. That implementation choice remains open.
 
-Each lab can simulate its neighbours. Use the short score to check event order separately from the jam. Keep the whole lab brief in view. The following prompts are drafts for Jill's review before implementation.
+## Interview by owner
 
-## MIDI processor
+The numbers here refer to Jill's original MIDI interview. The [decision map](#decision-map) links to the records. The Patchbay scope is agreed through Q47. The other labs keep their own review and implementation decisions.
 
-**Can I program a whole chord, play it from one key and choose where each note goes?** [Full brief](../midi-processor/BRIEF.md) · [MIDI Signal Processing (MSP)](../midi-processor/SCOPE.md)
+| Questions | Who takes them | What carries forward |
+|---|---|---|
+| Q1 | Destination and surface | Report applied values. The surface draws them. Patchbay delivers routed updates. |
+| Q2 | Lua and other callers | Choose a routed message or a direct call. Only messages reaching the recording port enter a take. |
+| Q3 | Patchbay and DSP-VM | A cable connects ports. A filter is a separate node. |
+| Q4–9 | DSP-VM | The input gate drives the whole authored chord. The program chooses its local outputs. Compare one stream with several buffers and start with DSP assembly. |
+| Q10–14 | DSP-VM | Inspect the whole window, including an empty one. Test one regular tick and ordinary same-core shared writes before adding machinery. |
+| Q15 | DSP-VM | One program may read and emit both kinds of signal. |
+| Q16 | Patchbay | Connect compatible public ports across the rig. Local storage sharing remains an experiment. |
+| Q17 | Authoring and runtime | Publish reusable groups. Keep private wiring private. |
+| Q18 | Sequencer and destinations | Stop up to handoff. Committed repeats and releases still go out. Let sound decay. |
+| Q19–20 | Surfaces and instrument authors | Tap to latch the default matrix. Audition is separate. Publish musical controls and let each surface lay them out. |
+| Q21 | Compiler and loader | Install separately from activation. Try the offline browser and SD workflow. |
+| Q22 | Instrument slot and Patchbay | Keep compatible routes and attached effects across a sound swap. |
+| Q23–25 | Patchbay | Offer processed or original source, explicit one-tick Return and cable edits with zero generated MIDI. |
+| Q26–28 | [Surfaces and assignment editor](PLAY.md#change-only-what-you-choose) | The Panic gesture, Learn and mappings stay with the surfaces. Q38 adds a rig requirement for access to Panic under load. Changing the sound alone keeps the APC map. |
+| Q29 | DSP-VM | Keep audio, [MIDI](../dsp-vm/SCOPE.md#midi-signal-processing) and mixed work in one folder, brief, glossary and decision series. Patchbay tests connections with simulated processors. |
+| Q30 | Patchbay | [Sum audio at unity gain](../patchbay/docs/adr/0002-separate-patching-from-processing.md#sum-audio-at-unity-gain) before the sink chain. Mixing controls and limiting are explicit choices. |
+| Q31–33 | Patchbay | [One mono channel per audio cable](../patchbay/SCOPE.md#wire-the-left-and-right-sides). Stereo takes two independent connections. Splits and merges are deliberate. |
+| Q34 | Patchbay | [The second cable is enough](../patchbay/SCOPE.md#add-one-cable). Share a source to split or share a sink to merge. No extra processor is required. |
+| Q35 | Patchbay | Apply [one or several cable changes together](../patchbay/SCOPE.md#change-the-wiring-live) at the next local tick. |
+| Q36 | Instrument slot and Patchbay | [Keep an existing cable](docs/adr/0004-install-before-activation.md) when a published output falls silent. Q39 narrows the stereo example to browser setup. |
+| Q37 | Patchbay | [Switch audio immediately](../patchbay/docs/adr/0002-separate-patching-from-processing.md#change-cables-together-at-the-next-tick) at the tick boundary. A click is acceptable. Add a processor for a fade. |
+| Q38 | Patchbay, runtime and surfaces | [Allow feedback](docs/adr/0003-patch-sources-to-sinks.md#leave-the-player-in-control-of-feedback). Protect the rig and keep cable edits and Panic responsive without a screen. A failed-route light is a surface idea. |
+| Q39 | Patchbay and browser editor | [One audio channel per simple hardware slot](../patchbay/SCOPE.md#one-channel-on-the-hardware). Set up multichannel instruments in the [browser](PLAY.md#build-a-multichannel-instrument), drawing on Cantabile. No universal bank of spare ports. |
+| Q40 | Patchbay | [Connect the cable that closes the loop](GRAPH.md#feedback-you-can-see) with a visible one-tick delay. Keep explicit Returns. |
+| Q41 | Patchbay, device adapter and surface | [Apply the move](../patchbay/SCOPE.md#move-to-an-unplugged-synth). Pulse the pending destination pad until the configured synth returns. |
+| Q42 | Browser editor and Patchbay | [Expose named outputs of the same instrument](PLAY.md#build-a-multichannel-instrument) on separate mono hardware slots. |
+| Q43 | Patchbay | [Remove the automatic delay](GRAPH.md#feedback-you-can-see) when the loop no longer needs it. An explicit Return keeps its tick. |
+| Q44 | Rig, destinations and surfaces | [Panic stays engaged until Resume](docs/adr/0002-stop-at-handoff.md#panic-stays-engaged-until-resume). Silence local outputs, request external silence and keep wiring visible and editable. |
+| Q45 | Patchbay | [Clear queued music on Panic](../patchbay/SCOPE.md#recover-from-feedback), including Returns. Discard incoming music until Resume. Controls stay live. |
+| Q46 | Patchbay | [Discard the contents of a removed automatic delay](../patchbay/SCOPE.md#make-the-loop-visible). Other paths carry on. |
+| Q47 | Patchbay | Scope closed. Implement and measure on PC and browser. Hardware testing awaits Jill’s authorization. |
+
+## Patchbay
+
+**Can I change one cable and leave the rest of the jam alone?** [Revised brief](../patchbay/BRIEF.md) · [Test scores](../patchbay/SCOPE.md)
 
 | Sharpen the experiment | What matters |
 |---|---|
-| Expert check | Compare the input, the program's emitted records and actual deliveries. A generated C can hide a leaked input C. A correct final knob position can hide a duplicate write. |
-| Raw material | DSP assembly, execution phases and buffer operations, Jill's original rules and transformations, MIDI bytes, USB packets, P-85 key times, patch CC declarations. |
-| Method | Try existing DSP programs' block and sample execution models with sparse MIDI buffers. Replay a chain on a virtual clock in native C++ and WASM. Vary window boundaries and output capacity. Inspect Learn and panel feedback with Playwright. |
-| Independent evidence | C in, D–F♯–A out, then three releases. A same-time release and retrigger produce six ordered messages. Separately, count four note events and three Colour changes in the shared score. Commands and display refreshes add zero musical events. |
+| Expert check | Compare the signal at every exposed port and the number of times each effect ran. A correct mix can hide duplicate work. |
+| Raw material | Typed port lists, original MIDI events, PCM blocks, ordered processors, timestamps and connection edits. |
+| Method | Use a virtual clock and simulated neighbours. Compare prepared routes with direct calls in native C++ and WebAssembly. Repeat with an unrelated edit. |
+| Independent evidence | Six events reach the unchanged recorder in every cable test. Both outputs get reverb once. Only USB gets echo. A deliberate Return adds one tick. Time a cable cut and Panic separately during a feedback storm. |
 
-**Draft prompt**
-
-> Recover the full processor and workbench. Author a harmonizer in assembly, starting with the DSP-VM unchanged. Use a whole input window to select a note and share the count of held keys with an instrument. Connect filters, switch outputs from the program, record either side, learn a control and trace every delivery. Simulate surfaces, sequencer and instruments. Prototype each choice an experiment can settle. Measure event order, fidelity, chain latency, memory and failure behaviour. Recommend from the results and bring musical preferences to Jill.
+> Patch a source through an effect to two sinks, combine sources before a sink effect and record the original feed. Change a cable mid-phrase. Close the browser. Replay a mixed feedback case through a visible Return. Prototype choices an experiment can settle. Compare event order, audio, edit time, latency, memory and missed deadlines. Recommend from the results and leave musical preferences to Jill.
 
 ## Sequencer
 
@@ -32,7 +66,7 @@ Each lab can simulate its neighbours. Use the short score to check event order s
 | Expert check | Separate what was played, what was generated and what the destination applied. Verify that undo removes one contribution while an unrelated edit and its timing survive. |
 | Raw material | Original `sequencer.cpp` and `mod_Sequencer.cpp`, timestamped notes, pedals and CCs, [Atlas events](../sequencer/fixtures/atlas-prism.csv), the seven events in the common score. |
 | Method | Replay on a virtual clock with native C++ and WASM event logs. Vary service windows, split at frame 24, change tempo and move the loop boundary. Compare capture and scheduling options. |
-| Independent evidence | Preserve both strikes in the short score. In the Atlas example, the overdub includes a note 576 frames late at 48 kHz. Undo removes that part. In the live rehearsal the separate bass edit survives. On Stop, two triggered echoes finish and the next pattern step stays silent. |
+| Independent evidence | Preserve both strikes in the short score. In the Atlas example, the overdub includes a note 576 frames late at 48 kHz. Undo removes that part. In the live rehearsal the separate bass edit survives. On Stop, emit both triggered echoes and suppress a fresh step still with the sequencer. An accepted step can sound. |
 
 **Draft prompt**
 
@@ -53,23 +87,41 @@ Each lab can simulate its neighbours. Use the short score to check event order s
 
 > Use the existing instrument runtime to explore Midnight Glass. Supply timed notes and competing Colour moves. Trace modulation and the sound left after a route change. Prototype choices an experiment can settle around parameter delivery, storage and timing. Measure correctness, audible consequences, memory and execution cost. Recommend the best observed option. Bring musical preferences to Jill.
 
+### MIDI Signal Processing
+
+**Can I program a whole chord on one key and choose which outputs it plays?** [MIDI and mixed program tests](../dsp-vm/SCOPE.md#independent-experiment)
+
+| Sharpen the experiment | What matters |
+|---|---|
+| Expert check | Compare inputs and emitted records separately. A generated C can hide a leaked input C. |
+| Raw material | Jill's rule sketches, MIDI bytes and USB packets, DSP assembly, buffer operations and VM validation. |
+| Method | Compare the unchanged VM with an independent native filter. Vary windows and capacity. Include no audio ports, no signal outputs and a mixed patch. |
+| Independent evidence | C in, D–F♯–A out, then three releases. A same-time release and retrigger produce six ordered messages. Two syllables produce two bass gates. |
+
 ## First round with Jill
 
-**Sequencer Q1 · decided by Jill.** The recorder selects one input port and records every event arriving there in order. Routing determines the contents. Route just the P-85 for a solo take, or merge several sources into that same port for a combined take. The recorder needs no separate gesture versus all-writers mode.
+**Sequencer Q1.** Jill chose [one recording port](../sequencer/docs/adr/0001-record-the-routed-input.md). Patch the P-85 alone for a solo take, or merge several sources at the same port for a combined take.
 
-**MIDI Q1–Q4 · answered by Jill.** The panel module displays the applied value. MIDI delivers the routed update. A caller can use MIDI or bypass it with a direct call. The patchbay connects ports. Programmable filters can have several inputs and outputs and can be chained. The harmonizer uses the incoming C as a gate for all its generated notes.
+## Decision map
 
-## Second MIDI round with Jill
+| Owner | Recorded choices |
+|---|---|
+| Patchbay | [02 · Live wiring, mono cables and unity gain](../patchbay/docs/adr/0002-separate-patching-from-processing.md) |
+| Sequencer | [01 · Record everything reaching one input](../sequencer/docs/adr/0001-record-the-routed-input.md) |
+| DSP-VM | [22 · Whole windows and empty input](../dsp-vm/docs/adr/0022-expose-the-whole-window.md) · [23 · Share local values](../dsp-vm/docs/adr/0023-share-local-values-with-dsp.md) · [24 · Process audio and emit MIDI](../dsp-vm/docs/adr/0024-allow-a-patch-to-emit-audio-and-midi.md) |
+| Shared rig | [01 · Reusable groups](docs/adr/0001-reuse-groups-as-nodes.md) · [02 · Stop at handoff](docs/adr/0002-stop-at-handoff.md) · [03 · Sources, sinks and Returns](docs/adr/0003-patch-sources-to-sinks.md) · [04 · Install, select and swap](docs/adr/0004-install-before-activation.md) · [05 · Routed MIDI or a direct call](docs/adr/0005-allow-direct-control.md) |
 
-**Q5–Q9 · clarified by Jill.** The program emits every output, including any C that sounds like its input. A connected filter running passthrough can remember a held C. An input disconnected at the time of the attack missed it. The program can choose among its outputs. The patchbay connects them to the rig.
+These are the same ten records grouped by owner. Former MIDI 01 moved to sequencer 01 and MIDI 03 to shared 05. MIDI 05, 06 and 08 moved to DSP-VM 22, 23 and 24. The harmonizer example from MIDI 04 lives in Patchbay 02. The silent keyboard from MIDI 07 lives in DSP-VM 22.
 
-**To test.** Run the same DSP assembly, opcodes and execution flow over [short windows of MIDI messages](BUFFERS.md#midi-processing-windows). Compare one ordered stream carrying local output numbers with separate buffers. Leave VM changes, the encoding and behaviour during live rewiring open.
+**Three distinctions to keep when integrating.**
 
-## Third MIDI round with Jill
+- A surface remembers a press, a program can remember its output and an [instrument owns its voices](../dsp-vm/docs/adr/0015-instrument-voices.md). A cable retains no note history. [Run Stop and repatching separately](GRAPH.md#change-a-cable-while-a-chord-rings).
+- [DSP executes all active bindings](../dsp-vm/docs/adr/0010-single-core-patch-execution.md). The [surface and its assignment editor](PLAY.md#change-only-what-you-choose) decide which requests to send. The receiving patch determines what they mean.
+- The [USB build's core split](../usb-descriptors/docs/adr/0002-audio-core.md) concerns USB service and audio. The shared-value rehearsal puts two programs on one core. Crossing a core or a board needs a measured handoff. The [Lua workspace](../lua-runtime/docs/adr/0001-instrument-owns-live-configuration.md) can close while the rig keeps playing.
 
-**Q10–Q11 · agreed.** A program may inspect the entire input window before emitting anything. A MIDI filter and DSP patch on one device may deliberately share a value. In [one note shaped by three keys](BUFFERS.md#one-note-shaped-by-three-keys), the held-key count affects the sound directly. Recording the count as MIDI requires sending messages to the recording port.
+**To measure.** Compare a [1 ms tick](BUFFERS.md#one-processing-tick) with the existing USB block size. The sequencer supplies a scheduled arp step, DSP supplies an audio onset, and MSP changes the chord later. Patchbay preserves the ordered deliveries. Each lab can simulate the others. Preserve the result across unrelated cable edits. Compare the [two scheduling ideas](GRAPH.md#what-would-run-on-the-pico) and measure the cost of the Return. The one-tick delay is agreed. Its duration in milliseconds remains experimental.
 
-The [MIDI scope](../midi-processor/SCOPE.md#open-for-discussion) tracks the next questions about programmable filters. Indicating who last moved a control is a surface choice.
+Keep questions in the relevant review. Indicating who last moved a control is a surface choice.
 
 | Thread | Ask first | Recommendation | Only then explore |
 |---|---|---|---|

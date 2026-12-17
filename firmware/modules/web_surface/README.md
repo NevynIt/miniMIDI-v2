@@ -7,8 +7,8 @@
 | Writable directory | `firmware/modules/web_surface/` |
 | Placement | Base · service |
 | Control | `configure(panelEndpoints, mapping), resync()` |
-| Inputs | Panel MIDI via Router; SurfaceSnapshot and edit results from Session. |
-| Outputs | Typed session intents; revision-linked feedback encoded into panel MIDI and sent through Router. |
+| Inputs | Panel MIDI via Patchbay; SurfaceSnapshot and edit results from Session. |
+| Outputs | Typed session intents; revision-linked feedback encoded into panel MIDI and sent through Patchbay. |
 
 ## First implementation
 

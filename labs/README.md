@@ -14,7 +14,7 @@ Original code + unfinished ideas
 
 Each agent owns a whole experiment, not just its first demo. [AGENTS.md](AGENTS.md) contains the shared essentials; architecture, workflow and depth are otherwise the agent's responsibility. Meaningful testing supports development across the full scope rather than repeatedly gating a small subset.
 
-**[Midnight Glass](ORCHESTRATION.md#midnight-glass)** brings MIDI, sequencer and DSP-VM together. See [events, shared values and audio](orchestration/BUFFERS.md) for the handoffs and [three lab reviews](orchestration/REVIEW.md) for the independent experiments and questions for Jill.
+**[Midnight Glass](ORCHESTRATION.md#midnight-glass)** brings Patchbay, sequencer and DSP-VM together. Explore [one graph for a playable rig](orchestration/GRAPH.md), [events, shared values and audio](orchestration/BUFFERS.md) and [the scope reviews](orchestration/REVIEW.md) for the independent experiments and questions for Jill.
 
 ## Experiments
 
@@ -22,18 +22,18 @@ Each agent owns a whole experiment, not just its first demo. [AGENTS.md](AGENTS.
 | --- | --- |
 | [synth-engine](synth-engine/BRIEF.md) | Reference sounds, operator development and comparisons for the DSP-VM instrument runtime |
 | [fixed-point](fixed-point/BRIEF.md) | Reusable arithmetic, conversions, numerical policies and performance exploration |
-| [dsp-vm](dsp-vm/BRIEF.md) | Instruments, synthesis, sound effects, programmable DSP execution and authoring/debugging tools |
+| [dsp-vm](dsp-vm/BRIEF.md) | Author and debug instruments, effects, [MIDI processing and mixed programs](dsp-vm/SCOPE.md#midi-signal-processing) |
 | [audio-buffers](audio-buffers/BRIEF.md) | Multitrack buffering, scheduling, synchronization and logical TDM exploration |
 | [object-store](object-store/BRIEF.md) | Persistent objects, references, updates, recovery and compaction |
 | [config-compiler](config-compiler/BRIEF.md) | Configuration language, compiler, linking and usable binary packages |
 | [parser-engine](parser-engine/BRIEF.md) | Parsing, grammar tooling, regex, replacement and understandable execution |
 | [lua-runtime](lua-runtime/BRIEF.md) | Scripted control, bindings, consoles and binary packing |
-| [midi-processor](midi-processor/BRIEF.md) | MIDI patchbay, programmable filters, rulesets and Learn |
+| [patchbay](patchbay/BRIEF.md) | MIDI and audio connections, ordered effects at either end and explicit Returns |
 | [sequencer](sequencer/BRIEF.md) | Live arpeggiation, musical scheduling, recording, overdubs, loops, transport and automation |
 | [usb-descriptors](usb-descriptors/BRIEF.md) | Working Pico composite USB firmware, multichannel audio/MIDI, descriptor tooling and real-host validation |
 | [diagnostics](diagnostics/BRIEF.md) | Logging, filtering, sinks, buffering and useful failure diagnostics |
 
-**Parallel scope review.** MIDI, sequencer and DSP-VM can rehearse independently with simulated neighbours. Audio buffers can investigate logical TDM and clock behaviour separately. Physical multi-Pico timing requires hardware evidence. The [USB experiment](usb-descriptors/README.md) uses operator-authorized hardware.
+**Parallel scope review.** Patchbay, sequencer and DSP-VM can rehearse independently with simulated neighbours. DSP-VM runs the [MIDI program tests](dsp-vm/SCOPE.md#independent-experiment) alongside the audio tests to see how much execution code they can share. Audio buffers can investigate logical TDM and clock behaviour separately. Physical multi-Pico timing requires hardware evidence. The [USB experiment](usb-descriptors/README.md) uses operator-authorized hardware.
 
 ## Development environment
 

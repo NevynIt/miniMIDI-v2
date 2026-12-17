@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="350" viewBox="0 0 1000 350" role="img" aria-labelledby="title desc">
   <title id="title">Patch authoring, validation, activation and save</title>
-  <desc id="desc">A computer compiles a patch and sends it through SD or maintenance transfer. The Base stages and validates it. The MIDI route runs a bounded event plan and audio uses a compiled schedule of native blocks. Flash Save is a separate transaction.</desc>
+  <desc id="desc">A computer compiles a patch and sends it through SD or maintenance transfer. The Base stages and validates it. The Patchbay connects ports. DSP-VM handles ordered MIDI and audio. Flash Save is a separate transaction.</desc>
   <defs>
     <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
       <path d="M0 0L8 4 0 8Z" fill="#406074"/>
@@ -28,10 +28,10 @@
 
   <rect x="685" y="87" width="280" height="153" rx="13" fill="#f5ebd8"/>
   <text x="702" y="116" class="tag" style="fill:#765521">LIVE · ONE PATCH REVISION</text>
-  <text x="702" y="151" class="name">MIDI event plan</text>
-  <text x="702" y="177" class="detail">Bounded rules per event</text>
-  <text x="702" y="207" class="name">Native audio blocks</text>
-  <text x="702" y="230" class="detail">Scheduled signal graph</text>
+  <text x="702" y="151" class="name">Patchbay connections</text>
+  <text x="702" y="177" class="detail">Sources, effects and sinks</text>
+  <text x="702" y="207" class="name">DSP-VM</text>
+  <text x="702" y="230" class="detail">Timed events and audio</text>
 
   <path class="link" d="M235 166H328"/>
   <text x="281" y="143" class="detail" text-anchor="middle">SD or USB</text>

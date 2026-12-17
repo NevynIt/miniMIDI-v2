@@ -11,6 +11,10 @@
 
 Aim for a coherent, working experiment across its intended scope. Keep unfinished capabilities visible rather than silently narrowing completion. Missing target hardware need not block PC/WASM work.
 
+## Musical responsibilities
+
+[Patchbay](patchbay/BRIEF.md) connects MIDI and audio ports and orders effects. [DSP-VM](dsp-vm/BRIEF.md) owns audio, [MIDI processing](dsp-vm/SCOPE.md#midi-signal-processing) and mixed programs in one lab. [Sequencer](sequencer/BRIEF.md) owns musical timing and event recording. Check [the shared scope](ORCHESTRATION.md#proposed-ownership) for surface, editor and transport responsibilities.
+
 ## What every lab must deliver
 
 ### A workbench reachable from outside Docker

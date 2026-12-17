@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="458" viewBox="0 0 1000 458" role="img" aria-labelledby="title desc">
   <title id="title">Typed firmware connectors on the Base</title>
-  <desc id="desc">Local and remote surfaces submit typed edits to core zero and render acknowledged snapshots. Musical events enter the router on core zero. It sends timed events to the synth and DSP on core one, which writes PCM blocks to the Audio board.</desc>
+  <desc id="desc">Local and remote surfaces submit typed edits to core zero and render acknowledged snapshots. Musical events enter the Patchbay on core zero. It sends timed events to the synth and DSP on core one, which writes PCM blocks to the Audio board.</desc>
   <defs>
     <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
       <path d="M0 0L8 4 0 8Z" fill="#406074"/>
@@ -32,10 +32,10 @@
   <text x="470" y="130" class="tag">BASE · AUTHORITATIVE MUSICAL STATE</text>
   <rect x="470" y="151" width="201" height="206" rx="11" fill="#dff1ed"/>
   <text x="487" y="181" class="tag">CORE 0</text>
-  <text x="487" y="211" class="name">Session + router</text>
-  <text x="487" y="242" class="detail">Route edits, patch,</text>
-  <text x="487" y="265" class="detail">transport and routing</text>
-  <text x="487" y="327" class="detail">Routes MIDI to peers</text>
+  <text x="487" y="211" class="name">Patchbay</text>
+  <text x="487" y="242" class="detail">Session edits and</text>
+  <text x="487" y="265" class="detail">route changes</text>
+  <text x="487" y="327" class="detail">MIDI and audio ports</text>
 
   <rect x="774" y="151" width="172" height="206" rx="11" fill="#f5ebd8"/>
   <text x="790" y="181" class="tag" style="fill:#765521">CORE 1</text>

@@ -2,7 +2,7 @@
 
 **Goal:** complete Jill's musical sequencing and looping-control ideas, reusing the older engine and extending the later scheduling work into a usable standalone C++ module. Follow [shared guidance](../AGENTS.md).
 
-For the design discussion, see the [shared orchestration goals](../ORCHESTRATION.md), [proposed sequencer experiment](SCOPE.md) and [sequencer review](../orchestration/REVIEW.md#sequencer). Explore the live arpeggiator, timed note echoes and automation here. MIDI supplies routes and DSP-VM supplies sound.
+For the design discussion, see the [shared orchestration goals](../ORCHESTRATION.md), [proposed sequencer experiment](SCOPE.md) and [sequencer review](../orchestration/REVIEW.md#sequencer). Explore the live arpeggiator, timed note echoes and automation here. The [Patchbay](../patchbay/BRIEF.md) connects ports. DSP-VM covers both [generating a chord](../dsp-vm/SCOPE.md#midi-signal-processing) and playing it through an instrument.
 
 ## Original work
 

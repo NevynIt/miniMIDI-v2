@@ -7,8 +7,8 @@
 | Writable directory | `firmware/modules/usb_device/` |
 | Placement | Base / Processing · computer-facing |
 | Control | `configure(descriptors), service(), sendMidi(endpoint, event)` |
-| Inputs | USB MIDI packets from computer; normalized outgoing MIDI from Router. |
-| Outputs | Normalized MidiEvent and PortAttached/PortDetached to Router; USB MIDI packets to computer; CDC diagnostics on its own interface. |
+| Inputs | USB MIDI packets from computer; normalized outgoing MIDI from Patchbay. |
+| Outputs | Normalized MidiEvent and PortAttached/PortDetached to Patchbay; USB MIDI packets to computer; CDC diagnostics on its own interface. |
 
 ## First implementation
 

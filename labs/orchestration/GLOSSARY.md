@@ -4,7 +4,76 @@ The [performance](../ORCHESTRATION.md) connects players, controllers, musical pa
 
 ## Language
 
+### Patching a rig
+
+**Graph**
+
+The arrangement of **nodes** and connections that describes a playable rig.
+
+**Node**
+
+A part of a **graph** with a musical or technical role. An instrument, sequencer, microphone input or shared resource can each be represented by a node.
+_Avoid_ confusing a graph node with a physical board in a discussion about several devices.
+
+**Port**
+
+A named point where a **node** receives or supplies a particular kind of signal or data. On the **Patchbay**, each audio port carries one channel.
+
+**Patchbay**
+
+The part of the rig that connects compatible **ports**, attaches **source chains** and **sink chains**, and provides **Returns**.
+
+**Source**
+
+A **port** that offers MIDI or audio to the player for routing. A keyboard supplies notes. An instrument can supply sound.
+
+**Sink**
+
+A **port** that receives MIDI or audio. A stereo synth can have one MIDI sink and two audio **sources**.
+
+**Source chain**
+
+An ordered series of processors that shapes a **source** before its signal branches to several destinations. A player can also choose the original signal before the chain.
+
+**Sink chain**
+
+An ordered series of processors that shapes the combined signal entering one **sink**.
+
+**Instrument slot**
+
+A place in the rig, such as Synth 2, where the player can use an **instrument**. Each hardware audio slot presents one mono channel, and several slots can present different outputs of one **instrument**.
+
+**Group**
+
+A collection of connected **nodes** that can itself be used as a **node**, including inside another group. The author chooses which **ports** and controls to expose.
+
+**Routing matrix**
+
+A view of a rig in which each intersection connects a **source** to a **sink**. MIDI and audio have separate pages. A whole **group** can appear through its exposed connections.
+
+**Processing tick**
+
+One interval of local performance processing. It can contain several audio frames and many ordered **musical events**.
+_Avoid_ using “frame” for the whole tick or confusing it with a beat of the **transport**.
+
+**Return**
+
+A visible **sink** and **source** pair for deliberate feedback. Its source carries what entered its sink one **processing tick** earlier, even after the feedback loop opens.
+_Avoid_ confusing a Return with an audio input coming back from external hardware.
+
 ### Playing and control
+
+**Panic**
+
+An emergency state in which the **Patchbay** clears waiting music and discards incoming music while the rig remains available for control and editing.
+
+**Resume**
+
+The player's explicit action to leave **Panic** and pass fresh musical signals through the current wiring.
+
+**Direct call**
+
+A request made straight to a part of the rig. The request travels through no MIDI **port**.
 
 **Control surface**
 
@@ -13,6 +82,14 @@ A way to play or control the rig and see its state. A piano with pedals and ligh
 **Gesture**
 
 An action on a **control surface** with a meaning in the current mode. One gesture may involve several keys or a pedal.
+
+**Latched route**
+
+A connection that stays in its selected state when the player releases the control.
+
+**Audition**
+
+A temporary change the player can try and release or choose to keep.
 
 **Binding**
 
@@ -53,9 +130,13 @@ The shared musical position, tempo and running state that synchronized parts fol
 
 **Performance preset**
 
-A selection of routes, musical parts and sounds recalled together. Each part can be changed independently.
+An explicit choice of settings to recall together, such as a sound and a **control surface** configuration. Each part can also change independently.
 
 ### Recording and arranging
+
+**Handoff**
+
+The point at which a destination accepts a **musical event** from the sequencer. The sound can reach the listener later.
 
 **Track**
 
@@ -73,7 +154,7 @@ _Avoid_ calling a repeat of recorded sound a **note echo**.
 
 **Spill**
 
-The continuation of **note echoes** from a hit already played and of sounding tails after their source stops.
+The continuation of **note echoes** from a hit already played and of sounding tails after normal Stop. The echoes travel through whichever connections are available when sent.
 
 **Take**
 

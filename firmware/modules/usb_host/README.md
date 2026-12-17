@@ -7,8 +7,8 @@
 | Writable directory | `firmware/modules/usb_host/` |
 | Placement | Two-slot Base / Four-slot Base / Processing · instrument-facing |
 | Control | `configure(qualifiedProfile), service(), sendMidi(endpoint, event)` |
-| Inputs | Packets and attach/detach from USB instruments; outbound MidiEvent from Router. |
-| Outputs | Normalized MIDI and endpoint lifecycle to Router; encoded packets to APC, piano or synth. |
+| Inputs | Packets and attach/detach from USB instruments; outbound MidiEvent from Patchbay. |
+| Outputs | Normalized MIDI and endpoint lifecycle to Patchbay; encoded packets to APC, piano or synth. |
 
 ## First implementation
 

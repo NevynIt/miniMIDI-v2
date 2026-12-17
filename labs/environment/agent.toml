@@ -31,7 +31,7 @@ trust_level = "trusted"
 [projects."/workspace/labs/lua-runtime"]
 trust_level = "trusted"
 
-[projects."/workspace/labs/midi-processor"]
+[projects."/workspace/labs/patchbay"]
 trust_level = "trusted"
 
 [projects."/workspace/labs/sequencer"]
