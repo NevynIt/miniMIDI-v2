@@ -16,6 +16,22 @@ Each agent owns a whole experiment, not just its first demo. [AGENTS.md](AGENTS.
 
 **[Midnight Glass](ORCHESTRATION.md#midnight-glass)** brings Patchbay, sequencer and DSP-VM together. Explore [one graph for a playable rig](orchestration/GRAPH.md), [events, shared values and audio](orchestration/BUFFERS.md) and [the scope reviews](orchestration/REVIEW.md) for the independent experiments and questions for Jill.
 
+## UF2 downloads
+
+Choose the image for your board. Hold BOOTSEL while connecting the board by USB, release it and copy the UF2 onto the mounted drive. This replaces the existing firmware. Open the linked lab guide for first steps and hardware test results.
+
+| Lab and demo | Pico (RP2040) | Pico 2 (RP2350) | Try it |
+| --- | --- | --- | --- |
+| [DSP-VM · Harmony](dsp-vm/README.md#put-harmony-on-a-board) | [Pico UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/dsp-vm/artifacts/dsp-vm-pico-rp2040.uf2) | [Pico 2 UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/dsp-vm/artifacts/dsp-vm-pico2-rp2350.uf2) | Play C4 and monitor the chord over USB audio and MIDI. |
+| [Patchbay](patchbay/README.md) | [Pico UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/patchbay/artifacts/patchbay-pico-rp2040.uf2) | [Pico 2 UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/patchbay/artifacts/patchbay-pico2-rp2350.uf2) | Watch the routing trace over USB serial and press `m` to toggle a cable. |
+| [Sequencer · After Hours](sequencer/README.md) | [Pico UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/sequencer/artifacts/sequencer-pico-rp2040.uf2) | [Pico 2 UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/sequencer/artifacts/sequencer-pico2-rp2350.uf2) | Watch the beat LED and monitor the eight USB MIDI parts. |
+| [USB · Duet](usb-descriptors/DUET.md) | [Pico UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/usb-descriptors/artifacts/miniMIDI-duet.uf2) | Unavailable | Open `START.HTM` on the DUET drive. |
+| [USB · Six-port instrument](usb-descriptors/README.md#flash-and-play-offline) | [Pico UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/usb-descriptors/artifacts/miniMIDI-play.uf2) | Unavailable | Open `START.HTM` on the MINIMIDI drive. |
+
+**Standalone USB host experiment** · [Pico UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/usb-descriptors/artifacts/miniMIDI-host-pico.uf2) · [Pico 2 UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/usb-descriptors/artifacts/miniMIDI-host-pico2.uf2). These builds use the USB port to host peripherals and require extra equipment. Read the [hardware setup](usb-descriptors/USB-HOST.md) first. They do not present a drive to the computer after boot.
+
+**No published UF2 yet** · Audio buffers, configuration compiler, diagnostics, fixed point, Lua runtime, object store, parser engine and synth engine.
+
 ## Experiments
 
 | Lab | Intended result |
