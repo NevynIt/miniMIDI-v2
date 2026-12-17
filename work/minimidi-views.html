@@ -1,0 +1,204 @@
+<div id="mini-views-jill" class="viz-dotted-background">
+  <style>
+    #mini-views-jill { padding:10px 0; color-scheme:light dark; container-type:inline-size }
+    #mini-views-jill .mv {
+      --body:light-dark(#f4f3ec,#1b2025);--inside:light-dark(#fffefa,#242b30);--ink:light-dark(#202c30,#f4f2e9);
+      --quiet:light-dark(#566264,#b4c1c6);--rule:light-dark(#d2d4ce,#3c464f);--pad:light-dark(#e2e5df,#343e47);
+      --mint:light-dark(#087260,#64e4be);--hot:light-dark(#bb471b,#ff996b);--track:light-dark(#193934,#23423c);
+      --text:light-dark(#fff,#112923);
+      font:14px/1.35 system-ui,sans-serif;max-width:680px;margin:auto;background:var(--body);color:var(--ink);
+      border:1px solid var(--rule);border-radius:18px;padding:17px;box-shadow:0 3px 0 var(--rule);
+    }
+    #mini-views-jill .mv *{box-sizing:border-box}
+    #mini-views-jill .mv [hidden]{display:none}
+    #mini-views-jill button{font:inherit;color:inherit;cursor:pointer;min-height:44px;background:var(--inside);border:1px solid var(--rule);border-radius:10px;padding:6px 12px}
+    #mini-views-jill .mv-top,#mini-views-jill .mv-line{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    #mini-views-jill .mv-title{font-size:17px;letter-spacing:-.4px;font-weight:650;margin:0}
+    #mini-views-jill .mv-brand{font-family:ui-monospace,monospace;font-size:11px;font-weight:600;letter-spacing:1.55px;color:var(--mint)}
+    #mini-views-jill .mv-switch{display:flex;gap:3px;border-radius:12px;padding:3px;background:var(--pad)}
+    #mini-views-jill .mv-switch button{min-width:69px;padding:6px 11px;background:transparent;border:0;font-size:13px;font-weight:550}
+    #mini-views-jill .mv-switch button[aria-pressed=true]{color:var(--text);background:var(--mint)}
+    #mini-views-jill .mv-sub{color:var(--quiet);font-size:12px}
+    #mini-views-jill .mv-face{margin-top:16px;min-height:213px}
+    #mini-views-jill .mv-line{font-size:13px;font-weight:550;margin-bottom:12px}
+    #mini-views-jill .mv-seq{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:6px 0 12px;}
+    #mini-views-jill .mv-seq i{position:relative;display:block;height:24px;border-radius:5px;background:var(--pad)}
+    #mini-views-jill .mv-seq i[data-lit=chord]{background:var(--mint)}
+    #mini-views-jill .mv-seq i[data-lit=arp]{background:var(--hot)}
+    #mini-views-jill .mv-seq i[data-lit=both]{background:linear-gradient(135deg,var(--mint) 51%,var(--hot) 52%)}
+    #mini-views-jill .mv-seq i[data-lit]:after{content:'';position:absolute;inset:calc(50% - 2px);background:var(--text);border-radius:3px}
+    #mini-views-jill .mv-action{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+    #mini-views-jill .mv-action button{font-weight:620;font-size:13px;box-shadow:0 2px var(--rule)}
+    #mini-views-jill .mv-action button[aria-pressed=true]{color:var(--text);background:var(--hot);border-color:var(--hot)}
+    #mini-views-jill [data-hold]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+    #mini-views-jill .mv-grid{display:grid;grid-template-columns:minmax(58px,1fr) repeat(3,minmax(0,1fr));align-items:center;gap:6px;color:var(--quiet);font-size:12px;margin:0 0 13px}
+    #mini-views-jill .mv-grid b{text-align:center;font-weight:560}
+    #mini-views-jill .mv-grid button{padding:0;display:grid;place-items:center;min-height:46px}
+    #mini-views-jill .mv-grid button:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--rule)}
+    #mini-views-jill .mv-grid button[aria-pressed=true]{background:var(--mint);border-color:var(--mint)}
+    #mini-views-jill .mv-grid button[data-bit="2"][aria-pressed=true]{background:var(--hot);border-color:var(--hot)}
+    #mini-views-jill .mv-grid button[aria-pressed=true]:before{content:'✓';font:650 17px/1 system-ui;width:auto;height:auto;color:var(--text);background:none}
+    #mini-views-jill .mv-graph{padding:10px 0;display:grid;grid-template-columns:1fr .44fr 1.15fr .44fr 1fr;align-items:center;row-gap:15px;position:relative;background:radial-gradient(var(--rule) .8px,transparent 1px) 2px 3px/13px 13px}
+    #mini-views-jill .mv-module{display:flex;flex-direction:column;justify-content:center;align-items:center;border-radius:9px;min-height:56px;background:var(--inside);border:1px solid var(--rule);font-size:13px;font-weight:590;text-align:center;padding:5px;line-height:1.5}
+    #mini-views-jill .mv-module small{display:block;color:var(--quiet);font-weight:450;font-size:11px}
+    #mini-views-jill .mv-lead{height:2px;background:var(--mint);position:relative}
+    #mini-views-jill .mv-lead:after{content:'';position:absolute;right:2px;top:-3px;border:solid var(--mint);border-width:2px 2px 0 0;transform:rotate(45deg);width:6px;height:6px}
+    #mini-views-jill .mv-alt{grid-column:3;grid-row:1;position:relative}
+    #mini-views-jill .mv-alt:after{content:'';position:absolute;left:50%;top:100%;height:16px;border-right:2px dotted var(--hot)}
+    #mini-views-jill .mv-graph > :not(.mv-alt){grid-row:2}
+    #mini-views-jill .mv-entry{grid-column:1}
+    #mini-views-jill .mv-strip{background:var(--inside);border:1px solid var(--rule);border-radius:11px;padding:10px 11px 6px;margin-top:12px}
+    #mini-views-jill .mv-bank{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+    #mini-views-jill .mv-knob{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;font-weight:550;min-width:0}
+    #mini-views-jill .mv-knob input{position:absolute;top:0;left:0;opacity:0;width:100%;height:56px;cursor:ew-resize;margin:0}
+    #mini-views-jill .mv-knob:focus-within{outline:2px solid var(--mint);border-radius:6px}
+    #mini-views-jill .mv-ring{position:relative;width:49px;aspect-ratio:1;border-radius:50%;background:conic-gradient(from 220deg,var(--mint) var(--v),var(--pad) var(--v) 280deg,transparent 281deg);margin:0 auto 2px}
+    #mini-views-jill .mv-ring:before{content:'';position:absolute;inset:4px;background:var(--inside);border-radius:50%;border:2px solid var(--inside);box-shadow:inset 0 0 0 1px var(--rule)}
+    #mini-views-jill .mv-ring:after{content:'';position:absolute;left:calc(50% - 1.5px);top:9px;width:3px;height:10px;border-radius:3px;transform-origin:center 15.5px;transform:rotate(calc(var(--v) - 140deg));background:var(--ink)}
+    #mini-views-jill .mv-knob output{font:12px ui-monospace,monospace;color:var(--mint)}
+    #mini-views-jill .mv-knob small{font-size:11px;color:var(--quiet)}
+    #mini-views-jill .mv-status{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--quiet);margin:12px 0 0;min-height:18px}
+    #mini-views-jill .mv-status:before{content:'';background:var(--mint);height:7px;width:7px;border-radius:50%;flex:none}
+    @container(max-width:500px){
+      #mini-views-jill .mv{padding:12px}
+      #mini-views-jill .mv-switch{width:100%}
+      #mini-views-jill .mv-switch button{flex:1}
+      #mini-views-jill .mv-seq{gap:4px}
+      #mini-views-jill .mv-line{gap:4px}
+      #mini-views-jill .mv-action button{padding:5px}
+      #mini-views-jill .mv-strip{padding:9px 5px}
+      #mini-views-jill .mv-bank{gap:2px}
+      #mini-views-jill .mv-module{font-size:12px;padding:3px}
+    }
+  </style>
+  <section class="mv" aria-label="Midnight Glass playing and routing concept">
+    <div class="mv-top">
+      <div><div class="mv-brand">miniMIDI</div><h3 class="mv-title">Midnight Glass</h3></div>
+      <div class="mv-switch" role="group" aria-label="View">
+        <button type="button" data-view="play" aria-pressed="true">Play</button>
+        <button type="button" data-view="patch" aria-pressed="false">Patch</button>
+        <button type="button" data-view="build" aria-pressed="false">Build</button>
+      </div>
+    </div>
+    <section class="mv-face" data-page="play">
+      <div class="mv-line"><span>Loop A · 2 bars</span><span class="mv-sub" data-part>Chords</span></div>
+      <div class="mv-seq" role="img"></div>
+      <div class="mv-action">
+        <button type="button" data-hold aria-pressed="false">Hold for arp</button>
+        <button type="button" data-latch aria-pressed="false">Latch arp</button>
+      </div>
+      <div class="mv-sub">P-85 wrap · Left pedal + command key → Capture</div>
+    </section>
+    <section class="mv-face" data-page="patch" hidden>
+      <div class="mv-line"><span>MIDI patchbay</span><span class="mv-sub">Performance routes</span></div>
+      <div class="mv-grid" role="group" aria-label="Matrix with sources in rows and destinations in columns"></div>
+      <div class="mv-sub">Arp → Glass · USB → External synth</div>
+    </section>
+    <section class="mv-face" data-page="build" hidden>
+      <div class="mv-line"><span>Inside Glass</span><span class="mv-sub">Reusable group</span></div>
+      <div class="mv-graph">
+        <div class="mv-module mv-alt">Pulse<small>Tremolo</small></div>
+        <div class="mv-module mv-entry">MIDI in<small data-feed>Chords</small></div>
+        <div class="mv-lead"></div>
+        <div class="mv-module">Glass<small>6 voices</small></div>
+        <div class="mv-lead"></div>
+        <div class="mv-module">Audio<small>Out 1–2</small></div>
+      </div>
+      <div class="mv-sub">Published controls · Bank 1</div>
+    </section>
+    <div class="mv-strip">
+      <div class="mv-line"><span>Glass</span><span class="mv-sub">APC · Favourites</span></div>
+      <div class="mv-bank"></div>
+    </div>
+    <div class="mv-status" aria-live="polite"></div>
+  </section>
+  <script>
+    (()=>{
+      const root=document.getElementById('mini-views-jill');
+      const find=q=>root.querySelector(q);
+      const all=q=>Array.from(root.querySelectorAll(q));
+      const controls=[['Attack',73,24],['Colour',74,87],['Sustain',70,64],['Tail',72,45]];
+      const defaults=()=>({view:'play',routes:[1,1],knobs:controls.map(c=>c[2])});
+      let state=defaults(), held=false;
+      const pad=find('[data-hold]'),latch=find('[data-latch]'),seq=find('.mv-seq'),matrix=find('.mv-grid');
+      const make=(name,parent,body='')=>{const el=document.createElement(name);el.textContent=body;parent.appendChild(el);return el};
+      const lights=Array.from({length:24},()=>make('i',seq));
+      const clamp=(n,m,d)=>Number.isInteger(n)&&n>=0&&n<=m?n:d;
+      const render=()=>{
+        const loop=held?(state.routes[1]&4)|2:state.routes[1], routes=[state.routes[0],loop];
+        const mask=loop&3, phrase=['No Glass part','Chords','Arpeggio','Chords + arp'][mask];
+        const latched=(state.routes[1]&3)===2;
+        all('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===state.view)));
+        all('[data-page]').forEach(el=>el.hidden=el.dataset.page!==state.view);
+        pad.setAttribute('aria-pressed',String(held));
+        latch.setAttribute('aria-pressed',String(latched));
+        latch.textContent=latched?'Back to chords':'Latch arp';
+        find('[data-part]').textContent=phrase;
+        const sources=[];
+        if(routes[0]&1)sources.push('P-85');
+        if(routes[1]&1)sources.push('Loop');
+        if((routes[0]|routes[1])&2)sources.push('Arp');
+        find('[data-feed]').textContent=sources.join(' + ')||'Idle';
+        const paths=[];
+        if(loop&1)paths.push('Glass');
+        if(loop&2)paths.push('Arp → Glass');
+        if(loop&4)paths.push('USB');
+        find('.mv-status').textContent=(held?'Preview · ':'')+'Loop A → '+(paths.join(' / ')||'Disconnected');
+        seq.setAttribute('aria-label','Loop A to Glass, '+phrase);
+        lights.forEach((el,i)=>{
+          const x=i%8,y=Math.floor(i/8),chord=(loop&1)&&x%4===0,arp=(loop&2)&&[2,1,0,1,2,1,0,1][x]===y;
+          if(chord||arp)el.dataset.lit=chord&&arp?'both':arp?'arp':'chord';
+          else delete el.dataset.lit;
+        });
+        all('.mv-grid button').forEach(b=>b.setAttribute('aria-pressed',String(Boolean(routes[Number(b.dataset.row)]&Number(b.dataset.bit)))));
+        all('.mv-knob').forEach((el,i)=>{
+          el.style.setProperty('--v',(state.knobs[i]*280/127)+'deg');
+          el.querySelector('input').value=state.knobs[i];
+          el.querySelector('output').value=state.knobs[i];
+        });
+      };
+      const save=()=>{
+        if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:{loop:state.routes[1],keys:state.routes[0],knobs:state.knobs.slice()},privateContent:{view:state.view}}).catch(()=>{});
+      };
+      const restore=(v)=>{
+        const m=v?.modelContent;
+        state=defaults();
+        if(['play','patch','build'].includes(v?.privateContent?.view))state.view=v.privateContent.view;
+        state.routes=[clamp(m?.keys,7,1),clamp(m?.loop,7,1)];
+        state.knobs=controls.map((c,i)=>clamp(m?.knobs?.[i],127,c[2]));
+        held=false;render();
+      };
+      const change=()=>{render();save()};
+      const dest=['Glass','Arp','USB'];
+      make('span',matrix,'Source');
+      dest.forEach(s=>make('b',matrix,s));
+      ['P-85','Loop A'].forEach((name,row)=>{
+        make('span',matrix,name);
+        dest.forEach((d,col)=>{
+          const b=make('button',matrix),bit=1<<col;
+          b.type='button';b.dataset.row=row;b.dataset.bit=bit;
+          b.setAttribute('aria-label',name+' to '+d);
+          b.onclick=()=>{state.routes[row]^=bit;change()};
+        });
+      });
+      controls.forEach(([name,cc],i)=>{
+        const label=make('label',find('.mv-bank'));label.className='mv-knob';
+        make('span',label).className='mv-ring';
+        const input=make('input',label);input.type='range';input.min='0';input.max='127';input.setAttribute('aria-label',name+', CC '+cc);
+        make('span',label,name);make('small',label,'CC'+cc);make('output',label);
+        input.oninput=()=>{state.knobs[i]=input.valueAsNumber;render()};
+        input.onchange=save;
+      });
+      const preview=on=>{if(held!==on){held=on;render()}};
+      all('[data-view]').forEach(b=>b.onclick=()=>{held=false;state.view=b.dataset.view;change()});
+      latch.onclick=()=>{held=false;state.routes[1]=(state.routes[1]&4)|((state.routes[1]&3)===2?1:2);change()};
+      pad.onpointerdown=e=>{if(e.button===0){pad.setPointerCapture(e.pointerId);preview(true)}};
+      pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=pad.onblur=()=>preview(false);
+      pad.onkeydown=e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();preview(true)}};
+      pad.onkeyup=e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();preview(false)}};
+      window.addEventListener('blur',()=>preview(false));
+      window.addEventListener('openai:set_globals',e=>{const v=e.detail?.globals?.widgetState;if(v!==undefined)restore(v)});
+      restore(window.openai?.widgetState);
+    })();
+  </script>
+</div>

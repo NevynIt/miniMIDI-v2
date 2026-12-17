@@ -1,0 +1,215 @@
+<div id="mm-voice-rig">
+  <div class="viz-controls" role="group" aria-label="Performance view">
+    <button class="btn" type="button" aria-pressed="true" data-stage="record">Record</button>
+    <button class="btn" type="button" aria-pressed="false" data-stage="loop">Loop</button>
+    <button class="btn" type="button" aria-pressed="false" data-stage="repatch">Repatch</button>
+  </div>
+  <div class="mm-scene">
+    <svg role="img" aria-labelledby="mm-rig-label mm-rig-desc" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+  <div class="viz-row text-small" aria-label="Connections">
+    <span><i class="mm-wire mm-midi"></i>MIDI</span>
+    <span><i class="mm-wire mm-audio"></i>Audio</span>
+    <span><i class="mm-wire mm-data"></i>Shared value</span>
+    <span><i class="mm-wire mm-beat"></i>Clock</span>
+  </div>
+  <div class="sr-only" aria-live="polite"></div>
+  <style>
+    #mm-voice-rig {
+      --m:color-mix(in srgb,var(--viz-series-1) 85%,var(--foreground));
+      --a:color-mix(in srgb,var(--viz-series-2) 85%,var(--foreground));
+      --s:color-mix(in srgb,var(--viz-series-3) 84%,var(--foreground));
+      --t:color-mix(in srgb,var(--foreground) 70%,var(--background));
+      --weak:color-mix(in srgb,var(--foreground) 23%,var(--background));
+      --ink:var(--foreground);
+      --paper:var(--background);
+      --inactive:color-mix(in srgb,var(--foreground) 54%,var(--background));
+    }
+    #mm-voice-rig .mm-scene { margin:12px 0; border-radius:12px; background:radial-gradient(circle,color-mix(in srgb,var(--foreground) 11%,transparent) 0.8px, transparent 1px) 2px 3px/14px 14px; }
+    #mm-voice-rig .mm-scene svg {display:block;width:100%; overflow:visible}
+    #mm-voice-rig .mm-wire {width:20px;display:inline-block;vertical-align:middle;margin:0 6px 2px 0}
+    #mm-voice-rig .mm-midi {border-top:2px dashed var(--m)}
+    #mm-voice-rig .mm-audio {border-top:2px solid var(--a)}
+    #mm-voice-rig .mm-data {border-top:3px dotted var(--s)}
+    #mm-voice-rig .mm-beat {border-top:3px double var(--t)}
+    #mm-voice-rig .mm-scene text {font-family:inherit;font-size:12px;fill:var(--ink)}
+    #mm-voice-rig .mm-scene .node-title {font-size:14px;font-weight:500}
+    #mm-voice-rig .mm-scene .sub {fill:var(--t)}
+    #mm-voice-rig .mm-scene .portlabel {font-size:11.5px}
+    #mm-voice-rig .mm-scene .inactive {fill:var(--inactive)}
+    #mm-voice-rig .mm-scene .tiny {font-family:ui-monospace,monospace;font-size:11px;letter-spacing:0.35px}
+  </style>
+</div>
+<script>
+(() => {
+  const root=document.getElementById('mm-voice-rig');
+  const svg=root.querySelector('svg');
+  const scene=root.querySelector('.mm-scene');
+  const keys=['record','loop','repatch'];
+  const desc={
+    record:'A held C4 and two syllables enter a VM patch with shared Pulse. The voice goes to the audio output. Two C2 notes and CC74 reach Glass and the sequencer recording port.',
+    loop:'The mic is unplugged. The clock drives the native sequencer. Two recorded C2 notes and CC74 play Glass.',
+    repatch:'The same take now plays an external synth through USB MIDI. The sequencer and its recording are unchanged.'
+  };
+  const buttons=Array.from(root.querySelectorAll('button[data-stage]'));
+  const stages={record:'Live take',loop:'Loop playback',repatch:'External playback'};
+  const tone={m:'var(--m)',a:'var(--a)',s:'var(--s)',t:'var(--t)',fade:'var(--weak)',off:'var(--inactive)',paper:'var(--paper)',ink:'var(--ink)'};
+  const ns='http://www.w3.org/2000/svg';
+  let state='record', lastW=0;
+  const node=(name,attrs={},label='')=>{
+    const e=document.createElementNS(ns,name);
+    for (const [k,v] of Object.entries(attrs)) e.setAttribute(k,String(v));
+    if(label) e.textContent=label;
+    svg.appendChild(e);
+    return e;
+  };
+  const rect=(x,y,w,h,r,fill,edge='none',sw=1)=>node('rect',{x,y,width:w,height:h,rx:r,fill,stroke:edge,'stroke-width':sw});
+  const circle=(cx,cy,r,fill,edge='none',sw=1)=>node('circle',{cx,cy,r,fill,stroke:edge,'stroke-width':sw});
+  const path=(d,c,sw=1.5,dash='')=>node('path',{d,fill:'none',stroke:c,'stroke-width':sw,'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':dash||'none'});
+  const label=(x,y,v,cls='',anchor='middle')=>node('text',{x,y,class:cls,'text-anchor':anchor,'dominant-baseline':'middle'},v);
+  const mix=(color,pc)=>'color-mix(in srgb,'+color+' '+pc+'%,var(--paper))';
+  function draw(){
+    const w=Math.floor(scene.clientWidth);
+    if(w<80)return;
+    lastW=w;
+    const small=w<530, live=state==='record', external=state==='repatch',H=small?433:349;
+    svg.replaceChildren();
+    svg.setAttribute('viewBox','0 0 '+w+' '+H);
+    svg.setAttribute('height',H);
+    node('title',{id:'mm-rig-label'},stages[state]);
+    node('desc',{id:'mm-rig-desc'},desc[state]);
+    const N=(x,y,width,height)=>({x,y,w:width,h:height,c:x+width/2,r:x+width,b:y+height});
+    const l=Math.round(w*.22), m=Math.round(w*.292), r=Math.round(w*.232);
+    const gap=(w-l-m-r-18)/2;
+    const top=(w-38)/3;
+    const inputs=[0,1,2].map(i=>small?N(9+i*(top+10),12,top,60):N(9,12+i*68,l,53));
+    const vm=small?N(9,121,Math.round(w*.55),108):N(9+l+gap,19,m,177);
+    const voice=small?N(Math.round(w*.7),132,w-Math.round(w*.7)-9,85):N(w-r-9,12,r,85);
+    const seq=small?N(9,293,Math.round(w*.434),103):N(vm.x,236,m,103);
+    const synth=small?N(Math.round(w*.59),293,w-Math.round(w*.59)-9,103):N(w-r-9,183,r,144);
+    const time=small?null:N(9,261,l,53);
+    const ports=[];
+    function edge(type,x1,y1,x2,y2,vertical=false,on=true){
+      const color=on?tone[type]:tone.fade;
+      const midx=(x1+x2)/2,midy=(y1+y2)/2;
+      const d=vertical?'M'+x1+' '+y1+' C'+x1+' '+midy+' '+x2+' '+midy+' '+x2+' '+y2:
+        'M'+x1+' '+y1+' C'+midx+' '+y1+' '+midx+' '+y2+' '+x2+' '+y2;
+      path(d,color,type==='t'?3.8:on?2.45:1.55,type==='m'?'6 4':type==='s'?'1 5':'');
+      if(type==='t')path(d,tone.paper,1.3);
+      if(on){
+        if(vertical)path('M'+(x2-4)+' '+(y2-14)+'l4 5 4 -5',color,1.7);
+        else path('M'+(x2-14)+' '+(y2-4)+'l5 4 -5 4',color,1.7);
+      }
+      ports.push([x1,y1,color],[x2,y2,color]);
+    }
+    inputs.forEach((v,i)=>{
+      if(!live && i===0)return;
+      const t=['a','m','s'][i];
+      if(small)edge(t,v.c,v.b,vm.x+vm.w*[.17,.54,.88][i],vm.y,true,live);
+      else edge(t,v.r,v.y+26.5,vm.x,vm.y+[31,88,146][i],false,live);
+    });
+    edge('a',vm.r,vm.y+(small?49:35),voice.x,voice.y+(small?38:42),false,live);
+    edge('m',small?vm.x+vm.w*.28:vm.c,vm.b,small?seq.x+seq.w*.36:seq.c,seq.y,true,live);
+    if(small) edge('m',vm.x+vm.w*.86,vm.b,synth.c,synth.y,true,live);
+    else edge('m',vm.r,vm.y+145,synth.x,synth.y+42,false,live);
+    edge('m',seq.r,seq.y+60,synth.x,synth.y+(small?60:106),false,!live);
+    if(small){
+      path('M'+seq.c+' 396v18h-14',tone.t,3.8);
+      path('M'+seq.c+' 396v18h-14',tone.paper,1.3);
+      label(seq.c-20,415,'Beat','portlabel','end');
+      ports.push([seq.c,396,tone.t]);
+    }else edge('t',time.r,time.y+26,seq.x,seq.y+51);
+    function box(v,color,on=true,strong=false){
+      const c=on?color:tone.fade;
+      rect(v.x,v.y+2,v.w,v.h,10,mix(c,16),mix(c,49),.8);
+      rect(v.x,v.y,v.w,v.h,10,mix(c,on?4:2),mix(c,on?68:98),strong?1.5:1);
+    }
+    function wave(x,y,width,height,c,kind){
+      const n=Math.floor(width/3);
+      for(let i=0;i<n;i++){
+        const t=i/n;
+        const level=kind==='voice'?(.51*Math.exp(-Math.pow((t-.23)/.116,2))+.96*Math.exp(-Math.pow((t-.71)/.138,2)))*(.6+.4*Math.abs(Math.cos(i*3.53))):
+          kind==='bass'?Math.abs(Math.sin(t*17)*.73+.24*Math.cos(t*38)):0;
+        const a=Math.max(1,height*level);
+        path('M'+(x+i*3)+' '+(y-a)+'v'+(2*a),c,1.75);
+      }
+    }
+    function keyboard(x,y,width,h,color,active){
+      const d=width/7;
+      rect(x,y,width,h,2,tone.paper,tone.off,.9);
+      rect(x+.7,y+.7,d-1.3,h-1.4,1,active?color:tone.fade);
+      for(let i=1;i<7;i++){
+        path('M'+(x+i*d)+' '+y+'v'+h,tone.off,.7);
+        if(i!==3)rect(x+i*d-d*.25,y,d*.5,h*.6,.8,tone.t);
+      }
+    }
+    inputs.forEach((v,i)=>{
+      const c=live?[tone.a,tone.m,tone.s][i]:tone.off;
+      box(v,c,live);
+      label(v.c,v.y+15,i===0?(live?'Mic':'Mic off'):i===1?(live?'Hold C4':'Keys'):'Pulse',live?'node-title':'sub');
+      const width=Math.min(v.w-21,78), x=v.c-width/2, y=v.y+(small?39:35);
+      if(i===0)wave(x,y,width,11,c,live?'voice':'off');
+      if(i===1)keyboard(x,y-8,width,16,tone.m,live);
+      if(i===2){
+        const xy=[];
+        for(let j=0;j<=width;j++)xy.push((x+j)+','+(y+Math.sin(j/width*2.9*Math.PI)*7));
+        path('M'+xy.join(' '),c,1.8);
+        circle(x+width*.52,y+Math.sin(.52*2.9*Math.PI)*7,2.7,c);
+      }
+    });
+    if(time){
+      box(time,tone.t);
+      label(time.c,time.y+15,'Transport','node-title');
+      for(let i=0;i<8;i++){
+        const h=i%4===0?15:8;
+        rect(time.c+(i-3.5)*10-2,time.b-h-10,4,h,1,i%4===0?tone.t:tone.fade);
+      }
+    }
+    box(vm,tone.m,live,true);
+    label(vm.c,vm.y+(small?19:24),'Voice to bass',live?'node-title':'sub');
+    label(vm.c,vm.y+(small?37:44),live?'VM patch':'VM idle','sub');
+    const inner=vm.w-36;
+    wave(vm.x+18,vm.y+(small?59:86),inner,small?16:27,live?tone.a:tone.fade,live?'voice':'off');
+    if(!small){
+      rect(vm.x+inner*.115+18,vm.y+119,inner*.25,5,2,live?tone.m:tone.fade);
+      rect(vm.x+inner*.585+18,vm.y+119,inner*.29,5,2,live?tone.m:tone.fade);
+    }
+    label(vm.c,vm.b-(small?16:25),live?'C2 × 2  +  CC74':'No live input',live?'':'sub');
+    box(voice,tone.a,live);
+    label(voice.c,voice.y+18,'USB out',live?'node-title':'sub');
+    label(voice.c,voice.y+36,live?'Voice':'Quiet','sub');
+    wave(voice.x+11,voice.y+60,voice.w-22,14,live?tone.a:tone.fade,live?'voice':'off');
+    box(seq,tone.m,true,true);
+    label(seq.c,seq.y+19,'Sequencer','node-title');
+    label(seq.c,seq.y+37,'Native C++','sub');
+    const cells=(seq.w-28)/8;
+    for(let i=0;i<8;i++)rect(seq.x+14+i*cells,seq.y+50,cells-2.1,13,2,(i===1||i===5)?tone.m:mix(tone.m,16));
+    if(live)circle(seq.c-26,seq.y+83,3.6,'var(--red)');
+    else node('path',{d:'M'+(seq.c-30)+' '+(seq.y+78)+'v10l8 -5Z',fill:tone.m});
+    label(seq.c+7,seq.y+84,live?'Record':'Play');
+    box(synth,external?tone.m:tone.a,true,true);
+    label(synth.c,synth.y+(small?19:23),external?'USB MIDI':'Glass','node-title');
+    label(synth.c,synth.y+(small?37:43),external?'External synth':'VM synth','sub');
+    if(external){
+      const kw=Math.min(synth.w-26,93);
+      keyboard(synth.c-kw/2,synth.y+(small?48:63),kw,small?19:28,tone.m,true);
+    }else wave(synth.x+15,synth.y+(small?57:78),synth.w-30,small?12:21,tone.a,'bass');
+    label(synth.c,synth.b-(small?17:24),live?'Live bass':'Looped bass','');
+    ports.forEach(([x,y,c])=>circle(x,y,3.7,tone.paper,c,2));
+  }
+  function show(stage,save){
+    state=keys.includes(stage)?stage:'record';
+    for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.stage===state));
+    root.querySelector('.sr-only').textContent=desc[state];
+    draw();
+    if(save && window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:{stage:state},privateContent:null}).catch(()=>{});
+  }
+  buttons.forEach(b=>b.addEventListener('click',()=>show(b.dataset.stage,true)));
+  window.addEventListener('openai:set_globals',e=>{
+    const s=e.detail?.globals?.widgetState;
+    if(s!==undefined)show(s?.modelContent?.stage,false);
+  });
+  show(window.openai?.widgetState?.modelContent?.stage,false);
+  new ResizeObserver(()=>{if(Math.floor(scene.clientWidth)!==lastW)draw()}).observe(scene);
+})();
+</script>

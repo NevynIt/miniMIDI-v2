@@ -1,0 +1,166 @@
+<div id="mm-jill-patchbay" class="viz-dotted-background">
+  <style>
+    #mm-jill-patchbay{color-scheme:light dark;container-type:inline-size;padding:10px 0}
+    #mm-jill-patchbay .rig{
+      --base:light-dark(#f4f3ec,#1b2025);--inside:light-dark(#fffefa,#242b30);--ink:light-dark(#202c30,#f4f2e9);
+      --dim:light-dark(#526264,#b4c1c6);--line:light-dark(#d0d5cf,#414c56);--pad:light-dark(#e2e5df,#343e47);
+      --teal:light-dark(#06725f,#64e4be);--amber:light-dark(#ad411d,#ffac81);--sel:light-dark(#fffefa,#0b2821);
+      --sky:light-dark(#345da5,#92befc);--lamp:var(--teal);
+      background:var(--base);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 3px var(--line);
+      max-width:666px;margin:0 auto;padding:16px 18px;font:14px/1.35 system-ui,sans-serif;
+    }
+    #mm-jill-patchbay .rig[data-mode=midi]{--lamp:var(--sky)}
+    #mm-jill-patchbay .rig *{box-sizing:border-box}
+    #mm-jill-patchbay .head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    #mm-jill-patchbay .logo{color:var(--teal);font:650 12px ui-monospace,monospace;letter-spacing:1.6px}
+    #mm-jill-patchbay h3{font:650 19px/1.35 system-ui,sans-serif;letter-spacing:-.4px;margin:0}
+    #mm-jill-patchbay button{min-height:44px;background:var(--inside);color:inherit;border:1px solid var(--line);border-radius:10px;font:600 13px/1.25 system-ui,sans-serif;padding:5px}
+    #mm-jill-patchbay .switch{display:flex;gap:3px;padding:3px;border-radius:12px;background:var(--pad)}
+    #mm-jill-patchbay .switch button{min-width:76px;background:transparent;border:0}
+    #mm-jill-patchbay .switch button[aria-pressed=true]{color:var(--sel);background:var(--lamp)}
+    #mm-jill-patchbay .grid{margin:18px 0 14px;display:grid;grid-template-columns:1.05fr repeat(3,minmax(0,1fr));align-items:center;gap:7px}
+    #mm-jill-patchbay .grid .name{display:grid;place-items:start;gap:1px;font-weight:600;font-size:13px}
+    #mm-jill-patchbay .grid .col{place-items:center;text-align:center}
+    #mm-jill-patchbay .grid small{color:var(--dim);font-weight:450;font-size:12px}
+    #mm-jill-patchbay .grid .accent{color:var(--lamp);font-weight:680}
+    #mm-jill-patchbay .key{display:grid;place-items:center;min-height:45px;padding:0;box-shadow:0 1.5px var(--line)}
+    #mm-jill-patchbay .key:before{content:'';height:7px;width:7px;border-radius:50%;background:var(--line)}
+    #mm-jill-patchbay .key[aria-pressed=true]{background:var(--lamp);color:var(--sel);border-color:var(--lamp)}
+    #mm-jill-patchbay .key[aria-pressed=true]:before{content:'✓';font:650 18px/1 system-ui;width:auto;height:auto;background:none}
+    #mm-jill-patchbay .chain{display:grid;gap:7px;grid-template-columns:1fr 1fr}
+    #mm-jill-patchbay .effect{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:9px 12px;text-align:left}
+    #mm-jill-patchbay .effect small{display:block;color:var(--dim);font-size:11.5px;font-weight:450;margin-bottom:2px}
+    #mm-jill-patchbay .effect strong{font-weight:650;font-size:14px}
+    #mm-jill-patchbay .effect .light{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--dim)}
+    #mm-jill-patchbay .light:before{content:'';width:8px;height:8px;background:var(--line);border-radius:50%}
+    #mm-jill-patchbay .effect[aria-pressed=true] .light{color:var(--amber)}
+    #mm-jill-patchbay .effect[aria-pressed=true] .light:before{background:var(--amber)}
+    #mm-jill-patchbay .feed{margin-top:13px;border-top:1px solid var(--line);padding-top:10px;display:grid;gap:8px;font-size:13px}
+    #mm-jill-patchbay .route{display:grid;grid-template-columns:24% 1fr;gap:5px;align-items:baseline}
+    #mm-jill-patchbay .dest{font-weight:620;letter-spacing:-.2px}
+    #mm-jill-patchbay .mix{line-height:1.55}
+    #mm-jill-patchbay .mix b{font-weight:590;color:var(--amber)}
+    #mm-jill-patchbay .mix small{font-size:12px;color:var(--dim)}
+    #mm-jill-patchbay .mix i{font-style:normal;color:var(--dim)}
+    @media (hover:hover){#mm-jill-patchbay .key:hover,#mm-jill-patchbay .effect:hover{border-color:var(--lamp)}}
+    @container(max-width:465px){
+      #mm-jill-patchbay .rig{padding:12px}
+      #mm-jill-patchbay .grid{gap:5px;grid-template-columns:1.24fr 1.13fr 1fr 1fr}
+      #mm-jill-patchbay .grid .name{font-size:11.5px}
+      #mm-jill-patchbay .grid small{font-size:11px}
+      #mm-jill-patchbay .switch button{min-width:58px}
+      #mm-jill-patchbay .effect{display:block;position:relative;padding:8px}
+      #mm-jill-patchbay .effect small{font-size:11px;margin-bottom:4px}
+      #mm-jill-patchbay .effect strong{font-size:12px}
+      #mm-jill-patchbay .effect .light{font-size:11px;position:absolute;right:8px;bottom:9px}
+      #mm-jill-patchbay .chain{gap:5px}
+      #mm-jill-patchbay .feed{font-size:12px}
+      #mm-jill-patchbay .route{grid-template-columns:28% 1fr}
+    }
+  </style>
+  <section class="rig" aria-label="miniMIDI patchbay" data-mode="audio">
+    <div class="head">
+      <div><div class="logo">miniMIDI</div><h3>Patchbay</h3></div>
+      <div class="switch" role="group" aria-label="Patchbay page">
+        <button type="button" class="cursor-interaction" data-page="midi" aria-pressed="false">MIDI</button>
+        <button type="button" class="cursor-interaction" data-page="audio" aria-pressed="true">Audio</button>
+      </div>
+    </div>
+    <div class="grid" role="group" aria-label="Source rows and sink columns"></div>
+    <div class="chain" role="group" aria-label="Attached processors">
+      <button type="button" class="effect cursor-interaction"><span><small></small><strong></strong></span><span class="light"></span></button>
+      <button type="button" class="effect cursor-interaction"><span><small></small><strong></strong></span><span class="light"></span></button>
+    </div>
+    <div class="feed" aria-label="Routes at each destination" aria-live="polite"></div>
+  </section>
+  <script>
+    (()=>{
+      const root=document.getElementById('mm-jill-patchbay');
+      const find=q=>root.querySelector(q), all=q=>Array.from(root.querySelectorAll(q));
+      const names={
+        audio:{rows:[['Synth 2','Twin pluck'],['Mic','Input 1'],['Drone','Generator']],cols:[['Speakers','Local'],['USB 2','PC input'],['Board B','TDM']],fx:['Reverb','Echo']},
+        midi:{rows:[['P-85','Piano'],['APC','Keybed'],['Sequence','Playback']],cols:[['Synth 1','External'],['Synth 2','Twin pluck'],['Board B','TDM']],fx:['Harmony','Octave ↑']}
+      };
+      const fresh=()=>({page:'audio',audio:[true,true,false,false,false,false,false,false,false,true,true],midi:[false,true,false,true,false,false,false,false,true,true,false]});
+      let state=fresh();
+      const node=(parent,tag,cls,label)=>{
+        const n=document.createElement(tag);n.className=cls;n.textContent=label;parent.append(n);return n;
+      };
+      const grid=find('.grid'),keys=[],rows=[],cols=[],pages=all('[data-page]'),fx=all('.effect');
+      const corner=node(grid,'div','name','');
+      node(corner,'small','','Sinks →');node(corner,'small','','Sources ↓');
+      const label=cls=>{
+        const el=node(grid,'div','name '+cls,'');
+        return [node(el,'span','',''),node(el,'small','','')];
+      };
+      for(let j=0;j<3;j++)cols.push(label('col'));
+      for(let r=0;r<3;r++){
+        rows.push(label('row'));
+        for(let c=0;c<3;c++){
+          const button=node(grid,'button','key cursor-interaction','');
+          button.type='button'; keys.push(button);
+        }
+      }
+      const setLabel=(els,text)=>{
+        els[0].textContent=text[0];els[1].textContent=text[1];
+        els[0].classList.toggle('accent',text[0]==='Synth 2');
+      };
+      const press=(button,active)=>button.setAttribute('aria-pressed',String(active));
+      const show=()=>{
+        const {page}=state,a=state[page],info=names[page];
+        find('.rig').dataset.mode=page;
+        pages.forEach(b=>press(b,b.dataset.page===page));
+        rows.forEach((els,r)=>setLabel(els,info.rows[r]));
+        cols.forEach((els,c)=>setLabel(els,info.cols[c]));
+        keys.forEach((b,k)=>{
+          b.setAttribute('aria-label',info.rows[Math.floor(k/3)][0]+' to '+info.cols[k%3][0]);press(b,a[k]);
+        });
+        fx.forEach((b,i)=>{
+          const label=i===0?'Source · '+info.rows[0][0]:'Sink · '+info.cols[1][0];
+          b.querySelector('small').textContent=label;b.querySelector('strong').textContent=info.fx[i];
+          b.querySelector('.light').textContent=a[9+i]?'On':'Off';
+          b.setAttribute('aria-label',info.fx[i]+' on '+label);press(b,a[9+i]);
+        });
+        const feed=find('.feed');feed.replaceChildren();
+        info.cols.forEach(([sink],c)=>{
+          const strip=node(feed,'div','route','');node(strip,'span','dest',sink);
+          const mix=node(strip,'div','mix',''),live=[0,1,2].filter(r=>a[r*3+c]);
+          const sinkFX=c===1&&a[10];
+          if(!live.length){node(mix,'small','','No input');return}
+          if(live.length>1&&sinkFX)mix.append('(');
+          live.forEach((row,i)=>{
+            if(i)node(mix,'i','',' + ');
+            mix.append(page==='audio'&&row===0?'Twin pluck':info.rows[row][0]);
+            if(row===0&&a[9])node(mix,'b','',' → '+info.fx[0]);
+          });
+          if(live.length>1&&sinkFX)mix.append(')');
+          if(sinkFX)node(mix,'b','',' → '+info.fx[1]);
+        });
+      };
+      const save=()=>{
+        show();
+        if(!window.openai?.setWidgetState)return;
+        const wiring=page=>{
+          const a=state[page],info=names[page];
+          return {
+            routes:info.rows.flatMap(([n],r)=>info.cols.flatMap(([s],c)=>a[r*3+c]?[n+' → '+s]:[])),
+            activeEffects:info.fx.filter((v,i)=>a[9+i])
+          };
+        };
+        window.openai.setWidgetState({modelContent:{audio:wiring('audio'),midi:wiring('midi')},privateContent:{patchbay:state}}).catch(()=>{});
+      };
+      const restore=(saved)=>{
+        const s=saved?.privateContent?.patchbay;state=fresh();
+        if(s?.page==='midi')state.page='midi';
+        for(const page of ['audio','midi']){
+          if(Array.isArray(s?.[page])&&s[page].length===11&&s[page].every(x=>typeof x==='boolean'))state[page]=s[page].slice();
+        }
+        show();
+      };
+      pages.forEach(b=>b.addEventListener('click',()=>{state.page=b.dataset.page;save()}));
+      [...keys,...fx].forEach((b,i)=>b.addEventListener('click',()=>{const a=state[state.page];a[i]=!a[i];save()}));
+      window.addEventListener('openai:set_globals',ev=>{const s=ev.detail?.globals?.widgetState;if(s!==undefined)restore(s)});
+      restore(window.openai?.widgetState);
+    })();
+  </script>
+</div>
