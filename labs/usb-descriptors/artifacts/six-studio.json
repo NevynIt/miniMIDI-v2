@@ -1,0 +1,94 @@
+{
+  "host": {
+    "elapsed": 4.4,
+    "final": true,
+    "period": 48,
+    "buffer": 1536,
+    "trigger_us": 115,
+    "offset": 320,
+    "checked": 210736,
+    "wrong": 0,
+    "stale": 0,
+    "sent": 4992,
+    "received": 4992,
+    "midi_avg_us": 737,
+    "midi_max_us": 2075
+  },
+  "avg": [
+    12.52,
+    1.04
+  ],
+  "peak": [
+    62.0,
+    1.1
+  ],
+  "pico": {
+    "us": 7984840,
+    "mhz": 125,
+    "channels": 4,
+    "streams": 3,
+    "tones": 0,
+    "studio": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "loop": 1,
+    "echo": 1,
+    "depth": 3,
+    "core0": [
+      508856,
+      4062976,
+      620,
+      4063
+    ],
+    "core1": [
+      42345,
+      4061333,
+      11,
+      3046
+    ],
+    "load": [
+      0,
+      0
+    ],
+    "sliced": 0,
+    "maxBlockUs": 13,
+    "miss": 0,
+    "blocks": 3047,
+    "rx": 191905,
+    "tx": 191952,
+    "queues": [
+      113,
+      160
+    ],
+    "feedback": 3145694,
+    "under": 0,
+    "over": 0,
+    "bad": 0,
+    "late": 0,
+    "gapUs": [
+      1007,
+      1008
+    ],
+    "packets": [
+      3998,
+      3998
+    ],
+    "midi": [
+      792,
+      792,
+      792,
+      792,
+      792,
+      792
+    ],
+    "drops": 0,
+    "disk": 34
+  },
+  "passed": true,
+  "local_uf2_sha256": "77fe27ae1ccb7b8d9c99040a24a0c98f73e75e67fd82b4c2cf55be57565db6c0",
+  "date": "2026-12-17T05:58:42.329306+00:00"
+}

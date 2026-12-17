@@ -1,0 +1,164 @@
+[
+  {
+    "ports": 1,
+    "labels": [
+      "IO  hw:2,0,0  miniMIDI USB Lab mM_MIDI 1"
+    ],
+    "bytes": 425,
+    "messages": 832,
+    "receivedByPort": [
+      832
+    ],
+    "frames": 210800,
+    "errors": {
+      "late": 0,
+      "under": 0,
+      "over": 0,
+      "miss": 0,
+      "bad": 0,
+      "drops": 0
+    },
+    "passed": true,
+    "firmware": "7e395db4e4791c1d53a3898697009ac308082d007234576a23721791ee66d621"
+  },
+  {
+    "ports": 2,
+    "labels": [
+      "IO  hw:2,0,0  miniMIDI USB Lab mM_MIDI 1",
+      "IO  hw:2,0,1  miniMIDI USB Lab mM_MIDI 2"
+    ],
+    "bytes": 457,
+    "messages": 1664,
+    "receivedByPort": [
+      832,
+      832
+    ],
+    "frames": 210752,
+    "errors": {
+      "late": 0,
+      "under": 0,
+      "over": 0,
+      "miss": 0,
+      "bad": 0,
+      "drops": 0
+    },
+    "passed": true,
+    "firmware": "182a5a54edae3e03b906f95de05ced5cc5a38341f57f6b0cb476cb11769696bd"
+  },
+  {
+    "ports": 3,
+    "labels": [
+      "IO  hw:2,0,0  miniMIDI USB Lab mM_MIDI 1",
+      "IO  hw:2,0,1  miniMIDI USB Lab mM_MIDI 2",
+      "IO  hw:2,0,2  miniMIDI USB Lab mM_LEDS"
+    ],
+    "bytes": 489,
+    "messages": 2496,
+    "receivedByPort": [
+      832,
+      832,
+      832
+    ],
+    "frames": 210800,
+    "errors": {
+      "late": 0,
+      "under": 0,
+      "over": 0,
+      "miss": 0,
+      "bad": 0,
+      "drops": 0
+    },
+    "passed": true,
+    "firmware": "e6096c6c8a7993ca4d47010fb35d804c7e75b3385f5080cd6a19cb3837e9b1b0"
+  },
+  {
+    "ports": 4,
+    "labels": [
+      "IO  hw:2,0,0  miniMIDI USB Lab mM_MIDI 1",
+      "IO  hw:2,0,1  miniMIDI USB Lab mM_MIDI 2",
+      "IO  hw:2,0,2  miniMIDI USB Lab mM_LEDS",
+      "IO  hw:2,0,3  miniMIDI USB Lab mM_SYNTH"
+    ],
+    "bytes": 521,
+    "messages": 3328,
+    "receivedByPort": [
+      832,
+      832,
+      832,
+      832
+    ],
+    "frames": 210752,
+    "errors": {
+      "late": 0,
+      "under": 0,
+      "over": 0,
+      "miss": 0,
+      "bad": 0,
+      "drops": 0
+    },
+    "passed": true,
+    "firmware": "613abe578dd4b495971e1378e19e1afd9c19c1f25aaaa49e81ee903379b4ce6b"
+  },
+  {
+    "ports": 5,
+    "labels": [
+      "IO  hw:2,0,0  miniMIDI USB Lab mM_MIDI 1",
+      "IO  hw:2,0,1  miniMIDI USB Lab mM_MIDI 2",
+      "IO  hw:2,0,2  miniMIDI USB Lab mM_LEDS",
+      "IO  hw:2,0,3  miniMIDI USB Lab mM_SYNTH",
+      "IO  hw:2,0,4  miniMIDI USB Lab mM_MIDI 5"
+    ],
+    "bytes": 553,
+    "messages": 4160,
+    "receivedByPort": [
+      832,
+      832,
+      832,
+      832,
+      832
+    ],
+    "frames": 210800,
+    "errors": {
+      "late": 0,
+      "under": 0,
+      "over": 0,
+      "miss": 0,
+      "bad": 0,
+      "drops": 0
+    },
+    "passed": true,
+    "firmware": "e72671d147c819f40ad11cf122e5e1a4d365629737b05d184963d89e07b2e0af"
+  },
+  {
+    "ports": 6,
+    "labels": [
+      "IO  hw:2,0,0  miniMIDI USB Lab mM_MIDI 1",
+      "IO  hw:2,0,1  miniMIDI USB Lab mM_MIDI 2",
+      "IO  hw:2,0,2  miniMIDI USB Lab mM_LEDS",
+      "IO  hw:2,0,3  miniMIDI USB Lab mM_SYNTH",
+      "IO  hw:2,0,4  miniMIDI USB Lab mM_MIDI 5",
+      "IO  hw:2,0,5  miniMIDI USB Lab mM_MIDI 6"
+    ],
+    "bytes": 585,
+    "messages": 4992,
+    "receivedByPort": [
+      832,
+      832,
+      832,
+      832,
+      832,
+      832
+    ],
+    "frames": 210752,
+    "errors": {
+      "late": 0,
+      "under": 0,
+      "over": 0,
+      "miss": 0,
+      "bad": 0,
+      "drops": 0
+    },
+    "passed": true,
+    "firmware": "2e2383970601492bd8374f694b575f94bf5a4aaca21abab93b2cb7681f942591"
+  }
+]

@@ -1,0 +1,1277 @@
+{
+  "board": {
+    "port": "3-1",
+    "pcm": "hw:2,0",
+    "tty": "/dev/lab-serial/ttyACM1",
+    "product": "miniMIDI USB Lab",
+    "serial": "5044187858B16B0C"
+  },
+  "date": "2026-12-16T22:05:43.397532+00:00",
+  "kernel": "7.0.0-48-generic",
+  "local_uf2_sha256": "49d90ec848bf1efcb4d0836b690bfb735685faedc4bab34755998d7c1b699625",
+  "period": 48,
+  "buffer": 1536,
+  "depth": 3,
+  "chord": [
+    48,
+    55,
+    59,
+    64,
+    69,
+    74
+  ],
+  "trials": [
+    {
+      "seconds": 8,
+      "mask": 0,
+      "voices": 0,
+      "avg": [
+        9.54,
+        1.05
+      ],
+      "peak": [
+        39.3,
+        1.1
+      ],
+      "pico": {
+        "us": 185645904,
+        "mhz": 125,
+        "channels": 4,
+        "streams": 3,
+        "tones": 0,
+        "studio": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "loop": 1,
+        "echo": 0,
+        "depth": 3,
+        "core0": [
+          764019,
+          8007000,
+          393,
+          8007
+        ],
+        "core1": [
+          84091,
+          8005333,
+          11,
+          6004
+        ],
+        "load": [
+          0,
+          0
+        ],
+        "sliced": 0,
+        "maxBlockUs": 13,
+        "miss": 0,
+        "blocks": 6005,
+        "rx": 384338,
+        "tx": 384338,
+        "queues": [
+          66,
+          179
+        ],
+        "feedback": 3145622,
+        "under": 0,
+        "over": 0,
+        "bad": 0,
+        "late": 0,
+        "gapUs": [
+          1009,
+          1012
+        ],
+        "packets": [
+          8007,
+          8007
+        ],
+        "midi": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "drops": 0,
+        "disk": 34
+      },
+      "afterStop": {
+        "us": 186531964,
+        "mhz": 125,
+        "channels": 4,
+        "streams": 0,
+        "tones": 0,
+        "studio": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "loop": 1,
+        "echo": 0,
+        "depth": 3,
+        "core0": [
+          832412,
+          8893000,
+          393,
+          8893
+        ],
+        "core1": [
+          92933,
+          8892000,
+          11,
+          6669
+        ],
+        "load": [
+          0,
+          0
+        ],
+        "sliced": 0,
+        "maxBlockUs": 13,
+        "miss": 0,
+        "blocks": 6670,
+        "rx": 412033,
+        "tx": 426520,
+        "queues": [
+          0,
+          381
+        ],
+        "feedback": 3145889,
+        "under": 1,
+        "over": 0,
+        "bad": 0,
+        "late": 0,
+        "gapUs": [
+          1009,
+          1012
+        ],
+        "packets": [
+          8584,
+          8886
+        ],
+        "midi": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "drops": 0,
+        "disk": 34
+      },
+      "audio": {
+        "dryFrames": 384000,
+        "pitchesChecked": 0,
+        "noteAmplitudes": [],
+        "carrier700Hz": 9999.9,
+        "sidebands614and786Hz": [
+          157.7,
+          139.5
+        ],
+        "tailPeak": 0,
+        "peak": 17588
+      },
+      "passed": true
+    },
+    {
+      "seconds": 8,
+      "mask": 1,
+      "voices": 1,
+      "avg": [
+        9.59,
+        7.17
+      ],
+      "peak": [
+        38.5,
+        9.2
+      ],
+      "pico": {
+        "us": 194716940,
+        "mhz": 125,
+        "channels": 4,
+        "streams": 3,
+        "tones": 0,
+        "studio": [
+          1,
+          1,
+          0,
+          1,
+          32
+        ],
+        "loop": 1,
+        "echo": 0,
+        "depth": 3,
+        "core0": [
+          767603,
+          8006000,
+          385,
+          8006
+        ],
+        "core1": [
+          574136,
+          8004000,
+          92,
+          6003
+        ],
+        "load": [
+          0,
+          0
+        ],
+        "sliced": 0,
+        "maxBlockUs": 121,
+        "miss": 0,
+        "blocks": 6004,
+        "rx": 384290,
+        "tx": 384290,
+        "queues": [
+          82,
+          163
+        ],
+        "feedback": 3145622,
+        "under": 0,
+        "over": 0,
+        "bad": 0,
+        "late": 0,
+        "gapUs": [
+          1012,
+          1028
+        ],
+        "packets": [
+          8006,
+          8006
+        ],
+        "midi": [
+          32,
+          0,
+          0,
+          0
+        ],
+        "drops": 0,
+        "disk": 34
+      },
+      "afterStop": {
+        "us": 195606793,
+        "mhz": 125,
+        "channels": 4,
+        "streams": 0,
+        "tones": 0,
+        "studio": [
+          1,
+          1,
+          0,
+          1,
+          32
+        ],
+        "loop": 1,
+        "echo": 0,
+        "depth": 3,
+        "core0": [
+          836195,
+          8896000,
+          385,
+          8896
+        ],
+        "core1": [
+          599385,
+          8894667,
+          92,
+          6671
+        ],
+        "load": [
+          0,
+          0
+        ],
+        "sliced": 0,
+        "maxBlockUs": 121,
+        "miss": 0,
+        "blocks": 6672,
+        "rx": 412034,
+        "tx": 426520,
+        "queues": [
+          0,
+          381
+        ],
+        "feedback": 3145647,
+        "under": 1,
+        "over": 0,
+        "bad": 0,
+        "late": 0,
+        "gapUs": [
+          1012,
+          1028
+        ],
+        "packets": [
+          8584,
+          8886
+        ],
+        "midi": [
+          32,
+          0,
+          0,
+          0
+        ],
+        "drops": 0,
+        "disk": 34
+      },
+      "audio": {
+        "dryFrames": 384000,
+        "pitchesChecked": 16,
+        "noteAmplitudes": [
+          914.2
+        ],
+        "carrier700Hz": 9999.9,
+        "sidebands614and786Hz": [
+          157.7,
+          139.5
+        ],
+        "tailPeak": 0,
+        "peak": 17588
+      },
+      "passed": true
+    },
+    {
+      "seconds": 8,
+      "mask": 1,
+      "voices": 3,
+      "avg": [
+        9.6,
+        16.75
+      ],
+      "peak": [
+        47.7,
+        22.8
+      ],
+      "pico": {
+        "us": 203795978,
+        "mhz": 125,
+        "channels": 4,
+        "streams": 3,
+        "tones": 0,
+        "studio": [
+          1,
+          1,
+          0,
+          3,
+          96
+        ],
+        "loop": 1,
+        "echo": 0,
+        "depth": 3,
+        "core0": [
+          769020,
+          8007000,
+          477,
+          8007
+        ],
+        "core1": [
+          1341254,
+          8005333,
+          228,
+          6004
+        ],
+        "load": [
+          0,
+          0
+        ],
+        "sliced": 0,
+        "maxBlockUs": 303,
+        "miss": 0,
+        "blocks": 6005,
+        "rx": 384337,
+        "tx": 384339,
+        "queues": [
+          81,
+          210
+        ],
+        "feedback": 3145877,
+        "under": 0,
+        "over": 0,
+        "bad": 0,
+        "late": 0,
+        "gapUs": [
+          1011,
+          1025
+        ],
+        "packets": [
+          8007,
+          8007
+        ],
+        "midi": [
+          96,
+          0,
+          0,
+          0
+        ],
+        "drops": 0,
+        "disk": 34
+      },
+      "afterStop": {
+        "us": 204675946,
+        "mhz": 125,
+        "channels": 4,
+        "streams": 0,
+        "tones": 0,
+        "studio": [
+          1,
+          1,
+          0,
+          3,
+          96
+        ],
+        "loop": 1,
+        "echo": 0,
+        "depth": 3,
+        "core0": [
+          836801,
+          8887000,
+          477,
+          8887
+        ],
+        "core1": [
+          1366086,
+          8885333,
+          228,
+          6664
+        ],
+        "load": [
+          0,
+          0
+        ],
+        "sliced": 0,
+        "maxBlockUs": 303,
+        "miss": 0,
+        "blocks": 6665,
+        "rx": 411746,
+        "tx": 426232,
+        "queues": [
+          0,
+          381
+        ],
+        "feedback": 3145634,
+        "under": 1,
+        "over": 0,
+        "bad": 0,
+        "late": 0,
+        "gapUs": [
+          1011,
+          1025
+        ],
+        "packets": [
+          8578,
+          8880
+        ],
+        "midi": [
+          96,
+          0,
+          0,
+          0
+        ],
+        "drops": 0,
+        "disk": 34
+      },
+      "audio": {
+        "dryFrames": 384000,
+        "pitchesChecked": 48,
+        "noteAmplitudes": [
+          952.1,
+          894.8,
+          978.0
+        ],
+        "carrier700Hz": 9999.9,
+        "sidebands614and786Hz": [
+          157.7,
+          139.5
+        ],
+        "tailPeak": 0,
+        "peak": 17588
+      },
+      "passed": true
+    },
+    {
+      "seconds": 8,
+      "mask": 1,
+      "voices": 6,
+      "avg": [
+        9.63,
+        31.14
+      ],
+      "peak": [
+        46.6,
+        43.6
+      ],
+      "pico": {
+        "us": 212868014,
+        "mhz": 125,
+        "channels": 4,
+        "streams": 3,
+        "tones": 0,
+        "studio": [
+          1,
+          1,
+          0,
+          6,
+          192
+        ],
+        "loop": 1,
+        "echo": 0,
+        "depth": 3,
+        "core0": [
+          770947,
+          8006999,
+          466,
+          8007
+        ],
+        "core1": [
+          2493449,
+          8006667,
+          436,
+          6005
+        ],
+        "load": [
+          0,
+          0
+        ],
+        "sliced": 0,
+        "maxBlockUs": 580,
+        "miss": 0,
+        "blocks": 6006,
+        "rx": 384338,
+        "tx": 384339,
+        "queues": [
+          82,
+          210
+        ],
+        "feedback": 3145622,
+        "under": 0,
+        "over": 0,
+        "bad": 0,
+        "late": 0,
+        "gapUs": [
+          1010,
+          1020
+        ],
+        "packets": [
+          8007,
+          8007
+        ],
+        "midi": [
+          192,
+          0,
+          0,
+          0
+        ],
+        "drops": 0,
+        "disk": 34
+      },
+      "afterStop": {
+        "us": 213747746,
+        "mhz": 125,
+        "channels": 4,
+        "streams": 0,
+        "tones": 0,
+        "studio": [
+          1,
+          1,
+          0,
+          6,
+          192
+        ],
+        "loop": 1,
+        "echo": 0,
+        "depth": 3,
+        "core0": [
+          838730,
+          8886999,
+          466,
+          8887
+        ],
+        "core1": [
+          2518229,
+          8885334,
+          436,
+          6664
+        ],
+        "load": [
+          0,
+          0
+        ],
+        "sliced": 0,
+        "maxBlockUs": 580,
+        "miss": 0,
+        "blocks": 6665,
+        "rx": 411746,
+        "tx": 426232,
+        "queues": [
+          0,
+          381
+        ],
+        "feedback": 3145647,
+        "under": 1,
+        "over": 0,
+        "bad": 0,
+        "late": 0,
+        "gapUs": [
+          1013,
+          1020
+        ],
+        "packets": [
+          8578,
+          8880
+        ],
+        "midi": [
+          192,
+          0,
+          0,
+          0
+        ],
+        "drops": 0,
+        "disk": 34
+      },
+      "audio": {
+        "dryFrames": 384000,
+        "pitchesChecked": 96,
+        "noteAmplitudes": [
+          935.9,
+          892.3,
+          935.6,
+          938.6,
+          944.8,
+          977.7
+        ],
+        "carrier700Hz": 9999.9,
+        "sidebands614and786Hz": [
+          157.7,
+          139.5
+        ],
+        "tailPeak": 0,
+        "peak": 20375
+      },
+      "passed": true
+    },
+    {
+      "seconds": 8,
+      "mask": 2,
+      "voices": 0,
+      "avg": [
+        9.54,
+        4.95
+      ],
+      "peak": [
+        45.1,
+        5.0
+      ],
+      "pico": {
+        "us": 221943050,
+        "mhz": 125,
+        "channels": 4,
+        "streams": 3,
+        "tones": 0,
+        "studio": [
+          2,
+          1,
+          0,
+          0,
+          0
+        ],
+        "loop": 1,
+        "echo": 0,
+        "depth": 3,
+        "core0": [
+          763641,
+          8007000,
+          451,
+          8007
+        ],
+        "core1": [
+          396266,
+          8005334,
+          50,
+          6004
+        ],
+        "load": [
+          0,
+          0
+        ],
+        "sliced": 0,
+        "maxBlockUs": 66,
+        "miss": 0,
+        "blocks": 6005,
+        "rx": 384338,
+        "tx": 384338,
+        "queues": [
+          50,
+          195
+        ],
+        "feedback": 3145622,
+        "under": 0,
+        "over": 0,
+        "bad": 0,
+        "late": 0,
+        "gapUs": [
+          1011,
+          1023
+        ],
+        "packets": [
+          8007,
+          8007
+        ],
+        "midi": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "drops": 0,
+        "disk": 34
+      },
+      "afterStop": {
+        "us": 222823411,
+        "mhz": 125,
+        "channels": 4,
+        "streams": 0,
+        "tones": 0,
+        "studio": [
+          2,
+          1,
+          0,
+          0,
+          0
+        ],
+        "loop": 1,
+        "echo": 0,
+        "depth": 3,
+        "core0": [
+          831947,
+          8888000,
+          451,
+          8888
+        ],
+        "core1": [
+          443551,
+          8885334,
+          62,
+          6664
+        ],
+        "load": [
+          0,
+          0
+        ],
+        "sliced": 0,
+        "maxBlockUs": 82,
+        "miss": 0,
+        "blocks": 6665,
+        "rx": 412369,
+        "tx": 426088,
+        "queues": [
+          0,
+          381
+        ],
+        "feedback": 3145828,
+        "under": 1,
+        "over": 0,
+        "bad": 0,
+        "late": 0,
+        "gapUs": [
+          1011,
+          1023
+        ],
+        "packets": [
+          8591,
+          8877
+        ],
+        "midi": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "drops": 0,
+        "disk": 34
+      },
+      "audio": {
+        "dryFrames": 384000,
+        "pitchesChecked": 0,
+        "noteAmplitudes": [],
+        "carrier700Hz": 118.2,
+        "sidebands614and786Hz": [
+          4999.9,
+          4999.9
+        ],
+        "tailPeak": 0,
+        "peak": 17588
+      },
+      "passed": true
+    },
+    {
+      "seconds": 8,
+      "mask": 4,
+      "voices": 0,
+      "avg": [
+        9.59,
+        23.88
+      ],
+      "peak": [
+        33.8,
+        24.4
+      ],
+      "pico": {
+        "us": 231008091,
+        "mhz": 125,
+        "channels": 4,
+        "streams": 3,
+        "tones": 0,
+        "studio": [
+          4,
+          1,
+          0,
+          0,
+          0
+        ],
+        "loop": 1,
+        "echo": 0,
+        "depth": 3,
+        "core0": [
+          768064,
+          8006001,
+          338,
+          8006
+        ],
+        "core1": [
+          1911006,
+          8004000,
+          244,
+          6003
+        ],
+        "load": [
+          0,
+          0
+        ],
+        "sliced": 0,
+        "maxBlockUs": 323,
+        "miss": 0,
+        "blocks": 6004,
+        "rx": 384289,
+        "tx": 384290,
+        "queues": [
+          97,
+          195
+        ],
+        "feedback": 3145877,
+        "under": 0,
+        "over": 0,
+        "bad": 0,
+        "late": 0,
+        "gapUs": [
+          1012,
+          1015
+        ],
+        "packets": [
+          8006,
+          8006
+        ],
+        "midi": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "drops": 0,
+        "disk": 34
+      },
+      "afterStop": {
+        "us": 231895132,
+        "mhz": 125,
+        "channels": 4,
+        "streams": 0,
+        "tones": 0,
+        "studio": [
+          4,
+          1,
+          0,
+          0,
+          0
+        ],
+        "loop": 1,
+        "echo": 0,
+        "depth": 3,
+        "core0": [
+          836688,
+          8893001,
+          338,
+          8893
+        ],
+        "core1": [
+          2126951,
+          8892000,
+          252,
+          6669
+        ],
+        "load": [
+          0,
+          0
+        ],
+        "sliced": 0,
+        "maxBlockUs": 334,
+        "miss": 0,
+        "blocks": 6670,
+        "rx": 411890,
+        "tx": 426376,
+        "queues": [
+          0,
+          381
+        ],
+        "feedback": 3145647,
+        "under": 1,
+        "over": 0,
+        "bad": 0,
+        "late": 0,
+        "gapUs": [
+          1012,
+          1015
+        ],
+        "packets": [
+          8581,
+          8883
+        ],
+        "midi": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "drops": 0,
+        "disk": 34
+      },
+      "audio": {
+        "dryFrames": 384000,
+        "pitchesChecked": 0,
+        "noteAmplitudes": [],
+        "carrier700Hz": 8319.6,
+        "sidebands614and786Hz": [
+          134.4,
+          119.6
+        ],
+        "tailPeak": 85,
+        "peak": 17588
+      },
+      "passed": true
+    },
+    {
+      "seconds": 8,
+      "mask": 6,
+      "voices": 0,
+      "avg": [
+        9.59,
+        25.37
+      ],
+      "peak": [
+        43.0,
+        25.9
+      ],
+      "pico": {
+        "us": 240082124,
+        "mhz": 125,
+        "channels": 4,
+        "streams": 3,
+        "tones": 0,
+        "studio": [
+          6,
+          1,
+          0,
+          0,
+          0
+        ],
+        "loop": 1,
+        "echo": 0,
+        "depth": 3,
+        "core0": [
+          768209,
+          8006999,
+          430,
+          8007
+        ],
+        "core1": [
+          2031235,
+          8005333,
+          259,
+          6004
+        ],
+        "load": [
+          0,
+          0
+        ],
+        "sliced": 0,
+        "maxBlockUs": 344,
+        "miss": 0,
+        "blocks": 6005,
+        "rx": 384338,
+        "tx": 384338,
+        "queues": [
+          66,
+          179
+        ],
+        "feedback": 3145622,
+        "under": 0,
+        "over": 0,
+        "bad": 0,
+        "late": 0,
+        "gapUs": [
+          1011,
+          1015
+        ],
+        "packets": [
+          8007,
+          8007
+        ],
+        "midi": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "drops": 0,
+        "disk": 34
+      },
+      "afterStop": {
+        "us": 240967494,
+        "mhz": 125,
+        "channels": 4,
+        "streams": 0,
+        "tones": 0,
+        "studio": [
+          6,
+          1,
+          0,
+          0,
+          0
+        ],
+        "loop": 1,
+        "echo": 0,
+        "depth": 3,
+        "core0": [
+          836595,
+          8892999,
+          430,
+          8893
+        ],
+        "core1": [
+          2259801,
+          8890667,
+          267,
+          6668
+        ],
+        "load": [
+          0,
+          0
+        ],
+        "sliced": 0,
+        "maxBlockUs": 354,
+        "miss": 0,
+        "blocks": 6669,
+        "rx": 411842,
+        "tx": 426328,
+        "queues": [
+          0,
+          381
+        ],
+        "feedback": 3145647,
+        "under": 1,
+        "over": 0,
+        "bad": 0,
+        "late": 0,
+        "gapUs": [
+          1011,
+          1015
+        ],
+        "packets": [
+          8580,
+          8882
+        ],
+        "midi": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "drops": 0,
+        "disk": 34
+      },
+      "audio": {
+        "dryFrames": 384000,
+        "pitchesChecked": 0,
+        "noteAmplitudes": [],
+        "carrier700Hz": 36.7,
+        "sidebands614and786Hz": [
+          4267.4,
+          3047.2
+        ],
+        "tailPeak": 38,
+        "peak": 17588
+      },
+      "passed": true
+    },
+    {
+      "seconds": 180,
+      "mask": 7,
+      "voices": 6,
+      "avg": [
+        9.67,
+        55.23
+      ],
+      "peak": [
+        42.3,
+        67.6
+      ],
+      "pico": {
+        "us": 421244865,
+        "mhz": 125,
+        "channels": 4,
+        "streams": 3,
+        "tones": 0,
+        "studio": [
+          7,
+          1,
+          0,
+          6,
+          4320
+        ],
+        "loop": 1,
+        "echo": 0,
+        "depth": 3,
+        "core0": [
+          17413814,
+          180012021,
+          423,
+          180012
+        ],
+        "core1": [
+          99414549,
+          180009333,
+          676,
+          135007
+        ],
+        "load": [
+          0,
+          0
+        ],
+        "sliced": 0,
+        "maxBlockUs": 900,
+        "miss": 0,
+        "blocks": 135008,
+        "rx": 8640563,
+        "tx": 8640564,
+        "queues": [
+          67,
+          177
+        ],
+        "feedback": 3145836,
+        "under": 0,
+        "over": 0,
+        "bad": 0,
+        "late": 0,
+        "gapUs": [
+          1014,
+          1027
+        ],
+        "packets": [
+          180011,
+          180011
+        ],
+        "midi": [
+          4320,
+          0,
+          0,
+          0
+        ],
+        "drops": 0,
+        "disk": 34
+      },
+      "afterStop": {
+        "us": 422121572,
+        "mhz": 125,
+        "channels": 4,
+        "streams": 0,
+        "tones": 0,
+        "studio": [
+          7,
+          1,
+          0,
+          6,
+          4320
+        ],
+        "loop": 1,
+        "echo": 0,
+        "depth": 3,
+        "core0": [
+          17482256,
+          180889021,
+          423,
+          180889
+        ],
+        "core1": [
+          99650355,
+          180886666,
+          676,
+          135665
+        ],
+        "load": [
+          0,
+          0
+        ],
+        "sliced": 0,
+        "maxBlockUs": 900,
+        "miss": 0,
+        "blocks": 135666,
+        "rx": 8668355,
+        "tx": 8682074,
+        "queues": [
+          0,
+          347
+        ],
+        "feedback": 3145848,
+        "under": 1,
+        "over": 0,
+        "bad": 0,
+        "late": 0,
+        "gapUs": [
+          1014,
+          1027
+        ],
+        "packets": [
+          180590,
+          180876
+        ],
+        "midi": [
+          4320,
+          0,
+          0,
+          0
+        ],
+        "drops": 0,
+        "disk": 34
+      },
+      "audio": {
+        "dryFrames": 8640000,
+        "pitchesChecked": 2160,
+        "noteAmplitudes": [
+          868.6,
+          869.3,
+          837.6,
+          839.4,
+          868.8,
+          855.3
+        ],
+        "carrier700Hz": 102.8,
+        "sidebands614and786Hz": [
+          4272.3,
+          3050.1
+        ],
+        "tailPeak": 41,
+        "peak": 23703
+      },
+      "passed": true
+    }
+  ]
+}

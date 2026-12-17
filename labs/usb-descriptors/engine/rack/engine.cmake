@@ -1,0 +1,23 @@
+if(NOT EXISTS "${MM_DSP_VM}/CMakeLists.txt")
+    message(FATAL_ERROR "Set DSP_VM to the DSP-VM lab directory")
+endif()
+set(DSP_CORE_ONLY ON)
+set(DSP_ARITHMETIC FIXED CACHE STRING "" FORCE)
+set(DSP_PRECISION 16 CACHE STRING "" FORCE)
+set(DSP_PHASE_BITS 32 CACHE STRING "" FORCE)
+add_subdirectory("${MM_DSP_VM}" dsp-core)
+target_link_libraries(dsp PRIVATE pico_stdlib)
+target_link_libraries(mm_usb dsp)
+
+# Package loading and the C++ runtime exceed RP2040 SRAM. Keep those in flash.
+# Use the SDK's own RAM copy section for the scheduler, VM and USB hot paths.
+set(map "${PICO_SDK_PATH}/src/rp2_common/pico_crt0/rp2040/memmap_default.ld")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${map}")
+file(READ "${map}" layout)
+if(NOT layout MATCHES "EXCLUDE_FILE\\(\\*libgcc.a:")
+    message(FATAL_ERROR "Unexpected RP2040 linker layout. Check against Pico SDK 2.1.1")
+endif()
+set(hot "*engine.cpp.o *device.cpp.o *vm.cpp.o *rack.cpp.o *native.cpp.o *usbd*.c.o *dcd_rp2040.c.o *audio_device.c.o *midi_device.c.o *cdc_device.c.o *tusb_fifo.c.o")
+string(REPLACE "EXCLUDE_FILE(*libgcc.a:" "EXCLUDE_FILE(${hot} *libgcc.a:" layout "${layout}")
+file(WRITE "${CMAKE_BINARY_DIR}/rack.ld" "${layout}")
+pico_set_linker_script(mm_usb "${CMAKE_BINARY_DIR}/rack.ld")

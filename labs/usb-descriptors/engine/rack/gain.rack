@@ -1,0 +1,12 @@
+; Playback 1 → stereo capture. Move CC 74 on any port.
+@track b0 in0
+@track b1 out0
+@track b1 out1
+@part Gain - mute
+.stream dry b0
+.stream wet b1
+.param level r12 0 1 0.5 gain 74
+block:
+  copy wet, dry
+  gain wet, level
+  ret

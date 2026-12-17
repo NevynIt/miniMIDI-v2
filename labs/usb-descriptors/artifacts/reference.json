@@ -1,0 +1,217 @@
+{
+  "board": {
+    "port": "3-1",
+    "pcm": "hw:2,0",
+    "tty": "/dev/lab-serial/ttyACM1",
+    "product": "miniMIDI USB Lab",
+    "serial": "5044187858B16B0C"
+  },
+  "test": "reference",
+  "stimulus": "440 Hz",
+  "lane": 1,
+  "seconds": 3,
+  "midi": [
+    {
+      "ms": 100,
+      "sentMs": 100.08,
+      "port": 6,
+      "bytes": [
+        176,
+        74,
+        127
+      ]
+    },
+    {
+      "ms": 100,
+      "sentMs": 105.5,
+      "port": 6,
+      "bytes": [
+        176,
+        7,
+        127
+      ]
+    },
+    {
+      "ms": 120,
+      "sentMs": 120.04,
+      "port": 6,
+      "bytes": [
+        144,
+        60,
+        96
+      ]
+    },
+    {
+      "ms": 600,
+      "sentMs": 600.09,
+      "port": 6,
+      "bytes": [
+        176,
+        74,
+        0
+      ]
+    },
+    {
+      "ms": 600,
+      "sentMs": 605.44,
+      "port": 6,
+      "bytes": [
+        176,
+        7,
+        0
+      ]
+    },
+    {
+      "ms": 750,
+      "sentMs": 750.06,
+      "port": 6,
+      "bytes": [
+        128,
+        60,
+        0
+      ]
+    },
+    {
+      "ms": 1100,
+      "sentMs": 1100.05,
+      "port": 6,
+      "bytes": [
+        176,
+        74,
+        127
+      ]
+    },
+    {
+      "ms": 1100,
+      "sentMs": 1105.44,
+      "port": 6,
+      "bytes": [
+        176,
+        7,
+        127
+      ]
+    },
+    {
+      "ms": 1200,
+      "sentMs": 1200.08,
+      "port": 6,
+      "bytes": [
+        144,
+        67,
+        72
+      ]
+    },
+    {
+      "ms": 1550,
+      "sentMs": 1550.06,
+      "port": 6,
+      "bytes": [
+        144,
+        67,
+        0
+      ]
+    }
+  ],
+  "avg": [
+    9.56,
+    6.43
+  ],
+  "peak": [
+    18.8,
+    6.6
+  ],
+  "outputs": [
+    {
+      "peak": 4096,
+      "rms": 2289.73
+    },
+    {
+      "peak": 3072,
+      "rms": 1399.85
+    },
+    {
+      "peak": 0,
+      "rms": 0.0
+    },
+    {
+      "peak": 0,
+      "rms": 0.0
+    }
+  ],
+  "pico": {
+    "us": 4980873,
+    "mhz": 125,
+    "channels": 4,
+    "streams": 3,
+    "tones": 0,
+    "maxProcessUs": 67,
+    "engine": [
+      1,
+      1,
+      10,
+      0
+    ],
+    "loop": 0,
+    "echo": 0,
+    "depth": 3,
+    "core0": [
+      308536,
+      3228981,
+      188,
+      3229
+    ],
+    "core1": [
+      207480,
+      3226667,
+      66,
+      2420
+    ],
+    "load": [
+      0,
+      0
+    ],
+    "sliced": 0,
+    "maxBlockUs": 86,
+    "miss": 0,
+    "blocks": 2421,
+    "rx": 154993,
+    "tx": 154993,
+    "queues": [
+      113,
+      196
+    ],
+    "feedback": 3145657,
+    "under": 0,
+    "over": 0,
+    "bad": 0,
+    "late": 0,
+    "gapUs": [
+      1008,
+      1007
+    ],
+    "packets": [
+      3229,
+      3229
+    ],
+    "midi": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      10
+    ],
+    "drops": 0,
+    "disk": 34
+  },
+  "checks": {
+    "audio1": true,
+    "notePort": true,
+    "noteOff": true,
+    "velocityZero": true,
+    "duplex": true,
+    "events": true,
+    "timing": true
+  },
+  "passed": true
+}

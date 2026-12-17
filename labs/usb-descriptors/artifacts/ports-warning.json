@@ -1,0 +1,180 @@
+{
+  "board": {
+    "port": "3-1",
+    "pcm": "hw:2,0",
+    "tty": "/dev/lab-serial/ttyACM1",
+    "product": "miniMIDI USB Lab",
+    "serial": "5044187858B16B0C"
+  },
+  "date": "2026-12-17T05:48:38.796009+00:00",
+  "kernel": "7.0.0-48-generic",
+  "request": [
+    4,
+    3,
+    48,
+    32,
+    0,
+    0,
+    0,
+    1
+  ],
+  "diagnostics": true,
+  "local_uf2_sha256": "e72671d147c819f40ad11cf122e5e1a4d365629737b05d184963d89e07b2e0af",
+  "exitCode": 0,
+  "host": {
+    "elapsed": 4.4,
+    "final": true,
+    "period": 48,
+    "buffer": 1536,
+    "trigger_us": 115,
+    "offset": 304,
+    "checked": 210799,
+    "wrong": 0,
+    "stale": 0,
+    "sent": 4160,
+    "received": 4160,
+    "midi_avg_us": 624,
+    "midi_max_us": 1903
+  },
+  "pico": {
+    "us": 8356411,
+    "mhz": 125,
+    "channels": 4,
+    "streams": 3,
+    "tones": 0,
+    "studio": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "loop": 1,
+    "echo": 1,
+    "depth": 3,
+    "core0": [
+      487377,
+      4063000,
+      462,
+      4063
+    ],
+    "core1": [
+      42895,
+      4061333,
+      11,
+      3046
+    ],
+    "load": [
+      0,
+      0
+    ],
+    "sliced": 0,
+    "maxBlockUs": 13,
+    "miss": 0,
+    "blocks": 3047,
+    "rx": 191904,
+    "tx": 191951,
+    "queues": [
+      48,
+      209
+    ],
+    "feedback": 3145949,
+    "under": 0,
+    "over": 0,
+    "bad": 0,
+    "late": 1,
+    "gapUs": [
+      1007,
+      2001
+    ],
+    "packets": [
+      3998,
+      3997
+    ],
+    "midi": [
+      792,
+      792,
+      792,
+      792,
+      792
+    ],
+    "drops": 0,
+    "disk": 34
+  },
+  "afterStop": {
+    "us": 8820798,
+    "mhz": 125,
+    "channels": 4,
+    "streams": 0,
+    "tones": 0,
+    "studio": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "loop": 1,
+    "echo": 1,
+    "depth": 3,
+    "core0": [
+      531944,
+      4527000,
+      462,
+      4527
+    ],
+    "core1": [
+      47607,
+      4525333,
+      11,
+      3394
+    ],
+    "load": [
+      0,
+      0
+    ],
+    "sliced": 0,
+    "maxBlockUs": 13,
+    "miss": 0,
+    "blocks": 3395,
+    "rx": 211105,
+    "tx": 211910,
+    "queues": [
+      0,
+      874
+    ],
+    "feedback": 3145718,
+    "under": 1,
+    "over": 0,
+    "bad": 0,
+    "late": 1,
+    "gapUs": [
+      1007,
+      2001
+    ],
+    "packets": [
+      4398,
+      4413
+    ],
+    "midi": [
+      832,
+      832,
+      832,
+      832,
+      832
+    ],
+    "drops": 0,
+    "disk": 34
+  },
+  "passed": false,
+  "error": "",
+  "avg": [
+    12.0,
+    1.06
+  ],
+  "peak": [
+    46.2,
+    1.1
+  ],
+  "alignment_ms": 6.333
+}
