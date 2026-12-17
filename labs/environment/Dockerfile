@@ -39,7 +39,8 @@ RUN npm install -g "@openai/codex@$CODEX_VERSION" "playwright@$PLAYWRIGHT_VERSIO
     && /opt/browser-venv/bin/pip install "playwright==$PLAYWRIGHT_VERSION" pyserial==3.5 \
     && playwright install --with-deps chromium \
     && rm -rf /var/lib/apt/lists/*
-ENV PATH=/opt/emsdk:/opt/emsdk/upstream/emscripten:/opt/browser-venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+# Keep system tools ahead of the SDK directories named node and cmake for GNU Make.
+ENV PATH=/opt/browser-venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/emsdk:/opt/emsdk/upstream/emscripten \
     HOME=/home/agent CODEX_HOME=/home/agent/.codex XDG_RUNTIME_DIR=/tmp/minimidi-agent-runtime \
     GIT_TERMINAL_PROMPT=0
 # Fail the image build if the installed CLI lacks the documented headless commands.
