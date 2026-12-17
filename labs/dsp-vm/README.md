@@ -1,5 +1,17 @@
 # miniMIDI DSP-VM Lab
 
+## Glass Tide · take over a six-voice FM performance
+
+**[Play in your browser](https://ai.dweomyr.it/minimidi/dsp-vm/tide.html)** · **[Download Pico · RP2040](artifacts/dsp-vm-tide-pico-rp2040.uf2)** · **[Download Pico 2 · RP2350](artifacts/dsp-vm-tide-pico2-rp2350.uf2)**
+
+Choose **Play here**. Listen for a D major chord turning minor. Hold **A** to take over, then switch Major / Minor. Only the middle note moves.
+
+For the board, hold **BOOTSEL** while connecting with a USB data cable. Copy the matching UF2 to the mounted drive to replace the firmware. The eight-bar score starts on USB connection. Monitor **miniMIDI Glass Tide** as a stereo 48 kHz input and disable MIDI thru. Open **MINIMIDI → START.HTM** to play. The browser can close while the board plays.
+
+[Controls, assembly and tests](docs/glass-tide.md) · [Ensemble integration](ensemble/HANDOFF.md) · Rebuild both with `tools/boards.sh --tide`. Both targets passed build and drive checks. The browser and native renders matched sample for sample. Physical Glass Tide tests remain open.
+
+## Explore Harmony
+
 **[Play Harmony](http://localhost:8101/studio.html?patch=harmony)** · [Sing a bass line](http://localhost:8101/studio.html?patch=vocal) · [MIDI assembly](http://localhost:8101/guide.html#midi) · [Tests and timings](docs/midi.md)
 
 Hold **A** on your computer keyboard. C4 becomes D4, F♯4 and A4. Move **Minor** past 63 to change just the third. Click a note under the trace to find the instruction that played it.

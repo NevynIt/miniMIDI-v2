@@ -1,5 +1,6 @@
 """Publish HTML only after its complete, versioned set of browser assets exists."""
 
+from base64 import b64encode
 from hashlib import sha256
 from pathlib import Path
 from shutil import copyfile
@@ -37,6 +38,17 @@ for source in Path("artifacts").glob("dsp-vm-*.uf2"):
 
 for page in web.glob("*.html"):
     html = page.read_text()
+    if page.name == "tide.html":
+        # The hosted page doubles as a self-contained offline instrument.
+        # The USB drive uses the same HTML without the embedded browser engine.
+        wasm = Path("build-tide-web/tide.wasm")
+        if not wasm.is_file():
+            raise SystemExit("Build the browser instrument first with tools/tide.sh")
+        html = html.replace('id="engine"></script>', 'id="engine">' +
+                            b64encode(wasm.read_bytes()).decode() + '</script>')
+        rack = (wasm.parent / "demo/TIDE.TXT").read_bytes()
+        html = html.replace('href="TIDE.TXT"', 'href="data:text/plain;base64,' +
+                            b64encode(rack).decode() + '"')
     for name in files:
         if name.endswith((".js", ".css")):
             html = html.replace(f'"{name}"', f'"{version}/{name}"')
