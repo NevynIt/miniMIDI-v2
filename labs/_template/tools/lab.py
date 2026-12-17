@@ -17,7 +17,7 @@ def call(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('task', choices=['doctor', 'native', 'sanitize', 'wasm', 'parity', 'serve', 'pico'])
-    parser.add_argument('--port', type=int, default=8000)
+    parser.add_argument('--port', type=int, help='Override the assigned workbench port')
     args = parser.parse_args()
     if args.task == 'doctor':
         for tool in ['cmake', 'ninja', 'c++', 'emcc', 'node', 'arm-none-eabi-g++']:
@@ -51,9 +51,14 @@ def main():
     elif args.task == 'serve':
         if not (ROOT / 'build/wasm/web/lab.wasm').is_file():
             raise RuntimeError('Build wasm first')
-        if not 1 <= args.port <= 65535:
+        manifest = ROOT.parent / 'environment' / 'labs.json'
+        labs = json.loads(manifest.read_text()) if manifest.is_file() else []
+        assigned = next((lab['port'] for lab in labs if lab['name'] == ROOT.name), None)
+        port = args.port if args.port is not None else (assigned or 8000)
+        if not 1 <= port <= 65535:
             raise RuntimeError('Invalid port')
-        call([sys.executable, '-m', 'http.server', str(args.port), '--bind', '127.0.0.1', '--directory', ROOT / 'build/wasm/web'])
+        bind = '0.0.0.0' if assigned and Path('/.dockerenv').exists() else '127.0.0.1'
+        call([sys.executable, '-m', 'http.server', str(port), '--bind', bind, '--directory', ROOT / 'build/wasm/web'])
     elif args.task == 'pico':
         if not os.environ.get('PICO_SDK_PATH'):
             raise RuntimeError('Set PICO_SDK_PATH to an installed SDK; no download is performed')

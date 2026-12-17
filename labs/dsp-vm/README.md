@@ -24,8 +24,10 @@ From `labs/dsp-vm` with CMake, Ninja, Python 3, a C++20 compiler and Emscripten 
 
 ```sh
 tools/web.sh
-python3 -m http.server 8101 --bind 127.0.0.1 --directory dist
+python3 -m http.server 8101 --bind 0.0.0.0 --directory dist
 ```
+
+Use `0.0.0.0` inside the Labs container and `127.0.0.1` for local development outside Docker. If the [host proxy](../environment/README.md#workbench-access) already serves `dist/`, run only `tools/web.sh` and check the updated page.
 
 For a hosted build, serve the whole `dist/` directory, including `assets-<hash>/`. The HTML links to one build of the JavaScript, worklets, WASM, styles and examples together. Revalidate HTML on navigation. Versioned assets can be cached across visits.
 

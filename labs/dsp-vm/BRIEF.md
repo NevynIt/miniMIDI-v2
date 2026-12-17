@@ -20,4 +20,4 @@ Test supported instructions and representative programs, malformed inputs and ex
 
 ## Independence
 
-Develop and run the complete VM with ordinary in-memory sample blocks and local legacy DSP helpers, on PC/WASM. USB streaming, final shared audio buffers and multi-Pico TDM transport are separate experiments, not dependencies. Keep a portable processing API suitable for later integration; optional Pico compile/benchmark work does not require exclusive hardware access unless the operator assigns it.
+Develop and run the complete VM with ordinary in-memory sample blocks and local legacy DSP helpers, on PC/WASM. USB streaming, final shared audio buffers and multi-Pico TDM transport are separate experiments, not dependencies. Keep a portable processing API suitable for later integration. Build both [Pico demo UF2s](../AGENTS.md#two-ready-to-flash-demos) offline. Physical benchmarking is optional and requires an authorized bench session.

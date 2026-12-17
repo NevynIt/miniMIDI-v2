@@ -51,7 +51,13 @@ See [USB hardware setup](USB.md). The standard container includes selected targe
 
 Native GCC/Clang, ARM GCC + Pico SDK, CMake/Ninja, Emscripten, Node, Python, Chromium/Playwright (JS and Python), FFmpeg, SoX, ALSA and a PulseAudio null sink with monitor. The build references can be overridden in .env or Compose build arguments. Use a current Codex CLI supporting remote-control start/pair; the image checks those commands during build. No toolchain or browser build has yet been executed for this environment.
 
-Serve workbenches on 0.0.0.0 inside the container with their assigned ports 8101–8112. Docker maps these only to host loopback; use an authenticated SSH tunnel or trusted private network proxy from the phone to listen/interact if desired. Codex Remote Control does not automatically publish arbitrary web apps. Do not expose unauthenticated development servers publicly. Headless audio can be rendered/recorded and inspected; listen through a browser running the workbench, or review audio files. No unrelated microphone or sound card is passed through; the selected Pico USB audio interfaces are available. Actual Chromium/audio behavior is pending validation.
+Headless audio can be rendered, recorded and inspected. Listen through a browser running the workbench or review audio files. The selected Pico USB audio interfaces are available. No unrelated microphone or sound card is passed through.
+
+## Workbench access
+
+Follow the [shared delivery instructions](../AGENTS.md#what-every-lab-must-deliver). Each workbench listens on `0.0.0.0` inside Docker on its [assigned port](labs.json). Compose publishes ports 8101–8112 on host loopback only. Keep that boundary. The authenticated Cloudflare proxy forwards `/minimidi/<lab>/` to the corresponding port and strips the prefix. Use relative URLs for scripts, WASM, audio worklets and API calls.
+
+From the host, check the page on the mapped port and then open the lab through Cloudflare Access. For DSP-VM, run `curl -fsS http://127.0.0.1:8101/ -o /dev/null` and open `/minimidi/dsp-vm/` on the protected host. Confirm the workbench starts and loads its assets after sign-in. A sign-in redirect alone only verifies the access gate.
 
 ## Access and boundaries
 

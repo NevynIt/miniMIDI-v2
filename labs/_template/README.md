@@ -23,10 +23,12 @@ From the resulting lab directory, with Python 3.9+, CMake 3.25+, Ninja and a C++
 ```sh
 python3 tools/lab.py native             # build + CTest
 python3 tools/lab.py wasm               # activate an emsdk first
-python3 tools/lab.py serve --port 8000   # serve build/wasm/web
+python3 tools/lab.py serve              # serve build/wasm/web on the assigned port
 ```
 
-Open `http://127.0.0.1:8000/`. The web UI calls C++ through WASM and includes scenario import/export and smoke tests. It contains no synth or audio playback yet. Replace the sample with the experiment; there is no required implementation sequence.
+For the synth-engine example, open `http://127.0.0.1:8102/` on the host. The helper looks up the lab in [labs.json](../environment/labs.json) and binds registered labs to `0.0.0.0` inside Docker. Outside Docker it uses loopback. An unregistered starter defaults to loopback port 8000. Use `--port` to override the port for local testing.
+
+The web UI calls C++ through WASM and includes scenario import/export and smoke tests. Replace the sample with the experiment and follow the [workbench and Pico demo requirements](../AGENTS.md#what-every-lab-must-deliver).
 
 Available helpers: `doctor`, `sanitize`, `parity`, and `pico`. Use them when relevant. `parity` runs WASM under Node, not in a browser. `pico` needs an installed SDK via `PICO_SDK_PATH` and an ARM compiler; it only builds a link probe. Missing hardware tooling need not block the experiment.
 
