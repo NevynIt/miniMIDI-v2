@@ -1,39 +1,17 @@
 #include "tusb.h"
 #include <cstring>
-// Read-only 32 KiB FAT12 superfloppy. No flash, SD or host storage backing.
 namespace {
-constexpr unsigned sectors = 64;
-constexpr char note[] =
-    "miniMIDI USB lab\r\nThis synthetic volume is read-only. Use CDC for diagnostics.\r\n";
+#include "drive_image.h"
 bool ejected;
-uint8_t image[4][512];
 } // namespace
 unsigned disk_reads;
-void init_disk() {
-    auto b = image[0];
-    uint8_t boot[] = {0xeb, 0x3c, 0x90, 'm', 'i', 'n',     'i', 'M',  'I', 'D', 'I', 0, 2, 1,
-                      1,    0,    1,    16,  0,   sectors, 0,   0xf8, 1,   0,   1,   0, 1, 0};
-    memcpy(b, boot, sizeof boot);
-    b[38] = 0x29;
-    b[39] = 0x44;
-    memcpy(b + 43, "MINIMIDI   FAT12   ", 19);
-    b[510] = 85;
-    b[511] = 170;
-    memcpy(image[1], "\xf8\xff\xff\xff\x0f", 5);
-    b = image[2];
-    memcpy(b, "MINIMIDI   ", 11);
-    b[11] = 8;
-    b += 32;
-    memcpy(b, "README  TXT", 11);
-    b[11] = 1;
-    b[26] = 2;
-    b[28] = sizeof(note) - 1;
-    memcpy(image[3], note, sizeof(note) - 1);
+void pico_drive_mount() {
+    ejected = false;
 }
 extern "C" {
 void tud_msc_inquiry_cb(uint8_t, uint8_t v[8], uint8_t p[16], uint8_t r[4]) {
     memcpy(v, "miniMIDI", 8);
-    memcpy(p, "USB Test Image  ", 16);
+    memcpy(p, "Offline demo    ", 16);
     memcpy(r, "1.00", 4);
 }
 bool tud_msc_test_unit_ready_cb(uint8_t lun) {
@@ -54,14 +32,18 @@ bool tud_msc_is_writable_cb(uint8_t) {
     return false;
 }
 int32_t tud_msc_read10_cb(uint8_t lun, uint32_t block, uint32_t off, void* out, uint32_t n) {
-    if (block >= sectors || off >= 512 || n > 512 - off || ejected) {
+    if (lun || block >= sectors || off >= 512 || n > 512 - off || ejected) {
         tud_msc_set_sense(lun, SCSI_SENSE_ILLEGAL_REQUEST, 0x21, 0);
         return -1;
     }
-    if (block < 4)
-        memcpy(out, image[block] + off, n);
-    else
-        memset(out, 0, n);
+    const auto pos = block * 512 + off;
+    unsigned stored = pos < sizeof image ? sizeof image - pos : 0;
+    if (stored > n)
+        stored = n;
+    if (stored)
+        memcpy(out, image + pos, stored);
+    if (stored < n)
+        memset(static_cast<uint8_t*>(out) + stored, 0, n - stored);
     ++disk_reads;
     return n;
 }

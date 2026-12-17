@@ -44,8 +44,11 @@ serve: native web kit
 build/unit: tests/unit.cpp src/profile.cpp src/profile.hpp src/audio.hpp src/command.hpp | build
 	$(CXX) $(HOSTFLAGS) -Isrc tests/unit.cpp src/profile.cpp -o $@
 
-build/disk-test: tests/disk.cpp tests/tusb.h firmware/disk.cpp | build
-	$(CXX) $(HOSTFLAGS) -Itests tests/disk.cpp -o $@
+build/drive_image.h: pico-drive/pack.py demo/start.html demo/README.TXT | build
+	python3 $< $@ demo/start.html demo/README.TXT
+
+build/disk-test: tests/disk.cpp tests/tusb.h pico-drive/disk.cpp build/drive_image.h | build
+	$(CXX) $(HOSTFLAGS) -Itests -Ibuild tests/disk.cpp -o $@
 
 test: native web build/unit build/disk-test build/studio-test
 	build/studio-test

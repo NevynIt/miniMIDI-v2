@@ -11,12 +11,22 @@ A standalone RP2040 USB device, Linux test tools and an offline-capable profile 
  Capture  1–2, 3–4  ◄───── USB audio IN  ◄── queue ──── Keys + effects
  MIDI cables 1–6    ◄────► Echo + selection ──────────► Six voices
  Serial console     ◄────► Controls and measurements
- Test volume        ◄───── Synthetic FAT12 image
+ Test volume        ◄───── START.HTM + instructions
 ```
 
 [Listen to the Pico](artifacts/demo.wav) · [Studio measurements](docs/studio.md) · [Studio firmware](artifacts/miniMIDI-rp2040-studio.uf2) · [Recovery](#recovery) · [Brief](BRIEF.md)
 
 **Six voices, Robot voice and reverb** used 9.67% of core 0 and 55.23% of core 1 on average across three minutes of USB duplex traffic. The slowest block took 900 µs. The [earlier USB baseline](docs/measurements.md) used a timed synthetic load and [different firmware](artifacts/miniMIDI-rp2040-4x4.uf2).
+
+## Flash and play offline
+
+[Six-port playable firmware](artifacts/miniMIDI-play.uf2) · [Reusable Pico drive](pico-drive/README.md) · [Starter ZIP](artifacts/pico-drive.zip)
+
+Open **MINIMIDI → START.HTM** in desktop Chrome or Edge. Choose **Connect Pico**, select the serial port, then **Enable audio** and grant capture access. Use headphones or monitor USB capture 1–2 in your DAW. Play A–K or tap **Play a chord**. Disconnect other serial clients first. No lab server is required.
+
+The page sends notes over CDC into the same queue as USB MIDI. The selected port still accepts real MIDI. The CPU meters report changes between status packets. The 2×2 studio build offers a test tone. External builds route notes into the supplied engine, whose outputs depend on the patch.
+
+The 384 KiB read-only volume occupies 17,563 bytes in flash on the six-port build. All 768 sectors matched a USB readback on the RP2040. The offline browser test used a serial bridge to the physical board and recorded a four-note chord through ALSA. The desktop device chooser and audio permission dialogs remain manual checks.
 
 ## Try it
 
@@ -122,5 +132,5 @@ The runner exits 1 on a failed check, including a callback gap above 1.8 ms. Ins
 ## Implementation and limits
 
 - [Signal timing, resource calculations and provenance](docs/design.md) explain the port of Jill’s original work, the feedback loop and the stream restart fix.
-- The lab uses real fixed-point DSP, local buffers and a synthetic read-only volume. The timed artificial load remains available separately. Production integration, physical converters and TDM remain separate work.
+- The lab uses real fixed-point DSP, local buffers and an offline read-only demo drive. The timed artificial load remains available separately. Production integration, physical converters and TDM remain separate work.
 - The hardware results apply to the tested Linux host and Pico. USB conformance, macOS and Windows support are unverified. Browser control requires the local Linux service. Firmware flashing remains an explicit host operation.

@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>miniMIDI • Pocket studio</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f4ed;
+      color: #153a34;
+      font: 16px system-ui;
+    }
+    main {
+      width: min(900px, 92%);
+      margin: 3vh auto;
+    }
+    header,
+    .row,
+    .meters {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    b {
+      font-size: 21px;
+      letter-spacing: -0.8px;
+    }
+    small,
+    .tag {
+      font: 12px monospace;
+      letter-spacing: 1px;
+    }
+    h1 {
+      font-size: clamp(34px, 6vw, 58px);
+      letter-spacing: -0.055em;
+      margin: 18px 0 4px;
+    }
+    p {
+      line-height: 1.55;
+      margin: 6px 0 18px;
+    }
+    section {
+      padding: clamp(15px, 4vw, 26px);
+      background: #102f2b;
+      color: #eff8eb;
+      border-radius: 26px;
+      margin: 22px 0;
+    }
+    button,
+    select {
+      cursor: pointer;
+      border: none;
+      background: #e4ebdf;
+      color: #16372c;
+      padding: 13px 18px;
+      border-radius: 12px;
+      font: 600 15px system-ui;
+    }
+    button:disabled,
+    select:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    #connect,
+    #chord {
+      background: #c2fa6d;
+    }
+    #connect {
+      border: 1px solid #91bb56;
+    }
+    #keys {
+      display: flex;
+      height: clamp(140px, 23vw, 170px);
+      gap: 4px;
+      margin: 24px 0;
+    }
+    #keys button {
+      flex: 1;
+      padding: 0 0 18px;
+      display: grid;
+      align-content: end;
+      background: #fffdf0;
+      border-radius: 6px 6px 13px 13px;
+      box-shadow: inset 0 -7px #cbd1c4;
+      touch-action: none;
+      user-select: none;
+      min-width: 0;
+    }
+    #keys button.down {
+      background: #c2fa6d;
+      transform: translateY(4px);
+      box-shadow: none;
+    }
+    #keys small {
+      margin-top: 12px;
+      color: #57736a;
+    }
+    .tag {
+      color: #c2fa6d;
+    }
+    .meters {
+      margin-top: 29px;
+      gap: 32px;
+    }
+    .meters label {
+      flex: 1;
+      min-width: 125px;
+      font: 13px monospace;
+    }
+    meter {
+      width: 100%;
+      height: 18px;
+      display: block;
+      accent-color: #c2fa6d;
+    }
+    #status {
+      color: #45635a;
+    }
+    #sound {
+      background: #153a34;
+      color: white;
+    }
+    #hint {
+      font-size: 14px;
+    }
+    select {
+      max-width: 100%;
+    }
+  </style>
+  <main>
+    <header>
+      <b>∿ miniMIDI</b><small>RP2040 / USB STUDIO</small><button id="connect">Connect Pico</button>
+    </header>
+    <h1>Play the Pico.</h1>
+    <p id="status" role="status">
+      Open in desktop Chrome or Edge. Connect and choose the miniMIDI serial port.
+    </p>
+    <section>
+      <div class="row">
+        <span class="tag" id="mode">SIX VOICES / 48 kHz</span
+        ><select id="port" aria-label="MIDI port" disabled>
+          <option>Port 1</option>
+        </select>
+      </div>
+      <div id="keys"></div>
+      <div class="row">
+        <button id="chord" disabled>Play a chord</button><button id="stop" disabled>Stop sound</button
+        ><small id="events">A S D F G H J K</small>
+      </div>
+      <div class="meters">
+        <label>USB · <span id="cpu0">—</span><meter min="0" max="100" id="bar0"></meter></label
+        ><label>Audio · <span id="cpu1">—</span><meter min="0" max="100" id="bar1"></meter></label>
+      </div>
+    </section>
+    <div class="row"><b>Listen to USB capture</b><button id="sound" disabled>Enable audio</button></div>
+    <p id="hint">
+      Use headphones. Allow microphone access to find the Pico input, or monitor capture 1–2 in your DAW.
+      Keep the drive connected.
+    </p>
+    <select hidden id="input" aria-label="USB audio input"></select>
+  </main>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const letters = "asdfghjk",
+      notes = [60, 62, 64, 65, 67, 69, 71, 72],
+      held = new Set();
+    let port,
+      writer,
+      reader,
+      timer,
+      previous,
+      armed = false,
+      engine = false,
+      tones = false,
+      stream,
+      context,
+      closing = false;
+    const encoder = new TextEncoder();
+    const report = (message) => ($("status").textContent = message);
+    function write(command) {
+      if (!writer) return;
+      return writer.write(encoder.encode(command + "\n")).catch(() => disconnect());
+    }
+    function controls(active) {
+      for (const el of document.querySelectorAll("section button,#sound,#port")) el.disabled = !active;
+      $("port").disabled = !active || tones;
+      $("connect").textContent = active ? "Disconnect" : "Connect Pico";
+    }
+    function arm() {
+      if (armed || tones) return;
+      write(engine ? "engine 1" : "patch 1 " + $("port").value);
+      armed = true;
+    }
+    function play(i, on) {
+      if (!writer || !previous || held.has(i) === on) return;
+      const key = $("keys").children[i];
+      if (tones && on) release();
+      if (on) held.add(i);
+      else held.delete(i);
+      key.classList.toggle("down", on);
+      arm();
+      if (tones) {
+        if (on) write("tone 1 " + Math.round(440 * 2 ** ((notes[i] - 69) / 12)));
+        write("tones " + Number(on));
+      } else write("key " + $("port").value + " " + notes[i] + " " + (on ? 92 : 0));
+    }
+    function release() {
+      for (const i of held) play(i, false);
+    }
+    function stop() {
+      release();
+      write("quiet");
+      armed = false;
+    }
+    for (const [i, n] of notes.entries()) {
+      const b = document.createElement("button");
+      b.innerHTML = "CDEFGABC"[i] + "<small>" + letters[i].toUpperCase() + "</small>";
+      b.onpointerdown = (e) => {
+        b.setPointerCapture(e.pointerId);
+        play(i, true);
+      };
+      b.onlostpointercapture = () => play(i, false);
+      b.onkeydown = (e) => {
+        if (e.key === " " || e.key === "Enter") play(i, true);
+      };
+      b.onkeyup = () => play(i, false);
+      $("keys").append(b);
+    }
+    window.onkeydown = (e) => {
+      const i = letters.indexOf(e.key.toLowerCase());
+      if (i >= 0 && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) play(i, true);
+    };
+    window.onkeyup = (e) => {
+      const i = letters.indexOf(e.key.toLowerCase());
+      if (i >= 0) play(i, false);
+    };
+    window.onblur = release;
+    $("port").onchange = stop;
+    $("stop").onclick = stop;
+    $("chord").onclick = () => {
+      release();
+      for (const i of [0, 2, 4, 6]) play(i, true);
+      setTimeout(release, 850);
+    };
+    function update(s) {
+      if (!previous) {
+        engine = !!s.engine;
+        tones = !engine && (!s.studio || s.channels !== 4);
+        $("port").replaceChildren(...s.midi.map((_, i) => new Option("Port " + (i + 1), i + 1)));
+        $("mode").textContent = tones ? "TEST TONE" : engine ? "EXTERNAL ENGINE" : "SIX VOICES / 48 kHz";
+        controls(true);
+        $("chord").disabled = tones;
+        report(
+          "Connected · " +
+            s.midi.length +
+            " MIDI ports · Use A–K or tap the keys. Enable audio to listen.",
+        );
+      } else
+        for (let i = 0; i < 2; i++) {
+          const a = s["core" + i],
+            b = previous["core" + i],
+            dt = a[1] - b[1];
+          if (dt > 0) {
+            const pct = (100 * (a[0] - b[0])) / dt;
+            $("cpu" + i).textContent = pct.toFixed(1) + "%";
+            $("bar" + i).value = pct;
+          }
+        }
+      previous = s;
+      $("events").textContent = s.miss + " missed blocks";
+    }
+    async function disconnect() {
+      if (closing) return;
+      closing = true;
+      clearInterval(timer);
+      stop();
+      controls(false);
+      previous = null;
+      stopAudio();
+      try {
+        await reader?.cancel();
+        await writer?.close();
+      } catch {}
+      reader?.releaseLock();
+      writer?.releaseLock();
+      try {
+        await port?.close();
+      } catch {}
+      port = writer = reader = null;
+      closing = false;
+      report("Disconnected. Connect the Pico to play again.");
+    }
+    async function connect() {
+      if (port) return disconnect();
+      try {
+        port = await navigator.serial.requestPort({
+          filters: [0x4054, 0x4052].map((usbProductId) => ({ usbVendorId: 0xcafe, usbProductId })),
+        });
+        await port.open({ baudRate: 115200 });
+        await port.setSignals({ dataTerminalReady: true });
+        writer = port.writable.getWriter();
+        reader = port.readable.getReader();
+        await write("status");
+        timer = setInterval(() => write("status"), 750);
+        let buffer = "";
+        const decoder = new TextDecoder();
+        while (!closing) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop();
+          for (const line of lines) {
+            if (line.startsWith("{")) update(JSON.parse(line));
+            if (line.trim() === "ERR") report("Command refused. Check the firmware or engine.");
+          }
+        }
+        if (!closing) await disconnect();
+      } catch (e) {
+        if (!closing) {
+          await disconnect();
+          report(e.message);
+        }
+      }
+    }
+    function stopAudio() {
+      stream?.getTracks().forEach((t) => t.stop());
+      stream = null;
+      context?.close();
+      context = null;
+      $("input").hidden = true;
+      $("sound").textContent = "Enable audio";
+    }
+    async function listen(id) {
+      try {
+        context ??= new AudioContext();
+        await context.resume();
+        if (!id) {
+          const access = await navigator.mediaDevices.getUserMedia({ audio: true });
+          access.getTracks().forEach((t) => t.stop());
+          const devices = (await navigator.mediaDevices.enumerateDevices()).filter(
+            (d) => d.kind === "audioinput" && !["default", "communications"].includes(d.deviceId),
+          );
+          const choices = devices.filter((d) => /miniMIDI/i.test(d.label));
+          if (choices.length !== 1) {
+            $("input").replaceChildren(
+              new Option("Select the Pico USB input", ""),
+              ...devices.map((d) => new Option(d.label, d.deviceId)),
+            );
+            $("input").hidden = false;
+            $("hint").textContent = "Choose only the Pico input. Use headphones to prevent feedback.";
+            return;
+          }
+          id = choices[0].deviceId;
+        }
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            deviceId: { exact: id },
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false,
+          },
+        });
+        const gain = context.createGain();
+        gain.gain.value = 0.35;
+        context.createMediaStreamSource(stream).connect(gain).connect(context.destination);
+        $("input").hidden = true;
+        $("sound").textContent = "Mute audio";
+        $("hint").textContent = "Monitoring " + stream.getAudioTracks()[0].label;
+      } catch (e) {
+        stopAudio();
+        $("hint").textContent = e.message + " · You can monitor USB capture in your DAW.";
+      }
+    }
+    $("input").onchange = () => {
+      if ($("input").value) listen($("input").value);
+    };
+    $("sound").onclick = () => {
+      if (stream) {
+        stopAudio();
+        $("hint").textContent = "Audio muted.";
+      } else listen();
+    };
+    $("connect").onclick = connect;
+    window.onpagehide = stop;
+    controls(false);
+    if (!navigator.serial) {
+      $("connect").disabled = true;
+      report("Web Serial unavailable. Open START.HTM in desktop Chrome or Edge.");
+    }
+  </script>
+</html>

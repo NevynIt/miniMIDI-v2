@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pico Lab</title>
+  <style>
+    body {
+      background: #102e2a;
+      color: #fffdf0;
+      max-width: 36rem;
+      margin: 12vh auto;
+      padding: 1rem;
+      font: 18px system-ui;
+    }
+    button {
+      color: #102e2a;
+      font: 600 1rem system-ui;
+      padding: 1rem;
+      background: #c2fa6d;
+      border: 0;
+      border-radius: 1rem;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+  </style>
+  <h1>Pico Lab</h1>
+  <p>Choose Pico Lab in desktop Chrome or Edge. On a standard Pico the buttons also switch its LED.</p>
+  <button id="connect">Connect</button>
+  <button disabled id="on">On</button>
+  <button disabled id="off">Off</button>
+  <p id="state" role="status">Waiting for the board</p>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    $("connect").onclick = async () => {
+      let port, reader, writer;
+      try {
+        $("connect").disabled = true;
+        port = await navigator.serial.requestPort({
+          filters: [{ usbVendorId: 0xcafe, usbProductId: 0x4057 }],
+        });
+        await port.open({ baudRate: 115200 });
+        writer = port.writable.getWriter();
+        reader = port.readable.getReader();
+        for (const [id, value] of [
+          ["off", 48],
+          ["on", 49],
+        ]) {
+          $(id).disabled = false;
+          $(id).onclick = () => writer.write(Uint8Array.of(value));
+        }
+        $("state").textContent = "Connected";
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          $("state").textContent = "Pico replied · " + (value[value.length - 1] === 49 ? "On" : "Off");
+        }
+      } catch (e) {
+        $("state").textContent = e.message;
+      } finally {
+        $("on").disabled = $("off").disabled = true;
+        reader?.releaseLock();
+        writer?.releaseLock();
+        await port?.close().catch(() => {});
+        $("connect").disabled = false;
+      }
+    };
+    if (!navigator.serial) {
+      $("connect").disabled = true;
+      $("state").textContent = "Web Serial unavailable. Try desktop Chrome or Edge.";
+    }
+  </script>
+</html>

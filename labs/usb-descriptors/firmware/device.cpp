@@ -18,7 +18,7 @@
 #include <cmath>
 #include <span>
 
-extern void init_disk();
+extern void pico_drive_mount();
 extern unsigned disk_reads;
 namespace {
 constexpr int N = engine::channels, block = engine::frames;
@@ -398,7 +398,9 @@ void status() {
     if (used < sizeof line && tud_cdc_write_available() >= used)
         tud_cdc_write(line, used);
 }
+bool pagePlaying;
 void quiet() {
+    pagePlaying = false;
     echo = false;
     patch(0, 1, true);
     put(control.tones, 0);
@@ -406,12 +408,36 @@ void quiet() {
     load0 = 0;
     put(control.work, 0);
 }
+void route_packet(unsigned index, const uint8_t* packet) {
+    auto mode = get(control.patch);
+    bool route = mode & 1;
+#ifndef MM_EXTERNAL_ENGINE
+    unsigned command = packet[1] >> 4;
+    route = route && index == ((mode >> 3) & 7) && command == (packet[0] & 15) &&
+            (command == 8 || command == 9 || command == 11);
+#endif
+    if (route) {
+        Note n{mode & generationMask,
+               {uint8_t(index + 1), uint8_t(packet[0] & 15), packet[1], packet[2], packet[3]}};
+        if (!notes.push(&n, 1)) {
+            ++stats.drops;
+            patch(mode & 7, 1 + ((mode >> 3) & 7), true);
+        }
+    }
+}
+// The offline page needs only Web Serial. Keep USB packet counters separate.
+
 void command(const char* s) {
     unsigned args[3] = {};
     auto& x = args[0];
     auto& y = args[1];
     auto& z = args[2];
-    if (!strcmp(s, "status"))
+    if (mm::match(s, "key", args, 3) && x >= 1 && x <= MM_MIDI_PORTS && y < 128 && z < 128 &&
+        (get(control.patch) & 1)) {
+        uint8_t packet[] = {uint8_t(z ? 9 : 8), uint8_t(z ? 0x9f : 0x8f), uint8_t(y), uint8_t(z)};
+        route_packet(x - 1, packet);
+        pagePlaying = true;
+    } else if (!strcmp(s, "status"))
         status();
     else if (!strcmp(s, "clear")) {
         usb.clear();
@@ -458,21 +484,7 @@ void service() {
             continue;
         }
         stats.midi[index]++;
-        auto mode = get(control.patch);
-        bool route = mode & 1;
-#ifndef MM_EXTERNAL_ENGINE
-        unsigned command = packet[1] >> 4;
-        route = route && index == ((mode >> 3) & 7) && command == (packet[0] & 15) &&
-                (command == 8 || command == 9 || command == 11);
-#endif
-        if (route) {
-            Note n{mode & generationMask,
-                   {uint8_t(index + 1), uint8_t(packet[0] & 15), packet[1], packet[2], packet[3]}};
-            if (!notes.push(&n, 1)) {
-                ++stats.drops;
-                patch(mode & 7, 1 + ((mode >> 3) & 7), true);
-            }
-        }
+        route_packet(index, packet);
         if (echo && !tud_midi_packet_write(packet))
             ++stats.drops;
     }
@@ -627,6 +639,13 @@ bool tud_audio_tx_done_pre_load_cb(uint8_t, uint8_t, uint8_t, uint8_t) {
         ++stats.bad;
     return true;
 }
+void tud_cdc_line_state_cb(uint8_t, bool dtr, bool) {
+    if (!dtr && pagePlaying)
+        quiet();
+}
+void tud_mount_cb() {
+    pico_drive_mount();
+}
 void tud_umount_cb() {
     put(control.streaming, 0);
     capture_armed = false;
@@ -635,7 +654,6 @@ void tud_umount_cb() {
 }
 int main() {
     critical_section_init(&snapshot);
-    init_disk();
     ticks_per_us = clock_get_hz(clk_sys) / 1000000;
     for (int i = 0; i < 256; i++)
         sine[i] = int16_t(4096 * sin(6.28318530718 * i / 256));

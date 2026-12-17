@@ -9,6 +9,7 @@ ASSETS = [
     "NOTICES.txt",
     "duo.json",
     "six.json",
+    "miniMIDI-play.uf2",
     "six-studio.json",
     "ports.json",
     "ports-warning.json",
@@ -46,7 +47,18 @@ def bundle():
         )
     ]
     files.extend(Path("artifacts") / p for p in ASSETS)
-    for folder in ("dsp-vm", "engine", "firmware", "host", "src", "tests", "web", "docs"):
+    for folder in (
+        "pico-drive",
+        "demo",
+        "dsp-vm",
+        "engine",
+        "firmware",
+        "host",
+        "src",
+        "tests",
+        "web",
+        "docs",
+    ):
         for p in sorted((ROOT / folder).rglob("*")):
             if (
                 p.is_file()
@@ -65,6 +77,7 @@ def bundle():
                         ".dsp",
                         ".json",
                         ".html",
+                        ".TXT",
                         ".css",
                         ".js",
                     }
@@ -72,6 +85,11 @@ def bundle():
                 )
             ):
                 files.append(p.relative_to(ROOT))
+    with ZipFile(ROOT / "artifacts/pico-drive.zip", "w", compression=ZIP_DEFLATED) as starter:
+        for path in files:
+            if path.parts[0] == "pico-drive":
+                starter.writestr(str(path), (ROOT / path).read_bytes())
+    files.append(Path("artifacts/pico-drive.zip"))
     target = ROOT / "artifacts/dsp-vm-pico.zip"
     sums = []
     with ZipFile(target, "w", compression=ZIP_DEFLATED, compresslevel=9) as archive:

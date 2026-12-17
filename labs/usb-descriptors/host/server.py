@@ -26,6 +26,8 @@ FILES = {
     "/tones.wav": "artifacts/tones.wav",
     "/results.json": "artifacts/results.json",
     "/miniMIDI-rp2040-4x4.uf2": "artifacts/miniMIDI-rp2040-4x4.uf2",
+    "/play.uf2": "artifacts/miniMIDI-play.uf2",
+    "/pico-drive.zip": "artifacts/pico-drive.zip",
     "/six.uf2": "artifacts/miniMIDI-rp2040-six.uf2",
     "/dsp-vm-pico.zip": "artifacts/dsp-vm-pico.zip",
     "/studio.uf2": "artifacts/miniMIDI-rp2040-studio.uf2",

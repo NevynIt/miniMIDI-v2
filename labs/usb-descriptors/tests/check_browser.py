@@ -20,7 +20,7 @@ def test_offline(p):
     assert download(p, "#export") == native["header"].encode()
     assert json.loads(download(p, "#save")) == native
     for url, asset in (
-        ("/six.uf2", "miniMIDI-rp2040-six.uf2"),
+        ("/play.uf2", "miniMIDI-play.uf2"),
         ("/dsp-vm-pico.zip", "dsp-vm-pico.zip"),
     ):
         path = Path("artifacts") / asset
