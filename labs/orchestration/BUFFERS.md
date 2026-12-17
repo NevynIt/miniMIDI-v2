@@ -8,7 +8,7 @@
 |---|---|---|
 | Current value | The latest applied setting until it changes | Colour, swing, a gate, a meter reading |
 | Timed event | Each occurrence, its source, time and order | A release followed by an attack, a CC move, a queued launch |
-| Stream | Consecutive samples at audio frame positions | Synth output, a remote delay return, a recorded mix |
+| Audio stream | Consecutive samples at audio frame positions | Synth output, a remote delay return, a recorded mix |
 
 These are musical distinctions. A single cell updated and read every sample can carry local modulation. Reading it occasionally only gives snapshots.
 
@@ -29,6 +29,29 @@ Expect **four ordered note events and three logical Colour changes**. The final 
 
 Repeat with a block boundary just before frame 24. Compare the event order and absolute frame positions. Observe when the patch first reads each value. A block-rate reader can respond later than a sample-rate reader. Compare native and WASM at equivalent settings. [Existing rack tests](../dsp-vm/tests/rack.cpp#L58-L72) cover the polyphonic retrigger. The [voice-event proposal](../../docs/firmware-research/10-voice-events.md#one-shared-test) supplies the note timings. The combined comparison above is new.
 
+## MIDI processing windows
+
+The score specifies the events **at the receiver**. A live MIDI filter can collect events over a short interval before dispatch. Measure that delay across a chain. Keep the time of the original event, its position in the ordered stream and its actual delivery time distinguishable. MIDI windows and audio blocks can have different boundaries.
+
+Jill confirmed that a filter may [inspect its whole window](../midi-processor/docs/adr/0005-expose-the-whole-window.md) before emitting a message. A program that plays only the highest attack in each window can give different results for `[C E G]` and `[C E] [G]`. Preserve the grouping when comparing runs of that program. The seven-event score above uses a direct route and keeps the same result across block splits.
+
+Skip empty time positions. A zero data byte still belongs to a message. Keep two events with the same timestamp in order. A harmonizer can retain state even across empty windows.
+
+```text
+input records         filter             output records
+C on            ──►   Harmony   ──►      D on, F♯ on, A on
+empty           ──►   held gate ──►      empty
+C off           ──►   Harmony   ──►      D off, F♯ off, A off
+```
+
+Each buffer has its own capacity and count of valid events. Try the existing DSP-VM assembly and execution flow first. One candidate puts a local output number on each result in a single stream. The patchbay translates that selection into connections. Compare with separate output buffers, especially when paths rejoin. These are MIDI experiments. The running audio rack still uses its existing event and sample paths.
+
+## One note shaped by three keys
+
+Jill confirmed [direct sharing of local values between MSP and DSP](../midi-processor/docs/adr/0006-share-local-values-with-dsp.md). In the [proposed rehearsal](../midi-processor/SCOPE.md#jills-third-round), a filter sends G on and G off through MIDI. It also writes the held-key count to a shared buffer. A variant of Glass reads that count to change brightness as C and E lift. Only the two note events reach the recording port unless the player also routes explicit count messages there.
+
+Log the shared write, the instrument's first read and the audible result. The programs can run on different schedules. How closely a shared change should coincide with a note attack is still open.
+
 ## One knob, several paths
 
 ```text
@@ -42,6 +65,8 @@ Pulse ─► shared tremolo ─► six Glass voices ─► audio track ─► re
 - **MIDI** can use a patch's suggested CC in a standalone rig. In the integrated rig, Learn should replace a matching default visibly and once. Keep deliberate layers and return routes possible. Try an APC that echoes an LED update. Ordinary display feedback must create no new performance gesture.
 - **Sequencer** records every event on one selected port. In the score above, route only the knob to that port to record 96. Route all three sources there to record 32, 96, 48. Glass can receive all three in either case. [Jill's Q1 decision](REVIEW.md#first-round-with-jill) puts this choice in routing.
 - **Destination** applies each change and reports the result. Session makes that state available to reconnecting clients. Competing writers are welcome. Avoid restoring an earlier setting on Stop or guessing an equivalent parameter on an external synth.
+
+A [MIDI filter](../midi-processor/GLOSSARY.md) can transform messages between two connections. Patch the recorder before or after it to capture either stream. A destination's current setting alone supplies no history. A [direct API call](../midi-processor/docs/adr/0003-allow-direct-control.md) can change a setting without sending any MIDI event. The panel module owns the display and follows the applied values it receives.
 
 ## What is actually shared?
 

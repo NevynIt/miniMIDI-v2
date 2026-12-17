@@ -11,24 +11,27 @@ Sit down at the P-85. Catch the bass line you just improvised. Add drums on the 
 **With harmony on, play C. Hear a chord. Play it again through the arp. Send the next notes to another synth without restarting the phrase.** The rhythm travels with the notes. Glass keeps its own tremolo and release.
 
 ```text
-P-85 ──► MIDI harmony ─┬── play the chord directly ───┬──► Glass + Pulse ──► audio delay
-             C E G     └── sequencer arp · C E G E ──┘
-                                  └── same notes can play external gear
+P-85 ── C ──► Harmony ── C E G ──► Glass + Pulse ──► audio delay
+                            └────► sequencer arp ── C E G E ──► Glass or external gear
 ```
+
+Harmony receives one C and emits all three notes. Even the C at its output comes from the program. Try [a second version](midi-processor/SCOPE.md) that plays D, F♯ and A from the same key. Recording the keyboard still gives you C.
+
+**Turn the idea around.** [Play three keys and hear one note](orchestration/BUFFERS.md#one-note-shaped-by-three-keys). A filter sees all three attacks in one window and sends only the highest. A local DSP patch reads the shared key count so the held note darkens as the other fingers lift.
 
 One performance preset could recall these choices. Swap any part. Edit each idea in one place.
 
 | Lab | What the player edits | What to demonstrate independently |
 |---|---|---|
-| [MIDI processor](midi-processor/BRIEF.md) | Where a gesture goes and how it changes on arrival | Split, layer, turn C into C–E–G immediately, learn a control, switch destination and release the original notes. |
+| [MIDI processor](midi-processor/SCOPE.md) | Patchbay connections and the programs inside MIDI filters | Play C into a programmed harmonizer. Record before and after it. Split the chord across two outputs, then release every generated note with C. |
 | [Sequencer](sequencer/SCOPE.md) | When musical events happen and which ones to remember | Run one live arp with no recorded clip or running song. Catch a phrase, overdub, undo, play automation and generate timed note echoes. |
 | [DSP-VM](dsp-vm/BRIEF.md) | How an instrument sounds and how audio changes | Play the notes, share Pulse across voices, vary Colour and let an audio delay decay. Pitch tables and rhythmic modulation can shape a held sound freely. |
 
-**What exists.** [Glass and Pulse](dsp-vm/examples/ensemble.rack) already share tremolo across six voices. [Prism](dsp-vm/examples/prism.rack) is a separate instrument. [Atlas on Prism](sequencer/fixtures/README.md) is an offline listening comparison. Midnight Glass is the proposed joint rehearsal. Its coordinated recall, routing and synchronization remain to be explored.
+**What exists.** [Glass and Pulse](dsp-vm/examples/ensemble.rack) already share tremolo across six voices. [Prism](dsp-vm/examples/prism.rack) is a separate instrument. [Atlas on Prism](sequencer/fixtures/README.md) is an offline listening comparison. Midnight Glass is the proposed joint rehearsal. Its coordinated recall, routing and synchronization remain to be explored. The MIDI lab will [test the same DSP assembly, instructions and execution flow](orchestration/BUFFERS.md#midi-processing-windows) on ordered messages.
 
 **What stops.** On normal Stop, end the repeating source. If a pad hit already started two note echoes, both can still sound and release. A future step in the stopped pattern stays silent. Let envelopes and audio feedback decay. Keep Panic as the explicit emergency action. Handling an unloaded instrument is a separate question.
 
-**What can collide.** Let a recorded CC, a knob and another Pico move the same control in turn. Each change can interrupt the last. Leave the resulting value alone when the loop stops. Keep straightforward release tracking across a route change. Two musicians playing the same pitch on one external channel may interact. Preserving every voice through every collision is outside this rehearsal.
+**What can collide.** Let a recorded CC, a knob and another Pico move the same control in turn. Each change can interrupt the last. Leave the resulting value alone when the loop stops. Trace releases as the player changes destinations. Switching between connected outputs and unplugging an active route are separate cases to explore. Two musicians playing the same pitch on one external channel may interact. Preserving every voice through every collision is outside this rehearsal.
 
 ## What we want to preserve
 
@@ -53,7 +56,7 @@ Jill wants headless operation, overdub, spill and room for happy accidents. The 
 
 ![A P-85 key can play a voice or start recording. The owner confirms the result to all connected surfaces.](orchestration/p85-paths.png)
 
-The router gives the P-85 surface a chance to interpret its own input **before** forwarding musical events. Jill's [original wrap chart](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/ref/Keyboards/P85%20wrap%20manual.pdf) uses the left pedal as a modifier, with the two middle octaves still playable. A different keyboard can choose another escape gesture.
+The P-85 surface interprets each gesture **before** sending musical events to the rig. Jill's [original wrap chart](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/ref/Keyboards/P85%20wrap%20manual.pdf) uses the left pedal as a modifier, with the two middle octaves still playable. A different keyboard can choose another escape gesture.
 
 Remember the decision for each press through its release. Lift the modifier first and a command still stays out of the take. Enter control mode while holding a musical note and its release still reaches the original destination. APC pad feedback stays separate from the keybed. A browser can have a different page open and show the same committed take.
 
@@ -72,15 +75,16 @@ For audio, try an independently playable looper. Give it a MIDI mapping for rigs
 | Musical responsibility | Proposed owner | What others can rely on |
 |---|---|---|
 | Interpret keys, modifiers, pads and browser actions | Separate P-85, APC and web surfaces | Musical input or control requests, local gestures and display choices |
-| Route, transform and release events | MIDI processor | Sources, immediate rules, recording feeds and release routing. A pulse can get a short release. A later musical attack goes to the sequencer. |
+| Connect MIDI ports | MIDI patchbay | Deliver messages from each output to its connected inputs, including the recording port. The same program can play different rigs by changing connections. |
+| Transform MIDI events | Programmable MIDI filters | Consume messages from several inputs, retain state across windows and choose an output for each emitted message. A connected harmonizer can use an input gate to start and release a whole chord. The sequencer schedules timed repeats. |
 | Assign gestures to named targets | MIDI Learn and bindings | A patch can suggest a default. In the rig, a learned replacement supersedes the matching default once. Deliberate fan-out stays available. |
-| Expose current state | Destination and Session | Named parameters, units, results and readback. A display refresh creates no new input unless explicitly routed. |
+| Expose current state | Destination and Session | Named parameters, units, results and readback. MIDI delivers routed updates. The surface displays the applied value. An ordinary display refresh creates no new performance gesture. |
 | Define beats and clock changes | Musical transport explored with the sequencer | Position and tempo, including when a second client follows the beat |
 | Arrange and record events | Sequencer | Timed notes and controls, arpeggiation, tracks, takes, overdubs, automation and cancellation |
 | Generate and process sound | DSP-VM instruments and effects | Voice allocation, envelopes, synthesis, internal modulation, parameter response and audio delay |
 | Place events and move audio | Audio graph and [audio buffers](audio-buffers/BRIEF.md) | Map timestamps to frame offsets at the destination, move track windows and explore synchronization and TDM |
 | Repeat recorded sound | Audio looper | Record, overdub, launch, stop, actual start position and capacity |
-| Script a performance | Lua host and bindings | The same commands as other callers. Installed musical data survives interpreter exit |
+| Script a performance | Lua host and bindings | Send routed MIDI or [call a module directly](midi-processor/docs/adr/0003-allow-direct-control.md). Direct calls can bypass recording and feedback. Installed musical data survives interpreter exit. |
 
 The useful distinction is **who owns the result**. Transport supplies the beat. The sequencer asks for an action at a musical boundary. The receiving module confirms what actually happened. Session exposes that answer. Only the surface decides whether to flash a pad, light a key or draw a waveform.
 

@@ -4,24 +4,24 @@
 
 **Start with the same jam.** Enable harmony before playing C. Try the chord directly, then play it again with the live arp. Overdub a reply and move Colour over automation. Let another board move it again. Route the next notes to external gear. Stop the loop after a hit that triggers two echoes. Listen to what carries on.
 
-**Review status.** MIDI processor, sequencer and DSP-VM have reviewed the scope and the seven-event score together. The next step is a design conversation in each lab. Enabling harmony mid-note and synchronizing Pulse to tempo remain open.
+**Review status.** MIDI processor, sequencer and DSP-VM have reviewed the shared rehearsal and the seven-event score together. Jill's MIDI rounds have since clarified [connections](../midi-processor/SCOPE.md#jills-first-round), [filter programs](../midi-processor/SCOPE.md#jills-second-round) and [window access and local sharing](../midi-processor/SCOPE.md#jills-third-round). Synchronizing Pulse to tempo remains open.
 
 Each lab can simulate its neighbours. Use the short score to check event order separately from the jam. Keep the whole lab brief in view. The following prompts are drafts for Jill's review before implementation.
 
 ## MIDI processor
 
-**Can I hear and explain every route?** [Full brief](../midi-processor/BRIEF.md)
+**Can I program a whole chord, play it from one key and choose where each note goes?** [Full brief](../midi-processor/BRIEF.md) · [MIDI Signal Processing (MSP)](../midi-processor/SCOPE.md)
 
 | Sharpen the experiment | What matters |
 |---|---|
-| Expert check | Catch duplicate writes even when the final knob position looks right. Preserve deliberate fan-out. |
-| Raw material | Original `process_msg.cpp` and `process_cmd.cpp`, MIDI bytes, USB packets, P-85 press and release times, patch CC declarations. |
-| Method | Replay simulated endpoints with a virtual clock in native C++ and WASM. Use Playwright to inspect a ruleset change and a panel that echoes LED updates. Compare replacing a matching default with stacking bindings. |
-| Independent evidence | Count four note events and three logical Colour changes on the single route. A command key never enters the take. The earlier musical release reaches its destination. Display updates add zero gestures. |
+| Expert check | Compare the input, the program's emitted records and actual deliveries. A generated C can hide a leaked input C. A correct final knob position can hide a duplicate write. |
+| Raw material | DSP assembly, execution phases and buffer operations, Jill's original rules and transformations, MIDI bytes, USB packets, P-85 key times, patch CC declarations. |
+| Method | Try existing DSP programs' block and sample execution models with sparse MIDI buffers. Replay a chain on a virtual clock in native C++ and WASM. Vary window boundaries and output capacity. Inspect Learn and panel feedback with Playwright. |
+| Independent evidence | C in, D–F♯–A out, then three releases. A same-time release and retrigger produce six ordered messages. Separately, count four note events and three Colour changes in the shared score. Commands and display refreshes add zero musical events. |
 
 **Draft prompt**
 
-> Recover the full processor and its workbench. Let a player learn a control, build instant harmony and reroute a held performance. Trace every decision. Use stand-ins for surfaces, the timed player and the instrument. Prototype choices an experiment can settle, measure delivery, latency, memory and failure behaviour, and recommend the best observed option. Bring musical preferences to Jill.
+> Recover the full processor and workbench. Author a harmonizer in assembly, starting with the DSP-VM unchanged. Use a whole input window to select a note and share the count of held keys with an instrument. Connect filters, switch outputs from the program, record either side, learn a control and trace every delivery. Simulate surfaces, sequencer and instruments. Prototype each choice an experiment can settle. Measure event order, fidelity, chain latency, memory and failure behaviour. Recommend from the results and bring musical preferences to Jill.
 
 ## Sequencer
 
@@ -57,13 +57,22 @@ Each lab can simulate its neighbours. Use the short score to check event order s
 
 **Sequencer Q1 · decided by Jill.** The recorder selects one input port and records every event arriving there in order. Routing determines the contents. Route just the P-85 for a solo take, or merge several sources into that same port for a combined take. The recorder needs no separate gesture versus all-writers mode.
 
-Jill is considering MIDI as the internal bus for most interactions. That broader choice remains open for the MIDI discussion.
+**MIDI Q1–Q4 · answered by Jill.** The panel module displays the applied value. MIDI delivers the routed update. A caller can use MIDI or bypass it with a direct call. The patchbay connects ports. Programmable filters can have several inputs and outputs and can be chained. The harmonizer uses the incoming C as a gate for all its generated notes.
 
-The remaining questions are open for each thread's `$sharpen` and `$grill-with-docs` review.
+## Second MIDI round with Jill
+
+**Q5–Q9 · clarified by Jill.** The program emits every output, including any C that sounds like its input. A connected filter running passthrough can remember a held C. An input disconnected at the time of the attack missed it. The program can choose among its outputs. The patchbay connects them to the rig.
+
+**To test.** Run the same DSP assembly, opcodes and execution flow over [short windows of MIDI messages](BUFFERS.md#midi-processing-windows). Compare one ordered stream carrying local output numbers with separate buffers. Leave VM changes, the encoding and behaviour during live rewiring open.
+
+## Third MIDI round with Jill
+
+**Q10–Q11 · agreed.** A program may inspect the entire input window before emitting anything. A MIDI filter and DSP patch on one device may deliberately share a value. In [one note shaped by three keys](BUFFERS.md#one-note-shaped-by-three-keys), the held-key count affects the sound directly. Recording the count as MIDI requires sending messages to the recording port.
+
+The [MIDI scope](../midi-processor/SCOPE.md#open-for-discussion) tracks the next questions about programmable filters. Indicating who last moved a control is a surface choice.
 
 | Thread | Ask first | Recommendation | Only then explore |
 |---|---|---|---|
-| MIDI | Should a panel follow the latest applied value even when automation or another board moved it? | Yes. Show the setting the instrument is using. | If yes, should it also indicate who moved it? |
 | DSP-VM | Today's Pulse runs freely in Hz. If we add tempo sync, should it keep moving through the release on Stop? | Yes. Keep the last tempo while the sound decays. | If it continues, how should it rejoin the beat on restart? |
 
 Record answers in the relevant scope and update the [glossary](GLOSSARY.md) as terms settle. Use a short decision record for consequential trade-offs Jill confirms. Leave preset packaging, cross-board control delivery, clock distribution and public interface details open. A shared scope gives each lab a starting point for discussion.

@@ -28,7 +28,7 @@ Each agent owns a whole experiment, not just its first demo. [AGENTS.md](AGENTS.
 | [config-compiler](config-compiler/BRIEF.md) | Configuration language, compiler, linking and usable binary packages |
 | [parser-engine](parser-engine/BRIEF.md) | Parsing, grammar tooling, regex, replacement and understandable execution |
 | [lua-runtime](lua-runtime/BRIEF.md) | Scripted control, bindings, consoles and binary packing |
-| [midi-processor](midi-processor/BRIEF.md) | Stateful routing, filtering, immediate transformations, Learn and rulesets |
+| [midi-processor](midi-processor/BRIEF.md) | MIDI patchbay, programmable filters, rulesets and Learn |
 | [sequencer](sequencer/BRIEF.md) | Live arpeggiation, musical scheduling, recording, overdubs, loops, transport and automation |
 | [usb-descriptors](usb-descriptors/BRIEF.md) | Working Pico composite USB firmware, multichannel audio/MIDI, descriptor tooling and real-host validation |
 | [diagnostics](diagnostics/BRIEF.md) | Logging, filtering, sinks, buffering and useful failure diagnostics |
