@@ -19,3 +19,18 @@ foreach(t score bench rehearsal)
 endforeach()
 add_test(NAME scores COMMAND score)
 add_test(NAME rehearsal COMMAND rehearsal)
+
+# The independent hardware show also runs on the PC with the board's Q15 path.
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../usb-descriptors/src/command.hpp")
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  add_custom_command(OUTPUT ferry-tables.inc
+      COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/pico/tables.py"
+              "${CMAKE_CURRENT_BINARY_DIR}/ferry-tables.inc"
+      DEPENDS pico/tables.py VERBATIM)
+  add_executable(ferry tests/ferry.cpp pico/ferry.cpp src/engine.cpp ferry-tables.inc)
+  target_include_directories(ferry PRIVATE include pico ../usb-descriptors/src "${CMAKE_CURRENT_BINARY_DIR}")
+  target_compile_definitions(ferry PRIVATE PATCHBAY_FIXED16=1)
+  target_compile_features(ferry PRIVATE cxx_std_17)
+  target_compile_options(ferry PRIVATE -Wall -Wextra -Wpedantic)
+  add_test(NAME ferry COMMAND ferry)
+endif()

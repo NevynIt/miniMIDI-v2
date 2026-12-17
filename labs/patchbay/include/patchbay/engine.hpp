@@ -4,6 +4,15 @@
 
 namespace patchbay {
 using Id = uint8_t;
+// The Fixed16 build uses Q1.15 sources and outputs. Carry a wide sum between
+// the mono cables and inserts so an attenuating insert can recover headroom.
+#ifdef PATCHBAY_FIXED16
+using AudioValue = int32_t;
+using Parameter = int16_t;
+#else
+using AudioValue = float;
+using Parameter = float;
+#endif
 constexpr Id none = 255;
 constexpr unsigned maxNodes = 28, maxPorts = 44, maxRoutes = 96, maxInserts = 4, maxFrames = 64,
                    maxEvents = 32, maxDelays = 12;
@@ -25,7 +34,7 @@ struct Block {
   // assigned. Only a reused delay cell can subsequently change type.
   union {
     Event events[maxEvents];
-    float pcm[maxFrames];
+    AudioValue pcm[maxFrames];
   };
   Block() : events{} {}
   struct Audio {};
@@ -39,12 +48,12 @@ struct Block {
 };
 class Engine;
 using Run = void (*)(void *context, Engine &engine);
-using Apply = void (*)(void *context, Block &block, unsigned frames, float parameter);
+using Apply = void (*)(void *context, Block &block, unsigned frames, Parameter parameter);
 struct Insert {
   Kind kind{};
   Apply apply = nullptr;
   void *context = nullptr;
-  float parameter = 0;
+  Parameter parameter = 0;
   bool bypass = false;
 };
 struct Chain {
@@ -114,11 +123,11 @@ public:
   void panic();
   void resume();
   // begin opens the input window, then inject external sources before run.
-  // Read all ports until the next begin. Audio uses mono float samples.
+  // Read all ports until the next begin. Audio uses mono samples.
   Error begin(unsigned frames);
   Error send(Id source, Event event);
   Error send(Id source, Event event, uint32_t generation);
-  Error audio(Id source, const float *pcm, uint32_t generation);
+  Error audio(Id source, const AudioValue *pcm, uint32_t generation);
   Error run();
   Block &block(Id p) { return live[p]; }
   const Block &block(Id p) const { return live[p]; }

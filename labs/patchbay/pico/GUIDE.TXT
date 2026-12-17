@@ -1,0 +1,25 @@
+Night Ferry  /  miniMIDI Patchbay
+
+Monitor Night Ferry's USB capture in your DAW at 48 kHz, stereo.
+Use headphones. Start at low volume. Playback to the board starts disconnected.
+
+The board is already playing. Its LED marks quarter notes. The cables
+change every two bars. You can listen with no browser or serial connection.
+
+Open START.HTM in Chrome or Edge to change the wiring. Connect to the
+board's serial port. A cable edit holds the scene. Tour restarts the
+automatic changes. The USB A and B columns send real MIDI to the host.
+Avoid routing host monitoring back into its own input.
+
+Serial terminal, 115200 baud. Send one command per line.
+status | scene 0..3 | tour 0|1 | swap | halt | start | panic | resume
+mix 0..127 | fifth 0|1 | key PORT NOTE VELOCITY (1 or 2, velocity 0 releases)
+
+wire SOURCE MASK   Sources 0..5 = A, B, Call, Reply, Bass, Drums
+                   Bits 1 Bells, 2 Strings, 4 Sub, 8 Kit, 16 MIDI A, 32 MIDI B
+audio SOURCE MASK  Sources 0..6 = Playback L, Playback R, Bells, Strings,
+                   Sub, Kit, Echo. Bits 1 Left, 2 Right, 4 Echo send.
+
+Panic flushes the local rig. It requests silence on used outgoing MIDI
+channels. Resume continues from the paused position. Closing the page
+does not stop the music. All edits live in RAM.

@@ -58,7 +58,7 @@ void Block::clear(Kind k, unsigned frames) {
   count = 0;
   dropped = 0;
   if (k == Kind::audio)
-    std::fill_n(pcm, frames, 0.0f);
+    std::fill_n(pcm, frames, AudioValue{});
 }
 Error Chain::add(Insert f) {
   if (count >= maxInserts)
@@ -197,8 +197,12 @@ Error Engine::compile(Plan &plan) {
       return Error::chain;
     for (unsigned j = 0; j < ch.count; ++j) {
       auto &fx = ch.fx[j];
-      if (!fx.apply || fx.kind != ports_[p].kind || !std::isfinite(fx.parameter))
+      if (!fx.apply || fx.kind != ports_[p].kind)
         return Error::chain;
+#ifndef PATCHBAY_FIXED16
+      if (!std::isfinite(fx.parameter))
+        return Error::chain;
+#endif
     }
   }
   uint32_t reach[maxNodes]{};
@@ -380,7 +384,7 @@ Error Engine::send(Id source, Event e, uint32_t generation) {
   e.origin = source;
   return live[source].push(e) ? Error::ok : Error::capacity;
 }
-Error Engine::audio(Id source, const float *pcm, uint32_t generation) {
+Error Engine::audio(Id source, const AudioValue *pcm, uint32_t generation) {
   if (!open)
     return Error::busy;
   if (!pcm || source >= portCount || ports_[source].side != Side::source)
@@ -405,14 +409,21 @@ void Engine::copy(Block &to, const Block &from, Kind k) {
     std::copy_n(from.events, from.count, to.events);
   } else {
     std::copy_n(from.pcm, length, to.pcm);
-    std::fill(to.pcm + length, to.pcm + maxFrames, 0.f);
+    std::fill(to.pcm + length, to.pcm + maxFrames, AudioValue{});
   }
 }
 void Engine::sum(Block &to, const Block &from, Kind k) {
   ++metrics.merged;
   if (k == Kind::audio) {
-    for (unsigned f = 0; f < length; ++f)
+    for (unsigned f = 0; f < length; ++f) {
+#ifdef PATCHBAY_FIXED16
+      // An arbitrary callback may itself be forwarding a wide sum.
+      if (__builtin_add_overflow(to.pcm[f], from.pcm[f], &to.pcm[f]))
+        to.pcm[f] = from.pcm[f] < 0 ? INT32_MIN : INT32_MAX;
+#else
       to.pcm[f] += from.pcm[f];
+#endif
+    }
   } else
     for (unsigned i = 0; i < from.count; ++i) {
       auto e = from.events[i];
