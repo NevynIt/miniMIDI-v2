@@ -52,3 +52,13 @@ build/bench: $(CORE) tests/bench.cpp examples/grooves.cpp examples/grooves.hpp $
 	$(CXX) $(CXXFLAGS) -Iexamples $(filter %.cpp,$^) -o $@
 bench: build/bench
 	./build/bench
+
+# Override SCORE_ROOT with the integrator's read-only reduced C++ snapshot.
+SCORE_ROOT ?= .
+.PHONY: score-test
+score-test: | build
+	$(CXX) -O2 -Wall -Wextra -Wpedantic -std=c++17 -I$(SCORE_ROOT)/include -I$(SCORE_ROOT)/examples tests/score.cpp $(addprefix $(SCORE_ROOT)/,$(CORE)) $(SCORE_ROOT)/examples/grooves.cpp -o build/score
+	./build/score
+.PHONY: score-page
+score-page: score-test
+	$(PY_BROWSER) tests/score_page.py $(SCORE_SHELL)
