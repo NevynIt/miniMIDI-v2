@@ -20,8 +20,17 @@ The choice of a single **slot** for SWD access. Each **target** keeps its own se
 **Debug session**
 A debugger's use of the SWD connection to a selected **slot**. A session can remain active while the debugger waits at a breakpoint.
 
+**Exclusive assignment**
+The operator's grant of sole bench access to a lab for a particular **probe** and its named **targets**. It can span many **debug sessions**.
+
+**Session owner**
+The one client responsible for a **debug session**, including work submitted through its debugger. Losing contact with the client leaves the fate of outstanding work uncertain.
+
 **RUN reset**
 A reset caused by holding a **target**'s RUN input low and releasing it. A reset requested through SWD alone does not establish that the RUN wire is present.
+
+**First installation**
+The change from the incumbent firmware to the hub on a **probe**. The operator may need to put the board into its bootloader by hand.
 
 **Probe update**
 Replacement of the **probe**'s own firmware, including a return to a previous version.

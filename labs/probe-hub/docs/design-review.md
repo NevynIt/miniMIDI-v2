@@ -1,6 +1,26 @@
 # Probe Hub design review
 
-These are source and datasheet findings for the [implementation brief](../BRIEF.md). No build or bench results are implied. See the [glossary](../GLOSSARY.md) for the distinction between a slot and a target.
+Design interview and source review for the [implementation brief](../BRIEF.md). No build or bench results are implied. See the [glossary](../GLOSSARY.md) for the distinction between a slot and a target.
+
+## Agreed bench conditions
+
+- Jill assigned the Zero and Target 1 exclusively to this lab for the planned firmware tests. Access is through the Zero's USB connection only. This records the scope of this handoff, without granting future sessions standing access.
+- Only the debug header connection is confirmed for Target 1. Preserve Zero GP2 to SWCLK, GP3 to SWDIO and ground. No RUN wire is connected. Keep GP1 and the unconfirmed UART leads GP4/5 released. The additional targets will be connected later.
+- The same PC powers both boards separately. All wired boards will stay powered. Use direct wires, common ground and separate power rails. Simulate loss of target power. No test may drive a known unpowered board.
+- Both installed images and user data may be overwritten. No original-state restoration is required at handback. Still establish the installed baseline, retain a usable rollback image and preserve known-good milestone builds.
+- Coordinate physical BOOTSEL with Jill if needed for first installation. Wait until the offline checks and the recovery path are ready. Keep physical BOOTSEL available for later recovery.
+
+## Agreed host behavior
+
+- The CLI supervises unmodified OpenOCD and GDB for automation. Manual use needs exclusive ownership. A silent debugger keeps its session. Block reassignment until the old client and its outstanding work are excluded.
+- After observing the transition on the uniquely matched assigned port, the updater may run the volatile flash ID helper there. Ambiguous routing permits no device writes. Require a matching flash ID before erasing or programming. A lost transition cannot authorize an automatic retry.
+- Expect fixed target wiring after setup. Routine headless use should require no operator confirmation. How to verify the slot mapping during setup remains under discussion.
+
+## Identifying and resetting a target over the debug header
+
+The [RP2040 board ID](https://github.com/raspberrypi/pico-sdk/blob/2.1.1/src/rp2_common/pico_unique_id/include/pico/unique_id.h#L21-L35) comes from the attached flash chip. Two Picos can share the same SWD identification registers and flash model. [Reading a fresh flash ID](https://github.com/raspberrypi/pico-sdk/blob/2.1.1/src/rp2_common/hardware_flash/include/hardware/flash.h#L85-L114) interrupts execution from flash, so a good time to read it is when both cores are already stopped to program that slot. Test firmware can also expose its cached ID in SRAM alongside the boot marker and heartbeat.
+
+The [previous bench measurements](../../usb-descriptors/docs/measurements.md) document a case where an OpenOCD core reset left both cores waiting on a spinlock. Compare a whole-chip watchdog reset over SWD with the usual core reset and check that both cores return. The [SDK watchdog implementation](https://github.com/raspberrypi/pico-sdk/blob/2.1.1/src/rp2_common/hardware_watchdog/watchdog.c) clears the alternate boot marker and selects the reset domains. This still requires access to the target over SWD.
 
 ## What survives a host interruption?
 
