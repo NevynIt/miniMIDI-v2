@@ -61,6 +61,10 @@ def exercise(a):
     with lock(d.serial) as fd:
         with Control(d, 2) as c:
             build = fields(c.ask("VERSION"))["build"]
+            profile = fields(c.ask("INFO"))["profile"]
+            check(
+                (profile == "loopback") == a.loopback, "Loopback profile/flag mismatch"
+            )
             state = fields(c.ask("STATUS"))
             check(
                 all(state[k] == "0" for k in ("active", "slot", "queued", "pending")),
@@ -90,7 +94,32 @@ def exercise(a):
                     compare(first, sample(r), True)
                 event("cycle", round=i + 1)
 
-        run_window(d, [], a.seconds, {}, work=work, selected=1)
+        slots = [1, 2, 3] if a.loopback else []
+        try:
+            if slots:
+                with Control(d, 2) as c:
+                    for n in slots:
+                        c.ask(f"UART {n} ON")
+                    diag = fields(c.ask("DIAG"))
+                    check(
+                        diag["oe"] == diag["pulls"] == "00000000",
+                        "External pins driven",
+                    )
+                    event("internal", diag=diag)
+            run_window(
+                d,
+                slots,
+                a.seconds,
+                {str(n): None for n in slots},
+                stall=a.stall,
+                work=work,
+                selected=1,
+            )
+        finally:
+            if slots:
+                with Control(d, 2) as c:
+                    for n in slots:
+                        c.ask(f"UART {n} OFF")
         with Control(d, 2) as c:
             diag = fields(c.ask("DIAG"))
             check(diag["oe"] == diag["pulls"] == "00000000", "Signals left enabled")
@@ -106,6 +135,9 @@ if __name__ == "__main__":
     p.add_argument("--port", required=True)
     p.add_argument("--rounds", type=int, default=5)
     p.add_argument("--seconds", type=int, default=15)
+    p.add_argument("--loopback", action="store_true")
+    p.add_argument("--stall", action="store_true")
     a = p.parse_args()
+    check(not a.stall or a.loopback, "Only stall on internal loopback")
     check(a.rounds >= 1 and a.seconds >= 5, "Bad load")
     exercise(a)

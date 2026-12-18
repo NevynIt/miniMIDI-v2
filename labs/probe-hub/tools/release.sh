@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 # A probe-only change must not change the witness string inside a previously
 # measured target image. Keep the fixture version tied to its own sources.
-target_rev=${HUB_REV:-$(git log -1 --format=%h --abbrev=12 -- CMakeLists.txt src/target.cpp tools/build.sh)}
+target_rev=${TARGET_REV:-$(git log -1 --format=%h --abbrev=12 -- CMakeLists.txt src/target.cpp tools/build.sh)}
 export HUB_REV=${HUB_REV:-$(git log -1 --format=%h --abbrev=12 -- CMakeLists.txt src tools/build.sh)}
 tools/agent.sh
 for profile in rescue hub diagnostic pio1 led run; do

@@ -51,7 +51,7 @@ def stream(d, n, uid, seconds, stall, q, paused=False):
                     break
                 while (
                     elapsed < seconds
-                    and sent < elapsed * 340 + 10
+                    and sent < min(seconds * 340, elapsed * 340 + 10)
                     and (sent - last <= 32 or paused or stall)
                 ):
                     p.write(frame(n, sent))
@@ -61,7 +61,9 @@ def stream(d, n, uid, seconds, stall, q, paused=False):
                     continue
                 pending.extend(p.read(max(1, p.in_waiting)))
                 while len(pending) >= 32:
-                    if pending[0] != 0x5A or pending[1] != n:
+                    # Only the dedicated internal fixture echoes the original
+                    # request. Wired tests always require a target ID and reply.
+                    if pending[0] != (0x5A if uid else 0xA5) or pending[1] != n:
                         del pending[0]
                         bad += 1
                         continue
@@ -124,7 +126,7 @@ def traffic(d, slots, seconds, ids, stall, selected):
                 seconds,
                 stall and n == slots[-1],
                 q,
-                n == selected,
+                n == selected and ids[str(n)] is not None,
             ),
         )
         for n in slots
@@ -185,6 +187,11 @@ def run_window(d, slots, seconds, ids, stall=False, work=None, selected=None):
         for r in results:
             check("error" not in r, r.get("error", ""))
             check(r["sent_bytes"] >= seconds * 32 * 300, "Stream rate failure")
+            if ids[str(r["slot"])] is None and not r["stalled"]:
+                check(
+                    r["sent_bytes"] == r["verified_bytes"] == r["tx"] == r["rx"],
+                    "Loopback counters disagree",
+                )
             if r["stalled"] or r["intentional_pause"]:
                 check(
                     (r["last_verified"] + 1) * 32 >= r["sent_bytes"] - 1024,
@@ -211,7 +218,7 @@ def exercise(a):
     check(d.path == a.port, "Wrong port")
     slots = list(range(1, a.slots + 1))
     ids = json.loads((STATE / (sn + ".slots.json")).read_text())
-    check(all(str(n) in ids for n in slots), "Run hil.py to commission each board")
+    check(all(ids.get(str(n)) for n in slots), "Run hil.py to commission each board")
     with lock(sn) as fd:
         try:
             with Control(d, 2) as c:

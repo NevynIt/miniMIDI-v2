@@ -70,6 +70,25 @@ bool pump(repeating_timer_t *) {
 }
 void setupPio(unsigned i) {
     auto &p = pairs[i];
+#ifdef HUB_LOOPBACK
+    // Test only. Move one byte between the two FIFOs of a single machine
+    // every ten bit times. No GPIO instructions, mux changes or pad pulls.
+    // The bare Pico test exercises the actual TX and RX programs separately.
+    static const uint16_t echo[] = {
+        uint16_t(pio_encode_pull(false, true) | pio_encode_delay(31)),
+        uint16_t(pio_encode_in(pio_osr, 8) | pio_encode_delay(31)),
+        uint16_t(pio_encode_push(false, true) | pio_encode_delay(15)),
+    };
+    static const pio_program loop = {echo, 3, -1, 0};
+    static const unsigned pc = pio_add_program(pio1, &loop);
+    auto cfg = pio_get_default_sm_config();
+    sm_config_set_clkdiv(&cfg, float(clock_get_hz(clk_sys)) / (p.line.bit_rate * 8));
+    sm_config_set_wrap(&cfg, pc, pc + 2);
+    sm_config_set_in_shift(&cfg, true, false, 32);
+    p.rxSM = p.txSM;
+    pio_sm_init(pio1, p.txSM, pc, &cfg);
+    pio_sm_set_enabled(pio1, p.txSM, true);
+#else
     auto cfg = hub_tx_program_get_default_config(txCode);
     float div = float(clock_get_hz(clk_sys)) / (p.line.bit_rate * 8);
     sm_config_set_clkdiv(&cfg, div);
@@ -91,6 +110,7 @@ void setupPio(unsigned i) {
     pio_gpio_init(pio1, pins[i].rx);
     pio_gpio_init(pio1, pins[i].tx);
     pio_set_sm_mask_enabled(pio1, (1u << p.txSM) | (1u << p.rxSM), true);
+#endif
 }
 void turnOff(unsigned i) {
     auto &s = hubState->io.ports[i];
@@ -165,8 +185,12 @@ bool bridge_enable(unsigned slot, bool on) {
                         : p.line.parity == 2 ? UART_PARITY_EVEN
                                              : UART_PARITY_NONE);
         uart_set_fifo_enabled(hw, true);
+#ifdef HUB_LOOPBACK
+        hw_set_bits(&uart_get_hw(hw)->cr, UART_UARTCR_LBE_BITS);
+#else
         gpio_set_function(pins[i].rx, GPIO_FUNC_UART);
         gpio_set_function(pins[i].tx, GPIO_FUNC_UART);
+#endif
     }
     __compiler_memory_barrier();
     s.enabled = true;

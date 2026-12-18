@@ -13,11 +13,10 @@ from streams import frame, stream
 
 
 class Traffic(unittest.TestCase):
-    def exercise(self, corrupt):
+    def exercise(self, corrupt, uid="0102030405060708"):
         m, s = pty.openpty()
         self.addCleanup(os.close, m)
         self.addCleanup(os.close, s)
-        uid = "0102030405060708"
         d = USB(
             "virtual",
             "0",
@@ -49,6 +48,12 @@ class Traffic(unittest.TestCase):
         self.assertNotIn("error", r)
         self.assertEqual(r["sent_bytes"], r["verified_bytes"])
         self.assertGreater(r["sent_bytes"], 64)
+        self.assertEqual(r["corrupt_bytes"], 0)
+
+    def test_internal_echo(self):
+        r = self.exercise(False, None)
+        self.assertEqual(r["sent_bytes"], 68 * 32)
+        self.assertEqual(r["sent_bytes"], r["verified_bytes"])
         self.assertEqual(r["corrupt_bytes"], 0)
 
     def test_corruption(self):
