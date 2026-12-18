@@ -138,6 +138,38 @@
         background: #dfe9df;
         border-radius: 15px;
       }
+      #monitor label {
+        display: grid;
+        flex: 1 1 210px;
+        min-width: 0;
+        gap: 4px;
+        font: 650 12px system-ui;
+      }
+      #monitor select {
+        width: 100%;
+        min-width: 0;
+        text-overflow: ellipsis;
+      }
+      #monitor label.volume {
+        flex: 0 1 135px;
+      }
+      #monitor input {
+        width: 100%;
+        accent-color: #12786d;
+      }
+      #deck #testSpeaker {
+        background: #123335;
+        color: white;
+        align-self: flex-end;
+      }
+      #monitor .row + .row {
+        margin-top: 9px;
+        font-size: 13px;
+        gap: 8px 18px;
+      }
+      #monitorHint {
+        overflow-wrap: anywhere;
+      }
       /*PERFORM*/
     </style>
   </head>
@@ -158,11 +190,19 @@
           <small id="xruns">48 kHz · Fixed16</small>
         </div>
       </div>
-      <div class="row" id="monitor" hidden>
-        <select id="capture" aria-label="Pico stereo input"></select>
-        →
-        <select id="speaker" aria-label="Headphones or speakers"></select>
-        <meter id="signal" max="1"></meter><small id="audible"></small>
+      <div id="monitor" hidden>
+        <div class="row">
+          <label>From Pico<select id="capture" aria-label="Pico stereo input"></select></label>
+          <label>Play through<select id="speaker" aria-label="Headphones or speakers"></select></label>
+          <button id="testSpeaker" disabled>♪ Test speakers</button>
+          <label class="volume"
+            >Monitor volume<input id="monitorVolume" type="range" min="0" max="100" value="60"
+          /></label>
+        </div>
+        <div class="row">
+          <small class="chip">Input <meter id="signal" max="1"></meter><span id="audible"></span></small>
+          <span id="monitorHint" role="status"></span>
+        </div>
       </div>
       <nav aria-label="Instrument pages">
         <a href="#home">Perform</a><a href="#synth">DSP-VM</a><a href="#sequencer">Sequencer</a

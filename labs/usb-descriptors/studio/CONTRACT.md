@@ -55,6 +55,10 @@ The desktop .mms is JSON with editor state and a hex-encoded MMS1 board record. 
 
 `boot save` and `boot clear` require both audio streams closed. `boot load` recalls the newest valid generation. Offsets 0x1f0000 and 0x1f8000 alternate between two 32 KiB reservations, giving one boot project. Only empty banks and recognizable Studio records can be written. Clear writes an empty generation. A different firmware may reuse this area, so keep a computer copy.
 
+## Test the monitor without hardware
+
+After `make studio` and `python3 tests/read_ensemble.py --studio`, run `python3 tests/studio_listen.py build/studio-site/START.HTM` with Playwright, Chromium, PulseAudio and its client utilities. The test starts an isolated sound server, feeds a recorded Pico performance or a stereo tone into a virtual line input and measures samples at two separate outputs. It also checks a default output named miniMIDI, a generic alias sharing the Pico input group, late capture after mute and the speaker test with no board selected. No browser audio APIs are replaced during the initial routing measurements.
+
 ## Reproduce the bench run
 
 Use an idle, authorized lab Pico running this UF2. The hardware tools expect the lab board on 3-1. The reset and boot tests use the debug probe and the boot test writes and clears its own test performance. It refuses to overwrite a saved project. The scripts need PyUSB, Playwright with Chromium, ALSA utilities and FFmpeg. Run in this order.

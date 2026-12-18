@@ -2,7 +2,11 @@
 
 [Flash Pico](artifacts/miniMIDI-studio-pico.uf2) · [Flash Pico 2](artifacts/miniMIDI-studio-pico2.uf2) · [Listen to the board and watch its CPU](artifacts/Studio.html) · [Open the Afterglow project](studio/AFTER.MMS)
 
-Hold **BOOTSEL** while plugging in a Pico with a USB data cable. Release, copy the right UF2 to the boot drive and wait for **STUDIO**. Open **START.HTM** in desktop Chrome or Edge. Close other serial clients. Choose **Connect Pico → miniMIDI Studio → Listen**. Allow capture and select separate headphones or speakers. Press the pink **Afterglow** cover.
+Hold **BOOTSEL** while plugging in a Pico with a USB data cable. Release, copy the right UF2 to the boot drive and wait for **STUDIO**. Open **START.HTM** in desktop Chrome or Edge. Close other serial clients. Choose **Connect Pico → miniMIDI Studio → Listen**. Allow microphone access for USB capture. Set **From Pico** to the miniMIDI line input and **Play through** to your PC speakers or headphones. Click **Test speakers** for two soft notes, then press the pink **Afterglow** cover.
+
+**Pico signal** measures the incoming sound. If it moves but you hear nothing, check **Monitor volume** and try another output. **System default** follows normal browser playback. Use it only when the PC default is separate from the Pico. If the chime is silent too, check the browser tab and the Windows volume mixer. Changing the connected devices stops monitoring. Press **Listen** again after reconnecting.
+
+You can try the chime without a board. Open the updated HTML from your computer, press **Listen**, leave **From Pico** unselected and choose your speakers. The same file can control the previously flashed Studio. The read-only board drive gets the new page when you flash the updated UF2.
 
 Three-beat bells cross a seven-beat bass line. Lua sends single notes through a chord program, changes scenes and sweeps a filter into an echo. Try muting **FX Y** to hear how much space the repeats add. Then play **Keys B** and watch the three voices on Synth B.
 
@@ -75,4 +79,6 @@ Watch the worst block and errors as well as mean CPU when adding a patch. The se
 
 Studio brings the four performances together with bounded Pico versions of the editors. Four program slots accept compatible Fixed16 instruments, a MIDI program and a mono X effect. Y uses built-in effects. The desktop labs have larger capacities and additional program types. See the [integration notes](studio/CONTRACT.md) for limits and rebuild steps.
 
-**Bench coverage** · RP2040 flash 947,668 bytes. The USB drive matched all 3,840 sectors. Both MIDI cables, project recall, six voices, effect returns and autonomous boot after a watchdog reset passed on hardware. Browser tests used the offline pages, a physical serial bridge and real USB audio with substitute permission dialogs and a simulated external controller. The physical APC, browser pickers and a cold power cycle remain manual checks. Pico 2 flash 934,352 bytes, build and target checked only.
+**Original bench coverage** · RP2040 flash 947,668 bytes. The USB drive matched all 3,840 sectors. Both MIDI cables, project recall, six voices, effect returns and autonomous boot after a watchdog reset passed on hardware. Browser tests used the offline pages, a physical serial bridge and real USB audio with substitute permission dialogs and a simulated external controller. The physical APC, browser pickers and a cold power cycle remain manual checks. The original Pico 2 image was build-checked only.
+
+**Listen update** · The new embedded page brings flash usage to 952,276 bytes on Pico and 938,960 bytes on Pico 2. The two rebuilt images contain identical virtual drives. The monitor passed an offline Chromium test using a Pico recording and isolated virtual speakers. The updated images still need a Windows hardware check.
