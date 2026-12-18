@@ -20,7 +20,7 @@ Docker's restart policy is unless-stopped. On Linux, ensure Docker itself starts
 
 ## Work from the phone
 
-All twelve worktrees are prepared on first startup by default. To prepare only DSP-VM initially, set LAB_INITIAL=dsp-vm in a local .env before startup. Use LAB_INITIAL=none to defer all worktrees. Select the corresponding checkout as the project in Remote, or its lab subfolder if the app allows folder selection. Start a normal session (no need for an extra app-generated worktree). First assignment (DSP-VM):
+All thirteen worktrees are prepared on first startup by default. To prepare only DSP-VM initially, set LAB_INITIAL=dsp-vm in a local .env before startup. Use LAB_INITIAL=none to defer all worktrees. Select the corresponding checkout as the project in Remote, or its lab subfolder if the app allows folder selection. Start a normal session (no need for an extra app-generated worktree). First assignment (DSP-VM):
 
 > Work in /workspace/labs/dsp-vm/labs/dsp-vm on branch labs/dsp-vm. Read the parent labs/AGENTS.md and BRIEF.md. Build on /reference/miniMIDI, complete the full DSP-VM experiment, and commit your work locally. Use web port 8101. Do not push or change other labs.
 
@@ -57,7 +57,7 @@ Headless audio can be rendered, recorded and inspected. Listen through a browser
 
 ## Workbench access
 
-Follow the [shared delivery instructions](../AGENTS.md#what-every-lab-must-deliver). Each workbench listens on `0.0.0.0` inside Docker on its [assigned port](labs.json). Compose publishes ports 8101–8112 on host loopback only. Keep that boundary. The authenticated Cloudflare proxy forwards `/minimidi/<lab>/` to the corresponding port and strips the prefix. Use relative URLs for scripts, WASM, audio worklets and API calls.
+Follow the [shared delivery instructions](../AGENTS.md#what-every-lab-must-deliver). Each workbench listens on `0.0.0.0` inside Docker on its [assigned port](labs.json). Compose publishes ports 8101–8113 on host loopback only. Keep that boundary. The authenticated Cloudflare proxy forwards `/minimidi/<lab>/` to the corresponding port and strips the prefix. Use relative URLs for scripts, WASM, audio worklets and API calls.
 
 From the host, check the page on the mapped port and then open the lab through Cloudflare Access. For DSP-VM, run `curl -fsS http://127.0.0.1:8101/ -o /dev/null` and open `/minimidi/dsp-vm/` on the protected host. Confirm the workbench starts and loads its assets after sign-in. A sign-in redirect alone only verifies the access gate.
 

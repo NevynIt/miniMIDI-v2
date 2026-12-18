@@ -42,3 +42,6 @@ trust_level = "trusted"
 
 [projects."/workspace/labs/diagnostics"]
 trust_level = "trusted"
+
+[projects."/workspace/labs/probe-hub"]
+trust_level = "trusted"

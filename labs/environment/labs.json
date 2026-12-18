@@ -49,5 +49,10 @@
   {
     "name": "diagnostics",
     "port": 8112
+  },
+  {
+    "name": "probe-hub",
+    "role": "Three-target CMSIS-DAP probe and serial console",
+    "port": 8113
   }
 ]

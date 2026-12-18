@@ -9,6 +9,11 @@
       "name": "gridpico",
       "url": "https://github.com/NevynIt/gridpico.git",
       "ref": "main"
+    },
+    {
+      "name": "debugprobe",
+      "url": "https://github.com/raspberrypi/debugprobe.git",
+      "ref": "39e3c8d15ba36cd607a276d7dfe23bde03e88be0"
     }
   ]
 }

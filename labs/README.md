@@ -22,9 +22,12 @@ Choose the image for your board. Hold BOOTSEL while connecting the board by USB,
 
 | Lab and demo | Pico (RP2040) | Pico 2 (RP2350) | Try it |
 | --- | --- | --- | --- |
+| [USB · Studio](usb-descriptors/STUDIO.md) | [Pico UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/usb-descriptors/artifacts/miniMIDI-studio-pico.uf2) | [Pico 2 UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/usb-descriptors/artifacts/miniMIDI-studio-pico2.uf2) | Open START.HTM on STUDIO to play and edit the six sets. |
+| [USB · Ensemble](usb-descriptors/ENSEMBLE.md) | [Pico UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/usb-descriptors/artifacts/miniMIDI-ensemble-pico.uf2) | [Pico 2 UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/usb-descriptors/artifacts/miniMIDI-ensemble-pico2.uf2) | Explore the four offline editors. |
+| [DSP-VM · Glass Tide](dsp-vm/README.md) | [Pico UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/dsp-vm/artifacts/dsp-vm-tide-pico-rp2040.uf2) | [Pico 2 UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/dsp-vm/artifacts/dsp-vm-tide-pico2-rp2350.uf2) | Listen to the eight-bar score over USB. |
 | [DSP-VM · Harmony](dsp-vm/README.md#put-harmony-on-a-board) | [Pico UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/dsp-vm/artifacts/dsp-vm-pico-rp2040.uf2) | [Pico 2 UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/dsp-vm/artifacts/dsp-vm-pico2-rp2350.uf2) | Play C4 and monitor the chord over USB audio and MIDI. |
 | [Patchbay · Night Ferry](patchbay/README.md#night-ferry-on-a-board) | [Pico UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/patchbay/artifacts/patchbay-pico-rp2040.uf2) | [Pico 2 UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/patchbay/artifacts/patchbay-pico2-rp2350.uf2) | Monitor the stereo USB song. Open `START.HTM` on FERRY to rewire it live. |
-| [Sequencer · After Hours](sequencer/README.md) | [Pico UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/sequencer/artifacts/sequencer-pico-rp2040.uf2) | [Pico 2 UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/sequencer/artifacts/sequencer-pico2-rp2350.uf2) | Watch the beat LED and monitor the eight USB MIDI parts. |
+| [Sequencer · Night Train](sequencer/README.md) | [Pico UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/sequencer/artifacts/sequencer-pico-rp2040.uf2) | [Pico 2 UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/sequencer/artifacts/sequencer-pico2-rp2350.uf2) | Monitor the Night Train arrangement over USB. |
 | [USB · Duet](usb-descriptors/DUET.md) | [Pico UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/usb-descriptors/artifacts/miniMIDI-duet.uf2) | Unavailable | Open `START.HTM` on the DUET drive. |
 | [USB · Six-port instrument](usb-descriptors/README.md#flash-and-play-offline) | [Pico UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/usb-descriptors/artifacts/miniMIDI-play.uf2) | Unavailable | Open `START.HTM` on the MINIMIDI drive. |
 
@@ -48,6 +51,7 @@ Choose the image for your board. Hold BOOTSEL while connecting the board by USB,
 | [sequencer](sequencer/BRIEF.md) | Live arpeggiation, musical scheduling, recording, overdubs, loops, transport and automation |
 | [usb-descriptors](usb-descriptors/BRIEF.md) | Working Pico composite USB firmware, multichannel audio/MIDI, descriptor tooling and real-host validation |
 | [diagnostics](diagnostics/BRIEF.md) | Logging, filtering, sinks, buffering and useful failure diagnostics |
+| [probe-hub](probe-hub/BRIEF.md) | Headless three-target SWD, reset, serial monitoring and probe updates |
 
 **Parallel scope review.** Patchbay, sequencer and DSP-VM can rehearse independently with simulated neighbours. DSP-VM runs the [MIDI program tests](dsp-vm/SCOPE.md#independent-experiment) alongside the audio tests to see how much execution code they can share. Audio buffers can investigate logical TDM and clock behaviour separately. Physical multi-Pico timing requires hardware evidence. The [USB experiment](usb-descriptors/README.md) uses operator-authorized hardware.
 
