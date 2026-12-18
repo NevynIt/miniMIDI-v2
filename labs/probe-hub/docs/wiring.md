@@ -1,12 +1,12 @@
 # Wiring the Waveshare RP2040-Zero to three YD-RP2040 boards
 
-Use the [Zero sides build](../artifacts/zero/probe-hub-zero-sides.uf2) with its [checksum](../artifacts/zero/probe-hub-zero-sides.uf2.sha256) for the photographed miniMIDI bench. **Update the probe before connecting the new slots 2 and 3.** The commissioned [original hub](../artifacts/zero/probe-hub-zero-hub.uf2) used the short edge too. See [changeover and role checks](operations.md#long-edge-wiring-and-yd-roles).
+Use the [Zero bench build](../artifacts/zero/probe-hub-zero-bench.uf2) and its [checksum](../artifacts/zero/probe-hub-zero-bench.uf2.sha256) for the installed harness. **Keep the old hub and sides images idle on these wires. All three slots have changed.** See [changeover and role checks](operations.md#long-edge-wiring-and-yd-roles).
 
 Five connections per target carry ground, SWD and UART. The Zero connects to the PC by USB. The probe handles programming and UART tests over its own leads. Leave RUN and BOOT open. A takes power from its PC USB cable. The [compiled pin check](../tests/check_usb.py) compares both profiles with the tables below. Use `host/probe info` and `host/probe pins N` to check the running probe. Stock-board demos have no electrical debug functions.
 
 ## Planned miniMIDI bench
 
-The [signal diagram](bench.svg) labels the YDs by role. The [full build guide](bench-build.md), [pin chart](bench-pinout.svg) and [wire checklist](bench-wires.csv) propose slots 1, 2 and 3 for A, B and C respectively. Confirm actual slot identities during commissioning. The board positions below use the view with the white probe cable at the upper left and the orange cable at the lower left.
+The [signal diagram](bench.svg) labels the YDs by role. The [full build guide](bench-build.md), [pin chart](bench-pinout.svg) and [wire checklist](bench-wires.csv) use slots 1, 2 and 3 for A, B and C respectively. Confirm actual slot identities during commissioning. The board positions below use the view with the white probe cable at the upper left and A at the lower left.
 
 | YD role | USB connections | Local peripherals |
 |---|---|---|
@@ -22,7 +22,25 @@ Power down before wiring. Label the boards by probe slot 1, 2 and 3. Use one col
 
 ### Long edges only
 
-With the [Zero](https://www.waveshare.com/w/upload/1/1f/900px-RP2040-Zero-details-7.jpg) component side up and USB at the top, GP0 through GP7 run down the right. GP29 through GP26 run down the left below 3V3. Check that the adjacent barrel jack has no contacts in shared signal rows. Use a single tap from the left GND to the three debug grounds. Leave the entire short edge, underside, 5V, 3V3, GP8, GP14 and GP15 free.
+Hold the [Zero](https://www.waveshare.com/w/upload/1/1f/900px-RP2040-Zero-details-7.jpg) component side up, USB at the top. On the right, GP0–3 serve B and GP4–7 serve C. On the left, GP29 down to GP26 serve A. Leave GP8, GP14, GP15, both supply pins, the short edge and the underside unused. Keep the barrel jack clear of the signal rows.
+
+| Same connection on each YD-RP2040 | Zero for board 1 · A | Zero for board 2 · B | Zero for board 3 · C |
+|---|---|---|---|
+| Debug header GND | Center GND · white | Center GND · black | Center GND · grey |
+| Debug header SWDIO | GP27 yellow | GP2 blue | GP7 yellow |
+| Debug header SWCLK | GP26 orange | GP3 purple | GP6 orange |
+| GP1 RX, physical pin 2 | GP28 TX green | GP0 TX green | GP4 TX green |
+| GP0 TX, physical pin 1 | GP29 RX blue | GP1 RX blue | GP5 RX blue |
+| RUN, physical pin 30 | Leave open | Leave open | Leave open |
+| Serial peripheral on Zero | PIO1 | UART0 | UART1 |
+
+All three green wires go to the corresponding YD RX. B has two blue wires. Zero GP1 receives B’s UART and GP2 carries SWDIO. The bench firmware sets both SWD directions using an explicit mask. Starting at GP3 and taking the next pin would include C’s TX on GP4.
+
+The two low-facing YD headers read **GND, CK, IO, 3V3** from left to right. The upper-right B header reads **3V3, IO, CK, GND**. A and C’s ground colors and CK/IO order follow the visible plug order. Verify against the header labels before first use. Check continuity along the center GND rail with power removed. Keep all debug 3V3 pins open.
+
+### Earlier sides profile
+
+This is the [previous long-edge layout](../artifacts/zero/probe-hub-zero-sides.uf2). It uses the same GPIO set with different functions. Keep it for the old harness only.
 
 | Same connection on each YD-RP2040 | Zero for board 1 | Zero for board 2 | Zero for board 3 |
 |---|---|---|---|
@@ -76,7 +94,7 @@ Cross the UART pair. The Zero's TX goes to YD GP1 (RX), and YD GP0 (TX) goes to 
 The photographed **YD-RP2040 2022-V1.3** has [Vout (VBUS) on p40 and Vin (VSYS) on p39](https://www.nznelectronics.co.nz/apps/nzn/doc/rp2040-development-board-usb-c-16mb-flash-pico-compatible/46734904918112#page=1). The earlier [V1.1 schematic](https://iot-kmutnb.github.io/blogs/rpi-rp2040/images/yd_2040_v1.1_schematic.pdf) shows a diode between USB and Vout. Its routing cannot establish how the newer board is wired. Check [the actual host power path on C](bench-build.md#c-hosts-the-red-hub) before connecting the hub. The green breakout is a separate host interface on A.
 
 1. With power off, join adapter negative, probe GND and p38 on A, B and C first. Keep a return alongside each SWD pair and join p13 on the three YDs at row 36 beside the TDM clock. See [all ground connections on sheet 11](bench-power.pdf). Use 3.3 V logic. Leave the Zero's 5 V and 3V3 pins disconnected from the targets. Leave the YD debug 3V3 pad open.
-2. Use PC USB for the probe (white) and A (orange). Leave A Vin p39 open. B and C share the 5 V, 1.8 A adapter. Feed each at Vin p39 with its own GND p38 return. Leave the two hubs disconnected for the initial SWD and UART tests. Leave all Vout p40 pins open. Never bridge p39 to p40, parallel power sources or apply 5 V to a GPIO, SWD or 3V3 pad.
+2. Use PC USB for the probe (white) and A (orange). Leave A Vin p39 open. B and C share the 5 V, 1.8 A adapter. The upper white power-only inlet feeds red V to center +5 V and black G to center GND. Leave D− and D+ open. Feed each YD at Vin p39 with its own GND p38 return. The strip also uses this supply. Leave the two hubs disconnected for the initial SWD and UART tests. Leave all Vout p40 pins open. Never bridge p39 to p40, parallel power sources or apply 5 V to a GPIO, SWD or 3V3 pad.
 3. Keep all four boards powered throughout use. Avoid driving an unpowered board. Before removing power, end SWD sessions, deselect and turn UARTs off. Disconnect signal leads before operating just one side.
 4. Start with `host/probe diagnostics` and `host/probe selftest`. At rest, expect `oe=00000000 pulls=00000000`. Confirm each UART pair before `host/probe uart 1 on` and repeat for each wired slot. Opening a terminal alone cannot enable a released pair.
 5. If the original target stays, keep it in slot 1. If a YD replaces it, remove the original board from that slot first. The host checks [fixed slot identities](operations.md#fixed-slot-programming) before programming. A planned replacement requires commissioning its new ID. Never connect two boards to the same signal pair.

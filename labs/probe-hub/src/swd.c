@@ -113,8 +113,10 @@ void probe_init(void) {
     sm_config_set_out_shift(&c, true, false, 0);
     sm_config_set_in_shift(&c, true, false, 0);
     pio_sm_init(pio0, SM, offset + probe_offset_get_next_cmd, &c);
-    pio_sm_set_pins_with_mask(pio0, SM, BIT_PIN(p.dio), BIT_PIN(p.dio) | BIT_PIN(p.clk));
-    pio_sm_set_consecutive_pindirs(pio0, SM, p.clk, 2, true);
+    // On bench slot B, starting a two-pin range at GP3 would include C's TX.
+    const uint32_t mask = swd_mask(p);
+    pio_sm_set_pins_with_mask(pio0, SM, BIT_PIN(p.dio), mask);
+    pio_sm_set_pindirs_with_mask(pio0, SM, mask, mask);
     probe_set_swclk_freq(1000);
     pio_gpio_init(pio0, p.clk);
     pio_gpio_init(pio0, p.dio);

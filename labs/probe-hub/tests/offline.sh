@@ -6,6 +6,8 @@ g++ -std=c++17 -Wall -Wextra -Werror -O1 -g -fsanitize=address,undefined -fno-om
 build/core-test
 g++ -std=c++17 -Wall -Wextra -Werror -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Isrc -DHUB_SIDES tests/core.cpp src/core.cpp src/dap.cpp -o build/sides-test
 build/sides-test
+g++ -std=c++17 -Wall -Wextra -Werror -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Isrc -DHUB_BENCH tests/core.cpp src/core.cpp src/dap.cpp -o build/bench-test
+build/bench-test
 g++ -std=c++17 -Wall -Wextra -Werror -O2 -Isrc tests/yd.cpp -o build/yd-test
 build/yd-test
 g++ -std=c++17 -Wall -Wextra -Werror -O2 -Isrc tests/console.cpp src/core.cpp -o build/console

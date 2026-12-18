@@ -7,7 +7,7 @@ name=probe-hub-zero-$profile
 case $profile in
     demo) board=${2:-pico}; [[ "$board" == pico || "$board" == pico2 ]]; name=probe-hub-$board;;
     target|yd) board=pico; name=probe-hub-$profile;;
-    hub|sides|rescue|diagnostic|pio1|led|run) ;;
+    hub|sides|bench|rescue|diagnostic|pio1|led|run) ;;
     *) echo "Unknown profile $profile" >&2; exit 2;;
 esac
 sdk=${PICO_SDK_PATH:?set PICO_SDK_PATH}

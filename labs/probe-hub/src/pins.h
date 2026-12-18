@@ -10,15 +10,23 @@ enum { UART_PIO = 2 };
 #else
 #define FIRST_UART 1
 #endif
-// Probe GPIO numbers. Each TX connects to target RX. The sides profile uses
-// only the two long edges and reserves no RUN leads.
-#ifdef HUB_SIDES
+// Zero GPIOs, in slot order A, B, C. TX goes to the target's RX.
+#if defined(HUB_SIDES) || defined(HUB_BENCH)
 #ifdef HUB_RUN
-#error The sides wiring has no RUN leads
+#error The long-edge profiles have no RUN leads
 #endif
 enum { SIGNAL_COUNT = 12 };
+#ifdef HUB_BENCH
+// The installed harness puts A on the left. B's purple clock is above
+// its blue data pin in GPIO number, so SWDIO is not always SWCLK + 1.
+static const Pins pins[3] = {
+    {26, 27, 28, 29, UINT8_MAX, UART_PIO},
+    {3, 2, 0, 1, UINT8_MAX, 0},
+    {6, 7, 4, 5, UINT8_MAX, 1}};
+#else
 static const Pins pins[3] = {
     {2, 3, 4, 5, UINT8_MAX, 1}, {6, 7, 0, 1, UINT8_MAX, 0}, {26, 27, 28, 29, UINT8_MAX, UART_PIO}};
+#endif
 #else
 enum { SIGNAL_COUNT = 15 };
 static const Pins pins[3] = {
@@ -30,11 +38,12 @@ static const Pins pins[3] = {
 #define RUN_MASK 0u
 #endif
 #define BIT_PIN(n) (1u << (n))
+static inline uint32_t swd_mask(Pins p) { return BIT_PIN(p.clk) | BIT_PIN(p.dio); }
 static inline uint32_t signal_mask(void) {
     uint32_t mask = 0;
     for (int i = 0; i < 3; ++i) {
         const Pins p = pins[i];
-        mask |= BIT_PIN(p.clk) | BIT_PIN(p.dio) | BIT_PIN(p.tx) | BIT_PIN(p.rx);
+        mask |= swd_mask(p) | BIT_PIN(p.tx) | BIT_PIN(p.rx);
         if (p.run != UINT8_MAX)
             mask |= BIT_PIN(p.run);
     }

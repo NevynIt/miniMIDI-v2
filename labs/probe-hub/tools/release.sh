@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 target_rev=${TARGET_REV:-$(git log -1 --format=%h --abbrev=12 -- CMakeLists.txt src/target.cpp tools/build.sh)}
 export HUB_REV=${HUB_REV:-$(git log -1 --format=%h --abbrev=12 -- CMakeLists.txt src tools/build.sh)}
 tools/agent.sh
-for profile in rescue hub sides diagnostic pio1 led run; do
+for profile in rescue hub sides bench diagnostic pio1 led run; do
     tools/build.sh "$profile"
 done
 HUB_REV="$target_rev" tools/build.sh target

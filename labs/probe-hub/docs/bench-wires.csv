@@ -1,28 +1,28 @@
 Step,Section,From,To,Part or instruction
-001,Supply,External supply 0 V,Common GND,5 V / 1.8 A total. Unplug both PC leads and the adapter before wiring. Join all grounds first.
-002,Supply,A GND (p38),Common GND,Common reference. A takes power from PC USB on step 054.
+001,Supply,Upper USB G,Center GND,Black from the white power-only inlet. Unplug both PC leads and the adapter before wiring. Join grounds first.
+002,Supply,A GND (p38),Center GND,Black. Common reference for the PC and adapter.
 003,Supply,A VIN (p39),Leave open,No external positive on A. Leave Vout p40 open too. Use the orange PC cable at step 054.
-004,Supply,B GND (p38),Common GND,Return to external supply 0 V alongside the VIN lead.
-005,Supply,External +5 V branch B,B VIN (p39),Verified regulated 5 V only. Keep p40 open. Disconnect the black hub until USB power paths are checked.
-006,Supply,C GND (p38),Common GND,Return to external supply 0 V alongside the VIN lead.
-007,Supply,External +5 V branch C,C VIN (p39),Verified regulated 5 V only. Keep p40 open. This branch does not establish USB host power.
+004,Supply,B GND (p38),Center GND,Black. Return beside the red VIN lead. Check continuity along the rail.
+005,Supply,Center +5 V,B VIN (p39),Red. Verify the 5 V adapter polarity and p39 before powering. Leave Vout p40 open. Check USB power paths separately.
+006,Supply,C GND (p38),Center GND,Black. Return beside the red VIN lead. Check continuity along the rail.
+007,Supply,Center +5 V,C VIN (p39),Red. Verify the 5 V adapter polarity and p39 before powering. Leave Vout p40 open. Check USB power paths separately.
 008,Probe,PC USB,Probe USB-C,White power and data cable. Leave probe 5 V and 3V3 pins open.
-009,Probe,Probe GND,Common GND,Use one ground fan-out for all debug grounds
-010,Probe,Probe GND fan-out,A debug GND,Proposed slot 1
-011,Probe,Probe GP2,A debug CK,Proposed slot 1 / SWCLK
-012,Probe,Probe GP3,A debug IO,Proposed slot 1 / SWDIO
-013,Probe,Probe GP4 TX,A GP1 (p2),Proposed slot 1 / UART0 RX
-014,Probe,A GP0 (p1),Probe GP5 RX,Proposed slot 1 / UART0 TX
-015,Probe,Probe GND fan-out,B debug GND,Proposed slot 2
-016,Probe,Probe GP6,B debug CK,Proposed slot 2 / SWCLK
-017,Probe,Probe GP7,B debug IO,Proposed slot 2 / SWDIO
-018,Probe,Probe GP0 TX,B GP1 (p2),Proposed slot 2 / UART0 RX
-019,Probe,B GP0 (p1),Probe GP1 RX,Proposed slot 2 / UART0 TX
-020,Probe,Probe GND fan-out,C debug GND,Proposed slot 3
-021,Probe,Probe GP26,C debug CK,Proposed slot 3 / SWCLK
-022,Probe,Probe GP27,C debug IO,Proposed slot 3 / SWDIO
-023,Probe,Probe GP28 TX,C GP1 (p2),Proposed slot 3 / UART0 RX
-024,Probe,C GP0 (p1),Probe GP29 RX,Proposed slot 3 / UART0 TX
+009,Probe,Probe GND,Center GND,Black to common ground. Leave Zero 5 V and 3V3 open.
+010,Probe,Center GND,A debug GND,White. Shared reference for the SWD pair on slot 1.
+011,Probe,Probe GP26,A debug CK,Orange. SWCLK on slot 1.
+012,Probe,Probe GP27,A debug IO,Yellow. SWDIO on slot 1.
+013,Probe,Probe GP28 TX,A GP1 (p2),Green. Probe TX to A UART0 RX. Check this lead before enabling the bridge.
+014,Probe,A GP0 (p1),Probe GP29 RX,Blue. A UART0 TX to probe RX. Follow the GPIO numbers as B has two blue leads.
+015,Probe,Center GND,B debug GND,Black. Shared reference for the SWD pair on slot 2.
+016,Probe,Probe GP3,B debug CK,Purple. SWCLK on slot 2. Verify the two overlapping wires before driving B.
+017,Probe,Probe GP2,B debug IO,Blue. SWDIO on slot 2. Verify the two overlapping wires before driving B.
+018,Probe,Probe GP0 TX,B GP1 (p2),Green. Probe TX to B UART0 RX. Check this lead before enabling the bridge.
+019,Probe,B GP0 (p1),Probe GP1 RX,Blue. B UART0 TX to probe RX. Follow the GPIO numbers as B has two blue leads.
+020,Probe,Center GND,C debug GND,Grey. Shared reference for the SWD pair on slot 3.
+021,Probe,Probe GP6,C debug CK,Orange. SWCLK on slot 3.
+022,Probe,Probe GP7,C debug IO,Yellow. SWDIO on slot 3.
+023,Probe,Probe GP4 TX,C GP1 (p2),Green. Probe TX to C UART0 RX. Check this lead before enabling the bridge.
+024,Probe,C GP0 (p1),Probe GP5 RX,Blue. C UART0 TX to probe RX. Follow the GPIO numbers as B has two blue leads.
 025,Shared buses,A GP2 (p4),R-a33 / SDA,I2C1 open drain. Internal pull-up for trial.
 026,Shared buses,B GP2 (p4),R-c33 / SDA,I2C1 open drain. Internal pull-up for trial.
 027,Shared buses,C GP2 (p4),R-e33 / SDA,I2C1 open drain. Internal pull-up for trial.
@@ -75,8 +75,8 @@ Step,Section,From,To,Part or instruction
 074,Microphones,B GP18 (p24),Mic B SCK,Local B clocks
 075,Microphones,B GP19 (p25),Mic B WS,Local B clocks
 076,Microphones,Mic B SD,B GP21 (p27),Audio input only
-077,Amplifiers,External +5 V amp A,Amp A VIN,Use a rated branch and return if current allows. Disconnect amp and signals for reset tests.
-078,Amplifiers,Amp A GND,Common GND,Dedicated return
+077,Amplifiers,External +5 V amp A,Amp A VIN,Proposed dedicated red +5 V feed at adapter distribution. Keep amplifier current off board rails.
+078,Amplifiers,Amp A GND,Common GND,Proposed dedicated black return at adapter distribution. Keep amplifier current off board rails.
 079,Amplifiers,Amp A GAIN,Leave open,Default +9 dB on standard board
 080,Amplifiers,Amp A SD,Leave open,Use fitted bias. GP22 stays open. No reset mute.
 081,Amplifiers,A GP18 (p24) tap,Amp A BCLK,Shared with mic A
@@ -84,8 +84,8 @@ Step,Section,From,To,Part or instruction
 083,Amplifiers,A GP20 (p26),Amp A DIN,Same mono samples in both slots. Silence first.
 084,Amplifiers,Amp A +,Speaker A +,"Existing isolated pair, check polarity and rating"
 085,Amplifiers,Amp A −,Speaker A −,Existing pair. Never ground a speaker lead.
-086,Amplifiers,External +5 V amp C,Amp C VIN,Use a rated branch and return if current allows. Disconnect amp and signals for reset tests.
-087,Amplifiers,Amp C GND,Common GND,Dedicated return
+086,Amplifiers,External +5 V amp C,Amp C VIN,Proposed dedicated red +5 V feed at adapter distribution. Keep amplifier current off board rails.
+087,Amplifiers,Amp C GND,Common GND,Proposed dedicated black return at adapter distribution. Keep amplifier current off board rails.
 088,Amplifiers,Amp C GAIN,Leave open,Default +9 dB on standard board
 089,Amplifiers,Amp C SD,Leave open,Use fitted bias. GP22 stays open. No reset mute.
 090,Amplifiers,C GP18 (p24),Amp C BCLK,Local C clocks
@@ -99,13 +99,13 @@ Step,Section,From,To,Part or instruction
 098,Storage,A GP11 (p15),Reader MOSI,"SPI1, manual CS"
 099,Storage,A GP10 (p14),Reader CLK,"SPI1, manual CS"
 100,Storage,Reader MISO,A GP12 (p16),SPI1 RX
-101,Display,B 3V3 (p36) tap,OLED VCC,Check supply pin order on the front first.
-102,Display,OLED GND,B GND (p18),Verify the actual OLED header order first.
-103,Display,B GP28 (p34),OLED SDA,"I2C0, separate from shared I2C1"
-104,Display,B GP29 (p35),OLED SCL,"I2C0, separate from shared I2C1"
-105,Pixels,External +5 V LED,Strip +5 V,Use a rated branch and return if current allows. Check polarity. Start with one dim pixel.
-106,Pixels,Strip GND,Common GND,Dedicated return
-107,Pixels,B GP14 (p19),Strip DIN,Short direct 3.3 V data for this strip. Leave DOUT open.
+101,Display,B 3V3 (p36) tap,OLED VCC,Right of B. Third pad down on the left edge of the display. Verify four isolated rows before power.
+102,Display,OLED GND,B GND (p18),Black. Bottom pad of the display header to B ground.
+103,Display,B GP28 (p34),OLED SDA,Top pad of display. Local I2C0 on B.
+104,Display,B GP29 (p35),OLED SCL,Second pad down on display. Local I2C0 on B.
+105,Pixels,Center +5 V,Strip +5 V,Blue power lead as reported. Verify the +5 V marking at the strip input and start with a single dim pixel.
+106,Pixels,Strip GND,Center GND,Black return. Check strip polarity. Use a separate rated feed and return before increasing load.
+107,Pixels,B GP14 (p19),Strip DIN,White. B GP14 directly to the data input. DOUT stays open.
 108,Role jumpers,A GP26 (p31),A GND (p28) tap,ID0 low. Local jumper after loading YD image.
 109,Role jumpers,A GP27 (p32),A GND (p28) tap,ID1 low. Local jumper after loading YD image.
 110,Role jumpers,B GP26 (p31),B GND (p28) tap,ID0 low. Local jumper after loading YD image.
@@ -113,3 +113,6 @@ Step,Section,From,To,Part or instruction
 112,Role jumpers,C GP26 (p31),Leave open,ID0 high via internal pull-up. No wire.
 113,Role jumpers,C GP27 (p32),C GND (p28) tap,ID1 low. Local jumper after loading YD image.
 114,USB hosts,Red hub spare port,APC Key 25 USB,"Bus-powered red hub on C. Confirm APC model, USB current and hub budget first. No separate GPIO wires."
+115,Supply,Upper USB V,Center +5 V,Red. White power-only cable to 5 V / 1.8 A adapter. Feed only the center positive rail. Check continuity across any rail breaks.
+116,Supply,Upper USB D−,Leave open,No data on the upper inlet.
+117,Supply,Upper USB D+,Leave open,No data on the upper inlet.

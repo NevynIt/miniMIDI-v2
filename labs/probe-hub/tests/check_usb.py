@@ -43,8 +43,9 @@ with tempfile.TemporaryDirectory() as d:
     import re
 
     wiring = Path("docs/wiring.md").read_text()
-    sides = "-sides." in elf
-    wiring = wiring.split("### Original hub profile")[0 if sides else 1]
+    bench, sides = "-bench." in elf, "-sides." in elf
+    heading = "Long edges only" if bench else "Earlier sides profile" if sides else "Original hub profile"
+    wiring = wiring.split("### " + heading + "\n", 1)[1].split("\n### ", 1)[0]
     for i, label in enumerate(
         ["Debug header SWCLK", "Debug header SWDIO", "GP1 RX", "GP0 TX"]
     ):
@@ -56,14 +57,24 @@ with tempfile.TemporaryDirectory() as d:
             for cell in text.split("|")[2:5]
         ]
         assert guide == [row[i] for row in rows], (label, guide, rows)
-    assert [row[4] for row in rows] == ([255] * 3 if sides else [1, 26, 27])
-    assert [row[5] for row in rows] == [2 if "-pio1." in elf else 1, 0, 2]
+    assert [row[4] for row in rows] == ([255] * 3 if sides or bench else [1, 26, 27])
+    assert [row[5] for row in rows] == ([2, 0, 1] if bench else [2 if "-pio1." in elf else 1, 0, 2])
     signals = {n for row in rows for n in row[:5] if n != 255}
-    if sides:
+    if sides or bench:
         assert signals == set(range(8)) | {26, 27, 28, 29}
     else:
         assert len(signals) == 15
-    assert all(r[1] == r[0] + 1 for r in rows)  # probe_init sets both directions together
+    if bench:
+        import csv
+
+        assert rows[1][:2] == (3, 2)  # reversed B clock/data pair
+        with open("docs/bench-wires.csv", newline="", encoding="utf-8") as f:
+            cables = {(r["From"], r["To"]) for r in csv.DictReader(f)}
+        for label, (clk, dio, tx, rx, _, _) in zip("ABC", rows):
+            assert (f"Probe GP{clk}", f"{label} debug CK") in cables
+            assert (f"Probe GP{dio}", f"{label} debug IO") in cables
+            assert (f"Probe GP{tx} TX", f"{label} GP1 (p2)") in cables
+            assert (f"{label} GP0 (p1)", f"Probe GP{rx} RX") in cables
     assert "__wrap_dcd_event_handler" in table
 assert len(data) == n == struct.unpack_from("<H", data, 2)[0] and data[4] == 9
 eps = set()

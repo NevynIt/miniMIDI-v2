@@ -1,4 +1,5 @@
 #include "core.hpp"
+#include "pins.h"
 #include "probe.h"
 #include <fstream>
 #include <vector>
@@ -95,7 +96,16 @@ int main() {
     cmd("INFO", "OK INFO");
     cmd("STATUS", "OK STATUS slot=0");
     cmd("LOG", "OK LOG");
-#ifdef HUB_SIDES
+#ifdef HUB_BENCH
+    cmd("SELFTEST", "OK SELFTEST pins=12 queue=ok state=ok");
+    cmd("PINS 1", "OK PINS slot=1 swclk=26 swdio=27 tx=28 rx=29 run=255 run_enabled=0 uart=pio");
+    cmd("PINS 2", "OK PINS slot=2 swclk=3 swdio=2 tx=0 rx=1 run=255 run_enabled=0 uart=uart0");
+    cmd("PINS 3", "OK PINS slot=3 swclk=6 swdio=7 tx=4 rx=5 run=255 run_enabled=0 uart=uart1");
+    assert(swd_mask(pins[1]) == (BIT_PIN(3) | BIT_PIN(2)));
+    for (auto swd : pins)
+        for (auto serial : pins)
+            assert(!(swd_mask(swd) & (BIT_PIN(serial.tx) | BIT_PIN(serial.rx))));
+#elif defined(HUB_SIDES)
     cmd("SELFTEST", "OK SELFTEST pins=12 queue=ok state=ok");
     cmd("PINS 1", "OK PINS slot=1 swclk=2 swdio=3 tx=4 rx=5 run=255 run_enabled=0 uart=uart1");
     cmd("PINS 2", "OK PINS slot=2 swclk=6 swdio=7 tx=0 rx=1 run=255 run_enabled=0 uart=uart0");
