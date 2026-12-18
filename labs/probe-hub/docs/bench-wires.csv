@@ -1,12 +1,12 @@
 Step,Section,From,To,Part or instruction
-001,Supply,5 V distribution return,Common GND,Use a rated ground block. Connect all grounds before signals.
-002,Supply,A GND (p38),Common GND,Own supply return
-003,Supply,Protected +5 V branch A,A VIN (p39),VSYS. Target USB unplugged for initial tests. Keep p40 open.
-004,Supply,B GND (p38),Common GND,Own supply return
-005,Supply,Protected +5 V branch B,B VIN (p39),VSYS. Target USB unplugged for initial tests. Keep p40 open.
-006,Supply,C GND (p38),Common GND,Own supply return
-007,Supply,Protected +5 V branch C,C VIN (p39),VSYS. Target USB unplugged for initial tests. Keep p40 open.
-008,Probe,PC USB,Probe USB-C,White cable. Probe 5 V and 3V3 stay open.
+001,Supply,External supply 0 V,Common GND,5 V / 1.8 A total. Unplug both PC leads and the adapter before wiring. Join all grounds first.
+002,Supply,A GND (p38),Common GND,Common reference. A takes power from PC USB on step 054.
+003,Supply,A VIN (p39),Leave open,No external positive on A. Leave Vout p40 open too. Use the orange PC cable at step 054.
+004,Supply,B GND (p38),Common GND,Return to external supply 0 V alongside the VIN lead.
+005,Supply,External +5 V branch B,B VIN (p39),Verified regulated 5 V only. Keep p40 open. Disconnect the black hub until USB power paths are checked.
+006,Supply,C GND (p38),Common GND,Return to external supply 0 V alongside the VIN lead.
+007,Supply,External +5 V branch C,C VIN (p39),Verified regulated 5 V only. Keep p40 open. This branch does not establish USB host power.
+008,Probe,PC USB,Probe USB-C,White power and data cable. Leave probe 5 V and 3V3 pins open.
 009,Probe,Probe GND,Common GND,Use one ground fan-out for all debug grounds
 010,Probe,Probe GND fan-out,A debug GND,Proposed slot 1
 011,Probe,Probe GP2,A debug CK,Proposed slot 1 / SWCLK
@@ -52,30 +52,30 @@ Step,Section,From,To,Part or instruction
 051,Shared buses,A GP7 (p10),R-a41 / D3,Input only. A enables weak pull-down.
 052,Shared buses,B GP7 (p10),R-c41 / D3,Input only
 053,Shared buses,C GP7 (p10),R-e41 / D3,Input only
-054,USB hosts,PC USB,A native USB-C,Orange data cable. Check supply isolation first.
+054,USB hosts,PC USB,A native USB-C,Orange power and data cable. A uses this cable as its only power input.
 055,USB hosts,A GP16 (p21),Black host D+,Short matched pair. Green pad 3 as shown in close-up 4.
 056,USB hosts,A GP17 (p22),Black host D−,Green pad 2. Keep alongside D+.
 057,USB hosts,A GND (p23),Black host G,Green pad 4. Short signal return.
 058,USB hosts,Green V (pad 1),Leave open for checks,No voltage until Type-C source operation is verified.
 059,USB hosts,Verified black host port,Black hub upstream,Needs source CC and a protected switched 5 V path.
-060,USB hosts,Black hub downstream,B native USB-C,Black data cable
-061,USB hosts,C native USB-C,Red hub upstream,Data and GND via verified host arrangement. See power page.
-062,USB hosts,Red hub VBUS,Verified 5 V host supply,Check C p40 to socket VBUS unpowered first. Use one protected host supply.
-063,USB hosts,Red hub port 1,USB audio dongle,Connect the headset to the dongle
-064,USB hosts,Red hub port 2,Second Zero USB-C,"miniMIDI USB device, separate from probe"
+060,USB hosts,Black hub downstream,B native USB-C,B stays externally powered. Check VBUS sensing and power isolation in both directions before connecting.
+061,USB hosts,C native USB-C,Red hub upstream,C is host. Verify source CC and protected VBUS with no reverse current before connecting.
+062,USB hosts,Red hub VBUS,Verify host power,"Check only. Leave p40 open. Verify host supply and hub capacity for audio, the second Zero and the APC."
+063,USB hosts,Red hub port 1,USB audio dongle,Connect the headset to the USB audio dongle after host power checks.
+064,USB hosts,Red hub port 2,Second Zero USB-C,"miniMIDI USB device, separate from the probe. Connect after host power checks."
 065,Microphones,A 3V3 (p36) tap,Mic A VDD,3.3 V only
-066,Microphones,Mic A GND,Common GND,Direct
+066,Microphones,Mic A GND,A GND (p8),Local return on physical GND pin 8.
 067,Microphones,Mic A L/R,Mic A GND,Select left
 068,Microphones,A GP18 (p24),Mic A SCK,Short split also feeds amp A
 069,Microphones,A GP19 (p25),Mic A WS,Short split also feeds amp A
 070,Microphones,Mic A SD,A GP21 (p27),Audio input only
 071,Microphones,B 3V3 (p36) tap,Mic B VDD,3.3 V only
-072,Microphones,Mic B GND,Common GND,Direct
+072,Microphones,Mic B GND,B GND (p23),Local ground beside the I²S clock pins.
 073,Microphones,Mic B L/R,Mic B GND,Select left
 074,Microphones,B GP18 (p24),Mic B SCK,Local B clocks
 075,Microphones,B GP19 (p25),Mic B WS,Local B clocks
 076,Microphones,Mic B SD,B GP21 (p27),Audio input only
-077,Amplifiers,Protected +5 V amp A,Amp A VIN,Separate feed. Start silent and keep volume low.
+077,Amplifiers,External +5 V amp A,Amp A VIN,Use a rated branch and return if current allows. Disconnect amp and signals for reset tests.
 078,Amplifiers,Amp A GND,Common GND,Dedicated return
 079,Amplifiers,Amp A GAIN,Leave open,Default +9 dB on standard board
 080,Amplifiers,Amp A SD,Leave open,Use fitted bias. GP22 stays open. No reset mute.
@@ -84,7 +84,7 @@ Step,Section,From,To,Part or instruction
 083,Amplifiers,A GP20 (p26),Amp A DIN,Same mono samples in both slots. Silence first.
 084,Amplifiers,Amp A +,Speaker A +,"Existing isolated pair, check polarity and rating"
 085,Amplifiers,Amp A −,Speaker A −,Existing pair. Never ground a speaker lead.
-086,Amplifiers,Protected +5 V amp C,Amp C VIN,Separate feed. Start silent and keep volume low.
+086,Amplifiers,External +5 V amp C,Amp C VIN,Use a rated branch and return if current allows. Disconnect amp and signals for reset tests.
 087,Amplifiers,Amp C GND,Common GND,Dedicated return
 088,Amplifiers,Amp C GAIN,Leave open,Default +9 dB on standard board
 089,Amplifiers,Amp C SD,Leave open,Use fitted bias. GP22 stays open. No reset mute.
@@ -94,16 +94,16 @@ Step,Section,From,To,Part or instruction
 093,Amplifiers,Amp C +,Speaker C +,"Existing isolated pair, check polarity and rating"
 094,Amplifiers,Amp C −,Speaker C −,Existing pair. Never ground a speaker lead.
 095,Storage,A 3V3 (p36) tap,Reader 3V3,Check 3.3 V headroom for write peaks. Never apply 5 V.
-096,Storage,Reader GND,Common GND,Short return alongside SPI
+096,Storage,Reader GND,A GND (p18),Keep the return alongside the SPI bundle.
 097,Storage,A GP13 (p17),Reader CS,"SPI1, manual CS"
 098,Storage,A GP11 (p15),Reader MOSI,"SPI1, manual CS"
 099,Storage,A GP10 (p14),Reader CLK,"SPI1, manual CS"
 100,Storage,Reader MISO,A GP12 (p16),SPI1 RX
 101,Display,B 3V3 (p36) tap,OLED VCC,Check supply pin order on the front first.
-102,Display,OLED GND,Common GND,Direct
+102,Display,OLED GND,B GND (p18),Verify the actual OLED header order first.
 103,Display,B GP28 (p34),OLED SDA,"I2C0, separate from shared I2C1"
 104,Display,B GP29 (p35),OLED SCL,"I2C0, separate from shared I2C1"
-105,Pixels,Protected +5 V LED,Strip +5 V,"Confirm strip voltage, polarity and input end"
+105,Pixels,External +5 V LED,Strip +5 V,Use a rated branch and return if current allows. Check polarity. Start with one dim pixel.
 106,Pixels,Strip GND,Common GND,Dedicated return
 107,Pixels,B GP14 (p19),Strip DIN,Short direct 3.3 V data for this strip. Leave DOUT open.
 108,Role jumpers,A GP26 (p31),A GND (p28) tap,ID0 low. Local jumper after loading YD image.
@@ -112,3 +112,4 @@ Step,Section,From,To,Part or instruction
 111,Role jumpers,B GP27 (p32),Leave open,ID1 high via internal pull-up. No wire.
 112,Role jumpers,C GP26 (p31),Leave open,ID0 high via internal pull-up. No wire.
 113,Role jumpers,C GP27 (p32),C GND (p28) tap,ID1 low. Local jumper after loading YD image.
+114,USB hosts,Red hub spare port,APC Key 25 USB,"Bus-powered red hub on C. Confirm APC model, USB current and hub budget first. No separate GPIO wires."

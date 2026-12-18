@@ -2,7 +2,7 @@
 
 Use the [Zero sides build](../artifacts/zero/probe-hub-zero-sides.uf2) with its [checksum](../artifacts/zero/probe-hub-zero-sides.uf2.sha256) for the photographed miniMIDI bench. **Update the probe before connecting the new slots 2 and 3.** The commissioned [original hub](../artifacts/zero/probe-hub-zero-hub.uf2) used the short edge too. See [changeover and role checks](operations.md#long-edge-wiring-and-yd-roles).
 
-Five connections per target carry ground, SWD and UART. The Zero connects to the PC by USB. Programming and UART tests need no target USB, RUN or BOOT connection. The [compiled pin check](../tests/check_usb.py) compares both profiles with the tables below. Use `host/probe info` and `host/probe pins N` to check the running probe. Stock-board demos have no electrical debug functions.
+Five connections per target carry ground, SWD and UART. The Zero connects to the PC by USB. The probe handles programming and UART tests over its own leads. Leave RUN and BOOT open. A takes power from its PC USB cable. The [compiled pin check](../tests/check_usb.py) compares both profiles with the tables below. Use `host/probe info` and `host/probe pins N` to check the running probe. Stock-board demos have no electrical debug functions.
 
 ## Planned miniMIDI bench
 
@@ -12,7 +12,7 @@ The [signal diagram](bench.svg) labels the YDs by role. The [full build guide](b
 |---|---|---|
 | A · Main, lower left | Native USB device to PC over orange cable. PIO USB host through the green USB-C breakout to the black hub. | Microphone 1, amplifier and speaker 1, SPI microSD reader |
 | B · Upper right | Native USB device on the black hub, hosted by A | Microphone 2, OLED, addressable RGB strip |
-| C · Lower right | Native USB host for the red hub, its headset sound card and the second RP2040-Zero running miniMIDI | Amplifier and speaker 2 |
+| C · Lower right | Native USB host for the bus-powered red hub, headset sound card, second miniMIDI RP2040-Zero and APC Key 25 | Amplifier and speaker 2 |
 
 A controls B and C over I²C and supplies TDM bit clock and frame sync. Each YD has a dedicated transmit lane. Each microphone and speaker amplifier uses a local I²S connection to its assigned YD. The Zero on the white cable is the probe for all three YDs.
 
@@ -57,8 +57,8 @@ On the full-size [VCC-GND Studio YD-RP2040 pinout](https://github.com/initdc/YD-
 ```text
                YD-RP2040, front
                 USB-C at top
- GP0 TX  (1) ● ┌───────────────┐ ● (40) Vout (VBUS)  check before use
- GP1 RX  (2) ● │               │ ● (39) Vin (VSYS)   board supply
+ GP0 TX  (1) ● ┌───────────────┐ ● (40) Vout (VBUS)  open
+ GP1 RX  (2) ● │               │ ● (39) Vin (VSYS)   B/C only, A open
  GND     (3) ● │               │ ● (38) GND    supply return
                │               │
                │               │ ● (30) RUN    leave open
@@ -73,10 +73,10 @@ Cross the UART pair. The Zero's TX goes to YD GP1 (RX), and YD GP0 (TX) goes to 
 
 ### Power and commissioning
 
-The photographed **YD-RP2040 2022-V1.3** has [Vout (VBUS) on p40 and Vin (VSYS) on p39](https://www.nznelectronics.co.nz/apps/nzn/doc/rp2040-development-board-usb-c-16mb-flash-pico-compatible/46734904918112#page=1). The earlier [V1.1 schematic](https://iot-kmutnb.github.io/blogs/rpi-rp2040/images/yd_2040_v1.1_schematic.pdf) shows a diode between USB and Vout. Its routing cannot establish how the newer board is wired. Check [the actual host power path on C](bench-build.md#c-hosts-the-red-hub) before using p40. The green breakout is a separate host interface on A.
+The photographed **YD-RP2040 2022-V1.3** has [Vout (VBUS) on p40 and Vin (VSYS) on p39](https://www.nznelectronics.co.nz/apps/nzn/doc/rp2040-development-board-usb-c-16mb-flash-pico-compatible/46734904918112#page=1). The earlier [V1.1 schematic](https://iot-kmutnb.github.io/blogs/rpi-rp2040/images/yd_2040_v1.1_schematic.pdf) shows a diode between USB and Vout. Its routing cannot establish how the newer board is wired. Check [the actual host power path on C](bench-build.md#c-hosts-the-red-hub) before connecting the hub. The green breakout is a separate host interface on A.
 
-1. Connect the Zero ground, all three target grounds and their supply returns together. A common ground rail works. Use 3.3 V logic. Leave the Zero's 5 V and 3V3 pins disconnected from the targets. Leave the YD debug 3V3 pad open.
-2. For the initial SWD and UART tests, leave target USB ports unplugged. Use a suitable regulated 5 V branch to Vin (p39) and return to GND (p38) on each matching board. Leave Vout (p40) open. Never bridge p39 to p40, parallel power sources or apply 5 V to a GPIO, SWD or 3V3 pad.
+1. With power off, join adapter negative, probe GND and p38 on A, B and C first. Keep a return alongside each SWD pair and join p13 on the three YDs at row 36 beside the TDM clock. See [all ground connections on sheet 11](bench-power.pdf). Use 3.3 V logic. Leave the Zero's 5 V and 3V3 pins disconnected from the targets. Leave the YD debug 3V3 pad open.
+2. Use PC USB for the probe (white) and A (orange). Leave A Vin p39 open. B and C share the 5 V, 1.8 A adapter. Feed each at Vin p39 with its own GND p38 return. Leave the two hubs disconnected for the initial SWD and UART tests. Leave all Vout p40 pins open. Never bridge p39 to p40, parallel power sources or apply 5 V to a GPIO, SWD or 3V3 pad.
 3. Keep all four boards powered throughout use. Avoid driving an unpowered board. Before removing power, end SWD sessions, deselect and turn UARTs off. Disconnect signal leads before operating just one side.
 4. Start with `host/probe diagnostics` and `host/probe selftest`. At rest, expect `oe=00000000 pulls=00000000`. Confirm each UART pair before `host/probe uart 1 on` and repeat for each wired slot. Opening a terminal alone cannot enable a released pair.
 5. If the original target stays, keep it in slot 1. If a YD replaces it, remove the original board from that slot first. The host checks [fixed slot identities](operations.md#fixed-slot-programming) before programming. A planned replacement requires commissioning its new ID. Never connect two boards to the same signal pair.

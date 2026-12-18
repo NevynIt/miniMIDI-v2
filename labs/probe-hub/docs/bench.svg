@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1800 1340" width="1800" height="1340" role="img" aria-labelledby="title description" id="bench">
 <title id="title">miniMIDI development bench · planned signal connections</title>
-<desc id="description">The PC hosts the probe and A. The probe has a dedicated SWD and UART pair for each YD. A hosts B through its PIO USB port and the black hub. C hosts the red hub with a USB headset sound card and a separate miniMIDI Zero. All three YDs share control and audio. A owns microphone 1, amplifier 1 with speaker 1, and microSD. B owns microphone 2, the display and the LED strip. C owns amplifier 2 and speaker 2.</desc>
+<desc id="description">The PC hosts the probe and A. The probe has a dedicated SWD and UART pair for each YD. A hosts B through its PIO USB port and the black hub. C hosts the bus-powered red hub with a USB headset sound card, a separate miniMIDI Zero and an APC Key 25. All three YDs share control and audio. A owns microphone 1, amplifier 1 with speaker 1, and microSD. B owns microphone 2, the display and the LED strip. C owns amplifier 2 and speaker 2.</desc>
 <defs>
 <style>
 #bench text {font-family:"DejaVu Sans",sans-serif; fill:#152f40; font-weight:400; font-size:22px}
@@ -194,21 +194,25 @@
 <text class="small" x="52" y="718">A hosts B through the green USB-C breakout and the black hub. A’s native USB port goes to the PC.</text>
 </g>
 <g id="red-branch" data-layer="usb">
-<path d="M1247 488V555M1353 617H1378Q1394 617 1394 601V576Q1394 560 1410 560H1430M1378 617Q1394 617 1394 633V664Q1394 680 1410 680H1430" class="cable" stroke="#aa3142"/>
-<path d="M1237 548L1247 568 1257 548ZM1420 550L1440 560 1420 570ZM1420 670L1440 680 1420 690Z" fill="#aa3142"/>
+<path d="M1247 488V555M1353 617H1428M1394 617V541H1428M1394 617V693H1428" class="cable" stroke="#aa3142"/>
+<path d="M1237 548L1247 568 1257 548ZM1420 531L1440 541 1420 551ZM1420 607L1440 617 1420 627ZM1420 683L1440 693 1420 703Z" fill="#aa3142"/>
 <text class="wiretag red" x="1265" y="532">hosts</text>
 <rect x="1137" y="568" width="216" height="98" rx="11" fill="#a72e3d"/>
 <text class="mid center white" x="1245" y="609">Red USB hub</text>
 <use xlink:href="#hubports" x="1191" y="632"/>
+<text class="small center" x="1245" y="699">Bus-powered</text>
 <circle cx="1394" cy="617" r="5" fill="#aa3142"/>
-<rect class="panel" x="1440" y="511" width="310" height="98" rx="11"/>
-<use xlink:href="#headset" x="1490" y="558"/>
-<text class="mid" x="1539" y="552">USB sound card</text>
-<text class="small" x="1539" y="581">Headset audio</text>
-<rect class="panel" x="1440" y="631" width="310" height="98" rx="11"/>
-<use xlink:href="#zero" x="1460" y="642"/>
-<text class="mid" x="1539" y="672">RP2040-Zero</text>
-<text class="small" x="1539" y="701">miniMIDI device</text>
+<rect class="panel" x="1440" y="509" width="310" height="64" rx="11"/>
+<use xlink:href="#headset" transform="translate(1485 541) scale(.71)"/>
+<text class="mid" x="1530" y="549">USB sound card</text>
+<rect class="panel" x="1440" y="585" width="310" height="64" rx="11"/>
+<use xlink:href="#zero" transform="translate(1466 591) scale(.68)"/>
+<text class="mid" x="1530" y="625">miniMIDI Zero</text>
+<rect class="panel" x="1440" y="661" width="310" height="64" rx="11"/>
+<rect x="1459" y="674" width="53" height="38" rx="3" fill="#1e3341"/>
+<path d="M1465 682H1507M1465 688H1507" stroke="#76c7b9" stroke-width="4" stroke-dasharray="4 2"/>
+<path d="M1465 701H1508" stroke="#fff" stroke-width="12" stroke-dasharray="5 1"/>
+<text class="mid" x="1530" y="701">APC Key 25</text>
 </g>
 <path d="M50 759H1750" class="rail"/>
 <text class="head" x="50" y="806">Shared buses and local peripherals</text>

@@ -134,7 +134,7 @@
 <circle cx="1422" cy="377" r="8" fill="#e4c57e"/><circle cx="1422" cy="377" r="4.0" fill="#243640"/>
 <text x="1386" y="384" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p39</text>
 <text x="1456" y="385" fill="#a52a3e" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">VIN</text>
-<text x="1728" y="385" fill="#a52a3e" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">VSYS *</text>
+<text x="1728" y="385" fill="#a52a3e" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">EXT 5 V *</text>
 <rect x="935" y="397" width="291" height="31" rx="4" fill="#e3edf0" stroke="none" stroke-width="1"/>
 <circle cx="1250" cy="412" r="8" fill="#e4c57e"/><circle cx="1250" cy="412" r="4.0" fill="#243640"/>
 <text x="1286" y="419" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p3</text>
@@ -289,12 +289,12 @@
 <circle cx="1250" cy="937" r="8" fill="#e4c57e"/><circle cx="1250" cy="937" r="4.0" fill="#243640"/>
 <text x="1286" y="944" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p18</text>
 <text x="1216" y="945" fill="#3e5967" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">GND</text>
-<text x="944" y="945" fill="#3e5967" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">Ground</text>
+<text x="944" y="945" fill="#3e5967" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">OLED return</text>
 <rect x="1446" y="922" width="291" height="31" rx="4" fill="#e3edf0" stroke="none" stroke-width="1"/>
 <circle cx="1422" cy="937" r="8" fill="#e4c57e"/><circle cx="1422" cy="937" r="4.0" fill="#243640"/>
 <text x="1386" y="944" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p23</text>
 <text x="1456" y="945" fill="#3e5967" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">GND</text>
-<text x="1728" y="945" fill="#3e5967" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">Ground</text>
+<text x="1728" y="945" fill="#3e5967" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">Mic return</text>
 <rect x="935" y="957" width="291" height="31" rx="4" fill="#fbe7f0" stroke="none" stroke-width="1"/>
 <circle cx="1250" cy="972" r="8" fill="#e4c57e"/><circle cx="1250" cy="972" r="4.0" fill="#243640"/>
 <text x="1286" y="979" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p19</text>
@@ -364,7 +364,7 @@
 <circle cx="550" cy="1347" r="8" fill="#e4c57e"/><circle cx="550" cy="1347" r="4.0" fill="#243640"/>
 <text x="514" y="1354" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p18</text>
 <text x="584" y="1355" fill="#3e5967" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">GND</text>
-<text x="856" y="1355" fill="#3e5967" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">Ground</text>
+<text x="856" y="1355" fill="#3e5967" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">SD return</text>
 <rect x="63" y="1367" width="291" height="31" rx="4" fill="#fff0d9" stroke="none" stroke-width="1"/>
 <circle cx="378" cy="1382" r="8" fill="#e4c57e"/><circle cx="378" cy="1382" r="4.0" fill="#243640"/>
 <text x="414" y="1389" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p24</text>
@@ -464,7 +464,7 @@
 <circle cx="550" cy="1697" r="8" fill="#e4c57e"/><circle cx="550" cy="1697" r="4.0" fill="#243640"/>
 <text x="514" y="1704" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p8</text>
 <text x="584" y="1705" fill="#3e5967" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">GND</text>
-<text x="856" y="1705" fill="#3e5967" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">Ground</text>
+<text x="856" y="1705" fill="#3e5967" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">Mic return</text>
 <rect x="63" y="1717" width="291" height="31" rx="4" fill="#f5f8fa" stroke="none" stroke-width="1"/>
 <circle cx="378" cy="1732" r="8" fill="#e4c57e"/><circle cx="378" cy="1732" r="4.0" fill="#243640"/>
 <text x="414" y="1739" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p34</text>
@@ -489,7 +489,7 @@
 <circle cx="378" cy="1802" r="8" fill="#e4c57e"/><circle cx="378" cy="1802" r="4.0" fill="#243640"/>
 <text x="414" y="1809" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p36</text>
 <text x="344" y="1810" fill="#a52a3e" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">3V3</text>
-<text x="72" y="1810" fill="#a52a3e" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">Mic, SD, I²C</text>
+<text x="72" y="1810" fill="#a52a3e" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">Mic + SD</text>
 <rect x="574" y="1787" width="291" height="31" rx="4" fill="#dcf3ed" stroke="none" stroke-width="1"/>
 <circle cx="550" cy="1802" r="8" fill="#e4c57e"/><circle cx="550" cy="1802" r="4.0" fill="#243640"/>
 <text x="514" y="1809" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p5</text>
@@ -509,7 +509,7 @@
 <circle cx="378" cy="1872" r="8" fill="#e4c57e"/><circle cx="378" cy="1872" r="4.0" fill="#243640"/>
 <text x="414" y="1879" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p38</text>
 <text x="344" y="1880" fill="#3e5967" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">GND</text>
-<text x="72" y="1880" fill="#3e5967" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">Return</text>
+<text x="72" y="1880" fill="#3e5967" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">Common GND</text>
 <rect x="574" y="1857" width="291" height="31" rx="4" fill="#e3edf0" stroke="none" stroke-width="1"/>
 <circle cx="550" cy="1872" r="8" fill="#e4c57e"/><circle cx="550" cy="1872" r="4.0" fill="#243640"/>
 <text x="514" y="1879" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p3</text>
@@ -519,7 +519,7 @@
 <circle cx="378" cy="1907" r="8" fill="#e4c57e"/><circle cx="378" cy="1907" r="4.0" fill="#243640"/>
 <text x="414" y="1914" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p39</text>
 <text x="344" y="1915" fill="#a52a3e" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">VIN</text>
-<text x="72" y="1915" fill="#a52a3e" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">VSYS *</text>
+<text x="72" y="1915" fill="#607785" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">OPEN *</text>
 <rect x="574" y="1892" width="291" height="31" rx="4" fill="#e5f1fc" stroke="none" stroke-width="1"/>
 <circle cx="550" cy="1907" r="8" fill="#e4c57e"/><circle cx="550" cy="1907" r="4.0" fill="#243640"/>
 <text x="514" y="1914" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p2</text>
@@ -739,7 +739,7 @@
 <circle cx="1250" cy="1907" r="8" fill="#e4c57e"/><circle cx="1250" cy="1907" r="4.0" fill="#243640"/>
 <text x="1286" y="1914" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p39</text>
 <text x="1216" y="1915" fill="#a52a3e" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">VIN</text>
-<text x="944" y="1915" fill="#a52a3e" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">VSYS *</text>
+<text x="944" y="1915" fill="#a52a3e" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">EXT 5 V *</text>
 <rect x="1446" y="1892" width="291" height="31" rx="4" fill="#e5f1fc" stroke="none" stroke-width="1"/>
 <circle cx="1422" cy="1907" r="8" fill="#e4c57e"/><circle cx="1422" cy="1907" r="4.0" fill="#243640"/>
 <text x="1386" y="1914" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p2</text>
@@ -768,6 +768,6 @@
 <text x="1336" y="1308" fill="#c7e4f6" font-family="DejaVu Sans Mono,sans-serif" font-size="18" font-weight="700" text-anchor="middle">SWD</text>
 <text x="938" y="2008" fill="#486274" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="start">p21 → p40</text>
 <text x="1731" y="2008" fill="#486274" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="end">p20 → p1</text>
-<text x="44" y="2076" fill="#102f41" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start">* V1.3 labels. Leave p40 open for initial tests. Verify C’s USB power path before use. Never bridge p39 and p40.</text>
+<text x="44" y="2076" fill="#102f41" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start">* PC USB powers A and probe. B and C share 5 V / 1.8 A at VIN p39. Join all GND. Leave every Vout p40 open.</text>
 <text x="44" y="2111" fill="#486274" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start">YD jumpers to local GND (p28)    •    A  GP26 + GP27     /     B  GP26     /     C  GP27     /     both open  diagnostics only.    NC = leave open.</text>
 </svg>
