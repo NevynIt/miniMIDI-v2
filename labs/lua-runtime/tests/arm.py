@@ -1,6 +1,7 @@
 """Optional instruction-level functional test, no USB device access or cycle simulation."""
 
 from pathlib import Path
+import sys
 import struct
 import subprocess as sp
 from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_MODE_MCLASS
@@ -11,7 +12,9 @@ from unicorn.arm_const import (
     UC_ARM_REG_PSP,
 )
 
-elf = "build-pico/exercise.elf"
+tide = "--tide" in sys.argv
+folder = Path("build-tide-pico" if tide else "build-pico")
+elf = folder / "exercise.elf"
 sp.run(
     [
         "arm-none-eabi-g++",
@@ -25,9 +28,10 @@ sp.run(
         "-DMM_DSP=0",
         "-DMM_LEASE_STACK=1",
         "-DPICO_ON_DEVICE=1",
+        f"-DARM_TIDE={int(tide)}",
         "tests/arm.cpp",
-        "build-pico/libmm.a",
-        "build-pico/libupstream.a",
+        folder / "libmm.a",
+        folder / "libupstream.a",
         "-Ttests/arm.ld",
         "-Wl,--gc-sections",
         "--specs=nosys.specs",
@@ -47,7 +51,7 @@ ram = 0x20000000
 m.mem_map(rom, 2 << 20)
 m.mem_map(ram, 264 << 10)
 for name, base in [("text", rom), ("data", ram)]:
-    path = Path("build-pico/" + name + ".bin")
+    path = folder / (name + ".bin")
     sp.run(
         ["arm-none-eabi-objcopy", "-j", "." + name, "-O", "binary", elf, path],
         check=True,
@@ -70,6 +74,11 @@ finally:
         )
     )
 assert m.reg_read(UC_ARM_REG_PC) == stop and r[0] == 4
+if tide:
+    assert r[1:5] == (80, 80, 64, 8) and 0 < r[5] <= 36 * 1024 and r[6] == 0
+    assert 0 < r[7] <= 36 * 1024 and r[8:11] == (0, 0, 0)
+    print("Tide, embedded and serial, passed under Arm emulation")
+    sys.exit(0)
 assert 0 < r[1] < r[2] < r[3] and r[4:7] == (24576, 1, 0)
 assert r[7] > 0 and r[8:11] == (8, 0, 0) and 0 < r[11] < 24576
 assert r[12:16] == (1, 1, 104 * 1024, 0) and r[18] == 0 and r[19] == 2748

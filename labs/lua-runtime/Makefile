@@ -35,4 +35,15 @@ bench: native baseline
 pico:
 	bash tools/pico.sh
 clean:
-	rm -rf build build-web build-off build-san build-pico build-pico-off dist
+	rm -rf build build-web build-off build-san build-pico build-pico-off build-tide build-tide-pico build-tide-pico2 dist
+
+.PHONY: tide tide-check
+tide:
+	cmake -G Ninja -S tide -B build-tide -DCMAKE_BUILD_TYPE=Release
+	cmake --build build-tide -j $(JOBS)
+	bash tide/boards.sh
+	build-tide/render
+	python3 tide/audio.py
+tide-check: tide
+	$(PLAYWRIGHT_PYTHON) ensemble/test.py
+	$(PLAYWRIGHT_PYTHON) tide/browser.py

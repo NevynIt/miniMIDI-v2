@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tide · miniMIDI</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f3f2ea;color:#123335;font:15px/1.5 system-ui;margin:18px auto;width:95%;max-width:1180px}
+nav,.devices{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+nav strong{font-size:22px;letter-spacing:-.7px;margin-right:auto}
+nav span{font-weight:400;color:#536663}
+nav button,.devices button,.devices select{background:white;border:1px solid #12333535;color:inherit;padding:10px 14px;border-radius:12px;font:600 14px system-ui;cursor:pointer;max-width:100%}
+#plug{background:#123335;color:white}
+details{margin:12px 0}
+summary{cursor:pointer;font-weight:600}
+#info{font-size:14px;overflow-wrap:anywhere}
+#viz{display:flex;align-items:end;gap:4px;height:50px;padding:0 12px}
+#viz i{flex:1;background:#25857c;border-radius:6px 6px 0 0;transition:height .14s}
+#viz i:nth-child(2n){background:#96c54b}
+#viz i.off{background:#ced8c9;height:5px!important}
+</style>
+<nav><strong>miniMIDI <span> / Tide</span></strong><button id="plug">Connect Pico</button><button id="devices">Choose audio</button></nav>
+<div id="info" role="status">Connect serial, choose the Tide USB input and headphones, then play. A DAW can monitor the board instead.</div>
+<div class="devices" hidden id="audioPanel" style="display:none">
+<select id="input" aria-label="USB input"></select><select id="output" aria-label="Listening device"></select>
+<button id="monitor">Monitor</button></div>
+<div id="viz" aria-label="Live USB input spectrum"></div>
+<script>
+/*SCRIPT*/
+</script>
+<div id="lua"><!--PAGE--></div>
+<details><summary>Play without the browser</summary>
+Power up with serial closed. Open the Tide stereo capture input at 48 kHz in a DAW. Tide starts once, half a second after capture begins. It also transmits MIDI on both cables. Avoid routing the return to Tide. A serial connection cancels automatic playback before it starts. To replay from the native console enter <code>run /flash/show.lua</code>.</details>
+</html>
