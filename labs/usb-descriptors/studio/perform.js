@@ -127,11 +127,14 @@ $("takeLead").onclick = () => act(current?.show[0] >= 4 ? "unscript" : "lead");
 $("steps").innerHTML = "<i></i>".repeat(16);
 const names = ["USB L", "USB R", "Synth A", "Synth B", "Kit", "FX X", "FX Y", "Master"];
 const vu = (i) => '<span class="vu"><i id="vu' + i + '"></i></span>';
+// Same bit order as the audio matrix in Patchbay. Returns only feed later buses.
+const destinations = ["left", "right", "x", "y"];
 $("strips").innerHTML = names
   .map((name, i) => {
-    const sends =
-      (i < 5 ? '<button id="x' + i + '" title="Send to X">X</button>' : "") +
-      (i < 6 ? '<button id="y' + i + '" title="Send to Y">Y</button>' : "");
+    const link = (id, label, dest) => {
+      const title = name + " → " + dest;
+      return `<button id="${id}${i}" aria-label="${title}" title="${title}">${label}</button>`;
+    };
     return (
       '<div class="channel ' +
       (i === 7 ? "master" : i >= 5 ? "wet" : i >= 2 ? "synth" : "") +
@@ -149,16 +152,21 @@ $("strips").innerHTML = names
       (i === 7 ? vu(8) : "") +
       "</div>" +
       (i < 7
-        ? '<div class="pan">L<input type="range" min="0" max="127" value="64" aria-label="' +
+        ? '<div class="pan">' +
+          link("left", "L", "Master left") +
+          '<input type="range" min="0" max="127" value="64" aria-label="' +
           name +
           ' pan" id="pan' +
           i +
-          '">R</div><div class="patches">' +
-          sends +
+          '">' +
+          link("right", "R", "Master right") +
+          '</div><div class="patches">' +
+          (i < 5 ? link("x", "X", "FX X") : "") +
+          (i < 6 ? link("y", "Y", "FX Y") : "") +
           '<button class="mute" id="mute' +
           i +
           '">Mute</button></div>'
-        : '<small>STEREO</small><small id="headroom">L + R</small>') +
+        : '<small class="sides">L <span>R</span></small><small id="headroom">–</small>') +
       "</div>"
     );
   })
@@ -231,24 +239,31 @@ for (let i = 0; i < 8; i++) {
     press(mute, !pressed(mute));
     change();
   };
-  for (const id of ["x", "y"]) {
-    const button = $(id + i);
+  const links = destinations.map((id) => $(id + i));
+  for (const button of links) {
     if (!button) continue;
     button.onclick = () => {
       press(button, !pressed(button));
-      write(
-        "audio" + i,
-        () =>
-          "audio " +
-          i +
-          " " +
-          ((current.audio[i] & 3) |
-            ($("x" + i) && pressed($("x" + i)) ? 4 : 0) |
-            (pressed($("y" + i)) ? 8 : 0)),
-      );
+      write("audio" + i, () => {
+        const mask = links.reduce((m, b, bit) => (b && pressed(b) ? m | (1 << bit) : m), 0);
+        return "audio " + i + " " + mask;
+      });
     };
   }
 }
+const instruments = [2, 3, 4];
+$("stereoMix").onclick = guard(() =>
+  enqueue(async (c) => {
+    // Hold Night Ferry, then read the live sends. Keep the edits together
+    // so a queued set change cannot receive the previous set's routing.
+    if (current.show[0] === 3 && current.show[1]) await request(c, "lead");
+    const { audio } = await request(c, "status");
+    for (const i of instruments) {
+      if ((audio[i] & 3) !== 3) await request(c, "audio " + i + " " + (audio[i] | 3));
+    }
+    show(await request(c, "status"));
+  }),
+);
 for (let i = 0; i < 2; i++) {
   const mode = $("mode" + i),
     level = $("wet" + i);
@@ -378,8 +393,7 @@ function ports() {
     el.replaceChildren(new Option(empty, ""), ...choices.map((d) => new Option(d.name, d.id)));
     el.value = choices.find((d) => d.id === last)?.id || suggest?.id || "";
   };
-  const isPico = (d) =>
-    /minimidi|mM_MIDI|prism|reed|cafe:4052/i.test((d.manufacturer || "") + " " + d.name);
+  const isPico = (d) => /minimidi|mM_MIDI|prism|reed|cafe:4052/i.test((d.manufacturer || "") + " " + d.name);
   const sources = Array.from(midi.inputs.values()).filter((d) => !isPico(d) && d.state !== "disconnected");
   const outs = Array.from(midi.outputs.values()).filter((d) => isPico(d) && d.state !== "disconnected");
   list("external", sources, "On-screen keyboard");
@@ -518,6 +532,7 @@ subscribers.status.push((s) => {
     releaseKeys();
     paintKeys();
     for (let i = 0; i < 9; i++) $("vu" + i).style.clipPath = "inset(100% 0 0)";
+    $("headroom").textContent = "–";
     return;
   }
   const [set, auto, section, step, playing] = s.show;
@@ -537,7 +552,11 @@ subscribers.status.push((s) => {
     s.rack[1] +
     (s.rack[2] ? "  ·  B " + s.duet[3] + "/" + s.rack[2] : "") +
     " voices";
-  $("headroom").textContent = Math.max(s.peaks[7], s.peaks[8]) >= 32767 ? "CLIP" : "L + R";
+  const [left, right] = s.peaks.slice(7);
+  const sides = (left ? 1 : 0) | (right ? 2 : 0);
+  $("headroom").textContent =
+    Math.max(left, right) >= 32767 ? "CLIP" : ["–", "L only", "R only", "L + R"][sides];
+  $("stereoMix").disabled = instruments.every((i) => (s.audio[i] & 3) === 3);
   for (let i = 0; i < 9; i++) {
     const db = 20 * Math.log10(Math.max(1, s.peaks[i]) / 32768);
     $("vu" + i).style.clipPath = "inset(" + Math.min(100, (-db * 100) / 48) + "% 0 0)";
@@ -550,10 +569,11 @@ subscribers.status.push((s) => {
         press($("mute" + i), w & 65536);
       }
     }
-    if (i < 6 && !editing.has("audio" + i)) {
-      if (i < 5) press($("x" + i), s.audio[i] & 4);
-      press($("y" + i), s.audio[i] & 8);
-    }
+    if (i < 7 && !editing.has("audio" + i))
+      destinations.forEach((id, bit) => {
+        const button = $(id + i);
+        if (button) press(button, s.audio[i] & (1 << bit));
+      });
   }
   $("mode0").options[4].disabled = !s.images[3];
   for (let i = 0; i < 2; i++)

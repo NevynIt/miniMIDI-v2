@@ -222,18 +222,37 @@
 #home .master .vu {
   background: #091e1d;
 }
+#home .master .sides {
+  display: flex;
+  justify-content: space-between;
+  width: 58px;
+  margin: auto;
+}
+#home .mixHint {
+  font-size: 13px;
+  color: #516865;
+}
+#home #stereoMix:enabled {
+  background: var(--lime);
+}
 #home .pan {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font: 11px monospace;
+  gap: 4px;
 }
 #home .pan input {
   width: 100%;
 }
+#home .pan button {
+  flex: 0 0 24px;
+  border-radius: 7px;
+  padding: 4px 0;
+  font-size: 12px;
+}
 #home .channel .patches {
   display: flex;
   gap: 4px;
+  align-self: start;
 }
 #home .patches button,
 #home .mute {
@@ -243,12 +262,11 @@
   font-size: 13px;
   min-width: 0;
 }
-#home .patches button[aria-pressed="true"],
-#home .mute[aria-pressed="true"] {
+#home .channel button[aria-pressed="true"] {
   background: var(--ink);
   color: var(--lime);
 }
-#home .mute[aria-pressed="true"] {
+#home .channel .mute[aria-pressed="true"] {
   background: #ffbf91;
   color: var(--ink);
 }
@@ -359,6 +377,17 @@
     width: 100%;
   }
 }
+@media (max-width: 650px), (min-width: 901px) and (max-width: 1160px) {
+  #home .pan {
+    flex-wrap: wrap;
+  }
+  #home .pan input {
+    order: -1;
+  }
+  #home .pan button {
+    flex: 1;
+  }
+}
 @media (max-width: 560px) {
   #home section {
     padding: 14px 10px;
@@ -375,6 +404,7 @@
   }
   #home .channel {
     padding: 7px 4px;
+    grid-template-rows: auto auto auto 1fr;
   }
   #home .channel .label {
     font-size: 12px;

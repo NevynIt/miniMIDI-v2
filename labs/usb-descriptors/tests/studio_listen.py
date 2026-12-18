@@ -1,5 +1,7 @@
 """Measure both playback devices in Chromium from a local START.HTM, no board required."""
 
+import cmath
+import math
 import os
 import subprocess as sp
 import sys
@@ -56,21 +58,15 @@ set-default-source line
             time.sleep(0.02)
         assert sp.check_output(["pactl", "get-default-sink"], env=env).strip() == b"pc"
         assert sp.check_output(["pactl", "get-default-source"], env=env).strip() == b"line"
-        # The local recording is optional. A continuous stereo tone works from a clean checkout.
-        recording = Path("build/set-5.raw")
-        if recording.exists():
-            audio = recording.read_bytes()
-        else:
-            import math
-
-            audio = array(
-                "h",
-                (
-                    int(8000 * math.sin(math.tau * 440 * i / 48000))
-                    for i in range(48000)
-                    for _ in range(2)
-                ),
-            ).tobytes()
+        # A different pitch on each wire catches dropped, swapped and summed channels.
+        audio = array(
+            "h",
+            (
+                int(8000 * math.sin(math.tau * hz * i / 48000))
+                for i in range(48000)
+                for hz in (440, 880)
+            ),
+        ).tobytes()
         tape = root / "music.raw"
         tape.write_bytes(audio * (1 + 30 * 192000 // len(audio)))
         start(
@@ -124,6 +120,18 @@ set-default-source line
             values = peaks()
             print(page.inner_text("#audible"), values)
             assert values[want] > 150 and values["pc" if want == "hdmi" else "hdmi"] == 0, values
+            samples = array("h", outputs[want].read_bytes()[-48000:])
+            for side in (0, 1):
+                levels = [
+                    abs(
+                        sum(
+                            x * cmath.exp(-1j * math.tau * hz * i / 48000)
+                            for i, x in enumerate(samples[side::2])
+                        )
+                    )
+                    for hz in (440, 880)
+                ]
+                assert levels[side] > 10 * levels[1 - side], (want, side, levels)
 
         page.click("#listen")
         page.wait_for_selector("#speaker:visible")
@@ -221,6 +229,20 @@ set-default-source line
         page.select_option("#speaker", "default")
         page.wait_for_function("selectedInput && document.getElementById('signal').value>0.005")
         check_sink("pc")
+        assert page.locator("#signalR").evaluate("meter => meter.value") > 0.005
+        # A missing right channel on the board must remain visible as such.
+        for left, right in [(100, 0), (0, 100), (100, 100)]:
+            sp.run(
+                ["pactl", "set-source-volume", "line", f"{left}%", f"{right}%"],
+                check=True,
+                env=env,
+            )
+            page.wait_for_function(
+                """([l,r]) => (document.getElementById('signal').value > 0.05) === l &&
+                    (document.getElementById('signalR').value > 0.05) === r""",
+                arg=[bool(left), bool(right)],
+            )
+        print("Input meters · left only, right only, stereo")
         page.click("#listen")
 
         # Denied permission must be distinguishable from missing speakers.
@@ -273,12 +295,13 @@ set-default-source line
         page.select_option("#speaker", label="Speakers_Realtek")
         page.wait_for_timeout(420)
         assert peaks() == {"hdmi": 0, "pc": 0}
+        offset = outputs["pc"].stat().st_size
         page.click("#testSpeaker")
-        page.wait_for_timeout(300)
-        test = peaks()
-        print("Test speakers", test)
-        assert test["pc"] > 100 and test["hdmi"] == 0
-        page.wait_for_timeout(800)
+        page.wait_for_timeout(1200)
+        chime = array("h", outputs["pc"].read_bytes()[offset:])
+        pulses = [[i for i, x in enumerate(chime[side::2]) if abs(x) > 100] for side in (0, 1)]
+        assert all(pulses) and pulses[0][-1] < pulses[1][0], "Expected left, then right"
+        print("Speaker test · left then right")
         assert peaks() == {"hdmi": 0, "pc": 0}
         page.set_viewport_size({"width": 350, "height": 810})
         assert page.evaluate("document.documentElement.scrollWidth") == 350

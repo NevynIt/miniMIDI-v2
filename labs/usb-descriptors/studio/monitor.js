@@ -1,4 +1,4 @@
-// The input meter measures USB capture. Only the test chime and that
+// The input meters measure USB capture. Only the test chime and that
 // capture reach the selected speakers, through the same volume control.
 let devices, route, chosenSpeaker;
 const input = $("capture"),
@@ -6,6 +6,7 @@ const input = $("capture"),
   test = $("testSpeaker");
 const volume = $("monitorVolume"),
   hint = $("monitorHint");
+const inputMeters = [$("signal"), $("signalR")];
 const isPico = (d) => /mini[\s_-]*midi|cafe:4052/i.test(d.label);
 const sameDevice = (a, b) => a.groupId && a.groupId === b.groupId;
 const stopTracks = (s) => s?.getTracks().forEach((t) => t.stop());
@@ -14,7 +15,7 @@ function closeRoute() {
   const old = route;
   route = null;
   test.disabled = true;
-  $("signal").value = 0;
+  for (const meter of inputMeters) meter.value = 0;
   $("audible").textContent = "Off";
   if (!old) return;
   clearInterval(old.timer);
@@ -199,17 +200,33 @@ async function monitor() {
     const dest = devices.outputs.find((d) => d.deviceId === out);
     if (track && dest && sameDevice(track.getSettings(), dest))
       throw Error("The input and output are the same device. Choose separate speakers.");
-    const meter = ctx.createAnalyser();
-    ctx.createMediaStreamSource(stream).connect(meter).connect(r.gain);
-    const data = new Float32Array(meter.fftSize);
-    hint.textContent = "Silent? Test speakers, then change Play through. Keep the output off the Pico.";
+    const source = ctx.createMediaStreamSource(stream);
+    source.connect(r.gain);
+    // Sample the channels separately, off the playback path. A single
+    // analyser downmixes its waveform, hiding a missing or inverted side.
+    const split = source.connect(ctx.createChannelSplitter(2));
+    const analysers = inputMeters.map((_, side) => split.connect(ctx.createAnalyser(), side));
+    const data = new Float32Array(analysers[0].fftSize);
+    const mono = track.getSettings().channelCount === 1;
+    hint.textContent = mono
+      ? "Mono input. Choose a stereo line input in Windows, then click Rescan."
+      : "Compare these meters with Master. Test speakers plays left, then right.";
     r.timer = setInterval(() => {
-      meter.getFloatTimeDomainData(data);
-      let peak = 0;
-      for (const x of data) peak = Math.max(peak, Math.abs(x));
-      $("signal").value = Math.sqrt(peak);
-      $("audible").textContent =
-        peak > 0.00025 ? (id === "default" ? "Input signal" : "Pico signal") : "Listening";
+      let active = false;
+      for (const [side, analyser] of analysers.entries()) {
+        analyser.getFloatTimeDomainData(data);
+        let peak = 0;
+        for (const x of data) peak = Math.max(peak, Math.abs(x));
+        inputMeters[side].value = Math.sqrt(peak);
+        if (peak > 0.00025) active = true;
+      }
+      $("audible").textContent = mono
+        ? "Mono input"
+        : active
+          ? id === "default"
+            ? "Input signal"
+            : "Pico signal"
+          : "Listening";
     }, 130);
   } catch (e) {
     if (route !== r) return;
@@ -240,22 +257,22 @@ test.onclick = async () => {
     await r.ctx.resume();
     if (route !== r) return;
     const t = r.ctx.currentTime;
-    for (const [offset, hz] of [
-      [0, 523.25],
-      [0.22, 783.99],
-    ]) {
+    const stereo = r.ctx.createChannelMerger(2);
+    stereo.connect(r.gain);
+    for (const [side, hz] of [523.25, 783.99].entries()) {
       const osc = r.ctx.createOscillator(),
         envelope = r.ctx.createGain();
-      const start = t + offset;
+      const start = t + side * 0.45;
       osc.frequency.value = hz;
       envelope.gain.setValueAtTime(0, start);
       envelope.gain.linearRampToValueAtTime(0.12, start + 0.015);
       envelope.gain.exponentialRampToValueAtTime(0.0001, start + 0.31);
-      osc.connect(envelope).connect(r.gain);
+      osc.connect(envelope).connect(stereo, 0, side);
+      if (side === 1) osc.onended = () => stereo.disconnect();
       osc.start(start);
       osc.stop(start + 0.32);
     }
-    hint.textContent = "Two soft notes. If silent, choose another output or check the PC volume mixer.";
+    hint.textContent = "Low note on the left, then high on the right. Missing one? Check your PC balance.";
   } catch (e) {
     if (route === r) hint.textContent = e.message;
   }

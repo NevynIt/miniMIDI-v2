@@ -2,9 +2,9 @@
 
 **[miniMIDI Studio](STUDIO.md)** · **[Pico RP2040 UF2](artifacts/miniMIDI-studio-pico.uf2)** · **[Pico 2 RP2350 UF2](artifacts/miniMIDI-studio-pico2.uf2)** · [Listen to all six sets with live CPU traces](artifacts/Studio.html) · [Measurements](artifacts/studio-results.json)
 
-Hold **BOOTSEL** as you plug in a stock Pico with a USB data cable. Release it and copy the matching UF2 to the boot drive. Open **STUDIO → START.HTM** in desktop Chrome or Edge. **Connect Pico → miniMIDI Studio → Listen**. Choose your PC speakers under **Play through**, click **Test speakers** for two notes, then launch **Afterglow**. The pink cover starts a band on the board. Edit the score, synth, effects, routes and Lua while sharing a single connection.
+Hold **BOOTSEL** as you plug in a stock Pico with a USB data cable. Release it and copy the matching UF2 to the boot drive. Open **STUDIO → START.HTM** in desktop Chrome or Edge. **Connect Pico → miniMIDI Studio → Listen**. Choose your PC speakers under **Play through**, click **Test speakers** for a low note on the left and a higher one on the right, then launch **Afterglow**. The pink cover starts a band on the board. Edit the score, synth, effects, routes and Lua while sharing a single connection.
 
-Studio uses 954,836 bytes of flash on Pico and 941,520 bytes on Pico 2. Both images were build-checked. The earlier Pico firmware was bench-tested and the updated monitor was tested with virtual audio devices. The earlier demos below remain available.
+Studio uses 957,908 bytes of flash on Pico and 944,592 bytes on Pico 2. Both images were build-checked. The earlier Pico firmware was bench-tested and the updated monitor was tested with virtual audio devices. The earlier demos below remain available.
 
 **[Ensemble](ENSEMBLE.md)** · **[Pico RP2040](artifacts/miniMIDI-ensemble-pico.uf2)** · **[Pico 2 RP2350](artifacts/miniMIDI-ensemble-pico2.uf2)** · [First Light · audio and CPU tour](artifacts/First-Light.html) · [MP3](artifacts/first-light.mp3) · [CPU measurements](artifacts/ensemble-results.json)
 

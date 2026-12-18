@@ -2,9 +2,19 @@
 
 [Flash Pico](artifacts/miniMIDI-studio-pico.uf2) · [Flash Pico 2](artifacts/miniMIDI-studio-pico2.uf2) · [Listen to the board and watch its CPU](artifacts/Studio.html) · [Open the Afterglow project](studio/AFTER.MMS)
 
-Hold **BOOTSEL** while plugging in a Pico with a USB data cable. Release, copy the right UF2 to the boot drive and wait for **STUDIO**. Open **START.HTM** in desktop Chrome or Edge. Close other serial clients. Choose **Connect Pico → miniMIDI Studio → Listen**. Allow microphone access for USB capture. Set **From Pico** to the miniMIDI line input and **Play through** to your PC speakers or headphones. Click **Test speakers** for two soft notes, then press the pink **Afterglow** cover.
+Hold **BOOTSEL** while plugging in a Pico with a USB data cable. Release, copy the right UF2 to the boot drive and wait for **STUDIO**. Open **START.HTM** in desktop Chrome or Edge. Close other serial clients. Choose **Connect Pico → miniMIDI Studio → Listen**. Allow microphone access for USB capture. Set **From Pico** to the miniMIDI line input and **Play through** to your PC speakers or headphones. Click **Test speakers** for a low note on the left and a higher one on the right, then press the pink **Afterglow** cover.
 
-**Pico signal** measures the incoming sound. If it moves but you hear nothing, check **Monitor volume** and try another output. **System default** follows normal browser playback. Use it only when the PC default is separate from the Pico. If the chime is silent too, check the browser tab and the Windows volume mixer. Changing the connected devices stops monitoring. Press **Listen** again after reconnecting.
+**One side missing?** Follow the signal from the Pico to your speakers.
+
+| Check | What to try |
+| --- | --- |
+| Master shows **L only** or **R only** | In Perform, click **Stereo mix** to connect both synths and the kit to both sides. This keeps pan, levels, mutes, effects and USB routing. The **L** and **R** buttons change individual connections. Pan can only balance connected sides. |
+| Master shows both sides but the input meters disagree | Check the selected line input. If Studio reports **Mono input**, choose a stereo recording device in Windows and click **Rescan**. |
+| Both input meters move but one speaker stays quiet | Try **Test speakers**. The chime goes straight to the selected PC output. Check **Play through** and the PC balance. |
+
+On **Night Ferry**, moving a mixer control holds the current scene. In bars 5 and 6, the right channel comes from **Synth A → X** and **Synth B → Y**. Turn those sends back on to restore the scene’s right side. The individual strip meters are before routing and pan. The two Master meters show the actual output.
+
+If the input meters move but you hear nothing, check **Monitor volume** and try another output. **System default** follows normal browser playback. Use it only when the PC default is separate from the Pico. If the chime is silent too, check the browser tab and the Windows volume mixer. Changing the connected devices stops monitoring. Press **Listen** again after reconnecting.
 
 **Empty menus** · Click **Rescan** after granting microphone access. If the browser hides device names, set the Windows input to miniMIDI and the output to your speakers. Choose **System input** and **System default** in Studio. This opens whichever input the computer uses, so check the Windows selection first.
 
@@ -83,4 +93,4 @@ Studio brings the four performances together with bounded Pico versions of the e
 
 **Original bench coverage** · RP2040 flash 947,668 bytes. The USB drive matched all 3,840 sectors. Both MIDI cables, project recall, six voices, effect returns and autonomous boot after a watchdog reset passed on hardware. Browser tests used the offline pages, a physical serial bridge and real USB audio with substitute permission dialogs and a simulated external controller. The physical APC, browser pickers and a cold power cycle remain manual checks. The original Pico 2 image was build-checked only.
 
-**Listen update** · The new embedded page brings flash usage to 954,836 bytes on Pico and 941,520 bytes on Pico 2. The two rebuilt images contain identical virtual drives. The monitor passed an offline Chromium test using a Pico recording and isolated virtual speakers. The updated images still need a Windows hardware check.
+**Listen update** · The new embedded page brings flash usage to 957,908 bytes on Pico and 944,592 bytes on Pico 2. The two rebuilt images contain identical virtual drives. The Fixed16 host test reproduces the left-only edit and restores both channels. Offline Chromium tests measured separate pitches on the left and right at two virtual outputs. The updated images still need a Windows hardware check.

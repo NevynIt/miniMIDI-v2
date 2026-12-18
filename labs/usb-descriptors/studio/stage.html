@@ -157,6 +157,9 @@
         width: 100%;
         accent-color: #12786d;
       }
+      #monitor .chip meter {
+        width: 52px;
+      }
       #deck #testSpeaker {
         background: #123335;
         color: white;
@@ -205,7 +208,11 @@
           /></label>
         </div>
         <div class="row">
-          <small class="chip">Input <meter id="signal" max="1"></meter><span id="audible"></span></small>
+          <small class="chip">
+            L <meter id="signal" aria-label="Input left" max="1"></meter> R
+            <meter id="signalR" aria-label="Input right" max="1"></meter>
+            <span id="audible"></span>
+          </small>
           <span id="monitorHint" role="status"></span>
           <button id="rescan">Rescan</button>
         </div>
