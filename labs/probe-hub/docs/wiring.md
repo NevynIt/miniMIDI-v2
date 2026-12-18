@@ -34,7 +34,7 @@ Hold the [Zero](https://www.waveshare.com/w/upload/1/1f/900px-RP2040-Zero-detail
 | RUN, physical pin 30 | Leave open | Leave open | Leave open |
 | Serial peripheral on Zero | PIO1 | UART0 | UART1 |
 
-All three green wires go to the corresponding YD RX. B has two blue wires. Zero GP1 receives B’s UART and GP2 carries SWDIO. The bench firmware sets both SWD directions using an explicit mask. Starting at GP3 and taking the next pin would include C’s TX on GP4.
+The three green **probe** wires go to the corresponding YD RX. Of B’s two blue probe wires, Zero GP1 receives UART and Zero GP2 carries SWDIO. Each YD also has a [separate I²C pair](bench-build.md#a-three-way-connection-per-breadboard-row) on blue GP2 and green GP3. The bench firmware sets both SWD directions using an explicit mask. Starting at GP3 and taking the next pin would include C’s TX on GP4.
 
 The two low-facing YD headers read **GND, CK, IO, 3V3** from left to right. The upper-right B header reads **3V3, IO, CK, GND**. A and C’s ground colors and CK/IO order follow the visible plug order. Verify against the header labels before first use. Check continuity along the center GND rail with power removed. Keep all debug 3V3 pins open.
 

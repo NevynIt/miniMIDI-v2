@@ -19,9 +19,9 @@ Orient the bench with the probe’s white PC cable at upper left. The [installed
 
 Open the [interactive map](bench-map.html) in a browser. Scroll over a pin to zoom around it and drag to pan. Change filters or search to compare wires in the same area. **Fit** frames the current selection and resumes automatic framing when you pick a wire. The team copy works offline and contains no bench photographs.
 
-The map and print sheets simplify the cable paths so you can trace each pair. In the **Probe** view, follow green from the Zero to GP1 on each YD and blue from GP0 back to the Zero. On B, the second blue lead runs from Zero GP2 to SWDIO.
+The map and print sheets simplify the cable paths so you can trace each pair. In the **Probe** view, follow green from the Zero to GP1 on each YD and blue from GP0 back to the Zero. The other blue probe lead for B runs from Zero GP2 to SWDIO. The blue I²C lead on each **YD** runs from GP2 to SDA.
 
-Open the [full drawing](bench-physical.svg) and zoom in. Each route has a title with its [checklist number](bench-wires.csv) and endpoints. Rings mark contacts. Crossings stay separate. Slashed circles mark open pins. Use the printed pin or a free hole on its connected strip. Check the right board’s rows 33–41 before using them. The OLED sits to the right of B. Read its left edge downward as SDA, SCL, VCC, GND. Put each pad in a separate row. On the strip, blue is +5 V, white is DIN and black is GND. The drawing follows the installed probe and strip colors. Other signal colors show function. Rail tap heights are schematic.
+Open the [full drawing](bench-physical.svg) and zoom in. Each route has a title with its [checklist number](bench-wires.csv) and endpoints. Rings mark contacts. Crossings stay separate. Slashed circles mark open pins. Use the printed pin or a free hole on its connected strip. Check the right board’s rows 33–41 before using them. The OLED sits to the right of B. Read its left edge downward as SDA, SCL, VCC, GND. Put each pad in a separate row. On the strip, blue is +5 V, white is DIN and black is GND. The drawing shows the fitted probe, strip and shared I²C colors and the planned [local audio colors](#microphones-and-speakers). Rail tap heights are schematic.
 
 The drawing shows the internal pull-up trial. Leave **028 and 032** out and keep b33 and b34 empty. Never replace a resistor with a wire. The USB paths in dashes show a later test. For initial SWD and UART checks, use the white probe and orange A USB leads to the PC, the 5 V adapter for B and C, and common ground. Leave the amplifiers disconnected during reset tests.
 
@@ -90,7 +90,7 @@ The shared **probe-hub-yd** image reads the jumpers and answers a UART query. It
 | 010, 015, 020 | Center GND to debug GND on A (white), B (black) and C (grey). Keep each return near its SWD pair. |
 | 036–038 | A, B and C GND p13 to R-a36, c36 and e36 respectively. Keep the return next to the TDM clock. |
 | 057 | Lower host breakout G to A GND p23. USB cables include ground. |
-| 066, 067, 072, 073 | Mic A GND to A p8, mic B GND to B p23. Connect L/R to its own microphone’s GND. |
+| 066, 067, 072, 073 | Mic A GND to A p8, mic B GND to B p23. A grey jumper joins each mic’s L/R pad to its own GND. |
 | 096, 102 | Reader GND to A p18, OLED GND to B p18. |
 | 078, 087, 106 | Strip black to center GND. Give each amp its own adapter return when fitted. Keep speaker terminals isolated. |
 | 108–110, 113 | Local p28 to the [low ID inputs](#one-image-three-hardware-roles) only after loading compatible firmware. |
@@ -154,8 +154,8 @@ Use the clear right-hand board, in the five holes **a–e to the left of its cen
 
 | Row · net | A to hole a | B to hole c | C to hole e | Extra connection or driver |
 |---|---|---|---|---|
-| 33 · SDA | GP2 p4 | GP2 p4 | GP2 p4 | Optional 4.7 kΩ b33 to A 3V3 |
-| 34 · SCL | GP3 p5 | GP3 p5 | GP3 p5 | Optional 4.7 kΩ b34 to A 3V3 |
+| 33 · SDA · blue | GP2 p4 | GP2 p4 | GP2 p4 | Optional 4.7 kΩ b33 to A 3V3 |
+| 34 · SCL · green | GP3 p5 | GP3 p5 | GP3 p5 | Optional 4.7 kΩ b34 to A 3V3 |
 | 35 · BCLK | GP8 p11 | GP8 p11 | GP8 p11 | A drives directly |
 | 36 · GND | GND p13 | GND p13 | GND p13 | Short signal return |
 | 37 · FS | GP9 p12 | GP9 p12 | GP9 p12 | A drives directly |
@@ -176,6 +176,8 @@ The four consecutive data GPIOs on each YD let one PIO state machine sample all 
 
 **Three local I²S links.** A generates one pair of clocks for its microphone and amplifier. B generates another pair for its microphone, C another pair for its amplifier. Keep all three pairs separate from each other and from rows 35 and 37. The local format is Philips I²S at 48 kHz, two 32-bit slots, 3.072 MHz bit clock, MSB one clock after WS changes.
 
+**White carries the left/right clock.** It connects GP19 to WS on the mic and LRC on the amp. The mic’s separate L/R pad selects its channel. Use grey to tie that pad to its own GND. On A, share the orange and white clocks between the two modules and keep the two yellow data wires separate.
+
 ### Round microphones
 
 Use left mic A below the probe and right mic B below the black-cabled YD. Both use the left slot on their own links. Keep the acoustic ports clear. Identify pins by silk before connecting.
@@ -183,10 +185,11 @@ Use left mic A below the probe and right mic B below the black-cabled YD. Both u
 | Mic pad | Left mic → A | Right mic → B |
 |---|---|---|
 | VDD | A 3V3 p36 | B 3V3 p36 |
-| GND and L/R | GND to A p8, L/R to mic GND | GND to B p23, L/R to mic GND |
-| SCK | A GP18 p24, also amp A BCLK | B GP18 p24 |
-| WS | A GP19 p25, also amp A LRC | B GP19 p25 |
-| SD, mic data out | A GP21 p27 input | B GP21 p27 input |
+| GND | A GND p8 | B GND p23 |
+| L/R · grey | Mic A GND | Mic B GND |
+| SCK · orange | A GP18 p24, also amp A BCLK | B GP18 p24 |
+| WS · white | A GP19 p25, also amp A LRC | B GP19 p25 |
+| SD · yellow | A GP21 p27 input | B GP21 p27 input |
 
 Both I²S microphones have the expected labels. Their hidden faces prevent checking the bias resistor and capacitor. The [INMP441 data sheet](https://product.tdk.com/system/files/dam/doc/product/sw_piezo/mic/mems-mic/data_sheet/inmp441.pdf#page=8) specifies 100 nF supply bypass and a 100 kΩ pull-down on SD when the mic releases the data pin. Use the module parts if present. A weak input pull-down in firmware can help for initial capture. Read the left slot only.
 
@@ -197,9 +200,9 @@ Keep the mic on local 3.072 MHz clocks with 64 clocks per frame. The proposed 12
 | Amp terminal | Left amp · A | Right amp · C |
 |---|---|---|
 | VIN and GND | Protected 5 V and return | Protected 5 V and return |
-| BCLK | A GP18 p24 | C GP18 p24 |
-| LRC / LRCLK | A GP19 p25 | C GP19 p25 |
-| DIN | A GP20 p26 | C GP20 p26 |
+| BCLK · orange | A GP18 p24 | C GP18 p24 |
+| LRC / LRCLK · white | A GP19 p25 | C GP19 p25 |
+| DIN · yellow | A GP20 p26 | C GP20 p26 |
 | SD / MODE | Leave open. A GP22 p29 stays free. | Leave open. C GP22 p29 stays free. |
 | GAIN | Leave open | Leave open |
 | + and − screw terminals | Left speaker + and − | Right speaker + and − |

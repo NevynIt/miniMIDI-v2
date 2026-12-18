@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="2130" viewBox="0 0 1800 2130" role="img" aria-labelledby="name detail"><title id="name">miniMIDI bench pin guide</title><desc id="detail">Component side with a white USB cable at top left. The probe and B face up. A and C face down. Current probe harness and planned peripheral connections. See the wire list for inline components and power checks.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="2130" viewBox="0 0 1800 2130" role="img" aria-labelledby="name detail"><title id="name">miniMIDI bench pin guide</title><desc id="detail">Component side with a white USB cable at top left. The probe and B face up. A and C face down. Colored pins show the current probe and shared I²C wiring and planned audio leads. Use a grey jumper from L/R to GND on each mic. See the wire list for inline components and power checks.</desc>
 <rect x="0" y="0" width="1800" height="2130" rx="0" fill="#f4f8f9" stroke="none" stroke-width="1"/>
 <text x="42" y="59" fill="#102f41" font-family="DejaVu Sans,sans-serif" font-size="43" font-weight="700" text-anchor="start">miniMIDI  /  Bench pin guide</text>
 <text x="1758" y="51" fill="#486274" font-family="DejaVu Sans Mono,sans-serif" font-size="21" font-weight="700" text-anchor="end">YD V1.3   •   BENCH PROFILE   /   TOP VIEW</text>
-<text x="44" y="100" fill="#486274" font-family="DejaVu Sans,sans-serif" font-size="24" font-weight="400" text-anchor="start">White cable at top left. Read each header from top to bottom here. GP is a GPIO label. p is a YD-RP2040 header position.</text>
+<text x="44" y="100" fill="#486274" font-family="DejaVu Sans,sans-serif" font-size="24" font-weight="400" text-anchor="start">GP is the GPIO number and p is the header position. Use white for WS / LRC and grey for each mic’s L/R to GND jumper.</text>
 <rect x="44" y="123" width="180" height="40" rx="6" fill="#e5f1fc" stroke="none" stroke-width="1"/>
 <rect x="44" y="123" width="7" height="40" rx="3" fill="#195da0" stroke="none" stroke-width="1"/>
 <text x="138" y="151" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="middle">Probe</text>
@@ -158,20 +158,20 @@
 <text x="1456" y="420" fill="#3e5967" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">GND</text>
 <text x="1728" y="420" fill="#3e5967" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">Return</text>
 <rect x="935" y="432" width="291" height="31" rx="4" fill="#dcf3ed" stroke="none" stroke-width="1"/>
-<circle cx="1250" cy="447" r="8" fill="#e4c57e"/><circle cx="1250" cy="447" r="4.0" fill="#243640"/>
+<circle cx="1250" cy="447" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#194ab5"><title>SDA · blue</title></circle>
 <text x="1286" y="454" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p4</text>
 <text x="1216" y="455" fill="#006e65" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">GP2</text>
-<text x="944" y="455" fill="#006e65" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">Bus SDA</text>
+<text x="944" y="455" fill="#006e65" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">SDA · blue</text>
 <rect x="1446" y="432" width="291" height="31" rx="4" fill="#f5f8fa" stroke="none" stroke-width="1"/>
 <circle cx="1422" cy="447" r="8" fill="#e4c57e"/><circle cx="1422" cy="447" r="4.0" fill="#243640"/>
 <text x="1386" y="454" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p37</text>
 <text x="1456" y="455" fill="#607785" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP23</text>
 <text x="1728" y="455" fill="#607785" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="end">Onboard RGB</text>
 <rect x="935" y="467" width="291" height="31" rx="4" fill="#dcf3ed" stroke="none" stroke-width="1"/>
-<circle cx="1250" cy="482" r="8" fill="#e4c57e"/><circle cx="1250" cy="482" r="4.0" fill="#243640"/>
+<circle cx="1250" cy="482" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#00876e"><title>SCL · green</title></circle>
 <text x="1286" y="489" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p5</text>
 <text x="1216" y="490" fill="#006e65" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">GP3</text>
-<text x="944" y="490" fill="#006e65" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">Bus SCL</text>
+<text x="944" y="490" fill="#006e65" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">SCL · green</text>
 <rect x="1446" y="467" width="291" height="31" rx="4" fill="#fce5e7" stroke="none" stroke-width="1"/>
 <circle cx="1422" cy="482" r="8" fill="#e4c57e"/><circle cx="1422" cy="482" r="4.0" fill="#243640"/>
 <text x="1386" y="489" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p36</text>
@@ -263,10 +263,10 @@
 <text x="1216" y="805" fill="#607785" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">GP10</text>
 <text x="944" y="805" fill="#607785" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start">SD CLK · NC</text>
 <rect x="1446" y="782" width="291" height="31" rx="4" fill="#fff0d9" stroke="none" stroke-width="1"/>
-<circle cx="1422" cy="797" r="8" fill="#e4c57e"/><circle cx="1422" cy="797" r="4.0" fill="#243640"/>
+<circle cx="1422" cy="797" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#ffd522"><title>Mic SD · yellow</title></circle>
 <text x="1386" y="804" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p27</text>
 <text x="1456" y="805" fill="#92400b" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP21</text>
-<text x="1728" y="805" fill="#92400b" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">Mic data</text>
+<text x="1728" y="805" fill="#92400b" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">Mic SD · yellow</text>
 <rect x="935" y="817" width="291" height="31" rx="4" fill="#f5f8fa" stroke="none" stroke-width="1"/>
 <circle cx="1250" cy="832" r="8" fill="#e4c57e"/><circle cx="1250" cy="832" r="4.0" fill="#243640"/>
 <text x="1286" y="839" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p15</text>
@@ -283,20 +283,20 @@
 <text x="1216" y="875" fill="#607785" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">GP12</text>
 <text x="944" y="875" fill="#607785" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start">SD MISO · NC</text>
 <rect x="1446" y="852" width="291" height="31" rx="4" fill="#fff0d9" stroke="none" stroke-width="1"/>
-<circle cx="1422" cy="867" r="8" fill="#e4c57e"/><circle cx="1422" cy="867" r="4.0" fill="#243640"/>
+<circle cx="1422" cy="867" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#ffffff"><title>WS · white</title></circle>
 <text x="1386" y="874" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p25</text>
 <text x="1456" y="875" fill="#92400b" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP19</text>
-<text x="1728" y="875" fill="#92400b" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">I²S WS</text>
+<text x="1728" y="875" fill="#92400b" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">WS · white</text>
 <rect x="935" y="887" width="291" height="31" rx="4" fill="#f5f8fa" stroke="none" stroke-width="1"/>
 <circle cx="1250" cy="902" r="8" fill="#e4c57e"/><circle cx="1250" cy="902" r="4.0" fill="#243640"/>
 <text x="1286" y="909" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p17</text>
 <text x="1216" y="910" fill="#607785" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">GP13</text>
 <text x="944" y="910" fill="#607785" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start">SD CS · NC</text>
 <rect x="1446" y="887" width="291" height="31" rx="4" fill="#fff0d9" stroke="none" stroke-width="1"/>
-<circle cx="1422" cy="902" r="8" fill="#e4c57e"/><circle cx="1422" cy="902" r="4.0" fill="#243640"/>
+<circle cx="1422" cy="902" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#e37512"><title>SCK · orange</title></circle>
 <text x="1386" y="909" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p24</text>
 <text x="1456" y="910" fill="#92400b" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP18</text>
-<text x="1728" y="910" fill="#92400b" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">I²S BCLK</text>
+<text x="1728" y="910" fill="#92400b" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">SCK · orange</text>
 <rect x="935" y="922" width="291" height="31" rx="4" fill="#e3edf0" stroke="none" stroke-width="1"/>
 <circle cx="1250" cy="937" r="8" fill="#e4c57e"/><circle cx="1250" cy="937" r="4.0" fill="#243640"/>
 <text x="1286" y="944" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p18</text>
@@ -378,40 +378,40 @@
 <text x="584" y="1355" fill="#3e5967" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">GND</text>
 <text x="856" y="1355" fill="#3e5967" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">SD return</text>
 <rect x="63" y="1367" width="291" height="31" rx="4" fill="#fff0d9" stroke="none" stroke-width="1"/>
-<circle cx="378" cy="1382" r="8" fill="#e4c57e"/><circle cx="378" cy="1382" r="4.0" fill="#243640"/>
+<circle cx="378" cy="1382" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#e37512"><title>SCK/BCLK · orange</title></circle>
 <text x="414" y="1389" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p24</text>
 <text x="344" y="1390" fill="#92400b" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">GP18</text>
-<text x="72" y="1390" fill="#92400b" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">I²S BCLK</text>
+<text x="72" y="1390" fill="#92400b" font-family="DejaVu Sans,sans-serif" font-size="20" font-weight="700" text-anchor="start">SCK/BCLK · orange</text>
 <rect x="574" y="1367" width="291" height="31" rx="4" fill="#ddf2f7" stroke="none" stroke-width="1"/>
 <circle cx="550" cy="1382" r="8" fill="#e4c57e"/><circle cx="550" cy="1382" r="4.0" fill="#243640"/>
 <text x="514" y="1389" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p17</text>
 <text x="584" y="1390" fill="#055f78" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP13</text>
 <text x="856" y="1390" fill="#055f78" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">SD CS</text>
 <rect x="63" y="1402" width="291" height="31" rx="4" fill="#fff0d9" stroke="none" stroke-width="1"/>
-<circle cx="378" cy="1417" r="8" fill="#e4c57e"/><circle cx="378" cy="1417" r="4.0" fill="#243640"/>
+<circle cx="378" cy="1417" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#ffffff"><title>WS/LRC · white</title></circle>
 <text x="414" y="1424" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p25</text>
 <text x="344" y="1425" fill="#92400b" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">GP19</text>
-<text x="72" y="1425" fill="#92400b" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">I²S WS</text>
+<text x="72" y="1425" fill="#92400b" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">WS/LRC · white</text>
 <rect x="574" y="1402" width="291" height="31" rx="4" fill="#ddf2f7" stroke="none" stroke-width="1"/>
 <circle cx="550" cy="1417" r="8" fill="#e4c57e"/><circle cx="550" cy="1417" r="4.0" fill="#243640"/>
 <text x="514" y="1424" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p16</text>
 <text x="584" y="1425" fill="#055f78" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP12</text>
 <text x="856" y="1425" fill="#055f78" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">SD MISO</text>
 <rect x="63" y="1437" width="291" height="31" rx="4" fill="#fff0d9" stroke="none" stroke-width="1"/>
-<circle cx="378" cy="1452" r="8" fill="#e4c57e"/><circle cx="378" cy="1452" r="4.0" fill="#243640"/>
+<circle cx="378" cy="1452" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#ffd522"><title>Amp DIN · yellow</title></circle>
 <text x="414" y="1459" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p26</text>
 <text x="344" y="1460" fill="#92400b" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">GP20</text>
-<text x="72" y="1460" fill="#92400b" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">Amp data</text>
+<text x="72" y="1460" fill="#92400b" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">Amp DIN · yellow</text>
 <rect x="574" y="1437" width="291" height="31" rx="4" fill="#ddf2f7" stroke="none" stroke-width="1"/>
 <circle cx="550" cy="1452" r="8" fill="#e4c57e"/><circle cx="550" cy="1452" r="4.0" fill="#243640"/>
 <text x="514" y="1459" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p15</text>
 <text x="584" y="1460" fill="#055f78" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP11</text>
 <text x="856" y="1460" fill="#055f78" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">SD MOSI</text>
 <rect x="63" y="1472" width="291" height="31" rx="4" fill="#fff0d9" stroke="none" stroke-width="1"/>
-<circle cx="378" cy="1487" r="8" fill="#e4c57e"/><circle cx="378" cy="1487" r="4.0" fill="#243640"/>
+<circle cx="378" cy="1487" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#ffd522"><title>Mic SD · yellow</title></circle>
 <text x="414" y="1494" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p27</text>
 <text x="344" y="1495" fill="#92400b" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">GP21</text>
-<text x="72" y="1495" fill="#92400b" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">Mic data</text>
+<text x="72" y="1495" fill="#92400b" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">Mic SD · yellow</text>
 <rect x="574" y="1472" width="291" height="31" rx="4" fill="#ddf2f7" stroke="none" stroke-width="1"/>
 <circle cx="550" cy="1487" r="8" fill="#e4c57e"/><circle cx="550" cy="1487" r="4.0" fill="#243640"/>
 <text x="514" y="1494" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p14</text>
@@ -503,20 +503,20 @@
 <text x="344" y="1810" fill="#a52a3e" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">3V3</text>
 <text x="72" y="1810" fill="#a52a3e" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">Mic + SD</text>
 <rect x="574" y="1787" width="291" height="31" rx="4" fill="#dcf3ed" stroke="none" stroke-width="1"/>
-<circle cx="550" cy="1802" r="8" fill="#e4c57e"/><circle cx="550" cy="1802" r="4.0" fill="#243640"/>
+<circle cx="550" cy="1802" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#00876e"><title>SCL · green</title></circle>
 <text x="514" y="1809" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p5</text>
 <text x="584" y="1810" fill="#006e65" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP3</text>
-<text x="856" y="1810" fill="#006e65" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">Bus SCL</text>
+<text x="856" y="1810" fill="#006e65" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">SCL · green</text>
 <rect x="63" y="1822" width="291" height="31" rx="4" fill="#f5f8fa" stroke="none" stroke-width="1"/>
 <circle cx="378" cy="1837" r="8" fill="#e4c57e"/><circle cx="378" cy="1837" r="4.0" fill="#243640"/>
 <text x="414" y="1844" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p37</text>
 <text x="344" y="1845" fill="#607785" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">GP23</text>
 <text x="72" y="1845" fill="#607785" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start">Onboard RGB</text>
 <rect x="574" y="1822" width="291" height="31" rx="4" fill="#dcf3ed" stroke="none" stroke-width="1"/>
-<circle cx="550" cy="1837" r="8" fill="#e4c57e"/><circle cx="550" cy="1837" r="4.0" fill="#243640"/>
+<circle cx="550" cy="1837" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#194ab5"><title>SDA · blue</title></circle>
 <text x="514" y="1844" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p4</text>
 <text x="584" y="1845" fill="#006e65" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP2</text>
-<text x="856" y="1845" fill="#006e65" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">Bus SDA</text>
+<text x="856" y="1845" fill="#006e65" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">SDA · blue</text>
 <rect x="63" y="1857" width="291" height="31" rx="4" fill="#e3edf0" stroke="none" stroke-width="1"/>
 <circle cx="378" cy="1872" r="8" fill="#e4c57e"/><circle cx="378" cy="1872" r="4.0" fill="#243640"/>
 <text x="414" y="1879" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p38</text>
@@ -598,30 +598,30 @@
 <text x="1456" y="1355" fill="#3e5967" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">GND</text>
 <text x="1728" y="1355" fill="#3e5967" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">Ground</text>
 <rect x="935" y="1367" width="291" height="31" rx="4" fill="#fff0d9" stroke="none" stroke-width="1"/>
-<circle cx="1250" cy="1382" r="8" fill="#e4c57e"/><circle cx="1250" cy="1382" r="4.0" fill="#243640"/>
+<circle cx="1250" cy="1382" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#e37512"><title>BCLK · orange</title></circle>
 <text x="1286" y="1389" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p24</text>
 <text x="1216" y="1390" fill="#92400b" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">GP18</text>
-<text x="944" y="1390" fill="#92400b" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">I²S BCLK</text>
+<text x="944" y="1390" fill="#92400b" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">BCLK · orange</text>
 <rect x="1446" y="1367" width="291" height="31" rx="4" fill="#f5f8fa" stroke="none" stroke-width="1"/>
 <circle cx="1422" cy="1382" r="8" fill="#e4c57e"/><circle cx="1422" cy="1382" r="4.0" fill="#243640"/>
 <text x="1386" y="1389" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p17</text>
 <text x="1456" y="1390" fill="#607785" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP13</text>
 <text x="1728" y="1390" fill="#607785" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="end">SD CS · NC</text>
 <rect x="935" y="1402" width="291" height="31" rx="4" fill="#fff0d9" stroke="none" stroke-width="1"/>
-<circle cx="1250" cy="1417" r="8" fill="#e4c57e"/><circle cx="1250" cy="1417" r="4.0" fill="#243640"/>
+<circle cx="1250" cy="1417" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#ffffff"><title>LRC · white</title></circle>
 <text x="1286" y="1424" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p25</text>
 <text x="1216" y="1425" fill="#92400b" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">GP19</text>
-<text x="944" y="1425" fill="#92400b" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">I²S WS</text>
+<text x="944" y="1425" fill="#92400b" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">LRC · white</text>
 <rect x="1446" y="1402" width="291" height="31" rx="4" fill="#f5f8fa" stroke="none" stroke-width="1"/>
 <circle cx="1422" cy="1417" r="8" fill="#e4c57e"/><circle cx="1422" cy="1417" r="4.0" fill="#243640"/>
 <text x="1386" y="1424" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p16</text>
 <text x="1456" y="1425" fill="#607785" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP12</text>
 <text x="1728" y="1425" fill="#607785" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="end">SD MISO · NC</text>
 <rect x="935" y="1437" width="291" height="31" rx="4" fill="#fff0d9" stroke="none" stroke-width="1"/>
-<circle cx="1250" cy="1452" r="8" fill="#e4c57e"/><circle cx="1250" cy="1452" r="4.0" fill="#243640"/>
+<circle cx="1250" cy="1452" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#ffd522"><title>Amp DIN · yellow</title></circle>
 <text x="1286" y="1459" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p26</text>
 <text x="1216" y="1460" fill="#92400b" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">GP20</text>
-<text x="944" y="1460" fill="#92400b" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">Amp data</text>
+<text x="944" y="1460" fill="#92400b" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">Amp DIN · yellow</text>
 <rect x="1446" y="1437" width="291" height="31" rx="4" fill="#f5f8fa" stroke="none" stroke-width="1"/>
 <circle cx="1422" cy="1452" r="8" fill="#e4c57e"/><circle cx="1422" cy="1452" r="4.0" fill="#243640"/>
 <text x="1386" y="1459" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p15</text>
@@ -723,20 +723,20 @@
 <text x="1216" y="1810" fill="#607785" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">3V3</text>
 <text x="944" y="1810" fill="#607785" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start">Open</text>
 <rect x="1446" y="1787" width="291" height="31" rx="4" fill="#dcf3ed" stroke="none" stroke-width="1"/>
-<circle cx="1422" cy="1802" r="8" fill="#e4c57e"/><circle cx="1422" cy="1802" r="4.0" fill="#243640"/>
+<circle cx="1422" cy="1802" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#00876e"><title>SCL · green</title></circle>
 <text x="1386" y="1809" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p5</text>
 <text x="1456" y="1810" fill="#006e65" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP3</text>
-<text x="1728" y="1810" fill="#006e65" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">Bus SCL</text>
+<text x="1728" y="1810" fill="#006e65" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">SCL · green</text>
 <rect x="935" y="1822" width="291" height="31" rx="4" fill="#f5f8fa" stroke="none" stroke-width="1"/>
 <circle cx="1250" cy="1837" r="8" fill="#e4c57e"/><circle cx="1250" cy="1837" r="4.0" fill="#243640"/>
 <text x="1286" y="1844" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p37</text>
 <text x="1216" y="1845" fill="#607785" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">GP23</text>
 <text x="944" y="1845" fill="#607785" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start">Onboard RGB</text>
 <rect x="1446" y="1822" width="291" height="31" rx="4" fill="#dcf3ed" stroke="none" stroke-width="1"/>
-<circle cx="1422" cy="1837" r="8" fill="#e4c57e"/><circle cx="1422" cy="1837" r="4.0" fill="#243640"/>
+<circle cx="1422" cy="1837" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#194ab5"><title>SDA · blue</title></circle>
 <text x="1386" y="1844" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p4</text>
 <text x="1456" y="1845" fill="#006e65" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP2</text>
-<text x="1728" y="1845" fill="#006e65" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">Bus SDA</text>
+<text x="1728" y="1845" fill="#006e65" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">SDA · blue</text>
 <rect x="935" y="1857" width="291" height="31" rx="4" fill="#e3edf0" stroke="none" stroke-width="1"/>
 <circle cx="1250" cy="1872" r="8" fill="#e4c57e"/><circle cx="1250" cy="1872" r="4.0" fill="#243640"/>
 <text x="1286" y="1879" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p38</text>

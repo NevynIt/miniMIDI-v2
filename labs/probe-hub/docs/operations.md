@@ -55,7 +55,7 @@ probe --serial "$SN" selftest
 for n in 1 2 3; do probe --serial "$SN" pins "$n"; done
 ```
 
-Expect `profile=bench`, build `1.0-bench-6584c859e5bb`, 12 unique signal pins and `run=255 run_enabled=0` on all three slots. Confirm the following [Zero GPIOs](wiring.md#long-edges-only) before selecting any target. B’s two blue wires serve different functions. GP2 is SWDIO and GP1 receives UART. Check the orange CK and yellow IO plugs on A and C against the board labels.
+Expect `profile=bench`, build `1.0-bench-6584c859e5bb`, 12 unique signal pins and `run=255 run_enabled=0` on all three slots. Confirm the following [Zero GPIOs](wiring.md#long-edges-only) before selecting any target. B’s two blue probe wires serve different functions. Zero GP2 is SWDIO and Zero GP1 receives UART. The blue wire on YD GP2 is I²C SDA. Check the orange CK and yellow IO plugs on A and C against the board labels.
 
 | Slot | swclk | swdio | tx to YD GP1 | rx from YD GP0 | uart |
 |---|---|---|---|---|---|

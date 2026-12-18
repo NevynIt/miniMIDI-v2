@@ -17,19 +17,19 @@ Step,Section,From,To,Part or instruction
 016,Probe,Probe GP3,B debug CK,Purple. SWCLK on slot 2. Trace the middle connected debug pin to Zero GP3.
 017,Probe,Probe GP2,B debug IO,Blue. SWDIO on slot 2. The other blue lead at GP1 is B UART RX on the probe.
 018,Probe,Probe GP0 TX,B GP1 (p2),Green. Probe TX to B UART0 RX. Check this lead before enabling the bridge.
-019,Probe,B GP0 (p1),Probe GP1 RX,Blue. B UART0 TX to probe RX. Follow the GPIO numbers as B has two blue leads.
+019,Probe,B GP0 (p1),Probe GP1 RX,Blue. B UART0 TX to probe RX. Follow the GPIO numbers as B has two blue probe leads.
 020,Probe,Center GND,C debug GND,Grey. Shared reference for the SWD pair on slot 3.
 021,Probe,Probe GP6,C debug CK,Orange. SWCLK on slot 3.
 022,Probe,Probe GP7,C debug IO,Yellow. SWDIO on slot 3.
 023,Probe,Probe GP4 TX,C GP1 (p2),Green. Probe TX to C UART0 RX. Check this lead before enabling the bridge.
 024,Probe,C GP0 (p1),Probe GP5 RX,Blue. C UART0 TX to probe RX on the lower right of the Zero.
-025,Shared buses,A GP2 (p4),R-a33 / SDA,I2C1 open drain. Internal pull-up for trial.
-026,Shared buses,B GP2 (p4),R-c33 / SDA,I2C1 open drain. Internal pull-up for trial.
-027,Shared buses,C GP2 (p4),R-e33 / SDA,I2C1 open drain. Internal pull-up for trial.
+025,Shared buses,A GP2 (p4),R-a33 / SDA,Blue. I2C1 SDA on row 33. Internal pull-up for trial.
+026,Shared buses,B GP2 (p4),R-c33 / SDA,Blue. I2C1 SDA on row 33. Internal pull-up for trial.
+027,Shared buses,C GP2 (p4),R-e33 / SDA,Blue. I2C1 SDA on row 33. Internal pull-up for trial.
 028,Shared buses,A 3V3 (p36) tap,R-b33 / SDA,Optional 4.7 kΩ pull-up. Omit for internal trial. Never short to 3V3.
-029,Shared buses,A GP3 (p5),R-a34 / SCL,I2C1 open drain. Internal pull-up for trial.
-030,Shared buses,B GP3 (p5),R-c34 / SCL,I2C1 open drain. Internal pull-up for trial.
-031,Shared buses,C GP3 (p5),R-e34 / SCL,I2C1 open drain. Internal pull-up for trial.
+029,Shared buses,A GP3 (p5),R-a34 / SCL,Green. I2C1 SCL on row 34. Internal pull-up for trial.
+030,Shared buses,B GP3 (p5),R-c34 / SCL,Green. I2C1 SCL on row 34. Internal pull-up for trial.
+031,Shared buses,C GP3 (p5),R-e34 / SCL,Green. I2C1 SCL on row 34. Internal pull-up for trial.
 032,Shared buses,A 3V3 (p36) tap,R-b34 / SCL,Optional 4.7 kΩ pull-up. Omit for internal trial. Never short to 3V3.
 033,Shared buses,A GP8 (p11),R-a35 / BCLK,Direct. Only this pin drives the row.
 034,Shared buses,B GP8 (p11),R-c35 / BCLK,Input only
@@ -65,32 +65,32 @@ Step,Section,From,To,Part or instruction
 064,USB hosts,Red hub port 2,Second Zero USB-C,"miniMIDI USB device, separate from the probe. Connect after host power checks."
 065,Microphones,A 3V3 (p36) tap,Mic A VDD,3.3 V only
 066,Microphones,Mic A GND,A GND (p8),Local return on physical GND pin 8.
-067,Microphones,Mic A L/R,Mic A GND,Select left
-068,Microphones,A GP18 (p24),Mic A SCK,Short split also feeds amp A
-069,Microphones,A GP19 (p25),Mic A WS,Short split also feeds amp A
-070,Microphones,Mic A SD,A GP21 (p27),Audio input only
+067,Microphones,Mic A L/R,Mic A GND,Grey. Tie the L/R pad to this microphone’s own GND to select the left channel. White goes to WS.
+068,Microphones,A GP18 (p24),Mic A SCK,Orange. Bit clock. A GP18 also feeds amp A BCLK.
+069,Microphones,A GP19 (p25),Mic A WS,White. Left/right clock (word select). A GP19 also feeds amp A LRC.
+070,Microphones,Mic A SD,A GP21 (p27),Yellow. Microphone data out to GP21. Keep GP21 as an input.
 071,Microphones,B 3V3 (p36) tap,Mic B VDD,3.3 V only
 072,Microphones,Mic B GND,B GND (p23),Local ground beside the I²S clock pins.
-073,Microphones,Mic B L/R,Mic B GND,Select left
-074,Microphones,B GP18 (p24),Mic B SCK,Local B clocks
-075,Microphones,B GP19 (p25),Mic B WS,Local B clocks
-076,Microphones,Mic B SD,B GP21 (p27),Audio input only
+073,Microphones,Mic B L/R,Mic B GND,Grey. Tie the L/R pad to this microphone’s own GND to select the left channel. White goes to WS.
+074,Microphones,B GP18 (p24),Mic B SCK,Orange. Bit clock from B GP18.
+075,Microphones,B GP19 (p25),Mic B WS,White. Left/right clock (word select) from B GP19.
+076,Microphones,Mic B SD,B GP21 (p27),Yellow. Microphone data out to GP21. Keep GP21 as an input.
 077,Amplifiers,External +5 V amp A,Amp A VIN,Proposed dedicated red +5 V feed at adapter distribution. Keep amplifier current off board rails.
 078,Amplifiers,Amp A GND,Common GND,Proposed dedicated black return at adapter distribution. Keep amplifier current off board rails.
 079,Amplifiers,Amp A GAIN,Leave open,Default +9 dB on standard board
 080,Amplifiers,Amp A SD,Leave open,Use fitted bias. GP22 stays open. No reset mute.
-081,Amplifiers,A GP18 (p24) tap,Amp A BCLK,Shared with mic A
-082,Amplifiers,A GP19 (p25) tap,Amp A LRC,Shared with mic A
-083,Amplifiers,A GP20 (p26),Amp A DIN,Same mono samples in both slots. Silence first.
+081,Amplifiers,A GP18 (p24) tap,Amp A BCLK,Orange. Bit clock. A GP18 also feeds mic A SCK.
+082,Amplifiers,A GP19 (p25) tap,Amp A LRC,White. Left/right clock. A GP19 also feeds mic A WS.
+083,Amplifiers,A GP20 (p26),Amp A DIN,Yellow. GP20 feeds DIN. Leave the amp SD pad open. Send silence first and duplicate mono into both slots.
 084,Amplifiers,Amp A +,Speaker A +,"Existing isolated pair, check polarity and rating"
 085,Amplifiers,Amp A −,Speaker A −,Existing pair. Never ground a speaker lead.
 086,Amplifiers,External +5 V amp C,Amp C VIN,Proposed dedicated red +5 V feed at adapter distribution. Keep amplifier current off board rails.
 087,Amplifiers,Amp C GND,Common GND,Proposed dedicated black return at adapter distribution. Keep amplifier current off board rails.
 088,Amplifiers,Amp C GAIN,Leave open,Default +9 dB on standard board
 089,Amplifiers,Amp C SD,Leave open,Use fitted bias. GP22 stays open. No reset mute.
-090,Amplifiers,C GP18 (p24),Amp C BCLK,Local C clocks
-091,Amplifiers,C GP19 (p25),Amp C LRC,Local C clocks
-092,Amplifiers,C GP20 (p26),Amp C DIN,Same mono samples in both slots. Silence first.
+090,Amplifiers,C GP18 (p24),Amp C BCLK,Orange. Bit clock from C GP18.
+091,Amplifiers,C GP19 (p25),Amp C LRC,White. Left/right clock from C GP19.
+092,Amplifiers,C GP20 (p26),Amp C DIN,Yellow. GP20 feeds DIN. Leave the amp SD pad open. Send silence first and duplicate mono into both slots.
 093,Amplifiers,Amp C +,Speaker C +,"Existing isolated pair, check polarity and rating"
 094,Amplifiers,Amp C −,Speaker C −,Existing pair. Never ground a speaker lead.
 095,Storage,A 3V3 (p36) tap,Reader 3V3,Check 3.3 V headroom for write peaks. Never apply 5 V.
