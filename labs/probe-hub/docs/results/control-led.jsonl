@@ -1,0 +1,46 @@
+{"at": 1797591693.5745, "event": "plan", "build": "1.0-led-1a19c9020ddc", "rounds": 5, "seconds": 15, "control_budget_ms": 50, "diag": {"commands": "9", "rejects": "0", "packets": "0", "stale": "0", "forced": "0", "faults": "0", "events": "6", "usb": "1", "mounts": "1", "reset": "watchdog", "oe": "00000000", "pulls": "00000000", "pio0": "2", "pio1": "0", "dma": "0", "stack_free": "3224", "loop_us": "264"}}
+{"at": 1797591693.6473, "event": "rates", "changed": 1, "baud": [57600, 115200, 115200], "oe": "00000000", "pulls": "00000000"}
+{"at": 1797591693.7016, "event": "rates", "changed": 1, "baud": [115200, 115200, 115200], "oe": "00000000", "pulls": "00000000"}
+{"at": 1797591693.7567, "event": "rates", "changed": 2, "baud": [115200, 57600, 115200], "oe": "00000000", "pulls": "00000000"}
+{"at": 1797591693.8129, "event": "rates", "changed": 2, "baud": [115200, 115200, 115200], "oe": "00000000", "pulls": "00000000"}
+{"at": 1797591693.869, "event": "rates", "changed": 3, "baud": [115200, 115200, 57600], "oe": "00000000", "pulls": "00000000"}
+{"at": 1797591693.9249, "event": "rates", "changed": 3, "baud": [115200, 115200, 115200], "oe": "00000000", "pulls": "00000000"}
+{"at": 1797591693.933, "event": "window", "slots": [], "seconds": 15, "stall_last": false, "baud": null, "frames_per_s": 0, "frame_bytes": 0, "control_budget_ms": 50, "selected": 1}
+{"at": 1797591695.6401, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797591695.8545, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 152, "beat": 1349629, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591696.1733, "event": "gdb", "slot": 1, "pc": ["0x10000320", "0x10000322"]}
+{"at": 1797591696.3974, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 152, "beat": 3197538, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591696.4073, "event": "reset", "reply": "OK RESET slot=1 via=SWD"}
+{"at": 1797591696.7733, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 153, "beat": 1589290, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591696.7848, "event": "cycle", "round": 1}
+{"at": 1797591697.6852, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797591697.9073, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 154, "beat": 1401725, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591698.2321, "event": "gdb", "slot": 1, "pc": ["0x10000320", "0x10000322"]}
+{"at": 1797591698.4548, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 154, "beat": 3273818, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591698.4587, "event": "reset", "reply": "OK RESET slot=1 via=SWD"}
+{"at": 1797591698.8263, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 155, "beat": 1598429, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591698.8307, "event": "cycle", "round": 2}
+{"at": 1797591699.7325, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797591699.9499, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 156, "beat": 1363047, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591700.2717, "event": "gdb", "slot": 1, "pc": ["0x10000320", "0x10000322"]}
+{"at": 1797591700.4895, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 156, "beat": 3225482, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591700.4936, "event": "reset", "reply": "OK RESET slot=1 via=SWD"}
+{"at": 1797591700.8593, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 157, "beat": 1585712, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591700.8697, "event": "cycle", "round": 3}
+{"at": 1797591701.7758, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797591701.9909, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 158, "beat": 1361299, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591702.3092, "event": "gdb", "slot": 1, "pc": ["0x10000320", "0x10000322"]}
+{"at": 1797591702.5332, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 158, "beat": 3202516, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591702.5379, "event": "reset", "reply": "OK RESET slot=1 via=SWD"}
+{"at": 1797591702.9055, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 159, "beat": 1597193, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591702.9096, "event": "cycle", "round": 4}
+{"at": 1797591703.8217, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797591704.0368, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 160, "beat": 1352165, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591704.3555, "event": "gdb", "slot": 1, "pc": ["0x10000320", "0x10000322"]}
+{"at": 1797591704.5794, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 160, "beat": 3195927, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591704.5888, "event": "reset", "reply": "OK RESET slot=1 via=SWD"}
+{"at": 1797591704.957, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 161, "beat": 1602978, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591704.9617, "event": "cycle", "round": 5}
+{"at": 1797591704.9617, "event": "work", "slot": 1, "seconds": 10.220543115981854}
+{"at": 1797591708.9882, "event": "control", "samples": 1048, "during_selection": 705, "p99_ms": 0.626562, "max_ms": 0.872475, "failure": null, "timeouts": 0, "over_50ms": 0}
+{"at": 1797591708.9982, "event": "complete", "diag": {"commands": "2254", "rejects": "0", "packets": "15916", "stale": "0", "forced": "0", "faults": "0", "events": "1861", "usb": "1", "mounts": "1", "reset": "watchdog", "oe": "00000000", "pulls": "00000000", "pio0": "2", "pio1": "0", "dma": "0", "stack_free": "3068", "loop_us": "1641"}}

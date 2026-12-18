@@ -1,0 +1,43 @@
+Fri Dec 18 10:55:54 UTC 2026
+{"path": "3-2", "bus": "3", "addr": "47", "serial": "E0C9125B0D9B", "kind": "rom", "ports": []}
+Device Information
+ type:        RP2040
+ flash size:  2048K
+ flash id:    0x5044466888A8CC1C
+1d8d2b4dd54c3d2a9993c5abc61a10f163464c8b76b714495abe6dd57fc87b07  artifacts/zero/probe-hub-zero-rescue.uf2
+df901f3b8cfa2e85763f7c51c07a20797f3f05a648e3367b4abcf673acfc0fc8  artifacts/zero/probe-hub-zero-hub.uf2
+a47bfecb3b277ed56b2dda0c3995c0c8ca8f024a7874c04bf5ee7164f94e0f3e  artifacts/zero/probe-hub-zero-diagnostic.uf2
+Fri Dec 18 10:55:59 UTC 2026
+verified 5044466888A8CC1C 0.1-rescue-1a19c9020ddc on 3-2
+Fri Dec 18 10:56:00 UTC 2026
+{"path": "3-2", "bus": "3", "addr": "48", "serial": "5044466888A8CC1C", "kind": "hub", "ports": ["/dev/lab-serial/ttyACM0", "/dev/lab-serial/ttyACM1", "/dev/lab-serial/ttyACM2", "/dev/lab-serial/ttyACM3"]}
+OK VERSION version=0.1 git=1a19c9020ddc build=0.1-rescue-1a19c9020ddc
+OK INFO serial=5044466888A8CC1C board=waveshare_rp2040_zero profile=rescue proto=1 run=0
+OK SELFTEST pins=15 queue=ok state=ok
+OK STATUS slot=0 active=0 epoch=5 queued=0 pending=0
+OK DIAG commands=13 rejects=0 packets=0 stale=0 forced=0 faults=0 events=6 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3336 loop_us=97
+Fri Dec 18 10:56:06 UTC 2026
+verified 5044466888A8CC1C 1.0-hub-1a19c9020ddc on 3-2
+Fri Dec 18 10:56:08 UTC 2026
+{"path": "3-2", "bus": "3", "addr": "50", "serial": "5044466888A8CC1C", "kind": "hub", "ports": ["/dev/lab-serial/ttyACM0", "/dev/lab-serial/ttyACM1", "/dev/lab-serial/ttyACM2", "/dev/lab-serial/ttyACM3"]}
+OK VERSION version=1.0 git=1a19c9020ddc build=1.0-hub-1a19c9020ddc
+OK INFO serial=5044466888A8CC1C board=waveshare_rp2040_zero profile=hub proto=1 run=0
+OK SELFTEST pins=15 queue=ok state=ok
+OK STATUS slot=0 active=0 epoch=5 queued=0 pending=0
+OK DIAG commands=13 rejects=0 packets=0 stale=0 forced=0 faults=0 events=6 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3204 loop_us=100
+OK PINS slot=1 swclk=2 swdio=3 tx=4 rx=5 run=1 run_enabled=0 uart=uart1
+OK DIAG slot=1 enabled=0 baud=9600 rx=0 tx=0 overflow=0 errors=0
+OK PINS slot=2 swclk=6 swdio=7 tx=12 rx=13 run=26 run_enabled=0 uart=uart0
+OK DIAG slot=2 enabled=0 baud=9600 rx=0 tx=0 overflow=0 errors=0
+OK PINS slot=3 swclk=10 swdio=11 tx=8 rx=9 run=27 run_enabled=0 uart=pio
+OK DIAG slot=3 enabled=0 baud=9600 rx=0 tx=0 overflow=0 errors=0
+3-2:1.0 class=ff endpoints=02 CMSIS-DAP v2
+3-2:1.1 class=02 endpoints=01 Probe Control
+3-2:1.2 class=0a endpoints=02
+3-2:1.3 class=02 endpoints=01 Target 1 UART
+3-2:1.4 class=0a endpoints=02
+3-2:1.5 class=02 endpoints=01 Target 2 UART
+3-2:1.6 class=0a endpoints=02
+3-2:1.7 class=02 endpoints=01 Target 3 UART
+3-2:1.8 class=0a endpoints=02
+{"path": "3-2", "bus": "3", "old": "48", "serial": "5044466888A8CC1C", "build": "1.0-hub-1a19c9020ddc", "sha256": "df901f3b8cfa2e85763f7c51c07a20797f3f05a648e3367b4abcf673acfc0fc8", "stage": "verified", "rom": "49"}

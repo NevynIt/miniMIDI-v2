@@ -142,9 +142,9 @@ def run_window(d, slots, seconds, ids, stall=False, work=None, selected=None):
         slots=slots,
         seconds=seconds,
         stall_last=stall,
-        baud=115200,
-        frames_per_s=340,
-        frame_bytes=32,
+        baud=115200 if slots else None,
+        frames_per_s=340 if slots else 0,
+        frame_bytes=32 if slots else 0,
         control_budget_ms=50,
         selected=selected,
     )

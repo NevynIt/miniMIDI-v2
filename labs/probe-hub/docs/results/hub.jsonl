@@ -1,0 +1,107 @@
+{"at": 1797591403.2491, "event": "plan", "transport": "hub", "slots": 1, "rounds": 10, "timeout_s": 15, "target_bytes": 8192, "speed_khz": 3000}
+{"at": 1797591403.4235, "event": "commission", "slot": 1, "uid": "5044187858B16B0C"}
+{"at": 1797591404.3255, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797591404.5545, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 119, "beat": 1448077, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591404.7934, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 119, "beat": 3008442, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591404.7992, "event": "empty_slots", "isolated": true}
+{"at": 1797591405.7109, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797591405.922, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 120, "beat": 1334720, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591405.9255, "event": "diag", "slot": 1, "reply": "OK DIAG commands=170 rejects=5 packets=11715 stale=0 forced=1 faults=4 events=1486 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3116 loop_us=1630"}
+{"at": 1797591406.2512, "event": "gdb", "slot": 1, "pc": ["0x10000320", "0x10000322"]}
+{"at": 1797591406.4658, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 120, "beat": 3236441, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591406.4705, "event": "reset", "reply": "OK RESET slot=1 via=SWD"}
+{"at": 1797591406.8387, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 121, "beat": 1605533, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591406.9805, "event": "force", "reply": "OK RELEASE slot=0 epoch=35"}
+{"at": 1797591407.2104, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 121, "beat": 4029079, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591407.2162, "event": "cycle", "slot": 1, "round": 1, "seconds": 2.4169}
+{"at": 1797591408.1059, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797591408.3238, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 122, "beat": 1375687, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591408.328, "event": "diag", "slot": 1, "reply": "OK DIAG commands=210 rejects=6 packets=15289 stale=0 forced=2 faults=4 events=1917 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3116 loop_us=1631"}
+{"at": 1797591408.6481, "event": "gdb", "slot": 1, "pc": ["0x10000320", "0x10000322"]}
+{"at": 1797591408.8673, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 122, "beat": 3263273, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591408.8724, "event": "reset", "reply": "OK RESET slot=1 via=SWD"}
+{"at": 1797591409.2385, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 123, "beat": 1594563, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591409.3775, "event": "force", "reply": "OK RELEASE slot=0 epoch=39"}
+{"at": 1797591409.6041, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 123, "beat": 3980005, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591409.609, "event": "cycle", "slot": 1, "round": 2, "seconds": 2.3928}
+{"at": 1797591410.5064, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797591410.7221, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 124, "beat": 1354972, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591410.7254, "event": "diag", "slot": 1, "reply": "OK DIAG commands=250 rejects=7 packets=18977 stale=0 forced=3 faults=4 events=2348 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3116 loop_us=1631"}
+{"at": 1797591411.0461, "event": "gdb", "slot": 1, "pc": ["0x10000320", "0x10000322"]}
+{"at": 1797591411.2683, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 124, "beat": 3242236, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591411.2732, "event": "reset", "reply": "OK RESET slot=1 via=SWD"}
+{"at": 1797591411.6395, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 125, "beat": 1591816, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591411.7793, "event": "force", "reply": "OK RELEASE slot=0 epoch=43"}
+{"at": 1797591412.0046, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 125, "beat": 3981331, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591412.011, "event": "cycle", "slot": 1, "round": 3, "seconds": 2.4019}
+{"at": 1797591412.8951, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797591413.1093, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 126, "beat": 1348371, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591413.1119, "event": "diag", "slot": 1, "reply": "OK DIAG commands=290 rejects=8 packets=22640 stale=0 forced=4 faults=4 events=2779 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3116 loop_us=1631"}
+{"at": 1797591413.4374, "event": "gdb", "slot": 1, "pc": ["0x10000320", "0x10000322"]}
+{"at": 1797591413.6597, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 126, "beat": 3250089, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591413.664, "event": "reset", "reply": "OK RESET slot=1 via=SWD"}
+{"at": 1797591414.0325, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 127, "beat": 1604805, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591414.1736, "event": "force", "reply": "OK RELEASE slot=0 epoch=47"}
+{"at": 1797591414.4026, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 127, "beat": 4029153, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591414.4079, "event": "cycle", "slot": 1, "round": 4, "seconds": 2.3969}
+{"at": 1797591415.3152, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797591415.5241, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 128, "beat": 1320849, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591415.5269, "event": "diag", "slot": 1, "reply": "OK DIAG commands=330 rejects=9 packets=26269 stale=0 forced=5 faults=4 events=3210 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3116 loop_us=1632"}
+{"at": 1797591415.8466, "event": "gdb", "slot": 1, "pc": ["0x10000320", "0x10000322"]}
+{"at": 1797591416.0633, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 128, "beat": 3189221, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591416.0682, "event": "reset", "reply": "OK RESET slot=1 via=SWD"}
+{"at": 1797591416.4346, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 129, "beat": 1589421, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591416.5758, "event": "force", "reply": "OK RELEASE slot=0 epoch=51"}
+{"at": 1797591416.8035, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 129, "beat": 4003038, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591416.8078, "event": "cycle", "slot": 1, "round": 5, "seconds": 2.3999}
+{"at": 1797591417.7099, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797591417.9292, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 130, "beat": 1382990, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591417.9333, "event": "diag", "slot": 1, "reply": "OK DIAG commands=370 rejects=10 packets=29840 stale=0 forced=6 faults=4 events=3641 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3116 loop_us=1632"}
+{"at": 1797591418.2601, "event": "gdb", "slot": 1, "pc": ["0x10000320", "0x10000322"]}
+{"at": 1797591418.4805, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 130, "beat": 3289696, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591418.4851, "event": "reset", "reply": "OK RESET slot=1 via=SWD"}
+{"at": 1797591418.8552, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 131, "beat": 1612810, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591418.9935, "event": "force", "reply": "OK RELEASE slot=0 epoch=55"}
+{"at": 1797591419.2215, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 131, "beat": 4007112, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591419.2258, "event": "cycle", "slot": 1, "round": 6, "seconds": 2.4179}
+{"at": 1797591420.1468, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797591420.3673, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 132, "beat": 1388979, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591420.3707, "event": "diag", "slot": 1, "reply": "OK DIAG commands=410 rejects=11 packets=33401 stale=0 forced=7 faults=4 events=4072 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3116 loop_us=1643"}
+{"at": 1797591420.6936, "event": "gdb", "slot": 1, "pc": ["0x10000320", "0x10000322"]}
+{"at": 1797591420.9181, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 132, "beat": 3296124, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591420.923, "event": "reset", "reply": "OK RESET slot=1 via=SWD"}
+{"at": 1797591421.2948, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 133, "beat": 1621979, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591421.4374, "event": "force", "reply": "OK RELEASE slot=0 epoch=59"}
+{"at": 1797591421.6636, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 133, "beat": 4039322, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591421.6687, "event": "cycle", "slot": 1, "round": 7, "seconds": 2.4429}
+{"at": 1797591422.5514, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797591422.7639, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 134, "beat": 1339499, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591422.7668, "event": "diag", "slot": 1, "reply": "OK DIAG commands=450 rejects=12 packets=37063 stale=0 forced=8 faults=4 events=4503 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3116 loop_us=1643"}
+{"at": 1797591423.0958, "event": "gdb", "slot": 1, "pc": ["0x10000320", "0x10000322"]}
+{"at": 1797591423.3115, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 134, "beat": 3247773, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591423.3161, "event": "reset", "reply": "OK RESET slot=1 via=SWD"}
+{"at": 1797591423.6869, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 135, "beat": 1620789, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591423.8267, "event": "force", "reply": "OK RELEASE slot=0 epoch=63"}
+{"at": 1797591424.0557, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 135, "beat": 4034646, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591424.0616, "event": "cycle", "slot": 1, "round": 8, "seconds": 2.3929}
+{"at": 1797591424.9583, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797591425.1769, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 136, "beat": 1382830, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591425.1797, "event": "diag", "slot": 1, "reply": "OK DIAG commands=490 rejects=13 packets=40598 stale=0 forced=9 faults=4 events=4934 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3116 loop_us=1643"}
+{"at": 1797591425.5059, "event": "gdb", "slot": 1, "pc": ["0x10000320", "0x10000322"]}
+{"at": 1797591425.723, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 136, "beat": 3288593, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591425.728, "event": "reset", "reply": "OK RESET slot=1 via=SWD"}
+{"at": 1797591426.0969, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 137, "beat": 1608004, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591426.2353, "event": "force", "reply": "OK RELEASE slot=0 epoch=67"}
+{"at": 1797591426.4602, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 137, "beat": 3986892, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591426.4656, "event": "cycle", "slot": 1, "round": 9, "seconds": 2.4039}
+{"at": 1797591427.3652, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797591427.58, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 138, "beat": 1356027, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591427.5837, "event": "diag", "slot": 1, "reply": "OK DIAG commands=530 rejects=14 packets=44248 stale=0 forced=10 faults=4 events=5365 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3116 loop_us=1643"}
+{"at": 1797591427.9079, "event": "gdb", "slot": 1, "pc": ["0x10000320", "0x10000322"]}
+{"at": 1797591428.1237, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 138, "beat": 3263149, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591428.1273, "event": "reset", "reply": "OK RESET slot=1 via=SWD"}
+{"at": 1797591428.4969, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 139, "beat": 1613258, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591428.6346, "event": "force", "reply": "OK RELEASE slot=0 epoch=71"}
+{"at": 1797591428.858, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 139, "beat": 3974576, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797591428.8635, "event": "cycle", "slot": 1, "round": 10, "seconds": 2.3979}
+{"at": 1797591428.8636, "event": "complete", "cycles": 10}
