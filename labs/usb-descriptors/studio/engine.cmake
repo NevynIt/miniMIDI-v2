@@ -1,0 +1,8 @@
+set(studio "${CMAKE_CURRENT_LIST_DIR}")
+set(MM_ENGINE "${studio}/../engine/duet")
+include("${MM_ENGINE}/engine.cmake")
+target_include_directories(mm PRIVATE "${studio}/parts")
+target_compile_definitions(mm PRIVATE MM_STUDIO=1)
+target_link_libraries(mm_usb hardware_flash)
+set_source_files_properties("${studio}/band.cpp" "${studio}/sessions.cpp" PROPERTIES COMPILE_OPTIONS -Os)
+target_compile_definitions(dsp PUBLIC MM_STUDIO=1)

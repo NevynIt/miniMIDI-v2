@@ -19,7 +19,7 @@ fats = disk[16]
 root_entries = le(disk, 17, 2)
 total = le(disk, 19, 2)
 fat_sectors = le(disk, 22, 2)
-assert (sector, total, fats) == (512, 768, 2)
+assert (sector, fats) == (512, 2) and (total, fat_sectors) in {(768, 3), (3840, 12)}
 assert len(disk) == total * sector and disk[510:512] == b"\x55\xaa"
 assert disk[54:62] == b"FAT12   "
 fat_begin = reserved * sector

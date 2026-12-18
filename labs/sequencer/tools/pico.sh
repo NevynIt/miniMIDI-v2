@@ -2,6 +2,8 @@
 set -euo pipefail
 export PICO_SDK_PATH="${PICO_SDK_PATH:-/opt/pico-sdk}"
 mkdir -p artifacts
+python3 tools/sound.py
+python3 tools/board.py
 for board in pico pico2; do
   dir=build-$board
   target=pico-rp2040
@@ -10,6 +12,8 @@ for board in pico pico2; do
   cmake --build "$dir" --parallel 8
   arm-none-eabi-size "$dir/sequencer.elf"
   picotool info -a "$dir/sequencer.uf2"
+  python3 ../usb-descriptors/pico-drive/check.py "$dir/sequencer_drive/drive_image.img" "$dir/extracted"
+  cmp build/START.HTM "$dir/extracted/START.HTM"
   cp "$dir/sequencer.uf2" "artifacts/sequencer-$target.uf2"
 done
 python3 tools/check_uf2.py

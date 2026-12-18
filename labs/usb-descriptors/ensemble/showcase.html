@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>miniMIDI · Five live sets for Pico</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #113437;
+        --lime: #c9fa79;
+      }
+      body {
+        margin: 0 auto;
+        padding: 24px;
+        max-width: 1120px;
+        background: #f3f2ea;
+        color: var(--ink);
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      header,
+      footer,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      header {
+        margin-bottom: 20px;
+        font-size: 23px;
+        font-weight: 750;
+        letter-spacing: -0.7px;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 0.2em;
+      }
+      button {
+        color: inherit;
+        text-align: left;
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+        font: inherit;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #e59656;
+        outline-offset: 3px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      small,
+      .mono {
+        font:
+          650 12px/1.45 ui-monospace,
+          monospace;
+        letter-spacing: 0.03em;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 1.55fr 1fr;
+        gap: 16px;
+      }
+      section,
+      aside {
+        border-radius: 24px;
+        min-width: 0;
+      }
+      section {
+        padding: clamp(20px, 3vw, 34px);
+        background: #113437;
+        color: #f6faf1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      section small {
+        color: var(--accent);
+      }
+      h1 {
+        font-size: clamp(47px, 6.6vw, 78px);
+        letter-spacing: -0.064em;
+        line-height: 1.06;
+        margin: 12px 0;
+      }
+      #copy {
+        max-width: 455px;
+        min-height: 48px;
+        color: #e0eae5;
+      }
+      #scrub {
+        display: block;
+        width: 100%;
+        height: 88px;
+        margin: 22px 0;
+        cursor: pointer;
+        position: relative;
+      }
+      #scrub input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        cursor: pointer;
+        opacity: 0;
+      }
+      #scrub:focus-within {
+        outline: 2px solid var(--accent);
+      }
+      svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      #play {
+        font-weight: 750;
+        padding: 12px 20px;
+        min-width: 114px;
+        text-align: center;
+        border-radius: 12px;
+        background: var(--accent);
+        color: var(--ink);
+      }
+      #play:hover {
+        filter: brightness(0.93);
+      }
+      aside {
+        padding: 8px;
+        background: white;
+        display: grid;
+        gap: 4px;
+      }
+      aside button {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        border-radius: 17px;
+        width: 100%;
+        padding: 11px 14px;
+        min-height: 74px;
+      }
+      aside button[aria-pressed="true"] {
+        background: var(--ink);
+        color: #fff;
+      }
+      aside button:not([aria-pressed="true"]):hover {
+        background: #edf1e8;
+      }
+      aside button b {
+        display: block;
+        font-size: 19px;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+      }
+      aside button small {
+        text-transform: uppercase;
+      }
+      aside button em {
+        background: var(--tile);
+        color: var(--ink);
+        border-radius: 50%;
+        width: 43px;
+        height: 43px;
+        display: grid;
+        place-items: center;
+        position: relative;
+        flex-shrink: 0;
+      }
+      aside button em::before {
+        content: "";
+        position: absolute;
+        inset: 4px;
+        border: 1px solid currentColor;
+        border-radius: 50%;
+        opacity: 0.25;
+      }
+      aside button strong {
+        margin-left: auto;
+      }
+      .install {
+        padding: 24px;
+        border-radius: 20px;
+        background: white;
+        margin-top: 16px;
+      }
+      .install h2 {
+        font-size: 23px;
+        letter-spacing: -0.035em;
+      }
+      .install p {
+        max-width: 780px;
+        margin: 10px 0;
+      }
+      .downloads {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .downloads a {
+        padding: 10px 16px;
+        font-weight: 700;
+        font-size: 15px;
+        text-decoration: none;
+        background: #eef0e9;
+        border-radius: 13px;
+      }
+      .downloads a:first-child {
+        background: var(--lime);
+      }
+      .downloads a:hover {
+        box-shadow: 0 0 0 2px #87aa54;
+      }
+      footer {
+        font-size: 13px;
+        color: #405d5f;
+        margin: 18px 4px;
+      }
+      footer a {
+        font-weight: 700;
+      }
+      @media (max-width: 770px) {
+        body {
+          padding: 14px;
+        }
+        main {
+          grid-template-columns: 1fr;
+        }
+        #scrub {
+          height: 60px;
+          margin: 18px 0;
+        }
+        aside button {
+          min-height: 60px;
+          padding: 8px 12px;
+        }
+        header {
+          font-size: 19px;
+          gap: 4px;
+        }
+        .install {
+          padding: 18px;
+        }
+        .downloads a {
+          font-size: 14px;
+          padding: 9px 10px;
+        }
+        #copy {
+          font-size: 15px;
+        }
+        #play {
+          min-width: 90px;
+          padding: 10px 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>∿ miniMIDI / Live sets <small>5 PERFORMANCES · PICO + PICO 2</small></header>
+    <main>
+      <section>
+        <div>
+          <small id="source"></small>
+          <h1 id="title"></h1>
+          <p id="copy"></p>
+        </div>
+        <label id="scrub"
+          ><svg viewBox="0 0 720 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <input type="range" min="0" max="16" step=".01" value="0" aria-label="Seek in performance"
+        /></label>
+        <div class="row"><button id="play">▶ Play</button><span class="mono" id="clock"></span></div>
+        <audio id="clip" preload="auto"></audio>
+      </section>
+      <aside aria-label="Choose a performance"></aside>
+    </main>
+    <div class="install">
+      <div class="row">
+        <h2 id="board"></h2>
+        <div class="downloads">
+          <a id="pico" download>Pico ↓</a><a id="pico2" download>Pico 2 ↓</a
+          ><a id="editor" target="_blank" rel="noopener">Open editor ↗</a
+          ><a id="guide" target="_blank" rel="noopener">Guide ↗</a>
+        </div>
+      </div>
+      <p>
+        Hold <b>BOOTSEL</b> while plugging in your board. Release it and copy one matching UF2 to replace
+        the current firmware. Open <b>START.HTM</b> on the new drive in desktop Chrome or Edge.
+      </p>
+      <p id="step"></p>
+    </div>
+    <footer>
+      <span
+        >First Light was captured on an RP2040. The four solos are desktop renders. Pico 2 builds were
+        checked offline.</span
+      ><a href="First-Light.html">Watch the real CPU meters ↗</a>
+    </footer>
+    <script>
+      const tracks = /*TRACKS*/ null;
+      const colors = ["#c9fa79", "#ded4ff", "#ffd5ac", "#bde9e2", "#f7cbdc"];
+      const notes = [
+        "Eight tracks, five FM voices and a four-piece kit. Listen for Lua sweeping the bells, then the switch from reverb to echo.",
+        "The DSP-VM takes the lead. Let the piece unfold, then play a note to take over the instrument.",
+        "The Sequencer runs the band. Switch scenes, roll a hi-hat and record a phrase over the groove.",
+        "The same band changes its wiring every two bars. Follow the bells as they disappear into the echo.",
+        "A Lua score changes patches while two instruments trade short figures. Edit the melody and play it back.",
+      ];
+      const tips = [
+        "Choose Connect Pico → miniMIDI Duet → Listen → Play First Light. Use separate headphones. Try Lift, then Fill.",
+        "Glass Tide plays automatically. Monitor the stereo input in your DAW. Send CC80 at 127 to bring the piece back.",
+        "The board starts the score at power-up. Try Listen, then Connect to edit the steps on the Pico.",
+        "Night Ferry starts at power-up. Change a cable to hold the scene. Tour restarts the automatic changes.",
+        "Open the USB stereo input in a DAW with serial closed to start the score once, or connect the editor and press Play score.",
+      ];
+      const $ = (id) => document.getElementById(id),
+        player = $("clip"),
+        slider = document.querySelector("input"),
+        svg = document.querySelector("svg");
+      let selected = 0;
+      function time(t) {
+        return Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+      }
+      const bars = tracks[0][3].map((v, i) => {
+        const b = document.createElementNS(svg.namespaceURI, "rect");
+        b.setAttribute("x", 5 * i);
+        b.setAttribute("width", 3);
+        b.setAttribute("rx", 1.5);
+        svg.append(b);
+        return b;
+      });
+      const tabs = tracks.map(([title, lab, src, peaks, duration], i) => {
+        const b = document.createElement("button");
+        b.style.setProperty("--tile", colors[i]);
+        b.innerHTML =
+          '<em class="mono">0' +
+          (i + 1) +
+          "</em><span><b>" +
+          title +
+          "</b><small>" +
+          lab +
+          '</small></span><strong class="mono">' +
+          time(duration) +
+          "</strong>";
+        b.onclick = () => load(i, true);
+        document.querySelector("aside").append(b);
+        return b;
+      });
+      function load(i, start) {
+        const [title, lab, src, peaks, duration, pair, guide] = tracks[i];
+        selected = i;
+        player.pause();
+        player.src = src;
+        $("title").textContent = title;
+        $("copy").textContent = notes[i];
+        $("step").textContent = tips[i];
+        $("source").textContent =
+          "0" +
+          (i + 1) +
+          "  /  " +
+          lab.toUpperCase() +
+          " · " +
+          (i === 0 ? "PICO RECORDING" : "DESKTOP RENDER");
+        $("board").textContent = "Flash " + (i === 0 ? "Ensemble" : title);
+        $("pico").href = pair[0];
+        $("pico2").href = pair[1];
+        $("guide").href = guide;
+        $("editor").href = "Editors/" + title + "/START.HTM";
+        document.body.style.setProperty("--accent", colors[i]);
+        tabs.forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+        slider.max = duration;
+        bars.forEach((b, j) => {
+          const h = Math.max(2, peaks[j]);
+          b.setAttribute("y", 50 - h / 2);
+          b.setAttribute("height", h);
+        });
+        update();
+        if (start) player.play();
+      }
+      function update() {
+        const t = player.currentTime,
+          total = tracks[selected][4];
+        slider.value = t;
+        $("clock").textContent = time(t) + " / " + time(total);
+        $("play").textContent = player.ended ? "↻ Again" : player.paused ? "▶ Play" : "Ⅱ Pause";
+        bars.forEach((b, i) => b.setAttribute("fill", i / 144 < t / total ? colors[selected] : "#79ada9"));
+      }
+      $("play").onclick = () => (player.paused ? player.play() : player.pause());
+      slider.oninput = () => {
+        player.currentTime = +slider.value;
+        update();
+      };
+      for (const event of ["play", "pause", "timeupdate", "ended", "seeked"])
+        player.addEventListener(event, update);
+      load(0, false);
+    </script>
+  </body>
+</html>

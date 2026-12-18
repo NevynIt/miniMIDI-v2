@@ -1,0 +1,466 @@
+<style>
+#patchbay .pb {--pb-ink:#123335;--pb-line:#dae1da;--pb-live:#c9fa79;color:var(--pb-ink);font:500 14px/1.4 system-ui,sans-serif;max-width:1180px;margin:auto;padding-block:12px}
+#patchbay .pb *{box-sizing:border-box}
+#patchbay .pb h2,#patchbay .pb h3,#patchbay .pb p{margin:0;color:inherit;line-height:1.28}
+#patchbay .pb h2{font-size:clamp(23px,3vw,32px);letter-spacing:-.05em}
+#patchbay .pb h3{font-size:17px;letter-spacing:-.03em}
+#patchbay .pb .pb-sub{font-size:12px;color:#516766}
+#patchbay .pb button{font:650 13px/1.2 system-ui,sans-serif;letter-spacing:normal;color:var(--pb-ink);background:white;cursor:pointer;min-height:36px;border:1px solid #c8d3cd;border-radius:10px;padding:8px 12px;box-shadow:none;text-transform:none;touch-action:manipulation}
+#patchbay .pb button:disabled,#patchbay .pb input:disabled{opacity:.54;cursor:default}
+#patchbay .pb button:focus-visible{outline:3px solid #18786d;outline-offset:2px}
+#patchbay .pb button:hover:enabled{border-color:var(--pb-ink);box-shadow:0 1px 3px #12333525}
+#patchbay .pb button:active:enabled{transform:translateY(1px)}
+#patchbay .pb .pb-go,#patchbay .pb button[aria-pressed=true]{background:var(--pb-ink);border-color:var(--pb-ink);color:var(--pb-live)}
+#patchbay .pb-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#patchbay .pb-grow{flex:1}
+#patchbay .pb-top{margin:0 0 15px;justify-content:space-between}
+#patchbay .pb a{color:#126554;font-weight:650}
+#patchbay .pb-meta{font-size:12px;color:#496763;font-weight:600}
+#patchbay .pb-boat{display:grid;grid-template-columns:192px 1fr;gap:14px;align-items:center;border-radius:18px;background:#123335;padding:16px;margin-bottom:12px;color:#fff}
+#patchbay .pb-boat .pb-sub{color:#cae2db}
+#patchbay .pb-boat .pb-row{justify-content:space-between}
+#patchbay .pb-boat .pb-start{color:#123335;background:#c9fa79;border-color:#c9fa79;min-width:110px}
+#patchbay .pb-boat h3{font-size:24px;letter-spacing:-.04em}
+#patchbay .pb-boat svg{display:block;width:100%;height:auto}
+#patchbay .pb-bank{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0}
+#patchbay .pb .pb-bank button{text-align:left;color:#fff;background:#244748;border-color:#456664;padding:10px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+#patchbay .pb .pb-bank button:disabled{opacity:.8}
+#patchbay .pb .pb-bank button[aria-pressed=true]{color:#102f2d;background:#a6eada;border-color:#a6eada}
+#patchbay .pb-bank small{font-weight:500;line-height:1.28;font-size:11px}
+#patchbay .pb-clock{display:flex;flex:1;gap:3px;min-width:96px;max-width:180px}
+#patchbay .pb-clock i{flex:1;height:6px;border-radius:3px;background:#527474}
+#patchbay .pb-clock i:nth-child(4n+5){margin-left:3px}
+#patchbay .pb-clock i[data-now]{background:#c9fa79}
+#patchbay .pb-layout{display:grid;grid-template-columns:1.18fr 1fr;gap:12px}
+#patchbay .pb-card{padding:16px;border:1px solid var(--pb-line);border-radius:16px;background:#fff;min-width:0}
+#patchbay .pb-top h2{margin-right:8px}
+#patchbay .pb-kicker{font-size:11px;letter-spacing:.07em;color:#476360;font-weight:720;text-transform:uppercase}
+#patchbay .pb-grid{display:grid;grid-template-columns:minmax(65px,1.45fr) repeat(8,minmax(0,1fr));gap:4px;align-items:center;margin:10px 0}
+#patchbay .pb-grid[data-pb=audio]{grid-template-columns:minmax(85px,1.3fr) repeat(4,minmax(0,1fr))}
+#patchbay .pb-grid .pb-label{font-size:12px;line-height:1.2;font-weight:630;overflow-wrap:anywhere}
+#patchbay .pb-grid .pb-col{font-size:11px;text-align:center;line-height:1.06;font-weight:650;color:#476360;padding:2px 0 4px;white-space:pre-line}
+#patchbay .pb-grid .pb-label[data-muted]{text-decoration:line-through;color:#70817d}
+#patchbay .pb-grid .pb-col[data-live]{color:#004f3b;background:#d1f6e8;border-radius:5px}
+#patchbay .pb-grid .pb-cell{min-height:32px;display:grid;place-items:center;background:#edf2ed;border:1px solid #e3e9e3;border-radius:7px;padding:0}
+#patchbay .pb-grid .pb-cell:before{content:'';width:5px;height:5px;border-radius:50%;background:#becdc4}
+#patchbay .pb-grid .pb-cell[aria-pressed=true]{background:#c9fa79;border-color:#b3df6c}
+#patchbay .pb-grid .pb-cell[aria-pressed=true]:before{width:9px;height:9px;background:#123335}
+#patchbay .pb-grid[data-pb=audio] .pb-cell{min-height:35px}
+#patchbay .pb-grid[data-pb=audio] .pb-cell[aria-pressed=true]{background:#99ead5;border-color:#6cd6b7}
+#patchbay .pb-grid[data-pb=audio] .pb-cell[data-chain][aria-pressed=true]{background:#ffcf91;border-color:#efa14f}
+#patchbay .pb-grid .pb-cell[data-wait]{border:2px dashed #427363}
+#patchbay .pb-blocked{text-align:center;color:#b1bfba;cursor:default}
+#patchbay .pb-kb{margin:12px 0 8px;display:flex;gap:4px}
+#patchbay .pb-kb button{min-width:0;flex:1;min-height:42px;padding:4px;background:#f3f2ea;touch-action:none}
+#patchbay .pb-kb button:nth-child(5){margin-left:7px}
+#patchbay .pb-kb button[data-held]{background:var(--pb-live)}
+#patchbay .pb-line{padding-top:12px;margin:12px 0 8px;border-top:1px solid #e2e8e3}
+#patchbay .pb-fx{display:grid;grid-template-columns:1em minmax(94px,.9fr) 1.45fr;gap:10px;align-items:center;margin:9px 0}
+#patchbay .pb select{color:#123335;background:#fff;border:1px solid #c8d3cd;border-radius:8px;font:620 13px system-ui;min-width:0;height:34px;padding-inline:5px}
+#patchbay .pb-fader{display:flex;gap:5px;font-weight:570;align-items:center;font-size:12px;min-width:0;color:#526664}
+#patchbay .pb-fader input{width:45px;min-width:0;accent-color:#196655;margin:0;height:22px;flex:1}
+#patchbay .pb-fader output{text-align:right;font:600 12px ui-monospace,monospace;min-width:3.3ch;color:#123335}
+#patchbay .pb-meter{display:block;margin-top:5px;width:94%;height:4px;background:#e8eee8;overflow:hidden;border-radius:4px}
+#patchbay .pb-meter i{display:block;background:#14856b;width:0;height:100%}
+#patchbay .pb-meter i[data-peak]{background:#c95137}
+#patchbay .pb-desk{margin-top:12px}
+#patchbay .pb-strips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}
+#patchbay .pb-channel{min-width:0;background:#f5f7f3;border-radius:11px;padding:10px}
+#patchbay .pb-channel[data-muted]{background:#fff0dd}
+#patchbay .pb-channel:last-child{background:#e2f5ee}
+#patchbay .pb-channel .pb-meter{margin-bottom:7px;width:100%}
+#patchbay .pb-channel .pb-row{justify-content:space-between;font-size:13px;font-weight:700}
+#patchbay .pb-channel button{min-height:28px;padding:4px 8px;font-size:12px}
+#patchbay .pb-channel button[aria-pressed=true]{color:white;background:#9d442d;border-color:#9d442d}
+@media(max-width:940px){
+ #patchbay .pb-layout{grid-template-columns:1fr}
+ #patchbay .pb-boat{grid-template-columns:135px 1fr}
+ #patchbay .pb-strips{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:710px){
+ #patchbay .pb-boat{grid-template-columns:1fr}
+ #patchbay .pb-boat svg{display:none}
+ #patchbay .pb-bank{grid-template-columns:repeat(2,1fr)}
+ #patchbay .pb-top .pb-row{width:100%;justify-content:space-between}
+ #patchbay .pb-card{padding:12px}
+}
+@media(max-width:490px){
+ #patchbay .pb-row{gap:5px}
+ #patchbay .pb-grid{grid-template-columns:48px repeat(8,minmax(0,1fr));gap:3px}
+ #patchbay .pb-grid .pb-col{font-size:10px}
+ #patchbay .pb-col .pb-long{display:none}
+ #patchbay .pb-grid .pb-label{font-size:11px}
+ #patchbay .pb-grid .pb-cell{border-radius:5px}
+ #patchbay .pb .pb-actions button{font-size:12px;padding:6px}
+ #patchbay .pb-fx{grid-template-columns:1em 85px 1fr;gap:6px}
+ #patchbay .pb-channel{padding:8px}
+ #patchbay .pb-channel .pb-row{font-size:11px}
+ #patchbay .pb-channel button{padding:3px 6px;font-size:11px}
+ #patchbay .pb-boat{padding:12px}
+ #patchbay .pb .pb-bank button{padding:8px}
+}
+</style>
+<div class="pb">
+  <div class="pb-row pb-top">
+    <div><h2>Patchbay</h2><span class="pb-meta" role="status" data-pb="state">Connect Pico to see its wiring</span></div>
+    <div class="pb-row"><button data-pb="lead" disabled>Take lead</button><button data-pb="play" class="pb-go" disabled>Play</button></div>
+  </div>
+  <section class="pb-boat">
+    <svg viewBox="0 0 188 126" aria-hidden="true">
+      <circle cx="142" cy="32" r="22" fill="#ffcf91"/>
+      <path d="M0 81 53 54 93 66 138 43 171 51 188 41V90H0" fill="#2a5354"/>
+      <path d="M0 88 71 68 115 73 188 56V95H0" fill="#416b69"/>
+      <path d="M24 25h3m8 14h3m21-26h3m44 6h3m-7 26h3" stroke="#fcf5dd" stroke-width="2"/>
+      <path d="M33 80h104l-14 12H46z" fill="#10292d"/>
+      <path d="M47 70h77l6 10H40z" fill="#ff996d"/>
+      <path d="M56 59h54l8 11H51zM68 47h22v12H68zM77 31h2v16h-2z" fill="#a2ead5"/>
+      <path d="M79 32l17 4-17 4" fill="#c9fa79"/>
+      <path d="M60 64h47M72 53h15M49 75h67" stroke="#123335" stroke-width="3" stroke-dasharray="4 3"/>
+      <path d="M22 96h47m8 0h19m11 1h44m-108 9h52m18 2h12m-60 8h33" stroke="#a2ead5" stroke-linecap="round" stroke-width="3"/>
+      <path d="M134 102h25m-13 8h24m-40 7h12" stroke="#ffcf91" stroke-linecap="round" stroke-width="3"/>
+    </svg>
+    <div>
+      <div class="pb-row"><h3>Night Ferry</h3><span data-pb="bar" class="pb-sub">4 scenes · 120 BPM</span><button class="pb-start" data-pb="tour" title="Recall the Night Ferry preset, replacing the current rack and edits" disabled>Play Night Ferry</button></div>
+      <div class="pb-bank" data-pb="scenes"></div>
+      <div class="pb-row"><span data-pb="help" class="pb-sub">One tune changes its wiring every two bars.</span><span class="pb-clock" aria-hidden="true"></span></div>
+    </div>
+  </section>
+  <div class="pb-layout">
+    <section class="pb-card">
+      <div class="pb-row"><h3>MIDI routes</h3><span class="pb-grow"></span><span class="pb-kicker" data-pb="mc">MIDI</span></div>
+      <div data-pb="midi" class="pb-grid" aria-label="MIDI matrix"></div>
+      <p class="pb-sub" data-pb="mtip"></p>
+      <div class="pb-row pb-line pb-actions">
+        <button data-pb="harm" disabled>Harmony A</button>
+        <button data-pb="major" disabled>Major</button><button data-pb="minor" disabled>Minor</button>
+      </div>
+      <p class="pb-sub" data-pb="proc"></p>
+      <div class="pb-kb" data-pb="notes"></div>
+      <p class="pb-sub">Four keys on A, three on B. Route either to Rec or connect MIDI FX to Rec for processed takes. <a href="#sequencer">Recorder ↗</a></p>
+    </section>
+    <section class="pb-card">
+      <div class="pb-row"><h3>Audio routes</h3><span class="pb-grow"></span><span class="pb-kicker" data-pb="ac">Audio</span></div>
+      <div data-pb="audio" class="pb-grid" aria-label="Audio matrix"></div>
+      <div class="pb-row pb-actions"><button data-pb="swap" disabled>Swap L / R</button><button data-pb="chain" disabled>Chain X → Y</button></div>
+      <p class="pb-sub" style="margin-top:8px">Route a row to X or Y. Connect its return to Left or Right to hear it.</p>
+      <div class="pb-row pb-line"><h3>Effects</h3><span class="pb-grow"></span><a class="pb-sub" href="#synth">Edit VM ↗</a></div>
+      <div data-pb="effects"></div>
+      <p data-pb="fxinfo" class="pb-sub"></p>
+      <div class="pb-row pb-line"><h3>USB capture</h3><span class="pb-grow"></span><button data-pb="jump" disabled>Mix ↓</button></div>
+      <div data-pb="main"></div>
+    </section>
+  </div>
+  <section class="pb-card pb-desk">
+    <div class="pb-row"><h3>Channel strips</h3><span class="pb-grow"></span><span class="pb-sub">100 = unity · pan affects L / R · mute cuts sends</span></div>
+    <div data-pb="strips" class="pb-strips"></div>
+  </section>
+</div>
+<script>
+(function(){
+'use strict';
+const api=window.Ensemble;
+const page=document.querySelector('#patchbay .pb');
+const get=name=>page.querySelector('[data-pb="'+name+'"]');
+const pressed=(el,on)=>el.setAttribute('aria-pressed',String(!!on));
+const shows=['First Light','Glass Tide','Night Train','Night Ferry','Tide','Afterglow'];
+const sections=[['Departure','A calls from the left'],['Crossing','B takes the lead'],['Fog bank','Hear A through echo'],['Round trip','X echoes into Y']];
+const rows=['Playback L','Playback R','Synth A','Synth B','Kit','Return X','Return Y'];
+const midi=['Keys A','Keys B',...Array.from({length:8},(_,i)=>'Track '+(i+1)),'MIDI FX'];
+const parts=['1 · Call','2 · Reply','3 · Bass','4 · Drums'];
+const modes=['Off','Echo','Reverb','Drive','VM','Lowpass'];
+const pending=new Map(),held=new Map(),readers=[],meters=[];
+let s=null,ready=false,busy=false,session=0,taking=null;
+const ferry=()=>s?.show?.[0]===3;
+function make(parent,tag,text='',cls=''){
+ const e=document.createElement(tag);e.className=cls;e.textContent=text;parent.append(e);return e;
+}
+function button(parent,text,action){
+ const el=make(parent,'button',text);el.type='button';el.disabled=true;el.onclick=action;return el;
+}
+function current(key,actual){return pending.get(key)?.value??actual}
+function failed(error){if(ready)api.report(error.message||'Pico could not apply the edit')}
+async function write(line,token=session){
+ if(!ready||token!==session)throw Error('Pico disconnected');
+ const result=await api.send(line);
+ if(!ready||token!==session)throw Error('Pico disconnected');
+ return result;
+}
+async function hold(){
+ if(!ferry()||!s.show[1])return;
+ if(!taking)taking=write('lead').catch(e=>{taking=null;throw e});
+ await taking;
+}
+function change(key,value,cmd,manual=false,delay=0){
+ if(!ready||busy)return;
+ const token=session;
+ const entry={value,done:0};
+ clearTimeout(pending.get(key)?.timer);
+ pending.set(key,entry);
+ async function send(){
+  try{
+   if(manual)await hold();
+   if(pending.get(key)!==entry)return;
+   await write(cmd,token);
+   entry.done=Date.now();
+  }catch(e){
+   if(pending.get(key)===entry)pending.delete(key);
+   if(token===session){render();failed(e)}
+  }
+ }
+ if(delay)entry.timer=setTimeout(send,delay);else send();
+ render();
+}
+function cancelEdits(){
+ for(const p of pending.values())clearTimeout(p.timer);
+ pending.clear();
+}
+async function run(lines,manual=false){
+ if(!ready||busy)return;
+ const token=session;
+ busy=true;render();
+ try{
+  if(manual)await hold();
+  for(const cmd of lines)await write(cmd,token);
+ }catch(e){if(token===session)failed(e)}
+ finally{if(token===session){busy=false;render()}}
+}
+function meter(parent,i,label){
+ const el=make(parent,'span','','pb-meter');
+ el.title=label;el.setAttribute('aria-hidden','true');
+ const bar=make(el,'i');
+ meters.push(()=>{const n=ready?s.peaks?.[i]||0:0;
+  bar.style.width=Math.min(100,100*Math.sqrt(n/32768))+'%';
+  bar.toggleAttribute('data-peak',n>=32767);
+ });
+}
+function fader(parent,name,short,read,edit,format=String){
+ const wrap=make(parent,'label','','pb-fader');
+ make(wrap,'span',short);
+ const el=make(wrap,'input');el.type='range';el.min=0;el.max=127;el.setAttribute('aria-label',name);
+ const out=make(wrap,'output');
+ el.oninput=()=>edit(+el.value);
+ readers.push(()=>{const v=ready?read():0;el.value=v;out.textContent=ready?format(v):'–'});
+}
+
+function matrix(name,labels,cols,field,verb,allowed){
+ const root=get(name),cells=[],head=[],names=[];
+ make(root,'span');
+ for(const col of cols){
+  const cell=make(root,'span','','pb-col');
+  if(col.startsWith('Synth')){
+   make(cell,'span','Synth\n','pb-long');cell.append(col.slice(-1));cell.title=col.replace('\n',' ');
+  }else cell.textContent=col;
+  head.push(cell);
+ }
+ labels.forEach((nameText,i)=>{
+  const label=make(root,'span','','pb-label');
+  names.push(make(label,'span',nameText));
+  if(name==='audio')meter(label,i,nameText);
+  cols.forEach((col,j)=>{
+   const key=field+i,bit=1<<j;
+   if(!allowed(i,j)){
+    const gap=make(root,'span','–','pb-blocked');
+    gap.title='Unavailable route';gap.setAttribute('aria-hidden','true');return;
+   }
+   const el=button(root,'',()=>{
+    const mask=current(key,s[field][i])^bit;
+    const autoRow=name==='midi'?i>=2&&i<=5:i>=2;
+    change(key,mask,verb+' '+i+' '+mask,autoRow);
+   });
+   el.className='pb-cell';
+   el.dataset.row=i;el.dataset.bit=bit;
+   if(name==='audio'&&i===5&&bit===8)el.dataset.chain='';
+   cells.push({el,i,j,key,bit});
+  });
+ });
+ return ()=>{
+  let count=0;
+  if(name==='midi'){
+   for(let j=0;j<2;j++)head[j].toggleAttribute('data-live',ready&&!!s.duet?.[2+j]);
+   names.forEach((text,i)=>{
+    text.textContent=ferry()&&i>=2&&i<=5?parts[i-2]:midi[i];
+    text.parentNode.toggleAttribute('data-muted',ready&&i>=2&&i<=9&&!ferry()&&!!(s.seq[6]&(1<<(i-2))));
+   });
+  }
+  for(const {el,i,j,key,bit} of cells){
+   el.title=names[i].textContent+' → '+cols[j].replace('\n',' ');
+   el.setAttribute('aria-label',el.title);
+   const v=ready?s[field][i]:0;
+   pressed(el,v&bit);
+   if(v&bit)count++;
+   el.toggleAttribute('data-wait',ready&&!!((current(key,v)^v)&bit));
+  }
+  get(name==='midi'?'mc':'ac').textContent=ready?count+' cables':'Waiting';
+ };
+}
+const drawMidi=matrix('midi',midi,['Synth\nA','Synth\nB','Kit','USB\nA','USB\nB','Rec','MIDI\nFX','Arp'],'routes','wire',
+ (row,col)=>col===5||col===7?row<2||row===10:col!==6||row!==10);
+const drawAudio=matrix('audio',rows,['Left','Right','Send X','Send Y'],'audio','audio',
+ (row,col)=>row<5||col<2||(row===5&&col===3));
+
+function release(el){
+ const k=held.get(el);if(!k)return;
+ held.delete(el);clearTimeout(k.timer);el.removeAttribute('data-held');
+ if(ready)write(k.off).catch(failed);
+}
+function releaseAll(){for(const el of [...held.keys()])release(el)}
+function sound(el,prefix){
+ if(!ready||busy||held.has(el))return;
+ el.setAttribute('data-held','');
+ const k={off:prefix+'0',start:Date.now(),timer:setTimeout(()=>release(el),3000)};
+ held.set(el,k);
+ write(prefix+'94').catch(e=>{if(held.get(el)===k)release(el);failed(e)});
+}
+[60,62,65,69,50,53,57].forEach((note,i)=>{
+ const text=['C4','D4','F4','A4','D3','F3','A3'][i],prefix='key '+(i<4?1:2)+' '+note+' ';
+ const el=button(get('notes'),text);
+ el.title='Keys '+(i<4?'A':'B')+' · '+text;el.setAttribute('aria-label',el.title);
+ el.onpointerdown=e=>{if(e.button)return;el.setPointerCapture(e.pointerId);sound(el,prefix)};
+ el.onpointerup=()=>{
+  const k=held.get(el);if(!k)return;
+  clearTimeout(k.timer);k.timer=setTimeout(()=>release(el),Math.max(0,160-(Date.now()-k.start)));
+ };
+ el.onpointercancel=()=>release(el);
+ el.onblur=()=>{if(!el.matches(':active'))release(el)};
+ el.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)sound(el,prefix)}};
+ el.onkeyup=e=>{if(e.key===' '||e.key==='Enter')release(el)};
+ el.onclick=e=>{if(!e.detail){sound(el,prefix);setTimeout(()=>release(el),260)}};
+});
+window.addEventListener('blur',releaseAll);
+window.addEventListener('pagehide',releaseAll);
+api.onPage(id=>{if(id!=='patchbay')releaseAll()});
+
+function readBus(i){return current('bus'+i,s.buses.slice(2*i,2*i+2))}
+function setBus(i,mode,level,delay){
+ change('bus'+i,[mode,level],'bus '+i+' '+mode+' '+level,true,delay);
+}
+for(let i=0;i<2;++i){
+ const el=make(get('effects'),'div','','pb-fx');
+ const tag=i?'Y':'X';
+ make(el,'strong',tag);
+ const select=make(el,'select');
+ select.setAttribute('aria-label','Effect '+tag);
+ modes.forEach((mode,n)=>{
+  if(i&&n===4)return;
+  make(select,'option',mode).value=n;
+ });
+ select.onchange=()=>setBus(i,+select.value,readBus(i)[1],0);
+ readers.push(()=>{
+  select.value=ready?readBus(i)[0]:0;
+  if(!i)select.querySelector('[value="4"]').disabled=!s?.images?.[3];
+ });
+ fader(el,'Effect '+tag+' level','Level',()=>readBus(i)[1],v=>setBus(i,readBus(i)[0],v,65));
+}
+const master=()=>current('master',s.master);
+fader(get('main'),'Master level','Master',master,v=>change('master',v,'master '+v,false,65));
+for(let i=0;i<2;i++){
+ const block=make(get('main'),'div','','pb-row');
+ make(block,'small',i?'R':'L');
+ const wrap=make(block,'span','','pb-grow');meter(wrap,7+i,'Master');
+}
+rows.forEach((label,i)=>{
+ const card=make(get('strips'),'div','','pb-channel');
+ const top=make(card,'div','','pb-row');
+ make(top,'span',label);
+ const key='strip'+i,read=()=>current(key,s.strips[i]);
+ function edit(shift,mask,v,delay){
+  const next=(read()&~(mask<<shift))|(v<<shift);
+  change(key,next,'strip '+i+' '+(next&127)+' '+((next>>8)&127)+' '+((next>>16)&1),false,delay);
+ }
+ const mute=button(top,'Mute',()=>edit(16,1,1-((read()>>16)&1),0));
+ mute.setAttribute('aria-label','Mute '+label);
+ meter(card,i,label);
+ readers.push(()=>{
+  const m=ready&&!!(read()&65536);
+  pressed(mute,m);card.toggleAttribute('data-muted',m);
+ });
+ fader(card,label+' level','Level',()=>read()&127,v=>edit(0,127,v,65));
+ fader(card,label+' pan','Pan',()=>(read()>>8)&127,v=>edit(8,127,v,65),
+  v=>v===64?'C':(v<64?'L':'R')+Math.abs(v-64));
+});
+const finalStrip=make(get('strips'),'div','','pb-channel');
+const controls=make(finalStrip,'div','','pb-row');
+make(controls,'span','Master');
+button(controls,'Unity',()=>change('master',100,'master 100'));
+meter(finalStrip,7,'Left');meter(finalStrip,8,'Right');
+fader(finalStrip,'Master strip level','Level',master,v=>change('master',v,'master '+v,false,65));
+get('jump').onclick=e=>{e.preventDefault();get('strips').scrollIntoView({block:'center'})};
+
+const clock=page.querySelector('.pb-clock');
+const beats=Array.from({length:16},()=>make(clock,'i'));
+const scenes=sections.map(([title,hint],i)=>{
+ const el=button(get('scenes'),(i+1)+' · '+title,()=>{
+  cancelEdits();run(['ferry '+i]);
+ });
+ make(el,'small',hint);return el;
+});
+get('tour').onclick=()=>{releaseAll();cancelEdits();taking=null;run(['show 3'])};
+get('lead').onclick=()=>run(['lead']);
+get('play').onclick=()=>{releaseAll();run([s.show[4]?'halt':'start'])};
+get('harm').onclick=()=>{releaseAll();run(['harmony '+Number(!s.seq[9])])};
+get('major').onclick=()=>change('minor',0,'minor 0');
+get('minor').onclick=()=>change('minor',127,'minor 127');
+get('chain').onclick=()=>get('audio').querySelector('[data-chain]').click();
+get('swap').onclick=()=>{
+ const lines=[];
+ s.audio.forEach((v,i)=>{
+  const m=current('audio'+i,v);
+  const next=(m&12)|((m&1)<<1)|((m&2)>>1);
+  if(m!==next)lines.push('audio '+i+' '+next);
+ });
+ if(lines.length)run(lines,true);
+};
+function render(){
+ const enabled=ready&&!busy;
+ for(const el of page.querySelectorAll('button,input,select'))el.disabled=!enabled;
+ drawMidi();drawAudio();
+ const [preset,auto,scene,step,running]=s?.show||[];
+ const active=ready&&ferry(),sx=s?.seq||[];
+ const clockStep=step||0;
+ beats.forEach((el,i)=>el.toggleAttribute('data-now',!!running&&(clockStep&15)===i));
+ scenes.forEach((el,i)=>{el.disabled=!enabled||!active;pressed(el,active&&scene===i)});
+ get('state').textContent=!ready?'Connect Pico to see its wiring':busy?'Sending to Pico…':
+  (shows[preset]||'Studio')+' · '+(running?'Playing':'Stopped')+' · '+(auto?'Automatic':'Manual')+
+  (sx[13]?' · '+sx[13]+' routing errors':'');
+ get('bar').textContent=active?'Bar '+(1+(step>>4))+' / 8':'New scene every two bars · 120 BPM';
+ get('help').textContent=!active?'Playing this preset replaces the current rack and edits.':auto?
+  'Pick a scene to hold. Restarting the tour resets the rack and edits.':'Scene held. Restarting the tour resets the rack and edits.';
+ get('lead').disabled=!enabled||!auto;
+ get('play').textContent=running?'■ Stop':'▶ Play';
+ get('tour').textContent=active?'Restart tour':'Play Night Ferry';
+ get('mtip').textContent=s?.rack?.[1]&&!s.rack[2]?'Six voices on A. B is silent in this bank.':
+   active?'Tracks 1–4 carry the score. Editing their cables holds the scene.':'Tap to latch a cable. Dashes mark unavailable paths.';
+ const custom=!!s?.images?.[2];
+ get('harm').textContent=custom?'MIDI FX on A':'Harmony A';
+ get('major').textContent=custom?'CC1 min':'Major';
+ get('minor').textContent=custom?'CC1 max':'Minor';
+ const cc=current('minor',sx[10]||0);
+ pressed(get('harm'),sx[9]);pressed(get('major'),cc<64);pressed(get('minor'),cc>=64);
+ get('proc').textContent='Enabling this shortcut sends Keys A to Rec + MIDI FX, then to '+(s?.rack?.[0]?'Synth A + USB A.':'Synth B + USB A.');
+ pressed(get('chain'),ready&&(s.audio[5]&8));
+ get('fxinfo').textContent=ready&&s.images?.[3]?'VM is available on X. Send its return to Y to stack effects.':'Install a custom effect on the Synth page to use VM on X.';
+ for(const read of readers)read();
+ for(const update of meters)update();
+}
+function update(next){
+ const valid=!!(next?.engine?.[1]&&next?.show?.length===5&&next.routes?.length===11&&next.audio?.length===7&&next.strips?.length===7&&next.buses?.length===4&&next.seq);
+ if(!valid){
+  ready=false;session++;busy=false;taking=null;cancelEdits();releaseAll();
+ }else{
+  if(!next.show[1]||next.show[0]!==3)taking=null;
+  if(s?.show&&next.show[0]!==s.show[0])cancelEdits();
+  const actual={master:next.master,minor:next.seq[10],bus0:next.buses.slice(0,2),bus1:next.buses.slice(2)};
+  for(const [field,prefix] of [['strips','strip'],['routes','routes'],['audio','audio']])
+   next[field].forEach((v,i)=>actual[prefix+i]=v);
+  for(const [key,p] of pending){
+   if(p.done&&(String(actual[key])===String(p.value)||Date.now()-p.done>850))pending.delete(key);
+  }
+  ready=true;
+ }
+ s=valid?next:null;
+ render();
+}
+update(api.status);
+api.onStatus(update);
+})();
+</script>

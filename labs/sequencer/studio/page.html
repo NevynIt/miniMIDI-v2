@@ -1,0 +1,375 @@
+<style>
+#sequencer .sq{--ink:#123335;--line:#d6e0d9;color:var(--ink);font:500 14px/1.4 system-ui,sans-serif;letter-spacing:normal}
+#sequencer .sq *{box-sizing:border-box}
+#sequencer .sq fieldset{margin:0;padding:0;border:0;min-width:0}
+#sequencer .sq .box{padding:clamp(10px,1.8vw,22px);background:#fff;border-radius:20px;margin:12px 0;border:1px solid var(--line);min-width:0}
+#sequencer .sq .band{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#sequencer .sq .right{margin-left:auto}
+#sequencer .sq .gap{margin-top:14px}
+#sequencer .sq button,#sequencer .sq select,#sequencer .sq input{color:inherit;background:#f6f7f3;border:1px solid var(--line);border-radius:10px;font:650 13px system-ui;min-height:36px;width:auto;min-width:0;max-width:100%;margin:0;letter-spacing:normal;padding:7px 11px;text-transform:none;box-shadow:none}
+#sequencer .sq input{width:72px;padding:7px 6px;font-variant-numeric:tabular-nums}
+#sequencer .sq label{display:grid;gap:4px;color:#496763;font:650 11px/1.2 system-ui}
+#sequencer .sq button{cursor:pointer;touch-action:manipulation;user-select:none}
+#sequencer .sq button:enabled:hover{border-color:#123335}
+#sequencer .sq button:focus-visible{outline:3px solid #296bb1;outline-offset:1px}
+#sequencer .sq button:disabled{opacity:.5;cursor:default}
+#sequencer .sq button[aria-pressed=true],#sequencer .sq .dark{background:#123335;color:white;border-color:#123335}
+#sequencer .sq button.primary{background:#c9fa79;border-color:#b1e06d;color:#123335;padding-inline:20px}
+#sequencer .sq .record[aria-pressed=true]{background:#ad342b;color:white;border-color:#ad342b}
+#sequencer .sq .muted{color:#536e69;font-size:12px}
+#sequencer .sq h2,#sequencer .sq h3{margin:0;font:750 22px/1.1 system-ui;letter-spacing:-.7px;color:inherit}
+#sequencer .sq h3{font-size:17px}
+#sequencer .sq .digits{font:650 14px/1.2 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+#sequencer .sq .sline{display:grid;grid-template-columns:106px 34px repeat(16,minmax(0,1fr));align-items:center;gap:5px;margin:5px 0;--h:clamp(28px,3vw,42px)}
+#sequencer .sq .sline button{padding:0;min-height:var(--h);height:var(--h);border-radius:8px;font-size:12px}
+#sequencer .sq .lane{display:flex;align-items:center;gap:6px;justify-content:flex-start;background:white;border-color:transparent;padding-inline:6px!important}
+#sequencer .sq .lane:before{content:"";width:8px;height:15px;border-radius:5px;background:var(--tone)}
+#sequencer .sq .lane span{font-size:10px;font-weight:600;margin-left:auto}
+#sequencer .sq .pad{position:relative;background:#edf0ec;border-color:transparent;box-shadow:inset 0 -2px #1233350c}
+#sequencer .sq .pad:nth-child(4n+3){background:#dce6e2}
+#sequencer .sq .pad[aria-pressed=true]{color:#123335;background:var(--tone);border-color:#12333515;box-shadow:inset 0 -3px #12333520}
+#sequencer .sq .dim .pad{opacity:.45}
+#sequencer .sq .pad:disabled{background:transparent;box-shadow:none;border:1px dashed #dbe1db}
+#sequencer .sq .live:after{content:"";width:7px;height:7px;background:#123335;position:absolute;inset:calc(50% - 3px);border-radius:50%}
+#sequencer .sq .here{outline:2px solid #123335;outline-offset:-2px}
+#sequencer .sq .picked{box-shadow:inset 0 0 0 3px white,0 0 0 2px #123335!important}
+#sequencer .sq .ruler{font:600 11px/1.5 ui-monospace,monospace;text-align:center;color:#536e69}
+#sequencer .sq .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#sequencer .sq .pair .box{margin:0}
+#sequencer .sq .keys{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:12px}
+#sequencer .sq .keys button{min-height:65px;padding:0;background:#f3f2ea;box-shadow:inset 0 -4px #12333512;touch-action:none}
+#sequencer .sq .keys button.down{background:#c9fa79;box-shadow:none}
+#sequencer .sq .edit{border-top:1px solid var(--line);padding-top:12px;align-items:flex-end}
+#sequencer .sq [hidden]{display:none!important}
+#sequencer .sq .error{color:#a03920}
+#sequencer .sq .show{color:#fff;background:#123335;border-radius:16px;margin-top:12px;padding:14px 18px;gap:12px}
+#sequencer .sq .show strong{font-size:17px;letter-spacing:-.3px}
+#sequencer .sq .show .digits{color:#c9fa79;font-size:12px;line-height:1.55}
+#sequencer .sq .show button:not(.primary){background:#214748;border-color:#78948a;color:white}
+#sequencer .sq .bars{flex:1 1 160px;display:grid;grid-template-columns:repeat(16,1fr);gap:4px}
+#sequencer .sq .bars i{height:10px;border-radius:3px;background:var(--tone);opacity:.35}
+#sequencer .sq .bars i.played{opacity:.82}
+#sequencer .sq .bars i.current{opacity:1;outline:2px solid white;outline-offset:1px}
+#sequencer .sq .wire{border-top:1px solid var(--line);padding-top:10px;font-size:12px}
+#sequencer .sq .wire a{color:inherit;text-decoration:underline;font-weight:700}
+@media(max-width:850px){
+#sequencer .sq .bars{flex-basis:100%;order:3}
+#sequencer .sq .pair{grid-template-columns:1fr}
+#sequencer .sq .sline{grid-template-columns:85px 27px repeat(16,minmax(0,1fr));gap:3px}
+#sequencer .sq .sline button{font-size:11px;border-radius:6px}
+#sequencer .sq .lane{gap:3px;padding-inline:3px!important}
+}
+@media(max-width:620px){
+#sequencer .sq .sline{grid-template-columns:71px 23px repeat(8,minmax(0,1fr));--h:31px}
+#sequencer .sq .lane:before{width:4px}
+#sequencer .sq .band{gap:6px}
+#sequencer .sq .band button{padding-inline:8px;font-size:12px}
+#sequencer .sq .right{margin-left:0}
+#sequencer .sq .sline .lane{font-size:10px}
+#sequencer .sq .box{padding:10px 8px}
+}
+</style>
+<div class="sq">
+ <div class="band"><h2>Sequencer</h2><span id="sq-now" class="muted" role="status">Connect Pico to read the score.</span><b class="right digits" id="sq-beat"></b></div>
+ <fieldset disabled id="sq-controls">
+  <div class="band show">
+   <div><strong id="sq-preset">Studio</strong><div class="digits" id="sq-section">Waiting for Pico</div></div>
+   <div class="bars" id="sq-bars" aria-hidden="true"></div>
+   <div class="band right"><button class="primary" id="sq-train">▶ Night Train</button><button id="sq-lead" data-send="lead">Take control</button></div>
+  </div>
+  <div class="box">
+   <div class="band">
+    <button class="primary" data-send="start" id="sq-play">▶ Play</button>
+    <button data-send="score stop" title="Stop new steps and let echoes finish">■ Stop</button>
+    <input id="sq-bpm" type="number" min="20" max="300" aria-label="Tempo in BPM"><span class="muted">BPM</span>
+    <div class="band right"><select id="sq-song" aria-label="Choose a groove"><option value="1">After Hours</option><option value="2">Loose Change</option><option value="3">Third Rail</option><option value="4">Atlas</option><option value="5">Orbit · 3 / 4 / 7</option><option value="0">Empty</option></select><button id="sq-load">Load</button></div>
+   </div>
+   <div class="band gap">
+    <b>Scene</b><button data-send="scene 0">A</button><button data-send="scene 1">B</button><button data-send="scene 2">C</button>
+    <button data-send="score one" title="Set the downbeat now">This is one</button>
+    <div class="right band"><button id="sq-mode" aria-pressed="false">Edit hit</button><button id="sq-prev" aria-label="Previous steps">‹</button><span id="sq-range" class="digits"></span><button id="sq-next" aria-label="Next steps">›</button></div>
+   </div>
+   <div id="sq-grid" class="gap"></div>
+   <div class="band gap muted"><span id="sq-tip">Tap a pad to add or remove a hit. Shift-click to edit. Dots mark recorded notes.</span><span id="sq-count" class="right"></span></div>
+   <div class="band edit gap" id="sq-hit" hidden>
+    <strong id="sq-hitname"></strong>
+    <label>Note<input type="number" id="sq-key" min="0" max="127"></label>
+    <label>Velocity<input type="number" id="sq-vel" min="1" max="127"></label>
+    <label>Gate %<input type="number" id="sq-gate" min="1" max="102400"></label>
+    <label>Chance %<input type="number" id="sq-chance" min="0" max="100"></label>
+    <label>Hits<input type="number" id="sq-repeat" min="1" max="8"></label>
+    <label>Every N<input type="number" id="sq-every" min="1" max="64"></label>
+    <button id="sq-write" class="dark">Apply hit</button><button id="sq-dismiss">Close</button>
+   </div>
+  </div>
+  <div class="pair">
+   <div class="box">
+    <div class="band"><h3 id="sq-focus">Track</h3><span class="muted" id="sq-route"></span><button id="sq-solo" class="right">Solo</button></div>
+    <div class="band gap"><span>Pattern</span><button data-launch="0">A</button><button data-launch="1">B</button><button data-launch="2">C</button><button id="sq-chain" title="Start a chain immediately">A A B C ↻</button></div>
+    <div class="band gap">
+     <label>Steps<input type="number" id="sq-size" min="1" max="64"></label>
+     <label>Transpose<input type="number" id="sq-trans" min="-24" max="24"></label>
+     <label>Swing %<input type="number" min="0" max="50" id="sq-swing"></label>
+     <label>Echoes<input type="number" min="0" max="3" id="sq-echo"></label>
+     <label>Speed<select id="sq-speed"><option value="0">½×</option><option value="1">1×</option><option value="2">2×</option></select></label>
+     <label>Direction<select id="sq-dir"><option value="0">Forward</option><option value="1">Reverse</option><option value="2">Bounce</option></select></label>
+    </div>
+    <div class="muted gap" id="sq-pending">Scene and pattern changes land at the next bar during playback.</div>
+   </div>
+   <div class="box">
+    <div class="band"><h3 id="sq-rec">Play a reply</h3><select class="right" id="sq-port" aria-label="Play keys on"><option value="1">Keys A</option><option value="2">Keys B</option></select><button id="sq-arp">Arp</button></div>
+    <div class="keys" id="sq-keys"></div>
+    <div class="band gap"><button id="sq-take" class="record">● Overdub</button><button id="sq-capture">Capture</button><button id="sq-undo">Undo take</button></div>
+    <div id="sq-passes" class="band gap"></div>
+    <div class="band gap wire"><b>Record input</b><span id="sq-source"></span><a class="right" href="#patchbay">Change in Patchbay ↗</a></div>
+    <div class="muted" id="sq-arpin"></div>
+    <div class="muted gap">Keys A/B selects where these pads play. Patch a source to Record to capture it. Capture keeps the last two complete bars. Overdub adds each lap.</div>
+   </div>
+  </div>
+ </fieldset>
+ <div class="band gap muted"><span id="sq-msg" role="status"></span><span id="sq-health" class="right"></span></div>
+</div>
+<script>
+(() => {
+ 'use strict';
+ const root=document.querySelector('#sequencer .sq'), $=name=>root.querySelector('#sq-'+name);
+ const all=sel=>[...root.querySelectorAll(sel)], api=Ensemble;
+ const tracks=['Kick','Clap','Hats','Rim','Bass','Pluck','Pad','Lead'];
+ const tones=['#ff917d','#ffbd74','#f9dc78','#c9eb96','#67ddbc','#88cbf5','#c6abf6','#f3a5cc'];
+ const songs=['Empty','After Hours','Loose Change','Third Rail','Atlas','Orbit'];
+ const presets=['First Light','Glass Tide','Night Train','Night Ferry','Tide'];
+ const sections=['Intro','Intro','All aboard','All aboard','Night run','Night run','Night run','Fill','Breakdown','Breakdown','Return','Return','All aboard','All aboard','Night run','Turnaround'];
+ const lamps=sections.map((_,i)=>{
+   const el=document.createElement('i');
+   el.style.setProperty('--tone',tones[[3,3,4,4,5,5,5,1,6,6,5,5,4,4,5,7][i]]);
+   $('bars').append(el);
+   return el
+ });
+ const letters='ABC', pad=n=>String(n).padStart(2,'0');
+ let status=null,grid=null,track=5,base=0,width=0,edit=false,chosen=null,query=false,again=false,epoch=0;
+ const down=new Map(), narrow=matchMedia('(max-width:620px)');
+ const active=()=>api.active==='sequencer';
+ const pressed=(el,b)=>el.setAttribute('aria-pressed',String(!!b));
+ const value=(el,v)=>{if(document.activeElement!==el&&el.value!==String(v))el.value=v};
+ const lane=()=>grid?.lanes[track-1];
+ function message(msg,error=false){$('msg').textContent=msg;$('msg').classList.toggle('error',error)}
+ function failure(e){const text=e.message||String(e);message(text,true);api.report(text)}
+ async function send(line,msg=''){
+   if(!status)return false;
+   try{await api.send(line);message(msg);return true}
+   catch(e){failure(new Error(msg&&line.startsWith('capture ')?'Play two completed bars first. Check recorder and storage.':e.message));return false}
+   finally{read()}
+ }
+ function rebuild(){
+   width=narrow.matches?8:16;
+   base=Math.floor(base/width)*width;
+   let html='<div class="sline ruler"><span>TRACK</span><span>M</span>';
+   for(let j=0;j<width;j++)html+='<span>'+pad(base+j+1)+'</span>';
+   html+='</div>';
+   tracks.forEach((name,i)=>{
+     html+=`<div class="sline" style="--tone:${tones[i]}"><button class="lane" data-tr="${i+1}">${name}<span></span></button><button data-mute="${i+1}" aria-label="Mute ${name}">M</button>`;
+     for(let j=0;j<width;j++)html+=`<button class="pad" data-at="${base+j+1}" aria-label="${name} step ${base+j+1}"></button>`;
+     html+='</div>';
+   });
+   $('grid').innerHTML=html;
+   $('range').textContent=pad(base+1)+'–'+pad(base+width);
+   $('prev').disabled=!base;
+   $('next').disabled=base+width>=64;
+ }
+ function closeHit(){chosen=null;$('hit').hidden=true}
+ function studio(){
+   const [preset,automatic,section,,running]=status.show||[];
+   const train=preset===2,rolling=train&&automatic&&running;
+   $('preset').textContent=presets[preset]||'Studio';
+   $('section').textContent=rolling?'Bar '+pad(section+1)+' / 16 · '+sections[section]:
+     !running?'Stopped':automatic?'Automatic':'Manual';
+   $('train').textContent=train?'↻ Night Train':'▶ Night Train';
+   $('lead').disabled=!automatic;
+   $('bars').hidden=!rolling;
+   lamps.forEach((lamp,i)=>lamp.className=i===section?'current':i<section?'played':'');
+   const sources=bit=>[[0,'Keys A'],[1,'Keys B'],[10,'MIDI processor']]
+     .filter(([row])=>(status.routes?.[row]||0)&bit).map(([,name])=>name).join(' + ');
+   const record=sources(32);
+   $('source').textContent=record||'Nothing patched';
+   $('source').classList.toggle('error',!record);
+   $('arpin').textContent='Arp input · '+(sources(128)||'Nothing patched');
+ }
+ function show(){
+   $('controls').disabled=!status||!grid;
+   if(!status||!grid)return;
+   studio();
+   const s=status.seq, h=lane(),m=grid.mix;
+   if(chosen&&(chosen.tr!==track||chosen.slot!==h[0]))closeHit();
+   $('count').textContent=grid.rows+' / '+grid.limit+' events';
+   all('[data-tr]').forEach((el,i)=>{
+     let row=el.parentElement,[slot,on,pos,len,pending,mask,raw]=grid.lanes[i];
+     const mute=s[6]&(1<<i);
+     el.firstElementChild.textContent=on?letters[slot]:'–';
+     pressed(el,i+1===track);
+     pressed(el.nextElementSibling,mute);
+     row.classList.toggle('dim',!on||!!mute);
+     row.querySelectorAll('.pad').forEach(b=>{
+       let n=+b.dataset.at-1,bit=1<<(n%16);
+       b.disabled=n>=len;
+       pressed(b,n<len&&(mask&bit));
+       b.classList.toggle('live',n<len&&!!(raw&bit));
+       b.classList.toggle('here',!!s[1]&&!!on&&n===pos);
+       b.classList.toggle('picked',!!chosen&&i+1===track&&n===chosen.n-1)
+     })
+   });
+   $('focus').textContent=tracks[track-1]+' '+letters[h[0]];
+   const wire=status.routes?.[track+1]||0;
+   $('route').textContent=['Synth A',status.rack?.[2]===0?'Synth B (inactive)':'Synth B','Kit','USB A','USB B','Record','MIDI processor','Arp'].filter((_,i)=>wire&(1<<i)).join(' + ')||'Unpatched';
+   all('[data-launch]').forEach(el=>pressed(el,h[1]&&+el.dataset.launch===h[0]));
+   $('pending').textContent=h[4]?'Next bar → '+(h[4]===1?'stop':letters[h[4]-3]):'Scenes and patterns launch next bar. The A A B C chain starts now.';
+   [['trans',m[0]-127],['swing',m[1]],['speed',m[2]],['dir',m[3]],['echo',m[4]],['size',h[3]]].forEach(([k,v])=>value($(k),v));
+   pressed($('solo'),m[5]);
+   const passes=grid.passes.slice().reverse();
+   const passHTML=passes.map(([id,group,mute],i)=>`<button data-pass="${id}" title="Take ${group}" aria-pressed="${!mute}">${mute?'Muted':'Pass'} ${i+1}</button>`).join('');
+   if($('passes').dataset.last!==passHTML){$('passes').innerHTML=passHTML;$('passes').dataset.last=passHTML}
+   $('undo').disabled=!passes.length||!!s[4];
+   $('capture').disabled=!!s[4]||!s[1];
+   $('take').textContent=s[4]?'End take':'● Overdub';
+   pressed($('take'),s[4]);
+   $('rec').textContent=s[4]?'Recording '+tracks[s[4]-1]:'Play a reply';
+   pressed($('arp'),s[8]===track);
+   $('arp').textContent=s[8]?'Arp · '+tracks[s[8]-1]:'Arp';
+   $('arp').disabled=!!s[4]
+ }
+ async function read(){
+   if(!status||!active())return;
+   if(query){again=true;return}
+   query=true;
+   const rev=epoch,focus=track,page=Math.floor(base/16);
+   try{
+     const answer=await api.send('score grid '+focus+' '+page);
+     if(!answer?.lanes)throw Error('Score readback unavailable');
+     if(rev===epoch&&focus===track&&page===Math.floor(base/16)){grid=answer;show()}
+   }catch(e){if(status&&rev===epoch)message(e.message,true)}
+   finally{query=false;if(again){again=false;read()}}
+ }
+ function select(tr){
+   if(track!==tr){track=tr;closeHit();grid=null;$('controls').disabled=true;read()}
+ }
+ const hitFields=['key','vel','gate','chance','repeat','every'];
+ async function editHit(tr,slot,n){
+   const rev=epoch;
+   try{
+     const answer=await api.send(`score step ${tr} ${slot} ${n}`);
+     if(rev!==epoch||tr!==track)return;
+     const [id,...fields]=answer.hit;
+     chosen={tr,slot,n,id};
+     hitFields.forEach((name,i)=>$(name).value=fields[i]);
+     $('hitname').textContent=tracks[tr-1]+' · '+pad(n);
+     $('write').textContent=id?'Apply hit':'Add hit';
+     $('hit').hidden=false;show()
+   }catch(e){failure(e)}
+ }
+ function page(dir){base+=dir*width;closeHit();grid=null;rebuild();read()}
+ function feel(solo){send(`score feel ${track} ${$('speed').value} ${$('dir').value} ${$('echo').value} ${solo}`)}
+ root.addEventListener('change',e=>{
+   const el=e.target;
+   if(!grid||!el.checkValidity()||el.value==='')return;
+   if(el===$('bpm'))send('tempo '+el.value);
+   if(el===$('size'))send(`score size ${track} ${lane()[0]} ${el.value}`);
+   if(el===$('trans')||el===$('swing'))send(`mix ${track} ${24+Number($('trans').value)} ${$('swing').value}`);
+   if(['speed','dir','echo'].some(n=>$(n)===el))feel(grid.mix[5])
+ });
+ root.addEventListener('click',async e=>{
+   const b=e.target.closest('button');
+   if(!b||!status||!grid)return;
+   const d=b.dataset,s=status.seq;
+   if(b===$('train')){
+     if(!confirm('Load Night Train and replace the current performance, score and takes?'))return;
+     release();
+     if(await send('show 2')){
+       epoch++;grid=null;base=0;closeHit();rebuild();read()
+     }
+     return
+   }
+   if(d.send)return send(d.send);
+   if(d.tr)return select(+d.tr);
+   if(d.mute)return send('mute '+d.mute+' '+(s[6]&(1<<(d.mute-1))?0:1));
+   if(d.launch!=null)return send('score launch '+track+' '+d.launch);
+   if(d.pass)return send('score pass '+d.pass+' '+Number(b.getAttribute('aria-pressed')==='true'));
+   if(d.at){
+     const tr=+b.parentElement.querySelector('[data-tr]').dataset.tr,slot=grid.lanes[tr-1][0];
+     select(tr);
+     if(edit||e.shiftKey)return editHit(tr,slot,+d.at);
+     closeHit();
+     return send(`score flip ${tr} ${slot} ${d.at}`)
+   }
+   if(b===$('load')){
+     if(!confirm('Replace the current score and takes on the Pico?'))return;
+     if(await send('song '+$('song').value)){base=0;closeHit();rebuild();read()}
+   }
+   if(b===$('prev'))page(-1);
+   if(b===$('next'))page(1);
+   if(b===$('chain'))send('score chain '+track);
+   if(b===$('mode')){edit=!edit;pressed(b,edit);closeHit();show();$('tip').textContent=edit?'Tap a pad to shape its hit or add one.':'Tap to toggle. Shift-click to edit. Dots mark recorded notes.'}
+   if(b===$('dismiss')){closeHit();show()}
+   if(b===$('write')&&chosen){
+     const h=chosen;
+     if(hitFields.some(k=>!$(k).value||!$(k).reportValidity()))return;
+     if(await send(`score hit ${h.tr} ${h.slot} ${h.n} ${h.id} `+hitFields.map(k=>$(k).value).join(' '),'Hit saved on Pico')){closeHit();show()}
+   }
+   if(b===$('solo'))feel(1-grid.mix[5]);
+   if(b===$('arp'))send('arp '+(s[8]?0:track));
+   if(b===$('take')){
+     const t=track;
+     if(!s[4]&&!s[1]&&!await send('start'))return;
+     send('take '+(s[4]?0:t))
+   }
+   if(b===$('capture'))send('capture '+track,'Captured on '+tracks[track-1]);
+   if(b===$('undo'))send('undo '+track,'Take removed')
+ });
+ function note(port,k,v){if(status)api.send(`key ${port} ${k} ${v}`).catch(failure)}
+ $('keys').innerHTML=[62,64,65,67,69,72,74,77].map((k,i)=>`<button data-note="${k}">${['D','E','F','G','A','C','D⁺','F⁺'][i]}</button>`).join('');
+ $('keys').addEventListener('pointerdown',e=>{
+   const b=e.target.closest('[data-note]');
+   if(!b||!status||!grid)return;
+   e.preventDefault();b.setPointerCapture(e.pointerId);const port=$('port').value;down.set(e.pointerId,{b,port});b.classList.add('down');note(port,b.dataset.note,103)
+ });
+ function lift(id){
+   const held=down.get(id);if(!held)return;
+   const {b,port}=held;down.delete(id);b.classList.remove('down');note(port,b.dataset.note,0)
+ }
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])$('keys').addEventListener(type,e=>lift(e.pointerId));
+ function release(){for(const id of down.keys())lift(id)}
+ window.addEventListener('blur',release);
+ window.addEventListener('pagehide',release);
+ function update(next){
+   const before=status?.seq,oldPreset=status?.show?.[0];
+   status=next?.seq&&next.engine?.[1]?next:null;
+   if(!status){
+     epoch++;grid=null;release();closeHit();rebuild();$('controls').disabled=true;
+     $('now').textContent=next?'Waiting for the audio engine…':'Connect Pico to read the score.';
+     $('preset').textContent='Studio';$('section').textContent='Waiting for Pico';$('bars').hidden=true;
+     $('beat').textContent=$('count').textContent=$('health').textContent=$('source').textContent=$('arpin').textContent='';return
+   }
+   const s=status.seq;
+   if(!before||s[0]!==before[0]||oldPreset!==status.show?.[0]){epoch++;grid=null;closeHit();$('song').value=s[0]}
+   value($('bpm'),s[2]);
+   $('now').textContent=songs[s[0]]+(s[1]?' · Playing':' · Stopped');
+   $('beat').textContent=pad(Math.floor(s[3]/16)+1)+'.'+(1+Math.floor(s[3]%16/4))+'.'+pad(s[3]%4+1);
+   $('health').textContent=`${s[11]} messages · ${s[12]} overflow · ${s[13]} route errors`;
+   if(!active())return;
+   show();
+   // Same-song project recalls and Lua edits can change a stopped grid without changing its row count.
+   read()
+ }
+ narrow.addEventListener('change',()=>{rebuild();show();read()});
+ api.register?.('sequencer',()=>({track,base,port:+$('port').value}),data=>{
+   if(!data)return;
+   if(Number.isInteger(data.track)&&data.track>=1&&data.track<=8)track=data.track;
+   if(Number.isInteger(data.base)&&data.base>=0&&data.base<64)base=data.base;
+   $('port').value=data.port===2?'2':'1';
+   epoch++;closeHit();grid=null;rebuild();read()
+ });
+ api.onPage(id=>{if(id==='sequencer')read();else release()});
+ rebuild();
+ $('bars').hidden=true;
+ api.onStatus(update);
+ if(api.status)update(api.status)
+})();
+</script>

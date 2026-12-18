@@ -8,6 +8,9 @@
 #include <cstdio>
 #include <cstring>
 #include <lua.hpp>
+#ifdef MM_STUDIO
+#include "bindings.hpp"
+#endif
 #include <utility>
 #if MM_LEASE_STACK
 #include "../pico/stack.hpp"
@@ -378,6 +381,9 @@ int initialize(lua_State *L) {
     luaL_setfuncs(L, m.ops, 0);
     if (*m.name) lua_setfield(L, -2, m.name);
   }
+#ifdef MM_STUDIO
+  ::studio::bindings(L);
+#endif
   lua_setglobal(L, "mm");
   return 0;
 }

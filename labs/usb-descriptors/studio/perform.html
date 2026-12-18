@@ -1,0 +1,135 @@
+<div id="home" class="view">
+  <section class="stage">
+    <div class="row heading">
+      <div>
+        <small>01 &nbsp; / &nbsp; ON THE PICO</small>
+        <h1>Choose a set</h1>
+      </div>
+      <div class="intro">
+        <strong>Connect Pico → Listen → Press a cover</strong><br />Launching a set replaces live edits.
+        <a href="#projects">Save a project ↓</a>
+      </div>
+    </div>
+    <div id="covers"></div>
+    <div class="row transport">
+      <div class="launch">
+        <button id="runSet">▶ Start</button><button id="takeLead">Take over</button
+        ><span id="songState">Studio is offline</span>
+      </div>
+      <div id="steps" aria-label="Sixteenth position"></div>
+      <div class="launch">
+        <button data-scene="0">A</button><button data-scene="1">B</button
+        ><button data-scene="2">Fill</button>
+      </div>
+    </div>
+  </section>
+  <section class="mix">
+    <div class="row">
+      <div>
+        <small>02 &nbsp; / &nbsp; LIVE MIX</small>
+        <h2 id="rackState">Dual synth + kit</h2>
+      </div>
+      <div class="launch">
+        <span id="voices">48 kHz · Fixed16</span><a href="#patchbay">Edit routing ↗</a>
+      </div>
+    </div>
+    <div id="strips"></div>
+    <div id="returns"></div>
+  </section>
+  <section class="extra">
+    <div class="row">
+      <div>
+        <small>03 &nbsp; / &nbsp; PLAY</small>
+        <h2>Bring your own keys</h2>
+      </div>
+      <div class="launch">
+        <button id="midiSetup">Connect MIDI</button
+        ><select id="external" aria-label="Keyboard">
+          <option value="">On-screen keyboard</option></select
+        ><b>→</b
+        ><select id="cable" aria-label="Play through">
+          <option value="1">Keys A</option>
+          <option value="2">Keys B</option>
+        </select>
+      </div>
+    </div>
+    <div id="piano"></div>
+    <div class="row">
+      <div>
+        <span id="routeState">Click the keys or type A W S E D F T G Y H U J K</span>
+        <div id="bridgeState"></div>
+      </div>
+      <div class="launch">
+        <button id="down" aria-label="Octave down">−</button><b id="octave">C3</b
+        ><button id="up" aria-label="Octave up">+</button>
+      </div>
+    </div>
+    <details>
+      <summary>External controller &amp; APC Key 25 mk2</summary>
+      <p>
+        Connect an external keyboard to your computer. Pick its MIDI input above. Choose the matching
+        miniMIDI output for each cable, or leave it on serial. Keep this page open for forwarding.
+      </p>
+      <div class="launch">
+        <label
+          >Keys A
+          <select id="midiA"></select></label
+        ><label
+          >Keys B
+          <select id="midiB"></select></label
+        ><label
+          >APC panel
+          <select id="panel"></select
+        ></label>
+      </div>
+      <p>
+        Use the APC’s first port for keys and the second for its panel. Turn the eight encoders to change A
+        preset, tone, level, X effect, B preset, tone, level and X amount. The top six grid pads launch
+        sets. <a href="KNOBS.PDF" target="_blank">Knob guide ↗</a>
+      </p>
+    </details>
+  </section>
+  <section class="extra" id="projects">
+    <div class="row">
+      <div>
+        <small>04 &nbsp; / &nbsp; RECALL</small>
+        <h2>Keep this performance</h2>
+      </div>
+      <div class="launch">
+        <button id="saveFile">Save project ↓</button><button id="openFile">Load project ↑</button
+        ><input id="chooseFile" type="file" accept=".json,.mms" hidden />
+      </div>
+    </div>
+    <p>
+      Files include the Pico score, patches, mix, routes, detached Lua and editor drafts. Saving stops
+      playback. A playing set restarts from the top on recall. Only open projects you trust.
+    </p>
+    <div class="row">
+      <span id="bootInfo">One boot project in Pico flash</span>
+      <div class="launch">
+        <button id="storeBoot">Save to Pico</button><button id="recallBoot">Recall boot</button
+        ><button id="clearBoot">Clear boot</button>
+      </div>
+    </div>
+    <small id="saveState" role="status"></small>
+  </section>
+  <section class="extra">
+    <div class="row">
+      <b>Two MIDI pairs · stereo both ways · one cable</b><button id="newTake">Clear meters</button>
+    </div>
+    <p id="timing">Connect to read both cores and the audio deadline.</p>
+    <p>
+      The Pico runs the instruments, mixer, sequencer and Lua. Closing the page ends monitoring, computer
+      MIDI forwarding and the serial terminal. A detached script and the music keep running.
+    </p>
+    <p>
+      For live effects, send stereo audio from your computer to miniMIDI Studio. Add X or Y on USB L and R,
+      then listen to the return on separate headphones or speakers.
+    </p>
+    <div class="launch">
+      <a href="AFTER.MMS" download>Afterglow project ↓</a><a href="BAND.TXT" target="_blank">Dual rack ↗</a
+      ><a href="GLASS.TXT" target="_blank">Six voices ↗</a><a href="SHOW.LUA" download>Tide ↓</a
+      ><a target="_blank" href="NOTICE.TXT">Credits ↗</a>
+    </div>
+  </section>
+</div>

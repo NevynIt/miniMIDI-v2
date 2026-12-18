@@ -955,3 +955,21 @@ footer {
     flex-wrap: wrap;
   }
 }
+
+.ensemble, .ensemble span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+.ensemble {
+  background: #123335;
+  padding: 14px 20px;
+  margin-top: 20px;
+  border-radius: 12px;
+  font-size: 15px;
+}
+.ensemble a { color: #e3f3ef; text-decoration: none; }
+.ensemble a:hover { text-decoration: underline; }
+.ensemble b { color: #c9fa79; }

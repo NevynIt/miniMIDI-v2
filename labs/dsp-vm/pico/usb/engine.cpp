@@ -2,6 +2,9 @@
 #include "engine.hpp"
 #include "audio.hpp"
 #include "dsp/rack.hpp"
+#if DSP_TIDE
+#include "tide.hpp"
+#endif
 #if DSP_USB_RAM
 extern "C" {
 void *__dso_handle = nullptr;
@@ -18,6 +21,14 @@ struct Packet {
   uint8_t bytes[4];
 };
 mm::Ring<Packet, 128> returned;
+#if DSP_TIDE
+tide::Player player;
+void midiOut(int status, int a, int b) {
+  Packet packet{
+      {uint8_t(status >> 4), uint8_t(status), uint8_t(a), uint8_t(b)}};
+  returned.push(&packet, 1);
+}
+#endif
 static_assert(std::is_same_v<dsp::Sample, int16_t> && DSP_PHASE_BITS == 32);
 } // namespace
 bool receive(uint8_t *packet) {
@@ -30,6 +41,12 @@ bool receive(uint8_t *packet) {
 bool init() {
   if (!rack.loadPackage(package))
     return false;
+#if DSP_TIDE
+  if (rack.shared[5].size() != 3 || rack.parts.empty() ||
+      rack.parts.front().vm->program().midiInputs() != 1)
+    return false;
+  player.reset();
+#endif
   // Mono racks feed the same summed signal to every USB output.
   mono = std::none_of(rack.parts.begin(), rack.parts.end(), [](const auto &p) {
     return p.mix && p.vm->program().outputs > 1;
@@ -42,16 +59,26 @@ bool init() {
   }
   return true;
 }
-void reset() { rack.reset(); }
+void reset() {
+  rack.reset();
+#if DSP_TIDE
+  player.reset();
+#endif
+}
 bool process(Input in, Output out, Events midi) {
   using E = dsp::Event;
-  E events[maxEvents];
-  unsigned count = 0;
   if (midi.size() > maxEvents)
     return false;
+#if DSP_TIDE
+  E events[tide::capacity];
+  unsigned count = player.input(midi, rack, events, midiOut);
+#else
+  E events[maxEvents];
+  unsigned count = 0;
   for (auto m : midi) {
     int length = dsp::midiLength(m.status);
-    if (!length || m.cin == 4 || (length > 1 && m.data1 >= 128) || (length > 2 && m.data2 >= 128))
+    if (!length || m.cin == 4 || (length > 1 && m.data1 >= 128) ||
+        (length > 2 && m.data2 >= 128))
       continue;
     events[count++] = {0,
                        E::Raw,
@@ -61,6 +88,7 @@ bool process(Input in, Output out, Events midi) {
                        length > 2 ? m.data2 : 0,
                        double(m.status)};
   }
+#endif
   const int16_t *lanes[dsp::Channels] = {};
   int16_t samples[channels][frames];
   for (int c = 0; c < channels; ++c)
@@ -77,11 +105,15 @@ bool process(Input in, Output out, Events midi) {
       auto m = list.get(j);
       if (!m.valid(part.vm->program().midiOutputs()) || m.port > ports)
         continue;
+#if DSP_TIDE
+      player.observe(m);
+#endif
       unsigned cin = m.status < 240    ? m.status >> 4
                      : m.status >= 248 ? 15
                      : m.length == 1   ? 5
                                        : m.length;
-      Packet packet{{uint8_t(((m.port - 1) << 4) | cin), m.status, m.data1, m.data2}};
+      Packet packet{
+          {uint8_t(((m.port - 1) << 4) | cin), m.status, m.data1, m.data2}};
       returned.push(&packet, 1);
     }
   }
@@ -106,6 +138,9 @@ bool process(Input in, Output out, Events midi) {
     for (int i = 0; i < frames; ++i)
       out[i].sample[c] = dsp::saturate(mix[i]);
   }
+#if DSP_TIDE
+  player.finish(out);
+#endif
   return true;
 }
 } // namespace engine

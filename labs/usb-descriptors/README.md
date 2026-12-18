@@ -1,5 +1,15 @@
 # miniMIDI · USB device lab
 
+**[miniMIDI Studio](STUDIO.md)** · **[Pico RP2040 UF2](artifacts/miniMIDI-studio-pico.uf2)** · **[Pico 2 RP2350 UF2](artifacts/miniMIDI-studio-pico2.uf2)** · [Listen to all six sets with live CPU traces](artifacts/Studio.html) · [Measurements](artifacts/studio-results.json)
+
+Hold **BOOTSEL** as you plug in a stock Pico with a USB data cable. Release it and copy the matching UF2 to the boot drive. Open **STUDIO → START.HTM** in desktop Chrome or Edge. **Connect Pico → miniMIDI Studio → Listen → Afterglow**. Use headphones or speakers separate from the Pico. The pink cover starts a band on the board. Edit the score, synth, effects, routes and Lua while sharing a single connection.
+
+Studio uses 947,668 bytes of flash on the bench-tested Pico and 934,352 bytes on Pico 2 (build and target checked). The earlier demos below remain available.
+
+**[Ensemble](ENSEMBLE.md)** · **[Pico RP2040](artifacts/miniMIDI-ensemble-pico.uf2)** · **[Pico 2 RP2350](artifacts/miniMIDI-ensemble-pico2.uf2)** · [First Light · audio and CPU tour](artifacts/First-Light.html) · [MP3](artifacts/first-light.mp3) · [CPU measurements](artifacts/ensemble-results.json)
+
+Hold **BOOTSEL** while plugging in a stock Pico with a USB data cable. Release it and copy the matching UF2 to the boot drive. After reconnect, open **ENSEMBLE → START.HTM** in desktop Chrome or Edge. **Connect Pico → miniMIDI Duet → Listen → Play First Light**. Use separate headphones. Edit the running eight-track groove, rewire it or load your own Fixed16 instrument. The original Pico passed hardware tests. Pico 2 was build-checked.
+
 [**Duet**](DUET.md) · [Flash the combined synth + Lua demo](artifacts/miniMIDI-duet.uf2) · [Hear the board](artifacts/duet.wav) · [Download sources](artifacts/miniMIDI-duet.zip)
 
 [APC knob guide](artifacts/APC-keys.pdf) · [APC patchbay offline + live](artifacts/apc.html) · [**Standalone USB synth + headset**](USB-HOST.md) · [Pico host](artifacts/miniMIDI-host-pico.uf2) · [Pico 2 host](artifacts/miniMIDI-host-pico2.uf2) · [Startup cue](artifacts/host-startup.wav)

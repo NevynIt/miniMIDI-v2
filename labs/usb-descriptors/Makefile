@@ -38,7 +38,7 @@ build/model.js: $(MODEL) src/profile.hpp | build
 	$(EMXX) $(MODEL) -std=c++17 -Oz --no-entry -sMODULARIZE=1 -sEXPORT_NAME=UsbModel \
 	  -sEXPORTED_FUNCTIONS=_profile -sEXPORTED_RUNTIME_METHODS=cwrap -sENVIRONMENT=web,node -sSINGLE_FILE=1 -o $@
 
-serve: native web kit
+serve: native web kit studio-pack
 	python3 host/server.py
 
 build/unit: tests/unit.cpp src/profile.cpp src/profile.hpp src/audio.hpp src/command.hpp | build
@@ -139,3 +139,61 @@ test-host-audio: duet-pack
 apc-preview: | build
 	$(EMXX) -std=c++20 -Oz usb-host/preview.cpp --no-entry -sEXPORTED_FUNCTIONS=_edit -sSINGLE_FILE=1 -sENVIRONMENT=web -sWASM_ASYNC_COMPILATION=0 -o build/apc.js
 	python3 -c 'from pathlib import Path as P; P("artifacts/apc.html").write_text(P("usb-host/preview.html").read_text().replace("/*WASM*/",P("build/apc.js").read_text()))'
+
+.PHONY: ensemble ensemble-pack
+ensemble-pack: build/profile
+	cmake -G Ninja -S ensemble/dsp-vm -B build/ensemble-pack -DCMAKE_BUILD_TYPE=Release -DDSP_ARITHMETIC=FIXED -DDSP_PRECISION=16
+	cmake --build build/ensemble-pack --target cli --parallel 6
+	python3 ensemble/pack.py
+	python3 host/export.py artifacts/duet.json
+
+ENSEMBLE_BOARDS ?= pico pico2
+ensemble: ensemble-pack
+	@set -e; for board in $(ENSEMBLE_BOARDS); do \
+	  cmake -G Ninja -S firmware -B build/ensemble-$$board -DPICO_BOARD=$$board -DCMAKE_BUILD_TYPE=Release \
+	    -DMM_ENGINE="$(abspath engine/duet)" -DMM_DUET=ON -DMM_ENSEMBLE=ON; \
+	  cmake --build build/ensemble-$$board --parallel 6; \
+	  arm-none-eabi-size build/ensemble-$$board/mm_usb.elf; \
+	  test $$(stat -c %s build/ensemble-$$board/mm_usb.bin) -le 2097152; \
+	  cp build/ensemble-$$board/mm_usb.uf2 artifacts/miniMIDI-ensemble-$$board.uf2; \
+	  picotool info artifacts/miniMIDI-ensemble-$$board.uf2; \
+	done
+
+.PHONY: test-ensemble
+test-ensemble: ensemble-pack
+	$(CXX) -std=c++20 -O2 -Wall -Wextra -ffp-contract=off -Ibuild/ensemble-pack -Ibuild/ensemble -Ibuild -Isrc -Iengine/duet \
+	  -Iensemble -Iensemble/dsp-vm/include -Iensemble/patchbay/include -Iensemble/sequencer/include -Iensemble/sequencer/examples \
+	  -DMM_ENSEMBLE=1 -DMM_DUET=1 -DDSP_FIXED=1 -DDSP_NATIVE_CHAIN=1 -DDSP_PHASE_BITS=32 -DDSP_PRECISION=16 \
+	  tests/ensemble.cpp engine/duet/engine.cpp ensemble/band.cpp ensemble/patchbay/src/engine.cpp \
+	  ensemble/sequencer/src/*.cpp ensemble/sequencer/examples/grooves.cpp build/ensemble-pack/libdsp.a -o build/test-ensemble
+	build/test-ensemble
+
+.PHONY: studio studio-pack
+studio-pack: ensemble-pack
+	python3 studio/pack.py
+	python3 host/export.py build/studio/profile.json
+
+STUDIO_BOARDS ?= pico pico2
+studio: studio-pack
+	@set -e; for board in $(STUDIO_BOARDS); do \
+	  cmake -G Ninja -S firmware -B build/studio-$$board -DPICO_BOARD=$$board -DCMAKE_BUILD_TYPE=Release \
+	    -DMM_ENGINE="$(abspath studio)" -DMM_DUET=ON -DMM_ENSEMBLE=ON -DMM_STUDIO=ON; \
+	  cmake --build build/studio-$$board --parallel 6; \
+	  arm-none-eabi-size build/studio-$$board/mm_usb.elf; \
+	  test $$(stat -c %s build/studio-$$board/mm_usb.bin) -le 2031616; \
+	  cp build/studio-$$board/mm_usb.uf2 artifacts/miniMIDI-studio-$$board.uf2; \
+	  picotool info artifacts/miniMIDI-studio-$$board.uf2; \
+	done
+
+.PHONY: test-studio
+test-studio: studio-pack
+	cmake -G Ninja -S ensemble/dsp-vm -B build/studio-host -DCMAKE_BUILD_TYPE=Release -DDSP_CORE_ONLY=ON \
+	  -DDSP_ARITHMETIC=FIXED -DDSP_PRECISION=16 "-DCMAKE_CXX_FLAGS=-DMM_STUDIO=1 -DMM_DUET=1"
+	cmake --build build/studio-host --target dsp --parallel 6
+	$(CXX) -std=c++20 -O2 -Wall -Wextra -ffp-contract=off -Ibuild/studio-host -Ibuild/studio -Ibuild -Isrc -Iengine/duet \
+	  -Istudio -Istudio/parts -Iensemble -Iensemble/dsp-vm/include -Iensemble/patchbay/include -Iensemble/sequencer/include \
+	  -Iensemble/sequencer/examples -DMM_ENSEMBLE=1 -DMM_DUET=1 -DMM_STUDIO=1 -DDSP_CORE_ONLY=1 \
+	  -DDSP_FIXED=1 -DDSP_NATIVE_CHAIN=1 -DDSP_PHASE_BITS=32 -DDSP_PRECISION=16 \
+	  tests/integrated.cpp studio/engine.cpp studio/band.cpp ensemble/patchbay/src/engine.cpp \
+	  ensemble/sequencer/src/*.cpp ensemble/sequencer/examples/grooves.cpp build/studio-host/libdsp.a -o build/test-integrated
+	build/test-integrated

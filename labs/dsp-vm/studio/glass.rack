@@ -1,0 +1,57 @@
+; Glass Tide. Harmony lives upstream on core 0. Six voices share one program.
+@instrument Keys 6 b3 0 oldest 0 1
+@part Tide Keys mix
+.shared notes b3 18
+.group pair auto fm2
+.group amp auto vca
+.index cell auto 0
+.param depth auto 0 1 0.25196850 ratio 74
+.param ratio auto 0 1 0.25196850 ratio 71
+.param tail_time auto 0 1 0.66141732 ratio 72
+setup:
+  sel i0, notes
+  mov pair.op1.level, 0.18
+  mov amp.rise, 0.003
+  ret
+attack:
+  slot cell
+  lkp_arr i0, cell
+  note pair.op1.step, out
+  lit pair.op2.step, pair.op1.step
+  to7 x, ratio
+  shr x, 5
+  inc x
+  imul pair.op2.step, x
+  inc cell
+  lkp_arr i0, cell
+  mov amp.target, out
+  ret
+release:
+  mov amp.target, 0
+  ret
+stop:
+  mov amp.gain, 0
+  mov amp.target, 0
+  ret
+block:
+  ; Same 7-bit curves as the standalone panel, now calculated by the VM.
+  to7 pair.op2.level, depth
+  imul pair.op2.level, 185
+  to7 x, tail_time
+  lit amp.fall, 127
+  isub amp.fall, x
+  imul amp.fall, amp.fall
+  shr amp.fall, 8
+  inc amp.fall
+  ret
+sample:
+  native fm2, x, pair
+  native vca, x, amp
+  write 0, x
+  ret
+postblock:
+  jnz amp.gain, tail
+  jnz amp.target, tail
+  done
+tail:
+  ret

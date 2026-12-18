@@ -1,12 +1,18 @@
 # miniMIDI · Patchbay
 
-**Play C. Hear D, F♯ and A. Record just the C.** Select **Midnight Glass**, press **Play pattern**, then play the white keys with **A S D F**. Tap a lit pad to pull a cable. Select the name of a port to shape its sound.
+**Night Ferry** · [Play in a browser](http://localhost:8109/artifacts/Night-Ferry.html) · [Download the offline instrument](artifacts/Night-Ferry.html) · [Hear 16 seconds](artifacts/night-ferry.mp3)
+
+**Board downloads** · [Pico RP2040 UF2](artifacts/patchbay-pico-rp2040.uf2) · [Pico 2 RP2350 UF2](artifacts/patchbay-pico2-rp2350.uf2) · [Setup](#night-ferry-on-a-board)
+
+Start audio. Every two bars the same band changes its wiring. In **Fog bank**, the bells reach you only through the echo. Tap **Bells → Left** to hear the original. Try **Round trip**, pull the purple **+1** cable and listen to the repeats shorten. Press **Tour** to let the scenes change again.
+
+Play along with **A S D F** and **J K L**. **Stop** pauses the score and lets the tails ring. **Escape** latches Panic so you can rewire in silence. **Resume** brings the band back. The offline edition runs the Fixed16 player locally. **Load loop** supplies Playback L and R from a file. MIDI A and B show the last note and count.
+
+## Patchbay workbench
 
 [Browser workbench](http://localhost:8109/) · [Offline HTML](http://localhost:8109/Patchbay.html) · [Scope](SCOPE.md) · [Measurements and limits](docs/MEASUREMENTS.md)
 
-**Offline builds for a later hardware session** · [Pico RP2040 UF2](artifacts/patchbay-pico-rp2040.uf2) · [Pico 2 RP2350 UF2](artifacts/patchbay-pico2-rp2350.uf2)
-
-Both images have been cross-compiled and checked as files. No board has been accessed. The browser and PC use simulated devices throughout.
+**Play C. Hear D, F♯ and A. Record just the C.** Select **Midnight Glass**, press **Play pattern**, then play the white keys with **A S D F**. Tap a lit pad to pull a cable. Select the name of a port to shape its sound. This larger workbench uses simulated ports.
 
 ## Try a performance
 
@@ -57,21 +63,38 @@ node tests/browser.cjs
 
 The second command needs Node, Playwright and its Chromium installation. [Browser checks](tests/QA.md) observe the rendered samples through a virtual audio output. No Web MIDI, mic or USB permission is requested.
 
-## Later, on a board
+## Night Ferry on a board
 
-Rebuild the two images offline with the Pico SDK, Arm GCC, Ninja and picotool installed.
+1. Hold **BOOTSEL** while connecting a stock Pico or Pico 2 over a USB data cable. Release it and copy the matching UF2 above onto the mounted drive. This replaces the existing firmware.
+2. The board starts the eight-bar loop on power-up. Its LED marks the beat. Monitor **miniMIDI Night Ferry** stereo USB capture at 48 kHz in a DAW. Start at low volume and keep host monitoring off the board’s playback inputs.
+3. Open **START.HTM** on the read-only **FERRY** drive in desktop Chrome or Edge. **Connect Pico** opens the serial controls. For browser monitoring, **Listen** requests permission to find audio devices. Choose the board and separate headphones, then **Monitor**. Use a DAW if the browser cannot identify the device.
+4. Click **Crossing**, play a few keys and **Swap L / R**. Close the page. The board keeps playing with your edits until power-off. A serial terminal can also control it with the [command guide](pico/GUIDE.TXT).
+
+The [player](pico/player.cpp) runs the full Patchbay engine with 36 MIDI and 21 audio switches. USB provides two MIDI ports each way and stereo capture and playback. Cable edits affect future messages. An external instrument may miss a release. Panic also requests All Sound Off on used host MIDI channels. The [four voices and score](pico/ferry.cpp) are demo fixtures.
+
+**Build checks only.** Both UF2 families and their embedded disk contents passed offline checks. The [measured results](docs/MEASUREMENTS.md#night-ferry) cover native and browser audio. USB enumeration, sustained playback and timing on physical boards remain unverified.
+
+### Rebuild and verify
+
+Use the native and WebAssembly builds above. Keep the adjacent USB lab in this checkout. The board build uses the Pico SDK, Arm GCC, a host C++ compiler, Python 3, Ninja and picotool. FFmpeg is only for the MP3.
 
 ```sh
 export PICO_SDK_PATH=/opt/pico-sdk
 tools/pico.sh
+build/ferry build/night-ferry.wav
+ffmpeg -y -i build/night-ferry.wav -metadata title="Night Ferry" -metadata artist="miniMIDI Patchbay" -codec:a libmp3lame -b:a 192k artifacts/night-ferry.mp3
+tools/web.sh
+node tests/ferry-page.cjs
+node tests/ferry-browser.cjs
+node ensemble/check.cjs
 ```
 
-When a hardware session is authorized, hold **BOOTSEL** while connecting the matching stock board over a USB data cable. Release it and copy its UF2 onto the mounted drive. Open the USB serial terminal at 115200. The [demo](pico/probe.cpp) injects a test pulse every second. Expect three synth notes (62, 66, 69), one dry message and simulated mono levels 500 and 250. The LED pulses on synth activity.
+### Ensemble
 
-Press **m** to cut or restore the synth cable. The take stays connected. **f** toggles feedback. **p** engages Panic. Change the wiring while suspended, then press **r** to resume or **s** to trigger a fresh test. The terminal prints the peak routing time and late tick count. USB logging and scheduling can affect those counts. The probe uses no external synth or audio converter.
+The [combined demo contribution](ensemble/HANDOFF.md) is a separate page for the USB integrator’s shell. It routes Keys A/B and eight sequencer tracks to five MIDI destinations. Six mono sources feed two audio outputs. **Echo answers** separates the dry pair from the shared return. **Cloud room** leaves the synth sends open with dry cables removed.
 
 ## Lineage and boundaries
 
 Jill’s [miniMIDI virtual cable pairs](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src%20v0/miniMIDI.md#L5-L15) inspired the Return pairs. The original USB MIDI code preserved cable identity. Its message handler was unfinished. The new portable engine keeps identity but leaves packet decoding to adapters. GridPico’s `core/midi/patch_graph.c` and `api/local-router.md` at `2fa07061ca184bee3b4c56f3320a6d7efc78adb0` informed the bounded routing table, pending connections and deliberate feedback. These are new implementations.
 
-Only [engine.cpp](src/engine.cpp) and its header are required for routing. [Studio](src/studio.cpp) supplies test voices, effects, a player and a recorder for the PC and browser. They stand in for the [other labs](../ORCHESTRATION.md). Device drivers, production VM programs, physical surfaces, SD installation, cross-core scheduling and board output protection remain separate work.
+Only [engine.cpp](src/engine.cpp) and its header are required for routing. [Studio](src/studio.cpp) supplies test voices, effects, a player and a recorder for the PC and browser. Night Ferry reuses the [USB lab](../usb-descriptors/README.md) profile generator, command parser, stream clocks, queues, TinyUSB callbacks and read-only drive. [The build adapter](pico/usb.py) extracts the descriptor and audio callbacks at build time. Its source markers depend on that lab’s layout. Production VM programs, physical surfaces, SD installation and board output protection remain separate work.

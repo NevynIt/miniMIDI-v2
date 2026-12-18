@@ -871,9 +871,14 @@ th {
 }
 footer {
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
   font-size: 12px;
   color: #818e9e;
   padding: 20px 2px;
+}
+footer a {
+  color: var(--mint);
 }
 #notice {
   position: fixed;

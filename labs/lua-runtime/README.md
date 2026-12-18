@@ -10,6 +10,10 @@ UART 1   ─ native prompt ─ [private Lua] ─┘     ↑            ↑
                   source folders ← injected provider
 ```
 
+## Hardware duet
+
+[**Tide**](tide/README.md) runs its own Lua score on Pico and Pico 2 with a stereo Fixed16 DSP VM. Run `make tide` for both standalone UF2s and the native audio preview. The [Ensemble handoff](ensemble/HANDOFF.md) contains the separate combined-build contribution.
+
 ## Play it
 
 Open `dist/index.html` in a modern browser. The distributed page includes WebAssembly, Lua 5.4.8, the C++ instrument, the DSP VM and the examples. It works offline. From source, run `make serve` and open [the studio](http://127.0.0.1:8108).

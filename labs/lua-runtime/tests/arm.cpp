@@ -20,6 +20,33 @@ extern "C" void exercise() {
   auto lib = new (folders) Library(8192);
   auto s = new (storage) Station(*lib);
   auto &m = s->synth.memory;
+#if ARM_TIDE
+  m.capacity = 64 * 1024;
+  s->limits.slice = 96;
+  s->limits.perState = 36 * 1024;
+  s->synth.notify = [](int, int status, int, int) {
+    ++results[status == 144 ? 1 : status == 128 ? 2 : status == 176 ? 3 : 4];
+  };
+  s->line(0, "run /flash/show.lua");
+  while (s->busy())
+    s->step(s->now + 1);
+  results[5] = s->lastPeak;
+  results[6] = m.capacity - m.free();
+  View src;
+  if (!lib->read("/flash/show.lua", src)) return;
+  std::string cmd = "eval ";
+  for (char c : src)
+    cmd += c == '\n' ? ' ' : c;
+  s->synth.notify = nullptr;
+  s->line(0, cmd);
+  while (s->busy())
+    s->step(s->now + 1);
+  results[7] = s->lastPeak;
+  results[8] = m.capacity - m.free();
+  results[9] = s->errors;
+  results[10] = s->openMask;
+  results[0] = 4;
+#else
   m.capacity = 104 * 1024;
   s->limits.slice = 128;
   results[0] = 1;
@@ -81,4 +108,5 @@ extern "C" void exercise() {
   while (s->busy())
     s->step(10);
   if (s->errors == 1 && !s->openMask && m.free() == m.capacity) results[0] = 4;
+#endif
 }

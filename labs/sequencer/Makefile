@@ -22,7 +22,7 @@ build/replay: $(ADAPTER) $(HEADERS) examples/grooves.hpp | build
 	$(CXX) $(CXXFLAGS) -Iexamples $(ADAPTER) -o $@
 build/engine.js: $(ADAPTER) $(HEADERS) examples/grooves.hpp | build
 	em++ $(CXXFLAGS) -Iexamples $(ADAPTER) -O3 --no-entry -sMODULARIZE=1 -sEXPORT_NAME=createSequencer -sFILESYSTEM=0 -sSINGLE_FILE=1 -sENVIRONMENT=web,node -sEXPORTED_RUNTIME_METHODS=ccall -sALLOW_MEMORY_GROWTH=1 -o $@
-web: build/engine.js
+web: build/engine.js rehearsal
 	python3 tools/web.py
 serve: web
 	python3 -m http.server 8110 --bind 0.0.0.0 --directory dist
@@ -46,9 +46,41 @@ parity: build/replay build/engine.js
 PY_BROWSER ?= $(if $(wildcard /opt/browser-venv/bin/python),/opt/browser-venv/bin/python,python3)
 browser: web
 	$(PY_BROWSER) tests/browser.py
-check: test parity browser
+check: test parity browser night-train score-page
 	python3 tools/check_uf2.py
 build/bench: $(CORE) tests/bench.cpp examples/grooves.cpp examples/grooves.hpp $(HEADERS) | build
 	$(CXX) $(CXXFLAGS) -Iexamples $(filter %.cpp,$^) -o $@
 bench: build/bench
 	./build/bench
+
+# Override SCORE_ROOT with the integrator's read-only reduced C++ snapshot.
+SCORE_ROOT ?= .
+.PHONY: score-test
+score-test: | build
+	$(CXX) -O2 -Wall -Wextra -Wpedantic -std=c++17 -I$(SCORE_ROOT)/include -I$(SCORE_ROOT)/examples tests/score.cpp $(addprefix $(SCORE_ROOT)/,$(CORE)) $(SCORE_ROOT)/examples/grooves.cpp -o build/score
+	./build/score
+.PHONY: score-page
+score-page: score-test
+	$(PY_BROWSER) tests/score_page.py $(SCORE_SHELL)
+
+USB_LAB := ../usb-descriptors
+AUDIO_FLAGS := -std=c++20 -ffp-contract=off -Ipico -Iexamples -Iensemble -Ibuild/voice/build -I$(USB_LAB)/src -I$(USB_LAB)/dsp-vm/include -DDSP_FIXED=1 -DDSP_PRECISION=16 -DDSP_PHASE_BITS=32 -DDSP_CORE_ONLY=1
+.PHONY: performance sound
+sound: | build
+	python3 tools/sound.py
+performance: sound
+	$(CXX) $(CXXFLAGS) $(AUDIO_FLAGS) $(CORE) examples/grooves.cpp tests/performance.cpp $(USB_LAB)/dsp-vm/src/native.cpp -o build/performance
+	./build/performance
+
+.PHONY: night-train
+night-train: performance rehearsal
+	python3 tools/board.py
+	$(PY_BROWSER) tests/night_train.py
+	node tests/rehearse.cjs
+	$(PY_BROWSER) tests/rehearse.py
+
+.PHONY: rehearsal
+build/train.wasm: $(CORE) examples/grooves.cpp examples/train.cpp $(HEADERS) $(wildcard pico/*.hpp) ensemble/editor.hpp $(USB_LAB)/src/studio.hpp $(USB_LAB)/src/audio.hpp $(USB_LAB)/dsp-vm/examples/keys.rack $(USB_LAB)/dsp-vm/src/native.cpp | sound
+	em++ $(CXXFLAGS) $(AUDIO_FLAGS) $(filter %.cpp,$^) -O3 --no-entry -sSTANDALONE_WASM=1 -sEXPORTED_FUNCTIONS=_start_train,_request_train,_render_train -o $@
+rehearsal: build/train.wasm
+	python3 tools/board.py --rehearsal

@@ -1,0 +1,443 @@
+<style>
+#lua .td {
+  font: 15px/1.45 system-ui;
+  color: #123335;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 14px;
+  max-width: 1180px;
+  margin: auto;
+}
+#lua .td > * {
+  background: white;
+  border: 1px solid #12333522;
+  padding: 18px;
+  border-radius: 20px;
+  min-width: 0;
+}
+#lua .td h2 {
+  margin: 0;
+  font-size: 23px;
+  letter-spacing: -0.6px;
+}
+#lua .td p {
+  margin: 6px 0 12px;
+}
+#lua .td header {
+  grid-column: 1/-1;
+  background: #123335;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  position: static;
+}
+#lua .td .heap {
+  display: flex;
+  align-items: end;
+  gap: 2px;
+  height: 40px;
+  flex: 1 1 190px;
+  max-width: 400px;
+}
+#lua .td .heap i {
+  flex: 1;
+  background: #c9fa79;
+  border-radius: 4px;
+  height: 2px;
+  opacity: 0.3;
+}
+#lua .td header b {
+  font: 600 16px monospace;
+  color: #c9fa79;
+}
+#lua .td button,
+#lua .td input,
+#lua .td select {
+  border: 1px solid #12333538;
+  border-radius: 11px;
+  background: white;
+  color: #123335;
+  padding: 10px;
+  font: 600 14px system-ui;
+  min-width: 0;
+  max-width: 100%;
+}
+#lua .td button {
+  cursor: pointer;
+}
+#lua .td button:hover {
+  border-color: #123335;
+}
+#lua .td .play {
+  background: #c9fa79;
+}
+#lua .td button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+#lua .td .line {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 10px 0;
+}
+#lua .td textarea,
+#lua .td pre {
+  font:
+    13px/1.55 ui-monospace,
+    monospace;
+  width: 100%;
+  box-sizing: border-box;
+  height: 330px;
+  overflow: auto;
+  background: #f3f5ef;
+  color: #123335;
+  border: 0;
+  border-radius: 12px;
+  padding: 12px;
+  margin: 0;
+  resize: vertical;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#lua .td pre {
+  background: #123335;
+  color: #e3fbc1;
+  height: 224px;
+}
+#lua .td input {
+  flex: 1;
+  font: 14px monospace;
+}
+#lua .td small {
+  display: block;
+  color: #506967;
+}
+@media (max-width: 780px) {
+  #lua .td {
+    grid-template-columns: 1fr;
+  }
+  #lua .td > * {
+    padding: 12px;
+  }
+}
+#lua .td .clock {
+  grid-column: 1/-1;
+  display: grid;
+  gap: 12px;
+  padding: 12px 18px;
+}
+#lua .td .clock .line {
+  margin: 0;
+}
+#lua .td .clock strong {
+  margin-right: auto;
+}
+#lua .td .clock button {
+  padding: 7px 12px;
+}
+#lua .td .clock button[aria-pressed="true"] {
+  background: #123335;
+  color: white;
+}
+#lua .td .steps {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 4px;
+}
+#lua .td .steps i {
+  height: 9px;
+  background: #dce7df;
+  border-radius: 4px;
+}
+#lua .td .steps i:nth-child(4n + 1) {
+  background: #91b2ab;
+}
+#lua .td .steps i.now {
+  background: #087667;
+  box-shadow: 0 0 0 2px #c9fa79;
+}
+</style>
+<div class="td">
+<header><div><h2>Studio · Lua</h2>Tide · Live score and scene automation</div><div class="heap" data-t="heap" title="Last 48 Lua heap readings · 36 KiB scale"></div><b data-t="meter">Connect Pico</b></header>
+<div class="clock"><div class="line"><strong data-t="position">Transport offline</strong>
+<button data-op="start">Start</button><button data-op="halt">Halt</button>
+<button data-op="scene 0">A</button><button data-op="scene 1">B</button><button data-op="scene 2">C</button>
+</div><div class="steps" data-t="steps" aria-label="Sixteenth position"></div><small data-t="route">Waiting for transport and routing</small></div>
+<section><h2>Live score</h2>
+<p>Recall Tide for its two synths and routing. Edit the roots or scenes, then run your version on the current project. Tide joins on the next bar if playback is underway and follows live tempo changes.</p>
+<textarea data-t="code" aria-label="Lua score" spellcheck="false">local S,m,d=mm.studio,mm.midi.send,mm.dsp
+local roots={50,46,53,48,50,46,45,50}
+local tune={0,7,12,3,7,14,12,7}
+local scenes={0,1,1,2,2,1,0,0}
+local start,_,on=S.clock()
+if not on then
+  assert(S.send("start"))
+  start=S.clock()
+end
+local previous=start
+start=(start+15)//16*16
+local last,n,r,t=-1
+local function release()
+  if n then m(1,128,n,0) n=nil end
+end
+local function bassOff()
+  if r then m(2,128,r-12,0) m(2,128,r+t,0) r=nil end
+end
+while true do
+  local pos,bpm,playing=S.clock()
+  local k=pos-start
+  if not playing or pos<previous or k>=128 then break end
+  previous=pos
+  if k>=0 and k~=last then
+    release()
+    local i=k//16+1
+    if k//16~=last//16 then
+      bassOff()
+      r=roots[i]
+      t=r==50 and 3 or 4
+      local p=(i-1)//2
+      d.patch(1,p)
+      d.patch(2,3-p)
+      S.send("scene",scenes[i])
+      print("Tide",i,bpm)
+      m(2,144,r-12,80)
+      m(2,144,r+t,59)
+    end
+    if k%2==0 then
+      local j=k//2%8+1
+      n=r+12+(j==4 and t or tune[j])
+      d.cc(1,74,20+12*j)
+      m(1,144,n,j%4==1 and 98 or 72)
+    end
+    last=k
+  end
+  mm.sleep(15)
+end
+release()
+bassOff()
+print("Tide ended")</textarea>
+<div class="line"><button data-t="preset">Recall Tide</button><button class="play" data-t="run">▶ Run detached</button><button data-t="unscript">Stop script</button><button data-t="stop">Stop all</button><button data-t="reset">Restore Tide</button></div>
+<small data-t="count"></small><small>Run detached installs this source in the project. Exit Lua first on a low-memory board. Restore Tide resets only the editor. Stop all silences every player.</small></section>
+<section><h2>Pico console</h2>
+<div class="line"><select data-t="pick" aria-label="Snippet"></select><button data-t="try">Run snippet</button></div>
+<pre data-t="out" role="log" tabindex="0">Connect Pico, then play Tide or send a command.
+</pre>
+<form class="line"><input data-t="cmd" aria-label="Terminal input" autocomplete="off" placeholder="eval print(mm.time())"><button class="play">Send</button></form>
+<div class="line"><button data-t="open">Open Lua</button><button data-t="exit">Exit Lua</button><button data-t="clear">Clear log</button></div>
+<small>Snippets use the native prompt. Stop the script first if memory is tight. For persistent variables open Lua, enter x=42 then ?x. Use :status to inspect jobs. Exit before playing. Replies arrive asynchronously.</small>
+<p data-t="voices">Waiting for board readback</p><details><summary>Studio scripting reference</summary>
+<p><code>local S=mm.studio</code> gives access to the board. <code>S.send("wire",0,3)</code> routes Keys A to both synths. It returns true on acceptance. Use decimal arguments or a whole command line.</p>
+<p><code>S.get("audio",2)</code> reads the Synth A mask. Fields use zero-based status indices. Unknown values return nil. <code>S.clock()</code> returns sixteenths, BPM and a playing flag. <code>S.send("scene",1)</code> queues B on the next bar.</p>
+<p>Use <code>mm.sleep(20)</code> in long loops. Bank loading, preset recall, flash and script management belong to the Studio controls. Terminal limit 767 printable ASCII bytes.</p></details></section>
+</div>
+<script>
+(() => {
+  const E = window.Ensemble || Ensemble,
+    root = document.querySelector("#lua .td"),
+    el = (k) => root.querySelector('[data-t="' + k + '"]');
+  const code = el("code"),
+    original = code.value,
+    out = el("out"),
+    pick = el("pick");
+  const snippets = {
+    "Read transport": "eval print(mm.studio.clock())",
+    "Track 1 grid": "score grid 1 0",
+    "Next bar → B": 'eval assert(mm.studio.send("scene",1))',
+    "A → both synths": 'eval assert(mm.studio.send("wire",0,3))',
+    "A → echo X":
+      'eval local s=mm.studio.send assert(s("bus",0,1,55)) assert(s("audio",2,7)) assert(s("audio",5,3))',
+    "Inspect buses": 'eval for i=0,3 do print(i,mm.studio.get("buses",i)) end',
+    "Inspect patches": 'eval for i=0,3 do print(i,mm.studio.get("images",i)) end',
+    "Flip first kick": 'eval local s=mm.studio assert(s.send("score flip",1,s.get("seq",7),1))',
+    "Harmony minor": 'eval local s=mm.studio.send assert(s("harmony",1)) assert(s("minor",127))',
+    "FX controller": 'eval print(mm.studio.send("param",74,90))',
+
+    "Glass cascade":
+      "eval mm.dsp.patch(1,3) for _,n in ipairs{62,69,76,77,81,76,69,62} do mm.midi.send(1,144,n,85) mm.sleep(110) mm.midi.send(1,128,n,0) end",
+    "Reed drone":
+      "eval mm.dsp.patch(2,0) mm.midi.send(2,144,50,80) for i=0,30 do mm.dsp.cc(2,74,4*i) mm.sleep(65) end mm.midi.send(2,128,50,0)",
+    "Pack a note":
+      'eval local f=mm.lua.compile("3B") local b=f:pack{144,64,96} print(mm.lua.hex(b)) mm.midi.send(1,table.unpack(f:unpack(b),1,3)) mm.sleep(330) mm.midi.send(1,128,64,0)',
+    "Heap snapshot": 'eval print("Lua bytes",mm.stats().lua)',
+    "List patches": 'eval for p=1,2 do print(p,table.concat(mm.dsp.patches(p),", ")) end',
+    "Inspect jobs": ":status",
+  };
+  for (const name of Object.keys(snippets)) pick.add(new Option(name, name));
+  const log = (line) => {
+    out.textContent = (out.textContent + line + "\n").slice(-10000);
+    out.scrollTop = out.scrollHeight;
+  };
+  const score = () => code.value;
+  const valid = (line) => /^[ -~]{1,767}$/.test(line);
+  const history = Array.from({ length: 48 }, () => el("heap").appendChild(document.createElement("i")));
+  const bank = [
+    ["Prism", "Mist", "Spark", "Glass"],
+    ["Reed", "Bass", "Flute", "Wire"],
+  ];
+  function sample(s) {
+    if (!s?.duet) {
+      for (const bar of history) bar.removeAttribute("style");
+    } else {
+      const bar = history.shift(),
+        bytes = s.duet[4];
+      bar.style.height = Math.max(2, Math.min(40, (40 * bytes) / 36864)) + "px";
+      bar.style.opacity = bytes ? "1" : ".3";
+      el("heap").append(bar);
+      history.push(bar);
+    }
+    refresh(s);
+  }
+  const steps = Array.from({ length: 16 }, () => el("steps").appendChild(document.createElement("i")));
+  const ops = root.querySelectorAll("[data-op]");
+  for (const b of ops)
+    b.onclick = async () => {
+      try {
+        await E.send(b.dataset.op);
+        log("› " + b.dataset.op);
+      } catch (e) {
+        log(e.message);
+      }
+    };
+  let state = null,
+    busy = false;
+  function refresh(s) {
+    state = s;
+    const q = s?.seq;
+    el("position").textContent = q
+      ? (q[1] ? "Playing" : "Stopped") +
+        " · " +
+        q[2] +
+        " BPM · Bar " +
+        (1 + Math.floor(q[3] / 16)) +
+        " · Step " +
+        ((q[3] % 16) + 1)
+      : "Transport offline";
+    steps.forEach((v, i) => v.classList.toggle("now", !!q?.[1] && q[3] % 16 === i));
+    for (const b of ops)
+      if (b.dataset.op.startsWith("scene"))
+        b.setAttribute("aria-pressed", String(!!q && q[7] === Number(b.dataset.op.slice(-1))));
+    el("route").textContent = q
+      ? "Track 1 scene · " +
+        ("ABC"[q[7]] || "—") +
+        "   /   MIDI A, B masks · " +
+        (s.routes?.slice(0, 2).join(", ") || "—") +
+        "   /   FX X/Y · " +
+        [0, 2]
+          .map((i) => ["Dry", "Echo", "Reverb", "Drive", "VM", "Filter"][s.buses?.[i]] || "—")
+          .join(" / ") +
+        "   /   Scene changes land on the next bar while playing."
+      : "Waiting for transport and routing";
+    const bytes = s?.duet?.[4];
+    el("meter").textContent =
+      bytes == null ? "Connect Pico" : bytes ? bytes + " B Lua heap" : "0 B · Lua dormant";
+    el("voices").textContent = s?.duet
+      ? [0, 1]
+          .map((p) => {
+            const n = s.duet[p + 2];
+            return (
+              (p ? "B" : "A") +
+              " · " +
+              (bank[p][s.duet[p]] || "Custom") +
+              " / " +
+              n +
+              (n === 1 ? " voice" : " voices")
+            );
+          })
+          .join("   ·   ")
+      : "Waiting for board readback";
+    const line = score();
+    const ok = /^[\t\n\r -~]{1,1536}$/.test(line) && line.trim().length;
+    el("count").textContent =
+      line.length + " / 1536 ASCII bytes" + (ok ? "" : " · Check score length and characters");
+    for (const b of root.querySelectorAll("button"))
+      b.disabled = !s && !["reset", "clear"].includes(b.dataset.t);
+    el("run").disabled = !s || !ok || busy;
+    el("preset").disabled = !s || busy;
+    el("run").textContent = busy ? "Sending…" : "▶ Run detached";
+  }
+  async function send(line, label) {
+    if (!valid(line)) return log("Use 1–767 printable ASCII characters.");
+    try {
+      log("› " + (label || line));
+      if (
+        /^(quiet|start|halt|show|lead|unscript|strip|master|bus|score|ferry|param|fx|key|cc|program|song|tempo|wire|harmony|minor|audio|scene|mute|mix|take|undo|capture|arp|normal)( |$)/.test(
+          line,
+        )
+      ) {
+        const result = await E.send(line);
+        if (result != null && result !== "OK") log(JSON.stringify(result));
+      } else await E.lua(line === "status" ? ":status" : line);
+    } catch (e) {
+      log(e.message);
+    }
+  }
+  async function perform(fn, message) {
+    if (busy) return;
+    busy = true;
+    refresh(state);
+    try {
+      await fn();
+      log(message);
+    } catch (e) {
+      log(e.message);
+    } finally {
+      busy = false;
+      refresh(state);
+    }
+  }
+  el("run").onclick = () => perform(() => E.script(score()), "Detached script sent");
+  el("preset").onclick = () => perform(() => E.send("show 4"), "Tide recalled");
+  el("unscript").onclick = async () => {
+    try {
+      await E.send("unscript");
+      log("Script stopped");
+    } catch (e) {
+      log(e.message);
+    }
+  };
+  if (E.register)
+    E.register(
+      "lua",
+      () => ({ source: code.value }),
+      (draft) => {
+        if (typeof draft?.source === "string") {
+          code.value = draft.source;
+          refresh(state);
+        }
+      },
+    );
+  el("try").onclick = () => send(snippets[pick.value], pick.value);
+  el("open").onclick = () => send("lua");
+  el("exit").onclick = () => send("exit");
+  el("clear").onclick = () => (out.textContent = "");
+  el("reset").onclick = () => {
+    code.value = original;
+    refresh(state);
+  };
+  el("stop").onclick = async () => {
+    try {
+      await E.send("quiet");
+      log("Stopped");
+    } catch (e) {
+      log(e.message);
+    }
+  };
+  root.querySelector("form").onsubmit = (e) => {
+    e.preventDefault();
+    const input = el("cmd");
+    if (state && input.value) {
+      send(input.value);
+      input.value = "";
+    }
+  };
+  code.oninput = () => refresh(state);
+  E.onLine(log);
+  sample(E.status);
+  E.onStatus(sample);
+})();
+</script>

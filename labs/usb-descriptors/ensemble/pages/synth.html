@@ -1,0 +1,517 @@
+<style>
+#synth .sv{color:#123335;font:15px/1.45 system-ui,sans-serif;--leaf:#c9fa79;--line:#d6e0d9;display:grid;gap:14px}
+#synth .sv *{box-sizing:border-box;min-width:0}
+#synth .sv section{background:white;border:1px solid var(--line);border-radius:20px;padding:clamp(12px,2.4vw,24px);margin:0;display:grid;gap:13px}
+#synth .sv .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#synth .sv .spread{justify-content:space-between}
+#synth .sv h2,#synth .sv h3,#synth .sv p{color:inherit;margin:0}
+#synth .sv h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.04em}
+#synth .sv :is(button,select){border-radius:11px;border:1px solid var(--line);background:#f5f7f2;color:#123335;cursor:pointer;font:600 14px/1.3 system-ui;padding:10px 13px;min-height:40px}
+#synth .sv button:disabled{opacity:.52;cursor:default}
+#synth .sv button:hover:enabled{border-color:#123335}
+#synth .sv button[aria-pressed=true],#synth .sv .primary{background:#123335;color:white;border-color:#123335}
+#synth .sv .live{background:var(--leaf);border-color:#a6d65c}
+#synth .sv :focus-visible{outline:3px solid #02796b;outline-offset:2px}
+#synth .sv small,#synth .sv .sub{font-size:13px;color:#496563;overflow-wrap:anywhere}
+#synth .sv .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#synth .sv .tabs button{padding:10px 4px}
+#synth .sv .tabs span{display:block;font-size:12px;font-weight:450}
+#synth .sv .knobs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+#synth .sv .knobs label{display:grid;grid-template-columns:1fr auto;align-items:center;font-weight:600;gap:4px}
+#synth .sv output{color:#1b6453;font:600 14px ui-monospace,monospace}
+#synth .sv input[type=range]{width:100%;margin:0;grid-column:1/-1;accent-color:#196048;height:27px}
+#synth .sv .keys{position:relative;height:clamp(105px,15vw,158px);border:1px solid #123335;background:#123335;border-radius:13px;overflow:hidden}
+#synth .sv .keys button{position:absolute;top:0;height:100%;background:#fbfbf4;border:1px solid #123335;border-radius:0 0 10px 10px;color:#123335;padding:0 0 7px;display:grid;align-content:end;justify-items:center;gap:1px;touch-action:none;user-select:none;-webkit-user-select:none}
+#synth .sv .keys .black{z-index:1;background:#123335;height:57%;color:white}
+#synth .sv .keys button.held{background:var(--leaf);color:#123335}
+#synth .sv .keys b{font-size:11px;font-weight:500}
+#synth .sv .route{background:#f1f5ed;border-radius:9px;padding:8px 11px;font-size:13px}
+#synth .sv textarea{width:100%;min-height:310px;resize:vertical;white-space:pre;tab-size:2;background:#102e30;color:#e5f7e7;font:14px/1.55 ui-monospace,monospace;padding:14px;border:0;border-radius:12px}
+#synth .sv .message{font-size:14px;overflow-wrap:anywhere}
+#synth .sv .message.bad{color:#a53622}
+#synth .sv [hidden]{display:none!important}
+@media(min-width:1000px){
+  #synth .sv{grid-template-columns:1.04fr 1fr;align-items:start}
+  #synth .sv textarea{height:clamp(315px,42vh,520px)}
+  #synth .sv .keys{height:135px}
+}
+@media(max-width:520px){#synth .sv .knobs{gap:7px}#synth .sv .knobs label{font-size:13px;display:block}#synth .sv output{display:block}#synth .sv .tabs button{font-size:13px}#synth .sv select{width:100%}}
+</style>
+<div class="sv">
+  <section aria-label="Play the Pico">
+    <div class="row spread"><h2>Play the Pico</h2><small id="svVoices">Connect Pico to play</small></div>
+    <div class="tabs" id="svSlots">
+      <button>Prism<span>2 voices</span></button><button>Reed<span>3 voices</span></button><button>Harmony<span>MIDI insert</span></button>
+    </div>
+    <div class="row spread"><strong id="svBoard"></strong><small id="svEngine"></small></div>
+    <div class="route" id="svRoute"></div>
+    <div class="row" id="svPrograms" aria-label="Controller presets"></div>
+    <div class="knobs" id="svKnobs"></div>
+    <div class="row spread">
+      <button id="svHarmony">Enable Harmony</button>
+      <div class="row"><button id="svDown" aria-label="Octave down">−</button><strong id="svOctave"></strong><button id="svUp" aria-label="Octave up">+</button></div>
+    </div>
+    <div class="keys" id="svKeys" aria-label="Play notes with A W S E D F T G Y H U J K"></div>
+    <small id="svTip"></small>
+  </section>
+  <section aria-label="Program editor">
+    <div class="row spread"><h2 id="svTitle">Assembly</h2><span class="sub" id="svMatch"></span></div>
+    <div class="row"><select id="svBank" aria-label="Program bank"></select><button id="svLoad">Load draft</button><button id="svOpen">Open</button><button id="svSave">Save .dsp</button><input id="svFile" type="file" accept=".dsp,.txt,text/plain" hidden></div>
+    <p id="svHint" class="sub"></p>
+    <textarea id="svCode" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Assembly source" wrap="off"></textarea>
+    <div class="row"><button id="svBuild" class="primary">Compile</button><button id="svUpload" class="live">Install in RAM</button><small>Install stops transport and voices. Reboot restores factory sounds.</small></div>
+    <div id="svMessage" class="message" role="status"></div>
+    <details><summary>What can I change?</summary><p class="sub" id="svLimits"></p></details>
+  </section>
+</div>
+<script>
+;(() => {
+'use strict'
+const api = Ensemble, root = document.querySelector('#synth .sv')
+const el = name => root.querySelector('#sv' + name)
+const factory = [
+`.shared notes b3 6
+.group bell auto fm6
+.group tone auto pole
+.group env auto vca
+.index cell auto 0
+.param brightness auto 0 1 0.52 ratio 74
+.param colour auto 0 1 0.58 ratio 71
+.param rise auto 0 1 0.6693 ratio 73
+.param fall auto 0 1 0.0394 ratio 72
+setup:
+  sel i0, notes
+  mov bell.op1.level, 0.28
+  mov bell.op3.level, 0.14
+  mov bell.op5.level, 0.08
+  mov bell.feedback, 0.18
+  ret
+attack:
+  slot cell
+  lkp_arr i0, cell
+  note bell.op1.step, out
+  lit bell.op2.step, bell.op1.step
+  shl bell.op2.step, 1
+  lit bell.op3.step, bell.op1.step
+  lit bell.op4.step, bell.op1.step
+  imul bell.op4.step, 3
+  lit bell.op5.step, bell.op2.step
+  lit bell.op6.step, bell.op1.step
+  imul bell.op6.step, 5
+  inc cell
+  lkp_arr i0, cell
+  mov env.target, out
+  ret
+release:
+  mov env.target, 0
+  ret
+stop:
+  mov env.gain, 0
+  mov env.target, 0
+  ret
+block:
+  mov bell.op2.level, brightness
+  mov bell.op4.level, brightness
+  mul bell.op4.level, 0.55
+  mov bell.op6.level, brightness
+  mul bell.op6.level, 0.25
+  mov tone.amount, colour
+  mov env.rise, rise
+  mul env.rise, 0.006
+  add env.rise, 0.00006
+  mov env.fall, fall
+  mul env.fall, 0.003
+  add env.fall, 0.00004
+  ret
+sample:
+  native fm5, x, bell
+  native pole, x, tone
+  native vca, x, env
+  write 0, x
+  ret
+postblock:
+  jnz env.gain, tail
+  jnz env.target, tail
+  done
+tail:
+  ret
+`,
+`.shared notes b4 9
+.group pair auto fm2
+.group tone auto pole
+.group env auto vca
+.index cell auto 0
+.param brightness auto 0 1 0.16 ratio 74
+.param colour auto 0 1 0.36 ratio 71
+.param rise auto 0 1 0.6693 ratio 73
+.param fall auto 0 1 0.1417 ratio 72
+setup:
+  sel i0, notes
+  mov pair.op1.level, 0.45
+  ret
+attack:
+  slot cell
+  lkp_arr i0, cell
+  note pair.op1.step, out
+  lit pair.op2.step, pair.op1.step
+  imul pair.op2.step, 3
+  inc cell
+  lkp_arr i0, cell
+  mov env.target, out
+  ret
+release:
+  mov env.target, 0
+  ret
+stop:
+  mov env.gain, 0
+  mov env.target, 0
+  ret
+block:
+  mov pair.op2.level, brightness
+  mov tone.amount, colour
+  mov env.rise, rise
+  mul env.rise, 0.006
+  add env.rise, 0.00006
+  mov env.fall, fall
+  mul env.fall, 0.003
+  add env.fall, 0.00004
+  ret
+sample:
+  native fm2, x, pair
+  native pole, x, tone
+  native vca, x, env
+  write 0, x
+  ret
+postblock:
+  jnz env.gain, tail
+  jnz env.target, tail
+  done
+tail:
+  ret
+`,
+`.in midi keys
+.out midi chord
+.group m auto midi
+.group n auto midi
+.param minor auto 0 1 0 mix 1
+.index third auto 6
+.index wanted auto 6
+.index key auto 0
+.index velocity auto 0
+.index channel auto 1
+.index down auto 0
+.index page auto 0
+.index limit auto 0
+.buffer held b0 128
+.buffer uses b1 128
+.buffer channels b2 128
+.buffer counts b4 16
+setup:
+  sel i0, held
+  sel i1, uses
+  sel i2, channels
+  sel i3, counts
+  ret
+block:
+  ; Change only the third of each held chord.
+  to7 wanted, minor
+  shr wanted, 6
+  lit x, 6
+  isub x, wanted
+  lit wanted, x
+  jeq third, wanted, play
+  ; Each count covers eight adjacent keys. Skip empty ranges on the Pico.
+  lit page, 0
+pages:
+  lkp_arr i3, page
+  jz out, next_page
+  lit key, page
+  shl key, 3
+  lit limit, key
+  iadd limit, 8
+scan:
+  lkp_arr i0, key
+  jz out, skip
+  lit velocity, out
+  lkp_arr i2, key
+  lit channel, out
+  lit down, 0
+  lit n.key, key
+  iadd n.key, third
+  call tone
+  lit down, 1
+  lit n.key, key
+  iadd n.key, wanted
+  call tone
+skip:
+  inc key
+  jlt key, limit, scan
+next_page:
+  inc page
+  jlt page, 16, pages
+  lit third, wanted
+play:
+  each m, keys, notes
+    lit key, m.key
+    lit page, key
+    shr page, 3
+    lit channel, m.channel
+    lit velocity, m.velocity
+    mmatch down, m, 2
+    jz down, up
+    lkp_arr i0, key
+    jnz out, played
+    lit out, velocity
+    store i0, key
+    lit out, channel
+    store i2, key
+    lkp_arr i3, page
+    inc out
+    store i3, page
+    jmp triad
+up:
+    lkp_arr i0, key
+    jz out, played
+    lit out, 0
+    store i0, key
+    lkp_arr i2, key
+    lit channel, out
+    lkp_arr i3, page
+    dec out
+    store i3, page
+triad:
+    lit n.key, key
+    iadd n.key, 2
+    call tone
+    lit n.key, key
+    iadd n.key, third
+    call tone
+    lit n.key, key
+    iadd n.key, 9
+    call tone
+played:
+  end
+  ret
+tone:
+  ; Count shared pitches. Only the first on and last off leave this patch.
+  jge n.key, 128, return
+  lkp_arr i1, n.key
+  jz down, remove
+  inc out
+  store i1, n.key
+  jne out, 1, return
+  lit y, n.key
+  make n, note_on, channel
+  lit n.key, y
+  lit n.velocity, velocity
+  emit chord, n
+  ret
+remove:
+  jz out, return
+  dec out
+  store i1, n.key
+  jnz out, return
+  lit y, n.key
+  make n, note_off, channel
+  lit n.key, y
+  emit chord, n
+return:
+  ret
+
+`
+]
+const [glass, reed, harmony] = factory
+const bank = [
+  [['Prism',glass,'Three pairs of FM operators. Raise depth for a brighter strike.'],
+   ['Copper choir',glass.replace('native fm5','native fm1').replace('0.28','0.37').replace('0.14','0.09').replace('imul bell.op6.step, 5','imul bell.op6.step, 7'),'Two stacks of operators. Hold a low fifth and move Depth slowly.'],
+   ['Harmonic glass',glass.replace('native fm5','native fm32').replace('0.28','0.18').replace('0.14','0.09').replace('mov bell.op2.level, brightness','mov bell.op2.level, brightness\n  mul bell.op2.level, 0.1').replace('0.55','0.07').replace('0.25','0.05'),'Six additive partials. Depth brings in the high harmonics.']],
+  [['Reed',reed,'Three voices with a 3:1 modulator. Play a chord with A, D and G.'],
+   ['Velvet bass',reed.replace('imul pair.op2.step, 3','shr pair.op1.step, 1\n  shr pair.op2.step, 1').replace('mov pair.op2.level, brightness','mov pair.op2.level, brightness\n  mul pair.op2.level, 0.45'),'An octave down. Depth blends a round bass into a growl.'],
+   ['Ice bells',reed.replace('imul pair.op2.step, 3','imul pair.op2.step, 7\n  shr pair.op2.step, 1').replace('mul env.fall, 0.003','mul env.fall, 0.0004'),'A 7:2 frequency ratio and a long release. Tap a rising arpeggio.']],
+  [['Harmony',harmony,'C4 plays D major. Switch Minor while holding the note to move just the third.'],
+   ['Home keys',harmony.replace('third auto 6','third auto 4').replace('wanted auto 6','wanted auto 4').replace('lit x, 6','lit x, 4').replace('iadd n.key, 2','iadd n.key, 0').replace('iadd n.key, 9','iadd n.key, 7'),'Triads in the original key. Hold C, then add G to share a pitch.'],
+   ['Open fifths',harmony.replace('third auto 6','third auto 7').replace('wanted auto 6','wanted auto 7').replace('lit x, 6','lit x, 7').replace('iadd n.key, 2','iadd n.key, 0').replace('iadd n.key, 9','iadd n.key, 12'),'Root, fifth and octave. Raise Minor for a tritone.']]
+]
+const slots=['Prism','Reed','Harmony'], programs=[['Prism','Mist','Spark','Glass'],['Reed','Bass','Flute','Wire']]
+const drafts=factory.map(text=>({text,choice:0,compiled:null,dirty:false})), labels=new Map()
+// Recognize a bank sound after reconnect without compiling or writing to the device.
+;[['EBFB9E2D','951889B4','2FF58109'],['F53B3006','6760D7E2','3A401F92'],['4CEE11B8','89D0DACF','C88540B7']]
+  .forEach((row,i)=>row.forEach((hash,j)=>labels.set(i+'/'+hash,bank[i][j][0])))
+const hot='AWSEDFTGYHUJK', names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B','C']
+const held=new Map(), notes=new Map(), keys=[], controls=[]
+let slot=0, octave=4, status=api.status, busy=false
+const port=()=>slot===1?2:1, hex=n=>(n>>>0).toString(16).padStart(8,'0').toUpperCase()
+function say(msg,bad=false){el('Message').textContent=msg;el('Message').classList.toggle('bad',bad)}
+function send(command){return api.send(command).catch(e=>{api.report(e.message||String(e))})}
+function press(id,i){
+  if(!status||busy||held.has(id))return
+  const p=port(), n=(octave+1)*12+i, address=p+' '+n
+  held.set(id,{address,i})
+  const count=notes.get(address)||0
+  notes.set(address,count+1)
+  if(!count){keys[i].classList.add('held');send('key '+address+' 100')}
+}
+function lift(id,silent=false){
+  const k=held.get(id);if(!k)return
+  held.delete(id)
+  const count=notes.get(k.address)-1
+  if(count){notes.set(k.address,count);return}
+  notes.delete(k.address)
+  keys[k.i].classList.remove('held')
+  if(!silent&&status)send('key '+k.address+' 0')
+}
+function release(silent=false){for(const id of [...held.keys()])lift(id,silent)}
+for(let i=0,white=0;i<13;i++){
+  const b=document.createElement('button'), black=names[i].length>1
+  b.style.left=((white-(black ? .31 : 0))*12.5)+'%'
+  b.style.width=(black?7.75:12.5)+'%'
+  if(black)b.className='black';else white++
+  b.innerHTML=hot[i]+'<b>'+names[i]+'</b>'
+  b.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();b.setPointerCapture(e.pointerId);press(e.pointerId,i)}
+  b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>lift(e.pointerId)
+  b.oncontextmenu=e=>e.preventDefault()
+  b.onclick=e=>{if(!e.detail){const id=Symbol();press(id,i);setTimeout(()=>lift(id),220)}}
+  keys.push(b);el('Keys').append(b)
+}
+window.addEventListener('keydown',e=>{
+  if(api.active!=='synth'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,select,[contenteditable=true]'))return
+  const i=hot.indexOf(e.key.toUpperCase())
+  if(i>=0&&e.key.length===1){e.preventDefault();press(e.code||hot[i],i)}
+})
+window.addEventListener('keyup',e=>lift(e.code||e.key.toUpperCase()))
+window.addEventListener('blur',()=>release())
+document.addEventListener('visibilitychange',()=>{if(document.hidden)release()})
+api.onPage(id=>{if(id!=='synth')release()})
+function transpose(delta){
+  release();octave=Math.max(1,Math.min(7,octave+delta));el('Octave').textContent='C'+octave
+  keys.forEach((b,i)=>b.setAttribute('aria-label',names[i]+(octave+(i===12?1:0))+' · '+hot[i]))
+}
+el('Down').onclick=()=>transpose(-1);el('Up').onclick=()=>transpose(1);transpose(0)
+function refresh(){
+  const s=status, d=drafts[slot], hash=s?.images?.[slot], active=!!s?.seq?.[9], mask=s?.routes?.[port()-1]
+  const label=hash===0?'Factory '+slots[slot]:hash==null?'No image readback':(labels.get(slot+'/'+hex(hash))||'Custom')+' · '+hex(hash)
+  el('Board').textContent=s?'On Pico · '+label:'Pico offline'
+  el('Engine').textContent=!s?'Edit and compile offline':s.engine?.[3]?'Engine faults · '+s.engine[3]:s.engine?.[0]?'Audio active':'Audio stopped'
+  el('Voices').textContent=s?.duet?'Prism '+s.duet[2]+'/2 · Reed '+s.duet[3]+'/3 voices':'Connect Pico to play'
+  const targets=['Prism','Reed','Kit','USB A','USB B'].filter((_,i)=>mask&(1<<i))
+  el('Route').textContent='Keys '+(port()===1?'A':'B')+(port()===1&&active?' → Harmony':'')+' → '+(mask==null?'Connect for routing':targets.join(' + ')||'No destination')+(port()===1&&s?.seq?.[8]?' · Arp on track '+s.seq[8]:'')+(mask!=null&&slot<2&&!(mask&(1<<slot))?' · '+slots[slot]+' is off this route':'')
+  const same=hash===0?d.text===factory[slot]:hash!=null&&hash===d.compiled?.hash
+  el('Match').textContent=same?'Matches Pico':d.compiled?'Compiled draft · '+hex(d.compiled.hash):'Editor draft'
+  el('Upload').disabled=!s||busy||!d.compiled
+  el('Build').disabled=busy
+  el('Harmony').disabled=busy||!s
+  el('Harmony').textContent=active?'Bypass Harmony → Prism':'Enable Harmony → Reed + USB A'
+  el('Harmony').setAttribute('aria-pressed',String(active))
+  keys.forEach(b=>b.disabled=busy||!s)
+  Array.from(el('Programs').children).forEach((b,j)=>{
+    b.disabled=busy||!s;b.setAttribute('aria-pressed',String(s?.duet?.[slot]===j))
+  })
+  controls.forEach(({input,out},i)=>{
+    const read=slot===2?s?.seq?.[10]:s?.knobs?.[slot]==null?null:(s.knobs[slot]>>>(8*i))&127
+    input.disabled=busy||!s
+    if(read!=null&&!input.matches(':active'))input.value=read
+    out.textContent=read==null?'—':slot===2?(read>=64?'Minor':'Major')+' · '+read:read
+  })
+}
+function show(){
+  const d=drafts[slot], choice=bank[slot][d.choice]
+  el('Bank').value=d.choice;el('Code').value=d.text
+  el('Hint').textContent=d.file||choice[2]
+  say(d.compiled?d.compiled.bytes.length+' B · Fixed16 · '+hex(d.compiled.hash):'Compile to check this draft. The Pico keeps playing.')
+  refresh()
+}
+function choose(next){
+  release();slot=next
+  Array.from(el('Slots').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===slot)))
+  el('Title').textContent=slots[slot]+' assembly'
+  el('Tip').textContent=slot===2?'Enable Harmony, hold A and move the slider. The switch rewires Keys A.':'Play A W S E D F T G Y H U J K. Presets change controls on the running sound.'
+  el('Limits').textContent=(slot===2?'One MIDI input and output, no audio or sample hook. Use private buffers up to 512 cells total and at most 64 messages.':'Use .shared notes b'+(slot+3)+' '+(6+3*slot)+', attack and release hooks, mono output and up to 128 private samples. Keep sample straight-line with native calls, write 0, x and ret.')+' One Fixed16 program up to 2048 bytes, 256 instructions and 24 labels.'
+  el('Bank').replaceChildren(...bank[slot].map((p,i)=>new Option(p[0],i)))
+  el('Programs').replaceChildren()
+  ;(programs[slot]||[]).forEach((name,j)=>{
+    const b=document.createElement('button');b.textContent=name;b.onclick=()=>send('program '+port()+' '+j);el('Programs').append(b)
+  })
+  el('Programs').hidden=slot===2
+  controls.length=0;el('Knobs').replaceChildren()
+  el('Knobs').style.gridTemplateColumns=slot===2?'1fr':'repeat(3,1fr)'
+  ;(slot===2?['Minor · CC1']:['Depth','Tone','Level']).forEach((title,i)=>{
+    const label=document.createElement('label'),input=document.createElement('input'),out=document.createElement('output')
+    input.type='range';input.min=0;input.max=127
+    input.setAttribute('aria-label',title)
+    const cmd=slot===2?'minor ':'cc '+port()+' '+[74,71,7][i]+' '
+    input.title=title+(slot===2?'':' · CC'+[74,71,7][i])
+    let pending=false, latest=null
+    input.oninput=async()=>{
+      out.textContent=input.value;latest=input.value
+      if(pending)return
+      pending=true
+      while(latest!==null&&status&&input.isConnected&&!busy){
+        const value=latest;latest=null
+        await send(cmd+value)
+      }
+      pending=false
+    }
+    input.onpointerup=()=>input.blur()
+    label.append(title,out,input);controls.push({input,out});el('Knobs').append(label)
+  })
+  show()
+}
+Array.from(el('Slots').children).forEach((b,i)=>b.onclick=()=>choose(i))
+el('Harmony').onclick=()=>{release();send('harmony '+(status?.seq?.[9]?0:1))}
+el('Bank').onchange=()=>{el('Hint').textContent=bank[slot][+el('Bank').value][2]+' Select Load draft to edit.'}
+el('Load').onclick=()=>{
+  const d=drafts[slot], i=+el('Bank').value
+  if(d.dirty&&!confirm('Replace your current draft? Save it first to keep it.'))return
+  drafts[slot]={text:bank[slot][i][1],choice:i,compiled:null,dirty:false};show()
+}
+el('Code').oninput=()=>{
+  const d=drafts[slot];d.text=el('Code').value;d.dirty=true;d.compiled=null
+  say('Edited · compile again before installing.');refresh()
+}
+el('Open').onclick=()=>el('File').click()
+el('File').onchange=async e=>{
+  const file=e.target.files[0], index=slot, d=drafts[index];e.target.value=''
+  if(!file||d.dirty&&!confirm('Replace this draft with the selected file?'))return
+  try{
+    if(file.size>1048576)throw Error('Source exceeds 1 MiB')
+    const text=await file.text()
+    if(drafts[index]!==d)return
+    Object.assign(d,{text,file:file.name,dirty:false,compiled:null})
+    if(slot===index){show();el('Hint').textContent=file.name}
+  }catch(err){say(err.message,true)}
+}
+el('Save').onclick=()=>{
+  const a=document.createElement('a'),d=drafts[slot]
+  a.href=URL.createObjectURL(new Blob([d.text],{type:'text/plain'}));a.download=slots[slot]+'.dsp';a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000);d.dirty=false
+}
+el('Build').onclick=async()=>{
+  const index=slot,d=drafts[index],text=d.text
+  busy=true;d.compiled=null;refresh();say('Compiling Fixed16…')
+  try{
+    const bytes=await api.compile(text)
+    if(drafts[index]!==d||d.text!==text)return
+    if(bytes.length>2048)throw Error(bytes.length+' B exceeds the 2048 B slot limit.')
+    const hash=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength).getUint32(bytes.length-4,true)
+    d.compiled={bytes,hash}
+    const name=bank[index].find(p=>p[1]===text)?.[0]||'Custom'
+    labels.set(index+'/'+hex(hash),name)
+    if(index===slot)say(bytes.length+' B · Fixed16 · '+hex(hash)+' · Ready for '+slots[index])
+  }catch(e){if(slot===index&&d.text===text)say(e.message||String(e),true)}
+  finally{busy=false;refresh()}
+}
+el('Upload').onclick=async()=>{
+  const index=slot, d=drafts[index], image=d.compiled
+  if(!status||!image||busy)return
+  release();busy=true;refresh();say('Installing in '+slots[index]+'…')
+  try{
+    await api.upload(index+1,image.bytes)
+    api.report(slots[index]+' · sent '+hex(image.hash))
+    if(slot===index&&image===d.compiled)say('Sent '+hex(image.hash)+' · Check On Pico above for board readback.')
+  }catch(e){if(slot===index)say('Upload failed · '+e.message,true);else api.report(e.message)}
+  finally{busy=false;refresh()}
+}
+choose(0)
+api.onStatus(s=>{status=s;if(!s)release(true);refresh()})
+})()
+</script>

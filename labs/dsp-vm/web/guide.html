@@ -895,6 +895,10 @@ emit bassline, hit</pre>
             <p>Read the assembly that sends low notes to voices 1–3 and high notes to 4–6. Watch the slot change on each attack.</p></article>
           <article><h3><a href="studio.html?patch=clock">Clock Glow ↗</a></h3>
             <p>Send Clock to transport and play a note on keys to change tremolo depth. The patch measures ticks between pulses. Stop leaves it running at the last speed. <code>phase_max</code> is the largest phase word in this build.</p></article>
+          <article><h3><a href="tide.html">Glass Tide ↗</a></h3>
+            <p>Click <b>Play here</b>. An eight-bar score feeds Harmony into six FM voices. Hold A to take over and flip Major / Minor to hear just the third change.</p>
+            <p>Open the assembly. Harmony emits to <code>chord</code>. Each voice reads its note and velocity from B3, then the FM depth, ratio and release from B5. The demo adds stereo echoes after the mix.</p>
+            <p>The <a href="artifacts/dsp-vm-tide-pico-rp2040.uf2">Pico</a> and <a href="artifacts/dsp-vm-tide-pico2-rp2350.uf2">Pico 2</a> versions start when USB connects. Monitor the Glass Tide input and open START.HTM from MINIMIDI. Disable MIDI thru.</p></article>
           <article><h3>Play Harmony over USB</h3>
             <p>Download the <a href="artifacts/dsp-vm-pico-rp2040.uf2">Pico</a> or
               <a href="artifacts/dsp-vm-pico2-rp2350.uf2">Pico 2</a> firmware. Hold BOOTSEL while connecting and copy the matching file to the mounted drive. This replaces the firmware.</p>

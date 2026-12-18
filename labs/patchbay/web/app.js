@@ -2,6 +2,7 @@ import { instantiate, configure, Renderer } from './engine.js'
 import { scene, names, tones, fxTypes, validate } from './rig.js'
 const $ = (id) => document.getElementById(id)
 const all = (q) => document.querySelectorAll(q)
+if (location.protocol !== 'file:') $('night-ferry').hidden = false
 const paths = {
   play: 'M6 4v16l13-8z',
   stop: 'M5 5h14v14H5z',
