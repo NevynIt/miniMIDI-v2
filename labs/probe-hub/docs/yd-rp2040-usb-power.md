@@ -1,8 +1,10 @@
 # Can board C power the red hub?
 
-**Keep the adapter’s regulated 5 V on VIN p39, common ground on p38 and VOUT p40 open. Do not jumper p39 to p40.** Expect the red hub to need a separate 5 V feed. The YD can run and show voltage on p40 while the USB-C socket has no power.
+**The builder confirmed a diode between C’s USB-C VBUS and VOUT p40.** Keep the adapter’s regulated 5 V on VIN p39, common ground on p38 and VOUT p40 open. Do not jumper p39 to p40. The YD can run and show voltage on p40 while the USB-C socket has no power.
 
-[Print or fill in the one-page meter check](yd-usb-check.pdf) · [See the proposed host wiring](#power-the-red-hub-while-keeping-native-usb)
+A self-powered hub is under consideration. Its own supply could carry the headset adapter, miniMIDI Zero and APC Key 25. On this [USB 2.0 link (§7.2.1)](https://www.alsa-project.org/files/pub/datasheets/usb/usb_20.pdf#page=199), even a self-powered hub needs upstream VBUS to signal attachment. Plan for a [protected host supply](#power-the-red-hub-while-keeping-native-usb) and check that the hub cannot feed power back to C. The hub model and enumeration remain unverified.
+
+[Meter check for a replacement board](yd-usb-check.pdf) · [Proposed host wiring](#power-the-red-hub-while-keeping-native-usb)
 
 This is the lower-right YD-RP2040, with USB facing down. On its left edge, count **up** from the bottom corner to find p40, p39 and p38. The [wiring checklist](bench-wires.csv) covers C’s supply at 006–007 and the red hub at 061–062. [A’s black hub](bench-build.md#a-hosts-b-through-the-black-hub) already has its own feed at the lower green breakout. Leave A and B unchanged.
 
@@ -42,7 +44,7 @@ This identifies a possible current path. To verify actual source operation, use 
 
 The [RP2040 USB controller, §4.1.2.10](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf#page=384) can control an external switch. It cannot generate 5 V. The [bench role table](../src/yd_bench.hpp) assigns the native host to C. The [UART test image](../src/target.cpp) does not enumerate USB devices.
 
-If C lacks a working source, use a **dedicated USB 2.0 host adapter with an external 5 V input and the board-side VBUS disconnected**. Retain the native data pair at C’s USB-C plug. The following is a proposed bench fixture, untested on C.
+To provide upstream VBUS, use a **dedicated USB 2.0 host adapter with an external 5 V input and the board-side VBUS disconnected**. Retain the native data pair at C’s USB-C plug. The following is a proposed bench fixture, untested on C.
 
 ```text
 Adapter +5 V ───┬────► C VIN p39

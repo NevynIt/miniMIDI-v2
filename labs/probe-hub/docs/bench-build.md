@@ -126,11 +126,9 @@ Keep the data pair short, equal and together. Optional 22 Ω series resistors ne
 
 ### C hosts the red hub
 
-**Keep VIN p39 and VOUT p40 separate.** On C, start at the lower left corner and count upwards. The first three pins are VOUT p40, VIN p39 and GND p38. The V1.3 label says VBUS at p40. On the [documented V1.1 circuit](yd-rp2040-usb-power.md#what-the-evidence-says), p40 can show voltage even while the socket has no power. A jumper would bypass only the VIN diode.
+**Keep VIN p39 and VOUT p40 separate.** On C, start at the lower left corner and count upwards. The first three pins are VOUT p40, VIN p39 and GND p38. The builder [confirmed a diode between p40 and the USB-C socket’s VBUS](yd-rp2040-usb-power.md). Leave p40 open. Repeat the [meter check](yd-usb-check.pdf) if C is replaced.
 
-With the bench **fully unpowered**, use the [cable and meter check](yd-rp2040-usb-power.md#check-c-without-soldering) to test p40 against the actual socket VBUS. [Record both readings](yd-usb-check.pdf) and remove the test cable before restoring power.
-
-The red hub has **no independent power input**. Verify the USB-C source role, a switched and current-limited 5 V output, voltage under load and protection against reverse current. Keep p40 open. Never inject power through a downstream port. If C cannot source power, [supply the hub at its upstream connector](yd-rp2040-usb-power.md#power-the-red-hub-while-keeping-native-usb) through a protected host interface.
+The red hub has **no independent power input**. A possible self-powered replacement would carry the peripheral loads, but either hub needs [VBUS at its upstream connector](yd-rp2040-usb-power.md#power-the-red-hub-while-keeping-native-usb) to signal attachment. Verify the USB-C source role, a switched and current-limited 5 V output, voltage under load and protection against reverse current. Never inject power through a downstream port.
 
 After checks 061–062, enumerate the empty hub on C. Test the USB audio adapter and headset (063), second miniMIDI Zero (064) and **APC Key 25 on a spare port (114)** individually. Each uses its USB cable. The controller needs no GPIO wires. Check the model label. The [original APC Key 25](https://cdn.inmusicbrands.com/akai/attachments/apckey25/APC_Key_25_User_Guide.pdf#page=23) takes USB power. For the [MK2, Akai recommends a separately powered hub](https://support.akaipro.com/en/support/solutions/articles/69000833849-akai-pro-apc-key-25-mkii-how-to-download-install-and-setup-ableton-live-lite).
 
