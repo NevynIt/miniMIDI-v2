@@ -121,7 +121,7 @@ MIDI sink A  ─► addressed messages over the link ─► MIDI source B
 
 Try a simultaneous release and retrigger alongside streamed audio. Split one packet across a tick boundary, then interrupt the link. Check arrival order, missing releases, queue capacity, recovery and audio continuity. Measure send-to-receive delay. A shared physical clock alone cannot guarantee same-tick processing on another board.
 
-The [audio-buffers lab](../audio-buffers/BRIEF.md) explores track ownership, clock drift, latency, recovery and logical TDM framing. A **time slot** holds an interval of a rotating audio track. A **TDM slot** is one word position on one lane within a wire frame. Neither determines the DSP block size or the length of a beat.
+The [audio-buffers lab](../audio-buffers/BRIEF.md) explores track ownership, clock drift, latency, recovery, logical framing, physical TDM and inter-board messages. A **time slot** holds an interval of a rotating audio track. A **TDM slot** is one word position on one lane within a wire frame. Neither determines the DSP block size or the length of a beat.
 
 **Proposed handoff test.** Read a block spanning a ring wrap with one impulse in the first frame after the wrap. Two readers should each see it once at the expected frame. Keep local modulation alive. Present one continuous block to DSP with one block and one postblock pass. Inject delay and clock drift in the simulator, then measure end-to-end offsets and recovery. Let Patchbay, sequencer and DSP-VM use local stand-ins in parallel.
 

@@ -20,13 +20,13 @@ Docker's restart policy is unless-stopped. On Linux, ensure Docker itself starts
 
 ## Work from the phone
 
-All thirteen worktrees are prepared on first startup by default. To prepare only DSP-VM initially, set LAB_INITIAL=dsp-vm in a local .env before startup. Use LAB_INITIAL=none to defer all worktrees. Select the corresponding checkout as the project in Remote, or its lab subfolder if the app allows folder selection. Start a normal session (no need for an extra app-generated worktree). First assignment (DSP-VM):
+All nine active worktrees are prepared on first startup by default. To prepare only DSP-VM initially, set LAB_INITIAL=dsp-vm in a local .env before startup. Use LAB_INITIAL=none to defer all worktrees. Select the corresponding checkout as the project in Remote, or its lab subfolder if the app allows folder selection. Start a normal session (no need for an extra app-generated worktree). First assignment (DSP-VM):
 
 > Work in /workspace/labs/dsp-vm/labs/dsp-vm on branch labs/dsp-vm. Read the parent labs/AGENTS.md and BRIEF.md. Build on /reference/miniMIDI, complete the full DSP-VM experiment, and commit your work locally. Use web port 8101. Do not push or change other labs.
 
 For routing, choose `/workspace/labs/patchbay` on branch `labs/patchbay` and open [labs/patchbay/BRIEF.md](../patchbay/BRIEF.md). The Patchbay workbench uses port 8109. For audio, MIDI processing or mixed programs, choose `/workspace/labs/dsp-vm` on `labs/dsp-vm`. Start at [labs/dsp-vm/BRIEF.md](../dsp-vm/BRIEF.md). All three use the same workbench on port 8101.
 
-For other labs, use the names and ports in [labs.json](labs.json). Run `./labs.sh lab NAME` on the host or `lab-worktree NAME` inside the container. `lab-worktree list` shows checkouts, ports and the roles of the collaborating music labs. The helper leaves running sessions in place.
+For Stack Boot, open `/workspace/labs/stack-boot` on `labs/stack-boot` and start with [its brief](../stack-boot/BRIEF.md) on port 8102. For other labs, use the names and ports in [labs.json](labs.json). Run `./labs.sh lab NAME` on the host or `lab-worktree NAME` inside the container. `lab-worktree list` shows active assignments and ports. `lab-worktree checkouts` lists every Git checkout, including preserved inactive labs. Only the [active labs](../README.md#experiments) are provisioned by `lab-worktree all`. The helper leaves running sessions in place.
 
 ```sh
 ./labs.sh lab list
@@ -51,13 +51,13 @@ See [USB hardware setup](USB.md). The standard container includes selected targe
 
 ## Common tools and audio
 
-Native GCC/Clang, ARM GCC + Pico SDK, CMake/Ninja, Emscripten, Node, Python, Chromium/Playwright (JS and Python), FFmpeg, SoX, ALSA and a PulseAudio null sink with monitor. The build references can be overridden in .env or Compose build arguments. Use a current Codex CLI supporting remote-control start/pair; the image checks those commands during build. No toolchain or browser build has yet been executed for this environment.
+Native GCC/Clang, ARM GCC + Pico SDK, CMake/Ninja, Emscripten, Node, Python, Chromium/Playwright (JS and Python), FFmpeg, SoX, ALSA and a PulseAudio null sink with monitor. The build references can be overridden in .env or Compose build arguments. Use a current Codex CLI supporting remote-control start/pair; the image checks those commands during build.
 
 Headless audio can be rendered, recorded and inspected. Listen through a browser running the workbench or review audio files. The selected Pico USB audio interfaces are available. No unrelated microphone or sound card is passed through.
 
 ## Workbench access
 
-Follow the [shared delivery instructions](../AGENTS.md#what-every-lab-must-deliver). Each workbench listens on `0.0.0.0` inside Docker on its [assigned port](labs.json). Compose publishes ports 8101–8113 on host loopback only. Keep that boundary. The authenticated Cloudflare proxy forwards `/minimidi/<lab>/` to the corresponding port and strips the prefix. Use relative URLs for scripts, WASM, audio worklets and API calls.
+Follow the [shared delivery instructions](../AGENTS.md#what-every-lab-must-deliver). Each workbench listens on `0.0.0.0` inside Docker on its [assigned port](labs.json). Compose publishes only the assigned ports on host loopback. Older running containers keep their original bindings until maintenance. Keep that boundary. The authenticated Cloudflare proxy forwards `/minimidi/<lab>/` to the corresponding port and strips the prefix. Use relative URLs for scripts, WASM, audio worklets and API calls.
 
 From the host, check the page on the mapped port and then open the lab through Cloudflare Access. For DSP-VM, run `curl -fsS http://127.0.0.1:8101/ -o /dev/null` and open `/minimidi/dsp-vm/` on the protected host. Confirm the workbench starts and loads its assets after sign-in. A sign-in redirect alone only verifies the access gate.
 
@@ -69,6 +69,10 @@ Public HTTPS Git fetch/pull and local commits work without GitHub credentials. A
 
 Reference repos in repositories.json are cloned once on the host and mounted read-only at /reference. Legacy miniMIDI is pinned to the original experiment snapshot; gridpico uses its main tip at preparation. Existing snapshots are retained rather than updated automatically; record their commit IDs. To refresh, stop the container and deliberately replace the relevant snapshot. Add other public HTTPS repositories to the manifest as required. No host personal directory is mounted.
 
-## Status
+## Changing the active set
 
-Provisioning source only; USB hotplug and debug tools have not been tested on the server. No image built, no container started, no login performed, no remote-control session paired and no worktree/agent created by this commit.
+Update the active registry, project trust entries in `agent.toml`, Compose loopback ports, index, briefs and authenticated host routes together. Fetch the published change in the base clone. Fast-forward the base and active worktrees individually with `git merge --ff-only --no-overwrite-ignore origin/main`. Check for divergence and overlapping local edits first. Preserve inactive branches and worktrees. Never reset, clean or prune sessions to apply a registry change.
+
+For a live rollout, install the reviewed `labs.json`, `agent.toml` and executable `lab-worktree` into `/opt/lab/` in the running container. Reconcile only the affected project entries in the persistent Codex config. Run `./labs.sh lab all` twice to check reuse. Image and Docker binding changes take effect on a future planned rebuild and recreation. Keep in-use sessions running during the rollout.
+
+The [optional webcam](WEBCAM.md) uses the read-only reference mount. The operator starts and stops capture independently of worktrees.

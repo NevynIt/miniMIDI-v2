@@ -5,31 +5,23 @@
     "port": 8101
   },
   {
-    "name": "synth-engine",
+    "name": "stack-boot",
+    "role": "Safe startup, discovery, identity, allocation, commissioning, recovery and firmware updates",
     "port": 8102
   },
   {
-    "name": "fixed-point",
-    "port": 8103
-  },
-  {
     "name": "audio-buffers",
+    "role": "Audio buffering, physical TDM and inter-board messaging",
     "port": 8104
   },
   {
     "name": "object-store",
+    "role": "Objects, flash, SD, VFS and read-only USB snapshots",
     "port": 8105
   },
   {
-    "name": "config-compiler",
-    "port": 8106
-  },
-  {
-    "name": "parser-engine",
-    "port": 8107
-  },
-  {
     "name": "lua-runtime",
+    "role": "Scripted control, bindings and binary packing",
     "port": 8108
   },
   {
@@ -44,15 +36,12 @@
   },
   {
     "name": "usb-descriptors",
+    "role": "USB descriptors, composite devices and host validation",
     "port": 8111
   },
   {
-    "name": "diagnostics",
-    "port": 8112
-  },
-  {
     "name": "probe-hub",
-    "role": "Three-target CMSIS-DAP probe and serial console",
+    "role": "Three-target SWD, physical UART tests, diagnostics and webcam-assisted checks",
     "port": 8113
   }
 ]

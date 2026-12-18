@@ -11,6 +11,12 @@
 
 Aim for a coherent, working experiment across its intended scope. Keep unfinished capabilities visible rather than silently narrowing completion. Missing target hardware need not block PC/WASM work.
 
+## Hardware responsibilities
+
+Use the [active assignments](README.md#experiments). Preserve parked and retired checkouts. [Stack Boot](stack-boot/BRIEF.md) owns startup, discovery, allocation, commissioning and update policy. [Audio Buffers](audio-buffers/BRIEF.md) owns physical TDM and inter-board traffic. [Object Store](object-store/BRIEF.md) owns flash, SD, the VFS and read-only snapshots. [Probe Hub](probe-hub/BRIEF.md) owns bench access tooling, physical UART tests and diagnostics.
+
+Only the assigned operator may drive the [bench](environment/USB.md). Other sessions can observe the [read-only webcam](environment/WEBCAM.md) when enabled. Keep private captures out of Git and hardware controls off the web proxy.
+
 ## Musical responsibilities
 
 [Patchbay](patchbay/BRIEF.md) connects MIDI and audio ports and orders effects. [DSP-VM](dsp-vm/BRIEF.md) owns audio, [MIDI processing](dsp-vm/SCOPE.md#midi-signal-processing) and mixed programs in one lab. [Sequencer](sequencer/BRIEF.md) owns musical timing and event recording. Check [the shared scope](ORCHESTRATION.md#proposed-ownership) for surface, editor and transport responsibilities.

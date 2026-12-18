@@ -305,3 +305,11 @@ Raise architectural concerns, unexpected constraints and opportunities for simpl
 Maintain a pragmatic engineering approach: reliability, simplicity, observability and testability take precedence over premature optimization.
 
 Do not stop at an architectural proposal. Implement, build, test and document the solution, clearly identifying anything that cannot be physically verified.
+
+## 13. Physical UART, diagnostics and visual verification · port 8113
+
+Extend the [current bench](docs/bench-build.md) and [commissioning record](docs/commissioning.md). Verify each physical TX/RX pair against an identified, powered target in both directions. Distinguish internal loopback from wired evidence. Run simultaneous sequence and checksum traffic, report loss, latency and overflow per target, and check peer isolation through an authorized SWD halt, reset or reconnect. Record fixture versions and restore the agreed bench state.
+
+Take over the [diagnostics brief](../diagnostics/BRIEF.md). Correlate boot and runtime records with target identity, timestamps and run IDs. Cover filtering, bounded capture, slow or failed sinks, drops and recovery. Keep time-sensitive UART and debug paths responsive. [Stack Boot](../stack-boot/BRIEF.md) decides when to arm or recover a stack.
+
+Use the optional [read-only webcam](../environment/WEBCAM.md) to compare a visible run ID, display pattern or LED sequence with UART reports. Mark absent, obscured or stale frames inconclusive. Record expected and observed behavior separately. Images cannot prove electrical state or precise timing. Keep raw frames private. The host operator owns capture. Leave all programming, reset, serial control and camera controls off HTTP.

@@ -33,27 +33,31 @@ Choose the image for your board. Hold BOOTSEL while connecting the board by USB,
 
 **Standalone USB host experiment** · [Pico UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/usb-descriptors/artifacts/miniMIDI-host-pico.uf2) · [Pico 2 UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/usb-descriptors/artifacts/miniMIDI-host-pico2.uf2). These builds use the USB port to host peripherals and require extra equipment. Read the [hardware setup](usb-descriptors/USB-HOST.md) first. They do not present a drive to the computer after boot.
 
-**No published UF2 yet** · Audio buffers, configuration compiler, diagnostics, fixed point, Lua runtime, object store, parser engine and synth engine.
+**[Probe Hub serial simulator](probe-hub/README.md)** · [Pico UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/probe-hub/artifacts/probe-hub-pico.uf2) · [Pico 2 UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/probe-hub/artifacts/probe-hub-pico2.uf2). Use the separate Zero firmware for the physical probe.
+
+**Active labs without a published UF2** · Stack Boot, Audio Buffers, Object Store and Lua Runtime.
 
 ## Experiments
 
-| Lab | Intended result |
-| --- | --- |
-| [synth-engine](synth-engine/BRIEF.md) | Reference sounds, operator development and comparisons for the DSP-VM instrument runtime |
-| [fixed-point](fixed-point/BRIEF.md) | Reusable arithmetic, conversions, numerical policies and performance exploration |
-| [dsp-vm](dsp-vm/BRIEF.md) | Author and debug instruments, effects, [MIDI processing and mixed programs](dsp-vm/SCOPE.md#midi-signal-processing) |
-| [audio-buffers](audio-buffers/BRIEF.md) | Multitrack buffering, scheduling, synchronization and logical TDM exploration |
-| [object-store](object-store/BRIEF.md) | Persistent objects, references, updates, recovery and compaction |
-| [config-compiler](config-compiler/BRIEF.md) | Configuration language, compiler, linking and usable binary packages |
-| [parser-engine](parser-engine/BRIEF.md) | Parsing, grammar tooling, regex, replacement and understandable execution |
-| [lua-runtime](lua-runtime/BRIEF.md) | Scripted control, bindings, consoles and binary packing |
-| [patchbay](patchbay/BRIEF.md) | MIDI and audio connections, ordered effects at either end and explicit Returns |
-| [sequencer](sequencer/BRIEF.md) | Live arpeggiation, musical scheduling, recording, overdubs, loops, transport and automation |
-| [usb-descriptors](usb-descriptors/BRIEF.md) | Working Pico composite USB firmware, multichannel audio/MIDI, descriptor tooling and real-host validation |
-| [diagnostics](diagnostics/BRIEF.md) | Logging, filtering, sinks, buffering and useful failure diagnostics |
-| [probe-hub](probe-hub/BRIEF.md) | Headless three-target SWD, reset, serial monitoring and probe updates |
+The [active registry](environment/labs.json) drives provisioning. Each workbench uses the authenticated path `/minimidi/<lab>/`. An assignment can be active while its server is offline.
 
-**Parallel scope review.** Patchbay, sequencer and DSP-VM can rehearse independently with simulated neighbours. DSP-VM runs the [MIDI program tests](dsp-vm/SCOPE.md#independent-experiment) alongside the audio tests to see how much execution code they can share. Audio buffers can investigate logical TDM and clock behaviour separately. Physical multi-Pico timing requires hardware evidence. The [USB experiment](usb-descriptors/README.md) uses operator-authorized hardware.
+| Active lab | Port | Responsibility |
+| --- | ---: | --- |
+| [dsp-vm](dsp-vm/BRIEF.md) | 8101 | Instruments, audio effects, MIDI processing and mixed programs |
+| [stack-boot](stack-boot/BRIEF.md) | 8102 | Safe startup, discovery, identity, allocation, commissioning, recovery and firmware updates |
+| [audio-buffers](audio-buffers/BRIEF.md) | 8104 | Audio buffering, physical TDM and inter-board messaging |
+| [object-store](object-store/BRIEF.md) | 8105 | Objects, flash, SD, VFS and read-only USB snapshots |
+| [lua-runtime](lua-runtime/BRIEF.md) | 8108 | Scripted control, bindings and binary packing |
+| [patchbay](patchbay/BRIEF.md) | 8109 | MIDI and audio connections, effect chains and Returns |
+| [sequencer](sequencer/BRIEF.md) | 8110 | Musical timing, recording, playback and automation |
+| [usb-descriptors](usb-descriptors/BRIEF.md) | 8111 | USB descriptors, composite devices and host validation |
+| [probe-hub](probe-hub/BRIEF.md) | 8113 | Three-target SWD, physical UART tests, diagnostics and webcam-assisted checks |
+
+**Retired as independent labs** · [Synth Engine](synth-engine/BRIEF.md) and [Fixed Point](fixed-point/BRIEF.md) remain references for DSP-VM and other consumers. [Diagnostics](diagnostics/BRIEF.md) continues in Probe Hub. Stack Boot takes over port 8102.
+
+**Parked** · [Config Compiler](config-compiler/BRIEF.md) and [Parser Engine](parser-engine/BRIEF.md) retain their briefs and work for later. Parked and retired labs have no active port or proxy route. Keep their branches and existing checkouts intact.
+
+Use simulated neighbours for independent work. Coordinate physical tests through the [shared bench](environment/USB.md). The optional [webcam](environment/WEBCAM.md) gives all labs the same read-only view.
 
 ## Development environment
 
@@ -82,8 +86,8 @@ Use `include/`, `src/`, `tests/`, `web/` and platform adapters as a common start
 The [template](_template/README.md) provides build commands, a disposable C++ example and WASM plumbing. Use or adapt it; validating every scaffold feature is not a separate project before experiment work.
 
 ```sh
-python3 labs/tools/new_lab.py synth-engine          # preview
-python3 labs/tools/new_lab.py synth-engine --apply  # preserve existing brief
+python3 labs/tools/new_lab.py stack-boot          # preview
+python3 labs/tools/new_lab.py stack-boot --apply  # preserve existing brief
 ```
 
 The helper refuses collisions rather than overwriting work. Labs remain independently buildable; sharing useful code is welcome, but an unfinished sibling need not become a blocker.

@@ -1,6 +1,6 @@
 # Persistent object store
 
-**Goal:** complete Jill's configuration-object storage idea, including the unfinished lifecycle and compaction work, as a reusable C++ store with a simulated flash backend. Follow [shared guidance](../AGENTS.md).
+**Goal:** complete Jill's configuration-object storage idea, including the unfinished lifecycle and compaction work, as a reusable C++ store with simulated and physical storage backends. Follow [shared guidance](../AGENTS.md).
 
 ## Original work
 
@@ -13,3 +13,11 @@ Deliver named/typed objects, creation, retrieval, update, deletion, reference ha
 The flash model should include erase/program constraints and interrupted writes so recovery is a meaningful part of the exercise. Build a web explorer showing records, live/obsolete data, free space, references and operation history. Let Jill modify objects, compact, interrupt operations, reopen the store and inspect/export images.
 
 Test everyday storage workloads, full/fragmented states, reference changes and interruptions during updates/compaction. Concentrate deeper checks on data-loss risks without postponing the rest of the store indefinitely. Explain the format, recovery guarantees and limits, code reused or changed, and how a Pico flash adapter would connect. The intended result is the complete object lifecycle, not only a successful write/read demonstration.
+
+## Flash, SD and the virtual filesystem · port 8105
+
+Extend the store to real Pico flash and removable SD alongside the fault-injectable backends. Define the VFS namespace, mount and media identity, handle lifetime, concurrency, durability and error reporting. Budget erase cycles, flash execution stalls, buffering and SD latency. Agree protected firmware and recovery regions with [Stack Boot](../stack-boot/BRIEF.md). Keep ordinary file operations out of those regions.
+
+Publish an immutable, **read-only USB mass-storage snapshot** of explicitly selected files. Own the consistent view, capacity, generation, refresh and release rules. Coordinate block access, host write rejection, eject and re-enumeration with [USB Descriptors](../usb-descriptors/BRIEF.md). Local changes must never alter blocks under a mounted host or expose a writable live filesystem.
+
+Show files, objects, mounts, space and snapshot generation in the explorer. Test power loss, a full volume, SD removal or replacement, stale handles, local edits during host reads, attempted writes and remount. Verify the exported bytes and recovery independently. Use disposable media on an assigned bench and simulated SD for stock-board demos.

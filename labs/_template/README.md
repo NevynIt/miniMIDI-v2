@@ -15,7 +15,7 @@ tools/ + docs/    commands and reference notes
 Copy from the repository root; the helper preserves briefs and refuses other collisions:
 
 ```sh
-python3 labs/tools/new_lab.py synth-engine --apply
+python3 labs/tools/new_lab.py stack-boot --apply
 ```
 
 From the resulting lab directory, with Python 3.9+, CMake 3.25+, Ninja and a C++20 compiler:
@@ -26,7 +26,7 @@ python3 tools/lab.py wasm               # activate an emsdk first
 python3 tools/lab.py serve              # serve build/wasm/web on the assigned port
 ```
 
-For the synth-engine example, open `http://127.0.0.1:8102/` on the host. The helper looks up the lab in [labs.json](../environment/labs.json) and binds registered labs to `0.0.0.0` inside Docker. Outside Docker it uses loopback. An unregistered starter defaults to loopback port 8000. Use `--port` to override the port for local testing.
+For the stack-boot example, open `http://127.0.0.1:8102/` on the host. The helper looks up the lab in [labs.json](../environment/labs.json) and binds registered labs to `0.0.0.0` inside Docker. Outside Docker it uses loopback. An unregistered starter defaults to loopback port 8000. Use `--port` to override the port for local testing.
 
 The web UI calls C++ through WASM and includes scenario import/export and smoke tests. Replace the sample with the experiment and follow the [workbench and Pico demo requirements](../AGENTS.md#what-every-lab-must-deliver).
 

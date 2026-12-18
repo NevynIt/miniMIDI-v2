@@ -102,11 +102,13 @@ For audio, try an independently playable looper. Give it a MIDI mapping for rigs
 | Define beats and clock changes | Musical transport explored with the sequencer | Position and tempo, including when a second client follows the beat |
 | Arrange and record events | [Sequencer](sequencer/SCOPE.md) | One engine can offer recording and command sinks, playback and automation sources, a live arp and timed note effects. Its clock runs independently of the cables. |
 | Generate and process sound | [DSP-VM](dsp-vm/BRIEF.md) | Voice allocation, envelopes, synthesis, internal modulation, parameter response and audio delay |
-| Place events and move audio | Audio graph and [audio buffers](audio-buffers/BRIEF.md) | Map timestamps to frame offsets at the destination, move track windows and explore synchronization and TDM |
+| Place events and move audio | Audio graph and [audio buffers](audio-buffers/BRIEF.md) | Map timestamps to frame offsets at the destination, move track windows and carry audio and messages over physical TDM |
 | Repeat recorded sound | Audio looper | Record, overdub, launch, stop, actual start position and capacity |
 | Script a performance | Lua host and bindings | Send routed MIDI or [call a module directly](orchestration/docs/adr/0005-allow-direct-control.md). Direct calls can bypass recording and feedback. Installed musical data survives interpreter exit. |
 
 The useful distinction is **who owns the result**. Transport supplies the beat. The sequencer asks for an action at a musical boundary. The receiving module confirms what actually happened. Session exposes that answer. Only the surface decides whether to flash a pad, light a key or draw a waveform.
+
+[Stack Boot](stack-boot/BRIEF.md) assigns physical resources and commissions peers before the graph can use them. [Object Store](object-store/BRIEF.md) persists files and publishes read-only views for USB. [Probe Hub](probe-hub/BRIEF.md) verifies physical targets and collects diagnostics. See [active assignments](README.md#experiments) for the full roster.
 
 ### What should stay stable
 

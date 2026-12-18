@@ -131,7 +131,7 @@ source → ordered chain → split → active connections → merge or mix → o
 
 The same connection description could drive the editor, compiler and debugger. A player can switch among wired outputs during a performance. Test a genuine cable edit separately, including what happens to held notes and a running take. Lua can still use [routed MIDI or a direct call](docs/adr/0005-allow-direct-control.md).
 
-**Existing pieces** include [Prism's native operators and VM phases](../dsp-vm/examples/prism.rack#L28-L95), [an envelope follower](../dsp-vm/examples/sidechain.dsp), and [USB audio with MIDI input](../usb-descriptors/src/engine.hpp#L6-L22). The proposed graph, program-visible MIDI input and return of generated messages still need experiments. The [configuration compiler](../config-compiler/BRIEF.md) is a possible home for preparing portable plans.
+**Existing pieces** include [Prism's native operators and VM phases](../dsp-vm/examples/prism.rack#L28-L95), [an envelope follower](../dsp-vm/examples/sidechain.dsp), and [USB audio with MIDI input](../usb-descriptors/src/engine.hpp#L6-L22). The proposed graph, program-visible MIDI input and return of generated messages still need experiments. The parked [configuration compiler](../config-compiler/BRIEF.md) is a possible home for preparing portable plans.
 
 ### Can we hear or measure the cost?
 

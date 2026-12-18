@@ -1,5 +1,7 @@
 # Parser, grammar and regex engine
 
+> **Parked.** Preserved for reference. See the [active assignments](../README.md#experiments).
+
 **Goal:** complete and consolidate Jill's parsing experiments into understandable C++ tools that can support the original configuration and packing use cases. Follow [shared guidance](../AGENTS.md).
 
 ## Original work

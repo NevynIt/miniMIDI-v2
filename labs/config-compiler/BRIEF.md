@@ -1,5 +1,7 @@
 # Configuration compiler and packages
 
+> **Parked.** Preserved for reference. See the [active assignments](../README.md#experiments).
+
 **Goal:** realize the configuration language and compilation/linking workflow Jill outlined, reusing the parser, packing and storage work wherever useful. Follow [shared guidance](../AGENTS.md).
 
 ## Original work

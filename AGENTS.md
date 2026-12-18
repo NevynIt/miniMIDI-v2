@@ -4,6 +4,10 @@ On a `labs/<name>` branch, the experiment lives in `labs/<name>/`. Start with [l
 
 | Work | Start here |
 |---|---|
+| Safe startup, discovery, commissioning and firmware updates | [Stack Boot](labs/stack-boot/BRIEF.md) |
+| Physical TDM, audio buffers and inter-board messages | [Audio Buffers](labs/audio-buffers/BRIEF.md) |
+| Flash, SD, VFS and read-only USB snapshots | [Object Store](labs/object-store/BRIEF.md) |
+| Probe, UART, diagnostics and visual verification | [Probe Hub](labs/probe-hub/BRIEF.md) |
 | MIDI and audio connections, effect chains and Returns | [Patchbay](labs/patchbay/BRIEF.md) |
 | Instruments, effects, programmable MIDI and mixed programs | [DSP-VM](labs/dsp-vm/BRIEF.md) |
 | Recording, playback and musical timing | [Sequencer](labs/sequencer/BRIEF.md) |

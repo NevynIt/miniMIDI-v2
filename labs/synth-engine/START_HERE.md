@@ -1,5 +1,7 @@
 # Agent assignment: complete the synth experiment
 
+> **Retired as an independent lab.** Preserved for reference. See the [active assignments](../README.md#experiments).
+
 Read `labs/AGENTS.md` and `labs/synth-engine/BRIEF.md`, then take ownership of the full synth lab. Build on Jill's existing code and concepts as far as useful; complete missing pieces and scale up the experiment so it is understandable, playable and extensible.
 
 Use the starter where it saves work:

@@ -1,5 +1,7 @@
 # Fixed-point arithmetic
 
+> **Retired as an independent lab.** Preserved for reference. See the [active assignments](../README.md#experiments).
+
 **Goal:** complete and extend the numerical library behind Jill's DSP work, retaining useful implementations and making its behavior easy to understand and reuse. Follow [shared guidance](../AGENTS.md).
 
 ## Original work

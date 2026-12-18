@@ -1,5 +1,7 @@
 # Diagnostics and logging
 
+> **Retired as an independent lab.** Preserved for reference. See the [active assignments](../README.md#experiments).
+
 **Goal:** complete Jill's logging and diagnostic-target ideas as a useful independent C++ module, with visible behavior under normal operation and failure. Follow [shared guidance](../AGENTS.md).
 
 ## Original work

@@ -56,7 +56,15 @@ services:
           create_host_path: false
     # Only loopback web-workbench ports. Remote Control uses its outbound relay.
     ports:
-      - "127.0.0.1:8101-8113:8101-8113"
+      - "127.0.0.1:8101:8101"
+      - "127.0.0.1:8102:8102"
+      - "127.0.0.1:8104:8104"
+      - "127.0.0.1:8105:8105"
+      - "127.0.0.1:8108:8108"
+      - "127.0.0.1:8109:8109"
+      - "127.0.0.1:8110:8110"
+      - "127.0.0.1:8111:8111"
+      - "127.0.0.1:8113:8113"
     # No host home, SSH agent, Docker socket, host disks or host networking.
 volumes:
   workspace:

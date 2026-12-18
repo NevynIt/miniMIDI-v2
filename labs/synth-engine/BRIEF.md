@@ -1,5 +1,7 @@
 # Synth engine
 
+> **Retired as an independent lab.** Preserved for reference. See the [active assignments](../README.md#experiments).
+
 **Role in the shared design.** Use this experiment for reference sounds, operator development and comparisons. [DSP-VM owns the instrument runtime](../dsp-vm/docs/adr/0016-synthesis-in-patches.md), including synthesis and sound effects. The original standalone experiment below supplies reference material for [the shared performance](../ORCHESTRATION.md#midnight-glass).
 
 **Goal:** complete and expand Jill's synthesis work into a usable C++ engine and an interactive browser synth. Recover the breadth already explored, then connect it into instruments rather than stopping at an oscillator-and-envelope demo. Follow [shared guidance](../AGENTS.md).
