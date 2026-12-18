@@ -26,6 +26,7 @@ def main():
             "debug",
             "reset",
             "monitor",
+            "role",
             "deselect",
             "release",
             "diagnostics",
@@ -64,8 +65,8 @@ def main():
             print(Updater(sn, fd, t).finish(plan, cmd == "recover"))
         return
     d = choose(discover(), sn, "stock" if cmd == "prepare" else "hub")
-    if cmd in ("flash", "debug", "monitor"):
-        from target import Route, monitor
+    if cmd in ("flash", "debug", "monitor", "role"):
+        from target import Route, monitor, read_role
 
         check(
             len(args) == (2 if cmd == "flash" else 1) and args[0] in ("1", "2", "3"),
@@ -74,6 +75,10 @@ def main():
         slot = int(args[0])
         if cmd == "monitor":
             return monitor(d, slot, t)
+        if cmd == "role":
+            with lock(d.serial):
+                print(read_role(d, slot, t))
+            return
         with lock(d.serial) as fd, Route(d, fd, t, slot).owned() as route:
             if cmd == "debug":
                 route.debug()

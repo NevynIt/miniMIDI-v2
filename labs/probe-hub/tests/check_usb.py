@@ -43,6 +43,8 @@ with tempfile.TemporaryDirectory() as d:
     import re
 
     wiring = Path("docs/wiring.md").read_text()
+    sides = "-sides." in elf
+    wiring = wiring.split("### Original hub profile")[0 if sides else 1]
     for i, label in enumerate(
         ["Debug header SWCLK", "Debug header SWDIO", "GP1 RX", "GP0 TX"]
     ):
@@ -54,9 +56,14 @@ with tempfile.TemporaryDirectory() as d:
             for cell in text.split("|")[2:5]
         ]
         assert guide == [row[i] for row in rows], (label, guide, rows)
-    assert [row[4] for row in rows] == [1, 26, 27]
+    assert [row[4] for row in rows] == ([255] * 3 if sides else [1, 26, 27])
     assert [row[5] for row in rows] == [2 if "-pio1." in elf else 1, 0, 2]
-    assert len({n for row in rows for n in row[:5]}) == 15
+    signals = {n for row in rows for n in row[:5] if n != 255}
+    if sides:
+        assert signals == set(range(8)) | {26, 27, 28, 29}
+    else:
+        assert len(signals) == 15
+    assert all(r[1] == r[0] + 1 for r in rows)  # probe_init sets both directions together
     assert "__wrap_dcd_event_handler" in table
 assert len(data) == n == struct.unpack_from("<H", data, 2)[0] and data[4] == 9
 eps = set()

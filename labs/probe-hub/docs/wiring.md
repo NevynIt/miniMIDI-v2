@@ -1,8 +1,8 @@
 # Wiring the Waveshare RP2040-Zero to three YD-RP2040 boards
 
-Use the [Zero hub build](../artifacts/zero/probe-hub-zero-hub.uf2) with SWD reset. Its [pin table](../src/pins.h) is checked against the compiled ELF by [check_usb.py](../tests/check_usb.py). On the running hub, `host/probe pins 1`, `pins 2` and `pins 3` report the actual assignments. Verify the profile with `host/probe version`. The two stock-board demos have no electrical debug functions.
+Use the [Zero sides build](../artifacts/zero/probe-hub-zero-sides.uf2) with its [checksum](../artifacts/zero/probe-hub-zero-sides.uf2.sha256) for the photographed miniMIDI bench. **Update the probe before connecting the new slots 2 and 3.** The commissioned [original hub](../artifacts/zero/probe-hub-zero-hub.uf2) used the short edge too. See [changeover and role checks](operations.md#long-edge-wiring-and-yd-roles).
 
-**Five connections per target** carry ground, SWD and UART. The [commissioned Zero](commissioning.md) reported the assignments below on firmware `1.0-hub-1a19c9020ddc` in the [pin readback](results/final.txt). The probe connects to the PC by USB. Programming and UART tests need no target USB, RUN or BOOT connection.
+Five connections per target carry ground, SWD and UART. The Zero connects to the PC by USB. Programming and UART tests need no target USB, RUN or BOOT connection. The [compiled pin check](../tests/check_usb.py) compares both profiles with the tables below. Use `host/probe info` and `host/probe pins N` to check the running probe. Stock-board demos have no electrical debug functions.
 
 ## Planned miniMIDI bench
 
@@ -19,6 +19,26 @@ A controls B and C over I²C and supplies TDM bit clock and frame sync. Each YD 
 ## Direct wires
 
 Power down before wiring. Label the boards by probe slot 1, 2 and 3. Use one column per board. All GP numbers in the three numbered columns are **GPIO labels on the Zero**. Only ground is shared between probe connections. Keep the four signal wires for each slot together, short and separate from the other slots.
+
+### Long edges only
+
+With the [Zero](https://www.waveshare.com/w/upload/1/1f/900px-RP2040-Zero-details-7.jpg) component side up and USB at the top, GP0 through GP7 run down the right. GP29 through GP26 run down the left below 3V3. Check that the adjacent barrel jack has no contacts in shared signal rows. Use a single tap from the left GND to the three debug grounds. Leave the entire short edge, underside, 5V, 3V3, GP8, GP14 and GP15 free.
+
+| Same connection on each YD-RP2040 | Zero for board 1 | Zero for board 2 | Zero for board 3 |
+|---|---|---|---|
+| Debug header GND | GND | GND | GND |
+| Debug header SWDIO | GP3 | GP7 | GP27 |
+| Debug header SWCLK | GP2 | GP6 | GP26 |
+| GP1 RX, physical pin 2 | GP4 TX | GP0 TX | GP28 TX |
+| GP0 TX, physical pin 1 | GP5 RX | GP1 RX | GP29 RX |
+| RUN, physical pin 30 | Leave open | Leave open | Leave open |
+| Serial peripheral on Zero | UART1 | UART0 | PIO1 |
+
+The YD inputs GP26 and GP27 select each role locally. They are separate from Zero GP26 and GP27, which connect only to C's debug header. Follow the [common GPIO assignments and jumpers](bench-build.md).
+
+### Original hub profile
+
+This is the [commissioned readback](results/final.txt) for `1.0-hub-1a19c9020ddc`. Keep this table for the original harness. Slot 1 is identical on both profiles.
 
 | Same connection on each YD-RP2040 | Zero for board 1 | Zero for board 2 | Zero for board 3 |
 |---|---|---|---|
@@ -63,7 +83,7 @@ The header supply example in step 2 covers the original setup with all three YD 
 
 ## Why leave RUN out?
 
-The optional `run` build reserves Zero GP1, GP26 and GP27 respectively for the Pico RUN input. It drives low for 500 µs or releases. It cannot remove the Zero's reset-time pulls before application startup. The Pico's weak RUN pull-up and a Zero pull-down may give an indeterminate voltage. No direct RUN wires are recommended on this bench. Use the default SWD watchdog reset. If SWD cannot reach a target the command fails.
+Only the original harness supports the optional RUN wiring. The `run` build reserves Zero GP1, GP26 and GP27 respectively for the Pico RUN input. It drives low for 500 µs or releases. It cannot remove the Zero's reset-time pulls before application startup. The Pico's weak RUN pull-up and a Zero pull-down may give an indeterminate voltage. No direct RUN wires are recommended on this bench. Use the default SWD watchdog reset. If SWD cannot reach a target the command fails.
 
 GP15 stays free for the SDK USB workaround. GP16 is the Zero's built-in RGB LED, used only in the `led` profile. The `pio1` comparison profile keeps the table intact and routes the existing Target 1 UART pair through PIO instead of UART1.
 

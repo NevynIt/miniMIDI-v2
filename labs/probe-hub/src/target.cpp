@@ -5,6 +5,21 @@
 #include "hardware/structs/vreg_and_chip_reset.h"
 #include "hardware/uart.h"
 #include <string.h>
+#ifdef HUB_YD
+#include "yd_bench.hpp"
+#include <stdio.h>
+
+static uint8_t read_straps() {
+    for (unsigned pin = yd::id0; pin <= yd::id1; ++pin) {
+        gpio_init(pin);
+        gpio_pull_up(pin);
+    }
+    busy_wait_us_32(500);
+    uint32_t first = gpio_get_all();
+    busy_wait_us_32(500);
+    return yd::identify(first, gpio_get_all());
+}
+#endif
 
 struct State {
     uint32_t magic, boots, heartbeat, rx, tx, last, errors, reason;
@@ -31,11 +46,28 @@ int main() {
     init.boots = ++watchdog_hw->scratch[2];
     init.reason = vreg_and_chip_reset_hw->chip_reset;
     memcpy(init.uid, id.id, 8);
+#ifdef HUB_YD
+    // Sample once before any role-specific output. This fixture leaves all
+    // application buses released and the amplifier enables at reset pull-down.
+    const uint8_t code = read_straps();
+    const auto &role = yd::roles[code];
+    snprintf(init.build, sizeof init.build, "yd-%c-%s", role.name, HUB_REV);
+    char uid[PICO_UNIQUE_BOARD_ID_SIZE_BYTES * 2 + 1], reply[80];
+    pico_get_unique_board_id_string(uid, sizeof uid);
+    int size = snprintf(reply, sizeof reply, "YD role=%c id=%u uid=%s\n", role.name,
+                        unsigned(code), uid);
+#else
     strcpy(init.build, "target-" HUB_REV);
+#endif
     memcpy((void *)&witness, &init, sizeof init);
     uart_init(uart0, 115200);
+#ifdef HUB_YD
+    gpio_set_function(yd::uart_tx, GPIO_FUNC_UART);
+    gpio_set_function(yd::uart_rx, GPIO_FUNC_UART);
+#else
     gpio_set_function(0, GPIO_FUNC_UART);
     gpio_set_function(1, GPIO_FUNC_UART);
+#endif
     uart_set_fifo_enabled(uart0, true);
     witness.magic = 0x48554231;
     uint8_t frame[32];
@@ -46,6 +78,14 @@ int main() {
             continue;
         uint8_t ch = uart_getc(uart0);
         ++witness.rx;
+#ifdef HUB_YD
+        // Never inject text into the binary test stream, even for a '?' in a frame.
+        if (!n && ch == '?') {
+            uart_write_blocking(uart0, reinterpret_cast<const uint8_t *>(reply), size);
+            witness.tx += size;
+            continue;
+        }
+#endif
         if (!n && ch != 0xa5)
             continue;
         frame[n++] = ch;

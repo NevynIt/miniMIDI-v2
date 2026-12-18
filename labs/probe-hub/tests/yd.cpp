@@ -1,0 +1,23 @@
+#include "yd_bench.hpp"
+#include <cassert>
+
+int main() {
+    using namespace yd;
+    // Unrelated pins may be noisy. An unstable strap must not select a driver.
+    for (unsigned first = 0; first < 4; ++first) {
+        for (unsigned second = 0; second < 4; ++second) {
+            uint8_t code = identify(first << 26, (second << 26) | ~(3u << 26));
+            assert(code == (first == second ? first : 3));
+        }
+    }
+    const Role &a = roles[0], &b = roles[2], &c = roles[1], &idle = roles[3];
+    assert(a.name == 'A' && a.native == Usb::device && a.controller && a.pio_host && a.storage &&
+           a.mic && a.amp && !a.display && !a.pixels && !a.address && a.tx_lane == 0);
+    assert(b.name == 'B' && b.native == Usb::device && !b.controller && !b.pio_host && !b.storage &&
+           b.mic && !b.amp && b.display && b.pixels && b.address == 0x31 && b.tx_lane == 1);
+    assert(c.name == 'C' && c.native == Usb::host && !c.controller && !c.pio_host && !c.storage &&
+           !c.mic && c.amp && !c.display && !c.pixels && c.address == 0x32 && c.tx_lane == 2);
+    assert(idle.name == '-' && idle.native == Usb::off && !idle.controller && !idle.pio_host &&
+           !idle.storage && !idle.mic && !idle.amp && !idle.display && !idle.pixels &&
+           !idle.address && idle.tx_lane == UINT8_MAX);
+}

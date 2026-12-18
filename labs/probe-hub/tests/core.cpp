@@ -95,9 +95,16 @@ int main() {
     cmd("INFO", "OK INFO");
     cmd("STATUS", "OK STATUS slot=0");
     cmd("LOG", "OK LOG");
+#ifdef HUB_SIDES
+    cmd("SELFTEST", "OK SELFTEST pins=12 queue=ok state=ok");
+    cmd("PINS 1", "OK PINS slot=1 swclk=2 swdio=3 tx=4 rx=5 run=255 run_enabled=0 uart=uart1");
+    cmd("PINS 2", "OK PINS slot=2 swclk=6 swdio=7 tx=0 rx=1 run=255 run_enabled=0 uart=uart0");
+    cmd("PINS 3", "OK PINS slot=3 swclk=26 swdio=27 tx=28 rx=29 run=255 run_enabled=0 uart=pio");
+#else
     cmd("PINS 1", "OK PINS slot=1 swclk=2 swdio=3 tx=4 rx=5 run=1 run_enabled=0 uart=uart1");
     cmd("PINS 2", "OK PINS slot=2 swclk=6 swdio=7 tx=12 rx=13 run=26 run_enabled=0 uart=uart0");
     cmd("PINS 3", "OK PINS slot=3 swclk=10 swdio=11 tx=8 rx=9 run=27 run_enabled=0 uart=pio");
+#endif
     for (auto line :
          {"SELECT -1", "SELECT 4", "SELECT", "SELECT 2x", "RESET 23", "UART 1 ON NOW", "DESELECT "})
         cmd(line, "ERR");

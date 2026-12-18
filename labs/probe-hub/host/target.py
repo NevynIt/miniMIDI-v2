@@ -2,6 +2,7 @@
 
 from contextlib import contextmanager
 import json
+import re
 from pathlib import Path
 import struct
 import subprocess
@@ -254,6 +255,33 @@ def job(route, uid=None, offset=0, data=b""):
         if data:
             check((tmp / "verify").read_bytes() == data, "Readback mismatch", 5)
         return observed
+
+
+def read_role(d, slot, t):
+    """Query the shared YD fixture on an explicitly enabled UART."""
+    import serial
+
+    with serial.Serial(
+        d.ports[slot], 115200, timeout=t, write_timeout=t, exclusive=True
+    ) as p:
+        check(choose(discover(), d.serial) == d, "Probe changed")
+        with Control(d, t) as c:
+            check(
+                fields(c.ask(f"DIAG {slot}"))["enabled"] == "1",
+                "Confirm wiring first with probe uart <slot> on",
+            )
+        p.reset_input_buffer()
+        p.write(b"?")
+        reply = p.read_until(size=80)
+    m = re.fullmatch(rb"YD role=([ABC-]) id=([0-3]) uid=([0-9A-Fa-f]{16})\n", reply)
+    check(m, "Missing or malformed YD fixture reply")
+    role, code, uid = (v.decode() for v in m.groups())
+    check(role == "ACB-"[int(code)], "Inconsistent YD role reply")
+    path = STATE / (d.serial + ".slots.json")
+    if path.exists():
+        known = json.loads(path.read_text()).get(str(slot))
+        check(not known or uid.upper() == known.upper(), "UART UID differs from SWD slot")
+    return f"slot={slot} role={role} id={code} uid={uid.upper()}"
 
 
 def monitor(d, slot, t):

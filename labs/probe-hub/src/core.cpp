@@ -143,10 +143,10 @@ void Hub::command(const char *line, char *out, size_t cap) {
         snprintf(out, cap, "OK LOG ms=%u event=%s slot=%u", r.ms, names[(int)r.event], r.slot);
     } else if (!strcmp(line, "SELFTEST")) {
         unsigned mask = signal_mask();
-        if (__builtin_popcount(mask) != 15 || (mask & (BIT_PIN(15) | BIT_PIN(16))) ||
+        if (__builtin_popcount(mask) != SIGNAL_COUNT || (mask & (BIT_PIN(15) | BIT_PIN(16))) ||
             count > depth || ready > count || slot > 3 || (active && !slot))
             return error("INVARIANT");
-        snprintf(out, cap, "OK SELFTEST pins=15 queue=ok state=ok");
+        snprintf(out, cap, "OK SELFTEST pins=%u queue=ok state=ok", unsigned(SIGNAL_COUNT));
     } else if (!strcmp(line, "RELEASE FORCE")) {
         ++forced;
         log(Event::release);
