@@ -1,0 +1,200 @@
+{
+  "5": {
+    "cpuPercent": [
+      21.67,
+      73.22
+    ],
+    "maxBlockUs": 1289,
+    "miss": 0,
+    "late": 0,
+    "under": 0,
+    "over": 0,
+    "drops": 0,
+    "bad": 0,
+    "engine": [
+      1,
+      1,
+      658,
+      0
+    ],
+    "gapUs": [
+      1384,
+      1407
+    ],
+    "peak": [
+      26704,
+      27963
+    ],
+    "clipped": 0,
+    "voices": 5,
+    "routing": [
+      0,
+      0
+    ]
+  },
+  "0": {
+    "cpuPercent": [
+      15.61,
+      65.77
+    ],
+    "maxBlockUs": 1262,
+    "miss": 0,
+    "late": 0,
+    "under": 0,
+    "over": 0,
+    "drops": 0,
+    "bad": 0,
+    "engine": [
+      1,
+      1,
+      564,
+      0
+    ],
+    "gapUs": [
+      1416,
+      1266
+    ],
+    "peak": [
+      27612,
+      28184
+    ],
+    "clipped": 0,
+    "voices": 5,
+    "routing": [
+      0,
+      0
+    ]
+  },
+  "1": {
+    "cpuPercent": [
+      11.69,
+      47.73
+    ],
+    "maxBlockUs": 902,
+    "miss": 0,
+    "late": 0,
+    "under": 0,
+    "over": 0,
+    "drops": 0,
+    "bad": 0,
+    "engine": [
+      1,
+      1,
+      234,
+      0
+    ],
+    "gapUs": [
+      1290,
+      1179
+    ],
+    "peak": [
+      14013,
+      14013
+    ],
+    "clipped": 0,
+    "voices": 5,
+    "routing": [
+      0,
+      0
+    ]
+  },
+  "2": {
+    "cpuPercent": [
+      17.35,
+      53.03
+    ],
+    "maxBlockUs": 1059,
+    "miss": 0,
+    "late": 0,
+    "under": 0,
+    "over": 0,
+    "drops": 0,
+    "bad": 0,
+    "engine": [
+      1,
+      1,
+      1040,
+      0
+    ],
+    "gapUs": [
+      1383,
+      1260
+    ],
+    "peak": [
+      29813,
+      29813
+    ],
+    "clipped": 0,
+    "voices": 5,
+    "routing": [
+      0,
+      0
+    ]
+  },
+  "3": {
+    "cpuPercent": [
+      11.67,
+      43.1
+    ],
+    "maxBlockUs": 1005,
+    "miss": 0,
+    "late": 1,
+    "under": 0,
+    "over": 0,
+    "drops": 0,
+    "bad": 0,
+    "engine": [
+      1,
+      1,
+      465,
+      0
+    ],
+    "gapUs": [
+      1315,
+      1999
+    ],
+    "peak": [
+      24506,
+      24556
+    ],
+    "clipped": 0,
+    "voices": 3,
+    "routing": [
+      0,
+      0
+    ]
+  },
+  "4": {
+    "cpuPercent": [
+      22.14,
+      52.25
+    ],
+    "maxBlockUs": 1203,
+    "miss": 0,
+    "late": 0,
+    "under": 0,
+    "over": 0,
+    "drops": 0,
+    "bad": 0,
+    "engine": [
+      1,
+      1,
+      423,
+      0
+    ],
+    "gapUs": [
+      1296,
+      1278
+    ],
+    "peak": [
+      26409,
+      26409
+    ],
+    "clipped": 0,
+    "voices": 4,
+    "routing": [
+      0,
+      0
+    ]
+  }
+}

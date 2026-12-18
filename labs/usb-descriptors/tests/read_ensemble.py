@@ -32,7 +32,8 @@ def read_pico(size):
 
 
 if __name__ == "__main__":
-    path = Path("build/ensemble-pico/mm_usb_drive/drive_image.img")
+    demo = "studio" if "--studio" in sys.argv else "ensemble"
+    path = Path(f"build/{demo}-pico/mm_usb_drive/drive_image.img")
     if "--bench" in sys.argv:
         from os import path as osp
 
@@ -45,9 +46,9 @@ if __name__ == "__main__":
             assert c.board["serial"] == "5044187858B16B0C" and c.board["port"] == "3-1"
             image = read_pico(path.stat().st_size)
         assert image == path.read_bytes()
-        path = Path("build/ensemble-readback.img")
+        path = Path(f"build/{demo}-readback.img")
         path.write_bytes(image)
-    site = Path("build/ensemble-site")
+    site = Path(f"build/{demo}-site")
     subprocess.run([sys.executable, "pico-drive/check.py", path, site], check=True)
     for name in (
         "START.HTM",
@@ -55,7 +56,10 @@ if __name__ == "__main__":
         "SEQ.HTM",
         "PATCH.HTM",
         "LUA.HTM",
-        "BUILD.JS",
+        "AFTER.MMS" if demo == "studio" else "BUILD.JS",
         "APC.HTM",
     ):
-        assert (site / name).stat().st_size > 1000
+        if demo == "studio" and name.endswith(".HTM") and name not in ("APC.HTM", "START.HTM"):
+            assert "START.HTM#" in (site / name).read_text()
+        else:
+            assert (site / name).stat().st_size > 1000

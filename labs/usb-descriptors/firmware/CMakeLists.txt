@@ -8,15 +8,27 @@ add_executable(mm_usb device.cpp)
 include(../pico-drive/drive.cmake)
 if(MM_ENSEMBLE)
     set(band "${CMAKE_CURRENT_SOURCE_DIR}/../ensemble")
+    set(player "${band}/band.cpp")
+    set(label ENSEMBLE)
     set(generated "${CMAKE_CURRENT_SOURCE_DIR}/../build/ensemble")
-    pico_demo_drive(mm_usb ENSEMBLE "${generated}/START.HTM"
-        "${band}/pages/BUILD.JS" "${band}/pages/SHOW.LUA"
+    set(assembler "${generated}/BUILD.JS")
+    if(MM_STUDIO)
+        set(label STUDIO)
+        unset(assembler)
+        set(generated "${CMAKE_CURRENT_SOURCE_DIR}/../build/studio")
+        set(player "${MM_ENGINE}/band.cpp" "${MM_ENGINE}/sessions.cpp")
+        set(extra "${generated}/GLASS.TXT" "${generated}/AFTER.MMS")
+        target_compile_definitions(mm_usb PRIVATE MM_STUDIO=1)
+        target_include_directories(mm_usb PRIVATE "${MM_ENGINE}" "${MM_ENGINE}/parts")
+    endif()
+    pico_demo_drive(mm_usb ${label} "${generated}/START.HTM"
+        ${assembler} "${generated}/SHOW.LUA" ${extra}
         "${generated}/SYNTH.HTM" "${generated}/SEQ.HTM" "${generated}/PATCH.HTM" "${generated}/LUA.HTM"
         "${generated}/APC.HTM" "${generated}/KNOBS.PDF" "${generated}/BAND.TXT"
         "${generated}/HARMONY.DSP" ../engine/duet/lua/examples/duet.lua "${generated}/NOTICE.TXT")
     add_subdirectory("${band}/sequencer" seq-core)
     target_sources(mm_usb PRIVATE "${band}/patchbay/src/engine.cpp"
-        "${band}/sequencer/examples/grooves.cpp" "${band}/band.cpp")
+        "${band}/sequencer/examples/grooves.cpp" ${player})
     target_include_directories(mm_usb PRIVATE "${band}" "${generated}"
         "${band}/patchbay/include" "${band}/sequencer/examples")
     target_compile_definitions(mm_usb PRIVATE MM_ENSEMBLE=1)

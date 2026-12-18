@@ -14,10 +14,33 @@ from urllib.parse import urlparse
 from capture import capture
 from console import Console
 from run import ROOT, run
+
 from studio import AUDIO, PCM, midi, route, voice
 
 FILES = {
     "/": "web/index.html",
+    "/studio-pico.uf2": "artifacts/miniMIDI-studio-pico.uf2",
+    "/studio-pico2.uf2": "artifacts/miniMIDI-studio-pico2.uf2",
+    "/Studio.html": "artifacts/Studio.html",
+    "/studio/": "build/studio/START.HTM",
+    **{
+        "/studio/" + name: "build/studio/" + name
+        for name in (
+            "START.HTM",
+            "SYNTH.HTM",
+            "SEQ.HTM",
+            "LUA.HTM",
+            "PATCH.HTM",
+            "APC.HTM",
+            "KNOBS.PDF",
+            "SHOW.LUA",
+            "BAND.TXT",
+            "GLASS.TXT",
+            "AFTER.MMS",
+            "HARMONY.DSP",
+            "NOTICE.TXT",
+        )
+    },
     "/ensemble-pico.uf2": "artifacts/miniMIDI-ensemble-pico.uf2",
     "/ensemble-pico2.uf2": "artifacts/miniMIDI-ensemble-pico2.uf2",
     "/First-Light.html": "artifacts/First-Light.html",

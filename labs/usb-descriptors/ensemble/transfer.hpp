@@ -11,7 +11,11 @@ struct Transfer {
     uint8_t bytes[2048]{};
     bool begin(unsigned target, unsigned length) {
         size = expected = slot = 0;
+#ifdef MM_STUDIO
+        if (target < 1 || target > 5 || !length || length > (target == 5 ? 1536 : sizeof bytes))
+#else
         if (target < 1 || target > 3 || length < 12 || length > sizeof bytes)
+#endif
             return false;
         slot = target;
         expected = length;

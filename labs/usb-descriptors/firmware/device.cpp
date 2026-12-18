@@ -14,6 +14,9 @@
 #ifdef MM_ENSEMBLE
 #include "band.hpp"
 #include "transfer.hpp"
+#ifdef MM_STUDIO
+#include "live.hpp"
+#endif
 #endif
 #ifdef MM_DUET
 #include "duet.hpp"
@@ -199,7 +202,13 @@ void render(Frame* data, bool valid, bool loop, AudioStats& a) {
             const auto& m = n.event;
             if (m.port <= 2 && ((m.cin == 9 && m.data2) || m.cin == 12))
                 ++attacks;
+#ifdef MM_STUDIO
+            // A preset expands to four controls on every voice in a group.
+            // Keep program changes in separate blocks during live scenes.
+            if (m.cin == 12 || attacks == 2 || count == 6)
+#else
             if (attacks == 2 || count == 8)
+#endif
                 break;
 #endif
         }
@@ -254,6 +263,9 @@ void render(Frame* data, bool valid, bool loop, AudioStats& a) {
 __attribute__((section(".time_critical.ensemble_clock")))
 #endif
 void audio_core() {
+#ifdef MM_STUDIO
+    multicore_lockout_victim_init();
+#endif
 #ifdef MM_EXTERNAL_ENGINE
     put(engineReady, engine::init());
 #ifdef MM_ENSEMBLE
@@ -354,7 +366,13 @@ void audio_core() {
         critical_section_exit(&snapshot);
     }
 }
+#ifdef MM_STUDIO
+__attribute__((noinline,optimize("Os")))
+#endif
 void status() {
+#ifdef MM_STUDIO
+    duet::UsbWindow pump;
+#endif
     AudioStats a;
     Meter m;
     critical_section_enter_blocking(&snapshot);
@@ -363,7 +381,11 @@ void status() {
     critical_section_exit(&snapshot);
     // Send integer fields only. Formatting a full printf response on the M0+
     // was consuming a significant part of a 1 ms service window.
+#ifdef MM_STUDIO
+    char line[1664];
+#else
     char line[1152];
+#endif
     size_t used = 0;
     auto append = [&](char c) {
         if (used < sizeof line)
@@ -408,15 +430,40 @@ void status() {
 #ifdef MM_EXTERNAL_ENGINE
 #ifdef MM_DUET
 #ifdef MM_ENSEMBLE
+#ifdef MM_STUDIO
+    uint32_t seq[15] = {}, routes[11] = {}, show[5] = {}, peaks[9];
+    const auto& d = studio::cfg.desk;
+    fields("audio", d.audio, true);
+    fields("strips", d.strips, true);
+    fields("buses", d.buses, true);
+    auto* cc = studio::cfg.fxKnobs;
+    field("fxKnobs", {cc[0] & 127, cc[1] & 127, cc[2] & 127});
+    field("master", {d.master});
+    if (get(engineReady))
+        studio::showStatus(show);
+    fields("show", show, true);
+    auto bank = studio::cfg.bank;
+    field("rack", {bank, bank ? 6u : 2u, bank ? 0u : 3u});
+    field("images", {uint32_t(studio::read("images", 0)), uint32_t(studio::read("images", 1)),
+                     uint32_t(studio::read("images", 2)), uint32_t(studio::read("images", 3))});
+    for (unsigned i = 0; i < 9; i++)
+        peaks[i] = mode & 1 ? studio::get(studio::peaks[i]) : 0;
+    fields("peaks", peaks, true);
+    field("boot", {studio::bootState()});
+    field("script", {studio::scripted()});
+#else
     uint32_t seq[15] = {}, routes[10] = {};
+#endif
     if (get(engineReady))
         band::status(seq, routes);
     fields("seq", seq, true);
     fields("routes", routes, true);
+#ifndef MM_STUDIO
     auto lanes = band::audioMap();
     field("audio", {lanes & 3, (lanes >> 2) & 3, (lanes >> 4) & 3, (lanes >> 6) & 3, (lanes >> 8) & 3,
                     (lanes >> 10) & 3});
     field("images", {band::image(0), band::image(1), band::image(2)});
+#endif
 #endif
     field("knobs", {engine::knobsFor(0), engine::knobsFor(1)});
     auto panel = duet::panel();
@@ -455,8 +502,14 @@ void status() {
     field("disk", {disk_reads});
     append('}');
     append('\n');
+#ifdef MM_STUDIO
+    auto irq = save_and_disable_interrupts();
+#endif
     if (used < sizeof line && tud_cdc_write_available() >= used)
         tud_cdc_write(line, used);
+#ifdef MM_STUDIO
+    restore_interrupts(irq);
+#endif
 }
 #ifdef MM_DUET
 uint16_t generated[2];
@@ -521,7 +574,9 @@ void quiet() {
     echo = false;
 #ifdef MM_DUET
     stopGenerated();
+#ifndef MM_STUDIO
     duet::fx(0, 0);
+#endif
     if (get(control.patch) & 1)
         patch(0, 1, true);
 #else
@@ -551,6 +606,9 @@ void route_packet(unsigned index, const uint8_t* packet) {
 }
 // The offline page needs only Web Serial. Keep USB packet counters separate.
 
+#ifdef MM_STUDIO
+__attribute__((noinline,optimize("Os"),section(".flashdata.studio_commands")))
+#endif
 void command(const char* s) {
     unsigned args[3] = {};
     auto& x = args[0];
@@ -564,6 +622,16 @@ void command(const char* s) {
         ++s;
         tud_cdc_write_str("\n\x1e");
     }
+#ifdef MM_STUDIO
+    {
+        char reply[1024] = "ERR";
+        if (get(engineReady) && studio::manage(s, reply, sizeof reply, staging, get(control.streaming))) {
+            tud_cdc_write_str(reply);
+            tud_cdc_write_str("\n");
+            return;
+        }
+    }
+#endif
     if (!strncmp(s, "score ", 6)) {
         char reply[1024];
         if (get(engineReady) && band::scoreEdit(s, reply, sizeof reply))
@@ -573,6 +641,7 @@ void command(const char* s) {
         tud_cdc_write_str("\n");
         return;
     }
+#ifndef MM_STUDIO
     unsigned request[2];
     if (mm::match(s, "upload", request, 2) || !strncmp(s, "chunk ", 6) || !strcmp(s, "install")) {
         bool ok = false;
@@ -602,6 +671,14 @@ void command(const char* s) {
         tud_cdc_write_str(ok ? "OK\n" : "ERR\n");
         return;
     }
+#endif
+#ifdef MM_STUDIO
+    if (get(engineReady) && mm::match(s, "encoder", args, 2) && x >= 48 && x <= 55 && y <= 127) {
+        duet::send(1, 190, x, y);
+        tud_cdc_write_str("OK\n");
+        return;
+    }
+#endif
     bool accepted = false;
     if (get(engineReady) && band::command(s, accepted)) {
         if (!accepted) {
@@ -751,6 +828,25 @@ void service() {
 } // namespace
 #ifdef MM_DUET
 #ifdef MM_ENSEMBLE
+#ifdef MM_STUDIO
+void studio::arm() {
+    if (!(get(::control.patch) & 1))
+        patch(1, 1);
+}
+bool studio::pauseEngine(bool paused) {
+    if (!paused)
+        patch(1, 1, true);
+    put(park, paused);
+    auto until = now() + 16000;
+    while (bool(get(parked)) != paused && !due(now(), until))
+        if (tud_task_event_ready())
+            tud_task_ext(0, false);
+    if (bool(get(parked)) == paused)
+        return true;
+    put(park, 0);
+    return false;
+}
+#endif
 void band::release() {
     stopGenerated();
     uint8_t panic[4] = {};
@@ -984,11 +1080,18 @@ int main() {
     while (!get(booted))
         tight_loop_contents();
     duet::workspace(engineStack);
+#ifdef MM_STUDIO
+    studio::workspace(engineStack);
+#endif
 #endif
     duet::init();
 #endif
     setup_alarm(0);
     tusb_init();
+#ifdef MM_STUDIO
+    if (get(engineReady))
+        studio::boot();
+#endif
     usb.start();
     uint32_t next = now() + 1000, part = 0;
     while (true) {
@@ -997,11 +1100,21 @@ int main() {
             if (tud_mounted())
                 service();
         }
+#ifdef MM_STUDIO
+        // The alarm can move packets into the class FIFOs during a long
+        // command, leaving no TinyUSB event to wake the foreground. Drain
+        // that input too, even when both audio streams are idle.
+        else if (tud_mounted() && (tud_cdc_available() || tud_midi_available()))
+            service();
+#endif
 #ifdef MM_DUET
 #ifdef MM_ENSEMBLE
         if (lostSerial) {
             lostSerial = false;
             staging.slot = 0;
+#ifdef MM_STUDIO
+            studio::cancel();
+#endif
             releaseSession();
         }
         if (lostMount) {
@@ -1009,7 +1122,11 @@ int main() {
             quiet();
         }
 #endif
+#ifdef MM_STUDIO
+        if (!studio::locked())
+#else
         if (tud_mounted())
+#endif
             duet::poll();
 #endif
         auto t = now();

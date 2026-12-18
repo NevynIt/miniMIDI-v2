@@ -1,0 +1,76 @@
+# Studio integration
+
+Run the following from `labs/usb-descriptors` with the [lab toolchain](../../environment/README.md). The source, drive and listening page are independent of any sibling worktree.
+
+```sh
+make studio                         # both UF2s, including the complete drive
+make test test-host test-ensemble test-studio
+python3 tests/read_ensemble.py --studio
+make serve                          # port 8111 inside the lab
+```
+
+The build accepts `STUDIO_BOARDS=pico` or `STUDIO_BOARDS=pico2` for one target. The build checks the firmware binary against the first 2 MiB minus the 64 KiB boot reservation. Each 512-byte UF2 block carries 256 bytes of flash payload. Verify board IDs with `picotool info` on each UF2. For the workbench, use the lab proxy or localhost. Direct HTTP to a LAN IP can lack the browser permissions needed for Web Serial.
+
+## Ownership and sources
+
+The four labs supplied Studio adapters and offline views under their respective `studio/` folders. The copies here target the [Ensemble engine snapshots](../ensemble/INTEGRATION.md). Changes to the standalone labs require an explicit refresh and bench run.
+
+| Owner | Files here | Boundary |
+| --- | --- | --- |
+| DSP-VM | `parts/synth.html`, `glass.hpp`, `glass.rack`, `fx.hpp` | Instruments, MIDI processor, wet effect, six-voice score and assembly editor |
+| Sequencer | `parts/sequencer.html`, `train.hpp`, `project.hpp` | Timing, record, editing, Night Train, SQP1 import and export |
+| Patchbay | `parts/patchbay.html`, `ferry.hpp`, `mixer.hpp` | MIDI and audio connections, matrix, returns, Night Ferry |
+| Lua | `parts/lua.html`, `bindings.hpp`, `show.lua` | Live terminal, script tools, musical commands and Tide |
+| USB | Remaining Studio sources, firmware, host tools and tests | Shared transport, runtime integration, Perform, storage, Afterglow, distribution and measurements |
+
+Local edits to the adapters add Afterglow to the Patchbay display, stagger meter scans over the nine peak values, and let Sequencer and Lua start the editable score even during a standalone Glass or Ferry performance. Keep those changes on refresh. The compiler is the compressed WASM assembler from Ensemble. `pack.py` embeds it in START.HTM along with all panels, the Afterglow editor drafts and the shared serial queue. Shortcut files open the matching tab. The drive includes sources and NOTICE.TXT.
+
+## Runtime
+
+Core 0 services USB, the sequencer, Lua and the Patchbay MIDI engine. It dispatches one MIDI event at a time through the 19-port, 88-edge configuration. A returned MIDI program can lead to recording or another destination. The router prevents a processor self-loop and track feedback into Record or Arp. Core 1 reads a consistent mixer snapshot and renders 64 frames at 48 kHz. All audio uses Fixed16 with wider intermediates for arithmetic. The Studio FM fast path combines existing kernels and keeps register results. The native test compares 300 randomized blocks with the reference operations.
+
+The sound bank is **2 A + 3 B** or **6 A**. Install at most 2,048 bytes of compiled DVM per slot. A/B need the matching shared note buffer (b3/b4), up to 128 private cells, an accelerated sample chain and the attack and release handlers. Slot 3 accepts a MIDI processor with up to 1,024 private cells. Slot 4 binds a mono X effect of up to four supported stages. See [loader.hpp](loader.hpp) and [fx.hpp](parts/fx.hpp). A patch can compile and still fail the live rack checks. The installer stages a replacement while the audio core is parked. Preserve the last working project before a bank change. This build cannot host arbitrary desktop graphs.
+
+The eight-track sequencer has three pattern slots per track, 256 event rows and 16 passes. The project codec is specific to the copied v1 sequencer. Lua supports the existing `mm.midi` and `mm.dsp` APIs plus `mm.studio.send`, `get` and `clock`. Only synchronous musical commands in [bindings.hpp](parts/bindings.hpp) can run from a Lua callback. A detached script can contain up to 1,536 ASCII bytes. The browser terminal and controller keys are released on loss of the serial connection. A detached script and transport can continue.
+
+## CDC shortcuts
+
+Use one command per line. The application adds `@` to commands for a reply prefixed by a newline and ASCII RS (0x1e), distinct from asynchronous Lua output. Wait for one reply per request. The [shared console](console.js) and [bench client](../host/perform.py) implement framing.
+
+| Command | Meaning |
+| --- | --- |
+| `show 0..5` | Reset and play First Light, Glass Tide, Night Train, Night Ferry, Tide or Afterglow |
+| `lead`, `start`, `sequence`, `halt`, `quiet` | Manual control, resume set, start grid, stop transport, stop all |
+| `wire row mask` | Keys A/B rows 0–1, tracks 1–8 rows 2–9, processor return row 10. Destination bits A 1, B 2, kit 4, USB A 8, USB B 16, Record 32, processor 64, Arp 128 |
+| `audio row mask` | USB L/R, A, B, kit, X and Y in rows 0–6. Bits L 1, R 2, X 4, Y 8. X may feed Y. No self sends or backward sends |
+| `strip row level pan mute`, `master level` | Level 100 is unity, pan 64 is center, mute 0 or 1 |
+| `bus index mode amount` | X 0 or Y 1. Modes off 0, echo 1, reverb 2, drive 3, uploaded X 4, low pass 5 |
+| `status` | Live `show`, `seq`, `routes`, `audio`, `strips`, `buses`, `images`, `rack`, `peaks`, `script`, `boot`, timing and error counters |
+
+For an example, send `wire 0 96`, then `wire 10 2`, then `take 6`. Keys A records raw notes into track 6 and sends them into the MIDI program. Synth B plays its output. End the take with `take 0`.
+
+### Storage
+
+The desktop .mms is JSON with editor state and a hex-encoded MMS1 board record. The record contains a CRC32, versioned header, controls, four installed images, script and SQP1 score, capped at 18 KiB. To read, use `snapshot`, then `fetch offset` in 384-byte increments, then `cancel`. To load, use `project size`, contiguous `part offset hex` chunks and `recall`. To abort, send `cancel`. The CRC detects corruption. Treat uploaded programs and scripts as trusted code.
+
+`boot save` and `boot clear` require both audio streams closed. `boot load` recalls the newest valid generation. Offsets 0x1f0000 and 0x1f8000 alternate between two 32 KiB reservations, giving one boot project. Only empty banks and recognizable Studio records can be written. Clear writes an empty generation. A different firmware may reuse this area, so keep a computer copy.
+
+## Reproduce the bench run
+
+Use an idle, authorized lab Pico running this UF2. The hardware tools expect the lab board on 3-1. The reset and boot tests use the debug probe and the boot test writes and clears its own test performance. It refuses to overwrite a saved project. The scripts need PyUSB, Playwright with Chromium, ALSA utilities and FFmpeg. Run in this order.
+
+```sh
+python3 host/verify.py --reset
+python3 tests/midi_ensemble.py
+python3 tests/read_ensemble.py --studio --bench
+python3 tests/check_ensemble.py --studio
+python3 tests/studio_audio.py
+python3 tests/boot_studio.py --bench
+python3 host/perform.py 5 0 1 2 3 4
+python3 host/studio_tour.py
+python3 tests/studio_tour.py
+```
+
+The browser harness writes `build/session.mms` and checks every uploaded checksum, including a refused bad image. The audio test takes Octave from that project. A 440 Hz pulse at the left USB input produced a wet-only return with 54.6 times as much amplitude at 880 Hz as at 440 Hz. Echo arrived about 160 ms after the direct control. Reverb, chained return, channel isolation, boot replay and clear passed. An idle USB regression used to leave commands in TinyUSB’s receive queue when the alarm consumed the USB event. The main loop now drains queued CDC and MIDI independently. A burst of 600 requests passed. The slowest of ten halt replies immediately after loading a set was 4.97 ms.
+
+To change the bundled Afterglow composition, edit [afterglow.lua](afterglow.lua) or [the recipe](../host/afterglow.py), run `python3 host/afterglow.py` against the idle board using the current packed page and rebuild both UF2s. The checked-in [AFTER.MMS](AFTER.MMS) makes normal builds independent of the bench.

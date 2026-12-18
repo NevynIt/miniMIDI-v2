@@ -1,0 +1,62 @@
+"""One offline application with five entry points sharing the same USB connection."""
+
+import json
+import shutil
+import subprocess
+import zlib
+from pathlib import Path
+
+root = Path("studio")
+parts = root / "parts"
+out = Path("build/studio")
+out.mkdir(exist_ok=True)
+for name in [
+    "BAND.TXT",
+    "BAND.TXT.inc",
+    "HARMONY.DSP",
+    "HARMONY.DSP.inc",
+    "KNOBS.PDF",
+    "APC.HTM",
+    "BUILD.JS",
+    "NOTICE.TXT",
+]:
+    shutil.copyfile(Path("build/ensemble") / name, out / name)
+shutil.copyfile(parts / "show.lua", out / "SHOW.LUA")
+shutil.copyfile(parts / "glass.rack", out / "GLASS.TXT")
+subprocess.run(
+    ["build/ensemble-pack/cli", "pack", out / "GLASS.TXT", out / "glass.bin"], check=True
+)
+for name, src in (("GLASS.TXT", "glass.bin"), ("SHOW.LUA", "SHOW.LUA")):
+    binary = (out / src).read_bytes()
+    if name == "SHOW.LUA":
+        binary += bytes(1)
+    (out / (name + ".inc")).write_text(",".join(map(str, binary)) + "\n")
+shutil.copyfile(root / "AFTER.MMS", out / "AFTER.MMS")
+project = json.loads((root / "AFTER.MMS").read_text())
+image = bytes.fromhex(project["bytes"])
+assert image[:4] == b"MMS1" and zlib.crc32(image[8:]) == int.from_bytes(image[4:8], "little")
+(out / "AFTER.inc").write_text(",".join(map(str, image)) + "\n")
+p = json.loads(Path("artifacts/duet.json").read_text())
+p["strings"][2] = "miniMIDI Studio"
+(out / "profile.json").write_text(json.dumps(p))
+tabs = {"home": "START", "synth": "SYNTH", "sequencer": "SEQ", "patchbay": "PATCH", "lua": "LUA"}
+views = []
+for tab in list(tabs)[1:]:
+    fragment = (parts / (tab + ".html")).read_text()
+    views.append(f'<div class="view" id="{tab}" hidden>\n{fragment}\n</div>')
+page = (root / "stage.html").read_text().replace("/*CONTROL*/", (root / "console.js").read_text())
+page = page.replace("/*PERFORM*/", (root / "perform.css").read_text()).replace(
+    "<!--PERFORM-->", (root / "perform.html").read_text()
+)
+page = page.replace("/*PLAYER*/", (root / "perform.js").read_text())
+page = page.replace(
+    '<script src="BUILD.JS"></script>', "<script>" + (out / "BUILD.JS").read_text() + "</script>"
+)
+page = page.replace("AFTERGLOW_DRAFTS", json.dumps(project["editors"]).replace("<", "\\u003c"))
+page = page.replace("<!--EDITORS-->", "\n".join(views))
+(out / "START.HTM").write_text(page.replace("PAGE_DEFAULT", "home"))
+for tab, name in list(tabs.items())[1:]:
+    url = "START.HTM#" + tab
+    (out / (name + ".HTM")).write_text(
+        f'<!doctype html><meta charset="utf-8"><title>miniMIDI Studio</title><meta http-equiv="refresh" content="0;url={url}"><a href="{url}">Open {tab} in miniMIDI Studio</a>'
+    )

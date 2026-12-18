@@ -59,7 +59,13 @@ inline Sample sub(Sample a, Sample b) {
 }
 inline Sample scale(Sample a, Sample b) {
 #if DSP_FIXED
+#ifdef MM_STUDIO
+  static_assert(DSP_FIXED && DSP_PRECISION==16);
+  // Only (-1)*(-1) can overflow a rounded Q15 product.
+  return std::min(32767,(int(a)*b+16384)>>15);
+#else
   return saturate((Wide(a) * b + one / 2) >> (bits - 1));
+#endif
 #else
   return a * b;
 #endif

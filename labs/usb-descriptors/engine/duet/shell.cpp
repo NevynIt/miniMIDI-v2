@@ -104,7 +104,13 @@ uint32_t luaBytes() {
 }
 void poll() {
     if (lost) {
+#ifdef MM_STUDIO
+        lost = false;
+        UsbWindow pump;
+        station.disconnect(0);
+#else
         close();
+#endif
         return;
     }
     auto t = time_us_64() / 1000;
@@ -118,7 +124,11 @@ void poll() {
     Message msg;
     for (int i = 0; i < 8 && pending.pop(&msg, 1); ++i)
         send(msg.port, msg.status, msg.a, msg.b);
+#ifdef MM_STUDIO
+    auto& out = station.ports[station.ports[0].output.empty() ? 1 : 0].output;
+#else
     auto& out = station.ports[0].output;
+#endif
     if (!out.empty() && tud_cdc_write_available()) {
         auto n = tud_cdc_write(out.data(), std::min<size_t>(128, out.size()));
         out.erase(0, n);
@@ -126,3 +136,20 @@ void poll() {
     }
 }
 } // namespace duet
+
+#ifdef MM_STUDIO
+namespace studio {
+bool runBig(bool (*action)()) {
+    duet::UsbWindow pump;
+    return mm::onStack(duet::station, action);
+}
+bool scripted() {
+    return duet::station.running(1);
+}
+bool script(const char* code) {
+    duet::UsbWindow pump;
+    duet::station.disconnect(1);
+    return !code || !*code || duet::station.exec(1, code, mm::Mode::Run, "studio");
+}
+} // namespace studio
+#endif

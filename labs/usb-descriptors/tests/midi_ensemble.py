@@ -13,7 +13,21 @@ from console import Console
 with Console() as c:
     s = c.send("status")
     assert s["engine"][:2] == [0, 1] and "images" in s and not s["streams"] and not s["duet"][4]
-    assert s["images"] == [0, 0, 0], "Boot the factory image before this test"
+    assert s["images"] == [0] * (4 if "show" in s else 3), "Boot the factory image before this test"
+    if "show" in s:
+        # A long command lets the alarm service USB in the background. The
+        # next packet must make progress even without periodic audio traffic.
+        latencies = []
+        try:
+            for _ in range(10):
+                c.send("show 0")
+                t = time.monotonic()
+                c.send("halt")
+                latencies.append(time.monotonic() - t)
+            print("Worst idle halt after loading a set, ms", round(max(latencies) * 1000, 2))
+            assert max(latencies) < 0.25
+        finally:
+            c.send("quiet")
     c.send("normal")
     c.send("song 0")
     c.send("start")

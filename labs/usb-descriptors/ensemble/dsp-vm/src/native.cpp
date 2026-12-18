@@ -29,7 +29,11 @@ constexpr Layout layouts[] = {{"fm6", fmFields},
                               {"midi", midiFields}};
 
 Sample wave(Phase p) {
+#ifdef MM_STUDIO
+  static constexpr uint32_t table[] __attribute__((section(".time_critical.fm_table"))) = {
+#else
   static constexpr uint32_t table[] = {
+#endif
 #include "fm.inc"
   };
   auto pair = table[p >> (DSP_PHASE_BITS - 8)];
@@ -125,6 +129,45 @@ const Native kernels[] = {
     {9, "vca", nullptr, 5, vca, &layouts[3]},
 };
 } // namespace
+#ifdef MM_STUDIO
+// Fused execution for the most common validated private sample chains on M0+.
+// Run the very same kernels. Other instructions retain ordinary VM dispatch.
+using Kernel = Sample (*)(Sample,Word*);
+template<int algorithm,bool filter>
+static void renderVoice(Word *osc, Word *tone, Word *amp, Sample *out, int length) {
+  // The three validated register ranges are disjoint. The pole amount,
+  // target and rates cannot change during this span. A ramp moving toward
+  // a 16-bit target and clamped there cannot overflow its 16-bit result.
+  int gain=fromWord(amp[0]), target=fromWord(amp[1]);
+  int rise=std::max(0,int(fromWord(amp[2]))), fall=std::max(0,int(fromWord(amp[3])));
+  int memory=filter?fromWord(tone[0]):0, amount=filter?std::max(0,int(fromWord(tone[1]))):0;
+  for(int i=0;i<length;++i) {
+    int x=voice<algorithm>(0,osc);
+    if constexpr (filter) {
+        memory+=((x-memory)*amount+16384)>>15;
+        x=memory;
+    }
+    if(gain<target)gain=std::min(gain+rise,target);
+    else if(gain>target)gain=std::max(gain-fall,target);
+    out[i]=std::min(32767,(x*gain+16384)>>15);
+  }
+  amp[0]=toWord(gain);
+  if constexpr (filter)tone[0]=toWord(memory);
+}
+bool studioChain(Kernel first, Word* osc, Kernel middle, Word* tone, Kernel last, Word* amp,
+                 Sample* out,int length) {
+  if((first!=voice<2> && first!=voice<5>) || last!=vca || (middle && middle!=pole))return false;
+  auto n=first==voice<2>?6:21;
+  if((amp<osc+n && osc<amp+4) || (middle && ((tone<osc+n && osc<tone+2) ||
+      (amp<tone+2 && tone<amp+4))))return false;
+  if(first==voice<2>){
+    if(middle)renderVoice<2,true>(osc,tone,amp,out,length);
+    else renderVoice<2,false>(osc,tone,amp,out,length);
+  }else if(first==voice<5> && middle)renderVoice<5,true>(osc,tone,amp,out,length);
+  else return false;
+  return true;
+}
+#endif
 const Layout *layout(std::string_view name) {
   for (auto &l : layouts)
     if (l.name == name)

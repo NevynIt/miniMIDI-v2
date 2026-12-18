@@ -131,8 +131,19 @@ void Rack::apply(const Event &e, int target, int voice) {
             set(e.b, e.value);
         } else
           for (int r = 0; r < RegCount; r++)
-            if (vm.p.regs[r].cc == e.a)
+            if (vm.p.regs[r].cc == e.a) {
+#ifdef MM_STUDIO
+              // A normalized linear CC maps directly to Q15. Avoid a double
+              // division per controller per voice on a preset change.
+              auto& reg=vm.p.regs[r];
+              if (reg.curve==-1 && reg.kind=="param" && reg.low==0 && reg.high==1) {
+                vm.s.r[r]=toWord(midiLevel(e.b));
+                vm.refresh(r);
+                continue;
+              }
+#endif
               set(r, vm.mapped(r, e.b));
+            }
       }
     }
     if (e.type != Event::CC || (e.a != 64 && e.a != 123 && e.a != 120))
@@ -356,6 +367,15 @@ bool Rack::runChains() {
   for (unsigned j = 0; j < n; ++j) {
     auto &vm = *lanes[j];
     const auto &chain = vm.chain;
+#ifdef MM_STUDIO
+    using Kernel = Sample (*)(Sample,Word*);
+    extern bool studioChain(Kernel,Word*,Kernel,Word*,Kernel,Word*,Sample*,int);
+    auto *c=chain.calls;
+    auto& end=c[chain.count-1];
+    if ((chain.count!=2 && chain.count!=3) ||
+        !studioChain(c[0].run,c[0].base,chain.count==3?c[1].run:nullptr,c[1].base,
+                     end.run,end.base,chain.output+frame,length))
+#endif
     for (int i = frame; i < frames; ++i) {
       Sample x = chain.calls[0].run(0, chain.calls[0].base);
       for (unsigned k = 1; k < chain.count; ++k)

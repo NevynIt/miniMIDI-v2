@@ -13,7 +13,9 @@ from playwright.sync_api import sync_playwright
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "host"))
 from console import Console
 
-site = Path("build/ensemble-site").resolve()
+studio = "--studio" in sys.argv
+demo = "studio" if studio else "ensemble"
+site = Path(f"build/{demo}-site").resolve()
 with Console() as c, sync_playwright() as pw:
     s = c.send("status")
     assert (
@@ -57,12 +59,12 @@ with Console() as c, sync_playwright() as pw:
         return page.evaluate("Ensemble.status")
 
     def snap(name):
-        page.screenshot(path="build/ensemble-" + name + ".png", full_page=True)
+        page.screenshot(path=f"build/{demo}-" + name + ".png", full_page=True)
 
     # Feed the monitor one second of actual stereo USB capture. Only device
     # discovery, permission dialogs and the physical output are substituted.
     def usb_audio():
-        clip = Path("build/ensemble-monitor.wav")
+        clip = Path(f"build/{demo}-monitor.wav")
         subprocess.run(
             [
                 "arecord",
@@ -88,6 +90,8 @@ with Console() as c, sync_playwright() as pw:
     try:
         for n in ["SYNTH", "SEQ", "LUA", "PATCH", "START"]:
             page.goto((site / (n + ".HTM")).as_uri())
+            page.wait_for_function("typeof Ensemble!=='undefined'")
+            page.wait_for_timeout(200)
             assert (
                 page.evaluate("Ensemble.active")
                 == {
@@ -107,8 +111,8 @@ with Console() as c, sync_playwright() as pw:
                 return sink.call(this,{type:"none"});
             };
             navigator.mediaDevices.enumerateDevices=async()=>[
-                {kind:'audioinput',label:'Line in (miniMIDI Duet)',deviceId:'capture',groupId:'pico'},
-                {kind:'audiooutput',label:'miniMIDI Duet',deviceId:'unsafe',groupId:'pico'},
+                {kind:'audioinput',label:'Line in (miniMIDI Studio)',deviceId:'capture',groupId:'pico'},
+                {kind:'audiooutput',label:'miniMIDI Studio',deviceId:'unsafe',groupId:'pico'},
                 {kind:'audiooutput',label:'Headphones',deviceId:'phones',groupId:'pc'}
             ];
             navigator.mediaDevices.getUserMedia=async({audio})=>{
@@ -133,6 +137,13 @@ with Console() as c, sync_playwright() as pw:
         }""")
         page.click("#plug")
         page.wait_for_function("!!Ensemble.status")
+        if studio:
+            from studio_browser import play
+
+            play(page, tab, status, snap)
+            assert not errors, errors
+            print("Studio passed")
+            sys.exit(0)
         page.click("#goShow")
         page.wait_for_function("Ensemble.status.seq[1]===1")
         page.wait_for_function('document.getElementById("u0").textContent.includes("%")')
@@ -235,7 +246,13 @@ with Console() as c, sync_playwright() as pw:
         print("passed")
     except Exception:
         snap("failure")
-        print("failed", errors, status(), page.inner_text("#notice"), page.inner_text("#svMessage"))
+        print(
+            "failed",
+            errors,
+            status(),
+            page.inner_text("#notice"),
+            page.locator("#synth").inner_text()[:460],
+        )
         raise
     finally:
         browser.close()

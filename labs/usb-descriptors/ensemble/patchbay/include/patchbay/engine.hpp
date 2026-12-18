@@ -5,8 +5,14 @@
 namespace patchbay {
 using Id = uint8_t;
 constexpr Id none = 255;
+#ifdef MM_STUDIO
+// One stamped event per transaction, 11 source and 8 destination ports.
+constexpr unsigned maxNodes = 2, maxPorts = 19, maxRoutes = 88, maxInserts = 1, maxFrames = 1,
+                   maxEvents = 2, maxDelays = 1;
+#else
 constexpr unsigned maxNodes = 4, maxPorts = 15, maxRoutes = 50, maxInserts = 1, maxFrames = 1,
                    maxEvents = 24, maxDelays = 1;
+#endif
 enum class Kind : uint8_t { midi, audio };
 enum class Side : uint8_t { source, sink };
 enum class State : uint8_t { off, live, delayed, pending };

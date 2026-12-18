@@ -43,6 +43,9 @@ set(hot "*engine.cpp.o *device.cpp.o *vm.cpp.o *rack.cpp.o *native.cpp.o *usbd*.
 if(MM_ENSEMBLE)
     # Room for the sequencer, patchbay, Harmony VM and Lua workspace.
     set(hot "*device.cpp.o *vm.cpp.o *rack.cpp.o *native.cpp.o *usbd*.c.o *dcd_rp2040.c.o *audio_device.c.o *midi_device.c.o *cdc_device.c.o *tusb_fifo.c.o *player.cpp.o")
+    if(MM_STUDIO)
+        set(hot "*device.cpp.o *vm.cpp.o *rack.cpp.o *native.cpp.o *usbd*.c.o *dcd_rp2040.c.o *audio_device.c.o *midi_device.c.o *cdc_device.c.o *tusb_fifo.c.o")
+    endif()
     target_compile_definitions(mm PUBLIC MM_REUSE_BOOT_STACK=1)
     target_compile_options(mini_sequencer PRIVATE -Os -ffunction-sections -fdata-sections -fstack-usage)
 endif()
