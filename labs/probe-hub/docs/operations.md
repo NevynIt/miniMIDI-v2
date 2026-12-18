@@ -63,7 +63,7 @@ Expect `profile=bench`, build `1.0-bench-6584c859e5bb`, 12 unique signal pins an
 | 2 · B | 3 | 2 | 0 | 1 | uart0 |
 | 3 · C | 6 | 7 | 4 | 5 | uart1 |
 
-Keep the hubs and amps disconnected for the first load. Account for the fitted strip in the adapter budget. The YD fixture leaves its data pin inactive. Check for grounded ID inputs before starting unknown firmware. If the original Pico has been replaced, follow the [fixed slot procedure](#fixed-slot-programming) before programming the new YD. Preserve the other IDs. A profile change alone does not change board identities.
+Keep the hubs and amps disconnected for the first load. The [lower USB breakout](bench-build.md#a-hosts-b-through-the-black-hub) takes external 5 V even while A is off. Keep that port away from PC USB. Include the strip and any black hub load in the adapter budget. The YD fixture leaves the strip data pin inactive. Check for grounded ID inputs before starting unknown firmware. If the original Pico has been replaced, follow the [fixed slot procedure](#fixed-slot-programming) before programming the new YD. Preserve the other IDs. A profile change alone does not change board identities.
 
 ```sh
 # For each assigned, wired and powered YD, set n to its physical slot.

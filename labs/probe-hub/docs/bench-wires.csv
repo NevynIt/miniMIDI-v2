@@ -53,11 +53,11 @@ Step,Section,From,To,Part or instruction
 052,Shared buses,B GP7 (p10),Leave open,D3 spare. No jumper to row 41. Keep YD GP7 as a local input.
 053,Shared buses,C GP7 (p10),Leave open,D3 spare. No jumper to row 41. Keep YD GP7 as a local input.
 054,USB hosts,PC USB,A native USB-C,Grey braided USB cable with a woven sleeve. It carries data and is A’s only power input.
-055,USB hosts,A GP16 (p21),Black host D+,Short matched pair. Lower USB pad 3 on the black cable.
-056,USB hosts,A GP17 (p22),Black host D−,Lower USB pad 2. Keep alongside D+.
-057,USB hosts,A GND (p23),Black host G,Lower USB pad 4. Short signal return.
-058,USB hosts,Lower USB V (pad 1),Leave open for checks,Lower host breakout only. Keep V open until source protection and Type-C operation are verified.
-059,USB hosts,Verified black host port,Black hub upstream,Needs source CC and a protected switched 5 V path.
+055,USB hosts,A GP16 (p21),Black host D+,Yellow. Lower PIO USB breakout pad 3 on the black cable. Keep the pair short and together.
+056,USB hosts,A GP17 (p22),Black host D−,Orange. Lower PIO USB breakout pad 2 beside yellow D+.
+057,USB hosts,A GND (p23),Black host G,Black. Lower pad 4 is the signal return to A. The same pad joins adapter negative at 118.
+058,USB hosts,Center +5 V,Black host V,Red. External 5 V to lower pad 1 for the black hub. Live with the adapter. Keep separate from PC +5 V. See check 059.
+059,USB hosts,Black host USB-C,Black hub upstream,Check CC on both orientations and protected VBUS switching. Never connect this externally fed port to a PC or another source.
 060,USB hosts,Black hub downstream,B native USB-C,B stays externally powered. Check VBUS sensing and power isolation in both directions before connecting.
 061,USB hosts,C native USB-C,Red hub upstream,C is host. Verify source CC and protected VBUS with no reverse current before connecting.
 062,USB hosts,Red hub VBUS,Verify host power,"Check only. Leave p40 open. Verify host supply and hub capacity for audio, the second Zero and the APC."
@@ -116,3 +116,4 @@ Step,Section,From,To,Part or instruction
 115,Supply,Upper USB V,Center +5 V,Red. White power-only cable to 5 V / 1.8 A adapter. Feed only the center positive rail. Check continuity across any rail breaks.
 116,Supply,Upper USB D−,Leave open,No data on the upper inlet.
 117,Supply,Upper USB D+,Leave open,No data on the upper inlet.
+118,USB hosts,Black host G,Center GND,Black. Lower pad 4 also returns to adapter negative on the common ground rail. Keep the link to A p23 at 057.

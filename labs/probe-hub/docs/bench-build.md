@@ -4,7 +4,7 @@
 
 ## Read the boards as they sit
 
-Orient the bench with the probe’s white PC cable at upper left. The [installed harness sheet](bench-harness.pdf) shows the reported wiring and colors. The bench wiring is reported complete except for TDM. The [full drawing](bench-physical.svg) adds the six TDM rows. Dashed USB paths still need power checks before use. Use the Zero **bench** firmware and one shared **yd** test image. The probe still checks the commissioned target IDs. No electrical tests have been run on this new layout.
+Orient the bench with the probe’s white PC cable at upper left. The [installed harness sheet](bench-harness.pdf) shows the reported wiring and colors, including the PIO USB leads added after the video. The [full drawing](bench-physical.svg) includes the six TDM rows. Their visible colors match the video, but several row contacts are hidden. Dashed USB paths still need power checks before use. Use the Zero **bench** firmware and one shared **yd** test image. The probe still checks the commissioned target IDs. No electrical tests have been run on this new layout.
 
 | Position in top view | Board and slot | Native USB | Local parts |
 |---|---|---|---|
@@ -25,7 +25,7 @@ Open the [full drawing](bench-physical.svg) and zoom in. Each route has a title 
 
 The drawing shows the internal pull-up trial. Leave **028 and 032** out and keep b33 and b34 empty. Never replace a resistor with a wire. The USB paths in dashes show a later test. For initial SWD and UART checks, use the white USB cable from the PC to the probe and the grey braided one to A, the 5 V adapter for B and C, and common ground. Leave the amplifiers disconnected during reset tests.
 
-All GND tags join one reference. Each EXT 5 V tag denotes a proposed branch of the same adapter. The upper breakout on the white cable is power only. **Leave the lower host breakout’s V pad and all three Vout pins open.** A lit hub cannot verify current capacity, USB-C source configuration or protection against backfeeding. See [supply and USB connections](#supply-and-usb-connections) before connecting the hubs.
+All GND tags join one reference. The external 5 V branches share the same adapter. The upper white cable is the power inlet. **The lower breakout on the black cable gets 5 V directly from that adapter.** Treat it as live whenever the adapter is on. Keep it away from the PC and other power sources. Leave A VIN and all three Vout pins open. See [black hub wiring and checks](#a-hosts-b-through-the-black-hub).
 
 ### What the close-ups show
 
@@ -68,7 +68,7 @@ Use the same GPIO numbers everywhere. Leave an absent peripheral’s pins open. 
 | GP8, GP9 | 11, 12 | TDM BCLK, FS | All, A drives both |
 | GP10–GP13 | 14–17 | SPI1 CLK, MOSI, MISO, CS | A microSD |
 | GP14, GP15 | 19, 20 | Direct pixel data, reserve | B pixels. GP15 free on all |
-| GP16, GP17 | 21, 22 | PIO USB D+, D− | A black hub |
+| GP16, GP17 | 21, 22 | PIO USB D+ yellow, D− orange | A black hub |
 | GP18, GP19 | 24, 25 | Local I²S BCLK, WS | Separate pair per board |
 | GP20, GP21 | 26, 27 | Amp DIN out, mic SD in | A and C out, A and B in |
 | GP22 | 29 | Reserved for amp mute | Leave open on all three |
@@ -81,7 +81,7 @@ The shared **probe-hub-yd** image reads the jumpers and answers a UART query. It
 
 [Print the five power sheets](bench-power.pdf) for the ground map (11), 3.3 V (12), 5 V (13), USB host paths (14) and fillable APC Key 25 load worksheet (15). Step numbers match the [checklist](bench-wires.csv).
 
-**Two USB breakouts on the left.** The upper white cable is the 5 V adapter input. Red V feeds the center positive rail (115) and black G connects to center GND (001). Leave D− and D+ open (116–117). The lower black cable is for A’s future PIO host. Keep those two V pads separate. Check for breaks in both center rails with a meter while all power is off. Verify polarity and the p39 landings on B and C before use.
+**Two USB breakouts on the left.** At the upper white inlet, red V feeds the center +5 V rail (115) and black G connects to center GND (001). Only this inlet leaves D− and D+ open (116–117). The lower PIO USB breakout beside amp A takes its power from the same external rails (058, 118). A supplies the two data lines and a local ground reference (055–057). Rail tap positions in the drawing are illustrative. With power off, check rail continuity, polarity and the p39 landings on B and C.
 
 **Join all grounds. Keep the positive supplies separate.** Unplug both PC leads and the adapter before wiring. Connect the adapter’s DC negative to a common GND point first. Include the probe and A even though they take power from the computer. SWD, UART, I²C and TDM all need the same reference. Check continuity before attaching signal leads. Keep the connected boards powered together. See [Raspberry Pi’s separate-supply guidance](https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html).
 
@@ -90,7 +90,7 @@ The shared **probe-hub-yd** image reads the jumpers and answers a UART query. It
 | 001, 002, 004, 006, 009 | Black leads from the upper inlet G, A/B/C GND p38 and probe side GND meet at center GND. Route B and C returns with their VIN leads. |
 | 010, 015, 020 | Center GND to debug GND on A (white), B (black) and C (grey). Keep each return near its SWD pair. |
 | 036–038 | A, B and C GND p13 to R-a36, c36 and e36 respectively. Keep the return next to the TDM clock. |
-| 057 | Lower host breakout G to A GND p23. USB cables include ground. |
+| 057, 118 | Lower host breakout G to both A GND p23 and center GND (adapter negative). Both black wires share pad 4. |
 | 066, 067, 072, 073 | Mic A GND to A p8, mic B GND to B p23. A black jumper joins each mic’s L/R pad to its own GND. |
 | 096, 102 | Reader GND to A p18, OLED GND to B p18. |
 | 078, 087, 106 | Strip black to center GND. Give each amp its own adapter return when fitted. Keep speaker terminals isolated. |
@@ -101,25 +101,28 @@ The shared **probe-hub-yd** image reads the jumpers and answers a UART query. It
 | PC USB, white (008) | Probe USB-C | Leave its 5 V and 3V3 pins open. |
 | PC USB, grey braided (054) | A native USB-C | Leave A VIN p39 open (003). |
 | Center +5 V from the 5 V, 1.8 A adapter (115, 005, 007) | B VIN p39 and C VIN p39 | Check polarity and regulation first. Use one branch per board. Leave all Vout p40 pins open. Never bridge p39 to p40. |
+| Center +5 V (058) | Lower breakout V, red | Supplies the black hub’s upstream VBUS. Keep PC +5 V separate. Return via 118. |
 | A 3V3 p36 (065, 095) | Mic A VDD and microSD 3V3 | Check card write peaks. Skip optional pull-ups 028 and 032 for the internal pull-up trial. |
 | B 3V3 p36 (071, 101) | Mic B VDD and OLED VCC | Check OLED supply order. Leave C p36 and all debug 3V3 pins open. Never join regulator outputs. |
 | Center +5 V (105) | Strip input, blue | Includes strip idle current. Start with one dim pixel. |
 | Optional adapter branches (077, 086) | Amps A and C VIN | Use a separate rated, protected feed and return for each load only if there is measured capacity. |
 
-**The adapter rating is 1.8 A total (9 W).** B, C and the fitted strip share it. Leave amp power and signal wires disconnected initially. Budget for every load it supplies, including any verified host VBUS feeds. Check peak draw at the adapter and voltage at each load as you add one branch at a time. Leave margin for startup and audio peaks. Keep high currents off breadboard rails, the probe and YD headers. The full load is unmeasured.
+**The adapter rating is 1.8 A total (9 W).** Count B, C, the strip, the black hub and any downstream current it supplies. Include the amplifiers and any red hub load drawn from this adapter when fitted. Leave amp power and signal wires disconnected initially. Check peak draw at the adapter and voltage at each load as you add one branch at a time. Leave margin for startup and audio peaks. Keep high currents off breadboard rails, the probe and YD headers. The full load is unmeasured.
 
 ### A hosts B through the black hub
 
-A connects to the PC with the grey braided USB cable (054). On the lower green breakout, with the connector below the solder pads, read left to right. **A GP16 p21 goes to D+ and GP17 p22 to D−.** Keep the pair short, equal and together. B plugs into a downstream port of the black hub only after verifying that B can sense VBUS without feeding the hub or taking a competing supply while powered from VIN.
+A connects to the PC with the grey braided cable (054). The builder confirmed the following connections after filming. Read the lower green breakout from top to bottom on the bench, or left to right with the socket below the pads.
 
-| Green board pad | Connection |
-|---|---|
-| 1 · V | Leave open for now. Use only a verified USB-C source and protected VBUS switch. |
-| 2 · D− | A GP17 p22 |
-| 3 · D+ | A GP16 p21 |
-| 4 · G | A GND p23 and host ground |
+| Lower pad | Wire | Connected to | Checklist |
+|---|---|---|---|
+| 1 · V | Red | External +5 V for black hub VBUS | 058 |
+| 2 · D− | Orange | A GP17 p22 | 056 |
+| 3 · D+ | Yellow | A GP16 p21 | 055 |
+| 4 · G | Black | A GND p23 **and** external supply negative | 057, 118 |
 
-Check both CC pins for USB-C source operation. The four exposed pins cannot confirm this. If the board is a passive or sink breakout, use a host-capable port for the hub. Optional 22 Ω series resistors near A can improve the [PIO USB](https://github.com/sekigon-gonnoc/Pico-PIO-USB) data pair. See [Type-C port control](https://www.ti.com/lit/ds/symlink/tusb320.pdf#page=21).
+**Power checks remain open.** A direct red feed puts 5 V on the V pad even with A off. A passive breakout wired this way cannot switch VBUS off when unplugged. A [USB-C host should keep an empty socket unpowered](https://www.ti.com/document-viewer/lit/html/SSZT748/GUID-8EF72458-ECA3-4FF5-86B1-AFA60AEFF352). Keep the hub disconnected until the source role on CC1/CC2, switched and current-limited VBUS and reverse-current protection are verified (059). If absent, use a host-capable interface with those features. Before connecting B (060), verify VBUS sensing and isolation with B powered at VIN. Do not feed B through two paths or let B supply the hub.
+
+Keep the data pair short, equal and together. Optional 22 Ω series resistors near A can improve the [PIO USB](https://github.com/sekigon-gonnoc/Pico-PIO-USB) data pair. See [Type-C port control](https://www.ti.com/lit/ds/symlink/tusb320.pdf#page=21).
 
 ### C hosts the red hub
 

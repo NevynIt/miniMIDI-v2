@@ -77,6 +77,30 @@ class TestBench(unittest.TestCase):
                 self.assertEqual(title, f"{number:03} · {row['From']} → {row['To']}")
         self.assertFalse(leads)
 
+    def test_pio_usb_breakout(self):
+        # Pad order on the lower connector. Both G leads land on pad 4.
+        expected = {
+            58: ("Center +5 V", "Black host V", "Red", "#cb283d"),
+            56: ("A GP17 (p22)", "Black host D−", "Orange", "#e37512"),
+            55: ("A GP16 (p21)", "Black host D+", "Yellow", "#ffd522"),
+            57: ("A GND (p23)", "Black host G", "Black", "#161b22"),
+            118: ("Black host G", "Center GND", "Black", "#161b22"),
+        }
+        with open("docs/bench-wires.csv", newline="", encoding="utf-8") as f:
+            rows = {int(r["Step"]): r for r in csv.DictReader(f)}
+        drawing = ElementTree.parse("docs/bench-physical.svg")
+        for step, (source, dest, color, stroke) in expected.items():
+            with self.subTest(step=step):
+                row = rows[step]
+                self.assertEqual((row["From"], row["To"]), (source, dest))
+                self.assertTrue(row["Part or instruction"].startswith(color + "."))
+                lead = drawing.find(f'.//*[@id="lead-{step}"]')
+                self.assertEqual(lead[-1].get("stroke"), stroke)
+                self.assertIsNone(lead[-1].get("stroke-dasharray"))
+        for step, pad in [(116, "D−"), (117, "D+")]:
+            self.assertEqual(rows[step]["From"], "Upper USB " + pad)
+            self.assertEqual(rows[step]["To"], "Leave open")
+
     def test_artifacts(self):
         for profile in ("bench", "sides"):
             path = f"artifacts/zero/probe-hub-zero-{profile}.uf2"

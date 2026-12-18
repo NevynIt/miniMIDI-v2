@@ -191,7 +191,7 @@
 <rect x="623" y="569" width="242" height="98" rx="11" fill="#202c34"/>
 <text class="mid center white" x="744" y="610">Black USB hub</text>
 <use xlink:href="#hubports" x="690" y="633"/>
-<text class="small" x="52" y="718">A hosts B through the green USB-C breakout and the black hub. A’s native USB port goes to the PC.</text>
+<text class="small" x="52" y="718">A hosts B. Orange D− goes to GP17, yellow D+ to GP16. External 5 V powers the black hub.</text>
 </g>
 <g id="red-branch" data-layer="usb">
 <path d="M1247 488V555M1353 617H1428M1394 617V541H1428M1394 617V693H1428" class="cable" stroke="#aa3142"/>
