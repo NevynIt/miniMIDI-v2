@@ -1,6 +1,6 @@
 # miniMIDI development bench wiring
 
-[Pin chart in photo orientation](bench-pinout.svg) · [Wire checklist](bench-wires.csv) · [Signal diagram](bench.svg) · [Probe pin table](wiring.md)
+[Breadboard wiring](bench-physical.svg) · [Pin chart](bench-pinout.svg) · [Wire checklist](bench-wires.csv) · [Signal diagram](bench.svg) · [Probe pin table](wiring.md)
 
 ## Read the boards as they sit
 
@@ -14,6 +14,14 @@ Use the first full breadboard photo, component side up, white USB cable at upper
 | Lower right | C · YD-RP2040 · 3 | Host for red hub | Right amp, USB audio and miniMIDI Zero |
 
 **GP means GPIO. p means physical header position.** B faces up. Its left edge reads p1 to p20 from top to bottom. A and C face down. Their left edges read p21 to p40 and right edges p20 to p1. In photo 5 the top row is B then C, the bottom row is probe then A. Use the [YD pinout](https://github.com/initdc/YD-RP2040/blob/master/YD-2040-PIN.png) and the silk on the actual unit.
+
+### Follow a wire on the breadboards
+
+Open the [full drawing](bench-physical.svg) and zoom in. Each route has a title with its [checklist number](bench-wires.csv) and endpoints. Rings mark contacts. Crossings stay separate. Slashed circles mark open pins. Use the printed pin or a free hole on its connected strip. Check the right board’s rows 33–41 before using them. The OLED and strip tags give signal names only. Read their actual order on the modules.
+
+The drawing shows the internal pull-up trial. Leave **028 and 032** out and keep b33 and b34 empty. Never replace a resistor with a wire. The USB paths in dashes show a later test. For initial SWD and UART checks, use only the white probe USB lead, each YD’s verified header supply and common ground. Leave the amplifiers disconnected during reset tests.
+
+The supply tags represent existing protected feeds and returns. **Leave the green V pad and all three Vout pins open.** A lit hub cannot verify current capacity, USB-C source configuration or protection against backfeeding. See [supply and USB connections](#supply-and-usb-connections) before connecting the hubs or the orange cable.
 
 ### What the close-ups show
 

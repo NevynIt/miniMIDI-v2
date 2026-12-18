@@ -14,7 +14,7 @@ The last confirmed build on the assigned Zero was `1.0-hub-1a19c9020ddc`. Its fi
 
 **Wiring three YD-RP2040 boards** takes [five connections per target](docs/wiring.md). Use SWD for programming and reset, crossed UART pairs for tests, separate target power and common ground. Leave RUN disconnected. UART pairs start released.
 
-The [miniMIDI bench diagram](docs/bench.svg) shows the planned USB, debug, control and audio connections. The [build guide](docs/bench-build.md) covers USB power, the [photo-oriented pin chart](docs/bench-pinout.svg) and [wire checklist](docs/bench-wires.csv). The proposed slots are A main, B black hub device and C red hub host, in that order.
+The [breadboard wiring drawing](docs/bench-physical.svg) follows the first overhead photo. The [signal diagram](docs/bench.svg) shows how the boards communicate. The [build guide](docs/bench-build.md) covers USB power, the [pin chart](docs/bench-pinout.svg) and [wire checklist](docs/bench-wires.csv). The proposed slots are A main, B black hub device and C red hub host, in that order.
 
 The [common YD definition](src/yd_bench.hpp) uses GP26 and GP27 pulled up at boot. Ground both for A, only GP26 for B or only GP27 for C. Both open selects diagnostics. The fixture reports the detected role and board ID via `probe role N`. Application peripherals remain idle. The new `sides` and `yd` builds have passed offline checks only.
 
