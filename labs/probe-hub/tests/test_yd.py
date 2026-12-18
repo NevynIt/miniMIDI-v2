@@ -1,3 +1,4 @@
+import csv
 from pathlib import Path
 import tempfile
 import unittest
@@ -5,6 +6,7 @@ from unittest.mock import patch
 
 from link import Error, USB
 import target
+import update
 
 PROBE = USB("3-2", "3", "4", "1111222233334444", "hub", ("ctl", "a", "b", "c"))
 UID = "A123456789B22345"
@@ -51,3 +53,29 @@ class TestYD(unittest.TestCase):
         for data in [("B", 1), ("?", 2), ("-", 3, "bad")]:
             with self.assertRaises(Error):
                 self.query(*data)
+
+class TestBench(unittest.TestCase):
+    def test_artifacts(self):
+        tag, _, _ = update.image("artifacts/zero/probe-hub-zero-sides.uf2")
+        self.assertIn("-sides-", tag)
+        elf = target.target_image("artifacts/probe-hub-yd.elf")
+        self.assertEqual(elf, target.target_image("artifacts/probe-hub-yd.uf2"))
+        self.assertIn(b"YD role=", elf)
+        with self.assertRaises(Error):
+            target.target_image("artifacts/zero/probe-hub-zero-sides.uf2")
+
+    def test_common_signals_and_straps(self):
+        with open("docs/bench-wires.csv", newline="", encoding="utf-8") as f:
+            pairs = [(r["From"], r["To"]) for r in csv.DictReader(f)]
+        self.assertEqual(len(set(pairs)), len(pairs))
+        bus = [(2, 4), (3, 5), (8, 11), (None, 13), (9, 12), (4, 6), (5, 7), (6, 9), (7, 10)]
+        for board, column, code in zip("ABC", "ace", (0, 2, 1)):
+            for row, (gp, pin) in enumerate(bus, 33):
+                label = "GND" if gp is None else f"GP{gp}"
+                ends = [a for a, b in pairs if b.startswith(f"R-{column}{row} /")]
+                self.assertEqual(ends, [f"{board} {label} (p{pin})"])
+            for bit in (0, 1):
+                pin = f"{board} GP{26 + bit} (p{31 + bit})"
+                dest = "Leave open" if code & (1 << bit) else f"{board} GND (p28) tap"
+                self.assertEqual([b for a, b in pairs if a == pin], [dest])
+                self.assertFalse(any(b == pin for a, b in pairs))

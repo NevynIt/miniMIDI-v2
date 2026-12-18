@@ -4,11 +4,12 @@ The [physical hub report](commissioning.md) covers the Zero release `1a19c9020dd
 
 | Evidence | Completed | Open |
 |---|---|---|
-| Offline | Pinned reference build, six Zero builds, native command and failure tests, host updater tests, ring load, compiled pin and USB checks, browser and stock-demo builds | Electrical timing and actual USB service cannot be inferred. |
+| Offline | Pinned reference build, seven Zero builds, native command and failure tests, host updater tests, ring load, compiled pin and USB checks, browser and stock-demo builds | Electrical timing and actual USB service cannot be inferred. |
 | Target 1 through stock debugprobe | Commissioning, repeated flash and readback, watchdog resets, GDB, killed OpenOCD, competing clients and reconnection | The stock probe has no slot selector, new control CDC or hub updater. |
 | Hub code on a bare Target 1 | GDB, real PIO pin control, UART loopbacks, queue isolation and restart tests with a virtual USB controller | Physical USB and downstream devices were absent. See [measurements](onboard.md). |
 | Target 1 through hub firmware on the Zero | [First installation, reboot, upgrade, rollback, forced release, empty slots, GDB, repeated SWD programming and reset, USB timing](commissioning.md) | Interrupted erases remain simulated. |
 | Three simultaneous USB streams on the Zero | [USB loopback alongside Target 1 programming](commissioning.md#three-usb-streams-without-serial-wires) | Internal loopback omits external UART wiring and PIO waveform generation. |
+| Long-edge Zero and shared YD firmware | Offline only. Compared the compiled pin table to the guide, exercised all 16 pairs of role samples, checked UART replies with simulated devices and matched the YD ELF and UF2 flash contents. | Verify actual jumpers, SWD and three UARTs on the [new harness](operations.md#long-edge-wiring-and-yd-roles). |
 | External UART wires and Targets 2 and 3 | No physical tests | UART wiring is unconfirmed. Slots 2 and 3 are unwired. Use the [guide](wiring.md) before adding them. |
 
 ## Physical Target 1 through stock debugprobe

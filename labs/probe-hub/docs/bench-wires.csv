@@ -21,42 +21,42 @@ Step,Section,From,To,Part or instruction
 020,Probe,Probe GND fan-out,B debug GND,Proposed slot 2
 021,Probe,Probe GP6,B debug CK,Proposed slot 2 / SWCLK
 022,Probe,Probe GP7,B debug IO,Proposed slot 2 / SWDIO
-023,Probe,Probe GP12 TX,B GP1 (p2),Proposed slot 2 / UART0 RX
-024,Probe,B GP0 (p1),Probe GP13 RX,Proposed slot 2 / UART0 TX
+023,Probe,Probe GP0 TX,B GP1 (p2),Proposed slot 2 / UART0 RX
+024,Probe,B GP0 (p1),Probe GP1 RX,Proposed slot 2 / UART0 TX
 025,Probe,Probe GND fan-out,C debug GND,Proposed slot 3
-026,Probe,Probe GP10,C debug CK,Proposed slot 3 / SWCLK
-027,Probe,Probe GP11,C debug IO,Proposed slot 3 / SWDIO
-028,Probe,Probe GP8 TX,C GP1 (p2),Proposed slot 3 / UART0 RX
-029,Probe,C GP0 (p1),Probe GP9 RX,Proposed slot 3 / UART0 TX
+026,Probe,Probe GP26,C debug CK,Proposed slot 3 / SWCLK
+027,Probe,Probe GP27,C debug IO,Proposed slot 3 / SWDIO
+028,Probe,Probe GP28 TX,C GP1 (p2),Proposed slot 3 / UART0 RX
+029,Probe,C GP0 (p1),Probe GP29 RX,Proposed slot 3 / UART0 TX
 030,Shared buses,A GP2 (p4),R-a33 / SDA,I2C1 open drain
-031,Shared buses,B GP6 (p9),R-c33 / SDA,I2C1 open drain
-032,Shared buses,C GP26 (p31),R-e33 / SDA,I2C1 open drain
+031,Shared buses,B GP2 (p4),R-c33 / SDA,I2C1 open drain
+032,Shared buses,C GP2 (p4),R-e33 / SDA,I2C1 open drain
 033,Shared buses,A 3V3 (p36) tap,R-b33 / SDA,"4.7 kΩ pull-up, one per line"
 034,Shared buses,A GP3 (p5),R-a34 / SCL,I2C1 open drain
-035,Shared buses,B GP7 (p10),R-c34 / SCL,I2C1 open drain
-036,Shared buses,C GP27 (p32),R-e34 / SCL,I2C1 open drain
+035,Shared buses,B GP3 (p5),R-c34 / SCL,I2C1 open drain
+036,Shared buses,C GP3 (p5),R-e34 / SCL,I2C1 open drain
 037,Shared buses,A 3V3 (p36) tap,R-b34 / SCL,"4.7 kΩ pull-up, one per line"
 038,Shared buses,A GP8 (p11),R-a35 / BCLK,33 Ω in series next to output
-039,Shared buses,B GP12 (p16),R-c35 / BCLK,Input only
-040,Shared buses,C GP16 (p21),R-e35 / BCLK,Input only
+039,Shared buses,B GP8 (p11),R-c35 / BCLK,Input only
+040,Shared buses,C GP8 (p11),R-e35 / BCLK,Input only
 041,Shared buses,A GND (p13),R-a36 / GND,Short signal return
 042,Shared buses,B GND (p13),R-c36 / GND,Short signal return
-043,Shared buses,C GND (p23),R-e36 / GND,Short signal return
+043,Shared buses,C GND (p13),R-e36 / GND,Short signal return
 044,Shared buses,A GP9 (p12),R-a37 / FS,33 Ω in series next to output
-045,Shared buses,B GP13 (p17),R-c37 / FS,Input only
-046,Shared buses,C GP17 (p22),R-e37 / FS,Input only
+045,Shared buses,B GP9 (p12),R-c37 / FS,Input only
+046,Shared buses,C GP9 (p12),R-e37 / FS,Input only
 047,Shared buses,A GP4 (p6),R-a38 / D0,33 Ω in series next to output
-048,Shared buses,B GP8 (p11),R-c38 / D0,Input only
-049,Shared buses,C GP18 (p24),R-e38 / D0,Input only
+048,Shared buses,B GP4 (p6),R-c38 / D0,Input only
+049,Shared buses,C GP4 (p6),R-e38 / D0,Input only
 050,Shared buses,A GP5 (p7),R-a39 / D1,Input only
-051,Shared buses,B GP9 (p12),R-c39 / D1,33 Ω in series next to output
-052,Shared buses,C GP19 (p25),R-e39 / D1,Input only
+051,Shared buses,B GP5 (p7),R-c39 / D1,33 Ω in series next to output
+052,Shared buses,C GP5 (p7),R-e39 / D1,Input only
 053,Shared buses,A GP6 (p9),R-a40 / D2,Input only
-054,Shared buses,B GP10 (p14),R-c40 / D2,Input only
-055,Shared buses,C GP20 (p26),R-e40 / D2,33 Ω in series next to output
+054,Shared buses,B GP6 (p9),R-c40 / D2,Input only
+055,Shared buses,C GP6 (p9),R-e40 / D2,33 Ω in series next to output
 056,Shared buses,A GP7 (p10),R-a41 / D3,Input only
-057,Shared buses,B GP11 (p15),R-c41 / D3,Input only
-058,Shared buses,C GP21 (p27),R-e41 / D3,Input only
+057,Shared buses,B GP7 (p10),R-c41 / D3,Input only
+058,Shared buses,C GP7 (p10),R-e41 / D3,Input only
 059,Shared buses,R-b41 / D3,R-b36 / GND,10 kΩ pull-down. D3 stays idle initially.
 060,USB,PC USB,A native USB-C,Orange data cable
 061,USB,A GP16 (p21),Black host D+,22 Ω in series near A. Use a short matched pair.
@@ -107,10 +107,10 @@ Step,Section,From,To,Part or instruction
 106,Amplifiers,Amp C GND,Common GND,Dedicated return
 107,Amplifiers,Amp C VIN,Amp C GND,10 µF and 100 nF in parallel if absent
 108,Amplifiers,Amp C GAIN,Amp C VIN,100 kΩ for +3 dB if no fixed strap
-109,Amplifiers,C GP12 (p16),Amp C BCLK,Local C clocks
-110,Amplifiers,C GP13 (p17),Amp C LRC,Local C clocks
-111,Amplifiers,C GP14 (p19),Amp C DIN,"Left slot, silence first"
-112,Amplifiers,C GP10 (p14),U1 p9,Low mutes. High selects left.
+109,Amplifiers,C GP18 (p24),Amp C BCLK,Local C clocks
+110,Amplifiers,C GP19 (p25),Amp C LRC,Local C clocks
+111,Amplifiers,C GP20 (p26),Amp C DIN,"Left slot, silence first"
+112,Amplifiers,C GP22 (p29),U1 p9,Low mutes. High selects left.
 113,Amplifiers,U1 p9,Common GND,10 kΩ pull-down for reset mute
 114,Amplifiers,U1 p8,Amp C SD,"Shutdown / mode, remove any hard strap first"
 115,Amplifiers,Amp C +,Speaker C +,"Existing isolated pair, check polarity and rating"
@@ -132,13 +132,19 @@ Step,Section,From,To,Part or instruction
 131,Storage,Reader MISO,Reader 3V3,10 kΩ pull-up if missing
 132,Display,B 3V3 (p36) tap,OLED VCC,Only after checking actual module voltage and pin order
 133,Display,OLED GND,Common GND,Direct
-134,Display,B GP4 (p6),OLED SDA,"I2C0, separate from shared I2C1"
+134,Display,B GP28 (p34),OLED SDA,"I2C0, separate from shared I2C1"
 135,Display,OLED SDA,OLED VCC,4.7 kΩ only if onboard pull-up is absent
-136,Display,B GP5 (p7),OLED SCL,"I2C0, separate from shared I2C1"
+136,Display,B GP29 (p35),OLED SCL,"I2C0, separate from shared I2C1"
 137,Display,OLED SCL,OLED VCC,4.7 kΩ only if onboard pull-up is absent
 138,Pixels,Protected +5 V LED,Strip +5 V,"Confirm strip voltage, polarity and input end"
 139,Pixels,Strip GND,Common GND,Dedicated return
 140,Pixels,Strip +5 V,Strip GND,"1000 µF, at least 6.3 V. Positive to +5 V."
-141,Pixels,B GP16 (p21),U1 p2,3.3 V data
+141,Pixels,B GP14 (p19),U1 p2,3.3 V data
 142,Pixels,U1 p2,Common GND,10 kΩ pull-down
 143,Pixels,U1 p3,Strip DIN,330 Ω in series at first pixel. DOUT stays open.
+144,Role jumpers,A GP26 (p31),A GND (p28) tap,ID0 low. Local jumper after loading YD image.
+145,Role jumpers,A GP27 (p32),A GND (p28) tap,ID1 low. Local jumper after loading YD image.
+146,Role jumpers,B GP26 (p31),B GND (p28) tap,ID0 low. Local jumper after loading YD image.
+147,Role jumpers,B GP27 (p32),Leave open,ID1 high via internal pull-up. No wire.
+148,Role jumpers,C GP26 (p31),Leave open,ID0 high via internal pull-up. No wire.
+149,Role jumpers,C GP27 (p32),C GND (p28) tap,ID1 low. Local jumper after loading YD image.

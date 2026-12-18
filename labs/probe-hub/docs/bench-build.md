@@ -4,7 +4,7 @@
 
 ## Read the boards as they sit
 
-Use the first close-up, component side up, white USB cable at upper left. Keep the two breadboards in place. The letters describe roles. Slots 1, 2 and 3 below are proposed physical assignments. The probe still checks the commissioned target IDs. No three-board wiring or operation has been verified.
+Use the first close-up, component side up, white USB cable at upper left. Use the Zero **sides** firmware and one shared **yd** test image. The letters describe roles. Slots 1, 2 and 3 below are proposed physical assignments. The probe still checks the commissioned target IDs. No three-board wiring or operation has been verified.
 
 | Position in photo 1 | Board and proposed slot | Native USB | Local parts |
 |---|---|---|---|
@@ -28,6 +28,40 @@ Use the first close-up, component side up, white USB cable at upper left. Keep t
 | Beside the probe | Likely DC barrel jack. Leave unused until its contacts, polarity, rating and input voltage are known. Check for shared rows with the Zero. |
 
 The original miniMIDI reference folder includes INMP441, MAX98357A/B, SSD1306 and WS2812B data sheets. Its display defaults are 128 × 64 at 0x3C. It used 23 LEDs. These clues support the choices above but cannot identify concealed chips. Read the display and strip labels before connecting power.
+
+## One image, three hardware roles
+
+The same YD firmware reads two local jumpers at boot. **GP26 p31 is ID0. GP27 p32 is ID1.** Each input has an internal pull-up. A short wire to that board’s GND p28 reads low. An empty pin reads high. Use two taps on A’s p28 row. No external high connection is needed.
+
+| YD and role | GP26 p31 | GP27 p32 | ID1 ID0 | Active functions in the application |
+|---|---|---|---|---|
+| A · main | GND | GND | 00 | PC USB device, PIO host, I²C controller, TDM clocks and D0, card, mic and speaker |
+| B · black hub | GND | Open | 10 | USB device, I²C 0x31, D1, mic, OLED and pixels |
+| C · red hub | Open | GND | 01 | Native USB host, I²C 0x32, D2 and speaker |
+| Diagnostic | Open | Open | 11 | UART and SWD only. Same fallback for disagreeing samples. |
+
+**Before fitting the jumpers**, remove any other connections to these two YD pins. The earlier plan used them for C’s I²C. Move that whole bus to GP2 and GP3 on all three YDs. Load firmware that keeps the ID pins as inputs first. Power down for jumper changes. For tests with unfamiliar images, put 1 kΩ in series with each ground jumper to limit fault current.
+
+### Common pin assignments
+
+Use the same GPIO numbers everywhere. Leave an absent peripheral’s pins open. Only the I²C1 and TDM rows below connect across the three YDs. Other connections with the same GPIO number stay local.
+
+| GPIO on each YD | Physical p | Function in GPIO order | Where fitted |
+|---|---|---|---|
+| GP0, GP1 | 1, 2 | UART0 TX, RX at 115200 | All, one pair per slot |
+| GP2, GP3 | 4, 5 | I²C1 SDA, SCL | All three together |
+| GP4–GP7 | 6, 7, 9, 10 | TDM D0, D1, D2, D3 | All, one writer per active lane |
+| GP8, GP9 | 11, 12 | TDM BCLK, FS | All, A drives both |
+| GP10–GP13 | 14–17 | SPI1 CLK, MOSI, MISO, CS | A microSD |
+| GP14, GP15 | 19, 20 | Pixel data via U1, reserve | B pixels. GP15 free on all |
+| GP16, GP17 | 21, 22 | PIO USB D+, D− | A black hub |
+| GP18, GP19 | 24, 25 | Local I²S BCLK, WS | Separate pair per board |
+| GP20, GP21 | 26, 27 | Amp DIN out, mic SD in | A and C out, A and B in |
+| GP22 | 29 | Amp enable via U1 | A and C |
+| GP26, GP27 | 31, 32 | ID0, ID1 | All, local to each YD |
+| GP28, GP29 | 34, 35 | I²C0 SDA, SCL | B OLED |
+
+The shared **probe-hub-yd** image reads the jumpers and answers a UART query. It leaves application outputs inactive. The table defines the hardware for the future miniMIDI drivers. Sample before enabling any driver. Reserve each TDM output until synchronized and keep every unused lane as an input.
 
 ## Supply and USB connections
 
@@ -63,15 +97,15 @@ Use one upstream path. Avoid simple Y power leads. Connect the sound adapter and
 
 ### Five leads per target
 
-Read each row from the [Waveshare Zero](https://www.waveshare.com/w/upload/1/1f/900px-RP2040-Zero-details-7.jpg) to the indicated YD. The table body gives **probe pins**. Use individual insulated leads on the end pads. Inserting a transverse row of pins into a single breadboard strip can short them together.
+Read each row from the [Waveshare Zero](https://www.waveshare.com/w/upload/1/1f/900px-RP2040-Zero-details-7.jpg) to the indicated YD. The table body gives **probe pins**. **Use the sides profile.** Update the original hub firmware before connecting slots 2 and 3. Only slot 1 is unchanged.
 
 | Slot and YD | To debug CK | To debug IO | To YD GP1 RX p2 | From YD GP0 TX p1 | Return |
 |---|---|---|---|---|---|
 | 1 · A | GP2 | GP3 | GP4 TX | GP5 RX | Probe GND to debug GND |
-| 2 · B | GP6 | GP7 | GP12 TX | GP13 RX | Probe GND to debug GND |
-| 3 · C | GP10 | GP11 | GP8 TX | GP9 RX | Probe GND to debug GND |
+| 2 · B | GP6 | GP7 | GP0 TX | GP1 RX | Probe GND to debug GND |
+| 3 · C | GP26 | GP27 | GP28 TX | GP29 RX | Probe GND to debug GND |
 
-Along the lower edge of the Zero the five pads read **GP13, GP12, GP11, GP10, GP9** from left to right. The YD debug headers read **GND, CK, IO, 3V3** on A and C, **3V3, IO, CK, GND** on B. Leave debug 3V3 and RUN disconnected. Start with one selected SWD target, all UARTs released, then enable verified pairs at 115200 baud, 8N1.
+The right edge carries GP0–GP7. On the left use GND and GP29–GP26. Leave the underside and short edge free. Only the Zero’s GP26 and GP27 go to C’s debug header. The YD debug headers read **GND, CK, IO, 3V3** on A and C, **3V3, IO, CK, GND** on B. Leave debug 3V3 and RUN disconnected. Enable verified UART pairs at 115200 baud, 8N1.
 
 ### A three-way connection per breadboard row
 
@@ -79,15 +113,15 @@ Use the clear right-hand board, in the five holes **a–e to the left of its cen
 
 | Row · net | A to hole a | B to hole c | C to hole e | Extra connection or driver |
 |---|---|---|---|---|
-| 33 · SDA | GP2 p4 | GP6 p9 | GP26 p31 | b33 via 4.7 kΩ to A 3V3 |
-| 34 · SCL | GP3 p5 | GP7 p10 | GP27 p32 | b34 via 4.7 kΩ to A 3V3 |
-| 35 · BCLK | GP8 p11 | GP12 p16 | GP16 p21 | A drives via 33 Ω |
-| 36 · GND | GND p13 | GND p13 | GND p23 | Short signal return |
-| 37 · FS | GP9 p12 | GP13 p17 | GP17 p22 | A drives via 33 Ω |
-| 38 · D0 | GP4 p6 | GP8 p11 | GP18 p24 | A drives via 33 Ω |
-| 39 · D1 | GP5 p7 | GP9 p12 | GP19 p25 | B drives via 33 Ω |
-| 40 · D2 | GP6 p9 | GP10 p14 | GP20 p26 | C drives via 33 Ω |
-| 41 · D3 | GP7 p10 | GP11 p15 | GP21 p27 | All inputs. 10 kΩ b41 to b36 |
+| 33 · SDA | GP2 p4 | GP2 p4 | GP2 p4 | b33 via 4.7 kΩ to A 3V3 |
+| 34 · SCL | GP3 p5 | GP3 p5 | GP3 p5 | b34 via 4.7 kΩ to A 3V3 |
+| 35 · BCLK | GP8 p11 | GP8 p11 | GP8 p11 | A drives via 33 Ω |
+| 36 · GND | GND p13 | GND p13 | GND p13 | Short signal return |
+| 37 · FS | GP9 p12 | GP9 p12 | GP9 p12 | A drives via 33 Ω |
+| 38 · D0 | GP4 p6 | GP4 p6 | GP4 p6 | A drives via 33 Ω |
+| 39 · D1 | GP5 p7 | GP5 p7 | GP5 p7 | B drives via 33 Ω |
+| 40 · D2 | GP6 p9 | GP6 p9 | GP6 p9 | C drives via 33 Ω |
+| 41 · D3 | GP7 p10 | GP7 p10 | GP7 p10 | All inputs. 10 kΩ b41 to b36 |
 
 Put each 33 Ω resistor at the transmitting board. These are starting values for edge damping. They cannot resolve contention. Leave every other pin on the same TDM net as an input. Start with all transmitters released. On I²C1 use open-drain mode at 100 kHz, A as controller and B and C at proposed 7-bit addresses **0x31 and 0x32**. Fit one set of pull-ups. Check rise time before increasing speed.
 
@@ -116,10 +150,10 @@ Fit 100 nF between VDD and GND and 100 kΩ from SD to GND at each mic if absent.
 | Amp terminal | Left amp · A | Right amp · C |
 |---|---|---|
 | VIN and GND | Protected 5 V and return | Protected 5 V and return |
-| BCLK | A GP18 p24 | C GP12 p16 |
-| LRC / LRCLK | A GP19 p25 | C GP13 p17 |
-| DIN | A GP20 p26 | C GP14 p19 |
-| SD / MODE | U1 p6, controlled by A GP22 p29 | U1 p8, controlled by C GP10 p14 |
+| BCLK | A GP18 p24 | C GP18 p24 |
+| LRC / LRCLK | A GP19 p25 | C GP19 p25 |
+| DIN | A GP20 p26 | C GP20 p26 |
+| SD / MODE | U1 p6, controlled by A GP22 p29 | U1 p8, controlled by C GP22 p29 |
 | GAIN | 100 kΩ to this amp’s VIN | 100 kΩ to this amp’s VIN |
 | + and − screw terminals | Left speaker + and − | Right speaker + and − |
 
@@ -127,7 +161,9 @@ Fit 100 nF between VDD and GND and 100 kΩ from SD to GND at each mic if absent.
 
 **Leave each speaker across its own + and − terminals.** Neither output goes to ground, the other speaker, a headset or a line input. Confirm a suitable moving-coil speaker rated at least 4 Ω and check its power rating before playing audio. Begin with gain set as above, valid clocks and silence, then unmute at low digital volume. Mute before stopping clocks. Never keep BCLK running after losing LRC.
 
-**Jumper-only audio option.** For a supervised test of an unstrapped MAX98357A board without U1, omit the enable wires, connect SD only to that amp’s VIN and leave GAIN open (+9 dB). Start with silence. This loses reset mute. Use the buffered plan for unattended tests.\n\nSee [MAX98357A data sheet](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX98357A-MAX98357B.pdf), [mode and gain tables](https://auth.solderable.dev/source/mhpXjXShzode) and [mono breakout pinout](https://learn.adafruit.com/adafruit-max98357-i2s-class-d-mono-amp/pinouts).
+**Jumper-only audio option.** For a supervised test of an unstrapped MAX98357A board without U1, omit the enable wires, connect SD only to that amp’s VIN and leave GAIN open (+9 dB). Start with silence. This loses reset mute. Use the buffered plan for unattended tests.
+
+See [MAX98357A data sheet](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX98357A-MAX98357B.pdf), [mode and gain tables](https://auth.solderable.dev/source/mhpXjXShzode) and [mono breakout pinout](https://learn.adafruit.com/adafruit-max98357-i2s-class-d-mono-amp/pinouts).
 
 ## Card, display, strip and buffer
 
@@ -148,7 +184,7 @@ Check for 10 kΩ pull-ups to the reader’s own 3V3 on CS, MOSI and MISO. Fit mi
 
 ### OLED to B
 
-Use **B GP4 p6 → SDA**, **B GP5 p7 → SCL**, **B p36 → VCC** for a verified 3.3 V module and GND to common GND. Glare hides the supply order. Read the rear labels before applying power. If the board lacks pull-ups, add 4.7 kΩ from each line to B 3V3. Scan I²C0 at 100 kHz for 0x3C and 0x3D. A scan cannot distinguish SSD1306 and SH1106. Test the first and last columns. See [OLED wiring](https://learn.adafruit.com/monochrome-oled-breakouts/circuitpython-wiring).
+Use **B GP28 p34 → SDA**, **B GP29 p35 → SCL**, **B p36 → VCC** for a verified 3.3 V module and GND to common GND. Glare hides the supply order. Read the rear labels before applying power. If the board lacks pull-ups, add 4.7 kΩ from each line to B 3V3. Scan I²C0 at 100 kHz for 0x3C and 0x3D. A scan cannot distinguish SSD1306 and SH1106. Test the first and last columns. See [OLED wiring](https://learn.adafruit.com/monochrome-oled-breakouts/circuitpython-wiring).
 
 ### U1 and the addressable strip
 
@@ -158,9 +194,9 @@ Use a **SN74AHCT125N, DIP-14** across the left board’s center gap in free rows
 |---|---|
 | 14, 7 | p14 to 5 V, p7 to GND. Fit 100 nF directly across them. |
 | 1, 4, 10 | Ground all three active-low channel enables. |
-| 2 → 3 | B GP16 p21 → p2. p3 → 330 Ω at first pixel → DIN. |
+| 2 → 3 | B GP14 p19 → p2. p3 → 330 Ω at first pixel → DIN. |
 | 5 → 6 | A GP22 p29 → p5. p6 → left amp SD. |
-| 9 → 8 | C GP10 p14 → p9. p8 → right amp SD. |
+| 9 → 8 | C GP22 p29 → p9. p8 → right amp SD. |
 | 2, 5, 9 | One 10 kΩ pull-down from each input to ground for quiet resets. |
 | 12, 13, 11 | p12 to GND, p13 to 5 V, p11 open. |
 
@@ -177,12 +213,12 @@ Check the strip’s supply markings and input arrow. For a 5 V strip, feed +5 V 
 | Pulls and straps | 2 × 4.7 kΩ for shared I²C plus up to 2 for OLED, 4 × 10 kΩ for U1 and D3 plus up to 3 for card, 2 × 100 kΩ for GAIN plus up to 2 for mics |
 | Capacitors | 1 × 100 nF for U1, 1 × 1,000 µF for strip, 100 nF per mic and 100 nF + 10 µF per amp and card where needed |
 
-**If you only have plain jumpers**, start with power, ground, the probe and crossed UARTs, then check the onboard LEDs and buttons. Leave external loads and host VBUS off until their supporting parts are fitted. The audio page gives a supervised jumper option. Fit the shared I²C pull-ups before relying on its timing. Do not bypass the supply protections or level buffer.
+**If you only have plain jumpers**, start with power, ground, the probe, crossed UARTs and the ID checks. Leave external loads and host VBUS off until their supporting parts are fitted. The audio page gives a supervised jumper option. Fit the shared I²C pull-ups before relying on its timing. Do not bypass the supply protections or level buffer.
 
 ### Test sequence
 
-1. With power removed, check ground continuity, row isolation, supply polarity, USB backfeed paths and speaker labels. Load safe test firmware over SWD only after checking each target identity, with peripherals disconnected or disabled. A previous miniMIDI build can drive the wrong pins.
-2. Confirm probe identity and fixed slots. Observe three UART heartbeats while selecting one target at a time. Reset each independently. Leave the second Zero on the red hub outside this harness.
+1. With power removed, check ground continuity, row isolation, supply polarity, USB backfeed paths and speaker labels. Update the Zero to the sides build first. Check each target identity, then flash probe-hub-yd.elf via SWD with ID jumpers and peripherals disconnected.
+2. With power off fit the jumpers. Power up and run probe uart N on and probe role N for each slot. Expect A, B and C respectively. Reset and recheck each board. Steps 3–7 need application drivers.
 3. Scan for B and C from A, then scan the OLED from B. Read a scratch card, verify a new test file and check operation with the card removed. Run the pixel walk. Avoid writing to existing files.
 4. Check each local I²S link. Capture a tap on each mic independently. Verify low-level output on A, then C, then mute on reset. Use headphones only on the USB adapter.
 5. Send slow counted test frames with A sourcing BCLK and frame sync and all receivers listening. Arm D0, then D1 and D2 one at a time. Check sequence, CRC, word order and reset recovery. D3 stays quiet.
@@ -191,6 +227,6 @@ Check the strip’s supply markings and input arrow. For a 5 V strip, feed +5 V 
 
 ### Firmware boundary
 
-Use an explicit bench profile. Reserve GP0/1 on each YD for UART0 and leave GP15 free for the [early RP2040 USB workaround](https://github.com/raspberrypi/pico-sdk/blob/2.1.1/src/rp2_common/pico_fix/rp2040_usb_device_enumeration/rp2040_usb_device_enumeration.c). A uses GP16/17 in [DPDM order](https://github.com/sekigon-gonnoc/Pico-PIO-USB/blob/0.7.3/src/pio_usb_configuration.h). Budget a full PIO block and DMA channel for that host. The [offline PIO sketch](bench-budget.pio) assembles to 20 of 32 instruction words and uses three of four state machines in PIO1. At 120 MHz its TDM and local I²S loops both yield 48 kHz assuming uninterrupted DMA. Synchronization, DMA load and simultaneous USB operation remain untested.
+Use one shared pin map and select peripherals by role. Reserve GP0/1 on each YD for UART0 and leave GP15 free for the [early RP2040 USB workaround](https://github.com/raspberrypi/pico-sdk/blob/2.1.1/src/rp2_common/pico_fix/rp2040_usb_device_enumeration/rp2040_usb_device_enumeration.c). A uses GP16/17 in [DPDM order](https://github.com/sekigon-gonnoc/Pico-PIO-USB/blob/0.7.3/src/pio_usb_configuration.h). Budget a full PIO block and DMA channel for that host. The [offline PIO sketch](bench-budget.pio) assembles to 20 of 32 instruction words and uses three of four state machines in PIO1. At 120 MHz its TDM and local I²S loops both yield 48 kHz assuming uninterrupted DMA. Synchronization, DMA load and simultaneous USB operation remain untested.
 
 This setup covers digital audio, USB roles, control, status and storage. It does not duplicate the stack multiplexers, ID EEPROMs, analog codec, DIN/TRS MIDI electronics or every physical control. Treat board-to-board lane sharing by multiple transmitters as a later electrical qualification. See the [common breadboard maps](../../../firmware/breadboard-builds.md) and [native USB host test](../../usb-descriptors/USB-HOST.md).

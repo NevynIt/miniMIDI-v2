@@ -40,6 +40,41 @@ probe --serial "$SN" pins 1
 
 The hub image should return `1.0-hub-1a19c9020ddc` for this release. The rescue version is `0.1-rescue-1a19c9020ddc`. The automatic updater only accepts Zero hub images with a single board/build marker, contiguous RP2040 UF2 pages in range and matching checksum. A checksum detects accidental mixups and damage. Use trusted sources for binaries and sidecars.
 
+## Long-edge wiring and YD roles
+
+Use the [sides UF2](../artifacts/zero/probe-hub-zero-sides.uf2) and its adjacent checksum on the white-cable Zero. End debug sessions, turn off enabled UARTs and deselect. Keep slots 2 and 3 disconnected during the changeover. Slot 1 is unchanged. Set `SN` to the assigned serial shown by `probe list`. Run these from the lab directory with the PATH above.
+
+```sh
+probe --serial "$SN" status
+probe --serial "$SN" --timeout 20 update artifacts/zero/probe-hub-zero-sides.uf2
+probe --serial "$SN" info
+probe --serial "$SN" selftest
+for n in 1 2 3; do probe --serial "$SN" pins "$n"; done
+```
+
+Expect `profile=sides`, version `1.0-sides-d90b642662ab` for this image, 12 unique signal pins and `run=255 run_enabled=0` for each slot. Compare with the [long-edge table](wiring.md#long-edges-only). The original harness and the optional RUN image use different assignments. Disconnect slots 2 and 3 before reverting profiles.
+
+With power off, connect the three debug grounds and the four signals per board. Leave external peripherals and ID jumpers disconnected for first load. If the original Pico has been replaced, follow the [fixed slot procedure](#fixed-slot-programming) before programming the new YD. Do not clear the three-slot registry to resolve a mismatch. Supply all boards together during use.
+
+```sh
+# For each assigned, wired and powered YD, set n to its physical slot.
+n=1
+probe --serial "$SN" --timeout 20 flash "$n" artifacts/probe-hub-yd.elf
+```
+
+The same [ELF](../artifacts/probe-hub-yd.elf) or [UF2](../artifacts/probe-hub-yd.uf2) goes on each YD via SWD. Power off, fit the [local jumpers](bench-build.md#one-image-three-hardware-roles) and power up. On each YD, ground both GP26 and GP27 for A, only GP26 for B or only GP27 for C. Leave the other ID inputs open.
+
+```sh
+for n in 1 2 3; do
+    probe --serial "$SN" uart "$n" on
+    probe --serial "$SN" --timeout 2 role "$n"
+done
+```
+
+The [fixture](../src/target.cpp) reads the [role inputs](../src/yd_bench.hpp) twice, 500 µs apart after a 500 µs settling delay. Expect `role=A id=0`, `role=B id=2` and `role=C id=1` for this layout. Both open or disagreeing samples give `role=- id=3`. Reboot to resample. The fixture keeps application pins inactive for all four codes. USB host, audio, storage and UI need application drivers.
+
+Only use `role` with this fixture and an idle UART. It sends a single `?` at 115200 baud and compares the reported flash UID against the saved SWD slot when available. It never writes the registry or selects a debug route. A different jumper setting reports the actual role and leaves the slot unchanged. There is no role handshake during normal operation.
+
 ## Daily use
 
 ```sh
@@ -65,7 +100,11 @@ Use RP2040 ARM ELF32, contiguous standard RP2040 UF2 or raw binary from `0x10000
 
 OpenOCD halts both cores and runs [the SRAM helper](../host/agent.c) on core 0. The helper uses the target boot ROM to leave XIP, issue flash command 4Bh and restore XIP. The comparison occurs inside each erase/program invocation as well as on the host. A 64 KiB maximum chunk is read back byte-for-byte before advancing. After successful verification the host programs the target watchdog. This works without an OpenOCD flash-part table entry. A failed check can leave the cores halted, the watchdog disabled and SRAM changed. Flash identity checks protect persistent programming, not the preflight halt. This workflow assumes RP2040 targets with unique readable flash IDs.
 
+For an intentional replacement, identify the assigned physical slot, disconnect the previous target and confirm the replacement is the only board on those leads. With all probe clients stopped, back up the serial’s slots file and remove only the retired slot entry. Preserve the other IDs. The next flash learns the replacement UID. Do this only for an acknowledged board swap. Changing the ID jumpers never requires it.
+
 ## Normal upgrade and downgrade
+
+This example uses the **original harness**. Use the [sides image](#long-edge-wiring-and-yd-roles) when the three YDs are wired to the long edges.
 
 ```sh
 probe status
@@ -113,14 +152,16 @@ Use CMake, Ninja, GNU Arm Embedded 12.2.1, picotool 2.1.1, a native C++17 compil
 
 ```sh
 tools/baseline.sh
-HUB_REV=1a19c9020ddc TARGET_REV=c2efc8007872 tools/release.sh
+tools/release.sh
 python3 tools/resources.py
 # Individual components
 tools/agent.sh
+HUB_REV=d90b642662ab tools/build.sh sides
+HUB_REV=d90b642662ab tools/build.sh yd
 tools/build.sh target
 tools/build.sh pio1
 tools/web.sh
 tests/offline.sh
 ```
 
-The [Zero artifacts](../artifacts/zero/) include UF2, checksum and ELF for `hub` (default), `rescue` (control only), `diagnostic` (longer event log), `pio1` (Target 1 serial on PIO), `led` (GP16) and `run` (optional RUN on all slots, unsuitable for the current wiring). The [RP2040 target fixture](../artifacts/probe-hub-target.uf2) uses generic 03h boot2. The two stock demos run a simulator over USB. Keep these roles separate.
+The [Zero artifacts](../artifacts/zero/) include UF2, checksum and ELF for `hub` (original default), `sides` (long edges only), `rescue` (control only), `diagnostic` (longer event log), `pio1` (Target 1 serial on PIO), `led` (GP16) and `run` (optional RUN on all slots, unsuitable for the current wiring). The [RP2040 target fixture](../artifacts/probe-hub-target.uf2) uses generic 03h boot2. The two stock demos run a simulator over USB. Keep these roles separate.

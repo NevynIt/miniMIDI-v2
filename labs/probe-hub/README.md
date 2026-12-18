@@ -1,6 +1,8 @@
 # Pico Debug Hub
 
-One USB cable to a Waveshare RP2040-Zero gives a Linux host one selectable CMSIS-DAP port, a control console and three independent UARTs. The headless tools are [Zero firmware](artifacts/zero/probe-hub-zero-hub.uf2) · [ELF](artifacts/zero/probe-hub-zero-hub.elf) · [checksum](artifacts/zero/probe-hub-zero-hub.uf2.sha256) · [Python CLI](host/probe).
+One USB cable to a Waveshare RP2040-Zero gives a Linux host one selectable CMSIS-DAP port, a control console and three independent UARTs. The original harness uses [Zero firmware](artifacts/zero/probe-hub-zero-hub.uf2) · [ELF](artifacts/zero/probe-hub-zero-hub.elf) · [checksum](artifacts/zero/probe-hub-zero-hub.uf2.sha256) · [Python CLI](host/probe).
+
+**Three YDs on the two long edges** use the [Zero sides UF2](artifacts/zero/probe-hub-zero-sides.uf2) with its [checksum](artifacts/zero/probe-hub-zero-sides.uf2.sha256). Update before wiring slots 2 and 3. Flash the same [YD test image](artifacts/probe-hub-yd.elf) to all three targets over SWD. See [changeover and UART role check](docs/operations.md#long-edge-wiring-and-yd-roles) and the [shared pin map](docs/bench-build.md#one-image-three-hardware-roles).
 
 **USB-only demos for stock boards** — [Download for Pico, RP2040](artifacts/probe-hub-pico.uf2) · [Download for Pico 2, RP2350](artifacts/probe-hub-pico2.uf2)
 
@@ -8,11 +10,13 @@ On a spare non-W board, hold BOOTSEL while connecting USB, release it and copy t
 
 ## Bench status
 
-The assigned Zero now runs `1.0-hub-1a19c9020ddc`. Its first installation is complete. USB updates, rollback, all five functions, programming and debugging Target 1, SWD resets and interrupted-session recovery [passed on the bench](docs/commissioning.md). Target 1 runs the [SWD fixture](artifacts/probe-hub-target.uf2). External UART links and multiple populated slots are still untested. See [measurements and remaining tests](docs/verification.md).
+The last confirmed build on the assigned Zero was `1.0-hub-1a19c9020ddc`. Its first installation is complete. USB updates, rollback, all five functions, programming and debugging Target 1, SWD resets and interrupted-session recovery [passed on the bench](docs/commissioning.md). The original Target 1 ran the [SWD fixture](artifacts/probe-hub-target.uf2). External UART links and multiple populated slots are still untested. See [measurements and remaining tests](docs/verification.md).
 
 **Wiring three YD-RP2040 boards** takes [five connections per target](docs/wiring.md). Use SWD for programming and reset, crossed UART pairs for tests, separate target power and common ground. Leave RUN disconnected. UART pairs start released.
 
 The [miniMIDI bench diagram](docs/bench.svg) shows the planned USB, debug, control and audio connections. The [build guide](docs/bench-build.md) covers USB power, the [photo-oriented pin chart](docs/bench-pinout.svg) and [wire checklist](docs/bench-wires.csv). The proposed slots are A main, B black hub device and C red hub host, in that order.
+
+The [common YD definition](src/yd_bench.hpp) uses GP26 and GP27 pulled up at boot. Ground both for A, only GP26 for B or only GP27 for C. Both open selects diagnostics. The fixture reports the detected role and board ID via `probe role N`. Application peripherals remain idle. The new `sides` and `yd` builds have passed offline checks only.
 
 ## Operate the hub
 
@@ -46,9 +50,11 @@ With the [pinned SDK, toolchain and debugprobe reference](docs/operations.md#dev
 
 ```sh
 tools/baseline.sh                        # unmodified v2.3.1 Pico build
-HUB_REV=1a19c9020ddc TARGET_REV=c2efc8007872 tools/release.sh  # tested release
+tools/release.sh                        # rebuild all current sources
 # Individual builds
 tools/build.sh hub
+HUB_REV=d90b642662ab tools/build.sh sides
+HUB_REV=d90b642662ab tools/build.sh yd
 tools/build.sh demo pico
 tools/build.sh demo pico2
 ```
