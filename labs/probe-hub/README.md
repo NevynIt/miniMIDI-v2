@@ -1,0 +1,54 @@
+# Pico Debug Hub
+
+One USB cable to a Waveshare RP2040-Zero gives a Linux host one selectable CMSIS-DAP port, a control console and three independent UARTs. The headless tools are [Zero firmware](artifacts/zero/probe-hub-zero-hub.uf2) · [ELF](artifacts/zero/probe-hub-zero-hub.elf) · [checksum](artifacts/zero/probe-hub-zero-hub.uf2.sha256) · [Python CLI](host/probe).
+
+**USB-only demos for stock boards** — [Download for Pico, RP2040](artifacts/probe-hub-pico.uf2) · [Download for Pico 2, RP2350](artifacts/probe-hub-pico2.uf2)
+
+On a spare non-W board, hold BOOTSEL while connecting USB, release it and copy the matching demo UF2 onto the mounted drive. Open the new USB serial port at 115200 with DTR enabled. The demo queues a simulated write to slot 1, loses the client, refuses a switch with `ERR BUSY` and discards the write on forced release. Try `SELECT 3`, `CONNECT`, `QUEUE` and `FINISH`, one per line. Both demos run the [shared C++ engine](src/sim.cpp) without driving target wiring. Their UF2 types were checked with picotool. Neither demo has been run on a stock board here.
+
+## Bench status
+
+The assigned Zero is still running stock debugprobe. Target 1 passed repeated SWD programming, full fixture readback, GDB and watchdog checks through that probe. The new hub image awaits the [one-time BOOTSEL handoff](docs/operations.md#first-installation). Hub USB enumeration, updates, physical slot switching and UART stress remain to be measured. See [measurements and remaining tests](docs/verification.md).
+
+**Before connecting more Picos**, use the [build-matched wiring diagram](docs/wiring.md). Keep the Target 1 debug header, separate supplies and common ground. Leave RUN disconnected. UART pairs start released.
+
+## Operate the hub
+
+Run commands from `labs/probe-hub` in this checkout. Use an exclusively assigned Zero. See [installation and recovery](docs/operations.md) for the first flash, restoring a build and host dependencies.
+
+```sh
+export PATH="$PWD/host:$PATH"
+probe list
+probe info
+probe version
+probe status
+probe pins 1
+probe selftest
+probe diagnostics
+```
+
+After commissioning, `probe flash 1 firmware.elf` identifies the target, programs and reads it back via stock OpenOCD, then triggers a watchdog reboot. `probe debug 1` holds the slot for GDB. `probe reset 1` uses SWD. A quiet debugger keeps ownership. After a dead client, `probe release force` clears stale work without resuming or resetting the target. For a confirmed serial pair use `probe uart 1 on` and `probe monitor 1`.
+
+## Try it without hardware
+
+Open [the workbench on port 8113](http://127.0.0.1:8113/) or `/minimidi/probe-hub/` through the lab proxy. Select a target, start debug, queue a write, drop the client and try another target. Use **Force release** and check the discard count. The browser runs compiled C++ in WASM. The static server has no hardware access routes.
+
+```sh
+tests/offline.sh                         # native and host tests, linked firmware checks
+python3 tools/serve.py                   # 0.0.0.0:8113, if not already running
+```
+
+## Rebuild
+
+With the [pinned SDK, toolchain and debugprobe reference](docs/operations.md#development) available, run the following from the lab directory.
+
+```sh
+tools/baseline.sh                        # unmodified v2.3.1 Pico build
+tools/release.sh                         # all derivative images, agent, WASM and offline tests
+# Individual builds
+tools/build.sh hub
+tools/build.sh demo pico
+tools/build.sh demo pico2
+```
+
+[Architecture and resources](docs/architecture.md) · [Control protocol](docs/protocol.md) · [Verification, risks and technical debt](docs/verification.md) · [Design decisions](docs/design-review.md) · [Glossary](GLOSSARY.md) · [Attribution and licenses](licenses/README.md)

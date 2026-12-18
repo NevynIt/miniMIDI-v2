@@ -1,0 +1,124 @@
+# Installation, operation and recovery
+
+## Requirements
+
+Use a Linux account with access to the assigned probe's USB and tty devices. Run from `labs/probe-hub`, with Python 3.11, pyserial 3.5, picotool 2.1.1, OpenOCD 0.12.0 with `interface/cmsis-dap.cfg` and `target/rp2040.cfg`, and GDB with ARM support. The Labs environment provides the runtime. PyUSB 1.3.1 with libusb is optional for raw DAP tests. No mounted mass storage, target USB, network debug service or Python daemon is required.
+
+```sh
+export PATH="$PWD/host:$PATH"
+probe list
+picotool version
+```
+
+`list` reads Linux sysfs and prints a JSON object per candidate. It distinguishes stock debugprobe, ROM and hub firmware. Hub device paths are ordered control, Target 1, Target 2, Target 3 using the interface associations, labels and actual tty children. It looks under `/dev/lab-serial` and `/dev`. If the four CDC nodes do not appear, check Linux cdc_acm and access to the assigned port. Never guess a tty number. Use `--serial` when several hubs are present.
+
+## First installation
+
+The current Zero reported `2e8a:000c`, `Debugprobe on Pico (CMSIS-DAP)`, bcdDevice 2.31 and serial `5044466888A8CC1C` at Linux port `3-2`. USB confirmed one DAP function and one UART. Its descriptors have no SDK reset interface. The stock UART treats 1200 as a baud setting. A directed picotool query could not communicate with this running firmware as a ROM device. See the [source review](design-review.md#first-installation-and-recovery).
+
+The exact installed bytes cannot be read through the stock DAP port, which addresses the Pico. The original contents were released for replacement. The [unmodified upstream recovery image](../artifacts/baseline/debugprobe-v2.3.1-pico.uf2) reproduces the Pico configuration of the working baseline, including GP0/1 stdio and GP25 LED assumptions. It is not a dump of this Zero. The [control-only rescue image](../artifacts/zero/probe-hub-zero-rescue.uf2) is a separate rollback candidate. Neither local image is certified on this physical Zero yet. Keep the USB buttons accessible.
+
+1. With the assigned stock probe still running, record its route once. For this bench the preparation has already been done. For any other bench substitute the assigned serial throughout.
+2. On the **Waveshare Zero only**, leave the USB cable in its original port. Hold **BOOT**, press and release **RESET**, then release **BOOT**. Keep the Picos powered. No file copying is needed. The ROM has a new USB address and a generic serial.
+3. Install rescue with its adjacent `.sha256` and verify its identity, idle pad masks and diagnostics. Then use normal USB update to install the full hub.
+
+```sh
+SN=5044466888A8CC1C
+Z=artifacts/zero/probe-hub-zero
+probe --serial "$SN" prepare                  # step 1, before the buttons
+# Perform step 2 here
+probe list
+probe --serial "$SN" --timeout 20 install "$Z-rescue.uf2"
+probe --serial "$SN" version
+probe --serial "$SN" diagnostics
+probe --serial "$SN" --timeout 20 update "$Z-hub.uf2"
+probe --serial "$SN" selftest
+probe --serial "$SN" pins 1
+```
+
+The hub image should return `1.0-hub-c2efc8007872` for this release. The rescue version is `0.1-rescue-c2efc8007872`. The automatic updater only accepts Zero hub images with a single board/build marker, contiguous RP2040 UF2 pages in range and matching checksum. A checksum detects accidental mixups and damage. Use trusted sources for binaries and sidecars.
+
+## Daily use
+
+```sh
+probe status
+probe select 2
+probe status
+probe deselect
+probe --timeout 20 flash 2 firmware.elf
+probe debug 2
+# In another terminal while the server is running
+gdb-multiarch firmware.elf -ex 'target extended-remote 127.0.0.1:3333'
+```
+
+- `flash` and `debug` acquire and clean up their own route. They accept an idle selection of the same slot and refuse an existing selection of another slot. A long-lived GDB server owns the slot until stopped. Use GDB detach if intentional resume is wanted. Stop the foreground server with Ctrl-C. The CLI disables telnet and TCL and binds GDB to loopback. GDB flash programming and the OpenOCD flash map are disabled in this mode. Use `probe flash` to retain identity checks.
+- A manual `select` reserves a route for external tools. An operator using raw USB must exclude other clients for the whole operation, including disconnect/reconnect gaps. Use `deselect` when done. A quiet session never expires. `status` and `diagnostics` may run during a managed session.
+- `probe reset 3` uses the [SWD watchdog sequence](architecture.md#debug-and-reset). Verify the target heartbeat or application startup separately. `probe release force` is for a dead session. It neither resumes nor resets the old target. If a debug reply is orphaned the device can re-enumerate. Reopen by serial and check `status`. Reflash an interrupted target only on its original confirmed slot.
+- Confirm the [wiring](wiring.md) before `probe uart 1 on`. Use `probe monitor 1` for a raw 115200 receive stream or a terminal on that slot's discovered CDC for bidirectional traffic. End the monitor with Ctrl-C. `probe uart 1 off` releases the pair. `probe diagnostics 1` reads counters. `probe log 0` reads the latest event. Script UART enable after a reconnect for confirmed pairs. Routine selection and target resets do not disable other bridges.
+- The CLI time limit defaults to 10 seconds per transaction, child or discovery window, adjustable with `--timeout`. A running debugger and monitor deliberately remain open. Exit 0 means success, 2 invalid request, identity, discovery or precondition, 3 busy, 4 explicit timeout and 5 transport, tool or device error. Tool errors go to stderr. Check status and the physical identity before repeating any interrupted mutation.
+
+### Fixed slot programming
+
+Use RP2040 ARM ELF32, contiguous standard RP2040 UF2 or raw binary from `0x10000000`, up to 2 MiB. Boot code must match the target flash. The CLI pads the final sector, overwrites gaps in the programmed span and leaves subsequent sectors alone. It does not preserve previous firmware. Slot mapping is learned at first programming and stored in `~/.local/state/probe-hub/<serial>.slots.json`. A conflicting or duplicate flash UID refuses the write. Keep that state for unattended runs. Routine selection and debugging trust the fixed wiring and do not interrupt a target just to read its ID.
+
+OpenOCD halts both cores and runs [the SRAM helper](../host/agent.c) on core 0. The helper uses the target boot ROM to leave XIP, issue flash command 4Bh and restore XIP. The comparison occurs inside each erase/program invocation as well as on the host. A 64 KiB maximum chunk is read back byte-for-byte before advancing. After successful verification the host programs the target watchdog. This works without an OpenOCD flash-part table entry. A failed check can leave the cores halted, the watchdog disabled and SRAM changed. Flash identity checks protect persistent programming, not the preflight halt. This workflow assumes RP2040 targets with unique readable flash IDs.
+
+## Normal upgrade and downgrade
+
+```sh
+probe status
+probe diagnostics
+probe --timeout 20 update "$Z-diagnostic.uf2"
+probe --timeout 20 update "$Z-rescue.uf2"
+probe --timeout 20 update "$Z-hub.uf2"
+probe reboot
+```
+
+End debug sessions and deselect first. Each automatic update verifies the image, obtains the exclusive lock, records the physical path, bus, old address and probe serial, checks idle status, requests BOOTSEL and validates the acknowledgement. Firmware disables bridges and releases target pins. The restart path checks configured output enables and pulls and waits for CDC TX completion. It calls `rom_reset_usb_boot(0,0)`. A new ROM device must appear on the original port. The normal handoff also requires an address change.
+
+The updater checks routing just before each direct picotool invocation. It supplies **bus, address and the original flash ID** to every device command. The pinned [picotool implementation](https://github.com/raspberrypi/picotool/blob/2.1.1/picoboot_connection/picoboot_connection.c#L195-L205) checks RP2040 flash identity on the same USB handle as the load. A different bootloader elsewhere is ignored. Ambiguous routing stops before any helper. Reading the ID on a uniquely routed ROM uses a volatile helper. A wrong UID prevents any flash erase or programming. Verification includes `load -v -x`, rediscovery on the same physical port, all four CDC interfaces, original serial, full reported build and `SELFTEST`.
+
+## Interrupted update
+
+The journal is `~/.local/state/probe-hub/<serial>.update.json`. `PROBE_STATE` may relocate both state files. The updater writes a temporary file, fsyncs and renames it, then fsyncs the directory. Locks remain per-serial in `/tmp` regardless of this setting.
+
+| Observed state | Recovery |
+|---|---|
+| Hub running after missing acknowledgement | Check `info`, `version`, `status` and `selftest`. Start a new update only from a verified idle hub. |
+| Acknowledged BOOTSEL or manual handoff, before any write | `probe --serial "$SN" --timeout 20 install "$Z-hub.uf2"`. An update that specified an image pins its digest. |
+| Assigned ROM still present after interruption, including incomplete programming | `probe --serial "$SN" --timeout 20 recover "$Z-rescue.uf2"` explicitly chooses a recovery build. It rechecks the saved route and flash ID. |
+| Wrong returning build, failed self-test or no working USB | If control still works, update a verified idle hub. Otherwise use the physical buttons on the original port and the explicit recovery command with the saved journal. |
+| Unknown route, missing journal, conflicting IDs or ambiguous devices | No automatic write. Re-establish physical ownership. Never use global forced picotool reset, an arbitrary tty or the first ROM device. |
+
+`probe bootsel` and `install` expose the two stages separately. `recover` also supports a lost acknowledgement or a previously verified installation after physical BOOTSEL. On erased flash, [picotool may omit the displayed ID](https://github.com/raspberrypi/picotool/blob/2.1.1/main.cpp#L2620-L2630). Explicit recovery checks for two identical initial pages with a separately filtered read. UID matching inside picotool still applies to every command. There is no blind retry, automatic rollback bank, or assumption that SRAM survives power loss.
+
+For a last-resort return to the original Pico debugprobe configuration, keep only the original debug header wiring. Remove any additional signal leads with supplies off. With the assigned Zero in ROM on the saved port, run `probe --serial "$SN" --timeout 20 restore-stock`. This is a separate recovery command that accepts no filename. It checks the exact retained upstream image digest, reuses all ROM identity checks, verifies the write and expects the stock product, original serial and bcdDevice 2.31. Stock firmware gives up the hub control path, so physical BOOTSEL is needed again. The ordinary updater rejects stock UF2s.
+
+The [SDK reset interface](https://github.com/raspberrypi/pico-sdk/blob/2.1.1/src/rp2_common/pico_stdio_usb/reset_interface.c) and 1200-baud shortcut would add an uncoordinated reset path bypassing the idle check, signal release and control acknowledgement. The hub omits both. **A complete firmware or USB failure can require physical BOOTSEL.** The watchdog can restart software but cannot guarantee recovery of a bad image.
+
+## Development
+
+The build checks exact dependency revisions. In the Labs checkout use `PICO_SDK_PATH=/opt/pico-sdk` and `DEBUGPROBE_PATH=/reference/debugprobe`. For a separate checkout initialize the listed submodules at their pinned revisions. No reference files need editing.
+
+| Dependency | Pinned version |
+|---|---|
+| [debugprobe](https://github.com/raspberrypi/debugprobe/tree/debugprobe-v2.3.1) | `39e3c8d15ba36cd607a276d7dfe23bde03e88be0` |
+| [FreeRTOS kernel](https://github.com/FreeRTOS/FreeRTOS-Kernel) for baseline | `682f0515c984da0ef283b12e99791e5ab7b41034` |
+| [Pico SDK 2.1.1](https://github.com/raspberrypi/pico-sdk/tree/2.1.1) | `bddd20f928ce76142793bef434d4f75f4af6e433` |
+| [TinyUSB](https://github.com/hathach/tinyusb) | `86ad6e56c1700e85f1c5678607a762cfe3aa2f47` |
+
+Use CMake, Ninja, GNU Arm Embedded 12.2.1, picotool 2.1.1, a native C++17 compiler and Emscripten 3.1.64. `tools/release.sh` uses the most recent commit touching the firmware or its build script as the release revision. A single `tools/build.sh` uses HEAD unless `HUB_REV` is set. Use a clean source revision for release binaries. Keep each known-good UF2 together with its checksum and corresponding source revision.
+
+```sh
+tools/baseline.sh
+tools/release.sh
+python3 tools/resources.py
+# Individual components
+tools/agent.sh
+tools/build.sh target
+tools/build.sh pio1
+tools/web.sh
+tests/offline.sh
+```
+
+The [Zero artifacts](../artifacts/zero/) include UF2, checksum and ELF for `hub` (default), `rescue` (control only), `diagnostic` (longer event log), `pio1` (Target 1 serial on PIO), `led` (GP16) and `run` (optional RUN on all slots, unsuitable for the current wiring). The [RP2040 target fixture](../artifacts/probe-hub-target.uf2) uses generic 03h boot2. The two stock demos run a simulator over USB. Keep these roles separate.

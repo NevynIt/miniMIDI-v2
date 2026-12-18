@@ -1,0 +1,38 @@
+{"at": 1797586885.8885, "event": "plan", "transport": "stock", "rounds": 5, "speed_khz": 3000, "timeout_s": 15, "settle_ms": 200}
+{"at": 1797586886.1035, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 88, "beat": 2813109966, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586886.2653, "event": "competing", "round": 1, "result": "BUSY"}
+{"at": 1797586886.2968, "event": "competing", "round": 2, "result": "BUSY"}
+{"at": 1797586886.3272, "event": "competing", "round": 3, "result": "BUSY"}
+{"at": 1797586886.357, "event": "competing", "round": 4, "result": "BUSY"}
+{"at": 1797586886.3882, "event": "competing", "round": 5, "result": "BUSY"}
+{"at": 1797586886.6048, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 88, "beat": 2816410101, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586887.4061, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 89, "beat": 3800863, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586887.587, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 89, "beat": 5561992, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872"}
+{"at": 1797586887.5873, "event": "reset_result", "round": 1, "method": "sysresetreq", "ok": true, "cores_running": 2, "host_ms": 250.642}
+{"at": 1797586888.2765, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 90, "beat": 2593087, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586888.4586, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 90, "beat": 4366182, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872"}
+{"at": 1797586888.4588, "event": "reset_result", "round": 1, "method": "watchdog", "ok": true, "cores_running": 2, "host_ms": 135.083}
+{"at": 1797586889.2582, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 91, "beat": 3782072, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586889.4413, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 91, "beat": 5559991, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872"}
+{"at": 1797586889.4416, "event": "reset_result", "round": 2, "method": "sysresetreq", "ok": true, "cores_running": 2, "host_ms": 248.103}
+{"at": 1797586890.1316, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 92, "beat": 2581698, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586890.314, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 92, "beat": 4352465, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872"}
+{"at": 1797586890.3143, "event": "reset_result", "round": 2, "method": "watchdog", "ok": true, "cores_running": 2, "host_ms": 137.691}
+{"at": 1797586891.1128, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 93, "beat": 3768710, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586891.2911, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 93, "beat": 5510761, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872"}
+{"at": 1797586891.2914, "event": "reset_result", "round": 3, "method": "sysresetreq", "ok": true, "cores_running": 2, "host_ms": 250.646}
+{"at": 1797586891.9748, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 94, "beat": 2563359, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586892.1555, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 94, "beat": 4320832, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872"}
+{"at": 1797586892.1558, "event": "reset_result", "round": 3, "method": "watchdog", "ok": true, "cores_running": 2, "host_ms": 134.478}
+{"at": 1797586892.9621, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 95, "beat": 3813453, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586893.1438, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 95, "beat": 5585230, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872"}
+{"at": 1797586893.1442, "event": "reset_result", "round": 4, "method": "sysresetreq", "ok": true, "cores_running": 2, "host_ms": 252.768}
+{"at": 1797586893.8384, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 96, "beat": 2615679, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586894.0179, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 96, "beat": 4361528, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872"}
+{"at": 1797586894.0182, "event": "reset_result", "round": 4, "method": "watchdog", "ok": true, "cores_running": 2, "host_ms": 137.772}
+{"at": 1797586894.8334, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 97, "beat": 3864029, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586895.0111, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 97, "beat": 5600494, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872"}
+{"at": 1797586895.0115, "event": "reset_result", "round": 5, "method": "sysresetreq", "ok": true, "cores_running": 2, "host_ms": 261.325}
+{"at": 1797586895.6927, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 98, "beat": 2553817, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586895.8783, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 98, "beat": 4343907, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872"}
+{"at": 1797586895.8786, "event": "reset_result", "round": 5, "method": "watchdog", "ok": true, "cores_running": 2, "host_ms": 132.777}

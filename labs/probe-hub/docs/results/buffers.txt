@@ -1,0 +1,13 @@
+per run: 60 simulated s, three full duplex 115200 baud 8N1, 60000 control commands, 50 ms CPU budget
+capacity=256 stall_ms=0 rx=691200,691200,691200 tx=691200,691200,691200 overflow=0,0,0 errors=0 control_ns_p99=320 max=21309 over_50ms=0 led_words=0
+capacity=2048 stall_ms=0 rx=691200,691200,691200 tx=691200,691200,691200 overflow=0,0,0 errors=0 control_ns_p99=180 max=4380 over_50ms=0 led_words=0
+capacity=2048 stall_ms=0 rx=691200,691200,691200 tx=691200,691200,691200 overflow=0,0,0 errors=0 control_ns_p99=180 max=3090 over_50ms=0 led_words=1200
+capacity=4096 stall_ms=0 rx=691200,691200,691200 tx=691200,691200,691200 overflow=0,0,0 errors=0 control_ns_p99=180 max=2579 over_50ms=0 led_words=0
+capacity=256 stall_ms=100 rx=691200,691200,690293 tx=691200,691200,691200 overflow=0,0,907 errors=0 control_ns_p99=290 max=57678 over_50ms=0 led_words=0
+capacity=2048 stall_ms=100 rx=691200,691200,691200 tx=691200,691200,691200 overflow=0,0,0 errors=0 control_ns_p99=130 max=1300 over_50ms=0 led_words=0
+capacity=2048 stall_ms=100 rx=691200,691200,691200 tx=691200,691200,691200 overflow=0,0,0 errors=0 control_ns_p99=340 max=16030 over_50ms=0 led_words=1200
+capacity=4096 stall_ms=100 rx=691200,691200,691200 tx=691200,691200,691200 overflow=0,0,0 errors=0 control_ns_p99=130 max=30629 over_50ms=0 led_words=0
+capacity=256 stall_ms=500 rx=691200,691200,685685 tx=691200,691200,691200 overflow=0,0,5515 errors=0 control_ns_p99=130 max=1640 over_50ms=0 led_words=0
+capacity=2048 stall_ms=500 rx=691200,691200,687477 tx=691200,691200,691200 overflow=0,0,3723 errors=0 control_ns_p99=130 max=1560 over_50ms=0 led_words=0
+capacity=2048 stall_ms=500 rx=691200,691200,687477 tx=691200,691200,691200 overflow=0,0,3723 errors=0 control_ns_p99=140 max=1700 over_50ms=0 led_words=1200
+capacity=4096 stall_ms=500 rx=691200,691200,689525 tx=691200,691200,691200 overflow=0,0,1675 errors=0 control_ns_p99=130 max=2560 over_50ms=0 led_words=0

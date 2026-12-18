@@ -1,0 +1,74 @@
+{"at": 1797586428.2305, "event": "plan", "transport": "stock", "slots": 1, "rounds": 10, "timeout_s": 15, "target_bytes": 8192, "speed_khz": 3000}
+{"at": 1797586428.4228, "event": "commission", "slot": 1, "uid": "5044187858B16B0C"}
+{"at": 1797586429.3571, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797586430.2752, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797586430.4893, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 59, "beat": 1348119, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586430.8087, "event": "gdb", "slot": 1, "pc": ["0x10000320", "0x10000322"]}
+{"at": 1797586431.0316, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 59, "beat": 3194845, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586431.5355, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 60, "beat": 1386430, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586431.8826, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 60, "beat": 3649806, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586431.8831, "event": "cycle", "slot": 1, "round": 1, "seconds": 2.5256}
+{"at": 1797586432.8082, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797586433.0286, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 61, "beat": 1384942, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586433.3478, "event": "gdb", "slot": 1, "pc": ["0x10000320", "0x10000322"]}
+{"at": 1797586433.5726, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 61, "beat": 3229430, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586434.0761, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 62, "beat": 1370919, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586434.4249, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 62, "beat": 3649759, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586434.4251, "event": "cycle", "slot": 1, "round": 2, "seconds": 2.542}
+{"at": 1797586435.3287, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797586435.5466, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 63, "beat": 1376315, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586435.8657, "event": "gdb", "slot": 1, "pc": ["0x10000320", "0x10000322"]}
+{"at": 1797586436.0868, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 63, "beat": 3222442, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586436.5908, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 64, "beat": 1383417, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586436.936, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 64, "beat": 3640293, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586436.9362, "event": "cycle", "slot": 1, "round": 3, "seconds": 2.5111}
+{"at": 1797586437.8414, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797586438.0608, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 65, "beat": 1381092, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586438.3789, "event": "gdb", "slot": 1, "pc": ["0x10000320", "0x10000322"]}
+{"at": 1797586438.6041, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 65, "beat": 3225516, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586439.1018, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 66, "beat": 1351877, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586439.4484, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 66, "beat": 3628053, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586439.4488, "event": "cycle", "slot": 1, "round": 4, "seconds": 2.5126}
+{"at": 1797586440.3507, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797586440.5703, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 67, "beat": 1377875, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586440.8913, "event": "gdb", "slot": 1, "pc": ["0x10000320", "0x10000322"]}
+{"at": 1797586441.1145, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 67, "beat": 3223935, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586441.6176, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 68, "beat": 1360698, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586441.9628, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 68, "beat": 3622574, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586441.963, "event": "cycle", "slot": 1, "round": 5, "seconds": 2.5142}
+{"at": 1797586442.8785, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797586443.1003, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 69, "beat": 1402829, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586443.421, "event": "gdb", "slot": 1, "pc": ["0x10000320", "0x10000322"]}
+{"at": 1797586443.6421, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 69, "beat": 3257064, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586444.143, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 70, "beat": 1353710, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586444.4907, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 70, "beat": 3628021, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586444.491, "event": "cycle", "slot": 1, "round": 6, "seconds": 2.5279}
+{"at": 1797586445.4154, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797586445.6385, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 71, "beat": 1401697, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586445.9588, "event": "gdb", "slot": 1, "pc": ["0x10000320", "0x10000322"]}
+{"at": 1797586446.1793, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 71, "beat": 3266023, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586446.6823, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 72, "beat": 1367290, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586447.0324, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 72, "beat": 3663049, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586447.0328, "event": "cycle", "slot": 1, "round": 7, "seconds": 2.5419}
+{"at": 1797586447.9519, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797586448.1751, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 73, "beat": 1400526, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586448.497, "event": "gdb", "slot": 1, "pc": ["0x10000320", "0x10000322"]}
+{"at": 1797586448.7189, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 73, "beat": 3269650, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586449.2265, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 74, "beat": 1395017, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586449.5742, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 74, "beat": 3665579, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586449.5744, "event": "cycle", "slot": 1, "round": 8, "seconds": 2.5415}
+{"at": 1797586450.4949, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797586450.7121, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 75, "beat": 1369215, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586451.0379, "event": "gdb", "slot": 1, "pc": ["0x10000320", "0x10000322"]}
+{"at": 1797586451.2635, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 75, "beat": 3238745, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586451.774, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 76, "beat": 1391638, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586452.1271, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 76, "beat": 3696351, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586452.1273, "event": "cycle", "slot": 1, "round": 9, "seconds": 2.5529}
+{"at": 1797586453.0695, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=8192"}
+{"at": 1797586453.284, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 77, "beat": 1352042, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586453.6078, "event": "gdb", "slot": 1, "pc": ["0x10000320", "0x10000322"]}
+{"at": 1797586453.8276, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 77, "beat": 3224800, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586454.3301, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 78, "beat": 1354957, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586454.6767, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 78, "beat": 3619859, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797586454.6771, "event": "cycle", "slot": 1, "round": 10, "seconds": 2.5497}
+{"at": 1797586454.6772, "event": "complete", "cycles": 10}
