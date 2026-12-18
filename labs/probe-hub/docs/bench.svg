@@ -1,0 +1,281 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1800 1340" width="1800" height="1340" role="img" aria-labelledby="title description" id="bench">
+<title id="title">miniMIDI development bench · planned signal connections</title>
+<desc id="description">The PC hosts the probe and A. The probe has a dedicated SWD and UART pair for each YD. A hosts B through its PIO USB port and the black hub. C hosts the red hub with a USB headset sound card and a separate miniMIDI Zero. All three YDs share control and audio. A owns microphone 1, amplifier 1 with speaker 1, and microSD. B owns microphone 2, the display and the LED strip. C owns amplifier 2 and speaker 2.</desc>
+<defs>
+<style>
+#bench text {font-family:"DejaVu Sans",sans-serif; fill:#152f40; font-weight:400; font-size:22px}
+#bench .title {font-size:41px; font-weight:700; letter-spacing:-1.3px}
+#bench .head {font-size:29px; font-weight:700; letter-spacing:-.7px}
+#bench .name {font-size:25px; font-weight:700; letter-spacing:-.55px}
+#bench .mid {font-size:22px; font-weight:700}
+#bench .small {font-size:20px;fill:#3f596b}
+#bench .label {font-family:"DejaVu Sans Mono",monospace;font-size:18px;font-weight:700;letter-spacing:1.2px}
+#bench .wiretag {font-size:19px;font-weight:700}
+#bench .muted {fill:#506574}
+#bench .center {text-anchor:middle}
+#bench .end {text-anchor:end}
+#bench .white {fill:#fff}
+#bench .dbg {fill:#225b9b}
+#bench .aud {fill:#8c4c13}
+#bench .ctrl {fill:#006f69}
+#bench .red {fill:#a73342}
+#bench .orange {fill:#ae480f}
+#bench .cable {fill:none; stroke-linejoin:round;stroke-linecap:round;stroke-width:5}
+#bench .debug {stroke:#356ba9;stroke-width:4;stroke-dasharray:10 8}
+#bench .panel {stroke:#8da1aa;stroke-width:1.8;fill:#fff}
+#bench .rail {stroke:#889ba4;stroke-width:2;fill:none}
+#bench .outline {fill:none;stroke:#626f76;stroke-width:1.6;stroke-dasharray:6 6}
+#bench .trace {fill:none;stroke:#526977;stroke-width:3;stroke-linejoin:round}
+#bench .local {stroke:#9c571b;stroke-width:3.3;stroke-linejoin:round;fill:none}
+</style>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#e1e9ec" stroke-width="1"/></pattern>
+<g id="pc">
+<rect x="1" y="2" width="86" height="57" rx="5" fill="#162f40"/>
+<rect x="6" y="7" width="76" height="46" rx="1" fill="#dbeaf3"/>
+<path d="M14 30h9l5 -9 7 19 9 -26 8 25 6 -14 5 5h10" fill="none" stroke="#276097" stroke-linejoin="round" stroke-width="3"/>
+<path d="M44 59V69M24 70H64" stroke="#162f40" stroke-width="6" stroke-linecap="round"/>
+</g>
+<g id="pinrow"><path d="M0 0V94" stroke="#f4d492" stroke-width="5" stroke-dasharray="3.1 3"/></g>
+<g id="yd">
+<rect x="0" y="3" width="49" height="104" rx="4" fill="#16242c"/>
+<use xlink:href="#pinrow" x="4" y="9"/><use xlink:href="#pinrow" x="45" y="9"/>
+<rect x="14" width="21" height="18" rx="2" fill="#a2b2b9" stroke="#596c76"/>
+<rect x="17" y="2" width="15" height="4" rx="2" fill="#314452"/>
+<rect x="17" y="23" width="15" height="12" rx="1" fill="#050e14" stroke="#687b84"/>
+<path d="M12 23v12M36 21v8M10 65h9m8 0h9M10 97h29" stroke="#cfb684" stroke-width="3" stroke-dasharray="3 3"/>
+<rect x="13" y="39" width="23" height="22" rx="2" stroke="#677883" fill="#050e14"/>
+<circle cx="18" cy="44" r="1.5" fill="#e1e6e5"/>
+<rect x="8" y="75" width="9" height="15" rx="1" fill="#949fa4"/>
+<rect x="32" y="75" width="9" height="15" rx="1" fill="#949fa4"/>
+<rect x="19" y="78" width="11" height="11" rx="1" fill="#ffefbe"/>
+<path d="M15 103h20" stroke="#f4d492" stroke-width="4" stroke-dasharray="3 3"/>
+</g>
+<g id="zero">
+<rect y="6" width="57" height="68" rx="4" fill="#174c84" stroke="#18384a" stroke-width="2"/>
+<path d="M4 10V70H52V10" stroke="#f3d9a1" stroke-width="5" stroke-dasharray="4.3 4"/>
+<rect x="16" y="0" width="25" height="22" fill="#b9c9ce" stroke="#586b76" stroke-width="1.5" rx="2"/>
+<rect x="19" y="2" width="19" height="5" rx="2" fill="#34495b"/>
+<rect x="11" y="29" width="13" height="17" fill="#b3bfca" rx="1"/>
+<rect x="33" y="29" width="13" height="17" fill="#b3bfca" rx="1"/>
+<circle cx="17.5" cy="38" r="4.9" fill="#f3eddf"/>
+<circle cx="39.5" cy="38" r="4.9" fill="#f3eddf"/>
+<rect x="22" y="52" width="13" height="12" fill="#ffebb0" rx="1"/>
+</g>
+<g id="hubports" fill="#fcfcfb">
+<rect width="28" height="8" rx="1"/><rect x="40" width="28" height="8" rx="1"/><rect x="80" width="28" height="8" rx="1"/>
+</g>
+<g id="mic">
+<circle r="23" fill="#1c2a33" stroke="#bf9550" stroke-width="3"/>
+<circle r="6" fill="#f4f3e7"/><circle r="2.8" fill="#15242c"/>
+<path d="M-15 -8h5m-6 7h5m-4 7h5M10 -8h5m-4 7h5m-6 7h5" stroke="#efd8a4" stroke-width="2.6"/>
+</g>
+<g id="amp">
+<rect x="-28" y="-19" width="56" height="38" rx="4" fill="#4a3e62"/>
+<path d="M-23 -16v33" stroke="#f8dfaf" stroke-width="4" stroke-dasharray="3 3"/>
+<rect x="-15" y="-8" width="16" height="16" fill="#17212c"/>
+<rect x="12" y="-15" width="19" height="30" fill="#228677"/>
+<path d="M21 -11v7m0 8v7" stroke="#f1faf9" stroke-width="6"/>
+</g>
+<g id="speaker">
+<rect x="-23" y="-20" width="46" height="40" rx="5" fill="#1c303c"/>
+<circle r="17" stroke="#cdd4d8" stroke-width="1.5" fill="#516574"/><circle r="9" fill="#dce4e5"/>
+</g>
+<g id="sd">
+<rect x="-24" y="-19" width="48" height="38" rx="3" fill="#1f6695"/>
+<path d="M-31 -13h31v26h-31z" fill="#263e50"/><path d="M-14 -16H10V16H-14Z" fill="#a4bdce"/>
+<path d="M19 -16V15" stroke="#ffe0a2" stroke-width="4" stroke-dasharray="3 3"/>
+</g>
+<g id="oled">
+<rect x="-28" y="-18" width="56" height="38" fill="#234365" rx="3"/>
+<rect x="-23" y="-14" width="46" height="30" rx="2" fill="#0c2534"/>
+<path d="M-18 3h7v-7h6v10h6v-8h8v4h9" fill="none" stroke="#8ee4e9" stroke-width="2"/>
+<path d="M-12 -20H13" stroke="#d7a564" stroke-width="6" stroke-dasharray="4 3"/>
+</g>
+<g id="strip">
+<rect x="-32" y="-10" width="64" height="20" rx="3" fill="#233946"/>
+<path d="M-27 0h10" stroke="#e46d63" stroke-width="10"/><path d="M-12 0h10" stroke="#59c59b" stroke-width="10"/><path d="M3 0h10" stroke="#72acec" stroke-width="10"/><path d="M18 0h10" stroke="#ffd889" stroke-width="10"/>
+</g>
+<g id="headset">
+<path d="M-23 5v-9a23 23 0 0 1 46 0v9" fill="none" stroke="#435c6e" stroke-width="5"/>
+<rect x="-29" y="-5" width="13" height="26" rx="6" fill="#162f40"/>
+<rect x="16" y="-5" width="13" height="26" rx="6" fill="#162f40"/>
+<path d="M23 15Q23 29 4 29" fill="none" stroke="#546d7e" stroke-width="4"/><rect y="25" width="11" height="8" rx="4" fill="#152d3c"/>
+</g>
+</defs>
+<rect width="1800" height="1340" fill="#f8fbfc"/>
+<rect width="1800" height="1340" fill="url(#grid)"/>
+<g id="masthead">
+<text class="title" x="50" y="65">miniMIDI development bench</text>
+<text class="label muted end" x="1750" y="40">PLANNED SIGNAL PATHS</text>
+<text class="small end" x="1750" y="72">USB arrows point from host to device. Power wiring is omitted.</text>
+<path d="M50 95H1750" class="rail"/>
+</g>
+<g id="computer">
+<rect x="50" y="126" width="370" height="114" rx="14" class="panel"/>
+<use xlink:href="#pc" x="76" y="147"/>
+<text class="head" x="190" y="177">PC</text>
+<text class="small" x="190" y="209">USB host</text>
+</g>
+<g id="probe" data-layer="usb">
+<path d="M420 183H602" class="cable" stroke="#356ba9"/>
+<path d="M595 173L615 183 595 193Z" fill="#356ba9"/>
+<text x="517" y="164" class="wiretag dbg center">hosts probe</text>
+<text x="517" y="216" class="small center">white USB</text>
+<rect x="615" y="126" width="510" height="114" rx="14" fill="#eef5fc" stroke="#356ba9" stroke-width="2.5"/>
+<use xlink:href="#zero" x="642" y="146"/>
+<text class="head" x="720" y="174">RP2040-Zero probe</text>
+<text class="small" x="720" y="209">Selectable SWD · three UARTs</text>
+</g>
+<g id="harness" data-layer="debug">
+<path d="M667 240V256Q667 276 647 276H425Q405 276 405 296V354M870 240V354M1073 240V256Q1073 276 1093 276H1460Q1480 276 1480 296V354" class="cable debug"/>
+<g fill="#356ba9">
+<circle cx="405" cy="354" r="7"/><circle cx="870" cy="354" r="7"/><circle cx="1480" cy="354" r="7"/>
+</g>
+<text class="wiretag dbg" x="425" y="324">SWD + UART</text>
+<text class="wiretag dbg" x="890" y="324">SWD + UART</text>
+<text class="wiretag dbg" x="1500" y="324">SWD + UART</text>
+</g>
+<g id="locator">
+<rect x="1218" y="126" width="532" height="114" rx="12" class="outline"/>
+<text class="label" x="1240" y="161">PHOTO 1</text>
+<text class="small" x="1240" y="194">Board positions</text>
+<path d="M1416 137V228M1572 137V228M1432 182H1734" stroke="#a5b7c0" stroke-width="1.7"/>
+<text class="wiretag dbg" x="1440" y="166">Probe</text>
+<text class="wiretag orange" x="1440" y="215">A · Main</text>
+<text class="wiretag" x="1590" y="166">B · Black</text>
+<text class="wiretag red" x="1590" y="215">C · Red</text>
+</g>
+<g id="main-native" data-layer="usb">
+<path d="M124 240V344" class="cable" stroke="#cf5c19"/>
+<path d="M114 336L124 356 134 336Z" fill="#cf5c19"/>
+<text class="wiretag orange" x="145" y="291">hosts A</text>
+<text class="small" x="145" y="320">orange USB</text>
+</g>
+<g id="boards">
+<g id="board-a">
+<rect class="panel" x="50" y="356" width="510" height="132" rx="14"/>
+<use xlink:href="#yd" x="74" y="367"/>
+<text class="label muted" x="148" y="391">YD-RP2040</text>
+<text class="head" x="148" y="430">Main board</text>
+<text class="small" x="148" y="464">USB device to PC · PIO USB host</text>
+<circle cx="515" cy="396" r="25" fill="#b14e14"/><text class="head center white" x="515" y="406">A</text>
+</g>
+<g id="board-b">
+<rect class="panel" x="615" y="356" width="510" height="132" rx="14"/>
+<use xlink:href="#yd" x="639" y="367"/>
+<text class="label muted" x="713" y="391">YD-RP2040</text>
+<text class="head" x="713" y="430">Black hub device</text>
+<text class="small" x="713" y="464">Native USB device to A</text>
+<circle cx="1080" cy="396" r="25" fill="#233742"/><text class="head center white" x="1080" y="406">B</text>
+</g>
+<g id="board-c">
+<rect class="panel" x="1180" y="356" width="570" height="132" rx="14"/>
+<use xlink:href="#yd" x="1204" y="367"/>
+<text class="label muted" x="1278" y="391">YD-RP2040</text>
+<text class="head" x="1278" y="430">Red hub host</text>
+<text class="small" x="1278" y="464">Native USB host for the red hub</text>
+<circle cx="1705" cy="396" r="25" fill="#aa3142"/><text class="head center white" x="1705" y="406">C</text>
+</g>
+</g>
+<g id="black-branch" data-layer="usb">
+<path d="M124 488V598Q124 618 144 618H237M513 618H611M865 618H1003Q1023 618 1023 598V501" class="cable" stroke="#223540"/>
+<path d="M229 608L249 618 229 628ZM603 608L623 618 603 628ZM1013 508L1023 488 1033 508Z" fill="#223540"/>
+<text class="wiretag" x="144" y="541">hosts via PIO</text>
+<text class="wiretag center" x="568" y="601">USB</text>
+<text class="wiretag end" x="1001" y="541">links B</text>
+<rect x="249" y="569" width="264" height="98" rx="11" fill="#fff" stroke="#517b75" stroke-width="2"/>
+<rect x="266" y="595" width="49" height="46" rx="3" fill="#118270"/>
+<rect x="261" y="602" width="33" height="32" rx="4" fill="#bed0cf" stroke="#2b4853" stroke-width="2"/>
+<path d="M307 600V635" stroke-width="6" stroke-dasharray="5 4" stroke="#ecd6b6"/>
+<text class="mid" x="334" y="612">USB-C</text><text class="small" x="334" y="640">breakout</text>
+<rect x="623" y="569" width="242" height="98" rx="11" fill="#202c34"/>
+<text class="mid center white" x="744" y="610">Black USB hub</text>
+<use xlink:href="#hubports" x="690" y="633"/>
+<text class="small" x="52" y="718">A hosts B through the green USB-C breakout and the black hub. A’s native USB port goes to the PC.</text>
+</g>
+<g id="red-branch" data-layer="usb">
+<path d="M1247 488V555M1353 617H1378Q1394 617 1394 601V576Q1394 560 1410 560H1430M1378 617Q1394 617 1394 633V664Q1394 680 1410 680H1430" class="cable" stroke="#aa3142"/>
+<path d="M1237 548L1247 568 1257 548ZM1420 550L1440 560 1420 570ZM1420 670L1440 680 1420 690Z" fill="#aa3142"/>
+<text class="wiretag red" x="1265" y="532">hosts</text>
+<rect x="1137" y="568" width="216" height="98" rx="11" fill="#a72e3d"/>
+<text class="mid center white" x="1245" y="609">Red USB hub</text>
+<use xlink:href="#hubports" x="1191" y="632"/>
+<circle cx="1394" cy="617" r="5" fill="#aa3142"/>
+<rect class="panel" x="1440" y="511" width="310" height="98" rx="11"/>
+<use xlink:href="#headset" x="1490" y="558"/>
+<text class="mid" x="1539" y="552">USB sound card</text>
+<text class="small" x="1539" y="581">Headset audio</text>
+<rect class="panel" x="1440" y="631" width="310" height="98" rx="11"/>
+<use xlink:href="#zero" x="1460" y="642"/>
+<text class="mid" x="1539" y="672">RP2040-Zero</text>
+<text class="small" x="1539" y="701">miniMIDI device</text>
+</g>
+<path d="M50 759H1750" class="rail"/>
+<text class="head" x="50" y="806">Shared buses and local peripherals</text>
+<text class="small end" x="1750" y="804">A, B and C below refer to the same three boards above.</text>
+<g id="buses" data-layer="buses">
+<text class="mid ctrl" x="53" y="865">I²C</text>
+<text class="small" x="198" y="865">A controls B and C</text>
+<text class="mid aud" x="53" y="920">TDM / I²S</text>
+<text class="small" x="198" y="920">Shared audio</text>
+<path d="M416 857H1670 M448 857V959 M1013 857V959 M1608 857V959" stroke="#007670" class="cable"/>
+<g fill="#007670"><circle cx="448" cy="857" r="9"/><circle cx="1013" cy="857" r="9"/><circle cx="1608" cy="857" r="9"/></g>
+<path d="M416 912H1670" fill="none" stroke="#f8fbfc" stroke-width="16"/>
+<path d="M416 908H1670 M416 916H1670 M493 912V959 M1058 912V959 M1653 912V959" fill="none" stroke="#9c571b" stroke-width="3.6"/>
+<g fill="#9c571b"><rect x="484" y="903" width="18" height="18"/><rect x="1049" y="903" width="18" height="18"/><rect x="1644" y="903" width="18" height="18"/></g>
+</g>
+<g id="repeat">
+<g stroke="#c3d0d5" stroke-width="1.5" fill="#eaf1f3">
+<rect x="50" y="955" width="510" height="66" rx="8"/><rect x="615" y="955" width="510" height="66" rx="8"/><rect x="1180" y="955" width="570" height="66" rx="8"/>
+</g>
+<g fill="#007670"><circle cx="448" cy="955" r="6"/><circle cx="1013" cy="955" r="6"/><circle cx="1608" cy="955" r="6"/></g>
+<g fill="#9c571b"><rect x="487" y="949" width="12" height="12"/><rect x="1052" y="949" width="12" height="12"/><rect x="1647" y="949" width="12" height="12"/></g>
+<circle cx="84" cy="989" r="23" fill="#b14e14"/><text class="name white center" x="84" y="998">A</text>
+<text class="name" x="125" y="998">Main board</text>
+<circle cx="649" cy="989" r="23" fill="#233742"/><text class="name white center" x="649" y="998">B</text>
+<text class="name" x="690" y="998">Black hub device</text>
+<circle cx="1214" cy="989" r="23" fill="#aa3142"/><text class="name white center" x="1214" y="998">C</text>
+<text class="name" x="1255" y="998">Red hub host</text>
+</g>
+<g id="local-a" data-layer="local">
+<path class="trace" d="M84 1012V1226H211"/>
+<path class="local" d="M219 1063H97 M84 1145H209"/>
+<path d="M100 1055L84 1063 100 1071ZM205 1137L221 1145 205 1153Z" fill="#9c571b"/>
+<path d="M100 1218L84 1226 100 1234ZM205 1218L221 1226 205 1234Z" fill="#526977"/>
+<text class="wiretag aud center" x="150" y="1051">I²S in</text>
+<text class="wiretag aud center" x="150" y="1133">I²S out</text>
+<text class="wiretag center muted" x="150" y="1214">SPI</text>
+<use xlink:href="#mic" x="258" y="1063"/><text class="mid" x="306" y="1071">Microphone 1</text>
+<use xlink:href="#amp" x="258" y="1145"/><text class="mid" x="306" y="1153">Amp 1</text>
+<path class="trace" d="M392 1145H435"/><path d="M431 1137L447 1145 431 1153Z" fill="#526977"/>
+<use xlink:href="#speaker" x="484" y="1145"/><text class="small center" x="485" y="1196">Speaker 1</text>
+<use xlink:href="#sd" x="258" y="1226"/><text class="mid" x="306" y="1234">microSD reader</text>
+</g>
+<g id="local-b" data-layer="local">
+<path class="trace" d="M649 1012V1226H776 M649 1145H776"/>
+<path class="local" d="M784 1063H662"/>
+<path d="M665 1055L649 1063 665 1071Z" fill="#9c571b"/>
+<path d="M770 1137L786 1145 770 1153ZM770 1218L786 1226 770 1234Z" fill="#526977"/>
+<text class="wiretag aud center" x="715" y="1051">I²S in</text>
+<text class="wiretag center muted" x="715" y="1133">drives</text>
+<text class="wiretag center muted" x="715" y="1214">drives</text>
+<use xlink:href="#mic" x="823" y="1063"/><text class="mid" x="871" y="1071">Microphone 2</text>
+<use xlink:href="#oled" x="823" y="1145"/><text class="mid" x="871" y="1153">OLED display</text>
+<use xlink:href="#strip" x="823" y="1226"/><text class="mid" x="871" y="1234">Addressable RGB strip</text>
+</g>
+<g id="local-c" data-layer="local">
+<path class="trace" d="M1214 1012V1063"/>
+<path class="local" d="M1214 1063H1341"/>
+<path d="M1335 1055L1351 1063 1335 1071Z" fill="#9c571b"/>
+<text class="wiretag aud center" x="1280" y="1051">I²S out</text>
+<use xlink:href="#amp" x="1388" y="1063"/><text class="mid" x="1436" y="1071">Amp 2</text>
+<path class="trace" d="M1522 1063H1565"/><path d="M1561 1055L1577 1063 1561 1071Z" fill="#526977"/>
+<use xlink:href="#speaker" x="1614" y="1063"/><text class="small center" x="1615" y="1114">Speaker 2</text>
+<text class="label muted" x="1214" y="1164">AUDIO ROUTING</text>
+<text class="small" x="1214" y="1201">C drives speaker 2 through its local amplifier.</text>
+<text class="small" x="1214" y="1232">The headset uses the red hub’s USB sound card.</text>
+</g>
+<path d="M50 1275H1750" class="rail"/>
+<text class="small" x="50" y="1315">Peripheral pins, the audio clock source and TDM slots are still open. Probe wiring is documented separately.</text>
+<text class="label muted end" x="1750" y="1315">miniMIDI  /  BENCH MAP</text>
+</svg>

@@ -2,11 +2,23 @@
 
 Use the [Zero hub build](../artifacts/zero/probe-hub-zero-hub.uf2) with SWD reset. Its [pin table](../src/pins.h) is checked against the compiled ELF by [check_usb.py](../tests/check_usb.py). On the running hub, `host/probe pins 1`, `pins 2` and `pins 3` report the actual assignments. Verify the profile with `host/probe version`. The two stock-board demos have no electrical debug functions.
 
-**Five connections per target** carry ground, SWD and UART. The [commissioned Zero](commissioning.md) reported the assignments below on firmware `1.0-hub-1a19c9020ddc` in the [pin readback](results/final.txt). The three-board setup uses separately powered YD-RP2040s. Only the Zero connects to the PC over USB. No RUN, BOOT or target USB connection is needed.
+**Five connections per target** carry ground, SWD and UART. The [commissioned Zero](commissioning.md) reported the assignments below on firmware `1.0-hub-1a19c9020ddc` in the [pin readback](results/final.txt). The probe connects to the PC by USB. Programming and UART tests need no target USB, RUN or BOOT connection.
+
+## Planned miniMIDI bench
+
+The [signal diagram](bench.svg) labels the YDs by role. Match each role to its numbered probe slot when the SWD and UART wires are installed. The board positions below use the view with the white probe cable at the upper left and the orange cable at the lower left.
+
+| YD role | USB connections | Local peripherals |
+|---|---|---|
+| A · Main, lower left | Native USB device to PC over orange cable. PIO USB host through the green USB-C breakout to the black hub. | Microphone 1, amplifier and speaker 1, SPI microSD reader |
+| B · Upper right | Native USB device on the black hub, hosted by A | Microphone 2, OLED, addressable RGB strip |
+| C · Lower right | Native USB host for the red hub, its headset sound card and the second RP2040-Zero running miniMIDI | Amplifier and speaker 2 |
+
+A controls B and C over I²C. All three share a TDM audio link. Each microphone and speaker amplifier uses a local I²S connection to its assigned YD. The peripheral pins, audio clock source, data lines and TDM slots remain open. The Zero on the white cable is the probe for all three YDs.
 
 ## Direct wires
 
-Power down before wiring. Label the boards 1, 2 and 3. Use one column per board. All GP numbers in the three numbered columns are **GPIO labels on the Zero**. Only ground is shared. Keep the four signal wires for each slot together, short and separate from the other slots.
+Power down before wiring. Label the boards by probe slot 1, 2 and 3. Use one column per board. All GP numbers in the three numbered columns are **GPIO labels on the Zero**. Only ground is shared between probe connections. Keep the four signal wires for each slot together, short and separate from the other slots.
 
 | Same connection on each YD-RP2040 | Zero for board 1 | Zero for board 2 | Zero for board 3 |
 |---|---|---|---|
@@ -24,7 +36,7 @@ On the full-size [VCC-GND Studio YD-RP2040 pinout](https://github.com/initdc/YD-
 
 ```text
                YD-RP2040, front
-                USB-C unused
+                USB-C at top
  GP0 TX  (1) ● ┌───────────────┐ ● (40) Vout   leave open
  GP1 RX  (2) ● │               │ ● (39) Vin    external supply
  GND     (3) ● │               │ ● (38) GND    supply return
@@ -40,6 +52,8 @@ On the full-size [VCC-GND Studio YD-RP2040 pinout](https://github.com/initdc/YD-
 Cross the UART pair. The Zero's TX goes to YD GP1 (RX), and YD GP0 (TX) goes to the Zero's RX. The [target fixture](../src/target.cpp) uses UART0 at **115200 baud, 8N1**, without hardware flow control. Each board will be identified and flashed over its own SWD pair before the [UART tests](verification.md#repeatable-physical-tests).
 
 ### Power and commissioning
+
+The header supply example in step 2 covers the original setup with all three YD USB ports unplugged. The signal diagram omits power wiring. The photos do not establish which connections supply USB power on the two hubs or how the target supplies interact with USB.
 
 1. Connect the Zero ground, all three target grounds and their supply returns together. A common ground rail works. Use 3.3 V logic. Leave the Zero's 5 V and 3V3 pins disconnected from the targets. Leave the YD debug 3V3 pad open.
 2. If supplying power through the headers on the [YD-RP2040 V1.1 schematic](https://iot-kmutnb.github.io/blogs/rpi-rp2040/images/yd_2040_v1.1_schematic.pdf), use regulated +5 V to **Vin** (pin 39) and return to **GND** (pin 38) on each board. Leave Vout (pin 40) open. Check the revision and the printed power labels first. If they differ, follow that board's power specification. Never apply 5 V to a GPIO, SWD or 3V3 pad.

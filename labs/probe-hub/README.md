@@ -12,6 +12,8 @@ The assigned Zero now runs `1.0-hub-1a19c9020ddc`. Its first installation is com
 
 **Wiring three YD-RP2040 boards** takes [five connections per target](docs/wiring.md). Use SWD for programming and reset, crossed UART pairs for tests, separate target power and common ground. Leave RUN disconnected. UART pairs start released.
 
+The [miniMIDI bench diagram](docs/bench.svg) shows the planned USB, debug, control and audio connections. The main YD connects to the PC and hosts the black hub via PIO USB. A second YD plugs into that hub. The third hosts the red hub.
+
 ## Operate the hub
 
 Run commands from `labs/probe-hub` in this checkout. Use an exclusively assigned Zero. See [installation and recovery](docs/operations.md) for the first flash, restoring a build and host dependencies.
