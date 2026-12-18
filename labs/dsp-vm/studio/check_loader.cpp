@@ -1,4 +1,6 @@
 // Feed the browser's exact uploaded bytes into the integrator's real loader.
+#define MM_STUDIO 1
+#include "transfer.hpp"
 #include "fx.hpp"
 #include "loader.hpp"
 #include <cassert>
@@ -23,7 +25,14 @@ int main() {
         for(int j=0;j<counts[i];j++) {
             std::string stem=std::to_string(i)+"-"+std::to_string(j);
             auto packet=read(stem+".dvm");
-            auto bytes=reinterpret_cast<const uint8_t*>(packet.data());
+            band::Transfer transfer;
+            assert(transfer.begin(slot,packet.size()));
+            std::ifstream chunks(stem+".chunks");
+            std::string chunk;
+            while(std::getline(chunks,chunk)) assert(transfer.append(chunk.c_str()));
+            assert(transfer.size==transfer.expected);
+            auto bytes=transfer.bytes;
+            assert(!std::memcmp(bytes,packet.data(),packet.size()));
             auto source=dsp::assemble(read(stem+".dsp"));
             assert(source);
             auto binary=dsp::save(source.program);

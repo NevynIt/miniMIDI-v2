@@ -16,7 +16,16 @@ if "![1, 2, 3].includes(slot)" in js:
     print("Pre-Studio shell fixture with fourth upload slot enabled")
     js=js.replace("![1, 2, 3].includes(slot)","![1, 2, 3, 4].includes(slot)")
 page=(shell/"stage.html").read_text().replace("/*CONTROL*/",js)
-fragment=(here/"page.html").read_text()
+# Observe project callbacks without changing anything inside the fragment.
+instrument_register = """<script>
+window.draftsProbe={}
+const registerDrafts = Ensemble.register
+Ensemble.register=(name,save,restore)=>{
+  draftsProbe[name]={save,restore}
+  if(registerDrafts)registerDrafts.call(Ensemble,name,save,restore)
+}
+</script>"""
+fragment=instrument_register+(here/"page.html").read_text()
 page=page.replace("<!--EDITORS-->",'<div class="view" id="synth">'+fragment+'</div>')
 (out/"test.html").write_text(page.replace("PAGE_DEFAULT","synth"))
 shutil.copyfile(usb/"build/ensemble/BUILD.JS",out/"BUILD.JS")
@@ -27,7 +36,7 @@ window.board={rack:[0,2,3],duet:[0,0,0,0,0,0],knobs:[0x732007,0x732008],images:[
   routes:[1,2,4,4,4,4,2,1,2,1,10],audio:[1,2,11,3,3,8,3],buses:[2,70,0,0],peaks:Array(9).fill(3000),
   show:[0,0,0,0,0],strips:Array(7).fill(16484),master:100,fx:[2,70,1]}
 const s=window.board
-let receiver,slot,size,bytes
+let receiver,slot,size,bytes,chunks
 const port={open:async()=>{},setSignals:async()=>{},close:async()=>{},
   readable:new ReadableStream({start(c){receiver=c}}),
   writable:new WritableStream({write(chunk){
@@ -44,15 +53,16 @@ const port={open:async()=>{},setSignals:async()=>{},close:async()=>{},
     if(cmd==='audio')s.audio[x]=+y
     if(cmd==='bus')s.buses.splice(2*x,2,+y,+z)
     if(cmd==='param')s.fxKnobs[[74,71,7].indexOf(+x)]=+y
-    if(cmd==='upload'){slot=+x;size=+y;bytes=[]}
+    if(cmd==='upload'){slot=+x;size=+y;bytes=[];chunks=[]}
     if(cmd==='chunk'){
+      chunks.push(line.slice('chunk '.length))
       if(bytes.length!==+x)reply='ERR'
       bytes.push(...y.match(/../g).map(t=>parseInt(t,16)))
     }
     if(cmd==='install'){
       if(bytes.length!==size||window.rejectNext)reply='ERR'
       else{
-        window.last={slot,bytes}
+        window.last={slot,bytes,chunks}
         s.images[slot-1]=new DataView(Uint8Array.from(bytes).buffer).getUint32(bytes.length-4,true)
       }
     }
@@ -104,6 +114,7 @@ with sync_playwright() as pw:
             stem=out/f"{i}-{j}"
             stem.with_suffix(".dsp").write_text(text)
             stem.with_suffix(".dvm").write_bytes(bytes(info["bytes"]))
+            stem.with_suffix(".chunks").write_text("\n".join(info["chunks"])+"\n")
             print(stem.name,len(info["bytes"]),bytes(info["bytes"])[-4:][::-1].hex(),flush=True)
             assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
         if i==3:
@@ -127,6 +138,13 @@ with sync_playwright() as pw:
     loc("#svKnobs input").first.press("Home")
     p.keyboard.press('d')
     p.wait_for_function("sent.includes('key 1 64 0')")
+    p.evaluate("window.project=JSON.parse(JSON.stringify(draftsProbe.synth.save()))")
+    assert p.evaluate("project.drafts[0].choice===2 && project.drafts[4].choice===2")
+    saved=loc("#svCode").input_value()
+    p.fill("#svCode","; draft about to be restored")
+    p.evaluate("draftsProbe.synth.restore(project)")
+    assert loc("#svCode").input_value()==saved
+    expect(loc("#svUpload")).to_be_disabled()
     p.fill("#svCode","sample:\n  bad_op\n")
     p.click("#svBuild")
     expect(loc("#svMessage.bad")).to_be_visible()
