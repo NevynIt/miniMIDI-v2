@@ -1,0 +1,27 @@
+{"at": 1797588019.2341, "event": "flash", "result": "verified slot=1 uid=5044187858B16B0C bytes=53248", "sha256": "6c0b9654e4d3463cc7bbb897eb02f67dc572bb6cfc5e7eceb87444ef8823c3ca"}
+{"at": 1797588019.6075, "event": "boot", "boot": 112, "virtual_endpoints": 14, "usb_controller": 0, "exit_marker": "0x0"}
+{"at": 1797588019.9217, "event": "build", "uid": "5044187858B16B0C", "reply": "OK VERSION version=1.0 git=1a19c9020ddc build=1.0-onboard-hub-1a19c9020ddc"}
+{"at": 1797588020.9576, "event": "gdb", "pc": ["0x20001e14", "0x20001e16"], "reply": "OK STATUS slot=0 active=0 epoch=3 queued=0 pending=0"}
+{"at": 1797588024.8515, "event": "pins", "slot": 1, "oe": "0000000c", "pulls": "00000008", "held": [0, 1, 2, 3], "released": "00000000", "empty_reset_us": 523}
+{"at": 1797588028.4224, "event": "pins", "slot": 2, "oe": "000000c0", "pulls": "00000080", "held": [0, 1, 2, 3], "released": "00000000", "empty_reset_us": 523}
+{"at": 1797588032.0065, "event": "pins", "slot": 3, "oe": "00000c00", "pulls": "00000800", "held": [0, 1, 2, 3], "released": "00000000", "empty_reset_us": 518}
+{"at": 1797588034.0331, "event": "discard", "from_slot": 1, "to_slot": 2, "queued": 5, "dispatched": 0}
+{"at": 1797588036.2461, "event": "discard", "from_slot": 2, "to_slot": 3, "queued": 5, "dispatched": 0}
+{"at": 1797588038.4392, "event": "discard", "from_slot": 3, "to_slot": 1, "queued": 5, "dispatched": 0}
+{"at": 1797588040.8657, "event": "orphan", "status": {"slot": "0", "active": "0", "epoch": "28", "queued": "0", "pending": "0"}, "mounts": "3"}
+{"at": 1797588042.7487, "event": "stopped_pio", "timeout_us": 18025, "recovered_slot": 2, "boot": 112}
+{"at": 1797588043.8014, "event": "unread_ack", "boot": 112, "still_live": true}
+{"at": 1797588044.6646, "event": "blocked_by_pulls", "boot": 112, "diag": {"commands": "77", "rejects": "17", "packets": "54", "stale": "16", "forced": "5", "faults": "6", "events": "70", "usb": "1", "mounts": "3", "reset": "watchdog", "oe": "00000000", "pulls": "00002200", "pio0": "0", "pio1": "0", "dma": "0", "stack_free": "3076", "loop_us": "25006"}}
+{"at": 1797588045.8742, "event": "boot", "boot": 113, "virtual_endpoints": 14, "usb_controller": 0, "exit_marker": "0xb007acac"}
+{"at": 1797588046.0315, "event": "rom_intercept", "after_ack": true, "boot": 113}
+{"at": 1797588046.7644, "event": "boot", "boot": 114, "virtual_endpoints": 14, "usb_controller": 0, "exit_marker": "0x0"}
+{"at": 1797588046.9209, "event": "reboot", "boot": 114}
+{"at": 1797588049.373, "event": "boot", "boot": 115, "virtual_endpoints": 14, "usb_controller": 0, "exit_marker": "0x0"}
+{"at": 1797588049.6847, "event": "watchdog", "boot": 115, "host_seconds": 2.457}
+{"at": 1797588050.3012, "event": "coding", "slot": 1, "rates": [57600, 115200]}
+{"at": 1797588050.9248, "event": "coding", "slot": 2, "rates": [57600, 115200]}
+{"at": 1797588051.538, "event": "coding", "slot": 3, "rates": [57600, 115200]}
+{"at": 1797588052.1527, "event": "load_plan", "duration_ms": 60000, "drain_ms": 150, "stall_ms": 0, "baud": 115200, "bytes_per_s": 10880, "ports": 3, "control_budget_us": 50000}
+{"at": 1797588053.9992, "event": "load_start", "diag": {"commands": "17", "rejects": "1", "packets": "0", "stale": "0", "forced": "0", "faults": "0", "events": "7", "usb": "1", "mounts": "1", "reset": "watchdog", "oe": "00001110", "pulls": "00002220", "pio0": "0", "pio1": "3", "dma": "0", "stack_free": "3076", "loop_us": "372"}, "ports": [{"slot": "1", "enabled": "1", "baud": "115207", "rx": "0", "tx": "0", "overflow": "0", "errors": "0"}, {"slot": "2", "enabled": "1", "baud": "115207", "rx": "0", "tx": "0", "overflow": "0", "errors": "0"}, {"slot": "3", "enabled": "1", "baud": "115200", "rx": "0", "tx": "0", "overflow": "0", "errors": "1"}]}
+{"at": 1797588115.0663, "event": "load_result", "sent": [652800, 652800, 652800], "received": [652800, 652800, 652800], "positional_mismatch": [0, 0, 0], "crc32": ["a9078cf3", "6ee145ef", "fdbb188a"], "first_bad": [0, 0, 0], "samples": 4200, "p99_us": 679, "max_us": 682, "timeouts": 0, "cycles": 600, "resets": 600, "duration_us": 60150001, "max_gap_us": 682, "diag": {"commands": "4221", "rejects": "1201", "packets": "1200", "stale": "600", "forced": "600", "faults": "600", "events": "3007", "usb": "1", "mounts": "1", "reset": "watchdog", "oe": "00001110", "pulls": "00002220", "pio0": "0", "pio1": "3", "dma": "0", "stack_free": "3076", "loop_us": "681"}, "ports": [{"slot": "1", "enabled": "1", "baud": "115207", "rx": "652800", "tx": "652800", "overflow": "0", "errors": "0"}, {"slot": "2", "enabled": "1", "baud": "115207", "rx": "652800", "tx": "652800", "overflow": "0", "errors": "0"}, {"slot": "3", "enabled": "1", "baud": "115200", "rx": "652800", "tx": "652800", "overflow": "0", "errors": "1"}]}
+{"at": 1797588115.9963, "event": "complete", "diag": {"commands": "4226", "rejects": "1201", "packets": "1200", "stale": "600", "forced": "600", "faults": "600", "events": "3010", "usb": "1", "mounts": "1", "reset": "watchdog", "oe": "00000000", "pulls": "00000000", "pio0": "0", "pio1": "0", "dma": "0", "stack_free": "3076", "loop_us": "681"}}

@@ -8,7 +8,7 @@ On a spare non-W board, hold BOOTSEL while connecting USB, release it and copy t
 
 ## Bench status
 
-The assigned Zero is still running stock debugprobe. Target 1 passed repeated SWD programming, full fixture readback, GDB and watchdog checks through that probe. The new hub image awaits the [one-time BOOTSEL handoff](docs/operations.md#first-installation). Hub USB enumeration, updates, physical slot switching and UART stress remain to be measured. See [measurements and remaining tests](docs/verification.md).
+The assigned Zero is still running stock debugprobe. Target 1 passed repeated SWD programming, full fixture readback, GDB and watchdog checks through that probe. Target 1 now runs a [test build of the hub](docs/onboard.md) with its physical USB controller disabled. It exercises the real PIO, UARTs and watchdog through a virtual USB host. The Zero awaits the [one-time BOOTSEL handoff](docs/operations.md#first-installation). Physical USB enumeration and updates, switching between wired targets and end-to-end UART stress remain to be measured. See [measurements and remaining tests](docs/verification.md).
 
 **Before connecting more Picos**, use the [build-matched wiring diagram](docs/wiring.md). Keep the Target 1 debug header, separate supplies and common ground. Leave RUN disconnected. UART pairs start released.
 

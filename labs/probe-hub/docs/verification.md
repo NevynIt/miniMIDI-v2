@@ -1,15 +1,16 @@
 # Verification, risks and technical debt
 
-Results for the Zero firmware source revision `c2efc8007872` and its RP2040 fixture. Hardware runs used only the USB cable to the assigned Waveshare Zero, with the original **stock** firmware on that probe. The user authorized overwriting the Pico. The fixture is left running on Target 1. No other board was programmed.
+Results for Zero firmware source revision `1a19c9020ddc` and RP2040 target fixture `c2efc8007872`. Hardware runs used only the USB cable to the assigned Waveshare Zero, with the original **stock** firmware on that probe. The user authorized overwriting the Pico. After the fixture tests, Target 1 was repurposed as a [bare Pico running the hub code](onboard.md). No other board was programmed.
 
 | Evidence | Completed | Open |
 |---|---|---|
 | Offline | Pinned reference build, six Zero builds, native command and failure tests, host updater tests, ring load, compiled pin and USB checks, browser and stock-demo builds | Electrical timing and actual USB service cannot be inferred. |
 | Target 1 through stock debugprobe | Commissioning, repeated flash and readback, watchdog resets, GDB, killed OpenOCD, competing clients and reconnection | The stock probe has no slot selector, new control CDC or hub updater. |
-| Target 1 through hub firmware | None yet | Physical BOOTSEL, installation, enumeration, latency, pin status, hub debug/forced release, empty slots, reset and update/rollback. |
-| UARTs and Targets 2 and 3 | No physical tests | UART wiring is unconfirmed. Slots 2 and 3 are unwired. Use the [guide](wiring.md) before adding them. |
+| Hub code on a bare Target 1 | GDB, real PIO pin control, UART loopbacks, queue isolation and restart tests with a virtual USB controller | Physical USB and downstream devices were absent. See [measurements](onboard.md). |
+| Target 1 through hub firmware on the Zero | None yet | Physical BOOTSEL, installation, enumeration, latency, pin status, hub debug/forced release, empty slots, reset and update/rollback. |
+| External UART wires and Targets 2 and 3 | No physical tests | UART wiring is unconfirmed. Slots 2 and 3 are unwired. Use the [guide](wiring.md) before adding them. |
 
-## Physical Target 1 through the installed firmware
+## Physical Target 1 through stock debugprobe
 
 The probe appeared at Linux `3-2`, `2e8a:000c` with serial `5044466888A8CC1C`. OpenOCD saw CMSIS-DAP v2, version 2.0.0, six buffers and both Cortex-M0+ cores. SWD reported DPIDR `0x0bc12477` and DLPIDRs `0x00000001` and `0x10000001`. The Pico's flash UID was `5044187858B16B0C`. These are three different forms of identification.
 
@@ -17,7 +18,7 @@ The probe appeared at Linux `3-2`, `2e8a:000c` with serial `5044466888A8CC1C`. O
 - [Reset recipe](results/registers.jsonl) — Ten additional repetitions at requested 1 MHz with a 1 s DAP transaction bound and 150 ms settling. The stock probe replayed the dormant activation, TARGETSEL, DP/AP operations and watchdog writes used by the hub. All ten changed the boot marker with identical flash. DAP transaction groups took 11.497–20.631 ms including host USB round trips. The 4.049 s run includes SWD sampling. This is independent evidence for the register sequence only.
 - [Reset comparison and contention](results/compare.jsonl) — Five alternating trials per method, identical fixture and 200 ms settling. Both methods returned both cores to `running`, changed the boot marker and advanced the heartbeat every time. OpenOCD invocation times excluding settling were 248.103–261.325 ms for SYSRESETREQ and 132.777–137.772 ms for the watchdog. The watchdog covers the reset domains used by the SDK and was quicker here. All five competing CLI attempts returned busy while a quiet server owned the probe. After the server was killed, the next sample succeeded.
 - A comparison during development found 20 bytes of final-page padding that differed between ELF and UF2. The CLI now matches the SDK's zero padding through the last page, then pads the erased sector with `0xff`. The release fixture run above was repeated after this correction. The test suite compares the two formats when the fixture ELF is available.
-- One RX byte appeared at startup in the fixture samples. A floating input or startup transition can produce activity. There were no verified UART frames. This does not establish a serial connection. Physical UART loss, overflow, corruption and hub control p99 are **unmeasured**.
+- One RX byte appeared at startup in the fixture samples. A floating input or startup transition can produce activity. There were no verified UART frames. This does not establish a serial connection. External UART loss, overflow, corruption and end-to-end USB control p99 are **unmeasured**. The later on-board loopback measurements are separate.
 
 ## Offline evidence
 

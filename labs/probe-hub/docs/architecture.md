@@ -46,6 +46,8 @@ The original board gate, static SWD GPIO assumptions, single-UART task and UART 
 
 The packet parser bounds input and worst-case reply lengths before running the first subcommand. It accepts SWD, transfer configuration, block and single transfers, write-abort, status, info, SWJ and SWD sequences, pins, clocks and bounded delays. It rejects lifecycle changes in groups and JTAG. Requested clocks are 10 kHz to 24 MHz with a rounded PIO divider. A slow transfer can reach the 18 ms packet limit. Prefer 1–3 MHz. Delay is limited to 1 ms and SWJ pin wait to 10 ms. An abort command can be acknowledged at a packet boundary. In-flight synchronous work relies on deadline and link interruption checks. Vendor-specific, SWO and JTAG commands are unsupported.
 
+A manual DAP SWJ_Pins write parks SM0 after draining its FIFO. Its waiting PULL instruction would otherwise drive SWCLK low again. The requested levels persist across read-only pin queries. The next transfer restarts the machine. Release restores the input state even when SM0 was parked. This behavior was [checked over SWD on a bare Pico](onboard.md).
+
 Default `RESET N` activates multidrop SWD, selects RP2040 core 0, verifies DPIDR, requests debug power and configures the MEM-AP. It stops the watchdog, clears scratch 4, selects the SDK reset domains, loads a nominal 10 ms interval and enables the watchdog. A target with a stopped watchdog tick, inaccessible SWD or custom boot path may need other recovery. Regular DAP ResetTarget follows upstream's no-device-specific-reset response unless the RUN profile is used. It never silently asserts a missing RUN line. The separate CLI operation uses the whole-chip watchdog because a core-only reset may leave shared locks behind.
 
 ## Serial and scheduling
@@ -60,13 +62,13 @@ Measured from the [release ELF files](../artifacts/zero/) with `python3 tools/re
 
 | Profile | Flash | Static RAM | Reserved total RAM | Unreserved RAM |
 |---|---:|---:|---:|---:|
-| hub | 56,160 | 85,968 | 92,112 | 178,224 |
+| hub | 51,440 | 81,248 | 87,392 | 182,944 |
 | rescue | 35,716 | 53,028 | 59,172 | 211,164 |
-| diagnostic | 56,072 | 86,704 | 92,848 | 177,488 |
-| led | 56,440 | 86,244 | 92,388 | 177,948 |
-| pio1 | 56,208 | 86,016 | 92,160 | 178,176 |
-| run | 56,980 | 86,784 | 92,928 | 177,408 |
+| diagnostic | 51,352 | 81,984 | 88,128 | 182,208 |
+| led | 51,720 | 81,524 | 87,668 | 182,668 |
+| pio1 | 51,488 | 81,296 | 87,440 | 182,896 |
+| run | 52,080 | 81,888 | 88,032 | 182,304 |
 
-- The hub has 12,288 bytes of UART ring payload, 12,288 bytes of CDC FIFO payload and 576 bytes of tagged DAP slots. These are included above. There is no application allocation per request. The largest individual compiler stack estimates are 416 bytes for DAP dispatch and 328 for control. These omit caller chains and interrupt nesting. A 32-byte guard and `DIAG stack_free` support on-board validation. Actual stack headroom under load is unknown.
+- The hub has 12,288 bytes of UART ring payload, 12,288 bytes of CDC FIFO payload and 576 bytes of tagged DAP slots. These are included above. There is no application allocation per request. The largest individual compiler stack estimates are 416 bytes for DAP dispatch and 328 for control. These omit caller chains and interrupt nesting. A 32-byte guard and `DIAG stack_free` support on-board validation. The [bare Pico run](onboard.md) reported 3,076 bytes free in its default test image. Stack headroom on the Zero with physical USB remains unmeasured.
 - The [descriptor test](../tests/check_usb.py) reads the linked bytes. One vendor interface and four CDC associations make nine USB interfaces and five logical functions. Bulk OUT/IN pairs use endpoint numbers 1, 3, 5, 7 and 9. CDC notifications use IN 2, 4, 6 and 8. Budgeting 256 bytes for controller data and EP0, ten double-buffered 64-byte bulk endpoints and four rounded 64-byte interrupt endpoints gives 1,792 of 4,096 bytes USB DPRAM, separate from SRAM.
 - SWD uses PIO0 SM0 and 11 of 32 instructions. The optional LED adds SM1 and four instructions. PIO1 uses 14 of 32 instructions and two of four machines, or all four on `pio1`. No DMA channels are claimed. The LED profile adds 280 bytes flash and 276 bytes static RAM. Each 24-bit update occupies 30 µs of the dedicated machine at 800 kbit/s, up to 20 updates/s. No busy waits or LED observation are required. The [load comparison](verification.md) supports leaving it off by default for a headless bench.

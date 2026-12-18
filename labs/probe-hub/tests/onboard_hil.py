@@ -310,6 +310,28 @@ class Board:
         event("orphan", status=st, mounts=after["mounts"])
         self.idle(after)
 
+        # Stop just the hub's PIO0 SM0 via the stock probe on this bare Pico.
+        # A stopped FIFO must fail within the firmware deadline, release the
+        # pins and leave the control path alive without a watchdog restart.
+        self.ask("SELECT 1")
+        self.send(DAP, b"\x02\x01")
+        self.r.call("mww 0x50203000 1")  # RP2040 PIO0 CTRL, atomic clear alias
+        result = self.send(DAP, b"\x12\x08\xff", delay=45)
+        fault_us = self.last_us
+        check(result == b"\x12\xff" and 18000 <= fault_us < 50000, "PIO deadline")
+        report = self.diag()
+        self.idle(report)
+        check(int(report["faults"]) == int(after["faults"]) + 1, "Missing FIFO fault")
+        self.ask("DESELECT")
+        self.ask("SELECT 2")
+        self.send(DAP, b"\x02\x01")
+        check(self.send(DAP, b"\x12\x08\xff") == b"\x12\0", "PIO did not restart")
+        # Force release while the clock is deliberately held high.
+        check(self.send(DAP, b"\x10\x03\x03\xc8\0\0\0") == b"\x10\x83", "Held pins")
+        self.ask("RELEASE FORCE")
+        self.idle(self.diag())
+        event("stopped_pio", timeout_us=fault_us, recovered_slot=2, boot=self.boot)
+
     def recovery(self):
         faults = int(self.diag()["faults"])
         self.ask("BOOTSEL", "OK BOOTSEL", STARVE, 600)

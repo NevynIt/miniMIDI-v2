@@ -36,7 +36,7 @@ probe --serial "$SN" selftest
 probe --serial "$SN" pins 1
 ```
 
-The hub image should return `1.0-hub-c2efc8007872` for this release. The rescue version is `0.1-rescue-c2efc8007872`. The automatic updater only accepts Zero hub images with a single board/build marker, contiguous RP2040 UF2 pages in range and matching checksum. A checksum detects accidental mixups and damage. Use trusted sources for binaries and sidecars.
+The hub image should return `1.0-hub-1a19c9020ddc` for this release. The rescue version is `0.1-rescue-1a19c9020ddc`. The automatic updater only accepts Zero hub images with a single board/build marker, contiguous RP2040 UF2 pages in range and matching checksum. A checksum detects accidental mixups and damage. Use trusted sources for binaries and sidecars.
 
 ## Daily use
 
@@ -107,7 +107,7 @@ The build checks exact dependency revisions. In the Labs checkout use `PICO_SDK_
 | [Pico SDK 2.1.1](https://github.com/raspberrypi/pico-sdk/tree/2.1.1) | `bddd20f928ce76142793bef434d4f75f4af6e433` |
 | [TinyUSB](https://github.com/hathach/tinyusb) | `86ad6e56c1700e85f1c5678607a762cfe3aa2f47` |
 
-Use CMake, Ninja, GNU Arm Embedded 12.2.1, picotool 2.1.1, a native C++17 compiler and Emscripten 3.1.64. `tools/release.sh` uses the most recent commit touching the firmware or its build script as the release revision. A single `tools/build.sh` uses HEAD unless `HUB_REV` is set. Use a clean source revision for release binaries. Keep each known-good UF2 together with its checksum and corresponding source revision.
+Use CMake, Ninja, GNU Arm Embedded 12.2.1, picotool 2.1.1, a native C++17 compiler and Emscripten 3.1.64. `tools/release.sh` uses the most recent commit touching the firmware or its build script as the release revision. The release fixture has its own source revision so a probe-only change leaves the verified target image intact. A single `tools/build.sh` uses HEAD unless `HUB_REV` is set. Use a clean source revision for release binaries. Keep each known-good UF2 together with its checksum and corresponding source revision.
 
 ```sh
 tools/baseline.sh
