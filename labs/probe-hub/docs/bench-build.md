@@ -90,7 +90,7 @@ The shared **probe-hub-yd** image reads the jumpers and answers a UART query. It
 | 010, 015, 020 | Center GND to debug GND on A (white), B (black) and C (grey). Keep each return near its SWD pair. |
 | 036–038 | A, B and C GND p13 to R-a36, c36 and e36 respectively. Keep the return next to the TDM clock. |
 | 057 | Lower host breakout G to A GND p23. USB cables include ground. |
-| 066, 067, 072, 073 | Mic A GND to A p8, mic B GND to B p23. A grey jumper joins each mic’s L/R pad to its own GND. |
+| 066, 067, 072, 073 | Mic A GND to A p8, mic B GND to B p23. A black jumper joins each mic’s L/R pad to its own GND. |
 | 096, 102 | Reader GND to A p18, OLED GND to B p18. |
 | 078, 087, 106 | Strip black to center GND. Give each amp its own adapter return when fitted. Keep speaker terminals isolated. |
 | 108–110, 113 | Local p28 to the [low ID inputs](#one-image-three-hardware-roles) only after loading compatible firmware. |
@@ -176,7 +176,7 @@ The four consecutive data GPIOs on each YD let one PIO state machine sample all 
 
 **Three local I²S links.** A generates one pair of clocks for its microphone and amplifier. B generates another pair for its microphone, C another pair for its amplifier. Keep all three pairs separate from each other and from rows 35 and 37. The local format is Philips I²S at 48 kHz, two 32-bit slots, 3.072 MHz bit clock, MSB one clock after WS changes.
 
-**White carries the left/right clock.** It connects GP19 to WS on the mic and LRC on the amp. The mic’s separate L/R pad selects its channel. Use grey to tie that pad to its own GND. On A, share the orange and white clocks between the two modules and keep the two yellow data wires separate.
+**White carries the left/right clock.** It connects GP19 to WS on the mic and LRC on the amp. The mic’s separate L/R pad selects its channel. Both microphones have a black jumper from L/R to their own GND (067 and 073). On A, share the orange and white clocks between the two modules and keep the two yellow data wires separate.
 
 ### Round microphones
 
@@ -186,7 +186,7 @@ Use left mic A below the probe and right mic B below the black-cabled YD. Both u
 |---|---|---|
 | VDD | A 3V3 p36 | B 3V3 p36 |
 | GND | A GND p8 | B GND p23 |
-| L/R · grey | Mic A GND | Mic B GND |
+| L/R · black | Mic A GND | Mic B GND |
 | SCK · orange | A GP18 p24, also amp A BCLK | B GP18 p24 |
 | WS · white | A GP19 p25, also amp A LRC | B GP19 p25 |
 | SD · yellow | A GP21 p27 input | B GP21 p27 input |

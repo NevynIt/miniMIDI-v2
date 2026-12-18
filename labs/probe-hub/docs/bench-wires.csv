@@ -65,13 +65,13 @@ Step,Section,From,To,Part or instruction
 064,USB hosts,Red hub port 2,Second Zero USB-C,"miniMIDI USB device, separate from the probe. Connect after host power checks."
 065,Microphones,A 3V3 (p36) tap,Mic A VDD,3.3 V only
 066,Microphones,Mic A GND,A GND (p8),Local return on physical GND pin 8.
-067,Microphones,Mic A L/R,Mic A GND,Grey. Tie the L/R pad to this microphone’s own GND to select the left channel. White goes to WS.
+067,Microphones,Mic A L/R,Mic A GND,Black. The fitted jumper connects L/R to this mic’s GND to select the left channel. White goes to WS.
 068,Microphones,A GP18 (p24),Mic A SCK,Orange. Bit clock. A GP18 also feeds amp A BCLK.
 069,Microphones,A GP19 (p25),Mic A WS,White. Left/right clock (word select). A GP19 also feeds amp A LRC.
 070,Microphones,Mic A SD,A GP21 (p27),Yellow. Microphone data out to GP21. Keep GP21 as an input.
 071,Microphones,B 3V3 (p36) tap,Mic B VDD,3.3 V only
 072,Microphones,Mic B GND,B GND (p23),Local ground beside the I²S clock pins.
-073,Microphones,Mic B L/R,Mic B GND,Grey. Tie the L/R pad to this microphone’s own GND to select the left channel. White goes to WS.
+073,Microphones,Mic B L/R,Mic B GND,Black. The fitted jumper connects L/R to this mic’s GND to select the left channel. White goes to WS.
 074,Microphones,B GP18 (p24),Mic B SCK,Orange. Bit clock from B GP18.
 075,Microphones,B GP19 (p25),Mic B WS,White. Left/right clock (word select) from B GP19.
 076,Microphones,Mic B SD,B GP21 (p27),Yellow. Microphone data out to GP21. Keep GP21 as an input.
