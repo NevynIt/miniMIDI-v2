@@ -8,7 +8,7 @@ On a spare non-W board, hold BOOTSEL while connecting USB, release it and copy t
 
 ## Bench status
 
-The assigned Zero is still running stock debugprobe. Target 1 passed repeated SWD programming, full fixture readback, GDB and watchdog checks through that probe. Target 1 now runs a [test build of the hub](docs/onboard.md) with its physical USB controller disabled. It exercises the real PIO, UARTs and watchdog through a virtual USB host. The Zero awaits the [one-time BOOTSEL handoff](docs/operations.md#first-installation). Physical USB enumeration and updates, switching between wired targets and end-to-end UART stress remain to be measured. See [measurements and remaining tests](docs/verification.md).
+The assigned Zero now runs `1.0-hub-1a19c9020ddc`. Its first installation is complete. USB updates, rollback, all five functions, programming and debugging Target 1, SWD resets and interrupted-session recovery [passed on the bench](docs/commissioning.md). Target 1 runs the [SWD fixture](artifacts/probe-hub-target.uf2). External UART links and multiple populated slots are still untested. See [measurements and remaining tests](docs/verification.md).
 
 **Before connecting more Picos**, use the [build-matched wiring diagram](docs/wiring.md). Keep the Target 1 debug header, separate supplies and common ground. Leave RUN disconnected. UART pairs start released.
 
@@ -44,7 +44,7 @@ With the [pinned SDK, toolchain and debugprobe reference](docs/operations.md#dev
 
 ```sh
 tools/baseline.sh                        # unmodified v2.3.1 Pico build
-tools/release.sh                         # all derivative images, agent, WASM and offline tests
+HUB_REV=1a19c9020ddc TARGET_REV=c2efc8007872 tools/release.sh  # tested release
 # Individual builds
 tools/build.sh hub
 tools/build.sh demo pico

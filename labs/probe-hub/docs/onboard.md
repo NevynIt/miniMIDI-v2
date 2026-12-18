@@ -1,6 +1,6 @@
 # Running the hub on Target 1 through stock debugprobe
 
-The assigned Zero at Linux `3-2` (serial `5044466888A8CC1C`) kept its stock firmware. OpenOCD programmed the bare RP2040 Pico, flash UID `5044187858B16B0C`, over its debug header. The Pico took the role of a hub **with all three downstream slots empty**. The host used only the Zero's USB connection. No additional wires or BOOTSEL entry were needed.
+Before [installing the hub on the Zero](commissioning.md), the assigned Zero at Linux `3-2` (serial `5044466888A8CC1C`) kept its stock firmware. OpenOCD programmed the bare RP2040 Pico, flash UID `5044187858B16B0C`, over its debug header. The Pico took the role of a hub **with all three downstream slots empty**. The host used only the Zero's USB connection. No additional wires or BOOTSEL entry were needed.
 
 ## What ran on the Pico
 
@@ -55,7 +55,7 @@ python3 tests/onboard_hil.py "${args[@]}" --variant led --seconds 60
 python3 tests/onboard_hil.py "${args[@]}" --variant hub --seconds 60 --full
 ```
 
-The last run leaves `onboard-hub` idle. A separate SWD check confirmed slot 0, no queued or pending packets, all UARTs disabled, both PIO blocks idle and zero output-enable and pull masks on the signal pins. The [fixture tests](verification.md#repeatable-physical-tests) replace this image when run again.
+This historical run left `onboard-hub` idle. A separate SWD check confirmed slot 0, no queued or pending packets, all UARTs disabled, both PIO blocks idle and zero output-enable and pull masks on the signal pins. The later [fixture tests](verification.md#repeatable-physical-tests) replaced this image once the Zero was commissioned.
 
 ## Limits
 

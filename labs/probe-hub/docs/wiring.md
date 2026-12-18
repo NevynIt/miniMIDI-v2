@@ -2,7 +2,7 @@
 
 Use the [Zero hub build](../artifacts/zero/probe-hub-zero-hub.uf2) with SWD reset. Its [pin table](../src/pins.h) is checked against the compiled ELF by [check_usb.py](../tests/check_usb.py). On the running hub, `host/probe pins 1`, `pins 2` and `pins 3` report the actual assignments. Verify the profile with `host/probe version`. The two stock-board demos have no electrical debug functions.
 
-**Current bench** — Only the Target 1 debug header is confirmed. Leave this connection intact. There is no RUN wire. The other slots and all three serial pairs are for later connection. Keep UARTs off until each pair is confirmed. Wait for commissioning of the Zero before adding the other boards.
+**Current bench** — The Zero is [commissioned](commissioning.md). Firmware `1.0-hub-1a19c9020ddc` reported the pin assignments below for all three slots. Only Target 1's debug header is connected. Keep it intact. Leave RUN open on all three boards. Keep each UART off until its pair is confirmed.
 
 ## Direct wires
 

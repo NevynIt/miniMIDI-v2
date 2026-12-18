@@ -1,13 +1,14 @@
 # Verification, risks and technical debt
 
-Results for Zero firmware source revision `1a19c9020ddc` and RP2040 target fixture `c2efc8007872`. Hardware runs used only the USB cable to the assigned Waveshare Zero, with the original **stock** firmware on that probe. The user authorized overwriting the Pico. After the fixture tests, Target 1 was repurposed as a [bare Pico running the hub code](onboard.md). No other board was programmed.
+The [physical hub report](commissioning.md) covers the Zero release `1a19c9020ddc`, RP2040 target fixture `c2efc8007872` and a separate USB loopback build. All physical runs used only the USB cable to the assigned Waveshare Zero. The original stock probe tests and the [bare Pico experiment](onboard.md) preceded installation.
 
 | Evidence | Completed | Open |
 |---|---|---|
 | Offline | Pinned reference build, six Zero builds, native command and failure tests, host updater tests, ring load, compiled pin and USB checks, browser and stock-demo builds | Electrical timing and actual USB service cannot be inferred. |
 | Target 1 through stock debugprobe | Commissioning, repeated flash and readback, watchdog resets, GDB, killed OpenOCD, competing clients and reconnection | The stock probe has no slot selector, new control CDC or hub updater. |
 | Hub code on a bare Target 1 | GDB, real PIO pin control, UART loopbacks, queue isolation and restart tests with a virtual USB controller | Physical USB and downstream devices were absent. See [measurements](onboard.md). |
-| Target 1 through hub firmware on the Zero | None yet | Physical BOOTSEL, installation, enumeration, latency, pin status, hub debug/forced release, empty slots, reset and update/rollback. |
+| Target 1 through hub firmware on the Zero | [First installation, reboot, upgrade, rollback, forced release, empty slots, GDB, repeated SWD programming and reset, USB timing](commissioning.md) | Interrupted erases remain simulated. |
+| Three simultaneous USB streams on the Zero | [USB loopback alongside Target 1 programming](commissioning.md#three-usb-streams-without-serial-wires) | Internal loopback omits external UART wiring and PIO waveform generation. |
 | External UART wires and Targets 2 and 3 | No physical tests | UART wiring is unconfirmed. Slots 2 and 3 are unwired. Use the [guide](wiring.md) before adding them. |
 
 ## Physical Target 1 through stock debugprobe
@@ -18,7 +19,7 @@ The probe appeared at Linux `3-2`, `2e8a:000c` with serial `5044466888A8CC1C`. O
 - [Reset recipe](results/registers.jsonl) — Ten additional repetitions at requested 1 MHz with a 1 s DAP transaction bound and 150 ms settling. The stock probe replayed the dormant activation, TARGETSEL, DP/AP operations and watchdog writes used by the hub. All ten changed the boot marker with identical flash. DAP transaction groups took 11.497–20.631 ms including host USB round trips. The 4.049 s run includes SWD sampling. This is independent evidence for the register sequence only.
 - [Reset comparison and contention](results/compare.jsonl) — Five alternating trials per method, identical fixture and 200 ms settling. Both methods returned both cores to `running`, changed the boot marker and advanced the heartbeat every time. OpenOCD invocation times excluding settling were 248.103–261.325 ms for SYSRESETREQ and 132.777–137.772 ms for the watchdog. The watchdog covers the reset domains used by the SDK and was quicker here. All five competing CLI attempts returned busy while a quiet server owned the probe. After the server was killed, the next sample succeeded.
 - A comparison during development found 20 bytes of final-page padding that differed between ELF and UF2. The CLI now matches the SDK's zero padding through the last page, then pads the erased sector with `0xff`. The release fixture run above was repeated after this correction. The test suite compares the two formats when the fixture ELF is available.
-- One RX byte appeared at startup in the fixture samples. A floating input or startup transition can produce activity. There were no verified UART frames. This does not establish a serial connection. External UART loss, overflow, corruption and end-to-end USB control p99 are **unmeasured**. The later on-board loopback measurements are separate.
+- One RX byte appeared at startup in the fixture samples. A floating input or startup transition can produce activity. There were no verified UART frames. This does not establish a serial connection. External UART loss, overflow and corruption remain **unmeasured**. USB control timing was measured later on the hub.
 
 ## Offline evidence
 
@@ -26,7 +27,7 @@ Run `tests/offline.sh`. It never opens bench hardware. Build the fixture first f
 
 - ASan/UBSan native tests cover 10,000 queue interruptions and 3,000 complete lost-client sessions, malformed packets, reset with an unavailable target, simulated power loss, late completion and post-release delivery. A deliberately crossed 1/2 physical mapping is detected by counting writes on the actual simulated recipients. The in-memory model has no analog behavior.
 - [126 raw OUT requests](../tests/openocd.hex) were captured at OpenOCD 0.12.0's libusb submissions to the assigned stock probe during `init; mdw 0x20040000 16; shutdown`. The native test replays this sequence through the actual hub packet parser with an instrumented backend. The uninterrupted trace is accepted. At each of 126 cut points, forced release followed by selecting slot 2 rejects the old packet and a late USB completion. There were 14 Connect and 14 Disconnect packets in a single client invocation. This is why the host lock spans the whole operation.
-- 24 Python tests cover the CLI, host transactions and recovery. The CLI talks to the compiled C++ control engine over a raw pseudo-terminal, including serial mismatch, overlong input, BUSY and ownership during read-only queries. Other tests exercise discovery and journal logic against synthetic devices. They include a second ROM, missing assigned port, duplicate route, wrong UID, address reuse inside the load, interruption during programming, erased first pages, changed build, missing picotool, restoration of the retained image and a lost acknowledgement. In the model, ambiguous routes made zero helper calls. Wrong UID gave zero flash writes. An interrupted write could affect only the recorded board. Recovery required a fresh check. A real subprocess test kills the supervising process before a delayed simulated write and verifies that the child cannot finish it. Pseudo-terminals check valid framed replies and detection of a deliberately corrupted frame.
+- 25 Python tests cover the CLI, host transactions and recovery. The CLI talks to the compiled C++ control engine over a raw pseudo-terminal, including serial mismatch, overlong input, BUSY and ownership during read-only queries. Other tests exercise discovery and journal logic against synthetic devices. They include a second ROM, missing assigned port, duplicate route, wrong UID, address reuse inside the load, interruption during programming, erased first pages, changed build, missing picotool, restoration of the retained image and a lost acknowledgement. In the model, ambiguous routes made zero helper calls. Wrong UID gave zero flash writes. An interrupted write could affect only the recorded board. Recovery required a fresh check. A real subprocess test kills the supervising process before a delayed simulated write and verifies that the child cannot finish it. Pseudo-terminals check valid framed replies and detection of a deliberately corrupted frame.
 - [Linked checks](../tests/check_usb.py) verify CDC interface associations, endpoint uniqueness, DPRAM budget and GPIO table against the wiring guide. They also check PIO program encodings and model all 256 bytes at three sample phases and −2%, nominal and +2% period skew. These are digital timing calculations. [Memory results](results/resources.txt) and stack assumptions are described in [architecture](architecture.md#linked-resource-budget).
 - Both demo UF2s passed `picotool info -a` with the respective `pico` / `rp2040` and `pico2` / `rp2350-arm-s` pairings. A second clean build of unmodified debugprobe reproduced the pinned baseline digest. A clean derivative build reproduced all nine UF2s, the RAM helper and WASM byte for byte. The hub UF2, ELF, version string and checksum are separate from the demos.
 - [Browser test](../tests/browser.py) passed at 1360×940 and 390×844 in Chromium. It exercises denied switching, discard, a successful transfer, simulated power failure, malformed input and clearing the log. The page and WASM were fetched over the container's network address. Source requests are rejected and HTTP has no command handler. The authenticated host proxy was outside this test.
@@ -54,6 +55,9 @@ HUB_REV=c2efc8007872 tools/build.sh target    # build the release fixture and GD
 SN=5044466888A8CC1C
 PORT=3-2
 args=(--assigned --serial "$SN" --port "$PORT")
+# For raw DAP tests if PyUSB is missing from your environment
+python3 -m pip install --target build/pytools pyusb==1.3.1
+export PYTHONPATH="$PWD/build/pytools${PYTHONPATH:+:$PYTHONPATH}"
 # Only while stock firmware is still installed
 python3 tests/hil.py "${args[@]}" --stock --rounds 10
 python3 tests/reset_hil.py "${args[@]}" --rounds 10
@@ -63,6 +67,8 @@ python3 tests/compare_hil.py "${args[@]}" --rounds 5
 python3 tests/update_hil.py "${args[@]}" --rounds 2
 python3 tests/hil.py "${args[@]}" --slots 1 --rounds 10
 python3 tests/queue_hil.py "${args[@]}" --slots 1 --rounds 10
+python3 tests/session_hil.py "${args[@]}"
+python3 tests/usb_hil.py "${args[@]}" --seconds 15 --rounds 5
 
 # Only after all three slots have been connected and assigned
 python3 tests/hil.py "${args[@]}" --slots 3 --rounds 10
@@ -70,9 +76,10 @@ python3 tests/queue_hil.py "${args[@]}" --slots 3 --rounds 30
 python3 tests/streams.py --wired-and-assigned --serial "$SN" --port "$PORT" --slots 3 --seconds 60
 ```
 
-- `update_hil.py` starts idle, checks output enables, pulls and stack margin, reboots, downgrades to rescue via a fresh recovery instance using the saved journal, upgrades to hub, installs diagnostic and restores hub. Each phase has a 20 s bound. Actual interrupted erases are simulated only. Confirm a known-good rollback image on hardware before treating that image as proven.
+- `update_hil.py` starts idle, checks output enables, pulls and stack margin, reboots, downgrades to rescue via a fresh recovery instance using the saved journal, upgrades to hub, installs diagnostic and restores hub. Each phase has a 20 s bound. Actual interrupted erases are simulated only. The [tested rescue digest](commissioning.md#installation-and-rollback) is the recovery baseline.
 - `hil.py` inventories the whole set using the halted-core helper before the first erase. It rotates programming, readback, breakpoint, step, resume, watchdog reset and process death. It checks empty slots 2 and 3 with one board present. With three boards it compares peer boot, heartbeat, identity, build and the complete programmed fixture span before and after each turn. The SWD witness is an 88-byte record at `0x20040000`. A snapshot can miss a very short pause. Check peer serial continuity as well.
 - `queue_hil.py` leaves five deferred DAP sequence packets behind, drops the USB client, forces release, changes slot and compares both the discard and dispatch counters plus all populated peers. It requires PyUSB as does `reset_hil.py`. Neither needs a physical UART.
+- `session_hil.py` kills the CLI with GDB halted, checks recovery, explicitly resumes the fixture and leaves an unread USB reply on each slot in turn. It intentionally disconnects USB. `usb_hil.py` samples control latency while flashing, debugging and resetting Target 1. See the [internal loopback instructions](commissioning.md#three-usb-streams-without-serial-wires) for the separate USB traffic build.
 - `streams.py` requires confirmed wired pairs and running fixtures. Each request and reply is 32 bytes including direction, slot, little-endian sequence, eight ID bytes, payload and CRC-16/CCITT with seed `0xffff`. Each port offers 340 frames/s (10,880 bytes/s in each direction) at 115200 8N1. Before load it varies line coding between 57600 and 115200. It runs one normal window, one with the last reader paused for 1 s, then one per programmed slot with all three streams active. The selected Pico can lose data during its deliberate halt and reboot. Peers must have no gaps, corruption, overflow or errors. The test records the paused port separately and requires recovery. A separate observer measures STATUS p99 and max against 50 ms, counts timeouts and requires samples during selection. Host kernel buffering can mask the reader stall.
 - With only the Target 1 UART confirmed, run `streams.py` with `--slots 1`. Repeat unchanged on `hub`, `pio1` and `led` using `probe update` between runs. Restore `hub` afterwards. Never test a connected unpowered board. The missing-slot experiment is distinct.
 
@@ -89,7 +96,7 @@ python3 tests/streams.py --wired-and-assigned --serial "$SN" --port "$PORT" --sl
 
 ## Technical debt
 
-1. Measure the actual Zero's CDC labels, USB completion ordering, late reply recovery, maximum stack use and timer jitter under hardware load. Revisit the 18 ms SWD deadline if legal slow packets hit it.
-2. Collect the missing hub and three-board evidence above, including the same-pair PIO comparison, and record a hardware-verified rollback digest. Check all status counters after churn. Use external instrumentation for electrical claims if equipment becomes available.
+1. Extend the observed stack and response measurements to external UART and three-target traffic. Investigate timer jitter and revisit the 18 ms SWD deadline if legal slow packets hit it.
+2. Measure three-board isolation, independent resets and external UART delivery including the same-pair PIO comparison. Check all status counters after churn. Use external instrumentation for electrical claims if equipment becomes available.
 3. Linux sysfs, flock and parent-death handling are host-specific. Windows WinUSB metadata is retained but interoperability is untested. This lab also reuses the upstream VID/PID on a private bench. Public distribution needs a USB identity decision.
 4. Flash programming targets RP2040, assumes standard ROM services, sector geometry and unique 4Bh support. Verification covers the programmed span. No blanket guarantee covers unrelated flash space, run-time SRAM, unsupported boards, a dead SWD port or an adversarial host.

@@ -30,6 +30,10 @@ def line_coding(d):
             for path in d.ports[1:]
         ]
         with Control(d, 2) as c:
+            # A disabled PL011 can still report its last rounded hardware
+            # divisor (115207). Untouched ports must retain that exact value.
+            time.sleep(0.05)
+            expected = [int(fields(c.ask(f"DIAG {i}"))["baud"]) for i in (1, 2, 3)]
             for n, p in enumerate(ports, 1):
                 for rate in (57600, 115200):
                     p.baudrate = rate
@@ -37,13 +41,8 @@ def line_coding(d):
                     rows = [fields(c.ask(f"DIAG {i}")) for i in (1, 2, 3)]
                     rates = [int(r["baud"]) for r in rows]
                     check(all(r["enabled"] == "0" for r in rows), "UART enabled")
-                    check(
-                        all(
-                            v == (rate if i == n else 115200)
-                            for i, v in enumerate(rates, 1)
-                        ),
-                        "Coding crossed ports",
-                    )
+                    expected[n - 1] = rate
+                    check(rates == expected, f"Expected {expected}, got {rates}")
                     diag = fields(c.ask("DIAG"))
                     check(diag["oe"] == diag["pulls"] == "00000000", "Driven signals")
                     event(

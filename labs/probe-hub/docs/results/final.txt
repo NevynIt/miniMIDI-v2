@@ -1,0 +1,27 @@
+Fri Dec 18 11:06:51 UTC 2026
+{"path": "3-2", "bus": "3", "addr": "80", "serial": "5044466888A8CC1C", "kind": "hub", "ports": ["/dev/lab-serial/ttyACM0", "/dev/lab-serial/ttyACM1", "/dev/lab-serial/ttyACM2", "/dev/lab-serial/ttyACM3"]}
+OK VERSION version=1.0 git=1a19c9020ddc build=1.0-hub-1a19c9020ddc
+OK STATUS slot=0 active=0 epoch=5 queued=0 pending=0
+OK INFO serial=5044466888A8CC1C board=waveshare_rp2040_zero profile=hub proto=1 run=0
+OK SELFTEST pins=15 queue=ok state=ok
+verified slot=1 uid=5044187858B16B0C bytes=8192
+{"at": 1797592012.3049, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 244, "beat": 1573792, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797592012.5111, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 244, "beat": 2914232, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+OK RESET slot=1 via=SWD
+{"at": 1797592012.9915, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 245, "beat": 2104026, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797592013.197, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 245, "beat": 3437193, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+OK REBOOT serial=5044466888A8CC1C
+OK VERSION version=1.0 git=1a19c9020ddc build=1.0-hub-1a19c9020ddc
+{"path": "3-2", "bus": "3", "addr": "81", "serial": "5044466888A8CC1C", "kind": "hub", "ports": ["/dev/lab-serial/ttyACM0", "/dev/lab-serial/ttyACM1", "/dev/lab-serial/ttyACM2", "/dev/lab-serial/ttyACM3"]}
+{"at": 1797592014.3786, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 245, "beat": 11215463, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+{"at": 1797592014.5863, "event": "sample", "slot": 1, "uid": "5044187858B16B0C", "boot": 245, "beat": 12583907, "rx": 1, "tx": 0, "seq": 0, "errors": 0, "reason": 256, "build": "target-c2efc8007872", "sha256": "31890ecc7484cca9b6cb3e4e04e3202157de4e332959198dc1d57934f5aa3eee"}
+OK STATUS slot=0 active=0 epoch=7 queued=0 pending=0
+OK DIAG commands=18 rejects=0 packets=652 stale=0 forced=0 faults=0 events=80 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3124 loop_us=364
+OK PINS slot=1 swclk=2 swdio=3 tx=4 rx=5 run=1 run_enabled=0 uart=uart1
+OK DIAG slot=1 enabled=0 baud=9600 rx=0 tx=0 overflow=0 errors=0
+OK PINS slot=2 swclk=6 swdio=7 tx=12 rx=13 run=26 run_enabled=0 uart=uart0
+OK DIAG slot=2 enabled=0 baud=9600 rx=0 tx=0 overflow=0 errors=0
+OK PINS slot=3 swclk=10 swdio=11 tx=8 rx=9 run=27 run_enabled=0 uart=pio
+OK DIAG slot=3 enabled=0 baud=9600 rx=0 tx=0 overflow=0 errors=0
+OK SELFTEST pins=15 queue=ok state=ok
+Fri Dec 18 11:06:54 UTC 2026

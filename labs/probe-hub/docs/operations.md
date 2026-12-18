@@ -14,11 +14,13 @@ picotool version
 
 ## First installation
 
-The current Zero reported `2e8a:000c`, `Debugprobe on Pico (CMSIS-DAP)`, bcdDevice 2.31 and serial `5044466888A8CC1C` at Linux port `3-2`. USB confirmed one DAP function and one UART. Its descriptors have no SDK reset interface. The stock UART treats 1200 as a baud setting. A directed picotool query could not communicate with this running firmware as a ROM device. See the [source review](design-review.md#first-installation-and-recovery).
+**The assigned Zero has completed [first installation](commissioning.md).** Use [normal updates](#normal-upgrade-and-downgrade) for subsequent installations. The steps below document the original handoff for a stock probe.
 
-The exact installed bytes cannot be read through the stock DAP port, which addresses the Pico. The original contents were released for replacement. The [unmodified upstream recovery image](../artifacts/baseline/debugprobe-v2.3.1-pico.uf2) reproduces the Pico configuration of the working baseline, including GP0/1 stdio and GP25 LED assumptions. It is not a dump of this Zero. The [control-only rescue image](../artifacts/zero/probe-hub-zero-rescue.uf2) is a separate rollback candidate. Neither local image is certified on this physical Zero yet. Keep the USB buttons accessible.
+Before installation the Zero reported `2e8a:000c`, `Debugprobe on Pico (CMSIS-DAP)`, bcdDevice 2.31 and serial `5044466888A8CC1C` at Linux port `3-2`. USB confirmed one DAP function and one UART. Its descriptors have no SDK reset interface. The stock UART treats 1200 as a baud setting. A directed picotool query could not communicate with this running firmware as a ROM device. See the [source review](design-review.md#first-installation-and-recovery).
 
-1. With the assigned stock probe still running, record its route once. For this bench the preparation has already been done. For any other bench substitute the assigned serial throughout.
+The exact original bytes could not be read through the stock DAP port, which addresses the Pico. The original contents were released for replacement. The [unmodified upstream recovery image](../artifacts/baseline/debugprobe-v2.3.1-pico.uf2) reproduces the Pico configuration of the working baseline, including GP0/1 stdio and GP25 LED assumptions. It is not a dump of this Zero. The [control-only rescue image](../artifacts/zero/probe-hub-zero-rescue.uf2) is a separate rollback candidate. The rescue image passed two physical downgrade and recovery cycles. The retained upstream image has only been build-checked. Keep the physical buttons accessible.
+
+1. With the assigned stock probe still running, record its route once. For another bench substitute the assigned serial throughout.
 2. On the **Waveshare Zero only**, leave the USB cable in its original port. Hold **BOOT**, press and release **RESET**, then release **BOOT**. Keep the Picos powered. No file copying is needed. The ROM has a new USB address and a generic serial.
 3. Install rescue with its adjacent `.sha256` and verify its identity, idle pad masks and diagnostics. Then use normal USB update to install the full hub.
 
@@ -107,11 +109,11 @@ The build checks exact dependency revisions. In the Labs checkout use `PICO_SDK_
 | [Pico SDK 2.1.1](https://github.com/raspberrypi/pico-sdk/tree/2.1.1) | `bddd20f928ce76142793bef434d4f75f4af6e433` |
 | [TinyUSB](https://github.com/hathach/tinyusb) | `86ad6e56c1700e85f1c5678607a762cfe3aa2f47` |
 
-Use CMake, Ninja, GNU Arm Embedded 12.2.1, picotool 2.1.1, a native C++17 compiler and Emscripten 3.1.64. `tools/release.sh` uses the most recent commit touching the firmware or its build script as the release revision. The release fixture has its own source revision so a probe-only change leaves the verified target image intact. A single `tools/build.sh` uses HEAD unless `HUB_REV` is set. Use a clean source revision for release binaries. Keep each known-good UF2 together with its checksum and corresponding source revision.
+Use CMake, Ninja, GNU Arm Embedded 12.2.1, picotool 2.1.1, a native C++17 compiler and Emscripten 3.1.64. `tools/release.sh` uses the most recent commit touching the firmware or its build script as the release revision. The fixture has its own source revision. To reproduce the hardware-tested images use the two overrides below. The later internal loopback test adds a compile-time path outside these profiles. A single `tools/build.sh` uses HEAD unless `HUB_REV` is set. Use a clean source revision for release binaries. Keep each known-good UF2 together with its checksum and corresponding source revision.
 
 ```sh
 tools/baseline.sh
-tools/release.sh
+HUB_REV=1a19c9020ddc TARGET_REV=c2efc8007872 tools/release.sh
 python3 tools/resources.py
 # Individual components
 tools/agent.sh
