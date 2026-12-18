@@ -6,7 +6,7 @@ Use the [Zero hub build](../artifacts/zero/probe-hub-zero-hub.uf2) with SWD rese
 
 ## Planned miniMIDI bench
 
-The [signal diagram](bench.svg) labels the YDs by role. Match each role to its numbered probe slot when the SWD and UART wires are installed. The board positions below use the view with the white probe cable at the upper left and the orange cable at the lower left.
+The [signal diagram](bench.svg) labels the YDs by role. The [full build guide](bench-build.md), [pin chart](bench-pinout.svg) and [wire checklist](bench-wires.csv) propose slots 1, 2 and 3 for A, B and C respectively. Confirm actual slot identities during commissioning. The board positions below use the view with the white probe cable at the upper left and the orange cable at the lower left.
 
 | YD role | USB connections | Local peripherals |
 |---|---|---|
@@ -14,7 +14,7 @@ The [signal diagram](bench.svg) labels the YDs by role. Match each role to its n
 | B · Upper right | Native USB device on the black hub, hosted by A | Microphone 2, OLED, addressable RGB strip |
 | C · Lower right | Native USB host for the red hub, its headset sound card and the second RP2040-Zero running miniMIDI | Amplifier and speaker 2 |
 
-A controls B and C over I²C. All three share a TDM audio link. Each microphone and speaker amplifier uses a local I²S connection to its assigned YD. The peripheral pins, audio clock source, data lines and TDM slots remain open. The Zero on the white cable is the probe for all three YDs.
+A controls B and C over I²C and supplies TDM bit clock and frame sync. Each YD has a dedicated transmit lane. Each microphone and speaker amplifier uses a local I²S connection to its assigned YD. The Zero on the white cable is the probe for all three YDs.
 
 ## Direct wires
 

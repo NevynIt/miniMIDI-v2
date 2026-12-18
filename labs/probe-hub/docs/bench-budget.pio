@@ -1,0 +1,50 @@
+; Offline instruction-budget sketch for board A only. No target initialization.
+; Reserve PIO0 for Pico-PIO-USB. The following three programs share PIO1.
+; Assemble with pioasm -v 0 -o json bench-budget.pio. All shifters use DMA.
+; Initialize clocks and pins safely before arming amplifiers or transmitters.
+; Clocking, buffering, skew, startup and recovery still require hardware tests.
+
+; OUT base GP4 = D0. Side-set base GP8 = BCLK, GP9 = frame sync.
+; At 120 MHz use divider 4 + 226/256. Preload Y with 254 before starting.
+; MSB first, autopull 32. FS is high on bit 0 of word 0 for one bit.
+.program a_tdm
+.side_set 2
+.wrap_target
+    out pins, 1   side 2
+    mov x, y      side 3
+more:
+    out pins, 1   side 0
+    jmp x-- more  side 1
+.wrap
+
+; IN base GP4. Sample GP4..7 as nibbles, autopush 32.
+; One-time alignment to FS, then 120 MHz divider 1. Re-arm on lost sync.
+.program a_listen
+    wait 1 gpio 9
+.wrap_target
+    wait 1 gpio 8
+    in pins, 4
+    wait 0 gpio 8
+.wrap
+
+; OUT GP20, IN GP21. Side-set GP18=BCLK, GP19=WS. X starts at 30.
+; Divider 9 + 196/256, 4 cycles/bit. MSB first, autopush and autopull 32.
+; Change WS with the previous slot's last bit to get Philips I2S timing.
+.program a_local
+.side_set 2
+.wrap_target
+left_bits:
+    out pins, 1       side 0 [1]
+    in pins, 1        side 1
+    jmp x-- left_bits side 1
+    out pins, 1       side 2 [1]
+    in pins, 1        side 3
+    set x, 30         side 3
+right_bits:
+    out pins, 1        side 2 [1]
+    in pins, 1         side 3
+    jmp x-- right_bits side 3
+    out pins, 1        side 0 [1]
+    in pins, 1         side 1
+    set x, 30          side 1
+.wrap

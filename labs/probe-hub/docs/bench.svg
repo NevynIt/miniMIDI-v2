@@ -276,6 +276,6 @@
 <text class="small" x="1214" y="1232">The headset uses the red hub’s USB sound card.</text>
 </g>
 <path d="M50 1275H1750" class="rail"/>
-<text class="small" x="50" y="1315">Peripheral pins, the audio clock source and TDM slots are still open. Probe wiring is documented separately.</text>
+<text class="small" x="50" y="1315">A supplies the TDM clocks. Each YD drives one data lane. See the pin chart and build guide for wiring.</text>
 <text class="label muted end" x="1750" y="1315">miniMIDI  /  BENCH MAP</text>
 </svg>
