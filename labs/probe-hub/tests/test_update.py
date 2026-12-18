@@ -1,8 +1,9 @@
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 from link import USB, Error, lock, choose
-from update import Updater, image, validate
+from update import BASELINE, Updater, image, validate
 
 SN = "1111222233334444"
 HUB = USB("3-2", "3", "4", SN, "hub", ("ctl", "a", "b", "c"))
@@ -50,6 +51,8 @@ class TestUpdate(unittest.TestCase):
 
     def runner(self, args, fd, t):
         if args[1] == "version":
+            if self.result == "unavailable":
+                raise Error("Missing picotool")
             return "picotool v2.1.1 (Linux)"
         self.assertEqual(args[-6:], ["--bus", "3", "--address", "5", "--ser", SN])
         self.calls.append(args[1])
@@ -64,7 +67,10 @@ class TestUpdate(unittest.TestCase):
                 b"\xff" * 256 + (b"\xff" if self.result == "erased" else b"\x00") * 256
             )
             return "ok"
-        self.assertEqual(Path(args[4]).read_bytes(), PLAN[1])
+        self.assertEqual(
+            Path(args[4]).read_bytes(),
+            BASELINE.read_bytes() if self.result == "stock" else PLAN[1],
+        )
         # Model picotool's same-handle check even if a different device has
         # taken the bus address after the final sysfs observation.
         actual = "0123456789ABCDEF" if self.result == "reuse" else SN
@@ -74,7 +80,23 @@ class TestUpdate(unittest.TestCase):
         if self.result == "interrupt":
             raise Error("host gone")
         self.devices = [HUB._replace(addr="6"), OTHER]
+        if self.result == "stock":
+            self.devices[0] = self.devices[0]._replace(kind="stock", ports=())
         return "ok"
+
+    def test_baseline_restore(self):
+        self.u.start(HUB)
+        self.result = "stock"
+        with patch("update.attr", return_value="0231"):
+            self.assertIn("debugprobe-v2.3.1", self.u.restore_stock())
+        self.assertEqual(self.flash, [SN])
+
+    def test_preflight(self):
+        self.result = "unavailable"
+        with self.assertRaises(Error):
+            self.u.start(HUB, plan=PLAN)
+        self.assertEqual(self.devices, [HUB, OTHER])
+        self.assertFalse(self.u.journal.exists())
 
     def test_normal(self):
         self.u.start(HUB, plan=PLAN)

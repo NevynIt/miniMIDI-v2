@@ -37,6 +37,7 @@ def main():
             "install",
             "update",
             "recover",
+            "restore-stock",
             "uart",
         ),
     )
@@ -47,6 +48,14 @@ def main():
     if cmd == "list":
         for d in discover():
             print(json.dumps(d._asdict()))
+        return
+    if cmd == "restore-stock":
+        check(
+            sn and not args,
+            "Supply --serial and no filename for the retained stock image",
+        )
+        with lock(sn) as fd:
+            print(Updater(sn, fd, t).restore_stock())
         return
     if cmd in ("install", "recover"):
         check(sn and len(args) == 1, "Specify --serial and one Zero hub UF2")

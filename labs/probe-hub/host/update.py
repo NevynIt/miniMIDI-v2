@@ -9,7 +9,9 @@ import tempfile
 import time
 
 from link import (
+    SYS,
     STATE,
+    attr,
     Control,
     Error,
     check,
@@ -20,6 +22,12 @@ from link import (
     save,
     validate_serial,
 )
+
+BASELINE = (
+    Path(__file__).resolve().parents[1]
+    / "artifacts/baseline/debugprobe-v2.3.1-pico.uf2"
+)
+STOCK_SHA256 = "62a3e61fcd59aa1d81589e94e89568a7c1bd32e40a46455f31a55e2447a8362f"
 
 
 def validate_blocks(blob):
@@ -79,7 +87,13 @@ class Updater:
         self.record["stage"] = stage
         save(self.journal, self.record)
 
+    def check_tool(self):
+        tool = self.runner(["picotool", "version"], self.fd, self.timeout)
+        check("picotool v2.1.1 " in tool, "Use pinned picotool 2.1.1")
+
     def start(self, d, manual=False, plan=None):
+        # Refuse before leaving a functioning control interface.
+        self.check_tool()
         check(
             d.serial == self.sn
             and choose(self.scan(), self.sn, "stock" if manual else "hub") == d,
@@ -151,8 +165,30 @@ class Updater:
                 return choose(devices, self.sn)
         return None
 
-    def finish(self, plan, recover=False):
+    def returning_stock(self, devices):
+        self.at_port(devices)
+        if any(d.path == self.record["path"] and d.kind == "stock" for d in devices):
+            d = choose(devices, self.sn, "stock")
+            check(
+                attr(SYS / d.path, "bcdDevice") == "0231",
+                "Unexpected debugprobe revision",
+            )
+            return d
+        return None
+
+    def restore_stock(self):
+        blob = BASELINE.read_bytes()
+        validate_blocks(blob)
+        return self.finish(
+            ("debugprobe-v2.3.1", blob, hashlib.sha256(blob).hexdigest()),
+            recover=True,
+            stock=True,
+        )
+
+    def finish(self, plan, recover=False, stock=False):
         tag, blob, digest = plan
+        if stock:
+            check(digest == STOCK_SHA256, "The retained stock image changed")
         self.record = json.loads(self.journal.read_text())
         r = self.record
         check(r["serial"] == self.sn, "Journal identity mismatch")
@@ -186,8 +222,7 @@ class Updater:
             check(self.at_port(self.scan()) == boot, "ROM changed before transfer")
             return self.runner(["picotool", *cmd, *selector], self.fd, self.timeout)
 
-        tool = self.runner(["picotool", "version"], self.fd, self.timeout)
-        check("picotool v2.1.1 " in tool, "Use pinned picotool 2.1.1")
+        self.check_tool()
         info = pinned("info", "-d")
         check("RP2040" in info, "Wrong ROM family")
         if recover and "flash id" not in info.lower():
@@ -216,13 +251,16 @@ class Updater:
             self.mark("writing")
             pinned("load", "-v", "-x", str(copy))
             self.mark("written")
-        returned = self.wait(self.returning, "probe on original port")
-        with self.control(returned, self.timeout) as ctl:
-            v = fields(ctl.ask("VERSION"))
-            check(
-                v.get("build") == tag and v.get("version") == tag.split("-")[0],
-                "Unexpected returning probe build",
-            )
-            ctl.ask("SELFTEST")
+        returned = self.wait(
+            self.returning_stock if stock else self.returning, "probe on original port"
+        )
+        if not stock:
+            with self.control(returned, self.timeout) as ctl:
+                v = fields(ctl.ask("VERSION"))
+                check(
+                    v.get("build") == tag and v.get("version") == tag.split("-")[0],
+                    "Unexpected returning probe build",
+                )
+                ctl.ask("SELFTEST")
         self.mark("verified")
         return f"verified {self.sn} {tag} on {returned.path}"

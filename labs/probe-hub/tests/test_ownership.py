@@ -69,6 +69,14 @@ class Safety(unittest.TestCase):
         with self.assertRaises(Error):
             target_image("artifacts/zero/probe-hub-zero-rescue.uf2")
 
+    def test_fixture_images(self):
+        elf = Path("build/probe-hub-target/hub_program.elf")
+        if not elf.exists():
+            self.skipTest("Build the fixture ELF to compare against the release UF2")
+        self.assertEqual(
+            target_image(elf), target_image("artifacts/probe-hub-target.uf2")
+        )
+
     def test_discovery(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

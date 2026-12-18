@@ -79,6 +79,10 @@ def target_image(path):
         256 <= len(data) <= LIMIT and b"PROBE-HUB:RP2040-ZERO:" not in data,
         "Not a target image",
     )
+    if path.suffix == ".elf":
+        # Match the SDK UF2 converter's last partial page so the same fixture
+        # flashed from either format has exactly one readback digest.
+        data.extend(bytes(-len(data) % 256))
     return bytes(data) + b"\xff" * (-len(data) % 4096)
 
 

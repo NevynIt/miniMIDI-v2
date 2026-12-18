@@ -1,4 +1,7 @@
 #include "core.hpp"
+#include "probe.h"
+#include <fstream>
+#include <vector>
 #include <cassert>
 #include <string>
 #include <iostream>
@@ -20,7 +23,62 @@ struct Fake : Device {
     }
     void resources(char *, size_t) const override {}
 };
+// Exercise the real validation and session logic with OpenOCD's stock requests.
+// Replace just the PIO/DAP backend. No debug data from a target is needed.
+unsigned dap_execute(Hub &, Packet &, uint8_t *);
+static unsigned routed = 0, executed = 0;
+void swd_setup() {}
+void swd_release() { routed = 0; }
+void swd_start(unsigned s) { routed = s; }
+bool swd_reset(unsigned, bool) { return false; }
+unsigned swd_command(const uint8_t *b, uint8_t *out) {
+    ++executed;
+    assert(routed == 1);
+    out[0] = b[0];
+    out[1] = b[0] == 2;
+    return 2;
+}
+
+void replay() {
+    std::ifstream input("tests/openocd.hex");
+    std::string hex;
+    std::vector<std::vector<uint8_t>> trace;
+    while (input >> hex) {
+        assert(!(hex.size() % 2) && hex.size() <= 128);
+        std::vector<uint8_t> v;
+        for (size_t i = 0; i < hex.size(); i += 2)
+            v.push_back(std::stoul(hex.substr(i, 2), nullptr, 16));
+        trace.push_back(v);
+    }
+    assert(trace.size() == 126);
+    for (size_t cut = 0; cut <= trace.size(); ++cut) {
+        Fake f;
+        Hub h(f);
+        char text[448];
+        uint8_t reply[64]{};
+        h.command("SELECT 1", text, sizeof text);
+        for (size_t i = 0; i < trace.size(); ++i) {
+            Packet p;
+            const auto &v = trace[i];
+            assert(h.enqueue(v.data(), v.size(), h.epoch) && h.pop(p));
+            if (i == cut) {
+                unsigned prior = executed;
+                h.command("RELEASE FORCE", text, sizeof text);
+                h.command("SELECT 2", text, sizeof text);
+                assert(h.slot == 2 && !dap_execute(h, p, reply));
+                assert(!h.enqueue(v.data(), v.size(), p.epoch));
+                assert(prior == executed);
+                break;
+            }
+            assert(dap_execute(h, p, reply) && !h.rejects && !h.faults);
+        }
+        assert(!h.active);
+    }
+    std::cout << "126 stock OpenOCD requests replayed, stale packets refused at every cut\n";
+}
+
 int main() {
+    replay();
     Fake f;
     Hub h(f);
     auto cmd = [&](const char *l, const char *want) {

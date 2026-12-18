@@ -2,6 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 dep=${DEBUGPROBE_PATH:-/reference/debugprobe}
+# Keep the original snapshot's build date for the pinned recovery digest.
+export SOURCE_DATE_EPOCH=1797584679
 test "$(git -C "$dep" rev-parse HEAD)" = 39e3c8d15ba36cd607a276d7dfe23bde03e88be0
 test "$(git -C "$dep/freertos" rev-parse HEAD)" = 682f0515c984da0ef283b12e99791e5ab7b41034
 test "$(git -c safe.directory='*' -C "$PICO_SDK_PATH" rev-parse HEAD)" = bddd20f928ce76142793bef434d4f75f4af6e433
