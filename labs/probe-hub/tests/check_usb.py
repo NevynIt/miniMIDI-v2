@@ -1,45 +1,151 @@
 """Check actual linked USB descriptor bytes, including interface associations."""
+
 import subprocess
 import sys
 import struct
 from pathlib import Path
 import tempfile
 
-elf=sys.argv[1]
-table=subprocess.check_output(["arm-none-eabi-nm","-S",elf],text=True)
+elf = sys.argv[1]
+table = subprocess.check_output(["arm-none-eabi-nm", "-S", elf], text=True)
+
+
 def symbol(name):
     for line in table.splitlines():
-        if line.endswith(" "+name):
-            addr,size,*_=line.split()
-            return int(addr,16),int(size,16)
+        if line.endswith(" " + name):
+            addr, size, *_ = line.split()
+            return int(addr, 16), int(size, 16)
     raise RuntimeError(name)
-addr,n=symbol("desc_configuration")
-with tempfile.TemporaryDirectory() as d:
-    from_file=Path(d)/"config"
-    subprocess.run(["arm-none-eabi-objcopy","-O","binary","-j",".data",elf,str(from_file)],check=True)
-    sections=subprocess.check_output(["arm-none-eabi-objdump","-h",elf],text=True)
-    base=int(next(l.split()[3] for l in sections.splitlines() if l.split()[1:2]==[".data"]),16)
-    data=from_file.read_bytes()[addr-base:addr-base+n]
-assert len(data)==n==struct.unpack_from("<H",data,2)[0] and data[4]==9
-eps=set()
-interfaces=[]
-pairs=[]
-used=256
-while data:
-    size,kind=data[:2]
-    assert 2<=size<=len(data)
-    if kind==5:
-        ep=data[2]
-        assert ep not in eps and 0<(ep&127)<=15
-        eps.add(ep)
-        used+=128 if data[3]==2 else 64
-    elif kind==4:
-        interfaces.append((data[2],data[5],data[8]))
-    elif kind==11:
-        pairs.append(tuple(data[2:4]))
-    data=data[size:]
-assert pairs==[(1,2),(3,2),(5,2),(7,2)]
-assert interfaces==[(0,255,4)]+[p for i in range(4) for p in ((2*i+1,2,i+5),(2*i+2,10,0))]
-assert len(eps)==14 and used<4096
-print(f"{elf}: 5 functions, {len(interfaces)} interfaces, {len(eps)} non-control endpoints, DPRAM {used}/4096")
 
+
+addr, n = symbol("desc_configuration")
+with tempfile.TemporaryDirectory() as d:
+    from_file = Path(d) / "config"
+    subprocess.run(
+        ["arm-none-eabi-objcopy", "-O", "binary", "-j", ".data", elf, str(from_file)],
+        check=True,
+    )
+    sections = subprocess.check_output(["arm-none-eabi-objdump", "-h", elf], text=True)
+    base = int(
+        next(
+            l.split()[3] for l in sections.splitlines() if l.split()[1:2] == [".data"]
+        ),
+        16,
+    )
+    contents = from_file.read_bytes()
+    data = contents[addr - base : addr - base + n]
+    # Read the table used by the compiled control handler. Compare it to
+    # the GPIO numbers in the guide, including the reserved RUN pins.
+    address, length = symbol("_ZL4pins")
+    raw = contents[address - base : address - base + length]
+    assert len(raw) == 18
+    rows = list(struct.iter_unpack("6B", raw))
+    import re
+
+    wiring = Path("docs/wiring.md").read_text()
+    for i, label in enumerate(
+        ["Debug header SWCLK", "Debug header SWDIO", "GP1 RX", "GP0 TX"]
+    ):
+        text = next(
+            line for line in wiring.splitlines() if line.startswith("| " + label)
+        )
+        guide = [
+            int(re.search(r"GP([0-9]+)", cell).group(1))
+            for cell in text.split("|")[2:5]
+        ]
+        assert guide == [row[i] for row in rows], (label, guide, rows)
+    assert [row[4] for row in rows] == [1, 26, 27]
+    assert [row[5] for row in rows] == [2 if "-pio1." in elf else 1, 0, 2]
+    assert len({n for row in rows for n in row[:5]}) == 15
+    assert "__wrap_dcd_event_handler" in table
+assert len(data) == n == struct.unpack_from("<H", data, 2)[0] and data[4] == 9
+eps = set()
+interfaces = []
+pairs = []
+used = 256
+while data:
+    size, kind = data[:2]
+    assert 2 <= size <= len(data)
+    if kind == 5:
+        ep = data[2]
+        assert ep not in eps and 0 < (ep & 127) <= 15
+        eps.add(ep)
+        used += 128 if data[3] == 2 else 64
+    elif kind == 4:
+        interfaces.append((data[2], data[5], data[8]))
+    elif kind == 11:
+        pairs.append(tuple(data[2:4]))
+    data = data[size:]
+assert pairs == [(1, 2), (3, 2), (5, 2), (7, 2)]
+assert interfaces == [(0, 255, 4)] + [
+    p for i in range(4) for p in ((2 * i + 1, 2, i + 5), (2 * i + 2, 10, 0))
+]
+assert len(eps) == 14 and used < 4096
+print(
+    f"{elf}: 5 functions, {len(interfaces)} interfaces, {len(eps)} non-control endpoints, DPRAM {used}/4096"
+)
+
+
+def program(name):
+    if name + "_program_instructions" not in table:
+        return ()
+    symbol_name = next(
+        l.split()[-1]
+        for l in table.splitlines()
+        if l.endswith(name + "_program_instructions")
+    )
+    pos, length = symbol(symbol_name)
+    return struct.unpack(
+        "<" + "H" * (length // 2), contents[pos - base : pos - base + length]
+    )
+
+
+if "-rescue." not in elf:
+    assert len(program("probe")) == 11
+    tx, rx = program("hub_tx"), program("hub_rx")
+    assert len(tx) + len(rx) == 14
+
+    # Guard the timing derivation against instruction changes, permitting changes
+    # in delay fields so a mismatched baud or sample point fails the byte test.
+    def cycles(op, mask=31):
+        return 1 + ((op >> 8) & mask)
+
+    assert [op & ~0x700 for op in tx] == [0x98A0, 0xF027, 0x6001, 0x0042]
+    assert [op & ~0x1F00 for op in rx] == [
+        0x2020,
+        0xE027,
+        0x4001,
+        0x0042,
+        0xC8,
+        0xC014,
+        0x20A0,
+        9,
+        0x8000,
+        0xA042,
+    ]
+    stop, start, shift, loop = [cycles(x, 7) for x in tx]
+    assert start == stop == shift + loop == 8
+    first = cycles(rx[0]) + cycles(rx[1])
+    stride = cycles(rx[2]) + cycles(rx[3])
+    for byte in range(256):
+        line = (
+            [0] * start
+            + sum(([byte >> i & 1] * (shift + loop) for i in range(8)), [])
+            + [1] * stop
+        )
+        for skew in (0.98, 1, 1.02):
+            for phase in (0, 0.5, 0.99):
+                samples = [
+                    line[int((phase + first + stride * k) * skew)] for k in range(9)
+                ]
+                assert (
+                    samples[8]
+                    and sum(bit << i for i, bit in enumerate(samples[:8])) == byte
+                )
+    led = program("status_rgb")
+    if "-led." in elf:
+        assert len(led) == 4
+        assert cycles(led[0], 15) + cycles(led[1], 15) + cycles(led[2], 15) == 10
+        assert cycles(led[2], 15) == cycles(led[3], 15)
+    else:
+        assert not led

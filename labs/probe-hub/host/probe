@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+from contextlib import nullcontext
 import json
 import sys
 import serial
@@ -9,43 +10,135 @@ from update import Updater, image
 
 def main():
     parser = argparse.ArgumentParser(description="miniMIDI USB probe hub")
-    parser.add_argument("--serial",type=str.upper)
-    parser.add_argument("--timeout",type=float,default=10)
-    parser.add_argument("command")
-    parser.add_argument("args",nargs="*")
-    a=parser.parse_args()
-    cmd,args,sn,t=a.command,a.args,a.serial,a.timeout
-    check(0<t<86400,"Invalid timeout")
-    if cmd=="list":
-        for d in discover(): print(json.dumps(d._asdict()))
+    parser.add_argument("--serial", type=str.upper)
+    parser.add_argument("--timeout", type=float, default=10)
+    parser.add_argument(
+        "command",
+        choices=(
+            "list",
+            "help",
+            "info",
+            "version",
+            "pins",
+            "status",
+            "select",
+            "flash",
+            "debug",
+            "reset",
+            "monitor",
+            "deselect",
+            "release",
+            "diagnostics",
+            "selftest",
+            "log",
+            "reboot",
+            "bootsel",
+            "prepare",
+            "install",
+            "update",
+            "recover",
+            "uart",
+        ),
+    )
+    parser.add_argument("args", nargs="*")
+    a = parser.parse_args()
+    cmd, args, sn, t = a.command, a.args, a.serial, a.timeout
+    check(0 < t < 86400, "Invalid timeout")
+    if cmd == "list":
+        for d in discover():
+            print(json.dumps(d._asdict()))
         return
-    if cmd in ("install","recover"):
-        check(sn and len(args)==1, "Specify --serial and one Zero hub UF2")
-        plan=image(args[0])
+    if cmd in ("install", "recover"):
+        check(sn and len(args) == 1, "Specify --serial and one Zero hub UF2")
+        plan = image(args[0])
         with lock(sn) as fd:
-            print(Updater(sn,fd,t).finish(plan,cmd=="recover"))
+            print(Updater(sn, fd, t).finish(plan, cmd == "recover"))
         return
-    d=choose(discover(),sn,"stock" if cmd=="prepare" else "hub")
-    with lock(d.serial) as fd:
-        u=Updater(d.serial,fd,t)
-        if cmd in ("prepare","update","bootsel"):
-            check(len(args)==int(cmd=="update"),"update needs a UF2. prepare/bootsel take no arguments")
-            if cmd=="prepare": check(sn,"Supply the assigned stock probe serial")
-            plan=image(args[0]) if args else None
-            u.start(d,cmd=="prepare",plan)
-            if plan: print(u.finish(plan))
-            else: print(u.journal.read_text())
+    d = choose(discover(), sn, "stock" if cmd == "prepare" else "hub")
+    if cmd in ("flash", "debug", "monitor"):
+        from target import Route, monitor
+
+        check(
+            len(args) == (2 if cmd == "flash" else 1) and args[0] in ("1", "2", "3"),
+            "Expected slot 1, 2 or 3",
+        )
+        slot = int(args[0])
+        if cmd == "monitor":
+            return monitor(d, slot, t)
+        with lock(d.serial) as fd, Route(d, fd, t, slot).owned() as route:
+            if cmd == "debug":
+                route.debug()
+            else:
+                print(route.flash(args[1]))
+        return
+    readonly = cmd in (
+        "help",
+        "info",
+        "version",
+        "status",
+        "pins",
+        "diagnostics",
+        "log",
+        "selftest",
+    )
+    with nullcontext() if readonly else lock(d.serial) as fd:
+        u = Updater(d.serial, fd, t)
+        if cmd in ("prepare", "update", "bootsel"):
+            check(
+                len(args) == int(cmd == "update"),
+                "update needs a UF2. prepare/bootsel take no arguments",
+            )
+            if cmd == "prepare":
+                check(sn, "Supply the assigned stock probe serial")
+            plan = image(args[0]) if args else None
+            u.start(d, cmd == "prepare", plan)
+            if plan:
+                print(u.finish(plan))
+            else:
+                print(u.journal.read_text())
         else:
-            with Control(d,t) as c:
-                names={"diagnostics":"DIAG","release":"RELEASE FORCE"}
-                check(cmd in ("help","info","version","status","diagnostics","log","selftest","reboot","release","deselect","reset","select","uart"),"Unknown command")
-                check(all(x in ("1","2","3","on","off") or (cmd=="log" and x.isdigit()) for x in args),"Invalid arguments")
-                print(c.ask(" ".join([names.get(cmd,cmd.upper()), *[x.upper() for x in args]])))
+            with Control(d, t) as c:
+                names = {"diagnostics": "DIAG", "release": "RELEASE FORCE"}
+                if cmd == "release" and args in (["force"], ["FORCE"]):
+                    args = []
+                check(
+                    all(
+                        x in ("1", "2", "3", "on", "off")
+                        or (cmd == "log" and x.isdigit())
+                        for x in args
+                    ),
+                    "Invalid arguments",
+                )
+                print(
+                    c.ask(
+                        " ".join(
+                            [names.get(cmd, cmd.upper()), *[x.upper() for x in args]]
+                        )
+                    )
+                )
+
+            if cmd == "reboot":
+
+                def back(devices):
+                    for candidate in devices:
+                        if (
+                            candidate.path == d.path
+                            and candidate.kind == "hub"
+                            and candidate.addr != d.addr
+                            and len(candidate.ports) == 4
+                        ):
+                            return choose(devices, d.serial)
+                    return None
+
+                fresh = u.wait(back, "probe to reboot")
+                check(fresh.path == d.path, "Wrong returning port")
+                with Control(fresh, t) as c:
+                    print(c.ask("VERSION"))
 
 
-if __name__=="__main__":
-    try: main()
+if __name__ == "__main__":
+    try:
+        main()
     except (Error, OSError, ValueError, KeyError, serial.SerialException) as exc:
-        print(str(exc),file=sys.stderr)
-        sys.exit(getattr(exc,"code",5))
-
+        print(str(exc), file=sys.stderr)
+        sys.exit(getattr(exc, "code", 5))

@@ -6,3 +6,7 @@ g++ -std=c++17 -Wall -Wextra -Werror -O1 -g -fsanitize=address,undefined -fno-om
 build/core-test
 PYTHONPATH=host python3 -m unittest discover -s tests -v
 for elf in artifacts/zero/*.elf; do python3 tests/check_usb.py "$elf"; done
+g++ -std=c++17 -Wall -Wextra -Werror -O1 -g -fsanitize=address,undefined -no-pie -Isrc -DSIM_TEST src/{core,dap,sim}.cpp -o build/session-test
+build/session-test
+g++ -std=c++17 -Wall -Wextra -Werror -O2 -Isrc tests/load.cpp src/core.cpp -o build/load-test
+build/load-test

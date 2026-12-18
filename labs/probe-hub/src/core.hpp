@@ -14,8 +14,33 @@
 #define HUB_BUILD HUB_VERSION "-" HUB_PROFILE "-" HUB_REV
 
 namespace hub {
+struct Indicator {
+    uint32_t last = 0;
+    uint32_t next(uint32_t now, unsigned slot, bool full) {
+        if (now - last < 50000 || full)
+            return 0;
+        last = now;
+        static constexpr uint32_t colors[] = {0x00000300, 0x00040000, 0x04000000, 0x03000300};
+        return colors[slot];
+    }
+};
+
 enum class Action { none, reboot, bootsel };
-enum class Event : uint8_t { start, mount, loss, select, release, reset, busy, fault, update, connect, disconnect, stale, uart };
+enum class Event : uint8_t {
+    start,
+    mount,
+    loss,
+    select,
+    release,
+    reset,
+    busy,
+    fault,
+    update,
+    connect,
+    disconnect,
+    stale,
+    uart
+};
 struct Port {
     unsigned baud = 115200;
     volatile unsigned rx = 0, tx = 0, dropped = 0, errors = 0;
@@ -39,8 +64,8 @@ struct Packet {
 
 // One foreground owner for commands, queued groups, PIO and target changes.
 struct Hub {
-    explicit Hub(Device& device) : io(device) { log(Event::start); }
-    Device& io;
+    explicit Hub(Device &device) : io(device) { log(Event::start); }
+    Device &io;
     unsigned slot = 0;
     unsigned epoch = 1, commands = 0, rejects = 0, stale = 0, forced = 0, faults = 0, packets = 0;
     bool active = false;
@@ -48,7 +73,11 @@ struct Hub {
     static constexpr unsigned depth = 8;
     Packet queue[depth]{};
     unsigned head = 0, count = 0, ready = 0;
-    struct Record { unsigned ms; Event event; uint8_t slot; };
+    struct Record {
+        unsigned ms;
+        Event event;
+        uint8_t slot;
+    };
 #ifdef HUB_DIAGNOSTIC
     static constexpr unsigned logSize = 128;
 #else
@@ -61,8 +90,10 @@ struct Hub {
     void invalidate();
     void lost();
     bool enqueue(const uint8_t *bytes, unsigned n, unsigned received_epoch);
-    bool pop(Packet& packet);
-    bool current(const Packet& p) const { return p.epoch == epoch && p.slot == slot && action == Action::none; }
+    bool pop(Packet &packet);
+    bool current(const Packet &p) const {
+        return p.epoch == epoch && p.slot == slot && action == Action::none;
+    }
     void command(const char *line, char *out, size_t cap);
 };
 
@@ -71,6 +102,9 @@ struct Line {
     unsigned n = 0;
     bool invalid = false;
     bool feed(char c);
-    void clear() { invalid=false; n=0; }
+    void clear() {
+        invalid = false;
+        n = 0;
+    }
 };
-}
+} // namespace hub
