@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+import argparse
+import json
+import sys
+import serial
+from link import Control, Error, check, choose, discover, lock
+from update import Updater, image
+
+
+def main():
+    parser = argparse.ArgumentParser(description="miniMIDI USB probe hub")
+    parser.add_argument("--serial",type=str.upper)
+    parser.add_argument("--timeout",type=float,default=10)
+    parser.add_argument("command")
+    parser.add_argument("args",nargs="*")
+    a=parser.parse_args()
+    cmd,args,sn,t=a.command,a.args,a.serial,a.timeout
+    check(0<t<86400,"Invalid timeout")
+    if cmd=="list":
+        for d in discover(): print(json.dumps(d._asdict()))
+        return
+    if cmd in ("install","recover"):
+        check(sn and len(args)==1, "Specify --serial and one Zero hub UF2")
+        plan=image(args[0])
+        with lock(sn) as fd:
+            print(Updater(sn,fd,t).finish(plan,cmd=="recover"))
+        return
+    d=choose(discover(),sn,"stock" if cmd=="prepare" else "hub")
+    with lock(d.serial) as fd:
+        u=Updater(d.serial,fd,t)
+        if cmd in ("prepare","update","bootsel"):
+            check(len(args)==int(cmd=="update"),"update needs a UF2. prepare/bootsel take no arguments")
+            if cmd=="prepare": check(sn,"Supply the assigned stock probe serial")
+            plan=image(args[0]) if args else None
+            u.start(d,cmd=="prepare",plan)
+            if plan: print(u.finish(plan))
+            else: print(u.journal.read_text())
+        else:
+            with Control(d,t) as c:
+                names={"diagnostics":"DIAG","release":"RELEASE FORCE"}
+                check(cmd in ("help","info","version","status","diagnostics","log","selftest","reboot","release","deselect","reset","select","uart"),"Unknown command")
+                check(all(x in ("1","2","3","on","off") or (cmd=="log" and x.isdigit()) for x in args),"Invalid arguments")
+                print(c.ask(" ".join([names.get(cmd,cmd.upper()), *[x.upper() for x in args]])))
+
+
+if __name__=="__main__":
+    try: main()
+    except (Error, OSError, ValueError, KeyError, serial.SerialException) as exc:
+        print(str(exc),file=sys.stderr)
+        sys.exit(getattr(exc,"code",5))
+

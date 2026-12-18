@@ -35,3 +35,12 @@ The change from the incumbent firmware to the hub on a **probe**. The operator m
 **Probe update**
 Replacement of the **probe**'s own firmware, including a return to a previous version.
 _Avoid_ using “flash” alone when it could also mean programming a **target**.
+
+**Commissioning**
+The initial identification of the **target** wired to each **slot**. Fixed wiring keeps that association valid until a board or connection changes.
+
+**Forced release**
+Ending SWD access and clearing the **selection** when a **session owner** cannot finish normally. A halted **target** may remain halted.
+
+**Recovery**
+Restoring the same **probe** to a known-good build after an interrupted or unsuccessful **probe update**.

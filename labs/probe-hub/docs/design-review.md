@@ -14,7 +14,7 @@ Design interview and source review for the [implementation brief](../BRIEF.md). 
 
 - The CLI supervises unmodified OpenOCD and GDB for automation. Manual use needs exclusive ownership. A silent debugger keeps its session. Block reassignment until the old client and its outstanding work are excluded.
 - After observing the transition on the uniquely matched assigned port, the updater may run the volatile flash ID helper there. Ambiguous routing permits no device writes. Require a matching flash ID before erasing or programming. A lost transition cannot authorize an automatic retry.
-- Expect fixed target wiring after setup. Routine headless use should require no operator confirmation. How to verify the slot mapping during setup remains under discussion.
+- Expect fixed target wiring after setup. Routine headless use should require no operator confirmation. Identify each target at commissioning, automatically check available IDs during programming and reject contradictory evidence. Avoid extra halts during routine selection.
 
 ## Identifying and resetting a target over the debug header
 
@@ -50,3 +50,9 @@ The [Zero schematic](https://files.waveshare.com/upload/4/4c/RP2040_Zero.pdf) ex
 The [Pico datasheet, section 2.1](https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf#page=8) describes the weak pull-up on RUN. The [RP2040 datasheet, sections 5.5.1–5.5.3](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf) lists reset pull-downs on GP1, GP26 and GP27. With just two equal opposing pulls, the estimated voltage is 1.65 V on a 3.3 V system, below the specified 2 V digital high threshold. This illustrates a risk during reset or ROM entry, even with both boards powered. Application code cannot remove the pull before it runs. The estimate is not a measurement.
 
 GP26 and GP27 are also ADC-capable pads without the fault-tolerant designation of GP1. Review both directions of current flow, including a powered target's RUN pull-up or idle UART TX when the probe loses power. USB can report configured pad state and evidence of a restart, but it cannot show leakage current or rule out a short glitch.
+
+## Agreed recovery behavior
+
+- Use SWD reset by default. Keep optional RUN disconnected in the direct-wire guide. If a debug session occupies SWD, report busy instead of switching targets.
+- Forced release ends in no selection. Do not send resume or reset to the old target. It could be halted halfway through programming.
+- An explicit, scriptable recovery can reinstall a known-good build after interrupted self-update. Re-establish the saved physical port and unique flash identity before writing. Leave other bootloaders alone.
