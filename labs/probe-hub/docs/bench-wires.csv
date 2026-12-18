@@ -93,16 +93,16 @@ Step,Section,From,To,Part or instruction
 092,Amplifiers,C GP20 (p26),Amp C DIN,Yellow. GP20 feeds DIN. Leave the amp SD pad open. Send silence first and duplicate mono into both slots.
 093,Amplifiers,Amp C +,Speaker C +,"Existing isolated pair, check polarity and rating"
 094,Amplifiers,Amp C −,Speaker C −,Existing pair. Never ground a speaker lead.
-095,Storage,A 3V3 (p36) tap,Reader 3V3,Check 3.3 V headroom for write peaks. Never apply 5 V.
-096,Storage,Reader GND,A GND (p18),Keep the return alongside the SPI bundle.
-097,Storage,A GP13 (p17),Reader CS,"SPI1, manual CS"
-098,Storage,A GP11 (p15),Reader MOSI,"SPI1, manual CS"
-099,Storage,A GP10 (p14),Reader CLK,"SPI1, manual CS"
-100,Storage,Reader MISO,A GP12 (p16),SPI1 RX
-101,Display,B 3V3 (p36) tap,OLED VCC,Right of B. Third pad down on the left edge of the display. Verify four isolated rows before power.
+095,Storage,A 3V3 (p36) tap,Reader 3V3,Orange. Reader 3V3 is the top pad below the white power inlet. Use A’s 3.3 V only. Check the far end and headroom for write peaks.
+096,Storage,Reader GND,A GND (p18),Black. Reader GND is the bottom pad above amp A. Check the return to A p18.
+097,Storage,A GP13 (p17),Reader CS,Second pad down. SPI1 manual chip select.
+098,Storage,A GP11 (p15),Reader MOSI,Third pad down. SPI1 TX to the reader.
+099,Storage,A GP10 (p14),Reader CLK,Fourth pad down. SPI1 clock.
+100,Storage,Reader MISO,A GP12 (p16),Fifth pad down. SPI1 RX from the reader.
+101,Display,B 3V3 (p36) tap,OLED VCC,Orange. Third pad down. Check B 3V3 and four isolated rows before power.
 102,Display,OLED GND,B GND (p18),Black. Bottom pad of the display header to B ground.
-103,Display,B GP28 (p34),OLED SDA,Top pad of display. Local I2C0 on B.
-104,Display,B GP29 (p35),OLED SCL,Second pad down on display. Local I2C0 on B.
+103,Display,B GP28 (p34),OLED SDA,Blue. Top pad of the display. Local I2C0 SDA on B.
+104,Display,B GP29 (p35),OLED SCL,Grey. Second pad down. Local I2C0 SCL on B.
 105,Pixels,Center +5 V,Strip +5 V,Blue power lead as reported. Verify the +5 V marking at the strip input and start with a single dim pixel.
 106,Pixels,Strip GND,Center GND,Black return. Check strip polarity. Use a separate rated feed and return before increasing load.
 107,Pixels,B GP14 (p19),Strip DIN,White. B GP14 directly to the data input. DOUT stays open.

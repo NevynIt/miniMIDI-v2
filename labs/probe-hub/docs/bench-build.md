@@ -21,7 +21,7 @@ Open the [interactive map](bench-map.html) in a browser. Scroll over a pin to zo
 
 The map and print sheets simplify the cable paths so you can trace each pair. In the **Probe** view, follow green from the Zero to GP1 on each YD and blue from GP0 back to the Zero. The other blue probe lead for B runs from Zero GP2 to SWDIO. The blue I²C lead on each **YD** runs from GP2 to SDA.
 
-Open the [full drawing](bench-physical.svg) and zoom in. Each route has a title with its [checklist number](bench-wires.csv) and endpoints. Rings mark contacts. Crossings stay separate. Slashed circles mark open pins. Use the printed pin or a free hole on its connected strip. Check the right board’s rows 33–41 before using them. The OLED sits to the right of B. Read its left edge downward as SDA, SCL, VCC, GND. Put each pad in a separate row. On the strip, blue is +5 V, white is DIN and black is GND. The drawing shows the fitted probe, strip and shared I²C colors and the planned [local audio colors](#microphones-and-speakers). Rail tap heights are schematic.
+Open the [full drawing](bench-physical.svg) and zoom in. Each route has a title with its [checklist number](bench-wires.csv) and endpoints. Rings mark contacts. Crossings stay separate. Slashed circles mark open pins. Use the printed pin or a free hole on its connected strip. Check the right board’s rows 33–41 before using them. On the left, the microSD reader sits between the white power inlet and amp A. On the right, read the OLED header from top to bottom as blue SDA, grey SCL, orange VCC and black GND. Put each pad in a separate row. On the strip, blue is +5 V, white is DIN and black is GND. The drawing shows the fitted probe, strip and shared I²C colors and the planned [local audio colors](#microphones-and-speakers). Rail tap heights are schematic.
 
 The drawing shows the internal pull-up trial. Leave **028 and 032** out and keep b33 and b34 empty. Never replace a resistor with a wire. The USB paths in dashes show a later test. For initial SWD and UART checks, use the white USB cable from the PC to the probe and the grey braided one to A, the 5 V adapter for B and C, and common ground. Leave the amplifiers disconnected during reset tests.
 
@@ -217,7 +217,7 @@ This setup gives no guaranteed reset mute. Send silence before stopping clocks. 
 
 ### Blue microSD reader to A
 
-Use SPI1 on A’s inner edge. The order below is top to bottom on the blue module in the top view. Its six-pin header sits beside B but the data and storage belong to A.
+The blue reader sits on the **left edge between the white power inlet and amplifier A**. The card slides in from the left. Read the six pads from top to bottom with the header facing inwards. Orange 3V3 and black GND flank the four planned SPI1 wires. The module ends are visible in the close-up. Check the YD ends against the table.
 
 | Reader | Connect to | Notes |
 |---|---|---|
@@ -232,7 +232,7 @@ Use the reader’s four 10 kΩ resistors and two fitted capacitors for initial t
 
 ### OLED to B
 
-Use **B GP28 p34 → SDA**, **B GP29 p35 → SCL**, **B 3V3 p36 → VCC** and **OLED GND → B GND p18**. This is the order down the left edge of the relocated display. Check each contact is isolated from its neighbors and the long power rails. R6 and R7 carry 472 markings, consistent with onboard 4.7 kΩ pull-ups. Skip duplicate resistors. This I²C0 bus is separate from the shared I²C1 pair.
+Read down the left edge of the display. **Blue SDA goes to B GP28 p34** and **grey SCL goes to B GP29 p35**. The orange VCC and black GND leads follow. Check their far ends against B 3V3 p36 and B GND p18. This is the local I²C0 bus. The shared I²C1 bus still uses blue GP2 and green GP3. Check each contact is isolated from its neighbors and the long power rails. R6 and R7 carry 472 markings, consistent with onboard 4.7 kΩ pull-ups. Skip duplicate resistors.
 
 R11 at 0x78 appears populated and R12 at 0x7A appears empty. The printed values include the write bit. Start with the 7-bit address **0x3C** and check 0x3D if needed. Scan at 100 kHz. Test the first and last columns. A scan alone cannot distinguish the controller. See [SSD1306 addressing](https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf#page=19).
 

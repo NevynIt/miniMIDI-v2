@@ -183,20 +183,20 @@
 <text x="1216" y="525" fill="#663c9d" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">GP4</text>
 <text x="944" y="525" fill="#663c9d" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">D0 in</text>
 <rect x="1446" y="502" width="291" height="31" rx="4" fill="#fbe7f0" stroke="none" stroke-width="1"/>
-<circle cx="1422" cy="517" r="8" fill="#e4c57e"/><circle cx="1422" cy="517" r="4.0" fill="#243640"/>
+<circle cx="1422" cy="517" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#828992"><title>OLED SCL · grey</title></circle>
 <text x="1386" y="524" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p35</text>
 <text x="1456" y="525" fill="#913961" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP29</text>
-<text x="1728" y="525" fill="#913961" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">OLED SCL</text>
+<text x="1728" y="525" fill="#913961" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">OLED SCL · grey</text>
 <rect x="935" y="537" width="291" height="31" rx="4" fill="#f1eafb" stroke="none" stroke-width="1"/>
 <circle cx="1250" cy="552" r="8" fill="#e4c57e"/><circle cx="1250" cy="552" r="4.0" fill="#243640"/>
 <text x="1286" y="559" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p7</text>
 <text x="1216" y="560" fill="#663c9d" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">GP5</text>
 <text x="944" y="560" fill="#663c9d" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">D1 out</text>
 <rect x="1446" y="537" width="291" height="31" rx="4" fill="#fbe7f0" stroke="none" stroke-width="1"/>
-<circle cx="1422" cy="552" r="8" fill="#e4c57e"/><circle cx="1422" cy="552" r="4.0" fill="#243640"/>
+<circle cx="1422" cy="552" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#194ab5"><title>OLED SDA · blue</title></circle>
 <text x="1386" y="559" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p34</text>
 <text x="1456" y="560" fill="#913961" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP28</text>
-<text x="1728" y="560" fill="#913961" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">OLED SDA</text>
+<text x="1728" y="560" fill="#913961" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">OLED SDA · blue</text>
 <rect x="935" y="572" width="291" height="31" rx="4" fill="#e3edf0" stroke="none" stroke-width="1"/>
 <circle cx="1250" cy="587" r="8" fill="#e4c57e"/><circle cx="1250" cy="587" r="4.0" fill="#243640"/>
 <text x="1286" y="594" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p8</text>
