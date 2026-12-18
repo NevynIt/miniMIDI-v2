@@ -1682,7 +1682,7 @@
 <text x="332.3" y="364.7" fill="#ffffff" font-size="7.6" font-family="DejaVu Sans Mono,monospace" font-weight="600" text-anchor="end">VDD</text>
 <use xlink:href="#pad" x="338" y="376.4"/>
 <text x="332.3" y="379.1" fill="#ffffff" font-size="7.6" font-family="DejaVu Sans Mono,monospace" font-weight="600" text-anchor="end">SD</text>
-<text x="310" y="338" fill="#ffffff" font-size="9.5" font-family="DejaVu Sans,sans-serif" font-weight="700" text-anchor="middle">MIC A</text>
+<text x="310" y="342" fill="#ffffff" font-size="9.5" font-family="DejaVu Sans,sans-serif" font-weight="700" text-anchor="middle">MIC A</text>
 <text x="310" y="390" fill="#bbc7d1" font-size="9" font-family="DejaVu Sans,sans-serif" font-weight="600" text-anchor="middle">I²S</text>
 <circle cx="626" cy="572" r="39" fill="#9dacaf" stroke="none" stroke-width="1"/>
 <circle cx="624" cy="569" r="38" fill="#171f27" stroke="#b79b63" stroke-width="3.3"/>
@@ -1699,7 +1699,7 @@
 <text x="646.3" y="571.7" fill="#ffffff" font-size="7.6" font-family="DejaVu Sans Mono,monospace" font-weight="600" text-anchor="end">VDD</text>
 <use xlink:href="#pad" x="652" y="583.4"/>
 <text x="646.3" y="586.1" fill="#ffffff" font-size="7.6" font-family="DejaVu Sans Mono,monospace" font-weight="600" text-anchor="end">SD</text>
-<text x="624" y="545" fill="#ffffff" font-size="9.5" font-family="DejaVu Sans,sans-serif" font-weight="700" text-anchor="middle">MIC B</text>
+<text x="624" y="549" fill="#ffffff" font-size="9.5" font-family="DejaVu Sans,sans-serif" font-weight="700" text-anchor="middle">MIC B</text>
 <text x="624" y="597" fill="#bbc7d1" font-size="9" font-family="DejaVu Sans,sans-serif" font-weight="600" text-anchor="middle">I²S</text>
 <rect x="134.6" y="580" width="108" height="104" rx="7" fill="#122c41" stroke="none" stroke-width="1" opacity=".16"/>
 <rect x="133" y="577" width="108" height="104" rx="7" fill="#563463" stroke="#352441" stroke-width="1"/>
@@ -1801,10 +1801,10 @@
 <text x="766" y="713.1" fill="#ffffff" font-size="11" font-family="DejaVu Sans,sans-serif" font-weight="700" text-anchor="middle">+</text>
 <path d="M432 175L432 1015" fill="none" stroke="#cb283d" stroke-width="3.8" opacity=".37"/>
 <path d="M446.3 175L446.3 1015" fill="none" stroke="#161b22" stroke-width="3.8" opacity=".37"/>
-<rect x="409.5" y="1033.26" width="31" height="15.48" rx="3" fill="#ffffff" stroke="#cb283d" stroke-width="0.85"/>
-<text x="425" y="1044.15" fill="#cb283d" font-size="9" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">+5 V</text>
-<rect x="442" y="1033.26" width="26" height="15.48" rx="3" fill="#ffffff" stroke="#161b22" stroke-width="0.85"/>
-<text x="455" y="1044.15" fill="#161b22" font-size="9" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">GND</text>
+<rect x="404.5" y="1033.26" width="31" height="15.48" rx="3" fill="#ffffff" stroke="#cb283d" stroke-width="0.85"/>
+<text x="420" y="1044.15" fill="#cb283d" font-size="9" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">+5 V</text>
+<rect x="447" y="1033.26" width="26" height="15.48" rx="3" fill="#ffffff" stroke="#161b22" stroke-width="0.85"/>
+<text x="460" y="1044.15" fill="#161b22" font-size="9" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">GND</text>
 <rect x="533" y="604.56" width="70" height="11.6" rx="3" fill="#ffffff" stroke="#118141" stroke-width="0.9"/>
 <circle cx="539" cy="610.36" r="3.5" fill="#ffffff" stroke="#118141" stroke-width="1.2"/>
 <circle cx="553.3" cy="610.36" r="1.8" fill="#118141" stroke="none" stroke-width="1"/>
@@ -1871,9 +1871,9 @@
 <path d="M-96 -20L-110.00 -20.00Q-124 -20 -124.00 -6.00L-124.00 1067.00Q-124 1119 -72.00 1119.00L286.50 1119.00Q309 1119 309.00 1096.50L309 1074" fill="none" stroke="#e77122" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-59" data-step="59" data-group="usb"><title>059  ·  Verified black host port → Black hub upstream</title>
-<path d="M150 724L127.00 724.00Q104 724 104.00 701.00L104.00 547.92Q104 508 65.00 499.50L65.00 499.50Q26 491 26.00 451.08L26.00 428.71Q26 389 65.00 381.50L65.00 381.50Q104 374 104.00 334.29L104.00 95.00Q104 48 151.00 48.00L200.00 48.00Q247 48 276.02 11.03L309.19 -31.23Q320 -45 337.50 -45.00L355 -45" fill="none" stroke="#ffffff" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M150 724L127.00 724.00Q104 724 104.00 701.00L104.00 547.92Q104 508 65.00 499.50L65.00 499.50Q26 491 26.00 451.08L26.00 428.71Q26 389 65.00 381.50L65.00 381.50Q104 374 104.00 334.29L104.00 95.00Q104 48 151.00 48.00L200.00 48.00Q247 48 276.02 11.03L309.19 -31.23Q320 -45 337.50 -45.00L355 -45" fill="none" stroke="#202d39" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="14 8"/>
-<path d="M150 724L127.00 724.00Q104 724 104.00 701.00L104.00 547.92Q104 508 65.00 499.50L65.00 499.50Q26 491 26.00 451.08L26.00 428.71Q26 389 65.00 381.50L65.00 381.50Q104 374 104.00 334.29L104.00 95.00Q104 48 151.00 48.00L200.00 48.00Q247 48 276.02 11.03L309.19 -31.23Q320 -45 337.50 -45.00L355 -45" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity=".28" stroke-dasharray="14 8"/>
+<path d="M150 724L117.00 724.00Q93 724 93.00 700.00L93.00 508.00Q93 484 69.00 484.00L50.00 484.00Q26 484 26.00 460.00L26.00 412.00Q26 388 50.00 388.00L81.00 388.00Q105 388 105.00 364.00L105.00 72.00Q105 48 129.00 48.00L294.00 48.00Q318 48 318.00 24.00L318.00 -26.50Q318 -45 336.50 -45.00L355 -45" fill="none" stroke="#ffffff" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M150 724L117.00 724.00Q93 724 93.00 700.00L93.00 508.00Q93 484 69.00 484.00L50.00 484.00Q26 484 26.00 460.00L26.00 412.00Q26 388 50.00 388.00L81.00 388.00Q105 388 105.00 364.00L105.00 72.00Q105 48 129.00 48.00L294.00 48.00Q318 48 318.00 24.00L318.00 -26.50Q318 -45 336.50 -45.00L355 -45" fill="none" stroke="#202d39" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="14 8"/>
+<path d="M150 724L117.00 724.00Q93 724 93.00 700.00L93.00 508.00Q93 484 69.00 484.00L50.00 484.00Q26 484 26.00 460.00L26.00 412.00Q26 388 50.00 388.00L81.00 388.00Q105 388 105.00 364.00L105.00 72.00Q105 48 129.00 48.00L294.00 48.00Q318 48 318.00 24.00L318.00 -26.50Q318 -45 336.50 -45.00L355 -45" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity=".28" stroke-dasharray="14 8"/>
 </g>
 <g id="lead-60" data-step="60" data-group="usb"><title>060  ·  Black hub downstream → B native USB-C</title>
 <path d="M580 -40L602.50 -40.00Q625 -40 625.00 -17.50L625 116" fill="none" stroke="#ffffff" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
@@ -1920,69 +1920,57 @@
 <path d="M788 689L916.00 689.00Q962 689 962.00 735.00L962 919" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
 <path d="M788 689L916.00 689.00Q962 689 962.00 735.00L962 919" fill="none" stroke="#222d36" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
-<g id="lead-15" data-step="15" data-group="probe"><title>015  ·  Center GND → B debug GND</title>
-<path d="M446.3 334.35L476.00 334.35Q487 334.35 487.00 345.35L487.00 410.00Q487 421 492.88 430.29L531.12 490.71Q537 500 548.00 500.00L642.75 500.00Q653.75 500 653.75 489.00L653.75 475" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M446.3 334.35L476.00 334.35Q487 334.35 487.00 345.35L487.00 410.00Q487 421 492.88 430.29L531.12 490.71Q537 500 548.00 500.00L642.75 500.00Q653.75 500 653.75 489.00L653.75 475" fill="none" stroke="#161b22" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-</g>
-<g id="lead-20" data-step="20" data-group="probe"><title>020  ·  Center GND → C debug GND</title>
-<path d="M446.3 782.3L411.00 782.30Q400 782.3 400.00 771.30L400.00 696.00Q400 685 409.42 679.32L531.58 605.68Q541 600 548.49 608.06L599.51 662.94Q607 671 607.00 682.00L607 738" fill="none" stroke="#ffffff" stroke-width="6.65" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M446.3 782.3L411.00 782.30Q400 782.3 400.00 771.30L400.00 696.00Q400 685 409.42 679.32L531.58 605.68Q541 600 548.49 608.06L599.51 662.94Q607 671 607.00 682.00L607 738" fill="none" stroke="#828992" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
-</g>
-<g id="lead-23" data-step="23" data-group="probe"><title>023  ·  Probe GP4 TX → C GP1 (p2)</title>
-<path d="M332 242.8L397.00 242.80Q408 242.8 408.18 253.80L414.82 671.00Q415 682 422.39 690.15L698.61 994.85Q706 1003 706.00 1014.00L706.00 1017.42Q706 1028.42 695.00 1028.42L679 1028.42" fill="none" stroke="#ffffff" stroke-width="6.15" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M332 242.8L397.00 242.80Q408 242.8 408.18 253.80L414.82 671.00Q415 682 422.39 690.15L698.61 994.85Q706 1003 706.00 1014.00L706.00 1017.42Q706 1028.42 695.00 1028.42L679 1028.42" fill="none" stroke="#00876e" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round"/>
-</g>
 <g id="lead-101" data-step="101" data-group="ui"><title>101  ·  B 3V3 (p36) tap → OLED VCC</title>
-<path d="M678 201.78L767.00 201.78Q778 201.78 778.00 212.78L778.00 427.00Q778 438 767.00 438.00L703.00 438.00Q692 438 692.00 449.00L692.00 524.20Q692 532.7 700.50 532.70L709 532.7" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M678 201.78L767.00 201.78Q778 201.78 778.00 212.78L778.00 427.00Q778 438 767.00 438.00L703.00 438.00Q692 438 692.00 449.00L692.00 524.20Q692 532.7 700.50 532.70L709 532.7" fill="none" stroke="#e35216" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M678 201.78L769.00 201.78Q778 201.78 778.00 210.78L778.00 436.00Q778 445 769.00 445.00L693.00 445.00Q684 445 684.00 454.00L684.00 523.70Q684 532.7 693.00 532.70L709 532.7" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M678 201.78L769.00 201.78Q778 201.78 778.00 210.78L778.00 436.00Q778 445 769.00 445.00L693.00 445.00Q684 445 684.00 454.00L684.00 523.70Q684 532.7 693.00 532.70L709 532.7" fill="none" stroke="#e35216" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-103" data-step="103" data-group="ui"><title>103  ·  B GP28 (p34) → OLED SDA</title>
-<path d="M678 231.42L744.00 231.42Q755 231.42 755.00 242.42L755.00 407.00Q755 418 744.00 418.00L695.00 418.00Q684 418 684.00 429.00L684.00 493.00Q684 504 695.00 504.00L709 504" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M678 231.42L744.00 231.42Q755 231.42 755.00 242.42L755.00 407.00Q755 418 744.00 418.00L695.00 418.00Q684 418 684.00 429.00L684.00 493.00Q684 504 695.00 504.00L709 504" fill="none" stroke="#b1196b" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M678 231.42L749.00 231.42Q756 231.42 756.00 238.42L756.00 418.00Q756 425 749.00 425.00L707.00 425.00Q700 425 700.00 432.00L700.00 499.50Q700 504 704.50 504.00L709 504" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M678 231.42L749.00 231.42Q756 231.42 756.00 238.42L756.00 418.00Q756 425 749.00 425.00L707.00 425.00Q700 425 700.00 432.00L700.00 499.50Q700 504 704.50 504.00L709 504" fill="none" stroke="#b1196b" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-104" data-step="104" data-group="ui"><title>104  ·  B GP29 (p35) → OLED SCL</title>
-<path d="M678 216.6L755.00 216.60Q766 216.6 766.00 227.60L766.00 417.00Q766 428 755.00 428.00L687.00 428.00Q676 428 676.00 439.00L676.00 507.35Q676 518.35 687.00 518.35L709 518.35" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M678 216.6L755.00 216.60Q766 216.6 766.00 227.60L766.00 417.00Q766 428 755.00 428.00L687.00 428.00Q676 428 676.00 439.00L676.00 507.35Q676 518.35 687.00 518.35L709 518.35" fill="none" stroke="#d33889" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M678 216.6L759.00 216.60Q767 216.6 767.00 224.60L767.00 427.00Q767 435 759.00 435.00L700.00 435.00Q692 435 692.00 443.00L692.00 510.35Q692 518.35 700.00 518.35L709 518.35" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M678 216.6L759.00 216.60Q767 216.6 767.00 224.60L767.00 427.00Q767 435 759.00 435.00L700.00 435.00Q692 435 692.00 443.00L692.00 510.35Q692 518.35 700.00 518.35L709 518.35" fill="none" stroke="#d33889" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-95" data-step="95" data-group="spi"><title>095  ·  A 3V3 (p36) tap → Reader 3V3</title>
-<path d="M257 990.35L146.00 990.35Q136 990.35 136.00 980.35L136.00 788.00Q136 778 145.52 774.94L319.48 719.06Q329 716 329.00 706.00L329.00 558.00Q329 548 331.78 538.39L361.22 436.61Q364 427 374.00 427.00L556.00 427.00Q566 427 566.00 437.00L566.00 441.00Q566 451 556.00 451.00L546 451" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M257 990.35L146.00 990.35Q136 990.35 136.00 980.35L136.00 788.00Q136 778 145.52 774.94L319.48 719.06Q329 716 329.00 706.00L329.00 558.00Q329 548 331.78 538.39L361.22 436.61Q364 427 374.00 427.00L556.00 427.00Q566 427 566.00 437.00L566.00 441.00Q566 451 556.00 451.00L546 451" fill="none" stroke="#e35216" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M257 990.35L149.00 990.35Q140 990.35 140.00 981.35L140.00 764.00Q140 755 149.00 755.00L329.00 755.00Q338 755 338.00 746.00L338.00 435.00Q338 426 347.00 426.00L545.00 426.00Q554 426 554.00 435.00L554.00 447.00Q554 451 550.00 451.00L546 451" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M257 990.35L149.00 990.35Q140 990.35 140.00 981.35L140.00 764.00Q140 755 149.00 755.00L329.00 755.00Q338 755 338.00 746.00L338.00 435.00Q338 426 347.00 426.00L545.00 426.00Q554 426 554.00 435.00L554.00 447.00Q554 451 550.00 451.00L546 451" fill="none" stroke="#e35216" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-65" data-step="65" data-group="audio"><title>065  ·  A 3V3 (p36) tap → Mic A VDD</title>
-<path d="M257 990.35L161.00 990.35Q150 990.35 150.00 979.35L150.00 793.00Q150 782 160.66 779.27L260.34 753.73Q271 751 271.00 740.00L271.00 453.00Q271 442 279.85 435.47L342.55 389.23Q351 383 351.00 372.50L351.00 368.50Q351 362 344.50 362.00L338 362" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M257 990.35L161.00 990.35Q150 990.35 150.00 979.35L150.00 793.00Q150 782 160.66 779.27L260.34 753.73Q271 751 271.00 740.00L271.00 453.00Q271 442 279.85 435.47L342.55 389.23Q351 383 351.00 372.50L351.00 368.50Q351 362 344.50 362.00L338 362" fill="none" stroke="#e35216" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M257 990.35L113.00 990.35Q105 990.35 105.00 982.35L105.00 500.00Q105 492 113.00 492.00L280.00 492.00Q288 492 288.00 484.00L288.00 448.00Q288 440 296.00 440.00L344.00 440.00Q352 440 352.00 432.00L352.00 369.00Q352 362 345.00 362.00L338 362" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M257 990.35L113.00 990.35Q105 990.35 105.00 982.35L105.00 500.00Q105 492 113.00 492.00L280.00 492.00Q288 492 288.00 484.00L288.00 448.00Q288 440 296.00 440.00L344.00 440.00Q352 440 352.00 432.00L352.00 369.00Q352 362 345.00 362.00L338 362" fill="none" stroke="#e35216" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-66" data-step="66" data-group="audio"><title>066  ·  Mic A GND → A GND (p8)</title>
-<path d="M338 347.6L343.50 347.60Q349 347.6 349.00 353.10L349.00 385.00Q349 396 341.76 404.28L300.24 451.72Q293 460 293.00 471.00L293.00 690.00Q293 701 301.43 708.07L377.57 771.93Q386 779 386.00 790.00L386.00 936.48Q386 947.48 375.00 947.48L364 947.48" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M338 347.6L343.50 347.60Q349 347.6 349.00 353.10L349.00 385.00Q349 396 341.76 404.28L300.24 451.72Q293 460 293.00 471.00L293.00 690.00Q293 701 301.43 708.07L377.57 771.93Q386 779 386.00 790.00L386.00 936.48Q386 947.48 375.00 947.48L364 947.48" fill="none" stroke="#161b22" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M338 347.6L366.00 347.60Q374 347.6 374.00 355.60L374.00 942.48Q374 947.48 369.00 947.48L364 947.48" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M338 347.6L366.00 347.60Q374 347.6 374.00 355.60L374.00 942.48Q374 947.48 369.00 947.48L364 947.48" fill="none" stroke="#161b22" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-74" data-step="74" data-group="audio"><title>074  ·  B GP18 (p24) → Mic B SCK</title>
-<path d="M678 379.62L706.00 379.62Q717 379.62 717.00 390.62L717.00 446.00Q717 457 706.56 460.48L601.41 495.53Q594 498 589.00 504.00L589.00 504.00Q584 510 584.00 517.81L584.00 577.40Q584 583.4 590.00 583.40L596 583.4" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M678 379.62L706.00 379.62Q717 379.62 717.00 390.62L717.00 446.00Q717 457 706.56 460.48L601.41 495.53Q594 498 589.00 504.00L589.00 504.00Q584 510 584.00 517.81L584.00 577.40Q584 583.4 590.00 583.40L596 583.4" fill="none" stroke="#aa4709" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M678 379.62L705.00 379.62Q713 379.62 713.00 387.62L713.00 407.25Q713 415.25 705.00 415.25L693.00 415.25Q685 415.25 685.00 423.25L685.00 505.00Q685 513 677.00 513.00L588.00 513.00Q580 513 580.00 521.00L580.00 575.40Q580 583.4 588.00 583.40L596 583.4" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M678 379.62L705.00 379.62Q713 379.62 713.00 387.62L713.00 407.25Q713 415.25 705.00 415.25L693.00 415.25Q685 415.25 685.00 423.25L685.00 505.00Q685 513 677.00 513.00L588.00 513.00Q580 513 580.00 521.00L580.00 575.40Q580 583.4 588.00 583.40L596 583.4" fill="none" stroke="#aa4709" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-75" data-step="75" data-group="audio"><title>075  ·  B GP19 (p25) → Mic B WS</title>
-<path d="M678 364.8L714.00 364.80Q725 364.8 725.00 375.80L725.00 452.00Q725 463 714.61 466.61L612.71 501.98Q604 505 597.00 511.00L597.00 511.00Q590 517 590.00 526.22L590.00 566.00Q590 569 593.00 569.00L596 569" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M678 364.8L714.00 364.80Q725 364.8 725.00 375.80L725.00 452.00Q725 463 714.61 466.61L612.71 501.98Q604 505 597.00 511.00L597.00 511.00Q590 517 590.00 526.22L590.00 566.00Q590 569 593.00 569.00L596 569" fill="none" stroke="#dc7609" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M678 364.8L714.00 364.80Q722 364.8 722.00 372.80L722.00 415.00Q722 423 714.00 423.00L698.00 423.00Q690 423 690.00 431.00L690.00 513.00Q690 521 682.00 521.00L596.00 521.00Q588 521 588.00 529.00L588.00 565.00Q588 569 592.00 569.00L596 569" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M678 364.8L714.00 364.80Q722 364.8 722.00 372.80L722.00 415.00Q722 423 714.00 423.00L698.00 423.00Q690 423 690.00 431.00L690.00 513.00Q690 521 682.00 521.00L596.00 521.00Q588 521 588.00 529.00L588.00 565.00Q588 569 592.00 569.00L596 569" fill="none" stroke="#dc7609" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-71" data-step="71" data-group="audio"><title>071  ·  B 3V3 (p36) tap → Mic B VDD</title>
-<path d="M678 201.78L735.00 201.78Q746 201.78 746.00 212.78L746.00 514.00Q746 525 737.24 531.65L696.76 562.35Q688 569 677.00 569.00L652 569" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M678 201.78L735.00 201.78Q746 201.78 746.00 212.78L746.00 514.00Q746 525 737.24 531.65L696.76 562.35Q688 569 677.00 569.00L652 569" fill="none" stroke="#e35216" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M678 201.78L737.00 201.78Q745 201.78 745.00 209.78L745.00 435.00Q745 443 737.00 443.00L684.00 443.00Q676 443 676.00 451.00L676.00 561.00Q676 569 668.00 569.00L652 569" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M678 201.78L737.00 201.78Q745 201.78 745.00 209.78L745.00 435.00Q745 443 737.00 443.00L684.00 443.00Q676 443 676.00 451.00L676.00 561.00Q676 569 668.00 569.00L652 569" fill="none" stroke="#e35216" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-76" data-step="76" data-group="audio"><title>076  ·  Mic B SD → B GP21 (p27)</title>
-<path d="M652 583.4L658.50 583.40Q665 583.4 669.75 578.96L725.96 526.51Q734 519 734.00 508.00L734.00 346.16Q734 335.16 723.00 335.16L678 335.16" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M652 583.4L658.50 583.40Q665 583.4 669.75 578.96L725.96 526.51Q734 519 734.00 508.00L734.00 346.16Q734 335.16 723.00 335.16L678 335.16" fill="none" stroke="#933507" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M652 583.4L661.00 583.40Q669 583.4 669.00 575.40L669.00 441.00Q669 433 677.00 433.00L726.00 433.00Q734 433 734.00 425.00L734.00 343.16Q734 335.16 726.00 335.16L678 335.16" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M652 583.4L661.00 583.40Q669 583.4 669.00 575.40L669.00 441.00Q669 433 677.00 433.00L726.00 433.00Q734 433 734.00 425.00L734.00 343.16Q734 335.16 726.00 335.16L678 335.16" fill="none" stroke="#933507" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-70" data-step="70" data-group="audio"><title>070  ·  Mic A SD → A GP21 (p27)</title>
-<path d="M338 376.4L346.00 383.70Q354 391 354.00 401.83L354.00 419.00Q354 430 346.02 437.57L284.98 495.43Q277 503 277.00 514.00L277.00 738.00Q277 749 266.67 752.77L172.33 787.23Q162 791 162.00 802.00L162.00 850.74Q162 861.74 173.00 861.74L257 861.74" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M338 376.4L346.00 383.70Q354 391 354.00 401.83L354.00 419.00Q354 430 346.02 437.57L284.98 495.43Q277 503 277.00 514.00L277.00 738.00Q277 749 266.67 752.77L172.33 787.23Q162 791 162.00 802.00L162.00 850.74Q162 861.74 173.00 861.74L257 861.74" fill="none" stroke="#933507" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M338 376.4L342.00 376.40Q346 376.4 346.00 380.40L346.00 424.00Q346 432 338.00 432.00L288.00 432.00Q280 432 280.00 440.00L280.00 493.00Q280 501 272.00 501.00L120.00 501.00Q112 501 112.00 509.00L112.00 853.74Q112 861.74 120.00 861.74L257 861.74" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M338 376.4L342.00 376.40Q346 376.4 346.00 380.40L346.00 424.00Q346 432 338.00 432.00L288.00 432.00Q280 432 280.00 440.00L280.00 493.00Q280 501 272.00 501.00L120.00 501.00Q112 501 112.00 509.00L112.00 853.74Q112 861.74 120.00 861.74L257 861.74" fill="none" stroke="#933507" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-68" data-step="68" data-group="audio"><title>068  ·  A GP18 (p24) → Mic A SCK</title>
-<path d="M257 818.87L187.00 818.87Q179 818.87 179.00 810.87L179.00 787.00Q179 779 186.74 776.99L248.26 761.01Q256 759 256.00 751.00L256.00 403.00Q256 395 256.00 387.00L256.00 384.40Q256 376.4 264.00 376.40L282 376.4" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M257 818.87L187.00 818.87Q179 818.87 179.00 810.87L179.00 787.00Q179 779 186.74 776.99L248.26 761.01Q256 759 256.00 751.00L256.00 403.00Q256 395 256.00 387.00L256.00 384.40Q256 376.4 264.00 376.40L282 376.4" fill="none" stroke="#aa4709" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M257 818.87L136.00 818.87Q128 818.87 128.00 810.87L128.00 526.00Q128 518 136.00 518.00L245.00 518.00Q253 518 253.00 510.00L253.00 384.40Q253 376.4 261.00 376.40L282 376.4" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M257 818.87L136.00 818.87Q128 818.87 128.00 810.87L128.00 526.00Q128 518 136.00 518.00L245.00 518.00Q253 518 253.00 510.00L253.00 384.40Q253 376.4 261.00 376.40L282 376.4" fill="none" stroke="#aa4709" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-69" data-step="69" data-group="audio"><title>069  ·  A GP19 (p25) → Mic A WS</title>
-<path d="M257 833.16L179.00 833.16Q171 833.16 171.00 825.16L171.00 795.00Q171 787 178.66 784.69L256.34 761.31Q264 759 264.00 751.00L264.00 403.00Q264 395 264.00 387.00L264.00 370.00Q264 362 272.00 362.00L282 362" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M257 833.16L179.00 833.16Q171 833.16 171.00 825.16L171.00 795.00Q171 787 178.66 784.69L256.34 761.31Q264 759 264.00 751.00L264.00 403.00Q264 395 264.00 387.00L264.00 370.00Q264 362 272.00 362.00L282 362" fill="none" stroke="#dc7609" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M257 833.16L128.00 833.16Q120 833.16 120.00 825.16L120.00 518.00Q120 510 128.00 510.00L253.00 510.00Q261 510 261.00 502.00L261.00 370.00Q261 362 269.00 362.00L282 362" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M257 833.16L128.00 833.16Q120 833.16 120.00 825.16L120.00 518.00Q120 510 128.00 510.00L253.00 510.00Q261 510 261.00 502.00L261.00 370.00Q261 362 269.00 362.00L282 362" fill="none" stroke="#dc7609" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-87" data-step="87" data-group="amp"><title>087  ·  Amp C GND → Common GND</title>
 <path d="M697 727.6L682.00 727.86Q674 728 674.00 736.00L674.00 740.00Q674 748 682.00 748.00L814.00 748.00Q822 748 822.00 740.00L822.00 738.00Q822 730 830.00 730.00L847 730" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
@@ -1993,220 +1981,220 @@
 <path d="M847 757L697.00 757.00Q691 757 691.00 751.00L691.00 745.00Q691 742 694.00 741.96L697 741.92" fill="none" stroke="#cb283d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-2" data-step="2" data-group="power"><title>002  ·  A GND (p38) → Center GND</title>
-<path d="M257 1018.93L217.00 1018.93Q206 1018.93 206.00 1029.93L206.00 1055.00Q206 1066 217.00 1066.00L387.00 1066.00Q398 1066 401.71 1055.65L418.29 1009.40Q422 999.05 433.00 999.05L446.3 999.05" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M257 1018.93L217.00 1018.93Q206 1018.93 206.00 1029.93L206.00 1055.00Q206 1066 217.00 1066.00L387.00 1066.00Q398 1066 401.71 1055.65L418.29 1009.40Q422 999.05 433.00 999.05L446.3 999.05" fill="none" stroke="#161b22" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M257 1018.93L215.00 1018.93Q204 1018.93 204.00 1029.93L204.00 1062.00Q204 1073 215.00 1073.00L385.00 1073.00Q396 1073 396.00 1062.00L396.00 1010.05Q396 999.05 407.00 999.05L446.3 999.05" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M257 1018.93L215.00 1018.93Q204 1018.93 204.00 1029.93L204.00 1062.00Q204 1073 215.00 1073.00L385.00 1073.00Q396 1073 396.00 1062.00L396.00 1010.05Q396 999.05 407.00 999.05L446.3 999.05" fill="none" stroke="#161b22" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-4" data-step="4" data-group="power"><title>004  ·  B GND (p38) → Center GND</title>
-<path d="M678 172.14L709.00 172.14Q720 172.14 720.00 161.14L720.00 117.00Q720 106 709.00 106.00L506.00 106.00Q495 106 492.21 116.64L475.79 179.21Q473 189.85 462.00 189.85L446.3 189.85" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M678 172.14L709.00 172.14Q720 172.14 720.00 161.14L720.00 117.00Q720 106 709.00 106.00L506.00 106.00Q495 106 492.21 116.64L475.79 179.21Q473 189.85 462.00 189.85L446.3 189.85" fill="none" stroke="#161b22" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M678 172.14L704.00 172.14Q715 172.14 715.00 161.14L715.00 119.00Q715 108 704.00 108.00L486.00 108.00Q475 108 475.00 119.00L475.00 178.85Q475 189.85 464.00 189.85L446.3 189.85" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M678 172.14L704.00 172.14Q715 172.14 715.00 161.14L715.00 119.00Q715 108 704.00 108.00L486.00 108.00Q475 108 475.00 119.00L475.00 178.85Q475 189.85 464.00 189.85L446.3 189.85" fill="none" stroke="#161b22" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-5" data-step="5" data-group="power"><title>005  ·  Center +5 V → B VIN (p39)</title>
-<path d="M432 175.4L460.87 104.19Q465 94 476.00 94.00L720.00 94.00Q731 94 731.00 105.00L731.00 146.32Q731 157.32 720.00 157.32L678 157.32" fill="none" stroke="#ffffff" stroke-width="6.95" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M432 175.4L460.87 104.19Q465 94 476.00 94.00L720.00 94.00Q731 94 731.00 105.00L731.00 146.32Q731 157.32 720.00 157.32L678 157.32" fill="none" stroke="#cb283d" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M432 175.4L453.00 175.40Q464 175.4 464.00 164.40L464.00 108.00Q464 97 475.00 97.00L715.00 97.00Q726 97 726.00 108.00L726.00 146.32Q726 157.32 715.00 157.32L678 157.32" fill="none" stroke="#ffffff" stroke-width="6.95" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M432 175.4L453.00 175.40Q464 175.4 464.00 164.40L464.00 108.00Q464 97 475.00 97.00L715.00 97.00Q726 97 726.00 108.00L726.00 146.32Q726 157.32 715.00 157.32L678 157.32" fill="none" stroke="#cb283d" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-6" data-step="6" data-group="power"><title>006  ·  C GND (p38) → Center GND</title>
-<path d="M572 1014.23L538.00 1014.23Q527 1014.23 521.79 1023.92L502.21 1060.31Q497 1070 486.00 1070.00L457.30 1070.00Q446.3 1070 446.30 1059.00L446.3 1013.5" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M572 1014.23L538.00 1014.23Q527 1014.23 521.79 1023.92L502.21 1060.31Q497 1070 486.00 1070.00L457.30 1070.00Q446.3 1070 446.30 1059.00L446.3 1013.5" fill="none" stroke="#161b22" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M572 1014.23L541.00 1014.23Q530 1014.23 530.00 1025.23L530.00 1062.00Q530 1073 519.00 1073.00L457.30 1073.00Q446.3 1073 446.30 1062.00L446.3 1013.5" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M572 1014.23L541.00 1014.23Q530 1014.23 530.00 1025.23L530.00 1062.00Q530 1073 519.00 1073.00L457.30 1073.00Q446.3 1073 446.30 1062.00L446.3 1013.5" fill="none" stroke="#161b22" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-7" data-step="7" data-group="power"><title>007  ·  Center +5 V → C VIN (p39)</title>
-<path d="M432 984.6L419.00 984.60Q408 984.6 408.00 995.60L408.00 1081.00Q408 1092 419.00 1092.00L538.00 1092.00Q549 1092 549.00 1081.00L549.00 1039.42Q549 1028.42 560.00 1028.42L572 1028.42" fill="none" stroke="#ffffff" stroke-width="6.95" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M432 984.6L419.00 984.60Q408 984.6 408.00 995.60L408.00 1081.00Q408 1092 419.00 1092.00L538.00 1092.00Q549 1092 549.00 1081.00L549.00 1039.42Q549 1028.42 560.00 1028.42L572 1028.42" fill="none" stroke="#cb283d" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M432 984.6L472.00 984.60Q483 984.6 483.00 995.60L483.00 1073.00Q483 1084 494.00 1084.00L530.00 1084.00Q541 1084 541.00 1073.00L541.00 1039.42Q541 1028.42 552.00 1028.42L572 1028.42" fill="none" stroke="#ffffff" stroke-width="6.95" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M432 984.6L472.00 984.60Q483 984.6 483.00 995.60L483.00 1073.00Q483 1084 494.00 1084.00L530.00 1084.00Q541 1084 541.00 1073.00L541.00 1039.42Q541 1028.42 552.00 1028.42L572 1028.42" fill="none" stroke="#cb283d" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-25" data-step="25" data-group="i2c"><title>025  ·  A GP2 (p4) → R-a33 / SDA</title>
-<path d="M364 1004.64L419.00 1004.64Q427 1004.64 431.24 997.86L437.76 987.42Q442 980.64 442.00 972.64L442.00 802.00Q442 794 447.66 788.34L499.34 736.66Q505 731 505.00 723.00L505.00 618.36Q505 610.36 513.00 610.36L539 610.36" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M364 1004.64L419.00 1004.64Q427 1004.64 431.24 997.86L437.76 987.42Q442 980.64 442.00 972.64L442.00 802.00Q442 794 447.66 788.34L499.34 736.66Q505 731 505.00 723.00L505.00 618.36Q505 610.36 513.00 610.36L539 610.36" fill="none" stroke="#118141" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M364 1004.64L450.00 1004.64Q458 1004.64 458.00 996.64L458.00 618.36Q458 610.36 466.00 610.36L539 610.36" fill="none" stroke="#ffffff" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M364 1004.64L450.00 1004.64Q458 1004.64 458.00 996.64L458.00 618.36Q458 610.36 466.00 610.36L539 610.36" fill="none" stroke="#118141" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-26" data-step="26" data-group="i2c"><title>026  ·  B GP2 (p4) → R-c33 / SDA</title>
-<path d="M575 186.96L491.00 186.96Q484 186.96 479.05 191.91L472.95 198.01Q468 202.96 468.00 209.96L468.00 379.00Q468 386 473.69 390.08L547.31 442.92Q553 447 553.00 454.00L553.00 595.36Q553 602.36 559.14 605.72L567.6 610.36" fill="none" stroke="#ffffff" stroke-width="5.15" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M575 186.96L491.00 186.96Q484 186.96 479.05 191.91L472.95 198.01Q468 202.96 468.00 209.96L468.00 379.00Q468 386 473.69 390.08L547.31 442.92Q553 447 553.00 454.00L553.00 595.36Q553 602.36 559.14 605.72L567.6 610.36" fill="none" stroke="#118141" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M575 186.96L488.00 186.96Q482 186.96 482.00 192.96L482.00 358.20Q482 364.2 486.24 368.44L557.71 439.91Q561.95 444.15 561.95 450.15L561.95 607.54Q561.95 610.36 564.78 610.36L567.6 610.36" fill="none" stroke="#ffffff" stroke-width="5.05" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M575 186.96L488.00 186.96Q482 186.96 482.00 192.96L482.00 358.20Q482 364.2 486.24 368.44L557.71 439.91Q561.95 444.15 561.95 450.15L561.95 607.54Q561.95 610.36 564.78 610.36L567.6 610.36" fill="none" stroke="#118141" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-27" data-step="27" data-group="i2c"><title>027  ·  C GP2 (p4) → R-e33 / SDA</title>
-<path d="M679 1000.04L769.00 1000.04Q776 1000.04 776.00 993.04L776.00 749.00Q776 742 769.00 742.00L682.00 742.00Q675 742 675.00 735.00L675.00 617.36Q675 610.36 668.00 610.36L596.2 610.36" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M679 1000.04L769.00 1000.04Q776 1000.04 776.00 993.04L776.00 749.00Q776 742 769.00 742.00L682.00 742.00Q675 742 675.00 735.00L675.00 617.36Q675 610.36 668.00 610.36L596.2 610.36" fill="none" stroke="#118141" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M679 1000.04L779.00 1000.04Q786 1000.04 786.00 993.04L786.00 847.00Q786 840 781.05 835.05L692.95 746.95Q688 742 688.00 735.00L688.00 617.36Q688 610.36 681.00 610.36L596.2 610.36" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M679 1000.04L779.00 1000.04Q786 1000.04 786.00 993.04L786.00 847.00Q786 840 781.05 835.05L692.95 746.95Q688 742 688.00 735.00L688.00 617.36Q688 610.36 681.00 610.36L596.2 610.36" fill="none" stroke="#118141" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-29" data-step="29" data-group="i2c"><title>029  ·  A GP3 (p5) → R-a34 / SCL</title>
-<path d="M364 990.35L426.00 990.35Q434 990.35 438.24 983.57L444.76 973.13Q449 966.35 449.00 958.35L449.00 803.60Q449 795.6 454.66 789.94L502.84 741.76Q508.5 736.1 508.50 728.10L508.50 632.59Q508.5 624.59 516.50 624.59L539 624.59" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M364 990.35L426.00 990.35Q434 990.35 438.24 983.57L444.76 973.13Q449 966.35 449.00 958.35L449.00 803.60Q449 795.6 454.66 789.94L502.84 741.76Q508.5 736.1 508.50 728.10L508.50 632.59Q508.5 624.59 516.50 624.59L539 624.59" fill="none" stroke="#3c923a" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M364 990.35L458.00 990.35Q466 990.35 466.00 982.35L466.00 632.59Q466 624.59 474.00 624.59L539 624.59" fill="none" stroke="#ffffff" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M364 990.35L458.00 990.35Q466 990.35 466.00 982.35L466.00 632.59Q466 624.59 474.00 624.59L539 624.59" fill="none" stroke="#3c923a" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-30" data-step="30" data-group="i2c"><title>030  ·  B GP3 (p5) → R-c34 / SCL</title>
-<path d="M575 201.78L498.00 201.78Q491 201.78 486.05 206.73L479.95 212.83Q475 217.78 475.00 224.78L475.00 374.00Q475 381 480.52 385.31L551.98 441.09Q557.5 445.4 557.50 452.40L557.50 610.15Q557.5 616.59 562.55 620.59L567.6 624.59" fill="none" stroke="#ffffff" stroke-width="5.15" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M575 201.78L498.00 201.78Q491 201.78 486.05 206.73L479.95 212.83Q475 217.78 475.00 224.78L475.00 374.00Q475 381 480.52 385.31L551.98 441.09Q557.5 445.4 557.50 452.40L557.50 610.15Q557.5 616.59 562.55 620.59L567.6 624.59" fill="none" stroke="#3c923a" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M575 201.78L480.00 201.78Q474 201.78 474.00 207.78L474.00 355.00Q474 361 478.24 365.24L554.46 441.46Q558.7 445.7 558.70 451.70L558.70 620.14Q558.7 624.59 563.15 624.59L567.6 624.59" fill="none" stroke="#ffffff" stroke-width="5.05" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M575 201.78L480.00 201.78Q474 201.78 474.00 207.78L474.00 355.00Q474 361 478.24 365.24L554.46 441.46Q558.7 445.7 558.70 451.70L558.70 620.14Q558.7 624.59 563.15 624.59L567.6 624.59" fill="none" stroke="#3c923a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-31" data-step="31" data-group="i2c"><title>031  ·  C GP3 (p5) → R-e34 / SCL</title>
-<path d="M679 985.85L761.50 985.85Q768.5 985.85 768.50 978.85L768.50 752.15Q768.5 745.15 761.50 745.15L675.70 745.15Q668.7 745.15 668.70 738.15L668.70 631.59Q668.7 624.59 661.70 624.59L596.2 624.59" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M679 985.85L761.50 985.85Q768.5 985.85 768.50 978.85L768.50 752.15Q768.5 745.15 761.50 745.15L675.70 745.15Q668.7 745.15 668.70 738.15L668.70 631.59Q668.7 624.59 661.70 624.59L596.2 624.59" fill="none" stroke="#3c923a" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M679 985.85L771.00 985.85Q778 985.85 778.00 978.85L778.00 843.00Q778 836 773.05 831.05L689.45 747.45Q684.5 742.5 684.50 735.50L684.50 631.59Q684.5 624.59 677.50 624.59L596.2 624.59" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M679 985.85L771.00 985.85Q778 985.85 778.00 978.85L778.00 843.00Q778 836 773.05 831.05L689.45 747.45Q684.5 742.5 684.50 735.50L684.50 631.59Q684.5 624.59 677.50 624.59L596.2 624.59" fill="none" stroke="#3c923a" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-33" data-step="33" data-group="tdm"><title>033  ·  A GP8 (p11) → R-a35 / BCLK</title>
-<path d="M364 904.61L433.00 904.61Q441 904.61 445.24 897.83L451.76 887.39Q456 880.61 456.00 872.61L456.00 805.20Q456 797.2 461.66 791.54L506.34 746.86Q512 741.2 512.00 733.20L512.00 646.82Q512 638.82 520.00 638.82L539 638.82" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M364 904.61L433.00 904.61Q441 904.61 445.24 897.83L451.76 887.39Q456 880.61 456.00 872.61L456.00 805.20Q456 797.2 461.66 791.54L506.34 746.86Q512 741.2 512.00 733.20L512.00 646.82Q512 638.82 520.00 638.82L539 638.82" fill="none" stroke="#007867" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M364 904.61L466.00 904.61Q474 904.61 474.00 896.61L474.00 646.82Q474 638.82 482.00 638.82L539 638.82" fill="none" stroke="#ffffff" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M364 904.61L466.00 904.61Q474 904.61 474.00 896.61L474.00 646.82Q474 638.82 482.00 638.82L539 638.82" fill="none" stroke="#007867" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-34" data-step="34" data-group="tdm"><title>034  ·  B GP8 (p11) → R-c35 / BCLK</title>
-<path d="M575 290.7L505.00 290.70Q498 290.7 493.05 295.65L486.95 301.75Q482 306.7 482.00 313.70L482.00 369.00Q482 376 487.34 380.53L556.66 439.27Q562 443.8 562.00 450.80L562.00 625.94Q562 630.82 564.80 634.82L567.6 638.82" fill="none" stroke="#ffffff" stroke-width="5.15" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M575 290.7L505.00 290.70Q498 290.7 493.05 295.65L486.95 301.75Q482 306.7 482.00 313.70L482.00 369.00Q482 376 487.34 380.53L556.66 439.27Q562 443.8 562.00 450.80L562.00 625.94Q562 630.82 564.80 634.82L567.6 638.82" fill="none" stroke="#007867" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M575 290.7L472.00 290.70Q466 290.7 466.00 296.70L466.00 351.80Q466 357.8 470.24 362.04L551.21 443.01Q555.45 447.25 555.45 453.25L555.45 632.82Q555.45 638.82 561.45 638.82L567.6 638.82" fill="none" stroke="#ffffff" stroke-width="5.05" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M575 290.7L472.00 290.70Q466 290.7 466.00 296.70L466.00 351.80Q466 357.8 470.24 362.04L551.21 443.01Q555.45 447.25 555.45 453.25L555.45 632.82Q555.45 638.82 561.45 638.82L567.6 638.82" fill="none" stroke="#007867" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-35" data-step="35" data-group="tdm"><title>035  ·  C GP8 (p11) → R-e35 / BCLK</title>
-<path d="M679 900.71L754.00 900.71Q761 900.71 761.00 893.71L761.00 755.30Q761 748.3 754.00 748.30L669.40 748.30Q662.4 748.3 662.40 741.30L662.40 645.82Q662.4 638.82 655.40 638.82L596.2 638.82" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M679 900.71L754.00 900.71Q761 900.71 761.00 893.71L761.00 755.30Q761 748.3 754.00 748.30L669.40 748.30Q662.4 748.3 662.40 741.30L662.40 645.82Q662.4 638.82 655.40 638.82L596.2 638.82" fill="none" stroke="#007867" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M679 900.71L763.00 900.71Q770 900.71 770.00 893.71L770.00 839.00Q770 832 765.05 827.05L685.95 747.95Q681 743 681.00 736.00L681.00 645.82Q681 638.82 674.00 638.82L596.2 638.82" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M679 900.71L763.00 900.71Q770 900.71 770.00 893.71L770.00 839.00Q770 832 765.05 827.05L685.95 747.95Q681 743 681.00 736.00L681.00 645.82Q681 638.82 674.00 638.82L596.2 638.82" fill="none" stroke="#007867" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-36" data-step="36" data-group="tdm"><title>036  ·  A GND (p13) → R-a36 / GND</title>
-<path d="M364 876.03L440.00 876.03Q448 876.03 452.24 869.25L458.76 858.81Q463 852.03 463.00 844.03L463.00 806.80Q463 798.8 468.66 793.14L509.84 751.96Q515.5 746.3 515.50 738.30L515.50 661.05Q515.5 653.05 523.50 653.05L539 653.05" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M364 876.03L440.00 876.03Q448 876.03 452.24 869.25L458.76 858.81Q463 852.03 463.00 844.03L463.00 806.80Q463 798.8 468.66 793.14L509.84 751.96Q515.5 746.3 515.50 738.30L515.50 661.05Q515.5 653.05 523.50 653.05L539 653.05" fill="none" stroke="#161b22" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M364 876.03L474.00 876.03Q482 876.03 482.00 868.03L482.00 661.05Q482 653.05 490.00 653.05L539 653.05" fill="none" stroke="#ffffff" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M364 876.03L474.00 876.03Q482 876.03 482.00 868.03L482.00 661.05Q482 653.05 490.00 653.05L539 653.05" fill="none" stroke="#161b22" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-37" data-step="37" data-group="tdm"><title>037  ·  B GND (p13) → R-c36 / GND</title>
-<path d="M575 320.34L512.00 320.34Q505 320.34 500.05 325.29L493.95 331.39Q489 336.34 489.00 343.34L489.00 364.00Q489 371 494.15 375.74L561.35 437.46Q566.5 442.2 566.50 449.20L566.50 641.01Q566.5 645.05 567.05 649.05L567.6 653.05" fill="none" stroke="#ffffff" stroke-width="5.15" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M575 320.34L512.00 320.34Q505 320.34 500.05 325.29L493.95 331.39Q489 336.34 489.00 343.34L489.00 364.00Q489 371 494.15 375.74L561.35 437.46Q566.5 442.2 566.50 449.20L566.50 641.01Q566.5 645.05 567.05 649.05L567.6 653.05" fill="none" stroke="#161b22" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M575 320.34L464.00 320.34Q458 320.34 458.00 326.34L458.00 348.60Q458 354.6 462.24 358.84L547.96 444.56Q552.2 448.8 552.20 454.80L552.20 647.05Q552.2 653.05 558.20 653.05L567.6 653.05" fill="none" stroke="#ffffff" stroke-width="5.05" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M575 320.34L464.00 320.34Q458 320.34 458.00 326.34L458.00 348.60Q458 354.6 462.24 358.84L547.96 444.56Q552.2 448.8 552.20 454.80L552.20 647.05Q552.2 653.05 558.20 653.05L567.6 653.05" fill="none" stroke="#161b22" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-38" data-step="38" data-group="tdm"><title>038  ·  C GND (p13) → R-e36 / GND</title>
-<path d="M679 872.33L746.50 872.33Q753.5 872.33 753.50 865.33L753.50 758.45Q753.5 751.45 746.50 751.45L663.10 751.45Q656.1 751.45 656.10 744.45L656.10 660.05Q656.1 653.05 649.10 653.05L596.2 653.05" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M679 872.33L746.50 872.33Q753.5 872.33 753.50 865.33L753.50 758.45Q753.5 751.45 746.50 751.45L663.10 751.45Q656.1 751.45 656.10 744.45L656.10 660.05Q656.1 653.05 649.10 653.05L596.2 653.05" fill="none" stroke="#161b22" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M679 872.33L755.00 872.33Q762 872.33 762.00 865.33L762.00 835.00Q762 828 757.05 823.05L682.45 748.45Q677.5 743.5 677.50 736.50L677.50 660.05Q677.5 653.05 670.50 653.05L596.2 653.05" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M679 872.33L755.00 872.33Q762 872.33 762.00 865.33L762.00 835.00Q762 828 757.05 823.05L682.45 748.45Q677.5 743.5 677.50 736.50L677.50 660.05Q677.5 653.05 670.50 653.05L596.2 653.05" fill="none" stroke="#161b22" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-39" data-step="39" data-group="tdm"><title>039  ·  A GP9 (p12) → R-a37 / FS</title>
-<path d="M364 890.32L447.00 890.32Q455 890.32 459.24 883.54L465.76 873.10Q470 866.32 470.00 858.32L470.00 808.40Q470 800.4 475.66 794.74L513.34 757.06Q519 751.4 519.00 743.40L519.00 675.28Q519 667.28 527.00 667.28L539 667.28" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M364 890.32L447.00 890.32Q455 890.32 459.24 883.54L465.76 873.10Q470 866.32 470.00 858.32L470.00 808.40Q470 800.4 475.66 794.74L513.34 757.06Q519 751.4 519.00 743.40L519.00 675.28Q519 667.28 527.00 667.28L539 667.28" fill="none" stroke="#167d91" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M364 890.32L482.00 890.32Q490 890.32 490.00 882.32L490.00 675.28Q490 667.28 498.00 667.28L539 667.28" fill="none" stroke="#ffffff" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M364 890.32L482.00 890.32Q490 890.32 490.00 882.32L490.00 675.28Q490 667.28 498.00 667.28L539 667.28" fill="none" stroke="#167d91" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-40" data-step="40" data-group="tdm"><title>040  ·  B GP9 (p12) → R-c37 / FS</title>
-<path d="M575 305.52L519.00 305.52Q512 305.52 507.05 310.47L500.95 316.57Q496 321.52 496.00 328.52L496.00 359.00Q496 366 500.96 370.94L566.04 435.66Q571 440.6 571.00 447.60L571.00 654.93Q571 659.28 569.30 663.28L567.6 667.28" fill="none" stroke="#ffffff" stroke-width="5.15" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M575 305.52L519.00 305.52Q512 305.52 507.05 310.47L500.95 316.57Q496 321.52 496.00 328.52L496.00 359.00Q496 366 500.96 370.94L566.04 435.66Q571 440.6 571.00 447.60L571.00 654.93Q571 659.28 569.30 663.28L567.6 667.28" fill="none" stroke="#167d91" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M575 305.52L496.00 305.52Q490 305.52 490.00 311.52L490.00 361.40Q490 367.4 494.24 371.64L569.16 446.56Q573.4 450.8 573.40 456.80L573.40 664.38Q573.4 667.28 570.50 667.28L567.6 667.28" fill="none" stroke="#ffffff" stroke-width="5.05" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M575 305.52L496.00 305.52Q490 305.52 490.00 311.52L490.00 361.40Q490 367.4 494.24 371.64L569.16 446.56Q573.4 450.8 573.40 456.80L573.40 664.38Q573.4 667.28 570.50 667.28L567.6 667.28" fill="none" stroke="#167d91" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-41" data-step="41" data-group="tdm"><title>041  ·  C GP9 (p12) → R-e37 / FS</title>
-<path d="M679 886.52L739.00 886.52Q746 886.52 746.00 879.52L746.00 761.60Q746 754.6 739.00 754.60L656.80 754.60Q649.8 754.6 649.80 747.60L649.80 674.28Q649.8 667.28 642.80 667.28L596.2 667.28" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M679 886.52L739.00 886.52Q746 886.52 746.00 879.52L746.00 761.60Q746 754.6 739.00 754.60L656.80 754.60Q649.8 754.6 649.80 747.60L649.80 674.28Q649.8 667.28 642.80 667.28L596.2 667.28" fill="none" stroke="#167d91" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M679 886.52L747.00 886.52Q754 886.52 754.00 879.52L754.00 831.00Q754 824 749.05 819.05L678.95 748.95Q674 744 674.00 737.00L674.00 674.28Q674 667.28 667.00 667.28L596.2 667.28" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M679 886.52L747.00 886.52Q754 886.52 754.00 879.52L754.00 831.00Q754 824 749.05 819.05L678.95 748.95Q674 744 674.00 737.00L674.00 674.28Q674 667.28 667.00 667.28L596.2 667.28" fill="none" stroke="#167d91" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-42" data-step="42" data-group="tdm"><title>042  ·  A GP4 (p6) → R-a38 / D0</title>
-<path d="M364 976.06L454.00 976.06Q462 976.06 466.24 969.28L472.76 958.84Q477 952.06 477.00 944.06L477.00 810.00Q477 802 482.66 796.34L516.84 762.16Q522.5 756.5 522.50 748.50L522.50 689.51Q522.5 681.51 530.50 681.51L539 681.51" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M364 976.06L454.00 976.06Q462 976.06 466.24 969.28L472.76 958.84Q477 952.06 477.00 944.06L477.00 810.00Q477 802 482.66 796.34L516.84 762.16Q522.5 756.5 522.50 748.50L522.50 689.51Q522.5 681.51 530.50 681.51L539 681.51" fill="none" stroke="#006a78" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M364 976.06L490.00 976.06Q498 976.06 498.00 968.06L498.00 689.51Q498 681.51 506.00 681.51L539 681.51" fill="none" stroke="#ffffff" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M364 976.06L490.00 976.06Q498 976.06 498.00 968.06L498.00 689.51Q498 681.51 506.00 681.51L539 681.51" fill="none" stroke="#006a78" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-43" data-step="43" data-group="tdm"><title>043  ·  B GP4 (p6) → R-c38 / D0</title>
-<path d="M575 216.6L526.00 216.60Q519 216.6 514.05 221.55L507.95 227.65Q503 232.6 503.00 239.60L503.00 354.00Q503 361 507.77 366.13L570.73 433.87Q575.5 439 575.50 446.00L575.50 667.89Q575.5 673.51 571.55 677.51L567.6 681.51" fill="none" stroke="#ffffff" stroke-width="5.15" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M575 216.6L526.00 216.60Q519 216.6 514.05 221.55L507.95 227.65Q503 232.6 503.00 239.60L503.00 354.00Q503 361 507.77 366.13L570.73 433.87Q575.5 439 575.50 446.00L575.50 667.89Q575.5 673.51 571.55 677.51L567.6 681.51" fill="none" stroke="#006a78" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M575 216.6L504.00 216.60Q498 216.6 498.00 222.60L498.00 364.60Q498 370.6 502.24 374.84L573.31 445.91Q577.55 450.15 577.55 456.15L577.55 676.54Q577.55 681.51 572.58 681.51L567.6 681.51" fill="none" stroke="#ffffff" stroke-width="5.05" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M575 216.6L504.00 216.60Q498 216.6 498.00 222.60L498.00 364.60Q498 370.6 502.24 374.84L573.31 445.91Q577.55 450.15 577.55 456.15L577.55 676.54Q577.55 681.51 572.58 681.51L567.6 681.51" fill="none" stroke="#006a78" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-44" data-step="44" data-group="tdm"><title>044  ·  C GP4 (p6) → R-e38 / D0</title>
-<path d="M679 971.66L731.50 971.66Q738.5 971.66 738.50 964.66L738.50 764.75Q738.5 757.75 731.50 757.75L650.50 757.75Q643.5 757.75 643.50 750.75L643.50 688.51Q643.5 681.51 636.50 681.51L596.2 681.51" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M679 971.66L731.50 971.66Q738.5 971.66 738.50 964.66L738.50 764.75Q738.5 757.75 731.50 757.75L650.50 757.75Q643.5 757.75 643.50 750.75L643.50 688.51Q643.5 681.51 636.50 681.51L596.2 681.51" fill="none" stroke="#006a78" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M679 971.66L739.00 971.66Q746 971.66 746.00 964.66L746.00 827.00Q746 820 741.05 815.05L675.45 749.45Q670.5 744.5 670.50 737.50L670.50 688.51Q670.5 681.51 663.50 681.51L596.2 681.51" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M679 971.66L739.00 971.66Q746 971.66 746.00 964.66L746.00 827.00Q746 820 741.05 815.05L675.45 749.45Q670.5 744.5 670.50 737.50L670.50 688.51Q670.5 681.51 663.50 681.51L596.2 681.51" fill="none" stroke="#006a78" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-45" data-step="45" data-group="tdm"><title>045  ·  A GP5 (p7) → R-a39 / D1</title>
-<path d="M364 961.77L461.00 961.77Q469 961.77 473.24 954.99L479.76 944.55Q484 937.77 484.00 929.77L484.00 811.60Q484 803.6 489.66 797.94L520.34 767.26Q526 761.6 526.00 753.60L526.00 702.24Q526 695.74 532.50 695.74L539 695.74" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M364 961.77L461.00 961.77Q469 961.77 473.24 954.99L479.76 944.55Q484 937.77 484.00 929.77L484.00 811.60Q484 803.6 489.66 797.94L520.34 767.26Q526 761.6 526.00 753.60L526.00 702.24Q526 695.74 532.50 695.74L539 695.74" fill="none" stroke="#228c98" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M364 961.77L498.00 961.77Q506 961.77 506.00 953.77L506.00 703.74Q506 695.74 514.00 695.74L539 695.74" fill="none" stroke="#ffffff" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M364 961.77L498.00 961.77Q506 961.77 506.00 953.77L506.00 703.74Q506 695.74 514.00 695.74L539 695.74" fill="none" stroke="#228c98" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-46" data-step="46" data-group="tdm"><title>046  ·  B GP5 (p7) → R-c39 / D1</title>
-<path d="M575 231.42L533.00 231.42Q526 231.42 521.05 236.37L514.95 242.47Q510 247.42 510.00 254.42L510.00 349.00Q510 356 514.56 361.31L575.44 432.09Q580 437.4 580.00 444.40L580.00 680.74Q580 687.74 574.12 691.53L567.6 695.74" fill="none" stroke="#ffffff" stroke-width="5.15" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M575 231.42L533.00 231.42Q526 231.42 521.05 236.37L514.95 242.47Q510 247.42 510.00 254.42L510.00 349.00Q510 356 514.56 361.31L575.44 432.09Q580 437.4 580.00 444.40L580.00 680.74Q580 687.74 574.12 691.53L567.6 695.74" fill="none" stroke="#228c98" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M575 231.42L512.00 231.42Q506 231.42 506.00 237.42L506.00 367.80Q506 373.8 510.24 378.04L577.46 445.26Q581.7 449.5 581.70 455.50L581.70 689.74Q581.7 695.74 575.70 695.74L567.6 695.74" fill="none" stroke="#ffffff" stroke-width="5.05" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M575 231.42L512.00 231.42Q506 231.42 506.00 237.42L506.00 367.80Q506 373.8 510.24 378.04L577.46 445.26Q581.7 449.5 581.70 455.50L581.70 689.74Q581.7 695.74 575.70 695.74L567.6 695.74" fill="none" stroke="#228c98" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-47" data-step="47" data-group="tdm"><title>047  ·  C GP5 (p7) → R-e39 / D1</title>
-<path d="M679 957.47L724.00 957.47Q731 957.47 731.00 950.47L731.00 767.90Q731 760.9 724.00 760.90L644.20 760.90Q637.2 760.9 637.20 753.90L637.20 702.74Q637.2 695.74 630.20 695.74L596.2 695.74" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M679 957.47L724.00 957.47Q731 957.47 731.00 950.47L731.00 767.90Q731 760.9 724.00 760.90L644.20 760.90Q637.2 760.9 637.20 753.90L637.20 702.74Q637.2 695.74 630.20 695.74L596.2 695.74" fill="none" stroke="#228c98" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M679 957.47L731.00 957.47Q738 957.47 738.00 950.47L738.00 823.00Q738 816 733.05 811.05L671.95 749.95Q667 745 667.00 738.00L667.00 702.74Q667 695.74 660.00 695.74L596.2 695.74" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M679 957.47L731.00 957.47Q738 957.47 738.00 950.47L738.00 823.00Q738 816 733.05 811.05L671.95 749.95Q667 745 667.00 738.00L667.00 702.74Q667 695.74 660.00 695.74L596.2 695.74" fill="none" stroke="#228c98" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-48" data-step="48" data-group="tdm"><title>048  ·  A GP6 (p9) → R-a40 / D2</title>
-<path d="M364 933.19L468.00 933.19Q476 933.19 480.24 926.41L486.76 915.97Q491 909.19 491.00 901.19L491.00 813.20Q491 805.2 496.66 799.54L523.84 772.36Q529.5 766.7 529.50 758.70L529.50 714.72Q529.5 709.97 534.25 709.97L539 709.97" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M364 933.19L468.00 933.19Q476 933.19 480.24 926.41L486.76 915.97Q491 909.19 491.00 901.19L491.00 813.20Q491 805.2 496.66 799.54L523.84 772.36Q529.5 766.7 529.50 758.70L529.50 714.72Q529.5 709.97 534.25 709.97L539 709.97" fill="none" stroke="#005e6a" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M364 933.19L506.00 933.19Q514 933.19 514.00 925.19L514.00 717.97Q514 709.97 522.00 709.97L539 709.97" fill="none" stroke="#ffffff" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M364 933.19L506.00 933.19Q514 933.19 514.00 925.19L514.00 717.97Q514 709.97 522.00 709.97L539 709.97" fill="none" stroke="#005e6a" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-49" data-step="49" data-group="tdm"><title>049  ·  B GP6 (p9) → R-c40 / D2</title>
-<path d="M575 261.06L540.00 261.06Q533 261.06 528.05 266.01L521.95 272.11Q517 277.06 517.00 284.06L517.00 344.00Q517 351 521.36 356.48L580.14 430.32Q584.5 435.8 584.50 442.80L584.50 694.97Q584.5 701.97 578.17 704.96L567.6 709.97" fill="none" stroke="#ffffff" stroke-width="5.15" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M575 261.06L540.00 261.06Q533 261.06 528.05 266.01L521.95 272.11Q517 277.06 517.00 284.06L517.00 344.00Q517 351 521.36 356.48L580.14 430.32Q584.5 435.8 584.50 442.80L584.50 694.97Q584.5 701.97 578.17 704.96L567.6 709.97" fill="none" stroke="#005e6a" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M575 261.06L520.00 261.06Q514 261.06 514.00 267.06L514.00 371.00Q514 377 518.24 381.24L581.61 444.61Q585.85 448.85 585.85 454.85L585.85 703.97Q585.85 709.97 579.85 709.97L567.6 709.97" fill="none" stroke="#ffffff" stroke-width="5.05" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M575 261.06L520.00 261.06Q514 261.06 514.00 267.06L514.00 371.00Q514 377 518.24 381.24L581.61 444.61Q585.85 448.85 585.85 454.85L585.85 703.97Q585.85 709.97 579.85 709.97L567.6 709.97" fill="none" stroke="#005e6a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-50" data-step="50" data-group="tdm"><title>050  ·  C GP6 (p9) → R-e40 / D2</title>
-<path d="M679 929.09L716.50 929.09Q723.5 929.09 723.50 922.09L723.50 771.05Q723.5 764.05 716.50 764.05L637.90 764.05Q630.9 764.05 630.90 757.05L630.90 716.97Q630.9 709.97 623.90 709.97L596.2 709.97" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M679 929.09L716.50 929.09Q723.5 929.09 723.50 922.09L723.50 771.05Q723.5 764.05 716.50 764.05L637.90 764.05Q630.9 764.05 630.90 757.05L630.90 716.97Q630.9 709.97 623.90 709.97L596.2 709.97" fill="none" stroke="#005e6a" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M679 929.09L723.00 929.09Q730 929.09 730.00 922.09L730.00 819.00Q730 812 725.05 807.05L668.45 750.45Q663.5 745.5 663.50 738.50L663.50 716.97Q663.5 709.97 656.50 709.97L596.2 709.97" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M679 929.09L723.00 929.09Q730 929.09 730.00 922.09L730.00 819.00Q730 812 725.05 807.05L668.45 750.45Q663.5 745.5 663.50 738.50L663.50 716.97Q663.5 709.97 656.50 709.97L596.2 709.97" fill="none" stroke="#005e6a" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-51" data-step="51" data-group="tdm"><title>051  ·  A GP7 (p10) → R-a41 / D3</title>
-<path d="M364 918.9L475.00 918.90Q483 918.9 487.24 912.12L493.76 901.68Q498 894.9 498.00 886.90L498.00 814.80Q498 806.8 503.66 801.14L527.34 777.46Q533 771.8 533.00 763.80L533.00 727.20Q533 724.2 536.00 724.20L539 724.2" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M364 918.9L475.00 918.90Q483 918.9 487.24 912.12L493.76 901.68Q498 894.9 498.00 886.90L498.00 814.80Q498 806.8 503.66 801.14L527.34 777.46Q533 771.8 533.00 763.80L533.00 727.20Q533 724.2 536.00 724.20L539 724.2" fill="none" stroke="#009786" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M364 918.9L514.00 918.90Q522 918.9 522.00 910.90L522.00 732.20Q522 724.2 530.00 724.20L539 724.2" fill="none" stroke="#ffffff" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M364 918.9L514.00 918.90Q522 918.9 522.00 910.90L522.00 732.20Q522 724.2 530.00 724.20L539 724.2" fill="none" stroke="#009786" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-52" data-step="52" data-group="tdm"><title>052  ·  B GP7 (p10) → R-c41 / D3</title>
-<path d="M575 275.88L547.00 275.88Q540 275.88 535.05 280.83L528.95 286.93Q524 291.88 524.00 298.88L524.00 339.00Q524 346 528.15 351.64L584.85 428.56Q589 434.2 589.00 441.20L589.00 709.20Q589 716.2 582.44 718.65L567.6 724.2" fill="none" stroke="#ffffff" stroke-width="5.15" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M575 275.88L547.00 275.88Q540 275.88 535.05 280.83L528.95 286.93Q524 291.88 524.00 298.88L524.00 339.00Q524 346 528.15 351.64L584.85 428.56Q589 434.2 589.00 441.20L589.00 709.20Q589 716.2 582.44 718.65L567.6 724.2" fill="none" stroke="#009786" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M575 275.88L528.00 275.88Q522 275.88 522.00 281.88L522.00 374.20Q522 380.2 526.24 384.44L585.76 443.96Q590 448.2 590.00 454.20L590.00 718.20Q590 724.2 584.00 724.20L567.6 724.2" fill="none" stroke="#ffffff" stroke-width="5.05" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M575 275.88L528.00 275.88Q522 275.88 522.00 281.88L522.00 374.20Q522 380.2 526.24 384.44L585.76 443.96Q590 448.2 590.00 454.20L590.00 718.20Q590 724.2 584.00 724.20L567.6 724.2" fill="none" stroke="#009786" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-53" data-step="53" data-group="tdm"><title>053  ·  C GP7 (p10) → R-e41 / D3</title>
-<path d="M679 914.9L709.00 914.90Q716 914.9 716.00 907.90L716.00 774.20Q716 767.2 709.00 767.20L631.60 767.20Q624.6 767.2 624.60 760.20L624.60 731.20Q624.6 724.2 617.60 724.20L596.2 724.2" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M679 914.9L709.00 914.90Q716 914.9 716.00 907.90L716.00 774.20Q716 767.2 709.00 767.20L631.60 767.20Q624.6 767.2 624.60 760.20L624.60 731.20Q624.6 724.2 617.60 724.20L596.2 724.2" fill="none" stroke="#009786" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M679 914.9L715.00 914.90Q722 914.9 722.00 907.90L722.00 815.00Q722 808 717.05 803.05L664.95 750.95Q660 746 660.00 739.00L660.00 731.20Q660 724.2 653.00 724.20L596.2 724.2" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M679 914.9L715.00 914.90Q722 914.9 722.00 907.90L722.00 815.00Q722 808 717.05 803.05L664.95 750.95Q660 746 660.00 739.00L660.00 731.20Q660 724.2 653.00 724.20L596.2 724.2" fill="none" stroke="#009786" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-67" data-step="67" data-group="audio"><title>067  ·  Mic A L/R → Mic A GND</title>
-<path d="M282 347.6L282.00 327.00Q282 319 290.00 319.00L330.00 319.00Q338 319 338.00 327.00L338 347.6" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M282 347.6L282.00 327.00Q282 319 290.00 319.00L330.00 319.00Q338 319 338.00 327.00L338 347.6" fill="none" stroke="#161b22" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M282 347.6L276.00 347.60Q270 347.6 270.00 341.60L270.00 340.00Q270 334 276.00 334.00L343.00 334.00Q349 334 349.00 340.00L349.00 342.10Q349 347.6 343.50 347.60L338 347.6" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M282 347.6L276.00 347.60Q270 347.6 270.00 341.60L270.00 340.00Q270 334 276.00 334.00L343.00 334.00Q349 334 349.00 340.00L349.00 342.10Q349 347.6 343.50 347.60L338 347.6" fill="none" stroke="#161b22" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-72" data-step="72" data-group="audio"><title>072  ·  Mic B GND → B GND (p23)</title>
-<path d="M652 554.6L662.00 554.60Q672 554.6 678.57 547.06L702.77 519.29Q710 511 710.00 500.00L710.00 405.44Q710 394.44 699.00 394.44L678 394.44" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M652 554.6L662.00 554.60Q672 554.6 678.57 547.06L702.77 519.29Q710 511 710.00 500.00L710.00 405.44Q710 394.44 699.00 394.44L678 394.44" fill="none" stroke="#161b22" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M652 554.6L657.50 554.60Q663 554.6 663.00 549.10L663.00 422.50Q663 416.5 669.00 416.50L696.00 416.50Q702 416.5 702.00 410.50L702.00 400.44Q702 394.44 696.00 394.44L678 394.44" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M652 554.6L657.50 554.60Q663 554.6 663.00 549.10L663.00 422.50Q663 416.5 669.00 416.50L696.00 416.50Q702 416.5 702.00 410.50L702.00 400.44Q702 394.44 696.00 394.44L678 394.44" fill="none" stroke="#161b22" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-73" data-step="73" data-group="audio"><title>073  ·  Mic B L/R → Mic B GND</title>
-<path d="M596 554.6L596.00 535.00Q596 527 604.00 527.00L644.00 527.00Q652 527 652.00 535.00L652 554.6" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M596 554.6L596.00 535.00Q596 527 604.00 527.00L644.00 527.00Q652 527 652.00 535.00L652 554.6" fill="none" stroke="#161b22" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M596 554.6L596.00 541.00Q596 535 602.00 535.00L646.00 535.00Q652 535 652.00 541.00L652 554.6" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M596 554.6L596.00 541.00Q596 535 602.00 535.00L646.00 535.00Q652 535 652.00 541.00L652 554.6" fill="none" stroke="#161b22" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-77" data-step="77" data-group="amp"><title>077  ·  External +5 V amp A → Amp A VIN</title>
-<path d="M297 536L245.00 536.00Q234 536 234.00 547.00L234 586" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M297 536L245.00 536.00Q234 536 234.00 547.00L234 586" fill="none" stroke="#cb283d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M206 536L223.00 536.00Q234 536 234.00 547.00L234 586" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M206 536L223.00 536.00Q234 536 234.00 547.00L234 586" fill="none" stroke="#cb283d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-78" data-step="78" data-group="amp"><title>078  ·  Amp A GND → Common GND</title>
-<path d="M234 600.32L239.50 600.32Q245 600.32 245.00 594.82L245.00 572.00Q245 561 256.00 561.00L297 561" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M234 600.32L239.50 600.32Q245 600.32 245.00 594.82L245.00 572.00Q245 561 256.00 561.00L297 561" fill="none" stroke="#161b22" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M234 600.32L239.50 600.32Q245 600.32 245.00 594.82L245.00 572.00Q245 561 234.00 561.00L206 561" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M234 600.32L239.50 600.32Q245 600.32 245.00 594.82L245.00 572.00Q245 561 234.00 561.00L206 561" fill="none" stroke="#161b22" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-96" data-step="96" data-group="spi"><title>096  ·  Reader GND → A GND (p18)</title>
-<path d="M546 522.5L550.50 522.50Q555 522.5 555.00 527.00L555.00 549.00Q555 560 544.00 560.00L402.00 560.00Q391 560 380.35 562.75L343.65 572.25Q333 575 333.00 586.00L333.00 714.00Q333 725 341.56 731.90L391.44 772.10Q400 779 400.00 790.00L400.00 793.58Q400 804.58 389.00 804.58L364 804.58" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M546 522.5L550.50 522.50Q555 522.5 555.00 527.00L555.00 549.00Q555 560 544.00 560.00L402.00 560.00Q391 560 380.35 562.75L343.65 572.25Q333 575 333.00 586.00L333.00 714.00Q333 725 341.56 731.90L391.44 772.10Q400 779 400.00 790.00L400.00 793.58Q400 804.58 389.00 804.58L364 804.58" fill="none" stroke="#161b22" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M546 522.5L550.00 522.50Q554 522.5 554.00 526.50L554.00 538.00Q554 545 547.00 545.00L405.00 545.00Q398 545 398.00 552.00L398.00 797.58Q398 804.58 391.00 804.58L364 804.58" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M546 522.5L550.00 522.50Q554 522.5 554.00 526.50L554.00 538.00Q554 545 547.00 545.00L405.00 545.00Q398 545 398.00 552.00L398.00 797.58Q398 804.58 391.00 804.58L364 804.58" fill="none" stroke="#161b22" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-97" data-step="97" data-group="spi"><title>097  ·  A GP13 (p17) → Reader CS</title>
-<path d="M364 818.87L394.00 818.87Q405 818.87 405.00 807.87L405.00 762.00Q405 751 396.09 744.55L366.91 723.45Q358 717 358.00 706.00L358.00 581.00Q358 570 367.84 565.08L380.16 558.92Q390 554 401.00 554.00L564.00 554.00Q575 554 575.00 543.00L575.00 476.30Q575 465.3 564.00 465.30L546 465.3" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M364 818.87L394.00 818.87Q405 818.87 405.00 807.87L405.00 762.00Q405 751 396.09 744.55L366.91 723.45Q358 717 358.00 706.00L358.00 581.00Q358 570 367.84 565.08L380.16 558.92Q390 554 401.00 554.00L564.00 554.00Q575 554 575.00 543.00L575.00 476.30Q575 465.3 564.00 465.30L546 465.3" fill="none" stroke="#21547a" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M364 818.87L397.00 818.87Q404 818.87 404.00 811.87L404.00 580.00Q404 573 411.00 573.00L575.00 573.00Q582 573 582.00 566.00L582.00 472.30Q582 465.3 575.00 465.30L546 465.3" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M364 818.87L397.00 818.87Q404 818.87 404.00 811.87L404.00 580.00Q404 573 411.00 573.00L575.00 573.00Q582 573 582.00 566.00L582.00 472.30Q582 465.3 575.00 465.30L546 465.3" fill="none" stroke="#21547a" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-98" data-step="98" data-group="spi"><title>098  ·  A GP11 (p15) → Reader MOSI</title>
-<path d="M364 847.45L402.00 847.45Q413 847.45 413.00 836.45L413.00 767.00Q413 756 403.78 750.01L362.22 722.99Q353 717 353.00 706.00L353.00 581.00Q353 570 362.57 564.57L380.43 554.43Q390 549 401.00 549.00L558.00 549.00Q569 549 569.00 538.00L569.00 490.60Q569 479.6 558.00 479.60L546 479.6" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M364 847.45L402.00 847.45Q413 847.45 413.00 836.45L413.00 767.00Q413 756 403.78 750.01L362.22 722.99Q353 717 353.00 706.00L353.00 581.00Q353 570 362.57 564.57L380.43 554.43Q390 549 401.00 549.00L558.00 549.00Q569 549 569.00 538.00L569.00 490.60Q569 479.6 558.00 479.60L546 479.6" fill="none" stroke="#2c829c" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M364 847.45L403.00 847.45Q410 847.45 410.00 840.45L410.00 573.00Q410 566 417.00 566.00L568.00 566.00Q575 566 575.00 559.00L575.00 486.60Q575 479.6 568.00 479.60L546 479.6" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M364 847.45L403.00 847.45Q410 847.45 410.00 840.45L410.00 573.00Q410 566 417.00 566.00L568.00 566.00Q575 566 575.00 559.00L575.00 486.60Q575 479.6 568.00 479.60L546 479.6" fill="none" stroke="#2c829c" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-99" data-step="99" data-group="spi"><title>099  ·  A GP10 (p14) → Reader CLK</title>
-<path d="M364 861.74L410.00 861.74Q421 861.74 421.00 850.74L421.00 772.00Q421 761 411.58 755.32L357.42 722.68Q348 717 348.00 706.00L348.00 581.00Q348 570 357.35 564.21L380.65 549.79Q390 544 401.00 544.00L552.00 544.00Q563 544 563.00 533.00L563.00 502.40Q563 493.9 554.50 493.90L546 493.9" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M364 861.74L410.00 861.74Q421 861.74 421.00 850.74L421.00 772.00Q421 761 411.58 755.32L357.42 722.68Q348 717 348.00 706.00L348.00 581.00Q348 570 357.35 564.21L380.65 549.79Q390 544 401.00 544.00L552.00 544.00Q563 544 563.00 533.00L563.00 502.40Q563 493.9 554.50 493.90L546 493.9" fill="none" stroke="#0c597c" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M364 861.74L413.00 861.74Q420 861.74 420.00 854.74L420.00 566.00Q420 559 427.00 559.00L561.00 559.00Q568 559 568.00 552.00L568.00 500.90Q568 493.9 561.00 493.90L546 493.9" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M364 861.74L413.00 861.74Q420 861.74 420.00 854.74L420.00 566.00Q420 559 427.00 559.00L561.00 559.00Q568 559 568.00 552.00L568.00 500.90Q568 493.9 561.00 493.90L546 493.9" fill="none" stroke="#0c597c" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-100" data-step="100" data-group="spi"><title>100  ·  Reader MISO → A GP12 (p16)</title>
-<path d="M546 508.2L551.50 508.20Q557 508.2 557.00 513.70L557.00 528.00Q557 539 546.00 539.00L401.00 539.00Q390 539 380.82 545.06L352.18 563.94Q343 570 343.00 581.00L343.00 706.00Q343 717 352.56 722.45L419.44 760.55Q429 766 429.00 777.00L429.00 822.16Q429 833.16 418.00 833.16L364 833.16" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M546 508.2L551.50 508.20Q557 508.2 557.00 513.70L557.00 528.00Q557 539 546.00 539.00L401.00 539.00Q390 539 380.82 545.06L352.18 563.94Q343 570 343.00 581.00L343.00 706.00Q343 717 352.56 722.45L419.44 760.55Q429 766 429.00 777.00L429.00 822.16Q429 833.16 418.00 833.16L364 833.16" fill="none" stroke="#2482b5" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M546 508.2L554.00 508.20Q561 508.2 561.00 515.20L561.00 545.00Q561 552 554.00 552.00L439.00 552.00Q432 552 432.00 559.00L432.00 826.16Q432 833.16 425.00 833.16L364 833.16" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M546 508.2L554.00 508.20Q561 508.2 561.00 515.20L561.00 545.00Q561 552 554.00 552.00L439.00 552.00Q432 552 432.00 559.00L432.00 826.16Q432 833.16 425.00 833.16L364 833.16" fill="none" stroke="#2482b5" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-102" data-step="102" data-group="ui"><title>102  ·  OLED GND → B GND (p18)</title>
-<path d="M709 547.05L689.00 547.05Q678 547.05 678.00 536.05L678.00 504.00Q678 493 667.00 493.00L536.00 493.00Q525 493 525.00 482.00L525.00 405.44Q525 394.44 536.00 394.44L575 394.44" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M709 547.05L689.00 547.05Q678 547.05 678.00 536.05L678.00 504.00Q678 493 667.00 493.00L536.00 493.00Q525 493 525.00 482.00L525.00 405.44Q525 394.44 536.00 394.44L575 394.44" fill="none" stroke="#161b22" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M709 547.05L684.00 547.05Q675 547.05 675.00 538.05L675.00 454.00Q675 445 666.00 445.00L554.00 445.00Q545 445 545.00 436.00L545.00 403.44Q545 394.44 554.00 394.44L575 394.44" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M709 547.05L684.00 547.05Q675 547.05 675.00 538.05L675.00 454.00Q675 445 666.00 445.00L554.00 445.00Q545 445 545.00 436.00L545.00 403.44Q545 394.44 554.00 394.44L575 394.44" fill="none" stroke="#161b22" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-105" data-step="105" data-group="ui"><title>105  ·  Center +5 V → Strip +5 V</title>
-<path d="M432 233.2L406.00 233.20Q395 233.2 395.00 222.20L395.00 41.00Q395 30 406.00 30.00L786.00 30.00Q797 30 797.00 41.00L797 70" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M432 233.2L406.00 233.20Q395 233.2 395.00 222.20L395.00 41.00Q395 30 406.00 30.00L786.00 30.00Q797 30 797.00 41.00L797 70" fill="none" stroke="#194ab5" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M432 233.2L412.00 233.20Q401 233.2 401.00 222.20L401.00 32.00Q401 21 412.00 21.00L786.00 21.00Q797 21 797.00 32.00L797 70" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M432 233.2L412.00 233.20Q401 233.2 401.00 222.20L401.00 32.00Q401 21 412.00 21.00L786.00 21.00Q797 21 797.00 32.00L797 70" fill="none" stroke="#194ab5" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-106" data-step="106" data-group="ui"><title>106  ·  Strip GND → Center GND</title>
-<path d="M875 70L875.00 57.00Q875 46 864.00 46.00L434.00 46.00Q423 46 423.00 57.00L423.00 207.75Q423 218.75 434.00 218.75L446.3 218.75" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M875 70L875.00 57.00Q875 46 864.00 46.00L434.00 46.00Q423 46 423.00 57.00L423.00 207.75Q423 218.75 434.00 218.75L446.3 218.75" fill="none" stroke="#161b22" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M875 70L875.00 43.00Q875 32 864.00 32.00L448.00 32.00Q437 32 437.00 43.00L437.00 214.10Q437 218.75 441.65 218.75L446.3 218.75" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M875 70L875.00 43.00Q875 32 864.00 32.00L448.00 32.00Q437 32 437.00 43.00L437.00 214.10Q437 218.75 441.65 218.75L446.3 218.75" fill="none" stroke="#161b22" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-90" data-step="90" data-group="amp"><title>090  ·  C GP18 (p24) → Amp C BCLK</title>
-<path d="M572 815.57L551.00 815.57Q540 815.57 540.00 804.57L540.00 762.00Q540 751 551.00 751.00L648.00 751.00Q659 751 659.00 740.00L659.00 681.32Q659 670.32 670.00 670.32L697 670.32" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M572 815.57L551.00 815.57Q540 815.57 540.00 804.57L540.00 762.00Q540 751 551.00 751.00L648.00 751.00Q659 751 659.00 740.00L659.00 681.32Q659 670.32 670.00 670.32L697 670.32" fill="none" stroke="#aa4709" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M572 815.57L551.00 815.57Q540 815.57 540.00 804.57L540.00 773.00Q540 762 551.00 762.00L656.00 762.00Q667 762 667.00 751.00L667.00 681.32Q667 670.32 678.00 670.32L697 670.32" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M572 815.57L551.00 815.57Q540 815.57 540.00 804.57L540.00 773.00Q540 762 551.00 762.00L656.00 762.00Q667 762 667.00 751.00L667.00 681.32Q667 670.32 678.00 670.32L697 670.32" fill="none" stroke="#aa4709" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-91" data-step="91" data-group="amp"><title>091  ·  C GP19 (p25) → Amp C LRC</title>
-<path d="M572 829.76L543.00 829.76Q532 829.76 532.00 818.76L532.00 755.00Q532 744 543.00 744.00L639.00 744.00Q650 744 650.00 733.00L650.00 667.00Q650 656 661.00 656.00L697 656" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M572 829.76L543.00 829.76Q532 829.76 532.00 818.76L532.00 755.00Q532 744 543.00 744.00L639.00 744.00Q650 744 650.00 733.00L650.00 667.00Q650 656 661.00 656.00L697 656" fill="none" stroke="#dc7609" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M572 829.76L543.00 829.76Q532 829.76 532.00 818.76L532.00 765.00Q532 754 543.00 754.00L649.00 754.00Q660 754 660.00 743.00L660.00 667.00Q660 656 671.00 656.00L697 656" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M572 829.76L543.00 829.76Q532 829.76 532.00 818.76L532.00 765.00Q532 754 543.00 754.00L649.00 754.00Q660 754 660.00 743.00L660.00 667.00Q660 656 671.00 656.00L697 656" fill="none" stroke="#dc7609" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-92" data-step="92" data-group="amp"><title>092  ·  C GP20 (p26) → Amp C DIN</title>
-<path d="M572 843.95L535.00 843.95Q524 843.95 524.00 832.95L524.00 748.00Q524 737 535.00 737.00L656.00 737.00Q667 737 667.00 726.00L667.00 695.64Q667 684.64 678.00 684.64L697 684.64" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M572 843.95L535.00 843.95Q524 843.95 524.00 832.95L524.00 748.00Q524 737 535.00 737.00L656.00 737.00Q667 737 667.00 726.00L667.00 695.64Q667 684.64 678.00 684.64L697 684.64" fill="none" stroke="#933507" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M572 843.95L535.00 843.95Q524 843.95 524.00 832.95L524.00 757.00Q524 746 535.00 746.00L663.00 746.00Q674 746 674.00 735.00L674.00 695.64Q674 684.64 685.00 684.64L697 684.64" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M572 843.95L535.00 843.95Q524 843.95 524.00 832.95L524.00 757.00Q524 746 535.00 746.00L663.00 746.00Q674 746 674.00 735.00L674.00 695.64Q674 684.64 685.00 684.64L697 684.64" fill="none" stroke="#933507" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-81" data-step="81" data-group="amp"><title>081  ·  A GP18 (p24) tap → Amp A BCLK</title>
-<path d="M257 818.87L198.00 818.87Q187 818.87 187.00 807.87L187.00 775.00Q187 764 198.00 764.00L240.00 764.00Q251 764 251.00 753.00L251.00 666.10Q251 657.6 242.50 657.60L234 657.6" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M257 818.87L198.00 818.87Q187 818.87 187.00 807.87L187.00 775.00Q187 764 198.00 764.00L240.00 764.00Q251 764 251.00 753.00L251.00 666.10Q251 657.6 242.50 657.60L234 657.6" fill="none" stroke="#aa4709" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M257 818.87L205.00 818.87Q194 818.87 194.00 807.87L194.00 772.00Q194 761 205.00 761.00L238.00 761.00Q249 761 249.00 750.00L249.00 665.10Q249 657.6 241.50 657.60L234 657.6" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M257 818.87L205.00 818.87Q194 818.87 194.00 807.87L194.00 772.00Q194 761 205.00 761.00L238.00 761.00Q249 761 249.00 750.00L249.00 665.10Q249 657.6 241.50 657.60L234 657.6" fill="none" stroke="#aa4709" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-82" data-step="82" data-group="amp"><title>082  ·  A GP19 (p25) tap → Amp A LRC</title>
-<path d="M257 833.16L189.00 833.16Q178 833.16 178.00 822.16L178.00 783.00Q178 772 189.00 772.00L247.00 772.00Q258 772 258.00 761.00L258.00 682.92Q258 671.92 247.00 671.92L234 671.92" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M257 833.16L189.00 833.16Q178 833.16 178.00 822.16L178.00 783.00Q178 772 189.00 772.00L247.00 772.00Q258 772 258.00 761.00L258.00 682.92Q258 671.92 247.00 671.92L234 671.92" fill="none" stroke="#dc7609" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M257 833.16L197.00 833.16Q186 833.16 186.00 822.16L186.00 779.00Q186 768 197.00 768.00L245.00 768.00Q256 768 256.00 757.00L256.00 682.92Q256 671.92 245.00 671.92L234 671.92" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M257 833.16L197.00 833.16Q186 833.16 186.00 822.16L186.00 779.00Q186 768 197.00 768.00L245.00 768.00Q256 768 256.00 757.00L256.00 682.92Q256 671.92 245.00 671.92L234 671.92" fill="none" stroke="#dc7609" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-83" data-step="83" data-group="amp"><title>083  ·  A GP20 (p26) → Amp A DIN</title>
-<path d="M257 847.45L202.00 847.45Q191 847.45 191.00 836.45L191.00 764.00Q191 753 202.00 753.00L232.00 753.00Q243 753 243.00 742.00L243.00 647.78Q243 643.28 238.50 643.28L234 643.28" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M257 847.45L202.00 847.45Q191 847.45 191.00 836.45L191.00 764.00Q191 753 202.00 753.00L232.00 753.00Q243 753 243.00 742.00L243.00 647.78Q243 643.28 238.50 643.28L234 643.28" fill="none" stroke="#933507" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M257 847.45L189.00 847.45Q178 847.45 178.00 836.45L178.00 765.00Q178 754 189.00 754.00L231.00 754.00Q242 754 242.00 743.00L242.00 647.28Q242 643.28 238.00 643.28L234 643.28" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M257 847.45L189.00 847.45Q178 847.45 178.00 836.45L178.00 765.00Q178 754 189.00 754.00L231.00 754.00Q242 754 242.00 743.00L242.00 647.28Q242 643.28 238.00 643.28L234 643.28" fill="none" stroke="#933507" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-55" data-step="55" data-group="usb"><title>055  ·  A GP16 (p21) → Black host D+</title>
-<path d="M257 776L221.00 776.00Q216 776 216.00 771.00L216.00 735.50Q216 730.5 221.00 730.50L235 730.5" fill="none" stroke="#ffffff" stroke-width="5.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M257 776L221.00 776.00Q216 776 216.00 771.00L216.00 735.50Q216 730.5 221.00 730.50L235 730.5" fill="none" stroke="#136172" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M257 776L228.00 776.00Q223 776 223.00 771.00L223.00 735.50Q223 730.5 228.00 730.50L235 730.5" fill="none" stroke="#ffffff" stroke-width="5.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M257 776L228.00 776.00Q223 776 223.00 771.00L223.00 735.50Q223 730.5 228.00 730.50L235 730.5" fill="none" stroke="#136172" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-56" data-step="56" data-group="usb"><title>056  ·  A GP17 (p22) → Black host D−</title>
-<path d="M257 790.29L215.00 790.29Q209 790.29 209.00 784.29L209.00 722.25Q209 716.25 215.00 716.25L235 716.25" fill="none" stroke="#ffffff" stroke-width="5.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M257 790.29L215.00 790.29Q209 790.29 209.00 784.29L209.00 722.25Q209 716.25 215.00 716.25L235 716.25" fill="none" stroke="#238586" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M257 790.29L222.00 790.29Q216 790.29 216.00 784.29L216.00 722.25Q216 716.25 222.00 716.25L235 716.25" fill="none" stroke="#ffffff" stroke-width="5.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M257 790.29L222.00 790.29Q216 790.29 216.00 784.29L216.00 722.25Q216 716.25 222.00 716.25L235 716.25" fill="none" stroke="#238586" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-57" data-step="57" data-group="usb"><title>057  ·  A GND (p23) → Black host G</title>
-<path d="M257 804.58L210.00 804.58Q199 804.58 199.00 793.58L199.00 755.75Q199 744.75 210.00 744.75L235 744.75" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M257 804.58L210.00 804.58Q199 804.58 199.00 793.58L199.00 755.75Q199 744.75 210.00 744.75L235 744.75" fill="none" stroke="#161b22" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M257 804.58L221.00 804.58Q210 804.58 210.00 793.58L210.00 755.75Q210 744.75 221.00 744.75L235 744.75" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M257 804.58L221.00 804.58Q210 804.58 210.00 793.58L210.00 755.75Q210 744.75 221.00 744.75L235 744.75" fill="none" stroke="#161b22" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-108" data-step="108" data-group="ids"><title>108  ·  A GP26 (p31) → A GND (p28) tap</title>
 <path d="M257 918.9L237.00 918.90Q226 918.9 226.00 907.90L226.00 887.03Q226 876.03 237.00 876.03L257 876.03" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
@@ -2225,72 +2213,84 @@
 <path d="M572 929.09L545.00 929.09Q534 929.09 534.00 918.09L534.00 883.33Q534 872.33 545.00 872.33L572 872.33" fill="none" stroke="#161b22" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-1" data-step="1" data-group="power"><title>001  ·  Upper USB G → Center GND</title>
-<path d="M235 460.75L256.00 460.75Q267 460.75 274.92 453.12L403.19 329.52Q411 322 418.00 313.73L418.12 313.58Q425 305.45 435.65 305.45L446.3 305.45" fill="none" stroke="#ffffff" stroke-width="6.95" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M235 460.75L256.00 460.75Q267 460.75 274.92 453.12L403.19 329.52Q411 322 418.00 313.73L418.12 313.58Q425 305.45 435.65 305.45L446.3 305.45" fill="none" stroke="#161b22" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M235 460.75L397.00 460.75Q408 460.75 408.00 449.75L408.00 316.45Q408 305.45 419.00 305.45L446.3 305.45" fill="none" stroke="#ffffff" stroke-width="6.95" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M235 460.75L397.00 460.75Q408 460.75 408.00 449.75L408.00 316.45Q408 305.45 419.00 305.45L446.3 305.45" fill="none" stroke="#161b22" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-115" data-step="115" data-group="power"><title>115  ·  Upper USB V → Center +5 V</title>
-<path d="M235 418L250.00 418.00Q261 418 269.05 410.50L387.32 300.29Q393 295 400.50 293.00L400.50 293.00Q408 291 415.76 291.00L432 291" fill="none" stroke="#ffffff" stroke-width="6.95" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M235 418L250.00 418.00Q261 418 269.05 410.50L387.32 300.29Q393 295 400.50 293.00L400.50 293.00Q408 291 415.76 291.00L432 291" fill="none" stroke="#cb283d" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M235 418L387.00 418.00Q398 418 398.00 407.00L398.00 302.00Q398 291 409.00 291.00L432 291" fill="none" stroke="#ffffff" stroke-width="6.95" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M235 418L387.00 418.00Q398 418 398.00 407.00L398.00 302.00Q398 291 409.00 291.00L432 291" fill="none" stroke="#cb283d" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-9" data-step="9" data-group="probe"><title>009  ·  Probe GND → Center GND</title>
-<path d="M241 200.2L202.00 200.20Q191 200.2 191.00 189.20L191.00 102.00Q191 91 202.00 91.00L399.00 91.00Q410 91 410.00 102.00L410.00 193.30Q410 204.3 421.00 204.30L446.3 204.3" fill="none" stroke="#ffffff" stroke-width="6.25" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M241 200.2L202.00 200.20Q191 200.2 191.00 189.20L191.00 102.00Q191 91 202.00 91.00L399.00 91.00Q410 91 410.00 102.00L410.00 193.30Q410 204.3 421.00 204.30L446.3 204.3" fill="none" stroke="#161b22" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/>
-</g>
-<g id="lead-10" data-step="10" data-group="probe"><title>010  ·  Center GND → A debug GND</title>
-<path d="M446.3 767.85L394.00 767.85Q383 767.85 380.31 757.18L357.69 667.67Q355 657 344.00 657.00L296.00 657.00Q285 657 285.00 668.00L285 737" fill="none" stroke="#43546a" stroke-width="7.9" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M446.3 767.85L394.00 767.85Q383 767.85 380.31 757.18L357.69 667.67Q355 657 344.00 657.00L296.00 657.00Q285 657 285.00 668.00L285 737" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M446.3 767.85L394.00 767.85Q383 767.85 380.31 757.18L357.69 667.67Q355 657 344.00 657.00L296.00 657.00Q285 657 285.00 668.00L285 737" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-</g>
-<g id="lead-11" data-step="11" data-group="probe"><title>011  ·  Probe GP26 → A debug CK</title>
-<path d="M241 271.2L208.00 271.20Q197 271.2 197.00 282.20L197.00 309.00Q197 320 201.14 330.19L296.11 563.81Q300.25 574 300.25 585.00L300.25 737" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M241 271.2L208.00 271.20Q197 271.2 197.00 282.20L197.00 309.00Q197 320 201.14 330.19L296.11 563.81Q300.25 574 300.25 585.00L300.25 737" fill="none" stroke="#e37512" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-</g>
-<g id="lead-12" data-step="12" data-group="probe"><title>012  ·  Probe GP27 → A debug IO</title>
-<path d="M241 257L217.00 257.00Q206 257 206.00 268.00L206.00 307.00Q206 318 210.53 328.02L310.97 549.98Q315.5 560 315.50 571.00L315.5 737" fill="none" stroke="#43546a" stroke-width="7.9" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M241 257L217.00 257.00Q206 257 206.00 268.00L206.00 307.00Q206 318 210.53 328.02L310.97 549.98Q315.5 560 315.50 571.00L315.5 737" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M241 257L217.00 257.00Q206 257 206.00 268.00L206.00 307.00Q206 318 210.53 328.02L310.97 549.98Q315.5 560 315.50 571.00L315.5 737" fill="none" stroke="#ffd522" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-</g>
-<g id="lead-13" data-step="13" data-group="probe"><title>013  ·  Probe GP28 TX → A GP1 (p2)</title>
-<path d="M241 242.8L158.00 242.80Q147 242.8 147.00 253.80L147.00 549.00Q147 560 147.57 570.99L155.43 723.01Q156 734 163.48 742.07L375.52 970.93Q383 979 383.00 990.00L383.00 1023.72Q383 1033.22 373.50 1033.22L364 1033.22" fill="none" stroke="#ffffff" stroke-width="6.15" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M241 242.8L158.00 242.80Q147 242.8 147.00 253.80L147.00 549.00Q147 560 147.57 570.99L155.43 723.01Q156 734 163.48 742.07L375.52 970.93Q383 979 383.00 990.00L383.00 1023.72Q383 1033.22 373.50 1033.22L364 1033.22" fill="none" stroke="#00876e" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round"/>
-</g>
-<g id="lead-14" data-step="14" data-group="probe"><title>014  ·  A GP0 (p1) → Probe GP29 RX</title>
-<path d="M364 1047.51L382.00 1047.51Q393 1047.51 393.00 1036.51L393.00 934.00Q393 923 394.84 912.16L417.16 780.84Q419 770 419.00 759.00L419.00 373.00Q419 362 408.95 357.53L339.05 326.47Q329 322 318.00 322.00L237.00 322.00Q226 322 216.16 317.08L195.84 306.92Q186 302 186.00 291.00L186.00 239.60Q186 228.6 197.00 228.60L241 228.6" fill="none" stroke="#ffffff" stroke-width="6.15" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M364 1047.51L382.00 1047.51Q393 1047.51 393.00 1036.51L393.00 934.00Q393 923 394.84 912.16L417.16 780.84Q419 770 419.00 759.00L419.00 373.00Q419 362 408.95 357.53L339.05 326.47Q329 322 318.00 322.00L237.00 322.00Q226 322 216.16 317.08L195.84 306.92Q186 302 186.00 291.00L186.00 239.60Q186 228.6 197.00 228.60L241 228.6" fill="none" stroke="#194ab5" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round"/>
-</g>
-<g id="lead-16" data-step="16" data-group="probe"><title>016  ·  Probe GP3 → B debug CK</title>
-<path d="M332 228.6L382.00 228.60Q393 228.6 399.72 237.31L563.28 449.29Q570 458 570.00 469.00L570.00 479.00Q570 490 581.00 490.00L631.00 490.00Q638.5 490 638.50 482.50L638.5 475" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M332 228.6L382.00 228.60Q393 228.6 399.72 237.31L563.28 449.29Q570 458 570.00 469.00L570.00 479.00Q570 490 581.00 490.00L631.00 490.00Q638.5 490 638.50 482.50L638.5 475" fill="none" stroke="#954ac2" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-</g>
-<g id="lead-17" data-step="17" data-group="probe"><title>017  ·  Probe GP2 → B debug IO</title>
-<path d="M332 214.4L393.00 214.40Q404 214.4 410.50 223.27L571.50 443.13Q578 452 578.00 463.00L578.00 471.00Q578 482 589.00 482.00L619.75 482.00Q623.25 482 623.25 478.50L623.25 475" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M332 214.4L393.00 214.40Q404 214.4 410.50 223.27L571.50 443.13Q578 452 578.00 463.00L578.00 471.00Q578 482 589.00 482.00L619.75 482.00Q623.25 482 623.25 478.50L623.25 475" fill="none" stroke="#194ab5" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-</g>
-<g id="lead-18" data-step="18" data-group="probe"><title>018  ·  Probe GP0 TX → B GP1 (p2)</title>
-<path d="M332 186L361.00 186.00Q372 186 375.86 175.70L410.14 84.30Q414 74 425.00 74.00L525.00 74.00Q536 74 538.07 84.80L549.93 146.52Q552 157.32 563.00 157.32L575 157.32" fill="none" stroke="#ffffff" stroke-width="6.15" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M332 186L361.00 186.00Q372 186 375.86 175.70L410.14 84.30Q414 74 425.00 74.00L525.00 74.00Q536 74 538.07 84.80L549.93 146.52Q552 157.32 563.00 157.32L575 157.32" fill="none" stroke="#00876e" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round"/>
-</g>
-<g id="lead-19" data-step="19" data-group="probe"><title>019  ·  B GP0 (p1) → Probe GP1 RX</title>
-<path d="M575 142.5L568.50 142.50Q562 142.5 560.62 136.15L547.33 74.75Q545 64 534.00 64.00L417.00 64.00Q406 64 402.48 74.42L363.52 189.78Q360 200.2 349.00 200.20L332 200.2" fill="none" stroke="#ffffff" stroke-width="6.15" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M575 142.5L568.50 142.50Q562 142.5 560.62 136.15L547.33 74.75Q545 64 534.00 64.00L417.00 64.00Q406 64 402.48 74.42L363.52 189.78Q360 200.2 349.00 200.20L332 200.2" fill="none" stroke="#194ab5" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round"/>
-</g>
-<g id="lead-21" data-step="21" data-group="probe"><title>021  ·  Probe GP6 → C debug CK</title>
-<path d="M332 271.2L367.00 271.20Q378 271.2 384.60 280.00L499.40 433.20Q506 442 511.12 451.74L617.13 653.26Q622.25 663 622.25 674.00L622.25 738" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M332 271.2L367.00 271.20Q378 271.2 384.60 280.00L499.40 433.20Q506 442 511.12 451.74L617.13 653.26Q622.25 663 622.25 674.00L622.25 738" fill="none" stroke="#e37512" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-</g>
-<g id="lead-22" data-step="22" data-group="probe"><title>022  ·  Probe GP7 → C debug IO</title>
-<path d="M332 285.4L383.00 285.40Q394 285.4 400.90 293.97L513.10 433.43Q520 442 525.16 451.71L632.34 653.29Q637.5 663 637.50 674.00L637.5 738" fill="none" stroke="#43546a" stroke-width="7.9" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M332 285.4L383.00 285.40Q394 285.4 400.90 293.97L513.10 433.43Q520 442 525.16 451.71L632.34 653.29Q637.5 663 637.50 674.00L637.5 738" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M332 285.4L383.00 285.40Q394 285.4 400.90 293.97L513.10 433.43Q520 442 525.16 451.71L632.34 653.29Q637.5 663 637.50 674.00L637.5 738" fill="none" stroke="#ffd522" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-</g>
-<g id="lead-24" data-step="24" data-group="probe"><title>024  ·  C GP0 (p1) → Probe GP5 RX</title>
-<path d="M679 1042.61L705.00 1042.61Q716 1042.61 716.00 1031.61L716.00 983.00Q716 972 708.82 963.66L388.18 591.34Q381 583 381.00 572.00L381.00 268.00Q381 257 370.00 257.00L332 257" fill="none" stroke="#ffffff" stroke-width="6.15" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M679 1042.61L705.00 1042.61Q716 1042.61 716.00 1031.61L716.00 983.00Q716 972 708.82 963.66L388.18 591.34Q381 583 381.00 572.00L381.00 268.00Q381 257 370.00 257.00L332 257" fill="none" stroke="#194ab5" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M241 200.2L192.00 200.20Q181 200.2 181.00 189.20L181.00 102.00Q181 91 192.00 91.00L410.00 91.00Q421 91 421.00 102.00L421.00 193.30Q421 204.3 432.00 204.30L446.3 204.3" fill="none" stroke="#ffffff" stroke-width="6.25" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M241 200.2L192.00 200.20Q181 200.2 181.00 189.20L181.00 102.00Q181 91 192.00 91.00L410.00 91.00Q421 91 421.00 102.00L421.00 193.30Q421 204.3 432.00 204.30L446.3 204.3" fill="none" stroke="#161b22" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-107" data-step="107" data-group="ui"><title>107  ·  B GP14 (p19) → Strip DIN</title>
-<path d="M575 409.26L539.00 409.26Q528 409.26 523.61 399.17L491.39 325.09Q487 315 487.00 304.00L487.00 27.00Q487 16 498.00 16.00L825.00 16.00Q836 16 836.00 27.00L836 70" fill="none" stroke="#43546a" stroke-width="7.6" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M575 409.26L539.00 409.26Q528 409.26 523.61 399.17L491.39 325.09Q487 315 487.00 304.00L487.00 27.00Q487 16 498.00 16.00L825.00 16.00Q836 16 836.00 27.00L836 70" fill="none" stroke="#ffffff" stroke-width="6.15" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M575 409.26L539.00 409.26Q528 409.26 523.61 399.17L491.39 325.09Q487 315 487.00 304.00L487.00 27.00Q487 16 498.00 16.00L825.00 16.00Q836 16 836.00 27.00L836 70" fill="none" stroke="#ffffff" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M575 409.26L499.00 409.26Q488 409.26 488.00 398.26L488.00 54.00Q488 43 499.00 43.00L825.00 43.00Q836 43 836.00 54.00L836 70" fill="none" stroke="#43546a" stroke-width="7.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M575 409.26L499.00 409.26Q488 409.26 488.00 398.26L488.00 54.00Q488 43 499.00 43.00L825.00 43.00Q836 43 836.00 54.00L836 70" fill="none" stroke="#ffffff" stroke-width="6.15" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M575 409.26L499.00 409.26Q488 409.26 488.00 398.26L488.00 54.00Q488 43 499.00 43.00L825.00 43.00Q836 43 836.00 54.00L836 70" fill="none" stroke="#ffffff" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="lead-10" data-step="10" data-group="probe"><title>010  ·  Center GND → A debug GND</title>
+<path d="M446.3 767.85L413.00 767.85Q402 767.85 402.00 756.85L402.00 727.00Q402 716 391.00 716.00L295.50 716.00Q285 716 285.00 726.50L285 737" fill="none" stroke="#43546a" stroke-width="7.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M446.3 767.85L413.00 767.85Q402 767.85 402.00 756.85L402.00 727.00Q402 716 391.00 716.00L295.50 716.00Q285 716 285.00 726.50L285 737" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M446.3 767.85L413.00 767.85Q402 767.85 402.00 756.85L402.00 727.00Q402 716 391.00 716.00L295.50 716.00Q285 716 285.00 726.50L285 737" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="lead-15" data-step="15" data-group="probe"><title>015  ·  Center GND → B debug GND</title>
+<path d="M446.3 334.35L542.00 334.35Q553 334.35 553.00 345.35L553.00 495.00Q553 506 564.00 506.00L642.75 506.00Q653.75 506 653.75 495.00L653.75 475" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M446.3 334.35L542.00 334.35Q553 334.35 553.00 345.35L553.00 495.00Q553 506 564.00 506.00L642.75 506.00Q653.75 506 653.75 495.00L653.75 475" fill="none" stroke="#161b22" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="lead-20" data-step="20" data-group="probe"><title>020  ·  Center GND → C debug GND</title>
+<path d="M446.3 782.3L486.00 782.30Q497 782.3 497.00 771.30L497.00 749.00Q497 738 508.00 738.00L607 738" fill="none" stroke="#ffffff" stroke-width="6.65" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M446.3 782.3L486.00 782.30Q497 782.3 497.00 771.30L497.00 749.00Q497 738 508.00 738.00L607 738" fill="none" stroke="#828992" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="lead-11" data-step="11" data-group="probe"><title>011  ·  Probe GP26 → A debug CK</title>
+<path d="M241 271.2L229.00 271.20Q221 271.2 221.00 279.20L221.00 388.00Q221 396 229.00 396.00L292.25 396.00Q300.25 396 300.25 404.00L300.25 737" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M241 271.2L229.00 271.20Q221 271.2 221.00 279.20L221.00 388.00Q221 396 229.00 396.00L292.25 396.00Q300.25 396 300.25 404.00L300.25 737" fill="none" stroke="#e37512" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="lead-12" data-step="12" data-group="probe"><title>012  ·  Probe GP27 → A debug IO</title>
+<path d="M241 257L219.00 257.00Q211 257 211.00 265.00L211.00 398.00Q211 406 219.00 406.00L307.50 406.00Q315.5 406 315.50 414.00L315.5 737" fill="none" stroke="#43546a" stroke-width="7.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M241 257L219.00 257.00Q211 257 211.00 265.00L211.00 398.00Q211 406 219.00 406.00L307.50 406.00Q315.5 406 315.50 414.00L315.5 737" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M241 257L219.00 257.00Q211 257 211.00 265.00L211.00 398.00Q211 406 219.00 406.00L307.50 406.00Q315.5 406 315.50 414.00L315.5 737" fill="none" stroke="#ffd522" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="lead-16" data-step="16" data-group="probe"><title>016  ·  Probe GP3 → B debug CK</title>
+<path d="M332 228.6L552.50 228.60Q560.5 228.6 560.50 236.60L560.50 488.00Q560.5 496 568.50 496.00L630.50 496.00Q638.5 496 638.50 488.00L638.5 475" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M332 228.6L552.50 228.60Q560.5 228.6 560.50 236.60L560.50 488.00Q560.5 496 568.50 496.00L630.50 496.00Q638.5 496 638.50 488.00L638.5 475" fill="none" stroke="#954ac2" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="lead-17" data-step="17" data-group="probe"><title>017  ·  Probe GP2 → B debug IO</title>
+<path d="M332 214.4L560.00 214.40Q568 214.4 568.00 222.40L568.00 478.00Q568 486 576.00 486.00L617.75 486.00Q623.25 486 623.25 480.50L623.25 475" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M332 214.4L560.00 214.40Q568 214.4 568.00 222.40L568.00 478.00Q568 486 576.00 486.00L617.75 486.00Q623.25 486 623.25 480.50L623.25 475" fill="none" stroke="#194ab5" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="lead-21" data-step="21" data-group="probe"><title>021  ·  Probe GP6 → C debug CK</title>
+<path d="M332 271.2L347.00 271.20Q355 271.2 355.00 279.20L355.00 591.50Q355 599.5 363.00 599.50L614.25 599.50Q622.25 599.5 622.25 607.50L622.25 738" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M332 271.2L347.00 271.20Q355 271.2 355.00 279.20L355.00 591.50Q355 599.5 363.00 599.50L614.25 599.50Q622.25 599.5 622.25 607.50L622.25 738" fill="none" stroke="#e37512" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="lead-22" data-step="22" data-group="probe"><title>022  ·  Probe GP7 → C debug IO</title>
+<path d="M332 285.4L357.00 285.40Q365 285.4 365.00 293.40L365.00 583.00Q365 591 373.00 591.00L629.50 591.00Q637.5 591 637.50 599.00L637.5 738" fill="none" stroke="#43546a" stroke-width="7.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M332 285.4L357.00 285.40Q365 285.4 365.00 293.40L365.00 583.00Q365 591 373.00 591.00L629.50 591.00Q637.5 591 637.50 599.00L637.5 738" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M332 285.4L357.00 285.40Q365 285.4 365.00 293.40L365.00 583.00Q365 591 373.00 591.00L629.50 591.00Q637.5 591 637.50 599.00L637.5 738" fill="none" stroke="#ffd522" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="lead-13" data-step="13" data-group="probe"><title>013  ·  Probe GP28 TX → A GP1 (p2)</title>
+<path d="M241 242.8L212.00 242.80Q201 242.8 201.00 253.80L201.00 306.00Q201 317 212.00 317.00L380.00 317.00Q391 317 391.00 328.00L391.00 1022.22Q391 1033.22 380.00 1033.22L364 1033.22" fill="none" stroke="#ffffff" stroke-width="6.15" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M241 242.8L212.00 242.80Q201 242.8 201.00 253.80L201.00 306.00Q201 317 212.00 317.00L380.00 317.00Q391 317 391.00 328.00L391.00 1022.22Q391 1033.22 380.00 1033.22L364 1033.22" fill="none" stroke="#00876e" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="lead-14" data-step="14" data-group="probe"><title>014  ·  A GP0 (p1) → Probe GP29 RX</title>
+<path d="M364 1047.51L372.50 1047.51Q381 1047.51 381.00 1039.01L381.00 338.00Q381 327 370.00 327.00L202.00 327.00Q191 327 191.00 316.00L191.00 239.60Q191 228.6 202.00 228.60L241 228.6" fill="none" stroke="#ffffff" stroke-width="6.15" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M364 1047.51L372.50 1047.51Q381 1047.51 381.00 1039.01L381.00 338.00Q381 327 370.00 327.00L202.00 327.00Q191 327 191.00 316.00L191.00 239.60Q191 228.6 202.00 228.60L241 228.6" fill="none" stroke="#194ab5" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="lead-18" data-step="18" data-group="probe"><title>018  ·  Probe GP0 TX → B GP1 (p2)</title>
+<path d="M332 186L398.00 186.00Q407 186 407.00 177.00L407.00 166.32Q407 157.32 416.00 157.32L575 157.32" fill="none" stroke="#ffffff" stroke-width="6.15" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M332 186L398.00 186.00Q407 186 407.00 177.00L407.00 166.32Q407 157.32 416.00 157.32L575 157.32" fill="none" stroke="#00876e" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="lead-19" data-step="19" data-group="probe"><title>019  ·  B GP0 (p1) → Probe GP1 RX</title>
+<path d="M575 142.5L406.00 142.50Q397 142.5 397.00 151.50L397.00 191.20Q397 200.2 388.00 200.20L332 200.2" fill="none" stroke="#ffffff" stroke-width="6.15" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M575 142.5L406.00 142.50Q397 142.5 397.00 151.50L397.00 191.20Q397 200.2 388.00 200.20L332 200.2" fill="none" stroke="#194ab5" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="lead-23" data-step="23" data-group="probe"><title>023  ·  Probe GP4 TX → C GP1 (p2)</title>
+<path d="M332 242.8L414.00 242.80Q425 242.8 425.00 253.80L425.00 737.50Q425 748.5 436.00 748.50L694.00 748.50Q705 748.5 705.00 759.50L705.00 1017.42Q705 1028.42 694.00 1028.42L679 1028.42" fill="none" stroke="#ffffff" stroke-width="6.15" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M332 242.8L414.00 242.80Q425 242.8 425.00 253.80L425.00 737.50Q425 748.5 436.00 748.50L694.00 748.50Q705 748.5 705.00 759.50L705.00 1017.42Q705 1028.42 694.00 1028.42L679 1028.42" fill="none" stroke="#00876e" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="lead-24" data-step="24" data-group="probe"><title>024  ·  C GP0 (p1) → Probe GP5 RX</title>
+<path d="M679 1042.61L687.00 1042.61Q695 1042.61 695.00 1034.61L695.00 769.50Q695 758.5 684.00 758.50L426.00 758.50Q415 758.5 415.00 747.50L415.00 268.00Q415 257 404.00 257.00L332 257" fill="none" stroke="#ffffff" stroke-width="6.15" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M679 1042.61L687.00 1042.61Q695 1042.61 695.00 1034.61L695.00 769.50Q695 758.5 684.00 758.50L426.00 758.50Q415 758.5 415.00 747.50L415.00 268.00Q415 257 404.00 257.00L332 257" fill="none" stroke="#194ab5" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round"/>
 </g></g>
 <g id="terminals" pointer-events="none">
 <g data-step="1"><circle cx="235" cy="460.75" r="4.35" fill="#161b22" stroke="#ffffff" stroke-width="1.25"/><circle cx="235" cy="460.75" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/><circle cx="446.3" cy="305.45" r="4.35" fill="#161b22" stroke="#ffffff" stroke-width="1.25"/><circle cx="446.3" cy="305.45" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/></g>
@@ -2410,12 +2410,12 @@
 <text x="875" y="73.5" fill="#161b22" font-size="10" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">GND</text>
 </g>
 <g data-feed="GAmpA">
-<rect x="281.605" y="551.54" width="30.79" height="18.92" rx="3" fill="#ffffff" stroke="#161b22" stroke-width="0.85"/>
-<text x="297" y="564.85" fill="#161b22" font-size="11" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">GND</text>
+<rect x="190.605" y="551.54" width="30.79" height="18.92" rx="3" fill="#ffffff" stroke="#161b22" stroke-width="0.85"/>
+<text x="206" y="564.85" fill="#161b22" font-size="11" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">GND</text>
 </g>
 <g data-feed="5AmpA">
-<rect x="267.745" y="526.54" width="58.51" height="18.92" rx="3" fill="#ffffff" stroke="#cb283d" stroke-width="0.85"/>
-<text x="297" y="539.85" fill="#cb283d" font-size="11" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">EXT 5 V</text>
+<rect x="176.745" y="526.54" width="58.51" height="18.92" rx="3" fill="#ffffff" stroke="#cb283d" stroke-width="0.85"/>
+<text x="206" y="539.85" fill="#cb283d" font-size="11" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">EXT 5 V</text>
 </g>
 <g data-feed="GAmpC">
 <rect x="831.605" y="720.54" width="30.79" height="18.92" rx="3" fill="#ffffff" stroke="#161b22" stroke-width="0.85"/>

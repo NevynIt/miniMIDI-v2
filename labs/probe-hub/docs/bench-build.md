@@ -19,6 +19,8 @@ Orient the bench with the probe’s white PC cable at upper left. The [installed
 
 Open the [interactive map](bench-map.html) in a browser. Scroll over a pin to zoom around it and drag to pan. Change filters or search to compare wires in the same area. **Fit** frames the current selection and resumes automatic framing when you pick a wire. The team copy works offline and contains no bench photographs.
 
+The map and print sheets simplify the cable paths so you can trace each pair. In the **Probe** view, follow green from the Zero to GP1 on each YD and blue from GP0 back to the Zero. On B, the second blue lead runs from Zero GP2 to SWDIO.
+
 Open the [full drawing](bench-physical.svg) and zoom in. Each route has a title with its [checklist number](bench-wires.csv) and endpoints. Rings mark contacts. Crossings stay separate. Slashed circles mark open pins. Use the printed pin or a free hole on its connected strip. Check the right board’s rows 33–41 before using them. The OLED sits to the right of B. Read its left edge downward as SDA, SCL, VCC, GND. Put each pad in a separate row. On the strip, blue is +5 V, white is DIN and black is GND. The drawing follows the installed probe and strip colors. Other signal colors show function. Rail tap heights are schematic.
 
 The drawing shows the internal pull-up trial. Leave **028 and 032** out and keep b33 and b34 empty. Never replace a resistor with a wire. The USB paths in dashes show a later test. For initial SWD and UART checks, use the white probe and orange A USB leads to the PC, the 5 V adapter for B and C, and common ground. Leave the amplifiers disconnected during reset tests.
