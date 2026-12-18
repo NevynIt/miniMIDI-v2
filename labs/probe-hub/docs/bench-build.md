@@ -1,31 +1,31 @@
 # miniMIDI development bench wiring
 
-[Breadboard wiring](bench-physical.svg) · [Power sheets](bench-power.pdf) · [Pin chart](bench-pinout.svg) · [Wire checklist](bench-wires.csv) · [Signal diagram](bench.svg) · [Probe pin table](wiring.md)
+[Installed harness](bench-harness.pdf) · [Breadboard wiring](bench-physical.svg) · [Power sheets](bench-power.pdf) · [Pin chart](bench-pinout.svg) · [Wire checklist](bench-wires.csv) · [Signal diagram](bench.svg) · [Probe pin table](wiring.md)
 
 ## Read the boards as they sit
 
-Use the first full breadboard photo, component side up, white USB cable at upper left. Use the Zero **sides** firmware and one shared **yd** test image. The letters describe roles. Slots 1, 2 and 3 below are proposed physical assignments. The probe still checks the commissioned target IDs. This is a wiring proposal. The three-board setup still needs testing.
+Orient the bench with the probe’s white PC cable at upper left. The [installed harness sheet](bench-harness.pdf) shows the reported wiring and colors. The [full drawing](bench-physical.svg) adds the planned buses, peripherals and hub connections. Use the Zero **bench** firmware and one shared **yd** test image. The probe still checks the commissioned target IDs. No electrical tests have been run on this new layout.
 
-| Position in photo 1 | Board and proposed slot | Native USB | Local parts |
+| Position in top view | Board and slot | Native USB | Local parts |
 |---|---|---|---|
 | Upper left | Waveshare RP2040-Zero probe | PC, white | SWD and three UARTs |
-| Upper right | B · YD-RP2040 · 2 | Device on black hub | Right mic, OLED, pixels |
+| Upper right | B · YD-RP2040 · 2 | Device on black hub | Right mic, OLED to the right, pixels |
 | Lower left | A · YD-RP2040 · 1 | PC, orange | Left mic and amp, card, PIO host |
 | Lower right | C · YD-RP2040 · 3 | Host for red hub | Right amp, USB audio, miniMIDI Zero and APC Key 25 |
 
-**GP means GPIO. p means physical header position.** B faces up. Its left edge reads p1 to p20 from top to bottom. A and C face down. Their left edges read p21 to p40 and right edges p20 to p1. In photo 5 the top row is B then C, the bottom row is probe then A. Use the [YD pinout](https://github.com/initdc/YD-RP2040/blob/master/YD-2040-PIN.png) and the silk on the actual unit.
+**GP means GPIO. p means physical header position.** B faces up. Its left edge reads p1 to p20 from top to bottom. A and C face down. Their left edges read p21 to p40 and right edges p20 to p1. Use the [YD pinout](https://github.com/initdc/YD-RP2040/blob/master/YD-2040-PIN.png) and the silk on the actual unit.
 
 ### Follow a wire on the breadboards
 
-Open the [full drawing](bench-physical.svg) and zoom in. Each route has a title with its [checklist number](bench-wires.csv) and endpoints. Rings mark contacts. Crossings stay separate. Slashed circles mark open pins. Use the printed pin or a free hole on its connected strip. Check the right board’s rows 33–41 before using them. The OLED and strip tags give signal names only. Read their actual order on the modules.
+Open the [full drawing](bench-physical.svg) and zoom in. Each route has a title with its [checklist number](bench-wires.csv) and endpoints. Rings mark contacts. Crossings stay separate. Slashed circles mark open pins. Use the printed pin or a free hole on its connected strip. Check the right board’s rows 33–41 before using them. The OLED sits to the right of B. Read its left edge downward as SDA, SCL, VCC, GND. Put each pad in a separate row. On the strip, blue is +5 V, white is DIN and black is GND. The drawing follows the installed probe and strip colors. Other signal colors show function. Rail tap heights are schematic.
 
 The drawing shows the internal pull-up trial. Leave **028 and 032** out and keep b33 and b34 empty. Never replace a resistor with a wire. The USB paths in dashes show a later test. For initial SWD and UART checks, use the white probe and orange A USB leads to the PC, the 5 V adapter for B and C, and common ground. Leave the amplifiers disconnected during reset tests.
 
-All GND tags join one reference. Each EXT 5 V tag denotes a proposed branch of the same adapter. **Leave the green V pad and all three Vout pins open.** A lit hub cannot verify current capacity, USB-C source configuration or protection against backfeeding. See [supply and USB connections](#supply-and-usb-connections) before connecting the hubs.
+All GND tags join one reference. Each EXT 5 V tag denotes a proposed branch of the same adapter. The upper breakout on the white cable is power only. **Leave the lower host breakout’s V pad and all three Vout pins open.** A lit hub cannot verify current capacity, USB-C source configuration or protection against backfeeding. See [supply and USB connections](#supply-and-usb-connections) before connecting the hubs.
 
 ### What the close-ups show
 
-| Part | Identification and visible orientation in photo 1 |
+| Part | Identification and visible orientation in the top view |
 |---|---|
 | Two round microphones | INMP441 pin pattern. On the full bench, L/R, WS, SCK run down the left column and GND, VDD, SD down the right. The chips and any passives face away. |
 | Two purple amplifiers | MAX98357A. Both carry a 105 resistor (1 MΩ) and fitted capacitors. The left header reads VIN, GND, SD, GAIN, DIN, BCLK, LRC from top to bottom. Reverse this for the right amp. |
@@ -33,7 +33,7 @@ All GND tags join one reference. Each EXT 5 V tag denotes a proposed branch of t
 | Blue card socket | 3.3 V SPI microSD. Four 103 resistors (10 kΩ) and two capacitors are fitted. Use the printed header labels. |
 | OLED | 0.96-inch I²C. R6 and R7 read 472 (4.7 kΩ). R11 appears populated at 0x78. Expect 7-bit address 0x3C. The exact controller is hidden. |
 | Three-wire LED strip | The builder reports that 3.3 V data works. Use a 5 V supply. Start with one dim pixel. |
-| USB parts | The green board reads V, D−, D+, G in close-up 4. The visible side does not establish host support. The red hub has a USB sound adapter and the second Zero. The APC Key 25 is a later addition to the plan. |
+| USB parts | There are two green boards on the left. The upper one is the power inlet. The lower one reads V, D−, D+, G in the connector close-up. The visible side does not establish host support. The red hub has a USB sound adapter and the second Zero. The APC Key 25 is a later addition to the plan. |
 | Beside the probe | Likely barrel jack. Leave unused until its contacts, polarity, rating and input voltage are known. Check for shared rows with the Zero. |
 
 **The photographed YD is 2022-V1.3.** Pin 40 reads Vout (VBUS) and pin 39 reads Vin (VSYS). Check board C before using its USB port as a host. See the power section for the unpowered test. External pull-ups on the inter-board I²C bus are optional for a slow first trial.
@@ -76,33 +76,36 @@ The shared **probe-hub-yd** image reads the jumpers and answers a UART query. It
 
 [Print the five power sheets](bench-power.pdf) for the ground map (11), 3.3 V (12), 5 V (13), USB host paths (14) and fillable APC Key 25 load worksheet (15). Step numbers match the [checklist](bench-wires.csv).
 
+**Two USB breakouts on the left.** The upper white cable is the 5 V adapter input. Red V feeds the center positive rail (115) and black G connects to center GND (001). Leave D− and D+ open (116–117). The lower black cable is for A’s future PIO host. Keep those two V pads separate. Check for breaks in both center rails with a meter while all power is off. Verify polarity and the p39 landings on B and C before use.
+
 **Join all grounds. Keep the positive supplies separate.** Unplug both PC leads and the adapter before wiring. Connect the adapter’s DC negative to a common GND point first. Include the probe and A even though they take power from the computer. SWD, UART, I²C and TDM all need the same reference. Check continuity before attaching signal leads. Keep the connected boards powered together. See [Raspberry Pi’s separate-supply guidance](https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html).
 
 | Steps | Ground connections |
 |---|---|
-| 001, 002, 004, 006, 009 | Adapter negative, A/B/C GND p38 and probe side GND all meet at common GND. Route B and C returns with their VIN leads. |
-| 010, 015, 020 | Fan out the probe GND to the three debug GND pins. Run one return beside each SWD pair. |
+| 001, 002, 004, 006, 009 | Black leads from the upper inlet G, A/B/C GND p38 and probe side GND meet at center GND. Route B and C returns with their VIN leads. |
+| 010, 015, 020 | Center GND to debug GND on A (white), B (black) and C (grey). Keep each return near its SWD pair. |
 | 036–038 | A, B and C GND p13 to R-a36, c36 and e36 respectively. Keep the return next to the TDM clock. |
-| 057 | Green G to A GND p23. USB cables include ground. |
+| 057 | Lower host breakout G to A GND p23. USB cables include ground. |
 | 066, 067, 072, 073 | Mic A GND to A p8, mic B GND to B p23. Connect L/R to its own microphone’s GND. |
 | 096, 102 | Reader GND to A p18, OLED GND to B p18. |
-| 078, 087, 106 | Give each amp and the strip a direct return to the adapter negative when fitted. Keep speaker terminals isolated. |
+| 078, 087, 106 | Strip black to center GND. Give each amp its own adapter return when fitted. Keep speaker terminals isolated. |
 | 108–110, 113 | Local p28 to the [low ID inputs](#one-image-three-hardware-roles) only after loading compatible firmware. |
 
 | Supply | Connect to | Conditions |
 |---|---|---|
 | PC USB, white (008) | Probe USB-C | Leave its 5 V and 3V3 pins open. |
 | PC USB, orange (054) | A native USB-C | Leave A VIN p39 open (003). |
-| One 5 V, 1.8 A adapter (005, 007) | B VIN p39 and C VIN p39 | Check polarity and regulation first. Use one branch per board. Leave all Vout p40 pins open. Never bridge p39 to p40. |
+| Center +5 V from the 5 V, 1.8 A adapter (115, 005, 007) | B VIN p39 and C VIN p39 | Check polarity and regulation first. Use one branch per board. Leave all Vout p40 pins open. Never bridge p39 to p40. |
 | A 3V3 p36 (065, 095) | Mic A VDD and microSD 3V3 | Check card write peaks. Skip optional pull-ups 028 and 032 for the internal pull-up trial. |
 | B 3V3 p36 (071, 101) | Mic B VDD and OLED VCC | Check OLED supply order. Leave C p36 and all debug 3V3 pins open. Never join regulator outputs. |
-| Optional adapter branches (077, 086, 105) | Amps A and C VIN, strip +5 V | Use a separate rated, protected feed and return for each load only if there is measured capacity. |
+| Center +5 V (105) | Strip input, blue | Includes strip idle current. Start with one dim pixel. |
+| Optional adapter branches (077, 086) | Amps A and C VIN | Use a separate rated, protected feed and return for each load only if there is measured capacity. |
 
-**The adapter rating is 1.8 A total (9 W).** Start with B and C alone on it. Leave amp and strip power and signals disconnected. Budget for every load it supplies, including any verified host VBUS feeds. Check peak draw at the adapter and voltage at each load as you add one branch at a time. Leave margin for startup and audio peaks. Keep high currents off breadboard rails, the probe and YD headers. The full load is unmeasured.
+**The adapter rating is 1.8 A total (9 W).** B, C and the fitted strip share it. Leave amp power and signal wires disconnected initially. Budget for every load it supplies, including any verified host VBUS feeds. Check peak draw at the adapter and voltage at each load as you add one branch at a time. Leave margin for startup and audio peaks. Keep high currents off breadboard rails, the probe and YD headers. The full load is unmeasured.
 
 ### A hosts B through the black hub
 
-A connects to the PC by orange USB. Looking directly at close-up 4, with the green connector below the solder pads, read left to right. **A GP16 p21 goes to D+ and GP17 p22 to D−.** Keep the pair short, equal and together. B plugs into a downstream port of the black hub only after verifying that B can sense VBUS without feeding the hub or taking a competing supply while powered from VIN.
+A connects to the PC by orange USB. On the lower green breakout, with the connector below the solder pads, read left to right. **A GP16 p21 goes to D+ and GP17 p22 to D−.** Keep the pair short, equal and together. B plugs into a downstream port of the black hub only after verifying that B can sense VBUS without feeding the hub or taking a competing supply while powered from VIN.
 
 | Green board pad | Connection |
 |---|---|
@@ -115,7 +118,7 @@ Check both CC pins for USB-C source operation. The four exposed pins cannot conf
 
 ### C hosts the red hub
 
-The [2022-V1.3 pin sheet](https://www.nznelectronics.co.nz/apps/nzn/doc/rp2040-development-board-usb-c-16mb-flash-pico-compatible/46734904918112#page=1) agrees with the rear labels. **Vout (VBUS) is p40**, Vin (VSYS) is p39 and GND is p38. With USB up and components facing you, these are the first three holes on the right. On C in photo 1, start at the lower left and count up. The [older V1.1 circuit](https://iot-kmutnb.github.io/blogs/rpi-rp2040/images/yd_2040_v1.1_schematic.pdf#page=1) has a diode in the path. Check C itself.
+The [2022-V1.3 pin sheet](https://www.nznelectronics.co.nz/apps/nzn/doc/rp2040-development-board-usb-c-16mb-flash-pico-compatible/46734904918112#page=1) agrees with the rear labels. **Vout (VBUS) is p40**, Vin (VSYS) is p39 and GND is p38. With USB up and components facing you, these are the first three holes on the right. On C in the top view, start at the lower left and count up. The [older V1.1 circuit](https://iot-kmutnb.github.io/blogs/rpi-rp2040/images/yd_2040_v1.1_schematic.pdf#page=1) has a diode in the path. Check C itself.
 
 **With C unpowered and isolated**, plug a passive USB test breakout into its socket. Measure resistance between p40 and the breakout’s VBUS pad both ways. A reading close to the shorted meter leads in both directions supports a direct path. A one-way reading or an open circuit means leave p40 unused.
 
@@ -129,15 +132,17 @@ On this full-speed link use the [USB 2.0 bus-powered hub limits](https://www.als
 
 ### Five leads per target
 
-Read each row from the [Waveshare Zero](https://www.waveshare.com/w/upload/1/1f/900px-RP2040-Zero-details-7.jpg) to the indicated YD. The table body gives **probe pins**. **Use the sides profile.** Update the original hub firmware before connecting slots 2 and 3. Only slot 1 is unchanged.
+Read each row from the [Waveshare Zero](https://www.waveshare.com/w/upload/1/1f/900px-RP2040-Zero-details-7.jpg) to the indicated YD. The table gives **Zero GPIOs** for the [bench profile](operations.md#long-edge-wiring-and-yd-roles). The previous hub and sides images have different pin functions. Keep them idle on the new harness.
 
-| Slot and YD | To debug CK | To debug IO | To YD GP1 RX p2 | From YD GP0 TX p1 | Return |
+| Slot and YD | To debug CK | To debug IO | To YD GP1 RX p2 | From YD GP0 TX p1 | Debug GND to center GND |
 |---|---|---|---|---|---|
-| 1 · A | GP2 | GP3 | GP4 TX | GP5 RX | Probe GND to debug GND |
-| 2 · B | GP6 | GP7 | GP0 TX | GP1 RX | Probe GND to debug GND |
-| 3 · C | GP26 | GP27 | GP28 TX | GP29 RX | Probe GND to debug GND |
+| 1 · A | GP26 orange | GP27 yellow | GP28 green | GP29 blue | White |
+| 2 · B | GP3 purple | GP2 blue | GP0 green | GP1 blue | Black |
+| 3 · C | GP6 orange | GP7 yellow | GP4 green | GP5 blue | Grey |
 
-The right edge carries GP0–GP7. On the left use GND and GP29–GP26. Leave the underside and short edge free. Zero GP26 and GP27 go to C’s debug header. The YD debug headers read **GND, CK, IO, 3V3** on A and C, **3V3, IO, CK, GND** on B. Leave debug 3V3 and RUN disconnected. Enable verified UART pairs at 115200 baud, 8N1.
+**Clockwise from Zero GP0**, read down the right edge. GP0–7 are green, blue, blue, purple, green, blue, orange and yellow. Leave GP8, the short edge, rear pads, GP14 and GP15 free. Back up the left edge, GP26–29 are orange, yellow, green and blue. Leave 3V3 open, use black for GND and leave 5 V open. B’s blue GP1 is UART RX and its blue GP2 is SWDIO.
+
+The YD debug headers read **GND, CK, IO, 3V3** on A and C, **3V3, IO, CK, GND** on B. The A and C plug order and ground colors follow the photos. Check them against the printed pins before first use. Leave debug 3V3 and RUN disconnected. Enable verified UART pairs at 115200 baud, 8N1.
 
 ### A three-way connection per breadboard row
 
@@ -205,7 +210,7 @@ This setup gives no guaranteed reset mute. Send silence before stopping clocks. 
 
 ### Blue microSD reader to A
 
-Use SPI1 on A’s inner edge. The order below is top to bottom on the blue module in photo 1. Its six-pin header sits beside B but the data and storage belong to A.
+Use SPI1 on A’s inner edge. The order below is top to bottom on the blue module in the top view. Its six-pin header sits beside B but the data and storage belong to A.
 
 | Reader | Connect to | Notes |
 |---|---|---|
@@ -220,7 +225,7 @@ Use the reader’s four 10 kΩ resistors and two fitted capacitors for initial t
 
 ### OLED to B
 
-Use **B GP28 p34 → SDA**, **B GP29 p35 → SCL**, **B 3V3 p36 → VCC** and **OLED GND → B GND p18**. Verify the four front labels before power. The rear view hides the header order. R6 and R7 carry 472 markings, consistent with onboard 4.7 kΩ pull-ups. Skip duplicate resistors. This I²C0 bus is separate from the shared I²C1 pair.
+Use **B GP28 p34 → SDA**, **B GP29 p35 → SCL**, **B 3V3 p36 → VCC** and **OLED GND → B GND p18**. This is the order down the left edge of the relocated display. Check each contact is isolated from its neighbors and the long power rails. R6 and R7 carry 472 markings, consistent with onboard 4.7 kΩ pull-ups. Skip duplicate resistors. This I²C0 bus is separate from the shared I²C1 pair.
 
 R11 at 0x78 appears populated and R12 at 0x7A appears empty. The printed values include the write bit. Start with the 7-bit address **0x3C** and check 0x3D if needed. Scan at 100 kHz. Test the first and last columns. A scan alone cannot distinguish the controller. See [SSD1306 addressing](https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf#page=19).
 
@@ -228,14 +233,14 @@ R11 at 0x78 appears populated and R12 at 0x7A appears empty. The printed values 
 
 | Strip pin | Connection |
 |---|---|
-| +5 V | Rated adapter branch after checking current headroom |
-| GND | Direct supply return and common ground with B |
-| DIN | B GP14 p19 directly, short 3.3 V data lead |
+| +5 V | Blue to center +5 V (105) |
+| GND | Black to center GND (106) |
+| DIN | White from B GP14 p19, direct 3.3 V data (107) |
 | DOUT | Leave open |
 
 Use 3.3 V data as reported for this strip, with a 5 V supply. Start with one dim pixel and walk the strip. If flicker occurs, check power at the strip, ground and lead length first. Keep 5 V away from YD GPIOs.
 
-For higher brightness, local bulk capacitance and a 330 Ω resistor at DIN are useful precautions. If a replacement strip requires 5 V data, use a suitable AHCT buffer. See [pixel wiring](https://learn.adafruit.com/adafruit-neopixel-uberguide/best-practices).
+Before increasing brightness, use a rated feed and return and check the remaining adapter capacity. For higher brightness, local bulk capacitance and a 330 Ω resistor at DIN are useful precautions. If a replacement strip requires 5 V data, use a suitable AHCT buffer. See [pixel wiring](https://learn.adafruit.com/adafruit-neopixel-uberguide/best-practices).
 
 ## Bring-up and test coverage
 
@@ -243,15 +248,15 @@ For higher brightness, local bulk capacitance and a 330 Ω resistor at DIN are u
 
 | Test | What to fit |
 |---|---|
-| SWD, UART and IDs | Existing powered boards, common ground and direct jumpers. Use the sides probe build. |
+| SWD, UART and IDs | Existing powered boards, common ground and direct jumpers. Use the bench probe build. |
 | Shared I²C | Try internal pulls on all three targets. Keep two 4.7 kΩ resistors handy for reliability. The OLED is on its own bus. |
 | TDM, audio and storage | Begin with direct short connections and the parts already fitted to each module. Check mic bypassing and card supply. Disconnect amps for reset tests. |
-| LEDs | Direct data from B to this strip with its own 5 V branch and common ground. |
+| LEDs | B GP14 to DIN. The strip already shares the adapter with B and C. |
 | USB hubs | Confirm powered host ports independently. Leave the two hub tests until their power paths are verified. |
 
 ### Test sequence
 
-1. With power removed, check ground continuity, row isolation, supply polarity, USB backfeed paths and speaker labels. Update the Zero to the sides build first. Check each target identity, then flash probe-hub-yd.elf via SWD with ID jumpers and peripherals disconnected.
+1. With power removed, check ground continuity, row isolation, supply polarity, USB backfeed paths and speaker labels. Follow the [bench changeover](operations.md#long-edge-wiring-and-yd-roles) before enabling SWD or UART. Check each target identity, then flash probe-hub-yd.elf via SWD. Keep the amps and hubs off and check for ID jumpers before starting any unknown firmware.
 2. With power off fit the jumpers. Power up and run probe uart N on and probe role N for each slot. Expect A, B and C respectively. Reset and recheck each board. Steps 3–7 need application drivers.
 3. Scan for B and C from A, then scan the OLED from B. Read a scratch card, verify a new test file and check operation with the card removed. Run the pixel walk. Avoid writing to existing files.
 4. Check each local I²S link. Capture a tap on each mic independently. Verify low-level output on A, then C, then send silence before stopping the clocks. Use headphones only on the USB adapter.

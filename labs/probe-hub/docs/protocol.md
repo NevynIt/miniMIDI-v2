@@ -24,7 +24,7 @@ OK DESELECT slot=0
 | `HELP` | Lists verbs. `RELEASE_FORCE` represents two words. |
 | `INFO` | `serial board profile proto run`. The RUN mask has bit 0 for Target 1 through bit 2 for Target 3. |
 | `VERSION` | `version git build`. The full build string also appears in the UF2. |
-| `PINS N` | `slot swclk swdio tx rx run run_enabled uart`. Zero GPIO numbers. The `sides` profile reports `run=255 run_enabled=0` for an absent RUN pin. |
+| `PINS N` | `slot swclk swdio tx rx run run_enabled uart`. Zero GPIO numbers. The `bench` and `sides` profiles report `run=255 run_enabled=0` for an absent RUN pin. |
 | `STATUS` | `slot active epoch queued pending`. Active means DAP connected. Pending includes transport work and a required reconnect. |
 | `SELECT N` | `slot epoch`. Requires idle SWD. A new selection drops prior routing and increments the generation. Repeating an idle selection keeps its generation. No target access until a debug command. |
 | `DESELECT` | `slot=0`. Requires idle SWD. Releases pins. |
@@ -34,7 +34,7 @@ OK DESELECT slot=0
 | `DIAG` | Probe counters and resource observations described below. |
 | `DIAG N` | `slot enabled baud rx tx overflow errors` for the UART, from the Zero's perspective. |
 | `LOG` or `LOG K` | `ms event slot`. Read K records back from newest, default 0. Timestamps use the low 32 bits of the microsecond timer divided by 1000. |
-| `SELFTEST` | Checks GPIO uniqueness (12 signal pins on `sides`, 15 with the original reservations), queue bounds and selection invariants without probing targets. |
+| `SELFTEST` | Checks GPIO uniqueness (12 signal pins on `bench` and `sides`, 15 with the original reservations), queue bounds and selection invariants without probing targets. |
 | `REBOOT` or `BOOTSEL` | `serial`. Requires idle and deselected. Acknowledge, release all signal pins and enter firmware restart or the RP2040 ROM. Re-open by identity. |
 
 The `rescue` profile leaves target pins released and has control, identification, diagnostics, self-test and reboot features only. Its DAP endpoint returns an unsupported-command indication. Use `INFO` to identify this profile.

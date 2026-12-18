@@ -2,9 +2,9 @@
 
 Use the [Zero bench build](../artifacts/zero/probe-hub-zero-bench.uf2) and its [checksum](../artifacts/zero/probe-hub-zero-bench.uf2.sha256) for the installed harness. **Keep the old hub and sides images idle on these wires. All three slots have changed.** See [changeover and role checks](operations.md#long-edge-wiring-and-yd-roles).
 
-Five connections per target carry ground, SWD and UART. The Zero connects to the PC by USB. The probe handles programming and UART tests over its own leads. Leave RUN and BOOT open. A takes power from its PC USB cable. The [compiled pin check](../tests/check_usb.py) compares both profiles with the tables below. Use `host/probe info` and `host/probe pins N` to check the running probe. Stock-board demos have no electrical debug functions.
+Five connections per target carry ground, SWD and UART. The Zero connects to the PC by USB. The probe handles programming and UART tests over its own leads. Leave RUN and BOOT open. A takes power from its PC USB cable. The [compiled pin check](../tests/check_usb.py) compares the profiles with the tables below. Use `host/probe info` and `host/probe pins N` to check the running probe. Stock-board demos have no electrical debug functions.
 
-## Planned miniMIDI bench
+## miniMIDI bench
 
 The [signal diagram](bench.svg) labels the YDs by role. The [full build guide](bench-build.md), [pin chart](bench-pinout.svg) and [wire checklist](bench-wires.csv) use slots 1, 2 and 3 for A, B and C respectively. Confirm actual slot identities during commissioning. The board positions below use the view with the white probe cable at the upper left and A at the lower left.
 
@@ -52,11 +52,11 @@ This is the [previous long-edge layout](../artifacts/zero/probe-hub-zero-sides.u
 | RUN, physical pin 30 | Leave open | Leave open | Leave open |
 | Serial peripheral on Zero | UART1 | UART0 | PIO1 |
 
-The YD inputs GP26 and GP27 select each role locally. They are separate from Zero GP26 and GP27, which connect only to C's debug header. Follow the [common GPIO assignments and jumpers](bench-build.md).
+The YD inputs GP26 and GP27 select each role locally. In the earlier sides profile, Zero GP26 and GP27 went to C’s debug header. The installed bench profile routes them to A. See the [common GPIO assignments and jumpers](bench-build.md).
 
 ### Original hub profile
 
-This is the [commissioned readback](results/final.txt) for `1.0-hub-1a19c9020ddc`. Keep this table for the original harness. Slot 1 is identical on both profiles.
+This is the [commissioned readback](results/final.txt) for `1.0-hub-1a19c9020ddc`. Keep this table for the original harness. Slot 1 matches the earlier sides arrangement. The installed bench arrangement changes all three slots.
 
 | Same connection on each YD-RP2040 | Zero for board 1 | Zero for board 2 | Zero for board 3 |
 |---|---|---|---|
@@ -91,10 +91,10 @@ Cross the UART pair. The Zero's TX goes to YD GP1 (RX), and YD GP0 (TX) goes to 
 
 ### Power and commissioning
 
-The photographed **YD-RP2040 2022-V1.3** has [Vout (VBUS) on p40 and Vin (VSYS) on p39](https://www.nznelectronics.co.nz/apps/nzn/doc/rp2040-development-board-usb-c-16mb-flash-pico-compatible/46734904918112#page=1). The earlier [V1.1 schematic](https://iot-kmutnb.github.io/blogs/rpi-rp2040/images/yd_2040_v1.1_schematic.pdf) shows a diode between USB and Vout. Its routing cannot establish how the newer board is wired. Check [the actual host power path on C](bench-build.md#c-hosts-the-red-hub) before connecting the hub. The green breakout is a separate host interface on A.
+The photographed **YD-RP2040 2022-V1.3** has [Vout (VBUS) on p40 and Vin (VSYS) on p39](https://www.nznelectronics.co.nz/apps/nzn/doc/rp2040-development-board-usb-c-16mb-flash-pico-compatible/46734904918112#page=1). The earlier [V1.1 schematic](https://iot-kmutnb.github.io/blogs/rpi-rp2040/images/yd_2040_v1.1_schematic.pdf) shows a diode between USB and Vout. Its routing cannot establish how the newer board is wired. Check [the actual host power path on C](bench-build.md#c-hosts-the-red-hub) before connecting the hub. The lower green breakout with the black cable is A’s planned host port. Only the upper breakout with the white cable is a power inlet.
 
 1. With power off, join adapter negative, probe GND and p38 on A, B and C first. Keep a return alongside each SWD pair and join p13 on the three YDs at row 36 beside the TDM clock. See [all ground connections on sheet 11](bench-power.pdf). Use 3.3 V logic. Leave the Zero's 5 V and 3V3 pins disconnected from the targets. Leave the YD debug 3V3 pad open.
-2. Use PC USB for the probe (white) and A (orange). Leave A Vin p39 open. B and C share the 5 V, 1.8 A adapter. The upper white power-only inlet feeds red V to center +5 V and black G to center GND. Leave D− and D+ open. Feed each YD at Vin p39 with its own GND p38 return. The strip also uses this supply. Leave the two hubs disconnected for the initial SWD and UART tests. Leave all Vout p40 pins open. Never bridge p39 to p40, parallel power sources or apply 5 V to a GPIO, SWD or 3V3 pad.
+2. Use PC USB for the probe (white) and A (orange). Leave A Vin p39 open. B and C share the 5 V, 1.8 A adapter. The upper white power-only inlet feeds red V to center +5 V and black G to center GND. Leave D− and D+ open. Give B and C separate feeds at Vin p39 with a GND p38 return each. The strip also uses this supply. Leave the two hubs disconnected for the initial SWD and UART tests. Leave all Vout p40 pins open. Never bridge p39 to p40, parallel power sources or apply 5 V to a GPIO, SWD or 3V3 pad.
 3. Keep all four boards powered throughout use. Avoid driving an unpowered board. Before removing power, end SWD sessions, deselect and turn UARTs off. Disconnect signal leads before operating just one side.
 4. Start with `host/probe diagnostics` and `host/probe selftest`. At rest, expect `oe=00000000 pulls=00000000`. Confirm each UART pair before `host/probe uart 1 on` and repeat for each wired slot. Opening a terminal alone cannot enable a released pair.
 5. If the original target stays, keep it in slot 1. If a YD replaces it, remove the original board from that slot first. The host checks [fixed slot identities](operations.md#fixed-slot-programming) before programming. A planned replacement requires commissioning its new ID. Never connect two boards to the same signal pair.

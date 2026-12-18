@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="2130" viewBox="0 0 1800 2130" role="img" aria-labelledby="name detail"><title id="name">miniMIDI bench pin guide</title><desc id="detail">Component side with a white USB cable at top left. The probe and B face up. A and C face down. Proposed pin assignments in the orientation of the first photo. See the wire list for inline components and power checks.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="2130" viewBox="0 0 1800 2130" role="img" aria-labelledby="name detail"><title id="name">miniMIDI bench pin guide</title><desc id="detail">Component side with a white USB cable at top left. The probe and B face up. A and C face down. Current probe harness and planned peripheral connections. See the wire list for inline components and power checks.</desc>
 <rect x="0" y="0" width="1800" height="2130" rx="0" fill="#f4f8f9" stroke="none" stroke-width="1"/>
 <text x="42" y="59" fill="#102f41" font-family="DejaVu Sans,sans-serif" font-size="43" font-weight="700" text-anchor="start">miniMIDI  /  Bench pin guide</text>
-<text x="1758" y="51" fill="#486274" font-family="DejaVu Sans Mono,sans-serif" font-size="21" font-weight="700" text-anchor="end">YD V1.3   •   SIDES PROFILE   /   PHOTO 1</text>
+<text x="1758" y="51" fill="#486274" font-family="DejaVu Sans Mono,sans-serif" font-size="21" font-weight="700" text-anchor="end">YD V1.3   •   BENCH PROFILE   /   TOP VIEW</text>
 <text x="44" y="100" fill="#486274" font-family="DejaVu Sans,sans-serif" font-size="24" font-weight="400" text-anchor="start">White cable at top left. Read each header from top to bottom here. GP is a GPIO label. p is a YD-RP2040 header position.</text>
 <rect x="44" y="123" width="180" height="40" rx="6" fill="#e5f1fc" stroke="none" stroke-width="1"/>
 <rect x="44" y="123" width="7" height="40" rx="3" fill="#195da0" stroke="none" stroke-width="1"/>
@@ -39,49 +39,49 @@
 <text x="464" y="322" fill="#102f41" font-family="DejaVu Sans Mono,sans-serif" font-size="23" font-weight="700" text-anchor="middle">USB-C</text>
 <text x="464" y="432" fill="#fff" font-family="DejaVu Sans Mono,sans-serif" font-size="32" font-weight="700" text-anchor="middle">PROBE</text>
 <text x="464" y="465" fill="#d8e9f9" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="400" text-anchor="middle">SWD + UART</text>
-<text x="464" y="377" fill="#fff" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">sides</text>
+<text x="464" y="377" fill="#fff" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">bench</text>
 <rect x="367" y="512" width="50" height="45" rx="8" fill="#bfd0d9" stroke="none" stroke-width="1"/>
 <text x="392" y="587" fill="#fff" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="700" text-anchor="middle">BOOT</text>
 <rect x="511" y="512" width="50" height="45" rx="8" fill="#bfd0d9" stroke="none" stroke-width="1"/>
 <text x="536" y="587" fill="#fff" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="700" text-anchor="middle">RST</text>
 <circle cx="323" cy="328" r="8" fill="#e4c57e"/><circle cx="323" cy="328" r="4.0" fill="#243640"/>
-<circle cx="605" cy="328" r="8" fill="#e4c57e"/><circle cx="605" cy="328" r="4.0" fill="#243640"/>
+<circle cx="605" cy="328" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#00876e"><title>green</title></circle>
 <text x="289" y="336" fill="#486274" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="400" text-anchor="end">5V  open</text>
 <text x="639" y="336" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP0   B GP1 RX</text>
-<circle cx="323" cy="370" r="8" fill="#e4c57e"/><circle cx="323" cy="370" r="4.0" fill="#243640"/>
-<circle cx="605" cy="370" r="8" fill="#e4c57e"/><circle cx="605" cy="370" r="4.0" fill="#243640"/>
-<text x="289" y="378" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="end">GND  •  all boards</text>
+<circle cx="323" cy="370" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#161b22"><title>black</title></circle>
+<circle cx="605" cy="370" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#194ab5"><title>blue</title></circle>
+<text x="289" y="378" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="end">Center GND</text>
 <text x="639" y="378" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP1   B GP0 TX</text>
 <circle cx="323" cy="412" r="8" fill="#e4c57e"/><circle cx="323" cy="412" r="4.0" fill="#243640"/>
-<circle cx="605" cy="412" r="8" fill="#e4c57e"/><circle cx="605" cy="412" r="4.0" fill="#243640"/>
+<circle cx="605" cy="412" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#194ab5"><title>blue</title></circle>
 <text x="289" y="420" fill="#486274" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="400" text-anchor="end">3V3  open</text>
-<text x="639" y="420" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP2   A CK</text>
-<circle cx="323" cy="454" r="8" fill="#e4c57e"/><circle cx="323" cy="454" r="4.0" fill="#243640"/>
-<circle cx="605" cy="454" r="8" fill="#e4c57e"/><circle cx="605" cy="454" r="4.0" fill="#243640"/>
-<text x="289" y="462" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="end">C GP0 TX   GP29</text>
-<text x="639" y="462" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP3   A IO</text>
-<circle cx="323" cy="496" r="8" fill="#e4c57e"/><circle cx="323" cy="496" r="4.0" fill="#243640"/>
-<circle cx="605" cy="496" r="8" fill="#e4c57e"/><circle cx="605" cy="496" r="4.0" fill="#243640"/>
-<text x="289" y="504" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="end">C GP1 RX   GP28</text>
-<text x="639" y="504" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP4   A GP1 RX</text>
-<circle cx="323" cy="538" r="8" fill="#e4c57e"/><circle cx="323" cy="538" r="4.0" fill="#243640"/>
-<circle cx="605" cy="538" r="8" fill="#e4c57e"/><circle cx="605" cy="538" r="4.0" fill="#243640"/>
-<text x="289" y="546" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="end">C IO   GP27</text>
-<text x="639" y="546" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP5   A GP0 TX</text>
-<circle cx="323" cy="580" r="8" fill="#e4c57e"/><circle cx="323" cy="580" r="4.0" fill="#243640"/>
-<circle cx="605" cy="580" r="8" fill="#e4c57e"/><circle cx="605" cy="580" r="4.0" fill="#243640"/>
-<text x="289" y="588" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="end">C CK   GP26</text>
-<text x="639" y="588" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP6   B CK</text>
+<text x="639" y="420" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP2   B IO</text>
+<circle cx="323" cy="454" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#194ab5"><title>blue</title></circle>
+<circle cx="605" cy="454" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#954ac2"><title>purple</title></circle>
+<text x="289" y="462" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="end">A GP0 TX   GP29</text>
+<text x="639" y="462" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP3   B CK</text>
+<circle cx="323" cy="496" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#00876e"><title>green</title></circle>
+<circle cx="605" cy="496" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#00876e"><title>green</title></circle>
+<text x="289" y="504" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="end">A GP1 RX   GP28</text>
+<text x="639" y="504" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP4   C GP1 RX</text>
+<circle cx="323" cy="538" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#ffd522"><title>yellow</title></circle>
+<circle cx="605" cy="538" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#194ab5"><title>blue</title></circle>
+<text x="289" y="546" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="end">A IO   GP27</text>
+<text x="639" y="546" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP5   C GP0 TX</text>
+<circle cx="323" cy="580" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#e37512"><title>orange</title></circle>
+<circle cx="605" cy="580" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#e37512"><title>orange</title></circle>
+<text x="289" y="588" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="end">A CK   GP26</text>
+<text x="639" y="588" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP6   C CK</text>
 <circle cx="323" cy="622" r="8" fill="#e4c57e"/><circle cx="323" cy="622" r="4.0" fill="#243640"/>
-<circle cx="605" cy="622" r="8" fill="#e4c57e"/><circle cx="605" cy="622" r="4.0" fill="#243640"/>
+<circle cx="605" cy="622" r="10" stroke="#f4f8f9" stroke-width="2.5" fill="#ffd522"><title>yellow</title></circle>
 <text x="289" y="630" fill="#486274" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="400" text-anchor="end">GP15  open</text>
-<text x="639" y="630" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP7   B IO</text>
+<text x="639" y="630" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP7   C IO</text>
 <circle cx="323" cy="664" r="8" fill="#e4c57e"/><circle cx="323" cy="664" r="4.0" fill="#243640"/>
 <circle cx="605" cy="664" r="8" fill="#e4c57e"/><circle cx="605" cy="664" r="4.0" fill="#243640"/>
 <text x="289" y="672" fill="#486274" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="400" text-anchor="end">GP14  open</text>
 <text x="639" y="672" fill="#486274" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="400" text-anchor="start">GP8   open</text>
-<text x="464" y="729" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="middle">Use the sides firmware. Leave the short edge and back free.</text>
-<text x="464" y="767" fill="#486274" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="middle">Only the two long edges are needed. Check for shared jack rows.</text>
+<text x="464" y="729" fill="#195da0" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="middle">Zero bench firmware   •   Green to YD GP1, blue from GP0</text>
+<text x="464" y="767" fill="#486274" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="middle">B uses purple GP3 for CK and blue GP2 for IO. Keep GP8–15 open.</text>
 <rect x="64" y="791" width="800" height="45" rx="5" fill="#102f41" stroke="none" stroke-width="1"/>
 <text x="145" y="822" fill="white" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">To YD</text>
 <text x="297" y="822" fill="white" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">CK</text>
@@ -90,24 +90,36 @@
 <text x="773" y="822" fill="white" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">GP0 TX</text>
 <rect x="64" y="839" width="800" height="45" rx="5" fill="#e5f1fc" stroke="none" stroke-width="1"/>
 <text x="145" y="870" fill="#195da0" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">1   A</text>
-<text x="297" y="870" fill="#195da0" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">GP2</text>
-<text x="429" y="870" fill="#195da0" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">GP3</text>
-<text x="591" y="870" fill="#195da0" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">GP4</text>
-<text x="773" y="870" fill="#195da0" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">GP5</text>
+<circle cx="249" cy="862" r="8" stroke="#64788a" fill="#e37512"/>
+<text x="297" y="870" fill="#195da0" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">GP26</text>
+<circle cx="381" cy="862" r="8" stroke="#64788a" fill="#ffd522"/>
+<text x="429" y="870" fill="#195da0" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">GP27</text>
+<circle cx="543" cy="862" r="8" stroke="#64788a" fill="#00876e"/>
+<text x="591" y="870" fill="#195da0" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">GP28</text>
+<circle cx="725" cy="862" r="8" stroke="#64788a" fill="#194ab5"/>
+<text x="773" y="870" fill="#195da0" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">GP29</text>
 <rect x="64" y="887" width="800" height="45" rx="5" fill="#e5f1fc" stroke="none" stroke-width="1"/>
 <text x="145" y="918" fill="#195da0" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">2   B</text>
-<text x="297" y="918" fill="#195da0" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">GP6</text>
-<text x="429" y="918" fill="#195da0" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">GP7</text>
+<circle cx="249" cy="910" r="8" stroke="#64788a" fill="#954ac2"/>
+<text x="297" y="918" fill="#195da0" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">GP3</text>
+<circle cx="381" cy="910" r="8" stroke="#64788a" fill="#194ab5"/>
+<text x="429" y="918" fill="#195da0" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">GP2</text>
+<circle cx="543" cy="910" r="8" stroke="#64788a" fill="#00876e"/>
 <text x="591" y="918" fill="#195da0" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">GP0</text>
+<circle cx="725" cy="910" r="8" stroke="#64788a" fill="#194ab5"/>
 <text x="773" y="918" fill="#195da0" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">GP1</text>
 <rect x="64" y="935" width="800" height="45" rx="5" fill="#e5f1fc" stroke="none" stroke-width="1"/>
 <text x="145" y="966" fill="#195da0" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">3   C</text>
-<text x="297" y="966" fill="#195da0" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">GP26</text>
-<text x="429" y="966" fill="#195da0" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">GP27</text>
-<text x="591" y="966" fill="#195da0" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">GP28</text>
-<text x="773" y="966" fill="#195da0" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">GP29</text>
-<text x="70" y="1027" fill="#102f41" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start">Table entries are probe GPIOs. Connect each debug GND.</text>
-<text x="70" y="1063" fill="#486274" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start">Leave RUN and debug 3V3 open. Keep both Zero supply pins open.</text>
+<circle cx="249" cy="958" r="8" stroke="#64788a" fill="#e37512"/>
+<text x="297" y="966" fill="#195da0" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">GP6</text>
+<circle cx="381" cy="958" r="8" stroke="#64788a" fill="#ffd522"/>
+<text x="429" y="966" fill="#195da0" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">GP7</text>
+<circle cx="543" cy="958" r="8" stroke="#64788a" fill="#00876e"/>
+<text x="591" y="966" fill="#195da0" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">GP4</text>
+<circle cx="725" cy="958" r="8" stroke="#64788a" fill="#194ab5"/>
+<text x="773" y="966" fill="#195da0" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="middle">GP5</text>
+<text x="70" y="1027" fill="#102f41" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start">SWD ground to center rail • A white, B black, C grey.</text>
+<text x="70" y="1063" fill="#486274" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start">Leave RUN, debug 3V3, Zero 5 V and Zero 3V3 open.</text>
 <rect x="916" y="189" width="840" height="905" rx="17" fill="white" stroke="#b3c9d0" stroke-width="2"/>
 <text x="938" y="234" fill="#102f41" font-family="DejaVu Sans,sans-serif" font-size="30" font-weight="700" text-anchor="start">B   Black hub YD</text>
 <text x="1733" y="232" fill="#486274" font-family="DejaVu Sans,sans-serif" font-size="20" font-weight="700" text-anchor="end">Slot 2  /  black USB ↑</text>
@@ -134,7 +146,7 @@
 <circle cx="1422" cy="377" r="8" fill="#e4c57e"/><circle cx="1422" cy="377" r="4.0" fill="#243640"/>
 <text x="1386" y="384" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p39</text>
 <text x="1456" y="385" fill="#a52a3e" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">VIN</text>
-<text x="1728" y="385" fill="#a52a3e" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">EXT 5 V *</text>
+<text x="1728" y="385" fill="#a52a3e" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">Rail +5 V *</text>
 <rect x="935" y="397" width="291" height="31" rx="4" fill="#e3edf0" stroke="none" stroke-width="1"/>
 <circle cx="1250" cy="412" r="8" fill="#e4c57e"/><circle cx="1250" cy="412" r="4.0" fill="#243640"/>
 <text x="1286" y="419" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p3</text>
@@ -299,7 +311,7 @@
 <circle cx="1250" cy="972" r="8" fill="#e4c57e"/><circle cx="1250" cy="972" r="4.0" fill="#243640"/>
 <text x="1286" y="979" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p19</text>
 <text x="1216" y="980" fill="#913961" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">GP14</text>
-<text x="944" y="980" fill="#913961" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">Pixels</text>
+<text x="944" y="980" fill="#913961" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">Pixels · white</text>
 <rect x="1446" y="957" width="291" height="31" rx="4" fill="#f5f8fa" stroke="none" stroke-width="1"/>
 <circle cx="1422" cy="972" r="8" fill="#e4c57e"/><circle cx="1422" cy="972" r="4.0" fill="#243640"/>
 <text x="1386" y="979" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p22</text>
@@ -739,7 +751,7 @@
 <circle cx="1250" cy="1907" r="8" fill="#e4c57e"/><circle cx="1250" cy="1907" r="4.0" fill="#243640"/>
 <text x="1286" y="1914" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p39</text>
 <text x="1216" y="1915" fill="#a52a3e" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">VIN</text>
-<text x="944" y="1915" fill="#a52a3e" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">EXT 5 V *</text>
+<text x="944" y="1915" fill="#a52a3e" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">Rail +5 V *</text>
 <rect x="1446" y="1892" width="291" height="31" rx="4" fill="#e5f1fc" stroke="none" stroke-width="1"/>
 <circle cx="1422" cy="1907" r="8" fill="#e4c57e"/><circle cx="1422" cy="1907" r="4.0" fill="#243640"/>
 <text x="1386" y="1914" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p2</text>
@@ -768,6 +780,6 @@
 <text x="1336" y="1308" fill="#c7e4f6" font-family="DejaVu Sans Mono,sans-serif" font-size="18" font-weight="700" text-anchor="middle">SWD</text>
 <text x="938" y="2008" fill="#486274" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="start">p21 → p40</text>
 <text x="1731" y="2008" fill="#486274" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="end">p20 → p1</text>
-<text x="44" y="2076" fill="#102f41" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start">* PC USB powers A and probe. B and C share 5 V / 1.8 A at VIN p39. Join all GND. Leave every Vout p40 open.</text>
+<text x="44" y="2076" fill="#102f41" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start">* PC powers A and probe. Upper white USB feeds center +5 V for B and C at VIN p39 and the strip. Join GND. Leave p40 open.</text>
 <text x="44" y="2111" fill="#486274" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start">YD jumpers to local GND (p28)    •    A  GP26 + GP27     /     B  GP26     /     C  GP27     /     both open  diagnostics only.    NC = leave open.</text>
 </svg>

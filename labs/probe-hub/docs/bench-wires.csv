@@ -12,17 +12,17 @@ Step,Section,From,To,Part or instruction
 011,Probe,Probe GP26,A debug CK,Orange. SWCLK on slot 1.
 012,Probe,Probe GP27,A debug IO,Yellow. SWDIO on slot 1.
 013,Probe,Probe GP28 TX,A GP1 (p2),Green. Probe TX to A UART0 RX. Check this lead before enabling the bridge.
-014,Probe,A GP0 (p1),Probe GP29 RX,Blue. A UART0 TX to probe RX. Follow the GPIO numbers as B has two blue leads.
+014,Probe,A GP0 (p1),Probe GP29 RX,Blue. A UART0 TX to probe RX on the left of the Zero.
 015,Probe,Center GND,B debug GND,Black. Shared reference for the SWD pair on slot 2.
-016,Probe,Probe GP3,B debug CK,Purple. SWCLK on slot 2. Verify the two overlapping wires before driving B.
-017,Probe,Probe GP2,B debug IO,Blue. SWDIO on slot 2. Verify the two overlapping wires before driving B.
+016,Probe,Probe GP3,B debug CK,Purple. SWCLK on slot 2. Trace the middle connected debug pin to Zero GP3.
+017,Probe,Probe GP2,B debug IO,Blue. SWDIO on slot 2. The other blue lead at GP1 is B UART RX on the probe.
 018,Probe,Probe GP0 TX,B GP1 (p2),Green. Probe TX to B UART0 RX. Check this lead before enabling the bridge.
 019,Probe,B GP0 (p1),Probe GP1 RX,Blue. B UART0 TX to probe RX. Follow the GPIO numbers as B has two blue leads.
 020,Probe,Center GND,C debug GND,Grey. Shared reference for the SWD pair on slot 3.
 021,Probe,Probe GP6,C debug CK,Orange. SWCLK on slot 3.
 022,Probe,Probe GP7,C debug IO,Yellow. SWDIO on slot 3.
 023,Probe,Probe GP4 TX,C GP1 (p2),Green. Probe TX to C UART0 RX. Check this lead before enabling the bridge.
-024,Probe,C GP0 (p1),Probe GP5 RX,Blue. C UART0 TX to probe RX. Follow the GPIO numbers as B has two blue leads.
+024,Probe,C GP0 (p1),Probe GP5 RX,Blue. C UART0 TX to probe RX on the lower right of the Zero.
 025,Shared buses,A GP2 (p4),R-a33 / SDA,I2C1 open drain. Internal pull-up for trial.
 026,Shared buses,B GP2 (p4),R-c33 / SDA,I2C1 open drain. Internal pull-up for trial.
 027,Shared buses,C GP2 (p4),R-e33 / SDA,I2C1 open drain. Internal pull-up for trial.
@@ -53,10 +53,10 @@ Step,Section,From,To,Part or instruction
 052,Shared buses,B GP7 (p10),R-c41 / D3,Input only
 053,Shared buses,C GP7 (p10),R-e41 / D3,Input only
 054,USB hosts,PC USB,A native USB-C,Orange power and data cable. A uses this cable as its only power input.
-055,USB hosts,A GP16 (p21),Black host D+,Short matched pair. Green pad 3 as shown in close-up 4.
-056,USB hosts,A GP17 (p22),Black host D−,Green pad 2. Keep alongside D+.
-057,USB hosts,A GND (p23),Black host G,Green pad 4. Short signal return.
-058,USB hosts,Green V (pad 1),Leave open for checks,No voltage until Type-C source operation is verified.
+055,USB hosts,A GP16 (p21),Black host D+,Short matched pair. Lower USB pad 3 on the black cable.
+056,USB hosts,A GP17 (p22),Black host D−,Lower USB pad 2. Keep alongside D+.
+057,USB hosts,A GND (p23),Black host G,Lower USB pad 4. Short signal return.
+058,USB hosts,Lower USB V (pad 1),Leave open for checks,Lower host breakout only. Keep V open until source protection and Type-C operation are verified.
 059,USB hosts,Verified black host port,Black hub upstream,Needs source CC and a protected switched 5 V path.
 060,USB hosts,Black hub downstream,B native USB-C,B stays externally powered. Check VBUS sensing and power isolation in both directions before connecting.
 061,USB hosts,C native USB-C,Red hub upstream,C is host. Verify source CC and protected VBUS with no reverse current before connecting.

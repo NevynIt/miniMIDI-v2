@@ -42,19 +42,28 @@ The hub image should return `1.0-hub-1a19c9020ddc` for this release. The rescue 
 
 ## Long-edge wiring and YD roles
 
-Use the [sides UF2](../artifacts/zero/probe-hub-zero-sides.uf2) and its adjacent checksum on the white-cable Zero. End debug sessions, turn off enabled UARTs and deselect. Keep slots 2 and 3 disconnected during the changeover. Slot 1 is unchanged. Set `SN` to the assigned serial shown by `probe list`. Run these from the lab directory with the PATH above.
+Use the [bench UF2](../artifacts/zero/probe-hub-zero-bench.uf2) and its adjacent [checksum](../artifacts/zero/probe-hub-zero-bench.uf2.sha256) for the [installed harness](bench-harness.pdf). **All three slots changed.** Keep SWD and UART idle on the earlier hub and sides images. End debug clients, turn off any enabled UARTs and deselect before changeover. Do any rewiring with all supplies removed. Check ground continuity and header order before powering the connected boards together.
+
+The working hub can request BOOTSEL over USB. Once wiring is finished, run from the lab directory with the PATH above. Confirm the probe serial with `probe list` and set `SN` to that value. Check idle status before updating. These commands load only the probe.
 
 ```sh
 probe --serial "$SN" status
-probe --serial "$SN" --timeout 20 update artifacts/zero/probe-hub-zero-sides.uf2
+probe --serial "$SN" --timeout 20 update artifacts/zero/probe-hub-zero-bench.uf2
 probe --serial "$SN" info
+probe --serial "$SN" version
 probe --serial "$SN" selftest
 for n in 1 2 3; do probe --serial "$SN" pins "$n"; done
 ```
 
-Expect `profile=sides`, version `1.0-sides-d90b642662ab` for this image, 12 unique signal pins and `run=255 run_enabled=0` for each slot. Compare with the [long-edge table](wiring.md#long-edges-only). The original harness and the optional RUN image use different assignments. Disconnect slots 2 and 3 before reverting profiles.
+Expect `profile=bench`, build `1.0-bench-6584c859e5bb`, 12 unique signal pins and `run=255 run_enabled=0` on all three slots. Confirm the following [Zero GPIOs](wiring.md#long-edges-only) before selecting any target. B’s two blue wires serve different functions. GP2 is SWDIO and GP1 receives UART. Check the orange CK and yellow IO plugs on A and C against the board labels.
 
-With power off, connect the three debug grounds and the four signals per board. Leave external peripherals and ID jumpers disconnected for first load. If the original Pico has been replaced, follow the [fixed slot procedure](#fixed-slot-programming) before programming the new YD. Do not clear the three-slot registry to resolve a mismatch. Supply all boards together during use.
+| Slot | swclk | swdio | tx to YD GP1 | rx from YD GP0 | uart |
+|---|---|---|---|---|---|
+| 1 · A | 26 | 27 | 28 | 29 | pio |
+| 2 · B | 3 | 2 | 0 | 1 | uart0 |
+| 3 · C | 6 | 7 | 4 | 5 | uart1 |
+
+Keep the hubs and amps disconnected for the first load. Account for the fitted strip in the adapter budget. The YD fixture leaves its data pin inactive. Check for grounded ID inputs before starting unknown firmware. If the original Pico has been replaced, follow the [fixed slot procedure](#fixed-slot-programming) before programming the new YD. Preserve the other IDs. A profile change alone does not change board identities.
 
 ```sh
 # For each assigned, wired and powered YD, set n to its physical slot.
@@ -104,7 +113,7 @@ For an intentional replacement, identify the assigned physical slot, disconnect 
 
 ## Normal upgrade and downgrade
 
-This example uses the **original harness**. Use the [sides image](#long-edge-wiring-and-yd-roles) when the three YDs are wired to the long edges.
+This example uses the **original harness**. Use the [bench image and changeover procedure](#long-edge-wiring-and-yd-roles) for the installed three-YD setup. Disconnect the affected leads with power off before using another wiring profile.
 
 ```sh
 probe status
@@ -156,6 +165,7 @@ tools/release.sh
 python3 tools/resources.py
 # Individual components
 tools/agent.sh
+HUB_REV=6584c859e5bb tools/build.sh bench
 HUB_REV=d90b642662ab tools/build.sh sides
 HUB_REV=d90b642662ab tools/build.sh yd
 tools/build.sh target
@@ -164,4 +174,4 @@ tools/web.sh
 tests/offline.sh
 ```
 
-The [Zero artifacts](../artifacts/zero/) include UF2, checksum and ELF for `hub` (original default), `sides` (long edges only), `rescue` (control only), `diagnostic` (longer event log), `pio1` (Target 1 serial on PIO), `led` (GP16) and `run` (optional RUN on all slots, unsuitable for the current wiring). The [RP2040 target fixture](../artifacts/probe-hub-target.uf2) uses generic 03h boot2. The two stock demos run a simulator over USB. Keep these roles separate.
+The [Zero artifacts](../artifacts/zero/) include UF2, checksum and ELF for `bench` (installed), `hub` (original default), `sides` (earlier long-edge layout), `rescue` (control only), `diagnostic` (longer event log), `pio1` (Target 1 serial on PIO), `led` (GP16) and `run` (optional RUN on all slots, unsuitable for the current wiring). The [RP2040 target fixture](../artifacts/probe-hub-target.uf2) uses generic 03h boot2. The two stock demos run a simulator over USB. Keep these roles separate.

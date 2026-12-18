@@ -14,13 +14,15 @@ flowchart LR
     H --> R["Pin release + reboot"]
     R --> ROM["ROM BOOTSEL"]
     C["CDC 1, 2, 3"] <--> B["3 RX + 3 TX rings"]
-    B <--> T["75 µs timer · UART1, UART0, PIO1"]
+    B <--> T["75 µs timer · two hardware UARTs + PIO1"]
   end
   U --> ROM
   Term["Serial clients"] <--> C
   S -->|"one pair at a time"| P["Pico 1 · Pico 2 · Pico 3"]
   T <-->|"three independent pairs"| P
 ```
+
+The [bench wiring profile](wiring.md#long-edges-only) maps CDC 1 to A on PIO1, CDC 2 to B on UART0 and CDC 3 to C on UART1. SWD uses PIO0. B has SWCLK on GP3 and SWDIO on GP2. The state machine sets pin directions using the pair’s bit mask so GP4 remains available to C.
 
 The offline workbench, stock demos and native tests compile [the same state machine](../src/core.cpp) and [packet admission logic](../src/dap.cpp). [Their electrical model](../src/sim.cpp) counts routed writes and resets. It has no USB link to the probe. The [server](../tools/serve.py) accepts only five static paths.
 

@@ -124,20 +124,20 @@
 <rect x="615" y="126" width="510" height="114" rx="14" fill="#eef5fc" stroke="#356ba9" stroke-width="2.5"/>
 <use xlink:href="#zero" x="642" y="146"/>
 <text class="head" x="720" y="174">RP2040-Zero probe</text>
-<text class="small" x="720" y="209">Selectable SWD · three UARTs</text>
+<text class="small" x="720" y="209">Bench profile · SWD + UART</text>
 </g>
 <g id="harness" data-layer="debug">
 <path d="M667 240V256Q667 276 647 276H425Q405 276 405 296V354M870 240V354M1073 240V256Q1073 276 1093 276H1460Q1480 276 1480 296V354" class="cable debug"/>
 <g fill="#356ba9">
 <circle cx="405" cy="354" r="7"/><circle cx="870" cy="354" r="7"/><circle cx="1480" cy="354" r="7"/>
 </g>
-<text class="wiretag dbg" x="425" y="324">SWD + UART</text>
-<text class="wiretag dbg" x="890" y="324">SWD + UART</text>
-<text class="wiretag dbg" x="1500" y="324">SWD + UART</text>
+<text class="wiretag dbg" x="425" y="324">A · GP26–29</text>
+<text class="wiretag dbg" x="890" y="324">B · GP0–3</text>
+<text class="wiretag dbg" x="1500" y="324">C · GP4–7</text>
 </g>
 <g id="locator">
 <rect x="1218" y="126" width="532" height="114" rx="12" class="outline"/>
-<text class="label" x="1240" y="161">PHOTO 1</text>
+<text class="label" x="1240" y="161">TOP VIEW</text>
 <text class="small" x="1240" y="194">Board positions</text>
 <path d="M1416 137V228M1572 137V228M1432 182H1734" stroke="#a5b7c0" stroke-width="1.7"/>
 <text class="wiretag dbg" x="1440" y="166">Probe</text>
@@ -280,6 +280,6 @@
 <text class="small" x="1214" y="1232">The headset uses the red hub’s USB sound card.</text>
 </g>
 <path d="M50 1275H1750" class="rail"/>
-<text class="small" x="50" y="1315">A supplies the TDM clocks. Each YD drives one data lane. See the pin chart and build guide for wiring.</text>
+<text class="small" x="50" y="1315">A supplies the TDM clocks. Each YD drives one lane. See the power sheets for the white inlet and center rails.</text>
 <text class="label muted end" x="1750" y="1315">miniMIDI  /  BENCH MAP</text>
 </svg>

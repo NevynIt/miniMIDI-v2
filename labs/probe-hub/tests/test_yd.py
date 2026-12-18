@@ -3,6 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
+from xml.etree import ElementTree
 
 from link import Error, USB
 import target
@@ -55,14 +56,37 @@ class TestYD(unittest.TestCase):
                 self.query(*data)
 
 class TestBench(unittest.TestCase):
+    def test_drawing_matches_wire_list(self):
+        drawing = ElementTree.parse("docs/bench-physical.svg")
+        leads = {}
+        for g in drawing.iter("{http://www.w3.org/2000/svg}g"):
+            if not g.get("id", "").startswith("lead-"):
+                continue
+            number = int(g.get("data-step"))
+            self.assertNotIn(number, leads)
+            leads[number] = g.findtext("{http://www.w3.org/2000/svg}title")
+        with open("docs/bench-wires.csv", newline="", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                self.assertNotIn(None, row, "Unquoted comma in wire checklist")
+                number = int(row["Step"])
+                if row["To"].startswith("Leave open") or number in (28, 32):
+                    # The internal pull-up trial omits the two external resistors.
+                    self.assertNotIn(number, leads)
+                    continue
+                title = " ".join(leads.pop(number).split())
+                self.assertEqual(title, f"{number:03} · {row['From']} → {row['To']}")
+        self.assertFalse(leads)
+
     def test_artifacts(self):
-        tag, _, _ = update.image("artifacts/zero/probe-hub-zero-sides.uf2")
-        self.assertIn("-sides-", tag)
+        for profile in ("bench", "sides"):
+            path = f"artifacts/zero/probe-hub-zero-{profile}.uf2"
+            tag, _, _ = update.image(path)
+            self.assertIn(f"-{profile}-", tag)
+            with self.assertRaises(Error):
+                target.target_image(path)
         elf = target.target_image("artifacts/probe-hub-yd.elf")
         self.assertEqual(elf, target.target_image("artifacts/probe-hub-yd.uf2"))
         self.assertIn(b"YD role=", elf)
-        with self.assertRaises(Error):
-            target.target_image("artifacts/zero/probe-hub-zero-sides.uf2")
 
     def test_common_signals_and_straps(self):
         with open("docs/bench-wires.csv", newline="", encoding="utf-8") as f:

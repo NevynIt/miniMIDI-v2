@@ -11,6 +11,9 @@ _Avoid_ calling the probe a target during a **probe update**.
 **Slot**
 One numbered position on the **probe**, with dedicated connections for one **target**. A slot can be empty.
 
+**Bench profile**
+The Zero firmware pin assignment for the installed [three-YD harness](docs/bench-harness.pdf). Slots 1, 2 and 3 use GP26–29, GP0–3 and GP4–7 respectively. The earlier **sides** profile uses the same pins in a different arrangement.
+
 **Target**
 The physical board connected to a **slot**. A connected board stays in its slot even when it loses power.
 
