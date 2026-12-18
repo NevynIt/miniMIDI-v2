@@ -171,6 +171,78 @@ set-default-source line
         page.wait_for_timeout(650)
         assert peaks() == {"hdmi": 0, "pc": 0}
 
+        # A temporary grant may identify devices only while capture is live.
+        page.reload()
+        page.evaluate("""() => {
+            const md=navigator.mediaDevices;
+            const capture=md.getUserMedia.bind(md), enumerate=md.enumerateDevices.bind(md);
+            md.getUserMedia=async constraints=>{
+                const stream=await capture(constraints);
+                if (constraints.audio===true) window.grant=stream;
+                return stream;
+            };
+            md.enumerateDevices=async()=>{
+                const list=await enumerate();
+                return window.grant?.active ? list : ["audioinput","audiooutput"].map(
+                  kind=>({kind,label:"",deviceId:"",groupId:""}));
+            };
+        }""")
+        page.click("#listen")
+        page.wait_for_selector("#monitor:visible")
+        assert "miniMIDI" in page.inner_text("#capture"), "Input disappeared during discovery"
+        assert "Speakers_Realtek" in page.inner_text("#speaker")
+        page.wait_for_function("!grant.active")
+        page.select_option("#speaker", label="Speakers_Realtek")
+        check_sink("pc")
+        page.click("#listen")
+
+        # Even with anonymous IDs the user can explicitly opt into the
+        # default line input. Never pipe a microphone to the speakers on open.
+        page.reload()
+        page.evaluate("""() => {
+            const md=navigator.mediaDevices, capture=md.getUserMedia.bind(md);
+            md.enumerateDevices=async()=>["audioinput","audiooutput"].map(
+              kind=>({kind,label:"",deviceId:"",groupId:""}));
+            window.selectedInput=false;
+            md.getUserMedia=async constraints=>{
+                if (constraints.audio!==true) {
+                    if (constraints.audio.deviceId) throw Error("No usable input ID");
+                    window.selectedInput=true;
+                }
+                return capture(constraints);
+            };
+        }""")
+        page.click("#listen")
+        page.wait_for_selector("#testSpeaker:enabled")
+        assert not page.evaluate("selectedInput")
+        assert page.input_value("#capture") == ""
+        assert page.input_value("#speaker") == "default"
+        page.select_option("#capture", "default")
+        page.select_option("#speaker", "default")
+        page.wait_for_function("selectedInput && document.getElementById('signal').value>0.005")
+        check_sink("pc")
+        page.click("#listen")
+
+        # Denied permission must be distinguishable from missing speakers.
+        page.reload()
+        page.evaluate("""() => {
+            const md=navigator.mediaDevices;
+            const capture=md.getUserMedia.bind(md), enumerate=md.enumerateDevices.bind(md);
+            window.restoreAccess=()=>{md.getUserMedia=capture; md.enumerateDevices=enumerate};
+            md.getUserMedia=async()=>{throw new DOMException("Permission denied","NotAllowedError")};
+            md.enumerateDevices=async()=>[];
+        }""")
+        page.click("#listen")
+        page.wait_for_selector("#testSpeaker:enabled")
+        assert "microphone" in page.inner_text("#monitorHint").lower()
+        assert page.input_value("#capture") == ""
+        page.evaluate("restoreAccess()")
+        page.click("#rescan")
+        page.wait_for_function("document.getElementById('capture').value!==''")
+        page.select_option("#speaker", label="Speakers_Realtek")
+        check_sink("pc")
+        page.click("#listen")
+
         # A late permission result after Mute must not bring the audio back.
         page.reload()
         page.evaluate("""() => {

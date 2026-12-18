@@ -57,7 +57,7 @@ The desktop .mms is JSON with editor state and a hex-encoded MMS1 board record. 
 
 ## Test the monitor without hardware
 
-After `make studio` and `python3 tests/read_ensemble.py --studio`, run `python3 tests/studio_listen.py build/studio-site/START.HTM` with Playwright, Chromium, PulseAudio and its client utilities. The test starts an isolated sound server, feeds a recorded Pico performance or a stereo tone into a virtual line input and measures samples at two separate outputs. It also checks a default output named miniMIDI, a generic alias sharing the Pico input group, late capture after mute and the speaker test with no board selected. No browser audio APIs are replaced during the initial routing measurements.
+After `make studio` and `python3 tests/read_ensemble.py --studio`, run `python3 tests/studio_listen.py build/studio-site/START.HTM` with Playwright, Chromium, PulseAudio and its client utilities. The test starts an isolated sound server, feeds a recorded Pico performance or a stereo tone into a virtual line input and measures samples at two separate outputs. It also checks a default output named miniMIDI, a generic alias sharing the Pico input group, late capture after mute and the speaker test with no board selected. No browser audio APIs are replaced during the initial routing measurements. Later cases simulate device lists that hide IDs until a capture stream is live, anonymous entries and temporary permission denial. The test checks that discovery releases its temporary stream, the default input needs an explicit choice and Rescan recovers after access returns.
 
 ## Reproduce the bench run
 

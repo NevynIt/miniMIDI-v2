@@ -6,6 +6,8 @@ Hold **BOOTSEL** while plugging in a Pico with a USB data cable. Release, copy t
 
 **Pico signal** measures the incoming sound. If it moves but you hear nothing, check **Monitor volume** and try another output. **System default** follows normal browser playback. Use it only when the PC default is separate from the Pico. If the chime is silent too, check the browser tab and the Windows volume mixer. Changing the connected devices stops monitoring. Press **Listen** again after reconnecting.
 
+**Empty menus** · Click **Rescan** after granting microphone access. If the browser hides device names, set the Windows input to miniMIDI and the output to your speakers. Choose **System input** and **System default** in Studio. This opens whichever input the computer uses, so check the Windows selection first.
+
 You can try the chime without a board. Open the updated HTML from your computer, press **Listen**, leave **From Pico** unselected and choose your speakers. The same file can control the previously flashed Studio. The read-only board drive gets the new page when you flash the updated UF2.
 
 Three-beat bells cross a seven-beat bass line. Lua sends single notes through a chord program, changes scenes and sweeps a filter into an echo. Try muting **FX Y** to hear how much space the repeats add. Then play **Keys B** and watch the three voices on Synth B.
@@ -81,4 +83,4 @@ Studio brings the four performances together with bounded Pico versions of the e
 
 **Original bench coverage** · RP2040 flash 947,668 bytes. The USB drive matched all 3,840 sectors. Both MIDI cables, project recall, six voices, effect returns and autonomous boot after a watchdog reset passed on hardware. Browser tests used the offline pages, a physical serial bridge and real USB audio with substitute permission dialogs and a simulated external controller. The physical APC, browser pickers and a cold power cycle remain manual checks. The original Pico 2 image was build-checked only.
 
-**Listen update** · The new embedded page brings flash usage to 952,276 bytes on Pico and 938,960 bytes on Pico 2. The two rebuilt images contain identical virtual drives. The monitor passed an offline Chromium test using a Pico recording and isolated virtual speakers. The updated images still need a Windows hardware check.
+**Listen update** · The new embedded page brings flash usage to 954,836 bytes on Pico and 941,520 bytes on Pico 2. The two rebuilt images contain identical virtual drives. The monitor passed an offline Chromium test using a Pico recording and isolated virtual speakers. The updated images still need a Windows hardware check.

@@ -41,32 +41,69 @@ function outputs() {
   else if (named.length === 1) speaker.value = named[0].deviceId;
   else if (!src && preferred) speaker.value = "default"; // Test only. Recheck when choosing input.
 }
-async function listen() {
-  if (devices) return stopAudio();
-  const next = (devices = {});
-  $("listen").textContent = "Cancel";
+function captureError(error) {
+  switch (error.name) {
+    case "NotAllowedError":
+    case "SecurityError":
+      return "Allow microphone access in the browser and Windows, then click Rescan.";
+    case "NotFoundError":
+      return "No recording device found. Connect the Pico, then click Rescan.";
+    case "NotReadableError":
+      return "Could not open the input. Close other audio apps and click Rescan.";
+    default:
+      return error.message || "Could not open the input. Click Rescan to retry.";
+  }
+}
+
+async function scanAudio(next) {
+  const media = navigator.mediaDevices;
+  if (!media?.getUserMedia || !media.enumerateDevices)
+    throw Error("Open this page in desktop Chrome or Edge to use audio.");
+  let grant;
   try {
-    let captureAllowed = true;
     try {
-      const consent = await navigator.mediaDevices.getUserMedia({ audio: true });
-      stopTracks(consent);
-    } catch {
-      captureAllowed = false;
+      grant = await media.getUserMedia({ audio: true });
+    } catch (e) {
+      next.error = captureError(e);
     }
-    const list = await navigator.mediaDevices.enumerateDevices();
     if (devices !== next) return;
+    // A temporary grant can expose names and IDs only while its track is live.
+    // Never connect this permission stream to the monitor.
+    const list = await media.enumerateDevices();
+    if (devices !== next) return;
+    const track = grant?.getAudioTracks()[0];
+    const systemInput = list.find((d) => d.kind === "audioinput" && d.deviceId === "default");
     const tagged = list.filter(isPico);
     const physical = list.filter((d) => d.deviceId && !["default", "communications"].includes(d.deviceId));
     const sources = physical.filter((d) => d.kind === "audioinput");
     const pico = sources.filter(isPico);
-    next.inputs = pico.length ? pico : sources;
+    next.inputs = (pico.length ? pico : sources).map((d, i) => ({
+      label: d.label || "Audio input " + (i + 1),
+      deviceId: d.deviceId,
+      groupId: d.groupId,
+    }));
+    if (!next.inputs.length && grant) {
+      // A file origin can still have anonymous entries. Opening the OS input
+      // is an explicit choice, since it may be a microphone instead of USB.
+      next.inputs.push({
+        deviceId: "default",
+        groupId: systemInput?.groupId || track?.getSettings().groupId,
+        label: "System input · " + (systemInput?.label || track?.label || "set to miniMIDI on PC"),
+      });
+      next.fallback = true;
+    }
     const separate = (d) => !isPico(d) && !tagged.some((p) => sameDevice(p, d));
     next.outputs = AudioContext.prototype.setSinkId
-      ? physical.filter((d) => d.kind === "audiooutput" && separate(d))
+      ? physical
+          .filter((d) => d.kind === "audiooutput" && separate(d))
+          .map((d, i) => ({
+            label: d.label || "Audio output " + (i + 1),
+            deviceId: d.deviceId,
+            groupId: d.groupId,
+          }))
       : [];
-    const system = list.find((d) => d.kind === "audiooutput" && d.deviceId === "default");
-    // Opaque system aliases cannot prove which speakers are connected. Keep
-    // them available for an explicit choice, never auto-route Pico audio there.
+    const speakers = list.filter((d) => d.kind === "audiooutput");
+    const system = speakers.find((d) => d.deviceId === "default");
     if (system && separate(system)) {
       const linked = next.outputs.find((d) => sameDevice(d, system));
       const name = linked?.label || system.label.replace(/^Default\s*[-–—:]?\s*/i, "");
@@ -76,15 +113,30 @@ async function listen() {
         groupId: system.groupId,
         label: name ? "System default · " + name : "System default",
       });
-    } else if (!system && !next.outputs.length && !tagged.length && !captureAllowed) {
-      next.outputs.unshift({ deviceId: "default", label: "System default" });
+    } else if (!system && !next.outputs.length && (!speakers.length || speakers.some(separate))) {
+      // An anonymous browser output still supports a local speaker test.
+      // Do not invent a default if every visible output belongs to the Pico.
+      next.outputs.push({ deviceId: "default", label: "System default" });
     }
-    choices(input, "Choose Pico input", next.inputs);
-    if (pico.length === 1 && captureAllowed) input.value = pico[0].deviceId;
+    choices(input, next.error ? "Input unavailable" : "Choose Pico input", next.inputs);
+    if (pico.length === 1 && grant) input.value = pico[0].deviceId;
     outputs();
-    next.noInput = captureAllowed
-      ? "Select the Pico line input to hear the board."
-      : "Allow microphone access and reopen Listen to hear the Pico.";
+    next.noInput =
+      next.error ||
+      (next.fallback
+        ? "Set your PC input to miniMIDI and output to speakers, then choose System input."
+        : "Select the Pico line input to hear the board.");
+  } finally {
+    stopTracks(grant);
+  }
+}
+async function listen() {
+  if (devices) return stopAudio();
+  const next = (devices = {});
+  $("listen").textContent = "Cancel";
+  try {
+    await scanAudio(next);
+    if (devices !== next) return;
     $("monitor").hidden = false;
     $("listen").textContent = "Mute monitor";
     await monitor();
@@ -95,6 +147,10 @@ async function listen() {
     }
   }
 }
+$("rescan").onclick = () => {
+  stopAudio();
+  listen();
+};
 
 async function monitor() {
   closeRoute();
@@ -104,7 +160,10 @@ async function monitor() {
     speaker.options.length > 1
       ? "Choose speakers or headphones separate from the Pico."
       : "Connect separate speakers, then reopen Listen in Chrome or Edge.";
-  if (!out) return;
+  if (!out) {
+    if (devices.error) hint.textContent = devices.error;
+    return;
+  }
   const r = (route = {});
   hint.textContent = "Connecting…";
   try {
@@ -124,7 +183,7 @@ async function monitor() {
     }
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: {
-        deviceId: { exact: id },
+        ...(id === "default" ? {} : { deviceId: { exact: id } }),
         channelCount: 2,
         echoCancellation: false,
         autoGainControl: false,
@@ -136,6 +195,10 @@ async function monitor() {
       return;
     }
     r.stream = stream;
+    const track = stream.getAudioTracks()[0];
+    const dest = devices.outputs.find((d) => d.deviceId === out);
+    if (track && dest && sameDevice(track.getSettings(), dest))
+      throw Error("The input and output are the same device. Choose separate speakers.");
     const meter = ctx.createAnalyser();
     ctx.createMediaStreamSource(stream).connect(meter).connect(r.gain);
     const data = new Float32Array(meter.fftSize);
@@ -145,13 +208,14 @@ async function monitor() {
       let peak = 0;
       for (const x of data) peak = Math.max(peak, Math.abs(x));
       $("signal").value = Math.sqrt(peak);
-      $("audible").textContent = peak > 0.00025 ? "Pico signal" : "Listening";
+      $("audible").textContent =
+        peak > 0.00025 ? (id === "default" ? "Input signal" : "Pico signal") : "Listening";
     }, 130);
   } catch (e) {
     if (route !== r) return;
     if (!r.gain) closeRoute();
     else stopTracks(r.stream);
-    hint.textContent = (r.gain ? "Choose a different input. " : "Choose another output. ") + e.message;
+    hint.textContent = r.gain ? captureError(e) : "Choose another output. " + e.message;
   }
 }
 input.onchange = () => {
