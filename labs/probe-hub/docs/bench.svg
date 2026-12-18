@@ -19,7 +19,7 @@
 #bench .aud {fill:#8c4c13}
 #bench .ctrl {fill:#006f69}
 #bench .red {fill:#a73342}
-#bench .orange {fill:#ae480f}
+#bench .grey {fill:#4b5964}
 #bench .cable {fill:none; stroke-linejoin:round;stroke-linecap:round;stroke-width:5}
 #bench .debug {stroke:#356ba9;stroke-width:4;stroke-dasharray:10 8}
 #bench .panel {stroke:#8da1aa;stroke-width:1.8;fill:#fff}
@@ -141,15 +141,15 @@
 <text class="small" x="1240" y="194">Board positions</text>
 <path d="M1416 137V228M1572 137V228M1432 182H1734" stroke="#a5b7c0" stroke-width="1.7"/>
 <text class="wiretag dbg" x="1440" y="166">Probe</text>
-<text class="wiretag orange" x="1440" y="215">A · Main</text>
+<text class="wiretag grey" x="1440" y="215">A · Main</text>
 <text class="wiretag" x="1590" y="166">B · Black</text>
 <text class="wiretag red" x="1590" y="215">C · Red</text>
 </g>
 <g id="main-native" data-layer="usb">
-<path d="M124 240V344" class="cable" stroke="#cf5c19"/>
-<path d="M114 336L124 356 134 336Z" fill="#cf5c19"/>
-<text class="wiretag orange" x="145" y="291">hosts A</text>
-<text class="small" x="145" y="320">orange USB</text>
+<path d="M124 240V344" class="cable" stroke="#747e8a"/>
+<path d="M114 336L124 356 134 336Z" fill="#747e8a"/>
+<text class="wiretag grey" x="145" y="291">hosts A</text>
+<text class="small" x="145" y="320">grey braided USB</text>
 </g>
 <g id="boards">
 <g id="board-a">
@@ -158,7 +158,7 @@
 <text class="label muted" x="148" y="391">YD-RP2040</text>
 <text class="head" x="148" y="430">Main board</text>
 <text class="small" x="148" y="464">USB device to PC · PIO USB host</text>
-<circle cx="515" cy="396" r="25" fill="#b14e14"/><text class="head center white" x="515" y="406">A</text>
+<circle cx="515" cy="396" r="25" fill="#53616e"/><text class="head center white" x="515" y="406">A</text>
 </g>
 <g id="board-b">
 <rect class="panel" x="615" y="356" width="510" height="132" rx="14"/>
@@ -234,7 +234,7 @@
 </g>
 <g fill="#007670"><circle cx="448" cy="955" r="6"/><circle cx="1013" cy="955" r="6"/><circle cx="1608" cy="955" r="6"/></g>
 <g fill="#9c571b"><rect x="487" y="949" width="12" height="12"/><rect x="1052" y="949" width="12" height="12"/><rect x="1647" y="949" width="12" height="12"/></g>
-<circle cx="84" cy="989" r="23" fill="#b14e14"/><text class="name white center" x="84" y="998">A</text>
+<circle cx="84" cy="989" r="23" fill="#53616e"/><text class="name white center" x="84" y="998">A</text>
 <text class="name" x="125" y="998">Main board</text>
 <circle cx="649" cy="989" r="23" fill="#233742"/><text class="name white center" x="649" y="998">B</text>
 <text class="name" x="690" y="998">Black hub device</text>

@@ -10,7 +10,7 @@ Orient the bench with the probe’s white PC cable at upper left. The [installed
 |---|---|---|---|
 | Upper left | Waveshare RP2040-Zero probe | PC, white | SWD and three UARTs |
 | Upper right | B · YD-RP2040 · 2 | Device on black hub | Right mic, OLED to the right, pixels |
-| Lower left | A · YD-RP2040 · 1 | PC, orange | Left mic and amp, card, PIO host |
+| Lower left | A · YD-RP2040 · 1 | PC, grey braided USB | Left mic and amp, card, PIO host |
 | Lower right | C · YD-RP2040 · 3 | Host for red hub | Right amp, USB audio, miniMIDI Zero and APC Key 25 |
 
 **GP means GPIO. p means physical header position.** B faces up. Its left edge reads p1 to p20 from top to bottom. A and C face down. Their left edges read p21 to p40 and right edges p20 to p1. Use the [YD pinout](https://github.com/initdc/YD-RP2040/blob/master/YD-2040-PIN.png) and the silk on the actual unit.
@@ -23,7 +23,7 @@ The map and print sheets simplify the cable paths so you can trace each pair. In
 
 Open the [full drawing](bench-physical.svg) and zoom in. Each route has a title with its [checklist number](bench-wires.csv) and endpoints. Rings mark contacts. Crossings stay separate. Slashed circles mark open pins. Use the printed pin or a free hole on its connected strip. Check the right board’s rows 33–41 before using them. The OLED sits to the right of B. Read its left edge downward as SDA, SCL, VCC, GND. Put each pad in a separate row. On the strip, blue is +5 V, white is DIN and black is GND. The drawing shows the fitted probe, strip and shared I²C colors and the planned [local audio colors](#microphones-and-speakers). Rail tap heights are schematic.
 
-The drawing shows the internal pull-up trial. Leave **028 and 032** out and keep b33 and b34 empty. Never replace a resistor with a wire. The USB paths in dashes show a later test. For initial SWD and UART checks, use the white probe and orange A USB leads to the PC, the 5 V adapter for B and C, and common ground. Leave the amplifiers disconnected during reset tests.
+The drawing shows the internal pull-up trial. Leave **028 and 032** out and keep b33 and b34 empty. Never replace a resistor with a wire. The USB paths in dashes show a later test. For initial SWD and UART checks, use the white USB cable from the PC to the probe and the grey braided one to A, the 5 V adapter for B and C, and common ground. Leave the amplifiers disconnected during reset tests.
 
 All GND tags join one reference. Each EXT 5 V tag denotes a proposed branch of the same adapter. The upper breakout on the white cable is power only. **Leave the lower host breakout’s V pad and all three Vout pins open.** A lit hub cannot verify current capacity, USB-C source configuration or protection against backfeeding. See [supply and USB connections](#supply-and-usb-connections) before connecting the hubs.
 
@@ -98,7 +98,7 @@ The shared **probe-hub-yd** image reads the jumpers and answers a UART query. It
 | Supply | Connect to | Conditions |
 |---|---|---|
 | PC USB, white (008) | Probe USB-C | Leave its 5 V and 3V3 pins open. |
-| PC USB, orange (054) | A native USB-C | Leave A VIN p39 open (003). |
+| PC USB, grey braided (054) | A native USB-C | Leave A VIN p39 open (003). |
 | Center +5 V from the 5 V, 1.8 A adapter (115, 005, 007) | B VIN p39 and C VIN p39 | Check polarity and regulation first. Use one branch per board. Leave all Vout p40 pins open. Never bridge p39 to p40. |
 | A 3V3 p36 (065, 095) | Mic A VDD and microSD 3V3 | Check card write peaks. Skip optional pull-ups 028 and 032 for the internal pull-up trial. |
 | B 3V3 p36 (071, 101) | Mic B VDD and OLED VCC | Check OLED supply order. Leave C p36 and all debug 3V3 pins open. Never join regulator outputs. |
@@ -109,7 +109,7 @@ The shared **probe-hub-yd** image reads the jumpers and answers a UART query. It
 
 ### A hosts B through the black hub
 
-A connects to the PC by orange USB. On the lower green breakout, with the connector below the solder pads, read left to right. **A GP16 p21 goes to D+ and GP17 p22 to D−.** Keep the pair short, equal and together. B plugs into a downstream port of the black hub only after verifying that B can sense VBUS without feeding the hub or taking a competing supply while powered from VIN.
+A connects to the PC with the grey braided USB cable (054). On the lower green breakout, with the connector below the solder pads, read left to right. **A GP16 p21 goes to D+ and GP17 p22 to D−.** Keep the pair short, equal and together. B plugs into a downstream port of the black hub only after verifying that B can sense VBUS without feeding the hub or taking a competing supply while powered from VIN.
 
 | Green board pad | Connection |
 |---|---|

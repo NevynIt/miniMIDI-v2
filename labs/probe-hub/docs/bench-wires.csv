@@ -1,7 +1,7 @@
 Step,Section,From,To,Part or instruction
 001,Supply,Upper USB G,Center GND,Black from the white power-only inlet. Unplug both PC leads and the adapter before wiring. Join grounds first.
 002,Supply,A GND (p38),Center GND,Black. Common reference for the PC and adapter.
-003,Supply,A VIN (p39),Leave open,No external positive on A. Leave Vout p40 open too. Use the orange PC cable at step 054.
+003,Supply,A VIN (p39),Leave open,No external positive on A. Leave Vout p40 open too. Use the grey braided PC cable at step 054.
 004,Supply,B GND (p38),Center GND,Black. Return beside the red VIN lead. Check continuity along the rail.
 005,Supply,Center +5 V,B VIN (p39),Red. Verify the 5 V adapter polarity and p39 before powering. Leave Vout p40 open. Check USB power paths separately.
 006,Supply,C GND (p38),Center GND,Black. Return beside the red VIN lead. Check continuity along the rail.
@@ -52,7 +52,7 @@ Step,Section,From,To,Part or instruction
 051,Shared buses,A GP7 (p10),R-a41 / D3,Input only. A enables weak pull-down.
 052,Shared buses,B GP7 (p10),R-c41 / D3,Input only
 053,Shared buses,C GP7 (p10),R-e41 / D3,Input only
-054,USB hosts,PC USB,A native USB-C,Orange power and data cable. A uses this cable as its only power input.
+054,USB hosts,PC USB,A native USB-C,Grey braided USB cable with a woven sleeve. It carries data and is A’s only power input.
 055,USB hosts,A GP16 (p21),Black host D+,Short matched pair. Lower USB pad 3 on the black cable.
 056,USB hosts,A GP17 (p22),Black host D−,Lower USB pad 2. Keep alongside D+.
 057,USB hosts,A GND (p23),Black host G,Lower USB pad 4. Short signal return.

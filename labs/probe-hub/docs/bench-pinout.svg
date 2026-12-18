@@ -342,7 +342,7 @@
 <text x="1731" y="289" fill="#486274" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="end">p40 → p21</text>
 <rect x="44" y="1124" width="840" height="905" rx="17" fill="white" stroke="#b3c9d0" stroke-width="2"/>
 <text x="66" y="1169" fill="#102f41" font-family="DejaVu Sans,sans-serif" font-size="30" font-weight="700" text-anchor="start">A   Main YD-RP2040</text>
-<text x="861" y="1167" fill="#486274" font-family="DejaVu Sans,sans-serif" font-size="20" font-weight="700" text-anchor="end">Slot 1  /  orange USB ↓</text>
+<text x="861" y="1167" fill="#486274" font-family="DejaVu Sans,sans-serif" font-size="20" font-weight="700" text-anchor="end">Slot 1  /  grey braided USB ↓</text>
 <path d="M64 1189L864 1189" fill="none" stroke="#cfdde2" stroke-width="2"/>
 <rect x="361" y="1243" width="206" height="733" rx="9" fill="#162f3d" stroke="none" stroke-width="1"/>
 <rect x="440" y="1576" width="48" height="72" rx="6" fill="#0b212c" stroke="#6a8993" stroke-width="2"/>
