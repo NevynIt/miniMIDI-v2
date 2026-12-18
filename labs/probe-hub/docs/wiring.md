@@ -1,37 +1,51 @@
-# Wiring the Waveshare RP2040-Zero to three RP2040 Picos
+# Wiring the Waveshare RP2040-Zero to three YD-RP2040 boards
 
 Use the [Zero hub build](../artifacts/zero/probe-hub-zero-hub.uf2) with SWD reset. Its [pin table](../src/pins.h) is checked against the compiled ELF by [check_usb.py](../tests/check_usb.py). On the running hub, `host/probe pins 1`, `pins 2` and `pins 3` report the actual assignments. Verify the profile with `host/probe version`. The two stock-board demos have no electrical debug functions.
 
-**Current bench** — The Zero is [commissioned](commissioning.md). Firmware `1.0-hub-1a19c9020ddc` reported the pin assignments below for all three slots. Only Target 1's debug header is connected. Keep it intact. Leave RUN open on all three boards. Keep each UART off until its pair is confirmed.
+**Five connections per target** carry ground, SWD and UART. The [commissioned Zero](commissioning.md) reported the assignments below on firmware `1.0-hub-1a19c9020ddc` in the [pin readback](results/final.txt). The three-board setup uses separately powered YD-RP2040s. Only the Zero connects to the PC over USB. No RUN, BOOT or target USB connection is needed.
 
 ## Direct wires
 
-All signal numbers below are **Zero GPIO labels**, except in the column naming the Pico end. Read the silk labels on each debug header. Do not infer the order by looking at the underside of a board.
+Power down before wiring. Label the boards 1, 2 and 3. Use one column per board. All GP numbers in the three numbered columns are **GPIO labels on the Zero**. Only ground is shared. Keep the four signal wires for each slot together, short and separate from the other slots.
 
-| Pico end | Zero to Target 1 | Zero to Target 2 | Zero to Target 3 |
+| Same connection on each YD-RP2040 | Zero for board 1 | Zero for board 2 | Zero for board 3 |
 |---|---|---|---|
 | Debug header GND | GND | GND | GND |
-| Debug header SWCLK | GP2 | GP6 | GP10 |
 | Debug header SWDIO | GP3 | GP7 | GP11 |
+| Debug header SWCLK | GP2 | GP6 | GP10 |
 | GP1 RX, physical pin 2 | GP4 TX | GP12 TX | GP8 TX |
 | GP0 TX, physical pin 1 | GP5 RX | GP13 RX | GP9 RX |
 | RUN, physical pin 30 | Leave open | Leave open | Leave open |
 | Serial peripheral on Zero | UART1 | UART0 | PIO1 |
 
+### Finding the pins
+
+On the full-size [VCC-GND Studio YD-RP2040 pinout](https://github.com/initdc/YD-RP2040/blob/master/YD-2040-PIN.png), look at the component side with the USB-C socket at the top. Check each label on your board before using this orientation. The four bottom pads differ from the three-pin Raspberry Pi Pico debug header.
+
 ```text
-PC ── USB data ── Waveshare Zero             Pico in the chosen column
-                      GND ─────────────────── GND  (debug header)
-                    SWCLK ──────────────────► SWCLK
-                    SWDIO ◄─────────────────► SWDIO
-                  UART TX ──────────────────► GP1 RX  (pin 2)
-                  UART RX ◄────────────────── GP0 TX  (pin 1)
-                  no power wire               own supply
+               YD-RP2040, front
+                USB-C unused
+ GP0 TX  (1) ● ┌───────────────┐ ● (40) Vout   leave open
+ GP1 RX  (2) ● │               │ ● (39) Vin    external supply
+ GND     (3) ● │               │ ● (38) GND    supply return
+               │               │
+               │               │ ● (30) RUN    leave open
+               │               │
+               └──■───●───●───●┘
+                 3V3  IO  CK  GND
+                 open │   └─────── Zero SWCLK
+                      └─────────── Zero SWDIO
 ```
 
-1. Install wiring with supplies off. Connect common ground first. The three debug grounds can share the Zero ground. A ground alongside the serial pair may also go to Pico pin 3. Keep the leads short and use 3.3 V logic. Never join 3V3, VBUS, VSYS or 5 V between boards.
-2. Keep the Zero and every connected Pico separately powered throughout use. Only the Zero needs host data access. Avoid any state with signals driven into an unpowered board. Before removing power, end SWD sessions, deselect and turn UARTs off. Disconnect signal leads before operating just one side.
-3. Start with `host/probe diagnostics` and `host/probe selftest`. At rest, expect `oe=00000000 pulls=00000000`. Confirm each UART pair before `host/probe uart 1 on` and repeat for each wired slot. Opening a terminal alone cannot enable a released pair. After a probe restart or USB loss, automation can enable confirmed pairs again.
-4. Keep each board on its assigned slot. The [fixture tests](verification.md) identify all populated slots over SWD before erasing. An unexpected or duplicate flash ID stops programming. The first mapping is trusted, so label each set of wires at installation.
+Cross the UART pair. The Zero's TX goes to YD GP1 (RX), and YD GP0 (TX) goes to the Zero's RX. The [target fixture](../src/target.cpp) uses UART0 at **115200 baud, 8N1**, without hardware flow control. Each board will be identified and flashed over its own SWD pair before the [UART tests](verification.md#repeatable-physical-tests).
+
+### Power and commissioning
+
+1. Connect the Zero ground, all three target grounds and their supply returns together. A common ground rail works. Use 3.3 V logic. Leave the Zero's 5 V and 3V3 pins disconnected from the targets. Leave the YD debug 3V3 pad open.
+2. If supplying power through the headers on the [YD-RP2040 V1.1 schematic](https://iot-kmutnb.github.io/blogs/rpi-rp2040/images/yd_2040_v1.1_schematic.pdf), use regulated +5 V to **Vin** (pin 39) and return to **GND** (pin 38) on each board. Leave Vout (pin 40) open. Check the revision and the printed power labels first. If they differ, follow that board's power specification. Never apply 5 V to a GPIO, SWD or 3V3 pad.
+3. Keep all four boards powered throughout use. Avoid driving an unpowered board. Before removing power, end SWD sessions, deselect and turn UARTs off. Disconnect signal leads before operating just one side.
+4. Start with `host/probe diagnostics` and `host/probe selftest`. At rest, expect `oe=00000000 pulls=00000000`. Confirm each UART pair before `host/probe uart 1 on` and repeat for each wired slot. Opening a terminal alone cannot enable a released pair.
+5. If the original target stays, keep it in slot 1. If a YD replaces it, remove the original board from that slot first. The host checks [fixed slot identities](operations.md#fixed-slot-programming) before programming. A planned replacement requires commissioning its new ID. Never connect two boards to the same signal pair.
 
 ## Why leave RUN out?
 

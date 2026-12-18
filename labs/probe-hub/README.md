@@ -10,7 +10,7 @@ On a spare non-W board, hold BOOTSEL while connecting USB, release it and copy t
 
 The assigned Zero now runs `1.0-hub-1a19c9020ddc`. Its first installation is complete. USB updates, rollback, all five functions, programming and debugging Target 1, SWD resets and interrupted-session recovery [passed on the bench](docs/commissioning.md). Target 1 runs the [SWD fixture](artifacts/probe-hub-target.uf2). External UART links and multiple populated slots are still untested. See [measurements and remaining tests](docs/verification.md).
 
-**Before connecting more Picos**, use the [build-matched wiring diagram](docs/wiring.md). Keep the Target 1 debug header, separate supplies and common ground. Leave RUN disconnected. UART pairs start released.
+**Wiring three YD-RP2040 boards** takes [five connections per target](docs/wiring.md). Use SWD for programming and reset, crossed UART pairs for tests, separate target power and common ground. Leave RUN disconnected. UART pairs start released.
 
 ## Operate the hub
 
