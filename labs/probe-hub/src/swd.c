@@ -35,7 +35,7 @@
 
 extern bool hub_interrupted(void);
 static unsigned offset, slot;
-static bool running, failed;
+static bool running, failed, manual_pins;
 static uint32_t start;
 enum { SM = 0, MAX_COMMAND_US = 18000 };
 
@@ -83,6 +83,7 @@ void probe_deinit(void) {
     pio_sm_clear_fifos(pio0, SM);
     pio_sm_restart(pio0, SM);
     cached_delay = 0;
+    manual_pins = false;
     running = false;
 }
 void swd_release(void) {
@@ -122,6 +123,10 @@ void probe_init(void) {
     running = true;
 }
 static void push(uint32_t word) {
+    if (manual_pins) {
+        pio_sm_set_enabled(pio0, SM, true);
+        manual_pins = false;
+    }
     while (pio_sm_is_tx_fifo_full(pio0, SM))
         if (swd_expired())
             return;
@@ -148,6 +153,8 @@ uint32_t probe_read_bits(unsigned n) {
     return n < 32 ? val >> (32 - n) : val;
 }
 static void idle(void) {
+    if (manual_pins)
+        return;
     const uint32_t stall = 1u << (PIO_FDEBUG_TXSTALL_LSB + SM);
     pio0->fdebug = stall;
     while (!(pio0->fdebug & stall))
@@ -236,14 +243,16 @@ unsigned swd_command(const uint8_t *req, uint8_t *out) {
         idle();
         if (failed)
             return 0;
-        uint32_t masks[2] = {BIT_PIN(p.clk), BIT_PIN(p.dio)};
-        for (unsigned i = 0; i < 2; i++)
-            if (req[2] & (1u << i)) {
-                pio_sm_set_enabled(pio0, SM, false);
-                pio_sm_set_pins_with_mask(pio0, SM, (req[1] & (1u << i)) ? masks[i] : 0, masks[i]);
-                pio_sm_set_pindirs_with_mask(pio0, SM, masks[i], masks[i]);
-                pio_sm_set_enabled(pio0, SM, true);
-            }
+        if (req[2] & 3) {
+            // The stalled PULL side-sets SWCLK low on every cycle. Keep the
+            // machine stopped until the next transfer so manual levels hold.
+            uint32_t mask = (req[2] & 1 ? BIT_PIN(p.clk) : 0) | (req[2] & 2 ? BIT_PIN(p.dio) : 0);
+            uint32_t value = (req[1] & 1 ? BIT_PIN(p.clk) : 0) | (req[1] & 2 ? BIT_PIN(p.dio) : 0);
+            pio_sm_set_enabled(pio0, SM, false);
+            manual_pins = true;
+            pio_sm_set_pins_with_mask(pio0, SM, value, mask);
+            pio_sm_set_pindirs_with_mask(pio0, SM, mask, mask);
+        }
         if (req[2] & 0x80)
             run_line(slot, req[1] & 0x80);
         uint32_t wait = 0, t = time_us_32();
