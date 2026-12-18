@@ -220,8 +220,8 @@
 <g id="buses" data-layer="buses">
 <text class="mid ctrl" x="53" y="865">I²C</text>
 <text class="small" x="198" y="865">A controls B and C</text>
-<text class="mid aud" x="53" y="920">TDM / I²S</text>
-<text class="small" x="198" y="920">Shared audio</text>
+<text class="mid aud" x="53" y="920">TDM</text>
+<text class="small" x="198" y="920">D0, D1, D2</text>
 <path d="M416 857H1670 M448 857V959 M1013 857V959 M1608 857V959" stroke="#007670" class="cable"/>
 <g fill="#007670"><circle cx="448" cy="857" r="9"/><circle cx="1013" cy="857" r="9"/><circle cx="1608" cy="857" r="9"/></g>
 <path d="M416 912H1670" fill="none" stroke="#f8fbfc" stroke-width="16"/>
@@ -280,6 +280,6 @@
 <text class="small" x="1214" y="1232">The headset uses the red hub’s USB sound card.</text>
 </g>
 <path d="M50 1275H1750" class="rail"/>
-<text class="small" x="50" y="1315">A supplies the TDM clocks. Each YD drives one lane. See the power sheets for the white inlet and center rails.</text>
+<text class="small" x="50" y="1315">A supplies BCLK and FS. A drives D0, B drives D1 and C drives D2. Leave GP7 open on each YD.</text>
 <text class="label muted end" x="1750" y="1315">miniMIDI  /  BENCH MAP</text>
 </svg>

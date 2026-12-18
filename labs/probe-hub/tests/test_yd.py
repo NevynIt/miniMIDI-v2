@@ -92,8 +92,11 @@ class TestBench(unittest.TestCase):
         with open("docs/bench-wires.csv", newline="", encoding="utf-8") as f:
             pairs = [(r["From"], r["To"]) for r in csv.DictReader(f)]
         self.assertEqual(len(set(pairs)), len(pairs))
-        bus = [(2, 4), (3, 5), (8, 11), (None, 13), (9, 12), (4, 6), (5, 7), (6, 9), (7, 10)]
+        bus = [(2, 4), (3, 5), (8, 11), (None, 13), (9, 12), (4, 6), (5, 7), (6, 9)]
+        self.assertIn(("Probe GP7", "C debug IO"), pairs)
         for board, column, code in zip("ABC", "ace", (0, 2, 1)):
+            self.assertEqual([b for a, b in pairs if a == f"{board} GP7 (p10)"], ["Leave open"])
+            self.assertFalse(any(b.startswith(f"R-{column}41 /") for _, b in pairs))
             for row, (gp, pin) in enumerate(bus, 33):
                 label = "GND" if gp is None else f"GP{gp}"
                 ends = [a for a, b in pairs if b.startswith(f"R-{column}{row} /")]

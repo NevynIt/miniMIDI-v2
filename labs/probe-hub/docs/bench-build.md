@@ -4,7 +4,7 @@
 
 ## Read the boards as they sit
 
-Orient the bench with the probe’s white PC cable at upper left. The [installed harness sheet](bench-harness.pdf) shows the reported wiring and colors. The [full drawing](bench-physical.svg) adds the planned buses, peripherals and hub connections. Use the Zero **bench** firmware and one shared **yd** test image. The probe still checks the commissioned target IDs. No electrical tests have been run on this new layout.
+Orient the bench with the probe’s white PC cable at upper left. The [installed harness sheet](bench-harness.pdf) shows the reported wiring and colors. The bench wiring is reported complete except for TDM. The [full drawing](bench-physical.svg) adds the six TDM rows. Dashed USB paths still need power checks before use. Use the Zero **bench** firmware and one shared **yd** test image. The probe still checks the commissioned target IDs. No electrical tests have been run on this new layout.
 
 | Position in top view | Board and slot | Native USB | Local parts |
 |---|---|---|---|
@@ -21,7 +21,7 @@ Open the [interactive map](bench-map.html) in a browser. Scroll over a pin to zo
 
 The map and print sheets simplify the cable paths so you can trace each pair. In the **Probe** view, follow green from the Zero to GP1 on each YD and blue from GP0 back to the Zero. The other blue probe lead for B runs from Zero GP2 to SWDIO. The blue I²C lead on each **YD** runs from GP2 to SDA.
 
-Open the [full drawing](bench-physical.svg) and zoom in. Each route has a title with its [checklist number](bench-wires.csv) and endpoints. Rings mark contacts. Crossings stay separate. Slashed circles mark open pins. Use the printed pin or a free hole on its connected strip. Check the right board’s rows 33–41 before using them. On the left, the microSD reader sits between the white power inlet and amp A. On the right, read the OLED header from top to bottom as blue SDA, grey SCL, orange VCC and black GND. Put each pad in a separate row. On the strip, blue is +5 V, white is DIN and black is GND. The drawing shows the fitted probe, strip and shared I²C colors and the planned [local audio colors](#microphones-and-speakers). Rail tap heights are schematic.
+Open the [full drawing](bench-physical.svg) and zoom in. Each route has a title with its [checklist number](bench-wires.csv) and endpoints. Rings mark contacts. Crossings stay separate. Slashed circles mark open pins. Use the printed pin or a free hole on its connected strip. Check the right board’s rows 33–40 before using them. On the left, the microSD reader sits between the white power inlet and amp A. On the right, read the OLED header from top to bottom as blue SDA, grey SCL, orange VCC and black GND. Put each pad in a separate row. On the strip, blue is +5 V, white is DIN and black is GND. The [local audio leads](#microphones-and-speakers) and the shared TDM lines use different pins. Rail tap heights are schematic.
 
 The drawing shows the internal pull-up trial. Leave **028 and 032** out and keep b33 and b34 empty. Never replace a resistor with a wire. The USB paths in dashes show a later test. For initial SWD and UART checks, use the white USB cable from the PC to the probe and the grey braided one to A, the 5 V adapter for B and C, and common ground. Leave the amplifiers disconnected during reset tests.
 
@@ -63,7 +63,8 @@ Use the same GPIO numbers everywhere. Leave an absent peripheral’s pins open. 
 |---|---|---|---|
 | GP0, GP1 | 1, 2 | UART0 TX, RX at 115200 | All, one pair per slot |
 | GP2, GP3 | 4, 5 | I²C1 SDA, SCL | All three together |
-| GP4–GP7 | 6, 7, 9, 10 | TDM D0, D1, D2, D3 | All, one writer per active lane |
+| GP4–GP6 | 6, 7, 9 | TDM D0, D1, D2 | All, one writer per lane |
+| GP7 | 10 | Reserved D3 input | Leave open on each YD |
 | GP8, GP9 | 11, 12 | TDM BCLK, FS | All, A drives both |
 | GP10–GP13 | 14–17 | SPI1 CLK, MOSI, MISO, CS | A microSD |
 | GP14, GP15 | 19, 20 | Direct pixel data, reserve | B pixels. GP15 free on all |
@@ -150,27 +151,29 @@ The YD debug headers read **GND, CK, IO, 3V3** on A and C, **3V3, IO, CK, GND** 
 
 ### A three-way connection per breadboard row
 
-Use the clear right-hand board, in the five holes **a–e to the left of its center gap**. I suggest rows 33–41 between mic B and C. Check that the strips are vacant and isolated from f–j before use, especially beside the amplifier and protruding debug leads. If occupied, move the entire row together. Keep the clock and its ground close. Each table row is one electrical connection.
+Use the clear right-hand board, in the five holes **a–e to the left of its center gap**. Rows 33 and 34 carry I²C. Add **18 short jumpers** on rows 35–40 for TDM, three per color. With power off, check that the new strips are vacant and isolated from f–j, especially beside the amplifier and debug leads. If occupied, move the entire row together. Keep the clock and its ground close. Each table row is one electrical connection.
 
 | Row · net | A to hole a | B to hole c | C to hole e | Extra connection or driver |
 |---|---|---|---|---|
 | 33 · SDA · blue | GP2 p4 | GP2 p4 | GP2 p4 | Optional 4.7 kΩ b33 to A 3V3 |
 | 34 · SCL · green | GP3 p5 | GP3 p5 | GP3 p5 | Optional 4.7 kΩ b34 to A 3V3 |
-| 35 · BCLK | GP8 p11 | GP8 p11 | GP8 p11 | A drives directly |
-| 36 · GND | GND p13 | GND p13 | GND p13 | Short signal return |
-| 37 · FS | GP9 p12 | GP9 p12 | GP9 p12 | A drives directly |
-| 38 · D0 | GP4 p6 | GP4 p6 | GP4 p6 | A drives directly |
-| 39 · D1 | GP5 p7 | GP5 p7 | GP5 p7 | B drives directly |
-| 40 · D2 | GP6 p9 | GP6 p9 | GP6 p9 | C drives directly |
-| 41 · D3 | GP7 p10 | GP7 p10 | GP7 p10 | Inputs. A uses internal pull-down |
+| 35 · BCLK · orange | GP8 p11 | GP8 p11 | GP8 p11 | A drives directly |
+| 36 · GND · black | GND p13 | GND p13 | GND p13 | Short signal return |
+| 37 · FS · blue | GP9 p12 | GP9 p12 | GP9 p12 | A drives directly |
+| 38 · D0 · yellow | GP4 p6 | GP4 p6 | GP4 p6 | A drives directly |
+| 39 · D1 · white | GP5 p7 | GP5 p7 | GP5 p7 | B drives directly |
+| 40 · D2 · grey | GP6 p9 | GP6 p9 | GP6 p9 | C drives directly |
+| 41 · spare | — | — | — | Leave empty. No D3 wires. |
 
-**First trial at 50 kHz.** In the I²C1 application, enable internal pull-ups on GP2 and GP3 on all three YDs. Keep the bus open-drain. A addresses B at 0x31 and C at 0x32. The UART fixture leaves this bus inactive.
+**Why three data lines?** The [miniMIDI transport](../../../docs/firmware-research/08-tdm-peer-transport.md#one-frame-four-lanes) provides four lanes for expansion. Here A sends on D0, B on D1 and C on D2. All three boards listen to all three lanes. Each lane carries multiple time slots, so stereo and messages can share a lane. A supplies BCLK and frame sync separately. The probe and the USB devices use no TDM lanes.
+
+**Leave each YD GP7 (p10) open.** Steps 051–053 are reminders. Keep Zero GP7 connected to C’s SWDIO. The [PIO sketch](bench-budget.pio) samples GP4–GP7 together so eight groups of four bits fit a 32-bit word. With D3 omitted, the receiving firmware should keep GP7 as an input with its own [weak pull-down](https://www.raspberrypi.com/documentation/pico-sdk/hardware.html#gpio_pull_down) on each YD and discard bit 3 from each group. This preserves the [four-bit packing](https://datasheets.raspberrypi.com/pico/raspberry-pi-pico-c-sdk.pdf#page=52) without a fourth jumper per board.
+
+**First I²C trial at 50 kHz.** In the I²C1 application, enable internal pull-ups on GP2 and GP3 on all three YDs. Keep the bus open-drain. A addresses B at 0x31 and C at 0x32. The UART fixture leaves this bus inactive.
 
 The [50–80 kΩ internal pulls](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf#page=593) give about 17–27 kΩ per line in parallel. [Reset restores pull-downs](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf#page=293). For dependable independent resets or if rise time exceeds 1 µs, fit the two resistors above. Never connect either signal directly to 3V3.
 
-Start TDM slowly. Only the listed driver may drive each net, and only after sync. Keep the wires short. If edges ring at full speed, try 33 Ω in series next to each affected output. The idle D3 pull-down is a setting for the future bus driver.
-
-The four consecutive data GPIOs on each YD let one PIO state machine sample all lanes together. This follows the [miniMIDI peer transport](../../../docs/firmware-research/08-tdm-peer-transport.md) with one writer per active lane. See the [RP2040 pin functions](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf#page=14) and [I²C pull-up calculation](https://www.ti.com/lit/an/slva689/slva689.pdf).
+Start TDM slowly. A starts the clocks. Enable each data output only after synchronization and keep the other boards’ pins on that row as inputs. Keep the wires short. If edges ring at full speed, try 33 Ω in series next to each affected output. See the [RP2040 pin functions](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf#page=14) and [I²C pull-up calculation](https://www.ti.com/lit/an/slva689/slva689.pdf).
 
 ## Microphones and speakers
 
@@ -217,7 +220,7 @@ This setup gives no guaranteed reset mute. Send silence before stopping clocks. 
 
 ### Blue microSD reader to A
 
-The blue reader sits on the **left edge between the white power inlet and amplifier A**. The card slides in from the left. Read the six pads from top to bottom with the header facing inwards. The four middle leads are the SPI1 plan. Trace both orange wires before powering up. **3V3 is the top pad and CLK is the fourth.**
+The blue reader sits on the **left edge between the white power inlet and amplifier A**. The card slides in from the left. Read the six pads from top to bottom with the header facing inwards. The four middle leads carry SPI1. Trace both orange wires before powering up. **3V3 is the top pad and CLK is the fourth.**
 
 | Reader | Wire | Board A | Notes |
 |---|---|---|---|
@@ -267,7 +270,7 @@ Before increasing brightness, use a rated feed and return and check the remainin
 2. With power off fit the jumpers. Power up and run probe uart N on and probe role N for each slot. Expect A, B and C respectively. Reset and recheck each board. Steps 3–7 need application drivers.
 3. Scan for B and C from A, then scan the OLED from B. Read a scratch card, verify a new test file and check operation with the card removed. Run the pixel walk. Avoid writing to existing files.
 4. Check each local I²S link. Capture a tap on each mic independently. Verify low-level output on A, then C, then send silence before stopping the clocks. Use headphones only on the USB adapter.
-5. Send slow counted test frames with A sourcing BCLK and frame sync and all receivers listening. Arm D0, then D1 and D2 one at a time. Check sequence, CRC, word order and reset recovery. D3 stays quiet.
+5. Send slow counted test frames with A sourcing BCLK and frame sync and all receivers listening. Arm D0, then D1 and D2 one at a time. Check sequence, CRC, word order and reset recovery. Leave D3 unwired.
 6. Aim for 48 kHz × 8 × 32 = 12.288 MHz TDM. Test left and right PCM16 in the upper halves of slots 0 and 1 on each active lane and tagged messages in the lower halves. Keep other slots zero initially. Track local I²S timing against A or compensate drift. Measure errors before treating breadboard speed as established.
 7. Test PC ⇄ A and A → black hub → B, then C → red hub → headset audio, miniMIDI Zero and APC Key 25. Check key and pad releases and knob messages. Keep the two MIDI sources distinct during audio playback. Route B mic audio to C and A, log to the card, vary OLED and pixel traffic, and interrupt one target at a time. Confirm MIDI note releases and no stuck speaker output.
 

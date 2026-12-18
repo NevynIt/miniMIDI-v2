@@ -31,27 +31,27 @@ Step,Section,From,To,Part or instruction
 030,Shared buses,B GP3 (p5),R-c34 / SCL,Green. I2C1 SCL on row 34. Internal pull-up for trial.
 031,Shared buses,C GP3 (p5),R-e34 / SCL,Green. I2C1 SCL on row 34. Internal pull-up for trial.
 032,Shared buses,A 3V3 (p36) tap,R-b34 / SCL,Optional 4.7 kΩ pull-up. Omit for internal trial. Never short to 3V3.
-033,Shared buses,A GP8 (p11),R-a35 / BCLK,Direct. Only this pin drives the row.
-034,Shared buses,B GP8 (p11),R-c35 / BCLK,Input only
-035,Shared buses,C GP8 (p11),R-e35 / BCLK,Input only
-036,Shared buses,A GND (p13),R-a36 / GND,Short signal return
-037,Shared buses,B GND (p13),R-c36 / GND,Short signal return
-038,Shared buses,C GND (p13),R-e36 / GND,Short signal return
-039,Shared buses,A GP9 (p12),R-a37 / FS,Direct. Only this pin drives the row.
-040,Shared buses,B GP9 (p12),R-c37 / FS,Input only
-041,Shared buses,C GP9 (p12),R-e37 / FS,Input only
-042,Shared buses,A GP4 (p6),R-a38 / D0,Direct. Only this pin drives the row.
-043,Shared buses,B GP4 (p6),R-c38 / D0,Input only
-044,Shared buses,C GP4 (p6),R-e38 / D0,Input only
-045,Shared buses,A GP5 (p7),R-a39 / D1,Input only
-046,Shared buses,B GP5 (p7),R-c39 / D1,Direct. Only this pin drives the row.
-047,Shared buses,C GP5 (p7),R-e39 / D1,Input only
-048,Shared buses,A GP6 (p9),R-a40 / D2,Input only
-049,Shared buses,B GP6 (p9),R-c40 / D2,Input only
-050,Shared buses,C GP6 (p9),R-e40 / D2,Direct. Only this pin drives the row.
-051,Shared buses,A GP7 (p10),R-a41 / D3,Input only. A enables weak pull-down.
-052,Shared buses,B GP7 (p10),R-c41 / D3,Input only
-053,Shared buses,C GP7 (p10),R-e41 / D3,Input only
+033,Shared buses,A GP8 (p11),R-a35 / BCLK,Orange. Only A drives BCLK.
+034,Shared buses,B GP8 (p11),R-c35 / BCLK,Orange. Input only. A drives BCLK.
+035,Shared buses,C GP8 (p11),R-e35 / BCLK,Orange. Input only. A drives BCLK.
+036,Shared buses,A GND (p13),R-a36 / GND,Black. Short return beside BCLK.
+037,Shared buses,B GND (p13),R-c36 / GND,Black. Short return beside BCLK.
+038,Shared buses,C GND (p13),R-e36 / GND,Black. Short return beside BCLK.
+039,Shared buses,A GP9 (p12),R-a37 / FS,Blue. Only A drives FS.
+040,Shared buses,B GP9 (p12),R-c37 / FS,Blue. Input only. A drives FS.
+041,Shared buses,C GP9 (p12),R-e37 / FS,Blue. Input only. A drives FS.
+042,Shared buses,A GP4 (p6),R-a38 / D0,Yellow. Only A drives D0.
+043,Shared buses,B GP4 (p6),R-c38 / D0,Yellow. Input only. A drives D0.
+044,Shared buses,C GP4 (p6),R-e38 / D0,Yellow. Input only. A drives D0.
+045,Shared buses,A GP5 (p7),R-a39 / D1,White. Input only. B drives D1.
+046,Shared buses,B GP5 (p7),R-c39 / D1,White. Only B drives D1.
+047,Shared buses,C GP5 (p7),R-e39 / D1,White. Input only. B drives D1.
+048,Shared buses,A GP6 (p9),R-a40 / D2,Grey. Input only. C drives D2.
+049,Shared buses,B GP6 (p9),R-c40 / D2,Grey. Input only. C drives D2.
+050,Shared buses,C GP6 (p9),R-e40 / D2,Grey. Only C drives D2.
+051,Shared buses,A GP7 (p10),Leave open,D3 spare. No jumper to row 41. Keep YD GP7 as a local input.
+052,Shared buses,B GP7 (p10),Leave open,D3 spare. No jumper to row 41. Keep YD GP7 as a local input.
+053,Shared buses,C GP7 (p10),Leave open,D3 spare. No jumper to row 41. Keep YD GP7 as a local input.
 054,USB hosts,PC USB,A native USB-C,Grey braided USB cable with a woven sleeve. It carries data and is A’s only power input.
 055,USB hosts,A GP16 (p21),Black host D+,Short matched pair. Lower USB pad 3 on the black cable.
 056,USB hosts,A GP17 (p22),Black host D−,Lower USB pad 2. Keep alongside D+.

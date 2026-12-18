@@ -18,6 +18,8 @@ more:
 .wrap
 
 ; IN base GP4. Sample GP4..7 as nibbles, autopush 32.
+; Only D0..D2 are wired. Keep YD GP7 unconnected and pulled down locally
+; on each board. Ignore the high bit per nibble (word & 0x77777777).
 ; One-time alignment to FS, then 120 MHz divider 1. Re-arm on lost sync.
 .program a_listen
     wait 1 gpio 9

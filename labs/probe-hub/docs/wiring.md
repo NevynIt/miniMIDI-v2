@@ -14,7 +14,7 @@ The [signal diagram](bench.svg) labels the YDs by role. The [full build guide](b
 | B · Upper right | Native USB device on the black hub, hosted by A | Microphone 2, OLED, addressable RGB strip |
 | C · Lower right | Native USB host for the bus-powered red hub, headset sound card, second miniMIDI RP2040-Zero and APC Key 25 | Amplifier and speaker 2 |
 
-A controls B and C over I²C and supplies TDM bit clock and frame sync. Each YD has a dedicated transmit lane. Each microphone and speaker amplifier uses a local I²S connection to its assigned YD. The Zero on the white cable is the probe for all three YDs.
+A controls B and C over I²C and supplies TDM bit clock and frame sync. [Rows 35–40](bench-build.md#a-three-way-connection-per-breadboard-row) join the three YDs. A drives D0, B drives D1 and C drives D2. Leave GP7 open on all three YDs. Keep the Zero’s GP7 connected to C’s SWDIO. Each microphone and speaker amplifier uses a local I²S connection to its assigned YD. The Zero on the white cable is the probe for all three YDs.
 
 ## Direct wires
 
