@@ -6,145 +6,109 @@ Step,Section,From,To,Part or instruction
 005,Supply,Protected +5 V branch B,B VIN (p39),Only for verified V1.1 diode isolation. Keep p40 open.
 006,Supply,C GND (p38),Common GND,Own supply return
 007,Supply,Protected +5 V branch C,C VIN (p39),Only for verified V1.1 diode isolation. Keep p40 open.
-008,Supply,Protected +5 V logic,U1 p14,SN74AHCT125N. Ground p7 and bypass at the IC.
-009,Supply,U1 p7,Common GND,Direct
-010,Supply,U1 p14,U1 p7,100 nF ceramic
-011,Supply,Protected +5 V SD,Card regulator IN,"Dedicated regulated 3.3 V output, at least 0.5 A"
-012,Supply,Card regulator GND,Common GND,Include output return if separately labelled
-013,Probe,PC USB,Probe USB-C,White cable. Probe 5 V and 3V3 stay open.
-014,Probe,Probe GND,Common GND,Use one ground fan-out for all debug grounds
-015,Probe,Probe GND fan-out,A debug GND,Proposed slot 1
-016,Probe,Probe GP2,A debug CK,Proposed slot 1 / SWCLK
-017,Probe,Probe GP3,A debug IO,Proposed slot 1 / SWDIO
-018,Probe,Probe GP4 TX,A GP1 (p2),Proposed slot 1 / UART0 RX
-019,Probe,A GP0 (p1),Probe GP5 RX,Proposed slot 1 / UART0 TX
-020,Probe,Probe GND fan-out,B debug GND,Proposed slot 2
-021,Probe,Probe GP6,B debug CK,Proposed slot 2 / SWCLK
-022,Probe,Probe GP7,B debug IO,Proposed slot 2 / SWDIO
-023,Probe,Probe GP0 TX,B GP1 (p2),Proposed slot 2 / UART0 RX
-024,Probe,B GP0 (p1),Probe GP1 RX,Proposed slot 2 / UART0 TX
-025,Probe,Probe GND fan-out,C debug GND,Proposed slot 3
-026,Probe,Probe GP26,C debug CK,Proposed slot 3 / SWCLK
-027,Probe,Probe GP27,C debug IO,Proposed slot 3 / SWDIO
-028,Probe,Probe GP28 TX,C GP1 (p2),Proposed slot 3 / UART0 RX
-029,Probe,C GP0 (p1),Probe GP29 RX,Proposed slot 3 / UART0 TX
-030,Shared buses,A GP2 (p4),R-a33 / SDA,I2C1 open drain
-031,Shared buses,B GP2 (p4),R-c33 / SDA,I2C1 open drain
-032,Shared buses,C GP2 (p4),R-e33 / SDA,I2C1 open drain
-033,Shared buses,A 3V3 (p36) tap,R-b33 / SDA,"4.7 kΩ pull-up, one per line"
-034,Shared buses,A GP3 (p5),R-a34 / SCL,I2C1 open drain
-035,Shared buses,B GP3 (p5),R-c34 / SCL,I2C1 open drain
-036,Shared buses,C GP3 (p5),R-e34 / SCL,I2C1 open drain
-037,Shared buses,A 3V3 (p36) tap,R-b34 / SCL,"4.7 kΩ pull-up, one per line"
-038,Shared buses,A GP8 (p11),R-a35 / BCLK,33 Ω in series next to output
-039,Shared buses,B GP8 (p11),R-c35 / BCLK,Input only
-040,Shared buses,C GP8 (p11),R-e35 / BCLK,Input only
-041,Shared buses,A GND (p13),R-a36 / GND,Short signal return
-042,Shared buses,B GND (p13),R-c36 / GND,Short signal return
-043,Shared buses,C GND (p13),R-e36 / GND,Short signal return
-044,Shared buses,A GP9 (p12),R-a37 / FS,33 Ω in series next to output
-045,Shared buses,B GP9 (p12),R-c37 / FS,Input only
-046,Shared buses,C GP9 (p12),R-e37 / FS,Input only
-047,Shared buses,A GP4 (p6),R-a38 / D0,33 Ω in series next to output
-048,Shared buses,B GP4 (p6),R-c38 / D0,Input only
-049,Shared buses,C GP4 (p6),R-e38 / D0,Input only
-050,Shared buses,A GP5 (p7),R-a39 / D1,Input only
-051,Shared buses,B GP5 (p7),R-c39 / D1,33 Ω in series next to output
-052,Shared buses,C GP5 (p7),R-e39 / D1,Input only
-053,Shared buses,A GP6 (p9),R-a40 / D2,Input only
-054,Shared buses,B GP6 (p9),R-c40 / D2,Input only
-055,Shared buses,C GP6 (p9),R-e40 / D2,33 Ω in series next to output
-056,Shared buses,A GP7 (p10),R-a41 / D3,Input only
-057,Shared buses,B GP7 (p10),R-c41 / D3,Input only
-058,Shared buses,C GP7 (p10),R-e41 / D3,Input only
-059,Shared buses,R-b41 / D3,R-b36 / GND,10 kΩ pull-down. D3 stays idle initially.
-060,USB,PC USB,A native USB-C,Orange data cable
-061,USB,A GP16 (p21),Black host D+,22 Ω in series near A. Use a short matched pair.
-062,USB,A GP17 (p22),Black host D−,22 Ω in series near A
-063,USB,A GND (p23),Black host G,"Short, alongside the pair"
-064,USB,Protected +5 V black,DFP board supply IN,Use host CC and a switched VBUS output. Do not feed an unknown V pad.
-065,USB,DFP board GND,Common GND,Dedicated power return
-066,USB,Black host USB-C,Black hub upstream,Only use green breakout if source role and switch are verified
-067,USB,Black hub downstream,B native USB-C,Black data cable
-068,USB,C native USB-C,Injector upstream,USB 2.0 data adapter. Isolate C-side VBUS.
-069,USB,Injector upstream D−,Red host Type-A p2 D−,Inside host injector. Keep USB data continuous.
-070,USB,Injector upstream D+,Red host Type-A p3 D+,Inside host injector. No GPIO connection.
-071,USB,Injector upstream GND,Red host Type-A p4 GND,Through ground
-072,USB,Protected +5 V red,Red host Type-A p1 VBUS,"Hub side only, current-limited and reverse protected"
-073,USB,Common GND,Red host Type-A p4 GND,Dedicated power return
-074,USB,Red host Type-A,Red hub upstream,Use the tethered adapter if it mates. Only one upstream path.
-075,USB,Red hub port 1,USB audio dongle,Connect the headset to the dongle
-076,USB,Red hub port 2,Second Zero USB-C,"miniMIDI USB device, separate from probe"
-077,Microphones,A 3V3 (p36) tap,Mic A VDD,3.3 V only
-078,Microphones,Mic A GND,Common GND,Direct
-079,Microphones,Mic A L/R,Mic A GND,Select left
-080,Microphones,A GP18 (p24),Mic A SCK,Short split also feeds amp A
-081,Microphones,A GP19 (p25),Mic A WS,Short split also feeds amp A
-082,Microphones,Mic A SD,A GP21 (p27),Audio input only
-083,Microphones,Mic A SD,Mic A GND,100 kΩ pull-down if absent
-084,Microphones,Mic A VDD,Mic A GND,100 nF at module if absent
-085,Microphones,B 3V3 (p36) tap,Mic B VDD,3.3 V only
-086,Microphones,Mic B GND,Common GND,Direct
-087,Microphones,Mic B L/R,Mic B GND,Select left
-088,Microphones,B GP18 (p24),Mic B SCK,Local B clocks
-089,Microphones,B GP19 (p25),Mic B WS,Local B clocks
-090,Microphones,Mic B SD,B GP21 (p27),Audio input only
-091,Microphones,Mic B SD,Mic B GND,100 kΩ pull-down if absent
-092,Microphones,Mic B VDD,Mic B GND,100 nF at module if absent
-093,Amplifiers,Protected +5 V amp A,Amp A VIN,"Separate branch, keep SD low at power-up"
-094,Amplifiers,Amp A GND,Common GND,Dedicated return
-095,Amplifiers,Amp A VIN,Amp A GND,10 µF and 100 nF in parallel if absent
-096,Amplifiers,Amp A GAIN,Amp A VIN,100 kΩ for +3 dB if no fixed strap
-097,Amplifiers,A GP18 (p24) tap,Amp A BCLK,Shared with mic A
-098,Amplifiers,A GP19 (p25) tap,Amp A LRC,Shared with mic A
-099,Amplifiers,A GP20 (p26),Amp A DIN,"Left slot, silence first"
-100,Amplifiers,A GP22 (p29),U1 p5,Low mutes. High selects left.
-101,Amplifiers,U1 p5,Common GND,10 kΩ pull-down for reset mute
-102,Amplifiers,U1 p6,Amp A SD,"Shutdown / mode, remove any hard strap first"
-103,Amplifiers,Amp A +,Speaker A +,"Existing isolated pair, check polarity and rating"
-104,Amplifiers,Amp A −,Speaker A −,Existing pair. Never ground a speaker lead.
-105,Amplifiers,Protected +5 V amp C,Amp C VIN,"Separate branch, keep SD low at power-up"
-106,Amplifiers,Amp C GND,Common GND,Dedicated return
-107,Amplifiers,Amp C VIN,Amp C GND,10 µF and 100 nF in parallel if absent
-108,Amplifiers,Amp C GAIN,Amp C VIN,100 kΩ for +3 dB if no fixed strap
-109,Amplifiers,C GP18 (p24),Amp C BCLK,Local C clocks
-110,Amplifiers,C GP19 (p25),Amp C LRC,Local C clocks
-111,Amplifiers,C GP20 (p26),Amp C DIN,"Left slot, silence first"
-112,Amplifiers,C GP22 (p29),U1 p9,Low mutes. High selects left.
-113,Amplifiers,U1 p9,Common GND,10 kΩ pull-down for reset mute
-114,Amplifiers,U1 p8,Amp C SD,"Shutdown / mode, remove any hard strap first"
-115,Amplifiers,Amp C +,Speaker C +,"Existing isolated pair, check polarity and rating"
-116,Amplifiers,Amp C −,Speaker C −,Existing pair. Never ground a speaker lead.
-117,Buffer,U1 p1,Common GND,Enable buffer channel
-118,Buffer,U1 p4,Common GND,Enable buffer channel
-119,Buffer,U1 p10,Common GND,Enable buffer channel
-120,Buffer,U1 p12,Common GND,Unused input held low
-121,Buffer,U1 p13,U1 p14,Disable unused channel. Leave p11 open.
-122,Storage,Card regulator OUT 3.3 V,Reader 3V3,Dedicated SD supply. Keep separate from all YD 3V3 pins.
-123,Storage,Reader GND,Card regulator GND,Common return
-124,Storage,Reader 3V3,Reader GND,100 nF and 10 µF close to socket
-125,Storage,A GP13 (p17),Reader CS,"SPI1, manual CS"
-126,Storage,Reader CS,Reader 3V3,10 kΩ pull-up if missing
-127,Storage,A GP11 (p15),Reader MOSI,"SPI1, manual CS"
-128,Storage,Reader MOSI,Reader 3V3,10 kΩ pull-up if missing
-129,Storage,A GP10 (p14),Reader CLK,"SPI1, manual CS"
-130,Storage,Reader MISO,A GP12 (p16),SPI1 RX
-131,Storage,Reader MISO,Reader 3V3,10 kΩ pull-up if missing
-132,Display,B 3V3 (p36) tap,OLED VCC,Only after checking actual module voltage and pin order
-133,Display,OLED GND,Common GND,Direct
-134,Display,B GP28 (p34),OLED SDA,"I2C0, separate from shared I2C1"
-135,Display,OLED SDA,OLED VCC,4.7 kΩ only if onboard pull-up is absent
-136,Display,B GP29 (p35),OLED SCL,"I2C0, separate from shared I2C1"
-137,Display,OLED SCL,OLED VCC,4.7 kΩ only if onboard pull-up is absent
-138,Pixels,Protected +5 V LED,Strip +5 V,"Confirm strip voltage, polarity and input end"
-139,Pixels,Strip GND,Common GND,Dedicated return
-140,Pixels,Strip +5 V,Strip GND,"1000 µF, at least 6.3 V. Positive to +5 V."
-141,Pixels,B GP14 (p19),U1 p2,3.3 V data
-142,Pixels,U1 p2,Common GND,10 kΩ pull-down
-143,Pixels,U1 p3,Strip DIN,330 Ω in series at first pixel. DOUT stays open.
-144,Role jumpers,A GP26 (p31),A GND (p28) tap,ID0 low. Local jumper after loading YD image.
-145,Role jumpers,A GP27 (p32),A GND (p28) tap,ID1 low. Local jumper after loading YD image.
-146,Role jumpers,B GP26 (p31),B GND (p28) tap,ID0 low. Local jumper after loading YD image.
-147,Role jumpers,B GP27 (p32),Leave open,ID1 high via internal pull-up. No wire.
-148,Role jumpers,C GP26 (p31),Leave open,ID0 high via internal pull-up. No wire.
-149,Role jumpers,C GP27 (p32),C GND (p28) tap,ID1 low. Local jumper after loading YD image.
+008,Probe,PC USB,Probe USB-C,White cable. Probe 5 V and 3V3 stay open.
+009,Probe,Probe GND,Common GND,Use one ground fan-out for all debug grounds
+010,Probe,Probe GND fan-out,A debug GND,Proposed slot 1
+011,Probe,Probe GP2,A debug CK,Proposed slot 1 / SWCLK
+012,Probe,Probe GP3,A debug IO,Proposed slot 1 / SWDIO
+013,Probe,Probe GP4 TX,A GP1 (p2),Proposed slot 1 / UART0 RX
+014,Probe,A GP0 (p1),Probe GP5 RX,Proposed slot 1 / UART0 TX
+015,Probe,Probe GND fan-out,B debug GND,Proposed slot 2
+016,Probe,Probe GP6,B debug CK,Proposed slot 2 / SWCLK
+017,Probe,Probe GP7,B debug IO,Proposed slot 2 / SWDIO
+018,Probe,Probe GP0 TX,B GP1 (p2),Proposed slot 2 / UART0 RX
+019,Probe,B GP0 (p1),Probe GP1 RX,Proposed slot 2 / UART0 TX
+020,Probe,Probe GND fan-out,C debug GND,Proposed slot 3
+021,Probe,Probe GP26,C debug CK,Proposed slot 3 / SWCLK
+022,Probe,Probe GP27,C debug IO,Proposed slot 3 / SWDIO
+023,Probe,Probe GP28 TX,C GP1 (p2),Proposed slot 3 / UART0 RX
+024,Probe,C GP0 (p1),Probe GP29 RX,Proposed slot 3 / UART0 TX
+025,Shared buses,A GP2 (p4),R-a33 / SDA,I2C1 open drain
+026,Shared buses,B GP2 (p4),R-c33 / SDA,I2C1 open drain
+027,Shared buses,C GP2 (p4),R-e33 / SDA,I2C1 open drain
+028,Shared buses,A 3V3 (p36) tap,R-b33 / SDA,"4.7 kΩ pull-up, one per line"
+029,Shared buses,A GP3 (p5),R-a34 / SCL,I2C1 open drain
+030,Shared buses,B GP3 (p5),R-c34 / SCL,I2C1 open drain
+031,Shared buses,C GP3 (p5),R-e34 / SCL,I2C1 open drain
+032,Shared buses,A 3V3 (p36) tap,R-b34 / SCL,"4.7 kΩ pull-up, one per line"
+033,Shared buses,A GP8 (p11),R-a35 / BCLK,Direct. Only this pin drives the row.
+034,Shared buses,B GP8 (p11),R-c35 / BCLK,Input only
+035,Shared buses,C GP8 (p11),R-e35 / BCLK,Input only
+036,Shared buses,A GND (p13),R-a36 / GND,Short signal return
+037,Shared buses,B GND (p13),R-c36 / GND,Short signal return
+038,Shared buses,C GND (p13),R-e36 / GND,Short signal return
+039,Shared buses,A GP9 (p12),R-a37 / FS,Direct. Only this pin drives the row.
+040,Shared buses,B GP9 (p12),R-c37 / FS,Input only
+041,Shared buses,C GP9 (p12),R-e37 / FS,Input only
+042,Shared buses,A GP4 (p6),R-a38 / D0,Direct. Only this pin drives the row.
+043,Shared buses,B GP4 (p6),R-c38 / D0,Input only
+044,Shared buses,C GP4 (p6),R-e38 / D0,Input only
+045,Shared buses,A GP5 (p7),R-a39 / D1,Input only
+046,Shared buses,B GP5 (p7),R-c39 / D1,Direct. Only this pin drives the row.
+047,Shared buses,C GP5 (p7),R-e39 / D1,Input only
+048,Shared buses,A GP6 (p9),R-a40 / D2,Input only
+049,Shared buses,B GP6 (p9),R-c40 / D2,Input only
+050,Shared buses,C GP6 (p9),R-e40 / D2,Direct. Only this pin drives the row.
+051,Shared buses,A GP7 (p10),R-a41 / D3,Input only. A enables weak pull-down.
+052,Shared buses,B GP7 (p10),R-c41 / D3,Input only
+053,Shared buses,C GP7 (p10),R-e41 / D3,Input only
+054,USB hosts,PC USB,A native USB-C,Orange data cable. Check supply isolation first.
+055,USB hosts,A GP16 (p21),Black host D+,Short matched pair. Green pad 3 as shown in close-up 4.
+056,USB hosts,A GP17 (p22),Black host D−,Green pad 2. Keep alongside D+.
+057,USB hosts,A GND (p23),Black host G,Green pad 4. Short signal return.
+058,USB hosts,Green V (pad 1),Leave open for checks,No voltage until Type-C source operation is verified.
+059,USB hosts,Verified black host port,Black hub upstream,Needs source CC and a protected switched 5 V path.
+060,USB hosts,Black hub downstream,B native USB-C,Black data cable
+061,USB hosts,C native USB-C,Red hub upstream,Data and GND via verified host arrangement. See power page.
+062,USB hosts,Red hub VBUS,Verified 5 V host supply,V1.1 needs separate hub-side power with upstream VBUS blocked. No p40 feed.
+063,USB hosts,Red hub port 1,USB audio dongle,Connect the headset to the dongle
+064,USB hosts,Red hub port 2,Second Zero USB-C,"miniMIDI USB device, separate from probe"
+065,Microphones,A 3V3 (p36) tap,Mic A VDD,3.3 V only
+066,Microphones,Mic A GND,Common GND,Direct
+067,Microphones,Mic A L/R,Mic A GND,Select left
+068,Microphones,A GP18 (p24),Mic A SCK,Short split also feeds amp A
+069,Microphones,A GP19 (p25),Mic A WS,Short split also feeds amp A
+070,Microphones,Mic A SD,A GP21 (p27),Audio input only
+071,Microphones,B 3V3 (p36) tap,Mic B VDD,3.3 V only
+072,Microphones,Mic B GND,Common GND,Direct
+073,Microphones,Mic B L/R,Mic B GND,Select left
+074,Microphones,B GP18 (p24),Mic B SCK,Local B clocks
+075,Microphones,B GP19 (p25),Mic B WS,Local B clocks
+076,Microphones,Mic B SD,B GP21 (p27),Audio input only
+077,Amplifiers,Protected +5 V amp A,Amp A VIN,Separate feed. Start silent and keep volume low.
+078,Amplifiers,Amp A GND,Common GND,Dedicated return
+079,Amplifiers,Amp A GAIN,Leave open,Default +9 dB on standard board
+080,Amplifiers,Amp A SD,Leave open,Use fitted bias. GP22 stays open. No reset mute.
+081,Amplifiers,A GP18 (p24) tap,Amp A BCLK,Shared with mic A
+082,Amplifiers,A GP19 (p25) tap,Amp A LRC,Shared with mic A
+083,Amplifiers,A GP20 (p26),Amp A DIN,Same mono samples in both slots. Silence first.
+084,Amplifiers,Amp A +,Speaker A +,"Existing isolated pair, check polarity and rating"
+085,Amplifiers,Amp A −,Speaker A −,Existing pair. Never ground a speaker lead.
+086,Amplifiers,Protected +5 V amp C,Amp C VIN,Separate feed. Start silent and keep volume low.
+087,Amplifiers,Amp C GND,Common GND,Dedicated return
+088,Amplifiers,Amp C GAIN,Leave open,Default +9 dB on standard board
+089,Amplifiers,Amp C SD,Leave open,Use fitted bias. GP22 stays open. No reset mute.
+090,Amplifiers,C GP18 (p24),Amp C BCLK,Local C clocks
+091,Amplifiers,C GP19 (p25),Amp C LRC,Local C clocks
+092,Amplifiers,C GP20 (p26),Amp C DIN,Same mono samples in both slots. Silence first.
+093,Amplifiers,Amp C +,Speaker C +,"Existing isolated pair, check polarity and rating"
+094,Amplifiers,Amp C −,Speaker C −,Existing pair. Never ground a speaker lead.
+095,Storage,A 3V3 (p36) tap,Reader 3V3,Check 3.3 V headroom for write peaks. Never apply 5 V.
+096,Storage,Reader GND,Common GND,Short return alongside SPI
+097,Storage,A GP13 (p17),Reader CS,"SPI1, manual CS"
+098,Storage,A GP11 (p15),Reader MOSI,"SPI1, manual CS"
+099,Storage,A GP10 (p14),Reader CLK,"SPI1, manual CS"
+100,Storage,Reader MISO,A GP12 (p16),SPI1 RX
+101,Display,B 3V3 (p36) tap,OLED VCC,Check supply pin order on the front first.
+102,Display,OLED GND,Common GND,Direct
+103,Display,B GP28 (p34),OLED SDA,"I2C0, separate from shared I2C1"
+104,Display,B GP29 (p35),OLED SCL,"I2C0, separate from shared I2C1"
+105,Pixels,Protected +5 V LED,Strip +5 V,"Confirm strip voltage, polarity and input end"
+106,Pixels,Strip GND,Common GND,Dedicated return
+107,Pixels,B GP14 (p19),Strip DIN,Short direct 3.3 V data for this strip. Leave DOUT open.
+108,Role jumpers,A GP26 (p31),A GND (p28) tap,ID0 low. Local jumper after loading YD image.
+109,Role jumpers,A GP27 (p32),A GND (p28) tap,ID1 low. Local jumper after loading YD image.
+110,Role jumpers,B GP26 (p31),B GND (p28) tap,ID0 low. Local jumper after loading YD image.
+111,Role jumpers,B GP27 (p32),Leave open,ID1 high via internal pull-up. No wire.
+112,Role jumpers,C GP26 (p31),Leave open,ID0 high via internal pull-up. No wire.
+113,Role jumpers,C GP27 (p32),C GND (p28) tap,ID1 low. Local jumper after loading YD image.

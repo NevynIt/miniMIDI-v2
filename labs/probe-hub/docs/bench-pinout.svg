@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1800" height="2130" viewBox="0 0 1800 2130" role="img" aria-labelledby="name detail"><title id="name">miniMIDI bench pin guide</title><desc id="detail">Component side with a white USB cable at top left. The probe and B face up. A and C face down. Proposed pin assignments in the orientation of the first photo. See the wire list for inline components and power checks.</desc>
 <rect x="0" y="0" width="1800" height="2130" rx="0" fill="#f4f8f9" stroke="none" stroke-width="1"/>
 <text x="42" y="59" fill="#102f41" font-family="DejaVu Sans,sans-serif" font-size="43" font-weight="700" text-anchor="start">miniMIDI  /  Bench pin guide</text>
-<text x="1758" y="51" fill="#486274" font-family="DejaVu Sans Mono,sans-serif" font-size="21" font-weight="700" text-anchor="end">SIDES PROFILE   •   COMPONENT SIDE   /   PHOTO 1</text>
+<text x="1758" y="51" fill="#486274" font-family="DejaVu Sans Mono,sans-serif" font-size="21" font-weight="700" text-anchor="end">DIRECT WIRING   •   SIDES PROFILE   /   PHOTO 1</text>
 <text x="44" y="100" fill="#486274" font-family="DejaVu Sans,sans-serif" font-size="24" font-weight="400" text-anchor="start">White cable at top left. Read each header from top to bottom here. GP is a GPIO label. p is a YD-RP2040 header position.</text>
 <rect x="44" y="123" width="180" height="40" rx="6" fill="#e5f1fc" stroke="none" stroke-width="1"/>
 <rect x="44" y="123" width="7" height="40" rx="3" fill="#195da0" stroke="none" stroke-width="1"/>
@@ -234,7 +234,7 @@
 <circle cx="1422" cy="727" r="8" fill="#e4c57e"/><circle cx="1422" cy="727" r="4.0" fill="#243640"/>
 <text x="1386" y="734" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p29</text>
 <text x="1456" y="735" fill="#607785" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">GP22</text>
-<text x="1728" y="735" fill="#607785" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="end">Amp enable · NC</text>
+<text x="1728" y="735" fill="#607785" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="end">Mute · NC</text>
 <rect x="935" y="747" width="291" height="31" rx="4" fill="#e3edf0" stroke="none" stroke-width="1"/>
 <circle cx="1250" cy="762" r="8" fill="#e4c57e"/><circle cx="1250" cy="762" r="4.0" fill="#243640"/>
 <text x="1286" y="769" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p13</text>
@@ -415,11 +415,11 @@
 <text x="514" y="1529" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p13</text>
 <text x="584" y="1530" fill="#3e5967" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">GND</text>
 <text x="856" y="1530" fill="#3e5967" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">Bus return</text>
-<rect x="63" y="1542" width="291" height="31" rx="4" fill="#fff0d9" stroke="none" stroke-width="1"/>
+<rect x="63" y="1542" width="291" height="31" rx="4" fill="#f5f8fa" stroke="none" stroke-width="1"/>
 <circle cx="378" cy="1557" r="8" fill="#e4c57e"/><circle cx="378" cy="1557" r="4.0" fill="#243640"/>
 <text x="414" y="1564" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p29</text>
-<text x="344" y="1565" fill="#92400b" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">GP22</text>
-<text x="72" y="1565" fill="#92400b" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">Amp enable</text>
+<text x="344" y="1565" fill="#607785" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">GP22</text>
+<text x="72" y="1565" fill="#607785" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start">Mute · NC</text>
 <rect x="574" y="1542" width="291" height="31" rx="4" fill="#f1eafb" stroke="none" stroke-width="1"/>
 <circle cx="550" cy="1557" r="8" fill="#e4c57e"/><circle cx="550" cy="1557" r="4.0" fill="#243640"/>
 <text x="514" y="1564" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p12</text>
@@ -489,7 +489,7 @@
 <circle cx="378" cy="1802" r="8" fill="#e4c57e"/><circle cx="378" cy="1802" r="4.0" fill="#243640"/>
 <text x="414" y="1809" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p36</text>
 <text x="344" y="1810" fill="#a52a3e" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">3V3</text>
-<text x="72" y="1810" fill="#a52a3e" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">Mic + pulls</text>
+<text x="72" y="1810" fill="#a52a3e" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">Mic, SD, I²C</text>
 <rect x="574" y="1787" width="291" height="31" rx="4" fill="#dcf3ed" stroke="none" stroke-width="1"/>
 <circle cx="550" cy="1802" r="8" fill="#e4c57e"/><circle cx="550" cy="1802" r="4.0" fill="#243640"/>
 <text x="514" y="1809" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p5</text>
@@ -635,11 +635,11 @@
 <text x="1386" y="1529" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p13</text>
 <text x="1456" y="1530" fill="#3e5967" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">GND</text>
 <text x="1728" y="1530" fill="#3e5967" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">Bus return</text>
-<rect x="935" y="1542" width="291" height="31" rx="4" fill="#fff0d9" stroke="none" stroke-width="1"/>
+<rect x="935" y="1542" width="291" height="31" rx="4" fill="#f5f8fa" stroke="none" stroke-width="1"/>
 <circle cx="1250" cy="1557" r="8" fill="#e4c57e"/><circle cx="1250" cy="1557" r="4.0" fill="#243640"/>
 <text x="1286" y="1564" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p29</text>
-<text x="1216" y="1565" fill="#92400b" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">GP22</text>
-<text x="944" y="1565" fill="#92400b" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">Amp enable</text>
+<text x="1216" y="1565" fill="#607785" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">GP22</text>
+<text x="944" y="1565" fill="#607785" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start">Mute · NC</text>
 <rect x="1446" y="1542" width="291" height="31" rx="4" fill="#f1eafb" stroke="none" stroke-width="1"/>
 <circle cx="1422" cy="1557" r="8" fill="#e4c57e"/><circle cx="1422" cy="1557" r="4.0" fill="#243640"/>
 <text x="1386" y="1564" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p12</text>
@@ -768,6 +768,6 @@
 <text x="1336" y="1308" fill="#c7e4f6" font-family="DejaVu Sans Mono,sans-serif" font-size="18" font-weight="700" text-anchor="middle">SWD</text>
 <text x="938" y="2008" fill="#486274" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="start">p21 → p40</text>
 <text x="1731" y="2008" fill="#486274" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="end">p20 → p1</text>
-<text x="44" y="2076" fill="#102f41" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start">* Verify the YD revision and USB power path before feeding VIN. Keep the 3V3 outputs separate. All signals use 3.3 V at the YDs.</text>
+<text x="44" y="2076" fill="#102f41" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start">* Check the YD revision. VOUT p40 and USB VBUS are separate on V1.1. Leave p40 open. Keep the 3V3 outputs separate.</text>
 <text x="44" y="2111" fill="#486274" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start">YD jumpers to local GND (p28)    •    A  GP26 + GP27     /     B  GP26     /     C  GP27     /     both open  diagnostics only.    NC = leave open.</text>
 </svg>

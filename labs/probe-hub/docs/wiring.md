@@ -73,7 +73,7 @@ Cross the UART pair. The Zero's TX goes to YD GP1 (RX), and YD GP0 (TX) goes to 
 
 ### Power and commissioning
 
-The header supply example in step 2 covers the original setup with all three YD USB ports unplugged. The signal diagram omits power wiring. The photos do not establish which connections supply USB power on the two hubs or how the target supplies interact with USB.
+The header supply example in step 2 covers the original setup with all three YD USB ports unplugged. For the [two host ports](bench-build.md#supply-and-usb-connections), check each VBUS path separately. On YD V1.1 the two diodes in D2 feed VOUT from USB VBUS and VIN. VOUT p40 cannot power the native USB socket. The green breakout’s V, D−, D+ and G pads alone do not establish USB-C host operation.
 
 1. Connect the Zero ground, all three target grounds and their supply returns together. A common ground rail works. Use 3.3 V logic. Leave the Zero's 5 V and 3V3 pins disconnected from the targets. Leave the YD debug 3V3 pad open.
 2. If supplying power through the headers on the [YD-RP2040 V1.1 schematic](https://iot-kmutnb.github.io/blogs/rpi-rp2040/images/yd_2040_v1.1_schematic.pdf), use regulated +5 V to **Vin** (pin 39) and return to **GND** (pin 38) on each board. Leave Vout (pin 40) open. Check the revision and the printed power labels first. If they differ, follow that board's power specification. Never apply 5 V to a GPIO, SWD or 3V3 pad.
