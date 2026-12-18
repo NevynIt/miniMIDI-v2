@@ -57,8 +57,8 @@ On the full-size [VCC-GND Studio YD-RP2040 pinout](https://github.com/initdc/YD-
 ```text
                YD-RP2040, front
                 USB-C at top
- GP0 TX  (1) ● ┌───────────────┐ ● (40) Vout   leave open
- GP1 RX  (2) ● │               │ ● (39) Vin    external supply
+ GP0 TX  (1) ● ┌───────────────┐ ● (40) Vout (VBUS)  check before use
+ GP1 RX  (2) ● │               │ ● (39) Vin (VSYS)   board supply
  GND     (3) ● │               │ ● (38) GND    supply return
                │               │
                │               │ ● (30) RUN    leave open
@@ -73,10 +73,10 @@ Cross the UART pair. The Zero's TX goes to YD GP1 (RX), and YD GP0 (TX) goes to 
 
 ### Power and commissioning
 
-The header supply example in step 2 covers the original setup with all three YD USB ports unplugged. For the [two host ports](bench-build.md#supply-and-usb-connections), check each VBUS path separately. On YD V1.1 the two diodes in D2 feed VOUT from USB VBUS and VIN. VOUT p40 cannot power the native USB socket. The green breakout’s V, D−, D+ and G pads alone do not establish USB-C host operation.
+The photographed **YD-RP2040 2022-V1.3** has [Vout (VBUS) on p40 and Vin (VSYS) on p39](https://www.nznelectronics.co.nz/apps/nzn/doc/rp2040-development-board-usb-c-16mb-flash-pico-compatible/46734904918112#page=1). The earlier [V1.1 schematic](https://iot-kmutnb.github.io/blogs/rpi-rp2040/images/yd_2040_v1.1_schematic.pdf) shows a diode between USB and Vout. Its routing cannot establish how the newer board is wired. Check [the actual host power path on C](bench-build.md#c-hosts-the-red-hub) before using p40. The green breakout is a separate host interface on A.
 
 1. Connect the Zero ground, all three target grounds and their supply returns together. A common ground rail works. Use 3.3 V logic. Leave the Zero's 5 V and 3V3 pins disconnected from the targets. Leave the YD debug 3V3 pad open.
-2. If supplying power through the headers on the [YD-RP2040 V1.1 schematic](https://iot-kmutnb.github.io/blogs/rpi-rp2040/images/yd_2040_v1.1_schematic.pdf), use regulated +5 V to **Vin** (pin 39) and return to **GND** (pin 38) on each board. Leave Vout (pin 40) open. Check the revision and the printed power labels first. If they differ, follow that board's power specification. Never apply 5 V to a GPIO, SWD or 3V3 pad.
+2. For the initial SWD and UART tests, leave target USB ports unplugged. Use a suitable regulated 5 V branch to Vin (p39) and return to GND (p38) on each matching board. Leave Vout (p40) open. Never bridge p39 to p40, parallel power sources or apply 5 V to a GPIO, SWD or 3V3 pad.
 3. Keep all four boards powered throughout use. Avoid driving an unpowered board. Before removing power, end SWD sessions, deselect and turn UARTs off. Disconnect signal leads before operating just one side.
 4. Start with `host/probe diagnostics` and `host/probe selftest`. At rest, expect `oe=00000000 pulls=00000000`. Confirm each UART pair before `host/probe uart 1 on` and repeat for each wired slot. Opening a terminal alone cannot enable a released pair.
 5. If the original target stays, keep it in slot 1. If a YD replaces it, remove the original board from that slot first. The host checks [fixed slot identities](operations.md#fixed-slot-programming) before programming. A planned replacement requires commissioning its new ID. Never connect two boards to the same signal pair.

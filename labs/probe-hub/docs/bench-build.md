@@ -15,7 +15,7 @@ Use the first full breadboard photo, component side up, white USB cable at upper
 
 **GP means GPIO. p means physical header position.** B faces up. Its left edge reads p1 to p20 from top to bottom. A and C face down. Their left edges read p21 to p40 and right edges p20 to p1. In photo 5 the top row is B then C, the bottom row is probe then A. Use the [YD pinout](https://github.com/initdc/YD-RP2040/blob/master/YD-2040-PIN.png) and the silk on the actual unit.
 
-### What the four new close-ups show
+### What the close-ups show
 
 | Part | Identification and visible orientation in photo 1 |
 |---|---|
@@ -28,7 +28,7 @@ Use the first full breadboard photo, component side up, white USB cable at upper
 | USB parts | The green board reads V, D−, D+, G in close-up 4. The visible side does not establish host support. The red hub has a USB sound adapter and the second Zero. |
 | Beside the probe | Likely barrel jack. Leave unused until its contacts, polarity, rating and input voltage are known. Check for shared rows with the Zero. |
 
-**Parts to fit first** are two 4.7 kΩ pull-ups on the shared control bus. Use existing module components for the first tests. The photos show fitted parts but cannot establish their exact connections or capacitor values. Check USB power independently for each hub.
+**The photographed YD is 2022-V1.3.** Pin 40 reads Vout (VBUS) and pin 39 reads Vin (VSYS). Check board C before using its USB port as a host. See the power section for the unpowered test. External pull-ups on the inter-board I²C bus are optional for a slow first trial.
 
 ## One image, three hardware roles
 
@@ -71,8 +71,8 @@ The shared **probe-hub-yd** image reads the jumpers and answers a UART query. It
 | From | Connect to | Conditions |
 |---|---|---|
 | PC USB, white | Probe USB-C | Probe GND to common GND. Leave its 5 V and 3V3 open. |
-| Each external YD branch | VIN p39 and GND p38 | Verify VIN and USB isolation first. VOUT p40 and debug 3V3 stay open. |
-| A 3V3 p36 | Mic A, shared pull-ups and microSD | Check regulator headroom for card writes. |
+| Each external YD branch | VIN (VSYS) p39 and GND p38 | Use one verified supply path. Leave p40 open during setup. Never tie p39 to p40. |
+| A 3V3 p36 | Mic A, microSD and optional pull-ups | Check regulator headroom for card writes. |
 | B 3V3 p36 | Mic B and OLED | Check OLED supply order. C p36 stays open. |
 | Protected 5 V branches | Two amps, LED strip and verified USB host supplies | Keep independent 5 V sources separate. Check capacity under load. |
 
@@ -91,11 +91,11 @@ Check both CC pins for USB-C source operation. The four exposed pins cannot conf
 
 ### C hosts the red hub
 
-**On the [YD V1.1 schematic](https://iot-kmutnb.github.io/blogs/rpi-rp2040/images/yd_2040_v1.1_schematic.pdf#page=1), p40 is VOUT.** Both USB VBUS and VIN feed VOUT through separate halves of D2. The diodes block the return path from VOUT to the USB socket. Leave p40 open. Never bridge VIN and VOUT or inject power into p40.
+The [2022-V1.3 pin sheet](https://www.nznelectronics.co.nz/apps/nzn/doc/rp2040-development-board-usb-c-16mb-flash-pico-compatible/46734904918112#page=1) agrees with the rear labels. **Vout (VBUS) is p40**, Vin (VSYS) is p39 and GND is p38. With USB up and components facing you, these are the first three holes on the right. On C in photo 1, start at the lower left and count up. The [older V1.1 circuit](https://iot-kmutnb.github.io/blogs/rpi-rp2040/images/yd_2040_v1.1_schematic.pdf#page=1) has a diode in the path. Check C itself.
 
-With C powered only by its normal supply and the hub unplugged, measure the socket’s VBUS against GND using a USB test breakout. A voltage on p40 alone tells you nothing about power at the socket. If your revision has a genuine VBUS pin, confirm the circuit and current limit before using it as a source.
+**With C unpowered and isolated**, plug a passive USB test breakout into its socket. Measure resistance between p40 and the breakout’s VBUS pad both ways. A reading close to the shorted meter leads in both directions supports a direct path. A one-way reading or an open circuit means leave p40 unused.
 
-For V1.1, carry C’s native data pair and ground through a USB host power injector that blocks upstream VBUS and gives the hub protected 5 V. Use this or an equivalent verified host supply. Connect the headset adapter and second Zero downstream. See [RP2040 USB host power](https://datasheets.raspberrypi.com/rp2040/hardware_design_with_rp2040.pdf#page=19).
+A direct connection alone cannot establish current capacity or USB-C source operation. Use a single protected, current-limited 5 V host supply with correct CC handling. Never parallel a PC or a second supply. If the path is uncertain, use a host adapter that supplies the hub and isolates upstream VBUS. See [USB host power](https://datasheets.raspberrypi.com/rp2040/hardware_design_with_rp2040.pdf#page=19).
 
 ## Probe and the shared connections
 
@@ -109,7 +109,7 @@ Read each row from the [Waveshare Zero](https://www.waveshare.com/w/upload/1/1f/
 | 2 · B | GP6 | GP7 | GP0 TX | GP1 RX | Probe GND to debug GND |
 | 3 · C | GP26 | GP27 | GP28 TX | GP29 RX | Probe GND to debug GND |
 
-The right edge carries GP0–GP7. On the left use GND and GP29–GP26. Leave the underside and short edge free. Only the Zero’s GP26 and GP27 go to C’s debug header. The YD debug headers read **GND, CK, IO, 3V3** on A and C, **3V3, IO, CK, GND** on B. Leave debug 3V3 and RUN disconnected. Enable verified UART pairs at 115200 baud, 8N1.
+The right edge carries GP0–GP7. On the left use GND and GP29–GP26. Leave the underside and short edge free. Zero GP26 and GP27 go to C’s debug header. The YD debug headers read **GND, CK, IO, 3V3** on A and C, **3V3, IO, CK, GND** on B. Leave debug 3V3 and RUN disconnected. Enable verified UART pairs at 115200 baud, 8N1.
 
 ### A three-way connection per breadboard row
 
@@ -117,8 +117,8 @@ Use the clear right-hand board, in the five holes **a–e to the left of its cen
 
 | Row · net | A to hole a | B to hole c | C to hole e | Extra connection or driver |
 |---|---|---|---|---|
-| 33 · SDA | GP2 p4 | GP2 p4 | GP2 p4 | b33 via 4.7 kΩ to A 3V3 |
-| 34 · SCL | GP3 p5 | GP3 p5 | GP3 p5 | b34 via 4.7 kΩ to A 3V3 |
+| 33 · SDA | GP2 p4 | GP2 p4 | GP2 p4 | Optional 4.7 kΩ b33 to A 3V3 |
+| 34 · SCL | GP3 p5 | GP3 p5 | GP3 p5 | Optional 4.7 kΩ b34 to A 3V3 |
 | 35 · BCLK | GP8 p11 | GP8 p11 | GP8 p11 | A drives directly |
 | 36 · GND | GND p13 | GND p13 | GND p13 | Short signal return |
 | 37 · FS | GP9 p12 | GP9 p12 | GP9 p12 | A drives directly |
@@ -127,7 +127,9 @@ Use the clear right-hand board, in the five holes **a–e to the left of its cen
 | 40 · D2 | GP6 p9 | GP6 p9 | GP6 p9 | C drives directly |
 | 41 · D3 | GP7 p10 | GP7 p10 | GP7 p10 | Inputs. A uses internal pull-down |
 
-**Use two 4.7 kΩ resistors total.** Fit one between row 33 (GP2 SDA) and A 3V3 p36, the other between row 34 (GP3 SCL) and that same 3V3. Start I²C1 open-drain at 100 kHz. A controls B and C at proposed 7-bit addresses **0x31 and 0x32**.
+**First trial at 50 kHz.** In the I²C1 application, enable internal pull-ups on GP2 and GP3 on all three YDs. Keep the bus open-drain. A addresses B at 0x31 and C at 0x32. The UART fixture leaves this bus inactive.
+
+The [50–80 kΩ internal pulls](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf#page=593) give about 17–27 kΩ per line in parallel. [Reset restores pull-downs](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf#page=293). For dependable independent resets or if rise time exceeds 1 µs, fit the two resistors above. Never connect either signal directly to 3V3.
 
 Start TDM slowly. Only the listed driver may drive each net, and only after sync. Keep the wires short. If edges ring at full speed, try 33 Ω in series next to each affected output. The idle D3 pull-down is a setting for the future bus driver.
 
@@ -214,7 +216,7 @@ For higher brightness, local bulk capacitance and a 330 Ω resistor at DIN are u
 | Test | What to fit |
 |---|---|
 | SWD, UART and IDs | Existing powered boards, common ground and direct jumpers. Use the sides probe build. |
-| Shared I²C | Two 4.7 kΩ resistors to A 3V3, one per line. No additional pair on the OLED for now. |
+| Shared I²C | Try internal pulls on all three targets. Keep two 4.7 kΩ resistors handy for reliability. The OLED is on its own bus. |
 | TDM, audio and storage | Begin with direct short connections and the parts already fitted to each module. Check mic bypassing and card supply. Disconnect amps for reset tests. |
 | LEDs | Direct data from B to this strip with separate 5 V supply and common ground. |
 | USB hubs | Confirm powered host ports independently. Leave the two hub tests until their power paths are verified. |

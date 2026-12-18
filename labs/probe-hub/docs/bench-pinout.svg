@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1800" height="2130" viewBox="0 0 1800 2130" role="img" aria-labelledby="name detail"><title id="name">miniMIDI bench pin guide</title><desc id="detail">Component side with a white USB cable at top left. The probe and B face up. A and C face down. Proposed pin assignments in the orientation of the first photo. See the wire list for inline components and power checks.</desc>
 <rect x="0" y="0" width="1800" height="2130" rx="0" fill="#f4f8f9" stroke="none" stroke-width="1"/>
 <text x="42" y="59" fill="#102f41" font-family="DejaVu Sans,sans-serif" font-size="43" font-weight="700" text-anchor="start">miniMIDI  /  Bench pin guide</text>
-<text x="1758" y="51" fill="#486274" font-family="DejaVu Sans Mono,sans-serif" font-size="21" font-weight="700" text-anchor="end">DIRECT WIRING   •   SIDES PROFILE   /   PHOTO 1</text>
+<text x="1758" y="51" fill="#486274" font-family="DejaVu Sans Mono,sans-serif" font-size="21" font-weight="700" text-anchor="end">YD V1.3   •   SIDES PROFILE   /   PHOTO 1</text>
 <text x="44" y="100" fill="#486274" font-family="DejaVu Sans,sans-serif" font-size="24" font-weight="400" text-anchor="start">White cable at top left. Read each header from top to bottom here. GP is a GPIO label. p is a YD-RP2040 header position.</text>
 <rect x="44" y="123" width="180" height="40" rx="6" fill="#e5f1fc" stroke="none" stroke-width="1"/>
 <rect x="44" y="123" width="7" height="40" rx="3" fill="#195da0" stroke="none" stroke-width="1"/>
@@ -124,7 +124,7 @@
 <circle cx="1422" cy="342" r="8" fill="#e4c57e"/><circle cx="1422" cy="342" r="4.0" fill="#243640"/>
 <text x="1386" y="349" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p40</text>
 <text x="1456" y="350" fill="#607785" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">VOUT</text>
-<text x="1728" y="350" fill="#607785" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="end">Open</text>
+<text x="1728" y="350" fill="#607785" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="end">VBUS *</text>
 <rect x="935" y="362" width="291" height="31" rx="4" fill="#e5f1fc" stroke="none" stroke-width="1"/>
 <circle cx="1250" cy="377" r="8" fill="#e4c57e"/><circle cx="1250" cy="377" r="4.0" fill="#243640"/>
 <text x="1286" y="384" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p2</text>
@@ -134,7 +134,7 @@
 <circle cx="1422" cy="377" r="8" fill="#e4c57e"/><circle cx="1422" cy="377" r="4.0" fill="#243640"/>
 <text x="1386" y="384" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p39</text>
 <text x="1456" y="385" fill="#a52a3e" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="start">VIN</text>
-<text x="1728" y="385" fill="#a52a3e" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">5 V input *</text>
+<text x="1728" y="385" fill="#a52a3e" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="end">VSYS *</text>
 <rect x="935" y="397" width="291" height="31" rx="4" fill="#e3edf0" stroke="none" stroke-width="1"/>
 <circle cx="1250" cy="412" r="8" fill="#e4c57e"/><circle cx="1250" cy="412" r="4.0" fill="#243640"/>
 <text x="1286" y="419" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p3</text>
@@ -519,7 +519,7 @@
 <circle cx="378" cy="1907" r="8" fill="#e4c57e"/><circle cx="378" cy="1907" r="4.0" fill="#243640"/>
 <text x="414" y="1914" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p39</text>
 <text x="344" y="1915" fill="#a52a3e" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">VIN</text>
-<text x="72" y="1915" fill="#a52a3e" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">5 V input *</text>
+<text x="72" y="1915" fill="#a52a3e" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">VSYS *</text>
 <rect x="574" y="1892" width="291" height="31" rx="4" fill="#e5f1fc" stroke="none" stroke-width="1"/>
 <circle cx="550" cy="1907" r="8" fill="#e4c57e"/><circle cx="550" cy="1907" r="4.0" fill="#243640"/>
 <text x="514" y="1914" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p2</text>
@@ -529,7 +529,7 @@
 <circle cx="378" cy="1942" r="8" fill="#e4c57e"/><circle cx="378" cy="1942" r="4.0" fill="#243640"/>
 <text x="414" y="1949" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p40</text>
 <text x="344" y="1950" fill="#607785" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">VOUT</text>
-<text x="72" y="1950" fill="#607785" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start">Open</text>
+<text x="72" y="1950" fill="#607785" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start">VBUS *</text>
 <rect x="574" y="1927" width="291" height="31" rx="4" fill="#e5f1fc" stroke="none" stroke-width="1"/>
 <circle cx="550" cy="1942" r="8" fill="#e4c57e"/><circle cx="550" cy="1942" r="4.0" fill="#243640"/>
 <text x="514" y="1949" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p1</text>
@@ -739,7 +739,7 @@
 <circle cx="1250" cy="1907" r="8" fill="#e4c57e"/><circle cx="1250" cy="1907" r="4.0" fill="#243640"/>
 <text x="1286" y="1914" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p39</text>
 <text x="1216" y="1915" fill="#a52a3e" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">VIN</text>
-<text x="944" y="1915" fill="#a52a3e" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">5 V input *</text>
+<text x="944" y="1915" fill="#a52a3e" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start">VSYS *</text>
 <rect x="1446" y="1892" width="291" height="31" rx="4" fill="#e5f1fc" stroke="none" stroke-width="1"/>
 <circle cx="1422" cy="1907" r="8" fill="#e4c57e"/><circle cx="1422" cy="1907" r="4.0" fill="#243640"/>
 <text x="1386" y="1914" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p2</text>
@@ -749,7 +749,7 @@
 <circle cx="1250" cy="1942" r="8" fill="#e4c57e"/><circle cx="1250" cy="1942" r="4.0" fill="#243640"/>
 <text x="1286" y="1949" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p40</text>
 <text x="1216" y="1950" fill="#607785" font-family="DejaVu Sans Mono,sans-serif" font-size="22" font-weight="700" text-anchor="end">VOUT</text>
-<text x="944" y="1950" fill="#607785" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start">Open</text>
+<text x="944" y="1950" fill="#607785" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start">VBUS *</text>
 <rect x="1446" y="1927" width="291" height="31" rx="4" fill="#e5f1fc" stroke="none" stroke-width="1"/>
 <circle cx="1422" cy="1942" r="8" fill="#e4c57e"/><circle cx="1422" cy="1942" r="4.0" fill="#243640"/>
 <text x="1386" y="1949" fill="#ebf3f5" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="middle">p1</text>
@@ -768,6 +768,6 @@
 <text x="1336" y="1308" fill="#c7e4f6" font-family="DejaVu Sans Mono,sans-serif" font-size="18" font-weight="700" text-anchor="middle">SWD</text>
 <text x="938" y="2008" fill="#486274" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="start">p21 → p40</text>
 <text x="1731" y="2008" fill="#486274" font-family="DejaVu Sans Mono,sans-serif" font-size="19" font-weight="400" text-anchor="end">p20 → p1</text>
-<text x="44" y="2076" fill="#102f41" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start">* Check the YD revision. VOUT p40 and USB VBUS are separate on V1.1. Leave p40 open. Keep the 3V3 outputs separate.</text>
+<text x="44" y="2076" fill="#102f41" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start">* V1.3 labels. Leave p40 open for initial tests. Verify C’s USB power path before use. Never bridge p39 and p40.</text>
 <text x="44" y="2111" fill="#486274" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start">YD jumpers to local GND (p28)    •    A  GP26 + GP27     /     B  GP26     /     C  GP27     /     both open  diagnostics only.    NC = leave open.</text>
 </svg>
