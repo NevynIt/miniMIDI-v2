@@ -1,6 +1,6 @@
 # miniMIDI development bench wiring
 
-[Installed harness](bench-harness.pdf) · [Breadboard wiring](bench-physical.svg) · [Power sheets](bench-power.pdf) · [Pin chart](bench-pinout.svg) · [Wire checklist](bench-wires.csv) · [Signal diagram](bench.svg) · [Probe pin table](wiring.md)
+[Interactive map](bench-map.html) · [Installed harness](bench-harness.pdf) · [Breadboard wiring](bench-physical.svg) · [Power sheets](bench-power.pdf) · [Pin chart](bench-pinout.svg) · [Wire checklist](bench-wires.csv) · [Signal diagram](bench.svg) · [Probe pin table](wiring.md)
 
 ## Read the boards as they sit
 
@@ -16,6 +16,8 @@ Orient the bench with the probe’s white PC cable at upper left. The [installed
 **GP means GPIO. p means physical header position.** B faces up. Its left edge reads p1 to p20 from top to bottom. A and C face down. Their left edges read p21 to p40 and right edges p20 to p1. Use the [YD pinout](https://github.com/initdc/YD-RP2040/blob/master/YD-2040-PIN.png) and the silk on the actual unit.
 
 ### Follow a wire on the breadboards
+
+Open the [interactive map](bench-map.html) in a browser. Scroll over a pin to zoom around it and drag to pan. Change filters or search to compare wires in the same area. **Fit** frames the current selection and resumes automatic framing when you pick a wire. The team copy works offline and contains no bench photographs.
 
 Open the [full drawing](bench-physical.svg) and zoom in. Each route has a title with its [checklist number](bench-wires.csv) and endpoints. Rings mark contacts. Crossings stay separate. Slashed circles mark open pins. Use the printed pin or a free hole on its connected strip. Check the right board’s rows 33–41 before using them. The OLED sits to the right of B. Read its left edge downward as SDA, SCL, VCC, GND. Put each pad in a separate row. On the strip, blue is +5 V, white is DIN and black is GND. The drawing follows the installed probe and strip colors. Other signal colors show function. Rail tap heights are schematic.
 
