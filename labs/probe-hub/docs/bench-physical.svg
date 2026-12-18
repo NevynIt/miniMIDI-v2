@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1240" height="1660" id="layout" viewBox="-156 -225 1240 1660" role="img" aria-labelledby="diagram-name diagram-desc">
-<title id="diagram-name">miniMIDI bench, photo 1 orientation</title><desc id="diagram-desc">Probe upper left, B upper right, A lower left and C lower right. The microSD reader sits between the upper 5 V inlet and amplifier A on the left. OLED on B uses blue SDA and grey SCL. Wire numbers match bench-wires.csv. Dashed USB paths are conditional. Join the adapter negative and all grounds. Use PC USB for the probe and A. Feed B and C from the external 5 V adapter. Keep positive sources separate.</desc>
+<title id="diagram-name">miniMIDI bench, photo 1 orientation</title><desc id="diagram-desc">Probe upper left, B upper right, A lower left and C lower right. The microSD reader sits between the upper 5 V inlet and amplifier A on the left. From the top, orange 3V3, white CS, yellow MOSI, orange CLK, blue MISO and black GND. OLED on B uses blue SDA and grey SCL. Wire numbers match bench-wires.csv. Dashed USB paths are conditional. Join the adapter negative and all grounds. Use PC USB for the probe and A. Feed B and C from the external 5 V adapter. Keep positive sources separate.</desc>
 <defs>
 <g id="hole"><rect x="-3.6" y="-3.6" width="7.2" height="7.2" rx="1.5" fill="#80909c" opacity=".34"/><rect x="-1.9" y="-1.9" width="3.8" height="3.8" rx=".7" fill="#62727d"/></g>
 <g id="pad">
@@ -64,8 +64,10 @@
 <path d="M748 -128L773 -128" fill="none" stroke="#067b85" stroke-width="4"/>
 <circle cx="770" cy="-128" r="3.8" fill="#ffffff" stroke="#067b85" stroke-width="2"/>
 <text x="783" y="-123" fill="#172c3c" font-size="13" font-family="DejaVu Sans,sans-serif" font-weight="700" text-anchor="start">TDM</text>
-<path d="M840 -128L865 -128" fill="none" stroke="#176690" stroke-width="4"/>
-<circle cx="862" cy="-128" r="3.8" fill="#ffffff" stroke="#176690" stroke-width="2"/>
+<circle cx="843" cy="-128" r="3.6" fill="#ffffff" stroke="#475f70" stroke-width="0.85"/>
+<circle cx="850.5" cy="-128" r="3.6" fill="#ffd522" stroke="#475f70" stroke-width="0.85"/>
+<circle cx="858" cy="-128" r="3.6" fill="#e37512" stroke="#475f70" stroke-width="0.85"/>
+<circle cx="865.5" cy="-128" r="3.6" fill="#194ab5" stroke="#475f70" stroke-width="0.85"/>
 <text x="875" y="-123" fill="#172c3c" font-size="13" font-family="DejaVu Sans,sans-serif" font-weight="700" text-anchor="start">SPI</text>
 <path d="M951 -128L976 -128" fill="none" stroke="#194ab5" stroke-width="4"/>
 <circle cx="973" cy="-128" r="3.8" fill="#ffffff" stroke="#194ab5" stroke-width="2"/>
@@ -105,12 +107,26 @@
 <text x="-87" y="341" fill="#475f70" font-size="12" font-family="DejaVu Sans,sans-serif" font-weight="500" text-anchor="start">A white, B black, C grey.</text>
 <text x="-87" y="358" fill="#475f70" font-size="12" font-family="DejaVu Sans,sans-serif" font-weight="500" text-anchor="start">All join the center GND.</text>
 <text x="-87" y="375" fill="#475f70" font-size="12" font-family="DejaVu Sans,sans-serif" font-weight="500" text-anchor="start">Leave debug 3V3 open.</text>
-<text x="-87" y="510" fill="#172c3c" font-size="13.4" font-family="DejaVu Sans,sans-serif" font-weight="700" text-anchor="start">Left edge</text>
-<path d="M-87 519L17 519" fill="none" stroke="#a9b9bf" stroke-width="1"/>
-<text x="-87" y="539" fill="#475f70" font-size="12" font-family="DejaVu Sans,sans-serif" font-weight="500" text-anchor="start">5 V inlet</text>
-<text x="-87" y="556" fill="#475f70" font-size="12" font-family="DejaVu Sans,sans-serif" font-weight="500" text-anchor="start">microSD · A</text>
-<text x="-87" y="573" fill="#475f70" font-size="12" font-family="DejaVu Sans,sans-serif" font-weight="500" text-anchor="start">Amplifier A</text>
-<text x="-87" y="590" fill="#475f70" font-size="12" font-family="DejaVu Sans,sans-serif" font-weight="500" text-anchor="start">PIO host port</text>
+<text x="-95" y="493" fill="#172c3c" font-size="13.4" font-family="DejaVu Sans,sans-serif" font-weight="700" text-anchor="start">A  /  microSD</text>
+<path d="M-95 502L13 502" fill="none" stroke="#a9b9bf" stroke-width="1"/>
+<circle cx="-90" cy="512" r="4.4" fill="#e37512" stroke="none" stroke-width="1.2"/>
+<text x="-78" y="516" fill="#172c3c" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="start">3V3</text>
+<text x="12" y="516" fill="#475f70" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="end">3V3</text>
+<circle cx="-90" cy="527" r="4.4" fill="#ffffff" stroke="#475f70" stroke-width="1.2"/>
+<text x="-78" y="531" fill="#172c3c" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="start">CS</text>
+<text x="12" y="531" fill="#475f70" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="end">GP13</text>
+<circle cx="-90" cy="542" r="4.4" fill="#ffd522" stroke="#475f70" stroke-width="1.2"/>
+<text x="-78" y="546" fill="#172c3c" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="start">MOSI</text>
+<text x="12" y="546" fill="#475f70" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="end">GP11</text>
+<circle cx="-90" cy="557" r="4.4" fill="#e37512" stroke="none" stroke-width="1.2"/>
+<text x="-78" y="561" fill="#172c3c" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="start">CLK</text>
+<text x="12" y="561" fill="#475f70" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="end">GP10</text>
+<circle cx="-90" cy="572" r="4.4" fill="#194ab5" stroke="none" stroke-width="1.2"/>
+<text x="-78" y="576" fill="#172c3c" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="start">MISO</text>
+<text x="12" y="576" fill="#475f70" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="end">GP12</text>
+<circle cx="-90" cy="587" r="4.4" fill="#161b22" stroke="none" stroke-width="1.2"/>
+<text x="-78" y="591" fill="#172c3c" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="start">GND</text>
+<text x="12" y="591" fill="#475f70" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="end">GND</text>
 <text x="859" y="496" fill="#172c3c" font-size="13.4" font-family="DejaVu Sans,sans-serif" font-weight="700" text-anchor="start">OLED on B</text>
 <path d="M859 505L1052 505" fill="none" stroke="#a9b9bf" stroke-width="1"/>
 <text x="859" y="525" fill="#475f70" font-size="12" font-family="DejaVu Sans,sans-serif" font-weight="500" text-anchor="start">Blue SDA  ·  GP28</text>
@@ -2169,20 +2185,22 @@
 <path d="M235 560.5L391.00 560.50Q398 560.5 398.00 567.50L398.00 797.58Q398 804.58 391.00 804.58L364 804.58" fill="none" stroke="#161b22" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-97" data-step="97" data-group="spi"><title>097  ·  A GP13 (p17) → Reader CS</title>
+<path d="M364 818.87L423.00 818.87Q430 818.87 430.00 811.87L430.00 510.50Q430 503.5 423.00 503.50L235 503.5" fill="none" stroke="#43546a" stroke-width="7.05" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M364 818.87L423.00 818.87Q430 818.87 430.00 811.87L430.00 510.50Q430 503.5 423.00 503.50L235 503.5" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M364 818.87L423.00 818.87Q430 818.87 430.00 811.87L430.00 510.50Q430 503.5 423.00 503.50L235 503.5" fill="none" stroke="#21547a" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M364 818.87L423.00 818.87Q430 818.87 430.00 811.87L430.00 510.50Q430 503.5 423.00 503.50L235 503.5" fill="none" stroke="#ffffff" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-98" data-step="98" data-group="spi"><title>098  ·  A GP11 (p15) → Reader MOSI</title>
+<path d="M364 847.45L413.00 847.45Q420 847.45 420.00 840.45L420.00 524.75Q420 517.75 413.00 517.75L235 517.75" fill="none" stroke="#43546a" stroke-width="7.05" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M364 847.45L413.00 847.45Q420 847.45 420.00 840.45L420.00 524.75Q420 517.75 413.00 517.75L235 517.75" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M364 847.45L413.00 847.45Q420 847.45 420.00 840.45L420.00 524.75Q420 517.75 413.00 517.75L235 517.75" fill="none" stroke="#2c829c" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M364 847.45L413.00 847.45Q420 847.45 420.00 840.45L420.00 524.75Q420 517.75 413.00 517.75L235 517.75" fill="none" stroke="#ffd522" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-99" data-step="99" data-group="spi"><title>099  ·  A GP10 (p14) → Reader CLK</title>
 <path d="M364 861.74L403.00 861.74Q410 861.74 410.00 854.74L410.00 539.00Q410 532 403.00 532.00L235 532" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M364 861.74L403.00 861.74Q410 861.74 410.00 854.74L410.00 539.00Q410 532 403.00 532.00L235 532" fill="none" stroke="#0c597c" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M364 861.74L403.00 861.74Q410 861.74 410.00 854.74L410.00 539.00Q410 532 403.00 532.00L235 532" fill="none" stroke="#e37512" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-100" data-step="100" data-group="spi"><title>100  ·  Reader MISO → A GP12 (p16)</title>
 <path d="M235 546.25L397.00 546.25Q404 546.25 404.00 553.25L404.00 826.16Q404 833.16 397.00 833.16L364 833.16" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M235 546.25L397.00 546.25Q404 546.25 404.00 553.25L404.00 826.16Q404 833.16 397.00 833.16L364 833.16" fill="none" stroke="#2482b5" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M235 546.25L397.00 546.25Q404 546.25 404.00 553.25L404.00 826.16Q404 833.16 397.00 833.16L364 833.16" fill="none" stroke="#194ab5" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g id="lead-102" data-step="102" data-group="ui"><title>102  ·  OLED GND → B GND (p18)</title>
 <path d="M709 547.05L684.00 547.05Q675 547.05 675.00 538.05L675.00 454.00Q675 445 666.00 445.00L554.00 445.00Q545 445 545.00 436.00L545.00 403.44Q545 394.44 554.00 394.44L575 394.44" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
@@ -2420,10 +2438,10 @@
 <g data-step="94"><circle cx="788" cy="689" r="4.35" fill="#222d36" stroke="#ffffff" stroke-width="1.25"/><circle cx="788" cy="689" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/><circle cx="962" cy="919" r="4.35" fill="#222d36" stroke="#ffffff" stroke-width="1.25"/><circle cx="962" cy="919" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/></g>
 <g data-step="95"><circle cx="257" cy="990.35" r="4.35" fill="#e37512" stroke="#ffffff" stroke-width="1.25"/><circle cx="257" cy="990.35" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/><circle cx="235" cy="489.25" r="4.35" fill="#e37512" stroke="#ffffff" stroke-width="1.25"/><circle cx="235" cy="489.25" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/></g>
 <g data-step="96"><circle cx="235" cy="560.5" r="4.35" fill="#161b22" stroke="#ffffff" stroke-width="1.25"/><circle cx="235" cy="560.5" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/><circle cx="364" cy="804.58" r="4.35" fill="#161b22" stroke="#ffffff" stroke-width="1.25"/><circle cx="364" cy="804.58" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/></g>
-<g data-step="97"><circle cx="364" cy="818.87" r="4.35" fill="#21547a" stroke="#ffffff" stroke-width="1.25"/><circle cx="364" cy="818.87" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/><circle cx="235" cy="503.5" r="4.35" fill="#21547a" stroke="#ffffff" stroke-width="1.25"/><circle cx="235" cy="503.5" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/></g>
-<g data-step="98"><circle cx="364" cy="847.45" r="4.35" fill="#2c829c" stroke="#ffffff" stroke-width="1.25"/><circle cx="364" cy="847.45" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/><circle cx="235" cy="517.75" r="4.35" fill="#2c829c" stroke="#ffffff" stroke-width="1.25"/><circle cx="235" cy="517.75" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/></g>
-<g data-step="99"><circle cx="364" cy="861.74" r="4.35" fill="#0c597c" stroke="#ffffff" stroke-width="1.25"/><circle cx="364" cy="861.74" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/><circle cx="235" cy="532" r="4.35" fill="#0c597c" stroke="#ffffff" stroke-width="1.25"/><circle cx="235" cy="532" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/></g>
-<g data-step="100"><circle cx="235" cy="546.25" r="4.35" fill="#2482b5" stroke="#ffffff" stroke-width="1.25"/><circle cx="235" cy="546.25" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/><circle cx="364" cy="833.16" r="4.35" fill="#2482b5" stroke="#ffffff" stroke-width="1.25"/><circle cx="364" cy="833.16" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/></g>
+<g data-step="97"><circle cx="364" cy="818.87" r="5.5" fill="#172c3c" stroke="none" stroke-width="1"/><circle cx="364" cy="818.87" r="4.35" fill="#ffffff" stroke="#ffffff" stroke-width="1.25"/><circle cx="364" cy="818.87" r="1.65" fill="#172c3c" stroke="none" stroke-width="1"/><circle cx="235" cy="503.5" r="5.5" fill="#172c3c" stroke="none" stroke-width="1"/><circle cx="235" cy="503.5" r="4.35" fill="#ffffff" stroke="#ffffff" stroke-width="1.25"/><circle cx="235" cy="503.5" r="1.65" fill="#172c3c" stroke="none" stroke-width="1"/></g>
+<g data-step="98"><circle cx="364" cy="847.45" r="5.5" fill="#172c3c" stroke="none" stroke-width="1"/><circle cx="364" cy="847.45" r="4.35" fill="#ffd522" stroke="#ffffff" stroke-width="1.25"/><circle cx="364" cy="847.45" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/><circle cx="235" cy="517.75" r="5.5" fill="#172c3c" stroke="none" stroke-width="1"/><circle cx="235" cy="517.75" r="4.35" fill="#ffd522" stroke="#ffffff" stroke-width="1.25"/><circle cx="235" cy="517.75" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/></g>
+<g data-step="99"><circle cx="364" cy="861.74" r="4.35" fill="#e37512" stroke="#ffffff" stroke-width="1.25"/><circle cx="364" cy="861.74" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/><circle cx="235" cy="532" r="4.35" fill="#e37512" stroke="#ffffff" stroke-width="1.25"/><circle cx="235" cy="532" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/></g>
+<g data-step="100"><circle cx="235" cy="546.25" r="4.35" fill="#194ab5" stroke="#ffffff" stroke-width="1.25"/><circle cx="235" cy="546.25" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/><circle cx="364" cy="833.16" r="4.35" fill="#194ab5" stroke="#ffffff" stroke-width="1.25"/><circle cx="364" cy="833.16" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/></g>
 <g data-step="101"><circle cx="678" cy="201.78" r="4.35" fill="#e37512" stroke="#ffffff" stroke-width="1.25"/><circle cx="678" cy="201.78" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/><circle cx="709" cy="532.7" r="4.35" fill="#e37512" stroke="#ffffff" stroke-width="1.25"/><circle cx="709" cy="532.7" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/></g>
 <g data-step="102"><circle cx="709" cy="547.05" r="4.35" fill="#161b22" stroke="#ffffff" stroke-width="1.25"/><circle cx="709" cy="547.05" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/><circle cx="575" cy="394.44" r="4.35" fill="#161b22" stroke="#ffffff" stroke-width="1.25"/><circle cx="575" cy="394.44" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/></g>
 <g data-step="103"><circle cx="678" cy="231.42" r="4.35" fill="#194ab5" stroke="#ffffff" stroke-width="1.25"/><circle cx="678" cy="231.42" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/><circle cx="709" cy="504" r="4.35" fill="#194ab5" stroke="#ffffff" stroke-width="1.25"/><circle cx="709" cy="504" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/></g>

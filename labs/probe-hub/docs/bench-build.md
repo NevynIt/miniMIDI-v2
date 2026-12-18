@@ -217,16 +217,16 @@ This setup gives no guaranteed reset mute. Send silence before stopping clocks. 
 
 ### Blue microSD reader to A
 
-The blue reader sits on the **left edge between the white power inlet and amplifier A**. The card slides in from the left. Read the six pads from top to bottom with the header facing inwards. Orange 3V3 and black GND flank the four planned SPI1 wires. The module ends are visible in the close-up. Check the YD ends against the table.
+The blue reader sits on the **left edge between the white power inlet and amplifier A**. The card slides in from the left. Read the six pads from top to bottom with the header facing inwards. The four middle leads are the SPI1 plan. Trace both orange wires before powering up. **3V3 is the top pad and CLK is the fourth.**
 
-| Reader | Connect to | Notes |
-|---|---|---|
-| 3V3 | A 3V3 p36 | Check available current. Never 5 V. |
-| CS | A GP13 p17 | Software chip select, idle high |
-| MOSI | A GP11 p15 | SPI1 TX to card DI / CMD |
-| CLK | A GP10 p14 | SPI1 SCK |
-| MISO | A GP12 p16 | SPI1 RX from card DO / DAT0 |
-| GND | A GND p18 | Short return alongside SPI |
+| Reader | Wire | Board A | Notes |
+|---|---|---|---|
+| 3V3 | Orange | 3V3 p36 | Check available current. Never 5 V. |
+| CS | White | GP13 p17 | Software chip select, idle high |
+| MOSI | Yellow | GP11 p15 | SPI1 TX to card DI / CMD |
+| CLK | Orange | GP10 p14 | SPI1 SCK |
+| MISO | Blue | GP12 p16 | SPI1 RX from card DO / DAT0 |
+| GND | Black | GND p18 | Short return alongside SPI |
 
 Use the reader’s four 10 kΩ resistors and two fitted capacitors for initial tests. The photo cannot confirm which pins each resistor serves. Start at ≤400 kHz for initialization. Test a scratch card at 4 MHz and check 3V3 at the socket during writes. If the voltage dips, use a dedicated 3.3 V regulator instead of A’s p36, with common ground. Never join regulator outputs. See [card supply demand](https://learn.adafruit.com/adafruit-micro-sd-breakout-board-card-tutorial/look-out) and [SD pull-ups](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/sd_pullup_requirements.html).
 

@@ -95,10 +95,10 @@ Step,Section,From,To,Part or instruction
 094,Amplifiers,Amp C −,Speaker C −,Existing pair. Never ground a speaker lead.
 095,Storage,A 3V3 (p36) tap,Reader 3V3,Orange. Reader 3V3 is the top pad below the white power inlet. Use A’s 3.3 V only. Check the far end and headroom for write peaks.
 096,Storage,Reader GND,A GND (p18),Black. Reader GND is the bottom pad above amp A. Check the return to A p18.
-097,Storage,A GP13 (p17),Reader CS,Second pad down. SPI1 manual chip select.
-098,Storage,A GP11 (p15),Reader MOSI,Third pad down. SPI1 TX to the reader.
-099,Storage,A GP10 (p14),Reader CLK,Fourth pad down. SPI1 clock.
-100,Storage,Reader MISO,A GP12 (p16),Fifth pad down. SPI1 RX from the reader.
+097,Storage,A GP13 (p17),Reader CS,White. Second pad down. SPI1 manual chip select.
+098,Storage,A GP11 (p15),Reader MOSI,Yellow. Third pad down. SPI1 TX to the reader.
+099,Storage,A GP10 (p14),Reader CLK,Orange. Fourth pad down. SPI1 clock. The other orange lead goes to 3V3 on the top pad.
+100,Storage,Reader MISO,A GP12 (p16),Blue. Fifth pad down. SPI1 RX from the reader.
 101,Display,B 3V3 (p36) tap,OLED VCC,Orange. Third pad down. Check B 3V3 and four isolated rows before power.
 102,Display,OLED GND,B GND (p18),Black. Bottom pad of the display header to B ground.
 103,Display,B GP28 (p34),OLED SDA,Blue. Top pad of the display. Local I2C0 SDA on B.
