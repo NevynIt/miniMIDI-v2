@@ -6,7 +6,7 @@ test "$(git -c safe.directory='*' -C "${PICO_SDK_PATH:?}" rev-parse HEAD)" = bdd
 stamp=$(sha256sum experiments/r01/{CMakeLists.txt,build.sh,duplex.pio,trial.cpp,wave.hpp} experiments/transport.pio src/yd_bench.hpp | sha256sum | cut -c1-12)
 export SOURCE_DATE_EPOCH=1797638400
 for board in pico pico2; do
-    dir=build/r01/$board
+    dir=build/r30/$board
     cmake -G Ninja -B "$dir" -S experiments/r01 -DCMAKE_BUILD_TYPE=Release -DPICO_BOARD="$board" -DR01_SOURCE="$stamp"
     cmake --build "$dir" -j8
     arm-none-eabi-size "$dir"/r01.elf

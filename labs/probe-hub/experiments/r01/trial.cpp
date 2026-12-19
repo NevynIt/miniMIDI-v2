@@ -1,5 +1,5 @@
-// R01 only. Minimal UART fixture. No PWM, card, USB, monitor route or replay
-// command.
+// Quiet-room follow-up. Minimal UART fixture. No PWM, card, USB, monitor route
+// or replay command.
 #include "duplex.pio.h"
 #include "hardware/clocks.h"
 #include "hardware/dma.h"
@@ -128,13 +128,24 @@ struct Service {
     return true;
   }
 };
-void run(char src, unsigned db) {
+// Silence-only statistics. No waveform leaves a board during meter tests.
+struct Window {
+  Level level;
+  int64_t sum = 0;
+};
+constexpr unsigned width = fs / 50;
+static_assert(total == width * 21);
+Window windows[total / width];
+
+void run(char src, unsigned db, bool shifted = false) {
   const bool solo = src == 'M', drive = src == role, mic = role != 'C',
              save = mic && (src == 'A' || src == 'C');
   erase();
+  for (auto &w : windows)
+    w = {};
   if (drive)
     for (unsigned i = 0; i < frames; i++)
-      tone[i] = uint32_t(sample(i, db)) << 8;
+      tone[i] = uint32_t(sample(i, db, shifted)) << 8;
   watchdog_update();
   prepare();
   Service host;
@@ -215,6 +226,11 @@ void run(char src, unsigned db) {
         fault = "peak";
         break;
       }
+      if (!db) {
+        auto &w = windows[f / width];
+        w.level.add(a);
+        w.sum += v;
+      }
       if (f < warm)
         continue;
       right += r != 0;
@@ -253,7 +269,17 @@ void run(char src, unsigned db) {
            fault ? fault : "ok", role, src, db, pos / 2, elapsed, maxgap,
            queued / 2, miss, clipped, right, nonzero, changes, pre.max,
            pre.energy, on.max, on.energy, after.max, after.energy);
-  send(msg);
+  uart_puts(uart0, msg);
+  if (!fault && mic && !db) {
+    uart_puts(uart0, " bins=");
+    for (auto &w : windows) {
+      watchdog_update();
+      snprintf(msg, sizeof msg, "%u,%llu,%lld/", w.level.max, w.level.energy,
+               w.sum);
+      uart_puts(uart0, msg);
+    }
+  }
+  send(shifted ? " hz=1200" : (db ? " hz=1000" : " hz=0"));
 }
 void fetch() {
   if (!available || time_us_32() - recorded > 8000000) {
@@ -283,7 +309,7 @@ void command(const char *s) {
     return send("REJECT");
   if (!strcmp(s, "who")) {
     char msg[96];
-    snprintf(msg, sizeof msg, "R01 idle %s %c %s %u", R01_SOURCE, role, uid,
+    snprintf(msg, sizeof msg, "R30 idle %s %c %s %u", R01_SOURCE, role, uid,
              clock_get_hz(clk_sys));
     return send(msg);
   }
@@ -294,12 +320,13 @@ void command(const char *s) {
   if (!strcmp(s, "zero"))
     return run('Z', 0);
   // Duplicate the fields to reject a corrupted UART command.
-  if (strlen(s) == 11 && !memcmp(s, "arm ", 4) &&
-      (s[4] == 'A' || s[4] == 'C') && s[7] == ' ' && !memcmp(s + 4, s + 8, 3) &&
-      s[5] >= '4' && s[5] <= '7' && s[6] >= '0' && s[6] <= '9') {
+  if (strlen(s) == 13 && !memcmp(s, "arm ", 4) &&
+      (s[4] == 'A' || s[4] == 'C') && (s[7] == 'N' || s[7] == 'S') &&
+      s[8] == ' ' && !memcmp(s + 4, s + 9, 4) && s[5] >= '4' && s[5] <= '7' &&
+      s[6] >= '0' && s[6] <= '9') {
     unsigned db = (s[5] - '0') * 10 + s[6] - '0';
     if (valid(db))
-      return run(s[4], db);
+      return run(s[4], db, s[7] == 'S');
   }
   send("REJECT");
 }

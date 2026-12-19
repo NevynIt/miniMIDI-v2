@@ -1,4 +1,4 @@
-"""One local, attended R01 step. No sweep, gain beyond ceiling or live monitor."""
+"""One local, attended R30 step. No sweep, gain beyond ceiling or live monitor."""
 
 from contextlib import ExitStack
 from pathlib import Path
@@ -16,7 +16,7 @@ from bench import PROBE, BOARDS, bridge
 from link import Control, lock, check, fields
 from run import identity, status
 
-PRIVATE = Path(".private/r01")
+PRIVATE = Path(".private/r30")
 N = 7680
 FS = 48000
 
@@ -136,7 +136,7 @@ def perform(mode, src, db, indices):
     cmd = (
         "meter"
         if mode.startswith("meter")
-        else ("zero" if not db else f"arm {src}{db} {src}{db}")
+        else ("zero" if not db else f"arm {mode} {mode}")
     )
     with lock(PROBE), Control(d, 2) as c, ExitStack() as stack:
         rig.pins(c)
@@ -164,6 +164,8 @@ def perform(mode, src, db, indices):
                 else:
                     check(parts[1] == "ok", "Board stopped")
                     a = fields(lines[i])
+                    expected = 0 if not db else (1200 if mode.endswith("S") else 1000)
+                    check(int(a["hz"]) == expected, "Wrong tone frequency")
                     check(
                         int(a["frames"]) == 20160
                         and not any(int(a[k]) for k in ("clip", "lost", "right")),
@@ -199,6 +201,30 @@ def level(v):
     return round(20 * math.log10(max(v, 1e-8) / 8388608), 2)
 
 
+def windows(a):
+    values = [
+        tuple(map(int, row.split(","))) for row in a["bins"].rstrip("/").split("/")
+    ]
+    check(len(values) == 21, "Missing meter windows")
+    for key, bins in (("floor", values[6:9]), ("signal", values[9:17])):
+        check(
+            (max(b[0] for b in bins), sum(b[1] for b in bins))
+            == tuple(map(int, a[key].split(","))),
+            "Meter mismatch",
+        )
+    stats = []
+    for peak, energy, total in values:
+        check(energy * 960 >= total**2 and 960 * peak**2 >= energy, "Invalid meter")
+        stats.append(
+            (
+                level(peak),
+                level(math.sqrt(energy / 960)),
+                level(math.sqrt(energy * 960 - total**2) / 960),
+            )
+        )
+    return stats
+
+
 def main(args):
     os.umask(0o077)
     signal.signal(signal.SIGTERM, stop)
@@ -215,22 +241,26 @@ def main(args):
         indices = [1, 2, 3]
     else:
         check(
-            re.fullmatch(r"[AC](40|44|48|52|56|60|64|68|72)", mode)
+            re.fullmatch(r"[AC](40|44|48|52|56|60|64|68|72)[NS]", mode)
             and args[1:] == ["--attended"],
             "Use one attended A or C step",
         )
         indices = [1, 2, 3]
-        src, db = mode[0], int(mode[1:])
+        src, db = mode[0], int(mode[1:3])
         PRIVATE.mkdir(mode=0o700, parents=True, exist_ok=True)
         check(
             not PRIVATE.is_symlink() and (PRIVATE.stat().st_mode & 0o077) == 0,
             "Expected private directory",
         )
-    print(time.asctime(time.gmtime()), "UTC", mode, "R01", rig.version())
+    print(time.asctime(time.gmtime()), "UTC", mode, "R30", rig.version())
     logs, pcm = perform(mode, src, db, indices)
     for i, a in logs.items():
         if i == 3:
             continue
+        if not db:
+            stats = windows(a)
+            for label, column in (("peak", 0), ("rms", 1), ("ac", 2)):
+                print(BOARDS[i][0], "20ms", label, *[r[column] for r in stats])
         for key, count in (("floor", 2880), ("signal", 7680), ("post", 2400)):
             peak, energy = map(int, a[key].split(","))
             print(

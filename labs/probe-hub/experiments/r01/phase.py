@@ -1,4 +1,4 @@
-"""Offline checks for four paths in the R01 session. Emit aggregate numbers only."""
+"""Offline checks for four paths in the R01 and R30 sessions. Emit aggregate numbers only."""
 
 import argparse
 from pathlib import Path
@@ -20,17 +20,18 @@ def spectrum(samples, size=None):
     ) * (2 / window.sum())
 
 
-def compare(drives, samples):
+def compare(drives, samples, hz=1000):
+    k = hz // 10
     # Same 100 ms as analyze.py, 10 Hz bins.
     z = spectrum(samples[:, 1440:-1440])
-    level = 20 * np.log10(np.maximum(np.abs(z[:, 100]), 1e-20))
+    level = 20 * np.log10(np.maximum(np.abs(z[:, k]), 1e-20))
     r = strength(z)
     return dict(
-        phase=np.angle(z[:, 100], deg=True),
+        phase=np.angle(z[:, k], deg=True),
         spread=np.std(level - drives),
         slope=np.polyfit(drives, level, 1)[0],
-        r=r[100],
-        control=np.max(r[np.r_[85:97, 104:116]]),
+        r=r[k],
+        control=np.max(r[np.r_[k - 15 : k - 3, k + 4 : k + 16]]),
     )
 
 
@@ -55,10 +56,44 @@ def read(path):
         return np.frombuffer(f.readframes(7680), "<i4") / 2**31
 
 
+def quiet(folder):
+    print("R30 UTC 2026-12-19. Pre-warning comparison at -72 to -56 dBFS.")
+    for src in "AC":
+        for tag, hz in (("N", 1000), ("S", 1200)):
+            for mic in "AB":
+                files = sorted(folder.glob(f"*-{src}??{tag}-{mic}.wav"))
+                if [p.stem[7:] for p in files] != [
+                    f"{src}{db}{tag}-{mic}"
+                    for db in range(72, 51 if tag == "N" else 55, -4)
+                ]:
+                    raise ValueError("Unexpected quiet trial sequence")
+                m = compare(
+                    np.arange(-72, -55, 4), np.stack([read(p) for p in files[:5]]), hz
+                )
+                print(
+                    src, "to", mic, hz, "Hz phases in degrees", *np.round(m["phase"], 1)
+                )
+                print(
+                    f"  concentration {m['r']:.5f} adjacent max {m['control']:.5f}"
+                    f" response slope {m['slope']:.3f} gain SD {m['spread']:.2f} dB"
+                )
+                if tag == "N":
+                    freq, span, change = warning(read(files[-1]), 2)
+                    print(
+                        f"  -52 dBFS. Near H2 peak {freq} Hz."
+                        f" Phase spans H1 {span[0]:.1f} H2 {span[1]:.1f} deg."
+                        f" Plateau H2 change {change:+.1f} dB"
+                    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("private", type=Path)
-    folder = parser.parse_args().private
+    parser.add_argument("--quiet", action="store_true", help="Review the R30 responses")
+    args = parser.parse_args()
+    folder = args.private
+    if args.quiet:
+        return quiet(folder)
     print("R01 UTC 2026-12-19. First A72 masked, using its repeat.")
     for src, stop, harmonic in (("A", 56, 2), ("C", 52, 4)):
         drives = np.arange(-72, -stop, 4)

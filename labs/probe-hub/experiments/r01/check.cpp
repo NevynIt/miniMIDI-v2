@@ -17,17 +17,21 @@ int main() {
     ++allowed;
     assert(db >= 40 && db <= 72 && db % 4 == 0);
     assert(!sample(0, db) && !sample(frames - 1, db) && !sample(frames, db));
-    int32_t highest = 0;
-    for (unsigned n = 0; n < frames; n++) {
-      auto a = std::abs(sample(n, db));
-      if (a > highest)
-        highest = a;
-      if (n >= fade && n < frames - fade - 24)
-        assert(sample(n, db) == -sample(n + 24, db));
-      assert(a <= 83887);
+    for (unsigned shifted = 0; shifted < 2; ++shifted) {
+      unsigned half = shifted ? 20 : 24;
+      assert(!sample(0, db, shifted) && !sample(frames - 1, db, shifted));
+      int32_t highest = 0;
+      for (unsigned n = 0; n < frames; n++) {
+        auto a = std::abs(sample(n, db, shifted));
+        if (a > highest)
+          highest = a;
+        if (n >= fade && n < frames - fade - 24)
+          assert(sample(n, db, shifted) == -sample(n + half, db, shifted));
+        assert(a <= 83887);
+      }
+      assert(highest == peak(db));
+      assert(std::abs(20 * std::log10(highest / 8388608.0) + db) < 0.01);
     }
-    assert(highest == peak(db));
-    assert(std::abs(20 * std::log10(highest / 8388608.0) + db) < 0.01);
   }
   assert(allowed == 9);
   // Interpret the instructions used here. Check Philips WS one clock ahead,
@@ -65,5 +69,6 @@ int main() {
     assert(bits == 32 * (slot + 1) && cycles == 128 * (slot + 1));
     assert(word == ((slot && slot <= 4) ? fifo[slot - 1] : 0));
   }
-  puts("Levels, fades, WS, slot length, stereo words and zero fallback OK");
+  puts("Both frequencies, levels, fades, WS, slot length, stereo words and "
+       "zero fallback OK");
 }

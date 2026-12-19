@@ -1,10 +1,11 @@
-"""Rebuild one row per mic per R01 burst from the numeric log, offline.
+"""Rebuild one row per mic per acoustic trial from the numeric log, offline.
 
 With --private also check the recordings on the bench. No output contains PCM.
 """
 
 import argparse
 import csv
+import math
 from pathlib import Path
 import re
 import sys
@@ -13,7 +14,7 @@ import wave
 
 def require(ok):
     if not ok:
-        raise ValueError("Invalid or incomplete R01 measurement")
+        raise ValueError("Invalid or incomplete measurement")
 
 
 def review(path, row, fields):
@@ -26,7 +27,10 @@ def review(path, row, fields):
     require(not np.any(data & 255))
     x = data >> 8
     require(fields["signal"] == f"{max(abs(x))},{x @ x}")
-    m = measure(x)
+    m = measure(x, int(row.get("hz", 1000)))
+    if "hz" in row:
+        for i, k in enumerate(("fixed2k", "fixed4k")):
+            require(abs(float(row[k]) - m["fixed"][i]) <= 0.0051)
     for k in ("peak", "rms", "apparent"):
         require(abs(float(row[k]) - m[k]) <= 0.0051)
     for i in range(5):
@@ -37,10 +41,13 @@ def review(path, row, fields):
 def rows(log, private=None):
     bursts = re.split(r"(?m)^(?=Sat Dec 19 )", log)
     for block in bursts:
-        step = re.match(r"Sat Dec 19 (\S+) 2026 UTC ([AC])(\d+) R01 (\w+)", block)
+        step = re.match(
+            r"Sat Dec 19 (\S+) 2026 UTC ([AC])(\d+)([NS]?) (R01|R30) (\w+)", block
+        )
         if not step:
             continue
-        start, speaker, db, build = step.groups()
+        start, speaker, db, tag, trial, build = step.groups()
+        require(bool(tag) == (trial == "R30"))
         require(block.strip().endswith("END idle"))
         boards = {}
         for role, line in re.findall(r"^END ok ([ABC]) (.+)$", block, re.M):
@@ -56,7 +63,12 @@ def rows(log, private=None):
             block,
         )
         require([r[0] for r in records] == ["A", "B"])
-        for mic, stamp, h, above, ratio in records:
+        fixed = re.findall(r"^fixed 2 and 4 kHz dBFS (\S+) (\S+)$", block, re.M)
+        if tag:
+            require(len(fixed) == 2)
+            hz = 1000 if tag == "N" else 1200
+            require(all(b["hz"] == str(hz) for b in boards.values()))
+        for idx, (mic, stamp, h, above, ratio) in enumerate(records):
             levels = dict(
                 (k, (r, p))
                 for k, r, p in re.findall(
@@ -85,17 +97,71 @@ def rows(log, private=None):
             row.update(
                 apparent=ratio, elapsed_us=a["elapsed"], gap_us=a["gap"], build=build
             )
+            if tag:
+                row.update(hz=hz, fixed2k=fixed[idx][0], fixed4k=fixed[idx][1])
             if private:
-                review(private / f"{stamp}-{speaker}{db}-{mic}.wav", row, a)
+                review(private / f"{stamp}-{speaker}{db}{tag}-{mic}.wav", row, a)
             yield row
+
+
+def silence(log):
+    """20 ms meter summaries. Use the same settled 180–420 ms interval on each run."""
+
+    def db(amplitude):
+        return round(20 * math.log10(max(amplitude, 1e-8) / 8388608), 2)
+
+    for block in re.split(r"(?m)^(?=Sat Dec 19 )", log):
+        step = re.match(r"Sat Dec 19 (\S+) 2026 UTC (meterA|meterB|zero) R30 ", block)
+        if not step:
+            continue
+        start, mode = step.groups()
+        require(block.strip().endswith("END idle"))
+        meters = re.findall(r"^END ok ([AB]) [MZ] 0 (.+)$", block, re.M)
+        require(
+            [mic for mic, _ in meters] == (["A", "B"] if mode == "zero" else [mode[-1]])
+        )
+        for mic, line in meters:
+            data = dict(field.split("=", 1) for field in line.split())
+            require(data["frames"] == "20160" and data["hz"] == "0")
+            require(not any(int(data[k]) for k in ("clip", "lost", "right")))
+            bins = [
+                tuple(map(int, b.split(",")))
+                for b in data["bins"].strip("/").split("/")
+            ]
+            require(len(bins) == 21)
+            for peak, energy, total in bins:
+                require(960 * peak**2 >= energy and 960 * energy >= total**2)
+            for name, part in (("floor", bins[6:9]), ("signal", bins[9:17])):
+                require(
+                    (max(b[0] for b in part), sum(b[1] for b in part))
+                    == tuple(map(int, data[name].split(",")))
+                )
+            _, e, t = bins[1]
+            settled = bins[9:]
+            yield dict(
+                utc=start,
+                mode=mode,
+                mic=mic,
+                peak_0_40=db(max(b[0] for b in bins[:2])),
+                dc_percent_20_40=round(100 * t**2 / (960 * e), 2) if e else 0,
+                peak_120_180=db(max(b[0] for b in bins[6:9])),
+                rms_160_180=db(math.sqrt(bins[8][1] / 960)),
+                raw_rms_180_420=db(math.sqrt(sum(b[1] for b in settled) / 11520)),
+                ac_rms_180_420=db(
+                    math.sqrt(sum(b[1] - b[2] ** 2 / 960 for b in settled) / 11520)
+                ),
+                rms_180_340=db(math.sqrt(sum(b[1] for b in bins[9:17]) / 7680)),
+            )
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("log", type=Path)
     parser.add_argument("--private", type=Path)
+    parser.add_argument("--silence", action="store_true")
     args = parser.parse_args()
-    measured = list(rows(args.log.read_text(), args.private))
+    log = args.log.read_text()
+    measured = list(silence(log) if args.silence else rows(log, args.private))
     require(measured)
     writer = csv.DictWriter(sys.stdout, measured[0].keys(), lineterminator="\n")
     writer.writeheader()

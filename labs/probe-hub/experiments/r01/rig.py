@@ -1,4 +1,4 @@
-"""Local-only R01 checks and SWD installation. Run from labs/probe-hub."""
+"""Local-only acoustic checks and SWD installation. Run from labs/probe-hub."""
 
 import datetime
 import hashlib
@@ -17,28 +17,33 @@ from link import Control, choose, discover, fields, lock, check
 from run import status, slow, identity, ask
 import target
 
-STOP = "/tmp/minimidi-r01-74bcbada63f7.stop"
+STOP = "/tmp/minimidi-r30-80f4c69a61bb.stop"
+PRIOR_STOP = "/tmp/minimidi-r01-74bcbada63f7.stop"
 ROUNDS = "/workspace/miniMIDI-v2/labs/orchestration/rounds/rounds.py"
 END = datetime.datetime(2026, 12, 20, tzinfo=ZoneInfo("Europe/Rome")).timestamp()
 SILENT = Path("artifacts/probe-hub-workbench.uf2")
-TRIAL = Path("build/r01/pico/r01.uf2")
+TRIAL = Path("build/r30/pico/r01.uf2")
 REGISTRY = target.STATE / (PROBE + ".slots.json")
 target.ocd_args = slow
 
 
 def closed():
-    return os.path.lexists(STOP) or not END - 86400 <= time.time() < END - 15
+    return (
+        os.path.lexists(STOP)
+        or os.path.lexists(PRIOR_STOP)
+        or not END - 86400 <= time.time() < END - 15
+    )
 
 
 def guard(restore=False):
     # A closed window permits only mute, restoring silence and verifying it.
     check(not closed() or restore, "STOP. Restore silence only.")
     check(
-        "Active R01 by probe-hub (74bcbada63f7)"
+        "Active R30 by probe-hub (80f4c69a61bb)"
         in subprocess.check_output(
             ["python3", ROUNDS, "status"], text=True
         ).splitlines(),
-        "Not the current R01 operator",
+        "Not the current R30 operator",
     )
     check(not closed() or restore, "STOP. Restore silence only.")
 
@@ -101,7 +106,7 @@ def payload(path):
         )
     else:
         check(
-            path == TRIAL and b"R01 idle " in data and version().encode() in data,
+            path == TRIAL and b"R30 idle " in data and version().encode() in data,
             "Wrong test fixture",
         )
     print(path, digest)
@@ -115,8 +120,8 @@ def version():
 def fixture(port, i):
     check(
         ask(port, "who", 1)
-        == f"R01 idle {version()} {BOARDS[i][0]} {BOARDS[i][2]} 120000000",
-        "Unexpected R01 state",
+        == f"R30 idle {version()} {BOARDS[i][0]} {BOARDS[i][2]} 120000000",
+        "Unexpected R30 state",
     )
 
 
@@ -195,11 +200,11 @@ def main(action, slots="123"):
             if action == "install":
                 verify(d, fd, i, SILENT)
             if action == "replace":
-                # Preserve the last installed image as build/r01/previous before rebuilding.
+                # Preserve the last installed image as build/r30/previous before rebuilding.
                 global TRIAL
                 current = TRIAL
                 try:
-                    TRIAL = Path("build/r01/previous/r01.uf2")
+                    TRIAL = Path("build/r30/previous/r01.uf2")
                     verify(d, fd, i, TRIAL)
                 finally:
                     TRIAL = current

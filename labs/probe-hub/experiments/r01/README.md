@@ -1,8 +1,10 @@
-# R01 · Two speakers, two microphones
+# R01 and R30 · Two speakers, two microphones
 
-See the [measured paths and handback](../../docs/results/r01/README.md).
-This was a one-off local fixture for the assigned 19 December 2026 session.
-Its host checks the original claim, dated window and stop file. The firmware
+See [R01 with room music](../../docs/results/r01/README.md) and
+[the R30 quiet-room follow-up](../../docs/results/r30/README.md). Both
+assignments used this local fixture on 19 December 2026. Revision
+`e6d8297` preserves the original implementation. The updated host checks
+the R30 claim, dated window and both stop files. The firmware
 has no wall clock. Leave the released workbench on the boards. No web route,
 card, sound library, USB audio or mic-to-amp path participates.
 
@@ -45,7 +47,7 @@ card, sound library, USB audio or mic-to-amp path participates.
 | --- | --- |
 | 0–5759 | Start I²S with zeros, allow 120 ms for startup |
 | 5760–8639 | 60 ms pre-level and changing input check |
-| 8640–16319 | 160 ms, 1 kHz, 20 ms smoothstep in and out |
+| 8640–16319 | 160 ms, 1 kHz or 1.2 kHz, 20 ms smoothstep in and out |
 | 16320–17759 | 30 ms decay with zero data |
 | 17760–20159 | 50 ms post-level, then release |
 
@@ -53,12 +55,12 @@ Only the two 7,680-sample test windows can leave the boards. All other
 intervals produce counters. An RX DMA ring and the test buffers live in
 internal SRAM. The host reads only after both clocks and playback stop,
 checks length, CRC, peak and energy, then stores local PCM32 WAVs with
-24 significant bits under the ignored, owner-only `.private/r01/`.
+24 significant bits under the ignored, owner-only `.private/r01/` or `.private/r30/`.
 A failed acquisition does not authorize another step.
 
-The assigned operator watched chat and the permanent stop file
-`/tmp/minimidi-r01-74bcbada63f7.stop`. SIGINT or SIGTERM to
-[capture.py](capture.py) sets that latch. Its local loop checks the latch,
+The assigned operator watched chat and both permanent stop files
+`/tmp/minimidi-r01-74bcbada63f7.stop` and `/tmp/minimidi-r30-80f4c69a61bb.stop`. SIGINT or SIGTERM to
+[capture.py](capture.py) sets the current latch. Its local loop checks the latch,
 expiry and board replies, sending `!` to all ports on release or failure.
 The boards check peer levels, unexpected UART bytes, 50 ms without a host
 pulse, 450 ms running time, missed input, empty TX FIFO and an input peak
@@ -68,6 +70,16 @@ runs at 150 ms. On release the TX queue drains at most five 32-bit slots
 zeros for 3 ms, then stops both clocks together and holds the outputs low.
 A stop permanently ends this claim's trials. Restoration and verification
 of silence remain available during handback.
+
+## Quiet-room changes
+
+The R30 build keeps the original build target name. Its UART identity is
+`R30 idle` and it accepts only a duplicated four-character selector for a
+tone. N selects 48 samples per period at 1 kHz. S selects 40 samples per
+period at 1.2 kHz. The host checks the reported frequency of each peer.
+A meter run returns 21 groups of peak, sum of squares and signed sum, each
+over 960 samples. This separates initial offset from steady room levels.
+The quiet report uses the same middle 100 ms and warning rule as R01.
 
 ## Reproduce the offline checks
 
@@ -80,18 +92,24 @@ export PICO_SDK_PATH=/opt/pico-sdk
 export PYTHONPATH=host:experiments
 bash experiments/r01/build.sh
 g++ -std=c++17 -Wall -Wextra -Werror -pedantic -fsanitize=undefined,address \
-    -no-pie -Ibuild/r01/pico experiments/r01/check.cpp -o build/r01/check
-build/r01/check
+    -no-pie -Ibuild/r30/pico experiments/r01/check.cpp -o build/r30/check
+build/r30/check
 python3 experiments/r01/test_host.py
 python3 experiments/r01/summary.py docs/results/r01/measurements.log | \
     diff -u docs/results/r01/levels.csv -
+python3 experiments/r01/summary.py docs/results/r30/measurements.log | \
+    diff -u docs/results/r30/levels.csv -
+python3 experiments/r01/summary.py docs/results/r30/measurements.log --silence | \
+    diff -u docs/results/r30/silence.csv -
 ```
 
 [check.cpp](check.cpp) interprets the assembled PIO instructions and checks
 WS timing, data, empty pulls, fade symmetry and all nine peak limits.
 The host tests use synthetic samples and fake UARTs. The CSV can be rebuilt
-without recordings. Only on the private bench, adding `--private .private/r01`
+without recordings. Only on the private bench, adding `--private .private/r01` or `--private .private/r30` to the corresponding levels command
 also checks every stored response against the board counters and spectrum.
 The companion [phase check](phase.py) runs offline on the same host with
 `python3 experiments/r01/phase.py .private/r01`. The [numerical results](../../docs/results/r01/phase.log)
 are available without the private files.
+Run `python3 experiments/r01/phase.py --quiet .private/r30` there to check
+the [quiet phase results](../../docs/results/r30/phase.log).
