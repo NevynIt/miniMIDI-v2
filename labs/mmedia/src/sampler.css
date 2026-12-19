@@ -1,0 +1,240 @@
+.samplePrepare {
+  margin: 12px 14px 0;
+  font-size: 13px;
+  border: 1px solid #cad7cc;
+  background: #f0f6ea;
+  color: #15554a;
+  border-radius: 20px;
+  padding: 7px 12px;
+}
+.sampleLab {
+  width: min(794px, 95vw);
+  max-height: 91dvh;
+  background: #fffcf4;
+  color: #142a32;
+  padding: clamp(14px, 3vw, 26px);
+  border: 0;
+  border-radius: 20px;
+  box-shadow: 0 24px 80px #102e3033;
+}
+.sampleLab::backdrop {
+  background: #10232b91;
+}
+.sampleLab header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 0 16px;
+  flex-wrap: nowrap;
+}
+.sampleLab h2 {
+  margin: 0;
+  line-height: 1.16;
+  font-size: clamp(22px, 4vw, 34px);
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+.sampleLab small {
+  font-weight: 750;
+  color: #237060;
+  letter-spacing: 0.11em;
+  font-size: 11px;
+}
+.sampleLab button,
+.sampleLab select {
+  min-height: 36px;
+  font-size: 14px;
+  padding: 7px 11px;
+  background: #fffef9;
+  color: #13453f;
+  border: 1px solid #aebfb4;
+  border-radius: 9px;
+  max-width: 100%;
+  font-weight: 650;
+}
+.sampleLab button:hover,
+.samplePrepare:hover {
+  background: #e2f995;
+}
+.sampleLab button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.sampleLab .sAccent {
+  background: #125948;
+  color: white;
+  border-color: #125948;
+}
+.sampleLab .sAccent:hover {
+  background: #217965;
+}
+.sampleLab .sStatus,
+#sWarnings {
+  color: #496160;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.sampleLab .sError {
+  color: #a6361e;
+}
+.sampleLab .sTools,
+.sampleLab .sMetrics,
+.sampleLab .sPiano {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sampleLab .sTools {
+  margin: 15px 0;
+  align-items: flex-end;
+}
+.sampleLab label {
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 0;
+}
+.sampleLab select,
+.sampleLab input[type="range"] {
+  display: block;
+  width: 100%;
+  accent-color: #196453;
+}
+.sampleLab input[type="checkbox"] {
+  accent-color: #196453;
+}
+.sampleLab label:has(#sPreset) {
+  flex: 1 1 200px;
+}
+.sampleLab .sScope {
+  background: #112e30;
+  color: #eef8e8;
+  margin: 17px 0 10px;
+  padding: 14px;
+  border-radius: 12px;
+}
+.sampleLab canvas {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+}
+.sampleLab .sMetrics {
+  font:
+    13px ui-monospace,
+    monospace;
+  justify-content: space-between;
+  gap: 5px;
+}
+.sampleLab #sMap {
+  color: #dcfc8b;
+}
+.sampleLab .sPiano {
+  flex-wrap: nowrap;
+  gap: 5px;
+}
+.sampleLab .sPiano button {
+  border: 0;
+  padding: 0;
+}
+.sampleLab #sDown,
+.sampleLab #sUp {
+  background: #255057;
+  color: white;
+  width: 30px;
+}
+#sNotes {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 2px;
+  flex: 1;
+  align-items: start;
+}
+#sNotes button {
+  font-size: 12px;
+  height: 53px;
+  touch-action: none;
+  user-select: none;
+  border-radius: 4px;
+  padding-top: 20px;
+}
+#sNotes button.black {
+  height: 39px;
+  background: #061818;
+  color: #f6fff1;
+  padding-top: 8px;
+}
+#sNotes button.held {
+  background: #d7fb73;
+  color: #1c302c;
+}
+@media (max-width: 550px) {
+  .sampleLab .sMetrics {
+    font-size: 11px;
+  }
+  .sampleLab .sScope {
+    padding: 10px;
+  }
+  .sampleLab #sNotes {
+    gap: 1px;
+  }
+  .sampleLab #sDown,
+  .sampleLab #sUp {
+    width: 20px;
+  }
+  .sampleLab #sNotes button {
+    font-size: 10px;
+  }
+}
+
+.sampleLab .sRange summary {
+  cursor: pointer;
+  color: #196451;
+  font-weight: 650;
+}
+.sampleLab .sRange label {
+  display: inline-flex;
+  gap: 0.3em;
+  margin-right: 0.6em;
+}
+.sampleLab .sRange input {
+  width: 4.7em;
+  padding: 0.35rem;
+  border: 1px solid #9bb9af;
+  border-radius: 0.4em;
+  font: inherit;
+}
+.sampleLab #sBudget {
+  font-size: 0.82rem;
+  margin: 0.5rem 0 0;
+  color: #276455;
+}
+
+.sampleLab .sPolicy {
+  margin-top: 0.65rem;
+  font-size: 0.84rem;
+}
+.sampleLab .sPolicy label {
+  margin-top: 0.45rem;
+  align-items: center;
+}
+.sampleLab #sWarnings:empty {
+  display: none;
+}
+@media (min-width: 760px) and (max-height: 800px) {
+  .sampleLab {
+    padding-block: 16px;
+    max-height: 95dvh;
+  }
+  .sampleLab header {
+    padding-bottom: 8px;
+  }
+  .sampleLab .sTools {
+    margin-block: 10px;
+  }
+  .sampleLab .sScope {
+    margin-top: 11px;
+  }
+  .sampleLab canvas {
+    margin-block: 8px;
+  }
+}

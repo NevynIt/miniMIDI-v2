@@ -12,7 +12,19 @@ Press **Play demo** to hear Glass Bells. Try the **Soft** preset, tap the piano 
 4. Play A W S E D F T G Y H U J K, tap the keyboard or choose **Connect MIDI**. Space stops the phrase. Left and right step across preset and instrument boundaries. Page Up and Page Down change pages. 1–9 and 0 choose one of ten results. Enter selects the first visible result in a patch search. Only the autoplay preference persists.
 5. [Compare SoundFonts](https://nevynit.github.io/miniMIDI-v2/mmedia/#compare) with a built-in study or a local MIDI file. Changing a bank resumes at the same position. Start with small GM banks. Single-instrument banks may lack requested programs and two large banks can exhaust tab memory. The SpessaSynth link opens a separate site with its own file selection.
 
-The Decent Sampler preview handles mapped WAV and uncompressed AIFF samples, with AIFF previews limited to ten seconds. It omits effects, loops and scripted layers. DSP-VM instruments, effects, miniMIDI Sequencer projects and writing to cards are [future work](BRIEF.md).
+The Decent Sampler preview handles mapped WAV and uncompressed AIFF samples, with AIFF previews limited to ten seconds. It omits effects, loops and scripted layers. The sampler below has a separate playback engine. Sequencer projects and writing to cards remain [future work](BRIEF.md).
+
+## Make a playable miniMIDI set
+
+**Play demo → close the player → Prepare for miniMIDI → Prepare.** Try a phrase, then play the keys yourself. Change **Velocity**, switch on **Ember FX** or connect the first available MIDI input. The lime mark follows the most recently selected layer. Under **Voice limits**, try six layers and an 800 kB/s source budget. The browser runs the sampler's voice allocation and the actual DSP-VM effect. Its file reads and audio scheduling have different timing from a board.
+
+1. Choose a preset on an instrument card. Preparation checks the whole source locally and builds a directory of playable byte ranges. To trim a very large preset, choose an optional **Key range** before preparation. All keys are available by default.
+2. **Save index** downloads one small `.mmi` file. Or **Add to set**, close this instrument, add a second and **Save set**. Program Change 0, 1, … selects them in that order. The size indicator checks A's 16 KiB, 64-file index limits. A also needs a compatible card layout and enough streaming capacity.
+3. Reopen the same folder and use **Open index** on an instrument card. Keep the relative layout intact. A move of the folder is fine. A changed file needs a fresh index. The index contains paths and checksums, so treat it as private. Store it separately from the originals.
+
+Use uncompressed PCM16 SoundFonts or loose Decent Sampler XML with PCM16/24 WAVs. The sampler resolves velocity layers, alternate takes, loops and release samples. Check warnings for skipped regions, unsupported modulation, scripts, missing assets and effects. SF3, compressed libraries, AIFF playback and custom interfaces are outside this renderer. A saved index contains no PCM. The browser downloads it locally. Loading it into a physical board still uses the DSP-VM R12 RAM fixture.
+
+The source is in `src/indexer.js` and `src/sampler.js`. To regenerate the bundled WASM, run `bash sampler/build.sh /absolute/path/to/labs/mmedia` from the DSP-VM lab with R12 checked out. Only the compiled sampler goes into `src/sampler-wasm.js`. See that branch's `labs/dsp-vm/sampler/README.md` for the format, tests and board procedure.
 
 ## Run and verify
 
