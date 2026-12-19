@@ -1,0 +1,13 @@
+{
+  "model": "APC Key 25 mk2",
+  "direction": "host to controller",
+  "portId": 1,
+  "steps": [
+    { "atMs": 0, "messages": [[150,0,0],[150,7,0],[150,32,0],[150,39,0]], "lit": null },
+    { "atMs": 2000, "messages": [[150,0,21]], "lit": 0, "position": "bottom left", "color": "#00FF00" },
+    { "atMs": 4000, "messages": [[150,0,0],[150,7,5]], "lit": 7, "position": "bottom right", "color": "#FF0000" },
+    { "atMs": 6000, "messages": [[150,7,0],[150,32,45]], "lit": 32, "position": "top left", "color": "#0000FF" },
+    { "atMs": 8000, "messages": [[150,32,0],[150,39,9]], "lit": 39, "position": "top right", "color": "#FF5400" },
+    { "atMs": 10000, "messages": [[150,39,0]], "lit": null }
+  ]
+}
