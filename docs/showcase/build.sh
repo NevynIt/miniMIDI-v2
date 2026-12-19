@@ -22,6 +22,7 @@ done
 # Ship browser-only outputs. Keep device tools, fixture logs and recordings out.
 (cd labs/audio-buffers && bash build-web.sh)
 cp -R labs/audio-buffers/build/site "$out/audio-buffers"
+sed -i 's|https://ai.dweomyr.it/minimidi|https://nevynit.github.io/miniMIDI-v2/|g' "$out/audio-buffers/app.js"
 (cd labs/apc-emulator && make web/surfaces/stock.js)
 (cd labs/virtual-rig && make assets)
 for lab in apc-emulator virtual-rig; do

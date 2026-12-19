@@ -32,6 +32,7 @@ Choose the image for your board. Hold BOOTSEL while connecting the board by USB,
 | [DSP-VM · Harmony](dsp-vm/README.md#put-harmony-on-a-board) | [Pico UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/dsp-vm/artifacts/dsp-vm-pico-rp2040.uf2) | [Pico 2 UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/dsp-vm/artifacts/dsp-vm-pico2-rp2350.uf2) | Play C4 and monitor the chord over USB audio and MIDI. |
 | [Patchbay · Night Ferry](patchbay/README.md#night-ferry-on-a-board) | [Pico UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/patchbay/artifacts/patchbay-pico-rp2040.uf2) | [Pico 2 UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/patchbay/artifacts/patchbay-pico2-rp2350.uf2) | Monitor the stereo USB song. Open `START.HTM` on FERRY to rewire it live. |
 | [Sequencer · Night Train](sequencer/README.md) | [Pico UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/sequencer/artifacts/sequencer-pico-rp2040.uf2) | [Pico 2 UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/sequencer/artifacts/sequencer-pico2-rp2350.uf2) | Monitor the Night Train arrangement over USB. |
+| [Audio Buffers · Switchback](audio-buffers/README.md) | [Pico UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/audio-buffers/artifacts/switchback-pico.uf2) | [Pico 2 UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/audio-buffers/artifacts/switchback-pico2.uf2) | [Compare the dry sound and echo](https://nevynit.github.io/miniMIDI-v2/audio-buffers/). Both stock boards still need a USB listening check. |
 | [USB · Duet](usb-descriptors/DUET.md) | [Pico UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/usb-descriptors/artifacts/miniMIDI-duet.uf2) | Unavailable | Open `START.HTM` on the DUET drive. |
 | [USB · Six-port instrument](usb-descriptors/README.md#flash-and-play-offline) | [Pico UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/usb-descriptors/artifacts/miniMIDI-play.uf2) | Unavailable | Open `START.HTM` on the MINIMIDI drive. |
 
@@ -39,7 +40,7 @@ Choose the image for your board. Hold BOOTSEL while connecting the board by USB,
 
 **[Probe Hub serial simulator](probe-hub/README.md)** · [Pico UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/probe-hub/artifacts/probe-hub-pico.uf2) · [Pico 2 UF2](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/probe-hub/artifacts/probe-hub-pico2.uf2). Use the separate Zero firmware for the physical probe.
 
-**Active labs without a published UF2** · Stack Boot, Audio Buffers, Object Store and Lua Runtime.
+**No published UF2 yet** · Stack Boot, Object Store and Lua Runtime. The [APC Emulator](apc-emulator/README.md), [Virtual Rig](virtual-rig/README.md) and [mMedia](mmedia/README.md) run in the browser.
 
 ## Experiments
 
@@ -49,10 +50,10 @@ The [active registry](environment/labs.json) drives provisioning. Each workbench
 | --- | ---: | --- |
 | [dsp-vm](dsp-vm/BRIEF.md) | 8101 | Instruments, audio effects, MIDI processing and mixed programs |
 | [stack-boot](stack-boot/BRIEF.md) | 8102 | Safe startup, discovery, identity, allocation, commissioning, recovery and firmware updates |
-| [apc-emulator](apc-emulator/BRIEF.md) | 8103 | Embeddable APC Key 25 controller with independent MIDI output and LED feedback (planned) |
+| [apc-emulator](apc-emulator/BRIEF.md) | 8103 | [APC Key 25 controller](https://nevynit.github.io/miniMIDI-v2/apc-emulator/) and [switchable surfaces](https://nevynit.github.io/miniMIDI-v2/apc-emulator/surfaces.html) for routing, sequencing and mixing |
 | [audio-buffers](audio-buffers/BRIEF.md) | 8104 | Audio buffering, physical TDM and inter-board messaging |
 | [object-store](object-store/BRIEF.md) | 8105 | Objects, flash, SD, VFS and read-only USB snapshots |
-| [virtual-rig](virtual-rig/BRIEF.md) | 8106 | Named MIDI ports, discovery and patching across browser tabs (planned) |
+| [virtual-rig](virtual-rig/BRIEF.md) | 8106 | [Connect instruments, mixer and sequencer](https://nevynit.github.io/miniMIDI-v2/virtual-rig/) across browser tabs |
 | [mMedia](mmedia/README.md) | 8107 | [Try the sample browser](https://nevynit.github.io/miniMIDI-v2/mmedia/), play local SoundFonts and Decent Sampler presets, and compare banks |
 | [lua-runtime](lua-runtime/BRIEF.md) | 8108 | Scripted control, bindings and binary packing |
 | [patchbay](patchbay/BRIEF.md) | 8109 | MIDI and audio connections, effect chains and Returns |

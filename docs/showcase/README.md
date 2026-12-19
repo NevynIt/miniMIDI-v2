@@ -10,6 +10,8 @@ The top-left miniMIDI link returns to this gallery. `navigation.py` adapts the h
 
 The [mMedia sample browser](../../labs/mmedia/README.md) runs at `mmedia/`. When its sources change, [refresh and test the Vite snapshot](../../labs/mmedia/README.md#run-and-verify) before syncing. The gallery copies its HTML, scripts, stylesheet, cover sheets and notices without needing an npm registry. Demo instruments are generated in the browser. Keep personal samples and card files out of the release.
 
+The build also compiles Switchback, APC Surfaces and Virtual Rig from the same source revision as Sequencer. It bundles [Jump to Nine](../../labs/sequencer/fixtures/r03/README.md) with its tested WebAssembly engine. Only the browser files and notices ship. The bench services, measurement logs and private recordings stay outside the gallery.
+
 ## Build and preview
 
 Run from the repository root on the host with Bash and the Labs Docker image installed. The build uses a clean Git archive, a disposable container with networking disabled and a fresh checkout for the generated files. It leaves the running labs alone.
