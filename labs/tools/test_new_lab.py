@@ -41,6 +41,8 @@ class InitializerTests(unittest.TestCase):
             result = run('fresh-lab', '--apply')
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertTrue((root / 'fresh-lab/BRIEF.md').is_file())
+            self.assertIn('return-to-the-labs-index', (root / 'fresh-lab/AGENTS.md').read_text())
+            self.assertIn('href="/minimidi"', (root / 'fresh-lab/web/index.html').read_text())
 
 if __name__ == '__main__':
     unittest.main()

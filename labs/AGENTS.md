@@ -35,6 +35,10 @@ Run the workbench on `0.0.0.0` inside the Labs container using your lab's port i
 
 Serve only the workbench and its intended endpoints. Use relative asset and API URLs so it works under `/minimidi/<lab>/`. Check the page and a real asset through the container's network address. Leave host port mappings and Cloudflare Access in place. See [host checks](environment/README.md#workbench-access).
 
+### Return to the Labs index
+
+Make the **top-left miniMIDI symbol and wordmark** one keyboard-accessible link to the Labs index on every hosted workbench, demo and subpage. Use a real anchor with an accessible name. The authenticated index is `/minimidi`. The [public gallery build](../docs/showcase/README.md) uses relative links to its own root, including from nested pages. Keep in-app navigation separate. Check that clicking the symbol or pressing Enter on the link returns to the correct index even when the visitor opened a demo directly.
+
 ### Two ready-to-flash demos
 
 Build and commit two separate UF2 files in your lab's `artifacts/` directory. Include the demo source and reproducible build commands. Refresh both binaries when the demo changes.

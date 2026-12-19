@@ -3,9 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>miniMIDI Labs · Play in your browser</title>
-<meta name="description" content="Play six sets, change a chord, program a beat or rewire a band. Try miniMIDI’s C++ instruments in WebAssembly, then take them to a Pico.">
+<title data-it="miniMIDI Labs · Suona nel browser">miniMIDI Labs · Play in your browser</title>
+<meta name="description" content="Play six sets, change a chord, program a beat or rewire a band. Try miniMIDI’s C++ instruments in WebAssembly, then take them to a Pico." data-it="Suona sei brani, cambia un accordo, programma un ritmo o modifica i collegamenti della band. Prova gli strumenti di miniMIDI nel browser e poi su Pico.">
 <link rel="icon" href="data:,">
+<script>
+// A shared link takes precedence over a previous choice and the browser locale.
+const requested = new URLSearchParams(location.search).get('lang');
+const preference = 'miniMIDI.gallery.language';
+let language = navigator.language.split('-')[0] === 'it' ? 'it' : 'en';
+if (requested === 'it' || requested === 'en') {
+  language = requested;
+  try { localStorage.setItem(preference, language); } catch {}
+} else {
+  try { language = localStorage.getItem(preference) || language; } catch {}
+}
+document.documentElement.lang = language === 'it' ? 'it' : 'en';
+</script>
 <style>
 @font-face{font-family:Space;src:url(Space.woff2) format("woff2");font-display:swap}
 *{box-sizing:border-box}
@@ -13,6 +26,11 @@ body{margin:auto;max-width:1180px;padding:0 clamp(16px,4vw,48px);background:#0b2
 header,footer,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 header,footer{padding:21px 0;font-size:14px}
 header{border-bottom:1px solid #345152}
+.home{text-decoration:none}
+.languages{display:flex;padding:3px;border:1px solid #577270;border-radius:10px;gap:2px}
+.languages a{padding:7px 11px;text-decoration:none;border-radius:7px;font-weight:600}
+.languages [aria-current]{background:#cafa7b;color:#11292a}
+html[lang=en] [data-copy=it],html[lang=it] [data-copy=en]{display:none}
 header strong,h1,h2,h3,.launch{font-family:Space,system-ui,sans-serif;font-weight:700;line-height:1.07;letter-spacing:-.05em}
 header strong{display:flex;gap:9px;align-items:center;font-size:23px}
 svg{color:#cafa7b}
@@ -50,57 +68,100 @@ footer{border-top:1px solid #345152}
  section{margin:30px 0}
  .row{grid-template-columns:1fr;gap:4px}
 }
-@media(max-width:540px){.card{display:block}.card img{height:auto}header strong{font-size:20px}}
+@media(max-width:600px){
+ header nav{order:3;flex:1 0 100%;justify-content:flex-start;gap:22px}
+ header strong{font-size:20px}
+ .languages a{padding:7px}
+}
+@media(max-width:540px){.card{display:block}.card img{height:auto}}
 </style>
 </head>
 <body>
 <header>
- <strong><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg>miniMIDI Labs</strong>
- <nav><a href="#workbenches">Workbenches</a><a href="https://github.com/NevynIt/miniMIDI-v2">GitHub ↗</a></nav>
+ <a class="home" href="./"><strong><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg>miniMIDI Labs</strong></a>
+ <nav><a href="#workbenches" data-it="Laboratori">Workbenches</a><a href="https://github.com/NevynIt/miniMIDI-v2">GitHub ↗</a></nav>
+ <div class="languages" role="group" aria-label="Language" data-it-label="Lingua">
+  <a lang="en" hreflang="en" href="?lang=en">English</a>
+  <a lang="it" hreflang="it" href="?lang=it">Italiano</a>
+ </div>
 </header>
 <main>
 <section>
  <div class="line">
-  <div><h1>Six sets. One Pico.</h1>
-   <p>Open Studio and press <b>Simulate Pico</b>. Play the band in your browser.<br>No board or install needed. Start with the volume low.</p>
+  <div><h1 data-it="Sei brani. Un solo Pico.">Six sets. One Pico.</h1>
+   <p data-copy="en">Open Studio and press <b>Simulate Pico</b>. Play the band in your browser.<br>No board or install needed. Start with the volume low.</p>
+   <p data-copy="it">Apri Studio e premi <b lang="en">Simulate Pico</b> per suonare con la band.<br>Basta il browser, anche senza scheda. Inizia con il volume basso.</p>
   </div>
-  <a class="launch" href="studio/">▶ &nbsp;Open Studio</a>
+  <a class="launch" href="studio/">▶ &nbsp;<span data-it="Apri Studio">Open Studio</span></a>
  </div>
- <a class="covers" href="studio/" aria-label="Open Studio for First Light, Glass Tide, Night Train, Night Ferry, Tide and Afterglow">
-  <span><img src="sets.png" alt=""></span><span><img src="sets.png" alt=""></span>
+ <a class="covers" href="studio/" aria-label="Open Studio for First Light, Glass Tide, Night Train, Night Ferry, Tide and Afterglow" data-it-label="Apri Studio per suonare First Light, Glass Tide, Night Train, Night Ferry, Tide e Afterglow">
+  <span><img src="sets.png" data-it-src="sets-it.png" alt=""></span><span><img src="sets.png" data-it-src="sets-it.png" alt=""></span>
  </a>
 </section>
 <section>
- <h2>Take over a part</h2>
+ <h2 data-it="Ora suona tu">Take over a part</h2>
  <div class="grid">
   <a class="card" href="dsp-vm/tide.html" style="--ink:#a9d8fa">
-   <img src="glass-tide.jpg" alt="FM controls and piano keys">
-   <div><small>01 &nbsp; / &nbsp; DSP-VM</small><h3>Glass Tide ↗</h3><p>Press <b>Play here</b>. Hold A and switch from major to minor. Listen for the one note that moves.</p></div>
+   <img src="glass-tide.jpg" alt="FM controls and piano keys" data-it-alt="Controlli del sintetizzatore FM e tastiera">
+   <div><small>01 &nbsp; / &nbsp; DSP-VM</small><h3>Glass Tide ↗</h3>
+    <p data-copy="en">Press <b>Play here</b>. Hold A and switch from major to minor. Listen for the one note that moves.</p>
+    <p data-copy="it">Premi <b lang="en">Play here</b>. Tieni premuto il tasto A e passa da <b lang="en">Major</b> a <b lang="en">Minor</b>. Senti quale nota cambia?</p>
+   </div>
   </a>
   <a class="card" href="sequencer/night-train.html" style="--ink:#ffc19d">
-   <img src="night-train.jpg" alt="Eight tracks on a step grid">
-   <div><small>02 &nbsp; / &nbsp; SEQUENCER</small><h3>Night Train ↗</h3><p>Press <b>Start show</b>. Hear the band join at bar three. Tap a step to change the beat as it plays.</p></div>
+   <img src="night-train.jpg" alt="Eight tracks on a step grid" data-it-alt="Otto tracce sulla griglia del sequencer">
+   <div><small>02 &nbsp; / &nbsp; SEQUENCER</small><h3>Night Train ↗</h3>
+    <p data-copy="en">Press <b>Start show</b>. Hear the band join at bar three. Tap a step to change the beat as it plays.</p>
+    <p data-copy="it">Premi <b lang="en">Start show</b>. Alla terza battuta entra il resto della band. Tocca una casella per cambiare il ritmo mentre suoni.</p>
+   </div>
   </a>
   <a class="card" href="patchbay/artifacts/Night-Ferry.html" style="--ink:#c9c1fa">
-   <img src="night-ferry.jpg" alt="MIDI and audio routing matrices">
-   <div><small>03 &nbsp; / &nbsp; PATCHBAY</small><h3>Night Ferry ↗</h3><p>Press <b>Start audio</b>. In Fog bank, tap Bells → Left to bring the bells out of the echo.</p></div>
+   <img src="night-ferry.jpg" alt="MIDI and audio routing matrices" data-it-alt="Matrici dei collegamenti MIDI e audio">
+   <div><small>03 &nbsp; / &nbsp; PATCHBAY</small><h3>Night Ferry ↗</h3>
+    <p data-copy="en">Press <b>Start audio</b>. In Fog bank, tap Bells → Left to bring the bells out of the echo.</p>
+    <p data-copy="it">Premi <b lang="en">Start audio</b>. Nella scena <b lang="en">Fog bank</b> tocca <b lang="en">Bells → Left</b> per sentire le campane insieme alla loro eco.</p>
+   </div>
   </a>
  </div>
 </section>
 <section id="workbenches">
- <h2>Inside the instruments</h2>
- <div class="row"><a href="dsp-vm/">DSP patch bench</a><p>Step through a patch, try <a href="dsp-vm/studio.html?patch=harmony">Harmony</a> or explore the <a href="dsp-vm/guide.html">interactive opcode guide</a>.</p></div>
- <div class="row"><a href="sequencer/">Sequencer</a><p>Play After Hours, record a phrase and edit individual hits.</p></div>
- <div class="row"><a href="patchbay/">Patchbay</a><p>In Midnight Glass, play one note, hear a chord and choose which to record.</p></div>
- <div class="row"><a href="lua-runtime/">Lua studio</a><p>Choose Trace → Play Atlas. The pattern keeps playing after Lua closes.</p></div>
- <div class="row"><a href="studio/apc.html">APC Key 25 simulator</a><p>Tap the virtual pads to route keys to different instruments.</p></div>
- <div class="row"><a href="probe-hub/">Probe Hub simulator</a><p>Select a target and start debugging. Try switching while the first board is busy.</p></div>
- <div class="row"><a href="studio/Studio.html">Pico recordings</a><p>Hear six sets with CPU measurements or explore the <a href="studio/First-Light.html">First Light recording</a>.</p></div>
- <div class="row"><a href="atlas.html#apc-base">Firmware atlas</a><p>Follow a note through the proposed modules or trace the <a href="probe-hub/wiring.html">three-board bench wiring</a>.</p></div>
+ <h2 data-it="Dentro gli strumenti">Inside the instruments</h2>
+ <div class="row"><a href="dsp-vm/" data-it="Laboratorio DSP">DSP patch bench</a>
+  <p data-copy="en">Step through a patch, try <a href="dsp-vm/studio.html?patch=harmony">Harmony</a> or explore the <a href="dsp-vm/guide.html">interactive opcode guide</a>.</p>
+  <p data-copy="it">Esegui una patch passo per passo, prova <a href="dsp-vm/studio.html?patch=harmony">Harmony</a> o esplora la <a href="dsp-vm/guide.html">guida interattiva alle istruzioni</a>.</p>
+ </div>
+ <div class="row"><a href="sequencer/">Sequencer</a><p data-it="Avvia After Hours, registra una frase e modifica i singoli colpi.">Play After Hours, record a phrase and edit individual hits.</p></div>
+ <div class="row"><a href="patchbay/">Patchbay</a><p data-it="In Midnight Glass premi un tasto e ascolta l’accordo. Scegli se registrare la singola nota o l’intero accordo.">In Midnight Glass, play one note, hear a chord and choose which to record.</p></div>
+ <div class="row"><a href="lua-runtime/" data-it="Studio Lua">Lua studio</a><p data-it="Scegli Trace → Play Atlas. La sequenza continua a suonare anche dopo la chiusura di Lua.">Choose Trace → Play Atlas. The pattern keeps playing after Lua closes.</p></div>
+ <div class="row"><a href="studio/apc.html" data-it="Simulatore APC Key 25">APC Key 25 simulator</a><p data-it="Tocca i pad virtuali per collegare la tastiera a strumenti diversi.">Tap the virtual pads to route keys to different instruments.</p></div>
+ <div class="row"><a href="probe-hub/" data-it="Simulatore Probe Hub">Probe Hub simulator</a><p data-it="Seleziona una scheda e premi Start debug. Prova a passare a un’altra scheda mentre la prima è occupata.">Select a target and start debugging. Try switching while the first board is busy.</p></div>
+ <div class="row"><a href="studio/Studio.html" data-it="Registrazioni dal Pico">Pico recordings</a>
+  <p data-copy="en">Hear six sets with CPU measurements or explore the <a href="studio/First-Light.html">First Light recording</a>.</p>
+  <p data-copy="it">Ascolta i sei brani e osserva il carico della CPU oppure esplora la <a href="studio/First-Light.html">registrazione di First Light</a>.</p>
+ </div>
+ <div class="row"><a href="atlas.html#apc-base" data-it="Atlante del firmware">Firmware atlas</a>
+  <p data-copy="en">Follow a note through the proposed modules or trace the <a href="probe-hub/wiring.html">three-board bench wiring</a>.</p>
+  <p data-copy="it">Segui il percorso di una nota tra i moduli in progetto o esplora i <a href="probe-hub/wiring.html">collegamenti fra le tre schede sul banco di prova</a>.</p>
+ </div>
 </section>
 </main>
-<footer><span>Built from the <a href="https://github.com/NevynIt/miniMIDI-v2/tree/main/labs">miniMIDI experiments</a></span>
-<nav><a href="https://github.com/NevynIt/miniMIDI-v2/blob/main/labs/README.md#uf2-downloads">Pico &amp; Pico 2 firmware</a>
-<a href="https://github.com/NevynIt/miniMIDI-v2/blob/main/docs/product-guide/miniMIDI-v2.md">Hardware guide</a></nav></footer>
+<footer>
+<span data-copy="en">Built from the <a href="https://github.com/NevynIt/miniMIDI-v2/tree/main/labs">miniMIDI experiments</a></span>
+<span data-copy="it">Dagli <a href="https://github.com/NevynIt/miniMIDI-v2/tree/main/labs">esperimenti di miniMIDI</a></span>
+<nav><a href="https://github.com/NevynIt/miniMIDI-v2/blob/main/labs/README.md#uf2-downloads" data-it="Firmware per Pico e Pico 2">Pico &amp; Pico 2 firmware</a>
+<a href="https://github.com/NevynIt/miniMIDI-v2/blob/main/docs/product-guide/miniMIDI-v2.md" data-it="Guida all’hardware">Hardware guide</a></nav></footer>
+<script>
+const lang = document.documentElement.lang;
+document.querySelector(`[hreflang="${lang}"]`).setAttribute('aria-current', 'true');
+if (lang === 'it') {
+  for (const el of document.querySelectorAll('[data-it]')) {
+    if (el.tagName === 'META') el.content = el.dataset.it;
+    else el.textContent = el.dataset.it;
+  }
+  for (const el of document.querySelectorAll('[data-it-alt]')) el.alt = el.dataset.itAlt;
+  for (const el of document.querySelectorAll('[data-it-src]')) el.src = el.dataset.itSrc;
+  for (const el of document.querySelectorAll('[data-it-label]')) el.setAttribute('aria-label', el.dataset.itLabel);
+}
+</script>
 </body>
 </html>

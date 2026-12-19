@@ -17,7 +17,6 @@ cp LICENSE "$out/"
 # Ship the public browser builds, including fonts, offline companions and notices.
 for lab in dsp-vm sequencer patchbay lua-runtime; do
     cp -R "labs/$lab/dist" "$out/$lab"
-    sed -i 's|href="/minimidi"|href="../"|g' "$out/$lab/"*.html
 done
 
 # Studio bundles its companion files as blob URLs. The USB profile server stays private.
@@ -37,5 +36,6 @@ repo=https://github.com/NevynIt/miniMIDI-v2/blob/main
 sed -e "s|href=\"firmware-research/|href=\"$repo/docs/firmware-research/|g" \
     -e "s|'\.\./firmware/|'$repo/firmware/|g" docs/firmware-atlas.html > "$out/atlas.html"
 
-cp docs/showcase/index.html docs/showcase/sets.png docs/showcase/*.jpg "$out/"
+cp docs/showcase/index.html docs/showcase/sets{,-it}.png docs/showcase/*.jpg "$out/"
 cp labs/sequencer/web/fonts/{Space.woff2,Space-LICENSE.txt} "$out/"
+python3 docs/showcase/navigation.py "$out"

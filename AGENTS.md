@@ -2,6 +2,8 @@
 
 On a `labs/<name>` branch, the experiment lives in `labs/<name>/`. Start with [lab guidance](labs/AGENTS.md), that folder’s `BRIEF.md` and the [lab index](labs/README.md#experiments).
 
+On every hosted lab page, link the top-left miniMIDI symbol and wordmark [back to the Labs index](labs/AGENTS.md#return-to-the-labs-index).
+
 Before hardware work read the [shared bench handback and wiring](labs/environment/BENCH.md). For the OLED, RGB strip and APC Key 25 pads, use the [read-only webcam procedure](labs/environment/WEBCAM.md#verify-a-visible-output).
 
 | Work | Start here |

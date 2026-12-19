@@ -2,6 +2,10 @@
 
 [The public gallery](https://nevynit.github.io/miniMIDI-v2/) serves the root of the [gh-pages branch](https://github.com/NevynIt/miniMIDI-v2/tree/gh-pages). GitHub Pages deploys each push there. The sources and screenshots live on `main`. Refresh the gallery when a sync changes the browser builds, published artifacts or these pages.
 
+Share [Italiano](https://nevynit.github.io/miniMIDI-v2/?lang=it) or [English](https://nevynit.github.io/miniMIDI-v2/?lang=en) directly. The gallery remembers the selection in this browser. On a first visit it follows the browser language, with English as the fallback. Italian instructions use the English control names found in the instruments.
+
+The top-left miniMIDI link returns to this gallery. `navigation.py` adapts the headers in the published files. The authenticated labs have their own [index links](../../labs/AGENTS.md#return-to-the-labs-index).
+
 ## Build and preview
 
 Run from the repository root on the host with Bash and the Labs Docker image installed. The build uses a clean Git archive, a disposable container with networking disabled and a fresh checkout for the generated files. It leaves the running labs alone.
@@ -23,12 +27,12 @@ git -C "$site" add -A
 git -C "$site" diff --cached --stat
 ```
 
-Preview the generated files with `python3 -m http.server 8080 --bind 127.0.0.1 --directory "$site"`. Open [the local gallery](http://127.0.0.1:8080/). Stop the preview with Ctrl+C.
+Preview the generated files with `python3 -m http.server 8080 --bind 127.0.0.1 --directory "$site"`. Open [the local gallery](http://127.0.0.1:8080/). Run `python3 docs/showcase/check.py http://127.0.0.1:8080/` with Playwright and Chromium to test both languages and the logo links. Stop the preview with Ctrl+C.
 
 - Start **Simulate Pico**, **Play here**, **Start show** and **Start audio**. Check sound and controls in a desktop browser.
 - Open the workbenches. In Lua choose **Trace → Play Atlas**. In the probe simulator select a target and start debug. Check the browser console for missing files.
 - Keep relative URLs under `/miniMIDI-v2/`. Publish the simulator only. The physical workbench, camera, operator credentials, USB profile API and private proxy stay out of this build.
-- The cover strip is a screenshot of Studio’s `#covers` during simulation. The three previews show the running demos at 1220 × 760.
+- Capture Studio’s `#covers` during simulation at 1220 px wide. For `sets-it.png`, translate the six `.subtitle` captions in the browser before capture. The three previews show the running demos at 1220 × 760.
 
 ## Release
 
