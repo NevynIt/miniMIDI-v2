@@ -101,7 +101,11 @@ async function test() {
   put([176,51,127]);
   put([176,52,5]);
   put([176,53,127]);
+  const mainLevel=read().strips[7].level;
   put([176,55,2]);
+  eq(read().strips[7].level,mainLevel+2);
+  put([176,55,126]);
+  put(on(98)); put([176,55,2]); put(off(98));
   const lane = read().tracks[7];
   eq([lane.steps[0].gate,lane.steps[0].chance,lane.swing,lane.transpose,read().bpm],[95,99,5,-1,114]);
   tap(91);
@@ -168,6 +172,26 @@ async function test() {
   tap(32);
   eq(read().bpm,130);
   eq(b.read().bpm,112);
+  // The mk2 sends larger relative increments on quicker turns. The same
+  // encoder always reaches Main across a scene or editor change.
+  const startLevel = b.read().strips[7].level;
+  for (const [scene, name] of [[82,"Patchbay"], [83,"Steps"], [83,"Lanes"],
+    [84,"Patterns"], [85,"Mixer"], [86,"Sends"]]) {
+    if (name === "Lanes") b.put(on(98));
+    b.tap(scene);
+    if (name === "Lanes") b.put(off(98));
+    const view = b.surface.view();
+    eq(view.titles[view.index], name);
+    const bpm = b.read().bpm;
+    b.put([176,55,3]);
+    eq(b.read().strips[7].level, startLevel + 3);
+    b.put([176,55,125]);
+    eq([b.read().bpm, b.read().strips[7].level], [bpm, startLevel]);
+    if (scene === 83) {
+      b.put(on(98)); b.put([176,55,2]); b.put(off(98));
+      eq([b.read().bpm, b.read().strips[7].level], [bpm + 2, startLevel]);
+    }
+  }
   key(on(60)); key([176,64,127]);
   c.dispose();
   eq(a.actions.slice(-2).map(m => m.bytes),[off(60), [176,64,0]]);

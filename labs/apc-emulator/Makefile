@@ -1,4 +1,4 @@
-.PHONY: serve standalone surfaces check check-surfaces check-all walkthrough
+.PHONY: serve standalone surfaces check check-surfaces check-traces check-all walkthrough
 
 EMXX ?= /opt/emsdk/upstream/emscripten/em++
 SESSION = surfaces/session.cpp
@@ -50,4 +50,11 @@ check-surfaces: surfaces build/surface-test build/score-cli
 	node tests/bridge.cjs "$(RIG_WEB)"
 	node tests/surface-browser.cjs
 
-check-all: check check-surfaces
+# These programs only run offline. No devices, operator permissions or recordings.
+check-traces: $(ENGINE)
+	node hardware/browser.cjs
+	node hardware/walk.cjs
+	node hardware/walk.cjs --clear
+	python3 hardware/check.py
+
+check-all: check check-surfaces check-traces

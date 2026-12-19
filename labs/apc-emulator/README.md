@@ -8,6 +8,10 @@ Hold **Q E T** for a C major chord. The monitor shows raw bytes, newest first. R
 
 The [separate surfaces workbench](surfaces/README.md) connects this controller to the stock Patchbay, Sequencer and mixer. Use `make surfaces` to create `build/APC-Surfaces.html`. Press **Play with sound**, then change pages with the five scene buttons. Shift + scene 2 swaps Steps and Lanes during playback. [Write a page or integrate a host](surfaces/INTEGRATION.md).
 
+## Physical APC comparison
+
+The [R20 results](hardware/README.md) cover all 40 pad positions, two MIDI cables, the six layouts and a separate, attended speaker and recording trial. For portable pad feedback, use palette Note On with color zero to clear. **K8** now adjusts Main on every page. **Shift + K8** changes tempo in Steps and Lanes. Run `make check-traces` to compare the saved measurements offline.
+
 ## Embed
 
 Copy [apc-key-25.js](web/apc-key-25.js) beside an HTML file. The classic script defines a custom element with its own styles. There are no imports or other required files.

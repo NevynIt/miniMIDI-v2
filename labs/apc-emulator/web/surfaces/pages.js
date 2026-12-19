@@ -199,14 +199,14 @@
         edit("Gate %", "gate", 85, 5, 1600, 5), edit("Chance", "chance", 100, 1, 100),
         knob("Swing", lane.swing, d => mix(ctx, t, { swing: cap(lane.swing+d, 0, 95) })),
         knob("Transpose", lane.transpose, d => mix(ctx, t, { transpose: cap(lane.transpose+d,-48,48) })),
-        knob("Step", selected+1, d => { selected = (selected+d+64)%16; }), tempo(ctx)];
+        knob("Step", selected+1, d => { selected = (selected+d+64)%16; }), ctx.shift ? tempo(ctx) : faders(ctx)[7]];
       return { pads, tracks: trackButtons(ctx), knobs, capture: (n, v) => {
         if (!editing) return false;
         pitch(n, v);
         return true;
       }, lead: lane.name + " · " + number(lane.slot), sub: "Step " + number(selected),
         help: "Top row selects a track. Tap steps 1–16 to add or erase. Hold a step and play a key to write its pitch and velocity.",
-        hint: "The last two rows choose the next pitch. Shift + tap selects without erasing. White follows playback. Amber marks a take.",
+        hint: "The last two rows choose the next pitch. Shift + tap selects without erasing. White follows playback. Shift + K8 sets tempo.",
         heading: "Step " + number(selected) + (current ? " · " + pitchName(current.pitch) : " · empty"),
         info: [info("Next pitch", pitchName(pitches[t])), info("Velocity", current?.velocity ?? "—"),
           info("Gate", current ? current.gate + "%" : "—"), info("Chance", current ? current.chance + "%" : "—"),
@@ -240,10 +240,10 @@
           () => mix(ctx, t, { mute: !lane.mute })));
       }
       const knobs = faders(ctx).slice(0,7);
-      knobs.push(tempo(ctx));
+      knobs.push(ctx.shift ? tempo(ctx) : faders(ctx)[7]);
       return { pads, tracks: trackButtons(ctx), knobs, lead: "Four lanes", sub: half ? "9–16" : "1–8",
         help: "Tap across four tracks at once. Each row owns eight steps. The first four bottom pads switch tracks and beats.",
-        hint: "The last four bottom pads mute visible lanes. Switch back to Steps to tune a note. K8 sets tempo.",
+        hint: "The last four bottom pads mute visible lanes. Switch back to Steps to tune a note. K8 sets Main. Shift + K8 sets tempo.",
         heading: "Notes per pattern", info: s.tracks.map(t => info(t.name, t.slots[t.slot])) };
     }};
   }

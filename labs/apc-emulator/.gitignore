@@ -1,3 +1,27 @@
 /build/
 /node_modules/
 /web/surfaces/stock.js
+/hardware/__pycache__/
+/.private/
+
+# Local microphone, direct mix, MIDI and performance recordings
+*.wav
+*.raw
+*.mid
+*.midi
+*.flac
+*.aif
+*.aiff
+*.mp3
+*.m4a
+*.ogg
+*.webm
+*.mp4
+*.pcm
+*.syx
+input.json
+timeline.jsonl
+*-input.jsonl
+*.log
+APC-Recordings*.zip
+APC-Listening*.html
