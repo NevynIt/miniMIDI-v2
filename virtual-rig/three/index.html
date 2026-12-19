@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Controller · Virtual Rig · miniMIDI</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="desk.js"></script>
+</head>
+<body data-role="controller">
+  <header><div class="wrap">
+    <a class="brand" href="../../" aria-label="miniMIDI Labs">
+      <svg viewBox="0 0 42 32" width="36" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 14v4m7-11v18m7-22v26m7-18v10m7-16v22m7-15v8"/>
+      </svg>miniMIDI
+    </a>
+    <span class="title">Virtual Rig</span>
+    <span id="status" role="status">Connecting…</span>
+    <button id="panic" disabled>Panic</button>
+  </div></header>
+  <main class="wrap">
+    <nav aria-label="Rig tabs"></nav>
+    <div id="notice" role="status"><span></span><button id="retry" hidden>Reconnect</button></div>
+    <section class="deck">
+      <div class="bar">
+        <h1>Test controller</h1>
+        <div class="actions">
+          <button id="chord" aria-pressed="false">Hold chord</button>
+          <button id="phrase" class="primary">Play phrase</button>
+        </div>
+      </div>
+      <div id="keys"></div>
+      <div class="caption"><span>Play with A–K or press the pads.</span><span id="feedback">0 lights returned</span></div>
+    </section>
+  </main>
+</body>
+</html>
