@@ -257,10 +257,11 @@ def job(route, uid=None, offset=0, data=b""):
         return observed
 
 
-def read_role(d, slot, t):
-    """Query the shared YD fixture on an explicitly enabled UART."""
+def yd_command(d, slot, t, command):
+    """Keep the identity check and the command on one exclusive target UART."""
     import serial
 
+    check(command in ("id", "reboot", "bootsel"), "Expected id, reboot or bootsel")
     with serial.Serial(
         d.ports[slot], 115200, timeout=t, write_timeout=t, exclusive=True
     ) as p:
@@ -272,16 +273,37 @@ def read_role(d, slot, t):
             )
         p.reset_input_buffer()
         p.write(b"?")
-        reply = p.read_until(size=80)
+        identity = parse_role(d, slot, p.read_until(size=80))
+        if command == "id":
+            return identity
+        # A lost acknowledgement can also mean the target already reset.
+        # Never retry a reset or enter the probe's own update path here.
+        request = (command + "\n").encode("ascii")
+        p.write(request)
+        check(p.read_until(size=80) == b"OK " + request,
+              "Missing YD acknowledgement. Check target state before retrying.")
+        return f"{identity} acknowledged={command}"
+
+
+def read_role(d, slot, t):
+    return yd_command(d, slot, t, "id")
+
+
+def parse_role(d, slot, reply):
     m = re.fullmatch(rb"YD role=([ABC-]) id=([0-3]) uid=([0-9A-Fa-f]{16})\n", reply)
     check(m, "Missing or malformed YD fixture reply")
     role, code, uid = (v.decode() for v in m.groups())
     check(role == "ACB-"[int(code)], "Inconsistent YD role reply")
+    uid = uid.upper()
+    check(len(set(bytes.fromhex(uid))) > 1, "Unusable flash ID")
     path = STATE / (d.serial + ".slots.json")
     if path.exists():
-        known = json.loads(path.read_text()).get(str(slot))
-        check(not known or uid.upper() == known.upper(), "UART UID differs from SWD slot")
-    return f"slot={slot} role={role} id={code} uid={uid.upper()}"
+        slots = json.loads(path.read_text())
+        known = slots.get(str(slot))
+        check(not known or uid == known.upper(), "UART UID differs from SWD slot")
+        check(all(k == str(slot) or v.upper() != uid for k, v in slots.items()),
+              "UART UID belongs to another SWD slot")
+    return f"slot={slot} role={role} id={code} uid={uid}"
 
 
 def monitor(d, slot, t):

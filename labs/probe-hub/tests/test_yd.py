@@ -2,7 +2,7 @@ import csv
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 from xml.etree import ElementTree
 
 from link import Error, USB
@@ -54,6 +54,44 @@ class TestYD(unittest.TestCase):
         for data in [("B", 1), ("?", 2), ("-", 3, "bad")]:
             with self.assertRaises(Error):
                 self.query(*data)
+
+    def test_yd_commands_only_on_requested_uart(self):
+        for slot, role, code in [(1, "A", 0), (2, "B", 2), (3, "C", 1), (2, "-", 3)]:
+            for cmd in ("reboot", "bootsel"):
+                self.port.reset_mock()
+                request = (cmd + "\n").encode()
+                self.port.read_until.side_effect = [
+                    f"YD role={role} id={code} uid={UID}\n".encode(), b"OK " + request,
+                ]
+                result = target.yd_command(PROBE, slot, 1, cmd)
+                self.assertEqual(result, f"slot={slot} role={role} id={code} uid={UID} acknowledged={cmd}")
+                self.assertEqual(self.serial.call_args.args[0], PROBE.ports[slot])
+                self.ask.assert_called_with(f"DIAG {slot}")
+                self.assertEqual(self.port.write.call_args_list, [call(b"?"), call(request)])
+        self.assertFalse(self.record.exists())
+
+    def test_yd_identity_check_precedes_reset(self):
+        with self.assertRaises(Error):
+            target.yd_command(PROBE, 1, 1, "reboot\nbootsel")
+        self.serial.assert_not_called()
+        target.record_id(self.record, 2, UID)
+        for slot, reply in [(1, b""), (1, b"YD role=A id=0 uid=0000000000000000\n"),
+                            (1, f"YD role=B id=2 uid={UID}\n".encode()),
+                            (2, b"YD role=B id=2 uid=0123456789ABCDEF\n")]:
+            self.port.reset_mock()
+            self.port.read_until.return_value = reply
+            with self.assertRaises(Error):
+                target.yd_command(PROBE, slot, 1, "bootsel")
+            self.port.write.assert_called_once_with(b"?")
+
+    def test_no_retry_after_missing_or_wrong_ack(self):
+        for ack in (b"", b"OK reboot\n"):
+            self.port.reset_mock()
+            self.port.read_until.side_effect = [f"YD role=A id=0 uid={UID}\n".encode(), ack]
+            with self.assertRaisesRegex(Error, "acknowledgement"):
+                target.yd_command(PROBE, 1, 1, "bootsel")
+            self.assertEqual(self.port.write.call_args_list, [call(b"?"), call(b"bootsel\n")])
+
 
 class TestBench(unittest.TestCase):
     def test_drawing_matches_wire_list(self):

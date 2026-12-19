@@ -27,6 +27,7 @@ def main():
             "reset",
             "monitor",
             "role",
+            "yd",
             "deselect",
             "release",
             "diagnostics",
@@ -65,19 +66,21 @@ def main():
             print(Updater(sn, fd, t).finish(plan, cmd == "recover"))
         return
     d = choose(discover(), sn, "stock" if cmd == "prepare" else "hub")
-    if cmd in ("flash", "debug", "monitor", "role"):
-        from target import Route, monitor, read_role
+    if cmd in ("flash", "debug", "monitor", "role", "yd"):
+        from target import Route, monitor, yd_command
 
+        if cmd == "yd":
+            check(len(args) == 2, "Usage: probe yd <slot> id|reboot|bootsel")
         check(
-            len(args) == (2 if cmd == "flash" else 1) and args[0] in ("1", "2", "3"),
+            len(args) == (2 if cmd in ("flash", "yd") else 1) and args[0] in ("1", "2", "3"),
             "Expected slot 1, 2 or 3",
         )
         slot = int(args[0])
         if cmd == "monitor":
             return monitor(d, slot, t)
-        if cmd == "role":
+        if cmd in ("role", "yd"):
             with lock(d.serial):
-                print(read_role(d, slot, t))
+                print(yd_command(d, slot, t, "id" if cmd == "role" else args[1]))
             return
         with lock(d.serial) as fd, Route(d, fd, t, slot).owned() as route:
             if cmd == "debug":

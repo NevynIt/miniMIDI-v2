@@ -7,6 +7,9 @@
 #include <string.h>
 #ifdef HUB_YD
 #include "yd_bench.hpp"
+#include "yd_console.hpp"
+#include "hardware/watchdog.h"
+#include "pico/bootrom.h"
 #include <stdio.h>
 
 static uint8_t read_straps() {
@@ -39,6 +42,30 @@ uint16_t crc(const uint8_t *buf, unsigned n) {
     }
     return x;
 }
+#ifdef HUB_YD
+static void answer(yd::Command cmd, const char *identity) {
+    const char *text;
+    switch (cmd) {
+    case yd::Command::identity: text = identity; break;
+    case yd::Command::help: text = "YD id | reboot | bootsel\n"; break;
+    case yd::Command::reboot: text = "OK reboot\n"; break;
+    case yd::Command::bootsel: text = "OK bootsel\n"; break;
+    default: return;
+    }
+    const size_t size = strlen(text);
+    uart_write_blocking(uart0, reinterpret_cast<const uint8_t *>(text), size);
+    witness.tx += size;
+    if (cmd == yd::Command::reboot || cmd == yd::Command::bootsel) {
+        // The entire acknowledgement must leave GP0 before the UART resets.
+        uart_tx_wait_blocking(uart0);
+        if (cmd == yd::Command::bootsel)
+            rom_reset_usb_boot(0, 0);
+        watchdog_reboot(0, 0, 10);
+        while (true)
+            tight_loop_contents();
+    }
+}
+#endif
 int main() {
     pico_unique_board_id_t id;
     pico_get_unique_board_id(&id);
@@ -54,14 +81,15 @@ int main() {
     snprintf(init.build, sizeof init.build, "yd-%c-%s", role.name, HUB_REV);
     char uid[PICO_UNIQUE_BOARD_ID_SIZE_BYTES * 2 + 1], reply[80];
     pico_get_unique_board_id_string(uid, sizeof uid);
-    int size = snprintf(reply, sizeof reply, "YD role=%c id=%u uid=%s\n", role.name,
-                        unsigned(code), uid);
+    snprintf(reply, sizeof reply, "YD role=%c id=%u uid=%s\n", role.name, unsigned(code), uid);
+    yd::Console console;
 #else
     strcpy(init.build, "target-" HUB_REV);
 #endif
     memcpy((void *)&witness, &init, sizeof init);
     uart_init(uart0, 115200);
 #ifdef HUB_YD
+    gpio_pull_up(yd::uart_rx); // Idle high until this slot's bridge is enabled.
     gpio_set_function(yd::uart_tx, GPIO_FUNC_UART);
     gpio_set_function(yd::uart_rx, GPIO_FUNC_UART);
 #else
@@ -79,12 +107,9 @@ int main() {
         uint8_t ch = uart_getc(uart0);
         ++witness.rx;
 #ifdef HUB_YD
-        // Never inject text into the binary test stream, even for a '?' in a frame.
-        if (!n && ch == '?') {
-            uart_write_blocking(uart0, reinterpret_cast<const uint8_t *>(reply), size);
-            witness.tx += size;
-            continue;
-        }
+        // The first byte clears any partial command. Keep frame payloads opaque.
+        if (!n)
+            answer(console.push(ch), reply);
 #endif
         if (!n && ch != 0xa5)
             continue;

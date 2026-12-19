@@ -1,7 +1,39 @@
 #include "yd_bench.hpp"
+#include "yd_console.hpp"
 #include <cassert>
+#include <initializer_list>
+
+static void check_console() {
+    using yd::Command;
+    yd::Console port;
+    auto send = [&](const char *bytes) {
+        while (*bytes) {
+            Command cmd = port.push(*bytes++);
+            if (!*bytes)
+                return cmd;
+            assert(cmd == Command::none);
+        }
+        return Command::none;
+    };
+    assert(send("?") == Command::identity);
+    assert(send("id\r") == Command::identity);
+    assert(send("\nhelp\n") == Command::help);
+    assert(send("reboo") == Command::none);
+    assert(send("t\n") == Command::reboot);
+    assert(send("restart\r") == Command::reboot);
+    assert(send("\nbootsel\r") == Command::bootsel);
+    assert(send("\n") == Command::none);
+    for (auto line : {"preboot\n", "bootsel!\n", "boot\rsel\n", "reboot \r",
+                      "0123456789bootsel\n", "rebo\245ot\n"})
+        assert(send(line) == Command::none);
+    assert(send("reboot") == Command::none);
+    assert(port.push(0) == Command::none);
+    assert(port.push('\n') == Command::none);
+    assert(send("?") == Command::identity);
+}
 
 int main() {
+    check_console();
     using namespace yd;
     // Unrelated pins may be noisy. An unstable strap must not select a driver.
     for (unsigned first = 0; first < 4; ++first) {
