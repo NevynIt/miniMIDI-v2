@@ -1,5 +1,7 @@
 # USB integrator handoff · DSP-VM
 
+The physical RAM tests below assume the original single-Pico setup. Keep them off the [current three-YD harness](../../../environment/BENCH.md#earlier-test-scripts).
+
 **[Harmony USB demo](../../docs/midi.md#two-usb-firmware-images)** · Run `tools/boards.sh` from the DSP-VM lab to build stock Pico and Pico 2 flash images. The adapter now accepts short MIDI 1.0 messages, including the original zero-velocity status. The Harmony firmware drains its generated return packets on the USB core. For the [RP2040 Harmony recording and burst tests](../../docs/midi.md#harmony-on-the-rp2040), run `pico/usb/harmony-ram.sh --bursts` from the DSP-VM lab on the assigned bench. The instructions below describe the earlier Prism RAM experiment.
 
 **Start with Prism.** The USB kit can now run a complete DSP-VM rack from the same assembly that opens in Studio. The build packs the rack into a DVR1 image and embeds it in an SRAM-only firmware. Change one file and rebuild to change the instrument. No live patch upload is required or implemented.

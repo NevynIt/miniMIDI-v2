@@ -14,13 +14,15 @@ On a spare non-W board, hold BOOTSEL while connecting USB, release it and copy t
 
 ## Bench status
 
-The last confirmed build on the assigned Zero was `1.0-hub-1a19c9020ddc`. Its first installation is complete. USB updates, rollback, all five functions, programming and debugging Target 1, SWD resets and interrupted-session recovery [passed on the bench](docs/commissioning.md). The original Target 1 ran the [SWD fixture](artifacts/probe-hub-target.uf2). External UART links and multiple populated slots are still untested. See [measurements and remaining tests](docs/verification.md).
+**Current harness** · [Bench handback](../environment/BENCH.md). The Zero runs `1.0-bench-6584c859e5bb`. The physical slot 1 UART returned role A and the matching flash UID three times. SWD on this harness and physical links to B and C remain unverified.
+
+**Earlier single-target setup** · Zero build `1.0-hub-1a19c9020ddc`. USB updates, rollback, all five functions, programming and debugging Target 1, SWD resets and interrupted-session recovery [passed on the bench](docs/commissioning.md). The original Target 1 ran the [SWD fixture](artifacts/probe-hub-target.uf2). See [measurements and remaining tests](docs/verification.md).
 
 **Wiring three YD-RP2040 boards** takes [five connections per target](docs/wiring.md). Use SWD for programming and reset, crossed UART pairs for tests, separate target power and common ground. Leave RUN disconnected. UART pairs start released.
 
 The [breadboard drawing](docs/bench-physical.svg) shows the upper white power inlet feeding the center rails. Select **PIO USB** on the [interactive map](docs/bench-map.html) to trace the lower breakout. One 5 V charging port on C’s powered hub feeds the white inlet and the lower V pad through the center rail. The 12 V brick connects only to the hub. Keep that port away from the PC. The [signal diagram](docs/bench.svg) shows how the boards communicate. The [build guide](docs/bench-build.md) includes [five power and USB sheets](docs/bench-power.pdf), the [pin chart](docs/bench-pinout.svg) and [wire checklist](docs/bench-wires.csv). Slots 1, 2 and 3 correspond to A main, B black hub device and C powered hub host.
 
-The [common YD definition](src/yd_bench.hpp) uses GP26 and GP27 pulled up at boot. Ground both for A, only GP26 for B or only GP27 for C. Both open selects diagnostics. The fixture reports the detected role and board ID via `probe role N`. Application peripherals remain idle. The `bench`, `sides` and `yd` builds have passed offline checks only.
+The [common YD definition](src/yd_bench.hpp) uses GP26 and GP27 pulled up at boot. Ground both for A, only GP26 for B or only GP27 for C. Both open selects diagnostics. The fixture reports the detected role and board ID via `probe role N`. Application peripherals remain idle. Use the [visual checks](../environment/WEBCAM.md#verify-a-visible-output) once an application drives the displays.
 
 ## Operate the hub
 

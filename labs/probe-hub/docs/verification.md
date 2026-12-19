@@ -1,6 +1,6 @@
 # Verification, risks and technical debt
 
-The [physical hub report](commissioning.md) covers the Zero release `1a19c9020ddc`, RP2040 target fixture `c2efc8007872` and a separate USB loopback build. All physical runs used only the USB cable to the assigned Waveshare Zero. The original stock probe tests and the [bare Pico experiment](onboard.md) preceded installation.
+See the [current handback](../../environment/BENCH.md) for the installed three-YD harness. The [physical hub report](commissioning.md) covers the Zero release `1a19c9020ddc`, RP2040 target fixture `c2efc8007872` and a separate USB loopback build. All runs in that report used only the USB cable to the assigned Waveshare Zero. The original stock probe tests and the [bare Pico experiment](onboard.md) preceded installation.
 
 | Evidence | Completed | Open |
 |---|---|---|
@@ -9,9 +9,9 @@ The [physical hub report](commissioning.md) covers the Zero release `1a19c9020dd
 | Hub code on a bare Target 1 | GDB, real PIO pin control, UART loopbacks, queue isolation and restart tests with a virtual USB controller | Physical USB and downstream devices were absent. See [measurements](onboard.md). |
 | Target 1 through hub firmware on the Zero | [First installation, reboot, upgrade, rollback, forced release, empty slots, GDB, repeated SWD programming and reset, USB timing](commissioning.md) | Interrupted erases remain simulated. |
 | Three simultaneous USB streams on the Zero | [USB loopback alongside Target 1 programming](commissioning.md#three-usb-streams-without-serial-wires) | Internal loopback omits external UART wiring and PIO waveform generation. |
-| Long-edge Zero and shared YD firmware | Offline only. Compared the compiled pin table to the guide, exercised all 16 pairs of role samples, checked UART replies with simulated devices and matched the YD ELF and UF2 flash contents. | Verify actual jumpers, SWD and three UARTs on the [new harness](operations.md#long-edge-wiring-and-yd-roles). |
+| Long-edge Zero and shared YD firmware | Offline checks. Compared the compiled pin table to the guide, exercised all 16 pairs of role samples, checked UART replies with simulated devices and matched the YD ELF and UF2 flash contents. | Verify actual jumpers, SWD and three UARTs on the [new harness](operations.md#long-edge-wiring-and-yd-roles). |
 | YD console `1cde8cb4424d` | Native parser and host tests. Ran the ARM payload from `main` in Unicorn with simulated inputs for all four jumper codes. Checked exact UART output, valid and corrupted binary frames containing commands, and arguments at the watchdog and ROM entry points. | GPIO, UART hardware, SDK initialization and reset effects were simulated or bypassed. Verify actual restart, USB enumeration and a second [identity query](operations.md#yd-commands-over-uart) on hardware. |
-| External UART wires and Targets 2 and 3 | No physical tests | UART wiring is unconfirmed. Slots 2 and 3 are unwired. Use the [guide](wiring.md) before adding them. |
+| Installed bench profile and slot 1 UART | Both UF2s matched flash via USB. Probe self-test and three physical A identity checks passed at 115200 baud. | Verify [B and C](wiring.md) separately, then test sustained traffic and peer isolation. |
 
 ## Physical Target 1 through stock debugprobe
 
@@ -49,6 +49,8 @@ All drops were confined to port 3 RX. Ports 1 and 2 dropped zero bytes in every 
 Use 2,048 bytes. It absorbs the 100 ms interruption in this model and saves 12 KiB across six rings versus 4,096. Neither size covers a 500 ms stoppage. Base diagnostics on counters and frame IDs. Keep the optional LED off to save its state machine and avoid depending on a human observer.
 
 ## Repeatable physical tests
+
+**Historical single-Pico procedure.** These commands and alternative profiles target the old harness. They can overwrite the YD fixture. For the [installed bench](../../environment/BENCH.md) follow the [current procedure](operations.md#long-edge-wiring-and-yd-roles).
 
 These commands are destructive. Use the assigned port, serial and actual populated slot count, and only the Zero USB link. Run from the lab directory. The scripts emit timestamped JSON lines. Preserve stderr and the exit code. For each new build run one short cycle first. Stop on identity mismatch or unexpected peer change.
 

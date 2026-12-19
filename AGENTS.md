@@ -2,6 +2,8 @@
 
 On a `labs/<name>` branch, the experiment lives in `labs/<name>/`. Start with [lab guidance](labs/AGENTS.md), that folder’s `BRIEF.md` and the [lab index](labs/README.md#experiments).
 
+Before hardware work read the [shared bench handback and wiring](labs/environment/BENCH.md). For the OLED, RGB strip and APC Key 25 pads, use the [read-only webcam procedure](labs/environment/WEBCAM.md#verify-a-visible-output).
+
 | Work | Start here |
 |---|---|
 | Safe startup, discovery, commissioning and firmware updates | [Stack Boot](labs/stack-boot/BRIEF.md) |

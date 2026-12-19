@@ -4,13 +4,13 @@
 
 ## Before the first three-board test
 
-Follow the [photo-oriented drawing](../probe-hub/docs/bench-physical.svg) at [8388ba6](https://github.com/NevynIt/miniMIDI-v2/commit/8388ba6e60d7082882f51c13eafe999c1f2f4d7d) and the [USB power holds](../probe-hub/docs/bench-build.md#supply-and-usb-connections). The [last recorded handback](../probe-hub/docs/commissioning.md#handback) was on the original hub profile. Confirm the [long-edge sides profile](../probe-hub/docs/operations.md#long-edge-wiring-and-yd-roles) before connecting slots 2 and 3.
+Follow the [current handback](../environment/BENCH.md), [installed drawing](../probe-hub/docs/bench-physical.svg) and [USB power holds](../probe-hub/docs/bench-build.md#supply-and-usb-connections). Confirm the [bench profile](../probe-hub/docs/operations.md#long-edge-wiring-and-yd-roles) before using any slot.
 
 | Offline finding | What it changes |
 | --- | --- |
 | The [test runner](../probe-hub/tests/hil.py#L30-L76) sets a fixed ELF for flashing, symbols and peer readback. The [stream test](../probe-hub/tests/streams.py#L235-L259) uses the same ELF. | The original test image covers 8,192 bytes after sector padding. The role-aware YD image covers 20,480. Mixing fixtures can fail a peer comparison or replace the role responder. Select one image consistently, or run the original suite separately and restore the YD image. |
 | The [offline suite](../probe-hub/tests/offline.sh) passed here, including 30 Python tests. The recorded [three-port USB run](../probe-hub/docs/commissioning.md#three-usb-streams-without-serial-wires) used internal loopback. | Test all three physical pairs with IDs, sequence numbers and checksums. Require no lost peer traffic while the selected target halts. Verify the selected target recovers. |
-| The [container](../environment/compose.yaml) exposes selected USB, serial and sound devices without a video-device mount. | Try host-side webcam stills with a run ID on the OLED and a dim walking pixel. Match each frame with the UART event. Leave timing measurements to electronic instruments. |
+| The [container](../environment/compose.yaml) exposes selected USB, serial and sound devices without a video-device mount. | Use [read-only frames](../environment/WEBCAM.md#verify-a-visible-output) with a run ID on the OLED and a dim walking pixel. Match each frame with the UART event. Leave timing measurements to electronic instruments. |
 
 ## Can a target keep its USB port free?
 
@@ -24,9 +24,9 @@ Follow the [photo-oriented drawing](../probe-hub/docs/bench-physical.svg) at [83
 
 **Optional firmware updates on GP0/1.** Install a loader first via SWD. Reserve an inactive image slot and recovery metadata outside the file volumes. Verify board, length and digest before trial boot. Require a health acknowledgement or fall back. RP2350 offers [explicit image acceptance](https://github.com/raspberrypi/pico-sdk/blob/2.1.1/src/rp2_common/pico_bootrom/include/pico/bootrom.h#L878-L910). Keep SWD recovery and exercise interrupted writes and failed boots.
 
-On a 2 MiB target, [Studio’s 947,668-byte RP2040 build](../usb-descriptors/STUDIO.md#what-fits) rounds up to 928 KiB per image with 4 KiB sectors. Two such slots and [64 KiB of boot records](../usb-descriptors/studio/CONTRACT.md#storage) leave **128 KiB** for the loader, metadata, files and future growth. This is a sizing example.
+On a 2 MiB target, [Studio’s original 947,668-byte RP2040 build](../usb-descriptors/STUDIO.md#what-fits) rounds up to 928 KiB per image with 4 KiB sectors. Two such slots and [64 KiB of boot records](../usb-descriptors/studio/CONTRACT.md#storage) leave **128 KiB** for the loader, metadata, files and future growth. This is a sizing example.
 
-**Second Zero.** The [red hub](../probe-hub/docs/bench.svg) belongs to C. C needs to bridge its UART to a downstream USB device. Start with device identity and a version query. The [host experiment](../usb-descriptors/USB-HOST.md) currently focuses on MIDI and audio.
+**Second Zero.** The [powered hub](../probe-hub/docs/bench-build.md#c-hosts-the-powered-hub) belongs to C. C needs to bridge its UART to a downstream USB device. Start with device identity and a version query. The [host experiment](../usb-descriptors/USB-HOST.md) currently focuses on MIDI and audio.
 
 For firmware, try the same application installer or implement the [RP2040 USB PICOBOOT host protocol, §2.8.5](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf#page=144) on C. Prove matching after re-enumeration before any write. The second Zero has no direct SWD connection in this plan.
 

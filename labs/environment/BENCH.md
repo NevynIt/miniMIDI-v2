@@ -1,0 +1,45 @@
+# Shared miniMIDI bench
+
+**Handback · 19 December 2026.** The installed harness uses a Waveshare RP2040-Zero running **`bench`** and three YD-RP2040 positions. Use the [installed wiring](../probe-hub/docs/wiring.md#minimidi-bench), [interactive map](../probe-hub/docs/bench-map.html), [wire checklist](../probe-hub/docs/bench-wires.csv) and [YD pin definitions](../probe-hub/src/yd_bench.hpp). The original single-Pico commissioning log and the older `hub` and `sides` pinouts describe different setups.
+
+## What has been verified
+
+- **Probe** · White USB cable, host path `3-1` at handback, 2 MiB flash. The [bench UF2](../probe-hub/artifacts/zero/probe-hub-zero-bench.uf2) matched flash in BOOTSEL. After reboot, build `1.0-bench-6584c859e5bb` reported the expected 12 pins, passed self-test and exposed CMSIS-DAP, one control port and three target UARTs.
+- **Main YD** · Grey braided USB-C to the PC, path `5-1`, 16 MiB flash. The [YD fixture](../probe-hub/artifacts/probe-hub-yd.uf2) matched flash in BOOTSEL. After both boards rebooted, three physical UART queries on slot 1 returned `role=A id=0` and the same UID read via USB. Probe counters showed 108 bytes received, 3 sent, zero errors and zero overflows. The slot 1 UART bridge was released and SWD left deselected.
+- **Webcam** · Path `3-2` now belongs to the host camera. Labs receives [read-only frames](WEBCAM.md#verify-a-visible-output). The useful targets are B’s OLED and RGB strip and the APC Key 25 pad grid.
+- **Still open** · B and C identity checks, SWD on this harness, inter-board transfers and peripheral operation. Seeing a module on camera or a CDC port on the probe does not establish a working link. The YD fixture answers UART commands and leaves the application peripherals idle. A disappears from USB when this fixture runs.
+
+## Board and peripheral map
+
+Positions follow the [harness sheet](../probe-hub/docs/bench-harness.pdf) with the probe at upper left. The webcam may be rotated. The table describes wiring and intended use. Verify what is fitted, powered and running before testing.
+
+| Probe slot · YD | GP27/GP26 at boot | USB path and local peripherals |
+| --- | --- | --- |
+| 1 · A, lower left | `00`, ID 0 | Main board. PC USB device. PIO USB host on GP16/17 (D+/D−) toward the black hub and B. SPI1 microSD on GP10–13 (CLK, MOSI, MISO, CS), left microphone, left MAX98357A amplifier and speaker. |
+| 2 · B, upper right | `10`, ID 2 | USB device for A’s black hub. Right microphone. 0.96-inch OLED on local I²C0 GP28/29 (SDA/SCL), expected 7-bit address `0x3C`, controller unconfirmed. Addressable RGB strip data on GP14. |
+| 3 · C, lower right | `01`, ID 1 | Right MAX98357A amplifier and speaker. Native USB host path to the powered hub for the USB audio adapter/headset, second miniMIDI Zero and APC Key 25. The second Zero is separate from the debug probe. |
+
+The strap pins are local inputs. Both open (`11`) or inconsistent samples select diagnostics. **A role, slot or cable position alone never authorizes programming.** Confirm the full device identity and image for the assigned board. Keep the two [hub power checks](../probe-hub/docs/bench-build.md#supply-and-usb-connections) open until verified by the operator. In particular, [C’s upstream VBUS requirement](../probe-hub/docs/yd-rp2040-usb-power.md) is separate from its supply. The PC and Labs should not be expected to enumerate C’s peripherals directly.
+
+## Signal ownership
+
+| Link | Assignment |
+| --- | --- |
+| Probe to each YD | Zero GPIOs in order SWCLK, SWDIO, TX, RX are **26/27/28/29** for A, **3/2/0/1** for B, **6/7/4/5** for C. Zero TX goes to YD GP1, Zero RX to YD GP0. Common ground, no RUN lead. UART at 115200 8N1. |
+| Shared I²C1 | YD GP2/3 SDA/SCL. A controls the bus. Application addresses for B and C are `0x31` and `0x32`. B’s OLED uses a separate bus. |
+| Shared TDM | A supplies GP8 BCLK and GP9 frame sync. One writer each on GP4 D0 (A), GP5 D1 (B), GP6 D2 (C). Keep outputs released until assigned and synchronized. GP7 D3 is unwired on the YDs. Zero GP7 is C’s SWDIO. |
+| Local I²S | Each YD has its own GP18/19 BCLK/WS. GP20 feeds the amps on A and C. GP21 receives the microphones on A and B. Both mics use the left slot on their respective links. See [audio wiring](../probe-hub/docs/bench-build.md#microphones-and-speakers). |
+
+## Earlier test scripts
+
+The USB lab’s `host/deploy.py`, Studio hardware tests and DSP-VM RAM runner assume the previous target on `3-1` and probe on `3-2`. Those ports now lead to the **probe and camera**. Keep those recipes offline on this rig. Preserve their identity checks. The original Probe Hub hardware suite can replace the YD role firmware with a different fixture. Use the [current operations guide](../probe-hub/docs/operations.md#long-edge-wiring-and-yd-roles) for the installed harness.
+
+## Using the bench
+
+All worktrees share the same devices. Only the session Jill assigned to the bench may drive hardware. Other sessions can read the webcam and run offline tests. Keep the physical setup and camera position as installed.
+
+1. From the checkout root, run `labs/probe-hub/host/probe list` to rediscover the current probe and its control and target ports under `/dev/lab-serial/`. Linux addresses and tty numbers can change. Both boards reported the same generic ROM serial in BOOTSEL. Match USB path, current bus/address and flash ID before any action. See [USB selection](USB.md).
+2. In an assigned session, check `status`, `info`, `version` and `pins N` with the discovered probe serial. Stop on busy, wrong profile, mismatched pins or uncertain power. Follow the [per-slot UART check](../probe-hub/docs/operations.md#long-edge-wiring-and-yd-roles) only for the assigned powered pair. Verify the UID and role. Leave all other slots alone.
+3. For visual tests follow the [camera procedure](WEBCAM.md#verify-a-visible-output). Record the build, slot, identity, commands, observed results and what remains unverified. Release any bridge you enabled and return the agreed firmware and idle state. Preserve the probe, slot registry and user data. Check the [programming limits](../probe-hub/docs/operations.md#fixed-slot-programming) before any authorized flash.
+
+[Technical background and proposed tests](../orchestration/bench-technical-sources.md) cover discovery, storage, transport and recovery. Update this handback when wiring or verified capabilities change.

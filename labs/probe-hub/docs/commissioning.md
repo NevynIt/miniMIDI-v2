@@ -1,5 +1,7 @@
 # Commissioning the Zero with Target 1
 
+> Historical single-target results. The [current bench](../../environment/BENCH.md) uses a different probe, harness and main YD. Rediscover identifiers and use the `bench` profile.
+
 The only host link was USB to the assigned Waveshare RP2040-Zero at Linux `3-2`. The Pico remained powered on its own supply, connected by its SWD header and ground. There was no target USB access, external UART pair, RUN wire or other Pico. Slot 1 was already bound to flash ID `5044187858B16B0C`. All observations below used the physical Zero.
 
 ## Installation and rollback

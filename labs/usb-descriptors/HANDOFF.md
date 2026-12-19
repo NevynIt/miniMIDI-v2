@@ -64,6 +64,8 @@ A failing check exits nonzero. Inspect per-lane peaks and RMS, MIDI counts, CPU 
 
 ## Bench and profiles
 
+The deployment and recovery commands here describe the earlier single-Pico setup. See the [current bench](../environment/BENCH.md#earlier-test-scripts) before any hardware work.
+
 - Save JSON in the [workbench](http://127.0.0.1:8111/) or run `make native` and `build/profile --midi 3 >build/three.json`. Pass the path as `PROFILE`. Native USB verification also needs libasound2-dev. See [lab instructions](README.md) for running the web app.
 - On the dedicated Linux bench only, `python3 host/deploy.py build/pico/mm_usb.uf2` checks the target and debug probe before flashing. The target is 3-1, serial `5044187858B16B0C`. Leave the probe on 3-2 untouched. On another Pico use its BOOTSEL drive.
 - After building the matching profile, `make native` and `python3 host/verify.py` verify descriptors, silence, clock, loopback and every MIDI cable. Mute speakers during the full-scale test. On the dedicated bench `--reset` also interrupts capture. Restore the browser instrument with [the six-port studio image](artifacts/miniMIDI-rp2040-six.uf2).

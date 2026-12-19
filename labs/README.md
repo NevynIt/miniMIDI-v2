@@ -57,7 +57,7 @@ The [active registry](environment/labs.json) drives provisioning. Each workbench
 
 **Parked** · [Config Compiler](config-compiler/BRIEF.md) and [Parser Engine](parser-engine/BRIEF.md) retain their briefs and work for later. Parked and retired labs have no active port or proxy route. Keep their branches and existing checkouts intact.
 
-Use simulated neighbours for independent work. Coordinate physical tests through the [shared bench](environment/USB.md). The optional [webcam](environment/WEBCAM.md) gives all labs the same read-only view.
+Use simulated neighbours for independent work. Check the [shared bench handback and peripheral map](environment/BENCH.md) before physical tests. All labs can [observe the OLED, RGB strip and APC pads](environment/WEBCAM.md#verify-a-visible-output) through the same read-only camera.
 
 ## Development environment
 

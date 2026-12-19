@@ -61,6 +61,8 @@ After `make studio` and `python3 tests/read_ensemble.py --studio`, run `python3 
 
 ## Reproduce the bench run
 
+These hardware commands are for the original single-Pico setup. On the [current bench](../../environment/BENCH.md#earlier-test-scripts) the probe occupies the old target port.
+
 Use an idle, authorized lab Pico running this UF2. The hardware tools expect the lab board on 3-1. The reset and boot tests use the debug probe and the boot test writes and clears its own test performance. It refuses to overwrite a saved project. The scripts need PyUSB, Playwright with Chromium, ALSA utilities and FFmpeg. Run in this order.
 
 ```sh

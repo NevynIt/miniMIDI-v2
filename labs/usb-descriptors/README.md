@@ -80,7 +80,7 @@ make firmware
 
 The same portable C++ model generates `build/profile.h`, `build/profile.json` and the browser export. `build/profile 4 "My device" Keys Pads Bass Lights` prints a custom profile. Use `build/profile --midi 6` for six bidirectional cables. Give ports distinct names. Each label and the product name accept 1–31 printable ASCII characters. Profiles saved before the port selector open with four cables. The 2×2 variant is available for comparison. The 6×6 model exposes the limiting budget and refuses firmware export.
 
-Only use the [authorized, exclusive bench](../environment/USB.md). Check the physical target, probe, ports and SWD before any flash. The helper is deliberately specific to the lab’s RP2040 target and debug probe. It checks probe identity and target flash ID, uses a generic 03h boot stage, and verifies the UF2 with picotool. It never writes the probe.
+**Earlier single-Pico procedure.** The helper and paths below assume the original rig. On the [current bench](../environment/BENCH.md#earlier-test-scripts) `3-1` is the probe. Do not use this deployment recipe there. Check the physical target, probe, ports and SWD before any flash. The helper is deliberately specific to the lab’s RP2040 target and debug probe. It checks probe identity and target flash ID, uses a generic 03h boot stage, and verifies the UF2 with picotool. It never writes the probe.
 
 ```sh
 python3 host/deploy.py build/pico/mm_usb.uf2
@@ -138,6 +138,8 @@ The runner exits 1 on a failed check, including a callback gap above 1.8 ms. Ins
 | `load A B S` | Extra µs on core 0 per ms and core 1 per block. S=1 divides core 0 work into ten slices. Expires after 15 seconds unless renewed. |
 
 ## Recovery
+
+These steps apply only to the original single-Pico rig. See the [current setup](../environment/BENCH.md) for the three YDs.
 
 1. Stop other bench sessions. Confirm the probe on 3-2 and the target on 3-1. The target’s serial is `5044187858B16B0C`. The probe serial is different.
 2. Run `python3 host/deploy.py --reset`. It triggers a watchdog reset of both cores over SWD. A plain OpenOCD `reset run` left a spin lock held in testing. For a target that cannot enumerate, use `python3 host/deploy.py --recover artifacts/miniMIDI-rp2040-studio.uf2` after confirming the wiring. The helper looks up the RP2040 ROM’s USB boot routine through SWD. OpenOCD 0.12.0 could debug this board but did not recognize flash ID `0x184068`.

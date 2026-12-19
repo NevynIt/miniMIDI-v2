@@ -1,5 +1,7 @@
 # Pico Debug Hub — Implementation task
 
+> **Installed harness** · Use the [bench profile and current pin table](docs/wiring.md#long-edges-only) and [shared handback](../environment/BENCH.md). The original one-target setup and candidate pinout below are historical.
+
 ## 1. Objective
 
 Develop a headless, software-controlled debugging and programming hub for three independent Raspberry Pi Pico targets. The probe is a **Waveshare RP2040-Zero**.

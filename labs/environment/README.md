@@ -43,7 +43,7 @@ Base clone: /workspace/miniMIDI-v2. Each lab checkout: /workspace/labs/NAME; its
 
 ## Physical Pico bench
 
-See [USB hardware setup](USB.md). The standard container includes selected target/probe ports, hotplug-safe USB/serial/ALSA nodes, OpenOCD and picotool. Select the connected devices once with `./labs.sh usb-setup`; the physical ports are saved and VID/PID changes do not matter. Only an operator-authorized session should use the bench; all YOLO sessions technically share access.
+Start with the [bench handback and peripheral map](BENCH.md) and [visual checks](WEBCAM.md#verify-a-visible-output). See [USB hardware setup](USB.md) for host provisioning. The standard container includes selected target/probe ports, hotplug-safe USB/serial/ALSA nodes, OpenOCD and picotool. Select the connected devices once with `./labs.sh usb-setup`; the physical ports are saved and VID/PID changes do not matter. Only an operator-authorized session should use the bench; all YOLO sessions technically share access.
 
 ## Agent skills
 
@@ -53,7 +53,7 @@ See [USB hardware setup](USB.md). The standard container includes selected targe
 
 Native GCC/Clang, ARM GCC + Pico SDK, CMake/Ninja, Emscripten, Node, Python, Chromium/Playwright (JS and Python), FFmpeg, SoX, ALSA and a PulseAudio null sink with monitor. The build references can be overridden in .env or Compose build arguments. Use a current Codex CLI supporting remote-control start/pair; the image checks those commands during build.
 
-Headless audio can be rendered, recorded and inspected. Listen through a browser running the workbench or review audio files. The selected Pico USB audio interfaces are available. No unrelated microphone or sound card is passed through.
+Headless audio can be rendered, recorded and inspected. Listen through a browser running the workbench or review audio files. USB audio interfaces appear when the selected device firmware provides them. No unrelated microphone or sound card is passed through.
 
 ## Workbench access
 
