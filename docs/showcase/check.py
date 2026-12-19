@@ -126,7 +126,7 @@ def check(browser, base):
             page.locator("#deck nav a[href='#synth']").click()
             page.locator("#deck nav a[href='#home']").click()
             assert page.locator("#home").is_visible()
-        logo = page.locator("header a[href]").filter(has_text="miniMIDI")
+        logo = page.locator("header a[href], .rigbar a.labbrand").filter(has_text="miniMIDI")
         assert logo.count() == 1 and logo.evaluate("a => a.href") == base, url
         logo.click()
         page.wait_for_url(base)

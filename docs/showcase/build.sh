@@ -19,6 +19,19 @@ for lab in dsp-vm sequencer patchbay lua-runtime; do
     cp -R "labs/$lab/dist" "$out/$lab"
 done
 
+# Ship browser-only outputs. Keep device tools, fixture logs and recordings out.
+(cd labs/audio-buffers && bash build-web.sh)
+cp -R labs/audio-buffers/build/site "$out/audio-buffers"
+(cd labs/apc-emulator && make web/surfaces/stock.js)
+(cd labs/virtual-rig && make assets)
+for lab in apc-emulator virtual-rig; do
+    cp -R "labs/$lab/web" "$out/$lab"
+done
+cp labs/apc-emulator/GRIDPICO-LICENSE "$out/apc-emulator/GRIDPICO-LICENSE.txt"
+cp labs/virtual-rig/docs/GRIDPICO-LICENSE "$out/virtual-rig/GRIDPICO-LICENSE.txt"
+(cd labs/sequencer && /opt/browser-venv/bin/python tests/jump.py)
+cp labs/sequencer/build/r03/jump.html "$out/sequencer/"
+
 # Use the reviewed Vite build in the network-free gallery container. Keep the
 # cover sheets and credits in one place. Never publish a user's library.
 mkdir -p "$out/mmedia/assets"

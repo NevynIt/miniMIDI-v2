@@ -16,18 +16,9 @@ PAGES = {
     "stack-boot": ("Stack Boot", "planned", "probe-hub",
         "How can a stack keep playing if an effect disappears? The plan covers board discovery, resource allocation, recovery and safe firmware updates.",
         "Come continuare a suonare se un effetto scompare? Il progetto prevede il riconoscimento delle schede, l’assegnazione delle risorse, il ripristino e l’aggiornamento sicuro del firmware."),
-    "apc-emulator": ("APC Emulator · R09", "planned", "usb-descriptors",
-        "A standalone APC Key 25 for any browser page. Keys, 40 pads and knobs will send MIDI while a separate input controls the LEDs. Studio already has its own APC example.",
-        "Un APC Key 25 da inserire in qualsiasi pagina web. Tasti, 40 pad e manopole invieranno messaggi MIDI e un ingresso separato controllerà i LED. Studio offre già un esempio con l’APC."),
-    "audio-buffers": ("Audio Buffers", "planned", "patchbay",
-        "Follow a musical phrase across three boards. This lab will explore buffering, multichannel audio over TDM and the messages that keep the boards in step.",
-        "Segui una frase musicale su tre schede. Il laboratorio studierà i buffer, l’audio multicanale via TDM e i messaggi che mantengono le schede sincronizzate."),
     "object-store": ("Object Store", "planned", "lua-runtime",
         "How many samples can play at once from an SD card? This lab will cover flash and SD storage, a common file system and read-only snapshots over USB.",
         "Quanti campioni si possono riprodurre insieme da una scheda SD? Il laboratorio studierà la memoria flash, le schede SD, un file system comune e le copie in sola lettura via USB."),
-    "virtual-rig": ("Virtual Rig · R10", "planned", "patchbay",
-        "Connect a controller, sequencer and synth in three browser tabs. The plan includes named MIDI ports, editable cables, event tracing and safe reconnection. Each tab will render its own audio.",
-        "Collega un controller, un sequencer e un sintetizzatore in tre schede del browser. Sono previsti porte MIDI con nome, cavi modificabili, tracciamento degli eventi e riconnessione sicura. Ogni scheda genererà il proprio audio."),
     "config-compiler": ("Config Compiler", "parked", "lua-runtime",
         "This proposal turns configuration text into linked binary packages with references, alignment and embedded Lua expressions. Explore binary packing in Lua Runtime.",
         "La proposta trasforma il testo di configurazione in pacchetti binari collegati, con riferimenti, allineamento ed espressioni Lua. Esplora la codifica binaria in Lua Runtime."),
@@ -46,7 +37,7 @@ PAGES = {
 }
 
 RELATED = {
-    "probe-hub": "Probe Hub", "usb-descriptors": "Studio", "patchbay": "Patchbay",
+    "probe-hub": "Probe Hub",
     "lua-runtime": "Lua Runtime", "config-compiler": "Config Compiler", "dsp-vm": "DSP-VM",
 }
 
