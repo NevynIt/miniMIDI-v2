@@ -120,8 +120,16 @@ def check(browser, base):
     )}
     for url in sorted(pages):
         assert url.startswith(base), url
-        # Give each workbench time to fetch its engine before leaving the page.
-        assert page.goto(url, wait_until="networkidle", timeout=30000).ok, url
+        # The rig holds a SharedWorker connection. Wait for its initial state.
+        if url == base + "virtual-rig/":
+            assert page.goto(url).ok, url
+            page.wait_for_selector("#listen:enabled")
+        else:
+            assert page.goto(url, wait_until="networkidle", timeout=30000).ok, url
+        if url in (base + "apc-emulator/surfaces.html", base + "audio-buffers/"):
+            page.wait_for_selector("#play:enabled")
+        if url == base + "sequencer/jump.html":
+            page.wait_for_selector("#exact:enabled")
         if url == base + "studio/":
             page.locator("#deck nav a[href='#synth']").click()
             page.locator("#deck nav a[href='#home']").click()
