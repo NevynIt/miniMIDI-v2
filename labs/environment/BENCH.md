@@ -6,8 +6,9 @@
 
 - **Probe** · White USB cable, host path `3-1` at handback, 2 MiB flash. The [bench UF2](../probe-hub/artifacts/zero/probe-hub-zero-bench.uf2) matched flash in BOOTSEL. After reboot, build `1.0-bench-6584c859e5bb` reported the expected 12 pins, passed self-test and exposed CMSIS-DAP, one control port and three target UARTs.
 - **Main YD** · Grey braided USB-C to the PC, path `5-1`, 16 MiB flash. The [YD fixture](../probe-hub/artifacts/probe-hub-yd.uf2) matched flash in BOOTSEL. After both boards rebooted, three physical UART queries on slot 1 returned `role=A id=0` and the same UID read via USB. Probe counters showed 108 bytes received, 3 sent, zero errors and zero overflows. The slot 1 UART bridge was released and SWD left deselected.
+- **All three YDs** · [Physical checks and full UIDs](../probe-hub/docs/verification.md#three-yd-reachability) confirmed A, B and C in slots 1, 2 and 3. Each UART answered three times at 115200 baud. SWD showed advancing heartbeats and the same YD firmware on each board. B had one failed flash read followed by 20 matching reads. All UART bridges were released and SWD deselected.
 - **Webcam** · Path `3-2` now belongs to the host camera. Labs receives [read-only frames](WEBCAM.md#verify-a-visible-output). The useful targets are B’s OLED and RGB strip and the APC Key 25 pad grid.
-- **Still open** · B and C identity checks, SWD on this harness, inter-board transfers and peripheral operation. Seeing a module on camera or a CDC port on the probe does not establish a working link. The YD fixture answers UART commands and leaves the application peripherals idle. A disappears from USB when this fixture runs.
+- **Still open** · Programming and resets through this harness, sustained traffic, inter-board transfers and peripheral operation. Seeing a module on camera or a CDC port on the probe does not establish a working link. The YD fixture answers UART commands and leaves the application peripherals idle. A disappears from USB when this fixture runs.
 
 ## Board and peripheral map
 

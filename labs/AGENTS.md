@@ -20,7 +20,7 @@ Use the [active assignments](README.md#experiments). Preserve parked and retired
 Read the [bench handback, wiring and peripheral map](environment/BENCH.md) before touching hardware. Only Jill’s assigned session may drive the bench. Everyone can observe the read-only camera. Keep hardware control off HTTP and private images out of Git.
 
 - Use the **bench** profile on the RP2040-Zero. Slot 1 is A (main, PC USB-C, card, mic and speaker), 2 is B (mic, OLED and RGB strip), 3 is C (speaker and powered USB hub path for the APC Key 25, headset and second Zero). A’s PIO USB is intended to host B through the black hub. Check the [installed pinout](probe-hub/docs/wiring.md) and outstanding power checks first.
-- Only A’s physical UART identity has been confirmed on this harness. The fixture leaves application peripherals idle. Rediscover live devices and check the assigned slot, full UID and running firmware. Prior single-Pico results are historical.
+- The [physical checks](probe-hub/docs/verification.md#three-yd-reachability) confirmed SWD reads and UART identity on A, B and C. The fixture leaves application peripherals idle. Rediscover live devices and check the assigned slot, full UID and running firmware. Prior single-Pico results are historical.
 - Inspect fresh frames at `/reference/.webcam/latest.jpg` for the **OLED, RGB LEDs and APC pads**. Keep the existing framing. Compare a baseline, a sustained visible change and clearing against the corresponding UART or MIDI log. Follow the [verification procedure](environment/WEBCAM.md#verify-a-visible-output). Report unclear or stale views as inconclusive.
 
 ## Musical responsibilities

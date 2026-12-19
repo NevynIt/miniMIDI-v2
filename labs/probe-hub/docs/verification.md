@@ -9,9 +9,25 @@ See the [current handback](../../environment/BENCH.md) for the installed three-Y
 | Hub code on a bare Target 1 | GDB, real PIO pin control, UART loopbacks, queue isolation and restart tests with a virtual USB controller | Physical USB and downstream devices were absent. See [measurements](onboard.md). |
 | Target 1 through hub firmware on the Zero | [First installation, reboot, upgrade, rollback, forced release, empty slots, GDB, repeated SWD programming and reset, USB timing](commissioning.md) | Interrupted erases remain simulated. |
 | Three simultaneous USB streams on the Zero | [USB loopback alongside Target 1 programming](commissioning.md#three-usb-streams-without-serial-wires) | Internal loopback omits external UART wiring and PIO waveform generation. |
-| Long-edge Zero and shared YD firmware | Offline checks. Compared the compiled pin table to the guide, exercised all 16 pairs of role samples, checked UART replies with simulated devices and matched the YD ELF and UF2 flash contents. | Verify actual jumpers, SWD and three UARTs on the [new harness](operations.md#long-edge-wiring-and-yd-roles). |
+| Long-edge Zero and shared YD firmware | Offline checks. Compared the compiled pin table to the guide, exercised all 16 pairs of role samples, checked UART replies with simulated devices and matched the YD ELF and UF2 flash contents. | Electrical margins and reset behavior require separate checks. |
 | YD console `1cde8cb4424d` | Native parser and host tests. Ran the ARM payload from `main` in Unicorn with simulated inputs for all four jumper codes. Checked exact UART output, valid and corrupted binary frames containing commands, and arguments at the watchdog and ROM entry points. | GPIO, UART hardware, SDK initialization and reset effects were simulated or bypassed. Verify actual restart, USB enumeration and a second [identity query](operations.md#yd-commands-over-uart) on hardware. |
-| Installed bench profile and slot 1 UART | Both UF2s matched flash via USB. Probe self-test and three physical A identity checks passed at 115200 baud. | Verify [B and C](wiring.md) separately, then test sustained traffic and peer isolation. |
+| Installed bench profile and three UARTs | Probe and A previously matched their UF2s via USB. [All three YDs](#three-yd-reachability) passed physical identity and SWD readback checks. | Repeat longer transfers on B and test sustained traffic and peer isolation. |
+
+## Three YD reachability
+
+On 19 December 2026 at 00:34–00:36 UTC, the Zero on `3-1` reported serial `E6625887D3712437`, profile `bench` and build `1.0-bench-6584c859e5bb`. The self-test and all three pin tables matched the [installed wiring](wiring.md#long-edges-only).
+
+| Slot | UART role | Flash UID from UART and SWD | Running build from SRAM |
+|---|---|---|---|
+| 1 | A · 0 | `5044187888936B1C` | `yd-A-1cde8cb4424d` |
+| 2 | B · 2 | `50447350C057631C` | `yd-B-1cde8cb4424d` |
+| 3 | C · 1 | `5044187858B16B0C` | `yd-C-1cde8cb4424d` |
+
+With all three bridges enabled at 115200 8N1, three rounds of the single-byte `?` query returned nine matching identities. Each bridge sent 3 bytes and received 108 bytes during this check. All three reported zero errors and overflows. C’s UID also appears in the historical single-target log below. Use the current probe and slot mapping.
+
+OpenOCD detected both Cortex-M0+ cores per board. Two reads of the 88-byte fixture state at `0x20040000` showed advancing heartbeats on every board. The 18,688 bytes at `0x10000000` matched all 73 payload blocks of [the YD UF2](../artifacts/probe-hub-yd.uf2) on every board. On B, the first read at a requested 3000 kHz failed at `0x100048f0`. Ten further reads at 3000 kHz and ten at 1000 kHz all matched. The cause remains unknown.
+
+No target was halted, reset or flashed. Boot counters stayed at 1. The slot registry was unchanged. Handoff showed slot 0, no pending DAP work, UARTs off and probe output enables and pulls clear. The live camera showed the pad grid, the strip and a dark display area. No output patterns or APC communication were tested. No images were retained.
 
 ## Physical Target 1 through stock debugprobe
 

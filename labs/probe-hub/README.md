@@ -14,7 +14,7 @@ On a spare non-W board, hold BOOTSEL while connecting USB, release it and copy t
 
 ## Bench status
 
-**Current harness** · [Bench handback](../environment/BENCH.md). The Zero runs `1.0-bench-6584c859e5bb`. The physical slot 1 UART returned role A and the matching flash UID three times. SWD on this harness and physical links to B and C remain unverified.
+**Current harness** · [Bench handback](../environment/BENCH.md). The Zero runs `1.0-bench-6584c859e5bb`. [All three YDs](docs/verification.md#three-yd-reachability) returned matching identities over UART and SWD. Their running firmware matched the shared YD UF2. One SWD read on B failed before 20 successful repeats.
 
 **Earlier single-target setup** · Zero build `1.0-hub-1a19c9020ddc`. USB updates, rollback, all five functions, programming and debugging Target 1, SWD resets and interrupted-session recovery [passed on the bench](docs/commissioning.md). The original Target 1 ran the [SWD fixture](artifacts/probe-hub-target.uf2). See [measurements and remaining tests](docs/verification.md).
 
