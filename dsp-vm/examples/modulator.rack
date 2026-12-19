@@ -1,0 +1,15 @@
+@part Orbit - mute
+.shared modulation b2 1
+.param rate r12 0.25 24 3 hz 1 log
+.index phase r0 0
+.index step r1 0
+block:
+  sel i0, modulation
+  tune step, rate
+  ret
+sample:
+  next out, phase, step
+  mul out, 0.45
+  add out, 0.5
+  store i0, 0
+  ret

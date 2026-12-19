@@ -1,0 +1,176 @@
+; HARMONY · hold C4 and sweep CC1. Add G4 to share A4.
+@instrument Keys 6 b3 0 oldest 0 0
+@part Harmony - mute
+.in midi keys
+.out midi chord
+.group m auto midi
+.group n auto midi
+.param minor auto 0 1 0 mix 1
+.index third auto 6
+.index wanted auto 6
+.index key auto 0
+.index velocity auto 0
+.index channel auto 1
+.index down auto 0
+.index page auto 0
+.index limit auto 0
+.buffer held b0 128
+.buffer uses b1 128
+.buffer channels b2 128
+.buffer counts b4 16
+setup:
+  sel i0, held
+  sel i1, uses
+  sel i2, channels
+  sel i3, counts
+  ret
+block:
+  ; Change only the third of each held chord.
+  to7 wanted, minor
+  shr wanted, 6
+  lit x, 6
+  isub x, wanted
+  lit wanted, x
+  jeq third, wanted, play
+  ; Each count covers eight adjacent keys. Skip empty ranges on the Pico.
+  lit page, 0
+pages:
+  lkp_arr i3, page
+  jz out, next_page
+  lit key, page
+  shl key, 3
+  lit limit, key
+  iadd limit, 8
+scan:
+  lkp_arr i0, key
+  jz out, skip
+  lit velocity, out
+  lkp_arr i2, key
+  lit channel, out
+  lit down, 0
+  lit n.key, key
+  iadd n.key, third
+  call tone
+  lit down, 1
+  lit n.key, key
+  iadd n.key, wanted
+  call tone
+skip:
+  inc key
+  jlt key, limit, scan
+next_page:
+  inc page
+  jlt page, 16, pages
+  lit third, wanted
+play:
+  each m, keys, notes
+    lit key, m.key
+    lit page, key
+    shr page, 3
+    lit channel, m.channel
+    lit velocity, m.velocity
+    mmatch down, m, 2
+    jz down, up
+    lkp_arr i0, key
+    jnz out, played
+    lit out, velocity
+    store i0, key
+    lit out, channel
+    store i2, key
+    lkp_arr i3, page
+    inc out
+    store i3, page
+    jmp triad
+up:
+    lkp_arr i0, key
+    jz out, played
+    lit out, 0
+    store i0, key
+    lkp_arr i2, key
+    lit channel, out
+    lkp_arr i3, page
+    dec out
+    store i3, page
+triad:
+    lit n.key, key
+    iadd n.key, 2
+    call tone
+    lit n.key, key
+    iadd n.key, third
+    call tone
+    lit n.key, key
+    iadd n.key, 9
+    call tone
+played:
+  end
+  ret
+tone:
+  ; Count shared pitches. Only the first on and last off leave this patch.
+  jge n.key, 128, return
+  lkp_arr i1, n.key
+  jz down, remove
+  inc out
+  store i1, n.key
+  jne out, 1, return
+  lit y, n.key
+  make n, note_on, channel
+  lit n.key, y
+  lit n.velocity, velocity
+  emit chord, n
+  ret
+remove:
+  jz out, return
+  dec out
+  store i1, n.key
+  jnz out, return
+  lit y, n.key
+  make n, note_off, channel
+  lit n.key, y
+  emit chord, n
+return:
+  ret
+
+@part Chimes Keys mix
+.shared notes b3 18
+.group bell auto fm2
+.group env auto vca
+.index cell auto 0
+.param colour auto 0 0.6 0.18 ratio -
+setup:
+  sel i0, notes
+  mov bell.op1.level, 0.15
+  mov env.rise, 0.005
+  mov env.fall, 0.00015
+  ret
+attack:
+  slot cell
+  lkp_arr i0, cell
+  note bell.op1.step, out
+  lit bell.op2.step, bell.op1.step
+  shl bell.op2.step, 1
+  inc cell
+  lkp_arr i0, cell
+  mov env.target, out
+  ret
+release:
+  mov env.target, 0
+  ret
+stop:
+  mov env.gain, 0
+  mov env.target, 0
+  ret
+block:
+  mov bell.op2.level, colour
+  ret
+sample:
+  native fm2, x, bell
+  native vca, x, env
+  write 0, x
+  ret
+postblock:
+  jnz env.gain, tail
+  jnz env.target, tail
+  done
+tail:
+  ret
+@route Harmony.chord Keys

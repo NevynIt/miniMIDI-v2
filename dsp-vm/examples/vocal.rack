@@ -1,0 +1,163 @@
+; VOCAL BASS · hold a key, sing two syllables. CC74 follows the mic.
+@instrument Bass 2 b3 0 oldest 0 0
+@part Vocal - mix
+.in midi keys
+.in midi controls
+.in audio mic
+.out audio left
+.out audio right
+.out midi bassline
+.out midi lights
+.group m auto midi
+.group hit auto midi
+.group lamp auto midi
+.shared pulse b2 1
+.index pitch auto 60
+.index armed auto 0
+.index gate auto 0
+.index last auto 0
+.index hold auto 0
+.param threshold auto 0 1 0.12 level 71
+.param stretch auto 0 1 1 switch 72
+.state level auto 0
+.state motion auto 0
+.index intensity auto 0
+.index threshold7 auto 0
+.index release7 auto 0
+setup:
+  sel i0, pulse
+  make lamp, cc, 1
+  lit lamp.cc, 74
+  ret
+block:
+  to7 threshold7, threshold
+  jnz threshold7, ready
+  lit threshold7, 1
+ready:
+  ; Hysteresis keeps one syllable from retriggering as it fades.
+  lit release7, threshold7
+  jz stretch, play
+  shr release7, 2
+  inc release7
+play:
+  each m, keys, notes
+    mmatch armed, m, 2
+    jz armed, released
+    lit pitch, m.key
+released:
+  end
+  lkp_arr i0, 0
+  mov motion, out
+  mul motion, 0.25
+  add motion, 0.65
+  ret
+sample:
+  read x, mic
+  mov y, x
+  abs y
+  mul level, 0.996
+  ; Instant attack, smooth decay. Compare magnitudes as integers.
+  to7 intensity, level
+  to7 out, y
+  jge intensity, out, peak
+  mov level, y
+  lit intensity, out
+peak:
+  mul x, motion
+  write left, x
+  write right, x
+  jz gate, listen
+  jz hold, check
+  dec hold
+  ret
+check:
+  jz armed, endgate
+  jge intensity, release7, keep
+endgate:
+  lit hit.status, 128
+  lit hit.velocity, 0
+  emit bassline, hit
+  lit gate, 0
+  ret
+listen:
+  jz armed, keep
+  jlt intensity, threshold7, keep
+  make hit, note_on, 1
+  lit hit.key, pitch
+  jlt pitch, 24, low
+  isub hit.key, 24
+low:
+  lit hit.velocity, intensity
+  emit bassline, hit
+  lit gate, 1
+  jz stretch, keep
+  lit hold, 1440
+keep:
+  ret
+postblock:
+  jeq last, intensity, quiet
+  lit lamp.value, intensity
+  emit lights, lamp
+  lit last, intensity
+quiet:
+  ret
+
+@part Pulse - mute
+.io 0 0
+.shared pulse b2 1
+.index phase auto 0
+.index step auto 0
+.param speed auto 0.1 16 4 hz 1 log
+block:
+  tune step, speed
+  size x
+  imul step, x
+  next out, phase, step
+  sel i0, pulse
+  store i0, 0
+  ret
+@part Low Bass mix
+.shared notes b3 18
+.group bell auto fm2
+.group env auto vca
+.index cell auto 0
+.param colour auto 0 0.6 0.18 ratio -
+setup:
+  sel i0, notes
+  mov bell.op1.level, 0.35
+  mov env.rise, 0.005
+  mov env.fall, 0.00015
+  ret
+attack:
+  slot cell
+  lkp_arr i0, cell
+  note bell.op1.step, out
+  lit bell.op2.step, bell.op1.step
+  shl bell.op2.step, 1
+  inc cell
+  lkp_arr i0, cell
+  add out, 0.25
+  mov env.target, out
+  ret
+release:
+  mov env.target, 0
+  ret
+stop:
+  mov env.gain, 0
+  mov env.target, 0
+  ret
+block:
+  mov bell.op2.level, colour
+  ret
+sample:
+  native fm2, x, bell
+  native vca, x, env
+  write 0, x
+  ret
+postblock:
+  jnz env.gain, tail
+  jnz env.target, tail
+  done
+tail:
+  ret
+@route Vocal.bassline Bass

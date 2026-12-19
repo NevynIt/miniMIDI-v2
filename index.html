@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>miniMIDI Labs · Play in your browser</title>
+<meta name="description" content="Play six sets, change a chord, program a beat or rewire a band. Try miniMIDI’s C++ instruments in WebAssembly, then take them to a Pico.">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Space;src:url(Space.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1180px;padding:0 clamp(16px,4vw,48px);background:#0b2223;color:#f6f5ea;font:16px/1.48 system-ui,sans-serif}
+header,footer,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,footer{padding:21px 0;font-size:14px}
+header{border-bottom:1px solid #345152}
+header strong,h1,h2,h3,.launch{font-family:Space,system-ui,sans-serif;font-weight:700;line-height:1.07;letter-spacing:-.05em}
+header strong{display:flex;gap:9px;align-items:center;font-size:23px}
+svg{color:#cafa7b}
+a{color:inherit;text-underline-offset:4px;text-decoration-color:#819c94}
+a:hover{color:#cafa7b;text-decoration-color:currentColor}
+a:focus-visible{outline:3px solid #ffafbd;outline-offset:4px}
+h1{text-wrap:balance;font-size:clamp(47px,7vw,87px);margin:0}
+h2{font-size:clamp(28px,4vw,39px);margin:0 0 20px}
+h3{font-size:28px;margin:10px 0}
+p{margin:0;color:#c0d3ce}
+b{color:#fff}
+section{margin:44px 0}
+.line{align-items:flex-end;margin-bottom:24px}
+.line p{margin-top:13px;font-size:17px}
+.launch{background:#cafa7b;color:#11292a;padding:17px 22px;border-radius:9px;text-decoration:none;font-size:19px;letter-spacing:-.02em}
+.launch:hover{background:#fff;color:#0b2223}
+.covers,.covers span{display:block;overflow:hidden}
+img{display:block;width:100%;height:auto}
+.covers span+span{display:none}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:#153334;overflow:hidden;border:1px solid #345152;border-radius:15px;text-decoration:none}
+.card div{padding:18px 20px 23px}
+.card:hover{border-color:var(--ink);color:var(--ink)}
+small{font:700 12px/1.3 monospace;letter-spacing:.08em;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 2fr;gap:10px;padding:15px 0;border-top:1px solid #345152}
+.row a{font-weight:600}
+footer{border-top:1px solid #345152}
+@media(max-width:800px){
+ .grid{grid-template-columns:1fr}
+ .card{display:grid;grid-template-columns:40% 1fr;align-items:center}
+ .card img{height:100%;object-fit:cover}
+ .covers span+span{display:flex;justify-content:flex-end;margin-top:8px}
+ .covers img{width:201.8%;flex:none}
+ .launch{margin-top:6px}
+ section{margin:30px 0}
+ .row{grid-template-columns:1fr;gap:4px}
+}
+@media(max-width:540px){.card{display:block}.card img{height:auto}header strong{font-size:20px}}
+</style>
+</head>
+<body>
+<header>
+ <strong><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg>miniMIDI Labs</strong>
+ <nav><a href="#workbenches">Workbenches</a><a href="https://github.com/NevynIt/miniMIDI-v2">GitHub ↗</a></nav>
+</header>
+<main>
+<section>
+ <div class="line">
+  <div><h1>Six sets. One Pico.</h1>
+   <p>Open Studio and press <b>Simulate Pico</b>. Play the band in your browser.<br>No board or install needed. Start with the volume low.</p>
+  </div>
+  <a class="launch" href="studio/">▶ &nbsp;Open Studio</a>
+ </div>
+ <a class="covers" href="studio/" aria-label="Open Studio for First Light, Glass Tide, Night Train, Night Ferry, Tide and Afterglow">
+  <span><img src="sets.png" alt=""></span><span><img src="sets.png" alt=""></span>
+ </a>
+</section>
+<section>
+ <h2>Take over a part</h2>
+ <div class="grid">
+  <a class="card" href="dsp-vm/tide.html" style="--ink:#a9d8fa">
+   <img src="glass-tide.jpg" alt="FM controls and piano keys">
+   <div><small>01 &nbsp; / &nbsp; DSP-VM</small><h3>Glass Tide ↗</h3><p>Press <b>Play here</b>. Hold A and switch from major to minor. Listen for the one note that moves.</p></div>
+  </a>
+  <a class="card" href="sequencer/night-train.html" style="--ink:#ffc19d">
+   <img src="night-train.jpg" alt="Eight tracks on a step grid">
+   <div><small>02 &nbsp; / &nbsp; SEQUENCER</small><h3>Night Train ↗</h3><p>Press <b>Start show</b>. Hear the band join at bar three. Tap a step to change the beat as it plays.</p></div>
+  </a>
+  <a class="card" href="patchbay/artifacts/Night-Ferry.html" style="--ink:#c9c1fa">
+   <img src="night-ferry.jpg" alt="MIDI and audio routing matrices">
+   <div><small>03 &nbsp; / &nbsp; PATCHBAY</small><h3>Night Ferry ↗</h3><p>Press <b>Start audio</b>. In Fog bank, tap Bells → Left to bring the bells out of the echo.</p></div>
+  </a>
+ </div>
+</section>
+<section id="workbenches">
+ <h2>Inside the instruments</h2>
+ <div class="row"><a href="dsp-vm/">DSP patch bench</a><p>Step through a patch, try <a href="dsp-vm/studio.html?patch=harmony">Harmony</a> or explore the <a href="dsp-vm/guide.html">interactive opcode guide</a>.</p></div>
+ <div class="row"><a href="sequencer/">Sequencer</a><p>Play After Hours, record a phrase and edit individual hits.</p></div>
+ <div class="row"><a href="patchbay/">Patchbay</a><p>In Midnight Glass, play one note, hear a chord and choose which to record.</p></div>
+ <div class="row"><a href="lua-runtime/">Lua studio</a><p>Choose Trace → Play Atlas. The pattern keeps playing after Lua closes.</p></div>
+ <div class="row"><a href="studio/apc.html">APC Key 25 simulator</a><p>Tap the virtual pads to route keys to different instruments.</p></div>
+ <div class="row"><a href="probe-hub/">Probe Hub simulator</a><p>Select a target and start debugging. Try switching while the first board is busy.</p></div>
+ <div class="row"><a href="studio/Studio.html">Pico recordings</a><p>Hear six sets with CPU measurements or explore the <a href="studio/First-Light.html">First Light recording</a>.</p></div>
+</section>
+</main>
+<footer><span>Built from the <a href="https://github.com/NevynIt/miniMIDI-v2/tree/main/labs">miniMIDI experiments</a></span>
+<nav><a href="https://github.com/NevynIt/miniMIDI-v2/blob/main/labs/README.md#uf2-downloads">Pico &amp; Pico 2 firmware</a>
+<a href="https://github.com/NevynIt/miniMIDI-v2/blob/main/docs/product-guide/miniMIDI-v2.md">Hardware guide</a></nav></footer>
+</body>
+</html>

@@ -1,0 +1,102 @@
+; PRISM • two voices, a shared motion signal and a stereo bus
+; MIDI on any port or channel. CC74 brightness, CC71 tone, CC7 master.
+@instrument Keys 2 b3 0 oldest 0 0
+@track b1 out0
+@track b1 out1
+@track b4 in2
+@track b4 out2
+@track b5 in3
+@track b5 out3
+
+@part Motion - mute
+.shared shimmer b2 1
+.index phase auto 0
+.index step auto 0
+.param speed auto 0.1 8 1.4 hz 1
+block:
+  ; Advance the shared LFO by one block, at any block size.
+  tune step, speed
+  size x
+  imul step, x
+  next out, phase, step
+  mul out, 0.28
+  add out, 0.7
+  sel i0, shimmer
+  store i0, 0
+  ret
+
+@part Tines Keys mute
+.shared notes b3 6
+.shared shimmer b2 1
+.stream sum b1
+.group bell auto fm6
+.group tone auto pole
+.group env auto vca
+.index cell auto 0
+.param brightness auto 0 1 0.52 ratio 74
+.param colour auto 0 1 0.58 ratio 71
+setup:
+  sel i0, notes
+  sel i1, shimmer
+  mov bell.op1.level, 0.27
+  mov bell.op3.level, 0.14
+  mov bell.op5.level, 0.07
+  mov bell.feedback, 0.18
+  mov env.rise, 0.004
+  mov env.fall, 0.00015
+  ret
+attack:
+  slot cell
+  lkp_arr i0, cell
+  note bell.op1.step, out
+  lit bell.op2.step, bell.op1.step
+  shl bell.op2.step, 1
+  lit bell.op3.step, bell.op1.step
+  lit bell.op4.step, bell.op1.step
+  imul bell.op4.step, 3
+  lit bell.op5.step, bell.op2.step
+  lit bell.op6.step, bell.op1.step
+  imul bell.op6.step, 5
+  inc cell
+  lkp_arr i0, cell
+  mov env.target, out
+  ret
+release:
+  mov env.target, 0
+  ret
+stop:
+  mov env.gain, 0
+  mov env.target, 0
+  ret
+block:
+  lkp_arr i1, 0
+  mul out, brightness
+  mov bell.op2.level, out
+  mul out, 0.55
+  mov bell.op4.level, out
+  mul out, 0.5
+  mov bell.op6.level, out
+  mov tone.amount, colour
+  mul tone.amount, 0.93
+  add tone.amount, 0.06
+  ret
+sample:
+  native fm5, x, bell
+  native pole, x, tone
+  native vca, x, env
+  write 0, x
+  ret
+postblock:
+  mix sum, out0
+  jnz env.gain, tail
+  jnz env.target, tail
+  done
+tail:
+  ret
+
+@part Master - mute
+.stream sum b1
+.param volume auto 0 1 0.75 ratio 7
+postblock:
+  gain sum, volume
+  ret

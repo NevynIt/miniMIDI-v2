@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>miniMIDI · DSP Lab</title>
+    <link rel="stylesheet" href="assets-6befa8a29bab699e/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <a href="../">
+          <svg
+            viewBox="0 0 42 32"
+            width="39"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3.6"
+            stroke-linecap="round"
+          >
+            <path d="M3 14v4m7-11v18m7-22v26m7-18v10m7-16v22m7-15v8" /></svg
+          >miniMIDI
+        </a>
+        <span>DSP Lab</span>
+      </div>
+      <div class="spacer"></div>
+      <span class="light" id="status">Loading</span>
+      <select id="profile" aria-label="Build profile">
+        <option value="FLOAT32">Float32</option>
+        <option value="FIXED16">Fixed16</option>
+        <option value="FIXED32">Fixed32</option>
+        <option value="FLOAT64">Float64</option>
+      </select>
+      <button id="open">Open</button><input id="file" type="file" accept=".json,.dsp,.dvm,.txt" hidden />
+      <select id="save" aria-label="Save as">
+        <option value="">Save as…</option>
+        <option value="dsp">Source · .dsp</option>
+        <option value="dvm">Program · .dvm</option>
+        <option value="json">Session · .json</option>
+      </select>
+      <a class="action studioLink" href="studio.html">Studio · MIDI &amp; trace ↗</a>
+      <a class="action" id="help" href="guide.html" target="_blank" rel="noopener">Guide ↗</a>
+    </header>
+    <main>
+      <section class="toolbar">
+        <label class="stack"
+          >Example patch<select id="patch">
+            <option value="pluck">01　Twin pluck</option>
+            <option value="glass">02　Glass keys</option>
+            <option value="echo">03　Tape echo</option>
+            <option value="lowpass">04　Stereo low-pass</option>
+            <option value="drive">05　Overdrive</option>
+            <option value="ring">06　Robot voice</option>
+            <option value="sidechain">07　Ducking</option>
+            <option value="twins">08　Twin voices</option>
+            <option value="click">09　Find the click</option>
+            <option value="runaway">10　Runaway loop</option>
+            <option value="tone">11　First oscillator</option>
+            <option value="duobell">12　Duo bell · FM pair</option>
+            <option value="" hidden>Custom patch</option>
+          </select></label
+        >
+        <label class="stack"
+          >Audio input<select id="source">
+            <option value="demo">Demo beat</option>
+            <option value="tone">Test tone</option>
+            <option value="wav">Loop WAV…</option>
+            <option value="mic">Microphone…</option>
+            <option value="off">Silence</option>
+          </select></label
+        >
+        <input id="audioFile" type="file" accept="audio/*" hidden />
+        <select id="device" hidden aria-label="Input device"></select>
+        <div class="spacer"></div>
+        <button id="play" class="primary">▶　Play</button>
+        <button id="stop">■　Stop</button>
+        <button id="record" title="Record the output and download a WAV">●　Record</button>
+        <button id="capture">◎　Capture</button>
+      </section>
+      <div id="notice" role="status" hidden></div>
+      <div class="grid">
+        <section class="panel editor">
+          <div class="bar">
+            <button class="tab active" id="sourceTab">Assembly</button
+            ><button class="tab" id="binaryTab">Disassembly</button
+            ><button class="tab" id="hexTab">Hex</button><span class="spacer"></span
+            ><button class="apply" id="apply" title="Ctrl or Cmd + Enter">Apply ↵</button>
+          </div>
+          <div class="code" id="editorView">
+            <pre id="numbers" aria-hidden="true"></pre>
+            <pre id="highlight" aria-hidden="true"></pre>
+            <textarea
+              id="sourceText"
+              wrap="off"
+              autocomplete="off"
+              spellcheck="false"
+              autocapitalize="off"
+              aria-label="Assembly editor"
+            ></textarea>
+          </div>
+          <div class="code" id="hexPanel" hidden>
+            <div class="hexBody">
+              <div class="hexTop">
+                <strong>DVM1</strong
+                ><span id="hexRange" title="Instruction offsets in the active program"></span>
+                <span class="spacer"></span><button id="fileToggle">Full file</button>
+              </div>
+              <div id="instructionView">
+                <div class="hexRow heading">
+                  <span>Offset</span><span>PC</span><span>Op</span><span>A B C</span><span>Instruction</span>
+                </div>
+                <div id="hexRows" aria-label="Compiled instructions"></div>
+                <div class="hexTop">
+                  <span id="hexSelection" aria-live="polite"></span
+                  ><a id="opGuide" target="_blank" rel="noopener"></a>
+                </div>
+                <div class="byteFields" id="hexFields"></div>
+              </div>
+              <div id="fileView" hidden>
+                <div class="hexTop">
+                  <select id="fileSection" aria-label="Jump to file section"></select>
+                  <span class="spacer"></span><span id="fileRange"></span>
+                </div>
+                <div id="fileRows"></div>
+                <div class="hexTop">
+                  <button id="filePrev" aria-label="Previous page">←</button>
+                  <label
+                    >Page <input id="filePage" type="number" min="1" value="1" /> <span id="filePages"></span
+                  ></label>
+                  <button id="fileNext" aria-label="Next page">→</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="foot">
+            <span id="stats"></span><span class="spacer"></span
+            ><label><input id="keep" type="checkbox" checked /> Keep state</label
+            ><button id="reset">Restart</button>
+          </div>
+        </section>
+        <div class="rack">
+          <section class="panel">
+            <div class="bar">
+              <h2>Signal</h2>
+              <span class="legend dry">Input</span><span class="legend wet">Output</span>
+              <div class="spacer"></div>
+              <button id="scope" class="tab active">Waveform</button
+              ><button id="spectrum" class="tab">Spectrum</button>
+            </div>
+            <div class="display">
+              <canvas id="signal" aria-label="Input and output signals"></canvas><span id="mode"></span
+              ><span id="rate"></span>
+            </div>
+            <div class="foot">
+              <button id="attack">Attack</button><button id="release">Release</button
+              ><button id="gate">Cut</button>
+              <div class="spacer"></div>
+              <label
+                >Mix
+                <input
+                  aria-label="Wet mix"
+                  id="mix"
+                  type="range"
+                  min="0"
+                  max="1"
+                  value="1"
+                  step=".01" /></label
+              ><button id="bypass" aria-pressed="false">Bypass</button>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="bar">
+              <h2>Parameters</h2>
+              <div class="spacer"></div>
+              <button class="tab" id="fine" aria-pressed="false">Fine</button
+              ><button id="midiToggle" class="tab">MIDI surface ↓</button>
+            </div>
+            <div id="params"></div>
+            <div class="foot" id="midiPanel" hidden>
+              <a class="studioLink" href="studio.html?patch=pluck">Play polyphonic MIDI in Studio ↗</a
+              ><label>CC <input id="cc" type="number" min="0" max="127" value="74" /></label>
+              <label
+                ><input
+                  id="ccValue"
+                  aria-label="Simulated MIDI CC"
+                  type="range"
+                  min="0"
+                  max="127"
+                  value="64"
+                />
+                <output id="ccOut">64</output></label
+              >
+              <button id="send">Send</button><button id="connect">Connect MIDI</button>
+              <select id="ports" aria-label="MIDI port" hidden></select>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="bar">
+              <h2 title="First frame after attack, up to 2048 instructions">Signal flow</h2>
+              <div class="spacer"></div>
+              <span id="layout"></span>
+            </div>
+            <div id="flow"></div>
+          </section>
+        </div>
+      </div>
+      <section class="panel debug" id="debug">
+        <div class="bar">
+          <h2>Debugger</h2>
+          <span id="position"></span>
+          <div class="spacer"></div>
+          <button id="retest">Test edit on capture</button><button id="break">Set breakpoint</button
+          ><button id="rewind">↶ Rewind</button><button id="step">Step →</button><button id="run">Run</button>
+        </div>
+        <div id="trace"></div>
+        <div id="difference" hidden></div>
+        <canvas id="overlay" hidden aria-label="Captured output in amber, edited output in mint"></canvas>
+        <div class="inspect">
+          <div>
+            <div class="sub">
+              <h3>Registers</h3>
+              <label><input id="all" type="checkbox" /> All</label>
+            </div>
+            <div id="registers"></div>
+          </div>
+          <div>
+            <div class="sub">
+              <h3>Buffer</h3>
+              <select id="bufferSelect" aria-label="Inspect buffer"></select>
+            </div>
+            <canvas id="buffer" aria-label="Buffer contents"></canvas>
+            <label
+              >Index <input type="number" id="index" min="0" value="0" /> <output id="cell"></output
+            ></label>
+          </div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="bar">
+          <h2>Precision comparison</h2>
+          <span class="spacer"></span><button id="compare">Compare profiles</button>
+        </div>
+        <div id="results">
+          Render one second of the active patch in four builds. Listen and compare with Float64.
+        </div>
+      </section>
+    </main>
+    <script type="module" src="assets-6befa8a29bab699e/app.js"></script>
+  </body>
+</html>

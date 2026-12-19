@@ -1,0 +1,92 @@
+; HIGHEST · listen to one attack per chord, count every held key.
+@instrument Keys 6 b3 0 oldest 0 0
+@part Crown - mute
+.in midi keys
+.out midi top
+.group m auto midi
+.index best auto 0
+.index held auto 0
+.buffer active b0 128
+.shared count b2 1
+setup:
+  sel i0, active
+  sel i1, count
+  ret
+block:
+  lit best, 0
+  each m, keys, attack
+    jlt m.key, best, nextkey
+    lit best, m.key
+nextkey:
+  end
+  each m, keys, notes
+    mmatch x, m, 2
+    jz x, up
+    inc held
+    jne best, m.key, skip
+    lit out, 1
+    store i0, m.key
+    emit top, m
+    jmp skip
+up:
+    jz held, skip
+    dec held
+    lkp_arr i0, m.key
+    jz out, skip
+    lit out, 0
+    store i0, m.key
+    emit top, m
+skip:
+  end
+  lit x, held
+  imul x, 20
+  from7 out, x
+  store i1, 0
+  ret
+@part Chimes Keys mix
+.shared notes b3 18
+.shared count b2 1
+.group bell auto fm2
+.group env auto vca
+.index cell auto 0
+.param colour auto 0 0.6 0.18 ratio -
+setup:
+  sel i0, notes
+  mov bell.op1.level, 0.15
+  mov env.rise, 0.005
+  mov env.fall, 0.00015
+  ret
+attack:
+  slot cell
+  lkp_arr i0, cell
+  note bell.op1.step, out
+  lit bell.op2.step, bell.op1.step
+  shl bell.op2.step, 1
+  inc cell
+  lkp_arr i0, cell
+  mov env.target, out
+  ret
+release:
+  mov env.target, 0
+  ret
+stop:
+  mov env.gain, 0
+  mov env.target, 0
+  ret
+block:
+  sel i1, count
+  lkp_arr i1, 0
+  mov bell.op2.level, out
+  ret
+sample:
+  native fm2, x, bell
+  native vca, x, env
+  write 0, x
+  ret
+postblock:
+  jnz env.gain, tail
+  jnz env.target, tail
+  done
+tail:
+  ret
+@route Crown.top Keys

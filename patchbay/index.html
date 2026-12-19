@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>miniMIDI · Patchbay</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header><div class="wrap bar">
+  <h1><svg viewBox="0 0 34 32" width="32" height="32" aria-hidden="true"><path fill="currentColor" d="M1 7h6v21H1zM10 3h6v15h-6zM19 11h6v18h-6zM28 3h5v20h-5z"/></svg><span>mini<b>MIDI</b></span><i>/</i> Patchbay</h1>
+  <div class="gap"></div>
+  <div id="engine"><i></i><span id="status">Loading</span></div>
+  <button id="panic" title="Silence the rig and hold until Resume (Esc)">Panic</button>
+</div></header>
+<main class="wrap">
+  <div class="strip">
+    <div class="line presets">
+      <span class="over">Scene</span><select id="scene" aria-label="Load scene"></select>
+      <button id="reset" title="Restore this scene" aria-label="Restore this scene"></button>
+      <button id="undo" title="Undo the last patch edit" aria-label="Undo"></button>
+      <button id="open" title="Open a saved patch" aria-label="Open patch"></button>
+      <button id="save" title="Save this patch as a file" aria-label="Save patch"></button>
+      <input type="file" id="project" accept=".json" hidden>
+    </div>
+    <div class="line controls">
+      <label class="tempo"><input type="number" value="104" min="50" max="195" id="bpm"> BPM</label>
+      <button id="play" class="go">Play pattern</button>
+    </div>
+  </div>
+  <div id="notice" role="status" hidden></div>
+  <div id="desk">
+    <section class="panel bay">
+      <div class="caption">
+        <nav class="tabs" aria-label="Signal">
+          <button id="midi" aria-pressed="true">MIDI</button>
+          <button id="audio" aria-pressed="false">Audio</button>
+        </nav>
+        <span class="gap"></span>
+        <nav class="toggle" aria-label="View" id="views">
+          <button data-view="pads" aria-pressed="true">Matrix</button>
+          <button data-view="diagram">Wiring</button>
+          <button data-view="list">List</button>
+        </nav>
+      </div>
+      <div id="board"></div>
+      <div id="foot">
+        <span class="swatch"></span><span id="links"></span>
+        <span id="issues"></span><span class="gap"></span>
+        <button id="batch" title="Change several cables in a single tick">Edit together</button>
+        <button id="apply" hidden>Apply</button>
+      </div>
+    </section>
+    <aside>
+      <section class="panel output">
+        <div class="line">
+          <span class="over">Listen</span>
+          <select id="listen" aria-label="Listen to"><option value="0">Monitor L / R</option><option value="1">USB 1 / 2</option><option value="2">USB 3 / 4</option></select>
+          <span class="gap"></span><button id="enable" title="Start audio for autonomous sources">Start audio</button>
+        </div>
+        <canvas id="scope" width="660" height="134" aria-label="Live left and right waveforms"></canvas>
+        <div class="line gain"><span id="volumeIcon"></span><input id="volume" aria-label="Listening level" type="range" min="0" max="100" value="65"><output id="vol">65%</output><span class="meters"><i id="peakL"></i><i id="peakR"></i></span></div>
+      </section>
+      <section class="panel inspect">
+        <div class="line"><span id="role" class="over"></span><span class="gap"></span><select id="port" aria-label="Inspect a port"></select></div>
+        <div id="part"></div>
+        <div id="chain"></div>
+        <select id="add" aria-label="Add an effect"></select>
+        <div id="cables"></div>
+      </section>
+    </aside>
+  </div>
+  <section class="panel keyboard">
+    <div class="caption">
+      <nav class="tabs" id="player" aria-label="Input">
+        <button data-tab="keys" aria-pressed="true">P-85</button>
+        <button data-tab="steps">Sequence</button>
+        <button data-tab="kit">Studio Kit</button>
+        <button data-tab="devices">Devices</button>
+      </nav>
+      <span class="gap"></span>
+      <div class="line take">
+        <button id="rec" title="Record the Recorder input. Starts a fresh take.">Record</button>
+        <span id="takeCount">0 events</span>
+        <button id="replay" disabled title="Play the take once through Playback">Replay</button>
+      </div>
+    </div>
+    <div id="keys" class="page">
+      <div id="piano"></div>
+      <div class="line row">
+        <span class="over">APC · CC74</span><input id="knob" type="range" min="0" max="127" value="70" aria-label="APC CC74"><output id="colour">70</output>
+        <button id="sustain" aria-pressed="false" title="CC64 via APC knob">Sustain</button>
+        <span class="gap"></span><span id="hint">Play with A S D F or touch the keys</span>
+      </div>
+    </div>
+    <div id="steps" class="page" hidden><div id="pattern"></div><div class="line row export"><span>Choose a note or rest for each sixteenth.</span><span class="gap"></span><button id="bounce" title="Render two pattern passes and one second of spill using the selected listening pair">Export pattern WAV</button></div></div>
+    <div id="kit" class="page" hidden>
+      <div class="line row"><b>Studio Kit</b> <span>One player · four mono outputs</span><span class="gap"></span>
+      <label>Snare delay <input type="range" min="0" max="100" value="0" id="snare"></label><output id="snareAmt"></output></div>
+      <div id="kitports"></div>
+      <div class="line row"><label>Slot 1 <select id="slot1"></select></label><label>Slot 2 <select id="slot2"></select></label><button id="slots">Show only slots</button></div>
+    </div>
+    <div id="devices" class="page" hidden>
+      <div class="line row">
+        <label>External synth <select id="ext"><option value="0">Connected</option><option value="1">Unplugged</option><option value="2">Other device</option></select></label>
+        <label><input id="tdm" type="checkbox"> TDM link</label><button id="remote">Play Pico B</button><span id="received"></span>
+      </div>
+      <div class="line row">
+        <label>Clicks <select id="stereo"><option value="1">Stereo</option><option value="0">Mono on L</option></select></label>
+        <label>Tick <select id="tick"><option value="48">48 frames</option><option value="64">64 frames</option></select></label>
+        <button id="loadclip">Mic · load audio</button><button id="unload">Use pulses</button><input id="file" type="file" accept="audio/*" hidden>
+      </div>
+      <p>All devices are simulated. The Mic loops up to eight seconds of a local file. No data leaves this page.</p>
+    </div>
+  </section>
+  <details class="panel" id="trace"><summary>Signal log <span id="info"></span></summary>
+    <div class="line row"><select id="filter" aria-label="Log port"></select><button id="probe">Send seven events</button><button id="clear">Clear</button><button id="csv">Save CSV</button></div>
+    <div id="stats"></div><div id="journal"></div>
+  </details>
+  <footer>
+    <span>miniMIDI &nbsp;/&nbsp; Patchbay</span>
+    <a id="night-ferry" hidden href="./artifacts/Night-Ferry.html" target="_blank" rel="noopener">Play Night Ferry ↗</a>
+    <span>48 kHz &nbsp;·&nbsp; C++ / WASM &nbsp;·&nbsp; Simulated ports</span>
+  </footer>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

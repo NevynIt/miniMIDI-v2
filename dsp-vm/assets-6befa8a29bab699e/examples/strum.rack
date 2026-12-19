@@ -1,0 +1,95 @@
+; STRUM · hold a chord on keys. A second player's hits give it rhythm.
+@instrument Strings 6 b3 0 oldest 0 0
+@part Strum - mute
+.in midi keys
+.in midi hits
+.out midi chord
+.group m auto midi
+.group pick auto midi
+.index pitch auto 0
+.index velocity auto 0
+.index striking auto 0
+.buffer held b0 128
+.buffer sounding b1 128
+setup:
+  sel i0, held
+  sel i1, sounding
+  ret
+block:
+  each m, *, notes
+    jeq m.port, hits, strike
+    mmatch out, m, 2
+    store i0, m.key
+    jmp next
+strike:
+    mmatch striking, m, 2
+    lit velocity, m.velocity
+    lit pitch, 0
+scan:
+    lkp_arr i1, pitch
+    jz out, pluck
+    make pick, note_off, 1
+    lit pick.key, pitch
+    emit chord, pick
+    lit out, 0
+    store i1, pitch
+pluck:
+    jz striking, advance
+    lkp_arr i0, pitch
+    jz out, advance
+    make pick, note_on, 1
+    lit pick.key, pitch
+    lit pick.velocity, velocity
+    emit chord, pick
+    lit out, 1
+    store i1, pitch
+advance:
+    inc pitch
+    jlt pitch, 128, scan
+next:
+  end
+  ret
+@part Chimes Strings mix
+.shared notes b3 18
+.group bell auto fm2
+.group env auto vca
+.index cell auto 0
+.param colour auto 0 0.6 0.18 ratio -
+setup:
+  sel i0, notes
+  mov bell.op1.level, 0.15
+  mov env.rise, 0.005
+  mov env.fall, 0.00015
+  ret
+attack:
+  slot cell
+  lkp_arr i0, cell
+  note bell.op1.step, out
+  lit bell.op2.step, bell.op1.step
+  shl bell.op2.step, 1
+  inc cell
+  lkp_arr i0, cell
+  mov env.target, out
+  ret
+release:
+  mov env.target, 0
+  ret
+stop:
+  mov env.gain, 0
+  mov env.target, 0
+  ret
+block:
+  mov bell.op2.level, colour
+  ret
+sample:
+  native fm2, x, bell
+  native vca, x, env
+  write 0, x
+  ret
+postblock:
+  jnz env.gain, tail
+  jnz env.target, tail
+  done
+tail:
+  ret
+@route Strum.chord Strings
