@@ -10,7 +10,7 @@ with sync_playwright() as pw:
         page = browser.new_page(viewport={"width": width, "height": height})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto("http://127.0.0.1:8113/")
+        page.goto("http://127.0.0.1:8113/simulator.html")
         page.get_by_text("WASM ready").wait_for(timeout=5000)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
