@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1240" height="1660" id="layout" viewBox="-156 -225 1240 1660" role="img" aria-labelledby="diagram-name diagram-desc">
-<title id="diagram-name">miniMIDI bench, photo 1 orientation</title><desc id="diagram-desc">Probe upper left, B upper right, A lower left and C lower right. The microSD reader sits between the upper 5 V inlet and amplifier A on the left. From the top, orange 3V3, white CS, yellow MOSI, orange CLK, blue MISO and black GND. OLED on B uses blue SDA and grey SCL. TDM uses rows 35–40. A drives yellow D0, B drives white D1 and C drives grey D2. Leave GP7 open on all YDs. Wire numbers match bench-wires.csv. Dashed USB paths are conditional. Join the adapter negative and all grounds. Use PC USB for the probe and A. The external adapter powers B, C and the black hub. Lower V is red +5 V. Orange D− goes to A GP17, yellow D+ to A GP16. Black G joins A p23 and external ground. Keep positive sources separate.</desc>
+<title id="diagram-name">miniMIDI bench, photo 1 orientation</title><desc id="diagram-desc">Probe upper left, B upper right, A lower left and C lower right. The microSD reader sits between the upper 5 V inlet and amplifier A on the left. From the top, orange 3V3, white CS, yellow MOSI, orange CLK, blue MISO and black GND. OLED on B uses blue SDA and grey SCL. TDM uses rows 35–40. A drives yellow D0, B drives white D1 and C drives grey D2. Leave GP7 open on all YDs. Wire numbers match bench-wires.csv. Dashed USB paths are conditional. Join the USB ground and all grounds. Use PC USB for the probe and A. Only the powered hub takes 12 V. One 5 V charging port feeds the white inlet for B, C, the strip and the black hub. Lower V is red +5 V. Orange D− goes to A GP17, yellow D+ to A GP16. Black G joins A p23 and external ground. Keep positive sources separate.</desc>
 <defs>
 <g id="hole"><rect x="-3.6" y="-3.6" width="7.2" height="7.2" rx="1.5" fill="#80909c" opacity=".34"/><rect x="-1.9" y="-1.9" width="3.8" height="3.8" rx=".7" fill="#62727d"/></g>
 <g id="pad">
@@ -128,22 +128,22 @@
 <circle cx="-90" cy="587" r="4.4" fill="#161b22" stroke="none" stroke-width="1.2"/>
 <text x="-78" y="591" fill="#172c3c" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="start">GND</text>
 <text x="12" y="591" fill="#475f70" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="end">GND</text>
-<text x="-106" y="657" fill="#172c3c" font-size="13.4" font-family="DejaVu Sans,sans-serif" font-weight="700" text-anchor="start">A / PIO USB</text>
-<path d="M-106 666L-18 666" fill="none" stroke="#a9b9bf" stroke-width="1"/>
-<circle cx="-101" cy="677" r="4.4" fill="#cb283d" stroke="none" stroke-width="1.2"/>
-<text x="-90" y="681" fill="#172c3c" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="start">V</text>
+<text x="-100" y="657" fill="#172c3c" font-size="13.4" font-family="DejaVu Sans,sans-serif" font-weight="700" text-anchor="start">A / PIO USB</text>
+<path d="M-100 666L-12 666" fill="none" stroke="#a9b9bf" stroke-width="1"/>
+<circle cx="-97" cy="677" r="4.4" fill="#cb283d" stroke="none" stroke-width="1.2"/>
+<text x="-87" y="681" fill="#172c3c" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="start">V</text>
 <text x="-19" y="681" fill="#475f70" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="end">EXT 5 V</text>
-<circle cx="-101" cy="692" r="4.4" fill="#e37512" stroke="none" stroke-width="1.2"/>
-<text x="-90" y="696" fill="#172c3c" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="start">D−</text>
+<circle cx="-97" cy="692" r="4.4" fill="#e37512" stroke="none" stroke-width="1.2"/>
+<text x="-87" y="696" fill="#172c3c" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="start">D−</text>
 <text x="-19" y="696" fill="#475f70" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="end">GP17</text>
-<circle cx="-101" cy="707" r="4.4" fill="#ffd522" stroke="#475f70" stroke-width="1.2"/>
-<text x="-90" y="711" fill="#172c3c" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="start">D+</text>
+<circle cx="-97" cy="707" r="4.4" fill="#ffd522" stroke="#475f70" stroke-width="1.2"/>
+<text x="-87" y="711" fill="#172c3c" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="start">D+</text>
 <text x="-19" y="711" fill="#475f70" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="end">GP16</text>
-<circle cx="-101" cy="722" r="4.4" fill="#161b22" stroke="none" stroke-width="1.2"/>
-<text x="-90" y="726" fill="#172c3c" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="start">G</text>
+<circle cx="-97" cy="722" r="4.4" fill="#161b22" stroke="none" stroke-width="1.2"/>
+<text x="-87" y="726" fill="#172c3c" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="start">G</text>
 <text x="-19" y="726" fill="#475f70" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="end">p23</text>
-<circle cx="-101" cy="737" r="4.4" fill="#161b22" stroke="none" stroke-width="1.2"/>
-<text x="-90" y="741" fill="#172c3c" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="start">G</text>
+<circle cx="-97" cy="737" r="4.4" fill="#161b22" stroke="none" stroke-width="1.2"/>
+<text x="-87" y="741" fill="#172c3c" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="start">G</text>
 <text x="-19" y="741" fill="#475f70" font-size="11.8" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="end">EXT GND</text>
 <text x="859" y="496" fill="#172c3c" font-size="13.4" font-family="DejaVu Sans,sans-serif" font-weight="700" text-anchor="start">OLED on B</text>
 <path d="M859 505L1052 505" fill="none" stroke="#a9b9bf" stroke-width="1"/>
@@ -181,13 +181,13 @@
 <path d="M747 1123L1054 1123" fill="none" stroke="#a9b9bf" stroke-width="1"/>
 <text x="747" y="1143" fill="#475f70" font-size="12" font-family="DejaVu Sans,sans-serif" font-weight="500" text-anchor="start">Do not bridge VIN and VO. Check host CC,</text>
 <text x="747" y="1160" fill="#475f70" font-size="12" font-family="DejaVu Sans,sans-serif" font-weight="500" text-anchor="start">VBUS protection and supply isolation first.</text>
-<text x="747" y="1177" fill="#475f70" font-size="12" font-family="DejaVu Sans,sans-serif" font-weight="500" text-anchor="start">Red hub is bus-powered. See sheet 14.</text>
+<text x="747" y="1177" fill="#475f70" font-size="12" font-family="DejaVu Sans,sans-serif" font-weight="500" text-anchor="start">C needs upstream VBUS. See sheet 14.</text>
 <path d="M-124 1327L1050 1327" fill="none" stroke="#acbdc4" stroke-width="1"/>
 <text x="-124" y="1353" fill="#172c3c" font-size="16" font-family="DejaVu Sans,sans-serif" font-weight="700" text-anchor="start">Installed wiring and USB checks</text>
 <text x="-124" y="1375" fill="#475f70" font-size="13" font-family="DejaVu Sans,sans-serif" font-weight="500" text-anchor="start">Rings mark endpoints. Use the printed pins or a free hole on their strip.</text>
 <text x="-124" y="1395" fill="#475f70" font-size="13" font-family="DejaVu Sans,sans-serif" font-weight="500" text-anchor="start">Black jumpers connect L/R to GND on both mics. White goes to WS.</text>
 <text x="484" y="1353" fill="#172c3c" font-size="16" font-family="DejaVu Sans,sans-serif" font-weight="700" text-anchor="start">Two sources, common ground</text>
-<text x="484" y="1375" fill="#475f70" font-size="13" font-family="DejaVu Sans,sans-serif" font-weight="500" text-anchor="start">PC powers A and probe. B, C, strip and black hub share the 5 V adapter.</text>
+<text x="484" y="1375" fill="#475f70" font-size="13" font-family="DejaVu Sans,sans-serif" font-weight="500" text-anchor="start">PC powers A and probe. One hub port feeds the white 5 V inlet.</text>
 <text x="484" y="1395" fill="#475f70" font-size="13" font-family="DejaVu Sans,sans-serif" font-weight="500" text-anchor="start">Keep A VIN and all VO pins open. Dashed USB paths wait for checks.</text>
 <rect x="155.6" y="117" width="311" height="947" rx="5" fill="#122c41" stroke="none" stroke-width="1" opacity=".16"/>
 <rect x="154" y="114" width="311" height="947" rx="5" fill="#fffdf6" stroke="#adb9bd" stroke-width="1"/>
@@ -967,9 +967,17 @@
 <rect x="526" y="-82" width="28" height="5" rx="1" fill="#4e6679" stroke="none" stroke-width="1"/>
 <rect x="343" y="-57" width="12" height="24" rx="2" fill="#526776" stroke="none" stroke-width="1"/>
 <rect x="372.6" y="1176" width="264" height="83" rx="8" fill="#122c41" stroke="none" stroke-width="1" opacity=".16"/>
-<rect x="371" y="1173" width="264" height="83" rx="8" fill="#a82e39" stroke="#70202e" stroke-width="1"/>
-<text x="503" y="1211" fill="#ffffff" font-size="18" font-family="DejaVu Sans,sans-serif" font-weight="700" text-anchor="middle">RED HUB</text>
-<text x="503" y="1231" fill="#ffe7df" font-size="10" font-family="DejaVu Sans Mono,monospace" font-weight="600" text-anchor="middle">C HOST   /   AUDIO + ZERO + APC</text>
+<rect x="371" y="1173" width="264" height="83" rx="8" fill="#10636b" stroke="#0c4552" stroke-width="1"/>
+<rect x="91.6" y="1164" width="169" height="50" rx="5" fill="#122c41" stroke="none" stroke-width="1" opacity=".16"/>
+<rect x="90" y="1161" width="169" height="50" rx="5" fill="#172c3c" stroke="#10202a" stroke-width="1"/>
+<text x="174" y="1182" fill="#ffffff" font-size="14" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">12 V  /  2.5 A</text>
+<text x="174" y="1198" fill="#e5f3f6" font-size="10.2" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">119  ·  HUB ONLY</text>
+<rect x="365" y="1185" width="12" height="16" rx="2" fill="#101923" stroke="none" stroke-width="1"/>
+<rect x="405" y="1168" width="31" height="9" rx="2" fill="#ffffff" stroke="#172c3c" stroke-width="1"/>
+<text x="419" y="1189" fill="#ffffff" font-size="10.3" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">5 V OUT</text>
+<text x="594" y="1189" fill="#ffffff" font-size="10.3" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">UPSTREAM</text>
+<text x="503" y="1211" fill="#ffffff" font-size="18" font-family="DejaVu Sans,sans-serif" font-weight="700" text-anchor="middle">POWERED HUB</text>
+<text x="503" y="1231" fill="#d7f0ee" font-size="10" font-family="DejaVu Sans Mono,monospace" font-weight="600" text-anchor="middle">C HOST   /   AUDIO + ZERO + APC</text>
 <rect x="402" y="1251" width="28" height="10" rx="1" fill="#101923" stroke="none" stroke-width="1"/>
 <rect x="483" y="1251" width="28" height="10" rx="1" fill="#101923" stroke="none" stroke-width="1"/>
 <rect x="565" y="1251" width="28" height="10" rx="1" fill="#101923" stroke="none" stroke-width="1"/>
@@ -1656,7 +1664,7 @@
 <rect x="602" y="887.5" width="45" height="45" rx="2" fill="#0c141c" stroke="#415061" stroke-width="0.9"/>
 <circle cx="608.3" cy="893.8" r="1.6649999999999998" fill="#849194" stroke="none" stroke-width="1"/>
 <text x="624.5" y="919" fill="#ffffff" font-size="26" font-family="DejaVu Sans,sans-serif" font-weight="700" text-anchor="middle">C</text>
-<text x="624.5" y="948" fill="#cae6fb" font-size="11" font-family="DejaVu Sans,sans-serif" font-weight="700" text-anchor="middle">RED</text>
+<text x="624.5" y="948" fill="#cae6fb" font-size="11" font-family="DejaVu Sans,sans-serif" font-weight="700" text-anchor="middle">HOST</text>
 <text x="624.5" y="879" fill="#dfe6ed" font-size="10" font-family="DejaVu Sans Mono,monospace" font-weight="600" text-anchor="middle">YD-2040</text>
 <text x="624.5" y="864" fill="#ffcb71" font-size="10" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">ID  01</text>
 <text x="624.5" y="844" fill="#bdd4e3" font-size="9" font-family="DejaVu Sans Mono,monospace" font-weight="650" text-anchor="middle">SLOT 3</text>
@@ -1681,15 +1689,12 @@
 <use xlink:href="#pad" x="235" y="460.75"/>
 <text x="194" y="463.75" fill="#ffffff" font-size="9.1" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="end">G</text>
 <g id="wall-adapter">
-<path d="M-70 440L148 440" fill="none" stroke="#475f70" stroke-width="15"/>
-<path d="M-70 440L148 440" fill="none" stroke="#ffffff" stroke-width="11"/>
 <rect x="41.6" y="420" width="110" height="45" rx="7" fill="#122c41" stroke="none" stroke-width="1" opacity=".16"/>
 <rect x="40" y="417" width="110" height="45" rx="7" fill="#ffffff" stroke="#475f70" stroke-width="1"/>
 <text x="95" y="437" fill="#172c3c" font-size="12" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">POWER</text>
 <text x="95" y="452" fill="#475f70" font-size="9.5" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">5 V  ONLY</text>
-<rect x="-96" y="406" width="111" height="68" rx="7" fill="#172c3c" stroke="none" stroke-width="1"/>
-<text x="-40" y="436" fill="#ffffff" font-size="12" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">ADAPTER</text>
-<text x="-40" y="455" fill="#ffffff" font-size="11" font-family="DejaVu Sans Mono,monospace" font-weight="600" text-anchor="middle">5 V / 1.8 A</text>
+<text x="-44" y="429" fill="#172c3c" font-size="11.6" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">HUB 5 V OUT</text>
+<text x="-44" y="463" fill="#475f70" font-size="10.7" font-family="DejaVu Sans Mono,monospace" font-weight="600" text-anchor="middle">120  /  WHITE</text>
 </g>
 <rect x="164.6" y="695" width="83" height="65" rx="3" fill="#122c41" stroke="none" stroke-width="1" opacity=".16"/>
 <rect x="163" y="692" width="83" height="65" rx="3" fill="#116f54" stroke="#054532" stroke-width="1"/>
@@ -1930,6 +1935,18 @@
 <circle cx="581.9" cy="709.97" r="1.8" fill="#515d68" stroke="none" stroke-width="1"/>
 <circle cx="596.2" cy="709.97" r="3.5" fill="#ffffff" stroke="#515d68" stroke-width="1.2"/>
 <g id="leads">
+<g id="lead-119" data-step="119" data-group="power"><title>119  ·  12 V brick → C hub DC input</title>
+<path d="M259 1193L371 1193" fill="none" stroke="#ffffff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M259 1193L371 1193" fill="none" stroke="#172c3c" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M259 1193L371 1193" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity=".28" stroke-dasharray="14 8"/>
+</g>
+<g id="lead-120" data-step="120" data-group="power"><title>120  ·  C hub 5 V port → Upper USB inlet</title>
+<path d="M420 1173L420.00 1158.50Q420 1144 405.50 1144.00L-85.00 1144.00Q-108 1144 -108.00 1121.00L-108.00 463.00Q-108 440 -85.00 440.00L40 440" fill="none" stroke="#43546a" stroke-width="11.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M420 1173L420.00 1158.50Q420 1144 405.50 1144.00L-85.00 1144.00Q-108 1144 -108.00 1121.00L-108.00 463.00Q-108 440 -85.00 440.00L40 440" fill="none" stroke="#ffffff" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
+<path d="M420 1173L420.00 1158.50Q420 1144 405.50 1144.00L-85.00 1144.00Q-108 1144 -108.00 1121.00L-108.00 463.00Q-108 440 -85.00 440.00L40 440" fill="none" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M420 1173L420.00 1158.50Q420 1144 405.50 1144.00L-85.00 1144.00Q-108 1144 -108.00 1121.00L-108.00 463.00Q-108 440 -85.00 440.00L40 440" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity=".28" stroke-dasharray="14 8"/>
+<path d="M420 1173L420.00 1158.50Q420 1144 405.50 1144.00L-85.00 1144.00Q-108 1144 -108.00 1121.00L-108.00 463.00Q-108 440 -85.00 440.00L40 440" fill="none" stroke="#e0e6ea" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
 <g id="lead-8" data-step="8" data-group="probe"><title>008  ·  PC USB → Probe USB-C</title>
 <path d="M58 -32L240.00 -32.00Q284 -32 284.00 12.00L284 152" fill="none" stroke="#43546a" stroke-width="13.9" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M58 -32L240.00 -32.00Q284 -32 284.00 12.00L284 152" fill="none" stroke="#ffffff" stroke-width="13" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
@@ -1953,26 +1970,26 @@
 <path d="M580 -40L602.50 -40.00Q625 -40 625.00 -17.50L625 116" fill="none" stroke="#28333b" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="14 8"/>
 <path d="M580 -40L602.50 -40.00Q625 -40 625.00 -17.50L625 116" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity=".28" stroke-dasharray="14 8"/>
 </g>
-<g id="lead-61" data-step="61" data-group="usb"><title>061  ·  C native USB-C → Red hub upstream</title>
+<g id="lead-61" data-step="61" data-group="usb"><title>061  ·  C native USB-C → C hub upstream</title>
 <path d="M624.5 1070L626 1173" fill="none" stroke="#ffffff" stroke-width="13" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
-<path d="M624.5 1070L626 1173" fill="none" stroke="#aa2e3e" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="14 8"/>
+<path d="M624.5 1070L626 1173" fill="none" stroke="#136172" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="14 8"/>
 <path d="M624.5 1070L626 1173" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity=".28" stroke-dasharray="14 8"/>
 </g>
-<g id="lead-62" data-step="62" data-group="usb"><title>062  ·  Red hub VBUS → Verify host power</title>
+<g id="lead-62" data-step="62" data-group="usb"><title>062  ·  C hub VBUS → Verify host power</title>
 <path d="M626 1173L672.50 1173.00Q675 1173 675.00 1170.50L675 1168" fill="none" stroke="#ffffff" stroke-width="6.3" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
 <path d="M626 1173L672.50 1173.00Q675 1173 675.00 1170.50L675 1168" fill="none" stroke="#cb283d" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="14 8"/>
 </g>
-<g id="lead-63" data-step="63" data-group="usb"><title>063  ·  Red hub port 1 → USB audio dongle</title>
+<g id="lead-63" data-step="63" data-group="usb"><title>063  ·  C hub port 1 → USB audio dongle</title>
 <path d="M416 1256L416.00 1270.00Q416 1284 402.00 1284.00L351.00 1284.00Q334 1284 334.00 1267.00L334.00 1258.50Q334 1243 318.50 1243.00L303 1243" fill="none" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
 <path d="M416 1256L416.00 1270.00Q416 1284 402.00 1284.00L351.00 1284.00Q334 1284 334.00 1267.00L334.00 1258.50Q334 1243 318.50 1243.00L303 1243" fill="none" stroke="#3e4c59" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="14 8"/>
 <path d="M416 1256L416.00 1270.00Q416 1284 402.00 1284.00L351.00 1284.00Q334 1284 334.00 1267.00L334.00 1258.50Q334 1243 318.50 1243.00L303 1243" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity=".28" stroke-dasharray="14 8"/>
 </g>
-<g id="lead-64" data-step="64" data-group="usb"><title>064  ·  Red hub port 2 → Second Zero USB-C</title>
+<g id="lead-64" data-step="64" data-group="usb"><title>064  ·  C hub port 2 → Second Zero USB-C</title>
 <path d="M579 1256L579.00 1272.00Q579 1288 595.00 1288.00L645.00 1288.00Q663 1288 663.00 1270.00L663.00 1268.00Q663 1252 679.00 1252.00L695 1252" fill="none" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
 <path d="M579 1256L579.00 1272.00Q579 1288 595.00 1288.00L645.00 1288.00Q663 1288 663.00 1270.00L663.00 1268.00Q663 1252 679.00 1252.00L695 1252" fill="none" stroke="#172c3c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="14 8"/>
 <path d="M579 1256L579.00 1272.00Q579 1288 595.00 1288.00L645.00 1288.00Q663 1288 663.00 1270.00L663.00 1268.00Q663 1252 679.00 1252.00L695 1252" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity=".28" stroke-dasharray="14 8"/>
 </g>
-<g id="lead-114" data-step="114" data-group="usb"><title>114  ·  Red hub spare port → APC Key 25 USB</title>
+<g id="lead-114" data-step="114" data-group="usb"><title>114  ·  C hub spare port → APC Key 25 USB</title>
 <path d="M497 1256L497.00 1298.00Q497 1311 510.00 1311.00L966.50 1311.00Q974 1311 974.00 1303.50L974 1296" fill="none" stroke="#ffffff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>
 <path d="M497 1256L497.00 1298.00Q497 1311 510.00 1311.00L966.50 1311.00Q974 1311 974.00 1303.50L974 1296" fill="none" stroke="#29576a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="14 8"/>
 <path d="M497 1256L497.00 1298.00Q497 1311 510.00 1311.00L966.50 1311.00Q974 1311 974.00 1303.50L974 1296" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity=".28" stroke-dasharray="14 8"/>
@@ -2433,7 +2450,7 @@
 <g data-step="58"><circle cx="432" cy="695.6" r="4.35" fill="#cb283d" stroke="#ffffff" stroke-width="1.25"/><circle cx="432" cy="695.6" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/><circle cx="235" cy="702" r="4.35" fill="#cb283d" stroke="#ffffff" stroke-width="1.25"/><circle cx="235" cy="702" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/></g>
 <g data-step="59"><circle cx="150" cy="724" r="5.6" fill="#202d39" stroke="#ffffff" stroke-width="1.8"/><circle cx="355" cy="-45" r="5.6" fill="#202d39" stroke="#ffffff" stroke-width="1.8"/></g>
 <g data-step="60"><circle cx="580" cy="-40" r="5.6" fill="#28333b" stroke="#ffffff" stroke-width="1.8"/><circle cx="625" cy="116" r="5.6" fill="#28333b" stroke="#ffffff" stroke-width="1.8"/></g>
-<g data-step="61"><circle cx="624.5" cy="1070" r="5.6" fill="#aa2e3e" stroke="#ffffff" stroke-width="1.8"/><circle cx="626" cy="1173" r="5.6" fill="#aa2e3e" stroke="#ffffff" stroke-width="1.8"/></g>
+<g data-step="61"><circle cx="624.5" cy="1070" r="5.6" fill="#136172" stroke="#ffffff" stroke-width="1.8"/><circle cx="626" cy="1173" r="5.6" fill="#136172" stroke="#ffffff" stroke-width="1.8"/></g>
 <g data-step="63"><circle cx="416" cy="1256" r="5.6" fill="#3e4c59" stroke="#ffffff" stroke-width="1.8"/><circle cx="303" cy="1243" r="5.6" fill="#3e4c59" stroke="#ffffff" stroke-width="1.8"/></g>
 <g data-step="64"><circle cx="579" cy="1256" r="5.6" fill="#172c3c" stroke="#ffffff" stroke-width="1.8"/><circle cx="695" cy="1252" r="5.6" fill="#172c3c" stroke="#ffffff" stroke-width="1.8"/></g>
 <g data-step="65"><circle cx="257" cy="990.35" r="4.35" fill="#e35216" stroke="#ffffff" stroke-width="1.25"/><circle cx="257" cy="990.35" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/><circle cx="338" cy="362" r="4.35" fill="#e35216" stroke="#ffffff" stroke-width="1.25"/><circle cx="338" cy="362" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/></g>
@@ -2481,7 +2498,9 @@
 <g data-step="113"><circle cx="572" cy="929.09" r="4.35" fill="#161b22" stroke="#ffffff" stroke-width="1.25"/><circle cx="572" cy="929.09" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/><circle cx="572" cy="872.33" r="4.35" fill="#161b22" stroke="#ffffff" stroke-width="1.25"/><circle cx="572" cy="872.33" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/></g>
 <g data-step="114"><circle cx="497" cy="1256" r="5.6" fill="#29576a" stroke="#ffffff" stroke-width="1.8"/><circle cx="974" cy="1296" r="5.6" fill="#29576a" stroke="#ffffff" stroke-width="1.8"/></g>
 <g data-step="115"><circle cx="235" cy="418" r="4.35" fill="#cb283d" stroke="#ffffff" stroke-width="1.25"/><circle cx="235" cy="418" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/><circle cx="432" cy="291" r="4.35" fill="#cb283d" stroke="#ffffff" stroke-width="1.25"/><circle cx="432" cy="291" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/></g>
-<g data-step="118"><circle cx="235" cy="744.75" r="4.35" fill="#161b22" stroke="#ffffff" stroke-width="1.25"/><circle cx="235" cy="744.75" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/><circle cx="446.3" cy="738.95" r="4.35" fill="#161b22" stroke="#ffffff" stroke-width="1.25"/><circle cx="446.3" cy="738.95" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/></g></g>
+<g data-step="118"><circle cx="235" cy="744.75" r="4.35" fill="#161b22" stroke="#ffffff" stroke-width="1.25"/><circle cx="235" cy="744.75" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/><circle cx="446.3" cy="738.95" r="4.35" fill="#161b22" stroke="#ffffff" stroke-width="1.25"/><circle cx="446.3" cy="738.95" r="1.65" fill="#ffffff" stroke="none" stroke-width="1"/></g>
+<g data-step="119"><circle cx="259" cy="1193" r="5.6" fill="#172c3c" stroke="#ffffff" stroke-width="1.8"/><circle cx="371" cy="1193" r="5.6" fill="#172c3c" stroke="#ffffff" stroke-width="1.8"/></g>
+<g data-step="120"><circle cx="420" cy="1173" r="5.6" fill="#ffffff" stroke="#172c3c" stroke-width="1.8"/><circle cx="40" cy="440" r="5.6" fill="#ffffff" stroke="#172c3c" stroke-width="1.8"/></g></g>
 <g class="strip-tag">
 <rect x="779" y="61.4" width="36" height="17.2" rx="3" fill="#ffffff" stroke="#194ab5" stroke-width="0.85"/>
 <text x="797" y="73.5" fill="#194ab5" font-size="10" font-family="DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">+5V</text>

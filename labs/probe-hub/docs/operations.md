@@ -44,6 +44,8 @@ The hub image should return `1.0-hub-1a19c9020ddc` for this release. The rescue 
 
 Use the [bench UF2](../artifacts/zero/probe-hub-zero-bench.uf2) and its adjacent [checksum](../artifacts/zero/probe-hub-zero-bench.uf2.sha256) for the [installed harness](bench-harness.pdf). **All three slots changed.** Keep SWD and UART idle on the earlier hub and sides images. End debug clients, turn off any enabled UARTs and deselect before changeover. Do any rewiring with all supplies removed. Check ground continuity and header order before powering the connected boards together.
 
+**Before connecting targets**, you can install the [bench UF2](../artifacts/zero/probe-hub-zero-bench.uf2) directly on the Waveshare RP2040-Zero probe. Hold BOOT while connecting the isolated probe to the PC, release BOOT and copy just the UF2 to RPI-RP2. Allow the probe to reboot and the drive to disappear. Unplug the probe before wiring. The following update command is unnecessary if the probe already reports the expected bench version.
+
 The working hub can request BOOTSEL over USB. Once wiring is finished, run from the lab directory with the PATH above. Confirm the probe serial with `probe list` and set `SN` to that value. Check idle status before updating. These commands load only the probe.
 
 ```sh
@@ -63,7 +65,7 @@ Expect `profile=bench`, build `1.0-bench-6584c859e5bb`, 12 unique signal pins an
 | 2 · B | 3 | 2 | 0 | 1 | uart0 |
 | 3 · C | 6 | 7 | 4 | 5 | uart1 |
 
-Keep the hubs and amps disconnected for the first load. The [lower USB breakout](bench-build.md#a-hosts-b-through-the-black-hub) takes external 5 V even while A is off. Keep that port away from PC USB. Include the strip and any black hub load in the adapter budget. The YD fixture leaves the strip data pin inactive. Check for grounded ID inputs before starting unknown firmware. If the original Pico has been replaced, follow the [fixed slot procedure](#fixed-slot-programming) before programming the new YD. Preserve the other IDs. A profile change alone does not change board identities.
+For the first target load, use [one verified 5 V charging port on the powered hub](bench-build.md#supply-and-usb-connections) for B and C. Leave both hub data paths and the amps disconnected. The [lower USB breakout](bench-build.md#a-hosts-b-through-the-black-hub) takes external 5 V even while A is off. Keep that port away from PC USB. Include the strip and any black hub load in the charging port budget. The YD fixture leaves the strip data pin inactive. Check for grounded ID inputs before starting unknown firmware. If the original Pico has been replaced, follow the [fixed slot procedure](#fixed-slot-programming) before programming the new YD. Preserve the other IDs. A profile change alone does not change board identities.
 
 ```sh
 # For each assigned, wired and powered YD, set n to its physical slot.
@@ -71,7 +73,9 @@ n=1
 probe --serial "$SN" --timeout 20 flash "$n" artifacts/probe-hub-yd.elf
 ```
 
-The same [ELF](../artifacts/probe-hub-yd.elf) or [UF2](../artifacts/probe-hub-yd.uf2) goes on each YD via SWD. Power off, fit the [local jumpers](bench-build.md#one-image-three-hardware-roles) and power up. On each YD, ground both GP26 and GP27 for A, only GP26 for B or only GP27 for C. Leave the other ID inputs open.
+The same [ELF](../artifacts/probe-hub-yd.elf) or [UF2](../artifacts/probe-hub-yd.uf2) works on all three YDs via SWD. To install **before wiring**, connect just one standalone YD at a time to the PC by USB with external power disconnected. Hold BOOT as you plug in, release it and copy the YD UF2 onto [RPI-RP2](https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html). The drive disappears as the application starts. There is no application USB serial port. Skip the SWD installation if the board already has this firmware.
+
+Power off, fit the [local jumpers](bench-build.md#one-image-three-hardware-roles) and power up. On each YD, ground both GP26 and GP27 for A, only GP26 for B or only GP27 for C. Leave the other ID inputs open.
 
 ```sh
 for n in 1 2 3; do
@@ -82,7 +86,24 @@ done
 
 The [fixture](../src/target.cpp) reads the [role inputs](../src/yd_bench.hpp) twice, 500 µs apart after a 500 µs settling delay. Expect `role=A id=0`, `role=B id=2` and `role=C id=1` for this layout. Both open or disagreeing samples give `role=- id=3`. Reboot to resample. The fixture keeps application pins inactive for all four codes. USB host, audio, storage and UI need application drivers.
 
-Only use `role` with this fixture and an idle UART. It sends a single `?` at 115200 baud and compares the reported flash UID against the saved SWD slot when available. It never writes the registry or selects a debug route. A different jumper setting reports the actual role and leaves the slot unchanged. There is no role handshake during normal operation.
+### YD commands over UART
+
+Use the shared YD firmware built from `1cde8cb4424d` and the matching host CLI. The earlier YD fixture supports only the identity query. Close any monitor on the chosen port first. Use slot 1 for A, 2 for B or 3 for C. For example, to restart B and check it again after startup, run these commands from the lab directory.
+
+```sh
+host/probe uart 2 on
+host/probe yd 2 id
+host/probe yd 2 reboot
+host/probe role 2
+```
+
+`yd 2 id` and `role 2` both return the jumper role, decimal code and flash UID. Even an unstrapped board (`role=- id=3`) responds to every command. The CLI queries the identity before either reset and checks the UID against saved SWD slots when available. It holds the same UART open, leaves the slot registry unchanged and never selects a debug route. On a new bench, check the reported roles against the wiring first.
+
+Use **`host/probe yd 2 bootsel`** only when you want B to wait in the [ROM USB loader](https://www.raspberrypi.com/documentation/pico-sdk/runtime.html#rom_reset_usb_boot). Bare `probe bootsel` and `probe reboot` act on the **Zero**. An acknowledgement means the target accepted the request. The CLI does not retry if the reply is lost.
+
+In BOOTSEL the YD stops answering UART. Only a PC with a USB data path to **that YD** can see its RPI-RP2 drive. The probe does not forward USB devices. B and C normally have no such path. Leave their hub wiring alone and use `host/probe --timeout 20 flash 2 artifacts/probe-hub-yd.elf` over SWD to program B directly. To exit the loader without writing, release BOOT and press RST or use `host/probe reset 2` over SWD. No RUN jumper is needed.
+
+For a serial terminal, open the target CDC port reported by `probe list` after enabling its bridge. See the [YD UART commands](protocol.md#yd-target-uart) for exact bytes. `probe monitor` is read-only.
 
 ## Daily use
 
@@ -157,7 +178,7 @@ The build checks exact dependency revisions. In the Labs checkout use `PICO_SDK_
 | [Pico SDK 2.1.1](https://github.com/raspberrypi/pico-sdk/tree/2.1.1) | `bddd20f928ce76142793bef434d4f75f4af6e433` |
 | [TinyUSB](https://github.com/hathach/tinyusb) | `86ad6e56c1700e85f1c5678607a762cfe3aa2f47` |
 
-Use CMake, Ninja, GNU Arm Embedded 12.2.1, picotool 2.1.1, a native C++17 compiler and Emscripten 3.1.64. `tools/release.sh` uses the most recent commit touching the firmware or its build script as the release revision. The fixture has its own source revision. To reproduce the hardware-tested images use the two overrides below. The later internal loopback test adds a compile-time path outside these profiles. A single `tools/build.sh` uses HEAD unless `HUB_REV` is set. Use a clean source revision for release binaries. Keep each known-good UF2 together with its checksum and corresponding source revision.
+Use CMake, Ninja, GNU Arm Embedded 12.2.1, picotool 2.1.1, a native C++17 compiler and Emscripten 3.1.64. `tools/release.sh` uses the most recent commit touching the firmware or its build script as the release revision. The target and YD fixtures each use their own source revision. Use the individual commands below to reproduce the bench builds. The later internal loopback test adds a compile-time path outside these profiles. A single `tools/build.sh` uses HEAD unless `HUB_REV` is set. Use a clean source revision for release binaries. Keep each known-good UF2 together with its checksum and corresponding source revision.
 
 ```sh
 tools/baseline.sh
@@ -167,7 +188,7 @@ python3 tools/resources.py
 tools/agent.sh
 HUB_REV=6584c859e5bb tools/build.sh bench
 HUB_REV=d90b642662ab tools/build.sh sides
-HUB_REV=d90b642662ab tools/build.sh yd
+HUB_REV=1cde8cb4424d tools/build.sh yd
 tools/build.sh target
 tools/build.sh pio1
 tools/web.sh

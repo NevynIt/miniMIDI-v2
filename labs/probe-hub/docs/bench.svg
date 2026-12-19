@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1800 1340" width="1800" height="1340" role="img" aria-labelledby="title description" id="bench">
 <title id="title">miniMIDI development bench · planned signal connections</title>
-<desc id="description">The PC hosts the probe and A. The probe has a dedicated SWD and UART pair for each YD. A hosts B through its PIO USB port and the black hub. C hosts the bus-powered red hub with a USB headset sound card, a separate miniMIDI Zero and an APC Key 25. All three YDs share control and audio. A owns microphone 1, amplifier 1 with speaker 1, and microSD. B owns microphone 2, the display and the LED strip. C owns amplifier 2 and speaker 2.</desc>
+<desc id="description">The PC hosts the probe and A. The probe has a dedicated SWD and UART pair for each YD. A hosts B through its PIO USB port and the black hub. C hosts the self-powered hub with a USB headset sound card, a separate miniMIDI Zero and an APC Key 25. All three YDs share control and audio. A owns microphone 1, amplifier 1 with speaker 1, and microSD. B owns microphone 2, the display and the LED strip. C owns amplifier 2 and speaker 2.</desc>
 <defs>
 <style>
 #bench text {font-family:"DejaVu Sans",sans-serif; fill:#152f40; font-weight:400; font-size:22px}
@@ -172,9 +172,9 @@
 <rect class="panel" x="1180" y="356" width="570" height="132" rx="14"/>
 <use xlink:href="#yd" x="1204" y="367"/>
 <text class="label muted" x="1278" y="391">YD-RP2040</text>
-<text class="head" x="1278" y="430">Red hub host</text>
-<text class="small" x="1278" y="464">Native USB host for the red hub</text>
-<circle cx="1705" cy="396" r="25" fill="#aa3142"/><text class="head center white" x="1705" y="406">C</text>
+<text class="head" x="1278" y="430">Powered hub host</text>
+<text class="small" x="1278" y="464">Native USB host for the powered hub</text>
+<circle cx="1705" cy="396" r="25" fill="#10636b"/><text class="head center white" x="1705" y="406">C</text>
 </g>
 </g>
 <g id="black-branch" data-layer="usb">
@@ -194,14 +194,14 @@
 <text class="small" x="52" y="718">A hosts B. Orange D− goes to GP17, yellow D+ to GP16. External 5 V powers the black hub.</text>
 </g>
 <g id="red-branch" data-layer="usb">
-<path d="M1247 488V555M1353 617H1428M1394 617V541H1428M1394 617V693H1428" class="cable" stroke="#aa3142"/>
-<path d="M1237 548L1247 568 1257 548ZM1420 531L1440 541 1420 551ZM1420 607L1440 617 1420 627ZM1420 683L1440 693 1420 703Z" fill="#aa3142"/>
+<path d="M1247 488V555M1353 617H1428M1394 617V541H1428M1394 617V693H1428" class="cable" stroke="#10636b"/>
+<path d="M1237 548L1247 568 1257 548ZM1420 531L1440 541 1420 551ZM1420 607L1440 617 1420 627ZM1420 683L1440 693 1420 703Z" fill="#10636b"/>
 <text class="wiretag red" x="1265" y="532">hosts</text>
-<rect x="1137" y="568" width="216" height="98" rx="11" fill="#a72e3d"/>
-<text class="mid center white" x="1245" y="609">Red USB hub</text>
+<rect x="1137" y="568" width="216" height="98" rx="11" fill="#10636b"/>
+<text class="mid center white" x="1245" y="609">Powered hub</text>
 <use xlink:href="#hubports" x="1191" y="632"/>
-<text class="small center" x="1245" y="699">Bus-powered</text>
-<circle cx="1394" cy="617" r="5" fill="#aa3142"/>
+<text class="small center" x="1245" y="699">Own DC input</text>
+<circle cx="1394" cy="617" r="5" fill="#10636b"/>
 <rect class="panel" x="1440" y="509" width="310" height="64" rx="11"/>
 <use xlink:href="#headset" transform="translate(1485 541) scale(.71)"/>
 <text class="mid" x="1530" y="549">USB sound card</text>
@@ -238,8 +238,8 @@
 <text class="name" x="125" y="998">Main board</text>
 <circle cx="649" cy="989" r="23" fill="#233742"/><text class="name white center" x="649" y="998">B</text>
 <text class="name" x="690" y="998">Black hub device</text>
-<circle cx="1214" cy="989" r="23" fill="#aa3142"/><text class="name white center" x="1214" y="998">C</text>
-<text class="name" x="1255" y="998">Red hub host</text>
+<circle cx="1214" cy="989" r="23" fill="#10636b"/><text class="name white center" x="1214" y="998">C</text>
+<text class="name" x="1255" y="998">Powered hub host</text>
 </g>
 <g id="local-a" data-layer="local">
 <path class="trace" d="M84 1012V1226H211"/>
@@ -277,7 +277,7 @@
 <use xlink:href="#speaker" x="1614" y="1063"/><text class="small center" x="1615" y="1114">Speaker 2</text>
 <text class="label muted" x="1214" y="1164">AUDIO ROUTING</text>
 <text class="small" x="1214" y="1201">C drives speaker 2 through its local amplifier.</text>
-<text class="small" x="1214" y="1232">The headset uses the red hub’s USB sound card.</text>
+<text class="small" x="1214" y="1232">The headset uses the hub’s USB sound card.</text>
 </g>
 <path d="M50 1275H1750" class="rail"/>
 <text class="small" x="50" y="1315">A supplies BCLK and FS. A drives D0, B drives D1 and C drives D2. Leave GP7 open on each YD.</text>

@@ -4,7 +4,9 @@ One USB cable to a Waveshare RP2040-Zero gives a Linux host one selectable CMSIS
 
 **Installed three-YD harness** · [Wire colors and positions](docs/bench-harness.pdf) · [Zero bench UF2](artifacts/zero/probe-hub-zero-bench.uf2) · [Checksum](artifacts/zero/probe-hub-zero-bench.uf2.sha256) · [ELF](artifacts/zero/probe-hub-zero-bench.elf)
 
-Use the **bench** profile for A on Zero GP26–29, B on GP0–3 and C on GP4–7. Keep earlier profiles idle on this wiring. B uses purple GP3 for SWCLK and blue GP2 for SWDIO. Follow the [changeover and UART role check](docs/operations.md#long-edge-wiring-and-yd-roles) before driving any slot. Flash the same [YD test image](artifacts/probe-hub-yd.elf) over SWD to each [role](docs/bench-build.md#one-image-three-hardware-roles).
+Use the **bench** profile for A on Zero GP26–29, B on GP0–3 and C on GP4–7. Keep earlier profiles idle on this wiring. B uses purple GP3 for SWCLK and blue GP2 for SWDIO. Follow the [changeover and UART role check](docs/operations.md#long-edge-wiring-and-yd-roles) before driving any slot.
+
+**All three YDs** · [Shared UF2](artifacts/probe-hub-yd.uf2) · [Checksum](artifacts/probe-hub-yd.uf2.sha256) · [ELF for SWD](artifacts/probe-hub-yd.elf) · [Identify, reboot or enter BOOTSEL over UART](docs/operations.md#yd-commands-over-uart)
 
 **USB-only demos for stock boards** — [Download for Pico, RP2040](artifacts/probe-hub-pico.uf2) · [Download for Pico 2, RP2350](artifacts/probe-hub-pico2.uf2)
 
@@ -16,7 +18,7 @@ The last confirmed build on the assigned Zero was `1.0-hub-1a19c9020ddc`. Its fi
 
 **Wiring three YD-RP2040 boards** takes [five connections per target](docs/wiring.md). Use SWD for programming and reset, crossed UART pairs for tests, separate target power and common ground. Leave RUN disconnected. UART pairs start released.
 
-The [breadboard drawing](docs/bench-physical.svg) shows the upper white power inlet feeding the center rails. Select **PIO USB** on the [interactive map](docs/bench-map.html) to trace the lower breakout. The adapter feeds its V pad directly. Keep that port away from the PC. The [signal diagram](docs/bench.svg) shows how the boards communicate. The [build guide](docs/bench-build.md) includes [five power and USB sheets](docs/bench-power.pdf), the [pin chart](docs/bench-pinout.svg) and [wire checklist](docs/bench-wires.csv). Slots 1, 2 and 3 correspond to A main, B black hub device and C red hub host.
+The [breadboard drawing](docs/bench-physical.svg) shows the upper white power inlet feeding the center rails. Select **PIO USB** on the [interactive map](docs/bench-map.html) to trace the lower breakout. One 5 V charging port on C’s powered hub feeds the white inlet and the lower V pad through the center rail. The 12 V brick connects only to the hub. Keep that port away from the PC. The [signal diagram](docs/bench.svg) shows how the boards communicate. The [build guide](docs/bench-build.md) includes [five power and USB sheets](docs/bench-power.pdf), the [pin chart](docs/bench-pinout.svg) and [wire checklist](docs/bench-wires.csv). Slots 1, 2 and 3 correspond to A main, B black hub device and C powered hub host.
 
 The [common YD definition](src/yd_bench.hpp) uses GP26 and GP27 pulled up at boot. Ground both for A, only GP26 for B or only GP27 for C. Both open selects diagnostics. The fixture reports the detected role and board ID via `probe role N`. Application peripherals remain idle. The `bench`, `sides` and `yd` builds have passed offline checks only.
 
@@ -57,7 +59,7 @@ tools/release.sh                        # rebuild all current sources
 tools/build.sh hub
 HUB_REV=6584c859e5bb tools/build.sh bench
 HUB_REV=d90b642662ab tools/build.sh sides
-HUB_REV=d90b642662ab tools/build.sh yd
+HUB_REV=1cde8cb4424d tools/build.sh yd
 tools/build.sh demo pico
 tools/build.sh demo pico2
 ```

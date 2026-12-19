@@ -280,8 +280,10 @@ def yd_command(d, slot, t, command):
         # Never retry a reset or enter the probe's own update path here.
         request = (command + "\n").encode("ascii")
         p.write(request)
-        check(p.read_until(size=80) == b"OK " + request,
-              "Missing YD acknowledgement. Check target state before retrying.")
+        check(
+            p.read_until(size=80) == b"OK " + request,
+            "Missing YD acknowledgement. Check target state before retrying.",
+        )
         return f"{identity} acknowledged={command}"
 
 
@@ -301,8 +303,10 @@ def parse_role(d, slot, reply):
         slots = json.loads(path.read_text())
         known = slots.get(str(slot))
         check(not known or uid == known.upper(), "UART UID differs from SWD slot")
-        check(all(k == str(slot) or v.upper() != uid for k, v in slots.items()),
-              "UART UID belongs to another SWD slot")
+        check(
+            all(k == str(slot) or v.upper() != uid for k, v in slots.items()),
+            "UART UID belongs to another SWD slot",
+        )
     return f"slot={slot} role={role} id={code} uid={uid}"
 
 

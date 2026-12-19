@@ -1,12 +1,14 @@
-# Can board C power the red hub?
+# Board C and the self-powered USB hub
 
-**The builder confirmed a diode between C’s USB-C VBUS and VOUT p40.** Keep the adapter’s regulated 5 V on VIN p39, common ground on p38 and VOUT p40 open. Do not jumper p39 to p40. The YD can run and show voltage on p40 while the USB-C socket has no power.
+**The builder confirmed a diode between C’s USB-C VBUS and VOUT p40.** Keep regulated 5 V on VIN p39, common ground on p38 and VOUT p40 open. Do not jumper p39 to p40. The YD can run and show voltage on p40 while the USB-C socket has no power.
 
-A self-powered hub is under consideration. Its own supply could carry the headset adapter, miniMIDI Zero and APC Key 25. On this [USB 2.0 link (§7.2.1)](https://www.alsa-project.org/files/pub/datasheets/usb/usb_20.pdf#page=199), even a self-powered hub needs upstream VBUS to signal attachment. Plan for a [protected host supply](#power-the-red-hub-while-keeping-native-usb) and check that the hub cannot feed power back to C. The hub model and enumeration remain unverified.
+The new hub takes its own **12 V, 2.5 A brick** at its DC input only. One dedicated 5 V USB charging port replaces the old supply through the upper white inlet. [Check cold startup and port limits](bench-build.md#supply-and-usb-connections). Keep the old supply disconnected. The 30 W rating cannot establish the single-port current limit.
 
-[Meter check for a replacement board](yd-usb-check.pdf) · [Proposed host wiring](#power-the-red-hub-while-keeping-native-usb)
+On this [USB 2.0 link (§7.2.1)](https://www.alsa-project.org/files/pub/datasheets/usb/usb_20.pdf#page=199), even a self-powered hub needs upstream VBUS to signal attachment. The white inlet supplies C’s VIN. It cannot provide that voltage through C’s USB diode. Plan for a [protected host supply](#provide-upstream-vbus-while-keeping-native-usb) and check that the hub cannot feed power back to C. The hub model and enumeration remain unverified.
 
-This is the lower-right YD-RP2040, with USB facing down. On its left edge, count **up** from the bottom corner to find p40, p39 and p38. The [wiring checklist](bench-wires.csv) covers C’s supply at 006–007 and the red hub at 061–062. [A’s black hub](bench-build.md#a-hosts-b-through-the-black-hub) already has its own feed at the lower green breakout. Leave A and B unchanged.
+[Meter check for a replacement board](yd-usb-check.pdf) · [Proposed host wiring](#provide-upstream-vbus-while-keeping-native-usb)
+
+This is the lower-right YD-RP2040, with USB facing down. On its left edge, count **up** from the bottom corner to find p40, p39 and p38. The [wiring checklist](bench-wires.csv) covers C’s supply at 006–007 and the powered hub at 061–062 and 119–120. [A’s black hub](bench-build.md#a-hosts-b-through-the-black-hub) already has its own feed at the lower green breakout. Leave A and B unchanged.
 
 ## What the evidence says
 
@@ -28,7 +30,7 @@ In this circuit either input powers the YD. Joining p39 to p40 bypasses **only t
 
 ## Check C without soldering
 
-1. Disconnect the adapter, both PC cables, hubs and any other feeds. Isolate C from powered signal lines including the probe. Let capacitors discharge and confirm zero voltage first. Use the meter’s **COM and V/Ω** jacks. Disconnect C’s red VIN lead from the shared rail to rule out parallel loads. [Fluke’s diode test procedure](https://www.fluke.com/en-us/learn/blog/digital-multimeters/how-to-test-diodes) covers polarity and power removal.
+1. Disconnect hub power, both PC cables, hubs and any other feeds. Isolate C from powered signal lines including the probe. Let capacitors discharge and confirm zero voltage first. Use the meter’s **COM and V/Ω** jacks. Disconnect C’s red VIN lead from the shared rail to rule out parallel loads. [Fluke’s diode test procedure](https://www.fluke.com/en-us/learn/blog/digital-multimeters/how-to-test-diodes) covers polarity and power removal.
 2. Plug a known-good, plain USB-A to USB-C cable into C. **Leave the USB-A plug loose and unpowered throughout.** On its row of four flat contacts, one outer contact is GND (pin 4). Identify it by continuity to p38. The opposite outer contact is socket VBUS (pin 1). Ignore the middle contacts and metal shell. A passive plug breakout labelled GND and VBUS works too. See [USB-IF Type-C, table 3-13](https://www.usb.org/sites/default/files/USB%20Type-C%20Spec%20R2.0%20-%20August%202019.pdf#page=78).
 3. If both contacts read like ground or neither does, stop and check the cable and wiring. Otherwise compare resistance from **the loose plug’s VBUS to p40** with the shorted probe reading. Swap probes and let each reading settle. If unclear, use diode mode in both directions. Remove the test cable and reconnect VIN before restoring power.
 
@@ -40,22 +42,22 @@ In this circuit either input powers the YD. Joining p39 to p40 bypasses **only t
 
 This identifies a possible current path. To verify actual source operation, use a **USB-C sink test fixture** presenting Rd, powered only from the port under test. Power the isolated YD at VIN, with the loose cable removed. Measure at the fixture in **DC volts**. Check both orientations and the voltage under a known safe load. A proper source leaves an empty socket off, then supplies nominal 5 V on attachment. A lit LED alone cannot establish this. [TI explains the attach sequence and backfeed risk](https://www.ti.com/document-viewer/lit/html/SSZT748/GUID-8EF72458-ECA3-4FF5-86B1-AFA60AEFF352).
 
-## Power the red hub while keeping native USB
+## Provide upstream VBUS while keeping native USB
 
 The [RP2040 USB controller, §4.1.2.10](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf#page=384) can control an external switch. It cannot generate 5 V. The [bench role table](../src/yd_bench.hpp) assigns the native host to C. The [UART test image](../src/target.cpp) does not enumerate USB devices.
 
 To provide upstream VBUS, use a **dedicated USB 2.0 host adapter with an external 5 V input and the board-side VBUS disconnected**. Retain the native data pair at C’s USB-C plug. The following is a proposed bench fixture, untested on C.
 
 ```text
-Adapter +5 V ───┬────► C VIN p39
+Port +5 V    ───┬────► C VIN p39
                 └────► protected host power switch ──► hub upstream VBUS
 C USB-C plug D+ ◄────────────────────────────────────► hub upstream D+
 C USB-C plug D− ◄────────────────────────────────────► hub upstream D−
-Adapter GND ────────── C GND p38 and USB GND ───────── hub upstream GND
+USB GND     ────────── C GND p38 and USB GND ───────── hub upstream GND
 C USB-C plug VBUS and p40 each stay open
 ```
 
-- If the red hub’s tethered adapter is its USB-A upstream option, a **USB-A female** host output avoids adding a second Type-C socket. Use a short data pair and a current-limited, backfeed-protected 5 V branch. On that output, pins 1, 2, 3 and 4 carry VBUS, D−, D+ and GND respectively. Verify that the adapter passes data with **zero** input VBUS. [An example injector design](https://smallrun.net/shop/pcbstudios/usb-2-0-power-injector) illustrates supply separation. Confirm connectors and protection on the chosen hardware. Keep this dedicated fixture off PC ports.
+- If the powered hub’s upstream lead ends in a USB-A plug, a **USB-A female** host output avoids adding a second Type-C socket. Use a short data pair and a current-limited, backfeed-protected 5 V branch. On that output, pins 1, 2, 3 and 4 carry VBUS, D−, D+ and GND respectively. Verify that the adapter passes data with **zero** input VBUS. [An example injector design](https://smallrun.net/shop/pcbstudios/usb-2-0-power-injector) illustrates supply separation. Confirm connectors and protection on the chosen hardware. Keep this dedicated fixture off PC ports.
 - For a **USB-C female** host output, use a source controller on that output’s own CC1/CC2 pins and a protected switch. Keep C’s CC pins separate. V1.1 has 5.1 kΩ pull-downs on both CC pins, typical of a sink. A source presents pull-ups and switches VBUS on after detecting a sink. See [USB Type-C R2.5, fig. 4-7](https://www.usb.org/document-library/usb-type-cr-cable-and-connector-specification-release-25), [TI’s host circuit, fig. 8-9](https://www.ti.com/lit/ds/symlink/tusb320.pdf#page=23) and [switch protection, §8.3](https://www.ti.com/lit/ds/symlink/tps2553.pdf#page=15).
 
-Use the red hub’s **upstream cable only**. Never feed one of its peripheral ports or use a Y cable tying two supplies together. Start with the hub empty. On [default USB 2.0 power, §7.2.1](https://www.alsa-project.org/files/pub/datasheets/usb/usb_20.pdf#page=199), budget 100 mA before configuration and at most 500 mA total after configuration, including the hub. Each downstream port on this bus-powered hub gets at most 100 mA. Reserving 500 mA leaves **1.3 A before margin** on the shared 1.8 A adapter for B, C, the black hub, strip and amplifiers. Check actual peaks. Follow the [audio, Zero and APC Key 25 checks](bench-build.md#c-hosts-the-red-hub). A self-powered hub can supply larger loads but still needs VBUS at its upstream connection to signal attachment.
+Keep the **upstream data cable** separate from the charging lead. Never feed power into a peripheral port or use a Y cable tying supplies together. Start with the hub’s data ports empty. Check the charging output under load and through a reset of C. Then follow the [audio, Zero and APC Key 25 checks](bench-build.md#c-hosts-the-powered-hub).

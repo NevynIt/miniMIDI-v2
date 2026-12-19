@@ -1,11 +1,11 @@
 Step,Section,From,To,Part or instruction
-001,Supply,Upper USB G,Center GND,Black from the white power-only inlet. Unplug both PC leads and the adapter before wiring. Join grounds first.
-002,Supply,A GND (p38),Center GND,Black. Common reference for the PC and adapter.
+001,Supply,Upper USB G,Center GND,Black from the white power-only inlet. Unplug both PC leads and hub power before wiring. Join grounds first.
+002,Supply,A GND (p38),Center GND,Black. Common reference for the PC and hub USB return.
 003,Supply,A VIN (p39),Leave open,No external positive on A. Leave Vout p40 open too. Use the grey braided PC cable at step 054.
 004,Supply,B GND (p38),Center GND,Black. Return beside the red VIN lead. Check continuity along the rail.
-005,Supply,Center +5 V,B VIN (p39),Red. Verify the 5 V adapter polarity and p39 before powering. Leave Vout p40 open. Check USB power paths separately.
+005,Supply,Center +5 V,B VIN (p39),Red. Verify the 5 V rail polarity and p39 before powering. Leave Vout p40 open. Check USB power paths separately.
 006,Supply,C GND (p38),Center GND,Black. Return beside the red VIN lead. Check continuity along the rail.
-007,Supply,Center +5 V,C VIN (p39),Red. Verify the 5 V adapter polarity and p39 before powering. Leave Vout p40 open. Check USB power paths separately.
+007,Supply,Center +5 V,C VIN (p39),Red. Verify the 5 V rail polarity and p39 before powering. Leave Vout p40 open. Check USB power paths separately.
 008,Probe,PC USB,Probe USB-C,White power and data cable. Leave probe 5 V and 3V3 pins open.
 009,Probe,Probe GND,Center GND,Black to common ground. Leave Zero 5 V and 3V3 open.
 010,Probe,Center GND,A debug GND,White. Shared reference for the SWD pair on slot 1.
@@ -55,14 +55,14 @@ Step,Section,From,To,Part or instruction
 054,USB hosts,PC USB,A native USB-C,Grey braided USB cable with a woven sleeve. It carries data and is A’s only power input.
 055,USB hosts,A GP16 (p21),Black host D+,Yellow. Lower PIO USB breakout pad 3 on the black cable. Keep the pair short and together.
 056,USB hosts,A GP17 (p22),Black host D−,Orange. Lower PIO USB breakout pad 2 beside yellow D+.
-057,USB hosts,A GND (p23),Black host G,Black. Lower pad 4 is the signal return to A. The same pad joins adapter negative at 118.
-058,USB hosts,Center +5 V,Black host V,Red. External 5 V to lower pad 1 for the black hub. Live with the adapter. Keep separate from PC +5 V. See check 059.
+057,USB hosts,A GND (p23),Black host G,Black. Lower pad 4 is the signal return to A. The same pad joins center GND at 118.
+058,USB hosts,Center +5 V,Black host V,Red. External 5 V to lower pad 1 for the black hub. Live with the rail. Keep separate from PC +5 V. See check 059.
 059,USB hosts,Black host USB-C,Black hub upstream,Check CC on both orientations and protected VBUS switching. Never connect this externally fed port to a PC or another source.
 060,USB hosts,Black hub downstream,B native USB-C,B stays externally powered. Check VBUS sensing and power isolation in both directions before connecting.
-061,USB hosts,C native USB-C,Red hub upstream,C is host. Verify source CC and protected VBUS with no reverse current before connecting.
-062,USB hosts,Red hub VBUS,Verify host power,"Check only. Leave p40 open. Verify host supply and hub capacity for audio, the second Zero and the APC."
-063,USB hosts,Red hub port 1,USB audio dongle,Connect the headset to the USB audio dongle after host power checks.
-064,USB hosts,Red hub port 2,Second Zero USB-C,"miniMIDI USB device, separate from the probe. Connect after host power checks."
+061,USB hosts,C native USB-C,C hub upstream,"C is host. Use the powered hub’s upstream data lead after checking source role, protected VBUS and reverse isolation."
+062,USB hosts,C hub VBUS,Verify host power,Check only. C has a diode between p40 and USB VBUS. Keep p40 open. Even the powered hub needs upstream VBUS to signal attachment.
+063,USB hosts,C hub port 1,USB audio dongle,Headset adapter on a USB data port after host checks. The charging outlets carry power only.
+064,USB hosts,C hub port 2,Second Zero USB-C,Use a data port for the miniMIDI Zero. Keep it separate from the probe.
 065,Microphones,A 3V3 (p36) tap,Mic A VDD,3.3 V only
 066,Microphones,Mic A GND,A GND (p8),Local return on physical GND pin 8.
 067,Microphones,Mic A L/R,Mic A GND,Black. The fitted jumper connects L/R to this mic’s GND to select the left channel. White goes to WS.
@@ -75,8 +75,8 @@ Step,Section,From,To,Part or instruction
 074,Microphones,B GP18 (p24),Mic B SCK,Orange. Bit clock from B GP18.
 075,Microphones,B GP19 (p25),Mic B WS,White. Left/right clock (word select) from B GP19.
 076,Microphones,Mic B SD,B GP21 (p27),Yellow. Microphone data out to GP21. Keep GP21 as an input.
-077,Amplifiers,External +5 V amp A,Amp A VIN,Proposed dedicated red +5 V feed at adapter distribution. Keep amplifier current off board rails.
-078,Amplifiers,Amp A GND,Common GND,Proposed dedicated black return at adapter distribution. Keep amplifier current off board rails.
+077,Amplifiers,External +5 V amp A,Amp A VIN,Proposed dedicated red +5 V feed at the 5 V distribution point. Keep amplifier current off board rails.
+078,Amplifiers,Amp A GND,Common GND,Proposed dedicated black return at the 5 V distribution point. Keep amplifier current off board rails.
 079,Amplifiers,Amp A GAIN,Leave open,Default +9 dB on standard board
 080,Amplifiers,Amp A SD,Leave open,Use fitted bias. GP22 stays open. No reset mute.
 081,Amplifiers,A GP18 (p24) tap,Amp A BCLK,Orange. Bit clock. A GP18 also feeds mic A SCK.
@@ -84,8 +84,8 @@ Step,Section,From,To,Part or instruction
 083,Amplifiers,A GP20 (p26),Amp A DIN,Yellow. GP20 feeds DIN. Leave the amp SD pad open. Send silence first and duplicate mono into both slots.
 084,Amplifiers,Amp A +,Speaker A +,"Existing isolated pair, check polarity and rating"
 085,Amplifiers,Amp A −,Speaker A −,Existing pair. Never ground a speaker lead.
-086,Amplifiers,External +5 V amp C,Amp C VIN,Proposed dedicated red +5 V feed at adapter distribution. Keep amplifier current off board rails.
-087,Amplifiers,Amp C GND,Common GND,Proposed dedicated black return at adapter distribution. Keep amplifier current off board rails.
+086,Amplifiers,External +5 V amp C,Amp C VIN,Proposed dedicated red +5 V feed at the 5 V distribution point. Keep amplifier current off board rails.
+087,Amplifiers,Amp C GND,Common GND,Proposed dedicated black return at the 5 V distribution point. Keep amplifier current off board rails.
 088,Amplifiers,Amp C GAIN,Leave open,Default +9 dB on standard board
 089,Amplifiers,Amp C SD,Leave open,Use fitted bias. GP22 stays open. No reset mute.
 090,Amplifiers,C GP18 (p24),Amp C BCLK,Orange. Bit clock from C GP18.
@@ -112,8 +112,10 @@ Step,Section,From,To,Part or instruction
 111,Role jumpers,B GP27 (p32),Leave open,ID1 high via internal pull-up. No wire.
 112,Role jumpers,C GP26 (p31),Leave open,ID0 high via internal pull-up. No wire.
 113,Role jumpers,C GP27 (p32),C GND (p28) tap,ID1 low. Local jumper after loading YD image.
-114,USB hosts,Red hub spare port,APC Key 25 USB,"Bus-powered red hub on C. Confirm APC model, USB current and hub budget first. No separate GPIO wires."
-115,Supply,Upper USB V,Center +5 V,Red. White power-only cable to 5 V / 1.8 A adapter. Feed only the center positive rail. Check continuity across any rail breaks.
+114,USB hosts,C hub spare port,APC Key 25 USB,APC Key 25 on a data port. Check each USB request and the combined hub load. No GPIO wires.
+115,Supply,Upper USB V,Center +5 V,Red. From the upper white inlet (120) to the center positive rail. Confirm 5 V. Leave the old supply disconnected.
 116,Supply,Upper USB D−,Leave open,No data on the upper inlet.
 117,Supply,Upper USB D+,Leave open,No data on the upper inlet.
-118,USB hosts,Black host G,Center GND,Black. Lower pad 4 also returns to adapter negative on the common ground rail. Keep the link to A p23 at 057.
+118,USB hosts,Black host G,Center GND,Black. Lower pad 4 joins the common return at the center rail. Keep the link to A p23 at 057.
+119,Supply,12 V brick,C hub DC input,"Reported 12 V, 2.5 A (30 W). Use only at the hub’s matching DC input. Never apply 12 V to the breadboard."
+120,Supply,C hub 5 V port,Upper USB inlet,White cable from one power-only USB port. Verify 5 V without the upstream lead and check the single-port current rating. Never parallel outputs. See 001 and 115.

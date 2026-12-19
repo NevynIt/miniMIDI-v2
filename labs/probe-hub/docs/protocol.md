@@ -61,3 +61,16 @@ On each Target UART CDC, set line coding before enabling traffic. The default is
 The control design target is 50 ms per round trip with a responsive USB reader. One firmware loop handles control before a single debug packet and limits work per UART. The PIO path checks an 18 ms deadline. BOOTSEL and REBOOT allow at least 30 ms after accepting a command and require the control TX completion before restart. A missing completion cancels the action after 500 ms. A host timeout never proves that an operation was cancelled. Rediscover before deciding how to recover. These budgets still require USB measurements on the Zero.
 
 `CONNECT`, `QUEUE`, `HANDOFF`, `FINISH`, `POWER N` and `UNPLUG` in the workbench are simulator actions only. The debug transport is binary CMSIS-DAP v2 on interface 0.
+
+## YD target UART
+
+Use the selected **target** CDC port with DTR asserted after [enabling its UART](operations.md#yd-commands-over-uart). Each YD runs UART0 at 115200 8N1 with TX on GP0 and RX on GP1. Commands are lowercase and end with CR, LF or CRLF. Replies end with LF. There is no startup banner or echo.
+
+| Request | Reply and effect |
+|---|---|
+| `?` (single byte) or `id` | `YD role=B id=2 uid=0123456789ABCDEF` for an example B. The 16 hex digits identify the flash independently of the jumpers. |
+| `help` | `YD id \| reboot \| bootsel` |
+| `reboot` or `restart` | `OK reboot`, then a hardware watchdog reset into the installed image. |
+| `bootsel` | `OK bootsel`, then enter the RP2040 ROM USB loader. |
+
+The [fixture](../src/target.cpp) waits for the UART transmitter to drain before either reset. Both actions affect only the receiving YD. The single-byte identity query clears partial text. A binary frame starts with 0xA5 and consumes 32 bytes including its CRC. Its payload is never interpreted as text, even when the CRC fails. Unknown command lines are ignored.

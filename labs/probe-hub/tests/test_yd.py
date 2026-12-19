@@ -1,5 +1,7 @@
 import csv
+import hashlib
 from pathlib import Path
+import runpy
 import tempfile
 import unittest
 from unittest.mock import call, patch
@@ -28,7 +30,9 @@ class TestYD(unittest.TestCase):
         self.port = self.serial.return_value.__enter__.return_value
 
     def query(self, name, code, uid=UID):
-        self.port.read_until.return_value = f"YD role={name} id={code} uid={uid}\n".encode()
+        self.port.read_until.return_value = (
+            f"YD role={name} id={code} uid={uid}\n".encode()
+        )
         return target.read_role(PROBE, 1, 0.1)
 
     def test_jumper_codes_and_uid(self):
@@ -36,7 +40,9 @@ class TestYD(unittest.TestCase):
             answer = self.query(name, code, UID.lower())
             self.assertEqual(answer, f"slot=1 role={name} id={code} uid={UID}")
         self.assertFalse(self.record.exists())
-        self.serial.assert_called_with("a", 115200, timeout=0.1, write_timeout=0.1, exclusive=True)
+        self.serial.assert_called_with(
+            "a", 115200, timeout=0.1, write_timeout=0.1, exclusive=True
+        )
         self.port.write.assert_called_with(b"?")
         self.ask.assert_called_with("DIAG 1")
         target.record_id(self.record, 1, UID)
@@ -61,13 +67,19 @@ class TestYD(unittest.TestCase):
                 self.port.reset_mock()
                 request = (cmd + "\n").encode()
                 self.port.read_until.side_effect = [
-                    f"YD role={role} id={code} uid={UID}\n".encode(), b"OK " + request,
+                    f"YD role={role} id={code} uid={UID}\n".encode(),
+                    b"OK " + request,
                 ]
                 result = target.yd_command(PROBE, slot, 1, cmd)
-                self.assertEqual(result, f"slot={slot} role={role} id={code} uid={UID} acknowledged={cmd}")
+                self.assertEqual(
+                    result,
+                    f"slot={slot} role={role} id={code} uid={UID} acknowledged={cmd}",
+                )
                 self.assertEqual(self.serial.call_args.args[0], PROBE.ports[slot])
                 self.ask.assert_called_with(f"DIAG {slot}")
-                self.assertEqual(self.port.write.call_args_list, [call(b"?"), call(request)])
+                self.assertEqual(
+                    self.port.write.call_args_list, [call(b"?"), call(request)]
+                )
         self.assertFalse(self.record.exists())
 
     def test_yd_identity_check_precedes_reset(self):
@@ -75,9 +87,12 @@ class TestYD(unittest.TestCase):
             target.yd_command(PROBE, 1, 1, "reboot\nbootsel")
         self.serial.assert_not_called()
         target.record_id(self.record, 2, UID)
-        for slot, reply in [(1, b""), (1, b"YD role=A id=0 uid=0000000000000000\n"),
-                            (1, f"YD role=B id=2 uid={UID}\n".encode()),
-                            (2, b"YD role=B id=2 uid=0123456789ABCDEF\n")]:
+        for slot, reply in [
+            (1, b""),
+            (1, b"YD role=A id=0 uid=0000000000000000\n"),
+            (1, f"YD role=B id=2 uid={UID}\n".encode()),
+            (2, b"YD role=B id=2 uid=0123456789ABCDEF\n"),
+        ]:
             self.port.reset_mock()
             self.port.read_until.return_value = reply
             with self.assertRaises(Error):
@@ -87,10 +102,34 @@ class TestYD(unittest.TestCase):
     def test_no_retry_after_missing_or_wrong_ack(self):
         for ack in (b"", b"OK reboot\n"):
             self.port.reset_mock()
-            self.port.read_until.side_effect = [f"YD role=A id=0 uid={UID}\n".encode(), ack]
+            self.port.read_until.side_effect = [
+                f"YD role=A id=0 uid={UID}\n".encode(),
+                ack,
+            ]
             with self.assertRaisesRegex(Error, "acknowledgement"):
                 target.yd_command(PROBE, 1, 1, "bootsel")
-            self.assertEqual(self.port.write.call_args_list, [call(b"?"), call(b"bootsel\n")])
+            self.assertEqual(
+                self.port.write.call_args_list, [call(b"?"), call(b"bootsel\n")]
+            )
+
+    def test_cli_target_bootsel_leaves_probe_running(self):
+        self.port.read_until.side_effect = [
+            f"YD role=C id=1 uid={UID}\n".encode(),
+            b"OK bootsel\n",
+        ]
+        with patch("link.discover", return_value=[PROBE]), patch(
+            "sys.argv", ["probe", "yd", "3", "bootsel"]
+        ), patch("update.Updater") as updater, patch("builtins.print") as output:
+            runpy.run_path("host/probe")["main"]()
+        updater.assert_not_called()
+        self.ask.assert_called_once_with("DIAG 3")
+        self.assertEqual(self.serial.call_args.args[0], PROBE.ports[3])
+        self.assertEqual(
+            self.port.write.call_args_list, [call(b"?"), call(b"bootsel\n")]
+        )
+        output.assert_called_once_with(
+            f"slot=3 role=C id=1 uid={UID} acknowledged=bootsel"
+        )
 
 
 class TestBench(unittest.TestCase):
@@ -139,6 +178,19 @@ class TestBench(unittest.TestCase):
             self.assertEqual(rows[step]["From"], "Upper USB " + pad)
             self.assertEqual(rows[step]["To"], "Leave open")
 
+    def test_powered_hub_feeds_white_inlet(self):
+        with open("docs/bench-wires.csv", newline="", encoding="utf-8") as f:
+            pairs = [(r["From"], r["To"]) for r in csv.DictReader(f)]
+        self.assertEqual(
+            [p for p in pairs if "12 V" in " ".join(p)],
+            [("12 V brick", "C hub DC input")],
+        )
+        self.assertEqual(
+            [a for a, b in pairs if b == "Upper USB inlet"], ["C hub 5 V port"]
+        )
+        self.assertEqual([a for a, b in pairs if b == "Center +5 V"], ["Upper USB V"])
+        self.assertIn(("Upper USB G", "Center GND"), pairs)
+
     def test_artifacts(self):
         for profile in ("bench", "sides"):
             path = f"artifacts/zero/probe-hub-zero-{profile}.uf2"
@@ -148,7 +200,13 @@ class TestBench(unittest.TestCase):
                 target.target_image(path)
         elf = target.target_image("artifacts/probe-hub-yd.elf")
         self.assertEqual(elf, target.target_image("artifacts/probe-hub-yd.uf2"))
-        self.assertIn(b"YD role=", elf)
+        for token in (b"YD role=", b"OK reboot\n", b"OK bootsel\n"):
+            self.assertIn(token, elf)
+        uf2 = Path("artifacts/probe-hub-yd.uf2")
+        self.assertEqual(
+            hashlib.sha256(uf2.read_bytes()).hexdigest(),
+            Path(str(uf2) + ".sha256").read_text().strip(),
+        )
 
     def test_common_signals_and_straps(self):
         with open("docs/bench-wires.csv", newline="", encoding="utf-8") as f:
@@ -157,7 +215,9 @@ class TestBench(unittest.TestCase):
         bus = [(2, 4), (3, 5), (8, 11), (None, 13), (9, 12), (4, 6), (5, 7), (6, 9)]
         self.assertIn(("Probe GP7", "C debug IO"), pairs)
         for board, column, code in zip("ABC", "ace", (0, 2, 1)):
-            self.assertEqual([b for a, b in pairs if a == f"{board} GP7 (p10)"], ["Leave open"])
+            self.assertEqual(
+                [b for a, b in pairs if a == f"{board} GP7 (p10)"], ["Leave open"]
+            )
             self.assertFalse(any(b.startswith(f"R-{column}41 /") for _, b in pairs))
             for row, (gp, pin) in enumerate(bus, 33):
                 label = "GND" if gp is None else f"GP{gp}"

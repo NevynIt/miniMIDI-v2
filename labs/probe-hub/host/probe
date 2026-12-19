@@ -72,7 +72,8 @@ def main():
         if cmd == "yd":
             check(len(args) == 2, "Usage: probe yd <slot> id|reboot|bootsel")
         check(
-            len(args) == (2 if cmd in ("flash", "yd") else 1) and args[0] in ("1", "2", "3"),
+            len(args) == (2 if cmd in ("flash", "yd") else 1)
+            and args[0] in ("1", "2", "3"),
             "Expected slot 1, 2 or 3",
         )
         slot = int(args[0])
