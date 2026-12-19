@@ -35,7 +35,8 @@ def check(browser, base):
     )}
     for url in sorted(pages):
         assert url.startswith(base), url
-        assert page.goto(url).ok, url
+        # Give each workbench time to fetch its engine before leaving the page.
+        assert page.goto(url, wait_until="networkidle", timeout=30000).ok, url
         if url == base + "studio/":
             page.locator("#deck nav a[href='#synth']").click()
             page.locator("#deck nav a[href='#home']").click()
