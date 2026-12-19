@@ -2,11 +2,12 @@
   <section class="stage">
     <div class="row heading">
       <div>
-        <small>01 &nbsp; / &nbsp; ON THE PICO</small>
+        <small id="stageLabel">01 &nbsp; / &nbsp; LIVE SETS</small>
         <h1>Choose a set</h1>
       </div>
       <div class="intro">
-        <strong>Connect Pico → Listen → Press a cover</strong><br />Launching a set replaces live edits.
+        <strong id="stageIntro">Simulate Pico or connect a board over USB</strong><br />Launching a set
+        replaces live edits.
         <a href="#projects">Save a project ↓</a>
       </div>
     </div>
@@ -70,16 +71,20 @@
     </div>
     <details>
       <summary>External controller &amp; APC Key 25 mk2</summary>
-      <p>
+      <p id="simMidi" hidden>
+        Your keyboard plays the simulated Pico. To send notes out, connect a track to USB A or B in Patchbay,
+        then select a MIDI destination below.
+      </p>
+      <p id="deviceMidi">
         Connect an external keyboard to your computer. Pick its MIDI input above. Choose the matching miniMIDI
         output for each cable, or leave it on serial. Keep this page open for forwarding.
       </p>
       <div class="launch">
         <label
-          >Keys A
+          ><span id="labelA">Keys A</span>
           <select id="midiA"></select></label
         ><label
-          >Keys B
+          ><span id="labelB">Keys B</span>
           <select id="midiB"></select></label
         ><label
           >APC panel
@@ -105,8 +110,8 @@
       </div>
     </div>
     <p>
-      Files include the Pico score, patches, mix, routes, detached Lua and editor drafts. Saving stops
-      playback. A playing set restarts from the top on recall. Only open projects you trust.
+      Files include the score, patches, mix, routes, detached Lua and editor drafts. Saving stops playback. A
+      playing set restarts from the top on recall. Only open projects you trust.
     </p>
     <div class="row">
       <span id="bootInfo">One boot project in Pico flash</span>
@@ -119,14 +124,20 @@
   </section>
   <section class="extra">
     <div class="row">
-      <b>Two MIDI pairs · stereo both ways · one cable</b><button id="newTake">Clear meters</button>
+      <b id="engineTitle">Two MIDI pairs · stereo both ways · one cable</b
+      ><button id="newTake">Clear meters</button>
     </div>
     <p id="timing">Connect to read both cores and the audio deadline.</p>
-    <p>
+    <p id="simNote" hidden>
+      The simulated Pico runs in this tab. The render meter compares worker time to the duration of the audio
+      it produced. Save a project to transfer your score, patches, routing and Lua to a physical Pico. Use
+      Loop audio to feed a file into USB L and R. The loop stays on this computer.
+    </p>
+    <p id="deviceNote">
       The Pico runs the instruments, mixer, sequencer and Lua. Closing the page ends monitoring, computer MIDI
       forwarding and the serial terminal. A detached script and the music keep running.
     </p>
-    <p>
+    <p id="deviceFx">
       For live effects, send stereo audio from your computer to miniMIDI Studio. Add X or Y on USB L and R,
       then listen to the return on separate headphones or speakers.
     </p>

@@ -39,12 +39,19 @@ window.Ensemble = (() => {
   function show(s) {
     const prev = current;
     current = s;
+    const sim = !!s?.sim;
     $("linkState").textContent = s
-      ? s.engine[1]
-        ? "● Pico · " + s.mhz + " MHz · " + (s.show[4] ? "Playing" : "Connected")
-        : "Engine unavailable"
-      : "Open in Chrome or Edge · USB device";
+      ? (sim ? "● Simulated Pico · WASM" : "● Pico · " + s.mhz + " MHz") +
+        " · " +
+        (s.show[4] ? "Playing" : "Connected")
+      : "Play in this tab or connect a Pico in Chrome or Edge";
     $("plug").textContent = s ? "Disconnect" : "Connect Pico";
+    $("plug").hidden = sim;
+    $("simulate").hidden = !!s && !sim;
+    $("simulate").textContent = sim ? "End simulation" : "▶ Simulate Pico";
+    $("simulate").setAttribute("aria-pressed", sim);
+    $("usbLoad").hidden = sim;
+    $("renderLabel").textContent = sim ? "WASM render" : "DSP";
     for (const b of document.querySelectorAll("#home button,#panic")) b.disabled = !s;
     for (let i = 0; i < 2; i++) {
       const a = s?.["core" + i],
@@ -54,15 +61,21 @@ window.Ensemble = (() => {
       $("m" + i).value = load || 0;
       $("u" + i).textContent = load == null ? "–" : Math.round(load) + "%";
     }
-    $("xruns").textContent = s
-      ? s.miss + " missed · " + (s.over + s.under) + " buffer errors"
-      : "48 kHz · Fixed16";
+    if (sim && prev?.sim && s.audioMs > prev.audioMs) {
+      const percent = (100 * (s.renderMs - prev.renderMs)) / (s.audioMs - prev.audioMs);
+      $("m1").value = percent;
+      $("u1").textContent = percent.toFixed(1) + "%";
+    }
+    $("xruns").textContent = sim
+      ? "48 kHz · Fixed16 · " + s.gaps + " audio gaps"
+      : s
+        ? s.miss + " missed · " + (s.over + s.under) + " buffer errors"
+        : "48 kHz · Fixed16";
     $("timing").textContent = s
-      ? "Worst block " +
-        s.maxBlockUs +
-        " / 1333 µs · " +
+      ? (sim ? "WASM · " + s.blocks + " blocks" : "Worst block " + s.maxBlockUs + " / 1333 µs") +
+        " · " +
         s.drops +
-        " USB MIDI drops · " +
+        " MIDI drops · " +
         s.seq[12] +
         " sequencer overflows · " +
         s.seq[13] +
@@ -70,7 +83,7 @@ window.Ensemble = (() => {
         s.engine[3] +
         " audio faults"
       : "";
-    if (!s) $("songState").textContent = "Connect Pico → Listen → Play";
+    if (!s) $("songState").textContent = "Simulate Pico → Play Afterglow";
     for (const b of document.querySelectorAll("[data-scene]"))
       b.setAttribute("aria-pressed", !!s && s.seq[7] === +b.dataset.scene);
     notify("status", s);
@@ -86,11 +99,11 @@ window.Ensemble = (() => {
     return p;
   }
   async function request(c, line, raw = false) {
-    if (c.closing || session !== c) throw Error("USB disconnected");
+    if (c.closing || session !== c) throw Error("Disconnected");
     if (!/^[ -~]{1,767}$/.test(line) || (!raw && line.length > 766))
       throw Error("Invalid command length or characters");
-    const bytes = new TextEncoder().encode((raw ? "" : "@") + line + "\n");
-    if (raw) return c.writer.write(bytes);
+    const bytes = c.sim ? null : new TextEncoder().encode((raw ? "" : "@") + line + "\n");
+    if (raw && !c.sim) return c.writer.write(bytes);
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         c.pending = null;
@@ -100,8 +113,10 @@ window.Ensemble = (() => {
       c.pending = (answer) => {
         c.pending = null;
         clearTimeout(timer);
-        if (answer === null) return reject(Error("USB disconnected"));
+        if (answer === null) return reject(Error("Disconnected"));
         if (answer === "OK") return resolve(answer);
+        if (answer === "STORAGE")
+          return reject(Error("Browser storage unavailable. Use Save project to keep a file."));
         if (answer === "ERR") return reject(Error("Pico rejected " + line.split(" ")[0]));
         try {
           resolve(JSON.parse(answer));
@@ -109,7 +124,8 @@ window.Ensemble = (() => {
           reject(Error("Invalid Pico reply"));
         }
       };
-      c.writer.write(bytes).catch(() => c.pending?.(null));
+      if (c.sim) c.worker.postMessage({ line, raw });
+      else c.writer.write(bytes).catch(() => c.pending?.(null));
     });
   }
   async function read(c) {
@@ -144,6 +160,7 @@ window.Ensemble = (() => {
       show(null);
       stopAudio();
     }
+    if (c.sim) return closeSimulation(c);
     try {
       await c.reader.cancel();
     } catch {}
@@ -174,7 +191,7 @@ window.Ensemble = (() => {
   }
   async function connect() {
     if (session) return disconnect(session);
-    $("plug").disabled = true;
+    $("simulate").disabled = $("plug").disabled = true;
     let port;
     try {
       port = await navigator.serial.requestPort({
@@ -203,7 +220,7 @@ window.Ensemble = (() => {
           await port?.close();
         } catch {}
     } finally {
-      $("plug").disabled = false;
+      $("simulate").disabled = $("plug").disabled = false;
     }
   }
   async function compile(source) {
@@ -228,9 +245,7 @@ window.Ensemble = (() => {
     return enqueue(async (c) => {
       await request(c, "upload " + slot + " " + bytes.length);
       for (let pos = 0; pos < bytes.length; pos += 192) {
-        const hex = Array.from(bytes.slice(pos, pos + 192), (n) => n.toString(16).padStart(2, "0")).join(
-          "",
-        );
+        const hex = Array.from(bytes.slice(pos, pos + 192), (n) => n.toString(16).padStart(2, "0")).join("");
         await request(c, "chunk " + pos + " " + hex);
       }
       await request(c, "install");
@@ -248,15 +263,17 @@ window.Ensemble = (() => {
     });
   }
   /*MONITOR*/
+  /*SIMULATOR*/
   $("plug").onclick = connect;
   if (!navigator.serial) {
     $("plug").disabled = true;
     $("linkState").textContent = "Web Serial requires desktop Chrome or Edge";
   }
-  $("listen").onclick = listen;
+  $("listen").onclick = () => (session?.sim ? muteSimulation() : listen());
   const guard = (fn) => () => fn().catch((e) => report(e.message));
   $("panic").onclick = guard(async () => {
     releaseKeys();
+    if (session?.sim) stopLoop();
     await send("quiet");
   });
   $("newTake").onclick = guard(() => send("clear"));

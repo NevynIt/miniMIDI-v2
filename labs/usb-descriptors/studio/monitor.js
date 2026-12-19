@@ -1,5 +1,4 @@
-// The input meters measure USB capture. Only the test chime and that
-// capture reach the selected speakers, through the same volume control.
+// USB capture and the WASM sink share the output meters, gain and speaker test.
 let devices, route, chosenSpeaker;
 const input = $("capture"),
   speaker = $("speaker"),
@@ -202,32 +201,11 @@ async function monitor() {
       throw Error("The input and output are the same device. Choose separate speakers.");
     const source = ctx.createMediaStreamSource(stream);
     source.connect(r.gain);
-    // Sample the channels separately, off the playback path. A single
-    // analyser downmixes its waveform, hiding a missing or inverted side.
-    const split = source.connect(ctx.createChannelSplitter(2));
-    const analysers = inputMeters.map((_, side) => split.connect(ctx.createAnalyser(), side));
-    const data = new Float32Array(analysers[0].fftSize);
     const mono = track.getSettings().channelCount === 1;
+    meterSignal(r, source, id === "default" ? "Input signal" : "Pico signal", mono);
     hint.textContent = mono
       ? "Mono input. Choose a stereo line input in Windows, then click Rescan."
       : "Compare these meters with Master. Test speakers plays left, then right.";
-    r.timer = setInterval(() => {
-      let active = false;
-      for (const [side, analyser] of analysers.entries()) {
-        analyser.getFloatTimeDomainData(data);
-        let peak = 0;
-        for (const x of data) peak = Math.max(peak, Math.abs(x));
-        inputMeters[side].value = Math.sqrt(peak);
-        if (peak > 0.00025) active = true;
-      }
-      $("audible").textContent = mono
-        ? "Mono input"
-        : active
-          ? id === "default"
-            ? "Input signal"
-            : "Pico signal"
-          : "Listening";
-    }, 130);
   } catch (e) {
     if (route !== r) return;
     if (!r.gain) closeRoute();
@@ -235,11 +213,31 @@ async function monitor() {
     hint.textContent = r.gain ? captureError(e) : "Choose another output. " + e.message;
   }
 }
+function meterSignal(r, source, label, mono = false) {
+  const ctx = r.ctx;
+  // Sample the channels separately, off the playback path. A single
+  // analyser downmixes its waveform, hiding a missing or inverted side.
+  const split = source.connect(ctx.createChannelSplitter(2));
+  const analysers = inputMeters.map((_, side) => split.connect(ctx.createAnalyser(), side));
+  const data = new Float32Array(analysers[0].fftSize);
+  r.timer = setInterval(() => {
+    let active = false;
+    for (const [side, analyser] of analysers.entries()) {
+      analyser.getFloatTimeDomainData(data);
+      let peak = 0;
+      for (const x of data) peak = Math.max(peak, Math.abs(x));
+      inputMeters[side].value = Math.sqrt(peak);
+      if (peak > 0.00025) active = true;
+    }
+    $("audible").textContent = mono ? "Mono input" : active ? label : "Listening";
+  }, 130);
+}
 input.onchange = () => {
   outputs();
   monitor();
 };
 speaker.onchange = () => {
+  if (session?.sim) return simSpeaker();
   chosenSpeaker = speaker.value;
   monitor();
 };

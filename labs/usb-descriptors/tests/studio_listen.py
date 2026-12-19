@@ -7,6 +7,7 @@ import subprocess as sp
 import sys
 import tempfile
 import time
+import wave
 from array import array
 from contextlib import ExitStack
 from pathlib import Path
@@ -306,6 +307,38 @@ set-default-source line
         page.set_viewport_size({"width": 350, "height": 810})
         assert page.evaluate("document.documentElement.scrollWidth") == 350
         page.click("#listen")
+        # Record the output of the real WASM renderer. Use the same two-tone
+        # input as the USB test to check the file loop and both matrix rows.
+        page.reload()
+        page.set_viewport_size({"width": 1260, "height": 1050})
+        page.click("#simulate")
+        page.wait_for_function("Ensemble.status?.sim && Ensemble.status.blocks>150", timeout=8000)
+        page.wait_for_timeout(500)
+        song = array("h", outputs["pc"].read_bytes()[-48000:])
+        levels = [max(map(abs, song[i::2])) for i in (0, 1)]
+        print("Afterglow · browser speaker peaks", levels)
+        assert min(levels) > 100 and song[0::2] != song[1::2]
+        page.click("#panic")
+        page.wait_for_timeout(620)
+        assert peaks() == {"hdmi": 0, "pc": 0}
+        loop = root / "stereo.wav"
+        with wave.open(str(loop), "wb") as w:
+            w.setparams((2, 2, 48000, 0, "NONE", ""))
+            w.writeframes(audio)
+        page.set_input_files("#audioFile", loop)
+        page.wait_for_selector("#stopLoop:visible")
+        check_sink("pc")
+        page.click("#right1")
+        page.wait_for_function("Ensemble.status.audio[1]===0")
+        page.wait_for_timeout(520)
+        pcm = array("h", outputs["pc"].read_bytes()[-48000:])
+        assert max(map(abs, pcm[::2])) > 150 and max(map(abs, pcm[1::2])) == 0
+        page.click("#right1")
+        check_sink("pc")
+        page.click("#stopLoop")
+        page.wait_for_timeout(620)
+        assert peaks() == {"hdmi": 0, "pc": 0}
+        page.click("#simulate")
         assert not errors, errors
 
 

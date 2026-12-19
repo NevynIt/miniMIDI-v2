@@ -1,4 +1,4 @@
-"""Full Studio on a connected board via the offline browser harness."""
+"""Shared end-to-end checks for the board and the simulated Pico."""
 
 from pathlib import Path
 
@@ -21,15 +21,17 @@ def stereo_mix(page):
     assert page.get_attribute("#right2", "aria-pressed") == "true"
 
 
-def play(page, tab, status, snap):
+def play(page, tab, status, snap, *, simulation=False):
     page.on("dialog", lambda dialog: dialog.accept())
     page.evaluate("""() => {
         const input={id:"keys",name:"Live controller",state:"connected"};
         const self={id:"loop",name:"miniMIDI Studio",state:"connected"};
         window.keyboard=input;
+        window.midiOutput=[];
+        const output={id:"out",name:"Virtual speaker",state:"connected",send:bytes=>midiOutput.push(bytes)};
         navigator.requestMIDIAccess=async()=>({
             inputs:new Map([[input.id,input],[self.id,self]]),
-            outputs:new Map()
+            outputs:new Map([[output.id,output]])
         });
     }""")
     page.click("#set5")
@@ -43,9 +45,12 @@ def play(page, tab, status, snap):
     snap("afterglow")
     page.click("#set0")
     page.wait_for_function("Ensemble.status.show[0]===0 && Ensemble.status.show[4]===1")
-    page.click("#listen")
-    page.wait_for_function("document.getElementById('audible').textContent==='Pico signal'")
-    assert page.locator("#speaker option").count() == 2
+    if simulation:
+        page.wait_for_function("document.getElementById('audible').textContent==='WASM signal'")
+    else:
+        page.click("#listen")
+        page.wait_for_function("document.getElementById('audible').textContent==='Pico signal'")
+        assert page.locator("#speaker option").count() == 2
     snap("perform")
     page.click("#midiSetup")
     page.wait_for_function("document.getElementById('external').options.length===2")
@@ -56,6 +61,17 @@ def play(page, tab, status, snap):
     page.evaluate("keyboard.onmidimessage({data:[144,68,99]})")
     page.wait_for_function("Ensemble.status.duet[2]>=1")
     page.evaluate("keyboard.onmidimessage({data:[128,68,0]})")
+    if simulation:
+        assert page.input_value("#midiA") == ""
+        page.evaluate("Ensemble.send('wire 0 9')")
+        page.locator("#home summary").click()
+        page.select_option("#midiA", "out")
+        page.evaluate("keyboard.onmidimessage({data:[146,64,100]})")
+        page.evaluate("keyboard.onmidimessage({data:[130,64,0]})")
+        page.wait_for_function("midiOutput.length>=2")
+        assert page.evaluate("midiOutput") == [[146, 64, 100], [130, 64, 0]]
+        page.select_option("#midiA", "")
+        page.locator("#home summary").click()
     page.click("#mute3")
     page.wait_for_function("(Ensemble.status.strips[3]&65536)!==0")
     page.click("#mute3")
@@ -129,7 +145,7 @@ def play(page, tab, status, snap):
             page.wait_for_function("Ensemble.status.show[4]")
             with page.expect_download() as downloading:
                 page.click("#saveFile")
-            dest = Path("build/session.mms")
+            dest = Path("build/studio-sim/session.mms" if simulation else "build/session.mms")
             downloading.value.save_as(dest)
             page.click("#set1")
             page.wait_for_function("Ensemble.status.show[0]===1")
@@ -164,5 +180,5 @@ def play(page, tab, status, snap):
         width = page.evaluate("document.documentElement.scrollWidth")
         assert width <= 350, (name, width)
     page.click("#panic")
-    page.click("#plug")
+    page.click("#simulate" if simulation else "#plug")
     page.wait_for_function("!Ensemble.status")

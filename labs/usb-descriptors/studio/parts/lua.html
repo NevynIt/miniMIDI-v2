@@ -223,14 +223,14 @@ bassOff()
 print("Tide ended")</textarea>
 <div class="line"><button data-t="preset">Recall Tide</button><button class="play" data-t="run">▶ Run detached</button><button data-t="unscript">Stop script</button><button data-t="stop">Stop all</button><button data-t="reset">Restore Tide</button></div>
 <small data-t="count"></small><small>Run detached installs this source in the project. Exit Lua first on a low-memory board. Restore Tide resets only the editor. Stop all silences every player.</small></section>
-<section><h2>Pico console</h2>
+<section><h2 data-t="consoleTitle">Pico console</h2>
 <div class="line"><select data-t="pick" aria-label="Snippet"></select><button data-t="try">Run snippet</button></div>
-<pre data-t="out" role="log" tabindex="0">Connect Pico, then play Tide or send a command.
+<pre data-t="out" role="log" tabindex="0">Play Tide or send a command here.
 </pre>
 <form class="line"><input data-t="cmd" aria-label="Terminal input" autocomplete="off" placeholder="eval print(mm.time())"><button class="play">Send</button></form>
 <div class="line"><button data-t="open">Open Lua</button><button data-t="exit">Exit Lua</button><button data-t="clear">Clear log</button></div>
 <small>Snippets use the native prompt. Stop the script first if memory is tight. For persistent variables open Lua, enter x=42 then ?x. Use :status to inspect jobs. Exit before playing. Replies arrive asynchronously.</small>
-<p data-t="voices">Waiting for board readback</p><details><summary>Studio scripting reference</summary>
+<p data-t="voices">Waiting for the engine</p><details><summary>Studio scripting reference</summary>
 <p><code>local S=mm.studio</code> gives access to the board. <code>S.send("wire",0,3)</code> routes Keys A to both synths. It returns true on acceptance. Use decimal arguments or a whole command line.</p>
 <p><code>S.get("audio",2)</code> reads the Synth A mask. Fields use zero-based status indices. Unknown values return nil. <code>S.clock()</code> returns sixteenths, BPM and a playing flag. <code>S.send("scene",1)</code> queues B on the next bar.</p>
 <p>Use <code>mm.sleep(20)</code> in long loops. Bank loading, preset recall, flash and script management belong to the Studio controls. Terminal limit 767 printable ASCII bytes.</p></details></section>
@@ -307,6 +307,7 @@ print("Tide ended")</textarea>
     busy = false;
   function refresh(s) {
     state = s;
+    el("consoleTitle").textContent = s?.sim ? "Simulated Pico console" : "Pico console";
     const q = s?.seq;
     el("position").textContent = q
       ? (q[1] ? "Playing" : "Stopped") +
@@ -349,7 +350,7 @@ print("Tide ended")</textarea>
             );
           })
           .join("   ·   ")
-      : "Waiting for board readback";
+      : "Waiting for the engine";
     const line = score();
     const ok = /^[\t\n\r -~]{1,1536}$/.test(line) && line.trim().length;
     el("count").textContent =

@@ -2,6 +2,25 @@
 
 [Flash Pico](artifacts/miniMIDI-studio-pico.uf2) · [Flash Pico 2](artifacts/miniMIDI-studio-pico2.uf2) · [Listen to the board and watch its CPU](artifacts/Studio.html) · [Open the Afterglow project](studio/AFTER.MMS)
 
+## Play without a board
+
+Open [miniMIDI-Studio.html](artifacts/miniMIDI-Studio.html) in desktop Chrome or Edge. Click **▶ Simulate Pico** to play Afterglow. The same button is available on the live desk and the new **START.HTM** drive page. The simulated Pico needs no serial port, microphone permission or network connection.
+
+| Try this | What happens |
+| --- | --- |
+| **Glass Tide** → DSP-VM | Play six voices. Compile a draft, install it in the simulation and play it on the keys. |
+| **Night Train** → Sequencer | Edit the steps while the sequencer plays. |
+| **Night Ferry** → Patchbay | Hold a scene and change where each part goes. |
+| **Tide** → Lua | Run a score or enter `eval print(mm.studio.get("master"))` in the console. |
+| **Loop audio** → USB L and R | Play a local file through the mixer. Send X to echo and Y to reverb. **Stop loop** removes the input. |
+| **Connect MIDI** | Choose a keyboard for Keys A or B. Under External controller, optionally select an output for each USB destination you patch. |
+
+**Save project** downloads a portable `.mms` file. To play it on the board, choose **End simulation → Connect Pico → Load project → Listen**. The project includes the music and editor drafts. Audio files stay local. **Save in browser** stores the boot performance for this page in browser storage when available. Starting the simulation recalls that performance. Closing the tab ends the simulation.
+
+The **WASM render** meter compares time spent rendering with the duration of the audio produced. The **USB** and **DSP** core meters appear when a real Pico is connected. Use hardware for USB timing, CPU headroom and peripheral tests.
+
+## Play on the Pico
+
 Hold **BOOTSEL** while plugging in a Pico with a USB data cable. Release, copy the right UF2 to the boot drive and wait for **STUDIO**. Open **START.HTM** in desktop Chrome or Edge. Close other serial clients. Choose **Connect Pico → miniMIDI Studio → Listen**. Allow microphone access for USB capture. Set **From Pico** to the miniMIDI line input and **Play through** to your PC speakers or headphones. Click **Test speakers** for a low note on the left and a higher one on the right, then press the pink **Afterglow** cover.
 
 **One side missing?** Follow the signal from the Pico to your speakers.
@@ -93,4 +112,4 @@ Studio brings the four performances together with bounded Pico versions of the e
 
 **Original bench coverage** · RP2040 flash 947,668 bytes. The USB drive matched all 3,840 sectors. Both MIDI cables, project recall, six voices, effect returns and autonomous boot after a watchdog reset passed on hardware. Browser tests used the offline pages, a physical serial bridge and real USB audio with substitute permission dialogs and a simulated external controller. The physical APC, browser pickers and a cold power cycle remain manual checks. The original Pico 2 image was build-checked only.
 
-**Listen update** · The new embedded page brings flash usage to 957,908 bytes on Pico and 944,592 bytes on Pico 2. The two rebuilt images contain identical virtual drives. The Fixed16 host test reproduces the left-only edit and restores both channels. Offline Chromium tests measured separate pitches on the left and right at two virtual outputs. The updated images still need a Windows hardware check.
+**Current builds** · The new embedded page brings flash usage to 1,377,444 bytes on Pico and 1,364,200 bytes on Pico 2. The two rebuilt images contain identical virtual drives. The Fixed16 host test reproduces the left-only edit and restores both channels. Offline Chromium tests measured separate pitches on the left and right at two virtual outputs. The WASM browser test installed 18 patches, played six simultaneous voices and exported the same project bytes as the earlier hardware run. The updated images still need a hardware check.

@@ -102,7 +102,7 @@
 </style>
 <div class="pb">
   <div class="pb-row pb-top">
-    <div><h2>Patchbay</h2><span class="pb-meta" role="status" data-pb="state">Connect Pico to see its wiring</span></div>
+    <div><h2>Patchbay</h2><span class="pb-meta" role="status" data-pb="state">Simulate or connect a Pico to see its wiring</span></div>
     <div class="pb-row"><button data-pb="lead" disabled>Take lead</button><button data-pb="play" class="pb-go" disabled>Play</button></div>
   </div>
   <section class="pb-boat">
@@ -419,7 +419,7 @@ function render(){
  const clockStep=step||0;
  beats.forEach((el,i)=>el.toggleAttribute('data-now',!!running&&(clockStep&15)===i));
  scenes.forEach((el,i)=>{el.disabled=!enabled||!active;pressed(el,active&&scene===i)});
- get('state').textContent=!ready?'Connect Pico to see its wiring':busy?'Sending to Pico…':
+ get('state').textContent=!ready?'Simulate or connect a Pico to see its wiring':busy?'Applying changes…':
   (shows[preset]||'Studio')+' · '+(running?'Playing':'Stopped')+' · '+(auto?'Automatic':'Manual')+
   (sx[13]?' · '+sx[13]+' routing errors':'');
  get('bar').textContent=active?'Bar '+(1+(step>>4))+' / 8':'New scene every two bars · 120 BPM';

@@ -1,9 +1,6 @@
 #include "live.hpp"
 #include "projects.hpp"
 
-#include "pico/stdlib.h"
-#include "pico/multicore.h"
-#include "hardware/flash.h"
 #include "command.hpp"
 
 namespace studio {
@@ -51,8 +48,9 @@ bool changeBank() {
     return true;
 }
 bool reset() {
-    memset(&session, 0, sizeof session);
     cfg = Setup{};
+    memset(session.programs, 0, sizeof session.programs);
+    memset(session.script, 0, sizeof session.script);
     cfg.preset = selected;
     cfg.bank = selected == 1;
     clearFx();

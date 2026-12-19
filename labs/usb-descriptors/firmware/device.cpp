@@ -15,7 +15,7 @@
 #include "band.hpp"
 #include "transfer.hpp"
 #ifdef MM_STUDIO
-#include "live.hpp"
+#include "status.hpp"
 #endif
 #endif
 #ifdef MM_DUET
@@ -431,46 +431,29 @@ void status() {
 #ifdef MM_DUET
 #ifdef MM_ENSEMBLE
 #ifdef MM_STUDIO
-    uint32_t seq[15] = {}, routes[11] = {}, show[5] = {}, peaks[9];
-    const auto& d = studio::cfg.desk;
-    fields("audio", d.audio, true);
-    fields("strips", d.strips, true);
-    fields("buses", d.buses, true);
-    auto* cc = studio::cfg.fxKnobs;
-    field("fxKnobs", {cc[0] & 127, cc[1] & 127, cc[2] & 127});
-    field("master", {d.master});
-    if (get(engineReady))
-        studio::showStatus(show);
-    fields("show", show, true);
-    auto bank = studio::cfg.bank;
-    field("rack", {bank, bank ? 6u : 2u, bank ? 0u : 3u});
-    field("images", {uint32_t(studio::read("images", 0)), uint32_t(studio::read("images", 1)),
-                     uint32_t(studio::read("images", 2)), uint32_t(studio::read("images", 3))});
-    for (unsigned i = 0; i < 9; i++)
-        peaks[i] = mode & 1 ? studio::get(studio::peaks[i]) : 0;
-    fields("peaks", peaks, true);
-    field("boot", {studio::bootState()});
-    field("script", {studio::scripted()});
+    studio::describe(fields, field, get(engineReady), mode & 1);
 #else
     uint32_t seq[15] = {}, routes[10] = {};
-#endif
     if (get(engineReady))
         band::status(seq, routes);
     fields("seq", seq, true);
     fields("routes", routes, true);
-#ifndef MM_STUDIO
     auto lanes = band::audioMap();
     field("audio", {lanes & 3, (lanes >> 2) & 3, (lanes >> 4) & 3, (lanes >> 6) & 3, (lanes >> 8) & 3,
                     (lanes >> 10) & 3});
     field("images", {band::image(0), band::image(1), band::image(2)});
 #endif
 #endif
+#ifdef MM_STUDIO
+    studio::instruments(field, uint32_t(uintptr_t(&__StackLimit) - uintptr_t(sbrk(0))));
+#else
     field("knobs", {engine::knobsFor(0), engine::knobsFor(1)});
     auto panel = duet::panel();
     auto fx = duet::fxState();
     field("fx", {fx & 255, (fx >> 8) & 127, fx >> 16});
     field("duet", {panel & 15, (panel >> 4) & 15, (panel >> 8) & 15, (panel >> 12) & 15, duet::luaBytes(),
                    uint32_t(uintptr_t(&__StackLimit) - uintptr_t(sbrk(0)))});
+#endif
 #endif
     field("maxProcessUs", {a.longestProcess});
     field("engine", {mode & 1, get(engineReady), a.events, a.faults});

@@ -5,9 +5,11 @@
 #include <new>
 #include <cstdio>
 #include <type_traits>
+#ifndef MM_STUDIO_SIM
 #include "hardware/flash.h"
 #include "pico/multicore.h"
 #include "pico/stdlib.h"
+#endif
 
 namespace studio::projects {
 // A versioned little-endian wire record. All fields are fixed width and
@@ -37,9 +39,17 @@ inline uint32_t checksum(const uint8_t* src, unsigned length) {
     }
     return ~crc;
 }
+#ifdef MM_STUDIO_SIM
+// The worker persists only the newest validated record in browser storage.
+alignas(4) inline uint8_t flash[2][32768];
+inline const Header* bank(unsigned n) {
+    return reinterpret_cast<const Header*>(flash[n]);
+}
+#else
 inline const Header* bank(unsigned n) {
     return reinterpret_cast<const Header*>(XIP_BASE + offsets[n]);
 }
+#endif
 inline bool valid(const Header* h, unsigned length) {
     if (length < sizeof(Header) || length > capacity || h->signature != magic || h->length != length ||
         h->crc != checksum(reinterpret_cast<const uint8_t*>(h), length))
@@ -118,6 +128,10 @@ inline bool persist() {
         return false;
     unsigned size = (h->length + 255) & ~255u;
     memset(buf + h->length, 255, size - h->length);
+#ifdef MM_STUDIO_SIM
+    memset(flash[index], 255, sizeof flash[index]);
+    memcpy(flash[index], buf, size);
+#else
     // Both cores run from XIP, including the USB service interrupt. Lock
     // out core 1 and mask core 0 interrupts during each flash operation.
     if (!multicore_lockout_start_timeout_us(100000))
@@ -127,6 +141,7 @@ inline bool persist() {
     flash_range_program(offsets[index], buf, size);
     restore_interrupts(irq);
     multicore_lockout_end_blocking();
+#endif
     scan();
     return newest == index && bank(index)->generation == h->generation;
 }
@@ -139,7 +154,7 @@ inline bool snapshot(bool clear) {
     duet::UsbWindow pump;
     auto* h = new (buf) Header{};
     h->signature = magic;
-    h->flags = clear ? Empty : flags;
+    h->flags = clear ? unsigned(Empty) : flags;
     h->length = sizeof(Header);
     if (!clear) {
         h->controls = cfg;

@@ -70,7 +70,7 @@
 }
 </style>
 <div class="sq">
- <div class="band"><h2>Sequencer</h2><span id="sq-now" class="muted" role="status">Connect Pico to read the score.</span><b class="right digits" id="sq-beat"></b></div>
+ <div class="band"><h2>Sequencer</h2><span id="sq-now" class="muted" role="status">Simulate or connect a Pico to read the score.</span><b class="right digits" id="sq-beat"></b></div>
  <fieldset disabled id="sq-controls">
   <div class="band show">
    <div><strong id="sq-preset">Studio</strong><div class="digits" id="sq-section">Waiting for Pico</div></div>
@@ -300,7 +300,7 @@
      return send(`score flip ${tr} ${slot} ${d.at}`)
    }
    if(b===$('load')){
-     if(!confirm('Replace the current score and takes on the Pico?'))return;
+     if(!confirm('Replace the current score and takes?'))return;
      if(await send('song '+$('song').value)){base=0;closeHit();rebuild();read()}
    }
    if(b===$('prev'))page(-1);
@@ -311,7 +311,7 @@
    if(b===$('write')&&chosen){
      const h=chosen;
      if(hitFields.some(k=>!$(k).value||!$(k).reportValidity()))return;
-     if(await send(`score hit ${h.tr} ${h.slot} ${h.n} ${h.id} `+hitFields.map(k=>$(k).value).join(' '),'Hit saved on Pico')){closeHit();show()}
+     if(await send(`score hit ${h.tr} ${h.slot} ${h.n} ${h.id} `+hitFields.map(k=>$(k).value).join(' '),'Hit saved')){closeHit();show()}
    }
    if(b===$('solo'))feel(1-grid.mix[5]);
    if(b===$('arp'))send('arp '+(s[8]?0:track));
@@ -343,7 +343,7 @@
    status=next?.seq&&next.engine?.[1]?next:null;
    if(!status){
      epoch++;grid=null;release();closeHit();rebuild();$('controls').disabled=true;
-     $('now').textContent=next?'Waiting for the audio engine…':'Connect Pico to read the score.';
+     $('now').textContent=next?'Waiting for the audio engine…':'Simulate or connect a Pico to read the score.';
      $('preset').textContent='Studio';$('section').textContent='Waiting for Pico';$('bars').hidden=true;
      $('beat').textContent=$('count').textContent=$('health').textContent=$('source').textContent=$('arpin').textContent='';return
    }
