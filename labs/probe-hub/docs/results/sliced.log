@@ -1,0 +1,153 @@
+build/dual/learn.uf2 fccdce296dc3a794c5b42332d9b21ad0014a6f9faaab0d00a89a456d5f6277b1
+slot=1 role=A id=0 uid=5044187888936B1C
+verified slot=1 uid=5044187888936B1C bytes=135168
+slot=1 role=A id=0 uid=5044187888936B1C
+01:53:27 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=283
+build/dual/learn.uf2 fccdce296dc3a794c5b42332d9b21ad0014a6f9faaab0d00a89a456d5f6277b1
+slot=2 role=B id=2 uid=50447350C057631C
+verified slot=2 uid=50447350C057631C bytes=135168
+slot=2 role=B id=2 uid=50447350C057631C
+01:53:35 info learn B 50447350C057631C hz=120000000 i2c=0 tdm=0 up_ms=312
+slot=1 role=A id=0 uid=5044187888936B1C
+01:53:42 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=15587
+slot=2 role=B id=2 uid=50447350C057631C
+01:53:42 info learn B 50447350C057631C hz=120000000 i2c=0 tdm=0 up_ms=6699
+slot=3 role=C id=1 uid=5044187858B16B0C
+01:53:42 info learn C 5044187858B16B0C hz=120000000 i2c=10 tdm=0 up_ms=115237
+01:53:42 device DEVICE 1
+01:53:42 device DEVICE 1
+01:53:44 pio PIO 1
+01:53:47 usb USB dev=1 mount=1 rx=0 tx=0 lost=0 cdc=0 pio=1 attach=1 detach=0 peer=0 1=cafe:40b2[1] 7=2109:2822[1]
+01:53:47 usb USB dev=1 mount=1 rx=0 tx=0 lost=0 cdc=0 pio=0 attach=0 detach=0 peer=-1
+01:53:47 tree USB on=1 sie=50000205 tries=5 gone=0 tx=0 pad=-1 apc=0 err=0 1=001f:0b21@7.2[218,1,1,1] 2=cafe:4052@8.4[439,1,1,1] 3=09e8:004e@7.4[0,0,0,0] 7=0bda:5411@0.0[25,1,0,1] 8=0bda:5411@7.1[25,1,0,1]
+TRIAL 96 screen
+01:53:47 stamp 96 ARM rate=48000 lanes=7
+01:53:47 stamp 96 ARM rate=48000 lanes=7
+01:53:47 stamp 96 ARM rate=48000 lanes=7
+01:53:48 show show 1
+01:53:48 stats TDM hz=48000 since_us=863114 pause=194 fifo=00000000 B frames=41428 bad=0 seq=0 lost=0 peak=10 first=0:00000000/00000000 midi=1295/1295/7770 C frames=41428 bad=0 seq=0 lost=0 peak=8 first=0:00000000/00000000 midi=1295/1295/7770
+01:53:48 stats TDM hz=48000 since_us=892842 pause=107178 fifo=00000000 C frames=37306 bad=0 seq=1 lost=5144 peak=5144 first=0:00000000/00000000 midi=1167/1166/7000 A frames=37306 bad=0 seq=1 lost=5144 peak=5144 first=0:00000000/00000000 midi=1167/1166/7000
+01:53:48 stats TDM hz=48000 since_us=911199 pause=79 fifo=00000000 A frames=43516 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=1360/1360/8160 B frames=43516 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=1360/1360/8160
+All six clean False
+TIMING lead=96 tx_late=0 B hits=39274 stale=5144 first=24261 max=5472 order=1 active=1 C hits=44418 stale=0 first=0 max=96 order=0 active=1
+TIMING lead=96 tx_late=0 C hits=39925 stale=0 first=0 max=96 order=1 active=0 A hits=40021 stale=0 first=0 max=0 order=1 active=0
+TIMING lead=96 tx_late=0 A hits=45759 stale=0 first=0 max=0 order=0 active=0 B hits=40519 stale=5144 first=24261 max=5472 order=1 active=0
+01:53:48 stop IDLE
+01:53:48 stop IDLE
+01:53:48 stop IDLE
+01:53:48 clear clear 1
+TRIAL 96 sliced-screen
+01:53:48 stamp 96 ARM rate=48000 lanes=7
+01:53:48 stamp 96 ARM rate=48000 lanes=7
+01:53:48 stamp 96 ARM rate=48000 lanes=7
+01:53:49 slicedshow slicedshow 1
+01:53:49 stats TDM hz=48000 since_us=968975 pause=79 fifo=00000000 B frames=46510 bad=0 seq=0 lost=0 peak=4 first=0:00000000/00000000 midi=1454/1454/8724 C frames=46510 bad=0 seq=0 lost=0 peak=5 first=0:00000000/00000000 midi=1454/1454/8724
+01:53:49 stats TDM hz=48000 since_us=997654 pause=1399 fifo=00000000 C frames=47518 bad=0 seq=0 lost=0 peak=67 first=0:00000000/00000000 midi=1485/1485/8910 A frames=47518 bad=0 seq=0 lost=0 peak=77 first=0:00000000/00000000 midi=1485/1485/8910
+01:53:49 stats TDM hz=48000 since_us=1015070 pause=66 fifo=00000000 A frames=48529 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=1517/1517/9102 B frames=48529 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=1517/1517/9102
+All six clean True
+TIMING lead=96 tx_late=0 B hits=49431 stale=0 first=0 max=96 order=0 active=0 C hits=49431 stale=0 first=0 max=96 order=0 active=0
+TIMING lead=96 tx_late=0 C hits=50021 stale=0 first=0 max=96 order=0 active=1 A hits=50117 stale=0 first=0 max=0 order=0 active=1
+TIMING lead=96 tx_late=0 A hits=50704 stale=0 first=0 max=0 order=0 active=0 B hits=50608 stale=0 first=0 max=96 order=0 active=0
+01:53:49 stop IDLE
+01:53:49 stop IDLE
+01:53:49 stop IDLE
+01:53:49 clear clear 1
+TRIAL 96 i2c
+01:53:49 stamp 96 ARM rate=48000 lanes=7
+01:53:49 stamp 96 ARM rate=48000 lanes=7
+01:53:49 stamp 96 ARM rate=48000 lanes=7
+01:53:50 scan 100000 10 I2C hz=100000 n=10 us=34601 B=50447350C057631C ok=10 miss=0 wrong=0 max_us=1856 recover_us=0 C=5044187858B16B0C ok=10 miss=0 wrong=0 max_us=1738 recover_us=0
+01:53:50 stats TDM hz=48000 since_us=804344 pause=35026 fifo=00000000 B frames=36926 bad=0 seq=1 lost=1681 peak=1681 first=0:00000000/00000000 midi=1155/1154/6929 C frames=36927 bad=0 seq=1 lost=1681 peak=1681 first=0:00000000/00000000 midi=1155/1154/6929
+01:53:50 stats TDM hz=48000 since_us=834006 pause=50 fifo=00000000 C frames=39669 bad=0 seq=0 lost=0 peak=2 first=0:00000000/00000000 midi=1240/1240/7440 A frames=39669 bad=0 seq=0 lost=0 peak=2 first=0:00000000/00000000 midi=1240/1240/7440
+01:53:50 stats TDM hz=48000 since_us=850920 pause=40 fifo=00000000 A frames=40659 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=1271/1271/7626 B frames=40659 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=1271/1271/7626
+All six clean False
+TIMING lead=96 tx_late=0 B hits=39528 stale=352 first=25879 max=1888 order=1 active=0 C hits=39528 stale=352 first=25879 max=1888 order=1 active=0
+TIMING lead=96 tx_late=0 C hits=40550 stale=1681 first=24550 max=1888 order=1 active=0 A hits=40646 stale=1681 first=24454 max=1792 order=1 active=0
+TIMING lead=96 tx_late=0 A hits=41319 stale=1681 first=24454 max=1792 order=1 active=0 B hits=41223 stale=1681 first=24550 max=1888 order=1 active=0
+01:53:50 stop IDLE
+01:53:50 stop IDLE
+01:53:50 stop IDLE
+01:53:50 clear clear 1
+TRIAL 96 sliced-i2c
+01:53:50 stamp 96 ARM rate=48000 lanes=7
+01:53:50 stamp 96 ARM rate=48000 lanes=7
+01:53:50 stamp 96 ARM rate=48000 lanes=7
+01:53:51 slicedscan I2C hz=100000 n=10 us=55237 B=50447350C057631C ok=10 miss=0 wrong=0 max_us=1784 recover_us=0 C=5044187858B16B0C ok=10 miss=0 wrong=0 max_us=1732 recover_us=0
+01:53:51 stats TDM hz=48000 since_us=824566 pause=1932 fifo=00000000 B frames=39578 bad=0 seq=0 lost=0 peak=92 first=0:00000000/00000000 midi=1237/1237/7422 C frames=39578 bad=0 seq=0 lost=0 peak=115 first=0:00000000/00000000 midi=1237/1237/7422
+01:53:51 stats TDM hz=48000 since_us=853779 pause=41 fifo=00000000 C frames=40605 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=1269/1269/7614 A frames=40605 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=1269/1269/7614
+01:53:51 stats TDM hz=48000 since_us=870719 pause=31 fifo=00000000 A frames=41595 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=1300/1300/7800 B frames=41595 bad=0 seq=0 lost=0 peak=2 first=0:00000000/00000000 midi=1300/1300/7800
+All six clean True
+TIMING lead=96 tx_late=0 B hits=42506 stale=0 first=0 max=96 order=0 active=0 C hits=42508 stale=0 first=0 max=96 order=0 active=0
+TIMING lead=96 tx_late=0 C hits=43127 stale=0 first=0 max=96 order=0 active=0 A hits=43223 stale=0 first=0 max=0 order=0 active=0
+TIMING lead=96 tx_late=0 A hits=43845 stale=0 first=0 max=0 order=0 active=1 B hits=43750 stale=0 first=0 max=96 order=0 active=1
+01:53:51 stop IDLE
+01:53:51 stop IDLE
+01:53:51 stop IDLE
+01:53:51 clear clear 1
+TRIAL 96 sliced-screen
+01:53:51 stamp 96 ARM rate=48000 lanes=7
+01:53:51 stamp 96 ARM rate=48000 lanes=7
+01:53:51 stamp 96 ARM rate=48000 lanes=7
+01:53:52 slicedshow slicedshow 1
+01:53:52 stats TDM hz=48000 since_us=967479 pause=89 fifo=00000000 B frames=46438 bad=0 seq=0 lost=0 peak=4 first=0:00000000/00000000 midi=1452/1451/8711 C frames=46438 bad=0 seq=0 lost=0 peak=5 first=0:00000000/00000000 midi=1452/1451/8711
+01:53:52 stats TDM hz=48000 since_us=995822 pause=1370 fifo=00000000 C frames=47433 bad=0 seq=0 lost=0 peak=66 first=0:00000000/00000000 midi=1483/1483/8898 A frames=47433 bad=0 seq=0 lost=0 peak=75 first=0:00000000/00000000 midi=1483/1483/8898
+01:53:52 stats TDM hz=48000 since_us=1013079 pause=36 fifo=00000000 A frames=48438 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=1514/1514/9084 B frames=48438 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=1514/1514/9084
+All six clean True
+TIMING lead=96 tx_late=0 B hits=49340 stale=0 first=0 max=96 order=0 active=0 C hits=49340 stale=0 first=0 max=96 order=0 active=0
+TIMING lead=96 tx_late=0 C hits=49930 stale=0 first=0 max=96 order=0 active=0 A hits=50026 stale=0 first=0 max=0 order=0 active=0
+TIMING lead=96 tx_late=0 A hits=50613 stale=0 first=0 max=0 order=0 active=0 B hits=50517 stale=0 first=0 max=96 order=0 active=0
+01:53:52 stop IDLE
+01:53:52 stop IDLE
+01:53:52 stop IDLE
+01:53:52 clear clear 1
+TRIAL 96 sliced-i2c
+01:53:52 stamp 96 ARM rate=48000 lanes=7
+01:53:52 stamp 96 ARM rate=48000 lanes=7
+01:53:52 stamp 96 ARM rate=48000 lanes=7
+01:53:53 slicedscan I2C hz=100000 n=10 us=55174 B=50447350C057631C ok=10 miss=0 wrong=0 max_us=1739 recover_us=0 C=5044187858B16B0C ok=10 miss=0 wrong=0 max_us=1742 recover_us=0
+01:53:53 stats TDM hz=48000 since_us=824220 pause=1942 fifo=00000000 B frames=39562 bad=0 seq=0 lost=0 peak=93 first=0:00000000/00000000 midi=1237/1237/7422 C frames=39562 bad=0 seq=0 lost=0 peak=115 first=0:00000000/00000000 midi=1237/1237/7422
+01:53:53 stats TDM hz=48000 since_us=853151 pause=46 fifo=00000000 C frames=40576 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=1268/1268/7608 A frames=40576 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=1268/1268/7608
+01:53:53 stats TDM hz=48000 since_us=870049 pause=39 fifo=00000000 A frames=41566 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=1299/1299/7794 B frames=41566 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=1299/1299/7794
+All six clean True
+TIMING lead=96 tx_late=0 B hits=42465 stale=0 first=0 max=96 order=0 active=1 C hits=42465 stale=0 first=0 max=96 order=0 active=1
+TIMING lead=96 tx_late=0 C hits=43080 stale=0 first=0 max=96 order=0 active=0 A hits=43176 stale=0 first=0 max=0 order=0 active=0
+TIMING lead=96 tx_late=0 A hits=43763 stale=0 first=0 max=0 order=0 active=0 B hits=43667 stale=0 first=0 max=96 order=0 active=0
+01:53:53 stop IDLE
+01:53:53 stop IDLE
+01:53:53 stop IDLE
+01:53:53 clear clear 1
+TRIAL 128 sliced-screen
+01:53:53 stamp 128 ARM rate=48000 lanes=7
+01:53:53 stamp 128 ARM rate=48000 lanes=7
+01:53:53 stamp 128 ARM rate=48000 lanes=7
+01:53:54 slicedshow slicedshow 1
+01:53:54 stats TDM hz=48000 since_us=967428 pause=83 fifo=00000000 B frames=46436 bad=0 seq=0 lost=0 peak=4 first=0:00000000/00000000 midi=1452/1451/8709 C frames=46436 bad=0 seq=0 lost=0 peak=4 first=0:00000000/00000000 midi=1452/1451/8709
+01:53:54 stats TDM hz=48000 since_us=995890 pause=1377 fifo=00000000 C frames=47429 bad=0 seq=0 lost=0 peak=66 first=0:00000000/00000000 midi=1483/1482/8896 A frames=47429 bad=0 seq=0 lost=0 peak=75 first=0:00000000/00000000 midi=1483/1482/8896
+01:53:54 stats TDM hz=48000 since_us=1013056 pause=41 fifo=00000000 A frames=48434 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=1514/1514/9084 B frames=48434 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=1514/1514/9084
+All six clean True
+TIMING lead=128 tx_late=0 B hits=49304 stale=0 first=0 max=128 order=0 active=0 C hits=49304 stale=0 first=0 max=128 order=0 active=0
+TIMING lead=128 tx_late=0 C hits=49908 stale=0 first=0 max=128 order=0 active=0 A hits=50036 stale=0 first=0 max=0 order=0 active=0
+TIMING lead=128 tx_late=0 A hits=50634 stale=0 first=0 max=0 order=0 active=0 B hits=50506 stale=0 first=0 max=128 order=0 active=0
+01:53:54 stop IDLE
+01:53:54 stop IDLE
+01:53:54 stop IDLE
+01:53:54 clear clear 1
+TRIAL 128 sliced-i2c
+01:53:54 stamp 128 ARM rate=48000 lanes=7
+01:53:54 stamp 128 ARM rate=48000 lanes=7
+01:53:54 stamp 128 ARM rate=48000 lanes=7
+01:53:55 slicedscan I2C hz=100000 n=10 us=55156 B=50447350C057631C ok=10 miss=0 wrong=0 max_us=1735 recover_us=0 C=5044187858B16B0C ok=10 miss=0 wrong=0 max_us=1741 recover_us=0
+01:53:55 stats TDM hz=48000 since_us=824088 pause=1894 fifo=00000000 B frames=39556 bad=0 seq=0 lost=0 peak=91 first=0:00000000/00000000 midi=1237/1236/7419 C frames=39558 bad=0 seq=0 lost=0 peak=113 first=0:00000000/00000000 midi=1237/1236/7421
+01:53:55 stats TDM hz=48000 since_us=853244 pause=45 fifo=00000000 C frames=40582 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=1269/1268/7613 A frames=40582 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=1269/1268/7613
+01:53:55 stats TDM hz=48000 since_us=870179 pause=44 fifo=00000000 A frames=41576 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=1300/1300/7800 B frames=41576 bad=0 seq=0 lost=0 peak=2 first=0:00000000/00000000 midi=1300/1300/7800
+All six clean True
+TIMING lead=128 tx_late=0 B hits=42449 stale=0 first=0 max=128 order=0 active=0 C hits=42449 stale=0 first=0 max=128 order=0 active=0
+TIMING lead=128 tx_late=0 C hits=43058 stale=0 first=0 max=128 order=0 active=0 A hits=43186 stale=0 first=0 max=0 order=0 active=0
+TIMING lead=128 tx_late=0 A hits=43783 stale=0 first=0 max=0 order=0 active=1 B hits=43655 stale=0 first=0 max=128 order=0 active=1
+01:53:55 stop IDLE
+01:53:55 stop IDLE
+01:53:55 stop IDLE
+01:53:55 clear clear 1
+01:53:55 slicedshow slicedshow 1
+01:54:01 clear clear 1
+01:54:01 disconnect USB down

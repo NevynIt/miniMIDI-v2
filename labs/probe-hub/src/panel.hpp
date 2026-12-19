@@ -55,7 +55,7 @@ static bool blank() {
     return !address || write(off, sizeof off);
 }
 
-static bool display(const char *s) {
+static bool display(const char *s, void (*service)() = nullptr) {
     if (!address) {
         i2c_init(i2c0, 100000);
         for (auto pin : {yd::display_sda, yd::display_scl}) {
@@ -80,6 +80,8 @@ static bool display(const char *s) {
     const int count = strlen(s) - 3;
     const int scale = count < 3 ? 8 : count == 3 ? 7 : 5;
     for (int y = 0; y < 64; ++y) {
+        if (service && !(y % 4))
+            service();
         for (int x = 0; x < 128; ++x) {
             bool dot = false;
             if (*s == 'g')
@@ -101,7 +103,25 @@ static bool display(const char *s) {
     }
     const uint8_t on[] = {0, 0xaf};
     oled_end = time_us_64() + duration;
-    return write(init, sizeof init) && write(data, sizeof data) && write(on, sizeof on);
+    if (!service)
+        return write(init, sizeof init) && write(data, sizeof data) && write(on, sizeof on);
+
+    // Keep multi-byte commands together. The SSD1306 address cursor persists
+    // across data writes, so a busy application can service DMA between chunks.
+    auto chunk = [&](uint8_t control, const uint8_t *bytes, unsigned size) {
+        uint8_t buf[13] = {control};
+        memcpy(buf + 1, bytes, size);
+        service();
+        return write(buf, size + 1);
+    };
+    static_assert(sizeof init == 31);
+    if (!chunk(0, init + 1, 10) || !chunk(0, init + 11, 8) || !chunk(0, init + 19, 12))
+        return false;
+    for (unsigned i = 1; i < sizeof data; i += 8)
+        if (!chunk(0x40, data + i, 8))
+            return false;
+    service();
+    return write(on, sizeof on);
 }
 
 static bool clear() {

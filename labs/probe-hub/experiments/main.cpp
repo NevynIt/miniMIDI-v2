@@ -39,12 +39,15 @@ static void slave(i2c_inst_t *bus, i2c_slave_event_t event) {
         i2c_write_byte_raw(bus, uid[pos++ % 16]);
     }
 }
-static void scan(uint hz, uint n) {
+static void drain();
+static void scan(uint hz, uint n, bool sliced = false) {
     uint ok[2]{}, miss[2]{}, bad[2]{}, longest[2]{}, down[2]{}, worst[2]{};
     char buf[2][17]{};
     uint actual = i2c_set_baudrate(i2c1, hz), start = time_us_32();
     for (uint i = 0; i < n; ++i)
         for (int j = 0; j < 2; ++j) {
+            if (sliced)
+                drain();
             uint t = time_us_32();
             int r = i2c_read_timeout_us(i2c1, 0x31 + j, (uint8_t *)buf[j], 16, false, 12000);
             uint us = time_us_32() - t;
@@ -77,6 +80,12 @@ static void scan(uint hz, uint n) {
 #include "microphone.hpp"
 #include "usb.hpp"
 
+static void drain() {
+    // Each pass takes a new DMA snapshot. Include work arriving during the drain.
+    for (int i = 0; i < 6; ++i)
+        tdm::service();
+    usb::service();
+}
 static void command(char *s) {
     if (board < 0)
         return reply("REJECT");
@@ -108,6 +117,8 @@ static void command(char *s) {
         return tdm::stats();
     if (sscanf(s, "arm %u %u", &a, &b) == 2 && !tdm::rate && a >= 1000 && a <= 48000 && b > 0 && b <= 7)
         return tdm::arm(a, b);
+    if (!board && !strcmp(s, "slicedscan"))
+        return scan(100000, 10, true);
     if (!board && sscanf(s, "scan %u %u", &a, &b) == 2 && a >= 10000 && a <= 100000 && b <= 1000)
         return scan(a, b);
     if (!board && sscanf(s, "card %u %u %u", &a, &b, &c) == 3)
@@ -133,6 +144,8 @@ static void command(char *s) {
             return microphone(*s == 'm' && s[1] == 'e');
         if (!strcmp(s, "clear"))
             return reply("clear %d", panel::clear());
+        if (!strcmp(s, "slicedshow"))
+            return reply("slicedshow %d", panel::display("tagBEAT", drain));
         if (!strcmp(s, "show"))
             return reply("show %d", panel::display("tagBEAT"));
         if (!strcmp(s, "grid"))

@@ -1,0 +1,5 @@
+01:54:18 UTC, first web-C-3216d3cf4aa5 startup after programming. C answered the first identity query then stopped. A and B continued answering.
+01:54:28 SWD, 5044187858B16B0C. Two reads 40 ms apart, boot=2 heartbeat=373784 unchanged. No UID mismatch.
+01:54:53 core 0 halted. PC fffffffe, LR fffffff9, SP 20041d40. Exception frame return address 100018e5 (panic), PC 100053c8 (_exit). Stack includes 10007b87 (bufctrl_write32), 1000742f (hcd_edpt_xfer), 1000843b (usbh_control_xfer_cb), 50100080, 7400 and 7404.
+01:55:14 USB DPRAM setup 000000a3 00040004 (hub GET_STATUS port 4, length 4). EPX buffer control 00007400. Device address 8. SIE control 20008200, SIE status 50000205.
+01:55:19 SWD reset C only. UART identity matched. Four seconds later C saw 2 hubs, audio, Studio and the APC.

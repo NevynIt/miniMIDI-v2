@@ -1,0 +1,8 @@
+slot=2 role=B id=2 uid=50447350C057631C
+01:51:09 info learn B 50447350C057631C hz=120000000 i2c=0 tdm=0 up_ms=2007514
+01:51:09 show show 1
+01:51:09 invert invert 1
+slot=2 role=B id=2 uid=50447350C057631C
+01:51:14 info learn B 50447350C057631C hz=120000000 i2c=0 tdm=0 up_ms=2012691
+01:51:14 clear clear 1
+Camera · UTC 01:51:09 through 01:51:19. The dark OLED became a bright rectangle in two separate fresh frames after inversion and returned to dark in two fresh frames after clear. Exposure clips the bright region. Inverted characters were inconclusive.

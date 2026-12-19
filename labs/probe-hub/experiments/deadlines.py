@@ -16,6 +16,10 @@ def trial(ps, lead, kind):
             if kind == "usb+pixels":
                 ask(b, "beat")
             load(ps, True, 3000)
+        elif kind == "sliced-screen":
+            ask(b, "slicedshow")
+        elif kind == "sliced-i2c":
+            ask(a, "slicedscan")
         elif kind == "screen":
             ask(b, "show")
         elif kind == "i2c":
@@ -43,4 +47,6 @@ if __name__ == "__main__":
             trial(ps, lead, "usb+pixels")
         trial(ps, 96, "screen")
         trial(ps, 96, "i2c")
+        trial(ps, 96, "sliced-screen")
+        trial(ps, 96, "sliced-i2c")
         trial(ps, 96, "idle")
