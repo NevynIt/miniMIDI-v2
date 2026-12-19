@@ -1,0 +1,22 @@
+Sat Dec 19 12:31:04 2026 UTC ready 123 stop False
+artifacts/probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+build/r30/pico/r01.uf2 dcd5260f86f1e1a0e86d399f4cd94176431ca5fbe33095bd16f54131b27538fb
+slot=1 role=A id=0 uid=5044187888936B1C
+12:31:04 who R30 idle 68e1072b4e21 A 5044187888936B1C 120000000
+1 PIO0 SM enable mask 0 GP18-20 status/ctrl 0x3000 0x5 0x3000 0x5 0x3000 0x5
+1 full flash image matches 28672
+build/r30/pico/r01.uf2 dcd5260f86f1e1a0e86d399f4cd94176431ca5fbe33095bd16f54131b27538fb
+slot=2 role=B id=2 uid=50447350C057631C
+12:31:05 who R30 idle 68e1072b4e21 B 50447350C057631C 120000000
+2 PIO0 SM enable mask 0 GP18-20 status/ctrl 0x3000 0x5 0x3000 0x5 0x0 0x1f
+2 full flash image matches 28672
+build/r30/pico/r01.uf2 dcd5260f86f1e1a0e86d399f4cd94176431ca5fbe33095bd16f54131b27538fb
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:31:06 who R30 idle 68e1072b4e21 C 5044187858B16B0C 120000000
+3 PIO0 SM enable mask 0 GP18-20 status/ctrl 0x3000 0x5 0x3000 0x5 0x3000 0x5
+3 full flash image matches 28672
+OK STATUS slot=0 active=0 epoch=579 queued=0 pending=0
+OK DIAG commands=16356 rejects=0 packets=547192 stale=0 forced=0 faults=0 events=32637 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
+OK DIAG slot=1 enabled=0 baud=115200 rx=1351545 tx=584626 overflow=0 errors=0
+OK DIAG slot=2 enabled=0 baud=115207 rx=1382070 tx=616651 overflow=0 errors=7
+OK DIAG slot=3 enabled=0 baud=115207 rx=707958 tx=623202 overflow=0 errors=2

@@ -1,0 +1,24 @@
+; Adapted from the B meter in ../transport.pio, 4 cycles/bit.
+; Side-set is WS:BCLK, DIN changes on falling edges, sample on rising.
+; Shift left, 32 bits. No auto-pull. Empty FIFO loads X = 0 for the
+; entire next slot. A dead host or CPU cannot loop the tone.
+.program duplex
+.side_set 2
+.wrap_target
+left_bits:
+    out pins, 1        side 0 [1]
+    in pins, 1         side 1
+    jmp y-- left_bits  side 1
+    out pins, 1        side 2
+    set y, 30          side 2
+    in pins, 1         side 3
+    pull noblock       side 3
+right_bits:
+    out pins, 1        side 2 [1]
+    in pins, 1         side 3
+    jmp y-- right_bits side 3
+    out pins, 1        side 0
+    set y, 30          side 0
+    in pins, 1         side 1
+    pull noblock       side 1
+.wrap

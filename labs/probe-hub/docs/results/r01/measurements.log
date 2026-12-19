@@ -1,0 +1,709 @@
+Sat Dec 19 12:08:25 2026 UTC meterB R01 f8891236a0fa
+slot=2 role=B id=2 uid=50447350C057631C
+12:08:25 who R01 idle f8891236a0fa B 50447350C057631C 120000000
+END ok B M 0 frames=20160 elapsed=420016 gap=65 queued=2 lost=0 clip=0 right=0 nonzero=2880 changes=2880 floor=21501,134064476207 signal=11519,94562228213 post=11911,34832147596
+12:08:26 who R01 idle f8891236a0fa B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+B floor dBFS rms -61.79 peak -51.82
+B signal dBFS rms -67.57 peak -57.25
+B post dBFS rms -66.86 peak -56.95
+END idle
+Sat Dec 19 12:08:28 2026 UTC meterA R01 f8891236a0fa
+slot=1 role=A id=0 uid=5044187888936B1C
+12:08:28 who R01 idle f8891236a0fa A 5044187888936B1C 120000000
+Sat Dec 19 12:09:22 2026 UTC meterB R01 2df27d82ab5b
+slot=2 role=B id=2 uid=50447350C057631C
+12:09:22 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+END ok B M 0 frames=20160 elapsed=420002 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2878 floor=16250,80842904007 signal=10898,74233113718 post=9590,21524041470
+12:09:23 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+B floor dBFS rms -63.99 peak -54.26
+B signal dBFS rms -68.62 peak -57.73
+B post dBFS rms -68.95 peak -58.84
+END idle
+Sat Dec 19 12:09:25 2026 UTC meterA R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:09:26 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+END ok A M 0 frames=20160 elapsed=420003 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2875 floor=337189,26478667835709 signal=20388,263052698864 post=2856,4525316010
+12:09:26 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+A floor dBFS rms -38.84 peak -27.92
+A signal dBFS rms -63.13 peak -52.29
+A post dBFS rms -75.72 peak -69.36
+END idle
+Sat Dec 19 12:09:29 2026 UTC zero R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:09:29 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+slot=2 role=B id=2 uid=50447350C057631C
+12:09:29 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:09:29 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+END ok A Z 0 frames=20160 elapsed=420003 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2879 changes=2875 floor=9997,33897375979 signal=2957,6607974258 post=2765,1418756573
+END ok B Z 0 frames=20160 elapsed=420002 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2879 changes=2880 floor=18359,123644130378 signal=13841,123133478815 post=11302,29340007483
+END ok C Z 0 frames=20160 elapsed=420002 gap=2 queued=1 lost=0 clip=0 right=0 nonzero=0 changes=0 floor=0,0 signal=0,0 post=0,0
+12:09:30 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+12:09:30 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+12:09:30 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+idle 3 cumulative UART errors 2 overflow 0
+A floor dBFS rms -67.77 peak -58.48
+A signal dBFS rms -79.13 peak -69.06
+A post dBFS rms -80.76 peak -69.64
+B floor dBFS rms -62.15 peak -53.2
+B signal dBFS rms -66.42 peak -55.65
+B post dBFS rms -67.6 peak -57.41
+END idle
+Sat Dec 19 12:09:34 2026 UTC cut R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:09:34 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+slot=2 role=B id=2 uid=50447350C057631C
+12:09:34 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:09:35 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+END timeout A Z 0 frames=9611 elapsed=200248 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2879 changes=2878 floor=12213,41439917003 signal=7312,6851330345 post=0,0
+END peer B Z 0 frames=9612 elapsed=200252 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2880 floor=24779,232221239693 signal=23965,45309085403 post=0,0
+END peer C Z 0 frames=9611 elapsed=200249 gap=2 queued=1 lost=0 clip=0 right=0 nonzero=0 changes=0 floor=0,0 signal=0,0 post=0,0
+12:09:35 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+12:09:35 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+12:09:35 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+idle 3 cumulative UART errors 2 overflow 0
+END idle
+Sat Dec 19 12:09:37 2026 UTC timeout R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:09:37 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+slot=2 role=B id=2 uid=50447350C057631C
+12:09:37 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:09:37 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+END timeout A Z 0 frames=9261 elapsed=192950 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2876 floor=13213,56385565745 signal=4402,1658418209 post=0,0
+END peer B Z 0 frames=9261 elapsed=192955 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2880 floor=30331,232716779916 signal=19479,37847817519 post=0,0
+END peer C Z 0 frames=9261 elapsed=192952 gap=2 queued=1 lost=0 clip=0 right=0 nonzero=0 changes=0 floor=0,0 signal=0,0 post=0,0
+12:09:38 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+12:09:38 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+12:09:38 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+idle 3 cumulative UART errors 2 overflow 0
+END idle
+Sat Dec 19 12:11:31 2026 UTC zero R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:11:32 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+slot=2 role=B id=2 uid=50447350C057631C
+12:11:32 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:11:32 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+END ok A Z 0 frames=20160 elapsed=420002 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2874 floor=12651,62770031346 signal=2748,4525911155 post=3027,1418840107
+END ok B Z 0 frames=20160 elapsed=420002 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2878 floor=14472,73358249582 signal=9392,61407666351 post=14036,26774625712
+END ok C Z 0 frames=20160 elapsed=420002 gap=2 queued=1 lost=0 clip=0 right=0 nonzero=0 changes=0 floor=0,0 signal=0,0 post=0,0
+12:11:32 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+12:11:32 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+12:11:32 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+idle 3 cumulative UART errors 2 overflow 0
+A floor dBFS rms -65.09 peak -56.43
+A signal dBFS rms -80.77 peak -69.69
+A post dBFS rms -80.76 peak -68.85
+B floor dBFS rms -64.41 peak -55.26
+B signal dBFS rms -69.45 peak -59.02
+B post dBFS rms -68.0 peak -55.53
+END idle
+Sat Dec 19 12:13:27 2026 UTC zero R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:13:27 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+slot=2 role=B id=2 uid=50447350C057631C
+12:13:27 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:13:27 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+END ok A Z 0 frames=20160 elapsed=420003 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2879 floor=11103,39375757094 signal=4852,16160427124 post=4522,5560734912
+END ok B Z 0 frames=20160 elapsed=420002 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2880 floor=27639,188541784438 signal=14928,160892348879 post=16548,50188843115
+END ok C Z 0 frames=20160 elapsed=420002 gap=2 queued=1 lost=0 clip=0 right=0 nonzero=0 changes=0 floor=0,0 signal=0,0 post=0,0
+12:13:27 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+12:13:27 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+12:13:27 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+idle 3 cumulative UART errors 2 overflow 0
+A floor dBFS rms -67.12 peak -57.56
+A signal dBFS rms -75.24 peak -64.76
+A post dBFS rms -74.82 peak -65.37
+B floor dBFS rms -60.31 peak -49.64
+B signal dBFS rms -65.26 peak -54.99
+B post dBFS rms -65.27 peak -54.1
+END idle
+Sat Dec 19 12:13:39 2026 UTC zero R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:13:40 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+slot=2 role=B id=2 uid=50447350C057631C
+12:13:40 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:13:40 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+END ok A Z 0 frames=20160 elapsed=420002 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2876 floor=10575,41038352406 signal=6485,21630351987 post=4440,5194699015
+END ok B Z 0 frames=20160 elapsed=420001 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2879 changes=2878 floor=24141,189522988948 signal=21920,310836159171 post=19714,101367040420
+END ok C Z 0 frames=20160 elapsed=420002 gap=2 queued=1 lost=0 clip=0 right=0 nonzero=0 changes=0 floor=0,0 signal=0,0 post=0,0
+12:13:40 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+12:13:40 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+12:13:40 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+idle 3 cumulative UART errors 2 overflow 0
+A floor dBFS rms -66.94 peak -57.99
+A signal dBFS rms -73.98 peak -62.24
+A post dBFS rms -75.12 peak -65.53
+B floor dBFS rms -60.29 peak -50.82
+B signal dBFS rms -62.4 peak -51.66
+B post dBFS rms -62.22 peak -52.58
+END idle
+Sat Dec 19 12:13:51 2026 UTC A72 R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:13:52 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+slot=2 role=B id=2 uid=50447350C057631C
+12:13:52 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:13:52 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+END ok A A 72 frames=20160 elapsed=420002 gap=4 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2879 floor=11021,33897167559 signal=5246,12516821635 post=3693,3196711518
+END ok B A 72 frames=20160 elapsed=420003 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2879 changes=2879 floor=24172,207474542841 signal=24269,302450804022 post=20530,105214016215
+END ok C A 72 frames=20160 elapsed=420002 gap=2 queued=1 lost=0 clip=0 right=0 nonzero=0 changes=0 floor=0,0 signal=0,0 post=0,0
+12:13:55 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+12:13:55 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+12:13:55 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+idle 3 cumulative UART errors 2 overflow 0
+A floor dBFS rms -67.77 peak -57.63
+A signal dBFS rms -76.35 peak -64.08
+A post dBFS rms -77.23 peak -67.13
+B floor dBFS rms -59.9 peak -50.81
+B signal dBFS rms -62.52 peak -50.77
+B post dBFS rms -62.06 peak -52.23
+mic A 121355 CRC OK
+fundamental and H2-H5 peak dBFS -97.19 -87.34 -97.78 -108.68 -136.27
+dB above adjacent bins 12.9 21.51 11.36 7.17 -11.85 apparent H2-H5 dBc 10.25
+INCONCLUSIVE weak fundamental
+mic B 121355 CRC OK
+fundamental and H2-H5 peak dBFS -89.99 -71.82 -92.24 -99.46 -118.42
+dB above adjacent bins 5.58 19.62 5.97 6.24 -6.58 apparent H2-H5 dBc 18.21
+INCONCLUSIVE weak fundamental
+END idle
+Sat Dec 19 12:14:35 2026 UTC zero R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:14:36 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+slot=2 role=B id=2 uid=50447350C057631C
+12:14:36 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:14:36 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+END ok A Z 0 frames=20160 elapsed=420003 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2879 floor=9540,31546813292 signal=4011,9608288806 post=3070,2640213390
+END ok B Z 0 frames=20160 elapsed=420002 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2878 floor=23208,141827015898 signal=19352,288042531527 post=16309,65844608906
+END ok C Z 0 frames=20160 elapsed=420002 gap=2 queued=1 lost=0 clip=0 right=0 nonzero=0 changes=0 floor=0,0 signal=0,0 post=0,0
+12:14:36 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+12:14:36 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+12:14:36 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+idle 3 cumulative UART errors 2 overflow 0
+A floor dBFS rms -68.08 peak -58.88
+A signal dBFS rms -77.5 peak -66.41
+A post dBFS rms -78.06 peak -68.73
+B floor dBFS rms -61.55 peak -51.16
+B signal dBFS rms -62.73 peak -52.74
+B post dBFS rms -64.09 peak -54.23
+END idle
+Sat Dec 19 12:15:18 2026 UTC zero R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:15:18 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+slot=2 role=B id=2 uid=50447350C057631C
+12:15:18 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:15:18 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+END ok A Z 0 frames=20160 elapsed=420003 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2875 floor=9669,29349398039 signal=4290,10869585968 post=2542,1504847369
+END ok B Z 0 frames=20160 elapsed=420002 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2879 floor=21966,165467724494 signal=15679,150893056733 post=10145,27664477466
+END ok C Z 0 frames=20160 elapsed=420001 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=0 changes=0 floor=0,0 signal=0,0 post=0,0
+12:15:19 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+12:15:19 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+12:15:19 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+idle 3 cumulative UART errors 2 overflow 0
+A floor dBFS rms -68.39 peak -58.77
+A signal dBFS rms -76.97 peak -65.82
+A post dBFS rms -80.5 peak -70.37
+B floor dBFS rms -60.88 peak -51.64
+B signal dBFS rms -65.54 peak -54.57
+B post dBFS rms -67.86 peak -58.35
+END idle
+Sat Dec 19 12:16:04 2026 UTC zero R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:16:04 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+slot=2 role=B id=2 uid=50447350C057631C
+12:16:04 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:16:04 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+END ok A Z 0 frames=20160 elapsed=420003 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2876 floor=12940,52525117466 signal=3315,5989663623 post=3978,2691406384
+END ok B Z 0 frames=20160 elapsed=420003 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2880 floor=19490,127133334017 signal=15870,124751349559 post=19783,100644749314
+END ok C Z 0 frames=20160 elapsed=420002 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=0 changes=0 floor=0,0 signal=0,0 post=0,0
+12:16:05 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+12:16:05 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+12:16:05 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+idle 3 cumulative UART errors 2 overflow 0
+A floor dBFS rms -65.86 peak -56.24
+A signal dBFS rms -79.55 peak -68.06
+A post dBFS rms -77.98 peak -66.48
+B floor dBFS rms -62.03 peak -52.68
+B signal dBFS rms -66.37 peak -54.46
+B post dBFS rms -62.25 peak -52.55
+END idle
+Sat Dec 19 12:16:10 2026 UTC A72 R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:16:10 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+slot=2 role=B id=2 uid=50447350C057631C
+12:16:10 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:16:10 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+END ok A A 72 frames=20160 elapsed=420002 gap=4 queued=1 lost=0 clip=0 right=0 nonzero=2879 changes=2878 floor=10535,36140794371 signal=4503,17946561673 post=4070,5452754904
+END ok B A 72 frames=20160 elapsed=420002 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2880 floor=32626,430257591828 signal=32040,985347604923 post=21675,136883414383
+END ok C A 72 frames=20160 elapsed=420003 gap=2 queued=1 lost=0 clip=0 right=0 nonzero=0 changes=0 floor=0,0 signal=0,0 post=0,0
+12:16:14 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+12:16:14 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+12:16:14 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+idle 3 cumulative UART errors 2 overflow 0
+A floor dBFS rms -67.49 peak -58.02
+A signal dBFS rms -74.79 peak -65.4
+A post dBFS rms -74.91 peak -66.28
+B floor dBFS rms -56.73 peak -48.2
+B signal dBFS rms -57.39 peak -48.36
+B post dBFS rms -60.91 peak -51.75
+mic A 121614 CRC OK
+fundamental and H2-H5 peak dBFS -103.26 -112.65 -114.5 -121.89 -121.26
+dB above adjacent bins 11.72 6.31 -2.8 -3.49 -0.52 apparent H2-H5 dBc -6.58
+INCONCLUSIVE weak fundamental
+mic B 121614 CRC OK
+fundamental and H2-H5 peak dBFS -84.53 -105.66 -107.14 -108.99 -116.65
+dB above adjacent bins 15.71 -0.71 -8.34 -2.94 -1.7 apparent H2-H5 dBc -17.59
+END idle
+Sat Dec 19 12:16:25 2026 UTC A68 R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:16:26 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+slot=2 role=B id=2 uid=50447350C057631C
+12:16:26 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:16:26 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+END ok A A 68 frames=20160 elapsed=420003 gap=4 queued=1 lost=0 clip=0 right=0 nonzero=2879 changes=2876 floor=11580,37447217810 signal=3520,7357831538 post=3359,2379039465
+END ok B A 68 frames=20160 elapsed=420002 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2880 floor=30012,265288985902 signal=21401,254776335040 post=15908,47652696161
+END ok C A 68 frames=20160 elapsed=420002 gap=2 queued=1 lost=0 clip=0 right=0 nonzero=0 changes=0 floor=0,0 signal=0,0 post=0,0
+12:16:29 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+12:16:29 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+12:16:29 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+idle 3 cumulative UART errors 2 overflow 0
+A floor dBFS rms -67.33 peak -57.2
+A signal dBFS rms -78.66 peak -67.54
+A post dBFS rms -78.51 peak -67.95
+B floor dBFS rms -58.83 peak -48.93
+B signal dBFS rms -63.27 peak -51.87
+B post dBFS rms -65.5 peak -54.44
+mic A 121629 CRC OK
+fundamental and H2-H5 peak dBFS -100.29 -109.5 -114.97 -121.66 -124.16
+dB above adjacent bins 12.36 0.25 -3.19 -0.01 -4.16 apparent H2-H5 dBc -7.81
+INCONCLUSIVE weak fundamental
+mic B 121629 CRC OK
+fundamental and H2-H5 peak dBFS -82.2 -94.29 -102.12 -108.47 -112.6
+dB above adjacent bins 16.02 5.66 -3.19 0.79 3.35 apparent H2-H5 dBc -11.23
+END idle
+Sat Dec 19 12:16:32 2026 UTC A64 R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:16:32 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+slot=2 role=B id=2 uid=50447350C057631C
+12:16:32 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:16:32 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+END ok A A 64 frames=20160 elapsed=420003 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2880 floor=10557,38753799366 signal=5450,29343948045 post=4723,5693938375
+END ok B A 64 frames=20160 elapsed=420003 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2879 floor=21703,94369693723 signal=17594,227293472807 post=14827,78126195584
+END ok C A 64 frames=20160 elapsed=420002 gap=2 queued=1 lost=0 clip=0 right=0 nonzero=0 changes=0 floor=0,0 signal=0,0 post=0,0
+12:16:35 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+12:16:35 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+12:16:35 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+idle 3 cumulative UART errors 2 overflow 0
+A floor dBFS rms -67.18 peak -58.0
+A signal dBFS rms -72.65 peak -63.75
+A post dBFS rms -74.72 peak -64.99
+B floor dBFS rms -63.32 peak -51.74
+B signal dBFS rms -63.76 peak -53.57
+B post dBFS rms -63.35 peak -55.05
+mic A 121635 CRC OK
+fundamental and H2-H5 peak dBFS -95.3 -122.37 -114.88 -119.2 -124.51
+dB above adjacent bins 15.2 -4.6 6.77 3.78 -0.25 apparent H2-H5 dBc -17.38
+mic B 121635 CRC OK
+fundamental and H2-H5 peak dBFS -77.64 -100.87 -112.61 -109.32 -122.03
+dB above adjacent bins 20.88 1.76 -0.63 6.0 -3.29 apparent H2-H5 dBc -22.38
+END idle
+Sat Dec 19 12:16:38 2026 UTC A60 R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:16:38 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+slot=2 role=B id=2 uid=50447350C057631C
+12:16:38 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:16:39 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+END ok A A 60 frames=20160 elapsed=420002 gap=4 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2876 floor=9191,34213863026 signal=5058,14055009487 post=5504,6118901555
+END ok B A 60 frames=20160 elapsed=420002 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2878 changes=2878 floor=23090,128589605084 signal=20009,328291219020 post=28212,176803721230
+END ok C A 60 frames=20160 elapsed=420003 gap=2 queued=1 lost=0 clip=0 right=0 nonzero=0 changes=0 floor=0,0 signal=0,0 post=0,0
+12:16:42 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+12:16:42 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+12:16:42 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+idle 3 cumulative UART errors 2 overflow 0
+A floor dBFS rms -67.73 peak -59.21
+A signal dBFS rms -75.85 peak -64.39
+A post dBFS rms -74.41 peak -63.66
+B floor dBFS rms -61.98 peak -51.21
+B signal dBFS rms -62.16 peak -52.45
+B post dBFS rms -59.8 peak -49.47
+mic A 121642 CRC OK
+fundamental and H2-H5 peak dBFS -91.59 -110.3 -114.88 -119.38 -120.07
+dB above adjacent bins 21.75 4.66 -0.75 -1.72 0.98 apparent H2-H5 dBc -16.72
+mic B 121642 CRC OK
+fundamental and H2-H5 peak dBFS -73.54 -95.83 -105.4 -110.49 -114.96
+dB above adjacent bins 24.65 2.03 -2.16 -4.93 0.6 apparent H2-H5 dBc -21.65
+END idle
+Sat Dec 19 12:16:44 2026 UTC A56 R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:16:45 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+slot=2 role=B id=2 uid=50447350C057631C
+12:16:45 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:16:45 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+END ok A A 56 frames=20160 elapsed=420003 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2879 changes=2876 floor=9708,32982939177 signal=4427,13739850232 post=3075,3190692081
+END ok B A 56 frames=20160 elapsed=420001 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2878 floor=22231,118322670485 signal=13942,150478304402 post=13046,29966583811
+END ok C A 56 frames=20160 elapsed=420003 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=0 changes=0 floor=0,0 signal=0,0 post=0,0
+12:16:48 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+12:16:48 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+12:16:48 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+idle 3 cumulative UART errors 2 overflow 0
+A floor dBFS rms -67.88 peak -58.73
+A signal dBFS rms -75.95 peak -65.55
+A post dBFS rms -77.24 peak -68.72
+B floor dBFS rms -62.34 peak -51.53
+B signal dBFS rms -65.55 peak -55.59
+B post dBFS rms -67.51 peak -56.16
+mic A 121648 CRC OK
+fundamental and H2-H5 peak dBFS -87.64 -91.88 -112.55 -117.2 -117.25
+dB above adjacent bins 22.6 24.6 1.88 4.65 6.5 apparent H2-H5 dBc -4.18
+WARNING strong harmonic
+mic B 121648 CRC OK
+fundamental and H2-H5 peak dBFS -69.98 -75.75 -117.21 -109.78 -110.94
+dB above adjacent bins 23.6 27.42 -14.83 -0.21 7.53 apparent H2-H5 dBc -5.77
+WARNING strong harmonic
+END idle
+Sat Dec 19 12:17:06 2026 UTC zero R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:17:06 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+slot=2 role=B id=2 uid=50447350C057631C
+12:17:06 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:17:06 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+END ok A Z 0 frames=20160 elapsed=420002 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2879 changes=2876 floor=12071,50271708989 signal=3207,5914933740 post=3146,1217946633
+END ok B Z 0 frames=20160 elapsed=420002 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2879 floor=24341,147808264645 signal=15146,157668063534 post=14467,39194211110
+END ok C Z 0 frames=20160 elapsed=420002 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=0 changes=0 floor=0,0 signal=0,0 post=0,0
+12:17:07 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+12:17:07 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+12:17:07 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+idle 3 cumulative UART errors 2 overflow 0
+A floor dBFS rms -66.05 peak -56.84
+A signal dBFS rms -79.61 peak -68.35
+A post dBFS rms -81.42 peak -68.52
+B floor dBFS rms -61.37 peak -50.75
+B signal dBFS rms -65.35 peak -54.87
+B post dBFS rms -66.34 peak -55.27
+END idle
+Sat Dec 19 12:17:26 2026 UTC C72 R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:17:26 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+slot=2 role=B id=2 uid=50447350C057631C
+12:17:26 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:17:26 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+END ok A C 72 frames=20160 elapsed=420002 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2878 changes=2876 floor=11450,51623308818 signal=4805,10791780890 post=4293,4860181299
+END ok B C 72 frames=20160 elapsed=420003 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2880 floor=20550,114515311361 signal=21322,284683988171 post=22975,128974922512
+END ok C C 72 frames=20160 elapsed=420001 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=0 changes=0 floor=0,0 signal=0,0 post=0,0
+12:17:29 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+12:17:29 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+12:17:29 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+idle 3 cumulative UART errors 2 overflow 0
+A floor dBFS rms -65.94 peak -57.3
+A signal dBFS rms -77.0 peak -64.84
+A post dBFS rms -75.41 peak -65.82
+B floor dBFS rms -62.48 peak -52.22
+B signal dBFS rms -62.78 peak -51.9
+B post dBFS rms -61.17 peak -51.25
+mic A 121729 CRC OK
+fundamental and H2-H5 peak dBFS -115.98 -94.36 -112.55 -125.75 -113.1
+dB above adjacent bins -7.12 6.81 -4.84 -9.33 -1.38 apparent H2-H5 dBc 21.75
+INCONCLUSIVE weak fundamental
+mic B 121729 CRC OK
+fundamental and H2-H5 peak dBFS -93.01 -78.94 -101.27 -114.68 -102.32
+dB above adjacent bins -0.24 5.41 -12.14 -8.61 -1.66 apparent H2-H5 dBc 14.12
+INCONCLUSIVE weak fundamental
+END idle
+Sat Dec 19 12:17:32 2026 UTC C68 R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:17:32 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+slot=2 role=B id=2 uid=50447350C057631C
+12:17:32 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:17:33 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+END ok A C 68 frames=20160 elapsed=420003 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2876 floor=11052,33478466081 signal=5918,19775295506 post=4819,5814241052
+END ok B C 68 frames=20160 elapsed=420002 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2880 floor=28053,202835513053 signal=49356,1108145293268 post=22743,152180369129
+END ok C C 68 frames=20160 elapsed=420001 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=0 changes=0 floor=0,0 signal=0,0 post=0,0
+12:17:36 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+12:17:36 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+12:17:36 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+idle 3 cumulative UART errors 2 overflow 0
+A floor dBFS rms -67.82 peak -57.6
+A signal dBFS rms -74.37 peak -63.03
+A post dBFS rms -74.63 peak -64.81
+B floor dBFS rms -60.0 peak -49.51
+B signal dBFS rms -56.88 peak -44.61
+B post dBFS rms -60.45 peak -51.34
+mic A 121736 CRC OK
+fundamental and H2-H5 peak dBFS -115.38 -115.41 -112.18 -105.26 -120.02
+dB above adjacent bins -8.45 -4.36 -12.36 3.49 -3.61 apparent H2-H5 dBc 11.37
+INCONCLUSIVE weak fundamental
+mic B 121736 CRC OK
+fundamental and H2-H5 peak dBFS -89.03 -106.48 -90.22 -90.25 -109.36
+dB above adjacent bins 3.72 -13.78 -6.1 8.06 -4.87 apparent H2-H5 dBc 1.88
+INCONCLUSIVE weak fundamental
+END idle
+Sat Dec 19 12:17:38 2026 UTC C64 R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:17:38 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+slot=2 role=B id=2 uid=50447350C057631C
+12:17:38 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:17:38 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+END ok A C 64 frames=20160 elapsed=420003 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2879 changes=2879 floor=12699,49820653506 signal=3712,8749936139 post=5939,15882226602
+END ok B C 64 frames=20160 elapsed=420002 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2880 floor=25686,129035937351 signal=25955,351725112528 post=38050,823699991796
+END ok C C 64 frames=20160 elapsed=420001 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=0 changes=0 floor=0,0 signal=0,0 post=0,0
+12:17:42 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+12:17:42 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+12:17:42 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+idle 3 cumulative UART errors 2 overflow 0
+A floor dBFS rms -66.09 peak -56.4
+A signal dBFS rms -77.91 peak -67.08
+A post dBFS rms -70.27 peak -63.0
+B floor dBFS rms -61.96 peak -50.28
+B signal dBFS rms -61.87 peak -50.19
+B post dBFS rms -53.12 peak -46.87
+mic A 121742 CRC OK
+fundamental and H2-H5 peak dBFS -106.77 -110.51 -125.84 -124.59 -118.32
+dB above adjacent bins -0.44 4.85 -11.57 -6.29 2.48 apparent H2-H5 dBc -2.83
+INCONCLUSIVE weak fundamental
+mic B 121742 CRC OK
+fundamental and H2-H5 peak dBFS -85.76 -95.29 -101.5 -104.29 -111.21
+dB above adjacent bins 2.0 0.76 1.03 3.27 0.85 apparent H2-H5 dBc -8.1
+INCONCLUSIVE weak fundamental
+END idle
+Sat Dec 19 12:17:44 2026 UTC zero R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:17:44 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+slot=2 role=B id=2 uid=50447350C057631C
+12:17:44 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:17:44 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+END ok A Z 0 frames=20160 elapsed=420003 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2880 floor=15526,66679704459 signal=4633,11110528795 post=4059,3486018824
+END ok B Z 0 frames=20160 elapsed=420003 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2880 floor=32720,226886780487 signal=21941,303442259435 post=29727,126833870344
+END ok C Z 0 frames=20160 elapsed=420002 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=0 changes=0 floor=0,0 signal=0,0 post=0,0
+12:17:45 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+12:17:45 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+12:17:45 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+idle 3 cumulative UART errors 2 overflow 0
+A floor dBFS rms -64.83 peak -54.65
+A signal dBFS rms -76.87 peak -65.16
+A post dBFS rms -76.85 peak -66.31
+B floor dBFS rms -59.51 peak -48.18
+B signal dBFS rms -62.51 peak -51.65
+B post dBFS rms -61.24 peak -49.01
+END idle
+Sat Dec 19 12:17:49 2026 UTC C60 R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:17:49 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+slot=2 role=B id=2 uid=50447350C057631C
+12:17:49 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:17:49 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+END ok A C 60 frames=20160 elapsed=420003 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2879 changes=2878 floor=9421,30617571599 signal=4374,12532443392 post=3360,2518669295
+END ok B C 60 frames=20160 elapsed=420001 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2879 changes=2880 floor=20456,101673329943 signal=16284,151410243114 post=13680,48466200584
+END ok C C 60 frames=20160 elapsed=420001 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=0 changes=0 floor=0,0 signal=0,0 post=0,0
+12:17:53 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+12:17:53 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+12:17:53 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+idle 3 cumulative UART errors 2 overflow 0
+A floor dBFS rms -68.21 peak -58.99
+A signal dBFS rms -76.35 peak -65.66
+A post dBFS rms -78.26 peak -67.95
+B floor dBFS rms -63.0 peak -52.26
+B signal dBFS rms -65.53 peak -54.24
+B post dBFS rms -65.42 peak -55.75
+mic A 121753 CRC OK
+fundamental and H2-H5 peak dBFS -99.47 -104.94 -119.95 -121.47 -121.56
+dB above adjacent bins 5.26 5.49 -8.55 -3.64 -0.86 apparent H2-H5 dBc -5.15
+INCONCLUSIVE weak fundamental
+mic B 121753 CRC OK
+fundamental and H2-H5 peak dBFS -80.12 -94.48 -102.65 -106.82 -120.82
+dB above adjacent bins 8.44 -0.89 -2.11 -1.86 -6.88 apparent H2-H5 dBc -13.52
+INCONCLUSIVE weak fundamental
+END idle
+Sat Dec 19 12:17:56 2026 UTC C56 R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:17:56 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+slot=2 role=B id=2 uid=50447350C057631C
+12:17:56 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:17:56 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+END ok A C 56 frames=20160 elapsed=420002 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2877 changes=2874 floor=10233,32256721282 signal=4463,15160110085 post=6385,10139790027
+END ok B C 56 frames=20160 elapsed=420002 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2880 floor=27475,165793598448 signal=27106,408094059800 post=35142,526747494226
+END ok C C 56 frames=20160 elapsed=420001 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=0 changes=0 floor=0,0 signal=0,0 post=0,0
+12:17:59 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+12:17:59 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+12:17:59 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+idle 3 cumulative UART errors 2 overflow 0
+A floor dBFS rms -67.98 peak -58.27
+A signal dBFS rms -75.52 peak -65.48
+A post dBFS rms -72.22 peak -62.37
+B floor dBFS rms -60.87 peak -49.7
+B signal dBFS rms -61.22 peak -49.81
+B post dBFS rms -55.06 peak -47.56
+mic A 121759 CRC OK
+fundamental and H2-H5 peak dBFS -96.93 -107.95 -97.0 -114.2 -125.56
+dB above adjacent bins 3.4 2.82 11.03 6.32 -2.36 apparent H2-H5 dBc 0.34
+INCONCLUSIVE weak fundamental
+mic B 121759 CRC OK
+fundamental and H2-H5 peak dBFS -77.37 -91.57 -89.32 -102.01 -114.91
+dB above adjacent bins 5.69 6.69 1.55 1.79 -1.75 apparent H2-H5 dBc -9.77
+INCONCLUSIVE weak fundamental
+END idle
+Sat Dec 19 12:18:05 2026 UTC zero R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:18:05 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+slot=2 role=B id=2 uid=50447350C057631C
+12:18:05 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:18:05 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+END ok A Z 0 frames=20160 elapsed=420003 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2879 floor=14825,53681941179 signal=5522,18611723736 post=5115,4953509470
+END ok B Z 0 frames=20160 elapsed=420003 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2880 floor=35818,320078766324 signal=33054,623029835131 post=31396,197854457191
+END ok C Z 0 frames=20160 elapsed=420001 gap=2 queued=1 lost=0 clip=0 right=0 nonzero=0 changes=0 floor=0,0 signal=0,0 post=0,0
+12:18:06 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+12:18:06 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+12:18:06 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+idle 3 cumulative UART errors 2 overflow 0
+A floor dBFS rms -65.77 peak -55.05
+A signal dBFS rms -74.63 peak -63.63
+A post dBFS rms -75.33 peak -64.3
+B floor dBFS rms -58.02 peak -47.39
+B signal dBFS rms -59.38 peak -48.09
+B post dBFS rms -59.31 peak -48.54
+END idle
+Sat Dec 19 12:18:08 2026 UTC C52 R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:18:08 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+slot=2 role=B id=2 uid=50447350C057631C
+12:18:08 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:18:08 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+END ok A C 52 frames=20160 elapsed=420002 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2877 floor=12863,36775630991 signal=5114,15451698189 post=3259,2390876688
+END ok B C 52 frames=20160 elapsed=420002 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2879 floor=35335,421143223632 signal=36028,759888739785 post=24649,71754041046
+END ok C C 52 frames=20160 elapsed=420001 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=0 changes=0 floor=0,0 signal=0,0 post=0,0
+12:18:12 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+12:18:12 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+12:18:12 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+idle 3 cumulative UART errors 2 overflow 0
+A floor dBFS rms -67.41 peak -56.29
+A signal dBFS rms -75.44 peak -64.3
+A post dBFS rms -78.49 peak -68.21
+B floor dBFS rms -56.82 peak -47.51
+B signal dBFS rms -58.52 peak -47.34
+B post dBFS rms -63.72 peak -50.64
+mic A 121812 CRC OK
+fundamental and H2-H5 peak dBFS -91.63 -108.49 -108.02 -101.39 -119.07
+dB above adjacent bins 12.34 0.53 -1.01 12.65 2.32 apparent H2-H5 dBc -8.21
+INCONCLUSIVE weak fundamental
+mic B 121812 CRC OK
+fundamental and H2-H5 peak dBFS -72.47 -99.95 -98.36 -91.47 -113.15
+dB above adjacent bins 16.07 -8.79 -4.24 12.09 -0.51 apparent H2-H5 dBc -17.69
+WARNING strong harmonic
+END idle
+Sat Dec 19 12:18:23 2026 UTC zero R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:18:24 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+slot=2 role=B id=2 uid=50447350C057631C
+12:18:24 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:18:24 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+END ok A Z 0 frames=20160 elapsed=420003 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2879 changes=2879 floor=12992,54077507166 signal=4659,13558158759 post=5363,4286076173
+END ok B Z 0 frames=20160 elapsed=420002 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2880 floor=42596,416086506414 signal=37498,760791658345 post=27593,171376511898
+END ok C Z 0 frames=20160 elapsed=420002 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=0 changes=0 floor=0,0 signal=0,0 post=0,0
+12:18:24 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+12:18:24 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+12:18:24 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+idle 3 cumulative UART errors 2 overflow 0
+A floor dBFS rms -65.74 peak -56.2
+A signal dBFS rms -76.01 peak -65.11
+A post dBFS rms -75.96 peak -63.89
+B floor dBFS rms -56.88 peak -45.89
+B signal dBFS rms -58.51 peak -46.99
+B post dBFS rms -59.94 peak -49.66
+END idle
+Sat Dec 19 12:18:27 2026 UTC zero R01 2df27d82ab5b
+slot=1 role=A id=0 uid=5044187888936B1C
+12:18:27 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+slot=2 role=B id=2 uid=50447350C057631C
+12:18:27 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+12:18:27 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+END ok A Z 0 frames=20160 elapsed=420003 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2880 floor=13538,60317716314 signal=5778,19063626137 post=5529,5715423485
+END ok B Z 0 frames=20160 elapsed=420002 gap=3 queued=1 lost=0 clip=0 right=0 nonzero=2880 changes=2880 floor=40662,351614385680 signal=34273,528299387779 post=33479,162319755962
+END ok C Z 0 frames=20160 elapsed=420002 gap=2 queued=1 lost=0 clip=0 right=0 nonzero=0 changes=0 floor=0,0 signal=0,0 post=0,0
+12:18:28 who R01 idle 2df27d82ab5b A 5044187888936B1C 120000000
+idle 1 cumulative UART errors 0 overflow 0
+12:18:28 who R01 idle 2df27d82ab5b B 50447350C057631C 120000000
+idle 2 cumulative UART errors 7 overflow 0
+12:18:28 who R01 idle 2df27d82ab5b C 5044187858B16B0C 120000000
+idle 3 cumulative UART errors 2 overflow 0
+A floor dBFS rms -65.26 peak -55.84
+A signal dBFS rms -74.53 peak -63.24
+A post dBFS rms -74.71 peak -63.62
+B floor dBFS rms -57.61 peak -46.29
+B signal dBFS rms -60.1 peak -47.77
+B post dBFS rms -60.17 peak -47.98
+END idle

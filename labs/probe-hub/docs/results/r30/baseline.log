@@ -1,0 +1,22 @@
+Sat Dec 19 12:27:40 2026 UTC baseline 123 stop False
+artifacts/probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+artifacts/probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+slot=1 role=A id=0 uid=5044187888936B1C
+1 PIO0 SM enable mask 0 GP18-20 status/ctrl 0x0 0x1f 0x0 0x1f 0x0 0x1f
+1 web-A-01604f693d9d boot 5 beats [2033943260, 2034123863] app errors 0
+1 full flash image matches 49152
+artifacts/probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+slot=2 role=B id=2 uid=50447350C057631C
+2 PIO0 SM enable mask 0 GP18-20 status/ctrl 0x0 0x1f 0x0 0x1f 0x0 0x1f
+2 web-B-01604f693d9d boot 8 beats [1281200608, 1281322395] app errors 0
+2 full flash image matches 49152
+artifacts/probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+slot=3 role=C id=1 uid=5044187858B16B0C
+3 PIO0 SM enable mask 0 GP18-20 status/ctrl 0x0 0x1f 0x0 0x1f 0x0 0x1f
+3 web-C-01604f693d9d boot 105 beats [197518569, 197536736] app errors 0
+3 full flash image matches 49152
+OK STATUS slot=0 active=0 epoch=549 queued=0 pending=0
+OK DIAG commands=15403 rejects=0 packets=526228 stale=0 forced=0 faults=0 events=31153 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
+OK DIAG slot=1 enabled=0 baud=115200 rx=1002961 tx=583177 overflow=0 errors=0
+OK DIAG slot=2 enabled=0 baud=115207 rx=1033436 tx=615221 overflow=0 errors=7
+OK DIAG slot=3 enabled=0 baud=115207 rx=701776 tx=621925 overflow=0 errors=2

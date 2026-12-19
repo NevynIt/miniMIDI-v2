@@ -54,6 +54,29 @@ tools/build-experiment.sh native
 
 ## Local physical tests
 
+### Replacement microSD on A
+
+On 19 December 2026 Jill requested a read check and one new sample on the loaded card. A ran temporary [card check firmware](card_check/main.cpp) `349c95a609f9` on SPI1, GP10–13. The existing [512 KiB test](card.hpp) is for expendable media only. Keep the sample library out of that test.
+
+| Physical check | Result |
+|---|---|
+| Read-only discovery | 30,250 MiB card, FAT32 at LBA 8192, 32 KiB clusters, 4 MHz SPI. CMD13 returned zero, write protection clear and FAT clean bits set. |
+| Library | Read the HTML redirect, first 8 KiB of the guide, complete comparison page, 512 bytes of a SoundFont bank and 8 KiB of a 24-bit stereo 48 kHz AIFF including sample data. No scripts or audio ran. |
+| Single new file | `/PHCHECK.WAV`, 15,404 bytes. Generated 1 kHz sine, 160 ms with 20 ms fades at about −60 dBFS peak, 48 kHz mono 16-bit PCM. Synced, closed, remounted and compared every byte twice. Host decoded 7,680 frames. SHA-256 `62bc61586842ec97bedff943f5fad66e33b5d7e3da7bc0d54f924d182d080f87`. |
+| Preservation | Only the new file appeared in the root. Ten sampled directory inventories matched. Host SHA-256 matched before and after for the five reads above. No full-library scan or throughput measurement. |
+| Handback at 15:32 UTC | Slot 1 UID `5044187888936B1C`. Restored and twice compared all 81,920 covered flash bytes, including the tail beyond silent `01604f693d9d`. Heartbeat advanced, GP18–20 outputs disabled, SWD deselected and all bridges off. The operator stayed stopped. |
+
+During bring-up a stray boot byte obscured the UART identity request. The replacement build resets partial lines on `?`, runs from RAM and rejects unknown commands before mount. A host parser also skipped the first field of `FILE` replies. One UART overflow accumulated during the aborted reads. The corrected checks finished with that counter unchanged at one and zero UART errors. The [old miniMIDI timeout report](https://github.com/NevynIt/miniMIDI/commit/a4e2deeee3805e5bff324e7abc4832ccde3a35fa) remains a separate lead. No SD timeout occurred during the successful run.
+
+**Offline build.** Run `PICO_SDK_PATH=/opt/pico-sdk bash experiments/card_check/build.sh`. FAT32 and exFAT tests use sparse RAM disks, including an existing Unicode filename and a duplicate create attempt. Only the native tests enable formatting. The Pico build uses the SDK's FatFs sources in an ignored build directory. The physical result above covers FAT32 only.
+
+**Assigned operator only.** Stop the operator service and confirm exclusive bench access. With `PYTHONPATH=host:experiments`, run `python3 experiments/card_check/bench_card.py` with one action per call. The default queue check expects idle. An explicitly offline assignment can be distinguished by setting `CARD_OFFLINE_NOTE` to the SHA-256 of its reviewed latest history line without the final newline. The line must explicitly release hardware. Recheck ownership if the ledger changes.
+
+1. Use `install` from the silent image. Keep the build and private flash backup together until handback. An existing backup prevents another installation. Archive it privately after confirmed recovery before a new session.
+2. Use `status`, `ls /`, then `ls /directory` or `read 512 /path`. Quote paths containing spaces. Reads are prefixes up to 65,536 bytes. The local reply goes to ignored `.private/card-check/reply`. Treat listings as private too.
+3. Only for an authorized **new** file, use `create TAG ROOT_CRC PHCHECK.WAV` with the card tag and root listing CRC from the read-only inventory. The firmware rechecks both and uses `FA_CREATE_NEW`. The current card already has this file. Use `verify` to compare it without writing.
+4. Finish with `restore`, then `handback`. Confirm the exact original bytes, heartbeat and idle probe. The restored image leaves SD inactive.
+
 ### Warm restart of C with the powered hub
 
 With the shared workbench image already installed and the assigned probe idle, use the [local test](../tests/usb_warm.py) from the lab directory. It holds the probe lock, checks the pin map, UID, role and application revision, then reboots C over UART. The hub stays powered. The first inventory request starts 3.6 s after the reboot acknowledgement. An incomplete list gets one more check at 8 s. The test expects two hub controllers, Studio, the audio adapter and the APC. When all are present it asks the APC to clear its pads. A miss at the first poll makes the test exit nonzero, even if the second succeeds.

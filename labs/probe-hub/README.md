@@ -30,6 +30,8 @@ The [breadboard drawing](docs/bench-physical.svg) shows the upper white power in
 
 The [common YD definition](src/yd_bench.hpp) uses GP26 and GP27 pulled up at boot. Ground both for A, only GP26 for B or only GP27 for C. Both open selects diagnostics. Both fixtures report the detected role and board ID via `probe role N`. The original UART fixture leaves all application peripherals idle. The workbench fixture enables B’s visuals on request and starts C’s native USB host. Use the [visual checks](../environment/WEBCAM.md#verify-a-visible-output) once an application drives the displays.
 
+[R30 · Quiet-room follow-up](docs/results/r30/README.md) compares both mics at two frequencies and gives conservative short-burst levels. [R01 · Both speakers through both microphones](docs/results/r01/README.md) records the four measured paths, early stops and verified return to silent firmware. The [temporary test fixture](experiments/r01/README.md) has no web controls.
+
 ## Operate the hub
 
 Run commands from `labs/probe-hub` in this checkout. Use an exclusively assigned Zero. See [installation and recovery](docs/operations.md) for the first flash, restoring a build and host dependencies.

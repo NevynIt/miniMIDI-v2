@@ -1,0 +1,21 @@
+R30 UTC 2026-12-19. Pre-warning comparison at -72 to -56 dBFS.
+A to A 1000 Hz phases in degrees 41.1 47.6 39.3 51.2 47.2
+  concentration 0.99706 adjacent max 0.82213 response slope 0.815 gain SD 2.39 dB
+  -52 dBFS. Near H2 peak 2001 Hz. Phase spans H1 12.1 H2 122.0 deg. Plateau H2 change +22.2 dB
+A to B 1000 Hz phases in degrees 31.6 35.5 30.3 32.1 33.6
+  concentration 0.99952 adjacent max 0.74275 response slope 0.792 gain SD 2.33 dB
+  -52 dBFS. Near H2 peak 1999 Hz. Phase spans H1 2.0 H2 413.4 deg. Plateau H2 change -6.6 dB
+A to A 1200 Hz phases in degrees -20.5 -7.5 -5.7 -5.8 -6.6
+  concentration 0.99509 adjacent max 0.89367 response slope 1.091 gain SD 1.33 dB
+A to B 1200 Hz phases in degrees -89.8 -102.9 -96.2 -94.7 -92.6
+  concentration 0.99706 adjacent max 0.64246 response slope 0.928 gain SD 0.75 dB
+C to A 1000 Hz phases in degrees 82.8 134.1 95.9 101.4 101.0
+  concentration 0.95718 adjacent max 0.73316 response slope 0.984 gain SD 1.57 dB
+  -52 dBFS. Near H2 peak 1969 Hz. Phase spans H1 10.9 H2 382.9 deg. Plateau H2 change +23.4 dB
+C to B 1000 Hz phases in degrees 149.3 149.0 146.2 147.0 145.2
+  concentration 0.99961 adjacent max 0.69605 response slope 0.991 gain SD 0.15 dB
+  -52 dBFS. Near H2 peak 1999 Hz. Phase spans H1 2.9 H2 246.1 deg. Plateau H2 change -7.5 dB
+C to A 1200 Hz phases in degrees -67.2 -41.5 -49.0 -54.7 -65.5
+  concentration 0.98557 adjacent max 0.86285 response slope 0.867 gain SD 2.83 dB
+C to B 1200 Hz phases in degrees 31.6 20.0 26.1 26.7 26.4
+  concentration 0.99792 adjacent max 0.81996 response slope 0.991 gain SD 0.35 dB
