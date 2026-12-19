@@ -1,6 +1,8 @@
 # Virtual Rig
 
-**Planned browser module · R10 · port 8106 · `/minimidi/virtual-rig/`**
+**Browser module · R10 · port 8106 · `/minimidi/virtual-rig/`**
+
+[Play the three tabs](README.md) · [R10 timing and disconnect results](docs/results.md)
 
 Connect three independent pages on the same origin through a SharedWorker. Expose named MIDI ports, discovery, cable editing, ordered timestamps, tracing and cleanup on disconnect. Keep audio rendering local to each page.
 

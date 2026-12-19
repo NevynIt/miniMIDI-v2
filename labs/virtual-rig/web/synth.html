@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Synth · Virtual Rig · miniMIDI</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="desk.js"></script>
+</head>
+<body data-role="synth">
+  <header><div class="wrap">
+    <a class="brand" href="/minimidi" aria-label="miniMIDI Labs">
+      <svg viewBox="0 0 42 32" width="36" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 14v4m7-11v18m7-22v26m7-18v10m7-16v22m7-15v8"/>
+      </svg>miniMIDI
+    </a>
+    <span class="title">Virtual Rig</span>
+    <span id="status" role="status">Connecting…</span>
+    <button id="panic" disabled>Panic</button>
+  </div></header>
+  <main class="wrap">
+    <nav aria-label="Rig tabs"></nav>
+    <div id="notice" role="status"><span></span><button id="retry" hidden>Reconnect</button></div>
+    <section class="deck">
+      <div class="bar">
+        <h1>Synth</h1>
+        <div class="actions">
+          <label for="volume">Level</label>
+          <input type="range" min="0" max="100" value="60" id="volume">
+          <button id="audio" class="primary" aria-pressed="false">Enable sound</button>
+        </div>
+      </div>
+      <div class="scope">
+        <canvas id="wave" width="1100" height="120" aria-label="Local audio waveform"></canvas>
+        <div id="sounding"></div>
+      </div>
+      <div class="caption"><span id="render">Sound off · MIDI still active</span><span id="voices">0 voices</span></div>
+    </section>
+  </main>
+</body>
+</html>
