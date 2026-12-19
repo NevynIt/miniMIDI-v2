@@ -55,6 +55,8 @@ def check_studio(browser, base):
     page.locator("#deck .brand").click()
     assert page.locator("html").get_attribute("lang") == "it"
     page.locator(".launch").click()
+    # The selector precedes the embedded WASM and the language initializer.
+    page.wait_for_load_state("load")
     assert picker.input_value() == "it"
     assert not errors, errors
     page.close()
