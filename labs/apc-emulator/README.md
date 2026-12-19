@@ -4,6 +4,10 @@ Open [the MIDI monitor](web/index.html) directly, or open [two independent contr
 
 Hold **Q E T** for a C major chord. The monitor shows raw bytes, newest first. Release the keys, clear the LEDs and send `96 00 15` to light the bottom-left pad green. **Test corners** plays the [ten-second comparison](fixtures/corners.json). This is a silent MIDI controller. It requests no hardware access and makes no network connections.
 
+## Play miniMIDI with APC Surfaces
+
+The [separate surfaces workbench](surfaces/README.md) connects this controller to the stock Patchbay, Sequencer and mixer. Use `make surfaces` to create `build/APC-Surfaces.html`. Press **Play with sound**, then change pages with the five scene buttons. Shift + scene 2 swaps Steps and Lanes during playback. [Write a page or integrate a host](surfaces/INTEGRATION.md).
+
 ## Embed
 
 Copy [apc-key-25.js](web/apc-key-25.js) beside an HTML file. The classic script defines a custom element with its own styles. There are no imports or other required files.

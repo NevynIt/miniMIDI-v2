@@ -3,7 +3,14 @@
   const $ = selector => document.querySelector(selector);
   const device = $("apc-key-25");
   const input = device.ports.feedback;
-  if (location.protocol !== "file:") $(".brand").hidden = false;
+  if (location.protocol !== "file:") {
+    $(".brand").hidden = false;
+    const link = document.createElement("a");
+    link.href = "./surfaces.html";
+    link.textContent = "Try surfaces";
+    link.className = "surface-link";
+    $("#help").before(link);
+  }
 
   function keyboard(active) {
     $("#focus").textContent = active ? "Keyboard active" : "Enable keyboard";

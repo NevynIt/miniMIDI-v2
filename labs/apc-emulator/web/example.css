@@ -152,3 +152,5 @@ dialog form { margin: 20px 0 0; }
   dialog { padding: 18px; font-size: 14px; }
   dl { gap: 8px; }
 }
+
+.surface-link { color: #006253; font-weight: 600; font-size: 14px; text-underline-offset: .2em; white-space: nowrap; }
