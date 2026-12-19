@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stack Boot · miniMIDI Labs</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{max-width:52rem;margin:auto;padding:0 6vw;background:#0b2223;color:#f6f5ea;font:1rem/1.6 system-ui,sans-serif}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+header,footer{padding:1.3rem 0;border-bottom:1px solid #345152}
+a{color:#a1f2cf;text-underline-offset:.25em}
+a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+header>a{font-weight:750;color:inherit;text-decoration:none}
+[aria-current]{color:#fff;font-weight:700}
+main{padding:clamp(2rem,10vh,6rem) 0}
+small{font-size:.92rem;color:#ffc882}
+[data-state=retired] small{color:#bbc8c7}
+h1{font-size:clamp(2rem,6vw,4rem);line-height:1.1;letter-spacing:-.04em;margin:.45em 0}
+p{font-size:1.15rem;color:#d0dfdc;max-width:52ch}
+footer{border-top:1px solid #345152;border-bottom:0}
+</style>
+</head>
+<body data-state="planned">
+<header><a href="../">← miniMIDI Labs</a>
+<nav><a href="?lang=en" hreflang="en" lang="en">English</a><a href="?lang=it" hreflang="it" lang="it">Italiano</a></nav></header>
+<main>
+<small data-it="In programma · Demo non ancora disponibile">Planned · No interactive demo yet</small>
+<h1>Stack Boot</h1>
+<p data-it="Come continuare a suonare se un effetto scompare? Il progetto prevede il riconoscimento delle schede, l’assegnazione delle risorse, il ripristino e l’aggiornamento sicuro del firmware.">How can a stack keep playing if an effect disappears? The plan covers board discovery, resource allocation, recovery and safe firmware updates.</p>
+</main>
+<footer>
+<a href="../probe-hub/"><span data-it="Vai a">Visit</span> Probe Hub →</a>
+<a href="https://github.com/NevynIt/miniMIDI-v2/blob/main/labs/stack-boot/BRIEF.md" data-it="Scheda del laboratorio (EN)">Read the lab brief</a>
+</footer>
+<script>
+const key = 'miniMIDI.gallery.language';
+const requested = new URLSearchParams(location.search).get('lang');
+let lang = navigator.language.split('-')[0];
+try {
+  if (['en','it'].includes(requested)) localStorage.setItem(key, requested);
+  lang = localStorage.getItem(key) || lang;
+} catch {}
+if (['en','it'].includes(requested)) lang = requested;
+if (lang === 'it') {
+  document.documentElement.lang = 'it';
+  for (const el of document.querySelectorAll('[data-it]')) el.textContent = el.dataset.it;
+}
+document.querySelector('[hreflang="' + document.documentElement.lang + '"]').setAttribute('aria-current','true');
+</script>
+</body>
+</html>
