@@ -49,8 +49,10 @@ The [active registry](environment/labs.json) drives provisioning. Each workbench
 | --- | ---: | --- |
 | [dsp-vm](dsp-vm/BRIEF.md) | 8101 | Instruments, audio effects, MIDI processing and mixed programs |
 | [stack-boot](stack-boot/BRIEF.md) | 8102 | Safe startup, discovery, identity, allocation, commissioning, recovery and firmware updates |
+| [apc-emulator](apc-emulator/BRIEF.md) | 8103 | Embeddable APC Key 25 controller with independent MIDI output and LED feedback (planned) |
 | [audio-buffers](audio-buffers/BRIEF.md) | 8104 | Audio buffering, physical TDM and inter-board messaging |
 | [object-store](object-store/BRIEF.md) | 8105 | Objects, flash, SD, VFS and read-only USB snapshots |
+| [virtual-rig](virtual-rig/BRIEF.md) | 8106 | Named MIDI ports, discovery and patching across browser tabs (planned) |
 | [lua-runtime](lua-runtime/BRIEF.md) | 8108 | Scripted control, bindings and binary packing |
 | [patchbay](patchbay/BRIEF.md) | 8109 | MIDI and audio connections, effect chains and Returns |
 | [sequencer](sequencer/BRIEF.md) | 8110 | Musical timing, recording, playback and automation |
@@ -59,7 +61,7 @@ The [active registry](environment/labs.json) drives provisioning. Each workbench
 
 **Retired as independent labs** · [Synth Engine](synth-engine/BRIEF.md) and [Fixed Point](fixed-point/BRIEF.md) remain references for DSP-VM and other consumers. [Diagnostics](diagnostics/BRIEF.md) continues in Probe Hub. Stack Boot takes over port 8102.
 
-**Parked** · [Config Compiler](config-compiler/BRIEF.md) and [Parser Engine](parser-engine/BRIEF.md) retain their briefs and work for later. Parked and retired labs have no active port or proxy route. Keep their branches and existing checkouts intact.
+**Parked** · [Config Compiler](config-compiler/BRIEF.md) and [Parser Engine](parser-engine/BRIEF.md) retain their briefs and work for later. Parked and retired labs have static reference pages at their original paths and no active port. Keep their branches and existing checkouts intact.
 
 Use simulated neighbours for independent work. Check the [shared bench handback and peripheral map](environment/BENCH.md) before physical tests. All labs can [observe the OLED, RGB strip and APC pads](environment/WEBCAM.md#verify-a-visible-output) through the same read-only camera.
 

@@ -1,0 +1,9 @@
+# Virtual Rig
+
+**Planned browser module · R10 · port 8106 · `/minimidi/virtual-rig/`**
+
+Connect three independent pages on the same origin through a SharedWorker. Expose named MIDI ports, discovery, cable editing, ordered timestamps, tracing and cleanup on disconnect. Keep audio rendering local to each page.
+
+Review GridPico’s connections and `api/local-router.md`. A test controller can stand in for [APC Emulator](../apc-emulator/BRIEF.md). See [R10 in the round plan](../orchestration/rounds/PLAN.md) for note and feedback replay, reconnecting mid-chord, jitter and background tabs. Network adapters (R11) and WASM stack rehearsal (R21) come later.
+
+Follow the [shared guidance](../AGENTS.md). Use the same origin for all tabs even when the labs have different backend ports.

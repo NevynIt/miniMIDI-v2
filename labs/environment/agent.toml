@@ -13,10 +13,16 @@ trust_level = "trusted"
 [projects."/workspace/labs/stack-boot"]
 trust_level = "trusted"
 
+[projects."/workspace/labs/apc-emulator"]
+trust_level = "trusted"
+
 [projects."/workspace/labs/audio-buffers"]
 trust_level = "trusted"
 
 [projects."/workspace/labs/object-store"]
+trust_level = "trusted"
+
+[projects."/workspace/labs/virtual-rig"]
 trust_level = "trusted"
 
 [projects."/workspace/labs/lua-runtime"]

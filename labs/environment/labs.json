@@ -10,6 +10,11 @@
     "port": 8102
   },
   {
+    "name": "apc-emulator",
+    "role": "Embeddable APC Key 25 controller with independent MIDI output and LED feedback",
+    "port": 8103
+  },
+  {
     "name": "audio-buffers",
     "role": "Audio buffering, physical TDM and inter-board messaging",
     "port": 8104
@@ -18,6 +23,11 @@
     "name": "object-store",
     "role": "Objects, flash, SD, VFS and read-only USB snapshots",
     "port": 8105
+  },
+  {
+    "name": "virtual-rig",
+    "role": "Named MIDI ports, discovery and patching across browser tabs",
+    "port": 8106
   },
   {
     "name": "lua-runtime",

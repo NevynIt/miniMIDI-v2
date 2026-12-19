@@ -39,3 +39,4 @@ sed -e "s|href=\"firmware-research/|href=\"$repo/docs/firmware-research/|g" \
 cp docs/showcase/index.html docs/showcase/sets{,-it}.png docs/showcase/*.jpg "$out/"
 cp labs/sequencer/web/fonts/{Space.woff2,Space-LICENSE.txt} "$out/"
 python3 docs/showcase/navigation.py "$out"
+python3 docs/showcase/landings.py --public "$out"
