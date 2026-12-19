@@ -81,7 +81,7 @@ class RoundTests(unittest.TestCase):
         expected = Path(__file__).with_name("MAP.md").read_text()
         self.assertEqual(self.call("map"), expected)
         self.assertEqual(sum(row.startswith("| R") and row[3].isdigit()
-                             for row in expected.splitlines()), 29)
+                             for row in expected.splitlines()), 31)
         plan = self.log.with_name("PLAN.md")
         original = plan.read_text()
         for bad in ("Helpful R99 for unknown sources.", "Requires R04"):
@@ -91,7 +91,11 @@ class RoundTests(unittest.TestCase):
     def test_offline_preview(self):
         html = self.call("explore", cwd=self.other)
         tasks = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html)[1])
-        self.assertEqual(len(tasks), 29)
+        self.assertEqual(len(tasks), 31)
+        self.assertEqual(tasks["R30"]["needs"], ["R01"])
+        self.assertEqual(tasks["R31"]["needs"], ["R09"])
+        self.assertEqual(tasks["R31"]["owner"], "apc-emulator")
+        self.assertEqual(tasks["R20"]["needs"], ["R09"])
         self.assertEqual(tasks["R14"]["needs"], ["R12", "R13"])
         self.assertIn("R13", tasks["R12"]["helpful"])
         self.assertFalse(self.log.exists())

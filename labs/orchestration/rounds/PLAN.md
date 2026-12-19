@@ -1,6 +1,6 @@
 # Manually started experiments
 
-Read the [operating instructions](README.md) and [RP2350 target](TARGET.md) for all 29 rounds. Follow any branch. Each round needs its own start request. S is a focused check, M a feature or bench trial, L a larger integration or investigation. **Requires** lists mandatory results. **Helpful** explains optional reuse and never blocks a start. Physical access, fitted equipment and today's audio window are separate conditions.
+Read the [operating instructions](README.md) and [RP2350 target](TARGET.md) for all rounds. Follow any branch. Each round needs its own start request. S is a focused check, M a feature or bench trial, L a larger integration or investigation. **Requires** lists mandatory results. **Helpful** explains optional reuse and never blocks a start. Physical access, fitted equipment and today's audio window are separate conditions.
 
 Jill can start independent rounds in parallel through the coordinator or directly with the labs. Use `python3 /workspace/miniMIDI-v2/labs/orchestration/rounds/rounds.py choices` for current options and `choices --after R13` to preview a move. See the [dependency map](MAP.md) for all branches.
 
@@ -207,3 +207,15 @@ Requires R02 R08 R18
 Helpful R11 for multiple surfaces, R14 for a played palette, R23 for recovery, R24 for capturing a take.
 
 Load one project on the stack, play A → B → C → A, apply a live edit, capture the performance, disconnect and rejoin from another controller. Check that the music and cues continue. Run a bounded endurance trial with counters, visual checks and silent outputs outside the audio window. Agree the duration in the start request for a multi-hour soak. Report actual elapsed time and faults, restore the bench and stop.
+
+## R30 | probe-hub | M | Recheck the four acoustic paths in a quiet room
+
+Requires R01
+
+Use the [acoustic trial](../../environment/BENCH.md#acoustic-trial) with a fresh assignment and open window. Measure the quiet floor on both mics and investigate the silent startup transient. Compare mic levels for both sources. Test A's near-2 kHz warning and C's near-4 kHz warning with 1 kHz and a nearby tone. Advance one speaker at a time in reviewed steps only while clean, up to the preset conservative ceiling. Stop on the first warning. Keep responses private and the card untouched. Report limits, uncertainty and verified silent handback. Leave R02 for its own request.
+
+## R31 | apc-emulator | M | Switch APC surface pages while playing
+
+Requires R09
+
+Completed 19 December 2026 on Jill's direct assignment. The browser APC Key 25 mk2 switches among Patchbay, Steps, Lanes, Patterns, Mixer and Sends without interrupting playback. Tests with in-memory MIDI ports verified edits, transport and LED feedback from applied state across Virtual Rig tabs. Entering C4 on step 2 changed the score, and deleting it in Sequencer cleared the Lanes LED. See `labs/apc-emulator` at `aca9299` for `labs/apc-emulator/surfaces/INTEGRATION.md` and `labs/virtual-rig` at `92e526d` for the integrated rig. Physical USB and LED checks belong to R20.

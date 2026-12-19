@@ -35,6 +35,8 @@ flowchart LR
     R27["R27 · dsp-vm"]
     R28["R28 · stack-boot"]
     R29["R29 · usb-descriptors"]
+    R30["R30 · probe-hub"]
+    R31["R31 · apc-emulator"]
     R03 --> R04
     R04 --> R05
     R04 --> R06
@@ -58,11 +60,13 @@ flowchart LR
     R02 --> R29
     R08 --> R29
     R18 --> R29
+    R01 --> R30
+    R09 --> R31
 ```
 
 | Round | Requires | Helpful | Required by | Also helps |
 |---|---|---|---|---|
-| R01 Hear each speaker through both microphones | — | R26 | — | R02 R19 R27 |
+| R01 Hear each speaker through both microphones | — | R26 | R30 | R02 R19 R27 |
 | R02 Play one phrase around three physical boards | — | R01 R26 | R21 R22 R23 R29 | R05 R06 R15 R16 R19 |
 | R03 Make the jump itself playable | — | R26 | R04 | R24 |
 | R04 Put program, route and automation cues on the score | R03 | R24 | R05 R06 R07 | R18 |
@@ -70,7 +74,7 @@ flowchart LR
 | R06 Change the wiring on a beat | R04 | R02 R05 | R07 | R23 |
 | R07 Let the setup script finish | R04 R05 R06 | R12 | R08 | — |
 | R08 Give every Studio performance one lifecycle | R07 | R09 R18 | R29 | R25 |
-| R09 Embed an APC Key 25 anywhere | — | R19 | R20 | R08 R10 R11 R21 |
+| R09 Embed an APC Key 25 anywhere | — | R19 | R20 R31 | R08 R10 R11 R21 |
 | R10 Patch separate browser tabs together | — | R09 | R11 R21 | R20 |
 | R11 Extend the same ports beyond one browser | R10 | R09 R19 | — | R29 |
 | R12 Play a SoundFont and a Decent Sampler preset as instruments | — | R13 R16 | R14 | R07 R17 R25 R27 |
@@ -91,3 +95,5 @@ flowchart LR
 | R27 Play one instrument with another | R05 | R01 R12 | — | — |
 | R28 Show why a patch fits | — | R13 R16 R18 | — | R14 R22 R23 |
 | R29 Play one complete concert without a browser | R02 R08 R18 | R11 R14 R23 R24 | — | — |
+| R30 Recheck the four acoustic paths in a quiet room | R01 | — | — | — |
+| R31 Switch APC surface pages while playing | R09 | — | — | — |
