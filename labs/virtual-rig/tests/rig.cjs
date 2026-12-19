@@ -7,11 +7,18 @@ const prefix = '/minimidi/virtual-rig/'
 const errors = []
 const results = {}
 fs.mkdirSync('build',{recursive:true})
+// The original three-tab demo once occupied the same URL as the full rig.
+// Use real HTTP caching here. Playwright request interception disables it.
+let original = false
 const proxy = http.createServer(async (req,res) => {
   if (req.url === '/minimidi') return res.end('Labs index fixture')
   if (!req.url.startsWith(prefix)) return res.writeHead(404).end()
-  const upstream = await fetch('http://127.0.0.1:8106/'+req.url.slice(prefix.length))
-  res.writeHead(upstream.status, {'Content-Type':upstream.headers.get('content-type')})
+  const path = req.url.slice(prefix.length)
+  const root = original ? 'three/' : ''
+  const upstream = await fetch('http://127.0.0.1:8106/'+root+path)
+  const headers = {'Content-Type':upstream.headers.get('content-type')}
+  if (root && path.endsWith('.js')) headers['Cache-Control'] = 'public, max-age=86400'
+  res.writeHead(upstream.status,headers)
   res.end(Buffer.from(await upstream.arrayBuffer()))
 })
 
@@ -66,6 +73,42 @@ async function layout(p,name) {
   }
   results[name+'Widths'] = widths
 }
+async function upgrade(browser,url) {
+  const c = await browser.newContext()
+  c.setDefaultTimeout(4000)
+  await c.addInitScript(observe)
+  const page = await c.newPage()
+  const failures = []
+  page.on('pageerror',e=>failures.push(e.message))
+  try {
+    original = true
+    await page.goto(url)
+    await page.waitForFunction(()=>document.querySelectorAll('#keys button').length===8)
+    original = false
+    await page.goto(url+'apc.html')
+    await open(page)
+    const device = page.locator('#apc')
+    const lit = await device.evaluate(el=>Array.from({length:40},(_,i)=>el.led(i)).filter(Boolean).length)
+    assert.equal(lit,32,'Expected 32 lit pads after upgrade, got '+lit+' · '+failures.join(', '))
+    await click(page,'#listen')
+    await page.waitForFunction(()=>patch.owner)
+    await page.keyboard.down('q')
+    await page.waitForFunction(()=>frames.some(p=>p[0] && p[7] && p[8]))
+    await page.keyboard.up('q')
+    await click(page,'.pad[data-note="0"]')
+    await page.waitForFunction(()=>frames.some(p=>p[2]))
+    await click(page,'[data-mode="Mixer"]')
+    await click(page,'.pad[data-note="16"]')
+    await page.waitForFunction(()=>patch.strips[0].level===50)
+    assert(await device.evaluate(el=>el.hasAttribute('labeled')))
+    assert.deepEqual(failures,[])
+    console.log('Cached three-tab demo → APC lights, Q, drum pad, stereo output and mixer control passed')
+  } finally {
+    original = false
+    await c.close()
+  }
+}
+
 async function run(browser,url) {
   const c = await browser.newContext({viewport:{width:1366,height:860}})
   c.setDefaultTimeout(6000)
@@ -368,6 +411,8 @@ async function main() {
   try {
     results.chromium=browser.version()
     const url = 'http://127.0.0.1:'+proxy.address().port+prefix
+    await upgrade(browser,url)
+    if (process.argv.includes('--upgrade')) return
     await surfaces(browser,url)
     await run(browser,url)
     await links(browser,url)
