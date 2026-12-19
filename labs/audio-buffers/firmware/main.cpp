@@ -10,17 +10,21 @@ void bench();
 static mm::Rig rig;
 static void demo() {
     usb::start();
-    bool playing=false;
-    for(;;) {
+    bool playing = false;
+    for (;;) {
         usb::service();
-        if(!usb::streaming) { playing=false; continue; }
-        if(!playing) {
+        if (!usb::streaming) {
+            playing = false;
+            continue;
+        }
+        if (!playing) {
             rig.reset(mm::DefaultLead);
             usb::reset();
-            playing=true;
+            playing = true;
         }
-        if(usb::track.size()<256) {
-            if(rig.slot==mm::Slots) rig.reset(mm::DefaultLead);
+        if (usb::track.size() < 256) {
+            if (rig.slot == mm::Slots)
+                rig.reset(mm::DefaultLead);
             rig.step(usb::track.output());
             usb::track.publish();
         }
@@ -29,9 +33,9 @@ static void demo() {
 #endif
 int main() {
 #ifdef R02_BENCH
-    set_sys_clock_khz(120000,true);
+    set_sys_clock_khz(120000, true);
 #endif
-    pico_get_unique_board_id_string(usb::serial,sizeof usb::serial);
+    pico_get_unique_board_id_string(usb::serial, sizeof usb::serial);
 #ifdef R02_BENCH
     bench();
 #else

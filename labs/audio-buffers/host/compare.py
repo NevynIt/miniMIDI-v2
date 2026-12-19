@@ -1,4 +1,5 @@
 """Decode the R02 capture and measure it against the transport-free render."""
+
 import argparse
 from array import array
 import csv
@@ -38,20 +39,28 @@ def measure(raw, reference, lead, dest):
     samples = split(raw)
     mark = samples[3]
     start = mark.index(-2048)
-    if mark[start:start + 32] != expected[3][:32] or len(mark) < start + N:
+    if mark[start : start + 32] != expected[3][:32] or len(mark) < start + N:
         raise ValueError("missing first slot or incomplete take")
-    got = [ch[start:start + N] for ch in samples]
+    got = [ch[start : start + N] for ch in samples]
     dry, bypass, wet, tag = got
-    report = {"sample_rate": RATE, "lead": lead, "frames": N, "usb_prefix_frames": start}
+    report = {
+        "sample_rate": RATE,
+        "lead": lead,
+        "frames": N,
+        "usb_prefix_frames": start,
+    }
     errors = {}
     for name, actual, wanted in zip(CHANNELS, got, expected):
         different = sum(a != b for a, b in zip(actual, wanted))
         errors[name] = different
         if different:
-            report[name + "_first_difference"] = next(i for i in range(N) if actual[i] != wanted[i])
+            report[name + "_first_difference"] = next(
+                i for i in range(N) if actual[i] != wanted[i]
+            )
         if name != "marker":
             write_wav(dest / (name + ".wav"), actual)
     report["different_frames"] = errors
+
     # Slot identifiers and event receipts are carried by the fourth channel.
     def first_nonzero(x):
         return next((i for i, v in enumerate(x) if v), None)
@@ -62,29 +71,53 @@ def measure(raw, reference, lead, dest):
         report["note_to_" + name + "_frames"] = None if i is None else i - first * BLOCK
     diff = first_nonzero(a - b for a, b in zip(wet, bypass))
     first_return = first_nonzero(bypass)
-    report["repeat_frames"] = None if diff is None or first_return is None else diff - first_return
+    report["repeat_frames"] = (
+        None if diff is None or first_return is None else diff - first_return
+    )
     with (dest / "trace.csv").open("w", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow("wire_slot,frame,b_source,c_source,b_on,b_off,c_on,c_off,b_held,c_held,dry_peak,bypass_peak,echo_peak,marker_ok".split(","))
+        writer.writerow(
+            "wire_slot,frame,b_source,c_source,b_on,b_off,c_on,c_off,b_held,c_held,dry_peak,bypass_peak,echo_peak,marker_ok".split(
+                ","
+            )
+        )
         releases = [{}, {}]
         due = {}
         for k in range(SLOTS):
             i = k * BLOCK
-            b, c, bc, cc, bh, ch = tag[i+2:i+8]
+            b, c, bc, cc, bh, ch = tag[i + 2 : i + 8]
             for j, (stamp, count) in enumerate(((b, bc), (c, cc))):
                 off = count & 15
                 if stamp and off:
                     releases[j].setdefault(stamp - 1, []).extend([k] * off)
-            expected_off = expected[3][i+4] & 15
+            expected_off = expected[3][i + 4] & 15
             if expected_off:
-                due[expected[3][i+2]-1] = expected_off
-            peaks = [max(map(abs, s[i:i+BLOCK])) for s in got[:3]]
-            writer.writerow([k, i, b-1, c-1, bc >> 4, bc & 15, cc >> 4, cc & 15,
-                             bh, ch, *peaks, int(tag[i:i+BLOCK] == expected[3][i:i+BLOCK])])
+                due[expected[3][i + 2] - 1] = expected_off
+            peaks = [max(map(abs, s[i : i + BLOCK])) for s in got[:3]]
+            writer.writerow(
+                [
+                    k,
+                    i,
+                    b - 1,
+                    c - 1,
+                    bc >> 4,
+                    bc & 15,
+                    cc >> 4,
+                    cc & 15,
+                    bh,
+                    ch,
+                    *peaks,
+                    int(tag[i : i + BLOCK] == expected[3][i : i + BLOCK]),
+                ]
+            )
     for j, name in enumerate(("b", "c")):
-        offset = (j+1) * (lead+1)
-        report[name+"_missing_releases"] = sum(max(0, count-len(releases[j].get(k, []))) for k, count in due.items())
-        report[name+"_late_releases"] = sum(slot > k+offset for k, v in releases[j].items() for slot in v)
+        offset = (j + 1) * (lead + 1)
+        report[name + "_missing_releases"] = sum(
+            max(0, count - len(releases[j].get(k, []))) for k, count in due.items()
+        )
+        report[name + "_late_releases"] = sum(
+            slot > k + offset for k, v in releases[j].items() for slot in v
+        )
     report["match"] = not any(errors.values())
     return report
 
