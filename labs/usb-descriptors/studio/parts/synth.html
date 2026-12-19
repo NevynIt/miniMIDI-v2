@@ -57,7 +57,7 @@
 </style>
 <div class="sv">
   <section aria-label="Play the Pico">
-    <div class="row spread"><h2>Sound rack</h2><small id="svVoices">Connect Pico to play</small></div>
+    <div class="row spread"><h2>Sound rack</h2><small id="svVoices">Simulate or connect a Pico to play</small></div>
     <div class="panel">
       <div class="row spread"><strong id="svRack">Select a bank</strong><small id="svTransport"></small></div>
       <div class="banks">
@@ -447,7 +447,7 @@ function transpose(delta){
 }
 el('Down').onclick=()=>transpose(-1);el('Up').onclick=()=>transpose(1);transpose(0)
 function routing(s){
-  if(!s?.rack)return 'Connect Pico for routing and image readback.'
+  if(!s?.rack)return 'Simulate or connect a Pico for routing and program readback.'
   if(!hasB())return 'Synth B is parked. Switch to 2 + 3 voices to play or install this draft.'
   if(slot===3){
     const inputs=['USB L','USB R','A','B','Kit'].filter((_,i)=>s.audio?.[i]&4)
@@ -477,15 +477,16 @@ function refresh(){
   el('Lead').hidden=!playing||!s?.show?.[1]
   el('Halt').hidden=!playing
   el('Lead').disabled=el('Halt').disabled=busy
-  el('Board').textContent=!s?'Pico offline':!hasB()?'Synth B parked':'On Pico · '+label
+  el('Board').textContent=!s?'Offline':!hasB()?'Synth B parked':(s.sim?'In simulation · ':'On Pico · ')+label
+  el('Upload').textContent=s?.sim?'Install in simulation':'Install on Pico'
   el('Engine').textContent=!s?'Edit and compile offline':s.engine?.[3]?'Engine faults · '+s.engine[3]:s.engine?.[0]?'Audio active':'Audio stopped'
-  el('Voices').textContent=s?.rack?'A '+(s.duet?.[2]??'—')+'/'+s.rack[1]+(s.rack[2]?' · B '+(s.duet?.[3]??'—')+'/'+s.rack[2]:'')+' voices':'Connect Pico to play'
+  el('Voices').textContent=s?.rack?'A '+(s.duet?.[2]??'—')+'/'+s.rack[1]+(s.rack[2]?' · B '+(s.duet?.[3]??'—')+'/'+s.rack[2]:'')+' voices':'Simulate or connect a Pico to play'
   el('Route').textContent=routing(s)
   const peak=s?.peaks?.[slot===3?5:slot===1?3:2]
   el('Peak').parentElement.hidden=peak==null||slot===2||!hasB()
   el('Peak').style.width=Math.min(100,(peak||0)*100/32768)+'%'
   const same=hash===0?slot!==3&&d.text===bank[slot][0][1]:hash!=null&&hash===d.compiled?.hash
-  el('Match').textContent=same?'Matches Pico':d.compiled?'Compiled · '+hex(d.compiled.hash):'Editor draft'
+  el('Match').textContent=same?(s?.sim?'Matches simulation':'Matches Pico'):d.compiled?'Compiled · '+hex(d.compiled.hash):'Editor draft'
   el('Upload').disabled=!live||busy||!d.compiled
   el('Build').disabled=busy
   el('Restore').disabled=busy||!live
@@ -515,7 +516,7 @@ function show(){
   el('Bank').value=d.choice
   el('Code').value=d.text
   el('Hint').textContent=d.file||bank[slot][d.choice][2]
-  say(d.compiled?d.compiled.bytes.length+' B · Fixed16 · '+hex(d.compiled.hash):'Compile to check this draft. The Pico keeps playing.')
+  say(d.compiled?d.compiled.bytes.length+' B · Fixed16 · '+hex(d.compiled.hash):'Compile to check this draft. Playback continues.')
   refresh()
 }
 function choose(next){
@@ -639,7 +640,7 @@ el('Upload').onclick=async()=>{
   try{
     await api.upload(physical(index)+1,image.bytes,d.text)
     api.report(slots[index]+' · sent '+hex(image.hash))
-    if(slot===index&&image===d.compiled)say('Sent '+hex(image.hash)+' · Check On Pico above for board readback.')
+    if(slot===index&&image===d.compiled)say('Sent '+hex(image.hash)+' · Verified against the installed program.')
   }catch(e){if(slot===index)say('Upload failed · '+e.message,true);else api.report(e.message)}
   finally{busy=false;refresh()}
 }

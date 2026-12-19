@@ -1,0 +1,100 @@
+"""Run the embedded Studio application with its WASM Pico entirely offline."""
+
+import sys
+import time
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+from studio_browser import play
+
+
+def run(site):
+    root = Path("build/studio-sim")
+    root.mkdir(exist_ok=True, parents=True)
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(channel="chromium")
+        page = browser.new_page(viewport={"width": 1260, "height": 1100})
+        page.context.set_offline(True)
+        page.set_default_timeout(6500)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("console", lambda m: errors.append(m.text[:300]) if m.type == "error" else None)
+        page.add_init_script("""
+          window.grants = 0;
+          navigator.mediaDevices.getUserMedia = navigator.requestMIDIAccess = () => {
+            window.grants++;
+            throw Error("Unexpected request for a physical device");
+          };
+          Object.defineProperty(navigator, "serial", { value: undefined });
+        """)
+        page.goto(site.resolve().as_uri())
+
+        def status():
+            return page.evaluate("Ensemble.status")
+
+        def tab(name):
+            page.click('nav a[href="#' + name + '"]')
+            page.wait_for_function("target=>Ensemble.active===target", arg=name)
+            page.wait_for_timeout(330)
+
+        def snap(name):
+            page.screenshot(path=root / (name + ".png"))
+
+        try:
+            start = time.monotonic()
+            page.click("#simulate")
+            page.wait_for_function("Ensemble.status?.sim && Ensemble.status.blocks>100")
+            print("Offline start in %.2fs" % (time.monotonic() - start))
+            assert status()["script"] and status()["show"][0] == 5
+            page.wait_for_function("signal.value > 0.02 && signalR.value > 0.02")
+            assert page.is_hidden("#plug") and page.is_hidden("#usbLoad")
+            assert page.evaluate("grants") == 0
+            assert status()["renderMs"] > 0
+            page.click("#listen")
+            page.wait_for_function("!signal.value && !signalR.value")
+            page.click("#listen")
+            page.wait_for_function("signal.value > 0.02 && signalR.value > 0.02")
+            # Test the actual console and background scheduler before the
+            # complete shared bench sequence resets the scene and edits it.
+            tab("lua")
+            cmd = page.locator("#lua [data-t=cmd]")
+            cmd.fill("eval mm.sleep(40) print(123 * 456)")
+            cmd.press("Enter")
+            page.wait_for_function(
+                "document.querySelector('#lua [data-t=out]').textContent.includes('56088')"
+            )
+            tab("home")
+            play(page, tab, status, snap, simulation=True)
+            page.wait_for_function("!Ensemble.status")
+            assert page.is_visible("#plug")
+            assert page.evaluate("grants") == 0
+            page.set_viewport_size({"width": 1260, "height": 1100})
+            page.reload()
+            page.click("#simulate")
+            page.wait_for_function("Ensemble.status?.sim && Ensemble.status.blocks>100")
+            page.click("#set3")
+            page.wait_for_function("Ensemble.status.show[0]===3")
+            page.evaluate("Ensemble.send('master 73')")
+            page.click("#storeBoot")
+            page.wait_for_function("Ensemble.status.boot===1")
+            assert "browser" in page.inner_text("#saveState")
+            page.reload()
+            page.click("#simulate")
+            page.wait_for_function("Ensemble.status?.boot && Ensemble.status.show[0]===3")
+            assert status()["master"] == 73 and status()["show"][4]
+            page.click("#clearBoot")
+            page.wait_for_function("!Ensemble.status.boot")
+            page.click("#simulate")
+            page.wait_for_function("!Ensemble.status")
+            assert not errors, errors
+            print("Studio WASM passed · live console, projects, boot recall and teardown")
+        except Exception:
+            print("errors", errors[:5], "notice", page.inner_text("#notice"), status())
+            snap("failed")
+            raise
+        finally:
+            browser.close()
+
+
+if __name__ == "__main__":
+    run(Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/studio/START.HTM"))

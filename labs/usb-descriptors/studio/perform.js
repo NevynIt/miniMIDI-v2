@@ -336,13 +336,40 @@ let midi = null;
 window.addEventListener("pagehide", releaseMidi);
 const activeMidi = new Map();
 const midiOut = (port) => midi?.outputs.get($(port === 1 ? "midiA" : "midiB").value);
+// Only explicit USB destinations in the simulated Patchbay may play an
+// external device. Remember our own notes so stopping never cuts other apps.
+const sentNotes = new Map();
+function releaseOutputs() {
+  for (const { out, ch, key } of sentNotes.values()) {
+    try {
+      out.send([128 + ch, key, 0]);
+    } catch {}
+  }
+  sentNotes.clear();
+}
+function outputMidi(cable, status, a, b) {
+  if (!cable) return releaseOutputs();
+  const out = midiOut(cable);
+  if (!out) return;
+  const kind = status >> 4,
+    ch = status & 15;
+  const id = (cable << 12) | (ch << 7) | a;
+  try {
+    out.send(kind === 12 ? [status, a] : [status, a, b]);
+    if (kind === 9 && b) sentNotes.set(id, { out, ch, key: a });
+    else if (kind === 8 || kind === 9) sentNotes.delete(id);
+  } catch (e) {
+    report(e.message);
+  }
+}
 function releaseMidi() {
   for (const { out, port, key, ch } of activeMidi.values()) {
     if (out) {
       try {
         out.send([128 + ch, key, 0]);
       } catch {}
-    } else if (current) act("key " + port + " " + key + " 0");
+    } else if (current?.sim) session.worker.postMessage({ midi: [port, 128 + ch, key, 0] });
+    else if (current) act("key " + port + " " + key + " 0");
   }
   activeMidi.clear();
 }
@@ -358,7 +385,7 @@ function incoming(e, panel = false) {
   }
   if (panel && !(kind === 11 && a >= 48 && a <= 55)) return;
   if (![8, 9, 11, 12].includes(kind)) return;
-  const out = midiOut(port);
+  const out = current.sim ? null : midiOut(port);
   if (kind === 9 && b) activeMidi.set(ch * 128 + a, { out, port, key: a, ch });
   if (kind === 8 || (kind === 9 && !b)) activeMidi.delete(ch * 128 + a);
   if (out) {
@@ -367,13 +394,14 @@ function incoming(e, panel = false) {
     } catch (e) {
       report(e.message);
     }
-  } else if (panel) act("encoder " + a + " " + b);
+  } else if (current.sim) session.worker.postMessage({ midi: [port, panel ? 190 : status, a, b] });
+  else if (panel) act("encoder " + a + " " + b);
   else if (kind === 12) {
     if (a < 4) act("program " + port + " " + a);
   } else if (kind === 11) act("cc " + port + " " + a + " " + b);
   else act("key " + port + " " + a + " " + (kind === 9 ? b : 0));
   $("bridgeState").textContent =
-    (out ? out.name : "Serial") +
+    (out ? out.name : current.sim ? "Simulated Pico" : "Serial") +
     " · " +
     (kind === 11 ? "CC " + a + " · " + b : kind === 12 ? "Program " + a : noteName(a));
 }
@@ -395,11 +423,19 @@ function ports() {
   };
   const isPico = (d) => /minimidi|mM_MIDI|prism|reed|cafe:4052/i.test((d.manufacturer || "") + " " + d.name);
   const sources = Array.from(midi.inputs.values()).filter((d) => !isPico(d) && d.state !== "disconnected");
-  const outs = Array.from(midi.outputs.values()).filter((d) => isPico(d) && d.state !== "disconnected");
+  const sim = !!session?.sim;
+  const outs = Array.from(midi.outputs.values()).filter(
+    (d) => isPico(d) !== sim && d.state !== "disconnected",
+  );
   list("external", sources, "On-screen keyboard");
   list("panel", sources, "No APC panel");
-  list("midiA", outs, "Serial A", outs.find((d) => /prism/i.test(d.name)) || outs[0]);
-  list("midiB", outs, "Serial B", outs.find((d) => /reed/i.test(d.name)) || outs[1]);
+  if (sim) {
+    list("midiA", outs, "No MIDI output");
+    list("midiB", outs, "No MIDI output");
+  } else {
+    list("midiA", outs, "Serial A", outs.find((d) => /prism/i.test(d.name)) || outs[0]);
+    list("midiB", outs, "Serial B", outs.find((d) => /reed/i.test(d.name)) || outs[1]);
+  }
   bindMidi();
   $("bridgeState").textContent = sources.length
     ? sources.length + " external MIDI inputs · select a keyboard"
@@ -413,7 +449,11 @@ $("midiSetup").onclick = guard(async () => {
     if (e.port.connection !== "open") ports();
   };
 });
-for (const id of ["external", "panel", "midiA", "midiB", "cable"]) $(id).onchange = bindMidi;
+for (const id of ["external", "panel", "midiA", "midiB", "cable"])
+  $(id).onchange = () => {
+    releaseOutputs();
+    bindMidi();
+  };
 register(
   "perform",
   () => ({
@@ -427,6 +467,7 @@ register(
     paintKeys();
     if (midi && Array.isArray(saved?.midi))
       ["external", "panel", "midiA", "midiB"].forEach((id, i) => {
+        if (current?.sim && i >= 2) return;
         if ([...$(id).options].some((o) => o.value === saved.midi[i])) $(id).value = saved.midi[i];
       });
     bindMidi();
@@ -462,7 +503,7 @@ $("saveFile").onclick = guard(async () => {
   a.download = sets[current.show[0]][0] + ".mms";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-  saveState("Saved " + a.download + " · " + bytes.length / 2 + " bytes on Pico");
+  saveState("Saved " + a.download + " · " + bytes.length / 2 + " bytes");
 });
 $("openFile").onclick = () => $("chooseFile").click();
 $("chooseFile").onchange = guard(async () => {
@@ -478,8 +519,7 @@ $("chooseFile").onchange = guard(async () => {
     !/^4d4d5331(?:[0-9a-f]{2})+$/.test(p.bytes)
   )
     throw Error("Choose a Studio .mms file");
-  if (!confirm("Replace live edits and run this project on the Pico? A project may include a Lua script."))
-    return;
+  if (!confirm("Replace live edits and run this project? A project may include a Lua script.")) return;
   releaseKeys();
   await enqueue(async (c) => {
     try {
@@ -494,7 +534,7 @@ $("chooseFile").onchange = guard(async () => {
   });
   for (let i = 1; i <= 4; i++) sources[i] = p.installed?.[i];
   for (const [name, api] of drafts) if (p.editors?.[name]) api.load(p.editors[name]);
-  saveState("Loaded " + file.name + " · read back from Pico");
+  saveState("Loaded " + file.name + (current.sim ? " · in simulation" : " · read back from Pico"));
 });
 for (const [id, verb] of [
   ["storeBoot", "save"],
@@ -518,14 +558,36 @@ for (const [id, verb] of [
     show(await send("status"));
     saveState(
       verb === "save"
-        ? "Stored · unplug and reconnect to try it"
+        ? current.sim
+          ? "Stored in this browser · restart the simulation to recall it"
+          : "Stored · unplug and reconnect to try it"
         : verb === "clear"
           ? "Boot project cleared"
           : "Boot project loaded",
     );
   });
 }
+let simulated;
 subscribers.status.push((s) => {
+  const sim = !!s?.sim;
+  if (simulated !== sim) {
+    simulated = sim;
+    $("deviceNote").hidden = $("deviceFx").hidden = $("deviceMidi").hidden = sim;
+    $("simNote").hidden = $("simMidi").hidden = !sim;
+    $("stageLabel").textContent = sim ? "01  /  SIMULATED PICO" : "01  /  LIVE SETS";
+    $("engineTitle").textContent = sim
+      ? "Simulated Pico · 48 kHz · Fixed16"
+      : "Two MIDI pairs · stereo both ways · one cable";
+    $("storeBoot").textContent = sim ? "Save in browser" : "Save to Pico";
+    $("labelA").textContent = sim ? "USB A out" : "Keys A";
+    $("labelB").textContent = sim ? "USB B out" : "Keys B";
+    $("saveState").textContent = "";
+  }
+  $("stageIntro").textContent = sim
+    ? "Choose a cover or play the keys below"
+    : s
+      ? "Listen → Press a cover"
+      : "Simulate Pico or connect a board over USB";
   for (const el of document.querySelectorAll("#home input,#home select")) el.disabled = !s;
   $("midiSetup").disabled = !s;
   if (!s) {
@@ -591,10 +653,11 @@ subscribers.status.push((s) => {
       .join(" + ") || "Unpatched");
   $("recallBoot").disabled = $("clearBoot").disabled = !s.boot;
   $("bootInfo").textContent =
+    (sim ? "Browser · " : "") +
     (s.boot ? "Boot project saved" : "Boot slot empty") +
     (s.streams ? " · Stop audio streams before writing flash" : "");
   $("timing").textContent +=
-    " · " + s.late + " late transfers · " + Math.round(s.duet[4] / 1024) + " KiB Lua";
+    (sim ? " · " : " · " + s.late + " late transfers · ") + Math.round(s.duet[4] / 1024) + " KiB Lua";
 });
 
 show(null);

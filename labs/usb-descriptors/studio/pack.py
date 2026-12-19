@@ -1,6 +1,9 @@
 """One offline application with five entry points sharing the same USB connection."""
 
+import base64
+import gzip
 import json
+import os
 import shutil
 import subprocess
 import zlib
@@ -39,12 +42,26 @@ assert image[:4] == b"MMS1" and zlib.crc32(image[8:]) == int.from_bytes(image[4:
 p = json.loads(Path("artifacts/duet.json").read_text())
 p["strings"][2] = "miniMIDI Studio"
 (out / "profile.json").write_text(json.dumps(p))
+# The simulated device consumes exactly the same generated programs and score.
+sim = root / "sim"
+binary = Path("build/studio-sim")
+emcmake = os.environ.get("EMCMAKE", "emcmake")
+subprocess.run(
+    [emcmake, "cmake", "-G", "Ninja", "-S", sim, "-B", binary, "-DCMAKE_BUILD_TYPE=Release"],
+    check=True,
+)
+subprocess.run(["cmake", "--build", binary, "--parallel", "6"], check=True)
+worker = (binary / "pico.js").read_bytes() + b"\n" + (sim / "worker.js").read_bytes()
+packed = base64.b64encode(gzip.compress(worker, mtime=0)).decode()
 tabs = {"home": "START", "synth": "SYNTH", "sequencer": "SEQ", "patchbay": "PATCH", "lua": "LUA"}
 views = []
 for tab in list(tabs)[1:]:
     fragment = (parts / (tab + ".html")).read_text()
     views.append(f'<div class="view" id="{tab}" hidden>\n{fragment}\n</div>')
 page = (root / "stage.html").read_text().replace("/*CONTROL*/", (root / "console.js").read_text())
+page = page.replace("/*SIMULATOR*/", (sim / "connect.js").read_text())
+page = page.replace("PACKED_WORKER", packed)
+page = page.replace("WORKLET_SOURCE", json.dumps((sim / "output.js").read_text()))
 page = page.replace("/*MONITOR*/", (root / "monitor.js").read_text())
 page = page.replace("/*PERFORM*/", (root / "perform.css").read_text()).replace(
     "<!--PERFORM-->", (root / "perform.html").read_text()

@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>miniMIDI Studio</title>
+    <link rel="icon" href="data:," />
     <style>
       * {
         box-sizing: border-box;
@@ -64,6 +65,24 @@
         cursor: pointer;
         text-decoration: none;
         max-width: 100%;
+      }
+      #deck #simulate {
+        background: #c9fa79;
+        border-color: transparent;
+      }
+      #deck #simulate[aria-pressed="true"] {
+        background: #123335;
+        color: white;
+      }
+      #deck #loopAudio {
+        max-width: 190px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      #deck #simFile {
+        align-self: flex-end;
+        flex-wrap: nowrap;
       }
       #deck #plug,
       #home #goShow {
@@ -186,6 +205,9 @@
       <div class="top">
         <a class="brand" href="#home">∿ miniMIDI <span> Studio</span></a>
         <div class="row">
+          <button id="simulate" aria-pressed="false" title="Play Afterglow or your saved set in this tab">
+            ▶ Simulate Pico
+          </button>
           <button id="plug">Connect Pico</button><button id="listen">Listen</button
           ><button id="panic" disabled>Stop all</button>
         </div>
@@ -193,14 +215,23 @@
       <div class="strip">
         <span id="linkState" role="status">Open in Chrome or Edge · USB device</span>
         <div class="row">
-          <small class="chip">USB <meter id="m0" max="100"></meter><span id="u0">–</span></small>
-          <small class="chip">DSP <meter id="m1" max="100"></meter><span id="u1">–</span></small>
+          <small class="chip" id="usbLoad">USB <meter id="m0" max="100"></meter><span id="u0">–</span></small>
+          <small class="chip"
+            ><span id="renderLabel">DSP</span> <meter id="m1" max="100"></meter><span id="u1">–</span></small
+          >
           <small id="xruns">48 kHz · Fixed16</small>
         </div>
       </div>
       <div id="monitor" hidden>
         <div class="row">
-          <label>From Pico<select id="capture" aria-label="Pico stereo input"></select></label>
+          <div class="row" id="simFile" hidden>
+            <input id="audioFile" type="file" accept="audio/*" hidden />
+            <button id="loopAudio" title="Loop a local audio file into USB L and R">＋ Loop audio</button>
+            <button id="stopLoop" hidden>Stop loop</button>
+          </div>
+          <label id="physicalInput"
+            >From Pico<select id="capture" aria-label="Pico stereo input"></select
+          ></label>
           <label>Play through<select id="speaker" aria-label="Headphones or speakers"></select></label>
           <button id="testSpeaker" disabled>♪ Test speakers</button>
           <label class="volume"

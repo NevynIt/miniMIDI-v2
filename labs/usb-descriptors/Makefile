@@ -1,5 +1,6 @@
 CXX ?= c++
 EMXX ?= $(if $(wildcard /opt/emsdk/upstream/emscripten/em++),/opt/emsdk/upstream/emscripten/em++,em++)
+EMCMAKE ?= $(if $(findstring /,$(EMXX)),$(dir $(EMXX))emcmake,emcmake)
 HOSTFLAGS := -O2 -Wall -Wextra -Wpedantic -std=c++17
 MODEL := src/profile.cpp src/main.cpp
 .PHONY: all native firmware web test serve sanitize
@@ -168,13 +169,16 @@ test-ensemble: ensemble-pack
 	  ensemble/sequencer/src/*.cpp ensemble/sequencer/examples/grooves.cpp build/ensemble-pack/libdsp.a -o build/test-ensemble
 	build/test-ensemble
 
-.PHONY: studio studio-pack
+.PHONY: studio studio-pack studio-page
 studio-pack: ensemble-pack
-	python3 studio/pack.py
+	EMCMAKE="$(EMCMAKE)" python3 studio/pack.py
 	python3 host/export.py build/studio/profile.json
 
+studio-page: studio-pack
+	python3 studio/standalone.py
+
 STUDIO_BOARDS ?= pico pico2
-studio: studio-pack
+studio: studio-page
 	@set -e; for board in $(STUDIO_BOARDS); do \
 	  cmake -G Ninja -S firmware -B build/studio-$$board -DPICO_BOARD=$$board -DCMAKE_BUILD_TYPE=Release \
 	    -DMM_ENGINE="$(abspath studio)" -DMM_DUET=ON -DMM_ENSEMBLE=ON -DMM_STUDIO=ON; \

@@ -3,13 +3,26 @@
 Run the following from `labs/usb-descriptors` with the [lab toolchain](../../environment/README.md). The source, drive and listening page are independent of any sibling worktree.
 
 ```sh
-make studio                         # both UF2s, including the complete drive
+make studio-page                    # standalone HTML with embedded WASM and companion files
+make studio                         # standalone page and both UF2s, including the complete drive
 make test test-host test-ensemble test-studio
 python3 tests/read_ensemble.py --studio
+python3 tests/studio_sim.py build/studio-site/START.HTM
+python3 tests/studio_sim.py artifacts/miniMIDI-Studio.html
 make serve                          # port 8111 inside the lab
 ```
 
 The build accepts `STUDIO_BOARDS=pico` or `STUDIO_BOARDS=pico2` for one target. The build checks the firmware binary against the first 2 MiB minus the 64 KiB boot reservation. Each 512-byte UF2 block carries 256 bytes of flash payload. Verify board IDs with `picotool info` on each UF2. For the workbench, use the lab proxy or localhost. Direct HTTP to a LAN IP can lack the browser permissions needed for Web Serial.
+
+## Browser simulation
+
+The Emscripten build uses `emcmake` (override `EMCMAKE` if needed). The [simulator build](sim/CMakeLists.txt) compiles the Studio engine, band, project commands, Lua 5.4.8 runtime, sequencer, Patchbay and Fixed16 DSP-VM with the firmware's generated patches. [The device adapter](sim/pico.cpp) advances musical time from 64-frame blocks at 48 kHz. Both hosts send the same [musical status fields](status.hpp) to the editors. CPU readings and transport diagnostics belong to each host.
+
+[The worker](sim/worker.js) receives commands, Web MIDI and optional decoded file audio. It supplies four stereo PCM16 blocks per packet to [the audio worklet](sim/output.js). Consumed packets return directly to the worker. Hosts without AudioWorklet use a longer Web Audio schedule. The meter divides elapsed worker rendering time by rendered audio time between status polls. Gaps count queue underruns. Browser scheduling and speaker latency can affect these readings.
+
+[The connection](sim/connect.js) starts only on a user gesture and closes the worker and audio context on exit. Simulated flash uses two in-memory banks. Explicit browser saves copy the latest validated MMS1 record to local storage, separate from the Pico. The simulated cables are internal and can use selected Web MIDI endpoints. The simulator does not enumerate as an OS USB device or model RP2040 core cycles, USB transactions or flash timing.
+
+The offline Playwright test needs Chromium and exercises the same editor workflow as the serial bench, including all 18 program installs, rejected uploads, MIDI, six voices, Lua and project import/export. It uses a virtual MIDI controller and checks browser boot persistence across reloads. The separate audio test below records the simulated output, including independent left and right tones sent through the file loop.
 
 ## Ownership and sources
 
