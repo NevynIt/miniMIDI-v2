@@ -1,6 +1,8 @@
 # miniMIDI experiment queue
 
-**One request starts one brief. Finish or pause it, report to Jill and stop.** No automatic advance, polling, scheduled sessions or parallel agents. A result showing a limit is useful. A proposed follow-up stays a proposal.
+**Only Jill starts or resumes rounds.** She can ask the coordinator or tell a lab directly. Different ready rounds can run in parallel, each with one active claim and one owner. Finish or pause the requested work, report to Jill and stop. No automatic advance, polling or scheduled starts.
+
+**The physical bench remains exclusive.** Only Jill's assigned operator may use it. Other rounds can proceed offline. Check the [bench handback](../../environment/BENCH.md) before any hardware work.
 
 [Dependency map](MAP.md) · [Target boards](TARGET.md) · [Ordered briefs](PLAN.md) · [Sampler study](SAMPLER.md) · [Bench](../../environment/BENCH.md) · [Ownership](../../ORCHESTRATION.md#proposed-ownership)
 
@@ -9,34 +11,35 @@
 | Request | Action |
 |---|---|
 | Show progress | Summarize active, completed and held work, the most recent result, and the next eligible choice with size and bench needs. Start nothing. |
-| Start the next one | Take the first ready, feasible brief in plan order. If a round is active, report it and stop. Explain any bypassed item. |
-| Start R12 | Choose that brief only. If its prerequisites are missing, report them and stop. |
+| Start the next one | Take the first ready, feasible brief in plan order. Skip active, held and completed rounds. Explain any bypassed item. |
+| Start R12 | Check prerequisites and claim R12 only. If already active, report its owner. |
+| Start R10 and R12 | Check and claim each requested ID independently. Report any blocked IDs. |
 | Put the sampler first | Reorder complete sections in the primary PLAN.md, preserving IDs and dependencies. Start nothing. |
-| Pause here | Save a checkpoint and release the bench. Mark hold. Resume only on an explicit request for that ID. |
+| Pause here | Save a checkpoint for the requested round, release any bench assignment and mark that ID held. Clarify the ID if ambiguous. Resume only on Jill's explicit request for that ID. |
 | I want to sleep | Immediately close the audio window. Stop acoustic output and mic capture, verify silence and hand back. Hold an unfinished acoustic trial. |
 
 ## Choosing a branch
 
-To explore possible paths offline, run `python3 labs/orchestration/rounds/rounds.py explore > rounds.html` in the checkout and open the result locally. The initial view shows R13. Choose any card to see what it requires and which rounds it helps. Preview finishing a round, then try another route with Undo or Reset. Append a fragment such as `#R09` to open a particular brief. The page uses the plan only and never reads or changes the live ledger.
+To explore possible paths offline, run `python3 /workspace/miniMIDI-v2/labs/orchestration/rounds/rounds.py explore > rounds.html` in the checkout and open the result locally. The initial view shows R13. Choose any card to see what it requires and which rounds it helps. Preview finishing a round, then try another route with Undo or Reset. Append a fragment such as `#R09` to open a particular brief. The page uses the plan only and never reads or changes the live ledger.
 
 The [map](MAP.md) lists required and optional handoffs in both directions. The [briefs](PLAN.md) explain what each optional result contributes. Only the rounds listed under **Requires** must be finished first. A pair of related experiments may inform each other in either order. The shared [RP2350 profile](TARGET.md) applies throughout.
 
 After done or hold, offer up to four ready alternatives with sizes, hardware needs and a short reason. Lead with newly available work, then the remaining prerequisite for a related round, optional links and independent options. If few items remain, show what is left. Never reserve a suggestion. The first ready, feasible brief in plan order is still the default for “start the next one”. Jill can choose any ready ID.
 
 ```sh
-python3 labs/orchestration/rounds/rounds.py choices
-python3 labs/orchestration/rounds/rounds.py choices --after R13
-python3 labs/orchestration/rounds/rounds.py show R14
+python3 /workspace/miniMIDI-v2/labs/orchestration/rounds/rounds.py choices
+python3 /workspace/miniMIDI-v2/labs/orchestration/rounds/rounds.py choices --after R13
+python3 /workspace/miniMIDI-v2/labs/orchestration/rounds/rounds.py show R14
 ```
 
-The preview assumes the named result has been obtained. It leaves the ledger unchanged. For example, R13 opens R15, helps R12 and contributes to R14. R14 also needs R12. R17 needs both R13 and R16. After reordering or changing dependencies, regenerate the map with `python3 labs/orchestration/rounds/rounds.py map > labs/orchestration/rounds/MAP.md`.
+The preview assumes the named result has been obtained. It leaves the ledger unchanged. For example, R13 opens R15, helps R12 and contributes to R14. R14 also needs R12. R17 needs both R13 and R16. After reordering or changing dependencies, regenerate the map from the primary checkout root with `python3 labs/orchestration/rounds/rounds.py map > labs/orchestration/rounds/MAP.md`.
 
 ## Coordination instructions
 
-Use one coordinator session or give the start request to one lab agent. Whoever receives it checks the same ledger. A coordinator can perform the round itself in the owner's checkout, or hand the claimed ID and claim number to exactly one available owner. A handoff transfers the single task. Do not have both sessions implement it. If sessions cannot communicate directly, use the shared history and a single pasted assignment. Never claim to have contacted another agent without delivery. A ledger entry does not wake a session.
+Use the same ledger for both routes. If Jill asks a lab directly, that owner claims the ID. If she asks the coordinator, the coordinator claims each requested ID, passes the ID and claim number to its owner, verifies receipt and ends its turn. The receiving owner checks the active claim and acknowledges it with a note. Never claim it a second time. If sessions cannot communicate directly, use the shared history and a single pasted assignment. A ledger entry does not wake a session.
 
 1. Read the primary plan, status and history. Check Jill's latest directions, including permission for the physical rig. Use the first eligible item unless Jill chooses one. Size is comparative, never an estimate of tokens or quota. Respect any specific budget. Report actual allowance only if visible. When a budget runs out, leave a resumable hold.
-2. Claim before implementation. If another claim wins, stop. The claim number identifies this run and prevents stale completions. It is not a credential. Read the owner's lab guidance, relevant brief, prior handoffs and original sources. This assignment covers the selected follow-up only. Preserve unrelated work. For a new browser module use its own folder under labs and the browser acceptance test in the round. Defer host registration to a coordinated [active set change](../../environment/README.md#changing-the-active-set).
+2. Claim before implementation. If another claim wins the same ID, stop work on that ID. The claim number identifies this run and prevents stale completions. It is not a credential. Read the owner's lab guidance, relevant brief, prior handoffs and original sources. This assignment covers the selected follow-up only. Preserve unrelated work. For a new browser module use its own folder under labs and the browser acceptance test in the round. Defer host registration to a coordinated [active set change](../../environment/README.md#changing-the-active-set).
 3. One owner does the work. Use previous owners' fixtures or read their code directly. Confirm the referenced revision exists in the working tree before relying on it. If it is on another branch, inspect it with git show or use an agreed integration commit. Avoid silently overwriting sibling work. Use test doubles for independent work and explicitly label them.
 4. Address questions and interface decisions to the next owner in a note. Include the producing branch and commit, paths, units, timing, example input and expected result. The recipient reads history on its next authorized turn, checks the fixture and records any mismatch. If an answer is essential, hold and report it to Jill. No extra agents run to answer notes.
 5. Verify the brief. Distinguish the model, browser, native and real board. For hardware, restore the agreed image and idle state and record handback first. Preserve implementation, reproducible tests and decision notes in the owner's checkout. Follow local Git guidance. No publishing is implied.
@@ -44,34 +47,36 @@ Use one coordinator session or give the start request to one lab agent. Whoever 
 
 ## Shared local ledger
 
-All participants must use linked worktrees of **one** clone on the Labs host. The helper reads the first worktree's PLAN.md and shares its ignored .runs.jsonl record. In Docker that primary checkout is normally /workspace/miniMIDI-v2. Make these files available there before using separate agent sessions. Run that checkout's script by absolute path if a lab branch predates it. Separate clones have independent records. Back up the log separately for a host move. Keep durable results in lab files. Avoid keys, recordings, private camera frames and personal data in notes.
+All participants must use linked worktrees of **one** clone on the Labs host. **Always run the primary checkout's helper by absolute path.** Older lab branches may have a helper that tracks only one active claim and can misreport other active rounds. In Docker the primary checkout is normally `/workspace/miniMIDI-v2`. Elsewhere use the first worktree from `git worktree list`. Separate clones have independent records.
+
+The helper reads the primary `PLAN.md` and uses its ignored `.runs.jsonl` file. The lock covers only the read, check and append. Notes, holds and completions apply to the matching ID and claim. Check `status` for every active ID, owner and claim. Back up the log separately for a host move. Keep durable results in lab files. Avoid keys, recordings, private camera frames and personal data in notes.
 
 From any linked checkout, these commands only read state.
 
 ```sh
-python3 labs/orchestration/rounds/rounds.py status
-python3 labs/orchestration/rounds/rounds.py history
-python3 labs/orchestration/rounds/rounds.py show R03
+python3 /workspace/miniMIDI-v2/labs/orchestration/rounds/rounds.py status
+python3 /workspace/miniMIDI-v2/labs/orchestration/rounds/rounds.py history
+python3 /workspace/miniMIDI-v2/labs/orchestration/rounds/rounds.py show R03
 ```
 
-Only after a start request, claim once. For example, a sequencer agent would run the following for R03.
+Only after Jill's start request, claim once. For example, a sequencer agent would run the following for R03 if Jill asked it directly.
 
 ```sh
-python3 labs/orchestration/rounds/rounds.py start R03 sequencer-jill
+python3 /workspace/miniMIDI-v2/labs/orchestration/rounds/rounds.py start R03 sequencer-jill
 ```
 
 Use the printed claim in place of CLAIM. A note keeps the round open. Choose exactly one final action, done or hold.
 
 ```sh
-python3 labs/orchestration/rounds/rounds.py note R03 CLAIM "To R04 sequencer — see the jump trace in BRANCH COMMIT PATH. Offsets are audio frames."
-python3 labs/orchestration/rounds/rounds.py done R03 CLAIM "RESULT · TEST · EVIDENCE · LIMIT · HANDOFF"
+python3 /workspace/miniMIDI-v2/labs/orchestration/rounds/rounds.py note R03 CLAIM "To R04 sequencer — see the jump trace in BRANCH COMMIT PATH. Offsets are audio frames."
+python3 /workspace/miniMIDI-v2/labs/orchestration/rounds/rounds.py done R03 CLAIM "RESULT · TEST · EVIDENCE · LIMIT · HANDOFF"
 ```
 
 ```sh
-python3 labs/orchestration/rounds/rounds.py hold R03 CLAIM "BLOCKER · CHECKPOINT · HOW TO RESUME"
+python3 /workspace/miniMIDI-v2/labs/orchestration/rounds/rounds.py hold R03 CLAIM "BLOCKER · CHECKPOINT · HOW TO RESUME"
 ```
 
-An abandoned claim stays active. Confirm the earlier session has stopped and the bench is idle before recording a recovery hold. Starting a held ID creates a fresh claim. Keep completed IDs stable. Never delete the log to unblock work. Run `python3 labs/orchestration/rounds/test_rounds.py` to exercise the protocol in temporary repositories.
+An abandoned claim stays active. Before recording a recovery hold, confirm the earlier session has stopped and handed back any bench it used. Starting a held ID creates a fresh claim. Keep completed IDs stable. Never delete the log to unblock work. Run `python3 /workspace/miniMIDI-v2/labs/orchestration/rounds/test_rounds.py` to exercise the protocol in temporary repositories.
 
 ## Musical decisions from Jill
 
