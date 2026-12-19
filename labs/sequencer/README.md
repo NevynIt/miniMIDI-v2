@@ -1,6 +1,6 @@
 # miniMIDI Sequencer
 
-[Hear Night Train · 34 seconds](fixtures/night-train.mp3) · [Play the browser version](http://localhost:8110/night-train.html) · [Open the full workbench](http://localhost:8110/) · [C++ interface](docs/interface.md)
+[Hear Night Train · 34 seconds](fixtures/night-train.mp3) · [Play the browser version](https://nevynit.github.io/miniMIDI-v2/sequencer/night-train.html) · [Open the full workbench](https://nevynit.github.io/miniMIDI-v2/sequencer/) · [C++ interface](docs/interface.md)
 
 **Stock boards** · [Download Pico · RP2040](artifacts/sequencer-pico-rp2040.uf2) · [Download Pico 2 · RP2350](artifacts/sequencer-pico2-rp2350.uf2)
 
@@ -14,7 +14,7 @@
 
 Editing a hit leaves the automatic arrangement running. Launch a scene, record a take or use **Take control** to lead the band yourself. **Stop** lets committed echoes finish. **Panic** cuts the sound. Closing the controller leaves the board playing. Edits live in RAM. **Restart show** and power cycling restore the original score.
 
-**Without a board**, open [Night Train](http://localhost:8110/night-train.html) and press **Start show**. The self-contained HTML runs the same C++ player and Fixed16 sound engine locally. The MP3 is a native render. Both UF2s passed cross-build, target and embedded drive checks. Physical USB, listening and timing tests remain with the bench integrator.
+**Without a board**, open [Night Train](https://nevynit.github.io/miniMIDI-v2/sequencer/night-train.html) and press **Start show**. The self-contained HTML runs the same C++ player and Fixed16 sound engine locally. The MP3 is a native render. Both UF2s passed cross-build, target and embedded drive checks. Physical USB, listening and timing tests remain with the bench integrator.
 
 ![Night Train playing in the browser with Pluck selected and a new kick on step 2](fixtures/night-train.png)
 

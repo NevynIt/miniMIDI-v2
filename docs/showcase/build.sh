@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Run in a clean source archive with the Labs toolchain. Output goes to build/site.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+export PATH="/usr/local/bin:/usr/bin:$PATH"
+out="$PWD/build/site"
+mkdir -p build
+mkdir "$out"  # Never mix old assets or a developer's files into a release.
+touch "$out/.nojekyll"
+cp LICENSE "$out/"
+
+(cd labs/dsp-vm && bash tools/web.sh)
+(cd labs/sequencer && make web)
+(cd labs/patchbay && bash tools/web.sh)
+(cd labs/lua-runtime && make web)
+
+# Ship the public browser builds, including fonts, offline companions and notices.
+for lab in dsp-vm sequencer patchbay lua-runtime; do
+    cp -R "labs/$lab/dist" "$out/$lab"
+    sed -i 's|href="/minimidi"|href="../"|g' "$out/$lab/"*.html
+done
+
+# Studio bundles its companion files as blob URLs. The USB profile server stays private.
+mkdir "$out/studio"
+cp labs/usb-descriptors/artifacts/miniMIDI-Studio.html "$out/studio/index.html"
+cp labs/usb-descriptors/artifacts/{First-Light.html,Studio.html,apc.html,NOTICES.txt} "$out/studio/"
+
+# Explicit list so the physical workbench and its socket client stay off Pages.
+mkdir "$out/probe-hub"
+cp -R labs/probe-hub/licenses labs/probe-hub/web/{style.css,probe.js,probe.wasm,view.js} "$out/probe-hub/"
+sed 's|href="./" style="color:inherit">Back to bench|href="../" style="color:inherit">All labs|' \
+    labs/probe-hub/web/simulator.html > "$out/probe-hub/index.html"
+
+# These interactive diagrams stand alone. Keep research and module links on GitHub.
+sed '/<link .*https:\/\/fonts\./d' labs/probe-hub/docs/bench-map.html > "$out/probe-hub/wiring.html"
+repo=https://github.com/NevynIt/miniMIDI-v2/blob/main
+sed -e "s|href=\"firmware-research/|href=\"$repo/docs/firmware-research/|g" \
+    -e "s|'\.\./firmware/|'$repo/firmware/|g" docs/firmware-atlas.html > "$out/atlas.html"
+
+cp docs/showcase/index.html docs/showcase/sets.png docs/showcase/*.jpg "$out/"
+cp labs/sequencer/web/fonts/{Space.woff2,Space-LICENSE.txt} "$out/"

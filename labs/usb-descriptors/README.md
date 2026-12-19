@@ -1,20 +1,20 @@
 # miniMIDI · USB device lab
 
-**[miniMIDI Studio](STUDIO.md)** · **[Pico RP2040 UF2](artifacts/miniMIDI-studio-pico.uf2)** · **[Pico 2 RP2350 UF2](artifacts/miniMIDI-studio-pico2.uf2)** · [Listen to all six sets with live CPU traces](artifacts/Studio.html) · [Measurements](artifacts/studio-results.json)
+**[miniMIDI Studio](STUDIO.md)** · **[Pico RP2040 UF2](artifacts/miniMIDI-studio-pico.uf2)** · **[Pico 2 RP2350 UF2](artifacts/miniMIDI-studio-pico2.uf2)** · [Listen to all six sets with live CPU traces](https://nevynit.github.io/miniMIDI-v2/studio/Studio.html) · [Measurements](artifacts/studio-results.json)
 
-**No board?** Download [miniMIDI-Studio.html](artifacts/miniMIDI-Studio.html), open it in desktop Chrome or Edge and press **▶ Simulate Pico**. Afterglow starts in your browser. Edit the music, then save an `.mms` project to play on a Pico. The same choice is available on the [workbench](http://127.0.0.1:8111/studio/) and inside the new UF2s.
+**No board?** [Open Studio](https://nevynit.github.io/miniMIDI-v2/studio/) in desktop Chrome or Edge and press **▶ Simulate Pico**. Afterglow starts in your browser. Edit the music, then save an `.mms` project to play on a Pico. You can also [download Studio for offline use](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/usb-descriptors/artifacts/miniMIDI-Studio.html). The same choice is available on the [local workbench](http://127.0.0.1:8111/studio/) and inside the new UF2s.
 
 Hold **BOOTSEL** as you plug in a stock Pico with a USB data cable. Release it and copy the matching UF2 to the boot drive. Open **STUDIO → START.HTM** in desktop Chrome or Edge. **Connect Pico → miniMIDI Studio → Listen**. Choose your PC speakers under **Play through**, click **Test speakers** for a low note on the left and a higher one on the right, then launch **Afterglow**. The pink cover starts a band on the board. Edit the score, synth, effects, routes and Lua while sharing a single connection.
 
 Studio uses 1,377,444 bytes of flash on Pico and 1,364,200 bytes on Pico 2. Both images were build-checked. The browser tests used WASM and virtual audio devices. Hardware results refer to the earlier Pico build. The earlier demos below remain available.
 
-**[Ensemble](ENSEMBLE.md)** · **[Pico RP2040](artifacts/miniMIDI-ensemble-pico.uf2)** · **[Pico 2 RP2350](artifacts/miniMIDI-ensemble-pico2.uf2)** · [First Light · audio and CPU tour](artifacts/First-Light.html) · [MP3](artifacts/first-light.mp3) · [CPU measurements](artifacts/ensemble-results.json)
+**[Ensemble](ENSEMBLE.md)** · **[Pico RP2040](artifacts/miniMIDI-ensemble-pico.uf2)** · **[Pico 2 RP2350](artifacts/miniMIDI-ensemble-pico2.uf2)** · [First Light · audio and CPU tour](https://nevynit.github.io/miniMIDI-v2/studio/First-Light.html) · [MP3](artifacts/first-light.mp3) · [CPU measurements](artifacts/ensemble-results.json)
 
 Hold **BOOTSEL** while plugging in a stock Pico with a USB data cable. Release it and copy the matching UF2 to the boot drive. After reconnect, open **ENSEMBLE → START.HTM** in desktop Chrome or Edge. **Connect Pico → miniMIDI Duet → Listen → Play First Light**. Use separate headphones. Edit the running eight-track groove, rewire it or load your own Fixed16 instrument. The original Pico passed hardware tests. Pico 2 was build-checked.
 
 [**Duet**](DUET.md) · [Flash the combined synth + Lua demo](artifacts/miniMIDI-duet.uf2) · [Hear the board](artifacts/duet.wav) · [Download sources](artifacts/miniMIDI-duet.zip)
 
-[APC knob guide](artifacts/APC-keys.pdf) · [APC patchbay offline + live](artifacts/apc.html) · [**Standalone USB synth + headset**](USB-HOST.md) · [Pico host](artifacts/miniMIDI-host-pico.uf2) · [Pico 2 host](artifacts/miniMIDI-host-pico2.uf2) · [Startup cue](artifacts/host-startup.wav)
+[APC knob guide](artifacts/APC-keys.pdf) · [APC patchbay offline + live](https://nevynit.github.io/miniMIDI-v2/studio/apc.html) · [**Standalone USB synth + headset**](USB-HOST.md) · [Pico host](artifacts/miniMIDI-host-pico.uf2) · [Pico 2 host](artifacts/miniMIDI-host-pico2.uf2) · [Startup cue](artifacts/host-startup.wav)
 
 A standalone RP2040 USB device, Linux test tools and an offline-capable profile editor. One multichannel device carries two stereo pairs in each direction. Choose **1–6 bidirectional MIDI ports** independently of audio. The default stays at four.
 

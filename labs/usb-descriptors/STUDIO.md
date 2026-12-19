@@ -1,10 +1,10 @@
 # miniMIDI Studio
 
-[Flash Pico](artifacts/miniMIDI-studio-pico.uf2) · [Flash Pico 2](artifacts/miniMIDI-studio-pico2.uf2) · [Listen to the board and watch its CPU](artifacts/Studio.html) · [Open the Afterglow project](studio/AFTER.MMS)
+[Flash Pico](artifacts/miniMIDI-studio-pico.uf2) · [Flash Pico 2](artifacts/miniMIDI-studio-pico2.uf2) · [Listen to the board and watch its CPU](https://nevynit.github.io/miniMIDI-v2/studio/Studio.html) · [Open the Afterglow project](studio/AFTER.MMS)
 
 ## Play without a board
 
-Open [miniMIDI-Studio.html](artifacts/miniMIDI-Studio.html) in desktop Chrome or Edge. Click **▶ Simulate Pico** to play Afterglow. The same button is available on the live desk and the new **START.HTM** drive page. The simulated Pico needs no serial port, microphone permission or network connection.
+[Open Studio](https://nevynit.github.io/miniMIDI-v2/studio/) in desktop Chrome or Edge, or [download the offline HTML](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/usb-descriptors/artifacts/miniMIDI-Studio.html). Click **▶ Simulate Pico** to play Afterglow. The same button is available on the live desk and the new **START.HTM** drive page. The simulated Pico needs no serial port, microphone permission or network connection.
 
 | Try this | What happens |
 | --- | --- |

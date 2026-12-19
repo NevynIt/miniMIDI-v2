@@ -1,12 +1,32 @@
 # miniMIDI v2
 
-miniMIDI v2 is a stackable hardware platform for experimenting with MIDI-controlled instruments and audio processors. Choose a base, then add processing, stereo audio, TRS MIDI, or Eurorack CV and gate. Finish the stack with buttons, an OLED, or an 8 × 8 RGB panel.
+**Play one key. Hear a chord. Rewire the band while it plays.** miniMIDI is a stackable MIDI and audio instrument you can explore in a browser, run on a Raspberry Pi Pico or build from open board designs.
+
+[**▶ Play miniMIDI Studio**](https://nevynit.github.io/miniMIDI-v2/studio/) · [All browser labs](https://nevynit.github.io/miniMIDI-v2/) · [Pico & Pico 2 downloads](labs/README.md#uf2-downloads) · [Hardware guide](docs/product-guide/miniMIDI-v2.md) · [KiCad projects](#board-projects)
+
+[![Open Studio to play First Light, Glass Tide, Night Train, Night Ferry, Tide and Afterglow](docs/showcase/sets.png)](https://nevynit.github.io/miniMIDI-v2/studio/)
+
+In **Studio**, turn your volume down and press **Simulate Pico**. Afterglow starts playing. Follow the Lua score into the synths or change the beat in the sequencer. Pick another cover to change the set. No install or board required.
+
+## miniMIDI Labs
+
+| [▶ Glass Tide](https://nevynit.github.io/miniMIDI-v2/dsp-vm/tide.html) | [▶ Night Train](https://nevynit.github.io/miniMIDI-v2/sequencer/night-train.html) | [▶ Night Ferry](https://nevynit.github.io/miniMIDI-v2/patchbay/artifacts/Night-Ferry.html) |
+| --- | --- | --- |
+| [![Glass Tide FM controls and keyboard](docs/showcase/glass-tide.jpg)](https://nevynit.github.io/miniMIDI-v2/dsp-vm/tide.html) | [![Night Train eight-track step sequencer](docs/showcase/night-train.jpg)](https://nevynit.github.io/miniMIDI-v2/sequencer/night-train.html) | [![Night Ferry MIDI and audio routing](docs/showcase/night-ferry.jpg)](https://nevynit.github.io/miniMIDI-v2/patchbay/artifacts/Night-Ferry.html) |
+| **Play here** → hold A. Switch major to minor and hear one voice move. | **Start show** → tap a step. Four more parts join at bar three. | **Start audio** → choose Fog bank. Tap Bells → Left to hear the dry bells. |
+| [Inside the synth](labs/dsp-vm/docs/glass-tide.md) | [Inside the sequencer](labs/sequencer/docs/interface.md) | [Inside the patchbay](labs/patchbay/README.md) |
+
+The browser runs the C++ engines through WebAssembly. [Step through a DSP instruction](https://nevynit.github.io/miniMIDI-v2/dsp-vm/guide.html), [run a Lua score](https://nevynit.github.io/miniMIDI-v2/lua-runtime/) or [record a single note while hearing a chord](https://nevynit.github.io/miniMIDI-v2/patchbay/). [Midnight Glass](labs/ORCHESTRATION.md#midnight-glass) sketches how those pieces fit together.
+
+[Listen to Pico USB recordings with CPU traces](https://nevynit.github.io/miniMIDI-v2/studio/Studio.html) or [simulate one probe switching between three boards](https://nevynit.github.io/miniMIDI-v2/probe-hub/). The [bench notebook](labs/probe-hub/docs/quiet-bench-results.md) covers 54,000 UART replies, concurrent flash checks and what failed. Explore the [wiring map](https://nevynit.github.io/miniMIDI-v2/probe-hub/wiring.html) and [all nine lab briefs](labs/README.md#experiments).
+
+## Start with two slots
+
+Choose a base, then add processing, stereo audio, TRS MIDI or Eurorack CV and gate. Finish the stack with buttons, an OLED or an 8 × 8 RGB panel.
 
 ![KiCad 3D render of the Two-slot Base with Processing and UI in top bay 1 and Audio and LED in top bay 2](docs/product-guide/assets/two-slot-exploded.png)
 
-[**Visual guide (PDF)**](docs/product-guide/miniMIDI-v2.pdf) · [**Read the guide on GitHub**](docs/product-guide/miniMIDI-v2.md) · [**Board projects**](#board-projects) · [**Firmware notes**](firmware/README.md)
-
-## Start with two slots
+[**Visual guide (PDF)**](docs/product-guide/miniMIDI-v2.pdf) · [**Read the guide on GitHub**](docs/product-guide/miniMIDI-v2.md) · [**Firmware atlas**](https://nevynit.github.io/miniMIDI-v2/atlas.html#apc-base) · [**Firmware notes**](firmware/README.md)
 
 The illustrated build puts **Processing + UI** in top bay 1 and **Audio + LED** in top bay 2. The Two-slot Base also has two underside bays. It distributes 5 V from a dedicated inlet and provides USB device and host ports and microSD storage.
 
@@ -58,13 +78,11 @@ The routed A0 layouts pass KiCad ERC, DRC, connectivity, and schematic parity. A
 
 ## Build and verification
 
-The boards are engineering prototypes. Firmware development and bench checks for fit, loaded power, and bus timing are pending. Use the [hardware files and verification index](docs/hardware-import.md) for Gerbers, BOMs, placement files, and KiCad check reports. The [assembly markings](hardware/ASSEMBLY_MARKINGS.md) explain the printed part codes and orientation marks.
+The boards are engineering prototypes. The Labs tests use development boards. The assembled stack still needs checks for physical fit, loaded power and bus timing. Use the [hardware files and verification index](docs/hardware-import.md) for Gerbers, BOMs, placement files, and KiCad check reports. The [assembly markings](hardware/ASSEMBLY_MARKINGS.md) explain the printed part codes and orientation marks.
 
 Download or clone the repository to keep the PDF guide's [schematic files](docs/product-guide/schematics) beside it. The Markdown guide and the table above also link directly to the schematic PDFs on GitHub.
 
-## miniMIDI Labs
-
-[Independent software experiments](labs/README.md) recover and complete the original miniMIDI code using native C++, WebAssembly workbenches and Pico hardware where applicable. The [shared development container](labs/environment/README.md) supports independent Codex sessions and includes a [curated set of agent skills](labs/README.md#agent-skills) for design, debugging, research and interactive visualization.
+For software builds, see the [lab index](labs/README.md), [shared development container](labs/environment/README.md) and [browser gallery build](docs/showcase/README.md).
 
 ## License
 

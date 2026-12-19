@@ -1,6 +1,6 @@
 # miniMIDI · Patchbay
 
-**Night Ferry** · [Play in a browser](http://localhost:8109/artifacts/Night-Ferry.html) · [Download the offline instrument](artifacts/Night-Ferry.html) · [Hear 16 seconds](artifacts/night-ferry.mp3)
+**Night Ferry** · [Play in a browser](https://nevynit.github.io/miniMIDI-v2/patchbay/artifacts/Night-Ferry.html) · [Download the offline instrument](artifacts/Night-Ferry.html) · [Hear 16 seconds](artifacts/night-ferry.mp3)
 
 **Board downloads** · [Pico RP2040 UF2](artifacts/patchbay-pico-rp2040.uf2) · [Pico 2 RP2350 UF2](artifacts/patchbay-pico2-rp2350.uf2) · [Setup](#night-ferry-on-a-board)
 
@@ -10,7 +10,7 @@ Play along with **A S D F** and **J K L**. **Stop** pauses the score and lets th
 
 ## Patchbay workbench
 
-[Browser workbench](http://localhost:8109/) · [Offline HTML](http://localhost:8109/Patchbay.html) · [Scope](SCOPE.md) · [Measurements and limits](docs/MEASUREMENTS.md)
+[Browser workbench](https://nevynit.github.io/miniMIDI-v2/patchbay/) · [Offline HTML](https://nevynit.github.io/miniMIDI-v2/patchbay/Patchbay.html) · [Scope](SCOPE.md) · [Measurements and limits](docs/MEASUREMENTS.md)
 
 **Play C. Hear D, F♯ and A. Record just the C.** Select **Midnight Glass**, press **Play pattern**, then play the white keys with **A S D F**. Tap a lit pad to pull a cable. Select the name of a port to shape its sound. This larger workbench uses simulated ports.
 

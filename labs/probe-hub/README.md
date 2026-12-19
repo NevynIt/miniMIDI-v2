@@ -1,12 +1,14 @@
 # Pico Debug Hub
 
+[Try the browser simulator](https://nevynit.github.io/miniMIDI-v2/probe-hub/) · [Trace the bench wiring](https://nevynit.github.io/miniMIDI-v2/probe-hub/wiring.html)
+
 One USB cable to a Waveshare RP2040-Zero gives a Linux host one selectable CMSIS-DAP port, a control console and three independent UARTs. The original harness uses [Zero firmware](artifacts/zero/probe-hub-zero-hub.uf2) · [ELF](artifacts/zero/probe-hub-zero-hub.elf) · [checksum](artifacts/zero/probe-hub-zero-hub.uf2.sha256) · [Python CLI](host/probe).
 
 **Installed three-YD harness** · [Wire colors and positions](docs/bench-harness.pdf) · [Zero bench UF2](artifacts/zero/probe-hub-zero-bench.uf2) · [Checksum](artifacts/zero/probe-hub-zero-bench.uf2.sha256) · [ELF](artifacts/zero/probe-hub-zero-bench.elf)
 
 Use the **bench** profile for A on Zero GP26–29, B on GP0–3 and C on GP4–7. Keep earlier profiles idle on this wiring. B uses purple GP3 for SWCLK and blue GP2 for SWDIO. Follow the [changeover and UART role check](docs/operations.md#long-edge-wiring-and-yd-roles) before driving any slot.
 
-**Silent workbench** · [Live page](https://ai.dweomyr.it/minimidi/probe-hub/) · [Results and measurements](docs/quiet-bench-results.md) · [Local setup](experiments/README.md) · [Shared workbench UF2](artifacts/probe-hub-workbench.uf2) · [Checksum](artifacts/probe-hub-workbench.uf2.sha256) · [ELF](artifacts/probe-hub-workbench.elf)
+**Silent workbench** · [Live page · sign-in required](https://ai.dweomyr.it/minimidi/probe-hub/) · [Results and measurements](docs/quiet-bench-results.md) · [Local setup](experiments/README.md) · [Shared workbench UF2](artifacts/probe-hub-workbench.uf2) · [Checksum](artifacts/probe-hub-workbench.uf2.sha256) · [ELF](artifacts/probe-hub-workbench.elf)
 
 **Original UART fixture for all three YDs** · [Shared UF2](artifacts/probe-hub-yd.uf2) · [Checksum](artifacts/probe-hub-yd.uf2.sha256) · [ELF for SWD](artifacts/probe-hub-yd.elf) · [Identify, reboot or enter BOOTSEL over UART](docs/operations.md#yd-commands-over-uart)
 

@@ -16,7 +16,7 @@ UART 1   ─ native prompt ─ [private Lua] ─┘     ↑            ↑
 
 ## Play it
 
-Open `dist/index.html` in a modern browser. The distributed page includes WebAssembly, Lua 5.4.8, the C++ instrument, the DSP VM and the examples. It works offline. From source, run `make serve` and open [the studio](http://127.0.0.1:8108).
+[Open Lua studio](https://nevynit.github.io/miniMIDI-v2/lua-runtime/) or open `dist/index.html` locally. The distributed page includes WebAssembly, Lua 5.4.8, the C++ instrument, the DSP VM and the examples. It works offline. From source, run `make serve` and open [the studio](http://127.0.0.1:8108).
 
 For a guided eight-second performance, choose **Trace → Play Atlas**. It turns on audio, runs the three consoles and releases all three. The native pattern keeps playing. Edit the take or press **Panic** to stop the sound.
 

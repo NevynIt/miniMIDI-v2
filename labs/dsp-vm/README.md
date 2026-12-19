@@ -2,7 +2,7 @@
 
 ## Glass Tide · take over a six-voice FM performance
 
-**[Play in your browser](https://ai.dweomyr.it/minimidi/dsp-vm/tide.html)** · **[Download Pico · RP2040](artifacts/dsp-vm-tide-pico-rp2040.uf2)** · **[Download Pico 2 · RP2350](artifacts/dsp-vm-tide-pico2-rp2350.uf2)**
+**[Play in your browser](https://nevynit.github.io/miniMIDI-v2/dsp-vm/tide.html)** · **[Download Pico · RP2040](artifacts/dsp-vm-tide-pico-rp2040.uf2)** · **[Download Pico 2 · RP2350](artifacts/dsp-vm-tide-pico2-rp2350.uf2)**
 
 Choose **Play here**. Listen for a D major chord turning minor. Hold **A** to take over, then switch Major / Minor. Only the middle note moves.
 
@@ -12,7 +12,7 @@ For the board, hold **BOOTSEL** while connecting with a USB data cable. Copy the
 
 ## Explore Harmony
 
-**[Play Harmony](http://localhost:8101/studio.html?patch=harmony)** · [Sing a bass line](http://localhost:8101/studio.html?patch=vocal) · [MIDI assembly](http://localhost:8101/guide.html#midi) · [Tests and timings](docs/midi.md)
+**[Play Harmony](https://nevynit.github.io/miniMIDI-v2/dsp-vm/studio.html?patch=harmony)** · [Sing a bass line](https://nevynit.github.io/miniMIDI-v2/dsp-vm/studio.html?patch=vocal) · [MIDI assembly](https://nevynit.github.io/miniMIDI-v2/dsp-vm/guide.html#midi) · [Tests and timings](docs/midi.md)
 
 Hold **A** on your computer keyboard. C4 becomes D4, F♯4 and A4. Move **Minor** past 63 to change just the third. Click a note under the trace to find the instruction that played it.
 
@@ -30,21 +30,21 @@ Rebuild both images from this directory with `tools/boards.sh`. It uses CMake, N
 
 ## Explore the workbench
 
-[Studio](http://localhost:8101/studio.html) runs audio programs, MIDI processors and mixed instruments in the same C++ VM. [Seven performances](docs/midi.md#play-the-seven-programs) show named inputs and outputs, a second keyboard, voice assignment, modulation and effects. The [patch bench](http://localhost:8101/) edits one program with a separate one-block capture.
+[Studio](https://nevynit.github.io/miniMIDI-v2/dsp-vm/studio.html) runs audio programs, MIDI processors and mixed instruments in the same C++ VM. [Seven performances](docs/midi.md#play-the-seven-programs) show named inputs and outputs, a second keyboard, voice assignment, modulation and effects. The [patch bench](https://nevynit.github.io/miniMIDI-v2/dsp-vm/) edits one program with a separate one-block capture.
 
 | Studio | Try this |
 |---|---|
 | Trace MIDI | In Harmony, add an attack breakpoint on 62 and select Debug. Press A. Review trace enables Back. Return to live restores the stop. |
-| Play together | Open [Strum](http://localhost:8101/studio.html?patch=strum). Hold a chord on keys and tap hits on a second controller. Listen plays a recorded example. |
-| Listen | Open [Glass & Wire](http://localhost:8101/studio.html?patch=duet) and press Listen. Scrub the six-voice chords on channel 1 and four-voice melody on channel 2. |
+| Play together | Open [Strum](https://nevynit.github.io/miniMIDI-v2/dsp-vm/studio.html?patch=strum). Hold a chord on keys and tap hits on a second controller. Listen plays a recorded example. |
+| Listen | Open [Glass & Wire](https://nevynit.github.io/miniMIDI-v2/dsp-vm/studio.html?patch=duet) and press Listen. Scrub the six-voice chords on channel 1 and four-voice melody on channel 2. |
 | Play | Open Glass ensemble. Connect MIDI, or press Play chord. Use Voices to change the limit, channel, input port and allocation policy. |
 | Trace | Arm and play. Capture while listening, or Pause to stop the whole rack. Click an instruction, then Run to stop. Scrub or zoom a block to see the same registers and shared cells at every frame. |
 | Explain | Open Orbit × Beacon. Break on writes to B2[0]. Find the last writer, then step across the write. Change Beacon R12 with Edit & fork and listen to both runs. |
 | Wire | Combine packages in Library. In Streaming filter, choose a WAV or mic. In Twin pluck, CC71 controls 50 ms to 10 seconds. |
 
-[Write a first patch](http://localhost:8101/guide.html#assembly) · [Build a two-voice instrument](http://localhost:8101/guide.html#instruments) · [Studio guide](http://localhost:8101/guide.html#studio) · [Runtime and verification](docs/studio.md)
+[Write a first patch](https://nevynit.github.io/miniMIDI-v2/dsp-vm/guide.html#assembly) · [Build a two-voice instrument](https://nevynit.github.io/miniMIDI-v2/dsp-vm/guide.html#instruments) · [Studio guide](https://nevynit.github.io/miniMIDI-v2/dsp-vm/guide.html#studio) · [Runtime and verification](docs/studio.md)
 
-**[Hear Prism](http://localhost:8101/guide.html#native)** · [Play the rack](http://localhost:8101/studio.html?patch=prism) · [Duo bell](http://localhost:8101/?patch=duobell) · [RP2040 timings](docs/prism.md) · [USB handoff](pico/usb/README.md)
+**[Hear Prism](https://nevynit.github.io/miniMIDI-v2/dsp-vm/guide.html#native)** · [Play the rack](https://nevynit.github.io/miniMIDI-v2/dsp-vm/studio.html?patch=prism) · [Duo bell](https://nevynit.github.io/miniMIDI-v2/dsp-vm/?patch=duobell) · [RP2040 timings](docs/prism.md) · [USB handoff](pico/usb/README.md)
 
 [Pico experiment · Six FM voices on one DSP core](docs/fm-pico.md) · [Build the tests](tests/fm/README.md)
 
