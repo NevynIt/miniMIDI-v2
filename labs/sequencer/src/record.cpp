@@ -89,6 +89,7 @@ Result Sequencer::beats(Target x, int count, bool setTempo) {
       d.position = Time(t.lap) * period(p) + t.pos;
       d.historyStart = d.historyCount = 0;
       d.droppedBefore = -1;
+      d.skipped = 0;
     }
   }
   return {};
@@ -101,7 +102,7 @@ Result Sequencer::record(Midi m) {
       --d.historyCount;
       ++d.stats.historyWraps;
     }
-    d.history[(d.historyStart + d.historyCount++) % historySize] = {d.position, m};
+    d.history[(d.historyStart + d.historyCount++) % historySize] = {d.position - d.skipped, m};
   }
   if (d.rec < 0 || (!d.running && !d.freeTake)) return {};
   auto &t = d.track[d.rec];
@@ -135,8 +136,9 @@ Result Sequencer::record(Midi m) {
 Result Sequencer::capture(Target x, bool launchNew) {
   if (!valid(x)) return bad();
   if (d.rec >= 0) return {Status::Busy};
-  if (d.position < 2 * measure) return {Status::TooShort};
-  const auto end = (d.position / measure) * measure;
+  // The downbeat belongs to the score. History covers only time actually played.
+  const auto end = (d.position / measure) * measure - d.skipped;
+  if (end < 2 * measure) return {Status::TooShort};
   const auto begin = end - 2 * measure;
   if (d.droppedBefore >= begin) return {Status::HistoryLost};
   auto &t = d.track[x.track];
@@ -151,7 +153,7 @@ Result Sequencer::capture(Target x, bool launchNew) {
     if (t.mix.speed < 0) return dt / 2;
     return dt;
   };
-  if (layer) origin = mod(t.pos - relative(d.position - begin), len * unit);
+  if (layer) origin = mod(t.pos - relative(d.position - d.skipped - begin), len * unit);
   int needed = 0, passes = 0;
   Time lap = -1;
   auto visit = [&](auto add) {

@@ -616,6 +616,150 @@ void periods() {
   expect(15, 288000, 64, true);
 }
 
+void jumps() {
+  constexpr Tick nine = 8 * bar;
+  constexpr Frame start = 96000; // bar 2 at 120 BPM
+  fresh();
+  Pattern p;
+  p.length = 12 * bar;
+  CHECK(seq.pattern(A, p));
+  CHECK(seq.add(A, {0, 0, Midi::note(50)}));
+  CHECK(seq.add(A, {bar + beat, 0, Midi::note(50, 0)}));
+  CHECK(seq.add(A, {nine - 1, 0, Midi::cc(7, 1)}));
+  CHECK(seq.add(A, {nine, 0, Midi::cc(7, 2)}));
+  CHECK(seq.add(A, {nine + 1, 0, Midi::cc(7, 3)}));
+  CHECK(seq.request({Op::Cue, A, When::NextBar, 0, Midi::cc(1, 100), 101}));
+  CHECK(seq.request({Op::Cue, A, When::AtPosition, 0, Midi::cc(1, 101), 102, nine}));
+  CHECK(seq.request({Op::Cue, A, When::AtPosition, 0, Midi::cc(1, 102), 103, nine + beat}));
+  CHECK(seq.request({Op::Send, A, When::AtFrame, start + 7, Midi::cc(74, 77), 104}));
+  seq.play();
+  seq.advance(start);
+  CHECK(logbook.size() == 1 && seq.voices() == 1 && !seq.scheduled());
+  // SPP = 128 sixteenths. The old downbeat is still unserved at this frame.
+  CHECK(seq.input(Input::Clock, {242, 0, 1}));
+  CHECK(seq.transport().position == nine && seq.transport().frame == start);
+  CHECK(seq.transport().run == 1 && seq.transport().playing && seq.voices() == 1);
+  CHECK(logbook.size() == 1 && !seq.scheduled() && seq.pending() == 3);
+  CHECK(notices.back().result.status == Status::Cancelled && notices.back().result.id == 101);
+  seq.advance(0);
+  CHECK(logbook.size() == 1);
+  seq.advance(1);
+  CHECK(logbook.size() == 3 && logbook[1].id == 102 && logbook[1].port == Port::Cue);
+  CHECK(logbook[2].midi.b == 2 && logbook[2].frame == start && logbook[2].position == nine);
+  seq.advance(24000);
+  CHECK(logbook.size() == 6 && logbook[3].midi.b == 3 && logbook[3].frame == start + 1);
+  CHECK(logbook[4].id == 104 && logbook[4].frame == start + 7);
+  CHECK(logbook[5].id == 103 && logbook[5].frame == start + 24000);
+  CHECK(!seq.pending() && seq.voices() == 1 && !seq.scheduled());
+  // One-shot requests stay consumed. Only the final unserviced landing can sound.
+  for (int i = 0; i < 3; ++i) {
+    CHECK(seq.seek(nine - 1) && seq.seek(nine) && seq.seek(nine));
+    seq.advance(1);
+    CHECK(logbook.size() == size_t(7 + i) && logbook.back().midi.b == 2);
+  }
+  CHECK(seq.seek(nine + 2));
+  seq.advance(24001);
+  CHECK(logbook.size() == 9 && seq.voices() == 1);
+  seq.stop();
+  CHECK(!seq.scheduled() && seq.voices() == 1); // Stop cannot rediscover the skipped release
+  seq.panic();
+  CHECK(!seq.voices() && !seq.scheduled());
+  expect(9, seq.transport().frame, 50, false);
+
+  // Previously committed gate + echoes keep their elapsed time across either direction.
+  fresh();
+  Mix m;
+  m.echoes = 2;
+  CHECK(seq.mix(0, m) && seq.input(Input::Echo, Midi::note(61)));
+  seq.play();
+  seq.advance(3000);
+  CHECK(seq.seek(nine) && seq.scheduled() == 5);
+  seq.advance(10000);
+  CHECK(seq.seek(beat) && seq.scheduled() == 3);
+  seq.advance(24000);
+  CHECK(logbook.size() == 6 && !seq.voices() && !seq.scheduled());
+  for (int i = 0; i < 3; ++i) {
+    expect(2 * i, i * 12000, 61, true);
+    expect(2 * i + 1, i * 12000 + 6000, 61, false);
+  }
+
+  // Do not wrap a one-shot or sample a curve just because we landed between its points.
+  fresh();
+  p = {};
+  p.loop = false;
+  CHECK(seq.pattern(A, p) && seq.add(A, note(70)));
+  p.loop = true;
+  p.curve.enabled = true;
+  p.curve.linear = false;
+  p.curve.values[1] = 87;
+  CHECK(seq.pattern({1, 0}, p));
+  CHECK(seq.seek(nine));
+  seq.play();
+  seq.advance(1);
+  CHECK(logbook.size() == 1 && logbook[0].port == Port::Control);
+  CHECK(seq.seek(nine + step / 2));
+  seq.advance(3000);
+  CHECK(logbook.size() == 1);
+  seq.advance(1);
+  CHECK(logbook.size() == 2 && logbook.back().midi.b == 87);
+}
+
+void liveJump() {
+  // The receiving instrument already accepted a note. Its own output latency
+  // can put the audible attack on the far side of the jump.
+  fresh();
+  constexpr Frame latency = 48;
+  CHECK(seq.add(A, note(72, bar - 120)));
+  seq.play();
+  seq.advance(96000);
+  CHECK(logbook.size() == 1 && logbook.front().frame == 95999);
+  const Output accepted = logbook.front();
+  CHECK(seq.seek(8 * bar));
+  seq.advance(latency);
+  CHECK(accepted.frame + latency == seq.transport().frame - 1);
+  CHECK(logbook.size() == 1 && seq.voices() == 1);
+  seq.advance(6000);
+  expect(1, 101999, 72, false);
+
+  // Preserve a running overdub, its group, and the two actually played bars of history.
+  fresh();
+  seq.play();
+  CHECK(seq.overdub(0));
+  CHECK(seq.input(Input::Record, Midi::note(55)));
+  seq.advance(96000);
+  CHECK(seq.seek(8 * bar));
+  CHECK(seq.transport().recorder == 0);
+  seq.advance(12000);
+  CHECK(seq.input(Input::Record, Midi::note(55, 0)));
+  seq.endTake();
+  CHECK(seq.capture(B, false).status == Status::TooShort);
+  seq.advance(84000);
+  CHECK(seq.capture(B, false) && seq.rows() == 4);
+  Row row;
+  CHECK(seq.row(2, row) && row.event.at == 0 && row.event.midi.on());
+  CHECK(seq.row(3, row) && row.event.at == bar + step * 2 && row.event.midi.off());
+  CHECK(seq.undo(A) && seq.rows() == 2);
+
+  // A free track and a live key keep their own time, even while the transport is paused.
+  fresh();
+  Pattern p;
+  p.freeFrames = 48000;
+  CHECK(seq.pattern(A, p) && seq.add(A, note(69, beat)));
+  seq.play();
+  seq.advance(4000);
+  auto before = seq.head(0);
+  seq.pause();
+  CHECK(seq.input(Input::Arp, Midi::note(66), 1));
+  CHECK(seq.seek(8 * bar + 1));
+  CHECK(seq.head(0).position == before.position && seq.transport().paused);
+  seq.advance(100);
+  expect(0, 4000, 66, true);
+  CHECK(seq.input(Input::Arp, Midi::note(66, 0), 1));
+  seq.play();
+  seq.advance(8001);
+  expect(2, 12100, 69, true);
+}
+
 void clockAndPositions() {
   fresh();
   seq.play();
@@ -656,6 +800,8 @@ void clockAndPositions() {
   expect(2, 12000, 127, true);
 }
 int main() {
+  jumps();
+  liveJump();
   clockAndPositions();
   expression();
   handoff();

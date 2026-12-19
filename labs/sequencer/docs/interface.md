@@ -65,6 +65,10 @@ Requests due now run before new pattern attacks. Incoming messages keep caller o
 
 Stop rewinds the local transport, ends recording, cancels pending requests and stops fresh steps. Triggered pairs and echoes finish. An interrupted literal note can carry a recorded release. An absent release stays absent. Panic clears the queues and explicitly releases voices and pedals. The engine does not assign ownership of conflicting notes at a shared external instrument. MIDI Stop keeps position for Continue. MIDI Start rewinds. Song Position Pointer uses sixteenths.
 
+**[Jump](../fixtures/r03/README.md)** with `seek(8 * mini::bar)` for the start of bar 9. MIDI Song Position Pointer `F2 00 01` takes the same path. The next playing window includes the landing tick. A jump leaves the frame clock, run, live controls, sounding notes and committed obligations intact. There is no catch-up. A skipped literal key-up stays skipped, including on a later Stop. A real release at the destination still plays.
+
+Skipped musical requests report `Cancelled`. Requests on or beyond the landing keep their resolved positions. Absolute frame requests keep their deadlines. Stored rows play on each visit. A consumed one-shot request never re-arms. A paused player stays paused. Free loops retain phase. A finished non-looping part stays off until launched. Overdub continues on the same active slot. Changing slot or leaving the part ends its take. An open free first take continues to reject seek. Capture counts played time across jumps and aligns its end to the destination grid.
+
 After six clock intervals, follow the measured tempo with a bounded slew. After 150 ms without pulses, freewheel. Stable returning pulses adjust tempo without moving beat one or starting a stopped rig. **This is one** advances the shared bar boundary now. Tracks continue unless explicitly launched. The clock-loss experiment covers one interruption, in line with [the interview](../INTERVIEW.md).
 
 ## Capacity and evidence

@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jump to nine · miniMIDI</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#122f30;--muted:#4b6463;--green:#c4f887;--paper:#f6f5ee;--red:#ff956c}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.45 system-ui,sans-serif}
+main{width:min(1050px,94%);margin:0 auto 2rem}
+header,.row,.controls{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{height:74px;border-bottom:1px solid #c7d1ca}
+a{display:inline-flex;align-items:center;gap:9px;color:inherit;text-decoration:none;font-size:21px;font-weight:800;letter-spacing:-.06em}
+small,.mono{font:600 12px/1.45 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em}
+h1{font-size:clamp(38px,6.6vw,80px);letter-spacing:-.075em;line-height:1;margin:0}
+.intro{margin:clamp(25px,4vw,48px) 0}
+p{margin:0;color:var(--muted)}
+.intro p{max-width:415px;font-size:17px}
+.panel{padding:clamp(14px,3vw,32px);border-radius:24px;background:var(--ink);color:white;box-shadow:0 12px 26px #122f3014}
+h2{font-size:21px;letter-spacing:-.03em;margin:0}
+#clock{font-size:25px;color:var(--green);font-variant-numeric:tabular-nums}
+.controls{margin:24px 0 30px;flex-wrap:wrap;gap:9px}
+button{color:inherit;font:inherit;font-weight:680;cursor:pointer;min-height:48px;border:0;border-radius:12px;background:#305152;padding:0 17px}
+button:hover:enabled{filter:brightness(1.1)}
+button:focus-visible,a:focus-visible{outline:3px solid #ffab46;outline-offset:3px}
+.controls button{flex:1}
+button:disabled{opacity:.55;cursor:default}
+#exact,#resume{background:var(--green);color:var(--ink)}
+#panic{background:var(--red);color:var(--ink);flex:.62}
+#bars{margin:11px 0 22px;display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+#bars button{border:1px solid #567171;background:#203e40;padding:12px 0;border-radius:9px;display:grid;justify-items:center;gap:4px;
+ position:relative;overflow:hidden;font:700 22px ui-monospace,monospace}
+#bars button span{font:600 12px/1.45 system-ui,sans-serif;color:#c5d8cf}
+#bars button::after{content:'';position:absolute;bottom:0;left:0;height:4px;background:#fff;width:var(--progress,0%)}
+#bars button[aria-current]{background:var(--green);color:var(--ink);border-color:transparent}
+#bars button[aria-current] span{color:var(--ink)}
+#bars button[aria-current]::after{background:#359672}
+#bars button.skip{border-style:dashed;background:#122f30;color:#91aaa4}
+#bars button.skip::after{display:none}
+#bars button.skip span{color:#91aaa4}
+#bars button:nth-child(9){border-color:var(--green)}
+.layout{display:grid;gap:12px;grid-template-columns:repeat(4,1fr);border-top:1px solid #446463;padding-top:22px}
+.layout label,.panel small{color:#b6cbc5}
+output{display:block;font-size:clamp(18px,2.4vw,27px);font-weight:680;letter-spacing:-.025em}
+#held.on{color:var(--red)}
+.foot{align-items:flex-start;margin:22px 4px;gap:30px}
+.foot p{flex:1;font-size:15px}
+b{color:var(--ink);white-space:nowrap}
+@media(max-width:850px){.intro{align-items:flex-start;flex-direction:column}.intro p{max-width:none}
+#bars{grid-template-columns:repeat(5,1fr)}.controls button,#panic{flex:1 0 42%;padding:0 4px}
+.layout{grid-template-columns:repeat(2,1fr)}.foot{flex-direction:column;gap:8px}}
+@media(max-width:480px){header{height:54px}.intro{margin:22px 0}#clock{font-size:18px}h2{font-size:17px}
+.intro p,.controls button,.foot p{font-size:14px}.controls{margin:14px 0 22px}#bars button{font-size:18px;padding:8px 0}
+#bars button span{font-size:11px}.layout label{font-size:13px}small,.mono{font-size:10px}.panel{border-radius:16px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <a href="/minimidi" aria-label="miniMIDI Labs index"><svg aria-hidden="true" viewBox="0 0 42 32" width="36" fill="currentColor"><rect x="2" y="12" width="6" height="18" rx="3"/><rect x="12" y="3" width="6" height="21" rx="3"/><rect x="22" y="9" width="6" height="21" rx="3"/><rect x="32" y="2" width="6" height="16" rx="3"/></svg>miniMIDI</a>
+ <small>Sequencer / R03</small>
+</header>
+<div class="row intro">
+ <h1>Jump to nine</h1>
+ <p>Skip the release at bar 3 and the low D stays in the chord. Try both takes, then play the bars yourself.</p>
+</div>
+<section class="panel" aria-label="Jump performance">
+ <div class="row"><h2 id="status" role="status">Loading score…</h2><span class="mono" id="clock">01.1.01</span></div>
+ <div class="controls">
+  <button id="straight" disabled>▶ Straight</button><button id="exact" disabled>▶ 2 → 9</button>
+  <button id="between" disabled>▶ 2 → 9 + ¹⁄₁₆</button>
+  <button id="panic" disabled>Panic</button><button id="resume" hidden>Resume</button>
+ </div>
+ <div class="row"><small>Tap a bar to jump</small><small>120 BPM · 4/4</small></div>
+ <div id="bars"></div>
+ <div class="layout">
+  <div><label for="program">Program</label><output id="program">—</output></div>
+  <div><label for="level">Expression · CC11</label><output id="level">—</output></div>
+  <div><label for="route">Route</label><output id="route">—</output></div>
+  <div><label for="held">Low D · D3</label><output id="held">—</output></div>
+ </div>
+</section>
+<div class="row foot">
+ <p><b>Straight</b> releases D, switches to a pluck, fades and moves right. <b>2 → 9</b> keeps the pad on the left. The late jump misses the first A.</p>
+ <p><b>▶</b> starts a fresh take. The player pauses after bar 10. Tap <b>3</b> for the real release or <b>Panic</b> to silence the monitor until Resume.</p>
+</div>
+<small>Offline · C++ / WASM · simulated stereo destinations</small>
+</main>
+<script src="../build/engine.js"></script>
+<script src="../web/audio.js"></script>
+<script src="jump.js"></script>
+<script>
+'use strict';
+// Test destination only. No score lookup or state changes when seek is called.
+class Stage extends Jump.Receiver {
+  constructor(ctx) {
+    super();
+    this.monitor = new Monitor(ctx);
+    this.monitor.master.gain.value = 0.53;
+    this.pan = ctx.createStereoPanner();
+    this.pan.pan.value = -0.75;
+    this.gate = ctx.createGain();
+    this.monitor.meter.disconnect();
+    this.monitor.meter.connect(this.pan).connect(this.gate).connect(ctx.destination);
+    this.sounding = new Map();
+  }
+  send(row, time) {
+    const [, , tr, , , key] = row;
+    const event = this.accept(row);
+    if (event === 'route') this.pan.pan.setValueAtTime(this.route ? 0.75 : -0.75, time);
+    if (event === 'fade')
+      for (const voice of [5, 6]) this.monitor.send([...row.slice(0, 2), voice, ...row.slice(3)], time);
+    if (event !== 'on' && event !== 'off') return;
+    const note = row.slice();
+    if (tr === 6) {
+      // A release goes to the voice that the attack started, even after a program change.
+      const voices = this.sounding.get(key) || [];
+      if (event === 'on') voices.push(this.program ? 5 : 6);
+      note[2] = event === 'on' ? voices.at(-1) : voices.shift();
+      this.sounding.set(key, voices);
+    }
+    this.monitor.send(note, time);
+  }
+  silence(time) {
+    this.gate.gain.setTargetAtTime(0, time, 0.002);
+  }
+}
+
+const $ = id => document.getElementById(id);
+const labels = ['Pad', 'Echo', 'D off', 'Pluck', 'Fade', 'Fade', 'Right', 'Lift', 'A4', 'End'];
+const bars = labels.map((text, i) => {
+  const b = document.createElement('button');
+  b.innerHTML = (i + 1) + '<span>' + text + '</span>';
+  b.disabled = true;
+  b.onclick = () => {
+    cut = null;
+    skipped = false;
+    send('seek ' + 16 * i);
+    if (!state.time[3]) {
+      origin = ctx.currentTime + 0.02 - state.time[0] / 48000;
+      send('play');
+    }
+    service();
+  };
+  $('bars').append(b);
+  return b;
+});
+let engine, state, ctx, stage, origin, cut, skipped, panic = false;
+function send(command) {
+  state = Jump.call(engine, command);
+  for (const row of state.out) stage.send(row, origin + row[0] / 48000);
+}
+function display() {
+  const pos = state.time[1] / (16 * Jump.step);
+  const sixteenth = Math.floor(pos * 16);
+  const pad = x => String(x).padStart(2, '0');
+  $('clock').textContent = `${pad(Math.floor(pos) + 1)}.${1 + (sixteenth >> 2) % 4}.${pad(1 + sixteenth % 4)}`;
+  $('status').textContent = panic ? 'Panic · silent' :
+    !state.time[3] ? (stage.held ? 'Paused · D still ringing' : 'Ready to play') :
+    cut ? 'Jump armed' : 'Playing';
+  bars.forEach((b, i) => {
+    if (i === Math.floor(pos)) b.setAttribute('aria-current', 'step');
+    else b.removeAttribute('aria-current');
+    b.classList.toggle('skip', skipped && i > 0 && i < 8);
+    b.style.setProperty('--progress', Math.max(0, Math.min(1, pos - i)) * 100 + '%');
+  });
+  $('program').textContent = stage.program ? '1 · Pluck' : '0 · Pad';
+  $('level').textContent = stage.expression + ' / 127';
+  $('route').textContent = stage.route ? 'B · Right' : 'A · Left';
+  $('held').textContent = stage.held ? 'Held' : 'Off';
+  $('held').classList.toggle('on', !!stage.held);
+}
+function service() {
+  if (panic || !state?.time[3]) return;
+  const until = Math.round((ctx.currentTime + 0.055 - origin) * 48000);
+  while (state.time[0] < until) {
+    const [frame, position] = state.time;
+    const left = Math.round((160 * Jump.step - position) / 120);
+    const n = Math.min(until - frame, left, cut ? Jump.bar - frame : Infinity);
+    if (n > 0) send('advance ' + n);
+    if (cut && state.time[0] === Jump.bar) {
+      send(cut);
+      skipped = true;
+      cut = null;
+    }
+    if (n === left) {
+      send('pause');
+      break;
+    }
+  }
+  display();
+}
+function controls() {
+  for (const id of ['straight', 'exact', 'between']) $(id).disabled = panic;
+  for (const b of bars) b.disabled = panic || !stage;
+  $('panic').disabled = !stage;
+  $('panic').hidden = panic;
+  $('resume').hidden = !panic;
+}
+function start(name) {
+  ctx ??= new AudioContext();
+  ctx.resume();
+  if (stage) {
+    stage.silence(ctx.currentTime);
+    stage.monitor.kill();
+  }
+  stage = new Stage(ctx);
+  origin = ctx.currentTime + 0.02;
+  skipped = false;
+  cut = name === 'straight' ? null : Jump.paths[name][1];
+  for (const cmd of Jump.score) send(cmd);
+  send('play');
+  controls();
+  service();
+}
+for (const name of ['straight', 'exact', 'between']) $(name).onclick = () => start(name);
+$('panic').onclick = () => {
+  panic = true;
+  skipped = false;
+  cut = null;
+  stage.silence(ctx.currentTime);
+  send('panic');
+  stage.monitor.kill();
+  controls();
+  display();
+};
+$('resume').onclick = () => {
+  // A clean monitor discards old reverb. Keep applied settings without replaying the score.
+  const old = stage;
+  stage = new Stage(ctx);
+  stage.program = old.program;
+  stage.expression = old.expression;
+  stage.route = old.route;
+  stage.pan.pan.value = old.pan.pan.value;
+  for (const tr of [5, 6]) stage.monitor.strips[tr].level.gain.value = stage.expression / 127;
+  panic = false;
+  controls();
+  display();
+};
+createSequencer().then(core => {
+  engine = core;
+  $('status').textContent = 'Choose a take';
+  controls();
+  setInterval(service, 20);
+});
+</script>
+</body>
+</html>

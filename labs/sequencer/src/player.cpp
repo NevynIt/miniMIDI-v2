@@ -87,7 +87,7 @@ void Sequencer::releaseRaw(int tr, Id pass, Id group) {
   for (int i = 0; i < d.voiceCount; i++) {
     auto &a = d.voices[i];
     const auto &v = a.voice;
-    if (v.track != tr || v.port != Port::Playback || !a.literal) continue;
+    if (v.track != tr || v.port != Port::Playback || !a.carryRelease) continue;
     Time soon = len;
     Midi release{};
     int passIndex = 0;
@@ -108,7 +108,7 @@ void Sequencer::releaseRaw(int tr, Id pass, Id group) {
     if (pass && (!passIndex || d.passes[passIndex - 1].id != pass)) continue;
     if (group && (!passIndex || d.passes[passIndex - 1].group != group)) continue;
     if (release.status) {
-      a.literal = false;
+      a.carryRelease = false;
       auto speed = motion(d, tr).rounded();
       if (d.queueCount < queueSize)
         push({d.clock + soon / speed * d.rate + (soon % speed) * d.rate / speed, release, v.id,

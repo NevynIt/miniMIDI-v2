@@ -44,9 +44,18 @@ neighbours: $(LUA_DIR)/liblua.a
 parity: build/replay build/engine.js
 	node tests/parity.cjs
 PY_BROWSER ?= $(if $(wildcard /opt/browser-venv/bin/python),/opt/browser-venv/bin/python,python3)
+.PHONY: jump jump-trace jump-listen
+jump-trace: build/replay build/engine.js
+	node tests/jump.cjs
+jump: test jump-trace
+	$(PY_BROWSER) tests/jump.py
+jump-listen: jump
+	ffmpeg -loglevel error -y -i build/r03/straight.wav -i build/r03/exact.wav \
+	  -filter_complex "[0:a]atrim=start=14,asetpts=PTS-STARTPTS[a];[a][1:a]concat=n=2:v=0:a=1,volume=4dB" \
+	  -codec:a libmp3lame -b:a 160k build/r03/two-landings.mp3
 browser: web
 	$(PY_BROWSER) tests/browser.py
-check: test parity browser night-train score-page
+check: test parity jump browser night-train score-page
 	python3 tools/check_uf2.py
 build/bench: $(CORE) tests/bench.cpp examples/grooves.cpp examples/grooves.hpp $(HEADERS) | build
 	$(CXX) $(CXXFLAGS) -Iexamples $(filter %.cpp,$^) -o $@

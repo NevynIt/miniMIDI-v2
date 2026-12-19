@@ -197,6 +197,8 @@ public:
   void pause();
   void advanceStep();
   void stop();
+  // Jump the score. The next playing window includes the landing tick. No chase.
+  // Absolute frame requests, sounding notes and committed releases/echoes survive.
   Result seek(Tick position);
   void markOne();
   void panic();
