@@ -1,8 +1,10 @@
 # Audio buffering, physical TDM and inter-board messaging
 
-**[RP2350 target and planned 8 MiB PSRAM](../orchestration/rounds/TARGET.md)** · Keep time-critical blocks internal. Compare 8 MiB PSRAM rings with indexed SD reads and long tape loops. Protect the original sound libraries and use only separate scratch files for recording.
+**[RP2040 and RP2350 are both application targets](docs/adr/0001-support-both-picos.md)** · Keep time-critical blocks in internal SRAM. Compare internal memory on both targets, the planned 8 MiB PSRAM on RP2350 and local SD where fitted. Explore indexed sample reads and long tape loops. Protect the original sound libraries and use only separate scratch files for recording.
 
 **Goal:** complete the multitrack buffering and synchronization experiment and make its operation visible in simulation and across physical boards. Follow [shared guidance](../AGENTS.md).
+
+[Architecture interview](INTERVIEW.md) · [Glossary](GLOSSARY.md)
 
 ## Original work
 
