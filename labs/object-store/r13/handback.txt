@@ -1,0 +1,26 @@
+probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+2026-12-19T23:18:49Z Exclusive, operator stopped, registry matches
+OK STATUS slot=0 active=0 epoch=1623 queued=0 pending=0
+OK INFO serial=E6625887D3712437 board=waveshare_rp2040_zero profile=bench proto=1 run=0
+OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+OK PINS slot=1 swclk=26 swdio=27 tx=28 rx=29 run=255 run_enabled=0 uart=pio
+OK PINS slot=2 swclk=3 swdio=2 tx=0 rx=1 run=255 run_enabled=0 uart=uart0
+OK PINS slot=3 swclk=6 swdio=7 tx=4 rx=5 run=255 run_enabled=0 uart=uart1
+probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+slot=1 role=A id=0 uid=5044187888936B1C
+heartbeat 20738577 20948185
+verified 1 49152 bytes, GP18-20 and PIO idle
+probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+slot=2 role=B id=2 uid=50447350C057631C
+heartbeat 2298867830 2298981811
+verified 2 49152 bytes, GP18-20 and PIO idle
+probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+slot=3 role=C id=1 uid=5044187858B16B0C
+heartbeat 994194318 994213920
+verified 3 49152 bytes, GP18-20 and PIO idle
+{'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}}
+OK STATUS slot=0 active=0 epoch=1629 queued=0 pending=0
+OK DIAG commands=34009 rejects=0 packets=1444097 stale=0 forced=0 faults=0 events=91947 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
+OK DIAG slot=1 enabled=0 baud=115200 rx=4580811 tx=2510806 overflow=1 errors=2
+OK DIAG slot=2 enabled=0 baud=115207 rx=3791103 tx=646683 overflow=0 errors=7
+OK DIAG slot=3 enabled=0 baud=115207 rx=1015250 tx=1107441 overflow=0 errors=5
