@@ -2,7 +2,9 @@
 
 [The public gallery](https://nevynit.github.io/miniMIDI-v2/) serves the root of the [gh-pages branch](https://github.com/NevynIt/miniMIDI-v2/tree/gh-pages). GitHub Pages deploys each push there. The sources and screenshots live on `main`. Refresh the gallery when a sync changes the browser builds, published artifacts or these pages.
 
-Share [Italiano](https://nevynit.github.io/miniMIDI-v2/?lang=it) or [English](https://nevynit.github.io/miniMIDI-v2/?lang=en) directly. The gallery remembers the selection in this browser. On a first visit it follows the browser language, with English as the fallback. Italian instructions use the English control names found in the instruments.
+Share [Studio in Italian](https://nevynit.github.io/miniMIDI-v2/studio/?lang=it) or [Studio in English](https://nevynit.github.io/miniMIDI-v2/studio/?lang=en). The [gallery](https://nevynit.github.io/miniMIDI-v2/?lang=it) and Studio share the language preference in this browser. On a first visit they follow the browser language, with English as the fallback. Use the selector next to the Studio logo to change languages during playback.
+
+The Pages build embeds `studio-it.json` and `studio-language.js` in the published Studio HTML. Keep the catalog keys aligned with the English labels from the USB lab. Use the script for changing values such as bar numbers. Assembly, Lua source, terminal output, project data and the Pico drive image stay in their original form. The other instruments still use English controls.
 
 The top-left miniMIDI link returns to this gallery. `navigation.py` adapts the headers in the published files. The authenticated labs have their own [index links](../../labs/AGENTS.md#return-to-the-labs-index).
 
@@ -27,7 +29,7 @@ git -C "$site" add -A
 git -C "$site" diff --cached --stat
 ```
 
-Preview the generated files with `python3 -m http.server 8080 --bind 127.0.0.1 --directory "$site"`. Open [the local gallery](http://127.0.0.1:8080/). Run `python3 docs/showcase/check.py http://127.0.0.1:8080/` with Playwright and Chromium to test both languages and the logo links. Stop the preview with Ctrl+C.
+Preview the generated files with `python3 -m http.server 8080 --bind 127.0.0.1 --directory "$site"`. Open [the local gallery](http://127.0.0.1:8080/). Run `python3 docs/showcase/check.py http://127.0.0.1:8080/` with Playwright and Chromium to test both languages, the logo links and switching Studio during simulated playback. Stop the preview with Ctrl+C.
 
 - Start **Simulate Pico**, **Play here**, **Start show** and **Start audio**. Check sound and controls in a desktop browser.
 - Open the workbenches. In Lua choose **Trace → Play Atlas**. In the probe simulator select a target and start debug. Check the browser console for missing files.

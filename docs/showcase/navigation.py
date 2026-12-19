@@ -1,8 +1,46 @@
 """Link existing demo wordmarks to the gallery in the Pages build only."""
 
 from pathlib import Path
+import json
 import re
 import sys
+
+
+def studio_languages(html):
+    """Keep the bilingual desk self-contained, including offline simulation."""
+    src = Path(__file__).parent
+    translations = json.loads((src / "studio-it.json").read_text())
+    script = (src / "studio-language.js").read_text().replace(
+        "/* ITALIAN_CATALOG */ {}", json.dumps(translations, ensure_ascii=False)
+    )
+    picker = """
+        <select id="studio-language" aria-label="Language">
+          <option value="en" lang="en">English</option>
+          <option value="it" lang="it">Italiano</option>
+        </select>"""
+    style = """<style>
+      #deck #studio-language { padding:8px 10px; font-size:14px; background:#fff; }
+      #deck .top > .row { margin-left:auto; }
+      #deck .top { justify-content:flex-start; gap:12px; }
+      html[lang=it] #home .set .subtitle { font-size:clamp(11px,1vw,13px); }
+      @media(max-width:900px) {
+        #deck .brand { width:auto; }
+        #deck .top > .row { margin-left:0; width:100%; }
+        #deck #studio-language { margin-left:auto; }
+      }
+      @media(max-width:420px) {
+        #deck .brand { font-size:18px; }
+        #deck .top { gap:8px; }
+        #deck #studio-language { padding:7px; }
+      }
+    </style>
+    """
+    brand = html.index("</a>", html.index('<a class="brand"')) + len("</a>")
+    html = html[:brand] + picker + html[brand:]
+    html = html.replace("</head>", style + "</head>", 1)
+    # Keep confirm() synchronous and local to the desk's own prompts.
+    html = html.replace("!confirm(", "!window.studioConfirm(")
+    return html.replace("</body>", f"<script>{script}</script>\n</body>")
 
 
 def link_home(page, html):
@@ -17,9 +55,10 @@ def link_home(page, html):
     if name == "studio/index.html":
         # Perform still routes internally to #home. Use the hosted APC simulator
         # so its relative home link resolves, unlike an embedded blob URL.
-        return html.replace('class="brand" href="#home"', f'class="brand" {link}').replace(
+        html = html.replace('class="brand" href="#home"', f'class="brand" {link}').replace(
             'href="APC.HTM"', 'href="apc.html"'
         )
+        return studio_languages(html)
 
     # Preserve the flex layout and the original SVG inside each link.
     start, header, rest = html.partition("<header")

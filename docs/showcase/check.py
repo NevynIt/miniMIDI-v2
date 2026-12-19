@@ -6,6 +6,61 @@ from urllib.parse import urljoin
 from playwright.sync_api import sync_playwright
 
 
+def check_studio(browser, base):
+    """Switch languages during a performance with unsaved drafts in both editors."""
+    page = browser.new_page(locale="en-US")
+    page.set_default_timeout(10000)
+    errors, prompts = [], []
+    page.on("pageerror", lambda exc: errors.append(str(exc)[:180]))
+
+    def dismiss(dialog):
+        prompts.append(dialog.message)
+        dialog.dismiss()
+
+    page.on("dialog", dismiss)
+    page.goto(urljoin(base, "studio/?lang=it"))
+    picker = page.locator("#studio-language")
+    assert picker.input_value() == "it"
+    page.get_by_role("button", name="▶ Simula Pico").click()
+    page.wait_for_function("Ensemble.status?.sim && Ensemble.status.blocks > 100 && signal.value > 0")
+    assert "Battuta" in page.inner_text("#songState")
+    assert page.inner_text("#set1 .subtitle") == "Accordi a sei voci"
+    page.click("#storeBoot")
+    assert prompts and "progetto di avvio" in prompts[-1]
+    page.click("nav a[href='#synth']")
+    assert page.inner_text("#svBuild") == "Compila"
+    assembly = page.input_value("#svCode") + "\n; Playing · Record"
+    page.fill("#svCode", assembly)
+    page.click("nav a[href='#sequencer']")
+    assert page.inner_text("#sq-mode") == "Modifica colpo"
+    page.click("nav a[href='#patchbay']")
+    assert page.inner_text("[data-pb=tour]") == "Suona Night Ferry"
+    page.click("nav a[href='#lua']")
+    assert page.inner_text("[data-t=run]") == "▶ Esegui in autonomia"
+    lua = 'print("Play · Stop")'
+    page.fill("[data-t=code]", lua)
+    blocks = page.evaluate("Ensemble.status.blocks")
+    picker.select_option("en")
+    assert page.url.endswith("?lang=en#lua")
+    assert page.inner_text("#simulate") == "End simulation"
+    assert page.inner_text("[data-t=run]") == "▶ Run detached"
+    page.wait_for_function("n => Ensemble.status?.blocks > n && Ensemble.status.show[4]", arg=blocks)
+    picker.select_option("it")
+    assert page.input_value("#svCode") == assembly
+    assert page.input_value("[data-t=code]") == lua
+    assert page.input_value("[data-t=pick]") == "Read transport"
+    page.click("nav a[href='#home']")
+    page.click("#simulate")
+    page.wait_for_function("!Ensemble.status")
+    page.locator("#deck .brand").click()
+    assert page.locator("html").get_attribute("lang") == "it"
+    page.locator(".launch").click()
+    assert picker.input_value() == "it"
+    assert not errors, errors
+    page.close()
+    print("Studio playback, prompts, draft preservation and language preference passed")
+
+
 def check(browser, base):
     errors = []
     page = browser.new_page(locale="it-IT")
@@ -56,4 +111,5 @@ if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         check(browser, sys.argv[1])
+        check_studio(browser, sys.argv[1])
         browser.close()
