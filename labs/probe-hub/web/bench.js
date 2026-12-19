@@ -25,7 +25,8 @@ const facts=[
   ['Observed','C’s native USB host','Two Realtek hub controllers lead to the APC, miniMIDI Studio on a second Zero and a TX USB Audio card. The APC pads use MIDI cable 1. The visual fixture opens only the pad output. We also observed a shared USB buffer fault during hub startup.'],
   ['Observed','APC pad lights','All 40 pad commands were acknowledged and changed the visible colour. The camera distinguished 30 individual positions. Glare and timing made 10 ambiguous. Pad 0 is at lower right and 39 at upper left. No key or knob input test yet.'],
   ['Passed','Silent USB duplex','On the unplugged audio adapter only, C sent 192 bytes of digital silence and discarded 96 input bytes per millisecond. A five-second simultaneous run completed all 5,000 transfers each way. No analog quality test.'],
-  ['Watch','Warm startup and debugging','C replied on six warm starts. After 3.6 s, four showed the APC and all six showed the other devices. The light test can use B alone. OpenOCD also crashed on exit with A’s experimental USB device active. Disconnecting that device in firmware restored SWD operations.'],
+  ['Recovered','USB discovery on C','The APC appeared in four of six early warm starts. C now retries discovery twice on the affected port. All 30 warm starts on the installed image showed all five entries at the first check, about 3.65 s after reboot. Two starts used recovery. The light test can use B alone if the APC stays unavailable.'],
+  ['Watch','Debugging A’s USB experiment','OpenOCD crashed on exit with A’s experimental USB device active. Disconnecting that device in firmware restored SWD operations. The installed workbench leaves A’s USB device off.'],
   ['Excluded','Speaker outputs','The interface has no audio controls. The local amplifier paths on A and C stay idle. A’s microphone shares its clocks with the amplifier.']
 ];
 function pcb(color){

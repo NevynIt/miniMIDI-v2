@@ -82,9 +82,34 @@ The installed RP2040-Zero programmed and verified **all three YDs**. A and C bot
 
    **USB audio timing.** An early 5 s run missed seven input transfers. Its missing-frame arithmetic also counted a duplicate as a 2,047-frame gap. Separating duplicates revealed 20 repeats and 20 missing frames in another run. Keep SOF enabled during transfers, allow a 20 ms warm-up, sample the frame number 6 µs after SOF and start IN around 220 µs into the frame. The revised tests delivered 1,000/1,000 packets in each single direction, then 3,000/3,000 each way in duplex. The adapter returned 96 bytes per millisecond and accepted 192. Alternate settings returned to idle. The timing workaround adapts the sibling [USB experiment](../../usb-descriptors/usb-host/iso.c) for this controller and device. It establishes packet delivery only. [Initial](results/iso.log) · [Repeated SOFs](results/mixed.log) · [Retimed](results/sof.log)
 
+## USB discovery on C
+
+**A missing APC could persist.** On `131f36de6e35`, the [reproducer and SWD samples](results/usb-address.log) showed C answering with both hubs, the audio adapter and Studio but no APC at 3.6 s, 8 s and about 23 s. On hub 7 port 4, address 3 was reserved and still unaddressed. TinyUSB had exhausted its retries on `SET_ADDRESS`. The host had no vendor or product ID for that port yet.
+
+| Trial on the same powered bench | First poll with all devices | What the next failure showed |
+| --- | ---: | --- |
+| Add 3 ms before each control retry | 5 of 9 | The audio adapter went missing on four starts. Each trace began with a failed status stage at address zero, followed by setup failures. |
+| Restart just the port after address assignment fails | 20 of 21 | On the last trial, the initial eight-byte device descriptor read failed before the host reserved a slot. |
+| Include the initial read | 1 of 2 | A port restart ran. The host then identified the APC as `09e8:004e` but the 145-byte configuration request failed. |
+| Include descriptor reads through the full configuration | 22 of 22 | Two boots used one port restart each. [Trial log](results/usb-cutoff.log) |
+
+These are successive debugging runs of different lengths, some stopped at the first miss. The failures affect more than one device and more than one request. A missed status acknowledgement could leave the peer listening at the new address. The traces show host state only. The underlying bus or controller fault remains open.
+
+**Recovery in the shared image.** After TinyUSB exhausts its control retries, the [workbench hook](../experiments/workbench-enum.h) checks the active address and downstream port. It releases only the provisional slot, waits 150 ms asynchronously and reuses the normal connection check, port reset and descriptor reads. It covers descriptor reads and `SET_ADDRESS` before configuration. The limit is two restarts across all stages of one attachment. It leaves mounted devices alone and keeps hub power on. The SDK, probe, PIO host and measurement images are unchanged.
+
+**Controlled failures.** Two temporary builds on C [discarded successful completions](results/usb-cutoff.log) in the enumeration callback for hub 7 port 4, after the hardware transfer. They supplied a failed result and an exhausted retry count. On the first boot, losing the address and full configuration replies triggered two restarts and the APC mounted. The next boot also saw a real failure and exhausted the budget. With a third deliberate failure, the APC stayed absent through the 8 s check. C still reported both controllers, the adapter and Studio. SWD showed two restarts on that port and a free address slot. This exercises the recovery logic in firmware. It does not simulate electrical behaviour. The released image contains no fault injection.
+
+**Installed release, 30 of 30.** The [restart test](../tests/usb_warm.py) rebooted C over UART while the hub stayed powered. The [first poll](results/usb-restart.log) returned both controllers, the audio adapter, Studio and the APC in every trial. Replies arrived 3.645–3.654 s after the reboot acknowledgement. The query started at 3.6 s, so devices may have been ready earlier. Each pad clear was acknowledged. Two boots needed a port restart. Trial 7 recovered an initial descriptor failure (mask `0x80`) and trial 10 a full configuration failure (`0x80000`). Neither needed the second restart. The stale-buffer counter stayed at zero in this series. It had incremented during the temporary 3 ms trials. Cold starts, unplugging and reattaching devices, and recovery during streaming remain untested here.
+
 ## Installed workbench
 
-The [shared UF2](../artifacts/probe-hub-workbench.uf2) from `131f36de6e35` passed the checksum and ELF payload comparison. The [install log](results/handback.log) includes the old C halt and the subsequent successful SWD write and verification for each target. C hosts the hub. A’s USB tests and the inter-board experiments have stopped. The normal YD console remains available on all three.
+The [shared UF2](../artifacts/probe-hub-workbench.uf2) from `01604f693d9d` passed the checksum and ELF payload comparison. The [install log](results/usb-handback.log) records SWD write verification for all three targets. C hosts the hub. A’s USB tests and the inter-board experiments have stopped. The normal YD console remains available on all three.
+
+Two [paired browser runs](results/usb-browser.log) rejected a wrong key, accepted the operator, checked the three UIDs, cleared both visual targets, matched ten CRC replies per board and reported the full USB set. In the repeat at 02:24 UTC fresh frames showed MIDI and the paired red, green and blue changes. The last blue glow lingered in the camera view after acknowledgement. By 02:24:13.858 UTC both sampled areas were back at zero and the OLED was blank. The log retains optical counts only. The local browser used the physical bench. The external URL reached the Cloudflare Access sign-in page.
+
+At 02:24:47 UTC the [handback](results/usb-handback.log) showed three advancing heartbeats, zero application CRC errors and zero UART overflows. C’s cumulative probe UART error count had risen from 0 to 1 during temporary firmware tests, then to 2 between release installation and the post-browser check. The exact cause and timing remain open. A follow-up on C opened and closed the bridge 100 times and verified 1,000 packets with no additional errors, slowest 6.70 ms. A and B stayed at 0 and 7 respectively. The probe was left deselected with no queued work and all bridges disabled.
+
+### Earlier checks on `131f36de6e35`
 
 The [corner walk](results/corners.log) established the camera orientation. Pad 0 is lower right, 7 upper right, 32 lower left and 39 upper left. The [colour sweep](results/pads.log) received 40 acknowledgements and both frames for every command had a matching colour response. Two frames after clearing showed no colour excess. An [early position check](results/glare.log) ranked absolute red excess across 33 × 33 pixel regions, giving the requested index in just 17 of 80 frames. A bright pad can clip to white while a darker neighbour reflects a strong red glow.
 

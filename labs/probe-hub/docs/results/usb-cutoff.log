@@ -1,0 +1,275 @@
+# trybf78c708c. Ordinary boots. Same discovery policy as the release.
+artifacts/probe-hub-workbench.uf2 6d08f352ef53d5d74568f727ea1dfaeda04800aa8f78c3a99cf3c4b8edfa208c
+slot=3 role=C id=1 uid=5044187858B16B0C
+verified slot=3 uid=5044187858B16B0C bytes=49152
+slot=3 role=C id=1 uid=5044187858B16B0C
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:18:34 apc APC trybf78c708c
+02:18:34 reboot OK reboot
+trial=1 seconds=3.647 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+U_idle_status_reclaims=0x0
+U_enum_retry_count=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:18:38 apc APC trybf78c708c
+02:18:38 reboot OK reboot
+trial=2 seconds=3.649 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+U_idle_status_reclaims=0x0
+U_enum_retry_count=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:18:42 apc APC trybf78c708c
+02:18:42 reboot OK reboot
+trial=3 seconds=3.651 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+U_idle_status_reclaims=0x0
+U_enum_retry_count=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:18:46 apc APC trybf78c708c
+02:18:46 reboot OK reboot
+trial=4 seconds=3.650 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+U_idle_status_reclaims=0x0
+U_enum_retry_count=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:18:50 apc APC trybf78c708c
+02:18:50 reboot OK reboot
+trial=5 seconds=3.648 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+U_idle_status_reclaims=0x0
+U_enum_retry_count=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:18:54 apc APC trybf78c708c
+02:18:54 reboot OK reboot
+trial=6 seconds=3.650 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+U_idle_status_reclaims=0x0
+U_enum_retry_count=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:18:58 apc APC trybf78c708c
+02:18:58 reboot OK reboot
+trial=7 seconds=3.648 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+U_idle_status_reclaims=0x0
+U_enum_retry_count=0x1
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:19:02 apc APC trybf78c708c
+02:19:02 reboot OK reboot
+trial=8 seconds=3.648 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+U_idle_status_reclaims=0x0
+U_enum_retry_count=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:19:06 apc APC trybf78c708c
+02:19:06 reboot OK reboot
+trial=9 seconds=3.648 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+U_idle_status_reclaims=0x0
+U_enum_retry_count=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:19:10 apc APC trybf78c708c
+02:19:10 reboot OK reboot
+trial=10 seconds=3.647 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+U_idle_status_reclaims=0x0
+U_enum_retry_count=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:19:13 apc APC trybf78c708c
+02:19:13 reboot OK reboot
+trial=11 seconds=3.650 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+U_idle_status_reclaims=0x0
+U_enum_retry_count=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:19:17 apc APC trybf78c708c
+02:19:17 reboot OK reboot
+trial=12 seconds=3.649 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+U_idle_status_reclaims=0x0
+U_enum_retry_count=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:19:21 apc APC trybf78c708c
+02:19:21 reboot OK reboot
+trial=13 seconds=3.651 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+U_idle_status_reclaims=0x0
+U_enum_retry_count=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:19:25 apc APC trybf78c708c
+02:19:25 reboot OK reboot
+trial=14 seconds=3.645 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+U_idle_status_reclaims=0x0
+U_enum_retry_count=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:19:29 apc APC trybf78c708c
+02:19:29 reboot OK reboot
+trial=15 seconds=3.648 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+U_idle_status_reclaims=0x0
+U_enum_retry_count=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:19:33 apc APC trybf78c708c
+02:19:33 reboot OK reboot
+trial=16 seconds=3.648 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+U_idle_status_reclaims=0x0
+U_enum_retry_count=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:19:37 apc APC trybf78c708c
+02:19:37 reboot OK reboot
+trial=17 seconds=3.647 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+U_idle_status_reclaims=0x0
+U_enum_retry_count=0x1
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:19:41 apc APC trybf78c708c
+02:19:41 reboot OK reboot
+trial=18 seconds=3.648 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+U_idle_status_reclaims=0x0
+U_enum_retry_count=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:19:45 apc APC trybf78c708c
+02:19:45 reboot OK reboot
+trial=19 seconds=3.647 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+U_idle_status_reclaims=0x0
+U_enum_retry_count=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:19:49 apc APC trybf78c708c
+02:19:49 reboot OK reboot
+trial=20 seconds=3.648 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+U_idle_status_reclaims=0x0
+U_enum_retry_count=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:19:53 apc APC trybf78c708c
+02:19:53 reboot OK reboot
+trial=21 seconds=3.648 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+U_idle_status_reclaims=0x0
+U_enum_retry_count=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:19:56 apc APC trybf78c708c
+02:19:56 reboot OK reboot
+trial=22 seconds=3.649 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+U_idle_status_reclaims=0x0
+U_enum_retry_count=0x0
+timely 22 of 22
+02:20:00 C trybf78c708c {'slot': 3, 'role': 'C', 'code': 1, 'uid': '5044187858B16B0C', 'ms': 3.48, 'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}, 'rx': 644439, 'tx': 584716, 'errors': 0, 'overflow': 0, 'at': 1797646800909}
+U_RECLAIM=0x0
+U_ENUM=0x70000ff 0x4 0x0 0x1000498d 0x14 0x3000008 0x0 0x0 0x6 0x5b3 0x5
+U_EPX=0x20004be4
+U_REQ=0x10900 0x0 0x910209 0x80000102 0xb08fa 0x102
+U_REQUEST=0x10900 0x0
+U_EPX_CTRL=0xe000
+U_SIE=0x20008208 0x50000205
+U_HUB=0x0 0x81 0x4 0x32 0x0 0x3 0x1 0x10 0x0 0x0 0x81 0x4 0x32 0x0 0x3 0x1 0x10 0x0
+U_D1=0x20700 0x200 0x1f4000 0x1000b21 0x1030201 0xffffff07
+U_T1=0x1f 0xb21 0xda 0x702 0x101
+U_D2=0x40800 0x2ef0200 0xcafe4001 0x1004052 0x1030201 0xffffff07
+U_T2=0xcafe 0x4052 0x1b7 0x804 0x101
+U_D3=0x40700 0x200 0x9e84000 0x522004e 0x1030201 0xffffff07
+U_T3=0x9e8 0x4e 0x91 0x704 0x101
+U_D4=0x0 0x0 0x0 0x0 0x0 0xffffff00
+U_T4=0x0 0x0 0x0 0x0 0x0
+U_D7=0x0 0x90210 0xbda4000 0x1015411 0x1000201 0xffff0007
+U_T7=0xbda 0x5411 0x19 0x0 0x1
+U_D8=0x10700 0x90210 0xbda4000 0x1015411 0x1000201 0xffff0007
+U_T8=0xbda 0x5411 0x19 0x701 0x1
+U_E0=0x80 0x80000 0x50100180 0x0 0x0
+U_E1=0x7000080 0x400000 0x50100180 0x0 0x0
+U_E2=0x7010081 0x10301 0x50100fc0 0x20004c9c 0x0
+U_E3=0x8000080 0x400000 0x50100180 0x0 0x0
+U_E4=0x8010081 0x10302 0x50100f80 0x20004cac 0x0
+U_E5=0x1000080 0x400000 0x50100180 0x0 0x0
+U_E6=0x2000080 0x400000 0x50100180 0x0 0x0
+U_E7=0x3000080 0x400000 0x50100180 0x0 0x0
+U_E8=0x3000001 0x200200 0x50100180 0x0 0x0
+U_E9=0x0 0x0 0x0 0x0 0x0
+# tryaf3e0c4f1. Temporary test. On hub 7 port 4 only, report two successful transactions as failed at the end of the retries.
+# First SET_ADDRESS (state 8), then first full configuration read (state 19). Other transfers proceed unmodified.
+artifacts/probe-hub-workbench.uf2 64bf26b1f5cc6787657f56318cf1131485303a3fc29b600998a5fb74d3ab79ff
+slot=3 role=C id=1 uid=5044187858B16B0C
+verified slot=3 uid=5044187858B16B0C bytes=49152
+slot=3 role=C id=1 uid=5044187858B16B0C
+after install {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x2
+enum_retry_stages=0x80100
+idle_status_reclaims=0x0
+injected=0x2
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:20:20 apc APC tryaf3e0c4f1
+02:20:20 reboot OK reboot
+trial=1 seconds=3.648 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 0}
+trial=1 seconds=8.054 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 0}
+(False, False)
+enum_retry_count=0x2
+enum_retry_stages=0x100
+idle_status_reclaims=0x0
+injected=0x2
+02:20:28 C tryaf3e0c4f1 {'slot': 3, 'role': 'C', 'code': 1, 'uid': '5044187858B16B0C', 'ms': 4.7, 'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 0}, 'rx': 644842, 'tx': 584782, 'errors': 0, 'overflow': 0, 'at': 1797646828878}
+U_RECLAIM=0x0
+U_ENUM=0x70000ff 0x4 0x2000429c 0x1000498d 0x13 0x3000091 0x3 0x0 0x6 0x720 0x1000007
+U_EPX=0x20004be4
+U_REQ=0x2000680 0x910000 0x910209 0x80000102 0xb08fa 0x102
+U_REQUEST=0x2000680 0x910000
+U_EPX_CTRL=0x6000
+U_SIE=0x20008204 0x50000205
+U_HUB=0x0 0x81 0x4 0x32 0x0 0x3 0x1 0x10 0x0 0x0 0x81 0x4 0x32 0x0 0x3 0x1 0x10 0x0
+U_D1=0x20700 0x200 0x1f4000 0x1000b21 0x1030201 0xffffff07
+U_T1=0x1f 0xb21 0xda 0x702 0x101
+U_D2=0x40800 0x2ef0200 0xcafe4001 0x1004052 0x1030201 0xffffff07
+U_T2=0xcafe 0x4052 0x1b7 0x804 0x101
+U_D3=0x0 0x0 0x0 0x0 0x0 0xffffff00
+U_T3=0x9e8 0x4e 0x0 0x704 0x0
+U_D4=0x0 0x0 0x0 0x0 0x0 0xffffff00
+U_T4=0x0 0x0 0x0 0x0 0x0
+U_D7=0x0 0x90210 0xbda4000 0x1015411 0x1000201 0xffff0007
+U_T7=0xbda 0x5411 0x19 0x0 0x1
+U_D8=0x10700 0x90210 0xbda4000 0x1015411 0x1000201 0xffff0007
+U_T8=0xbda 0x5411 0x19 0x701 0x1
+U_E0=0x80 0x80000 0x50100180 0x0 0x0
+U_E1=0x7000080 0x400000 0x50100180 0x0 0x0
+U_E2=0x7010081 0x10301 0x50100fc0 0x20004c9c 0x0
+U_E3=0x8000080 0x400000 0x50100180 0x0 0x0
+U_E4=0x8010081 0x10302 0x50100f80 0x20004cac 0x0
+U_E5=0x1000080 0x400000 0x50100180 0x0 0x0
+U_E6=0x2000080 0x400000 0x50100180 0x0 0x0
+U_E7=0x3000000 0x0 0x50100180 0x0 0x0
+U_E8=0x0 0x0 0x0 0x0 0x0
+U_E9=0x0 0x0 0x0 0x0 0x0
+# try1f2b24eb5. Same temporary test, also replace the second full configuration read completion.
+# injected counts simulated failures. enum_retry_count counts restarts across all ports. port_restarts is the last attach only.
+artifacts/probe-hub-workbench.uf2 c234e3ebd8c11dcae17f783f679541c8baf0c15df9308c3d0cc4406543d60450
+slot=3 role=C id=1 uid=5044187858B16B0C
+verified slot=3 uid=5044187858B16B0C bytes=49152
+slot=3 role=C id=1 uid=5044187858B16B0C
+after install {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 0}
+enum_retry_count=0x3
+enum_retry_stages=0x80100
+idle_status_reclaims=0x1
+injected=0x3
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:20:48 apc APC try1f2b24eb5
+02:20:48 reboot OK reboot
+trial=1 seconds=3.649 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 0}
+trial=1 seconds=8.049 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 0}
+(False, False)
+enum_retry_count=0x2
+enum_retry_stages=0x80100
+idle_status_reclaims=0x0
+injected=0x3
+02:20:56 C try1f2b24eb5 {'slot': 3, 'role': 'C', 'code': 1, 'uid': '5044187858B16B0C', 'ms': 3.55, 'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 0}, 'rx': 645246, 'tx': 584848, 'errors': 1, 'overflow': 0, 'at': 1797646856590}
+U_RECLAIM=0x0
+U_ENUM=0x70000ff 0x4 0x2000429c 0x1000498d 0x13 0x3000091 0x3 0x0 0x6 0x755 0x2000007
+U_EPX=0x20004be4
+U_REQ=0x2000680 0x910000 0x910209 0x80000102 0xb08fa 0x102
+U_REQUEST=0x2000680 0x910000
+U_EPX_CTRL=0x6000
+U_SIE=0x20008204 0x50000205
+U_HUB=0x0 0x81 0x4 0x32 0x0 0x3 0x1 0x10 0x0 0x0 0x81 0x4 0x32 0x0 0x3 0x1 0x10 0x0
+U_D1=0x20700 0x200 0x1f4000 0x1000b21 0x1030201 0xffffff07
+U_T1=0x1f 0xb21 0xda 0x702 0x101
+U_D2=0x40800 0x2ef0200 0xcafe4001 0x1004052 0x1030201 0xffffff07
+U_T2=0xcafe 0x4052 0x1b7 0x804 0x101
+U_D3=0x0 0x0 0x0 0x0 0x0 0xffffff00
+U_T3=0x9e8 0x4e 0x0 0x704 0x0
+U_D4=0x0 0x0 0x0 0x0 0x0 0xffffff00
+U_T4=0x0 0x0 0x0 0x0 0x0
+U_D7=0x0 0x90210 0xbda4000 0x1015411 0x1000201 0xffff0007
+U_T7=0xbda 0x5411 0x19 0x0 0x1
+U_D8=0x10700 0x90210 0xbda4000 0x1015411 0x1000201 0xffff0007
+U_T8=0xbda 0x5411 0x19 0x701 0x1
+U_E0=0x80 0x80000 0x50100180 0x0 0x0
+U_E1=0x7000080 0x400000 0x50100180 0x0 0x0
+U_E2=0x7010081 0x10301 0x50100fc0 0x20004c9c 0x0
+U_E3=0x8000080 0x400000 0x50100180 0x0 0x0
+U_E4=0x8010081 0x10302 0x50100f80 0x20004cac 0x0
+U_E5=0x1000080 0x400000 0x50100180 0x0 0x0
+U_E6=0x2000080 0x400000 0x50100180 0x0 0x0
+U_E7=0x3000000 0x0 0x50100180 0x0 0x0
+U_E8=0x0 0x0 0x0 0x0 0x0
+U_E9=0x0 0x0 0x0 0x0 0x0
+02:21:03 try1f2b24eb5 {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 0}
+port_restarts=0x2

@@ -1,0 +1,182 @@
+Paired and verified three targets. Running lights.
+02:23:37
+C · 2 hubs · 3 devices found
+
+02:23:37
+C · 10/10 CRC matches · 5.87 ms average
+
+02:23:36
+B · 10/10 CRC matches · 5.90 ms average
+
+02:23:35
+A · 10/10 CRC matches · 5.96 ms average
+
+02:23:34
+C · Pad clear acknowledged
+
+02:23:34
+Light test complete · outputs cleared
+
+02:23:34
+B · Clear acknowledged
+
+02:23:32
+C · padB39 sent to APC · clears in 15 s
+
+02:23:31
+B · ledB21 acknowledged · clears in 20 s
+
+02:23:29
+C · padG18 sent to APC · clears in 15 s
+
+02:23:29
+B · ledG10 acknowledged · clears in 20 s
+
+02:23:27
+C · padR00 sent to APC · clears in 15 s
+
+02:23:26
+B · ledR00 acknowledged · clears in 20 s
+
+02:23:26
+B · tagMIDI acknowledged · clears in 20 s
+
+02:23:25
+3 of 3 boards verified
+
+02:23:25
+C · 2 hubs · 3 devices found
+
+02:23:25
+B · UID matched · 3.83 ms
+
+02:23:25
+A · UID matched · 3.92 ms
+
+02:23:24
+3 of 3 boards verified
+
+02:23:24
+C · 2 hubs · 3 devices found
+
+02:23:24
+B · UID matched · 3.83 ms
+
+02:23:24
+A · UID matched · 3.88 ms
+
+02:23:24
+Paired · checking identities
+
+02:23:24
+Pair controls to run a silent test.
+1390 OK
+390 OK
+820 OK
+320 OK
+1070 OK
+# Repeat with fresh camera samples
+Paired and verified three targets. Running lights.
+02:24:15
+C · 2 hubs · 3 devices found
+
+02:24:14
+C · 10/10 CRC matches · 5.83 ms average
+
+02:24:14
+B · 10/10 CRC matches · 5.83 ms average
+
+02:24:13
+A · 10/10 CRC matches · 6.03 ms average
+
+02:24:12
+C · Pad clear acknowledged
+
+02:24:12
+Light test complete · outputs cleared
+
+02:24:11
+B · Clear acknowledged
+
+02:24:09
+C · padB39 sent to APC · clears in 15 s
+
+02:24:09
+B · ledB21 acknowledged · clears in 20 s
+
+02:24:07
+C · padG18 sent to APC · clears in 15 s
+
+02:24:06
+B · ledG10 acknowledged · clears in 20 s
+
+02:24:04
+C · padR00 sent to APC · clears in 15 s
+
+02:24:04
+B · ledR00 acknowledged · clears in 20 s
+
+02:24:03
+B · tagMIDI acknowledged · clears in 20 s
+
+02:24:02
+3 of 3 boards verified
+
+02:24:02
+C · 2 hubs · 3 devices found
+
+02:24:02
+B · UID matched · 3.84 ms
+
+02:24:02
+A · UID matched · 3.55 ms
+
+02:24:02
+3 of 3 boards verified
+
+02:24:02
+C · 2 hubs · 3 devices found
+
+02:24:02
+B · UID matched · 3.41 ms
+
+02:24:02
+A · UID matched · 3.59 ms
+
+02:24:01
+Paired · checking identities
+
+02:24:01
+Pair controls to run a silent test.
+1390 OK
+390 OK
+820 OK
+320 OK
+1070 OK
+Reference at 1797647041.154 UTC, count samples with channel excess above baseline >55 using tests/visual_walk.py
+Time (UTC)      strip R G B    pads R G B
+02:24:01.946    0    0    0    0    0    0
+02:24:02.367    0    0    0    1    0    0
+02:24:02.785    0    0    0    0    0    0
+02:24:03.200    0    0    0    0    0    0
+02:24:04.836    0    0    0    0    0    0
+02:24:05.251 1172    0    0 2798    0   57
+02:24:06.047 1839    0    0 3096    0   64
+02:24:06.463 1870    0    0 3037    0   78
+02:24:06.872 1900    0    0 3089    0   78
+02:24:07.680 1310    8    2 2086    0   74
+02:24:08.092  189  223    1  226  103   86
+02:24:08.931    0  199    1    8  104   86
+02:24:09.343    0  186    1   11   88   92
+02:24:10.143    0  118   41   10   49  106
+02:24:10.556    0    0  397   12    6  905
+02:24:11.396    0    0  388   13    0 1121
+02:24:11.774    0    0  362   13    0  990
+02:24:12.604    0    0    0    0    0  609
+02:24:13.019    0    0    0    0    0  429
+02:24:13.858    0    0    0    0    0    0
+02:24:14.235    0    0    0    0    0    0
+02:24:15.068    0    0    0    1    0    0
+02:24:15.488    0    0    0    0    0    0
+02:24:16.700    0    0    0    0    0    0
+02:24:17.531    0    0    0    0    0    0

@@ -1,0 +1,211 @@
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:21:18 apc APC 01604f693d9d
+02:21:18 reboot OK reboot
+trial=1 seconds=3.648 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:21:22 apc APC 01604f693d9d
+02:21:22 reboot OK reboot
+trial=2 seconds=3.648 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:21:26 apc APC 01604f693d9d
+02:21:26 reboot OK reboot
+trial=3 seconds=3.649 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:21:30 apc APC 01604f693d9d
+02:21:30 reboot OK reboot
+trial=4 seconds=3.646 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:21:34 apc APC 01604f693d9d
+02:21:34 reboot OK reboot
+trial=5 seconds=3.648 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:21:38 apc APC 01604f693d9d
+02:21:38 reboot OK reboot
+trial=6 seconds=3.652 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:21:42 apc APC 01604f693d9d
+02:21:42 reboot OK reboot
+trial=7 seconds=3.648 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x1
+enum_retry_stages=0x80
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:21:46 apc APC 01604f693d9d
+02:21:46 reboot OK reboot
+trial=8 seconds=3.650 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:21:50 apc APC 01604f693d9d
+02:21:50 reboot OK reboot
+trial=9 seconds=3.645 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:21:54 apc APC 01604f693d9d
+02:21:54 reboot OK reboot
+trial=10 seconds=3.647 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x1
+enum_retry_stages=0x80000
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:21:58 apc APC 01604f693d9d
+02:21:58 reboot OK reboot
+trial=11 seconds=3.647 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:22:02 apc APC 01604f693d9d
+02:22:02 reboot OK reboot
+trial=12 seconds=3.646 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:22:05 apc APC 01604f693d9d
+02:22:05 reboot OK reboot
+trial=13 seconds=3.654 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:22:09 apc APC 01604f693d9d
+02:22:09 reboot OK reboot
+trial=14 seconds=3.648 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:22:13 apc APC 01604f693d9d
+02:22:13 reboot OK reboot
+trial=15 seconds=3.649 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:22:17 apc APC 01604f693d9d
+02:22:17 reboot OK reboot
+trial=16 seconds=3.647 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:22:21 apc APC 01604f693d9d
+02:22:21 reboot OK reboot
+trial=17 seconds=3.646 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:22:25 apc APC 01604f693d9d
+02:22:25 reboot OK reboot
+trial=18 seconds=3.649 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:22:29 apc APC 01604f693d9d
+02:22:29 reboot OK reboot
+trial=19 seconds=3.646 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:22:33 apc APC 01604f693d9d
+02:22:33 reboot OK reboot
+trial=20 seconds=3.648 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:22:37 apc APC 01604f693d9d
+02:22:37 reboot OK reboot
+trial=21 seconds=3.648 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:22:41 apc APC 01604f693d9d
+02:22:41 reboot OK reboot
+trial=22 seconds=3.650 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:22:45 apc APC 01604f693d9d
+02:22:45 reboot OK reboot
+trial=23 seconds=3.649 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:22:49 apc APC 01604f693d9d
+02:22:49 reboot OK reboot
+trial=24 seconds=3.650 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:22:53 apc APC 01604f693d9d
+02:22:53 reboot OK reboot
+trial=25 seconds=3.647 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:22:56 apc APC 01604f693d9d
+02:22:56 reboot OK reboot
+trial=26 seconds=3.646 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:23:00 apc APC 01604f693d9d
+02:23:00 reboot OK reboot
+trial=27 seconds=3.647 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:23:04 apc APC 01604f693d9d
+02:23:04 reboot OK reboot
+trial=28 seconds=3.648 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:23:08 apc APC 01604f693d9d
+02:23:08 reboot OK reboot
+trial=29 seconds=3.652 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+slot=3 role=C id=1 uid=5044187858B16B0C
+02:23:12 apc APC 01604f693d9d
+02:23:12 reboot OK reboot
+trial=30 seconds=3.648 devices={'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}
+enum_retry_count=0x0
+enum_retry_stages=0x0
+idle_status_reclaims=0x0
+trials=30 first_poll_ready=30 either_poll_ready=30

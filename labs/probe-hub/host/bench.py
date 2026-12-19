@@ -16,7 +16,7 @@ from target import parse_role
 PROBE = "E6625887D3712437"
 PROFILE = "1.0-bench-6584c859e5bb"
 PANEL = "9573d7af0300"
-WORKBENCH = "131f36de6e35"
+WORKBENCH = "01604f693d9d"
 # Role, strap value, flash UID, Zero CK, IO, TX and RX.
 BOARDS = {
     1: ("A", 0, "5044187888936B1C", (26, 27, 28, 29)),

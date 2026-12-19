@@ -88,7 +88,7 @@ The [fixture](../src/target.cpp) reads the [role inputs](../src/yd_bench.hpp) tw
 
 ### YD commands over UART
 
-The installed [workbench build](../artifacts/probe-hub-workbench.uf2) `131f36de6e35` and the original UART build `1cde8cb4424d` both support the commands below. The earlier YD fixture supports only the identity query. Close any monitor on the chosen port first. Use slot 1 for A, 2 for B or 3 for C. For example, to restart B and check it again after startup, run these commands from the lab directory.
+The installed [workbench build](../artifacts/probe-hub-workbench.uf2) `01604f693d9d` and the original UART build `1cde8cb4424d` both support the commands below. The earlier YD fixture supports only the identity query. Close any monitor on the chosen port first. Use slot 1 for A, 2 for B or 3 for C. For example, to restart B and check it again after startup, run these commands from the lab directory.
 
 ```sh
 host/probe uart 2 on
@@ -114,7 +114,7 @@ The [operator page](https://ai.dweomyr.it/minimidi/probe-hub/) and local helper 
 | B | `tagMIDI`, `frame`, `grid`, `ledG10`, `clear` | 1–4 uppercase letters or digits, strip index 00–21 in R, G or B. Display and pixel each expire after 20 s. |
 | C | `devices`, `padR00`, `padB39`, `padOff` | Requires a recognized APC for pad output. One pad at a time, 00–39, 15 s timeout. |
 
-Wait several seconds after restarting C and check `devices` again if the APC is missing. Both Realtek controllers, the adapter and Studio can appear without the APC. [Warm-start observations](quiet-bench-results.md) describe this limitation. A’s USB modes and the shared TDM test require the separate experiment firmware. Neither speaker is enabled.
+After restarting C, check `devices` around 3.6 s and again at 8 s if an entry is missing. The host can retry discovery twice on the affected hub port. After that it leaves the missing device unavailable. Check for the APC before sending pad commands. See the [startup trials](quiet-bench-results.md#usb-discovery-on-c). A’s USB modes and the shared TDM test require the separate experiment firmware. Neither speaker is enabled.
 
 ## Daily use
 

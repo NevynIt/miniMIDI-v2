@@ -4,12 +4,12 @@
 
 ## Installed firmware and current access
 
-The three YDs now run the same [silent workbench image](../probe-hub/artifacts/probe-hub-workbench.uf2), revision `131f36de6e35`. The [install log](../probe-hub/docs/results/handback.log) includes the earlier failed start on C and the subsequent flash checks. On SWD look for `web-A-131f36de6e35`, `web-B-131f36de6e35` and `web-C-131f36de6e35`. The Zero probe is unchanged.
+The three YDs now run the same [silent workbench image](../probe-hub/artifacts/probe-hub-workbench.uf2), revision `01604f693d9d`. The [install log](../probe-hub/docs/results/usb-handback.log) records all three verified writes and the USB inventory. On SWD look for `web-A-01604f693d9d`, `web-B-01604f693d9d` and `web-C-01604f693d9d`. The Zero probe is unchanged.
 
 - A answers over UART. Its PC USB device and PIO host were enabled only in the temporary experiments. Expect A to be absent from the PC’s USB device list.
 - B accepts short display tags, test patterns and one dim pixel. C starts the native USB host for inventory and APC pad feedback. These functions require the matching role and UID. **Leave both speakers off.** A and C GP18–20 stay idle. TDM, the card, USB audio and both microphones are inactive in this build.
 - Jill’s [live workbench](https://ai.dweomyr.it/minimidi/probe-hub/) uses the probe briefly per paired action. Disconnect the operator and stop the [operator service](../probe-hub/experiments/README.md#workbench) before assigning the bench to another session. The default static service can stay available.
-- At 02:08:48 UTC all three identities matched, the SWD heartbeats advanced, C reported two controllers and three peripherals, and the displays were clear. SWD was deselected and the three UART bridges were off. B showed seven cumulative UART errors and zero overflows. A repeat with 100 separate connections and 1,000 checked packets added no errors.
+- At 02:24:47 UTC all three identities matched, the SWD heartbeats advanced, C reported two controllers and three peripherals, and the displays were clear. SWD was deselected and the three UART bridges were off. The probe showed zero UART overflows and cumulative errors of A 0, B 7 and C 2. Separate follow-ups on B and C each verified 1,000 packets across 100 connections with no new errors.
 
 ## What has been verified
 
@@ -18,7 +18,8 @@ The three YDs now run the same [silent workbench image](../probe-hub/artifacts/p
 - **All three YDs** · [Physical checks and full UIDs](../probe-hub/docs/verification.md#three-yd-reachability) confirmed A, B and C in slots 1, 2 and 3. Each UART answered three times at 115200 baud. SWD showed advancing heartbeats and the same YD firmware on each board. B had one failed flash read followed by 20 matching reads. All UART bridges were released and SWD deselected.
 - **Webcam** · Path `3-2` now belongs to the host camera. Labs receives [read-only frames](WEBCAM.md#verify-a-visible-output). The useful targets are B’s OLED and RGB strip and the APC Key 25 pad grid.
 - **Physical experiments** · SWD programming and verification on all three YDs, UART and BOOTSEL recovery on B, 54,000 checked UART replies, I²C discovery, B’s display, strip and mic, six directed TDM paths at 48 kHz, both USB hubs, silent duplex on the separate audio adapter and APC pad lighting. See the [measurements, failures and limits](../probe-hub/docs/quiet-bench-results.md). The earlier UART-only checks above used the original fixture.
-- **Still open** · A’s card reports locked after attempted erasure. Use a replacement for storage tests. A–B USB occasionally times out. The APC may be absent on warm starts. Recheck C’s inventory before pad feedback. Physical keyboard input, A’s mic and both speaker paths remain untested.
+- **USB discovery** · [All 30 warm starts on C](../probe-hub/docs/quiet-bench-results.md#usb-discovery-on-c) found all devices at the first check. Two used the new port recovery. Discovery stops after two restarts per attachment. Recheck C’s inventory before pad feedback.
+- **Still open** · A’s card reports locked after attempted erasure. Use a replacement for storage tests. A–B USB occasionally times out. Physical keyboard input, A’s mic and both speaker paths remain untested.
 
 ## Board and peripheral map
 

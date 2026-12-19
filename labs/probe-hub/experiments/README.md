@@ -43,7 +43,7 @@ Use the [pinned Pico SDK](../docs/operations.md#development). The build tool pin
 
 ```sh
 export PICO_SDK_PATH=/opt/pico-sdk
-HUB_REV=131f36de6e35 tools/build-experiment.sh workbench
+HUB_REV=01604f693d9d tools/build-experiment.sh workbench
 tools/build-experiment.sh dual
 tools/build-experiment.sh native
 ```
@@ -53,6 +53,18 @@ tools/build-experiment.sh native
 - The [shared workbench](../src/target.cpp) and the [timing experiments](main.cpp) are independent. Logged hashes identify the iteration actually tested. The final sources incorporate later checks and instrumentation. Historical failures are retained in the logs.
 
 ## Local physical tests
+
+### Warm restart of C with the powered hub
+
+With the shared workbench image already installed and the assigned probe idle, use the [local test](../tests/usb_warm.py) from the lab directory. It holds the probe lock, checks the pin map, UID, role and application revision, then reboots C over UART. The hub stays powered. The first inventory request starts 3.6 s after the reboot acknowledgement. An incomplete list gets one more check at 8 s. The test expects two hub controllers, Studio, the audio adapter and the APC. When all are present it asks the APC to clear its pads. A miss at the first poll makes the test exit nonzero, even if the second succeeds.
+
+```sh
+PYTHONPATH=host:experiments python3 -u tests/usb_warm.py 30 --counters --stop-on-miss
+```
+
+Omit `--counters` for UART alone. With it, the test uses the matching workbench ELF and a non-halting SWD read after each trial. The boot total `enum_retry_count` covers all hub ports. A bit in `enum_retry_stages` marks the pending TinyUSB state when a port restart was scheduled. In this build bits 7, 8 and 19 correspond to the first descriptor, address assignment and full configuration read. `idle_status_reclaims` counts stale EP0 buffers reclaimed separately. See [measurements and limits](../docs/quiet-bench-results.md#usb-discovery-on-c).
+
+### Flash and run temporary experiments
 
 Confirm the installed probe, application, pin profile and target UIDs first. Never run this against the old harness. Slots must already be commissioned in the local SWD registry. [Recovery and setup](../docs/operations.md#fixed-slot-programming) remain local. The example changes target flash and uses a requested 1 MHz SWD clock. It verifies the installed profile, UART UID, registry and each write through the existing guarded flash routine.
 

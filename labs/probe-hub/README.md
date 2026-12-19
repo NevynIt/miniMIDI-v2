@@ -16,7 +16,7 @@ On a spare non-W board, hold BOOTSEL while connecting USB, release it and copy t
 
 ## Bench status
 
-**Current harness** · [Bench handback](../environment/BENCH.md). The Zero runs `1.0-bench-6584c859e5bb`. A, B and C run the shared workbench image `131f36de6e35` with [verified slot identities](docs/results/handback.log). B controls the display and strip. C hosts the powered hub and APC lights. The temporary firmware that runs A’s USB device, the black hub and TDM is available in [experiments](experiments/README.md).
+**Current harness** · [Bench handback](../environment/BENCH.md). The Zero runs `1.0-bench-6584c859e5bb`. A, B and C run the shared workbench image `01604f693d9d` with [verified slot identities](docs/results/usb-handback.log). B controls the display and strip. C hosts the powered hub and APC lights. The temporary firmware that runs A’s USB device, the black hub and TDM is available in [experiments](experiments/README.md).
 
 In the [silent trials](docs/quiet-bench-results.md), all six TDM paths ran at 48 kHz for over 31 minutes without detected frame loss. Short event deadlines, long display writes and USB restarts exposed separate failure modes. The microSD reports locked. Keep both speakers off until Jill explicitly enables them.
 
