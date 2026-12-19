@@ -11,8 +11,16 @@ const facts=[
   ['Recovered','B through BOOTSEL','B restarted by UART, entered the USB loader and returned by SWD. A and C kept answering. B’s probe error counter increased by two during this exercise.'],
   ['Observed','B’s OLED and strip','The OLED acknowledged 0x3C. The camera showed B42 and the border. A dim red pixel was visible between positions 0 and 21. Positions 22 and 23 gave no visible change.'],
   ['Watch','One failed SWD read','B’s first 3 MHz firmware comparison stopped at 0x100048f0. Twenty subsequent reads at 1 and 3 MHz matched. Cause unresolved.'],
-  ['Planned','Shared control and timing','A supplies the I²C control bus and TDM clocks. B listens at 0x31 and C at 0x32 in the test plan. GP4, GP5 and GP6 each have one sender.'],
-  ['Pending','USB host paths','The black hub should link A to B. The powered hub belongs to C. Its USB audio adapter, second Zero and APC are downstream devices. Each needs its own discovery result.'],
+  ['Passed','I²C across three boards','A read both full UIDs 100 times each at 50 and 100 kHz using the installed GPIO pull-ups. During B’s restart, A missed 17 reads and recovered in 65.6 ms. C answered all 300 reads.'],
+  ['Passed','Six TDM paths at 48 kHz','A drives the clock and frame sync. Each YD sends on one lane and reads two. Delaying the PIO sampler by two cycles fixed corrupt return data at 12.288 MHz. The pattern includes PCM, notes, controller bursts and a CRC.'],
+  ['Recovered','Clock stop and restart','Listeners release their lines on clock loss. A full host rearm took 54 ms after stopping A, or 466 ms with a deliberate 400 ms wait after restarting B. Discard invalid frames while a peer is away.'],
+  ['Passed','Digital replay in RAM','A captured 2,048 frames from C. The replay matched 64 note-ons, 64 releases and 384 controller events. No notes remained active. B displayed BEAT with a moving green pixel.'],
+  ['Watch','Locked microSD on A','The 7.97 GB card reported locked. LBA 0 could not be read, even after an authorized erase attempt. Contents are uncertain. Storage latency needs another card.'],
+  ['Observed','B’s I²S microphone','Five seconds at 48 kHz, with the OLED meter on and off. Each run saw 239,999 left samples, a silent right slot, no clipping and no losses. The meter raised the peak queue from 2 to 342 samples. Audio was discarded.'],
+  ['Passed','PC ↔ A ↔ black hub ↔ B','A echoed 1,500 PC MIDI events and answered over CDC. It also hosted B on PIO USB. A USB hub descriptor fix unlocked the VIA hub. All 1,000 MIDI packets matched after reconnecting B. These are separate echo tests.'],
+  ['Observed','C’s native USB host','Two Realtek hub controllers lead to the APC, miniMIDI Studio on a second Zero and a TX USB Audio card. The APC pads use MIDI cable 1. Automatic MIDI input caused a host fault, so the visual fixture opens only the pad output.'],
+  ['Passed','Silent USB duplex','On the unplugged audio adapter only, C sent 192 bytes of digital silence and discarded 96 input bytes per millisecond. A five-second simultaneous run completed all 5,000 transfers each way. No analog quality test.'],
+  ['Watch','Warm startup and debugging','The APC sometimes failed to reappear on a warm host boot. OpenOCD also crashed on exit with A’s experimental USB device active. Disconnecting that device in firmware restored SWD operations.'],
   ['Excluded','Speaker outputs','The interface has no audio controls. The local amplifier paths on A and C stay idle. A’s microphone shares its clocks with the amplifier.']
 ];
 function pcb(color){
@@ -36,7 +44,7 @@ function route(){
   all('nav a')[results?1:0].setAttribute('aria-current','page');
 }
 window.addEventListener('hashchange',route);route();
-let ws,paired=false,busy=false,active=false,color='G',toastId,clockDelta=0,mode='Read-only',camAllowed=false,camTimer;
+let ws,paired=false,busy=false,active=false,color='G',toastId,clockDelta=0,mode='Read-only',camAllowed=false;
 function log(message,notify=true){
   const entry=document.createElement('p'), t=document.createElement('time');
   t.textContent=new Date().toLocaleTimeString('en-GB');
@@ -47,6 +55,53 @@ function log(message,notify=true){
     clearTimeout(toastId);$('#toast').textContent=message;$('#toast').hidden=false;
     toastId=setTimeout(()=>$('#toast').hidden=true,3600);
   }
+}
+const shades={R:'#ff7167',G:'#5cffaf',B:'#5ab4ff'};
+let shade='G', padTimer, portStamp=0;
+function inventory(devices){
+  if(devices && devices.at<portStamp)return;
+  portStamp=devices?.at||0;
+  const age=Math.max(0,Math.floor((Date.now()+clockDelta-portStamp)/1000));
+  const recent=!!devices&&age<60;
+  $('#portTime').textContent=devices?'Last checked '+new Date(portStamp).toLocaleString():'Use Check USB for a live inventory.';
+  for(const id of ['hubs','studio','audio','apc']){
+    const el=$('#'+id), count=devices?.[id];
+    el.textContent=!devices?'—':!count?'Missing':id==='hubs'?count+' found':id==='apc'?'LED ready':'Found';
+    el.className=!recent?'':count?'ok':'bad';
+  }
+  $('#padStatus').textContent=!recent?'Check USB for status':devices.apc?'USB output ready':'APC unavailable';
+  $('#padStatus').className=!recent?'':devices.apc?'ok':'bad';
+}
+function padReply(op){
+  clearTimeout(padTimer);
+  const clear=()=>{
+    for(const el of all('#pads button'))el.classList.remove('lit');
+    $('#selection').textContent='One pad · Clears after 15 s';
+  };
+  clear();
+  if(op==='padOff')return log('C · Pad clear acknowledged');
+  const btn=$('#pad'+op.slice(4));
+  btn.classList.add('lit');btn.style.setProperty('--color',shades[op[3]]);
+  $('#selection').textContent='Pad '+op.slice(4)+' · Auto-clear in 15 s';
+  padTimer=setTimeout(clear,15000);
+  log('C · '+op+' sent to APC · clears in 15 s');
+}
+for (const tab of all('.tabs button'))tab.onclick=()=>{
+  for (const other of all('.tabs button')){
+    other.setAttribute('aria-pressed',String(other===tab));
+    $('#'+other.getAttribute('aria-controls')).hidden=other!==tab;
+  }
+};
+for (const btn of all('[data-shade]'))btn.onclick=()=>{
+  shade=btn.dataset.shade;
+  for(const b of all('[data-shade]'))b.setAttribute('aria-pressed',String(b===btn));
+};
+for(let row=7;row>=0;row--)for(let col=4;col>=0;col--){
+  const n=String(8*col+row).padStart(2,'0'), pad=document.createElement('button');
+  pad.textContent=n;pad.id='pad'+n;
+  pad.setAttribute('aria-label','Light APC pad '+n);
+  pad.onclick=()=>send('pad'+shade+n);
+  $('#pads').append(pad);
 }
 function update(row,notify=false){
   const el=all('article')[row.slot-1];
@@ -61,16 +116,53 @@ function update(row,notify=false){
   el.querySelector('.bytes').textContent=row.error?'—':row.rx.toLocaleString()+' / '+row.tx.toLocaleString();
   el.querySelector('.errors').textContent=row.error?'—':row.errors+' / '+row.overflow;
   if(!notify) return;
+  if(row.devices)inventory({...row.devices,at:row.at});
+  if(row.slot===3 && row.error)inventory(null);
   if(row.error) return log(targets[row.slot-1][0]+' · '+row.error);
   if(row.samples) return log(row.role+' · 10/10 CRC matches · '+(row.samples.reduce((a,b)=>a+b,0)/10).toFixed(2)+' ms average');
+  if(row.output?.startsWith('pad'))return padReply(row.output);
+  if(row.devices)return log('C · '+row.devices.hubs+' hubs · '+(row.devices.studio+row.devices.audio+row.devices.apc)+' devices found');
+  if(row.output==='clear'){
+    $('#letters').textContent='';$('#letters').className='';
+  }
   if(row.output) return log('B · '+(row.output==='clear'?'Clear acknowledged':row.output+' acknowledged · clears in 20 s'));
   log(row.role+' · UID matched · '+ms.textContent,false);
 }
+// Only preapproved visual operations. Wait for a receipt before scheduling
+// another step, including the two clear commands. The boards also time out.
+let tour=null,tourTimer;
+function endTour(){
+  clearTimeout(tourTimer);
+  tour=null;
+  $('#tour').textContent='Run light test';
+  setMode();
+}
+function advanceTour(msg){
+  if(!tour)return;
+  if(msg.error || msg.rows.some(row=>row.error)){
+    endTour();return;
+  }
+  if(!tour.length){
+    endTour();log('Light test complete · outputs cleared');return;
+  }
+  tourTimer=setTimeout(()=>send(tour.shift()),msg.action.startsWith('pad')?1800:520);
+}
+$('#tour').onclick=()=>{
+  if(!paired)return pair();
+  if(tour){
+    endTour();log('Light test stopped · outputs time out automatically');return;
+  }
+  if(busy)return;
+  tour=['ledR00','padR00','ledG10','padG18','ledB21','padB39','clear','padOff'];
+  $('#tour').textContent='Stop light test';
+  send('tagMIDI');
+};
 function setMode(){
   document.body.classList.toggle('paired',paired);
   $('#pair').lastChild.textContent=paired?' Disconnect':' Pair controls';
   $('#mode').textContent=paired?'Operator paired · 115200 baud':mode;
-  for(const el of all('[data-op], #light, #sendtag button'))el.disabled=busy;
+  for(const el of all('[data-op], #light, #sendtag button, #pads button'))el.disabled=busy||!!tour;
+  $('#tour').disabled=busy&&!tour;
 }
 async function refresh(){
   try{
@@ -80,11 +172,16 @@ async function refresh(){
     clockDelta=data.now-Date.now();
     active=true;
     $('#probe').textContent='RP2040-Zero · '+(data.probe?'USB connected':'USB unavailable')+' · '+(data.camera?'Camera updating':'Camera stale');
-    for(const row of data.rows) update(row);
+    if(data.probe){
+      for(const row of data.rows)update(row);
+    }else{
+      for(const r of all('.response')){r.className='response';r.children[1].textContent='Disconnected';r.children[2].textContent='—'}
+    }
+    inventory(data.ports);
     mode='View only · Pair to send a request';
     camAllowed=!!data.camera;
   }catch{
-    active=false;camAllowed=false;
+    active=false;camAllowed=false;inventory(null);
     $('#probe').textContent='Reference view · Live service unavailable';
     mode='Reference view';
     for (const r of all('.response')){r.className='response';r.children[1].textContent='No live data';r.children[2].textContent='—'}
@@ -112,7 +209,7 @@ async function camera(){
       pic.hidden=false;$('#noFeed').hidden=true;
     } catch {hideFrame();$('#camstate').textContent='Preview unavailable'}
   }
-  camTimer=setTimeout(camera,$('#image').hidden?4000:550);
+  setTimeout(camera,$('#image').hidden?4000:550);
 }
 function pair(){
   if(paired){ws.close();return}
@@ -121,6 +218,7 @@ function pair(){
 }
 $('#pair').onclick=pair;
 $('#cancel').onclick=()=>$('#dialog').close();
+$('#dialog').onclose=()=>{ $('#key').value=''; if(!paired && ws)ws.close() };
 $('#pairForm').onsubmit=e=>{
   e.preventDefault();
   $('#error').textContent='Connecting…';
@@ -138,6 +236,7 @@ $('#pairForm').onsubmit=e=>{
       log('Paired · checking identities',false);send('check');return;
     }
     setMode();
+    advanceTour(msg);
     if(msg.error)return log(msg.error);
     msg.rows.forEach(row=>update(row,true));
     if(msg.action==='check')log(msg.rows.filter(row=>!row.error).length+' of 3 boards verified');
@@ -146,17 +245,18 @@ $('#pairForm').onsubmit=e=>{
     if(ws!==socket)return;
     if(paired)log('Controls disconnected');
     else $('#error').textContent='Unable to pair. Check the key and live service.';
-    paired=false;busy=false;setMode();
+    paired=false;busy=false;endTour();
   };
 };
 function send(op){
-  if(!paired||ws.readyState!==WebSocket.OPEN)return pair();
+  if(!paired)return pair();
+  if(ws.readyState!==WebSocket.OPEN){endTour();return}
   if(busy)return;
   busy=true;setMode();ws.send(op);
 }
 for (const el of all('[data-op]')) el.onclick=()=>{
   const op=el.dataset.op;
-  if(op==='grid'||op==='frame'||op==='clear'){
+  if(op==='grid'||op==='frame'){
     $('#letters').textContent='';$('#letters').className=op==='frame'?'border':op;
   }
   send(op);
@@ -171,7 +271,7 @@ function preview(){
   $('#number').textContent='№ '+String(n).padStart(2,'0');
   all('#strip button').forEach((el,i)=>{
     el.classList.toggle('active',n===i);
-    el.style.setProperty('--color',{'R':'#ff7167','G':'#5cffaf','B':'#5ab4ff'}[color]);
+    el.style.setProperty('--color',shades[color]);
   });
 }
 for(let n=0;n<22;n++){
@@ -191,4 +291,3 @@ $('#wipe').onclick=()=>$('#log').replaceChildren();
 log('Pair controls to run a silent test.',false);
 refresh().then(camera);
 setInterval(refresh,5000);
-

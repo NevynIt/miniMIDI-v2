@@ -55,6 +55,7 @@ class Station:
         self.key = key
         self.lock = asyncio.Lock()
         self.latest = {}
+        self.ports = None
         self.last = 0
         self.failures = deque(maxlen=10)
 
@@ -69,6 +70,10 @@ class Station:
             self.last = time.monotonic()
             result = await experiment(action)
             for row in result.get("rows", []):
+                if "devices" in row:
+                    self.ports = {"at": row["at"], **row["devices"]}
+                elif row["slot"] == 3 and ("error" in row or action == "check"):
+                    self.ports = None
                 # Don't publish the operator's display text.
                 self.latest[row["slot"]] = {
                     k: v for k, v in row.items() if k != "output"
@@ -94,6 +99,7 @@ class Station:
                 "camera": 0 <= age < 4,
                 "now": round(now * 1000),
                 "rows": list(self.latest.values()),
+                "ports": self.ports if present else None,
             },
             headers=HEADERS,
         )

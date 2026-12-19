@@ -17,7 +17,9 @@
 <div id="bench">
 <section id="boards" aria-label="Targets"></section>
 <div class="lower">
-<section class="panel visual"><div class="heading"><h2>Visual tests</h2><span class="label">B &nbsp; / &nbsp; GP14 · GP28 · GP29</span></div>
+<section class="panel visual"><div class="heading"><h2>Visual tests</h2>
+<div class="choices tabs" aria-label="Visual test board"><button aria-pressed="true" aria-controls="panelB">B · OLED &amp; strip</button><button aria-pressed="false" aria-controls="panelC">C · APC pads</button></div></div>
+<div id="panelB">
 <div class="screen">
 <div id="oled" aria-label="OLED command preview"><div id="letters">B42</div><small>OLED PREVIEW</small></div>
 <div class="fields"><label for="tag">Display tag</label>
@@ -29,14 +31,30 @@
 <div id="colors" class="choices"><button data-color="R" aria-pressed="false">Red</button><button data-color="G" aria-pressed="true">Green</button><button data-color="B" aria-pressed="false">Blue</button></div></div>
 <div id="strip"></div>
 <div class="slide"><input type="range" min="0" max="21" value="12" id="pixel" aria-label="Pixel position"><button id="light" class="primary">Light pixel</button></div>
-<div class="foot"><span>One dim pixel · Auto-clear after 20 s</span><button data-op="clear">Clear both</button></div>
+<div class="foot"><span>Pixel 0 at right · Clears in 20 s</span><button data-op="clear">Clear both</button></div>
+</div>
+<div id="panelC" hidden>
+<div id="pads" aria-label="APC Key 25 mk2 pad lights in camera orientation"></div>
+<div class="padOptions"><h2>APC Key 25 mk2</h2><div id="padStatus">Awaiting USB check</div>
+<p>Choose a colour, then tap a pad. The grid follows the camera view. Pad 0 is at the lower right.</p>
+<div id="palette" class="choices"><button data-shade="R" aria-pressed="false">Red</button><button data-shade="G" aria-pressed="true">Green</button><button data-shade="B" aria-pressed="false">Blue</button></div>
+<p id="selection">One pad · Clears after 15 s</p><button data-op="padOff">Clear pad</button></div>
+</div>
 </section>
-<section class="panel monitor"><div class="heading"><h2>Bench camera</h2><a href="../webcam/" target="_blank" rel="noopener" id="viewer">Open viewer ↗</a></div>
-<div id="feed"><img id="image" alt="Bench camera showing OLED, LED strip and APC pads" hidden><div id="noFeed"><svg width="42" height="32" viewBox="0 0 42 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5H27V27H3ZM27 13L39 6V26L27 19"/></svg><strong id="camstate">Private camera</strong><p id="camnote">Use the signed-in Labs viewer to see B’s outputs.</p></div></div>
+<section class="panel monitor"><div class="heading"><h2>Bench camera</h2><button id="tour" title="Try a short OLED, strip and pad sequence">Run light test</button><a href="../webcam/" target="_blank" rel="noopener" id="viewer">Open viewer ↗</a></div>
+<div id="feed"><img id="image" alt="Bench camera showing OLED, LED strip and APC pads" hidden><div id="noFeed"><svg width="42" height="32" viewBox="0 0 42 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5H27V27H3ZM27 13L39 6V26L27 19"/></svg><strong id="camstate">Private camera</strong><p id="camnote">Use the signed-in Labs viewer to see the OLED, strip and pad lights.</p></div></div>
 <div class="heading activity"><h2>Activity</h2><button id="wipe">Clear log</button></div>
 <div id="log" role="log" aria-live="polite"></div>
 </section>
 </div>
+<section class="panel usb"><div class="heading"><div><h2>C’s powered hub</h2><p id="portTime">Check C to refresh the USB inventory.</p></div><button data-op="devices">Check USB</button></div>
+<div id="portList">
+<div><strong>Realtek hubs</strong><small>0BDA · 5411</small><span id="hubs">—</span></div>
+<div><strong>TX USB Audio</strong><small>001F · 0B21</small><span id="audio">—</span></div>
+<div><strong>miniMIDI Studio</strong><small>CAFE · 4052</small><span id="studio">—</span></div>
+<div><strong>APC Key 25 mk2</strong><small>09E8 · 004E</small><span id="apc">—</span></div>
+</div>
+</section>
 </div>
 <section id="results" hidden>
 <div class="panel findings"><div class="heading"><h2>Bench notebook</h2><span class="label">19 DEC 2026 &nbsp; / &nbsp; PHYSICAL TESTS</span></div>
@@ -46,7 +64,7 @@
 <footer>miniMIDI Labs &nbsp; / &nbsp; Probe Hub <span id="mode">Read-only</span></footer>
 </main>
 <dialog id="dialog"><form id="pairForm"><div class="heading"><h2>Pair with the bench</h2><button type="button" id="cancel" aria-label="Close">×</button></div>
-<p>Enter the operator key to query boards and try B’s visual tests. Pairing lasts for this tab.</p>
+<p>Enter the operator key to query boards and control the OLED, strip and APC lights. Pairing lasts for this tab.</p>
 <label for="key">Operator key</label>
 <input id="key" type="password" maxlength="64" required autocomplete="off" autofocus>
 <p id="error" role="alert"></p>

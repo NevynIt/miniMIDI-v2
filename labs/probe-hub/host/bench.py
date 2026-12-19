@@ -16,6 +16,7 @@ from target import parse_role
 PROBE = "E6625887D3712437"
 PROFILE = "1.0-bench-6584c859e5bb"
 PANEL = "9573d7af0300"
+WORKBENCH = "3216d3cf4aa5"
 # Role, strap value, flash UID, Zero CK, IO, TX and RX.
 BOARDS = {
     1: ("A", 0, "5044187888936B1C", (26, 27, 28, 29)),
@@ -26,7 +27,7 @@ BOARDS = {
 
 def validate(action):
     if not isinstance(action, str) or not re.fullmatch(
-        r"check|(?:identify|echo)[123]|tag[A-Z0-9]{1,4}|grid|frame|clear|led[RGB](?:0[0-9]|1[0-9]|2[01])",
+        r"check|devices|padOff|pad[RGB][0-3][0-9]|(?:identify|echo)[123]|tag[A-Z0-9]{1,4}|grid|frame|clear|led[RGB](?:0[0-9]|1[0-9]|2[01])",
         action,
     ):
         raise Error("Unknown experiment")
@@ -78,7 +79,41 @@ def echo(p, slot):
     return times
 
 
+def inventory(p, result, action):
+    p.write(b"apc\n")
+    available = p.read_until(size=80) == f"APC {WORKBENCH}\n".encode()
+    if action == "check" and not available:
+        return
+    check(available, "USB host fixture unavailable on C")
+    p.write(b"devices\n")
+    response = p.read_until(size=80)
+    ports = re.fullmatch(rb"PORTS ([0-3]) ([0-6]) ([0-6]) ([01])\n", response)
+    check(ports, "No USB inventory from C")
+    result["devices"] = dict(
+        zip(("hubs", "audio", "studio", "apc"), map(int, ports.groups()))
+    )
+    if action.startswith("pad"):
+        check(ports[4] == b"1", "APC LED endpoint unavailable")
+        p.write((action + "\n").encode("ascii"))
+        check(
+            p.read_until(size=80) == f"OK {action}\n".encode(), "No APC acknowledgement"
+        )
+        result["output"] = action
+
+
+def slots(action):
+    validate(action)
+    if action == "check":
+        return list(BOARDS)
+    if action.startswith(("echo", "identify")):
+        return [int(action[-1])]
+    if action.startswith("pad") or action == "devices":
+        return [3]
+    return [2]
+
+
 def sample(d, c, slot, action):
+    check(slot in slots(action), "Wrong slot for action")
     role, code, uid, _ = BOARDS[slot]
     with bridge(d, c, slot) as p:
         start = time.monotonic()
@@ -92,11 +127,14 @@ def sample(d, c, slot, action):
         result = dict(slot=slot, role=role, code=code, uid=uid, ms=elapsed)
         if action.startswith("echo"):
             result["samples"] = echo(p, slot)
+        elif slot == 3 and not action.startswith("identify"):
+            inventory(p, result, action)
         elif action != "check" and not action.startswith("identify"):
             check(slot == 2, "Visual experiments require B")
             p.write(b"panel\n")
             check(
-                p.read_until(size=80) == f"PANEL {PANEL}\n".encode(),
+                p.read_until(size=80)
+                in {f"PANEL {rev}\n".encode() for rev in (PANEL, WORKBENCH)},
                 "Panel build unavailable",
             )
             p.write((action + "\n").encode("ascii"))
@@ -111,12 +149,7 @@ def sample(d, c, slot, action):
 
 
 def perform(action):
-    validate(action)
-    targets = (
-        list(BOARDS)
-        if action == "check"
-        else [int(action[-1]) if action.startswith(("echo", "identify")) else 2]
-    )
+    targets = slots(action)
     rows = []
     with lock(PROBE), Control(choose(discover(), PROBE), 0.6) as c:
         d = c.device

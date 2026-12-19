@@ -11,7 +11,7 @@ import struct
 import tempfile
 import time
 
-from bench import BOARDS, PROBE, PROFILE, bridge
+from bench import BOARDS, PROBE, PROFILE, PANEL, WORKBENCH, bridge
 from link import Control, choose, check, discover, fields, lock, run
 from target import Route, ocd_args, parse_role, target_image
 
@@ -73,10 +73,9 @@ def traffic(i, port, start):
     )
 
 
-def swd(d, fd, rate, start):
+def swd(d, fd, rate, start, image):
     if not rate:
         return []
-    image = target_image("artifacts/probe-hub-panel.uf2")
     results = []
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "flash"
@@ -140,12 +139,20 @@ def main():
                 ports[i] = p
         else:
             raise RuntimeError("Unexpected USB path")
+        ports[2].write(b"panel\n")
+        version = ports[2].read_until(size=80)
+        fixtures = {
+            f"PANEL {rev}\n".encode(): name
+            for rev, name in [(PANEL, "panel"), (WORKBENCH, "workbench")]
+        }
+        check(version in fixtures, "Expected B panel or workbench fixture")
+        image = target_image(f"artifacts/probe-hub-{fixtures[version]}.uf2")
         for khz in (0, 1000, 3000):
             with Control(d, 0.8) as c:
                 before = [fields(c.ask(f"DIAG {i}")) for i in ports]
             start = time.monotonic() + 0.05
             jobs = [pool.submit(traffic, i, p, start) for i, p in ports.items()]
-            debug = pool.submit(swd, d, fd, khz, start)
+            debug = pool.submit(swd, d, fd, khz, start, image)
             times = []
             timeouts = 0
             while time.monotonic() < start + SECONDS:

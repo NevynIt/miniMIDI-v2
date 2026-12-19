@@ -22,3 +22,7 @@ Additional MIT copyright notices for the above files and the baseline apply with
 - Copyright (c) 2019 Ha Thach (tinyusb.org)
 
 OpenOCD, GDB and picotool run as separate host tools. No copies of these executables are distributed here.
+
+## Three-board experiments
+
+The YD visual fixture uses TinyUSB 0.21.0 [MIT](TinyUSB-0.21). The temporary measurement builds also use [Pico-PIO-USB](Pico-PIO-USB) and the SDK copy of ChaN's [FatFs](FatFs). The ISO transport comes from the sibling [USB host lab](../../usb-descriptors/usb-host/iso.c). APC LED feedback follows Jill's GridPico example in `api/demo_apc_surface.h` at revision `2fa07061ca18`.
