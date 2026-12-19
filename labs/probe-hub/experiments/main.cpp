@@ -100,6 +100,10 @@ static void command(char *s) {
         tdm::last_beat = tdm::stream[0].frames;
         return reply("BEAT");
     }
+    if (!strcmp(s, "timing"))
+        return tdm::timing();
+    if (sscanf(s, "stamp %u", &a) == 1 && !tdm::rate && a >= 4 && a <= 192)
+        return tdm::arm(48000, 7, a);
     if (!strcmp(s, "stats"))
         return tdm::stats();
     if (sscanf(s, "arm %u %u", &a, &b) == 2 && !tdm::rate && a >= 1000 && a <= 48000 && b > 0 && b <= 7)

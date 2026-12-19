@@ -15,6 +15,8 @@ build/panel-test
 g++ -std=c++17 -Wall -Wextra -Werror -O2 -Isrc -DHUB_PANEL -DHUB_WORKBENCH tests/yd.cpp -o build/workbench-test
 build/workbench-test
 g++ -std=c++17 -Wall -Wextra -Werror -O2 -Isrc tests/console.cpp src/core.cpp -o build/console
+g++ -std=c++17 -Wall -Wextra -Werror -O2 -Iexperiments tests/stamps.cpp -o build/stamps-test
+build/stamps-test
 PYTHONPATH=host python3 -m unittest discover -s tests -v
 for elf in artifacts/zero/*.elf; do python3 tests/check_usb.py "$elf"; done
 g++ -std=c++17 -Wall -Wextra -Werror -O1 -g -fsanitize=address,undefined -no-pie -Isrc -DSIM_TEST src/{core,dap,sim}.cpp -o build/session-test

@@ -1,7 +1,7 @@
 """Start B and C as listeners before A enables the shared clock."""
 
 from run import session, ask, check, time, sys
-import pc, re
+import pc, re, signal
 from concurrent.futures import ThreadPoolExecutor
 
 
@@ -127,6 +127,7 @@ def mix(ps, seconds, usb_loop):
 
 
 if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
     with session() as ps:
         try:
             if sys.argv[1] == "recovery":

@@ -1,3 +1,5 @@
+#include "hardware/sync.h"
+#include "stamps.hpp"
 namespace tdm {
 constexpr uint words = 8, period = 32, count = 8192, mask = count - 1;
 alignas(1024) static uint32_t tx[3][period][words];
@@ -9,6 +11,59 @@ struct Stream {
     uint peer, read, frames, bad, seqerr, miss, peak, first, got, want, on, off, cc, expected;
 };
 static Stream stream[2];
+static stamps::Codec codec;
+alignas(8192) static uint32_t live[stamps::depth][words];
+static stamps::Returns responses[2];
+static uint lead, late;
+
+static void prepare_stamps(uint delay) {
+    lead = delay;
+    late = 0;
+    for (auto &r : responses)
+        r = {};
+    if (!lead)
+        return;
+    codec.prepare(tx);
+    for (unsigned i = 0; i < stamps::depth; i++) {
+        auto frame = live[i];
+        memcpy(frame, tx[board][i & 31], words * sizeof(uint32_t));
+        frame[4] = board ? stamps::none : i;
+        frame[5] = board ? 0 : frame[2];
+        frame[7] = codec.checksum(board, i, frame[4], frame[5]);
+    }
+}
+
+// A replenishes each transmitted slot for the next DMA revolution. B and C
+// schedule the received timestamp and event for a particular future frame.
+// Skip a slot if DMA is already reading it, even after an interrupt delay.
+static void schedule(uint pos, uint stamp, uint event) {
+    auto frame = live[pos & (stamps::depth - 1)];
+    uint crc = codec.checksum(board, pos, stamp, event);
+    auto irq = save_and_disable_interrupts();
+    const uint next = (~dma_channel_hw_addr(dma[0])->transfer_count + 7u) / 8u;
+    if (pos <= next)
+        ++late;
+    else {
+        frame[4] = stamp;
+        frame[5] = event;
+        frame[7] = crc;
+        __dmb();
+    }
+    restore_interrupts(irq);
+}
+
+static void timing() {
+    char pair[2][155];
+    for (uint i = 0; i < 2; ++i) {
+        auto &r = responses[i];
+        snprintf(pair[i], sizeof pair[i], "%c hits=%lu stale=%lu first=%lu max=%lu order=%lu active=%lu",
+                 'A' + stream[i].peer, (unsigned long)r.good, (unsigned long)r.stale,
+                 (unsigned long)r.first_stale, (unsigned long)r.max_delay, (unsigned long)r.out_of_order,
+                 (unsigned long)r.playing);
+    }
+    reply("TIMING lead=%u tx_late=%u %s %s", lead, late, pair[0], pair[1]);
+}
+
 // Capture one small, complete phrase from C at A, starting at its note-on.
 struct Event {
     uint32_t audio, midi;
@@ -93,7 +148,8 @@ static void stop() {
     }
     record = false;
 }
-static void arm(uint hz, uint lanes) {
+static void arm(uint hz, uint lanes, uint delay = 0) {
+    prepare_stamps(delay);
     rate = hz;
     active = lanes;
     for (uint i = 4; i <= 9; ++i)
@@ -134,9 +190,9 @@ static void arm(uint hz, uint lanes) {
         pio_sm_exec(pio1, 0, pio_encode_out(pio_y, 32));
     }
     auto conf = dma_channel_get_default_config(dma[0]);
-    channel_config_set_ring(&conf, false, 10);
+    channel_config_set_ring(&conf, false, lead ? 13 : 10);
     channel_config_set_dreq(&conf, pio_get_dreq(pio1, 0, true));
-    dma_channel_configure(dma[0], &conf, &pio1->txf[0], tx[board], UINT32_MAX, true);
+    dma_channel_configure(dma[0], &conf, &pio1->txf[0], lead ? live : tx[board], UINT32_MAX, true);
     begin = last = last_data = time_us_32();
     max_pause = 0;
     pio_set_sm_mask_enabled(pio1, 6, true);
@@ -179,13 +235,39 @@ static void __not_in_flash_func(service)() {
             s.expected = (seq + 1) & 31;
             ++s.frames;
             uint w = 0;
-            while (w < 8 && p[w] == ref[w])
+            uint index = s.read / 8 - 1;
+            const uint limit = lead ? 4 : 8;
+            while (w < limit && p[w] == ref[w])
                 ++w;
+            if (lead) {
+                if (!board && !i) {
+                    const uint future = index + stamps::depth;
+                    schedule(future, future, tx[0][future & 31][2]);
+                }
+                if (w == limit) {
+                    const uint stamp = p[4], event = p[5];
+                    const uint want_event = stamp == stamps::none ? 0 : tx[0][stamp & 31][2];
+                    if (event != want_event)
+                        w = 5;
+                    else if (p[6] != ref[6])
+                        w = 6;
+                    else if (p[7] != codec.checksum(s.peer, seq, stamp, event))
+                        w = 7;
+                    else {
+                        w = 8;
+                        responses[i].receive(index, s.peer ? lead : 0, stamp, event);
+                        if (board && !s.peer && stamp == index)
+                            schedule(index + lead, stamp, p[2]);
+                    }
+                }
+            }
             if (w != 8) {
                 if (!s.bad) {
                     s.first = (s.frames - 1) * 8 + w;
                     s.got = p[w];
-                    s.want = ref[w];
+                    s.want = lead && w == 7   ? codec.checksum(s.peer, seq, p[4], p[5])
+                             : lead && w == 5 ? (p[4] == stamps::none ? 0 : tx[0][p[4] & 31][2])
+                                              : ref[w];
                 }
                 ++s.bad;
             } else {
