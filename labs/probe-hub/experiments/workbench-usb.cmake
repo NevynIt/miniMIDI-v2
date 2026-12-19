@@ -40,6 +40,15 @@ string(REPLACE "${callback}" "${callback}\n${apc}" usbh "${usbh}")
 if(NOT usbh MATCHES "0x09e8")
   message(FATAL_ERROR "Unexpected native USB enumeration")
 endif()
+# Retry descriptor reads and SET_ADDRESS on the same downstream port. Keep the
+# upstream failure path for all other transfers and for exhausted retries.
+set(attach "static void enum_new_device(hcd_event_t *event) {")
+set(failed "    enum_full_complete(false); // failed to enum")
+string(REPLACE "${attach}" "#include \"workbench-enum.h\"\n${attach}\n  port_restarts = 0;" usbh "${usbh}")
+string(REPLACE "${failed}" "    if (workbench_retry_discovery(xfer)) return;\n${failed}" usbh "${usbh}")
+if(NOT usbh MATCHES "workbench_retry_discovery" OR NOT usbh MATCHES "port_restarts = 0")
+  message(FATAL_ERROR "Unexpected native USB address handling")
+endif()
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/workbench-hcd.c" "${hcd}")
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/workbench-usbh.c" "${usbh}")
 target_sources(hub_program PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/workbench-hcd.c"
