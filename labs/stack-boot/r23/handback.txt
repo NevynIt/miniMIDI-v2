@@ -1,0 +1,86 @@
+probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+2026-12-19T22:32:49Z Exclusive, operator stopped, registry matches
+SRAM cdfcf18209c8b3b047d1ca9381d1869c52210b9f5b71475a964d10503c754f1e 30516 0x20007734 0x200168c0 134400
+OK STATUS slot=0 active=0 epoch=1551 queued=0 pending=0
+OK INFO serial=E6625887D3712437 board=waveshare_rp2040_zero profile=bench proto=1 run=0
+OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+OK PINS slot=1 swclk=26 swdio=27 tx=28 rx=29 run=255 run_enabled=0 uart=pio
+OK PINS slot=2 swclk=3 swdio=2 tx=0 rx=1 run=255 run_enabled=0 uart=uart0
+OK PINS slot=3 swclk=6 swdio=7 tx=4 rx=5 run=255 run_enabled=0 uart=uart1
+probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+slot=1 role=A id=0 uid=5044187888936B1C
+heartbeat 1718968580 1719149336
+verified 1 49152 bytes, GP18-20 and PIO idle
+probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+slot=2 role=B id=2 uid=50447350C057631C
+heartbeat 3819284591 3819398676
+verified 2 49152 bytes, GP18-20 and PIO idle
+probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+slot=3 role=C id=1 uid=5044187858B16B0C
+heartbeat 576000560 576017952
+verified 3 49152 bytes, GP18-20 and PIO idle
+{'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}}
+OK STATUS slot=0 active=0 epoch=1557 queued=0 pending=0
+OK DIAG commands=33035 rejects=0 packets=1395082 stale=0 forced=0 faults=0 events=87875 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
+OK DIAG slot=1 enabled=0 baud=115200 rx=4506540 tx=2510031 overflow=1 errors=2
+OK DIAG slot=2 enabled=0 baud=115207 rx=3790726 tx=646663 overflow=0 errors=7
+OK DIAG slot=3 enabled=0 baud=115207 rx=1014782 tx=1107385 overflow=0 errors=5
+probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+2026-12-19T22:32:53Z Exclusive, operator stopped, registry matches
+Previous MPU control 5
+UID, SRAM, new MPU guard and idle GP18-20 verified 3 5044187858B16B0C
+probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+2026-12-19T22:32:55Z Exclusive, operator stopped, registry matches
+Previous MPU control 5
+UID, SRAM, new MPU guard and idle GP18-20 verified 2 50447350C057631C
+probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+2026-12-19T22:32:57Z Exclusive, operator stopped, registry matches
+Previous MPU control 5
+UID, SRAM, new MPU guard and idle GP18-20 verified 1 5044187888936B1C
+probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+2026-12-19T22:32:59Z Exclusive, operator stopped, registry matches
+slot=1 role=A id=0 uid=5044187888936B1C
+22:32:59 info R23 idle A 5044187888936B1C hz=120000000
+slot=2 role=B id=2 uid=50447350C057631C
+22:32:59 info R23 idle B 50447350C057631C hz=120000000
+slot=3 role=C id=1 uid=5044187858B16B0C
+22:32:59 info R23 idle C 5044187858B16B0C hz=120000000
+22:32:59 201 ARM
+22:32:59 201 ARM
+22:32:59 201 ARM
+22:33:05 stats R23 A end=1 slots=7500 late=0 pio=0 work=111 worst=111 slow=0 localOE=0 before=0 disabled=0 quiet=0 after=0 assigned=0 missing=232 first=1400 resumed=1632 wet=1725 attacks=0 releases=0 held=0
+R23 A end=1 slots=7500 late=0 pio=0 work=111 worst=111 slow=0 localOE=0 before=0 disabled=0 quiet=0 after=0 assigned=0 missing=232 first=1400 resumed=1632 wet=1725 attacks=0 releases=0 held=0
+22:33:05 stats R23 B end=1 slots=7500 late=0 pio=0 work=192 worst=192 slow=0 localOE=0 before=0 disabled=0 quiet=0 after=0 assigned=0 missing=0 first=0 resumed=0 wet=0 attacks=24 releases=24 held=0
+R23 B end=1 slots=7500 late=0 pio=0 work=192 worst=192 slow=0 localOE=0 before=0 disabled=0 quiet=0 after=0 assigned=0 missing=0 first=0 resumed=0 wet=0 attacks=24 releases=24 held=0
+22:33:05 stats R23 C end=1 slots=7500 late=0 pio=0 work=83 worst=83 slow=0 localOE=0 before=1 disabled=1 quiet=230 after=1 assigned=1 missing=0 first=0 resumed=0 wet=0 attacks=0 releases=0 held=0
+R23 C end=1 slots=7500 late=0 pio=0 work=83 worst=83 slow=0 localOE=0 before=1 disabled=1 quiet=230 after=1 assigned=1 missing=0 first=0 resumed=0 wet=0 attacks=0 releases=0 held=0
+loss=A stale=0 missing=0 first=0 resumed=0 wet=0 repeatFrame=0 attacks=24 offs=24 held=0 changed=0 zeroAgainstNonzero=0 cutStep=98
+loss=C stale=0 missing=232 first=1400 resumed=1632 wet=1725 repeatFrame=64224 attacks=24 offs=24 held=0 changed=11448 zeroAgainstNonzero=4495 cutStep=98
+loss=C stale=1 missing=6100 first=1400 resumed=0 wet=0 repeatFrame=0 attacks=24 offs=24 held=0 changed=82805 zeroAgainstNonzero=31300 cutStep=98
+loss=B stale=0 missing=232 first=1400 resumed=1632 wet=0 repeatFrame=0 attacks=23 offs=23 held=0 changed=16920 zeroAgainstNonzero=8751 cutStep=98
+201 SHA256 21a14f9608efba3e99fa25a0c20c2b20ea534f7ca37e537a1b21bc22d983d14a different frames 0 max error 0
+OK STATUS slot=0 active=0 epoch=1571 queued=0 pending=0
+OK INFO serial=E6625887D3712437 board=waveshare_rp2040_zero profile=bench proto=1 run=0
+OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+OK PINS slot=1 swclk=26 swdio=27 tx=28 rx=29 run=255 run_enabled=0 uart=pio
+OK PINS slot=2 swclk=3 swdio=2 tx=0 rx=1 run=255 run_enabled=0 uart=uart0
+OK PINS slot=3 swclk=6 swdio=7 tx=4 rx=5 run=255 run_enabled=0 uart=uart1
+probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+slot=1 role=A id=0 uid=5044187888936B1C
+heartbeat 20206719 20387373
+verified 1 49152 bytes, GP18-20 and PIO idle
+probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+slot=2 role=B id=2 uid=50447350C057631C
+heartbeat 15526059 15640894
+verified 2 49152 bytes, GP18-20 and PIO idle
+probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+slot=3 role=C id=1 uid=5044187858B16B0C
+heartbeat 2698893 2716169
+verified 3 49152 bytes, GP18-20 and PIO idle
+{'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}}
+OK STATUS slot=0 active=0 epoch=1577 queued=0 pending=0
+OK DIAG commands=33268 rejects=0 packets=1410077 stale=0 forced=0 faults=0 events=89153 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
+OK DIAG slot=1 enabled=0 baud=115200 rx=4506854 tx=2510049 overflow=1 errors=2
+OK DIAG slot=2 enabled=0 baud=115207 rx=3791031 tx=646681 overflow=0 errors=7
+OK DIAG slot=3 enabled=0 baud=115207 rx=1015116 tx=1107415 overflow=0 errors=5
+Released 2026-12-19T22:33:16Z
