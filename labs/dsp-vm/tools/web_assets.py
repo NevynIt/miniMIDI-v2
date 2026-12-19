@@ -10,6 +10,10 @@ web = Path("web")
 files = {p.name: p for p in web.iterdir() if p.is_file() and p.suffix != ".html"}
 files.update({str(p): p for p in Path("examples").iterdir() if p.is_file()})
 files.update({p.name: p for p in dist.glob("*.wasm")})
+# Share the mMedia indexer and fixture writers. Never package a library or a build directory.
+files["player.wasm"] = Path("build-sampler/player.wasm")
+for module in ("indexer.js", "samples.js"):
+    files[module] = Path("../mmedia/src") / module
 
 # Relative module imports, worklets, WASM and example data must all come from
 # the same build, even on a phone that cached the previous patch bench.

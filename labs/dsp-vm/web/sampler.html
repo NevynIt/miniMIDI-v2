@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sampler · miniMIDI DSP Lab</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="sampler.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <a href="/minimidi" aria-label="miniMIDI Labs">
+          <svg
+            viewBox="0 0 42 32"
+            width="38"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3.6"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M3 14v4m7-11v18m7-22v26m7-18v10m7-16v22m7-15v8" /></svg
+          >miniMIDI </a
+        ><span>DSP Lab</span>
+      </div>
+      <div class="spacer"></div>
+      <a class="action" href="./">Patch bench</a>
+      <a class="action" href="studio.html">Studio</a>
+    </header>
+    <main>
+      <div class="title">
+        <h1>Sampler</h1>
+        <span>Pico C++ &nbsp; / &nbsp; WASM &nbsp; · &nbsp; 48 kHz</span>
+      </div>
+      <section class="presets" aria-label="Demo instruments">
+        <button disabled id="keys" aria-pressed="false">
+          <small>01 &nbsp; SoundFont · SF2</small>Cloud Keys
+        </button>
+        <button disabled id="bells" aria-pressed="false">
+          <small>02 &nbsp; Decent Sampler · WAV</small>Glass Bells
+        </button>
+      </section>
+      <section class="deck" aria-label="Play instrument">
+        <div class="screen">
+          <canvas aria-label="Sample waveform" width="1200" height="156"></canvas>
+          <div class="readout"><b id="note">—</b><span id="layer">Indexing…</span></div>
+          <div class="stats"><span id="voices">0 voices</span><span id="reads"></span></div>
+        </div>
+        <div class="controls">
+          <label for="velocity">Velocity <output id="value" for="velocity">96</output></label>
+          <input id="velocity" type="range" min="1" max="127" value="96" />
+          <button id="pedal" aria-pressed="false">Sustain</button>
+          <button id="ember" aria-pressed="false" title="Two stages of drive and a low-pass filter">
+            Ember FX
+          </button>
+          <button id="stop">Stop</button>
+        </div>
+        <div id="piano" role="group" aria-label="Piano keyboard"></div>
+        <div class="footline">
+          <button id="down" aria-label="Octave down">−</button><span id="range"></span
+          ><button id="up" aria-label="Octave up">+</button>
+          <div class="spacer"></div>
+          <button id="phrase" aria-pressed="false">▶ Play a phrase</button>
+        </div>
+      </section>
+      <p id="tip">Tap the keys or play A S D F G H J K. Hold Space to sustain.</p>
+      <p id="status" role="status">Preparing two original instruments locally…</p>
+      <details>
+        <summary>Play your own files</summary>
+        <p>
+          Choose a PCM16 SoundFont or a folder with a loose .dspreset and its WAVs. Files stay on this
+          device. The indexer checks each source before the first note. Large banks can take a while.
+        </p>
+        <div class="controls">
+          <button disabled id="open">Choose SF2</button><input id="sf" type="file" accept=".sf2" hidden />
+          <button disabled id="folder">Choose folder</button
+          ><input id="tree" type="file" webkitdirectory multiple hidden />
+          <select id="sources" aria-label="Source" hidden></select>
+          <select id="program" aria-label="Program" hidden></select>
+        </div>
+      </details>
+    </main>
+    <script type="module" src="sampler.js"></script>
+  </body>
+</html>

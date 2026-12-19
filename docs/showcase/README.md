@@ -8,6 +8,8 @@ The Pages build embeds `studio-it.json` and `studio-language.js` in the publishe
 
 The top-left miniMIDI link returns to this gallery. `navigation.py` adapts the headers in the published files. The authenticated labs have their own [index links](../../labs/AGENTS.md#return-to-the-labs-index).
 
+The DSP-VM [sampler](../../labs/dsp-vm/sampler/README.md) runs at `dsp-vm/sampler.html`. The DSP web build compiles the Pico sampler to WASM and includes the shared mMedia indexer. Run `/opt/browser-venv/bin/python labs/dsp-vm/tests/showcase_sampler.py build/site` in the built source tree to exercise both instruments with offline stereo rendering. The demo files are generated locally.
+
 The [mMedia sample browser](../../labs/mmedia/README.md) runs at `mmedia/`. When its sources change, [refresh and test the Vite snapshot](../../labs/mmedia/README.md#run-and-verify) before syncing. The gallery copies its HTML, scripts, stylesheet, cover sheets and notices without needing an npm registry. Demo instruments are generated in the browser. Keep personal samples and card files out of the release.
 
 The build also compiles Switchback, APC Surfaces and Virtual Rig from the same source revision as Sequencer. It bundles [Jump to Nine](../../labs/sequencer/fixtures/r03/README.md) with its tested WebAssembly engine. Only the browser files and notices ship. The bench services, measurement logs and private recordings stay outside the gallery.

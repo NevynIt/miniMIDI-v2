@@ -11,4 +11,5 @@ for mode in FLOAT32 FIXED16 FIXED32 FLOAT64; do
   cp "$dir/engine.wasm" "dist/$mode.wasm"
 done
 tools/tide.sh
+bash sampler/build.sh
 python3 tools/web_assets.py

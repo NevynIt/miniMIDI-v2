@@ -1,6 +1,10 @@
 # miniMIDI DSP-VM Lab
 
-[**R12 · Play sampled instruments in mMedia**](sampler/README.md) · [Real SD and USB measurements](sampler/RESULTS.md)
+**[Play the sampler](https://ai.dweomyr.it/minimidi/dsp-vm/sampler.html)** · [SoundFont and Decent Sampler](sampler/README.md) · [SD and USB measurements](sampler/RESULTS.md)
+
+Try **Glass Bells** at velocity **79**, then **80**. Play the same key with **A** or tap **Play a phrase**. The C++ instrument selects a different WAV for the second strike.
+
+**[R22 · One FM instrument across three boards](spread/README.md)** · 48 voices on the RP2040 rig. Compare the single-board render, a missing player and the cost of checking each return.
 
 ## Glass Tide · take over a six-voice FM performance
 

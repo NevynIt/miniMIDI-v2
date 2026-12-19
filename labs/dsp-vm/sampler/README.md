@@ -1,5 +1,29 @@
 # Live sampled instruments · R12
 
+## Play in DSP Lab
+
+[**Open the sampler**](https://ai.dweomyr.it/minimidi/dsp-vm/sampler.html) or choose **Play the sampler** in the gallery. The built page is `dsp-vm/sampler.html`. Audio starts only with a note or **Play a phrase**. Tap several keys, slide between them, or use **A S D F G H J K**. **Space** holds the pedal. **Stop** clears voices and queued audio.
+
+| Try | What to watch |
+|---|---|
+| Cloud Keys · PCM16 SoundFont | Play a chord and toggle Ember FX. The scope shows the output of the C++ sampler and its optional Fixed16 VM effect. |
+| Glass Bells · loose Decent Sampler preset | Strike C4 at velocity 79 and 80. The source changes from Soft.wav to Bright.wav. **Play a phrase** repeats a figure at 65 and 112. |
+| Play your own files | Select a local SF2 or a folder with a .dspreset and WAVs. Files stay local. Use the program selector for multiple playable presets. |
+
+[The page](../web/sampler.js) generates original demo files in memory, uses [mMedia’s indexer](../../mmedia/src/indexer.js) and answers the player's random reads with bounded file slices. The SoundFont index takes 130 bytes. The two-layer Decent Sampler index takes 229. The page uses eight voices and accepts indexes up to 1 MiB. Expect a scan on opening a large library. The browser schedules 512-frame chunks of 48 kHz stereo. The engine renders eight 64-frame blocks per chunk. Browse the format limits below.
+
+[WASM](wasm.cpp) and [Pico](pico/stream.hpp) both instantiate [samples::Instrument](instrument.hpp). The gallery compiles the player from source during `tools/web.sh`. The two shared JavaScript modules and player binary live in the same versioned asset directory as the page code. Only those modules, generated tones and the engine are needed.
+
+Run `bash sampler/check.sh` after the DSP web build. To check a [clean gallery](../../../docs/showcase/README.md#build-and-preview) use the following from the root of the archive.
+
+```sh
+/opt/browser-venv/bin/python labs/dsp-vm/tests/showcase_sampler.py build/site
+```
+
+The test substitutes an OfflineAudioContext before opening the gallery. It verifies the actual module bytes against the freshly compiled binary, inspects native counters, and renders PCM without a playback device. On 19 December 2026 both formats produced nonzero output, two attacks, two pedal releases, two peak voices and zero starved or clipped samples. The test also imports generated local files, switches presets, checks the phrase and Ember controls, stops on blur, and returns via the logo. The 25,309-byte module tested had SHA-256 `3ed230a55d0617228f06e903954534a24823b3cb8a2cd8fa6089512af03be1b1`.
+
+## Build a set in mMedia
+
 **[Try mMedia](https://ai.dweomyr.it/minimidi/mmedia/) · [Physical results and target estimates](RESULTS.md) · [Bench procedure](pico/README.md)**
 
 Choose **Play demo**, close the normal instrument player and select **Prepare for miniMIDI → Prepare**. Play the keys, try **Ember FX** or connect a MIDI keyboard. Add two sounds to a set, save it and reopen the `.mmi` from the same library. Program Change 0 and 1 choose the two instruments. For your own files use **Open folder** and choose `miniMIDI` or `Samples`. All keys are included by default.
