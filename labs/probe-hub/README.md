@@ -16,9 +16,9 @@ On a spare non-W board, hold BOOTSEL while connecting USB, release it and copy t
 
 ## Bench status
 
-**Current harness** · [Bench handback](../environment/BENCH.md). The Zero runs `1.0-bench-6584c859e5bb`. [All three YDs](docs/verification.md#three-yd-reachability) returned matching identities over UART and SWD. Their running firmware matched the shared YD UF2. One SWD read on B failed before 20 successful repeats.
+**Current harness** · [Bench handback](../environment/BENCH.md). The Zero runs `1.0-bench-6584c859e5bb`. A, B and C run the shared workbench image `131f36de6e35` with [verified slot identities](docs/results/handback.log). B controls the display and strip. C hosts the powered hub and APC lights. The temporary firmware that runs A’s USB device, the black hub and TDM is available in [experiments](experiments/README.md).
 
-The [silent bench test plan](docs/quiet-bench-plan.md) covers remote recovery, visible outputs, storage, inter-board timing and USB. Keep both speakers off until Jill explicitly enables them.
+In the [silent trials](docs/quiet-bench-results.md), all six TDM paths ran at 48 kHz for over 31 minutes without detected frame loss. Short event deadlines, long display writes and USB restarts exposed separate failure modes. The microSD reports locked. Keep both speakers off until Jill explicitly enables them.
 
 **Earlier single-target setup** · Zero build `1.0-hub-1a19c9020ddc`. USB updates, rollback, all five functions, programming and debugging Target 1, SWD resets and interrupted-session recovery [passed on the bench](docs/commissioning.md). The original Target 1 ran the [SWD fixture](artifacts/probe-hub-target.uf2). See [measurements and remaining tests](docs/verification.md).
 

@@ -55,8 +55,58 @@ def spot(im, base, channel, strip):
     return (pixels, round(xsum / total), round(ysum / total)) if total else (0, -1, -1)
 
 
-def observe(c, slot, ops):
+def pad_centers():
+    # Interpolate from the four corners observed in this fixed camera setup.
+    # Sample pad centres. Exclude the bright reflections on the desk.
+    for i in range(40):
+        u, v = (i // 8) / 4, (i % 8) / 7
+        x = (1 - v) * (225 - 144 * u) + v * (432 - 163 * u)
+        y = (1 - v) * (425 - 67 * u) + v * (124 - 91 * u)
+        yield round(x), round(y)
+
+
+def pad_levels(im, base):
+    # The illuminated face often clips white, while the nearby reflections
+    # stay red. Compare the same physical cell across the whole sweep.
+    now, ref = im.load(), base.load()
+    for cx, cy in pad_centers():
+        total = 0
+        for x in range(cx - 11, cx + 12):
+            for y in range(cy - 11, cy + 12):
+                r, g, _ = now[x, y]
+                r0, g0, _ = ref[x, y]
+                total += 2 * (r - r0) + (g - g0)
+        yield round(total / (3 * 23 * 23), 2)
+
+
+def compare_positions(levels):
+    # Compare each physical spot against its OWN measurements with the
+    # other 39 lights on. Never force a one-to-one assignment.
+    confirmed = 0
+    for i in range(40):
+        on = min(frame[i] for frame in levels[i])
+        off, other = max(
+            (frame[i], k) for k, pair in levels.items() if i != k for frame in pair
+        )
+        certain = on > max(0, off) + 2
+        confirmed += certain
+        print(
+            "region",
+            i,
+            "min_on",
+            on,
+            "max_other",
+            off,
+            "other_pad",
+            other,
+            "distinct" if certain else "inconclusive",
+        )
+    print("Distinct positions", confirmed, "of 40")
+
+
+def observe(c, slot, ops, locate=False):
     reset = "clear" if slot == 2 else "padOff"
+    levels = {}
 
     def run(op):
         row = sample(c.device, c, slot, op)
@@ -75,6 +125,11 @@ def observe(c, slot, ops):
             time.sleep(1.15)
             for _ in range(2):
                 stamp, im = fresh(max(stamp, time.time_ns() - 100000000))
+                if locate:
+                    measured = list(pad_levels(im, base))
+                    levels.setdefault(int(op[4:]), []).append(measured)
+                    print("frame", stamp, "levels", *measured, flush=True)
+                    continue
                 print(
                     "frame",
                     stamp,
@@ -95,11 +150,13 @@ def observe(c, slot, ops):
                 [spot(im, base, color, slot == 2)[0] for color in "RGB"],
                 flush=True,
             )
+    if locate:
+        compare_positions(levels)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("test", choices=["corners", "pads", "strip"])
+    parser.add_argument("test", choices=["corners", "pads", "strip", "positions"])
     args = parser.parse_args()
     with lock(PROBE), Control(choose(discover(), PROBE), 2) as c:
         check(
@@ -114,6 +171,8 @@ def main():
         fresh(0)
         if args.test == "strip":
             observe(c, 2, [f"led{color}{i:02}" for color in "RGB" for i in range(22)])
+        elif args.test == "positions":
+            observe(c, 3, [f"padR{i:02}" for i in range(40)], locate=True)
         else:
             ids = [0, 7, 32, 39] if args.test == "corners" else range(40)
             observe(c, 3, [f"pad{'RGB'[i%3]}{i:02}" for i in ids])

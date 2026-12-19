@@ -2,13 +2,23 @@
 
 **Handback · 19 December 2026.** The installed harness uses a Waveshare RP2040-Zero running **`bench`** and three YD-RP2040 positions. Use the [installed wiring](../probe-hub/docs/wiring.md#minimidi-bench), [interactive map](../probe-hub/docs/bench-map.html), [wire checklist](../probe-hub/docs/bench-wires.csv) and [YD pin definitions](../probe-hub/src/yd_bench.hpp). The original single-Pico commissioning log and the older `hub` and `sides` pinouts describe different setups.
 
+## Installed firmware and current access
+
+The three YDs now run the same [silent workbench image](../probe-hub/artifacts/probe-hub-workbench.uf2), revision `131f36de6e35`. The [install log](../probe-hub/docs/results/handback.log) includes the earlier failed start on C and the subsequent flash checks. On SWD look for `web-A-131f36de6e35`, `web-B-131f36de6e35` and `web-C-131f36de6e35`. The Zero probe is unchanged.
+
+- A answers over UART. Its PC USB device and PIO host were enabled only in the temporary experiments. Expect A to be absent from the PC’s USB device list.
+- B accepts short display tags, test patterns and one dim pixel. C starts the native USB host for inventory and APC pad feedback. These functions require the matching role and UID. **Leave both speakers off.** A and C GP18–20 stay idle. TDM, the card, USB audio and both microphones are inactive in this build.
+- Jill’s [live workbench](https://ai.dweomyr.it/minimidi/probe-hub/) uses the probe briefly per paired action. Disconnect the operator and stop the [operator service](../probe-hub/experiments/README.md#workbench) before assigning the bench to another session. The default static service can stay available.
+- At 02:08:48 UTC all three identities matched, the SWD heartbeats advanced, C reported two controllers and three peripherals, and the displays were clear. SWD was deselected and the three UART bridges were off. B showed seven cumulative UART errors and zero overflows. A repeat with 100 separate connections and 1,000 checked packets added no errors.
+
 ## What has been verified
 
 - **Probe** · White USB cable, host path `3-1` at handback, 2 MiB flash. The [bench UF2](../probe-hub/artifacts/zero/probe-hub-zero-bench.uf2) matched flash in BOOTSEL. After reboot, build `1.0-bench-6584c859e5bb` reported the expected 12 pins, passed self-test and exposed CMSIS-DAP, one control port and three target UARTs.
 - **Main YD** · Grey braided USB-C to the PC, path `5-1`, 16 MiB flash. The [YD fixture](../probe-hub/artifacts/probe-hub-yd.uf2) matched flash in BOOTSEL. After both boards rebooted, three physical UART queries on slot 1 returned `role=A id=0` and the same UID read via USB. Probe counters showed 108 bytes received, 3 sent, zero errors and zero overflows. The slot 1 UART bridge was released and SWD left deselected.
 - **All three YDs** · [Physical checks and full UIDs](../probe-hub/docs/verification.md#three-yd-reachability) confirmed A, B and C in slots 1, 2 and 3. Each UART answered three times at 115200 baud. SWD showed advancing heartbeats and the same YD firmware on each board. B had one failed flash read followed by 20 matching reads. All UART bridges were released and SWD deselected.
 - **Webcam** · Path `3-2` now belongs to the host camera. Labs receives [read-only frames](WEBCAM.md#verify-a-visible-output). The useful targets are B’s OLED and RGB strip and the APC Key 25 pad grid.
-- **Still open** · Programming and resets through this harness, sustained traffic, inter-board transfers and peripheral operation. Seeing a module on camera or a CDC port on the probe does not establish a working link. The YD fixture answers UART commands and leaves the application peripherals idle. A disappears from USB when this fixture runs.
+- **Physical experiments** · SWD programming and verification on all three YDs, UART and BOOTSEL recovery on B, 54,000 checked UART replies, I²C discovery, B’s display, strip and mic, six directed TDM paths at 48 kHz, both USB hubs, silent duplex on the separate audio adapter and APC pad lighting. See the [measurements, failures and limits](../probe-hub/docs/quiet-bench-results.md). The earlier UART-only checks above used the original fixture.
+- **Still open** · A’s card reports locked after attempted erasure. Use a replacement for storage tests. A–B USB occasionally times out. The APC may be absent on warm starts. Recheck C’s inventory before pad feedback. Physical keyboard input, A’s mic and both speaker paths remain untested.
 
 ## Board and peripheral map
 
@@ -17,10 +27,10 @@ Positions follow the [harness sheet](../probe-hub/docs/bench-harness.pdf) with t
 | Probe slot · YD | GP27/GP26 at boot | USB path and local peripherals |
 | --- | --- | --- |
 | 1 · A, lower left | `00`, ID 0 | Main board. PC USB device. PIO USB host on GP16/17 (D+/D−) toward the black hub and B. SPI1 microSD on GP10–13 (CLK, MOSI, MISO, CS), left microphone, left MAX98357A amplifier and speaker. |
-| 2 · B, upper right | `10`, ID 2 | USB device for A’s black hub. Right microphone. 0.96-inch OLED on local I²C0 GP28/29 (SDA/SCL), expected 7-bit address `0x3C`, controller unconfirmed. Addressable RGB strip data on GP14. |
+| 2 · B, upper right | `10`, ID 2 | USB device for A’s black hub. Right microphone. 0.96-inch OLED on local I²C0 GP28/29 (SDA/SCL), observed 7-bit address `0x3C`, controller unconfirmed. Addressable RGB strip data on GP14. |
 | 3 · C, lower right | `01`, ID 1 | Right MAX98357A amplifier and speaker. Native USB host path to the powered hub for the USB audio adapter/headset, second miniMIDI Zero and APC Key 25. The second Zero is separate from the debug probe. |
 
-The strap pins are local inputs. Both open (`11`) or inconsistent samples select diagnostics. **A role, slot or cable position alone never authorizes programming.** Confirm the full device identity and image for the assigned board. Keep the two [hub power checks](../probe-hub/docs/bench-build.md#supply-and-usb-connections) open until verified by the operator. In particular, [C’s upstream VBUS requirement](../probe-hub/docs/yd-rp2040-usb-power.md) is separate from its supply. The PC and Labs should not be expected to enumerate C’s peripherals directly.
+The strap pins are local inputs. Both open (`11`) or inconsistent samples select diagnostics. **A role, slot or cable position alone never authorizes programming.** Confirm the full device identity and image for the assigned board. The operator confirmed the black hub’s external supply and reported no VBUS feed from C’s VIN to the powered hub. Both data paths worked as wired. [Keep C’s VIN and VOUT separate](../probe-hub/docs/yd-rp2040-usb-power.md). The [power notes](../probe-hub/docs/bench-build.md#supply-and-usb-connections) cover port limits and reverse-current protection, which the data tests cannot verify. C enumerates its own peripherals.
 
 ## Signal ownership
 

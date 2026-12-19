@@ -7,20 +7,25 @@ const targets=[
 ];
 const facts=[
   ['Verified','Three independent targets','All three YD-RP2040 boards reported the expected flash UID over UART and SWD. Their heartbeats advanced independently. Select Details on a board for pins and strap values.'],
+  ['Installed','Silent workbench','The same firmware on A, B and C exposes the identity and packet tests. B runs the visual controls. C hosts the powered hub. The TDM, A’s two USB paths, storage and audio tests below used separate firmware.'],
   ['Passed','54,000 packets','Each UART ran at 300 packets/s for 60 s. No losses, CRC failures or overflows. All 16 concurrent SWD reads of B matched. The slowest control query took 14.94 ms.'],
   ['Recovered','B through BOOTSEL','B restarted by UART, entered the USB loader and returned by SWD. A and C kept answering. B’s probe error counter increased by two during this exercise.'],
-  ['Observed','B’s OLED and strip','The OLED acknowledged 0x3C. The camera showed B42 and the border. A dim red pixel was visible between positions 0 and 21. Positions 22 and 23 gave no visible change.'],
+  ['Observed','B’s OLED and strip','The OLED acknowledged 0x3C. The camera showed B42 and the border. All 66 steps across 22 pixels and three colours showed a colour change in two fresh frames. Glare obscures some adjacent positions. Positions 22 and 23 gave no visible change.'],
   ['Watch','One failed SWD read','B’s first 3 MHz firmware comparison stopped at 0x100048f0. Twenty subsequent reads at 1 and 3 MHz matched. Cause unresolved.'],
   ['Passed','I²C across three boards','A read both full UIDs 100 times each at 50 and 100 kHz using the installed GPIO pull-ups. During B’s restart, A missed 17 reads and recovered in 65.6 ms. C answered all 300 reads.'],
   ['Passed','Six TDM paths at 48 kHz','A drives the clock and frame sync. Each YD sends on one lane and reads two. Delaying the PIO sampler by two cycles fixed corrupt return data at 12.288 MHz. The pattern includes PCM, notes, controller bursts and a CRC.'],
+  ['Measured','2 ms event returns','B and C returned A’s frame stamp and MIDI event on time in four loaded 96-frame trials. At 8 frames, A rejected 582 stale returns from B and 14,525 from C.'],
+  ['Recovered','Display and bus stalls','A full OLED redraw blocked B for 107 ms. Reading both neighbours ten times blocked A for 35 ms. Draining the queues between small writes and reads kept both gaps under 2 ms and eliminated frame loss in the repeats.'],
   ['Recovered','Clock stop and restart','Listeners release their lines on clock loss. A full host rearm took 54 ms after stopping A, or 466 ms with a deliberate 400 ms wait after restarting B. Discard invalid frames while a peer is away.'],
   ['Passed','Digital replay in RAM','A captured 2,048 frames from C. The replay matched 64 note-ons, 64 releases and 384 controller events. No notes remained active. B displayed BEAT with a moving green pixel.'],
   ['Watch','Locked microSD on A','The 7.97 GB card reported locked. LBA 0 could not be read, even after an authorized erase attempt. Contents are uncertain. Storage latency needs another card.'],
   ['Observed','B’s I²S microphone','Five seconds at 48 kHz, with the OLED meter on and off. Each run saw 239,999 left samples, a silent right slot, no clipping and no losses. The meter raised the peak queue from 2 to 342 samples. Audio was discarded.'],
   ['Passed','PC ↔ A ↔ black hub ↔ B','A echoed 1,500 PC MIDI events and answered over CDC. It also hosted B on PIO USB. A USB hub descriptor fix unlocked the VIA hub. All 1,000 MIDI packets matched after reconnecting B. These are separate echo tests.'],
-  ['Observed','C’s native USB host','Two Realtek hub controllers lead to the APC, miniMIDI Studio on a second Zero and a TX USB Audio card. The APC pads use MIDI cable 1. Automatic MIDI input caused a host fault, so the visual fixture opens only the pad output.'],
+  ['Watch','Intermittent A–B timeouts','Three later tests timed out after 31, 367 and 935 correct echoes. One failure happened with TDM off. Three consecutive loaded repeats passed. The root cause is open.'],
+  ['Observed','C’s native USB host','Two Realtek hub controllers lead to the APC, miniMIDI Studio on a second Zero and a TX USB Audio card. The APC pads use MIDI cable 1. The visual fixture opens only the pad output. We also observed a shared USB buffer fault during hub startup.'],
+  ['Observed','APC pad lights','All 40 pad commands were acknowledged and changed the visible colour. The camera distinguished 30 individual positions. Glare and timing made 10 ambiguous. Pad 0 is at lower right and 39 at upper left. No key or knob input test yet.'],
   ['Passed','Silent USB duplex','On the unplugged audio adapter only, C sent 192 bytes of digital silence and discarded 96 input bytes per millisecond. A five-second simultaneous run completed all 5,000 transfers each way. No analog quality test.'],
-  ['Watch','Warm startup and debugging','The APC sometimes failed to reappear on a warm host boot. OpenOCD also crashed on exit with A’s experimental USB device active. Disconnecting that device in firmware restored SWD operations.'],
+  ['Watch','Warm startup and debugging','C replied on six warm starts. After 3.6 s, four showed the APC and all six showed the other devices. The light test can use B alone. OpenOCD also crashed on exit with A’s experimental USB device active. Disconnecting that device in firmware restored SWD operations.'],
   ['Excluded','Speaker outputs','The interface has no audio controls. The local amplifier paths on A and C stay idle. A’s microphone shares its clocks with the amplifier.']
 ];
 function pcb(color){
@@ -38,10 +43,10 @@ for(const [state,title,desc] of facts){
 }
 function route(){
   const results=location.hash==='#results';
-  $('#bench').hidden=results; $('#results').hidden=!results;
+  $('#benchView').hidden=results; $('#resultsView').hidden=!results;
   for (const a of all('nav a')) a.removeAttribute('aria-current');
-  $('#'+(results?'results':'bench')).hidden=false;
   all('nav a')[results?1:0].setAttribute('aria-current','page');
+  window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);route();
 let ws,paired=false,busy=false,active=false,color='G',toastId,clockDelta=0,mode='Read-only',camAllowed=false;
@@ -122,6 +127,13 @@ function update(row,notify=false){
   if(row.samples) return log(row.role+' · 10/10 CRC matches · '+(row.samples.reduce((a,b)=>a+b,0)/10).toFixed(2)+' ms average');
   if(row.output?.startsWith('pad'))return padReply(row.output);
   if(row.devices)return log('C · '+row.devices.hubs+' hubs · '+(row.devices.studio+row.devices.audio+row.devices.apc)+' devices found');
+  if(row.output?.startsWith('tag')){
+    $('#letters').textContent=row.output.slice(3);$('#letters').className='';
+  }
+  if(row.output?.startsWith('led')){
+    $('#pixel').value=+row.output.slice(4);
+    $('#colors [data-color="'+row.output[3]+'"]').click();
+  }
   if(row.output==='clear'){
     $('#letters').textContent='';$('#letters').className='';
   }
@@ -139,13 +151,22 @@ function endTour(){
 }
 function advanceTour(msg){
   if(!tour)return;
-  if(msg.error || msg.rows.some(row=>row.error)){
-    endTour();return;
+  if(msg.error){endTour();return;}
+  if(msg.action==='check'){
+    const b=msg.rows.find(row=>row.slot===2);
+    if(!b || b.error){endTour();log('Light test needs B');return;}
+    const apc=msg.rows.find(row=>row.slot===3)?.devices?.apc;
+    tour=apc?['tagMIDI','ledR00','padR00','ledG10','padG18','ledB21','padB39','clear','padOff']:
+      ['tagMIDI','ledR00','ledG10','ledB21','clear'];
+    if(!apc)log('APC unavailable · testing B’s OLED and strip only');
+  }else if(msg.rows.some(row=>row.error)){
+    endTour();log('Light test interrupted · outputs time out automatically');return;
   }
   if(!tour.length){
-    endTour();log('Light test complete · outputs cleared');return;
+    endTour();log(msg.action==='clear'?'Light test complete · B only · outputs cleared':'Light test complete · outputs cleared');return;
   }
-  tourTimer=setTimeout(()=>send(tour.shift()),msg.action.startsWith('pad')?1800:520);
+  const hold=msg.action.startsWith('pad') || (msg.action.startsWith('led') && !tour[0].startsWith('pad'));
+  tourTimer=setTimeout(()=>send(tour.shift()),hold?1800:520);
 }
 $('#tour').onclick=()=>{
   if(!paired)return pair();
@@ -153,9 +174,9 @@ $('#tour').onclick=()=>{
     endTour();log('Light test stopped · outputs time out automatically');return;
   }
   if(busy)return;
-  tour=['ledR00','padR00','ledG10','padG18','ledB21','padB39','clear','padOff'];
+  tour=[];
   $('#tour').textContent='Stop light test';
-  send('tagMIDI');
+  send('check');
 };
 function setMode(){
   document.body.classList.toggle('paired',paired);
@@ -196,7 +217,7 @@ const isLabs=location.protocol==='https:' && location.pathname.startsWith('/mini
 if(!isLabs) $('#viewer').href='https://ai.dweomyr.it/minimidi/webcam/';
 async function camera(){
   if(!isLabs)return;
-  if(!document.hidden && !$('#bench').hidden && camAllowed){
+  if(!document.hidden && !$('#benchView').hidden && camAllowed){
     const pic=$('#image');
     try{
       const response=await fetch('../webcam/latest.jpg?t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(3500)});
@@ -291,3 +312,37 @@ $('#wipe').onclick=()=>$('#log').replaceChildren();
 log('Pair controls to run a silent test.',false);
 refresh().then(camera);
 setInterval(refresh,5000);
+
+async function study(){
+  const response=await fetch('./soak.json',{cache:'no-store'});
+  if(!response.ok)return;
+  const data=await response.json(), boards=Object.entries(data.receivers);
+  const duration=Math.min(...boards.map(([,r])=>r.seconds));
+  const minimum=Math.min(...boards.flatMap(([,r])=>Object.values(r.paths)));
+  $('#trial').textContent=Math.floor(duration/60)+' min at 48 kHz · At least '+minimum.toLocaleString()+' frames per path across all six directions. No detected sequence errors, corrupt frames or overruns.';
+  $('#mixedData').textContent='During the run · '+data.pcEvents.toLocaleString()+' PC MIDI events · '+data.loopPackets.toLocaleString()+' MIDI packets via B · '+data.isoPacketsEach.toLocaleString()+' silent USB audio packets each way in bursts.';
+  for(const [role,r] of boards){
+    const box=document.createElement('div');
+    box.style.setProperty('--accent',targets.find(t=>t[0]===role)[7]);
+    box.innerHTML='<div class="heading"><b></b><strong></strong></div><div class="track"><span></span></div><small></small>';
+    box.querySelector('b').textContent=role+' · Peak';
+    box.querySelector('strong').textContent=r.queueFrames+' frames';
+    box.querySelector('small').textContent=(r.maxPauseUs/1000).toFixed(3)+' ms longest service gap';
+    $('#peaks').append(box);
+  }
+  function change(){
+    const n=+$('#depth').value, overflow=[];
+    $('#depthValue').textContent=n+' frames · '+(n/48).toFixed(2)+' ms';
+    all('#peaks .track').forEach((el,i)=>{
+      const [role,r]=boards[i];
+      if(r.queueFrames>=n)overflow.push(role);
+      el.classList.toggle('full',r.queueFrames>=n);
+      el.firstChild.style.width=Math.min(100,r.queueFrames*100/n)+'%';
+    });
+    $('#margin').className=overflow.length?'bad':'ok';
+    $('#margin').textContent=overflow.length?'Would fill on '+overflow.join(', '):'Above all observed peaks';
+  }
+  $('#depth').oninput=change;change();
+  $('#study').hidden=false;
+}
+study().catch(()=>{$('#study').hidden=true});

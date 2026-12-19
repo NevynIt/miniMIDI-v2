@@ -1,0 +1,68 @@
+artifacts/probe-hub-workbench.uf2 ad54293a7e51c689655bf44be44650a661ada1ef2e88e397b949308b9383c17e
+slot=3 role=C id=1 uid=5044187858B16B0C
+verified slot=3 uid=5044187858B16B0C bytes=49152
+slot=3 role=C id=1 uid=5044187858B16B0C
+artifacts/probe-hub-workbench.uf2 ad54293a7e51c689655bf44be44650a661ada1ef2e88e397b949308b9383c17e
+slot=1 role=A id=0 uid=5044187888936B1C
+verified slot=1 uid=5044187888936B1C bytes=49152
+slot=1 role=A id=0 uid=5044187888936B1C
+artifacts/probe-hub-workbench.uf2 ad54293a7e51c689655bf44be44650a661ada1ef2e88e397b949308b9383c17e
+slot=2 role=B id=2 uid=50447350C057631C
+verified slot=2 uid=50447350C057631C bytes=49152
+slot=2 role=B id=2 uid=50447350C057631C
+{"rows": [{"slot": 1, "role": "A", "code": 0, "uid": "5044187888936B1C", "ms": 5.14, "rx": 621127, "tx": 579883, "errors": 0, "overflow": 0, "at": 1797645258009}, {"slot": 2, "role": "B", "code": 2, "uid": "50447350C057631C", "ms": 3.87, "rx": 609165, "tx": 578699, "errors": 6, "overflow": 0, "at": 1797645258051}, {"slot": 3, "error": "Missing or malformed YD fixture reply", "at": 1797645258544}], "action": "check", "device": "85"}
+artifacts/probe-hub-workbench.uf2 68e38f11ff45246b510fad337efd5bb1895d33e6b5d7d6cc7c36bc0748bfc2ab
+slot=3 role=C id=1 uid=5044187858B16B0C
+verified slot=3 uid=5044187858B16B0C bytes=49152
+slot=3 role=C id=1 uid=5044187858B16B0C
+{"rows": [{"slot": 3, "role": "C", "code": 1, "uid": "5044187858B16B0C", "ms": 3.9, "devices": {"hubs": 2, "audio": 1, "studio": 1, "apc": 1}, "rx": 619741, "tx": 578762, "errors": 0, "overflow": 0, "at": 1797645372816}], "action": "devices", "device": "85"}
+artifacts/probe-hub-workbench.uf2 68e38f11ff45246b510fad337efd5bb1895d33e6b5d7d6cc7c36bc0748bfc2ab
+slot=1 role=A id=0 uid=5044187888936B1C
+verified slot=1 uid=5044187888936B1C bytes=49152
+slot=1 role=A id=0 uid=5044187888936B1C
+artifacts/probe-hub-workbench.uf2 68e38f11ff45246b510fad337efd5bb1895d33e6b5d7d6cc7c36bc0748bfc2ab
+slot=2 role=B id=2 uid=50447350C057631C
+verified slot=2 uid=50447350C057631C bytes=49152
+slot=2 role=B id=2 uid=50447350C057631C
+{"rows": [{"slot": 1, "role": "A", "code": 0, "uid": "5044187888936B1C", "ms": 5.03, "rx": 621271, "tx": 579887, "errors": 0, "overflow": 0, "at": 1797645426338}, {"slot": 2, "role": "B", "code": 2, "uid": "50447350C057631C", "ms": 3.84, "rx": 609309, "tx": 578703, "errors": 6, "overflow": 0, "at": 1797645426382}, {"slot": 3, "role": "C", "code": 1, "uid": "5044187858B16B0C", "ms": 3.77, "devices": {"hubs": 2, "audio": 1, "studio": 1, "apc": 1}, "rx": 620896, "tx": 579005, "errors": 0, "overflow": 0, "at": 1797645426428}], "action": "check", "device": "85"}
+Sat Dec 19 02:08:14 UTC 2026
+OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+1 ['Info : SWD DPIDR 0x0bc12477, DLPIDR 0x00000001', 'Info : SWD DPIDR 0x0bc12477, DLPIDR 0x10000001', 'Info : [rp2040.core0] Cortex-M0+ r0p1 processor detected', 'Info : [rp2040.core1] Cortex-M0+ r0p1 processor detected']
+1 uid=5044187888936B1C boot=3 beat=2548113735 rx=327 tx=536 seq=10 errors=0 build=b'web-A-131f36de6e35'
+1 uid=5044187888936B1C boot=3 beat=2548293918 rx=327 tx=536 seq=10 errors=0 build=b'web-A-131f36de6e35'
+2 ['Info : SWD DPIDR 0x0bc12477, DLPIDR 0x00000001', 'Info : SWD DPIDR 0x0bc12477, DLPIDR 0x10000001', 'Info : [rp2040.core0] Cortex-M0+ r0p1 processor detected', 'Info : [rp2040.core1] Cortex-M0+ r0p1 processor detected']
+2 uid=50447350C057631C boot=6 beat=1396590422 rx=1417 tx=5838 seq=10 errors=0 build=b'web-B-131f36de6e35'
+2 uid=50447350C057631C boot=6 beat=1396710088 rx=1417 tx=5838 seq=10 errors=0 build=b'web-B-131f36de6e35'
+3 ['Info : SWD DPIDR 0x0bc12477, DLPIDR 0x00000001', 'Info : SWD DPIDR 0x0bc12477, DLPIDR 0x10000001', 'Info : [rp2040.core0] Cortex-M0+ r0p1 processor detected', 'Info : [rp2040.core1] Cortex-M0+ r0p1 processor detected']
+3 uid=5044187858B16B0C boot=10 beat=238688549 rx=3220 tx=11615 seq=10 errors=0 build=b'web-C-131f36de6e35'
+3 uid=5044187858B16B0C boot=10 beat=238706301 rx=3220 tx=11615 seq=10 errors=0 build=b'web-C-131f36de6e35'
+OK STATUS slot=0 active=0 epoch=235 queued=0 pending=0
+OK DIAG commands=7697 rejects=0 packets=378975 stale=0 forced=0 faults=0 events=16279 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
+OK STATUS slot=0 active=0 epoch=235 queued=0 pending=0
+OK DIAG slot=1 enabled=0 baud=115200 rx=621735 tx=580211 overflow=0 errors=0
+OK DIAG slot=2 enabled=0 baud=115207 rx=615076 tx=580117 overflow=0 errors=7
+OK DIAG slot=3 enabled=0 baud=115207 rx=632300 tx=582178 overflow=0 errors=0
+02:08:28 B open/close trial start OK DIAG slot=2 enabled=0 baud=115207 rx=615076 tx=580117 overflow=0 errors=7
+B 50447350C057631C sessions 25 matched 250 max_ms 6.5 OK DIAG slot=2 enabled=0 baud=115207 rx=623976 tx=588142 overflow=0 errors=7
+B 50447350C057631C sessions 50 matched 500 max_ms 6.56 OK DIAG slot=2 enabled=0 baud=115207 rx=632876 tx=596167 overflow=0 errors=7
+B 50447350C057631C sessions 75 matched 750 max_ms 6.63 OK DIAG slot=2 enabled=0 baud=115207 rx=641776 tx=604192 overflow=0 errors=7
+B 50447350C057631C sessions 100 matched 1000 max_ms 6.63 OK DIAG slot=2 enabled=0 baud=115207 rx=650676 tx=612217 overflow=0 errors=7
+02:08:38 B verification complete OK STATUS slot=0 active=0 epoch=235 queued=0 pending=0
+{"rows": [{"slot": 1, "role": "A", "code": 0, "uid": "5044187888936B1C", "ms": 3.61, "rx": 621771, "tx": 580212, "errors": 0, "overflow": 0, "at": 1797646128071}, {"slot": 2, "role": "B", "code": 2, "uid": "50447350C057631C", "ms": 3.48, "rx": 650712, "tx": 612218, "errors": 7, "overflow": 0, "at": 1797646128108}, {"slot": 3, "role": "C", "code": 1, "uid": "5044187858B16B0C", "ms": 3.47, "devices": {"hubs": 2, "audio": 1, "studio": 1, "apc": 1}, "rx": 632367, "tx": 582191, "errors": 0, "overflow": 0, "at": 1797646128153}], "action": "check", "device": "85"}
+Sat Dec 19 02:08:48 UTC 2026
+OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+1 ['Info : SWD DPIDR 0x0bc12477, DLPIDR 0x00000001', 'Info : SWD DPIDR 0x0bc12477, DLPIDR 0x10000001', 'Info : [rp2040.core0] Cortex-M0+ r0p1 processor detected', 'Info : [rp2040.core1] Cortex-M0+ r0p1 processor detected']
+1 uid=5044187888936B1C boot=3 beat=2675795510 rx=328 tx=572 seq=10 errors=0 build=b'web-A-131f36de6e35'
+1 uid=5044187888936B1C boot=3 beat=2675977323 rx=328 tx=572 seq=10 errors=0 build=b'web-A-131f36de6e35'
+2 ['Info : SWD DPIDR 0x0bc12477, DLPIDR 0x00000001', 'Info : SWD DPIDR 0x0bc12477, DLPIDR 0x10000001', 'Info : [rp2040.core0] Cortex-M0+ r0p1 processor detected', 'Info : [rp2040.core1] Cortex-M0+ r0p1 processor detected']
+2 uid=50447350C057631C boot=6 beat=1477445805 rx=33518 tx=41474 seq=10 errors=0 build=b'web-B-131f36de6e35'
+2 uid=50447350C057631C boot=6 beat=1477562211 rx=33518 tx=41474 seq=10 errors=0 build=b'web-B-131f36de6e35'
+3 ['Info : SWD DPIDR 0x0bc12477, DLPIDR 0x00000001', 'Info : SWD DPIDR 0x0bc12477, DLPIDR 0x10000001', 'Info : [rp2040.core0] Cortex-M0+ r0p1 processor detected', 'Info : [rp2040.core1] Cortex-M0+ r0p1 processor detected']
+3 uid=5044187858B16B0C boot=10 beat=250900549 rx=3233 tx=11682 seq=10 errors=0 build=b'web-C-131f36de6e35'
+3 uid=5044187858B16B0C boot=10 beat=250920945 rx=3233 tx=11682 seq=10 errors=0 build=b'web-C-131f36de6e35'
+OK STATUS slot=0 active=0 epoch=241 queued=0 pending=0
+OK DIAG commands=8298 rejects=0 packets=380017 stale=0 forced=0 faults=0 events=16763 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
+OK STATUS slot=0 active=0 epoch=241 queued=0 pending=0
+OK DIAG slot=1 enabled=0 baud=115200 rx=621771 tx=580212 overflow=0 errors=0
+OK DIAG slot=2 enabled=0 baud=115207 rx=650712 tx=612218 overflow=0 errors=7
+OK DIAG slot=3 enabled=0 baud=115207 rx=632367 tx=582191 overflow=0 errors=0

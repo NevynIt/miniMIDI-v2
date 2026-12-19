@@ -88,7 +88,7 @@ The [fixture](../src/target.cpp) reads the [role inputs](../src/yd_bench.hpp) tw
 
 ### YD commands over UART
 
-Use the shared YD firmware built from `1cde8cb4424d` and the matching host CLI. The earlier YD fixture supports only the identity query. Close any monitor on the chosen port first. Use slot 1 for A, 2 for B or 3 for C. For example, to restart B and check it again after startup, run these commands from the lab directory.
+The installed [workbench build](../artifacts/probe-hub-workbench.uf2) `131f36de6e35` and the original UART build `1cde8cb4424d` both support the commands below. The earlier YD fixture supports only the identity query. Close any monitor on the chosen port first. Use slot 1 for A, 2 for B or 3 for C. For example, to restart B and check it again after startup, run these commands from the lab directory.
 
 ```sh
 host/probe uart 2 on
@@ -104,6 +104,17 @@ Use **`host/probe yd 2 bootsel`** only when you want B to wait in the [ROM USB l
 In BOOTSEL the YD stops answering UART. Only a PC with a USB data path to **that YD** can see its RPI-RP2 drive. The probe does not forward USB devices. B and C normally have no such path. Leave their hub wiring alone and use `host/probe --timeout 20 flash 2 artifacts/probe-hub-yd.elf` over SWD to program B directly. To exit the loader without writing, release BOOT and press RST or use `host/probe reset 2` over SWD. No RUN jumper is needed.
 
 For a serial terminal, open the target CDC port reported by `probe list` after enabling its bridge. See the [YD UART commands](protocol.md#yd-target-uart) for exact bytes. `probe monitor` is read-only.
+
+### Installed silent workbench
+
+The [operator page](https://ai.dweomyr.it/minimidi/probe-hub/) and local helper use the same commands. From the lab directory on the assigned bench, `printf 'check\n' | python3 host/bench.py` checks all three UIDs and reads C’s inventory. Each invocation takes one request, verifies the probe profile and target identity and releases its UART bridge. Use `echo1`, `echo2` or `echo3` for ten checked frames. See [build, operation and shutdown](../experiments/README.md#workbench).
+
+| Board | Example requests to the helper | Limits |
+| --- | --- | --- |
+| B | `tagMIDI`, `frame`, `grid`, `ledG10`, `clear` | 1–4 uppercase letters or digits, strip index 00–21 in R, G or B. Display and pixel each expire after 20 s. |
+| C | `devices`, `padR00`, `padB39`, `padOff` | Requires a recognized APC for pad output. One pad at a time, 00–39, 15 s timeout. |
+
+Wait several seconds after restarting C and check `devices` again if the APC is missing. Both Realtek controllers, the adapter and Studio can appear without the APC. [Warm-start observations](quiet-bench-results.md) describe this limitation. A’s USB modes and the shared TDM test require the separate experiment firmware. Neither speaker is enabled.
 
 ## Daily use
 

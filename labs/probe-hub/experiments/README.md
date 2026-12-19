@@ -26,13 +26,24 @@ PLAYWRIGHT_BROWSERS_PATH=/opt/playwright /opt/browser-venv/bin/python tests/work
 
 The last test models the protected prefix and substitutes a test socket. Its explicit `--physical` mode uses the real local operator key and drives the lights.
 
+The light test checks the boards again before starting. If the APC is unavailable, the page identifies that condition and runs the OLED and strip sequence on B alone. It never resets C. For a full physical sweep, use the fixed camera framing and Pillow with the assigned bench idle. Each test holds the probe lock, acknowledges each change and logs two fresh colour measurements per state. It keeps no frames.
+
+```sh
+PYTHONPATH=host python3 tests/visual_walk.py corners
+PYTHONPATH=host python3 tests/visual_walk.py strip
+PYTHONPATH=host python3 tests/visual_walk.py pads
+PYTHONPATH=host python3 tests/visual_walk.py positions
+```
+
+The first three walks measure excess colour in the strip or pad area. The last uses the observed corner positions for a separate, all-red sweep. For each of 40 pad centres it compares the dimmer of two on readings with the brightest of the other 78 readings there. The two-level margin is a conservative heuristic for this camera. Treat a close result as inconclusive and recalibrate if the framing changes.
+
 ## Build without touching hardware
 
 Use the [pinned Pico SDK](../docs/operations.md#development). The build tool pins [TinyUSB 0.21.0](https://github.com/hathach/tinyusb/tree/dae3f9a366bfcddbf9dcf1b48d7500286a849539) and [Pico-PIO-USB 0.7.3](https://github.com/sekigon-gonnoc/Pico-PIO-USB/tree/b186e36bea0f3bcc2ee94ca1fa81e7f71281443a) in the ignored build directory. It checks dependency revisions and builds against a separate TinyUSB checkout. The SDK and sibling labs stay untouched. Keep the [notices](../licenses/README.md) with binaries.
 
 ```sh
 export PICO_SDK_PATH=/opt/pico-sdk
-HUB_REV=3216d3cf4aa5 tools/build-experiment.sh workbench
+HUB_REV=131f36de6e35 tools/build-experiment.sh workbench
 tools/build-experiment.sh dual
 tools/build-experiment.sh native
 ```

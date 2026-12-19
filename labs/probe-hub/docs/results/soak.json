@@ -1,0 +1,42 @@
+{
+  "receivers": {
+    "A": {
+      "paths": {
+        "B": 90966714,
+        "C": 90966714
+      },
+      "seconds": 1894.727,
+      "maxPauseUs": 1261,
+      "queueFrames": 64,
+      "localRateHz": 48000.0
+    },
+    "B": {
+      "paths": {
+        "A": 90967862,
+        "C": 90967862
+      },
+      "seconds": 1894.759,
+      "maxPauseUs": 1351,
+      "queueFrames": 68,
+      "localRateHz": 47999.25
+    },
+    "C": {
+      "paths": {
+        "A": 90969003,
+        "B": 90969003
+      },
+      "seconds": 1894.744,
+      "maxPauseUs": 726,
+      "queueFrames": 37,
+      "localRateHz": 47999.713
+    }
+  },
+  "checkpoints": 37,
+  "ramReplays": 32,
+  "pcEvents": 49308,
+  "pcMaxMs": 0.636,
+  "loopPackets": 11600,
+  "loopMaxUs": 3054,
+  "isoPacketsEach": 26000,
+  "isoMaxUs": 315
+}

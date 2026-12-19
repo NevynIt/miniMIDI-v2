@@ -10,7 +10,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 
-def simulated_socket(socket):
+def simulated_socket(socket, apc=1):
     def respond(op):
         if op == "demo-for-test":
             socket.send(json.dumps(dict(paired=True)))
@@ -36,7 +36,7 @@ def simulated_socket(socket):
                 overflow=0,
             )
             if slot == 3:
-                row["devices"] = dict(hubs=2, studio=1, audio=1, apc=1)
+                row["devices"] = dict(hubs=2, studio=1, audio=1, apc=apc)
             if op not in ("check", "devices"):
                 row["output"] = op
             rows.append(row)
@@ -45,7 +45,7 @@ def simulated_socket(socket):
     socket.on_message(respond)
 
 
-def exercise(page, physical):
+def exercise(page, physical, apc=True):
     page.locator("#pair").click()
     page.locator("#key").fill("wrong")
     page.locator("#connect").click()
@@ -62,7 +62,7 @@ def exercise(page, physical):
     page.locator("#log").get_by_text("3 of 3 boards verified", exact=False).wait_for(
         timeout=5000
     )
-    assert page.locator("#apc").inner_text() == "LED ready"
+    assert page.locator("#apc").inner_text() == ("LED ready" if apc else "Missing")
     assert page.locator("#hubs").inner_text() == "2 found"
     print("Paired and verified three targets. Running lights.")
     page.wait_for_timeout(650)
@@ -71,6 +71,24 @@ def exercise(page, physical):
         timeout=30000
     )
     assert not page.locator("#pads .lit").count()
+    messages = page.locator("#log").inner_text()
+    assert "B · ledB21" in messages and "B · Clear acknowledged" in messages
+    assert ("padR00" in messages) == apc
+    assert ("B only" in messages) != apc
+    assert page.locator("#pixel").input_value() == "21"
+    if physical:
+        for i, role in enumerate("ABC", 1):
+            page.wait_for_timeout(500)
+            page.locator(f'[data-op="echo{i}"]').click()
+            page.locator("#log").get_by_text(
+                f"{role} · 10/10 CRC matches", exact=False
+            ).wait_for(timeout=5000)
+        page.wait_for_timeout(500)
+        page.locator('[data-op="devices"]').click()
+        page.wait_for_function(
+            'document.querySelector("#log p").textContent.includes("3 devices found")',
+            timeout=5000,
+        )
     print(page.locator("#log").inner_text())
     page.locator("#pair").click()
     page.wait_for_function('!document.body.classList.contains("paired")')
@@ -103,7 +121,8 @@ def main(physical):
 
                 page.route("**/minimidi/probe-hub/**", prefix_route)
                 page.route_web_socket(
-                    "**/minimidi/probe-hub/experiments", simulated_socket
+                    "**/minimidi/probe-hub/experiments",
+                    lambda socket: simulated_socket(socket, int(w != 390)),
                 )
             page.goto("http://127.0.0.1:8113/" + prefix)
             page.wait_for_function(
@@ -114,10 +133,19 @@ def main(physical):
             page.locator("[aria-controls=panelC]").click()
             assert page.locator("#pads button").count() == 40
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-            if w == 1390:
-                exercise(page, physical)
+            if w == 1390 or (w == 390 and not physical):
+                exercise(page, physical, apc=w != 390)
             page.get_by_text("Findings", exact=True).click()
             page.locator("#entries").wait_for()
+            page.locator("#study").wait_for(timeout=4000)
+            assert page.evaluate("window.scrollY === 0")
+            if w == 1390:
+                page.reload()
+                page.locator("#study").wait_for(timeout=4000)
+                assert page.evaluate("window.scrollY === 0")
+            for value, expected in [(16, "Would fill"), (128, "Above all")]:
+                page.locator("#depth").fill(str(value))
+                assert expected in page.locator("#margin").inner_text()
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
             assert not errors, errors
             print(w, "OK")

@@ -1,0 +1,77 @@
+Paired and verified three targets. Running lights.
+02:08:09
+C · 2 hubs · 3 devices found
+
+02:08:09
+C · 10/10 CRC matches · 5.83 ms average
+
+02:08:08
+B · 10/10 CRC matches · 5.98 ms average
+
+02:08:07
+A · 10/10 CRC matches · 5.98 ms average
+
+02:08:06
+C · Pad clear acknowledged
+
+02:08:06
+Light test complete · outputs cleared
+
+02:08:06
+B · Clear acknowledged
+
+02:08:04
+C · padB39 sent to APC · clears in 15 s
+
+02:08:03
+B · ledB21 acknowledged · clears in 20 s
+
+02:08:02
+C · padG18 sent to APC · clears in 15 s
+
+02:08:01
+B · ledG10 acknowledged · clears in 20 s
+
+02:07:59
+C · padR00 sent to APC · clears in 15 s
+
+02:07:58
+B · ledR00 acknowledged · clears in 20 s
+
+02:07:58
+B · tagMIDI acknowledged · clears in 20 s
+
+02:07:57
+3 of 3 boards verified
+
+02:07:57
+C · 2 hubs · 3 devices found
+
+02:07:57
+B · UID matched · 3.75 ms
+
+02:07:57
+A · UID matched · 3.88 ms
+
+02:07:56
+3 of 3 boards verified
+
+02:07:56
+C · 2 hubs · 3 devices found
+
+02:07:56
+B · UID matched · 3.86 ms
+
+02:07:56
+A · UID matched · 3.88 ms
+
+02:07:56
+Paired · checking identities
+
+02:07:56
+Pair controls to run a silent test.
+1390 OK
+390 OK
+820 OK
+320 OK
+1070 OK

@@ -1,0 +1,40 @@
+01:56:24 C restart 1 131f36de6e35
+slot=3 role=C id=1 uid=5044187858B16B0C
+01:56:24 apc APC 131f36de6e35
+01:56:24 reboot OK reboot
+{'slot': 3, 'role': 'C', 'code': 1, 'uid': '5044187858B16B0C', 'ms': 3.75, 'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}, 'rx': 619871, 'tx': 578787, 'errors': 0, 'overflow': 0, 'at': 1797645388010}
+padOff
+['RECLAIM=0x0']
+01:56:28 C restart 2 131f36de6e35
+slot=3 role=C id=1 uid=5044187858B16B0C
+01:56:28 apc APC 131f36de6e35
+01:56:28 reboot OK reboot
+{'slot': 3, 'role': 'C', 'code': 1, 'uid': '5044187858B16B0C', 'ms': 5.99, 'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 0}, 'rx': 620078, 'tx': 578832, 'errors': 0, 'overflow': 0, 'at': 1797645391926}
+['RECLAIM=0x0']
+01:56:32 C restart 3 131f36de6e35
+slot=3 role=C id=1 uid=5044187858B16B0C
+01:56:32 apc APC 131f36de6e35
+01:56:32 reboot OK reboot
+{'slot': 3, 'role': 'C', 'code': 1, 'uid': '5044187858B16B0C', 'ms': 3.76, 'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 0}, 'rx': 620208, 'tx': 578857, 'errors': 0, 'overflow': 0, 'at': 1797645395786}
+['RECLAIM=0x0']
+01:56:35 C restart 4 131f36de6e35
+slot=3 role=C id=1 uid=5044187858B16B0C
+01:56:35 apc APC 131f36de6e35
+01:56:35 reboot OK reboot
+{'slot': 3, 'role': 'C', 'code': 1, 'uid': '5044187858B16B0C', 'ms': 3.9, 'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}, 'rx': 620338, 'tx': 578882, 'errors': 0, 'overflow': 0, 'at': 1797645399634}
+padOff
+['RECLAIM=0x0']
+01:56:39 C restart 5 131f36de6e35
+slot=3 role=C id=1 uid=5044187858B16B0C
+01:56:39 apc APC 131f36de6e35
+01:56:39 reboot OK reboot
+{'slot': 3, 'role': 'C', 'code': 1, 'uid': '5044187858B16B0C', 'ms': 3.77, 'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}, 'rx': 620545, 'tx': 578927, 'errors': 0, 'overflow': 0, 'at': 1797645403544}
+padOff
+['RECLAIM=0x0']
+01:56:43 C restart 6 131f36de6e35
+slot=3 role=C id=1 uid=5044187858B16B0C
+01:56:43 apc APC 131f36de6e35
+01:56:43 reboot OK reboot
+{'slot': 3, 'role': 'C', 'code': 1, 'uid': '5044187858B16B0C', 'ms': 3.75, 'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}, 'rx': 620752, 'tx': 578972, 'errors': 0, 'overflow': 0, 'at': 1797645407445}
+padOff
+['RECLAIM=0x0']

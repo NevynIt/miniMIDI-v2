@@ -21,6 +21,7 @@ ASSETS = {
     )
 }
 ASSETS["/"] = ASSETS["/index.html"]
+ASSETS["/soak.json"] = LAB / "docs" / "results" / "soak.json"
 for name in (
     "bench-map.html",
     "bench-power.pdf",

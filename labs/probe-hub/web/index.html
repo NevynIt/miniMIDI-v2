@@ -14,7 +14,7 @@
 <main class="wrap">
 <div class="intro"><div><h1>Probe Hub</h1><p id="probe">RP2040-Zero · Checking connection…</p></div>
 <div class="right"><span class="chip"><svg width="15" height="14" viewBox="0 0 20 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 6H5L10 2V16L5 12H2ZM13 6L19 12M19 6L13 12"/></svg> Sound off</span><button class="primary" data-op="check">Check all boards</button></div></div>
-<div id="bench">
+<div id="benchView">
 <section id="boards" aria-label="Targets"></section>
 <div class="lower">
 <section class="panel visual"><div class="heading"><h2>Visual tests</h2>
@@ -56,7 +56,17 @@
 </div>
 </section>
 </div>
-<section id="results" hidden>
+<section id="resultsView" hidden>
+<section class="panel study" id="study" hidden>
+<div class="heading"><h2>How much buffering did we use?</h2><a href="./soak.json" target="_blank" rel="noopener">Data ↗</a></div>
+<p id="trial"></p>
+<div id="peaks"></div>
+<div class="budget"><label for="depth">Try a queue size <output id="depthValue" for="depth"></output></label>
+<input id="depth" type="range" min="16" max="1024" step="16" value="128">
+<p id="margin" aria-live="polite"></p></div>
+<p>Each receiver used two 1,024-frame queues. The bars compare its busiest queue with your chosen capacity. A full queue counts as a loss. This calculation uses saved measurements and leaves the boards untouched.</p>
+<p id="mixedData"></p>
+</section>
 <div class="panel findings"><div class="heading"><h2>Bench notebook</h2><span class="label">19 DEC 2026 &nbsp; / &nbsp; PHYSICAL TESTS</span></div>
 <div id="entries"></div></div>
 <div class="panel docs"><h2>Bench references</h2><div class="choices"><a href="./bench-map.html">Interactive wiring</a><a href="./bench-pinout.svg">Pin chart</a><a href="./bench-harness.pdf">Harness PDF</a><a href="./bench-power.pdf">Power sheets</a><a href="./bench-wires.csv">Wire list</a></div></div>
