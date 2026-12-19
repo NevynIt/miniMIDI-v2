@@ -1,6 +1,8 @@
 """Test the live service on an ephemeral loopback port with a fake operator."""
 
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch, AsyncMock
@@ -11,6 +13,24 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import remote
 
 ORIGIN = "https://ai.dweomyr.it"
+
+
+class KeyStorage(unittest.TestCase):
+    def test_operator_key_stays_private_and_ignored(self):
+        # Use the shipped ignore rules in an isolated checkout. No real key
+        # is opened or passed to a subprocess by this test.
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            path = root / remote.KEY.relative_to(remote.LAB)
+            (root / ".gitignore").write_bytes((remote.LAB / ".gitignore").read_bytes())
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            with patch.object(remote, "KEY", path):
+                remote.pairing_key()
+            self.assertEqual(path.stat().st_mode & 0o077, 0)
+            self.assertEqual(path.parent.stat().st_mode & 0o077, 0)
+            subprocess.run(
+                ["git", "check-ignore", "-q", "--", str(path)], cwd=root, check=True
+            )
 
 
 class Web(AioHTTPTestCase):
