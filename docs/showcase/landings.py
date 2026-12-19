@@ -28,6 +28,9 @@ PAGES = {
     "virtual-rig": ("Virtual Rig · R10", "planned", "patchbay",
         "Connect a controller, sequencer and synth in three browser tabs. The plan includes named MIDI ports, editable cables, event tracing and safe reconnection. Each tab will render its own audio.",
         "Collega un controller, un sequencer e un sintetizzatore in tre schede del browser. Sono previsti porte MIDI con nome, cavi modificabili, tracciamento degli eventi e riconnessione sicura. Ogni scheda genererà il proprio audio."),
+    "mmedia": ("mMedia", "planned", "object-store",
+        "Browse and organize samples, instruments, songs and effects on your SD card. The planned browser tool will open the read-only drive shared by miniMIDI over USB or a card connected directly to your computer.",
+        "Esplora e organizza campioni, strumenti, brani ed effetti sulla scheda SD. Lo strumento in programma permetterà di aprire nel browser sia l’unità in sola lettura condivisa da miniMIDI via USB sia la scheda collegata direttamente al computer."),
     "config-compiler": ("Config Compiler", "parked", "lua-runtime",
         "This proposal turns configuration text into linked binary packages with references, alignment and embedded Lua expressions. Explore binary packing in Lua Runtime.",
         "La proposta trasforma il testo di configurazione in pacchetti binari collegati, con riferimenti, allineamento ed espressioni Lua. Esplora la codifica binaria in Lua Runtime."),
@@ -46,6 +49,7 @@ PAGES = {
 }
 
 RELATED = {
+    "object-store": "Object Store",
     "probe-hub": "Probe Hub", "usb-descriptors": "Studio", "patchbay": "Patchbay",
     "lua-runtime": "Lua Runtime", "config-compiler": "Config Compiler", "dsp-vm": "DSP-VM",
 }

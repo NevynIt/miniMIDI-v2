@@ -30,6 +30,11 @@
     "port": 8106
   },
   {
+    "name": "mmedia",
+    "role": "mMedia browser for samples, instruments, songs and effects on SD via miniMIDI USB mass storage or a local card reader",
+    "port": 8107
+  },
+  {
     "name": "lua-runtime",
     "role": "Scripted control, bindings and binary packing",
     "port": 8108

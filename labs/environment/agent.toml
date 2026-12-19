@@ -25,6 +25,9 @@ trust_level = "trusted"
 [projects."/workspace/labs/virtual-rig"]
 trust_level = "trusted"
 
+[projects."/workspace/labs/mmedia"]
+trust_level = "trusted"
+
 [projects."/workspace/labs/lua-runtime"]
 trust_level = "trusted"
 
