@@ -2,6 +2,8 @@
 
 [Lab brief](BRIEF.md) · [Glossary](GLOSSARY.md) · [DSP track decisions](../dsp-vm/docs/adr/0018-device-local-audio-tracks.md)
 
+**After the interview** · [R02 on the physical boards](docs/results/README.md) tested the +1 examples below alongside +2 and +3. [Switchback defaults to +2](docs/adr/0013-use-two-slots-for-r02.md) and uses C’s channel 2 for an aligned bypass reference.
+
 Jill wants the freedom of patching a Eurorack instrument. Let players hear how feedback, shared writes and unusual timing interact. Make it possible to trace what happened and use [Panic and Resume](../orchestration/docs/adr/0002-stop-at-handoff.md#panic-stays-engaged-until-resume) deliberately.
 
 ## Round 1 · Jill’s decisions

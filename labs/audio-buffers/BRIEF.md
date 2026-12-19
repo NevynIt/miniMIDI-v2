@@ -4,7 +4,7 @@
 
 **Goal:** complete the multitrack buffering and synchronization experiment and make its operation visible in simulation and across physical boards. Follow [shared guidance](../AGENTS.md).
 
-[Architecture interview](INTERVIEW.md) · [Glossary](GLOSSARY.md)
+[Architecture interview](INTERVIEW.md) · [Glossary](GLOSSARY.md) · [R02 listening bench](README.md) · [Three-board measurements](docs/results/README.md)
 
 ## Original work
 

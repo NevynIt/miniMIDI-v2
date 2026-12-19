@@ -1,0 +1,66 @@
+# Switchback · miniMIDI Audio Buffers
+
+[Listen in Labs](https://ai.dweomyr.it/minimidi/audio-buffers/) · [Pico • RP2040 UF2](artifacts/switchback-pico.uf2) · [Pico 2 • RP2350 Arm UF2](artifacts/switchback-pico2.uf2) · [Measurements and traces](docs/results/README.md)
+
+**R02 played a five-second phrase on three physical YD-RP2040 boards.** A scheduled 24 notes. B synthesized them. C sent a direct copy and a mix with a 250 ms repeat. A captured those returns alongside B’s dry sound and sent them to the PC over USB. Both speakers stayed off during these runs.
+
+In the listening bench, press **Hear +1 under load**, then **Hear +2 under load**. Select Dry, Bypass or Echo to solo a track. The red marks locate missed transmissions. Click the timeline to seek or use the arrow keys. WAV exports the selected mono track. Playback runs the C++ model in WebAssembly. It reproduces both the clean and damaged USB samples. The measurements below the waveforms come from the physical runs.
+
+## Try a single board
+
+Use the matching **stock, non-W** board link above. Hold BOOTSEL while connecting a USB data cable, then release the button. Copy the UF2 to the mounted drive. This replaces the program on that board. Select **miniMIDI Switchback** as a stereo recording input in a 48 kHz audio application. Start recording. The phrase repeats every five seconds, with B’s dry signal on the left and C’s echo mix on the right. Solo the right channel to hear the return alone. The stock demo simulates all three peers on one board. No extra wiring, memory, SD card or host program is required.
+
+Both UF2s passed build and target checks. The physical experiment used a different, identity-locked four-channel fixture. The two stock demos still need a USB listening check on their own boards.
+
+## Why +2
+
+One time slot carries 32 frames at 48 kHz. That gives each mono PCM16 track **64 bytes every ⅔ ms**. While slot 100 is in flight, the newest complete input is 99. With +2, B and C each prepare 102. One processing step spans three slots, so a note reaches B’s dry lane after 2 ms and C’s return after 4 ms. This measures positions on the shared audio timeline. A computer can buffer the returned samples for longer.
+
+All 12 normal takes matched the local render. Extending 62 synth jobs to at least 860 µs per take gave 62 misses at +1 and none at +2 or +3, in three takes per setting. **+2 is the smallest tested lead that covered this load.** The extra slot buys time for occasional long computations. Sustainable work still has to fit 1,500 slots per second. See [the decision](docs/adr/0013-use-two-slots-for-r02.md) and [the separate speaker timing check](docs/results/README.md#acoustic-return).
+
+## Reproduce offline
+
+Run from `labs/audio-buffers` in the lab checkout. The native checks use C++17, GCC sanitizers, Python 3 and NumPy. They need no connected hardware.
+
+```sh
+./tests/check.sh
+python3 host/compare.py --lead 2 --out build/model-2
+build/render 1 --stress > build/missed.s16le
+python3 host/compare.py --lead 1 --capture build/missed.s16le --out build/missed
+```
+
+The second comparison intentionally reports a mismatch with the clean +1 render. Four-channel raw data contains a diagnostic marker. Use the three extracted mono WAVs for listening. The [trace format](docs/results/README.md#replay-a-take) describes the channels and tags.
+
+To build the workbench, use Emscripten 3.1.64 and Node. The packer embeds the two licensed fonts from the Sequencer checkout. Open `build/Switchback.html` directly or run the final command to serve the four allowlisted files.
+
+```sh
+source /opt/emsdk/emsdk_env.sh
+./build-web.sh
+python3 host/site.py serve
+```
+
+The service listens on port 8104. It has no board or recording controls. With the service running, the Labs browser check is `PLAYWRIGHT_BROWSERS_PATH=/opt/playwright /opt/browser-venv/bin/python tests/browser.py`. The top-left mark links back to Labs. The build compares WASM with the 21 physical capture digests. The browser check exercises playback, seeking, track selection, changing workloads, export and navigation.
+
+To rebuild the UF2s, use CMake, Ninja, Arm GNU 12.2, Pico SDK 2.1.1 at `bddd20f` and its TinyUSB checkout at `86ad6e5`.
+
+```sh
+export PICO_SDK_PATH=/opt/pico-sdk
+./build-pico.sh pico
+./build-pico.sh pico2
+./tests/check.sh
+```
+
+## Where things live
+
+| Responsibility | Source |
+|---|---|
+| PCM tracks, fixed test score, instrument, echo | [music.hpp](src/music.hpp) |
+| Lane words, channel map, short MIDI, receipt tags, checks | [wire.hpp](src/wire.hpp) |
+| Completed inputs, future outputs, simulated peers, USB read cursor | [engine.hpp](src/engine.hpp) |
+| Contiguous comparison render and replay of missed sends | [render.cpp](src/render.cpp) |
+| Physical TDM and USB adapters | [bus.cpp](firmware/bus.cpp), [usb.cpp](firmware/usb.cpp) |
+| Local bench operator and decoder | [rig.py](host/rig.py), [take.py](host/take.py), [compare.py](host/compare.py) |
+
+This round uses a fixed assignment and a small native instrument. The score, synth and routing are fixtures for Sequencer, DSP-VM and Patchbay. Audio Buffers owns time slots, tracks, packing, physical transport and adapter timing. Stack Boot owns discovery and assignment. Object Store owns storage. The [architecture interview](INTERVIEW.md), [glossary](GLOSSARY.md) and [full lab brief](BRIEF.md) cover the larger design. Dynamic discovery, bulk traffic, buffered merging, stack-wide Panic/Resume, recovery during a performance and long recording remain separate work.
+
+The time-indexed tracks start from [Jill’s original DSP and USB work](docs/adr/0011-keep-wire-slot-numbers.md#one-slot-in-flight). R02 separates the musical rings from packed hardware transfers, reuses [Probe Hub’s PIO programs](../probe-hub/experiments/transport.pio), adapts [USB Descriptors’ TinyUSB callbacks](../usb-descriptors/firmware/device.cpp) and reuses the [dated acoustic fixture](host/build_lag.py). See [firmware notices](artifacts/NOTICES.txt).

@@ -34,16 +34,32 @@ void reference(unsigned lead) {
 }
 #endif
 } // namespace
-extern "C" const mm::Frame *render(unsigned lead) {
+// Replay the *observed* B deadline misses. At +1 the fixture skipped a
+// publication on every extended job. Its synth still advanced. Both readers
+// encountered an old lane image, detected the wrong slot and took silence.
+// The other two leads had no misses. This is not a CPU timing model.
+extern "C" const mm::Frame *render(unsigned lead, unsigned stress = 0) {
     if (lead < 1 || lead > Future)
         return nullptr;
     rig.reset(lead);
-    for (unsigned i = 0; i < Slots; i++)
+    const bool misses = stress && lead == 1;
+    for (unsigned i = 0; i < Slots; i++) {
+        const bool skip = misses && i % 120 == 60;
+        auto &target = rig.wire[B][(i + 1 + lead) % DmaSlots];
+        Wire prior;
+        if (skip)
+            prior = target;
         rig.step(recording + i * Frames);
+        if (skip)
+            target = prior;
+    }
     for (auto &node : rig.nodes) {
         auto &s = node.stats;
-        if (s.bad || s.on != sizeof(score) / sizeof(Note) || s.on != s.off || s.held || s.lateOff ||
-            s.missingOff)
+        if (misses && node.role != B) {
+            if (s.bad != 62 || s.held || s.lateOff)
+                return nullptr;
+        } else if (s.bad || s.on != sizeof(score) / sizeof(Note) || s.on != s.off || s.held || s.lateOff ||
+                   s.missingOff)
             return nullptr;
     }
     return recording;
@@ -61,21 +77,22 @@ int main(int argc, char **argv) {
         }
         return 0;
     }
-    if (argc != 2) {
-        std::fprintf(stderr, "usage: render LEAD > capture.s16le\n");
+    const bool stress = argc == 3 && !std::strcmp(argv[2], "--stress");
+    if ((argc != 2 && !stress) || std::strlen(argv[1]) != 1 || argv[1][0] < '1' || argv[1][0] > '3') {
+        std::fprintf(stderr, "usage: render LEAD [--stress] > capture.s16le\n");
         return 2;
     }
-    const unsigned lead = std::strtoul(argv[1], nullptr, 10);
-    if (!render(lead))
+    const unsigned lead = argv[1][0] - '0';
+    if (!render(lead, stress))
         return 2;
     reference(lead);
+    unsigned differences = 0;
     for (unsigned i = 0; i < Slots * Frames; i++)
-        if (std::memcmp(&recording[i], &expected[i], sizeof(Frame))) {
-            std::fprintf(stderr, "first mismatch at frame %u\n", i);
-            return 1;
-        }
-    std::fprintf(stderr, "lead=+%u reference matches all %u frames, %u on/off pairs, 0 held\n", lead,
-                 Slots * Frames, rig.nodes[A].stats.on);
+        differences += std::memcmp(&recording[i], &expected[i], sizeof(Frame)) != 0;
+    std::fprintf(stderr, "lead=+%u %u/%u frames differ from clean reference, B applied %u pairs, 0 held\n",
+                 lead, differences, Slots * Frames, rig.nodes[B].stats.on);
+    if ((differences != 0) != (stress && lead == 1))
+        return 1;
     return std::fwrite(recording, sizeof(Frame), Slots * Frames, stdout) == Slots * Frames ? 0 : 1;
 }
 #endif

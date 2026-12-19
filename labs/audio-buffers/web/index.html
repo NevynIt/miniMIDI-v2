@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switchback · miniMIDI Audio Buffers</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="/minimidi" aria-label="miniMIDI Labs index">
+    <svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><path d="M3 19V12M9 5V27M15 10V22M21 2V30M27 8V24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>miniMIDI
+  </a>
+  <span class="division">Audio Buffers</span>
+  <span class="edition mono">R02 <span> / </span> 3 × RP2040</span>
+</header>
+<main>
+  <section class="intro">
+    <div><h1>Switchback</h1>
+      <p>A sends the notes. B plays them. C adds a quarter-second echo. <br>A sends the result back over USB.</p>
+    </div>
+    <div class="controls">
+      <fieldset><legend>Write ahead</legend>
+        <div class="group">
+          <label><input type="radio" name="lead" value="1"><span>+1</span></label>
+          <label><input type="radio" name="lead" value="2" checked><span>+2</span></label>
+          <label><input type="radio" name="lead" value="3"><span>+3</span></label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Synth workload</legend>
+        <div class="group">
+          <label><input type="radio" name="stress" value="0" checked><span>Normal</span></label>
+          <label><input type="radio" name="stress" value="1"><span>860 µs bursts</span></label>
+        </div>
+      </fieldset>
+    </div>
+  </section>
+  <section class="deck" aria-label="Five-second phrase">
+    <div class="transport">
+      <button id="play" disabled><svg viewBox="0 0 20 20" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M4 2L18 10L4 18Z"/></svg><span>Play</span></button>
+      <button id="reset" title="Return to start" aria-label="Return to start"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M4 4H7V20H4ZM20 4L8 12L20 20Z"/></svg></button>
+      <output id="time" class="mono">0.000 <span>/ 5 s</span></output>
+      <span class="mono format">48 kHz &nbsp;·&nbsp; 16 bit</span>
+      <button id="save" title="Download the selected audio track" disabled><svg viewBox="0 0 24 24" width="17" height="17" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M12 2V16 M6 10L12 16L18 10 M3 16V21H21V16"/></svg> WAV</button>
+    </div>
+    <div class="panel">
+      <div class="labels">
+        <span class="mono small">Tap to solo</span>
+        <div class="track score"><b>A</b><div>Score<small>24 notes</small></div></div>
+        <button class="track" data-tap="0" aria-pressed="false"><b>B</b><div>Dry<small>Synth</small></div></button>
+        <button class="track" data-tap="1" aria-pressed="false"><b>C</b><div>Bypass<small>Direct</small></div></button>
+        <button class="track" data-tap="2" aria-pressed="true"><b>C</b><div>Echo<small>Return</small></div></button>
+      </div>
+      <div class="display">
+        <div class="axis mono"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5 s</span></div>
+        <div id="scope">
+          <canvas aria-label="MIDI piano roll above the dry, bypass and echo waveforms. Red marks show missed slots."></canvas>
+          <div id="cursor"></div>
+          <input type="range" min="0" max="239999" value="0" id="seek" aria-label="Position in the five-second phrase">
+        </div>
+      </div>
+    </div>
+    <div class="foot mono">
+      <span id="status" role="status">Loading the C++ engine…</span>
+      <span id="slot"><span id="read"></span><span id="wire">Wire 0000</span><span id="write"></span></span>
+    </div>
+  </section>
+
+  <section class="results" aria-label="Physical measurements">
+    <div class="subhead"><h2>On the boards</h2><span class="mono" id="takes"></span></div>
+    <dl>
+      <div><dt>Note to dry</dt><dd id="dry">—</dd></div>
+      <div><dt>Note to return</dt><dd id="wet">—</dd></div>
+      <div><dt>Slowest B job</dt><dd id="worst">—</dd></div>
+      <div><dt>Missed sends</dt><dd id="misses">—</dd></div>
+      <div><dt>Notes released</dt><dd id="notes">—</dd></div>
+    </dl>
+    <div class="insight"><p id="explain"></p><button id="example" disabled>Hear +1 under load</button></div>
+    <details>
+      <summary>How to read the timing</summary>
+      <p>Each time slot lasts ⅔ ms and contains 32 audio frames. While the wire carries 100, a processor can read 99. With +2 it prepares 102. That makes three slots of delay per processing step, or 2 ms. The two steps together take 4 ms.</p>
+      <p>The numbers come from 21 five-second USB captures. Delay starts at the first note in A’s slot 600 and ends at the first nonzero sample in B’s or C’s slot. Your computer and speakers add their own latency. The repeat arrives 250 ms after C’s direct sound.</p>
+      <p>Playback uses the same C++ instrument, rings and TDM messages in WebAssembly. The long jobs replay the measured send decisions. All four channels, including timing markers, matched the corresponding captures byte for byte in offline checks. The browser plays only the selected audio track.</p>
+    </details>
+  </section>
+</main>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

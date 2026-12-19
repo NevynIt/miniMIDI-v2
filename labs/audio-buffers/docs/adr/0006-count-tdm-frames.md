@@ -51,4 +51,4 @@ For the three-board phrase, B patches its synth to a TDM send. C receives that s
 
 ## Measurement boundary
 
-Sharing a clock does not establish a processing deadline. In the [Probe Hub runs](../../../probe-hub/docs/quiet-bench-results.md#audio-buffers-and-sequencer), B and C each returned A’s timestamp and event. Four loaded trials at a 96-frame offset had no stale returns. The synth, echo and USB capture path in [R02](../../../orchestration/rounds/PLAN.md) still needs its own measurements.
+Sharing a clock does not establish a processing deadline. In the [Probe Hub runs](../../../probe-hub/docs/quiet-bench-results.md#audio-buffers-and-sequencer), B and C each returned A’s timestamp and event. Four loaded trials at a 96-frame offset had no stale returns. [R02](../results/README.md) measured the synth, echo and USB path together. The same 96-frame interval per processing step covered all the injected long jobs.

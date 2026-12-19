@@ -1,0 +1,101 @@
+"""Pack the offline listening bench or serve its four static files on 8104."""
+
+import base64
+import csv
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+from pathlib import Path
+import sys
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "build/site"
+RESULTS = ROOT / "docs/results"
+WEB = ROOT / "web"
+
+
+def build():
+    takes = json.loads((RESULTS / "r02.json").read_text())["takes"]
+    groups = {}
+    for run in takes:
+        m = run["metrics"]
+        b = run["boards"]["B"]
+        key = f'{m["lead"]}-{int(run["stress"])}'
+        group = groups.setdefault(
+            key,
+            dict(
+                count=0,
+                worst=0,
+                misses=b["tx_late"],
+                spikes=b.get("spikes", 0),
+                wet=m["different_frames"]["echo"],
+                dry_delay=m["note_to_dry_frames"],
+                wet_delay=m["note_to_echo_frames"],
+                releases=b["off"],
+                digest=run["pcm_sha256"],
+            ),
+        )
+        assert group["digest"] == run["pcm_sha256"]
+        group["count"] += 1
+        group["worst"] = max(group["worst"], b["worst_us"])
+    with (RESULTS / "score.csv").open() as f:
+        score = [
+            [int(row[k]) for k in ("slot", "status", "key", "velocity")]
+            for row in csv.DictReader(f)
+        ]
+    data = json.dumps(dict(groups=groups, score=score))
+    js = f"const bench = {data};\n" + (WEB / "app.js").read_text()
+    (OUT / "app.js").write_text(js)
+    html = (WEB / "index.html").read_text()
+    # Use the same licensed fonts as Sequencer, including in the offline file.
+    css = ""
+    for name, weight in (("Space", "300 700"), ("Plex", "500")):
+        fonts = ROOT.parent / "sequencer/web/fonts"
+        font = base64.b64encode((fonts / f"{name}.woff2").read_bytes()).decode()
+        license = (fonts / f"{name}-LICENSE.txt").read_text()
+        css += f"/* {license} */\n@font-face{{font-family:{name};font-weight:{weight};src:url(data:font/woff2;base64,{font}) format('woff2')}}\n"
+    css += (WEB / "style.css").read_text()
+    (OUT / "style.css").write_text(css)
+    (OUT / "index.html").write_text(html)
+    html = html.replace(
+        '<link rel="stylesheet" href="style.css">', f"<style>{css}</style>"
+    )
+    for script in ("engine.js", "app.js"):
+        js = (OUT / script).read_text()
+        html = html.replace(
+            f'<script src="{script}"></script>', f"<script>{js}</script>"
+        )
+    (OUT.parent / "Switchback.html").write_text(html)
+
+
+class Site(BaseHTTPRequestHandler):
+    def do_GET(self):
+        path = urlsplit(self.path).path
+        if path == "/":
+            path = "/index.html"
+        mime = {
+            "/index.html": "text/html",
+            "/style.css": "text/css",
+            "/app.js": "text/javascript",
+            "/engine.js": "text/javascript",
+        }.get(path)
+        if not mime:
+            return self.send_error(404)
+        data = (OUT / path[1:]).read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", mime + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        if self.command == "GET":
+            self.wfile.write(data)
+
+    do_HEAD = do_GET
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["serve"]:
+        ThreadingHTTPServer(("0.0.0.0", 8104), Site).serve_forever()
+    else:
+        build()

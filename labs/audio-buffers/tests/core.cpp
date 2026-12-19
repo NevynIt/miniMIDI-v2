@@ -83,6 +83,32 @@ void packetizer() {
         c.publish();
     assert(c.size() == 192 && c.pull(packet) == 48 && c.size() == 144);
 }
+void clockDrift(int ppm) {
+    // Independent nominal 1 ms host pulls and a 32-frame producer with
+    // fractional drift. Track each sample across both packet and ring edges.
+    Capture c{};
+    Frame packet[49];
+    unsigned produced = 0, consumed = 0, high = 0;
+    for (uint64_t ms = 1; ms <= 120000; ++ms) {
+        const auto due = ms * 48 * (1000000 + ppm) / 1000000;
+        while (produced + Frames <= due) {
+            for (unsigned j = 0; j < Frames; ++j)
+                c.output()[j].sync = Sample(produced++);
+            c.publish();
+        }
+        if (c.size() > high)
+            high = c.size();
+        const unsigned n = c.pull(packet);
+        if (!c.started) {
+            assert(ms < 5);
+            continue;
+        }
+        assert(n >= 47 && n <= 49);
+        for (unsigned i = 0; i < n; ++i)
+            assert(packet[i].sync == Sample(consumed++));
+    }
+    assert(!c.under && !c.over && high < 256 && produced - consumed == c.size());
+}
 void missingRelease() {
     static Rig r;
     r.reset(2);
@@ -110,6 +136,8 @@ int main() {
     rings();
     protocol();
     packetizer();
+    clockDrift(-1000);
+    clockDrift(1000);
     missingRelease();
     std::printf("ring, wire, clock wrap, USB drift, lost release and restart OK. Node=%zu B Rig=%zu B "
                 "Capture=%zu B\n",

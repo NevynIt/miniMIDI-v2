@@ -36,7 +36,7 @@ After the last frame of 99 there is **one slot, at most ⅔ ms**, before 101 beg
 
 Slide 12 of [DSP Buffers.pptx](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/ref/DSP%20Buffers.pptx) allowed [four buffer periods](../../../dsp-vm/docs/original-buffers.md#what-the-delay-estimate-covers). Giving each operation a whole period here would receive 99, unpack during 100, process during 101, pack during 102 and transmit 103. The two-slot target keeps the separate I/O buffers and fits all three jobs into the intervening period.
 
-The [RP2040 trials](../../../probe-hub/docs/quiet-bench-results.md#audio-buffers-and-sequencer) checked individual timestamp returns. Loaded trials saw stale data at 32 frames and four clean sets of returns at 96 frames. They did not measure the 64-frame turnaround or the complete [R02](../../../orchestration/rounds/PLAN.md) chain. The schedule above is a target for both boards.
+The [Probe Hub trials](../../../probe-hub/docs/quiet-bench-results.md#audio-buffers-and-sequencer) checked individual timestamp returns. Loaded trials saw stale data at 32 frames and four clean sets of returns at 96 frames. The later [R02 measurements](../results/README.md) tested the 64-frame turnaround above and two longer settings. [R02 defaults to +2](0013-use-two-slots-for-r02.md). During 100 it prepares 102 from 99.
 
 ## Reading across slots
 

@@ -4,7 +4,7 @@ Give an instrument or effect [local windows](../../../dsp-vm/docs/adr/0017-devic
 
 ## What sample zero means
 
-While the stack carries 100, a filter normally reads completed input 99 and prepares 101. If a second local effect follows that filter in the same pass, it can read the filter’s result immediately.
+In the +1 example, while the stack carries 100, a filter reads completed input 99 and prepares 101. If a second local effect follows that filter in the same pass, it can read the filter’s result immediately. [Switchback uses +2](0013-use-two-slots-for-r02.md) for its measured default.
 
 | Processor | Its input at index 0 | Its output at index 0 |
 |---|---|---|
