@@ -116,6 +116,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("map")
+    commands.add_parser("explore")
     commands.add_parser("choices").add_argument("--after", metavar="ID")
     for action in ("status", "history", "show", "start", "note", "done", "hold"):
         sub = commands.add_parser(action)
@@ -136,6 +137,11 @@ def main():
     plan = read_plan(plan_file)
     if hasattr(args, "id") and args.id not in plan:
         parser.error("Unknown ID")
+    if args.action == "explore":
+        template = (folder / "explore.html.in").read_text()
+        data = json.dumps({k: t._asdict() for k, t in plan.items()}).replace("<", r"\u003c")
+        print(template.replace(">[]</script>", ">" + data + "</script>"))
+        return
     if args.action == "map":
         dependency_map(plan)
         return

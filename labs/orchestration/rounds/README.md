@@ -17,9 +17,11 @@
 
 ## Choosing a branch
 
-The [map](MAP.md) lists required and optional handoffs in both directions. The [briefs](PLAN.md) explain what each optional result contributes. Only Requires blocks work. A pair of related experiments may inform each other in either order. The shared [RP2350 profile](TARGET.md) applies throughout.
+To explore possible paths offline, run `python3 labs/orchestration/rounds/rounds.py explore > rounds.html` in the checkout and open the result locally. The initial view shows R13. Choose any card to see what it requires and which rounds it helps. Preview finishing a round, then try another route with Undo or Reset. Append a fragment such as `#R09` to open a particular brief. The page uses the plan only and never reads or changes the live ledger.
 
-After done or hold, offer up to four ready alternatives with sizes, hardware needs and a short reason. Lead with newly available work, then related work and independent options. If few items remain, show what is left. Never reserve a suggestion. The first ready, feasible brief in plan order is still the default for “start the next one”. Jill can choose any ready ID.
+The [map](MAP.md) lists required and optional handoffs in both directions. The [briefs](PLAN.md) explain what each optional result contributes. Only the rounds listed under **Requires** must be finished first. A pair of related experiments may inform each other in either order. The shared [RP2350 profile](TARGET.md) applies throughout.
+
+After done or hold, offer up to four ready alternatives with sizes, hardware needs and a short reason. Lead with newly available work, then the remaining prerequisite for a related round, optional links and independent options. If few items remain, show what is left. Never reserve a suggestion. The first ready, feasible brief in plan order is still the default for “start the next one”. Jill can choose any ready ID.
 
 ```sh
 python3 labs/orchestration/rounds/rounds.py choices

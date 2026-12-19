@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>miniMIDI · Experiment map</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f6f5f0;color:#142d31;margin:auto;font:16px/1.5 system-ui,sans-serif;max-width:1280px;padding:24px}
+header,nav,.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+a{color:inherit;text-decoration:none;font-weight:800}
+b,small,h3{font:600 12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.065em}
+small{color:#51686b}
+h1,h2,h3,p{margin:0 0 12px}
+h1{font-size:clamp(26px,4vw,43px);letter-spacing:-.045em;line-height:1.13}
+h2{font-size:20px;letter-spacing:-.02em}
+h3{margin-top:16px}
+button,select{font:inherit;color:inherit;background:#fff;border:1px solid #c6d1cf;padding:9px 14px;border-radius:8px;cursor:pointer;max-width:100%}
+button:disabled{opacity:.55;cursor:default}
+button:not(:disabled):hover,button:focus-visible,select:hover{border-color:#008475;outline:2px solid #008475}
+nav{border-block:1px solid #c6d1cf;margin:18px 0;padding:16px 0}
+#chain{overflow-wrap:anywhere;flex:1}
+#board{display:grid;grid-template-columns:1fr 1.65fr 1fr;gap:24px;margin:12px 0 24px}
+article{background:#103638;color:#fff;border-radius:16px;padding:26px;align-self:start}
+article small{color:#9edfd0}
+article p{color:#e2eeed}
+#advance{background:#b4ed9e;border-color:transparent;font-weight:650;color:#12362f;margin:6px 0}
+#advance:disabled{background:#e8eee8;opacity:.85}
+.tile{display:block;width:100%;text-align:left;border-left:4px solid #118470;margin:6px 0;padding:10px 12px;font-size:14px;line-height:1.35}
+.tile b{display:block;margin-bottom:3px;color:#007367}
+.tile[data-state="waiting"]{border-left-color:#c98034}
+.tile[data-state="waiting"] b{color:#945616}
+.tile[data-state="done"]{background:#e3e9e5;border-left-color:#7d918e}
+.tile[data-state="done"] b{color:#405657}
+.tile[aria-current=true]{outline:2px solid #16383a}
+#options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:8px}
+#options button{margin:0}
+#summary{padding:10px 0}
+aside{min-width:0}
+@media(max-width:780px){body{padding:14px}#board{display:flex;flex-direction:column;gap:6px}article{order:-1;width:100%;padding:20px}#chain{flex-basis:100%}}
+</style>
+<header><a href="/minimidi">♫ miniMIDI Labs</a><small>Planning only · no hardware control</small></header>
+<nav><strong>Preview path</strong><span id="chain"></span><button id="undo">Undo</button><button id="reset">Reset</button></nav>
+<section id="board" aria-label="Connections">
+<aside id="before"></aside>
+<article aria-live="polite">
+<small id="owner"></small><h1 id="title"></h1><p id="brief"></p>
+<button id="advance"></button><div id="hint"></div>
+</article>
+<aside id="after"></aside>
+</section>
+<div class="row"><h2>Explore all rounds</h2><select aria-label="Filter rounds" id="filter">
+<option value="all">All rounds</option><option value="ready">Ready</option><option value="waiting">Waiting</option><option value="done">Completed in preview</option>
+</select></div>
+<p id="summary"></p><div id="options"></div>
+<script id="data" type="application/json">[]</script>
+<script>
+if(location.protocol==='file:')document.querySelector('header a').href='https://ai.dweomyr.it/minimidi';
+const $ = id => document.getElementById(id);
+const tasks = JSON.parse($('data').textContent);
+const path = [];
+let current = Object.hasOwn(tasks,location.hash.slice(1)) ? location.hash.slice(1) : 'R13';
+const missing = id => tasks[id].needs.filter(dep => !path.includes(dep));
+const state = id => path.includes(id) ? 'done' : missing(id).length ? 'waiting' : 'ready';
+const keys = Object.keys(tasks);
+function focusRound(id) {
+  current = id;
+  draw();
+  $('board').scrollIntoView({block:'start'});
+}
+function tile(id) {
+  const button = document.createElement('button');
+  button.className = 'tile';
+  button.dataset.state = state(id);
+  button.setAttribute('aria-current', id === current);
+  const badge = document.createElement('b');
+  badge.textContent = [id, tasks[id].size, state(id) === 'waiting' ? 'needs '+missing(id).join(' + ') : state(id)].join(' · ');
+  button.append(badge, tasks[id].title);
+  button.onclick = () => focusRound(id);
+  return button;
+}
+function group(el, label, list) {
+  if (!list.length) return;
+  const heading = document.createElement('h3');
+  heading.textContent = label;
+  $(el).append(heading,...list.map(tile));
+}
+function draw() {
+  const t = tasks[current], status = state(current);
+  $('chain').textContent = path.join(' → ') || 'Choose a round and preview its completion.';
+  $('undo').disabled = $('reset').disabled = !path.length;
+  $('owner').textContent = [current,t.owner,t.size].join(' · ');
+  $('title').textContent = t.title;
+  $('brief').textContent = t.body.split('\n\n').at(-1).replace(/\[([^\]]+)\]\([^)]+\)/g,'$1');
+  $('advance').disabled = status !== 'ready';
+  $('advance').textContent = status === 'done' ? 'Completed in preview' : status === 'waiting' ?
+      'First finish '+missing(current).join(' + ') : 'Preview finishing '+current;
+  $('hint').textContent = t.body.split('\n').find(line => line.startsWith('Helpful ')) || '';
+  $('before').replaceChildren();
+  $('after').replaceChildren();
+  group('before','Required first',t.needs);
+  group('before','Helpful first · optional',t.helpful);
+  group('after','Required by',keys.filter(k=>tasks[k].needs.includes(current)));
+  group('after','Also helps',keys.filter(k=>tasks[k].helpful.includes(current)));
+  if (!$('before').children.length) $('before').textContent='Independent starting point.';
+  if (!$('after').children.length) $('after').textContent='Choose another branch below.';
+  const ready = keys.filter(k=>state(k)==='ready');
+  $('summary').textContent = ready.length+' of '+keys.length+' ready by dependency. Hardware access is separate. This preview never changes the run log.';
+  $('options').replaceChildren(...keys.filter(k=>$('filter').value==='all'||state(k)===$('filter').value).map(tile));
+}
+$('advance').onclick=()=>{if(state(current)==='ready')path.push(current);draw()};
+$('undo').onclick=()=>{current=path.pop()||current;draw()};
+$('reset').onclick=()=>{path.length=0;draw()};
+$('filter').onchange=draw;
+if(keys.length)draw();
+else $('title').textContent='Generate this preview with rounds.py explore.';
+</script>
+</html>

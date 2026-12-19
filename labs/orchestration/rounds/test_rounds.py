@@ -2,6 +2,8 @@
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import shutil
+import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -17,7 +19,7 @@ class RoundTests(unittest.TestCase):
         self.base.mkdir()
         folder = self.base / "labs/orchestration/rounds"
         folder.mkdir(parents=True)
-        for name in ("PLAN.md", "rounds.py", ".gitignore"):
+        for name in ("PLAN.md", "rounds.py", "explore.html.in", ".gitignore"):
             shutil.copy(Path(__file__).with_name(name), folder)
         self.log = folder / ".runs.jsonl"
 
@@ -85,6 +87,14 @@ class RoundTests(unittest.TestCase):
         for bad in ("Helpful R99 for unknown sources.", "Requires R04"):
             plan.write_text(original.replace("Helpful R26 for an independent event trace.", bad))
             self.call("status", ok=False)
+
+    def test_offline_preview(self):
+        html = self.call("explore", cwd=self.other)
+        tasks = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html)[1])
+        self.assertEqual(len(tasks), 29)
+        self.assertEqual(tasks["R14"]["needs"], ["R12", "R13"])
+        self.assertIn("R13", tasks["R12"]["helpful"])
+        self.assertFalse(self.log.exists())
 
     def test_race(self):
         def start(path, key):
