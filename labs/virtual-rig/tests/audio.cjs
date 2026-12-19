@@ -1,0 +1,68 @@
+// Exercise the same Wasm binary loaded by the stereo AudioWorklet.
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const { bank } = require('../web/lib/bank.js')
+const { exports: f } = new WebAssembly.Instance(new WebAssembly.Module(fs.readFileSync('web/lib/audio.wasm')))
+f._initialize()
+const unity = 100 | (64 << 8)
+f.strip(0,3,unity,0)
+const peaks = new Uint16Array(f.memory.buffer,f.meters(),9)
+const output = new Float32Array(f.memory.buffer,f.render(100),128)
+const results = {}
+for (const [k,p] of bank.entries()) {
+  assert(f.program(0,k), p.name)
+  for (const [cc,,value] of p.knobs) f.midi(0,0,1,176,cc,value)
+  f.midi(0,0,20,144,60,104)
+  if (p.key==='strum') {
+    f.render(100)
+    assert.equal(peaks[7],0,'Strum should wait for a trigger')
+    f.midi(0,0,21,144,36,101,2)
+  }
+  let peak = 0
+  for (let block=0;block<180;block++) {
+    f.render(100)
+    assert.equal(peaks[7],peaks[8])
+    peak = Math.max(peak,peaks[7])
+  }
+  assert(peak>100 && peak<32768,p.name+' missing or clipping')
+  f.silence()
+  f.render(100)
+  assert(output.every(x=>x===0),p.name+' did not reset')
+  results[p.key] = peak
+}
+assert.equal(f.program(5,2),0)
+assert.equal(f.program(2,bank.length),0)
+assert(f.program(0,0))
+f.strip(0,3,100,0)
+f.midi(0,32,12,144,60,99)
+f.render(100)
+assert(output.slice(0,32).every(x=>x===0))
+assert(peaks[7]>0 && peaks[8]===0)
+f.strip(0,3,100 | (127<<8),0)
+f.render(100)
+assert(peaks[8]>0 && peaks[7]===0)
+f.strip(0,3,unity | 65536,0)
+f.render(100)
+assert(!peaks.some(Boolean))
+f.strip(0,3,unity,0)
+f.midi(0,0,24,144,64,99)
+f.midi(0,0,12,0,0,0)
+f.render(100)
+assert(peaks[0]>0)
+f.midi(0,0,24,0,0,0)
+f.render(100)
+assert.equal(peaks[0],0)
+f.strip(0,4,unity,0)
+f.strip(5,8,unity,1)
+f.strip(6,3,unity,3)
+f.midi(0,0,3,145,72,80)
+for (let block=0;block<120;block++) {
+  f.render(100)
+  assert.equal(peaks[7],0)
+}
+f.render(100)
+assert(peaks[5]>0 && peaks[6]>0 && peaks[7]>0,'missing X → Y → master')
+f.silence()
+f.render(100)
+assert(!peaks.some(Boolean))
+console.log('Sample offset, pan, mute, scoped disconnect, 160 ms echo into drive, silence and program peaks',results)

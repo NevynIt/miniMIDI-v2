@@ -1,0 +1,13 @@
+{
+  "browser": "Chrome/134.0.6998.35",
+  "hiddenMixerScoreBay": [
+    true,
+    true,
+    false
+  ],
+  "audioSeconds": 5.109333333333333,
+  "scoreFrames": 245347,
+  "traceUpdates": 204,
+  "leftPeakUpdates": 119,
+  "panicSilent": true
+}
