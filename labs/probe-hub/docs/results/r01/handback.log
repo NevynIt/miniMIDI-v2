@@ -1,0 +1,56 @@
+Sat Dec 19 12:18:35 2026 UTC restore 312 stop False
+artifacts/probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+artifacts/probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+slot=3 role=C id=1 uid=5044187858B16B0C
+verified slot=3 uid=5044187858B16B0C bytes=49152
+artifacts/probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+slot=3 role=C id=1 uid=5044187858B16B0C
+3 PIO0 SM enable mask 0 GP18-20 status/ctrl 0x0 0x1f 0x0 0x1f 0x0 0x1f
+3 web-C-01604f693d9d boot 105 beats [604538, 621930] app errors 0
+3 full flash image matches 49152
+artifacts/probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+slot=1 role=A id=0 uid=5044187888936B1C
+verified slot=1 uid=5044187888936B1C bytes=49152
+artifacts/probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+slot=1 role=A id=0 uid=5044187888936B1C
+1 PIO0 SM enable mask 0 GP18-20 status/ctrl 0x0 0x1f 0x0 0x1f 0x0 0x1f
+1 web-A-01604f693d9d boot 5 beats [6897587, 7078245] app errors 0
+1 full flash image matches 49152
+artifacts/probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+slot=2 role=B id=2 uid=50447350C057631C
+verified slot=2 uid=50447350C057631C bytes=49152
+artifacts/probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+slot=2 role=B id=2 uid=50447350C057631C
+2 PIO0 SM enable mask 0 GP18-20 status/ctrl 0x0 0x1f 0x0 0x1f 0x0 0x1f
+2 web-B-01604f693d9d boot 8 beats [4409839, 4525229] app errors 0
+2 full flash image matches 49152
+OK STATUS slot=0 active=0 epoch=537 queued=0 pending=0
+OK DIAG commands=15195 rejects=0 packets=517898 stale=0 forced=0 faults=0 events=30567 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
+OK DIAG slot=1 enabled=0 baud=115200 rx=1002853 tx=583174 overflow=0 errors=0
+OK DIAG slot=2 enabled=0 baud=115207 rx=1033328 tx=615218 overflow=0 errors=7
+OK DIAG slot=3 enabled=0 baud=115207 rx=701637 tx=621910 overflow=0 errors=2
+Sat Dec 19 12:18:59 UTC 2026
+{"rows": [{"slot": 1, "role": "A", "code": 0, "uid": "5044187888936B1C", "ms": 4.95, "rx": 1002889, "tx": 583175, "errors": 0, "overflow": 0, "at": 1797682739572}, {"slot": 2, "role": "B", "code": 2, "uid": "50447350C057631C", "ms": 4.68, "rx": 1033364, "tx": 615219, "errors": 7, "overflow": 0, "at": 1797682739615}, {"slot": 3, "role": "C", "code": 1, "uid": "5044187858B16B0C", "ms": 3.53, "devices": {"hubs": 2, "audio": 1, "studio": 1, "apc": 1}, "rx": 701704, "tx": 621923, "errors": 2, "overflow": 0, "at": 1797682739660}], "action": "check", "device": "85"}
+registry OK
+Sat Dec 19 12:19:01 2026 UTC handback 123 stop False
+artifacts/probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+artifacts/probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+slot=1 role=A id=0 uid=5044187888936B1C
+1 PIO0 SM enable mask 0 GP18-20 status/ctrl 0x0 0x1f 0x0 0x1f 0x0 0x1f
+1 web-A-01604f693d9d boot 5 beats [67308792, 67489189] app errors 0
+1 full flash image matches 49152
+artifacts/probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+slot=2 role=B id=2 uid=50447350C057631C
+2 PIO0 SM enable mask 0 GP18-20 status/ctrl 0x0 0x1f 0x0 0x1f 0x0 0x1f
+2 web-B-01604f693d9d boot 8 beats [33133801, 33249805] app errors 0
+2 full flash image matches 49152
+artifacts/probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+slot=3 role=C id=1 uid=5044187858B16B0C
+3 PIO0 SM enable mask 0 GP18-20 status/ctrl 0x0 0x1f 0x0 0x1f 0x0 0x1f
+3 web-C-01604f693d9d boot 105 beats [9409215, 9426043] app errors 0
+3 full flash image matches 49152
+OK STATUS slot=0 active=0 epoch=543 queued=0 pending=0
+OK DIAG commands=15300 rejects=0 packets=522084 stale=0 forced=0 faults=0 events=30869 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
+OK DIAG slot=1 enabled=0 baud=115200 rx=1002925 tx=583176 overflow=0 errors=0
+OK DIAG slot=2 enabled=0 baud=115207 rx=1033400 tx=615220 overflow=0 errors=7
+OK DIAG slot=3 enabled=0 baud=115207 rx=701740 tx=621924 overflow=0 errors=2

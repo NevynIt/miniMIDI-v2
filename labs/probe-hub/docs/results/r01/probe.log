@@ -1,0 +1,13 @@
+Sat Dec 19 12:00:49 UTC 2026
+{"path": "3-1", "bus": "3", "addr": "85", "serial": "E6625887D3712437", "kind": "hub", "ports": ["/dev/lab-serial/ttyACM0", "/dev/lab-serial/ttyACM1", "/dev/lab-serial/ttyACM2", "/dev/lab-serial/ttyACM3"]}
+OK STATUS slot=0 active=0 epoch=459 queued=0 pending=0
+OK INFO serial=E6625887D3712437 board=waveshare_rp2040_zero profile=bench proto=1 run=0
+OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+OK PINS slot=1 swclk=26 swdio=27 tx=28 rx=29 run=255 run_enabled=0 uart=pio
+OK PINS slot=2 swclk=3 swdio=2 tx=0 rx=1 run=255 run_enabled=0 uart=uart0
+OK PINS slot=3 swclk=6 swdio=7 tx=4 rx=5 run=255 run_enabled=0 uart=uart1
+OK DIAG commands=13307 rejects=0 packets=453922 stale=0 forced=0 faults=0 events=26699 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
+OK DIAG slot=1 enabled=0 baud=115200 rx=623235 tx=581186 overflow=0 errors=0
+OK DIAG slot=2 enabled=0 baud=115207 rx=653412 tx=613202 overflow=0 errors=7
+OK DIAG slot=3 enabled=0 baud=115207 rx=692538 tx=620096 overflow=0 errors=2
+OK SELFTEST pins=12 queue=ok state=ok

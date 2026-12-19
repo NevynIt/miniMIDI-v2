@@ -1,0 +1,15 @@
+R01 UTC 2026-12-19. First A72 masked, using its repeat.
+A pre-warning drive peaks in dBFS -72 -68 -64 -60
+A to A 1 kHz phases in degrees 48.0 45.3 38.3 52.8
+  concentration 0.99581 adjacent max 0.89479 response slope 1.000 gain SD 0.41 dB
+  warning at -56 dBFS. Near H2 peak 1997 Hz. Phase spans H1 12.9 H2 188.3 deg. Plateau H2 change +8.7 dB
+A to B 1 kHz phases in degrees 33.7 34.2 36.2 36.9
+  concentration 0.99972 adjacent max 0.64866 response slope 0.938 gain SD 0.60 dB
+  warning at -56 dBFS. Near H2 peak 1997 Hz. Phase spans H1 11.6 H2 196.4 deg. Plateau H2 change +4.0 dB
+C pre-warning drive peaks in dBFS -72 -68 -64 -60 -56
+C to A 1 kHz phases in degrees 101.8 92.8 96.5 114.0 117.7
+  concentration 0.98567 adjacent max 0.68911 response slope 1.350 gain SD 2.72 dB
+  warning at -52 dBFS. Near H4 peak 4002 Hz. Phase spans H1 84.0 H4 138.2 deg. Plateau H4 change -18.3 dB
+C to B 1 kHz phases in degrees 146.6 151.9 152.2 155.7 129.2
+  concentration 0.98659 adjacent max 0.84748 response slope 1.005 gain SD 0.54 dB
+  warning at -52 dBFS. Near H4 peak 4002 Hz. Phase spans H1 98.3 H4 137.7 deg. Plateau H4 change -9.1 dB
