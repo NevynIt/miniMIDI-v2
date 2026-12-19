@@ -3,6 +3,24 @@
 from pathlib import Path
 
 
+def stereo_mix(page):
+    """Recreate the manual Fog bank edit, then reconnect only the instruments."""
+    page.evaluate("Ensemble.send('ferry 2')")
+    page.wait_for_function("Ensemble.status.audio.join() === '1,2,4,9,0,2,2'")
+    page.click("#x2")
+    page.click("#y3")
+    page.wait_for_function("Ensemble.status.audio.join() === '1,2,0,1,0,2,2'")
+    assert page.get_attribute("#right3", "aria-pressed") == "false"
+    page.click("#right3")
+    page.wait_for_function("Ensemble.status.audio[3] === 3")
+    page.click("#x2")
+    page.wait_for_function("Ensemble.status.audio[2] === 4")
+    page.click("#stereoMix")
+    page.wait_for_function("Ensemble.status.audio.join() === '1,2,7,3,3,2,2'")
+    assert page.get_attribute("#left2", "aria-pressed") == "true"
+    assert page.get_attribute("#right2", "aria-pressed") == "true"
+
+
 def play(page, tab, status, snap):
     page.on("dialog", lambda dialog: dialog.accept())
     page.evaluate("""() => {
@@ -56,6 +74,8 @@ def play(page, tab, status, snap):
     snap("patchbay")
     page.click('[data-pb="lead"]')
     page.wait_for_function("!Ensemble.status.show[1]")
+    tab("home")
+    stereo_mix(page)
     tab("lua")
     page.click("#lua [data-t=preset]")
     page.wait_for_function("Ensemble.status.show[0]===4 && Ensemble.status.script")

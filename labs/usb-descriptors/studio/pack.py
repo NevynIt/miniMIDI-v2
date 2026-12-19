@@ -45,6 +45,7 @@ for tab in list(tabs)[1:]:
     fragment = (parts / (tab + ".html")).read_text()
     views.append(f'<div class="view" id="{tab}" hidden>\n{fragment}\n</div>')
 page = (root / "stage.html").read_text().replace("/*CONTROL*/", (root / "console.js").read_text())
+page = page.replace("/*MONITOR*/", (root / "monitor.js").read_text())
 page = page.replace("/*PERFORM*/", (root / "perform.css").read_text()).replace(
     "<!--PERFORM-->", (root / "perform.html").read_text()
 )

@@ -18,8 +18,7 @@
       </div>
       <div id="steps" aria-label="Sixteenth position"></div>
       <div class="launch">
-        <button data-scene="0">A</button><button data-scene="1">B</button
-        ><button data-scene="2">Fill</button>
+        <button data-scene="0">A</button><button data-scene="1">B</button><button data-scene="2">Fill</button>
       </div>
     </div>
   </section>
@@ -28,9 +27,14 @@
       <div>
         <small>02 &nbsp; / &nbsp; LIVE MIX</small>
         <h2 id="rackState">Dual synth + kit</h2>
+        <div class="mixHint">L and R connect to Master. Pan balances the connected sides.</div>
       </div>
       <div class="launch">
-        <span id="voices">48 kHz · Fixed16</span><a href="#patchbay">Edit routing ↗</a>
+        <span id="voices">48 kHz · Fixed16</span>
+        <button id="stereoMix" title="Connect both synths and the kit to L and R. Keep pan and effects.">
+          Stereo mix
+        </button>
+        <a href="#patchbay">Edit routing ↗</a>
       </div>
     </div>
     <div id="strips"></div>
@@ -67,8 +71,8 @@
     <details>
       <summary>External controller &amp; APC Key 25 mk2</summary>
       <p>
-        Connect an external keyboard to your computer. Pick its MIDI input above. Choose the matching
-        miniMIDI output for each cable, or leave it on serial. Keep this page open for forwarding.
+        Connect an external keyboard to your computer. Pick its MIDI input above. Choose the matching miniMIDI
+        output for each cable, or leave it on serial. Keep this page open for forwarding.
       </p>
       <div class="launch">
         <label
@@ -84,8 +88,8 @@
       </div>
       <p>
         Use the APC’s first port for keys and the second for its panel. Turn the eight encoders to change A
-        preset, tone, level, X effect, B preset, tone, level and X amount. The top six grid pads launch
-        sets. <a href="KNOBS.PDF" target="_blank">Knob guide ↗</a>
+        preset, tone, level, X effect, B preset, tone, level and X amount. The top six grid pads launch sets.
+        <a href="KNOBS.PDF" target="_blank">Knob guide ↗</a>
       </p>
     </details>
   </section>
@@ -119,8 +123,8 @@
     </div>
     <p id="timing">Connect to read both cores and the audio deadline.</p>
     <p>
-      The Pico runs the instruments, mixer, sequencer and Lua. Closing the page ends monitoring, computer
-      MIDI forwarding and the serial terminal. A detached script and the music keep running.
+      The Pico runs the instruments, mixer, sequencer and Lua. Closing the page ends monitoring, computer MIDI
+      forwarding and the serial terminal. A detached script and the music keep running.
     </p>
     <p>
       For live effects, send stereo audio from your computer to miniMIDI Studio. Add X or Y on USB L and R,
