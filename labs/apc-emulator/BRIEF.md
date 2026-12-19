@@ -1,6 +1,8 @@
 # APC Emulator
 
-**Planned browser module · R09 · port 8103 · `/minimidi/apc-emulator/`**
+**Browser module · R09 · port 8103 · `/minimidi/apc-emulator/`**
+
+[Embed and verify](README.md) · [Two independent controllers](example.html) · [MIDI monitor](web/index.html)
 
 Build an embeddable APC Key 25 with a standalone HTML example. Cover the keybed, 40 pads, knobs, buttons, modifiers and transport. Keep MIDI output separate from incoming LED feedback and preserve port IDs. The example must work without Studio, a server or a physical controller.
 

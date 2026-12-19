@@ -1,0 +1,59 @@
+# APC Key 25 mk2 for the browser
+
+Open [the MIDI monitor](web/index.html) directly, or open [two independent controllers](example.html) side by side. Keep the files together. Both examples work offline. To take just **one HTML file**, run `make standalone` here and open `build/APC-Key-25.html`. Its **Get component** button saves the reusable script.
+
+Hold **Q E T** for a C major chord. The monitor shows raw bytes, newest first. Release the keys, clear the LEDs and send `96 00 15` to light the bottom-left pad green. **Test corners** plays the [ten-second comparison](fixtures/corners.json). This is a silent MIDI controller. It requests no hardware access and makes no network connections.
+
+## Play miniMIDI with APC Surfaces
+
+The [separate surfaces workbench](surfaces/README.md) connects this controller to the stock Patchbay, Sequencer and mixer. Use `make surfaces` to create `build/APC-Surfaces.html`. Press **Play with sound**, then change pages with the five scene buttons. Shift + scene 2 swaps Steps and Lanes during playback. [Write a page or integrate a host](surfaces/INTEGRATION.md).
+
+## Physical APC comparison
+
+The [R20 results](hardware/README.md) cover all 40 pad positions, two MIDI cables, the six layouts and a separate, attended speaker and recording trial. For portable pad feedback, use palette Note On with color zero to clear. **K8** now adjusts Main on every page. **Shift + K8** changes tempo in Steps and Lanes. Run `make check-traces` to compare the saved measurements offline.
+
+## Embed
+
+Copy [apc-key-25.js](web/apc-key-25.js) beside an HTML file. The classic script defines a custom element with its own styles. There are no imports or other required files.
+
+```html
+<script src="./apc-key-25.js"></script>
+<apc-key-25 id="keys"></apc-key-25>
+<script>
+  const device = document.querySelector("#keys")
+  device.ports = { keybed: "left.keys", panel: "left.panel", feedback: "left.lights" }
+  device.addEventListener("midioutput", ({ detail }) => {
+    console.log(detail.portId, detail.cable, detail.bytes, detail.time)
+  })
+  device.receive("left.lights", [0x96, 0, 0x15])
+</script>
+```
+
+| Member | Contract |
+| --- | --- |
+| `ports` | Defaults to `{keybed: 0, panel: 1, feedback: 1}`. Assign all three IDs together. Use nonempty strings or nonnegative safe integers. The two output IDs must differ. Changing them first releases held controls through the old IDs. Changing feedback clears the old lights. |
+| `midioutput` | Listen on the element. Synchronous, non-bubbling events carry frozen `detail` with the original `portId`, logical `cable` (0 or 1), a three-byte array and `time` in milliseconds from `performance.timeOrigin + performance.now()`. This timestamps browser dispatch. |
+| `receive(portId, bytes)` | Immediate LED input. Accepts an array or Uint8Array of complete triplets, one supported RGB SysEx or an enabled clock message. Returns true on success. A wrong ID (including type) or malformed batch returns false without changing LEDs. Feedback emits no output. |
+| `led(note)`, `clearLeds()` | Inspect a frozen light description or null when off. Clear also cancels all animations. Rewriting an identical light keeps its phase. |
+| `velocity`, `octave` | Set key attack velocity from 1 through 127, default 96. Read the current octave offset. The octave buttons change it locally. |
+| `externalClock` | False uses a 120 BPM preview. Set true and supply MIDI Clock to step the lights. See [message details](PROTOCOL.md). |
+| `releaseAll()` | End outstanding presses once. Removal also clears the LEDs and detaches document and window listeners. |
+
+Click or Tab into a controller to play it. Only the focused instance takes keyboard shortcuts. The embedding host chooses initial focus. Key legends use physical US key positions. Hold Shift with other controls. Tab reaches the panel, arrows navigate pads or turn knobs, and Space or Enter operates a focused button. Drag knobs vertically or click for one forward step. Hold both octave controls to reset, including via **[** and **]**. Escape releases all held controls. Losing focus, hiding the page and cancelling a touch also retire held inputs. A note keeps its original pitch through transposition. Two fingers or a finger and a shortcut on one control share a single press until the last release.
+
+## Reproduce R09
+
+Run inside `labs/apc-emulator/`. Python 3 builds the optional single file and serves the demo. Only tests need Node.js and Playwright with Chromium. The Labs image provides them. On another machine use `npm install --no-save --package-lock=false playwright@1.51.0` and `npx playwright install chromium` first.
+
+```sh
+make check
+make serve
+```
+
+`make serve` exposes only [web/](web/) on `0.0.0.0:8103` for the host at `/minimidi/apc-emulator/`. Its wrapper supplies the Labs link. The [existing Studio example](../usb-descriptors/artifacts/apc.html) stays separate.
+
+[Browser checks](tests/browser.cjs) passed on Linux with Node 22.24.0, Playwright 1.51.0 and Chromium 134.0.6998.35. They cover all controls, four concurrent browser touch points across two devices, custom port identities, cancellation, focus and removal, offline download, exact MIDI fixtures, malformed input, all 128 palette indices and 16 RGB behaviors. The checks use real browser input with CDP touch injection, simulated lifecycle events and a local proxy stub for the index link. The page and assets also matched over the container network. The authenticated public edge was not exercised.
+
+The R09 measurement is browser-only. No board, audio, memory profile or physical timing is simulated. The example log keeps 128 events. [Protocol, evidence and limitations](PROTOCOL.md) describe what still needs comparison.
+
+Adapted from [NevynIt's GridPico Web APC](https://github.com/NevynIt/gridpico/tree/2fa07061ca184bee3b4c56f3320a6d7efc78adb0/web/apc) under the [MIT notice](GRIDPICO-LICENSE), included in the script as well.

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>APC Key 25 mk2 · MIDI controller</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./example.css">
+  <script defer src="./apc-key-25.js"></script>
+  <script defer src="./example.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/minimidi" aria-label="miniMIDI Labs" hidden>
+      <svg width="25" height="25" viewBox="0 0 26 26" aria-hidden="true">
+        <path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/>
+      </svg>miniMIDI
+    </a>
+    <h1>APC Key 25 <span>mk2</span></h1>
+    <button id="help">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h1m3 0h1m3 0h1m2 0h1M6 12h1m3 0h1m3 0h1m2 0h1M8 15h8"/></svg>
+      How to play
+    </button>
+    <a class="download" href="./apc-key-25.js" download aria-label="Download component JavaScript">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+      <span>Get component</span>
+    </a>
+  </header>
+  <main>
+    <section aria-label="Controller">
+      <apc-key-25></apc-key-25>
+      <div class="hints">
+        <button id="focus"></button>
+        <span><kbd>Q</kbd> Middle C</span>
+        <span><kbd>[</kbd> <kbd>]</kbd> Octave</span>
+        <span><kbd>Esc</kbd> Release all</span>
+      </div>
+    </section>
+    <aside aria-label="MIDI monitor">
+      <section>
+        <div class="row"><h2>MIDI output</h2><button class="quiet" id="clear-log">Clear log</button></div>
+        <div class="log">
+          <div class="head"><span>Port</span><span>Bytes</span><span>Control</span></div>
+          <ol id="events" tabindex="0" aria-label="Outgoing MIDI, newest first"></ol>
+          <p>Play a key or pad to see its messages here. This controller sends MIDI only.</p>
+        </div>
+        <label class="row" for="velocity">Key velocity <output id="value" for="velocity">96</output></label>
+        <input id="velocity" type="range" min="1" max="127" value="96">
+      </section>
+      <section>
+        <div class="row"><h2>LED feedback</h2><span class="port">Port 1</span></div>
+        <form>
+          <input id="hex" aria-label="LED message in hex" value="96 00 15" autocomplete="off" spellcheck="false">
+          <button type="submit">Send</button>
+        </form>
+        <div class="presets">
+          <button id="colors">Colors</button>
+          <button id="corners">Test corners</button>
+          <button id="clear-leds" aria-label="Clear LEDs">Clear</button>
+        </div>
+        <p id="result" role="status"></p>
+      </section>
+    </aside>
+  </main>
+
+  <dialog aria-labelledby="tips">
+    <h2 id="tips" tabindex="-1" autofocus>How to play</h2>
+    <p>Click or touch the controller. Play a chord with the letters printed on the keys.
+      MIDI goes to the log. This example makes no sound.</p>
+    <dl>
+      <dt>Keys</dt><dd><kbd>Z</kbd> starts at C3 and <kbd>Q</kbd> at C4. Use the velocity slider for softer or harder attacks.</dd>
+      <dt>Octaves</dt><dd>Press <kbd>[</kbd> or <kbd>]</kbd> to shift. Hold both to reset.</dd>
+      <dt>Panel</dt><dd>Tab to a button, then hold Space or Enter. Use arrows to move between pads. Hold Shift with a second control to send both.</dd>
+      <dt>Knobs</dt><dd>Drag up or down. One click steps forward. Use the arrow keys to step in either direction.</dd>
+      <dt>Release</dt><dd>Press Escape or leave the controller to release held inputs.</dd>
+      <dt>Lights</dt><dd>Try <code>96 00 05</code> for red, <code>9A 00 15</code> to pulse green, or <code>96 00 00</code> for off at the bottom left. Test corners moves a light every two seconds.</dd>
+    </dl>
+    <p>Keybed and Sustain use port 0. Panel and lights use port 1. Button presses and LED feedback travel separately.</p>
+    <form method="dialog"><button>Back to controller</button></form>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>APC Surfaces · miniMIDI</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./surfaces/demo.css">
+  <script defer src="./apc-key-25.js"></script>
+  <script defer src="./surfaces/stock.js"></script>
+  <script defer src="./surfaces/session.js"></script>
+  <script defer src="./surfaces/controller.js"></script>
+  <script defer src="./surfaces/pages.js"></script>
+  <script defer src="./surfaces/labels.js"></script>
+  <script defer src="./surfaces/midi.js"></script>
+  <script defer src="./surfaces/demo.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/minimidi" aria-label="miniMIDI Labs" hidden>
+      <svg width="25" height="25" viewBox="0 0 26 26" aria-hidden="true">
+        <path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/>
+      </svg>miniMIDI
+    </a>
+    <h1>APC Surfaces</h1>
+    <a id="raw" hidden href="./">MIDI monitor</a>
+    <button id="connect">MIDI ports</button>
+    <button id="guide">How to play</button>
+  </header>
+  <main>
+    <section class="rail" aria-label="Transport">
+      <button id="play" disabled>▶ Play with sound</button>
+      <button id="rec" aria-pressed="false">● Record</button>
+      <button id="sound" aria-pressed="false">Sound off</button>
+      <div class="bpm"><button id="slower" aria-label="Slower">−</button>
+        <span><b id="bpm">112</b> BPM</span><button id="faster" aria-label="Faster">+</button></div>
+      <div id="clock" aria-hidden="true"></div>
+      <output id="position" aria-label="Bar and step">01.01</output>
+      <button id="panic">Panic</button>
+    </section>
+    <div class="rack">
+      <section class="instrument" aria-label="APC Key 25 mk2">
+        <nav aria-label="Surface pages">
+          <button data-slot="0">Patchbay</button>
+          <button data-slot="1">Steps</button>
+          <button data-slot="2">Patterns</button>
+          <button data-slot="3">Mixer</button>
+          <button data-slot="4">Sends</button>
+        </nav>
+        <div id="mount"></div>
+        <div class="below">
+          <button id="keyboard">Enable keyboard</button>
+          <span><kbd>Q</kbd> Middle C</span>
+          <span><kbd>[</kbd> <kbd>]</kbd> Octave</span>
+          <label><input id="labels" type="checkbox" checked> Pad labels</label>
+        </div>
+      </section>
+      <aside aria-label="Page guide">
+        <div class="context"><span id="page">Loading…</span><span id="bank"></span></div>
+        <h2 id="lead"></h2>
+        <p id="help"></p>
+        <p id="hint"></p>
+        <button id="swap" title="Shift + second scene button">Try Lanes in slot 2</button>
+        <h3 id="heading"></h3>
+        <dl id="values"></dl>
+        <div class="status" role="status" id="status">Starting local session…</div>
+      </aside>
+    </div>
+    <footer><span id="device">Virtual APC Key 25 mk2</span>
+      <span id="armed"></span><span>Local session · Reload to reset</span></footer>
+  </main>
+  <dialog id="instructions">
+    <form method="dialog"><h2>Play the set</h2><button>Close</button></form>
+    <p>Press <b>Play with sound</b> to start the band. Switch pages using the five buttons to the right of the pads or the tabs above them. Your changes stay in this tab.</p>
+    <ol>
+      <li><b>Patchbay</b> · Tap the top row to layer Keys with Pad. Focus the APC and play Q, E and T. Cut the cable after releasing the keys.</li>
+      <li><b>Steps</b> · Choose Lead. Hold step 1 and play Q. Drag K2 up to accent the note. Try Lanes to see the same step on a four-track grid.</li>
+      <li><b>Patterns</b> · Tap All 2 below the pads and wait for the next bar. Use the bottom row to mute Bass.</li>
+      <li><b>Mixer</b> · Set Kit to 50. Hold Shift and drag its knob to move the drums left or right.</li>
+      <li><b>Sends</b> · Turn on Echo in the Kit column. Cut Left and Right for a wet-only sound.</li>
+    </ol>
+    <p><b>Record</b> toggles a live overdub on the selected track. Route Keys to Record first. Shift + Record removes the latest recorded pass group. Shift + scene 2 cycles the step layouts.</p>
+    <p><b>Stop</b> rewinds. Cutting a cable can leave a note sounding. Shift + Stop silences the set and suspends MIDI. Use Shift + Play to resume, then Play to restart.</p>
+    <p>Use Z through I for notes, arrows to move between pads, Space to press and Escape to release. Drag knobs vertically or use arrow keys while focused. Turn off pad labels to rehearse with lights alone.</p>
+  </dialog>
+  <dialog id="ports">
+    <form method="dialog"><h2>Connect an APC</h2><button>Close</button></form>
+    <p>This optional adapter is for APC Key 25 mk2. Choose two inputs and the panel LED output. Connecting sends a full LED redraw to that output. The on-screen APC becomes a monitor.</p>
+    <button id="list">Request MIDI access</button>
+    <div id="choices" hidden>
+      <label>Keybed input<select id="keybed"></select></label>
+      <label>Panel input<select id="panel"></select></label>
+      <label>LED output<select id="feedback"></select></label>
+      <button id="attach">Connect selected ports</button>
+    </div>
+    <button id="detach" hidden>Return to virtual APC</button>
+    <p id="midi-status" role="status"></p>
+  </dialog>
+</body>
+</html>

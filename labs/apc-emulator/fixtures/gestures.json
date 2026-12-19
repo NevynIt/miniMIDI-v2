@@ -1,0 +1,21 @@
+{
+  "model": "APC Key 25 mk2",
+  "direction": "controller to host",
+  "source": "simulator expectations only, default velocity and octave",
+  "events": [
+    { "action": "Q down",          "portId": 0, "bytes": [144,60,96] },
+    { "action": "Sustain down",    "portId": 0, "bytes": [176,64,127] },
+    { "action": "Q up",            "portId": 0, "bytes": [128,60,0] },
+    { "action": "Sustain up",      "portId": 0, "bytes": [176,64,0] },
+    { "action": "Shift down",      "portId": 1, "bytes": [144,98,127] },
+    { "action": "Pad 0 down",      "portId": 1, "bytes": [144,0,127] },
+    { "action": "Pad 0 up",        "portId": 1, "bytes": [128,0,0] },
+    { "action": "Shift up",        "portId": 1, "bytes": [128,98,0] },
+    { "action": "Knob 1 forward",  "portId": 1, "bytes": [176,48,1] },
+    { "action": "Knob 1 backward", "portId": 1, "bytes": [176,48,127] },
+    { "action": "Play down",       "portId": 1, "bytes": [144,91,127] },
+    { "action": "Play up",         "portId": 1, "bytes": [128,91,0] },
+    { "action": "Record down",     "portId": 1, "bytes": [144,93,127] },
+    { "action": "Record up",       "portId": 1, "bytes": [128,93,0] }
+  ]
+}
