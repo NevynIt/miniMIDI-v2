@@ -1,3 +1,4 @@
+import { attachSampler, forgetSet } from "./sampler.js";
 import catalog from "./catalog.json";
 import { scan, walk, accepted, type Item, type Files } from "./scan";
 import { compare } from "./engine.js";
@@ -54,7 +55,7 @@ function element(tag: string, text = "", cls = "") {
 }
 let filter = "",
   urls: string[] = [];
-function render(items: Item[]) {
+function render(items: Item[], files?: Files) {
   const suggestions = library === "catalog";
   const isDemo = library === "demo";
   results.classList.toggle("demo", isDemo);
@@ -168,6 +169,7 @@ function render(items: Item[]) {
     if (playable) {
       card.dataset.presets = String(patches.length);
       bindPlayer(card, name, path, bank);
+      if (files) attachSampler(card, files, path, patches, name);
     }
   }
   const buttons = new Map<string, HTMLElement>();
@@ -266,7 +268,8 @@ async function load(files: Files, isDemo: boolean) {
   urls.forEach((u) => URL.revokeObjectURL(u));
   urls = next;
   library = isDemo ? "demo" : "local";
-  render(items);
+  forgetSet();
+  render(items, files);
   updateView();
   if (isDemo) {
     if (location.hash === "#compare") get("abPlay").click();
