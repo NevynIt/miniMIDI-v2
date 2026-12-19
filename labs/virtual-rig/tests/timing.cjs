@@ -7,7 +7,7 @@ const os = require('node:os')
 const path = require('node:path')
 const assert = require('node:assert/strict')
 const sleep = require('node:timers/promises').setTimeout
-const base = 'http://127.0.0.1:8106/'
+const base = 'http://127.0.0.1:8106/three/'
 const render = process.argv.includes('--render')
 
 // The DevTools pipe is local to this test process. Leave tab throttling enabled.
@@ -45,8 +45,8 @@ function launch(dir) {
   return { child, call }
 }
 
-async function open(call, page) {
-  const { targetId } = await call('Target.createTarget', { url: base + page })
+async function open(call, page, root = base) {
+  const { targetId } = await call('Target.createTarget', { url: root + page })
   const { sessionId } = await call('Target.attachToTarget', { targetId, flatten: true })
   async function run(expression, userGesture = false) {
     const r = await call('Runtime.evaluate', { expression, returnByValue: true, userGesture }, sessionId)
@@ -72,7 +72,7 @@ function stats(runs) {
 }
 
 async function measure(call) {
-  const { phrase, pitches } = await import('../web/phrase.js')
+  const { phrase, pitches } = await import('../web/three/phrase.js')
   const result = { browser: (await call('Browser.getVersion')).product, render, targetsMs: phrase.map(e => e.offset), trials: [] }
   const pages = [await open(call, ''), await open(call, 'sequencer.html'), await open(call, 'synth.html')]
   const roles = ['controller', 'sequencer', 'synth']
@@ -174,4 +174,5 @@ async function main() {
   }
 }
 
-main().catch(e => { console.error(e); process.exitCode = 1 })
+module.exports = { launch, open }
+if (require.main === module) main().catch(e => { console.error(e); process.exitCode = 1 })

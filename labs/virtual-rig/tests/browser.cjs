@@ -4,7 +4,7 @@ const assert = require('node:assert/strict')
 const http = require('node:http')
 const fs = require('node:fs')
 const { once } = require('node:events')
-const base = 'http://127.0.0.1:8106/'
+const base = 'http://127.0.0.1:8106/three/'
 const prefix = '/minimidi/virtual-rig/'
 const errors = []
 const results = {}
@@ -184,7 +184,7 @@ async function flow(browser, url) {
   results.reconnect = await p.evaluate(() => log.slice().sort((x, y) => x.row - y.row))
   console.log('Three pages, held chord, local PCM, busy binding, closure and reconnect passed')
 
-  const { phrase, pitches } = await import('../web/phrase.js')
+  const { phrase, pitches } = await import('../web/three/phrase.js')
   const notes = phrase.map(e => e.bytes)
   const lights = notes.map(([status, key]) => [150, pitches.indexOf(key), status === 144 ? 21 : 0])
   await click(s, '#record')

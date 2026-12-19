@@ -1,10 +1,44 @@
-.PHONY: serve check
+.PHONY: serve check assets legacy bundle
+EMS ?= /opt/emsdk/upstream/emscripten
+export PATH := $(PATH):$(EMS)
+DSP := ../dsp-vm
+SEQ := ../sequencer
+CORE := $(addprefix $(DSP)/src/,program.cpp native.cpp vm.cpp rack.cpp package.cpp)
+RACKS := $(wildcard $(DSP)/examples/*.rack) $(DSP)/studio/glass.rack
+SEQSRC := $(addprefix $(SEQ)/src/,editor.cpp player.cpp transport.cpp record.cpp lab.cpp) $(SEQ)/examples/grooves.cpp
+FLAGS := -std=c++20 -O3 -ffp-contract=off -I$(DSP)/include -Ibuild/compiler -Ibuild -I../patchbay/studio -I$(SEQ)/pico -I../usb-descriptors/engine/duet/vm/src -DDSP_FIXED=1 -DDSP_PRECISION=16 -DDSP_NATIVE_CHAIN=1 -DDSP_CORE_ONLY=1 -DDSP_PHASE_BITS=32 -DDSP_FM_ROUND=1 -DDSP_FM_WEIGHT_BITS=15
 
-serve:
+assets: web/lib/audio.wasm web/lib/engine.js
+	python3 tools/pages.py
+
+bundle: assets
+	python3 tools/bundle.py
+
+serve: assets
 	python3 -m http.server 8106 --bind 0.0.0.0 --directory web
 
-# Use the running workbench. Keep the two headed timing trials separate.
-check:
+web/lib:
+	mkdir -p $@
+
+build/compiler/cli: Makefile $(CORE) $(DSP)/src/cli.cpp $(wildcard $(DSP)/include/dsp/*.hpp) $(DSP)/CMakeLists.txt
+	cmake -G Ninja -S $(DSP) -B build/compiler -DCMAKE_BUILD_TYPE=Release -DDSP_ARITHMETIC=FIXED -DDSP_PRECISION=16
+	cmake --build build/compiler --target cli --parallel 4
+
+build/bank.hpp web/lib/bank.js &: tools/instruments.py build/compiler/cli $(RACKS) | web/lib
+	python3 tools/instruments.py
+
+web/lib/audio.wasm: Makefile src/audio.cpp build/bank.hpp web/lib/bank.js $(CORE) ../patchbay/studio/mixer.hpp $(SEQ)/pico/kit.hpp ../usb-descriptors/engine/duet/vm/src/space.hpp | web/lib
+	em++ $(FLAGS) $(CORE) src/audio.cpp --no-entry -sSTANDALONE_WASM=1 -sFILESYSTEM=0 -sSTACK_SIZE=524288 -sINITIAL_MEMORY=16777216 -o $@
+
+web/lib/engine.js: Makefile $(SEQSRC) $(wildcard $(SEQ)/include/mini/*.hpp $(SEQ)/include/mini/detail/*.hpp) | web/lib
+	em++ -std=c++17 -I$(SEQ)/include -I$(SEQ)/examples $(SEQSRC) -O3 --no-entry -sMODULARIZE=1 -sEXPORT_NAME=createSequencer -sFILESYSTEM=0 -sSINGLE_FILE=1 -sENVIRONMENT=web,node -sEXPORTED_RUNTIME_METHODS=ccall -sALLOW_MEMORY_GROWTH=1 -o $@
+
+check: assets
+	node tests/audio.cjs
+	node tests/rig.cjs
+	xvfb-run -a node tests/background.cjs 2>build/background.log || { tail -20 build/background.log; exit 1; }
+
+legacy:
 	mkdir -p build
 	node tests/router.cjs
 	node tests/browser.cjs

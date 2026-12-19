@@ -1,12 +1,12 @@
 # R10 · Three tabs in Chromium
 
-[Hear the replay](replay.wav) · [Inspect the chord](held.png) · [Read the deliveries](browser.json) · [Reproduce the checks](../README.md#reproduce)
+[Hear the replay](replay.wav) · [Inspect the chord](held.png) · [Read the deliveries](browser.json) · [Reproduce the checks](../R10.md#reproduce)
 
 On 19 December 2026 the browser rig delivered **972 of 972 expected messages** in the timing trials. The 48 kHz trial measured **1.5 ms p95 interval error at the synth** and **1.7 ms at the returning lights**. A hidden tab's ordinary 50 ms interval ran roughly once a second. The SharedWorker scheduled the MIDI batch, so note timing did not depend on that page timer.
 
 ## What played
 
-[The fixture](../web/phrase.js) plays C4–E4–G4 together, short C5 and A4 notes, F4, then E4–G4–C5. Controller sent 18 triplets. Sequencer recorded the same bytes and offsets, then replayed them to Synth. Synth returned 18 light changes to Controller. The JSON's `replay` array has the 36 receiver records for that second pass. Its first C4 is `90 3C 60`, and the first green reply is `96 00 15`.
+[The fixture](../web/three/phrase.js) plays C4–E4–G4 together, short C5 and A4 notes, F4, then E4–G4–C5. Controller sent 18 triplets. Sequencer recorded the same bytes and offsets, then replayed them to Synth. Synth returned 18 light changes to Controller. The JSON's `replay` array has the 36 receiver records for that second pass. Its first C4 is `90 3C 60`, and the first green reply is `96 00 15`.
 
 The WAV is a mono copy of the synth's master bus during that replay, 90,927 frames at 48 kHz, 16-bit PCM, 1.894 s. [The test tap](../tests/replay.cjs) trimmed leading and trailing digital silence. The two gaps at 0.44 and 1.45 s contain zeros. The final analyser peak was zero. The test used Chromium's silent audio destination. No microphone, speaker, remote audio stream or hardware was used.
 

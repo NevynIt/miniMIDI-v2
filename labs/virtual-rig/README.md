@@ -1,65 +1,63 @@
-# Virtual Rig · R10
+# miniMIDI Virtual Rig
 
-[Listen to the local replay](docs/replay.wav) · [Measurements and limitations](docs/results.md) · [MIDI trace](docs/browser.json) · [Browser checks](tests/QA.md)
+[Open the rig locally](http://127.0.0.1:8106/) · [Hear a performance](docs/performance.wav) · [Original three-tab demo](R10.md) · [Integration checks](docs/integration.md)
 
-Play a C major chord in one tab, record it in a second and hear it in a third. The synth sends green pad lights back to the controller. A single SharedWorker owns the wiring and MIDI timing. All three pages are static and run without internet access.
+Open the APC Key 25, Sequencer, Patchbay, Mixer and individual DSP players as separate tabs. Use the same browser profile and origin for all of them. The workbench runs entirely in the browser. All scripts, fonts, instruments and audio processing are local.
 
-## Try it
+## Play a first set
 
-In the Labs checkout run `cd labs/virtual-rig` and `make serve` if port 8106 is free. This runs `python3 -m http.server 8106 --bind 0.0.0.0 --directory web`. Open [the controller](http://127.0.0.1:8106/) locally or use the authenticated Labs path `/minimidi/virtual-rig/`. Use one browser profile and one origin, including the port. A browser with module SharedWorker support is required. Opening the files individually from disk will not share a router.
+1. Open **Mixer** and choose **Start audio**. Keep the Mixer tab open. Start at a comfortable listening level.
+2. Open **Sequencer** and press **Play**. After Hours starts with drums on Night Train, bass and pluck on Twin Pluck, and pad and lead on Glass Tide. Open **Patchbay** to follow the notes and meters.
+3. On **Rig**, click **Ensemble** in Add a player. Its editor opens in a new tab. The same numbered player appears as a MIDI destination, a mono audio source and a mixer strip. Click **Pad** in the editor to layer it with Glass Tide. Click **Send X** in Patchbay to add echo. Use **Wiring** to drag cables or select a source and destination in turn.
+4. Open **APC Key 25**, focus the keybed and hold Q E T. The starter pluck and your new player hear the chord. Try **Strum** as a fifth player. Its two inputs let you hold pitches with the keys and strike them with pads or the kick track.
+5. On Mixer choose **Record mix**, then **Stop recording** and **Save WAV**. The take includes the actual effects, faders, pans and master at 48 kHz, stereo, 16-bit. A take stops at two minutes. Finish and save it before moving audio or closing Mixer.
 
-1. Choose **Sequencer** and **Synth** at the top to open their tabs. In Synth choose **Enable sound** and start at a comfortable level. Switch back using the browser's tab strip. All three cables should read **Active**.
-2. On Controller press **Play phrase** or use A S D F G H J K. Mint pad faces show your held keys. Green dots show the synth's independent feedback. Turning sound off keeps MIDI running.
-3. In Sequencer choose **Record**, play on Controller, then **Finish** and **Replay**. Recording replaces the previous take. **Reset phrase** brings back the demo. The sequencer passes input straight through while recording. A take holds up to 256 messages within 29 seconds of the first one.
-4. Choose **Hold chord** on Controller. Close the Sequencer tab mid-chord. Its two cables go pending, the voices release and the green lights clear. Reopen Sequencer from either remaining page. No notes restart. Release the latch and press again to send fresh music. A duplicate tab can use **Reconnect** after the original closes.
-5. Every page edits the same matrix. Try adding **Keys → Voices** to double the three attacks. Cut **Play → Voices** while holding a note to hear a missed release. **Play → Capture** deliberately repeats every 125 ms. **Panic** clears traffic, lights and voices. Remove the return, then **Resume**. A cable edit alone sends no MIDI.
+**Listen here** moves the one stereo renderer to a different tab. It starts fresh voices and effects on the new clock. Closing the audio tab stops sound. Choose Start audio in a remaining tab to continue. Closing a player editor leaves the instrument in the rack. Use × or Remove player to free a strip. Reopening its name or reloading the editor keeps the same instance.
 
-The session lives in memory. Active devices, cable intent, trace and Panic state belong to the shared worker. The take belongs only to its Sequencer tab. Each page's miniMIDI symbol and wordmark link back to the authenticated Labs index. The index lives outside this standalone server.
+**Stop** stops new sequencer steps and lets committed releases and tails finish. **Panic** clears voices, pending audio and effects and blocks new musical traffic until **Resume**. You can still change patches while paused.
 
-## Ports and timing
+## APC controls
 
-| Page | MIDI output | MIDI input | Local work |
-| --- | --- | --- | --- |
-| [Test controller](web/controller.js) | Keys `keys` | Pads `pads` | Eight diatonic pads C4–C5, latched C–E–G and timed demo |
-| [Sequencer](web/sequencer.js) | Play `play` | Capture `capture` | Pass through, record and replay a timestamped phrase |
-| [Synth](web/synth.js) | Lights `lights` | Voices `voices` | 24 triangle voices, local level control, waveform and pad feedback |
-
-These are browser fixtures. R09 was unavailable, so the controller implements just eight keys and a solid green return. The sequencer and synth exercise the transport independently of the other labs. No Web MIDI, WebSocket, microphone, shared PCM, physical devices or firmware participate.
-
-[ports.js](web/ports.js) fixes the directional registry, supported MIDI triplets and starter cables. [client.js](web/client.js) resolves the worker relative to its own module. A same-origin consumer must load that same module URL and worker name. [router.js](web/router.js) admits one live binding per role. Discovery reports the online generations, tab visibility, desired cables, route revision and Panic state. A stale revision cannot overwrite another edit. Other tabs need no opener reference.
-
-| Starter cable | Example hex | Expected result |
-| --- | --- | --- |
-| Keys → Capture | `90 3C 60` | Sequencer receives C4, velocity 96 |
-| Play → Voices | `90 3C 60` | Synth starts C4 if enabled and reports the light |
-| Lights → Pads | `96 00 15` | Pad 0 lights green. `80 3C 00` on Keys produces `96 00 00` on Lights. |
-
-Notes accept MIDI 1.0 `8n` and `9n`, including zero-velocity Note On as release. Bytes stay intact. The light port accepts `96 pad value` for pads 0–39. The fixture displays 0–7. The [demo](web/phrase.js) sends 18 messages, beginning with three attacks at the same time and ending at +1860 ms. New phrases start 50 ms ahead. Live keys use the current time.
-
-Submit an array of `{bytes, due}` with the client. A MIDI callback may return a reply with the same shape. All times are milliseconds on `performance.timeOrigin + performance.now()`. The router orders queued events by target time, then arrival order. It reads the current cables when each event is due. It does not delay a live message to wait for unknown future arrivals. A late submission keeps its original target and receives a nondecreasing dispatch stamp.
-
-**JSON** downloads up to 512 trace rows, oldest first. The live view shows the most recent 64 in reverse order. A receiver reports receipt before the worker records a successful delivery. Cross-tab acknowledgements may arrive in a different order.
-
-| Field | Meaning |
+| Mode | What to try |
 | --- | --- |
-| `row`, `seq` | Worker order across control and MIDI rows, then MIDI dispatch number shared by all branches of one send |
-| `due`, `stamp`, `sent` | Requested target, ordered target and actual worker dispatch time |
-| `received`, `hidden`, `time` | Destination callback entry, destination visibility at receipt and worker log time |
-| `from`, `to`, `bytes` | Directional IDs and the complete MIDI triplet |
-| `via`, `gen`, `born` | Upstream generations, destination generation and newest generation eligible for this batch |
+| Play | Pads repeat kick, clap, hats and rim. The top row follows track activity. The five scene buttons recall A–E. K1–5 control the players, K6–7 the returns and K8 the master. |
+| Patchbay | Tap a row and player intersection to add or remove a MIDI cable. Switch banks with 1–5 and 6–10. Keys → Record controls the separate recording cable. |
+| Steps | Select a track on the top row. Tap a step to add or erase. Hold a step and play a key to set pitch and velocity. Shift-tap selects a step without erasing. |
+| Lanes | Edit four tracks and eight steps together. The bottom row switches banks and mutes lanes. |
+| Patterns | Launch individual patterns and mute tracks. Shift shows slots 5–8. While playing, launches wait for the next bar. |
+| Mixer and Sends | Tap level presets, mute strips or switch L/R/X/Y sends. Shift changes the first seven encoders to pan. |
 
-**Late** shows `received − due` in ms. Through and light replies keep the original target so this includes preceding hops. A pending or unpatched row has no receipt. Worker submission, receipt, sample generation and physical sound are separate observations.
+Open the Sequencer tab for pattern editing, recording and transport. All edit pages use the same score. A key captured by a held step belongs to that edit. In Play mode, Record starts or finishes overdub on the track selected in Sequencer. In the other modes it uses the surface track. The APC edits the first 16 steps of the current pattern and leaves recorded takes intact. Use Sequencer for longer patterns, detailed editing, undo and saving or loading score files.
 
-The worker accepts batches up to 256 events within 30 seconds either side of its clock, queues up to 512 per output and caps unacknowledged sends at 128 per input. Full destinations drop their branch and leave others running. On page exit, loss of a message port or missing heartbeat, the worker retires the exact binding and discards its pending work. It pings every 2 seconds and expires a peer after more than 8 seconds without a response. These are service intervals while the browser is running. A different generation cannot inherit an old batch. Affected voices and lights clean up locally by generation. An independent direct path keeps sounding. Cutting a cable has no such cleanup. A 25 ms local gain fade releases each sounding voice.
+## Sounds and patching
 
-## Reproduce
+| Program | Sound or behavior |
+| --- | --- |
+| Twin Pluck | Six paired oscillators with a bright attack |
+| Glass Tide | Six FM voices with ratio, depth and tail |
+| Prism | Two five-operator FM tines with shared modulation |
+| Ensemble | Six voices with shared tremolo |
+| Duo | Two sine voices with a four-stage envelope |
+| Harmony | Chord processor feeding FM chimes |
+| Split | Three voices below C4 and three above |
+| Crown | Picks the highest attack in each block |
+| Strum | Keys and melodic tracks hold pitches. Pads and percussion tracks strike them. |
+| Night Train | Kick, clap, hats and rim |
 
-Use the Labs image with Node 22, Playwright and its installed Chromium, Python 3 and Xvfb. Leave the server running and run `make check` from this directory. The checks write screenshots, replay audio, timing samples and traces to ignored `build/`. Timing varies with the browser and host.
+Studio has **five simultaneous player strips**, with three preloaded. Choose the same sound twice for independent instances. Changing a program keeps its cables and mixer settings. The master and strip controls go from 0 to 127 with unity at 100. X and Y each have Off, Echo, Reverb and Drive. X can feed Y. Solo a return to hear its wet signal alone.
 
-- `node tests/router.cjs` tests the real worker with invalid, late and stalled clients.
-- `node tests/browser.cjs` exercises controls, captures local samples, checks a loopback proxy that strips the Labs prefix, verifies both index gestures and checks narrow layouts.
-- `xvfb-run -a node tests/timing.cjs` runs headed Chromium through its local DevTools pipe with real tab visibility. Repeat with `--render` for a 48 kHz silent browser destination.
+The browser session lasts until the last rig tab closes. The Sequencer file contains its score and performance history. Rack wiring, sound selections and mixer settings live in the shared session. A second Sequencer tab waits for the current editor to leave and has its own score.
 
-## Design sources
+## Run or rebuild
 
-Jill's original miniMIDI virtual cable pairs in `src v0/miniMIDI.md` at `0554c951f9e52ea1ed30e5dffdb40c7ba37192d5` and [the lab cable decisions](../patchbay/docs/adr/0002-separate-patching-from-processing.md) informed the editable return. GridPico at `2fa07061ca184bee3b4c56f3320a6d7efc78adb0` supplied the named binding, pending route, separate feedback and receiver evidence model. See its `connections/README.md`, `local-transport.js`, `local-routing.js`, `local-led-test.js` and `api/local-router.md` in the reference checkout and the [MIT notice](docs/GRIDPICO-LICENSE). This implementation uses a SharedWorker in place of GridPico's host and serial control path. It keeps disconnect cleanup in the receiving pages. The [Panic agreement](../orchestration/docs/adr/0002-stop-at-handoff.md) keeps output suspended through edits and reconnections.
+In the Labs checkout use GNU Make, CMake, Ninja, a C++20 compiler, Python 3 and Emscripten. The Labs image provides these. For another installation, put `em++` on PATH or set `EMS` to the Emscripten directory.
+
+```sh
+cd labs/virtual-rig
+make -j2 assets
+make serve
+```
+
+Use one server on port 8106. If it is running already, `make assets` refreshes the build. Open the [local workbench](http://127.0.0.1:8106/) or use the authenticated Labs path `/minimidi/virtual-rig/`. Use localhost or HTTPS with a browser supporting module SharedWorker, AudioWorklet and WebAssembly. File URLs cannot share the worker. The top-left miniMIDI link returns to the hosted Labs index at `/minimidi`.
+
+`make bundle` creates `build/virtual-rig.zip` with prebuilt assets, licenses and localhost instructions. The archive runs without a compiler or internet connection. With the server running, use `make check` for the integrated workbench and `make legacy` for the original R10 experiment at [three/](http://127.0.0.1:8106/three/).

@@ -4,7 +4,7 @@ const assert = require('node:assert/strict')
 
 async function test(browser) {
   const page = await browser.newPage()
-  await page.goto('http://127.0.0.1:8106/ports.js')
+  await page.goto('http://127.0.0.1:8106/three/ports.js')
   const result = await page.evaluate(async () => {
     const { clock } = await import('./ports.js')
     function join(role, responsive = true) {
