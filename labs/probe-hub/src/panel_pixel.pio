@@ -1,0 +1,11 @@
+; Ten cycles per bit at 8 MHz. The stalled OUT leaves the strip low.
+.program panel_pixel
+.side_set 1
+.wrap_target
+bitloop:
+    out x, 1        side 0 [2]
+    jmp !x shortbit side 1 [2]
+    jmp bitloop     side 1 [3]
+shortbit:
+    nop             side 0 [3]
+.wrap

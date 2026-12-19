@@ -14,6 +14,7 @@ for profile in rescue hub sides bench diagnostic pio1 led run; do
 done
 HUB_REV="$target_rev" tools/build.sh target
 HUB_REV="$yd_rev" tools/build.sh yd
+HUB_REV=${PANEL_REV:-$(git log -1 --format=%h --abbrev=12 -- CMakeLists.txt src/target.cpp 'src/yd*' 'src/panel*' tools/build.sh)} tools/build.sh panel
 for board in pico pico2; do
     tools/build.sh demo "$board"
     picotool info -a "artifacts/probe-hub-$board.uf2" | grep -E "pico_board: +$board$"

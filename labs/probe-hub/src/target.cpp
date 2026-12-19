@@ -11,6 +11,9 @@
 #include "hardware/watchdog.h"
 #include "pico/bootrom.h"
 #include <stdio.h>
+#ifdef HUB_PANEL
+#include "panel.hpp"
+#endif
 
 static uint8_t read_straps() {
     for (unsigned pin = yd::id0; pin <= yd::id1; ++pin) {
@@ -43,19 +46,30 @@ uint16_t crc(const uint8_t *buf, unsigned n) {
     return x;
 }
 #ifdef HUB_YD
-static void answer(yd::Command cmd, const char *identity) {
+static void answer(yd::Command cmd, const char *identity, const char *request, char role) {
     const char *text;
     switch (cmd) {
     case yd::Command::identity: text = identity; break;
     case yd::Command::help: text = "YD id | reboot | bootsel\n"; break;
     case yd::Command::reboot: text = "OK reboot\n"; break;
     case yd::Command::bootsel: text = "OK bootsel\n"; break;
+#ifdef HUB_PANEL
+    case yd::Command::panel:
+        if (role != 'B')
+            return;
+        text = panel::run(request);
+        break;
+#endif
     default: return;
     }
     const size_t size = strlen(text);
     uart_write_blocking(uart0, reinterpret_cast<const uint8_t *>(text), size);
     witness.tx += size;
     if (cmd == yd::Command::reboot || cmd == yd::Command::bootsel) {
+#ifdef HUB_PANEL
+        if (role == 'B')
+            panel::clear();
+#endif
         // The entire acknowledgement must leave GP0 before the UART resets.
         uart_tx_wait_blocking(uart0);
         if (cmd == yd::Command::bootsel)
@@ -74,11 +88,15 @@ int main() {
     init.reason = vreg_and_chip_reset_hw->chip_reset;
     memcpy(init.uid, id.id, 8);
 #ifdef HUB_YD
-    // Sample once before any role-specific output. This fixture leaves all
-    // application buses released and the amplifier enables at reset pull-down.
+    // Sample once before any role-specific output. Only the optional panel
+    // build accepts visual commands, and only on B.
     const uint8_t code = read_straps();
     const auto &role = yd::roles[code];
+#ifdef HUB_PANEL
+    snprintf(init.build, sizeof init.build, "panel-%c-%s", role.name, HUB_REV);
+#else
     snprintf(init.build, sizeof init.build, "yd-%c-%s", role.name, HUB_REV);
+#endif
     char uid[PICO_UNIQUE_BOARD_ID_SIZE_BYTES * 2 + 1], reply[80];
     pico_get_unique_board_id_string(uid, sizeof uid);
     snprintf(reply, sizeof reply, "YD role=%c id=%u uid=%s\n", role.name, unsigned(code), uid);
@@ -102,14 +120,20 @@ int main() {
     unsigned n = 0;
     for (;;) {
         tick();
+#ifdef HUB_PANEL
+        if (role.name == 'B')
+            panel::poll();
+#endif
         if (!uart_is_readable(uart0))
             continue;
         uint8_t ch = uart_getc(uart0);
         ++witness.rx;
 #ifdef HUB_YD
         // The first byte clears any partial command. Keep frame payloads opaque.
-        if (!n)
-            answer(console.push(ch), reply);
+        if (!n) {
+            auto command = console.push(ch);
+            answer(command, reply, console.request(), role.name);
+        }
 #endif
         if (!n && ch != 0xa5)
             continue;

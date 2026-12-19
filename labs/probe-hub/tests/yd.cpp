@@ -30,6 +30,18 @@ static void check_console() {
     assert(port.push(0) == Command::none);
     assert(port.push('\n') == Command::none);
     assert(send("?") == Command::identity);
+    for (auto line : {"panel", "tagB", "tagMIDI", "ledR00", "ledG23", "ledB12", "grid", "frame", "clear"}) {
+        assert(send(line) == Command::none);
+#ifdef HUB_PANEL
+        assert(port.push('\n') == Command::panel);
+        assert(!strcmp(port.request(), line));
+#else
+        assert(port.push('\n') == Command::none);
+#endif
+    }
+    for (auto line : {"tag\n", "tagboot\n", "tag12345\n", "ledB24\n", "ledX11\n", "ledG-1\n",
+                      "ledG99\n", "ledR3Z\n", "ledG00!\n", "led\n", "tagA-\n"})
+        assert(send(line) == Command::none);
 }
 
 int main() {

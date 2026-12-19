@@ -6,7 +6,7 @@ board=waveshare_rp2040_zero
 name=probe-hub-zero-$profile
 case $profile in
     demo) board=${2:-pico}; [[ "$board" == pico || "$board" == pico2 ]]; name=probe-hub-$board;;
-    target|yd) board=pico; name=probe-hub-$profile;;
+    target|yd|panel) board=pico; name=probe-hub-$profile;;
     hub|sides|bench|rescue|diagnostic|pio1|led|run) ;;
     *) echo "Unknown profile $profile" >&2; exit 2;;
 esac
@@ -27,7 +27,8 @@ if [ "$board" = waveshare_rp2040_zero ]; then
     sha256sum "artifacts/zero/$name.uf2" | cut -d" " -f1 > "artifacts/zero/$name.uf2.sha256"
 else
     cp "$dir/hub_program.uf2" "artifacts/$name.uf2"
-    if [ "$profile" = yd ]; then
+    if [ "$profile" = yd ] || [ "$profile" = panel ]; then
         install -m 644 "$dir/hub_program.elf" "artifacts/$name.elf"
+        sha256sum "artifacts/$name.uf2" | cut -d" " -f1 > "artifacts/$name.uf2.sha256"
     fi
 fi
