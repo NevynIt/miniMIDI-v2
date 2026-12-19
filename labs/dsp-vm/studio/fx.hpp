@@ -56,6 +56,7 @@ struct Fx {
     }
 
 private:
+    friend struct FxImage; // Offline R12 binding for the SRAM-only bench and WASM.
     enum Kind : uint8_t { Scalar, Low, High, Gain, Sub };
     struct Stage {
         const dsp::Native* kernel = nullptr;

@@ -1,5 +1,7 @@
 # miniMIDI DSP-VM Lab
 
+[**R12 · Play sampled instruments in mMedia**](sampler/README.md) · [Real SD and USB measurements](sampler/RESULTS.md)
+
 ## Glass Tide · take over a six-voice FM performance
 
 **[Play in your browser](https://nevynit.github.io/miniMIDI-v2/dsp-vm/tide.html)** · **[Download Pico · RP2040](artifacts/dsp-vm-tide-pico-rp2040.uf2)** · **[Download Pico 2 · RP2350](artifacts/dsp-vm-tide-pico2-rp2350.uf2)**
