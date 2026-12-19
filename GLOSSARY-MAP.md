@@ -5,6 +5,7 @@
 | [Performance](labs/orchestration/GLOSSARY.md) | Playing, routing, recording, and controlling a live rig |
 | [Patchbay](labs/patchbay/GLOSSARY.md) | MIDI and audio ports, routes and inserts |
 | [DSP-VM](labs/dsp-vm/GLOSSARY.md) | Instruments, patches, voices, buffers, audio tracks and [MIDI Signal Processing](labs/dsp-vm/GLOSSARY.md#midi-signal-processing) |
+| [Audio Buffers](labs/audio-buffers/GLOSSARY.md) | Board profiles, audio frames, track time slots and physical TDM lanes and slots |
 | [Lua](labs/lua-runtime/GLOSSARY.md) | Scripts and the lifetime of their work |
 | [USB](labs/usb-descriptors/GLOSSARY.md) | Device interfaces and host connections |
 
