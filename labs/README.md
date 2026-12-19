@@ -53,7 +53,7 @@ The [active registry](environment/labs.json) drives provisioning. Each workbench
 | [audio-buffers](audio-buffers/BRIEF.md) | 8104 | Audio buffering, physical TDM and inter-board messaging |
 | [object-store](object-store/BRIEF.md) | 8105 | Objects, flash, SD, VFS and read-only USB snapshots |
 | [virtual-rig](virtual-rig/BRIEF.md) | 8106 | Named MIDI ports, discovery and patching across browser tabs (planned) |
-| [mMedia](mmedia/BRIEF.md) | 8107 | Browse and manage samples, instruments, songs and effects via miniMIDI USB mass storage or a local SD card reader (planned) |
+| [mMedia](mmedia/README.md) | 8107 | [Try the sample browser](https://nevynit.github.io/miniMIDI-v2/mmedia/), play local SoundFonts and Decent Sampler presets, and compare banks |
 | [lua-runtime](lua-runtime/BRIEF.md) | 8108 | Scripted control, bindings and binary packing |
 | [patchbay](patchbay/BRIEF.md) | 8109 | MIDI and audio connections, effect chains and Returns |
 | [sequencer](sequencer/BRIEF.md) | 8110 | Musical timing, recording, playback and automation |

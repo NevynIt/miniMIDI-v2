@@ -19,6 +19,12 @@ for lab in dsp-vm sequencer patchbay lua-runtime; do
     cp -R "labs/$lab/dist" "$out/$lab"
 done
 
+# Use the reviewed Vite build in the network-free gallery container. Keep the
+# cover sheets and credits in one place. Never publish a user's library.
+mkdir -p "$out/mmedia/assets"
+cp labs/mmedia/artifacts/index.html labs/mmedia/public/{credits.txt,soundfonts-[012].png} "$out/mmedia/"
+cp labs/mmedia/artifacts/assets/{index-*.js,index-*.css,spessasynth_processor.min-*.js} "$out/mmedia/assets/"
+
 # Studio bundles its companion files as blob URLs. The USB profile server stays private.
 mkdir "$out/studio"
 cp labs/usb-descriptors/artifacts/miniMIDI-Studio.html "$out/studio/index.html"

@@ -1,0 +1,25 @@
+{
+  "name": "mmedia",
+  "version": "1.0.0",
+  "description": "miniMIDI sample browser, instrument player and SoundFont comparison",
+  "scripts": {
+    "dev": "vite",
+    "build": "node guard.mjs && tsc && vite build",
+    "preview": "vite preview",
+    "test": "node guard.mjs --built && playwright test",
+    "serve": "python3 -m http.server 8107 --bind 0.0.0.0 --directory dist",
+    "snapshot": "tsc && vite build --mode snapshot"
+  },
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "spessasynth_lib": "4.4.13"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  },
+  "private": true
+}

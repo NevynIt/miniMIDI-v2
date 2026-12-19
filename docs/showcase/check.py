@@ -6,6 +6,34 @@ from urllib.parse import urljoin
 from playwright.sync_api import sync_playwright
 
 
+def check_mmedia(browser, base):
+    """Exercise the gallery copy, including the worklet at a nested URL."""
+    page = browser.new_page()
+    page.set_default_timeout(10000)
+    failures = []
+    page.on("pageerror", lambda exc: failures.append(str(exc)))
+    page.on("response", lambda r: failures.append(r.url) if r.status >= 400 else None)
+    page.goto(base)
+    page.locator('#workbenches a[href="mmedia/"]').click()
+    page.wait_for_selector("article .tile")
+    assert page.locator("article").count() == 87
+    page.click("#demo")
+    page.wait_for_selector("dialog[open] #keys button")
+    page.click("#closePlay")
+    page.click("#toggle")
+    page.click("#abPlay")
+    page.wait_for_function("Number(document.querySelector('#timeline').value) > 0")
+    page.locator(".abSide").last.click()
+    assert "Copper Pluck" in page.inner_text("#abStatus")
+    page.reload()
+    page.wait_for_selector("#compare")
+    page.locator("header .brand").press("Enter")
+    page.wait_for_url(base)
+    assert not failures, failures
+    page.close()
+    print("mMedia catalog, demo, A/B worklet, comparison reload and keyboard return passed")
+
+
 def check_studio(browser, base):
     """Switch languages during a performance with unsaved drafts in both editors."""
     page = browser.new_page(locale="en-US")
@@ -113,5 +141,6 @@ if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         check(browser, sys.argv[1])
+        check_mmedia(browser, sys.argv[1])
         check_studio(browser, sys.argv[1])
         browser.close()

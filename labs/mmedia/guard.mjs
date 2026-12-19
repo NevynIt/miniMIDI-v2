@@ -1,0 +1,66 @@
+import { readdirSync, readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+function inspect(dir) {
+  for (const f of readdirSync(dir, { withFileTypes: true })) {
+    if (
+      ["node_modules", ".git", "test-results", "playwright-report"].includes(
+        f.name,
+      )
+    )
+      continue;
+    const path = dir + "/" + f.name;
+    assert(!f.isSymbolicLink(), path);
+    if (f.isDirectory()) {
+      inspect(path);
+      continue;
+    }
+    assert(
+      /\.(js|ts|mjs|json|txt|css|html|md|yml)$|\/LICENSE$|\/\.git(ignore|attributes)$|\/(public|dist)\/soundfonts-[012]\.png$/i.test(
+        path,
+      ),
+      "Review unexpected asset " + path,
+    );
+  }
+}
+inspect(".");
+const data = JSON.parse(readFileSync("src/catalog.json"));
+assert.equal(new Set(data.map((d) => d.path)).size, data.length);
+for (const d of data)
+  assert(d.name && d.credit && new URL(d.source).protocol === "https:");
+
+const sheets = ["soundfonts-0.png", "soundfonts-1.png", "soundfonts-2.png"];
+assert.deepEqual(readdirSync("public").sort(), ["credits.txt", ...sheets]);
+const guide = readFileSync("docs/CATALOG.md", "utf8");
+const tiles = new Set();
+for (const d of data) {
+  assert(
+    guide.includes(
+      `[${d.name}](${d.source}) — ${d.credit} · ${d.via} · ${d.path}`,
+    ),
+    d.path,
+  );
+  if (d.tile) {
+    const [sheet, x, y] = d.tile;
+    assert(sheets[sheet] && x >= 0 && x <= 100 && y >= 0 && y <= 100);
+    tiles.add(d.tile.join(","));
+  }
+}
+assert.equal(tiles.size, 75);
+
+if (process.argv.includes("--built")) {
+  const assets = readdirSync("dist/assets").sort();
+  const refresh = "Run npm run snapshot to refresh the offline gallery build";
+  assert.deepEqual(readdirSync("artifacts/assets").sort(), assets, refresh);
+  for (const file of ["index.html", ...assets.map((f) => "assets/" + f)]) {
+    assert(
+      readFileSync("artifacts/" + file).equals(readFileSync("dist/" + file)),
+      refresh,
+    );
+  }
+  for (const file of ["credits.txt", ...sheets]) {
+    assert(
+      readFileSync("public/" + file).equals(readFileSync("dist/" + file)),
+      file,
+    );
+  }
+}

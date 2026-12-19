@@ -18,7 +18,9 @@ In **Studio**, turn your volume down and press **Simulate Pico**. Afterglow star
 
 The browser runs the C++ engines through WebAssembly. [Step through a DSP instruction](https://nevynit.github.io/miniMIDI-v2/dsp-vm/guide.html), [run a Lua score](https://nevynit.github.io/miniMIDI-v2/lua-runtime/) or [record a single note while hearing a chord](https://nevynit.github.io/miniMIDI-v2/patchbay/). [Midnight Glass](labs/ORCHESTRATION.md#midnight-glass) sketches how those pieces fit together.
 
-[Listen to Pico USB recordings with CPU traces](https://nevynit.github.io/miniMIDI-v2/studio/Studio.html) or [simulate one probe switching between three boards](https://nevynit.github.io/miniMIDI-v2/probe-hub/). The [bench notebook](labs/probe-hub/docs/quiet-bench-results.md) covers 54,000 UART replies, concurrent flash checks and what failed. Explore the [wiring map](https://nevynit.github.io/miniMIDI-v2/probe-hub/wiring.html) and [all nine lab briefs](labs/README.md#experiments).
+[Open mMedia](https://nevynit.github.io/miniMIDI-v2/mmedia/) to audition sampled instruments. Play the demo, compare two SoundFonts on the same song or [open your own library](labs/mmedia/README.md) without uploading it.
+
+[Listen to Pico USB recordings with CPU traces](https://nevynit.github.io/miniMIDI-v2/studio/Studio.html) or [simulate one probe switching between three boards](https://nevynit.github.io/miniMIDI-v2/probe-hub/). The [bench notebook](labs/probe-hub/docs/quiet-bench-results.md) covers 54,000 UART replies, concurrent flash checks and what failed. Explore the [wiring map](https://nevynit.github.io/miniMIDI-v2/probe-hub/wiring.html) and [all lab briefs](labs/README.md#experiments).
 
 ## Start with two slots
 

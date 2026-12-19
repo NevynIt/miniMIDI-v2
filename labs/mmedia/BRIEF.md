@@ -1,22 +1,24 @@
 # mMedia
 
-**Provisional browser lab · port 8107 · `/minimidi/mmedia/` · round unassigned**
+**Browser lab · port 8107 · `/minimidi/mmedia/` · no round claimed**
 
-## First session
+## Sample browser preview
 
-Start with Jill’s ZIP of the unfinished experiment. If it has not arrived, ask for it and pause. Read the included notes, identify what already works and what is missing, then revise this brief and discuss the open decisions with Jill before implementation. Keep the original archive and personal media out of Git and the public site.
+Build on Jill’s original MIDI Media prototype in [this lab](README.md). The gallery entry is `mmedia/`. A musician can audition three generated instruments, browse sources for 75 SoundFonts and 12 Decent Sampler packs, open a local collection read-only, and compare banks with the same MIDI song. Keep the player, comparison view, keyboard navigation, MIDI input, cover sheets, credits and local-only file handling together.
 
-## Working scope
+The [gallery](../../docs/showcase/README.md) publishes the static application and illustrations. The authenticated Labs workbench serves the same features with its own index link. No private collection, uploaded archive, local artwork or recordings belong in Git or the published files. The [release checklist](docs/ROADMAP.md) tracks real collection, hardware and attribution checks.
 
-Help musicians explore and manage the samples, instruments, songs and effects on miniMIDI’s SD card. The same web interface should work in two situations.
+## Future miniMIDI integration
 
-- **miniMIDI connected over USB** — browse the files the device exposes through USB mass storage (MSC). The current [Object Store](../object-store/BRIEF.md) design exposes a read-only snapshot. Identify which management actions can work within that limit.
-- **Card connected directly to the computer** — open a locally mounted SD card without miniMIDI. Discuss which edits should be supported and how to protect the original files.
+Extend the browser to [DSP-VM](../dsp-vm/BRIEF.md) instruments and effects and [Sequencer](../sequencer/BRIEF.md) songs. Today a MIDI file can drive a SoundFont comparison. Opening a miniMIDI project, managing files and playing through the device remain future work.
 
-Review the [sample indexing plan](../orchestration/rounds/SAMPLER.md) and [USB work](../usb-descriptors/BRIEF.md) against the prototype. Use the ZIP’s site notes to propose how the workbench will extend the [GitHub Pages gallery](../../docs/showcase/README.md). Keep card contents local and distinguish the public demo from the authenticated Labs workbench.
+The [sampler study](../orchestration/rounds/SAMPLER.md) proposes separate, versioned indexes over the original files. The optional `library.json` only supplies display metadata. Coordinate any binary format with DSP-VM and Object Store before export.
 
-## Round proposal
+## Possible next experiment
 
-After review, propose a focused [experiment round](../orchestration/rounds/README.md) with a concrete acceptance check for each connection mode. Discuss its size, dependencies, ID and placement with Jill. Nothing is scheduled or claimed yet.
+Discuss the size, ID and placement with Jill before scheduling. Use the same small SF2 and loose preset with WAVs in two locations.
 
-Follow the [shared lab guidance](../AGENTS.md). Work in `/workspace/labs/mmedia/labs/mmedia` on `labs/mmedia`. The planned page gives way to a workbench listening on `0.0.0.0:8107`.
+- **USB mass storage**. Open an immutable [Object Store snapshot](../object-store/BRIEF.md) through the mounted folder. Show only the files exposed by [USB](../usb-descriptors/BRIEF.md). Omit one WAV, check the missing-sample warning and verify that the accessible preset still plays without writes.
+- **Direct reader**. Open a copy of the complete folder, audition both instruments and verify identical source hashes before and after. Decide which edits or separate index downloads musicians need before adding writes.
+
+Follow the [shared lab guidance](../AGENTS.md). Keep board work independent of this browser preview.

@@ -1,0 +1,733 @@
+[
+  {
+    "name": "Banjo Ukulele",
+    "credit": "Decent Samples (publisher)",
+    "path": "DecentSampler/Banjo Ukulele.dsbundle",
+    "source": "https://www.decentsamples.com/product/banjo-ukulele-banjolele-kontakt-sfz-free/",
+    "via": "Product page"
+  },
+  {
+    "name": "Basic Piano",
+    "credit": "Decent Samples (publisher)",
+    "path": "DecentSampler/Basic Piano.dsbundle",
+    "source": "https://www.decentsamples.com/product/basic-piano/",
+    "via": "Product page"
+  },
+  {
+    "name": "Dave Choir",
+    "credit": "Dave Hilowitz / Decent Samples",
+    "path": "DecentSampler/Dave Choir.dsbundle",
+    "source": "https://www.decentsamples.com/product/dave-choir-kontakt/",
+    "via": "Product page"
+  },
+  {
+    "name": "Electron Echo Mini Piano",
+    "credit": "Decent Samples (publisher)",
+    "path": "DecentSampler/Electron Echo Mini Piano.dsbundle",
+    "source": "https://www.decentsamples.com/product/electron-echo-mini-piano/",
+    "via": "Product page"
+  },
+  {
+    "name": "Glockenspiel V1",
+    "credit": "Decent Samples (publisher)",
+    "path": "DecentSampler/Glockenspiel V1.dsbundle",
+    "source": "https://www.decentsamples.com/product/resonator-glockenspiel-free/",
+    "via": "Product page"
+  },
+  {
+    "name": "Glockenspiel V2",
+    "credit": "Decent Samples (publisher)",
+    "path": "DecentSampler/Glockenspiel V2.dsbundle",
+    "source": "https://www.decentsamples.com/product/resonator-glockenspiel-free/",
+    "via": "Product page"
+  },
+  {
+    "name": "Gourd Kalimba",
+    "credit": "Decent Samples (publisher)",
+    "path": "DecentSampler/Gourd Kalimba.dsbundle",
+    "source": "https://www.decentsamples.com/product/gourd-kalimba-mbira-thumb-piano-kontakt/",
+    "via": "Product page"
+  },
+  {
+    "name": "Lewis E Pyle Violin",
+    "credit": "Decent Samples (publisher)",
+    "path": "DecentSampler/Lewis E Pyle Violin.dsbundle",
+    "source": "https://www.decentsamples.com/product/lewis-e-pyle-violin-kontakt-ableton-sfz-free/",
+    "via": "Product page"
+  },
+  {
+    "name": "Marxophone",
+    "credit": "Decent Samples (publisher)",
+    "path": "DecentSampler/Marxophone.dsbundle",
+    "source": "https://www.decentsamples.com/product/mandolin-guitarophone-marxophone/",
+    "via": "Product page"
+  },
+  {
+    "name": "Modular Synth Vol. 1",
+    "credit": "Dave Hilowitz / Decent Samples",
+    "path": "DecentSampler/Modular Synth Vol. 1.dsbundle",
+    "source": "https://www.decentsamples.com/product/daves-modular-synth-vol-1-free/",
+    "via": "Product page"
+  },
+  {
+    "name": "Reel to Reel Piano",
+    "credit": "Decent Samples (publisher)",
+    "path": "DecentSampler/Reel to Reel Piano.dsbundle",
+    "source": "https://www.decentsamples.com/product/reel-to-reel-tape-piano/",
+    "via": "Product page"
+  },
+  {
+    "name": "Slinky Violin",
+    "credit": "Dave Hilowitz / Decent Samples",
+    "path": "DecentSampler/Slinky Violin.dsbundle",
+    "source": "https://www.decentsamples.com/product/slinky-violin-free/",
+    "via": "Product page"
+  },
+  {
+    "name": "Alaska",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Synths/Alaska.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/synths/",
+    "via": "Zanderjaz archive",
+    "tile": [1.0, 0.25, 99.75],
+    "alias": "1115_Alaska.sf2"
+  },
+  {
+    "name": "Alesis Synth",
+    "credit": "Softy107",
+    "path": "SF2/Synths/Alesis Synth.sf2",
+    "source": "https://github.com/Softy107/Alesis-Soundfonts/releases",
+    "via": "GitHub releases",
+    "tile": [1.0, 25.125, 99.75]
+  },
+  {
+    "name": "Arp2600Raw Korg iS50",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Synths/Arp2600Raw Korg iS50.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/synths/",
+    "via": "Zanderjaz archive",
+    "tile": [1.0, 50.0, 99.75],
+    "alias": "1115_Arp2600Raw_Korg_iS50.sf2"
+  },
+  {
+    "name": "Bandpass",
+    "credit": "Per Kristian Risvik",
+    "path": "SF2/Synths/Bandpass.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/synths/",
+    "via": "Zanderjaz archive",
+    "tile": [1.0, 74.875, 99.75],
+    "alias": "Bandpass.sf2"
+  },
+  {
+    "name": "Crunk String",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Synths/Crunk String.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/synths/",
+    "via": "Zanderjaz archive",
+    "tile": [1.0, 99.75, 99.75],
+    "alias": "Crunk String.SF2"
+  },
+  {
+    "name": "D-50 Fantabell",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Synths/D-50 Fantabell.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/synths/",
+    "via": "Zanderjaz archive",
+    "tile": [2.0, 0.25, 0.25],
+    "alias": "198_D50_Fantabell.sf2"
+  },
+  {
+    "name": "d10 TEK bass",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Synths/d10 TEK bass.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/synths/",
+    "via": "Zanderjaz archive",
+    "tile": [2.0, 25.125, 0.25],
+    "alias": "198_d10_TEK_bass.sf2"
+  },
+  {
+    "name": "Glassheaven",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Synths/Glassheaven.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/synths/",
+    "via": "Zanderjaz archive",
+    "tile": [2.0, 50.0, 0.25],
+    "alias": "198_Glassheaven.sf2"
+  },
+  {
+    "name": "HS Pads and Textures I",
+    "credit": "Thomas Hammer",
+    "path": "SF2/Synths/HS Pads and Textures I.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/packs/",
+    "via": "Zanderjaz archive",
+    "tile": [2.0, 74.875, 0.25],
+    "alias": "HS Pads and Textures I.sf2"
+  },
+  {
+    "name": "HS Pads and Textures II",
+    "credit": "Thomas Hammer",
+    "path": "SF2/Synths/HS Pads and Textures II.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/packs/",
+    "via": "Zanderjaz archive",
+    "tile": [2.0, 99.75, 0.25],
+    "alias": "HS Pads and Textures II.sf2"
+  },
+  {
+    "name": "HS Synth Collection I",
+    "credit": "Thomas Hammer",
+    "path": "SF2/Synths/HS Synth Collection I.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/synths/",
+    "via": "Zanderjaz archive",
+    "tile": [2.0, 0.25, 25.125],
+    "alias": "HS Synth Collection I.sf2"
+  },
+  {
+    "name": "HS Synthetic Electronic",
+    "credit": "Thomas Hammer",
+    "path": "SF2/Synths/HS Synthetic Electronic.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/synths/",
+    "via": "Zanderjaz archive",
+    "tile": [2.0, 25.125, 25.125],
+    "alias": "HS Synthetic Electronic.sf2"
+  },
+  {
+    "name": "Juno Filter Bass",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Synths/Juno Filter Bass.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/synths/",
+    "via": "Zanderjaz archive",
+    "tile": [2.0, 50.0, 25.125],
+    "alias": "198_Juno_FilterBass!.sf2"
+  },
+  {
+    "name": "Juno-106 Lead",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Synths/Juno-106 Lead.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/synths/",
+    "via": "Zanderjaz archive",
+    "tile": [2.0, 74.875, 25.125],
+    "alias": "198_Juno106_LeadSynth.sf2"
+  },
+  {
+    "name": "MetaMorph",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Synths/MetaMorph.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/synths/",
+    "via": "Zanderjaz archive",
+    "tile": [2.0, 99.75, 25.125],
+    "alias": "198_MetaMorph.sf2"
+  },
+  {
+    "name": "Moog Crunk Sustain",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Synths/Moog Crunk Sustain.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/synths/",
+    "via": "Zanderjaz archive",
+    "tile": [2.0, 0.25, 50.0],
+    "alias": "Crunk [moog]2007.with.sustain.sf2"
+  },
+  {
+    "name": "PAN SYNTH",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Synths/PAN SYNTH.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/synths/",
+    "via": "Zanderjaz archive",
+    "tile": [2.0, 25.125, 50.0],
+    "alias": "1115_PAN_SYNTH.sf2"
+  },
+  {
+    "name": "Polisynth Flanger 2",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Synths/Polisynth Flanger 2.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/synths/",
+    "via": "Zanderjaz archive",
+    "tile": [2.0, 50.0, 50.0],
+    "alias": "1115_Polisynth_Flanger_2.sf2"
+  },
+  {
+    "name": "Polisynth1Flanger",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Synths/Polisynth1Flanger.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/synths/",
+    "via": "Zanderjaz archive",
+    "tile": [2.0, 74.875, 50.0],
+    "alias": "1115_Polisynth1Flanger.sf2"
+  },
+  {
+    "name": "Pro53 Lead",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Synths/Pro53 Lead.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/synths/",
+    "via": "Zanderjaz archive",
+    "tile": [2.0, 99.75, 50.0],
+    "alias": "Pro53 Lead.sf2"
+  },
+  {
+    "name": "Supersaw Collection",
+    "credit": "StrixSF2",
+    "path": "SF2/Synths/Supersaw Collection.sf2",
+    "source": "https://musical-artifacts.com/artifacts/1232",
+    "via": "Musical Artifacts",
+    "tile": [2.0, 0.25, 74.875]
+  },
+  {
+    "name": "Synth Pitch",
+    "credit": "Mauro Gaspa",
+    "path": "SF2/Synths/Synth Pitch.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/synths/",
+    "via": "Zanderjaz archive",
+    "tile": [2.0, 25.125, 74.875],
+    "alias": "1115_Synth_Pitch.sf2"
+  },
+  {
+    "name": "Synths and Keys",
+    "credit": "E-mu Sound Central",
+    "path": "SF2/Synths/Synths and Keys.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/packs/",
+    "via": "Zanderjaz archive",
+    "tile": [2.0, 50.0, 74.875],
+    "alias": "+Synths & Keys.sf2"
+  },
+  {
+    "name": "SynthThik",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Synths/SynthThik.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/synths/",
+    "via": "Zanderjaz archive",
+    "tile": [2.0, 74.875, 74.875],
+    "alias": "1115_SynthThik.sf2"
+  },
+  {
+    "name": "TB-303",
+    "credit": "Thomas Hammer",
+    "path": "SF2/Synths/TB-303.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/drums/",
+    "via": "Zanderjaz archive",
+    "tile": [2.0, 99.75, 74.875],
+    "alias": "HS TB-303.SF2"
+  },
+  {
+    "name": "TJ.Meinsynt08",
+    "credit": "Aleksei Doroshko",
+    "path": "SF2/Synths/TJ.Meinsynt08.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/synths/",
+    "via": "Zanderjaz archive",
+    "tile": [2.0, 0.25, 99.75]
+  },
+  {
+    "name": "UK.Fatonic04",
+    "credit": "Aleksei Doroshko",
+    "path": "SF2/Synths/UK.Fatonic04.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/synths/",
+    "via": "Zanderjaz archive",
+    "tile": [2.0, 25.125, 99.75]
+  },
+  {
+    "name": "UK.Fatonic05",
+    "credit": "Aleksei Doroshko",
+    "path": "SF2/Synths/UK.Fatonic05.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/synths/",
+    "via": "Zanderjaz archive",
+    "tile": [2.0, 50.0, 99.75]
+  },
+  {
+    "name": "UK.Syntlegend01",
+    "credit": "Aleksei Doroshko",
+    "path": "SF2/Synths/UK.Syntlegend01.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/synths/",
+    "via": "Zanderjaz archive",
+    "tile": [2.0, 74.875, 99.75]
+  },
+  {
+    "name": "Vintage Dreams Waves v2",
+    "credit": "Ian Wilson",
+    "path": "SF2/Synths/Vintage Dreams Waves v2.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/packs/",
+    "via": "Zanderjaz archive",
+    "tile": [2.0, 99.75, 99.75],
+    "alias": "Vintage Dreams Waves v2.sf2"
+  },
+  {
+    "name": "Alesis Electric Piano",
+    "credit": "Softy107",
+    "path": "SF2/Electric Keys/Alesis Electric Piano.sf2",
+    "source": "https://github.com/Softy107/Alesis-Soundfonts/releases",
+    "via": "GitHub releases",
+    "tile": [0.0, 74.875, 25.125]
+  },
+  {
+    "name": "Alesis Harpsichord",
+    "credit": "Softy107",
+    "path": "SF2/Electric Keys/Alesis Harpsichord.sf2",
+    "source": "https://github.com/Softy107/Alesis-Soundfonts/releases",
+    "via": "GitHub releases",
+    "tile": [0.0, 99.75, 25.125]
+  },
+  {
+    "name": "DX7 Wurly APS",
+    "credit": "RA",
+    "path": "SF2/Electric Keys/DX7 Wurly APS.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/pianos/",
+    "via": "Zanderjaz archive",
+    "tile": [0.0, 0.25, 50.0],
+    "alias": "198_DX7_wurly_APS.sf2"
+  },
+  {
+    "name": "Electric Piano Verby",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Electric Keys/Electric Piano Verby.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/pianos/",
+    "via": "Zanderjaz archive",
+    "tile": [0.0, 25.125, 50.0],
+    "alias": "361_Electric_Piano_Verby.SF2"
+  },
+  {
+    "name": "FreeRhodes ff layer",
+    "credit": "Andrew Fatseas (copyright credit)",
+    "path": "SF2/Electric Keys/FreeRhodes ff layer.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/pianos/",
+    "via": "Zanderjaz archive",
+    "tile": [0.0, 50.0, 50.0],
+    "alias": "FreeRhodes_ff_layer.SF2"
+  },
+  {
+    "name": "Galaxy Electric Pianos",
+    "credit": "Strix Soundfont Team / Elf of Happy and Love",
+    "path": "SF2/Electric Keys/Galaxy Electric Pianos.sf2",
+    "source": "https://musical-artifacts.com/artifacts/968",
+    "via": "Musical Artifacts",
+    "tile": [0.0, 74.875, 50.0]
+  },
+  {
+    "name": "Prophet Piano VS",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Electric Keys/Prophet Piano VS.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/pianos/",
+    "via": "Zanderjaz archive",
+    "tile": [0.0, 99.75, 50.0],
+    "alias": "198_Prophet_Piano_VS.sf2"
+  },
+  {
+    "name": "Rhodes 3",
+    "credit": "Air Jazz Music (Fabryz77)",
+    "path": "SF2/Electric Keys/Rhodes 3.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/pianos/",
+    "via": "Zanderjaz archive",
+    "tile": [0.0, 0.25, 74.875],
+    "alias": "5_rhodes3.sf2"
+  },
+  {
+    "name": "Rhodes Organ - No Quarter",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Electric Keys/Rhodes Organ - No Quarter.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/pianos/",
+    "via": "Zanderjaz archive",
+    "tile": [0.0, 25.125, 74.875],
+    "alias": "Organo rhodes piano - Led Zeppelin - No quarter.sf2"
+  },
+  {
+    "name": "Rhodes VS Extreme",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Electric Keys/Rhodes VS Extreme.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/pianos/",
+    "via": "Zanderjaz archive",
+    "tile": [0.0, 50.0, 74.875],
+    "alias": "198_Rhodes_VS_extreme.sf2"
+  },
+  {
+    "name": "SC88 E.Piano2",
+    "credit": "Xiaosu Du",
+    "path": "SF2/Electric Keys/SC88 E.Piano2.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/pianos/",
+    "via": "Zanderjaz archive",
+    "tile": [0.0, 74.875, 74.875]
+  },
+  {
+    "name": "TekPiano",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Electric Keys/TekPiano.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/pianos/",
+    "via": "Zanderjaz archive",
+    "tile": [0.0, 99.75, 74.875],
+    "alias": "198_TekPiano.sf2"
+  },
+  {
+    "name": "u20 Electric Grand",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Electric Keys/u20 Electric Grand.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/pianos/",
+    "via": "Zanderjaz archive",
+    "tile": [0.0, 0.25, 99.75],
+    "alias": "198_u20_Electric_Grand.sf2"
+  },
+  {
+    "name": "VL-1 Wurlitzer VS",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Electric Keys/VL-1 Wurlitzer VS.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/pianos/",
+    "via": "Zanderjaz archive",
+    "tile": [0.0, 25.125, 99.75],
+    "alias": "198_VL_1_wurlitzer_VS.sf2"
+  },
+  {
+    "name": "Wurlitzer EP Dry",
+    "credit": "Simon Baker",
+    "path": "SF2/Electric Keys/Wurlitzer EP Dry.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/pianos/",
+    "via": "Zanderjaz archive",
+    "tile": [0.0, 50.0, 99.75],
+    "alias": "WurlitzerEPdry.SF2"
+  },
+  {
+    "name": "Yamaha DX7 Piano",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Electric Keys/Yamaha DX7 Piano.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/pianos/",
+    "via": "Zanderjaz archive",
+    "tile": [0.0, 74.875, 99.75],
+    "alias": "YAMAHA DX7Piano.SF2"
+  },
+  {
+    "name": "Yamaha SY1 piano",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Electric Keys/Yamaha SY1 piano.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/pianos/",
+    "via": "Zanderjaz archive",
+    "tile": [0.0, 99.75, 99.75],
+    "alias": "198_Yamaha_SY1_piano.sf2"
+  },
+  {
+    "name": "GiantSoundfontDrumkit2.1",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Drums/GiantSoundfontDrumkit2.1.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/drums/",
+    "via": "Zanderjaz archive",
+    "tile": [0.0, 50.0, 0.25]
+  },
+  {
+    "name": "HS Magic Techno Drums",
+    "credit": "Thomas Hammer & Martin Hanzén",
+    "path": "SF2/Drums/HS Magic Techno Drums.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/drums/",
+    "via": "Zanderjaz archive",
+    "tile": [0.0, 74.875, 0.25],
+    "alias": "HS Magic Techno Drums.SF2"
+  },
+  {
+    "name": "Linn Drums",
+    "credit": "Thomas Hammer",
+    "path": "SF2/Drums/Linn Drums.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/drums/",
+    "via": "Zanderjaz archive",
+    "tile": [0.0, 99.75, 0.25],
+    "alias": "HS Linn Drums.sf2"
+  },
+  {
+    "name": "MuldjordKit",
+    "credit": "Lars Muldjord / Roberto",
+    "path": "SF2/Drums/MuldjordKit.sf2",
+    "source": "https://freepats.zenvoid.org/Percussion/acoustic-drum-kit.html",
+    "via": "FreePats",
+    "tile": [0.0, 0.25, 25.125]
+  },
+  {
+    "name": "R-8 Drums",
+    "credit": "Thomas Hammer",
+    "path": "SF2/Drums/R-8 Drums.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/drums/",
+    "via": "Zanderjaz archive",
+    "tile": [0.0, 25.125, 25.125],
+    "alias": "HS R8 Drums.sf2"
+  },
+  {
+    "name": "TR-808 Drums",
+    "credit": "Jeremy Arsenault, Thomas Hammer",
+    "path": "SF2/Drums/TR-808 Drums.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/drums/",
+    "via": "Zanderjaz archive",
+    "tile": [0.0, 50.0, 25.125],
+    "alias": "TR-808 Drums.SF2"
+  },
+  {
+    "name": "Yamaha RBX Finger",
+    "credit": "Andrea Biasior / Roberto",
+    "path": "SF2/Bass/Yamaha RBX Finger.sf2",
+    "source": "https://freepats.zenvoid.org/ElectricGuitar/clean-electric-bass.html",
+    "via": "FreePats",
+    "tile": [0.0, 0.25, 0.25]
+  },
+  {
+    "name": "Yamaha RBX Pick",
+    "credit": "Andrea Biasior / Roberto",
+    "path": "SF2/Bass/Yamaha RBX Pick.sf2",
+    "source": "https://freepats.zenvoid.org/ElectricGuitar/clean-electric-bass.html",
+    "via": "FreePats",
+    "tile": [0.0, 25.125, 0.25]
+  },
+  {
+    "name": "Church Organ",
+    "credit": "Roberto / Aeolus",
+    "path": "SF2/Organs/Church Organ.sf2",
+    "source": "https://freepats.zenvoid.org/Organ/pipe-organ.html",
+    "via": "FreePats",
+    "tile": [1.0, 0.25, 50.0]
+  },
+  {
+    "name": "Hammond B3 Slow Leslie",
+    "credit": "Jim Beebe",
+    "path": "SF2/Organs/Hammond B3 Slow Leslie.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/organs/",
+    "via": "Zanderjaz archive",
+    "tile": [1.0, 25.125, 50.0],
+    "alias": "137_Hammond_B3_88006000_Slow_Leslie.sf2"
+  },
+  {
+    "name": "K4Organs",
+    "credit": "Claude Kaber",
+    "path": "SF2/Organs/K4Organs.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/organs/",
+    "via": "Zanderjaz archive",
+    "tile": [1.0, 50.0, 50.0],
+    "alias": "K4Organs.SF2"
+  },
+  {
+    "name": "M3R Jazz Organ",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Organs/M3R Jazz Organ.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/organs/",
+    "via": "Zanderjaz archive",
+    "tile": [1.0, 74.875, 50.0],
+    "alias": "1_M3R_Jazz_Organ.SF2"
+  },
+  {
+    "name": "M3R Organs",
+    "credit": "Guido Scognamiglio",
+    "path": "SF2/Organs/M3R Organs.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/organs/",
+    "via": "Zanderjaz archive",
+    "tile": [1.0, 99.75, 50.0],
+    "alias": "M3R_Organs.SF2"
+  },
+  {
+    "name": "ROCK Hammond Distorted",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Organs/ROCK Hammond Distorted.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/organs/",
+    "via": "Zanderjaz archive",
+    "tile": [1.0, 0.25, 74.875],
+    "alias": "1115_ROCK_Hammond_Distorted.sf2"
+  },
+  {
+    "name": "U20 dance organ",
+    "credit": "Author unconfirmed",
+    "path": "SF2/Organs/U20 dance organ.sf2",
+    "source": "https://www.zanderjaz.com/downloads/soundfonts/organs/",
+    "via": "Zanderjaz archive",
+    "tile": [1.0, 25.125, 74.875],
+    "alias": "198_U20_dance_organ.sf2"
+  },
+  {
+    "name": "Kawai Upright",
+    "credit": "Gonzalo / Roberto",
+    "path": "SF2/Pianos/Kawai Upright.sf2",
+    "source": "https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html",
+    "via": "FreePats",
+    "tile": [1.0, 50.0, 74.875]
+  },
+  {
+    "name": "Salamander Grand Piano V3",
+    "credit": "Alexander Holm / Roberto",
+    "path": "SF2/Pianos/Salamander Grand Piano V3.sf2",
+    "source": "https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html",
+    "via": "FreePats",
+    "tile": [1.0, 74.875, 74.875]
+  },
+  {
+    "name": "YDP Grand Piano",
+    "credit": "Mikhail Krishtal and Zenph Studios / Roberto",
+    "path": "SF2/Pianos/YDP Grand Piano.sf2",
+    "source": "https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html",
+    "via": "FreePats",
+    "tile": [1.0, 99.75, 74.875]
+  },
+  {
+    "name": "Sonatina Symphonic Orchestra",
+    "credit": "Mattias Westlund / SF2 by Quinn Mason (Symphony2)",
+    "path": "SF2/Orchestra/Sonatina Symphonic Orchestra.sf2",
+    "source": "https://musescore.org/en/node/20378",
+    "via": "Conversion notes",
+    "tile": [1.0, 99.75, 25.125]
+  },
+  {
+    "name": "Arachno SoundFont - Version 1.0",
+    "credit": "Maxime Abbey",
+    "path": "SF2/GM/Arachno SoundFont - Version 1.0.sf2",
+    "source": "https://www.arachnosoft.com/main/soundfont.php?language=english",
+    "via": "Arachnosoft",
+    "tile": [1.0, 0.25, 0.25]
+  },
+  {
+    "name": "FluidR3-GM",
+    "credit": "Frank Wen / Toby Smithe",
+    "path": "SF2/GM/FluidR3-GM.sf2",
+    "source": "https://packages.debian.org/stable/sound/fluid-soundfont-gm",
+    "via": "Debian mirror",
+    "tile": [1.0, 25.125, 0.25]
+  },
+  {
+    "name": "FluidR3-GS",
+    "credit": "Frank Wen / Toby Smithe",
+    "path": "SF2/GM/FluidR3-GS.sf2",
+    "source": "https://packages.debian.org/stable/sound/fluid-soundfont-gs",
+    "via": "Debian mirror",
+    "tile": [1.0, 50.0, 0.25]
+  },
+  {
+    "name": "GeneralUser-GS",
+    "credit": "S. Christian Collins",
+    "path": "SF2/GM/GeneralUser-GS.sf2",
+    "source": "https://schristiancollins.com/generaluser",
+    "via": "Author",
+    "tile": [1.0, 74.875, 0.25]
+  },
+  {
+    "name": "MuseScore-General",
+    "credit": "Frank Wen, Michael Cowgill, S. Christian Collins and contributors",
+    "path": "SF2/GM/MuseScore-General.sf2",
+    "source": "https://ftp-osl.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "via": "MuseScore archive",
+    "tile": [1.0, 99.75, 0.25]
+  },
+  {
+    "name": "Papelmedia-2007",
+    "credit": "Simon Tristan Papel",
+    "path": "SF2/GM/Papelmedia-2007.sf2",
+    "source": "https://sourceforge.net/projects/androidframe/files/soundfonts/",
+    "via": "SourceForge mirror",
+    "tile": [1.0, 0.25, 25.125]
+  },
+  {
+    "name": "SGM-v2.01",
+    "credit": "David Shan",
+    "path": "SF2/GM/SGM-v2.01.sf2",
+    "source": "https://archive.org/details/SGM-V2.01",
+    "via": "Internet Archive",
+    "tile": [1.0, 25.125, 25.125]
+  },
+  {
+    "name": "Timbres of Heaven (XGM) 4.00(G)",
+    "credit": "Don Allen and contributors",
+    "path": "SF2/GM/Timbres of Heaven (XGM) 4.00(G).sf2",
+    "source": "https://www.midkar.com/SoundFonts/index.html",
+    "via": "MIDKAR",
+    "tile": [1.0, 50.0, 25.125]
+  },
+  {
+    "name": "TimGM6mb",
+    "credit": "Tim Brechbill",
+    "path": "SF2/GM/TimGM6mb.sf2",
+    "source": "https://github.com/arbruijn/TimGM6mb",
+    "via": "GitHub mirror",
+    "tile": [1.0, 74.875, 25.125]
+  }
+]

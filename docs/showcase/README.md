@@ -8,6 +8,8 @@ The Pages build embeds `studio-it.json` and `studio-language.js` in the publishe
 
 The top-left miniMIDI link returns to this gallery. `navigation.py` adapts the headers in the published files. The authenticated labs have their own [index links](../../labs/AGENTS.md#return-to-the-labs-index).
 
+The [mMedia sample browser](../../labs/mmedia/README.md) runs at `mmedia/`. When its sources change, [refresh and test the Vite snapshot](../../labs/mmedia/README.md#run-and-verify) before syncing. The gallery copies its HTML, scripts, stylesheet, cover sheets and notices without needing an npm registry. Demo instruments are generated in the browser. Keep personal samples and card files out of the release.
+
 ## Build and preview
 
 Run from the repository root on the host with Bash and the Labs Docker image installed. The build uses a clean Git archive, a disposable container with networking disabled and a fresh checkout for the generated files. It leaves the running labs alone.
@@ -32,6 +34,7 @@ git -C "$site" diff --cached --stat
 Preview the generated files with `python3 -m http.server 8080 --bind 127.0.0.1 --directory "$site"`. Open [the local gallery](http://127.0.0.1:8080/). Run `python3 docs/showcase/check.py http://127.0.0.1:8080/` with Playwright and Chromium to test both languages, the logo links and switching Studio during simulated playback. Stop the preview with Ctrl+C.
 
 - Start **Simulate Pico**, **Play here**, **Start show** and **Start audio**. Check sound and controls in a desktop browser.
+- In mMedia, press **Play demo**, try the keyboard, close the player and compare the two SoundFonts. Reload `mmedia/#compare` and use the miniMIDI link to return.
 - Open the workbenches. In Lua choose **Trace → Play Atlas**. In the probe simulator select a target and start debug. Check the browser console for missing files.
 - Keep relative URLs under `/miniMIDI-v2/`. Publish the simulator only. The physical workbench, camera, operator credentials, USB profile API and private proxy stay out of this build.
 - Capture Studio’s `#covers` during simulation at 1220 px wide. For `sets-it.png`, translate the six `.subtitle` captions in the browser before capture. The three previews show the running demos at 1220 × 760.

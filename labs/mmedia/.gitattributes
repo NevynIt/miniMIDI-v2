@@ -1,0 +1,2 @@
+# Vite output includes literal spaces inside SpessaSynth template strings.
+artifacts/assets/* linguist-generated=true -whitespace

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "instruments": [
+    {
+      "path": "SF2/Synths/Example.sf2",
+      "name": "Example synthesizer",
+      "credit": "Your studio"
+    },
+    {
+      "path": "DecentSampler/Bell.dsbundle",
+      "name": "Example bell",
+      "credit": "Your studio"
+    }
+  ]
+}
