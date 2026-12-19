@@ -1,0 +1,31 @@
+build/experiments/learn.uf2 beae8cf1664570c7719d7f97fcb8b5d60c0bc0c35448c75c4ecc68384ddd9649
+slot=1 role=A id=0 uid=5044187888936B1C
+verified slot=1 uid=5044187888936B1C bytes=81920
+slot=1 role=A id=0 uid=5044187888936B1C
+01:05:01 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=86
+slot=1 role=A id=0 uid=5044187888936B1C
+01:05:01 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=170
+01:05:01 card 4000 512 8 SD error=mount fr=1 cmd=17 lba=0 r=04 crc=0000/0000 sig=0000 type=00 start=0 reads=1 ocr=c0ff8000 stat=0001 blk=0 csd=0
+01:05:01 card 10000 4096 8 SD error=mount fr=1 cmd=17 lba=0 r=04 crc=0000/0000 sig=0000 type=00 start=0 reads=1 ocr=c0ff8000 stat=0001 blk=0 csd=0
+slot=1 role=A id=0 uid=5044187888936B1C
+01:08:07 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=59990
+01:08:07 card 4000 512 8 SD error=mount fr=3 cmd=0 lba=0 r=00 crc=0000/0000 sig=0000 type=00 start=0 reads=0 ocr=c0ff8000 stat=0001 blk=0 csd=0
+slot=1 role=A id=0 uid=5044187888936B1C
+01:08:51 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=104069
+01:08:51 card 4000 512 8 SD error=mount fr=3 cmd=0 lba=0 r=00 crc=0000/0000 sig=0000 type=00 start=0 reads=0 ocr=c0ff8000 stat=0001 blk=0 csd=0
+slot=1 role=A id=0 uid=5044187888936B1C
+01:09:23 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=135826
+01:09:23 card 4000 512 8 SD error=mount fr=3 cmd=0 lba=0 r=00 crc=0000/0000 sig=0000 type=00 start=0 reads=0 ocr=c0ff8000 stat=0001 blk=0 csd=0
+slot=1 role=A id=0 uid=5044187888936B1C
+01:09:51 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=163465
+01:09:51 card 4000 512 8 SD error=mount fr=3 cmd=0 lba=0 r=00 crc=0000/0000 sig=0000 type=00 start=0 reads=0 ocr=c0ff8000 stat=0001 blk=0 csd=0
+slot=1 role=A id=0 uid=5044187888936B1C
+01:10:13 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=185915
+01:10:13 card 4000 512 8 SD error=mount fr=3 cmd=0 lba=0 r=00 crc=0000/0000 sig=0000 type=00 start=0 reads=0 ocr=c0ff8000 stat=0001 blk=0 csd=0
+slot=1 role=A id=0 uid=5044187888936B1C
+01:11:26 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=258875
+01:11:26 card 4000 512 8 SD error=mount fr=1 cmd=17 lba=0 r=04 crc=0000/0000 sig=0000 type=00 start=0 reads=1 ocr=c0ff8000 stat=0001 blk=0 csd=0
+01:12:02 recycle-assigned ERASE sectors=15564800 token=e5 ready=1 status=0003
+slot=1 role=A id=0 uid=5044187888936B1C
+01:12:10 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=8283
+01:12:10 card 4000 512 8 SD error=mount fr=1 cmd=17 lba=0 r=04 crc=0000/0000 sig=0000 type=00 start=0 reads=1 ocr=c0ff8000 stat=0001 blk=0 csd=0

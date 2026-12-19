@@ -1,0 +1,30 @@
+slot=1 role=A id=0 uid=5044187888936B1C
+01:17:27 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=16809
+slot=2 role=B id=2 uid=50447350C057631C
+01:17:27 info learn B 50447350C057631C hz=120000000 i2c=0 tdm=0 up_ms=107201
+slot=3 role=C id=1 uid=5044187858B16B0C
+01:17:27 info learn C 5044187858B16B0C hz=120000000 i2c=0 tdm=0 up_ms=43844
+01:17:27 arm 48000 7 ARM rate=48000 lanes=7
+01:17:27 arm 48000 7 ARM rate=48000 lanes=7
+01:17:27 arm 48000 7 ARM rate=48000 lanes=7
+01:17:28 stats TDM hz=48000 since_us=503375 pause=75 fifo=00000000 B frames=24160 bad=0 seq=0 lost=0 peak=3 first=0:00000000/00000000 midi=755/755/4530 C frames=24160 bad=0 seq=0 lost=0 peak=3 first=0:00000000/00000000 midi=755/755/4530
+01:17:28 stats TDM hz=48000 since_us=532178 pause=69 fifo=00000000 C frames=25161 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=787/787/4722 A frames=25161 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=787/787/4722
+01:17:28 stats TDM hz=48000 since_us=548643 pause=89 fifo=00000000 A frames=26140 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=817/817/4902 B frames=26140 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=817/817/4902
+All six clean True
+01:17:28 stop IDLE
+01:17:28 info learn B 50447350C057631C hz=120000000 i2c=0 tdm=0 up_ms=107855
+01:17:28 info learn C 5044187858B16B0C hz=120000000 i2c=0 tdm=0 up_ms=44462
+01:17:28 arm 48000 7 ARM rate=48000 lanes=7
+01:17:28 arm 48000 7 ARM rate=48000 lanes=7
+01:17:28 arm 48000 7 ARM rate=48000 lanes=7
+clock pause to rearm ms 54.11
+01:17:28 stats TDM hz=48000 since_us=503716 pause=49 fifo=00000000 B frames=24178 bad=0 seq=0 lost=0 peak=2 first=0:00000000/00000000 midi=756/756/4536 C frames=24178 bad=0 seq=0 lost=0 peak=2 first=0:00000000/00000000 midi=756/756/4536
+01:17:28 stats TDM hz=48000 since_us=530945 pause=28 fifo=00000000 C frames=25156 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=787/786/4719 A frames=25157 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=787/786/4720
+01:17:28 stats TDM hz=48000 since_us=547857 pause=45 fifo=00000000 A frames=26128 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=817/817/4902 B frames=26128 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=817/817/4902
+All six clean True
+01:17:28 restart RESTART
+01:17:31 info
+01:17:31 stop IDLE
+01:17:31 stop IDLE
+01:17:31 stop IDLE
+01:17:31 clear clear 1

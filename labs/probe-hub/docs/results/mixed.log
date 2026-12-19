@@ -1,0 +1,46 @@
+slot=1 role=A id=0 uid=5044187888936B1C
+01:17:50 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=39345
+slot=2 role=B id=2 uid=50447350C057631C
+01:17:50 info learn B 50447350C057631C hz=120000000 i2c=0 tdm=0 up_ms=8358
+slot=3 role=C id=1 uid=5044187858B16B0C
+01:17:50 info learn C 5044187858B16B0C hz=120000000 i2c=0 tdm=0 up_ms=66377
+01:17:50 show show 1
+01:17:50 usb USB dev=1 mount=1 rx=0 tx=0 lost=0 cdc=0 pio=1 attach=0 detach=0 peer=-1 7=2109:2822[1]
+01:17:50 usb USB dev=1 mount=0 rx=0 tx=0 lost=0 cdc=0 pio=0 attach=0 detach=0 peer=-1
+01:17:50 tree USB on=1 sie=50000205 tries=5 gone=0 tx=0 pad=-1 apc=3 err=0 1=001f:0b21@7.2[218,1,1,1] 2=cafe:4052@8.4[439,1,1,1] 3=09e8:004e@7.4[145,1,1,1] 7=0bda:5411@0.0[25,1,0,1] 8=0bda:5411@7.1[25,1,0,1]
+01:17:50 arm 48000 7 ARM rate=48000 lanes=7
+01:17:50 arm 48000 7 ARM rate=48000 lanes=7
+01:17:50 arm 48000 7 ARM rate=48000 lanes=7
+01:17:50 beat BEAT
+01:17:50 record RECORD
+01:17:50 replay RAM frames=2048 hash=0f8ff5c5 midi=64/64/384 active=0 bad=0
+01:17:50 stats TDM hz=48000 since_us=413012 pause=1262 fifo=00000000 B frames=19823 bad=0 seq=0 lost=0 peak=61 first=0:00000000/00000000 midi=620/620/3720 C frames=19823 bad=0 seq=0 lost=0 peak=64 first=0:00000000/00000000 midi=620/620/3720
+01:17:50 stats TDM hz=48000 since_us=440833 pause=69 fifo=00000000 C frames=20824 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=651/651/3906 A frames=20824 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=651/651/3906
+01:17:50 stats TDM hz=48000 since_us=457954 pause=33 fifo=00000000 A frames=21807 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=682/682/4092 B frames=21807 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=682/682/4092
+All six clean True
+USB A ttyACM4 midiC2D0 CDC verified. 500 phrases, 1500 events. ms p50=0.166 p99=0.353 worst=0.517
+01:17:50 stats TDM hz=48000 since_us=583560 pause=1262 fifo=00000000 B frames=28010 bad=0 seq=0 lost=0 peak=61 first=0:00000000/00000000 midi=876/876/5256 C frames=28010 bad=0 seq=0 lost=0 peak=64 first=0:00000000/00000000 midi=876/876/5256
+01:17:50 stats TDM hz=48000 since_us=611304 pause=1329 fifo=00000000 C frames=29007 bad=0 seq=0 lost=0 peak=63 first=0:00000000/00000000 midi=907/907/5442 A frames=29007 bad=0 seq=0 lost=0 peak=67 first=0:00000000/00000000 midi=907/907/5442
+01:17:50 stats TDM hz=48000 since_us=628573 pause=222 fifo=00000000 A frames=29997 bad=0 seq=0 lost=0 peak=11 first=0:00000000/00000000 midi=938/938/5628 B frames=29997 bad=0 seq=0 lost=0 peak=11 first=0:00000000/00000000 midi=938/938/5628
+All six clean True
+01:17:55 iso 3 5000 ISO mode=3 alt=1/1 us=5000008 sof=4980 missing=20 out=4980 in=4980 bytes=478080 min=96 max=96 skew=0 failed=0 peak_us=407 closed=1 repeated=20 first_error=0 late=0
+01:17:55 stats TDM hz=48000 since_us=5682971 pause=1262 fifo=00000000 B frames=272781 bad=0 seq=0 lost=0 peak=61 first=0:00000000/00000000 midi=8525/8525/51150 C frames=272781 bad=0 seq=0 lost=0 peak=64 first=0:00000000/00000000 midi=8525/8525/51150
+01:17:55 stats TDM hz=48000 since_us=5711918 pause=1329 fifo=00000000 C frames=273832 bad=0 seq=0 lost=0 peak=63 first=0:00000000/00000000 midi=8558/8558/51348 A frames=273832 bad=0 seq=0 lost=0 peak=67 first=0:00000000/00000000 midi=8558/8558/51348
+01:17:55 stats TDM hz=48000 since_us=5729962 pause=916 fifo=00000000 A frames=274862 bad=0 seq=0 lost=0 peak=44 first=0:00000000/00000000 midi=8590/8590/51540 B frames=274862 bad=0 seq=0 lost=0 peak=46 first=0:00000000/00000000 midi=8590/8590/51540
+All six clean True
+01:17:55 pad 7 21 PAD 7 21 queued=1
+01:17:58 pad 7 0 PAD 7 0 queued=1
+01:17:58 usb USB dev=1 mount=1 rx=1500 tx=1500 lost=0 cdc=1 pio=1 attach=0 detach=0 peer=-1 7=2109:2822[1]
+01:17:59 usb USB dev=1 mount=0 rx=0 tx=0 lost=0 cdc=0 pio=0 attach=0 detach=0 peer=-1
+01:17:59 tree USB on=1 sie=50000205 tries=5 gone=0 tx=8 pad=-1 apc=3 err=0 1=001f:0b21@7.2[218,1,1,1] 2=cafe:4052@8.4[439,1,1,1] 3=09e8:004e@7.4[145,1,1,1] 7=0bda:5411@0.0[25,1,0,1] 8=0bda:5411@7.1[25,1,0,1]
+01:17:59 stats TDM hz=48000 since_us=8788306 pause=1262 fifo=00000000 B frames=421838 bad=0 seq=0 lost=0 peak=61 first=0:00000000/00000000 midi=13183/13183/79098 C frames=421838 bad=0 seq=0 lost=0 peak=64 first=0:00000000/00000000 midi=13183/13183/79098
+01:17:59 stats TDM hz=48000 since_us=8817155 pause=1329 fifo=00000000 C frames=422881 bad=0 seq=0 lost=0 peak=63 first=0:00000000/00000000 midi=13216/13215/79290 A frames=422881 bad=0 seq=0 lost=0 peak=67 first=0:00000000/00000000 midi=13216/13215/79290
+01:17:59 stats TDM hz=48000 since_us=8835538 pause=916 fifo=00000000 A frames=423929 bad=0 seq=0 lost=0 peak=44 first=0:00000000/00000000 midi=13248/13248/79488 B frames=423929 bad=0 seq=0 lost=0 peak=46 first=0:00000000/00000000 midi=13248/13248/79488
+All six clean True
+01:17:59 usb USB dev=1 mount=1 rx=1500 tx=1500 lost=0 cdc=1 pio=1 attach=0 detach=0 peer=-1 7=2109:2822[1]
+01:17:59 usb USB dev=1 mount=0 rx=0 tx=0 lost=0 cdc=0 pio=0 attach=0 detach=0 peer=-1
+01:17:59 tree USB on=1 sie=50000205 tries=5 gone=0 tx=8 pad=-1 apc=3 err=0 1=001f:0b21@7.2[218,1,1,1] 2=cafe:4052@8.4[439,1,1,1] 3=09e8:004e@7.4[145,1,1,1] 7=0bda:5411@0.0[25,1,0,1] 8=0bda:5411@7.1[25,1,0,1]
+01:17:59 stop IDLE
+01:17:59 stop IDLE
+01:17:59 stop IDLE
+01:17:59 clear clear 1

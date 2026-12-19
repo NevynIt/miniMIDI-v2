@@ -1,0 +1,24 @@
+build/experiments/learn.uf2 32e82add9e3d90d4f910c6f1fa550277ee95987279133724df1c2c5500c71d57
+slot=1 role=A id=0 uid=5044187888936B1C
+verified slot=1 uid=5044187888936B1C bytes=81920
+slot=1 role=A id=0 uid=5044187888936B1C
+01:03:52 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=77
+build/experiments/learn.uf2 32e82add9e3d90d4f910c6f1fa550277ee95987279133724df1c2c5500c71d57
+slot=2 role=B id=2 uid=50447350C057631C
+verified slot=2 uid=50447350C057631C bytes=81920
+slot=2 role=B id=2 uid=50447350C057631C
+01:03:57 info learn B 50447350C057631C hz=120000000 i2c=0 tdm=0 up_ms=88
+slot=1 role=A id=0 uid=5044187888936B1C
+01:03:58 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=5653
+01:03:58 card 4000 512 8 SD error=mount fr=1 cmd=17
+01:03:58 card 10000 4096 8 SD error=mount fr=1 cmd=17
+01:03:58 card 10000 512 1 SD error=mount fr=1 cmd=17
+slot=2 role=B id=2 uid=50447350C057631C
+01:03:58 info learn B 50447350C057631C hz=120000000 i2c=0 tdm=0 up_ms=370
+01:04:03 mic MIC meter=0 us=5000002 samples=239999 nonzero=204268 changes=171861 peak=1943 mean_abs=22 clip=0 right=0 lost=0 queued=2 stall=0
+slot=1 role=A id=0 uid=5044187888936B1C
+01:04:03 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=10961
+01:04:03 card 1000 512 8 SD error=mount fr=1 cmd=17
+slot=2 role=B id=2 uid=50447350C057631C
+01:04:29 info learn B 50447350C057631C hz=120000000 i2c=0 tdm=0 up_ms=31839
+01:04:34 meter MIC meter=1 us=5000000 samples=239999 nonzero=219129 changes=183238 peak=2024 mean_abs=22 clip=0 right=0 lost=0 queued=342 stall=0

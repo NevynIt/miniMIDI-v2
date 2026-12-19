@@ -1,0 +1,60 @@
+slot=1 role=A id=0 uid=5044187888936B1C
+01:02:02 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=6339
+slot=2 role=B id=2 uid=50447350C057631C
+01:02:02 info learn B 50447350C057631C hz=120000000 i2c=239 tdm=0 up_ms=1764
+slot=3 role=C id=1 uid=5044187858B16B0C
+01:02:02 info learn C 5044187858B16B0C hz=120000000 i2c=500 tdm=0 up_ms=11365
+01:02:02 arm 4000 1 ARM rate=4000 lanes=1
+01:02:02 arm 4000 1 ARM rate=4000 lanes=1
+01:02:02 arm 4000 1 ARM rate=4000 lanes=1
+01:02:02 stats TDM hz=4000 since_us=503409 pause=80 fifo=00000000 B frames=0 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=0/0/0 C frames=0 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=0/0/0
+01:02:02 stats TDM hz=4000 since_us=529103 pause=94 fifo=00000000 C frames=0 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=0/0/0 A frames=2087 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=66/65/396
+01:02:02 stats TDM hz=4000 since_us=544626 pause=93 fifo=00000000 A frames=2164 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=68/68/408 B frames=0 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=0/0/0
+01:02:02 stop IDLE
+01:02:02 stop IDLE
+01:02:02 stop IDLE
+01:02:02 arm 4000 2 ARM rate=4000 lanes=2
+01:02:02 arm 4000 2 ARM rate=4000 lanes=2
+01:02:02 arm 4000 2 ARM rate=4000 lanes=2
+01:02:03 stats TDM hz=4000 since_us=503008 pause=61 fifo=00000000 B frames=2011 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=63/63/378 C frames=0 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=0/0/0
+01:02:03 stats TDM hz=4000 since_us=528590 pause=58 fifo=00000000 C frames=0 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=0/0/0 A frames=0 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=0/0/0
+01:02:03 stats TDM hz=4000 since_us=543660 pause=52 fifo=00000000 A frames=0 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=0/0/0 B frames=2161 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=68/68/408
+01:02:03 stop IDLE
+01:02:03 stop IDLE
+01:02:03 stop IDLE
+01:02:03 arm 4000 4 ARM rate=4000 lanes=4
+01:02:03 arm 4000 4 ARM rate=4000 lanes=4
+01:02:03 arm 4000 4 ARM rate=4000 lanes=4
+01:02:04 stats TDM hz=4000 since_us=504150 pause=48 fifo=00000000 B frames=0 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=0/0/0 C frames=2016 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=63/63/378
+01:02:04 stats TDM hz=4000 since_us=530117 pause=47 fifo=00000000 C frames=2092 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=66/66/396 A frames=0 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=0/0/0
+01:02:04 stats TDM hz=4000 since_us=545110 pause=46 fifo=00000000 A frames=0 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=0/0/0 B frames=0 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=0/0/0
+01:02:04 stop IDLE
+01:02:04 stop IDLE
+01:02:04 stop IDLE
+01:02:04 arm 4000 7 ARM rate=4000 lanes=7
+01:02:04 arm 4000 7 ARM rate=4000 lanes=7
+01:02:04 arm 4000 7 ARM rate=4000 lanes=7
+01:02:04 stats TDM hz=4000 since_us=502810 pause=48 fifo=00000000 B frames=2011 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=63/63/378 C frames=2011 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=63/63/378
+01:02:04 stats TDM hz=4000 since_us=528777 pause=51 fifo=00000000 C frames=2089 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=66/66/396 A frames=2089 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=66/66/396
+01:02:04 stats TDM hz=4000 since_us=545048 pause=51 fifo=00000000 A frames=2166 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=68/68/408 B frames=2166 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=68/68/408
+01:02:04 stop IDLE
+01:02:04 stop IDLE
+01:02:04 stop IDLE
+01:02:04 arm 24000 7 ARM rate=24000 lanes=7
+01:02:04 arm 24000 7 ARM rate=24000 lanes=7
+01:02:04 arm 24000 7 ARM rate=24000 lanes=7
+01:02:05 stats TDM hz=24000 since_us=1003336 pause=52 fifo=00000000 B frames=24079 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=753/753/4518 C frames=24079 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=753/753/4518
+01:02:05 stats TDM hz=24000 since_us=1030599 pause=51 fifo=00000000 C frames=24574 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=768/768/4608 A frames=24574 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=768/768/4608
+01:02:05 stats TDM hz=24000 since_us=1047609 pause=45 fifo=00000000 A frames=25062 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=784/783/4703 B frames=25062 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=784/783/4703
+01:02:05 stop IDLE
+01:02:05 stop IDLE
+01:02:05 stop IDLE
+01:02:05 arm 48000 7 ARM rate=48000 lanes=7
+01:02:05 arm 48000 7 ARM rate=48000 lanes=7
+01:02:05 arm 48000 7 ARM rate=48000 lanes=7
+01:02:06 stats TDM hz=48000 since_us=1003040 pause=49 fifo=00000000 B frames=48145 bad=48145 seq=19395 lost=0 peak=1 first=0:a55e0100/a55a0100 midi=0/0/0 C frames=48145 bad=48145 seq=18547 lost=0 peak=2 first=0:a55e0200/a55a0200 midi=0/0/0
+01:02:06 stats TDM hz=48000 since_us=1030509 pause=49 fifo=00000000 C frames=49135 bad=28200 seq=7880 lost=0 peak=1 first=0:a55e0200/a55a0200 midi=631/680/3914 A frames=49135 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=1536/1536/9216
+01:02:06 stats TDM hz=48000 since_us=1048342 pause=43 fifo=00000000 A frames=50153 bad=0 seq=0 lost=0 peak=1 first=0:00000000/00000000 midi=1568/1568/9408 B frames=50153 bad=28169 seq=9001 lost=0 peak=1 first=58:88803c00/08803c00 midi=767/587/4138
+01:02:06 stop IDLE
+01:02:06 stop IDLE
+01:02:06 stop IDLE

@@ -1,0 +1,84 @@
+# Run the three-YD experiments
+
+Use the [bench handback](../../environment/BENCH.md) and [measured limits](../docs/quiet-bench-results.md). Run from `labs/probe-hub`. Only the assigned operator may use the live bench. One probe lock covers a local trial. The browser reports busy until the lock is free.
+
+**Both speakers stay off.** No program here drives A or C GP18–20. Only B captures microphone statistics. USB ISO experiments require the unused, unplugged TX USB Audio adapter on C, with no headset or other audio hardware attached to it. Reconfirm this physical arrangement before repeating. The second Zero, APC and probe retain their original firmware.
+
+## Workbench
+
+The [protected page](https://ai.dweomyr.it/minimidi/probe-hub/) starts in view mode. For the live operator, use **Pair controls**, enter the private key and check that all three identities match. **Run light test** sends a tag, three pairs of low-level pixel and pad changes, then clears both boards. B accepts 1–4 uppercase letters or digits, a border, a checkerboard and one dim pixel. C sends LED feedback to one APC pad. **Check USB** reads C’s mounted-device list. The four inventory fields are two Realtek hub controllers and three peripherals. Only mounted devices are counted. The monitor uses the existing signed-in camera route. If that preview is unavailable, try the [camera viewer](https://ai.dweomyr.it/minimidi/webcam/). Use fresh frames to confirm the visible result of each acknowledged command.
+
+Start only one server on port 8113. The default `python3 tools/serve.py` serves reference material and the [offline simulator](../web/simulator.html). Use the following for the live service in this checkout with Python 3.11 and pyserial.
+
+```sh
+python3 -m pip install --only-binary=:all: --target build/workbench-deps aiohttp==3.14.5
+PYTHONPATH=build/workbench-deps python3 tools/serve.py --operator
+```
+
+The first operator launch makes `.private/operator.key` readable only by the local account. Keep it out of URLs, logs and Git. Stop the service and remove the private key before restarting to rotate it. Disconnect the operator and stop the live server when reassigning the bench. Camera images remain with the existing camera service. Passive reads use cached measurements, USB discovery and file age. Static files are allowlisted. The paired WebSocket accepts only a small set of typed experiments from the specified lab origin or localhost. Pairing is per connection, with a 30-minute idle timeout. No endpoint accepts raw UART, file paths, firmware, SWD, reset, audio, microphone or arbitrary MIDI messages.
+
+```sh
+tests/offline.sh
+PYTHONPATH=build/workbench-deps python3 tests/remote.py
+PLAYWRIGHT_BROWSERS_PATH=/opt/playwright /opt/browser-venv/bin/python tests/browser.py
+PLAYWRIGHT_BROWSERS_PATH=/opt/playwright /opt/browser-venv/bin/python tests/workbench_browser.py
+```
+
+The last test models the protected prefix and substitutes a test socket. Its explicit `--physical` mode uses the real local operator key and drives the lights.
+
+## Build without touching hardware
+
+Use the [pinned Pico SDK](../docs/operations.md#development). The build tool pins [TinyUSB 0.21.0](https://github.com/hathach/tinyusb/tree/dae3f9a366bfcddbf9dcf1b48d7500286a849539) and [Pico-PIO-USB 0.7.3](https://github.com/sekigon-gonnoc/Pico-PIO-USB/tree/b186e36bea0f3bcc2ee94ca1fa81e7f71281443a) in the ignored build directory. It checks dependency revisions and builds against a separate TinyUSB checkout. The SDK and sibling labs stay untouched. Keep the [notices](../licenses/README.md) with binaries.
+
+```sh
+export PICO_SDK_PATH=/opt/pico-sdk
+HUB_REV=3216d3cf4aa5 tools/build-experiment.sh workbench
+tools/build-experiment.sh dual
+tools/build-experiment.sh native
+```
+
+- **workbench** creates the shared [YD workbench UF2](../artifacts/probe-hub-workbench.uf2), matching ELF and checksum. The ordinary YD UART protocol stays available. It adds B’s panel and starts C’s native host only with matching straps and full UID. No experiment runner, card, ISO, TDM or mic code is linked. For a changed release, use its real source revision and update the host’s accepted build.
+- **dual** builds `build/dual/learn.uf2` for A and B. A can host B while both use native device mode. The VIA hub descriptor fix is restricted to that build. **native** builds `build/native/learn.uf2` for C. Its experimental single-buffer USB transport adapts the [USB lab source](../../usb-descriptors/usb-host/iso.c) in the build tree. Both temporary images wait for local UART commands after boot.
+- The [shared workbench](../src/target.cpp) and the [timing experiments](main.cpp) are independent. Logged hashes identify the iteration actually tested. The final sources incorporate later checks and instrumentation. Historical failures are retained in the logs.
+
+## Local physical tests
+
+Confirm the installed probe, application, pin profile and target UIDs first. Never run this against the old harness. Slots must already be commissioned in the local SWD registry. [Recovery and setup](../docs/operations.md#fixed-slot-programming) remain local. The example changes target flash and uses a requested 1 MHz SWD clock. It verifies the installed profile, UART UID, registry and each write through the existing guarded flash routine.
+
+```sh
+export PYTHONPATH=host:experiments
+host/probe list
+python3 experiments/run.py install 12 dual
+python3 experiments/run.py install 3 native
+python3 experiments/run.py bus                       # includes B restart
+python3 experiments/run.py cmd 2 mic meter           # statistics only
+python3 experiments/run.py sweep 24000,7,2 48000,7,5
+python3 experiments/run.py cmd 2 device
+python3 experiments/run.py cmd 1 device
+sleep 2
+python3 experiments/run.py cmd 1 pio
+python3 experiments/run.py cmd 3 host
+sleep 4
+python3 experiments/run.py cmd 3 tree
+python3 experiments/run.py cmd 1 ports usb 'loop 100'
+python3 experiments/pc.py 500
+```
+
+B should appear on the black hub’s port 3 and C should see the three expected devices. Use `product N` and `descriptor N 0` with the newly discovered address. For an isolated reconnect test issue `replug` on B and query A again. `mixed.py recovery` deliberately stops clocks, restarts B and re-enables its USB device. Wait for A to rediscover B. Never infer a device identity from a USB address.
+
+On the confirmed silent adapter, run `python3 experiments/mixed.py 1800 loop` for a half hour of continuous TDM with periodic MIDI, RAM replay and USB duplex bursts. Run long jobs in a persistent terminal. The running firmware keeps clocks going if the host dies. After an interrupted host process, verify that it has exited and inspect the original bridge state before restoring it. Query `stats` before rearming to preserve evidence. Use `python3 experiments/report.py docs/results/soak.log` to validate captured counters. `python3 experiments/deadlines.py` measures dynamic event returns, including deliberate overload. Expect misses under some loads.
+
+A separate `card 4000 512 8` test is only for a writable, expendable FAT card in A. It attempts to create a new 512 KiB file `PH-TEST.BIN`, sync after each eight blocks, remount, compare and remove a verified file. The parameters are SPI kHz, block bytes (512 or 4096) and blocks per sync. A locked card is rejected. No erase, formatting or unlocking command is present. This path remains unvalidated on writable media.
+
+Finish by stopping A, B and C in order, clearing B, disconnecting A’s test device and restoring the agreed fixture. A’s logical disconnect avoids a sporadic OpenOCD exit failure. Run it before SWD on any slot while A’s dual device is connected.
+
+```sh
+python3 experiments/run.py cmd 1 stop disconnect
+python3 experiments/run.py cmd 2 stop clear
+python3 experiments/run.py cmd 3 stop
+python3 experiments/run.py install 123 workbench
+sleep 4
+printf 'check\n' | python3 host/bench.py
+```
+
+Check slot 0, no active or queued SWD work, and all three bridges disabled using the [CLI](../docs/operations.md#daily-use). For the earlier A/C UART fixture plus B panel use `python3 experiments/run.py restore 123`. For three completely idle YDs use the original shared [YD image](../artifacts/probe-hub-yd.uf2) through the commissioned CLI.

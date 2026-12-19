@@ -1,0 +1,22 @@
++0.052 slot=1 role=A id=0 uid=5044187888936B1C
++0.067 slot=2 role=B id=2 uid=50447350C057631C
++0.081 slot=3 role=C id=1 uid=5044187858B16B0C
++0.094 slot=2 role=B id=2 uid=50447350C057631C acknowledged=reboot
++0.105 slot=1 role=A id=0 uid=5044187888936B1C
++0.116 slot=3 role=C id=1 uid=5044187858B16B0C
++0.387 slot=2 role=B id=2 uid=50447350C057631C
++0.398 slot=3 role=C id=1 uid=5044187858B16B0C
++0.410 slot=1 role=A id=0 uid=5044187888936B1C
++0.428 slot=2 role=B id=2 uid=50447350C057631C acknowledged=bootsel
++0.444 slot=1 role=A id=0 uid=5044187888936B1C
++0.459 slot=3 role=C id=1 uid=5044187858B16B0C
++1.380 Error('Missing or malformed YD fixture reply')
++1.384 OK RESET slot=2 via=SWD
++1.704 slot=2 role=B id=2 uid=50447350C057631C
++1.716 slot=3 role=C id=1 uid=5044187858B16B0C
++1.727 slot=1 role=A id=0 uid=5044187888936B1C
++1.744 OK STATUS slot=0 active=0 epoch=99 queued=0 pending=0
++1.745 OK DIAG commands=2416 rejects=0 packets=30323 stale=0 forced=0 faults=0 events=2295 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
++1.745 OK DIAG slot=1 enabled=0 baud=115200 rx=576824 tx=576334 overflow=0 errors=0
++1.746 OK DIAG slot=2 enabled=0 baud=115207 rx=578262 tx=576654 overflow=0 errors=2
++1.746 OK DIAG slot=3 enabled=0 baud=115207 rx=576716 tx=576331 overflow=0 errors=0

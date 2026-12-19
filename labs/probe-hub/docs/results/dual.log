@@ -1,0 +1,38 @@
+build/dual/learn.uf2 70907c4e4e8e993f1c6fc29afb0cb63065df7525dc664b2985be1e64b01ac84e
+slot=1 role=A id=0 uid=5044187888936B1C
+verified slot=1 uid=5044187888936B1C bytes=131072
+slot=1 role=A id=0 uid=5044187888936B1C
+01:14:01 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=295
+slot=2 role=B id=2 uid=50447350C057631C
+01:14:02 info learn B 50447350C057631C hz=120000000 i2c=0 tdm=0 up_ms=18258
+01:14:02 device DEVICE 1
+slot=1 role=A id=0 uid=5044187888936B1C
+01:14:02 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=480
+01:14:02 device DEVICE 1
+01:14:02 usb USB dev=1 mount=0 rx=0 tx=0 lost=0 cdc=0 pio=0 attach=0 detach=0 peer=-1
+slot=1 role=A id=0 uid=5044187888936B1C
+01:14:04 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=2577
+01:14:04 usb USB dev=1 mount=1 rx=0 tx=0 lost=0 cdc=0 pio=0 attach=0 detach=0 peer=-1
+01:14:04 pio PIO 1
+slot=1 role=A id=0 uid=5044187888936B1C
+01:14:07 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=5675
+01:14:07 usb USB dev=1 mount=1 rx=0 tx=0 lost=0 cdc=0 pio=1 attach=0 detach=0 peer=-1 7=2109:2822[1]
+01:14:07 loop 100 NO PEER
+slot=2 role=B id=2 uid=50447350C057631C
+01:14:07 info learn B 50447350C057631C hz=120000000 i2c=0 tdm=0 up_ms=23642
+01:14:07 usb USB dev=1 mount=0 rx=0 tx=0 lost=0 cdc=0 pio=0 attach=0 detach=0 peer=-1
+slot=1 role=A id=0 uid=5044187888936B1C
+01:14:12 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=10875
+01:14:12 usb USB dev=1 mount=1 rx=0 tx=0 lost=0 cdc=0 pio=1 attach=0 detach=0 peer=-1 7=2109:2822[1]
+slot=2 role=B id=2 uid=50447350C057631C
+01:14:12 info learn B 50447350C057631C hz=120000000 i2c=0 tdm=0 up_ms=28836
+01:14:12 usb USB dev=1 mount=0 rx=0 tx=0 lost=0 cdc=0 pio=0 attach=0 detach=0 peer=-1
+01:14:13 replug REPLUG
+slot=1 role=A id=0 uid=5044187888936B1C
+01:14:15 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=13562
+01:14:15 usb USB dev=1 mount=1 rx=0 tx=0 lost=0 cdc=0 pio=1 attach=0 detach=0 peer=-1 7=2109:2822[1]
+01:14:15 loop 100 NO PEER
+slot=2 role=B id=2 uid=50447350C057631C
+01:14:15 info learn B 50447350C057631C hz=120000000 i2c=0 tdm=0 up_ms=31525
+01:14:15 usb USB dev=1 mount=0 rx=0 tx=0 lost=0 cdc=0 pio=0 attach=0 detach=0 peer=-1
+USB A ttyACM4 midiC2D0 CDC verified. 500 phrases, 1500 events. ms p50=0.144 p99=0.301 worst=0.303

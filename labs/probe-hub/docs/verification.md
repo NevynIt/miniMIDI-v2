@@ -15,6 +15,8 @@ See the [current handback](../../environment/BENCH.md) for the installed three-Y
 
 ## Three YD reachability
 
+The [later physical experiments](quiet-bench-results.md) cover programming, remote recovery, inter-board traffic, host devices, visual controls and measured limits. The following records the initial UART-only baseline.
+
 On 19 December 2026 at 00:34–00:36 UTC, the Zero on `3-1` reported serial `E6625887D3712437`, profile `bench` and build `1.0-bench-6584c859e5bb`. The self-test and all three pin tables matched the [installed wiring](wiring.md#long-edges-only).
 
 | Slot | UART role | Flash UID from UART and SWD | Running build from SRAM |

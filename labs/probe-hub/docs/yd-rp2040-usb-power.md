@@ -4,7 +4,9 @@
 
 The new hub takes its own **12 V, 2.5 A brick** at its DC input only. One dedicated 5 V USB charging port replaces the old supply through the upper white inlet. [Check cold startup and port limits](bench-build.md#supply-and-usb-connections). Keep the old supply disconnected. The 30 W rating cannot establish the single-port current limit.
 
-On this [USB 2.0 link (§7.2.1)](https://www.alsa-project.org/files/pub/datasheets/usb/usb_20.pdf#page=199), even a self-powered hub needs upstream VBUS to signal attachment. The white inlet supplies C’s VIN. It cannot provide that voltage through C’s USB diode. Plan for a [protected host supply](#provide-upstream-vbus-while-keeping-native-usb) and check that the hub cannot feed power back to C. The hub model and enumeration remain unverified.
+**Measured on this rig.** The builder previously ran this same self-powered hub on GridPico without upstream VBUS and confirmed that power does not flow to it from C’s VIN. With the wiring unchanged, C [enumerated both hub controllers and all three devices](quiet-bench-results.md#usb-surfaces-and-host-drivers), drove APC pad LEDs and completed duplex transfers with the empty USB audio adapter. No extra supply or jumper was needed for these tests.
+
+[USB 2.0 §7.2.1](https://www.alsa-project.org/files/pub/datasheets/usb/usb_20.pdf#page=199) specifies VBUS-dependent attachment. Treat this behavior as specific to the installed hub. Enumeration cannot establish supply current limits, reverse isolation or standards compliance. The [protected host supply](#provide-upstream-vbus-while-keeping-native-usb) below is an alternative for a different hub that requires upstream VBUS.
 
 [Meter check for a replacement board](yd-usb-check.pdf) · [Proposed host wiring](#provide-upstream-vbus-while-keeping-native-usb)
 

@@ -6,7 +6,9 @@ One USB cable to a Waveshare RP2040-Zero gives a Linux host one selectable CMSIS
 
 Use the **bench** profile for A on Zero GP26–29, B on GP0–3 and C on GP4–7. Keep earlier profiles idle on this wiring. B uses purple GP3 for SWCLK and blue GP2 for SWDIO. Follow the [changeover and UART role check](docs/operations.md#long-edge-wiring-and-yd-roles) before driving any slot.
 
-**All three YDs** · [Shared UF2](artifacts/probe-hub-yd.uf2) · [Checksum](artifacts/probe-hub-yd.uf2.sha256) · [ELF for SWD](artifacts/probe-hub-yd.elf) · [Identify, reboot or enter BOOTSEL over UART](docs/operations.md#yd-commands-over-uart)
+**Silent workbench** · [Live page](https://ai.dweomyr.it/minimidi/probe-hub/) · [Results and measurements](docs/quiet-bench-results.md) · [Local setup](experiments/README.md) · [Shared workbench UF2](artifacts/probe-hub-workbench.uf2) · [Checksum](artifacts/probe-hub-workbench.uf2.sha256) · [ELF](artifacts/probe-hub-workbench.elf)
+
+**Original UART fixture for all three YDs** · [Shared UF2](artifacts/probe-hub-yd.uf2) · [Checksum](artifacts/probe-hub-yd.uf2.sha256) · [ELF for SWD](artifacts/probe-hub-yd.elf) · [Identify, reboot or enter BOOTSEL over UART](docs/operations.md#yd-commands-over-uart)
 
 **USB-only demos for stock boards** — [Download for Pico, RP2040](artifacts/probe-hub-pico.uf2) · [Download for Pico 2, RP2350](artifacts/probe-hub-pico2.uf2)
 
@@ -24,7 +26,7 @@ The [silent bench test plan](docs/quiet-bench-plan.md) covers remote recovery, v
 
 The [breadboard drawing](docs/bench-physical.svg) shows the upper white power inlet feeding the center rails. Select **PIO USB** on the [interactive map](docs/bench-map.html) to trace the lower breakout. One 5 V charging port on C’s powered hub feeds the white inlet and the lower V pad through the center rail. The 12 V brick connects only to the hub. Keep that port away from the PC. The [signal diagram](docs/bench.svg) shows how the boards communicate. The [build guide](docs/bench-build.md) includes [five power and USB sheets](docs/bench-power.pdf), the [pin chart](docs/bench-pinout.svg) and [wire checklist](docs/bench-wires.csv). Slots 1, 2 and 3 correspond to A main, B black hub device and C powered hub host.
 
-The [common YD definition](src/yd_bench.hpp) uses GP26 and GP27 pulled up at boot. Ground both for A, only GP26 for B or only GP27 for C. Both open selects diagnostics. The fixture reports the detected role and board ID via `probe role N`. Application peripherals remain idle. Use the [visual checks](../environment/WEBCAM.md#verify-a-visible-output) once an application drives the displays.
+The [common YD definition](src/yd_bench.hpp) uses GP26 and GP27 pulled up at boot. Ground both for A, only GP26 for B or only GP27 for C. Both open selects diagnostics. Both fixtures report the detected role and board ID via `probe role N`. The original UART fixture leaves all application peripherals idle. The workbench fixture enables B’s visuals on request and starts C’s native USB host. Use the [visual checks](../environment/WEBCAM.md#verify-a-visible-output) once an application drives the displays.
 
 ## Operate the hub
 
@@ -43,9 +45,13 @@ probe diagnostics
 
 After commissioning, `probe flash 1 firmware.elf` identifies the target, programs and reads it back via stock OpenOCD, then triggers a watchdog reboot. `probe debug 1` holds the slot for GDB. `probe reset 1` uses SWD. A quiet debugger keeps ownership. After a dead client, `probe release force` clears stale work without resuming or resetting the target. For a confirmed serial pair use `probe uart 1 on` and `probe monitor 1`.
 
+## Try the physical workbench
+
+Open the [protected page](https://ai.dweomyr.it/minimidi/probe-hub/), choose **Pair controls** and enter the operator key. **Run light test** shows MIDI on B’s OLED, walks three colours across the strip and APC, then clears both. **10 packets** checks one board’s bidirectional UART frames. **Check USB** queries C for the two hub controllers and three USB devices. **Findings** describes the bench experiments, including the SD lock. Only the assigned operator may drive the bench. See [server setup, tests and firmware](experiments/README.md).
+
 ## Try it without hardware
 
-Open [the workbench on port 8113](http://127.0.0.1:8113/) or `/minimidi/probe-hub/` through the lab proxy. Select a target, start debug, queue a write, drop the client and try another target. Use **Force release** and check the discard count. The browser runs compiled C++ in WASM. The static server has no hardware access routes.
+Open [the workbench on port 8113](http://127.0.0.1:8113/) or `/minimidi/probe-hub/` through the lab proxy. Choose **Simulator**. Select a target, start debug, queue a write, drop the client and try another target. Use **Force release** and check the discard count. The browser runs compiled C++ in WASM. The static server has no hardware access routes.
 
 ```sh
 tests/offline.sh                         # native and host tests, linked firmware checks

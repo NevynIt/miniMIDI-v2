@@ -2,7 +2,9 @@
 
 The [first physical checks](verification.md#three-yd-reachability) established that A, B and C run the same image and answer independently. The next question is whether they can **work together, keep time and recover without someone at the bench**.
 
-**No speakers until Jill explicitly enables them.** Leave both MAX98357A paths idle, including GP18–20 on A and C. A’s microphone shares its clocks with the amplifier, so defer that mic too. Use B’s independent microphone and synthetic samples. Keep USB playback off. For resets, follow the [amplifier precautions](bench-build.md#bring-up-and-test-coverage) and use B first. Skip any step that could energize an amplifier.
+**No speakers until Jill explicitly enables them.** Leave both MAX98357A paths idle, including GP18–20 on A and C. A’s microphone shares its clocks with the amplifier, so defer that mic too. Use B’s independent microphone and synthetic samples. The only USB audio exception is the later authorized test of the empty TX USB Audio adapter on C, sending zeros and immediately discarding incoming samples. For resets, follow the [amplifier precautions](bench-build.md#bring-up-and-test-coverage) and use B first. Skip any step that could energize an amplifier.
+
+See the [measured results](quiet-bench-results.md) and [local runner](../experiments/README.md) for what worked, failures and handback.
 
 ## First experiments
 

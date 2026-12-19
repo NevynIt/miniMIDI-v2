@@ -1,0 +1,105 @@
+build/dual/learn.uf2 4144ac95c4625eb8a075af325e920fb4fd281c7277e4dd28c8911535d95ae67d
+slot=1 role=A id=0 uid=5044187888936B1C
+verified slot=1 uid=5044187888936B1C bytes=131072
+slot=1 role=A id=0 uid=5044187888936B1C
+01:15:32 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=296
+build/dual/learn.uf2 4144ac95c4625eb8a075af325e920fb4fd281c7277e4dd28c8911535d95ae67d
+slot=2 role=B id=2 uid=50447350C057631C
+verified slot=2 uid=50447350C057631C bytes=131072
+slot=2 role=B id=2 uid=50447350C057631C
+01:15:40 info learn B 50447350C057631C hz=120000000 i2c=0 tdm=0 up_ms=320
+slot=2 role=B id=2 uid=50447350C057631C
+01:15:40 info learn B 50447350C057631C hz=120000000 i2c=0 tdm=0 up_ms=410
+01:15:40 device DEVICE 1
+slot=1 role=A id=0 uid=5044187888936B1C
+01:15:40 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=8927
+01:15:40 device DEVICE 1
+01:15:40 pio PIO 1
+slot=1 role=A id=0 uid=5044187888936B1C
+01:15:43 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=12015
+01:15:43 usb USB dev=1 mount=1 rx=0 tx=0 lost=0 cdc=0 pio=1 attach=0 detach=0 peer=-1
+01:15:43 ports NO HUB
+slot=2 role=B id=2 uid=50447350C057631C
+01:15:43 info learn B 50447350C057631C hz=120000000 i2c=0 tdm=0 up_ms=3683
+01:15:44 usb USB dev=1 mount=0 rx=0 tx=0 lost=0 cdc=0 pio=0 attach=0 detach=0 peer=-1
+OK RESET slot=1 via=SWD
+slot=1 role=A id=0 uid=5044187888936B1C
+01:15:53 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=250
+01:15:53 device DEVICE 1
+slot=1 role=A id=0 uid=5044187888936B1C
+01:15:55 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=2337
+01:15:55 usb USB dev=1 mount=1 rx=0 tx=0 lost=0 cdc=0 pio=0 attach=0 detach=0 peer=-1
+01:15:55 pio PIO 1
+slot=1 role=A id=0 uid=5044187888936B1C
+01:15:58 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=5431
+01:15:58 usb USB dev=1 mount=1 rx=0 tx=0 lost=0 cdc=0 pio=1 attach=0 detach=0 peer=-1 7=2109:2822[1]
+01:15:58 ports HUB ports=4 p1=0100/0000 p2=0100/0000 p3=0101/0001 p4=0100/0000
+slot=2 role=B id=2 uid=50447350C057631C
+01:15:58 info learn B 50447350C057631C hz=120000000 i2c=0 tdm=0 up_ms=18356
+01:15:58 usb USB dev=1 mount=0 rx=0 tx=0 lost=0 cdc=0 pio=0 attach=0 detach=0 peer=-1
+build/dual/learn.uf2 26559e16a354f1a469c5635090555da13a14a3b97f42d28e1039d42791ff19f2
+slot=1 role=A id=0 uid=5044187888936B1C
+verified slot=1 uid=5044187888936B1C bytes=131072
+slot=1 role=A id=0 uid=5044187888936B1C
+01:17:10 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=291
+slot=1 role=A id=0 uid=5044187888936B1C
+01:17:11 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=370
+01:17:11 device DEVICE 1
+slot=1 role=A id=0 uid=5044187888936B1C
+01:17:13 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=2457
+01:17:13 pio PIO 1
+slot=1 role=A id=0 uid=5044187888936B1C
+01:17:16 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=5554
+01:17:16 usb USB dev=1 mount=1 rx=0 tx=0 lost=0 cdc=0 pio=1 attach=0 detach=0 peer=-1 7=2109:2822[1]
+01:17:16 ports HUB ports=4 p1=0100/0000 p2=0100/0000 p3=0101/0001 p4=0100/0000
+01:17:16 poll PORT 3 change=1
+slot=1 role=A id=0 uid=5044187888936B1C
+01:17:18 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=7686
+01:17:18 usb USB dev=1 mount=1 rx=0 tx=0 lost=0 cdc=0 pio=1 attach=0 detach=0 peer=-1 7=2109:2822[1]
+01:17:18 ports HUB ports=4 p1=0100/0000 p2=0100/0000 p3=0101/0000 p4=0100/0000
+01:17:18 loop 100 NO PEER
+slot=2 role=B id=2 uid=50447350C057631C
+01:17:18 info learn B 50447350C057631C hz=120000000 i2c=0 tdm=0 up_ms=98150
+01:17:18 usb USB dev=1 mount=0 rx=0 tx=0 lost=0 cdc=0 pio=0 attach=0 detach=0 peer=-1
+slot=1 role=A id=0 uid=5044187888936B1C
+01:17:44 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=33959
+01:17:44 usb USB dev=1 mount=1 rx=0 tx=0 lost=0 cdc=0 pio=1 attach=0 detach=0 peer=-1 7=2109:2822[1]
+01:17:44 ports HUB ports=4 p1=0100/0000 p2=0100/0000 p3=0101/0001 p4=0100/0000
+01:17:44 poll PORT 3 change=1
+slot=1 role=A id=0 uid=5044187888936B1C
+01:17:46 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=36088
+01:17:46 usb USB dev=1 mount=1 rx=0 tx=0 lost=0 cdc=0 pio=1 attach=0 detach=0 peer=-1 7=2109:2822[1]
+01:17:46 ports HUB ports=4 p1=0100/0000 p2=0100/0000 p3=0101/0000 p4=0100/0000
+build/dual/learn.uf2 243432a1dc4d84b95534ffb5b9ebc51002365fd623b2c9f82b43025e10365244
+slot=1 role=A id=0 uid=5044187888936B1C
+verified slot=1 uid=5044187888936B1C bytes=131072
+slot=1 role=A id=0 uid=5044187888936B1C
+01:18:42 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=290
+slot=1 role=A id=0 uid=5044187888936B1C
+01:18:42 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=374
+01:18:42 device DEVICE 1
+slot=1 role=A id=0 uid=5044187888936B1C
+01:18:44 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=2459
+01:18:44 pio PIO 1
+slot=1 role=A id=0 uid=5044187888936B1C
+01:18:47 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=5547
+01:18:47 usb USB dev=1 mount=1 rx=0 tx=0 lost=0 cdc=0 pio=1 attach=1 detach=0 peer=0 1=cafe:40b2[1] 7=2109:2822[1]
+01:18:47 ports HUB ports=4 p1=0100/0000 p2=0100/0000 p3=0103/0000 p4=0100/0000
+01:18:47 loop 100 LOOP n=100 correct=100 us=199866 max_us=2024
+slot=2 role=B id=2 uid=50447350C057631C
+01:18:47 info learn B 50447350C057631C hz=120000000 i2c=0 tdm=0 up_ms=65962
+01:18:47 usb USB dev=1 mount=1 rx=100 tx=100 lost=0 cdc=0 pio=0 attach=0 detach=0 peer=-1
+slot=2 role=B id=2 uid=50447350C057631C
+01:18:55 info learn B 50447350C057631C hz=120000000 i2c=0 tdm=0 up_ms=74161
+01:18:56 replug REPLUG
+slot=1 role=A id=0 uid=5044187888936B1C
+01:18:58 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=16656
+01:18:58 usb USB dev=1 mount=1 rx=0 tx=0 lost=0 cdc=0 pio=1 attach=2 detach=1 peer=0 1=cafe:40b2[1] 7=2109:2822[1]
+01:18:58 ports HUB ports=4 p1=0100/0000 p2=0100/0000 p3=0103/0000 p4=0100/0000
+01:19:00 loop 1000 LOOP n=1000 correct=1000 us=1999884 max_us=2039
+slot=2 role=B id=2 uid=50447350C057631C
+01:19:00 info learn B 50447350C057631C hz=120000000 i2c=0 tdm=0 up_ms=78869
+01:19:00 usb USB dev=1 mount=1 rx=1100 tx=1100 lost=0 cdc=0 pio=0 attach=0 detach=0 peer=-1
+slot=1 role=A id=0 uid=5044187888936B1C
+01:19:00 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=18877
+01:19:00 disconnect USB down

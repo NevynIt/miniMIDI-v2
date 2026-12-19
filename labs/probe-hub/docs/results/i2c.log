@@ -1,0 +1,13 @@
+slot=1 role=A id=0 uid=5044187888936B1C
+01:01:59 info learn A 5044187888936B1C hz=120000000 i2c=0 tdm=0 up_ms=3141
+slot=2 role=B id=2 uid=50447350C057631C
+01:01:59 info learn B 50447350C057631C hz=120000000 i2c=0 tdm=0 up_ms=12966
+slot=3 role=C id=1 uid=5044187858B16B0C
+01:01:59 info learn C 5044187858B16B0C hz=120000000 i2c=0 tdm=0 up_ms=8162
+01:01:59 scan 50000 100 I2C hz=50000 n=100 us=664627 B=50447350C057631C ok=100 miss=0 wrong=0 max_us=3416 recover_us=0 C=5044187858B16B0C ok=100 miss=0 wrong=0 max_us=3322 recover_us=0
+01:02:00 scan 100000 100 I2C hz=100000 n=100 us=343728 B=50447350C057631C ok=100 miss=0 wrong=0 max_us=1717 recover_us=0 C=5044187858B16B0C ok=100 miss=0 wrong=0 max_us=1718 recover_us=0
+01:02:00 restart RESTART
+b'I2C hz=50000 n=300 us=1942760 B=50447350C057631C ok=283 miss=17 wrong=0 max_us=3330 recover_us=65577 C=5044187858B16B0C ok=300 miss=0 wrong=0 max_us=3420 recover_us=0\n'
+01:02:02 info \x00learn B 50447350C057631C hz=120000000 i2c=239 tdm=0 up_ms=1611
+01:02:02 info learn C 5044187858B16B0C hz=120000000 i2c=500 tdm=0 up_ms=11175
+01:02:02 sense D+=1 D-=0
