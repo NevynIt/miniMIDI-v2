@@ -2,6 +2,8 @@
 
 **[miniMIDI Studio](STUDIO.md)** · **[Pico RP2040 UF2](artifacts/miniMIDI-studio-pico.uf2)** · **[Pico 2 RP2350 UF2](artifacts/miniMIDI-studio-pico2.uf2)** · [Listen to all six sets with live CPU traces](https://nevynit.github.io/miniMIDI-v2/studio/Studio.html) · [Measurements](artifacts/studio-results.json)
 
+**[Studio as an external USB synth · R19](r19/README.md)** · C drove a second RP2040-Zero through a powered hub. Both stereo takes matched the local render with 4–5 ms of delay.
+
 **No board?** [Open Studio](https://nevynit.github.io/miniMIDI-v2/studio/) in desktop Chrome or Edge and press **▶ Simulate Pico**. Afterglow starts in your browser. Edit the music, then save an `.mms` project to play on a Pico. You can also [download Studio for offline use](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/usb-descriptors/artifacts/miniMIDI-Studio.html). The same choice is available on the [local workbench](http://127.0.0.1:8111/studio/) and inside the new UF2s.
 
 Hold **BOOTSEL** as you plug in a stock Pico with a USB data cable. Release it and copy the matching UF2 to the boot drive. Open **STUDIO → START.HTM** in desktop Chrome or Edge. **Connect Pico → miniMIDI Studio → Listen**. Choose your PC speakers under **Play through**, click **Test speakers** for a low note on the left and a higher one on the right, then launch **Afterglow**. The pink cover starts a band on the board. Edit the score, synth, effects, routes and Lua while sharing a single connection.
