@@ -81,7 +81,7 @@ class RoundTests(unittest.TestCase):
         expected = Path(__file__).with_name("MAP.md").read_text()
         self.assertEqual(self.call("map"), expected)
         self.assertEqual(sum(row.startswith("| R") and row[3].isdigit()
-                             for row in expected.splitlines()), 29)
+                             for row in expected.splitlines()), 31)
         plan = self.log.with_name("PLAN.md")
         original = plan.read_text()
         for bad in ("Helpful R99 for unknown sources.", "Requires R04"):
@@ -91,21 +91,89 @@ class RoundTests(unittest.TestCase):
     def test_offline_preview(self):
         html = self.call("explore", cwd=self.other)
         tasks = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html)[1])
-        self.assertEqual(len(tasks), 29)
+        self.assertEqual(len(tasks), 31)
+        self.assertEqual(tasks["R30"]["needs"], ["R01"])
+        self.assertEqual(tasks["R31"]["needs"], ["R09"])
+        self.assertEqual(tasks["R31"]["owner"], "apc-emulator")
+        self.assertEqual(tasks["R20"]["needs"], ["R09"])
         self.assertEqual(tasks["R14"]["needs"], ["R12", "R13"])
         self.assertIn("R13", tasks["R12"]["helpful"])
         self.assertFalse(self.log.exists())
 
-    def test_race(self):
+    def test_primary_helper_from_older_checkout(self):
+        helper = Path("labs/orchestration/rounds/rounds.py")
+        (self.other / helper).write_text("raise SystemExit('old protocol')")
+        self.call("start", "R03", "sequencer")
+        primary = [sys.executable, self.base / helper]
+        subprocess.run([*primary, "start", "R10", "rig"], cwd=self.other,
+                       capture_output=True, check=True)
+        status = subprocess.check_output([*primary, "status"], cwd=self.other, text=True)
+        self.assertEqual(status, self.call("status"))
+        self.assertIn("Active R03 by sequencer", status)
+        self.assertIn("Active R10 by rig", status)
+
+    def race(self, first, second):
         def start(path, key):
             return subprocess.run([sys.executable, "labs/orchestration/rounds/rounds.py",
                                    "start", key, "test"], cwd=path, text=True, capture_output=True)
         with ThreadPoolExecutor(2) as pool:
-            outcomes = list(pool.map(start, [self.base, self.other], ["R01", "R03"]))
+            return list(pool.map(start, [self.base, self.other], [first, second]))
+
+    def test_same_round_race(self):
+        outcomes = self.race("R03", "R03")
         self.assertEqual(sorted(r.returncode for r in outcomes), [0, 2])
         self.assertIn("Already active", "".join(r.stderr for r in outcomes))
         self.assertEqual(len(self.log.read_text().splitlines()), 1)
         self.assertEqual(self.call("status"), self.call("status", cwd=self.other))
+
+    def test_distinct_round_race(self):
+        outcomes = self.race("R10", "R12")
+        self.assertEqual([r.returncode for r in outcomes], [0, 0])
+        claims = [r.stdout.split()[3] for r in outcomes]
+        self.assertNotEqual(*claims)
+        self.assertEqual(len(self.log.read_text().splitlines()), 2)
+        status = self.call("status")
+        self.assertEqual(status, self.call("status", cwd=self.other))
+        for key, claim in zip(("R10", "R12"), claims):
+            self.assertIn(f"Active {key} by test ({claim})", status)
+
+    def test_parallel_handoffs(self):
+        seq = self.call("start", "R03", "sequencer").split()[3]
+        rig = self.call("start", "R10", "virtual-rig", cwd=self.other).split()[3]
+        dsp = self.call("start", "R12", "dsp-vm").split()[3]
+        self.call("note", "R10", rig, "measuring jitter")
+        before = self.log.read_bytes()
+        self.call("start", "R03", "duplicate", ok=False)
+        self.call("start", "R04", "sequencer", ok=False)
+        for action in ("note", "hold", "done"):
+            self.call(action, "R03", dsp, "wrong claim", ok=False)
+        choices = self.call("choices")
+        self.assertNotIn("must close", choices)
+        for key in ("R03", "R10", "R12"):
+            self.assertIn(f"Active {key} by", choices)
+            self.assertNotIn(f"{key}  ", choices)
+        self.assertIn("R04  M", self.call("choices", "--after", "R03"))
+        self.assertEqual(before, self.log.read_bytes())
+
+        self.call("hold", "R10", rig, "checkpoint", cwd=self.other)
+        self.assertNotIn("R10  M", self.call("choices", "--after", "R02"))
+        result = self.call("done", "R03", seq, "jump passed")
+        self.assertIn("R04  M", result)
+        self.assertIn(f"Active R12 by dsp-vm ({dsp})", result)
+        status = self.call("status")
+        self.assertNotIn("Idle", status)
+        self.assertIn("R03 done", status)
+        self.assertIn("R04 ready", status)
+        self.assertIn("R10 hold", status)
+        self.assertIn("R12 active", status)
+        new = self.call("start", "R10", "rig2").split()[3]
+        self.call("done", "R10", rig, "stale", ok=False)
+        self.call("done", "R12", dsp, "sampler checked", cwd=self.other)
+        self.call("done", "R10", new, "jitter checked")
+        self.assertIn("Idle", self.call("status"))
+        history = self.call("history")
+        self.assertIn(f"R10 virtual-rig note {rig} measuring jitter", history)
+        self.assertIn(f"R12 dsp-vm done {dsp} sampler checked", history)
 
 
 if __name__ == "__main__":
