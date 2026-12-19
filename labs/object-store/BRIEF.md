@@ -1,5 +1,7 @@
 # Persistent object store
 
+**[RP2350 target and planned 8 MiB PSRAM](../orchestration/rounds/TARGET.md)** · Preserve original SF2 banks, Decent Sampler presets and samples. Support read-only random access, validation of separate [browser indexes](../orchestration/rounds/SAMPLER.md) and invalidation on media change. Benchmark reads before any scratch writes.
+
 **Goal:** complete Jill's configuration-object storage idea, including the unfinished lifecycle and compaction work, as a reusable C++ store with simulated and physical storage backends. Follow [shared guidance](../AGENTS.md).
 
 ## Original work

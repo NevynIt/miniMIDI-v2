@@ -1,5 +1,7 @@
 # Patchbay
 
+**[RP2350 target and planned 8 MiB PSRAM](../orchestration/rounds/TARGET.md)** · Expose native players and VM instruments through compatible ports. Keep RAM placement and library paths out of musical routing.
+
 **Connect a keyboard to a synth. Send the synth to a monitor and USB. Add echo only to USB.** Choose a source, choose a sink, then shape either end of the connection.
 
 [Musical tests](SCOPE.md) · [Vocabulary](GLOSSARY.md) · [Decisions](../orchestration/REVIEW.md#decision-map) · [Lab guidance](../AGENTS.md)

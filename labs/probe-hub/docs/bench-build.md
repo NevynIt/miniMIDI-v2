@@ -221,7 +221,7 @@ Keep the mic on local 3.072 MHz clocks with 64 clocks per frame. The proposed 12
 
 **Mic SD is data. Amp SD selects the channel and shutdown mode.** The 105 marking is consistent with the normal 1 MΩ pull-up to VIN. At 5 V this typically selects the stereo average. Open GAIN typically gives +9 dB. Begin with the same mono sample in both slots so either selection reproduces the intended signal. See the [breakout defaults](https://learn.adafruit.com/adafruit-max98357-i2s-class-d-mono-amp/pinouts).
 
-**Leave each speaker across its own + and − terminals.** Neither output goes to ground, the other speaker, a headset or a line input. Confirm speaker impedance and power rating before playing audio. Start with silence, bring up valid clocks together and test at low digital volume.
+**Leave each speaker across its own + and − terminals.** Neither output goes to ground, the other speaker, a headset or a line input. Check any known load and power information. Jill’s current speakers are unmarked. Follow the [authorized low-level procedure](../../environment/BENCH.md#acoustic-trial) during the open audio window. Start with silence and bring up valid clocks together. Never infer a continuous power rating from the trial.
 
 This setup gives no guaranteed reset mute. Send silence before stopping clocks. Stop BCLK and LRC together. Leave amps and their signal wires disconnected for reset tests until mute control is available. If reset mute is needed later, GP22 remains reserved. See the [MAX98357A data sheet](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX98357A-MAX98357B.pdf#page=17).
 

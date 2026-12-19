@@ -1,5 +1,7 @@
 # One performance across miniMIDI
 
+[Experiment queue and handoffs](orchestration/rounds/README.md) · [Ordered briefs](orchestration/rounds/PLAN.md) · [Sampled instruments](orchestration/rounds/SAMPLER.md)
+
 **Shared scope for discussion with Jill · 17 December 2026** · [Play, Patch and Build](orchestration/PLAY.md) · [One graph for the rig](orchestration/GRAPH.md) · [Events, values and audio](orchestration/BUFFERS.md) · [Decision map](orchestration/REVIEW.md#decision-map) · [Glossary](orchestration/GLOSSARY.md)
 
 Sit down at the P-85. Catch the bass line you just improvised. Add drums on the next pass. Undo only the hats. Nudge one hit on the APC. Ask Lua to bring in the chorus on the next bar, then close Lua and the laptop. **The Pico keeps playing.** Reconnect the browser halfway through and see what is sounding and what is due next.

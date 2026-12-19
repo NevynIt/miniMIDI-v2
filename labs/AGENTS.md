@@ -1,5 +1,9 @@
 # miniMIDI Labs — agent guidance
 
+**Design for [RP2350 and 8 MiB PSRAM](orchestration/rounds/TARGET.md)** across all application labs and simulated rigs. Keep the connected RP2040 harness as the measurement baseline. Neither the new boards nor their external memory have been commissioned.
+
+For a [queued follow-up](orchestration/rounds/README.md), the selected round defines this session's scope and acceptance checks. Read the underlying lab brief for context. Claim only that round, share evidence through the common ledger and stop after reporting. The full lab deliverables below apply to full lab assignments.
+
 **Complete the whole experiment in `BRIEF.md`, building on Jill's original work.** A small demo is progress, not the deliverable.
 
 - **Reuse first.** Read the original code and notes; retain useful implementations, concepts and terminology. Explain substantial replacements and preserve attribution/licenses.

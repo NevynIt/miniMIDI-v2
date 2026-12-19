@@ -1,5 +1,7 @@
 # Sequencer scope · Play, overdub, undo
 
+**Jill's transport decision · 19 December 2026.** A jump skips the intervening score. Execute cues at the destination once and continue from there. Keep the actual sound, controls and wiring until changed. Never reconstruct skipped program selections, fades, releases or routes. A skipped release can leave a note sounding. Panic remains explicit. See [R03 and R04](../orchestration/rounds/PLAN.md).
+
 [**Play the implemented experiment**](README.md) · [API, checks and limits](docs/interface.md)
 
 **Scope review · 17 December 2026** · [Full brief](BRIEF.md) · [Midnight Glass](../ORCHESTRATION.md#midnight-glass) · [Lab review](../orchestration/REVIEW.md#sequencer)

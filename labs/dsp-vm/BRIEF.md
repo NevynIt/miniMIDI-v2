@@ -1,5 +1,7 @@
 # DSP-VM · Audio and MIDI Signal Processing
 
+**[RP2350 target and planned 8 MiB PSRAM](../orchestration/rounds/TARGET.md)** · Treat indexed [native sampled instruments](../orchestration/rounds/SAMPLER.md) as peers of VM instruments. Keep sources on the card, cache hot regions in PSRAM and isolate time-critical state. Target-specific native module loading is a separate trial.
+
 **Goal.** Author, play and inspect programs that work with audio, ordered MIDI messages or both. Preserve Jill's instruction and wave-processing ideas. Follow [shared guidance](../AGENTS.md).
 
 **Performance scope.** [ADR 0016](docs/adr/0016-synthesis-in-patches.md) places instruments, synthesis and effects in the patch runtime. [Midnight Glass](../ORCHESTRATION.md#midnight-glass) explores the handoff from routed events to that runtime. See [events, values and audio](../orchestration/BUFFERS.md) and the [DSP review](../orchestration/REVIEW.md#dsp-vm). The existing [DSP scope](SCOPE.md) and decisions still apply.

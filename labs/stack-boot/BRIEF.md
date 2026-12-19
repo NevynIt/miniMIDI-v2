@@ -1,5 +1,7 @@
 # Stack Boot
 
+**[RP2350 target and planned 8 MiB PSRAM](../orchestration/rounds/TARGET.md)** · Detect the actual board and available external memory before allocation. Test the expanded and absent-PSRAM cases and report the two memory budgets separately.
+
 Bring a miniMIDI stack from reset to a verified, playable configuration. Make every decision observable, including why a module stayed silent and how the operator can recover. Follow [shared guidance](../AGENTS.md). Work in `/workspace/labs/stack-boot/labs/stack-boot` on `labs/stack-boot`, port **8102**.
 
 ## Start with the existing hardware

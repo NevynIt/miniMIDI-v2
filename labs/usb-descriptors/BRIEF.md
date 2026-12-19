@@ -1,5 +1,7 @@
 # USB composite device — real Pico experiment
 
+**[RP2350 target and planned 8 MiB PSRAM](../orchestration/rounds/TARGET.md)** · Keep the browser responsible for producing small [sample indexes](../orchestration/rounds/SAMPLER.md). Keep libraries on their original media. Preserve read-only USB snapshots and avoid competing filesystem owners.
+
 **Goal** — Turn Jill’s USB work into a reusable composite device on a real Pico. Show what a musician can play and record through one USB cable, and how much CPU time remains for miniMIDI. Follow the [shared guidance](../AGENTS.md) and [lab terminology](GLOSSARY.md).
 
 Prototype choices an experiment can settle. Compare candidates with the same workload, record what changed and recommend an option from the evidence. Leave product priorities and preferences to Jill.

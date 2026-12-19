@@ -1,5 +1,7 @@
 # miniMIDI lab checkouts
 
+For "start the next one", a round ID, progress or reprioritization, follow the [one-at-a-time experiment queue](labs/orchestration/rounds/README.md). Work on one claimed brief, record the handoff and stop. A status request starts nothing.
+
 On a `labs/<name>` branch, the experiment lives in `labs/<name>/`. Start with [lab guidance](labs/AGENTS.md), that folder’s `BRIEF.md` and the [lab index](labs/README.md#experiments).
 
 On every hosted lab page, link the top-left miniMIDI symbol and wordmark [back to the Labs index](labs/AGENTS.md#return-to-the-labs-index).

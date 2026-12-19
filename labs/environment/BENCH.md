@@ -1,6 +1,19 @@
 # Shared miniMIDI bench
 
+**Temporary audio assignment · 19 December 2026 only, Europe/Rome.** Jill permits the assigned operator to use both microphones and speakers today until she says she wants to sleep or withdraws permission. Follow the [live window and stop procedure](../orchestration/rounds/README.md#temporary-acoustic-window) and [load and wiring checks](../probe-hub/docs/bench-build.md#microphones-and-speakers). On closure stop both capture and output. Default to the silent handback below outside the window. No equipment status or firmware change is implied.
+
 **Handback · 19 December 2026.** The installed harness uses a Waveshare RP2040-Zero running **`bench`** and three YD-RP2040 positions. Use the [installed wiring](../probe-hub/docs/wiring.md#minimidi-bench), [interactive map](../probe-hub/docs/bench-map.html), [wire checklist](../probe-hub/docs/bench-wires.csv) and [YD pin definitions](../probe-hub/src/yd_bench.hpp). The original single-Pico commissioning log and the older `hub` and `sides` pinouts describe different setups.
+
+**Target and media update · 19 December 2026.** The [RP2350 boards and planned 8 MiB PSRAM](../orchestration/rounds/TARGET.md) are the application target. They are not connected. Jill is replacing the card on A and may have preloaded valuable libraries. Before any SD work, establish that the swap is finished, rediscover the medium, check status and inventory read-only. Do not retry the old erasure or use raw write benchmarks. Preserve all sources and [add only separate indexes](../orchestration/rounds/SAMPLER.md) for sound libraries.
+
+## Acoustic trial
+
+Jill accepts incidental risk to these unmarked speakers and wants to preserve them. Their unknown ratings alone need not block a gentle trial. Use only in the open window with the assigned operator, existing isolated speaker connections and adequate power. Confirm wiring first. The [MAX98357A specifications](https://www.analog.com/en/products/max98357a.html) describe the amplifier. They cannot establish a safe acoustic level or continuous power for these speakers.
+
+1. Prepare a local mute, a short automatic timeout and silence on failure. Start with zero samples, both mics metering and no live monitor route. Check the ambient floor and input headroom. Keep the idle speaker silent.
+2. On A and then C separately, send short, smoothly faded midrange bursts starting near digital silence. Increase gradually in small steps with silence between them. Set a conservative test ceiling before the run. Stop immediately on audible roughness, rattling, a jump in harmonics, clipping, signs of stress, unstable power, lost control or Jill's stop request. Do not insist on reaching distortion.
+3. For each step record the two mic responses locally only during the test signal. Log source, gain, frame position, RMS, peaks, clipping, harmonics and dropped samples. Review the short clips quietly. Distortion may originate at the mic, amplifier or speaker. Mark uncertain or clipped input as inconclusive. Keep a working setting below the last clean step, never a claimed maximum rating. If clean to the ceiling, report that bound.
+4. Mute, verify return to baseline, stop both capture and output and restore the silent image. Keep the run log and summaries. Keep test clips private, out of Git and off public services. Never leave a sweep running unattended.
 
 ## Installed firmware and current access
 
@@ -19,7 +32,7 @@ The three YDs now run the same [silent workbench image](../probe-hub/artifacts/p
 - **Webcam** · Path `3-2` now belongs to the host camera. Labs receives [read-only frames](WEBCAM.md#verify-a-visible-output). The useful targets are B’s OLED and RGB strip and the APC Key 25 pad grid.
 - **Physical experiments** · SWD programming and verification on all three YDs, UART and BOOTSEL recovery on B, 54,000 checked UART replies, I²C discovery, B’s display, strip and mic, six directed TDM paths at 48 kHz, both USB hubs, silent duplex on the separate audio adapter and APC pad lighting. See the [measurements, failures and limits](../probe-hub/docs/quiet-bench-results.md). The earlier UART-only checks above used the original fixture.
 - **USB discovery** · [All 30 warm starts on C](../probe-hub/docs/quiet-bench-results.md#usb-discovery-on-c) found all devices at the first check. Two used the new port recovery. Discovery stops after two restarts per attachment. Recheck C’s inventory before pad feedback.
-- **Still open** · A’s card reports locked after attempted erasure. Use a replacement for storage tests. A–B USB occasionally times out. Physical keyboard input, A’s mic and both speaker paths remain untested.
+- **Still open** · The previous card reported locked after attempted erasure. Replacement status and throughput are unverified. A–B USB occasionally times out. Physical keyboard input, A’s mic and both speaker paths remain untested.
 
 ## Board and peripheral map
 

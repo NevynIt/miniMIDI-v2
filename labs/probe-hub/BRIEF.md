@@ -1,5 +1,7 @@
 # Pico Debug Hub — Implementation task
 
+**[RP2350 target and planned 8 MiB PSRAM](../orchestration/rounds/TARGET.md)** · Keep the installed RP2040-Zero probe unchanged. The new application boards need independent identity and recovery checks once connected. Follow the [acoustic trial](../environment/BENCH.md#acoustic-trial) for R01.
+
 > **Installed harness** · Use the [bench profile and current pin table](docs/wiring.md#long-edges-only) and [shared handback](../environment/BENCH.md). The original one-target setup and candidate pinout below are historical.
 
 ## 1. Objective

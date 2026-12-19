@@ -1,0 +1,93 @@
+# Choose a branch
+
+Generated from [the briefs](PLAN.md) by `rounds.py map`. Arrows are **required** handoffs.
+The table shows direct links in both directions. Helpful results can be used in either order.
+See [how to get live choices](README.md#choosing-a-branch) before starting a round.
+
+```mermaid
+flowchart LR
+    R01["R01 · probe-hub"]
+    R02["R02 · audio-buffers"]
+    R03["R03 · sequencer"]
+    R04["R04 · sequencer"]
+    R05["R05 · dsp-vm"]
+    R06["R06 · patchbay"]
+    R07["R07 · lua-runtime"]
+    R08["R08 · usb-descriptors"]
+    R09["R09 · apc-emulator"]
+    R10["R10 · virtual-rig"]
+    R11["R11 · virtual-rig"]
+    R12["R12 · dsp-vm"]
+    R13["R13 · object-store"]
+    R14["R14 · dsp-vm"]
+    R15["R15 · audio-buffers"]
+    R16["R16 · dsp-vm"]
+    R17["R17 · dsp-vm"]
+    R18["R18 · dsp-vm"]
+    R19["R19 · usb-descriptors"]
+    R20["R20 · probe-hub"]
+    R21["R21 · virtual-rig"]
+    R22["R22 · dsp-vm"]
+    R23["R23 · stack-boot"]
+    R24["R24 · sequencer"]
+    R25["R25 · sequencer"]
+    R26["R26 · probe-hub"]
+    R27["R27 · dsp-vm"]
+    R28["R28 · stack-boot"]
+    R29["R29 · usb-descriptors"]
+    R03 --> R04
+    R04 --> R05
+    R04 --> R06
+    R04 --> R07
+    R05 --> R07
+    R06 --> R07
+    R07 --> R08
+    R10 --> R11
+    R12 --> R14
+    R13 --> R14
+    R13 --> R15
+    R13 --> R17
+    R16 --> R17
+    R09 --> R20
+    R02 --> R21
+    R10 --> R21
+    R02 --> R22
+    R02 --> R23
+    R24 --> R25
+    R05 --> R27
+    R02 --> R29
+    R08 --> R29
+    R18 --> R29
+```
+
+| Round | Requires | Helpful | Required by | Also helps |
+|---|---|---|---|---|
+| R01 Hear each speaker through both microphones | — | R26 | — | R02 R19 R27 |
+| R02 Play one phrase around three physical boards | — | R01 R26 | R21 R22 R23 R29 | R05 R06 R15 R16 R19 |
+| R03 Make the jump itself playable | — | R26 | R04 | R24 |
+| R04 Put program, route and automation cues on the score | R03 | R24 | R05 R06 R07 | R18 |
+| R05 Let one curve play several controls | R04 | R02 R26 | R07 R27 | R06 R14 R15 R22 R24 |
+| R06 Change the wiring on a beat | R04 | R02 R05 | R07 | R23 |
+| R07 Let the setup script finish | R04 R05 R06 | R12 | R08 | — |
+| R08 Give every Studio performance one lifecycle | R07 | R09 R18 | R29 | R25 |
+| R09 Embed an APC Key 25 anywhere | — | R19 | R20 | R08 R10 R11 R21 |
+| R10 Patch separate browser tabs together | — | R09 | R11 R21 | R20 |
+| R11 Extend the same ports beyond one browser | R10 | R09 R19 | — | R29 |
+| R12 Play a SoundFont and a Decent Sampler preset as instruments | — | R13 R16 | R14 | R07 R17 R25 R27 |
+| R13 Find out how many simultaneous reads the card sustains | — | R26 | R14 R15 R17 | R12 R28 |
+| R14 Play a palette larger than RAM from SD | R12 R13 | R05 R15 R28 | — | R29 |
+| R15 Turn SD into a tape machine | R13 | R02 R05 | — | R14 |
+| R16 Price the VM, native kernels and memory placement | — | R02 R26 | R17 | R12 R18 R22 R28 |
+| R17 Load a native instrument from the card | R13 R16 | R12 R18 | — | — |
+| R18 Edit a running instrument or effect | — | R04 R16 | R29 | R08 R17 R28 |
+| R19 Play the second Zero as an external synth | — | R02 R01 | — | R09 R11 R20 |
+| R20 Compare virtual and physical APC feedback | R09 | R19 R10 | — | R21 |
+| R21 Rehearse the physical stack in WASM | R02 R10 | R09 R20 R23 | — | — |
+| R22 Spread one instrument over several boards | R02 | R05 R16 R28 | — | — |
+| R23 Lose an effect and keep playing | R02 | R06 R28 | — | R21 R29 |
+| R24 Keep the last eight bars | — | R03 R05 | R25 | R04 R29 |
+| R25 Render a take away from the rig | R24 | R12 R08 | — | — |
+| R26 Inspect any signal along a route | — | — | — | R01 R02 R03 R05 R13 R16 |
+| R27 Play one instrument with another | R05 | R01 R12 | — | — |
+| R28 Show why a patch fits | — | R13 R16 R18 | — | R14 R22 R23 |
+| R29 Play one complete concert without a browser | R02 R08 R18 | R11 R14 R23 R24 | — | — |

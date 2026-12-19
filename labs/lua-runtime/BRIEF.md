@@ -1,5 +1,7 @@
 # Lua runtime and binary packing
 
+**[RP2350 target and planned 8 MiB PSRAM](../orchestration/rounds/TARGET.md)** · Configure VM or native instruments from the same setup script. Select indexed libraries by identity and preset. Playback must survive script completion.
+
 **Goal:** complete Jill's Lua control environment and structured binary-packing work so it can configure and interact with modules from PC and browser consoles. Follow [shared guidance](../AGENTS.md).
 
 ## Original work
