@@ -74,6 +74,7 @@ void Sequencer::stopTransport(bool rewind) {
   if (rewind) d.position = 0;
   d.historyCount = d.historyStart = 0;
   d.droppedBefore = -1;
+  d.skipped = 0;
   d.keyCount = d.arpStep = d.pressed = 0;
   for (auto &x : d.down)
     x = false;
@@ -95,18 +96,27 @@ void Sequencer::panic() {
 }
 Result Sequencer::seek(Tick pos) {
   if (pos < 0 || pos > beat * 1000000 || d.freeTake) return bad();
-  endTake();
-  while (d.pendingCount)
-    cancelSlot(d.pendingCount - 1);
-  d.position = pos * unit;
-  d.historyStart = d.historyCount = 0;
-  d.droppedBefore = -1;
+  // Pending musical requests are one-shots. Drop only the skipped ones. The
+  // landing itself is still open, and absolute deadlines use a different clock.
+  for (int i = d.pendingCount - 1; i >= 0; --i) {
+    const auto &p = d.pending[i];
+    if (p.request.when != When::AtFrame && p.at < pos) cancelSlot(i);
+  }
+  const Time delta = pos * unit - d.position;
+  d.skipped += delta;
+  d.position += delta;
+  auto follows = [&](int tr) { return !d.patterns[tr][d.track[tr].slot].freeFrames; };
+  // A later Stop or launch must not go looking for an old key-up in the
+  // destination pattern. A real release that we play there still works.
+  for (int i = 0; i < d.voiceCount; ++i) {
+    auto &v = d.voices[i];
+    if (delta && v.voice.port == Port::Playback && follows(v.voice.track)) v.carryRelease = false;
+  }
   for (int i = 0; i < d.used; i++)
-    d.items[i].firstLap = 0;
+    if (d.items[i].firstLap && follows(d.items[i].track)) d.items[i].firstLap = 0;
   for (int j = 0; j < tracks; j++) {
     auto &t = d.track[j];
-    if (d.patterns[j][t.slot].freeFrames) continue;
-    releaseRaw(j);
+    if (!follows(j)) continue;
     Time phase = d.position;
     if (t.mix.speed > 0) phase *= 2;
     if (t.mix.speed < 0) phase /= 2;
@@ -122,14 +132,17 @@ Result Sequencer::seek(Tick pos) {
       }
       t.slot = t.chain[t.index];
     }
-    auto len = period(d.patterns[j][t.slot]);
+    const auto &pattern = d.patterns[j][t.slot];
+    const auto len = period(pattern);
+    if (!t.count && !pattern.loop && phase >= len) t.enabled = false;
+    if (d.rec == j && (!t.enabled || t.slot != d.recordSlot)) endTake();
     t.lap = phase / len;
     t.pos = phase % len;
     t.prev = t.pos - 1;
     t.remainder = 0;
     t.dirty = true;
   }
-  if (d.keyCount) d.arpDue = d.clock + mod(-d.position, d.arp.interval * unit);
+  if (d.running && d.keyCount) d.arpDue = d.clock + mod(-d.position, d.arp.interval * unit);
   return {};
 }
 void Sequencer::markOne() {
@@ -279,6 +292,9 @@ Result Sequencer::process(Frame end, const InputEvent *data, size_t n) {
 }
 Result Sequencer::input(Input port, Midi msg, int tr) {
   if (!valid(tr) || !valid(msg)) return bad();
+  // A Song Position Pointer replaces the unserved score boundary, just like
+  // a direct seek. Do not dispatch the old downbeat on the way out.
+  if (port == Input::Clock && msg.status == 242) return seek((msg.a + msg.b * 128) * step);
   // Arm the recorder and switch slots before taking a key on the downbeat.
   // Leave the actual pattern and arp emission to cycle(), after live input.
   if (d.pendingCount) applyDue();
@@ -312,8 +328,6 @@ Result Sequencer::input(Input port, Midi msg, int tr) {
     case 252:
       stopTransport(false); // Continue resumes this location. Start rewinds.
       break;
-    case 242:
-      return seek((msg.a + msg.b * 128) * step);
     default:
       return bad();
     }

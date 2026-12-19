@@ -20,7 +20,7 @@ struct Tail {
 };
 struct Playing {
   Voice voice;
-  bool literal;
+  bool carryRelease; // a literal note still following its original phrase
 };
 struct History {
   Time position;
@@ -69,7 +69,7 @@ struct State {
   int pendingCount = 0;
   History history[historySize];
   int historyStart = 0, historyCount = 0;
-  Time droppedBefore = -1;
+  Time droppedBefore = -1, skipped = 0; // Capture uses position minus jumps
   int rec = -1, recordSlot = 0;
   bool freeTake = false;
   Frame start = 0;
