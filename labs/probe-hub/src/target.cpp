@@ -13,6 +13,9 @@
 #include <stdio.h>
 #ifdef HUB_PANEL
 #include "panel.hpp"
+#ifdef HUB_WORKBENCH
+#include "apc.hpp"
+#endif
 #endif
 
 static uint8_t read_straps() {
@@ -60,6 +63,13 @@ static void answer(yd::Command cmd, const char *identity, const char *request, c
         text = panel::run(request);
         break;
 #endif
+#ifdef HUB_WORKBENCH
+    case yd::Command::apc:
+        if (role != 'C' || !usb::running)
+            return;
+        text = usb::run(request);
+        break;
+#endif
     default: return;
     }
     const size_t size = strlen(text);
@@ -69,6 +79,10 @@ static void answer(yd::Command cmd, const char *identity, const char *request, c
 #ifdef HUB_PANEL
         if (role == 'B')
             panel::clear();
+#endif
+#ifdef HUB_WORKBENCH
+        if (usb::running && usb::current >= 0)
+            usb::run("padOff");
 #endif
         // The entire acknowledgement must leave GP0 before the UART resets.
         uart_tx_wait_blocking(uart0);
@@ -88,11 +102,12 @@ int main() {
     init.reason = vreg_and_chip_reset_hw->chip_reset;
     memcpy(init.uid, id.id, 8);
 #ifdef HUB_YD
-    // Sample once before any role-specific output. Only the optional panel
-    // build accepts visual commands, and only on B.
+    // Sample once before any role-specific output.
     const uint8_t code = read_straps();
     const auto &role = yd::roles[code];
-#ifdef HUB_PANEL
+#ifdef HUB_WORKBENCH
+    snprintf(init.build, sizeof init.build, "web-%c-%s", role.name, HUB_REV);
+#elif defined(HUB_PANEL)
     snprintf(init.build, sizeof init.build, "panel-%c-%s", role.name, HUB_REV);
 #else
     snprintf(init.build, sizeof init.build, "yd-%c-%s", role.name, HUB_REV);
@@ -101,6 +116,13 @@ int main() {
     pico_get_unique_board_id_string(uid, sizeof uid);
     snprintf(reply, sizeof reply, "YD role=%c id=%u uid=%s\n", role.name, unsigned(code), uid);
     yd::Console console;
+    char allowed = role.name;
+#ifdef HUB_WORKBENCH
+    // A changed strap must not enable an unexpected USB host or panel.
+    if ((allowed == 'C' && strcmp(uid, "5044187858B16B0C")) ||
+        (allowed == 'B' && strcmp(uid, "50447350C057631C")))
+        allowed = '-';
+#endif
 #else
     strcpy(init.build, "target-" HUB_REV);
 #endif
@@ -118,10 +140,19 @@ int main() {
     witness.magic = 0x48554231;
     uint8_t frame[32];
     unsigned n = 0;
+#ifdef HUB_WORKBENCH
+    if (allowed == 'C') {
+        tusb_rhport_init_t init_host{TUSB_ROLE_HOST, TUSB_SPEED_FULL};
+        usb::running = tusb_init(0, &init_host);
+    }
+#endif
     for (;;) {
         tick();
+#ifdef HUB_WORKBENCH
+        usb::service();
+#endif
 #ifdef HUB_PANEL
-        if (role.name == 'B')
+        if (allowed == 'B')
             panel::poll();
 #endif
         if (!uart_is_readable(uart0))
@@ -132,7 +163,7 @@ int main() {
         // The first byte clears any partial command. Keep frame payloads opaque.
         if (!n) {
             auto command = console.push(ch);
-            answer(command, reply, console.request(), role.name);
+            answer(command, reply, console.request(), allowed);
         }
 #endif
         if (!n && ch != 0xa5)

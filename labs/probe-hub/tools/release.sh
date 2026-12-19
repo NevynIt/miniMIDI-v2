@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 # measured target image. Keep the fixture version tied to its own sources.
 target_rev=${TARGET_REV:-$(git log -1 --format=%h --abbrev=12 -- CMakeLists.txt src/target.cpp tools/build.sh)}
 yd_rev=${YD_REV:-$(git log -1 --format=%h --abbrev=12 -- CMakeLists.txt src/target.cpp 'src/yd*' tools/build.sh)}
-export HUB_REV=${HUB_REV:-$(git log -1 --format=%h --abbrev=12 -- CMakeLists.txt src tools/build.sh ':!src/target.cpp' ':!src/yd*')}
+export HUB_REV=${HUB_REV:-$(git log -1 --format=%h --abbrev=12 -- CMakeLists.txt src tools/build.sh ':!src/target.cpp' ':!src/yd*' ':!src/apc.hpp' ':!src/panel*')}
 tools/agent.sh
 for profile in rescue hub sides bench diagnostic pio1 led run; do
     tools/build.sh "$profile"

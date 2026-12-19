@@ -12,6 +12,8 @@ g++ -std=c++17 -Wall -Wextra -Werror -O2 -Isrc tests/yd.cpp -o build/yd-test
 build/yd-test
 g++ -std=c++17 -Wall -Wextra -Werror -O2 -Isrc -DHUB_PANEL tests/yd.cpp -o build/panel-test
 build/panel-test
+g++ -std=c++17 -Wall -Wextra -Werror -O2 -Isrc -DHUB_PANEL -DHUB_WORKBENCH tests/yd.cpp -o build/workbench-test
+build/workbench-test
 g++ -std=c++17 -Wall -Wextra -Werror -O2 -Isrc tests/console.cpp src/core.cpp -o build/console
 PYTHONPATH=host python3 -m unittest discover -s tests -v
 for elf in artifacts/zero/*.elf; do python3 tests/check_usb.py "$elf"; done

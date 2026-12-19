@@ -1,0 +1,50 @@
+; Shared transport derived from docs/bench-budget.pio.
+; Only A drives the clock pair. One FS pulse per 8 x 32 bits.
+.program leader
+.side_set 2
+.wrap_target
+    out pins, 1   side 2
+    mov x, y      side 3
+more:
+    out pins, 1   side 0
+    jmp x-- more  side 1
+.wrap
+
+.program follower
+    wait 0 gpio 9
+    wait 1 gpio 9
+    set pindirs, 1
+.wrap_target
+    out pins, 1
+    wait 1 gpio 8
+    wait 0 gpio 8
+.wrap
+
+.program listen
+    wait 0 gpio 9
+    wait 1 gpio 9
+.wrap_target
+    wait 1 gpio 8 [2]
+    in pins, 1
+    wait 0 gpio 8
+.wrap
+
+; B's microphone only. No DIN output. Change WS on the previous LSB.
+.program capture
+.side_set 2
+.wrap_target
+left_bits:
+    nop               side 0 [1]
+    in pins, 1        side 1
+    jmp x-- left_bits side 1
+    nop               side 2 [1]
+    in pins, 1        side 3
+    set x, 30         side 3
+right_bits:
+    nop               side 2 [1]
+    in pins, 1        side 3
+    jmp x-- right_bits side 3
+    nop               side 0 [1]
+    in pins, 1        side 1
+    set x, 30         side 1
+.wrap

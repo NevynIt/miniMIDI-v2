@@ -3,7 +3,7 @@
 #include <string.h>
 
 namespace yd {
-enum class Command { none, identity, help, reboot, bootsel, panel };
+enum class Command { none, identity, help, reboot, bootsel, panel, apc };
 
 inline bool panel_request(const char *s, unsigned n) {
     if (n == 5 && (!memcmp(s, "panel", n) || !memcmp(s, "clear", n) || !memcmp(s, "frame", n)))
@@ -55,6 +55,15 @@ public:
             return Command::reboot;
         if (n == 7 && !memcmp(line, "bootsel", n))
             return Command::bootsel;
+#ifdef HUB_WORKBENCH
+        if ((n == 3 && !memcmp(line, "apc", n)) || (n == 7 && !memcmp(line, "devices", n)) ||
+            (n == 6 && !memcmp(line, "padOff", n)) ||
+            (n == 6 && !memcmp(line, "pad", 3) && (line[3] == 'R' || line[3] == 'B' || line[3] == 'G') &&
+             line[4] >= '0' && line[4] <= '3' && line[5] >= '0' && line[5] <= '9')) {
+            line[n] = 0;
+            return Command::apc;
+        }
+#endif
 #ifdef HUB_PANEL
         if (n < sizeof line && panel_request(line, n)) {
             line[n] = 0;

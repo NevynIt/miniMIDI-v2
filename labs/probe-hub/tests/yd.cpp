@@ -39,6 +39,17 @@ static void check_console() {
         assert(port.push('\n') == Command::none);
 #endif
     }
+    for (auto line : {"apc", "devices", "padR00", "padG07", "padB39", "padOff"}) {
+        assert(send(line) == Command::none);
+#ifdef HUB_WORKBENCH
+        assert(port.push('\n') == Command::apc);
+        assert(!strcmp(port.request(), line));
+#else
+        assert(port.push('\n') == Command::none);
+#endif
+    }
+    for (auto line : {"padG40\n", "padY32\n", "padOff0\n", "padR-1\n", "Xpads\n", "devices1\n"})
+        assert(send(line) == Command::none);
     for (auto line : {"tag\n", "tagboot\n", "tag12345\n", "ledB24\n", "ledX11\n", "ledG-1\n",
                       "ledG99\n", "ledR3Z\n", "ledG00!\n", "led\n", "tagA-\n"})
         assert(send(line) == Command::none);
