@@ -1,6 +1,6 @@
 # miniMIDI lab checkouts
 
-For "start the next one", a round ID, progress or reprioritization, follow the [one-at-a-time experiment queue](labs/orchestration/rounds/README.md). Work on one claimed brief, record the handoff and stop. A status request starts nothing.
+Follow the [shared experiment ledger](labs/orchestration/rounds/README.md). Only Jill starts or resumes rounds, through the coordinator or directly with a lab. Different rounds can run in parallel, each with one owner. Use `python3 /workspace/miniMIDI-v2/labs/orchestration/rounds/rounds.py` from any Labs checkout. Record the handoff and stop after the requested work. Status and reprioritization start nothing.
 
 On a `labs/<name>` branch, the experiment lives in `labs/<name>/`. Start with [lab guidance](labs/AGENTS.md), that folder’s `BRIEF.md` and the [lab index](labs/README.md#experiments).
 
