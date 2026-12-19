@@ -1,4 +1,4 @@
-"""One manually started experiment across linked Git worktrees. No job runner."""
+"""Track Jill's manually started rounds across linked Git worktrees."""
 import argparse
 import datetime
 import fcntl
@@ -153,52 +153,62 @@ def main():
     with plan_file.open() as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         events = [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
-        state, active, last = {}, None, None
+        state, active, last = {}, {}, None
         for e in events:
             if args.action == "history":
                 print(e["utc"], e["id"], e["session"], e["action"], e["claim"], e["message"])
-            if e["action"] != "note":
+            if e["action"] == "note":
+                continue
+            state[e["id"]] = e["action"]
+            if e["action"] == "start":
+                active[e["id"]] = e
+            else:
+                active.pop(e["id"], None)
                 if e["action"] == "done":
                     last = e["id"]
-                state[e["id"]] = e["action"]
-                active = e if e["action"] == "start" else None
         if args.action == "history":
             return
 
         def missing(key):
             return [d for d in plan[key].needs if state.get(d) != "done"]
 
+        def show_active():
+            for key, entry in active.items():
+                print(f'Active {key} by {entry["session"]} ({entry["claim"]})')
+
         if args.action == "choices":
+            show_active()
             if args.after:
                 if args.after not in plan or missing(args.after):
                     parser.error("Choose a known ID with completed prerequisites")
                 last = args.after
                 state[last] = "done"
                 print("Preview only, assuming completion of", last)
-            if active:
-                print("Active", active["id"], "must close before the next start.")
             choices(plan, state, last)
             return
         if args.action == "status":
             print("Ledger", log)
-            print(f'Active {active["id"]} by {active["session"]} ({active["claim"]})' if active else "Idle")
+            show_active()
+            if not active:
+                print("Idle")
             for key, task in plan.items():
                 status = state.get(key, "wait" if missing(key) else "ready")
                 if status == "start":
                     status = "active"
                 print(key, status.ljust(6), task.owner.ljust(16), task.size, task.title, *missing(key))
             return
+        current = active.get(args.id)
         if args.action == "start":
-            if active:
-                parser.error(f'Already active {active["id"]} by {active["session"]}')
+            if current:
+                parser.error(f'Already active {args.id} by {current["session"]}')
             if state.get(args.id) == "done" or missing(args.id) or not args.session.strip():
                 parser.error("Check session, completed work and prerequisites with status")
             claim = uuid.uuid4().hex[:12]
             session, message = args.session, plan[args.id].title
         else:
-            if not active or (args.id, args.claim) != (active["id"], active["claim"]):
+            if not current or args.claim != current["claim"]:
                 parser.error("No matching active claim")
-            claim, session, message = args.claim, active["session"], args.message.strip()
+            claim, session, message = args.claim, current["session"], args.message.strip()
             if not message:
                 parser.error("Include a handoff")
         event = dict(utc=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
@@ -210,6 +220,8 @@ def main():
         print(args.action, args.id, session, claim, message)
         if args.action in ("done", "hold"):
             state[args.id] = args.action
+            del active[args.id]
+            show_active()
             choices(plan, state, args.id if args.action == "done" else last)
 
 
