@@ -1,5 +1,6 @@
 #include "live.hpp"
 #include "projects.hpp"
+#include "setup.hpp"
 
 #include "command.hpp"
 
@@ -8,11 +9,10 @@ namespace {
 alignas(4) constexpr uint8_t after[] = {
 #include "AFTER.inc"
 };
-constexpr char tide[] = {
-#include "SHOW.LUA.inc"
+constexpr const char* scripts[] = {
+#include "scripts.inc"
 };
-
-static_assert(sizeof(tide) <= sizeof session.script);
+static_assert(std::size(scripts) == std::size(setup::catalog));
 unsigned selected, slot;
 
 const band::Transfer* upload;
@@ -49,6 +49,7 @@ bool changeBank() {
 }
 bool reset() {
     cfg = Setup{};
+    legacyJob = false;
     memset(session.programs, 0, sizeof session.programs);
     memset(session.script, 0, sizeof session.script);
     cfg.preset = selected;
@@ -57,8 +58,6 @@ bool reset() {
     if (!factory(cfg.bank) || !resetChord())
         return false;
     configure();
-    if (selected == 4)
-        memcpy(session.script, tide, sizeof tide);
     return true;
 }
 bool swap(bool (*fn)()) {
@@ -72,12 +71,25 @@ bool swap(bool (*fn)()) {
     restorePanel();
     return ok;
 }
-bool scene(unsigned id) {
-    selected = id;
-    if (!swap(reset))
+bool scene(const char* code) {
+    if (strlen(code) >= sizeof session.script || !setup::compile(code, recipe))
         return false;
-    begin(id, true);
-    return id != 4 || script(session.script);
+    selected = recipe.cover;
+    if (selected == 5) {
+        if (!projects::recall(reinterpret_cast<const projects::Header*>(after), sizeof after, false))
+            return false;
+    } else if (!swap(reset))
+        return false;
+    strcpy(session.script, code);
+    routeKeys(recipe.chord);
+    if (recipe.bpm) {
+        char cmd[20];
+        snprintf(cmd, sizeof cmd, "tempo %u", recipe.bpm);
+        if (!control(cmd))
+            return false;
+    }
+    begin(selected, true);
+    return true;
 }
 bool validScript(const uint8_t* bytes, unsigned n) {
     for (unsigned i = 0; i < n; i++)
@@ -93,13 +105,18 @@ bool install(band::Transfer& t) {
         return swap(apply);
     if (!validScript(t.bytes, t.size))
         return false;
+    auto* code = reinterpret_cast<const char*>(t.bytes);
+    if (strstr(code, "mm.project"))
+        return scene(code);
     arm();
     if (scripted()) {
         script(nullptr);
         band::release();
     }
-    if (!script(reinterpret_cast<const char*>(t.bytes)))
+    lead();
+    if (!script(code))
         return false;
+    legacyJob = true;
     memcpy(session.script, t.bytes, t.size);
     session.script[t.size] = 0;
     return true;
@@ -197,10 +214,8 @@ bool manage(const char* s, char* reply, unsigned limit, band::Transfer& t, bool 
     } else if (!strcmp(s, "boot load")) {
         if (stored)
             ok = boot();
-    } else if (!strcmp(s, "show 5")) {
-        ok = recall(reinterpret_cast<const Header*>(after), sizeof after);
-    } else if (mm::match(s, "show", a, 1) && a[0] < 5)
-        ok = scene(a[0]);
+    } else if (mm::match(s, "show", a, 1) && a[0] < std::size(scripts))
+        ok = scene(scripts[a[0]]);
     else if (mm::match(s, "upload", a, 2))
         ok = t.begin(a[0], a[1]);
     else if (!strncmp(s, "chunk ", 6))
@@ -213,13 +228,16 @@ bool manage(const char* s, char* reply, unsigned limit, band::Transfer& t, bool 
     } else if (!strcmp(s, "halt") || !strncmp(s, "song ", 5)) {
         if (scripted())
             script(nullptr);
+        if (!strncmp(s, "song ", 5))
+            legacyJob = false;
         return false;
-    } else if (!strcmp(s, "start") && cfg.preset >= 4 && session.script[0] && !scripted()) {
+    } else if (!strcmp(s, "start") && legacyJob && session.script[0] && !scripted()) {
         arm();
         begin(cfg.preset, false);
         ok = script(session.script);
     } else if (!strcmp(s, "unscript")) {
         script(nullptr);
+        legacyJob = false;
         session.script[0] = 0;
         band::release();
         ok = true;

@@ -7,12 +7,15 @@ import os
 import shutil
 import subprocess
 import zlib
+from setup.prepare import generate, scripts
 from pathlib import Path
+from html import escape
 
 root = Path("studio")
 parts = root / "parts"
 out = Path("build/studio")
 out.mkdir(exist_ok=True)
+generate(out)
 for name in [
     "BAND.TXT",
     "BAND.TXT.inc",
@@ -72,6 +75,8 @@ page = page.replace(
 )
 page = page.replace("AFTERGLOW_DRAFTS", json.dumps(project["editors"]).replace("<", "\\u003c"))
 page = page.replace("<!--EDITORS-->", "\n".join(views))
+page = page.replace("COVER_SCRIPTS", json.dumps(scripts).replace("<", "\\u003c"))
+page = page.replace("TIDE_SETUP", escape(scripts[4]))
 (out / "START.HTM").write_text(page.replace("PAGE_DEFAULT", "home"))
 for tab, name in list(tabs.items())[1:]:
     url = "START.HTM#" + tab

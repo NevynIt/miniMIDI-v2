@@ -8,12 +8,13 @@ function script(source) {
   if (!/^[\t\n\r -~]{1,1536}$/.test(source)) throw Error("Use 1–1536 ASCII bytes");
   return upload(5, new TextEncoder().encode(source), source);
 }
+const setups = COVER_SCRIPTS;
 const sets = [
-  ["First Light", "Band + two sends", "#c9fa79", "BAND"],
+  ["First Light", "Sweep + two sends", "#c9fa79", "BAND"],
   ["Glass Tide", "Six-voice chords", "#a9d8fa", "DSP"],
   ["Night Train", "16-bar journey", "#ffc19c", "SEQ"],
   ["Night Ferry", "Routes in motion", "#c8c0fb", "PATCH"],
-  ["Tide", "Lua conducts", "#9ee2ce", "LUA"],
+  ["Tide", "Lua writes the tune", "#9ee2ce", "LUA"],
   ["Afterglow", "All four engines", "#ffadc4", "STUDIO"],
 ];
 const art = (index) => {
@@ -123,7 +124,7 @@ const launchSet = async (i) => {
 };
 sets.forEach((v, i) => ($("set" + i).onclick = guard(() => launchSet(i))));
 $("runSet").onclick = () => act(current?.show[4] ? "halt" : "start");
-$("takeLead").onclick = () => act(current?.show[0] >= 4 ? "unscript" : "lead");
+$("takeLead").onclick = () => act(current?.script ? "unscript" : current?.show[1] ? "lead" : "follow");
 $("steps").innerHTML = "<i></i>".repeat(16);
 const names = ["USB L", "USB R", "Synth A", "Synth B", "Kit", "FX X", "FX Y", "Master"];
 const vu = (i) => '<span class="vu"><i id="vu' + i + '"></i></span>';
@@ -600,10 +601,21 @@ subscribers.status.push((s) => {
   const [set, auto, section, step, playing] = s.show;
   sets.forEach((v, i) => press($("set" + i), set === i && playing));
   $("runSet").textContent = playing ? "■ Halt" : "▶ Start";
-  $("takeLead").disabled = !auto;
-  $("takeLead").textContent = set >= 4 ? "Stop script" : "Take over";
-  $("songState").textContent =
-    sets[set][0] + " · " + (playing ? "Bar " + (1 + (step >> 4)) + (auto ? " · Auto" : "") : "Stopped");
+  const [following, count] = s.automation || [];
+  $("takeLead").disabled = !auto && !s.automation;
+  $("takeLead").textContent = s.script ? "Stop script" : auto ? "Take over" : "Follow cues";
+  $("takeLead").title = auto ? "Keep the notes, pause automation" : "Resume at the next cue";
+  const action = following && count && [
+    "Feedback " + Math.round(100 * s.echoFeedback / 128) + "%",
+    s.seq[10] > 63 ? "Minor" : "Major",
+    "Scene " + "ABC"[s.seq[7]],
+    ["Departure", "Crossing", "Fog bank", "Round trip"][section],
+    "Colour " + (s.knobs[0] & 127),
+    "Filter " + s.fxKnobs[0],
+  ][set];
+  $("songState").textContent = sets[set][0] + " · " +
+    (playing ? "Bar " + (1 + (step >> 4)) + (action ? " · " + action : "") : "Stopped");
+  $("songState").title = following ? count + " cues played on the sequencer clock" : "Manual control";
   Array.from($("steps").children).forEach((b, i) => b.classList.toggle("on", playing && i === step % 16));
   for (const b of document.querySelectorAll("[data-scene]")) b.disabled = set === 1 || set === 3;
   $("rackState").textContent = s.rack[0] ? "Glass · six voices" : "Dual synth + kit";

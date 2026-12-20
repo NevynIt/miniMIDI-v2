@@ -148,7 +148,7 @@ inline bool persist() {
 inline bool snapshot(bool clear) {
     uint32_t show[5];
     showStatus(show);
-    flags = (show[4] ? Play : 0) | (show[1] ? Tour : 0) | (scripted() ? Script : 0);
+    flags = (show[4] ? Play : 0) | (arranged ? Tour : 0) | (scripted() ? Script : 0);
     band::stop();
     duet::close();
     duet::UsbWindow pump;
@@ -192,7 +192,7 @@ inline bool rebuild() {
     std::copy_n(knobs, 3, cfg.fxKnobs);
     return true;
 }
-inline bool recall(const Header* h, unsigned length) {
+inline bool recall(const Header* h, unsigned length, bool launch = true) {
     {
         duet::UsbWindow pump;
         if (!valid(h, length) || h->flags == Empty)
@@ -227,8 +227,13 @@ inline bool recall(const Header* h, unsigned length) {
     if (!pauseEngine(false) || !ok)
         return false;
     restorePanel();
+    legacyJob = resume & Script;
+    if (!launch)
+        return true;
+    // Older Tide/Afterglow exports could set both flags for a single job.
+    attachScore((resume & Tour) && !legacyJob);
     if (resume & Play)
-        begin(cfg.preset, resume & Tour);
+        begin(cfg.preset, arranged);
     return !(resume & Script) || script(session.script);
 }
 } // namespace studio::projects

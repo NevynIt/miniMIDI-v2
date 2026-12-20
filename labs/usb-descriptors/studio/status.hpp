@@ -25,6 +25,9 @@ inline void describe(auto& fields, auto& field, bool ready, bool active) {
     fields("peaks", peaks, true);
     field("boot", {studio::bootState()});
     field("script", {studio::scripted()});
+    field("echoFeedback", {echoFeedback()});
+    field("automation",
+          {unsigned(arranged), actionCount, lastLane, lastValue, lastFrame, setupCount, setupPeak});
     if (ready)
         band::status(seq, routes);
     fields("seq", seq, true);

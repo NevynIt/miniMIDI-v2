@@ -20,7 +20,7 @@ struct Tail {
 };
 struct Playing {
   Voice voice;
-  bool literal;
+  bool carryRelease; // a literal note still following its original phrase
 };
 struct History {
   Time position;
@@ -44,6 +44,9 @@ struct Track {
 struct State {
   Frame now = 0;
   Time clock = 0, position = 0;
+  const CueTrack *cues = nullptr;
+  Time cueFrom = 0; // first unserved musical unit (1/1000 tick)
+  Tick nextCue = -1;
   uint32_t seed = 1, run = 0;
   Id serial = 0;
   bool running = false, paused = false;
@@ -69,7 +72,7 @@ struct State {
   int pendingCount = 0;
   History history[historySize];
   int historyStart = 0, historyCount = 0;
-  Time droppedBefore = -1;
+  Time droppedBefore = -1, skipped = 0; // Capture uses position minus jumps
   int rec = -1, recordSlot = 0;
   bool freeTake = false;
   Frame start = 0;

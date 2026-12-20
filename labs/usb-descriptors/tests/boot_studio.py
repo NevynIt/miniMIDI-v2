@@ -24,7 +24,7 @@ with Studio() as c:
     c.ask("strip 4 76 81 0")
     c.ask("master 66")
     saved = c.ask("status")
-    assert saved["show"][4] and saved["script"] and all(saved["images"])
+    assert saved["show"][4] and not saved["script"] and saved["automation"][0] and all(saved["images"])
     c.ask("boot save")
     assert c.ask("status")["boot"] == 1
 reboot()
@@ -36,7 +36,7 @@ with Studio() as c:
         print("boot", a["show"], b["show"], b["images"], b["script"], b["peaks"], b["duet"])
         for k in ["strips", "routes", "master", "images", "audio", "rack"]:
             assert saved[k] == b[k], k
-        assert b["boot"] and b["script"] and b["show"][0] == 5 and b["seq"][3] > a["seq"][3]
+        assert b["boot"] and not b["script"] and b["automation"][0] and b["show"][0] == 5 and b["seq"][3] > a["seq"][3]
         assert b["peaks"][7] and b["peaks"][8] and not b["engine"][3]
     finally:
         c.ask("quiet")

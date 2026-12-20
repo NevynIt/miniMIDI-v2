@@ -25,8 +25,11 @@ constexpr uint8_t presets[][4] = {{66, 74, 85, 5},  {12, 32, 1, 1},   {115, 113,
                                   {11, 116, 14, 2}, {121, 97, 46, 36}};
 constexpr int controls[] = {74, 71, 73, 72};
 studio::Desk mixer;
-uint32_t version, words[sizeof(mixer) / 4], params;
-static_assert(sizeof(mixer) == sizeof(words));
+// Publish the X delay feedback in the same revision as the desk and pan.
+// CC12 uses the existing project's controller storage. Default 80/128 = 5/8.
+constexpr unsigned deskWords = sizeof(mixer) / 4;
+uint32_t version, words[deskWords + 1], params, feedback = 80;
+static_assert(sizeof(mixer) == deskWords * 4);
 __attribute__((section(".time_critical.studio_effect"))) void processBus(unsigned index, int16_t* data) {
     auto mode = mixer.buses[index * 2], amount = mixer.buses[index * 2 + 1];
     auto& space = index ? spaceY : dsp::space;
@@ -65,7 +68,7 @@ __attribute__((section(".time_critical.studio_effect"))) void processBus(unsigne
             pole += ((sample - pole) * 4096) >> 15;
             sample = pole;
         } else if (mode != 4)
-            sample = space.process(sample);
+            sample = space.process(sample, index ? 80 : feedback);
         data[i] = dsp::saturate((sample * int(amount)) >> 7);
     }
 }
@@ -78,6 +81,7 @@ void publish() {
     put(version, n + 1);
     for (unsigned i = 0; i < std::size(local); i++)
         put(words[i], local[i]);
+    put(words[deskWords], echoFeedback());
     put(version, n + 2);
 }
 void syncParams() {
@@ -205,6 +209,7 @@ __attribute__((section(".time_critical.studio_audio"))) bool process(Input in, O
             next[i] = studio::get(words[i]);
         if (studio::get(version) == n) {
             memcpy(&mixer, next, sizeof mixer);
+            feedback = next[deskWords];
             revision = n;
         }
     }

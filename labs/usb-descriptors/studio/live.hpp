@@ -36,6 +36,27 @@ inline uint32_t get(const uint32_t& v) {
 inline void put(uint32_t& v, uint32_t n) {
     __atomic_store_n(&v, n, __ATOMIC_RELEASE);
 }
+struct Recipe {
+    unsigned cover = 0, bpm = 0;
+    bool chord = false;
+    uint8_t roots[8] = {50, 46, 53, 48, 50, 46, 45, 50};
+};
+inline Recipe recipe;
+inline unsigned setupCount, setupPeak;
+inline bool arranged, legacyJob;
+// Both cores and WASM use a six-event block budget. Program changes expand to
+// four controls. A second attack also closes the batch.
+inline bool fullBatch(const engine::Midi& m, unsigned count, unsigned& attacks) {
+    if (m.port <= 2 && ((m.cin == 9 && m.data2) || m.cin == 12))
+        ++attacks;
+    return m.cin == 12 || attacks == 2 || count == 6;
+}
+inline unsigned echoFeedback() {
+    return cfg.cc[0][12] ? cfg.cc[0][12] - 1 : 80;
+}
+inline unsigned actionCount, lastLane, lastValue, lastFrame;
+void attachScore(bool);
+void routeKeys(bool);
 void arm();
 void publish();
 void wire(unsigned, unsigned);

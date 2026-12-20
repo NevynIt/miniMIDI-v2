@@ -163,7 +163,7 @@ const page=document.querySelector('#patchbay .pb');
 const get=name=>page.querySelector('[data-pb="'+name+'"]');
 const pressed=(el,on)=>el.setAttribute('aria-pressed',String(!!on));
 const shows=['First Light','Glass Tide','Night Train','Night Ferry','Tide','Afterglow'];
-const sections=[['Departure','A calls from the left'],['Crossing','B takes the lead'],['Fog bank','Hear A through echo'],['Round trip','X echoes into Y']];
+const sections=[['Departure','A calls from the left'],['Crossing','B leads through a filter'],['Fog bank','Hear A through echo'],['Round trip','X reverb into Y']];
 const rows=['Playback L','Playback R','Synth A','Synth B','Kit','Return X','Return Y'];
 const midi=['Keys A','Keys B',...Array.from({length:8},(_,i)=>'Track '+(i+1)),'MIDI FX'];
 const parts=['1 · Call','2 · Reply','3 · Bass','4 · Drums'];
