@@ -91,6 +91,37 @@ async function check(browser, width) {
       case "undertow.html":
         await undertow(page);
         break;
+      case "starter.html": {
+        await page.waitForSelector("#lab:not([inert])");
+        assert.match(await page.textContent("#digest"), /b71a740e/);
+        assert.equal(await page.evaluate(() => players.length),0);
+        await page.click("#zoom");
+        assert.equal(await page.textContent("#zoom"), "Full scale");
+        await page.click('#scores [value="3"]');
+        assert.equal(await page.textContent("#clips"), "0 clipped");
+        assert.equal(await page.textContent("#voices"), "8 voices");
+        const [file] = await Promise.all([page.waitForEvent("download"),page.click("#save")]);
+        const pcm = fs.readFileSync(await file.path());
+        assert.equal(pcm.readUInt32LE(24),48000);
+        assert.equal(crypto.createHash("sha256").update(pcm.subarray(44)).digest("hex"),
+                     "23bc6e74a5c516da3826d7c1b1e505a86832d7bcf2cd3025839d13e9b8437492");
+        await page.selectOption("#instrument","4");
+        assert.equal(await page.textContent("#clips"),"1,256 clipped");
+        await page.selectOption("#instrument","0");
+        assert.equal(await page.textContent("#voices"),"2 voices");
+        await page.keyboard.press("a");
+        await page.waitForFunction(()=>players.length===1 && players[0].currentTime>0 && !document.querySelector("#cursor").hidden);
+        assert.match(await page.textContent("#story"),/^C4/);
+        await page.selectOption("#instrument","7");
+        await page.click('#scores [value="1"]');
+        await page.click("#play");
+        await page.waitForFunction(()=>players[1]?.currentTime>.08);
+        await page.click("#play");
+        assert.ok(await page.evaluate(()=>players.every(p=>p.muted && p.paused)));
+        await page.selectOption("#board","pico");
+        assert.match(await page.textContent("#saving"),/528 bytes/);
+        break;
+      }
       case "pool.html":
         await page.waitForSelector("main:not([inert])");
         await page.click("#load");

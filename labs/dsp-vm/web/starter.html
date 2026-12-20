@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Soft Keys · DSP Lab · miniMIDI</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="starter.css">
+  <script type="application/json" id="results">R64_DATA</script>
+  <script type="module" src="starter.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a href="/minimidi" aria-label="miniMIDI Labs">
+        <svg viewBox="0 0 42 32" width="38" fill="none" stroke="currentColor"
+          stroke-width="3.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 14v4m7-11v18m7-22v26m7-16v22m7-15v8" />
+        </svg>miniMIDI
+      </a>
+      <span>DSP Lab</span>
+    </div>
+    <div class="spacer"></div>
+    <a class="action" href="demos.html">Demos</a>
+    <a class="action" href="studio.html?patch=duo">Duo in Studio</a>
+  </header>
+  <main>
+    <div class="intro">
+      <small>R64 &nbsp; / &nbsp; Built-in instrument</small>
+      <h1>Soft <i>Keys</i></h1>
+      <p>One sine wave, eight voices. Play a chord with no SD card.</p>
+    </div>
+    <p id="status" role="status">Loading the C++ instruments…</p>
+    <div id="lab" inert>
+      <section class="deck">
+        <div class="top">
+          <label>Sound
+            <select id="instrument">
+              <option value="8">Soft Keys · shared FM sine</option>
+              <option value="0">Duo · original two voices</option>
+              <option value="7">Compact · new 256-point sine</option>
+              <option value="6">Native · Duo’s sine</option>
+              <option value="4">Duo ×8 · original gain</option>
+              <option value="5">Duo ×8 · gentle gain</option>
+              <option value="2">Compact · match Duo</option>
+              <option value="3">Shared · match Duo</option>
+            </select>
+          </label>
+          <label class="level">Velocity <input id="velocity" type="range" min="1" max="127" value="127">
+            <output id="vel" for="velocity">127</output>
+          </label>
+        </div>
+        <div class="row" id="scores" role="group" aria-label="Choose a test phrase">
+          <button value="0" aria-pressed="true">Soft to loud</button>
+          <button value="1">Two players</button>
+          <button value="2">Big chord</button>
+          <button value="3">8 × A4</button>
+          <button value="4">Steal</button>
+          <button value="5">Short tap</button>
+        </div>
+        <div class="tray">
+          <canvas id="wave" aria-label="Rendered mono waveform with final key or pedal release marked"></canvas>
+          <button id="zoom" aria-pressed="true" aria-label="Fit waveform vertically"></button>
+          <div class="axis"><span>0 s</span><span id="release">Release</span><span id="duration"></span></div>
+          <div id="cursor" hidden></div>
+        </div>
+        <div class="row" id="transport">
+          <button class="primary" id="play">▶ Listen</button>
+          <a class="action" id="save" download>↓ WAV</a>
+          <div class="spacer"></div>
+          <span id="voices"></span><span id="peak" title="Peak before clipping"></span><b id="clips"></b>
+        </div>
+        <p id="story"></p>
+        <div id="keyboard" role="group" aria-label="Play a single test note"></div>
+        <div class="fine"><span>Tap a key or type A–K</span><span>48 kHz · PCM16</span></div>
+      </section>
+      <section class="data">
+        <div class="row">
+          <h2>What fits on a Pico?</h2>
+          <div class="spacer"></div>
+          <select id="board" aria-label="Target build">
+            <option value="pico2">RP2350</option>
+            <option value="pico">RP2040</option>
+          </select>
+        </div>
+        <p id="saving"></p>
+        <div class="table">
+          <table>
+            <thead><tr><th>Studio build</th><th>Flash · B</th><th>Static SRAM · B</th><th>Per voice · B</th></tr></thead>
+            <tbody id="sizes"></tbody>
+          </table>
+        </div>
+        <p>Soft Keys uses 268 bytes of shared state plus 32 per voice, all included in static SRAM.
+          Duo allocates voices on the heap, with an estimated 8,979 additional shared bytes.</p>
+        <details>
+          <summary>How the comparison works</summary>
+          <p>All sounds use the same velocity response and a 20 ms attack. The envelope falls to 60% over 60 ms.
+            The 200 ms release takes 9,601 frames after fixed-point rounding. Use the two “match Duo” options to
+            compare oscillators at Duo’s original gain and voice count.</p>
+          <p>Each row comes from a full Studio firmware link. The native variants use the original 1,024-point
+            table, an extra 512-byte table, or the 256 samples and slopes already used by FM.
+            Duo ×8 is a stress test. The original Duo patch has two voices.</p>
+          <p id="time"></p>
+          <p>The trace and WAV come directly from C++ in WebAssembly. Listen uses a lower monitor volume.
+            No device timing or speaker level was measured here.</p>
+          <p class="fine" id="digest"></p>
+        </details>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

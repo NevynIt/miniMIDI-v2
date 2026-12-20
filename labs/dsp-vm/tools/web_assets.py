@@ -36,6 +36,7 @@ files["player.wasm"] = Path("build-sampler/player.wasm")
 files["r17.js"] = Path("build-r17-web/full/labs/usb-descriptors/build/studio-sim/pico.js")
 files["r18.js"] = Path("build-r18/r18.js")
 files["r35.js"] = Path("build-r35/r35.js")
+files["r64.js"] = Path("build-r64/r64.mjs")
 for module in ("indexer.js", "samples.js"):
     files[module] = Path("../mmedia/src") / module
 
@@ -80,6 +81,17 @@ for filename, page in pages.items():
         '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         '<link rel="stylesheet" href="plots.css">',
     )
+    if filename == "starter.html":
+        results = Path("r64/results")
+        with (results / "arm.csv").open() as f:
+            arm = list(csv.DictReader(f))
+        with (results / "host.csv").open() as f:
+            host = {
+                row["path"]: int(row["medianNs"])
+                for row in csv.DictReader(f)
+                if row["score"] == "chord" and row["block"] == "32"
+            }
+        html = html.replace("R64_DATA", json.dumps(dict(arm=arm, host=host)))
     if filename == "pool.html":
         timings = {}
         with Path("r36/results/stages.csv").open() as f:
