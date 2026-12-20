@@ -234,6 +234,26 @@ async function check(browser, width) {
         assert.ok(await page.evaluate(()=>players.every(p=>p.muted && p.paused)));
         await page.selectOption("#board","pico");
         assert.match(await page.textContent("#saving"),/528 bytes/);
+        await page.click('a[href="#yd"]');
+        assert.match(await page.textContent("#budget"),/666.67 µs/);
+        assert.equal(await page.locator("#metersYD button").count(),4);
+        assert.match(await page.textContent('[data-path="shared"]'),/407.84 µs0 \/ 2,700 late/);
+        assert.match(await page.textContent('[data-path="quiet8"]'),/14,337.02 µs750 \/ 900 late/);
+        const counts = () => page.locator('#pressureYD strong').allTextContents();
+        assert.deepEqual(await counts(),["Soft Keys · 13 on time","Compact · 12 on time"]);
+        await page.click('#widths button[value="64"]');
+        assert.match(await page.textContent("#edgeYD"),/2.09 µs/);
+        assert.deepEqual(await counts(),["Soft Keys · 14 on time","Compact · 13 on time"]);
+        await page.selectOption("#phraseYD","unison");
+        await page.click('[data-path="compact"]');
+        assert.match(await page.textContent("#digest"),/c7f2f80d/);
+        assert.equal(await page.inputValue("#instrument"),"7");
+        await page.selectOption("#gainYD","2");
+        await page.selectOption("#phraseYD","chord");
+        await page.click('[data-path="next2"]');
+        assert.match(await page.textContent("#digest"),/04bb7647/);
+        assert.equal(await page.textContent("#status"),"");
+        assert.equal(await page.evaluate(()=>players.length),2);
         break;
       }
       case "pool.html":

@@ -103,6 +103,68 @@ function draw() {
   el('story').textContent = scene===6 ? names[note-60]+' · held for 300 ms, then released.' : label[scene]
   buttons.forEach(b => b.setAttribute('aria-pressed',+b.value===scene))
   graph()
+  return hash
+}
+// R82 publishes board cycles. The browser only replays the matching R64 score.
+function boardTrials() {
+  const paths = ['duo','next2','compact2','shared2','raw8','quiet8','next','compact','shared']
+  const scores = ['touch','pedal','chord','unison','steal','short','note']
+  const names = ['Soft Keys','Compact','Native · Duo sine','Duo VM']
+  const widths = [...el('widths').children]
+  const us = cycles => number(+(cycles/125).toFixed(2))+' µs'
+  let width = 32
+  function choose(row) {
+    scene = scores.indexOf(row.scene)
+    note = 69
+    el('instrument').value = paths.indexOf(row.path)
+    el('velocity').value = 127
+    if (draw() !== row.hash) el('status').textContent = 'This render differs from the board’s PCM checksum.'
+    el('play').focus({preventScroll:true})
+    document.querySelector('.deck').scrollIntoView({block:'center'})
+  }
+  function compare() {
+    widths.forEach(b => b.setAttribute('aria-pressed',+b.value===width))
+    const budget = width * 125000 / 48
+    const phrase = el('phraseYD').value
+    const eight = +el('gainYD').value === 8
+    const ids = eight ? [8,7,6,5] : [3,2,1,0]
+    const results = data.yd.filter(r=>r.width===width)
+    const rows = ids.map(i=>results.find(r=>r.path===paths[i] && r.scene===phrase))
+    el('budget').textContent = us(budget)+' per block'
+    el('metersYD').replaceChildren(...rows.map((r,i)=>{
+      const b = document.createElement('button')
+      b.dataset.path = r.path
+      b.classList.toggle('late',!!r.misses)
+      b.style.setProperty('--cost',Math.min(100,100*r.worst/budget)+'%')
+      b.innerHTML = '<strong>'+names[i]+'</strong><span class="meter"></span>'+
+        '<b>'+us(r.worst)+'</b><span>'+number(r.misses)+' / '+number(r.blocks)+' late</span>'
+      b.onclick = () => choose(r)
+      return b
+    }))
+    const vm = rows[3]
+    el('memoryYD').textContent = 'Soft Keys used '+number(268+32*Number(el('gainYD').value))+
+      ' bytes of state and no heap. Duo used '+number(vm.live)+' heap bytes, peaking at '+
+      number(vm.loadPeak)+' while loading. Stack high water for this phrase was '+
+      number(rows[0].stackRender)+' bytes for Soft Keys and '+number(vm.stackRender)+' for Duo, including the test harness.'
+    const edges = ['shared16','compact16'].map((path,i)=>{
+      const trials = results.filter(r=>r.path===path)
+      const firstLate = trials.find(r=>r.misses)
+      const last = trials.find(r=>r.notes===firstLate.notes-1)
+      const grid = document.createElement('div')
+      grid.innerHTML = '<strong>'+names[i]+' · '+last.notes+' on time</strong>'+
+        trials.map(r=>'<span class="'+(r.misses?'late':'')+'" title="'+us(r.worst)+' · '+
+          number(r.misses)+' late">'+r.notes+'</span>').join('')
+      return {grid,last}
+    })
+    el('pressureYD').replaceChildren(...edges.map(e=>e.grid))
+    const limit = edges[0].last
+    const single = results.find(r=>r.path==='vm16' && r.notes===1)
+    el('edgeYD').textContent = 'At '+limit.notes+' attacks Soft Keys had just '+us(budget-limit.worst)+
+      ' to spare. We’d start with eight and leave room for the rest of the firmware. Even one note in this Duo VM patch took '+us(single.worst)+' at its peak.'
+  }
+  for (const b of widths) b.onclick = () => { width = +b.value; compare() }
+  el('phraseYD').onchange = el('gainYD').onchange = compare
+  compare()
 }
 function costs() {
   const rows = data.arm.filter(d=>d.board===el('board').value)
@@ -161,6 +223,8 @@ async function setup() {
   window.addEventListener('pagehide',stop)
   draw()
   costs()
+  boardTrials()
   el('lab').inert = false
+  if (location.hash === '#yd') el('yd').scrollIntoView()
 }
 setup().catch(e=>{ el('status').textContent='The instruments could not load. '+e.message })

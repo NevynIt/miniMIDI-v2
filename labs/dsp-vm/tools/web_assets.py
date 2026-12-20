@@ -39,6 +39,8 @@ files["r35.js"] = Path("build-r35/r35.js")
 files["r64.js"] = Path("build-r64/r64.mjs")
 files["r70.js"] = Path("build-r70/r70.mjs")
 files["r76.wasm"] = Path("build-r76/r76.wasm")
+for dataset in ("summary.csv", "links.csv"):
+    files["r82-" + dataset] = Path("r82/results") / dataset
 for dataset in ("render.csv", "arm.csv", "host.csv", "events.json"):
     files["r76-" + dataset] = Path("r76/results") / dataset
 files["r70-assumptions.md"] = Path("r70/BUDGETS.md")
@@ -109,7 +111,12 @@ for filename, page in pages.items():
                 for row in csv.DictReader(f)
                 if row["score"] == "chord" and row["block"] == "32"
             }
-        html = html.replace("R64_DATA", json.dumps(dict(arm=arm, host=host)))
+        with files["r82-summary.csv"].open() as f:
+            yd = [
+                {k: v if k in ("path", "scene", "hash") else int(v) for k, v in row.items()}
+                for row in csv.DictReader(f) if int(row["notes"]) <= 16
+            ]
+        html = html.replace("R64_DATA", json.dumps(dict(arm=arm, host=host, yd=yd), separators=(",", ":")))
     if filename == "pool.html":
         timings = {}
         with Path("r36/results/stages.csv").open() as f:
@@ -143,7 +150,7 @@ for filename, page in pages.items():
             'href="data:text/plain;base64,' + b64encode(rack).decode() + '"',
         )
     for name in files:
-        if name.endswith((".js", ".css")) or name.startswith(("r70-", "r76-")):
+        if name.endswith((".js", ".css")) or name.startswith(("r70-", "r76-", "r82-")):
             html = html.replace(f'"{name}"', f'"{version}/{name}"')
     temp = dist / (filename + ".tmp")
     temp.write_text(html)

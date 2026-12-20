@@ -10,6 +10,8 @@ In Undertow, press **Listen**, then **Show five edits** and **Listen** again. Th
 
 **[Play Soft Keys](https://ai.dweomyr.it/minimidi/dsp-vm/starter.html)** · Try **Two players → Listen**, then compare **8 × A4** on the shared sine and Duo ×8. [R64 costs and digital reference](r64/README.md) · [R55 replay](r64/HANDOFF.md).
 
+**[Try the YD comparison](https://ai.dweomyr.it/minimidi/dsp-vm/starter.html#yd)** · Switch between 32 and 64 frames, then tap a timing bar to load its phrase. Eight Soft Keys voices peaked at 408 µs out of 667 µs on RP2040. [R82 measurements and R55 handoff](r82/README.md).
+
 **[Make room for the VM](https://ai.dweomyr.it/minimidi/dsp-vm/pool.html)** · Try **Load VM → Compact → Load VM**. [R35 Arm replay and Studio budget](r35/README.md) · [R36 physical timings](r36/README.md) · [Compare on the chart](https://ai.dweomyr.it/minimidi/dsp-vm/pool.html#timing).
 
 **[Glass to Wire](https://ai.dweomyr.it/minimidi/dsp-vm/native.html)** · Press **Listen → Load B → Swap to Wire**. Move **Wire bite**, then switch back. [R17 measurements and recovery](r17/README.md)
