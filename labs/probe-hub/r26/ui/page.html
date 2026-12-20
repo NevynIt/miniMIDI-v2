@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; media-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Signal inspector · Probe Hub · miniMIDI Labs</title>
+  <link rel="icon" href="data:,">
+  <style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="/minimidi" aria-label="miniMIDI Labs index">
+      <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path d="M3 19V12M9 5V27M15 10V22M21 2V30M27 8V24" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>miniMIDI <small>LABS</small>
+    </a>
+    <span class="product">Probe Hub</span>
+    <span class="safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15V9h4l6-5v16l-6-5zM17 9l5 6m-5 0 5-6"/></svg>Offline · Silent</span>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div><h1>Signal inspector</h1>
+      <p>Switchback <span>·</span> Synthetic route <span>·</span> 48 kHz <span>·</span> PCM16</p>
+    </div>
+    <div id="scenes" role="group" aria-label="Capture presets">
+      <button data-scene="attack">First note</button><button data-scene="echo">Echo</button>
+      <button data-scene="tie">Retrigger</button><button data-scene="chord">Chord</button>
+      <button data-scene="burst">CC burst</button><button data-scene="silence">Silence</button>
+    </div>
+  </div>
+  <p id="error" role="alert" hidden></p>
+  <noscript>Enable JavaScript to run the local WebAssembly inspector.</noscript>
+  <div class="settings panel">
+    <label>Audio link<select id="link">
+      <option value="0">B → C · Transport</option>
+      <option value="1">C → A · Echo</option>
+      <option value="2">A · Main mix</option>
+      <option value="3">A · Drive stage</option>
+    </select></label>
+    <label>Shared control<select id="lane"><option value="0">Colour</option><option value="1">Pan</option></select></label>
+    <label>Event port<select id="port">
+      <option value="0">All ports</option><option value="1">A · MIDI score</option>
+      <option value="4">A · MIDI controls</option>
+      <option value="2">B · Synth tags</option><option value="3">C · Return tags</option>
+      <option value="5">C · Repeats</option>
+    </select></label>
+    <label>Window<select id="size"></select></label>
+    <div class="drive"><label for="gain">Drive <output id="gainText" for="gain"></output></label>
+      <input type="range" min="1" max="8" step="1" id="gain">
+    </div>
+    <button id="reset" title="Restore this preset" aria-label="Restore this preset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></svg>Reset</button>
+  </div>
+  <div class="compare">
+    <section class="scope" aria-label="Capture window">
+      <div class="tools">
+        <div class="key"><b class="dry" id="before"></b><b class="wet" id="after"></b></div>
+        <div class="modes" role="group" aria-label="Waveform visibility">
+          <button data-view="both" aria-pressed="true">Both</button>
+          <button data-view="dry">Dry</button>
+          <button data-view="wet">Wet</button>
+          <button data-view="diff" aria-label="Wet minus dry">Δ</button>
+        </div>
+      </div>
+      <div id="screen" role="slider" tabindex="0" aria-label="Sample cursor, left or right to step, shift for 32 frames">
+        <canvas id="wave" aria-hidden="true"></canvas>
+      </div>
+      <div id="readout">
+        <span>Frame <strong id="pos"></strong></span><span class="dryText" id="dryValue"></span>
+        <span class="wetText" id="wetValue"></span><span id="deltaValue"></span>
+        <span class="ctrlText" id="controlValue"></span>
+      </div>
+      <div class="timebar">
+        <label>Start <input id="start" type="number" step="1" min="0" aria-label="Start frame"></label>
+        <button id="prev" aria-label="Move back half a window" title="Move back half a window">‹</button>
+        <input type="range" min="0" step="1" id="position" aria-label="Move through five seconds">
+        <button id="next" aria-label="Move forward half a window" title="Move forward half a window">›</button>
+        <span id="span"></span>
+      </div>
+    </section>
+    <section class="panel analysis" aria-label="Window statistics">
+      <div class="row"><h2>Levels</h2><button id="clip" title="Jump to the first clipped sample"></button></div>
+      <table id="meter">
+        <thead><tr><th>Signal</th><th>RMS</th><th>Peak</th><th>Rails</th></tr></thead>
+        <tbody>
+          <tr><th class="dry">Dry</th><td id="rmsD"></td><td id="peakD"></td><td id="railD"></td></tr>
+          <tr><th class="wet">Wet</th><td id="rmsW"></td><td id="peakW"></td><td id="railW"></td></tr>
+        </tbody>
+      </table>
+      <div class="row subtle"><span>Levels in dBFS</span><span id="difference"></span></div>
+      <div class="row spectrum"><h2>Spectrum</h2><span id="resolution"></span></div>
+      <canvas id="fft" role="img" aria-label="Dry and wet magnitude spectra in dBFS"></canvas>
+      <div id="frequency" class="row"><small id="freqTitle">Peak bin</small><span class="dry" id="freqD"></span><span class="wet" id="freqW"></span></div>
+    </section>
+  </div>
+  <div class="guide"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg>
+    <p id="description"></p><a id="timingLink" href="#cost">Capture cost ↓</a></div>
+  <section class="panel log">
+    <div class="row title">
+      <div class="row"><h2>Matched events</h2><output id="count" aria-live="polite"></output></div>
+      <label id="burst"><input type="checkbox" id="flood">Inject 96 CCs</label>
+    </div>
+    <p class="overflow" role="status" hidden id="lost"></p>
+    <div id="follow" hidden>
+      <div><b id="name"></b> <span id="bytes"></span></div>
+      <div id="paths" role="group" aria-label="Follow note through route"></div>
+      <span id="write"></span>
+    </div>
+    <div id="list">
+      <table id="events">
+        <thead><tr><th>Frame</th><th>Port</th><th>Event</th><th>Bytes · hex</th><th>Source</th><th>Delay</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p id="empty" hidden>No matching events in this window. Try all ports or move the window.</p>
+    <p class="subtle note">Select an event and follow its timing across the route. Tags identify the original MIDI batch. Repeats mark the calculated echo time.</p>
+  </section>
+  <details class="panel" id="cost">
+    <summary>Capture cost <span>Native and WASM measurements</span></summary>
+    <div class="inside">
+      <p>Each job processes 32 frames in memory. Its deadline is 666.67 µs. Cells compare capture off → on. The paired change uses 48 alternating trials of 256 jobs per condition.</p>
+      <div class="scroll"><table id="times"><thead><tr><th>Host run</th><th>Input</th><th>Median change</th><th>p99 · µs</th><th>Max · µs</th><th>Misses</th></tr></thead><tbody></tbody></table></div>
+      <p class="finding"><strong>Keep analysis off the render path.</strong> <span id="analysisCost"></span></p>
+      <p id="memory"></p>
+      <p>These are retained host measurements. They exclude analysis and drawing. The RP2040 and RP2350 memory estimates come from object builds. Board deadlines and external memory remain unmeasured.</p>
+    </div>
+  </details>
+  <details class="panel" id="help">
+    <summary>How to read the trace</summary>
+    <div class="inside">
+      <p>Every change makes a fresh, bounded capture from the start state of the same five-second score. Drag the cursor or step with ← and →. Hold Shift to step 32 frames. Home and End reach the edges. Move Start to inspect other parts of the phrase.</p>
+      <p><b>Both</b> overlays the two signals for the selected link. <b>Δ</b> shows wet minus dry. The vertical scale fits each comparison. The first clip button jumps to the first output sample that required saturation. Rail hits include exact full-scale samples, even if they needed no clipping.</p>
+      <p>The dashed control target and solid applied value are local to the right channel of A’s main mix. CC1 moves Colour and Pan, CC74 moves Colour. A change glides over 240 frames. Control values appear as percentages. Audio readouts are signed sample counts.</p>
+      <p>The spectrum uses a periodic Hann window and coherent gain correction. Move over it for a bin reading. Peak bin excludes DC. RMS and peak use 32,768 counts as 0 dBFS. A silent signal reads −∞.</p>
+      <p>Event times are zero-based 48 kHz frames. The frame at the right boundary belongs to the next window. Port filtering happens before the 64-row limit. The burst adds 96 writes from frame 175917. A full event list never blocks the audio calculation.</p>
+    </div>
+  </details>
+  <footer><span>Probe Hub · R26</span><span id="engine">Loading local engine…</span></footer>
+</main>
+<script>/*CODE*/</script>
+</body>
+</html>

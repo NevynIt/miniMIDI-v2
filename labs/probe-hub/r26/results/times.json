@@ -1,0 +1,122 @@
+[
+  {
+    "runtime": "native",
+    "flood": 0,
+    "jobs": 12288,
+    "off": {
+      "p50": 1.49,
+      "p99": 1.61,
+      "worst": 7.56,
+      "misses": 0,
+      "beyond": 112
+    },
+    "on": {
+      "p50": 1.57,
+      "p99": 1.69,
+      "worst": 6.19,
+      "misses": 0,
+      "beyond": 1766
+    },
+    "final_with_analysis": {
+      "p50": 1043.055,
+      "p99": 1072.759,
+      "worst": 1072.759,
+      "misses": 48,
+      "beyond": 48
+    },
+    "paired_us": 0.08,
+    "residual_us": 1.61,
+    "output": 1702043844,
+    "history": 361723946
+  },
+  {
+    "runtime": "native",
+    "flood": 1,
+    "jobs": 12288,
+    "off": {
+      "p50": 1.5,
+      "p99": 1.63,
+      "worst": 5.59,
+      "misses": 0,
+      "beyond": 70
+    },
+    "on": {
+      "p50": 1.57,
+      "p99": 1.72,
+      "worst": 4.83,
+      "misses": 0,
+      "beyond": 1739
+    },
+    "final_with_analysis": {
+      "p50": 1048.445,
+      "p99": 1082.959,
+      "worst": 1082.959,
+      "misses": 48,
+      "beyond": 48
+    },
+    "paired_us": 0.0755,
+    "residual_us": 1.63,
+    "output": 3162898528,
+    "history": 354745870
+  },
+  {
+    "runtime": "wasm",
+    "flood": 0,
+    "jobs": 12288,
+    "off": {
+      "p50": 1.7,
+      "p99": 1.85,
+      "worst": 5.28,
+      "misses": 0,
+      "beyond": 122
+    },
+    "on": {
+      "p50": 1.81,
+      "p99": 1.97,
+      "worst": 157.115,
+      "misses": 0,
+      "beyond": 2188
+    },
+    "final_with_analysis": {
+      "p50": 1024.046,
+      "p99": 1052.25,
+      "worst": 1052.25,
+      "misses": 48,
+      "beyond": 48
+    },
+    "paired_us": 0.1195,
+    "residual_us": 1.85,
+    "output": 1702043844,
+    "history": 361723946
+  },
+  {
+    "runtime": "wasm",
+    "flood": 1,
+    "jobs": 12288,
+    "off": {
+      "p50": 1.7,
+      "p99": 2.34,
+      "worst": 23.09,
+      "misses": 0,
+      "beyond": 120
+    },
+    "on": {
+      "p50": 1.8,
+      "p99": 2.46,
+      "worst": 5.849,
+      "misses": 0,
+      "beyond": 165
+    },
+    "final_with_analysis": {
+      "p50": 1022.356,
+      "p99": 1108.899,
+      "worst": 1108.899,
+      "misses": 48,
+      "beyond": 48
+    },
+    "paired_us": 0.1,
+    "residual_us": 2.34,
+    "output": 3162898528,
+    "history": 354745870
+  }
+]
