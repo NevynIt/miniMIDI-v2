@@ -326,7 +326,7 @@ Requires R40
 
 Resources bench
 
-A transfers the same candidate to B over GP2/3. Check rejection by other peers, restarts, bounded retries, no accidental activation and rollback without a USB or SWD rescue. Keep a transfer log and the activation and rollback timings for R44 and R53.
+A transfers R40’s 4 KiB control to B over GP2/3. Check rejection by other peers, restarts, bounded retries, no accidental activation and rollback without a USB or SWD rescue. Repeat with a [Studio-sized application](STANDALONE.md#firmware-size-for-updates) targeting 1,455,140 raw bytes. Verify all bytes, late interruption, working boot and rollback. Hand the candidate, layout and timings to R42, R44 and R53.
 
 ## R42 | audio-buffers | M | Transfer firmware over TDM using dedicated lanes
 
@@ -334,7 +334,7 @@ Requires R40 R37
 
 Resources bench
 
-Use dedicated data wires first for image chunks and receipts. Keep system traffic separate. Recover from lost, duplicate or corrupted chunks and clock loss. Verify boot, prior image fallback and the witness. Independent of R39. Use the same candidate and witness as R40. Record time, missed frames and recovery for R44.
+Use dedicated data wires first for image chunks and receipts. Keep system traffic separate. Recover from lost, duplicate or corrupted chunks and clock loss. Independent of R39. Use R40’s control and witness, then transfer a [Studio-sized application](STANDALONE.md#firmware-size-for-updates) over TDM, reusing R41’s full image if available. Verify all bytes, late interruption, working boot and rollback with the witness. Record time, missed frames and recovery for R44.
 
 ## R69 | lua-runtime | S | Rehearse the three Lua consoles and settings offline
 
@@ -358,7 +358,7 @@ Requires R43 R40 R41 R42
 
 Resources bench
 
-From Lua request a target, image and transport. Allow explicit activation at the local terminal. Prove successful and interrupted runs on each path. Check an intentional Lua data write and verify ordinary use leaves saved data alone. Compare time, flash and RAM costs. Separate USB-free target updating from fully computer-free operation. Record the explicit terminal commands and results for R53 and R63. Keep stock autosave off.
+From Lua request a target, image and transport. Allow explicit activation at the local terminal. Run the same [full-size application](STANDALONE.md#firmware-size-for-updates) over UART, I²C and TDM. This includes repeating R40’s UART test at Studio scale. For each transport verify all bytes, late interruption, working boot and failed-boot rollback without target USB or SWD. Check an intentional Lua data write and verify ordinary use leaves saved data alone. Compare time, flash and RAM costs. Separate USB-free target updating from fully computer-free operation. Record the explicit terminal commands and results for R53 and R63. Keep stock autosave off.
 
 ## R45 | usb-descriptors | M | Time real APC notes to Studio Zero’s digital audio return
 
@@ -428,7 +428,7 @@ Requires R52 R41 R44
 
 Resources bench rp2350
 
-Prove discovery, true local and shared Panic, independent service IRQ, one clock and fresh grants. After USB provisioning, use the measured Zero layout for an I²C update and failed-boot rollback with USB absent. Require R42 for a TDM repeat. Report recovery without a computer, including boot and failed update traces, for the remaining new-bench work.
+Prove discovery, true local and shared Panic, independent service IRQ, one clock and fresh grants. After USB provisioning, transfer a [full-size compute application](STANDALONE.md#firmware-size-for-updates) built for the measured Zero layout over I²C. Prove recovery from late interruption and failed boot without USB or SWD. Require R42 for a TDM repeat with the same image. Report recovery without a computer, including boot and failed update traces, for the remaining new-bench work.
 
 ## R54 | object-store | M | Load and save SD performances, test boot choice and recovery
 
@@ -544,7 +544,7 @@ Requires R44 R56 R58 R59 R60 R62 R61 R48
 
 Resources bench rp2350
 
-Integrate throughout. Compare the shared build on bare and expanded boards, native and WASM traces, storage, scripting, playback, resets, measured limits and recovery. Confirm firmware size and a viable future update path on actual flash. Rehearse the full guide before R32. Repeat the early control, sound and failure tests on the integrated build. Hand R32 the candidate revisions, measured capacity and outstanding hardware limitations.
+Integrate throughout. Compare the shared build on bare and expanded boards, native and WASM traces, storage, scripting, playback, resets, measured limits and recovery. Confirm firmware size and a viable future update path on actual flash. Repeat the [update and rollback tests](STANDALONE.md#firmware-size-for-updates) using the actual release image on each supported peer-update target. Rehearse the full guide before R32. Repeat the early control, sound and failure tests on the integrated build. Hand R32 the candidate revisions, measured capacity and outstanding hardware limitations.
 
 ## R64 | dsp-vm | S | Compare the two starter sine instruments offline
 

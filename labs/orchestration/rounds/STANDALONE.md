@@ -89,6 +89,16 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 
 20 Dec 2026 — Jill requested one rotating logic analyser study led by Audio Buffers. R71 prepares the recorder offline while Stack Boot owns the bench. R72 gives each YD a turn observing the other two on the existing separate data lines. Compare all six handoff directions before the R39 decision. Identify any useful extra jumpers only after the existing wiring has been tried.
 
+20 Dec 2026 — Jill asked for realistic firmware sizes in the updates without target USB or SWD. R40 and the initial R41 trial used a 4 KiB voice application. Retain these as controls. Repeat UART at full size in R44 before dismantling the YD bench.
+
+## Firmware size for updates
+
+Use the RP2040 Studio build from R08 as the size reference until the unified build exists. Its raw `build/studio-pico/mm_usb.bin` contains **1,455,140 bytes**. These match the first 1,455,140 flash bytes of `labs/usb-descriptors/artifacts/miniMIDI-studio-pico.uf2` at `68a258c`. Exclude UF2 page padding and container overhead when measuring firmware size.
+
+Use a bootable application built for the target with real code and assets. Share the YD candidate, revision, byte count, digest and layout across I²C, TDM and UART. Check the space available for the resident, staging area, rollback and metadata. If the reference size cannot fit, measure the largest viable application and report the shortfall. Identify synthetic loads and estimates separately.
+
+After provisioning, transfer and verify the whole image on the target without target USB or SWD intervention. Interrupt near the end and check the previous version still works. Complete a retry, demonstrate a working feature after reboot, then exercise failed-boot rollback. Report bytes transferred, elapsed time, retries and recovery time for each transport. A control run or a projected transfer time leaves full-size verification open.
+
 ## Full stacks at 48 kHz
 
 The [two-slot](../../../hardware/base-two-slot/interface/connector_pinout.csv) and [four-slot](../../../hardware/base/interface/connector_pinout.csv) designs route the same clocks and data across all bays. The [Audio connector](../../../hardware/audio/connector_pinout.csv) carries four MCU lanes and a separate pair of codec lines. Each data line carries 256 bits per frame at 12.288 MHz. These are candidate budgets for comparison.
