@@ -1,0 +1,67 @@
+{
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "arch": "x64",
+  "node": "v22.24.0",
+  "compiler": "g++ (Debian 12.2.0-14+deb12u1) 12.2.0",
+  "wasm": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.64",
+  "width": 512,
+  "seconds": 18.4,
+  "versions": {
+    "A-Glass": {
+      "native": {
+        "rendererBytes": 364784,
+        "ms": [
+          39.263,
+          42.357,
+          58.124,
+          49.302,
+          39.868
+        ],
+        "medianMs": 42.357,
+        "timesRealtime": 434.4,
+        "verifyAndWriteMs": 76.13
+      },
+      "wasm": {
+        "rendererBytes": 364752,
+        "ms": [
+          59.706,
+          60.494,
+          58.665,
+          61.797,
+          65.667
+        ],
+        "medianMs": 60.494,
+        "timesRealtime": 304.2,
+        "verifyAndWriteMs": 66.03
+      }
+    },
+    "B-Felt": {
+      "native": {
+        "rendererBytes": 364784,
+        "ms": [
+          33.086,
+          35.156,
+          45.598,
+          32.931,
+          46.613
+        ],
+        "medianMs": 35.156,
+        "timesRealtime": 523.4,
+        "verifyAndWriteMs": 71.74
+      },
+      "wasm": {
+        "rendererBytes": 364752,
+        "ms": [
+          49.437,
+          48.555,
+          48.874,
+          48.786,
+          49.47
+        ],
+        "medianMs": 48.874,
+        "timesRealtime": 376.5,
+        "verifyAndWriteMs": 58.97
+      }
+    }
+  }
+}

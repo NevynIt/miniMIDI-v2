@@ -140,3 +140,25 @@ r24-sanitize: build/r24/inputs.hpp
 	R24_RUN=build/r24/sanitize-run node r24/check.cjs
 r24-arm:
 	bash r24/arm.sh
+
+# R25 · Offline Afterimage print. No transport loop, browser server or audio output.
+.PHONY: r25 r25-trace r25-sanitize r25-pack
+build/r25/score.hpp: r25/prepare.py r24/fixtures/start.json r24/fixtures/take.csv r24/fixtures/trace.csv
+	python3 r25/prepare.py
+R25_INPUT := r25/render.cpp r25/sound.hpp build/r25/score.hpp r24/rack.hpp $(HEADERS)
+R25_FLAGS := $(CXXFLAGS) -O3 -ffp-contract=off -fno-fast-math -Ibuild/r25 -Ir24
+build/r25/print: $(R25_INPUT)
+	$(CXX) $(R25_FLAGS) $< -o $@
+build/r25/print.wasm: $(R25_INPUT)
+	em++ $(R25_FLAGS) $< --no-entry -sSTANDALONE_WASM=1 -sFILESYSTEM=0 \
+	  -sEXPORTED_FUNCTIONS=_start_print,_print_block,_print_trace,_print_rows,_print_bytes -o $@
+r25-trace: build/r25/print build/r25/print.wasm
+	node r25/check.cjs
+r25: r25-trace
+	$(PY_BROWSER) r25/page.py
+r25-pack: r25
+	python3 r25/package.py
+r25-sanitize: build/r25/score.hpp
+	$(CXX) $(R25_FLAGS) -O1 -g -no-pie -fsanitize=address,undefined -fno-omit-frame-pointer r25/render.cpp -o build/r25/sanitize
+	build/r25/sanitize 0 48 > /dev/null
+	build/r25/sanitize 1 127 > /dev/null

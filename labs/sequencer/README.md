@@ -4,6 +4,8 @@
 
 **Stock boards** · [Download Pico · RP2040](artifacts/sequencer-pico-rp2040.uf2) · [Download Pico 2 · RP2350](artifacts/sequencer-pico2-rp2350.uf2)
 
+**R25 · Afterimage A/B** · [Hear Glass then Felt in 11 seconds](r25/evidence/Glass-Felt.mp3) · [Compare the two versions and export six stems](r25/README.md). Run `make r25-pack` for the private offline player and WAVs.
+
 **R24 · Afterimage** · [Keep the last eight bars as an editable take](r24/README.md) · [Starting project](r24/fixtures/start.json) · [Recorded events](r24/fixtures/take.csv). Run `make r24` for the silent offline editor.
 
 **R04 · Glasshouse** · [Edit the score and compare two paths to bar 9](r04/README.md) · [Timestamped deliveries](r04/fixtures/trace.csv). Run `make r04` for the silent offline editor.
