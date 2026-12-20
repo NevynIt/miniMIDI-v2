@@ -224,7 +224,7 @@ Completed 19 December 2026 on Jill's direct assignment. The browser APC Key 25 m
 
 Helpful R22 for the single-board FM voice reference, R02 for digital timing.
 
-Commission only the assigned, isolated RP2350. Prove a return to ROM BOOTSEL by USB serial before committing the benchmark to flash. Start from a reversible RAM trial, verify the reappearing board, preserve the original flash and keep a tested recovery command and a bounded fallback even if an experiment stalls. Every installed image must retain remote recovery. Jill cannot press a button. No host-only image, GPIO peripherals, audio output, shared rig, probe or user media.
+Commission only the assigned, isolated RP2350. Jill authorizes overwriting its original firmware without backing it up or restoring it. Prove a return to ROM BOOTSEL by USB serial before committing the benchmark to flash. Start from a reversible RAM trial, verify the reappearing board and keep a tested recovery command and a bounded fallback even if an experiment stalls. Every installed image must retain remote recovery. Jill cannot press a button. No host-only image, GPIO peripherals, audio output, shared rig, probe or user media.
 
 Repeat a fixed workload from the RP2040 evidence on the physical Cortex-M33 with internal memory. Match patch, precision, frame count and deadlines, document clocks and build options, verify digital results and compare sustainable voices, worst block time, misses and memory. Distinguish workload differences, measured performance and projected PSRAM. Leave a verified, silent USB serial image that can return to BOOTSEL, with reproducible commands and evidence for R16.
 
