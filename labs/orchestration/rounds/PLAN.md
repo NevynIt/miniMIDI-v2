@@ -362,7 +362,7 @@ Jill requested an independent UART measurement before R44. Use the same [full-si
 
 ## R44 | stack-boot | L | Run all three updates from Lua and test recovery
 
-Requires R43 R40 R41 R42
+Requires R43 R40 R41 R42 R73
 
 Resources bench
 
@@ -400,7 +400,15 @@ Resources offline
 
 Replay grants and lost frames in WASM. Add equal notes from two PCs, stale paths and missing releases. Save audio and ownership expectations. Compare physical traces later in R63. Simulation cannot certify electrical safety. Include replay of the R37 schedule, explicit Panic and digital output comparisons for R63.
 
+## R74 | probe-hub | M | Build and rehearse the four-port probe offline
+
+Resources offline
+
+Prepare R49’s spare-probe profile alongside the existing three-port profile. Build it for the Zero and check the proposed pin groups, resource fit, four simultaneous UART streams and one selected debugger with simulated targets. Rehearse RP2040 and RP2350 targets on different ports, replacement, stale requests and deselection. Publish the connector view, reproducible tests and remaining physical checks for R49. Keep every device and the running probe service untouched.
+
 ## R49 | probe-hub | L | Qualify four matching ports on a spare probe
+
+Helpful R74 for the candidate profile, connector view and simulated tests.
 
 Resources spare-probe rp2350
 
@@ -448,11 +456,19 @@ Resources bench rp2350
 
 List, read and stream a test pack during a transactional song save. Inject interruption. Reopen the previous revision byte for byte. Reject stale media and leave original libraries intact. Local work can precede peer services. Use designated test media only. Rehearse save failure, explicit Save As, separate boot selection and a late card with disposable files first. Save the [whole performance](R32-B6.md#interview-round-6). Hand over repeatable files and recovery cases.
 
+## R76 | dsp-vm | M | Switch between the starter synth and sampled instruments offline
+
+Requires R12 R46 R64
+
+Resources offline
+
+Prepare R55 with the real shared C++ engine in native and WASM builds. Play R64 Soft Keys alongside shareable SoundFont and Decent Sampler instruments, using R46’s portable pack where applicable. Switch sounds under sustained notes, bound preload and recover from a missing sample or unavailable card. Compare output, voice use and memory. Publish a playable comparison and a repeatable input for R55. Leave physical streaming and timing for that round.
+
 ## R55 | dsp-vm | M | Play SoundFont and Decent Sampler alongside the starter synth
 
 Requires R54 R46
 
-Helpful R64 for the starter synth comparison.
+Helpful R64 for the starter synth comparison and R76 for the combined replay.
 
 Resources bench rp2350
 
@@ -490,9 +506,19 @@ Resources bench rp2350
 
 First use A and B as native devices over proven TDM. Test both directions, then full duplex. Repeat ten minutes on independent PCs under hub load with an APC reconnect. Count lost releases, echoes, sample gaps and buffer drift. PIO audio is separate. Keep two physical computers distinct from a replay on one machine. Supply a digital trace and hookup for the guide.
 
+## R75 | patchbay | M | Rehearse USB and TDM route changes in the patchbay
+
+Requires R06 R37 R48
+
+Resources offline
+
+Use the actual patchbay with the R48 replay to prepare R60. Switch a held note between simulated USB and TDM paths while a second source plays the same pitch. Inject stale copies and delayed releases. Check note ownership, gain and continuity when grouping route, effect and mixer edits. Compare native and WASM results, publish a playable demonstration and hand R60 the replay and expected events. Keep physical qualification in R60.
+
 ## R60 | patchbay | M | Switch between USB and TDM without doubling notes
 
 Requires R53 R57 R37
+
+Helpful R75 for the patchbay replay and expected events.
 
 Resources bench rp2350
 
@@ -580,7 +606,7 @@ Use the [approved keypad](R32-B6.md#proposed-controls-to-try) with a simulated d
 
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
-Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70
+Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76
 
 Resources bench rp2350
 

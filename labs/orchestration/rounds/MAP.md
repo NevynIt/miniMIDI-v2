@@ -58,17 +58,20 @@ flowchart LR
     R46["R46 · mmedia"]
     R47["R47 · sequencer"]
     R48["R48 · virtual-rig"]
+    R74["R74 · probe-hub"]
     R49["R49 · probe-hub"]
     R50["R50 · usb-descriptors"]
     R51["R51 · usb-descriptors"]
     R52["R52 · probe-hub"]
     R53["R53 · stack-boot"]
     R54["R54 · object-store"]
+    R76["R76 · dsp-vm"]
     R55["R55 · dsp-vm"]
     R56["R56 · lua-runtime"]
     R57["R57 · usb-descriptors"]
     R58["R58 · usb-descriptors"]
     R59["R59 · usb-descriptors"]
+    R75["R75 · patchbay"]
     R60["R60 · patchbay"]
     R68["R68 · apc-emulator"]
     R61["R61 · apc-emulator"]
@@ -124,6 +127,7 @@ flowchart LR
     R40 --> R44
     R41 --> R44
     R42 --> R44
+    R73 --> R44
     R46 --> R47
     R37 --> R48
     R50 --> R51
@@ -134,6 +138,9 @@ flowchart LR
     R44 --> R53
     R52 --> R54
     R46 --> R54
+    R12 --> R76
+    R46 --> R76
+    R64 --> R76
     R54 --> R55
     R46 --> R55
     R43 --> R56
@@ -145,6 +152,9 @@ flowchart LR
     R57 --> R58
     R53 --> R59
     R57 --> R59
+    R06 --> R75
+    R37 --> R75
+    R48 --> R75
     R53 --> R60
     R57 --> R60
     R37 --> R60
@@ -198,6 +208,9 @@ flowchart LR
     R66 --> R32
     R69 --> R32
     R70 --> R32
+    R74 --> R32
+    R75 --> R32
+    R76 --> R32
 ```
 
 | Round | Requires | Helpful | Required by | Also helps |
@@ -207,13 +220,13 @@ flowchart LR
 | R03 Make the jump itself playable | — | R26 | R04 | R24 |
 | R04 Put program, route and automation cues on the score | R03 | R24 | R05 R06 R07 | R18 |
 | R05 Let one curve play several controls | R04 | R02 R26 | R07 R27 | R06 R14 R15 R22 R24 |
-| R06 Change the wiring on a beat | R04 | R02 R05 | R07 | R23 |
+| R06 Change the wiring on a beat | R04 | R02 R05 | R07 R75 | R23 |
 | R07 Let the setup script finish | R04 R05 R06 | R12 | R08 R69 | — |
 | R08 Give every Studio performance one lifecycle | R07 | R09 R18 | R29 | R25 R34 R46 |
 | R09 Embed an APC Key 25 anywhere | — | R19 | R20 R31 | R08 R10 R11 R21 |
 | R10 Patch separate browser tabs together | — | R09 | R11 R21 | R20 |
 | R11 Extend the same ports beyond one browser | R10 | R09 R19 | R32 | R29 |
-| R12 Play a SoundFont and a Decent Sampler preset as instruments | — | R13 R16 | R14 | R07 R17 R25 R27 R46 |
+| R12 Play a SoundFont and a Decent Sampler preset as instruments | — | R13 R16 | R14 R76 | R07 R17 R25 R27 R46 |
 | R13 Find out how many simultaneous reads the card sustains | — | R26 | R14 R15 R17 | R12 R28 R34 |
 | R14 Play a palette larger than RAM from SD | R12 R13 | R05 R15 R28 | R32 | R29 |
 | R15 Turn SD into a tape machine | R13 | R02 R05 | R32 | R14 |
@@ -237,7 +250,7 @@ flowchart LR
 | R34 Serve Studio from external storage and measure the flash saved | — | R13 R19 R08 | R32 | — |
 | R35 Share native instrument pieces in a 64-page SRAM pool | R17 | R16 R28 | R36 R32 | — |
 | R36 Time the shared instrument pool on a physical RP2350 | R35 | R16 R17 R33 | R32 | R50 |
-| R37 Rehearse three TDM senders on separate wires | — | R02 R29 | R38 R42 R48 R60 R70 | — |
+| R37 Rehearse three TDM senders on separate wires | — | R02 R29 | R38 R42 R48 R75 R60 R70 | — |
 | R38 Measure pin release during faults, resets and clock loss | R37 | — | R67 R39 R70 | — |
 | R67 Acknowledge TDM ownership changes and stop on loss of sync | R38 | — | R71 R39 | — |
 | R71 Prepare the rotating YD logic analyser offline | R67 | — | R72 | — |
@@ -248,30 +261,33 @@ flowchart LR
 | R42 Transfer firmware over TDM using dedicated lanes | R40 R37 | — | R44 | — |
 | R69 Rehearse the three Lua consoles and settings offline | R07 R47 | — | R32 | R43 |
 | R43 Test independent Lua shells over USB and both UARTs | — | R69 | R44 R56 | — |
-| R73 Transfer the Studio-sized sampler to YD B over UART | R40 R41 | — | — | — |
-| R44 Run all three updates from Lua and test recovery | R43 R40 R41 R42 | — | R53 R63 | — |
+| R73 Transfer the Studio-sized sampler to YD B over UART | R40 R41 | — | R44 | — |
+| R44 Run all three updates from Lua and test recovery | R43 R40 R41 R42 R73 | — | R53 R63 | — |
 | R45 Time real APC notes to Studio Zero’s digital audio return | — | R19 R20 | R32 | — |
-| R46 Build a portable song, sample, instrument and script pack | — | R12 R08 | R47 R54 R55 R65 | — |
+| R46 Build a portable song, sample, instrument and script pack | — | R12 R08 | R47 R54 R76 R55 R65 | — |
 | R47 Test clock, transport, both recording starts and Keep 8 | R46 | — | R69 R61 | R68 |
-| R48 Rehearse lost frames, stale routes and held notes in WASM | R37 | — | R63 | — |
-| R49 Qualify four matching ports on a spare probe | — | — | R52 | — |
+| R48 Rehearse lost frames, stale routes and held notes in WASM | R37 | — | R75 R63 | — |
+| R74 Build and rehearse the four-port probe offline | — | — | R32 | R49 |
+| R49 Qualify four matching ports on a spare probe | — | R74 | R52 | — |
 | R50 Test WeAct native USB, PIO host, jumper and recovery | — | R33 R36 | R51 R52 R57 | — |
 | R51 Swap roles on a separate rig. Native host, PIO MIDI and serial | R50 | — | R32 | — |
 | R52 Commission the socketed rig, peripherals and four probe ports | R49 R50 | — | R53 R54 R57 | — |
 | R53 Discover, silence and update a compute Zero without USB | R52 R41 R44 | — | R56 R59 R60 R62 | — |
 | R54 Load and save SD performances, test boot choice and recovery | R52 R46 | R65 | R55 R56 | — |
-| R55 Play SoundFont and Decent Sampler alongside the starter synth | R54 R46 | R64 | R56 R61 | — |
+| R76 Switch between the starter synth and sampled instruments offline | R12 R46 R64 | — | R32 | R55 |
+| R55 Play SoundFont and Decent Sampler alongside the starter synth | R54 R46 | R64 R76 | R56 R61 | — |
 | R56 Control the rig and run real SD scripts from Lua | R43 R54 R55 R53 | — | R63 | — |
 | R57 Discover arbitrary USB devices and open streams on demand | R50 R52 | — | R58 R59 R60 | — |
 | R58 Compare USB audio paths and run two audio devices together | R57 | — | R63 | — |
 | R59 Bridge MIDI and audio between two computers | R53 R57 | — | R63 | — |
-| R60 Switch between USB and TDM without doubling notes | R53 R57 R37 | — | R61 R63 | — |
+| R75 Rehearse USB and TDM route changes in the patchbay | R06 R37 R48 | — | R32 | R60 |
+| R60 Switch between USB and TDM without doubling notes | R53 R57 R37 | R75 | R61 R63 | — |
 | R68 Redesign APC page selection and controls across pages | R31 R66 | R20 R47 | R61 | — |
 | R61 Play, edit, name and recall a set from the APC and OLED | R60 R47 R55 R68 | R66 | R63 | — |
 | R70 Model compute and codec capacity on the existing data lines | R22 R37 R38 | R28 | R32 | R62 |
 | R62 Measure scaling from one to five compute Zeros | R53 | R70 | R63 | — |
 | R63 Qualify one release across both chips and optional hardware | R44 R56 R58 R59 R60 R62 R61 R48 | — | R32 | — |
-| R64 Compare the two starter sine instruments offline | R16 | — | R32 | R55 |
+| R64 Compare the two starter sine instruments offline | R16 | — | R76 R32 | R55 |
 | R65 Rehearse Save As and boot selection on disposable files | R46 | — | R32 | R54 |
 | R66 Try Files and the 40-pad keyboard in the emulator | R31 | — | R68 R32 | R61 |
-| R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 | — | — | — |
+| R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 | — | — | — |

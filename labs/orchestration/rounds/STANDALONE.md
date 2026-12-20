@@ -91,6 +91,8 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 
 20 Dec 2026 — Jill asked for realistic firmware sizes in the updates without target USB or SWD. R40 and the initial R41 trial used a 4 KiB voice application. Retain these as controls. Repeat UART at full size in R44 before dismantling the YD bench.
 
+20 Dec 2026 — Jill assigned the standalone UART measurement R73 directly to Stack Boot before R44. To keep independent work moving while the YDs are reserved, the coordinator separated the offline parts of R49, R60 and R55 into R74 (four-port probe), R75 (route changes) and R76 (combined instruments). The hardware trials still require their original equipment and prerequisites.
+
 ## Firmware size for updates
 
 Use the RP2040 Studio build from R08 as the size reference until the unified build exists. Its raw `build/studio-pico/mm_usb.bin` contains **1,455,140 bytes**. These match the first 1,455,140 flash bytes of `labs/usb-descriptors/artifacts/miniMIDI-studio-pico.uf2` at `68a258c`. Exclude UF2 page padding and container overhead when measuring firmware size.
