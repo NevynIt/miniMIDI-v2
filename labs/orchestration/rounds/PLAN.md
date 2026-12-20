@@ -244,9 +244,17 @@ Helpful R16 for the measured SRAM interpreter and program comparison, R28 for th
 
 Jill's direct continuation of R17. Can one pool of 64 × 1 KiB pages hold native instruments, their declared dependencies and a loadable VM? Allow multi-page components. Try sharing tables and code across FM voices including a six-operator block. Resolve dependencies during setup, compact a fragmented pool there, and keep the render path free of allocation and relocation. Check relocation, state, swaps, missing components and capacity failures against the original digital render. Measure Arm sizes and distinguish offline simulation from hardware. Hand the assumptions and costs to the unified firmware discussion.
 
+## R36 | dsp-vm | M | Time the shared instrument pool on a physical RP2350
+
+Requires R35
+
+Helpful R16 for bus contention, R17 and R33 for the isolated board and recovery.
+
+Jill requested physical timing for R35. Use only the isolated USB-only RP2350 on 3-3. Verify identity and serial recovery, use RAM trials with a bounded watchdog and hand back silent recoverable CDC. Measure setup loading, fragmentation, compaction, rebinding, first block and sustained native and VM playback against the digital references, with and without competing reads. Separate real M33 internal-memory timings from simulated SD, emulation and any PSRAM model. Hand the costs and limits to the firmware review.
+
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
-Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35
+Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36
 
 Keep R32 last. Once all prerequisites are complete, including R35’s follow-up to R17, the coordinator brings all active lab owners to agreement on one firmware proposal. The coordinator then interviews Jill in the coordinator chat to review the proposal and resolve significant choices. Track agreement, questions and Jill’s decisions in the [review record](STANDALONE.md#review-record).
 
