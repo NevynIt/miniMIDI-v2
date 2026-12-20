@@ -27,12 +27,14 @@ constexpr uint Outputs = (7u << 4) | (3u << 8);
 
 unsigned board, since, trigger, park, scope_entry, clock_entry, high_entry;
 bool armed, done;
+bool load_next;
+uint32_t traffic = 0x52a572ab, sink;
 Flight queue;
 Setup shot;
 uint32_t clock_pad, stop_mask = 1;
 char active[24];
 struct Record {
-    unsigned count, status, stall, oe, clock, remaining, finish, hash, position, parked, tx;
+    unsigned count, status, stall, oe, clock, remaining, finish, hash, position, parked, tx, traffic;
 } snap;
 void reply(const char *text) {
     uart_puts(uart0, text);
@@ -185,6 +187,15 @@ void arm() {
         send_pairs();
     if (board == A)
         clocks();
+    if (load_next) {
+        // A low-priority 32-bit SRAM copy every 16 system cycles. Keep it
+        // running through the entire trigger wait, flight and capture.
+        auto d = dma_channel_get_default_config(7);
+        channel_config_set_read_increment(&d, false);
+        channel_config_set_dreq(&d, dma_get_timer_dreq(0));
+        dma_timer_set_fraction(0, 1, 16);
+        dma_channel_configure(7, &d, &sink, &traffic, 0x0fffffffu, true);
+    }
     if (data_oe() || clock_oe() != (board == A ? 3u : 0u))
         reboot();
     pio0->fdebug = 0xffffffff;
@@ -200,7 +211,10 @@ void arm() {
     }
 }
 void step() {
-    if (left(0) || left(1))
+    // On senders DMA 1 triggers DMA 0. Reading 0 first could catch it
+    // before startup, then see 1 already done. Require the final address.
+    if (left(1) || left(0) || dma_channel_is_busy(0) ||
+        dma_channel_hw_addr(0)->write_addr != uintptr_t(trace71 + Bytes))
         return;
     busy_wait_us_32(50);
     __dmb();
@@ -216,6 +230,8 @@ void step() {
     snap.finish = watch ? !(pio0->ctrl & 1u) : !left(8);
     snap.parked = watch ? 0 : pio_sm_get_pc(pio1, 0) == park;
     snap.tx = watch ? 0 : left(5);
+    snap.traffic = load_next ? 0x0fffffffu - left(7) : 0;
+    load_next = false;
     snap.hash = checksum(trace71, Bytes);
     done = true;
 }
@@ -224,13 +240,16 @@ void command(const char *s) {
     if (!strcmp(s, "info") && !armed)
         snprintf(out, sizeof out, "R71 idle %c %s hz=%u", 'A' + board, r71_uid,
                  unsigned(clock_get_hz(clk_sys)));
-    else if (!strcmp(s, "stats") && done)
+    else if (!strcmp(s, "load") && !armed) {
+        load_next = true;
+        return reply("LOAD");
+    } else if (!strcmp(s, "stats") && done)
         snprintf(out, sizeof out,
                  "R71 %c %s size=%u dma=%u stall=%u oe=%u clock=%u left=%u finish=%u hash=%u pos=%u "
-                 "parked=%u tx=%u audio=%u hz=%u",
+                 "parked=%u tx=%u audio=%u hz=%u copies=%u",
                  'A' + board, active, snap.count, snap.status, snap.stall, snap.oe, snap.clock,
                  snap.remaining, snap.finish, snap.hash, snap.position, snap.parked, snap.tx, audio(),
-                 unsigned(clock_get_hz(clk_sys)));
+                 unsigned(clock_get_hz(clk_sys)), snap.traffic);
     else if (!armed && strlen(s) < sizeof active && shot.parse(s)) {
         strcpy(active, s);
         reply("ARM");
@@ -266,6 +285,7 @@ int main() {
     gpio_set_function(yd::uart_rx, GPIO_FUNC_UART);
     for (unsigned i = 0; i < 9; ++i)
         dma_channel_claim(i);
+    dma_timer_claim(0);
     quiet();
     scope_entry = pio_add_program(pio0, &scope_program);
     trigger = pio_add_program(pio0, &trigger_program);
@@ -287,6 +307,7 @@ int main() {
         char c = uart_getc(uart0);
         if (c == '!') {
             quiet();
+            load_next = false;
 
             n = 0;
             reply(oe(4) || oe(5) || oe(6) || oe(8) || oe(9) || audio() ? "DRIVEN" : "IDLE");

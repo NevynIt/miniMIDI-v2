@@ -20,7 +20,7 @@ LAB = Path(__file__).resolve().parents[1]
 OUT = LAB / "build/r71"
 BASE = Path("/workspace/miniMIDI-v2/labs")
 LEDGER = BASE / "orchestration/rounds/rounds.py"
-IMAGE = "5078072b6f9c1ebe6a47095c60e7b243a8a1845e3bcf8bdca42df54f7992c514"
+IMAGE = "748d7f4f95cec8f270f25e30f7e2a542ead3ffdc1d72394e7c8a843e25ce079e"
 
 
 def require(ok, why):
@@ -94,7 +94,7 @@ def ask(port, line):
     return row.decode().strip()
 
 
-def snapshot(g, d, fd, folder, addr, cmd, source="R72 pins"):
+def snapshot(g, d, fd, folder, addr, cmd, source="R72 pins", loaded=False, fault=None):
     folder.mkdir()
     stats = {}
 
@@ -114,10 +114,15 @@ def snapshot(g, d, fd, folder, addr, cmd, source="R72 pins"):
                 "Unexpected image",
             )
         try:
+            if loaded:
+                for port in ports.values():
+                    require(ask(port, "load") == "LOAD", "Traffic not armed")
             # Even with A observing, B and C must be waiting before FS.
-            for i in (3, 2, 1):
+            for i in (3, 2):
                 require(ask(ports[i], cmd) == "ARM", "Arm failed")
-            time.sleep(0.025)
+            with fault.during(g, d, fd, folder) if fault else contextlib.nullcontext():
+                require(ask(ports[1], cmd) == "ARM", "Clock arm failed")
+                time.sleep(0.025)
             for i, p in ports.items():
                 b = g.BOARDS[i][0]
                 answer = ask(p, "stats")
@@ -125,20 +130,26 @@ def snapshot(g, d, fd, folder, addr, cmd, source="R72 pins"):
                 stats[b] = {
                     k: int(v) for k, v in (a.split("=") for a in answer.split()[3:])
                 }
+            if fault:
+                fault.after(g, d, fd, folder, addr, ports)
         finally:
             for p in ports.values():
                 p.write(b"!")
             for p in ports.values():
                 require(p.read_until(size=80) == b"IDLE\n", "Failed to release")
-    manifest = dict(source=source, command=cmd, boards=stats, image=IMAGE)
+    manifest = dict(source=source, command=cmd, boards=stats, image=IMAGE, loaded=loaded)
+    if fault:
+        manifest["interruption"] = fault.record
     (folder / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     raw = {}
     for i, b in g.BOARDS.items():
         gate()
-        with g.target.Route(d, fd, 15, i).owned() as route:
-            dest = folder / b[0]
-            route.call(f"dump_image {dest} {addr:#x} {SIZE}")
-            raw[b[0]] = dest.read_bytes()
+        dest = folder / b[0]
+        # A reset case froze this sender's bytes before returning it to flash.
+        if i in ports:
+            with g.target.Route(d, fd, 15, i).owned() as route:
+                route.call(f"dump_image {dest} {addr:#x} {SIZE}")
+        raw[b[0]] = dest.read_bytes()
     report = inspect(manifest, raw)
     (folder / "analysis.json").write_text(json.dumps(report, indent=2) + "\n")
     print(
@@ -155,7 +166,7 @@ def snapshot(g, d, fd, folder, addr, cmd, source="R72 pins"):
     return report
 
 
-def physical(claim, cmds, data):
+def physical(claim, cmds, data, loaded=False, faults=None):
     live(claim)
     guard = BASE / "usb-descriptors/r29"
     require(
@@ -179,6 +190,8 @@ def physical(claim, cmds, data):
         g.exclusive(device)
         with g.Control(device, 2) as c:
             g.idle(c)
+            for msg in ("STATUS", "INFO", "VERSION", "PINS 1", "PINS 2", "PINS 3"):
+                print(c.ask(msg))
         touched = []
         try:
             g.inspect(device, fd)
@@ -188,7 +201,11 @@ def physical(claim, cmds, data):
                 g.launch(device, fd, i, binary, uid)
             for cmd in cmds:
                 live(claim)
-                snapshot(g, device, fd, folder / cmd, addr, cmd)
+                fault = faults.get(cmd) if faults else None
+                snapshot(g, device, fd, folder / cmd, addr, cmd, loaded=loaded, fault=fault)
+                if fault:
+                    live(claim)
+                    fault.restore(g, device, fd, binary, uid)
         finally:
             signal.signal(signal.SIGTERM, signal.SIG_IGN)
             signal.signal(signal.SIGINT, signal.SIG_IGN)
@@ -216,6 +233,7 @@ def main():
     parser.add_argument("--r72", metavar="LIVE_CLAIM")
     parser.add_argument("--observer", choices=list(ABC))
     parser.add_argument("--reverse", action="store_true")
+    parser.add_argument("--load", action="store_true")
     parser.add_argument("tests", nargs="*")
     args = parser.parse_args()
     gate()
@@ -230,7 +248,7 @@ def main():
         print("Offline plan only")
         return
     require(len(cmds) <= 18, "Split the list to fit the 240 s SRAM lifetime")
-    physical(args.r72, cmds, data)
+    physical(args.r72, cmds, data, args.load)
 
 
 if __name__ == "__main__":

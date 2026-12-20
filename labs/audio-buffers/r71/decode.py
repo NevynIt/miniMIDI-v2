@@ -83,7 +83,7 @@ def edges(s, mask, rising):
     ]
 
 
-def clock(s, mode):
+def clock(s, mode, physical=False):
     check(s[0] & 48 == 32, "missing trigger")
     low = [0] + edges(s, 16, False)
     high = edges(s, 16, True)
@@ -95,15 +95,22 @@ def clock(s, mode):
     )
     check(len(marks) == (1 if stop else FRAMES + 1), "FS count")
     check(all(abs(x - y) <= 1 for x, y in zip(marks, low[::256])), "FS phase")
-    check(all(9 <= y - x <= 11 for x, y in zip(low[1:], low[2:])), "BCLK period")
+    # A starts with a stretched first low. Neither this trigger nor the
+    # ending FS plateau is a complete period. A physical input synchronizer
+    # can also shift one edge of a nine-tick period by a tick.
+    shortest = 8 if physical else 9
+    check(all(shortest <= y - x <= 11 for x, y in zip(low[1:], low[2:])), "BCLK period")
     check(
-        all(3 <= h - x <= 6 and 3 <= y - h <= 6 for x, h, y in zip(low, high, low[1:])),
+        all(
+            3 <= h - x <= (11 if physical and not x else 6) and 3 <= y - h <= 6
+            for x, h, y in zip(low, high, low[1:])
+        ),
         "BCLK width",
     )
     ends = edges(s, 32, False)
     check(
         len(ends) == (1 if stop else FRAMES)
-        and all(7 <= y - x <= 12 for x, y in zip(marks, ends)),
+        and all(7 <= y - x <= (17 if physical and not x else 12) for x, y in zip(marks, ends)),
         "FS width",
     )
     check(
@@ -191,7 +198,7 @@ def edge_pair(before, after, old_center, new_center):
     )
 
 
-def signed_edges(s, low, x, y, mode):
+def signed_edges(s, low, x, y, mode, physical=False):
     levels = {
         b: bytes(int(bool(v & (1 << ABC.index(b))) != (mode == "invert")) for v in s)
         for b in (x, y)
@@ -200,9 +207,11 @@ def signed_edges(s, low, x, y, mode):
     result = []
     for j in range(128, FRAMES * 256, 128):
         old, new = (x, y) if j % 256 else (y, x)
-        # Nominal sample phase is six observer ticks after each falling edge.
+        # A physical sender can reach the observer six or seven ticks after
+        # BCLK. Check inside the first sentinel, then search back to the
+        # measured transition. No phase correction is added to either edge.
         a = low[j - gap - 1] + 6
-        b = low[j] + 6
+        b = low[j] + (9 if physical else 6)
         row = dict(direction=old + new, frame=FIRST + j // 256, bit=j % 256)
         try:
             row.update(edge_pair(levels[old], levels[new], a, b))
@@ -232,7 +241,8 @@ def decode(meta, raw):
     for b in ABC:
         valid_record(b, w, meta["boards"][b], raw[b])
     s = unpack(raw[w])
-    low, rate = clock(s, mode)
+    physical = source == "R72 pins"
+    low, rate = clock(s, mode, physical)
     stopped = mode in ("low", "high")
     oe = {b: local(raw[b], b, stop=stopped) for b in (x, y)}
     for b in (x, y):
@@ -247,7 +257,7 @@ def decode(meta, raw):
         bool(owner(i, x, y, mode)) and owner(i, x, y, mode) not in active[i]
         for i in scored
     )
-    rows = signed_edges(s, low, x, y, mode) if mode in GAPS else []
+    rows = signed_edges(s, low, x, y, mode, physical) if mode in GAPS else []
     report = dict(
         source=source,
         cmd=meta["command"],
@@ -280,7 +290,7 @@ def decode(meta, raw):
             )
     if not stopped:
         mark = 2 * 256 + 133
-        t = low[mark] + 6
+        t = low[mark] + (9 if physical else 6)
         report.update(
             bit133=dict(
                 oe=active[mark],
