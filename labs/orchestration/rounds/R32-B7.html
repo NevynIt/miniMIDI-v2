@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>miniMIDI · Proposed rounds and plug-in boards</title>
+<style>
+:root{--ink:#132e40;--blue:#255078;--teal:#02665e;--grey:#48616b;--line:#b8cbd0;--ice:#eaf3f8;--mint:#e5f5ee;--sand:#fbf0d8;--brown:#75451a}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#dce7eb;font:11pt/1.35 "Liberation Sans",Arial,sans-serif}
+article{max-width:210mm;margin:12px auto;padding:11mm 15mm;background:white}
+header,footer,.tag,.num{font:700 8.6pt/1.32 "DejaVu Sans Mono",monospace;text-transform:uppercase;letter-spacing:.04em}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:3mm;color:var(--teal);flex-wrap:wrap}
+header{border-bottom:.38mm solid var(--ink);padding-bottom:2mm}
+header b{font:700 12pt "Liberation Sans",Arial,sans-serif;text-transform:none;color:var(--ink)}
+h1,h2,p{margin:0}
+h1{font-size:22pt;line-height:1.04;letter-spacing:-.04em;margin:4mm 0 2.2mm}
+h2{font-size:14pt;line-height:1.12;margin:4.5mm 0 2mm;letter-spacing:-.02em}
+a{color:var(--teal);text-underline-offset:2px}
+.tag{color:var(--teal);margin:4mm 0 2.2mm}
+.lead{color:var(--grey);margin-bottom:3mm}
+table{width:100%;border-collapse:collapse;font-size:9.45pt;line-height:1.16;text-align:left}
+td,th{padding:1.02mm 1.15mm;border-bottom:.2mm solid var(--line);vertical-align:middle}
+thead th{color:var(--grey);font-size:8.6pt}
+.band th{background:var(--ice);color:var(--blue);font-size:9.7pt;padding:1.2mm}
+.band small{font-weight:400;font-size:8.6pt;margin-left:2mm}
+.num{color:var(--teal);font-size:9pt;letter-spacing:0}
+.id{width:13mm}
+.owner{width:32mm}
+.requires{width:34mm}
+.dep{font-size:8.45pt;color:var(--grey)}
+.last{background:var(--mint);margin-top:3mm;padding:2.6mm 3mm;font-size:10pt}
+.extra{color:var(--grey);font-size:9.25pt;margin-top:2.6mm}
+footer{padding-top:2.3mm;margin-top:5mm;border-top:.25mm solid var(--line);color:var(--grey)}
+.socket{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4mm;margin-bottom:4mm}.socket p{font-size:10pt}.socket b{display:block;color:var(--teal);margin-bottom:1mm}
+@media screen and (max-width:710px){.socket{grid-template-columns:1fr}}
+@media screen and (max-width:710px){article{margin:0 0 12px;padding:4.5vw}header{font-size:8pt}h1{font-size:20pt}.queue,.queue tbody,.queue td,.queue th{display:block}.queue thead{display:none}.queue tr{display:grid;grid-template-columns:14mm 1fr;gap:0 1.5mm;padding:2.5mm 0;border-bottom:1px solid var(--line)}.queue td{padding:.5mm 0;font-size:10pt;border:none}.queue td:nth-child(3),.queue td:nth-child(4){grid-column:2;font-size:9.2pt}.queue td:nth-child(3){color:var(--teal)}.queue .dep:before{content:"Requires   "}.queue .band{display:block;padding:0}.band th{padding:2mm}.band small{display:block;margin-left:0}.chart td,.chart th{font-size:9.2pt}.chart{overflow-wrap:anywhere}}
+tr:target{background:var(--sand)}.dep a{display:inline-block}
+</style>
+</head>
+<body>
+<article id="rounds">
+<header><b>miniMIDI &nbsp;/&nbsp; B7</b><span>Proposed queue &nbsp;·&nbsp; 20 Dec 2026</span></header>
+<h1>27 experiments before R32</h1>
+<p class="lead">Use the three existing YDs first. Independent offline work can run in parallel. Dependencies shown here refer to these 27 experiments. Equipment availability is checked separately.</p>
+<table class="queue">
+<thead><tr><th class="id">ID</th><th>Experiment</th><th class="owner">Lead</th><th class="requires">Needs</th></tr></thead>
+<tbody>
+<tr class="band"><th colspan="4">Existing YDs and powered hub<small>One physical operator. Keep R39 conditional on measured release.</small></th></tr>
+<tr id="R37" data-key="T1" data-owner="audio-buffers"><td class="num">R37</td><td>Rehearse three TDM senders on separate wires</td><td>Audio Buffers</td><td class="dep">—</td></tr>
+<tr id="R38" data-key="T2" data-owner="probe-hub"><td class="num">R38</td><td>Measure pin release during faults, resets and clock loss</td><td>Probe Hub</td><td class="dep"><a href="#R37">R37</a></td></tr>
+<tr id="R39" data-key="T3" data-owner="audio-buffers"><td class="num">R39</td><td>Share one TDM data wire across three YDs if R38 passes</td><td>Audio Buffers</td><td class="dep"><a href="#R38">R38</a></td></tr>
+<tr id="R40" data-key="U1" data-owner="stack-boot"><td class="num">R40</td><td>Update YD B over probe UART and prove rollback</td><td>Stack Boot</td><td class="dep">—</td></tr>
+<tr id="R41" data-key="U2" data-owner="stack-boot"><td class="num">R41</td><td>Send the same update over I²C</td><td>Stack Boot</td><td class="dep"><a href="#R40">R40</a></td></tr>
+<tr id="R42" data-key="U3" data-owner="audio-buffers"><td class="num">R42</td><td>Transfer firmware over TDM using dedicated lanes</td><td>Audio Buffers</td><td class="dep"><a href="#R40">R40</a> <a href="#R37">R37</a></td></tr>
+<tr id="R43" data-key="L1" data-owner="lua-runtime"><td class="num">R43</td><td>Test independent Lua shells over USB and both UARTs</td><td>Lua Runtime</td><td class="dep">—</td></tr>
+<tr id="R44" data-key="U4" data-owner="stack-boot"><td class="num">R44</td><td>Run all three updates from Lua and test recovery</td><td>Stack Boot</td><td class="dep"><a href="#R43">R43</a> <a href="#R40">R40</a> <a href="#R41">R41</a> <a href="#R42">R42</a></td></tr>
+<tr id="R45" data-key="Q19" data-owner="usb-descriptors"><td class="num">R45</td><td>Time real APC notes to Studio Zero’s digital audio return</td><td>USB Descriptors</td><td class="dep">—</td></tr>
+<tr class="band"><th colspan="4">Offline work that can overlap bench tests<small>R46 can start alongside R37.</small></th></tr>
+<tr id="R46" data-key="F1" data-owner="mmedia"><td class="num">R46</td><td>Build a portable song, sample, instrument and script pack</td><td>mMedia</td><td class="dep">—</td></tr>
+<tr id="R47" data-key="F3" data-owner="sequencer"><td class="num">R47</td><td>Test clock, transport, both recording starts and Keep 8</td><td>Sequencer</td><td class="dep"><a href="#R46">R46</a></td></tr>
+<tr id="R48" data-key="V1" data-owner="virtual-rig"><td class="num">R48</td><td>Rehearse lost frames, stale routes and held notes in WASM</td><td>Virtual Rig</td><td class="dep"><a href="#R37">R37</a></td></tr>
+<tr class="band"><th colspan="4">Separate hardware checks<small>R51 needs its own USB setup.</small></th></tr>
+<tr id="R49" data-key="P1" data-owner="probe-hub"><td class="num">R49</td><td>Qualify four matching ports on a spare probe</td><td>Probe Hub</td><td class="dep">—</td></tr>
+<tr id="R50" data-key="H1" data-owner="usb-descriptors"><td class="num">R50</td><td>Test WeAct native USB, PIO host, jumper and recovery</td><td>USB Descriptors</td><td class="dep">—</td></tr>
+<tr id="R51" data-key="Q20" data-owner="usb-descriptors"><td class="num">R51</td><td>Swap roles on a separate rig. Native host, PIO MIDI and serial</td><td>USB Descriptors</td><td class="dep"><a href="#R50">R50</a></td></tr>
+<tr class="band"><th colspan="4">New bench after Jill releases the old one<small>R52 includes the removable socket carriers.</small></th></tr>
+<tr id="R52" data-key="P2" data-owner="probe-hub"><td class="num">R52</td><td>Commission the socketed rig, peripherals and four probe ports</td><td>Probe Hub</td><td class="dep"><a href="#R49">R49</a> <a href="#R50">R50</a></td></tr>
+<tr id="R53" data-key="D1" data-owner="stack-boot"><td class="num">R53</td><td>Discover, silence and update a compute Zero without USB</td><td>Stack Boot</td><td class="dep"><a href="#R52">R52</a> <a href="#R41">R41</a> <a href="#R44">R44</a></td></tr>
+<tr id="R54" data-key="S1" data-owner="object-store"><td class="num">R54</td><td>Load and save SD performances, test boot choice and recovery</td><td>Object Store</td><td class="dep"><a href="#R52">R52</a> <a href="#R46">R46</a></td></tr>
+<tr id="R55" data-key="S2" data-owner="dsp-vm"><td class="num">R55</td><td>Play SoundFont and Decent Sampler alongside the starter synth</td><td>DSP-VM</td><td class="dep"><a href="#R54">R54</a> <a href="#R46">R46</a></td></tr>
+<tr id="R56" data-key="L2" data-owner="lua-runtime"><td class="num">R56</td><td>Control the rig and run real SD scripts from Lua</td><td>Lua Runtime</td><td class="dep"><a href="#R43">R43</a> <a href="#R54">R54</a> <a href="#R55">R55</a> <a href="#R53">R53</a></td></tr>
+<tr id="R57" data-key="H2" data-owner="usb-descriptors"><td class="num">R57</td><td>Discover arbitrary USB devices and open streams on demand</td><td>USB Descriptors</td><td class="dep"><a href="#R50">R50</a> <a href="#R52">R52</a></td></tr>
+<tr id="R58" data-key="H3" data-owner="usb-descriptors"><td class="num">R58</td><td>Compare USB audio paths and run two audio devices together</td><td>USB Descriptors</td><td class="dep"><a href="#R57">R57</a></td></tr>
+<tr id="R59" data-key="B1" data-owner="usb-descriptors"><td class="num">R59</td><td>Bridge MIDI and audio between two computers</td><td>USB Descriptors</td><td class="dep"><a href="#R53">R53</a> <a href="#R57">R57</a></td></tr>
+<tr id="R60" data-key="B2" data-owner="patchbay"><td class="num">R60</td><td>Switch between USB and TDM without doubling notes</td><td>Patchbay</td><td class="dep"><a href="#R53">R53</a> <a href="#R57">R57</a> <a href="#R37">R37</a></td></tr>
+<tr id="R61" data-key="F2" data-owner="apc-emulator"><td class="num">R61</td><td>Play, edit, name and recall a set from the APC and OLED</td><td>APC Emulator</td><td class="dep"><a href="#R60">R60</a> <a href="#R47">R47</a> <a href="#R55">R55</a></td></tr>
+<tr id="R62" data-key="D2" data-owner="dsp-vm"><td class="num">R62</td><td>Measure scaling from one to five compute Zeros</td><td>DSP-VM</td><td class="dep"><a href="#R53">R53</a></td></tr>
+<tr class="band"><th colspan="4">Combined qualification<small></small></th></tr>
+<tr id="R63" data-key="I1" data-owner="usb-descriptors"><td class="num">R63</td><td>Qualify one release across both chips and optional hardware</td><td>USB Descriptors</td><td class="dep"><a href="#R44">R44</a> <a href="#R56">R56</a> <a href="#R58">R58</a> <a href="#R59">R59</a> <a href="#R60">R60</a> <a href="#R62">R62</a> <a href="#R61">R61</a> <a href="#R48">R48</a></td></tr>
+</tbody></table>
+<p class="last"><b>R32 &nbsp;·&nbsp; USB Descriptors</b> &nbsp; After qualification, demonstrate a cold start and an APC performance without a computer. Verify recovery, deliver the player’s guide and deploy one release for both chip families.</p>
+<p class="extra">Keep the present wiring for Jill’s review of the TDM and update results, the latency baseline and the spare hardware checks. A failed shared-wire test leaves dedicated lanes available. R51 uses a separate USB setup and does not block commissioning.</p>
+<h2>While Jill prepares the new bench</h2>
+<p class="extra">Preserve early comparisons for the small sine instrument, prompted recording, the revised 40-pad keypad, Files and OLED responsiveness, and Studio settings over serial Lua. Test save failure and boot selection on disposable files. Repeat the relevant checks on the final hardware. Use the existing card only for reads.</p>
+<h2>Plug-in boards for R52</h2>
+<p class="lead">Put the female headers on top of each carrier and route the connections underneath. Fit mating male pins facing down. Count hole centres on a 2.54 mm grid, starting at column 1. Check with the actual board resting in its loose sockets before soldering.</p>
+<div class="socket">
+<p><b>WeAct RP2350B</b>Two double-row sockets, 15 positions long. Columns 1, 2, 15 and 16. Outer rows span 15 intervals. Keep the offset H4 debug connector on its own lead. <a href="https://github.com/WeActStudio/WeActStudio.RP2350BCoreBoard/blob/main/HDK/3D_RP350B.step">WeAct model</a></p>
+<p><b>YD-RP2040 V1.3</b>Two 20-position strips. Columns 1 and 8, seven intervals between centres. Keep the debug connector accessible. <a href="https://www.nznelectronics.co.nz/products/rp2040-development-board-usb-c-16mb-flash-pico-compatible">YD dimensions</a></p>
+<p><b>RP2040-Zero</b>Two nine-position side strips. Columns 1 and 7, six intervals apart. Leave room for short-edge pins if needed. The four-port probe uses some of them. <a href="https://www.waveshare.com/w/upload/f/f4/900px-RP2040-Zero-details-size.jpg">Waveshare drawing</a></p>
+</div>
+<p class="extra">These are nominal spacings. Mark the USB end and signal names on each carrier. The wiring view from underneath is mirrored. Check clearance for the underside components, cables and jumper. Test continuity and adjacent-pad isolation with power disconnected. Change modules with power off. Keep the existing probe and rig intact.</p>
+<footer><span>20 Dec 2026 &nbsp;·&nbsp; review copy</span><span>R37–R63 &nbsp;·&nbsp; proposed IDs</span></footer>
+</article>
+</body>
+</html>
