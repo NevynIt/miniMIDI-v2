@@ -139,6 +139,28 @@ class RoundTests(unittest.TestCase):
         self.assertEqual(len(self.log.read_text().splitlines()), 1)
         self.assertEqual(self.call("status"), self.call("status", cwd=self.other))
 
+    def test_hardware_reservations(self):
+        for pair in (("R37", "R40"), ("R49", "R50")):
+            outcomes = self.race(*pair)
+            self.assertEqual(sorted(r.returncode for r in outcomes), [0, 2])
+            self.assertIn("reserved by", "".join(r.stderr for r in outcomes))
+        ledger = json.loads(self.call("status", "--json"))
+        self.assertEqual(len(ledger["active"]), 2)
+        self.assertTrue(ledger["rounds"]["R43"]["conflict"])
+        self.assertFalse(ledger["rounds"]["R46"]["conflict"])
+        self.call("start", "R46", "mmedia")
+        self.assertIn("Three rounds", self.call("start", "R12", "dsp-vm", ok=False))
+        for key, entry in ledger["active"].items():
+            self.call("done", key, entry["claim"], "released")
+        self.call("start", "R43", "lua-runtime")
+
+    def test_combined_rig_and_owner(self):
+        self.call("start", "R50", "usb-descriptors")
+        self.assertIn("already owns", self.call("start", "R45", "other", ok=False))
+        rows = json.loads(self.call("status", "--json"))["rounds"]
+        self.assertEqual(rows["R52"]["resources"], ["bench", "rp2350"])
+        self.assertTrue(all(rows[f"R{i}"]["resources"] is not None for i in range(37, 64)))
+
     def test_distinct_round_race(self):
         outcomes = self.race("R10", "R12")
         self.assertEqual([r.returncode for r in outcomes], [0, 0])

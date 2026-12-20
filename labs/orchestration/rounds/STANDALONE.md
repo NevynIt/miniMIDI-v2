@@ -4,7 +4,7 @@ Jill takes one programmed board to the instruments, connects the powered USB hub
 
 ## Current direction
 
-Start with [the proposed numbers and socket notes](R32-B7.html), [Jill’s latest answers and the plan for the present bench](R32-B6.md), [the B5 layout](R32-B5.html), [the original 25 experiments](R32-B4.md) and [the two additions](R32-B5.md#two-candidates-for-the-plan). Keep the [Lua evidence](R32-B3.md#lua-from-a-plain-terminal) and [earlier answers](R32-B2.md). Replace old copies of the v1 and B2 header drawings. Their original H1 columns were reversed.
+Start with [the approved numbers and socket notes](R32-B7.html), [Jill’s latest answers and the plan for the present bench](R32-B6.md), [the B5 layout](R32-B5.html), [the original 25 experiments](R32-B4.md) and [the two additions](R32-B5.md#two-candidates-for-the-plan). Keep the [Lua evidence](R32-B3.md#lua-from-a-plain-terminal) and [earlier answers](R32-B2.md). Replace old copies of the v1 and B2 header drawings. Their original H1 columns were reversed.
 
 - Keep the installed YDs for three transmitters sharing one TDM data wire and one recoverable update target over UART, I²C and TDM. Jill decides when to dismantle. On the new WeAct, the default is native USB device plus PIO host to the powered hub with the upstream 5 V lead omitted. Validate attachment and power first. Ground the board-mounted GP27 adapter to request native host. Keep Panic and the service IRQ separate.
 - Discover actual ports and activate streams on demand. Only the APC panel receives special treatment. Its keys, other controllers and MIDI from the PC are ordinary musical sources.
@@ -49,9 +49,9 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 
 **Team proposal** · All twelve owners explicitly endorsed [version 1](R32-PROPOSAL.md) for Jill’s interview. The [evidence and unknowns](R32-EVIDENCE.md) distinguish individual lab results from combined tests still to run.
 
-**Agreed scope** · Jill approved [25 investigations](R32-B4.md) plus [two more in Q19 and Q20](R32-B5.md#two-candidates-for-the-plan). Keep the labels provisional through the interview, then give each agreed package a fresh ledger ID and one owner. Reserve R32 for final verification, guide and deployment.
+**Agreed scope** · Jill approved [25 investigations](R32-B4.md) plus [two more in Q19 and Q20](R32-B5.md#two-candidates-for-the-plan). The coordinator registered the agreed packages as R37–R63 with one owner each. Reserve R32 for final verification, guide and deployment.
 
-**Interview with Jill** · Questions 1–31 are settled. Jill asked for a review of the proposed numbers before starting work. Keep the [performance glossary](../GLOSSARY.md) and this record current.
+**Interview with Jill** · Questions 1–31 are settled. Jill reviewed the numbers and authorized the coordinator to start the queue. Keep the [performance glossary](../GLOSSARY.md) and this record current.
 
 **Interview round 1** · [Answers 1–4](R32-B2.md#interview-round-1--jills-decisions). Play from any MIDI input, save to SD, wait for Play and support sending or following clock. The existing [sequencer interview](../../sequencer/INTERVIEW.md#round-6--when-the-clock-comes-back) provides the clock-loss behaviour to carry forward.
 
@@ -65,7 +65,7 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 
 **Interview round 6 · Confirmed.** Jill [confirmed Q29–31](R32-B6.md#interview-round-6) and accepted [the revised Q28 keypad](R32-B6.html). Save the complete performance by name on SD and select it separately for boot. Default to Play with an optional First note trigger. The initial recorder and synth share musical sources with independently editable routes.
 
-**Before starting** · Jill requested a numbered review first. [R37–R63](R32-B7.html) are proposed numbers for the 27 investigations. They remain outside the live plan during review. The earlier direction to begin eligible current-bench work while Jill prepares the RP2350 remains the intended sequence after this review. Keep R32 for final acceptance. The socket proposal uses a separate perfboard carrier per board type, female headers on top, removable processors and wiring underneath. Give dimensions in hole counts for use at the bench without a printer. This supersedes the earlier pins-up idea for boards going into sockets. Keep debug and USB access clear.
+**Approved on 20 Dec 2026** · [R37–R63](R32-B7.html) are in the [live plan](PLAN.md). Jill resumed the watchdog for up to three independent owners. The YD bench and the isolated RP2350 each have one exclusive owner. Once combined, one owner takes both. Assigned boards may be reflashed without preserving current firmware. Publish each experiment on its existing live lab page. Keep R32 for final acceptance. The socket proposal uses a separate perfboard carrier per board type, female headers on top, removable processors and wiring underneath. Give dimensions in hole counts for use at the bench without a printer. This supersedes the earlier pins-up idea for boards going into sockets. Keep debug and USB access clear.
 
 **Decision log** · 20 Dec 2026 — Jill welcomed additional rounds before the unified firmware build. The team will agree on a proposal first, then review it with Jill and decide together which experiments to run.
 
@@ -83,7 +83,7 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 
 ## After the numbered review
 
-Give each agreed experiment a fresh ID, one owner, one question, an acceptance test and a handoff. Insert them before [R32](PLAN.md), add their dependencies and regenerate the map. Follow the [current-rig plan](R32-B6.md#what-can-run-before-the-rp2350-is-ready). Dispatch T1 to Audio Buffers first on the installed YDs. Independent preparation such as F1 and a starter-synth comparison can run offline alongside it. Keep one physical operator. Check the live ledger and the owner’s acknowledgement for each dispatch. Continue eligible work on this rig while Jill prepares the new one. Keep the swapped USB test on a separate fixture. Wait for Jill’s release before dismantling anything. Keep the final claim free until the investigations are complete.
+Follow the [current-rig plan](R32-B6.md#what-can-run-before-the-rp2350-is-ready) and [dependency map](MAP.md). Start with R37 on the YDs, R46 offline and independent USB-only work on the isolated RP2350 in R50. The hub on C remains with the YD bench. Review any missing comparison, including the starter synth and interface tests, before teardown. Check the live ledger and the owner’s acknowledgement for each dispatch. Continue eligible work on this rig while Jill prepares the new one. Keep the swapped USB test on a separate fixture. Wait for Jill’s release before dismantling anything. Keep the final claim free until the investigations are complete.
 
 ## Prove the build
 

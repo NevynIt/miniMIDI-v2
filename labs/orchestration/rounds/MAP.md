@@ -41,6 +41,33 @@ flowchart LR
     R34["R34 · object-store"]
     R35["R35 · dsp-vm"]
     R36["R36 · dsp-vm"]
+    R37["R37 · audio-buffers"]
+    R38["R38 · probe-hub"]
+    R39["R39 · audio-buffers"]
+    R40["R40 · stack-boot"]
+    R41["R41 · stack-boot"]
+    R42["R42 · audio-buffers"]
+    R43["R43 · lua-runtime"]
+    R44["R44 · stack-boot"]
+    R45["R45 · usb-descriptors"]
+    R46["R46 · mmedia"]
+    R47["R47 · sequencer"]
+    R48["R48 · virtual-rig"]
+    R49["R49 · probe-hub"]
+    R50["R50 · usb-descriptors"]
+    R51["R51 · usb-descriptors"]
+    R52["R52 · probe-hub"]
+    R53["R53 · stack-boot"]
+    R54["R54 · object-store"]
+    R55["R55 · dsp-vm"]
+    R56["R56 · lua-runtime"]
+    R57["R57 · usb-descriptors"]
+    R58["R58 · usb-descriptors"]
+    R59["R59 · usb-descriptors"]
+    R60["R60 · patchbay"]
+    R61["R61 · apc-emulator"]
+    R62["R62 · dsp-vm"]
+    R63["R63 · usb-descriptors"]
     R32["R32 · usb-descriptors"]
     R03 --> R04
     R04 --> R05
@@ -69,6 +96,51 @@ flowchart LR
     R09 --> R31
     R17 --> R35
     R35 --> R36
+    R37 --> R38
+    R38 --> R39
+    R40 --> R41
+    R40 --> R42
+    R37 --> R42
+    R43 --> R44
+    R40 --> R44
+    R41 --> R44
+    R42 --> R44
+    R46 --> R47
+    R37 --> R48
+    R50 --> R51
+    R49 --> R52
+    R50 --> R52
+    R52 --> R53
+    R41 --> R53
+    R44 --> R53
+    R52 --> R54
+    R46 --> R54
+    R54 --> R55
+    R46 --> R55
+    R43 --> R56
+    R54 --> R56
+    R55 --> R56
+    R53 --> R56
+    R50 --> R57
+    R52 --> R57
+    R57 --> R58
+    R53 --> R59
+    R57 --> R59
+    R53 --> R60
+    R57 --> R60
+    R37 --> R60
+    R60 --> R61
+    R47 --> R61
+    R55 --> R61
+    R53 --> R62
+    R44 --> R63
+    R56 --> R63
+    R58 --> R63
+    R59 --> R63
+    R60 --> R63
+    R62 --> R63
+    R61 --> R63
+    R48 --> R63
     R11 --> R32
     R14 --> R32
     R15 --> R32
@@ -89,30 +161,34 @@ flowchart LR
     R34 --> R32
     R35 --> R32
     R36 --> R32
+    R39 --> R32
+    R45 --> R32
+    R51 --> R32
+    R63 --> R32
 ```
 
 | Round | Requires | Helpful | Required by | Also helps |
 |---|---|---|---|---|
 | R01 Hear each speaker through both microphones | — | R26 | R30 | R02 R19 R27 |
-| R02 Play one phrase around three physical boards | — | R01 R26 | R21 R22 R23 R29 | R05 R06 R15 R16 R19 R33 |
+| R02 Play one phrase around three physical boards | — | R01 R26 | R21 R22 R23 R29 | R05 R06 R15 R16 R19 R33 R37 |
 | R03 Make the jump itself playable | — | R26 | R04 | R24 |
 | R04 Put program, route and automation cues on the score | R03 | R24 | R05 R06 R07 | R18 |
 | R05 Let one curve play several controls | R04 | R02 R26 | R07 R27 | R06 R14 R15 R22 R24 |
 | R06 Change the wiring on a beat | R04 | R02 R05 | R07 | R23 |
 | R07 Let the setup script finish | R04 R05 R06 | R12 | R08 | — |
-| R08 Give every Studio performance one lifecycle | R07 | R09 R18 | R29 | R25 R34 |
+| R08 Give every Studio performance one lifecycle | R07 | R09 R18 | R29 | R25 R34 R46 |
 | R09 Embed an APC Key 25 anywhere | — | R19 | R20 R31 | R08 R10 R11 R21 |
 | R10 Patch separate browser tabs together | — | R09 | R11 R21 | R20 |
 | R11 Extend the same ports beyond one browser | R10 | R09 R19 | R32 | R29 |
-| R12 Play a SoundFont and a Decent Sampler preset as instruments | — | R13 R16 | R14 | R07 R17 R25 R27 |
+| R12 Play a SoundFont and a Decent Sampler preset as instruments | — | R13 R16 | R14 | R07 R17 R25 R27 R46 |
 | R13 Find out how many simultaneous reads the card sustains | — | R26 | R14 R15 R17 | R12 R28 R34 |
 | R14 Play a palette larger than RAM from SD | R12 R13 | R05 R15 R28 | R32 | R29 |
 | R15 Turn SD into a tape machine | R13 | R02 R05 | R32 | R14 |
 | R16 Price the VM, native kernels and memory placement | — | R02 R26 | R17 | R12 R18 R22 R28 R35 R36 |
 | R17 Load a native instrument from the card | R13 R16 | R12 R18 | R35 R32 | R36 |
 | R18 Edit a running instrument or effect | — | R04 R16 | R29 | R08 R17 R28 |
-| R19 Play the second Zero as an external synth | — | R02 R01 | R32 | R09 R11 R20 R34 |
-| R20 Compare virtual and physical APC feedback | R09 | R19 R10 | R32 | R21 |
+| R19 Play the second Zero as an external synth | — | R02 R01 | R32 | R09 R11 R20 R34 R45 |
+| R20 Compare virtual and physical APC feedback | R09 | R19 R10 | R32 | R21 R45 |
 | R21 Rehearse the physical stack in WASM | R02 R10 | R09 R20 R23 | R32 | — |
 | R22 Spread one instrument over several boards | R02 | R05 R16 R28 | R32 | R33 |
 | R23 Lose an effect and keep playing | R02 | R06 R28 | R32 | R21 R29 |
@@ -121,11 +197,38 @@ flowchart LR
 | R26 Inspect any signal along a route | — | — | R32 | R01 R02 R03 R05 R13 R16 |
 | R27 Play one instrument with another | R05 | R01 R12 | R32 | — |
 | R28 Show why a patch fits | — | R13 R16 R18 | R32 | R14 R22 R23 R35 |
-| R29 Play one complete concert without a browser | R02 R08 R18 | R11 R14 R23 R24 | R32 | — |
+| R29 Play one complete concert without a browser | R02 R08 R18 | R11 R14 R23 R24 | R32 | R37 |
 | R30 Recheck the four acoustic paths in a quiet room | R01 | — | R32 | — |
 | R31 Switch APC surface pages while playing | R09 | — | R32 | — |
-| R33 Compare a real USB-only RP2350 with the RP2040 | — | R22 R02 | R32 | R36 |
+| R33 Compare a real USB-only RP2350 with the RP2040 | — | R22 R02 | R32 | R36 R50 |
 | R34 Serve Studio from external storage and measure the flash saved | — | R13 R19 R08 | R32 | — |
 | R35 Share native instrument pieces in a 64-page SRAM pool | R17 | R16 R28 | R36 R32 | — |
-| R36 Time the shared instrument pool on a physical RP2350 | R35 | R16 R17 R33 | R32 | — |
-| R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 | — | — | — |
+| R36 Time the shared instrument pool on a physical RP2350 | R35 | R16 R17 R33 | R32 | R50 |
+| R37 Rehearse three TDM senders on separate wires | — | R02 R29 | R38 R42 R48 R60 | — |
+| R38 Measure pin release during faults, resets and clock loss | R37 | — | R39 | — |
+| R39 Share one TDM data wire across three YDs if R38 passes | R38 | — | R32 | — |
+| R40 Update YD B over probe UART and prove rollback | — | — | R41 R42 R44 | — |
+| R41 Send the same update over I²C | R40 | — | R44 R53 | — |
+| R42 Transfer firmware over TDM using dedicated lanes | R40 R37 | — | R44 | — |
+| R43 Test independent Lua shells over USB and both UARTs | — | — | R44 R56 | — |
+| R44 Run all three updates from Lua and test recovery | R43 R40 R41 R42 | — | R53 R63 | — |
+| R45 Time real APC notes to Studio Zero’s digital audio return | — | R19 R20 | R32 | — |
+| R46 Build a portable song, sample, instrument and script pack | — | R12 R08 | R47 R54 R55 | — |
+| R47 Test clock, transport, both recording starts and Keep 8 | R46 | — | R61 | — |
+| R48 Rehearse lost frames, stale routes and held notes in WASM | R37 | — | R63 | — |
+| R49 Qualify four matching ports on a spare probe | — | — | R52 | — |
+| R50 Test WeAct native USB, PIO host, jumper and recovery | — | R33 R36 | R51 R52 R57 | — |
+| R51 Swap roles on a separate rig. Native host, PIO MIDI and serial | R50 | — | R32 | — |
+| R52 Commission the socketed rig, peripherals and four probe ports | R49 R50 | — | R53 R54 R57 | — |
+| R53 Discover, silence and update a compute Zero without USB | R52 R41 R44 | — | R56 R59 R60 R62 | — |
+| R54 Load and save SD performances, test boot choice and recovery | R52 R46 | — | R55 R56 | — |
+| R55 Play SoundFont and Decent Sampler alongside the starter synth | R54 R46 | — | R56 R61 | — |
+| R56 Control the rig and run real SD scripts from Lua | R43 R54 R55 R53 | — | R63 | — |
+| R57 Discover arbitrary USB devices and open streams on demand | R50 R52 | — | R58 R59 R60 | — |
+| R58 Compare USB audio paths and run two audio devices together | R57 | — | R63 | — |
+| R59 Bridge MIDI and audio between two computers | R53 R57 | — | R63 | — |
+| R60 Switch between USB and TDM without doubling notes | R53 R57 R37 | — | R61 R63 | — |
+| R61 Play, edit, name and recall a set from the APC and OLED | R60 R47 R55 | — | R63 | — |
+| R62 Measure scaling from one to five compute Zeros | R53 | — | R63 | — |
+| R63 Qualify one release across both chips and optional hardware | R44 R56 R58 R59 R60 R62 R61 R48 | — | R32 | — |
+| R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 | — | — | — |
