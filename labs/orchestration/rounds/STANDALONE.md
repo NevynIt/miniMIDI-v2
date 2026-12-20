@@ -4,9 +4,9 @@ Jill takes one programmed board to the instruments, connects the powered USB hub
 
 ## Current direction
 
-Read [the B3 review and console requirements](R32-B3.md) and [the B3 bench and player guide](R32-B3.html). They update [Jill’s earlier answers](R32-B2.md). Replace old copies of the v1 and B2 header drawings. Their original H1 columns were reversed.
+Start with [the proposed split into 25 experiments](R32-B4.md) and [the B4 bench and player guide](R32-B4.html). Keep the [Lua evidence](R32-B3.md#lua-from-a-plain-terminal) and [earlier answers](R32-B2.md). Replace old copies of the v1 and B2 header drawings. Their original H1 columns were reversed.
 
-- Before dismantling anything, consider a TDM handoff trial on the installed three YDs and qualify the spare WeAct’s host power path and recovery. Keep KEY for Panic. The fresh harness has three bus peers with interchangeable debug access. Keep native USB hosting as the standalone reference and compare a two-computer bridge with a separate PIO host.
+- Keep the installed YDs for three transmitters sharing one TDM data wire and one recoverable update target over UART, I²C and TDM. Jill decides when to dismantle. On the new WeAct, the default is native USB device plus PIO host to the powered hub with the upstream 5 V lead omitted. Validate attachment and power first. Ground the board-mounted GP27 adapter to request native host. Keep Panic and the service IRQ separate.
 - Discover actual ports and activate streams on demand. Only the APC panel receives special treatment. Its keys, other controllers and MIDI from the PC are ordinary musical sources.
 - One release, the same musical functions on both chip families, capacity by measurement. Fit A with one microSD, OLED, RGB strip, microphone and dedicated I²S amp and speaker. Keep the standalone board useful with just USB.
 - **USB serial is a Lua console.** From a plain terminal browse available storage, change instruments, effects, mix, routes and score settings, and run a chosen Lua file from a real SD card. Keep both UART consoles where exposed. Private shells share the live instrument. Keep recovery, Panic and native playback independent of Lua. Verify access to A through a selectable peer or UART when its native port hosts the hub.
@@ -49,7 +49,7 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 
 **Team proposal** · All twelve owners explicitly endorsed [version 1](R32-PROPOSAL.md) for Jill’s interview. The [evidence and unknowns](R32-EVIDENCE.md) distinguish individual lab results from combined tests still to run.
 
-**Proposed rounds** · [Revised experiment list](R32-B3.md#proposed-experiments). Recovery must override a held role jumper. No IDs or claims issued.
+**Proposed rounds** · [B4 dependencies and test plan](R32-B4.md). The labels are for review. Once Jill agrees, turn the approved packages into separately owned rounds with fresh ledger IDs. Reserve R32 for final verification, guide and deployment.
 
 **Interview with Jill** · In progress using grill-with-docs. Group independent decisions in each round. Record Jill’s answers and reasons before asking dependent questions. Keep the [performance glossary](../GLOSSARY.md) current. Confirm the shared understanding with Jill before starting work.
 
@@ -57,7 +57,7 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 
 **Interview round 2 · Fresh harness** · Jill chose a WeAct and two YDs on TDM and I²C. B faces a computer and C joins the powered hub. She wants a role jumper on the board, the full local peripherals on A and room for one or two USB-free compute Zeros. She asked to test a two-computer bridge, dynamic TDM allocation and an independent Panic signal. Treat the third YD as a spare for now.
 
-**Interview round 3 · Open** · [Discuss priorities, selector, Panic and the Lua prompt](R32-B3.md#next-decisions). Final experiment order, physical pin assignments and live defaults are pending. Keep the original three YDs intact until Jill agrees on the next step.
+**Interview round 3 · Jill’s answers** · Q9 immediate Lua, Q10 single-wire tests before teardown, Q11 on-board GP27 adapter, Q12 native device with PIO host by default and grounded native host alternate, Q13 separate shared Panic. Add a pre-teardown updater study, a four-port probe and a measured mounting plan. [Round 4 is open](R32-B4.md#next-interview).
 
 **Decision log** · 20 Dec 2026 — Jill welcomed additional rounds before the unified firmware build. The team will agree on a proposal first, then review it with Jill and decide together which experiments to run.
 
@@ -84,3 +84,5 @@ Give each agreed experiment a fresh ID, one owner, one question, an acceptance t
 3. Keep library media read-only. Use designated disposable SD media for save and interruption trials when assigned. Verify a failed save never writes to flash. Follow the [bench handback](../../environment/BENCH.md), [USB procedure](../../environment/USB.md) and Jill’s current permissions. Update the installed harness record only after physical verification.
 4. Produce one reproducible release with target-specific UF2 files, checksums, build settings and verified recovery. Verify model, port, full UID and image before deployment. Never flash on detection. Test the deployed build after a cold start away from the PC with compatible gear in different arrangements. Record which devices worked and any physical checks still pending.
 5. Hand Jill a short hookup diagram, APC control card, first-song exercise and recovery steps. Keep the release and evidence local. A build or simulated performance alone leaves physical deployment and standalone verification open.
+
+20 Dec 2026 — All twelve owners reviewed the B4 split and explicitly endorsed the revised dependencies. Jill’s approval of the proposed rounds and the new physical layout is pending. No new ledger IDs, claims, programming or wiring changes.
