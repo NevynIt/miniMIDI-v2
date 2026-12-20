@@ -117,8 +117,12 @@ def check(browser, base):
     assert len(set(downloads)) == 16
     for url in downloads:
         assert url.startswith(base + "firmware/") and url.endswith(".uf2")
-        response = page.request.head(url)
-        assert response.ok and int(response.headers['content-length']) >= 512 and int(response.headers['content-length']) % 512 == 0, url
+        # Pages can gzip the transfer. Check decoded UF2 blocks, not Content-Length.
+        response = page.request.get(url)
+        data = response.body()
+        assert response.ok and data and len(data) % 512 == 0, url
+        assert all(data[i:i+8] == b"UF2\nWQ]\x9e" for i in range(0, len(data), 512)), url
+        response.dispose()
     for width in (320, 390, 768, 1150):
         page.set_viewport_size({"width": width, "height": 900})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
