@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>miniMIDI · Proposed rounds and plug-in boards</title>
+<title>miniMIDI · Proposed rounds and breadboard layout</title>
 <style>
 :root{--ink:#132e40;--blue:#255078;--teal:#02665e;--grey:#48616b;--line:#b8cbd0;--ice:#eaf3f8;--mint:#e5f5ee;--sand:#fbf0d8;--brown:#75451a}
 *{box-sizing:border-box}
@@ -64,8 +64,8 @@ tr:target{background:var(--sand)}.dep a{display:inline-block}
 <tr id="R49" data-key="P1" data-owner="probe-hub"><td class="num">R49</td><td>Qualify four matching ports on a spare probe</td><td>Probe Hub</td><td class="dep">—</td></tr>
 <tr id="R50" data-key="H1" data-owner="usb-descriptors"><td class="num">R50</td><td>Test WeAct native USB, PIO host, jumper and recovery</td><td>USB Descriptors</td><td class="dep">—</td></tr>
 <tr id="R51" data-key="Q20" data-owner="usb-descriptors"><td class="num">R51</td><td>Swap roles on a separate rig. Native host, PIO MIDI and serial</td><td>USB Descriptors</td><td class="dep"><a href="#R50">R50</a></td></tr>
-<tr class="band"><th colspan="4">New bench after Jill releases the old one<small>R52 includes the removable socket carriers.</small></th></tr>
-<tr id="R52" data-key="P2" data-owner="probe-hub"><td class="num">R52</td><td>Commission the socketed rig, peripherals and four probe ports</td><td>Probe Hub</td><td class="dep"><a href="#R49">R49</a> <a href="#R50">R50</a></td></tr>
+<tr class="band"><th colspan="4">New bench after Jill releases the old one<small>R52 uses direct leads and breadboard junctions.</small></th></tr>
+<tr id="R52" data-key="P2" data-owner="probe-hub"><td class="num">R52</td><td>Commission the breadboard rig, peripherals and four probe ports</td><td>Probe Hub</td><td class="dep"><a href="#R49">R49</a> <a href="#R50">R50</a></td></tr>
 <tr id="R53" data-key="D1" data-owner="stack-boot"><td class="num">R53</td><td>Discover, silence and update a compute Zero without USB</td><td>Stack Boot</td><td class="dep"><a href="#R52">R52</a> <a href="#R41">R41</a> <a href="#R44">R44</a></td></tr>
 <tr id="R54" data-key="S1" data-owner="object-store"><td class="num">R54</td><td>Load and save SD performances, test boot choice and recovery</td><td>Object Store</td><td class="dep"><a href="#R52">R52</a> <a href="#R46">R46</a></td></tr>
 <tr id="R55" data-key="S2" data-owner="dsp-vm"><td class="num">R55</td><td>Play SoundFont and Decent Sampler alongside the starter synth</td><td>DSP-VM</td><td class="dep"><a href="#R54">R54</a> <a href="#R46">R46</a></td></tr>
@@ -83,14 +83,14 @@ tr:target{background:var(--sand)}.dep a{display:inline-block}
 <p class="extra">Keep the present wiring for Jill’s review of the TDM and update results, the latency baseline and the spare hardware checks. A failed shared-wire test leaves dedicated lanes available. R51 uses a separate USB setup and does not block commissioning.</p>
 <h2>While Jill prepares the new bench</h2>
 <p class="extra">Preserve early comparisons for the small sine instrument, prompted recording, the revised 40-pad keypad, Files and OLED responsiveness, and Studio settings over serial Lua. Test save failure and boot selection on disposable files. Repeat the relevant checks on the final hardware. Use the existing card only for reads.</p>
-<h2>Plug-in boards for R52</h2>
-<p class="lead">Put the female headers on top of each carrier and route the connections underneath. Fit mating male pins facing down. Count hole centres on a 2.54 mm grid, starting at column 1. Check with the actual board resting in its loose sockets before soldering.</p>
+<h2 id="layout">Direct leads and breadboards for R52</h2>
+<p class="lead">Place the boards on a nonconductive surface within reach of short jumpers. Keep the WeAct double rows clear of breadboard contacts. Leave USB, BOOT and RESET accessible.</p>
 <div class="socket">
-<p><b>WeAct RP2350B</b>Two double-row sockets, 15 positions long. Columns 1, 2, 15 and 16. Outer rows span 15 intervals. Keep the offset H4 debug connector on its own lead. <a href="https://github.com/WeActStudio/WeActStudio.RP2350BCoreBoard/blob/main/HDK/3D_RP350B.step">WeAct model</a></p>
-<p><b>YD-RP2040 V1.3</b>Two 20-position strips. Columns 1 and 8, seven intervals between centres. Keep the debug connector accessible. <a href="https://www.nznelectronics.co.nz/products/rp2040-development-board-usb-c-16mb-flash-pico-compatible">YD dimensions</a></p>
-<p><b>RP2040-Zero</b>Two nine-position side strips. Columns 1 and 7, six intervals apart. Leave room for short-edge pins if needed. The four-port probe uses some of them. <a href="https://www.waveshare.com/w/upload/f/f4/900px-RP2040-Zero-details-size.jpg">Waveshare drawing</a></p>
+<p><b>Direct leads</b>Connect each probe signal straight to its target. Give each port a ground return. Use direct leads for peripheral signals with a single destination.</p>
+<p><b>White SYB-46</b>Use a separate strip for each shared connection such as ground, SDA, SCL, bit clock and frame sync. Keep the TDM data lanes separate with a single writer on each.</p>
+<p><b>Red and green minis</b>Place one near A for local branches if needed. Keep the other free for tests. Check how the contacts are linked with power off. Verify each supply separately.</p>
 </div>
-<p class="extra">These are nominal spacings. Mark the USB end and signal names on each carrier. The wiring view from underneath is mirrored. Check clearance for the underside components, cables and jumper. Test continuity and adjacent-pad isolation with power disconnected. Change modules with power off. Keep the existing probe and rig intact.</p>
+<p class="extra">The spare probe uses the four-port image. Qualify it separately in R49 and complete the USB checks in R50 before combining the boards. Keep the installed probe and rig intact until Jill releases them.</p>
 <footer><span>20 Dec 2026 &nbsp;·&nbsp; review copy</span><span>R37–R63 &nbsp;·&nbsp; proposed IDs</span></footer>
 </article>
 </body>

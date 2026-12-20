@@ -4,9 +4,9 @@ Jill takes one programmed board to the instruments, connects the powered USB hub
 
 ## Current direction
 
-Start with [the approved numbers and socket notes](R32-B7.html), [Jill’s latest answers and the plan for the present bench](R32-B6.md), [the B5 layout](R32-B5.html), [the original 25 experiments](R32-B4.md) and [the two additions](R32-B5.md#two-candidates-for-the-plan). Keep the [Lua evidence](R32-B3.md#lua-from-a-plain-terminal) and [earlier answers](R32-B2.md). Replace old copies of the v1 and B2 header drawings. Their original H1 columns were reversed.
+Start with [the breadboard layout](#breadboard-layout-for-r52), [the approved numbers](R32-B7.html), [Jill’s latest answers and the plan for the present bench](R32-B6.md), [the B5 layout](R32-B5.html), [the original 25 experiments](R32-B4.md) and [the two additions](R32-B5.md#two-candidates-for-the-plan). Keep the [Lua evidence](R32-B3.md#lua-from-a-plain-terminal) and [earlier answers](R32-B2.md). Replace old copies of the v1 and B2 header drawings. Their original H1 columns were reversed.
 
-- Keep the installed YDs for three transmitters sharing one TDM data wire and one recoverable update target over UART, I²C and TDM. Jill decides when to dismantle. On the new WeAct, the default is native USB device plus PIO host to the powered hub with the upstream 5 V lead omitted. Validate attachment and power first. Ground the board-mounted GP27 adapter to request native host. Keep Panic and the service IRQ separate.
+- Keep the installed YDs for timing and update tests. R72 measured levels on separate data wires. R39 still needs independent exclusion and a measured positive handoff margin under load and faults before two drivers can share a wire. Jill decides when to dismantle. On the new WeAct, the default is native USB device plus PIO host to the powered hub with the upstream 5 V lead omitted. Validate attachment and power first. Ground the board-mounted GP27 adapter to request native host. Keep Panic and the service IRQ separate.
 - Discover actual ports and activate streams on demand. Only the APC panel receives special treatment. Its keys, other controllers and MIDI from the PC are ordinary musical sources.
 - One release, the same musical functions on both chip families, capacity by measurement. Fit A with one microSD, OLED, RGB strip, microphone and dedicated I²S amp and speaker. Keep the standalone board useful with just USB.
 - **USB serial is a Lua console.** From a plain terminal browse available storage, change instruments, effects, mix, routes and score settings, and run a chosen Lua file from a real SD card. Keep both UART consoles where exposed. Private shells share the live instrument. Keep recovery, Panic and native playback independent of Lua. Verify access to A through a selectable peer or UART when its native port hosts the hub.
@@ -65,7 +65,7 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 
 **Interview round 6 · Confirmed.** Jill [confirmed Q29–31](R32-B6.md#interview-round-6) and accepted [the revised Q28 keypad](R32-B6.html). Save the complete performance by name on SD and select it separately for boot. Default to Play with an optional First note trigger. The initial recorder and synth share musical sources with independently editable routes.
 
-**Approved on 20 Dec 2026** · [R37–R63](R32-B7.html) are in the [live plan](PLAN.md). Jill asked the watchdog to keep three or four independent rounds active where possible. The coordinator split out three early checks from the reviewed scope as R64 (starter sine), R65 (disposable save and boot tests) and R66 (emulated pad editor). They can proceed offline with finished inputs. The hardware rounds retain their original prerequisites. The YD bench and the isolated RP2350 each have one exclusive owner. Once combined, one owner takes both. Assigned boards may be reflashed without preserving current firmware. Publish each experiment on its existing live lab page. Keep R32 for final acceptance. The socket proposal uses a separate perfboard carrier per board type, female headers on top, removable processors and wiring underneath. Give dimensions in hole counts for use at the bench without a printer. This supersedes the earlier pins-up idea for boards going into sockets. Keep debug and USB access clear.
+**Approved on 20 Dec 2026** · [R37–R63](R32-B7.html) are in the [live plan](PLAN.md). Jill asked the watchdog to keep three or four independent rounds active where possible. The coordinator split out three early checks from the reviewed scope as R64 (starter sine), R65 (disposable save and boot tests) and R66 (emulated pad editor). They can proceed offline with finished inputs. The hardware rounds retain their original prerequisites. The YD bench and the isolated RP2350 each have one exclusive owner. Once combined, one owner takes both. Assigned boards may be reflashed without preserving current firmware. Publish each experiment on its existing live lab page. Keep R32 for final acceptance. Jill subsequently replaced the socket carriers and printed mounts with the [breadboard layout](#breadboard-layout-for-r52).
 
 **Decision log** · 20 Dec 2026 — Jill welcomed additional rounds before the unified firmware build. The team will agree on a proposal first, then review it with Jill and decide together which experiments to run.
 
@@ -94,6 +94,18 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 20 Dec 2026 — Jill assigned the standalone UART measurement R73 directly to Stack Boot before R44. To keep independent work moving while the YDs are reserved, the coordinator separated the offline parts of R49, R60 and R55 into R74 (four-port probe), R75 (route changes) and R76 (combined instruments). The hardware trials still require their original equipment and prerequisites.
 
 20 Dec 2026 — While R72 has the bench, Jill requested further independent work. The coordinator selected the stuck note exposed in R75 (R77), a sampled performance on the virtual APC (R78) and USB discovery with simulated device changes (R79). These supply comparisons for R60, R61 and R57 respectively. The physical checks and R50 hold remain in place.
+
+## Breadboard layout for R52
+
+20 Dec 2026 — Jill has prepared the spare probe and soldered the WeAct RP2350B headers. Use loose boards on an insulating surface, short removable jumpers and small breadboards. Omit the printed mounts and perfboard carriers. Keep USB, BOOT and RESET accessible.
+
+| Connection | Proposed arrangement |
+|---|---|
+| One source and one destination | Direct leads between headers for each probe signal and individual peripheral signals. Keep the WeAct double rows off the breadboard. |
+| Several connections to one signal | Use the white SYB-46 as a junction for common ground, SDA, SCL, BCLK and frame sync. Give each signal its own verified strip. Keep the data lanes separate with one writer per lane. |
+| A’s local peripherals | Use the mini breadboards only where a signal branches or a module needs support. Check each supply separately. Keep power feeds off the probe leads. |
+
+First qualify the separate RP2040-Zero probe with the R74 four-port image in R49. Its assignment differs from the installed three-port probe. R50 still needs the USB role and power checks. Leave the existing rig intact until Jill reviews the results and releases it. Verify the actual connections before R52. The proposed layout does not describe the installed bench.
 
 ## Firmware size for updates
 

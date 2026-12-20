@@ -430,13 +430,13 @@ Resources rp2350
 
 Follow [the separate Q20 trial](R32-B5.md#two-candidates-for-the-plan). Build and service both roles, then on a dedicated fixture verify power, pull-up and recovery. Exercise PIO USB serial Lua and MIDI with native hosting. Interrupt each path and check note releases. Report driver changes, supported transfer types and limits. This alternative leaves R52 independent.
 
-## R52 | probe-hub | L | Commission the socketed rig, peripherals and four probe ports
+## R52 | probe-hub | L | Commission the breadboard rig, peripherals and four probe ports
 
 Requires R49 R50
 
 Resources bench rp2350
 
-Verify power, connectors, A’s local peripherals, service and Panic conductors, and rotation of A, B, C and a compute Zero through the four ports. Keep SWD released for a UART-only Zero. Require Jill’s review and release of the original rig and confirmation of the new wiring. Include removable [socket carriers](R32-B7.html), local SD, OLED, LEDs, mic and I²S output. Hand back a verified inventory, recovery and idle procedure.
+Verify power, connectors, A’s local peripherals, service and Panic conductors, and rotation of A, B, C and a compute Zero through the four ports. Keep SWD released for a UART-only Zero. Require Jill’s review and release of the original rig and confirmation of the new wiring. Use [direct leads and breadboard junctions](STANDALONE.md#breadboard-layout-for-r52). Include local SD, OLED, LEDs, mic and I²S output. Hand back a verified inventory, recovery and idle procedure.
 
 ## R53 | stack-boot | L | Discover, silence and update a compute Zero without USB
 

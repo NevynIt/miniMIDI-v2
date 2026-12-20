@@ -285,7 +285,7 @@ flowchart LR
 | R49 Qualify four matching ports on a spare probe | — | R74 | R52 | — |
 | R50 Test WeAct native USB, PIO host, jumper and recovery | — | R33 R36 | R51 R52 R57 | — |
 | R51 Swap roles on a separate rig. Native host, PIO MIDI and serial | R50 | — | R32 | — |
-| R52 Commission the socketed rig, peripherals and four probe ports | R49 R50 | — | R53 R54 R57 | — |
+| R52 Commission the breadboard rig, peripherals and four probe ports | R49 R50 | — | R53 R54 R57 | — |
 | R53 Discover, silence and update a compute Zero without USB | R52 R41 R44 | — | R56 R59 R60 R62 | — |
 | R54 Load and save SD performances, test boot choice and recovery | R52 R46 | R65 | R55 R56 | — |
 | R76 Switch between the starter synth and sampled instruments offline | R12 R46 R64 | — | R78 R32 | R55 |
