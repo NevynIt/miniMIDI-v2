@@ -1,0 +1,45 @@
+Private RAM [private] 561b835ca7dc11406dde13d1281a8cec071671f187767e106d24ce0f6b43cb8c 2026-12-19T21:09:00Z
+slot=1 role=A id=0 uid=5044187888936B1C
+1797714540115 OK DIAG slot=1 enabled=0 baud=115200 rx=4499483 tx=2509741 overflow=1 errors=2
+1797714541288 A 01604f693d9d 49152 flash bytes matched, audio idle, heartbeat 1488418335 1488596699
+1797714541300 OK STATUS slot=0 active=0 epoch=1343 queued=0 pending=0
+slot=2 role=B id=2 uid=50447350C057631C
+1797714541349 OK DIAG slot=2 enabled=0 baud=115207 rx=3784124 tx=646374 overflow=0 errors=7
+1797714542545 B 01604f693d9d 49152 flash bytes matched, audio idle, heartbeat 2104035639 2104151004
+1797714542557 OK STATUS slot=0 active=0 epoch=1345 queued=0 pending=0
+slot=3 role=C id=1 uid=5044187858B16B0C
+1797714542604 inventory {'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}}
+1797714542609 OK DIAG slot=3 enabled=0 baud=115207 rx=1004208 tx=1106860 overflow=0 errors=4
+1797714543777 C 01604f693d9d 49152 flash bytes matched, audio idle, heartbeat 829147456 829164622
+1797714543789 OK STATUS slot=0 active=0 epoch=1347 queued=0 pending=0
+OK STATUS slot=0 active=0 epoch=1347 queued=0 pending=0
+OK DIAG commands=30159 rejects=0 packets=1197614 stale=0 forced=0 faults=0 events=76425 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
+OK DIAG slot=1 enabled=0 baud=115200 rx=4499483 tx=2509741 overflow=1 errors=2
+OK DIAG slot=2 enabled=0 baud=115207 rx=3784124 tx=646374 overflow=0 errors=7
+OK DIAG slot=3 enabled=0 baud=115207 rx=1004239 tx=1106872 overflow=0 errors=4
+? R19 C 5044187858B16B0C 125000000Hz miniMIDI Studio 5044466888A8CC1C 8.4/2 Prism Reed 48000Hz APC 7.4/3
+S {"us":3742225090,"mhz":125,"channels":2,"streams":0,"tones":0,"audio":[1,2,7,11,3,3,3],"strips":[16484,16484,10852,22106,16484,16484,16484],"buses":[1,35,2,38],"fxKnobs":[64,64,100],"master":90,"show":[0,0,0,0,0],"rack":[0,2,3],"images":[0,0,0,0],"peaks":[0,0,0,0,0,0,0,0,0],"boot":0,"script":0,"seq":[1,0,112,0,0,125,0,0,0,0,0,0,0,0,0],"routes":[33,34,4,4,4,4,2,1,2,1,10],"knobs":[0,0],"fx":[1,35,1],"duet":[0,0,0,0,0,28672],"maxProcessUs":0,"engine":[0,1,0,0],"loop":0,"echo":0,"depth":3,"core0":[22464094,3742160004,459,3742160],"core1":[11226491,3742159999,7,2806620],"load":[0,0],"sliced":0,"maxBlockUs":8,"miss":0,"blocks":2806620,"rx":0,"tx":0,"queues":[0,0],"feedback":3145728,"under":0,"over":0,"bad":0,"late":0,"gapUs":[0,0],"packets":[0,0],"midi":[0,0],"drops":0,"disk":0}
+A END 896 8 0 0 1 1 896833
+S {"us":3743195997,"mhz":125,"channels":2,"streams":0,"tones":0,"audio":[1,2,7,11,3,3,3],"strips":[16484,16484,10852,22106,16484,16484,16484],"buses":[1,35,2,38],"fxKnobs":[64,64,100],"master":90,"show":[0,0,0,0,0],"rack":[0,2,3],"images":[0,0,0,0],"peaks":[0,0,0,0,0,0,0,0,0],"boot":0,"script":0,"seq":[1,0,112,0,0,125,0,0,0,0,0,32,0,0,1],"routes":[33,34,4,4,4,4,2,1,2,1,10],"knobs":[6572610,6565396],"fx":[1,35,1],"duet":[0,0,0,0,0,28672],"maxProcessUs":826,"engine":[0,1,8,0],"loop":0,"echo":0,"depth":3,"core0":[22510776,3743131004,960,3743131],"core1":[11612322,3743130666,737,2807348],"load":[0,0],"sliced":0,"maxBlockUs":980,"miss":0,"blocks":2807348,"rx":0,"tx":43057,"queues":[0,143],"feedback":3145728,"under":0,"over":0,"bad":0,"late":0,"gapUs":[0,1061],"packets":[0,896],"midi":[8,0],"drops":0,"disk":0}
+S {"us":3747543102,"mhz":125,"channels":2,"streams":0,"tones":0,"audio":[1,2,7,11,3,3,3],"strips":[16484,16484,10852,22106,16484,16484,16484],"buses":[1,35,2,38],"fxKnobs":[64,64,100],"master":90,"show":[0,0,0,0,0],"rack":[0,2,3],"images":[0,0,0,0],"peaks":[0,0,0,0,0,0,0,0,0],"boot":0,"script":0,"seq":[1,0,112,0,0,125,0,0,0,0,0,32,0,0,1],"routes":[33,34,4,4,4,4,2,1,2,1,10],"knobs":[6572610,6565396],"fx":[1,35,1],"duet":[0,0,0,0,0,28672],"maxProcessUs":826,"engine":[0,1,8,0],"loop":0,"echo":0,"depth":3,"core0":[22538239,3747478004,960,3747478],"core1":[11625367,3747478666,737,2810609],"load":[0,0],"sliced":0,"maxBlockUs":980,"miss":0,"blocks":2810609,"rx":0,"tx":43057,"queues":[0,143],"feedback":3145728,"under":0,"over":0,"bad":0,"late":0,"gapUs":[0,1061],"packets":[0,896],"midi":[8,0],"drops":0,"disk":0}
+B END 896 8 448 0 1 1 896703
+S {"us":3748516743,"mhz":125,"channels":2,"streams":0,"tones":0,"audio":[1,2,7,11,3,3,3],"strips":[16484,16484,10852,22106,16484,16484,16484],"buses":[1,35,2,38],"fxKnobs":[64,64,100],"master":90,"show":[0,0,0,0,0],"rack":[0,2,3],"images":[0,0,0,0],"peaks":[0,0,0,0,0,0,0,0,0],"boot":0,"script":0,"seq":[1,0,112,0,0,125,0,0,0,0,0,64,0,0,1],"routes":[33,34,4,4,4,4,2,1,2,1,10],"knobs":[6572610,6565396],"fx":[1,35,1],"duet":[0,0,0,0,0,28672],"maxProcessUs":826,"engine":[0,1,16,0],"loop":0,"echo":0,"depth":3,"core0":[22582948,3748452004,960,3748452],"core1":[12010978,3748451999,737,2811339],"load":[0,0],"sliced":0,"maxBlockUs":980,"miss":0,"blocks":2811339,"rx":0,"tx":86113,"queues":[0,128],"feedback":3145728,"under":0,"over":0,"bad":0,"late":0,"gapUs":[0,1061],"packets":[0,1792],"midi":[16,0],"drops":0,"disk":0}
+slot=1 role=A id=0 uid=5044187888936B1C
+1797714564788 OK DIAG slot=1 enabled=0 baud=115200 rx=4499519 tx=2509742 overflow=1 errors=2
+1797714565963 A 01604f693d9d 49152 flash bytes matched, audio idle, heartbeat 1581822298 1582016272
+1797714565977 OK STATUS slot=0 active=0 epoch=1355 queued=0 pending=0
+slot=2 role=B id=2 uid=50447350C057631C
+1797714566025 OK DIAG slot=2 enabled=0 baud=115207 rx=3784160 tx=646375 overflow=0 errors=7
+1797714567228 B 01604f693d9d 49152 flash bytes matched, audio idle, heartbeat 2163340353 2163455016
+1797714567239 OK STATUS slot=0 active=0 epoch=1357 queued=0 pending=0
+slot=3 role=C id=1 uid=5044187858B16B0C
+1797714567285 inventory {'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}}
+1797714567290 OK DIAG slot=3 enabled=0 baud=115207 rx=1007690 tx=1106893 overflow=0 errors=4
+1797714568460 C 01604f693d9d 49152 flash bytes matched, audio idle, heartbeat 2694801 2712788
+1797714568471 OK STATUS slot=0 active=0 epoch=1359 queued=0 pending=0
+OK STATUS slot=0 active=0 epoch=1359 queued=0 pending=0
+OK DIAG commands=30363 rejects=0 packets=1212956 stale=0 forced=0 faults=0 events=76983 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
+OK DIAG slot=1 enabled=0 baud=115200 rx=4499519 tx=2509742 overflow=1 errors=2
+OK DIAG slot=2 enabled=0 baud=115207 rx=3784160 tx=646375 overflow=0 errors=7
+OK DIAG slot=3 enabled=0 baud=115207 rx=1007721 tx=1106905 overflow=0 errors=4
+Released 2026-12-19T21:09:28Z

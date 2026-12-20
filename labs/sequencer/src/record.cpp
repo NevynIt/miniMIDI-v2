@@ -87,6 +87,7 @@ Result Sequencer::beats(Target x, int count, bool setTempo) {
     // The first loop supplies both pulse and phase when it sets the clock.
     if (t.slot == x.slot && d.running) {
       d.position = Time(t.lap) * period(p) + t.pos;
+      d.cueFrom = d.position;
       d.historyStart = d.historyCount = 0;
       d.droppedBefore = -1;
       d.skipped = 0;

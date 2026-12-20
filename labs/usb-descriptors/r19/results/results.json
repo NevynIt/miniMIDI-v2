@@ -1,0 +1,97 @@
+{
+  "local_sha256": "fa8f06ff67f313b30a92b9de1ddecf4f4b5d9d933f84db55ac459f4ee295ad85",
+  "local_first": 3073,
+  "A": {
+    "frames": 43009,
+    "packets": 896,
+    "sizes_bytes": {
+      "192": 895,
+      "196": 1
+    },
+    "missed_sof": 0,
+    "duplicate_sof": 0,
+    "max_sof_interval_us": 1003,
+    "midi_acks": 8,
+    "midi_rx": 8,
+    "max_midi_ack_us": 33,
+    "apc_reads": 0,
+    "max_peer_done_us": 0,
+    "max_in_done_us": 376,
+    "first_nonzero_frame": 3265,
+    "first_packet": 68,
+    "index_in_packet": 0,
+    "submit_to_packet_done_us": 4374,
+    "lag_frames": 192,
+    "unequal_frames": 0,
+    "pcm_sha256": "f0c89c638eaad8c0f3b42659624ae242abd7ea44ac22ac16329cfc3e84f15178",
+    "studio": {
+      "core0": {
+        "busy_us": 46682,
+        "window_us": 971000,
+        "percent": 4.81
+      },
+      "core1": {
+        "busy_us": 385831,
+        "window_us": 970667,
+        "percent": 39.75
+      }
+    },
+    "studio_errors": {
+      "under": 0,
+      "over": 0,
+      "bad": 0,
+      "late": 0,
+      "drops": 0,
+      "miss": 0,
+      "rx": 0,
+      "disk": 0,
+      "engine_faults": 0
+    }
+  },
+  "B": {
+    "frames": 43008,
+    "packets": 896,
+    "sizes_bytes": {
+      "192": 896
+    },
+    "missed_sof": 0,
+    "duplicate_sof": 0,
+    "max_sof_interval_us": 1003,
+    "midi_acks": 8,
+    "midi_rx": 8,
+    "max_midi_ack_us": 33,
+    "apc_reads": 448,
+    "max_peer_done_us": 752,
+    "max_in_done_us": 376,
+    "first_nonzero_frame": 3313,
+    "first_packet": 69,
+    "index_in_packet": 1,
+    "submit_to_packet_done_us": 5371,
+    "lag_frames": 240,
+    "unequal_frames": 0,
+    "pcm_sha256": "dbe345fa6f1ed607dfe01dcae0b70735c8f9cfaef0272ea79c33b07eb666b950",
+    "studio": {
+      "core0": {
+        "busy_us": 44709,
+        "window_us": 974000,
+        "percent": 4.59
+      },
+      "core1": {
+        "busy_us": 385611,
+        "window_us": 973333,
+        "percent": 39.62
+      }
+    },
+    "studio_errors": {
+      "under": 0,
+      "over": 0,
+      "bad": 0,
+      "late": 0,
+      "drops": 0,
+      "miss": 0,
+      "rx": 0,
+      "disk": 0,
+      "engine_faults": 0
+    }
+  }
+}

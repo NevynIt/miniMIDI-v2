@@ -17,11 +17,12 @@ sanitize: | build
 	./build/sanitize
 
 ADAPTER := $(CORE) src/lab.cpp examples/grooves.cpp
+PROJECT := studio/project.hpp r04/project.hpp r04/desktop.hpp
 native: build/replay build/check
-build/replay: $(ADAPTER) $(HEADERS) examples/grooves.hpp | build
+build/replay: $(ADAPTER) $(HEADERS) $(PROJECT) examples/grooves.hpp | build
 	$(CXX) $(CXXFLAGS) -Iexamples $(ADAPTER) -o $@
-build/engine.js: $(ADAPTER) $(HEADERS) examples/grooves.hpp | build
-	em++ $(CXXFLAGS) -Iexamples $(ADAPTER) -O3 --no-entry -sMODULARIZE=1 -sEXPORT_NAME=createSequencer -sFILESYSTEM=0 -sSINGLE_FILE=1 -sENVIRONMENT=web,node -sEXPORTED_RUNTIME_METHODS=ccall -sALLOW_MEMORY_GROWTH=1 -o $@
+build/engine.js: $(ADAPTER) $(HEADERS) $(PROJECT) examples/grooves.hpp | build
+	em++ $(CXXFLAGS) -Iexamples $(ADAPTER) -O3 --no-entry -sMODULARIZE=1 -sEXPORT_NAME=createSequencer -sFILESYSTEM=0 -sSINGLE_FILE=1 -sENVIRONMENT=web,node -sEXPORTED_RUNTIME_METHODS=ccall -sSTACK_SIZE=524288 -sALLOW_MEMORY_GROWTH=1 -o $@
 web: build/engine.js rehearsal
 	python3 tools/web.py
 serve: web
@@ -93,3 +94,23 @@ build/train.wasm: $(CORE) examples/grooves.cpp examples/train.cpp $(HEADERS) $(w
 	em++ $(CXXFLAGS) $(AUDIO_FLAGS) $(filter %.cpp,$^) -O3 --no-entry -sSTANDALONE_WASM=1 -sEXPORTED_FUNCTIONS=_start_train,_request_train,_render_train -o $@
 rehearsal: build/train.wasm
 	python3 tools/board.py --rehearsal
+
+# R04 uses text-only destinations. No dependency on an audio engine or hardware.
+.PHONY: cues cues-sanitize
+build/r04:
+	mkdir -p $@
+build/r04/check: $(CORE) r04/check.cpp $(HEADERS) $(PROJECT) | build/r04
+	$(CXX) $(CXXFLAGS) $(filter %.cpp,$^) -o $@
+cues: build/r04/check
+	./build/r04/check
+cues-sanitize: | build/r04
+	$(CXX) $(CXXFLAGS) -O1 -g -no-pie -fsanitize=address,undefined -fno-omit-frame-pointer $(CORE) r04/check.cpp -o build/r04/sanitize
+	./build/r04/sanitize
+
+.PHONY: r04 r04-trace r04-arm
+r04-trace: cues build/replay build/engine.js
+	node r04/check.cjs
+r04: r04-trace
+	$(PY_BROWSER) r04/page.py
+r04-arm:
+	bash r04/arm.sh

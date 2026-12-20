@@ -1,0 +1,36 @@
+{
+  "revision": "wiring-1",
+  "score": {
+    "revision": "glasshouse-1",
+    "commit": "b7df872a2384c44e292b98073bbddb7a1c6ced1c",
+    "path": "labs/sequencer/r04/fixtures"
+  },
+  "controls": {
+    "revision": "sweep-1",
+    "commit": "b7aeb688baa3cc7933401da0cc6e08b8965b9cce",
+    "path": "labs/dsp-vm/r05",
+    "board": "A"
+  },
+  "hz": 48000,
+  "ticksPerQuarter": 2880000,
+  "windowFrames": 48,
+  "trace": "results/trace.csv",
+  "windows": "results/windows.csv",
+  "straight": {
+    "frame": 288000,
+    "tick": 34560000,
+    "patchTick": 6000,
+    "revision": 2,
+    "instrument": 11,
+    "effect": 21,
+    "group": 1,
+    "value": 1,
+    "cables": ["track0 → guest B", "fx1 → bus B"],
+    "messagesB": 3,
+    "guestA": "57+60+64",
+    "guestB": "72"
+  },
+  "pending": {"offline": "guest B", "onlineFrame": 302400},
+  "jump": {"atFrame": 96000, "seekTick": 92160000},
+  "recovery": {"feedbackFrame": 345312, "panicFrame": 345648, "repairFrame": 345696, "resumeFrame": 360048}
+}
