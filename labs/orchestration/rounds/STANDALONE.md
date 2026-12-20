@@ -86,3 +86,5 @@ Give each agreed experiment a fresh ID, one owner, one question, an acceptance t
 5. Hand Jill a short hookup diagram, APC control card, first-song exercise and recovery steps. Keep the release and evidence local. A build or simulated performance alone leaves physical deployment and standalone verification open.
 
 20 Dec 2026 — All twelve owners reviewed the B4 split and explicitly endorsed the revised dependencies. Jill’s approval of the proposed rounds and the new physical layout is pending. No new ledger IDs, claims, programming or wiring changes.
+
+20 Dec 2026 — Jill added a white SYB-46, green and red mini breadboards and a BOJACK perfboard assortment to the available options. The [B4 fit sheets](R32-TRAYS.html) propose removable inserts with a common 100 × 80 mm clear area. This is a new sizing proposal for Q18. Dimensions of the actual parts, connector access and printer limits remain open. The earlier team review covers the experiment plan. Questions 14–18 remain open.
