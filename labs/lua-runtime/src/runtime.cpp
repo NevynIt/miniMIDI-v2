@@ -112,6 +112,9 @@ int note(lua_State *L) {
 }
 int panic(lua_State *L) {
   job(L).station->synth.panic();
+#if MM_R69
+  recording::owner().panic();
+#endif
   return 0;
 }
 int midi(lua_State *L) {

@@ -10,6 +10,12 @@ UART 1   ─ native prompt ─ [private Lua] ─┘     ↑            ↑
                   source folders ← injected provider
 ```
 
+## USB and UART on YD A
+
+[Open the R43 bench log](/minimidi/lua-runtime/r43.html) · [Try a silent take](/minimidi/lua-runtime/r69.html#take) · [Serial transcript](r43/results/transcript.txt) · [Studio and R44 handoff](r43/README.md)
+
+USB CDC and UART0 returned 128 of 128 checked replies on a 125 MHz RP2040. Both shells exited while the shared sequencer kept recording. The native prompt reported zero Lua heap, stack and contexts. UART1 remains simulated until R56.
+
 ## Three-console rehearsal
 
 [Open R69 on the lab server](/minimidi/lua-runtime/r69.html) or [rebuild and replay locally](r69/README.md). Try three private values and change a shared R47 recording setting. The rehearsal is silent and uses no devices.

@@ -133,6 +133,20 @@
         justify-content: flex-start;
         margin: 12px 0 0;
       }
+      #take {
+        padding: 14px;
+        margin-bottom: 16px;
+        background: #e4ecdd;
+        border-radius: 12px;
+        scroll-margin-top: 16px;
+      }
+      #take p {
+        margin: 6px 0;
+        max-width: 62ch;
+      }
+      #frame {
+        font-variant-numeric: tabular-nums;
+      }
       fieldset {
         border: 0;
         margin: 0;
@@ -154,7 +168,7 @@
           <rect width="32" height="32" rx="8" fill="currentColor" />
           <path d="M7 14v4m4-9v14m4-7v4m4-13v18m4-14v10" stroke="#d0f882" stroke-width="2.6" /></svg
         >miniMIDI</a
-      ><a href="./">Lua studio</a>
+      ><div class="row"><a href="r43.html">R43 bench log</a><a href="./">Lua studio</a></div>
     </header>
     <main>
       <div class="summary">
@@ -172,6 +186,13 @@
           </p>
           <button class="accent" id="demo">Try three values</button>
         </div>
+        <div class="row" id="take">
+          <div>
+            <strong>Silent take · track 3</strong> · <span id="frame">Frame 0</span>
+            <p id="guide" role="status">Send one step at a time to the terminals below.</p>
+          </div>
+          <button id="step" class="accent">1. Choose first note</button>
+        </div>
         <div id="ports"></div>
       </fieldset>
       <details>
@@ -183,10 +204,9 @@
           recording setting.
         </p>
         <p>
-          The same adapter linked for RP2040 and RP2350B. The YD profile uses TX/RX GP0/1 and GP20/21 only
-          with local audio off those pins. The RP2350B profile uses GP32/33 and GP40/41. TDM keeps GP4/5.
-          These are build checks. Physical routing, disconnect timing and three simultaneous links still need
-          bench verification.
+          R43 verified USB CDC and GP0/1 on YD A. GP20/21 stay with wired audio and GP4/5 with TDM.
+          UART1 here is simulated. The RP2350B profile uses GP32/33 and GP40/41. R56 will check three
+          physical links together. This page advances a 48 kHz virtual clock by 25 ms per browser tick.
         </p>
       </details>
       <details>
@@ -215,6 +235,7 @@
           read = call("receiveChunk", ["number"], "string"),
           reset = call("detach", ["number"], null),
           tick = call("service", [], null),
+          frame = call("frame"),
           first = call("firstNote"),
           rev = call("revision"),
           heap = call("heapBytes");
@@ -284,9 +305,31 @@
           };
         });
         $("#demo").onclick = () => terms.forEach((t, i) => t.submit("x=" + 11 * (i + 1) + "; print(x+1)"));
+        const steps = [
+          ["Choose first note", 0, "mm.seq.recordStart('firstNote')", "USB sets the shared trigger."],
+          ["Arm track 3", 1, "mm.seq.record(3)", "UART0 arms the recorder. The frame stays still."],
+          ["Send a note", 0, "mm.seq.note(53,80)", "USB starts the take. The frame counter advances."],
+          ["Try changing mode", 1, "mm.seq.recordStart('play')", "While recording, look for busy and the unchanged revision."],
+          ["Exit both shells", -1, "exit", "The clock keeps moving. On a fresh page the Lua heap is now zero."],
+          ["Inspect the take", 0, "mm.seq.state()", "A new USB shell reads playing, armed track, recorder, frame and rows."],
+          ["Release the note", 1, "mm.seq.note(53,0)", "UART0 sends a note-off."],
+          ["Stop recording", 1, "mm.seq.stop()", "Recording has stopped. The setting is editable again."],
+          ["Apply Play", 0, "mm.seq.recordStart('play')", "Check the new revision. Repeat or type your own commands."],
+        ];
+        let next = 0;
+        $("#step").onclick = () => {
+          const [, port, cmd, tip] = steps[next];
+          for (const i of port < 0 ? [0, 1] : [port]) terms[i].submit(cmd);
+          $("#guide").textContent = tip;
+          next = (next + 1) % steps.length;
+          $("#step").textContent = (next + 1) + ". " + steps[next][0];
+          $("#step").disabled = true;
+          setTimeout(() => ($("#step").disabled = false), 120);
+        };
         $("fieldset").disabled = false;
         setInterval(() => {
           tick();
+          $("#frame").textContent = "Frame " + frame().toLocaleString("en-US");
           terms.forEach((t) => t.pump());
           $("#applied").textContent = first() ? "First note" : "Play";
           $("#stats").textContent = "Revision " + rev() + " · " + heap() + " B Lua heap";

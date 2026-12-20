@@ -23,10 +23,42 @@ static int start(lua_State *L) {
   lua_pushinteger(L, applied.revision);
   return 3;
 }
+// These commands operate on the same transport as recordStart. No audio sink is needed.
+static int state(lua_State *L) {
+  auto s = owner().read();
+  lua_pushboolean(L, s.transport.playing);
+  lua_pushinteger(L, s.armed.track);
+  lua_pushinteger(L, s.transport.recorder);
+  lua_pushinteger(L, s.transport.frame);
+  lua_pushinteger(L, song.rows());
+  return 5;
+}
+static int record(lua_State *L) {
+  auto track = luaL_checkinteger(L, 1);
+  luaL_argcheck(L, track >= 0 && track < mini::tracks, 1, "track out of range");
+  lua_pushboolean(L, bool(owner().record(unsigned(track))));
+  return 1;
+}
+static int note(lua_State *L) {
+  auto key = luaL_checkinteger(L, 1), velocity = luaL_checkinteger(L, 2);
+  luaL_argcheck(L, key >= 0 && key <= 127, 1, "key out of range");
+  luaL_argcheck(L, velocity >= 0 && velocity <= 127, 2, "velocity out of range");
+  lua_pushboolean(L, bool(owner().input(mini::Midi::note(key, velocity))));
+  return 1;
+}
+static int play(lua_State *L) {
+  lua_pushboolean(L, bool(owner().play()));
+  return 1;
+}
+static int stop(lua_State *L) {
+  owner().stop();
+  return state(L);
+}
 void install(lua_State *L) {
-  lua_createtable(L, 0, 1);
-  lua_pushcfunction(L, start);
-  lua_setfield(L, -2, "recordStart");
+  static const luaL_Reg api[] = {{"recordStart", start}, {"state", state}, {"record", record},
+                                 {"note", note},         {"play", play},   {"stop", stop},
+                                 {nullptr, nullptr}};
+  luaL_newlib(L, api);
   lua_setfield(L, -2, "seq");
 }
 } // namespace recording

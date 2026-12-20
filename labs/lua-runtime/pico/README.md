@@ -1,6 +1,8 @@
 # RP2040 integration probe
 
-**Status** — Both images cross-build. The portable core and stack switch run in Arm instruction emulation. The USB device, interrupt behavior, real UARTs, timing and physical audio are untested. The [bench rules](../../environment/USB.md) and Jill's explicit assignment govern device access. Keep the bench untouched until that assignment.
+[R43](../r43/README.md) measured the shared adapter with USB CDC and UART0 on YD A. Its serial-only build selects `MM_CDC_ONLY=ON`, omits the audio worker and configures only GP0/1 on RP2040. GP4/5 and GP20/21 remain untouched. `make r43` rebuilds it offline.
+
+The multicore USB profiles below cross-build. The portable core and stack switch also run in Arm instruction emulation. R43 did not measure audio or composite USB timing. The [bench rules](../../environment/USB.md) and Jill's explicit assignment govern device access.
 
 ## Reproduce the offline checks
 

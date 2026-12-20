@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Two shells, one take · miniMIDI Lua</title>
+  <style>
+    * { box-sizing:border-box }
+    :root { --ink:#153a38; --muted:#4b645e; --lime:#d0f882; --rule:#c9d4c9 }
+    body { margin:0; color:var(--ink); background:#f5f4ed; font:16px/1.5 system-ui,sans-serif }
+    header,main,footer { width:min(1150px,93%); margin:auto }
+    header,.intro,footer,.row,.brand { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+    header,footer,.intro { justify-content:space-between }
+    header,footer { padding:18px 0; font-size:14px; font-weight:600 }
+    header { border-bottom:1px solid var(--rule) }
+    a { color:inherit; text-underline-offset:4px }
+    .brand { text-decoration:none; font-size:20px; letter-spacing:-.7px; font-weight:800; gap:8px }
+    .intro { padding:40px 0 28px }
+    h1 { font-size:clamp(39px,6.1vw,76px); line-height:1.04; letter-spacing:-.065em; margin:10px 0 }
+    h2 { font-size:clamp(23px,3vw,30px); line-height:1.16; letter-spacing:-.04em; margin:10px 0 }
+    small,dt,.port { font:700 12px/1.5 ui-monospace,monospace; text-transform:uppercase; letter-spacing:.075em }
+    .intro p,p { margin:8px 0 0; color:var(--muted); max-width:67ch }
+    .try { border-radius:10px; text-decoration:none; background:var(--lime); border:1px solid #accd6c;
+      padding:14px 20px; font-weight:750; display:inline-block }
+    .try:hover { background:#bcf054 }
+    dl { display:grid; grid-template-columns:1fr 1.65fr 1fr; margin:0; padding:22px 0;
+      border-block:1px solid var(--rule); gap:20px }
+    dl div { min-width:0 }
+    dl div+div { border-left:1px solid var(--rule); padding-left:25px }
+    dt { color:var(--muted) }
+    dd { margin:0; font-weight:700; font-size:clamp(26px,3.8vw,40px); letter-spacing:-.05em }
+    dd+dd { color:var(--muted); font-weight:450; font-size:14px; letter-spacing:0 }
+    #timing { width:48%; height:42px; margin-left:12px; vertical-align:middle }
+    section { padding:26px 0 20px }
+    button { font:650 14px/1.4 system-ui; cursor:pointer; padding:10px 14px; border-radius:9px;
+      color:inherit; border:1px solid #b9c9bd; background:transparent }
+    button:hover { background:#e4ecdd }
+    button[aria-pressed=true] { color:white; background:var(--ink); border-color:var(--ink) }
+    :focus-visible { outline:3px solid #df6727; outline-offset:3px }
+    #cases { gap:8px }
+    article { display:grid; grid-template-columns:1fr 2.2fr; gap:28px; margin-top:20px }
+    aside { padding:8px 0 }
+    aside a { display:inline-block; font-weight:650; margin-top:20px }
+    #log { border-radius:14px; background:#102e2e; color:#f8faef; min-width:0; padding:10px 18px }
+    .line { display:grid; grid-template-columns:61px 1.25fr 1fr; gap:12px; align-items:baseline;
+      padding:10px 0; font:14px/1.55 ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere; tab-size:3 }
+    .line+.line { border-top:1px solid #284644 }
+    .port { color:#8ce4e4 }
+    .CDC { color:#ffd68f }
+    .reply { color:var(--lime) }
+    .notes { display:grid; grid-template-columns:repeat(3,1fr); gap:24px;
+      border-block:1px solid var(--rule); padding:22px 0; font-size:15px }
+    .notes p { margin:0 }
+    .notes strong { display:block; color:var(--ink); margin-bottom:6px }
+    @media(max-width:900px) {
+      #timing { display:none }
+      article { grid-template-columns:1fr; gap:12px; margin-top:10px }
+      aside a { margin-top:12px }
+      aside p { max-width:unset }
+    }
+    @media(max-width:690px) {
+      .intro { padding:24px 0 }
+      .notes { grid-template-columns:1fr; gap:16px }
+      dl { grid-template-columns:1fr 1fr; gap:12px; padding:14px 0 }
+      dl div+div { border:0; padding:0 }
+      dl div:nth-child(2) { grid-row:2; grid-column:1/-1 }
+      #timing { display:inline-block; width:45% }
+      dt,small { font-size:11px }
+      dd+dd { font-size:13px }
+      .line { grid-template-columns:53px 1fr; gap:2px 6px; font-size:13px }
+      .reply { grid-column:2 }
+      #log { padding:6px 12px }
+      button { font-size:13px; padding:9px 10px }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/minimidi" class="brand" aria-label="miniMIDI labs index">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="currentColor"/>
+        <path d="M7 14v4m4-9v14m4-7v4m4-13v18m4-14v10" stroke="#d0f882" stroke-width="2.6"/>
+      </svg>miniMIDI
+    </a>
+    <a href="./">Lua studio</a>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <small>R43 &nbsp; / &nbsp; YD A · RP2040 · 125 MHz &nbsp; / &nbsp; <time datetime="2026-12-20">20&nbsp;Dec&nbsp;2026</time></small>
+        <h1>Two shells, one&nbsp;take</h1>
+        <p>Arm track 3 over UART0. Play a note over USB. Close both Lua shells.<br>
+          The sequencer keeps recording in RAM.</p>
+      </div>
+      <a class="try" href="r69.html#take">Try the silent simulation ↗</a>
+    </div>
+    <dl aria-label="Measured on YD A">
+      <div><dt>Replies checked</dt><dd>128 / 128</dd><dd>USB CDC + UART0</dd></div>
+      <div><dt>Median time for both replies</dt>
+        <dd><span id="median"></span> ms<svg id="timing" role="img" aria-label="64 paired round trips, scaled from zero" viewBox="0 0 192 44" preserveAspectRatio="none"></svg></dd>
+        <dd id="tails"></dd>
+      </div>
+      <div><dt>Lua after exit</dt><dd>0 B</dd><dd>Heap, stack and contexts</dd></div>
+    </dl>
+    <section aria-label="Recorded terminal exchanges">
+      <div class="row" id="cases" role="group" aria-label="Choose a bench test"></div>
+      <article>
+        <aside aria-live="polite">
+          <small>From the bench log</small>
+          <h2 id="heading"></h2>
+          <p id="caption"></p>
+          <a href="r43.txt">Full serial transcript ↗</a>
+        </aside>
+        <div id="log" aria-label="Selected commands and replies"></div>
+      </article>
+    </section>
+    <div class="notes">
+      <p><strong>What stayed in memory</strong>Two fresh shells used 28,082 B of heap, a 24,576 B shared stack and 288 B of contexts. Exiting released all three. Firmware, transport buffers and the score still occupy RAM.</p>
+      <p><strong>What to watch under load</strong>The longest measured service gap was 14.86 ms. The timing bars include USB, the probe and host scheduling. This silent build used a 48 kHz virtual clock with 1 ms steps.</p>
+      <p><strong>What remains for R56</strong>UART0 used GP0/1 at 115200 8N1. GP4/5 stayed free for TDM and GP20/21 for wired audio. UART1 runs in the simulator. The third physical link needs the next harness.</p>
+    </div>
+  </main>
+  <footer>
+    <a href="r69.html">Three-console simulator ↗</a>
+    <span>Silent test · no browser hardware access</span>
+  </footer>
+  <script type="application/json" id="capture"><!--capture--></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    const {events, pair_us} = JSON.parse($("capture").textContent);
+    const ordered = pair_us.slice().sort((a,b) => a-b);
+    const ms = x => (x/1000).toFixed(2);
+    $("median").textContent = ms((ordered[31]+ordered[32])/2);
+    $("tails").textContent = "64 pairs · p95 " + ms(ordered[60]) + " ms · max " + ms(ordered[63]) + " ms";
+    pair_us.forEach((v,i) => {
+      const bar = document.createElementNS("http://www.w3.org/2000/svg","rect");
+      const h = Math.round(v/ordered[63]*43);
+      for(const [k,n] of Object.entries({x:i*3,y:44-h,width:2,height:h,fill:v>=ordered[60]?"#a75027":"#448679"}))
+        bar.setAttribute(k,n);
+      const title = document.createElementNS(bar.namespaceURI,"title");
+      title.textContent = "Pair " + (i+1) + " · " + ms(v) + " ms";
+      bar.append(title);
+      $("timing").append(bar);
+    });
+    const cases = [
+      ["Private shells", "Same variable, two values",
+       "Each terminal sent half a line. Finishing the lines set x to 11 over USB and 22 over UART0. The board answered all 64 pairs of numbered expressions correctly.",
+       [5,6,7,8,9,10,13]],
+      ["Reconnect", "Discard an unfinished edit",
+       "USB disconnected halfway through a change. UART0 kept its private x and applied First note. The new USB shell had no x and read the shared setting at revision 1.",
+       [14,15,16,18,19,20,21]],
+      ["Record", "Check the applied setting",
+       "A split USB command selected Play at revision 2. First note returned busy during the take. After Stop, both ports agreed on First note at revision 3.",
+       [22,23,24,25,27,28,30,32,33,34]],
+      ["Exit Lua", "The clock keeps moving",
+       "Track 3 kept recording as both shells closed. Native status showed zero Lua allocation. A new USB shell found frame 18,336, up from 13,248. The state fields are playing, armed track, recorder, frame and row count.",
+       [35,38,39,40,41,42,43]],
+      ["Recovery", "Interrupt a busy shell",
+       "While USB ran a loop, UART0 stopped the transport with native Panic. Ctrl-C ended the loop. Even after an intentional allocation failure, the native prompt and Lua answered again.",
+       [62,63,64,66,67,69,70,71]],
+      ["Slow reader", "Keep UART0 responsive",
+       "USB stopped reading while Lua printed 98,304 bytes. UART0 still replied. The device counted 89,024 discarded bytes and the host drained the other 9,280.",
+       [72,73,74,75,76]],
+      ["Lost reply", "Read before retrying",
+       "USB applied Play, then closed before the delayed reply. UART0 saw revision 4 and the new USB shell confirmed it. Retrying the write would have changed the revision again.",
+       [77,78,79,80,81,83,84,85]]
+    ];
+    function show(i) {
+      const [,title,caption,ids] = cases[i];
+      $("heading").textContent = title;
+      $("caption").textContent = caption;
+      $("log").replaceChildren();
+      for(const index of ids) {
+        const [port,tx,rx] = events[index];
+        const line = document.createElement("div");
+        line.className = "line";
+        for(const [cls,text] of [["port "+port,port],["command",tx],["reply",rx]]) {
+          const field = document.createElement("span");
+          field.className = cls;
+          field.textContent = text;
+          line.append(field);
+        }
+        $("log").append(line);
+      }
+      Array.from($("cases").children).forEach((el,k)=>el.setAttribute("aria-pressed",k===i));
+    }
+    cases.forEach(([label],i) => {
+      const b = document.createElement("button");
+      b.textContent = label;
+      b.onclick = () => show(i);
+      $("cases").append(b);
+    });
+    show(3);
+  </script>
+</body>
+</html>

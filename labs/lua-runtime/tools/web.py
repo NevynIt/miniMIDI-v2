@@ -1,6 +1,8 @@
 """Bundle the workbench with its actual WASM engine. Also works offline via file://."""
 
+import json
 import pathlib
+import shutil
 
 root = pathlib.Path(__file__).resolve().parents[1]
 html = (root / "web/index.html").read_text()
@@ -28,16 +30,24 @@ html = html.replace(
 # Publish the rehearsal only when the local WASM target is present.
 rehearsal = root / "build-r69/wasm/rehearsal.js"
 if rehearsal.exists():
-    import shutil
-
     for src, dst in [
         (rehearsal, "r69.js"),
         (root / "r69/index.html", "r69.html"),
         (root / "r69/transcript.txt", "r69.txt"),
+        (root / "r43/results/transcript.txt", "r43.txt"),
     ]:
         shutil.copyfile(src, root / "dist" / dst)
+    capture = json.loads((root / "r43/results/trial.json").read_text())
+    report = (
+        (root / "r43/index.html")
+        .read_text()
+        .replace("<!--capture-->", json.dumps(capture).replace("<", "\\u003c"))
+    )
+    (root / "dist/r43.html").write_text(report)
     html = html.replace(
         "<!--r69-->",
-        '<a href="r69.html" style="color:inherit">R69 · Three consoles ↗</a>',
+        '<div class="row" style="flex-wrap:wrap;gap:8px 22px;padding-top:14px">'
+        '<a href="r43.html" style="color:var(--mint)">R43 · USB + UART bench log ↗</a>'
+        '<a href="r69.html" style="color:inherit">R69 · Try three consoles ↗</a></div>',
     )
 (root / "dist/index.html").write_text(html.replace("<!--r69-->", ""))

@@ -1,0 +1,46 @@
+R43 / slot A / startup comparison (excerpts from runs 1–4)
+Initial image / af6531559fb138356fef488f0f9fb3ce70349a7384179054892e8a92eb8b5f35
+2026-12-20T19:37:42Z idle slot 0 bridges off epoch 7377
+2026-12-20T19:37:50Z idle slot 0 bridges off epoch 7385
+2026-12-20T19:37:51Z idle slot 0 bridges off epoch 7391
+2026-12-20T19:37:51Z idle slot 0 bridges off epoch 7391
+link.Error: native status
+2026-12-20T19:38:52Z verified and started lua_probe.uf2 5044187888936B1C 389120
+CDC > !probe < lua=0 peak=0 gap_us=551 turn_us=0 command_us=0 rx=1,0 sent=0,0 match=0,0 drops=0 errors=0 clock=125000000 uarts=1 stack_used=0
+UART0 > first :pwd before explicit reset < ERR [string "console"]:1: unexpected symbol
+2026-12-20T19:39:05Z R43 verified silent release
+
+Pull-up after uart_init, read RX flags / 7f7f0b40ce4940b2f1775d158b634e989078574ee60108af4bc2af15dc5b85f7
+2026-12-20T19:42:48Z verified and started lua_probe.uf2 5044187888936B1C 389120
+CDC > !probe < lua=0 peak=0 gap_us=539 turn_us=0 command_us=0 rx=1,0 sent=0,0 match=0,0 drops=0 errors=0 clock=125000000 uarts=1 stack_used=0 rx_errors=0,0
+link.Error: stray startup input
+2026-12-20T19:42:57Z idle slot 0 bridges off epoch 7451
+
+RX pulled up and routed BEFORE uart_init / 4c6538c1f85a98058cd1da1452ef05ffca3d3af6809576475f5ccac7825f4f1b
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4896543', 'tx': '2581188', 'overflow': '13', 'errors': '7'}
+OK INFO serial=E6625887D3712437 board=waveshare_rp2040_zero profile=bench proto=1 run=0
+OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+OK PINS slot=1 swclk=26 swdio=27 tx=28 rx=29 run=255 run_enabled=0 uart=pio
+OK PINS slot=2 swclk=3 swdio=2 tx=0 rx=1 run=255 run_enabled=0 uart=uart0
+OK PINS slot=3 swclk=6 swdio=7 tx=4 rx=5 run=255 run_enabled=0 uart=uart1
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4896579', 'tx': '2581189', 'overflow': '13', 'errors': '7'}
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4896579', 'tx': '2581189', 'overflow': '13', 'errors': '7'}
+2026-12-20T19:43:59Z verified and started lua_probe.uf2 5044187888936B1C 389120
+2026-12-20T19:44:00Z CDC-only 5044187888936B1C /dev/lab-serial/ttyACM5 ['02', '0a']
+GP0/1 UART, GP4/5/20/21 null
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4896579', 'tx': '2581189', 'overflow': '13', 'errors': '7'}
+2026-12-20T19:44:00Z CDC-only 5044187888936B1C /dev/lab-serial/ttyACM5 ['02', '0a']
+CDC > !probe < lua=0 peak=0 gap_us=539 turn_us=0 command_us=0 rx=0,0 sent=0,0 match=0,0 drops=0 errors=0 clock=125000000 uarts=1 stack_used=0 rx_errors=0,0
+2026-12-20T19:44:00Z CDC-only 5044187888936B1C /dev/lab-serial/ttyACM5 ['02', '0a']
+CDC > !probe < lua=0 peak=0 gap_us=947 turn_us=0 command_us=0 rx=0,0 sent=0,0 match=0,0 drops=0 errors=0 clock=125000000 uarts=1 stack_used=0 rx_errors=0,0
+UART0 > :pwd < /
+2026-12-20T19:44:01Z CDC-only 5044187888936B1C /dev/lab-serial/ttyACM5 ['02', '0a']
+2026-12-20T19:44:01Z CDC-only 5044187888936B1C /dev/lab-serial/ttyACM5 ['02', '0a']
+2026-12-20T19:44:02Z CDC-only 5044187888936B1C /dev/lab-serial/ttyACM5 ['02', '0a']
+2026-12-20T19:44:03Z CDC-only 5044187888936B1C /dev/lab-serial/ttyACM5 ['02', '0a']
+2026-12-20T19:44:03Z CDC-only 5044187888936B1C /dev/lab-serial/ttyACM5 ['02', '0a']
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4897734', 'tx': '2582196', 'overflow': '13', 'errors': '7'}
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4897770', 'tx': '2582197', 'overflow': '13', 'errors': '7'}
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4897770', 'tx': '2582197', 'overflow': '13', 'errors': '7'}
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4897770', 'tx': '2582197', 'overflow': '13', 'errors': '7'}
+2026-12-20T19:44:12Z R43 verified silent release

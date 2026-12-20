@@ -53,3 +53,11 @@ r69:
 	bash r69/check.sh
 	bash r69/boards.sh
 	$(MAKE) web
+
+# Offline by design. Only the assigned bench runner may open serial ports.
+.PHONY: r43
+r43:
+	bash r69/check.sh
+	bash r43/build.sh
+	python3 r43/check.py
+	$(MAKE) web

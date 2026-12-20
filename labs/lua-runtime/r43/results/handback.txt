@@ -1,0 +1,39 @@
+2026-12-20T19:44:07Z verified and started probe-hub-workbench.uf2 5044187888936B1C 49152
+2026-12-20T19:44:07Z slot=1 role=A id=0 uid=5044187888936B1C
+2026-12-20T19:44:08Z start 0x48554231 5044187888936B1C b'web-A-01604f693d9d' boot 122 beat 2042964 rx 2 tx 36 errors 0
+2026-12-20T19:44:08Z second 0x48554231 5044187888936B1C b'web-A-01604f693d9d' boot 122 beat 2449245 rx 2 tx 36 errors 0
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+2026-12-20T19:44:08Z slot=2 role=B id=2 uid=50447350C057631C
+2026-12-20T19:44:10Z start 0x48554231 50447350C057631C b'web-B-01604f693d9d' boot 91 beat 2664557051 rx 11 tx 360 errors 0
+2026-12-20T19:44:10Z second 0x48554231 50447350C057631C b'web-B-01604f693d9d' boot 91 beat 2664821324 rx 11 tx 360 errors 0
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+2026-12-20T19:44:10Z slot=3 role=C id=1 uid=5044187858B16B0C
+2026-12-20T19:44:11Z start 0x48554231 5044187858B16B0C b'web-C-01604f693d9d' boot 216 beat 400835632 rx 119 tx 639 errors 0
+2026-12-20T19:44:11Z second 0x48554231 5044187858B16B0C b'web-C-01604f693d9d' boot 216 beat 400874216 rx 119 tx 639 errors 0
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+2026-12-20T19:44:11Z end 0x48554231 5044187858B16B0C b'web-C-01604f693d9d' boot 216 beat 401426476 rx 119 tx 639 errors 0
+2026-12-20T19:44:11Z address 4 host running flag 1 retries (0, 0) removals 0
+1 0x1f 0xb21 len 218 port 2 parent 7 configs 1 mounts 1 TinyUSB 0x1f 0xb21 flags 7
+2 0xcafe 0x4052 len 439 port 4 parent 8 configs 1 mounts 1 TinyUSB 0xcafe 0x4052 flags 7
+3 0x8644 0x800b len 32 port 3 parent 7 configs 1 mounts 1 TinyUSB 0x8644 0x800b flags 7
+4 0x9e8 0x4e len 145 port 4 parent 7 configs 1 mounts 1 TinyUSB 0x9e8 0x4e flags 7
+7 0xbda 0x5411 len 25 port 0 parent 0 configs 1 mounts 0 TinyUSB 0xbda 0x5411 flags 7
+8 0xbda 0x5411 len 25 port 1 parent 7 configs 1 mounts 0 TinyUSB 0xbda 0x5411 flags 7
+MOVING True APC flagged True Counts 2 1 1 1 1
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4897770', 'tx': '2582197', 'overflow': '13', 'errors': '7'}
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '4037363', 'tx': '4827525', 'overflow': '1', 'errors': '47'}
+diag 3 {'slot': '3', 'enabled': '0', 'baud': '115207', 'rx': '3650757', 'tx': '1128995', 'overflow': '0', 'errors': '32'}
+2026-12-20T19:44:11Z idle slot 0 bridges off epoch 7475
+2026-12-20T19:44:11Z {'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}}
+2026-12-20T19:44:12Z A GP4-9 and 18-21 outputs disabled
+2026-12-20T19:44:12Z B GP4-9 and 18-21 outputs disabled
+2026-12-20T19:44:12Z C GP4-9 and 18-21 outputs disabled
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4897770', 'tx': '2582197', 'overflow': '13', 'errors': '7'}
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '4037363', 'tx': '4827525', 'overflow': '1', 'errors': '47'}
+diag 3 {'slot': '3', 'enabled': '0', 'baud': '115207', 'rx': '3650788', 'tx': '1129007', 'overflow': '0', 'errors': '32'}
+2026-12-20T19:44:12Z idle slot 0 bridges off epoch 7481
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4897770', 'tx': '2582197', 'overflow': '13', 'errors': '7'}
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '4037363', 'tx': '4827525', 'overflow': '1', 'errors': '47'}
+diag 3 {'slot': '3', 'enabled': '0', 'baud': '115207', 'rx': '3650788', 'tx': '1129007', 'overflow': '0', 'errors': '32'}
+2026-12-20T19:44:12Z idle slot 0 bridges off epoch 7481
+2026-12-20T19:44:12Z R43 verified silent release

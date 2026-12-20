@@ -133,7 +133,7 @@ void streams() {
   puts("CDC / UART0 / UART1 < 12 / 23 / 34");
   feed(usb, "for i=1,16 do print(string.rep('Z',127)) end\n");
   step();
-  assert(station.ports[usb].output.size()==1024 && station.ports[usb].dropped==1024);
+  assert(station.ports[usb].output.size() == 1024 && station.ports[usb].dropped == 1024);
   assert(io.drain(usb, 128, [](auto, auto) { return size_t(0); }) == 0);
   puts("CDC blocked, output bounded and excess counted");
   line(a, "x", "22\n");
@@ -164,8 +164,13 @@ API void detach(int p) {
   if (unsigned(p) < 3) io.reset(p);
 }
 API void service() {
+  // The simulator supplies 25 ms per tick, independent of Lua job lifetime.
+  if (recording::song.transport().playing) recording::song.advance(25 * 48);
   for (int i = 0; i < 12 && station.busy(); i++)
     station.step(station.now + 1);
+}
+API double frame() {
+  return recording::song.transport().frame;
 }
 API const char *receiveChunk(int p) {
   static std::string result;

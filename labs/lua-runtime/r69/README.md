@@ -2,6 +2,8 @@
 
 [Open the live rehearsal](/minimidi/lua-runtime/r69.html) · [Expected serial transcript](transcript.txt)
 
+[R43](../r43/README.md) subsequently measured USB CDC and UART0 on YD A and added a [guided track 3 take](/minimidi/lua-runtime/r69.html#take). The original R69 build sizes and open checks below describe the offline baseline. On installed YDs the serial profile leaves GP20/21 with wired audio.
+
 Choose **Try three values**. Each shell evaluates x+1 independently and reports 12, 23 or 34. Pause CDC output, select **First note** on CDC, then **Read** on UART1. The setting is already applied even though the CDC reader has no reply. Resume output. To abandon a partial command, reconnect that port. The other shells retain their variables.
 
 ## Reproduce from labs/lua-runtime

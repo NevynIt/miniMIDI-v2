@@ -1,4 +1,7 @@
 #include "station.hpp"
+#if MM_R69
+#include "record.hpp"
+#endif
 #include <algorithm>
 #include <charconv>
 #include <cstdio>
@@ -365,7 +368,15 @@ void Station::line(int p, View raw) {
     c.write(status());
   else if (cmd == "panic") {
     synth.panic();
+#if MM_R69
+    recording::owner().panic();
+#endif
     c.write("silenced\n");
+#if MM_R69
+  } else if (cmd == "resume") {
+    recording::owner().resumeInput();
+    c.write("resumed\n");
+#endif
   } else if (cmd == "stop") {
     auto n = number(s);
     if (unsigned(n) >= nslots || !jobs[n])
