@@ -43,11 +43,16 @@ for(const [state,title,desc] of facts){
   $('#entries').append(row);
 }
 function route(){
-  const results=location.hash==='#results';
-  $('#benchView').hidden=results; $('#resultsView').hidden=!results;
+  const results=location.hash==='#results', timing=location.hash==='#r38';
+  const fromTiming=!$('#releaseView').hidden;
+  $('#benchView').hidden=results||timing;
+  $('#resultsView').hidden=!results;
+  $('#releaseView').hidden=!timing;
+  $('.intro').hidden=$('#pair').hidden=timing;
   for (const a of all('nav a')) a.removeAttribute('aria-current');
-  all('nav a')[results?1:0].setAttribute('aria-current','page');
+  $('nav a[href="'+(timing?'#r38':results?'#results':'#bench')+'"]').setAttribute('aria-current','page');
   window.scrollTo(0,0);
+  if(fromTiming&&!timing)refresh();
 }
 window.addEventListener('hashchange',route);route();
 let ws,paired=false,busy=false,active=false,color='G',toastId,clockDelta=0,mode='Read-only',camAllowed=false;
@@ -187,6 +192,7 @@ function setMode(){
   $('#tour').disabled=busy&&!tour;
 }
 async function refresh(){
+  if(!$("#releaseView").hidden)return;
   try{
     const response=await fetch('./observations.json',{cache:'no-store',signal:AbortSignal.timeout(3500)});
     if(!response.ok)throw Error();
@@ -347,3 +353,138 @@ async function study(){
   $('#study').hidden=false;
 }
 study().catch(()=>{$('#study').hidden=true});
+
+// Replay only the frozen records embedded by r38/page.py. No operator channel.
+async function releaseViewer() {
+  const view = $('#releaseView');
+  if (view.hidden || view.dataset.loaded) return;
+  view.dataset.loaded = 'true';
+  const file = JSON.parse($('#r38-data').textContent);
+  const bytes = x => Uint8Array.from(atob(x), c => c.charCodeAt(0));
+  $('#r38Download').href = URL.createObjectURL(new Blob([bytes(file.bundle)], {type:'application/zip'}));
+  const stream = new Blob([bytes(file.trace)]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const data = await new Response(stream).json();
+  const boards = ['A','B','C'], range = $('#r38Position'), wave = $('#r38Wave');
+  const frame = $('#r38Frame'), channel = $('#r38Channel'), edges = $('#r38Edges');
+  const runs = {
+    missed: ['Missed sync',data.modes.missed.opposedExample.index,'B skipped the first frame sync. Its queue never emptied, so the starvation guard never caught the one-frame offset.'],
+    guard: ['Guarded',6784,'Each pulse ends independently. An empty queue disables B until the next explicit arm. All assigned bits matched in this run.'],
+    base: ['Original',258,'All three outputs stay enabled. Sending a zero still drives the wire. This configuration requires three separate wires.'],
+    pulse: ['Timed pulses',336,'The output switches off after five system clock ticks. This sender can resume out of phase if data arrives late.'],
+    starve: ['Empty queue',800,'B ran out of DMA data at bit 32 of frame 2. It released and stayed off for the rest of the capture.'],
+    late: ['Late refill',data.modes.late.opposedExample.index,'After a delay of one channel B continued with old masks. Some of its pulses landed in another sender’s slot.'],
+    lockout: ['Refill blocked',data.modes.late.opposedExample.index,'The same delayed refill left B parked. Its remaining assigned bits were lost, but no other sender shared an enabled bit.'],
+    halt: ['Halted CPU',6784,'B’s core was halted before clocks started. PIO and DMA still consumed the finite schedule and released the pin.']
+  };
+  let mode, q;
+  for (const [id,[label,start]] of Object.entries(runs)) {
+    const button = document.createElement('button');
+    button.textContent = label;
+    button.dataset.run = id;
+    button.onclick = () => select(id, start);
+    $('#r38Cases').append(button);
+  }
+  data.frames.forEach((n,i) => {if (i) frame.add(new Option(n,i));});
+  for (let i=0;i<16;i++) channel.add(new Option(i,i));
+  const boundaries = new Map();
+  edges.add(new Option('Jump to a guarded handoff…',''));
+  for (const line of data.edges.trim().split('\n').slice(1)) {
+    const [epoch,kind,n,bit,a,b,index,status,,,gap,bin] = line.split(',');
+    const timing = status==='switch' ? gap+' ns' : status;
+    edges.add(new Option(`Map ${epoch} · ${n} / ${bit} · ${a} → ${b} · ${timing}`,index));
+    boundaries.set(+index,{a,b,status,gap,bin});
+  }
+  const owner = i => data.owners[Math.floor(i/16)];
+  const pattern = (lane,i) => data.words[data.modes[mode].pins[lane].charCodeAt(i)-65];
+  function draw() {
+    const width = wave.clientWidth;
+    if (!width) return;
+    const label = width<420 ? 47 : 67, colCount = Math.max(4,Math.min(12,Math.floor((width-label)/62)));
+    const step = (width-label-3)/colCount;
+    // Never draw a continuous transition across two disjoint capture windows.
+    const k = q>>8, n = data.frames[k];
+    const lo = (k-(k>1 && data.frames[k-1]===n-1 ? 1:0))*256;
+    const hi = (k+(data.frames[k+1]===n+1 ? 2:1))*256;
+    const start = Math.min(hi-colCount,Math.max(lo,q-Math.floor(colCount/2)));
+    wave.setAttribute('viewBox',`0 0 ${width} 228`);
+    let svg = `<rect x="${label+(q-start)*step}" width="${step}" height="228" rx="4" fill="#275963"/>`;
+    function text(x,y,value,color='#c4dadb',anchor='middle') {
+      svg+=`<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="12" fill="${color}">${value}</text>`;
+    }
+    text(0,15,'BIT',undefined,'start');
+    text(0,222,'OWNER',undefined,'start');
+    for (let j=0;j<colCount;j++) {
+      const i=start+j, x=label+j*step, color=i===q?'white':'#b8d5d9';
+      svg+=`<path d="M${x} 23v178" stroke="${i%256?'#39565c':'#d4e4e6'}"/>`;
+      text(x+step/2,15,i%256,color);
+      text(x+step/2,222,owner(i),color);
+    }
+    boards.forEach((b,lane)=>{
+      const y=68+60*lane, color=['#6ae7c3','#8fc7ff','#ffc782'][lane];
+      text(0,y-9,b+' GP'+(4+lane),color,'start');
+      svg+=`<path d="M${label} ${y}H${width}" stroke="#39565c"/>`;
+      let path='M'+label+' ', dots='';
+      for (let j=0;j<colCount;j++) {
+        const bits=pattern(lane,start+j), size=step/bits.length;
+        for (let r=0;r<bits.length;r++) {
+          const top=y-29*Number(bits[r]), end=label+j*step+(r+1)*size;
+          path+=(j||r?'V':'')+top+'H'+end;
+          dots+=`<circle cx="${end-size/2}" cy="${top}" r="2" fill="${color}"/>`;
+        }
+      }
+      svg+=`<path d="${path}" fill="none" stroke="${color}" stroke-width="1.8"/>`+dots;
+    });
+    wave.innerHTML=svg;
+  }
+  function select(id,i) {
+    mode=id;
+    q=Math.max(+range.min,Math.min(+range.max,i));
+    const k=q>>8, run=data.modes[id], edge=id==='guard' && boundaries.get(q);
+    range.value=q;
+    frame.value=k;
+    channel.value=(q%256)>>4;
+    edges.value=edge?q:'';
+    $('#r38Back').disabled=q===+range.min;
+    $('#r38Forward').disabled=q===+range.max;
+    for (const b of all('#r38Cases button')) b.setAttribute('aria-pressed',String(b.dataset.run===id));
+    $('#r38Index').textContent=`Frame ${data.frames[k]} · Bit ${q%256} · Channel ${channel.value}`;
+    const driven=boards.filter((_,lane)=>pattern(lane,q).includes('1'));
+    const readings=run.rx.map(rx=>driven.map(b=>Number(rx[q])>>(2-boards.indexOf(b))&1).join(''));
+    const agree=new Set(readings).size===1;
+    const conflict=agree && new Set(readings[0]).size>1;
+    const mark=$('#r38Mark');
+    mark.parentElement.classList.toggle('r38-alert',driven.length>1 || (driven.join('')||'-')!==owner(q));
+    mark.textContent=driven.length ? driven.join(' + ')+' enabled'+(conflict?' · Opposite values':'') : 'All three outputs off';
+    const evidence = agree ? 'All receivers saw '+driven.map((b,j)=>b+' = '+readings[0][j]).join(', ')+'.' :
+      'Receivers A / B / C saw '+readings.join(' / ')+' in enabled pin order.';
+    $('#r38Now').textContent=(owner(q)==='-'?'Unassigned. ':'Assigned to '+owner(q)+'. ')+
+      (driven.length ? evidence : 'A released line can retain its previous level.');
+    $('#r38Mode').textContent=`${run.multi} shared bits · ${run.opposed} opposed · ${run.missing} missing`;
+    $('#r38Explain').textContent=runs[id][2];
+    $('#r38Resolution').textContent=edge && edge.status==='switch'
+      ? `${edge.a} → ${edge.b} · Apparent gap ${edge.gap} ns. Moving one sample on each side changes it by ${edge.bin} ns. Clock skew and pad delay remain unbounded.`
+      : 'Each bit spans 81.38 ns. Samples are scaled to the local bit on each board. These digital traces cannot prove a positive electrical gap.';
+    const hit=run.opposedExample;
+    if (id!=='base' && hit && q===hit.index) {
+      $('#r38Resolution').textContent=`Apparent overlap ${-hit.estimate_ns} ns. One sample per board changes it by ${hit.bin_ns} ns. The traces have independent time bases.`;
+    }
+    draw();
+  }
+  range.oninput=()=>select(mode,+range.value);
+  frame.onchange=()=>select(mode,+frame.value*256+q%256);
+  channel.onchange=()=>select(mode,(q>>8)*256+16*Number(channel.value));
+  edges.onchange=()=>{if(edges.value)select('guard',+edges.value);};
+  $('#r38Back').onclick=()=>select(mode,q-1);
+  $('#r38Forward').onclick=()=>select(mode,q+1);
+  $('#r38Worst').onclick=()=>select('guard',6784);
+  $('#r38Wrap').onclick=()=>select('guard',1280);
+  select('missed',runs.missed[1]);
+  new ResizeObserver(draw).observe(wave);
+}
+function showRelease() {
+  releaseViewer().catch(()=>{
+    $('#r38Index').textContent='Trace unavailable. Download the evidence below.';
+  });
+}
+window.addEventListener('hashchange',showRelease);
+showRelease();
