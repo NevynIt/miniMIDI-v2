@@ -4,11 +4,12 @@ Jill takes one programmed board to the instruments, connects the powered USB hub
 
 ## Current direction
 
-Read [Jill’s revised brief and the twelve owners’ B2 checks](R32-B2.md) and the [visual bench proposal](R32-BENCH.html). These supersede the fixed device examples and controls in the original v1 draft.
+Read [the B3 review and console requirements](R32-B3.md) and [the B3 bench and player guide](R32-B3.html). They update [Jill’s earlier answers](R32-B2.md). Replace old copies of the v1 and B2 header drawings. Their original H1 columns were reversed.
 
-- Start with a spare WeAct, a role jumper, a verified USB host power path and the APC on the powered hub. Keep KEY for Panic. After recovery is proven, build a fresh bench with detachable probe cables. Each channel accepts either family.
+- Before dismantling anything, consider a TDM handoff trial on the installed three YDs and qualify the spare WeAct’s host power path and recovery. Keep KEY for Panic. The fresh harness has three bus peers with interchangeable debug access. Keep native USB hosting as the standalone reference and compare a two-computer bridge with a separate PIO host.
 - Discover actual ports and activate streams on demand. Only the APC panel receives special treatment. Its keys, other controllers and MIDI from the PC are ordinary musical sources.
-- One release, the same musical functions on both chip families, capacity by measurement. Optional extras include local SD, OLED, strip, speaker, TDM peer and USB instrument. Keep the standalone board useful without them.
+- One release, the same musical functions on both chip families, capacity by measurement. Fit A with one microSD, OLED, RGB strip, microphone and dedicated I²S amp and speaker. Keep the standalone board useful with just USB.
+- **USB serial is a Lua console.** From a plain terminal browse available storage, change instruments, effects, mix, routes and score settings, and run a chosen Lua file from a real SD card. Keep both UART consoles where exposed. Private shells share the live instrument. Keep recovery, Panic and native playback independent of Lua. Verify access to A through a selectable peer or UART when its native port hosts the hub.
 
 ## Decide together once all R32 prerequisites are complete
 
@@ -48,13 +49,15 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 
 **Team proposal** · All twelve owners explicitly endorsed [version 1](R32-PROPOSAL.md) for Jill’s interview. The [evidence and unknowns](R32-EVIDENCE.md) distinguish individual lab results from combined tests still to run.
 
-**Proposed rounds** · [Revised experiment list](R32-B2.md#experiments-for-discussion-in-suggested-order). Recovery must override a held role jumper. No IDs or owners assigned yet.
+**Proposed rounds** · [Revised experiment list](R32-B3.md#proposed-experiments). Recovery must override a held role jumper. No IDs or claims issued.
 
 **Interview with Jill** · In progress using grill-with-docs. Group independent decisions in each round. Record Jill’s answers and reasons before asking dependent questions. Keep the [performance glossary](../GLOSSARY.md) current. Confirm the shared understanding with Jill before starting work.
 
 **Interview round 1** · [Answers 1–4](R32-B2.md#interview-round-1--jills-decisions). Play from any MIDI input, save to SD, wait for Play and support sending or following clock. Confirm recall policy, several simultaneous inputs and outputs, external Start, clock loss and Files navigation in later questions.
 
-**Interview round 2 · Fresh harness** · Open. Choose the two companion boards, placement of the GP27 role jumper and whether to fit a dedicated local speaker on the WeAct. Keep programming rights independent of debug channel.
+**Interview round 2 · Fresh harness** · Jill chose a WeAct and two YDs on TDM and I²C. B faces a computer and C joins the powered hub. She wants a role jumper on the board, the full local peripherals on A and room for one or two USB-free compute Zeros. She asked to test a two-computer bridge, dynamic TDM allocation and an independent Panic signal. Treat the third YD as a spare for now.
+
+**Interview round 3 · Open** · [Discuss priorities, selector, Panic and the Lua prompt](R32-B3.md#next-decisions). Final experiment order, physical pin assignments and live defaults are pending. Keep the original three YDs intact until Jill agrees on the next step.
 
 **Decision log** · 20 Dec 2026 — Jill welcomed additional rounds before the unified firmware build. The team will agree on a proposal first, then review it with Jill and decide together which experiments to run.
 
@@ -67,6 +70,8 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 20 Dec 2026 — Virtual Rig endorsed v1 as written at 13:17 UTC. The coordinator verified all twelve endorsements against the unchanged proposal and opened the interview at Jill’s request. Further experiments and the R32 build await her decisions.
 
 20 Dec 2026 — Jill chose a complete rebuild with interchangeable probe ports. All twelve owners reviewed the initial B1 and then endorsed B2. The probe’s existing RP2040 assumptions need a separate qualification test. The next discussion concerns the physical choices. No equipment was changed.
+
+20 Dec 2026 — All twelve owners supported the B3 bus and USB design for review and then separately supported Jill’s interactive Lua requirement. The coordinator corrected the H1 column order in both previous guides. The desk review also found conflicting UART port indices and TDM pin assignments in the Lua lab’s Pico adapter. Verify those before claiming three working consoles. R32 remains unclaimed.
 
 ## After the interview
 

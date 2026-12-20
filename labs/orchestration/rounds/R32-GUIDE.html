@@ -97,29 +97,29 @@ label:has(input:checked){background:var(--pale)}
 <header><strong>miniMIDI</strong><span>R32 &nbsp; / &nbsp; Companion draft &nbsp; / &nbsp; 20 Dec 2026</span></header>
 <div class="tag">01 &nbsp; / &nbsp; WeAct Studio RP2350B Core Board v1.0</div>
 <h1>One board for trying everything</h1>
-<p class="lead">Fit both 2 × 15 headers on the spare WeAct. Keep a second board bare so we can replay the same song with just USB. The pin assignments below are proposals.</p>
+<p class="lead">Corrected H1 · Components up, USB-C below. On the right header +5 V is inside and VBUS is outside. Check your board before wiring.</p>
 <div class="board">
-<div class="boardcap"><span>H2 · LEFT</span><span>Component side up · USB-C below</span><span>RIGHT · H1</span></div>
-<div class="pinrow"><span>GP26</span><span>GP25</span><i>LED  ←    →  KEY</i><span class="key">GP23</span><span>GP24</span></div>
-<div class="pinrow"><span class="key">GP28</span><span class="key">GP27</span><i>←  Role option</i><span>GP21</span><span>GP22</span></div>
-<div class="pinrow"><span>GP30</span><span>GP29</span><i></i><span>GP19</span><span>GP20</span></div>
-<div class="pinrow"><span>GP32</span><span>GP31</span><i></i><span>GP17</span><span>GP18</span></div>
-<div class="pinrow"><span>GP34</span><span>GP33</span><i></i><span>GP15</span><span>GP16</span></div>
-<div class="pinrow"><span>GP36</span><span>GP35</span><i>CS  →</i><span class="sd">GP13</span><span>GP14</span></div>
-<div class="pinrow"><span>GP38</span><span>GP37</span><i>DI / DO  →</i><span class="sd">GP11</span><span class="sd">GP12</span></div>
-<div class="pinrow"><span>GP40</span><span>GP39</span><i>Sync / SCK  →</i><span class="peer">GP9</span><span class="sd">GP10</span></div>
-<div class="pinrow"><span>GP42</span><span>GP41</span><i>BCLK  →</i><span>GP7</span><span class="peer">GP8</span></div>
-<div class="pinrow"><span>GP44</span><span>GP43</span><i>From Zero  →</i><span class="peer">GP5</span><span>GP6</span></div>
-<div class="pinrow"><span>GP46</span><span>GP45</span><i>SCL / To Zero  →</i><span class="peer">GP3</span><span class="peer">GP4</span></div>
-<div class="pinrow"><span>RUN</span><span>GP47</span><i>SDA  →</i><span>GP1</span><span class="peer">GP2</span></div>
-<div class="pinrow"><span class="rail">3V3</span><span class="rail">3V3</span><i></i><span>VREF</span><span>GP0</span></div>
+<div class="boardcap"><span>H2 · LEFT</span><span>Component side up · USB-C below</span><span>H1 · Corrected</span></div>
+<div class="pinrow"><span>GP26</span><span>GP25</span><i>LED  ←    →  KEY</i><span>GP24</span><span class="key">GP23</span></div>
+<div class="pinrow"><span>GP28</span><span class="key">GP27</span><i>←  Role option</i><span>GP22</span><span>GP21</span></div>
+<div class="pinrow"><span>GP30</span><span>GP29</span><i></i><span>GP20</span><span>GP19</span></div>
+<div class="pinrow"><span>GP32</span><span>GP31</span><i></i><span>GP18</span><span>GP17</span></div>
+<div class="pinrow"><span>GP34</span><span>GP33</span><i></i><span>GP16</span><span>GP15</span></div>
+<div class="pinrow"><span>GP36</span><span>GP35</span><i>CS  →</i><span>GP14</span><span class="sd">GP13</span></div>
+<div class="pinrow"><span>GP38</span><span>GP37</span><i>DO / DI  →</i><span class="sd">GP12</span><span class="sd">GP11</span></div>
+<div class="pinrow"><span>GP40</span><span>GP39</span><i>SCK / Sync  →</i><span class="sd">GP10</span><span class="peer">GP9</span></div>
+<div class="pinrow"><span>GP42</span><span>GP41</span><i>BCLK  →</i><span class="peer">GP8</span><span>GP7</span></div>
+<div class="pinrow"><span>GP44</span><span>GP43</span><i>From Zero  →</i><span>GP6</span><span class="peer">GP5</span></div>
+<div class="pinrow"><span>GP46</span><span>GP45</span><i>To Zero / SCL  →</i><span class="peer">GP4</span><span class="peer">GP3</span></div>
+<div class="pinrow"><span>RUN</span><span>GP47</span><i>SDA  →</i><span class="peer">GP2</span><span>GP1</span></div>
+<div class="pinrow"><span class="rail">3V3</span><span class="rail">3V3</span><i></i><span>GP0</span><span>VREF</span></div>
 <div class="pinrow"><span class="gnd">GND</span><span>EN</span><i></i><span class="gnd">GND</span><span class="gnd">GND</span></div>
-<div class="pinrow"><span class="gnd">GND</span><span class="gnd">GND</span><i class="usb">USB-C</i><span class="rail">VBUS</span><span class="rail">5V</span></div>
+<div class="pinrow"><span class="gnd">GND</span><span class="gnd">GND</span><i class="usb">USB-C</i><span class="rail">5V</span><span class="rail">VBUS</span></div>
 </div>
 <div class="keyline"><b style="--c:#97eed3">microSD</b><b style="--c:#b4d7ff">Zero link</b><b style="--c:#ffdf9a">Role options</b><b style="--c:#f9e3e1">Power</b><b style="--c:#dae6e8">Ground</b></div>
 <div class="two">
 <div><h3>Full headers · preferred</h3><p>Fit two 2.54 mm double rows, long pins facing up. Tack opposite corners, check alignment, then finish. Keep KEY, RESET, BOOT and the debug pads accessible.</p><p>Secure the board on an insulating base beside the breadboard. Use short female-to-male leads. Support the USB cable separately.</p></div>
-<div><h3>Smallest useful SD group</h3><p>Fit a 2 × 3 block on H1 positions 15–20. It covers GP9–14. The card uses GP10–13. Add a GND pin at H1.3 or H1.4 and a 3V3 pin at H2.5 or H2.6.</p><p>For just a boot gesture, KEY is already on GP23. That feature needs firmware support.</p></div>
+<div><h3>Smallest useful SD group</h3><p>Fit a 2 × 3 block on H1 positions 15–20. It covers GP9–14. The card uses GP10–13. Add a GND pin at H1.3 or H1.4 and a 3V3 pin at H2.5 or H2.6.</p><p>Keep KEY on GP23 for Panic. Leave GP0 free for memory.</p></div>
 </div>
 <aside class="warn"><b>Keep the two rows out of ordinary breadboard strips.</b> A common five-hole strip can join neighbouring pins, including VBUS and 5V. With power and USB disconnected, match the board revision and labels, inspect for bridges and check for unintended shorts before applying power.</aside>
 <p class="small">The drawing follows the physical header order. Labels in the centre describe possible uses. Leave GP0 free for optional memory. A footprint alone tells us nothing about fitted capacity.</p>
@@ -132,7 +132,7 @@ label:has(input:checked){background:var(--pale)}
 <h1>Start with one card and one button</h1>
 <p class="lead">Keep the first setup simple enough to diagnose. Add the peer in two stages so a fault in the audio link can’t hide a discovery problem.</p>
 <h2>01 &nbsp; Try the role selector without a jumper</h2>
-<p>Proposed behaviour for the WeAct build. At reset, leave KEY alone for USB device mode. Hold KEY to request host mode for that boot. The LED should distinguish device, host ready and a failed start. Ignore changes to the selector during a song.</p>
+<p>Revised behaviour. Open the GP27 jumper for USB device mode. Closing it requests host mode at startup. Recovery takes priority. Keep KEY for Panic. Ignore changes during a song.</p>
 <aside class="warn"><b>Check the host power path first.</b> WeAct shows two 5.1 kΩ pull-downs on CC and a path from VBUS into the board’s 5V rail. A powered hub can still need upstream VBUS. Before connecting it, verify the host cable, CC role, board supply, current limiting and backfeed protection. Keep VBUS and 5V separate. Use only one USB partner per port.</aside>
 <p><b>For a persistent setting</b> I’d bring a dedicated pulled-up GP27 input and ground to a separate two-pin jumper. H2.27 and H2.28 on the board itself are <b>GP27 and GP28</b>. Neither is ground. Leave that pair open until a board-specific firmware and electrical review reserve both ends safely.</p>
 <h2>02 &nbsp; Reserve SPI1 for local samples</h2>

@@ -210,24 +210,24 @@ CC1 and CC2 each have a 5.1 kΩ pull-down. The socket advertises a sink. The hos
 <header><strong>miniMIDI</strong><span>R32 &nbsp; / &nbsp; Bench B2 &nbsp; / &nbsp; 20 Dec 2026</span></header>
 <div class="tag">03 &nbsp; / &nbsp; WeAct Studio RP2350B Core Board v1.0</div>
 <h1>One new harness, no inherited straps</h1>
-<p class="lead">Pin reservations for review. Read from the component side with USB-C at the bottom. Fit the full headers, support the board separately and use short leads to the breadboard.</p>
+<p class="lead">Corrected H1 · Components up, USB-C below. On the right header +5 V is inside and VBUS is outside. Check your board before wiring.</p>
 <div class="board">
-<div class="boardcap"><span>H2 · LEFT</span><span>Component side up · USB-C below</span><span>RIGHT · H1</span></div>
-<div class="pinrow"><span>GP26</span><span class="gui">GP25</span><i>LED  ←    →  KEY</i><span class="key">GP23</span><span>GP24</span></div>
-<div class="pinrow"><span>GP28</span><span class="key">GP27</span><i>← GP27 · jumper</i><span>GP21</span><span>GP22</span></div>
-<div class="pinrow"><span>GP30</span><span>GP29</span><i>WS / DIN →</i><span class="opt">GP19</span><span class="opt">GP20</span></div>
-<div class="pinrow"><span class="debug">GP32</span><span>GP31</span><i>← TX    D− / BCLK →</i><span class="opt">GP17</span><span class="opt">GP18</span></div>
-<div class="pinrow"><span>GP34</span><span class="debug">GP33</span><i>← RX    D+ →</i><span>GP15</span><span class="opt">GP16</span></div>
-<div class="pinrow"><span class="gui">GP36</span><span>GP35</span><i>← SDA    CS / RGB →</i><span class="sd">GP13</span><span class="gui">GP14</span></div>
-<div class="pinrow"><span>GP38</span><span class="gui">GP37</span><i>← SCL    DI / DO →</i><span class="sd">GP11</span><span class="sd">GP12</span></div>
-<div class="pinrow"><span>GP40</span><span>GP39</span><i>Sync / SCK  →</i><span class="peer">GP9</span><span class="sd">GP10</span></div>
-<div class="pinrow"><span>GP42</span><span>GP41</span><i>BCLK  →</i><span>GP7</span><span class="peer">GP8</span></div>
-<div class="pinrow"><span>GP44</span><span>GP43</span><i>From B  →</i><span class="peer">GP5</span><span>GP6</span></div>
-<div class="pinrow"><span>GP46</span><span>GP45</span><i>SCL / To B  →</i><span class="peer">GP3</span><span class="peer">GP4</span></div>
-<div class="pinrow"><span>RUN</span><span>GP47</span><i>SDA  →</i><span>GP1</span><span class="peer">GP2</span></div>
-<div class="pinrow"><span class="rail">3V3</span><span class="rail">3V3</span><i></i><span>VREF</span><span>GP0</span></div>
+<div class="boardcap"><span>H2 · LEFT</span><span>Component side up · USB-C below</span><span>H1 · Corrected</span></div>
+<div class="pinrow"><span>GP26</span><span class="gui">GP25</span><i>LED  ←    →  KEY</i><span>GP24</span><span class="key">GP23</span></div>
+<div class="pinrow"><span>GP28</span><span class="key">GP27</span><i>← GP27 · jumper</i><span>GP22</span><span>GP21</span></div>
+<div class="pinrow"><span>GP30</span><span>GP29</span><i>DIN / WS →</i><span class="opt">GP20</span><span class="opt">GP19</span></div>
+<div class="pinrow"><span class="debug">GP32</span><span>GP31</span><i>← TX    BCLK / D− →</i><span class="opt">GP18</span><span class="opt">GP17</span></div>
+<div class="pinrow"><span>GP34</span><span class="debug">GP33</span><i>← RX    D+ →</i><span class="opt">GP16</span><span>GP15</span></div>
+<div class="pinrow"><span class="gui">GP36</span><span>GP35</span><i>← SDA    RGB / CS →</i><span class="gui">GP14</span><span class="sd">GP13</span></div>
+<div class="pinrow"><span>GP38</span><span class="gui">GP37</span><i>← SCL    DO / DI →</i><span class="sd">GP12</span><span class="sd">GP11</span></div>
+<div class="pinrow"><span>GP40</span><span>GP39</span><i>SCK / Sync  →</i><span class="sd">GP10</span><span class="peer">GP9</span></div>
+<div class="pinrow"><span>GP42</span><span>GP41</span><i>BCLK  →</i><span class="peer">GP8</span><span>GP7</span></div>
+<div class="pinrow"><span>GP44</span><span>GP43</span><i>From B  →</i><span>GP6</span><span class="peer">GP5</span></div>
+<div class="pinrow"><span>GP46</span><span>GP45</span><i>To B / SCL  →</i><span class="peer">GP4</span><span class="peer">GP3</span></div>
+<div class="pinrow"><span>RUN</span><span>GP47</span><i>SDA  →</i><span class="peer">GP2</span><span>GP1</span></div>
+<div class="pinrow"><span class="rail">3V3</span><span class="rail">3V3</span><i></i><span>GP0</span><span>VREF</span></div>
 <div class="pinrow"><span class="gnd">GND</span><span>EN</span><i></i><span class="gnd">GND</span><span class="gnd">GND</span></div>
-<div class="pinrow"><span class="gnd">GND</span><span class="gnd">GND</span><i class="usb">USB-C</i><span class="rail">VBUS</span><span class="rail">5V</span></div>
+<div class="pinrow"><span class="gnd">GND</span><span class="gnd">GND</span><i class="usb">USB-C</i><span class="rail">5V</span><span class="rail">VBUS</span></div>
 </div>
 <div class="keyline"><b style="--c:#97eed3">SD</b><b style="--c:#b4d7ff">Peer</b><b style="--c:#ffdf9a">Role / debug</b><b style="--c:#d2ed8e">Panel</b><b style="--c:#e8c9fd">Optional I/O</b><b style="--c:#f9e3e1">Power</b></div>
 <aside class="warn"><b>Jumper on a separate two-pin header.</b> Use GP27 with a defined 3.3 V pull-up and a true GND on the breadboard. Open requests device, closed requests host at boot. The pin across from GP27 is GP28. Leave it free. Do not copy any old YD identity straps.</aside>

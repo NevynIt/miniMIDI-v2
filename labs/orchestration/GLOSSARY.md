@@ -19,6 +19,10 @@ _Avoid_ confusing a graph node with a physical board in a discussion about sever
 
 A named point where a **node** receives or supplies a particular kind of signal or data. On the **Patchbay**, each audio port carries one channel.
 
+**Path**
+
+One way to reach a **port**. If the same instrument appears through two paths, a player can switch paths without adding a second instrument or playing a note twice.
+
 **Patchbay**
 
 The part of the rig that connects compatible **ports**, attaches **source chains** and **sink chains**, and provides **Returns**.
