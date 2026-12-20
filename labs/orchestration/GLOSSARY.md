@@ -144,6 +144,10 @@ A player's cue that the current moment is beat one of a new bar on the shared **
 
 An explicit choice of settings to recall together, such as a sound and a **control surface** configuration. Each part can also change independently.
 
+**Boot performance**
+
+The performance a player saves for the rig to recall at startup, including the chosen sounds, music and routing.
+
 ### Recording and arranging
 
 **Handoff**

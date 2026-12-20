@@ -48,9 +48,16 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 
 **Proposed rounds** · [Four questions for Jill](R32-START.md#possible-experiments-for-the-discussion). Include the two-device audio test in the USB discussion, a held KEY through watchdog recovery, an eight-bar history overflow, card removal versus bad data, and single-echo peer rejoin. No IDs or owners assigned yet.
 
-**Interview with Jill** · In progress. Walk through playing the proposed rig in the coordinator chat. Ask one significant question at a time. Explain the team’s recommendation, alternatives and practical tradeoffs. Record Jill’s answers and reasons as the interview proceeds, then summarize what changed and what still needs testing.
+**Interview with Jill** · In progress using grill-with-docs. Group independent decisions in each round. Record Jill’s answers and reasons before asking dependent questions. Keep the [performance glossary](../GLOSSARY.md) current. Confirm the shared understanding with Jill before starting work.
 
-1. **The first chord** · Open. With the hub and instruments ready, what should the P-85 play before Jill touches a pad? Decide whether to load a predictable starter patch, restore a saved scene or open with the routes clear. Keep the P-85’s own local sound separate from miniMIDI’s routing.
+**Interview round 1 · Power on and play** — All four questions are open. These are recommendations for discussion.
+
+1. **First chord** · With no saved performance, offer an onboard pad on the P-85 and a lead on the APC. Bring in external instruments by tapping the routing matrix. The piano's own sound remains independent.
+2. **Next boot** · Recall the last explicitly saved boot performance. Leave missing destinations unavailable. See [Studio’s save model](../../usb-descriptors/STUDIO.md#keep-the-music) and [startup fallback](../../lua-runtime/docs/adr/0003-boot-without-lua.md).
+3. **First downbeat** · Wait for Play at power-on even if saved while running. Studio currently restarts a previously playing score on recall. Decide startup separately from a deliberate mid-session recall.
+4. **Tempo** · Let miniMIDI lead by default and have Circuit Tracks follow. The choice of tempo source is independent of audio clock ownership.
+
+Answers will guide the APC layout, missing-device behaviour, recovery, sample loading and rehearsal. The next questions depend on which performance Jill wants to play.
 
 **Decision log** · 20 Dec 2026 — Jill welcomed additional rounds before the unified firmware build. The team will agree on a proposal first, then review it with Jill and decide together which experiments to run.
 
