@@ -1,0 +1,36 @@
+/* Shared canvas for the interactive measurements on the DSP site. */
+:root {
+  color-scheme: dark;
+  --bg: #101418;
+  --surface: #191e24;
+  --text: #f6f7f2;
+  --text-dim: #b3bfc9;
+  --border: #343c43;
+  --border-bright: #64737b;
+  --accent: #80edc1;
+  --hot: #ffba8d;
+  --s-1: .25rem;
+  --s-2: .5rem;
+  --s-3: .875rem;
+  --s-4: 1.25rem;
+  --s-5: 2rem;
+  --t-small: .875rem;
+  --r-1: .5rem;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.5 system-ui,sans-serif }
+main { margin: auto; padding: 0 clamp(.75rem,4vw,2.5rem) 3rem }
+h1, h2 { margin: 0 0 .6em }
+.lead { font-size: clamp(1rem, 2.4vw, 1.2rem); color: var(--text-dim) }
+.lead b, a { color: var(--accent) }
+.brand a.all-demos { margin-right: auto; font-size: .9rem; color: var(--accent); font-weight: 500 }
+a:hover { text-decoration: underline }
+section { margin-top: 2.5rem }
+figure { margin: 0; padding: clamp(.75rem,3vw,1.5rem); background: var(--surface); border: 1px solid var(--border); border-radius: .875rem }
+figcaption, .sources { color: var(--text-dim); font-size: .9rem }
+figcaption { border-top: 1px solid var(--border); padding-top: 1rem; margin-top: 1rem }
+.strip > * { min-width: 0 }
+.sources { overflow-wrap: anywhere }
+@media(max-width: 550px) {
+  .brand > span { flex-basis: 100% }
+}

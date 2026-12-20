@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>DSP demos · miniMIDI</title>
+    <link rel="stylesheet" href="assets-40f499e610bd4b08/style.css" />
+    <link rel="stylesheet" href="assets-40f499e610bd4b08/demos.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <a href="../" aria-label="miniMIDI Labs">
+          <svg viewBox="0 0 42 32" width="38" fill="none" stroke="currentColor"
+               stroke-width="3.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 14v4m7-11v18m7-22v26m7-16v22m7-15v8" />
+          </svg>miniMIDI
+        </a>
+        <h1>DSP demos</h1>
+      </div>
+      <div class="spacer"></div>
+      <a class="action" href="./">Patch bench</a>
+      <a class="action" href="studio.html">Studio</a>
+      <a class="action" href="guide.html">Guide</a>
+    </header>
+    <main>
+      <a class="feature" href="undertow.html">
+        <div>
+          <small>Live patching &nbsp; / &nbsp; 12 seconds</small>
+          <h2>Undertow</h2>
+          <p>Let the drums play a synth and the bass feed its reverb. Swap the envelopes and hear the difference.</p>
+          <strong>Open Undertow →</strong>
+        </div>
+        <svg viewBox="0 0 480 156" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="tape">
+              <stop stop-color="#7fefc2"/><stop offset=".64" stop-color="#7fefc2"/>
+              <stop offset=".64" stop-color="#8f91c3"/><stop offset="1" stop-color="#b6a7fc"/>
+            </linearGradient>
+          </defs>
+          <path stroke="#496669" stroke-dasharray="2 5" d="M96 0v156 M192 0v156 M288 0v156 M384 0v156"/>
+          <path d="M0 78h480" stroke="#719a97"/>
+          <!-- Peak envelope of the original Undertow take, 25 ms per point. -->
+          <path id="peaks" fill="url(#tape)" d="M0 128 1 126 2 127 3 118 4 100 5 102 6 99 7 92 8 96 9 94 10 93 11 89 12 88 13 86 14 85 15 82
+                 16 83 17 82 18 117 19 110 20 103 21 96 22 93 23 88 24 92 25 93 26 94 27 90 28 88 29 85 30 119 31 111
+                 32 104 33 95 34 90 35 87 36 84 37 82 38 87 39 85 40 83 41 92 42 98 43 95 44 90 45 87 46 87 47 85
+                 48 125 49 117 50 101 51 90 52 85 53 82 54 82 55 81 56 87 57 86 58 85 59 82 60 113 61 106 62 95 63 87
+                 64 89 65 83 66 94 67 94 68 95 69 92 70 88 71 85 72 84 73 82 74 81 75 79 76 81 77 81 78 118 79 110
+                 80 103 81 96 82 91 83 86 84 83 85 81 86 87 87 85 88 84 89 83 90 118 91 111 92 103 93 98 94 95 95 90
+                 96 123 97 121 98 127 99 123 100 116 101 103 102 99 103 93 104 102 105 98 106 91 107 89 108 86 109 84 110 84 111 83
+                 112 82 113 81 114 115 115 111 116 106 117 102 118 97 119 90 120 91 121 93 122 94 123 93 124 89 125 88 126 122 127 110
+                 128 106 129 96 130 94 131 89 132 85 133 82 134 87 135 86 136 84 137 94 138 98 139 95 140 91 141 87 142 87 143 86
+                 144 124 145 112 146 109 147 97 148 90 149 84 150 83 151 82 152 88 153 87 154 84 155 82 156 116 157 105 158 93 159 87
+                 160 87 161 84 162 97 163 95 164 97 165 90 166 87 167 84 168 83 169 82 170 80 171 80 172 82 173 81 174 124 175 112
+                 176 102 177 91 178 87 179 83 180 81 181 80 182 86 183 85 184 84 185 81 186 116 187 110 188 101 189 94 190 92 191 88
+                 192 122 193 126 194 127 195 128 196 118 197 110 198 98 199 97 200 96 201 93 202 95 203 93 204 86 205 84 206 84 207 83
+                 208 84 209 84 210 122 211 111 212 100 213 91 214 89 215 84 216 92 217 92 218 94 219 90 220 87 221 84 222 120 223 112
+                 224 108 225 101 226 99 227 93 228 85 229 82 230 88 231 86 232 85 233 91 234 98 235 93 236 91 237 87 238 86 239 86
+                 240 145 241 137 242 126 243 111 244 99 245 90 246 86 247 83 248 94 249 93 250 89 251 86 252 135 253 122 254 107 255 96
+                 256 100 257 91 258 98 259 98 260 105 261 96 262 92 263 88 264 87 265 84 266 81 267 80 268 81 269 80 270 132 271 118
+                 272 107 273 96 274 87 275 84 276 82 277 80 278 87 279 86 280 85 281 83 282 120 283 108 284 100 285 91 286 88 287 87
+                 288 130 289 123 290 120 291 116 292 103 293 91 294 94 295 92 296 90 297 89 298 86 299 85 300 84 301 83 302 82 303 81
+                 304 83 305 82 306 126 307 114 308 107 309 103 310 96 311 88 312 94 313 92 314 97 315 94 316 89 317 86 318 128 319 123
+                 320 117 321 100 322 94 323 87 324 85 325 82 326 93 327 89 328 87 329 92 330 98 331 94 332 90 333 87 334 87 335 85
+                 336 147 337 143 338 132 339 119 340 111 341 95 342 87 343 84 344 94 345 93 346 90 347 88 348 147 349 126 350 113 351 98
+                 352 98 353 91 354 95 355 96 356 99 357 99 358 92 359 87 360 84 361 82 362 80 363 79 364 80 365 80 366 142 367 124
+                 368 118 369 101 370 92 371 88 372 83 373 80 374 92 375 91 376 88 377 84 378 136 379 121 380 107 381 93 382 88 383 85
+                 384 83 385 80 386 91 387 89 388 85 389 82 390 81 391 80 392 79 393 79 394 80 395 80 396 79 397 79 398 78 399 78
+                 400 78 401 78 402 78 403 78 404 78 405 78 406 78 407 78 408 78 409 78 410 78 411 78 412 78 413 78 414 78 415 78
+                 416 78 417 78 418 78 419 78 420 78 421 78 422 78 423 78 424 78 425 78 426 78 427 78 428 78 429 78 430 78 431 78
+                 432 78 433 78 434 78 435 78 436 78 437 78 438 78 439 78 440 78 441 78 442 78 443 78 444 78 445 78 446 78 447 78
+                 448 78 449 78 450 78 451 78 452 78 453 78 454 78 455 78 456 78 457 78 458 78 459 78 460 78 461 78 462 78 463 78
+                 464 78 465 78 466 78 467 78 468 78 469 78 470 78 471 78 472 78 473 78 474 78 475 78 476 78 477 78 478 78 479 78
+                 479 78 478 78 477 78 476 78 475 78 474 78 473 78 472 78 471 78 470 78 469 78 468 78 467 78 466 78 465 78 464 78
+                 463 78 462 78 461 78 460 78 459 78 458 78 457 78 456 78 455 78 454 78 453 78 452 78 451 78 450 78 449 78 448 78
+                 447 78 446 78 445 78 444 78 443 78 442 78 441 78 440 78 439 78 438 78 437 78 436 78 435 78 434 78 433 78 432 78
+                 431 78 430 78 429 78 428 78 427 78 426 78 425 78 424 78 423 78 422 78 421 78 420 78 419 78 418 78 417 78 416 78
+                 415 78 414 78 413 78 412 78 411 78 410 78 409 78 408 78 407 78 406 78 405 78 404 78 403 78 402 78 401 78 400 78
+                 399 78 398 78 397 77 396 77 395 76 394 76 393 77 392 77 391 76 390 75 389 74 388 71 387 67 386 65 385 76 384 73
+                 383 71 382 68 381 63 380 49 379 35 378 20 377 72 376 68 375 65 374 64 373 76 372 73 371 68 370 64 369 55 368 38
+                 367 32 366 14 365 76 364 76 363 77 362 76 361 74 360 72 359 69 358 64 357 57 356 57 355 60 354 61 353 65 352 58
+                 351 58 350 43 349 30 348 9 347 68 346 66 345 63 344 62 343 72 342 69 341 61 340 45 339 37 338 24 337 13 336 9
+                 335 71 334 69 333 69 332 66 331 62 330 58 329 64 328 69 327 67 326 63 325 74 324 71 323 69 322 62 321 56 320 39
+                 319 33 318 28 317 70 316 67 315 62 314 59 313 64 312 62 311 68 310 60 309 53 308 49 307 42 306 30 305 74 304 73
+                 303 75 302 74 301 73 300 72 299 71 298 70 297 67 296 66 295 64 294 62 293 65 292 53 291 40 290 36 289 33 288 26
+                 287 69 286 68 285 65 284 56 283 48 282 36 281 73 280 71 279 70 278 69 277 76 276 74 275 72 274 69 273 60 272 49
+                 271 38 270 24 269 76 268 75 267 76 266 75 265 72 264 69 263 68 262 64 261 60 260 51 259 58 258 58 257 65 256 56
+                 255 60 254 49 253 34 252 21 251 70 250 67 249 63 248 62 247 73 246 70 245 66 244 57 243 45 242 30 241 19 240 11
+                 239 70 238 70 237 69 236 65 235 63 234 58 233 65 232 71 231 70 230 68 229 74 228 71 227 63 226 57 225 55 224 48
+                 223 44 222 36 221 72 220 69 219 66 218 62 217 64 216 64 215 72 214 67 213 65 212 56 211 45 210 34 209 72 208 72
+                 207 73 206 72 205 72 204 70 203 63 202 61 201 63 200 60 199 59 198 58 197 46 196 38 195 28 194 29 193 30 192 34
+                 191 68 190 64 189 62 188 55 187 46 186 40 185 75 184 72 183 71 182 70 181 76 180 75 179 73 178 69 177 65 176 54
+                 175 44 174 32 173 75 172 74 171 76 170 76 169 74 168 73 167 72 166 69 165 66 164 59 163 61 162 59 161 72 160 69
+                 159 69 158 63 157 51 156 40 155 74 154 72 153 69 152 68 151 74 150 73 149 72 148 66 147 59 146 47 145 44 144 32
+                 143 70 142 69 141 69 140 65 139 61 138 58 137 62 136 72 135 70 134 69 133 74 132 71 131 67 130 62 129 60 128 50
+                 127 46 126 34 125 68 124 67 123 63 122 62 121 63 120 65 119 66 118 59 117 54 116 50 115 45 114 41 113 75 112 74
+                 111 73 110 72 109 72 108 70 107 67 106 65 105 58 104 54 103 63 102 57 101 53 100 40 99 33 98 29 97 35 96 33
+                 95 66 94 61 93 58 92 53 91 45 90 38 89 73 88 72 87 71 86 69 85 75 84 73 83 70 82 65 81 60 80 53
+                 79 46 78 38 77 75 76 75 75 77 74 75 73 74 72 72 71 71 70 68 69 64 68 61 67 62 66 62 65 73 64 67
+                 63 69 62 61 61 50 60 43 59 74 58 71 57 70 56 69 55 75 54 74 53 74 52 71 51 66 50 55 49 39 48 31
+                 47 71 46 69 45 69 44 66 43 61 42 58 41 64 40 73 39 71 38 69 37 74 36 72 35 69 34 66 33 61 32 52
+                 31 45 30 37 29 71 28 68 27 66 26 62 25 63 24 64 23 68 22 63 21 60 20 53 19 46 18 39 17 74 16 73
+                 15 74 14 71 13 70 12 68 11 67 10 63 9 62 8 60 7 64 6 57 5 54 4 56 3 38 2 29 1 30 0 28Z"/>
+          <path fill="#fff" d="M302 4h11l-5 7v140h-1V11Z"/>
+        </svg>
+      </a>
+
+      <h2>Play an instrument</h2>
+      <section class="instruments" aria-label="Playable instruments">
+        <a href="sampler.html">
+          <small>SF2 + Decent Sampler</small>
+          <svg viewBox="0 0 210 60" aria-hidden="true">
+            <path d="M0 30h210 M0 30q4 0 6-26t6 26t6 0t6 0t6 0t6 0t6 0t6 0t6 0t6 0t6 0t6 0t6 0t6 0t6 0t6 0" />
+            <path d="M96 30q3-15 6 0t6 0t6 0t6 0t6 0t6 0t6 0t6 0t6 0t6 0t6 0t6 0M168 30q3-7 6 0t6 0t6 0t6 0t6 0t6 0t6 0"/>
+          </svg>
+          <h3>Sampler</h3>
+          <p>Try Cloud Keys. Switch to Glass Bells and cross velocity 80.</p>
+        </a>
+        <a href="tide.html">
+          <small>Six voices · Eight bars</small>
+          <svg viewBox="0 0 210 60" aria-hidden="true">
+            <path d="M0 18q26-32 52 0t52 0t52 0t52 0 M0 27q26-32 52 0t52 0t52 0t52 0 M0 36q26-32 52 0t52 0t52 0t52 0 M0 45q26-32 52 0t52 0t52 0t52 0"/>
+          </svg>
+          <h3>Glass Tide</h3>
+          <p>Tap Play here. Take over the score with a chord of your own.</p>
+        </a>
+        <a href="studio.html?patch=harmony">
+          <small>MIDI · Chord generator</small>
+          <svg viewBox="0 0 210 60" aria-hidden="true">
+            <path stroke-width="7" stroke-linecap="round" d="M5 47h38 M29 29h38 M53 11h38 M77 47h56 M101 29h56 M125 11h56 M149 47h56 M173 29h32"/>
+          </svg>
+          <h3>Harmony</h3>
+          <p>Turn one key into three chimes. Flip the chord to minor.</p>
+        </a>
+        <a href="studio.html?patch=prism">
+          <small>FM · Six operators</small>
+          <svg viewBox="0 0 210 60" aria-hidden="true">
+            <path d="M1 30q13-51 26 0t26 0t26 0t26 0t26 0t26 0t26 0t26 0"/>
+            <path d="M1 30q6.5 34 13 0t13 0t13 0t13 0t13 0t13 0t13 0t13 0t13 0t13 0t13 0t13 0t13 0t13 0t13 0t13 0"/>
+          </svg>
+          <h3>Prism</h3>
+          <p>Hold a note and sweep Brightness to change the tone.</p>
+        </a>
+      </section>
+      <nav class="more" aria-label="More Studio patches">
+        <span>More in Studio</span>
+        <a href="studio.html?patch=duet">Glass &amp; Wire</a>
+        <a href="studio.html?patch=ensemble">Glass ensemble</a>
+        <a href="studio.html?patch=strum">Strum</a>
+        <a href="studio.html?patch=pluck">Twin pluck</a>
+        <a href="studio.html">All 15 patches →</a>
+      </nav>
+
+      <h2>Explore the measurements</h2>
+      <section class="experiments" aria-label="Interactive experiments">
+        <a href="pool.html"><small>R35 + R36 · SRAM</small><h3>Make room for the VM</h3>
+          <p>Close the gaps, load the interpreter and compare physical RP2350 timings.</p></a>
+        <a href="native.html"><small>R17 · Native instruments</small><h3>Glass to Wire</h3>
+          <p>Hold a chord. Load another voice from a simulated card and swap it live on the next block.</p></a>
+        <a href="live-edits.html"><small>R18 · Live editor</small><h3>Change a sound mid-chord</h3>
+          <p>Rewrite Glass Tide and its filter. Switch on a beat, then roll back.</p></a>
+        <a href="sweep.html"><small>R05</small><h3>One sweep, three controls</h3>
+          <p>Move colour, echo and pan together. See when the knob takes over.</p></a>
+        <a href="streaming.html"><small>R14</small><h3>Beyond RAM</h3>
+          <p>Try one more key on a 278 MB sample bank. Watch the SD reads fall behind.</p></a>
+        <a href="comparison.html"><small>R16</small><h3>Five ways to play FM</h3>
+          <p>Compare the VM, native code and a compiled voice on a Pico 2.</p></a>
+        <a href="spread.html"><small>R22</small><h3>One instrument, three Picos</h3>
+          <p>Split a chord across three boards and see how much time comes back.</p></a>
+        <a href="voices.html"><small>R33</small><h3>How many voices fit?</h3>
+          <p>Change the clock speed. Scrub through the attack and release.</p></a>
+      </section>
+    </main>
+  </body>
+</html>

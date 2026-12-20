@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One FM instrument · miniMIDI R22</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:30px clamp(16px,5vw,56px);max-width:980px;background:#101316;color:#f1f3f5;font:16px/1.5 system-ui,sans-serif}
+header,footer,.summary,.flex{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+a{color:#8cebc5}header a{display:flex;align-items:center;gap:9px;text-decoration:none;font-weight:bold;font-size:20px}header span,small{font:13px/1.5 monospace;color:#bcc6cf}
+h1{font-size:clamp(34px,5vw,56px);letter-spacing:-.05em;line-height:1.04;margin:36px 0 16px}
+h2{font-size:23px;margin:0 0 6px}p{margin:8px 0 14px;color:#c3ced7}
+.summary{padding:18px 0}strong{font-size:35px;color:#8cebc5;display:block;letter-spacing:-.04em}
+section{padding:clamp(15px,3vw,26px);border:1px solid #394045;background:#191e23;border-radius:14px;margin:16px 0}
+button{color:inherit;background:#262c33;border:1px solid #414a53;padding:9px 13px;border-radius:8px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#8cebc5;color:#142924}nav{display:flex;gap:6px;flex-wrap:wrap;margin:15px 0}
+.row{display:grid;grid-template-columns:68px 1fr 76px;align-items:center;gap:12px;padding:8px 0;font:14px monospace}
+.row>div{background:linear-gradient(to right,#31383d 83.2%,#f8ba77 83.2% 83.5%,#31383d 83.5%);border-radius:4px;padding-block:4px}
+i{display:block;height:16px;border-radius:3px;background:#8cebc5}b{color:#f8ba77}footer{margin-top:24px}
+@media print{body{color:black;background:white}section,button{background:white}p,small,header span{color:#253440}a,strong,b{color:#28594b}}
+</style>
+<header><a href="../" aria-label="miniMIDI Labs"><svg width="37" viewBox="0 0 42 32" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="M3 14v4m7-11v18m7-22v26m7-18v10m7-16v22m7-15v8"/></svg>miniMIDI</a><a href="demos.html" style="font-size:15px">All demos</a><span>R22 · DSP-VM</span></header>
+<h1>One FM instrument.<br>Three RP2040s.</h1>
+<p>On the same 18-voice phrase, splitting the work cut A’s longest job from 625 to 308 µs. The two renders matched sample for sample.</p>
+<div class="summary"><div><strong>18 → 48</strong>clean voices tested</div><div><strong>0 frames</strong>unison skew</div><div><strong>10 µs</strong>peak time to sum</div></div>
+<section><h2>How much fits in one slot?</h2>
+<small>120 MHz · 48 kHz · 32 frames · Fixed16 fm2</small>
+<nav aria-label="Select a trial"><button>18 solo</button><button>18 split</button><button>36 split</button><button>48 split</button></nav>
+<div id="bars"></div>
+<small>Peak job time on each board. The orange line marks the 667 µs slot.</small>
+<p aria-live="polite" id="detail"></p>
+</section>
+<section><h2>Where the time went</h2>
+<p>Checking both incoming lanes took <b>207 µs</b>. Grouping the 12 unused channels while checking every padding word brought that down to <b>34 µs</b>. The 36-voice run went from 38 missed sends to zero.</p>
+<p>The three D4s arrived at frame <b>19,297</b>. The note travelled at 19,200. The 97-frame offset includes the 96-frame hop and the oscillator’s zero first sample.</p>
+</section>
+<section><h2>What happens when C disappears?</h2>
+<p>At 1.4 seconds C stopped sending its TDM signal. One held voice vanished. The output stepped by 819 PCM counts, enough to risk a click. A and B finished the next 32-note chord and released every voice.</p>
+<p>The full 48-voice score peaked at −0.59 dBFS. In a separate software stress test, 48 identical full-strength notes clipped 2,438 of 3,200 frames. Turn down the instrument for that much unison.</p>
+</section>
+<footer><a download="R22-trials.csv" href="data:text/csv;base64,dm9pY2VzLG1vZGUsQV9wZWFrX3VzLEJfcGVha191cyxDX3BlYWtfdXMNCjE4LHNvbG8sNjI1LDM5LDM5DQoxOCxzcGxpdCwzMDgsMjE2LDIxNQ0KMzYsc3BsaXQsNTQ3LDM5MSwzOTENCjQ4LHNwbGl0LDcxOSw1MDgsNTA4DQo=">Download the four comparisons · CSV</a><small>Digital measurements · RP2040</small></footer>
+<script>
+const values=[[625, 39, 39], [308, 216, 215], [547, 391, 391], [719, 508, 508]];
+const captions=[
+  "A renders all 18 voices. B and C only service the transport. At 21 voices, A overran the DMA ring.",
+  "Six voices per board. A checks the two returns and combines all three streams. The output matches the solo run.",
+  "Twelve voices per board. A has 120 µs left even on its busiest slot. That leaves room to try another effect.",
+  "Sixteen voices per board. One job crossed the line, but the two-slot lead absorbed it. Both takes matched the single-renderer software reference. This is the fixture’s limit."
+];
+function show(i){
+ document.querySelectorAll("button").forEach((b,k)=>b.setAttribute("aria-pressed",i===k));
+ document.getElementById("bars").innerHTML=values[i].map((us,j)=>'<div class="row"><span>Board '+ "ABC"[j]+'</span><div><i style="width:'+us/8+'%"></i></div><span>'+us+' µs</span></div>').join("");
+ document.getElementById("detail").textContent=captions[i];
+}
+document.querySelectorAll("button").forEach((b,k)=>b.onclick=()=>show(k));show(2)
+</script></html>

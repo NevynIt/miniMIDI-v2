@@ -1,0 +1,87 @@
+header {padding-inline:max(3%, (100% - 1120px) / 2)}
+main {width:min(94%,1120px); --violet:#c3afff; --monoSize:12px}
+.line,.intro {display:flex; align-items:center; flex-wrap:wrap; gap:9px}
+.intro {margin:26px 0 21px; justify-content:space-between}
+h1 {text-wrap:balance; margin:5px 0 4px; font-size:clamp(28px,4vw,40px); line-height:1.12; letter-spacing:-.05em}
+p {margin:0; color:#bec8d2; line-height:1.55; text-wrap:pretty}
+small,.board,.under,.ids,.compile,#frame,#voices,#memory,ol {font:var(--monoSize)/1.5 var(--mono); color:#b6c1cb}
+small {letter-spacing:.045em; color:var(--accent,var(--mint)); text-transform:uppercase; font-weight:600}
+.board {text-align:right}
+section {min-width:0; padding:16px; border:1px solid var(--line); background:var(--panel); border-radius:12px}
+button,select {min-height:36px}
+#listen,#run {min-width:96px}
+#frame {min-width:112px; text-align:right; color:var(--mint)}
+.scope {position:relative; margin:14px 0 5px}
+canvas {height:150px; background:#0f1418; border-radius:6px}
+.scope span {position:absolute; left:8px; top:7px; color:var(--mint); font:600 11px var(--mono); background:#10191be6; padding:3px}
+.scope .wet {top:calc(50% + 7px); color:var(--violet)}
+.under {margin-bottom:13px}
+.cue {color:var(--gold)}
+.controls {display:flex; align-items:end; flex-wrap:wrap; gap:10px; padding-top:13px; border-top:1px solid var(--line)}
+label {display:grid; flex:1; gap:5px; font-size:12px; color:#b6c1cb}
+select {color:var(--ink)}
+.controls select {width:100%}
+.actions {gap:7px}
+.actions button {padding-inline:15px}
+.status {margin-top:14px; font-size:13px; color:#c1ccd3; overflow-wrap:anywhere}
+#phase {color:var(--mint)}
+.error {color:#ffa3a5}
+.editors {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:14px 0}
+#effect {--accent:var(--violet)}
+.editors .line,.journal .line {justify-content:space-between}
+h2 {font-size:18px; letter-spacing:-.025em}
+.ids {margin:10px 0 14px; gap:5px}
+.ids b {font-weight:500; color:var(--ink)}
+.match {color:var(--gold)}
+.match.same {color:var(--accent,var(--mint))}
+.editors select {flex:1}
+textarea {position:static; -webkit-text-fill-color:currentColor; color:#e0e9ee; background:#101417; resize:vertical; width:100%; min-height:130px; height:218px; padding:11px 13px; font:13px/1.6 var(--mono); margin:12px 0 8px; border:1px solid #2e373c; border-radius:7px}
+textarea:focus {border-color:var(--accent,var(--mint))}
+.compile {color:var(--accent,var(--mint)); overflow-wrap:anywhere}
+.compile.error {color:#ffa3a5}
+.journal p,.results p {margin-top:10px; color:#b2bdc7; font-size:13px}
+ol {padding:0; list-style:none; margin:12px 0; overflow-wrap:anywhere}
+ol li {padding:5px 0; border-top:1px solid var(--line)}
+.results {margin-top:14px}
+.results h2 {margin-top:5px}
+table {border-collapse:collapse; width:100%; font-size:13px; margin:12px 0; text-align:left}
+td:first-child {width:34%}
+td button {background:none; border:0; text-align:left; padding-inline:0; white-space:nowrap; font-size:inherit}
+td button::before {content:"▶ "; color:var(--mint)}
+td button[aria-pressed=true]::before {content:"■ "}
+td canvas {height:35px; border-radius:4px; background:#101317}
+#probeStatus {color:var(--mint)}
+th,td {padding:9px 5px; border-bottom:1px solid var(--line)}
+th {color:var(--muted); font-weight:500}
+td:nth-child(2):not(.cue) {color:var(--mint)}
+@media(max-width:1020px) {
+  .board {text-align:left}
+  .board br {display:none}
+  .actions {width:100%}
+  .actions button {flex:1}
+}
+@media(max-width:760px) {
+  .editors {grid-template-columns:1fr}
+  .intro {margin:18px 0}
+  .board {width:100%}
+  .board br {display:block}
+  .controls {display:grid; grid-template-columns:1fr 1.6fr}
+  label {min-width:0}
+  .controls label:nth-child(3),.actions {grid-column:1/-1}
+  .actions button {padding-inline:8px}
+  .player .spacer,.under .spacer {display:none}
+  .player {justify-content:space-between}
+  .under {justify-content:space-between}
+  #listen,#run {min-width:0}
+  section {padding:12px}
+  .line {gap:7px}
+  .ids {gap:5px}
+  canvas {height:122px}
+  select,button {padding-inline:8px; min-height:39px}
+  main {--monoSize:11px}
+  textarea {font-size:16px}
+  table {font-size:12px}
+  th,td {padding:8px 3px}
+  td:first-child {width:43%}
+  .results th:last-child,.results td:last-child {display:none}
+}

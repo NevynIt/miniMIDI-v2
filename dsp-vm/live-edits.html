@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live edits · DSP Lab · miniMIDI</title>
+  <link rel="stylesheet" href="assets-40f499e610bd4b08/style.css">
+  <link rel="stylesheet" href="assets-40f499e610bd4b08/live-edits.css">
+  <script src="assets-40f499e610bd4b08/r18.js" defer></script>
+  <script src="assets-40f499e610bd4b08/live-edits.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a href="../" aria-label="miniMIDI Labs">
+        <svg viewBox="0 0 42 32" width="38" fill="none" stroke="currentColor"
+             stroke-width="3.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 14v4m7-11v18m7-22v26m7-16v22m7-15v8"/>
+        </svg>miniMIDI
+      </a>
+      <span>DSP Lab</span>
+    </div>
+    <div class="spacer"></div>
+    <a class="action" href="demos.html">All demos</a>
+    <a class="action" href="studio.html">Studio</a>
+    <a class="action" href="guide.html">Guide</a>
+  </header>
+  <main inert>
+    <div class="intro">
+      <div>
+        <small>R18 &nbsp; / &nbsp; Live edits</small>
+        <h1>Change a sound mid&#8209;chord</h1>
+        <p>Start Glass Tide. Stage the softer keys and darker filter, then activate them together. Revert to hear the originals.</p>
+      </div>
+      <div class="board">Board A · Simulated Studio <br>Fixed16 &nbsp; / &nbsp; 48 kHz &nbsp; / &nbsp; 64 frames</div>
+    </div>
+    <section class="deck">
+      <div class="line player">
+        <button id="listen" class="primary">▶ Listen</button>
+        <button id="run">Run silent</button>
+        <button id="step">Step 64</button>
+        <button id="restart">Reset</button>
+        <div class="spacer"></div>
+        <span id="voices"></span>
+        <span id="frame"></span>
+      </div>
+      <div class="scope">
+        <canvas aria-label="Glasshouse loop with the dry synth above and filter output below"></canvas>
+        <span class="dry">A · Dry</span><span class="wet">X · Wet</span>
+      </div>
+      <div class="line under">
+        <span id="transport">Loading Studio…</span>
+        <span class="spacer"></span>
+        <span class="cue">◆ Glasshouse cue +0.50 s</span>
+        <span>3.2 s loop</span>
+      </div>
+      <div class="controls">
+        <label>Edit
+          <select id="target">
+            <option value="3">Both slots</option><option value="1">Synth A</option><option value="2">Effect X</option>
+          </select>
+        </label>
+        <label>Transition
+          <select id="policy">
+            <option value="1">Transfer state</option><option value="0">New notes only</option>
+            <option value="2">Crossfade · 5.33 ms</option>
+          </select>
+        </label>
+        <label>Switch at
+          <select id="boundary">
+            <option value="cue">Glasshouse cue</option><option value="beat">Next beat</option><option value="block">Next block</option>
+          </select>
+        </label>
+        <div class="line actions">
+          <button id="stage" class="apply">Stage both</button>
+          <button id="activate" class="primary" disabled>Activate</button>
+          <button id="undo" disabled>Revert</button>
+          <button id="discard" hidden>Discard</button>
+        </div>
+      </div>
+      <div class="line status">
+        <strong id="phase">Starting</strong>
+        <span id="feedback" role="status">Compiling the initial voices and filter…</span>
+      </div>
+    </section>
+    <div class="editors">
+      <section id="synth">
+        <div class="line"><h2>Instrument Editor</h2><small>Board A · Synth A · Slot 1</small></div>
+        <div class="line ids"><span>Active <b></b></span><span>Draft <b></b></span><span class="match"></span></div>
+        <div class="line">
+          <select aria-label="Instrument draft">
+            <option value="1">Softer Tide</option><option value="0">Glass Tide</option>
+            <option value="invalid">Broken example</option><option value="custom" disabled>My edit</option>
+          </select>
+          <button>Load active source</button>
+        </div>
+        <textarea id="instrument" aria-label="Instrument assembly" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" wrap="off"></textarea>
+        <div class="compile" role="status"></div>
+      </section>
+      <section id="effect">
+        <div class="line"><h2>Effects Editor</h2><small>Board A · Bus X · Slot 4</small></div>
+        <div class="line ids"><span>Active <b></b></span><span>Draft <b></b></span><span class="match"></span></div>
+        <div class="line">
+          <select aria-label="Effect draft">
+            <option value="3">Dark Velvet</option><option value="2">Velvet</option>
+            <option value="4">Ember · new layout</option><option value="custom" disabled>My edit</option>
+          </select>
+          <button>Load active source</button>
+        </div>
+        <textarea id="insert" aria-label="Effect assembly" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" wrap="off"></textarea>
+        <div class="compile" role="status"></div>
+      </section>
+    </div>
+    <section class="journal">
+      <div class="line"><h2>Switch history</h2><span id="memory"></span></div>
+      <ol id="events"></ol>
+      <p>While paused, Activate and Revert render silently through the chosen boundary. Revert restores the previous images using the same transition. The score keeps moving.</p>
+    </section>
+    <section class="results">
+      <small>Offline comparison &nbsp; / &nbsp; Studio loader</small>
+      <h2>What happens to the held chord?</h2>
+      <p>Play a row to compare the same three keys and sustain pedal. The gold line marks the edit. Playing a comparison pauses your live loop.</p>
+      <table>
+        <thead><tr><th>Switch</th><th>Silent blocks</th><th>Filter tail</th><th>Tradeoff</th></tr></thead>
+        <tbody>
+          <tr><td><button data-probe="3">Direct reload</button></td><td class="cue"></td><td>0 / 256</td><td>Forgets sounding voices</td></tr>
+          <tr><td><button data-probe="0">New notes only</button></td><td></td><td>256 / 256</td><td>Old voices finish on their own time</td></tr>
+          <tr><td><button data-probe="1">Transfer state</button></td><td></td><td>256 / 256</td><td>Needs matching state layouts</td></tr>
+          <tr><td><button data-probe="2">Crossfade</button></td><td></td><td>256 / 256</td><td>Runs both versions for four blocks</td></tr>
+        </tbody>
+      </table>
+      <div id="probeStatus" role="status"></div>
+      <p>Each row plays a 1.6-second synth render. The next attack comes 250.67 ms after the edit. The filter column counts samples above 16 PCM units in a separate tail test.</p>
+      <p>The original Studio simulator also lost the chord when it rejected a damaged effect. Staging kept all three voices playing. Hardware timing and USB gaps remain unmeasured.</p>
+      <p>In the combined Studio rehearsal, all three switches and reversions kept Glass Tide’s 21 cues and 463 engine events in time. Staging the filter alone added 676 bytes to the simulator’s C++ heap peak. The full pair added 20,032 bytes.</p>
+      <p>Try Ember with Transfer state. The loader can stage it, but its filter layout changes. Choose Crossfade to switch.</p>
+    </section>
+  </main>
+</body>
+</html>

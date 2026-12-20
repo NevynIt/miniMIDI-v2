@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" data-register="instrument">
+<head>
+<title>One FM sound, five ways to play it · R16</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="assets-40f499e610bd4b08/plots.css">
+<style>
+:root{--accent:light-dark(#006a53,#8cdebf);--hot:light-dark(#a33c13,#ffbc94)}
+main{max-width:1000px}
+header{padding-top:var(--s-4)}
+.brand,.tools,.group,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand,.tools,.line{justify-content:space-between}
+.brand{margin-bottom:var(--s-5)}
+.brand a{display:inline-flex;align-items:center;gap:var(--s-2);font-weight:750;color:var(--text);text-decoration:none}
+.brand svg,.signal{color:var(--accent)}
+.brand span,.units,.key,.n,.small,.status{font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.brand span,.units,.key,.small,.status{font-size:var(--t-small);color:var(--text-dim)}
+h1{font-size:clamp(2rem,4.6vw,3.8rem);letter-spacing:-.043em;line-height:1.04}
+figure{margin-top:var(--s-4)}
+.tools{margin-bottom:var(--s-3)}
+.group{gap:6px}
+.group button{padding:7px 12px;border:1px solid var(--border-bright);border-radius:var(--r-1);font:inherit;font-weight:600;background:transparent;color:var(--text);cursor:pointer;font-size:var(--t-small)}
+.group button[aria-pressed=true]{color:var(--bg);background:var(--accent);border-color:var(--accent)}
+.group button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.row{display:grid;grid-template-columns:12rem 1fr 7rem;align-items:center;gap:var(--s-3);min-height:3.2rem;border-top:1px solid var(--border)}
+.row:last-child{border-bottom:1px solid var(--border)}
+.row .label{font-weight:570;line-height:1.25}
+.lane{position:relative;background:var(--border);height:1.15rem}
+.fill{display:block;height:100%;background:var(--accent);min-width:2px}
+.n{text-align:right;font-size:1.25rem;font-weight:650}
+.over .n,.over .status{color:var(--hot)}
+.over .fill{background:var(--hot)}
+.status{font-size:12px;text-align:right;font-weight:500;display:block}
+.bus .lane::after{content:"";position:absolute;left:25%;border-right:2px dashed var(--text);top:-5px;bottom:-5px}
+.bus .label,.labels{display:grid;grid-template-columns:1fr 1fr}
+.labels{width:12rem;color:var(--text-dim);font-size:var(--t-small)}
+.key{margin:var(--s-2) 0}
+.note{font-size:var(--t-small);color:var(--text-dim);margin-top:var(--s-2)}
+#budget .lane{display:flex}
+#budget .lane:after{content:"";position:absolute;left:83.3333%;border-right:2px dashed var(--text);top:-5px;bottom:-5px}
+.added{height:100%;background:var(--text-dim);border-left:2px solid var(--bg)}
+#budget .over .fill{background:var(--accent)}
+#budget .over .added{background:var(--hot)}
+#budget .row,.bus .row{min-height:3.9rem}
+#rates{gap:6px}
+@media(max-width:620px){
+.brand,.tools,.line{gap:8px}
+.group button{font-size:13px;padding:7px 9px}
+.row{grid-template-columns:7.8rem 1fr 3.2rem;gap:8px;font-size:14px}
+.n{font-size:1rem}
+.bus .row,#budget .row{grid-template-columns:6.7rem 1fr 5.1rem;gap:7px;font-size:13px}
+.bus .row .n,#budget .n{font-size:14px}
+.brand span,.units,.key,.small,.status,.labels{font-size:12px}
+.labels{width:6.7rem}
+}
+@media(max-width:370px){.row{grid-template-columns:6.5rem 1fr 2.8rem}.group button{padding:6px 7px}}
+</style>
+</head>
+<body><main>
+<header>
+<div class="brand"><a href="../" aria-label="miniMIDI Labs index"><svg width="35" height="24" viewBox="0 0 35 24" aria-hidden="true"><path d="M2 10v4M8 5v14M14 2v20M20 9v6M26 4v16M32 9v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>miniMIDI</a><a href="demos.html" class="all-demos">All demos</a><span>R16 · DSP-VM · 150 MHz</span></div>
+<h1>One FM sound, five ways to play it</h1>
+<p class="lead">One RP2350 core kept <b>30 voices</b> on time with a prelinked chain. Compiling the whole voice raised that to <b>39</b>.</p>
+</header>
+<figure>
+<div class="tools"><div class="group" id="which" role="group" aria-label="Comparison"></div><span class="units" id="unit">Voices · 666.7 µs per block</span></div>
+<div id="voices" aria-live="polite"></div>
+<figcaption><span class="fig-n"></span><span id="what">Each block must finish within 32 frames at 48 kHz.</span></figcaption>
+</figure>
+<section>
+<h2>Even 12 bytes can miss a beat</h2>
+<p>Eight voices use a three-instruction program. Move the program or interpreter to flash, then start a competing read.</p>
+<figure class="bus">
+<div class="tools"><div class="group" id="load" role="group" aria-label="Competing DMA reads"></div><span class="units">Peak block · ┊ 666.7 µs</span></div>
+<div class="labels"><span>VM</span><span>Program</span></div>
+<div id="traffic" aria-live="polite"></div>
+<figcaption><span class="fig-n"></span><span id="verdict"></span></figcaption>
+<p class="note">Two DMA streams request 4.69 MB/s from SRAM and 1.17 MB/s from flash. Each bar shows the highest measured peak, including interrupted runs.</p>
+</figure>
+</section>
+<section>
+<h2>What could an external buffer cost?</h2>
+<p>Model a 2 KiB copy on top of each 32-frame job. The first segment is measured. The extra segment assumes a blocking copy at the speed you select.</p>
+<figure>
+<div class="tools"><div class="group" id="rates" role="group" aria-label="Assumed sustained throughput"></div><span class="units">Time left · ┊ 666.7 µs</span></div>
+<div id="budget" aria-live="polite"></div>
+<figcaption><span class="fig-n"></span><span id="prediction"></span></figcaption>
+</figure>
+</section>
+<section class="sources" aria-label="Sources"><p class="ve-label caps">Evidence</p><p>124 digital takes on the isolated RP2350 · Fixed16 · two FM operators · 20 December 2026 UTC. Timing uses a real M33 and a simulated transport clock. External PSRAM remains a model.</p><p><code>r16/results/limits.csv</code> · <code>matrix.csv</code> · <code>psram.csv</code></p></section>
+</main>
+<script>
+if (location.protocol === "file:") document.querySelector(".all-demos").remove();
+const data={"limits":[{"engine":"script","oneVoiceRenderUs":"337","strictVoices":"1","strictPeakUs":"372","withLeadVoices":"1","firstLateVoices":"2","stackWatermarkBytes":"1896","strictExampleUTC":"20261220T095037.494927Z","example30UTC":"20261220T095554.861982Z","example30End":"overrun","example30Slots":"611"},{"engine":"pair","oneVoiceRenderUs":"73","strictVoices":"8","strictPeakUs":"614","withLeadVoices":"8","firstLateVoices":"9","stackWatermarkBytes":"1896","strictExampleUTC":"20261220T095111.410519Z","example30UTC":"20261220T095555.347896Z","example30End":"overrun","example30Slots":"1103"},{"engine":"chain","oneVoiceRenderUs":"21","strictVoices":"30","strictPeakUs":"653","withLeadVoices":"32","firstLateVoices":"33","stackWatermarkBytes":"1752","strictExampleUTC":"20261220T095043.140589Z","example30UTC":"20261220T095043.140589Z","example30End":"complete","example30Slots":"3300"},{"engine":"direct","oneVoiceRenderUs":"17","strictVoices":"36","strictPeakUs":"655","withLeadVoices":"39","firstLateVoices":"40","stackWatermarkBytes":"1752","strictExampleUTC":"20261220T095135.620704Z","example30UTC":"20261220T095133.061215Z","example30End":"complete","example30Slots":"3300"},{"engine":"fused","oneVoiceRenderUs":"16","strictVoices":"39","strictPeakUs":"662","withLeadVoices":"43","firstLateVoices":"44","stackWatermarkBytes":"1752","strictExampleUTC":"20261220T095149.066850Z","example30UTC":"20261220T095045.684529Z","example30End":"complete","example30Slots":"3300"}],"matrix":[{"engine":"pair","voices":"8","interpreter":"SRAM","instructions":"SRAM","dma":"idle","takes":"3","minPeakUs":"614","maxPeakUs":"614","longJobs":"0","late":"0","slots":"3300","end":"complete","worstUTC":"20261220T095111.410519Z"},{"engine":"pair","voices":"8","interpreter":"SRAM","instructions":"SRAM","dma":"sram","takes":"2","minPeakUs":"615","maxPeakUs":"615","longJobs":"0","late":"0","slots":"3300","end":"complete","worstUTC":"20261220T095206.554204Z"},{"engine":"pair","voices":"8","interpreter":"SRAM","instructions":"SRAM","dma":"flash","takes":"2","minPeakUs":"614","maxPeakUs":"614","longJobs":"0","late":"0","slots":"3300","end":"complete","worstUTC":"20261220T095251.068157Z"},{"engine":"pair","voices":"8","interpreter":"SRAM","instructions":"SRAM","dma":"both","takes":"2","minPeakUs":"614","maxPeakUs":"614","longJobs":"0","late":"0","slots":"3300","end":"complete","worstUTC":"20261220T095309.172413Z"},{"engine":"pair","voices":"8","interpreter":"SRAM","instructions":"flash","dma":"idle","takes":"2","minPeakUs":"612","maxPeakUs":"612","longJobs":"0","late":"0","slots":"3300","end":"complete","worstUTC":"20261220T095227.934591Z"},{"engine":"pair","voices":"8","interpreter":"SRAM","instructions":"flash","dma":"sram","takes":"1","minPeakUs":"613","maxPeakUs":"613","longJobs":"0","late":"0","slots":"3300","end":"complete","worstUTC":"20261220T095326.955457Z"},{"engine":"pair","voices":"8","interpreter":"SRAM","instructions":"flash","dma":"flash","takes":"2","minPeakUs":"913","maxPeakUs":"1009","longJobs":"27","late":"24","slots":"627","end":"overrun","worstUTC":"20261220T095428.969157Z"},{"engine":"pair","voices":"8","interpreter":"SRAM","instructions":"flash","dma":"both","takes":"2","minPeakUs":"960","maxPeakUs":"982","longJobs":"25","late":"23","slots":"625","end":"overrun","worstUTC":"20261220T095351.685315Z"},{"engine":"pair","voices":"8","interpreter":"flash","instructions":"SRAM","dma":"idle","takes":"2","minPeakUs":"625","maxPeakUs":"625","longJobs":"0","late":"0","slots":"3300","end":"complete","worstUTC":"20261220T095230.447580Z"},{"engine":"pair","voices":"8","interpreter":"flash","instructions":"SRAM","dma":"sram","takes":"1","minPeakUs":"626","maxPeakUs":"626","longJobs":"0","late":"0","slots":"3300","end":"complete","worstUTC":"20261220T095324.417726Z"},{"engine":"pair","voices":"8","interpreter":"flash","instructions":"SRAM","dma":"flash","takes":"2","minPeakUs":"2330","maxPeakUs":"2334","longJobs":"6","late":"6","slots":"606","end":"overrun","worstUTC":"20261220T095428.496162Z"},{"engine":"pair","voices":"8","interpreter":"flash","instructions":"SRAM","dma":"both","takes":"2","minPeakUs":"2423","maxPeakUs":"2459","longJobs":"5","late":"5","slots":"605","end":"overrun","worstUTC":"20261220T095312.220049Z"},{"engine":"pair","voices":"8","interpreter":"flash","instructions":"flash","dma":"idle","takes":"5","minPeakUs":"630","maxPeakUs":"630","longJobs":"0","late":"0","slots":"3300","end":"complete","worstUTC":"20261220T095232.962618Z"},{"engine":"pair","voices":"8","interpreter":"flash","instructions":"flash","dma":"sram","takes":"1","minPeakUs":"631","maxPeakUs":"631","longJobs":"0","late":"0","slots":"3300","end":"complete","worstUTC":"20261220T095321.896578Z"},{"engine":"pair","voices":"8","interpreter":"flash","instructions":"flash","dma":"flash","takes":"2","minPeakUs":"2455","maxPeakUs":"2619","longJobs":"4","late":"4","slots":"604","end":"overrun","worstUTC":"20261220T095254.571844Z"},{"engine":"pair","voices":"8","interpreter":"flash","instructions":"flash","dma":"both","takes":"2","minPeakUs":"2451","maxPeakUs":"2485","longJobs":"4","late":"4","slots":"604","end":"overrun","worstUTC":"20261220T095312.691992Z"}],"memory":[{"model":"8MiB serial copy, no overlap","engine":"chain","voices":"24","takeUTC":"20261220T095511.536701Z","peakUs":"525","bytesPerSlot":"2048","assumedMBps":"10","copyUs":"204.8","remainingUs":"-63.1"},{"model":"8MiB serial copy, no overlap","engine":"chain","voices":"24","takeUTC":"20261220T095511.536701Z","peakUs":"525","bytesPerSlot":"2048","assumedMBps":"20","copyUs":"102.4","remainingUs":"39.3"},{"model":"8MiB serial copy, no overlap","engine":"chain","voices":"24","takeUTC":"20261220T095511.536701Z","peakUs":"525","bytesPerSlot":"2048","assumedMBps":"40","copyUs":"51.2","remainingUs":"90.5"},{"model":"8MiB serial copy, no overlap","engine":"chain","voices":"30","takeUTC":"20261220T095043.140589Z","peakUs":"653","bytesPerSlot":"2048","assumedMBps":"10","copyUs":"204.8","remainingUs":"-191.1"},{"model":"8MiB serial copy, no overlap","engine":"chain","voices":"30","takeUTC":"20261220T095043.140589Z","peakUs":"653","bytesPerSlot":"2048","assumedMBps":"20","copyUs":"102.4","remainingUs":"-88.7"},{"model":"8MiB serial copy, no overlap","engine":"chain","voices":"30","takeUTC":"20261220T095043.140589Z","peakUs":"653","bytesPerSlot":"2048","assumedMBps":"40","copyUs":"51.2","remainingUs":"-37.5"},{"model":"8MiB serial copy, no overlap","engine":"direct","voices":"30","takeUTC":"20261220T095133.061215Z","peakUs":"546","bytesPerSlot":"2048","assumedMBps":"10","copyUs":"204.8","remainingUs":"-84.1"},{"model":"8MiB serial copy, no overlap","engine":"direct","voices":"30","takeUTC":"20261220T095133.061215Z","peakUs":"546","bytesPerSlot":"2048","assumedMBps":"20","copyUs":"102.4","remainingUs":"18.3"},{"model":"8MiB serial copy, no overlap","engine":"direct","voices":"30","takeUTC":"20261220T095133.061215Z","peakUs":"546","bytesPerSlot":"2048","assumedMBps":"40","copyUs":"51.2","remainingUs":"69.5"},{"model":"8MiB serial copy, no overlap","engine":"fused","voices":"30","takeUTC":"20261220T095045.684529Z","peakUs":"508","bytesPerSlot":"2048","assumedMBps":"10","copyUs":"204.8","remainingUs":"-46.1"},{"model":"8MiB serial copy, no overlap","engine":"fused","voices":"30","takeUTC":"20261220T095045.684529Z","peakUs":"508","bytesPerSlot":"2048","assumedMBps":"20","copyUs":"102.4","remainingUs":"56.3"},{"model":"8MiB serial copy, no overlap","engine":"fused","voices":"30","takeUTC":"20261220T095045.684529Z","peakUs":"508","bytesPerSlot":"2048","assumedMBps":"40","copyUs":"51.2","remainingUs":"107.5"}]};
+const el=id=>document.getElementById(id);
+const labels={script:"Assembly",pair:"VM calls fm2",chain:"Prelinked chain",direct:"Direct native",fused:"Fused C++"};
+function controls(id,choices,initial,update){
+ const group=el(id);
+ function set(key){
+  for(const button of group.children)button.setAttribute("aria-pressed",button.value===key);
+  update(key);
+ }
+ for(const [key,name] of choices){
+  const button=document.createElement("button");
+  button.type="button";button.value=key;button.textContent=name;button.onclick=()=>set(key);
+  group.append(button);
+ }
+ set(initial);
+}
+function row(name,frac,number,extra="",over=false,added=0){
+ return '<div class="row '+(over?"over":"")+'"><span class="label">'+name+'</span><div class="lane"><span class="fill" style="width:'+100*frac+'%"></span>'+(added?'<span class="added" style="width:'+100*added+'%"></span>':'')+'</div><span class="n">'+number+(extra?'<small class="status">'+extra+'</small>':'')+'</span></div>';
+}
+controls("which",[["strictVoices","Every block"],["withLeadVoices","Use buffer"],["oneVoiceRenderUs","One voice"]],"strictVoices",key=>{
+ const cost=key==="oneVoiceRenderUs";
+ el("unit").textContent=cost?"Peak synthesis · µs":"Voices · 666.7 µs per block";
+ el("voices").innerHTML=data.limits.map(r=>row(labels[r.engine],r[key]/(cost?350:48),r[key])).join("");
+ el("what").textContent=cost?"The same 32 samples take 337 µs in assembly and 16 µs in fused C++. Shorter is faster.":key==="strictVoices"?"Every block finished within its budget. The chain resolves the native call once when the patch loads.":"The buffer covered brief delays. At 43 voices, up to 78 jobs ran long and every delivery still arrived on time.";
+});
+controls("load",[["idle","Idle"],["sram","SRAM"],["flash","Flash"],["both","Both"]],"both",key=>{
+ const rows=data.matrix.filter(r=>r.dma===key);
+ el("traffic").innerHTML=rows.map(r=>row("<span>"+r.interpreter+"</span><span>"+r.instructions+"</span>",r.maxPeakUs/(8000/3),r.maxPeakUs+" µs",r.end==="overrun"?"Ring full":"On time",r.end==="overrun")).join("");
+ el("verdict").textContent=rows.every(r=>r.end==="complete")?"All four placements meet the deadline. Try a flash read to expose competition for the same bus.":"Only the all-SRAM path held eight voices. Even fetching just the three instructions from flash filled the ring.";
+});
+controls("rates",[["10","10 MB/s"],["20","20 MB/s"],["40","40 MB/s"]],"20",key=>{
+ const rows=data.memory.filter(r=>r.assumedMBps===key);
+ el("budget").innerHTML=rows.map(r=>row(labels[r.engine]+" · "+r.voices,r.peakUs/800,(+r.remainingUs>0?"+":"")+Math.round(r.remainingUs)+" µs",+r.remainingUs<0?"Over":"Spare",+r.remainingUs<0,r.copyUs/800)).join("");
+ el("prediction").textContent="At "+key+" MB/s the copy adds "+rows[0].copyUs+" µs. "+rows.filter(r=>+r.remainingUs>0).length+" of four cases still fit, before setup costs.";
+});
+</script>
+</body></html>
