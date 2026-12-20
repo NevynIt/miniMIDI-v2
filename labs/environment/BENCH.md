@@ -1,5 +1,9 @@
 # Shared miniMIDI bench
 
+**Reduced YD bench · 20 December 2026, after R45.** Jill removed B’s OLED, the PIO USB port and its hub. The inventory below predates removal. Treat A’s GP16/17 host route and B’s hub connection as absent. Verify target power independently before using a probe slot, particularly B. Check A’s native PC link and C’s separate native host path to the APC only when needed. A previous hub inventory cannot confirm either path now. Keep the existing wiring and installed probe intact.
+
+For [R82–R85](../orchestration/rounds/PLAN.md#r82--dsp-vm--m--measure-soft-keys-and-duo-on-one-yd), reserve the whole YD bench for one owner. Use digital comparisons, protect media and leave unused pins idle. Record the actual target, limitations and verified silent release with SWD deselected and bridges off. The physical OLED check moves to R61 after commissioning in R52.
+
 **Temporary audio assignment · 19 December 2026 only, Europe/Rome.** Jill permits the assigned operator to use both microphones and speakers today until she says she wants to sleep or withdraws permission. Follow the [live window and stop procedure](../orchestration/rounds/README.md#temporary-acoustic-window) and [load and wiring checks](../probe-hub/docs/bench-build.md#microphones-and-speakers). On closure stop both capture and output. Default to the silent handback below outside the window. No equipment status or firmware change is implied.
 
 **Handback · 19 December 2026.** The installed harness uses a Waveshare RP2040-Zero running **`bench`** and three YD-RP2040 positions. Use the [installed wiring](../probe-hub/docs/wiring.md#minimidi-bench), [interactive map](../probe-hub/docs/bench-map.html), [wire checklist](../probe-hub/docs/bench-wires.csv) and [YD pin definitions](../probe-hub/src/yd_bench.hpp). The original single-Pico commissioning log and the older `hub` and `sides` pinouts describe different setups.

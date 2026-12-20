@@ -420,6 +420,46 @@ Resources offline
 
 Replay grants and lost frames in WASM. Add equal notes from two PCs, stale paths and missing releases. Save audio and ownership expectations. Compare physical traces later in R63. Simulation cannot certify electrical safety. Include replay of the R37 schedule, explicit Panic and digital output comparisons for R63.
 
+## R82 | dsp-vm | M | Measure Soft Keys and Duo on one YD
+
+Requires R64
+
+Helpful R76 for the combined Studio workload.
+
+Resources bench
+
+Use one verified powered YD on the [reduced bench](../../environment/BENCH.md), preferably A. Replay the R64 digital scores and compare Soft Keys with Duo at matched gain and with the compact table. Check PCM, loud chords and unison, pedal release, note stealing and silence. Measure 32- and 64-frame render deadlines at 48 kHz, peak time, misses and sustainable voices. Compare flash, shared and per-voice RAM and stack or heap peaks with the link estimates. Give R55 a reproducible baseline and explain any limits. No external audio or storage needed.
+
+## R83 | sequencer | M | Compare NIGHT 8 timing on a YD with the R47 replay
+
+Requires R47
+
+Helpful R46 for the reference PCM and R82 for a light render path.
+
+Resources bench
+
+Replay the timestamped R47 fixtures on a verified powered YD, using a local digital sink. Compare ordered events, frame positions and counts with the native and WASM results. Exercise Play with its rest, First note with simultaneous attacks, clock and remote transport, a bar launch and Keep 8. Check deadlines and identify the first discrepancy. Distinguish injected events, board execution and any PCM comparison. Hand R63 the trace and observed limits.
+
+## R84 | usb-descriptors | M | Check live Studio settings and playback through a disconnect on A
+
+Requires R08 R43 R47
+
+Helpful R83 for measured transport timing and R45 for controller traffic.
+
+Resources bench
+
+Use A’s native PC USB connection and R43’s Lua readback with R47’s settings trace. Change recording mode from Studio, check the applied value and revision, busy response and storage status. During digital playback drop and reopen the control session, recover a lost reply by reading back and measure continuity. Compare with the same change from an available APC bridge or a labelled replay. Report real USB, host assistance and simulated inputs separately. Leave saved settings and media unchanged. Hand R63 the reproducible sequence.
+
+## R85 | apc-emulator | M | Try Files and page changes on the real APC without an OLED
+
+Requires R66 R68
+
+Helpful R20 for the bridge, R45 for the last APC route and R78 for the set.
+
+Resources bench
+
+Verify a live APC route on the [reduced bench](../../environment/BENCH.md) before relying on C’s earlier inventory. Compare R68’s page chooser and the R66 Files shortcut from each page, both release orders, all 40 pads, name preview, cancel and collisions using a disposable RAM directory. Hold key 71 and sustain through changes. Count missed releases, unintended launches and feedback gaps. Verify pad feedback with the camera procedure. Distinguish physical input, replay and any on-screen name preview. If the APC is unavailable record the missing connection. Carry physical display readability and incremental OLED timing to R61.
+
 ## R74 | probe-hub | M | Build and rehearse the four-port probe offline
 
 Resources offline
@@ -488,7 +528,7 @@ Prepare R55 with the real shared C++ engine in native and WASM builds. Play R64 
 
 Requires R54 R46
 
-Helpful R64 for the starter synth comparison and R76 for the combined replay.
+Helpful R64 for the starter synth comparison, R76 for the combined replay and R82 for measured YD costs.
 
 Resources bench rp2350
 
@@ -588,11 +628,13 @@ Rehearse R61 from the virtual panel. Connect R68’s controls to the shared R76 
 
 Requires R60 R47 R55 R68
 
-Helpful R66 for the keypad and Files replay and R78 for the sampled performance rehearsal.
+Helpful R66 for the keypad and Files replay, R78 for the sampled performance rehearsal and R85 for pad feedback without a display.
 
 Resources bench rp2350
 
 Test drum velocity groups, split notes, Files, mixer, instrument and effect pages, timed launches and panel feedback. On the drumkit page, use the top row to select eight kits. Arrange the remaining 32 pads in eight 2×2 instrument blocks, four across and two down. Use color to distinguish neighboring blocks. Give every block the same four velocity positions. Change pages under sustain. Move a song folder and recall its sounds. Replay the R68 control map and verify its gestures on the real APC. Use the [approved keypad and recording modes](R32-B6.md). Check OLED responsiveness, cancellation, collisions, explicit named SD save, separate boot choice, and Studio settings via serial Lua. Supply a tested control card.
+
+Repeat the Files sequence with the physical OLED. Verify readable names by camera and measure service gaps during incremental updates against the display-free baseline.
 
 ## R70 | dsp-vm | S | Model compute and codec capacity on the existing data lines
 
@@ -621,6 +663,8 @@ Keep all discovered codecs selectable. Allocate audio slots only to the subset t
 ## R63 | usb-descriptors | L | Qualify one release across both chips and optional hardware
 
 Requires R44 R56 R58 R59 R60 R62 R61 R48
+
+Helpful R83 for transport timing and R84 for settings readback during playback.
 
 Resources bench rp2350
 
@@ -662,7 +706,7 @@ Jill has the WeAct in hand. Give her a single installable UF2 with the six Studi
 
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
-Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80
+Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85
 
 Resources bench rp2350
 
