@@ -352,6 +352,14 @@ Resources bench
 
 Start offline. Check USB CDC plus two UARTs, default Lua expressions, private state, native recovery and clean reconnect. Correct the adapter indexing and pin conflicts. Verify physically where test pins are available. Finish the three-link check on A in R56. Rehearse the applied recording setting and retain a serial Lua transcript for Studio, R44 and R56. Check the [prior port evidence](R32-B3.md#lua-from-a-plain-terminal).
 
+## R73 | stack-boot | M | Transfer the Studio-sized sampler to YD B over UART
+
+Requires R40 R41
+
+Resources bench
+
+Jill requested an independent UART measurement before R44. Use the same [full-size application](STANDALONE.md#firmware-size-for-updates) and layout as R41. Verify all bytes, a late interruption, working boot and rollback without target USB or SWD rescue. Report timings and retries for R44. Its Lua integration remains separate.
+
 ## R44 | stack-boot | L | Run all three updates from Lua and test recovery
 
 Requires R43 R40 R41 R42

@@ -52,6 +52,7 @@ flowchart LR
     R42["R42 · audio-buffers"]
     R69["R69 · lua-runtime"]
     R43["R43 · lua-runtime"]
+    R73["R73 · stack-boot"]
     R44["R44 · stack-boot"]
     R45["R45 · usb-descriptors"]
     R46["R46 · mmedia"]
@@ -117,6 +118,8 @@ flowchart LR
     R37 --> R42
     R07 --> R69
     R47 --> R69
+    R40 --> R73
+    R41 --> R73
     R43 --> R44
     R40 --> R44
     R41 --> R44
@@ -240,11 +243,12 @@ flowchart LR
 | R71 Prepare the rotating YD logic analyser offline | R67 | — | R72 | — |
 | R72 Rotate the logic analyser across the three YDs | R71 | — | R39 | — |
 | R39 Share one TDM data wire across three YDs after electrical verification | R38 R67 R72 | — | R32 | — |
-| R40 Update YD B over probe UART and prove rollback | — | — | R41 R42 R44 | — |
-| R41 Send the same update over I²C | R40 | — | R44 R53 | — |
+| R40 Update YD B over probe UART and prove rollback | — | — | R41 R42 R73 R44 | — |
+| R41 Send the same update over I²C | R40 | — | R73 R44 R53 | — |
 | R42 Transfer firmware over TDM using dedicated lanes | R40 R37 | — | R44 | — |
 | R69 Rehearse the three Lua consoles and settings offline | R07 R47 | — | R32 | R43 |
 | R43 Test independent Lua shells over USB and both UARTs | — | R69 | R44 R56 | — |
+| R73 Transfer the Studio-sized sampler to YD B over UART | R40 R41 | — | — | — |
 | R44 Run all three updates from Lua and test recovery | R43 R40 R41 R42 | — | R53 R63 | — |
 | R45 Time real APC notes to Studio Zero’s digital audio return | — | R19 R20 | R32 | — |
 | R46 Build a portable song, sample, instrument and script pack | — | R12 R08 | R47 R54 R55 R65 | — |
