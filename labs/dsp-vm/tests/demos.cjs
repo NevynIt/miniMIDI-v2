@@ -91,6 +91,14 @@ async function check(browser, width) {
       case "undertow.html":
         await undertow(page);
         break;
+      case "live-edits.html":
+        await page.waitForSelector("main:not([inert])");
+        await page.click("#stage");
+        await page.click("#activate");
+        assert.match(await page.textContent("#feedback"),/288,000/);
+        await page.click("#undo");
+        assert.match(await page.textContent("#feedback"),/Reverted/);
+        break;
       case "comparison.html":
         await page.click('button[value="withLeadVoices"]');
         assert.match(await page.textContent("#voices"),/43/);

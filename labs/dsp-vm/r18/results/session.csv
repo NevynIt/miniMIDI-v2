@@ -1,0 +1,16 @@
+path,edit,policy,preSilent,postSilent,afterAttackSilent,voices,activeA,activeX,drops,faults,simBefore,simPeak,simAfter,commitOps
+stock,none,install,0,0,0,3,98e6f616,624d6960,0,0,,,,
+stock,A,install,0,188,0,0,fb5cc442,624d6960,0,0,,,,
+stock,X,install,0,188,0,0,98e6f616,1c0ce14d,0,0,,,,
+stock,AX,install,0,188,0,0,fb5cc442,1c0ce14d,0,0,,,,
+stock,invalidX,install,0,188,0,0,98e6f616,624d6960,0,0,,,,
+staged,A,new,0,0,0,3,fb5cc442,624d6960,0,0,26709,46741,46113,0
+staged,A,copy,0,0,0,3,fb5cc442,624d6960,0,0,26709,46741,46113,0
+staged,A,fade,0,0,0,3,fb5cc442,624d6960,0,0,26709,46741,46113,0
+staged,X,new,0,0,0,3,98e6f616,1c0ce14d,0,0,26709,27385,26805,0
+staged,X,copy,0,0,0,3,98e6f616,1c0ce14d,0,0,26709,27385,26805,0
+staged,X,fade,0,0,0,3,98e6f616,1c0ce14d,0,0,26709,27385,26805,0
+staged,AX,new,0,0,0,3,fb5cc442,1c0ce14d,0,0,26709,46741,46113,0
+staged,AX,copy,0,0,0,3,fb5cc442,1c0ce14d,0,0,26709,46741,46113,0
+staged,AX,fade,0,0,0,3,fb5cc442,1c0ce14d,0,0,26709,46741,46113,0
+staged,invalidX,copy,0,0,0,3,98e6f616,624d6960,0,0,26709,46741,26709,0

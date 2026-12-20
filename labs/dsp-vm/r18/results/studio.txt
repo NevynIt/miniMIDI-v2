@@ -1,0 +1,4 @@
+Unified Studio mode 0: 65536 frames, nonzero 37295/51950, mismatches 0
+Unified Studio mode 1: 65536 frames, nonzero 37295/65424, mismatches 0
+Unified Studio mode 2: 65536 frames, nonzero 37294/65424, mismatches 0
+Studio passed · fusion, mixer, MIDI, project, autonomous playback, six voices

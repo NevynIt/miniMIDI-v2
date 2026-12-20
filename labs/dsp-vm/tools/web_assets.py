@@ -33,6 +33,7 @@ files.update({str(p): p for p in Path("examples").iterdir() if p.is_file()})
 files.update({p.name: p for p in dist.glob("*.wasm")})
 # Share the mMedia indexer and fixture writers. Never package a library or a build directory.
 files["player.wasm"] = Path("build-sampler/player.wasm")
+files["r18.js"] = Path("build-r18/r18.js")
 for module in ("indexer.js", "samples.js"):
     files[module] = Path("../mmedia/src") / module
 
