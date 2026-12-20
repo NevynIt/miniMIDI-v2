@@ -2,7 +2,8 @@ import {appendTrace,clock,ports} from './ports.js'
 import {note,phrase,scheduled} from './phrase.js'
 import {cables,steps,levelWrite} from './protocol.mjs'
 import {bindWebMIDI,virtualAPC} from './midi.mjs'
-import {connect} from './client.mjs'
+import {connect,hosted,fragment} from './client.mjs'
+import {listenControl} from './listen.mjs'
 import {workstation} from './session.mjs'
 import {studio} from './studio.mjs'
 
@@ -19,6 +20,19 @@ function warn(msg) {
   $('notice').hidden=!msg
 }
 
+const audio=hosted?listenControl($('listen'),warn):null
+const serverRTT=document.querySelector('.safe')
+const surfaceURL='?surface'+fragment
+if (hosted) {
+  $('invite').hidden=false
+  serverRTT.textContent='Connecting…'
+  serverRTT.title='Round trip to the room server. Musical events can take several trips.'
+  const rig=document.createElement('a')
+  rig.className='division'
+  rig.href='../'
+  rig.textContent='Virtual Rig'
+  document.querySelector('.division').replaceWith(rig)
+}
 const cableButtons=new Map()
 for (const cable of cables) {
   const [from,to]=cable.split('>')
@@ -107,10 +121,9 @@ function display() {
   const seq=peers.some(p=>p.role==='sequencer'), synth=peers.some(p=>p.role==='synth')
   const paused=!!online?.paused
   const ready=!!online && !paused
-  if (secondary) {
-    $('open').href=seq&&synth?'?surface':'./'
-    text('open',seq&&synth?'Open surface ↗':'Open session ↗')
-  }
+  const needsSession=secondary && !(seq&&synth)
+  $('open').href=needsSession?'./'+fragment:surfaceURL
+  text('open',needsSession?'Open session ↗':'Open surface ↗')
   $('status').classList.toggle('on',!!online)
   text('surfaces',count+(count===1?' surface':' surfaces'))
   $('seq').classList.toggle('on',seq)
@@ -160,10 +173,14 @@ function display() {
 
 const link=connect('controller',{
   joined(id,entries) { gen=id; trace=entries; warn(''); drawTrace() },
-  state(state) { online=state; display() },
+  state(state) { online=state; audio?.update(state); display() },
+  play(frame) { audio?.play(frame) },
+  latency(ms) { serverRTT.textContent=Math.round(ms)+' ms RTT' },
   rejected() { connected=false; display() },
   offline(reason) {
     online=null
+    audio?.update(null)
+    if (hosted) serverRTT.textContent='Offline'
     text('status',plugged?reason:'Controller unplugged')
     display()
   },
@@ -190,7 +207,7 @@ function surfaceOnly() {
     // and keep the live controller without navigating or replaying a join.
     stage.leave()
     stage=null
-    history.replaceState(null,'','?surface')
+    history.replaceState(null,'',surfaceURL)
   }
   secondary=true
   $('session').hidden=true
@@ -202,8 +219,8 @@ let stage=secondary ? null : workstation(warn,surfaceOnly)
 if (secondary) surfaceOnly()
 else $('session').hidden=false
 $('copy').onclick=async()=>{
-  const url=new URL('?surface',location.href).href
-  try { await navigator.clipboard.writeText(url); warn('Surface link copied. Open it in another local browser.') }
+  const url=new URL(surfaceURL,location.href).href
+  try { await navigator.clipboard.writeText(url); warn(hosted?'Surface link copied. Share it with a signed-in player.':'Surface link copied. Open it in another local browser.') }
   catch { warn('Surface link · '+url) }
 }
 $('connection').onclick=()=>{

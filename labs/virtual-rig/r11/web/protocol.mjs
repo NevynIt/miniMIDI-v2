@@ -29,3 +29,6 @@ export function gesture(panel, b) {
   if (b[1]>=32) return attack(b) ? [0xb0,7,steps[b[1]-32]] : undefined
   return [b[0],padKeys[b[1]],b[2]]
 }
+
+// An invitation stays in the URL fragment and is sent only in the join frame.
+export const roomId=/^[0-9a-f]{32}$/

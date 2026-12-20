@@ -1,8 +1,32 @@
 # R11 · MIDI room
 
-Two browsers on one computer can play and edit the same session. Open the **Session** URL in one profile and the **Surface** URL in another. Each shows an APC Key 25, the last level accepted by the synth, the current cables and a delivery trace. The session also runs the sequencer and a silent triangle synth. All ports are simulated.
+[Open the hosted room](https://ai.dweomyr.it/minimidi/virtual-rig/r11/) or choose **MIDI room** in Virtual Rig. This separate demo uses an APC Key 25, the R10 sequencer and a triangle synth. It works across devices. The integrated mixer and player rack stay in their own browser session.
 
-## Run locally
+## Play together on Labs
+
+1. Sign in, open the room and keep your session page open. Choose **Copy surface link** and send that link to up to three other people with Labs access. **Open surface** launches another controller directly. A fresh visit through the plain room URL starts a separate session.
+2. Choose **Listen** on each device that should make sound, then try **Hold chord**, a pad or **Run 8 s**. Each listener synthesizes new notes locally. No recorded history plays on joining. **Mute** affects just your device. Hiding the page, disconnecting, losing the synth or pressing **Panic** turns listening off. Choose Listen again when ready.
+3. Anyone with the invitation and Labs access can play, change the master level or edit cables. **Panic** stops the whole room. If the session page leaves, another participant can choose **Open session** to bring back the sequencer and synth. Unsaved takes belong to the original page.
+
+The header shows your most recent round trip to the server. It measures the connection, excluding the other player's network and playback buffers. With default wiring a key reaches the server, the session sequencer, the server again and each listening browser. To shorten that path for live playing, release held keys, switch **Keys → Capture** off and **Keys → Voices** on. This skips the sequencer for new notes, including recording. Keep the delay selector off unless demonstrating latency. Scheduled phrases are less sensitive to a slow connection than live chords.
+
+## Serving Labs
+
+Run the following command from the checkout root with port 8106 free. The Labs image supplies Node 22, Playwright, Python, the C++ compiler and Emscripten.
+
+    make -C labs/virtual-rig serve
+
+The command builds assets, verifies the R11 inputs and starts the combined Node process. For an already built snapshot, run `node build/r11/hosted.mjs` from `labs/virtual-rig`. Stop the foreground process with Ctrl+C. Restarting it closes active rooms. Keep the existing host loopback mapping, proxy and Access policy. The authenticated proxy terminates HTTPS and forwards WebSocket upgrades under `/minimidi/virtual-rig/r11/midi` as `/r11/midi`. Only the combined server publishes the room link. The static gallery and offline Virtual Rig zip remain standalone.
+
+The server checks the browser origin, host, socket path and subprotocol. Access enforces sign-in at the edge. A fresh page creates a random 128-bit room identifier in the URL fragment. It travels in the join frame and stays out of the HTTP path. Treat a surface link as an invitation to control that room. The process caps rooms at 32, total sockets at 128 and each room at four controllers plus two session endpoints. After about a minute with no connections the server discards the room and its trace. The session page keeps its local take. No physical MIDI or microphone permissions are needed.
+
+For hosted connections the client estimates its clock offset from the midpoint of a WebSocket round trip at join, then keeps that estimate until reconnecting. Network asymmetry and clock drift can bias the displayed lateness. The server sends listeners the final note in parallel with delivery to the visual synth. Each browser mixes up to 24 voices, with a 30 s limit per oscillator if a release is lost.
+
+Run `make -C labs/virtual-rig check-hosted` to test through an isolated HTTPS proxy that strips the Labs prefix, including the WebSocket upgrade. The browser test checks room separation, four controllers and a refused fifth, clocks offset by +90 and −55 seconds, shared levels, mute, Panic and reconnects. Offline Web Audio nodes render into a private buffer. The same browser checks can run against the live local service from `labs/virtual-rig/build/r11` with `node hosted-test.cjs --live`. Neither check supplies a Cloudflare login.
+
+## Silent standalone runner
+
+Two browsers on one computer can play and edit the same session. Open the **Session** URL in one profile and the **Surface** URL in another. All ports are simulated.
 
 **Extracted miniMIDI-R11.zip** requires Node 22 or later. In the extracted directory run `node server.mjs`. No package install is needed. The archive includes the tested WebSocket module, fonts, licenses, a short self-test (`node unit.mjs`) and [timing evidence](results/timing.json).
 
@@ -12,7 +36,7 @@ Two browsers on one computer can play and edit the same session. Open the **Sess
 make -C labs/virtual-rig/r11 run
 ```
 
-The runner chooses a free loopback port and prints both links. Ctrl+C closes the room. One process holds one session in memory. Restarting it resets the room. The local runner uses a placeholder for the external Labs index at `/minimidi`. The hosted Virtual Rig stays unchanged.
+The runner chooses a free loopback port and prints both links. Ctrl+C closes the room. One process holds one session in memory. Restarting it resets the room. The local runner uses a placeholder for the external Labs index at `/minimidi`.
 
 1. Choose **Run 8 s** on Session. While the score runs, move the other surface's slider past 100. Both numbers and meters settle on 100. Turn K1 back a step for 99. Touch the fifth orange-row pad for 60. The revision identifies the last editor.
 2. Choose **Hold chord** on both surfaces. Six voices share three green lights. **Unplug** one controller. The other three voices and lights survive. Edit the level and plug back in. The new surface receives the current level and starts with no held keys.
@@ -22,9 +46,9 @@ The runner chooses a free loopback port and prints both links. Ctrl+C closes the
 
 ## What needs a server
 
-The original R10 pages share a worker inside a single browser profile and need only static hosting. R11 uses a persistent WebSocket server to cross profiles or processes. The APC, sequencer, synthesis and Web MIDI binding run in clients. The server owns discovery, scheduling, cable revisions, acknowledgement checks, shared level and connection expiry. It carries no PCM. The session draws 512 local 48 kHz samples per active animation frame with up to 24 voices. Samples never go to an audio device.
+The original R10 pages share a worker inside a single browser profile and need only static hosting. R11 uses a persistent WebSocket server to cross profiles or processes. The APC, sequencer, synthesis and Web MIDI binding run in clients. The server owns discovery, scheduling, cable revisions, acknowledgement checks, shared level and connection expiry. It carries no PCM. The visual synth draws 512 local 48 kHz samples per active animation frame with up to 24 voices. The standalone runner stays silent.
 
-The server binds only to `127.0.0.1`. Its asset list, exact Host, browser Origin, socket path `/minimidi/virtual-rig/r11/midi` and subprotocol `minimidi.r11` are fixed. The page denies MIDI, microphone and device permissions. There are no probe, storage, firmware or system control operations. Use a trusted local machine. This experiment provides no user authentication, TLS, clock synchronization across hosts or exposure to a LAN. A deployment beyond one computer would need those decisions and WebSocket upgrade handling. Static file hosting alone cannot run R11.
+The standalone server binds only to `127.0.0.1`. Its asset list, exact Host, browser Origin, socket path `/minimidi/virtual-rig/r11/midi` and subprotocol `minimidi.r11` are fixed. The page denies MIDI, microphone and device permissions. There are no probe, storage, firmware or system control operations. Use a trusted local machine. The standalone mode assumes one trusted computer and provides no sign-in, TLS or synchronization across hosts. Static file hosting alone cannot run R11.
 
 ## Ports and ownership
 
@@ -34,7 +58,7 @@ The server binds only to `127.0.0.1`. Its asset list, exact Host, browser Origin
 - The [socket client](web/client.mjs) joins one role per connection. A room accepts four controllers, one sequencer and one synth. A duplicate session URL joins as another surface. The server pings every 2 s and retires a peer after more than 8 s without a reply. Closing, unplugging or expiring a source removes queued work, voices and lights with that generation. Reconnects receive fresh IDs, wiring and the last confirmed level. Prior batches are never replayed to replacements. A gain already handed to a live synth may complete after the editor leaves.
 - Times use `performance.timeOrigin + performance.now()` in milliseconds on the same host. Web MIDI events use the input event timestamp plus that origin. The queue orders targets by due time and insertion order. Equal-time chords keep their order. Original targets survive all hops. Reducing the delay preserves the destination's previous delivery order. Limits are 256 events per batch, ±30 s scheduling, 512 pending inputs per source and 128 unacknowledged deliveries per destination. Full queues reject batches or report a full sink. Panic remains available. The router is for musical events, with no sample clock guarantees.
 
-## Delivery comparison
+## Loopback delivery comparison
 
 On 20 December 2026 two isolated Chromium 134.0.6998.35 processes returned **648 of 648** R11 receipts in order. The fresh R10 control delivered **162 of 162** in one context across three tabs. Each new row used three repetitions of the same 18 MIDI messages with 50 ms lead time. We checked all bytes, target offsets and receiver order, including simultaneous chords and both copies of each light. R10's retained replay supplied the reference note and light bytes.
 

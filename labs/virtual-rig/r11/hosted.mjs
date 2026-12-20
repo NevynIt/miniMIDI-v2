@@ -1,0 +1,47 @@
+// Startup for the existing Labs port. The standalone runner stays on loopback.
+import {readFileSync} from 'node:fs'
+import {networkInterfaces} from 'node:os'
+import {pathToFileURL} from 'node:url'
+import {listen} from './server.mjs'
+
+const assets=[
+  'index.html','apc.html','mixer.html','patchbay.html','sequencer.html','synth.html',
+  'apc-controls.js','apc-key-25.js','art.js','audio.js','controller.js','model.js',
+  'recorder.js','rig-client.js','rig.css','rig.js','session.js','views.js','wiring.js',
+  'lib/audio.wasm','lib/bank.js','lib/engine.js','lib/score.css','lib/score.js',
+  'lib/fonts/Plex.woff2','lib/fonts/Plex-LICENSE.txt','lib/fonts/Space.woff2','lib/fonts/Space-LICENSE.txt',
+  'surfaces/bridge.js','surfaces/controller.js','surfaces/labels.js','surfaces/pages.js',
+  'three/index.html','three/controller.js','three/sequencer.html','three/synth.html',
+  'three/synth.js','three/ports.js','three/sequencer.js','three/router.js','three/desk.js',
+  'three/client.js','three/phrase.js','three/style.css'
+]
+export const external='https://ai.dweomyr.it'
+const prefix='/minimidi/virtual-rig'
+export async function serveLabs({port=8106,bind='0.0.0.0',origin=external}={}) {
+  const local=['localhost','127.0.0.1',...Object.values(networkInterfaces()).flat()
+                .filter(i=>i.family==='IPv4').map(i=>i.address)]
+  return listen({port,labs:{
+    bind,external:origin,local,
+    // Caddy strips the lab prefix. Also accept the full path in a direct preview.
+    path(raw) { return raw.startsWith(prefix+'/')?raw.slice(prefix.length):raw },
+    mount(files,mime) {
+      // Snapshot only the published browser files before taking the port.
+      for (const name of assets) {
+        let body=readFileSync(new URL('../../web/'+name,import.meta.url))
+        if (name==='index.html')
+          body=Buffer.from(body.toString().replace('data-page="home"','data-page="home" data-midi-room'))
+        const file={mime:mime[name.split('.').at(-1)],body}
+        files.set('/'+name,file)
+        if (name.endsWith('index.html')) files.set('/'+name.slice(0,-10),file)
+      }
+    }
+  }})
+}
+
+if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
+  const runtime=await serveLabs()
+  console.log('Virtual Rig and MIDI room listening on 8106 under '+external+prefix+'/')
+  const shutdown=()=>runtime.stop()
+  process.once('SIGINT',shutdown)
+  process.once('SIGTERM',shutdown)
+}

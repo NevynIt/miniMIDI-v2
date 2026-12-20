@@ -1,4 +1,4 @@
-.PHONY: serve check assets legacy bundle
+.PHONY: serve check assets legacy bundle check-hosted
 EMS ?= /opt/emsdk/upstream/emscripten
 export PATH := $(PATH):$(EMS)
 DSP := ../dsp-vm
@@ -15,7 +15,12 @@ bundle: assets
 	python3 tools/bundle.py
 
 serve: assets
-	python3 -m http.server 8106 --bind 0.0.0.0 --directory web
+	$(MAKE) -C r11 build
+	node build/r11/hosted.mjs
+
+check-hosted: assets
+	$(MAKE) -C r11 build
+	cd build/r11 && node hosted-test.cjs
 
 web/lib:
 	mkdir -p $@
