@@ -6,10 +6,9 @@
 #include "editor.hpp"
 #include "command.hpp"
 #include "encoders.hpp"
-#include "train.hpp"
+#include "arrangement.hpp"
 #include "project.hpp"
-#include "ferry.hpp"
-#include "glass.hpp"
+#include "sweep.hpp"
 
 namespace {
 using namespace mini;
@@ -19,16 +18,24 @@ constexpr uint8_t bytes[] = {
 };
 dsp::VM* chord;
 patchbay::Engine rig;
-bool dirty = true, clearing, run;
-unsigned errors;
-Train train;
-Ferry ferry;
-Glass glass;
+bool dirty = true, clearing;
+unsigned errors, part, effect = 1;
+int nextScene = -1;
+void cueEvent(void*, const CueOutput&);
+#ifdef STUDIO_TRACE
+uint64_t deliveryFrame;
+extern "C" void studio_trace(uint64_t frame, int kind, int target, int a, int b, int status);
+#endif
 void outputEvent(void*, const Output& o) {
+#ifdef STUDIO_TRACE
+    deliveryFrame = o.frame;
+    if (!clearing && o.port != Port::Cue)
+        studio_trace(o.frame, -1, o.track, o.midi.a, o.midi.b, o.midi.status);
+#endif
     if (!clearing && o.port != Port::Cue)
         emit(o.track + 2, o.midi.status, o.midi.a, o.midi.b);
 }
-Sequencer seq({nullptr, outputEvent});
+Sequencer seq({nullptr, outputEvent, nullptr, cueEvent});
 
 bool connect() {
     auto& w = rig.edit();
@@ -78,16 +85,93 @@ void panel(unsigned port, unsigned status, unsigned a, unsigned b) {
             cfg.cc[p][i] = 0;
     } else if ((status >> 4) == 11 && a < 120)
         cfg.cc[p][a] = b + 1;
+    if (p == 0 && (status >> 4) == 11 && a == 12)
+        publish();
     band::output(p, {uint8_t(port), uint8_t(status >> 4), uint8_t(status), uint8_t(a), uint8_t(b)});
 }
-void play() {
-    run = true;
-    if (cfg.preset == 1) {
-        glass.start();
+// R06 publication boundary. Stage the insert and all cables together.
+// MIDI consumes one graph edit at the next begin. Audio sees one desk.
+void ferryScene(unsigned n) {
+    constexpr uint8_t scenes[][9] = {{1, 2, 5, 2, 3, 2, 0, 94, 0},
+                                     {2, 1, 6, 1, 3, 1, 0, 110, 0},
+                                     {1, 2, 4, 9, 0, 2, 2, 112, 52},
+                                     {3, 1, 1, 6, 3, 9, 2, 86, 88}};
+    auto& scene = scenes[n];
+    part = n;
+    wire(2, scene[0]);
+    wire(3, scene[1]);
+    wire(4, 2);
+    wire(5, 4);
+    auto& d = cfg.desk;
+    for (unsigned i = 2; i <= 6; i++)
+        d.audio[i] = scene[i];
+    d.buses[0] = effect;
+    d.buses[1] = scene[7];
+    d.buses[2] = 2;
+    d.buses[3] = scene[8];
+    publish();
+}
+void sceneRequest(int value, When when) {
+    if (value < 3) {
+        if (!seq.request({Op::Scene, {0, value}, when, 0, {}, scorebook::sceneId}))
+            ++errors;
         return;
     }
-    if (cfg.preset != 3)
-        seq.play();
+    for (int tr = 0; tr < tracks; tr++) {
+        bool rest = value == 3 ? (tr == 1 || tr == 3 || tr == 6 || tr == 7) : (tr < 4 || tr == 7);
+        if (!seq.request({rest ? Op::StopTrack : Op::Launch, {tr, 0}, when, 0, {}, scorebook::sceneId}))
+            ++errors;
+    }
+}
+void cueEvent(void*, const CueOutput& c) {
+    using K = CueKind;
+    ++actionCount;
+    lastFrame = c.frame;
+    lastLane = c.kind == K::Parameter ? c.target : 10 + int(c.kind);
+    lastValue = c.value;
+#ifdef STUDIO_TRACE
+    studio_trace(c.frame, int(c.kind), c.target, c.value, 0, 0);
+#endif
+    switch (c.kind) {
+    case K::Tempo:
+        break; // sequencer owns tempo
+    case K::Instrument:
+        panel(c.target, 192, c.value, 0);
+        break;
+    case K::Effect:
+        effect = c.value;
+        break;
+    case K::Routes:
+        ferryScene(c.value);
+        break;
+    case K::Parameter:
+        switch (c.target) {
+        case 1: {
+            auto v = sweep::fan(c.value);
+            controller(1, 71, sweep::map(v.colour, 0, 10000, 0, 127));
+            auto& d = cfg.desk;
+            d.strips[2] = (d.strips[2] & ~0x7f00u) | (sweep::map(v.pan, -10000, 10000, 0, 127) << 8);
+            // CC12 stores Echo X feedback (Q7, with the usual +1 present bit).
+            cfg.cc[0][12] = 1 + sweep::map(v.feedback, 0, 10000, 0, 128);
+            publish();
+            break;
+        }
+        case 3:
+            nextScene = c.value;
+            break;
+        case 4:
+            controller(1, 1, c.value);
+            break;
+        case 5:
+            cfg.fxKnobs[0] = 128 | (11 + 9 * c.value);
+            syncParams();
+            bus(1, 1, 26 + 5 * c.value);
+            break;
+        case 6:
+            controller(1, 74, c.value);
+            break;
+        }
+    }
 }
 void defaults() {
     Setup base{};
@@ -139,6 +223,10 @@ void emit(unsigned row, unsigned status, unsigned a, unsigned b) {
         if (mask & (1u << i)) {
             if (i == 2 && !m.on())
                 continue;
+#ifdef STUDIO_TRACE
+            if (!clearing && cfg.preset == 5 && (row == 9 || row == 10) && i == 1)
+                studio_trace(deliveryFrame, -2, row, m.a, m.b, m.status);
+#endif
             band::output(i, {uint8_t(i + 1), uint8_t(status >> 4), m.status, m.a, m.b});
         }
     if (m.on() || m.off()) {
@@ -169,18 +257,28 @@ void bus(unsigned i, unsigned mode, unsigned level) {
     cfg.desk.buses[2 * i + 1] = level;
     publish();
 }
+void routeKeys(bool chordRoute) {
+    const unsigned dest = cfg.bank ? 1 : 2;
+    wire(1, 32 | (chordRoute ? 64 : dest));
+    if (cfg.preset == 5)
+        wire(9, chordRoute ? 64 : dest);
+}
+void attachScore(bool automatic) {
+    arranged = automatic;
+    seq.bind(automatic ? &scorebook::scores[cfg.preset] : nullptr);
+    nextScene = -1;
+    if (!automatic && seq.pending())
+        seq.cancel(scorebook::sceneId);
+}
 void lead() {
-    train.lead(seq);
-    glass.lead();
-    ferry.lead();
-    if (cfg.preset == 1)
-        run = false;
+    attachScore(false);
 }
 bool resetChord() {
     bool ok = band::load(bytes, sizeof bytes, 3);
     return ok;
 }
 void swapRoutes() {
+    lead();
     // Changing voice count keeps the current score, mixer and processing.
     // Redirect B to A on a single-instrument bank. Restore the standard
     // destinations when switching back to the dual rack.
@@ -196,11 +294,11 @@ void swapRoutes() {
 }
 void configure() {
     defaults();
-    demo::load(seq, cfg.song);
-    train = {};
-    glass = {};
-    ferry = {};
-    run = false;
+    demo::load(seq, cfg.preset == 1 || cfg.preset == 3 ? 0 : cfg.song);
+    arranged = false;
+    part = 0;
+    effect = 1;
+    actionCount = lastFrame = lastLane = lastValue = 0;
     if (cfg.bank) {
         cfg.cc[0][74] = 33;
         cfg.cc[0][71] = 33;
@@ -213,10 +311,13 @@ void configure() {
         wire(10, 9);
         audio(2, 7);
         bus(0, 1, 39);
+    } else if (cfg.preset == 3) {
+        ferryScene(0);
     } else if (cfg.preset == 4) {
-        seq.tempo(98000);
-        for (unsigned tr = 4; tr < 8; tr++)
-            wire(2 + tr, 0);
+        wire(6, 1);
+        wire(7, 2);
+        wire(8, 0);
+        wire(9, 0);
         audio(2, 11);
     } else if (cfg.preset == 0) {
         audio(2, 7);
@@ -226,6 +327,8 @@ void configure() {
         cfg.desk.strips[2] = 100 | (42 << 8);
         cfg.desk.strips[3] = 90 | (86 << 8);
     }
+    if (!scorebook::notes(seq, cfg.preset, recipe.roots))
+        ++errors;
     publish();
     syncParams();
     dirty = true;
@@ -245,27 +348,18 @@ void restorePanel() {
     }
 }
 void begin(unsigned preset, bool automatic) {
-    run = true;
-    if (preset == 2 && automatic)
-        train.resume(seq);
-    else if (preset == 3) {
-        if (automatic)
-            ferry.start();
-        else
-            ferry.lead();
-    } else
-        play();
+    attachScore(automatic);
+    if (preset == 2 && automatic && !seq.transport().playing)
+        sceneRequest(3, When::Now);
+    seq.play();
 }
 void showStatus(uint32_t* s) {
     auto t = seq.transport();
     s[0] = cfg.preset;
-    s[1] = train.automatic() || glass.automatic() || ferry.automatic() || (cfg.preset >= 4 && scripted());
-    s[2] = cfg.preset == 1   ? glass.section()
-           : cfg.preset == 2 ? train.section()
-           : cfg.preset == 3 ? ferry.section()
-                             : unsigned(t.position / bar);
-    s[3] = cfg.preset == 1 ? glass.step() : cfg.preset == 3 ? ferry.step() : unsigned(t.position / step);
-    s[4] = (cfg.preset == 1 || cfg.preset == 3) ? run : t.playing;
+    s[1] = arranged || scripted();
+    s[2] = cfg.preset == 3 ? part : unsigned(t.position / bar) % (cfg.preset == 2 ? 16 : 8);
+    s[3] = unsigned(t.position / step);
+    s[4] = t.playing;
 }
 bool save(void* buffer, unsigned& length) {
     seq.endTake();
@@ -279,10 +373,11 @@ bool save(void* buffer, unsigned& length) {
 bool restore(const void* buffer, unsigned length) {
     pos = const_cast<uint8_t*>(static_cast<const uint8_t*>(buffer));
     left = length;
-    train = {};
-    glass = {};
-    ferry = {};
-    run = false;
+    arranged = false;
+    nextScene = -1;
+    part = 0;
+    effect = 1;
+    actionCount = lastFrame = lastLane = lastValue = 0;
     return loadScore(seq, getScore) && !left;
 }
 } // namespace studio
@@ -310,8 +405,10 @@ void input(engine::Midi m) {
         return;
     unsigned row = m.port - 1;
     if (m.cin == 8 || m.cin == 9) {
-        if (m.cin == 9 && m.data2 && glass.automatic())
+        if (m.cin == 9 && m.data2 && cfg.preset == 1 && arranged) {
             lead();
+            seq.stop();
+        }
         emit(row, m.status, m.data1, m.data2);
         return;
     }
@@ -344,18 +441,19 @@ void input(engine::Midi m) {
 }
 void advance(unsigned ms) {
     duet::UsbWindow pump;
-    if (cfg.preset == 3 && run)
-        ferry.tick(ms);
-    else if (cfg.preset == 1 && run)
-        glass.tick(ms);
-    train.tick(seq, ms);
+    // Keep requests out of callbacks. Even during catch-up each window
+    // has the same half-open boundary and ordering as R07.
+    while (ms--) {
+        seq.advance(48);
+        if (nextScene >= 0) {
+            sceneRequest(nextScene, When::NextBar);
+            nextScene = -1;
+        }
+    }
 }
 void stop() {
     duet::UsbWindow pump;
-    lead();
-    glass.stop();
-    ferry.stop();
-    run = false;
+    nextScene = -1;
     clearing = true;
     seq.panic();
     clearing = false;
@@ -392,19 +490,21 @@ bool command(const char* line, bool& ok) {
     } else if (!strcmp(line, "lead"))
         lead();
     else if (mm::match(line, "ferry", a, 1) && x < 4 && cfg.preset == 3)
-        ferry.scene(x);
-    else if (!strcmp(line, "start"))
-        play();
-    else if (!strcmp(line, "sequence")) {
-        if (cfg.preset == 1 || cfg.preset == 3) {
-            stop();
-            cfg.preset = 0;
+        lead(), ferryScene(x);
+    else if (!strcmp(line, "follow")) {
+        if (scripted())
+            ok = false;
+        else {
+            legacyJob = false;
+            attachScore(true);
         }
-        seq.play();
+    } else if (!strcmp(line, "start") || !strcmp(line, "sequence")) {
+        begin(cfg.preset, arranged);
     } else if (!strcmp(line, "halt"))
         stop();
     else if (mm::match(line, "song", a, 1) && x <= 5) {
         stop();
+        lead();
         cfg.song = x;
         cfg.preset = 0;
         demo::load(seq, x);
@@ -412,7 +512,7 @@ bool command(const char* line, bool& ok) {
     } else if (mm::match(line, "tempo", a, 1))
         ok = x >= 20 && x <= 300 && bool(seq.tempo(1000 * x));
     else if (mm::match(line, "scene", a, 1) && x < slots) {
-        train.lead(seq);
+        lead();
         ok = bool(seq.request({Op::Scene, {0, int(x)}, seq.transport().playing ? When::NextBar : When::Now}));
     } else if (mm::match(line, "mute", a, 2) && x >= 1 && x <= tracks && y <= 1) {
         auto mix = seq.mix(x - 1);
@@ -424,7 +524,7 @@ bool command(const char* line, bool& ok) {
         mix.swing = z;
         ok = bool(seq.mix(x - 1, mix));
     } else if (mm::match(line, "take", a, 1) && x <= tracks) {
-        train.lead(seq);
+        lead();
         if (!x)
             seq.endTake();
         else
@@ -432,17 +532,16 @@ bool command(const char* line, bool& ok) {
     } else if (mm::match(line, "undo", a, 1) && x >= 1 && x <= tracks)
         ok = bool(seq.undo({int(x) - 1, seq.head(x - 1).slot}));
     else if (mm::match(line, "capture", a, 1) && x >= 1 && x <= tracks)
-        train.lead(seq), ok = bool(seq.capture({int(x) - 1, seq.head(x - 1).slot}));
+        lead(), ok = bool(seq.capture({int(x) - 1, seq.head(x - 1).slot}));
     else if (mm::match(line, "arp", a, 1) && x <= tracks) {
         bool running = seq.transport().playing;
         stop();
         cfg.arp = x;
         wire(0, x ? 160 : 33);
         if (running)
-            seq.play();
+            begin(cfg.preset, arranged);
     } else if (mm::match(line, "wire", a, 2) && x < 11 && y < 256 && !(x == 10 && (y & 64)) &&
                !(x > 1 && x < 10 && (y & 160))) {
-        silence();
         wire(x, y);
     } else if (mm::match(line, "harmony", a, 1) && x < 2) {
         silence();
@@ -452,6 +551,7 @@ bool command(const char* line, bool& ok) {
         controller(1, 1, x);
     else if (!strcmp(line, "normal")) {
         stop();
+        lead();
         cfg.minor = 0;
         defaults();
         silence();
@@ -530,6 +630,8 @@ int read(const char* name, unsigned i) {
         return cfg.desk.buses[i];
     if (!strcmp(name, "strips") && i < 7)
         return cfg.desk.strips[i];
+    if (!strcmp(name, "echoFeedback") && !i)
+        return echoFeedback();
     if (!strcmp(name, "master") && !i)
         return cfg.desk.master;
     if (!strcmp(name, "script") && !i)

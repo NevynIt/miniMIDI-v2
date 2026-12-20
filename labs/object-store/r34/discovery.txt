@@ -1,0 +1,12 @@
+7/2 addr=1 001f:0b21 len=218 ma=100 msc+1=0
+8/4 addr=2 cafe:4052 len=439 ma=100 msc+1=8
+7/3 addr=3 8644:800b len=32 ma=100 msc+1=1
+7/4 addr=4 09e8:004e len=145 ma=500 msc+1=0
+0/0 addr=7 0bda:5411 len=25 ma=0 msc+1=0
+7/1 addr=8 0bda:5411 len=25 ma=0 msc+1=0
+product=USB Flash Disk                 rev=100 serial_hash=0f5357ea luns=1 sectors=3915776 bytes=512
+mount=0 type=2 start=32 cluster=64
+vol=b470241c label_hash=811c9dc5 stat=4
+b'gate 1'
+b'sense 5 24 0'
+b'fail'

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; connect-src 'none'; media-src 'none'; img-src data:">
+<title>Afterimage · miniMIDI</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#221e3c;--paper:#f5f2e9;--light:#fffdf6;--mute:#655f72;--line:#d8d2ce;--accent:#6636b0;--lime:#d8fb83;--mono:'SFMono-Regular','Liberation Mono',monospace}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.45 'Helvetica Neue',Arial,sans-serif}
+header,main{width:min(1140px,94%);margin:auto}
+header,.brand,nav,.line,.buttons,.metrics,.signals,.sectionHead{display:flex;align-items:center;gap:12px}
+header,.line,.sectionHead{justify-content:space-between}
+header{height:68px;border-bottom:1px solid var(--line)}
+.brand{font-size:21px;font-weight:800;letter-spacing:-.06em;gap:7px;text-decoration:none;color:inherit}
+.brand svg{height:29px;width:29px}
+h1,h2,p{margin:0}
+h1{font:normal clamp(40px,5.3vw,72px)/1 Georgia,'Liberation Serif',serif;letter-spacing:-.055em}
+h2{font-size:19px;letter-spacing:-.035em}
+.intro{margin:26px 0 20px}
+.intro p{font-size:16px;margin-top:8px;color:var(--mute)}
+small,.tag,.mono{font:600 12px/1.35 var(--mono);letter-spacing:.03em}
+small{text-transform:uppercase;display:block;font-size:11px;letter-spacing:.09em;color:var(--accent);margin-bottom:6px}
+.tag{border:1px solid #b2acbc;border-radius:20px;padding:8px 13px;white-space:nowrap}
+.tag:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#9370c6;margin-right:8px}
+button,input,select{font:inherit;color:inherit;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--light);padding:10px 12px;font-size:14px}
+button,select{cursor:pointer}
+button{font-weight:bold;line-height:1.2}
+button:hover:enabled,select:hover{border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+.primary{color:white;background:var(--accent);border-color:var(--accent)}
+:focus-visible{outline:3px solid #bc602c;outline-offset:2px}
+.bar{margin-bottom:14px;gap:10px;display:flex;align-items:center;flex-wrap:wrap}
+#notice{color:var(--mute);font-size:14px}
+#notice.bad{color:#a0390c}
+.panel{padding:21px 24px;border-radius:16px;border:1px solid var(--line);background:var(--light);min-width:0}
+.roll{background:var(--ink);color:var(--light);border:0}
+.signals{flex-wrap:wrap;gap:16px;font:13px var(--mono)}
+.signals i{display:inline-block;height:9px;width:9px;border-radius:50%;margin-right:5px}
+#roll{width:100%;display:block;touch-action:pan-y;cursor:crosshair;margin:10px 0}
+#roll text{font:14px var(--mono);fill:#e2ddef}
+.metrics{border-top:1px solid #4d4765;padding-top:13px;color:#e2ddef;justify-content:space-between;flex-wrap:wrap;gap:6px;font:13px/1.4 var(--mono)}
+.metrics b{color:var(--lime)}
+.columns{display:grid;grid-template-columns:1.16fr 1fr;gap:16px;margin:16px 0}
+.panel p,footer{font-size:14px;color:var(--mute)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.card{padding:14px;background:#efeafc;border-radius:10px}
+.card:nth-child(2){background:#fce7d7}
+.card:nth-child(2) small{color:#8e3f17}
+.card strong{font:normal clamp(21px,2.1vw,30px)/1.2 Georgia,serif;letter-spacing:-.04em}
+.card div{font:13px/1.7 var(--mono);margin-top:7px}
+label{display:block;color:var(--mute);min-width:0;font-size:13px;font-weight:600;margin:9px 0}
+label select,label input{display:block;margin-top:4px;width:100%;color:var(--ink);font-weight:500;padding:9px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:10px}
+.fields [hidden]{display:none}.fields label{margin:2px 0 12px}
+.buttons .primary{flex:1}
+#result{margin-top:12px}
+#result b{color:var(--accent)}
+footer{margin:18px 0 28px}
+@media(max-width:840px){.columns{grid-template-columns:1fr}.tag{display:none}.sectionHead{align-items:flex-start;flex-wrap:wrap}.signals{gap:9px}.card strong{font-size:26px}.bar #notice{flex-basis:100%}}
+@media(max-width:560px){body{font-size:14px}.intro{margin-top:18px}.intro p{font-size:14px}header{height:60px}.brand{font-size:18px}.brand svg{width:26px}nav{gap:6px}button,select{padding:9px;font-size:13px}.panel{padding:14px}.roll{padding:14px 10px}.signals,.metrics{font-size:11px}.sectionHead{gap:6px}.card{padding:10px}.card strong{font-size:21px}.card div{font-size:11px}.card small{font-size:10px}.buttons{gap:5px}.compare{gap:6px}.bar{gap:6px}h2{font-size:17px}.bar select{max-width:49%}.panel p,footer{font-size:13px}#roll text{font-size:24px}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/minimidi" aria-label="miniMIDI Labs index"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#221e3c"/><path stroke="#d8fb83" stroke-width="3.5" stroke-linecap="round" d="M7 21V11m6 13V7m6 14V11m6 4V7"/></svg>miniMIDI</a>
+  <nav aria-label="Local files"><button id="open">Open</button><input id="file" type="file" accept=".json" hidden><button id="save">Save take</button></nav>
+</header>
+<main>
+  <div class="line intro"><div>
+    <small>Sequencer / 24 &nbsp; · &nbsp; Afterimage</small>
+    <h1>Keep the last eight.</h1>
+    <p>It’s bar 10. You never pressed Record. Bring back the phrase you just played.</p>
+  </div><span class="tag">Silent simulation</span></div>
+  <div class="bar">
+    <select id="mode" aria-label="Capture scenario">
+      <option value="normal">Full performance</option><option value="short">Too soon</option>
+      <option value="overflow">Overload</option><option value="missing">Missing bar</option>
+    </select>
+    <button class="primary" id="keep">Recover 8 bars</button>
+    <span id="notice" role="status">Opening the local player…</span>
+  </div>
+  <section class="panel roll">
+    <div class="sectionHead"><h2>Bars 2–9 &nbsp;·&nbsp; <span id="duration"></span></h2><div class="signals" id="legend"></div></div>
+    <svg id="roll" role="img" aria-label="Recorded keys by pitch and source, with the pan curve underneath" viewBox="0 0 1040 216"></svg>
+    <div class="metrics" id="metrics"></div>
+  </section>
+  <div class="columns">
+    <section class="panel">
+      <h2>Two ways into bar 9</h2>
+      <div class="compare">
+        <div class="card"><small>Saved start · replay</small><div id="replay"></div></div>
+        <div class="card"><small>Live jump · 2 → 9</small><div id="jump"></div></div>
+      </div>
+      <p>The jump skips the switch, the fade and both D3 releases. The bell still finishes its echo. Edits affect only the saved take.</p>
+    </section>
+    <section class="panel">
+      <div class="line"><h2>Edit an event</h2><span class="mono" id="source"></span></div>
+      <label>Event<select id="events"></select></label>
+      <form id="edit">
+        <div class="fields">
+          <label>Frame in take<input id="frame" type="number" min="0" required></label>
+          <label id="numberField" hidden><span id="numberLabel">Key</span><input id="number" type="number" min="0" max="127"></label>
+          <label><span id="what">Value</span><span id="field"></span></label>
+        </div>
+        <div class="buttons"><button class="primary" id="apply">Apply edit</button><button type="button" id="remove">Delete</button><button type="button" id="undo">Undo</button></div>
+      </form>
+      <p id="result"></p>
+    </section>
+  </div>
+  <footer>Pick a mark on the roll or choose an event. Times use 48,000 frames per second. Saved files include the starting project and the editable take.</footer>
+</main>
+<script src="../build/r24/player.js"></script>
+<script src="files.js"></script>
+<script src="editor.js"></script>
+</body>
+</html>

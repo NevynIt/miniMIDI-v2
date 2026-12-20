@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Undertow · DSP Lab</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ground:#101418;--panel:#191e24;--line:#313941;--mint:#80edc1;--ink:#f6f7f2;--dim:#b3bfc9;--orange:#ffaf7c;--lilac:#b7acff;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+body{margin:0;background:var(--ground);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{width:min(1140px,94%);margin:0 auto 32px}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,4vw,47px);letter-spacing:-.05em;line-height:1.04}
+h2{font-size:17px;font-weight:650;letter-spacing:-.02em}p{color:var(--dim);font-size:14px}
+.flex,nav,.actions,.header,.field,.transport,.status,.tags{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.flex,nav,.header,.field,.transport,.status{justify-content:space-between}
+nav{height:58px;border-bottom:1px solid var(--line);margin-bottom:20px}
+a{color:var(--ink);text-decoration:none;font-size:19px;font-weight:800;letter-spacing:-.04em;display:inline-flex;align-items:center;gap:7px}
+a svg{color:var(--mint)}.tags{color:var(--dim);font-size:14px}.tiny,.num,output,.switch,.live{font:12px var(--mono);letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.tiny,.switch{color:var(--dim)}.header{gap:16px;margin:18px 0}
+.header p{margin-top:7px}
+button,input,select{font:inherit;accent-color:var(--accent,var(--mint))}
+button,select,input[type=number]{background:#222932;border:1px solid #3a454e;border-radius:7px;color:var(--ink);padding:8px 11px;font-weight:600;font-size:14px;min-height:37px}
+button,select{cursor:pointer}button:enabled:hover,select:hover{border-color:var(--mint);background-color:#2b3840}
+button:disabled,select:disabled{opacity:.42;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent,var(--mint));outline-offset:3px}
+#run{color:#102b22;background:var(--mint);border-color:transparent;min-width:115px}#run:hover{background:#b4ffdb}
+.live{color:var(--mint)}.status{gap:6px;margin-bottom:8px}
+.box,article{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px 17px}
+.time{font:600 16px var(--mono);letter-spacing:-.02em}
+#timeline{width:100%;height:105px;display:block;cursor:crosshair;touch-action:none}
+#position{width:100%;margin:1px 0 8px;cursor:ew-resize;height:14px;display:block}
+#frame{width:92px;font:14px var(--mono)}
+.transport button,.transport select,.transport input{min-height:32px;padding:5px 9px;font-size:13px}
+.transport{gap:10px}.transport .actions{gap:5px}
+#counter{color:var(--mint)}
+.section{margin:21px 0 12px}.section .actions{gap:6px}.section button,.section select{font-size:13px;padding:6px 10px;min-height:33px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+article{min-width:0;padding:16px;--accent:var(--orange)}
+article:nth-child(2){--accent:var(--mint)}article:nth-child(3){--accent:var(--lilac)}
+article h2,article output,article .signal{color:var(--accent)}article h2{font-size:19px}
+article output{font-size:15px;font-weight:600}
+article .field{margin-top:13px;gap:6px}
+article select{max-width:100%;font-size:13px;min-height:36px;padding:5px 6px}
+article select:first-child{flex:1}
+.scope{display:block;width:100%;height:82px;margin:13px 0 9px;background:#11161b;border-radius:5px}
+.depth{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--dim);margin-top:14px}
+.depth input{flex:1;min-width:36px;cursor:pointer;height:16px}
+.depth .num{width:26px;text-align:right;color:var(--ink);font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--dim);align-items:center}
+.legend i{display:inline-block;width:16px;border-top:2px solid var(--mint);margin-right:5px;vertical-align:middle}
+.legend span:first-child i{border-color:#9aa3b0;border-top-style:dashed}
+.arp{margin:12px 0;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:24px}
+.arp select{font-size:13px;padding:6px;min-height:34px}.arp label{font-size:13px;color:var(--dim)}
+#notes{display:flex;align-items:flex-end;gap:5px;min-height:58px;justify-content:center}
+#notes b{flex:1;text-align:center;padding:5px 0;background:#29313a;border-radius:4px;font:13px var(--mono);max-width:64px;color:#cad2dc}
+#notes b.now{color:var(--ground);background:var(--mint);font-weight:bold}
+#arpStatus{max-width:245px}#arpStatus strong{color:var(--mint)}
+#history,#explain{margin-top:12px}
+summary{cursor:pointer;font-weight:650}
+#log{margin-top:12px;max-height:160px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+#log button{text-align:left;font:12px var(--mono);min-height:32px}
+#sweep{line-height:1.75}#explain p{margin-top:7px}
+footer{padding:18px 2px;color:var(--dim);font-size:13px}
+.tags a.tiny{font:500 14px system-ui;color:var(--mint);letter-spacing:normal}
+#listen{background:var(--mint);border-color:transparent;color:var(--ground);min-width:94px}
+#listen:enabled:hover{background:#b4ffdb}
+main:has(#listen) #run{background:#222932;border:1px solid #3a454e;color:var(--ink)}
+main:has(#listen) #run:hover{border-color:var(--mint)}
+@media(max-width:365px){nav>.tiny{display:none}}
+@media(max-width:980px){.grid{gap:8px}article{padding:12px}.arp{grid-template-columns:auto 1fr;gap:12px}#arpStatus{grid-column:1/-1;max-width:none}article select{width:100%}article select:first-child{flex:auto}.header{margin:14px 0}}
+@media(max-width:740px){main{width:min(94%,560px)}.grid{grid-template-columns:1fr;gap:10px}article select{width:auto}article select:first-child{flex:1}.scope{height:75px}.arp{grid-template-columns:1fr}#notes{gap:4px}.section{gap:8px}.box{padding:12px}nav{height:52px;margin-bottom:14px}.tags{font-size:12px}.header p{font-size:13px}nav .tiny{font-size:11px}.actions{gap:6px}button{padding:7px 10px}#timeline{height:80px}}
+@media(max-width:420px){.lab{display:none}.header .actions{display:grid;grid-template-columns:1fr auto auto auto;width:100%}#run{min-width:90px}button{padding:7px 8px;font-size:13px}.tiny{font-size:11px}.legend{gap:10px}}
+</style>
+</head>
+<body>
+<main>
+<nav>
+<div class="tags"><a href="/minimidi" aria-label="miniMIDI Labs index"><svg width="35" height="24" viewBox="0 0 35 24" aria-hidden="true"><path d="M2 10v4M8 5v14M14 2v20M20 9v6M26 4v16M32 9v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>miniMIDI</a><span class="lab">/ &nbsp; DSP Lab</span></div>
+<span class="tiny">OFFLINE &nbsp;·&nbsp; 48 kHz &nbsp;·&nbsp; FIXED16</span>
+</nav>
+<div class="header">
+<div><h1>Undertow</h1><p>Let the drums play Glass. Swap the envelopes while the notes ring.</p></div>
+<div class="actions">
+<button id="run" disabled>▶ Run take</button>
+<button id="finish" disabled>Finish</button>
+<button id="reset">Reset</button>
+<button id="wav" disabled>↓ WAV</button>
+</div></div>
+<section class="box">
+<div class="status"><span class="live" id="state" role="status">Preparing the VM…</span><span class="time" id="time">0.000 / 12 s</span><span class="tiny" id="counter"></span></div>
+<canvas id="timeline" aria-label="Stereo waveform with note starts, patch edits and cursor"></canvas>
+<input type="range" id="position" min="0" max="575999" value="288124" aria-label="Inspect a frame of the take">
+<div class="transport">
+<div class="actions">
+<label for="frame" class="tiny">Frame</label><input id="frame" type="number" min="0" max="575999" value="288124" step="1">
+<button id="prev" aria-label="Previous frame">−1</button><button id="next" aria-label="Next frame">+1</button>
+<select aria-label="Jump to a cue" id="jump"><option value="">Go to…</option><option value="22">First hit</option><option value="151451">Frame 151,451</option><option value="288000">Two writes</option><option value="288124">Colour</option><option value="290317">Frame 290,317</option><option value="308417">CC1 knob</option><option value="316800">Score returns</option><option value="460800">Spill</option></select>
+</div>
+<span class="tiny" id="sweep"></span>
+</div>
+</section>
+<div class="flex section">
+<div><h2>Modulation</h2><div class="legend"><span><i></i>Source</span><span><i></i>Consumer read</span></div></div>
+<div class="actions">
+<button id="swap">⇄ Swap envelopes</button>
+<button id="fast">Audio rate</button><button id="slow">Hold 48</button>
+<select id="zoom" aria-label="Scope duration"><option value="192">4 ms</option><option value="2400">50 ms</option><option value="12000">250 ms</option></select>
+</div>
+</div>
+<div id="routes" class="grid"></div>
+<section class="arp box">
+<div><h2>Held-note arp</h2>
+<div class="actions" style="margin-top:7px">
+<label>Hold <select id="key"></select></label>
+<label>Hits <select id="hits"><option value="1">Drum</option><option value="2">Bass</option><option value="0">Off</option></select></label>
+</div></div>
+<div id="notes" aria-label="Arpeggio steps"></div>
+<p id="arpStatus"></p>
+</section>
+<div class="transport">
+<div class="actions"><button id="demo">Show five edits</button><button id="trace">↓ Scope CSV</button></div>
+<p id="info">Run silently and adjust any cable. Save a stereo WAV to keep the take.</p></div>
+<details id="history" class="box"><summary id="historyTitle">Patch history</summary><div id="log"></div></details>
+<details id="explain" class="box"><summary>Where the sound comes from</summary>
+<p>Each hit is detected in the drum or bass audio. Hold a pitch and the next hit advances the arp. Release the key to let the room ring out. The last 2.4 seconds capture spill.</p>
+<p>The three scopes compare the current source with the value picked up by its destination. The readout shows the result after depth. Try Hold 48 on the bell. Its 1 kHz oscillator makes a full turn in 48 frames, so the reader keeps landing at the same phase.</p>
+<p>Mapping changes during a run apply to the next unrendered frame. Pause to inspect the past or change what happens next. Finish renders the rest immediately. Editing a completed take starts a fresh preview with the edited settings. Save the WAV first to keep the previous one.</p>
+<p>Colour, echo feedback and pan follow Sweep, including its 5 ms glide and recorded knob takeover. Scope CSV contains the selected window, exact sample values, notes and source frames. All signal generation and processing run locally in C++ compiled to WASM.</p>
+</details>
+<footer>Synthetic inputs only &nbsp;·&nbsp; Silent visual playback &nbsp;·&nbsp; No device access or network required</footer>
+</main>
+<script>/*WASM*/</script>
+<script>/*UI*/</script>
+</body></html>

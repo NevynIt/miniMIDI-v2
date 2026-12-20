@@ -2,15 +2,18 @@
 
 import csv
 import json
+import sys
 from pathlib import Path
 
 here = Path(__file__).parent
 build = here.parent / "build-r05"
+build.mkdir(exist_ok=True)
+results = here / "results" if "--recorded" in sys.argv else build / "native"
 data = {}
 
 
 def rows(table):
-    with (build / "native" / (table + ".csv")).open() as f:
+    with (results / (table + ".csv")).open() as f:
         yield from csv.DictReader(f)
 
 

@@ -4,12 +4,21 @@
 namespace studio {
 bool control(const char *line);
 int read(const char *field, unsigned index);
+void routeKeys(bool chord);
 namespace lua_api {
+inline int route(lua_State *L) {
+  auto from = luaL_checkstring(L, 1);
+  auto to = luaL_checkstring(L, 2);
+  if (strcmp(from, "keys2") || (strcmp(to, "chord") && strcmp(to, "direct")))
+    return luaL_error(L, "unknown cable");
+  routeKeys(!strcmp(to, "chord"));
+  return 0;
+}
 // Only permit synchronous musical edits. Never re-enter the shell, storage,
 // program loader or job lifecycle from a live Lua frame.
 inline bool allowed(const char *s) {
   constexpr char verbs[] =
-      "key cc program audio bus strip master param minor harmony wire ferry scene lead start sequence halt "
+      "key cc program audio bus strip master param minor harmony wire ferry scene lead follow start sequence halt "
       "tempo mute mix take undo capture arp fx normal score";
   const auto n = std::strcspn(s, " ");
   for (const char *v = verbs; *v;) {
@@ -75,5 +84,9 @@ inline void bindings(lua_State *L) {
       {"send", lua_api::send}, {"get", lua_api::get}, {"clock", lua_api::clock}, {nullptr, nullptr}};
   luaL_newlib(L, api);
   lua_setfield(L, -2, "studio");
+  lua_newtable(L);
+  lua_pushcfunction(L, lua_api::route);
+  lua_setfield(L, -2, "wire");
+  lua_setfield(L, -2, "project");
 }
 } // namespace studio

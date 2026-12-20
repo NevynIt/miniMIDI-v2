@@ -140,7 +140,7 @@ inline bool command(mini::Sequencer &s, const Line &c, Reply &out) {
   if (c.is("pass", 2)) return v[0] && v[1] <= 1 && bool(s.mutePass(v[0], v[1]));
   if (v[0] < 1 || v[0] > tracks) return false;
   const int tr = int(v[0]) - 1;
-  if (c.is("grid", 2) && v[1] < 4) {
+  if (c.is("grid", 2) && v[1] < 8) {
     grid(s, tr, v[1], out);
     return !out.full;
   }
@@ -164,7 +164,7 @@ inline bool command(mini::Sequencer &s, const Line &c, Reply &out) {
   // A queued scene may have landed while a command was in transit.
   if (s.head(tr).slot != target.slot) return false;
   auto p = s.pattern(target);
-  if (v[2] < 1 || v[2] > 64 || p.freeFrames) return false;
+  if (v[2] < 1 || v[2] > 128 || p.freeFrames) return false;
   if (c.is("size", 3)) {
     p.length = step * v[2];
     return bool(s.pattern(target, p));

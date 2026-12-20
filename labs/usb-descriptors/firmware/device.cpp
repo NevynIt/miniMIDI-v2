@@ -14,6 +14,7 @@
 #ifdef MM_ENSEMBLE
 #include "band.hpp"
 #include "transfer.hpp"
+#include "held.hpp"
 #ifdef MM_STUDIO
 #include "status.hpp"
 #endif
@@ -200,13 +201,11 @@ void render(Frame* data, bool valid, bool loop, AudioStats& a) {
             ++a.events;
 #ifdef MM_ENSEMBLE
             const auto& m = n.event;
+#ifdef MM_STUDIO
+            if (studio::fullBatch(m, count, attacks))
+#else
             if (m.port <= 2 && ((m.cin == 9 && m.data2) || m.cin == 12))
                 ++attacks;
-#ifdef MM_STUDIO
-            // A preset expands to four controls on every voice in a group.
-            // Keep program changes in separate blocks during live scenes.
-            if (m.cin == 12 || attacks == 2 || count == 6)
-#else
             if (attacks == 2 || count == 8)
 #endif
                 break;
@@ -497,31 +496,12 @@ void status() {
 #ifdef MM_DUET
 uint16_t generated[2];
 #ifdef MM_ENSEMBLE
-// Held notes from the editor and Lua have to end on DTR loss. Keep
-// sequencing, physical MIDI and any other notes on the device running.
-uint32_t sessionNotes[2][16][4];
+band::Held editor;
+#ifdef MM_STUDIO
+band::Held midiKeys;
+#endif
 void sessionMessage(unsigned port, unsigned status, unsigned a, unsigned b) {
-    auto kind = status >> 4;
-    auto& notes = sessionNotes[port - 1][status & 15][a >> 5];
-    if (kind == 9 && b)
-        notes |= 1u << (a & 31);
-    else if (kind == 8 || kind == 9)
-        notes &= ~(1u << (a & 31));
-    band::input({uint8_t(port), uint8_t(kind), uint8_t(status), uint8_t(a), uint8_t(b)});
-}
-void releaseSession() {
-    for (unsigned port = 0; port < 2; port++)
-        for (unsigned ch = 0; ch < 16; ch++)
-            for (unsigned k = 0; k < 4; k++) {
-                auto& bits = sessionNotes[port][ch][k];
-                while (bits) {
-                    unsigned key = k * 32 + __builtin_ctz(bits);
-                    bits &= bits - 1;
-                    if (!(get(control.patch) & 1))
-                        continue;
-                    sessionMessage(port + 1, 0x80 + ch, key, 0);
-                }
-            }
+    editor.input({uint8_t(port),uint8_t(status>>4),uint8_t(status),uint8_t(a),uint8_t(b)});
 }
 #endif
 // A routing callback can run inside a UsbWindow. Do not let the
@@ -534,7 +514,10 @@ bool writeMidi(const uint8_t* packet) {
 }
 void stopGenerated() {
 #ifdef MM_ENSEMBLE
-    memset(sessionNotes, 0, sizeof sessionNotes);
+    editor = {};
+#ifdef MM_STUDIO
+    midiKeys = {};
+#endif
 #endif
     for (unsigned port = 0; port < 2; ++port) {
         for (unsigned ch = 0; ch < 16; ++ch)
@@ -778,7 +761,11 @@ void service() {
 #endif
 #ifdef MM_ENSEMBLE
         if (!echo && (get(control.patch) & 1) && get(engineReady))
+#ifdef MM_STUDIO
+            midiKeys.input({uint8_t(index + 1), uint8_t(packet[0] & 15), packet[1], packet[2], packet[3]});
+#else
             band::input({uint8_t(index + 1), uint8_t(packet[0] & 15), packet[1], packet[2], packet[3]});
+#endif
 #else
         route_packet(index, packet);
 #endif
@@ -1098,11 +1085,16 @@ int main() {
 #ifdef MM_STUDIO
             studio::cancel();
 #endif
-            releaseSession();
+            editor.release(get(control.patch) & 1);
         }
         if (lostMount) {
             lostMount = false;
-            quiet();
+#ifdef MM_STUDIO
+            midiKeys.release(get(control.patch) & 1);
+            // A powered board keeps the score running after USB unmount.
+            if (!studio::read("seq", 1))
+#endif
+                quiet();
         }
 #endif
 #ifdef MM_STUDIO

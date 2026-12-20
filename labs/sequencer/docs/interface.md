@@ -61,6 +61,12 @@ The API is a source contract. Recompile adapters when the private static storage
 
 `bind(&controls)` attaches a caller-owned `CueTrack`. It can repeat at its own length alongside the patterns. `bind(nullptr)` and `reset()` detach it. The player applies tempo and hands each timed change to the fourth sink callback. Only the destination knows how a token selects a slot, effect, cable group or control. MIDI Program Change stays in the ordinary MIDI stream. Seeking visits just the landing and later points, including individual samples of a fade. See [R04 for the example, same-frame order and streaming score format](../r04/README.md).
 
+## Recover the last eight bars
+
+The optional [retrospective recorder](../include/mini/retrospective.hpp) accepts one explicitly selected performance stream. At the start of a run, call `begin` with its state. Append observed MIDI and direct actions in handoff order. In the fifth, optional `Sink::boundary` callback, pass the supplied `PlayedBar` and your state snapshot to `boundary`. Each mark precedes the actions at that frame. Use the supplied timestamp even when a single service call crosses several silent bars. Seek does not contribute elapsed bars. Start a fresh history after a clock rebase.
+
+`recover(take, start)` copies the last eight completed bars and the saved starting state. Check its status before using the result. A failed operation leaves an earlier take alone. The R24 [contract and example](../r24/README.md) explain the two time coordinates, held-key accounting and explicit replay. The existing two-bar MIDI capture still works independently.
+
 ## Timing choices
 
 At 120 BPM a quarter lasts 24,000 frames. A beat has 2,880,000 musical ticks. Internally each reference frame advances by exactly the tempo in thousandths of a BPM, measured in thousandths of a tick. The fixed meter is four quarter notes. The tempo range is 20–300 BPM. Free tracks keep an integer remainder so assigning a beat count preserves the original wall-time period. Material between frame boundaries sounds on the next serviceable frame.

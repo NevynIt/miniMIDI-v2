@@ -1,0 +1,66 @@
+[
+  {
+    "stage": "full",
+    "pages": "DDDFFFDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "free": 0,
+    "longest": 0,
+    "roots": 15,
+    "moved": 0
+  },
+  {
+    "stage": "holes",
+    "pages": "...FFFDDDDDD......DDDDDD......DDDDDD......DDDDDD......DDDDDD....",
+    "free": 31,
+    "longest": 6,
+    "roots": 15,
+    "moved": 0
+  },
+  {
+    "stage": "packed",
+    "pages": "FFFDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD...............................",
+    "free": 31,
+    "longest": 31,
+    "roots": 15,
+    "moved": 33
+  },
+  {
+    "stage": "vm",
+    "pages": "FFFDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDPSSVVVVVVVVVV..................",
+    "free": 18,
+    "longest": 18,
+    "roots": 31,
+    "moved": 0
+  },
+  {
+    "stage": "share",
+    "pages": "FFFDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDPSSVVVVVVVVVV..................",
+    "free": 18,
+    "longest": 18,
+    "roots": 255,
+    "moved": 0
+  },
+  {
+    "stage": "shifted",
+    "pages": "FFFDDDDDDDDDDDDDDDDDDDDDDDDPSSVVVVVVVVVV........................",
+    "free": 24,
+    "longest": 24,
+    "roots": 255,
+    "moved": 37
+  },
+  {
+    "stage": "release",
+    "pages": "FFFDDDDDDDDDDDDDDDDDDDDDDDD.....................................",
+    "free": 37,
+    "longest": 37,
+    "roots": 15,
+    "moved": 0
+  },
+  {
+    "stage": "empty",
+    "pages": "...DDDDDDDDDDDDDDDDDDDDDDDD.....................................",
+    "free": 40,
+    "longest": 37,
+    "roots": 0,
+    "moved": 0
+  }
+]

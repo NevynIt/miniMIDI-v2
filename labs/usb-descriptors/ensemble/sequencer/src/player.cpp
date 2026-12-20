@@ -1,4 +1,5 @@
 #include "internal.hpp"
+#include "mini/cues.hpp"
 namespace mini {
 using namespace detail;
 
@@ -87,7 +88,7 @@ void Sequencer::releaseRaw(int tr, Id pass, Id group) {
   for (int i = 0; i < d.voiceCount; i++) {
     auto &a = d.voices[i];
     const auto &v = a.voice;
-    if (v.track != tr || v.port != Port::Playback || !a.literal) continue;
+    if (v.track != tr || v.port != Port::Playback || !a.carryRelease) continue;
     Time soon = len;
     Midi release{};
     int passIndex = 0;
@@ -108,7 +109,7 @@ void Sequencer::releaseRaw(int tr, Id pass, Id group) {
     if (pass && (!passIndex || d.passes[passIndex - 1].id != pass)) continue;
     if (group && (!passIndex || d.passes[passIndex - 1].group != group)) continue;
     if (release.status) {
-      a.literal = false;
+      a.carryRelease = false;
       auto speed = motion(d, tr).rounded();
       if (d.queueCount < queueSize)
         push({d.clock + soon / speed * d.rate + (soon % speed) * d.rate / speed, release, v.id,
@@ -309,6 +310,16 @@ void Sequencer::cycle() {
     }
   }
   if (d.pendingCount) applyDue();
+  // A known Stop wins. Direct score actions precede this frame's other
+  // sequencer outputs, so even an owed echo follows the current wiring.
+  if (d.running && d.cues) {
+    const Tick first = (d.cueFrom + unit - 1) / unit;
+    d.nextCue = d.cues->visit(first, d.position / unit, d.now, [&](const CueOutput &cue) {
+      if (cue.kind == CueKind::Tempo) tempo(cue.value);
+      ++d.stats.cues;
+      if (out_.cue) out_.cue(out_.context, cue);
+    });
+  }
   int consumed = 0;
   while (consumed < d.queueCount && d.queue[consumed].due <= d.clock) {
     auto &a = d.queue[consumed++];
@@ -370,6 +381,7 @@ Frame Sequencer::nextWake(Frame end) {
           span = 1 + (distance - 1) / m.numerator;
       }
     }
+  if (d.running && d.cues && d.nextCue >= 0) after(d.nextCue * unit - d.position, d.rate);
   if (d.queueCount) after(d.queue[0].due - d.clock, d.rate);
   if (d.keyCount) after(d.arpDue - d.clock, d.rate);
   for (int i = 0; i < d.pendingCount; i++) {
@@ -388,6 +400,8 @@ void Sequencer::advanceClocks(Frame frames) {
   d.clock += Time(frames) * d.rate;
   if (!d.running) return;
   d.position += Time(frames) * d.rate;
+  // The endpoint is unserved. A new edit cannot fill in earlier frames of the span.
+  d.cueFrom = d.position - d.rate + 1;
   for (int j = 0; j < tracks; j++) {
     auto &t = d.track[j];
     if (!t.enabled) continue;
@@ -404,12 +418,25 @@ void Sequencer::advanceClocks(Frame frames) {
   }
 }
 void Sequencer::advance(Frame frames) {
-  Frame end = d.now + frames;
+  service(d.now + frames, -1);
+}
+void Sequencer::service(Frame end, Time stopAt) {
   while (d.now < end) {
     auto before = d.stats.emitted;
     cycle();
     d.stats.peakBurst = std::max(d.stats.peakBurst, d.stats.emitted - before);
-    advanceClocks(nextWake(end));
+    Frame limit = end;
+    if (stopAt >= 0) {
+      if (!d.running) break;
+      if (d.position >= stopAt) {
+        // A scheduled markOne may have crossed the step during this cycle.
+        d.cueFrom = d.position + 1;
+        break;
+      }
+      limit = d.now + (stopAt - d.position + d.rate - 1) / d.rate;
+    }
+    advanceClocks(nextWake(limit));
+    if (stopAt >= 0 && d.position >= stopAt) break;
   }
 }
 } // namespace mini

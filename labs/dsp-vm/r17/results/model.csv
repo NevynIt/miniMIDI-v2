@@ -1,0 +1,5 @@
+extraCacheMBps,cacheUs,dmaDeltaUs,modeledJobUs,marginUs,skippedAt12Blocks
+0,0,1,562,104.7,0
+10,204.8,1,766.8,-100.1,0
+20,102.4,1,664.4,2.3,0
+40,51.2,1,613.2,53.5,0

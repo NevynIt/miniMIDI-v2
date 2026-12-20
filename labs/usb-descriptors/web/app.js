@@ -36,6 +36,12 @@ function showError(message) {
 }
 function view(id) {
   if (page === "bench" && id !== page) studio.stop();
+  if (page === "concert" && id !== page) concert.stop();
+  if (id === "concert" || location.hash === "#concert") {
+    history.replaceState(null, "", location.pathname + location.search + (id === "concert" ? "#concert" : ""));
+  }
+  $("concert-view").hidden = id !== "concert";
+  document.body.classList.toggle("in-concert", id === "concert");
   page = id;
   for (const name of ["designer", "bench", "results"]) $(name).hidden = name !== id;
   $$("[data-page]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.page === id));
@@ -809,3 +815,88 @@ async function loadResults() {
       (b.onclick = () => solo(Number(b.dataset.solo), "/tones.wav").catch((e) => showError(e.message))),
   );
 }
+
+// Silent R29 replay. One record per 100 ms of A's captured return. The
+// embedded data holds peak magnitude and control metadata only.
+const concert = (() => {
+  const b = Uint8Array.from(atob($("r29-data").textContent), (ch) => ch.charCodeAt(0));
+  const trace = new DataView(b.buffer);
+  const position = $("r29-position");
+  const button = $("r29-play");
+  const pads = $("r29-pads");
+  const paths = ["", ""];
+  let animation = 0;
+  let start;
+  pads.innerHTML = sequence(40, () => "<i></i>");
+  for (let i = 0; i < 1200; i++) {
+    const h = Math.round(trace.getUint16(i * 6, true) / 160);
+    paths[trace.getUint8(i * 6 + 4) >> 4 === 1 ? 1 : 0] += "M" + i + " " + (50 - h) + "v" + 2 * h;
+  }
+  $("r29-normal").setAttribute("d", paths[0]);
+  $("r29-edited").setAttribute("d", paths[1]);
+
+  function draw(tick) {
+    position.value = tick;
+    const i = Math.max(0, tick - 1) * 6;
+    const flags = trace.getUint8(i + 4);
+    const pad = flags & 15;
+    const phase = flags >> 4;
+    const peak = trace.getUint16(i, true);
+    const time = Math.floor(tick / 600) + ":" + ((tick % 600) / 10).toFixed(1).padStart(4, "0");
+    const ended = tick === 1200;
+    $("r29-time").textContent = time;
+    position.setAttribute("aria-valuetext", time + " of two minutes");
+    $("r29-count").textContent = number(tick ? trace.getUint16(i + 2, true) : 0);
+    $("r29-mode").textContent = ended ? "Take complete"
+      : tick < 83 ? "Boards running independently"
+      : tick < 84 ? "B · Edit requested"
+      : tick < 703 ? "All control bridges off"
+      : tick < 707 ? "C · Rejoined"
+      : "Boards running independently";
+    $("r29-fx").textContent = ["Velvet", "Velvet · darker", "Velvet · restored"][phase]
+      + "　Filter " + trace.getUint8(i + 5) + "/127";
+    $("r29-level").textContent = tick && peak ? (20 * Math.log10(peak / 32768)).toFixed(1) + " dBFS peak" : "Silence";
+    $("r29-led").textContent = ended ? "Clear" : "Pad " + pad;
+    for (let j = 0; j < 8; j++) pads.children[32 + j].classList.toggle("lit", !ended && j === pad);
+    for (const jump of $$(".r29-jumps button")) {
+      jump.setAttribute("aria-pressed", Number(jump.dataset.tick) === tick);
+    }
+  }
+  function stop() {
+    cancelAnimationFrame(animation);
+    animation = 0;
+    button.textContent = "▶ Replay trace · 4×";
+  }
+  function frame(now) {
+    const tick = Math.min(1200, Math.max(0, Math.round((now - start) / 25)));
+    draw(tick);
+    if (tick >= 1200) stop();
+    else animation = requestAnimationFrame(frame);
+  }
+  button.onclick = () => {
+    if (animation) return stop();
+    if (+position.value === 1200) draw(0);
+    start = performance.now() - position.value * 25;
+    button.textContent = "Ⅱ Pause trace";
+    animation = requestAnimationFrame(frame);
+  };
+  position.oninput = () => {
+    stop();
+    draw(+position.value);
+  };
+  $$(".r29-jumps button").forEach((el) => {
+    el.onclick = () => {
+      stop();
+      draw(+el.dataset.tick);
+    };
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+  draw(+position.value);
+  return { stop };
+})();
+function concertRoute() {
+  if (location.hash === "#concert") view("concert");
+  else if (page === "concert") view("designer");
+}
+window.addEventListener("hashchange", concertRoute);
+concertRoute();

@@ -1,6 +1,9 @@
 "use strict";
 window.Ensemble = (() => {
   const $ = (id) => document.getElementById(id);
+  // The gallery supplies its own relative index. Keep file:// self-contained.
+  const brand = document.querySelector('#deck a.brand[href="#home"]');
+  if (brand && /^https?:$/.test(location.protocol)) brand.href = "/minimidi";
   const subscribers = { status: [], page: [], line: [] };
   const notify = (type, value) => {
     for (const fn of subscribers[type])
@@ -173,7 +176,12 @@ window.Ensemble = (() => {
       await c.port.close();
     } catch {}
   }
-  const send = (line) => enqueue((c) => request(c, line));
+  const send = (line) => enqueue(async (c) => {
+    const reply = await request(c, line);
+    // Launch from any editor and see the matching finite setup in Lua.
+    if (/^show [0-5]$/.test(line)) drafts.get("lua")?.load({ source: setups[Number(line[5])] });
+    return reply;
+  });
   const lua = (line) => enqueue((c) => request(c, line, true));
   async function poll(c) {
     if (c.polling || c.closing) return;

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Object Store · miniMIDI Labs</title>
+<meta name="theme-color" content="#f5f4ed">
+<link rel="icon" href="@ICON@">
+<style>@STYLE@</style>
+</head>
+<body>
+<svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+<symbol id="sd" viewBox="0 0 24 24"><path d="M5 8l5-5h7q2 0 2 2v14q0 2-2 2H7q-2 0-2-2Z"/><path d="M10 8v2m3-4v4m3-4v4"/></symbol>
+<symbol id="usb" viewBox="0 0 24 24"><path d="M7 10h10v9q0 2-2 2H9q-2 0-2-2ZM9 10V3h6v7M11 5v2m2-2v2m-2 11h2"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="icoReset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6q-4-3-10-2v15q5-1 10 2 5-3 10-2V4q-6-1-10 2v15"/></symbol>
+<symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="seek" viewBox="0 0 24 24"><path d="m5 5 10 7L5 19zM19 5v14"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3v.2"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5Zm8 0v6h6M9 13h6m-6 4h4"/></symbol>
+</svg>
+<header><div class="wrap head">
+<a class="brand" href="@HOME@" aria-label="miniMIDI Labs index"><img src="@ICON@" alt=""><strong>miniMIDI</strong><span>Labs</span></a>
+<nav aria-label="Experiments">
+<a href="#streams" id="linkSD" aria-current="page"><svg><use href="#sd"/></svg>SD streams</a>
+<a href="#studio" id="linkUSB"><svg><use href="#usb"/></svg>Studio USB</a>
+</nav>
+<button id="help"><svg><use href="#book"/></svg>How it works</button>
+</div></header>
+<main class="wrap">
+<div class="intro">
+<div><h1>Object Store</h1><p id="lead">How many audio streams can one SD card sustain?</p></div>
+<button class="border" id="export" aria-label="Export trace"><svg><use href="#download"/></svg>Export trace</button>
+</div>
+<noscript>Enable JavaScript to run the local replay.</noscript>
+<p id="error" role="alert" hidden></p>
+<section id="sdView" aria-label="SD stream replay">
+<div class="grid">
+<div class="display">
+<div class="cap"><h2><svg><use href="#pulse"/></svg>Buffer monitor</h2><span class="badge" id="status" role="status"></span></div>
+<div class="plot">
+<div class="device">@CARD@</div>
+<svg id="cables" viewBox="0 0 200 256" preserveAspectRatio="none" aria-hidden="true"></svg>
+<div id="meters" aria-label="Buffer fill before the selected page arrives"></div>
+</div>
+<div class="transport">
+<button id="run" class="hot"><svg><use href="#play"/></svg><span>Replay</span></button>
+<div class="scrub"><div><span id="counter"></span><span id="atTime"></span></div>
+<input aria-label="Read position" id="position" min="1" max="1024" value="462" type="range"></div>
+<button id="next" title="Step one read" aria-label="Step one read"><svg><use href="#seek"/></svg></button>
+</div>
+</div>
+<aside class="panel setup">
+<div class="cap"><h2>Stream settings</h2><button class="plain" id="reset"><svg><use href="#icoReset"/></svg>Reset</button></div>
+<fieldset><legend>Streams</legend><div class="seg" id="counts"></div></fieldset>
+<fieldset><legend>Buffer per stream</legend><div class="seg" id="buffers"></div></fieldset>
+<div class="pitch"><label for="pitch">Playback rate</label><output id="rate" for="pitch"></output>
+<input id="pitch" type="range" min="50" max="200" value="100" step="5">
+<div class="ticks" id="ticks"></div></div>
+<div class="pair">
+<label>Read trace<select id="source"><option value="wav">WAV</option><option value="sf2">SF2</option></select></label>
+<label>Bit depth<select id="depth"><option value="4">16-bit</option><option value="6">24-bit</option></select></label>
+</div>
+</aside>
+</div>
+<div class="metrics panel" id="numbers"></div>
+<section class="panel detail">
+<div class="cap"><h2>Read latency</h2><button class="plain jump" id="slow">Jump to slowest<svg><use href="#arrow"/></svg></button></div>
+<div id="chartStats"></div>
+<div class="chart"><canvas id="graph" aria-label="Read times in milliseconds for the whole trace. Use Read position to select a read."></canvas><div id="pointer"></div></div>
+<div class="caption"><span>Read 1</span><strong id="tip"></strong><span>1,024</span></div>
+<div class="summary"><p class="hint" id="insight"></p><button id="challenge" class="border"></button></div>
+</section>
+</section>
+<section id="usbView" aria-label="Studio on USB" hidden>
+<div class="grid">
+<div class="display flash">
+<div class="cap"><h2><svg><use href="#usb"/></svg>Firmware footprint</h2><span class="badge">RP2040 · v1</span></div>
+<div class="savings"><b>770,932</b><span>bytes saved</span></div>
+<div class="compare">
+<div>Embedded Studio <strong>820,184 B</strong></div><i></i>
+<div>External file <strong>49,252 B</strong></div><i></i>
+</div>
+<p>The USB host, storage drivers and fallback page add 39,854 bytes. Moving the 810,786-byte original kit off the board more than pays for them.</p>
+</div>
+<aside class="panel setup">
+<div class="cap"><h2>Virtual drive</h2><button class="plain" id="usbReset"><svg><use href="#icoReset"/></svg>Reset</button></div>
+<fieldset><legend>Studio page</legend><div class="seg" id="versions"></div></fieldset>
+<label>Media condition<select id="fault"><option value="0">Connected</option><option value="1">Missing drive</option><option value="2">Corrupt page</option><option value="3">Removed during read</option></select></label>
+<div class="response" role="status" id="answer"></div>
+<button class="hot" id="getKit"><svg><use href="#download"/></svg>Download kit</button>
+</aside>
+</div>
+<div class="metrics panel" id="usbNumbers"></div>
+<section class="panel detail">
+<div class="cap"><h2>Snapshot contents</h2><span class="mono" id="checked"></span></div>
+<div id="files"></div>
+<p class="hint">Select a file to inspect its contents. To use Studio, extract the kit and open START.HTM locally. This demo never connects to your devices.</p>
+</section>
+</section>
+<footer><span><i></i>RP2040 measurements</span><span id="footerText">48 kHz stereo · 2 KiB reads · Silent replay</span></footer>
+</main>
+<dialog id="notes" aria-labelledby="notesHeading"><div class="cap"><h2 id="notesHeading">How it works</h2><button id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+<div id="aboutSD">
+<h3>One card, eight buffers</h3>
+<p>Board A timed 1,024 reads per setting from a WAV file or a SoundFont bank. Each read brings back 2 KiB. Only one read is in flight at a time. Traces contain timings only.</p>
+<p>The model starts with full buffers. Each 48 kHz stereo stream drains continuously at your selected rate. A stream that runs out of bytes before its refill counts one underrun. Bit depth changes consumption while the recorded card times stay fixed.</p>
+<h3>Find the limit</h3>
+<p>At 1×, eight 16-bit streams with 8 KiB each pass on both traces. Try 2×, then cut the stream count to four. A larger buffer can absorb an occasional stall, but sustained demand must stay below card speed.</p>
+<p>The bars show fill just before the selected refill. Replay slows the sequence to 64 reads per second. The clock shows modeled time. Summary figures cover the entire trace, even when paused. This model excludes synthesis and hardware contention.</p>
+</div>
+<div id="aboutUSB" hidden>
+<h3>Same Studio, smaller firmware</h3>
+<p>Board C hosts the powered USB hub. The computer receives six files over the separate debug probe’s serial bridge. C read and checked the kit in about 1.26 seconds. At 115200 baud the bridge took about 70.59 seconds to deliver it.</p>
+<p>Switch versions to replace the external page and manifest without rebuilding the service. Version 2 displays the Quiet Lua example inside Studio. Both kits match the snapshots recovered from the drive. The flash comparison covers the page server only.</p>
+<h3>Pull the virtual drive</h3>
+<p>The service runs in WebAssembly against an in-memory FAT16 image. Change the media condition to see it reject partial files. Each virtual read uses the next recorded USB wait. The simulation dispatches a MIDI event every millisecond in memory, even after a failure.</p>
+<p>Physical timing figures stay fixed. Export saves the actual 431 USB reads from the selected board transfer. Without a computer, the board can still access local storage. The browser and download need a computer.</p>
+</div>
+</dialog>
+<dialog id="inspect" aria-labelledby="filename"><div class="cap"><h2 id="filename"></h2><button id="closeFile" aria-label="Close preview"><svg><use href="#close"/></svg></button></div>
+<p class="mono" id="filemeta"></p><pre id="contents" tabindex="0"></pre></dialog>
+<script id="data" type="application/json">@DATA@</script>
+<script>@SCRIPT@</script>
+</body></html>

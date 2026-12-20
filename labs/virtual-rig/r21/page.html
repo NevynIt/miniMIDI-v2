@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; img-src data:; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; base-uri 'none'">
+  <meta name="theme-color" content="#111317">
+  <link rel="icon" href="data:,">
+  <title>Stack rehearsal · Virtual Rig · miniMIDI</title>
+  <style>@@style@@</style>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <a class="brand" href="/minimidi" aria-label="miniMIDI Labs">
+      <svg viewBox="0 0 42 32" width="36" height="32" fill="currentColor" aria-hidden="true">
+        <rect x="2" y="12" width="6" height="18" rx="3"/><rect x="12" y="3" width="6" height="21" rx="3"/><rect x="22" y="9" width="6" height="16" rx="3"/><rect x="32" y="2" width="6" height="16" rx="3"/>
+      </svg>miniMIDI
+    </a>
+    <span class="division">Virtual Rig</span>
+    <nav><a href="#stack">Timeline</a><a href="#boards">Boards</a><a href="#evidence">Evidence</a></nav>
+    <span class="safe"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 7h3l5-4v14l-5-4H2Z M13 8l5 5m0-5-5 5"/></svg> Silent model</span>
+  </div></header>
+  <main class="wrap" id="stack">
+    <div class="headline">
+      <h1>Stack rehearsal</h1>
+      <span class="spec">48 kHz &nbsp; / &nbsp; PCM16 &nbsp; / &nbsp; 32 frames per slot</span>
+      <button id="reset">Reset</button>
+    </div>
+    <section class="settings" aria-label="Rehearsal settings">
+      <label>Score<select id="score"><option value="0">Switchback · R02</option><option value="1">Tab replay · R10</option></select></label>
+      <label>Fault<select id="fault">
+        <option value="clean">No fault</option><option value="slow">Slow synth B</option>
+        <option value="drop">Drop a release</option><option value="restartC">Restart echo C</option>
+        <option value="restartB">Restart synth B</option><option value="stale">Stale grant to C</option>
+      </select></label>
+      <div>Queue lead<div class="segments" role="group" aria-label="Lead in slots" id="lead">
+        <button data-n="1">+1</button><button data-n="2" aria-pressed="true">+2</button><button data-n="3">+3</button>
+      </div></div>
+      <label>Board profile<select id="profile">
+        <option value="0">YD · RP2040</option><option value="1">RP2350</option><option value="2">RP2350 + PSRAM</option>
+      </select></label>
+    </section>
+    <section class="scope" aria-label="PCM waveforms">
+      <div class="toolbar">
+        <div class="tools">
+          <button id="scan" title="Move the visual cursor in real time" aria-pressed="false">Scan</button>
+          <button id="prev" aria-label="Previous slot">‹</button>
+          <label class="slot">Slot <input type="number" min="0" max="7499" id="slot" value="5500"></label>
+          <button id="next" aria-label="Next slot">›</button>
+        </div>
+        <div class="clock"><span id="frame"></span><strong id="elapsed"></strong></div>
+        <div id="zoom" class="segments" role="group" aria-label="Waveform window">
+          <button data-n="7500" aria-pressed="true">5 s</button><button data-n="150">100 ms</button><button data-n="12">8 ms</button>
+        </div>
+      </div>
+      <div class="plot">
+        <div class="legend"><span>B <b>Dry</b></span><span>C <b>Bypass</b></span><span>C <b>Echo</b></span><span>A <b>Return</b></span></div>
+        <div id="graph">
+          <canvas id="wave" aria-label="Four digital traces with the clean run as reference"></canvas>
+          <i id="cursor"></i>
+          <input type="range" min="0" max="7499" value="5500" id="scrub" aria-label="Inspect a slot on the timeline">
+        </div>
+      </div>
+      <div class="under">
+        <span id="observed" role="status">Preparing the three engines…</span>
+        <span id="diff"></span>
+        <button id="jump" title="Go to the first changed slot">First change ↗</button>
+      </div>
+    </section>
+    <div class="subhead"><h2>Board state</h2><span id="position">At cursor</span><button id="finish">End of run ↗</button></div>
+    <section id="boards" aria-label="Board outputs">
+      <article class="a">
+        <h3><span>A</span>Score &amp; return<em>D0</em></h3>
+        <div class="face">
+          <div class="caption"><span>Note schedule</span><b id="route"></b></div>
+          <canvas id="roll" aria-label="Scheduled notes around the cursor"></canvas>
+        </div>
+        <div class="stats" id="aStats"></div>
+      </article>
+      <article class="b">
+        <h3><span>B</span>Synth<em>D1</em></h3>
+        <div class="face">
+          <div class="caption"><span>OLED · 128 × 64</span><b id="held"></b></div>
+          <canvas id="oled" width="128" height="64" aria-label="OLED with held pitches and dry waveform"></canvas>
+          <div id="strip" role="img"></div>
+        </div>
+        <div class="stats" id="bStats"></div>
+      </article>
+      <article class="c">
+        <h3><span>C</span>Echo &amp; pads<em>D2</em></h3>
+        <div class="face">
+          <div class="caption"><span>APC · feedback</span><b id="ledCount"></b></div>
+          <div id="pads" role="img"></div>
+        </div>
+        <div class="stats" id="cStats"></div>
+      </article>
+    </section>
+    <section class="options">
+      <details id="delays">
+        <summary>Queue delays &amp; bus load <span id="waitText"></span></summary>
+        <div class="queues">
+          <label>A wait · µs<input id="waitA" type="number" min="0" max="1800" value="0"></label>
+          <label>B wait · µs<input id="waitB" type="number" min="0" max="1800" value="0"></label>
+          <label>C wait · µs<input id="waitC" type="number" min="0" max="1800" value="0"></label>
+          <label class="check"><input type="checkbox" id="load">Simulate bus contention on A</label>
+        </div>
+        <p>Each board waits 0–1,800 µs after a full input slot. The next job also waits for its predecessor. Keep three frames free before transmission. The optional bus model adds 180 µs each for flash and SD plus 240 µs with PSRAM every 120 jobs. These are hypothetical waits.</p>
+      </details>
+    </section>
+    <div class="subhead" id="evidence"><h2>Run evidence</h2><span>Full five seconds</span></div>
+    <section class="findings">
+      <article id="results">
+        <h3>Timing &amp; differences</h3>
+        <p id="story"></p>
+        <dl id="numbers"></dl>
+        <p id="match"></p>
+      </article>
+      <article>
+        <h3>Event order <button id="export">Save trace ↓</button></h3>
+        <div id="hops" aria-label="Score batch and its receipts">
+          <button>A score<b></b></button>
+          <button>B dry<b></b></button>
+          <button>C echo<b></b></button>
+        </div>
+        <div id="log" aria-label="Events in slot order"></div>
+        <p>Jump to the latest score slot or either receipt above. B lists notes in application order. Each tag covers one batch.</p>
+      </article>
+      <article>
+        <h3>Capture memory <em id="cpu"></em></h3>
+        <div id="memory"></div>
+        <label class="check" id="fittedRow" hidden><input type="checkbox" id="fitted" checked>8 MiB PSRAM fitted</label>
+        <p id="limit"></p>
+      </article>
+    </section>
+    <details id="notes">
+      <summary>How to read this model</summary>
+      <p>Each of three WASM instances owns its state. A sends MIDI, B returns dry samples and C adds a single 250 ms repeat. A selects the echo or the time-aligned dry path. All four traces share a fixed scale. Coral marks differences from the same score and lead with no faults. The fourth diagnostic channel carries tags and stays outside the waveform view.</p>
+      <p>Try Slow synth B at +1 and +2. Use Restart echo C at +2 to compare the original withdrawal window. The slot is the completed input. A receiver works on slot k during k + 1 and targets k + 1 + lead. Late sends leave the previous ring entry in place. Each receiver validates its slot. The plot follows wire time. The counters show work on that slot.</p>
+      <p id="method"></p>
+      <p id="ledNote"></p>
+      <p>The display and strip are simulated readouts. Pads show the feedback reconstructed from C’s event receipts. Note 48 maps to pad 0 for Switchback. Tab replay keeps the original eight pad assignments. Pad 0 is at the player’s lower left. Missed feedback can leave a light on.</p>
+    </details>
+    <footer>miniMIDI &nbsp; / &nbsp; Virtual Rig &nbsp; / &nbsp; R21 <span>Offline · No audio or device connection</span></footer>
+  </main>
+  <script>@@apc@@</script>
+  <script type="module">@@script@@</script>
+</body>
+</html>

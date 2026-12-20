@@ -14,6 +14,7 @@ ASSETS = {
         "bench.css",
         "bench.js",
         "simulator.html",
+        "inspector.html",
         "style.css",
         "view.js",
         "probe.js",

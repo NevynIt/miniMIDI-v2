@@ -1,0 +1,112 @@
+{
+  "apc-emulator/fixtures/gestures.json": {
+    "commit": "eb2dd74b58d32bd86c918abbb6600ebb57793e21",
+    "output": "fixtures/gestures.json",
+    "sha256": "067d4d505fd2b3182fb8c872cd71b90d2f10524908a03f99616f8066d4fe5b9c"
+  },
+  "apc-emulator/web/apc-key-25.js": {
+    "commit": "eb2dd74b58d32bd86c918abbb6600ebb57793e21",
+    "output": "web/apc-key-25.js",
+    "sha256": "a29b43bac14053e41de33389ea1004eac9f7c6ef1a184790e222dd4b768224fa"
+  },
+  "sequencer/web/fonts/Plex-LICENSE.txt": {
+    "commit": "aa06e7e5cf67a39fdff015ce207c34a1373a7855",
+    "output": "web/Plex-LICENSE.txt",
+    "sha256": "23b0a9d0c6d3f140a0b77e483c5cfa6bba574325ef5cb189ed9f2fec4884533f"
+  },
+  "sequencer/web/fonts/Plex.woff2": {
+    "commit": "aa06e7e5cf67a39fdff015ce207c34a1373a7855",
+    "output": "web/Plex.woff2",
+    "sha256": "6e618344335cc436ffd25deba4f4cb5a60ca6c3a4832e67f236ca43922f74eea"
+  },
+  "sequencer/web/fonts/Space-LICENSE.txt": {
+    "commit": "aa06e7e5cf67a39fdff015ce207c34a1373a7855",
+    "output": "web/Space-LICENSE.txt",
+    "sha256": "18a4de52385f6b988782639d5d0cc1326e5a8c2de9a7f01d7b20d9aedcc60943"
+  },
+  "sequencer/web/fonts/Space.woff2": {
+    "commit": "aa06e7e5cf67a39fdff015ce207c34a1373a7855",
+    "output": "web/Space.woff2",
+    "sha256": "0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d"
+  },
+  "usb-descriptors/r19/score.hpp": {
+    "commit": "af7300e19038ba6bc8c6b24aa0347dd78cffcdd4",
+    "output": "fixtures/score.hpp",
+    "sha256": "c0205e717b985561685dd8d63f53cd18a1a499186ad30313e68b1cf2b990c47a"
+  },
+  "virtual-rig/docs/browser.json": {
+    "commit": "d9d369024bd50553c3325b93fa4c50c64166b509",
+    "output": "fixtures/browser.json",
+    "sha256": "c591d7815675c7465b868aa08329f215a09cd9bccefd2b26d4756a5beaa4ab7e"
+  },
+  "virtual-rig/docs/timing-render.json": {
+    "commit": "d9d369024bd50553c3325b93fa4c50c64166b509",
+    "output": "fixtures/timing-render.json",
+    "sha256": "680a8d5dd2bc1650f779472b7a23cb54f79f368ae2d4a91398610c0f83309946"
+  },
+  "virtual-rig/docs/timing.json": {
+    "commit": "d9d369024bd50553c3325b93fa4c50c64166b509",
+    "output": "fixtures/timing.json",
+    "sha256": "d8af01eab1b18bdc2b3056f1ad95634c32738ddd3bc27a7a55be0bbfee53d00b"
+  },
+  "virtual-rig/web/three/client.js": {
+    "commit": "d9d369024bd50553c3325b93fa4c50c64166b509",
+    "output": "r10/client.js",
+    "sha256": "303a96c283deace7166506e56cdaedd437ca9ab3b8e00b2a41fc53174c5f23b5"
+  },
+  "virtual-rig/web/three/controller.js": {
+    "commit": "d9d369024bd50553c3325b93fa4c50c64166b509",
+    "output": "r10/controller.js",
+    "sha256": "85e511b7d1fb273d05f979a74f56e6e33d2eaedbf1d945d454fd76483b8c5afc"
+  },
+  "virtual-rig/web/three/desk.js": {
+    "commit": "d9d369024bd50553c3325b93fa4c50c64166b509",
+    "output": "r10/desk.js",
+    "sha256": "45e9584436389d7196bed6961b250b72e7e7e8cbb28b2121b66ffbf3c123fa60"
+  },
+  "virtual-rig/web/three/index.html": {
+    "commit": "d9d369024bd50553c3325b93fa4c50c64166b509",
+    "output": "r10/index.html",
+    "sha256": "3eb464b44b1648bdbff0d230b3a9bf7ee7ace340c002af8b7adae6ecfc419fd6"
+  },
+  "virtual-rig/web/three/phrase.js": {
+    "commit": "d9d369024bd50553c3325b93fa4c50c64166b509",
+    "output": "r10/phrase.js",
+    "sha256": "0f7da5cab19ea8bcee40599a618982687aa520805b4086c45c47d1f26bdf0b8d"
+  },
+  "virtual-rig/web/three/ports.js": {
+    "commit": "d9d369024bd50553c3325b93fa4c50c64166b509",
+    "output": "r10/ports.js",
+    "sha256": "095194518a5dd7bdc6f5d300217bf79d95118afadc1b29e5b4aecfbdf0a5d92d"
+  },
+  "virtual-rig/web/three/router.js": {
+    "commit": "d9d369024bd50553c3325b93fa4c50c64166b509",
+    "output": "r10/router.js",
+    "sha256": "1fec8de563534e3667645ada0c45e7106a692cfe5ef4552701fea297e228ad14"
+  },
+  "virtual-rig/web/three/sequencer.html": {
+    "commit": "d9d369024bd50553c3325b93fa4c50c64166b509",
+    "output": "r10/sequencer.html",
+    "sha256": "253f41127576a287970b370826500da4059ba42db5bc706f8d00e29cef024d7b"
+  },
+  "virtual-rig/web/three/sequencer.js": {
+    "commit": "d9d369024bd50553c3325b93fa4c50c64166b509",
+    "output": "r10/sequencer.js",
+    "sha256": "24db804266dea3e43c2d0f2928b60e325e2d38ab2c9b14179c538f2eb20f47b7"
+  },
+  "virtual-rig/web/three/style.css": {
+    "commit": "d9d369024bd50553c3325b93fa4c50c64166b509",
+    "output": "r10/style.css",
+    "sha256": "47e5e61654b074fdba9686111745ce59d500285af24eacdd4c56d7f39869ea28"
+  },
+  "virtual-rig/web/three/synth.html": {
+    "commit": "d9d369024bd50553c3325b93fa4c50c64166b509",
+    "output": "r10/synth.html",
+    "sha256": "cabe98ddce26f19bb25363aed4854ba36e4b121a0fcb475bf52d0027d6741ce6"
+  },
+  "virtual-rig/web/three/synth.js": {
+    "commit": "d9d369024bd50553c3325b93fa4c50c64166b509",
+    "output": "r10/synth.js",
+    "sha256": "16bcf6d790c3282328e62fc6fd71e0be4f515ae1ce7009b812271ba0d2f6356c"
+  }
+}

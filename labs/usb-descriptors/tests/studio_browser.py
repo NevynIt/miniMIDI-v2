@@ -36,7 +36,7 @@ def play(page, tab, status, snap, *, simulation=False):
     }""")
     page.click("#set5")
     page.wait_for_function(
-        "Ensemble.status.show[0]===5 && Ensemble.status.script && Ensemble.status.images.every(Boolean)"
+        "Ensemble.status.show[0]===5 && !Ensemble.status.script && Ensemble.status.automation[0] && Ensemble.status.images.every(Boolean)"
     )
     page.wait_for_function(
         "document.querySelector('#lua [data-t=code]').value.startsWith('-- Afterglow')"
@@ -94,10 +94,10 @@ def play(page, tab, status, snap, *, simulation=False):
     stereo_mix(page)
     tab("lua")
     page.click("#lua [data-t=preset]")
-    page.wait_for_function("Ensemble.status.show[0]===4 && Ensemble.status.script")
+    page.wait_for_function("Ensemble.status.show[0]===4 && !Ensemble.status.script && Ensemble.status.automation[0]")
     snap("lua")
     page.click("#lua [data-t=unscript]")
-    page.wait_for_function("!Ensemble.status.script")
+    page.wait_for_function("!Ensemble.status.automation[0]")
     page.fill(
         "#lua [data-t=code]",
         'assert(mm.studio.send("master",79)) print("Live",mm.studio.get("master"))',

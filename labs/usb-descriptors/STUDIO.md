@@ -2,9 +2,13 @@
 
 [Flash Pico](artifacts/miniMIDI-studio-pico.uf2) · [Flash Pico 2](artifacts/miniMIDI-studio-pico2.uf2) · [Listen to the board and watch its CPU](https://nevynit.github.io/miniMIDI-v2/studio/Studio.html) · [Open the Afterglow project](studio/AFTER.MMS)
 
+**[This R08 build](artifacts/miniMIDI-Studio.html)** · [Six-cover test results and limits](r08/README.md)
+
+Choose a cover → **Lua** prepares the set and exits → **Sequencer** plays the notes and cues → **Patchbay** drives the Fixed16 rack.
+
 ## Play without a board
 
-[Open Studio](https://nevynit.github.io/miniMIDI-v2/studio/) in desktop Chrome or Edge, or [download the offline HTML](https://raw.githubusercontent.com/NevynIt/miniMIDI-v2/main/labs/usb-descriptors/artifacts/miniMIDI-Studio.html). Click **▶ Simulate Pico** to play Afterglow. The same button is available on the live desk and the new **START.HTM** drive page. The simulated Pico needs no serial port, microphone permission or network connection.
+Save [the local Studio HTML](artifacts/miniMIDI-Studio.html) and open it in desktop Chrome or Edge. Click **▶ Simulate Pico** to play Afterglow. The same choice is on **START.HTM** inside these UF2s. Simulation needs no serial port, microphone permission or network connection. The public gallery may run an older build.
 
 | Try this | What happens |
 | --- | --- |
@@ -51,25 +55,27 @@ Onscreen keyboard → serial ──────────────┤      
                                           MIDI program           ↓
 Computer stereo playback → USB L/R → Patchbay audio ───────→ mixer → USB capture
                                            └→ FX X → FX Y ───┘
-         Lua follows the clock and controls scenes, patches and mix
+         Lua prepares the set once → sequencer cues change scenes, patches and mix
 ```
 
-The board runs the score, routing, instruments, effects and scripts. The page carries its own assembler and sends compiled programs over Web Serial. It also forwards performance controls and plays the board's USB capture. Close the page and the music and detached Lua continue. Browser monitoring, the interactive terminal and forwarded MIDI end. A DAW can take over monitoring at 48 kHz. Keep the return out of the Pico's playback stream to avoid feedback.
+The board runs the score, routing, instruments, effects and scripts. The page carries its own assembler and sends compiled programs over Web Serial. It also forwards performance controls and plays the board's USB capture. Close the page and the powered Pico keeps playing the score and its cues. Browser monitoring, the interactive terminal and forwarded MIDI end. A DAW can take over monitoring at 48 kHz. Keep the return out of the Pico's playback stream to avoid feedback.
 
 **STUDIO** is a read-only USB drive. The DSP-VM, Sequencer, Patchbay and Lua shortcuts open views of the same offline app. Use its tabs to keep the serial connection. **Studio.html** in the repository is a separate listening room with recordings, synchronized measurements and five screenshots from the live editor test. Download and open it locally without a Pico.
 
 ## Try each cover
 
-Launching a cover replaces live edits. Save a project before switching sets.
+Launching a cover or choosing **Run setup** replaces live edits. Save a project before switching. Each cover opens its matching source in **Lua**. Try adding `p.tempo(120)` above `p.start()`.
+
+**Take over** pauses future cues while notes continue. **Follow cues** rejoins at the next event. **Halt** stops the transport. **Start** plays from the beginning. On the board, closing the controller leaves a running score on the powered Pico. **End simulation** shuts down the virtual Pico.
 
 | Set | Try this |
 | --- | --- |
-| First Light | Switch A → B → Fill. Pan the synth against the kit. |
+| First Light | Watch one sweep change colour, echo feedback and pan. Take over and pan the synth against the kit. |
 | Glass Tide | Listen to the six-voice rack, then take over with your keyboard. Try Harmony and change the third of a held chord. |
 | Night Train | Follow the 16-bar arrangement. Tap steps on the grid, shift-click a hit to change its gate or chance, then overdub and undo a take. |
 | Night Ferry | Watch call and reply move through four routings. Take over in Patchbay to hold a scene and reconnect a track. |
-| Tide | In Lua, read the eight-bar conductor, change a root and run your own version. |
-| Afterglow | Open the installed filter in DSP-VM, follow its send into the delay and change the Lua sweep. The editable project is also on the drive as **AFTER.MMS**. |
+| Tide | Change the first root from 50 to 54 in Lua. Run setup and inspect track 5 in Sequencer. It starts on 66. |
+| Afterglow | Open the installed filter in DSP-VM, follow its send into the delay and edit the chord line on track 8. The editable project is also on the drive as **AFTER.MMS**. |
 
 ## Build your own
 
@@ -77,7 +83,7 @@ Launching a cover replaces live edits. Save a project before switching sets.
 2. **Make a sound.** In DSP-VM choose Synth A or B, **Load draft**, edit the assembly, **Compile → Install on Pico**. Compare the installed checksum with the editor. The dual rack has 2 + 3 voices and a kit. The alternate bank gives one instrument six voices. Changing banks replaces both synth programs. Installing pauses the music. Press Start to resume.
 3. **Connect it.** In Patchbay connect a keyboard or track to a synth, the kit or USB MIDI. To harmonize, feed the MIDI processor and connect its return to an instrument. To record the original notes, also connect the keyboard to Record, then arm a track in Sequencer. To record the harmony instead, move Record to the processor return.
 4. **Process real audio.** Play to miniMIDI Studio from the computer. Enable X on USB L and R, select echo and enable Y on the X return. Set Y to reverb. For wet only, remove the direct L/R paths in Patchbay. Leave the input strips unmuted so the sends still run. Try the editable Octave effect on X. The stereo dry path and two mono returns share seven faders, pan, mutes and a stereo master.
-5. **Conduct it.** In Lua try `print(mm.studio.get("master"))` and `assert(mm.studio.send("master", 80))`. The console talks to the live system. Run a detached script to keep performing after disconnect.
+5. **Conduct it.** In Lua try `print(mm.studio.get("master"))` and `assert(mm.studio.send("master", 80))`. The console talks to the live system. On Afterglow try `eval mm.project.wire("keys2", "direct")` between notes to switch from triads to one note. Use `"chord"` to switch back.
 
 **APC Key 25 mk2** · Select port one for keys and port two for the panel. The first six top pads launch the six covers in order.
 
@@ -92,6 +98,10 @@ Launching a cover replaces live edits. Save a project before switching sets.
 - Saving stops playback and closes the take. If the set was playing it restarts from the top on recall. Held notes, live terminal state and echo tails are transient. Flash writes happen only on explicit save or clear.
 
 ## What fits
+
+Both builds fit the 2 MiB flash layout with the 64 KiB boot reservation. The [R08 checks](r08/README.md) covered two laps per set, manual control, file round trips and matching native and WASM stereo checksums. The current images have only been tested offline.
+
+### Earlier hardware measurements
 
 The stock 125 MHz RP2040 ran stereo 48 kHz USB audio in both directions with 64-frame blocks, Fixed16 DSP and 4 Hz telemetry. Playback from the computer was silent during the music captures. The 137-second listening room includes 125 seconds of measured playback plus lead-in and tails.
 
@@ -108,8 +118,8 @@ The stock 125 MHz RP2040 ran stereo 48 kHz USB audio in both directions with 64-
 
 Watch the worst block and errors as well as mean CPU when adding a patch. The separate browser stress test registered a missed deadline while switching sets. Loading programs, switching sets and saving can interrupt playback.
 
-Studio brings the four performances together with bounded Pico versions of the editors. Four program slots accept compatible Fixed16 instruments, a MIDI program and a mono X effect. Y uses built-in effects. The desktop labs have larger capacities and additional program types. See the [integration notes](studio/CONTRACT.md) for limits and rebuild steps.
+Studio brings six performances together with bounded Pico versions of the editors. Four program slots accept compatible Fixed16 instruments, a MIDI program and a mono X effect. Y uses built-in effects. The desktop labs have larger capacities and additional program types. See the [integration notes](studio/CONTRACT.md) for limits and rebuild steps.
 
 **Original bench coverage** · RP2040 flash 947,668 bytes. The USB drive matched all 3,840 sectors. Both MIDI cables, project recall, six voices, effect returns and autonomous boot after a watchdog reset passed on hardware. Browser tests used the offline pages, a physical serial bridge and real USB audio with substitute permission dialogs and a simulated external controller. The physical APC, browser pickers and a cold power cycle remain manual checks. The original Pico 2 image was build-checked only.
 
-**Current builds** · The new embedded page brings flash usage to 1,377,444 bytes on Pico and 1,364,200 bytes on Pico 2. The two rebuilt images contain identical virtual drives. The Fixed16 host test reproduces the left-only edit and restores both channels. Offline Chromium tests measured separate pitches on the left and right at two virtual outputs. The WASM browser test installed 18 patches, played six simultaneous voices and exported the same project bytes as the earlier hardware run. The updated images still need a hardware check.
+**R08 firmware** · Pico uses 1,455,140 bytes of flash and Pico 2 uses 1,441,864. Their read-only drives match. Current board CPU, latency and power-cycle behavior remain unmeasured.

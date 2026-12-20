@@ -1,0 +1,10 @@
+case,result
+failure atomicity,"full, fragmented, busy x3 and reserve fragmented kept all 65536 bytes, bindings and voice"
+FM1 held across two moves,"native 17 blocks, VM 95, native 48 including release. 5120 identical samples and 160 identical states"
+fragmentation,"31 free, largest 6, need 10. Moved 33 KiB, then 37 KiB including overlapping interpreter"
+independent,"8 roots x 160 blocks x 32 frames before and after relocation plus 4 native -> VM -> native migrations. Output, 21 words and envelope exact per block"
+bundle,"8 roots x 160 blocks x 32 frames before and after relocation plus 4 native -> VM -> native migrations. Output, 21 words and envelope exact per block"
+reject,"9 missing, 9 corrupted, 1 directory mismatch, invalid root, unbound call, full pool. Exact-fit FM2 -> FM32 replaced in place"
+churn,"55 one-page occupants, alternate owners removed, 27 intact after compaction"
+R16 solo both policies,"30 voices, 105600 samples, FNV16 f48792b7, SHA256 070cde0ce243761fb8937dff3cf63c6aa3b4e0042c22a75fa7ef1b69ed770793"
+storage,"252 B pool metadata and bindings, 9256 B shared VM workspace, 368 B immutable directory"

@@ -1,28 +1,40 @@
 // Port of the Studio device loop to a single browser worker. Only the I/O,
 // clock and storage medium change. Keep control, DSP and projects in C++.
 #include "audio.hpp"
+#include "held.hpp"
 #include "projects.hpp"
 #include "station.hpp"
 #include "status.hpp"
+#ifdef __EMSCRIPTEN__
 #include <emscripten.h>
+#else
+#define EMSCRIPTEN_KEEPALIVE
+#endif
 
 namespace {
 mm::Library files(2048);
 mm::Station station(files);
 mm::Ring<engine::Midi, 128> notes;
 band::Transfer staging;
+band::Held editor, midiKeys;
 alignas(4) uint8_t workspace[studio::projects::capacity + 256];
 engine::Frame input[engine::frames], output[engine::frames];
 uint64_t elapsed;
 unsigned phase, blocks, events, drops, faults;
 std::string status;
 
-EM_JS(void, terminal, (const char* text), {
-    postMessage({ log: UTF8ToString(text) });
-});
+#ifdef __EMSCRIPTEN__
+EM_JS(void, terminal, (const char* text), { postMessage({log : UTF8ToString(text)}); });
 EM_JS(void, midiOut, (int cable, int status, int a, int b), {
-    postMessage({ midi: [cable, status, a, b] });
+    postMessage({midi : [ cable, status, a, b ]});
 });
+
+#else
+void terminal(const char* line) {
+    fputs(line, stderr);
+}
+void midiOut(int, int, int, int) {}
+#endif
 
 void flush() {
     for (unsigned port : {0, 1})
@@ -30,7 +42,7 @@ void flush() {
             terminal(station.take(port).c_str());
 }
 const char* describe() {
-    status = "{";
+    status.assign(1, '{');
     auto fields = [](const char* name, std::span<const uint32_t> values, bool array) {
         if (status.size() > 1)
             status += ',';
@@ -72,7 +84,7 @@ void send(int port, int status, int a, int b) {
         band::release();
         return;
     }
-    band::input({uint8_t(port ? port : 1), uint8_t(status >> 4), uint8_t(status), uint8_t(a), uint8_t(b)});
+    editor.input({uint8_t(port ? port : 1), uint8_t(status >> 4), uint8_t(status), uint8_t(a), uint8_t(b)});
 }
 void close() {
     for (unsigned i = 1; i < mm::nslots; ++i)
@@ -106,6 +118,8 @@ bool script(const char* code) {
 } // namespace studio
 
 void band::release() {
+    editor = {};
+    midiKeys = {};
     notes.discard();
     const engine::Midi panic{4, 0, 0, 0, 0};
     notes.push(&panic, 1);
@@ -172,8 +186,15 @@ EMSCRIPTEN_KEEPALIVE const char* command(const char* s, bool raw) {
         return "ERR";
     return "OK";
 }
+EMSCRIPTEN_KEEPALIVE void detach() {
+    staging.slot = 0;
+    studio::cancel();
+    station.disconnect(0);
+    editor.release(true);
+    midiKeys.release(true);
+}
 EMSCRIPTEN_KEEPALIVE void midi(int cable, int status, int a, int b) {
-    duet::send(cable, status, a, b);
+    midiKeys.input({uint8_t(cable), uint8_t(status >> 4), uint8_t(status), uint8_t(a), uint8_t(b)});
 }
 EMSCRIPTEN_KEEPALIVE engine::Frame* playback() {
     return input;
@@ -185,8 +206,11 @@ EMSCRIPTEN_KEEPALIVE const engine::Frame* render() {
         phase -= engine::rate / 1000;
         ++elapsed;
         if (!studio::locked()) {
-            station.step(elapsed);
-            flush();
+            if (station.openMask) {
+                station.step(elapsed);
+                flush();
+            } else
+                station.now = elapsed;
         }
         band::advance(1);
     }
@@ -195,9 +219,7 @@ EMSCRIPTEN_KEEPALIVE const engine::Frame* render() {
     unsigned count = 0, attacks = 0;
     while (count < 6 && notes.pop(batch + count, 1)) {
         auto m = batch[count++];
-        if (m.port <= 2 && ((m.cin == 9 && m.data2) || m.cin == 12))
-            ++attacks;
-        if (m.cin == 12 || attacks == 2)
+        if (studio::fullBatch(m, count, attacks))
             break;
     }
     events += count;

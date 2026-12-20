@@ -107,7 +107,7 @@
     <div class="band"><h3 id="sq-focus">Track</h3><span class="muted" id="sq-route"></span><button id="sq-solo" class="right">Solo</button></div>
     <div class="band gap"><span>Pattern</span><button data-launch="0">A</button><button data-launch="1">B</button><button data-launch="2">C</button><button id="sq-chain" title="Start a chain immediately">A A B C ↻</button></div>
     <div class="band gap">
-     <label>Steps<input type="number" id="sq-size" min="1" max="64"></label>
+     <label>Steps<input type="number" id="sq-size" min="1" max="128"></label>
      <label>Transpose<input type="number" id="sq-trans" min="-24" max="24"></label>
      <label>Swing %<input type="number" min="0" max="50" id="sq-swing"></label>
      <label>Echoes<input type="number" min="0" max="3" id="sq-echo"></label>
@@ -137,7 +137,7 @@
  const tracks=['Kick','Clap','Hats','Rim','Bass','Pluck','Pad','Lead'];
  const tones=['#ff917d','#ffbd74','#f9dc78','#c9eb96','#67ddbc','#88cbf5','#c6abf6','#f3a5cc'];
  const songs=['Empty','After Hours','Loose Change','Third Rail','Atlas','Orbit'];
- const presets=['First Light','Glass Tide','Night Train','Night Ferry','Tide'];
+ const presets=['First Light','Glass Tide','Night Train','Night Ferry','Tide','Afterglow'];
  const sections=['Intro','Intro','All aboard','All aboard','Night run','Night run','Night run','Fill','Breakdown','Breakdown','Return','Return','All aboard','All aboard','Night run','Turnaround'];
  const lamps=sections.map((_,i)=>{
    const el=document.createElement('i');
@@ -174,7 +174,7 @@
    $('grid').innerHTML=html;
    $('range').textContent=pad(base+1)+'–'+pad(base+width);
    $('prev').disabled=!base;
-   $('next').disabled=base+width>=64;
+   $('next').disabled=base+width>=128;
  }
  function closeHit(){chosen=null;$('hit').hidden=true}
  function studio(){
@@ -362,7 +362,7 @@
  api.register?.('sequencer',()=>({track,base,port:+$('port').value}),data=>{
    if(!data)return;
    if(Number.isInteger(data.track)&&data.track>=1&&data.track<=8)track=data.track;
-   if(Number.isInteger(data.base)&&data.base>=0&&data.base<64)base=data.base;
+   if(Number.isInteger(data.base)&&data.base>=0&&data.base<128)base=data.base;
    $('port').value=data.port===2?'2':'1';
    epoch++;closeHit();grid=null;rebuild();read()
  });

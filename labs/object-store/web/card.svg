@@ -1,0 +1,36 @@
+<svg viewBox="0 0 202 244" role="img" aria-label="miniMIDI microSD card">
+<defs>
+ <linearGradient id="edge" x2=".95" y2=".82"><stop stop-color="#dbded6"/><stop offset=".14" stop-color="#868987"/><stop offset=".37" stop-color="#222522"/><stop offset=".68" stop-color="#080907"/><stop offset=".88" stop-color="#858880"/><stop offset="1" stop-color="#303530"/></linearGradient>
+ <linearGradient id="black" x2=".75" y2="1"><stop stop-color="#454a45"/><stop offset=".35" stop-color="#252925"/><stop offset="1" stop-color="#111511"/></linearGradient>
+ <linearGradient id="red" x2=".8" y2="1"><stop stop-color="#ff8432"/><stop offset=".5" stop-color="#ff571c"/><stop offset="1" stop-color="#ed4014"/></linearGradient>
+ <linearGradient id="pin"><stop stop-color="#c99336"/><stop offset=".42" stop-color="#ffe2a0"/><stop offset="1" stop-color="#ae7225"/></linearGradient>
+ <pattern id="stripes" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(32)"><path d="M0 0V10" stroke="#151714" stroke-width="9"/></pattern>
+ <pattern id="pins" width="6" height="12" patternUnits="userSpaceOnUse" y="2"><rect width="6" height="8" fill="url(#pin)" rx="1"/></pattern>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/></filter>
+ <path id="shell" d="M28 15Q22 15 22 21V69L34 82V114L22 126V208Q22 216 30 216H168Q177 216 177 208V21Q177 15 170 15Z"/>
+</defs>
+<g transform="rotate(-10 101 122)">
+<use href="#shell" transform="translate(-3 8)" fill="#070908" stroke="#080b09" stroke-width="5"/>
+<use href="#shell" transform="translate(-1 4)" fill="url(#edge)" stroke="#0a0b0b" stroke-width="3"/>
+<use href="#shell" fill="url(#black)" stroke="url(#edge)" stroke-width="2.8"/>
+<path d="M28 62V25Q28 21 33 21H166Q171 21 171 26V154H28V128L40 116V80L28 67Z" fill="url(#red)"/>
+<path d="M121 22H169V152H68Z" fill="#ff6827"/>
+<path d="M148 21H171V154H67Z" fill="url(#stripes)"/>
+<g fill="#191c18">
+<path d="M46 47V58M54 39V54M62 44V58M70 37V48" stroke="#191c18" stroke-linecap="round" stroke-width="5"/>
+<text x="44" y="78" font-size="18" font-weight="700" letter-spacing="-.6">miniMIDI</text>
+<text x="44" y="140" class="mono" font-size="12" font-weight="500">SDHC</text>
+</g>
+
+<path d="M28 154H171" stroke="#f68246" stroke-width="1"/>
+<g fill="#efeee3">
+<text x="39" y="189" font-size="32" font-weight="700" letter-spacing="-2">32<tspan dx="4" font-size="14" letter-spacing="-.4">GB</tspan></text>
+<text x="123" y="185" class="mono" font-size="13">U1</text>
+<path d="M154 176v10l6-5Z"/>
+</g>
+<path d="M34 203H165" stroke="#010302" stroke-width="5" stroke-linecap="round"/>
+<path d="M34 202H165" stroke="#484b45" stroke-width="2" stroke-linecap="round"/>
+<rect x="174" y="52" width="6" height="96" fill="url(#pins)"/>
+<rect x="42" y="40" width="112" height="142" filter="url(#grain)" opacity=".13" style="mix-blend-mode:overlay"/>
+</g>
+</svg>

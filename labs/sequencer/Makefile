@@ -114,3 +114,51 @@ r04: r04-trace
 	$(PY_BROWSER) r04/page.py
 r04-arm:
 	bash r04/arm.sh
+
+# R24 · retrospective capture. Memory destinations only.
+.PHONY: r24 r24-trace r24-sanitize r24-arm
+build/r24:
+	mkdir -p $@
+build/r24/inputs.hpp: r24/prepare.py r04/fixtures/switch.sqc r24/fixtures/sweep.csv | build/r24
+	python3 r24/prepare.py
+R24_CORE := $(CORE) r24/engine.cpp r24/rack.hpp $(HEADERS) $(PROJECT) build/r24/inputs.hpp
+build/r24/run: $(R24_CORE)
+	$(CXX) $(CXXFLAGS) -Ibuild/r24 $(filter %.cpp,$^) -o $@
+build/r24/player.js: $(R24_CORE)
+	em++ $(CXXFLAGS) -Ibuild/r24 $(filter %.cpp,$^) -O3 --no-entry -sMODULARIZE=1 -sEXPORT_NAME=createHistory -sFILESYSTEM=0 -sSINGLE_FILE=1 -sENVIRONMENT=web,node -sEXPORTED_RUNTIME_METHODS=ccall -sSTACK_SIZE=524288 -sALLOW_MEMORY_GROWTH=1 -o $@
+build/r24/check: $(CORE) r24/check.cpp $(HEADERS) | build/r24
+	$(CXX) $(CXXFLAGS) $(filter %.cpp,$^) -o $@
+r24-trace: build/r24/run build/r24/player.js build/r24/check build/replay build/engine.js
+	./build/r24/check
+	node r24/check.cjs
+r24: r24-trace
+	$(PY_BROWSER) r24/page.py
+r24-sanitize: build/r24/inputs.hpp
+	$(CXX) $(CXXFLAGS) -O1 -g -no-pie -fsanitize=address,undefined -fno-omit-frame-pointer $(CORE) r24/check.cpp -o build/r24/sanitize
+	./build/r24/sanitize
+	$(CXX) $(CXXFLAGS) -Ibuild/r24 -O1 -g -no-pie -fsanitize=address,undefined -fno-omit-frame-pointer $(CORE) r24/engine.cpp -o build/r24/sanitize-run
+	R24_RUN=build/r24/sanitize-run node r24/check.cjs
+r24-arm:
+	bash r24/arm.sh
+
+# R25 · Offline Afterimage print. No transport loop, browser server or audio output.
+.PHONY: r25 r25-trace r25-sanitize r25-pack
+build/r25/score.hpp: r25/prepare.py r24/fixtures/start.json r24/fixtures/take.csv r24/fixtures/trace.csv
+	python3 r25/prepare.py
+R25_INPUT := r25/render.cpp r25/sound.hpp build/r25/score.hpp r24/rack.hpp $(HEADERS)
+R25_FLAGS := $(CXXFLAGS) -O3 -ffp-contract=off -fno-fast-math -Ibuild/r25 -Ir24
+build/r25/print: $(R25_INPUT)
+	$(CXX) $(R25_FLAGS) $< -o $@
+build/r25/print.wasm: $(R25_INPUT)
+	em++ $(R25_FLAGS) $< --no-entry -sSTANDALONE_WASM=1 -sFILESYSTEM=0 \
+	  -sEXPORTED_FUNCTIONS=_start_print,_print_block,_print_trace,_print_rows,_print_bytes -o $@
+r25-trace: build/r25/print build/r25/print.wasm
+	node r25/check.cjs
+r25: r25-trace
+	$(PY_BROWSER) r25/page.py
+r25-pack: r25
+	python3 r25/package.py
+r25-sanitize: build/r25/score.hpp
+	$(CXX) $(R25_FLAGS) -O1 -g -no-pie -fsanitize=address,undefined -fno-omit-frame-pointer r25/render.cpp -o build/r25/sanitize
+	build/r25/sanitize 0 48 > /dev/null
+	build/r25/sanitize 1 127 > /dev/null

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Glass to Wire · DSP Lab · miniMIDI</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="native.css" />
+  <script id="observations" type="application/json">R17_DATA</script>
+  <script type="module" src="native.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a href="/minimidi" aria-label="miniMIDI Labs">
+        <svg viewBox="0 0 42 32" width="38" fill="none" stroke="currentColor"
+          stroke-width="3.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 14v4m7-11v18m7-22v26m7-16v22m7-15v8" />
+        </svg>miniMIDI
+      </a>
+      <span>DSP Lab</span>
+    </div>
+    <div class="spacer"></div>
+    <a class="action" href="demos.html">Demos</a>
+    <a class="action" href="live-edits.html">Live edits</a>
+  </header>
+  <main inert>
+    <div class="opening">
+      <div>
+        <small>R17 · Native instruments</small>
+        <h1>Glass <em>to</em> <span>Wire</span></h1>
+        <p>Hold a chord. Change the code inside every voice while it rings.</p>
+      </div>
+      <button id="listen" class="primary">▶ Listen</button>
+    </div>
+    <div class="deck">
+      <section class="keys">
+        <div class="row"><small id="live">Glass · Slot A</small><output id="count">Studio · WASM</output></div>
+        <canvas aria-label="Output waveform from the Studio mixer"></canvas>
+        <div id="chords" role="group" aria-label="Held chord">
+          <button aria-pressed="true"><kbd>A</kbd>Cmaj7</button>
+          <button aria-pressed="false"><kbd>S</kbd>Dm7</button>
+          <button aria-pressed="false"><kbd>D</kbd>Fmaj7</button>
+          <button aria-pressed="false"><kbd>F</kbd>Am7</button>
+        </div>
+        <div class="knobs">
+          <label>Colour <span>CC74</span><output id="colourValue">52</output>
+            <input id="colour" type="range" min="0" max="127" value="52" />
+          </label>
+          <label>Wire bite <span>CC71</span><output id="biteValue">96</output>
+            <input id="bite" type="range" min="0" max="127" value="96" />
+          </label>
+        </div>
+      </section>
+      <section class="load">
+        <div class="row"><small>Simulated SD</small><span>4 sectors · 2 KiB</span></div>
+        <div class="pick">
+          <select id="file" aria-label="Module on the card">
+            <option value="wire">Wire · relocated</option>
+            <option value="mist">Wire · position independent</option>
+            <option value="m0">Test · Cortex-M0+</option>
+            <option value="hard">Test · hard-float ABI</option>
+          </select>
+          <button id="stage">Load B</button>
+        </div>
+        <div id="slots">
+          <div class="bay" id="slotA"><b>A</b><div><strong>Glass</strong><span>0x2007D000</span></div><i>Active</i></div>
+          <div class="bay" id="slotB"><b>B</b><div><strong>Empty</strong><span>0x2007D800</span></div><i>Free</i></div>
+        </div>
+        <button id="swap" disabled>Swap to Wire →</button>
+        <p id="feedback" role="status">Starting the Studio engine…</p>
+      </section>
+    </div>
+    <p class="note">Play with A S D F. The browser runs both C++ voices in Studio WASM. The Pico ran their Arm binaries.</p>
+    <div class="readings">
+      <section>
+        <div class="row"><small>Pico · measured</small><span>M33 · 150 MHz</span></div>
+        <h2>How many voices fit?</h2>
+        <div id="poly" role="group" aria-label="Measured voices"></div>
+        <div class="readout"><b id="peak"></b> peak job <span>667 µs per block</span></div>
+        <div id="meter"><div></div></div>
+        <p id="timing"></p>
+      </section>
+      <section>
+        <div class="row"><small>Card · replay</small><span>10,240 reads</span></div>
+        <h2>How early should we load?</h2>
+        <label id="leadLabel"><output id="blocks"></output><output id="ms"></output>
+          <input id="lead" type="range" min="1" max="12" value="2" aria-label="Blocks of warning" />
+        </label>
+        <div class="readout"><b id="misses"></b> skipped cues</div>
+        <p>Try 11 blocks. A late read leaves Glass playing until you ask again.</p>
+      </section>
+    </div>
+    <p class="note"><a class="action" href="pool.html">R35 · Try a 64-page instrument pool →</a></p>
+    <details>
+      <summary>Inside the swap · addresses, timing and recovery</summary>
+      <p>Glass carries 248 bytes of code and literals plus a 1,024-byte FM table. Wire calls a host helper once per voice block. Set bite to zero to match Glass sample for sample.</p>
+      <p>Moving Wire into B changes one word at +0x114 from 0x2007D11C to 0x2007D91C. The position-independent build uses a relative reference at +0x110. Both preserve the six operator words and envelope per voice.</p>
+      <p>The isolated RP2350 rendered a 30-voice phrase with four changes and no missed deliveries. At 48 kHz, the test used 32-frame jobs. Studio renders two per 64-frame block. Its full hardware load remains unmeasured.</p>
+      <p>The card model combines recorded R13 reads on RP2040 with up to 122 µs of staging on RP2350. Real SD contention can add delay.</p>
+      <p>Native code has firmware privileges. A deliberately stuck module returned the Pico to ROM in 10.63 seconds. This demo accepts only the built-in test files.</p>
+    </details>
+  </main>
+</body>
+</html>

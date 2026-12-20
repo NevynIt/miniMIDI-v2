@@ -1,0 +1,5 @@
+policy,frames,cues,events,zeroAtSwitch,zeroAtUndo,pcmHash,editedA,editedX,restoredA,restoredX
+reference,1596800,21,463,0,0,647d05c3,98e6f616,624d6960,98e6f616,624d6960
+new,1596800,21,463,0,0,e4e2d431,fb5cc442,1c0ce14d,98e6f616,624d6960
+copy,1596800,21,463,0,0,3a0c962b,fb5cc442,1c0ce14d,98e6f616,624d6960
+fade,1596800,21,463,0,0,41281e40,fb5cc442,1c0ce14d,98e6f616,624d6960

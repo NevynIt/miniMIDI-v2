@@ -163,66 +163,16 @@
 }
 </style>
 <div class="td">
-<header><div><h2>Studio · Lua</h2>Tide · Live score and scene automation</div><div class="heap" data-t="heap" title="Last 48 Lua heap readings · 36 KiB scale"></div><b data-t="meter">Connect Pico</b></header>
+<header><div><h2>Studio · Lua</h2>Six setups · One sequencer clock</div><div class="heap" data-t="heap" title="Last 48 Lua heap readings · 36 KiB scale"></div><b data-t="meter">Connect Pico</b></header>
 <div class="clock"><div class="line"><strong data-t="position">Transport offline</strong>
 <button data-op="start">Start</button><button data-op="halt">Halt</button>
 <button data-op="scene 0">A</button><button data-op="scene 1">B</button><button data-op="scene 2">C</button>
 </div><div class="steps" data-t="steps" aria-label="Sixteenth position"></div><small data-t="route">Waiting for transport and routing</small></div>
-<section><h2>Live score</h2>
-<p>Recall Tide for its two synths and routing. Edit the roots or scenes, then run your version on the current project. Tide joins on the next bar if playback is underway and follows live tempo changes.</p>
-<textarea data-t="code" aria-label="Lua score" spellcheck="false">local S,m,d=mm.studio,mm.midi.send,mm.dsp
-local roots={50,46,53,48,50,46,45,50}
-local tune={0,7,12,3,7,14,12,7}
-local scenes={0,1,1,2,2,1,0,0}
-local start,_,on=S.clock()
-if not on then
-  assert(S.send("start"))
-  start=S.clock()
-end
-local previous=start
-start=(start+15)//16*16
-local last,n,r,t=-1
-local function release()
-  if n then m(1,128,n,0) n=nil end
-end
-local function bassOff()
-  if r then m(2,128,r-12,0) m(2,128,r+t,0) r=nil end
-end
-while true do
-  local pos,bpm,playing=S.clock()
-  local k=pos-start
-  if not playing or pos<previous or k>=128 then break end
-  previous=pos
-  if k>=0 and k~=last then
-    release()
-    local i=k//16+1
-    if k//16~=last//16 then
-      bassOff()
-      r=roots[i]
-      t=r==50 and 3 or 4
-      local p=(i-1)//2
-      d.patch(1,p)
-      d.patch(2,3-p)
-      S.send("scene",scenes[i])
-      print("Tide",i,bpm)
-      m(2,144,r-12,80)
-      m(2,144,r+t,59)
-    end
-    if k%2==0 then
-      local j=k//2%8+1
-      n=r+12+(j==4 and t or tune[j])
-      d.cc(1,74,20+12*j)
-      m(1,144,n,j%4==1 and 98 or 72)
-    end
-    last=k
-  end
-  mm.sleep(15)
-end
-release()
-bassOff()
-print("Tide ended")</textarea>
-<div class="line"><button data-t="preset">Recall Tide</button><button class="play" data-t="run">▶ Run detached</button><button data-t="unscript">Stop script</button><button data-t="stop">Stop all</button><button data-t="reset">Restore Tide</button></div>
-<small data-t="count"></small><small>Run detached installs this source in the project. Exit Lua first on a low-memory board. Restore Tide resets only the editor. Stop all silences every player.</small></section>
+<section><h2>Set up a performance</h2>
+<p>Choose a cover in Perform to see its Lua. Try <code>p.tempo(120)</code> before <code>p.start()</code>, or edit Tide’s eight roots. Run setup replaces the set. Lua exits and the sequencer plays.</p>
+<textarea data-t="code" aria-label="Lua setup or script" spellcheck="false">TIDE_SETUP</textarea>
+<div class="line"><button data-t="preset">Recall Tide</button><button class="play" data-t="run">▶ Run setup</button><button data-t="unscript">Stop script</button><button data-t="stop">Stop all</button><button data-t="reset">Restore Tide</button></div>
+<small data-t="count"></small><small>Take over pauses future cues. Follow cues resumes from the next event. Restore Tide resets only the editor. You can still run a custom script without mm.project.</small></section>
 <section><h2 data-t="consoleTitle">Pico console</h2>
 <div class="line"><select data-t="pick" aria-label="Snippet"></select><button data-t="try">Run snippet</button></div>
 <pre data-t="out" role="log" tabindex="0">Play Tide or send a command here.
@@ -335,7 +285,7 @@ print("Tide ended")</textarea>
       : "Waiting for transport and routing";
     const bytes = s?.duet?.[4];
     el("meter").textContent =
-      bytes == null ? "Connect Pico" : bytes ? bytes + " B Lua heap" : "0 B · Lua dormant";
+      bytes == null ? "Connect Pico" : bytes ? bytes + " B Lua heap" : (s?.automation?.[6] ? "0 B live · last setup peaked at " + s.automation[6] + " B" : "0 B · Lua dormant");
     el("voices").textContent = s?.duet
       ? [0, 1]
           .map((p) => {
@@ -359,14 +309,15 @@ print("Tide ended")</textarea>
       b.disabled = !s && !["reset", "clear"].includes(b.dataset.t);
     el("run").disabled = !s || !ok || busy;
     el("preset").disabled = !s || busy;
-    el("run").textContent = busy ? "Sending…" : "▶ Run detached";
+    el("run").textContent = busy ? "Sending…" : line.includes("mm.project") ? "▶ Run setup" : "▶ Run detached";
+    el("unscript").textContent = s?.script ? "Stop script" : s?.automation?.[0] ? "Take over" : "Follow cues";
   }
   async function send(line, label) {
     if (!valid(line)) return log("Use 1–767 printable ASCII characters.");
     try {
       log("› " + (label || line));
       if (
-        /^(quiet|start|halt|show|lead|unscript|strip|master|bus|score|ferry|param|fx|key|cc|program|song|tempo|wire|harmony|minor|audio|scene|mute|mix|take|undo|capture|arp|normal)( |$)/.test(
+        /^(quiet|start|halt|show|lead|follow|unscript|strip|master|bus|score|ferry|param|fx|key|cc|program|song|tempo|wire|harmony|minor|audio|scene|mute|mix|take|undo|capture|arp|normal)( |$)/.test(
           line,
         )
       ) {
@@ -391,12 +342,13 @@ print("Tide ended")</textarea>
       refresh(state);
     }
   }
-  el("run").onclick = () => perform(() => E.script(score()), "Detached script sent");
+  el("run").onclick = () => perform(() => E.script(score()), score().includes("mm.project") ? "Setup finished" : "Script sent");
   el("preset").onclick = () => perform(() => E.send("show 4"), "Tide recalled");
   el("unscript").onclick = async () => {
     try {
-      await E.send("unscript");
-      log("Script stopped");
+      const action = state?.script ? "unscript" : state?.automation?.[0] ? "lead" : "follow";
+      await E.send(action);
+      log(action === "lead" ? "Manual control" : action === "follow" ? "Following cues" : "Script stopped");
     } catch (e) {
       log(e.message);
     }

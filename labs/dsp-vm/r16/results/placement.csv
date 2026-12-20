@@ -1,0 +1,19 @@
+area,symbol,address,bytes
+SRAM,dsp::VM::execute(bool),0x20000e80,6020
+XIP,dsp::VM::executeFlash(bool),0x10100080,6020
+SRAM,dsp::scriptRam,0x20016f4c,100
+SRAM,dsp::pairRam,0x20016fb0,12
+XIP,dsp::scriptFlash,0x10100000,100
+XIP,dsp::pairFlash,0x10100070,12
+SRAM,dsp::VM::resolveChain(),0x20002fa8,450
+SRAM,"r16::render(unsigned long*, unsigned int&, bool, long*)",0x20009990,536
+SRAM,"r16::(anonymous namespace)::direct(unsigned long*, unsigned int&, bool, long*)",0x20007178,128
+SRAM,"r16::fused(unsigned long*, unsigned int&, bool, long*)",0x2000a3cc,232
+SRAM,"short dsp::(anonymous namespace)::voice<2>(short, unsigned long*)",0x2000a264,128
+SRAM,dsp::(anonymous namespace)::wave(unsigned long)::table,0x2001740c,1024
+SRAM,(anonymous namespace)::node,0x20019a28,11636
+SRAM,(anonymous namespace)::lane,0x2001e000,24576
+SRAM,(anonymous namespace)::staging,0x20055244,1024
+SRAM,(anonymous namespace)::records,0x2004eb24,26400
+SRAM,(anonymous namespace)::capture,0x20024824,172800
+SRAM,(anonymous namespace)::recovery(),0x20002604,64

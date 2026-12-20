@@ -1,0 +1,10 @@
+R07 ordered events 1940 real rack B messages 194 two passes e3abb1e5
+First Light  1669696 frames 130 cues be456c0f 125 rows 4132 B saved  Lua [8404, 6200] B  edit 1 0 8
+Glass Tide   1596800 frames  21 cues 4d093f11  40 rows 2351 B saved  Lua [8409, 6205] B  edit 1 0 112
+Night Train  3315392 frames  18 cues 2e8ee98d 125 rows 4137 B saved  Lua [8409, 6205] B  edit 1 1 8
+Night Ferry  1560000 frames  18 cues 21f599cf 163 rows 4933 B saved  Lua [8407, 6203] B  edit 1 0 112
+Tide         1904768 frames 181 cues ad229a13 141 rows 4508 B saved  Lua [8411, 6207] B  edit 5 0 112
+Afterglow    1715008 frames 375 cues e3675944  85 rows 7998 B saved  Lua [8448, 6236] B  edit 8 0 112
+8 rejected setups kept playback intact. Custom Tide at 133 BPM starts on 66.
+Sweep takeover, four paired route/FX boundaries, editor detach and virtual boot passed.
+Original MMS1 Afterglow and its old two-flag variant each ran one legacy job.

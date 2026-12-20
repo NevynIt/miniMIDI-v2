@@ -4,6 +4,10 @@
 
 Open the APC Key 25, Sequencer, Patchbay, Mixer and individual DSP players as separate tabs. Use the same browser profile and origin for all of them. The workbench runs entirely in the browser. All scripts, fonts, instruments and audio processing are local.
 
+[Open MIDI room on Labs](https://ai.dweomyr.it/minimidi/virtual-rig/r11/) to play with up to three other signed-in people. Keep the session open, use **Copy surface link** to invite them and choose **Listen** on each device that should play. Each new visit through the plain link creates a separate room. This demo has its own sequencer, triangle synth and APCs. [Hosting and offline instructions](r11/README.md)
+
+For a silent, disconnected three-board model, use [R21 · Stack rehearsal](r21/README.md). Its standalone HTML includes the WASM engines, retained comparisons and fault controls.
+
 ## Play a first set
 
 1. Open **Mixer** and choose **Start audio**. Keep the Mixer tab open. Start at a comfortable listening level.
@@ -50,7 +54,7 @@ The browser session lasts until the last rig tab closes. The Sequencer file cont
 
 ## Run or rebuild
 
-In the Labs checkout use GNU Make, CMake, Ninja, a C++20 compiler, Python 3 and Emscripten. The Labs image provides these. For another installation, put `em++` on PATH or set `EMS` to the Emscripten directory.
+In the Labs checkout use GNU Make, CMake, Ninja, a C++20 compiler, Python 3, Emscripten and Node 22 with Playwright or ws. The Labs image provides these. For another installation, put `em++` on PATH or set `EMS` to the Emscripten directory.
 
 ```sh
 cd labs/virtual-rig
@@ -58,6 +62,6 @@ make -j2 assets
 make serve
 ```
 
-Use one server on port 8106. If it is running already, `make assets` refreshes the build. Open the [local workbench](http://127.0.0.1:8106/) or use the authenticated Labs path `/minimidi/virtual-rig/`. Use localhost or HTTPS with a browser supporting module SharedWorker, AudioWorklet and WebAssembly. File URLs cannot share the worker. The top-left miniMIDI link returns to the hosted Labs index at `/minimidi`.
+Use one server on port 8106. The Node process serves the workbench, original demo and WebSocket room together. It loads a snapshot at startup. Rebuild and restart it to serve updated files when no one is playing. Open the [local workbench](http://127.0.0.1:8106/) or use the authenticated Labs path `/minimidi/virtual-rig/`. Use localhost or HTTPS with a browser supporting module SharedWorker, AudioWorklet and WebAssembly. File URLs cannot share the worker. The top-left miniMIDI link returns to the hosted Labs index at `/minimidi`.
 
 `make bundle` creates `build/virtual-rig.zip` with prebuilt assets, licenses and localhost instructions. The archive runs without a compiler or internet connection. With the server running, use `make check` for the integrated workbench and `make legacy` for the original R10 experiment at [three/](http://127.0.0.1:8106/three/).

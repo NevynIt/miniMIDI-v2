@@ -22,6 +22,7 @@ class RoundTests(unittest.TestCase):
         for name in ("PLAN.md", "rounds.py", "explore.html.in", ".gitignore"):
             shutil.copy(Path(__file__).with_name(name), folder)
         self.log = folder / ".runs.jsonl"
+        self.ids = re.findall(r"^## (R\d+) \|", (folder / "PLAN.md").read_text(), re.M)
 
         def git(*args):
             subprocess.run(["git", "-c", "user.email=test@example.org", "-c", "user.name=Test",
@@ -74,14 +75,15 @@ class RoundTests(unittest.TestCase):
                 self.call("start", "R14", "sampler", ok=False)
         self.assertIn("R14  L", result)
         self.assertIn("R14 ready", self.call("status"))
+        self.assertIn("R32 wait", self.call("status"))
+        self.call("start", "R32", "usb-descriptors", ok=False)
         self.assertIn("Idle", self.call("status"))
         self.assertIn("R14  L", self.call("choices", cwd=self.other))
 
     def test_map_and_dependencies(self):
         expected = Path(__file__).with_name("MAP.md").read_text()
         self.assertEqual(self.call("map"), expected)
-        self.assertEqual(sum(row.startswith("| R") and row[3].isdigit()
-                             for row in expected.splitlines()), 31)
+        self.assertEqual(re.findall(r"^\| (R\d+) ", expected, re.M), self.ids)
         plan = self.log.with_name("PLAN.md")
         original = plan.read_text()
         for bad in ("Helpful R99 for unknown sources.", "Requires R04"):
@@ -91,7 +93,18 @@ class RoundTests(unittest.TestCase):
     def test_offline_preview(self):
         html = self.call("explore", cwd=self.other)
         tasks = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html)[1])
-        self.assertEqual(len(tasks), 31)
+        self.assertEqual(list(tasks), self.ids)
+        self.assertEqual(self.ids[-1], "R32")
+        self.assertEqual(tasks["R32"]["owner"], "usb-descriptors")
+        pending = list(tasks["R32"]["needs"])
+        required = set()
+        while pending:
+            key = pending.pop()
+            if key not in required:
+                required.add(key)
+                pending.extend(tasks[key]["needs"])
+        self.assertEqual(required, set(self.ids) - {"R32"})
+        self.assertTrue({f"R{i:02d}" for i in range(1, 32)} <= required)
         self.assertEqual(tasks["R30"]["needs"], ["R01"])
         self.assertEqual(tasks["R31"]["needs"], ["R09"])
         self.assertEqual(tasks["R31"]["owner"], "apc-emulator")

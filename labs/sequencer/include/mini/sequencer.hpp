@@ -59,11 +59,20 @@ struct CueOutput {
   CueKind kind;
   int target, value;
 };
+// First frame reaching a completed bar of played time. A seek consumes no time.
+struct PlayedBar {
+  Frame frame;
+  Tick position; // score position, which may have jumped
+  uint64_t index; // number of complete bars played
+  int milliBpm;
+};
 struct Sink {
   void *context = nullptr;
   void (*send)(void *, const Output &) = nullptr;
   void (*notify)(void *, Notice) = nullptr;
   void (*cue)(void *, const CueOutput &) = nullptr;
+  // Optional clock observation, before any deliveries on the marked frame.
+  void (*boundary)(void *, const PlayedBar &) = nullptr;
 };
 // gate == 0 preserves one literal message. A positive gate creates a paired note.
 struct Event {

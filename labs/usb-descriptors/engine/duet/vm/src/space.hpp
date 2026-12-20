@@ -14,11 +14,11 @@ struct Space {
             mode = m;
         }
     }
-    int tick(int x) {
+    int tick(int x, int feedback = 80) {
         auto& i = cursor[0];
         if (mode == 1) {
             int y = ring[i];
-            ring[i] = saturate(x + y * 5 / 8);
+            ring[i] = saturate(x + y * feedback / 128);
             if (++i == 1920)
                 i = 0;
             return y;
@@ -40,7 +40,7 @@ struct Space {
             *tap = saturate(x / 2 + (*tap - total / 2) * 7 / 8);
         return y / 2;
     }
-    Sample process(Sample x) {
+    Sample process(Sample x, int feedback = 80) {
         if (!mode)
             return 0;
         if (mode == 3)
@@ -49,7 +49,7 @@ struct Space {
         if (++phase == 4) {
             phase = 0;
             last = next;
-            next = tick(sum / 4);
+            next = tick(sum / 4, feedback);
             sum = 0;
         }
         return Sample(last + ((next - last) * int(phase) >> 2));

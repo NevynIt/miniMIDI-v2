@@ -1,0 +1,181 @@
+{
+  "revision": "afterimage-1",
+  "hz": 48000,
+  "frames": 883200,
+  "stereoPairs": 7,
+  "repeatBlocks": 5,
+  "otherWidths": [
+    48,
+    127,
+    4096,
+    1
+  ],
+  "outputs": {
+    "A-Glass": {
+      "events": 60,
+      "maxFrameError": 0,
+      "nativeVsWasm": {
+        "firstFrame": -1,
+        "changedSamples": 0,
+        "peakLSB": 0,
+        "rmsLSB": 0
+      },
+      "wav": [
+        {
+          "name": "mix",
+          "first": 1,
+          "last": 883198,
+          "peak": 23550,
+          "sha256": "5d6349867080d5e7985fe7f6018ed56c2b1ba557a471532d29d14ebc4cb100c3"
+        },
+        {
+          "name": "keys-a",
+          "first": 1,
+          "last": 191999,
+          "peak": 14484,
+          "sha256": "fbaed6e959725d4adf472222cba76f8b198cab700f54778a82520a2f8c646471"
+        },
+        {
+          "name": "keys-b",
+          "first": 192000,
+          "last": 883198,
+          "peak": 22918,
+          "sha256": "1b7b426d5c1dabd618776682f9be0b294536857615fff32f2d3713c6c445d42b"
+        },
+        {
+          "name": "room",
+          "first": 1,
+          "last": 248186,
+          "peak": 6042,
+          "sha256": "e8a597553891df30b5d95342d9eb6eab07e00b7c7dce8a79ebf857765f5c9f3f"
+        },
+        {
+          "name": "echo",
+          "first": 213600,
+          "last": 883193,
+          "peak": 10638,
+          "sha256": "43625f42ce56b080a6942aa8699214a4565bd0ebf8a3584b688325a29b5b72dd"
+        },
+        {
+          "name": "bass",
+          "first": 168000,
+          "last": 272744,
+          "peak": 8553,
+          "sha256": "dfccfe6c80b1a27694deeb47494329e0fb0495036ca788e63129055788f215f5"
+        },
+        {
+          "name": "bell",
+          "first": 1,
+          "last": 114204,
+          "peak": 5051,
+          "sha256": "031f273f71ffada449b67b29680e9b30b729dcdf971ad9d6e7f0a162caea9503"
+        }
+      ]
+    },
+    "B-Felt": {
+      "events": 60,
+      "maxFrameError": 0,
+      "nativeVsWasm": {
+        "firstFrame": -1,
+        "changedSamples": 0,
+        "peakLSB": 0,
+        "rmsLSB": 0
+      },
+      "wav": [
+        {
+          "name": "mix",
+          "first": 1,
+          "last": 883198,
+          "peak": 23589,
+          "sha256": "f10f51c8ec9c322d017a644219b43a65329590f176c2edc6a9185b4bfb5bacfb"
+        },
+        {
+          "name": "keys-a",
+          "first": 1,
+          "last": 191999,
+          "peak": 14484,
+          "sha256": "fbaed6e959725d4adf472222cba76f8b198cab700f54778a82520a2f8c646471"
+        },
+        {
+          "name": "keys-b",
+          "first": 192000,
+          "last": 883198,
+          "peak": 20854,
+          "sha256": "615ed62135830405f88d690f571ac3310f039b608bf18c531dbc1b58a1c4093e"
+        },
+        {
+          "name": "room",
+          "first": 1,
+          "last": 248186,
+          "peak": 6042,
+          "sha256": "e8a597553891df30b5d95342d9eb6eab07e00b7c7dce8a79ebf857765f5c9f3f"
+        },
+        {
+          "name": "echo",
+          "first": 213600,
+          "last": 883134,
+          "peak": 9898,
+          "sha256": "3c528a9455ad7b338f0a7d67a8e8331cc656d9d1a29e50f6f1185242f8bf96e5"
+        },
+        {
+          "name": "bass",
+          "first": 168000,
+          "last": 272744,
+          "peak": 8553,
+          "sha256": "dfccfe6c80b1a27694deeb47494329e0fb0495036ca788e63129055788f215f5"
+        },
+        {
+          "name": "bell",
+          "first": 1,
+          "last": 114204,
+          "peak": 5051,
+          "sha256": "031f273f71ffada449b67b29680e9b30b729dcdf971ad9d6e7f0a162caea9503"
+        }
+      ]
+    }
+  },
+  "glassVsFelt": {
+    "mix": {
+      "firstFrame": 192000,
+      "changedSamples": 1381399,
+      "peakLSB": 12999,
+      "rmsLSB": 994.077563
+    },
+    "keys-a": {
+      "firstFrame": -1,
+      "changedSamples": 0,
+      "peakLSB": 0,
+      "rmsLSB": 0
+    },
+    "keys-b": {
+      "firstFrame": 192000,
+      "changedSamples": 1378513,
+      "peakLSB": 13082,
+      "rmsLSB": 911.580244
+    },
+    "room": {
+      "firstFrame": -1,
+      "changedSamples": 0,
+      "peakLSB": 0,
+      "rmsLSB": 0
+    },
+    "echo": {
+      "firstFrame": 213602,
+      "changedSamples": 1335691,
+      "peakLSB": 5843,
+      "rmsLSB": 411.568601
+    },
+    "bass": {
+      "firstFrame": -1,
+      "changedSamples": 0,
+      "peakLSB": 0,
+      "rmsLSB": 0
+    },
+    "bell": {
+      "firstFrame": -1,
+      "changedSamples": 0,
+      "peakLSB": 0,
+      "rmsLSB": 0
+    }
+  }
+}

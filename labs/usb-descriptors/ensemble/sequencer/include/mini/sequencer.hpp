@@ -50,10 +50,20 @@ struct Notice {
   Frame frame;
   Result result;
 };
+class CueTrack;
+enum class CueKind : uint8_t { Tempo, Instrument, Effect, Routes, Parameter };
+struct CueOutput {
+  Frame frame; // same 48 kHz clock as Output
+  Tick at;     // authored tick, including completed cue-track laps
+  Id id;
+  CueKind kind;
+  int target, value;
+};
 struct Sink {
   void *context = nullptr;
   void (*send)(void *, const Output &) = nullptr;
   void (*notify)(void *, Notice) = nullptr;
+  void (*cue)(void *, const CueOutput &) = nullptr;
 };
 // gate == 0 preserves one literal message. A positive gate creates a paired note.
 struct Event {
@@ -160,6 +170,7 @@ struct Stats {
   uint32_t emitted = 0, rejected = 0, overflow = 0, late = 0, cancelled = 0, historyWraps = 0,
            peakQueue = 0, peakVoices = 0, peakRows = 0, peakBurst = 0;
   Frame maxLate = 0;
+  uint32_t cues = 0;
 };
 struct Scheduled {
   Tick remaining;
@@ -189,6 +200,10 @@ public:
   Sequencer &operator=(const Sequencer &) = delete;
   void reset(uint32_t seed = 1);
   void attach(Sink sink) { out_ = sink; }
+  // Optional score-wide control track. The caller owns its storage and edits
+  // it between service calls. reset() detaches it. See mini/cues.hpp.
+  void bind(const CueTrack *track) { d.cues = track; }
+  const CueTrack *cues() const { return d.cues; }
   Transport transport() const;
   Playhead head(int track) const;
   const Stats &stats() const { return d.stats; }
@@ -197,6 +212,8 @@ public:
   void pause();
   void advanceStep();
   void stop();
+  // Jump the score. The next playing window includes the landing tick. No chase.
+  // Absolute frame requests, sounding notes and committed releases/echoes survive.
   Result seek(Tick position);
   void markOne();
   void panic();
@@ -258,6 +275,7 @@ private:
   void push(detail::Tail);
   void applyDue();
   void cycle();
+  void service(Frame end, detail::Time stopAt);
   Frame nextWake(Frame limit);
   void advanceClocks(Frame frames);
   void pulse();

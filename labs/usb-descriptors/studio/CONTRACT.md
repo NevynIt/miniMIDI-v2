@@ -3,9 +3,11 @@
 Run the following from `labs/usb-descriptors` with the [lab toolchain](../../environment/README.md). The source, drive and listening page are independent of any sibling worktree.
 
 ```sh
+bash r08/check.sh                   # compare the native and WebAssembly engines
 make studio-page                    # standalone HTML with embedded WASM and companion files
 make studio                         # standalone page and both UF2s, including the complete drive
 make test test-host test-ensemble test-studio
+python3 r08/footprint.py
 python3 tests/read_ensemble.py --studio
 python3 tests/studio_sim.py build/studio-site/START.HTM
 python3 tests/studio_sim.py artifacts/miniMIDI-Studio.html
@@ -30,13 +32,21 @@ The four labs supplied Studio adapters and offline views under their respective 
 
 | Owner | Files here | Boundary |
 | --- | --- | --- |
-| DSP-VM | `parts/synth.html`, `glass.hpp`, `glass.rack`, `fx.hpp` | Instruments, MIDI processor, wet effect, six-voice score and assembly editor |
-| Sequencer | `parts/sequencer.html`, `train.hpp`, `project.hpp` | Timing, record, editing, Night Train, SQP1 import and export |
-| Patchbay | `parts/patchbay.html`, `ferry.hpp`, `mixer.hpp` | MIDI and audio connections, matrix, returns, Night Ferry |
+| DSP-VM | `parts/synth.html`, `glass.rack`, `fx.hpp` | Instruments, MIDI processor, wet effect, six-voice score and assembly editor |
+| Sequencer | `parts/sequencer.html`, `arrangement.hpp`, `project.hpp` | Timing, record, editing, Night Train, SQP1 import and export |
+| Patchbay | `parts/patchbay.html`, `arrangement.hpp`, `mixer.hpp` | MIDI and audio connections, matrix, returns, Night Ferry |
 | Lua | `parts/lua.html`, `bindings.hpp`, `show.lua` | Live terminal, script tools, musical commands and Tide |
 | USB | Remaining Studio sources, firmware, host tools and tests | Shared transport, runtime integration, Perform, storage, Afterglow, distribution and measurements |
 
-Local edits to the adapters add Afterglow to the Patchbay display, stagger meter scans over the nine peak values, and let Sequencer and Lua start the editable score even during a standalone Glass or Ferry performance. Keep those changes on refresh. The compiler is the compressed WASM assembler from Ensemble. `pack.py` embeds it in START.HTM along with all panels, the Afterglow editor drafts and the shared serial queue. Shortcut files open the matching tab. The drive includes sources and NOTICE.TXT.
+The [R08 handoff](../r08/README.md) pins the R04–R07 sources and describes the six arrangements. Keep Studio's compact sequencer limits, 128-step editor and flash-resident cue tracks on refresh. `pack.py` embeds the WASM assembler, simulator, panels, all six setups, Afterglow drafts and shared serial queue. Shortcut files open the matching tab. The drive includes sources and NOTICE.TXT.
+
+## Setup and playback
+
+The [setup interpreter](setup.hpp) loads text in a fresh library-free Lua 5.4.8 state with only `mm.project`, a 20,000-instruction hook and a 32 KiB maximum allocator within the existing Lua budget. The score name and declared programs and bindings must match a prepared combination. `p.wire("keys2", "chord")` or `"direct"` selects the cable. `p.tempo(20..300)` overrides tempo and Tide accepts eight MIDI roots from 12 to 100. `p.start()` arms the plan. The state closes before any replacement or playback. Failed preflight leaves the current performance intact.
+
+A cover or a slot 5 upload containing `mm.project` uses that interpreter. Other slot 5 text uses the existing detached script path. Both are limited to 1,536 ASCII bytes. The interactive console exposes a live `mm.project.wire` edit without rebuilding the set. Wiring changes produce no synthetic note events. Change between notes or use Stop all to recover a missing release.
+
+The sequencer binds one immutable cue track by preset. Notes, tracks, mixes, routes and tempo stay editable. Automation is baked into the firmware. `lead` cancels pending automatic scene requests, `follow` resumes without replaying skipped changes. Status `automation` contains [following, count, last lane, value, frame, completed setups, last setup peak bytes]. The sweep value uses signed 32-bit representation and the frame is the low 32 bits at 48 kHz. `echoFeedback` is Echo X feedback in units of 1/128. `script` marks a running detached job.
 
 ## Runtime
 
@@ -53,16 +63,18 @@ Use one command per line. The application adds `@` to commands for a reply prefi
 | Command | Meaning |
 | --- | --- |
 | `show 0..5` | Reset and play First Light, Glass Tide, Night Train, Night Ferry, Tide or Afterglow |
-| `lead`, `start`, `sequence`, `halt`, `quiet` | Manual control, resume set, start grid, stop transport, stop all |
+| `lead`, `follow`, `start`, `sequence`, `halt`, `quiet` | Manual control, follow cues, start set, start grid, stop transport, stop all |
 | `wire row mask` | Keys A/B rows 0–1, tracks 1–8 rows 2–9, processor return row 10. Destination bits A 1, B 2, kit 4, USB A 8, USB B 16, Record 32, processor 64, Arp 128 |
 | `audio row mask` | USB L/R, A, B, kit, X and Y in rows 0–6. Bits L 1, R 2, X 4, Y 8. X may feed Y. No self sends or backward sends |
 | `strip row level pan mute`, `master level` | Level 100 is unity, pan 64 is center, mute 0 or 1 |
 | `bus index mode amount` | X 0 or Y 1. Modes off 0, echo 1, reverb 2, drive 3, uploaded X 4, low pass 5 |
-| `status` | Live `show`, `seq`, `routes`, `audio`, `strips`, `buses`, `images`, `rack`, `peaks`, `script`, `boot`, timing and error counters |
+| `status` | Live `show`, `seq`, `routes`, `audio`, `strips`, `buses`, `images`, `rack`, `peaks`, `automation`, `script`, `boot`, timing and error counters |
 
 For an example, send `wire 0 96`, then `wire 10 2`, then `take 6`. Keys A records raw notes into track 6 and sends them into the MIDI program. Synth B plays its output. End the take with `take 0`.
 
 ### Storage
+
+MMS1 retains the existing flags for play, automatic tour and detached script. Recall loads the edited SQP1 directly and rebinds the cover's cues. It skips rerunning setup, which would replace the edits. Old detached scripts take priority over a simultaneous tour flag. Earlier Glass Tide and Night Ferry versions kept their autonomous notes in separate players outside SQP1. Their old files cannot reproduce those parts exactly. Launch the new cover to start with its editable rows.
 
 The desktop .mms is JSON with editor state and a hex-encoded MMS1 board record. The record contains a CRC32, versioned header, controls, four installed images, script and SQP1 score, capped at 18 KiB. To read, use `snapshot`, then `fetch offset` in 384-byte increments, then `cancel`. To load, use `project size`, contiguous `part offset hex` chunks and `recall`. To abort, send `cancel`. The CRC detects corruption. Treat uploaded programs and scripts as trusted code.
 
@@ -92,4 +104,4 @@ python3 tests/studio_tour.py
 
 The browser harness writes `build/session.mms` and checks every uploaded checksum, including a refused bad image. The audio test takes Octave from that project. A 440 Hz pulse at the left USB input produced a wet-only return with 54.6 times as much amplitude at 880 Hz as at 440 Hz. Echo arrived about 160 ms after the direct control. Reverb, chained return, channel isolation, boot replay and clear passed. An idle USB regression used to leave commands in TinyUSB’s receive queue when the alarm consumed the USB event. The main loop now drains queued CDC and MIDI independently. A burst of 600 requests passed. The slowest of ten halt replies immediately after loading a set was 4.97 ms.
 
-To change the bundled Afterglow composition, edit [afterglow.lua](afterglow.lua) or [the recipe](../host/afterglow.py), run `python3 host/afterglow.py` against the idle board using the current packed page and rebuild both UF2s. The checked-in [AFTER.MMS](AFTER.MMS) makes normal builds independent of the bench.
+To update the bundled Afterglow setup, edit [afterglow.lua](afterglow.lua), run `python3 studio/setup/prepare.py` in the lab directory and rebuild. This reuses the four pinned program images and the checked R07 score. The earlier physical `host/afterglow.py` recipe targets the retired polling script.

@@ -1,0 +1,10 @@
+part,bytes,pages,dependencies,moving,fixed,imports
+lookup,1024,1,,0,0,
+gain,72,1,,0,0,
+two,176,1,gain+lookup,3,0,
+one,468,1,gain+lookup,3,0,
+five,504,1,gain+lookup,3,0,
+parallel,664,1,gain+lookup,3,0,
+programs,48,1,,0,0,
+sine,2048,2,,0,0,
+interpreter,9864,10,gain+sine,18,59,__aeabi_d2iz __aeabi_d2uiz __aeabi_d2ulz __aeabi_dadd __aeabi_dcmpgt __aeabi_dcmplt __aeabi_dcmpun __aeabi_ddiv __aeabi_dmul __aeabi_dsub __aeabi_f2d __aeabi_i2d __aeabi_ldivmod __aeabi_ui2d cos exp2 memcmp memcpy memmove round sin

@@ -1,10 +1,26 @@
 # miniMIDI DSP-VM Lab
 
+**[Open the DSP demos](https://ai.dweomyr.it/minimidi/dsp-vm/demos.html)** · [Listen to Undertow](https://ai.dweomyr.it/minimidi/dsp-vm/undertow.html) · [See the SD streaming limit](https://ai.dweomyr.it/minimidi/dsp-vm/streaming.html)
+
+In Undertow, press **Listen**, then **Show five edits** and **Listen** again. The cursor follows the same samples you can save as WAV.
+
+**[Make room for the VM](https://ai.dweomyr.it/minimidi/dsp-vm/pool.html)** · Try **Load VM → Compact → Load VM**. [R35 Arm replay and Studio budget](r35/README.md) · [R36 physical timings](r36/README.md) · [Compare on the chart](https://ai.dweomyr.it/minimidi/dsp-vm/pool.html#timing).
+
+**[Glass to Wire](https://ai.dweomyr.it/minimidi/dsp-vm/native.html)** · Press **Listen → Load B → Swap to Wire**. Move **Wire bite**, then switch back. [R17 measurements and recovery](r17/README.md)
+
+**[Change a sound mid-chord](https://ai.dweomyr.it/minimidi/dsp-vm/live-edits.html)** · Press **Listen → Stage both → Activate → Revert**. Play the four held chords below the editors to hear the gap. [R18 measurements and unified Studio handoff](r18/README.md)
+
 **[Play the sampler](https://ai.dweomyr.it/minimidi/dsp-vm/sampler.html)** · [SoundFont and Decent Sampler](sampler/README.md) · [SD and USB measurements](sampler/RESULTS.md)
 
 Try **Glass Bells** at velocity **79**, then **80**. Play the same key with **A** or tap **Play a phrase**. The C++ instrument selects a different WAV for the second strike.
 
+**[R27 · Undertow](r27/README.md)** · Play Glass from the drum hits, feed the bass envelope to reverb and [follow five live edits](r27/results/patches.csv).
+
 **[R22 · One FM instrument across three boards](spread/README.md)** · 48 voices on the RP2040 rig. Compare the single-board render, a missing player and the cost of checking each return.
+
+**[R16 · One FM sound, five ways to play it](r16/README.md)** · 1 to 39 voices on one M33. [When flash stalls](r16/results/matrix.csv) · [Placement and native loading](r16/HANDOFF.md)
+
+**[R33 · One RP2350, 36 FM voices](r33/README.md)** · See how much time 30 voices leave for other work and how to [return to BOOTSEL over USB](r33/RECOVERY.md).
 
 **[R05 · One sweep, three controls](r05/README.md)** · Follow one Glasshouse curve through Glass, Echo and pan. [Bindings](r05/bindings.json) · [Timestamped trace](r05/results/trace.csv)
 
@@ -58,12 +74,16 @@ Rebuild both images from this directory with `tools/boards.sh`. It uses CMake, N
 
 ## Run
 
+The web build generates the [demo gallery](http://localhost:8101/demos.html), instruments and interactive measurements together. It uses the checked-in traces for R05, R14, R16, R22 and R33. Undertow runs the R27 engine in WebAssembly. The R18 live editors compile and stage programs with the Studio loader in WebAssembly. Glass to Wire builds the R08 Studio worker with both the R18 edit path and R17 instrument slots. Keep Git revision `68a258cb8d29` available locally. Rebuilding needs neither hardware nor sample libraries.
+
 From `labs/dsp-vm` with CMake, Ninja, Python 3, a C++20 compiler and Emscripten on PATH or in `/opt/emsdk`:
 
 ```sh
 tools/web.sh
 python3 -m http.server 8101 --bind 0.0.0.0 --directory dist
 ```
+
+Run `node tests/demos.cjs http://localhost:8101/` against that server. In the Labs container use the server's container IP when the proxy is bound there. For a local preview of the public gallery, use `node tests/demos.cjs http://localhost:8000/dsp-vm/ ../`. Playwright checks every gallery link, the timing controls, muted playback and the five-edit WAV at phone and desktop widths.
 
 Use `0.0.0.0` inside the Labs container and `127.0.0.1` for local development outside Docker. If the [host proxy](../environment/README.md#workbench-access) already serves `dist/`, run only `tools/web.sh` and check the updated page.
 

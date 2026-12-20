@@ -1,0 +1,22 @@
+{
+  "bell": {
+    "offset": 456,
+    "bytes": 1489,
+    "sha256": "9ac64f92af0ff70c977612c25b8921b02c0ecab1cc4819cc5cde79e03163ddec"
+  },
+  "pair": {
+    "offset": 1945,
+    "bytes": 991,
+    "sha256": "dad7f40cf01b92e93a5c82a8f1921ec6b2bfb890cd1419e91f72ff26bc92cb9d"
+  },
+  "chord": {
+    "offset": 2936,
+    "bytes": 1699,
+    "sha256": "200dacba4502a231f9d343044f6687962b165bd334a52ae13b4fb0407900ba22"
+  },
+  "Velvet": {
+    "offset": 4635,
+    "bytes": 481,
+    "sha256": "0c16e28df07e5e225ee5e0dd0276700a4d54c0e09e603ca78cc0adcead1b1420"
+  }
+}

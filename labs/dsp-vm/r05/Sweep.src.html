@@ -53,7 +53,7 @@ output{font-size:clamp(1rem,2.4vw,1.35rem);font-weight:650;line-height:1.3}
 </head>
 <body><main>
 <header>
-<div class="brand"><a href="/minimidi" aria-label="miniMIDI Labs index"><svg width="35" height="24" viewBox="0 0 35 24" aria-hidden="true"><path d="M2 10v4M8 5v14M14 2v20M20 9v6M26 4v16M32 9v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>miniMIDI</a><span>R05 · DSP-VM · 48 kHz</span></div>
+<div class="brand"><a href="/minimidi" aria-label="miniMIDI Labs index"><svg width="35" height="24" viewBox="0 0 35 24" aria-hidden="true"><path d="M2 10v4M8 5v14M14 2v20M20 9v6M26 4v16M32 9v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>miniMIDI</a><a href="demos.html" class="all-demos">All demos</a><span>R05 · DSP-VM · 48 kHz</span></div>
 <h1>One sweep, three controls</h1>
 <p class="lead">Glass gets brighter as the sound moves right and the echoes fade faster.</p>
 </header>
@@ -98,6 +98,7 @@ output{font-size:clamp(1rem,2.4vw,1.35rem);font-weight:650;line-height:1.3}
 <p>Glasshouse-1 · R04 b7df872a2384 · R05 sweep-1. The graphs use C++ traces checked against WebAssembly. Board B uses a simulated 96-frame delay. This offline viewer is silent.</p></section>
 </main>
 <script>
+if (location.protocol === "file:") document.querySelector(".all-demos").remove();
 const data=R05_DATA
 const pct=x=>(x/100).toFixed(2)+'%'
 const pan=x=>x===0?'Centre':pct(Math.abs(x))+(x<0?' L':' R')

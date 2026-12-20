@@ -219,3 +219,45 @@ Use the [acoustic trial](../../environment/BENCH.md#acoustic-trial) with a fresh
 Requires R09
 
 Completed 19 December 2026 on Jill's direct assignment. The browser APC Key 25 mk2 switches among Patchbay, Steps, Lanes, Patterns, Mixer and Sends without interrupting playback. Tests with in-memory MIDI ports verified edits, transport and LED feedback from applied state across Virtual Rig tabs. Entering C4 on step 2 changed the score, and deleting it in Sequencer cleared the Lanes LED. See `labs/apc-emulator` at `aca9299` for `labs/apc-emulator/surfaces/INTEGRATION.md` and `labs/virtual-rig` at `92e526d` for the integrated rig. Physical USB and LED checks belong to R20.
+
+## R33 | dsp-vm | M | Compare a real USB-only RP2350 with the RP2040
+
+Helpful R22 for the single-board FM voice reference, R02 for digital timing.
+
+Commission only the assigned, isolated RP2350. Jill authorizes overwriting its original firmware without backing it up or restoring it. Prove a return to ROM BOOTSEL by USB serial before committing the benchmark to flash. Start from a reversible RAM trial, verify the reappearing board and keep a tested recovery command and a bounded fallback even if an experiment stalls. Every installed image must retain remote recovery. Jill cannot press a button. No host-only image, GPIO peripherals, audio output, shared rig, probe or user media.
+
+Repeat a fixed workload from the RP2040 evidence on the physical Cortex-M33 with internal memory. Match patch, precision, frame count and deadlines, document clocks and build options, verify digital results and compare sustainable voices, worst block time, misses and memory. Distinguish workload differences, measured performance and projected PSRAM. Leave a verified, silent USB serial image that can return to BOOTSEL, with reproducible commands and evidence for R16.
+
+## R34 | object-store | L | Serve Studio from external storage and measure the flash saved
+
+Helpful R13 for read timing, R19 for hub topology, R08 for the Studio assets.
+
+Compare the same useful [Studio page](../../usb-descriptors/STUDIO.md) embedded in firmware and served from an external file. Use the existing read-only START.HTM experience where possible. Measure linked flash saved net of drivers and fallback, peak RAM, first load and stalls while MIDI runs. Verify page bytes and a real interaction offline in a browser. Replace the page without rebuilding firmware. Exercise missing, corrupt and removed media. Keep MIDI operational. Document which port is USB host, how a computer reads the page, and what works with the computer disconnected.
+
+Use the newly added USB drive on the powered hub in an exclusive silent session. Identify the physical hub path, device, LUN, capacity and filesystem read-only before any write. Only that confirmed drive is disposable. Prefer a separate miniMIDI directory with verified local assets, example projects and a manifest. Never modify Studio's drive, the SD card, sound libraries or other devices. Preserve a single filesystem writer. If the physical route is unavailable, exercise a file-backed model and report the missing physical check as a hold.
+
+## R35 | dsp-vm | L | Share native instrument pieces in a 64-page SRAM pool
+
+Requires R17
+
+Helpful R16 for the measured SRAM interpreter and program comparison, R28 for the unified budget.
+
+Jill's direct continuation of R17. Can one pool of 64 × 1 KiB pages hold native instruments, their declared dependencies and a loadable VM? Allow multi-page components. Try sharing tables and code across FM voices including a six-operator block. Resolve dependencies during setup, compact a fragmented pool there, and keep the render path free of allocation and relocation. Check relocation, state, swaps, missing components and capacity failures against the original digital render. Measure Arm sizes and distinguish offline simulation from hardware. Hand the assumptions and costs to the unified firmware discussion.
+
+## R36 | dsp-vm | M | Time the shared instrument pool on a physical RP2350
+
+Requires R35
+
+Helpful R16 for bus contention, R17 and R33 for the isolated board and recovery.
+
+Jill requested physical timing for R35. Use only the isolated USB-only RP2350 on 3-3. Verify identity and serial recovery, use RAM trials with a bounded watchdog and hand back silent recoverable CDC. Measure setup loading, fragmentation, compaction, rebinding, first block and sustained native and VM playback against the digital references, with and without competing reads. Separate real M33 internal-memory timings from simulated SD, emulation and any PSRAM model. Hand the costs and limits to the firmware review.
+
+## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
+
+Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36
+
+Keep R32 last. Once all prerequisites are complete, including R35’s follow-up to R17, the coordinator brings all active lab owners to agreement on one firmware proposal. The coordinator then interviews Jill in the coordinator chat to review the proposal and resolve significant choices. Track agreement, questions and Jill’s decisions in the [review record](STANDALONE.md#review-record).
+
+During the discussion, propose additional rounds wherever an experiment could change the firmware design. Review those proposals with Jill during the interview. Give the agreed rounds fresh IDs, run them one at a time and use their results to revise the design before claiming R32.
+
+Follow the [standalone rig brief](STANDALONE.md). Start with a USB-only RP2350. Boot without a computer, discover instruments through a powered hub and use the APC Key 25 to select, layer and play them. Test optional USB audio and read-only USB storage under load. Preserve a playable MIDI path when extras disappear. Build, test and deploy the selected image on Jill's identified board. Verify a standalone cold start and an actual performance, supply the controls and recovery guide, and record any missing physical evidence as a hold.

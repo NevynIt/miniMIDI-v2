@@ -396,6 +396,17 @@ Frame Sequencer::nextWake(Frame end) {
   return std::max<Frame>(1, span);
 }
 void Sequencer::advanceClocks(Frame frames) {
+  // Rate is constant within this span. Include silent bars, even when a caller
+  // services several in one go. Nothing on the endpoint has been delivered.
+  if (d.running && out_.boundary) {
+    const Time from = d.position - d.skipped;
+    const Time through = from + Time(frames) * d.rate;
+    for (Time n = from / measure + 1; n <= through / measure; ++n) {
+      const auto offset = (n * measure - from + d.rate - 1) / d.rate;
+      const Tick score = (d.position + offset * d.rate) / unit;
+      out_.boundary(out_.context, {d.now + Frame(offset), score, uint64_t(n), d.rate});
+    }
+  }
   d.now += frames;
   d.clock += Time(frames) * d.rate;
   if (!d.running) return;

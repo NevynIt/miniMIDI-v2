@@ -1,0 +1,128 @@
+{
+  "chord": {
+    "args": [
+      174976,
+      4096,
+      2,
+      0,
+      0,
+      4,
+      0
+    ],
+    "samples_sha256": "3606f5a2427ad0d98df014cd6a0e7e42b1f76a801f41d422d1fd083d8e752433",
+    "events_sha256": "ae6dcf471bba0b5842fe8b1a9cfc9ddc34c6e6447a1730b88f92ddf5a2043e1a",
+    "rows": 16,
+    "lost": 0,
+    "clips": 263,
+    "first_clip": 760,
+    "changed": 3680
+  },
+  "cool": {
+    "args": [
+      174976,
+      4096,
+      2,
+      0,
+      0,
+      1,
+      0
+    ],
+    "samples_sha256": "e8c40a6bf38c08fa3535550b66db56cc35e29f1a40cfc5ad9128cd1b46953729",
+    "events_sha256": "ae6dcf471bba0b5842fe8b1a9cfc9ddc34c6e6447a1730b88f92ddf5a2043e1a",
+    "rows": 16,
+    "lost": 0,
+    "clips": 0,
+    "first_clip": -1,
+    "changed": 3678
+  },
+  "attack": {
+    "args": [
+      18944,
+      1024,
+      0,
+      1,
+      0,
+      1,
+      0
+    ],
+    "samples_sha256": "d3697d91e278378af18053590b937a3493e3ab694247c972418e2996d108b19d",
+    "events_sha256": "b75705e44358c8f19de7b1604eff311cb86e1b2f67a2ac061e300bedd899cc9c",
+    "rows": 4,
+    "lost": 0,
+    "clips": 0,
+    "first_clip": -1,
+    "changed": 672
+  },
+  "echo": {
+    "args": [
+      31168,
+      2048,
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    "samples_sha256": "3ceb79d6ac417d7ea2023f1a62c875854beea33d524ec4b3ac693b5586c09bd7",
+    "events_sha256": "56161cee142b52533abccfb3122f99797bc2b4939280ce26dc22b5017b44694d",
+    "rows": 3,
+    "lost": 0,
+    "clips": 0,
+    "first_clip": -1,
+    "changed": 1824
+  },
+  "tie": {
+    "args": [
+      102912,
+      2048,
+      1,
+      1,
+      0,
+      1,
+      0
+    ],
+    "samples_sha256": "1c8b5a5553a3bb78baa5a36eca5036218254ef792c8773452a2fb787d8a99e38",
+    "events_sha256": "b6ad303ef0adf961cb080adddf7c27f5b7d352568a57c020d42b9bd8642dfd90",
+    "rows": 10,
+    "lost": 0,
+    "clips": 0,
+    "first_clip": -1,
+    "changed": 1568
+  },
+  "burst": {
+    "args": [
+      174976,
+      4096,
+      3,
+      0,
+      0,
+      3,
+      1
+    ],
+    "samples_sha256": "104486935c7084158ebbc5ad897d022e6233cb1c9e2a92934141f3a09e711a32",
+    "events_sha256": "dfa6b307ea249e44e8e93ebea13cbeb5a9e6105b08b2bef0550b368a1476bbad",
+    "rows": 64,
+    "lost": 48,
+    "clips": 184,
+    "first_clip": 765,
+    "changed": 3679
+  },
+  "silence": {
+    "args": [
+      0,
+      512,
+      2,
+      1,
+      0,
+      4,
+      0
+    ],
+    "samples_sha256": "fd9243e1ba57263ed469c3bdbd7ade6ec5254e7ed924a9f5737fa44749933cc0",
+    "events_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rows": 0,
+    "lost": 0,
+    "clips": 0,
+    "first_clip": -1,
+    "changed": 0
+  }
+}

@@ -55,6 +55,8 @@ Open the [protected page](https://ai.dweomyr.it/minimidi/probe-hub/), choose **P
 
 ## Try it without hardware
 
+Open the [signal inspector](web/inspector.html) directly in a browser. Select **First note** and follow a MIDI event through the synth, return and echo. In **Chord**, compare 4× and 1× drive. The self-contained page runs a synthetic C++ route in WebAssembly and keeps everything silent. See [R26 results, timing and tests](r26/README.md).
+
 Open [the workbench on port 8113](http://127.0.0.1:8113/) or `/minimidi/probe-hub/` through the lab proxy. Choose **Simulator**. Select a target, start debug, queue a write, drop the client and try another target. Use **Force release** and check the discard count. The browser runs compiled C++ in WASM. The static server has no hardware access routes.
 
 ```sh

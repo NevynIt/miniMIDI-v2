@@ -1,0 +1,7 @@
+build,loadBytes,xipBytes,staticSpan,reservedStack,interpreter,chainResolver
+measured,119012,6320,351832,8192,1,1
+script,114508,0,343636,8192,1,1
+pair,111980,0,343636,8192,1,1
+chain,98228,0,327252,8192,0,1
+direct,76276,0,310856,8192,0,0
+fused,76252,0,310856,8192,0,0

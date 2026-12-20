@@ -1,0 +1,86 @@
+"""Bundle only timings, the two measured Studio kits, local fonts and WebAssembly."""
+import base64
+import csv
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import struct
+import sys
+import zlib
+
+root = Path(sys.argv[1])
+
+
+def enc(payload):
+    return base64.b64encode(payload).decode()
+
+
+def rows(path):
+    with open(path) as f:
+        yield from csv.DictReader(f)
+
+
+def bundle(version, expected):
+    kit = root / 'kit' / version
+    image = (kit / 'disk.img').read_bytes()
+    assert len(image) == 16 << 20 and not any(image[1 << 20:])
+    names = ['MANIFEST.TXT', 'START.HTM', 'APC.HTM', 'AFTER.MMS', 'GLASS.TXT', 'QUIET.LUA']
+    digest = hashlib.sha256()
+    files = []
+    for name in names:
+        raw = (kit / 'miniMIDI' / name).read_bytes()
+        crc = zlib.crc32(raw)
+        files.append([name, len(raw), crc])
+        for offset in range(0, len(raw), 2048):
+            block = raw[offset:offset + 2048]
+            digest.update(struct.pack('<H', len(block)) + block)
+        digest.update(struct.pack('<HI', 0, crc))
+    if digest.hexdigest() != expected:
+        raise ValueError(f'Studio kit v{version} differs from the R34 capture. Check STUDIO_DIR.')
+    return enc(gzip.compress(image[:1 << 20], mtime=0)), files
+
+
+sd, usb, files, disks = {}, {}, {}, {}
+for r in rows('../r13/trace.csv'):
+    if r['streams'] == '0':  # independent random seeks have no stream cursor
+        continue
+    batch = sd.setdefault(r['source'] + r['streams'], [])
+    assert int(r['request']) == len(batch)
+    batch.append(int(r['us']))
+assert len(sd) == 8 and all(len(t) == 1024 for t in sd.values())
+
+for r in rows('../r34/usb/reads.csv'):
+    if r['case'] in ('v1', 'v1q', 'new', 'newq'):
+        batch = usb.setdefault(r['case'], [])
+        assert int(r['index']) == len(batch)
+        batch.append([int(r['sectors']), int(r['us'])])
+assert len(usb) == 4 and all(len(t) == 431 for t in usb.values())
+
+hashes = {name: h for h, name in (line.split() for line in Path('../r34/usb/wire.sha256').read_text().splitlines())}
+for v in ('1', '2'):
+    disks[v], files[v] = bundle(v, hashes[f'v{v}.wire'])
+
+fonts = Path('../../sequencer/web/fonts')
+style = Path('style.css').read_text()
+for name in ('Space', 'Plex'):
+    url = 'data:font/woff2;base64,' + enc((fonts / (name + '.woff2')).read_bytes())
+    style = style.replace('@' + name.upper() + '@', url)
+    style += '\n/* ' + (fonts / (name + '-LICENSE.txt')).read_text().replace('*/', '* /') + ' */'
+style += '\n' + (root / 'readonly/ff.c').read_text().split('*/', 1)[0] + '*/'
+
+data = dict(wasm=enc((root / 'player.wasm').read_bytes()), sd=sd, usb=usb, files=files, disks=disks)
+page = Path('index.html').read_text()
+tokens = dict(STYLE=style, DATA=json.dumps(data, separators=(',', ':')),
+              CARD=Path('card.svg').read_text(), SCRIPT=Path('app.js').read_text())
+for key, value in tokens.items():
+    page = page.replace('@' + key + '@', value)
+
+out = Path('build')
+out.mkdir(exist_ok=True)
+icon = 'data:image/svg+xml;base64,' + enc(Path('mark.svg').read_bytes())
+for path, mark, home in [('index.html', 'mark.svg', '/minimidi'),
+                         ('Object-Store.html', icon, 'https://ai.dweomyr.it/minimidi')]:
+    tmp = out / (path + '.tmp')
+    tmp.write_text(page.replace('@ICON@', mark).replace('@HOME@', home))
+    tmp.replace(out / path)

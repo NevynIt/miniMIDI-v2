@@ -1,0 +1,20 @@
+cortex-m33
+modulation 32
+route 44
+vm_object 2132
+io_windows 3072
+trace_window 3712
+program_metadata 7120
+delay_history 35464
+instance 37952
+engine_object_text 9180
+cortex-m0plus
+modulation 32
+route 44
+vm_object 2132
+io_windows 3072
+trace_window 3712
+program_metadata 7120
+delay_history 35464
+instance 37952
+engine_object_text 9670

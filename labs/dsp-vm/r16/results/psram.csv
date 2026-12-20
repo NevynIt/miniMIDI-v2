@@ -1,0 +1,13 @@
+model,engine,voices,takeUTC,peakUs,bytesPerSlot,assumedMBps,copyUs,remainingUs
+"8MiB serial copy, no overlap",chain,24,20261220T095511.536701Z,525,2048,10,204.8,-63.1
+"8MiB serial copy, no overlap",chain,24,20261220T095511.536701Z,525,2048,20,102.4,39.3
+"8MiB serial copy, no overlap",chain,24,20261220T095511.536701Z,525,2048,40,51.2,90.5
+"8MiB serial copy, no overlap",chain,30,20261220T095043.140589Z,653,2048,10,204.8,-191.1
+"8MiB serial copy, no overlap",chain,30,20261220T095043.140589Z,653,2048,20,102.4,-88.7
+"8MiB serial copy, no overlap",chain,30,20261220T095043.140589Z,653,2048,40,51.2,-37.5
+"8MiB serial copy, no overlap",direct,30,20261220T095133.061215Z,546,2048,10,204.8,-84.1
+"8MiB serial copy, no overlap",direct,30,20261220T095133.061215Z,546,2048,20,102.4,18.3
+"8MiB serial copy, no overlap",direct,30,20261220T095133.061215Z,546,2048,40,51.2,69.5
+"8MiB serial copy, no overlap",fused,30,20261220T095045.684529Z,508,2048,10,204.8,-46.1
+"8MiB serial copy, no overlap",fused,30,20261220T095045.684529Z,508,2048,20,102.4,56.3
+"8MiB serial copy, no overlap",fused,30,20261220T095045.684529Z,508,2048,40,51.2,107.5

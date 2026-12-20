@@ -31,7 +31,9 @@
         <nav aria-label="Workspace">
           <button data-page="designer" aria-pressed="true">Profile</button
           ><button data-page="bench">Live bench</button><button data-page="results">Results</button>
+          <button data-page="concert">Concert</button>
         </nav>
+        <span class="r29-badge">Silent replay</span>
         <button class="connect" id="connect"><i></i><span>Connect Pico</span></button>
       </div>
     </header>
@@ -49,6 +51,150 @@
         <a href="ensemble-pico.uf2" download="miniMIDI-ensemble-pico.uf2">Pico ↓</a>
         <a href="ensemble-pico2.uf2" download="miniMIDI-ensemble-pico2.uf2">Pico 2 ↓</a></span>
       </div>
+      <section id="concert-view" hidden aria-labelledby="concert-title">
+        <div class="r29-stage">
+          <div class="r29-row">
+            <div>
+              <p class="r29-caption">R29　/　Recorded on three RP2040s</p>
+              <h1 id="concert-title">Afterglow</h1>
+              <p>The controller disconnected. The band kept playing.</p>
+            </div>
+            <div class="r29-instrument">
+              <div id="r29-pads" aria-hidden="true"></div>
+              <div class="r29-caption">APC Key 25　·　<span id="r29-led"></span></div>
+            </div>
+          </div>
+          <div class="r29-row r29-readout">
+            <div><time id="r29-time"></time><span> / 2:00</span></div>
+            <span id="r29-mode"></span>
+          </div>
+          <div class="r29-score">
+            <svg id="r29-peaks" aria-hidden="true" viewBox="0 0 1200 100" preserveAspectRatio="none">
+              <rect x="83.5" y="0" width="618.5" height="100" fill="#ffffff0c"/>
+              <path stroke="#486361" d="M0 50H1200"/>
+              <path stroke="#a1dfc8" id="r29-normal"/>
+              <path stroke="#ffc290" id="r29-edited"/>
+            </svg>
+            <input id="r29-position" type="range" min="0" max="1200" value="300" aria-label="Scrub the recorded concert"/>
+          </div>
+          <div class="r29-scale" aria-hidden="true"><span>0:00</span><span>0:30</span><span>1:00</span><span>1:30</span><span>2:00</span></div>
+          <div class="r29-row r29-buttons">
+            <button type="button" id="r29-play">▶ Replay trace · 4×</button>
+            <div class="r29-jumps">
+              <button data-tick="91">0:09　Edit</button>
+              <button data-tick="300">0:30　No controller</button>
+              <button data-tick="703">1:10　Rejoin</button>
+              <button data-tick="711">1:11　Undo</button>
+            </div>
+          </div>
+          <div class="r29-readings">
+            <span><b id="r29-count"></b> cue updates</span>
+            <span id="r29-fx"></span>
+            <span id="r29-level"></span>
+          </div>
+        </div>
+        <div class="r29-summary">
+          <h2>5,760,000 samples matched. Zero drops.</h2>
+          <p>One RAM image ran the whole loop. The PC recorded the return over USB while every control bridge was off for 61.85 seconds. A second controller joined on C at cue 735 with the edit still active.</p>
+        </div>
+        <div class="r29-boards">
+          <article><span>A　→　B</span><h2>Sequence</h2><p>85 rows · 55 scene requests</p>
+            <meter min="0" max="100" value="25.3" aria-label="A block work"></meter><b>25.3%</b> · 802 µs worst</article>
+          <article><span>B　→　C</span><h2>Six voices</h2><p>2,355 attacks · 2,355 releases</p>
+            <meter min="0" max="100" value="31" aria-label="B block work"></meter><b>31.0%</b> · 259 µs worst</article>
+          <article><span>C　→　A</span><h2>Velvet + echo</h2><p>250 ms delay · 28 pad updates</p>
+            <meter min="0" max="100" value="22.1" aria-label="C block work"></meter><b>22.1%</b> · 158 µs worst</article>
+        </div>
+        <details class="r29-notes">
+          <summary>What the trace measures</summary>
+          <p>20 December 2026 at 12:17 UTC · 48 kHz mono · Fixed16. This silent replay shows the peak of each 100 ms of the private digital recording. The sound and cues ran on the boards with no browser. The trace contains no playable audio.</p>
+          <p>A controller on B requested a darker Velvet filter and lower gain. C changed both at 9 s, then restored them at 71 s while keeping the filter and delay memory. The orange waveform marks the edit. The APC indicator follows recorded LED commands. Two fresh frames per state confirmed pads 0 → 2 → 5 → 7 → 0 and clear. No gestures were tested.</p>
+          <p>Each percentage is time spent processing blocks on one 120 MHz core during the take. USB polling between blocks is excluded. On A, 54 blocks took longer than 667 µs. The queue absorbed them all. The other core stayed unused.</p>
+          <p>All 180,000 records matched the local render, including position and cue data. Tested with the Afterglow score, R02 synth and Velvet effect. RP2350 and external RAM were outside this physical run.</p>
+        </details>
+        <script type="application/octet-stream" id="r29-data">
+pRwEAAALhQAFAAAUUg0GAAAdMA0GAAAdEQUHAAAmLxkJAAAvtQoKAAA4fQQKAAA4SBALAABBFAwMAABKMQcMAABK/hAOAABTAAUPAABKoBkRAABBWRQRAABB
+AAASAAA46RoUAAAvfwwVAAAmuQQVAAAmjA0WAAAdEgYXAAAUowMXAAAUghwbAAALUwQcAAAUGA4dAAAd6gwdAAAdJAUeAAAmmxcgAAAvsgohAAA4pAQhAAA4
+OhAiAABBugsjAABKMQcjAABK/hAlAABTrQQmAABK/xsoAABB0hUoAABBAAApAAA4qBwrAAAv9AssAAAmTwUsAAAmcA0tAAAdEgYuAAAUowMuAAAUnBsyAAIL
+UwQzAAIU6Q00AAIdRAw0AAIdjAU1AAImmxc3AAIvsgo4AAI4fQQ4AAI4OhA5AAJBugs6AAJKMQc6AAJKgBA8AAJTrQQ9AAJK3xc/AAJBjBc/AAJBAABAAAI4
+ChtCAAIv+Q5DAAImtgVDAAImcA1EAAIdMgZFAAIUowNFAAIUZhZJAAILUwRKAAIUqglLAAIdogZLAAIdDwVMAAIm7RNOAAIvfwhPAAI4ywpPAAI4aBJQAAJB
+HgxRAAJKEwhRAAJKxBVTAAJTkwRUAAJKtRpWAAJBohlWAAJBAABXAAI4zxdZAAIvcQlaAAImLQtaAAImRBBbAAIdKwlcAAIUoQZcAAIUAhdgAAULKARhAAUU
+lQxiABUdcgliABUdJwNjABUm7hNlABUvVQdmABU4CwdmABU4Xg1nABVB7QVoABVK6wRoABVKpQ5qABVTVAFrABVKWA5tABVB5w5tABVBBABuABU4EQ9wABUv
+VwZwABUv9QdxABUmRQtyABUdggZzABUUPQRzABUUsg93ABULzwJ4ABUUDAx5ABUdRwp5ABUdiAN6ABUmRRF8ABUvoAd8ABUvDAN9ABU4Zwt+ABVBbAV/ABVK
+XQR/ABVKjQuBABVToAGCABVKxRCEABVBDQ6EABVBBACFABU4wxWHABUvMQuHABUvjgOIABUmFwmJABUdUASKABUUzAKKABUUBhSOABcLxgKPABcUNgSQABcd
+pwKQABcdRQeRABcmOguTABcvngeTABcvZwOUABc4yg+VABdBSQWWABdKzQWWABdKXQqYABdThgGZABdKrw+bABdB+QubABdBCgecABc4VBKeABcvgQieABcv
+YwSfABcmjg2gABcdIAShABcUuAKhABcU0RKlABcLeAKmABcUBQanABcdfwSnABcdIwOoABcmMRGqABcvmgaqABcvCwerABc4Ig2sABdB7QWtABdK6wStABdK
+pQ6vABdTswGwABdK1Q2yABdBTQ6yABdBBACzABc4sw+1ABcvVwa1ABcv9Qe2ABcmOwu3ABcdgga4ABcUWwS4ABcUbxC8ABALzwK9ABAU7wq+ABAd6wm+ABAd
+iAO/ABAmRRHBABAvoQfBABAv0ALCABA4ZwvDABBBbAXEABBKXQTEABBKjQvGABBT0QHHABBKng7JABBBaRHJABBBBADKABA4iBPMABAv0grMABAvjgPNABAm
+gwnOABAdUATPABAUIwPPABAU5BbTABALxgLUABAUawjVABAdygrVABAdiQPWABAmKRDYABAvoAfYABAvDAPZABA4XwvaABBBbAXbABBKXQTbABBKjQvdABBT
+YwLeABBKcA7gABBBaRHgABBBBADhABA4QRXjABAvMQvjABAvjgPkABAmFwnlABAdUATmABAUQAPmABAUNhbqABILxgLrABIUlwjsABIdBwvsABIdeQPtABIm
+KRDvABIvoAfvABIv0ALwABI4XwvxABJBbAXyABJKXQTyABJKyAr0ABJThQL1ABJKJQ73ABJBxQ73ABJBGAD4ABI4nxP6ABIv0gr6ABIvjgP7ABImFwn8ABId
+RQT9ABIUXgP9ABIU/BABARILxgICARIU/QQDARIdowUDARIdPgMEARImnA8GARIvmgYGARIvCwcHARI4Ig0IARJB7QUJARJKzQQJARJKpQ4LARJTiQIMARJK
+yAQMARJKGREOARJBKAAPARI4mw8RARIvbQYRARIv9QcSARImOwsTARIdggYUARIUKAUUARIUuxEYARULhAMZARUUygMZARUUlQwaARUdJwMbARUm7hMdARUv
+VQcdARUvCwceARU4Xg0fARVB7QUgARVKzQQgARVKpQ4iARVTCAMjARVKyAQjARVK5w4lARVBYwAmARU4EQ8oARUvkQgoARUv9QcpARUmRQsqARUdggYrARUU
+KAUrARUUsg8vARULdAMwARUUjgMwARUUDAwxARUdiAMyARUmRRE0ARUvoAc0ARUvDAM1ARU4Zws2ARVBbAU3ARVKbgQ3ARVKjQs5ARVTWAM6ARVKiAM6ARVK
+xRA8ARVBnAA9ARU4wxU/ARUvMQs/ARUvjgNAARUmFwlBARUdUARCARUUqQNCARUUBhRGARcLxgJHARcUNgRHARcUuARIARcdRQdJARcmJQtLARcvzwhLARcv
+ZwNMARc4yg9NARdBSQVOARdKmgROARdKZApQARdT2wNRARdKmwNRARdKww9TARdBCwdUARc4VBJWARcvqglWARcvYwRXARcmjg1YARcdtQRZARcUoQNZARcU
+0RJdARcLeAJeARcUsQNeARcUBQZfARcdIwNgARcmMRFiARcvgghiARcvCwdjARc4Ig1kARdB7QVlARdKgQVlARdKpQ5nARdTjQNoARdKyARoARdKTQ5qARdB
+1gBrARc4sw9tARcvEAltARcv9QduARcmOwtvARcdcgdwARcUFgZwARcUbxB0ARAL8gV1ARAUsgN1ARAU7wp2ARAdiAN3ARAmRRF5ARAv9Ah5ARAv0AJ6ARA4
+Zwt7ARBBbAV8ARBK+AR8ARBKjQt+ARBTXAR/ARBKiAN/ARBKaRGBARBBEAGCARA4iBOEARAvvAuEARAvjgOFARAmFwmGARAdTQWHARAUCwSHARAUOBeLARAL
+aQaMARAUwQSMARAUygqNARAdiQOOARAmKRCQARAvRAuQARAvDAORARA4XwuSARBBbAWTARBK+ASTARBKjQuVARBTXASWARBKiAOWARBKaRGYARBBEQGZARA4
+QRWbARAv/w2bARAvjgOcARAmFwmdARAd2wWeARAUUASeARAUNhaiARILYwOjARIUpQSjARIUBwukARIdeQOlARImKRCnARIvpQ2nARIv0AKoARI4XwupARJB
+zQSpARJBbAWqARJKYAqsARJTlgStARJKUwOtARJKxQ6vARJBUwGwARI4PBOyARIvnxOyARIvjgOzARImFwm0ARId2wW0ARIdRQS1ARIU/BC5ARILOQO6ARIU
+bwO6ARIUowW7ARIdPgO8ARImnA++ARIvuQm+ARIvCwe/ARI4Ig3AARJB0ATAARJB7QXBARJKpQ7DARJTGAXEARJKyATEARJKGRHGARJBfQHHARI4mw/JARIv
+gQnJARIv9QfKARImOwvLARIdygfLARIdggbMARIUuxHQARULTAbRARUUygPRARUUlQzSARUdJwPTARUm7hPVARUvhwrVARUvCwfWARU4Xg3XARVBmwTXARVB
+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
+AABLBCc4hRdNBCcvLQtOBCcmqQZOBCcmRBBPBCcdKwlQBCcUUBRUBCALJxBUBCALKARVBCAUJRBWBCAdzAlWBCAdfQVXBCAmeBhZBCAv7glaBCA4YglaBCA4
+URBbBCBBugtcBCBK/hBeBCBTrxBeBCBTrQRfBCBK/xthBCBBcA1hBCBBAABiBCA40htkBCAvmQhlBCAmBAllBCAmcA1mBCAdEgZnBCAUTB1rBCALTBBrBCAL
+UwRsBCAUGA5tBCAd2wltBCAdJAVuBCAmmxdwBCAvsgpxBCA4KQhxBCA4OhByBCBBoApzBCBK/hB1BCBTrxB1BCBTrQR2BCBK/xt4BCBBcA14BCBBAAB5BCA4
+qBx7BCAv9At8BCAmBAl8BCAmcA19BCAdEgZ+BCAUnBuCBCILtxKCBCILUwSDBCIU6Q2EBCIdxwiEBCIdjAWFBCImmxeHBCIvsgqIBCI4KQiIBCI4OhCJBCJB
+uguKBCJK/hCMBCJTrxCMBCJTrQSNBCJK0xiPBCJBsA2PBCJBAQCQBCI4ChuSBCIvfQyTBCImBAmTBCImcA2UBCIdEgaVBCIUHRSZBCILZhaZBCILYgSaBCIU
+qgmbBCIdoASbBCIdDwWcBCIm7ROeBCIvywqfBCI4owqfBCI4aBKgBCJBHgyhBCJKZxWjBCJTxBWjBCJTkwSkBCJKtRqmBCJBzg+mBCJBAACnBCI4zxepBCIv
+LQuqBCIm9AqqBCImRBCrBCIdKwmsBCIUug2wBCULAhewBCULKASxBCUUlxKyBCUdbAyyBCUdMgWzBCUm5hi1BCUvywq2BCU4owq2BCU4ShO3BCVBHgy4BCVK
+Cwi4BCVKxBW6BCVTkwS7BCVK+Ri9BCVB0RG9BCVBAAC+BCU4VxfABCUvLQvBBCUm9ArBBCUmRBDCBCUdKwnDBCUUoQbDBCUUuxPHBCULKATIBCUUpxHJBCUd
+ignJBCUdfQXKBCUmBBrMBCUvsgrNBCU45gPNBCU4URDOBCVBoArPBCVKMQfPBCVK/hDRBCVTrQTSBCVK+hrUBCVBrA7UBCVBAADVBCU4ch3XBCUv9AvYBCUm
+nwTYBCUmcA3ZBCUdEgbaBCUUowPaBCUU+xjeBCcLTwHeBCcLZwbeBCcLigHeBCcLAADeBCcLAADeBCcLAADeBCcLAADeBCcLAADeBCcLAADeBCcLAADeBCcL
+        </script>
+      </section>
       <section id="designer">
         <div class="intro">
           <div>
