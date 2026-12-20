@@ -4,6 +4,8 @@
 
 In Undertow, press **Listen**, then **Show five edits** and **Listen** again. The cursor follows the same samples you can save as WAV.
 
+**[Play Night Shift](https://ai.dweomyr.it/minimidi/dsp-vm/night.html)** · Hold **Space**, play **S** on Soft Keys, then **2 · D** for Reed and **3 · H** for Halo. Try **Remove Chime.wav** while they ring. [R76 comparison and R55 replay](r76/README.md).
+
 **[Share the bus](https://ai.dweomyr.it/minimidi/dsp-vm/capacity.html)** · Choose **A16 → A01** to trade places on the first stereo pair. [R70 assumptions and R62 replay](r70/README.md).
 
 **[Play Soft Keys](https://ai.dweomyr.it/minimidi/dsp-vm/starter.html)** · Try **Two players → Listen**, then compare **8 × A4** on the shared sine and Duo ×8. [R64 costs and digital reference](r64/README.md) · [R55 replay](r64/HANDOFF.md).

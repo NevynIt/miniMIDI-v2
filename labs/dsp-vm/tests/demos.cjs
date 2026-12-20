@@ -101,6 +101,47 @@ async function capacity(page) {
   assert.equal(await page.evaluate(()=>players.length),0);
 }
 
+async function night(page) {
+  await page.waitForSelector('main:not([inert])');
+  const check = () => page.textContent('#report');
+  assert.match(await check(),/7 peak voices .*5ad2ed6b/);
+  assert.ok(await page.evaluate(()=>players.every(p=>p.paused)));
+  await page.selectOption('#card','2');
+  await page.keyboard.press('3');
+  assert.match(await page.textContent('#what'),/Chime.wav missing · Soft Keys/);
+  await page.selectOption('#card','1');
+  await page.keyboard.press('3');
+  assert.match(await page.textContent('#what'),/NIGHT 8 · Halo/);
+  await page.click('#play');
+  await page.waitForFunction(()=>players[0]?.currentTime>.08 && parseFloat(document.querySelector('#cursor').style.left)>0);
+  await page.click('#play');
+  for (const [riff,hash] of [['soft','28b9769d'],['reed','dbfa6324'],['halo','630d28ae']]) {
+    await page.click('#compare [value="'+riff+'"]');
+    assert.ok((await check()).endsWith(hash));
+    await page.waitForFunction(()=>!players.at(-1).paused);
+    await page.click('#play');
+  }
+  for (const score of await page.locator('#take option').evaluateAll(options=>options.map(o=>o.value))) {
+    await page.selectOption('#take',score);
+    assert.match(await check(),/0 starved blocks · 0 clips/);
+  }
+  await page.selectOption('#take','night');
+  assert.match(await check(),/5 peak voices .*6bfad387/);
+  const [file]=await Promise.all([page.waitForEvent('download'),page.click('#save')]);
+  const wav=fs.readFileSync(await file.path());
+  assert.equal(wav.readUInt32LE(24),48000);
+  assert.equal(wav.readUInt16LE(22),2);
+  assert.equal(wav.length,44+737280*4);
+  const left=Buffer.alloc(737280*2);
+  for(let i=0;i<737280;i++) {
+    const sample=wav.readInt16LE(44+4*i);
+    assert.equal(sample,wav.readInt16LE(46+4*i));
+    left.writeInt16LE(sample,2*i);
+  }
+  assert.equal(crypto.createHash('sha256').update(left).digest('hex'),
+               '104d387fbc025ba55ab19858d317c6deb0e2fc9a0259c2eaac3f149ce7d84625');
+}
+
 async function check(browser, width) {
   const page = await browser.newPage({viewport:{width, height:865}});
   const errors = [];
@@ -145,6 +186,9 @@ async function check(browser, width) {
     await page.goto(dest);
     const url = new URL(dest);
     switch (url.pathname.split("/").pop()) {
+      case "night.html":
+        await night(page);
+        break;
       case "capacity.html":
         await capacity(page);
         break;

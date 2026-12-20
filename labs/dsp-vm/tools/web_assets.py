@@ -38,6 +38,9 @@ files["r18.js"] = Path("build-r18/r18.js")
 files["r35.js"] = Path("build-r35/r35.js")
 files["r64.js"] = Path("build-r64/r64.mjs")
 files["r70.js"] = Path("build-r70/r70.mjs")
+files["r76.wasm"] = Path("build-r76/r76.wasm")
+for dataset in ("render.csv", "arm.csv", "host.csv", "events.json"):
+    files["r76-" + dataset] = Path("r76/results") / dataset
 files["r70-assumptions.md"] = Path("r70/BUDGETS.md")
 for dataset in ("capacity", "discovery", "swaps", "trace", "score", "arm"):
     files[f"r70-{dataset}.csv"] = Path(f"r70/results/{dataset}.csv")
@@ -85,6 +88,14 @@ for filename, page in pages.items():
         '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         '<link rel="stylesheet" href="plots.css">',
     )
+    if filename == "night.html":
+        results = Path("r76/results")
+        takes = json.loads((results / "events.json").read_text())
+        with (results / "render.csv").open() as f:
+            for record, take in zip(csv.DictReader(f), takes, strict=True):
+                assert record["score"] == take["name"]
+                take.update(hash=record["hash"], peak=int(record["peak"]))
+        html = html.replace("R76_INPUT", json.dumps(takes, separators=(",", ":")))
     if filename == "capacity.html":
         with Path("r70/results/score.csv").open() as f:
             html = html.replace("R70_SCORE", json.dumps(list(csv.DictReader(f))))
@@ -132,7 +143,7 @@ for filename, page in pages.items():
             'href="data:text/plain;base64,' + b64encode(rack).decode() + '"',
         )
     for name in files:
-        if name.endswith((".js", ".css")) or name.startswith("r70-"):
+        if name.endswith((".js", ".css")) or name.startswith(("r70-", "r76-")):
             html = html.replace(f'"{name}"', f'"{version}/{name}"')
     temp = dist / (filename + ".tmp")
     temp.write_text(html)

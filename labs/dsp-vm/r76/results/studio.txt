@@ -1,0 +1,5 @@
+R76 Studio PC3 bf75a01f peak 1061
+R76 Studio PC0 b2a4f11d peak 2456
+R76 Studio PC1 d68ad77d peak 2921
+R76 Studio PC2 69d788d2 peak 3499
+R76 Studio sustain and Ember 7ecaf071
