@@ -322,6 +322,16 @@ Verify high impedance outside each board’s turn three ways before shared trans
 
 After these checks pass, start with short, widely spaced turns, then run all three senders on D0. Keep one writer at a time, fresh numbered sync every frame, positive agreement from all affected boards and a gap across wrap. Each board must receive both other patterns. Exercise reassignment, a missing writer and a clean rejoin without another data wire for grants. Save traces, payload cost and errors. Stop driving on suspected overlap or failed release, investigate on separate lanes and retest. Keep deliberate conflict cases on separate lanes. Restore the dedicated-lane silent idle and release the bench. Report the limits of this trial separately from qualification of future stacks.
 
+## R81 | audio-buffers | M | Group PCM16 by writer and tighten the three TDM handoffs
+
+Requires R39
+
+Resources bench
+
+Jill requested a direct follow-up on the existing YDs. At 48 kHz and 256 bits per frame, keep A’s numbered sync together with A’s audio. Put a gap only between different writers, including wrap. Compare 32, 16, 8 and 4 blank bits. Report whole PCM16 channels, any padding, exact bit positions and errors.
+
+Start on separate lanes. For bounded shared trials use only existing D0 after repeating R39 direction, isolated enable and two-way weak-pull checks. Keep GP5 and GP6 separate, A clocking, unanimous grants and finite turns. Stop on suspected overlap or failed release, investigate on separate lanes and retest. Check every received pattern and output assignment, including wrap. Distinguish digital results from electrical margin. Publish replayable evidence and verify silent release.
+
 ## R40 | stack-boot | L | Update YD B over probe UART and prove rollback
 
 Resources bench
