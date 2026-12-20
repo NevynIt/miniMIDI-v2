@@ -468,7 +468,7 @@ Helpful R66 for the keypad and Files replay.
 
 Resources bench rp2350
 
-Test drum velocity groups, split notes, Files, mixer, instrument and effect pages, timed launches and panel feedback. Change pages under sustain. Move a song folder and recall its sounds. Start with the R31 emulator offline. Use the [approved keypad and recording modes](R32-B6.md). Check OLED responsiveness, cancellation, collisions, explicit named SD save, separate boot choice, and Studio settings via serial Lua. Supply a tested control card.
+Test drum velocity groups, split notes, Files, mixer, instrument and effect pages, timed launches and panel feedback. On the drumkit page, use the top row to select eight kits. Arrange the remaining 32 pads in eight 2×2 instrument blocks, four across and two down. Use color to distinguish neighboring blocks. Give every block the same four velocity positions. Change pages under sustain. Move a song folder and recall its sounds. Start with the R31 emulator offline. Use the [approved keypad and recording modes](R32-B6.md). Check OLED responsiveness, cancellation, collisions, explicit named SD save, separate boot choice, and Studio settings via serial Lua. Supply a tested control card.
 
 ## R62 | dsp-vm | L | Measure scaling from one to five compute Zeros
 
