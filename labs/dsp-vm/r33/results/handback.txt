@@ -1,0 +1,131 @@
+R33   20 December 2026 UTC   isolated RP2350   3-3 only
+
+The application is silent CDC, confirmed idle at 04:01:49 UTC. Released.
+USB bus 3 port 3   RP2350 QFN80   ARM   UID E5948D0BD2389D08
+ROM 2e8a:000f RP2350 Boot   application 2e8a:0009 miniMIDI R33
+USB powered, active and authorized. Descriptor values below are power requests.
+16 MiB flash, no partition table. No external RAM assumed.
+No other board, probe, shared rig, physical audio, microphone or user media.
+
+Private verified original, excluded from the repository
+~/.local/state/minimidi-r33/E5948D0BD2389D08/original.bin  16777216 B
+21fa3716f048a5346bb4b8cabbbba549d6959a47b8e232d5ec1cac8a53c0933f
+Only flash change   [0x10000000,0x1000e000)   57344 B
+fm33.bin 53528 B before FF padding
+e2549ccc36416531a52a460f2136d7997710a5918ee94b7298ccaf5ce61cb295
+
+Selected log lines. Times are host log completion times. USB addresses
+are historical observations. Rediscover the address and tty on each boot.
+The first three rescue trials predate the workload. V2 has the final CDC
+code with the rescue-only stall command. A transient Linux ENODEV on the
+95 to 97 trial left CDC unclaimed and returned to ROM. The wait loop
+now tolerates that disconnect. The deliberate stall was repeated.
+After RAM no-open, ram33 ran at 120 MHz, aborted on request and ran at
+150 MHz in separate RAM trials, each returning to the same chip in ROM.
+
+03:50:57   rescue-command
+3-3 BOOTSEL address 87, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+3-3 CDC address 88, E5948D0BD2389D08 at 100mA
+R33 uid=E5948D0BD2389D08 image=rescue hz=150000000 guard_us=9487610
+R33 BOOTSEL
+3-3 BOOTSEL address 89, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+command load-to-return 1.774s
+
+03:51:12   rescue-no-open
+3-3 BOOTSEL address 89, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+3-3 CDC address 90, E5948D0BD2389D08 at 100mA
+3-3 BOOTSEL address 91, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+no-open load-to-return 11.225s
+
+03:51:28   rescue-stall
+3-3 BOOTSEL address 91, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+3-3 CDC address 92, E5948D0BD2389D08 at 100mA
+R33 uid=E5948D0BD2389D08 image=rescue hz=150000000 guard_us=9491077
+R33 STALL
+3-3 BOOTSEL address 93, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+stall load-to-return 11.191s
+
+03:54:30   rescue-command-v2
+3-3 BOOTSEL address 93, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+3-3 CDC address 94, E5948D0BD2389D08 at 100mA
+R33 uid=E5948D0BD2389D08 image=rescue hz=150000000 guard_us=9484692 confirmed=0
+R33 BOOTSEL
+3-3 BOOTSEL address 95, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+command load-to-return 1.788s
+
+03:55:05   rescue-stall-v2
+3-3 BOOTSEL address 97, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+3-3 CDC address 98, E5948D0BD2389D08 at 100mA
+R33 uid=E5948D0BD2389D08 image=rescue hz=150000000 guard_us=9498546 confirmed=0
+R33 STALL
+3-3 BOOTSEL address 99, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+stall load-to-return 11.216s
+
+03:55:26   ram33-no-open
+3-3 BOOTSEL address 99, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+3-3 CDC address 100, E5948D0BD2389D08 at 100mA
+3-3 BOOTSEL address 101, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+untouched CDC to ROM 11.303
+
+03:57:56   install
+3-3 BOOTSEL address 107, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+3-3 BOOTSEL address 107, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+3-3 BOOTSEL address 107, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+verified installed SHA-256 219967ea5aa53d5e7174efb2542bfbafdee41d3c85a0e0a00aa7eefaf25cb230
+
+03:58:51   readback
+3-3 BOOTSEL address 107, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+verified installed SHA-256 219967ea5aa53d5e7174efb2542bfbafdee41d3c85a0e0a00aa7eefaf25cb230
+3-3 BOOTSEL address 107, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+rest of flash identical 16719872 bytes, full digest c719f599c19b0cbd44eb1d898e002b80e5500707d358578f0beca689af0585b7
+
+03:59:12   fm33-no-open
+3-3 BOOTSEL address 107, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+verified installed SHA-256 219967ea5aa53d5e7174efb2542bfbafdee41d3c85a0e0a00aa7eefaf25cb230
+3-3 CDC address 108, E5948D0BD2389D08 at 100mA
+3-3 BOOTSEL address 109, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+flash CDC no-open to ROM 11.207
+
+03:59:21   fm33-boot
+3-3 BOOTSEL address 109, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+verified installed SHA-256 219967ea5aa53d5e7174efb2542bfbafdee41d3c85a0e0a00aa7eefaf25cb230
+3-3 CDC address 110, E5948D0BD2389D08 at 100mA
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9527153 confirmed=0
+R33 KEEP
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9999981 confirmed=1
+
+03:59:21   fm33-serial
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9999981 confirmed=1
+R33 BOOTSEL
+3-3 BOOTSEL address 111, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+
+03:59:23   fm33-return
+3-3 BOOTSEL address 111, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+verified installed SHA-256 219967ea5aa53d5e7174efb2542bfbafdee41d3c85a0e0a00aa7eefaf25cb230
+3-3 CDC address 112, E5948D0BD2389D08 at 100mA
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9526565 confirmed=0
+R33 KEEP
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9999982 confirmed=1
+
+04:01:25   midstop
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9999981 confirmed=1
+R33 end=aborted hz=150000000 khz=150000 width=12 slots=1283 late=0 work=616 worst=616 slow=0 total=187522 synth=569 render=126139 mix=4 mixing=5132 hash=d34a5b52 first=19297 peak=23654 clips=0 voices=36 active=36 attacks=39 releases=3 stolen=0 ignored=0 sustained=2 elapsed=855970
+stop round trip ms 1.85
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9999981 confirmed=1
+
+04:01:35   midbootsel
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9999978 confirmed=1
+R33 BOOTSEL
+3-3 BOOTSEL address 113, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+serial-to-ROM s 0.692
+
+04:01:37   midresume
+3-3 BOOTSEL address 113, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+verified installed SHA-256 219967ea5aa53d5e7174efb2542bfbafdee41d3c85a0e0a00aa7eefaf25cb230
+3-3 CDC address 114, E5948D0BD2389D08 at 100mA
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9522882 confirmed=0
+R33 KEEP
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9999978 confirmed=1
+
+04:01:49   idle
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9999981 confirmed=1

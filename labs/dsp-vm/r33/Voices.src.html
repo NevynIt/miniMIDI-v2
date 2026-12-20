@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en" data-register="instrument">
+<head>
+<title>How many FM voices fit on one RP2350? · miniMIDI</title>
+<link rel="stylesheet" href="kit.css" data-ve-kit>
+<style>
+:root{--accent:light-dark(#006d58,#89dfc4);--hot:light-dark(#a33c13,#ffc28f)}
+main{max-width:1000px}
+header{padding-top:var(--s-4)}
+.brand,.controls,.group,.stats,.info,.ticks{display:flex;align-items:center;gap:var(--s-3);flex-wrap:wrap}
+.brand,.controls,.stats,.info,.ticks{justify-content:space-between}
+.brand{margin-bottom:var(--s-5)}
+.brand a{display:inline-flex;align-items:center;gap:var(--s-2);font-weight:750;color:var(--text);text-decoration:none}
+.brand svg,.signal{color:var(--accent)}
+.brand span,.ticks,.info,.stats strong,.duration{font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.brand span,.info,.ticks,.group,.stats small{font-size:var(--t-small);color:var(--text-dim)}
+h1{font-size:clamp(2rem,4.7vw,3.8rem);letter-spacing:-.043em;line-height:1.04}
+figure{margin-top:var(--s-4)}
+.controls{padding:var(--s-3) 0;border-block:1px solid var(--border)}
+.group{gap:var(--s-2)}
+.group button{padding:var(--s-2) var(--s-3);border:1px solid var(--border-bright);border-radius:var(--r-1);font:inherit;font-weight:650;background:transparent;color:var(--text);cursor:pointer}
+.group button[aria-pressed=true]{color:var(--bg);background:var(--accent);border-color:var(--accent)}
+.group button:disabled{opacity:.42;cursor:default;text-decoration:line-through}
+.group button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.stats{margin:var(--s-3) 0;gap:var(--s-2)}
+.stats strong,.stats small{display:block}
+.stats strong{font-size:clamp(1.1rem,3vw,1.8rem);line-height:1.45}
+.stats .hot,#message.hot{color:var(--hot)}
+.chart{position:relative;margin:0 6px}
+.chart svg{width:100%;height:174px;display:block;cursor:crosshair;touch-action:pan-y}
+.chart path,.chart line{vector-effect:non-scaling-stroke}
+.chart .axis{stroke:var(--border-bright);stroke-width:1;stroke-dasharray:4 4}
+#trace{stroke:var(--accent);stroke-width:2;fill:none;stroke-linejoin:round}
+#fill{fill:var(--accent);opacity:.11}
+#cursor{stroke:var(--text);stroke-width:1.5}
+#missing{fill:var(--border);opacity:.5}
+#over{stroke:var(--hot);stroke-width:3}
+.chart input{width:100%;margin:0;min-height:23px;cursor:pointer;accent-color:var(--accent)}
+.info{border-bottom:1px solid var(--border);padding:var(--s-2) 0 var(--s-3);color:var(--text)}
+.ticks{margin-bottom:var(--s-1);font-size:13px}
+.duration{font-size:.96em;text-align:right}
+.compare{display:grid;grid-template-columns:max-content 1fr max-content;gap:var(--s-3);align-items:center}
+.meter{height:1.2rem;background:var(--border);border-right:1px dashed var(--text-dim)}
+.meter b{display:block;height:100%;background:var(--accent)}
+.meter.dim b{background:var(--text-dim)}
+@media(max-width:600px){
+.brand,.stats,.controls,.info,.group{gap:8px}
+.group button{padding:7px 9px}
+.group:last-child{display:grid;grid-template-columns:repeat(5,1fr);width:100%}
+.stats{display:grid;grid-template-columns:repeat(2,1fr)}
+.compare{font-size:13px;gap:8px}
+.chart svg{height:138px}
+.ticks,.brand span,.info{font-size:12px}
+}
+@media print{.controls,.chart input{display:none}}
+</style>
+</head>
+<body><main>
+<header>
+<div class="brand"><a href="/minimidi" aria-label="miniMIDI Labs index"><svg width="35" height="24" viewBox="0 0 35 24" aria-hidden="true"><path d="M2 10v4M8 5v14M14 2v20M20 9v6M26 4v16M32 9v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>miniMIDI</a><span>R33 · DSP-VM · 48 kHz</span></div>
+<h1>36 FM voices on one RP2350</h1>
+<p class="lead">At 150 MHz, the chord fits with 5 µs to spare. Start with <b>30 voices</b> to leave 116 µs for other work.</p>
+</header>
+<figure>
+<div id="controls" class="controls"></div>
+<div class="stats" aria-live="polite">
+<span><small>Worst block</small><strong class="signal" id="peak">662 µs</strong></span>
+<span><small>Over budget</small><strong id="long">0 blocks</strong></span>
+<span><small>Missed targets</small><strong id="miss">0</strong></span>
+<span><small>Max backlog</small><strong id="lag">0 µs</strong></span>
+</div>
+<div class="chart">
+<div class="ticks"><span>Chord attack</span><span>666.7 µs ┈</span><span>Release</span></div>
+<svg viewBox="0 0 530 400" preserveAspectRatio="none" role="img" aria-label="Time taken by each 32-frame job from slot 1070 through 1600" id="plot">
+<rect id="missing" x="530" width="0" height="400"/>
+<path class="axis" d="M0 66.667H530 M30 0V400 M477 0V400"/>
+<path id="fill"/><path id="trace"/><path id="over"/>
+<line id="cursor" x1="477" x2="477" y1="0" y2="400"/>
+</svg>
+<input id="scrub" aria-label="Inspect a block of the chord" type="range" min="1070" max="1600" value="1547">
+</div>
+<div class="info"><span id="slot">Slot 1,547</span><span id="detail">662 µs total · 566 µs synth · 0 µs lag</span></div>
+<figcaption><span class="fig-n"></span><span id="message">Preparing the release took 662 µs, more than the 616 µs attack.</span></figcaption>
+</figure>
+<section>
+<h2>18 voices, same samples, 32% less time</h2>
+<figure>
+<div class="compare">
+<span>RP2040 · 120 MHz</span><div class="meter dim"><b style="width:93.75%"></b></div><span class="duration">625 µs</span>
+<span>RP2350 · 120 MHz</span><div class="meter"><b style="width:63.3%"></b></div><span class="duration">422 µs</span>
+<span>RP2350 · 150 MHz</span><div class="meter"><b style="width:50.55%"></b></div><span class="duration">337 µs</span>
+</div>
+<figcaption><span class="fig-n"></span>The worst block took 32% less time at the same clock. The RP2040 drove real TDM. The RP2350 used a timer and internal memory.</figcaption>
+</figure>
+</section>
+<section class="sources" aria-label="Sources"><p class="ve-label caps">Evidence</p><p>One core · native Fixed16 fm2 · 32 frames per block · 20 December 2026 UTC. Select a voice count and drag along the chord. The plot shows the first installed run at each setting. Counts cover the full run. Each trace stops at the last computed block.</p>
+<p><code>r33/results/bench.csv</code> · <code>r33/results/timing.bin.gz</code> · <code>spread/results/bench.csv</code></p></section>
+</main>
+<script>
+const data=R33_DATA;
+const el=id=>document.getElementById(id);
+const state={mhz:150,count:36,slot:1547};
+function model({mhz,count,slot}){
+  const r=data[mhz+"-"+count], i=slot-1070;
+  let message="Preparing the release took "+r.work+" µs, more than the "+r.timing[30][0]+" µs attack.";
+  if(r.late) message="The chord filled the ring. The run stopped before slot "+r.slots.toLocaleString("en-US")+". The shaded region has no measurements.";
+  else if(r.slow) message="The ring absorbed "+(r.slow===1?"one long block":"three long blocks")+". All 3,300 results met their targets.";
+  else if(mhz===150&&count===30) message="Even the mass release left "+Math.round(2000/3-r.work)+" µs in the block.";
+  return {...r, count, i, message};
+}
+function group(label,values,key){
+  const g=document.createElement("div");
+  g.className="group";g.setAttribute("role","group");g.setAttribute("aria-label",label);g.textContent=label;
+  for(const val of values){
+    const btn=document.createElement("button");
+    btn.type="button";btn.dataset[key]=val;
+    btn.addEventListener("click",()=>{state[key]=val;
+      if(state.mhz===120&&state.count>33)state.count=33;
+      state.slot=model(state).peakSlot;
+      draw()});
+    g.append(btn);
+  }
+  el("controls").append(g);
+}
+group("MHz",[120,150],"mhz");group("Voices",[18,21,24,27,30,33,36,39,42],"count");
+function inspect(){
+  const m=model(state), point=m.timing[m.i];
+  el("scrub").value=state.slot;
+  el("cursor").setAttribute("x1",m.i);el("cursor").setAttribute("x2",m.i);
+  el("slot").textContent="Slot "+state.slot.toLocaleString("en-US");
+  el("detail").textContent=point?point[0]+" µs total · "+point[2]+" µs synth · "+point[1]+" µs lag":"Stopped before this slot";
+}
+function draw(){
+  const m=model(state);
+  for(const button of el("controls").querySelectorAll("button")){
+    const key=button.dataset.mhz?"mhz":"count", value=Number(button.dataset[key]);
+    button.textContent=value;
+    button.disabled=key==="count"&&!data[state.mhz+"-"+value];
+    button.setAttribute("aria-pressed",state[key]===value);
+  }
+  for(const [id,value,unit] of [["peak",m.work," µs"],["long",m.slow,m.slow===1?" block":" blocks"],["lag",m.maxLag," µs"],["miss",m.late,""]]){
+    el(id).textContent=value.toLocaleString("en-US")+unit;
+    el(id).classList.toggle("hot",id==="peak"?m.work>666:id==="miss"?m.late>0:id==="long"?m.slow>0:false);
+  }
+  const last=m.timing.length-1;
+  const path=m.timing.map(([w],i)=>(i?"L":"M")+i+" "+(400-w/2)).join("");
+  el("trace").setAttribute("d",path);
+  el("fill").setAttribute("d",path+"L"+last+" 400H0Z");
+  el("over").setAttribute("d",m.timing.map(([w],i)=>w>666?"M"+i+" 66.667V"+(400-w/2):"").join("")||"M0 0");
+  el("missing").setAttribute("x",last);el("missing").setAttribute("width",530-last);
+  el("message").textContent=m.message;
+  el("message").classList.toggle("hot",m.late>0);
+  inspect();
+}
+el("scrub").oninput=e=>{state.slot=+e.target.value;inspect()};
+function pick(e){
+  const rect=el("plot").getBoundingClientRect();
+  state.slot=1070+Math.max(0,Math.min(530,Math.round((e.clientX-rect.left)*530/rect.width)));
+  inspect();
+}
+el("plot").onpointerdown=pick;
+el("plot").onpointermove=e=>{if(e.buttons===1)pick(e)};
+draw();
+</script>
+</body></html>
