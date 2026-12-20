@@ -1,0 +1,222 @@
+{
+  "format": "miniMIDI.performance",
+  "version": 1,
+  "name": "NIGHT 8",
+  "song": {
+    "path": "song.sqc",
+    "format": "SQC1",
+    "slotsPerTrack": 8,
+    "bars": 8,
+    "beatsPerBar": 4,
+    "tempoMilliBpm": 125000,
+    "ticksPerQuarter": 2880000,
+    "frameRate": 48000,
+    "endFrameExclusive": 737280,
+    "loop": false,
+    "reference": "events.json",
+    "columns": [
+      "frame",
+      "track",
+      "status",
+      "a",
+      "b"
+    ]
+  },
+  "setup": "setup.lua",
+  "index": "set.mmi",
+  "programs": [
+    {
+      "bank": 0,
+      "program": 0,
+      "name": "Reed",
+      "source": "Keys/Reed.sf2"
+    },
+    {
+      "bank": 0,
+      "program": 1,
+      "name": "Halo",
+      "source": "Bells/Halo.dspreset"
+    },
+    {
+      "bank": 0,
+      "program": 2,
+      "name": "Pocket",
+      "source": "Kit/Pocket.dspreset"
+    }
+  ],
+  "kit": {
+    "program": 2,
+    "velocities": [
+      32,
+      64,
+      96,
+      120
+    ],
+    "pads": [
+      {
+        "name": "Kick",
+        "key": 36,
+        "path": "Kit/Hits/Kick.wav"
+      },
+      {
+        "name": "Snare",
+        "key": 38,
+        "path": "Kit/Hits/Snare.wav"
+      },
+      {
+        "name": "Hat",
+        "key": 42,
+        "path": "Kit/Hits/Hat.wav"
+      },
+      {
+        "name": "Open",
+        "key": 46,
+        "path": "Kit/Hits/Open.wav"
+      },
+      {
+        "name": "Clap",
+        "key": 39,
+        "path": "Kit/Hits/Clap.wav"
+      },
+      {
+        "name": "Low",
+        "key": 41,
+        "path": "Kit/Hits/Low.wav"
+      },
+      {
+        "name": "High",
+        "key": 45,
+        "path": "Kit/Hits/High.wav"
+      },
+      {
+        "name": "Ride",
+        "key": 49,
+        "path": "Kit/Hits/Ride.wav"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "track": 0,
+      "channel": 0,
+      "program": 0
+    },
+    {
+      "track": 1,
+      "channel": 1,
+      "program": 1
+    },
+    {
+      "track": 2,
+      "channel": 9,
+      "program": 2
+    }
+  ],
+  "mix": {
+    "bus": "sampler",
+    "insert": "Ember",
+    "levelPercent": 100,
+    "pan": 0,
+    "mute": false,
+    "output": "main"
+  },
+  "settings": {
+    "clock": "internal",
+    "clockSend": false,
+    "remoteTransport": false,
+    "recordStart": "play",
+    "keys2": "direct",
+    "monitorInputs": "musical",
+    "recordInputs": "musical",
+    "playOnLoad": false,
+    "armOnLoad": false
+  },
+  "license": "LICENSE.txt",
+  "files": [
+    {
+      "path": "Keys/Reed.sf2",
+      "bytes": 53448,
+      "crc32": "fabbd6dd"
+    },
+    {
+      "path": "Bells/Halo.dspreset",
+      "bytes": 147,
+      "crc32": "1c580584"
+    },
+    {
+      "path": "Bells/Chime.wav",
+      "bytes": 39734,
+      "crc32": "e866bb4d"
+    },
+    {
+      "path": "Kit/Pocket.dspreset",
+      "bytes": 647,
+      "crc32": "a3c21f7a"
+    },
+    {
+      "path": "Kit/Hits/Kick.wav",
+      "bytes": 14156,
+      "crc32": "3390fd39"
+    },
+    {
+      "path": "Kit/Hits/Snare.wav",
+      "bytes": 8864,
+      "crc32": "eb08229d"
+    },
+    {
+      "path": "Kit/Hits/Hat.wav",
+      "bytes": 4014,
+      "crc32": "edcd6e94"
+    },
+    {
+      "path": "Kit/Hits/Open.wav",
+      "bytes": 14156,
+      "crc32": "2a4ec689"
+    },
+    {
+      "path": "Kit/Hits/Clap.wav",
+      "bytes": 9306,
+      "crc32": "7a42fe76"
+    },
+    {
+      "path": "Kit/Hits/Low.wav",
+      "bytes": 11952,
+      "crc32": "60276766"
+    },
+    {
+      "path": "Kit/Hits/High.wav",
+      "bytes": 9746,
+      "crc32": "df72585a"
+    },
+    {
+      "path": "Kit/Hits/Ride.wav",
+      "bytes": 17244,
+      "crc32": "5dd89c6d"
+    },
+    {
+      "path": "set.mmi",
+      "bytes": 922,
+      "crc32": "2c7425c9"
+    },
+    {
+      "path": "setup.lua",
+      "bytes": 238,
+      "crc32": "17fe7f4b"
+    },
+    {
+      "path": "song.sqc",
+      "bytes": 6819,
+      "crc32": "ac5b1296"
+    },
+    {
+      "path": "events.json",
+      "bytes": 8030,
+      "crc32": "2476b433"
+    },
+    {
+      "path": "LICENSE.txt",
+      "bytes": 1064,
+      "crc32": "1b3cf4be"
+    }
+  ]
+}

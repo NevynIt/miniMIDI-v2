@@ -2,6 +2,10 @@
 
 [**Open mMedia in the miniMIDI gallery**](https://nevynit.github.io/miniMIDI-v2/mmedia/) · [Instrument sources](docs/CATALOG.md) · [SD card layout](docs/SD-CARD.md) · [Lab brief](BRIEF.md)
 
+**[Play NIGHT 8 on the Labs host](https://ai.dweomyr.it/minimidi/mmedia/#r46)** · [R46 portable performance](r46/README.md) · [Manifest](r46/manifest.json)
+
+Choose **Play** for eight bars of Reed keys, Halo bells and Pocket drums. **Download ZIP** includes the generated sounds, native score, event list, Lua setup and index. Unzip, move the whole folder and use **Check folder** to verify it locally.
+
 Press **Play demo** to hear Glass Bells. Try the **Soft** preset, tap the piano or press A S D F G. Choose Cloud Keys or Copper Pluck in the dock. Close the player, choose **Compare SoundFonts** and press **Play**. Switch A and B while the song runs. The browser generates all three instruments on demand. No card or downloads are needed for the demo.
 
 ## Play your own instruments
@@ -12,7 +16,7 @@ Press **Play demo** to hear Glass Bells. Try the **Soft** preset, tap the piano 
 4. Play A W S E D F T G Y H U J K, tap the keyboard or choose **Connect MIDI**. Space stops the phrase. Left and right step across preset and instrument boundaries. Page Up and Page Down change pages. 1–9 and 0 choose one of ten results. Enter selects the first visible result in a patch search. Only the autoplay preference persists.
 5. [Compare SoundFonts](https://nevynit.github.io/miniMIDI-v2/mmedia/#compare) with a built-in study or a local MIDI file. Changing a bank resumes at the same position. Start with small GM banks. Single-instrument banks may lack requested programs and two large banks can exhaust tab memory. The SpessaSynth link opens a separate site with its own file selection.
 
-The Decent Sampler preview handles mapped WAV and uncompressed AIFF samples, with AIFF previews limited to ten seconds. It omits effects, loops and scripted layers. The sampler below has a separate playback engine. Sequencer projects and writing to cards remain [future work](BRIEF.md).
+The Decent Sampler preview handles mapped WAV and uncompressed AIFF samples, with AIFF previews limited to ten seconds. It omits effects, loops and scripted layers. The sampler below has a separate playback engine. The R46 player uses one verified sequencer performance. General project editing and writing to cards remain [future work](BRIEF.md).
 
 ## Make a playable miniMIDI set
 

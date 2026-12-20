@@ -1,6 +1,5 @@
 import { prepare, read, reopen, palette, keyRange } from "./indexer.js";
 import encoded from "./sampler-wasm.js";
-import "./sampler.css";
 
 let current,
   collection = [];

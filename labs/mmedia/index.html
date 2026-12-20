@@ -120,6 +120,80 @@
         /></label>
       </div>
       <div id="library">
+        <section id="r46" aria-labelledby="nightTitle">
+          <div class="nightRow">
+            <div class="nightName">
+              <div class="tag">R46 &nbsp; / &nbsp; PORTABLE SET</div>
+              <h3 id="nightTitle">NIGHT 8</h3>
+              <span>8 bars · 125 BPM · D minor</span>
+            </div>
+            <div class="nightTimeline">
+              <div class="nightScore">
+                <svg
+                  viewBox="0 0 640 64"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                ></svg>
+                <span id="nightCursor" hidden></span>
+              </div>
+              <div class="nightLegend">
+                <span>Reed</span><span>Halo</span><span>Pocket kit</span>
+                <time id="nightTime">0:00 / 0:15</time>
+              </div>
+            </div>
+            <div class="nightActions">
+              <button id="nightPlay" aria-label="Play NIGHT 8">▶ Play</button>
+              <button id="nightDownload">Download ZIP</button>
+            </div>
+          </div>
+          <details id="nightDetails">
+            <summary>Pack contents and verification</summary>
+            <div class="nightInfo">
+              <div>
+                <h4>Three programs on bank 0</h4>
+                <p>
+                  0 · Reed keys (SoundFont)<br />1 · Halo bells (Decent
+                  Sampler)<br />2 · Pocket kit (eight WAVs)
+                </p>
+                <p>
+                  The pack includes the original sounds, score, event list, Lua
+                  setup and sample index.
+                  <button id="nightManifest">Save manifest</button>
+                </p>
+              </div>
+              <div>
+                <h4>Move the whole folder</h4>
+                <p>
+                  Unzip NIGHT 8. Move or rename the folder to JAZZ 90, then
+                  select the folder containing manifest.json. Change one sample
+                  in a copy to see which file fails.
+                </p>
+                <button id="nightCheck">Check folder</button>
+                <input
+                  type="file"
+                  id="nightFiles"
+                  webkitdirectory
+                  multiple
+                  hidden
+                />
+                <small>Checked locally. Lua stays off.</small>
+              </div>
+              <div>
+                <h4>Offline result</h4>
+                <p>
+                  Native and browser playback matched for all 737,280 stereo
+                  frames, including after Save As. The manifest and index both
+                  caught a one-bit edit in Kick.wav.
+                </p>
+                <p>
+                  This player runs the sequencer’s 122 attacks through Ember. SD
+                  timing awaits a bench test.
+                </p>
+              </div>
+            </div>
+          </details>
+          <p id="nightStatus" role="status"></p>
+        </section>
         <div class="search">
           <svg
             width="19"

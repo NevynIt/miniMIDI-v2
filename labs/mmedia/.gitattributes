@@ -1,2 +1,9 @@
 # Vite output includes literal spaces inside SpessaSynth template strings.
 artifacts/assets/* linguist-generated=true -whitespace
+# The movable R46 pack checks these payloads byte for byte on every platform.
+LICENSE text eol=lf
+r46/*.json text eol=lf
+r46/*.lua text eol=lf
+r46/*.sh text eol=lf
+r46/*.mmi binary
+r46/*.sqc binary

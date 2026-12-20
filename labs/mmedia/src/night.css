@@ -1,0 +1,161 @@
+#r46 {
+  scroll-margin-top: 16px;
+  border-radius: 16px;
+  padding: 18px 22px;
+  background: #10373c;
+  color: #fffdf6;
+  margin-bottom: 22px;
+  font-size: 14px;
+}
+.nightRow,
+.nightActions,
+.nightLegend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.nightRow {
+  gap: clamp(20px, 3vw, 44px);
+}
+.nightName {
+  flex: none;
+}
+.nightName h3 {
+  margin: 3px 0;
+  letter-spacing: -0.025em;
+  font-size: 27px;
+}
+.nightName span,
+#r46 small {
+  color: #b7d5d2;
+}
+.nightTimeline {
+  flex: 1;
+}
+.nightScore {
+  position: relative;
+  overflow: hidden;
+}
+.nightScore svg {
+  width: 100%;
+  height: 64px;
+  display: block;
+}
+#nightCursor {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: #fff;
+}
+.nightLegend {
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 3px;
+}
+.nightLegend span:first-child {
+  color: #88dfc7;
+}
+.nightLegend span:nth-child(2) {
+  color: #ffcf64;
+}
+.nightLegend span:nth-child(3) {
+  color: #ff967d;
+}
+#nightTime {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+#r46 button {
+  border-color: #85aba9;
+  color: #fffdf6;
+}
+#r46 button:hover {
+  background: #21605d;
+}
+#r46 #nightPlay {
+  background: #ffcf64;
+  color: #172734;
+  border-color: transparent;
+  min-width: 88px;
+}
+#r46 #nightPlay:hover {
+  background: #ffe5a0;
+}
+#r46 :focus-visible {
+  outline-color: #ffcf64;
+}
+#nightDetails {
+  margin-top: 11px;
+}
+#nightDetails summary {
+  color: #bfeae1;
+  width: fit-content;
+}
+.nightInfo {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px;
+  margin-top: 14px;
+  padding-top: 15px;
+  border-top: 1px solid #547273;
+}
+.nightInfo h4 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+.nightInfo p {
+  color: #d8e6e3;
+  margin-bottom: 8px;
+}
+#r46 small {
+  display: inline-block;
+  margin-top: 6px;
+}
+#nightCheck {
+  margin-right: 8px;
+}
+#r46 #nightManifest {
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#nightStatus:not(:empty) {
+  margin-top: 10px;
+  color: #ffdc94;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 860px) {
+  .nightRow {
+    flex-wrap: wrap;
+    gap: 14px 24px;
+  }
+  .nightTimeline {
+    min-width: 235px;
+  }
+  .nightActions {
+    flex-basis: 100%;
+  }
+  .nightInfo {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+@media (max-width: 550px) {
+  #r46 {
+    padding: 16px;
+  }
+  .nightName {
+    width: 100%;
+  }
+  .nightTimeline {
+    min-width: 100%;
+  }
+  .nightActions {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .nightLegend {
+    gap: 8px;
+  }
+}

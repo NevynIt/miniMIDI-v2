@@ -1,3 +1,5 @@
+import "./sampler.css";
+import { nightView } from "./night.js";
 import { attachSampler, forgetSet } from "./sampler.js";
 import catalog from "./catalog.json";
 import { scan, walk, accepted, type Item, type Files } from "./scan";
@@ -228,6 +230,7 @@ function updateView() {
       : "Browse sources for 75 SoundFonts and 12 Decent Sampler packs. Your files stay on this device.";
   }
   demo.hidden = library !== "catalog" || comparisonFiles;
+  nightView(!comparing && !demo.hidden);
   get("reset").hidden = !demo.hidden;
 }
 for (const id of ["midi", "pick"]) {
