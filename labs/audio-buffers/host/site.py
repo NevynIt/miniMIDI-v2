@@ -3,6 +3,7 @@
 import base64
 import csv
 import gzip
+from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
@@ -77,7 +78,15 @@ def build():
     css += (lab / "view.css").read_text()
     css += (scope / "view.css").read_text()
     (OUT / "style.css").write_text(css)
-    (OUT / "index.html").write_text(html)
+
+    # A new replay must not reuse cached scripts or styles from an older build.
+    # Keep the original template for the self-contained file below.
+    hosted = html
+    for name in ("style.css", "engine.js", "app.js"):
+        version = sha256((OUT / name).read_bytes()).hexdigest()[:16]
+        hosted = hosted.replace(f'"{name}"', f'"{name}?v={version}"')
+    (OUT / "index.html").write_text(hosted)
+
     html = html.replace(
         '<link rel="stylesheet" href="style.css">', f"<style>{css}</style>"
     )

@@ -11,6 +11,28 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(
         args=["--no-sandbox", "--mute-audio", "--no-proxy-server"]
     )
+    # A returning visitor can still have the pre-R67 scripts and styles
+    # cached at the original URLs. Those files know neither replay.
+    page = browser.new_page()
+    for asset, mime in (("app.js", "text/javascript"), ("style.css", "text/css")):
+        page.route(
+            url + asset,
+            lambda route, request, mime=mime: route.fulfill(
+                body="/* earlier build */", content_type=mime
+            ),
+        )
+    page.goto(url + "#r71")
+    page.click('[data-ticks="-6"]')
+    page.click('[data-take="perframe"]')
+    traces = page.locator("#scope-lines path").count()
+    captures = page.locator("#gate-take option").count()
+    print("Cached assets check: R71 paths", traces, "R67 options", captures)
+    assert traces and "overlap" in page.inner_text("#scope-label")
+    assert captures and page.inner_text("#gate-read") == "A sends 0"
+    for plot in (".scope-layout", ".gate-plot"):
+        assert page.locator(plot).evaluate("el => getComputedStyle(el).display") == "grid"
+    page.close()
+
     for width, height, source in [
         (1220, 970, url),
         (390, 844, (BUILD / "Switchback.html").as_uri()),
