@@ -6,6 +6,8 @@ Try **Glass Bells** at velocity **79**, then **80**. Play the same key with **A*
 
 **[R22 · One FM instrument across three boards](spread/README.md)** · 48 voices on the RP2040 rig. Compare the single-board render, a missing player and the cost of checking each return.
 
+**[R05 · One sweep, three controls](r05/README.md)** · Follow one Glasshouse curve through Glass, Echo and pan. [Bindings](r05/bindings.json) · [Timestamped trace](r05/results/trace.csv)
+
 ## Glass Tide · take over a six-voice FM performance
 
 **[Play in your browser](https://nevynit.github.io/miniMIDI-v2/dsp-vm/tide.html)** · **[Download Pico · RP2040](artifacts/dsp-vm-tide-pico-rp2040.uf2)** · **[Download Pico 2 · RP2350](artifacts/dsp-vm-tide-pico2-rp2350.uf2)**

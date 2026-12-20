@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en" data-register="instrument">
+<head>
+<title>Glasshouse · One sweep, three controls</title>
+<link rel="stylesheet" href="kit.css" data-ve-kit>
+<style>
+:root { --accent: light-dark(#00705c,#80e2c2) }
+main {max-width:1060px}
+header {padding-top:var(--s-4)}
+.brand,.tools,.readout,.pair{display:flex;align-items:center;gap:var(--s-3);flex-wrap:wrap}
+.brand {justify-content:space-between;margin-bottom:var(--s-5)}
+.brand a {display:inline-flex;align-items:center;gap:var(--s-2);font-weight:750;color:var(--text);text-decoration:none}
+.brand svg {color:var(--accent)}
+.brand span,output,.clock,.tick {font-variant-numeric:tabular-nums;font-family:ui-monospace,monospace}
+.brand span,.tick,.clock {font-size:var(--t-small);color:var(--text-dim)}
+h1 {font-size:clamp(2rem,4.7vw,3.8rem);letter-spacing:-.045em;line-height:1.04}
+figure {margin-top:var(--s-4)}
+.tools {gap:var(--s-2);margin-bottom:var(--s-4)}
+.tools button {padding:var(--s-2) var(--s-3);border:1px solid var(--border-bright);border-radius:var(--r-1);font:inherit;font-weight:600;background:transparent;color:var(--text);cursor:pointer}
+.tools button[aria-pressed=true]{color:var(--bg);background:var(--accent);border-color:var(--accent)}
+.tools button:focus-visible,input:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+.readout{justify-content:space-between;padding-top:var(--s-3)}
+.strip{display:grid;grid-template-columns:9rem 1fr;align-items:center;gap:var(--s-3);border-top:1px solid var(--border)}
+.strip label{font-size:var(--t-small);font-weight:550;display:grid;gap:var(--s-1)}
+output{font-size:clamp(1rem,2.4vw,1.35rem);font-weight:650;line-height:1.3}
+.strip svg {height:92px;width:100%;display:block;cursor:crosshair;touch-action:pan-y}
+.tight .strip svg{height:74px}
+.plot .line{stroke:currentColor;fill:none;stroke-width:1.75;vector-effect:non-scaling-stroke}
+.plot .cursor,.plot .pos{stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke}
+.plot .pos{fill:var(--accent)}
+.plot .guide{stroke:var(--border-bright);stroke-width:1;stroke-dasharray:3 5;vector-effect:non-scaling-stroke}
+.slider{margin-left:calc(9rem + var(--s-3))}
+.slider input{margin:0;width:100%;accent-color:var(--accent);cursor:pointer;min-height:26px}
+.tick {display:flex;justify-content:space-between}
+.take {color:var(--accent);font-weight:650}
+.pair{gap:var(--s-5);align-items:flex-start}
+.pair>div{flex:1;min-width:220px}
+.pair h3{margin:0 0 var(--s-2)}
+.panline{display:flex;align-items:center;width:100%;height:2.4rem;position:relative}
+.panline:before{content:"";width:100%;height:1px;background:var(--border-bright)}
+.panline i {position:absolute;width:3px;height:60%;left:50%;background:var(--border-bright)}
+.panline b {position:absolute;width:12px;height:12px;background:var(--accent);border-radius:50%;transform:translateX(-50%)}
+@media (max-width:600px){
+.strip {grid-template-columns:6.3rem 1fr;gap:var(--s-2)}
+.slider {margin-left:calc(6.3rem + var(--s-2))}
+.tools button{font-size:var(--t-small);padding:var(--s-2)}
+#overview .tools {display:grid;grid-template-columns:repeat(2,1fr)}
+.brand{gap:var(--s-2)}
+.clock,.brand span,.tick{font-size:12px}
+.strip svg {height:82px}
+}
+</style>
+</head>
+<body><main>
+<header>
+<div class="brand"><a href="/minimidi" aria-label="miniMIDI Labs index"><svg width="35" height="24" viewBox="0 0 35 24" aria-hidden="true"><path d="M2 10v4M8 5v14M14 2v20M20 9v6M26 4v16M32 9v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>miniMIDI</a><span>R05 · DSP-VM · 48 kHz</span></div>
+<h1>One sweep, three controls</h1>
+<p class="lead">Glass gets brighter as the sound moves right and the echoes fade faster.</p>
+</header>
+<figure id="overview">
+<div class="tools" role="group" aria-label="Performance"><button data-run="straightA">Score</button><button data-run="takeoverA" aria-pressed="true">Add knob</button><button data-run="takeoverB">Board B</button><button data-run="lossB">Lost updates</button></div>
+<div class="tracks"></div>
+<div class="slider"><input type="range" min="288000" max="408000" value="308417" aria-label="Frame of performance"><div class="tick"><span>6.00 s</span><span>8.50 s</span></div></div>
+<div class="readout"><span class="take"></span><span class="clock"></span></div>
+<figcaption><span class="fig-n"></span><span id="what">The knob takes over at frame 308,417 until the next point at 316,800.</span></figcaption>
+</figure>
+<section>
+<h2>Colour changes inside a block</h2>
+<p>At frame 288,124 the score interrupts CC74. Scrub across that frame to compare three ways to read Colour.</p>
+<figure id="detail" class="tight">
+<div class="tools" role="group" aria-label="Block size"><button data-size="48" aria-pressed="true">48 frames</button><button data-size="64">64 frames</button><button id="point">Go to write</button></div>
+<div class="tracks"></div>
+<div class="slider"><input type="range" min="287984" max="288383" value="288123" aria-label="Detail frame"><div class="tick"><span>287,984</span><span>288,383</span></div></div>
+<div class="readout"><span class="take"></span><span class="clock"></span></div>
+<figcaption><span class="fig-n"></span>The later reader sees the block’s last value early. The timed step lands on cue. The 5 ms glide starts from the last rendered value.</figcaption>
+</figure>
+</section>
+<section>
+<h2>Swap Pulse and Glass</h2>
+<figure id="lfo" class="tight">
+<div class="tracks"></div>
+<div class="slider"><input type="range" min="1" max="95" value="47" aria-label="Pulse frame"><div class="tick"><span>1</span><span>48</span><span>95</span></div></div>
+<div class="readout"><span class="take">Glass reads B2[0] in Fixed16</span><span class="clock"></span></div>
+<figcaption><span class="fig-n"></span>Glass first reads zero at frame 0, then the previous Pulse sample. Both graphs zoom in on values from 25,550 to 25,900.</figcaption>
+</figure>
+</section>
+<section>
+<h2>Jump past the sweep</h2>
+<figure>
+<div class="pair">
+<div><h3>Straight to bar 9</h3><span class="clock">Glass · Echo · 80% right</span><div class="panline"><i></i><b id="straight"></b></div></div>
+<div><h3>Bar 2 to bar 9</h3><span class="clock">Felt · Room · Centre</span><div class="panline"><i></i><b id="jump"></b></div></div>
+</div>
+<figcaption><span class="fig-n"></span>A jump skips the switch and all nine fade points. The held D3 stays down.</figcaption>
+</figure>
+</section>
+<section class="sources" aria-label="Sources"><p class="ve-label caps">Sources</p>
+<p>Glasshouse-1 · R04 b7df872a2384 · R05 sweep-1. The graphs use C++ traces checked against WebAssembly. Board B uses a simulated 96-frame delay. This offline viewer is silent.</p></section>
+</main>
+<script>
+const data=R05_DATA
+const pct=x=>(x/100).toFixed(2)+'%'
+const pan=x=>x===0?'Centre':pct(Math.abs(x))+(x<0?' L':' R')
+const fmt=x=>x.toLocaleString('en-US')
+function chart(id,labels,limits,formats,model){
+ const root=document.getElementById(id),tracks=root.querySelector('.tracks'),bar=root.querySelector('input')
+ const lo=+bar.min,hi=+bar.max,x=t=>1000*(t-lo)/(hi-lo)
+ const lanes=labels.map((label,j)=>{
+   const el=document.createElement('div')
+   el.className='strip'
+   el.innerHTML='<label>'+label+'<output></output></label><svg class="plot" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-label="'+label+'"><path class="guide"/><path class="line"/><path class="cursor"/><path class="pos"/></svg>'
+   tracks.append(el)
+   const svg=el.querySelector('svg')
+   function drag(e){
+     const r=svg.getBoundingClientRect()
+     bar.value=lo+Math.round((hi-lo)*(e.clientX-r.left)/r.width)
+     scrub()
+   }
+   svg.onpointerdown=e=>{svg.setPointerCapture(e.pointerId);drag(e)}
+   svg.onpointermove=e=>{if(svg.hasPointerCapture(e.pointerId))drag(e)}
+   return el
+ })
+ const y=(j,v)=>92-84*(v-limits[j][0])/(limits[j][1]-limits[j][0])
+ let rows,offset
+ function scrub(){
+   const f=+bar.value
+   const row=rows.findLast(r=>r[0]<=f)
+   lanes.forEach((lane,j)=>{
+     const v=row[j+1],pos=x(f),height=y(j,v)
+     lane.querySelector('output').value=formats[j](v)
+     lane.querySelector('.cursor').setAttribute('d','M'+pos+' 3 V97')
+     lane.querySelector('.pos').setAttribute('d','M'+pos+' '+height+' h-6 h12')
+   })
+   root.querySelector('.clock').textContent='Frame '+fmt(f+offset)
+   if(id==='overview'){
+     const names={Sweep:'Score · Pan',Knob:'Knob · CC1 = 112',CC74:'Score · CC74',Colour:'Score · Colour'}
+     root.querySelector('.take').textContent=names[row[4]]+' at '+fmt(row[0]+offset)
+   }
+ }
+ function draw(){
+   const spec=model()
+   rows=spec.rows
+   offset=spec.offset||0
+   lanes.forEach((lane,j)=>{
+     let z=rows.findLast(r=>r[0]<=lo)
+     let line='M0 '+y(j,z[j+1])
+     for(const r of rows) if(r[0]>lo && r[0]<=hi)line+=' H'+x(r[0])+' V'+y(j,r[j+1])
+     lane.querySelector('.line').setAttribute('d',line+' H1000')
+     lane.querySelector('.guide').setAttribute('d',spec.guides.map(t=>'M'+x(t)+' 4 V96').join(' '))
+   })
+   scrub()
+ }
+ bar.oninput=scrub
+ draw()
+ return draw
+}
+let run='takeoverA',width=48
+const redraw=chart('overview',['Glass colour','Echo feedback','Pan'],[[0,4800],[0,7200],[-10000,10000]],[pct,pct,pan],()=>{
+ const offset=run.endsWith('B')?96:0
+ const rows=data[run].map(([t,...rest])=>[t-offset,...rest])
+ return {rows,offset,guides:rows.filter(r=>r[0]>=288000 && r[4]==='Sweep').map(r=>r[0])}
+})
+function select(el){
+ for(const b of el.parentNode.querySelectorAll('button')) if(b.dataset.run||b.dataset.size)b.setAttribute('aria-pressed',String(b===el))
+}
+const captions={straightA:'Nine pan points drive all three controls. CC74 and a direct Colour edit interrupt just Glass.',
+takeoverA:'The knob takes over at frame 308,417 until the next point at 316,800.',
+takeoverB:'Board B applies the same moves 96 frames later. The axis shows source time and the counter shows delivery.',
+lossB:'The Colour edit arrives late and the knob packet goes missing. Board B waits for the next real write.'}
+document.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>{
+ select(b);run=b.dataset.run;document.getElementById('what').textContent=captions[run];redraw()
+})
+const detail=chart('detail',['Block cell','Timed step','5 ms glide'],Array(3).fill([0,4000]),[pct,pct,pct],()=>{
+ const early=288124%width
+ document.querySelector('#detail .take').textContent='Cell changes '+early+' frames early'
+ return {rows:data[width],guides:[288124-early,288124]}
+})
+document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{select(b);width=+b.dataset.size;detail()})
+document.getElementById('point').onclick=()=>{document.querySelector('#detail input').value=288124;detail()}
+chart('lfo',['Pulse first','Glass first'],[[25550,25900],[25550,25900]],[fmt,fmt],()=>({rows:data.pulse,guides:[48]}))
+for(const name of ['jump','straight']) document.getElementById(name).style.left=(data[name+'A'].at(-1)[3]/200+50)+'%'
+</script>
+</body></html>

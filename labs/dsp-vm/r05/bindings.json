@@ -1,0 +1,22 @@
+{
+  "revision": "sweep-1",
+  "score": "glasshouse-1",
+  "hz": 48000,
+  "time": "absolute frame, then order within run",
+  "name": "Sweep",
+  "domain": [-10000, 10000],
+  "inputs": {
+    "Sweep": {"parameter": 1, "label": "Pan"},
+    "Knob": {"cc": 1, "range": [0, 127], "to": "Sweep"},
+    "Colour": {"parameter": 2, "label": "Colour", "to": "Glass.colour"},
+    "CC74": {"cc": 74, "range": [0, 127], "to": "Glass.colour"}
+  },
+  "outputs": {
+    "Glass.colour": {"reg": 16, "unit": "ratio / 10000", "sweep": [400, 4400], "direct": [0, 4800]},
+    "Echo.feedback": {"reg": 12, "unit": "ratio / 10000", "sweep": [7200, 1200]},
+    "Bus.pan": {"unit": "signed balance / 10000", "sweep": [-10000, 10000]}
+  },
+  "interpolation": {"frames": 240, "shape": "linear from last rendered value, first increment at delivery"},
+  "peer": {"destination": "B", "leadFrames": 96, "queue": 8, "late": "drop at window cutoff"},
+  "takeover": {"frame": 308417, "cc": 1, "value": 112}
+}
