@@ -1,0 +1,52 @@
+20000320 <flash_range_program>:
+20000320:	2380      	movs	r3, #128	@ 0x80
+20000322:	b5f0      	push	{r4, r5, r6, r7, lr}
+20000324:	0017      	movs	r7, r2
+20000326:	b085      	sub	sp, #20
+20000328:	1882      	adds	r2, r0, r2
+2000032a:	0004      	movs	r4, r0
+2000032c:	9103      	str	r1, [sp, #12]
+2000032e:	039b      	lsls	r3, r3, #14
+20000330:	429a      	cmp	r2, r3
+20000332:	d901      	bls.n	20000338 <flash_range_program+0x18>
+20000334:	f000 f908 	bl	20000548 <__hard_assertion_failure_veneer>
+20000338:	2614      	movs	r6, #20
+2000033a:	2518      	movs	r5, #24
+2000033c:	8830      	ldrh	r0, [r6, #0]
+2000033e:	882b      	ldrh	r3, [r5, #0]
+20000340:	4910      	ldr	r1, [pc, #64]	@ (20000384 <flash_range_program+0x64>)
+20000342:	4798      	blx	r3
+20000344:	882b      	ldrh	r3, [r5, #0]
+20000346:	9002      	str	r0, [sp, #8]
+20000348:	490f      	ldr	r1, [pc, #60]	@ (20000388 <flash_range_program+0x68>)
+2000034a:	8830      	ldrh	r0, [r6, #0]
+2000034c:	4798      	blx	r3
+2000034e:	882b      	ldrh	r3, [r5, #0]
+20000350:	9001      	str	r0, [sp, #4]
+20000352:	490e      	ldr	r1, [pc, #56]	@ (2000038c <flash_range_program+0x6c>)
+20000354:	8830      	ldrh	r0, [r6, #0]
+20000356:	4798      	blx	r3
+20000358:	882b      	ldrh	r3, [r5, #0]
+2000035a:	490d      	ldr	r1, [pc, #52]	@ (20000390 <flash_range_program+0x70>)
+2000035c:	9000      	str	r0, [sp, #0]
+2000035e:	8830      	ldrh	r0, [r6, #0]
+20000360:	4798      	blx	r3
+20000362:	0005      	movs	r5, r0
+20000364:	f7ff ff72 	bl	2000024c <flash_init_boot2_copyout>
+20000368:	9b02      	ldr	r3, [sp, #8]
+2000036a:	4798      	blx	r3
+2000036c:	9b01      	ldr	r3, [sp, #4]
+2000036e:	4798      	blx	r3
+20000370:	003a      	movs	r2, r7
+20000372:	0020      	movs	r0, r4
+20000374:	9903      	ldr	r1, [sp, #12]
+20000376:	9b00      	ldr	r3, [sp, #0]
+20000378:	4798      	blx	r3
+2000037a:	47a8      	blx	r5
+2000037c:	f7ff ff7e 	bl	2000027c <flash_enable_xip_via_boot2>
+20000380:	b005      	add	sp, #20
+20000382:	bdf0      	pop	{r4, r5, r6, r7, pc}
+20000384:	00004649 	.word	0x00004649
+20000388:	00005845 	.word	0x00005845
+2000038c:	00005052 	.word	0x00005052
+20000390:	00004346 	.word	0x00004346

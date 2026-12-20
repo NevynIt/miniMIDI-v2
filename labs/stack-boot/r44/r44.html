@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Update B from Lua · Stack Boot · miniMIDI</title>
+<link rel="stylesheet" href="style.css">
+<style>
+button{text-align:left;padding:19px;border-radius:14px}
+button[aria-pressed=true]{border-color:var(--mint);background:#193329}
+button span{display:block;color:var(--muted);font-size:14px;font-weight:450}
+button strong{margin-top:5px}
+code{display:block;background:#0d1417;color:var(--mint);padding:16px;border-radius:8px;overflow-wrap:anywhere;margin:12px 0}
+#bar{display:flex;height:8px;background:#111719;border-radius:4px;margin:12px 0;overflow:hidden}
+#bar i{background:var(--mint)}
+input{width:100%;margin:16px 0;accent-color:var(--mint)}
+article{margin:18px 0}
+article h2{margin-bottom:8px}
+article p{max-width:79ch}
+output{font-variant-numeric:tabular-nums}
+main>a{font-size:16px;margin-top:18px;color:var(--mint)}
+</style>
+<script defer src="r44.js"></script>
+<header><nav><a href="/minimidi" aria-label="miniMIDI Labs index"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><path d="M3 19V12M9 5V27M15 10V22M21 2V30M27 8V24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>miniMIDI</a><span>Stack Boot</span><small>R44 · REPLAY</small></nav></header>
+<main>
+<h1>Update B from Lua</h1>
+<p>One sampler · 1,458,176 bytes · Three physical YD-RP2040 boards</p>
+<p style="margin-top:14px">Choose a recorded transfer. These controls replay measurements and cannot flash a device.</p>
+<div id="boards" role="group" aria-label="Transfer duration"></div>
+<article aria-live="polite">
+<small id="source">LOADING RESULTS</small>
+<h2 id="heading"></h2>
+<code id="command"></code>
+<p id="narrative"></p>
+<label for="stage" style="display:block;margin-top:18px">Inspect a step in the recorded update</label>
+<input id="stage" type="range" min="0" max="9" value="0" disabled>
+<div class="line"><small id="position"></small><output id="elapsed"></output></div>
+</article>
+<article>
+<div class="line"><h2>Sector acknowledgements</h2><output id="sectorLabel"></output></div>
+<div id="bar"><i></i></div>
+<label>Inspect an accepted sector
+<input id="sector" type="range" min="1" max="356" value="352" disabled></label>
+<p id="checkpoint"></p>
+<p id="baseline" style="margin-top:12px"></p>
+</article>
+<details open><summary>What travels where?</summary>
+<p>Lua on A selects the image and transport. A handles offers, checks, resets and approvals over GP2/3 I²C. A also sends the payload on I²C or dedicated TDM. For UART, the PC sends the payload through the probe to B. The PC steps the test and supplies local terminal approvals on A for all three runs. B needs no USB data connection or SWD rescue.</p>
+<p>Transfer time includes both data segments, flash programming, receipts and C queries. It excludes the interruption, verification, operator wait, boots and separate SWD audits. These are single runs with different pacing. Reserve a maintenance window. This TDM setup stops the audio clock between bursts.</p>
+</details>
+<details><summary>What survives a restart?</summary>
+<p>On A, mm.write(60+7) deliberately stored 67. Loading a built-in demo and editing the note to 72 changed RAM. Stop and a save with no SD backend left 72 in memory. Restart returned the note to 60. All 4,096 saved bytes matched before and after. No card or audio device was used.</p>
+<p>On B, the first trial deliberately stalled. The watchdog restored the original voice. The same image passed on its second trial. Two digital mixes repeated after reset. Independent readback matched every byte and all six journal records after each transport.</p>
+</details>
+<details><summary>Firmware and memory costs</summary>
+<p id="memory"></p>
+<p>The TDM object uses 15,386 bytes of static RAM, including frame buffers. Direct UART reserves 4,107 bytes for input. I²C reserves 4,103 input bytes and 60 reply bytes. A 4,103-byte packet buffer is shared. These costs coexist even when a transport is idle.</p>
+<p id="digest" style="overflow-wrap:anywhere"></p>
+</details>
+<a href="r41.html">Earlier UART and I²C measurements →</a>
+</main></html>

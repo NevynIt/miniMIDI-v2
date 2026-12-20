@@ -1,0 +1,5 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+bash build.sh
+python3 -B verify.py | diff -u results/r44.json -
