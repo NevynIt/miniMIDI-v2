@@ -35,4 +35,4 @@ def write(name, html):
 session = pack("surfaces.html", "surfaces/demo.css", "surfaces/r66.json", 9)
 write("APC-Surfaces.html", session)
 write("APC-Files.html", session.replace("<body>", "<body data-files>"))
-write("APC-Chooser.html", pack("map.html", "map/look.css", "map/replay.json", 8))
+write("APC-Chooser.html", pack("map.html", "map/look.css", "map/replay.json", 2))

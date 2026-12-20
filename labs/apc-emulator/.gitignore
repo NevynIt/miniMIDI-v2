@@ -1,6 +1,8 @@
 /build/
 /node_modules/
 /web/surfaces/stock.js
+/web/map/chooser-r68.js
+/web/map/chooser-r68.js.tmp
 /hardware/__pycache__/
 /.private/
 

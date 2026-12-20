@@ -16,7 +16,7 @@
     files.className = "files-link";
     link.before(files);
     const chooser = document.createElement("a");
-    chooser.href = "./map.html";
+    chooser.href = "./map.html?build=r68-2";
     chooser.textContent = "Page chooser";
     chooser.className = "chooser-link";
     files.before(chooser);

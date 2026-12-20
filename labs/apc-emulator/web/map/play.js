@@ -491,6 +491,8 @@
   focus();
   device.addEventListener("focusout", () => device.classList.remove("initial"), { once: true });
 })().catch((err) => {
+  const mount = document.querySelector("#mount");
+  if (mount) mount.textContent = "The music engine could not start. Reload the chooser to try again.";
   document.querySelector("#status").textContent = err.message;
   console.error(err);
 });

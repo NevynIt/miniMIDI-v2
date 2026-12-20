@@ -12,9 +12,14 @@ HEADERS = $(foreach dir,$(INCLUDE),$(wildcard $(dir)/*.hpp $(dir)/*/*.hpp)) \
           ../sequencer/include/mini/detail/state.hpp ../sequencer/src/internal.hpp
 FLAGS = -std=c++20 -O2 -Ibuild $(addprefix -I,$(INCLUDE)) -DDSP_FIXED=1 -DDSP_PRECISION=16 -DDSP_PHASE_BITS=32
 ENGINE = web/surfaces/stock.js
+# Ship the chooser and its WASM exports as one cache entry. Earlier R31/R66
+# workbenches have already shipped incompatible code at surfaces/stock.js.
+CHOOSER = web/map/chooser-r68.js
+CHOOSER_SOURCES = $(ENGINE) web/surfaces/session.js web/surfaces/files.js web/surfaces/pages.js \
+                  web/map/views.js web/map/desk.js web/map/play.js
 
 # The R09 device and monitor also work without a compiler or sibling modules.
-serve: $(if $(and $(wildcard ../sequencer/src/editor.cpp),$(shell command -v $(EMXX))),$(ENGINE))
+serve: $(if $(and $(wildcard ../sequencer/src/editor.cpp),$(shell command -v $(EMXX))),$(CHOOSER))
 	python3 -m http.server 8103 --bind 0.0.0.0 --directory web
 
 standalone:
@@ -32,7 +37,10 @@ build/sine.inc: ../dsp-vm/tools/table.py
 	mkdir -p build
 	python3 $< $@ 1 16
 
-surfaces: $(ENGINE)
+$(CHOOSER): $(CHOOSER_SOURCES) Makefile
+	cat $(CHOOSER_SOURCES) > $@.tmp && mv $@.tmp $@
+
+surfaces: $(CHOOSER)
 	python3 surfaces/pack.py
 
 walkthrough: surfaces

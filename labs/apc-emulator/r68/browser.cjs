@@ -76,7 +76,7 @@ async function exercise(browser, url) {
   await p.goto(url);
   if (!local) {
     await p.click(".chooser-link");
-    await p.waitForURL("**/map.html");
+    await p.waitForURL("**/map.html?build=r68-2");
     eq(await p.getByRole("link", { name: "miniMIDI Labs" }).getAttribute("href"), "/minimidi");
   }
   await p.waitForSelector("apc-key-25");
@@ -260,14 +260,28 @@ async function prefix(browser) {
   p.setDefaultTimeout(4000);
   const index = "https://labs.invalid/minimidi",
     prefix = index + "/apc-emulator/";
+  // A browser that previously opened Files may have a fresh cached engine
+  // at the old URL. Model its missing R68 export without checking in WASM.
+  const legacy = fs.readFileSync(path.join(root, "web/surfaces/stock.js"), "utf8") + `
+    const oldFactory = createSurfaceEngine;
+    createSurfaceEngine = async () => {
+      const m = await oldFactory();
+      delete m._mapHit;
+      return m;
+    };
+  `;
   await p.route("**/*", (route) => {
     const url = route.request().url();
     if (url === index) return route.fulfill({ contentType: "text/html", body: "<title>Labs</title>" });
     assert.ok(url.startsWith(prefix), url);
+    if (new URL(url).pathname.endsWith("/surfaces/stock.js"))
+      return route.fulfill({ contentType: "text/javascript", body: legacy });
     return route.fulfill({ path: path.join(root, "web", url.slice(prefix.length) || "index.html") });
   });
   for (const method of ["tap", "Enter"]) {
     await p.goto(prefix + "map.html");
+    await p.waitForFunction(() => document.querySelector("#status").textContent !== "Ready");
+    eq(await p.locator("#status").textContent(), "Ready · Drums");
     await p.waitForSelector("apc-key-25");
     await p.locator("#open").tap();
     await p.locator("apc-key-25 .pad[data-note='32']").tap();
@@ -278,7 +292,7 @@ async function prefix(browser) {
     await p.waitForURL(index);
   }
   await p.close();
-  console.log("Hosted prefix · relative assets, mobile chooser, Labs return by symbol and Enter");
+  console.log("Hosted prefix · stale Files engine, mobile chooser, Labs return by symbol and Enter");
 }
 (async () => {
   const browser = await chromium.launch({ args: ["--disable-audio-output", "--mute-audio"] });

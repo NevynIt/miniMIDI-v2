@@ -1,6 +1,6 @@
 # R68 · Put the printed controls back to work
 
-[Play the A/B comparison](https://ai.dweomyr.it/minimidi/apc-emulator/map.html) · [Synthetic R61 replay](../web/map/replay.json) · [Printed legends and MIDI protocol](../PROTOCOL.md)
+[Play the A/B comparison](https://ai.dweomyr.it/minimidi/apc-emulator/map.html?build=r68-2) · [Synthetic R61 replay](../web/map/replay.json) · [Printed legends and MIDI protocol](../PROTOCOL.md)
 
 **Recommend B, Shift + Select, for R61.** Hold Shift, tap Select immediately above Stop, release the buttons and choose a lit pad. The picker latches, so the player never needs a third finger. Shift + ◀ returns to the previous page. The default opens on Drums. **Control map → Print map** gives a one-page reference.
 
@@ -43,6 +43,8 @@ The [views](../web/map/views.js) reuse all six [R31 factories](../web/surfaces/p
 The [session adapter](../surfaces/session.cpp) uses the stock patch and mixer. It reserves preview channels 15 and 16 for the two keyboards and preserves the original port IDs at the surface boundary. Cutting the direct Keys path releases just that preview source at the cut destination. Panic quiets all local voices directly and unhooks the local sequencer sink while draining its tails. Ten quick play/pause cycles previously filled one 32-event block with emergency releases. The regression checks silence and zero drops. The [drum preview](drums.hpp) adapts triangle and noise voices from the MIT [Sequencer kit](../../sequencer/pico/kit.hpp). These eight tunings feed the Kit strip. They audition hits locally, without writing drum events to a take or loading sample banks. Files still stores an in-memory summary.
 
 ## Reproduce and replay
+
+**Hosted upgrade.** The earlier Files build could leave a cached copy of `surfaces/stock.js` without `_mapHit`. The chooser now ships its engine and callers together at `map/chooser-r68.js`. Run `make surfaces` after source edits to rebuild that generated asset and the standalone page. The prefix test keeps the older engine URL incompatible to catch accidental reuse.
 
 From `labs/apc-emulator` in this branch, with Emscripten, Node, Chromium Playwright, native C++ and GNU Arm Embedded available, run
 
