@@ -1,0 +1,94 @@
+{
+  "audio-buffers/src/music.hpp": [
+    "79af7e03bba876569966d6c75369ae1e2dbcdf73",
+    "7493a4cc868b88c0ff47c8fdbfc00a46cdf8ad4eef89948b9a2d0b9833eef762"
+  ],
+  "audio-buffers/src/engine.hpp": [
+    "79af7e03bba876569966d6c75369ae1e2dbcdf73",
+    "d727d02f9784f70e8c3235fe08dbae33656343df91304fdf29e3ea3c657a9d27"
+  ],
+  "audio-buffers/src/wire.hpp": [
+    "79af7e03bba876569966d6c75369ae1e2dbcdf73",
+    "72857aeb4492a9beb6f391fdd8b95a5a7f9100abe55c1809ef809efe40c0d6d4"
+  ],
+  "audio-buffers/src/render.cpp": [
+    "79af7e03bba876569966d6c75369ae1e2dbcdf73",
+    "8251551ed68a861544aebb147f5f81852a11006bdd79bf0d4bee06ebc72d3dec"
+  ],
+  "audio-buffers/docs/results/r02.json": [
+    "79af7e03bba876569966d6c75369ae1e2dbcdf73",
+    "5b0b0fccc8c9e3f604a08f627b2833947bc4a1b51e60935057450c1c0a45e35f"
+  ],
+  "audio-buffers/docs/results/score.csv": [
+    "79af7e03bba876569966d6c75369ae1e2dbcdf73",
+    "f3a90b2aaf3bfc797e8e50247bba7bf6c31e92feba72e3d7fd4b1125468460ba"
+  ],
+  "audio-buffers/docs/results/base2.csv.gz": [
+    "79af7e03bba876569966d6c75369ae1e2dbcdf73",
+    "b80d520aecf1b622b2c885db208c06f84e789be29eac5d8801e74636d001f0a4"
+  ],
+  "audio-buffers/docs/results/load1.csv.gz": [
+    "79af7e03bba876569966d6c75369ae1e2dbcdf73",
+    "346d1d9f1c1c1e97bb9e6ee7c519d06dc39b39619d66ceb6aaa3a9d8e85bc7b6"
+  ],
+  "virtual-rig/docs/browser.json": [
+    "d9d369024bd50553c3325b93fa4c50c64166b509",
+    "c591d7815675c7465b868aa08329f215a09cd9bccefd2b26d4756a5beaa4ab7e"
+  ],
+  "virtual-rig/docs/timing-render.json": [
+    "d9d369024bd50553c3325b93fa4c50c64166b509",
+    "680a8d5dd2bc1650f779472b7a23cb54f79f368ae2d4a91398610c0f83309946"
+  ],
+  "virtual-rig/web/three/phrase.js": [
+    "d9d369024bd50553c3325b93fa4c50c64166b509",
+    "0f7da5cab19ea8bcee40599a618982687aa520805b4086c45c47d1f26bdf0b8d"
+  ],
+  "virtual-rig/web/three/ports.js": [
+    "d9d369024bd50553c3325b93fa4c50c64166b509",
+    "095194518a5dd7bdc6f5d300217bf79d95118afadc1b29e5b4aecfbdf0a5d92d"
+  ],
+  "apc-emulator/web/apc-key-25.js": [
+    "eb2dd74b58d32bd86c918abbb6600ebb57793e21",
+    "a29b43bac14053e41de33389ea1004eac9f7c6ef1a184790e222dd4b768224fa"
+  ],
+  "apc-emulator/hardware/observed.jsonl": [
+    "8195e924433b92c137024d65a5851fb4afb63d54",
+    "7307741010ada1ed2a6f9dbb6ba8de4d264e4575391d23690272a089b9797e5e"
+  ],
+  "apc-emulator/hardware/walk.jsonl": [
+    "8195e924433b92c137024d65a5851fb4afb63d54",
+    "f02af110e9b8262972aaefbdae0504c123dddd4d83a7906fb2d62a36622e0a6e"
+  ],
+  "apc-emulator/hardware/clear.jsonl": [
+    "8195e924433b92c137024d65a5851fb4afb63d54",
+    "a4a62cd967da57ad1ecc13f4534fe5e17a96e7ba609d51747d0d953f2e500604"
+  ],
+  "apc-emulator/fixtures/hardware.json": [
+    "8195e924433b92c137024d65a5851fb4afb63d54",
+    "506b93dcbbdf27ea66a3af127ef097e41aa0510c7f2267ad0fde0aea4611cc0a"
+  ],
+  "apc-emulator/fixtures/walk.json": [
+    "8195e924433b92c137024d65a5851fb4afb63d54",
+    "8ef25e84c9dcd34e7858eaaa875cdd620c9c6c0a403c562de77c029d545b72cb"
+  ],
+  "apc-emulator/fixtures/clear.json": [
+    "8195e924433b92c137024d65a5851fb4afb63d54",
+    "d081f7814644caa1202280f73b3d08f0e4c37b8715c5a8e214a02192376324b0"
+  ],
+  "stack-boot/r23/handback.txt": [
+    "bc17b94139ff02addee3fe214136419d1b40e16d",
+    "f136054c8acdc7e29d349902a685425c27fe3a6646933d372ac5899108ca03dc"
+  ],
+  "stack-boot/r23/recovery.hpp": [
+    "bc17b94139ff02addee3fe214136419d1b40e16d",
+    "21757479831e3d62df96d827b62dec771e680089c878523052768406b1bc1ae1"
+  ],
+  "probe-hub/docs/results/strip.log": [
+    "56f056acc37e6ecb786347a14596a87884b98802",
+    "09c1e4ca5a2f1aee349547140a9622e14edf1fb50de6bdc2bfb57de1786432a9"
+  ],
+  "probe-hub/docs/quiet-bench-results.md": [
+    "b3f78cb82a42a2bcfeffff594f56f2a34004653c",
+    "c147f22cf06728f2b6b32e378848c43297d31b2326bb7ef44239f3e8a02b7a73"
+  ]
+}

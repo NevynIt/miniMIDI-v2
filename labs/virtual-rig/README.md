@@ -4,6 +4,8 @@
 
 Open the APC Key 25, Sequencer, Patchbay, Mixer and individual DSP players as separate tabs. Use the same browser profile and origin for all of them. The workbench runs entirely in the browser. All scripts, fonts, instruments and audio processing are local.
 
+For a silent, disconnected three-board model, use [R21 · Stack rehearsal](r21/README.md). Its standalone HTML includes the WASM engines, retained comparisons and fault controls.
+
 ## Play a first set
 
 1. Open **Mixer** and choose **Start audio**. Keep the Mixer tab open. Start at a comfortable listening level.
