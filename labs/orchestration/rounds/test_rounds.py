@@ -149,17 +149,59 @@ class RoundTests(unittest.TestCase):
         self.assertTrue(ledger["rounds"]["R43"]["conflict"])
         self.assertFalse(ledger["rounds"]["R46"]["conflict"])
         self.call("start", "R46", "mmedia")
-        self.assertIn("Three rounds", self.call("start", "R12", "dsp-vm", ok=False))
+        self.assertIn("reserved by", self.call("start", "R43", "lua-runtime", ok=False))
         for key, entry in ledger["active"].items():
             self.call("done", key, entry["claim"], "released")
         self.call("start", "R43", "lua-runtime")
+
+    def test_fill_four_independent_rounds(self):
+        for key, lab in (("R37", "audio-buffers"), ("R46", "mmedia")):
+            claim = self.call("start", key, lab).split()[3]
+            self.call("done", key, claim, "fixture and release")
+        for key, lab in (("R38", "probe-hub"), ("R50", "usb-descriptors"),
+                         ("R47", "sequencer"), ("R48", "virtual-rig")):
+            self.call("start", key, lab, cwd=self.other)
+        snapshot = json.loads(self.call("status", "--json"))
+        self.assertEqual(snapshot["limit"], 4)
+        self.assertEqual(set(snapshot["active"]), {"R38", "R50", "R47", "R48"})
+        self.assertIn("4 rounds", self.call("start", "R40", "stack-boot", ok=False))
+        self.call("done", "R47", snapshot["active"]["R47"]["claim"], "offline")
+        self.assertIn("bench reserved", self.call("start", "R40", "stack-boot", ok=False))
+        self.call("done", "R38", snapshot["active"]["R38"]["claim"], "released")
+        self.call("start", "R40", "stack-boot")
+
+    def test_race_for_last_slot(self):
+        for key, lab in (("R03", "sequencer"), ("R10", "virtual-rig"), ("R12", "dsp-vm")):
+            self.call("start", key, lab)
+        outcomes = self.race("R02", "R13")
+        self.assertEqual(sorted(r.returncode for r in outcomes), [0, 2])
+        self.assertIn("4 rounds", "".join(r.stderr for r in outcomes))
+        self.assertEqual(len(json.loads(self.call("status", "--json"))["active"]), 4)
+
+    def test_offline_preparation_keeps_physical_gates(self):
+        for key in ("R09", "R31", "R16", "R46", "R37"):
+            claim = self.call("start", key, "fixture").split()[3]
+            self.call("done", key, claim, "fixture ready")
+        self.call("start", "R38", "probe-hub")
+        for key, lab in (("R64", "dsp-vm"), ("R65", "object-store"), ("R66", "apc-emulator")):
+            self.call("start", key, lab)
+        snapshot = json.loads(self.call("status", "--json"))
+        for key in ("R64", "R65", "R66"):
+            self.assertEqual(snapshot["rounds"][key]["resources"], [])
+        self.assertIn("4 rounds", self.call("start", "R47", "sequencer", ok=False))
+        for key in ("R64", "R65", "R66"):
+            self.call("done", key, snapshot["active"][key]["claim"], "offline")
+        rows = json.loads(self.call("status", "--json"))["rounds"]
+        for key in ("R54", "R55", "R61"):
+            self.assertEqual(rows[key]["state"], "wait")
+        self.assertIn("bench reserved", rows["R40"]["conflict"])
 
     def test_combined_rig_and_owner(self):
         self.call("start", "R50", "usb-descriptors")
         self.assertIn("already owns", self.call("start", "R45", "other", ok=False))
         rows = json.loads(self.call("status", "--json"))["rounds"]
         self.assertEqual(rows["R52"]["resources"], ["bench", "rp2350"])
-        self.assertTrue(all(rows[f"R{i}"]["resources"] is not None for i in range(37, 64)))
+        self.assertTrue(all(rows[f"R{i}"]["resources"] is not None for i in range(37, 67)))
 
     def test_distinct_round_race(self):
         outcomes = self.race("R10", "R12")

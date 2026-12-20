@@ -4,7 +4,7 @@ Read the [operating instructions](README.md) and [RP2350 target](TARGET.md) for 
 
 Jill can start independent rounds in parallel through the coordinator or directly with the labs. Use `python3 /workspace/miniMIDI-v2/labs/orchestration/rounds/rounds.py choices` for current options and `choices --after R13` to preview a move. See the [dependency map](MAP.md) for all branches.
 
-Jill approved [R37–R63](R32-B7.html) and delegated their starts to the coordinator. Keep at most three independent owners active. Each listed hardware resource is exclusive for the entire claim. `bench` includes the YDs, probe and connected hubs. `rp2350` is separate until installed, then one owner takes both. `offline` uses no hardware. Follow [the teardown conditions](R32-B4.md#how-to-read-the-plan) and [the controls and early checks](R32-B6.md). Build toward one firmware, publish each result on its live lab page and record evidence and handback. Assigned firmware may be replaced without a backup. Keep a reboot watchdog and remote serial BOOTSEL on unprobed boards.
+Jill approved [R37–R63](R32-B7.html) and delegated their starts to the coordinator. R64–R66 track the [early offline portions](R32-B6.md#what-can-run-before-the-rp2350-is-ready) of the starter synth, save recovery and pad editor. Aim for three or four independent owners when the work permits. Each listed hardware resource is exclusive for the entire claim. `bench` includes the YDs, probe and connected hubs. `rp2350` is separate until installed, then one owner takes both. `offline` uses no hardware. Follow [the teardown conditions](R32-B4.md#how-to-read-the-plan). Build toward one firmware, publish each result on its live lab page and record evidence and handback. Assigned firmware may be replaced without a backup. Keep a reboot watchdog and remote serial BOOTSEL on unprobed boards.
 
 ## R01 | probe-hub | M | Hear each speaker through both microphones
 
@@ -388,6 +388,8 @@ Prove discovery, true local and shared Panic, independent service IRQ, one clock
 
 Requires R52 R46
 
+Helpful R65 for the disposable file tests.
+
 Resources bench rp2350
 
 List, read and stream a test pack during a transactional song save. Inject interruption. Reopen the previous revision byte for byte. Reject stale media and leave original libraries intact. Local work can precede peer services. Use designated test media only. Rehearse save failure, explicit Save As, separate boot selection and a late card with disposable files first. Save the [whole performance](R32-B6.md#interview-round-6). Hand over repeatable files and recovery cases.
@@ -395,6 +397,8 @@ List, read and stream a test pack during a transactional song save. Inject inter
 ## R55 | dsp-vm | M | Play SoundFont and Decent Sampler alongside the starter synth
 
 Requires R54 R46
+
+Helpful R64 for the starter synth comparison.
 
 Resources bench rp2350
 
@@ -444,6 +448,8 @@ Route C over USB and TDM. Switch a held note between paths and inject a delayed 
 
 Requires R60 R47 R55
 
+Helpful R66 for the keypad and Files replay.
+
 Resources bench rp2350
 
 Test drum velocity groups, split notes, Files, mixer, instrument and effect pages, timed launches and panel feedback. Change pages under sustain. Move a song folder and recall its sounds. Start with the R31 emulator offline. Use the [approved keypad and recording modes](R32-B6.md). Check OLED responsiveness, cancellation, collisions, explicit named SD save, separate boot choice, and Studio settings via serial Lua. Supply a tested control card.
@@ -464,9 +470,33 @@ Resources bench rp2350
 
 Integrate throughout. Compare the shared build on bare and expanded boards, native and WASM traces, storage, scripting, playback, resets, measured limits and recovery. Confirm firmware size and a viable future update path on actual flash. Rehearse the full guide before R32. Repeat the early control, sound and failure tests on the integrated build. Hand R32 the candidate revisions, measured capacity and outstanding hardware limitations.
 
+## R64 | dsp-vm | S | Compare the two starter sine instruments offline
+
+Requires R16
+
+Resources offline
+
+Run the [early comparison for R55](R32-B6.md#what-can-run-before-the-rp2350-is-ready). Compare the velocity-sensitive sine in duo.rack with a shared 256-point table. Price total and incremental linked size, shared and per-voice RAM, release tails, loud chords and timing. Distinguish target builds from host timing. Hand off a gentle card-free default, a digital reference and a repeatable comparison for later hardware tests.
+
+## R65 | object-store | S | Rehearse Save As and boot selection on disposable files
+
+Requires R46
+
+Resources offline
+
+Use a private working copy of the R46 pack and [the agreed save rules](R32-B6.md#interview-round-6). Rehearse named saves, replacement, interrupted writes, missing storage and a separate boot choice. Verify the prior performance survives, failed edits remain recoverable and ordinary use never autosaves. Give R54 reproducible cases for its later physical SD test.
+
+## R66 | apc-emulator | S | Try Files and the 40-pad keyboard in the emulator
+
+Requires R31
+
+Resources offline
+
+Use the [approved keypad](R32-B6.md#proposed-controls-to-try) with a simulated directory and OLED. Test the Files shortcut from each page, both release orders, all pads, JAZZ 90, Cancel, duplicate names and separate confirmation. Hold key 71 across the switch and check that editing never triggers a scene. Supply the replay to R61. Physical pad and OLED checks remain separate.
+
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
-Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63
+Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66
 
 Resources bench rp2350
 

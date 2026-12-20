@@ -68,6 +68,9 @@ flowchart LR
     R61["R61 · apc-emulator"]
     R62["R62 · dsp-vm"]
     R63["R63 · usb-descriptors"]
+    R64["R64 · dsp-vm"]
+    R65["R65 · object-store"]
+    R66["R66 · apc-emulator"]
     R32["R32 · usb-descriptors"]
     R03 --> R04
     R04 --> R05
@@ -141,6 +144,9 @@ flowchart LR
     R62 --> R63
     R61 --> R63
     R48 --> R63
+    R16 --> R64
+    R46 --> R65
+    R31 --> R66
     R11 --> R32
     R14 --> R32
     R15 --> R32
@@ -165,6 +171,9 @@ flowchart LR
     R45 --> R32
     R51 --> R32
     R63 --> R32
+    R64 --> R32
+    R65 --> R32
+    R66 --> R32
 ```
 
 | Round | Requires | Helpful | Required by | Also helps |
@@ -184,7 +193,7 @@ flowchart LR
 | R13 Find out how many simultaneous reads the card sustains | — | R26 | R14 R15 R17 | R12 R28 R34 |
 | R14 Play a palette larger than RAM from SD | R12 R13 | R05 R15 R28 | R32 | R29 |
 | R15 Turn SD into a tape machine | R13 | R02 R05 | R32 | R14 |
-| R16 Price the VM, native kernels and memory placement | — | R02 R26 | R17 | R12 R18 R22 R28 R35 R36 |
+| R16 Price the VM, native kernels and memory placement | — | R02 R26 | R17 R64 | R12 R18 R22 R28 R35 R36 |
 | R17 Load a native instrument from the card | R13 R16 | R12 R18 | R35 R32 | R36 |
 | R18 Edit a running instrument or effect | — | R04 R16 | R29 | R08 R17 R28 |
 | R19 Play the second Zero as an external synth | — | R02 R01 | R32 | R09 R11 R20 R34 R45 |
@@ -199,7 +208,7 @@ flowchart LR
 | R28 Show why a patch fits | — | R13 R16 R18 | R32 | R14 R22 R23 R35 |
 | R29 Play one complete concert without a browser | R02 R08 R18 | R11 R14 R23 R24 | R32 | R37 |
 | R30 Recheck the four acoustic paths in a quiet room | R01 | — | R32 | — |
-| R31 Switch APC surface pages while playing | R09 | — | R32 | — |
+| R31 Switch APC surface pages while playing | R09 | — | R66 R32 | — |
 | R33 Compare a real USB-only RP2350 with the RP2040 | — | R22 R02 | R32 | R36 R50 |
 | R34 Serve Studio from external storage and measure the flash saved | — | R13 R19 R08 | R32 | — |
 | R35 Share native instrument pieces in a 64-page SRAM pool | R17 | R16 R28 | R36 R32 | — |
@@ -213,7 +222,7 @@ flowchart LR
 | R43 Test independent Lua shells over USB and both UARTs | — | — | R44 R56 | — |
 | R44 Run all three updates from Lua and test recovery | R43 R40 R41 R42 | — | R53 R63 | — |
 | R45 Time real APC notes to Studio Zero’s digital audio return | — | R19 R20 | R32 | — |
-| R46 Build a portable song, sample, instrument and script pack | — | R12 R08 | R47 R54 R55 | — |
+| R46 Build a portable song, sample, instrument and script pack | — | R12 R08 | R47 R54 R55 R65 | — |
 | R47 Test clock, transport, both recording starts and Keep 8 | R46 | — | R61 | — |
 | R48 Rehearse lost frames, stale routes and held notes in WASM | R37 | — | R63 | — |
 | R49 Qualify four matching ports on a spare probe | — | — | R52 | — |
@@ -221,14 +230,17 @@ flowchart LR
 | R51 Swap roles on a separate rig. Native host, PIO MIDI and serial | R50 | — | R32 | — |
 | R52 Commission the socketed rig, peripherals and four probe ports | R49 R50 | — | R53 R54 R57 | — |
 | R53 Discover, silence and update a compute Zero without USB | R52 R41 R44 | — | R56 R59 R60 R62 | — |
-| R54 Load and save SD performances, test boot choice and recovery | R52 R46 | — | R55 R56 | — |
-| R55 Play SoundFont and Decent Sampler alongside the starter synth | R54 R46 | — | R56 R61 | — |
+| R54 Load and save SD performances, test boot choice and recovery | R52 R46 | R65 | R55 R56 | — |
+| R55 Play SoundFont and Decent Sampler alongside the starter synth | R54 R46 | R64 | R56 R61 | — |
 | R56 Control the rig and run real SD scripts from Lua | R43 R54 R55 R53 | — | R63 | — |
 | R57 Discover arbitrary USB devices and open streams on demand | R50 R52 | — | R58 R59 R60 | — |
 | R58 Compare USB audio paths and run two audio devices together | R57 | — | R63 | — |
 | R59 Bridge MIDI and audio between two computers | R53 R57 | — | R63 | — |
 | R60 Switch between USB and TDM without doubling notes | R53 R57 R37 | — | R61 R63 | — |
-| R61 Play, edit, name and recall a set from the APC and OLED | R60 R47 R55 | — | R63 | — |
+| R61 Play, edit, name and recall a set from the APC and OLED | R60 R47 R55 | R66 | R63 | — |
 | R62 Measure scaling from one to five compute Zeros | R53 | — | R63 | — |
 | R63 Qualify one release across both chips and optional hardware | R44 R56 R58 R59 R60 R62 R61 R48 | — | R32 | — |
-| R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 | — | — | — |
+| R64 Compare the two starter sine instruments offline | R16 | — | R32 | R55 |
+| R65 Rehearse Save As and boot selection on disposable files | R46 | — | R32 | R54 |
+| R66 Try Files and the 40-pad keyboard in the emulator | R31 | — | R32 | R61 |
+| R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 | — | — | — |

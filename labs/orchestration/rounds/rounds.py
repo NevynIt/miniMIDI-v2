@@ -11,6 +11,9 @@ import uuid
 from typing import NamedTuple
 
 
+MAX_ACTIVE = 4
+
+
 class Round(NamedTuple):
     owner: str
     size: str
@@ -35,8 +38,8 @@ class Round(NamedTuple):
 def conflict(plan, active, key):
     """Evaluate while holding the same lock as the history append."""
     task = plan[key]
-    if len(active) >= 3:
-        return "Three rounds already active"
+    if len(active) >= MAX_ACTIVE:
+        return f"{MAX_ACTIVE} rounds already active"
     for other in active:
         current = plan[other]
         if current.owner == task.owner:
@@ -226,7 +229,7 @@ def main():
                 rows[key] = dict(state="active" if status == "start" else status, owner=task.owner,
                                  resources=task.resources, conflict=conflict(plan, active, key)
                                  if status == "ready" else None)
-            print(json.dumps(dict(rounds=rows, active=active,
+            print(json.dumps(dict(rounds=rows, active=active, limit=MAX_ACTIVE,
                                   starts=[e["utc"] for e in events if e["action"] == "start"])))
             return
         if args.action == "status":
