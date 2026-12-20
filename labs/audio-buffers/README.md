@@ -2,6 +2,8 @@
 
 [Listen in Labs](https://ai.dweomyr.it/minimidi/audio-buffers/) · [Pico • RP2040 UF2](artifacts/switchback-pico.uf2) · [Pico 2 • RP2350 Arm UF2](artifacts/switchback-pico2.uf2) · [Measurements and traces](docs/results/README.md)
 
+**R39** · [Step through the three writers on GP4](https://ai.dweomyr.it/minimidi/audio-buffers/?v=R39#r39) · [Release checks, captures and limits](r39/README.md)
+
 **R42** · [Compare firmware transfers and replay faults](https://ai.dweomyr.it/minimidi/audio-buffers/?v=R42#r42) · [Measured update, rollback and R44 handoff](r42/README.md)
 
 **R72** · [Inspect all six YD handoffs on the pins](https://ai.dweomyr.it/minimidi/audio-buffers/#r72) · [Physical traces, timing and limits](r72/README.md)

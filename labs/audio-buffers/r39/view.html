@@ -1,0 +1,38 @@
+<section id="r39" aria-labelledby="turn-title">
+  <div class="r37-row"><strong class="mono">R39 &nbsp; / &nbsp; SHARED GP4</strong><a href="#r42">Dedicated update lanes ↓</a></div>
+  <h2 id="turn-title">Three boards, one data wire</h2>
+  <p>A sends the frame number and clocks. Each board takes its own turn on D0, with a full word of silence between turns. Pick a frame to compare the values that A, B and C actually read.</p>
+  <div class="r37-panel">
+    <div class="r37-marks" id="turn-cases" role="group" aria-label="Recorded GP4 trial"></div>
+    <div class="r37-row mono"><span id="turn-grant"></span><span id="turn-frame"></span></div>
+    <div id="turn-strip" aria-label="Frame words in bit order"></div>
+    <div class="r37-row mono turn-ticks"><span>Bit 0</span><span>64</span><span>128</span><span>192</span><span>255</span></div>
+    <div class="turn-nav"><button id="turn-prev" aria-label="Previous frame">←</button><input id="turn-index" type="range" min="0" max="11" value="0" aria-label="Frame in data burst"><button id="turn-next" aria-label="Next frame">→</button></div>
+    <div class="r37-marks"><button id="turn-idle" aria-pressed="false">Show readings in gaps</button></div>
+    <div id="turn-words" class="mono"></div>
+    <p id="turn-story" aria-live="polite"></p>
+  </div>
+  <h3>What fits in 256 bits?</h3>
+  <p>The rotation leaves 96 payload bits, or six 16-bit samples. A uses 32 bits for the number. The four gaps cost 128 bits, including the gap before the next frame. The proposal, three votes and commit take five more frames per trial.</p>
+  <div class="r37-panel">
+    <div class="r37-row"><h3>Did the writer let go?</h3><span class="mono">ISOLATED TESTS</span></div>
+    <div class="r37-row">
+      <div class="r37-marks" id="turn-writers" role="group" aria-label="Isolated writer">
+        <button>A</button><button>B</button><button>C</button>
+      </div>
+      <div class="r37-marks" id="turn-ends" role="group" aria-label="Last level driven">
+        <button>End low</button><button>End high</button>
+      </div>
+    </div>
+    <div id="turn-traces" class="mono"></div>
+    <p id="turn-pull" aria-live="polite"></p>
+    <p>These are separate recordings. Each row spans the three test frames. The pad register is sampled more slowly and can miss the gap between adjacent pulses.</p>
+  </div>
+  <details>
+    <summary>What the measurements establish</summary>
+    <p>Before sharing D0, each writer sent three 32-bit words alone. The local PIO direction record and the GPIO enable after overrides both placed these words in their allotted turns. A different board then pulled the line high and low with all drivers released. All three inputs followed both ways.</p>
+    <p>Each grant and every numbered frame used GP4. GP5 and GP6 stayed separate. A missing vote blocked the map. A missing payload left its slot unclaimed until a new grant. No overlapping enable was observed in the sampled bit positions.</p>
+    <p>Only this three-board harness was tested. The traces cannot measure leakage, instantaneous switching or the electrical margin of a future stack. These were short digital bursts with the speakers off.</p>
+  </details>
+  <div class="r37-files"><button id="turn-raw">Download register and pin captures</button><button id="turn-json">Download decoded trials</button></div>
+</section>

@@ -1,0 +1,28 @@
+; R39 uses R67's guard.pio for the actual TX, follower, mirrors and
+; clock-loss trip. Eight BCLK cycles with FS low start the local recorders
+; before the first active bit. Only A muxes GP8 and GP9.
+.program base39
+.side_set 2
+    set x, 6      side 0
+prime:
+    nop           side 1
+    jmp x-- prime side 0
+    nop           side 1
+.wrap_target
+    out null, 1   side 2
+    mov x, y      side 3
+more:
+    out null, 1   side 0
+    jmp x-- more  side 1
+.wrap
+
+; Simultaneous raw samples of GP4..7, ignore GP7. All RX machines use R72's late sample.
+.program read39
+    wait 0 gpio 9
+    wait 1 gpio 9
+.wrap_target
+public phase:
+    wait 1 gpio 8 [3]
+    in pins, 4
+    wait 0 gpio 8
+.wrap

@@ -74,6 +74,11 @@ def build():
     control = (record / "control.json").read_text()
     js += "\n;" + (update / "view.js").read_text()
     js += f"\nupdateReplay({json.dumps(timings)},{control});\n"
+    turn = ROOT / "r39"
+    trials = (turn / "results/replay.json").read_text()
+    shared = base64.b64encode((turn / "results/samples.tar.xz").read_bytes()).decode()
+    js += "\n;" + (turn / "view.js").read_text()
+    js += f'\nturnReplay({trials},"{shared}");\n'
     (OUT / "app.js").write_text(js)
     html = (WEB / "index.html").read_text()
     html = html.replace("<!-- R37 -->", (ROOT / "r37/view.html").read_text())
@@ -81,6 +86,7 @@ def build():
     html = html.replace("<!-- R71 -->", (scope / "view.html").read_text())
     html = html.replace("<!-- R72 -->", (rotation / "view.html").read_text())
     html = html.replace("<!-- R42 -->", (update / "view.html").read_text())
+    html = html.replace("<!-- R39 -->", (turn / "view.html").read_text())
     # Use the same licensed fonts as Sequencer, including in the offline file.
     css = ""
     for name, weight in (("Space", "300 700"), ("Plex", "500")):
@@ -94,6 +100,7 @@ def build():
     css += (scope / "view.css").read_text()
     css += (rotation / "view.css").read_text()
     css += (update / "view.css").read_text()
+    css += (turn / "view.css").read_text()
     (OUT / "style.css").write_text(css)
 
     # A new replay must not reuse cached scripts or styles from an older build.
