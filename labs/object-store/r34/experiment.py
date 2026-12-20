@@ -61,7 +61,11 @@ assert trial('r13_poll',source,'yielding')==original
 trial('absent',root/'absent.img',good=0)
 trial('corrupt',broken,good=0)
 trial('removed',source,'removed',good=0)
-assert trial('updated',updated,good=2)!=original
+replacement = trial('updated',updated,good=2)
+assert replacement != original
+# Check both against the complete captured physical UART response digests.
+for response, receipt in zip((original, replacement), Path('usb/wire.sha256').read_text().splitlines(), strict=True):
+    assert hashlib.sha256(response).hexdigest() == receipt.split()[0]
 assert trial('restored',source)==original
 assert firmware==(root/'ext'/'hub_program.bin').read_bytes() and binary==(root/'external').read_bytes()
 # Host must discard damaged, incomplete or extended messages.

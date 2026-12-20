@@ -1,0 +1,136 @@
+discover 2026-12-20T10:04:28Z
+7/3 addr=1 8644:800b len=32 ma=100 msc+1=1
+0/0 addr=7 0bda:5411 len=25 ma=0 msc+1=0
+product=USB Flash Disk                 rev=100 serial_hash=0f5357ea luns=1 sectors=3915776 bytes=512
+mount=0 type=2 start=32 cluster=64
+vol=b470241c label_hash=811c9dc5 stat=4
+fat 34 copies 2 length 239 root 512 entries 512 data 544 nfat 61177
+fat16 fff8 ffff
+free 46009 different 0
+cmd 35 page 0
+status 1 residual 0 signature 53425355
+cmd 3 page 0
+status 0 residual 0 signature 53425355
+70 00 05 00 00 00 00 0a
+00 00 00 00 24 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+cmd 1a page 3f
+status 0 residual 0 signature 53425355
+03 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+cmd 3 page 0
+status 0 residual 0 signature 53425355
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+ready 0
+END
+
+discover2 2026-12-20T10:05:07Z
+7/3 addr=1 8644:800b len=32 ma=100 msc+1=1
+0/0 addr=7 0bda:5411 len=25 ma=0 msc+1=0
+product=USB Flash Disk                 rev=100 serial_hash=0f5357ea luns=1 sectors=3915776 bytes=512
+mount=0 type=2 start=32 cluster=64
+vol=b470241c label_hash=811c9dc5 stat=4
+fat 34 copies 2 length 239 root 512 entries 512 data 544 nfat 61177
+fat16 fff8 ffff
+free 46009 different 0
+cmd 0 page 0
+status 0 residual 0 signature 53425355
+cmd 3 page 0
+status 0 residual 0 signature 53425355
+70 00 00 00 00 00 00 0a
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+read 0
+ready 1 lost 0
+cmd 0 page 0
+status 0 residual 0 signature 53425355
+cmd 3 page 0
+status 0 residual 0 signature 53425355
+70 00 00 00 00 00 00 0a
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+read 0
+ready 1 lost 0
+END
+
+proof 2026-12-20T10:09:18Z
+clock=125000000 mount_us=1507458
+ID PASS
+FATs agree free=46009
+V PASS 0
+file=1 sync=0 close=0 writes=85 verified=85
+W PASS 1
+file=1 sync=0 close=0 writes=100 verified=100
+W PASS 2
+file=1 sync=0 close=0 writes=115 verified=115
+W PASS 3
+file=1 sync=0 close=0 writes=138 verified=138
+W PASS 4
+file=1 sync=0 close=0 writes=153 verified=153
+W PASS 5
+file=1 sync=0 close=0 writes=168 verified=168
+W PASS 6
+file=1 sync=0 close=0 writes=183 verified=183
+W PASS 7
+file=1 sync=0 close=0 writes=196 verified=196
+W PASS 8
+file=1 sync=0 close=0 writes=205 verified=205
+W PASS 9
+file=1 sync=0 close=0 writes=213 verified=213
+W PASS 10
+file=1 sync=0 close=0 writes=219 verified=219
+W PASS 11
+file=1 sync=0 close=0 writes=224 verified=224
+W PASS 12
+file=1 sync=0 close=0 writes=229 verified=229
+FATs agree free=45979
+W PASS 13
+v1 written and closed. First stack probe faulted after data read. C restored.
+
+update 2026-12-20T10:12:27Z
+clock=125000000 mount_us=1507458
+ID PASS
+match v1 811596 c5be7bb3bed07ad8f164ea1423be1229d6765008667137121a68639ece3af7ec 70.5648144990555
+clock=125000000 mount_us=1507458
+ID PASS
+FATs agree free=45979
+V PASS 13
+file=1 sync=0 close=0 writes=13 verified=13
+W PASS 14
+file=1 sync=0 close=0 writes=24 verified=24
+W PASS 15
+file=1 sync=0 close=0 writes=26 verified=26
+FATs agree free=45979
+W PASS 16
+match v2 811825 a6aa7422db96245ae074b3ddb5386dace176ea683e7e0b8318027746f25edab7 70.58459411404328
+FATs agree free=45979
+U PASS 16
+
+Fresh read-only session
+2026-12-20T10:15:36Z Exclusive, operator stopped, registry matches
+b'clock=125000000 mount_us=1507458'
+b'product=USB Flash Disk                 rev=100 serial_hash=0f5357ea luns=1 sectors=3915776 bytes=512'
+b'mount=0 type=2 start=32 cluster=64'
+b'vol=b470241c label_hash=811c9dc5 stat=0'
+b'ID PASS'
+match new 811825 a6aa7422db96245ae074b3ddb5386dace176ea683e7e0b8318027746f25edab7 70.58463636197848
+
+RAM trial image SHA-256
+421337aa45921b4b5ba685b6ea5dc12a6ccaa9a906ccbefd5158dc81746a5367  first-loader.bin
+07ca9686355f2bafaf6633b0f579980c4c2396f9eb3e9c1aa85a6b9a76bc4523  load/hub_program.bin
+d6d7594fb1bf75fdc85c950b70227c7ba720db2a501cb86a0ad8066652f4de07  reader/hub_program.bin
+
+Diagnostic extracts
+First Q after v1 interrupted at stack inspection. Read-only reproduction
+PC 0x20001070 ldrb r0,[r3,#0], r3 0x20041000. New runs measure via SWD.
+0xa5 0x51 0x20042000 0x20041000 0x1af 0x2000dbb8 0x20001070 0x21000000
+EP0 0x7408 0x20008200 hub 0x7 port 0x4
+retired stale eight-byte request

@@ -30,8 +30,14 @@ extern "C" DSTATUS disk_initialize(BYTE d) { return disk_status(d); }
 extern "C" DRESULT disk_read(BYTE d, BYTE *p, LBA_t pos, UINT n) {
   if (disk_status(d) || pos >= sectors || !n || n > sectors - pos || n > 64)
     return RES_ERROR;
-  return finish(tuh_msc_read10(drive, 0, p, pos, n, complete, 0)) ? RES_OK
-                                                                  : RES_ERROR;
+#ifdef R34_TRACE
+  auto start = time_us_32();
+#endif
+  bool success = finish(tuh_msc_read10(drive, 0, p, pos, n, complete, 0));
+#ifdef R34_TRACE
+  traceRead(n, time_us_32() - start);
+#endif
+  return success ? RES_OK : RES_ERROR;
 }
 extern "C" DRESULT disk_ioctl(BYTE, BYTE, void *) { return RES_PARERR; }
 bool text(uint8_t id, char *s) {
