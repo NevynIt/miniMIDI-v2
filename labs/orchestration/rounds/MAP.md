@@ -84,6 +84,7 @@ flowchart LR
     R64["R64 · dsp-vm"]
     R65["R65 · object-store"]
     R66["R66 · apc-emulator"]
+    R80["R80 · usb-descriptors"]
     R32["R32 · usb-descriptors"]
     R03 --> R04
     R04 --> R05
@@ -190,6 +191,7 @@ flowchart LR
     R16 --> R64
     R46 --> R65
     R31 --> R66
+    R08 --> R80
     R11 --> R32
     R14 --> R32
     R15 --> R32
@@ -225,6 +227,7 @@ flowchart LR
     R77 --> R32
     R78 --> R32
     R79 --> R32
+    R80 --> R32
 ```
 
 | Round | Requires | Helpful | Required by | Also helps |
@@ -236,7 +239,7 @@ flowchart LR
 | R05 Let one curve play several controls | R04 | R02 R26 | R07 R27 | R06 R14 R15 R22 R24 |
 | R06 Change the wiring on a beat | R04 | R02 R05 | R07 R75 | R23 |
 | R07 Let the setup script finish | R04 R05 R06 | R12 | R08 R69 | — |
-| R08 Give every Studio performance one lifecycle | R07 | R09 R18 | R29 | R25 R34 R46 |
+| R08 Give every Studio performance one lifecycle | R07 | R09 R18 | R29 R80 | R25 R34 R46 |
 | R09 Embed an APC Key 25 anywhere | — | R19 | R20 R31 | R08 R10 R11 R21 |
 | R10 Patch separate browser tabs together | — | R09 | R11 R21 | R20 |
 | R11 Extend the same ports beyond one browser | R10 | R09 R19 | R32 | R29 |
@@ -260,7 +263,7 @@ flowchart LR
 | R29 Play one complete concert without a browser | R02 R08 R18 | R11 R14 R23 R24 | R32 | R37 |
 | R30 Recheck the four acoustic paths in a quiet room | R01 | — | R32 | — |
 | R31 Switch APC surface pages while playing | R09 | — | R68 R66 R32 | — |
-| R33 Compare a real USB-only RP2350 with the RP2040 | — | R22 R02 | R32 | R36 R50 |
+| R33 Compare a real USB-only RP2350 with the RP2040 | — | R22 R02 | R32 | R36 R50 R80 |
 | R34 Serve Studio from external storage and measure the flash saved | — | R13 R19 R08 | R79 R32 | — |
 | R35 Share native instrument pieces in a 64-page SRAM pool | R17 | R16 R28 | R36 R32 | — |
 | R36 Time the shared instrument pool on a physical RP2350 | R35 | R16 R17 R33 | R32 | R50 |
@@ -274,8 +277,8 @@ flowchart LR
 | R41 Send the same update over I²C | R40 | — | R73 R44 R53 | — |
 | R42 Transfer firmware over TDM using dedicated lanes | R40 R37 | — | R44 | — |
 | R69 Rehearse the three Lua consoles and settings offline | R07 R47 | — | R32 | R43 |
-| R43 Test independent Lua shells over USB and both UARTs | — | R69 | R44 R56 | — |
-| R73 Transfer the Studio-sized sampler to YD B over UART | R40 R41 | — | R44 | — |
+| R43 Test independent Lua shells over USB and both UARTs | — | R69 | R44 R56 | R80 |
+| R73 Transfer the Studio-sized sampler to YD B over UART | R40 R41 | — | R44 | R80 |
 | R44 Run all three updates from Lua and test recovery | R43 R40 R41 R42 R73 | — | R53 R63 | — |
 | R45 Time real APC notes to Studio Zero’s digital audio return | — | R19 R20 | R32 | — |
 | R46 Build a portable song, sample, instrument and script pack | — | R12 R08 | R47 R54 R76 R55 R78 R65 | — |
@@ -307,4 +310,5 @@ flowchart LR
 | R64 Compare the two starter sine instruments offline | R16 | — | R76 R32 | R55 |
 | R65 Rehearse Save As and boot selection on disposable files | R46 | — | R78 R32 | R54 |
 | R66 Try Files and the 40-pad keyboard in the emulator | R31 | — | R68 R32 | R61 |
-| R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 | — | — | — |
+| R80 Give Jill a playable WeAct RP2350B Studio with USB serial and UART updates | R08 | R33 R43 R73 | R32 | — |
+| R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 | — | — | — |

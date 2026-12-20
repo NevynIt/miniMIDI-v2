@@ -638,9 +638,19 @@ Resources offline
 
 Use the [approved keypad](R32-B6.md#proposed-controls-to-try) with a simulated directory and OLED. Test the Files shortcut from each page, both release orders, all pads, JAZZ 90, Cancel, duplicate names and separate confirmation. Hold key 71 across the switch and check that editing never triggers a scene. Supply the replay to R61. Physical pad and OLED checks remain separate.
 
+## R80 | usb-descriptors | L | Give Jill a playable WeAct RP2350B Studio with USB serial and UART updates
+
+Requires R08
+
+Helpful R33 R43 R73 for recovery, independent consoles and the UART transfer.
+
+Resources offline
+
+Jill has the WeAct in hand. Give her a single installable UF2 with the six Studio performances, MIDI, audio, browser controls and Lua. Retain normal USB device mode. Provide deliberate reboot and ROM BOOTSEL requests plus actual firmware upload, verification and activation independently via USB CDC and the reserved UART0 (GP32 TX, GP33 RX, confirm the board mapping). Include the uploader, exact instructions and a simple musical test. Exercise interrupted, invalid and successful installs, recovery and playback offline. Preserve remote recovery and a watchdog. State physical checks outstanding. Deliver files directly to Jill. No board access or R50 resumption. This preview is independent of the final release.
+
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
-Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79
+Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80
 
 Resources bench rp2350
 
