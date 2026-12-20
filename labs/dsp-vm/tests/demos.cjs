@@ -91,6 +91,13 @@ async function check(browser, width) {
       case "undertow.html":
         await undertow(page);
         break;
+      case "native.html":
+        await page.waitForSelector("main:not([inert])");
+        await page.click("#stage");
+        await page.click("#swap");
+        await page.waitForSelector('main[data-slot="B"]');
+        assert.match(await page.textContent("#live"), /Wire/);
+        break;
       case "live-edits.html":
         await page.waitForSelector("main:not([inert])");
         await page.click("#stage");

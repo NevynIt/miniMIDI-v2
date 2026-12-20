@@ -1,0 +1,121 @@
+20 December 2026 UTC. Direct USB-only controller 0000:c8:00.0, path 3-3, RP2350 QFN80. Bus power declarations, no current measurement. Verified sole assignment and R33 lock. No other devices, media or physical audio.
+RAM 37ce3b8fd7d21cf01303b3527041a1100d883adf4ef2b8fd9b0c9c6d81ca7cb5 mock card e49d46cee4ae3e54ba7a28776ffe40f7f77b7c9e67fb162273822c6d507a4607
+2026-12-20T12:00:13.622678+00:00
+serial /dev/lab-serial/ttyACM4
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9999978 confirmed=1
+R33 BOOTSEL
+3-3 BOOTSEL address 127, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+3-3 BOOTSEL address 127, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+verified installed SHA-256 219967ea5aa53d5e7174efb2542bfbafdee41d3c85a0e0a00aa7eefaf25cb230
+3-3 BOOTSEL address 127, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+The device was rebooted to start the application.
+3-3 CDC address 2, E5948D0BD2389D08 at 100mA
+serial /dev/lab-serial/ttyACM4
+R33 uid=E5948D0BD2389D08 image=r17 hz=150000000 guard_us=9499532 confirmed=0
+R33 BOOTSEL
+3-3 BOOTSEL address 3, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+3-3 BOOTSEL address 3, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+verified installed SHA-256 219967ea5aa53d5e7174efb2542bfbafdee41d3c85a0e0a00aa7eefaf25cb230
+3-3 BOOTSEL address 3, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+The device was rebooted to start the application.
+3-3 CDC address 5, E5948D0BD2389D08 at 100mA
+3-3 BOOTSEL address 6, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+unopened watchdog to ROM 11.326 s
+3-3 BOOTSEL address 6, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+verified installed SHA-256 219967ea5aa53d5e7174efb2542bfbafdee41d3c85a0e0a00aa7eefaf25cb230
+3-3 CDC address 7, E5948D0BD2389D08 at 100mA
+serial /dev/lab-serial/ttyACM4
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9501576 confirmed=0
+R33 KEEP
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9999981 confirmed=1
+2026-12-20T12:00:29.906490+00:00
+RAM 37ce3b8fd7d21cf01303b3527041a1100d883adf4ef2b8fd9b0c9c6d81ca7cb5 mock card e49d46cee4ae3e54ba7a28776ffe40f7f77b7c9e67fb162273822c6d507a4607
+2026-12-20T12:00:55.172638+00:00
+serial /dev/lab-serial/ttyACM4
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9999981 confirmed=1
+R33 BOOTSEL
+3-3 BOOTSEL address 8, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+3-3 BOOTSEL address 8, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+verified installed SHA-256 219967ea5aa53d5e7174efb2542bfbafdee41d3c85a0e0a00aa7eefaf25cb230
+3-3 BOOTSEL address 8, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+The device was rebooted to start the application.
+3-3 CDC address 9, E5948D0BD2389D08 at 100mA
+serial /dev/lab-serial/ttyACM4
+R33 uid=E5948D0BD2389D08 image=r17 hz=150000000 guard_us=9508476 confirmed=0
+R33 KEEP
+R33 uid=E5948D0BD2389D08 image=r17 hz=150000000 guard_us=9999981 confirmed=1
+R17 no card
+Bad page rejected, six pins matched.
+R17 locked
+2026-12-20T12:00:57.725003+00:00
+RAM 37ce3b8fd7d21cf01303b3527041a1100d883adf4ef2b8fd9b0c9c6d81ca7cb5 mock card e49d46cee4ae3e54ba7a28776ffe40f7f77b7c9e67fb162273822c6d507a4607
+2026-12-20T12:02:18.824079+00:00
+serial /dev/lab-serial/ttyACM4
+R33 uid=E5948D0BD2389D08 image=r17 hz=150000000 guard_us=9999981 confirmed=1
+R17 entered watchdog trial
+3-3 BOOTSEL address 10, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+non-returning guest to verified ROM 10.627 s
+3-3 BOOTSEL address 10, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+verified installed SHA-256 219967ea5aa53d5e7174efb2542bfbafdee41d3c85a0e0a00aa7eefaf25cb230
+3-3 CDC address 11, E5948D0BD2389D08 at 100mA
+serial /dev/lab-serial/ttyACM4
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9545912 confirmed=0
+R33 KEEP
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9999978 confirmed=1
+2026-12-20T12:02:30.857381+00:00
+RAM 37ce3b8fd7d21cf01303b3527041a1100d883adf4ef2b8fd9b0c9c6d81ca7cb5 mock card e49d46cee4ae3e54ba7a28776ffe40f7f77b7c9e67fb162273822c6d507a4607
+2026-12-20T12:02:41.035001+00:00
+serial /dev/lab-serial/ttyACM4
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9999981 confirmed=1
+R33 BOOTSEL
+3-3 BOOTSEL address 12, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+3-3 BOOTSEL address 12, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+verified installed SHA-256 219967ea5aa53d5e7174efb2542bfbafdee41d3c85a0e0a00aa7eefaf25cb230
+3-3 BOOTSEL address 12, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+The device was rebooted to start the application.
+3-3 CDC address 13, E5948D0BD2389D08 at 100mA
+serial /dev/lab-serial/ttyACM4
+R33 uid=E5948D0BD2389D08 image=r17 hz=150000000 guard_us=9498707 confirmed=0
+R33 KEEP
+R33 uid=E5948D0BD2389D08 image=r17 hz=150000000 guard_us=9999981 confirmed=1
+R17 no card
+Bad page rejected, six pins matched.
+R17 locked
+2026-12-20T12:02:43.648960+00:00
+RAM 37ce3b8fd7d21cf01303b3527041a1100d883adf4ef2b8fd9b0c9c6d81ca7cb5 mock card e49d46cee4ae3e54ba7a28776ffe40f7f77b7c9e67fb162273822c6d507a4607
+2026-12-20T12:02:43.718510+00:00
+serial /dev/lab-serial/ttyACM4
+R33 uid=E5948D0BD2389D08 image=r17 hz=150000000 guard_us=9999981 confirmed=1
+R17 ready
+2026-12-20T12:02:43.760750+00:00 R17 end=complete hz=150000000 khz=150000 width=10 slots=3300 late=0 work=482 slow=0 total=537828 synth=408 render=386345 hash=f48792b7 first=19297 peak=21381 clips=0 voices=30 elapsed=2200054 mode=0 stack=1488 load=112 stage=0 swap=0 changes=0 refused=0 start=0 last=0 fn=2007d001 loader=2072
+R17 ready
+2026-12-20T12:02:46.313771+00:00 R17 end=complete hz=150000000 khz=150000 width=10 slots=3300 late=0 work=561 slow=0 total=545512 synth=427 render=392604 hash=9032eb81 first=19297 peak=17300 clips=0 voices=30 elapsed=2200055 mode=5 stack=1488 load=112 stage=122 swap=0 changes=4 refused=0 start=1200 last=2520 fn=2007d001 loader=2072
+2026-12-20T12:02:48.824545+00:00
+RAM 37ce3b8fd7d21cf01303b3527041a1100d883adf4ef2b8fd9b0c9c6d81ca7cb5 mock card e49d46cee4ae3e54ba7a28776ffe40f7f77b7c9e67fb162273822c6d507a4607
+2026-12-20T12:02:48.895590+00:00
+serial /dev/lab-serial/ttyACM4
+R33 uid=E5948D0BD2389D08 image=r17 hz=150000000 guard_us=9999981 confirmed=1
+R33 BOOTSEL
+3-3 BOOTSEL address 14, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+3-3 BOOTSEL address 14, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+verified installed SHA-256 219967ea5aa53d5e7174efb2542bfbafdee41d3c85a0e0a00aa7eefaf25cb230
+3-3 CDC address 15, E5948D0BD2389D08 at 100mA
+serial /dev/lab-serial/ttyACM4
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9506807 confirmed=0
+R33 KEEP
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9999981 confirmed=1
+serial /dev/lab-serial/ttyACM4
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9999981 confirmed=1
+R33 BOOTSEL
+3-3 BOOTSEL address 16, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+3-3 BOOTSEL address 16, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+verified installed SHA-256 219967ea5aa53d5e7174efb2542bfbafdee41d3c85a0e0a00aa7eefaf25cb230
+3-3 CDC address 17, E5948D0BD2389D08 at 100mA
+serial /dev/lab-serial/ttyACM4
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9537740 confirmed=0
+R33 KEEP
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9999981 confirmed=1
+serial /dev/lab-serial/ttyACM4
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9999978 confirmed=1
+released 3-3, verified fm33, no flash writes, closed CDC 17
+2026-12-20T12:03:04.122808+00:00

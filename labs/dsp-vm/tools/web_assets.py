@@ -33,6 +33,7 @@ files.update({str(p): p for p in Path("examples").iterdir() if p.is_file()})
 files.update({p.name: p for p in dist.glob("*.wasm")})
 # Share the mMedia indexer and fixture writers. Never package a library or a build directory.
 files["player.wasm"] = Path("build-sampler/player.wasm")
+files["r17.js"] = Path("build-r17-web/full/labs/usb-descriptors/build/studio-sim/pico.js")
 files["r18.js"] = Path("build-r18/r18.js")
 for module in ("indexer.js", "samples.js"):
     files[module] = Path("../mmedia/src") / module
@@ -78,6 +79,14 @@ for filename, page in pages.items():
         '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         '<link rel="stylesheet" href="plots.css">',
     )
+    if filename == "native.html":
+        results = Path("r17/results")
+        takes = {}
+        for record in csv.DictReader((results / "bench.csv").open()):
+            if record["mode"] == "5":
+                takes[record["voices"]] = [int(record[k]) for k in ("work", "slow", "late", "slots")]
+        reads = [int(r["skipped"]) for r in csv.DictReader((results / "readiness.csv").open())]
+        html = html.replace("R17_DATA", json.dumps(dict(takes=takes, missed=reads)))
     if filename == "streaming.html":
         html = html.replace("R14_TAKES", streaming_takes())
     if filename == "tide.html":

@@ -4,6 +4,8 @@
 
 In Undertow, press **Listen**, then **Show five edits** and **Listen** again. The cursor follows the same samples you can save as WAV.
 
+**[Glass to Wire](https://ai.dweomyr.it/minimidi/dsp-vm/native.html)** · Press **Listen → Load B → Swap to Wire**. Move **Wire bite**, then switch back. [R17 measurements and recovery](r17/README.md)
+
 **[Change a sound mid-chord](https://ai.dweomyr.it/minimidi/dsp-vm/live-edits.html)** · Press **Listen → Stage both → Activate → Revert**. Play the four held chords below the editors to hear the gap. [R18 measurements and unified Studio handoff](r18/README.md)
 
 **[Play the sampler](https://ai.dweomyr.it/minimidi/dsp-vm/sampler.html)** · [SoundFont and Decent Sampler](sampler/README.md) · [SD and USB measurements](sampler/RESULTS.md)
@@ -70,7 +72,7 @@ Rebuild both images from this directory with `tools/boards.sh`. It uses CMake, N
 
 ## Run
 
-The web build generates the [demo gallery](http://localhost:8101/demos.html), instruments and interactive measurements together. It uses the checked-in traces for R05, R14, R16, R22 and R33. Undertow runs the R27 engine in WebAssembly. The R18 live editors compile and stage programs with the Studio loader in WebAssembly. Rebuilding needs neither hardware nor sample libraries.
+The web build generates the [demo gallery](http://localhost:8101/demos.html), instruments and interactive measurements together. It uses the checked-in traces for R05, R14, R16, R22 and R33. Undertow runs the R27 engine in WebAssembly. The R18 live editors compile and stage programs with the Studio loader in WebAssembly. Glass to Wire builds the R08 Studio worker with both the R18 edit path and R17 instrument slots. Keep Git revision `68a258cb8d29` available locally. Rebuilding needs neither hardware nor sample libraries.
 
 From `labs/dsp-vm` with CMake, Ninja, Python 3, a C++20 compiler and Emscripten on PATH or in `/opt/emsdk`:
 

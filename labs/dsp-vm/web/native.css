@@ -1,0 +1,84 @@
+header {padding-inline:max(3%,(100% - 1060px) / 2)}
+main {width:min(94%,1060px); --lilac:#c5afff; --active:var(--mint); --soft:#b5c1cb}
+main[data-slot="B"] {--active:var(--lilac)}
+.opening,.row,.readout,#leadLabel {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.opening {margin:28px 0 22px}
+small,.row span,.row output,.bay span,.bay i,kbd,label span,label output,.readout {font:12px/1.35 var(--mono);color:var(--soft)}
+small {font-weight:600;letter-spacing:.055em;text-transform:uppercase;color:var(--mint)}
+h1 {color:var(--mint);margin:2px 0 5px;font-size:clamp(34px,4vw,47px);letter-spacing:-.055em;line-height:1.15}
+h1 em {font-weight:400;font-family:Georgia,serif;color:#d6dbe2}
+h1 span,.load small,.readings section:last-child small {color:var(--lilac)}
+h2 {font-size:21px;letter-spacing:-.03em;margin:12px 0}
+p {margin:0;color:var(--soft);line-height:1.5;text-wrap:pretty}
+button,select {min-height:39px}
+#listen {min-width:132px;font-size:15px;min-height:46px}
+.deck,.readings {display:grid;grid-template-columns:1.37fr 1fr;gap:16px}
+section,details {min-width:0;padding:19px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}
+#live {color:var(--active)}
+canvas {height:155px;width:100%;display:block;margin:13px 0;background:#0e1316;border:1px solid #293138;border-radius:7px}
+#chords,#poly,.pick,.knobs {display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#chords button {padding:8px 4px;font-size:14px}
+#chords button[aria-pressed=true] {color:var(--active);background:color-mix(in srgb,var(--active) 13%,var(--base));border-color:color-mix(in srgb,var(--active) 48%,var(--base))}
+kbd {margin-right:9px;font-size:11px}
+.knobs {grid-template-columns:1fr 1fr;margin-top:18px;gap:24px}
+label {font-weight:600;font-size:13px;gap:5px}
+label span {font-size:11px}
+label output {color:var(--mint);margin-left:auto}
+input[type=range] {flex:0 0 100%;min-width:0;width:100%;margin:1px 0 0}
+#bite,#lead {accent-color:var(--lilac)}
+#biteValue,#blocks,#ms {color:var(--lilac)}
+.pick {grid-template-columns:minmax(0,1fr) auto;margin:13px 0 14px}
+#slots {background:#121519;border:1px solid var(--line);border-radius:8px}
+.bay {display:flex;align-items:center;gap:12px;padding:10px 12px}
+.bay+ .bay {border-top:1px solid var(--line)}
+.bay b {display:grid;place-items:center;width:34px;height:34px;background:#282c32;border-radius:7px;color:var(--soft);font:600 16px var(--mono)}
+.bay span {display:block;margin-top:2px;font-size:11px}
+.bay i {margin-left:auto}
+.bay.active b {background:var(--active);color:#112220}
+.bay.active i,.bay.active strong {color:var(--active)}
+#swap {width:100%;margin:12px 0 9px;background:var(--lilac);color:#221932;font-weight:650}
+main[data-slot="B"] #swap {background:var(--mint)}
+#feedback {min-height:39px;font-size:13px}
+#feedback.bad {color:var(--gold)}
+.note {margin:12px 0 22px;font-size:13px}
+.readings {grid-template-columns:1fr 1fr}
+#poly {grid-template-columns:repeat(6,1fr);gap:6px}
+#poly button {min-width:0;padding:6px 0;min-height:34px}
+.readout {justify-content:start;flex-wrap:wrap;margin:15px 0 5px}
+.readout b {font-size:19px;color:var(--mint)}
+.readout span {margin-left:auto}
+#meter {position:relative;margin:7px 0 13px;background:#0d1013;border-radius:4px;height:7px}
+#meter div {background:var(--mint);height:100%;border-radius:4px}
+#meter:after {content:"";position:absolute;left:78.431%;top:-4px;height:15px;width:2px;background:#edf6ff}
+#leadLabel {gap:4px}
+#blocks {margin-left:0}
+#misses {color:var(--lilac)}
+.readings p,details p {font-size:13px;margin-top:10px}
+details {margin-top:16px;padding:14px 19px}
+summary {cursor:pointer;color:var(--soft);font-weight:600}
+@media(max-width:850px) {
+  .deck,.readings {grid-template-columns:1fr}
+  main {max-width:640px}
+}
+@media(max-width:570px) {
+  header .brand {width:auto;margin-right:auto}
+  header .brand span {display:none}
+  .brand {font-size:18px}
+  .action {padding:6px 8px;font-size:12px}
+  .opening {margin:17px 0 14px;display:grid;grid-template-columns:1fr auto;gap:7px}
+  .opening>div {display:contents}
+  .opening small {grid-column:1/-1;font-size:11px}
+  .opening p {grid-row:3;grid-column:1/-1;font-size:13px}
+  h1 {font-size:30px;margin:0}
+  #listen {min-width:90px;font-size:13px;min-height:38px}
+  .deck,.readings {gap:10px}
+  section {padding:13px}
+  canvas {height:86px;margin:9px 0}
+  .knobs {gap:13px;margin-top:11px}
+  #chords {gap:5px}
+  kbd {display:none}
+  .bay {padding:7px 11px}
+  .pick {margin:10px 0}
+  #swap {margin:10px 0 7px}
+  .row span,.row output,small {font-size:11px}
+}

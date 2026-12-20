@@ -19,4 +19,5 @@ python3 spread/view.py
 bash r27/build.sh --web
 python3 r27/page.py --web
 bash r18/web.sh
+bash r17/integration.sh --web
 python3 tools/web_assets.py
