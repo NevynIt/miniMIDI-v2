@@ -284,7 +284,7 @@ Require a positive acknowledgement from each affected board, including outgoing 
 
 Compare periodic numbered sync with a fresh check at every frame before enabling output. Show how an unaligned board recognizes the correct frame even after a late start. On missing, stale or invalid sync, release to high impedance and require fresh alignment and permission before rejoining. Test a stopped clock, queued data, hung CPU, late DMA, reset, delayed or missing acknowledgements and lost sync immediately after an ACK. Repeat frame 32768 bit 133. Capture actual output enables, wrong and overlapping writers, release bounds, guard time, recovery, audio gaps and bandwidth cost. Publish a replay and any counterexample.
 
-This is a separated-wire experiment only. Keep R39 deferred pending independent exclusion and measured positive worst-case separation on the exact circuit, including switching and measurement uncertainty.
+R67 used separate wires throughout. See R39 for Jill’s later decision on the physical trial.
 
 ## R71 | audio-buffers | S | Prepare the rotating YD logic analyser offline
 
@@ -304,15 +304,23 @@ Run Jill’s experiment on the existing harness. Keep GP4, GP5 and GP6 separate.
 
 Start with the known missed-sync failure and compare R67’s exact-frame check. Vary patterns, guard times and load. Include late starts, lost votes or commit, clock stalls, DMA starvation, halt, reset and rejoin. Repeat, investigate counterexamples and improve the test through ordinary setbacks. Try a way to distinguish release from a retained level, such as a known final bit against a weak opposite bias. Explain what the pin levels and local enable records can establish independently.
 
-Publish replayable traces, measured sampling rate, dropped samples, worst gaps and uncertainty per direction, payload cost and any remaining blockers for R39. Use the existing wiring first. If more evidence needs jumpers, give Jill a minimal pin map and explain the additional measurement. R39 remains a separate decision requiring independent exclusion and positive worst-case separation on the intended circuit.
+Publish replayable traces, measured sampling rate, dropped samples, worst gaps and uncertainty per direction, payload cost and any remaining blockers for R39. Use the existing wiring first. If more evidence needs jumpers, give Jill a minimal pin map and explain the additional measurement. R39 records the subsequent decision.
 
-## R39 | audio-buffers | L | Share one TDM data wire across three YDs after electrical verification
+## R39 | audio-buffers | L | Share one TDM data wire across three YDs after three high-impedance checks
 
 Requires R38 R67 R72
 
 Resources bench
 
-A clocks and also transmits. Each board sends its own pattern and receives both others on one existing common net. Dynamic assignments, a missing writer and a clean rejoin must work. Save traces. A second data wire for grants fails the test. Require a verified positive margin on this circuit before enabling shared drive. Keep the existing nets separate. A failed release test blocks this physical trial alone.
+Jill accepts residual risk for a bounded experiment on the existing YDs using RP2040 specifications and the R67/R72 results. This replaces the earlier interlock and analogue timing prerequisites for R39 alone. Use the existing [D0 connection](../../probe-hub/docs/bench-wires.csv) between all three YD GP4 pins. A supplies the clocks and takes a transmit turn. Keep GP5 and GP6 separate from GP4. No wiring changes.
+
+Verify high impedance outside each board’s turn three ways before shared transmission. Save the evidence for A, B and C.
+
+1. Review the actual firmware and PIO direction changes against the [RP2040 datasheet](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf). Check startup, guard intervals, wrap, stalls, lost permission, shutdown and restart. Waits that can stall a handoff must leave the pin released.
+2. Measure output enables with each writer isolated in turn. Compare [PIO DBG_PADOE](https://github.com/raspberrypi/pico-sdk/blob/master/src/rp2040/hardware_regs/include/hardware/regs/pio.h#L385), [OETOPAD](https://github.com/raspberrypi/pico-sdk/blob/master/src/rp2040/hardware_regs/include/hardware/regs/io_bank0.h#L728) and [pad controls](https://github.com/raspberrypi/pico-sdk/blob/master/src/rp2040/hardware_regs/include/hardware/regs/pads_bank0.h#L317) with the intended slots. Check overrides, pulls and release before any pin changes function.
+3. With all drivers released, have another YD apply a weak pull in each direction in turn. Check the settled level on all boards after each writer releases both a high and a low. Remove test pulls. This checks static release. Record remaining uncertainty about switching time.
+
+After these checks pass, start with short, widely spaced turns, then run all three senders on D0. Keep one writer at a time, fresh numbered sync every frame, positive agreement from all affected boards and a gap across wrap. Each board must receive both other patterns. Exercise reassignment, a missing writer and a clean rejoin without another data wire for grants. Save traces, payload cost and errors. Stop driving on suspected overlap or failed release, investigate on separate lanes and retest. Keep deliberate conflict cases on separate lanes. Restore the dedicated-lane silent idle and release the bench. Report the limits of this trial separately from qualification of future stacks.
 
 ## R40 | stack-boot | L | Update YD B over probe UART and prove rollback
 

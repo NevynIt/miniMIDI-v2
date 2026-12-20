@@ -46,10 +46,10 @@ tr:target{background:var(--sand)}.dep a{display:inline-block}
 <table class="queue">
 <thead><tr><th class="id">ID</th><th>Experiment</th><th class="owner">Lead</th><th class="requires">Needs</th></tr></thead>
 <tbody>
-<tr class="band"><th colspan="4">Existing YDs and powered hub<small>One physical operator. Keep R39 conditional on measured release.</small></th></tr>
+<tr class="band"><th colspan="4">Existing YDs and powered hub<small>One physical operator. R39 follows three high-impedance checks.</small></th></tr>
 <tr id="R37" data-key="T1" data-owner="audio-buffers"><td class="num">R37</td><td>Rehearse three TDM senders on separate wires</td><td>Audio Buffers</td><td class="dep">—</td></tr>
 <tr id="R38" data-key="T2" data-owner="probe-hub"><td class="num">R38</td><td>Measure pin release during faults, resets and clock loss</td><td>Probe Hub</td><td class="dep"><a href="#R37">R37</a></td></tr>
-<tr id="R39" data-key="T3" data-owner="audio-buffers"><td class="num">R39</td><td>Share one TDM data wire across three YDs if R38 passes</td><td>Audio Buffers</td><td class="dep"><a href="#R38">R38</a></td></tr>
+<tr id="R39" data-key="T3" data-owner="audio-buffers"><td class="num">R39</td><td>Take turns on D0 after checking high impedance on all three YDs</td><td>Audio Buffers</td><td class="dep"><a href="#R38">R38</a></td></tr>
 <tr id="R40" data-key="U1" data-owner="stack-boot"><td class="num">R40</td><td>Update YD B over probe UART and prove rollback</td><td>Stack Boot</td><td class="dep">—</td></tr>
 <tr id="R41" data-key="U2" data-owner="stack-boot"><td class="num">R41</td><td>Send the same update over I²C</td><td>Stack Boot</td><td class="dep"><a href="#R40">R40</a></td></tr>
 <tr id="R42" data-key="U3" data-owner="audio-buffers"><td class="num">R42</td><td>Transfer firmware over TDM using dedicated lanes</td><td>Audio Buffers</td><td class="dep"><a href="#R40">R40</a> <a href="#R37">R37</a></td></tr>

@@ -269,7 +269,7 @@ flowchart LR
 | R67 Acknowledge TDM ownership changes and stop on loss of sync | R38 | — | R71 R39 | — |
 | R71 Prepare the rotating YD logic analyser offline | R67 | — | R72 | — |
 | R72 Rotate the logic analyser across the three YDs | R71 | — | R39 | — |
-| R39 Share one TDM data wire across three YDs after electrical verification | R38 R67 R72 | — | R32 | — |
+| R39 Share one TDM data wire across three YDs after three high-impedance checks | R38 R67 R72 | — | R32 | — |
 | R40 Update YD B over probe UART and prove rollback | — | — | R41 R42 R73 R44 | — |
 | R41 Send the same update over I²C | R40 | — | R73 R44 R53 | — |
 | R42 Transfer firmware over TDM using dedicated lanes | R40 R37 | — | R44 | — |
