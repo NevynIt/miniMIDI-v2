@@ -18,7 +18,7 @@ async function downloads(p,button){
 async function fit(p,width){
   await p.setViewportSize({width,height:840});
   await p.evaluate(()=>document.fonts.ready);
-  const clipped=await p.evaluate(()=>[...document.querySelectorAll('body,header,.grid,.metrics,.transport,.setup,.plot,.scrub,fieldset,.stat,#files button,.cap')]
+  const clipped=await p.evaluate(()=>[...document.querySelectorAll('body,header,.grid,.metrics,.transport,.setup,.plot,.scrub,fieldset,.stat,#files button,.cap,.entry,.score,.saveSetup,#findings,.tools,nav')]
     .filter(x=>x.offsetWidth && x.scrollWidth>x.clientWidth+1).map(x=>[x.className,x.tagName,x.scrollWidth,x.clientWidth]));
   assert.deepEqual(clipped,[],String(width));
 }
@@ -138,10 +138,99 @@ for v, row in enumerate(Path('../r34/usb/wire.sha256').read_text().splitlines(),
     await p.waitForURL('https://lab.invalid/minimidi');
     await p.goto(prefix+'#studio');await p.waitForSelector('#files button');
     await p.click('.brand img');await p.waitForURL('https://lab.invalid/minimidi');
+    await p.goto(prefix+'#saves');
+    await p.waitForSelector('#preview:enabled');
+    assert.equal(await p.locator('#roll rect').count(),122);
+    const status=async re=>assert.match(await text('#outcome'),re);
+    const entry=name=>p.getByRole('button',{name,exact:true});
+    const zip=async key=>{
+      const bytes=await downloads(p,'#savedZip');
+      fs.writeFileSync(path.join(tmp,key+'.zip'),bytes);
+      return bytes;
+    };
+    const write=async(fault,replace=true)=>{
+      await p.selectOption('#saveFault',String(fault));
+      await p.click('#preview');
+      assert.equal(await text('#accept'),replace?'Confirm replace':'Confirm save');
+      await p.click('#accept');
+    };
+    for(const w of sizes)await fit(p,w);
+    await zip('original');
+    await p.fill('#saveName','..');await p.click('#preview');await status(/uppercase/);
+    await p.fill('#saveName','JAZZ 91');await p.press('#saveName','Backspace');await p.press('#saveName','0');
+    await p.click('#preview');await p.keyboard.press('Escape');
+    assert.equal(await p.locator('.entry').count(),1);
+    await write(0,false);
+    await status(/Saved JAZZ 90/);
+    assert.match(await text('#bootLabel'),/Built-in/);
+    const renamed=await zip('renamed');
+    await entry('Use JAZZ 90 at boot').click();
+    await p.selectOption('#trigger','First note');
+    await p.selectOption('#monitor','APC keys');
+    await p.selectOption('#routing','Computer');
+    await p.locator('#level').press('End');
+    for(let i=0;i<28;i++)await p.locator('#level').press('ArrowLeft');
+    assert.equal(await text('#gain'),'72%');
+    await p.click('#preview');await p.click('#decline');
+    for(const mode of [1,2,3]){
+      await write(mode);
+      await status(/edits are still in memory/);
+      assert.equal(await text('#editState'),'Unsaved');
+      assert.deepEqual(await downloads(p,'#savedZip'),renamed);
+    }
+    await p.click('#eject');await p.click('#preview');await status(/original card/);
+    assert.ok(await p.isDisabled('#savedZip'));
+    await p.click('#eject');assert.equal(await text('#gain'),'72%');
+    await write(0);await p.click('#reboot');
+    assert.equal(await text('#workName'),'JAZZ 90');
+    assert.equal(await text('#editState'),'Revision 2');
+    assert.equal(await text('#gain'),'72%');
+    assert.equal(await p.inputValue('#trigger'),'First note');
+    assert.equal(await p.inputValue('#monitor'),'APC keys');
+    assert.equal(await p.inputValue('#routing'),'Computer');
+    await zip('replacement');
+    execFileSync('python3',['-c',`import hashlib, json, sys, zipfile, zlib
+from pathlib import Path
+for version, expected in json.loads(Path('../r65/results.json').read_text())['manifests'].items():
+ with zipfile.ZipFile(Path(sys.argv[1])/(version+'.zip')) as z:
+  assert not z.testzip() and len(z.namelist()) == 18
+  root = ('NIGHT 8' if version=='original' else 'JAZZ 90')+'/'
+  raw = z.read(root+'manifest.json')
+  assert hashlib.sha256(raw).hexdigest()==expected
+  for f in json.loads(raw)['files']:
+   data = z.read(root+f['path'])
+   assert len(data)==f['bytes'] and zlib.crc32(data)==int(f['crc32'],16)`,tmp]);
+    await p.locator('#level').press('Home');
+    await write(4);await status(/Check the card/);
+    await p.click('#reboot');await p.click('#accept');
+    assert.equal(await text('#editState'),'Revision 3');
+    assert.equal(await text('#gain'),'0%');
+    await p.click('#eject');await p.click('#reboot');
+    assert.equal(await text('#workName'),'Built-in');
+    await p.click('#eject');assert.equal(await text('#workName'),'Built-in');
+    await entry('Load JAZZ 90').click();
+    await p.fill('#saveName','A'.repeat(24));
+    await write(0,false);
+    for(const w of sizes)await fit(p,w);
+    await write(5);await status(/read-only/);
+    assert.deepEqual(JSON.parse(await downloads(p,'#report')),JSON.parse(fs.readFileSync('../r65/results.json')));
+    assert.deepEqual(await downloads(p,'#trace65'),fs.readFileSync('../r65/replay.jsonl'));
+    await p.click('#startOver');await p.click('#accept');
+    assert.equal(await text('#workName'),'NIGHT 8');
+    assert.equal(await p.locator('.entry').count(),1);
+    await p.click('#preview');await p.evaluate(()=>{location.hash='#studio'});
+    await p.waitForSelector('#files button');await p.click('#linkSaves');
+    assert.equal(await p.locator('dialog[open]').count(),0);
+    assert.equal(await p.locator('.entry').count(),1);
+    await p.locator('.brand').focus();await p.keyboard.press('Enter');
+    await p.waitForURL('https://lab.invalid/minimidi');
     await p.context().setOffline(true);
     await p.goto(pathToFileURL(path.resolve('build/Object-Store.html')).href);
     await fit(p,390);await p.click('#linkUSB');await p.waitForSelector('#files button');
+    await p.click('#linkSaves');await p.waitForSelector('#preview:enabled');
+    await write(0,false);assert.deepEqual(await downloads(p,'#savedZip'),renamed);
     assert.deepEqual(errors,[]);
+    console.log('Passed R65 saved ZIPs, fault cases, boot, late media, cancellation, navigation and offline save.');
     console.log('Passed 240 replay cases, both trace exports and kit hashes, faults, recovery, navigation, controls, offline and '+sizes.length+' widths.');
   }finally{await browser.close();fs.rmSync(tmp,{recursive:true,force:true})}
 })().catch(e=>{console.error(e);process.exitCode=1});

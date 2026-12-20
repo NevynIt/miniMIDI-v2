@@ -207,12 +207,12 @@ function readKit(size,version){
   return files;
 }
 // ZIP store, six known filenames. Preserve the CRC of each served file.
-function archive(files){
+function archive(files,folder='miniMIDI'){
   const head=[],dir=[];
   let offset=0,bytes=0;
   const nameBytes=new TextEncoder();
   for(const file of files){
-    const name=nameBytes.encode('miniMIDI/'+file.name), n=file.out.length;
+    const name=nameBytes.encode(folder+'/'+file.name), n=file.out.length;
     const local=new Uint8Array(30), central=new Uint8Array(46);
     const l=new DataView(local.buffer), c=new DataView(central.buffer);
     l.setUint32(0,0x04034b50,true);l.setUint16(4,20,true);
@@ -279,14 +279,26 @@ choices('versions',[[1,'Original'],[2,'USB v2']],2,checkDrive);
 $('fault').onchange=checkDrive;
 $('usbReset').onclick=()=>{pick('versions',2);$('fault').value='0';checkDrive()};
 $('getKit').onclick=()=>{if(kit.length===6)save('miniMIDI-Studio-v'+selected('versions')+'.zip',archive(kit),'application/zip')};
+/* SAVES */
 function route(){
   stop();
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
   usb=location.hash==='#studio';
-  $('usbView').hidden=$('aboutUSB').hidden=!usb;
-  $('sdView').hidden=$('aboutSD').hidden=usb;
-  $('linkSD').removeAttribute('aria-current');$('linkUSB').removeAttribute('aria-current');
-  $(usb?'linkUSB':'linkSD').setAttribute('aria-current','page');
+  const saves=location.hash==='#saves';
+  for(const [key,visible] of [['SD',!usb&&!saves],['USB',usb],['Saves',saves]]){
+    $(key.toLowerCase()+'View').hidden=$('about'+key).hidden=!visible;
+    if(visible)$('link'+key).setAttribute('aria-current','page');
+    else $('link'+key).removeAttribute('aria-current');
+  }
+  $('export').hidden=saves;
+  $('savedZip').hidden=!saves;
+  $('origin').textContent=saves?'R65 · Offline FAT16 tests':'RP2040 measurements';
+  if(saves){
+    $('lead').textContent='What survives an interrupted save?';
+    $('footerText').textContent='R46 NIGHT 8 · WebAssembly · Virtual card';
+    openSaves();
+    return;
+  }
   $('lead').textContent=usb?'How much flash does moving Studio to USB save?':'How many audio streams can one SD card sustain?';
   if(usb){
     $('footerText').textContent='USB host · Read-only FAT16 · Silent simulation';

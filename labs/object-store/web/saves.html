@@ -1,0 +1,78 @@
+<section id="savesView" aria-label="Save a performance" hidden>
+<div class="grid">
+  <article class="display score">
+    <div class="cap">
+      <h2><svg><use href="#disk"/></svg>Working copy</h2>
+      <span class="badge" id="editState">Loading</span>
+    </div>
+    <div>
+      <div id="workName">NIGHT 8</div>
+      <div id="songDetails">8 bars · 125 BPM · Ember insert</div>
+    </div>
+    <div id="roll" role="img" aria-label="Eight bars of note events for Reed, Halo and Pocket"></div>
+    <div class="transport">
+      <span><i></i> Stopped</span>
+      <span>Unarmed</span>
+      <span id="bootLabel">Boot · Built-in</span>
+    </div>
+  </article>
+  <div class="panel setup saveSetup">
+    <div class="cap"><h2>Save As</h2>
+    <button class="plain" id="startOver"><svg><use href="#icoReset"/></svg>Reset demo</button></div>
+    <div class="pair">
+      <div class="pitch">
+        <label for="level">Mix level</label><output id="gain" for="level">100%</output>
+        <input id="level" type="range" min="0" max="100" value="100">
+      </div>
+      <label>Record starts<select id="trigger"><option>Play</option><option>First note</option></select></label>
+    </div>
+    <div class="pair">
+      <label>Monitor<select id="monitor"></select></label>
+      <label>Record from<select id="routing"></select></label>
+    </div>
+    <label>Performance name
+      <input id="saveName" type="text" value="JAZZ 90" autocomplete="off" spellcheck="false" aria-describedby="nameHint">
+      <span id="nameHint">1–24 letters A–Z, digits or spaces. No outer spaces.</span>
+    </label>
+    <label><span id="faultLabel">Next save</span><select id="saveFault">
+      <option value="0">Normal write</option>
+      <option value="1">Interrupt file copy</option>
+      <option value="2">Stop before commit</option>
+      <option value="3">Torn commit</option>
+      <option value="4">Lose acknowledgement</option>
+      <option value="5">Interrupt second FAT</option>
+    </select></label>
+    <button class="hot" id="preview" disabled>Preview save <svg><use href="#arrow"/></svg></button>
+  </div>
+</div>
+<div class="response" id="outcome" role="status">Opening the virtual card…</div>
+<section class="panel detail">
+  <div class="cap">
+    <h2>Virtual SD card</h2>
+    <div class="tools">
+      <button class="border" id="eject" disabled>Remove card</button>
+      <button class="border" id="reboot" disabled><svg><use href="#icoReset"/></svg>Restart</button>
+    </div>
+  </div>
+  <div id="catalog"></div>
+  <p class="hint">Only this tab sees these files. Restart keeps the card. Refresh clears it. Saved ZIP exports the loaded revision without unsaved edits.</p>
+</section>
+<section class="panel detail" id="evidence">
+  <div class="cap"><h2>Power cuts in simulation</h2>
+    <div class="tools">
+      <button class="plain jump" id="trace65">Replay log <svg><use href="#download"/></svg></button>
+      <button class="plain jump" id="report">Test results <svg><use href="#download"/></svg></button>
+    </div>
+  </div>
+  <div class="metrics" id="findings"></div>
+  <p class="hint" id="summary65"></p>
+</section>
+</section>
+<dialog id="decision" aria-labelledby="question" aria-describedby="detail">
+  <h2 id="question"></h2>
+  <p id="detail"></p>
+  <div class="tools">
+    <button id="decline" class="border" autofocus>Cancel</button>
+    <button id="accept" class="hot">Confirm save</button>
+  </div>
+</dialog>

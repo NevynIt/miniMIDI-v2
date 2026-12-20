@@ -1,0 +1,62 @@
+{
+  "pack": "a26b3941703abfce9aa8b159f024fb93729b49cc",
+  "cases": [
+    "No autosave on load, edits, Play, Stop, cancel, stale preview or restart",
+    "JAZZ 90 Save As and separate overwrite confirmation, unchanged NIGHT 8 boot",
+    "Replacement recalled by name, 18 files, independent inputs, mix, First note, stopped and unarmed",
+    "Missing, remounted and substituted media, manual late load and deliberate retry",
+    "FAT volume full, original recalled, edits kept until deliberate restart",
+    "Same-size kick and manifest edits and missing WAV rejected, built-in fallback",
+    "Source changed after preview, zero writes",
+    "Interrupted replacement keeps edits for retry, lost acknowledgement reopens a complete revision",
+    "Interrupted boot change preserves the previous choice, explicit retry changes only boot",
+    "Divergent FATs force read-only recovery, no automatic repair"
+  ],
+  "interruptions": [
+    {
+      "operation": "create",
+      "sectors": 678,
+      "syncs": 26,
+      "commitSector": 677,
+      "cuts": 1360,
+      "prior": 1357,
+      "complete": 3,
+      "divergentFatCopies": 205
+    },
+    {
+      "operation": "replace",
+      "sectors": 660,
+      "syncs": 25,
+      "commitSector": 659,
+      "cuts": 1324,
+      "prior": 1321,
+      "complete": 3,
+      "divergentFatCopies": 190
+    },
+    {
+      "operation": "reuse",
+      "sectors": 670,
+      "syncs": 20,
+      "commitSector": 669,
+      "cuts": 1344,
+      "prior": 1341,
+      "complete": 3,
+      "divergentFatCopies": 222
+    },
+    {
+      "operation": "boot",
+      "sectors": 2,
+      "syncs": 1,
+      "commitSector": 1,
+      "cuts": 8,
+      "prior": 5,
+      "complete": 3,
+      "divergentFatCopies": 0
+    }
+  ],
+  "manifests": {
+    "original": "5fccaf56ff3bc30f340f7169ccac3145d8a59688c1da931f424b7cf554830c21",
+    "renamed": "09afc092b29a48083505c4f8d0314f5e3cfe6cd8374139394a27e696edb97064",
+    "replacement": "0809163333ab599992a83b2ee5f6f517878fb972e88445a26fb760027d8c0e3f"
+  }
+}

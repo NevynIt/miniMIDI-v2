@@ -69,10 +69,17 @@ for name in ('Space', 'Plex'):
     style += '\n/* ' + (fonts / (name + '-LICENSE.txt')).read_text().replace('*/', '* /') + ' */'
 style += '\n' + (root / 'readonly/ff.c').read_text().split('*/', 1)[0] + '*/'
 
-data = dict(wasm=enc((root / 'player.wasm').read_bytes()), sd=sd, usb=usb, files=files, disks=disks)
+style += Path('saves.css').read_text()
+lab = root / 'r65'
+saves = dict(wasm=enc((lab / 'saves.wasm').read_bytes()),
+             card=enc(gzip.compress((lab / 'night.img').read_bytes(), mtime=0)),
+             replay=(lab / 'replay.jsonl').read_text(),
+             results=json.loads((lab / 'results.json').read_text()))
+data = dict(saves=saves, wasm=enc((root / 'player.wasm').read_bytes()), sd=sd, usb=usb, files=files, disks=disks)
 page = Path('index.html').read_text()
 tokens = dict(STYLE=style, DATA=json.dumps(data, separators=(',', ':')),
-              CARD=Path('card.svg').read_text(), SCRIPT=Path('app.js').read_text())
+              CARD=Path('card.svg').read_text(), SAVES=Path('saves.html').read_text(),
+              SCRIPT=Path('app.js').read_text().replace('/* SAVES */', Path('saves.js').read_text()))
 for key, value in tokens.items():
     page = page.replace('@' + key + '@', value)
 

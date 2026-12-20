@@ -23,4 +23,9 @@ if [[ -z "${STUDIO_DIR:-}" ]]; then
 fi
 python3 ../r34/pack.py "$STUDIO_DIR" "$tmp/kit"
 python3 ../r34/image.py "$tmp/kit/1" "$tmp/kit/2"
+bash ../r65/build.sh "$tmp"
+python3 ../r65/rehearse.py "$tmp/r65"
+cmp "$tmp/r65/results.json" ../r65/results.json
+node ../r65/parity.cjs "$tmp/r65"
+cmp "$tmp/r65/replay.jsonl" ../r65/replay.jsonl
 python3 build.py "$tmp"
