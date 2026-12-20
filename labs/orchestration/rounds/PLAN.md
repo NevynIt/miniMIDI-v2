@@ -219,3 +219,11 @@ Use the [acoustic trial](../../environment/BENCH.md#acoustic-trial) with a fresh
 Requires R09
 
 Completed 19 December 2026 on Jill's direct assignment. The browser APC Key 25 mk2 switches among Patchbay, Steps, Lanes, Patterns, Mixer and Sends without interrupting playback. Tests with in-memory MIDI ports verified edits, transport and LED feedback from applied state across Virtual Rig tabs. Entering C4 on step 2 changed the score, and deleting it in Sequencer cleared the Lanes LED. See `labs/apc-emulator` at `aca9299` for `labs/apc-emulator/surfaces/INTEGRATION.md` and `labs/virtual-rig` at `92e526d` for the integrated rig. Physical USB and LED checks belong to R20.
+
+## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
+
+Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31
+
+Jill wants this last. The listed branches cover R01–R31. Once all are done, the coordinator convenes the lab owners to choose what fits in one firmware image. Before claiming R32, insert any necessary investigations ahead of it with fresh IDs, run them one at a time and attach their results to the design. Keep R32 last.
+
+Follow the [standalone rig brief](STANDALONE.md). Start with a USB-only RP2350. Boot without a computer, discover instruments through a powered hub and use the APC Key 25 to select, layer and play them. Test optional USB audio and read-only USB storage under load. Preserve a playable MIDI path when extras disappear. Build, test and deploy the selected image on Jill's identified board. Verify a standalone cold start and an actual performance, supply the controls and recovery guide, and record any missing physical evidence as a hold.

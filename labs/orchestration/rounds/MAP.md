@@ -37,6 +37,7 @@ flowchart LR
     R29["R29 · usb-descriptors"]
     R30["R30 · probe-hub"]
     R31["R31 · apc-emulator"]
+    R32["R32 · usb-descriptors"]
     R03 --> R04
     R04 --> R05
     R04 --> R06
@@ -62,6 +63,22 @@ flowchart LR
     R18 --> R29
     R01 --> R30
     R09 --> R31
+    R11 --> R32
+    R14 --> R32
+    R15 --> R32
+    R17 --> R32
+    R19 --> R32
+    R20 --> R32
+    R21 --> R32
+    R22 --> R32
+    R23 --> R32
+    R25 --> R32
+    R26 --> R32
+    R27 --> R32
+    R28 --> R32
+    R29 --> R32
+    R30 --> R32
+    R31 --> R32
 ```
 
 | Round | Requires | Helpful | Required by | Also helps |
@@ -76,24 +93,25 @@ flowchart LR
 | R08 Give every Studio performance one lifecycle | R07 | R09 R18 | R29 | R25 |
 | R09 Embed an APC Key 25 anywhere | — | R19 | R20 R31 | R08 R10 R11 R21 |
 | R10 Patch separate browser tabs together | — | R09 | R11 R21 | R20 |
-| R11 Extend the same ports beyond one browser | R10 | R09 R19 | — | R29 |
+| R11 Extend the same ports beyond one browser | R10 | R09 R19 | R32 | R29 |
 | R12 Play a SoundFont and a Decent Sampler preset as instruments | — | R13 R16 | R14 | R07 R17 R25 R27 |
 | R13 Find out how many simultaneous reads the card sustains | — | R26 | R14 R15 R17 | R12 R28 |
-| R14 Play a palette larger than RAM from SD | R12 R13 | R05 R15 R28 | — | R29 |
-| R15 Turn SD into a tape machine | R13 | R02 R05 | — | R14 |
+| R14 Play a palette larger than RAM from SD | R12 R13 | R05 R15 R28 | R32 | R29 |
+| R15 Turn SD into a tape machine | R13 | R02 R05 | R32 | R14 |
 | R16 Price the VM, native kernels and memory placement | — | R02 R26 | R17 | R12 R18 R22 R28 |
-| R17 Load a native instrument from the card | R13 R16 | R12 R18 | — | — |
+| R17 Load a native instrument from the card | R13 R16 | R12 R18 | R32 | — |
 | R18 Edit a running instrument or effect | — | R04 R16 | R29 | R08 R17 R28 |
-| R19 Play the second Zero as an external synth | — | R02 R01 | — | R09 R11 R20 |
-| R20 Compare virtual and physical APC feedback | R09 | R19 R10 | — | R21 |
-| R21 Rehearse the physical stack in WASM | R02 R10 | R09 R20 R23 | — | — |
-| R22 Spread one instrument over several boards | R02 | R05 R16 R28 | — | — |
-| R23 Lose an effect and keep playing | R02 | R06 R28 | — | R21 R29 |
+| R19 Play the second Zero as an external synth | — | R02 R01 | R32 | R09 R11 R20 |
+| R20 Compare virtual and physical APC feedback | R09 | R19 R10 | R32 | R21 |
+| R21 Rehearse the physical stack in WASM | R02 R10 | R09 R20 R23 | R32 | — |
+| R22 Spread one instrument over several boards | R02 | R05 R16 R28 | R32 | — |
+| R23 Lose an effect and keep playing | R02 | R06 R28 | R32 | R21 R29 |
 | R24 Keep the last eight bars | — | R03 R05 | R25 | R04 R29 |
-| R25 Render a take away from the rig | R24 | R12 R08 | — | — |
-| R26 Inspect any signal along a route | — | — | — | R01 R02 R03 R05 R13 R16 |
-| R27 Play one instrument with another | R05 | R01 R12 | — | — |
-| R28 Show why a patch fits | — | R13 R16 R18 | — | R14 R22 R23 |
-| R29 Play one complete concert without a browser | R02 R08 R18 | R11 R14 R23 R24 | — | — |
-| R30 Recheck the four acoustic paths in a quiet room | R01 | — | — | — |
-| R31 Switch APC surface pages while playing | R09 | — | — | — |
+| R25 Render a take away from the rig | R24 | R12 R08 | R32 | — |
+| R26 Inspect any signal along a route | — | — | R32 | R01 R02 R03 R05 R13 R16 |
+| R27 Play one instrument with another | R05 | R01 R12 | R32 | — |
+| R28 Show why a patch fits | — | R13 R16 R18 | R32 | R14 R22 R23 |
+| R29 Play one complete concert without a browser | R02 R08 R18 | R11 R14 R23 R24 | R32 | — |
+| R30 Recheck the four acoustic paths in a quiet room | R01 | — | R32 | — |
+| R31 Switch APC surface pages while playing | R09 | — | R32 | — |
+| R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 | — | — | — |
