@@ -4,7 +4,7 @@ Read the [operating instructions](README.md) and [RP2350 target](TARGET.md) for 
 
 Jill can start independent rounds in parallel through the coordinator or directly with the labs. Use `python3 /workspace/miniMIDI-v2/labs/orchestration/rounds/rounds.py choices` for current options and `choices --after R13` to preview a move. See the [dependency map](MAP.md) for all branches.
 
-Jill approved [R37–R63](R32-B7.html) and delegated their starts to the coordinator. R64–R66 track the [early offline portions](R32-B6.md#what-can-run-before-the-rp2350-is-ready) of the starter synth, save recovery and pad editor. Aim for three or four independent owners when the work permits. Each listed hardware resource is exclusive for the entire claim. `bench` includes the YDs, probe and connected hubs. `rp2350` is separate until installed, then one owner takes both. `offline` uses no hardware. Follow [the teardown conditions](R32-B4.md#how-to-read-the-plan). Build toward one firmware, publish each result on its live lab page and record evidence and handback. Assigned firmware may be replaced without a backup. Keep a reboot watchdog and remote serial BOOTSEL on unprobed boards.
+Jill approved [R37–R63](R32-B7.html) and delegated their starts to the coordinator. R64–R66 track the [early offline portions](R32-B6.md#what-can-run-before-the-rp2350-is-ready) of the starter synth, save recovery and pad editor. R67 tests TDM handoffs. R68 redesigns the APC interface. R69 and R70 separate the offline work in R43 and R62 from their hardware checks. Aim for three or four independent owners when the work permits. Each listed hardware resource is exclusive for the entire claim. `bench` includes the YDs, probe and connected hubs. `rp2350` is separate until installed, then one owner takes both. `offline` uses no hardware. Follow [the teardown conditions](R32-B4.md#how-to-read-the-plan). Build toward one firmware, publish each result on its live lab page and record evidence and handback. Assigned firmware may be replaced without a backup. Keep a reboot watchdog and remote serial BOOTSEL on unprobed boards.
 
 ## R01 | probe-hub | M | Hear each speaker through both microphones
 
@@ -316,7 +316,17 @@ Resources bench
 
 Use dedicated data wires first for image chunks and receipts. Keep system traffic separate. Recover from lost, duplicate or corrupted chunks and clock loss. Verify boot, prior image fallback and the witness. Independent of R39. Use the same candidate and witness as R40. Record time, missed frames and recovery for R44.
 
+## R69 | lua-runtime | S | Rehearse the three Lua consoles and settings offline
+
+Requires R07 R47
+
+Resources offline
+
+Prepare the offline part of R43. Use the [prior port evidence](R32-B3.md#lua-from-a-plain-terminal) to check the Pico adapter's UART indexing and pin assignments. Correct conflicts and build the shared adapter for both targets. Rehearse USB CDC and two UARTs with simulated streams, private state, interleaved commands, partial writes and reconnects. Replay a recording setting from R47 and verify the applied value. Give R43 a reproducible transcript and the remaining physical checks.
+
 ## R43 | lua-runtime | M | Test independent Lua shells over USB and both UARTs
+
+Helpful R69 for the offline adapter checks and transcript.
 
 Resources bench
 
@@ -460,19 +470,45 @@ Resources bench rp2350
 
 Route C over USB and TDM. Switch a held note between paths and inject a delayed duplicate. Preserve legitimate unisons, release each note once, and keep the mix gain stable. Check grouped route, effect and mixer edits. Check independent source ownership and the [first-sound routing rules](R32-B6.md#answers-19-to-27). Supply transitions and expected results to R61.
 
+## R68 | apc-emulator | M | Redesign APC page selection and controls across pages
+
+Requires R31 R66
+
+Helpful R20 for the two real MIDI cable roles and R47 for transport behavior.
+
+Resources offline
+
+Brainstorm and prototype a consistent APC Key 25 mk2 interface in the emulator. Free the vertical Scene buttons beside Stop for their labelled roles. Compare Jill’s Shift + Sustain idea for a page chooser on all 40 pads with at least one Shift shortcut that stays on the panel. Show the current page, available destinations, selection, cancel and return. Test access to all 40 positions without having to implement 40 pages.
+
+Use the printed legends wherever possible. Show how the same controls, colors and feedback work across the six R31 layouts, Files and naming, the R61 drum groups and future instrument and effect pages. Keep everyday actions predictable, including transport, Panic and Main. Make the choices usable with the APC alone and show what an optional OLED adds.
+
+Replay Shift on cable 1 and Sustain on cable 0 from the same APC. Try both press and release orders, timing skew, a pedal already down, held notes, another MIDI source and either port disappearing. Check for stuck notes, lost sustain, accidental launches and leaked pad releases. Publish a playable comparison on the live page, a recommended control map with tradeoffs for Jill, and replay cases for R61. Use local simulation throughout.
+
 ## R61 | apc-emulator | L | Play, edit, name and recall a set from the APC and OLED
 
-Requires R60 R47 R55
+Requires R60 R47 R55 R68
 
 Helpful R66 for the keypad and Files replay.
 
 Resources bench rp2350
 
-Test drum velocity groups, split notes, Files, mixer, instrument and effect pages, timed launches and panel feedback. On the drumkit page, use the top row to select eight kits. Arrange the remaining 32 pads in eight 2×2 instrument blocks, four across and two down. Use color to distinguish neighboring blocks. Give every block the same four velocity positions. Change pages under sustain. Move a song folder and recall its sounds. Start with the R31 emulator offline. Use the [approved keypad and recording modes](R32-B6.md). Check OLED responsiveness, cancellation, collisions, explicit named SD save, separate boot choice, and Studio settings via serial Lua. Supply a tested control card.
+Test drum velocity groups, split notes, Files, mixer, instrument and effect pages, timed launches and panel feedback. On the drumkit page, use the top row to select eight kits. Arrange the remaining 32 pads in eight 2×2 instrument blocks, four across and two down. Use color to distinguish neighboring blocks. Give every block the same four velocity positions. Change pages under sustain. Move a song folder and recall its sounds. Replay the R68 control map and verify its gestures on the real APC. Use the [approved keypad and recording modes](R32-B6.md). Check OLED responsiveness, cancellation, collisions, explicit named SD save, separate boot choice, and Studio settings via serial Lua. Supply a tested control card.
+
+## R70 | dsp-vm | S | Model compute and codec capacity on the existing data lines
+
+Requires R22 R37 R38
+
+Helpful R28 for placement and resource accounting.
+
+Resources offline
+
+Prepare the early model for R62 from completed results and the [fixed board design](STANDALONE.md#full-stacks-at-48-khz). Compare one to five compute Zeros and full stacks of Processing, Audio or mixed modules. Show discovery, power, clock loading, control overhead, guard time and simultaneous stream limits separately. Use ranges for unmeasured costs. Rehearse selecting active codecs, exceeding capacity and releasing a slot before reuse while keeping other routes playing. Publish the model, assumptions and repeatable cases for R62. Physical qualification stays with the later rounds.
 
 ## R62 | dsp-vm | L | Measure scaling from one to five compute Zeros
 
 Requires R53
+
+Helpful R70 for the early capacity model and selection cases.
 
 Resources bench rp2350
 
@@ -516,7 +552,7 @@ Use the [approved keypad](R32-B6.md#proposed-controls-to-try) with a simulated d
 
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
-Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66
+Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70
 
 Resources bench rp2350
 

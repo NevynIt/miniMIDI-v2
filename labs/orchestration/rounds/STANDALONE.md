@@ -85,6 +85,8 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 
 20 Dec 2026 — Jill fixed the hardware design for R62. Users can leave more codecs connected than can stream at once and choose which ones are active. Keep the four MCU lanes and the existing codec pair in their assigned roles. Model all 16 positions populated, including all Audio and all Processing configurations. Report discovery, electrical load and simultaneous stream capacity separately.
 
+20 Dec 2026 — Jill asked APC Emulator to redesign page selection and make controls consistent across pages. R68 will compare Shift + Sustain with a panel-only shortcut for a 40-pad chooser, reuse the printed legends and hand the preferred control map to R61 for physical testing. The gesture is a proposal. R69 and R70 cover the offline preparations for the R43 consoles and R62 capacity study while the YD bench is occupied.
+
 ## Full stacks at 48 kHz
 
 The [two-slot](../../../hardware/base-two-slot/interface/connector_pinout.csv) and [four-slot](../../../hardware/base/interface/connector_pinout.csv) designs route the same clocks and data across all bays. The [Audio connector](../../../hardware/audio/connector_pinout.csv) carries four MCU lanes and a separate pair of codec lines. Each data line carries 256 bits per frame at 12.288 MHz. These are candidate budgets for comparison.
