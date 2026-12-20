@@ -77,6 +77,51 @@ void atlas() {
   }
   puts("Atlas: 184 events, eight window sizes, frame-for-frame");
 }
+void cursor() {
+  // Compare the same notes with and without a deliberately unordered silent
+  // row. The second version always uses the unrestricted search.
+  auto run = [](bool full) {
+    fresh();
+    Id ids[32];
+    for (int i = 0; i < 32; ++i) {
+      auto e = note(45 + i, step * (i / 2), step / 3);
+      if (i % 5 == 0) e.every = 2;
+      if (i % 7 == 0) e.chance = 50;
+      ids[i] = seq.add(A, e).id;
+      CHECK(ids[i]);
+    }
+    if (full) {
+      auto silent = note(127, 0);
+      silent.chance = 0;
+      CHECK(seq.add(A, silent));
+    }
+    seq.play();
+    for (int i = 0; i < 90; ++i) {
+      if (i == 9) CHECK(seq.update(ids[25], note(70, 5 * step)));
+      if (i == 13) CHECK(seq.update(ids[25], note(70, 12 * step)));
+      if (i == 20) CHECK(seq.erase(ids[0]));
+      if (i == 28) CHECK(seq.seek(2 * step));
+      if (i == 35 || i == 76) {
+        Mix m;
+        if (i == 35) m.direction = Direction::Pendulum;
+        CHECK(seq.mix(0, m));
+      }
+      Preview preview;
+      if (seq.preview(0, preview)) CHECK(preview.id > 0);
+      seq.advance(i % 2 ? 7501 : 4499);
+    }
+    return logbook;
+  };
+  auto indexed = run(false);
+  auto scanned = run(true);
+  CHECK(indexed.size() == scanned.size() && !indexed.empty());
+  for (size_t i = 0; i < indexed.size(); ++i) {
+    auto &a = indexed[i];
+    auto &b = scanned[i];
+    CHECK(a.frame == b.frame && a.midi.status == b.midi.status && a.midi.a == b.midi.a &&
+          a.midi.b == b.midi.b);
+  }
+}
 void ordered() {
   for (int n : {1, 24, 48, 64}) {
     fresh();
@@ -808,6 +853,7 @@ int main() {
   periods();
   atlas();
   ordered();
+  cursor();
   transport();
   spill();
   arrange();

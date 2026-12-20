@@ -4,6 +4,8 @@
 
 **Stock boards** · [Download Pico · RP2040](artifacts/sequencer-pico-rp2040.uf2) · [Download Pico 2 · RP2350](artifacts/sequencer-pico2-rp2350.uf2)
 
+**R83 · NIGHT 8 on YD A** · [Inspect the first late block](https://ai.dweomyr.it/minimidi/sequencer/r83.html) · [Results and replay](r83/README.md) · [Board timing](r83/results/timing.csv) · [Timed MIDI](r83/results/midi.csv)
+
 **R47 · NIGHT 8** · [Play the recording starts and Keep 8](https://ai.dweomyr.it/minimidi/sequencer/night8.html) · [Test report and commands](r47/README.md) · [Timed replay](r47/fixtures/replay.json) · [Studio readback](r47/fixtures/settings.jsonl)
 
 **R25 · Afterimage A/B** · [Hear Glass then Felt in 11 seconds](r25/evidence/Glass-Felt.mp3) · [Compare the two versions and export six stems](r25/README.md). Run `make r25-pack` for the private offline player and WAVs.

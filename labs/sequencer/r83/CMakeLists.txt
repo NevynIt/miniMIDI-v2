@@ -11,6 +11,10 @@ target_compile_definitions(night PRIVATE PICO_STACK_SIZE=0x4000 PICO_USE_STACK_G
     DSP_CORE_ONLY=1 DSP_FIXED=1 DSP_PRECISION=16 DSP_PHASE_BITS=32 MM_STUDIO=1 MM_DUET=1
     DSP_FM_WEIGHT_BITS=15 DSP_FM_ROUND=1 DSP_NATIVE_CHAIN=1)
 target_compile_options(night PRIVATE -Os -ffp-contract=off -fstack-usage -Wall)
+# The second link changes only the replay, inline Keep path and dry instrument TU.
+if(R83_HOT)
+    set_source_files_properties(board.cpp PROPERTIES COMPILE_OPTIONS -O3)
+endif()
 target_link_libraries(night PRIVATE pico_stdlib hardware_watchdog hardware_uart)
 pico_enable_stdio_usb(night 0)
 pico_enable_stdio_uart(night 0)

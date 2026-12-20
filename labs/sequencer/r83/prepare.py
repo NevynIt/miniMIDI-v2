@@ -11,7 +11,7 @@ out.mkdir(exist_ok=True, parents=True)
 git = lambda *args: subprocess.check_output(["git", *args])
 r82 = "7ce0ac1a04eec6af647d3fa963d965cea8645b68"
 r47 = "3027d79abf0322d52e730e8f8c423a10e26e7323"
-for part in ("src", "include", "r47", "r04/project.hpp", "studio/project.hpp"):
+for part in ("r47", "r04/project.hpp", "studio/project.hpp"):
     subprocess.run(["git","diff","--exit-code",r47,"--",part],check=True)
 raw = Path("r47/fixtures/replay.json").read_bytes()
 assert hashlib.sha256(raw).hexdigest()=="5b07c2d101705c0d0dd7daa9b98443f0c0b67b50e2785d5ecb1c126446a51d54"

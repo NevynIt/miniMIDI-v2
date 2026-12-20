@@ -23,7 +23,7 @@ build/replay: $(ADAPTER) $(HEADERS) $(PROJECT) examples/grooves.hpp | build
 	$(CXX) $(CXXFLAGS) -Iexamples $(ADAPTER) -o $@
 build/engine.js: $(ADAPTER) $(HEADERS) $(PROJECT) examples/grooves.hpp | build
 	em++ $(CXXFLAGS) -Iexamples $(ADAPTER) -O3 --no-entry -sMODULARIZE=1 -sEXPORT_NAME=createSequencer -sFILESYSTEM=0 -sSINGLE_FILE=1 -sENVIRONMENT=web,node -sEXPORTED_RUNTIME_METHODS=ccall -sSTACK_SIZE=524288 -sALLOW_MEMORY_GROWTH=1 -o $@
-web: build/engine.js rehearsal $(if $(wildcard build/r47/player.js),r47-bundle)
+web: build/engine.js rehearsal $(if $(wildcard build/r47/player.js),r47-bundle) $(if $(wildcard build/r83/metrics.json),r83-bundle)
 	python3 tools/web.py
 serve: web
 	python3 -m http.server 8110 --bind 0.0.0.0 --directory dist
@@ -190,3 +190,17 @@ r47-arm: build/r47/score.hpp
 r47-sanitize: build/r47/player.js r47-settings
 	$(CXX) $(CXXFLAGS) -Ibuild/r47 -O1 -g -no-pie -fsanitize=address,undefined -fno-omit-frame-pointer $(CORE) r47/driver.cpp -o build/r47/asan
 	R47_RUN=build/r47/asan node r47/check.mjs
+
+# R83 compares saved SRAM captures. No flash, serial or probe actions.
+.PHONY: r83 r83-trace r83-bundle
+r83-trace:
+	bash r83/build.sh
+	node r83/reference.mjs
+	python3 -B r83/evidence.py
+	node r83/sampler.mjs
+r83-bundle:
+	python3 r83/page.py --build
+r83: r83-trace build/engine.js
+	$(PY_BROWSER) r83/page.py
+	python3 r47/page.py --build
+	python3 tools/web.py

@@ -39,7 +39,7 @@ struct Track {
   uint32_t remainder = 0; // fractional musical unit on free and half-speed tracks
   uint32_t lap = 0;
   Next next{};
-  bool dirty = true;
+  bool dirty = true, ordered = false;
 };
 struct State {
   Frame now = 0;

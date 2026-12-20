@@ -191,12 +191,29 @@ void Sequencer::runArp() {
   d.arpDue += a.interval * unit;
 }
 
+// A plain, chronological slot can walk its existing links. Other slots
+// need the full search to respect swing, repeats, direction and automation.
+static bool inTimeOrder(const State &d, int tr) {
+  const auto &t = d.track[tr];
+  if (t.mix.swing || isReversed(t) || d.patterns[tr][t.slot].curve.enabled) return false;
+  uint32_t last = 0;
+  for (int link = d.first[tr][t.slot]; link; link = d.next[link - 1]) {
+    const auto &a = d.items[link - 1];
+    if (a.at < last || a.repeats != 1) return false;
+    last = a.at;
+  }
+  return true;
+}
 // Play and preview share the event traversal and deterministic probability draw.
 // A compact cache records only the next trigger. Row order breaks simultaneous ties.
 template <class Visit> static void triggers(const State &d, int tr, Visit visit) {
   const auto &t = d.track[tr];
   const auto &p = d.patterns[tr][t.slot];
-  for (int link = d.first[tr][t.slot]; link; link = d.next[link - 1]) {
+  // An edit, launch, seek or wrap invalidates both the proof of ordering
+  // and the cursor. A preview of a dirty slot always takes the full path.
+  const bool ordered = !t.dirty && t.ordered;
+  int link = ordered && t.next.row >= 0 ? t.next.row + 1 : d.first[tr][t.slot];
+  for (; link; link = d.next[link - 1]) {
     const int i = link - 1;
     const auto &a = d.items[i];
     if (a.at >= p.length || a.firstLap > t.lap || muted(d, a)) continue;
@@ -206,7 +223,10 @@ template <class Visit> static void triggers(const State &d, int tr, Visit visit)
     for (int j = 0; j < a.repeats; ++j) {
       Time when = (tick + (j ? j * Tick(a.gate) / a.repeats : 0)) * unit;
       if (when >= period(p)) break;
-      if (when > t.prev && !visit(Next{when, i, j})) break;
+      if (when > t.prev && !visit(Next{when, i, j})) {
+        if (ordered) return;
+        break;
+      }
     }
   }
   if (p.curve.enabled) {
@@ -218,11 +238,12 @@ template <class Visit> static void triggers(const State &d, int tr, Visit visit)
   }
 }
 void Sequencer::findNext(int tr, Next &n) const {
-  n = {period(d.patterns[tr][d.track[tr].slot]), -1, 0};
+  Next best{period(d.patterns[tr][d.track[tr].slot]), -1, 0};
   triggers(d, tr, [&](Next candidate) {
-    if (candidate.time < n.time) n = candidate;
+    if (candidate.time < best.time) best = candidate;
     return false;
   });
+  n = best; // n can alias the current cursor.
 }
 static Midi automation(const Pattern &p, int k) {
   auto &c = p.curve;
@@ -250,8 +271,10 @@ void Sequencer::renderTrack(int tr) {
   auto &t = d.track[tr];
   auto &p = d.patterns[tr][t.slot];
   if (t.dirty) {
-    findNext(tr, t.next);
+    t.ordered = inTimeOrder(d, tr);
+    t.next.row = -1;
     t.dirty = false;
+    findNext(tr, t.next);
   }
   if (t.next.time > t.pos) return;
   if (audible(d, tr)) {

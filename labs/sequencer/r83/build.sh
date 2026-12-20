@@ -24,13 +24,16 @@ if [[ ${1:-} != arm ]]; then
     -sSTACK_SIZE=524288 -sFILESYSTEM=0 -o "$b/offline.js"
 fi
 if [[ ${1:-} != host ]]; then
-  for board in pico pico2; do
+  for target in pico pico2 hot-pico hot-pico2; do
+    hot=OFF
+    [[ "$target" == hot-* ]] && hot=ON
+    board=${target#hot-}
     live
-    cmake -G Ninja -S r83 -B "$b/$board" -DPICO_BOARD="$board" -DCMAKE_BUILD_TYPE=Release \
+    cmake -G Ninja -S r83 -B "$b/$target" -DR83_HOT="$hot" -DPICO_BOARD="$board" -DCMAKE_BUILD_TYPE=Release \
       -DPICO_NO_PICOTOOL=1 -DFETCHCONTENT_FULLY_DISCONNECTED=ON
-    cmake --build "$b/$board" --parallel 4
-    arm-none-eabi-size "$b/$board/night.elf"
-    arm-none-eabi-nm -nS "$b/$board/night.elf" > "$b/$board/night.nm"
-    sha256sum "$b/$board/night.bin"
+    cmake --build "$b/$target" --parallel 4
+    arm-none-eabi-size "$b/$target/night.elf"
+    arm-none-eabi-nm -nS "$b/$target/night.elf" > "$b/$target/night.nm"
+    sha256sum "$b/$target/night.bin"
   done
 fi

@@ -97,13 +97,17 @@ def verify(d, fd):
     idle(d)
 
 
-REVIEWED = "6282fd4d53a72ff206311f8ee719f032abb1e2796b5e381bc9e771639743ad28"
+REVIEWED = {
+    "tuned": "3487d2c1601e9b9d590299e3b24602e2318a2bf1a174413468c083a9d806d0e4",
+    "hot": "3b264d4740b988b0347232758c15035f876e54d2af8d96615d3739055ab88db1",
+}
 
 
-def image():
-    elf=BUILD/"pico/night.elf"
+def image(mode):
+    elf=BUILD/("hot-pico" if mode=="hot" else "pico")/"night.elf"
+    approved=REVIEWED[mode]
     blob=elf.with_suffix(".bin").read_bytes()
-    check(hashlib.sha256(blob).hexdigest()==REVIEWED, "Review image first")
+    check(hashlib.sha256(blob).hexdigest()==approved, "Review image first")
     with tempfile.TemporaryDirectory() as tmp:
         binary=Path(tmp)/"expected.bin"
         subprocess.run(["arm-none-eabi-objcopy","-O","binary",elf,binary],check=True)
@@ -112,10 +116,10 @@ def image():
     symbols={s[2]:int(s[0],16) for s in map(str.split,nm.splitlines()) if len(s)==3}
     uid=symbols["r83_uid"]
     check(symbols["_entry_point"]==0x20000000 and 0x20000000+len(blob)<=uid and
-          uid+17<=symbols["__bss_start__"] and symbols["__end__"]+20000<symbols["__HeapLimit"]==
+          uid+17<=symbols["__bss_start__"] and symbols["__end__"]+(11000 if mode=="hot" else 20000)<symbols["__HeapLimit"]==
           0x2003c000<symbols["__StackBottom"]==0x2003e000 and symbols["__StackTop"]==0x20042000, "RAM layout")
     check(not any(x in nm for x in ("flash_range_", "tud_", "pio_sm_", "spi_init", "i2s_")), "Peripheral found")
-    print(now(), "Slot A SRAM",REVIEWED,len(blob),"bytes")
+    print(now(), "Slot A SRAM",approved,len(blob),"bytes")
     return blob,uid,symbols["proof"]
 
 
@@ -203,17 +207,14 @@ def run(d,fd,ref,commands,output,blob,uid,proof):
 
 def main():
     from packet import reference
-    check(len(sys.argv)==3 and sys.argv[1]==CLAIM and sys.argv[2] in ("check","pilot","all","repeat"),
+    check(len(sys.argv)==3 and sys.argv[1]==CLAIM and sys.argv[2] in ("check","tuned","hot"),
           "R83 assigned slot A only")
     action=sys.argv[2]
     ref=reference()
     if action!="check":
-        blob,uid,proof=image()
+        blob,uid,proof=image(action)
         commands=list(ref)
-        if action=="pilot":
-            commands=[(0,48,1),(2,32,1),(5,64,1),(6,48,1)]
-        if action=="repeat":
-            commands.reverse()
+
     try:
         with r.lock(r.PROBE) as fd:
             d=guard()

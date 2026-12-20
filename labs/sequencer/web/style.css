@@ -73,11 +73,13 @@ footer div,
   justify-content: space-between;
   min-height: 68px;
 }
-a.brand, .night {
+a.brand, .night-links a {
   color: inherit;
   text-decoration: none;
 }
-.night {
+.night-links { display: flex; gap: 6px; }
+.night-links:empty { display: none; }
+.night-links a {
   color: #ffad95;
   background: #322627;
   font: 500 12px var(--mono);
@@ -86,9 +88,11 @@ a.brand, .night {
   border: 1px solid #6f4844;
   border-radius: 8px;
 }
-.night:hover { border-color: currentColor; }
-@media (max-width: 760px) {
-  .night { padding: 5px 6px; font-size: 10px; }
+.night-links .yd { color: #8be8c0; background: #192f2a; border-color: #376255; }
+.night-links a:hover { border-color: currentColor; }
+@media (max-width: 1050px) {
+  .night-links { flex-direction: column; gap: 2px; }
+  .night-links a { padding: 4px 6px; font-size: 10px; text-align: center; }
 }
 @media (max-width: 515px) {
   .top { flex-wrap: wrap; padding: 6px 0; }
