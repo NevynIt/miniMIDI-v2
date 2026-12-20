@@ -1,7 +1,7 @@
 #include <initializer_list>
 #include "io.hpp"
 #include "pins.h"
-#include "ring.hpp"
+#include "serial_flow.hpp"
 #include "hardware/clocks.h"
 #include "hardware/pio.h"
 #include "hardware/uart.h"
@@ -9,21 +9,20 @@
 #include "uart.pio.h"
 
 namespace {
-constexpr unsigned depth = 2048;
 hub::Hub *hubState;
 repeating_timer_t timer;
 unsigned txCode, rxCode;
 struct Pair {
-    Ring<depth> rx, tx;
+    hub::SerialFlow flow;
     unsigned txSM = 0, rxSM = 0;
     cdc_line_coding_t line{115200, 0, 0, 8};
     bool valid = true;
-} pairs[3];
+} pairs[HUB_PORTS];
 uart_inst_t *dev(unsigned i) { return pins[i].uart == 0 ? uart0 : uart1; }
 
 // No USB, waiting, allocation or formatting in the interrupt path.
 bool pump(repeating_timer_t *) {
-    for (unsigned i = 0; i < 3; i++) {
+    for (unsigned i = 0; i < HUB_PORTS; i++) {
         auto &stats = hubState->io.ports[i];
         if (!stats.enabled)
             continue;
@@ -41,30 +40,26 @@ bool pump(repeating_timer_t *) {
                 pio_interrupt_clear(pio1, 4 + p.rxSM);
             }
         }
-        for (unsigned k = 0; k < 16; k++) {
-            if (soft ? pio_sm_is_rx_fifo_empty(pio1, p.rxSM) : !uart_is_readable(hw))
-                break;
-            uint32_t word = soft ? pio_sm_get(pio1, p.rxSM) >> 24 : uart_get_hw(hw)->dr;
-            if (word & UART_UARTDR_OE_BITS)
-                ++stats.dropped;
-            if (word & 0x700)
-                ++stats.errors;
-            ++stats.rx;
-            if (!p.rx.put(uint8_t(word)))
-                ++stats.dropped;
-        }
-        for (unsigned k = 0; k < 16; k++) {
-            if (soft ? pio_sm_is_tx_fifo_full(pio1, p.txSM) : !uart_is_writable(hw))
-                break;
-            uint8_t v;
-            if (!p.tx.take(v))
-                break;
-            if (soft)
-                pio_sm_put(pio1, p.txSM, v);
-            else
-                uart_get_hw(hw)->dr = v;
-            ++stats.tx;
-        }
+        p.flow.pump(
+            stats,
+            [&](uint8_t &v) {
+                if (soft ? pio_sm_is_rx_fifo_empty(pio1, p.rxSM) : !uart_is_readable(hw))
+                    return false;
+                uint32_t word = soft ? pio_sm_get(pio1, p.rxSM) >> 24 : uart_get_hw(hw)->dr;
+                if (word & UART_UARTDR_OE_BITS)
+                    ++stats.dropped;
+                if (word & 0x700)
+                    ++stats.errors;
+                v = uint8_t(word);
+                return true;
+            },
+            [&]() { return soft ? !pio_sm_is_tx_fifo_full(pio1, p.txSM) : uart_is_writable(hw); },
+            [&](uint8_t v) {
+                if (soft)
+                    pio_sm_put(pio1, p.txSM, v);
+                else
+                    uart_get_hw(hw)->dr = v;
+            });
     }
     return true;
 }
@@ -130,16 +125,14 @@ void turnOff(unsigned i) {
         pio_sm_clear_fifos(pio1, p.rxSM);
     } else
         uart_deinit(dev(i));
-    s.dropped += p.rx.size() + p.tx.size();
-    p.rx.clear();
-    p.tx.clear();
+    p.flow.discard(s);
 }
 } // namespace
 void bridge_init(hub::Hub &h) {
     hubState = &h;
     txCode = pio_add_program(pio1, &hub_tx_program);
     rxCode = pio_add_program(pio1, &hub_rx_program);
-    for (unsigned i = 0; i < 3; i++)
+    for (unsigned i = 0; i < HUB_PORTS; i++)
         if (pins[i].uart == UART_PIO) {
             pairs[i].txSM = pio_claim_unused_sm(pio1, true);
             pairs[i].rxSM = pio_claim_unused_sm(pio1, true);
@@ -218,26 +211,22 @@ void bridge_coding(unsigned slot, cdc_line_coding_t const &line) {
         bridge_enable(slot, true);
 }
 void bridge_poll() {
-    for (unsigned i = 0; i < 3; i++) {
+    for (unsigned i = 0; i < HUB_PORTS; i++) {
         unsigned c = i + 1;
         if (!hubState->io.ports[i].enabled || !tud_cdc_n_connected(c))
             continue;
         auto &p = pairs[i];
-        uint8_t buf[128];
-        unsigned space = depth - p.tx.size();
-        if (space && tud_cdc_n_available(c)) {
-            unsigned n = tud_cdc_n_read(c, buf, space < sizeof buf ? space : sizeof buf);
-            for (unsigned k = 0; k < n; k++)
-                p.tx.put(buf[k]);
-        }
-        unsigned n = 0, limit = tud_cdc_n_write_available(c);
-        while (n < sizeof buf && n < limit && p.rx.take(buf[n]))
-            ++n;
-        if (n) {
-            unsigned sent = tud_cdc_n_write(c, buf, n);
-            hubState->io.ports[i].dropped += n - sent;
-            tud_cdc_n_write_flush(c);
-        }
+        p.flow.poll(
+            hubState->io.ports[i],
+            [&](uint8_t *buf, unsigned n) {
+                return tud_cdc_n_available(c) ? tud_cdc_n_read(c, buf, n) : 0u;
+            },
+            [&]() { return tud_cdc_n_write_available(c); },
+            [&](uint8_t *buf, unsigned n) {
+                unsigned sent = tud_cdc_n_write(c, buf, n);
+                tud_cdc_n_write_flush(c);
+                return sent;
+            });
     }
 #ifdef HUB_LED
     static hub::Indicator led;

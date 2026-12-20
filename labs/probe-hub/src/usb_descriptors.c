@@ -34,26 +34,44 @@ tusb_desc_device_t const desc_device = {
     .bLength=sizeof(tusb_desc_device_t), .bDescriptorType=TUSB_DESC_DEVICE,
     .bcdUSB=0x0210, .bDeviceClass=TUSB_CLASS_MISC, .bDeviceSubClass=MISC_SUBCLASS_COMMON,
     .bDeviceProtocol=MISC_PROTOCOL_IAD, .bMaxPacketSize0=64, .idVendor=0x2e8a,
-    .idProduct=0x000c, .bcdDevice=0x0300, .iManufacturer=1, .iProduct=2,
+    .idProduct=0x000c,
+#ifdef HUB_FOUR
+    .bcdDevice=0x0400,
+#else
+    .bcdDevice=0x0300,
+#endif
+    .iManufacturer=1, .iProduct=2,
     .iSerialNumber=3, .bNumConfigurations=1
 };
 uint8_t const *tud_descriptor_device_cb(void) { return (uint8_t const*)&desc_device; }
 
-#define TOTAL (TUD_CONFIG_DESC_LEN+TUD_VENDOR_DESC_LEN+4*TUD_CDC_DESC_LEN)
+#define TOTAL (TUD_CONFIG_DESC_LEN+TUD_VENDOR_DESC_LEN+CFG_TUD_CDC*TUD_CDC_DESC_LEN)
 uint8_t const desc_configuration[] = {
-    TUD_CONFIG_DESCRIPTOR(1,9,0,TOTAL,0,100),
+    TUD_CONFIG_DESCRIPTOR(1,1+2*CFG_TUD_CDC,0,TOTAL,0,100),
     TUD_VENDOR_DESCRIPTOR(0,4,0x01,0x81,64),
     TUD_CDC_DESCRIPTOR(1,5,0x82,8,0x03,0x83,64),
     TUD_CDC_DESCRIPTOR(3,6,0x84,8,0x05,0x85,64),
     TUD_CDC_DESCRIPTOR(5,7,0x86,8,0x07,0x87,64),
-    TUD_CDC_DESCRIPTOR(7,8,0x88,8,0x09,0x89,64)
+    TUD_CDC_DESCRIPTOR(7,8,0x88,8,0x09,0x89,64),
+#ifdef HUB_FOUR
+    TUD_CDC_DESCRIPTOR(9,9,0x8a,8,0x0b,0x8b,64),
+#endif
 };
 uint8_t const* tud_descriptor_configuration_cb(uint8_t index) {
     return index==0 ? desc_configuration : NULL;
 }
 static const char* const string_desc_arr[] = {
-    (const char[]){0x09,0x04}, "miniMIDI Labs", "Pico Debug Hub (CMSIS-DAP)", usb_serial,
-    "CMSIS-DAP v2", "Probe Control", "Target 1 UART", "Target 2 UART", "Target 3 UART"
+    (const char[]){0x09,0x04}, "miniMIDI Labs",
+#ifdef HUB_FOUR
+    "Pico Debug Hub 4 (CMSIS-DAP)",
+#else
+    "Pico Debug Hub (CMSIS-DAP)",
+#endif
+    usb_serial,
+    "CMSIS-DAP v2", "Probe Control", "Target 1 UART", "Target 2 UART", "Target 3 UART",
+#ifdef HUB_FOUR
+    "Target 4 UART",
+#endif
 };
 static uint16_t _desc_str[32];
 

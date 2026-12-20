@@ -1,0 +1,5 @@
+Port,Probe TX,Probe RX,SWCLK,SWDIO,Ground,Engine,Front with USB up
+1,0,1,2,3,GND,UART0,Right top down
+2,4,5,6,7,GND,UART1,Right lower down
+3,9,10,11,12,GND,PIO1,Bottom right to left
+4,26,27,28,29,GND,PIO1,Left upward

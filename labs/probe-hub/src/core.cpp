@@ -38,7 +38,11 @@ void Hub::lost() {
     log(Event::loss);
     invalidate();
     action = Action::none;
-    for (unsigned i = 1; i <= 3; i++)
+#ifdef HUB_FOUR
+    for (auto &a : attached)
+        a = {};
+#endif
+    for (unsigned i = 1; i <= HUB_PORTS; i++)
         if (io.ports[i - 1].enabled)
             io.uart(i, false);
 }
@@ -76,11 +80,33 @@ bool Hub::pop(Packet &p) {
 }
 static unsigned number(const char *line, const char *verb) {
     size_t n = strlen(verb);
-    if (strncmp(line, verb, n) || line[n] != ' ' || line[n + 1] < '1' || line[n + 1] > '3' ||
+    if (strncmp(line, verb, n) || line[n] != ' ' || line[n + 1] < '1' || line[n + 1] > '0' + HUB_PORTS ||
         line[n + 2])
         return 0;
     return line[n + 1] - '0';
 }
+
+#ifdef HUB_FOUR
+// ATTACH records the commissioning owner's assertion. The five-wire cable
+// cannot detect presence, power or identity by itself. Each command that
+// enables a path must refer to the current attachment on that socket.
+void Hub::detach(unsigned port) {
+    if (slot == port)
+        invalidate();
+    if (io.ports[port - 1].enabled)
+        io.uart(port, false);
+    attached[port - 1] = {};
+}
+static bool tail(const char *line, const char *verb, unsigned &port, const char *&args) {
+    size_t n = strlen(verb);
+    if (strncmp(line, verb, n) || line[n] != ' ' || line[n + 1] < '1' ||
+        line[n + 1] > '0' + HUB_PORTS || line[n + 2] != ' ')
+        return false;
+    port = line[n + 1] - '0';
+    args = line + n + 3;
+    return true;
+}
+#endif
 
 void Hub::command(const char *line, char *out, size_t cap) {
     ++commands;
@@ -92,14 +118,67 @@ void Hub::command(const char *line, char *out, size_t cap) {
     };
     if (action != Action::none)
         return error("RESTARTING");
+#ifdef HUB_FOUR
+    unsigned port;
+    const char *args;
+    char normalized[16];
+    if (tail(line, "ATTACH", port, args)) {
+        const bool swd = !strncmp(args, "SWD ", 4);
+        if (!swd && strncmp(args, "UART ", 5))
+            return error("ARG");
+        const char *uid = args + (swd ? 4 : 5);
+        if (strlen(uid) != 16 || strspn(uid, "0123456789ABCDEF") != 16 ||
+            !strcmp(uid, "0000000000000000") || !strcmp(uid, "FFFFFFFFFFFFFFFF"))
+            return error("UID");
+        auto &target = attached[port - 1];
+        if (target.generation || nextGeneration == UINT32_MAX)
+            return error("BUSY");
+        for (auto &other : attached)
+            if (!strcmp(other.uid, uid))
+                return error("DUPLICATE");
+        strcpy(target.uid, uid);
+        target.debug = swd;
+        target.generation = ++nextGeneration;
+        snprintf(out, cap, "OK ATTACH slot=%u uid=%s generation=%u mode=%s", port, uid,
+                 target.generation, swd ? "SWD" : "UART");
+        return;
+    }
+    if (unsigned s = number(line, "DETACH")) {
+        detach(s);
+        snprintf(out, cap, "OK DETACH slot=%u", s);
+        return;
+    }
+    if (number(line, "RESET"))
+        return error("FAMILY");
+    const bool select = tail(line, "SELECT", port, args);
+    if (number(line, "SELECT"))
+        return error("STALE");
+    if (select || (tail(line, "UART", port, args) && strcmp(args, "OFF"))) {
+        auto &target = attached[port - 1];
+        char expected[24];
+        snprintf(expected, sizeof expected, "%s%u", select ? "" : "ON ", target.generation);
+        if (!target.generation || strcmp(args, expected))
+            return error("STALE");
+        if (select && !target.debug)
+            return error("UART_ONLY");
+        snprintf(normalized, sizeof normalized, select ? "SELECT %u" : "UART %u ON", port);
+        line = normalized;
+    }
+#endif
     if (!strcmp(line, "HELP")) {
+#ifdef HUB_FOUR
+        snprintf(out, cap,
+                 "OK HELP INFO VERSION PINS STATUS ATTACH DETACH SELECT DESELECT RELEASE_FORCE "
+                 "UART DIAG LOG SELFTEST REBOOT BOOTSEL");
+#else
         snprintf(out, cap,
                  "OK HELP INFO VERSION PINS STATUS SELECT DESELECT RESET RELEASE_FORCE UART DIAG "
                  "LOG SELFTEST REBOOT BOOTSEL");
+#endif
     } else if (!strcmp(line, "INFO")) {
         snprintf(out, cap,
-                 "OK INFO serial=%s board=waveshare_rp2040_zero profile=%s proto=1 run=%u",
-                 io.serial, HUB_PROFILE, RUN_MASK);
+                 "OK INFO serial=%s board=waveshare_rp2040_zero profile=%s proto=%u run=%u",
+                 io.serial, HUB_PROFILE, HUB_PORTS == 4 ? 2u : 1u, RUN_MASK);
     } else if (!strcmp(line, "VERSION")) {
         snprintf(out, cap, "OK VERSION version=%s git=%s build=%s", HUB_VERSION, HUB_REV,
                  HUB_BUILD);
@@ -144,7 +223,7 @@ void Hub::command(const char *line, char *out, size_t cap) {
     } else if (!strcmp(line, "SELFTEST")) {
         unsigned mask = signal_mask();
         if (__builtin_popcount(mask) != SIGNAL_COUNT || (mask & (BIT_PIN(15) | BIT_PIN(16))) ||
-            count > depth || ready > count || slot > 3 || (active && !slot))
+            count > depth || ready > count || slot > HUB_PORTS || (active && !slot))
             return error("INVARIANT");
         snprintf(out, cap, "OK SELFTEST pins=%u queue=ok state=ok", unsigned(SIGNAL_COUNT));
     } else if (!strcmp(line, "RELEASE FORCE")) {
@@ -189,7 +268,7 @@ void Hub::command(const char *line, char *out, size_t cap) {
             return error("NO_TARGET");
         }
         snprintf(out, cap, "OK RESET slot=%u via=%s", s, run ? "RUN" : "SWD");
-    } else if (!strncmp(line, "UART ", 5) && line[5] >= '1' && line[5] <= '3' && line[6] == ' ') {
+    } else if (!strncmp(line, "UART ", 5) && line[5] >= '1' && line[5] <= '0' + HUB_PORTS && line[6] == ' ') {
         unsigned s = line[5] - '0';
         bool on = !strcmp(line + 7, "ON");
         if (!on && strcmp(line + 7, "OFF"))
