@@ -1,0 +1,25 @@
+All transfers checked. External firmware SHA-256 9a3534c89b34efed8723c0c567c103d4a00de1f4ed098e8152fee67def2b8223
+miniMIDI Studio 31 ms local file
+miniMIDI Studio 35 ms local file
+miniMIDI USB v2 34 ms local file
+Offline interactions passed
+embedded flash 820184 static RAM 3688 stack reservation 8192
+ext flash 49252 static RAM 12976 stack reservation 8192
+kit 810786 overhead 39854 saved 770932
+embedded
+first_page_us p50 58 p95 64 max 70
+total_us p50 6337 p95 8054 max 8329
+max_read_us p50 0 p95 0 max 0
+max_midi_lag_us p50 3 p95 26 max 50
+late_1ms p50 0 p95 0 max 0
+host_peak_KiB p50 2156 p95 2248 max 2248
+external
+first_page_us p50 88 p95 117 max 131
+total_us p50 6411 p95 7398 max 8527
+max_read_us p50 4 p95 6 max 8
+max_midi_lag_us p50 2 p95 10 max 14
+late_1ms p50 0 p95 0 max 0
+host_peak_KiB p50 1352 p95 1452 max 1468
+buffered median total us 25597 worst lag us 17821 late events 231
+wall median total us 25064 worst lag us 101 late events 0
+ready median total us 8704 worst lag us 11 late events 0
