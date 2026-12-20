@@ -1,4 +1,7 @@
 #include <initializer_list>
+#ifdef R41
+#include "pico/i2c_slave.h"
+#endif
 // Fixed YD-B trial. Single core. This service owns flash and the watchdog.
 // Transport adapters must provide one complete bounded line per request.
 #include "hardware/flash.h"
@@ -19,9 +22,19 @@ constexpr char hex[] = "0123456789abcdef";
 const uint8_t *at(unsigned off) {
   return reinterpret_cast<const uint8_t *>(XIP_BASE + off);
 }
+#ifdef R41
+void publish(const char *s);
+void poll_bus(unsigned pitch=0);
+void start_bus();
+bool auxiliary();
+#endif
 void reply(const char *s) {
+#ifdef R41
+  publish(s);
+#else
   uart_puts(uart0, s);
   uart_putc_raw(uart0, '\n');
+#endif
 }
 [[noreturn]] void reboot() {
   uart_tx_wait_blocking(uart0);
@@ -152,10 +165,16 @@ unsigned service(unsigned v, unsigned key, unsigned value) {
     if (trial && !mark(Good, 0x88))
       reboot();
     healthy = true;
+#ifdef R41
+    start_bus();
+#endif
   }
   if ((receiving || verified) && time_us_32() - last > 1500000)
     reboot();
   watchdog_update();
+#ifdef R41
+  poll_bus(value);
+#else
   static bool waiting;
   if (waiting) {
     char response[] = "NOTE 00 0000";
@@ -187,8 +206,12 @@ unsigned service(unsigned v, unsigned key, unsigned value) {
     else if (n < sizeof line)
       line[n++] = c;
   }
+#endif
   return 60;
 }
+#ifdef R41
+#include "bus.inc"
+#endif
 } // namespace
 int main() {
   uart_init(uart0, 115200);
@@ -196,6 +219,9 @@ int main() {
   gpio_set_function(0, GPIO_FUNC_UART);
   gpio_set_function(1, GPIO_FUNC_UART);
   watchdog_enable(800, false);
+#ifdef R41
+  if (auxiliary()) return 1;
+#endif
   if (!compatible() || !hashOK(Old, HASH1)) {
     reply("RESCUE ONLY");
     while (true)
