@@ -332,6 +332,8 @@ Jill requested a direct follow-up on the existing YDs. At 48 kHz and 256 bits pe
 
 Start on separate lanes. For bounded shared trials use only existing D0 after repeating R39 direction, isolated enable and two-way weak-pull checks. Keep GP5 and GP6 separate, A clocking, unanimous grants and finite turns. Stop on suspected overlap or failed release, investigate on separate lanes and retest. Check every received pattern and output assignment, including wrap. Distinguish digital results from electrical margin. Publish replayable evidence and verify silent release.
 
+Jill extended R81 after the first short sweeps. Exercise sustained loads and, if clean, push to 2, 1 and 0 blank bits. Establish each change on separate lanes before considering shared use. Check actual spacing across wrap and report any evidence that limits the next step.
+
 ## R40 | stack-boot | L | Update YD B over probe UART and prove rollback
 
 Resources bench
