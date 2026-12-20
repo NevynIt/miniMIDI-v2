@@ -33,8 +33,10 @@
           ><button data-page="bench">Live bench</button><button data-page="results">Results</button>
           <button data-page="concert">Concert</button>
           <button data-page="roles">USB roles</button>
+          <button data-page="hub">Hub</button>
         </nav>
         <span class="r29-badge">Silent replay</span>
+        <span class="h79-badge">Silent replay</span>
         <span class="r50-badge">Offline model</span>
         <button class="connect" id="connect"><i></i><span>Connect Pico</span></button>
       </div>
@@ -53,6 +55,71 @@
         <a href="ensemble-pico.uf2" download="miniMIDI-ensemble-pico.uf2">Pico ↓</a>
         <a href="ensemble-pico2.uf2" download="miniMIDI-ensemble-pico2.uf2">Pico 2 ↓</a></span>
       </div>
+      <section id="hub-view" aria-labelledby="hub-title" hidden>
+        <div class="h79-rig">
+          <div class="h79-bar">
+            <div>
+              <p class="h79-small">R79　/　RP2350　·　USB host simulation</p>
+              <h1 id="hub-title">Swap gear mid-song</h1>
+            </div>
+            <div class="h79-time">
+              <output id="h79-clock">0 ms</output>
+              <button id="h79-play" aria-pressed="false">▶ Run clock</button>
+              <button id="h79-step">+250 ms</button>
+            </div>
+          </div>
+          <div id="h79-scenes" role="group" aria-label="Load a replay">
+            <button data-scene="0">Discover</button>
+            <button data-scene="1">Start five streams</button>
+            <button data-scene="2">Pull the headset</button>
+            <button data-scene="3">Swap twins</button>
+            <button data-scene="4">Fill the bus</button>
+            <button data-scene="5">Seventh device</button>
+          </div>
+          <div id="h79-tree" aria-label="Simulated hub sockets"></div>
+          <div class="h79-note" role="status" id="h79-note">Loading the shared USB code…</div>
+        </div>
+        <div class="h79-columns">
+          <section class="h79-pane" aria-label="Selected USB port">
+            <div id="h79-detail"></div>
+            <details id="h79-import">
+              <summary>Try a different USB descriptor</summary>
+              <p>Paste a complete full-speed configuration in hex, up to 1,024 bytes. It stays in this tab.</p>
+              <form id="h79-form">
+                <label>VID<input id="h79-vid" value="1234" maxlength="4" pattern="[0-9a-fA-F]{4}" required /></label>
+                <label>PID<input id="h79-pid" value="5678" maxlength="4" pattern="[0-9a-fA-F]{4}" required /></label>
+                <label>UAC2 clock<select id="h79-hz"><option value="0">Unknown</option><option>48000</option><option>44100</option></select></label>
+                <label class="h79-wide">Configuration bytes<textarea id="h79-hex" rows="3" maxlength="4096" required spellcheck="false">090220000101008032 090400000208065000 07050102400000 07058102400000</textarea></label>
+                <button class="primary h79-wide">Discover on this socket</button>
+              </form>
+            </details>
+          </section>
+          <section class="h79-pane" aria-labelledby="h79-cost-title">
+            <div class="h79-bar">
+              <div><p class="h79-small">Modeled cost</p><h2 id="h79-cost-title">Host budget</h2></div>
+              <button id="h79-release">Release streams</button>
+            </div>
+            <div id="h79-resources"></div>
+            <label class="h79-switch"><input id="h79-limit" type="checkbox"/> Limit each packet to 64 B</label>
+            <p class="h79-hint">The full-speed plan allows larger packets. Try the conservative PIO limit after releasing audio.</p>
+          </section>
+        </div>
+        <section class="h79-pane h79-feed" aria-labelledby="h79-history">
+          <div class="h79-bar">
+            <div><p class="h79-small">For R57　/　Simulated time</p><h2 id="h79-history">Event trace</h2></div>
+            <button id="h79-export">Download JSONL ↓</button>
+          </div>
+          <p id="h79-reference" class="h79-id"></p>
+          <div id="h79-log"></div>
+          <details>
+            <summary>What is real here?</summary>
+            <p>The browser runs the C++ MIDI and audio parsers and stream allocator in WebAssembly. The headset, APC and Studio configurations came from USB captures. The flash drive uses a reconstructed R34 layout. The DIN adapter and rack use generated MIDI descriptors.</p>
+            <p>The seven sockets model two powered hubs. IN flows to the host. OUT flows to a peripheral. A new scenario resets the replay. Only a verified APC panel can claim the shared feedback route.</p>
+            <p>Time, transfers, clock replies and bus costs are simulated. Test bytes pass through the allocated buffers. The clock advances audio frames at the selected rate, MIDI at 100 messages/s and storage at 125 reads/s. A pad event requires a click. No sound, USB, MIDI or file-system access is requested.</p>
+            <p>The pool is part of the fixed C++ table. Bus time covers periodic audio and feedback only. Host stack, enumeration, bulk scheduling, hub overhead and CPU time need hardware measurements. PSRAM, flash and SD receive no stream buffers. Exports keep the latest 2,000 events.</p>
+          </details>
+        </section>
+      </section>
       <section id="roles-view" hidden aria-labelledby="roles-title">
         <div class="r50-stage">
           <div class="r50-heading">

@@ -11,7 +11,7 @@ native: build/profile build/probe
 build:
 	mkdir -p build
 
-build/profile: $(MODEL) src/profile.hpp | build
+build/profile: $(MODEL) src/profile.hpp src/full_speed.hpp | build
 	$(CXX) $(HOSTFLAGS) $(MODEL) -o $@
 
 build/probe: host/probe.cpp | build
@@ -35,14 +35,41 @@ firmware: build/profile $(if $(filter-out engine/keys,$(ENGINE)),,build/keys.hpp
 	cmake --build build/pico
 
 web: build/model.js
-build/model.js: $(MODEL) src/profile.hpp | build
-	$(EMXX) $(MODEL) -std=c++17 -Oz --no-entry -sMODULARIZE=1 -sEXPORT_NAME=UsbModel \
-	  -sEXPORTED_FUNCTIONS=_profile -sEXPORTED_RUNTIME_METHODS=cwrap -sENVIRONMENT=web,node -sSINGLE_FILE=1 -o $@
+HUB := usb-host/inventory.hpp usb-host/router.hpp usb-host/audio.hpp usb-host/patchbay.hpp src/full_speed.hpp
+REPLAY := r79/traffic.hpp r79/fixtures.hpp build/r79/captures.inc $(HUB)
+build/r79:
+	mkdir -p $@
+
+build/r79/captures.inc: r79/fixtures.py build/profile ../probe-hub/docs/results/native.log ../object-store/r34/discovery.txt | build/r79
+	python3 $< >$@.tmp && mv $@.tmp $@
+
+build/model.js: $(MODEL) src/profile.hpp r79/replay.cpp $(REPLAY) | build
+	$(EMXX) $(MODEL) r79/replay.cpp -Ibuild/r79 -std=c++20 -Oz --no-entry -sMODULARIZE=1 -sEXPORT_NAME=UsbModel \
+	  -sEXPORTED_FUNCTIONS=_profile,_hubRun -sEXPORTED_RUNTIME_METHODS=cwrap -sENVIRONMENT=web,node -sSINGLE_FILE=1 -o build/model-new.js
+	mv build/model-new.js $@
+
+build/r79/replay: r79/replay.cpp $(REPLAY)
+	$(CXX) $(filter-out -std=c++17,$(HOSTFLAGS)) -std=c++20 -Ibuild/r79 $< -o $@
+
+build/r79/test: r79/test.cpp $(REPLAY)
+	$(CXX) -O2 -Wall -Wextra -Wpedantic -std=c++20 -Ibuild/r79 $< -o $@
+
+build/r79/target.o: r79/target.cpp $(HUB) | build/r79
+	arm-none-eabi-g++ -mcpu=cortex-m33 -mthumb -mfloat-abi=softfp -std=c++20 -Os -fno-exceptions \
+	  -fno-rtti -fstack-usage -Wall -Wextra -Werror -c $< -o $@
+
+.PHONY: test-hub hub-target
+test-hub: build/r79/replay build/r79/test web
+	build/r79/test
+	node r79/compare.cjs
+
+hub-target: build/r79/target.o
+	arm-none-eabi-size $<
 
 serve: native web kit studio-pack
 	python3 host/server.py
 
-build/unit: tests/unit.cpp src/profile.cpp src/profile.hpp src/audio.hpp src/command.hpp | build
+build/unit: tests/unit.cpp src/profile.cpp src/profile.hpp src/full_speed.hpp src/audio.hpp src/command.hpp | build
 	$(CXX) $(HOSTFLAGS) -Isrc tests/unit.cpp src/profile.cpp -o $@
 
 build/drive_image.h: pico-drive/pack.py demo/start.html demo/README.TXT | build
@@ -51,7 +78,7 @@ build/drive_image.h: pico-drive/pack.py demo/start.html demo/README.TXT | build
 build/disk-test: tests/disk.cpp tests/tusb.h pico-drive/disk.cpp build/drive_image.h | build
 	$(CXX) $(HOSTFLAGS) -Itests -Ibuild tests/disk.cpp -o $@
 
-test: native web build/unit build/disk-test build/studio-test
+test: native web test-hub build/unit build/disk-test build/studio-test
 	build/studio-test
 	build/disk-test
 	build/unit

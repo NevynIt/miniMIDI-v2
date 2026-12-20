@@ -2,6 +2,8 @@
 
 **[miniMIDI Studio](STUDIO.md)** · **[Pico RP2040 UF2](artifacts/miniMIDI-studio-pico.uf2)** · **[Pico 2 RP2350 UF2](artifacts/miniMIDI-studio-pico2.uf2)** · [Listen to all six sets with live CPU traces](https://nevynit.github.io/miniMIDI-v2/studio/Studio.html) · [Measurements](artifacts/studio-results.json)
 
+**[R79 · Swap gear mid-song](https://ai.dweomyr.it/minimidi/usb-descriptors/#hub)** · [Six changing USB hub replays](r79/README.md). Plug in devices, open individual streams and watch buffers return as gear leaves. Offline simulation.
+
 **[R50 · Try the WeAct USB role selector](https://ai.dweomyr.it/minimidi/usb-descriptors/#roles)** · [RP2350 measurements and fixture checklist](r50/README.md). Four MIDI cables, silent stereo, serial recovery and a read-only drive. Physical hub tests pending.
 
 **[R29 · Afterglow on three boards](https://ai.dweomyr.it/minimidi/usb-descriptors/#concert)** · Scrub the [browser-free concert](r29/README.md). Two minutes, six voices, a controller swap and 5,760,000 matching samples.
