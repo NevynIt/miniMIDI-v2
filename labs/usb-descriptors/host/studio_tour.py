@@ -68,8 +68,7 @@ sp.run(
     check=True,
 )
 music = base64.b64encode((out / "Studio.mp3").read_bytes()).decode()
-js = (src / "perform.js").read_text()
-covers = js[js.index("const sets =") : js.index('$("covers").innerHTML')]
+covers = (src / "covers.js").read_text()
 screens = [
     base64.b64encode((out / f"studio-{view}.png").read_bytes()).decode()
     for view in ("afterglow", "synth", "sequencer", "patchbay", "lua")

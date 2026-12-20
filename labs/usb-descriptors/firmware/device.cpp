@@ -1,5 +1,8 @@
 #define MM_INCLUDE_DESCRIPTORS
 #include "profile.h"
+#ifdef MM_R80
+#include "../r80/device.hpp"
+#endif
 #include "pico/stdlib.h"
 #include "pico/multicore.h"
 #include "pico/unique_id.h"
@@ -40,6 +43,9 @@ using Queue = mm::Ring<Frame>;
 Queue play, record;
 #ifdef MM_EXTERNAL_ENGINE
 uint32_t engineReady;
+#ifdef MM_R80
+uint32_t audioPulse;
+#endif
 #ifdef MM_ENSEMBLE
 uint32_t park, parked, booted;
 band::Transfer staging;
@@ -283,6 +289,9 @@ void audio_core() {
         while (!due(now(), next))
             m.sleep(1, next);
         m.sample();
+#ifdef MM_R80
+        put(audioPulse, now());
+#endif
         uint32_t target = next;
         next += 1333;
         if (++rem == 3) {
@@ -748,6 +757,10 @@ void command(const char* s) {
 void service() {
     uint8_t packet[4];
     for (int i = 0; i < 64 && tud_midi_packet_read(packet); ++i) {
+#ifdef MM_R80
+        if (r80::busy())
+            continue;
+#endif
         unsigned index = packet[0] >> 4;
         if (index >= MM_MIDI_PORTS) {
             ++stats.bad;
@@ -772,6 +785,10 @@ void service() {
         if (echo && !tud_midi_packet_write(packet))
             ++stats.drops;
     }
+#ifdef MM_R80
+    while (tud_cdc_available())
+        r80::incoming(tud_cdc_read_char(), command, quiet);
+#else
 #ifdef MM_DUET
     static char buffer[768];
 #else
@@ -794,6 +811,7 @@ void service() {
         else
             invalid = true;
     }
+#endif
 }
 } // namespace
 #ifdef MM_DUET
@@ -996,6 +1014,10 @@ bool tud_audio_tx_done_pre_load_cb(uint8_t, uint8_t, uint8_t, uint8_t) {
     return true;
 }
 void tud_cdc_line_state_cb(uint8_t, bool dtr, bool) {
+#ifdef MM_R80
+    if (!dtr)
+        r80::disconnect();
+#endif
 #ifdef MM_DUET
     if (!dtr)
         duet::disconnect();
@@ -1012,6 +1034,9 @@ void tud_mount_cb() {
     pico_drive_mount();
 }
 void tud_umount_cb() {
+#ifdef MM_R80
+    r80::disconnect();
+#endif
 #ifdef MM_DUET
     duet::disconnect();
 #endif
@@ -1062,6 +1087,9 @@ int main() {
     if (get(engineReady))
         studio::boot();
 #endif
+#ifdef MM_R80
+    r80::init();
+#endif
     usb.start();
     uint32_t next = now() + 1000, part = 0;
     while (true) {
@@ -1098,11 +1126,18 @@ int main() {
         }
 #endif
 #ifdef MM_STUDIO
+#ifdef MM_R80
+        if (!r80::busy() && !studio::locked())
+#else
         if (!studio::locked())
+#endif
 #else
         if (tud_mounted())
 #endif
             duet::poll();
+#endif
+#ifdef MM_R80
+        r80::poll(get(engineReady), get(audioPulse), quiet);
 #endif
         auto t = now();
         if (due(t, next)) {

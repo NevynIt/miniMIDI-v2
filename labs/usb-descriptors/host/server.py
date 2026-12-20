@@ -19,6 +19,12 @@ from studio import AUDIO, PCM, midi, route, voice
 
 FILES = {
     "/": "web/index.html",
+    "/covers.js": "studio/covers.js",
+    "/weact.js": "web/weact.js",
+    "/miniMIDI-WeAct-Studio.uf2": "artifacts/miniMIDI-WeAct-Studio.uf2",
+    "/miniMIDI-WeAct-Studio.zip": "artifacts/miniMIDI-WeAct-Studio.zip",
+    "/upload.py": "r80/upload.py",
+    "/WeAct.md": "r80/README.md",
     "/studio-pico.uf2": "artifacts/miniMIDI-studio-pico.uf2",
     "/studio-pico2.uf2": "artifacts/miniMIDI-studio-pico2.uf2",
     "/Studio.html": "artifacts/Studio.html",

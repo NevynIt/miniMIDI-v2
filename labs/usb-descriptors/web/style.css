@@ -1361,3 +1361,67 @@ footer {
 @media (max-width: 570px) {
   .h79-jack [data-counter] { font-size: 10px; overflow-wrap: anywhere; max-width: 100%; }
 }
+
+/* R80 · WeAct USB device kit */
+.w80-badge, .in-weact .ensemble, .in-weact .connect, .in-weact footer span:last-child { display: none; }
+.in-weact .w80-badge { display: block; justify-self: end; color: var(--green); font: bold 12px var(--mono); }
+#weact-view { margin: 26px 0 42px; }
+.w80-show { background: #123335; color: white; border-radius: 20px; padding: clamp(18px, 3vw, 34px); }
+.w80-row, .w80-controls, .w80-kit div { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.w80-row { justify-content: space-between; }
+.w80-caption { color: var(--green); font: bold 12px/1.5 var(--mono); text-transform: uppercase; }
+.w80-show .w80-caption, .w80-show a { color: var(--lime); }
+.w80-show h1 { margin: 8px 0 10px; }
+.w80-show h1 + p { color: #cee3df; }
+.w80-kit .button { background: var(--lime); border: none; color: var(--ink); min-height: 48px; font-size: 16px; }
+.w80-kit .button:hover { background: #e2ffb3; }
+.w80-kit div { justify-content: space-around; margin-top: 10px; font-size: 14px; }
+.w80-show a:not(.button):hover { text-decoration: underline; }
+#w80-sets { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 12px; margin: 26px 0 20px; }
+#w80-sets button {
+  display: grid; justify-items: start; justify-content: stretch;
+  color: #123335; border-radius: 14px; border: 0; gap: 7px;
+  padding: 14px; font-size: clamp(16px,1.7vw,21px); letter-spacing: -.04em;
+}
+#w80-sets button:hover { transform: translateY(-2px); }
+#w80-sets small { font: bold 11px var(--mono); letter-spacing: .03em; }
+#w80-sets svg { width: 100%; }
+#w80-sets [aria-pressed=true] { box-shadow: 0 0 0 3px #123335,0 0 0 5px white; }
+#w80-tip { font-size: 15px; }
+.w80-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; margin: 18px 0; }
+.w80-grid article { background: white; border: 1px solid var(--line); padding: 25px; border-radius: 18px; min-width: 0; }
+.w80-grid h2 { margin: 6px 0 14px; }
+.w80-grid ol { padding-left: 21px; }
+.w80-grid li { margin-bottom: 12px; padding-left: 4px; }
+.w80-grid li::marker { font: bold 14px var(--mono); color: var(--green); }
+.w80-grid article > p:last-child, .w80-proof { color: var(--muted); font-size: 14px; }
+.w80-controls { margin: 12px 0; }
+.w80-controls button[aria-pressed=true] { background: var(--ink); color: white; border-color: var(--ink); }
+.w80-controls label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: bold; }
+#w80-port { font: 14px var(--mono); padding: 10px; min-height: 42px; background: white; border: 1px solid #cbd4ca; border-radius: 9px; }
+#w80-cmd { display: block; background: #e3efe8; padding: 12px; border-radius: 9px; font: bold 14px/1.55 var(--mono); overflow-wrap: anywhere; margin-bottom: 8px; }
+@media (min-width: 801px) and (max-width: 1230px) {
+  nav button { padding: 0 7px; }
+  .mast .brand small { display: none; }
+}
+@media (min-width: 801px) and (max-width: 944px) {
+  nav button { padding: 0 4px; font-size: 12px; }
+}
+@media (max-width: 998px) {
+  #w80-sets { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  #w80-sets button { padding: 10px 12px; }
+  #w80-sets svg { max-height: 62px; }
+}
+@media (max-width: 800px) {
+  .w80-grid { grid-template-columns: 1fr; }
+  .w80-grid article { padding: 20px; }
+}
+@media (max-width: 620px) {
+  nav { flex-wrap: wrap; }
+  nav button { flex: 1 0 21%; min-height: 32px; }
+  .w80-kit { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .w80-kit div { margin: 0; }
+  #w80-sets { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #w80-sets svg { max-height: 47px; }
+  #w80-sets button { font-size: 16px; gap: 4px; }
+}

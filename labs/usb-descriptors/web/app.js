@@ -35,7 +35,7 @@ function showError(message) {
   if (message) $("error").scrollIntoView({ block: "nearest" });
 }
 let hub;
-const reports = ["concert", "roles", "hub"];
+const reports = ["concert", "roles", "hub", "weact"];
 function view(id) {
   if (page === "hub" && id !== page) hub?.stop();
   if (page === "bench" && id !== page) studio.stop();

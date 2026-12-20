@@ -10,6 +10,8 @@
     <script defer src="model.js"></script>
     <script defer src="app.js"></script>
     <script defer src="studio.js"></script>
+    <script defer src="covers.js"></script>
+    <script defer src="weact.js"></script>
   </head>
   <body>
     <header>
@@ -34,7 +36,9 @@
           <button data-page="concert">Concert</button>
           <button data-page="roles">USB roles</button>
           <button data-page="hub">Hub</button>
+          <button data-page="weact">WeAct</button>
         </nav>
+        <span class="w80-badge">Device preview</span>
         <span class="r29-badge">Silent replay</span>
         <span class="h79-badge">Silent replay</span>
         <span class="r50-badge">Offline model</span>
@@ -47,7 +51,8 @@
         <a href="studio/START.HTM"><b>miniMIDI Studio</b> · Play in your browser or connect a Pico →</a>
         <span><a href="Studio.html">Hear all six + CPU</a>
         <a href="studio-pico.uf2" download="miniMIDI-studio-pico.uf2">Pico ↓</a>
-        <a href="studio-pico2.uf2" download="miniMIDI-studio-pico2.uf2">Pico 2 ↓</a></span>
+        <a href="studio-pico2.uf2" download="miniMIDI-studio-pico2.uf2">Pico 2 ↓</a>
+        <a href="#weact"><b>WeAct kit →</b></a></span>
       </div>
       <div class="ensemble" aria-label="Ensemble firmware">
         <a href="ensemble/START.HTM"><b>Ensemble</b> · Open the Pico instruments →</a>
@@ -55,6 +60,61 @@
         <a href="ensemble-pico.uf2" download="miniMIDI-ensemble-pico.uf2">Pico ↓</a>
         <a href="ensemble-pico2.uf2" download="miniMIDI-ensemble-pico2.uf2">Pico 2 ↓</a></span>
       </div>
+      <section id="weact-view" aria-labelledby="weact-title" hidden>
+        <div class="w80-show">
+          <div class="w80-row">
+            <div>
+              <p class="w80-caption">R80　/　RP2350B　·　16 MiB　·　USB device</p>
+              <h1 id="weact-title">Studio for WeAct</h1>
+              <p>Two MIDI ports　·　48 kHz stereo in and out　·　Lua　·　Fixed16 DSP</p>
+            </div>
+            <div class="w80-kit">
+              <a class="button" href="miniMIDI-WeAct-Studio.zip" download>Download the kit ↓</a>
+              <div><a href="miniMIDI-WeAct-Studio.uf2" download>UF2</a>
+                <a href="upload.py" download>Uploader</a><a href="WeAct.md" download>Guide</a></div>
+            </div>
+          </div>
+          <div id="w80-sets" role="group" aria-label="Choose a performance for a playing tip"></div>
+          <div class="w80-row">
+            <p id="w80-tip" aria-live="polite"></p>
+            <a href="studio/START.HTM">Open Studio ↗</a>
+          </div>
+        </div>
+        <div class="w80-grid">
+          <article>
+            <p class="w80-caption">01　/　First install</p>
+            <h2>From USB to Afterglow</h2>
+            <ol>
+              <li>Hold <b>BOOTSEL</b> while connecting USB-C. Release and copy the extracted UF2 to <b>RP2350</b>.</li>
+              <li>Open <b>STUDIO → START.HTM</b> in desktop Chrome or Edge. Choose <b>Connect Pico</b>.</li>
+              <li>Click <b>Listen</b>. Select miniMIDI line input and separate PC speakers at low volume.</li>
+              <li>Press <b>Afterglow</b>. Watch the step lights and both master meters. Mute the kit, then bring it back.</li>
+            </ol>
+            <p>Without the board, open Studio and choose <b>Simulate Pico</b>.</p>
+          </article>
+          <article>
+            <p class="w80-caption">02　/　Next update</p>
+            <h2>One file, either port</h2>
+            <div class="w80-controls" role="group" aria-label="Update connection">
+              <button id="w80-usb" aria-pressed="true">USB CDC</button>
+              <button id="w80-uart" aria-pressed="false">UART0</button>
+            </div>
+            <p id="w80-wire"></p>
+            <div class="w80-controls">
+              <label>Port <input id="w80-port" value="COM6" spellcheck="false" size="15" maxlength="75"/></label>
+              <label>Action <select id="w80-task">
+                <option value="status">Status</option><option value="install">Install</option>
+                <option value="reboot">Reboot</option><option value="bootsel">BOOTSEL</option>
+                <option value="abort">Abort</option>
+              </select></label>
+            </div>
+            <code id="w80-cmd" aria-live="polite"></code>
+            <p id="w80-hint"></p>
+          </article>
+        </div>
+        <p class="w80-proof"><b>Tested offline</b> · Six matching native and WASM renders. Two virtual serial ports completed full updates.
+          Real WeAct boot, sound, wiring and recovery still need a board check.</p>
+      </section>
       <section id="hub-view" aria-labelledby="hub-title" hidden>
         <div class="h79-rig">
           <div class="h79-bar">
