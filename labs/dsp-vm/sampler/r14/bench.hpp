@@ -126,7 +126,7 @@ static bool compare() {
     return true;
 }
 
-static bool arm(unsigned rolling, unsigned share, unsigned wet) {
+static bool arm(unsigned rolling, unsigned share, unsigned wet, unsigned split) {
     armed = false;
     if (!sameCard() || player.index.head->zones != 127 || player.index.head->programs != 11)
         return false;
@@ -144,10 +144,12 @@ static bool arm(unsigned rolling, unsigned share, unsigned wet) {
             },
             s))
         return false;
+    player.cache.setGrid(player.index, split);
     armed = true;
     print("armed us=%u sectors=%u attacks=%u compact=%u bytes=%u prefix=%u "
-          "rolling=%u\n",
-          time_us_32() - start, card::reads - base, s.attacks, s.compact, s.bytes, s.us, rolling);
+          "rolling=%u split=%u\n",
+          time_us_32() - start, card::reads - base, s.attacks, s.compact, s.bytes, s.us, rolling,
+          split);
     return true;
 }
 static bool play(unsigned which, unsigned count, unsigned blocks, bool reference) {
@@ -214,7 +216,7 @@ static bool experiment(char *c) {
             x = strtoul(arg, &arg, 10);
         if (*arg)
             return false;
-        return c[0] == 'a' ? arm(v[0], v[1], v[2]) : play(v[0], v[1], v[2], v[3]);
+        return c[0] == 'a' ? arm(v[0], v[1], v[2], v[3]) : play(v[0], v[1], v[2], v[3]);
     }
     return false;
 }

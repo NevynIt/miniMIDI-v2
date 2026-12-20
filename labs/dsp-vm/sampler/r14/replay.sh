@@ -22,8 +22,17 @@ cd "$d"
 if [[ ! -e "$s/ember.inc" ]]; then bash sampler/build.sh; fi
 flags=(-std=c++20 -Iinclude -Isampler -I"$s" -I"$s/host" -DDSP_CORE_ONLY=1
        -DDSP_FIXED=1 -DDSP_PRECISION=16 -DDSP_PHASE_BITS=32 -DDSP_NATIVE_CHAIN=1
-       -DDSP_FM_WEIGHT_BITS=15 -DDSP_FM_ROUND=1 -DR12_PAGES=112)
+       -DDSP_FM_WEIGHT_BITS=15 -DDSP_FM_ROUND=1 -DR14=1 -DR12_PAGES=112)
 ulimit -c 0
-c++ "${flags[@]}" -O3 sampler/r14/model.cpp "$s/host/libdsp.a" -o "$b/model"
+opts=(-O3)
+if [[ "${SANITIZE:-0}" == 1 ]]; then
+    opts=(-O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie -fno-omit-frame-pointer)
+fi
+c++ "${flags[@]}" "${opts[@]}" sampler/r14/model.cpp "$s/host/libdsp.a" -o "$b/model"
 "$b/model"
-python3 -B sampler/r14/palette.py | "$b/model" "$b/r13/trace.csv" > "$b/model.csv"
+if [[ "${1:-}" == "--private" ]]; then
+    python3 -B sampler/r14/palette.py | "$b/model" "$b/r13/trace.csv" > "$b/model.csv"
+    if [[ -f sampler/r14/results/model.csv ]]; then cmp "$b/model.csv" sampler/r14/results/model.csv; fi
+else
+    python3 -B sampler/r14/evidence.py
+fi

@@ -191,6 +191,31 @@ struct Cache {
                 return &pages[i];
         return nullptr;
     }
+#ifdef R14
+    // A partial first refill can meet simultaneous attack deadlines. All
+    // subsequent pages begin at a sector boundary on compatible sources.
+    struct Grid {
+        uint16_t first, step;
+    } tails[MaxStarts]{};
+    void setGrid(const Index &index, bool shorten) {
+        for (unsigned i = 0; i < startCount; ++i) {
+            const auto &z = index.zones[i];
+            unsigned stride = z.stride(), unit = PageBytes / stride;
+            tails[i] = {uint16_t(unit), uint16_t(unit)};
+            if (!shorten)
+                continue;
+            unsigned offset = z.offset + starts[i].limit * stride;
+            unsigned step = (stride == 3 || stride == 6) ? 1536u : PageBytes;
+            // Do not split a packed frame. Some alignments have no exact
+            // solution in one page, so fall back to the original grid.
+            for (unsigned n = 1024 - offset % 512; n <= PageBytes; n += 512)
+                if (n % stride == 0) {
+                    tails[i] = {uint16_t(n / stride), uint16_t(step / stride)};
+                    break;
+                }
+        }
+    }
+#endif
     bool need(const Region &z, unsigned pos) {
         if (pos >= z.frames)
             return false;
@@ -207,8 +232,18 @@ struct Cache {
         frames = std::min(base ? unit : unit - lead, unsigned(z.frames) - first);
         if (firstZone) {
             unsigned prefix = starts[&z - firstZone].limit;
-            first = prefix + ((pos - prefix) / unit) * unit;
-            frames = std::min(unit, unsigned(z.frames) - first);
+#ifdef R14
+            auto grid = tails[&z - firstZone];
+            if (grid.first && grid.step) {
+                unsigned end = prefix + grid.first;
+                first = pos < end ? prefix : end + ((pos - end) / grid.step) * grid.step;
+                frames = std::min<unsigned>(pos < end ? grid.first : grid.step, z.frames - first);
+            } else
+#endif
+            {
+                first = prefix + ((pos - prefix) / unit) * unit;
+                frames = std::min(unit, unsigned(z.frames) - first);
+            }
         }
         request = {z.file, z.offset + first * z.stride(), frames * z.stride()};
         return true;

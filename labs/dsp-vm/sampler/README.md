@@ -1,5 +1,7 @@
 # Live sampled instruments · R12
 
+See the [R14 SD streaming measurements](r14/README.md) for a 278 MB palette, live chords through Ember, a 112 KiB PCM budget and the planned PSRAM comparison.
+
 ## Play in DSP Lab
 
 [**Open the sampler**](https://ai.dweomyr.it/minimidi/dsp-vm/sampler.html) or choose **Play the sampler** in the gallery. The built page is `dsp-vm/sampler.html`. Audio starts only with a note or **Play a phrase**. Tap several keys, slide between them, or use **A S D F G H J K**. **Space** holds the pedal. **Stop** clears voices and queued audio.

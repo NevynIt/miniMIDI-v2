@@ -1,0 +1,102 @@
+session
+SRAM fa7e3ad52e69f9ea6260e46cc825e580aaa15ad5acfe313ae257c601ece5de1d 66536 0x200103e8
+OK STATUS slot=0 active=0 epoch=1635 queued=0 pending=0
+OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+OK SELFTEST pins=12 queue=ok state=ok
+OK PINS slot=1 swclk=26 swdio=27 tx=28 rx=29 run=255 run_enabled=0 uart=pio
+OK PINS slot=2 swclk=3 swdio=2 tx=0 rx=1 run=255 run_enabled=0 uart=uart0
+OK PINS slot=3 swclk=6 swdio=7 tx=4 rx=5 run=255 run_enabled=0 uart=uart1
+OK DIAG commands=34151 rejects=0 packets=1448328 stale=0 forced=0 faults=0 events=92257 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
+slot=1 role=A id=0 uid=5044187888936B1C
+heartbeat 2707480410 2707660335
+verified 1 49152 bytes, GP18-20 and PIO idle
+slot=2 role=B id=2 uid=50447350C057631C
+heartbeat 865376405 865490638
+verified 2 49152 bytes, GP18-20 and PIO idle
+slot=3 role=C id=1 uid=5044187858B16B0C
+heartbeat 2072834731 2072852059
+verified 3 49152 bytes, GP18-20 and PIO idle
+{'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}}
+OK STATUS slot=0 active=0 epoch=1641 queued=0 pending=0
+OK DIAG commands=34249 rejects=0 packets=1452573 stale=0 forced=0 faults=0 events=92571 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
+OK DIAG slot=1 enabled=0 baud=115200 rx=4580883 tx=2510808 overflow=1 errors=2
+OK DIAG slot=2 enabled=0 baud=115207 rx=3791175 tx=646685 overflow=0 errors=7
+OK DIAG slot=3 enabled=0 baud=115207 rx=1015384 tx=1107467 overflow=0 errors=5
+Previous MPU control 5
+UID, SRAM, new MPU guard and idle GP18-20 verified 1 5044187888936B1C
+mount=0 status=0 sectors=61952000 spi=12500000 fmt=3 cmd=17
+Matched private CID and R12 inventory 977 files
+Verifying all originals before activation. SPI 20833333 Hz, burst DMA, CRC16
+ready files=19 zones=127 extents=25 verify=171354805 state=123340 wall_s=171.357
+matched ranges=381
+sectors=550130 failures=0 worst=6074
+sectors=644975 failures=0 worst=6590
+ready files=19 zones=127 extents=25 verify=175652136 state=123340 wall_s=175.654
+sectors=1188698 failures=0 worst=30447
+slot=1 role=A id=0 uid=5044187888936B1C
+heartbeat 7858903 8047538
+verified 1 49152 bytes, GP18-20 and PIO idle
+slot=2 role=B id=2 uid=50447350C057631C
+heartbeat 2175095919 2175223699
+verified 2 49152 bytes, GP18-20 and PIO idle
+slot=3 role=C id=1 uid=5044187858B16B0C
+heartbeat 2270239856 2270257346
+verified 3 49152 bytes, GP18-20 and PIO idle
+{'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}}
+OK STATUS slot=0 active=0 epoch=1651 queued=0 pending=0
+OK DIAG commands=34392 rejects=0 packets=1460885 stale=0 forced=0 faults=0 events=93187 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
+OK DIAG slot=1 enabled=0 baud=115200 rx=4632522 tx=2531480 overflow=1 errors=2
+OK DIAG slot=2 enabled=0 baud=115207 rx=3791211 tx=646686 overflow=0 errors=7
+OK DIAG slot=3 enabled=0 baud=115207 rx=1015451 tx=1107480 overflow=0 errors=5
+Released 2026-12-20T00:17:34Z
+aligned
+SRAM 6048b6538f24ec12c9685e508b70347310ee03b33e853b6829a2daa6839d753f 66776 0x200104d8
+OK STATUS slot=0 active=0 epoch=1651 queued=0 pending=0
+OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+OK SELFTEST pins=12 queue=ok state=ok
+OK PINS slot=1 swclk=26 swdio=27 tx=28 rx=29 run=255 run_enabled=0 uart=pio
+OK PINS slot=2 swclk=3 swdio=2 tx=0 rx=1 run=255 run_enabled=0 uart=uart0
+OK PINS slot=3 swclk=6 swdio=7 tx=4 rx=5 run=255 run_enabled=0 uart=uart1
+OK DIAG commands=34414 rejects=0 packets=1460885 stale=0 forced=0 faults=0 events=93187 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
+slot=1 role=A id=0 uid=5044187888936B1C
+heartbeat 73694583 73887054
+verified 1 49152 bytes, GP18-20 and PIO idle
+slot=2 role=B id=2 uid=50447350C057631C
+heartbeat 2216886245 2217001014
+verified 2 49152 bytes, GP18-20 and PIO idle
+slot=3 role=C id=1 uid=5044187858B16B0C
+heartbeat 2276540599 2276557993
+verified 3 49152 bytes, GP18-20 and PIO idle
+{'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}}
+OK STATUS slot=0 active=0 epoch=1657 queued=0 pending=0
+OK DIAG commands=34512 rejects=0 packets=1465116 stale=0 forced=0 faults=0 events=93497 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
+OK DIAG slot=1 enabled=0 baud=115200 rx=4632558 tx=2531481 overflow=1 errors=2
+OK DIAG slot=2 enabled=0 baud=115207 rx=3791247 tx=646687 overflow=0 errors=7
+OK DIAG slot=3 enabled=0 baud=115207 rx=1015518 tx=1107493 overflow=0 errors=5
+Previous MPU control 5
+UID, SRAM, new MPU guard and idle GP18-20 verified 1 5044187888936B1C
+mount=0 status=0 sectors=61952000 spi=12500000 fmt=3 cmd=17
+Matched private CID and R12 inventory 977 files
+Verifying all originals before activation. SPI 20833333 Hz, burst DMA, CRC16
+ready files=19 zones=127 extents=25 verify=171823512 state=123852 wall_s=171.826
+matched ranges=381
+sectors=550130 failures=0 worst=30099
+sectors=687654 failures=0 worst=30099
+ready files=19 zones=127 extents=25 verify=175610587 state=123852 wall_s=175.613
+sectors=1231377 failures=0 worst=30285
+slot=1 role=A id=0 uid=5044187888936B1C
+heartbeat 7864561 8047791
+verified 1 49152 bytes, GP18-20 and PIO idle
+slot=2 role=B id=2 uid=50447350C057631C
+heartbeat 3688335578 3688450153
+verified 2 49152 bytes, GP18-20 and PIO idle
+slot=3 role=C id=1 uid=5044187858B16B0C
+heartbeat 2498321856 2498339138
+verified 3 49152 bytes, GP18-20 and PIO idle
+{'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}}
+OK STATUS slot=0 active=0 epoch=1667 queued=0 pending=0
+OK DIAG commands=34655 rejects=0 packets=1473467 stale=0 forced=0 faults=0 events=94121 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
+OK DIAG slot=1 enabled=0 baud=115200 rx=4687120 tx=2552433 overflow=1 errors=2
+OK DIAG slot=2 enabled=0 baud=115207 rx=3791283 tx=646688 overflow=0 errors=7
+OK DIAG slot=3 enabled=0 baud=115207 rx=1015585 tx=1107506 overflow=0 errors=5
+Released 2026-12-20T00:28:04Z

@@ -83,15 +83,15 @@ inline void reset(Instrument &p, unsigned pages, bool wet = true) {
     p.limit = 16;
     p.headroom = 2;
     p.lookahead = 5;
-    p.streamKBps = 0; // never hide shortages by retiring layers
+    p.streamKBps = 0; // only the explicit capped-kit comparison retires early
     p.wet = wet;
     for (auto &fx : p.fx)
         fx = studio::FxImage::ember();
 }
 
-enum Piece { Drums, Organ, Layers, Stereo, Loose, Change, Octave, Overlap, Pieces };
+enum Piece { Drums, Organ, Layers, Stereo, Loose, Change, Octave, Overlap, CappedKit, Pieces };
 inline unsigned program(Piece piece) {
-    constexpr unsigned programs[] = {6, 7, 8, 9, 10, 8, 9, 9};
+    constexpr unsigned programs[] = {6, 7, 8, 9, 10, 8, 9, 9, 6};
     return programs[piece];
 }
 // The test driver delivers only current events. Frame 0 is the first received
@@ -101,7 +101,9 @@ inline void event(Instrument &p, Piece piece, unsigned keys, unsigned block) {
         p.midi(192, program(piece), 0);
     auto note = [&](unsigned k, unsigned v) { p.midi(144, k, v); };
     auto off = [&](unsigned k) { p.midi(128, k, 0); };
-    if (piece == Drums) {
+    if (piece == Drums || piece == CappedKit) {
+        if (piece == CappedKit)
+            p.limit = 6;
         constexpr uint8_t hits[] = {36, 42, 38, 42, 36, 36, 38, 46};
         constexpr uint8_t velocity[] = {112, 65, 58, 87, 72, 48, 119, 108};
         if (block % 125 == 0) {

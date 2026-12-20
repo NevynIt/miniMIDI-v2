@@ -4,7 +4,11 @@
 #include <cassert>
 #include <cstdio>
 #include <iostream>
+#include <numeric>
 #include <vector>
+#ifdef NDEBUG
+#error "Run the experiment with assertions enabled"
+#endif
 
 using namespace palette;
 static Store ext;
@@ -43,7 +47,7 @@ static void generate(Request q, uint8_t *dst) {
 
 struct Run {
     const std::vector<unsigned> &times;
-    unsigned extra, copyUs;
+    unsigned extra, copyUs, split, stall;
     bool external() const { return copyUs > 0; }
     unsigned armUs = 0, disk = 0, hits = 0, pre = 0;
     unsigned cost(Request q, unsigned i) {
@@ -64,6 +68,7 @@ struct Run {
             },
             s);
         assert(ok && s.attacks == 89 && s.compact == 1);
+        p.cache.setGrid(p.index, split);
         if (!external())
             return;
         // External windows use the exact same pitch-independent page grid
@@ -71,8 +76,10 @@ struct Run {
         // loop, regardless of which instrument or velocity will play next.
         for (unsigned i = 0; i < p.index.head->zones; ++i) {
             auto &z = p.index.zones[i];
-            unsigned unit = PageBytes / z.stride();
+            auto grid = p.cache.tails[i];
+            unsigned unit;
             for (unsigned k = p.cache.starts[i].limit; k < z.frames; k += unit) {
+                unit = (k == p.cache.starts[i].limit ? grid.first : grid.step);
                 if (k >= z.rate / 5 && !(z.loop && k < z.end && k + unit > z.begin))
                     continue;
                 Request q{z.file, z.offset + k * z.stride(),
@@ -90,6 +97,7 @@ struct Run {
     void pass(Piece piece, unsigned keys, unsigned blocks, unsigned round) {
         p.silence();
         p.stats = {};
+        p.limit = 16;
         p.seed = 72343;
         p.serial = 0;
         for (auto &f : p.fx)
@@ -116,7 +124,12 @@ struct Run {
                     miss = !data;
                     if (miss) {
                         generate(q, staging);
-                        ready = now + cost(q, disk++) + extra + copyUs;
+                        auto us = cost(q, disk++);
+                        // Inject just one long service on the 65th live miss of
+                        // this pass. It was observed outside the render phase.
+                        if (disk - before == 65)
+                            us = std::max(us, stall);
+                        ready = now + us + extra + copyUs;
                     } else {
                         ++hits;
                         memcpy(staging, data, q.size);
@@ -139,6 +152,49 @@ struct Run {
                p.stats.missing, first, elapsed, p.stats.attacks);
     }
 };
+// Exercise every alignment for mono/stereo 16- and 24-bit sources, including
+// impossible sector alignment. Check forward and random entry into every page.
+static void testGrid() {
+    Region z{};
+    Index idx{};
+    idx.zones = &z;
+    auto &c = p.cache;
+    c.clear(6);
+    c.firstZone = &z;
+    c.startCount = 1;
+    c.starts[0] = {&z, 0, 211, 0, true, staging};
+    z.frames = 6501;
+    for (unsigned bits : {16, 24})
+        for (unsigned channels : {1, 2})
+            for (unsigned offset = 0; offset < 512; offset++) {
+                z.bits = bits;
+                z.channels = channels;
+                z.offset = offset;
+                for (bool split : {false, true}) {
+                    c.setGrid(idx, split);
+                    assert(!c.need(z, 210));
+                    unsigned k = 211;
+                    while (k < z.frames) {
+                        assert(c.need(z, k) && c.first == k && c.frames > 0);
+                        auto q = c.request;
+                        assert(q.offset == offset + k * z.stride() &&
+                               q.size == c.frames * z.stride());
+                        assert(q.size <= PageBytes &&
+                               q.offset + q.size <= offset + z.frames * z.stride());
+                        if (split && k > 211 && offset % std::gcd(512u, z.stride()) == 0)
+                            assert(q.offset % 512 == 0);
+                        unsigned end = k + c.frames;
+                        c.pending = nullptr;
+                        assert(c.need(z, end - 1) && c.first == k && c.frames == end - k);
+                        c.pending = nullptr;
+                        k = end;
+                    }
+                    assert(k == z.frames && !c.need(z, z.frames));
+                }
+            }
+    c.clear();
+}
+
 static void testCache() {
     ext.clear();
     auto q = [](unsigned i) { return Request{1, i * PageBytes, PageBytes}; };
@@ -157,6 +213,7 @@ static void testCache() {
 }
 
 int main(int argc, char **argv) {
+    testGrid();
     testCache();
     if (argc == 1)
         return 0;
@@ -169,40 +226,54 @@ int main(int argc, char **argv) {
         const char *name;
         Piece piece;
         unsigned keys, blocks, n;
+        bool wavSeek = false;
     };
     Score scores[] = {{"kit", Drums, 1, 1000, 8},
+                      {"capped", CappedKit, 1, 1000, 8},
                       {"organ", Organ, 1, 1500, 1},
-                      {"layers", Layers, 4, 4500, 4},
+                      {"layers", Layers, 1, 4500, 1},
+                      {"layers", Layers, 4, 6000, 4},
                       {"stereo", palette::Stereo, 1, 3000, 2},
                       {"stereo", palette::Stereo, 2, 3000, 4},
                       {"stereo", palette::Stereo, 3, 3000, 8},
                       {"stereo", palette::Stereo, 4, 3000, 8},
                       {"stereo", palette::Stereo, 6, 3000, 8},
                       {"stereo", palette::Stereo, 8, 3000, 8},
+                      {"octave", Octave, 1, 1500, 2},
                       {"octave", Octave, 2, 1500, 4},
                       {"octave", Octave, 4, 1500, 8},
                       {"change", Change, 1, 2100, 0},
+                      {"change", Change, 1, 2100, 0, true},
                       {"loose", Loose, 1, 3000, 1},
                       {"loose", Loose, 2, 3000, 2},
+                      {"loose", Loose, 3, 3000, 4},
                       {"loose", Loose, 4, 3000, 4},
                       {"loose", Loose, 6, 3000, 8},
                       {"overlap", Overlap, 3, 3000, 8}};
-    puts("piece,keys,blocks,source,streams,pages,rolling,copy_us,extra_us,pass,arm_us,pinned,ext_"
+    puts("piece,keys,blocks,source,streams,pages,rolling,split,copy_us,extra_us,stall_us,pass,arm_"
+         "us,pinned,"
+         "ext_"
          "used,sd,hits,peak,steals,gaps,missing,first_block,busy_us,attacks");
     for (auto &score : scores) {
-        unsigned wav = score.piece == Loose;
-        for (unsigned extra : {0, 250, 600}) {
+        unsigned wav = score.piece == Loose || score.wavSeek;
+        struct Stress {
+            unsigned extra, stall;
+        };
+        for (auto stress : {Stress{0, 0}, Stress{250, 0}, Stress{600, 0}, Stress{250, 30447}}) {
+            auto [extra, stall] = stress;
             struct Profile {
-                unsigned pages, rolling, copy;
+                unsigned pages, rolling, copy, split;
             };
-            for (auto profile : {Profile{56, 20, 0}, Profile{112, 48, 0}, Profile{112, 48, 60},
-                                 Profile{112, 48, 250}}) {
-                auto [pages, rolling, copy] = profile;
-                Run r{costs[wav][score.n], extra, copy};
+            for (auto profile :
+                 {Profile{56, 13, 0, 0}, Profile{56, 13, 0, 1}, Profile{56, 17, 0, 1},
+                  Profile{112, 48, 0, 1}, Profile{112, 48, 60, 1}, Profile{112, 48, 250, 1}}) {
+                auto [pages, rolling, copy, split] = profile;
+                Run r{costs[wav][score.n], extra, copy, split, stall};
                 r.prime(pages, rolling);
                 for (unsigned pass : {1, 2}) {
-                    printf("%s,%u,%u,%s,%u,%u,%u,%u,%u,", score.name, score.keys, score.blocks,
-                           wav ? "wav" : "sf2", score.n, pages, rolling, copy, extra);
+                    printf("%s,%u,%u,%s,%u,%u,%u,%u,%u,%u,%u,", score.name, score.keys,
+                           score.blocks, wav ? "wav" : "sf2", score.n, pages, rolling, split, copy,
+                           extra, stall);
                     r.pass(score.piece, score.keys, score.blocks, pass);
                 }
             }
