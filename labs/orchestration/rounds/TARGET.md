@@ -1,6 +1,6 @@
 # Hardware target for every miniMIDI round
 
-Design for **RP2350 with 8 MiB external PSRAM**. Jill has bought RP2350 boards. They have not yet joined the bench and the memory installation is planned. The connected YDs and debug Zero remain RP2040s. Keep both board builds and the existing harness working. A limit found on a YD is a baseline to investigate on RP2350.
+Design for **RP2350 with 8 MiB external PSRAM**. Jill connected a [separate headerless RP2350](../../environment/BENCH.md) over USB on 20 December. R33 covers measurements with internal memory. The expanded profile remains a design target until measured on fitted hardware. The connected YDs and debug Zero remain RP2040s. Keep both board builds and the existing harness working. A limit found on a YD is a baseline to investigate on RP2350.
 
 | Profile | Use |
 |---|---|

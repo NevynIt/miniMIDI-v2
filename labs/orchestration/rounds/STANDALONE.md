@@ -8,7 +8,7 @@ Jill takes one programmed board to the instruments, connects the powered USB hub
 - On the hub, expect the APC Key 25, other USB instruments, an optional USB audio interface feeding speakers and a USB storage device. Identify the actual interfaces on arrival. Distinguish instruments with their own outputs from sources that return digital audio. A MIDI connection alone supplies no audio to the mix.
 - Compare a spare Zero or YD on a breadboard with SD and an optional speaker or microphone, or a second USB-only RP2350. Show which measured limit an extra board would remove. Keep the primary build useful on its own.
 
-## Decide together after R01–R31
+## Decide together after R01–R31, R33 and R34
 
 The coordinator collects short recommendations from the existing lab owners and circulates a single proposed build for review. USB Descriptors leads integration. For every candidate feature record working code and revision, dependencies, flash, peak internal SRAM including stacks and queues, CPU deadlines, USB endpoints and traffic, and what happens under overload. Separate measurements, estimates and unknowns. Measure the combined image before committing to a feature set.
 
@@ -20,6 +20,8 @@ The coordinator collects short recommendations from the existing lab owners and 
 | Lua Runtime, Virtual Rig | What setup can finish before play, what can be prepared off-board, and how to repeat the same performance and failure cases offline. |
 
 Use the [R19 digital return](../../usb-descriptors/r19/README.md), [R20 physical APC observations](../../apc-emulator/hardware/README.md), [R31 controls](../../apc-emulator/surfaces/INTEGRATION.md) and later ledger results. Check which work still depended on a browser or host process.
+
+Use the R33 measurements to budget real voice and effect capacity. Use R34 to price external UI assets against flash, RAM, storage latency and USB roles. Demonstrate how to enter maintenance mode over USB and return to BOOTSEL via serial. Preserve that path on the unattended board. A performance mode that takes over the USB port must have a verified way back to maintenance before deployment.
 
 Turn unresolved decisions into a few bounded experiments. Give each a fresh ID, one owner, one question, an acceptance test and a handoff. Insert them before [R32](PLAN.md), add their dependencies and regenerate the map. Run one at a time through the coordinator. Keep the final claim free until the investigations are complete.
 

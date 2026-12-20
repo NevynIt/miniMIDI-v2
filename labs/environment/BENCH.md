@@ -4,7 +4,9 @@
 
 **Handback · 19 December 2026.** The installed harness uses a Waveshare RP2040-Zero running **`bench`** and three YD-RP2040 positions. Use the [installed wiring](../probe-hub/docs/wiring.md#minimidi-bench), [interactive map](../probe-hub/docs/bench-map.html), [wire checklist](../probe-hub/docs/bench-wires.csv) and [YD pin definitions](../probe-hub/src/yd_bench.hpp). The original single-Pico commissioning log and the older `hub` and `sides` pinouts describe different setups.
 
-**Target and media update · 19 December 2026.** The [RP2350 boards and planned 8 MiB PSRAM](../orchestration/rounds/TARGET.md) are the application target. They are not connected. Jill installed a replacement card on A with sample libraries and an interactive guide. Rediscover the medium, check status and inventory read-only before any SD work. Do not retry the old erasure or use raw write benchmarks. Preserve all sources and [add only separate indexes](../orchestration/rounds/SAMPLER.md) for sound libraries.
+**Isolated RP2350 · 20 December 2026.** Jill connected a headerless board in BOOTSEL. At 03:41 UTC the container saw `2e8a:000f` on `3-3`. This [USB-only target](../orchestration/rounds/TARGET.md) is separate from the RP2040 harness, the probe at `3-1` and the Studio Zero behind C. Only its assigned operator may use it. Recheck the port, full UID and running image before use. Preserve USB serial recovery to BOOTSEL in every deployed image while Jill is away. See the latest R33 handback in the shared history before reusing it. No external RAM is assumed.
+
+**Storage · 20 December 2026.** Jill added a USB drive to the powered hub. Only the positively identified new drive is disposable for R34. Verify the device, hub path, LUN, capacity and filesystem read-only first. Distinguish it from the Studio Zero's USB storage interface. The replacement microSD on A holds sample libraries and an interactive guide. Rediscover that card read-only and preserve every byte. Never extend the USB drive assignment to the SD card, a host disk, a firmware volume or a sound library.
 
 ## Acoustic trial
 
