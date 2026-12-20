@@ -150,7 +150,7 @@ An explicit choice of settings to recall together, such as a sound and a **contr
 
 **Boot performance**
 
-The performance a player saves for the rig to recall at startup, including the chosen sounds, music and routing.
+A saved performance the player explicitly chooses for recall at startup. It supplies the chosen sounds, music and routing. A normal save leaves that choice alone.
 
 **Worker update**
 
@@ -161,6 +161,14 @@ A change to the software on a board that contributes processing to the rig. The 
 A selection of drum sounds available together on a **control surface**. Several pads can play the same sound at different velocities.
 
 ### Recording and arranging
+
+**Armed**
+
+Ready to record into a chosen destination when the selected start condition occurs. A player can arm a stopped song and still play live.
+
+**First note**
+
+A recording start option in which the first qualifying attack at the **recording port** sets beat one and belongs to the **take**.
 
 **Handoff**
 

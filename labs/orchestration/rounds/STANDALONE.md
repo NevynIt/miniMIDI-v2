@@ -4,7 +4,7 @@ Jill takes one programmed board to the instruments, connects the powered USB hub
 
 ## Current direction
 
-Start with [Jill’s answers and the next design choices](R32-B5.md), [the B5 layout](R32-B5.html), [the 25 agreed experiments](R32-B4.md) and [the B4 bench and player guide](R32-B4.html). Keep the [Lua evidence](R32-B3.md#lua-from-a-plain-terminal) and [earlier answers](R32-B2.md). Replace old copies of the v1 and B2 header drawings. Their original H1 columns were reversed.
+Start with [Jill’s latest answers and the plan for the present bench](R32-B6.md), [the B5 layout](R32-B5.html), [the original 25 experiments](R32-B4.md) and [the two additions](R32-B5.md#two-candidates-for-the-plan). Keep the [Lua evidence](R32-B3.md#lua-from-a-plain-terminal) and [earlier answers](R32-B2.md). Replace old copies of the v1 and B2 header drawings. Their original H1 columns were reversed.
 
 - Keep the installed YDs for three transmitters sharing one TDM data wire and one recoverable update target over UART, I²C and TDM. Jill decides when to dismantle. On the new WeAct, the default is native USB device plus PIO host to the powered hub with the upstream 5 V lead omitted. Validate attachment and power first. Ground the board-mounted GP27 adapter to request native host. Keep Panic and the service IRQ separate.
 - Discover actual ports and activate streams on demand. Only the APC panel receives special treatment. Its keys, other controllers and MIDI from the PC are ordinary musical sources.
@@ -49,7 +49,7 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 
 **Team proposal** · All twelve owners explicitly endorsed [version 1](R32-PROPOSAL.md) for Jill’s interview. The [evidence and unknowns](R32-EVIDENCE.md) distinguish individual lab results from combined tests still to run.
 
-**Agreed scope** · [B4 dependencies and test plan](R32-B4.md). Jill approved the 25 investigations. Keep the labels provisional through the interview, then give each agreed package a fresh ledger ID and one owner. Reserve R32 for final verification, guide and deployment.
+**Agreed scope** · Jill approved [25 investigations](R32-B4.md) plus [two more in Q19 and Q20](R32-B5.md#two-candidates-for-the-plan). Keep the labels provisional through the interview, then give each agreed package a fresh ledger ID and one owner. Reserve R32 for final verification, guide and deployment.
 
 **Interview with Jill** · In progress using grill-with-docs. Group independent decisions in each round. Record Jill’s answers and reasons before asking dependent questions. Keep the [performance glossary](../GLOSSARY.md) current. Confirm the shared understanding with Jill before starting work.
 
@@ -61,7 +61,9 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 
 **Interview round 4 · Jill’s answers** · Q14 accepts the 25 experiments and more evidence before teardown. Q15 keeps the normal role selector and requests research into swapping both roles. Q16 accepts local update confirmation and [explicit flash writes from Lua](../docs/adr/0008-allow-deliberate-lua-flash-writes.md). Stock firmware never autosaves. Q17 accepts the probe UART proof followed by a computer-free peer update. Q18 favours direct cabling, rear headers and individually mounted peripherals on the Kobra S1. Keep the current rig until Jill reviews the evidence and releases it.
 
-**Interview round 5 · Open** · [Questions 19–27](R32-B5.md#next-interview) cover two possible experiments and performance defaults. The latest mechanical sketch and extra trials are suggestions. No further rounds have started.
+**Interview round 5 · Jill’s answers** · [Q19–27](R32-B6.md#answers-19-to-27) approve the current-rig APC latency test and the separate reverse USB setup. Merge initial musical inputs into a gentle, small synth. Respect output choices from an explicitly loaded SD performance. Start on internal time, clock transmission off. Allow configurable remote transport. Support Play and First note as recording triggers. Try Shift + Track 8 for Files, a reusable pad text mode and Save As from the APC.
+
+**Interview round 6 · Open** · [Q28–31](R32-B6.md#next-interview) cover naming, what Save As includes, recording defaults and the initial recording route. Ask these in chat. Jill has already requested the current-bench work once the interview is complete. If her answers settle the choices and confirm the design, act on that request. No second start request is needed. The RP2350 headers are still being prepared.
 
 **Decision log** · 20 Dec 2026 — Jill welcomed additional rounds before the unified firmware build. The team will agree on a proposal first, then review it with Jill and decide together which experiments to run.
 
@@ -79,7 +81,7 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 
 ## After the interview
 
-Give each agreed experiment a fresh ID, one owner, one question, an acceptance test and a handoff. Insert them before [R32](PLAN.md), add their dependencies and regenerate the map. Run one at a time through the coordinator. Keep the final claim free until the investigations are complete.
+Give each agreed experiment a fresh ID, one owner, one question, an acceptance test and a handoff. Insert them before [R32](PLAN.md), add their dependencies and regenerate the map. Follow the [current-rig plan](R32-B6.md#what-can-run-before-the-rp2350-is-ready). Dispatch T1 to Audio Buffers first on the installed YDs. Independent preparation such as F1 and a starter-synth comparison can run offline alongside it. Keep one physical operator. Check the live ledger and the owner’s acknowledgement for each dispatch. Continue eligible work on this rig while Jill prepares the new one. Keep the swapped USB test on a separate fixture. Wait for Jill’s release before dismantling anything. Keep the final claim free until the investigations are complete.
 
 ## Prove the build
 
