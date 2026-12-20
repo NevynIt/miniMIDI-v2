@@ -1,0 +1,26 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+export PYTHONDONTWRITEBYTECODE=1
+export PATH="$PATH:/opt/emsdk/upstream/emscripten"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+: "${PICO_SDK_PATH:=/opt/pico-sdk}"
+export PICO_SDK_PATH
+cmake -S ../r34 -B "$tmp" -G Ninja -DPICO_BOARD=pico -DCMAKE_BUILD_TYPE=Release \
+ -DPICO_TINYUSB_PATH="${PICO_TINYUSB_PATH:-/workspace/labs/probe-hub/labs/probe-hub/build/tinyusb-next}"
+ff="$tmp/readonly"
+emcc -Oz -c "$ff/ff.c" -o "$tmp/ff.o"
+emcc -Oz -c "$ff/ffunicode.c" -o "$tmp/uni.o"
+em++ -Oz -std=c++17 -I"$ff" engine.cpp "$tmp/ff.o" "$tmp/uni.o" --no-entry \
+ -sSTANDALONE_WASM -sFILESYSTEM=0 -sEXPORTED_FUNCTIONS=_durations,_history,_replay,_wire,_disk,_snapshot -o "$tmp/player.wasm"
+# R34 measured this Studio revision. Build it in isolation so edits in the
+# USB Descriptors worktree cannot change the comparison or the download.
+if [[ -z "${STUDIO_DIR:-}" ]]; then
+  git -C ../../.. archive 8919e898757d6eca80369ea55b2459eecb606bdf LICENSE labs/usb-descriptors | tar -xf - -C "$tmp"
+  make -C "$tmp/labs/usb-descriptors" studio-pack
+  STUDIO_DIR="$tmp/labs/usb-descriptors/build/studio"
+fi
+python3 ../r34/pack.py "$STUDIO_DIR" "$tmp/kit"
+python3 ../r34/image.py "$tmp/kit/1" "$tmp/kit/2"
+python3 build.py "$tmp"
