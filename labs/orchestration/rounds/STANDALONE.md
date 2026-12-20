@@ -83,7 +83,7 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 
 20 Dec 2026 — R38 found that a sender one frame late drove another board’s positions. Jill agreed to R67 before R39. Audio Buffers will iterate on explicit agreement, synchronization and output release on separate data wires. Keep testing alternative approaches through ordinary failures. Retain the proven dedicated lanes until the exact shared circuit has independent exclusion and positive measured clearance under faults.
 
-20 Dec 2026 — Jill wants to account for every position being populated, including 16 Audio modules or 16 Processing modules. Include these extremes in the R62 model. The number of discoverable boards, the safe electrical load and the number of simultaneous streams are separate results.
+20 Dec 2026 — Jill fixed the hardware design for R62. Users can leave more codecs connected than can stream at once and choose which ones are active. Keep the four MCU lanes and the existing codec pair in their assigned roles. Model all 16 positions populated, including all Audio and all Processing configurations. Report discovery, electrical load and simultaneous stream capacity separately.
 
 ## Full stacks at 48 kHz
 
@@ -92,7 +92,7 @@ The [two-slot](../../../hardware/base-two-slot/interface/connector_pinout.csv) a
 | Population | What fits on paper | What needs testing |
 |---|---|---|
 | 16 Processing boards | Four writers per MCU lane. Per frame per lane try 48 bits from Base, a 16-bit gap, then four repetitions of 32 bits of stereo PCM16 and a 16-bit gap. The last gap covers wrap. | This gives one stereo return per worker. Budget input streams, sync, grants and acknowledgements explicitly. Compare with the [PCM plus message layout](../../../docs/firmware-research/08-tdm-peer-transport.md) and R67 release bounds. |
-| 16 Audio boards | Independent stereo PCM16 needs 512 bits per direction. Each existing codec line holds at most eight stereo pairs before guard time. Several listeners can play the same feed. | For independent full duplex, compare a revised Audio board that selects among three data pairs, with 6, 5 and 5 codecs. This would use the four MCU lanes in a codec-only stack and requires new routing. Price mixed stacks separately. |
+| 16 Audio boards | Each codec line holds at most eight independent stereo PCM16 pairs before guard time. Several listeners can play the same feed. | Show all discovered codecs in the patchbay. Fill the available slots, then let the user select an idle codec to replace an active one. Repeat across the full set and in a mixed stack. Check that the old output releases before slot reuse, idle codecs stay off the bus and unrelated streams continue. Record any gaps or failed switches. |
 
 The [codec output](../../../hardware/audio/pin_connections.csv) goes through R18 and U6. U7 latches the shared ARM edge until local reset. Verify every connected codec's offset and high impedance outside its slot before arming. A low ARM level alone cannot isolate a failed board. [TI specifies](https://www.ti.com/lit/ds/symlink/tlv320aic3101.pdf#page=46) that page 0 register 8 bit 5 starts clear. [Clock timing at 3.3 V](https://www.ti.com/lit/ds/symlink/tlv320aic3101.pdf#page=11) requires at least 35 ns high and 35 ns low in DSP slave mode. Doubling BCLK to 24.576 MHz would leave only 40.7 ns for both.
 
