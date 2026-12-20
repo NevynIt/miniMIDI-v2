@@ -2,6 +2,8 @@
 
 [Listen in Labs](https://ai.dweomyr.it/minimidi/audio-buffers/) · [Pico • RP2040 UF2](artifacts/switchback-pico.uf2) · [Pico 2 • RP2350 Arm UF2](artifacts/switchback-pico2.uf2) · [Measurements and traces](docs/results/README.md)
 
+**R15** · [Offline tape machine](r15/README.md) · [DSP access assumptions](r15/ACCESS.md) · [Compare the queues](r15/results/tape.html)
+
 **R02 played a five-second phrase on three physical YD-RP2040 boards.** A scheduled 24 notes. B synthesized them. C sent a direct copy and a mix with a 250 ms repeat. A captured those returns alongside B’s dry sound and sent them to the PC over USB. Both speakers stayed off during these runs.
 
 In the listening bench, press **Hear +1 under load**, then **Hear +2 under load**. Select Dry, Bypass or Echo to solo a track. The red marks locate missed transmissions. Click the timeline to seek or use the arrow keys. WAV exports the selected mono track. Playback runs the C++ model in WebAssembly. It reproduces both the clean and damaged USB samples. The measurements below the waveforms come from the physical runs.
