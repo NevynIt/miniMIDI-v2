@@ -13,7 +13,22 @@
 #include "plan.hpp"
 #ifdef GROUPED_PCM
 #include "../r81/grouped.hpp"
+#ifdef STREAM_PCM
+#include "../r81/stream.hpp"
+#ifdef DENSE_PCM
+#include "../r81/markers.hpp"
+#ifdef ALIGNED_PCM
+#include "../r81/early.hpp"
+#define SESSION "R81A"
+#else
+#define SESSION "R81D"
+#endif
+#else
+#define SESSION "R81L"
+#endif
+#else
 #define SESSION "R81"
+#endif
 #else
 #define SESSION "R39"
 #endif
@@ -33,6 +48,11 @@ namespace {
 constexpr const char *ids[]{"5044187888936B1C", "50447350C057631C", "5044187858B16B0C"};
 constexpr uint32_t pins = 0x370; // GP4,5,6,8,9
 constexpr unsigned Tx = 0;
+#ifdef ALIGNED_PCM
+constexpr unsigned channels = 7;
+#else
+constexpr unsigned channels = 6;
+#endif
 unsigned board, mirror, addr, park, clockEntry, trigger, listener, since, stage;
 unsigned zero;
 Lease grant;
@@ -50,7 +70,9 @@ void reply(const char *text) {
     uart_puts(uart0, text);
     uart_putc_raw(uart0, '\n');
 }
-unsigned left(unsigned ch) { return dma_channel_hw_addr(ch)->transfer_count; }
+unsigned left(unsigned ch) {
+    return dma_channel_hw_addr(ch)->transfer_count;
+}
 unsigned enables() {
     unsigned n = 0;
     for (unsigned pin : {2u, 3u, 4u, 5u, 6u, 7u, 8u, 9u, 18u, 19u, 20u})
@@ -58,7 +80,9 @@ unsigned enables() {
             n |= 1u << pin;
     return n;
 }
-bool clear() { return !enables() && !(pio0->dbg_padoe & pins) && !(pio1->dbg_padoe & pins); }
+bool clear() {
+    return !enables() && !(pio0->dbg_padoe & pins) && !(pio1->dbg_padoe & pins);
+}
 [[noreturn]] void stop() {
     // Emergency path inhibits the pads without depending on the PIO or mux.
     for (unsigned pin : {4u, 5u, 6u, 8u, 9u})
@@ -72,7 +96,7 @@ void release() {
     // Stop the SMs first, then clear the direction latches while still muxed.
     pio_set_sm_mask_enabled(pio1, 15, false);
     pio_set_sm_mask_enabled(pio0, 15, false);
-    for (unsigned ch = 0; ch < 6; ++ch)
+    for (unsigned ch = 0; ch < channels; ++ch)
         dma_channel_abort(ch);
     pio_sm_set_pindirs_with_mask(pio1, 0, 0, pins | 12u);
     pio_sm_set_pindirs_with_mask(pio0, 2, 0, pins);
@@ -120,18 +144,40 @@ void clocks() {
     auto cfgDMA = dma_channel_get_default_config(5);
     channel_config_set_dreq(&cfgDMA, pio_get_dreq(pio0, 2, true));
     channel_config_set_read_increment(&cfgDMA, false);
-    dma_channel_configure(5, &cfgDMA, &pio0->txf[2], &zero, s.bits() / 32, true);
+    unsigned words = s.bits() / 32;
+#ifdef STREAM_PCM
+    if (continuous::active(s))
+        words = continuous::log.frames * 8;
+#endif
+    dma_channel_configure(5, &cfgDMA, &pio0->txf[2], &zero, words, true);
 }
 void receiver() {
     auto cfg = read39_program_get_default_config(listener);
     sm_config_set_in_pins(&cfg, 4);
     sm_config_set_in_shift(&cfg, false, true, 32);
     sm_config_set_fifo_join(&cfg, PIO_FIFO_JOIN_RX);
+#ifdef DENSE_PCM
+    marker::reader(s, listener, cfg);
+#endif
     pio_sm_init(pio0, 0, listener, &cfg);
     auto d = dma_channel_get_default_config(3);
     channel_config_set_read_increment(&d, false);
     channel_config_set_write_increment(&d, true);
     channel_config_set_dreq(&d, pio_get_dreq(pio0, 0, false));
+#ifdef DENSE_PCM
+    if (marker::active(s)) {
+        channel_config_set_high_priority(&d, true);
+        dma_channel_configure(3, &d, record->oe, &pio0->rxf[0], 6400, true);
+        return;
+    }
+#endif
+#ifdef STREAM_PCM
+    if (continuous::active(s)) {
+        channel_config_set_ring(&d, true, 14);
+        dma_channel_configure(3, &d, continuous::buf.rx, &pio0->rxf[0], continuous::log.frames * 32, true);
+        return;
+    }
+#endif
     dma_channel_configure(3, &d, record->samples, &pio0->rxf[0], s.bits() / 8, true);
 }
 void transmitter() {
@@ -147,15 +193,29 @@ void transmitter() {
     unsigned offset = board == A ? guarded_offset_normal : numbered_offset_normal;
     if (s.test == Late && s.phase == Play)
         offset = 0;
+#ifdef DENSE_PCM
+    marker::setup(s, addr, cfg);
+#endif
     pio_sm_init(pio1, Tx, addr + offset, &cfg);
 #ifdef GROUPED_PCM
     grouped::make(q, s, grant);
+#ifdef DENSE_PCM
+    if (marker::active(s) && board != A)
+        for (unsigned i = 0; i < Frames; i++)
+            q.tx[16 * i] = 0x80000000u;
+#endif
 #else
     q.make(s, grant);
 #endif
     auto d = dma_channel_get_default_config(4);
     channel_config_set_dreq(&d, pio_get_dreq(pio1, Tx, true));
-    dma_channel_configure(4, &d, &pio1->txf[Tx], q.tx, q.used, true);
+#ifdef STREAM_PCM
+    if (continuous::active(s)) {
+        channel_config_set_ring(&d, false, 13);
+        dma_channel_configure(4, &d, &pio1->txf[Tx], continuous::buf.tx, continuous::log.frames * 16, true);
+    } else
+#endif
+        dma_channel_configure(4, &d, &pio1->txf[Tx], q.tx, q.used, true);
     if (!clear())
         stop();
     pio_gpio_init(pio1, pin);
@@ -177,7 +237,12 @@ void recorder() {
     const volatile void *src = &pio1->dbg_padoe;
     if (s.pad)
         src = reinterpret_cast<const volatile uint8_t *>(&io_bank0_hw->io[4].status) + 1;
-    dma_channel_configure(0, &d, record->oe, src, s.size(), false);
+#ifdef DENSE_PCM
+    if (marker::active(s))
+        dma_channel_configure(0, &d, record->oe + s.size() - 1, src, 1, false);
+    else
+#endif
+        dma_channel_configure(0, &d, record->oe, src, s.size(), false);
     auto c = trigger_program_get_default_config(trigger);
     sm_config_set_jmp_pin(&c, 8);
     pio_sm_init(pio0, 3, trigger, &c);
@@ -196,6 +261,21 @@ void arm() {
     snap = {};
     record = records39 + (s.phase == Isolated ? 0 : s.phase);
     memset(record, 0, sizeof *record);
+#ifdef STREAM_PCM
+    if (continuous::active(s)) {
+        if (!grant.permits(s) || s.test != Plain || !grouped::valid(grant.plan))
+            stop();
+#ifdef DENSE_PCM
+        if (grant.plan != grouped::offer(s.id))
+            stop();
+#endif
+        continuous::prepare(s, grant);
+#ifdef ALIGNED_PCM
+        early::listen(s, clockEntry);
+#endif
+        __dmb();
+    }
+#endif
     recorder();
     receiver();
     transmitter();
@@ -203,11 +283,23 @@ void arm() {
         clocks();
     if (enables() != (board == A ? 0x300u : 0u))
         stop();
+#ifdef DENSE_PCM
+    if (marker::active(s)) {
+        if (s.lane() != board || !grant.permits(s))
+            stop();
+        pio_sm_set_pins_with_mask(pio1, Tx, 0, 16u << board);
+        pio_sm_set_consecutive_pindirs(pio1, Tx, 4 + board, 1, true);
+    }
+#endif
     pio0->fdebug = 0xffffffff;
     pio1->fdebug = 0xffffffff;
     armed = true;
     since = time_us_32();
+#ifdef ALIGNED_PCM
+    pio_set_sm_mask_enabled(pio0, continuous::active(s) && board != A ? 11 : 9, true);
+#else
     pio_set_sm_mask_enabled(pio0, 9, true);
+#endif
     pio_set_sm_mask_enabled(pio1, 7, true);
     if (board == A) {
         busy_wait_us_32(10);
@@ -264,7 +356,45 @@ void decode() {
 void step() {
     if (!armed || done)
         return;
-    if (time_us_32() - since > 1500000) {
+#ifdef STREAM_PCM
+    if (continuous::active(s)) {
+        auto &r = continuous::log;
+        unsigned now = time_us_32(), complete = (r.frames * 32 - left(3)) / 32;
+        __dmb();
+#ifdef ALIGNED_PCM
+        early::compare(s, complete);
+#endif
+        continuous::service(s, complete, now, record->samples);
+        __dmb();
+        if (now - since > 14000000u || (now - since > 1500000u && !r.checked))
+            r.errors |= 4;
+        // A chained channel reads zero while waiting for its initial trigger.
+        // Before the first frame the independent arm deadline is in force.
+        if (r.checked && !left(2) && r.checked < r.frames && left(3))
+            r.errors |= 8;
+        if (r.errors) {
+            failed = true;
+#ifdef ALIGNED_PCM
+            early::obs.pc = pio_sm_get_pc(pio1, Tx);
+            early::obs.leftTx = left(4);
+            r.f0 = pio0->fdebug;
+            r.f1 = pio1->fdebug;
+#endif
+            release();
+#ifdef ALIGNED_PCM
+            early::inspect();
+#endif
+            return;
+        }
+#ifdef ALIGNED_PCM
+        if (board != A && left(6))
+            return;
+#endif
+        if (r.checked < r.frames || left(2))
+            return;
+    } else
+#endif
+        if (time_us_32() - since > 1500000) {
         failed = true;
         release();
         return;
@@ -272,6 +402,21 @@ void step() {
     if (left(1) || left(0) || dma_channel_is_busy(0) ||
         dma_channel_hw_addr(0)->write_addr != uintptr_t(record->oe + s.size()))
         return;
+#ifdef DENSE_PCM
+    if (marker::active(s)) {
+        if (left(2) || left(3) || dma_channel_is_busy(3))
+            return;
+        // The self-wrapping sampler stalls after filling the requested
+        // buffer. Require all 3,072 BCLK cycles in the captured interval.
+        if (pio_sm_get_pc(pio1, Tx) != park || pio1->dbg_padout & (16u << board) ||
+            dma_channel_hw_addr(3)->write_addr != uintptr_t(record->oe + 25600))
+            stop();
+        pio_sm_set_enabled(pio0, 0, false);
+        pio0->fdebug = 1;
+        pio_sm_set_enabled(pio1, Tx, false);
+        pio_sm_set_consecutive_pindirs(pio1, Tx, 4 + board, 1, false);
+    }
+#endif
     busy_wait_us_32(35);
     __dmb();
     const unsigned pin = 4 + s.lane();
@@ -285,7 +430,7 @@ void step() {
     if (snap.status & 0x3000u || snap.dir & 0x70u || snap.pad != 0x42 || snap.ctrl != GPIO_FUNC_PIO1 ||
         snap.pc != park || left(2) || snap.remaining || (pio0->fdebug & 0x101u))
         snap.err |= 1;
-    for (unsigned ch = 0; ch < 6; ch++)
+    for (unsigned ch = 0; ch < channels; ch++)
         if (dma_channel_hw_addr(ch)->ctrl_trig & 0xc0000000u)
             snap.err |= 2;
     if (enables() != (board == A ? 0x300u : 0u))
@@ -301,7 +446,20 @@ void step() {
     pio_sm_set_pindirs_with_mask(pio0, 2, 0, 3u << 8);
     if (!clear())
         stop();
-    decode();
+#ifdef STREAM_PCM
+#ifdef DENSE_PCM
+    if (marker::active(s))
+        grant.spent = true;
+    else
+#endif
+        if (continuous::active(s)) {
+        grant.spent = true;
+        continuous::log.f0 = pio0->fdebug;
+        continuous::log.f1 = pio1->fdebug;
+        since = time_us_32();
+    } else
+#endif
+        decode();
     snap.hash = checksum(record->oe, s.size());
     snap.wire = checksum(reinterpret_cast<uint8_t *>(record->samples), s.bits() / 2);
     done = true;
@@ -354,6 +512,14 @@ bool parse(const char *line) {
         if (t == Damaged && board != A)
             return false;
 #ifdef GROUPED_PCM
+#ifdef STREAM_PCM
+        if (t != Plain || n < 800 || n > 1923)
+            return false;
+#ifdef DENSE_PCM
+        if (n < 900 && (!separate || continuous::compact(n)))
+            return false;
+#endif
+#endif
         if (t == Wide || t == Starved || t == Cut || !grouped::offer(n) ||
             !grant.open(n, board == A ? grouped::offer(n) : 0))
 #else
@@ -376,7 +542,29 @@ bool parse(const char *line) {
     return false;
 }
 void command(const char *line) {
+#ifdef ALIGNED_PCM
+    char msg[350];
+#else
     char msg[300];
+#endif
+#ifdef STREAM_PCM
+    if (!strcmp(line, "load")) {
+        auto &r = continuous::log;
+        snprintf(msg, sizeof msg,
+                 SESSION " %c frames=%x checked=%x first=%x last=%x backlog=%x us=%x errors=%x frame=%x "
+                         "word=%x mask=%x got=%x want=%x f0=%x f1=%x",
+                 'A' + board, r.frames, r.checked, r.first, r.last, r.backlog, r.elapsed, r.errors,
+                 r.badFrame, r.badWord, r.badMask, r.got, r.want, r.f0, r.f1);
+#ifdef ALIGNED_PCM
+        auto &e = early::obs;
+        size_t used = strlen(msg);
+        snprintf(msg + used, sizeof msg - used,
+                 " sampled=%x early=%x at=%x old=%x expect=%x pc=%x left=%x x=%x y=%x", e.checked,
+                 e.mismatches, e.first, e.got, e.want, e.pc, e.leftTx, e.x, e.y);
+#endif
+        return reply(msg);
+    }
+#endif
     if (!strcmp(line, "info")) {
         snprintf(msg, sizeof msg, SESSION " %c %s hz=%u ready=%x failed=%u", 'A' + board, uid39,
                  unsigned(clock_get_hz(clk_sys)), assessed, failed);
@@ -386,7 +574,8 @@ void command(const char *line) {
                  pio_sm_get_pc(pio0, 3), unsigned(pio1->dbg_padoe));
     } else if (!strcmp(line, "stats") && (done || failed)) {
         snprintf(msg, sizeof msg,
-                 SESSION " %c err=%x id=%x map=%x yes=%x ok=%x used=%x got=%x dir=%x ctrl=%x pad=%x status=%x "
+                 SESSION
+                 " %c err=%x id=%x map=%x yes=%x ok=%x used=%x got=%x dir=%x ctrl=%x pad=%x status=%x "
                  "pc=%x park=%x rem=%x tx=%x size=%x hash=%x wire=%x",
                  'A' + board, snap.err | (failed ? 8 : 0), s.id, grant.plan, grant.mask, grant.committed,
                  grant.spent, snap.rxerr, snap.dir, snap.ctrl, snap.pad, snap.status, snap.pc, park,
@@ -432,7 +621,7 @@ int main() {
         gpio_set_slew_rate(pin, GPIO_SLEW_RATE_SLOW);
         gpio_set_input_hysteresis_enabled(pin, true);
     }
-    for (unsigned ch = 0; ch < 6; ch++)
+    for (unsigned ch = 0; ch < channels; ch++)
         dma_channel_claim(ch);
     release();
     mirror = pio_add_program(pio1, &mirror_program);
@@ -441,6 +630,11 @@ int main() {
     if (board != A) { // R72 bit-32 phase fix
 #ifdef GROUPED_PCM
         constexpr unsigned skip = grouped::First - 35;
+#ifdef STREAM_PCM
+        // At bit 255 the next FS may already be high by this instruction.
+        // Consume one filler and go straight to WAIT 1 FS. No direction bit.
+        pio1->instr_mem[addr + numbered_offset_normal + 1] = pio_encode_out(pio_null, 32);
+#endif
 #else
         constexpr unsigned skip = 5;
 #endif

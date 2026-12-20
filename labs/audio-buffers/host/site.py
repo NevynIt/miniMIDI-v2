@@ -84,6 +84,13 @@ def build():
     packed = base64.b64encode((grouped / "results/bounded.tar.xz").read_bytes()).decode()
     js += "\n;" + (grouped / "view.js").read_text()
     js += f'\ngroupedReplay({maps},"{packed}");\n'
+    loads = (grouped / "results/loads.json").read_text()
+    suites = {
+        tag: base64.b64encode((grouped / f"results/{tag}.tar.xz").read_bytes()).decode()
+        for tag in ("stream", "trigger", "pilot", "repro", "withdrawal", "pad-rate", "pad-check", "aligned")
+    }
+    js += "\n;" + (grouped / "allocate.js").read_text()
+    js += f"\nsustainedResults({loads},{json.dumps(suites)});\n"
     (OUT / "app.js").write_text(js)
     html = (WEB / "index.html").read_text()
     html = html.replace("<!-- R37 -->", (ROOT / "r37/view.html").read_text())

@@ -1,7 +1,71 @@
 <section id="r81" aria-labelledby="group-title">
   <div class="r37-row"><strong class="mono">R81 &nbsp; / &nbsp; GROUPED PCM16</strong><a href="#r39">Original handoffs ↓</a></div>
   <h2 id="group-title">How much fits on one wire?</h2>
-  <p>A sends the frame number and keeps its turn for audio. Leave space only when the writer changes. Choose the gap to replay a physical GP4 capture at 48 kHz.</p>
+  <p>Pack each board’s channels together. A sends a 16-bit frame number and keeps its turn for audio. Leave a gap only when the writer changes, including the return to A.</p>
+  <div class="r37-panel slot-panel">
+    <div class="r37-row"><strong class="mono">PATCH SIMULATOR</strong><span class="mono">256 bits · 48 kHz · PCM16</span></div>
+    <div class="r37-marks slot-tools">
+      <label>Boards <select id="slot-boards"></select></label>
+      <label>Gap <select id="slot-gap"></select></label>
+      <button id="slot-fill">Balance &amp; fill</button><button id="slot-reset">Reset</button>
+    </div>
+    <div id="slot-writers"></div>
+    <div class="r37-row" id="slot-status" aria-live="polite">
+      <strong id="slot-capacity"></strong><span id="slot-left" class="mono"></span>
+    </div>
+    <div id="slot-bits" role="img"></div>
+    <div class="r37-row mono slot-scale"><span>0</span><span>64</span><span>128</span><span>192</span><span>256 ↻ A</span></div>
+    <p id="slot-sum"></p>
+    <p id="slot-route" class="mono"></p>
+    <p id="slot-fit"></p>
+  </div>
+  <p>Give a board zero channels to make it a listener. A still sends sync. For 15 channels, choose zero gap and press “Balance &amp; fill”. This simulator shows the wire budget. The bench firmware uses a small set of approved layouts and keeps each layout for the full run.</p>
+  <h3>What ran on the shared wire?</h3>
+  <p>Three RP2040 boards checked the frame number and every driven test bit. Each sustained run lasted 12 seconds. The table counts a frame once, even though all three boards read it.</p>
+  <p id="slot-interruption"></p>
+  <div class="r37-panel slot-results">
+    <div class="r37-row">
+      <div class="r37-marks" id="slot-select" role="group" aria-label="Measured sync width">
+        <button value="16">16-bit sync</button><button value="32">32-bit sync</button>
+      </div>
+      <strong class="mono">GP4 · SHARED</strong>
+    </div>
+    <table class="mono" aria-label="Sustained GP4 results">
+      <thead><tr><th>Gap</th><th>Mono</th><th>Runs</th><th>Frames</th><th>RX errors</th></tr></thead>
+      <tbody id="slot-tested"></tbody>
+    </table>
+    <p id="slot-notes"></p>
+    <div id="slot-phase">
+      <strong>What changed 8.33 ns earlier?</strong>
+      <p id="slot-phase-info"></p>
+      <table class="mono" aria-label="Early sync mismatches in GP1189">
+        <thead><tr><th>Reader</th><th>Misses</th><th>First frame</th><th>Early</th><th>Expected</th></tr></thead>
+        <tbody id="slot-misses"></tbody>
+      </table>
+      <p>Each first mismatch lost the top bit of A’s number, right after C’s last zero. The normal receiver got it right. The passive inputs could only listen.</p>
+    </div>
+    <div class="r37-row"><label for="slot-run">Inspect a run</label><select id="slot-run"></select></div>
+    <p class="mono" id="slot-receivers"></p>
+  </div>
+  <h3>Zero blank bits still leaves time to let go</h3>
+  <p>The PIO releases the wire inside every bit. On separate wires we sent a copy of each enable command, so one observer could time both sides of a handoff. These readings show the shortest fall-to-rise interval in each direction, in 8.33 ns ticks.</p>
+  <div class="r37-panel slot-results">
+    <table id="slot-directions" class="mono" aria-label="Minimum command separation in ticks">
+      <thead><tr><th>Bits</th><th>A→B</th><th>A→C</th><th>B→A</th><th>B→C</th><th>C→A</th><th>C→B</th></tr></thead>
+      <tbody id="slot-timing"></tbody>
+    </table>
+    <p>Pick a number above to see the last and first enable pulses for that handoff.</p>
+    <div id="slot-pulses" role="img"></div>
+    <p class="mono" id="slot-probe"></p>
+    <p id="slot-minimum"></p>
+  </div>
+  <div class="r37-files" id="slot-files">
+    <label for="slot-archive">Evidence</label>
+    <select id="slot-archive"></select>
+    <button id="slot-download">Download</button>
+  </div>
+  <h3>Replay the original short bursts</h3>
+  <p>These earlier captures use a 32-bit number. Select a gap and step through all twelve frames, including a missing vote and a silent writer in the four-bit trials.</p>
   <div class="r37-panel">
     <div id="group-choices" class="r37-marks" role="group" aria-label="Blank clocks between writers"></div>
     <div class="r37-row">
@@ -28,6 +92,6 @@
     </details>
   </div>
   <p>Each frame has 256 bits. Subtract the 32-bit number and three gaps, then divide by 16 and keep whole samples. Any spare bits carry a test pattern from the last writer. This keeps the final gap just as short as the others.</p>
-  <p>The capture checks short bursts of digital test samples, with the speakers off. It measures direction by bit position and verifies every driven value. Electrical switching margin and continuous audio under load remain open.</p>
+  <p>The replay shows measured digital patterns. Speakers were off. Neither test included a live synth, USB traffic or SD streaming.</p>
   <div class="r37-files"><button id="group-raw">Download GP4 captures</button><button id="group-json">Download decoded trials</button></div>
 </section>

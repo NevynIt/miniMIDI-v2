@@ -44,3 +44,74 @@
  header .mono[href]{text-align:center;white-space:normal;margin:0;font-size:11px;padding:7px 1px}
  #r81 table.mono{font-size:clamp(10px,2.7vw,12px)}
 }
+#r81 h3{margin:34px 0 0;font-size:clamp(22px,3vw,30px);letter-spacing:-.04em;line-height:1.15}
+#r81 .slot-panel,#r81 .slot-results{margin-bottom:18px}
+.slot-panel select,#slot-run{font:inherit;background:#2c4038;color:white;border:1px solid #718478;border-radius:7px;max-width:100%;padding:7px 10px;cursor:pointer}
+.slot-tools{margin:18px 0 14px;gap:10px}
+.slot-tools label{display:flex;align-items:center;gap:7px;margin-right:8px;font-size:15px}
+.slot-tools button,#slot-writers button{min-height:38px;justify-content:center}
+#slot-fill{margin-left:auto;background:#d3fb93;color:#182d1d}
+#slot-writers{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:9px}
+#slot-writers>div{display:grid;grid-template-columns:minmax(30px,1fr) 40px minmax(30px,1fr) 40px;align-items:center;gap:3px;padding:5px;border:1px solid #475b51;border-radius:9px}
+#slot-writers strong,#slot-writers output{display:grid;place-items:center;line-height:1;font-size:18px;font-weight:600;height:38px}
+#slot-writers strong{color:#15201c;border-radius:6px;max-width:100px}
+#slot-writers button{font:500 22px/1 Space,sans-serif;background:#31443b;color:white;padding:2px;border-radius:6px}
+#slot-writers button:hover,#slot-reset:hover{background:#485f53}
+#slot-writers button:disabled{opacity:.35}
+#slot-capacity{font-size:clamp(23px,3vw,34px);line-height:1.15;letter-spacing:-.04em}
+#slot-status{margin:23px 0 14px}
+#slot-status.over{color:#ffb897}
+#slot-bits{display:grid;grid-template-columns:repeat(256,minmax(0,1fr));height:76px;border-radius:7px;overflow:hidden}
+#slot-bits span{min-width:0;display:grid;place-items:center;color:#14211e;font-weight:700;font-size:clamp(12px,2vw,21px);box-shadow:inset 1px 0 #19282555}
+#slot-bits [data-kind=gap]{background:repeating-linear-gradient(-45deg,#475d52 0 4px,#213129 4px 8px)}
+#slot-bits [data-kind=spare]{background:#88938c}
+.slot-scale{margin-top:5px;color:#bed0c5}
+#r81 #slot-route,#r81 #slot-receivers{color:var(--lime);margin-bottom:0}
+#r81 #slot-sum{margin-bottom:8px}
+#r81 #slot-tested td:nth-child(2){color:var(--lime);font-weight:600}
+#r81 .slot-results p{max-width:89ch}
+#r81 #slot-minimum{margin-bottom:4px}
+#r81 #slot-directions tr>:not(:first-child){text-align:center}
+#slot-run{font-size:15px}
+@media(max-width:740px){
+ #slot-writers{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #slot-writers>div{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:32px 38px;gap:4px}
+ #slot-writers output{grid-area:1/2}
+ #slot-writers strong,#slot-writers output{height:30px;font-size:16px}
+ .slot-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .slot-tools label{font-size:14px;justify-content:space-between;margin:0}
+ .slot-tools select{padding:7px 3px}
+ #slot-fill{margin-left:0}
+ #slot-bits{height:54px}
+ #slot-status{gap:7px}
+ #slot-run{width:100%;font-size:13px}
+}
+@media(max-width:370px){
+ #slot-writers>div{padding:4px;gap:3px}
+ .slot-tools label{flex-wrap:wrap}
+ .slot-tools button{padding:6px 3px}
+}
+#r81 #slot-fit{font-size:14px;color:#c6d3cc;margin-bottom:0}
+#slot-writers button:disabled{cursor:default}
+#slot-fill:hover{background:#e8ffca}
+#r81 .r37-marks button[aria-pressed=true]:hover{background:#e8ffca;color:#16231b}
+#r81 #slot-notes{margin-bottom:18px}
+#r81 #slot-timing td{padding:4px 0}
+#slot-timing button{display:inline-flex;font:inherit;min-width:34px;padding:8px 4px;background:#2c4038;color:white;border-radius:6px}
+#slot-timing button:hover{background:#4b6559}
+#slot-timing button[aria-pressed=true]{background:var(--lime);color:#152522}
+#slot-pulses{margin:18px 0 0;display:grid;grid-template-columns:repeat(40,minmax(0,1fr));height:38px;border-bottom:1px solid #869a8f;background:repeating-linear-gradient(90deg,transparent 0 calc(2.5% - 1px),#3b4e45 calc(2.5% - 1px) 2.5%)}
+#slot-pulses span{display:grid;place-items:center;font:500 14px/1 var(--mono);color:#f3f5ef;background:#415e50aa}
+#slot-pulses [data-symbol="A"]{background:#b4a1f9;color:#15201c}
+#slot-pulses [data-symbol="B"]{background:#ffb785;color:#15201c}
+#slot-pulses [data-symbol="C"]{background:var(--lime);color:#15201c}
+#r81 #slot-probe{color:var(--lime);max-width:100%}
+@media(min-width:741px){#slot-timing button{width:64px}}
+
+#slot-archive{font:inherit;background:transparent;color:var(--ink);border:1px solid #87978b;border-radius:7px;max-width:100%;padding:8px;cursor:pointer}
+#r81 #slot-files label{flex:none}
+@media(max-width:480px){#slot-archive{width:100%}}
+#slot-phase{border-left:3px solid #ffb785;padding:4px 0 4px 16px;margin:20px 0}
+#slot-phase strong{color:#ffbd8e}
+#r81 #slot-phase p{margin:8px 0 0}
+@media(max-width:520px){#slot-phase{padding-left:9px}#slot-phase table.mono{font-size:10px}}

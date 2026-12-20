@@ -1,6 +1,8 @@
 # R81 · Count the writer changes
 
-[Open the measured layouts](https://ai.dweomyr.it/minimidi/audio-buffers/?v=R81#r81) · [Direction review](REVIEW.md) · [GP4 captures](results/bounded.tar.xz) · [Decoded replay](results/replay.json) · [Final log](results/bounded.txt)
+[Open the measured layouts](https://ai.dweomyr.it/minimidi/audio-buffers/?v=R81A#r81) · [Direction review](REVIEW.md) · [GP4 captures](results/bounded.tar.xz) · [Decoded replay](results/replay.json) · [Final log](results/bounded.txt)
+
+**The updated [sustained trials](STREAM.md) use a 16-bit data sync, test the tighter gaps and include the allocation simulator.** The short captures below use the original 32-bit data sync.
 
 ## Why the count changes
 

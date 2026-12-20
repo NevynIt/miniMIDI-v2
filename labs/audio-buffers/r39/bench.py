@@ -151,6 +151,7 @@ def check_stats(case, phase, stats, assignment=None):
 
 def run(g, d, fd, folder, case, addr, spec):
     live(spec)
+    name = getattr(spec, "SESSION", spec.ROUND)
     dest = folder / case
     dest.mkdir()
     print(g.utc(), "Start", case, flush=True)
@@ -173,7 +174,7 @@ def run(g, d, fd, folder, case, addr, spec):
             port = ports[b] = stack.enter_context(g.bridge(d, c, i))
             info = ask(port, "info")
             need(
-                info.startswith(f"{spec.ROUND} {b} {g.BOARDS[i][2]} hz=120000000 ")
+                info.startswith(f"{name} {b} {g.BOARDS[i][2]} hz=120000000 ")
                 and info.endswith("failed=0"),
                 info,
             )
@@ -189,9 +190,22 @@ def run(g, d, fd, folder, case, addr, spec):
                     report["commands"][b] = cmd
                     value = ask(ports[b], cmd)
                     need(value == "ARM", f"{b} {cmd} {value}")
-                time.sleep(0.011)
+                steady = (
+                    phase == 3
+                    and hasattr(spec, "wait_stream")
+                    and spec.wait_stream(case)
+                )
+                if not steady:
+                    time.sleep(0.011)
                 for b, p in ports.items():
-                    report["stats"][b] = fields(ask(p, "stats"), spec.ROUND + " " + b)
+                    if steady:
+                        report.setdefault("load", {})[b] = fields(
+                            ask(p, "load"), name + " " + b
+                        )
+                        save()
+                    report["stats"][b] = fields(ask(p, "stats"), name + " " + b)
+                    if steady:
+                        report["stats"][b]["load"] = report["load"][b]
                 save()
                 try:
                     spec.check_stats(case, phase, report["stats"])
@@ -225,13 +239,13 @@ def run(g, d, fd, folder, case, addr, spec):
         with g.target.Route(d, fd, 20, i).owned() as r:
             r.call(f"dump_image {dest/b} {addr:#x} {count*REC}")
         raw[b] = (dest / b).read_bytes()
+    need("rejection" not in meta, meta.get("rejection"))
     verdict = []
     for phase in range(count):
         records = {b: buf[phase * REC : (phase + 1) * REC] for b, buf in raw.items()}
         verdict.append(
             spec.phase_result(case, phase, meta["phases"][phase]["stats"], records)
         )
-    need("rejection" not in meta, meta.get("rejection"))
     (dest / "summary.json").write_text(json.dumps(verdict, indent=2) + "\n")
     print(
         g.utc(),

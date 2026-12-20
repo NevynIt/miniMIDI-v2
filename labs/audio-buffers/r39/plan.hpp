@@ -122,11 +122,20 @@ struct Queue {
                 // Isolated followers see only the one-bit FS pulse on
                 // the test comparator. In all group modes they read GP4.
                 tx[used++] = s.phase == Isolated ? 0x80000000u : s.number(i);
-                tx[used++] = 207;
-                static_assert(first == 40 || first == 44);
+                static_assert(first == 40 || first == 44 || first == 48);
                 constexpr unsigned shift = 2 * (first - 32);
-                for (unsigned j = 2; j < 15; j++)
-                    tx[used++] = (pairs[j] << shift) | (pairs[j + 1] >> (32 - shift));
+                if constexpr (first == 48) {
+                    // The follower consumes a filler after its comparison word.
+                    // This keeps DMA at a power of two words per frame.
+                    tx[used++] = 0;
+                    tx[used++] = 207;
+                    for (unsigned j = 3; j < 16; ++j)
+                        tx[used++] = pairs[j];
+                } else {
+                    tx[used++] = 207;
+                    for (unsigned j = 2; j < 15; j++)
+                        tx[used++] = (pairs[j] << shift) | (pairs[j + 1] >> (32 - shift));
+                }
             }
         }
         if (s.phase == Play && s.test == Starved && s.board == B)

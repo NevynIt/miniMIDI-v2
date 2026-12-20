@@ -2,7 +2,7 @@
 
 [Listen in Labs](https://ai.dweomyr.it/minimidi/audio-buffers/) · [Pico • RP2040 UF2](artifacts/switchback-pico.uf2) · [Pico 2 • RP2350 Arm UF2](artifacts/switchback-pico2.uf2) · [Measurements and traces](docs/results/README.md)
 
-**R81** · [Compare grouped PCM16 on a single GP4 wire](https://ai.dweomyr.it/minimidi/audio-buffers/?v=R81#r81) · [Measured handoffs at 32, 16, 8 and 4 bits](r81/README.md)
+**R81** · [Allocate PCM16 channels on a single wire](https://ai.dweomyr.it/minimidi/audio-buffers/?v=R81A#r81) · [16-bit sync, gap tests and retests](r81/STREAM.md) · [Short captures](r81/README.md)
 
 **R39** · [Step through the three writers on GP4](https://ai.dweomyr.it/minimidi/audio-buffers/?v=R39#r39) · [Release checks, captures and limits](r39/README.md)
 

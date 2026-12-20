@@ -83,14 +83,19 @@ def edges(seq, bit, rise):
     ]
 
 
-def local(buf, pin, bits, cut):
+def local(buf, pin, bits, cut, prefix=False):
     mask = 1 << pin
     need(not any(x & ~(mask | 12) for x in buf), "unassigned direction")
     low = edges(buf, 4, False)
     fs = edges(buf, 8, True)
+    if prefix:
+        need(len(fs) >= bits // 256 + 2, "short stream recording")
+        fs = fs[: bits // 256 + 1]
     need(len(fs) == bits // 256 + 1, f"FS count {fs[:15]} {len(low)}")
     need(low, "no local clocks")
     low = low[min(range(len(low)), key=lambda i: abs(low[i] - fs[0])) :]
+    if prefix:
+        low = low[: bits + 1]
     need(len(low) == bits + 1, f"BCLK count {len(low)} wanted {bits+1}")
     need(all(abs(x - y) <= 1 for x, y in zip(fs, low[::256])), "FS phase")
     need(all(2 <= j - i <= 8 for i, j in zip(low, low[1:])), "bit bins")
@@ -101,12 +106,12 @@ def local(buf, pin, bits, cut):
         low[0] = fs[0]
     need(
         not any(v & mask for v in buf[: low[0]])
-        and not any(v & mask for v in buf[low[-1] + (6 if cut else 0) :]),
+        and (prefix or not any(v & mask for v in buf[low[-1] + (6 if cut else 0) :])),
         "stray output",
     )
     need(len(buf) - low[-1] > 100, "no release margin")
     active = [any(x & mask for x in buf[l:r]) for l, r in zip(low, low[1:])]
-    pulses = len(edges(buf, mask, True))
+    pulses = len(edges(buf[: low[-1]] if prefix else buf, mask, True))
     # With a cut at bit 128 one final short B pulse can occur before park.
     extra = int(cut and any(v & mask for v in buf[low[-1] : low[-1] + 6]))
     need(pulses == sum(active) + extra, "pulse count")
@@ -117,11 +122,11 @@ def local(buf, pin, bits, cut):
         tail=len(buf) - low[-1],
         enabled=sum(active),
         samples=len(buf),
-        pulses=len(edges(buf, mask, True)),
+        pulses=pulses,
     )
 
 
-def pad(buf, name, expected_bits):
+def pad(buf, name, expected_bits, rates=(2.5, 2.8)):
     need(all((v & 48) in (0, 48) and (v & 3) in (0, 3) for v in buf), "GPIO override")
     runs = []
     for i, v in enumerate(buf):
@@ -140,9 +145,9 @@ def pad(buf, name, expected_bits):
         stride = (centers[-1] - centers[0]) / 640
         slots = [(c / stride - 8 - 16) for c in centers]
         need(
-            2.5 < stride < 2.8
+            rates[0] < stride < rates[1]
             and all(abs(a - e) < 5 for a, e in zip(slots, [64, 384, 704])),
-            f"pad positions {slots}",
+            f"pad sample rate {stride}, positions {slots}",
         )
         need(all(abs(l / stride - 32) < 4 for l in spans), f"pad spans {spans}")
         need(len(buf) - runs[-1][-1] > 100, "late pad release")
@@ -187,7 +192,7 @@ def validate(b, raw, info, bits):
     return localbuf, wire
 
 
-def phase_result(case, phase, stats, blobs, assignment=None):
+def phase_result(case, phase, stats, blobs, assignment=None, *, pad_rates=(2.5, 2.8)):
     row = expected(case, phase, assignment)
     bits = len(row) * 32
     ispad = case[0] == "I" and case[2] == "P"
@@ -200,7 +205,7 @@ def phase_result(case, phase, stats, blobs, assignment=None):
         localbuf, wire = validate(b, raw, info, bits)
         expected_bits = [bool(w and w[0] == b) for w in row for _ in range(32)]
         if ispad:
-            f = pad(localbuf, b, expected_bits)
+            f = pad(localbuf, b, expected_bits, pad_rates)
             if b == case[1]:
                 lo, hi, _ = f["groups"][-1]
                 need(

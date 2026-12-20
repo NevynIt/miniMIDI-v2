@@ -1,0 +1,68 @@
+/workspace/labs/audio-buffers/labs/audio-buffers/build/r81/aligned/bounded-bxef4k4p d9133a30b11d9c136a55c8d9dc015d3642afe71a49a55558bb70d9dbc684e005
+2026-12-20T22:05:21Z USB(path='3-1', bus='3', addr='85', serial='E6625887D3712437', kind='hub', ports=('/dev/lab-serial/ttyACM0', '/dev/lab-serial/ttyACM1', '/dev/lab-serial/ttyACM2', '/dev/lab-serial/ttyACM3')) exclusive
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '5107842', 'tx': '2607814', 'overflow': '13', 'errors': '9'}
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '4236501', 'tx': '6306545', 'overflow': '1', 'errors': '58'}
+diag 3 {'slot': '3', 'enabled': '0', 'baud': '115207', 'rx': '3829715', 'tx': '1142284', 'overflow': '0', 'errors': '38'}
+2026-12-20T22:05:21Z idle slot 0 bridges off epoch 9323
+OK STATUS slot=0 active=0 epoch=9323 queued=0 pending=0
+OK INFO serial=E6625887D3712437 board=waveshare_rp2040_zero profile=bench proto=1 run=0
+OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+OK PINS slot=1 swclk=26 swdio=27 tx=28 rx=29 run=255 run_enabled=0 uart=pio
+OK PINS slot=2 swclk=3 swdio=2 tx=0 rx=1 run=255 run_enabled=0 uart=uart0
+OK PINS slot=3 swclk=6 swdio=7 tx=4 rx=5 run=255 run_enabled=0 uart=uart1
+2026-12-20T22:05:22Z slot=1 role=A id=0 uid=5044187888936B1C
+2026-12-20T22:05:23Z start 0x48554231 5044187888936B1C b'web-A-01604f693d9d' boot 142 beat 55635911 rx 3 tx 72 errors 0
+2026-12-20T22:05:23Z second 0x48554231 5044187888936B1C b'web-A-01604f693d9d' boot 142 beat 56052347 rx 3 tx 72 errors 0
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+2026-12-20T22:05:23Z slot=2 role=B id=2 uid=50447350C057631C
+2026-12-20T22:05:24Z start 0x48554231 50447350C057631C b'web-B-01604f693d9d' boot 111 beat 38140529 rx 3 tx 72 errors 0
+2026-12-20T22:05:24Z second 0x48554231 50447350C057631C b'web-B-01604f693d9d' boot 111 beat 38396700 rx 3 tx 72 errors 0
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+2026-12-20T22:05:24Z slot=3 role=C id=1 uid=5044187858B16B0C
+2026-12-20T22:05:25Z start 0x48554231 5044187858B16B0C b'web-C-01604f693d9d' boot 236 beat 6114011 rx 15 tx 103 errors 0
+2026-12-20T22:05:25Z second 0x48554231 5044187858B16B0C b'web-C-01604f693d9d' boot 236 beat 6153203 rx 15 tx 103 errors 0
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+2026-12-20T22:05:26Z end 0x48554231 5044187858B16B0C b'web-C-01604f693d9d' boot 236 beat 6698777 rx 15 tx 103 errors 0
+2026-12-20T22:05:26Z address 4 host running flag 1 retries (0, 0) removals 0
+1 0x1f 0xb21 len 218 port 2 parent 7 configs 1 mounts 1 TinyUSB 0x1f 0xb21 flags 7
+2 0xcafe 0x4052 len 439 port 4 parent 8 configs 1 mounts 1 TinyUSB 0xcafe 0x4052 flags 7
+3 0x8644 0x800b len 32 port 3 parent 7 configs 1 mounts 1 TinyUSB 0x8644 0x800b flags 7
+4 0x9e8 0x4e len 145 port 4 parent 7 configs 1 mounts 1 TinyUSB 0x9e8 0x4e flags 7
+7 0xbda 0x5411 len 25 port 0 parent 0 configs 1 mounts 0 TinyUSB 0xbda 0x5411 flags 7
+8 0xbda 0x5411 len 25 port 1 parent 7 configs 1 mounts 0 TinyUSB 0xbda 0x5411 flags 7
+MOVING True APC flagged True Counts 2 1 1 1 1
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '5107878', 'tx': '2607815', 'overflow': '13', 'errors': '9'}
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '4236537', 'tx': '6306546', 'overflow': '1', 'errors': '58'}
+diag 3 {'slot': '3', 'enabled': '0', 'baud': '115207', 'rx': '3829751', 'tx': '1142285', 'overflow': '0', 'errors': '38'}
+2026-12-20T22:05:26Z idle slot 0 bridges off epoch 9329
+2026-12-20T22:05:26Z {'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}}
+Previous MPU control 5
+UID, SRAM, new MPU guard and idle GP18-20 verified 3 5044187858B16B0C
+Previous MPU control 5
+UID, SRAM, new MPU guard and idle GP18-20 verified 2 50447350C057631C
+Previous MPU control 5
+UID, SRAM, new MPU guard and idle GP18-20 verified 1 5044187888936B1C
+2026-12-20T22:05:33Z Start SP0854
+2026-12-20T22:05:33Z slot=1 role=A id=0 uid=5044187888936B1C
+2026-12-20T22:05:33Z slot=2 role=B id=2 uid=50447350C057631C
+2026-12-20T22:05:33Z slot=3 role=C id=1 uid=5044187858B16B0C
+2026-12-20T22:05:42Z SP0854 pass [('A', 3000), ('B', 3000), ('C', 3000)]
+2026-12-20T22:05:43Z Start SP0855
+2026-12-20T22:05:43Z slot=1 role=A id=0 uid=5044187888936B1C
+2026-12-20T22:05:43Z slot=2 role=B id=2 uid=50447350C057631C
+2026-12-20T22:05:43Z slot=3 role=C id=1 uid=5044187858B16B0C
+2026-12-20T22:05:52Z SP0855 pass [('A', 3036), ('B', 3036), ('C', 3036)]
+2026-12-20T22:05:52Z Start SP0856
+2026-12-20T22:05:52Z slot=1 role=A id=0 uid=5044187888936B1C
+2026-12-20T22:05:52Z slot=2 role=B id=2 uid=50447350C057631C
+2026-12-20T22:05:52Z slot=3 role=C id=1 uid=5044187858B16B0C
+2026-12-20T22:06:01Z SP0856 pass [('A', 3072), ('B', 3072), ('C', 3072)]
+2026-12-20T22:06:02Z Start SP1018
+2026-12-20T22:06:02Z slot=1 role=A id=0 uid=5044187888936B1C
+2026-12-20T22:06:02Z slot=2 role=B id=2 uid=50447350C057631C
+2026-12-20T22:06:02Z slot=3 role=C id=1 uid=5044187858B16B0C
+2026-12-20T22:06:23Z SP1018 pass [('A', 576), ('B', 1200), ('C', 1152)]
+2026-12-20T22:06:23Z Start SP1029
+2026-12-20T22:06:23Z slot=1 role=A id=0 uid=5044187888936B1C
+2026-12-20T22:06:23Z slot=2 role=B id=2 uid=50447350C057631C
+2026-12-20T22:06:23Z slot=3 role=C id=1 uid=5044187858B16B0C
