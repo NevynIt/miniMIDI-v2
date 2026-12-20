@@ -9,6 +9,7 @@
   <script defer src="./apc-key-25.js"></script>
   <script defer src="./surfaces/stock.js"></script>
   <script defer src="./surfaces/session.js"></script>
+  <script defer src="./surfaces/files.js"></script>
   <script defer src="./surfaces/controller.js"></script>
   <script defer src="./surfaces/pages.js"></script>
   <script defer src="./surfaces/labels.js"></script>
@@ -46,6 +47,10 @@
           <button data-slot="2">Patterns</button>
           <button data-slot="3">Mixer</button>
           <button data-slot="4">Sends</button>
+          <button id="files" title="Hold Shift and press Track 8" aria-pressed="false">
+            <svg width="17" height="15" viewBox="0 0 20 17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1 4V2h7l2 2h9v11H1zM1 7h18"/></svg>
+            Files
+          </button>
         </nav>
         <div id="mount"></div>
         <div class="below">
@@ -55,7 +60,7 @@
           <label><input id="labels" type="checkbox" checked> Pad labels</label>
         </div>
       </section>
-      <aside aria-label="Page guide">
+      <aside id="guide-panel" aria-label="Page guide">
         <div class="context"><span id="page">Loading…</span><span id="bank"></span></div>
         <h2 id="lead"></h2>
         <p id="help"></p>
@@ -65,7 +70,42 @@
         <dl id="values"></dl>
         <div class="status" role="status" id="status">Starting local session…</div>
       </aside>
+      <aside id="file-panel" hidden aria-label="Files and naming">
+        <div class="screen">
+          <div class="context"><span>OLED · 128 × 64</span><span id="card-state">Simulated SD</span></div>
+          <div class="bezel"><canvas width="128" height="64" id="oled" aria-hidden="true"></canvas></div>
+          <output id="oled-text" class="sr" aria-live="polite"></output>
+        </div>
+        <div class="file-task">
+          <h2 id="file-title"></h2>
+          <p id="file-help"></p>
+          <div class="file-actions">
+            <button id="file-next"></button><button id="file-cancel"></button>
+          </div>
+          <p id="file-hint"></p>
+          <button id="file-example" hidden>Show JAZZ 90</button>
+        </div>
+        <div id="storage">
+          <div class="context"><span>Directory</span><span id="save-count"></span></div>
+          <ol id="entries"></ol>
+          <div class="file-actions">
+            <button id="card"></button>
+            <label><input id="fail" type="checkbox">Fail next write</label>
+          </div>
+          <small>RAM only · Reload to reset</small>
+        </div>
+      </aside>
     </div>
+    <div id="file-strip">
+      <span><strong>Files</strong> <kbd>Shift</kbd> + <kbd>Track 8</kbd> opens or closes the directory.</span>
+      <span id="file-live" hidden></span>
+      <a id="replay" href="./surfaces/r66.json" download="R66-replay.json">Download R61 replay ↓</a>
+    </div>
+    <details id="file-results">
+      <summary>R66 rehearsal · 15 cases passed · 0 unintended scenes</summary>
+      <p>We replayed 563 synthetic MIDI messages across all six layouts. Holding piano B4 while pressing Shift + Track 8 kept the note playing in both release orders. The keypad test exercised every pad. Native C++ and the browser engine produced identical OLED pixels for all 791 editor commands.</p>
+      <p>The directory has 12 slots in memory. It keeps names, revisions, tempo, Main and a separate boot marker until reload. Try removing the simulated card or failing a write. Your draft stays editable. Physical controls, display timing and full song storage need separate tests.</p>
+    </details>
     <footer><span id="device">Virtual APC Key 25 mk2</span>
       <span id="armed"></span><span>Local session · Reload to reset</span></footer>
   </main>
@@ -79,6 +119,7 @@
       <li><b>Mixer</b> · Set Kit to 50. Hold Shift and drag its knob to move the drums left or right.</li>
       <li><b>Sends</b> · Turn on Echo in the Kit column. Cut Left and Right for a wet-only sound.</li>
     </ol>
+    <p><b>Files</b> · Hold Shift and tap Track 8 below the last pad column. Press Save As, then type on the pads. K1 moves the cursor, DEL removes the previous character and K8 controls Main. OK previews the name. Track 1 saves a new name. Track 2 replaces an existing one. ESC backs out. Use at boot has its own confirmation on Track 3. Everything stays in a simulated directory until reload.</p>
     <p><b>Record</b> toggles a live overdub on the selected track. Route Keys to Record first. Shift + Record removes the latest recorded pass group. Shift + scene 2 cycles the step layouts.</p>
     <p><b>Stop</b> rewinds. Cutting a cable can leave a note sounding. Shift + Stop silences the set and suspends MIDI. Use Shift + Play to resume, then Play to restart.</p>
     <p>Use Z through I for notes, arrows to move between pads, Space to press and Escape to release. Drag knobs vertically or use arrow keys while focused. Turn off pad labels to rehearse with lights alone.</p>

@@ -154,3 +154,6 @@ dialog form { margin: 20px 0 0; }
 }
 
 .surface-link { color: #006253; font-weight: 600; font-size: 14px; text-underline-offset: .2em; white-space: nowrap; }
+.files-link { color: #fff; background: #006253; font-size: 14px; font-weight: 650; border-radius: 6px; padding: 8px 12px; text-decoration: none; white-space: nowrap; }
+.files-link:hover { background: #003e33 }
+@media (max-width: 860px) { header { flex-wrap: wrap } }

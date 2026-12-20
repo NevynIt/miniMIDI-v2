@@ -2,6 +2,7 @@
 
 EMXX ?= /opt/emsdk/upstream/emscripten/em++
 SESSION = surfaces/session.cpp
+FILES = r66/sim.cpp r66/files.hpp r66/oled.hpp
 SCORING = $(addprefix ../sequencer/src/,editor.cpp player.cpp transport.cpp record.cpp)
 STOCK = ../patchbay/src/engine.cpp ../patchbay/src/studio.cpp $(SCORING)
 INCLUDE = ../patchbay/include ../patchbay/studio ../sequencer/include ../sequencer/pico \
@@ -21,10 +22,10 @@ standalone:
 check: standalone
 	node tests/browser.cjs
 
-$(ENGINE): $(SESSION) $(STOCK) $(HEADERS) build/sine.inc
-	$(EMXX) $(FLAGS) $(SESSION) $(STOCK) --no-entry -sMODULARIZE=1 -sEXPORT_NAME=createSurfaceEngine \
+$(ENGINE): $(SESSION) $(FILES) $(STOCK) $(HEADERS) build/sine.inc
+	$(EMXX) $(FLAGS) $(SESSION) r66/sim.cpp $(STOCK) --no-entry -sMODULARIZE=1 -sEXPORT_NAME=createSurfaceEngine \
 		-sSINGLE_FILE=1 -sFILESYSTEM=0 -sENVIRONMENT=web,node -sSTACK_SIZE=524288 \
-		-sEXPORTED_RUNTIME_METHODS=UTF8ToString,HEAP32,HEAPF32 -o $@
+		-sEXPORTED_RUNTIME_METHODS=UTF8ToString,HEAP32,HEAPF32,HEAPU8 -o $@
 
 build/sine.inc: ../dsp-vm/tools/table.py
 	mkdir -p build
@@ -57,4 +58,24 @@ check-traces: $(ENGINE)
 	node hardware/walk.cjs --clear
 	python3 hardware/check.py
 
-check-all: check check-surfaces check-traces
+check-all: check check-surfaces check-traces check-files
+
+.PHONY: check-files files-arm
+ARM_CXX ?= arm-none-eabi-g++
+FILES_FLAGS = -std=c++17 -Wall -Wextra -Werror
+build/r66/native: r66/native.cpp $(FILES)
+	mkdir -p build/r66
+	$(CXX) $(FILES_FLAGS) -O1 -g -fsanitize=address,undefined -no-pie $< -o $@
+
+build/r66/%.o: $(FILES)
+	mkdir -p build/r66
+	$(ARM_CXX) $(FILES_FLAGS) -Os -mcpu=$* -mthumb -fno-exceptions -fno-rtti \
+		-fno-threadsafe-statics -c $< -o $@
+
+files-arm: build/r66/cortex-m0plus.o build/r66/cortex-m33.o
+	arm-none-eabi-size $^
+
+check-files: surfaces build/r66/native
+	node r66/test.cjs
+	node r66/replay.cjs
+	node r66/browser.cjs

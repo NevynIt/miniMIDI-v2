@@ -6,6 +6,8 @@ This is Jill's direct follow-up to R09, owned by `labs/apc-emulator` on the bran
 
 ## Try it
 
+From any page hold **Shift** and tap **Track 8** for [Files and the R66 naming rehearsal](../r66/README.md). K1 moves the cursor, K8 stays on Main and the piano stays live. The second packed entry point, `build/APC-Files.html`, starts with Save As open.
+
 In the Labs checkout run these commands from `labs/apc-emulator/`.
 
 ```sh

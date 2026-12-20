@@ -10,6 +10,11 @@
     link.textContent = "Try surfaces";
     link.className = "surface-link";
     $("#help").before(link);
+    const files = document.createElement("a");
+    files.href = "./surfaces.html#files";
+    files.textContent = "Files & naming";
+    files.className = "files-link";
+    link.before(files);
   }
 
   function keyboard(active) {

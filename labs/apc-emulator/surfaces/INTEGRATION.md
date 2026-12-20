@@ -28,6 +28,12 @@ function detach() {
 - `select(i)` switches slots. `select(i,true)` cycles a factory list just like Shift + scene. `replace(i,factory)` installs a new page in place. `transport(op)` uses the selected track. `view()` exposes the last drawing. Optional `change(view)` receives updates. [labels.js](../web/surfaces/labels.js) is a presentation layer specific to R09's open shadow tree.
 - The controller pairs press and release despite page changes. A held key continues sounding until released. A captured step-entry key stays out of the musical path, including its release. A half-completed step tap is discarded on a page switch. A page may retain local choices while inactive. Replacing it creates a fresh instance.
 
+## Optional Files overlay
+
+The [R66 workbench](../r66/README.md) loads [files.js](../web/surfaces/files.js) before creating the session. Passing `files: session.files` to `ApcSurface.create` enables Shift + Track 8 ahead of page dispatch. Hosts without that adapter retain the five slots and their existing bindings. `toggleFiles()` returns to the same layout. The selected music page keeps its local state.
+
+Use `release()` on lost input, before synthesizing releases. `release(false)` cancels pending gestures but retains the directory while focus moves to an adjacent UI control. For a cancelled pointer, call `cancelPad(note)` before forwarding the resulting note-off. The browser demo also handles Tab leaving a held confirmation inside the shadow root. See [the replay](../web/surfaces/r66.json) for the packet and LED contract.
+
 ## Write a page
 
 A factory returns a title and a drawing function. Pads are in reading order. Cells can omit controls. A press can return a release callback that receives a cancellation flag. The following page turns the top-left pad into a tempo control.

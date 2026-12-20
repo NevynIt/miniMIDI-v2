@@ -133,14 +133,32 @@ async function offline(browser) {
     access.inputs.get("KEY").emit(144,72,100);
   });
   assert.match(await text("#page"),/STEPS/i);
+  // Drop the fake keyboard while the panel still holds a confirmation.
+  await page.evaluate(() => {
+    const panel = access.inputs.get("PANEL");
+    const tap = n => { panel.emit(144,n,127); panel.emit(128,n,0); };
+    access.inputs.get("KEY").emit(144,71,100);
+    panel.emit(144,98,127);
+    tap(71);
+    panel.emit(128,98,0);
+    tap(32);
+    tap(28);
+    tap(7);
+    panel.emit(144,64,127);
+  });
+  assert.match(await text("#oled-text"), /SAVE NEW/);
   await page.evaluate(() => {
     access.inputs.get("KEY").state = "disconnected";
     access.dispatchEvent(new Event("statechange"));
+    access.inputs.get("PANEL").emit(128,64,0);
     access.inputs.get("PANEL").emit(144,85,127);
   });
   assert.match(await text("#device"),/Port lost/);
   assert.match(await text("#page"),/STEPS/i);
   assert(!await device.evaluate(d => d.inert));
+  await page.click("#files");
+  assert.match(await text("#save-count"), /^0 SAVED/i);
+  assert.match(await text("#oled-text"), /NIGHT 8/);
   eq(errors, []);
   eq(remote, []);
   await page.close();
