@@ -1,0 +1,127 @@
+{
+  "revision": "afterimage-1",
+  "hz": 48000,
+  "ticksPerQuarter": 2880000,
+  "quartersPerBar": 4,
+  "startFrame": 96000,
+  "startTick": 11520000,
+  "lengthFrames": 883200,
+  "bars": 8,
+  "barFrames": [
+    0,
+    96000,
+    192000,
+    307200,
+    422400,
+    537600,
+    652800,
+    768000,
+    883200
+  ],
+  "sources": [
+    "Glasshouse",
+    "P-85",
+    "APC",
+    "Web"
+  ],
+  "bindings": [
+    "glasshouse-1",
+    "sweep-1"
+  ],
+  "installed": {
+    "instrument1": {
+      "10": "Felt",
+      "11": "Glass"
+    },
+    "effect1": {
+      "20": "Room",
+      "21": "Echo"
+    }
+  },
+  "fixed": [
+    "track 0 → slot 1 → fx 1",
+    "track 2 → bass",
+    "track 5 → bell"
+  ],
+  "group1": {
+    "0": [
+      "track 0 → guest A",
+      "fx 1 → bus A"
+    ],
+    "1": [
+      "track 0 → guest B",
+      "fx 1 → bus B"
+    ]
+  },
+  "parameters": {
+    "1": "Sweep",
+    "2": "Colour"
+  },
+  "signedScale": 10000,
+  "delivery": "Literal. The gate ends and echoes are already in the take.",
+  "controls": {
+    "milliBpm": 120000,
+    "instrument1": 10,
+    "effect1": 20,
+    "group1": 0,
+    "pcA": 7,
+    "pcB": -1,
+    "cc74A": 28,
+    "cc74B": -1,
+    "pan": 0,
+    "colour": 1058,
+    "feedback": 4200,
+    "cc1": -1,
+    "cc64": 0
+  },
+  "held": [
+    {
+      "onFrame": 0,
+      "status": 144,
+      "key": 50,
+      "velocity": 84,
+      "source": 0,
+      "track": 0,
+      "port": 0
+    },
+    {
+      "onFrame": 84000,
+      "status": 149,
+      "key": 76,
+      "velocity": 80,
+      "source": 0,
+      "track": 5,
+      "port": 0
+    },
+    {
+      "onFrame": 91967,
+      "status": 144,
+      "key": 50,
+      "velocity": 73,
+      "source": 1,
+      "track": 0,
+      "port": 4
+    }
+  ],
+  "guestA": [
+    {
+      "onFrame": 0,
+      "status": 144,
+      "key": 50,
+      "velocity": 84,
+      "source": 0,
+      "track": 0,
+      "port": 0
+    },
+    {
+      "onFrame": 91967,
+      "status": 144,
+      "key": 50,
+      "velocity": 73,
+      "source": 1,
+      "track": 0,
+      "port": 4
+    }
+  ],
+  "guestB": []
+}

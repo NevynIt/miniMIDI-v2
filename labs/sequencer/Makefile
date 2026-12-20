@@ -114,3 +114,29 @@ r04: r04-trace
 	$(PY_BROWSER) r04/page.py
 r04-arm:
 	bash r04/arm.sh
+
+# R24 · retrospective capture. Memory destinations only.
+.PHONY: r24 r24-trace r24-sanitize r24-arm
+build/r24:
+	mkdir -p $@
+build/r24/inputs.hpp: r24/prepare.py r04/fixtures/switch.sqc r24/fixtures/sweep.csv | build/r24
+	python3 r24/prepare.py
+R24_CORE := $(CORE) r24/engine.cpp r24/rack.hpp $(HEADERS) $(PROJECT) build/r24/inputs.hpp
+build/r24/run: $(R24_CORE)
+	$(CXX) $(CXXFLAGS) -Ibuild/r24 $(filter %.cpp,$^) -o $@
+build/r24/player.js: $(R24_CORE)
+	em++ $(CXXFLAGS) -Ibuild/r24 $(filter %.cpp,$^) -O3 --no-entry -sMODULARIZE=1 -sEXPORT_NAME=createHistory -sFILESYSTEM=0 -sSINGLE_FILE=1 -sENVIRONMENT=web,node -sEXPORTED_RUNTIME_METHODS=ccall -sSTACK_SIZE=524288 -sALLOW_MEMORY_GROWTH=1 -o $@
+build/r24/check: $(CORE) r24/check.cpp $(HEADERS) | build/r24
+	$(CXX) $(CXXFLAGS) $(filter %.cpp,$^) -o $@
+r24-trace: build/r24/run build/r24/player.js build/r24/check build/replay build/engine.js
+	./build/r24/check
+	node r24/check.cjs
+r24: r24-trace
+	$(PY_BROWSER) r24/page.py
+r24-sanitize: build/r24/inputs.hpp
+	$(CXX) $(CXXFLAGS) -O1 -g -no-pie -fsanitize=address,undefined -fno-omit-frame-pointer $(CORE) r24/check.cpp -o build/r24/sanitize
+	./build/r24/sanitize
+	$(CXX) $(CXXFLAGS) -Ibuild/r24 -O1 -g -no-pie -fsanitize=address,undefined -fno-omit-frame-pointer $(CORE) r24/engine.cpp -o build/r24/sanitize-run
+	R24_RUN=build/r24/sanitize-run node r24/check.cjs
+r24-arm:
+	bash r24/arm.sh
