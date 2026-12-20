@@ -32,6 +32,8 @@ cp labs/apc-emulator/GRIDPICO-LICENSE "$out/apc-emulator/GRIDPICO-LICENSE.txt"
 cp labs/virtual-rig/docs/GRIDPICO-LICENSE "$out/virtual-rig/GRIDPICO-LICENSE.txt"
 (cd labs/sequencer && /opt/browser-venv/bin/python tests/jump.py)
 cp labs/sequencer/build/r03/jump.html "$out/sequencer/"
+(cd labs/sequencer && /opt/browser-venv/bin/python r04/page.py)
+cp labs/sequencer/build/r04/Glasshouse.html "$out/sequencer/"
 
 # Use the reviewed Vite build in the network-free gallery container. Keep the
 # cover sheets and credits in one place. Never publish a user's library.
