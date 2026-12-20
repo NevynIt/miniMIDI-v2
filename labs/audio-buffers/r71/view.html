@@ -1,0 +1,39 @@
+<section id="r71" aria-labelledby="scope-title">
+  <div class="r37-row"><strong class="mono">R71 &nbsp; / &nbsp; OFFLINE PREPARATION</strong><a href="#r67">R67 handover ↓</a></div>
+  <h2 id="scope-title">A third board watches</h2>
+  <p>Rotate the observer to read two data pins and both clocks in a single sample. A always supplies the clocks. The traces below are synthetic. Physical rotation is reserved for R72.</p>
+  <div class="r37-panel">
+    <div class="r37-row">
+      <div class="r37-marks" id="scope-roles" role="group" aria-label="Observer">
+        <button data-observer="C">C watches</button>
+        <button data-observer="B">B watches</button>
+        <button data-observer="A">A watches</button>
+      </div>
+      <span class="mono">SYNTHETIC · 8.33 ns per sample</span>
+    </div>
+    <div class="scope-layout">
+      <div id="scope-pins" class="mono"></div>
+      <svg viewBox="0 0 500 164" preserveAspectRatio="none" role="img" aria-label="Simulated data, bit clock and frame sync together" id="scope-lines"></svg>
+    </div>
+    <div class="r37-marks" id="scope-modes" role="group" aria-label="Test signal">
+      <button data-ticks="4">Gap</button><button data-ticks="-6">Overlap</button>
+      <button data-ticks="1">One tick</button><button data-ticks="0">Coincident</button>
+    </div>
+    <output id="scope-label" aria-live="polite"></output>
+    <p id="scope-text"></p>
+  </div>
+  <div class="gate-cost">
+    <div><h3>Separate clocks · archived hardware</h3>
+      <p id="scope-archive"></p>
+    </div>
+    <div><h3>When to discard a capture</h3>
+      <p id="scope-invalid"></p>
+    </div>
+  </div>
+  <details>
+    <summary>What the observer can establish</summary>
+    <p>The shaded interval runs between the old level falling and the new one rising, around bit 128. FS stays low in this window. A retained level can look like continued drive. Even a clean voltage gap cannot certify driver release.</p>
+    <p>The firmware requests five samples per 32-bit DMA word at one sample per 120 MHz system tick. The observed rate, analog switching time and loading remain open. R72 will need both the observer record and each sender’s own enable trace. Keep GP4, GP5 and GP6 separate.</p>
+  </details>
+  <div class="r37-files"><button id="scope-save">Download offline checks</button></div>
+</section>

@@ -2,6 +2,8 @@
 
 [Listen in Labs](https://ai.dweomyr.it/minimidi/audio-buffers/) · [Pico • RP2040 UF2](artifacts/switchback-pico.uf2) · [Pico 2 • RP2350 Arm UF2](artifacts/switchback-pico2.uf2) · [Measurements and traces](docs/results/README.md)
 
+**R71** · [Rotate a synthetic logic analyser](https://ai.dweomyr.it/minimidi/audio-buffers/#r71) · [Offline tests and R72 handoff](r71/README.md)
+
 **R67** · [Inspect frame 32768 on the live bench replay](https://ai.dweomyr.it/minimidi/audio-buffers/#r67) · [Ownership changes, sync and automatic release](r67/README.md)
 
 **R37** · [Explore the three-wire rehearsal in Labs](https://ai.dweomyr.it/minimidi/audio-buffers/#r37) · [Measurements and replay](r37/README.md) · [Channel assignments](r37/results/maps.csv)
