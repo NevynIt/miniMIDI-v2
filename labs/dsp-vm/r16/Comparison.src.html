@@ -57,7 +57,7 @@ figure{margin-top:var(--s-4)}
 </head>
 <body><main>
 <header>
-<div class="brand"><a href="/minimidi" aria-label="miniMIDI Labs index"><svg width="35" height="24" viewBox="0 0 35 24" aria-hidden="true"><path d="M2 10v4M8 5v14M14 2v20M20 9v6M26 4v16M32 9v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>miniMIDI</a><span>R16 · DSP-VM · 150 MHz</span></div>
+<div class="brand"><a href="/minimidi" aria-label="miniMIDI Labs index"><svg width="35" height="24" viewBox="0 0 35 24" aria-hidden="true"><path d="M2 10v4M8 5v14M14 2v20M20 9v6M26 4v16M32 9v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>miniMIDI</a><a href="demos.html" class="all-demos">All demos</a><span>R16 · DSP-VM · 150 MHz</span></div>
 <h1>One FM sound, five ways to play it</h1>
 <p class="lead">One RP2350 core kept <b>30 voices</b> on time with a prelinked chain. Compiling the whole voice raised that to <b>39</b>.</p>
 </header>
@@ -89,6 +89,7 @@ figure{margin-top:var(--s-4)}
 <section class="sources" aria-label="Sources"><p class="ve-label caps">Evidence</p><p>124 digital takes on the isolated RP2350 · Fixed16 · two FM operators · 20 December 2026 UTC. Timing uses a real M33 and a simulated transport clock. External PSRAM remains a model.</p><p><code>r16/results/limits.csv</code> · <code>matrix.csv</code> · <code>psram.csv</code></p></section>
 </main>
 <script>
+if (location.protocol === "file:") document.querySelector(".all-demos").remove();
 const data=R16_DATA;
 const el=id=>document.getElementById(id);
 const labels={script:"Assembly",pair:"VM calls fm2",chain:"Prelinked chain",direct:"Direct native",fused:"Fused C++"};

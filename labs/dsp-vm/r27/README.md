@@ -12,6 +12,12 @@ Drum bell ───→ 1 kHz wave ──→ amplitude of Glass
 R05 Sweep ──────────────────→ FM colour · echo feedback · pan
 ```
 
+## Try it on the web
+
+[Open Undertow](https://ai.dweomyr.it/minimidi/dsp-vm/undertow.html) and press **Listen** to hear the current render. **Show five edits** loads an alternate performance. Play it again or drag the cursor to a specific hit. Starting a new take or changing a mapping stops playback. **Run silently** lets you change cables as the take progresses. Choose **Finish** to hear the result with **Listen**.
+
+The web build adds [a playback control](listen.js) to the same instrument. It plays the stereo WAV straight from browser memory. The standalone experiment below stays silent.
+
 ## Try the local instrument
 
 Open `build-r27/Undertow.html` from the DSP lab after building, or use the standalone file in the evidence package. It runs the C++ instrument and DSP interpreter locally in WASM. The visual transport stays silent. There are no audio devices, live inputs, external dependencies or servers.

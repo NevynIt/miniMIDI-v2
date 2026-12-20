@@ -1,9 +1,30 @@
 """Publish HTML only after its complete, versioned set of browser assets exists."""
 
+import csv
+import json
 from base64 import b64encode
 from hashlib import sha256
 from pathlib import Path
 from shutil import copyfile
+
+
+def streaming_takes():
+    # Only numbers for the final 17-page trials. No media or library index.
+    fields = ("blocks", "first", "max", "gaps", "at", "layers", "steals")
+    takes = {}
+    with Path("sampler/r14/results/rp2040.csv").open() as f:
+        for row in csv.DictReader(f):
+            if (
+                row["session"] == "aligned"
+                and row["rolling"] == "17"
+                and row["split"] == "1"
+            ):
+                key = row["piece"] + row["keys"]
+                take = {k: int(row[k]) for k in fields}
+                if takes.setdefault(key, take) != take:
+                    raise ValueError(f"Inconsistent measurements for {key}")
+    return json.dumps(takes)
+
 
 dist = Path("dist")
 web = Path("web")
@@ -40,23 +61,43 @@ for source in Path("artifacts").glob("dsp-vm-*.uf2"):
     copyfile(source, temp)
     temp.replace(target)
 
-for page in web.glob("*.html"):
-    html = page.read_text()
-    if page.name == "tide.html":
+# These pages are built from the committed evidence, even in a clean checkout.
+# The offline figures normally use a desktop rendering kit. Serve local CSS here.
+pages = {
+    "sweep.html": Path("build-r05/Sweep.src.html"),
+    "comparison.html": Path("build-r16/Comparison.src.html"),
+    "voices.html": Path("build-r33/Voices.src.html"),
+    "spread.html": Path("build-spread/Spread.html"),
+    "undertow.html": Path("build-r27/undertow.web.html"),
+}
+pages.update({p.name: p for p in web.glob("*.html")})
+for filename, page in pages.items():
+    html = page.read_text().replace(
+        '<link rel="stylesheet" href="kit.css" data-ve-kit>',
+        '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<link rel="stylesheet" href="plots.css">',
+    )
+    if filename == "streaming.html":
+        html = html.replace("R14_TAKES", streaming_takes())
+    if filename == "tide.html":
         # The hosted page doubles as a self-contained offline instrument.
         # The USB drive uses the same HTML without the embedded browser engine.
         wasm = Path("build-tide-web/tide.wasm")
         if not wasm.is_file():
             raise SystemExit("Build the browser instrument first with tools/tide.sh")
-        html = html.replace('id="engine"></script>', 'id="engine">' +
-                            b64encode(wasm.read_bytes()).decode() + '</script>')
+        html = html.replace(
+            'id="engine"></script>',
+            'id="engine">' + b64encode(wasm.read_bytes()).decode() + "</script>",
+        )
         rack = (wasm.parent / "demo/TIDE.TXT").read_bytes()
-        html = html.replace('href="TIDE.TXT"', 'href="data:text/plain;base64,' +
-                            b64encode(rack).decode() + '"')
+        html = html.replace(
+            'href="TIDE.TXT"',
+            'href="data:text/plain;base64,' + b64encode(rack).decode() + '"',
+        )
     for name in files:
         if name.endswith((".js", ".css")):
             html = html.replace(f'"{name}"', f'"{version}/{name}"')
-    temp = dist / (page.name + ".tmp")
+    temp = dist / (filename + ".tmp")
     temp.write_text(html)
-    temp.replace(dist / page.name)
+    temp.replace(dist / filename)
 print("Published", version)

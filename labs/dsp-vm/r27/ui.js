@@ -16,7 +16,7 @@ const wavePeak=new Int16Array(Math.ceil(total/96));
 const at=(n,field)=>data[rowSize*n+col[field]];
 const initial=demonstration[0].slice(1);
 let settings=initial.slice(), historyRows=[], attacks=[], end=0, head=288124, state="loading", vm;
-let started=0, startFrame=0, handle=0;
+let started=0, startFrame=0, handle=0, player;
 function select(values,label){
   return '<select aria-label="'+label+'">'+values.map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join("")+'</select>';
 }
@@ -75,6 +75,7 @@ function log(){
   });
 }
 function begin(){
+  player?.clear();
   cancelAnimationFrame(handle);
   if(vm._reset_take(0,1)!==rowSize) throw Error("Incompatible trace");
   end=0; attacks=[]; historyRows=[]; wavePeak.fill(0);
@@ -98,13 +99,15 @@ function advance(until){
 function controls(){
   const moving=state==="running"||state==="paused";
   $("state").textContent=({preview:"Preview",running:"Running · silent",paused:"Paused",complete:"Take complete"})[state];
-  $("run").textContent=state==="running"?"Ⅱ Pause":state==="paused"?"▶ Resume":"▶ Run take";
+  $("run").textContent=state==="running"?"Ⅱ Pause":state==="paused"?"▶ Resume":player?"Run silently":"▶ Run take";
   $("run").disabled=false;
   $("finish").disabled=!moving;
   $("demo").disabled=moving;
   $("wav").disabled=end!==total;
+  player?.enable(end===total);
   $("trace").disabled=!end;
   $("info").textContent=moving?"Edit a cable now. Each change starts at the next unrendered frame.":
+    player?"Listen to this take or run silently to edit the cables. Save a WAV before making new edits.":
     state==="preview"?"Run silently and adjust any cable. Save a stereo WAV to keep the take.":
     "Save your WAV before editing again. Any change starts a fresh preview.";
 }
@@ -167,6 +170,7 @@ function inspect(n){
   if(!end) return;
   if(state==="running") pause();
   head=Math.max(0,Math.min(end-1,Math.floor(n)));
+  player?.seek(head);
   paint();
 }
 $("position").oninput=e=>inspect(+e.target.value);
@@ -266,8 +270,7 @@ function download(name,mime,contents){
   a.href=URL.createObjectURL(new Blob([contents],{type:mime}));
   a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
-$("wav").onclick=()=>{
-  if(end!==total) return;
+function waveBytes(){
   const bytes=new ArrayBuffer(44+4*total), view=new DataView(bytes);
   const u32=(i,v)=>view.setUint32(i,v,true),u16=(i,v)=>view.setUint16(i,v,true);
   function tag(i,s){for(const ch of s) view.setUint8(i++,ch.charCodeAt(0))}
@@ -277,7 +280,10 @@ $("wav").onclick=()=>{
   for(let i=0;i<total;++i){
     u16(44+4*i,at(i,"left"));u16(46+4*i,at(i,"right"));
   }
-  download("Undertow.wav","audio/wav",bytes);
+  return bytes;
+}
+$("wav").onclick=()=>{
+  if(end===total) download("Undertow.wav","audio/wav",waveBytes());
 };
 $("trace").onclick=()=>{
   const [start,limit]=range();

@@ -57,7 +57,7 @@ figure{margin-top:var(--s-4)}
 </head>
 <body><main>
 <header>
-<div class="brand"><a href="/minimidi" aria-label="miniMIDI Labs index"><svg width="35" height="24" viewBox="0 0 35 24" aria-hidden="true"><path d="M2 10v4M8 5v14M14 2v20M20 9v6M26 4v16M32 9v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>miniMIDI</a><span>R33 · DSP-VM · 48 kHz</span></div>
+<div class="brand"><a href="/minimidi" aria-label="miniMIDI Labs index"><svg width="35" height="24" viewBox="0 0 35 24" aria-hidden="true"><path d="M2 10v4M8 5v14M14 2v20M20 9v6M26 4v16M32 9v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>miniMIDI</a><a href="demos.html" class="all-demos">All demos</a><span>R33 · DSP-VM · 48 kHz</span></div>
 <h1>36 FM voices on one RP2350</h1>
 <p class="lead">At 150 MHz, the chord fits with 5 µs to spare. Start with <b>30 voices</b> to leave 116 µs for other work.</p>
 </header>
@@ -97,6 +97,7 @@ figure{margin-top:var(--s-4)}
 <p><code>r33/results/bench.csv</code> · <code>r33/results/timing.bin.gz</code> · <code>spread/results/bench.csv</code></p></section>
 </main>
 <script>
+if (location.protocol === "file:") document.querySelector(".all-demos").remove();
 const data=R33_DATA;
 const el=id=>document.getElementById(id);
 const state={mhz:150,count:36,slot:1547};

@@ -1,5 +1,9 @@
 # miniMIDI DSP-VM Lab
 
+**[Open the DSP demos](https://ai.dweomyr.it/minimidi/dsp-vm/demos.html)** · [Listen to Undertow](https://ai.dweomyr.it/minimidi/dsp-vm/undertow.html) · [See the SD streaming limit](https://ai.dweomyr.it/minimidi/dsp-vm/streaming.html)
+
+In Undertow, press **Listen**, then **Show five edits** and **Listen** again. The cursor follows the same samples you can save as WAV.
+
 **[Play the sampler](https://ai.dweomyr.it/minimidi/dsp-vm/sampler.html)** · [SoundFont and Decent Sampler](sampler/README.md) · [SD and USB measurements](sampler/RESULTS.md)
 
 Try **Glass Bells** at velocity **79**, then **80**. Play the same key with **A** or tap **Play a phrase**. The C++ instrument selects a different WAV for the second strike.
@@ -64,12 +68,16 @@ Rebuild both images from this directory with `tools/boards.sh`. It uses CMake, N
 
 ## Run
 
+The web build generates the [demo gallery](http://localhost:8101/demos.html), instruments and interactive measurements together. It uses the checked-in traces for R05, R14, R16, R22 and R33. Undertow runs the R27 engine in WebAssembly. Rebuilding needs neither hardware nor sample libraries.
+
 From `labs/dsp-vm` with CMake, Ninja, Python 3, a C++20 compiler and Emscripten on PATH or in `/opt/emsdk`:
 
 ```sh
 tools/web.sh
 python3 -m http.server 8101 --bind 0.0.0.0 --directory dist
 ```
+
+Run `node tests/demos.cjs http://localhost:8101/` against that server. In the Labs container use the server's container IP when the proxy is bound there. For a local preview of the public gallery, use `node tests/demos.cjs http://localhost:8000/dsp-vm/ ../`. Playwright checks every gallery link, the timing controls, muted playback and the five-edit WAV at phone and desktop widths.
 
 Use `0.0.0.0` inside the Labs container and `127.0.0.1` for local development outside Docker. If the [host proxy](../environment/README.md#workbench-access) already serves `dist/`, run only `tools/web.sh` and check the updated page.
 

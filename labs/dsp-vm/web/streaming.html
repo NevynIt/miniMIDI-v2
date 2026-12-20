@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Beyond RAM · miniMIDI</title>
+  <link rel="stylesheet" href="plots.css">
+  <style>
+    main { max-width: 930px }
+    nav, .keys, .line, .home { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem }
+    nav { padding: 1.5rem 0; gap: 1.2rem }
+    nav a { text-decoration: none }
+    .home { font-weight: 720; font-size: 1.2rem; color: var(--text) }
+    svg { color: var(--accent) }
+    small { color: var(--text-dim); font: 14px ui-monospace, monospace; margin-left: auto }
+    h1 { font-size: clamp(2.4rem, 6vw, 4rem); line-height: 1; letter-spacing: -.05em; margin: .4em 0 }
+    .keys { margin-bottom: 1.5rem }
+    button { font: inherit; font-size: .92rem; color: var(--text); background: var(--bg); padding: .6em .8em; border: 1px solid var(--border-bright); border-radius: .5em; cursor: pointer }
+    button[aria-pressed=true] { color: var(--bg); background: var(--accent); border-color: var(--accent) }
+    button:hover { border-color: var(--accent) }
+    .line { justify-content: space-between; font-variant-numeric: tabular-nums }
+    .meter { background: var(--border); height: 1rem; border-radius: 4px; margin: .5rem 0 1.3rem; overflow: hidden }
+    .meter i { height: 100%; background: var(--accent); display: block }
+    #lost { background: var(--hot) }
+    output { display: block; min-height: 3em; font-weight: 650 }
+    #numbers { color: var(--text-dim); margin: .6em 0 }
+    @media(max-width: 560px){small { margin-left: 0 } button { font-size: .84rem }}
+  </style>
+</head>
+<body>
+  <main>
+    <nav>
+      <a href="/minimidi" class="home" aria-label="miniMIDI Labs">
+        <svg width="35" height="24" viewBox="0 0 35 24" aria-hidden="true"><path d="M2 10v4M8 5v14M14 2v20M20 9v6M26 4v16M32 9v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>miniMIDI
+      </a>
+      <a href="demos.html">All demos</a>
+      <small>R14 · RP2040 · 125 MHz</small>
+    </nav>
+    <h1>Beyond RAM</h1>
+    <p class="lead">A <b>278 MB</b> palette on SD. Just <b>112 KiB</b> for samples. Try going from three keys to four.</p>
+    <figure>
+      <div class="keys" role="group" aria-label="Recorded test">
+        <button value="stereo3">Piano × 3</button><button value="stereo4">Piano × 4</button>
+        <button value="loose3">WAV × 3</button><button value="loose4">WAV × 4</button>
+        <button value="layers4">Four loops</button><button value="octave1">Octave up</button>
+        <button value="capped1">Drum hits</button><button value="change1">Switch sounds</button><button value="organ1">Organ</button>
+      </div>
+      <div class="line">Slowest render<b id="time"></b></div>
+      <div class="meter"><i id="cpu"></i></div>
+      <div class="line">Blocks missing samples<b id="count"></b></div>
+      <div class="meter"><i id="lost"></i></div>
+      <output id="result"></output>
+      <p id="numbers"></p>
+      <figcaption>Recorded runs through the Ember effect, with 64 frames per block at 48 kHz. The Pico kept the attacks and a short loop in RAM, leaving 17 pages for streaming. A render can finish on time even when the SD card falls behind.</figcaption>
+    </figure>
+    <p>Want to play? <a href="sampler.html">Open the sampler</a> with two original demo instruments.</p>
+  </main>
+  <script>
+    const takes = R14_TAKES
+    const buttons = document.querySelectorAll('.keys button')
+    const get = id => document.getElementById(id)
+    function show(key) {
+      const t = takes[key]
+      for (const button of buttons) button.setAttribute('aria-pressed', button.value === key)
+      get('time').textContent = t.max + ' / 1,333 µs'
+      get('cpu').style.width = 100 * t.max / (64000 / 48) + '%'
+      get('count').textContent = t.gaps + ' / ' + t.blocks
+      get('lost').style.width = 100 * t.gaps / t.blocks + '%'
+      get('result').textContent = t.gaps
+        ? 'The first gap was in block ' + t.at + ', starting ' + ((t.at - 1) * 64 / 48).toFixed(2) + ' ms into the take.'
+        : 'No samples missing.' + (t.steals ? ' The six-layer cap retired ' + t.steals + ' layers.' : '')
+      get('numbers').textContent = 'Peak layers ' + t.layers + '  ·  First nonzero samples ready ' + t.first + ' µs after note processing began.'
+    }
+    for (const button of buttons) button.onclick = () => show(button.value)
+    show('stereo3')
+  </script>
+</body>
+</html>

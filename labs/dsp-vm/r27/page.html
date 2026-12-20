@@ -61,6 +61,12 @@ summary{cursor:pointer;font-weight:650}
 #log button{text-align:left;font:12px var(--mono);min-height:32px}
 #sweep{line-height:1.75}#explain p{margin-top:7px}
 footer{padding:18px 2px;color:var(--dim);font-size:13px}
+.tags a.tiny{font:500 14px system-ui;color:var(--mint);letter-spacing:normal}
+#listen{background:var(--mint);border-color:transparent;color:var(--ground);min-width:94px}
+#listen:enabled:hover{background:#b4ffdb}
+main:has(#listen) #run{background:#222932;border:1px solid #3a454e;color:var(--ink)}
+main:has(#listen) #run:hover{border-color:var(--mint)}
+@media(max-width:365px){nav>.tiny{display:none}}
 @media(max-width:980px){.grid{gap:8px}article{padding:12px}.arp{grid-template-columns:auto 1fr;gap:12px}#arpStatus{grid-column:1/-1;max-width:none}article select{width:100%}article select:first-child{flex:auto}.header{margin:14px 0}}
 @media(max-width:740px){main{width:min(94%,560px)}.grid{grid-template-columns:1fr;gap:10px}article select{width:auto}article select:first-child{flex:1}.scope{height:75px}.arp{grid-template-columns:1fr}#notes{gap:4px}.section{gap:8px}.box{padding:12px}nav{height:52px;margin-bottom:14px}.tags{font-size:12px}.header p{font-size:13px}nav .tiny{font-size:11px}.actions{gap:6px}button{padding:7px 10px}#timeline{height:80px}}
 @media(max-width:420px){.lab{display:none}.header .actions{display:grid;grid-template-columns:1fr auto auto auto;width:100%}#run{min-width:90px}button{padding:7px 8px;font-size:13px}.tiny{font-size:11px}.legend{gap:10px}}

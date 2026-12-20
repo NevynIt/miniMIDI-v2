@@ -12,4 +12,10 @@ for mode in FLOAT32 FIXED16 FIXED32 FLOAT64; do
 done
 tools/tide.sh
 bash sampler/build.sh
+python3 r05/view.py --recorded
+python3 r16/view.py
+python3 r33/view.py
+python3 spread/view.py
+bash r27/build.sh --web
+python3 r27/page.py --web
 python3 tools/web_assets.py
