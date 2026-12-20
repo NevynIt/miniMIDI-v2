@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111417">
+  <title>MIDI room · Virtual Rig · miniMIDI</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="apc-key-25.js"></script>
+  <script type="module" src="surface.mjs"></script>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <a class="brand" href="/minimidi" aria-label="miniMIDI Labs">
+      <svg viewBox="0 0 42 32" width="36" height="32" fill="currentColor" aria-hidden="true">
+        <rect x="2" y="12" width="6" height="18" rx="3"/><rect x="12" y="3" width="6" height="21" rx="3"/><rect x="22" y="9" width="6" height="16" rx="3"/><rect x="32" y="2" width="6" height="16" rx="3"/>
+      </svg>miniMIDI
+    </a>
+    <span class="division">Virtual Rig</span>
+    <span class="safe">Local &nbsp; / &nbsp; Digital only</span>
+    <button id="panic" disabled>Panic</button>
+  </div></header>
+  <main class="wrap">
+    <div class="headline">
+      <div><h1>MIDI room</h1><p id="subtitle">Session · WebSocket</p></div>
+      <div class="actions">
+        <a id="open" class="button" target="_blank" rel="noopener" href="?surface">Open surface ↗</a>
+        <button id="copy">Copy surface link</button>
+      </div>
+    </div>
+    <div class="network">
+      <div id="status" role="status">Joining…</div>
+      <div class="members"><span id="surfaces">0 surfaces</span><span id="seq">Sequencer</span><span id="syn">Synth</span></div>
+      <button id="connection" disabled>Disconnect</button>
+    </div>
+    <p id="missing" hidden>Open a session to connect the sequencer and synth. Unsent notes will be skipped.</p>
+    <p id="notice" role="status" hidden></p>
+    <div class="desk">
+      <section class="device">
+        <div class="heading"><h2>APC Key 25</h2><span id="lights">0 lights</span><button id="plug">Unplug</button></div>
+        <apc-key-25 id="apc"></apc-key-25>
+        <div class="buttons">
+          <button id="phrase" class="main" disabled>R10 phrase</button>
+          <button id="studio" disabled>R19 score</button>
+          <button id="hold" aria-pressed="false" disabled>Hold chord</button>
+        </div>
+        <p>Click a key, or focus the APC and press Q for C4. The lower four pad rows play notes. The top row sets the level.</p>
+      </section>
+      <section class="volume">
+        <div class="heading"><h2>Master level</h2><span>Applied</span></div>
+        <div class="readout"><output id="level" for="slider">—</output><span>/ 100</span></div>
+        <div id="meter" role="group" aria-label="Master level presets"></div>
+        <div class="trim">
+          <button id="less" aria-label="Trim down one" disabled>−</button>
+          <input type="range" min="0" max="127" value="60" aria-label="Request master level" id="slider" disabled>
+          <button id="more" aria-label="Trim up one" disabled>+</button>
+        </div>
+        <div id="writer">Waiting for the synth</div>
+        <p>Drag CC7 or turn knob 1. The synth limits the level to 100 and returns its value to every connected surface.</p>
+        <label class="delay">Delay per hop<select id="delay" disabled><option value="0">Off</option><option value="12">12 ms</option><option value="35">35 ms</option><option value="80">80 ms</option></select></label>
+        <label class="check"><input type="checkbox" id="mirror">Reflect MIDI output <b id="blocked">0 blocked</b></label>
+      </section>
+    </div>
+    <div id="session" class="desk" hidden>
+      <section>
+        <div class="heading"><h2>Sequencer</h2><button id="loop" class="main" disabled>Run 8 s</button></div>
+        <svg id="roll" role="img" aria-label="Recorded note timing" viewBox="0 0 800 108" preserveAspectRatio="none"></svg>
+        <div class="caption"><span id="take"></span><span id="thru">Live through</span></div>
+        <div class="buttons"><button id="record" aria-pressed="false" disabled>Record</button><button id="replay" disabled>Replay</button><button id="restore">Reset phrase</button></div>
+      </section>
+      <section>
+        <div class="heading"><h2>Triangle synth</h2><span id="voices">0 held</span></div>
+        <canvas id="wave" width="512" height="122" aria-label="Digital sample trace"></canvas>
+        <div class="caption"><span>48 kHz</span><span id="peak">Peak 0</span></div>
+        <p>512 samples in this browser. Only MIDI and session state cross the socket.</p>
+      </section>
+    </div>
+    <div class="desk diagnostics">
+      <section>
+        <div class="heading"><h2>Delivery trace</h2><span id="summary"></span><button id="save">JSON ↓</button></div>
+        <div class="labels"><b>From</b><b>To</b><b>Bytes</b><b>Late · ms</b></div>
+        <div id="log" tabindex="0" aria-label="Recent MIDI deliveries"></div>
+      </section>
+      <section>
+        <div class="heading"><h2>MIDI cables</h2><span id="loops"></span></div>
+        <div id="cables"></div>
+        <p>Return loops stop on a second visit. Patching sends no notes. Use Panic to clear held keys.</p>
+      </section>
+    </div>
+    <footer><span>miniMIDI &nbsp;/&nbsp; R11</span><span>Web MIDI adapter · Simulated ports</span></footer>
+  </main>
+</body>
+</html>
