@@ -1,0 +1,51 @@
+"""Static, read-only workbench. Evaluate the pinned evidence once at startup."""
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from itertools import product
+import json
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from fit import Patch, assess, failures, jobs, storage, TAKES
+
+
+def models():
+    traces, base = jobs()
+    cases = {}
+    for long, fitted, speed, swap in product((0, 1), (0, 1), (10, 20, 40), (0, 1)):
+        patch = Patch(bool(long), bool(fitted), speed, swap=bool(swap))
+        case = cases[f"{long}-{fitted}-{speed}-{swap}"] = {}
+        for board, trace in traces.items():
+            limits, late = assess(board, trace, base, patch)
+            case[board] = dict(limits=limits, late=late, blocked=failures(limits))
+    return dict(cases=cases, storage=storage(), boards=TAKES)
+
+
+def serve():
+    root = Path(__file__).with_name("web")
+    assets = {"/" + name: (mime, (root / name).read_bytes()) for name, mime in
+              [("index.html", "text/html"), ("style.css", "text/css"), ("app.js", "text/javascript")]}
+    assets["/"] = assets["/index.html"]
+    assets["/models.json"] = ("application/json", json.dumps(models()).encode())
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_HEAD(self):
+            asset = assets.get(urlsplit(self.path).path)
+            if not asset:
+                self.send_error(404)
+                return
+            mime, data = asset
+            self.send_response(200)
+            self.send_header("Content-Type", mime + "; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            if self.command == "GET":
+                self.wfile.write(data)
+
+        do_GET = do_HEAD
+
+    ThreadingHTTPServer(("0.0.0.0", 8102), Handler).serve_forever()
+
+
+if __name__ == "__main__":
+    serve()

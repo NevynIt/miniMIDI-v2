@@ -40,3 +40,11 @@ python3 -B check.py | diff -u matrix.csv -
 * **Default fitted PSRAM budget is zero.** Long history needs 384 KiB external, leaving 7,808 KiB in the optional 8 MiB model. Missing memory rejects it without shortening the tail. For sensitivity the matrix still shows hypothetical copy time on rejected boards. With no overlap, 1,024 bytes at 20 MB/s adds 51.2 µs. C retains 8.47 µs, B exceeds budget once by 7.53 µs. At 10 MB/s none fit. At 40 MB/s B and C fit. Short mode stays internal even with external RAM available.
 
 These are offline commissioning proposals. No R28 hardware test, fitted-memory detection, combined physical bus verification, effect execution or acoustic evaluation took place.
+
+## Stack Boot web workbench
+
+Run `python3 -B serve.py` from this folder on the Labs host. Open [Stack Boot](https://ai.dweomyr.it/minimidi/stack-boot/) through Labs or use port 8102 locally. The read-only server builds 24 configurations from the same pinned traces and Python evaluator as the command line, using the default 88 µs effect estimate. Restart after changing source files.
+
+Choose a board to preview its stereo route. Expand **Resource budgets** to see all six limits. **Save to simulated patch** remembers the choice and settings in this browser. Reload to restore the saved choice. No device or Studio connection is involved.
+
+With the server running, `/opt/browser-venv/bin/python -B test_web.py` checks desktop and narrow layouts, persistence, rejection, alternative placements and Labs navigation in isolated Chromium contexts.
