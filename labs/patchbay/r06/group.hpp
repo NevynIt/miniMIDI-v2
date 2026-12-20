@@ -8,11 +8,11 @@ namespace glasshouse {
 struct Group {
   patchbay::Id track, fx, guest[2], bus[2];
 
-  patchbay::Error select(patchbay::Engine &e, patchbay::Insert insert, unsigned next) const {
+  // Stage inside a larger transaction (for instance a matching mixer edit).
+  patchbay::Error stage(patchbay::Wiring &w, patchbay::Insert insert, unsigned next) const {
     using namespace patchbay;
-    if (next > 1 || fx >= e.ports())
+    if (next > 1 || fx >= maxPorts)
       return Error::port;
-    auto &w = e.edit();
     // FX 1 is the only insert in this source chain. Stage the effect first.
     auto &chain = w.chains[fx];
     if (chain.count > 1)
@@ -28,7 +28,14 @@ struct Group {
       if (err != Error::ok)
         return err;
     }
-    return e.submit(); // publish the whole draft at the next begin()
+    return Error::ok;
+  }
+
+  patchbay::Error select(patchbay::Engine &e, patchbay::Insert insert, unsigned next) const {
+    if (next > 1 || fx >= e.ports())
+      return patchbay::Error::port;
+    auto err = stage(e.edit(), insert, next);
+    return err == patchbay::Error::ok ? e.submit() : err;
   }
 };
 } // namespace glasshouse

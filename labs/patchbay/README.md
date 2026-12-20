@@ -1,5 +1,9 @@
 # miniMIDI · Patchbay
 
+**Unison** · [Play on Labs](https://ai.dweomyr.it/minimidi/patchbay/r75/) · [Offline instrument](web/r75/index.html) · [R75 results and R60 replay](r75/README.md)
+
+Hold both C4s. Switch PC 1 from USB to TDM and release either player. The other voice keeps singing. Try **Out of order** to hear how a pedal message can leave a note stuck.
+
 **Night Ferry** · [Play in a browser](https://nevynit.github.io/miniMIDI-v2/patchbay/artifacts/Night-Ferry.html) · [Download the offline instrument](artifacts/Night-Ferry.html) · [Hear 16 seconds](artifacts/night-ferry.mp3)
 
 **Board downloads** · [Pico RP2040 UF2](artifacts/patchbay-pico-rp2040.uf2) · [Pico 2 RP2350 UF2](artifacts/patchbay-pico2-rp2350.uf2) · [Setup](#night-ferry-on-a-board)

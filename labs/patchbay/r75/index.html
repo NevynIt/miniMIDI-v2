@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unison · miniMIDI Patchbay</title>
+<link rel="icon" href="data:,">
+<style>@@styles@@</style>
+</head>
+<body>
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10m5-7a9 9 0 1 1-10 0"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6m3-9q6 6 0 12"/></symbol>
+  <symbol id="i-silent" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z M16 10l5 5m0-5-5 5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1" fill="currentColor"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 8h12v12H8zM15 5V3H3v12h2"/></symbol>
+</svg>
+<header><div class="wrap row">
+ <a class="brand row" href="/minimidi" aria-label="miniMIDI Labs">
+  <svg width="26" height="28" viewBox="0 0 34 32" aria-hidden="true"><path fill="currentColor" d="M1 7h6v21H1zM10 3h6v15h-6zM19 11h6v18h-6zM28 3h5v20h-5z"/></svg><span>mini<b>MIDI</b></span>
+ </a><a class="bay" href="../">Patchbay</a><span class="space"></span>
+ <button id="sound" aria-pressed="false"></button>
+ <button id="panic" aria-pressed="false" title="Panic (Esc)"><svg class="icon"><use href="#i-power"/></svg><span>Panic</span></button>
+</div></header>
+<main class="wrap">
+ <div class="row heading">
+  <div><h1>Unison</h1><p>Latch both C4s. Switch PC 1 to TDM, then release one player at a time.</p></div>
+  <span class="space"></span><div class="tag">R75 &nbsp; / &nbsp; SIMULATED PORTS</div>
+ </div>
+ <noscript>Enable JavaScript and WebAssembly to play.</noscript>
+ <section class="deck" aria-label="Live routing">
+  <div class="panelgrid">
+   <div class="pads">
+    <div class="label">Players</div>
+    <button class="pad amber" id="pc1" aria-pressed="false" aria-label="PC 1 C4" aria-keyshortcuts="A">
+     <span class="pc"><i></i>PC 1</span><strong>C4</strong><kbd>A</kbd>
+    </button>
+    <button class="pad teal" id="pc2" aria-pressed="false" aria-label="PC 2 C4" aria-keyshortcuts="L">
+     <span class="pc"><i></i>PC 2</span><strong>C4</strong><kbd>L</kbd>
+    </button>
+   </div>
+   <div class="routing">
+    <div class="label">MIDI paths</div>
+    <div class="path amber">
+     <svg class="lead" viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C84 40 56 24 130 24H270C356 24 306 65 400 65"/></svg>
+     <div class="switch" role="group" aria-label="PC 1 link"><button id="usb" aria-pressed="true">USB</button><button id="tdm" aria-pressed="false">TDM</button></div>
+    </div>
+    <div class="path teal">
+     <svg class="lead" viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C84 40 56 56 130 56H270C356 56 306 15 400 15"/></svg>
+     <div class="fixed"><svg class="icon"><use href="#i-lock"/></svg> TDM</div>
+    </div>
+   </div>
+   <div class="instrument">
+    <div class="label row">Synth C<span class="space"></span><span id="voices">0 voices</span></div>
+    <div class="screen">
+     <div class="row topline"><span id="scopeLabel">Preview</span><span class="space"></span><span>48 kHz</span></div>
+     <canvas id="scope" aria-label="Synth C return waveform"></canvas>
+     <div class="row signal"><span id="return">USB return</span><span id="level" class="space"></span><span id="net">1×</span></div>
+    </div>
+    <div class="levels"><span>Drive <b id="gain"></b></span><svg class="icon"><use href="#i-arrow"/></svg><span>Fader <b id="fader"></b></span><svg class="icon"><use href="#i-arrow"/></svg><span>Net <b id="ratio"></b></span></div>
+   </div>
+  </div>
+  <div class="row live">
+    <i class="light"></i><span id="message" role="status">Loading the patchbay…</span><span class="space"></span>
+    <button id="copy" disabled title="Resend the most recent PC 1 attack with its original path and serial"><svg class="icon"><use href="#i-copy"/></svg>Inject copy</button>
+  </div>
+ </section>
+ <section class="tape" aria-label="Replay">
+  <div class="row transport">
+   <button id="play"><svg class="icon"><use href="#i-play"/></svg>Play demo</button>
+   <select id="scene" aria-label="Replay case">
+    <option value="stale">Late copies</option><option value="pair">Clean handover</option>
+    <option value="late">Delayed release</option><option value="overtaken">Out of order</option>
+    <option value="pedal">Sustain and detach</option>
+    <option value="stuck">Missing release</option><option value="panic">Panic and resume</option>
+    <option value="roundtrip">Back to USB</option><option value="fixed">Fixed USB</option>
+   </select>
+   <span class="space"></span><span id="speed"></span>
+   <div class="row steps"><button id="prev" aria-label="Previous event"><svg class="icon"><use href="#i-arrow"/></svg></button><button id="next" aria-label="Next event"><svg class="icon"><use href="#i-arrow"/></svg></button></div>
+  </div>
+  <div class="timeline">
+    <div class="laneNames"><span>PC 1</span><span>PC 2</span></div>
+    <div class="track">
+     <div id="lanes"></div><div id="cursor"></div>
+     <input aria-label="Replay slot" id="seek" type="range" min="0" max="1" value="0">
+    </div>
+  </div>
+  <div class="row readout"><span id="clock"></span><span id="detail"></span></div>
+  <details id="events">
+   <summary>Event log <span id="total"></span></summary>
+   <div class="scroll"><table><thead><tr><th>Slot</th><th>Frame</th><th>Input</th><th>Path</th><th>Event</th><th>Result</th><th>Held by</th></tr></thead><tbody id="rows"></tbody></table></div>
+   <p id="proof"></p>
+   <div class="row saves">
+    <button id="csv">Expected events</button><button id="recipe">Replay JSON</button>
+    <button id="wav">Exact keys WAV</button>
+   </div>
+  </details>
+ </section>
+ <footer class="row"><span>Simulated links · Fixed16 · WASM · 32 frames/slot</span><span class="space"></span><a id="offline" download="Unison.html" href="./index.html"><svg class="icon"><use href="#i-down"/></svg>Offline instrument</a></footer>
+</main>
+<script>@@script@@</script>
+</body>
+</html>
