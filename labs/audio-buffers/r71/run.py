@@ -20,7 +20,7 @@ LAB = Path(__file__).resolve().parents[1]
 OUT = LAB / "build/r71"
 BASE = Path("/workspace/miniMIDI-v2/labs")
 LEDGER = BASE / "orchestration/rounds/rounds.py"
-IMAGE = "748d7f4f95cec8f270f25e30f7e2a542ead3ffdc1d72394e7c8a843e25ce079e"
+IMAGE = "c44a7a419d160fdfe5e9b6f207b232fb9750664413853f0013aaea23bb8f7048"
 
 
 def require(ok, why):

@@ -130,6 +130,11 @@ void send_pairs() {
     auto mirror = pio_add_program(pio1, &mirror_program);
     const bool exact = shot.numbered(board);
     auto addr = pio_add_program(pio1, exact ? &numbered_program : &guarded_program);
+    // R67 needed an extra tick for A's GP6 return. R72 reverses the
+    // number source too, so apply the same phase to A's C header check.
+    if (exact && board == A && shot.x == C)
+        pio1->instr_mem[addr + numbered_offset_header] =
+            pio_encode_wait_gpio(true, 8) | pio_encode_delay(3);
     park = addr + (exact ? numbered_offset_park : guarded_offset_park);
     auto cfg = exact ? numbered_program_get_default_config(addr) : guarded_program_get_default_config(addr);
     sm_config_set_out_pins(&cfg, 4 + board, 1);

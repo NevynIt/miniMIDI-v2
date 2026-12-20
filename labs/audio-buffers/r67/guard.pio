@@ -81,7 +81,7 @@ public normal:
     wait 0 gpio 9
     wait 1 gpio 9
     set x, 31
-header:
+public header:
     wait 1 gpio 8 [2]
     in pins, 1
     wait 0 gpio 8
