@@ -2,11 +2,11 @@
 
 **Play one key. Hear a chord. Rewire the band while it plays.** miniMIDI is a stackable MIDI and audio instrument you can explore in a browser, run on a Raspberry Pi Pico or build from open board designs.
 
-[**▶ Play miniMIDI Studio**](https://nevynit.github.io/miniMIDI-v2/studio/) · [All browser labs](https://nevynit.github.io/miniMIDI-v2/) · [Pico & Pico 2 downloads](labs/README.md#uf2-downloads) · [Hardware guide](docs/product-guide/miniMIDI-v2.md) · [KiCad projects](#board-projects)
+[**▶ Play miniMIDI Studio**](https://nevynit.github.io/miniMIDI-v2/studio/) · [All browser labs](https://nevynit.github.io/miniMIDI-v2/) · [Pico & Pico 2 downloads](https://nevynit.github.io/miniMIDI-v2/#firmware) · [Hardware guide](docs/product-guide/miniMIDI-v2.md) · [KiCad projects](#board-projects)
 
 [![Open Studio to play First Light, Glass Tide, Night Train, Night Ferry, Tide and Afterglow](docs/showcase/sets.png)](https://nevynit.github.io/miniMIDI-v2/studio/)
 
-In **Studio**, turn your volume down and press **Simulate Pico**. Afterglow starts playing. Follow the Lua score into the synths or change the beat in the sequencer. Pick another cover to change the set. No install or board required.
+In **Studio**, turn your volume down and press **Simulate Pico**. Afterglow starts playing. Inspect the Lua setup or change the beat while the sequencer runs. Pick another cover to change the set. No install or board required.
 
 ## miniMIDI Labs
 
@@ -17,6 +17,8 @@ In **Studio**, turn your volume down and press **Simulate Pico**. Afterglow star
 | [Inside the synth](labs/dsp-vm/docs/glass-tide.md) | [Inside the sequencer](labs/sequencer/docs/interface.md) | [Inside the patchbay](labs/patchbay/README.md) |
 
 The browser runs the C++ engines through WebAssembly. [Step through a DSP instruction](https://nevynit.github.io/miniMIDI-v2/dsp-vm/guide.html), [run a Lua score](https://nevynit.github.io/miniMIDI-v2/lua-runtime/) or [record a single note while hearing a chord](https://nevynit.github.io/miniMIDI-v2/patchbay/). [Midnight Glass](labs/ORCHESTRATION.md#midnight-glass) sketches how those pieces fit together.
+
+[**Explore the DSP demos**](https://nevynit.github.io/miniMIDI-v2/dsp-vm/demos.html) · [Play a synth with drums](https://nevynit.github.io/miniMIDI-v2/dsp-vm/undertow.html) · [Edit a chord as it rings](https://nevynit.github.io/miniMIDI-v2/dsp-vm/live-edits.html) · [Replay a three-board concert trace](https://nevynit.github.io/miniMIDI-v2/afterglow/)
 
 [Open mMedia](https://nevynit.github.io/miniMIDI-v2/mmedia/) to audition sampled instruments. Play the demo, compare two SoundFonts on the same song or [open your own library](labs/mmedia/README.md) without uploading it.
 

@@ -16,7 +16,12 @@ if [[ ${1:-} != --rebuild ]]; then
         bash r17/modules.sh
     fi
     mkdir -p "$b/full"
-    git -C ../.. archive 68a258cb8d291e708386e02ea72895a77140dd26 LICENSE labs/usb-descriptors | tar xmf - -C "$b/full"
+    # Pages builds run in a clean source archive without the Git database.
+    if [[ ${1:-} == --web && -n ${R17_STUDIO_ARCHIVE:-} ]]; then
+        tar xmf "$R17_STUDIO_ARCHIVE" -C "$b/full"
+    else
+        git -C ../.. archive 68a258cb8d291e708386e02ea72895a77140dd26 LICENSE labs/usb-descriptors | tar xmf - -C "$b/full"
+    fi
     # GNU make can resolve the SDK cmake/ directory ahead of the actual tool.
     PATH="$(dirname "$(type -P cmake)"):$PATH" make -C "$u" studio-pack > "$b/pack.log" 2>&1
     stop

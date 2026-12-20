@@ -52,6 +52,7 @@ def check_studio(browser, base):
     page.get_by_role("button", name="▶ Simula Pico").click()
     page.wait_for_function("Ensemble.status?.sim && Ensemble.status.blocks > 100 && signal.value > 0")
     assert "Battuta" in page.inner_text("#songState")
+    assert page.inner_text("#set4 .subtitle") == "Lua scrive la melodia"
     assert page.inner_text("#set1 .subtitle") == "Accordi a sei voci"
     page.click("#storeBoot")
     assert prompts and "progetto di avvio" in prompts[-1]
@@ -64,7 +65,8 @@ def check_studio(browser, base):
     page.click("nav a[href='#patchbay']")
     assert page.inner_text("[data-pb=tour]") == "Suona Night Ferry"
     page.click("nav a[href='#lua']")
-    assert page.inner_text("[data-t=run]") == "▶ Esegui in autonomia"
+    assert page.inner_text("[data-t=run]") == "▶ Esegui configurazione"
+    assert "picco" in page.inner_text("[data-t=meter]")
     lua = 'print("Play · Stop")'
     page.fill("[data-t=code]", lua)
     blocks = page.evaluate("Ensemble.status.blocks")
@@ -82,7 +84,7 @@ def check_studio(browser, base):
     page.wait_for_function("!Ensemble.status")
     page.locator("#deck .brand").click()
     assert page.locator("html").get_attribute("lang") == "it"
-    page.locator(".launch").click()
+    page.locator('.launch[href="studio/"]').click()
     # The selector precedes the embedded WASM and the language initializer.
     page.wait_for_load_state("load")
     assert picker.input_value() == "it"
@@ -102,14 +104,21 @@ def check(browser, base):
     assert page.locator("h1").inner_text() == "Six sets. One Pico."
     page.goto(base)
     assert page.locator("html").get_attribute("lang") == "en"
-    english = set(page.locator("main a:visible").evaluate_all("links => links.map(a => a.href)"))
+    links = page.locator("main a:visible:not([download]):not([href^='#'])")
+    english = set(links.evaluate_all("links => links.map(a => a.href)"))
     page.get_by_text("Italiano", exact=True).press("Enter")
     assert page.title() == "miniMIDI Labs · Suona nel browser"
     assert page.locator("h1").inner_text().split() == "Sei brani. Un solo Pico.".split()
     assert page.locator(".covers img").first.get_attribute("src") == "sets-it.png"
-    assert page.locator("main a:visible").count() > 0
-    italian = set(page.locator("main a:visible").evaluate_all("links => links.map(a => a.href)"))
+    assert links.count() > 0
+    italian = set(links.evaluate_all("links => links.map(a => a.href)"))
     assert italian == english
+    downloads = page.locator("a[download]").evaluate_all("aa => aa.map(a => a.href)")
+    assert len(set(downloads)) == 16
+    for url in downloads:
+        assert url.startswith(base + "firmware/") and url.endswith(".uf2")
+        response = page.request.head(url)
+        assert response.ok and int(response.headers['content-length']) >= 512 and int(response.headers['content-length']) % 512 == 0, url
     for width in (320, 390, 768, 1150):
         page.set_viewport_size({"width": width, "height": 900})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
@@ -124,12 +133,23 @@ def check(browser, base):
         if url == base + "virtual-rig/":
             assert page.goto(url).ok, url
             page.wait_for_selector("#listen:enabled")
+        elif url == base + "virtual-rig/three/":
+            assert page.goto(url).ok, url
+            page.wait_for_selector("#panic:enabled")
         else:
             assert page.goto(url, wait_until="networkidle", timeout=30000).ok, url
         if url in (base + "apc-emulator/surfaces.html", base + "audio-buffers/"):
             page.wait_for_selector("#play:enabled")
         if url == base + "sequencer/jump.html":
             page.wait_for_selector("#exact:enabled")
+        if url == base + "afterglow/":
+            assert page.inner_text("#r29-count") == "314"
+            page.click('[data-tick="703"]')
+            assert "Rejoined" in page.inner_text("#r29-mode")
+            page.press("#r29-position", "End")
+            assert page.inner_text("#r29-count") == "1,246"
+        if url == base + "apc-emulator/pair.html":
+            assert page.locator("apc-key-25:defined").count() == 2
         if url == base + "stack-boot/":
             page.wait_for_selector("[data-board=B]:enabled")
             page.select_option("#tail", "1")
@@ -146,7 +166,7 @@ def check(browser, base):
             page.locator("#deck nav a[href='#synth']").click()
             page.locator("#deck nav a[href='#home']").click()
             assert page.locator("#home").is_visible()
-        logo = page.locator("header a[href], .rigbar a.labbrand").filter(has_text="miniMIDI")
+        logo = page.locator("header a[href], .rigbar a.labbrand, a[aria-label^=miniMIDI][href]").filter(has_text="miniMIDI")
         assert logo.count() == 1 and logo.evaluate("a => a.href") == base, url
         logo.click()
         page.wait_for_url(base)

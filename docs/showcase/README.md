@@ -14,7 +14,9 @@ The [mMedia sample browser](../../labs/mmedia/README.md) runs at `mmedia/`. When
 
 The build also compiles Switchback, APC Surfaces and Virtual Rig from the same source revision as Sequencer. It bundles [Jump to Nine](../../labs/sequencer/fixtures/r03/README.md) with its tested WebAssembly engine. Only the browser files and notices ship. The bench services, measurement logs and private recordings stay outside the gallery.
 
-The silent [Glasshouse editor](../../labs/sequencer/r04/README.md) bundles the Sequencer WASM. The [sweep viewer](../../labs/dsp-vm/r05/README.md) reads the committed traces at build time and uses `sweep.css` in the gallery.
+The silent [Glasshouse editor](../../labs/sequencer/r04/README.md) bundles the Sequencer WASM. The [sweep viewer](../../labs/dsp-vm/r05/README.md) now builds with the [DSP collection](../../labs/dsp-vm/web/demos.html). The DSP build uses the pinned Studio archive for the native instrument demonstration. Run `node labs/dsp-vm/tests/demos.cjs http://127.0.0.1:8080/dsp-vm/ http://127.0.0.1:8080/` against the preview to exercise all DSP links and muted playback.
+
+[extras.py](extras.py) extracts the silent Afterglow timeline from the USB workbench, adapts the dual APC example and lists UF2 downloads from the [stock-board table](../../labs/README.md#uf2-downloads). Check the UF2 family IDs when adding an image. The USB host builds need extra equipment and stay in the hardware guide. The three-tab Virtual Rig runs in one browser. Cross-browser rooms require the private server.
 
 ### Browser snapshots
 
@@ -22,12 +24,10 @@ The [demo snapshots](demos/) let the gallery build offline while individual labs
 
 | Demo | Lab revision | Files to refresh, relative to the lab |
 |---|---|---|
-| Stack Boot | `a99e652` | Copy the three files in `r28/web/` and save the JSON from `r28/serve.py` at `/models.json` alongside them. Check for 24 configurations. |
-| Object Store | `1904b2c` | Run `bash web/build.sh`, then copy `web/build/index.html` and `web/mark.svg`. The two USB kits use synthetic disk images. |
+| Stack Boot | `a99e652` | Save the JSON from `r28/serve.py` at `/models.json` to `demos/stack-boot/models.json`. Check for 24 configurations. |
+| Object Store | `1904b2c` | Run `bash web/build.sh`, then copy `web/build/index.html`. The two USB kits use synthetic disk images. |
 | Stack rehearsal | `4652c81` | Virtual Rig’s `build/r21/Stack.html` |
-| SD tape | `696b6be` | Audio Buffers’ `r15/results/tape.html` |
 | Afterimage and Glass & Felt | `243c31b` | Sequencer’s `build/r24/Afterimage.html` and `build/r25/Afterimage-AB.html` |
-| Signal inspector | `4187cac` | Probe Hub’s standalone `web/inspector.html` |
 
 ## Build and preview
 
@@ -39,8 +39,15 @@ git fetch origin main
 rev=$(git rev-parse origin/main)
 site=$(mktemp -d)
 git clone --single-branch --branch gh-pages --no-checkout git@github.com:NevynIt/miniMIDI-v2.git "$site"
+studio=$(mktemp)
+trap 'rm -f "$studio"' EXIT
+git archive 68a258cb8d291e708386e02ea72895a77140dd26 LICENSE labs/usb-descriptors > "$studio"
+chmod 644 "$studio"
 git archive "$rev" LICENSE labs docs/showcase docs/firmware-atlas.html |
-  docker run --rm -i --network none -u agent --entrypoint bash minimidi-labs:dev -ec '
+  docker run --rm -i --network none -u agent --cpus=6 --memory=10g \
+    -e CMAKE_BUILD_PARALLEL_LEVEL=5 -e EMCC_CORES=5 \
+    -v "$studio:/tmp/r17.tar:ro" -e R17_STUDIO_ARCHIVE=/tmp/r17.tar \
+    --entrypoint bash minimidi-labs:dev -ec '
     cd "$(mktemp -d)"
     tar -xf -
     bash docs/showcase/build.sh >&2

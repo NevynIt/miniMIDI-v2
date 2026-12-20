@@ -478,5 +478,22 @@
   "1 routing errors": "1 errore di collegamento",
   "1 audio faults": "1 errore audio",
   "1 MIDI drops": "1 messaggio MIDI perso",
-  "1 sequencer overflows": "1 overflow del sequencer"
+  "1 sequencer overflows": "1 overflow del sequencer",
+  "Sweep + two sends": "Sweep e due mandate",
+  "Lua writes the tune": "Lua scrive la melodia",
+  "The Pico runs the instruments, mixer, sequencer and Lua. Closing the page ends monitoring, computer MIDI forwarding and the serial terminal. The powered Pico keeps playing the score and its cues. Ending a simulation powers it off.": "Il Pico gestisce strumenti, mixer, sequencer e Lua. Chiudendo la pagina interrompi l’ascolto, l’inoltro MIDI dal computer e il terminale seriale. Finché resta alimentato, il Pico continua a eseguire il brano e le automazioni. Se usi la simulazione, il Pico virtuale si spegne quando la termini.",
+  "Follow cues": "Segui le automazioni",
+  "Keep the notes, pause automation": "Continua a suonare e sospendi le automazioni",
+  "Resume at the next cue": "Riprendi dalla prossima automazione",
+  "Manual control": "Controllo manuale",
+  "B leads through a filter": "B passa in primo piano con un filtro",
+  "X reverb into Y": "Il riverbero di X entra in Y",
+  "Six setups · One sequencer clock": "Sei configurazioni · Un solo clock del sequencer",
+  "Set up a performance": "Prepara un’esecuzione",
+  "Choose a cover in Perform to see its Lua. Try": "Scegli una copertina in Suona per vedere il codice Lua. Prova a inserire",
+  "before": "prima di",
+  ", or edit Tide’s eight roots. Run setup replaces the set. Lua exits and the sequencer plays.": ", oppure modifica le otto fondamentali di Tide. «Esegui configurazione» sostituisce il brano. Lua termina e il sequencer suona.",
+  "Lua setup or script": "Configurazione o script Lua",
+  "▶ Run setup": "▶ Esegui configurazione",
+  "Take over pauses future cues. Follow cues resumes from the next event. Restore Tide resets only the editor. You can still run a custom script without mm.project.": "«Prendi il controllo» sospende le automazioni. «Segui le automazioni» le riprende dal prossimo evento. «Ripristina Tide» modifica solo l’editor. Puoi anche eseguire uno script personalizzato senza mm.project."
 }

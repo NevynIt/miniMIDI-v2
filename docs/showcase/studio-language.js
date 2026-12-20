@@ -17,6 +17,12 @@
     if (Object.hasOwn(it, s)) return it[s];
     if (!/[a-z]/i.test(s)) return s;
     return s
+      .replace(/^(\d+) cues played on the sequencer clock$/, '$1 automazioni eseguite dal sequencer')
+      .replace(/^last setup peaked at (\d+) B$/, 'picco dell’ultima configurazione $1 B')
+      .replace(/^0 B live$/, '0 B in uso')
+      .replace(/^Scene ([ABC])$/, 'Scena $1')
+      .replace(/^Filter (\d+)/, 'Filtro $1')
+      .replace(/^Colour (\d+)/, 'Timbro $1')
       .replace(/^Bar (\d+)/, 'Battuta $1')
       .replace(/^Step (\d+)/, 'Passo $1')
       .replace(/^Track (\d+)/, 'Traccia $1')

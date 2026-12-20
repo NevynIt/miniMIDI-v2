@@ -35,12 +35,6 @@ cp labs/sequencer/build/r03/jump.html "$out/sequencer/"
 (cd labs/sequencer && /opt/browser-venv/bin/python r04/page.py)
 cp labs/sequencer/build/r04/Glasshouse.html "$out/sequencer/"
 
-# Render the sweep from the committed traces without the optional desktop kit.
-(cd labs/dsp-vm && mkdir -p build-r05 && ln -s ../r05/results build-r05/native && python3 r05/view.py)
-sed 's|<link rel="stylesheet" href="kit.css" data-ve-kit>|<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="sweep.css">|' \
-    labs/dsp-vm/build-r05/Sweep.src.html > "$out/dsp-vm/sweep.html"
-cp docs/showcase/sweep.css "$out/dsp-vm/"
-
 # Use the reviewed Vite build in the network-free gallery container. Keep the
 # cover sheets and credits in one place. Never publish a user's library.
 mkdir -p "$out/mmedia/assets"
@@ -61,12 +55,12 @@ sed 's|href="./" style="color:inherit">Back to bench|href="../" style="color:inh
 # Only reviewed browser snapshots. The two workbenches need no Python server on Pages.
 demo=docs/showcase/demos
 mkdir "$out/stack-boot" "$out/object-store"
-cp "$demo"/stack-boot/{index.html,style.css,app.js,models.json} "$out/stack-boot/"
-cp "$demo"/object-store/{index.html,mark.svg} "$out/object-store/"
+cp labs/stack-boot/r28/web/{index.html,style.css,app.js} "$demo/stack-boot/models.json" "$out/stack-boot/"
+cp "$demo/object-store/index.html" labs/object-store/web/mark.svg "$out/object-store/"
 cp "$demo"/sequencer/{Afterimage,Afterimage-AB}.html "$out/sequencer/"
 cp "$demo/virtual-rig/Stack.html" "$out/virtual-rig/"
-cp "$demo/audio-buffers/tape.html" "$out/audio-buffers/"
-cp "$demo/probe-hub/inspector.html" "$out/probe-hub/"
+cp labs/audio-buffers/r15/results/tape.html "$out/audio-buffers/"
+cp labs/probe-hub/web/inspector.html "$out/probe-hub/"
 
 # These interactive diagrams stand alone. Keep research and module links on GitHub.
 sed '/<link .*https:\/\/fonts\./d' labs/probe-hub/docs/bench-map.html > "$out/probe-hub/wiring.html"
@@ -76,5 +70,6 @@ sed -e "s|href=\"firmware-research/|href=\"$repo/docs/firmware-research/|g" \
 
 cp docs/showcase/index.html docs/showcase/sets{,-it}.png docs/showcase/*.jpg "$out/"
 cp labs/sequencer/web/fonts/{Space.woff2,Space-LICENSE.txt} "$out/"
+python3 docs/showcase/extras.py "$out"
 python3 docs/showcase/navigation.py "$out"
 python3 docs/showcase/landings.py --public "$out"
