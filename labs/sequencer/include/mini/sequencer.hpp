@@ -73,6 +73,8 @@ struct Sink {
   void (*cue)(void *, const CueOutput &) = nullptr;
   // Optional clock observation, before any deliveries on the marked frame.
   void (*boundary)(void *, const PlayedBar &) = nullptr;
+  // Optional 24 PPQN edge, while playing only. The caller chooses destinations.
+  void (*pulse)(void *, Frame) = nullptr;
 };
 // gate == 0 preserves one literal message. A positive gate creates a paired note.
 struct Event {

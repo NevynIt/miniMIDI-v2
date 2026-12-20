@@ -73,6 +73,29 @@ footer div,
   justify-content: space-between;
   min-height: 68px;
 }
+a.brand, .night {
+  color: inherit;
+  text-decoration: none;
+}
+.night {
+  color: #ffad95;
+  background: #322627;
+  font: 500 12px var(--mono);
+  white-space: nowrap;
+  padding: 8px 11px;
+  border: 1px solid #6f4844;
+  border-radius: 8px;
+}
+.night:hover { border-color: currentColor; }
+@media (max-width: 760px) {
+  .night { padding: 5px 6px; font-size: 10px; }
+}
+@media (max-width: 515px) {
+  .top { flex-wrap: wrap; padding: 6px 0; }
+  .top .files { width: 100%; justify-content: flex-end; }
+  .top .files button { flex: 1; }
+  .top .files button svg { margin: auto; }
+}
 .brand {
   font-size: 23px;
   letter-spacing: -1.35px;

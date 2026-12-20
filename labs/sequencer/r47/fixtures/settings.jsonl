@@ -1,0 +1,10 @@
+{"event":"Studio connected","status":"read","recordStart":"play","revision":0,"armedTrack":-3,"recordingTrack":-1,"frame":0,"saved":"play"}
+{"event":"partial line discarded at disconnect","status":"incomplete","recordStart":"play","revision":0,"armedTrack":-3,"recordingTrack":-1,"frame":0,"saved":"play"}
+{"event":"APC without Studio","status":"applied","recordStart":"firstNote","revision":1,"armedTrack":-3,"recordingTrack":-1,"frame":0,"saved":"play"}
+{"event":"Studio reconnected","status":"read","recordStart":"firstNote","revision":1,"armedTrack":-3,"recordingTrack":-1,"frame":0,"saved":"play"}
+{"event":"Studio write visible to APC","status":"applied","recordStart":"play","revision":2,"armedTrack":-3,"recordingTrack":-1,"frame":0,"saved":"play"}
+{"event":"APC armed Play","status":"applied","recordStart":"play","revision":2,"armedTrack":3,"recordingTrack":-1,"frame":0,"saved":"play"}
+{"event":"Studio change during take","status":"busy","recordStart":"play","revision":2,"armedTrack":-3,"recordingTrack":3,"frame":11520,"saved":"play"}
+{"event":"Studio retry after Stop","status":"applied","recordStart":"firstNote","revision":3,"armedTrack":-3,"recordingTrack":-1,"frame":11520,"saved":"play"}
+{"event":"explicit Save to performance","status":"saved","recordStart":"firstNote","revision":3,"armedTrack":-3,"recordingTrack":-1,"frame":11520,"saved":"firstNote"}
+{"event":"cold recall","recordStart":"firstNote","armed":false,"running":false}

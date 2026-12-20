@@ -315,11 +315,15 @@ void Sequencer::cycle() {
   if (d.running && d.cues) {
     const Tick first = (d.cueFrom + unit - 1) / unit;
     d.nextCue = d.cues->visit(first, d.position / unit, d.now, [&](const CueOutput &cue) {
-      if (cue.kind == CueKind::Tempo) tempo(cue.value);
+      // A score tempo must not drop an acquired external clock or its freewheel.
+      if (cue.kind == CueKind::Tempo && d.sync == Clock::Internal)
+        d.target = d.rate = cue.value;
       ++d.stats.cues;
       if (out_.cue) out_.cue(out_.context, cue);
     });
   }
+  if (d.running && out_.pulse && d.position - d.position % (quarter / 24) >= d.cueFrom)
+    out_.pulse(out_.context, d.now);
   int consumed = 0;
   while (consumed < d.queueCount && d.queue[consumed].due <= d.clock) {
     auto &a = d.queue[consumed++];
@@ -381,6 +385,7 @@ Frame Sequencer::nextWake(Frame end) {
           span = 1 + (distance - 1) / m.numerator;
       }
     }
+  if (d.running && out_.pulse) after(quarter / 24 - d.position % (quarter / 24), d.rate);
   if (d.running && d.cues && d.nextCue >= 0) after(d.nextCue * unit - d.position, d.rate);
   if (d.queueCount) after(d.queue[0].due - d.clock, d.rate);
   if (d.keyCount) after(d.arpDue - d.clock, d.rate);
