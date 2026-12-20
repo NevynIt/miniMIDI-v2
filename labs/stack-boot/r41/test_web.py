@@ -3,6 +3,7 @@ from playwright.sync_api import sync_playwright,expect
 import json
 from pathlib import Path
 large=json.loads((Path(__file__).parent/'full/results/times.json').read_text())
+uart=json.loads((Path(__file__).parent.parent/'r73/results/times.json').read_text())
 with sync_playwright() as pw:
     browser=pw.chromium.launch(args=['--no-sandbox'])
     for width in (360,1280):
@@ -10,6 +11,10 @@ with sync_playwright() as pw:
         page.set_default_timeout(4000)
         page.goto('http://127.0.0.1:8102/')
         page.click('a[href="r41.html"]')
+        expect(page.locator('#uartTime')).to_have_text(f"{sum(uart['sendMs'])/1000:.2f} s")
+        expect(page.locator('#busTime')).to_have_text('180.86 s')
+        expect(page.locator('#comparisonRows tr')).to_have_count(7)
+        expect(page.locator('#comparisonRows')).to_contain_text(f"{uart['bootMs'][1]/1000:.3f} s")
         expect(page.locator('#time')).to_have_text('892.58 ms')
         for k,t in [('restart','63.30'),('accept','83.47'),('deny','—'),('retry','—')]:
             page.select_option('#case',k)

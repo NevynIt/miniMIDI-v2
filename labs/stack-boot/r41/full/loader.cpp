@@ -127,6 +127,9 @@ void serve(unsigned n) {
     restart();
   publish("DENIED");
 }
+#ifdef R73_UART
+#include "../../r73/uart.inc"
+#endif
 unsigned service(unsigned v, unsigned key, unsigned pitch) {
   if (v != 1 || key != 60 || pitch != 1308)
     restart();
@@ -134,9 +137,13 @@ unsigned service(unsigned v, unsigned key, unsigned pitch) {
     watchdog_update();
     if ((active || verified) && time_us_32() - last > 15000000)
       restart();
+#ifdef R73_UART
+    uart_request();
+#else
     unsigned n = receive();
     if (n)
       serve(n);
+#endif
   }
 }
 void say(const char *text) {
@@ -243,8 +250,18 @@ int main() {
       (strap == 2 && (jedec[1] != 0x68 || jedec[2] != 0x40 || jedec[3] != 24)))
     while (true)
       watchdog_update();
-  if (strap == 2)
+  if (strap == 2) {
     boot();
+#ifdef R73_UART
+    uart_init(uart0, 115200);
+    gpio_pull_up(1);
+    gpio_set_function(0, GPIO_FUNC_UART);
+    gpio_set_function(1, GPIO_FUNC_UART);
+    using Run = void (*)(decltype(&service), unsigned);
+    reinterpret_cast<Run>(at(32768) + 1)(service, 0);
+    restart();
+#endif
+  }
   pins();
   if (!strap)
     controller();

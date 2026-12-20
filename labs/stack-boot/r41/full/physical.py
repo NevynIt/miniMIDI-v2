@@ -115,17 +115,25 @@ def main():
     images={i:here/'build'/('ABC'[i-1]+'.bin') for i in (1,2,3)}
     for i,f in images.items():
         check(sha(f.read_bytes())==pins[int(i!=1)] and g.BOARDS[i][2]==IDS[i-1],'pin')
+    def session(d,c,recovery):
+        with g.bridge(d,c,1) as p:
+            exercise(p,bool(recovery))
+    supervised(images, live, session, os.getenv('R41_RECONNECT'))
+
+def supervised(images,live,session,recovery=None,bridges=(1,)):
+    live()
     with g.lock(g.PROBE) as fd:
         d=g.choose(g.link.discover(),g.PROBE)
         g.exclusive(d)
         print(g.utc(),d,'exclusive, operator absent')
-        recovery=os.getenv('R41_RECONNECT')
         if recovery:
             backup=Path(recovery)
             check(sha(backup.read_bytes())==before,'snapshot')
             with g.Control(d,2) as c:
-                check(g.fields(c.ask('DIAG 1'))['enabled']=='1','previous A bridge')
-                c.ask('UART 1 OFF')
+                for i in bridges:
+                    check(g.fields(c.ask(f'DIAG {i}'))['enabled']=='1','previous bridge')
+                for i in bridges:
+                    c.ask(f'UART {i} OFF')
                 g.idle(c)
             print(g.utc(),'RECONNECT after host termination, new time origin')
             touched=[3,2,1]
@@ -137,7 +145,7 @@ def main():
             with tempfile.TemporaryDirectory() as temp:
                 buf=snapshot(d,fd,Path(temp))
             check(sha(buf)==before,'B staging area changed')
-            backup=Path(tempfile.mkdtemp(prefix='r41-original-',dir='/dev/shm'))/'window'
+            backup=Path(tempfile.mkdtemp(prefix='r41-original-' if images[2].name=='B.bin' else 'r73-original-',dir='/dev/shm'))/'window'
             backup.write_bytes(buf)
             print('Private rollback window',backup)
             touched=[]
@@ -150,9 +158,8 @@ def main():
                     program(d,fd,i,images[i])
             with g.Control(d,2) as c:
                 g.idle(c)
-                with g.bridge(d,c,1) as p:
-                    started=True
-                    exercise(p,bool(recovery))
+                started=True
+                session(d,c,recovery)
             with tempfile.TemporaryDirectory() as temp:
                 actual=snapshot(d,fd,Path(temp))
             check(actual==candidate,'full comparison failed')

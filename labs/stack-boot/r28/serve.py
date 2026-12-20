@@ -32,6 +32,7 @@ def serve():
                        ("results/times.json", "application/json"),
                        ("full/results/times.json", "application/json")]:
         assets["/" + name] = (mime, (root.parents[1] / "r41" / name).read_bytes())
+    assets["/uart.json"] = ("application/json", (root.parents[1] / "r73/results/times.json").read_bytes())
     assets["/"] = assets["/index.html"]
     assets["/models.json"] = ("application/json", json.dumps(models()).encode())
 

@@ -2,14 +2,30 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>I²C recovery · Stack Boot · miniMIDI</title>
+<title>UART and I²C recovery · Stack Boot · miniMIDI</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="r41.js"></script>
-<header><nav><a href="/minimidi" aria-label="miniMIDI Labs index"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><path d="M3 19V12M9 5V27M15 10V22M21 2V30M27 8V24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>miniMIDI</a><span>Stack Boot</span><small>R41 · RECORDED</small></nav></header>
+<header><nav><a href="/minimidi" aria-label="miniMIDI Labs index"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><path d="M3 19V12M9 5V27M15 10V22M21 2V30M27 8V24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>miniMIDI</a><span>Stack Boot</span><small>R41 + R73</small></nav></header>
 <main>
 <a style="font-size:16px;margin-top:18px;color:var(--mint)" href="r40.html">← R40 · UART comparison</a>
-<h1>Update a board over I²C</h1>
-<p>Recorded on three RP2040 boards · GP2 / GP3 · 100 kHz</p>
+<h1>Update a board without target USB</h1>
+<p>Two physical runs on three RP2040 boards. Both sent the same 1,458,176-byte sampler to B.</p>
+<section id="comparison" aria-label="Full-size results">
+<div class="comparisonCards" style="margin:22px 0">
+<article><small>UART · 115,200 BAUD</small><br><strong id="uartTime">…</strong><p>PC through the probe to B</p></article>
+<article><small>I²C · 100 kHz</small><br><strong id="busTime">…</strong><p>A to B over GP2 and GP3</p></article>
+<article><small>TIME SAVED OVER UART</small><br><strong id="savedTime">…</strong><p id="retries">Loading recorded results…</p></article>
+</div>
+<details open><summary>What happens when the transfer or boot fails?</summary>
+<p>With four sectors left, B reset to the old version and refused the next write. Both senders had to verify the saved prefix. The first launch deliberately stalled. The watchdog restored the original application. A second approval launched the same sampler successfully.</p>
+<div style="overflow:auto"><table><thead><tr><th>Stage</th><th>UART</th><th>I²C</th></tr></thead><tbody id="comparisonRows"></tbody></table></div>
+<p id="uartTotal"></p>
+<p>Data times cover two transfer segments, including flash writes, receipts and witness checks. They exclude the interruption, verification and boot. Each run used its own pacing. These are measurements of the two implementations.</p>
+<p>Two earlier UART attempts are excluded. The host stopped after 292 acknowledged sectors. On retry it failed to parse the reset reply after sector 352. The final host reader tolerates leading zero bytes during reset polling and still requires the correct sequence and checksum.</p>
+<p>The UART run sent every sector and both launch requests directly to B. The sampler reports over I²C, so A checked both digital mixes before and after a further reset. The original staging bytes were restored after each run.</p>
+</details></section>
+<h2 style="margin-top:24px">I²C run · R41</h2>
+<p>GP2 / GP3 · 100 kHz</p>
 <section class="route" style="margin:22px 0">
 <div><small>A · CONTROLLER</small><h2>Send the image</h2><p>Only A reads the operator’s UART commands.</p></div>
 <div><small>B · 0x31</small><h2>Verify before boot</h2><p>Keep the original slot available during transfer.</p></div>
