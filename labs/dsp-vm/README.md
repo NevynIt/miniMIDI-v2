@@ -4,6 +4,8 @@
 
 Try **Glass Bells** at velocity **79**, then **80**. Play the same key with **A** or tap **Play a phrase**. The C++ instrument selects a different WAV for the second strike.
 
+**[R27 · Undertow](r27/README.md)** · Play Glass from the drum hits, feed the bass envelope to reverb and [follow five live edits](r27/results/patches.csv).
+
 **[R22 · One FM instrument across three boards](spread/README.md)** · 48 voices on the RP2040 rig. Compare the single-board render, a missing player and the cost of checking each return.
 
 **[R16 · One FM sound, five ways to play it](r16/README.md)** · 1 to 39 voices on one M33. [When flash stalls](r16/results/matrix.csv) · [Placement and native loading](r16/HANDOFF.md)
