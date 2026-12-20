@@ -1,0 +1,126 @@
+; R38 mirror. These markers live in DBG_PADOE only. GP2/3 are never muxed.
+.program mirror
+.wrap_target
+    wait 1 pin 0
+    set pindirs, 1
+    wait 0 pin 0
+    set pindirs, 0
+.wrap
+
+; PIO0 SM3 triggers sampling, then watches for a stopped clock. The
+; second push makes DMA inject JMP park in SM0 even if the core is halted.
+.program trigger
+    set x, 1
+    mov isr, x
+    wait 1 gpio 9
+    push block
+low:
+    set x, 15
+lowloop:
+    jmp pin high
+    jmp x-- lowloop
+    jmp timeout
+high:
+    set x, 15
+highloop:
+    jmp pin held
+    jmp low
+held:
+    jmp x-- highloop
+timeout:
+    mov isr, osr
+    push block
+    wait 1 irq 0
+
+; Deliberate one-frame late entry into the dedicated control flight.
+.program late_listen
+    wait 1 gpio 9
+    wait 0 gpio 9
+    wait 1 gpio 9
+.wrap_target
+    wait 1 gpio 8 [2]
+    in pins, 1
+    wait 0 gpio 8
+.wrap
+
+.program high
+.side_set 2
+    nop            side 2
+    mov x, y       side 3
+more:
+    nop            side 0
+    jmp x-- more   side 1
+    pull block     side 1
+
+; R38 five-tick pulse, used by A and by the original missed-FS test.
+.program guarded
+.side_set 1 opt pindirs
+    wait 1 gpio 9
+public normal:
+    wait 0 gpio 9
+    wait 1 gpio 9
+.wrap_target
+    out pins, 1
+    out pindirs, 1 [2]
+    jmp !osre ready [1]
+public park:
+    jmp park side 0
+ready:
+    wait 1 gpio 8 side 0
+    wait 0 gpio 8
+.wrap
+
+; B/C compare all 32 sampled bits with the next expected number. A
+; mismatch spends the entire remaining permission. No CPU in this path.
+.program numbered
+.side_set 1 opt pindirs
+    wait 1 gpio 9
+.wrap_target
+public normal:
+    out y, 32
+    wait 0 gpio 9
+    wait 1 gpio 9
+    set x, 31
+header:
+    wait 1 gpio 8 [2]
+    in pins, 1
+    wait 0 gpio 8
+    jmp x-- header
+    mov x, isr
+    jmp x!=y park
+    jmp !osre count
+public park:
+    jmp park side 0
+count:
+    out x, 32
+    jmp !osre data
+    jmp park
+data:
+    ; Separate the next TX request from all three RX word boundaries.
+    set y, 6
+skip:
+    wait 1 gpio 8
+    wait 0 gpio 8
+    jmp y-- skip
+    wait 1 gpio 8
+bit:
+    wait 0 gpio 8
+    out pins, 1
+    out pindirs, 1 [2]
+    jmp !osre ready [1]
+    jmp park side 0
+ready:
+    wait 1 gpio 8 side 0
+    jmp x-- bit
+.wrap
+
+; C's return reaches clock owner A later. Shift A's GP6 sample by
+; one 120 MHz tick without changing the GP4 permission comparator.
+.program returned
+    wait 0 gpio 9
+    wait 1 gpio 9
+.wrap_target
+    wait 1 gpio 8 [3]
+    in pins, 1
+    wait 0 gpio 8
+.wrap

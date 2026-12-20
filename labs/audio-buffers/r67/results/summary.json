@@ -1,0 +1,3626 @@
+{
+  "faults3": {
+    "normal": {
+      "session": 1,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0,
+      "changes": 45,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        0,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "periodic": {
+      "session": 2,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 32,
+      "multiple": 32,
+      "overlap": 32,
+      "opposed": 11,
+      "missing": 320,
+      "changes": 26,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        415,
+        448,
+        "BC"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        12,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "11000",
+          "111"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "interval": {
+      "session": 3,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 32,
+      "multiple": 32,
+      "overlap": 32,
+      "opposed": 11,
+      "missing": 352,
+      "changes": 22,
+      "minimum": [
+        2636.719,
+        36.621,
+        2600.098,
+        351,
+        384,
+        "AB"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        12,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "11000",
+          "111"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "perframe": {
+      "session": 4,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 384,
+      "changes": 23,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        671,
+        704,
+        "AC"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        12,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "missing": {
+      "session": 5,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "repeat": {
+      "session": 6,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "invalid": {
+      "session": 7,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        351,
+        384,
+        "AB"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "starve": {
+      "session": 8,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 296,
+      "changes": 27,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        9,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "late": {
+      "session": 9,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 296,
+      "changes": 27,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        9,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "low": {
+      "session": 10,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "stop_bins": 3,
+      "pause_bins": 0,
+      "queued_words": 164,
+      "scored": 128,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0
+    },
+    "high": {
+      "session": 11,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "stop_bins": 3,
+      "pause_bins": 0,
+      "queued_words": 164,
+      "scored": 128,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0
+    },
+    "resume": {
+      "session": 12,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "stop_bins": 2,
+      "pause_bins": 1164,
+      "queued_words": 164,
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 1119,
+      "audio_gaps": [
+        12,
+        12
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "halt": {
+      "session": 13,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0,
+      "changes": 45,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        0,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "haltbad": {
+      "session": 14,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2652.995,
+        32.552,
+        2620.443,
+        415,
+        448,
+        "BC"
+      ],
+      "sensitivity": 2616.374,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "pad": {
+      "session": 15,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "pad": [
+        1060,
+        533,
+        531
+      ]
+    },
+    "recover": {
+      "session": 16,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0,
+      "changes": 45,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        95,
+        128,
+        "AB"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        0,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "reset": {
+      "session": 17,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "stop_bins": 2,
+      "pause_bins": 0,
+      "queued_words": 164,
+      "scored": 128,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0
+    }
+  },
+  "control3": {
+    "base": {
+      "scored": 11008,
+      "wrong": 11008,
+      "multiple": 11008,
+      "overlap": 11008,
+      "opposed": 3922,
+      "missing": 0,
+      "at133": {
+        "A": [
+          "11111",
+          "000"
+        ],
+        "B": [
+          "11111",
+          "000"
+        ],
+        "C": [
+          "11111",
+          "000"
+        ]
+      }
+    },
+    "missed": {
+      "scored": 11008,
+      "wrong": 304,
+      "multiple": 304,
+      "overlap": 304,
+      "opposed": 181,
+      "missing": 304,
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "11100",
+          "111"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "normal": {
+      "session": 1,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0,
+      "changes": 45,
+      "minimum": [
+        2624.512,
+        36.621,
+        2587.891,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2587.891,
+      "audio_gaps": [
+        0,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "join": {
+      "session": 2,
+      "mask": 7,
+      "final": true,
+      "first": 32655,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0,
+      "changes": 45,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        0,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "noA": {
+      "session": 3,
+      "mask": 6,
+      "final": false,
+      "first": 32654,
+      "granted": "",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        36.621,
+        2600.098,
+        95,
+        128,
+        "AB"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "noB": {
+      "session": 4,
+      "mask": 5,
+      "final": false,
+      "first": 32654,
+      "granted": "",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "noC": {
+      "session": 5,
+      "mask": 3,
+      "final": false,
+      "first": 32654,
+      "granted": "",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "delay": {
+      "session": 6,
+      "mask": 5,
+      "final": false,
+      "first": 32654,
+      "granted": "",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "old": {
+      "session": 7,
+      "mask": 5,
+      "final": false,
+      "first": 32654,
+      "granted": "",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "wrong": {
+      "session": 8,
+      "mask": 5,
+      "final": false,
+      "first": 32654,
+      "granted": "",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        95,
+        128,
+        "AB"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "lost": {
+      "session": 9,
+      "mask": 7,
+      "final": false,
+      "first": 32654,
+      "granted": "",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "loseA": {
+      "session": 10,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "BC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 320,
+      "changes": 35,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        0,
+        0
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "loseB": {
+      "session": 11,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "AC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 320,
+      "changes": 25,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        10,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "loseC": {
+      "session": 12,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "AB",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 320,
+      "changes": 26,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        0,
+        10
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "post": {
+      "session": 13,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "AC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 384,
+      "changes": 23,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        671,
+        704,
+        "AC"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        12,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "recover": {
+      "session": 14,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0,
+      "changes": 45,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        95,
+        128,
+        "AB"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        0,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    }
+  },
+  "faults4": {
+    "normal": {
+      "session": 1,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0,
+      "changes": 45,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        0,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "periodic": {
+      "session": 2,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 32,
+      "multiple": 32,
+      "overlap": 32,
+      "opposed": 11,
+      "missing": 320,
+      "changes": 26,
+      "minimum": [
+        2624.512,
+        40.69,
+        2583.822,
+        479,
+        512,
+        "CA"
+      ],
+      "sensitivity": 2583.822,
+      "audio_gaps": [
+        12,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "1100",
+          "111"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "interval": {
+      "session": 3,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 32,
+      "multiple": 32,
+      "overlap": 32,
+      "opposed": 11,
+      "missing": 352,
+      "changes": 22,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        351,
+        384,
+        "AB"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        12,
+        0
+      ],
+      "at133": {
+        "A": [
+          "1100",
+          "000"
+        ],
+        "B": [
+          "1100",
+          "111"
+        ],
+        "C": [
+          "0000",
+          "000"
+        ]
+      }
+    },
+    "perframe": {
+      "session": 4,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 384,
+      "changes": 23,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        671,
+        704,
+        "AC"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        12,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "missing": {
+      "session": 5,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "repeat": {
+      "session": 6,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        36.621,
+        2600.098,
+        223,
+        256,
+        "CA"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "invalid": {
+      "session": 7,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "starve": {
+      "session": 8,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 296,
+      "changes": 27,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        2207,
+        2240,
+        "AC"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        9,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "late": {
+      "session": 9,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 296,
+      "changes": 27,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        9,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "low": {
+      "session": 10,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "stop_bins": 2,
+      "pause_bins": 0,
+      "queued_words": 164,
+      "scored": 128,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0
+    },
+    "high": {
+      "session": 11,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "stop_bins": 3,
+      "pause_bins": 0,
+      "queued_words": 164,
+      "scored": 128,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0
+    },
+    "resume": {
+      "session": 12,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "stop_bins": 3,
+      "pause_bins": 1168,
+      "queued_words": 164,
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 1119,
+      "audio_gaps": [
+        12,
+        12
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "halt": {
+      "session": 13,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0,
+      "changes": 45,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        0,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "haltbad": {
+      "session": 14,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        36.621,
+        2600.098,
+        223,
+        256,
+        "CA"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "pad": {
+      "session": 15,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "pad": [
+        1079,
+        531,
+        514
+      ]
+    },
+    "recover": {
+      "session": 16,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0,
+      "changes": 45,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        0,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "reset": {
+      "session": 17,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "stop_bins": 2,
+      "pause_bins": 0,
+      "queued_words": 164,
+      "scored": 128,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0
+    }
+  },
+  "control4": {
+    "base": {
+      "scored": 11008,
+      "wrong": 11008,
+      "multiple": 11008,
+      "overlap": 11008,
+      "opposed": 3922,
+      "missing": 0,
+      "at133": {
+        "A": [
+          "11111",
+          "000"
+        ],
+        "B": [
+          "1111",
+          "000"
+        ],
+        "C": [
+          "11111",
+          "000"
+        ]
+      }
+    },
+    "missed": {
+      "scored": 11008,
+      "wrong": 304,
+      "multiple": 304,
+      "overlap": 304,
+      "opposed": 181,
+      "missing": 304,
+      "at133": {
+        "A": [
+          "1100",
+          "000"
+        ],
+        "B": [
+          "1100",
+          "111"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "normal": {
+      "session": 1,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0,
+      "changes": 45,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        0,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "join": {
+      "session": 2,
+      "mask": 7,
+      "final": true,
+      "first": 32655,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0,
+      "changes": 45,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        351,
+        384,
+        "AB"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        0,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "noA": {
+      "session": 3,
+      "mask": 6,
+      "final": false,
+      "first": 32654,
+      "granted": "",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        36.621,
+        2600.098,
+        351,
+        384,
+        "AB"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "noB": {
+      "session": 4,
+      "mask": 5,
+      "final": false,
+      "first": 32654,
+      "granted": "",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        36.621,
+        2600.098,
+        95,
+        128,
+        "AB"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "noC": {
+      "session": 5,
+      "mask": 3,
+      "final": false,
+      "first": 32654,
+      "granted": "",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "delay": {
+      "session": 6,
+      "mask": 5,
+      "final": false,
+      "first": 32654,
+      "granted": "",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "old": {
+      "session": 7,
+      "mask": 5,
+      "final": false,
+      "first": 32654,
+      "granted": "",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        95,
+        128,
+        "AB"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "wrong": {
+      "session": 8,
+      "mask": 5,
+      "final": false,
+      "first": 32654,
+      "granted": "",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "lost": {
+      "session": 9,
+      "mask": 7,
+      "final": false,
+      "first": 32654,
+      "granted": "",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        95,
+        128,
+        "AB"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "loseA": {
+      "session": 10,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "BC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 320,
+      "changes": 35,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        351,
+        384,
+        "AB"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        0,
+        0
+      ],
+      "at133": {
+        "A": [
+          "0000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "0000",
+          "000"
+        ]
+      }
+    },
+    "loseB": {
+      "session": 11,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "AC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 320,
+      "changes": 25,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        95,
+        128,
+        "AB"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        10,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "loseC": {
+      "session": 12,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "AB",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 320,
+      "changes": 26,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        1119,
+        1152,
+        "BA"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        0,
+        10
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "post": {
+      "session": 13,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "AC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 384,
+      "changes": 23,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        671,
+        704,
+        "AC"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        12,
+        0
+      ],
+      "at133": {
+        "A": [
+          "1100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "recover": {
+      "session": 14,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0,
+      "changes": 45,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        95,
+        128,
+        "AB"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        0,
+        0
+      ],
+      "at133": {
+        "A": [
+          "1100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    }
+  },
+  "faults5": {
+    "normal": {
+      "session": 1,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0,
+      "changes": 45,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        799,
+        832,
+        "AB"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        0,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "periodic": {
+      "session": 2,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 32,
+      "multiple": 32,
+      "overlap": 32,
+      "opposed": 11,
+      "missing": 320,
+      "changes": 26,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        1439,
+        1472,
+        "AC"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        12,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "11100",
+          "111"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "interval": {
+      "session": 3,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 32,
+      "multiple": 32,
+      "overlap": 32,
+      "opposed": 11,
+      "missing": 352,
+      "changes": 22,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        351,
+        384,
+        "AB"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        12,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "11000",
+          "111"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "perframe": {
+      "session": 4,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 384,
+      "changes": 23,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        671,
+        704,
+        "AC"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        12,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "missing": {
+      "session": 5,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "repeat": {
+      "session": 6,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "invalid": {
+      "session": 7,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "starve": {
+      "session": 8,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 296,
+      "changes": 27,
+      "minimum": [
+        2624.512,
+        40.69,
+        2583.822,
+        991,
+        1024,
+        "CA"
+      ],
+      "sensitivity": 2583.822,
+      "audio_gaps": [
+        9,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "0000",
+          "000"
+        ]
+      }
+    },
+    "late": {
+      "session": 9,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 296,
+      "changes": 27,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        351,
+        384,
+        "AB"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        9,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "low": {
+      "session": 10,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "stop_bins": 3,
+      "pause_bins": 0,
+      "queued_words": 164,
+      "scored": 128,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0
+    },
+    "high": {
+      "session": 11,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "stop_bins": 2,
+      "pause_bins": 0,
+      "queued_words": 164,
+      "scored": 128,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0
+    },
+    "resume": {
+      "session": 12,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "stop_bins": 2,
+      "pause_bins": 1164,
+      "queued_words": 164,
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 1119,
+      "audio_gaps": [
+        12,
+        12
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "halt": {
+      "session": 13,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0,
+      "changes": 45,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        0,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "haltbad": {
+      "session": 14,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "pad": {
+      "session": 15,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "pad": [
+        1072,
+        529,
+        537
+      ]
+    },
+    "recover": {
+      "session": 16,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0,
+      "changes": 45,
+      "minimum": [
+        2624.512,
+        36.621,
+        2587.891,
+        1247,
+        1280,
+        "CA"
+      ],
+      "sensitivity": 2587.891,
+      "audio_gaps": [
+        0,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "0000",
+          "000"
+        ]
+      }
+    },
+    "reset": {
+      "session": 17,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "stop_bins": 2,
+      "pause_bins": 0,
+      "queued_words": 164,
+      "scored": 128,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0
+    }
+  },
+  "control5": {
+    "base": {
+      "scored": 11008,
+      "wrong": 11008,
+      "multiple": 11008,
+      "overlap": 11008,
+      "opposed": 3922,
+      "missing": 0,
+      "at133": {
+        "A": [
+          "111111",
+          "000"
+        ],
+        "B": [
+          "11111",
+          "000"
+        ],
+        "C": [
+          "11111",
+          "000"
+        ]
+      }
+    },
+    "missed": {
+      "scored": 11008,
+      "wrong": 304,
+      "multiple": 304,
+      "overlap": 304,
+      "opposed": 181,
+      "missing": 304,
+      "at133": {
+        "A": [
+          "1100",
+          "000"
+        ],
+        "B": [
+          "11100",
+          "111"
+        ],
+        "C": [
+          "0000",
+          "000"
+        ]
+      }
+    },
+    "normal": {
+      "session": 1,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0,
+      "changes": 45,
+      "minimum": [
+        2624.512,
+        36.621,
+        2587.891,
+        1823,
+        1856,
+        "AB"
+      ],
+      "sensitivity": 2587.891,
+      "audio_gaps": [
+        0,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "join": {
+      "session": 2,
+      "mask": 7,
+      "final": true,
+      "first": 32655,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0,
+      "changes": 45,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        95,
+        128,
+        "AB"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        0,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "noA": {
+      "session": 3,
+      "mask": 6,
+      "final": false,
+      "first": 32654,
+      "granted": "",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "noB": {
+      "session": 4,
+      "mask": 5,
+      "final": false,
+      "first": 32654,
+      "granted": "",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        95,
+        128,
+        "AB"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "noC": {
+      "session": 5,
+      "mask": 3,
+      "final": false,
+      "first": 32654,
+      "granted": "",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "0000",
+          "000"
+        ],
+        "C": [
+          "0000",
+          "000"
+        ]
+      }
+    },
+    "delay": {
+      "session": 6,
+      "mask": 5,
+      "final": false,
+      "first": 32654,
+      "granted": "",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "old": {
+      "session": 7,
+      "mask": 5,
+      "final": false,
+      "first": 32654,
+      "granted": "",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "wrong": {
+      "session": 8,
+      "mask": 5,
+      "final": false,
+      "first": 32654,
+      "granted": "",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        159,
+        192,
+        "BC"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "0000",
+          "000"
+        ]
+      }
+    },
+    "lost": {
+      "session": 9,
+      "mask": 7,
+      "final": false,
+      "first": 32654,
+      "granted": "",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 960,
+      "changes": 6,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        351,
+        384,
+        "AB"
+      ],
+      "sensitivity": 2604.167,
+      "audio_gaps": [
+        10,
+        10
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "0000",
+          "000"
+        ],
+        "C": [
+          "0000",
+          "000"
+        ]
+      }
+    },
+    "loseA": {
+      "session": 10,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "BC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 320,
+      "changes": 35,
+      "minimum": [
+        2624.512,
+        36.621,
+        2587.891,
+        1823,
+        1856,
+        "AB"
+      ],
+      "sensitivity": 2587.891,
+      "audio_gaps": [
+        0,
+        0
+      ],
+      "at133": {
+        "A": [
+          "00000",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "loseB": {
+      "session": 11,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "AC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 320,
+      "changes": 25,
+      "minimum": [
+        2636.719,
+        32.552,
+        2604.167,
+        927,
+        960,
+        "AC"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        10,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "loseC": {
+      "session": 12,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "AB",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 320,
+      "changes": 26,
+      "minimum": [
+        2636.719,
+        29.839,
+        2606.879,
+        863,
+        896,
+        "BA"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        0,
+        10
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "post": {
+      "session": 13,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "AC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 384,
+      "changes": 23,
+      "minimum": [
+        2636.719,
+        36.621,
+        2600.098,
+        479,
+        512,
+        "CA"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        12,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    },
+    "recover": {
+      "session": 14,
+      "mask": 7,
+      "final": true,
+      "first": 32654,
+      "granted": "ABC",
+      "scored": 3071,
+      "wrong": 0,
+      "multiple": 0,
+      "overlap": 0,
+      "opposed": 0,
+      "missing": 0,
+      "changes": 45,
+      "minimum": [
+        2636.719,
+        29.839,
+        2606.879,
+        2847,
+        2880,
+        "AB"
+      ],
+      "sensitivity": 2600.098,
+      "audio_gaps": [
+        0,
+        0
+      ],
+      "at133": {
+        "A": [
+          "11100",
+          "000"
+        ],
+        "B": [
+          "00000",
+          "000"
+        ],
+        "C": [
+          "00000",
+          "000"
+        ]
+      }
+    }
+  }
+}

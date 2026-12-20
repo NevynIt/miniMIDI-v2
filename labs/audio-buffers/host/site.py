@@ -2,6 +2,7 @@
 
 import base64
 import csv
+import gzip
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
@@ -49,9 +50,17 @@ def build():
     data = json.dumps(dict(groups=groups, score=score))
     js = f"const bench = {data};\n" + (WEB / "app.js").read_text()
     js += "\n" + assets(ROOT)
+    lab = ROOT / "r67"
+    record = lab / "results"
+    replay = gzip.decompress((record / "replay.json.gz").read_bytes()).decode()
+    captures = base64.b64encode((record / "captures.tar.xz").read_bytes()).decode()
+    summary = json.loads((record / "summary.json").read_text())
+    js += "\n;" + (lab / "view.js").read_text()
+    js += f'\ngateReplay({replay},{json.dumps(summary)},"{captures}");\n'
     (OUT / "app.js").write_text(js)
     html = (WEB / "index.html").read_text()
     html = html.replace("<!-- R37 -->", (ROOT / "r37/view.html").read_text())
+    html = html.replace("<!-- R67 -->", (lab / "view.html").read_text())
     # Use the same licensed fonts as Sequencer, including in the offline file.
     css = ""
     for name, weight in (("Space", "300 700"), ("Plex", "500")):
@@ -61,6 +70,7 @@ def build():
         css += f"/* {license} */\n@font-face{{font-family:{name};font-weight:{weight};src:url(data:font/woff2;base64,{font}) format('woff2')}}\n"
     css += (WEB / "style.css").read_text()
     css += (ROOT / "r37/view.css").read_text()
+    css += (lab / "view.css").read_text()
     (OUT / "style.css").write_text(css)
     (OUT / "index.html").write_text(html)
     html = html.replace(

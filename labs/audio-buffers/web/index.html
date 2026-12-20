@@ -13,7 +13,8 @@
     <svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><path d="M3 19V12M9 5V27M15 10V22M21 2V30M27 8V24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>miniMIDI
   </a>
   <span class="division">Audio Buffers</span>
-  <a class="edition mono r37-link" href="#r37">R37 · TDM replay ↓</a>
+  <a class="edition mono r37-link" href="#r37">R37<span class="nav-long"> · TDM replay</span> ↓</a>
+  <a class="mono r67-link" href="#r67">R67<span class="nav-long"> · Sync fault</span> ↓</a>
 </header>
 <main id="switchback">
   <section class="intro">
@@ -84,6 +85,7 @@
       <p>Playback uses the same C++ instrument, rings and TDM messages in WebAssembly. The long jobs replay the measured send decisions. All four channels, including timing markers, matched the corresponding captures byte for byte in offline checks. The browser plays only the selected audio track.</p>
     </details>
   </section>
+  <!-- R67 -->
   <!-- R37 -->
 </main>
 <script src="engine.js"></script>

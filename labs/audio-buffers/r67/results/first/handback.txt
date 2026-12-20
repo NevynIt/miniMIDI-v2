@@ -1,0 +1,72 @@
+faults1
+SRAM image 74860c91301899b69a235365128c9e8eb9b74f46392c8bb97f5bbfc98ca019b9 33776
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4700086', 'tx': '2553433', 'overflow': '1', 'errors': '2'}
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '3804118', 'tx': '647692', 'overflow': '0', 'errors': '10'}
+diag 3 {'slot': '3', 'enabled': '0', 'baud': '115207', 'rx': '3491467', 'tx': '1110281', 'overflow': '0', 'errors': '10'}
+2026-12-20T17:34:15Z idle slot 0 bridges off epoch 2703
+OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+OK PINS slot=1 swclk=26 swdio=27 tx=28 rx=29 run=255 run_enabled=0 uart=pio
+OK PINS slot=2 swclk=3 swdio=2 tx=0 rx=1 run=255 run_enabled=0 uart=uart0
+OK PINS slot=3 swclk=6 swdio=7 tx=4 rx=5 run=255 run_enabled=0 uart=uart1
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+MOVING True APC flagged True Counts 2 1 1 1 1
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4700122', 'tx': '2553434', 'overflow': '1', 'errors': '2'}
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '3804154', 'tx': '647693', 'overflow': '0', 'errors': '10'}
+diag 3 {'slot': '3', 'enabled': '0', 'baud': '115207', 'rx': '3491503', 'tx': '1110282', 'overflow': '0', 'errors': '10'}
+2026-12-20T17:34:20Z idle slot 0 bridges off epoch 2709
+2026-12-20T17:34:20Z {'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}}
+SRAM image 74860c91301899b69a235365128c9e8eb9b74f46392c8bb97f5bbfc98ca019b9 33776
+2026-12-20T17:35:18Z Verify silent handback
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+MOVING True APC flagged True Counts 2 1 1 1 1
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4706136', 'tx': '2554097', 'overflow': '1', 'errors': '2'}
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '3810063', 'tx': '648356', 'overflow': '0', 'errors': '11'}
+diag 3 {'slot': '3', 'enabled': '0', 'baud': '115207', 'rx': '3497396', 'tx': '1110957', 'overflow': '0', 'errors': '10'}
+2026-12-20T17:35:22Z idle slot 0 bridges off epoch 2825
+2026-12-20T17:35:22Z {'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}}
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4706136', 'tx': '2554097', 'overflow': '1', 'errors': '2'}
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '3810063', 'tx': '648356', 'overflow': '0', 'errors': '11'}
+diag 3 {'slot': '3', 'enabled': '0', 'baud': '115207', 'rx': '3497427', 'tx': '1110969', 'overflow': '0', 'errors': '10'}
+2026-12-20T17:35:22Z idle slot 0 bridges off epoch 2825
+2026-12-20T17:35:22Z probe released
+
+control1
+SRAM image 74860c91301899b69a235365128c9e8eb9b74f46392c8bb97f5bbfc98ca019b9 33776
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4706136', 'tx': '2554097', 'overflow': '1', 'errors': '2'}
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '3810063', 'tx': '648356', 'overflow': '0', 'errors': '11'}
+diag 3 {'slot': '3', 'enabled': '0', 'baud': '115207', 'rx': '3497427', 'tx': '1110969', 'overflow': '0', 'errors': '10'}
+2026-12-20T17:35:26Z idle slot 0 bridges off epoch 2825
+OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+OK PINS slot=1 swclk=26 swdio=27 tx=28 rx=29 run=255 run_enabled=0 uart=pio
+OK PINS slot=2 swclk=3 swdio=2 tx=0 rx=1 run=255 run_enabled=0 uart=uart0
+OK PINS slot=3 swclk=6 swdio=7 tx=4 rx=5 run=255 run_enabled=0 uart=uart1
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+MOVING True APC flagged True Counts 2 1 1 1 1
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4706172', 'tx': '2554098', 'overflow': '1', 'errors': '2'}
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '3810099', 'tx': '648357', 'overflow': '0', 'errors': '11'}
+diag 3 {'slot': '3', 'enabled': '0', 'baud': '115207', 'rx': '3497463', 'tx': '1110970', 'overflow': '0', 'errors': '10'}
+2026-12-20T17:35:31Z idle slot 0 bridges off epoch 2831
+2026-12-20T17:35:31Z {'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}}
+SRAM image 74860c91301899b69a235365128c9e8eb9b74f46392c8bb97f5bbfc98ca019b9 33776
+2026-12-20T17:36:34Z No grant, all three arms rejected
+2026-12-20T17:36:42Z Verify silent handback
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+MOVING True APC flagged True Counts 2 1 1 1 1
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4711931', 'tx': '2554701', 'overflow': '1', 'errors': '2'}
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '3815707', 'tx': '648960', 'overflow': '0', 'errors': '12'}
+diag 3 {'slot': '3', 'enabled': '0', 'baud': '115207', 'rx': '3503107', 'tx': '1111585', 'overflow': '0', 'errors': '10'}
+2026-12-20T17:36:46Z idle slot 0 bridges off epoch 2945
+2026-12-20T17:36:46Z {'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}}
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4711931', 'tx': '2554701', 'overflow': '1', 'errors': '2'}
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '3815707', 'tx': '648960', 'overflow': '0', 'errors': '12'}
+diag 3 {'slot': '3', 'enabled': '0', 'baud': '115207', 'rx': '3503138', 'tx': '1111597', 'overflow': '0', 'errors': '10'}
+2026-12-20T17:36:46Z idle slot 0 bridges off epoch 2945
+2026-12-20T17:36:46Z probe released
