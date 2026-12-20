@@ -4,6 +4,8 @@
 
 **Stock boards** · [Download Pico · RP2040](artifacts/sequencer-pico-rp2040.uf2) · [Download Pico 2 · RP2350](artifacts/sequencer-pico2-rp2350.uf2)
 
+**R04 · Glasshouse** · [Edit the score and compare two paths to bar 9](r04/README.md) · [Timestamped deliveries](r04/fixtures/trace.csv). Run `make r04` for the silent offline editor.
+
 **R03 · Jump to nine** · [Hear both landings in 13 seconds](fixtures/r03/two-landings.mp3) · [Play the offline experiment and inspect the trace](fixtures/r03/README.md). Jump over a key-up and keep the low D ringing.
 
 ## Night Train

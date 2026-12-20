@@ -44,6 +44,9 @@ struct Track {
 struct State {
   Frame now = 0;
   Time clock = 0, position = 0;
+  const CueTrack *cues = nullptr;
+  Time cueFrom = 0; // first unserved musical unit (1/1000 tick)
+  Tick nextCue = -1;
   uint32_t seed = 1, run = 0;
   Id serial = 0;
   bool running = false, paused = false;

@@ -1,6 +1,7 @@
 // Text and JSON belong to the desktop/browser adapter. No parser or strings in the player.
 #include "grooves.hpp"
 #include "mini/sequencer.hpp"
+#include "../r04/desktop.hpp"
 #include <algorithm>
 #include <climits>
 #include <cstdio>
@@ -18,16 +19,31 @@ namespace {
 using namespace mini;
 std::vector<Output> outputs;
 std::vector<Notice> notices;
-bool printArp = false;
+struct Change {
+  size_t before; // number of MIDI outputs already handed off in this call
+  CueOutput cue;
+};
+std::vector<Change> changes;
+CueTrack sheet;
+bool printArp = false, clipped = false;
 Sequencer s({nullptr,
              [](void *, const Output &o) {
-               if (outputs.size() < 32768) outputs.push_back(o);
+               if (outputs.size() < 32768)
+                 outputs.push_back(o);
+               else
+                 clipped = true;
                // The monitor adapter chooses this single record route. Record cannot emit or
                // modify the transport. Tap here to retain the original sub-window timestamp.
                if (printArp && o.port == Port::Arp) s.input(Input::Record, o.midi, o.track);
              },
              [](void *, Notice n) {
                if (notices.size() < 1024) notices.push_back(n);
+             },
+             [](void *, const CueOutput &cue) {
+               if (changes.size() < 32768)
+                 changes.push_back({outputs.size(), cue});
+               else
+                 clipped = true;
              }});
 std::string json;
 void number(int64_t v) {
@@ -55,6 +71,18 @@ void push(int64_t v) {
   json += ']';
 }
 void detail() {
+  if (s.cues()) {
+    json += ",\"span\":";
+    list(sheet.length(), sheet.loops(), sheet.points(), CueTrack::maxPoints, CueTrack::maxCues);
+    json += ",\"cues\":[";
+    for (int i = 0; i < sheet.rows(); ++i) {
+      CueRow r;
+      sheet.row(i, r);
+      const auto &c = r.cue;
+      list(r.id, c.at, c.kind, c.target, c.value, c.duration, c.endValue, c.intervals);
+    }
+    json += ']';
+  }
   json += ",\"rows\":[";
   for (int i = 0; i < s.rows(); ++i) {
     Row r;
@@ -110,6 +138,13 @@ const char *snapshot(Result r, int mode) {
   json += ",\"out\":[";
   for (auto &o : outputs)
     list(o.frame, o.position, o.track, o.port, o.midi.status, o.midi.a, o.midi.b, o.midi.source, o.id);
+  if (s.cues()) {
+    json += "],\"changes\":[";
+    for (const auto &event : changes) {
+      const auto &c = event.cue;
+      list(event.before, c.frame, c.at, c.id, c.kind, c.target, c.value);
+    }
+  }
   json += "],\"notices\":[";
   for (auto &n : notices)
     list(n.frame, n.result.status, n.result.id);
@@ -143,12 +178,18 @@ const char *snapshot(Result r, int mode) {
     list(q.id, q.op, q.target.track, q.target.slot, p.at, q.frame);
   }
   json += ']';
+  if (clipped) json += ",\"clipped\":true";
   if (mode) detail();
   json += '}';
   return json.c_str();
 }
 Result apply(const char *line) {
   constexpr Result bad{Status::Invalid};
+  if (!std::strncmp(line, "unpack ", 7)) {
+    if (!desktop::restore(s, sheet, line + 7)) return bad;
+    printArp = false;
+    return {};
+  }
   char op[20]{};
   int n = 0;
   while (*line && *line != ' ' && n < 19)
@@ -173,6 +214,20 @@ Result apply(const char *line) {
     return Midi{uint8_t(x[i]), uint8_t(x[i + 1]), uint8_t(x[i + 2]), uint8_t(x[i + 3])};
   };
   if (is("state")) return {};
+  if (is("cues")) {
+    if (n != 2 || unsigned(x[1]) > 1) return bad;
+    if (!s.cues()) sheet.clear();
+    const auto r = sheet.span(tr, x[1]);
+    if (r) s.bind(&sheet);
+    return r;
+  }
+  if (is("cue")) {
+    if (!s.cues() || (n != 5 && n != 8) || tr < 0 || unsigned(x[2]) > unsigned(CueKind::Parameter))
+      return bad;
+    Cue c{x[1], CueKind(x[2]), x[3], x[4], x[5], x[6], x[7]};
+    return tr ? sheet.update(tr, c) : sheet.add(c);
+  }
+  if (is("uncue")) return s.cues() && n == 1 && tr > 0 ? sheet.erase(tr) : bad;
   if (is("load")) {
     if (tr < 0 || tr > 5) return bad;
     printArp = false;
@@ -274,8 +329,16 @@ Result apply(const char *line) {
 }
 } // namespace
 extern "C" EXPORT const char *run(const char *line, int mode) {
+  clipped = false;
   outputs.clear();
   notices.clear();
+  changes.clear();
+  if (!std::strcmp(line, "pack")) {
+    desktop::hex.clear();
+    if (!score::save(s, desktop::append)) return snapshot({Status::Invalid}, mode);
+    json = "{\"result\":[0,0],\"hex\":\"" + desktop::hex + "\"}";
+    return json.c_str();
+  }
   auto r = apply(line);
   if (mode < 0) return "";
   return snapshot(r, mode);

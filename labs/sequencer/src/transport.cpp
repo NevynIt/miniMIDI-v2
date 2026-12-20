@@ -40,10 +40,8 @@ void Sequencer::advanceStep() {
   const Time grid = step * unit;
   const Time target = (d.position / grid + 1) * grid;
   play();
-  while (d.running && d.position < target) {
-    // At an external tempo ramp the next increment can change on each service.
-    advance(d.sync == Clock::Following ? 1 : (target - d.position + d.rate - 1) / d.rate);
-  }
+  // Re-evaluate the distance after each tempo cue or clock adjustment.
+  service(UINT64_MAX, target);
   pause();
 }
 void Sequencer::stop() {
@@ -71,7 +69,7 @@ void Sequencer::stopTransport(bool rewind) {
   while (d.pendingCount)
     cancelSlot(d.pendingCount - 1);
   d.running = d.paused = false;
-  if (rewind) d.position = 0;
+  if (rewind) d.position = d.cueFrom = 0;
   d.historyCount = d.historyStart = 0;
   d.droppedBefore = -1;
   d.skipped = 0;
@@ -105,6 +103,7 @@ Result Sequencer::seek(Tick pos) {
   const Time delta = pos * unit - d.position;
   d.skipped += delta;
   d.position += delta;
+  d.cueFrom = d.position;
   auto follows = [&](int tr) { return !d.patterns[tr][d.track[tr].slot].freeFrames; };
   // A later Stop or launch must not go looking for an old key-up in the
   // destination pattern. A real release that we play there still works.
@@ -150,6 +149,7 @@ void Sequencer::markOne() {
   auto phase = d.position % measure;
   if (phase) {
     d.position += measure - phase;
+    d.cueFrom = d.position;
   }
   if (d.keyCount) d.arpDue = d.clock;
 }

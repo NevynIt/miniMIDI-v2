@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; media-src 'none'">
+<title>Glasshouse · miniMIDI score</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#143731;--muted:#546560;--line:#c8cec1;--paper:#f3f2e9;--light:#fffef6;--lime:#d8f78a;--peach:#ffb586;--accent:#bb4620;--mono:'SFMono-Regular','Liberation Mono',monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 'Helvetica Neue',Arial,sans-serif}
+main,header{width:min(1210px,94%);margin:auto}
+header,.row,nav,.brand,.head,.title,.tools,.legend{display:flex;align-items:center;gap:12px}
+header,.head,.row,.title{justify-content:space-between}
+header{height:74px;border-bottom:1px solid var(--line)}
+.brand{color:inherit;text-decoration:none;font-size:21px;font-weight:800;letter-spacing:-.06em;gap:8px}
+.brand svg{height:30px;width:30px}
+button,input,select{font:inherit;color:inherit;min-width:0}
+button,input,select,aside,.trace{border:1px solid var(--line);border-radius:8px;background:var(--light)}
+button{cursor:pointer;padding:9px 14px;font-weight:600;line-height:1.2;font-size:14px}
+button:hover:enabled{border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+.primary,[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #ff7b32;outline-offset:2px}
+.title{padding:27px 0 23px;flex-wrap:wrap}
+h1,h2,p{margin:0}
+h1{font:normal clamp(40px,5vw,70px)/1 Georgia,'Liberation Serif',serif;letter-spacing:-.055em}
+h2{font-size:19px;letter-spacing:-.035em}
+.title p{margin:8px 0 0;color:var(--muted);font-size:16px}
+.kicker,.sub,th,.readout small,.bars button{font:600 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.kicker{color:var(--accent);margin-bottom:8px}
+.sub,th{color:var(--muted)}
+.tag{border:1px solid #aeb8a9;border-radius:20px;padding:8px 13px;font:600 12px var(--mono)}
+.tag::before{content:"";display:inline-block;width:8px;height:8px;background:#41725c;border-radius:50%;margin-right:7px}
+.layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(325px,1fr);gap:20px;align-items:start}
+section{min-width:0}
+.panel,aside,.trace{border-radius:16px;padding:24px}
+.panel{color:var(--paper);background:var(--ink)}
+.panel .sub{color:#c3d6c6}
+.legend{font-size:13px;font-weight:600}
+.straight{color:var(--lime)}
+.jump{color:var(--peach)}
+#chart{display:block;width:100%;margin:12px 0 2px}
+.bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px}
+.bars button{padding:8px 0;color:#daeadf;background:#244943;border:0;border-radius:5px;font-size:13px;letter-spacing:0}
+.bars button[aria-pressed=true],.bars button:hover{background:#f9f8df;color:var(--ink)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:24px}
+.readout{border-top:1px solid #487166;padding-top:14px;min-width:0}
+.readout small{display:block}
+.readout strong{display:block;color:white;font:normal clamp(22px,2.4vw,36px)/1.22 Georgia,serif;letter-spacing:-.04em;margin:8px 0 10px}
+.readout p{font:13px/1.65 var(--mono);color:#eaf1dd}
+.pan{height:6px;border-radius:6px;background:#416861;margin:16px 5px 13px;position:relative}
+.pan:before,.pan:after{content:'';position:absolute;left:50%;top:-2px;height:10px;width:1px;background:var(--paper)}
+.pan:after{width:14px;height:14px;border:2px solid var(--ink);background:currentColor;border-radius:50%;left:var(--pan);top:50%;transform:translate(-50%,-50%)}
+aside,.trace{background:var(--light)}
+aside .row{margin-bottom:16px}
+label{display:block;color:var(--muted);font-size:13px;font-weight:600;min-width:0}
+input,select{font-size:15px;color:var(--ink);background:#f9f9f2;margin-top:5px;width:100%;padding:10px 8px;font-weight:500;min-height:42px}
+form{margin-top:14px;border-top:1px solid var(--line);padding-top:13px}
+.fields{display:grid;gap:10px;grid-template-columns:repeat(6,1fr);margin:12px 0}
+.fields label{grid-column:span 3}
+.third label{grid-column:span 2}
+.fields label.wide{grid-column:span 6}
+.tools{flex-wrap:wrap;gap:8px}
+.tools .primary{flex:1}
+#remove{color:#a73519}
+.hint,#message{font-size:13px;color:var(--muted);margin:12px 0}
+#message{margin-bottom:0}
+#message.error{color:#972d0c}
+.trace{margin:18px 0 0}
+.trace .row{flex-wrap:wrap}
+.trace nav{gap:4px}
+.trace nav button{padding:7px 12px;font-size:13px}
+.table{max-height:272px;overflow:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;font:13px var(--mono);text-align:left}
+th{padding:8px 4px;position:sticky;top:0;background:var(--light)}
+td{padding:10px 4px;border-top:1px solid #e4e6d9}
+td button{font:inherit;background:transparent;padding:0;border:0;text-align:left;text-decoration:underline;text-decoration-color:#8ba299;text-underline-offset:3px}
+footer{padding:24px 0;font:13px var(--mono);color:var(--muted)}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.side{display:contents}aside{grid-row:2}.trace{grid-row:3;margin:0}.tag{display:none}.readout strong{font-size:30px}.title{padding:18px 0}}
+@media(min-width:901px){.layout{grid-template-rows:auto 1fr}.side{grid-row:1/3;grid-column:2}.trace{margin:0}}
+@media(max-width:520px){header{height:64px}nav{gap:5px}button{padding:8px;font-size:13px}.brand{font-size:18px;gap:5px}.brand svg{width:25px}main,header{width:94%}.panel,aside,.trace{padding:15px}.compare{gap:12px;margin-top:16px}.readout p{font-size:11px}.readout strong{font-size:22px}.readout small{letter-spacing:0}.title p{font-size:14px}h2{font-size:17px}.bars button{font-size:11px}table{font-size:11px}th{font-size:10px}.legend{gap:8px;font-size:11px}.readout .pan{margin:14px 5px}.kicker{font-size:10px}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/minimidi" aria-label="miniMIDI Labs index">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#143731"/><path stroke="#d8f78a" stroke-width="3.5" stroke-linecap="round" d="M7 21V11m6 13V7m6 14V11m6 4V7"/></svg>miniMIDI
+  </a>
+  <nav aria-label="Score file"><button id="reset">Original</button><button id="open">Open</button><input id="file" type="file" accept=".sqc" hidden><button class="primary" id="save">Save score</button></nav>
+</header>
+<main>
+  <div class="title">
+    <div><div class="kicker">Sequencer / 04 &nbsp; · &nbsp; Glasshouse</div>
+      <h1>Two ways into bar 9.</h1>
+      <p>Follow the score or jump from bar 2. Pick a bar to see what made it through.</p>
+    </div>
+    <div class="tag">Silent · 48 kHz reference</div>
+  </div>
+  <div class="layout">
+    <section class="panel" aria-label="Compare the two performances">
+      <div class="head"><h2>Pan across 12 bars</h2><div class="legend"><span class="straight">━ Straight</span><span class="jump">┄ Jump</span></div></div>
+      <svg id="chart" role="img" aria-label="Pan, right at the top and left at the bottom, with the jump over bars 2 to 8" viewBox="0 0 720 130"></svg>
+      <div class="bars" aria-label="Choose a bar" id="bars"></div>
+      <div class="compare" aria-live="polite">
+        <div id="straight" class="readout straight"></div><div id="jump" class="readout jump"></div>
+      </div>
+    </section>
+    <div class="side"><aside>
+      <div class="row"><h2>Score editor</h2><button id="add">+ Add event</button></div>
+      <label>Event<select id="events"></select></label>
+      <form id="edit">
+        <label>Action<select id="kind"></select></label>
+        <div class="fields third">
+          <label>Bar<input type="number" id="bar" min="1" max="12" required></label>
+          <label>16th<input type="number" id="sixteenth" min="1" max="16" required></label>
+          <label>+ ticks<input type="number" id="offset" min="0" max="719999" required></label>
+        </div>
+        <div id="fields" class="fields"></div>
+        <p id="help" class="hint"></p>
+        <div class="tools"><button id="apply" type="submit" class="primary">Apply edit</button>
+          <button type="button" id="remove">Delete</button><button type="button" id="undo">Undo</button></div>
+      </form>
+      <p role="status" id="message">Opening the local score…</p>
+    </aside></div>
+    <section class="trace">
+      <div class="row"><h2 id="heading">Delivery order</h2>
+        <nav aria-label="Trace path"><button id="through">Straight</button><button id="cut">Jump 2 → 9</button></nav>
+      </div>
+      <div class="table"><table><thead><tr><th>Frame</th><th>Offset</th><th>Action</th><th>Value</th></tr></thead><tbody id="trace"></tbody></table></div>
+      <p class="hint">Frame counts start at zero. The offset is measured within a 48-frame window. Choose an underlined action to edit its source.</p>
+    </section>
+  </div>
+  <footer id="footer"></footer>
+</main>
+<script src="../build/engine.js"></script>
+<script src="fixture.js"></script>
+<script src="editor.js"></script>
+</body>
+</html>
