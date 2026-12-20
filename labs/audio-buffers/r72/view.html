@@ -1,0 +1,51 @@
+<section id="r72" aria-labelledby="rot-title">
+  <div class="r37-row"><strong class="mono">R72 &nbsp; / &nbsp; PHYSICAL CAPTURES</strong><a href="#r71">Synthetic checks ↓</a></div>
+  <h2 id="rot-title">Does the old line stay high?</h2>
+  <p>Try 0, 8 and 16 blank bits between writers. The third board samples both data pins and both clocks together. A supplies the clocks throughout. Each writer has its own wire.</p>
+  <div class="r37-panel">
+    <div class="r37-row">
+      <div class="r37-marks" id="rot-pairs" role="group" aria-label="Writer order"></div>
+      <span class="mono" id="rot-observer"></span>
+    </div>
+    <div class="r37-marks" id="rot-modes" role="group" aria-label="Compare cases">
+      <button data-rot="g0">0 bits</button><button data-rot="g8">8 bits</button><button data-rot="g16">16 bits</button><button data-rot="g32">32 bits</button><button data-rot="missed">Missed sync</button><button data-rot="exact">Every frame</button>
+    </div>
+    <div class="rot-controls">
+      <label>Signal or fault<select id="rot-test"></select></label>
+      <label>Capture<select id="rot-shot"></select></label>
+      <label>Boundary<select id="rot-event"></select></label>
+    </div>
+    <div class="rot-graph">
+      <div id="rot-pins" class="mono"></div>
+      <svg id="rot-lines" role="img" aria-label="Measured pin levels in time order" viewBox="0 0 840 192" preserveAspectRatio="none"></svg>
+    </div>
+    <div class="r37-row mono"><span id="rot-start"></span><span id="rot-span"></span><span id="rot-end"></span></div>
+    <input id="rot-pan" type="range" min="0" max="31999" value="0" aria-label="Centre sample">
+    <div class="r37-row">
+      <div class="r37-marks" id="rot-zooms" role="group" aria-label="Samples in view">
+        <button data-span="80">80 samples</button><button data-span="160">160</button><button data-span="480">480</button><button data-span="2500">One frame</button>
+      </div>
+      <button id="rot-home">Back to event</button>
+    </div>
+    <output id="rot-read" aria-live="polite">Loading the observer record…</output>
+    <p id="rot-detail"></p>
+    <p id="rot-local"></p>
+  </div>
+  <div class="r37-files" id="rot-compare">
+    <button id="rot-old">See A start one bit late</button>
+    <button id="rot-new">Check the same word after the fix</button>
+  </div>
+  <p>With C sending the number, A once started at bit 129 instead of 128. The revised PIO counts from the next blank bit so that it has time to finish checking the number.</p>
+  <h3>Smallest observed level gap in each direction</h3>
+  <p>Select any result to inspect its trace. Each direction includes changes within a frame and across frame wrap. A dash opens an ambiguous transition that prevented a reliable minimum.</p>
+  <div class="rot-table"><table id="rot-summary"></table></div>
+  <p id="rot-budget"></p>
+  <details>
+    <summary>What the three boards could measure</summary>
+    <p id="rot-quality"></p>
+    <p>The shaded interval runs between observed threshold crossings. Positive means a gap, negative means both pins retained the active level together. The uncertainty allows one sample per edge. A weak opposite bias discharges each line after a known last bit. Wire capacitance, coupling and input thresholds can all move the crossing.</p>
+    <p>Each transmitter records its own PIO output enables. The two records can name the same bit, but their local clocks cannot time one driver against the other. The observer sees voltage levels only. Keep the outputs separate. A shared circuit still needs independent exclusion and measured switching times at the intended load.</p>
+    <p>In these two-writer tests the vote and commit decisions are injected into the queues. R67 exercised the live exchange. In the halt tests one sender CPU is stopped across the flight. Reset follows a clock stop, and the next arm uses a fresh session. The digital records cannot resolve a transient during reset.</p>
+  </details>
+  <div class="r37-files"><button id="rot-capture">Download all raw traces</button><button id="rot-save">Download measurements</button></div>
+</section>

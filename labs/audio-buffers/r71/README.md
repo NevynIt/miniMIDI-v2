@@ -1,5 +1,7 @@
 # R71 · One YD observes two transmitters
 
+The [physical R72 follow-up](../r72/README.md) updates the common runner, firmware and physical decoder. The original R71 build sizes and digest below refer to revision `8e877a8`. The synthetic fixtures still use the original timing checks.
+
 [Live offline replay](https://ai.dweomyr.it/minimidi/audio-buffers/#r71) · [Test records](results/offline.json) · [Decoder](decode.py) · [Capture program](scope.pio) · [Firmware](bench.cpp)
 
 **Offline only.** R41 retained the YD bench. No devices were opened or flashed. All new traces in the page are synthetic. R38 and R67 evidence comes from previously saved sender records on separate clocks. The common-clock physical test, sample rate measurement and electrical conclusions remain open for R72.
