@@ -91,6 +91,14 @@ async function check(browser, width) {
       case "undertow.html":
         await undertow(page);
         break;
+      case "pool.html":
+        await page.waitForSelector("main:not([inert])");
+        await page.click("#load");
+        assert.match(await page.textContent("#status"),/31 pages free/);
+        await page.click("#pack");
+        await page.click("#load");
+        assert.equal(await page.textContent("#size"),"16");
+        break;
       case "native.html":
         await page.waitForSelector("main:not([inert])");
         await page.click("#stage");

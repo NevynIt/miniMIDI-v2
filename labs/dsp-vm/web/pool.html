@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Make room for the VM · DSP Lab · miniMIDI</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="pool.css" />
+  <script type="module" src="pool.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a href="/minimidi" aria-label="miniMIDI Labs">
+        <svg viewBox="0 0 42 32" width="38" fill="none" stroke="currentColor"
+          stroke-width="3.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 14v4m7-11v18m7-22v26m7-16v22m7-15v8" />
+        </svg>miniMIDI
+      </a>
+      <span>DSP Lab</span>
+    </div>
+    <div class="spacer"></div>
+    <a class="action" href="demos.html">Demos</a>
+    <a class="action" href="native.html">Glass to Wire</a>
+  </header>
+  <main inert>
+    <div class="intro">
+      <small>R35 · C++ page manager in WASM</small>
+      <h1>Make room <em>for the</em> <span>VM</span></h1>
+      <p>The interpreter needs ten pages in a row. Try loading it, then close the gaps.</p>
+    </div>
+    <div class="deck">
+      <section>
+        <div class="line"><small>SRAM · 64 × 1 KiB</small><button id="restart">↺ Reset</button></div>
+        <div class="stats">
+          <div><b id="free">–</b>free pages</div>
+          <div><b id="longest">–</b>largest gap</div>
+          <div><b id="size">–</b>FM + VM pages</div>
+        </div>
+        <div id="pages" aria-label="SRAM in address order"></div>
+        <div class="key">
+          <span class="fm">FM</span><span class="vm">VM</span><span class="addon">Tables + patches</span>
+          <span class="data">Other data</span><span class="gap">Free</span>
+        </div>
+        <div class="buttons">
+          <button id="load" class="primary">Load VM</button>
+          <button id="pack">Compact</button>
+        </div>
+        <p role="status" id="status">Starting the page manager…</p>
+      </section>
+      <div class="side">
+        <section>
+          <div class="line"><small>Instrument library</small><output id="usage"></output></div>
+          <div id="group" class="buttons" role="group" aria-label="Change grouping and reset the pool">
+            <button id="kit" aria-pressed="true">Packed</button>
+            <button id="split" aria-pressed="false">Separate</button>
+          </div>
+          <div id="sounds"><span>Entry</span><span>FM2</span><span>FM1</span><span>FM5</span><span>FM32</span></div>
+          <p id="tip"></p>
+        </section>
+        <section>
+          <div class="line"><small>Other data</small><output id="dataSize"></output></div>
+          <div class="line" id="fill">
+            <label for="amount">Pages</label>
+            <input id="amount" type="number" min="1" max="64" step="1" value="6" required />
+            <button id="add">Add</button>
+            <button id="clear">Clear data</button>
+          </div>
+          <p>Tap a grey group to free it. Add a new one to try your own layout.</p>
+        </section>
+        <aside>
+          <small>Arm replay · offline</small>
+          <p><strong>105,600 samples matched</strong> with 30 voices. A separate six-operator note kept its phases and feedback through two moves.</p>
+        </aside>
+      </div>
+    </div>
+    <details>
+      <summary>What moves, and what stays put?</summary>
+      <p>The four FM algorithms share one 1,024-byte table and a 72-byte envelope helper. Switch grouping to reset the layout. Packed keeps all four together. Separate lets you unload each algorithm independently.</p>
+      <p>The first VM entry adds ten interpreter pages, two sine pages and one page holding four short programs. Later entries reuse them. The last VM release frees all thirteen. Voices and a 9,256-byte VM workspace live outside this map.</p>
+      <p>This page runs the C++ allocator and linker on real Arm bytes. The render checks ran in Cortex-M33 emulation. Compaction requires playback to be parked. Physical timing remains unmeasured.</p>
+    </details>
+  </main>
+</body>
+</html>

@@ -35,6 +35,7 @@ files.update({p.name: p for p in dist.glob("*.wasm")})
 files["player.wasm"] = Path("build-sampler/player.wasm")
 files["r17.js"] = Path("build-r17-web/full/labs/usb-descriptors/build/studio-sim/pico.js")
 files["r18.js"] = Path("build-r18/r18.js")
+files["r35.js"] = Path("build-r35/r35.js")
 for module in ("indexer.js", "samples.js"):
     files[module] = Path("../mmedia/src") / module
 
