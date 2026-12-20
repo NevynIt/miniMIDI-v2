@@ -4,7 +4,7 @@
 
 In Undertow, press **Listen**, then **Show five edits** and **Listen** again. The cursor follows the same samples you can save as WAV.
 
-**[Make room for the VM](https://ai.dweomyr.it/minimidi/dsp-vm/pool.html)** · Try **Load VM → Compact → Load VM**. Share it across four FM sounds, then release them. [R35 Arm replay and Studio budget](r35/README.md).
+**[Make room for the VM](https://ai.dweomyr.it/minimidi/dsp-vm/pool.html)** · Try **Load VM → Compact → Load VM**. [R35 Arm replay and Studio budget](r35/README.md) · [R36 physical timings](r36/README.md) · [Compare on the chart](https://ai.dweomyr.it/minimidi/dsp-vm/pool.html#timing).
 
 **[Glass to Wire](https://ai.dweomyr.it/minimidi/dsp-vm/native.html)** · Press **Listen → Load B → Swap to Wire**. Move **Wire bite**, then switch back. [R17 measurements and recovery](r17/README.md)
 

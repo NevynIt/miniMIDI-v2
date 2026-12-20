@@ -6,6 +6,7 @@
   <title>Make room for the VM · DSP Lab · miniMIDI</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="pool.css" />
+  <script id="board" type="application/json">R36_DATA</script>
   <script type="module" src="pool.js"></script>
 </head>
 <body>
@@ -69,16 +70,55 @@
           <p>Tap a grey group to free it. Add a new one to try your own layout.</p>
         </section>
         <aside>
-          <small>Arm replay · offline</small>
-          <p><strong>105,600 samples matched</strong> with 30 voices. A separate six-operator note kept its phases and feedback through two moves.</p>
+          <small>RP2350 · measured</small>
+          <p><strong>1,000 setup trials</strong> on the board. See how moving the checks to startup changed the cost of a swap. <a href="#timing">Explore timings ↓</a></p>
         </aside>
       </div>
     </div>
+    <section id="timing" aria-labelledby="measured">
+      <div class="line">
+        <small>R36 · RP2350 · 150 MHz</small>
+        <div class="options">
+          <select id="reads" aria-label="Competing DMA reads">
+            <option value="0">Idle bus</option>
+            <option value="1">SRAM reads</option>
+            <option value="2">Flash reads</option>
+            <option value="3" selected>Both reads</option>
+          </select>
+          <select id="percentile" aria-label="Timing statistic">
+            <option value="0">Median</option>
+            <option value="1">P99</option>
+            <option value="2">Worst</option>
+          </select>
+        </div>
+      </div>
+      <h2 id="measured">How long does a swap take?</h2>
+      <p>Move 33 KiB, load the VM, then render the next 32 frames of one held six-operator voice.</p>
+      <div class="strip" role="status">
+        <div>Original<b id="before"></b></div>
+        <div>Verify once<b id="after"></b></div>
+        <div>Block budget<b>666.7 µs</b></div>
+      </div>
+      <p>Verify once checks every part when the image opens and uses a 64-byte index for moves. This requires an immutable image. The simulated card was already in SRAM.</p>
+      <div class="tables">
+        <table>
+          <caption>Setup · µs</caption>
+          <thead><tr><th>Operation</th><th>Original</th><th>Verify once</th></tr></thead>
+          <tbody id="setupRows"></tbody>
+        </table>
+        <table>
+          <caption>One voice · original · µs per block</caption>
+          <thead><tr><th>Algorithm</th><th>Native</th><th>VM</th></tr></thead>
+          <tbody id="voiceRows"></tbody>
+        </table>
+      </div>
+      <p><strong>Playing a full score</strong> with both reads active, 33 native FM2 voices or eight VM voices stayed inside every block. With FM1, the six-operator sound, the counts were 14 and six. At 36 native FM2 voices, buffering covered one slow block. At 37, deliveries arrived late.</p>
+    </section>
     <details>
       <summary>What moves, and what stays put?</summary>
       <p>The four FM algorithms share one 1,024-byte table and a 72-byte envelope helper. Switch grouping to reset the layout. Packed keeps all four together. Separate lets you unload each algorithm independently.</p>
       <p>The first VM entry adds ten interpreter pages, two sine pages and one page holding four short programs. Later entries reuse them. The last VM release frees all thirteen. Voices and a 9,256-byte VM workspace live outside this map.</p>
-      <p>This page runs the C++ allocator and linker on real Arm bytes. The render checks ran in Cortex-M33 emulation. Compaction requires playback to be parked. Physical timing remains unmeasured.</p>
+      <p>The map runs the C++ allocator and linker in WASM on Arm bytes. R35 verified the sound in emulation. R36 timed the original allocator and a second build on a physical Cortex-M33. The figures come from fixed test sequences. Park playback while compacting.</p>
     </details>
   </main>
 </body>

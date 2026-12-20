@@ -2,6 +2,8 @@
 
 [Try the page manager](https://ai.dweomyr.it/minimidi/dsp-vm/pool.html) · [Firmware handoff](HANDOFF.md) · [R17 physical baseline](../r17/README.md)
 
+[R36 measured the pool on the physical RP2350](../r36/README.md), including two ways to validate and move the same components.
+
 **One KiB works as an allocation unit.** A sound can span several adjacent pages. The four FM algorithms together need three pages. Their four short VM programs share one interpreter. All eight entry points together need sixteen pages.
 
 Try **Load VM → Compact → Load VM**. Switch on the remaining three VM entries. The free count stays at 18. Tap a grey group to remove it, or try **Separate** to unload one FM algorithm at a time.

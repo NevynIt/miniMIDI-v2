@@ -80,6 +80,13 @@ for filename, page in pages.items():
         '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         '<link rel="stylesheet" href="plots.css">',
     )
+    if filename == "pool.html":
+        timings = {}
+        with Path("r36/results/stages.csv").open() as f:
+            for row in csv.DictReader(f):
+                group = timings.setdefault(row["bus"], {}).setdefault(row["stage"], {})
+                group[row["image"]] = [float(row[k]) for k in ("medianUs", "p99Us", "maxUs")]
+        html = html.replace("R36_DATA", json.dumps(timings))
     if filename == "native.html":
         results = Path("r17/results")
         takes = {}

@@ -43,6 +43,22 @@ async function test(browser,width) {
   try { await page.waitForSelector("main:not([inert])"); }
   catch(e) {console.error(errors,await read("status"));throw e;}
   await match(1);
+  assert.equal(await read("before"),"1242.9 µs");
+  assert.equal(await read("after"),"432.4 µs");
+  await page.selectOption("#percentile","2");
+  assert.equal(await read("after"),"432.5 µs");
+  await page.selectOption("#reads","0");
+  assert.equal(await read("after"),"431.7 µs");
+  for (const bus of ["0","1","2","3"]) {
+    for (const metric of ["2","1","0"]) {
+      await page.selectOption("#reads",bus);
+      await page.selectOption("#percentile",metric);
+      assert.equal(await page.locator("#setupRows tr").count(),8);
+      assert.equal(await page.locator("#voiceRows tr").count(),4);
+      assert.ok(parseFloat(await read("before"))>1200 && parseFloat(await read("after"))<450);
+    }
+  }
+  await page.locator("#timing").screenshot({path:"build-r35/timing-"+width+".png"});
   await click("#load");
   await match(1);
   assert.match(await read("status"),/31 pages free/);

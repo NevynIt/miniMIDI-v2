@@ -157,3 +157,31 @@ start().then(show).catch(error => {
   report("Couldn’t start the WASM page manager. Refresh to retry.", true);
   console.error(error);
 });
+
+const readings = JSON.parse(get("board").textContent);
+function timing() {
+  const values = readings[get("reads").value];
+  const metric = Number(get("percentile").value);
+  const number = (stage, image = "r36") => values[stage][image][metric].toFixed(1);
+  function rows(target, list) {
+    get(target).replaceChildren(...list.map(items => {
+      const row = document.createElement("tr");
+      items.forEach((value,i) => {
+        const cell = document.createElement(i ? "td" : "th");
+        cell.textContent = value;
+        row.append(cell);
+      });
+      return row;
+    }));
+  }
+  get("before").textContent = number("packLoadFirst") + " µs";
+  get("after").textContent = number("packLoadFirst","r36p") + " µs";
+  rows("setupRows", [
+    ["Open image","open"], ["Reject load","refused"], ["Move 33 KiB","move33"],
+    ["Load VM","addVM"], ["First VM block","firstVM"], ["Move 37 KiB","move37"],
+    ["Move 63 KiB","move63"], ["Rebind only","fixups"],
+  ].map(([label, stage]) => [label,number(stage),number(stage,"r36p")]));
+  rows("voiceRows", algos.map(name => [name,number("N" + name),number("V" + name)]));
+}
+get("reads").onchange = get("percentile").onchange = timing;
+timing();
