@@ -35,6 +35,12 @@ cp labs/sequencer/build/r03/jump.html "$out/sequencer/"
 (cd labs/sequencer && /opt/browser-venv/bin/python r04/page.py)
 cp labs/sequencer/build/r04/Glasshouse.html "$out/sequencer/"
 
+# Render the sweep from the committed traces without the optional desktop kit.
+(cd labs/dsp-vm && mkdir -p build-r05 && ln -s ../r05/results build-r05/native && python3 r05/view.py)
+sed 's|<link rel="stylesheet" href="kit.css" data-ve-kit>|<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="sweep.css">|' \
+    labs/dsp-vm/build-r05/Sweep.src.html > "$out/dsp-vm/sweep.html"
+cp docs/showcase/sweep.css "$out/dsp-vm/"
+
 # Use the reviewed Vite build in the network-free gallery container. Keep the
 # cover sheets and credits in one place. Never publish a user's library.
 mkdir -p "$out/mmedia/assets"

@@ -13,12 +13,12 @@ STATES = {
 
 # Lab, state, related workbench, English and Italian scope.
 PAGES = {
-    "stack-boot": ("Stack Boot", "planned", "probe-hub",
-        "How can a stack keep playing if an effect disappears? The plan covers board discovery, resource allocation, recovery and safe firmware updates.",
-        "Come continuare a suonare se un effetto scompare? Il progetto prevede il riconoscimento delle schede, l’assegnazione delle risorse, il ripristino e l’aggiornamento sicuro del firmware."),
-    "object-store": ("Object Store", "planned", "lua-runtime",
-        "How many samples can play at once from an SD card? This lab will cover flash and SD storage, a common file system and read-only snapshots over USB.",
-        "Quanti campioni si possono riprodurre insieme da una scheda SD? Il laboratorio studierà la memoria flash, le schede SD, un file system comune e le copie in sola lettura via USB."),
+    "stack-boot": ("Stack Boot", "planned", "audio-buffers",
+        "What happens when an effect drops out? In a three-board test, all 24 notes played and the dry signal survived. The reset cut off the remaining echoes.",
+        "Cosa succede se un effetto si interrompe? In una prova con tre schede sono state eseguite tutte le 24 note. Il segnale diretto è rimasto intatto, ma il riavvio ha interrotto le ultime ripetizioni dell’eco."),
+    "object-store": ("Object Store", "planned", "mmedia",
+        "How many streams fit the SD card’s read budget? Replaying the measured timings offline supported eight 16-bit stereo streams at 48 kHz at normal speed and four at double speed. This test measured reads only.",
+        "Quanti flussi può sostenere la scheda SD? La simulazione basata sui tempi di lettura misurati ha sostenuto otto flussi stereo a 16 bit e 48 kHz a velocità normale e quattro a velocità doppia. La prova riguarda solo la lettura."),
     "config-compiler": ("Config Compiler", "parked", "lua-runtime",
         "This proposal turns configuration text into linked binary packages with references, alignment and embedded Lua expressions. Explore binary packing in Lua Runtime.",
         "La proposta trasforma il testo di configurazione in pacchetti binari collegati, con riferimenti, allineamento ed espressioni Lua. Esplora la codifica binaria in Lua Runtime."),
@@ -37,7 +37,7 @@ PAGES = {
 }
 
 RELATED = {
-    "probe-hub": "Probe Hub",
+    "probe-hub": "Probe Hub", "audio-buffers": "Switchback", "mmedia": "mMedia",
     "lua-runtime": "Lua Runtime", "config-compiler": "Config Compiler", "dsp-vm": "DSP-VM",
 }
 

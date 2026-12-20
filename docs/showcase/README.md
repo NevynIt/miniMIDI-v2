@@ -14,6 +14,8 @@ The [mMedia sample browser](../../labs/mmedia/README.md) runs at `mmedia/`. When
 
 The build also compiles Switchback, APC Surfaces and Virtual Rig from the same source revision as Sequencer. It bundles [Jump to Nine](../../labs/sequencer/fixtures/r03/README.md) with its tested WebAssembly engine. Only the browser files and notices ship. The bench services, measurement logs and private recordings stay outside the gallery.
 
+The silent [Glasshouse editor](../../labs/sequencer/r04/README.md) bundles the Sequencer WASM. The [sweep viewer](../../labs/dsp-vm/r05/README.md) reads the committed traces at build time and uses `sweep.css` in the gallery.
+
 ## Build and preview
 
 Run from the repository root on the host with Bash and the Labs Docker image installed. The build uses a clean Git archive, a disposable container with networking disabled and a fresh checkout for the generated files. It leaves the running labs alone.

@@ -1,0 +1,17 @@
+/* Base styles for the R05 trace viewer when served without the offline kit. */
+:root {
+  color-scheme: dark;
+  --bg: #0b2223; --text: #f6f5ea; --text-dim: #bdd2cd;
+  --border: #345152; --border-bright: #668480;
+  --s-1: .25rem; --s-2: .5rem; --s-3: .875rem; --s-4: 1.25rem; --s-5: 2rem;
+  --t-small: .875rem; --r-1: .5rem;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.5 system-ui,sans-serif }
+main { margin: auto; padding: 0 clamp(.75rem,4vw,2.5rem) 3rem }
+h1, h2 { margin: 0 0 .6em }
+section { margin-top: 2.5rem }
+figure { margin: 0; padding: clamp(.75rem,3vw,1.5rem); background: #112e30; border: 1px solid var(--border); border-radius: .875rem }
+figcaption, .sources { color: var(--text-dim); font-size: .9rem }
+figcaption { border-top: 1px solid var(--border); padding-top: 1rem; margin-top: 1rem }
+.strip > * { min-width: 0 }
