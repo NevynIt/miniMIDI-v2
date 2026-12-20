@@ -95,7 +95,7 @@ count:
     out x, 32
     jmp !osre data
     jmp park
-data:
+public data:
     ; Separate the next TX request from all three RX word boundaries.
     set y, 6
 skip:

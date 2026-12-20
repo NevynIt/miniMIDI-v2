@@ -110,7 +110,10 @@ def clock(s, mode, physical=False):
     ends = edges(s, 32, False)
     check(
         len(ends) == (1 if stop else FRAMES)
-        and all(7 <= y - x <= (17 if physical and not x else 12) for x, y in zip(marks, ends)),
+        and all(
+            7 <= y - x <= (17 if physical and not x else 12)
+            for x, y in zip(marks, ends)
+        ),
         "FS width",
     )
     check(

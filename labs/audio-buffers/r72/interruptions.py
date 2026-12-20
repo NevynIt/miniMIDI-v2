@@ -2,6 +2,7 @@
 
 Use the same guarded SRAM launcher and single image as the regular matrix.
 """
+
 import argparse
 import contextlib
 from pathlib import Path
@@ -18,17 +19,20 @@ from decode import ABC, SIZE, assignment
 class Interruption:
     def __init__(self, cmd, reset):
         _, x, y, test = assignment(cmd)
-        # A must be free to start clocks. Only halt a *sender*.
-        self.board = y if y != "A" else x
+        # A starts clocks. Halt only a non-clock sender before FS. After
+        # a deliberate stop we can reset Y even when it also supplies BCLK.
+        self.board = y if reset or y != "A" else x
         self.slot = ABC.index(self.board) + 1
         self.reset = reset
-        run.require(self.slot in (2, 3) and reset == (test in ("low", "high")), cmd)
+        run.require(
+            (reset or self.slot in (2, 3)) and reset == (test in ("low", "high")), cmd
+        )
         self.record = dict(board=self.board, kind="reset" if reset else "halt")
         self.pad = 0x40014000 + 8 * (3 + self.slot)
 
     def read(self, folder, keys):
         for key in keys:
-            self.record[key], = struct.unpack("<I", (folder / key).read_bytes())
+            (self.record[key],) = struct.unpack("<I", (folder / key).read_bytes())
         print(self.record)
 
     @contextlib.contextmanager
@@ -37,7 +41,7 @@ class Interruption:
             yield
             return
         # DHCSR.S_HALT, DMA trigger remaining, capture remaining, actual pad OE.
-        regs = dict(core=0xe000edf0, trigger=0x50000048, left=0x50000008, pad=self.pad)
+        regs = dict(core=0xE000EDF0, trigger=0x50000048, left=0x50000008, pad=self.pad)
 
         def sample(tag):
             return "; ".join(
@@ -50,10 +54,12 @@ class Interruption:
                 yield
             finally:
                 r.call("wait_halt 400; " + sample("post") + "; resume")
-        self.read(folder, [tag+k for tag in ("pre", "post") for k in regs])
+        self.read(folder, [tag + k for tag in ("pre", "post") for k in regs])
         v = self.record
-        run.require(all(v[t+"core"] & 0x20000 for t in ("pre", "post")), v)
-        run.require(v["pretrigger"] == 1 and not v["posttrigger"] and not v["postleft"], v)
+        run.require(all(v[t + "core"] & 0x20000 for t in ("pre", "post")), v)
+        run.require(
+            v["pretrigger"] == 1 and not v["posttrigger"] and not v["postleft"], v
+        )
         run.require(not (v["prepad"] | v["postpad"]) & 0x2000, v)
         time.sleep(0.01)
 
@@ -66,17 +72,23 @@ class Interruption:
 
         run.gate()
         with g.target.Route(d, fd, 8, self.slot).owned() as r:
-            r.call(sample("before") + "; halt; wait_halt 400; " +
-                   f"dump_image {folder / self.board} {addr:#x} {SIZE}; " +
-                   "sleep 20; " + sample("held"))
+            r.call(
+                sample("before")
+                + "; halt; wait_halt 400; "
+                + f"dump_image {folder / self.board} {addr:#x} {SIZE}; "
+                + "sleep 20; "
+                + sample("held")
+            )
             run.gate()
             ports.pop(self.slot)  # Do not send a command to the workbench after reset.
             r.call(g.target.WATCHDOG)
             time.sleep(0.18)
             r.call(sample("after"))
         self.read(folder, ("before", "held", "after"))
-        run.require(not any(self.record[k] & 0x2000 for k in ("before", "held", "after")),
-                    self.record)
+        run.require(
+            not any(self.record[k] & 0x2000 for k in ("before", "held", "after")),
+            self.record,
+        )
 
     def restore(self, g, d, fd, binary, uid):
         if self.reset:

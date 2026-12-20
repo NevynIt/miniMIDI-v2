@@ -135,6 +135,13 @@ void send_pairs() {
     if (exact && board == A && shot.x == C)
         pio1->instr_mem[addr + numbered_offset_header] =
             pio_encode_wait_gpio(true, 8) | pio_encode_delay(3);
+    if (exact) {
+        // After the last header fall the comparison and counter fetch
+        // reach WAIT HIGH eight ticks later, sometimes missing bit 32.
+        // Spend five ticks in the blank word. Start counting at bit 33
+        // instead, with six complete waits before bit 39. Data stays at 40.
+        pio1->instr_mem[addr + numbered_offset_data] = pio_encode_set(pio_y, 5) | pio_encode_delay(5);
+    }
     park = addr + (exact ? numbered_offset_park : guarded_offset_park);
     auto cfg = exact ? numbered_program_get_default_config(addr) : guarded_program_get_default_config(addr);
     sm_config_set_out_pins(&cfg, 4 + board, 1);

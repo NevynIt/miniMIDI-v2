@@ -20,7 +20,7 @@ LAB = Path(__file__).resolve().parents[1]
 OUT = LAB / "build/r71"
 BASE = Path("/workspace/miniMIDI-v2/labs")
 LEDGER = BASE / "orchestration/rounds/rounds.py"
-IMAGE = "c44a7a419d160fdfe5e9b6f207b232fb9750664413853f0013aaea23bb8f7048"
+IMAGE = "126a0395faa2ac589b0d025cf2cbc4a3b0e3c086ad49f9fd56b89f070ac1bd77"
 
 
 def require(ok, why):
@@ -137,7 +137,9 @@ def snapshot(g, d, fd, folder, addr, cmd, source="R72 pins", loaded=False, fault
                 p.write(b"!")
             for p in ports.values():
                 require(p.read_until(size=80) == b"IDLE\n", "Failed to release")
-    manifest = dict(source=source, command=cmd, boards=stats, image=IMAGE, loaded=loaded)
+    manifest = dict(
+        source=source, command=cmd, boards=stats, image=IMAGE, loaded=loaded
+    )
     if fault:
         manifest["interruption"] = fault.record
     (folder / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
@@ -202,10 +204,16 @@ def physical(claim, cmds, data, loaded=False, faults=None):
             for cmd in cmds:
                 live(claim)
                 fault = faults.get(cmd) if faults else None
-                snapshot(g, device, fd, folder / cmd, addr, cmd, loaded=loaded, fault=fault)
+                snapshot(
+                    g, device, fd, folder / cmd, addr, cmd, loaded=loaded, fault=fault
+                )
                 if fault:
                     live(claim)
                     fault.restore(g, device, fd, binary, uid)
+            # Separate UART-bridge counters at the end of SRAM traffic from
+            # those observed after the watchdog return to flash.
+            with g.Control(device, 2) as c:
+                g.idle(c)
         finally:
             signal.signal(signal.SIGTERM, signal.SIG_IGN)
             signal.signal(signal.SIGINT, signal.SIG_IGN)
@@ -221,6 +229,19 @@ def physical(claim, cmds, data, loaded=False, faults=None):
                 if touched:
                     time.sleep(4.5)
                     g.inspect(device, fd)
+                    # Check actual pad enables as well as both PIO blocks.
+                    with tempfile.TemporaryDirectory() as tmp:
+                        for i, board in g.BOARDS.items():
+                            path = Path(tmp) / board[0]
+                            with g.target.Route(device, fd, 10, i).owned() as route:
+                                route.call(f"dump_image {path} 0x40014020 48")
+                            pins = path.read_bytes()
+                            require(len(pins) == 48, "Short GP4..9 read")
+                            require(
+                                not any(pins[j] & 32 for j in range(1, 48, 8)),
+                                "GP4..9 still enabled",
+                            )
+                            print(g.utc(), board[0], "GP4..9 OE clear")
             finally:
                 with g.Control(device, 2) as c:
                     g.idle(c)
@@ -247,7 +268,9 @@ def main():
     if args.r72 is None:
         print("Offline plan only")
         return
-    require(len(cmds) <= 18, "Split the list to fit the 240 s SRAM lifetime")
+    # Observed ~42 s for 18 complete readbacks. Keep one loading below
+    # the 240 s watchdog return even for a full 3 x 18 rotation.
+    require(len(cmds) <= 54, "Split the list to fit the 240 s SRAM lifetime")
     physical(args.r72, cmds, data, args.load)
 
 
