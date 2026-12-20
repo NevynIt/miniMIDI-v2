@@ -148,6 +148,10 @@ An explicit choice of settings to recall together, such as a sound and a **contr
 
 The performance a player saves for the rig to recall at startup, including the chosen sounds, music and routing.
 
+**Drum bank**
+
+A selection of drum sounds available together on a **control surface**. Several pads can play the same sound at different velocities.
+
 ### Recording and arranging
 
 **Handoff**
@@ -211,6 +215,10 @@ A repeating sequence of **patterns** on one **track**. Each pattern plays for it
 **Scene**
 
 A coordinated choice of what to launch, leave running or stop across **tracks**. Several scenes can use the same **pattern**.
+
+**Song**
+
+A playable arrangement of **tracks**, **patterns** and musical changes that a player can select as a whole. Loading a song prepares it for the player to start.
 
 **Capture point**
 

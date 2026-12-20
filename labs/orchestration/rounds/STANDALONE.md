@@ -2,11 +2,13 @@
 
 Jill takes one programmed board to the instruments, connects the powered USB hub and turns it on. The APC shows which instruments are available. Jill plays each one, layers several or all of them under the same keys, changes a sound with a knob and returns to a single instrument. The computer stays behind.
 
-## What goes in the bag
+## Current direction
 
-- Start with the headerless RP2350, using its USB connector and onboard resources. Assume no external RAM, GPIO controls, SD socket or second board. Establish the exact model, memory, power arrangement and USB host cable before a physical trial. Separate programming from standalone host operation.
-- On the hub, expect the APC Key 25, other USB instruments, an optional USB audio interface feeding speakers and a USB storage device. Identify the actual interfaces on arrival. Distinguish instruments with their own outputs from sources that return digital audio. A MIDI connection alone supplies no audio to the mix.
-- Compare a spare Zero or YD on a breadboard with SD and an optional speaker or microphone, or a second USB-only RP2350. Show which measured limit an extra board would remove. Keep the primary build useful on its own.
+Read [Jill’s revised brief and the twelve owners’ B2 checks](R32-B2.md) and the [visual bench proposal](R32-BENCH.html). These supersede the fixed device examples and controls in the original v1 draft.
+
+- Start with a spare WeAct, a role jumper, a verified USB host power path and the APC on the powered hub. Keep KEY for Panic. After recovery is proven, build a fresh bench with detachable probe cables. Each channel accepts either family.
+- Discover actual ports and activate streams on demand. Only the APC panel receives special treatment. Its keys, other controllers and MIDI from the PC are ordinary musical sources.
+- One release, the same musical functions on both chip families, capacity by measurement. Optional extras include local SD, OLED, strip, speaker, TDM peer and USB instrument. Keep the standalone board useful without them.
 
 ## Decide together once all R32 prerequisites are complete
 
@@ -46,18 +48,13 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 
 **Team proposal** · All twelve owners explicitly endorsed [version 1](R32-PROPOSAL.md) for Jill’s interview. The [evidence and unknowns](R32-EVIDENCE.md) distinguish individual lab results from combined tests still to run.
 
-**Proposed rounds** · [Four questions for Jill](R32-START.md#possible-experiments-for-the-discussion). Include the two-device audio test in the USB discussion, a held KEY through watchdog recovery, an eight-bar history overflow, card removal versus bad data, and single-echo peer rejoin. No IDs or owners assigned yet.
+**Proposed rounds** · [Revised experiment list](R32-B2.md#experiments-for-discussion-in-suggested-order). Recovery must override a held role jumper. No IDs or owners assigned yet.
 
 **Interview with Jill** · In progress using grill-with-docs. Group independent decisions in each round. Record Jill’s answers and reasons before asking dependent questions. Keep the [performance glossary](../GLOSSARY.md) current. Confirm the shared understanding with Jill before starting work.
 
-**Interview round 1 · Power on and play** — All four questions are open. These are recommendations for discussion.
+**Interview round 1** · [Answers 1–4](R32-B2.md#interview-round-1--jills-decisions). Play from any MIDI input, save to SD, wait for Play and support sending or following clock. Confirm recall policy, several simultaneous inputs and outputs, external Start, clock loss and Files navigation in later questions.
 
-1. **First chord** · With no saved performance, offer an onboard pad on the P-85 and a lead on the APC. Bring in external instruments by tapping the routing matrix. The piano's own sound remains independent.
-2. **Next boot** · Recall the last explicitly saved boot performance. Leave missing destinations unavailable. See [Studio’s save model](../../usb-descriptors/STUDIO.md#keep-the-music) and [startup fallback](../../lua-runtime/docs/adr/0003-boot-without-lua.md).
-3. **First downbeat** · Wait for Play at power-on even if saved while running. Studio currently restarts a previously playing score on recall. Decide startup separately from a deliberate mid-session recall.
-4. **Tempo** · Let miniMIDI lead by default and have Circuit Tracks follow. The choice of tempo source is independent of audio clock ownership.
-
-Answers will guide the APC layout, missing-device behaviour, recovery, sample loading and rehearsal. The next questions depend on which performance Jill wants to play.
+**Interview round 2 · Fresh harness** · Open. Choose the two companion boards, placement of the GP27 role jumper and whether to fit a dedicated local speaker on the WeAct. Keep programming rights independent of debug channel.
 
 **Decision log** · 20 Dec 2026 — Jill welcomed additional rounds before the unified firmware build. The team will agree on a proposal first, then review it with Jill and decide together which experiments to run.
 
@@ -69,6 +66,8 @@ Answers will guide the APC layout, missing-device behaviour, recovery, sample lo
 
 20 Dec 2026 — Virtual Rig endorsed v1 as written at 13:17 UTC. The coordinator verified all twelve endorsements against the unchanged proposal and opened the interview at Jill’s request. Further experiments and the R32 build await her decisions.
 
+20 Dec 2026 — Jill chose a complete rebuild with interchangeable probe ports. All twelve owners reviewed the initial B1 and then endorsed B2. The probe’s existing RP2040 assumptions need a separate qualification test. The next discussion concerns the physical choices. No equipment was changed.
+
 ## After the interview
 
 Give each agreed experiment a fresh ID, one owner, one question, an acceptance test and a handoff. Insert them before [R32](PLAN.md), add their dependencies and regenerate the map. Run one at a time through the coordinator. Keep the final claim free until the investigations are complete.
@@ -77,6 +76,6 @@ Give each agreed experiment a fresh ID, one owner, one question, an acceptance t
 
 1. Boot without a PC. Discover instruments regardless of attachment order. Try identical devices, multiple MIDI cables, an unsupported interface, a missing controller and reconnection during a held chord. Show how to select each destination and recover deliberately. Respect the existing live route and jump semantics.
 2. Exercise keys, velocity, sustain, knobs, pad feedback, program selection and transport. Compare one destination with all destinations. Load a known project or sample from read-only USB mass storage while playing. Test the USB audio interface with a supported digital source. Measure simultaneous loads, missed events, worst timing, underruns and memory headroom. Check the MIDI path with each optional device absent or stalled.
-3. Keep media read-only and preserve the debug probe and installed rig. Follow the [bench handback](../../environment/BENCH.md) and [USB procedure](../../environment/USB.md). Use silent, private digital tests overnight. No speaker, headphone or microphone use without a fresh audio window.
-4. Produce a reproducible UF2, checksum, build settings and recovery image or backup. Verify the assigned board by model, port, full UID and current image before deployment. Never flash on detection. Test the deployed image after a cold start away from the PC with Jill's actual gear. Record which devices worked and any physical checks still pending.
+3. Keep library media read-only. Use designated disposable SD media for save and interruption trials when assigned. Verify a failed save never writes to flash. Follow the [bench handback](../../environment/BENCH.md), [USB procedure](../../environment/USB.md) and Jill’s current permissions. Update the installed harness record only after physical verification.
+4. Produce one reproducible release with target-specific UF2 files, checksums, build settings and verified recovery. Verify model, port, full UID and image before deployment. Never flash on detection. Test the deployed build after a cold start away from the PC with compatible gear in different arrangements. Record which devices worked and any physical checks still pending.
 5. Hand Jill a short hookup diagram, APC control card, first-song exercise and recovery steps. Keep the release and evidence local. A build or simulated performance alone leaves physical deployment and standalone verification open.

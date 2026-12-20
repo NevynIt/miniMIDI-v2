@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>miniMIDI · R32 · A new bench for the standalone rig</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#132e40;--teal:#02665e;--grey:#405867;--rule:#c9d8db;--pale:#e5f4ed;--warm:#fff0d9;--amber:#8f4009}
+body{margin:0;color:var(--ink);background:#e8eeed;font:11pt/1.39 "Liberation Sans",Arial,sans-serif}
+.sheet{max-width:210mm;margin:20px auto;background:#fff;padding:13mm 15mm;position:relative}
+header,footer,.tag,.mono{font:700 8.5pt/1.35 "DejaVu Sans Mono",monospace;letter-spacing:.04em}
+header,footer{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:var(--grey)}
+header{border-top:4px solid var(--ink);padding-top:10px;margin-bottom:20px;text-transform:uppercase}
+header strong{font:700 15pt/1 "Liberation Sans",Arial,sans-serif;letter-spacing:-.03em;color:var(--ink);text-transform:none}
+footer{padding-top:9px;margin-top:22px;border-top:1px solid var(--rule);font-size:8pt}
+footer a{text-decoration:none}
+.tag{color:var(--teal);text-transform:uppercase;letter-spacing:.12em}
+h1,h2,h3,p{margin:0 0 8px}
+h1{font-size:27pt;line-height:1.04;letter-spacing:-.035em;margin:8px 0 10px}
+h2{font-size:15pt;line-height:1.13;letter-spacing:-.018em;margin:20px 0 8px}
+h3{font-size:11.5pt;line-height:1.25;color:var(--teal);margin-bottom:5px}
+.lead{font-size:13pt;line-height:1.33;color:var(--grey);margin-bottom:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:14px}
+a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:2px}
+aside{padding:11px 14px;border-left:4px solid var(--teal);background:var(--pale);margin:14px 0}
+aside.warn{background:var(--warm);border-color:#c2641a}
+aside.warn b{color:var(--amber)}
+table{width:100%;border-collapse:collapse;font:10.6pt/1.32 "Liberation Sans",Arial,sans-serif;margin:10px 0}
+td,th{padding:7px 10px 7px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+td:last-child,th:last-child{padding-right:0}
+th{font-size:9pt;color:var(--teal);border-bottom:1.5px solid var(--teal)}
+td:first-child{font-weight:bold;width:21%}
+p.small,.sources{font-size:9.6pt;color:var(--grey)}
+.sources{margin-top:14px}
+.sources a{margin-right:9px;display:inline-block}
+.board{background:var(--ink);padding:11px 15px 12px;border-radius:10px;color:white}
+.pinrow{display:grid;grid-template-columns:1fr 1fr 2fr 1fr 1fr;gap:5px;align-items:center;margin-top:3px;text-align:center;font:700 9.2pt/1.28 "DejaVu Sans Mono",monospace}
+.pinrow span{background:#304b5b;padding:2px;border-radius:3px}
+.pinrow i{color:#d8e6e9;font-size:8pt;font-style:normal;font-weight:400}
+.pinrow .sd{background:#97eed3;color:#12372e}
+.pinrow .peer{background:#b4d7ff;color:#092e4d}
+.pinrow .key{background:#ffdf9a;color:#563109}
+.pinrow .rail{background:#f9e3e1;color:#6b2017}
+.pinrow .gnd{background:#dae6e8;color:#213948}
+.pinrow .usb{background:#fff;color:var(--ink);justify-self:center;padding:2px 14px}
+.boardcap{display:flex;justify-content:space-between;align-items:center;font-size:9pt;font-weight:bold;gap:12px}
+.keyline{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;font-size:9.4pt;margin:6px 0;color:var(--grey)}
+.keyline b:before{content:"";display:inline-block;width:10px;height:10px;background:var(--c);border:1px solid #536a73;margin-right:5px;vertical-align:-1px}
+label{display:flex;gap:10px;margin:0;padding:9px 0;border-bottom:1px solid var(--rule);cursor:pointer}
+input{flex:0 0 16px;height:16px;width:16px;accent-color:var(--teal);margin:3px 0 0}
+label:has(input:checked){background:var(--pale)}
+.band{background:var(--ink);color:#fff;padding:14px 16px;margin:12px 0}
+.band strong,.band .tag{color:#9eefd9}
+.band .tag{margin-bottom:6px}
+.flow{display:flex;align-items:stretch;gap:8px;margin:10px 0;line-height:1.3}
+.flow div{flex:1;background:var(--pale);padding:12px}
+.flow b{color:var(--teal);display:block;margin-bottom:4px}
+.flow span{align-self:center;color:var(--teal)}
+.log{display:grid;grid-template-columns:2fr 3fr;gap:14px;margin-top:15px;font-size:9pt;color:var(--grey)}
+.log div{border-bottom:1px solid #84969c;min-height:32px}
+@media print{
+ @page{size:A4;margin:0}
+ body{background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .sheet{height:296mm;width:210mm;margin:0;break-after:page}
+ .sheet:last-child{break-after:auto}
+ #p2,#p3,#p4,#p6{font-size:10.6pt;line-height:1.33}
+ #p2 h2,#p3 h2,#p4 h2,#p6 h2{margin-top:16px}
+ #p2 aside,#p3 aside,#p4 aside,#p6 aside{padding:10px 12px;margin:12px 0}
+ #p4 td,#p4 th{padding-top:5px;padding-bottom:5px}
+ #p4 td:first-child,#p6 td:first-child{width:16%}
+ #p4 td:nth-child(2){width:17%}
+ #p4 table,#p6 table{font-size:10.3pt;line-height:1.27}
+ #p6 label{padding:7px 0}
+ #p6 td,#p6 th{padding-top:5px;padding-bottom:5px}
+ footer{position:absolute;bottom:10mm;left:15mm;right:15mm}
+}
+@media screen and (max-width:750px){
+ body{background:white}
+ .sheet{margin:0 auto;padding:24px 5vw}
+ .two{grid-template-columns:1fr;gap:10px}
+ h1{font-size:24pt}
+ .flow{flex-direction:column}
+ .flow span{transform:rotate(90deg)}
+ th,td{font-size:10pt;padding:7px 5px 7px 0;overflow-wrap:anywhere}
+ .pinrow{grid-template-columns:1fr 1fr 1.65fr 1fr 1fr;font-size:clamp(10px,2.7vw,12px);gap:3px}
+ .pinrow i{font-size:clamp(8px,2.1vw,10px);overflow-wrap:anywhere}
+ .board{padding:10px 7px}
+ .boardcap{font-size:8pt}
+ header,footer{font-size:7.5pt}
+ header strong{font-size:13pt}
+}
+
+.diagram{display:block;width:100%;height:auto;margin:8px 0}
+#p1 .small{margin-top:7px}
+.oled{border-radius:8px;background:#102635;color:#abf5ef;font:700 10.3pt/1.53 "DejaVu Sans Mono",monospace;padding:13px 15px}
+.oled em{background:#abf5ef;color:#102635;font-style:normal;display:block;padding:1px 5px}
+.pinrow .opt{background:#e8c9fd;color:#502755}
+.pinrow .debug{background:#ffd995;color:#4a2d0b}
+.pinrow .gui{background:#d2ed8e;color:#25360e}
+caption{text-align:left;font-weight:bold}
+.pads{padding:9px;border-radius:8px;background:var(--ink);display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.hit{padding:6px 0;border-radius:3px;text-align:center;font-size:9pt;font-weight:bold;line-height:1.26}
+.hit i{display:block;font:700 10.3pt/1.25 "DejaVu Sans Mono",monospace}
+.hit[data-v="32"]{background:#bee6cb;color:#174234}
+.hit[data-v="64"]{background:#ffed9f;color:#49380b}
+.hit[data-v="96"]{background:#ffb876;color:#602500}
+.hit[data-v="127"]{background:#ff8583;color:#4b0d1b}
+.bank{background:#325272;color:white}
+.sel{background:#b4edff;color:#112d49}
+#p5 .two {grid-template-columns:.94fr 1.15fr}
+#p6 td:first-child{width:20%}
+@media print{
+ #p3 td,#p3 th,#p7 td,#p7 th{padding-top:4px;padding-bottom:4px}
+ #p7{font-size:10.4pt;line-height:1.28}
+ #p7 h2{margin-top:12px}
+ #p7 .flow div{padding:9px}
+ #p7 label{padding:6px 0}
+ #p7 .two{margin-top:10px}
+ #p1,#p5{font-size:10.6pt;line-height:1.34}
+ #p1 h2,#p5 h2{margin-top:14px}
+ #p4 td:nth-child(2){width:auto}
+ #p4 td:first-child{width:22%}
+}
+@media screen and (max-width:640px){
+ .pads{padding:5px;gap:4px}
+ .pair{gap:2px}
+ .hit{font-size:clamp(7.8px,2.4vw,12px);padding:6px 0}
+ .hit i{font-size:clamp(10px,2.5vw,14px)}
+ #p5 .two{grid-template-columns:1fr}
+ footer{gap:5px}
+}
+</style>
+</head>
+<body>
+<section class="sheet" id="p1">
+<header><strong>miniMIDI</strong><span>R32 &nbsp; / &nbsp; Bench B2 &nbsp; / &nbsp; 20 Dec 2026</span></header>
+<div class="tag">01 &nbsp; / &nbsp; Signal map · proposed after the host trial</div>
+<h1>One WeAct at the centre</h1>
+<p class="lead">Prove A alone first. Add B for a computer link and C to test two USB audio devices. The letters identify places on this bench. The firmware discovers whatever is connected.</p>
+<svg class="diagram" viewBox="0 0 680 425" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="rig-title rig-desc">
+<title id="rig-title">Recommended music connections after the standalone host test</title>
+<desc id="rig-desc">WeAct A hosts the powered hub with APC, MIDI and audio gear and the stereo USB instrument C. YD B connects to A by I²C and TDM and optionally to the PC. A has a local display, storage and optional outputs. A separate probe connects to each board for diagnostics.</desc>
+<style>
+#rig text{font-family:"Liberation Sans",Arial,sans-serif;fill:#143345}
+#rig .n{font-weight:bold;font-size:16px}#rig .d{font-size:13px}#rig .p{font-size:12px;font-weight:bold}#rig .l{fill:#fff}#rig .g{fill:#a5edd7}#rig .line{stroke:#027a6a;stroke-width:3;fill:none}#rig .wire{stroke:#215384;stroke-width:3;fill:none}#rig .aux{stroke:#8a5595;stroke-width:2.5;stroke-dasharray:6 4;fill:none}
+</style>
+<g id="rig" text-anchor="middle">
+<rect width="680" height="425" fill="#f3f6f7" rx="8"/>
+<path class="line" d="M338 139V203M90 257V279H588M90 279V304M252 279V304M416 279V304M588 279V304"/>
+<path class="wire" d="M424 89H503M585 128V173"/>
+<path class="aux" d="M190 89H249"/>
+<rect x="14" y="46" width="176" height="86" rx="7" fill="#eee3f2"/>
+<text x="102" y="69" class="n">Local on A</text><text x="102" y="91" class="d">OLED · microSD · RGB</text><text x="102" y="112" class="d">Optional I²S amp</text>
+<rect x="248" y="24" width="179" height="116" rx="8" fill="#123548"/>
+<text x="337" y="49" class="p g">A  /  WEACT RP2350B</text><text x="337" y="77" class="n l">Music + USB host</text>
+<text x="337" y="100" class="d l">Clock · synth · dry mix</text><text x="337" y="120" class="d l">KEY for Panic</text>
+<text x="465" y="69" class="p">I²C</text><text x="465" y="110" class="p">TDM</text>
+<rect x="503" y="35" width="163" height="94" rx="7" fill="#dbe9fb"/>
+<text x="585" y="59" class="p">B  /  YD-RP2040</text><text x="585" y="83" class="n">Wired peer</text><text x="585" y="105" class="d">Optional wet signal</text>
+<rect x="503" y="173" width="163" height="55" rx="7" fill="#dbe9fb"/>
+<text x="585" y="195" class="n">Computer</text><text x="585" y="213" class="d">B as USB device</text>
+<text x="381" y="170" class="p">USB-C</text>
+<text x="102" y="163" class="p">Jumper closed at boot</text>
+<text x="102" y="180" class="d">after power checks</text>
+<rect x="14" y="202" width="460" height="55" rx="7" fill="#00685e"/>
+<text x="244" y="225" class="n l">Self-powered hub</text><text x="244" y="244" class="d l">Discover each interface, cable and direction</text>
+<rect x="14" y="304" width="152" height="66" rx="6" fill="#d4efe6"/>
+<text x="90" y="329" class="n">APC Key 25</text><text x="90" y="349" class="d">Keys + panel</text>
+<rect x="177" y="304" width="150" height="66" rx="6" fill="#d4efe6"/>
+<text x="252" y="329" class="n">MIDI gear</text><text x="252" y="349" class="d">Any compatible ports</text>
+<rect x="338" y="304" width="156" height="66" rx="6" fill="#d4efe6"/>
+<text x="416" y="329" class="n">Sound card</text><text x="416" y="349" class="d">Supported streams</text>
+<rect x="505" y="304" width="161" height="66" rx="6" fill="#d4efe6"/>
+<text x="585" y="325" class="p">C  /  YD-RP2040</text><text x="585" y="343" class="n">USB instrument</text><text x="585" y="360" class="d">Stereo in + out</text>
+<rect x="14" y="386" width="652" height="28" rx="4" fill="#dee6e8"/>
+<text x="340" y="405" class="d">Diagnostics only   ·   PC ↔ Probe Zero   ·   Any of three ports → any target family</text>
+</g></svg>
+<p class="small">Signal paths only. Green carries USB through the hub. Blue shows the optional peer and computer path. Power and ground are omitted. See the power checks before connecting anything.</p>
+<h2>Build it in stages</h2>
+<div class="two">
+<div><h3>1 &nbsp; Prove the host first</h3><p>Use a spare WeAct, the jumper and a computer to prove recovery. After the power checks, borrow the powered hub and APC for a short host test. Keep the old harness available until the result is in.</p></div>
+<div><h3>2 &nbsp; Wire a fresh bench</h3><p>Use fresh, detachable leads. Put the OLED, card socket and optional lights beside A. Link B to A only. Give C a USB data path through the hub. Every board gets its own debug tail.</p></div>
+</div>
+<aside><b>Why use YD C?</b> It already has accessible debug connections. It can stand in for the USB Zero with stereo input and output. Repeat later on the exact portable Zero if wanted. Keep the existing probe Zero dedicated to diagnostics.</aside>
+<p class="small">All twelve owners support this fresh build. Keep the existing harness documents for rollback. The signal names describe one useful setup. No probe channel is assigned to a specific chip.</p>
+<footer><a href="#p1">Rig</a><a href="#p2">Power</a><a href="#p3">Pins</a><a href="#p4">USB</a><a href="#p5">APC</a><a href="#p6">Play</a><a href="#p7">Probe</a><span>01 / 07</span></footer>
+</section>
+<section class="sheet" id="p2">
+<header><strong>miniMIDI</strong><span>R32 &nbsp; / &nbsp; Bench B2 &nbsp; / &nbsp; 20 Dec 2026</span></header>
+<div class="tag">02 &nbsp; / &nbsp; First experiment · no bench teardown</div>
+<h1>Can the WeAct host the APC?</h1>
+<p class="lead">Test the existing self-powered hub first. A direct, bus-powered APC introduces a second question about supplying its power. A dark controller alone tells us little about USB data.</p>
+<div class="band"><div class="tag">WeAct v1.0 &nbsp; / &nbsp; schematic direction</div>
+<p style="font-size:13pt;margin-top:8px"><strong>USB-C VBUS</strong> &nbsp; H1.1 &nbsp; → &nbsp; U2 &nbsp; VI → VO &nbsp; → &nbsp; H1.2 &nbsp; <strong>board +5 V</strong></p>
+CC1 and CC2 each have a 5.1 kΩ pull-down. The socket advertises a sink. The host jumper selects firmware behaviour. It cannot change those resistors or supply VBUS.</div>
+<p>U2 is drawn as a one-way element with a parallel switch symbol. The drawing omits a part number and reverse-current specification. We cannot confirm reverse isolation on your particular board. YD C successfully enumerated this same self-powered hub without supplying upstream VBUS. That result applies to that particular setup. Do not expect a bus-powered APC to run from the WeAct socket alone.</p>
+<aside class="warn"><b>Keep VBUS and 5V separate.</b> Do not bridge H1.1 and H1.2, feed the PC from the bench or join supplies with a Y cable. Use a verified host power arrangement with the proper CC role, current limiting and reverse blocking. Disconnect the hub fixture before PC maintenance.</aside>
+<h2>Acceptance checklist for the future trial</h2>
+<label><input type="checkbox"><span><b>Inspect first.</b> With power removed, check revision, lead polarity and isolation. Verify U2 or measure both directions using a suitable breakout and current-limited test setup. Verify the cable, board supply, hub supply and upstream VBUS independently before mating them. Stop if uncertain.</span></label>
+<label><input type="checkbox"><span><b>Boot as a device.</b> With the host harness absent and GP27 open, prove USB serial → BOOTSEL → working image. Rehearse a watchdog reset with the jumper closed. Recovery must override host selection and wait for a safe PC connection.</span></label>
+<label><input type="checkbox"><span><b>Request host at cold boot.</b> Once the power path passes, use the self-powered hub with only the APC attached. With power off, fit the new jumper. Boot, observe enumeration, tap and release a pad. Confirm the reply lights and then clears it. No song starts.</span></label>
+<label><input type="checkbox"><span><b>Prove separation.</b> Hold note 64 on the APC keyboard and tap Track 1, which uses the same note number on the panel cable. Expect one sustained note and one panel action. Verify KEY Panic and deliberate Resume.</span></label>
+<label><input type="checkbox"><span><b>Return to service.</b> Power down, remove the hub fixture and jumper, then verify the PC recovery path again. A directly attached APC is a separate trial after verifying a compliant host supply.</span></label>
+<div class="sources"><a href="https://github.com/WeActStudio/WeActStudio.RP2350BCoreBoard/blob/main/HDK/RP2350B_SCH.pdf">WeAct schematic</a> <a href="https://github.com/WeActStudio/WeActStudio.RP2350BCoreBoard/blob/main/HDK/RP2350B_PINOUT.png">Pinout</a> <a href="https://www.ti.com/document-viewer/lit/html/SSZT748/GUID-8EF72458-ECA3-4FF5-86B1-AFA60AEFF352">TI on Type-C power</a> <a href="https://www.usb.org/sites/default/files/USB%20Type-C%20Spec%20R2.0%20-%20August%202019_0.pdf">USB-IF Type-C</a></div>
+<footer><a href="#p1">Rig</a><a href="#p2">Power</a><a href="#p3">Pins</a><a href="#p4">USB</a><a href="#p5">APC</a><a href="#p6">Play</a><a href="#p7">Probe</a><span>02 / 07</span></footer>
+</section>
+<section class="sheet" id="p3">
+<header><strong>miniMIDI</strong><span>R32 &nbsp; / &nbsp; Bench B2 &nbsp; / &nbsp; 20 Dec 2026</span></header>
+<div class="tag">03 &nbsp; / &nbsp; WeAct Studio RP2350B Core Board v1.0</div>
+<h1>One new harness, no inherited straps</h1>
+<p class="lead">Pin reservations for review. Read from the component side with USB-C at the bottom. Fit the full headers, support the board separately and use short leads to the breadboard.</p>
+<div class="board">
+<div class="boardcap"><span>H2 · LEFT</span><span>Component side up · USB-C below</span><span>RIGHT · H1</span></div>
+<div class="pinrow"><span>GP26</span><span class="gui">GP25</span><i>LED  ←    →  KEY</i><span class="key">GP23</span><span>GP24</span></div>
+<div class="pinrow"><span>GP28</span><span class="key">GP27</span><i>← GP27 · jumper</i><span>GP21</span><span>GP22</span></div>
+<div class="pinrow"><span>GP30</span><span>GP29</span><i>WS / DIN →</i><span class="opt">GP19</span><span class="opt">GP20</span></div>
+<div class="pinrow"><span class="debug">GP32</span><span>GP31</span><i>← TX    D− / BCLK →</i><span class="opt">GP17</span><span class="opt">GP18</span></div>
+<div class="pinrow"><span>GP34</span><span class="debug">GP33</span><i>← RX    D+ →</i><span>GP15</span><span class="opt">GP16</span></div>
+<div class="pinrow"><span class="gui">GP36</span><span>GP35</span><i>← SDA    CS / RGB →</i><span class="sd">GP13</span><span class="gui">GP14</span></div>
+<div class="pinrow"><span>GP38</span><span class="gui">GP37</span><i>← SCL    DI / DO →</i><span class="sd">GP11</span><span class="sd">GP12</span></div>
+<div class="pinrow"><span>GP40</span><span>GP39</span><i>Sync / SCK  →</i><span class="peer">GP9</span><span class="sd">GP10</span></div>
+<div class="pinrow"><span>GP42</span><span>GP41</span><i>BCLK  →</i><span>GP7</span><span class="peer">GP8</span></div>
+<div class="pinrow"><span>GP44</span><span>GP43</span><i>From B  →</i><span class="peer">GP5</span><span>GP6</span></div>
+<div class="pinrow"><span>GP46</span><span>GP45</span><i>SCL / To B  →</i><span class="peer">GP3</span><span class="peer">GP4</span></div>
+<div class="pinrow"><span>RUN</span><span>GP47</span><i>SDA  →</i><span>GP1</span><span class="peer">GP2</span></div>
+<div class="pinrow"><span class="rail">3V3</span><span class="rail">3V3</span><i></i><span>VREF</span><span>GP0</span></div>
+<div class="pinrow"><span class="gnd">GND</span><span>EN</span><i></i><span class="gnd">GND</span><span class="gnd">GND</span></div>
+<div class="pinrow"><span class="gnd">GND</span><span class="gnd">GND</span><i class="usb">USB-C</i><span class="rail">VBUS</span><span class="rail">5V</span></div>
+</div>
+<div class="keyline"><b style="--c:#97eed3">SD</b><b style="--c:#b4d7ff">Peer</b><b style="--c:#ffdf9a">Role / debug</b><b style="--c:#d2ed8e">Panel</b><b style="--c:#e8c9fd">Optional I/O</b><b style="--c:#f9e3e1">Power</b></div>
+<aside class="warn"><b>Jumper on a separate two-pin header.</b> Use GP27 with a defined 3.3 V pull-up and a true GND on the breadboard. Open requests device, closed requests host at boot. The pin across from GP27 is GP28. Leave it free. Do not copy any old YD identity straps.</aside>
+<table>
+<thead><tr><th>Job</th><th>Proposed assignment on A</th></tr></thead>
+<tbody>
+<tr><td>Storage</td><td>SPI1 GP10 CLK, GP11 DI, GP12 DO, GP13 CS. Verify 3.3 V logic, card current and local decoupling. Reserve GP0 for possible PSRAM.</td></tr>
+<tr><td>Panel</td><td>GP36 / 37 OLED SDA / SCL on I²C0. GP14 optional strip data through a suitable driver. Check its logic level and supply. KEY GP23 for Panic. LED GP25 optional.</td></tr>
+<tr><td>To peer B</td><td>I²C1 GP2 SDA and GP3 SCL. TDM GP8 BCLK, GP9 sync from A. GP4 A → B, GP5 B → A. Keep clocks short with nearby grounds. One driver per signal.</td></tr>
+<tr><td>Optional</td><td>PIO USB GP16 D+ and GP17 D− via a proper port. I²S GP18 clock, GP19 word select, GP20 to amp DIN. Verify PIO and DMA resources first.</td></tr>
+<tr><td>Debug</td><td>H4 GND, SWCLK and SWDIO. UART0 GP32 TX, GP33 RX. Leave H4 3V3 open with Probe Zero. See page 7.</td></tr>
+</tbody></table>
+<div class="sources"><a href="https://github.com/WeActStudio/WeActStudio.RP2350BCoreBoard/blob/main/HDK/RP2350B_PINOUT.png">Board drawing</a> <a href="https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf#page=19">GPIO functions</a> <a href="https://github.com/raspberrypi/pico-sdk/blob/master/src/boards/include/boards/weact_studio_rp2350b_core.h">SDK defaults to override</a></div>
+<footer><a href="#p1">Rig</a><a href="#p2">Power</a><a href="#p3">Pins</a><a href="#p4">USB</a><a href="#p5">APC</a><a href="#p6">Play</a><a href="#p7">Probe</a><span>03 / 07</span></footer>
+</section>
+<section class="sheet" id="p4">
+<header><strong>miniMIDI</strong><span>R32 &nbsp; / &nbsp; Bench B2 &nbsp; / &nbsp; 20 Dec 2026</span></header>
+<div class="tag">04 &nbsp; / &nbsp; Two USB arrangements · run separately</div>
+<h1>Where USB traffic goes</h1>
+<p class="lead">Try the native controller first. Use the same song, the same peripherals where supported and the same fault sequence to judge the PIO alternative.</p>
+<div class="flow"><div><b>Standalone</b>A native USB host</div><span>↔</span><div><b>Powered hub</b>APC + compatible gear</div><span>+</span><div><b>Optional PC path</b>B as USB device</div></div>
+<div class="flow"><div><b>Alternative</b>PC ↔ A native device</div><span>+</span><div><b>A as PIO host</b>GP16 / 17 port</div><span>↔</span><div><b>Powered hub</b>Start with MIDI</div></div>
+<h2>Discover first, open streams when used</h2>
+<p>Show actual interfaces, MIDI cables and audio directions. A device address, descriptors, endpoint zero, hub handling and some class resources cost something even at idle. Open the panel for commands. Arm musical inputs when selected or listening for a first key. Keep unused USB audio streaming interfaces at alternate setting zero where supported. Release buffers when safe.</p>
+<p>A local SPI card needs no USB endpoint. A USB reader still enumerates. Defer mounting, scans and expensive sample caches until needed. Measure idle and active RAM, poll rate and packet load, including the cost of discovery.</p>
+<table>
+<thead><tr><th>Native trial</th><th>What would count as success?</th></tr></thead>
+<tbody>
+<tr><td>Stereo C</td><td>Advertise one stereo input and one stereo output plus the required MIDI and recovery controls. Route only C → A first. Zero or YD can provide the instrument. Test the reverse direction separately.</td></tr>
+<tr><td>Two audio devices</td><td>Route a numbered stereo signal from C through A to the sound card. At 48 kHz PCM16 each active stereo direction averages 192 B/ms. Two such streams total 384 B/ms plus overhead. Verify feedback, drift, buffer trends and releases for ten minutes. Stop one stream without killing the other.</td></tr>
+<tr><td>MiniFuse 4</td><td>Optional. Inspect its actual full-speed configuration, hub depth, interfaces and alternate settings. Arturia lists 4 in / 4 out, MIDI, loopback and a hub. A selectable stereo mode remains unverified. If unsupported, leave it idle and continue with the known adapter.</td></tr>
+</tbody></table>
+<h2>What Adafruit’s example proves</h2>
+<p>Native device and PIO host can coexist. The RP2040 bench already exercised this combination with a hub. Three MIDI runs timed out and three later runs passed. Repeat on the WeAct. Adafruit’s example clock check rejects 150 MHz. Pin a working stack and clock, then remeasure DSP timing. Count PIO instruction space, state machines, interrupts and DMA.</p>
+<p>Pico-PIO-USB added optional isochronous <b>input</b> after the lab’s 0.7.3 version. Its output path still expects an acknowledgement. Start with MIDI and storage. Native sound-card playback stays the baseline. Two simultaneous host controllers would require separate driver work.</p>
+<div class="sources"><a href="https://github.com/adafruit/Adafruit_TinyUSB_Arduino/blob/3.8.3/examples/DualRole/Simple/device_info/usbh_helper.h#L58-L81">Adafruit clock</a><a href="https://github.com/adafruit/Adafruit_TinyUSB_Arduino/blob/3.8.3/src/arduino/ports/rp2040/tusb_config_rp2040.h#L131-L147">Host limits</a><a href="https://github.com/sekigon-gonnoc/Pico-PIO-USB/pull/214">ISO IN change</a><a href="https://github.com/sekigon-gonnoc/Pico-PIO-USB/blob/506fd828d181c16af4ac8a1255d9d244746c2220/src/pio_usb_host.c#L894-L916">OUT path</a><a href="https://github.com/hathach/tinyusb/blob/0.21.0/src/portable/raspberrypi/rp2040/hcd_rp2040.c#L31">TinyUSB</a><a href="https://www.usb.org/sites/default/files/Audio2_with_Errata_and_ECN_through_Apr_2_2025.pdf#page=39">UAC2 §3.16.2</a><a href="https://www.arturia.com/products/audio/minifuse/minifuse-4">MiniFuse 4</a></div>
+<footer><a href="#p1">Rig</a><a href="#p2">Power</a><a href="#p3">Pins</a><a href="#p4">USB</a><a href="#p5">APC</a><a href="#p6">Play</a><a href="#p7">Probe</a><span>04 / 07</span></footer>
+</section>
+<section class="sheet" id="p5">
+<header><strong>miniMIDI</strong><span>R32 &nbsp; / &nbsp; Bench B2 &nbsp; / &nbsp; 20 Dec 2026</span></header>
+<div class="tag">05 &nbsp; / &nbsp; APC Key 25 mk2 · two proposed pages</div>
+<h1>Eight sounds under the fingers</h1>
+<p class="lead">Each square of four pads plays one drum at four strengths. The rows below form a complete 8 × 5 grid. Kit names, colours, values and gestures are proposals for rehearsal.</p>
+<div class="pads" aria-label="Eight two by two velocity groups above eight bank selection pads"><div class="pair"><span class="hit" data-v="96">Kick<i>96</i></span><span class="hit" data-v="127">Kick<i>127</i></span><span class="hit" data-v="32">Kick<i>32</i></span><span class="hit" data-v="64">Kick<i>64</i></span></div>
+<div class="pair"><span class="hit" data-v="96">Snare<i>96</i></span><span class="hit" data-v="127">Snare<i>127</i></span><span class="hit" data-v="32">Snare<i>32</i></span><span class="hit" data-v="64">Snare<i>64</i></span></div>
+<div class="pair"><span class="hit" data-v="96">Hat<i>96</i></span><span class="hit" data-v="127">Hat<i>127</i></span><span class="hit" data-v="32">Hat<i>32</i></span><span class="hit" data-v="64">Hat<i>64</i></span></div>
+<div class="pair"><span class="hit" data-v="96">Open<i>96</i></span><span class="hit" data-v="127">Open<i>127</i></span><span class="hit" data-v="32">Open<i>32</i></span><span class="hit" data-v="64">Open<i>64</i></span></div>
+<div class="pair"><span class="hit" data-v="96">Clap<i>96</i></span><span class="hit" data-v="127">Clap<i>127</i></span><span class="hit" data-v="32">Clap<i>32</i></span><span class="hit" data-v="64">Clap<i>64</i></span></div>
+<div class="pair"><span class="hit" data-v="96">Tom<i>96</i></span><span class="hit" data-v="127">Tom<i>127</i></span><span class="hit" data-v="32">Tom<i>32</i></span><span class="hit" data-v="64">Tom<i>64</i></span></div>
+<div class="pair"><span class="hit" data-v="96">Rim<i>96</i></span><span class="hit" data-v="127">Rim<i>127</i></span><span class="hit" data-v="32">Rim<i>32</i></span><span class="hit" data-v="64">Rim<i>64</i></span></div>
+<div class="pair"><span class="hit" data-v="96">Ride<i>96</i></span><span class="hit" data-v="127">Ride<i>127</i></span><span class="hit" data-v="32">Ride<i>32</i></span><span class="hit" data-v="64">Ride<i>64</i></span></div><div class="pair"><span class="hit bank sel">Kit 1</span><span class="hit bank">Kit 2</span></div><div class="pair"><span class="hit bank">Kit 3</span><span class="hit bank">Kit 4</span></div><div class="pair"><span class="hit bank">Kit 5</span><span class="hit bank">Kit 6</span></div><div class="pair"><span class="hit bank">Kit 7</span><span class="hit bank">Kit 8</span></div></div>
+<div class="keyline"><b style="--c:#bee6cb">32 · soft</b><b style="--c:#ffed9f">64 · normal</b><b style="--c:#ffb876">96 · strong</b><b style="--c:#ff8583">127 · accent</b><b style="--c:#b4edff">Active kit</b></div>
+<p><b>Try it.</b> Use the bottom-left pad of a block for a soft hit and the top-right for an accent. Alternate soft and hard snares while playing a lead on the keys. Change kits between hits. A held pad releases its original note even if the kit or page has changed.</p>
+<p>The bottom row selects prepared banks. Each strike should record exactly one hit with its chosen velocity. Compare the squares with eight vertical strips in a short blind test. Measure wrong-drum hits, unintended bank switches and how quickly accents feel natural.</p>
+<h2>Browse on the OLED, play on the keys</h2>
+<div class="two">
+<div><div class="oled">SD / Instruments<br>↑ &nbsp;.. <br><em>› &nbsp;Felt Piano.mmi</em>&nbsp; &nbsp;Reed.mmi<br>&nbsp; &nbsp;Room Kit/<br>2/12 &nbsp; · &nbsp; Browse</div><p class="small">Illustrative display. Long names need an explicit way to see the full filename.</p></div>
+<div><h3>Proposed Files page</h3><p>Choose Songs, Instruments or Samples. Use panel controls for Up, Down, Back and Open. Browse without changing a sound. Confirm Load separately. Keep the keybed musical.</p><p>Show checking, ready or the missing file. A rejected selection leaves the current performance intact. Confirm an overwrite separately. A restored song waits for Play.</p></div>
+</div>
+<aside><b>What to borrow.</b> A custom Launchpad script groups four velocities per drum. The Launchpad Mini offers drum blocks, Session clips, scene launches and Stop, Solo and Mute. Circuit Tracks separates browsing from confirming a pack. Use a distinct pending indication while the current kit plays.</aside>
+<div class="sources"><a href="https://support.akaipro.com/en/support/solutions/articles/69000826281-akai-pro-apc-key-25-mk2-frequently-asked-questions">APC pads</a> <a href="https://freaksolid.wordpress.com/2013/05/14/velocity-cluster-launchpad-script-for-fpc-in-fl-studio-11/">Velocity Cluster</a> <a href="https://userguides.novationmusic.com/hc/en-gb/articles/23731303692306-Using-Launchpad-Mini-s-Session-mode">Launchpad Mini</a> <a href="https://userguides.novationmusic.com/hc/en-gb/articles/26207162875922-Managing-your-data-on-the-Circuit-Tracks">Circuit Tracks packs</a></div>
+<footer><a href="#p1">Rig</a><a href="#p2">Power</a><a href="#p3">Pins</a><a href="#p4">USB</a><a href="#p5">APC</a><a href="#p6">Play</a><a href="#p7">Probe</a><span>05 / 07</span></footer>
+</section>
+<section class="sheet" id="p6">
+<header><strong>miniMIDI</strong><span>R32 &nbsp; / &nbsp; Bench B2 &nbsp; / &nbsp; 20 Dec 2026</span></header>
+<div class="tag">06 &nbsp; / &nbsp; Player guide · agreed direction</div>
+<h1>What happens when you press a key</h1>
+<p class="lead">One release, one installation per board. Use the same functions on both chips. Measure the capacity of each build and show the player when a song asks for more than fits.</p>
+<div class="flow">
+<div><b>Any MIDI source</b>APC keys, other controller or PC</div><span>→</span>
+<div><b>Local instrument</b>Built-in synth ready with song stopped</div><span>→</span>
+<div><b>Available output</b>Local speaker, USB interface or computer</div>
+</div>
+<p><b>MIDI is the performance instruction.</b> A MIDI connection can tell an external synth which note to play. Its sound may be audible on that synth’s own output. To mix it inside miniMIDI we need an actual audio input or a USB audio stream. A keyboard controller may produce no audio at all.</p>
+<h2>Translate the controls into a rehearsal</h2>
+<table>
+<thead><tr><th>Control</th><th>What the player should experience</th></tr></thead>
+<tbody>
+<tr><td>Transport</td><td>One shared beat and song position. The rig can send tempo or follow a selected MIDI clock. Choose one leader at a time. Live keys work immediately. Play starts the song.</td></tr>
+<tr><td>Patterns</td><td>Tap a different bass phrase halfway through bar four. It waits, then begins on beat one of bar five. The drums can keep their current phrase.</td></tr>
+<tr><td>Overdub</td><td>Record extra hats on top of the existing drums. Undo the new pass and hear the original again.</td></tr>
+<tr><td>Keep 8</td><td>In bar nine, recover bars one to eight as editable notes and controls from the source chosen for recording. This is separate from tape audio. If history ran out, keep the old take and show a warning.</td></tr>
+<tr><td>Clock loss</td><td>Test the chosen fallback with a controller removed. A new USB connection must never silently become the clock leader.</td></tr>
+<tr><td>Panic</td><td>KEY on A or Shift + Stop silences reachable notes and tails. Fix the routing, Resume with Shift + Play, then use Play to restart. Missing devices may require their own local silence action.</td></tr>
+</tbody></table>
+<h2>What to ship on the board</h2>
+<p>Include one or two songs, a small choice of instruments and effects with no media required. Rehearse as a computer USB device and separately as a host with a sound card. Use the same project files across boards, with the appropriate native code for each chip.</p>
+<aside><b>User saves go to SD.</b> Verify a new version before replacing the previous one. Only the designated writer saves projects. Keep sample originals and indexes protected. If the card is absent or full, keep the unsaved work in memory and report the problem. A deliberate web action is required to change flash.</aside>
+<p class="small">Still to choose with Jill · initial routes with multiple inputs and outputs, when to recall an SD performance, clock defaults, remote Start, and the gesture that opens Files.</p>
+<footer><a href="#p1">Rig</a><a href="#p2">Power</a><a href="#p3">Pins</a><a href="#p4">USB</a><a href="#p5">APC</a><a href="#p6">Play</a><a href="#p7">Probe</a><span>06 / 07</span></footer>
+</section>
+<section class="sheet" id="p7">
+<header><strong>miniMIDI</strong><span>R32 &nbsp; / &nbsp; Bench B2 &nbsp; / &nbsp; 20 Dec 2026</span></header>
+<div class="tag">07 &nbsp; / &nbsp; Diagnostics · new design</div>
+<h1>Any board on any probe channel</h1>
+<p class="lead">A channel selects a connector. Detect the chip family, verify the individual board, then choose its matching programming tools. None of those decisions belongs to a channel number.</p>
+<div class="flow"><div><b>Probe Zero</b>Three interchangeable channels</div><span>↔</span><div><b>Keyed cable</b>Same plug and signal names on each</div><span>↔</span><div><b>Target tail</b>WeAct or YD pinout at the board end</div></div>
+<h2>Retain the probe-side pin groups</h2>
+<table>
+<thead><tr><th>Probe port</th><th>SWCLK</th><th>SWDIO</th><th>TX → target RX</th><th>RX ← target TX</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>GP26</td><td>GP27</td><td>GP28</td><td>GP29</td></tr>
+<tr><td>2</td><td>GP3</td><td>GP2</td><td>GP0</td><td>GP1</td></tr>
+<tr><td>3</td><td>GP6</td><td>GP7</td><td>GP4</td><td>GP5</td></tr>
+</tbody></table>
+<p>Provide GND on every cable. Keep the two UART directions explicit. Use a single keyed convention with board-specific tails. No supply feed. Design and verify per-channel power detection and isolation before driving a target. A bare five-wire lead cannot prove that a board is powered.</p>
+<div class="two">
+<div><h3>WeAct RP2350B</h3><p>Separate H4 header. GND pin 4, SWCLK 3, SWDIO 2. Leave 3V3 pin 1 open. Use GP32 TX and GP33 RX for the proposed UART. Keep GP0 free.</p></div>
+<div><h3>YD-RP2040</h3><p>Use its named debug GND, CLK and DIO pads. GP0 TX and GP1 RX are the existing UART assignments. Leave the old GP26 / GP27 identity straps behind.</p></div>
+</div>
+<aside class="warn"><b>Two different GP27 pins.</b> Probe Zero GP27 is the SWDIO signal on port 1. WeAct GP27 senses the role jumper. Old wire 109 grounded YD A GP27. Carrying it forward could force the WeAct to request host on every start.</aside>
+<h2>Acceptance before any programming trial</h2>
+<label><input type="checkbox"><span><b>Simulate swaps first.</b> Invalidate old selections, buffered console lines, queued writes and prior approval on detach, power loss or restart. Treat unknown or conflicting identity as unresolved.</span></label>
+<label><input type="checkbox"><span><b>Rotate with power off.</b> Cycle ABC → BCA → CAB, then swap the two YDs. Keep the musical cables fixed. Verify the family and full ID against the labels on every boot. Repeat with one target unpowered and safely isolated.</span></label>
+<label><input type="checkbox"><span><b>Reject a stale request.</b> With writes disabled, retry the former board’s request. Expect zero writes, including for a same-family swap. Recheck the target, image and current connection before any authorized programming.</span></label>
+<p class="small">The existing flash helper and custom reset assume RP2040. Test common SWD routing first, then add family-specific reset, ID, debug and flash support. Preserve USB recovery.</p>
+<div class="sources"><a href="https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html">Raspberry Pi debug probe</a> <a href="https://github.com/WeActStudio/WeActStudio.RP2350BCoreBoard/blob/main/HDK/RP2350B_SCH.pdf">WeAct H4</a> <a href="https://github.com/raspberrypi/openocd/blob/rpi-common/tcl/target/rp2350.cfg">RP2350 debug target</a></div>
+<footer><a href="#p1">Rig</a><a href="#p2">Power</a><a href="#p3">Pins</a><a href="#p4">USB</a><a href="#p5">APC</a><a href="#p6">Play</a><a href="#p7">Probe</a><span>07 / 07</span></footer>
+</section>
+</body>
+</html>
