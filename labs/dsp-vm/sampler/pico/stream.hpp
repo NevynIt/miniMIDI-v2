@@ -142,6 +142,9 @@ static bool fetch(Request q, uint8_t *out, bool raw) {
     UINT n;
     return !f_lseek(handles + h, q.offset) && !f_read(handles + h, out, q.size, &n) && n == q.size;
 }
+#ifdef R14
+#include "../r14/bench.hpp"
+#else
 static unsigned pages, maxRead, sourceBytes;
 static unsigned hist[128];
 static uint16_t latency[768];
@@ -372,7 +375,14 @@ static bool play(unsigned program, unsigned key, unsigned voices, unsigned block
           percentile(99), maxRead, ~digest, firstHash);
     return true;
 }
+#endif
 static void command(char *c) {
+#ifdef R14
+    if (!strcmp(c, "begin") || !strcmp(c, "verify"))
+        armed = false;
+    if (valid && experiment(c))
+        return;
+#else
     if (!strcmp(c, "trace")) {
         unsigned n = std::min(768u, pages);
         print("pages %u %u\n", n, pages);
@@ -380,6 +390,7 @@ static void command(char *c) {
             print("%u\n", latency[j]);
         return;
     }
+#endif
     if (!strcmp(c, "begin")) {
         valid = false;
         received = 0;
@@ -421,6 +432,9 @@ static void command(char *c) {
         print("spi=%u\n", card::speed);
         return;
     }
+#ifdef R14
+    print("ERR trial valid=%u ready=%u errors=%u\n", valid, card::ready, card::failures);
+#else
     if (valid && !strncmp(c, "play ", 5)) {
         unsigned v[6];
         char *arg = c + 4;
@@ -431,5 +445,6 @@ static void command(char *c) {
     }
     print("ERR trial valid=%u ready=%u errors=%u ticks=%u worst=%u pages=%u last=%u\n", valid,
           card::ready, card::failures, ticks, worstCost, pages, card::command);
+#endif
 }
 } // namespace trial

@@ -32,6 +32,9 @@ static bool allowed(const char *p) {
     return !strstr(p, "..") && !strchr(p, ':') && !strchr(p, '\\') && *p != '/';
 }
 #include "verify.hpp"
+#ifdef R14
+#include "../r14/palette.hpp"
+#endif
 #include "stream.hpp"
 #include "layout.hpp"
 #ifdef R12_USB
@@ -65,6 +68,7 @@ static void handle(char *c) {
         print("sectors=%u failures=%u worst=%u\n", card::reads, card::failures, card::worst);
     } else if (!mounted || !card::ready)
         print("ERR inactive\n");
+#ifndef R14
     else if (!strncmp(c, "layout ", 7))
         layout(c + 7);
     else if (!strncmp(c, "breaks ", 7))
@@ -75,7 +79,9 @@ static void handle(char *c) {
             print("crc %u %u\n", n, sum);
         else
             print("ERR crc\n");
-    } else if (!strncmp(c, "ls ", 3) && allowed(c + 3)) {
+    }
+#endif
+    else if (!strncmp(c, "ls ", 3) && allowed(c + 3)) {
         DIR dir;
         FILINFO info;
         auto err = f_opendir(&dir, c + 3);
@@ -92,7 +98,9 @@ static void handle(char *c) {
             f_closedir(&dir);
         }
         print("end %u\n", err);
-    } else if (!strncmp(c, "get ", 4)) {
+    }
+#ifndef R14
+    else if (!strncmp(c, "get ", 4)) {
         char *path;
         unsigned pos = strtoul(c + 4, &path, 10);
         unsigned len = strtoul(path, &path, 10);
@@ -111,7 +119,9 @@ static void handle(char *c) {
             print("data %u\n", n);
             uart_write_blocking(uart0, bytes, n);
         }
-    } else
+    }
+#endif
+    else
         trial::command(c);
 }
 int main() {

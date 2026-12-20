@@ -14,6 +14,12 @@ static bool fingerprint(const char *name, unsigned &len, unsigned &sum) {
         }
         sum = samples::update(sum, bytes, n);
         left -= n;
+#ifdef R14
+        if (uart_is_readable(uart0))
+            ok = false;
+        if ((len - left) % (32u << 20) == 0)
+            print("scanned MiB=%u\n", (len - left) >> 20);
+#endif
     }
     sum = ~sum;
     f_close(&file);
