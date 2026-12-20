@@ -10,20 +10,49 @@ Jill takes one programmed board to the instruments, connects the powered USB hub
 
 ## Decide together after R01–R31, R33 and R34
 
-The coordinator collects short recommendations from the existing lab owners and circulates a single proposed build for review. USB Descriptors leads integration. For every candidate feature record working code and revision, dependencies, flash, peak internal SRAM including stacks and queues, CPU deadlines, USB endpoints and traffic, and what happens under overload. Separate measurements, estimates and unknowns. Measure the combined image before committing to a feature set.
+The coordinator asks every [active lab](../../environment/labs.json) for a recommendation based on its results. USB Descriptors leads integration. Circulate one proposal to all owners, share objections and revise it together until everyone explicitly supports the same version. The team can agree on a recommendation while leaving meaningful choices for Jill. Missing replies remain pending.
+
+For every candidate feature record working code and revision, dependencies, flash, peak internal SRAM including stacks and queues, CPU deadlines, USB endpoints and traffic, and what happens under overload. Separate measurements, estimates and unknowns. Measure the combined image before committing to a feature set.
 
 | Contributors | Decision to settle |
 |---|---|
 | USB Descriptors, Stack Boot, Probe Hub | How to boot as host, enumerate nested hubs and composite devices, identify ports across restarts, diagnose faults without a console and recover over USB. |
 | APC Emulator, Patchbay, Sequencer | How to select, layer and split instruments, keep keybed and panel distinct, show applied routes on pads, handle held notes and sustain, and expose Panic. Price recording, loops and score controls. |
 | DSP-VM, Audio Buffers, Object Store | What local voices, samples, effects and mixing fit beside USB MIDI, audio and read-only mass storage. Test contention and graceful fallback when optional devices stall or disappear. |
-| Lua Runtime, Virtual Rig | What setup can finish before play, what can be prepared off-board, and how to repeat the same performance and failure cases offline. |
+| mMedia, Lua Runtime, Virtual Rig | How to prepare samples and projects off-board, finish setup before play and repeat the same performance and failure cases offline. |
 
 Use the [R19 digital return](../../usb-descriptors/r19/README.md), [R20 physical APC observations](../../apc-emulator/hardware/README.md), [R31 controls](../../apc-emulator/surfaces/INTEGRATION.md) and later ledger results. Check which work still depended on a browser or host process.
 
 Use the R33 measurements to budget real voice and effect capacity. Use R34 to price external UI assets against flash, RAM, storage latency and USB roles. Demonstrate how to enter maintenance mode over USB and return to BOOTSEL via serial. Preserve that path on the unattended board. A performance mode that takes over the USB port must have a verified way back to maintenance before deployment.
 
-Turn unresolved decisions into a few bounded experiments. Give each a fresh ID, one owner, one question, an acceptance test and a handoff. Insert them before [R32](PLAN.md), add their dependencies and regenerate the map. Run one at a time through the coordinator. Keep the final claim free until the investigations are complete.
+## Review record
+
+The coordinator keeps this record current across sessions. Record each lab’s recommendation, any objection and the version it supports. Keep the agreed proposal here or link it here.
+
+| Lab | Recommendation or concern | Agreed version |
+|---|---|---|
+| usb-descriptors | — | — |
+| stack-boot | — | — |
+| probe-hub | — | — |
+| apc-emulator | — | — |
+| patchbay | — | — |
+| sequencer | — | — |
+| dsp-vm | — | — |
+| audio-buffers | — | — |
+| object-store | — | — |
+| mmedia | — | — |
+| lua-runtime | — | — |
+| virtual-rig | — | — |
+
+**Team proposal** · Pending review.
+
+**Interview with Jill** · After everyone agrees, the coordinator walks Jill through playing the proposed rig in the coordinator chat. Ask one significant question at a time. Explain the team’s recommendation, alternatives and practical tradeoffs. Give Jill room to challenge the design. Record her answers and reasons as the interview proceeds, then summarize what changed and what still needs testing.
+
+**Decision log** · 20 Dec 2026 — Jill requested full team agreement followed by her interview before further experiments or the final build. Design decisions are pending.
+
+## After the interview
+
+Turn remaining technical uncertainties into a few bounded experiments. Give each a fresh ID, one owner, one question, an acceptance test and a handoff. Insert them before [R32](PLAN.md), add their dependencies and regenerate the map. Run one at a time through the coordinator. Keep the final claim free until the investigations are complete.
 
 ## Prove the build
 

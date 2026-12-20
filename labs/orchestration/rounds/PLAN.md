@@ -240,6 +240,8 @@ Use the newly added USB drive on the powered hub in an exclusive silent session.
 
 Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34
 
-Jill wants this last. The listed branches cover R01–R31 and the two hardware studies R33 and R34. Once all are done, the coordinator convenes the lab owners to choose what fits in one firmware image. Before claiming R32, insert any necessary investigations ahead of it with fresh IDs, run them one at a time and attach their results to the design. Keep R32 last.
+Keep R32 last. After R01–R31, R33 and R34 finish, the coordinator brings all active lab owners to agreement on one firmware proposal. The coordinator then interviews Jill in the coordinator chat to review the proposal and resolve significant choices. Track agreement, questions and Jill’s decisions in the [review record](STANDALONE.md#review-record).
+
+After the interview, insert any necessary investigations ahead of R32 with fresh IDs, run them one at a time and attach their results to the design before claiming R32.
 
 Follow the [standalone rig brief](STANDALONE.md). Start with a USB-only RP2350. Boot without a computer, discover instruments through a powered hub and use the APC Key 25 to select, layer and play them. Test optional USB audio and read-only USB storage under load. Preserve a playable MIDI path when extras disappear. Build, test and deploy the selected image on Jill's identified board. Verify a standalone cold start and an actual performance, supply the controls and recovery guide, and record any missing physical evidence as a hold.
