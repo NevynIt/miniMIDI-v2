@@ -13,12 +13,12 @@
     <svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><path d="M3 19V12M9 5V27M15 10V22M21 2V30M27 8V24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>miniMIDI
   </a>
   <span class="division">Audio Buffers</span>
-  <span class="edition mono">R02 <span> / </span> 3 × RP2040</span>
+  <a class="edition mono r37-link" href="#r37">R37 · TDM replay ↓</a>
 </header>
-<main>
+<main id="switchback">
   <section class="intro">
     <div><h1>Switchback</h1>
-      <p>A sends the notes. B plays them. C adds a quarter-second echo. <br>A sends the result back over USB.</p>
+      <p>R02 · A sends the notes. B plays them. C adds a quarter-second echo. <br>A sends the result back over USB.</p>
     </div>
     <div class="controls">
       <fieldset><legend>Write ahead</legend>
@@ -84,6 +84,7 @@
       <p>Playback uses the same C++ instrument, rings and TDM messages in WebAssembly. The long jobs replay the measured send decisions. All four channels, including timing markers, matched the corresponding captures byte for byte in offline checks. The browser plays only the selected audio track.</p>
     </details>
   </section>
+  <!-- R37 -->
 </main>
 <script src="engine.js"></script>
 <script src="app.js"></script>

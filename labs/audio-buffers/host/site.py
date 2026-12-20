@@ -15,6 +15,9 @@ WEB = ROOT / "web"
 
 
 def build():
+    sys.path.insert(0, str(ROOT / "r37"))
+    from web import assets
+
     takes = json.loads((RESULTS / "r02.json").read_text())["takes"]
     groups = {}
     for run in takes:
@@ -45,8 +48,10 @@ def build():
         ]
     data = json.dumps(dict(groups=groups, score=score))
     js = f"const bench = {data};\n" + (WEB / "app.js").read_text()
+    js += "\n" + assets(ROOT)
     (OUT / "app.js").write_text(js)
     html = (WEB / "index.html").read_text()
+    html = html.replace("<!-- R37 -->", (ROOT / "r37/view.html").read_text())
     # Use the same licensed fonts as Sequencer, including in the offline file.
     css = ""
     for name, weight in (("Space", "300 700"), ("Plex", "500")):
@@ -55,6 +60,7 @@ def build():
         license = (fonts / f"{name}-LICENSE.txt").read_text()
         css += f"/* {license} */\n@font-face{{font-family:{name};font-weight:{weight};src:url(data:font/woff2;base64,{font}) format('woff2')}}\n"
     css += (WEB / "style.css").read_text()
+    css += (ROOT / "r37/view.css").read_text()
     (OUT / "style.css").write_text(css)
     (OUT / "index.html").write_text(html)
     html = html.replace(
