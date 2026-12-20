@@ -226,6 +226,8 @@ def main():
         403320,
         460800,
         470400,
+        504299,
+        504300,
         575999,
     }
     ref = perform("live", 48)
@@ -239,6 +241,11 @@ def main():
         for width in widths:
             assert sha(perform(name, width)) == digest, (name, width)
         pcm = stereo(raw)
+        # Catch a DC residue in either channel without fading or trimming the output.
+        last = end - 1 - next(i for i, v in enumerate(reversed(pcm)) if v) // 2
+        assert last < end - rate // 2, (name, last)
+        if name == "live":
+            assert last > 4 * 115200 and any(channel(raw, "echo")[460800:])
         runs.append(
             {
                 "name": name,
@@ -326,6 +333,7 @@ def main():
                 max(abs(v) for v in pcm),
                 f"{rms:.2f}",
                 *(level(bell, hz) for hz in [250, 500, 1000]),
+                last,
                 sha(pcm),
                 digest,
             ]
@@ -333,7 +341,7 @@ def main():
         print(*summary[-1][:8], flush=True)
     write_csv(
         "comparison",
-        "case attacks edges peak stereoResidualRms bell250Hz bell500Hz bell1000Hz pcmSHA256 traceSHA256",
+        "case attacks edges peak stereoResidualRms bell250Hz bell500Hz bell1000Hz lastOutputFrame pcmSHA256 traceSHA256",
         summary,
     )
     write_csv("events", "case frame window48 offset48 detector note", events)
