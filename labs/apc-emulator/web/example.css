@@ -16,7 +16,7 @@ header, .brand, .hints, button, .download, .row, form, .presets {
   align-items: center;
   gap: 10px;
 }
-header { padding: 21px 0; border-bottom: 1px solid #d5d4d1; }
+header { flex-wrap: wrap; padding: 21px 0; border-bottom: 1px solid #d5d4d1; }
 .brand { color: inherit; text-decoration: none; font-size: 20px; font-weight: 780; letter-spacing: -.05em; }
 .brand[hidden] { display: none; }
 .brand svg { color: #d8292c; }
@@ -153,7 +153,6 @@ dialog form { margin: 20px 0 0; }
   dl { gap: 8px; }
 }
 
-.surface-link { color: #006253; font-weight: 600; font-size: 14px; text-underline-offset: .2em; white-space: nowrap; }
-.files-link { color: #fff; background: #006253; font-size: 14px; font-weight: 650; border-radius: 6px; padding: 8px 12px; text-decoration: none; white-space: nowrap; }
-.files-link:hover { background: #003e33 }
-@media (max-width: 860px) { header { flex-wrap: wrap } }
+.surface-link, .files-link { color: #006253; font-weight: 600; font-size: 14px; text-underline-offset: .2em; white-space: nowrap; }
+.chooser-link { color: #fff; background: #006253; font-size: 14px; font-weight: 650; border-radius: 6px; padding: 8px 12px; text-decoration: none; white-space: nowrap; }
+.chooser-link:hover { background: #003e33 }

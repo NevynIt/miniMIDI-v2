@@ -1,27 +1,38 @@
-"""Pack the playable workbench into a single local file, including the stock engine."""
+"""Pack the playable workbenches with their stock engine and synthetic replay."""
 import base64
 import re
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 web = root / "web"
-html = (web / "surfaces.html").read_text(encoding="utf-8")
-css = (web / "surfaces/demo.css").read_text(encoding="utf-8")
-html = html.replace('<link rel="stylesheet" href="./surfaces/demo.css">', f"<style>{css}</style>")
-replay = base64.b64encode((web / "surfaces/r66.json").read_bytes()).decode("ascii")
-html = html.replace("./surfaces/r66.json", "data:application/json;base64," + replay)
-scripts = []
-for name in re.findall(r'<script defer src="\./(.*?)"></script>', html):
-    source = (web / name).read_text(encoding="utf-8")
-    assert "</script" not in source.lower()
-    html = html.replace(f'<script defer src="./{name}"></script>', "")
-    scripts.append(f"<script>\n{source}\n</script>")
-assert len(scripts) == 9
+build = root / "build"
+build.mkdir(exist_ok=True)
 license_text = (root.parents[1] / "LICENSE").read_text(encoding="utf-8")
-out = root / "build" / "APC-Surfaces.html"
-out.parent.mkdir(exist_ok=True)
-out.write_text(html.replace("</body>", "\n".join(scripts) + f"\n<!--\n{license_text}\n-->\n</body>"), encoding="utf-8")
-print(out, out.stat().st_size, "bytes")
-files = out.with_name("APC-Files.html")
-files.write_text(out.read_text(encoding="utf-8").replace("<body>", "<body data-files>"), encoding="utf-8")
-print(files, files.stat().st_size, "bytes")
+
+
+def pack(source, stylesheet, fixture, count):
+    html = (web / source).read_text(encoding="utf-8")
+    css = (web / stylesheet).read_text(encoding="utf-8")
+    html = html.replace(f'<link rel="stylesheet" href="./{stylesheet}">', f"<style>{css}</style>")
+    replay = base64.b64encode((web / fixture).read_bytes()).decode("ascii")
+    html = html.replace("./" + fixture, "data:application/json;base64," + replay)
+    scripts = []
+    for name in re.findall(r'<script defer src="\./(.*?)"></script>', html):
+        js = (web / name).read_text(encoding="utf-8")
+        assert "</script" not in js.lower()
+        html = html.replace(f'<script defer src="./{name}"></script>', "")
+        scripts.append(f"<script>\n{js}\n</script>")
+    assert len(scripts) == count
+    return html.replace("</body>", "\n".join(scripts) + f"\n<!--\n{license_text}\n-->\n</body>")
+
+
+def write(name, html):
+    out = build / name
+    out.write_text(html, encoding="utf-8")
+    print(out, out.stat().st_size, "bytes")
+
+
+session = pack("surfaces.html", "surfaces/demo.css", "surfaces/r66.json", 9)
+write("APC-Surfaces.html", session)
+write("APC-Files.html", session.replace("<body>", "<body data-files>"))
+write("APC-Chooser.html", pack("map.html", "map/look.css", "map/replay.json", 8))

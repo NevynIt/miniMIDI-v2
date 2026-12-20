@@ -15,6 +15,11 @@
     files.textContent = "Files & naming";
     files.className = "files-link";
     link.before(files);
+    const chooser = document.createElement("a");
+    chooser.href = "./map.html";
+    chooser.textContent = "Page chooser";
+    chooser.className = "chooser-link";
+    files.before(chooser);
   }
 
   function keyboard(active) {

@@ -3,6 +3,7 @@
 EMXX ?= /opt/emsdk/upstream/emscripten/em++
 SESSION = surfaces/session.cpp
 FILES = r66/sim.cpp r66/files.hpp r66/oled.hpp
+MAP = r68/bridge.cpp r68/picker.hpp r68/drums.hpp
 SCORING = $(addprefix ../sequencer/src/,editor.cpp player.cpp transport.cpp record.cpp)
 STOCK = ../patchbay/src/engine.cpp ../patchbay/src/studio.cpp $(SCORING)
 INCLUDE = ../patchbay/include ../patchbay/studio ../sequencer/include ../sequencer/pico \
@@ -22,8 +23,8 @@ standalone:
 check: standalone
 	node tests/browser.cjs
 
-$(ENGINE): $(SESSION) $(FILES) $(STOCK) $(HEADERS) build/sine.inc
-	$(EMXX) $(FLAGS) $(SESSION) r66/sim.cpp $(STOCK) --no-entry -sMODULARIZE=1 -sEXPORT_NAME=createSurfaceEngine \
+$(ENGINE): $(SESSION) $(FILES) $(MAP) $(STOCK) $(HEADERS) build/sine.inc
+	$(EMXX) $(FLAGS) $(SESSION) r66/sim.cpp r68/bridge.cpp $(STOCK) --no-entry -sMODULARIZE=1 -sEXPORT_NAME=createSurfaceEngine \
 		-sSINGLE_FILE=1 -sFILESYSTEM=0 -sENVIRONMENT=web,node -sSTACK_SIZE=524288 \
 		-sEXPORTED_RUNTIME_METHODS=UTF8ToString,HEAP32,HEAPF32,HEAPU8 -o $@
 
@@ -37,7 +38,7 @@ surfaces: $(ENGINE)
 walkthrough: surfaces
 	node tests/walkthrough.cjs
 
-build/surface-test: tests/surface.cpp $(SESSION) $(STOCK) $(HEADERS) build/sine.inc
+build/surface-test: tests/surface.cpp $(SESSION) $(MAP) $(STOCK) $(HEADERS) build/sine.inc
 	$(CXX) $(FLAGS) $< $(STOCK) -o $@
 
 build/score-cli: ../sequencer/src/lab.cpp ../sequencer/examples/grooves.cpp \
@@ -58,7 +59,7 @@ check-traces: $(ENGINE)
 	node hardware/walk.cjs --clear
 	python3 hardware/check.py
 
-check-all: check check-surfaces check-traces check-files
+check-all: check check-surfaces check-traces check-files check-map
 
 .PHONY: check-files files-arm
 ARM_CXX ?= arm-none-eabi-g++
@@ -79,3 +80,25 @@ check-files: surfaces build/r66/native
 	node r66/test.cjs
 	node r66/replay.cjs
 	node r66/browser.cjs
+
+.PHONY: map-arm check-map
+MAP_UNITS = $(SESSION) r66/sim.cpp r68/bridge.cpp $(STOCK)
+MAP_FLAGS = $(filter-out -O2,$(FLAGS)) -Os -mthumb -fno-exceptions -fno-rtti -fno-threadsafe-statics
+build/r68/%.o: $(MAP_UNITS) $(MAP) $(FILES) $(HEADERS) build/sine.inc
+	mkdir -p build/r68/$*
+	set -e; for src in $(MAP_UNITS); do \
+		$(ARM_CXX) $(MAP_FLAGS) -mcpu=$* -c "$$src" -o "build/r68/$*/$$(basename "$$src").o"; \
+	done
+	arm-none-eabi-ld -r -Map=$@.map $(foreach f,$(MAP_UNITS),build/r68/$*/$(notdir $(f)).o) -o $@
+
+map-arm: build/r68/cortex-m33.o build/r68/cortex-m0plus.o
+	arm-none-eabi-size $^ build/r68/cortex-m*/bridge.cpp.o
+
+build/r68/native: r68/native.cpp $(MAP) $(FILES)
+	mkdir -p build/r68
+	$(CXX) $(FILES_FLAGS) -O1 -g -fsanitize=address,undefined -no-pie $< -o $@
+
+check-map: surfaces build/r68/native
+	node r68/test.cjs
+	node r68/replay.cjs
+	node r68/browser.cjs

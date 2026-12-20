@@ -3,7 +3,7 @@
   "use strict";
   const $ = sel => document.querySelector(sel);
   const device = document.createElement("apc-key-25"), virtual = device.ports;
-  if (location.protocol !== "file:") $(".brand").hidden = $("#raw").hidden = false;
+  if (location.protocol !== "file:") $(".brand").hidden = $("#raw").hidden = $("#map-link").hidden = false;
   const text = (node, value) => {
     if (node.textContent !== String(value)) node.textContent = value;
   };

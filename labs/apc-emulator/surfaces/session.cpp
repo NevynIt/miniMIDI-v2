@@ -5,6 +5,7 @@
 #include "kit.hpp"
 #include "mixer.hpp"
 #include "space.hpp"
+#include "../r68/drums.hpp"
 #include <algorithm>
 #include <cassert>
 #include <cstring>
@@ -30,6 +31,7 @@ pb::Engine patch;
 pb::Id from[10], to[8];
 studio::Instrument instrument[voices];
 band::Kit kit;
+apc::map::Drums preview;
 dsp::Space space[2];
 uint32_t strips[7];
 uint8_t routes[7];
@@ -93,7 +95,7 @@ void tick(int base) {
       if (e.attack())
         kit.hit(e.a, e.b);
     }
-    in[4][i] = studio::matrix::pcm(kit.sample() / 2);
+    in[4][i] = studio::matrix::pcm(kit.sample() / 2 + preview.sample());
   }
   uint16_t peak[9]{};
   studio::mixBlock(channels, left, right, routes, strips, masterMute ? 0 : master, peak, process);
@@ -290,12 +292,18 @@ API int transport(int command, unsigned track) {
     return bool(seq.undo({int(track), seq.head(track).slot}));
   case 4:
     patch.panic();
+    // The local synth is silenced directly below. A panic can end more
+    // overlapping tails than fit in a normal 32-event patch block. Unhook
+    // this local sink while the sequencer clears its voices and queues.
+    seq.attach({});
     seq.panic();
+    seq.attach({nullptr, sequenceOut});
     for (auto &q : queue)
       q.count = 0;
     for (auto &voice : instrument)
       voice.quiet();
     kit = {};
+    preview = {};
     space[0].select(0);
     space[1].select(0);
     break;
@@ -310,6 +318,106 @@ API int transport(int command, unsigned track) {
   return 1;
 }
 API int tempo(int bpm) { return bool(seq.tempo(bpm * 1000)); }
+// R68 accesses the existing owners. No MIDI button numbers or UI state here.
+API int deskControl(unsigned command, unsigned index, unsigned value) {
+  if (index >= tracks || value > 127)
+    return 0;
+  switch (command) {
+  case 0:
+    seq.pause();
+    return 1;
+  case 1:
+    return bool(seq.request({Op::StopTrack, {int(index), 0}, When::Now}));
+  case 2: {
+    auto mix = seq.mix(index);
+    mix.solo = value != 0;
+    return bool(seq.mix(index, mix));
+  }
+  case 3:
+    if (index >= voices)
+      return 0;
+    instrument[index].tone = value / 127.f;
+    return 1;
+  case 4:
+    if (index > 1 || value > 2 || patch.muted())
+      return 0;
+    space[index].select(value);
+    return 1;
+  default:
+    return 0;
+  }
+}
+API int deskHit(unsigned bank, unsigned voice, unsigned velocity) {
+  return !patch.muted() && preview.hit(bank, voice, velocity);
+}
+namespace {
+void releaseChannel(studio::Instrument &synth, int channel) {
+  synth.pedal[channel] = false;
+  for (auto &voice : synth.voices)
+    if (voice.channel == channel)
+      voice.down = voice.held = false;
+}
+} // namespace
+API int deskRoute(unsigned source, unsigned dest, int enabled, int pedal) {
+  if (!route(source, dest, enabled))
+    return 0;
+  // A cut removes the path for the eventual release. Only drop this
+  // preview source at that destination. Repatching never replays an attack.
+  if (!source && dest < voices) {
+    if (enabled)
+      instrument[dest].pedal[14] = pedal != 0;
+    else
+      releaseChannel(instrument[dest], 14);
+  }
+  return 1;
+}
+API void deskLost(int guest) {
+  for (auto &synth : instrument)
+    releaseChannel(synth, guest ? 15 : 14);
+}
+// Separate channels on the preview instrument let an unrelated controller
+// play exactly the same pitch and hold its own pedal. It only monitors.
+API int deskMidi(int guest, int status, int note, int value) {
+  if (unsigned(note) > 127 || unsigned(value) > 127 || patch.muted() ||
+      (status != 0x80 && status != 0x90 && status != 0xb0))
+    return 0;
+  if (guest) {
+    instrument[1].midi({0, uint8_t(status | 15), uint8_t(note), uint8_t(value)});
+  } else {
+    if (queue[0].count == pb::maxEvents)
+      return 0;
+    enqueue(0, {uint8_t(status | 14), uint8_t(note), uint8_t(value)});
+  }
+  return 1;
+}
+API int deskState(unsigned field, unsigned i) {
+  if (i >= tracks)
+    return -1;
+  switch (field) {
+  case 0:
+    return seq.transport().paused;
+  case 1:
+    return seq.head(i).enabled;
+  case 2:
+    return seq.mix(i).solo;
+  case 3:
+    return i < voices ? int(instrument[i].tone * 127.f + .5f) : -1;
+  case 4:
+    return i < 2 ? int(space[i].mode) : -1;
+  case 5: {
+    int held = 0;
+    for (auto &synth : instrument)
+      for (auto &voice : synth.voices)
+        if (voice.channel == int(i + 14) && voice.held)
+          ++held;
+    return held;
+  }
+  case 6:
+    return i < 2 && instrument[1].pedal[14 + i];
+  default:
+    return -1;
+  }
+}
 API int launch(int track, unsigned slot) {
   if (slot >= slots || track < -1 || track >= tracks)
     return 0;

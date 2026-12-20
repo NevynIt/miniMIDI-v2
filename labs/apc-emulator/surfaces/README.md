@@ -6,6 +6,8 @@ This is Jill's direct follow-up to R09, owned by `labs/apc-emulator` on the bran
 
 ## Try it
 
+For the [R68 comparison](../r68/README.md), open `build/APC-Chooser.html`. This entry point restores the five printed track roles. The original R31 and R66 shortcuts below still work in `APC-Surfaces.html` and `APC-Files.html`.
+
 From any page hold **Shift** and tap **Track 8** for [Files and the R66 naming rehearsal](../r66/README.md). K1 moves the cursor, K8 stays on Main and the piano stays live. The second packed entry point, `build/APC-Files.html`, starts with Save As open.
 
 In the Labs checkout run these commands from `labs/apc-emulator/`.

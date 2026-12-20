@@ -6,6 +6,8 @@ Hold **Q E T** for a C major chord. The monitor shows raw bytes, newest first. R
 
 ## Play miniMIDI with APC Surfaces
 
+**[Compare the R68 page shortcuts](https://ai.dweomyr.it/minimidi/apc-emulator/map.html)** on the same virtual APC. Try Shift + Sustain, then Shift + Select while holding a note under sustain. The [control map and replay instructions](r68/README.md) cover the ten destinations, the drum blocks, the 40-position test and the recommendation for R61. Run `make surfaces` to take `build/APC-Chooser.html` offline.
+
 **[Files & naming](https://ai.dweomyr.it/minimidi/apc-emulator/surfaces.html#files)** opens the [R66 rehearsal](r66/README.md). Type JAZZ 90 on the pads and check the simulated OLED. OK previews. A separate track button confirms. The directory resets on reload. Download the [synthetic R61 replay](web/surfaces/r66.json) or open `build/APC-Files.html` after `make surfaces`.
 
 The [separate surfaces workbench](surfaces/README.md) connects this controller to the stock Patchbay, Sequencer and mixer. Use `make surfaces` to create `build/APC-Surfaces.html`. Press **Play with sound**, then change pages with the five scene buttons. Shift + scene 2 swaps Steps and Lanes during playback. [Write a page or integrate a host](surfaces/INTEGRATION.md).
