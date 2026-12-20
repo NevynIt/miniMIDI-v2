@@ -1,0 +1,33 @@
+# R32 · One song on the WeAct · Proposal v1
+
+20 Dec 2026 · Recommendation for Jill’s interview. USB Descriptors leads integration. No build, experiment, wiring or firmware change is being assigned. The first test is eight bars from cold boot with no PC. Add features to that same performance, preserving each working configuration.
+
+## What stays in the bag
+
+- One codebase with builds for each board. Start with the WeAct RP2350B, 150 MHz M33 and 520 KiB internal SRAM. Keep a reduced standalone RP2040 build. Boot with a built-in project, drums and playable synth, even with no card, peer or PSRAM. External memory is optional and unverified.
+- Default USB device maintenance. After verifying the host cable, CC, VBUS, current protection and supply isolation, use onboard KEY at reset to request host. Latch the role. Consider a dedicated input jumper later. Require LED indications for maintenance, ready and degraded, watchdog fallback to device mode and a tested serial BOOTSEL round trip. During play KEY is independent Panic.
+- Core 0 services USB, storage and the panel. Core 1 owns transport, voices and mix. Pass bounded timestamped events, keep hot code, active program and imminent audio in SRAM. Prioritize releases, pedal, Panic, transport and audio deadlines over bulk reads, display and coalescible LED redraws. Counters on stage, detailed analysis offline.
+- Start at five USB devices on the powered hub. APC, P-85 DIN adapter, MicroFreak, Circuit Tracks and a stereo sound card. Then try read-only USB storage as the sixth. Current host allows six peripherals, two hubs and one audio device. Test endpoint use and actual hub topology. Stereo 48 kHz PCM16 averages 192 B/ms per direction before overhead. The USB Zero and sound card together need a separate two-device audio test even with SPI storage freeing a slot. Keep MIDI running if audio is absent.
+- Identify ports by device identity, interface and MIDI cable. Ask for explicit confirmation on ambiguity, keep absent slots amber, retry only the failed port up to twice. No automatic substitution or replay. The PC may edit or capture later. The song lives on the board.
+
+## What the player can do
+
+1. Layer P-85 → MicroFreak and a local pad, play an APC lead and drum with the grid. Split zones are a project option. Patch only actual audio returns into the mixer. External MIDI-only gear keeps its own audio output. Start with one local dry path, one 250 ms mono echo send (24,000 B PCM16), resident drums, six native FM voices and one prepared VM insert as a **combined test target**. Reduce cost before admitting a patch that cannot fit. Keep the prior patch and dry path available.
+2. Scene 1–5 directly select Patchbay, Steps, Patterns, Mixer and Sends. Shift + 1–5 directly select Audio, Lanes, Drums, Instruments and Channel FX respectively. Track buttons focus the slot or strip. K1–7 follow its page, K8 is Main, Shift + K8 is tempo in the sequence editors. Show selected track, pending yellow, applied green, unavailable pulsing amber and rejected red. Separate keys and pedal on cable 0 from panel and feedback on 1. Clear pads with zero-colour Note On.
+3. Page changes preserve note ownership. Atomic route edits and live jumps retain existing semantics, with no synthetic cleanup, chase or implicit replay. Offer a safe performance gesture to wait until keys and pedal clear before changing a held route. On connection loss invalidate the old session, stop affected voices on reachable outputs and let unaffected parts continue. A disconnected synth may need its own Panic. Shift + Stop or board KEY explicitly silences reachable notes and tails. Shift + Play resumes input, then Play restarts. Only fresh attacks sound.
+4. Keep a single transport, bar launches, patterns, overdub and one routed MIDI input for **Keep 8**. In Patterns copy the last eight complete bars into a spare editable take with starting state. On overflow preserve the last good take and signal red. Size history with a busy rehearsal. Keep offline render and stems on the computer.
+
+## Prepare once and expand by measurement
+
+- Start the built-in set promptly. Lua prepares bounded bindings once and closes before playback. Native edits and recall work independently. Prepare the piano and kit in mMedia with fixed program numbers. Validate the .mmi index and matching originals off the performance path, then preload attacks before marking samples ready. Add one read-only SPI card first for samples. No collision with the optional USB project drive. Never block live keys on verification. Late or invalid banks leave the previous sound active.
+- Begin with 24 KiB of shared code and tables in 1 KiB pages. Validate, compact and bind during parked setup. Switch only prepared entries during play. R36’s 432 µs median covered a move and **one** voice after preparation. Keep the 666.67 µs budget for the entire 32-frame job at 48 kHz. Measure the combined build before setting voice limits.
+- A Zero can play as a USB instrument. Separately test an I²C-discovered peer with TDM clocked by the RP2350. Try a wet-only return first with the dry mix local. The peer can face a PC over USB. Measure drift, loss and rejoin without duplicate routes. Compare reversed roles only if it resolves a measured constraint.
+- Rehearse the same score, timed actions, disconnects, LED states and output traces in the virtual rig, then compare physical results. A simulated deadline stays labelled as such. Keep long tape optional until disposable-media tests establish whether one card can support reads and writes. Try a second only if the split helps.
+
+## The eight-bar acceptance test
+
+Cold-start with ports reordered. Hold D–F–A across a page change, tap drums, sweep colour, isolate Kit’s echo and queue All 2 under a storage read. Expect the launch on the downbeat, stable bass, clean note and pedal releases, no lost events or audio underruns. In bar nine keep the last eight, edit one hit and undo. Repeat without media, without the Zero and with the APC lost mid-chord. Try KEY Panic, reconnect, wait for redrawn LEDs and explicitly resume. Verify that only new notes play.
+
+## Decisions for Jill
+
+Choose the first song and must-have parts, controller gestures including safe route changes and backup Panic, audio connections, storage and the Zero’s job. Consider separate experiments for USB power/recovery and simultaneous traffic, live APC playing and Keep 8 capacity, combined sound and storage limits, and peer versus single-board operation. Choose their order with Jill. Working evidence belongs in the review record. No experiment starts during the interview.

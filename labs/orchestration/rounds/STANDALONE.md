@@ -31,22 +31,22 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 
 | Lab | Recommendation or concern | Agreed version |
 |---|---|---|
-| usb-descriptors | — | — |
-| stack-boot | — | — |
-| probe-hub | — | — |
-| apc-emulator | — | — |
-| patchbay | — | — |
-| sequencer | — | — |
-| dsp-vm | — | — |
-| audio-buffers | — | — |
-| object-store | — | — |
-| mmedia | — | — |
-| lua-runtime | — | — |
-| virtual-rig | — | — |
+| usb-descriptors | WeAct hosts on core 0, music runs on core 1. Compare five and six devices. The Zero with sound card needs two USB audio devices. | v1 |
+| stack-boot | Keep clock and dry mix local. Holding KEY through a watchdog reset must still enter maintenance. | v1 |
+| probe-hub | Retry only the failed port. Test serial BOOTSEL with no APC. Keep KEY Panic separate from the boot gesture. | v1 |
+| apc-emulator | Direct Scene and Shift + Scene selection, K8 Main. Losing the APC should cut its lead while the P-85 keeps playing. | v1 |
+| patchbay | Offer deferred switching as an explicit performance action. Preserve route and jump semantics and never replay old input. | v1 |
+| sequencer | Snapshot before the downbeat, preserve order and size Keep 8 through bar nine. Reject incomplete takes visibly. | v1 |
+| dsp-vm | Prepare the 24 KiB pool while parked. Test three lead plus three pad voices, kit, echo, insert and a storage read together. | v1 |
+| audio-buffers | Keep dry local. Test a wet-only peer starting with two slots of lead. Rejoin with one echo. | v1 |
+| object-store | Separate invalid bank replacement from losing a card. Fall back to built-ins if the medium disappears. | v1 |
+| mmedia | Match the index to originals, keep assignments fixed and preload attacks before marking samples ready. | v1 |
+| lua-runtime | Close Lua before transport runs. Fall back to built-in bindings on failure. Keep native controls active through recovery. | v1 |
+| virtual-rig | Review requested. Awaiting a reply. | Pending |
 
-**Team proposal** · Pending review.
+**Team proposal** · [Version 1](R32-PROPOSAL.md) and [evidence and unknowns](R32-EVIDENCE.md). Eleven explicit endorsements. Wait for Virtual Rig before the interview. The session received the advice request and has the v1 review queued. Check `/tmp/minimidi-r32-review-20261220/{advice,replies}/virtual-rig.md` before any follow-up. Each phase has a separate delivery receipt in the same folder.
 
-**Proposed rounds** · During the team discussion and Jill’s interview, record each suggested experiment here with the question it answers and the design choice its result could change.
+**Proposed rounds** · [Four questions for Jill](R32-START.md#possible-experiments-for-the-discussion). Include the two-device audio test in the USB discussion, a held KEY through watchdog recovery, an eight-bar history overflow, card removal versus bad data, and single-echo peer rejoin. No IDs or owners assigned yet.
 
 **Interview with Jill** · After everyone agrees, the coordinator walks Jill through playing the proposed rig in the coordinator chat. Ask one significant question at a time. Explain the team’s recommendation, alternatives and practical tradeoffs. Give Jill room to challenge the design. Record her answers and reasons as the interview proceeds, then summarize what changed and what still needs testing.
 
@@ -55,6 +55,8 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 20 Dec 2026 — Jill started R35 as a continuation of R17. Wait for R29 and R35 before convening the team. Use R35’s results to budget shared native code, tables and the VM in SRAM.
 
 20 Dec 2026 — R29 and R35 finished. Jill added R36 to measure the pool on the physical RP2350. Wait for that handback too. Bring [Jill’s rig and playing ideas](R32-START.md) and the [draft companion guide](R32-GUIDE.html) to all twelve owners. Keep the hardware options and controls open for discussion.
+
+20 Dec 2026 — R36 released the isolated board at 13:02 UTC and finished at 13:06 UTC. All 35 earlier rounds were complete at the 13:11 UTC discussion check. All twelve owners were invited to advise and review the same v1. R32 remains unclaimed.
 
 ## After the interview
 
