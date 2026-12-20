@@ -46,13 +46,15 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 
 **Team proposal** · Pending review.
 
+**Proposed rounds** · During the team discussion and Jill’s interview, record each suggested experiment here with the question it answers and the design choice its result could change.
+
 **Interview with Jill** · After everyone agrees, the coordinator walks Jill through playing the proposed rig in the coordinator chat. Ask one significant question at a time. Explain the team’s recommendation, alternatives and practical tradeoffs. Give Jill room to challenge the design. Record her answers and reasons as the interview proceeds, then summarize what changed and what still needs testing.
 
-**Decision log** · 20 Dec 2026 — Jill requested full team agreement followed by her interview before further experiments or the final build. Design decisions are pending.
+**Decision log** · 20 Dec 2026 — Jill welcomed additional rounds before the unified firmware build. The team will agree on a proposal first, then review it with Jill and decide together which experiments to run.
 
 ## After the interview
 
-Turn remaining technical uncertainties into a few bounded experiments. Give each a fresh ID, one owner, one question, an acceptance test and a handoff. Insert them before [R32](PLAN.md), add their dependencies and regenerate the map. Run one at a time through the coordinator. Keep the final claim free until the investigations are complete.
+Give each agreed experiment a fresh ID, one owner, one question, an acceptance test and a handoff. Insert them before [R32](PLAN.md), add their dependencies and regenerate the map. Run one at a time through the coordinator. Keep the final claim free until the investigations are complete.
 
 ## Prove the build
 

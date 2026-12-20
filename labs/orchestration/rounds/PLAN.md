@@ -242,6 +242,6 @@ Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34
 
 Keep R32 last. After R01–R31, R33 and R34 finish, the coordinator brings all active lab owners to agreement on one firmware proposal. The coordinator then interviews Jill in the coordinator chat to review the proposal and resolve significant choices. Track agreement, questions and Jill’s decisions in the [review record](STANDALONE.md#review-record).
 
-After the interview, insert any necessary investigations ahead of R32 with fresh IDs, run them one at a time and attach their results to the design before claiming R32.
+During the discussion, propose additional rounds wherever an experiment could change the firmware design. Review those proposals with Jill during the interview. Give the agreed rounds fresh IDs, run them one at a time and use their results to revise the design before claiming R32.
 
 Follow the [standalone rig brief](STANDALONE.md). Start with a USB-only RP2350. Boot without a computer, discover instruments through a powered hub and use the APC Key 25 to select, layer and play them. Test optional USB audio and read-only USB storage under load. Preserve a playable MIDI path when extras disappear. Build, test and deploy the selected image on Jill's identified board. Verify a standalone cold start and an actual performance, supply the controls and recovery guide, and record any missing physical evidence as a hold.
