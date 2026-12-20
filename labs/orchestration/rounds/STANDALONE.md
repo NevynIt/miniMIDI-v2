@@ -83,6 +83,21 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 
 20 Dec 2026 — R38 found that a sender one frame late drove another board’s positions. Jill agreed to R67 before R39. Audio Buffers will iterate on explicit agreement, synchronization and output release on separate data wires. Keep testing alternative approaches through ordinary failures. Retain the proven dedicated lanes until the exact shared circuit has independent exclusion and positive measured clearance under faults.
 
+20 Dec 2026 — Jill wants to account for every position being populated, including 16 Audio modules or 16 Processing modules. Include these extremes in the R62 model. The number of discoverable boards, the safe electrical load and the number of simultaneous streams are separate results.
+
+## Full stacks at 48 kHz
+
+The [two-slot](../../../hardware/base-two-slot/interface/connector_pinout.csv) and [four-slot](../../../hardware/base/interface/connector_pinout.csv) designs route the same clocks and data across all bays. The [Audio connector](../../../hardware/audio/connector_pinout.csv) carries four MCU lanes and a separate pair of codec lines. Each data line carries 256 bits per frame at 12.288 MHz. These are candidate budgets for comparison.
+
+| Population | What fits on paper | What needs testing |
+|---|---|---|
+| 16 Processing boards | Four writers per MCU lane. Per frame per lane try 48 bits from Base, a 16-bit gap, then four repetitions of 32 bits of stereo PCM16 and a 16-bit gap. The last gap covers wrap. | This gives one stereo return per worker. Budget input streams, sync, grants and acknowledgements explicitly. Compare with the [PCM plus message layout](../../../docs/firmware-research/08-tdm-peer-transport.md) and R67 release bounds. |
+| 16 Audio boards | Independent stereo PCM16 needs 512 bits per direction. Each existing codec line holds at most eight stereo pairs before guard time. Several listeners can play the same feed. | For independent full duplex, compare a revised Audio board that selects among three data pairs, with 6, 5 and 5 codecs. This would use the four MCU lanes in a codec-only stack and requires new routing. Price mixed stacks separately. |
+
+The [codec output](../../../hardware/audio/pin_connections.csv) goes through R18 and U6. U7 latches the shared ARM edge until local reset. Verify every connected codec's offset and high impedance outside its slot before arming. A low ARM level alone cannot isolate a failed board. [TI specifies](https://www.ti.com/lit/ds/symlink/tlv320aic3101.pdf#page=46) that page 0 register 8 bit 5 starts clear. [Clock timing at 3.3 V](https://www.ti.com/lit/ds/symlink/tlv320aic3101.pdf#page=11) requires at least 35 ns high and 35 ns low in DSP slave mode. Doubling BCLK to 24.576 MHz would leave only 40.7 ns for both.
+
+Test what happens when the user requests one stream too many. Preserve working routes where safe, explain the limit and keep any unverified drivers isolated. Model startup current and clock loading even for idle boards. Firmware can refuse a stream only after power-up, so an overloaded power rail needs its own protection.
+
 ## After the numbered review
 
 Follow the [current-rig plan](R32-B6.md#what-can-run-before-the-rp2350-is-ready) and [dependency map](MAP.md). Start with R37 on the YDs, R46 offline and independent USB-only work on the isolated RP2350 in R50. The hub on C remains with the YD bench. Review any missing comparison, including the starter synth and interface tests, before teardown. Check the live ledger and the owner’s acknowledgement for each dispatch. Continue eligible work on this rig while Jill prepares the new one. Keep the swapped USB test on a separate fixture. Wait for Jill’s release before dismantling anything. Keep the final claim free until the investigations are complete.

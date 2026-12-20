@@ -478,6 +478,8 @@ Resources bench rp2350
 
 Build a resource model early. Test each available count with R22’s score. Verify bus loading, traffic, memory, power, deadlines, loss and rejoin. Require R39 and renewed electrical checks for shared lines. Mark unbuilt configurations as models. Publish the capacity table for R63 and distinguish real worker counts from projections.
 
+Include Jill’s [full stack cases](STANDALONE.md#full-stacks-at-48-khz) in the model. Compare 16 Processing modules, 16 Audio modules and a mixed stack. Show how many can be discovered, powered and streamed independently, which limits remain unmeasured and what happens when the next route exceeds capacity.
+
 ## R63 | usb-descriptors | L | Qualify one release across both chips and optional hardware
 
 Requires R44 R56 R58 R59 R60 R62 R61 R48
