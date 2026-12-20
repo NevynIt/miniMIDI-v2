@@ -236,9 +236,17 @@ Compare the same useful [Studio page](../../usb-descriptors/STUDIO.md) embedded 
 
 Use the newly added USB drive on the powered hub in an exclusive silent session. Identify the physical hub path, device, LUN, capacity and filesystem read-only before any write. Only that confirmed drive is disposable. Prefer a separate miniMIDI directory with verified local assets, example projects and a manifest. Never modify Studio's drive, the SD card, sound libraries or other devices. Preserve a single filesystem writer. If the physical route is unavailable, exercise a file-backed model and report the missing physical check as a hold.
 
+## R35 | dsp-vm | L | Share native instrument pieces in a 64-page SRAM pool
+
+Requires R17
+
+Helpful R16 for the measured SRAM interpreter and program comparison, R28 for the unified budget.
+
+Jill's direct continuation of R17. Can one pool of 64 × 1 KiB pages hold native instruments, their declared dependencies and a loadable VM? Allow multi-page components. Try sharing tables and code across FM voices including a six-operator block. Resolve dependencies during setup, compact a fragmented pool there, and keep the render path free of allocation and relocation. Check relocation, state, swaps, missing components and capacity failures against the original digital render. Measure Arm sizes and distinguish offline simulation from hardware. Hand the assumptions and costs to the unified firmware discussion.
+
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
-Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34
+Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35
 
 Keep R32 last. After R01–R31, R33 and R34 finish, the coordinator brings all active lab owners to agreement on one firmware proposal. The coordinator then interviews Jill in the coordinator chat to review the proposal and resolve significant choices. Track agreement, questions and Jill’s decisions in the [review record](STANDALONE.md#review-record).
 

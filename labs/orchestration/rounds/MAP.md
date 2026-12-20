@@ -39,6 +39,7 @@ flowchart LR
     R31["R31 · apc-emulator"]
     R33["R33 · dsp-vm"]
     R34["R34 · object-store"]
+    R35["R35 · dsp-vm"]
     R32["R32 · usb-descriptors"]
     R03 --> R04
     R04 --> R05
@@ -65,6 +66,7 @@ flowchart LR
     R18 --> R29
     R01 --> R30
     R09 --> R31
+    R17 --> R35
     R11 --> R32
     R14 --> R32
     R15 --> R32
@@ -83,6 +85,7 @@ flowchart LR
     R31 --> R32
     R33 --> R32
     R34 --> R32
+    R35 --> R32
 ```
 
 | Round | Requires | Helpful | Required by | Also helps |
@@ -102,8 +105,8 @@ flowchart LR
 | R13 Find out how many simultaneous reads the card sustains | — | R26 | R14 R15 R17 | R12 R28 R34 |
 | R14 Play a palette larger than RAM from SD | R12 R13 | R05 R15 R28 | R32 | R29 |
 | R15 Turn SD into a tape machine | R13 | R02 R05 | R32 | R14 |
-| R16 Price the VM, native kernels and memory placement | — | R02 R26 | R17 | R12 R18 R22 R28 |
-| R17 Load a native instrument from the card | R13 R16 | R12 R18 | R32 | — |
+| R16 Price the VM, native kernels and memory placement | — | R02 R26 | R17 | R12 R18 R22 R28 R35 |
+| R17 Load a native instrument from the card | R13 R16 | R12 R18 | R35 R32 | — |
 | R18 Edit a running instrument or effect | — | R04 R16 | R29 | R08 R17 R28 |
 | R19 Play the second Zero as an external synth | — | R02 R01 | R32 | R09 R11 R20 R34 |
 | R20 Compare virtual and physical APC feedback | R09 | R19 R10 | R32 | R21 |
@@ -114,10 +117,11 @@ flowchart LR
 | R25 Render a take away from the rig | R24 | R12 R08 | R32 | — |
 | R26 Inspect any signal along a route | — | — | R32 | R01 R02 R03 R05 R13 R16 |
 | R27 Play one instrument with another | R05 | R01 R12 | R32 | — |
-| R28 Show why a patch fits | — | R13 R16 R18 | R32 | R14 R22 R23 |
+| R28 Show why a patch fits | — | R13 R16 R18 | R32 | R14 R22 R23 R35 |
 | R29 Play one complete concert without a browser | R02 R08 R18 | R11 R14 R23 R24 | R32 | — |
 | R30 Recheck the four acoustic paths in a quiet room | R01 | — | R32 | — |
 | R31 Switch APC surface pages while playing | R09 | — | R32 | — |
 | R33 Compare a real USB-only RP2350 with the RP2040 | — | R22 R02 | R32 | — |
 | R34 Serve Studio from external storage and measure the flash saved | — | R13 R19 R08 | R32 | — |
-| R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 | — | — | — |
+| R35 Share native instrument pieces in a 64-page SRAM pool | R17 | R16 R28 | R32 | — |
+| R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 | — | — | — |
