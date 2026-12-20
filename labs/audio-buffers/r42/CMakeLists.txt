@@ -1,0 +1,18 @@
+cmake_minimum_required(VERSION 3.19)
+include($ENV{PICO_SDK_PATH}/external/pico_sdk_import.cmake)
+project(r42 C CXX ASM)
+set(CMAKE_CXX_STANDARD 17)
+pico_sdk_init()
+set(mbed $ENV{PICO_SDK_PATH}/lib/mbedtls)
+set(root ${CMAKE_CURRENT_LIST_DIR}/../build/r42)
+set(hub ${CMAKE_CURRENT_LIST_DIR}/../../probe-hub)
+add_executable(resident main.cpp wire.cpp ${root}/gen/control.cpp ${root}/gen/large.cpp
+    ${mbed}/library/sha256.c ${mbed}/library/platform_util.c)
+pico_generate_pio_header(resident ${hub}/experiments/transport.pio)
+target_include_directories(resident PRIVATE . ${mbed}/include ${root}/gen ${root}/up/r40/build
+    ${root}/up/r41/full ${hub}/src)
+target_compile_definitions(resident PRIVATE R41=1 PICO_PRINTF_SUPPORT_FLOAT=0 PICO_PRINTF_SUPPORT_EXPONENTIAL=0 PICO_STACK_SIZE=0x2000 PICO_USE_STACK_GUARDS=1)
+target_link_libraries(resident pico_stdlib pico_i2c_slave hardware_i2c hardware_flash hardware_watchdog hardware_pio hardware_dma)
+pico_enable_stdio_usb(resident 0)
+pico_enable_stdio_uart(resident 0)
+pico_add_extra_outputs(resident)

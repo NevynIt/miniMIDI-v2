@@ -1,0 +1,50 @@
+<section id="r42" aria-labelledby="up-title">
+  <div class="r37-row"><strong class="mono">R42 &nbsp; / &nbsp; YD BENCH REPLAY</strong><a href="#r72">R72 pin captures ↓</a></div>
+  <h2 id="up-title">How fast can B load a sampler?</h2>
+  <p>A sent a 1,458,176-byte sampler on GP4. B wrote each sector to flash and replied on GP5. C checked the same stream and answered on GP6. B accepted all 356 sectors without a retry.</p>
+  <div class="r37-panel">
+    <div class="r37-row">
+      <div class="r37-marks" id="up-links" role="group" aria-label="Select update transport">
+        <button data-link="R42" aria-pressed="true">R42 · TDM</button>
+        <button data-link="R73" aria-pressed="false">R73 · UART</button>
+        <button data-link="R41" aria-pressed="false">R41 · I²C</button>
+      </div>
+      <span class="mono">4 KiB per sector</span>
+    </div>
+    <div class="r37-row up-result"><strong id="up-total"></strong><span id="up-rate" class="mono"></span></div>
+    <div class="r37-row mono"><span id="up-y"></span><span>Time per command</span></div>
+    <div id="up-chart">
+      <svg id="up-timeline" viewBox="0 0 1068 180" preserveAspectRatio="none" role="img" aria-label="Sector command times in update order"></svg>
+      <div id="up-cursor"></div>
+      <input type="range" id="up-sector" min="0" max="355" value="198" aria-label="Inspect sector by index">
+    </div>
+    <div class="r37-row mono"><span>0</span><span>352 · Resume ↗</span></div>
+    <output id="up-inspect" for="up-sector" aria-live="polite"></output>
+    <div class="r37-marks" id="up-jumps" role="group" aria-label="Inspect a sector">
+      <button data-i="0">First sector</button><button data-i="197">197</button><button data-i="198">198</button>
+      <button data-i="240">240</button><button data-i="352">Resume</button><button data-i="355">Last sector</button>
+    </div>
+    <p id="up-caption"></p>
+  </div>
+  <h3>One image, three transfer times</h3>
+  <div class="rot-table">
+    <table id="up-compare" aria-label="Elapsed time for each transfer and recovery step">
+      <thead><tr><th>Step</th><th>TDM</th><th>UART</th><th>I²C</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p>Totals include flash writes, receipts and witness checks across both transfer segments. The three senders use different pacing. R41 waits 90 ms for each write and excludes a host outage. Boot times include polling.</p>
+  <details>
+    <summary>What happened at sector 352?</summary>
+    <p>B reset after 1,441,792 bytes and refused the next sector. A requested a hash check of the saved prefix. B accepted the final four sectors, verified the whole image and launched it. The first trial deliberately stopped servicing its watchdog. The original voice returned.</p>
+    <p>After a second verification and launch, the sampler rendered both test sequences before and after reset. Both runs returned <code>6b8e2237</code> and <code>604f4e8d</code>. An independent flash read matched every byte. Speakers and microphones stayed off.</p>
+  </details>
+  <div class="r37-panel">
+    <div class="r37-row"><h3>Break a control page</h3><span class="mono">R40 · 4 KiB control</span></div>
+    <div class="r37-marks" id="up-faults" role="group" aria-label="Replay a recorded fault"></div>
+    <div id="up-attempts" class="mono"></div>
+    <p id="up-story" aria-live="polite"></p>
+  </div>
+  <p>The transfer used A’s clock pair in short bursts. GP2 and GP3 carried management and sampler health checks. Normal audio traffic was paused throughout.</p>
+  <div class="r37-files"><button id="up-download">Download timings and fault receipts</button></div>
+</section>

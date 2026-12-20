@@ -67,12 +67,20 @@ def build():
     raw = base64.b64encode((rotation / "results/rotations.tar.xz").read_bytes()).decode()
     js += "\n;" + (rotation / "view.js").read_text()
     js += f'\nrotationReplay({measurements},{traces},"{raw}");\n'
+    update = ROOT / "r42"
+    record = update / "results"
+    timings = json.loads((record / "references.json").read_text())
+    timings["R42"] = json.loads((record / "times.json").read_text())
+    control = (record / "control.json").read_text()
+    js += "\n;" + (update / "view.js").read_text()
+    js += f"\nupdateReplay({json.dumps(timings)},{control});\n"
     (OUT / "app.js").write_text(js)
     html = (WEB / "index.html").read_text()
     html = html.replace("<!-- R37 -->", (ROOT / "r37/view.html").read_text())
     html = html.replace("<!-- R67 -->", (lab / "view.html").read_text())
     html = html.replace("<!-- R71 -->", (scope / "view.html").read_text())
     html = html.replace("<!-- R72 -->", (rotation / "view.html").read_text())
+    html = html.replace("<!-- R42 -->", (update / "view.html").read_text())
     # Use the same licensed fonts as Sequencer, including in the offline file.
     css = ""
     for name, weight in (("Space", "300 700"), ("Plex", "500")):
@@ -85,6 +93,7 @@ def build():
     css += (lab / "view.css").read_text()
     css += (scope / "view.css").read_text()
     css += (rotation / "view.css").read_text()
+    css += (update / "view.css").read_text()
     (OUT / "style.css").write_text(css)
 
     # A new replay must not reuse cached scripts or styles from an older build.
