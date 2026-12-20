@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>miniMIDI · Bench B5 · Wire a perfboard and lay out the bench</title>
+<style>
+:root{--ink:#132e40;--blue:#255078;--teal:#02665e;--grey:#48616b;--line:#b8cbd0;--paper:#fff;--ice:#eaf3f8;--mint:#e5f5ee;--sand:#fbf0d8;--copper:#885010}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#dce7eb;font:10.7pt/1.39 "Liberation Sans",Arial,sans-serif}
+.sheet{max-width:210mm;margin:16px auto;padding:12mm 15mm;position:relative;background:var(--paper)}
+header,footer,.key{font:700 8.6pt/1.3 "DejaVu Sans Mono",monospace;letter-spacing:.045em;text-transform:uppercase}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:3mm}
+header{color:var(--teal);border-bottom:.38mm solid var(--ink);padding-bottom:2.4mm}
+header b{font:700 12pt "Liberation Sans",Arial,sans-serif;letter-spacing:-.03em;text-transform:none;color:var(--ink)}
+h1,h2,p{margin:0}
+h1{font-size:23pt;line-height:1.04;letter-spacing:-.04em;margin:5mm 0 2.6mm}
+h2{font-size:14pt;line-height:1.16;letter-spacing:-.02em;margin:0 0 2mm}
+p+p{margin-top:2.5mm}
+.lead{font-size:12pt;line-height:1.32;color:var(--grey);margin-bottom:4mm}
+a{color:var(--teal);text-underline-offset:2px}
+.key{color:var(--teal);font-size:8.5pt;margin:0 0 1.8mm}
+.key.warm{color:var(--copper)}
+small,.small{font-size:9.4pt;line-height:1.36;color:var(--grey)}
+footer{padding-top:2.6mm;margin-top:8mm;border-top:.25mm solid var(--line);font-size:8pt;letter-spacing:.035em;color:var(--grey)}
+table{width:100%;border-collapse:collapse;font-size:10pt;line-height:1.26;text-align:left;font-variant-numeric:tabular-nums}
+td,th{padding:1.7mm 2mm;border-bottom:.22mm solid var(--line);vertical-align:middle}
+th{font-size:9pt;color:var(--blue);background:var(--ice)}
+.inventory td:first-child{width:26mm;font-weight:700}
+.inventory td:nth-child(2){width:15mm;text-align:center}
+.inventory th:nth-child(2){text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:7mm;margin:4mm 0 6mm}
+.row{display:grid;grid-template-columns:106mm 1fr;gap:5mm;align-items:center;padding:3.2mm 0;border-top:.25mm solid var(--line)}
+.row:last-of-type{border-bottom:.25mm solid var(--line)}
+.row p{font-size:10.3pt}
+.ref{margin-top:3mm;color:var(--grey);font-size:9.5pt}
+svg{display:block;width:100%;height:auto;color:var(--ink);font-family:"Liberation Sans",Arial,sans-serif}
+svg text{fill:currentColor;text-anchor:middle}
+svg .label{font-weight:700;font-size:3.9px}
+svg .note{font-size:3.2px;fill:var(--grey)}
+svg .side{fill:var(--blue);font-size:3.1px;font-weight:700}
+svg .tray{stroke:var(--ink);fill:none;stroke-width:.35}
+svg .blank{stroke:var(--teal);fill:var(--mint);stroke-width:.35}
+svg .guide{stroke:var(--copper);fill:var(--sand);stroke-dasharray:1.5 1;stroke-width:.34}
+svg .pad{stroke:var(--blue);fill:var(--ice);stroke-width:.32}
+svg .limit{fill:none;stroke:var(--grey);stroke-dasharray:1.4 1;stroke-width:.22}
+svg .dim{fill:none;stroke:var(--ink);stroke-width:.28}
+.fit{width:106mm;max-width:100%;margin:auto}
+.scale{width:55mm;max-width:100%}
+.scale path{stroke:var(--ink);stroke-width:.26;fill:none}
+.scale text{font-size:2.8px;font-weight:600;letter-spacing:.02em}
+.web-map{display:none}
+.notes{margin-top:4mm}
+.write td{height:8mm}
+#sheet4 .two{margin:3mm 0 4mm}
+#sheet4 .two p{font-size:10pt}
+.write td:first-child{width:42mm}
+@media screen and (max-width:810px){
+ .sheet{padding:6vw;margin:10px auto}
+ .row{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+}
+@media screen and (max-width:660px){
+ .row,.two{grid-template-columns:minmax(0,1fr);gap:4mm}
+ .row{padding:6mm 0}
+ h1{font-size:21pt}header,footer{flex-wrap:wrap;font-size:8pt}
+ .overview,.extras{display:none}.web-map{display:block;margin:4mm 0;padding-left:1.1em}
+ .web-map li{margin-bottom:2mm}
+ table{font-size:9.5pt}th,td{padding:1.5mm .9mm}
+ .inventory td:first-child{width:19mm}.inventory td:nth-child(2){width:9mm}
+ .write td:first-child{width:27mm}.write{table-layout:fixed}.write th{overflow-wrap:anywhere;font-size:8pt}
+}
+@page{size:A4;margin:0}
+@media print{
+ body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .sheet{width:210mm;height:296mm;max-width:none;margin:0;break-after:page}
+ .sheet:last-child{break-after:auto}
+ footer{position:absolute;left:15mm;right:15mm;bottom:10mm;margin:0}
+}
+.steps{padding:0 0 0 6mm;margin:3mm 0 4mm}
+.steps li{padding-left:1mm;margin-bottom:1.75mm}
+.steps li::marker{font-weight:bold;color:var(--teal)}
+.tips{background:var(--mint);padding:3mm 4mm;margin:3mm 0 4mm}
+.plate{max-width:180mm;margin:3mm auto}
+.diagram{display:grid;grid-template-columns:1fr 1fr;gap:8mm;margin:4mm 0}
+@media screen and (max-width:570px){.diagram{grid-template-columns:1fr;gap:2mm}}
+.dimdraw{font-size:3.55px;font-weight:700}
+.diagram .caption{font-size:3.05px}
+.explain{color:var(--grey);font-size:9.6pt;line-height:1.32}
+h2.sub{margin-top:5mm}
+.small a,.ref a{font-weight:600}
+#sheet1 .two,#sheet2 .two{margin:4mm 0 4mm;gap:6mm}
+#sheet3 .row{grid-template-columns:89mm 1fr}
+#sheet3 .template{max-width:86mm;margin:auto}
+#sheet3 .map{margin-top:3mm}
+#sheet3 .map td:first-child{width:26mm;font-weight:bold}
+#sheet3 .map td:nth-child(2){width:43mm}
+.checks{margin:4mm 0 3mm}
+.checks strong{color:var(--teal)}
+.phone-help{display:none}
+@media screen and (max-width:680px){
+ #sheet3 .row{grid-template-columns:1fr}
+ .phone-help{display:block;font-size:10pt;margin:3mm 0;color:var(--grey)}
+ .big-map{display:block}
+ #sheet3 .map td:first-child{width:17mm}
+ #sheet3 .map td:nth-child(2){width:27mm}
+}
+.choice{display:grid;grid-template-columns:30mm 1fr;gap:4mm;border-top:.25mm solid var(--line);padding:2.55mm 0;line-height:1.26}
+.choice .key{font-size:8.6pt;line-height:1.4;padding-top:.45mm;letter-spacing:0}
+.choice p{color:var(--grey);font-size:10pt;margin-top:.7mm}
+@media screen and (max-width:570px){.choice{grid-template-columns:1fr;gap:0}.choice br{display:none}}
+</style>
+</head>
+<body>
+<section class="sheet" id="sheet1">
+<header><b>miniMIDI &nbsp;/&nbsp; B5</b><span>First soldering exercise &nbsp; · &nbsp; 01 / 04</span></header>
+<h1>Connect two holes. Leave the third alone.</h1>
+<p class="lead">The rings on your green boards look like individual pads. The wire makes the connection. Solder holds each end to a pad. Try this on one loose, unpowered board.</p>
+<div class="key">Enlarged example &nbsp; / &nbsp; three pads on the same board</div>
+<div class="diagram">
+<svg viewBox="0 0 86 67" role="img" aria-label="Top view. An insulated jumper connects the outer holes 1 and 3.">
+<defs>
+<g id="pad"><circle r="2.55" fill="#ecdcac" stroke="#674b20" stroke-width=".2"/><circle r="1.15" fill="#143a33"/></g>
+<g id="padrow"><use href="#pad" x="0"/><use href="#pad" x="10"/><use href="#pad" x="20"/><use href="#pad" x="30"/><use href="#pad" x="40"/><use href="#pad" x="50"/><use href="#pad" x="60"/></g>
+<g id="board">
+<rect width="74" height="24" rx="1.4" fill="#176052"/>
+<use href="#padrow" x="7" y="7"/><use href="#padrow" x="7" y="17"/>
+</g>
+<g id="joint"><circle r="2.38" stroke="#7b94a2" stroke-width=".25" fill="#d0dfe5"/><circle r=".94" fill="#6a8292"/><path d="M-1.6 -.2Q-1.4 -1.6 0 -1.6" stroke="#fff" stroke-width=".6" fill="none"/></g>
+</defs>
+<g transform="translate(6 0)"><text x="37" y="5" class="label">Top · one short jumper</text>
+<use href="#board" y="11"/>
+<path d="M17 28v-2.2q0 -2.8 3 -2.8h34q3 0 3 2.8V28" fill="none" stroke="#142d39" stroke-width="3.6"/>
+<path d="M17 28v-2.2q0 -2.8 3 -2.8h34q3 0 3 2.8V28" fill="none" stroke="#f19843" stroke-width="2.75"/>
+<path d="M20 22.35h34" stroke="#ffdb9a" stroke-width=".62"/>
+<path d="M17 32v15M37 32v15M57 32v15" stroke="#fff" stroke-width="1.15" fill="none"/>
+<path d="M17 32v15M37 32v15M57 32v15" stroke="#426174" stroke-width=".38" fill="none"/>
+<g class="label"><text x="17" y="53">1</text><text x="37" y="53">2</text><text x="57" y="53">3</text></g>
+<text class="note" x="37" y="61">Bare ends go through 1 and 3.</text></g>
+</svg>
+<svg viewBox="0 0 86 67" role="img" aria-label="View from underneath. There are two solder joints, with the middle pad clear.">
+<g transform="translate(6 0)"><text x="37" y="5" class="label">Underside · two solder joints</text>
+<use href="#board" y="11"/><use href="#joint" x="17" y="28"/><use href="#joint" x="57" y="28"/>
+<circle cx="37" cy="28" r="3.7" fill="none" stroke="white" stroke-width=".45" stroke-dasharray="1.2 .9"/>
+<path d="M17 32v15M37 32v15M57 32v15" stroke="#fff" stroke-width="1.15" fill="none"/>
+<path d="M17 32v15M37 32v15M57 32v15" stroke="#426174" stroke-width=".38" fill="none"/>
+<g class="label"><text x="17" y="53">1</text><text x="37" y="53">2</text><text x="57" y="53">3</text></g>
+<text class="note" x="37" y="61">Keep pad 2 and its neighbours clear.</text></g>
+</svg>
+</div>
+<h2>Try it on the narrow 20 × 80 mm strip</h2>
+<ol class="steps">
+<li><strong>Choose three pads.</strong> Mark the two ends of a short span and one pad in between. With a meter in continuity mode, touch the probes together to check for a beep. Check that the three pads are separate. A plated hole may connect its top and bottom rings. Also check the oval edge pads before treating any as a rail.</li>
+<li><strong>Shape a jumper.</strong> Use a short piece of insulated solid-core hookup wire, about 22–24 AWG. Strip just the ends and bend them through the two outer holes. Leave insulation over the middle pad.</li>
+<li><strong>Turn the board over.</strong> Secure it, wear eye protection and use fume extraction. Heat the wire and the ring together. Feed a little solder to the joint. Remove the solder, then the iron. Let it cool. Repeat at the other end and trim the tails.</li>
+<li><strong>Check the result with power disconnected.</strong> Touch the probes to the two outer joints, then check each against the middle ring. If the middle also beeps, look for a stray strand or a solder bridge.</li>
+</ol>
+<table><thead><tr><th>Meter probes</th><th>Before</th><th>After</th></tr></thead>
+<tbody><tr><td>1 ↔ 3</td><td>Quiet</td><td><strong>Beep · the wire connects these pads</strong></td></tr>
+<tr><td>1 ↔ 2 and 2 ↔ 3</td><td>Quiet</td><td>Quiet · the middle stays separate</td></tr></tbody></table>
+<div class="tips"><b>For miniMIDI</b> &nbsp; Practice on the spare strip. Most of the new bench can use removable cables directly between existing headers. Save soldered junctions for connections that have proved useful.</div>
+<p class="ref"><a href="https://www.youtube.com/watch?v=l9Kbr8cPqOE">Beginner video</a> &nbsp; · &nbsp; <a href="https://perfboarddesigner.com/learn/perfboard-wiring/">Perfboard wiring diagrams</a> &nbsp; · &nbsp; <a href="https://learn.adafruit.com/adafruit-guide-excellent-soldering/making-a-good-solder-joint">Adafruit soldering photos</a> &nbsp; · &nbsp; <a href="https://learn.sparkfun.com/tutorials/how-to-use-a-multimeter">Meter basics</a></p>
+<footer><span>B5 &nbsp;·&nbsp; bench design<br>20 December 2026</span><span>Design notes &nbsp; / &nbsp; page 1 of 4</span></footer>
+</section>
+<section class="sheet" id="sheet2">
+<header><b>miniMIDI &nbsp;/&nbsp; B5</b><span>New bench · layout proposal &nbsp; · &nbsp; 02 / 04</span></header>
+<h1>Clip in the modules. Plug in the cables.</h1>
+<p class="lead">Try one 220 × 165 mm printed base. Keep the two long breadboards free for side experiments. Mount the peripherals individually so a display, mic or reader can come out on its own.</p>
+<div class="key">Placement sketch &nbsp; / &nbsp; estimates in millimetres &nbsp; / &nbsp; rear at top</div>
+<svg class="plate big-map" viewBox="0 0 228 173" aria-label="Top view of the proposed base. The probe is central at the rear. B and C have clear rear USB exits. The WeAct is central with USB access at the front. Storage opens to the right, with display and mic to the left.">
+<g transform="translate(4 4)">
+<rect x="0" y="0" width="220" height="165" rx="6" fill="#f3f6f7" stroke="#132e40" stroke-width=".58"/>
+<g fill="white" stroke="#849ba2" stroke-width=".36" stroke-dasharray="2 1.4">
+<path d="M37 0v12h14V0M169 0v12h14V0M101 0v12h18V0"/>
+<path d="M96 165v-16h28v16M220 96h-20v17h20"/>
+</g>
+<rect x="75" y="6" width="70" height="50" rx="1" class="pad"/>
+<rect x="101" y="6" width="18" height="23.5" rx="1" fill="#255078"/>
+<path d="M106 8V4h8v4" fill="white" stroke="#132e40" stroke-width=".4"/>
+<g fill="#fff" stroke="#255078" stroke-width=".38">
+<rect x="79" y="45" width="13.8" height="7"/><rect x="95" y="45" width="13.8" height="7"/><rect x="111" y="45" width="13.8" height="7"/><rect x="127" y="45" width="13.8" height="7"/>
+</g>
+<g font-size="4.65" font-weight="700">
+<text x="110" y="39">Probe · plugs underneath</text>
+<text x="86" y="50.3">1</text><text x="102" y="50.3">2</text><text x="118" y="50.3">3</text><text x="134" y="50.3">4</text>
+<g class="pad"><rect x="33" y="8" width="23" height="53.4" rx="1.3"/><rect x="164" y="8" width="23" height="53.4" rx="1.3"/></g>
+<path d="M40 11V6h9v5M171 11V6h9v5" fill="white" stroke="#132e40" stroke-width=".4"/>
+<text x="44.5" y="28">B · YD</text><text x="44.5" y="36">PC</text>
+<text x="175.5" y="28">C · YD</text><text x="175.5" y="36">Hub</text>
+<rect x="70" y="70" width="80" height="20" class="guide"/>
+<text x="110" y="78">Shared junctions</text>
+<text x="110" y="85" font-weight="400" font-size="4.15">Only where leads branch</text>
+<rect class="blank" x="33" y="74" width="18" height="23.5" rx="1"/>
+<text x="42" y="88">Zero</text>
+<circle cx="67" cy="109" r="7" class="blank"/>
+<text x="67" y="122">Mic</text>
+<rect class="blank" x="89.426" y="106" width="41.148" height="41.402" rx="1.4"/>
+<path d="M92 109v35M95 109v35M124.75 109v35M127.75 109v35" stroke="#02665e" stroke-width="1.1" stroke-dasharray="1.25 1.25"/>
+<text x="110" y="123">A · WeAct</text><text x="110" y="130">RP2350B</text>
+<rect width="9" height="5" x="105.5" y="143" class="pad"/>
+<text x="110" y="158" font-size="4.1">USB-C</text>
+<rect width="27" height="27" x="22" y="112" class="blank"/><text x="35.5" y="127">OLED</text>
+<rect x="21" y="147" width="46" height="9" class="blank"/><text x="44" y="153.3">RGB strip</text>
+<rect x="147" y="99" width="19" height="18" class="blank"/><text x="156.5" y="110">SD</text>
+<path class="dim" d="M170 108h42m-4 -3 4 3 -4 3"/>
+<text x="191" y="103" font-size="4.15">Slide out</text>
+<rect x="148" y="130" width="20" height="18" class="blank"/>
+<text x="158" y="141">Amp</text>
+<circle class="guide" cx="193" cy="139" r="18"/><text x="193" y="141">Speaker</text>
+<path class="dim" d="M153 80H200M200 80h14m-4 -3 4 3 -4 3"/>
+<rect x="163" y="71" width="28" height="17" rx="1" class="pad"/><text x="177" y="81.5">PIO USB</text>
+</g>
+</g>
+</svg>
+<ul class="web-map"><li>Rear row from left to right — YD B to PC, removable probe, YD C to hub.</li><li>Middle — compute Zero, short junctions, separate PIO USB route.</li><li>Front — mic, OLED and strip on the left, WeAct USB toward the player, SD sliding right and speaker clear of the mic.</li></ul>
+<div class="two">
+<div><h2>Direct connections</h2><p>Use short removable leads between single pairs of headers. Keep the cable for each module together. Use a removable cover over the wire channel. Leave the USB plugs, card slot, buttons and jumper exposed.</p></div>
+<div><h2>Shared connections</h2><p>Use a mini breadboard for temporary low-speed branches. Keep the 20 × 80 strip optional. Check signal timing before fixing shared lines. Give PIO USB a dedicated route and high-current loads their own distribution.</p></div>
+</div>
+<p class="explain"><b>Fit estimates.</b> The <a href="https://wiki.anycubic.com/kobra-s1/anycubic_kobra_s1_combo_user_manual-en-v1.3.pdf#page=7">Kobra S1 manual</a> gives a 250 × 250 mm bed. A centred base leaves 15 mm each side and 42.5 mm front and back before a brim. Check placement in the slicer. <a href="https://raw.githubusercontent.com/WeActStudio/WeActStudio.RP2350BCoreBoard/main/HDK/%E5%B0%BA%E5%AF%B8%E5%9B%BE.pdf">A is about 41 × 41 mm</a>. Budget <a href="https://99tech.com.au/product/rp2040-yd/">23 × 54 mm per YD</a>. The earlier photo suggests a 27 mm OLED, 14 mm mic and 18 mm SD board. Speaker and strip locations are placeholders.</p>
+<p class="ref"><strong>Before printing a base</strong> try one short clip and cable exit with the real part. Keep the current rig intact until the agreed teardown review.</p>
+<footer><span>B5 &nbsp;·&nbsp; bench design<br>20 December 2026</span><span>Design notes &nbsp; / &nbsp; page 2 of 4</span></footer>
+</section>
+<section class="sheet" id="sheet3">
+<header><b>miniMIDI &nbsp;/&nbsp; B5</b><span>Probe · paper fit check &nbsp; · &nbsp; 03 / 04</span></header>
+<h1>Put the plugs on the back</h1>
+<p class="lead">Keep the probe Zero face up. Try right-angle headers fitted from underneath through the outer holes. An alternative is to put the four matching angled sockets on a separate rear panel.</p>
+<div class="row">
+<svg class="template" viewBox="0 0 86 74" role="img" aria-label="Full-size paper fit check of an 18 by 23.5 millimetre Zero on a 70 by 50 millimetre blank. Four groups of five contact marks at 2.54 millimetre pitch.">
+<text class="side" x="43" y="5">70 × 50 mm nominal blank</text>
+<rect class="blank" x="8" y="10" width="70" height="50"/>
+<rect class="pad" x="34" y="11.5" width="18" height="23.5" rx="1"/>
+<path d="M39 14v-5h8v5" fill="#fff" stroke="#255078" stroke-width=".3"/>
+<text x="43" y="25" class="side">Zero</text>
+<text x="43" y="30" class="note">18 × 23.5</text>
+<g transform="translate(15.06 48)">
+<rect x="-1.27" y="-2.6" width="12.7" height="5.2" fill="#ffffff" stroke="#255078" stroke-width=".27"/>
+<circle cx="0.00" r=".65" fill="#255078"/><circle cx="2.54" r=".65" fill="#255078"/><circle cx="5.08" r=".65" fill="#255078"/><circle cx="7.62" r=".65" fill="#255078"/><circle cx="10.16" r=".65" fill="#255078"/>
+<text x="5.08" y="-4.8" class="side">1</text></g>
+<g transform="translate(30.30 48)">
+<rect x="-1.27" y="-2.6" width="12.7" height="5.2" fill="#ffffff" stroke="#255078" stroke-width=".27"/>
+<circle cx="0.00" r=".65" fill="#255078"/><circle cx="2.54" r=".65" fill="#255078"/><circle cx="5.08" r=".65" fill="#255078"/><circle cx="7.62" r=".65" fill="#255078"/><circle cx="10.16" r=".65" fill="#255078"/>
+<text x="5.08" y="-4.8" class="side">2</text></g>
+<g transform="translate(45.54 48)">
+<rect x="-1.27" y="-2.6" width="12.7" height="5.2" fill="#ffffff" stroke="#255078" stroke-width=".27"/>
+<circle cx="0.00" r=".65" fill="#255078"/><circle cx="2.54" r=".65" fill="#255078"/><circle cx="5.08" r=".65" fill="#255078"/><circle cx="7.62" r=".65" fill="#255078"/><circle cx="10.16" r=".65" fill="#255078"/>
+<text x="5.08" y="-4.8" class="side">3</text></g>
+<g transform="translate(60.78 48)">
+<rect x="-1.27" y="-2.6" width="12.7" height="5.2" fill="#ffffff" stroke="#255078" stroke-width=".27"/>
+<circle cx="0.00" r=".65" fill="#255078"/><circle cx="2.54" r=".65" fill="#255078"/><circle cx="5.08" r=".65" fill="#255078"/><circle cx="7.62" r=".65" fill="#255078"/><circle cx="10.16" r=".65" fill="#255078"/>
+<text x="5.08" y="-4.8" class="side">4</text></g>
+<path class="dim" d="M15.06 52v4m0 -2h55.88m0 -2v4"/>
+<text x="43" y="58.7" class="side">55.88 mm</text>
+<text x="43" y="66.7" class="note">First to last pin centre</text>
+</svg>
+<div><div class="key">A4 · actual size</div>
+<h2>Try all four plugs together</h2>
+<p>Print at 100% and check the line below. Place the loose connectors on the dots. Each plug needs five pins. One spare hole between groups gives a 15.24 mm centre spacing.</p>
+<p>The row needs <strong>23 usable holes</strong>. Check the inside grid. The oval end pads are separate from this count. If housings or latches clash, try the 80 mm edge of the next larger board.</p>
+</div></div>
+<h2 class="sub">What right-angle headers can reach</h2>
+<p>Use the <a href="https://www.waveshare.com/w/upload/f/f4/900px-RP2040-Zero-details-size.jpg">2.54 mm edge holes</a> for standard headers. The <a href="https://www.waveshare.com/w/upload/6/61/RP2040-Zero-FAQ02.png">small underside pads</a> are spaced 1.27 mm apart. A rear-facing connector can use the edge holes while keeping the top free. Allow space under the board for the plastic body, bend and cable housing.</p>
+<table class="map"><thead><tr><th>Plug</th><th>GPIO group</th><th>Seen from the component side, USB up</th></tr></thead><tbody>
+<tr><td>1</td><td>0 · 1 · 2 · 3</td><td>Upper right edge, downward</td></tr>
+<tr><td>2</td><td>4 · 5 · 6 · 7</td><td>Lower right edge, downward</td></tr>
+<tr><td>3</td><td>9 · 10 · 11 · 12</td><td>Short edge, right to left</td></tr>
+<tr><td>4</td><td>26 · 27 · 28 · 29</td><td>Left edge, upward</td></tr>
+</tbody></table>
+<div class="tips"><strong>Check the mirrored view.</strong> The table uses the <a href="https://www.waveshare.com/w/upload/1/1f/900px-RP2040-Zero-details-7.jpg">front pinout</a>. A view from below reverses left and right when flipped sideways. GP13 beside the short group is a signal pin. Route actual GND separately to each cable.</div>
+<p class="explain">The proposed cable order is probe TX, RX, SWCLK, SWDIO, GND. A direct four-pin group supplies only signals. Matching five-pin sockets need separate routing. The compute Zero uses UART and ground only. Check removal of each cable with the other three in place.</p>
+<p class="ref"><strong>Mechanical study only.</strong> The printed dots test spacing. Actual hole locations, orientation and probe firmware still need verification on a spare unit. The installed three-port probe stays intact.</p>
+<footer><span>B5 &nbsp;·&nbsp; bench design<br>20 December 2026</span><svg class="scale" viewBox="0 0 55 9" role="img" aria-label="Fifty millimetre print calibration">
+<text x="27.5" y="3">50 mm at actual size</text>
+<path d="M2.5 6.7h50M2.5 4.7v4M12.5 5.3v2.8M22.5 5.3v2.8M32.5 5.3v2.8M42.5 5.3v2.8M52.5 4.7v4"/>
+</svg><span>A4 &nbsp; / &nbsp; 100%</span></footer>
+</section>
+<section class="sheet" id="sheet4">
+<header><b>miniMIDI &nbsp;/&nbsp; B5</b><span>Interview · open choices &nbsp; · &nbsp; 04 / 04</span></header>
+<h1>Two experiments and seven playing choices</h1>
+<p class="lead">Each question has a suggested answer. A yes keeps the suggestion in the design. Experiment starts and dismantling the old rig remain separate decisions.</p>
+<div class="choice"><div class="key">Q19 <br>Before teardown</div><div><b>Measure a real APC note all the way to Studio Zero’s digital return?</b><p>Compare the time from the first incoming USB note to the first audio sample with and without pad updates. Repeat the same phrase on the new rig.</p></div></div>
+<div class="choice"><div class="key">Q20 <br>USB swap</div><div><b>Give native host plus PIO device its own test?</b><p>Try MIDI and the Lua console on the PIO side. The current TinyUSB PIO device driver rejects audio endpoint setup. Keep computer audio on a native port.</p></div></div>
+<div class="choice"><div class="key">Q21 <br>First notes</div><div><b>Should two keyboards and a PC all play the initial sound?</b><p>Merge musical inputs with independent releases and sustain. Leave the APC panel separate. Require deliberate routing to external instruments.</p></div></div>
+<div class="choice"><div class="key">Q22 <br>First output</div><div><b>Choose one destination for the first sound?</b><p>Honour a saved choice. Otherwise try an open PC return, a stereo USB output, then the local speaker at a quiet level. Let the player break ties. Keep a working route when another device appears.</p></div></div>
+<div class="choice"><div class="key">Q23 <br>Recall</div><div><b>Load only an explicitly marked boot performance from SD?</b><p>Keep built-ins ready if that performance is missing or invalid. Offer late media for manual loading. Leave the song stopped.</p></div></div>
+<div class="choice"><div class="key">Q24 <br>Clock</div><div><b>Start on internal tempo with clock transmission off?</b><p>Offer sending to selected ports or following one source. On clock loss keep the beat, show the loss and ease back when pulses return. Keep “This is one” for the downbeat.</p></div></div>
+<div class="choice"><div class="key">Q25 <br>Remote Play</div><div><b>Require a separate option for external transport?</b><p>Once enabled, Start and Continue from the selected source count as Play. Honour its Stop. Clock pulses alone always leave a stopped song stopped.</p></div></div>
+<div class="choice"><div class="key">Q26 <br>Record</div><div><b>When stopped, should Record arm and wait for Play?</b><p>Change the current APC demo, which starts playback on Record. Keep immediate takes when the song is already playing.</p></div></div>
+<div class="choice"><div class="key">Q27 <br>Files</div><div><b>Open and close Files with Shift + Track 8?</b><p>Keep the ten proposed Scene shortcuts, K8 Main and live keys. Show folders on the OLED. Keep browsing separate from Load. Suppress Track 8’s usual action during the shortcut.</p></div></div>
+<p class="ref"><b>Already agreed.</b> Use the current rig for evidence first. The default on A remains PIO host with native USB device. Explicit writes from Lua or the web interface are allowed. The stock firmware never autosaves.</p>
+<p class="ref">USB references &nbsp; · &nbsp; <a href="https://github.com/sekigon-gonnoc/Pico-PIO-USB/blob/0.7.3/README.md#examples">PIO device example</a> &nbsp; · &nbsp; <a href="https://github.com/hathach/tinyusb/blob/0.21.0/src/portable/raspberrypi/pio_usb/dcd_pio_usb.c#L116-L127">TinyUSB 0.21.0 endpoint support</a></p>
+<footer><span>B5 &nbsp;·&nbsp; bench design <br>20 December 2026</span><span>Design notes &nbsp; / &nbsp; page 4 of 4</span></footer>
+</section>
+</body>
+</html>
