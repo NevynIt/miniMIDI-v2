@@ -4,6 +4,8 @@
 
 In Undertow, press **Listen**, then **Show five edits** and **Listen** again. The cursor follows the same samples you can save as WAV.
 
+**[Share the bus](https://ai.dweomyr.it/minimidi/dsp-vm/capacity.html)** · Choose **A16 → A01** to trade places on the first stereo pair. [R70 assumptions and R62 replay](r70/README.md).
+
 **[Play Soft Keys](https://ai.dweomyr.it/minimidi/dsp-vm/starter.html)** · Try **Two players → Listen**, then compare **8 × A4** on the shared sine and Duo ×8. [R64 costs and digital reference](r64/README.md) · [R55 replay](r64/HANDOFF.md).
 
 **[Make room for the VM](https://ai.dweomyr.it/minimidi/dsp-vm/pool.html)** · Try **Load VM → Compact → Load VM**. [R35 Arm replay and Studio budget](r35/README.md) · [R36 physical timings](r36/README.md) · [Compare on the chart](https://ai.dweomyr.it/minimidi/dsp-vm/pool.html#timing).

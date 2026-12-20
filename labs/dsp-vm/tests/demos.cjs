@@ -34,6 +34,73 @@ async function undertow(page) {
   assert.equal(await page.isEnabled("#listen"), true);
 }
 
+async function capacity(page) {
+  await page.waitForSelector('main[data-phase="ready"]');
+  const click = id => page.click('[data-codec="' + id + '"]');
+  const active = () => page.locator('.tile.live').allTextContents();
+  const status = () => page.textContent('#feedback');
+  // The quiet window is deliberately brief. Sample it on animation frames.
+  const phase = s => page.waitForFunction(value => document.querySelector("main").dataset.phase === value,s);
+  assert.equal(await page.locator('[data-codec]').count(),16);
+  const before = await active();
+  assert.equal(before.length,5);
+  await click(16);
+  assert.match(await status(),/Full/);
+  assert.deepEqual(await active(),before);
+  await click(1);
+  await phase("quiet");
+  assert.deepEqual(await active(),before.slice(1));
+  await phase("ready");
+  assert.match(await status(),/96 frames quiet .*2 ms/);
+  assert.deepEqual(await active(),before.slice(1).concat("A16Pair 1"));
+  await page.check("#fail");
+  await click(6);
+  await click(2);
+  await phase("held");
+  assert.match(await status(),/Release unconfirmed/);
+  assert.ok(await page.isDisabled('[data-codec="6"]'));
+  await page.click('#reset');
+  await page.selectOption('#guard','0');
+  assert.equal((await active()).length,8);
+  await page.selectOption('#population','8');
+  await page.selectOption('#guard','32');
+  await page.selectOption('#layout','3');
+  assert.equal((await active()).length,4);
+  assert.equal(await page.locator('.tile.worker').count(),6);
+  await page.selectOption("#setup","4");
+  await click(8);
+  await click(3);
+  await phase("ready");
+  assert.match(await status(),/288 frames quiet .*6 ms/);
+  await click(8);
+  await phase("ready");
+  assert.equal((await active()).length,3);
+  await click(7);
+  assert.ok((await active()).includes('A07Pair 3'));
+  await page.selectOption('#guard','16');
+  await page.selectOption('#population','16');
+  for (const [mode,count] of [[0,16],[1,12],[2,8],[3,6],[4,3]]) {
+    await page.selectOption('#layout',String(mode));
+    assert.equal(await page.locator('.tile.worker').count(),count);
+  }
+  for (let n=1;n<=5;n++) {
+    await page.selectOption('#population',String(n));
+    assert.equal(await page.locator('.tile.worker').count(),Math.min(n,3));
+    assert.equal(await page.locator('.tile').count(),n);
+  }
+  await page.selectOption('#layout','3');
+  assert.match(await page.textContent('#headroom'),/5 parts · 118 clipped/);
+  await page.click("summary");
+  for(const path of await page.locator("nav a").evaluateAll(links=>links.map(a=>a.href))){
+    const asset = await page.request.get(path);
+    assert.ok(asset.ok());
+    const data = await asset.text();
+    if (path.endsWith(".md")) assert.match(data,/^# R70/);
+    else assert.match(data,/^[a-zA-Z0-9]+,[a-zA-Z0-9]+,/);
+  }
+  assert.equal(await page.evaluate(()=>players.length),0);
+}
+
 async function check(browser, width) {
   const page = await browser.newPage({viewport:{width, height:865}});
   const errors = [];
@@ -78,6 +145,9 @@ async function check(browser, width) {
     await page.goto(dest);
     const url = new URL(dest);
     switch (url.pathname.split("/").pop()) {
+      case "capacity.html":
+        await capacity(page);
+        break;
       case "studio.html":
         await page.waitForSelector("main:not([inert])");
         if (url.search) assert.equal(await page.inputValue("#example"), url.searchParams.get("patch"));

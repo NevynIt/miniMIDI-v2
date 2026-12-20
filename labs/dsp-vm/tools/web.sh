@@ -22,4 +22,5 @@ bash r18/web.sh
 bash r17/integration.sh --web
 bash r35/web.sh
 bash r64/web.sh
+bash r70/web.sh
 python3 tools/web_assets.py

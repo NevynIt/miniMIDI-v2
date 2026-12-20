@@ -37,6 +37,10 @@ files["r17.js"] = Path("build-r17-web/full/labs/usb-descriptors/build/studio-sim
 files["r18.js"] = Path("build-r18/r18.js")
 files["r35.js"] = Path("build-r35/r35.js")
 files["r64.js"] = Path("build-r64/r64.mjs")
+files["r70.js"] = Path("build-r70/r70.mjs")
+files["r70-assumptions.md"] = Path("r70/BUDGETS.md")
+for dataset in ("capacity", "discovery", "swaps", "trace", "score", "arm"):
+    files[f"r70-{dataset}.csv"] = Path(f"r70/results/{dataset}.csv")
 for module in ("indexer.js", "samples.js"):
     files[module] = Path("../mmedia/src") / module
 
@@ -81,6 +85,9 @@ for filename, page in pages.items():
         '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         '<link rel="stylesheet" href="plots.css">',
     )
+    if filename == "capacity.html":
+        with Path("r70/results/score.csv").open() as f:
+            html = html.replace("R70_SCORE", json.dumps(list(csv.DictReader(f))))
     if filename == "starter.html":
         results = Path("r64/results")
         with (results / "arm.csv").open() as f:
@@ -125,7 +132,7 @@ for filename, page in pages.items():
             'href="data:text/plain;base64,' + b64encode(rack).decode() + '"',
         )
     for name in files:
-        if name.endswith((".js", ".css")):
+        if name.endswith((".js", ".css")) or name.startswith("r70-"):
             html = html.replace(f'"{name}"', f'"{version}/{name}"')
     temp = dist / (filename + ".tmp")
     temp.write_text(html)
