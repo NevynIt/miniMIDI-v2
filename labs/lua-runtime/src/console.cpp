@@ -326,6 +326,13 @@ void Station::line(int p, View raw) {
     s.remove_prefix(1);
     s = trim(s);
   }
+#if MM_R69
+  // Allocate on first Lua line. The native escape always works without a VM.
+  if (!direct && mode(p) == Mode::Closed && s != "lua" && s != "help" && s != "?" &&
+      !s.starts_with("eval ") && s != "exit") {
+    if (!exec(p, {}, Mode::Shell)) return;
+  }
+#endif
   if (mode(p) == Mode::Shell && !direct && s != "help" && s != "?") {
     if (running(p)) {
       err("busy, interrupt with Ctrl-C");

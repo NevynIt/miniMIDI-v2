@@ -10,6 +10,10 @@ UART 1   ─ native prompt ─ [private Lua] ─┘     ↑            ↑
                   source folders ← injected provider
 ```
 
+## Three-console rehearsal
+
+[Open R69 on the lab server](/minimidi/lua-runtime/r69.html) or [rebuild and replay locally](r69/README.md). Try three private values and change a shared R47 recording setting. The rehearsal is silent and uses no devices.
+
 ## Hardware duet
 
 [**Tide**](tide/README.md) runs its own Lua score on Pico and Pico 2 with a stereo Fixed16 DSP VM. Run `make tide` for both standalone UF2s and the native audio preview. The [Ensemble handoff](ensemble/HANDOFF.md) contains the separate combined-build contribution.

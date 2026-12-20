@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Three consoles · miniMIDI Lua</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f5f4ed;
+        color: #153a38;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      main,
+      header {
+        width: min(1200px, 94%);
+        margin: auto;
+      }
+      header,
+      .row,
+      .summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 18px 0;
+        border-bottom: 1px solid #c5d0ca;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 4px;
+      }
+      .brand {
+        font-size: 20px;
+        letter-spacing: -0.7px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+      }
+      h1 {
+        font-size: clamp(34px, 5vw, 62px);
+        letter-spacing: -0.05em;
+        line-height: 1.04;
+        margin: 16px 0;
+      }
+      h2 {
+        font-size: 19px;
+        margin: 0;
+      }
+      small {
+        font-weight: 700;
+        letter-spacing: 0.08em;
+      }
+      .summary {
+        padding: 32px 0 18px;
+      }
+      #readout {
+        border-left: 4px solid #76a236;
+        padding: 6px 16px;
+      }
+      #readout b {
+        font-size: 24px;
+        display: block;
+      }
+      #ports {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(325px, 100%), 1fr));
+        gap: 14px;
+      }
+      article,
+      details {
+        min-width: 0;
+        background: white;
+        border-radius: 16px;
+        padding: 16px;
+        border: 1px solid #d6dfd8;
+      }
+      pre,
+      input {
+        font:
+          14px/1.55 ui-monospace,
+          monospace;
+      }
+      pre {
+        height: 245px;
+        overflow: auto;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        background: #102e2e;
+        color: #cdf8c7;
+        border-radius: 9px;
+        padding: 12px;
+      }
+      button,
+      input {
+        border-radius: 8px;
+        padding: 9px;
+        border: 1px solid #c5d0ca;
+        color: inherit;
+      }
+      input {
+        flex: 1;
+        min-width: 0;
+      }
+      button,
+      summary {
+        font: 600 14px system-ui;
+        cursor: pointer;
+        background: white;
+      }
+      button:hover {
+        background: #e8f3da;
+      }
+      button[type="submit"],
+      .accent {
+        background: #d0f882;
+        border-color: #accd6c;
+      }
+      button[aria-pressed="true"] {
+        background: #ffdf9a;
+      }
+      .actions {
+        justify-content: flex-start;
+        margin: 12px 0 0;
+      }
+      fieldset {
+        border: 0;
+        margin: 0;
+        padding: 0;
+        min-width: 0;
+      }
+      details {
+        margin: 20px 0 36px;
+      }
+      p {
+        max-width: 85ch;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="/minimidi" class="brand" aria-label="miniMIDI labs index"
+        ><svg width="32" height="32" viewBox="0 0 32 32">
+          <rect width="32" height="32" rx="8" fill="currentColor" />
+          <path d="M7 14v4m4-9v14m4-7v4m4-13v18m4-14v10" stroke="#d0f882" stroke-width="2.6" /></svg
+        >miniMIDI</a
+      ><a href="./">Lua studio</a>
+    </header>
+    <main>
+      <div class="summary">
+        <div>
+          <small>R69 · SILENT SIMULATION</small>
+          <h1>Three consoles, one song</h1>
+        </div>
+        <div id="readout" role="status">Record start<b id="applied">Loading…</b><span id="stats"></span></div>
+      </div>
+      <fieldset disabled>
+        <div class="row">
+          <p>
+            Try a private variable in each shell. Change when recording starts from one console and read it
+            from another. Reconnect clears only that console’s workspace and queued bytes.
+          </p>
+          <button class="accent" id="demo">Try three values</button>
+        </div>
+        <div id="ports"></div>
+      </fieldset>
+      <details>
+        <summary>Adapter results · port map and limits</summary>
+        <p>
+          Native and WebAssembly transcripts matched. CDC uses workspace 0, UART0 uses 1 and UART1 uses 2 for
+          both directions. With CDC blocked, its 1,024-byte queue filled and counted 1,024 dropped bytes. Both
+          UARTs still replied. Reconnecting discarded the unfinished command and preserved the shared
+          recording setting.
+        </p>
+        <p>
+          The same adapter linked for RP2040 and RP2350B. The YD profile uses TX/RX GP0/1 and GP20/21 only
+          with local audio off those pins. The RP2350B profile uses GP32/33 and GP40/41. TDM keeps GP4/5.
+          These are build checks. Physical routing, disconnect timing and three simultaneous links still need
+          bench verification.
+        </p>
+      </details>
+      <details>
+        <summary>R47 replay · 10 settings snapshots and the terminal transcript</summary>
+        <p>
+          The offline run starts on Play. At frame 11,520 of a 48 kHz take, a change to First note returns
+          busy. Stop and retry advances the revision from 2 to 3. The trace below is a recorded test. The
+          terminals above run a fresh WebAssembly instance.
+        </p>
+        <p>
+          Use Partial to send without a newline. Pause output to stall one reader. Interrupt sends Ctrl-C.
+          Type <code>:status</code> for native diagnostics or <code>exit</code> to release a shell. The
+          browser simulates links and stores no settings on a board.
+        </p>
+        <a href="r69.txt">Open full transcript</a>
+        <pre id="trace"></pre>
+      </details>
+    </main>
+    <script src="r69.js"></script>
+    <script>
+      (async () => {
+        const $ = (s) => document.querySelector(s);
+        const m = await ThreePorts({ noInitialRun: true });
+        const call = (name, args = [], ret = "number") => m.cwrap(name, ret, args);
+        const send = call("sendChunk", ["number", "string"], null),
+          read = call("receiveChunk", ["number"], "string"),
+          reset = call("detach", ["number"], null),
+          tick = call("service", [], null),
+          first = call("firstNote"),
+          rev = call("revision"),
+          heap = call("heapBytes");
+        const terms = ["USB CDC", "UART 0", "UART 1"].map((name, i) => {
+          const el = document.createElement("article");
+          el.innerHTML =
+            '<div class="row"><h2>' +
+            name +
+            '</h2><button class="reconnect">Reconnect</button></div><pre role="log" aria-label="' +
+            name +
+            ' transcript"></pre><form class="row"><input aria-label="' +
+            name +
+            ' input" placeholder="x = 21" autocomplete="off" spellcheck="false"><button type="submit">Send</button></form><div class="row actions"></div>';
+          $("#ports").append(el);
+          const log = el.querySelector("pre"),
+            input = el.querySelector("input");
+          function write(s) {
+            log.textContent = (log.textContent + s).slice(-6000);
+            log.scrollTop = log.scrollHeight;
+          }
+          function submit(s, partial = false) {
+            write("› " + s + (partial ? " …" : "") + "\n");
+            send(i, s + (partial ? "" : "\n"));
+          }
+          el.querySelector("form").onsubmit = (e) => {
+            e.preventDefault();
+            submit(input.value);
+            input.value = "";
+          };
+          el.querySelector(".reconnect").onclick = () => {
+            reset(i);
+            input.value = "";
+            log.textContent = "";
+            write("Fresh session\n");
+          };
+          const add = (name, fn) => {
+            const btn = document.createElement("button");
+            btn.textContent = name;
+            btn.onclick = fn;
+            el.querySelector(".actions").append(btn);
+            return btn;
+          };
+          for (const [label, arg] of [
+            ["Read", ""],
+            ["First note", "'firstNote'"],
+            ["Play", "'play'"],
+          ])
+            add(label, () => submit("mm.seq.recordStart(" + arg + ")"));
+          add("Partial", () => {
+            submit(input.value, true);
+            input.value = "";
+          });
+          add("Interrupt", () => send(i, "\x03"));
+          const pause = add("Pause output", () => {
+            pause.ariaPressed = String(pause.ariaPressed !== "true");
+            pause.textContent = pause.ariaPressed === "true" ? "Resume output" : "Pause output";
+          });
+          write("Ready · Lua on first command\n");
+          return {
+            submit,
+            pump: () => {
+              if (pause.ariaPressed !== "true") {
+                const out = read(i);
+                if (out) write(out);
+              }
+            },
+          };
+        });
+        $("#demo").onclick = () => terms.forEach((t, i) => t.submit("x=" + 11 * (i + 1) + "; print(x+1)"));
+        $("fieldset").disabled = false;
+        setInterval(() => {
+          tick();
+          terms.forEach((t) => t.pump());
+          $("#applied").textContent = first() ? "First note" : "Play";
+          $("#stats").textContent = "Revision " + rev() + " · " + heap() + " B Lua heap";
+        }, 25);
+        $("#trace").textContent = await (await fetch("r69.txt")).text();
+      })().catch((e) => (document.querySelector("#applied").textContent = e.message));
+    </script>
+  </body>
+</html>

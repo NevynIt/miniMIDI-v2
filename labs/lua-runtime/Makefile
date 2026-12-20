@@ -47,3 +47,9 @@ tide:
 tide-check: tide
 	$(PLAYWRIGHT_PYTHON) ensemble/test.py
 	$(PLAYWRIGHT_PYTHON) tide/browser.py
+
+.PHONY: r69
+r69:
+	bash r69/check.sh
+	bash r69/boards.sh
+	$(MAKE) web

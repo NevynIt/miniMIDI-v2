@@ -24,4 +24,20 @@ html = html.replace(
     "<!--credits-->", credits.replace("&", "&amp;").replace("<", "&lt;")
 )
 (root / "dist").mkdir(exist_ok=True)
-(root / "dist/index.html").write_text(html)
+
+# Publish the rehearsal only when the local WASM target is present.
+rehearsal = root / "build-r69/wasm/rehearsal.js"
+if rehearsal.exists():
+    import shutil
+
+    for src, dst in [
+        (rehearsal, "r69.js"),
+        (root / "r69/index.html", "r69.html"),
+        (root / "r69/transcript.txt", "r69.txt"),
+    ]:
+        shutil.copyfile(src, root / "dist" / dst)
+    html = html.replace(
+        "<!--r69-->",
+        '<a href="r69.html" style="color:inherit">R69 · Three consoles ↗</a>',
+    )
+(root / "dist/index.html").write_text(html.replace("<!--r69-->", ""))

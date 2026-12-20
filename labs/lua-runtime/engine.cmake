@@ -46,3 +46,12 @@ if(MM_DSP)
   target_include_directories(patches PUBLIC ${d}/include ${gen})
   target_link_libraries(mm PRIVATE patches)
 endif()
+
+# One adapter and one sequencer owner for the offline rehearsal and target images.
+if(MM_R69 AND MM_LUA)
+  set(seq "${root}/build-r69/score")
+  target_include_directories(mm PUBLIC "${seq}/include" "${root}/r69")
+  target_compile_definitions(mm PUBLIC MM_R69=1)
+  target_sources(mm PRIVATE "${root}/r69/record.cpp" "${seq}/src/editor.cpp"
+    "${seq}/src/player.cpp" "${seq}/src/record.cpp" "${seq}/src/transport.cpp")
+endif()

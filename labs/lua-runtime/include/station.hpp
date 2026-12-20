@@ -3,7 +3,7 @@
 struct lua_State;
 namespace mm {
 constexpr int nports = 3, nslots = 6;
-#ifdef PICO_ON_DEVICE
+#if defined(PICO_ON_DEVICE) || MM_R69
 constexpr size_t txLimit = 1024, sourceLimit = 8192, jobLimit = 42 * 1024;
 #else
 constexpr size_t txLimit = 16384, sourceLimit = 32768, jobLimit = 128 * 1024;

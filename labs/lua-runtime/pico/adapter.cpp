@@ -6,6 +6,7 @@
 #include "hardware/uart.h"
 #include "pico/stdlib.h"
 #include "station.hpp"
+#include "streams.hpp"
 #include "tusb.h"
 #include <algorithm>
 #include <cstdio>
@@ -15,6 +16,7 @@ namespace {
 static_assert(std::is_trivially_copyable_v<mm::Tone>);
 mm::Library sources(8192);
 mm::Station station(sources);
+lab::Streams streams{station};
 mm::Ring<mm::Tone, 1> settings;
 mm::Ring<engine::Midi, 64> messages;
 mm::Instrument player;
@@ -68,7 +70,7 @@ constexpr const char *answers[] = {"18\n", "23\n"};
 unsigned offsets[2];
 void measureInput(int p, char b) {
   auto begin = time_us_32();
-  station.feed(p, {&b, 1});
+  streams.receive(p, b);
   if (b == '\r' || b == '\n' || b == 3) {
     commandUs = std::max(commandUs, time_us_32() - begin);
     changed = true;
@@ -76,17 +78,20 @@ void measureInput(int p, char b) {
 }
 void uartTick(unsigned i, bool inject) {
   auto u = uart_get_instance(i);
-  auto &port = station.ports[i + 1];
+  const auto p = uartPort(i);
   for (int j = 0; j < 20 && uart_is_readable(u); j++) {
     ++rx[i];
-    measureInput(i, uart_getc(u));
+    measureInput(p, uart_getc(u));
   }
 #if MM_WIRED_UART
-  unsigned n = 0;
-  while (n < port.output.size() && n < 16 && uart_is_writable(u))
-    uart_putc_raw(u, port.output[n++]);
-  port.output.erase(0, n);
+  streams.drain(p, 16, [u](const char *data, size_t limit) {
+    size_t n = 0;
+    while (n < limit && uart_is_writable(u))
+      uart_putc_raw(u, data[n++]);
+    return n;
+  });
 #else
+  auto &port = station.ports[p];
   // In loopback RX only sees stimulus. Never feed an interpreter's answer
   // back to its own prompt.
   if (inject && offsets[i] == 0) offsets[i] = 1;
@@ -112,8 +117,14 @@ void init() {
     auto u = uart_get_instance(i);
     uart_init(u, 115200);
 #if MM_WIRED_UART
-    gpio_set_function(i ? 4 : 0, GPIO_FUNC_UART);
-    gpio_set_function(i ? 5 : 1, GPIO_FUNC_UART);
+#if PICO_RP2350
+    static_assert(!PICO_RP2350A, "GP32 and GP40 require RP2350B");
+    unsigned tx = i ? 40 : 32;
+#else
+    unsigned tx = i ? 20 : 0;
+#endif
+    gpio_set_function(tx, GPIO_FUNC_UART);
+    gpio_set_function(tx + 1, GPIO_FUNC_UART);
 #else
     hw_set_bits(&uart_get_hw(u)->cr, UART_UARTCR_LBE_BITS);
 #endif
@@ -128,7 +139,7 @@ void input(char c) {
   measureInput(0, c);
 }
 void disconnect() {
-  station.disconnect(0);
+  streams.reset(0);
 }
 bool special(const char *s) {
   auto &usb = station.ports[0];
@@ -176,12 +187,8 @@ void poll(bool mounted) {
   } else
     station.now = t / 1000;
   if (changed && settings.push(&station.synth.live, 1)) changed = false;
-  auto &out = station.ports[0].output;
-  if (mounted && !out.empty() && tud_cdc_write_available()) {
-    auto n = tud_cdc_write(out.data(), std::min<size_t>(128, out.size()));
-    out.erase(0, n);
-    if (out.empty()) std::string{}.swap(out);
+  if (mounted && streams.drain(0, std::min<unsigned>(128, tud_cdc_write_available()),
+                               [](const char *data, size_t n) { return tud_cdc_write(data, n); }))
     tud_cdc_write_flush();
-  }
 }
 } // namespace lab
