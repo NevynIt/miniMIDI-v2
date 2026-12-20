@@ -6,6 +6,8 @@ Try **Glass Bells** at velocity **79**, then **80**. Play the same key with **A*
 
 **[R22 · One FM instrument across three boards](spread/README.md)** · 48 voices on the RP2040 rig. Compare the single-board render, a missing player and the cost of checking each return.
 
+**[R16 · One FM sound, five ways to play it](r16/README.md)** · 1 to 39 voices on one M33. [When flash stalls](r16/results/matrix.csv) · [Placement and native loading](r16/HANDOFF.md)
+
 **[R33 · One RP2350, 36 FM voices](r33/README.md)** · See how much time 30 voices leave for other work and how to [return to BOOTSEL over USB](r33/RECOVERY.md).
 
 **[R05 · One sweep, three controls](r05/README.md)** · Follow one Glasshouse curve through Glass, Echo and pan. [Bindings](r05/bindings.json) · [Timestamped trace](r05/results/trace.csv)

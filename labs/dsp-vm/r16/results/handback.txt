@@ -1,0 +1,111 @@
+R16   20 December 2026 UTC   3-3 only   released at 09:57:20
+
+Port 3-3 matched R33 on controller 0000:c8:00.0, bus 3, direct port 3.
+Exclusive assignment and local lock. USB authorized and active, bus powered.
+CDC 2e8a:0009 classes 02 and 0a, ROM 2e8a:000f. The mA values are descriptors.
+The R33 helper verified each new address against the port, UID and node.
+The numbers below are historical observations. Rediscover before future use.
+
+No shared rig, probe, other devices, media, audio endpoint or microphone.
+The comparison harness ran from internal SRAM on one Cortex-M33.
+The VM fetched instruction arrays and a copy of dispatch with branch stubs
+from the two scratch sectors at 0x10100000, verified blank before staging.
+The R33 application was never replaced. The complete flash matched the
+recorded R33 digest both before staging and after clearing those sectors.
+
+Selected run log lines in order. The first request came from idle R33.
+
+initial
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9999981 confirmed=1
+
+pilot
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9999978 confirmed=1
+R33 BOOTSEL
+3-3 BOOTSEL address 115, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+3-3 BOOTSEL address 115, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+verified installed SHA-256 219967ea5aa53d5e7174efb2542bfbafdee41d3c85a0e0a00aa7eefaf25cb230
+3-3 BOOTSEL address 115, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+3-3 CDC address 116, E5948D0BD2389D08 at 100mA
+R33 uid=E5948D0BD2389D08 image=r16 hz=150000000 guard_us=9522883 confirmed=0
+R33 BOOTSEL
+3-3 BOOTSEL address 117, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+3-3 BOOTSEL address 117, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+3-3 CDC address 118, E5948D0BD2389D08 at 100mA
+3-3 BOOTSEL address 119, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+unopened fallback 11.453
+3-3 BOOTSEL address 119, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+verified installed SHA-256 219967ea5aa53d5e7174efb2542bfbafdee41d3c85a0e0a00aa7eefaf25cb230
+
+check
+3-3 BOOTSEL address 119, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+verified installed SHA-256 219967ea5aa53d5e7174efb2542bfbafdee41d3c85a0e0a00aa7eefaf25cb230
+full R33 image verified c719f599c19b0cbd44eb1d898e002b80e5500707d358578f0beca689af0585b7
+
+ram
+3-3 BOOTSEL address 119, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+verified installed SHA-256 219967ea5aa53d5e7174efb2542bfbafdee41d3c85a0e0a00aa7eefaf25cb230
+3-3 BOOTSEL address 119, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+3-3 CDC address 120, E5948D0BD2389D08 at 100mA
+R33 uid=E5948D0BD2389D08 image=r16 hz=150000000 guard_us=9503490 confirmed=0
+R33 KEEP
+R33 uid=E5948D0BD2389D08 image=r16 hz=150000000 guard_us=9999981 confirmed=1
+R16 locked
+
+rom1
+R33 uid=E5948D0BD2389D08 image=r16 hz=150000000 guard_us=9999981 confirmed=1
+R33 BOOTSEL
+3-3 BOOTSEL address 121, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+
+stage
+3-3 BOOTSEL address 121, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+verified installed SHA-256 219967ea5aa53d5e7174efb2542bfbafdee41d3c85a0e0a00aa7eefaf25cb230
+3-3 BOOTSEL address 121, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+3-3 BOOTSEL address 121, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+verified installed SHA-256 219967ea5aa53d5e7174efb2542bfbafdee41d3c85a0e0a00aa7eefaf25cb230
+scratch verified 47d3d7f57e7bc5c227505e24e0907e1cda9b2c03e3d11c58c0a59eb81f81a990
+
+arm
+3-3 BOOTSEL address 121, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+verified installed SHA-256 219967ea5aa53d5e7174efb2542bfbafdee41d3c85a0e0a00aa7eefaf25cb230
+3-3 BOOTSEL address 121, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+3-3 CDC address 122, E5948D0BD2389D08 at 100mA
+R33 uid=E5948D0BD2389D08 image=r16 hz=150000000 guard_us=9494488 confirmed=0
+R33 KEEP
+R33 uid=E5948D0BD2389D08 image=r16 hz=150000000 guard_us=9999978 confirmed=1
+R16 verified
+R33 uid=E5948D0BD2389D08 image=r16 hz=150000000 guard_us=9999981 confirmed=1
+
+rom2
+R33 uid=E5948D0BD2389D08 image=r16 hz=150000000 guard_us=9999981 confirmed=1
+R33 BOOTSEL
+3-3 BOOTSEL address 123, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+
+clean
+3-3 BOOTSEL address 123, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+verified installed SHA-256 219967ea5aa53d5e7174efb2542bfbafdee41d3c85a0e0a00aa7eefaf25cb230
+3-3 BOOTSEL address 123, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+3-3 BOOTSEL address 123, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+verified installed SHA-256 219967ea5aa53d5e7174efb2542bfbafdee41d3c85a0e0a00aa7eefaf25cb230
+scratch verified 7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f
+
+finish
+3-3 BOOTSEL address 123, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+verified installed SHA-256 219967ea5aa53d5e7174efb2542bfbafdee41d3c85a0e0a00aa7eefaf25cb230
+full R33 image verified c719f599c19b0cbd44eb1d898e002b80e5500707d358578f0beca689af0585b7
+3-3 BOOTSEL address 123, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+verified installed SHA-256 219967ea5aa53d5e7174efb2542bfbafdee41d3c85a0e0a00aa7eefaf25cb230
+3-3 CDC address 124, E5948D0BD2389D08 at 100mA
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9507897 confirmed=0
+R33 KEEP
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9999981 confirmed=1
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9999981 confirmed=1
+R33 BOOTSEL
+3-3 BOOTSEL address 125, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+3-3 BOOTSEL address 125, RP2350 QFN80 E5948D0BD2389D08, flash 16777216, 50mA
+verified installed SHA-256 219967ea5aa53d5e7174efb2542bfbafdee41d3c85a0e0a00aa7eefaf25cb230
+3-3 CDC address 126, E5948D0BD2389D08 at 100mA
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9513504 confirmed=0
+R33 KEEP
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9999981 confirmed=1
+R33 uid=E5948D0BD2389D08 image=fm33 hz=150000000 guard_us=9999981 confirmed=1
+R33 confirmed. Serial closed.

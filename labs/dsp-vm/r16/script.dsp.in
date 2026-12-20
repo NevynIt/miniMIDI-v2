@@ -1,0 +1,33 @@
+; The host prepends the 256 Q15 base values and deltas from tools/fm_table.py.
+.io 0 1
+.group pair r0 fm2
+block:
+  sel i0, base
+  sel i1, delta
+  ret
+sample:
+  ; Modulator. Top 8 bits select an entry. Next 15 bits weight its delta.
+  lookup i1, pair.op2.phase
+  lit x, pair.op2.phase
+  shr x, 9
+  band x, 32767
+  mul x, out
+  lookup i0, pair.op2.phase
+  add x, out
+  mul x, pair.op2.level
+  adv pair.op2.phase, pair.op2.step
+
+  ; Carrier phase plus signed modulation in the high half.
+  shl x, 16
+  iadd x, pair.op1.phase
+  lookup i1, x
+  lit y, x
+  shr y, 9
+  band y, 32767
+  mul y, out
+  lookup i0, x
+  add y, out
+  mul y, pair.op1.level
+  adv pair.op1.phase, pair.op1.step
+  write 0, y
+  ret
