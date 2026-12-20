@@ -32,8 +32,10 @@
           <button data-page="designer" aria-pressed="true">Profile</button
           ><button data-page="bench">Live bench</button><button data-page="results">Results</button>
           <button data-page="concert">Concert</button>
+          <button data-page="roles">USB roles</button>
         </nav>
         <span class="r29-badge">Silent replay</span>
+        <span class="r50-badge">Offline model</span>
         <button class="connect" id="connect"><i></i><span>Connect Pico</span></button>
       </div>
     </header>
@@ -51,6 +53,97 @@
         <a href="ensemble-pico.uf2" download="miniMIDI-ensemble-pico.uf2">Pico ↓</a>
         <a href="ensemble-pico2.uf2" download="miniMIDI-ensemble-pico2.uf2">Pico 2 ↓</a></span>
       </div>
+      <section id="roles-view" hidden aria-labelledby="roles-title">
+        <div class="r50-stage">
+          <div class="r50-heading">
+            <div>
+              <p class="r50-kicker">R50　/　WeAct USB trial</p>
+              <h1 id="roles-title">One jumper, two USB roles</h1>
+            </div>
+            <span class="r50-chip">Firmware logic · WebAssembly</span>
+          </div>
+          <div class="r50-controls">
+            <div role="group" aria-label="GP27 jumper">
+              <span>GP27</span>
+              <button data-high="16" aria-pressed="true">Open</button>
+              <button data-high="0" aria-pressed="false">Grounded</button>
+              <button data-high="8" aria-pressed="false">Unstable</button>
+            </div>
+            <label>Boot
+              <select id="r50-boot">
+                <option value="ram">USB RAM launch</option>
+                <option value="normal">Normal power-up</option>
+                <option value="fault">Watchdog trip</option>
+              </select>
+            </label>
+          </div>
+          <div class="r50-map" id="r50-map" aria-live="polite">
+            <div class="r50-port">
+              <span>Native USB</span><strong id="r50-native">Device</strong><small id="r50-left">PC connected</small>
+            </div>
+            <div class="r50-bus" aria-hidden="true"></div>
+            <div class="r50-board">
+              <svg viewBox="0 0 174 106" aria-hidden="true">
+                <rect x="4" y="2" width="166" height="102" rx="8" fill="#28736a" stroke="#90d5bb"/>
+                <path d="M14 11H161M14 95H161" stroke="#ffda91" stroke-width="6" stroke-dasharray="5 6" />
+                <rect x="0" y="34" width="27" height="38" rx="4" fill="#c6d9d4"/>
+                <path d="M27 48H49L58 39H88M27 56H51L59 48H88M102 39H124L140 55H160M104 48H121L136 63H160"
+                      fill="none" stroke="#86c8ac" stroke-width="2"/>
+                <rect x="60" y="25" width="56" height="56" rx="6" fill="#0c2829" stroke="#6aa48f"/>
+                <text x="88" y="57" text-anchor="middle" fill="#fff" font-size="12" font-family="monospace">RP2350</text>
+                <g fill="#eaffdd"><circle cx="142" cy="27" r="4"/><circle cx="157" cy="27" r="4"/></g>
+                <path id="r50-shunt" d="M142 27H157" stroke="#ffbf86" stroke-width="7" stroke-linecap="round"/>
+                <circle id="r50-led" cx="38" cy="75" r="4" fill="currentColor"/>
+              </svg>
+              <span id="r50-read">16 / 16 high</span>
+            </div>
+            <div class="r50-bus" aria-hidden="true"></div>
+            <div class="r50-port">
+              <span>PIO USB</span><strong id="r50-pio">Host</strong><small id="r50-right">No hub attached</small>
+            </div>
+          </div>
+          <div class="r50-verdict">
+            <b id="r50-mode">USB-only trial</b>
+            <p id="r50-explain">Select a boot condition to see what the firmware would do. This model never touches a board.</p>
+          </div>
+        </div>
+        <div class="r50-heading r50-summary">
+          <h2>Measured on the isolated RP2350</h2>
+          <span>20 Dec 2026　·　120 MHz　·　Silent test</span>
+        </div>
+        <div class="r50-metrics">
+          <article>
+            <span>Four MIDI cables</span><strong>4,760 <small>echoes</small></strong>
+            <p>Each message matched its cable in two runs with simultaneous stereo traffic.</p>
+          </article>
+          <article class="r50-warning">
+            <span>48 kHz stereo · 16 bit</span><strong>1 ms <small>short</small></strong>
+            <p>Each run delivered 2,000 packets to the PC and 1,999 to the board. Cause open.</p>
+          </article>
+          <article>
+            <span>Read-only drive</span><strong>384 <small>KiB</small></strong>
+            <p>Linux saw 768 protected sectors. All 521 USB descriptor bytes matched.</p>
+          </article>
+          <article>
+            <span>Watchdog → BOOTSEL</span><strong>10.65 <small>s</small></strong>
+            <p>Recovered from a forced stall. With serial unopened, recovery took 10.01&nbsp;s.</p>
+          </article>
+        </div>
+        <details class="r50-detail">
+          <summary>What the USB-only runs proved</summary>
+          <p>GP27 read high 16 times. All eight interfaces bound. The PIO timer advanced with zero devices. The hub and APC need a separate fixture.</p>
+          <p>Each two-second run returned 96,000 silent stereo frames. The board counted 95,952 in the reverse direction at both 480- and 48-frame ALSA periods. No FIFO errors appeared. The missing packet’s location is unresolved.</p>
+          <p>Serial BOOTSEL worked after reconnect. One launch missed the six-second discovery window. ROM returned automatically and both watchdog tests passed on retry. The board is back on its original confirmed firmware.</p>
+        </details>
+        <details class="r50-detail">
+          <summary>Separate fixture for the hub and GP27</summary>
+          <ol>
+            <li>Verify the WeAct revision and the dedicated GP27-to-ground adapter with power off. H2.28 is GP28. Never bridge it to H2.27. Keep a separate recovery path.</li>
+            <li>With GP27 open, keep native USB on the PC. The separate powered hub uses GP16 D+, GP17 D− and ground with upstream 5 V omitted. Verify isolation first. Test both power orders, APC gestures, LED replies and serial recovery.</li>
+            <li>For native hosting, disconnect the PC and verify USB-C role detection, independent power and backfeed protection first. A grounded jumper requests host mode at normal startup. Check PIO stays idle and reopening the jumper restores serial control on reboot.</li>
+          </ol>
+        </details>
+      </section>
       <section id="concert-view" hidden aria-labelledby="concert-title">
         <div class="r29-stage">
           <div class="r29-row">

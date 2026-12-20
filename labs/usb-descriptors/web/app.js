@@ -37,11 +37,15 @@ function showError(message) {
 function view(id) {
   if (page === "bench" && id !== page) studio.stop();
   if (page === "concert" && id !== page) concert.stop();
-  if (id === "concert" || location.hash === "#concert") {
-    history.replaceState(null, "", location.pathname + location.search + (id === "concert" ? "#concert" : ""));
+  const reports = ["concert", "roles"];
+  if (reports.includes(id) || reports.includes(location.hash.slice(1))) {
+    const hash = reports.includes(id) ? "#" + id : "";
+    history.replaceState(null, "", location.pathname + location.search + hash);
   }
-  $("concert-view").hidden = id !== "concert";
-  document.body.classList.toggle("in-concert", id === "concert");
+  for (const name of reports) {
+    $(name + "-view").hidden = id !== name;
+    document.body.classList.toggle("in-" + name, id === name);
+  }
   page = id;
   for (const name of ["designer", "bench", "results"]) $(name).hidden = name !== id;
   $$("[data-page]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.page === id));
@@ -894,9 +898,54 @@ const concert = (() => {
   draw(+position.value);
   return { stop };
 })();
-function concertRoute() {
-  if (location.hash === "#concert") view("concert");
-  else if (page === "concert") view("designer");
+
+// R50 uses the actual boot decision from roles.hpp. Regenerate with r50/selector.sh --update.
+const roleCode = "AGFzbQEAAAABCAFgA39/fwF/AwIBAAUDAQACBxgCBm1lbW9yeQIAC3NlbGVjdF9yb2xlAAAKJAEiACACBEBBAA8LIABBEEYEQEEBDwtBACABQQBHQQF0IAAbCwBJD3RhcmdldF9mZWF0dXJlcwQrD211dGFibGUtZ2xvYmFscysIc2lnbi1leHQrD3JlZmVyZW5jZS10eXBlcysKbXVsdGl2YWx1ZQ==";
+function roleModel() {
+  const wasm = Uint8Array.from(atob(roleCode), (ch) => ch.charCodeAt(0));
+  const selectRole = new WebAssembly.Instance(new WebAssembly.Module(wasm)).exports.select_role;
+  const jumpers = $$("[data-high]");
+  const boot = $("r50-boot");
+  let high = 16;
+  function show() {
+    const normal = boot.value === "normal", fault = boot.value === "fault";
+    const mode = selectRole(high, normal, fault);
+    const measured = mode === 1 && !normal;
+    const native = ["BOOTSEL", "Device", "Host"][mode];
+    const reason = fault ? "The watchdog returns to ROM even when the jumper requests host mode."
+      : high === 8 ? "Mixed samples go straight to ROM. Check the jumper before the next boot."
+      : "A USB launch keeps the PC in control. Choose Normal power-up to model native hosting.";
+    for (const btn of jumpers) btn.setAttribute("aria-pressed", Number(btn.dataset.high) === high);
+    $("r50-map").dataset.mode = mode;
+    $("r50-native").textContent = native;
+    $("r50-left").textContent = ["ROM recovery", "MIDI · Audio · Serial · Drive", "External hub · PC detached"][mode];
+    $("r50-pio").textContent = mode === 1 ? "Host" : "Parked";
+    $("r50-right").textContent = measured ? "Timer running · No hub" : mode === 1 ? "Powered hub pending" : "No PIO traffic requested";
+    $("r50-read").textContent = fault ? "Watchdog override" : high + " / 16 high";
+    $("r50-shunt").style.opacity = high === 0 ? 1 : high === 8 ? 0.45 : 0;
+    $("r50-mode").textContent = measured ? "Tested on USB" : mode === 0 ? "Recovery model" : "Fixture pending";
+    $("r50-explain").textContent = measured ? "The PC saw all four functions. The PIO host ran with no downstream devices."
+      : mode === 0 ? reason : mode === 2 ? "The grounded jumper requests host mode. USB-C and hub power still need physical checks."
+      : "The default requests a PIO host alongside the PC connection. Hub power-up and APC tests are pending.";
+  }
+  for (const btn of jumpers) btn.onclick = () => {
+    high = Number(btn.dataset.high);
+    show();
+  };
+  boot.onchange = show;
+  show();
 }
-window.addEventListener("hashchange", concertRoute);
-concertRoute();
+function reportRoute() {
+  const target = location.hash.slice(1);
+  if (["concert", "roles"].includes(target)) view(target);
+  else if (["concert", "roles"].includes(page)) view("designer");
+}
+window.addEventListener("hashchange", reportRoute);
+reportRoute();
+try {
+  roleModel();
+} catch {
+  $("r50-mode").textContent = "Static view";
+  $("r50-explain").textContent = "Enable WebAssembly to try the firmware selector. The measurements below are available offline.";
+  $$(".r50-controls button, .r50-controls select").forEach((el) => (el.disabled = true));
+}
