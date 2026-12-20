@@ -35,7 +35,7 @@ function showError(message) {
   if (message) $("error").scrollIntoView({ block: "nearest" });
 }
 let hub;
-const reports = ["concert", "roles", "hub", "weact"];
+const reports = ["concert", "roles", "hub", "weact", "timing"];
 function view(id) {
   if (page === "hub" && id !== page) hub?.stop();
   if (page === "bench" && id !== page) studio.stop();
@@ -1151,3 +1151,69 @@ function hubWorkbench(module) {
   action("scene", 0);
   return { stop };
 }
+
+// Silent R45 trace. Keep the two clock origins and the pad traffic explicit.
+function timingReport() {
+  const traces = JSON.parse($("r45-data").textContent);
+  const scheduled = $("r45-scheduled"), live = $("r45-live");
+  const count = (n) => n.toLocaleString("en-US");
+  const ms = (us) => (Math.round(us) / 1000).toFixed(3);
+  const available = traces.live.length === 2 && traces.live.every((t) => t.latency_us.length);
+  live.disabled = !available;
+  $("r45-availability").textContent = available ? "Two separate measurements" : traces.liveNote;
+  function show(played) {
+    const rows = played ? traces.live : traces.replay;
+    scheduled.setAttribute("aria-pressed", !played);
+    live.setAttribute("aria-pressed", played);
+    $("r45-start").textContent = (played ? "APC key packet at C" : "Scheduled MIDI on C") +
+      " → Studio Zero → first nonzero audio packet back at C";
+    $("r45-cards").innerHTML = rows.map((r, i) => {
+      const values = r.latency_us;
+      const pads = Array.from({length: 40}, (_, j) =>
+        '<i' + (i && (j === 7 || j === 32) ? ' class="lit"' : '') + '></i>').join("");
+      return `<article>
+          <div class="r45-pad" aria-hidden="true">${pads}</div>
+          <p class="r45-caption">${i ? "Busy" : "Idle"} pads · median</p>
+          <strong>${ms(r.median_us)} <small>ms</small></strong>
+          <p>${ms(Math.min(...values))}–${ms(Math.max(...values))} ms across ${values.length} attacks</p>
+          <div>${r.pairs}/${r.attacks} paired · ${count(r.led_messages)} LED messages</div>
+          <div>${count(r.packets)} audio packets · ${r.gaps} gaps</div>
+        </article>`;
+    }).join("");
+    const notes = $("r45-notes");
+    const scale = Math.max(8, Math.ceil(Math.max(...rows.flatMap((r) => r.latency_us)) / 1000));
+    const size = Math.max(...rows.map((r) => r.latency_us.length));
+    function select(n) {
+      for (const [j, btn] of [...notes.children].entries()) btn.setAttribute("aria-pressed", n === j);
+      $("r45-attack").textContent = "Attack " + (n + 1) + " of " + size;
+      $("r45-bars").innerHTML = rows.map((r, i) => {
+        const us = r.latency_us[n];
+        return `<div><b>${i ? "Busy" : "Idle"}</b><span><i style="width:${(us || 0) / (10*scale)}%"></i></span>
+          <strong>${us ? ms(us) + " ms" : "—"}</strong></div>`;
+      }).join("");
+    }
+    notes.replaceChildren();
+    for (let n = 0; n < size; n++) {
+      const btn = document.createElement("button");
+      btn.textContent = played ? n + 1 : ["D4", "A4", "C5", "D5"][n % 4];
+      btn.setAttribute("aria-label", "Attack " + (n + 1) + (played ? "" : " " + btn.textContent));
+      btn.onclick = () => select(n);
+      notes.append(btn);
+    }
+    select(0);
+    $("r45-caption").textContent = "0–" + scale + " ms · " + (played ?
+      "Clean attacks in order of arrival. Each pass has its own notes." :
+      "Two repeats of D4, A4, C5, D5. Each note lasts 120 ms.");
+    const cpu = traces.cpu[played ? "live" : "replay"];
+    const workload = cpu.map(([usb, dsp]) => usb.toFixed(2) + "% / " + dsp.toFixed(2) + "%").join(" idle and ");
+    $("r45-details").textContent = "Busy pads received four colour messages every 2 ms. Only two corners were lit. " +
+      rows.reduce((a,r) => a+r.excluded,0) + " attacks excluded. " +
+      (played ? "Player timings are shown without the keys. " :
+        "Replay uses the R19 score. C ignored " + traces.rejected + " physical key messages during replay. ") +
+      "Studio USB / DSP average load reached " + workload + (played ? " across both phases." : " busy.");
+  }
+  scheduled.onclick = () => show(false);
+  live.onclick = () => show(true);
+  show(available);
+}
+timingReport();

@@ -1,0 +1,340 @@
+[
+  {
+    "source": "replay",
+    "utc": "2026-12-20T22:45:39Z",
+    "end": {
+      "reason": 0,
+      "clean": 1,
+      "us": 8500002,
+      "events": 16,
+      "pairs": 8,
+      "held": 0,
+      "orphans": 0,
+      "duplicates": 0,
+      "hardware_keys": 0,
+      "ignored": 0,
+      "excluded": 0,
+      "rx_errors": 0,
+      "queued": 0
+    },
+    "studio": {
+      "midi": 16,
+      "engine": 16,
+      "packets": 8500,
+      "packet_difference": 0,
+      "errors": {
+        "under": 0,
+        "over": 0,
+        "bad": 0,
+        "late": 0,
+        "drops": 0,
+        "miss": 0,
+        "rx": 0,
+        "disk": 0,
+        "faults": 0
+      },
+      "core_busy_percent": [
+        4.9,
+        52.78
+      ]
+    },
+    "trials": [
+      {
+        "mode": 0,
+        "sofs": 8500,
+        "missed": 0,
+        "duplicates": 0,
+        "shorts": 0,
+        "adjusted": 9,
+        "packets": 8500,
+        "frames": 407993,
+        "active": 1822,
+        "nonzero": 87134,
+        "led_tx": 0,
+        "led_messages": 0,
+        "longest_interval_us": 1011,
+        "gaps": 0,
+        "attacks": 8,
+        "pairs": 8,
+        "latency_us": [
+          5363,
+          5364,
+          5368,
+          5367,
+          5363,
+          5368,
+          5365,
+          5363
+        ],
+        "forward_us": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ack_us": [
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40
+        ],
+        "frame_in_packet": [
+          16,
+          15,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22
+        ],
+        "excluded_flags": [],
+        "excluded": 0,
+        "median_us": 5364.5
+      }
+    ]
+  },
+  {
+    "source": "replay",
+    "utc": "2026-12-20T22:45:51Z",
+    "end": {
+      "reason": 0,
+      "clean": 1,
+      "us": 8500002,
+      "events": 16,
+      "pairs": 8,
+      "held": 0,
+      "orphans": 0,
+      "duplicates": 0,
+      "hardware_keys": 3,
+      "ignored": 0,
+      "excluded": 3,
+      "rx_errors": 0,
+      "queued": 0
+    },
+    "studio": {
+      "midi": 16,
+      "engine": 16,
+      "packets": 8500,
+      "packet_difference": 0,
+      "errors": {
+        "under": 0,
+        "over": 0,
+        "bad": 0,
+        "late": 0,
+        "drops": 0,
+        "miss": 0,
+        "rx": 0,
+        "disk": 0,
+        "faults": 0
+      },
+      "core_busy_percent": [
+        4.87,
+        52.75
+      ]
+    },
+    "trials": [
+      {
+        "mode": 1,
+        "sofs": 8500,
+        "missed": 0,
+        "duplicates": 0,
+        "shorts": 0,
+        "adjusted": 7,
+        "packets": 8500,
+        "frames": 407993,
+        "active": 1826,
+        "nonzero": 87134,
+        "led_tx": 4250,
+        "led_messages": 17000,
+        "longest_interval_us": 1010,
+        "gaps": 0,
+        "attacks": 8,
+        "pairs": 8,
+        "latency_us": [
+          5363,
+          5362,
+          5366,
+          5365,
+          5363,
+          5365,
+          5365,
+          5363
+        ],
+        "forward_us": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ack_us": [
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40
+        ],
+        "frame_in_packet": [
+          33,
+          32,
+          32,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "excluded_flags": [],
+        "excluded": 0,
+        "median_us": 5364.0
+      }
+    ]
+  },
+  {
+    "source": "live",
+    "utc": "2026-12-20T22:49:33Z",
+    "end": {
+      "reason": 0,
+      "clean": 1,
+      "us": 190000001,
+      "events": 16,
+      "pairs": 8,
+      "held": 0,
+      "orphans": 0,
+      "duplicates": 0,
+      "hardware_keys": 16,
+      "ignored": 0,
+      "excluded": 0,
+      "rx_errors": 0,
+      "queued": 0
+    },
+    "studio": {
+      "midi": 16,
+      "engine": 16,
+      "packets": 190000,
+      "packet_difference": 0,
+      "errors": {
+        "under": 0,
+        "over": 0,
+        "bad": 0,
+        "late": 0,
+        "drops": 0,
+        "miss": 0,
+        "rx": 0,
+        "disk": 0,
+        "faults": 0
+      },
+      "core_busy_percent": [
+        4.85,
+        54.06
+      ]
+    },
+    "trials": [
+      {
+        "mode": 0,
+        "sofs": 28559,
+        "missed": 0,
+        "duplicates": 0,
+        "shorts": 0,
+        "adjusted": 29,
+        "packets": 28559,
+        "frames": 1370803,
+        "active": 6771,
+        "nonzero": 324815,
+        "led_tx": 0,
+        "led_messages": 0,
+        "longest_interval_us": 1014,
+        "gaps": 0,
+        "attacks": 4,
+        "pairs": 4,
+        "latency_us": [
+          4360,
+          4361,
+          4361,
+          5362
+        ],
+        "forward_us": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "ack_us": [
+          35,
+          35,
+          35,
+          35
+        ],
+        "frame_in_packet": [
+          37,
+          22,
+          41,
+          11
+        ],
+        "excluded_flags": [],
+        "excluded": 0,
+        "median_us": 4361.0
+      },
+      {
+        "mode": 1,
+        "sofs": 161441,
+        "missed": 0,
+        "duplicates": 0,
+        "shorts": 0,
+        "adjusted": 175,
+        "packets": 161441,
+        "frames": 7748993,
+        "active": 5714,
+        "nonzero": 274123,
+        "led_tx": 80721,
+        "led_messages": 322884,
+        "longest_interval_us": 1009,
+        "gaps": 0,
+        "attacks": 4,
+        "pairs": 4,
+        "latency_us": [
+          4358,
+          5367,
+          5369,
+          5366
+        ],
+        "forward_us": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "ack_us": [
+          35,
+          35,
+          35,
+          35
+        ],
+        "frame_in_packet": [
+          30,
+          0,
+          2,
+          20
+        ],
+        "excluded_flags": [],
+        "excluded": 0,
+        "median_us": 5366.5
+      }
+    ]
+  }
+]

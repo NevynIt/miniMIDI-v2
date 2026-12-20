@@ -37,7 +37,9 @@
           <button data-page="roles">USB roles</button>
           <button data-page="hub">Hub</button>
           <button data-page="weact">WeAct</button>
+          <button data-page="timing">Latency</button>
         </nav>
+        <span class="r45-badge">Silent trace</span>
         <span class="w80-badge">Device preview</span>
         <span class="r29-badge">Silent replay</span>
         <span class="h79-badge">Silent replay</span>
@@ -60,6 +62,42 @@
         <a href="ensemble-pico.uf2" download="miniMIDI-ensemble-pico.uf2">Pico ↓</a>
         <a href="ensemble-pico2.uf2" download="miniMIDI-ensemble-pico2.uf2">Pico 2 ↓</a></span>
       </div>
+      <section id="timing-view" aria-labelledby="r45-title" hidden>
+        <div class="r45-hero">
+          <div>
+            <p class="r45-caption">R45　 /　 YD C + Studio Zero　 ·　 RP2040</p>
+            <h1 id="r45-title">A note’s round trip</h1>
+            <p id="r45-start"></p>
+          </div>
+          <div class="r45-control">
+            <div class="r45-source" role="group" aria-label="Timing source">
+              <button id="r45-scheduled" aria-pressed="true">Replay</button>
+              <button id="r45-live" aria-pressed="false">Live keys</button>
+            </div>
+            <span id="r45-availability"></span>
+          </div>
+        </div>
+        <div class="r45-readout" aria-live="polite">
+          <div id="r45-cards"></div>
+          <div class="r45-focus">
+            <div>
+              <p class="r45-caption">Inspect a note</p>
+              <h2 id="r45-attack"></h2>
+            </div>
+            <div id="r45-notes" role="group" aria-label="Measured attack"></div>
+          </div>
+          <div id="r45-bars"></div>
+          <p id="r45-caption"></p>
+          <p class="r45-finding"><b>Did the lights add a millisecond?</b> Both sets of four taps landed in the same two USB frame intervals. With identical scheduled notes, both medians were 5.36 ms.</p>
+        </div>
+        <details class="r45-method">
+          <summary>What starts the clock?</summary>
+          <p>Replay starts when C queues a programmed note. Live timing starts when C finishes the USB bulk read of the APC key packet. Both stop when C finishes reading the first packet containing a nonzero sample in either channel.</p>
+          <p>The Studio synth runs dry at 48 kHz, stereo, 16-bit. Only isolated attacks following eight quiet packets qualify. The clock excludes key travel, speaker latency and any browser audio. The comparison uses the original RP2040 rig.</p>
+          <p id="r45-details"></p>
+        </details>
+        <script type="application/json" id="r45-data">{"replay":[{"mode":0,"latency_us":[5363,5364,5368,5367,5363,5368,5365,5363],"median_us":5364.5,"pairs":8,"attacks":8,"excluded":0,"led_messages":0,"packets":8500,"gaps":0},{"mode":1,"latency_us":[5363,5362,5366,5365,5363,5365,5365,5363],"median_us":5364.0,"pairs":8,"attacks":8,"excluded":0,"led_messages":17000,"packets":8500,"gaps":0}],"live":[{"mode":0,"latency_us":[4360,4361,4361,5362],"median_us":4361.0,"pairs":4,"attacks":4,"excluded":0,"led_messages":0,"packets":28559,"gaps":0},{"mode":1,"latency_us":[4358,5367,5369,5366],"median_us":5366.5,"pairs":4,"attacks":4,"excluded":0,"led_messages":322884,"packets":161441,"gaps":0}],"liveNote":"No paired player trial yet","cpu":{"replay":[[4.9,52.78],[4.87,52.75]],"live":[[4.85,54.06]]},"rejected":3}</script>
+      </section>
       <section id="weact-view" aria-labelledby="weact-title" hidden>
         <div class="w80-show">
           <div class="w80-row">

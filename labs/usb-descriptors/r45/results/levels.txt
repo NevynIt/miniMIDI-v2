@@ -1,0 +1,9 @@
+Read-only 640x480. Frame UTC mtime in ns, age in s. 20x20 regions at (80,420), (130,350), (250,210), (340,120). Mean (2R+G)/3. First region is the R29 corner.
+2026-12-20T22:46:20Z camera {'label': 'baseline', 'stamp': 1797806779973762667, 'age': 0.003, 'levels': [33.4, 79.0, 206.5, 94.3]}
+2026-12-20T22:46:20Z camera {'label': 'baseline', 'stamp': 1797806780481350933, 'age': 0.014, 'levels': [32.2, 77.8, 206.4, 93.8]}
+2026-12-20T22:46:50Z camera {'label': 'live-busy', 'stamp': 1797806810374751742, 'age': 0.001, 'levels': [34.8, 79.3, 207.1, 93.9]}
+2026-12-20T22:46:50Z camera {'label': 'live-busy', 'stamp': 1797806810880870699, 'age': 0.011, 'levels': [41.3, 80.7, 207.6, 95.1]}
+2026-12-20T22:46:58Z camera {'label': 'sustained', 'stamp': 1797806818471947630, 'age': 0.031, 'levels': [43.5, 81.3, 208.0, 96.2]}
+2026-12-20T22:46:59Z camera {'label': 'sustained', 'stamp': 1797806819488573560, 'age': 0.042, 'levels': [42.9, 80.3, 208.0, 95.0]}
+2026-12-20T22:49:33Z camera {'label': 'cleared', 'stamp': 1797806972926325672, 'age': 0.047, 'levels': [29.7, 72.8, 204.3, 92.2]}
+2026-12-20T22:49:33Z camera {'label': 'cleared', 'stamp': 1797806973441171640, 'age': 0.045, 'levels': [30.1, 73.3, 204.5, 93.3]}

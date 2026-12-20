@@ -2,6 +2,8 @@
 
 **[miniMIDI Studio](STUDIO.md)** · **[Pico RP2040 UF2](artifacts/miniMIDI-studio-pico.uf2)** · **[Pico 2 RP2350 UF2](artifacts/miniMIDI-studio-pico2.uf2)** · [Listen to all six sets with live CPU traces](https://nevynit.github.io/miniMIDI-v2/studio/Studio.html) · [Measurements](artifacts/studio-results.json)
 
+**[R45 · A note’s round trip](https://ai.dweomyr.it/minimidi/usb-descriptors/#timing)** · [APC keys → C → Studio Zero → digital return](r45/README.md). Compare idle and busy pads, note by note.
+
 **[WeAct Studio · R80](https://ai.dweomyr.it/minimidi/usb-descriptors/#weact)** · **[Download kit](artifacts/miniMIDI-WeAct-Studio.zip)** · [16 MiB WeAct RP2350B UF2](artifacts/miniMIDI-WeAct-Studio.uf2) · [Uploader](r80/upload.py) · [Play and update](r80/README.md) · [Offline tests and build](r80/RESULTS.md)
 
 **[R79 · Swap gear mid-song](https://ai.dweomyr.it/minimidi/usb-descriptors/#hub)** · [Six changing USB hub replays](r79/README.md). Plug in devices, open individual streams and watch buffers return as gear leaves. Offline simulation.
