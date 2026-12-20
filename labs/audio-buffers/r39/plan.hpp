@@ -1,5 +1,6 @@
 #pragma once
 #include <cstdint>
+#include <type_traits>
 
 // R67 finite permission with R72's shifted follower window. The common
 // bootstrap reserves the A number and one fixed ballot slot per voter.
@@ -97,17 +98,22 @@ struct Lease {
 struct Queue {
     uint32_t tx[16 * Frames];
     unsigned used;
-    void make(const Setup &s, const Lease &grant) {
+    template <unsigned first = 40, class Fill = decltype(nullptr)>
+    void make(const Setup &s, const Lease &grant, Fill fill = nullptr) {
         used = 0;
         for (unsigned i = 0; i < s.count(); ++i) {
             uint32_t pairs[16]{};
-            for (unsigned w = 0; w < 8; w++) {
-                unsigned who = grant.owner(s, i, w);
-                if (who != s.board)
-                    continue;
-                uint32_t v = grant.value(s, i, w, who);
-                for (unsigned j = 0; j < 32; j++)
-                    pairs[2 * w + j / 16] |= (1u | (((v >> (31 - j)) & 1u) << 1)) << (30 - 2 * (j % 16));
+            if constexpr (std::is_same_v<Fill, decltype(nullptr)>) {
+                for (unsigned w = 0; w < 8; w++) {
+                    unsigned who = grant.owner(s, i, w);
+                    if (who != s.board)
+                        continue;
+                    uint32_t v = grant.value(s, i, w, who);
+                    for (unsigned j = 0; j < 32; j++)
+                        pairs[2 * w + j / 16] |= (1u | (((v >> (31 - j)) & 1u) << 1)) << (30 - 2 * (j % 16));
+                }
+            } else {
+                fill(i, pairs);
             }
             if (s.board == A) {
                 for (auto x : pairs)
@@ -117,8 +123,10 @@ struct Queue {
                 // the test comparator. In all group modes they read GP4.
                 tx[used++] = s.phase == Isolated ? 0x80000000u : s.number(i);
                 tx[used++] = 207;
+                static_assert(first == 40 || first == 44);
+                constexpr unsigned shift = 2 * (first - 32);
                 for (unsigned j = 2; j < 15; j++)
-                    tx[used++] = (pairs[j] << 16) | (pairs[j + 1] >> 16);
+                    tx[used++] = (pairs[j] << shift) | (pairs[j + 1] >> (32 - shift));
             }
         }
         if (s.phase == Play && s.test == Starved && s.board == B)

@@ -34,12 +34,13 @@ def voice(n, i, b):
     )
 
 
-def expected(case, phase):
+def expected(case, phase, assignment=None):
     iso = case.startswith("I")
     t = case[1]
     n = 0 if iso else int(case[2:])
     length = 3 if iso else [1, 3, 1, 3 if t == "W" else 12][phase]
-    assignment = 0x39420103 if t == "W" else 0x39C6020C
+    if assignment is None:
+        assignment = 0x39420103 if t == "W" else 0x39C6020C
     row = []
     for i in range(length):
         words = [None] * 8
@@ -165,8 +166,29 @@ def read(raw, lane):
     return words
 
 
-def phase_result(case, phase, stats, blobs):
-    row = expected(case, phase)
+def validate(b, raw, info, bits):
+    localbuf = raw[: info["size"]]
+    wire = raw[32000 : 32000 + bits // 2]
+    need(
+        len(raw) == REC
+        and checksum(localbuf) == info["hash"]
+        and checksum(wire) == info["wire"],
+        b + " capture integrity",
+    )
+    need(
+        info["pc"] == info["park"]
+        and not (
+            info["err"] or info["rem"] or info["dir"] & 0x70 or info["status"] & 0x3000
+        )
+        and info["ctrl"] == 7
+        and info["pad"] == 0x42,
+        b + " final registers",
+    )
+    return localbuf, wire
+
+
+def phase_result(case, phase, stats, blobs, assignment=None):
+    row = expected(case, phase, assignment)
     bits = len(row) * 32
     ispad = case[0] == "I" and case[2] == "P"
     split = case[0] == "S"
@@ -175,26 +197,7 @@ def phase_result(case, phase, stats, blobs):
     for b in ABC:
         raw = blobs[b]
         info = stats[b]
-        localbuf = raw[: info["size"]]
-        wire = raw[32000 : 32000 + bits // 2]
-        need(
-            len(raw) == REC
-            and checksum(localbuf) == info["hash"]
-            and checksum(wire) == info["wire"],
-            b + " capture integrity",
-        )
-        need(
-            info["pc"] == info["park"]
-            and not (
-                info["err"]
-                or info["rem"]
-                or info["dir"] & 0x70
-                or info["status"] & 0x3000
-            )
-            and info["ctrl"] == 7
-            and info["pad"] == 0x42,
-            b + " final registers",
-        )
+        localbuf, wire = validate(b, raw, info, bits)
         expected_bits = [bool(w and w[0] == b) for w in row for _ in range(32)]
         if ispad:
             f = pad(localbuf, b, expected_bits)

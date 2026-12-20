@@ -1,0 +1,33 @@
+<section id="r81" aria-labelledby="group-title">
+  <div class="r37-row"><strong class="mono">R81 &nbsp; / &nbsp; GROUPED PCM16</strong><a href="#r39">Original handoffs ↓</a></div>
+  <h2 id="group-title">How much fits on one wire?</h2>
+  <p>A sends the frame number and keeps its turn for audio. Leave space only when the writer changes. Choose the gap to replay a physical GP4 capture at 48 kHz.</p>
+  <div class="r37-panel">
+    <div id="group-choices" class="r37-marks" role="group" aria-label="Blank clocks between writers"></div>
+    <div class="r37-row">
+      <strong id="group-count" aria-live="polite"></strong>
+      <span class="mono" id="group-time"></span>
+    </div>
+    <div id="group-bits" role="img"></div>
+    <div class="r37-row mono" id="group-axis"><span>Bit 0</span><span>64</span><span>128</span><span>192</span><span>255</span></div>
+    <div class="r37-row" id="group-controls">
+      <select id="group-run" aria-label="Captured session"></select>
+      <div>
+        <button id="group-prev" aria-label="Previous grouped frame">←</button>
+        <input id="group-frame" type="range" min="0" max="11" value="8" aria-label="Data frame">
+        <button id="group-next" aria-label="Next grouped frame">→</button>
+        <span class="mono" id="group-position"></span>
+      </div>
+    </div>
+    <p id="group-detail"></p>
+    <p class="mono" id="group-facts"></p>
+    <details>
+      <summary>Compare the three receivers</summary>
+      <p id="group-retained"></p>
+      <table class="mono"><thead><tr><th>Bit</th><th>From</th><th>A read</th><th>B read</th><th>C read</th></tr></thead><tbody id="group-samples"></tbody></table>
+    </details>
+  </div>
+  <p>Each frame has 256 bits. Subtract the 32-bit number and three gaps, then divide by 16 and keep whole samples. Any spare bits carry a test pattern from the last writer. This keeps the final gap just as short as the others.</p>
+  <p>The capture checks short bursts of digital test samples, with the speakers off. It measures direction by bit position and verifies every driven value. Electrical switching margin and continuous audio under load remain open.</p>
+  <div class="r37-files"><button id="group-raw">Download GP4 captures</button><button id="group-json">Download decoded trials</button></div>
+</section>

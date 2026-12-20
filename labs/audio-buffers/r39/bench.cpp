@@ -11,6 +11,12 @@
 #include "turn.pio.h"
 #include "yd_bench.hpp"
 #include "plan.hpp"
+#ifdef GROUPED_PCM
+#include "../r81/grouped.hpp"
+#define SESSION "R81"
+#else
+#define SESSION "R39"
+#endif
 #include <cstdio>
 #include <cstring>
 #include <initializer_list>
@@ -142,7 +148,11 @@ void transmitter() {
     if (s.test == Late && s.phase == Play)
         offset = 0;
     pio_sm_init(pio1, Tx, addr + offset, &cfg);
+#ifdef GROUPED_PCM
+    grouped::make(q, s, grant);
+#else
     q.make(s, grant);
+#endif
     auto d = dma_channel_get_default_config(4);
     channel_config_set_dreq(&d, pio_get_dreq(pio1, Tx, true));
     dma_channel_configure(4, &d, &pio1->txf[Tx], q.tx, q.used, true);
@@ -222,7 +232,11 @@ void decode() {
         snap.rxerr |= 0x8000;
     if (s.phase == Proposal) {
         unsigned map = got(0, 4, A);
+#ifdef GROUPED_PCM
+        grant.proposed = aligned && grouped::valid(map) && (board != A || grant.plan == map);
+#else
         grant.proposed = aligned && (map == WidePlan || map == Rotate) && (board != A || grant.plan == map);
+#endif
         if (grant.proposed)
             grant.plan = map;
         s.test = map == WidePlan ? Wide : s.test;
@@ -234,12 +248,16 @@ void decode() {
     } else if (s.phase == Decision) {
         grant.committed = aligned && grant.proposed && grant.mask == 7 && got(0, 4, A) == grant.commit();
     } else {
+#ifdef GROUPED_PCM
+        snap.rxerr |= grouped::check(s, grant, record->samples);
+#else
         for (unsigned i = 0; i < s.bits() / 256; i++)
             for (unsigned w : {2u, 4u, 6u}) {
                 unsigned who = grant.owner(s, i, w);
                 if (who < 3 && got(i, w, who) != grant.value(s, i, w, who))
                     snap.rxerr |= 1u << who;
             }
+#endif
         grant.spent = true;
     }
 }
@@ -335,7 +353,12 @@ bool parse(const char *line) {
             return false;
         if (t == Damaged && board != A)
             return false;
+#ifdef GROUPED_PCM
+        if (t == Wide || t == Starved || t == Cut || !grouped::offer(n) ||
+            !grant.open(n, board == A ? grouped::offer(n) : 0))
+#else
         if (!grant.open(n, board == A ? (t == Wide ? WidePlan : Rotate) : 0))
+#endif
             return false;
         s = {};
         s.id = n;
@@ -355,7 +378,7 @@ bool parse(const char *line) {
 void command(const char *line) {
     char msg[300];
     if (!strcmp(line, "info")) {
-        snprintf(msg, sizeof msg, "R39 %c %s hz=%u ready=%x failed=%u", 'A' + board, uid39,
+        snprintf(msg, sizeof msg, SESSION " %c %s hz=%u ready=%x failed=%u", 'A' + board, uid39,
                  unsigned(clock_get_hz(clk_sys)), assessed, failed);
     } else if (!strcmp(line, "stats") && armed && !done) {
         snprintf(msg, sizeof msg, "BUSY %c counts=%u/%u/%u/%u/%u/%u pc=%u/%u/%u dir=%x", 'A' + board, left(0),
@@ -363,7 +386,7 @@ void command(const char *line) {
                  pio_sm_get_pc(pio0, 3), unsigned(pio1->dbg_padoe));
     } else if (!strcmp(line, "stats") && (done || failed)) {
         snprintf(msg, sizeof msg,
-                 "R39 %c err=%x id=%x map=%x yes=%x ok=%x used=%x got=%x dir=%x ctrl=%x pad=%x status=%x "
+                 SESSION " %c err=%x id=%x map=%x yes=%x ok=%x used=%x got=%x dir=%x ctrl=%x pad=%x status=%x "
                  "pc=%x park=%x rem=%x tx=%x size=%x hash=%x wire=%x",
                  'A' + board, snap.err | (failed ? 8 : 0), s.id, grant.plan, grant.mask, grant.committed,
                  grant.spent, snap.rxerr, snap.dir, snap.ctrl, snap.pad, snap.status, snap.pc, park,
@@ -415,8 +438,14 @@ int main() {
     mirror = pio_add_program(pio1, &mirror_program);
     addr = pio_add_program(pio1, board == A ? &guarded_program : &numbered_program);
     park = addr + (board == A ? guarded_offset_park : numbered_offset_park);
-    if (board != A) // R72 bit-32 phase fix
-        pio1->instr_mem[addr + numbered_offset_data] = pio_encode_set(pio_y, 5) | pio_encode_delay(5);
+    if (board != A) { // R72 bit-32 phase fix
+#ifdef GROUPED_PCM
+        constexpr unsigned skip = grouped::First - 35;
+#else
+        constexpr unsigned skip = 5;
+#endif
+        pio1->instr_mem[addr + numbered_offset_data] = pio_encode_set(pio_y, skip) | pio_encode_delay(5);
+    }
     clockEntry = pio_add_program(pio0, &base39_program);
     listener = pio_add_program(pio0, &read39_program);
     trigger = pio_add_program(pio0, &trigger_program);

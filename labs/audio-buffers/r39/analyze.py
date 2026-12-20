@@ -27,10 +27,10 @@ def pads(record, peer=None, level=None, ctrl=7):
             )
 
 
-def one(case, files):
+def one(case, files, spec=sys.modules[__name__]):
     get = lambda name: files[case + "/" + name]
     m = json.loads(get("manifest.json"))
-    need(m["case"] == case and m["image"] == IMAGE, "wrong fixture")
+    need(m["case"] == case and m["image"] == spec.IMAGE, "wrong fixture")
     iso = case.startswith("I")
     count = 1 if iso else 4
     need(len(m["phases"]) == count, "incomplete")
@@ -53,12 +53,12 @@ def one(case, files):
             phase["commands"] == {b: command(case, i, b) for b in ABC},
             "command mismatch",
         )
-        check_stats(case, i, phase["stats"])
+        spec.check_stats(case, i, phase["stats"])
         pads(phase["idle"], ctrl=5)
         if case[0] == "G":
             pads(phase["parked"])
         blobs = {b: get(b)[i * REC : (i + 1) * REC] for b in ABC}
-        reports.append(phase_result(case, i, phase["stats"], blobs))
+        reports.append(spec.phase_result(case, i, phase["stats"], blobs))
     return reports
 
 

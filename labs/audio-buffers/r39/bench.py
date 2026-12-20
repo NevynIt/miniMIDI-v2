@@ -4,6 +4,8 @@ from pathlib import Path
 import contextlib, hashlib, json, os, signal, subprocess, sys, tempfile, time
 from judge import ABC, REC, need, phase_result
 
+ROUND = "R39"
+DEFAULT = sys.modules[__name__]
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/r39"
 LABS = Path("/workspace/miniMIDI-v2/labs")
@@ -20,19 +22,20 @@ def gate():
         raise InterruptedError("STOP")
 
 
-def live():
+def live(spec):
     gate()
     status = subprocess.check_output(["python3", LEDGER, "status"], text=True)
     need(
-        f"Active R39 by audio-buffers ({CLAIM})" in status.splitlines(), "R39 inactive"
+        f"Active {spec.ROUND} by audio-buffers ({spec.CLAIM})" in status.splitlines(),
+        f"{spec.ROUND} inactive",
     )
     gate()
 
 
-def image():
-    elf = OUT / "pico/turn.elf"
+def image(spec=DEFAULT):
+    elf = spec.OUT / "pico/turn.elf"
     data = elf.with_suffix(".bin").read_bytes()
-    need(hashlib.sha256(data).hexdigest() == IMAGE, "unreviewed build")
+    need(hashlib.sha256(data).hexdigest() == spec.IMAGE, "unreviewed build")
     syms = {
         v[3]: (int(v[0], 16), int(v[1], 16))
         for v in map(
@@ -113,7 +116,9 @@ def command(case, phase, board):
     return case[0] + kind + case[2:]
 
 
-def check_stats(case, phase, stats):
+def check_stats(case, phase, stats, assignment=None):
+    if assignment is None:
+        assignment = 0x39420103 if case[1] == "W" else 0x39C6020C
     for b, z in stats.items():
         need(
             not z["err"]
@@ -128,8 +133,7 @@ def check_stats(case, phase, stats):
             need(not z["got"], f"isolated RX {case} {b} {z}")
             continue
         need(
-            z["id"] == int(case[2:])
-            and z["map"] == (0x39420103 if case[1] == "W" else 0x39C6020C),
+            z["id"] == int(case[2:]) and z["map"] == assignment,
             f"bad proposal {z}",
         )
         want = 5 if case[1] == "N" else 7
@@ -145,12 +149,12 @@ def check_stats(case, phase, stats):
             need(z["got"] == (0 if b == "B" else 2), f"absence {b} {z}")
 
 
-def run(g, d, fd, folder, case, addr):
-    live()
+def run(g, d, fd, folder, case, addr, spec):
+    live(spec)
     dest = folder / case
     dest.mkdir()
     print(g.utc(), "Start", case, flush=True)
-    meta = {"case": case, "image": IMAGE, "phases": []}
+    meta = {"case": case, "image": spec.IMAGE, "phases": []}
 
     def save():
         (dest / "manifest.json").write_text(json.dumps(meta, indent=2) + "\n")
@@ -169,7 +173,7 @@ def run(g, d, fd, folder, case, addr):
             port = ports[b] = stack.enter_context(g.bridge(d, c, i))
             info = ask(port, "info")
             need(
-                info.startswith(f"R39 {b} {g.BOARDS[i][2]} hz=120000000 ")
+                info.startswith(f"{spec.ROUND} {b} {g.BOARDS[i][2]} hz=120000000 ")
                 and info.endswith("failed=0"),
                 info,
             )
@@ -187,10 +191,10 @@ def run(g, d, fd, folder, case, addr):
                     need(value == "ARM", f"{b} {cmd} {value}")
                 time.sleep(0.011)
                 for b, p in ports.items():
-                    report["stats"][b] = fields(ask(p, "stats"), "R39 " + b)
+                    report["stats"][b] = fields(ask(p, "stats"), spec.ROUND + " " + b)
                 save()
                 try:
-                    check_stats(case, phase, report["stats"])
+                    spec.check_stats(case, phase, report["stats"])
                 except ValueError as exc:
                     meta["rejection"] = str(exc)
                     count = phase + 1
@@ -225,7 +229,7 @@ def run(g, d, fd, folder, case, addr):
     for phase in range(count):
         records = {b: buf[phase * REC : (phase + 1) * REC] for b, buf in raw.items()}
         verdict.append(
-            phase_result(case, phase, meta["phases"][phase]["stats"], records)
+            spec.phase_result(case, phase, meta["phases"][phase]["stats"], records)
         )
     need("rejection" not in meta, meta.get("rejection"))
     (dest / "summary.json").write_text(json.dumps(verdict, indent=2) + "\n")
@@ -274,9 +278,14 @@ def handback(g, d, fd, touched):
     need(not failures, failures)
 
 
-def main(mode):
-    live()
-    binary, uid, addr = image()
+def main(mode, spec=DEFAULT):
+    live(spec)
+    binary, uid, addr = image(spec)
+    tests = {
+        "split": spec.SPLIT,
+        "isolated": QUALIFY,
+        "bounded": spec.SPLIT + QUALIFY + spec.SHARED,
+    }[mode]
     base = LABS / "usb-descriptors/r29"
     need(
         hashlib.sha256((base / "guard.py").read_bytes()).hexdigest()
@@ -290,8 +299,8 @@ def main(mode):
         raise InterruptedError("stop")
 
     signal.signal(signal.SIGTERM, abort)
-    folder = Path(tempfile.mkdtemp(prefix=mode + "-", dir=OUT))
-    print(folder, IMAGE, flush=True)
+    folder = Path(tempfile.mkdtemp(prefix=mode + "-", dir=spec.OUT))
+    print(folder, spec.IMAGE, flush=True)
     with g.lock(g.PROBE) as fd:
         d = g.choose(g.link.discover(), g.PROBE)
         g.exclusive(d)
@@ -304,16 +313,11 @@ def main(mode):
         try:
             g.inspect(d, fd)
             for i in (3, 2, 1):
-                live()
+                live(spec)
                 touched.append(i)
                 g.launch(d, fd, i, binary, uid)
-            tests = {
-                "split": SPLIT,
-                "isolated": QUALIFY,
-                "bounded": SPLIT + QUALIFY + SHARED,
-            }[mode]
             for case in tests:
-                run(g, d, fd, folder, case, addr)
+                run(g, d, fd, folder, case, addr, spec)
             with g.Control(d, 2) as c:
                 g.idle(c)
         finally:
