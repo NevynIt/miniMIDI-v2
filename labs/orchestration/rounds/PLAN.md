@@ -482,9 +482,19 @@ Resources bench rp2350
 
 List real files, select an instrument, run a card script, edit effects and routes. Block USB output while both UARTs change state. Confirm native playback, prompt recovery and Panic. Reconnect through a peer with a clean session. Include immediate expressions, independent shells, deliberate data writes, applied state, and a plain terminal walkthrough for the guide.
 
+## R79 | usb-descriptors | M | Discover a changing USB rig and allocate streams offline
+
+Requires R19 R34
+
+Resources offline
+
+Prepare R57 by replaying saved descriptors and simulated hub changes through the shared USB code. Show how a different mix of MIDI cables, audio directions and storage becomes selectable. Treat only the APC control surface specially. Compare the resources used at discovery, activation and release. Exercise identical devices, changed port order, a full budget and unplugging one active device while another plays. Publish an interactive inventory and traces that R57 can compare with hardware. Report modeled costs separately. R50 stays on hold.
+
 ## R57 | usb-descriptors | M | Discover arbitrary USB devices and open streams on demand
 
 Requires R50 R52
+
+Helpful R79 for descriptor replays and resource accounting.
 
 Resources bench rp2350
 
@@ -514,11 +524,19 @@ Resources offline
 
 Use the actual patchbay with the R48 replay to prepare R60. Switch a held note between simulated USB and TDM paths while a second source plays the same pitch. Inject stale copies and delayed releases. Check note ownership, gain and continuity when grouping route, effect and mixer edits. Compare native and WASM results, publish a playable demonstration and hand R60 the replay and expected events. Keep physical qualification in R60.
 
+## R77 | patchbay | M | Keep note releases in order during route changes
+
+Requires R75
+
+Resources offline
+
+Reproduce the stuck C4 in R75’s overtaken case. Keep each source’s delayed release and later pedal event in order across USB and TDM without delaying an independent player. Distinguish late, duplicate and truly lost events. Test bounded queues, disconnect and Panic against the original R75 cases. Measure added latency and memory. Publish a playable before and after comparison, native and WASM evidence and a regression replay for R60.
+
 ## R60 | patchbay | M | Switch between USB and TDM without doubling notes
 
 Requires R53 R57 R37
 
-Helpful R75 for the patchbay replay and expected events.
+Helpful R75 for the patchbay replay and R77 for the delayed release regression.
 
 Resources bench rp2350
 
@@ -538,11 +556,19 @@ Use the printed legends wherever possible. Show how the same controls, colors an
 
 Replay Shift on cable 1 and Sustain on cable 0 from the same APC. Try both press and release orders, timing skew, a pedal already down, held notes, another MIDI source and either port disappearing. Check for stuck notes, lost sustain, accidental launches and leaked pad releases. Publish a playable comparison on the live page, a recommended control map with tradeoffs for Jill, and replay cases for R61. Use local simulation throughout.
 
+## R78 | apc-emulator | M | Play and recall a sampled set on the virtual APC
+
+Requires R46 R47 R65 R68 R76
+
+Resources offline
+
+Rehearse R61 from the virtual panel. Connect R68’s controls to the shared R76 instruments and R46 kit. Play all eight drum blocks at four velocities, split the keyboard, change pages under sustain and launch on the R47 transport. Name a set, save explicitly to simulated storage and reload it following R65. Check sound, held notes, feedback and restored settings. Publish a playable walkthrough and a repeatable sequence for the physical APC and OLED check in R61.
+
 ## R61 | apc-emulator | L | Play, edit, name and recall a set from the APC and OLED
 
 Requires R60 R47 R55 R68
 
-Helpful R66 for the keypad and Files replay.
+Helpful R66 for the keypad and Files replay and R78 for the sampled performance rehearsal.
 
 Resources bench rp2350
 
@@ -606,7 +632,7 @@ Use the [approved keypad](R32-B6.md#proposed-controls-to-try) with a simulated d
 
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
-Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76
+Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79
 
 Resources bench rp2350
 
