@@ -1,16 +1,30 @@
 """Silent checks against the served workbench, never the Web Serial API."""
 
-from playwright.sync_api import sync_playwright, expect
 import sys
+
+from playwright.sync_api import expect, sync_playwright
+
+
+def previous_engine(route):
+    """Emulate an old cached r69.js which lacks the frame export."""
+    response = route.fetch()
+    script = response.text()
+    assert 'Module["_frame"]' in script
+    route.fulfill(
+        response=response,
+        body=script.replace('Module["_frame"]', 'Module["_oldFrame"]'),
+    )
+
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(args=["--no-sandbox", "--mute-audio"])
     page = browser.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
+    page.route("**/r69.js", previous_engine)
     page.goto(sys.argv[1])
     page.locator('a[href="r69.html"]').click()
-    expect(page.locator("#applied")).to_have_text("Play")
+    expect(page.locator("#applied")).to_have_text("Play", timeout=2500)
     page.locator("#demo").click()
     ports = page.locator("article")
     for p, result in enumerate([12, 23, 34]):
@@ -40,5 +54,14 @@ with sync_playwright() as pw:
     page.route("**/minimidi", lambda r: r.fulfill(body="index"))
     page.locator(".brand").press("Enter")
     assert page.url.endswith("/minimidi") and not errors, errors
+    # A background tab can defer interval callbacks indefinitely. No terminal
+    # should claim to be ready before the initial setting and frame are visible.
+    page.add_init_script("window.setInterval = () => 0")
+    page.goto(sys.argv[1] + "r69.html#take")
+    expect(page.locator("#demo")).to_be_enabled()
+    expect(page.locator("#applied")).to_have_text("Play")
+    expect(page.locator("#stats")).to_have_text("Revision 0 · 0 B Lua heap")
+    expect(page.locator("#frame")).to_have_text("Frame 0")
+    assert not errors, errors
     browser.close()
     print("R69 browser passed")

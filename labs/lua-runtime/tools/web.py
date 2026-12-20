@@ -3,6 +3,7 @@
 import json
 import pathlib
 import shutil
+from html import escape
 
 root = pathlib.Path(__file__).resolve().parents[1]
 html = (root / "web/index.html").read_text()
@@ -30,13 +31,24 @@ html = html.replace(
 # Publish the rehearsal only when the local WASM target is present.
 rehearsal = root / "build-r69/wasm/rehearsal.js"
 if rehearsal.exists():
+    # Keep the JS URL for older open pages. New pages carry their matching Wasm
+    # bundle so caches cannot pair a new UI with an older set of exports.
     for src, dst in [
         (rehearsal, "r69.js"),
-        (root / "r69/index.html", "r69.html"),
         (root / "r69/transcript.txt", "r69.txt"),
         (root / "r43/results/transcript.txt", "r43.txt"),
     ]:
         shutil.copyfile(src, root / "dist" / dst)
+    simulator = (
+        (root / "r69/index.html")
+        .read_text()
+        .replace("<!--trace-->", escape((root / "r69/transcript.txt").read_text()))
+        .replace(
+            "<!--rehearsal-->",
+            rehearsal.read_text().replace("</script>", "<\\/script>"),
+        )
+    )
+    (root / "dist/r69.html").write_text(simulator)
     capture = json.loads((root / "r43/results/trial.json").read_text())
     report = (
         (root / "r43/index.html")

@@ -222,10 +222,10 @@
           browser simulates links and stores no settings on a board.
         </p>
         <a href="r69.txt">Open full transcript</a>
-        <pre id="trace"></pre>
+        <pre id="trace"><!--trace--></pre>
       </details>
     </main>
-    <script src="r69.js"></script>
+    <script><!--rehearsal--></script>
     <script>
       (async () => {
         const $ = (s) => document.querySelector(s);
@@ -239,6 +239,13 @@
           first = call("firstNote"),
           rev = call("revision"),
           heap = call("heapBytes");
+        function readout() {
+          $("#frame").textContent = "Frame " + frame().toLocaleString("en-US");
+          $("#applied").textContent = first() ? "First note" : "Play";
+          $("#stats").textContent = "Revision " + rev() + " · " + heap() + " B Lua heap";
+        }
+        // Check the live engine before marking any terminal ready.
+        readout();
         const terms = ["USB CDC", "UART 0", "UART 1"].map((name, i) => {
           const el = document.createElement("article");
           el.innerHTML =
@@ -329,13 +336,14 @@
         $("fieldset").disabled = false;
         setInterval(() => {
           tick();
-          $("#frame").textContent = "Frame " + frame().toLocaleString("en-US");
           terms.forEach((t) => t.pump());
-          $("#applied").textContent = first() ? "First note" : "Play";
-          $("#stats").textContent = "Revision " + rev() + " · " + heap() + " B Lua heap";
+          readout();
         }, 25);
-        $("#trace").textContent = await (await fetch("r69.txt")).text();
-      })().catch((e) => (document.querySelector("#applied").textContent = e.message));
+      })().catch((error) => {
+        document.querySelector("#applied").textContent = "Simulator unavailable";
+        document.querySelector("#stats").textContent = "Reload the page to retry.";
+        console.error(error);
+      });
     </script>
   </body>
 </html>
