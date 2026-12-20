@@ -8,7 +8,7 @@ Jill takes one programmed board to the instruments, connects the powered USB hub
 - On the hub, expect the APC Key 25, other USB instruments, an optional USB audio interface feeding speakers and a USB storage device. Identify the actual interfaces on arrival. Distinguish instruments with their own outputs from sources that return digital audio. A MIDI connection alone supplies no audio to the mix.
 - Compare a spare Zero or YD on a breadboard with SD and an optional speaker or microphone, or a second USB-only RP2350. Show which measured limit an extra board would remove. Keep the primary build useful on its own.
 
-## Decide together after R01–R31, R33 and R34
+## Decide together once all R32 prerequisites are complete
 
 The coordinator asks every [active lab](../../environment/labs.json) for a recommendation based on its results. USB Descriptors leads integration. Circulate one proposal to all owners, share objections and revise it together until everyone explicitly supports the same version. The team can agree on a recommendation while leaving meaningful choices for Jill. Missing replies remain pending.
 
@@ -51,6 +51,8 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 **Interview with Jill** · After everyone agrees, the coordinator walks Jill through playing the proposed rig in the coordinator chat. Ask one significant question at a time. Explain the team’s recommendation, alternatives and practical tradeoffs. Give Jill room to challenge the design. Record her answers and reasons as the interview proceeds, then summarize what changed and what still needs testing.
 
 **Decision log** · 20 Dec 2026 — Jill welcomed additional rounds before the unified firmware build. The team will agree on a proposal first, then review it with Jill and decide together which experiments to run.
+
+20 Dec 2026 — Jill started R35 as a continuation of R17. Wait for R29 and R35 before convening the team. Use R35’s results to budget shared native code, tables and the VM in SRAM.
 
 ## After the interview
 

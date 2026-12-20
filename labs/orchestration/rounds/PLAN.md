@@ -248,7 +248,7 @@ Jill's direct continuation of R17. Can one pool of 64 × 1 KiB pages hold native
 
 Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35
 
-Keep R32 last. After R01–R31, R33 and R34 finish, the coordinator brings all active lab owners to agreement on one firmware proposal. The coordinator then interviews Jill in the coordinator chat to review the proposal and resolve significant choices. Track agreement, questions and Jill’s decisions in the [review record](STANDALONE.md#review-record).
+Keep R32 last. Once all prerequisites are complete, including R35’s follow-up to R17, the coordinator brings all active lab owners to agreement on one firmware proposal. The coordinator then interviews Jill in the coordinator chat to review the proposal and resolve significant choices. Track agreement, questions and Jill’s decisions in the [review record](STANDALONE.md#review-record).
 
 During the discussion, propose additional rounds wherever an experiment could change the firmware design. Review those proposals with Jill during the interview. Give the agreed rounds fresh IDs, run them one at a time and use their results to revise the design before claiming R32.
 
