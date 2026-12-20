@@ -14,13 +14,18 @@ assets: web/lib/audio.wasm web/lib/engine.js
 bundle: assets
 	python3 tools/bundle.py
 
-serve: assets
+.PHONY: rehearsal
+rehearsal:
+	$(MAKE) -C r48 bundle
+
+serve: assets rehearsal
 	$(MAKE) -C r11 build
 	node build/r11/hosted.mjs
 
-check-hosted: assets
+check-hosted: assets rehearsal
 	$(MAKE) -C r11 build
 	cd build/r11 && node hosted-test.cjs
+	cd r48 && node browser.cjs --hosted
 
 web/lib:
 	mkdir -p $@

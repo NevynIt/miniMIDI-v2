@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101215">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@digest@@' 'wasm-unsafe-eval'; font-src data:; style-src 'unsafe-inline'; img-src data:; base-uri 'none'">
+  <title>Frame rehearsal · Virtual Rig · miniMIDI</title>
+  <link rel="icon" href="data:,">
+  <style>@@style@@</style>
+</head>
+<body>
+<header><nav>
+  <a class="brand" href="/minimidi" aria-label="miniMIDI Labs">
+    <svg viewBox="0 0 42 32" width="36" height="32" fill="currentColor" aria-hidden="true">
+      <rect x="2" y="12" width="6" height="18" rx="3"/><rect x="12" y="3" width="6" height="21" rx="3"/><rect x="22" y="9" width="6" height="21" rx="3"/><rect x="32" y="2" width="6" height="16" rx="3"/>
+    </svg>miniMIDI
+  </a>
+  <a id="home" href="../">Virtual Rig</a>
+  <span class="mode"><i></i> Silent WASM</span>
+</nav></header>
+<main>
+  <div class="top">
+    <div><h1>Frame rehearsal</h1><p>Follow a note across three boards. Drop a frame or change its route.</p></div>
+    <div class="controls">
+      <button id="panic" class="danger">Panic here</button>
+      <button id="resume" disabled>Resume here</button>
+      <button id="reset">Reset</button>
+    </div>
+  </div>
+  <p id="loading" role="status">Starting the offline replay…</p>
+  <div id="desk" hidden>
+    <aside aria-label="Rehearsals">
+      <h2>Scenarios</h2>
+      <select aria-label="Choose a scenario" id="select"></select>
+      <div id="choices"></div>
+      <div class="note"><b>R48 · Virtual Rig</b>5 s / 48 kHz / PCM16<br>32 frames per slot</div>
+    </aside>
+    <div class="workspace">
+      <section class="scope">
+        <div class="intro">
+          <div class="line"><h2 id="scenario"></h2><span id="state"></span></div>
+          <p id="detail"></p>
+          <p id="override" hidden></p>
+        </div>
+        <div class="strip">
+          <button id="play" class="start" aria-label="Run cursor">▶ Run</button>
+          <label>Frame <input id="frame" type="number" min="0" max="239999" step="1"></label>
+          <span id="time"></span>
+          <label class="zoom">View <select id="zoom"><option value="240000">5 seconds</option><option value="9600">200 ms</option><option value="960">20 ms</option><option value="96">2 ms</option></select></label>
+        </div>
+        <div class="plot">
+          <div id="tracks"></div>
+          <canvas id="waveform" aria-label="Four digital waveforms. Use the frame input or timeline below to move the cursor."></canvas>
+        </div>
+        <input type="range" min="0" max="239999" value="0" id="scrub" aria-label="Five second timeline in frames">
+        <div class="compare"><span id="differences"></span><button id="focus">Jump to fault</button></div>
+      </section>
+      <section class="panel">
+        <div class="line"><h2>Channel owners</h2><output id="slot"></output></div>
+        <div id="lane" aria-label="Channel assignments"></div>
+        <div class="line under"><p id="grant"></p><span id="checks"></span></div>
+        <div class="notes">
+          <div><small>Switchback</small><strong id="keys"></strong><small id="other"></small></div>
+          <div id="pc1"></div><div id="pc2"></div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="line"><h2>Event log</h2><span id="counts"></span></div>
+        <p class="hint">Select a slot to inspect the event. An offset marks the exact frame.</p>
+        <div id="events"></div>
+      </section>
+      <div class="exports">
+        <label>Track <select id="tap" aria-label="Export track"></select></label>
+        <button id="audio">Save WAV</button>
+        <button id="owners">Ownership CSV</button>
+        <button id="save">Offline page ↓</button>
+      </div>
+      <details>
+        <summary>How to read this replay</summary>
+        <p>Each run reconstructs the five-second R37 schedule in C++ compiled to WebAssembly. A, B and C each run the original grant and audio logic. Each numbered cell shows the writer for one channel. A dash means no writer was observed. Channel 0 carries grants. B plays two instruments and C adds the echo.</p>
+        <p>Bright lines show the selected run. The faint reference underneath comes from the comparison named below the plot. The colored bar above the tracks shows who manages channel 0. Run moves the cursor across the visible window, slowing down when zoomed in. Each track has its own vertical scale. The numbers at left are signed 16-bit samples. All frame and slot numbers start at zero.</p>
+        <p>The extra two-PC part is a synthetic instrument on the same timeline. Its USB and TDM paths carry a logical source, route generation and serial number. They use no new R37 channel. Panic cuts the entire simulated rig at the start of the chosen slot. Move forward and choose Resume here for fresh events. A prepares MIDI three slots ahead. An attack that was already queued stays discarded even on a quick resume. Reset restores the scenario.</p>
+        <p>The R37 comparison uses retained board fingerprints and 24 complete blocks. The timeline, faults and two PCs are simulated. This tests musical behavior only. Electrical safety and hardware deadlines need separate measurements. No connection to devices, audio output or the running Virtual Rig.</p>
+      </details>
+    </div>
+  </div>
+</main>
+<script type="module">@@script@@</script>
+</body></html>

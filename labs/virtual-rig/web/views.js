@@ -57,7 +57,7 @@ function rack(rig) {
 }
 function home(rig, playerPage = false) {
   const room=!playerPage && document.body.hasAttribute('data-midi-room')
-    ? `<a class="roomLink" href="r11/" ${blank}>MIDI room ↗</a>` : ''
+    ? `<a class="roomLink" href="r11/" ${blank}>MIDI room ↗</a><a class="rehearsalLink" href="r48/" ${blank}>Frame rehearsal ↗</a>` : ''
   return heading(playerPage ? 'DSP players' : 'Virtual Rig',
     playerPage ? 'Open a player to edit its sound, inputs and sends.' : 'Open each instrument or workbench in its own tab.',
     room ? `<div class="runbox">${room}${transport}</div>` : transport) +

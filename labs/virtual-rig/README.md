@@ -6,6 +6,8 @@ Open the APC Key 25, Sequencer, Patchbay, Mixer and individual DSP players as se
 
 [Open MIDI room on Labs](https://ai.dweomyr.it/minimidi/virtual-rig/r11/) to play with up to three other signed-in people. Keep the session open, use **Copy surface link** to invite them and choose **Listen** on each device that should play. Each new visit through the plain link creates a separate room. This demo has its own sequencer, triangle synth and APCs. [Hosting and offline instructions](r11/README.md)
 
+[Open Frame rehearsal on Labs](https://ai.dweomyr.it/minimidi/virtual-rig/r48/) to replay R37 in WASM. Try a lost frame, two computers playing the same note, or Panic during a route change. The silent page exports digital tracks and note ownership. [R48 results and R63 comparison](r48/README.md)
+
 For a silent, disconnected three-board model, use [R21 · Stack rehearsal](r21/README.md). Its standalone HTML includes the WASM engines, retained comparisons and fault controls.
 
 ## Play a first set
