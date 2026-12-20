@@ -1,0 +1,34 @@
+Rehearsal 1
+SRAM only 6f0157d0e5fa87e470023e6ee08baa18cd1f02830e32234e651a8d32acf0ac10 130432 0x2001fd80 0x200399f0
+MOVING True APC flagged True Counts 2 1 1 1 1
+2026-12-20T12:12:44Z running 12
+2026-12-20T12:12:56Z 1 stats b'R29 A end=1 slots=18000 late=0 pio=0 work=777 worst=777 slow=4 localOE=0 totalUs=2865012 elapsed=12001344 bad=0 cues=115 scenes=5 queue=8 attacks=0 releases=0 held=0 peak=0 edit=0 undo=0 returns=17994 records=50 drops=17950 moves=0 misses=0 bytes=0 txerr=0 pad=-1 gone=0\n'
+2026-12-20T12:12:57Z 2 stats b'R29 B end=1 slots=18000 late=0 pio=0 work=258 worst=258 slow=0 localOE=0 totalUs=3617731 elapsed=12077018 bad=0 cues=115 scenes=0 queue=0 attacks=214 releases=214 held=0 peak=6 edit=0 undo=0 returns=0 records=0 drops=0 moves=0 misses=0 bytes=0 txerr=0 pad=-1 gone=0\n'
+2026-12-20T12:12:57Z 3 stats b'R29 C end=1 slots=18000 late=0 pio=0 work=158 worst=158 slow=0 localOE=0 totalUs=2646649 elapsed=12037447 bad=0 cues=115 scenes=0 queue=0 attacks=0 releases=0 held=0 peak=0 edit=6000 undo=12000 returns=0 records=0 drops=0 moves=3 misses=0 bytes=24 txerr=0 pad=-1 gone=0\n'
+2026-12-20T12:12:59Z Private take size 3456
+MOVING True APC flagged True Counts 2 1 1 1 1
+2026-12-20T12:13:08Z released
+
+Rehearsal 2
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '3793530', 'tx': '646765', 'overflow': '0', 'errors': '7'}
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '3794061', 'tx': '646793', 'overflow': '0', 'errors': '8'}
+SRAM only bb0c00e07f39076dbe8e25c562f105b14cbefab522874d91833c580e91d8c0de 130656 0x2001fe60 0x20039c48
+MOVING True APC flagged True Counts 2 1 1 1 1
+2026-12-20T12:15:11Z running 12
+2026-12-20T12:15:23Z 1 stats b'R29 A end=1 slots=18000 late=0 pio=0 work=777 worst=779 slow=4 localOE=0 totalUs=2877033 elapsed=12001344 bad=0 cues=115 scenes=5 queue=8 attacks=0 releases=0 held=0 peak=0 edit=0 undo=0 returns=17994 records=64 drops=17936 moves=0 misses=0 bytes=0 txerr=0 pad=-1 gone=0 full=0 unmounted=0 suspend=0 dtrLost=2242 short=0\n'
+2026-12-20T12:15:23Z 2 stats b'R29 B end=1 slots=18000 late=0 pio=0 work=258 worst=258 slow=0 localOE=0 totalUs=3619256 elapsed=12074628 bad=0 cues=115 scenes=0 queue=0 attacks=214 releases=214 held=0 peak=6 edit=0 undo=0 returns=0 records=0 drops=0 moves=0 misses=0 bytes=0 txerr=0 pad=-1 gone=0 full=0 unmounted=0 suspend=0 dtrLost=0 short=0\n'
+2026-12-20T12:15:23Z 3 stats b'R29 C end=1 slots=18000 late=0 pio=0 work=158 worst=158 slow=0 localOE=0 totalUs=2646853 elapsed=12036556 bad=0 cues=115 scenes=0 queue=0 attacks=0 releases=0 held=0 peak=0 edit=6000 undo=12000 returns=0 records=0 drops=0 moves=3 misses=0 bytes=24 txerr=0 pad=-1 gone=0 full=0 unmounted=0 suspend=0 dtrLost=0 short=0\n'
+2026-12-20T12:15:25Z Private take size 4416
+MOVING True APC flagged True Counts 2 1 1 1 1
+2026-12-20T12:15:35Z released
+
+Rehearsal 3
+SRAM only bb0c00e07f39076dbe8e25c562f105b14cbefab522874d91833c580e91d8c0de 130656 0x2001fe60 0x20039c48
+MOVING True APC flagged True Counts 2 1 1 1 1
+2026-12-20T12:16:18Z running 12
+2026-12-20T12:16:31Z 1 stats b'R29 A end=1 slots=18000 late=0 pio=0 work=786 worst=786 slow=4 localOE=0 totalUs=2953906 elapsed=12001344 bad=0 cues=115 scenes=5 queue=8 attacks=0 releases=0 held=0 peak=0 edit=0 undo=0 returns=17994 records=18000 drops=0 moves=0 misses=0 bytes=0 txerr=0 pad=-1 gone=0 full=0 unmounted=0 suspend=0 dtrLost=0 short=0\n'
+2026-12-20T12:16:31Z 2 stats b'R29 B end=1 slots=18000 late=0 pio=0 work=258 worst=258 slow=0 localOE=0 totalUs=3619367 elapsed=12072379 bad=0 cues=115 scenes=0 queue=0 attacks=214 releases=214 held=0 peak=6 edit=0 undo=0 returns=0 records=0 drops=0 moves=0 misses=0 bytes=0 txerr=0 pad=-1 gone=0 full=0 unmounted=0 suspend=0 dtrLost=0 short=0\n'
+2026-12-20T12:16:31Z 3 stats b'R29 C end=1 slots=18000 late=0 pio=0 work=158 worst=160 slow=0 localOE=0 totalUs=2647000 elapsed=12035579 bad=0 cues=115 scenes=0 queue=0 attacks=0 releases=0 held=0 peak=0 edit=6000 undo=12000 returns=0 records=0 drops=0 moves=3 misses=0 bytes=24 txerr=0 pad=-1 gone=0 full=0 unmounted=0 suspend=0 dtrLost=0 short=0\n'
+2026-12-20T12:16:33Z Private take size 1296000
+MOVING True APC flagged True Counts 2 1 1 1 1
+2026-12-20T12:16:43Z released

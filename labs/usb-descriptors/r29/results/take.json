@@ -1,0 +1,271 @@
+{
+  "seconds": 120,
+  "controls": [
+    [
+      "eB",
+      12501,
+      89,
+      0,
+      1
+    ],
+    [
+      "vC",
+      105354,
+      735,
+      1,
+      0
+    ],
+    [
+      "uC",
+      105415,
+      735,
+      1,
+      2
+    ],
+    [
+      "vC",
+      109857,
+      768,
+      2,
+      2
+    ]
+  ],
+  "stats": [
+    {
+      "end": 1,
+      "slots": 180000,
+      "late": 0,
+      "pio": 0,
+      "work": 802,
+      "worst": 804,
+      "slow": 54,
+      "localOE": 0,
+      "totalUs": 30371058,
+      "elapsed": 120001344,
+      "bad": 0,
+      "cues": 1246,
+      "scenes": 55,
+      "queue": 8,
+      "attacks": 0,
+      "releases": 0,
+      "held": 0,
+      "peak": 0,
+      "edit": 0,
+      "undo": 0,
+      "returns": 179994,
+      "records": 180000,
+      "drops": 0,
+      "moves": 0,
+      "misses": 0,
+      "bytes": 0,
+      "txerr": 0,
+      "pad": -1,
+      "gone": 0,
+      "full": 0,
+      "unmounted": 0,
+      "suspend": 0,
+      "dtrLost": 0,
+      "short": 0
+    },
+    {
+      "end": 1,
+      "slots": 180000,
+      "late": 0,
+      "pio": 0,
+      "work": 259,
+      "worst": 259,
+      "slow": 0,
+      "localOE": 0,
+      "totalUs": 37160936,
+      "elapsed": 120077395,
+      "bad": 0,
+      "cues": 1246,
+      "scenes": 0,
+      "queue": 0,
+      "attacks": 2355,
+      "releases": 2355,
+      "held": 0,
+      "peak": 6,
+      "edit": 0,
+      "undo": 0,
+      "returns": 0,
+      "records": 0,
+      "drops": 0,
+      "moves": 0,
+      "misses": 0,
+      "bytes": 0,
+      "txerr": 0,
+      "pad": -1,
+      "gone": 0,
+      "full": 0,
+      "unmounted": 0,
+      "suspend": 0,
+      "dtrLost": 0,
+      "short": 0
+    },
+    {
+      "end": 1,
+      "slots": 180000,
+      "late": 0,
+      "pio": 0,
+      "work": 158,
+      "worst": 160,
+      "slow": 0,
+      "localOE": 0,
+      "totalUs": 26466445,
+      "elapsed": 120037004,
+      "bad": 0,
+      "cues": 1246,
+      "scenes": 0,
+      "queue": 0,
+      "attacks": 0,
+      "releases": 0,
+      "held": 0,
+      "peak": 0,
+      "edit": 13500,
+      "undo": 106500,
+      "returns": 0,
+      "records": 0,
+      "drops": 0,
+      "moves": 28,
+      "misses": 0,
+      "bytes": 224,
+      "txerr": 0,
+      "pad": -1,
+      "gone": 0,
+      "full": 0,
+      "unmounted": 0,
+      "suspend": 0,
+      "dtrLost": 0,
+      "short": 0
+    }
+  ],
+  "pcmSha256": "a9c33f612158de0f1034551af451ced02b7182d5562cd2352699c11e8c26b3cf",
+  "takeSha256": "8f1ca7dc1d035ef8bb897705cd13cf7ca4ebe66f1bb31a4813956605c7fb33b9",
+  "nonzeroSamples": [
+    399193,
+    2760576,
+    2157510
+  ],
+  "changedSamples": [
+    0,
+    2969398,
+    22
+  ],
+  "peak": 7538,
+  "pads": [
+    [
+      0,
+      0
+    ],
+    [
+      6611,
+      2
+    ],
+    [
+      13217,
+      5
+    ],
+    [
+      19822,
+      7
+    ],
+    [
+      26428,
+      0
+    ],
+    [
+      33033,
+      2
+    ],
+    [
+      39639,
+      5
+    ],
+    [
+      46244,
+      7
+    ],
+    [
+      52850,
+      0
+    ],
+    [
+      59455,
+      2
+    ],
+    [
+      66061,
+      5
+    ],
+    [
+      72666,
+      7
+    ],
+    [
+      79272,
+      0
+    ],
+    [
+      85877,
+      2
+    ],
+    [
+      92483,
+      5
+    ],
+    [
+      99088,
+      7
+    ],
+    [
+      105694,
+      0
+    ],
+    [
+      112299,
+      2
+    ],
+    [
+      118905,
+      5
+    ],
+    [
+      125510,
+      7
+    ],
+    [
+      132116,
+      0
+    ],
+    [
+      138721,
+      2
+    ],
+    [
+      145327,
+      5
+    ],
+    [
+      151932,
+      7
+    ],
+    [
+      158538,
+      0
+    ],
+    [
+      165143,
+      2
+    ],
+    [
+      171749,
+      5
+    ],
+    [
+      178354,
+      7
+    ]
+  ],
+  "gapCueSlots": 450
+}

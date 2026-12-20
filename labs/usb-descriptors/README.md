@@ -2,6 +2,8 @@
 
 **[miniMIDI Studio](STUDIO.md)** · **[Pico RP2040 UF2](artifacts/miniMIDI-studio-pico.uf2)** · **[Pico 2 RP2350 UF2](artifacts/miniMIDI-studio-pico2.uf2)** · [Listen to all six sets with live CPU traces](https://nevynit.github.io/miniMIDI-v2/studio/Studio.html) · [Measurements](artifacts/studio-results.json)
 
+**[R29 · Afterglow on three boards](https://ai.dweomyr.it/minimidi/usb-descriptors/#concert)** · Scrub the [browser-free concert](r29/README.md). Two minutes, six voices, a controller swap and 5,760,000 matching samples.
+
 **[Studio as an external USB synth · R19](r19/README.md)** · C drove a second RP2040-Zero through a powered hub. Both stereo takes matched the local render with 4–5 ms of delay.
 
 **[R08 · Six covers, one sequencer](r08/README.md)** · Lua prepares the set and exits. Sequencer runs its notes and cues. **Take over** freezes automation while you play. **Follow cues** rejoins at the next change.
