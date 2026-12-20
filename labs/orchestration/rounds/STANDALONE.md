@@ -42,13 +42,15 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 | object-store | Separate invalid bank replacement from losing a card. Fall back to built-ins if the medium disappears. | v1 |
 | mmedia | Match the index to originals, keep assignments fixed and preload attacks before marking samples ready. | v1 |
 | lua-runtime | Close Lua before transport runs. Fall back to built-in bindings on failure. Keep native controls active through recovery. | v1 |
-| virtual-rig | Review requested. Awaiting a reply. | Pending |
+| virtual-rig | Hold the same chord on both keyboards, then lose the APC. Check note ownership and LEDs alongside audio. The P-85 chord and beat should continue. | v1 |
 
-**Team proposal** · [Version 1](R32-PROPOSAL.md) and [evidence and unknowns](R32-EVIDENCE.md). Eleven explicit endorsements. Wait for Virtual Rig before the interview. The session received the advice request and has the v1 review queued. Check `/tmp/minimidi-r32-review-20261220/{advice,replies}/virtual-rig.md` before any follow-up. Each phase has a separate delivery receipt in the same folder.
+**Team proposal** · All twelve owners explicitly endorsed [version 1](R32-PROPOSAL.md) for Jill’s interview. The [evidence and unknowns](R32-EVIDENCE.md) distinguish individual lab results from combined tests still to run.
 
 **Proposed rounds** · [Four questions for Jill](R32-START.md#possible-experiments-for-the-discussion). Include the two-device audio test in the USB discussion, a held KEY through watchdog recovery, an eight-bar history overflow, card removal versus bad data, and single-echo peer rejoin. No IDs or owners assigned yet.
 
-**Interview with Jill** · After everyone agrees, the coordinator walks Jill through playing the proposed rig in the coordinator chat. Ask one significant question at a time. Explain the team’s recommendation, alternatives and practical tradeoffs. Give Jill room to challenge the design. Record her answers and reasons as the interview proceeds, then summarize what changed and what still needs testing.
+**Interview with Jill** · In progress. Walk through playing the proposed rig in the coordinator chat. Ask one significant question at a time. Explain the team’s recommendation, alternatives and practical tradeoffs. Record Jill’s answers and reasons as the interview proceeds, then summarize what changed and what still needs testing.
+
+1. **The first chord** · Open. With the hub and instruments ready, what should the P-85 play before Jill touches a pad? Decide whether to load a predictable starter patch, restore a saved scene or open with the routes clear. Keep the P-85’s own local sound separate from miniMIDI’s routing.
 
 **Decision log** · 20 Dec 2026 — Jill welcomed additional rounds before the unified firmware build. The team will agree on a proposal first, then review it with Jill and decide together which experiments to run.
 
@@ -57,6 +59,8 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 20 Dec 2026 — R29 and R35 finished. Jill added R36 to measure the pool on the physical RP2350. Wait for that handback too. Bring [Jill’s rig and playing ideas](R32-START.md) and the [draft companion guide](R32-GUIDE.html) to all twelve owners. Keep the hardware options and controls open for discussion.
 
 20 Dec 2026 — R36 released the isolated board at 13:02 UTC and finished at 13:06 UTC. All 35 earlier rounds were complete at the 13:11 UTC discussion check. All twelve owners were invited to advise and review the same v1. R32 remains unclaimed.
+
+20 Dec 2026 — Virtual Rig endorsed v1 as written at 13:17 UTC. The coordinator verified all twelve endorsements against the unchanged proposal and opened the interview at Jill’s request. Further experiments and the R32 build await her decisions.
 
 ## After the interview
 
