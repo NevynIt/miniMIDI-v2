@@ -81,6 +81,8 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 
 20 Dec 2026 — All twelve owners supported the B3 bus and USB design for review and then separately supported Jill’s interactive Lua requirement. The coordinator corrected the H1 column order in both previous guides. The desk review also found conflicting UART port indices and TDM pin assignments in the Lua lab’s Pico adapter. Verify those before claiming three working consoles. R32 remains unclaimed.
 
+20 Dec 2026 — R38 found that a sender one frame late drove another board’s positions. Jill agreed to R67 before R39. Audio Buffers will iterate on explicit agreement, synchronization and output release on separate data wires. Keep testing alternative approaches through ordinary failures. Retain the proven dedicated lanes until the exact shared circuit has independent exclusion and positive measured clearance under faults.
+
 ## After the numbered review
 
 Follow the [current-rig plan](R32-B6.md#what-can-run-before-the-rp2350-is-ready) and [dependency map](MAP.md). Start with R37 on the YDs, R46 offline and independent USB-only work on the isolated RP2350 in R50. The hub on C remains with the YD bench. Review any missing comparison, including the starter synth and interface tests, before teardown. Check the live ledger and the owner’s acknowledgement for each dispatch. Continue eligible work on this rig while Jill prepares the new one. Keep the swapped USB test on a separate fixture. Wait for Jill’s release before dismantling anything. Keep the final claim free until the investigations are complete.

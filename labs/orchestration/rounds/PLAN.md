@@ -270,9 +270,25 @@ Resources bench
 
 Capture actual output enables separately at every transition including wrap. Stop clocks, starve DMA, halt a core, reset and replay a stale grant. Require independent release and a measured positive gap on the exact circuit. Qualify external gating if needed. Give Jill and the R39 owner the worst measured gap, uncertainty and exact wiring. If the margin is missing or inconclusive, leave the wires separate and identify the limit.
 
-## R39 | audio-buffers | L | Share one TDM data wire across three YDs if R38 passes
+## R67 | audio-buffers | M | Acknowledge TDM ownership changes and stop on loss of sync
 
 Requires R38
+
+Resources bench
+
+Jill’s follow-up to R38. Reuse R37’s 16-channel schedule and R38’s output-enable captures. Simulate first, then test on the existing three YDs with GP4, GP5 and GP6 kept separate. Preserve the dedicated transport as the control.
+
+Iterate within this claim. Turn each failure into a regression test, try alternative designs and repeat the fault cases. Choose how to achieve reliable operation. Continue through ordinary setbacks until repeated runs support the design or further progress genuinely requires different equipment, wiring or a decision from Jill. Show the remaining limit and the next useful test if blocked.
+
+Require a positive acknowledgement from each affected board, including outgoing and incoming writers, for the same map version and future switch frame. Test a lost final commit. Have the old owner give up its slot before the new owner can drive it. Lost messages may leave a slot quiet. They must never authorize two writers.
+
+Compare periodic numbered sync with a fresh check at every frame before enabling output. Show how an unaligned board recognizes the correct frame even after a late start. On missing, stale or invalid sync, release to high impedance and require fresh alignment and permission before rejoining. Test a stopped clock, queued data, hung CPU, late DMA, reset, delayed or missing acknowledgements and lost sync immediately after an ACK. Repeat frame 32768 bit 133. Capture actual output enables, wrong and overlapping writers, release bounds, guard time, recovery, audio gaps and bandwidth cost. Publish a replay and any counterexample.
+
+This is a separated-wire experiment only. Keep R39 deferred pending independent exclusion and measured positive worst-case separation on the exact circuit, including switching and measurement uncertainty.
+
+## R39 | audio-buffers | L | Share one TDM data wire across three YDs if R38 passes
+
+Requires R38 R67
 
 Resources bench
 

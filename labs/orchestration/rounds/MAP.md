@@ -43,6 +43,7 @@ flowchart LR
     R36["R36 · dsp-vm"]
     R37["R37 · audio-buffers"]
     R38["R38 · probe-hub"]
+    R67["R67 · audio-buffers"]
     R39["R39 · audio-buffers"]
     R40["R40 · stack-boot"]
     R41["R41 · stack-boot"]
@@ -100,7 +101,9 @@ flowchart LR
     R17 --> R35
     R35 --> R36
     R37 --> R38
+    R38 --> R67
     R38 --> R39
+    R67 --> R39
     R40 --> R41
     R40 --> R42
     R37 --> R42
@@ -214,8 +217,9 @@ flowchart LR
 | R35 Share native instrument pieces in a 64-page SRAM pool | R17 | R16 R28 | R36 R32 | — |
 | R36 Time the shared instrument pool on a physical RP2350 | R35 | R16 R17 R33 | R32 | R50 |
 | R37 Rehearse three TDM senders on separate wires | — | R02 R29 | R38 R42 R48 R60 | — |
-| R38 Measure pin release during faults, resets and clock loss | R37 | — | R39 | — |
-| R39 Share one TDM data wire across three YDs if R38 passes | R38 | — | R32 | — |
+| R38 Measure pin release during faults, resets and clock loss | R37 | — | R67 R39 | — |
+| R67 Acknowledge TDM ownership changes and stop on loss of sync | R38 | — | R39 | — |
+| R39 Share one TDM data wire across three YDs if R38 passes | R38 R67 | — | R32 | — |
 | R40 Update YD B over probe UART and prove rollback | — | — | R41 R42 R44 | — |
 | R41 Send the same update over I²C | R40 | — | R44 R53 | — |
 | R42 Transfer firmware over TDM using dedicated lanes | R40 R37 | — | R44 | — |
