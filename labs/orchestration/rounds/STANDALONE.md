@@ -54,6 +54,8 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 
 20 Dec 2026 — Jill started R35 as a continuation of R17. Wait for R29 and R35 before convening the team. Use R35’s results to budget shared native code, tables and the VM in SRAM.
 
+20 Dec 2026 — R29 and R35 finished. Jill added R36 to measure the pool on the physical RP2350. Wait for that handback too. Bring [Jill’s rig and playing ideas](R32-START.md) and the [draft companion guide](R32-GUIDE.html) to all twelve owners. Keep the hardware options and controls open for discussion.
+
 ## After the interview
 
 Give each agreed experiment a fresh ID, one owner, one question, an acceptance test and a handoff. Insert them before [R32](PLAN.md), add their dependencies and regenerate the map. Run one at a time through the coordinator. Keep the final claim free until the investigations are complete.

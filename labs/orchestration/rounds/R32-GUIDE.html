@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>miniMIDI · One song, four setups · R32 companion draft</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#132e40;--teal:#02665e;--grey:#405867;--rule:#c9d8db;--pale:#e5f4ed;--warm:#fff0d9;--amber:#8f4009}
+body{margin:0;color:var(--ink);background:#e8eeed;font:11pt/1.39 "Liberation Sans",Arial,sans-serif}
+.sheet{max-width:210mm;margin:20px auto;background:#fff;padding:13mm 15mm;position:relative}
+header,footer,.tag,.mono{font:700 8.5pt/1.35 "DejaVu Sans Mono",monospace;letter-spacing:.04em}
+header,footer{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:var(--grey)}
+header{border-top:4px solid var(--ink);padding-top:10px;margin-bottom:20px;text-transform:uppercase}
+header strong{font:700 15pt/1 "Liberation Sans",Arial,sans-serif;letter-spacing:-.03em;color:var(--ink);text-transform:none}
+footer{padding-top:9px;margin-top:22px;border-top:1px solid var(--rule);font-size:8pt}
+footer a{text-decoration:none}
+.tag{color:var(--teal);text-transform:uppercase;letter-spacing:.12em}
+h1,h2,h3,p{margin:0 0 8px}
+h1{font-size:27pt;line-height:1.04;letter-spacing:-.035em;margin:8px 0 10px}
+h2{font-size:15pt;line-height:1.13;letter-spacing:-.018em;margin:20px 0 8px}
+h3{font-size:11.5pt;line-height:1.25;color:var(--teal);margin-bottom:5px}
+.lead{font-size:13pt;line-height:1.33;color:var(--grey);margin-bottom:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:14px}
+a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:2px}
+aside{padding:11px 14px;border-left:4px solid var(--teal);background:var(--pale);margin:14px 0}
+aside.warn{background:var(--warm);border-color:#c2641a}
+aside.warn b{color:var(--amber)}
+table{width:100%;border-collapse:collapse;font:10.6pt/1.32 "Liberation Sans",Arial,sans-serif;margin:10px 0}
+td,th{padding:7px 10px 7px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+td:last-child,th:last-child{padding-right:0}
+th{font-size:9pt;color:var(--teal);border-bottom:1.5px solid var(--teal)}
+td:first-child{font-weight:bold;width:21%}
+p.small,.sources{font-size:9.6pt;color:var(--grey)}
+.sources{margin-top:14px}
+.sources a{margin-right:9px;display:inline-block}
+.board{background:var(--ink);padding:11px 15px 12px;border-radius:10px;color:white}
+.pinrow{display:grid;grid-template-columns:1fr 1fr 2fr 1fr 1fr;gap:5px;align-items:center;margin-top:3px;text-align:center;font:700 9.2pt/1.28 "DejaVu Sans Mono",monospace}
+.pinrow span{background:#304b5b;padding:2px;border-radius:3px}
+.pinrow i{color:#d8e6e9;font-size:8pt;font-style:normal;font-weight:400}
+.pinrow .sd{background:#97eed3;color:#12372e}
+.pinrow .peer{background:#b4d7ff;color:#092e4d}
+.pinrow .key{background:#ffdf9a;color:#563109}
+.pinrow .rail{background:#f9e3e1;color:#6b2017}
+.pinrow .gnd{background:#dae6e8;color:#213948}
+.pinrow .usb{background:#fff;color:var(--ink);justify-self:center;padding:2px 14px}
+.boardcap{display:flex;justify-content:space-between;align-items:center;font-size:9pt;font-weight:bold;gap:12px}
+.keyline{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;font-size:9.4pt;margin:6px 0;color:var(--grey)}
+.keyline b:before{content:"";display:inline-block;width:10px;height:10px;background:var(--c);border:1px solid #536a73;margin-right:5px;vertical-align:-1px}
+label{display:flex;gap:10px;margin:0;padding:9px 0;border-bottom:1px solid var(--rule);cursor:pointer}
+input{flex:0 0 16px;height:16px;width:16px;accent-color:var(--teal);margin:3px 0 0}
+label:has(input:checked){background:var(--pale)}
+.band{background:var(--ink);color:#fff;padding:14px 16px;margin:12px 0}
+.band strong,.band .tag{color:#9eefd9}
+.band .tag{margin-bottom:6px}
+.flow{display:flex;align-items:stretch;gap:8px;margin:10px 0;line-height:1.3}
+.flow div{flex:1;background:var(--pale);padding:12px}
+.flow b{color:var(--teal);display:block;margin-bottom:4px}
+.flow span{align-self:center;color:var(--teal)}
+.log{display:grid;grid-template-columns:2fr 3fr;gap:14px;margin-top:15px;font-size:9pt;color:var(--grey)}
+.log div{border-bottom:1px solid #84969c;min-height:32px}
+@media print{
+ @page{size:A4;margin:0}
+ body{background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .sheet{height:296mm;width:210mm;margin:0;break-after:page}
+ .sheet:last-child{break-after:auto}
+ #p2,#p3,#p4,#p6{font-size:10.6pt;line-height:1.33}
+ #p2 h2,#p3 h2,#p4 h2,#p6 h2{margin-top:16px}
+ #p2 aside,#p3 aside,#p4 aside,#p6 aside{padding:10px 12px;margin:12px 0}
+ #p4 td,#p4 th{padding-top:5px;padding-bottom:5px}
+ #p4 td:first-child,#p6 td:first-child{width:16%}
+ #p4 td:nth-child(2){width:17%}
+ #p4 table,#p6 table{font-size:10.3pt;line-height:1.27}
+ #p6 label{padding:7px 0}
+ #p6 td,#p6 th{padding-top:5px;padding-bottom:5px}
+ footer{position:absolute;bottom:10mm;left:15mm;right:15mm}
+}
+@media screen and (max-width:750px){
+ body{background:white}
+ .sheet{margin:0 auto;padding:24px 5vw}
+ .two{grid-template-columns:1fr;gap:10px}
+ h1{font-size:24pt}
+ .flow{flex-direction:column}
+ .flow span{transform:rotate(90deg)}
+ th,td{font-size:10pt;padding:7px 5px 7px 0;overflow-wrap:anywhere}
+ .pinrow{grid-template-columns:1fr 1fr 1.65fr 1fr 1fr;font-size:clamp(10px,2.7vw,12px);gap:3px}
+ .pinrow i{font-size:clamp(8px,2.1vw,10px);overflow-wrap:anywhere}
+ .board{padding:10px 7px}
+ .boardcap{font-size:8pt}
+ header,footer{font-size:7.5pt}
+ header strong{font-size:13pt}
+}
+</style>
+</head>
+<body>
+<section class="sheet" id="p1">
+<header><strong>miniMIDI</strong><span>R32 &nbsp; / &nbsp; Companion draft &nbsp; / &nbsp; 20 Dec 2026</span></header>
+<div class="tag">01 &nbsp; / &nbsp; WeAct Studio RP2350B Core Board v1.0</div>
+<h1>One board for trying everything</h1>
+<p class="lead">Fit both 2 × 15 headers on the spare WeAct. Keep a second board bare so we can replay the same song with just USB. The pin assignments below are proposals.</p>
+<div class="board">
+<div class="boardcap"><span>H2 · LEFT</span><span>Component side up · USB-C below</span><span>RIGHT · H1</span></div>
+<div class="pinrow"><span>GP26</span><span>GP25</span><i>LED  ←    →  KEY</i><span class="key">GP23</span><span>GP24</span></div>
+<div class="pinrow"><span class="key">GP28</span><span class="key">GP27</span><i>←  Role option</i><span>GP21</span><span>GP22</span></div>
+<div class="pinrow"><span>GP30</span><span>GP29</span><i></i><span>GP19</span><span>GP20</span></div>
+<div class="pinrow"><span>GP32</span><span>GP31</span><i></i><span>GP17</span><span>GP18</span></div>
+<div class="pinrow"><span>GP34</span><span>GP33</span><i></i><span>GP15</span><span>GP16</span></div>
+<div class="pinrow"><span>GP36</span><span>GP35</span><i>CS  →</i><span class="sd">GP13</span><span>GP14</span></div>
+<div class="pinrow"><span>GP38</span><span>GP37</span><i>DI / DO  →</i><span class="sd">GP11</span><span class="sd">GP12</span></div>
+<div class="pinrow"><span>GP40</span><span>GP39</span><i>Sync / SCK  →</i><span class="peer">GP9</span><span class="sd">GP10</span></div>
+<div class="pinrow"><span>GP42</span><span>GP41</span><i>BCLK  →</i><span>GP7</span><span class="peer">GP8</span></div>
+<div class="pinrow"><span>GP44</span><span>GP43</span><i>From Zero  →</i><span class="peer">GP5</span><span>GP6</span></div>
+<div class="pinrow"><span>GP46</span><span>GP45</span><i>SCL / To Zero  →</i><span class="peer">GP3</span><span class="peer">GP4</span></div>
+<div class="pinrow"><span>RUN</span><span>GP47</span><i>SDA  →</i><span>GP1</span><span class="peer">GP2</span></div>
+<div class="pinrow"><span class="rail">3V3</span><span class="rail">3V3</span><i></i><span>VREF</span><span>GP0</span></div>
+<div class="pinrow"><span class="gnd">GND</span><span>EN</span><i></i><span class="gnd">GND</span><span class="gnd">GND</span></div>
+<div class="pinrow"><span class="gnd">GND</span><span class="gnd">GND</span><i class="usb">USB-C</i><span class="rail">VBUS</span><span class="rail">5V</span></div>
+</div>
+<div class="keyline"><b style="--c:#97eed3">microSD</b><b style="--c:#b4d7ff">Zero link</b><b style="--c:#ffdf9a">Role options</b><b style="--c:#f9e3e1">Power</b><b style="--c:#dae6e8">Ground</b></div>
+<div class="two">
+<div><h3>Full headers · preferred</h3><p>Fit two 2.54 mm double rows, long pins facing up. Tack opposite corners, check alignment, then finish. Keep KEY, RESET, BOOT and the debug pads accessible.</p><p>Secure the board on an insulating base beside the breadboard. Use short female-to-male leads. Support the USB cable separately.</p></div>
+<div><h3>Smallest useful SD group</h3><p>Fit a 2 × 3 block on H1 positions 15–20. It covers GP9–14. The card uses GP10–13. Add a GND pin at H1.3 or H1.4 and a 3V3 pin at H2.5 or H2.6.</p><p>For just a boot gesture, KEY is already on GP23. That feature needs firmware support.</p></div>
+</div>
+<aside class="warn"><b>Keep the two rows out of ordinary breadboard strips.</b> A common five-hole strip can join neighbouring pins, including VBUS and 5V. With power and USB disconnected, match the board revision and labels, inspect for bridges and check for unintended shorts before applying power.</aside>
+<p class="small">The drawing follows the physical header order. Labels in the centre describe possible uses. Leave GP0 free for optional memory. A footprint alone tells us nothing about fitted capacity.</p>
+<div class="sources">Check against &nbsp; <a href="https://github.com/WeActStudio/WeActStudio.RP2350BCoreBoard/blob/main/HDK/RP2350B_PINOUT.png">WeAct pinout</a> <a href="https://github.com/WeActStudio/WeActStudio.RP2350BCoreBoard/blob/main/HDK/RP2350B_SCH.pdf">WeAct schematic</a> <a href="https://learn.sparkfun.com/tutorials/how-to-use-a-breadboard/all">Breadboard contacts</a></div>
+<footer><a href="#p1">WeAct</a><a href="#p2">Wiring</a><a href="#p3">Setups</a><a href="#p4">APC</a><a href="#p5">Rehearsal</a><a href="#p6">Tests</a><span>01 / 06</span></footer>
+</section>
+<section class="sheet" id="p2">
+<header><strong>miniMIDI</strong><span>R32 &nbsp; / &nbsp; Companion draft &nbsp; / &nbsp; 20 Dec 2026</span></header>
+<div class="tag">02 &nbsp; / &nbsp; Connections to reserve</div>
+<h1>Start with one card and one button</h1>
+<p class="lead">Keep the first setup simple enough to diagnose. Add the peer in two stages so a fault in the audio link can’t hide a discovery problem.</p>
+<h2>01 &nbsp; Try the role selector without a jumper</h2>
+<p>Proposed behaviour for the WeAct build. At reset, leave KEY alone for USB device mode. Hold KEY to request host mode for that boot. The LED should distinguish device, host ready and a failed start. Ignore changes to the selector during a song.</p>
+<aside class="warn"><b>Check the host power path first.</b> WeAct shows two 5.1 kΩ pull-downs on CC and a path from VBUS into the board’s 5V rail. A powered hub can still need upstream VBUS. Before connecting it, verify the host cable, CC role, board supply, current limiting and backfeed protection. Keep VBUS and 5V separate. Use only one USB partner per port.</aside>
+<p><b>For a persistent setting</b> I’d bring a dedicated pulled-up GP27 input and ground to a separate two-pin jumper. H2.27 and H2.28 on the board itself are <b>GP27 and GP28</b>. Neither is ground. Leave that pair open until a board-specific firmware and electrical review reserve both ends safely.</p>
+<h2>02 &nbsp; Reserve SPI1 for local samples</h2>
+<table>
+<thead><tr><th>WeAct</th><th>On H1</th><th>Card socket in SPI mode</th></tr></thead>
+<tbody>
+<tr><td>GP10</td><td>16</td><td>SCK / CLK · clock from the WeAct</td></tr>
+<tr><td>GP11</td><td>17</td><td>MOSI / DI · data into the card</td></tr>
+<tr><td>GP12</td><td>18</td><td>MISO / DO · data back to the WeAct</td></tr>
+<tr><td>GP13</td><td>19</td><td>CS / CSn · chip select, inactive high</td></tr>
+</tbody></table>
+<p>Use a 3.3 V-compatible socket with suitable supply capacity and decoupling. Check the module’s power requirements and logic levels first. Use a short ground return and start with read-only files.</p>
+<h2>03 &nbsp; Detect the Zero, then bring up audio</h2>
+<p><b>Control.</b> GP2 SDA and GP3 SCL match the bench I²C1 bus. Verify both boards’ pin maps, 3.3 V pull-ups and common ground. Keep their supply rails separate and check for back-powering when either side is off. Discover capabilities before enabling outputs.</p>
+<p><b>Digital audio.</b> Try GP8 bit clock and GP9 frame sync from the RP2350. GP4 carries audio to the Zero, GP5 brings it back. One driver per signal. Keep the 12.288 MHz clock wiring very short with a nearby ground return. Confirm timing on this pairing before relying on it.</p>
+<aside><b>My next extra would be a little OLED.</b> Show the selected instrument, effect and seven knob names on a separate local bus. Try a printed card first to see where labels really help.</aside>
+<div class="sources"><a href="https://github.com/WeActStudio/WeActStudio.RP2350BCoreBoard/blob/main/HDK/RP2350B_SCH.pdf">WeAct power and headers</a> <a href="https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf">RP2350 functions</a> <a href="https://files.waveshare.com/upload/4/4c/RP2040_Zero.pdf">Zero schematic</a> <a href="https://www.usb.org/sites/default/files/USB%20Type-C%20Spec%20R2.0%20-%20August%202019_0.pdf">USB Type-C</a></div>
+<footer><a href="#p1">WeAct</a><a href="#p2">Wiring</a><a href="#p3">Setups</a><a href="#p4">APC</a><a href="#p5">Rehearsal</a><a href="#p6">Tests</a><span>02 / 06</span></footer>
+</section>
+<section class="sheet" id="p3">
+<header><strong>miniMIDI</strong><span>R32 &nbsp; / &nbsp; Companion draft &nbsp; / &nbsp; 20 Dec 2026</span></header>
+<div class="tag">03 &nbsp; / &nbsp; One song, four setups</div>
+<h1>Take the same set to the gear</h1>
+<p class="lead">The project remembers instruments by name and role. A missing part keeps its place on the APC. The next device plugged in should never inherit somebody else’s notes.</p>
+<div class="flow">
+<div><b>RP2350B</b>Sequencer, routing, local instruments and mixer</div><span>↔</span>
+<div><b>Powered hub</b>After the host power check on page 2</div><span>↔</span>
+<div><b>USB devices</b>APC, MIDI, sound card and optional storage</div>
+</div>
+<table>
+<thead><tr><th>Set</th><th>What changes</th><th>What to try</th></tr></thead>
+<tbody>
+<tr><td>A · USB only</td><td>Host the APC, P-85 adapter, MicroFreak, Circuit Tracks and sound card. Five devices.</td><td>Route one piano chord to the MicroFreak. Add a local synth through the sound card. A USB drive can take slot six.</td></tr>
+<tr><td>B · Add SD</td><td>Keep the same firmware. Boot with a local card. The reader can stay off the hub.</td><td>Load a sampled piano and play the same chord. Boot again without the card. The synth and MIDI routes must survive.</td></tr>
+<tr><td>C · Add a USB Zero</td><td>Use the Zero as a separate USB instrument. With a local card and no USB drive, that’s six devices.</td><td>Play the Zero over MIDI. Route its digital return to Echo if the audio interface is available. Listen for a doubled dry path.</td></tr>
+<tr><td>D · Link a Zero</td><td>Use I²C and TDM instead. The RP2350 hosts the hub. The Zero can face a computer as a USB device.</td><td>Capture the same mix on the PC. Close the editor and keep playing. If the PC powers the Zero, test loss of that peer separately.</td></tr>
+</tbody></table>
+<p class="small">Try the reverse USB roles as a comparison. The Zero should also boot alone with a smaller project. Build for each MCU from the same source. Keep USB role, audio clock ownership and musical tempo separate.</p>
+<aside><b>Count peripherals before the first full rehearsal.</b> The current host build allows six non-hub devices plus two hubs. All four MIDI connections, sound card, USB storage and a USB Zero make seven. Check endpoint traffic even when the count fits.</aside>
+<h2>Where will the sound actually come from?</h2>
+<p><b>P-85.</b> Use the piano’s MIDI OUT into a class-compliant USB MIDI adapter. Its own piano sound has a separate path. Check Local Control and avoid echoing notes back to the same keyboard.</p>
+<p><b>MicroFreak and Circuit Tracks.</b> USB carries MIDI for these instruments. One easy submix is MicroFreak audio out into Circuit Tracks Input 1. Start with levels down. Use the Circuit outputs and the USB sound card outputs on distinct mixer inputs.</p>
+<p><b>For separate miniMIDI effects</b> bring each instrument back through a suitable line input. The bench USB adapter exposed stereo out and just one mono input. Verify the input level and channel count on the actual interface before connecting any instrument.</p>
+<div class="sources"><a href="https://uk.yamaha.com/files/download/other_assets/0/334990/p85_en_om_c1.pdf#page=27">Yamaha P-85</a> <a href="https://downloads.arturia.com/products/microfreak/manual/microfreak_Manual_5_0_1_EN.pdf#page=24">Arturia MicroFreak</a> <a href="https://userguides.novationmusic.com/hc/en-gb/articles/25494476280850-Circuit-Tracks-hardware-overview">Novation Circuit Tracks</a></div>
+<footer><a href="#p1">WeAct</a><a href="#p2">Wiring</a><a href="#p3">Setups</a><a href="#p4">APC</a><a href="#p5">Rehearsal</a><a href="#p6">Tests</a><span>03 / 06</span></footer>
+</section>
+<section class="sheet" id="p4">
+<header><strong>miniMIDI</strong><span>R32 &nbsp; / &nbsp; Companion draft &nbsp; / &nbsp; 20 Dec 2026</span></header>
+<div class="tag">04 &nbsp; / &nbsp; APC Key 25 mk2 · control card</div>
+<h1>Five buttons, ten views</h1>
+<p class="lead">The six existing layouts are playable in APC Surfaces. Four proposed additions fit behind Shift. The project keeps playing while a page changes.</p>
+<div class="band"><div class="tag">Keep these within reach on every page</div>
+<strong>K8</strong> &nbsp; Main level &nbsp; · &nbsp; <strong>Shift + Stop</strong> &nbsp; Panic &nbsp; · &nbsp; <strong>Shift + Play</strong> &nbsp; Resume input<br>
+Press Play again to restart. In Steps and Lanes, Shift + K8 adjusts tempo.</div>
+<h2>Try today in the existing demo</h2>
+<table>
+<thead><tr><th>Button</th><th>Page</th><th>One useful move</th></tr></thead>
+<tbody>
+<tr><td>Scene 1</td><td>Patchbay</td><td>Tap the intersection of Keys and Pad. Play a chord to hear Pluck and Pad together.</td></tr>
+<tr><td>Scene 2</td><td>Steps</td><td>Choose Lead. Hold step 01 and play a note. Repeat on 07 at another pitch.</td></tr>
+<tr><td>Shift + 2</td><td>Lanes</td><td>Switch editors and find those notes in the same pattern. Toggle another gate and return to Steps.</td></tr>
+<tr><td>Scene 3</td><td>Patterns</td><td>While playing, choose All 2. Watch pending turn to applied at the next bar. Mute Bass.</td></tr>
+<tr><td>Scene 4</td><td>Mixer</td><td>Set Kit to 50. Shift-turn K5 for pan. The bottom row mutes a channel and its sends.</td></tr>
+<tr><td>Scene 5</td><td>Sends</td><td>Send Kit to Echo. Turn off its Left and Right routes to hear the return alone, then restore both.</td></tr>
+</tbody></table>
+<p class="small">Count scenes from the top. Hold Shift and press the second scene button to cycle editors.</p>
+<h2>Four additions to rehearse with the team</h2>
+<table>
+<thead><tr><th>Gesture</th><th>Page</th><th>Proposed behaviour</th></tr></thead>
+<tbody>
+<tr><td>Shift + 1</td><td>Audio</td><td>Patch actual audio sources into strips, sends or outputs. A MIDI-only instrument has no active audio row.</td></tr>
+<tr><td>Shift + 3</td><td>Drums</td><td>Use the lower two rows as 16 drum pads. Put accents, rolls and kit choices above. Let the keyboard keep playing a lead.</td></tr>
+<tr><td>Shift + 4</td><td>Instruments</td><td>Track buttons select one page per loaded slot. K1–7 follow its saved parameters. Example controls include attack, tone and release.</td></tr>
+<tr><td>Shift + 5</td><td>Channel FX</td><td>Select a strip, choose an insert, audition a type and turn its parameters. Bypass and compare without losing the previous settings.</td></tr>
+</tbody></table>
+<aside><b>Patchbay.</b> Dim is available, yellow is waiting and green is applied. Pulsing amber means offline. A red flash means the last edit was rejected.</aside>
+<footer><a href="#p1">WeAct</a><a href="#p2">Wiring</a><a href="#p3">Setups</a><a href="#p4">APC</a><a href="#p5">Rehearsal</a><a href="#p6">Tests</a><span>04 / 06</span></footer>
+</section>
+<section class="sheet" id="p5">
+<header><strong>miniMIDI</strong><span>R32 &nbsp; / &nbsp; Companion draft &nbsp; / &nbsp; 20 Dec 2026</span></header>
+<div class="tag">05 &nbsp; / &nbsp; Rehearsal · target behaviour</div>
+<h1>From a piano chord to a full band</h1>
+<p class="lead">This is the song I’d ask the integrated build to pass. Use the same eight bars every time. Tick an item only when you can see or hear the expected result.</p>
+<p>Begin with setup A and one tempo source. Keep outputs down until the routes and mute controls are known. Check a short phrase quietly. For silent rehearsals compare event traces and digital meters.</p>
+<h2>First pass &nbsp; / &nbsp; Play the room</h2>
+<label><input type="checkbox"><span><b>Bars 1–2 · Solo.</b> On Patchbay, tap P-85 → MicroFreak. Play a low D and an A. Only the selected external synth receives those notes. Check the piano’s own sound separately.</span></label>
+<label><input type="checkbox"><span><b>Bars 3–4 · Layer.</b> Add a local pad and one Circuit Tracks part. Play D–F–A, lift the chord, then lift sustain. All three destinations release. The pad reaches the sound card.</span></label>
+<label><input type="checkbox"><span><b>Bars 5–6 · Give each hand a job.</b> Use APC keys for the lead and the piano for chords. Tap kick and snare on the Drums page. The lead keeps its pitch and no pad hits trigger the piano.</span></label>
+<label><input type="checkbox"><span><b>Bars 7–8 · Change the band.</b> Queue a pattern, lower the pad and bring up Echo. The pattern changes at the bar line. Turn one instrument knob and confirm the other patches stay put.</span></label>
+<h2>Second pass &nbsp; / &nbsp; Turn the idea into a song</h2>
+<label><input type="checkbox"><span><b>Keep the accident.</b> Recall the last eight bars as an editable MIDI take. Correct one late note, undo and replay. The notes return to their original times. Treat this as a separate test from recording audio.</span></label>
+<label><input type="checkbox"><span><b>Swap a sound.</b> In setup B, choose a local sampled instrument. Compare it dry, with an insert and with a send. Return to the synth without moving the routing pads.</span></label>
+<label><input type="checkbox"><span><b>Let the Zero answer.</b> Use setup C to play a second voice on the Zero. Mute its audio return and watch its MIDI remain active. In setup D, check that the wired peer appears just once.</span></label>
+<label><input type="checkbox"><span><b>Print the set.</b> With the PC attached to the peer in D, capture a stereo pass. Close the editor. The next bar must still land on time. Compare an offline render with the same input.</span></label>
+<h2>Before leaving the keys</h2>
+<label><input type="checkbox"><span><b>Panic and recover.</b> Hold a note, press Shift + Stop and release the keys and pedal. Verify silence, including external notes and effect tails. Resume with Shift + Play. Only fresh notes should sound.</span></label>
+<div class="log"><div>Build / setup</div><div>First unexpected sound, pad or bar</div></div>
+<footer><a href="#p1">WeAct</a><a href="#p2">Wiring</a><a href="#p3">Setups</a><a href="#p4">APC</a><a href="#p5">Rehearsal</a><a href="#p6">Tests</a><span>05 / 06</span></footer>
+</section>
+<section class="sheet" id="p6">
+<header><strong>miniMIDI</strong><span>R32 &nbsp; / &nbsp; Companion draft &nbsp; / &nbsp; 20 Dec 2026</span></header>
+<div class="tag">06 &nbsp; / &nbsp; What to prove before deployment</div>
+<h1>Keep playing through a fault</h1>
+<p class="lead">The labs measured the parts separately. Test the complete WeAct rig before taking it on stage.</p>
+<h2>Start with the difficult recoveries</h2>
+<label><input type="checkbox"><span><b>USB maintenance.</b> Verify default device mode, watchdog recovery and serial BOOTSEL. Check host power first. Test returning to maintenance with a host jumper fitted.</span></label>
+<label><input type="checkbox"><span><b>Cold boot with no extras.</b> Repeat A without sound card, SD or Zero. External MIDI still plays. Reorder devices and check that named routes stay put.</span></label>
+<label><input type="checkbox"><span><b>A cable goes missing.</b> Simulate loss of the APC, a synth and the Zero in turn during a chord. Check that reachable voices stop. Try Panic without the APC. Rejoin deliberately.</span></label>
+<label><input type="checkbox"><span><b>Busy hub.</b> Load a project while streaming stereo audio and playing pads. Count missed events and audio gaps. Prove six devices before adding a seventh.</span></label>
+<label><input type="checkbox"><span><b>A slow or missing file.</b> Simulate late reads or a corrupt bank on a copy. The previous sound or a marked fallback stays playable. Clock and MIDI must continue.</span></label>
+<h2>What the labs have already shown</h2>
+<table>
+<thead><tr><th>Evidence</th><th>Observed result</th><th>Next decision</th></tr></thead>
+<tbody>
+<tr><td>R19 · R20<br>R29 · R31</td><td>Studio Zero returned matching digital audio. The APC drove six host layouts. A separate three-board 120 s concert matched 5,760,000 samples.</td><td>Run the control pages on the target itself. Check sustained playing and LED updates together.</td></tr>
+<tr><td>R13 · R14</td><td>One card reached 1.82–1.85 MB/s. A 2 KiB read took up to 7.037 ms. Three packed WAVs passed one test and four missed a deadline.</td><td>Measure buffer headroom while playing samples and editing. Avoid promising a fixed voice count yet.</td></tr>
+<tr><td>R15 · R34</td><td>Tape worked in simulation. External Studio files saved 770,932 bytes on RP2040 with the drivers and fallback included.</td><td>Try one read-only library first. Test recording separately on disposable writable media.</td></tr>
+<tr><td>R35 · R36</td><td>Shared instruments moved within a memory pool in emulation. Target timing is a separate test.</td><td>Use the physical timing and full build memory map to decide which instruments fit at once.</td></tr>
+</tbody></table>
+<aside><b>Would a second SD card help?</b> Five minutes of 48 kHz stereo 16-bit audio take 57.6 MB. An overdub reads and writes about 384 kB/s before sample traffic. A second card earns its place if splitting the workload prevents missed deadlines or protects the library.</aside>
+<p class="small">Record board, build, hub order, connected ports, project and worst delay. Mark untried checks as open. Keep the last working setup available for comparison.</p>
+<footer><a href="#p1">WeAct</a><a href="#p2">Wiring</a><a href="#p3">Setups</a><a href="#p4">APC</a><a href="#p5">Rehearsal</a><a href="#p6">Tests</a><span>06 / 06</span></footer>
+</section>
+</body>
+</html>
