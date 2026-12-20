@@ -20,6 +20,11 @@
     chooser.textContent = "Page chooser";
     chooser.className = "chooser-link";
     files.before(chooser);
+    const night = document.createElement("a");
+    night.href = "./set.html";
+    night.textContent = "Play Night 8";
+    night.className = "night-link";
+    chooser.before(night);
   }
 
   function keyboard(active) {

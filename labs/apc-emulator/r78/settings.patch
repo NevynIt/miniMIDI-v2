@@ -1,0 +1,68 @@
+--- store.hpp
++++ store.hpp
+@@ -8,6 +8,10 @@
+ constexpr unsigned Limit = 12; // bounded Files view for this experiment
+ struct Tone {
+   uint8_t level = 100, first = 0, monitor = 0, record = 0;
++  // R78 extension, kept in the same committed sector as the settings.
++  uint8_t split = 60, low = 0, high = 1, kit = 0, ember = 1;
++  uint8_t gain[4] = {100, 100, 100, 100};
++  uint8_t count = 0, take[56][8]{};
+ };
+ struct Saved {
+   char name[MaxName + 1]{};
+--- store.cpp
++++ store.cpp
+@@ -2,6 +2,7 @@
+ #include "ff.h"
+ #include <cstring>
+ #include <initializer_list>
++#include <new>
+
+ namespace r65 {
+ Session session;
+@@ -56,7 +57,12 @@
+ FIL in, out;
+ bool full;
+
+-bool valid(Tone t) {
++bool valid(const Tone &t) {
++  auto voice = [](unsigned pc) { return pc == 0 || pc == 1 || pc == 3; };
++  if (t.split < 48 || t.split > 72 || !voice(t.low) || !voice(t.high) ||
++      t.kit >= 8 || t.ember > 1 || t.count > 56)
++    return false;
++  for (auto v : t.gain) if (v > 100) return false;
+   return t.level <= 100 && t.first <= 1 && t.monitor < 4 && t.record < 4;
+ }
+
+@@ -210,6 +216,9 @@
+     sector[34] = s.tone.first;
+     sector[35] = s.tone.monitor;
+     sector[36] = s.tone.record;
++    static_assert(sizeof(Tone) == 462);
++    memcpy(sector + 37, "AP1", 3);
++    memcpy(sector + 40, &s.tone, sizeof(Tone));
+   }
+   memcpy(sector + 504, "DONE", 4);
+   put32(sector + 508, crc32(sector, 508));
+@@ -247,6 +256,11 @@
+     strcpy(s.name, label);
+     if (name)
+       s.tone = {sector[33], sector[34], sector[35], sector[36]};
++    if (name && sector[37]) {
++      if (memcmp(sector + 37, "AP1", 3) || memcmp(sector + 33, sector + 40, 4))
++        return false;
++      memcpy(&s.tone, sector + 40, sizeof(Tone));
++    }
+     if (!valid(s.tone))
+       return false;
+     if (s.generation > chosen.generation)
+@@ -314,7 +328,7 @@
+
+ Result attach(uint32_t volume, bool startup, bool allowWrites) {
+   if (startup)
+-    session = Session{};
++    new (&session) Session{}; // Avoid an 8 KiB temporary on the board stack.
+   detach();
+   if (!volume)
+     return Result::Missing;

@@ -153,6 +153,6 @@ dialog form { margin: 20px 0 0; }
   dl { gap: 8px; }
 }
 
-.surface-link, .files-link { color: #006253; font-weight: 600; font-size: 14px; text-underline-offset: .2em; white-space: nowrap; }
-.chooser-link { color: #fff; background: #006253; font-size: 14px; font-weight: 650; border-radius: 6px; padding: 8px 12px; text-decoration: none; white-space: nowrap; }
-.chooser-link:hover { background: #003e33 }
+.surface-link, .files-link, .chooser-link { color: #006253; font-weight: 600; font-size: 14px; text-underline-offset: .2em; white-space: nowrap; }
+.night-link { color: #fff; background: #006253; font-size: 14px; font-weight: 650; border-radius: 6px; padding: 8px 12px; text-decoration: none; white-space: nowrap; }
+.night-link:hover { background: #003e33 }

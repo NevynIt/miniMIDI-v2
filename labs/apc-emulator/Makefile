@@ -19,7 +19,7 @@ CHOOSER_SOURCES = $(ENGINE) web/surfaces/session.js web/surfaces/files.js web/su
                   web/map/views.js web/map/desk.js web/map/play.js
 
 # The R09 device and monitor also work without a compiler or sibling modules.
-serve: $(if $(and $(wildcard ../sequencer/src/editor.cpp),$(shell command -v $(EMXX))),$(CHOOSER))
+serve: $(if $(wildcard $(EMXX)),web/set/night-r78.js) $(if $(and $(wildcard ../sequencer/src/editor.cpp),$(shell command -v $(EMXX))),$(CHOOSER))
 	python3 -m http.server 8103 --bind 0.0.0.0 --directory web
 
 standalone:
@@ -67,7 +67,7 @@ check-traces: $(ENGINE)
 	node hardware/walk.cjs --clear
 	python3 hardware/check.py
 
-check-all: check check-surfaces check-traces check-files check-map
+check-all: check-sampled check check-surfaces check-traces check-files check-map
 
 .PHONY: check-files files-arm
 ARM_CXX ?= arm-none-eabi-g++
@@ -110,3 +110,31 @@ check-map: surfaces build/r68/native
 	node r68/test.cjs
 	node r68/replay.cjs
 	node r68/browser.cjs
+
+# One R78 performance owner. Only prepare.sh reads the pinned sibling commits.
+.PHONY: sampled check-sampled sampled-arm
+NIGHT_SOURCES = r78/band.hpp r78/panel.hpp r78/engine.cpp r78/build.sh r68/picker.hpp r66/files.hpp r66/oled.hpp
+NIGHT_APP = web/set/night-r78.js
+build/r78/prepared: r78/prepare.sh r78/settings.patch r78/assets.py
+	bash r78/prepare.sh
+
+build/r78/engine.js: build/r78/prepared $(NIGHT_SOURCES)
+	bash r78/build.sh wasm
+
+build/r78/native: build/r78/prepared $(NIGHT_SOURCES) r78/native.cpp
+	bash r78/build.sh native
+
+$(NIGHT_APP): build/r78/engine.js web/set.html web/set/look.css web/set/session.js web/set/card.js \
+			  web/set/play.js web/set/r61.json r78/pack.py GRIDPICO-LICENSE r78/FatFs-LICENSE
+	python3 r78/pack.py
+
+sampled: $(NIGHT_APP)
+	@test -f build/APC-Night-8.html || python3 r78/pack.py
+
+sampled-arm: build/r78/prepared
+	bash r78/build.sh arm
+
+check-sampled: sampled build/r78/native
+	node r78/check.cjs
+	node r78/replay.cjs
+	node r78/browser.cjs
