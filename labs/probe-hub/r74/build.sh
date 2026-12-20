@@ -4,6 +4,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 test ! -e /tmp/minimidi-watch-20261219/STOP || exit 125
 mkdir -p build/r74
+# Retain the reproducible source marker when only the report and binaries changed.
+if git diff --quiet 3329c2b7dee9 -- src CMakeLists.txt tools/build.sh; then
+    export HUB_REV=${HUB_REV:-3329c2b7dee9}
+fi
 bash tools/build.sh four
 python3 -B tests/check_usb.py artifacts/zero/probe-hub-zero-four.elf
 python3 -B r74/image.py

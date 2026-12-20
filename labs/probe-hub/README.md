@@ -18,6 +18,8 @@ On a spare non-W board, hold BOOTSEL while connecting USB, release it and copy t
 
 ## Bench status
 
+**R74 · Four-port spare** · [Rehearse a swap offline](https://ai.dweomyr.it/minimidi/probe-hub/simulator.html?four) · [Connector guide](r74/connectors.pdf) · [Candidate build, measurements and R49 checklist](r74/README.md). The installed probe keeps its separate three-port profile.
+
 **R38 · Keep GP4, GP5 and GP6 separate.** [Replay the measured enables](https://ai.dweomyr.it/minimidi/probe-hub/#r38) or [inspect the evidence and R39 limits](r38/README.md). One missed sync produced 304 bit positions with two enabled drivers on separate wires. No positive electrical margin was established.
 
 **Current harness** · [Bench handback](../environment/BENCH.md). The Zero runs `1.0-bench-6584c859e5bb`. A, B and C run the shared workbench image `01604f693d9d` with [verified slot identities](docs/results/usb-handback.log). B controls the display and strip. C hosts the powered hub and APC lights. The temporary firmware that runs A’s USB device, the black hub and TDM is available in [experiments](experiments/README.md).

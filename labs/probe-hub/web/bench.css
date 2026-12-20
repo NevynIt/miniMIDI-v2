@@ -208,3 +208,6 @@ nav a{font-size:13px}.brand{font-size:18px;gap:5px}.brand small{font-size:10px}
   .r38-bottom dl {grid-template-columns:1fr;gap:2px}
   .r38-bottom dd {margin-bottom:10px}
 }
+
+.intro .right{flex-wrap:wrap}
+@media(max-width:540px){.intro .right a{flex-basis:100%}}

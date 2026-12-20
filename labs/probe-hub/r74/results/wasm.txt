@@ -1,0 +1,18 @@
+16 target/port placements, 12 valid debug routes, 4 UART-only refusals. Full UID, family, power, duplicate, replug, stale and lost-owner checks passed.
+13 expected model writes, 0 to UART-only, 0 wrong target. Stale DAP packets 12.
+SWD rotation P1 P2 P3. 60 s, 115200 8N1, port 4 reader stall 0 ms. 600 debug sessions. Control p99/max 840/224465 ns, 0 over 50 ms.
+ P1 tx 691200 rx 691200 delivered 691200 overflow 0 mismatches 0 peak 13
+ P2 tx 691200 rx 691200 delivered 691200 overflow 0 mismatches 0 peak 13
+ P3 tx 691200 rx 691200 delivered 691200 overflow 0 mismatches 0 peak 13
+ P4 tx 691200 rx 691200 delivered 691200 overflow 0 mismatches 0 peak 13
+SWD rotation P2 P3 P4. 60 s, 115200 8N1, port 4 reader stall 100 ms. 600 debug sessions. Control p99/max 530/6480 ns, 0 over 50 ms.
+ P1 tx 691200 rx 691200 delivered 691200 overflow 0 mismatches 0 peak 13
+ P2 tx 691200 rx 691200 delivered 691200 overflow 0 mismatches 0 peak 13
+ P3 tx 691200 rx 691200 delivered 691200 overflow 0 mismatches 0 peak 13
+ P4 tx 691200 rx 691200 delivered 691200 overflow 0 mismatches 0 peak 1164
+SWD rotation P1 P3 P4. 60 s, 115200 8N1, port 4 reader stall 250 ms. 600 debug sessions. Control p99/max 530/71909 ns, 0 over 50 ms.
+ P1 tx 691200 rx 691200 delivered 691200 overflow 0 mismatches 0 peak 13
+ P2 tx 691200 rx 691200 delivered 691200 overflow 0 mismatches 0 peak 13
+ P3 tx 691200 rx 691200 delivered 691200 overflow 0 mismatches 0 peak 13
+ P4 tx 691200 rx 691200 delivered 690356 overflow 844 mismatches 0 peak 2048
+Simulated release and control BOOTSEL passed.

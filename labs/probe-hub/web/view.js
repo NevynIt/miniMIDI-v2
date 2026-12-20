@@ -10,7 +10,7 @@ function append(command, result) {
   while(log.children.length>120)log.firstElementChild.remove();
   log.scrollTop=log.scrollHeight;
 }
-ProbeLab().then(mod=>{
+if (!new URLSearchParams(location.search).has('four')) ProbeLab().then(mod=>{
   const run=mod.cwrap('simulate','string',['string']), value=mod._value;
   const slots=[1,2,3].map(i=>{
     const row=document.createElement('div');
