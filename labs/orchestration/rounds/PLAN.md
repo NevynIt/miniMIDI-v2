@@ -4,7 +4,7 @@ Read the [operating instructions](README.md) and [RP2350 target](TARGET.md) for 
 
 Jill can start independent rounds in parallel through the coordinator or directly with the labs. Use `python3 /workspace/miniMIDI-v2/labs/orchestration/rounds/rounds.py choices` for current options and `choices --after R13` to preview a move. See the [dependency map](MAP.md) for all branches.
 
-Jill approved [R37–R63](R32-B7.html) and delegated their starts to the coordinator. R64–R66 track the [early offline portions](R32-B6.md#what-can-run-before-the-rp2350-is-ready) of the starter synth, save recovery and pad editor. R67 tests TDM handoffs. R68 redesigns the APC interface. R69 and R70 separate the offline work in R43 and R62 from their hardware checks. Aim for three or four independent owners when the work permits. Each listed hardware resource is exclusive for the entire claim. `bench` includes the YDs, probe and connected hubs. `rp2350` is separate until installed, then one owner takes both. `offline` uses no hardware. Follow [the teardown conditions](R32-B4.md#how-to-read-the-plan). Build toward one firmware, publish each result on its live lab page and record evidence and handback. Assigned firmware may be replaced without a backup. Keep a reboot watchdog and remote serial BOOTSEL on unprobed boards.
+Jill approved [R37–R63](R32-B7.html) and delegated their starts to the coordinator. R64–R66 track the [early offline portions](R32-B6.md#what-can-run-before-the-rp2350-is-ready) of the starter synth, save recovery and pad editor. R67 tests TDM handoffs. R68 redesigns the APC interface. R69 and R70 separate the offline work in R43 and R62 from their hardware checks. R71 and R72 cover the offline and physical parts of Jill’s rotating logic analyser study. Aim for three or four independent owners when the work permits. Each listed hardware resource is exclusive for the entire claim. `bench` includes the YDs, probe and connected hubs. `rp2350` is separate until installed, then one owner takes both. `offline` uses no hardware. Follow [the teardown conditions](R32-B4.md#how-to-read-the-plan). Build toward one firmware, publish each result on its live lab page and record evidence and handback. Assigned firmware may be replaced without a backup. Keep a reboot watchdog and remote serial BOOTSEL on unprobed boards.
 
 ## R01 | probe-hub | M | Hear each speaker through both microphones
 
@@ -286,9 +286,29 @@ Compare periodic numbered sync with a fresh check at every frame before enabling
 
 This is a separated-wire experiment only. Keep R39 deferred pending independent exclusion and measured positive worst-case separation on the exact circuit, including switching and measurement uncertainty.
 
-## R39 | audio-buffers | L | Share one TDM data wire across three YDs if R38 passes
+## R71 | audio-buffers | S | Prepare the rotating YD logic analyser offline
 
-Requires R38 R67
+Requires R67
+
+Resources offline
+
+First part of Jill’s single investigation with R72. Prepare a PIO/DMA capture and decoder for one YD observing the other two on the [existing wires](../../probe-hub/docs/bench-wires.csv). Rotate the observer through C, B and A. Keep A as the only clock source, even when observing. Build the RP2040 test image and validate the decoder offline with known gaps, overlaps, missing samples and the R38/R67 fault cases. Label synthetic data and separate-clock replays. Give R72 a runnable test and a way to detect inconclusive captures.
+
+## R72 | audio-buffers | M | Rotate the logic analyser across the three YDs
+
+Requires R71
+
+Resources bench
+
+Run Jill’s experiment on the existing harness. Keep GP4, GP5 and GP6 separate. Observe A ↔ B from C, A ↔ C from B and B ↔ C from A. For each pair sample both senders and GP8/9 clocks together on one observer. Keep the observer off the data outputs. Exercise handoffs in both directions and across frame wrap.
+
+Start with the known missed-sync failure and compare R67’s exact-frame check. Vary patterns, guard times and load. Include late starts, lost votes or commit, clock stalls, DMA starvation, halt, reset and rejoin. Repeat, investigate counterexamples and improve the test through ordinary setbacks. Try a way to distinguish release from a retained level, such as a known final bit against a weak opposite bias. Explain what the pin levels and local enable records can establish independently.
+
+Publish replayable traces, measured sampling rate, dropped samples, worst gaps and uncertainty per direction, payload cost and any remaining blockers for R39. Use the existing wiring first. If more evidence needs jumpers, give Jill a minimal pin map and explain the additional measurement. R39 remains a separate decision requiring independent exclusion and positive worst-case separation on the intended circuit.
+
+## R39 | audio-buffers | L | Share one TDM data wire across three YDs after electrical verification
+
+Requires R38 R67 R72
 
 Resources bench
 

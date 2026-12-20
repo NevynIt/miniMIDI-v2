@@ -87,6 +87,8 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 
 20 Dec 2026 — Jill asked APC Emulator to redesign page selection and make controls consistent across pages. R68 will compare Shift + Sustain with a panel-only shortcut for a 40-pad chooser, reuse the printed legends and hand the preferred control map to R61 for physical testing. The gesture is a proposal. R69 and R70 cover the offline preparations for the R43 consoles and R62 capacity study while the YD bench is occupied.
 
+20 Dec 2026 — Jill requested one rotating logic analyser study led by Audio Buffers. R71 prepares the recorder offline while Stack Boot owns the bench. R72 gives each YD a turn observing the other two on the existing separate data lines. Compare all six handoff directions before the R39 decision. Identify any useful extra jumpers only after the existing wiring has been tried.
+
 ## Full stacks at 48 kHz
 
 The [two-slot](../../../hardware/base-two-slot/interface/connector_pinout.csv) and [four-slot](../../../hardware/base/interface/connector_pinout.csv) designs route the same clocks and data across all bays. The [Audio connector](../../../hardware/audio/connector_pinout.csv) carries four MCU lanes and a separate pair of codec lines. Each data line carries 256 bits per frame at 12.288 MHz. These are candidate budgets for comparison.

@@ -44,6 +44,8 @@ flowchart LR
     R37["R37 · audio-buffers"]
     R38["R38 · probe-hub"]
     R67["R67 · audio-buffers"]
+    R71["R71 · audio-buffers"]
+    R72["R72 · audio-buffers"]
     R39["R39 · audio-buffers"]
     R40["R40 · stack-boot"]
     R41["R41 · stack-boot"]
@@ -105,8 +107,11 @@ flowchart LR
     R35 --> R36
     R37 --> R38
     R38 --> R67
+    R67 --> R71
+    R71 --> R72
     R38 --> R39
     R67 --> R39
+    R72 --> R39
     R40 --> R41
     R40 --> R42
     R37 --> R42
@@ -231,8 +236,10 @@ flowchart LR
 | R36 Time the shared instrument pool on a physical RP2350 | R35 | R16 R17 R33 | R32 | R50 |
 | R37 Rehearse three TDM senders on separate wires | — | R02 R29 | R38 R42 R48 R60 R70 | — |
 | R38 Measure pin release during faults, resets and clock loss | R37 | — | R67 R39 R70 | — |
-| R67 Acknowledge TDM ownership changes and stop on loss of sync | R38 | — | R39 | — |
-| R39 Share one TDM data wire across three YDs if R38 passes | R38 R67 | — | R32 | — |
+| R67 Acknowledge TDM ownership changes and stop on loss of sync | R38 | — | R71 R39 | — |
+| R71 Prepare the rotating YD logic analyser offline | R67 | — | R72 | — |
+| R72 Rotate the logic analyser across the three YDs | R71 | — | R39 | — |
+| R39 Share one TDM data wire across three YDs after electrical verification | R38 R67 R72 | — | R32 | — |
 | R40 Update YD B over probe UART and prove rollback | — | — | R41 R42 R44 | — |
 | R41 Send the same update over I²C | R40 | — | R44 R53 | — |
 | R42 Transfer firmware over TDM using dedicated lanes | R40 R37 | — | R44 | — |
