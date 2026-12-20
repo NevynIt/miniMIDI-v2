@@ -130,6 +130,18 @@ def check(browser, base):
             page.wait_for_selector("#play:enabled")
         if url == base + "sequencer/jump.html":
             page.wait_for_selector("#exact:enabled")
+        if url == base + "stack-boot/":
+            page.wait_for_selector("[data-board=B]:enabled")
+            page.select_option("#tail", "1")
+            assert page.locator("#save").is_disabled()
+            page.select_option("#ram", "1")
+            page.wait_for_selector("#save:enabled")
+        if url == base + "object-store/":
+            page.wait_for_selector("#meters .meter")
+        if url == base + "object-store/#studio":
+            page.wait_for_selector("#files button")
+        if url == base + "sequencer/Afterimage-AB.html":
+            page.wait_for_selector("#play:enabled")
         if url == base + "studio/":
             page.locator("#deck nav a[href='#synth']").click()
             page.locator("#deck nav a[href='#home']").click()

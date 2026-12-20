@@ -58,6 +58,16 @@ cp -R labs/probe-hub/licenses labs/probe-hub/web/{style.css,probe.js,probe.wasm,
 sed 's|href="./" style="color:inherit">Back to bench|href="../" style="color:inherit">All labs|' \
     labs/probe-hub/web/simulator.html > "$out/probe-hub/index.html"
 
+# Only reviewed browser snapshots. The two workbenches need no Python server on Pages.
+demo=docs/showcase/demos
+mkdir "$out/stack-boot" "$out/object-store"
+cp "$demo"/stack-boot/{index.html,style.css,app.js,models.json} "$out/stack-boot/"
+cp "$demo"/object-store/{index.html,mark.svg} "$out/object-store/"
+cp "$demo"/sequencer/{Afterimage,Afterimage-AB}.html "$out/sequencer/"
+cp "$demo/virtual-rig/Stack.html" "$out/virtual-rig/"
+cp "$demo/audio-buffers/tape.html" "$out/audio-buffers/"
+cp "$demo/probe-hub/inspector.html" "$out/probe-hub/"
+
 # These interactive diagrams stand alone. Keep research and module links on GitHub.
 sed '/<link .*https:\/\/fonts\./d' labs/probe-hub/docs/bench-map.html > "$out/probe-hub/wiring.html"
 repo=https://github.com/NevynIt/miniMIDI-v2/blob/main

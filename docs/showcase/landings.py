@@ -6,19 +6,12 @@ from pathlib import Path
 from string import Template
 
 STATES = {
-    "planned": ("Planned · No interactive demo yet", "In programma · Demo non ancora disponibile"),
     "parked": ("Parked · Work paused", "In pausa · Sviluppo sospeso"),
     "retired": ("Retired · Reference only", "Archiviato · Solo per consultazione"),
 }
 
 # Lab, state, related workbench, English and Italian scope.
 PAGES = {
-    "stack-boot": ("Stack Boot", "planned", "audio-buffers",
-        "What happens when an effect drops out? In a three-board test, all 24 notes played and the dry signal survived. The reset cut off the remaining echoes.",
-        "Cosa succede se un effetto si interrompe? In una prova con tre schede sono state eseguite tutte le 24 note. Il segnale diretto è rimasto intatto, ma il riavvio ha interrotto le ultime ripetizioni dell’eco."),
-    "object-store": ("Object Store", "planned", "mmedia",
-        "How many streams fit the SD card’s read budget? Replaying the measured timings offline supported eight 16-bit stereo streams at 48 kHz at normal speed and four at double speed. This test measured reads only.",
-        "Quanti flussi può sostenere la scheda SD? La simulazione basata sui tempi di lettura misurati ha sostenuto otto flussi stereo a 16 bit e 48 kHz a velocità normale e quattro a velocità doppia. La prova riguarda solo la lettura."),
     "config-compiler": ("Config Compiler", "parked", "lua-runtime",
         "This proposal turns configuration text into linked binary packages with references, alignment and embedded Lua expressions. Explore binary packing in Lua Runtime.",
         "La proposta trasforma il testo di configurazione in pacchetti binari collegati, con riferimenti, allineamento ed espressioni Lua. Esplora la codifica binaria in Lua Runtime."),

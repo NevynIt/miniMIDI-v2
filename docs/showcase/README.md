@@ -16,6 +16,19 @@ The build also compiles Switchback, APC Surfaces and Virtual Rig from the same s
 
 The silent [Glasshouse editor](../../labs/sequencer/r04/README.md) bundles the Sequencer WASM. The [sweep viewer](../../labs/dsp-vm/r05/README.md) reads the committed traces at build time and uses `sweep.css` in the gallery.
 
+### Browser snapshots
+
+The [demo snapshots](demos/) let the gallery build offline while individual labs work on their next experiments. Refresh these from tested lab builds. Keep the original Labs home links in the snapshots. The Pages build rewrites them for the public gallery.
+
+| Demo | Lab revision | Files to refresh, relative to the lab |
+|---|---|---|
+| Stack Boot | `a99e652` | Copy the three files in `r28/web/` and save the JSON from `r28/serve.py` at `/models.json` alongside them. Check for 24 configurations. |
+| Object Store | `1904b2c` | Run `bash web/build.sh`, then copy `web/build/index.html` and `web/mark.svg`. The two USB kits use synthetic disk images. |
+| Stack rehearsal | `4652c81` | Virtual Rig’s `build/r21/Stack.html` |
+| SD tape | `696b6be` | Audio Buffers’ `r15/results/tape.html` |
+| Afterimage and Glass & Felt | `243c31b` | Sequencer’s `build/r24/Afterimage.html` and `build/r25/Afterimage-AB.html` |
+| Signal inspector | `4187cac` | Probe Hub’s standalone `web/inspector.html` |
+
 ## Build and preview
 
 Run from the repository root on the host with Bash and the Labs Docker image installed. The build uses a clean Git archive, a disposable container with networking disabled and a fresh checkout for the generated files. It leaves the running labs alone.
@@ -42,7 +55,7 @@ Preview the generated files with `python3 -m http.server 8080 --bind 127.0.0.1 -
 - Start **Simulate Pico**, **Play here**, **Start show** and **Start audio**. Check sound and controls in a desktop browser.
 - In mMedia, press **Play demo**, try the keyboard, close the player and compare the two SoundFonts. Reload `mmedia/#compare` and use the miniMIDI link to return.
 - Open the workbenches. In Lua choose **Trace → Play Atlas**. In the probe simulator select a target and start debug. Check the browser console for missing files.
-- Keep relative URLs under `/miniMIDI-v2/`. Publish the simulator only. The physical workbench, camera, operator credentials, USB profile API and private proxy stay out of this build.
+- Keep relative URLs under `/miniMIDI-v2/`. Only the simulator, wiring diagram and offline signal inspector ship from Probe Hub. The physical workbench, camera, operator credentials, USB profile API and private proxy stay out of this build.
 - Capture Studio’s `#covers` during simulation at 1220 px wide. For `sets-it.png`, translate the six `.subtitle` captions in the browser before capture. The three previews show the running demos at 1220 × 760.
 
 ## Release
