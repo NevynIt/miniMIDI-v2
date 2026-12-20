@@ -1,0 +1,1405 @@
+{
+  "revision": "ordered-1",
+  "baseline": "10cc08607de48bff67017e72e5bd9d96bbb3f3f3",
+  "inputs": {
+    "r06": "abd3ff60a6b21580c3ae4ae60e6d6bc8fa299aa4",
+    "r37": "827357d5287d2acb5d210ab2d373a57d53906498",
+    "r48": "731bd0779bee4eb83bd9dab91e300ff29beb204e"
+  },
+  "hz": 48000,
+  "framesPerSlot": 32,
+  "slots": 7500,
+  "start": [
+    "USB",
+    "TDM"
+  ],
+  "capacity": 4,
+  "deadlineSlots": 16,
+  "cuts": "At a move use the last serial issued on PC 1, including queued or lost sends. Ignore injected arrivals.",
+  "cases": {
+    "pair": [
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2197,
+        "op": "move"
+      },
+      {
+        "slot": 2210,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 3,
+        "midi": "903C00"
+      },
+      {
+        "slot": 2240,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 3,
+        "midi": "803C13"
+      }
+    ],
+    "stale": [
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2197,
+        "op": "move"
+      },
+      {
+        "slot": 2199,
+        "op": "arrive",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2201,
+        "op": "arrive",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 3,
+        "midi": "803C00"
+      },
+      {
+        "slot": 2204,
+        "op": "arrive",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2210,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 3,
+        "midi": "903C00"
+      },
+      {
+        "slot": 2240,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 3,
+        "midi": "803C13"
+      }
+    ],
+    "pedal": [
+      {
+        "slot": 2144,
+        "op": "send",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 1,
+        "midi": "B0407F"
+      },
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2197,
+        "op": "move"
+      },
+      {
+        "slot": 2210,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 3,
+        "midi": "903C00"
+      },
+      {
+        "slot": 2220,
+        "op": "detach"
+      },
+      {
+        "slot": 2225,
+        "op": "attach"
+      },
+      {
+        "slot": 2226,
+        "op": "arrive",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 4,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2240,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 3,
+        "midi": "803C13"
+      }
+    ],
+    "stuck": [
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2197,
+        "op": "move"
+      },
+      {
+        "slot": 2210,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 3,
+        "midi": "903C00"
+      },
+      {
+        "slot": 2240,
+        "op": "drop",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 3,
+        "midi": "803C13"
+      },
+      {
+        "slot": 2300,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 4,
+        "midi": "904058"
+      },
+      {
+        "slot": 2310,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 5,
+        "midi": "804000"
+      },
+      {
+        "slot": 2401,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 4,
+        "midi": "904360"
+      },
+      {
+        "slot": 2410,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 5,
+        "midi": "804300"
+      },
+      {
+        "slot": 2475,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 6,
+        "midi": "903E5C"
+      },
+      {
+        "slot": 2545,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 7,
+        "midi": "803E00"
+      }
+    ],
+    "panic": [
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2197,
+        "op": "move"
+      },
+      {
+        "slot": 2210,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 3,
+        "midi": "903C00"
+      },
+      {
+        "slot": 2240,
+        "op": "drop",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 3,
+        "midi": "803C13"
+      },
+      {
+        "slot": 2260,
+        "op": "panic"
+      },
+      {
+        "slot": 2300,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 3,
+        "serial": 4,
+        "midi": "904058"
+      },
+      {
+        "slot": 2310,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 3,
+        "serial": 5,
+        "midi": "804000"
+      },
+      {
+        "slot": 2400,
+        "op": "resume"
+      },
+      {
+        "slot": 2401,
+        "op": "arrive",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 4,
+        "midi": "904360"
+      },
+      {
+        "slot": 2410,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 3,
+        "serial": 5,
+        "midi": "804300"
+      },
+      {
+        "slot": 2475,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 3,
+        "serial": 6,
+        "midi": "903E5C"
+      },
+      {
+        "slot": 2545,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 3,
+        "serial": 7,
+        "midi": "803E00"
+      }
+    ],
+    "late": [
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2197,
+        "op": "move"
+      },
+      {
+        "slot": 2199,
+        "op": "arrive",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2201,
+        "op": "arrive",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 3,
+        "midi": "803C00"
+      },
+      {
+        "slot": 2204,
+        "op": "arrive",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2210,
+        "op": "queue",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 3,
+        "midi": "903C00",
+        "due": 2223
+      },
+      {
+        "slot": 2227,
+        "op": "arrive",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 3,
+        "midi": "803C00"
+      },
+      {
+        "slot": 2240,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 3,
+        "midi": "803C13"
+      }
+    ],
+    "overtaken": [
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2197,
+        "op": "move"
+      },
+      {
+        "slot": 2210,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 3,
+        "midi": "903C00"
+      },
+      {
+        "slot": 2240,
+        "op": "queue",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 3,
+        "midi": "803C13",
+        "due": 2253
+      },
+      {
+        "slot": 2245,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 4,
+        "midi": "B04000"
+      },
+      {
+        "slot": 2300,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 4,
+        "midi": "904058"
+      },
+      {
+        "slot": 2310,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 5,
+        "midi": "804000"
+      },
+      {
+        "slot": 2401,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 5,
+        "midi": "904360"
+      },
+      {
+        "slot": 2410,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 6,
+        "midi": "804300"
+      },
+      {
+        "slot": 2475,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 7,
+        "midi": "903E5C"
+      },
+      {
+        "slot": 2545,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 8,
+        "midi": "803E00"
+      }
+    ],
+    "roundtrip": [
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2197,
+        "op": "move"
+      },
+      {
+        "slot": 2200,
+        "op": "reject"
+      },
+      {
+        "slot": 2202,
+        "op": "back"
+      },
+      {
+        "slot": 2203,
+        "op": "arrive",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 8,
+        "midi": "803C00"
+      },
+      {
+        "slot": 2210,
+        "op": "send",
+        "pc": 1,
+        "path": "USB",
+        "gen": 3,
+        "serial": 3,
+        "midi": "903C00"
+      },
+      {
+        "slot": 2240,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 3,
+        "midi": "803C13"
+      }
+    ],
+    "fixed": [
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2210,
+        "op": "send",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 3,
+        "midi": "903C00"
+      },
+      {
+        "slot": 2240,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 3,
+        "midi": "803C13"
+      }
+    ],
+    "forward": [
+      {
+        "slot": 2150,
+        "op": "send",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 1,
+        "midi": "B0407F"
+      },
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2192,
+        "op": "queue",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 3,
+        "midi": "803C13",
+        "due": 2205
+      },
+      {
+        "slot": 2197,
+        "op": "move"
+      },
+      {
+        "slot": 2198,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 4,
+        "midi": "B04000"
+      },
+      {
+        "slot": 2199,
+        "op": "arrive",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 3,
+        "midi": "803C13"
+      },
+      {
+        "slot": 2200,
+        "op": "arrive",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 4,
+        "midi": "B04000"
+      },
+      {
+        "slot": 2200,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 3,
+        "midi": "904360"
+      },
+      {
+        "slot": 2203,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 4,
+        "midi": "803C13"
+      },
+      {
+        "slot": 2206,
+        "op": "arrive",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 3,
+        "midi": "803C13"
+      },
+      {
+        "slot": 2223,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 5,
+        "midi": "804300"
+      }
+    ],
+    "reverse": [
+      {
+        "slot": 2150,
+        "op": "send",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 1,
+        "midi": "B0407F"
+      },
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2190,
+        "op": "move"
+      },
+      {
+        "slot": 2192,
+        "op": "queue",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 3,
+        "midi": "803C13",
+        "due": 2205
+      },
+      {
+        "slot": 2197,
+        "op": "back"
+      },
+      {
+        "slot": 2198,
+        "op": "send",
+        "pc": 1,
+        "path": "USB",
+        "gen": 3,
+        "serial": 4,
+        "midi": "B04000"
+      },
+      {
+        "slot": 2199,
+        "op": "arrive",
+        "pc": 1,
+        "path": "USB",
+        "gen": 3,
+        "serial": 3,
+        "midi": "803C13"
+      },
+      {
+        "slot": 2200,
+        "op": "arrive",
+        "pc": 1,
+        "path": "USB",
+        "gen": 3,
+        "serial": 4,
+        "midi": "B04000"
+      },
+      {
+        "slot": 2200,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 3,
+        "midi": "904360"
+      },
+      {
+        "slot": 2203,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 4,
+        "midi": "803C13"
+      },
+      {
+        "slot": 2206,
+        "op": "arrive",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 3,
+        "midi": "803C13"
+      },
+      {
+        "slot": 2223,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 5,
+        "midi": "804300"
+      }
+    ],
+    "deadline": [
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2197,
+        "op": "move"
+      },
+      {
+        "slot": 2210,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 3,
+        "midi": "903C00"
+      },
+      {
+        "slot": 2240,
+        "op": "queue",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 3,
+        "midi": "803C13",
+        "due": 2261
+      },
+      {
+        "slot": 2245,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 4,
+        "midi": "B04000"
+      },
+      {
+        "slot": 2249,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 4,
+        "midi": "904060"
+      },
+      {
+        "slot": 2255,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 5,
+        "midi": "804000"
+      }
+    ],
+    "expired": [
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2197,
+        "op": "move"
+      },
+      {
+        "slot": 2210,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 3,
+        "midi": "903C00"
+      },
+      {
+        "slot": 2240,
+        "op": "queue",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 3,
+        "midi": "803C13",
+        "due": 2262
+      },
+      {
+        "slot": 2245,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 4,
+        "midi": "B04000"
+      },
+      {
+        "slot": 2249,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 4,
+        "midi": "904060"
+      },
+      {
+        "slot": 2255,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 5,
+        "midi": "804000"
+      }
+    ],
+    "loss": [
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2197,
+        "op": "move"
+      },
+      {
+        "slot": 2210,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 3,
+        "midi": "903C00"
+      },
+      {
+        "slot": 2240,
+        "op": "drop",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 3,
+        "midi": "803C13"
+      },
+      {
+        "slot": 2245,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 4,
+        "midi": "B04000"
+      },
+      {
+        "slot": 2249,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 4,
+        "midi": "904060"
+      },
+      {
+        "slot": 2255,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 5,
+        "midi": "804000"
+      }
+    ],
+    "burst": [
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2197,
+        "op": "move"
+      },
+      {
+        "slot": 2210,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 3,
+        "midi": "903C00"
+      },
+      {
+        "slot": 2240,
+        "op": "queue",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 3,
+        "midi": "803C13",
+        "due": 2253
+      },
+      {
+        "slot": 2244,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 6,
+        "midi": "B04000"
+      },
+      {
+        "slot": 2245,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 4,
+        "midi": "B04000"
+      },
+      {
+        "slot": 2246,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 7,
+        "midi": "B04000"
+      },
+      {
+        "slot": 2247,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 5,
+        "midi": "B04000"
+      },
+      {
+        "slot": 2248,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 8,
+        "midi": "B04000"
+      },
+      {
+        "slot": 2249,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 4,
+        "midi": "904060"
+      },
+      {
+        "slot": 2250,
+        "op": "arrive",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 4,
+        "midi": "B04000"
+      },
+      {
+        "slot": 2254,
+        "op": "arrive",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 8,
+        "midi": "B04000"
+      },
+      {
+        "slot": 2256,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 5,
+        "midi": "804000"
+      }
+    ],
+    "unplug": [
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2197,
+        "op": "move"
+      },
+      {
+        "slot": 2200,
+        "op": "queue",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 3,
+        "midi": "903C00",
+        "due": 2213
+      },
+      {
+        "slot": 2202,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 4,
+        "midi": "B04000"
+      },
+      {
+        "slot": 2204,
+        "op": "detach"
+      },
+      {
+        "slot": 2205,
+        "op": "attach"
+      },
+      {
+        "slot": 2207,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 4,
+        "serial": 1,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2220,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 4,
+        "serial": 2,
+        "midi": "803C00"
+      },
+      {
+        "slot": 2240,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 3,
+        "midi": "803C13"
+      }
+    ],
+    "clear": [
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 1,
+        "path": "USB",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2160,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 1,
+        "serial": 2,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2197,
+        "op": "move"
+      },
+      {
+        "slot": 2200,
+        "op": "queue",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 3,
+        "midi": "903C00",
+        "due": 2213
+      },
+      {
+        "slot": 2202,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 4,
+        "midi": "B04000"
+      },
+      {
+        "slot": 2204,
+        "op": "panic"
+      },
+      {
+        "slot": 2204,
+        "op": "send",
+        "pc": 2,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 3,
+        "midi": "904360"
+      },
+      {
+        "slot": 2205,
+        "op": "resume"
+      },
+      {
+        "slot": 2206,
+        "op": "arrive",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 4,
+        "midi": "B04000"
+      },
+      {
+        "slot": 2207,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 4,
+        "serial": 5,
+        "midi": "903C60"
+      },
+      {
+        "slot": 2214,
+        "op": "arrive",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 2,
+        "serial": 3,
+        "midi": "903C00"
+      },
+      {
+        "slot": 2220,
+        "op": "send",
+        "pc": 1,
+        "path": "TDM",
+        "gen": 4,
+        "serial": 6,
+        "midi": "803C00"
+      }
+    ]
+  }
+}

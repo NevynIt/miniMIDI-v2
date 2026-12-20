@@ -1,5 +1,9 @@
 # miniMIDI · Patchbay
 
+**The missing note-off** · [Play the A/B comparison](https://ai.dweomyr.it/minimidi/patchbay/r77/) · [Offline page](web/r77/index.html) · [R77 evidence and R60 replay](r77/README.md)
+
+Press **A** to hear the stuck C4, then **B** for the same phrase with ordered delivery. Slide the release earlier or later to find the limit.
+
 **Unison** · [Play on Labs](https://ai.dweomyr.it/minimidi/patchbay/r75/) · [Offline instrument](web/r75/index.html) · [R75 results and R60 replay](r75/README.md)
 
 Hold both C4s. Switch PC 1 from USB to TDM and release either player. The other voice keeps singing. Try **Out of order** to hear how a pedal message can leave a note stuck.

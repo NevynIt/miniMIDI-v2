@@ -18,7 +18,7 @@ void require(Error status) {
 }
 } // namespace
 
-Bridge::Bridge(Engine &engine) : e(engine) {
+Bridge::Bridge(Engine &engine, Ingress *order) : e(engine), ingress(order) {
   const Id inputs = e.node();
   const Id synth = e.node([](void *ctx, Engine &) { static_cast<Bridge *>(ctx)->receive(); }, this);
   const Id strip = e.node(
@@ -77,6 +77,8 @@ void Bridge::quiet(void *ctx) {
   auto &r = *static_cast<Bridge *>(ctx);
   r.receiver.panic(r.piano);
   r.deliverAt = 0;
+  if (r.ingress)
+    r.ingress->reset();
 }
 
 Error Bridge::edit(Edit change) {
@@ -114,13 +116,19 @@ Error Bridge::begin(uint32_t slot, const AudioValue *backing) {
   used = 0;
   malformed = false;
   // Derive the link from the activated graph, never a request or management grant alone.
-  const unsigned path = side();
-  auto state = e.state({players[0], group.guest[path]});
-  receiver.route(0,
-                 state == State::pending ? r48::Disconnected
-                 : path                  ? r48::TDM
-                                         : r48::USB,
-                 piano);
+  for (unsigned src : {0, 1}) {
+    const unsigned path = src == 0 ? side() : 1;
+    auto state = e.state({players[src], group.guest[path]});
+    const auto previous = receiver.ports[src];
+    // A matrix cut creates no endpoint event. Only an actual unplug
+    // invalidates this source's voices and any pending handover.
+    if (e.active().absent[players[src]])
+      receiver.route(src, r48::Disconnected, piano);
+    else if (state == State::live)
+      receiver.route(src, path ? r48::TDM : r48::USB, piano);
+    if (ingress)
+      ingress->start(*this, slot, src, previous);
+  }
   if (backing) {
     err = e.audio(bed, backing, e.active().generation[bed]);
     if (err != Error::ok)
@@ -158,6 +166,13 @@ unsigned Bridge::gates(bool pressed) const {
     if (v.velocity && (!pressed || v.down))
       mask |= 1u << v.source;
   return mask;
+}
+
+uint32_t Bridge::accept(const r48::Packet &m) {
+  auto result = receiver.receive(m, piano);
+  attacks += result == r48::Attack;
+  releases += result == r48::Release;
+  return result;
 }
 
 void Bridge::receive() {
@@ -199,14 +214,14 @@ void Bridge::receive() {
       delayed = r.packet;
       result = Queued;
     } else {
-      result = receiver.receive(r.packet, piano);
+      result = ingress ? ingress->receive(*this, r.packet) : accept(r.packet);
     }
-    attacks += result == r48::Attack;
-    releases += result == r48::Release;
     stales += result == r48::Stale;
     duplicates += result == r48::Duplicate;
     r.out = {result, gates()};
   }
+  if (ingress)
+    ingress->finish(*this);
   auto &sound = e.block(group.fx);
   for (unsigned i = 0; i < Frames; ++i)
     sound.pcm[i] = piano.next();

@@ -6,6 +6,8 @@
 
 Tap to latch the pads. Escape clears both players and latches Panic. Resume waits for a new strike. Release both pads before playing the demo. The player solos C's gentle sine and stretches the gaps between events 75× or 20× at normal pitch. The arrows, event buttons and scrubber inspect the original render without moving live notes. **Exact keys WAV** saves five seconds at the original rate.
 
+[R77 compares the original with ordered delivery](../r77/README.md) and supplies the updated regression for R60. This page and the object measurements below preserve the original behavior at `10cc08607de48bff67017e72e5bd9d96bbb3f3f3`. The current shared bridge also accepts an optional instrument input adapter.
+
 ## Hand this to R60
 
 Use revision **unison-1**. Each case starts fresh. Time is zero-based, 48,000 frames/s, 32 frames per slot, 7,500 slots. Read the input array in order. Apply an edit before that slot's engine begin, then deliver due packets before new arrivals. Every MIDI event here has offset zero. The test drives one real [Fixed16 Patchbay](../src/engine.cpp) with simulated links and a private digital mix.

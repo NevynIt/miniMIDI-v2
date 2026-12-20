@@ -31,7 +31,16 @@ struct Outcome {
 };
 
 struct Bridge {
-  explicit Bridge(Engine &engine);
+  // Optional ordering at the instrument input. The original R75 binding
+  // delivers directly. The graph and R48 voice owner are common to both.
+  struct Ingress {
+    virtual void reset() = 0;
+    virtual void start(Bridge &, uint32_t slot, unsigned source,
+                       const r48::Binding &previous) = 0;
+    virtual uint32_t receive(Bridge &, const r48::Packet &) = 0;
+    virtual void finish(Bridge &) = 0;
+  };
+  explicit Bridge(Engine &engine, Ingress *ingress = nullptr);
   Bridge(const Bridge &) = delete;
   Bridge &operator=(const Bridge &) = delete;
 
@@ -42,11 +51,14 @@ struct Bridge {
   Error send(Input op, r48::Packet packet, uint32_t due = 0);
   Error render();
 
+  // Accept one validated packet at the logical instrument.
+  uint32_t accept(const r48::Packet &packet);
   const r48::Owners &owners() const { return receiver; }
   unsigned gates(bool pressed = false) const;
   const Outcome &outcome(unsigned i) const { return packets[i].out; }
   unsigned count() const { return used; }
   unsigned side() const { return e.state({group.fx, group.bus[1]}) == State::live; }
+  Id player(unsigned index) const { return players[index]; }
   const glasshouse::Group &ports() const { return group; }
   Id mainOut() const { return main; }
   unsigned attacks = 0, releases = 0, stales = 0, duplicates = 0;
@@ -60,6 +72,7 @@ private:
     Outcome out;
   };
   Engine &e;
+  Ingress *ingress;
   glasshouse::Group group{};
   Id players[2], late[2], bed, main, sum;
   r48::Owners receiver{};

@@ -153,6 +153,7 @@ header {
   text-decoration: none;
   color: inherit;
 }
+#release,
 #unison {
   color: var(--orange);
   text-decoration: none;
@@ -160,6 +161,13 @@ header {
   white-space: nowrap;
   padding: 8px 0;
 }
+#release {
+  color: var(--mint);
+}
+#mini-unison {
+  display: none;
+}
+#release:hover,
 #unison:hover {
   text-decoration: underline;
 }
@@ -1271,16 +1279,24 @@ footer a {
   margin-top: 12px;
 }
 
+@media (max-width: 865px) {
+  #unison {
+    display: none;
+  }
+  #mini-unison:not([hidden]) {
+    display: inline;
+  }
+}
 @media (max-width: 485px) {
   .bar h1 {
     display: none;
   }
 }
 @media (max-width: 390px) {
-  #unison {
+  #release {
     font-size: 13px;
   }
-  #unison span {
+  #release span {
     display: none;
   }
 }

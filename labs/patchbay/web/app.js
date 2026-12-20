@@ -5,6 +5,8 @@ const all = (q) => document.querySelectorAll(q)
 if (location.protocol !== 'file:') {
   $('night-ferry').hidden = false
   $('unison').hidden = false
+  $('mini-unison').hidden = false
+  $('release').hidden = false
 }
 const paths = {
   play: 'M6 4v16l13-8z',

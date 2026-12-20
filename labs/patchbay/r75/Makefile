@@ -1,7 +1,7 @@
 OUT := ../build-r75
 FLAGS := -std=c++17 -Wall -Wextra -Werror -fno-exceptions -fno-rtti -DPATCHBAY_FIXED16=1 -I../include -I$(OUT) -I$(OUT)/build/r48
 SRC := ../src/engine.cpp bridge.cpp runner.cpp
-DEP := $(SRC) bridge.hpp ../include/patchbay/engine.hpp ../r06/group.hpp inputs.py Makefile
+DEP := $(SRC) slot.hpp bridge.hpp ../include/patchbay/engine.hpp ../r06/group.hpp inputs.py Makefile
 ARM := arm-none-eabi-g++ $(FLAGS) -mthumb -Os -fstack-usage -ffunction-sections -fdata-sections
 EMS ?= /opt/emsdk/upstream/emscripten
 .PHONY: inputs test check arm sanitize record page publish browser
