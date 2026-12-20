@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UART recovery · Stack Boot · miniMIDI</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="r40.js"></script>
+<header><nav><a href="/minimidi" aria-label="miniMIDI Labs index"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><path d="M3 19V12M9 5V27M15 10V22M21 2V30M27 8V24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>miniMIDI</a><span>Stack Boot</span><small>R40 · RECORDED</small></nav></header>
+<main>
+<a style="font-size:16px;margin-top:18px;color:var(--mint)" href="./">← Reverb placement</a>
+<h1>When an update fails</h1>
+<p>Five recorded attempts on YD B · RP2040 · 115200 baud · No target USB data</p>
+<p style="margin:18px 0">B kept the original instrument available through four failed attempts. A fifth installed a new pitch table and executable code. Select a case to inspect the result. This page only reads the recording.</p>
+<label>Recorded attempt<select id="attempt" disabled>
+<option>1 · Transfer stopped after five pages</option>
+<option>2 · One bit corrupted</option>
+<option>3 · Wrong activation digest</option>
+<option selected>4 · Candidate stalled on first boot</option>
+<option>5 · Healthy candidate</option>
+</select></label>
+<section id="case" aria-live="polite">
+<div id="boards">
+<article><small>TRANSFER</small><h2 id="bytes"></h2><strong id="send"></strong><p>Including page replies</p></article>
+<article><small>FIRST BOOT REPORT</small><h2 id="boot"></h2><strong id="time"></strong><p id="origin"></p></article>
+<article><small>ACTIVE PROGRAM</small><h2 id="version"></h2><strong id="pitch"></strong><p>Note 60 · digital result only</p></article>
+</div>
+<div class="route"><div><h2 id="reason">Loading results…</h2><p id="detail"></p></div></div>
+</section>
+<details open><summary>What the witness saw</summary>
+<p>C answered twelve identity requests during the run. Its boot counter stayed at 185 and its heartbeat advanced. B rejected the wrong target UID, chip family, ABI and image digest before staging. The updater used a pinned image and a separate activation command on a trusted UART.</p></details>
+<details><summary>What this proves</summary>
+<p>SWD rescue was verified first. The resident and original program stayed byte-identical across the five attempts. SWD readback also matched all 4,096 candidate bytes and the trial journal. The 800 ms watchdog covered boot failure. Times include host polling and do not measure internal boot time alone.</p>
+<p>This was a small trial with one resident install for the five cases. No power cuts or full release image. Earlier setup attempts exposed serial framing and witness reader issues. B’s cumulative UART error count rose from 19 to 27. The reader discarded reset NUL bytes before checking complete identity replies.</p>
+<p>All three original silent images verified on 20 December 2026 at 17:57:52 UTC. Probe idle. No audio playback.</p></details>
+</main></html>

@@ -24,6 +24,10 @@ def serve():
     root = Path(__file__).with_name("web")
     assets = {"/" + name: (mime, (root / name).read_bytes()) for name, mime in
               [("index.html", "text/html"), ("style.css", "text/css"), ("app.js", "text/javascript")]}
+    recovery = root.parents[1] / "r40"
+    for name, mime in [("r40.html", "text/html"), ("r40.js", "text/javascript"),
+                       ("results/cases.json", "application/json")]:
+        assets["/" + name] = (mime, (recovery / name).read_bytes())
     assets["/"] = assets["/index.html"]
     assets["/models.json"] = ("application/json", json.dumps(models()).encode())
 
