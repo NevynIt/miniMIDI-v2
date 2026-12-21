@@ -26,6 +26,16 @@ export function onSilence(stop) {
 
 export function initSound() {
   const button = document.getElementById("sound");
+  const key = "minimidi.sound";
+  // A cached page can silence its output without changing the saved choice.
+  let preferred = false,
+    unsaved = false,
+    storage;
+  try {
+    storage = window.localStorage;
+  } catch {
+    // The browser may deny access even to the storage property.
+  }
   function set(on) {
     if (enabled === on) return;
     ++change;
@@ -40,8 +50,35 @@ export function initSound() {
       ? "Mute sound"
       : "Enable sound";
   }
-  button.onclick = () => set(!enabled);
+  function restore() {
+    try {
+      if (storage && !unsaved) preferred = storage.getItem(key) === "on";
+    } catch {
+      // Keep the in-memory choice if reads are blocked.
+    }
+    set(preferred);
+  }
+  button.onclick = () => {
+    preferred = !enabled;
+    set(preferred);
+    try {
+      storage?.setItem(key, preferred ? "on" : "off");
+      unsaved = false;
+    } catch {
+      // Keep the choice on pageshow, but still accept later changes from peers.
+      unsaved = true;
+    }
+  };
+  window.addEventListener("storage", (event) => {
+    if (event.storageArea && event.storageArea !== storage) return;
+    if (event.key !== key && event.key !== null) return;
+    unsaved = false;
+    preferred = event.key === key && event.newValue === "on";
+    set(preferred);
+  });
   window.addEventListener("pagehide", () => set(false));
+  window.addEventListener("pageshow", restore);
+  restore();
 }
 
 // A native modal makes everything outside it inert. Move the real controls

@@ -1,6 +1,6 @@
 # How the lab works
 
-The static Vite build uses relative assets and can live below a repository subpath. There is no backend. The library and comparison views share one page so browser grants and local File objects survive navigation. Sound is opt-in per document. The previous autoplay preference is ignored. The external SpessaSynth site and source links are ordinary explicit links.
+The static Vite build uses relative assets and can live below a repository subpath. There is no backend. The library and comparison views share one page so browser grants and local File objects survive navigation. Only the sound switch writes `minimidi.sound` in localStorage. The exact values are `on` and `off`. Missing or invalid values default to off. Load, pageshow and same-origin storage events restore the setting without starting playback. The external SpessaSynth site and source links are ordinary explicit links.
 
 - src/main.ts owns the catalog, read-only picker, fallback, optional metadata, search, hash routing and object URL lifetime. The reference catalog appears before import. Play demo and Open folder each replace the grid with the selected library. Source links are matched by basename or known archive alias. Full relative paths distinguish duplicate files for playback.
 - src/sound.js owns the single header toggle and Web Audio output. The menu link and switch move into the active modal. Switching off closes the gain before stopping transports, sampler queues, held MIDI notes and HTML media. No play request carries across a sound switch.

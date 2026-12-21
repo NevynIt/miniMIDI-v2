@@ -2,7 +2,7 @@
 
 [**Open mMedia in the miniMIDI gallery**](https://nevynit.github.io/miniMIDI-v2/mmedia/) · [Instrument sources](docs/CATALOG.md) · [SD card layout](docs/SD-CARD.md) · [Lab brief](BRIEF.md)
 
-**Enable sound** in the header, then press Play or a key. The same switch moves into each player. **Mute sound** cuts the output, clears held notes and cancels pending phrases. Enabling sound again leaves playback stopped. Each page starts silent, including after reload.
+Choose **Enable sound** once, then press Play or a key. Demos and labs on the same origin remember the setting and share changes across tabs. **Mute sound** immediately cuts output, clears held notes and cancels pending phrases. Restoring sound never starts playback. If browser storage is blocked, the switch still works in the current page.
 
 **[Open the Reed editor on the Labs host](https://ai.dweomyr.it/minimidi/mmedia/#r90)** · [R90 portable instrument](r90/README.md) · [Manifest](r90/manifest.json) · [Saved state](r90/results/state.json)
 

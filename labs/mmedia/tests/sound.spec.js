@@ -142,7 +142,8 @@ test("Reed plays the exact rich, APC and fallback renders, cancelling edits and 
   await page.click("#reedBack");
   await silent(page);
   await page.reload();
-  await expect(page.locator("#sound")).toHaveText("Enable sound");
+  await expect(page.locator("#sound")).toHaveText("Mute sound");
+  await silent(page);
   expect(errors).toEqual([]);
 });
 
@@ -357,3 +358,139 @@ test("playable HTML preserves both editor states offline, including sound opt-in
   }
   expect(errors).toEqual([]);
 });
+
+test("same-origin tabs remember sound and stop one another without autoplay", async ({
+  page,
+  context,
+}) => {
+  const errors = await monitor(page);
+  const peer = await context.newPage();
+  const peerErrors = await monitor(peer);
+  await page.goto("/#r46");
+  const key = "minimidi.sound";
+  const preference = (p) => p.evaluate((k) => localStorage.getItem(k), key);
+  expect(await preference(page)).toBeNull();
+  await toggle(page, true);
+  expect(await preference(page)).toBe("on");
+  await peer.goto("/#r90");
+  await expect(peer.locator("#sound")).toHaveText("Mute sound");
+  expect(
+    await peer.evaluate(() => [window.outputs.length, window.starts.length]),
+  ).toEqual([0, 0]);
+  await peer.click("#reedPlay");
+  await signal(peer);
+  await mute(page);
+  await expect(peer.locator("#sound")).toHaveText("Enable sound");
+  await expect(peer.locator("#reedCursor")).toBeHidden();
+  await silent(peer);
+  expect(await preference(peer)).toBe("off");
+  await peer.reload();
+  await expect(peer.locator("#sound")).toHaveAttribute("aria-pressed", "false");
+  await toggle(peer, true);
+  await expect(page.locator("#sound")).toHaveText("Mute sound");
+  expect(await page.evaluate(() => window.starts.length)).toBe(0);
+  await page.click("#nightPlay");
+  await signal(page);
+  await mute(peer);
+  await expect(page.locator("#nightCursor")).toBeHidden();
+  await silent(page);
+  await peer.evaluate((k) => localStorage.setItem(k, "on"), key);
+  await expect(page.locator("#sound")).toHaveAttribute("aria-pressed", "true");
+  await silent(page);
+  await peer.evaluate((k) => localStorage.removeItem(k), key);
+  await expect(page.locator("#sound")).toHaveText("Enable sound");
+  expect(await preference(peer)).toBeNull();
+  await toggle(page, true);
+  await peer.evaluate(() => localStorage.clear());
+  await expect(page.locator("#sound")).toHaveText("Enable sound");
+  expect(await preference(peer)).toBeNull();
+  expect([...errors, ...peerErrors]).toEqual([]);
+});
+
+test("pageshow restores exact values and pagehide never saves a mute", async ({
+  page,
+}) => {
+  const errors = await monitor(page);
+  await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("minimidi.sound", "ON"));
+  await page.reload();
+  await expect(page.locator("#sound")).toHaveText("Enable sound");
+  expect(
+    await page.evaluate(() => localStorage.getItem("minimidi.sound")),
+  ).toBe("ON");
+  await page.evaluate(() => {
+    localStorage.setItem("minimidi.sound", "on");
+    window.dispatchEvent(
+      new PageTransitionEvent("pageshow", { persisted: true }),
+    );
+  });
+  await expect(page.locator("#sound")).toHaveText("Mute sound");
+  expect(await page.evaluate(() => window.voices.length)).toBe(0);
+  await page.click("#demo");
+  await expect
+    .poll(() =>
+      page.evaluate(() => window.voices.some((a) => !a.paused && !a.muted)),
+    )
+    .toBe(true);
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new PageTransitionEvent("pagehide", { persisted: true }),
+    ),
+  );
+  await silent(page);
+  expect(
+    await page.evaluate(() => localStorage.getItem("minimidi.sound")),
+  ).toBe("on");
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new PageTransitionEvent("pageshow", { persisted: true }),
+    ),
+  );
+  await expect(page.locator("dialog #sound")).toHaveText("Mute sound");
+  await silent(page);
+  await page.evaluate(() => {
+    localStorage.setItem("minimidi.sound", "off");
+    window.dispatchEvent(
+      new PageTransitionEvent("pageshow", { persisted: true }),
+    );
+  });
+  await expect(page.locator("dialog #sound")).toHaveText("Enable sound");
+  expect(errors).toEqual([]);
+});
+
+for (const failure of ["access", "write"])
+  test(
+    "manual play and mute survive blocked storage " + failure,
+    async ({ page }) => {
+      const errors = await monitor(page);
+      await page.addInitScript((mode) => {
+        const deny = () => {
+          throw new DOMException("Blocked", "SecurityError");
+        };
+        if (mode === "access")
+          Object.defineProperty(window, "localStorage", { get: deny });
+        else Storage.prototype.setItem = deny;
+      }, failure);
+      await page.goto("/#r90");
+      await toggle(page, true);
+      await page.evaluate(() => {
+        window.dispatchEvent(new PageTransitionEvent("pagehide"));
+        window.dispatchEvent(new PageTransitionEvent("pageshow"));
+      });
+      await expect(page.locator("#sound")).toHaveText("Mute sound");
+      await page.click("#reedPlay");
+      await signal(page);
+      await mute(page);
+      if (failure === "write") {
+        const peer = await page.context().newPage();
+        await peer.goto("/");
+        await toggle(page, true);
+        await page.click("#reedPlay");
+        await signal(page);
+        await peer.evaluate(() => localStorage.setItem("minimidi.sound", "off"));
+        await expect(page.locator("#sound")).toHaveText("Enable sound");
+        await silent(page);
+      }
+      expect(errors).toEqual([]);
+    },
+  );
