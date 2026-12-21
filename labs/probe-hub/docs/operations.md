@@ -1,5 +1,7 @@
 # Installation, operation and recovery
 
+**For the wired R9 panel, follow the [four-port procedure](../bringup/README.md) and [Delta UART updater](../bringup/update/README.md).** The commands below are for the former three-port rig. Its historical probe serial `5044466888A8CC1C` now identifies the compute Zero on P3. Sending a probe image to that board would remove its resident updater.
+
 ## Requirements
 
 Use a Linux account with access to the assigned probe's USB and tty devices. Run from `labs/probe-hub`, with Python 3.11, pyserial 3.5, picotool 2.1.1, OpenOCD 0.12.0 with `interface/cmsis-dap.cfg` and `target/rp2040.cfg`, and GDB with ARM support. The Labs environment provides the runtime. PyUSB 1.3.1 with libusb is optional for raw DAP tests. No mounted mass storage, target USB, network debug service or Python daemon is required.

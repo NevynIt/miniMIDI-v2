@@ -1,5 +1,7 @@
 # Pico Debug Hub
 
+**[Wired R9 commissioning and port map](bringup/README.md)** · The current panel runs the four-port profile. Use [the resident UART updater](bringup/update/README.md) for Delta. The three-port instructions below describe the previous rig.
+
 [Try the browser simulator](https://nevynit.github.io/miniMIDI-v2/probe-hub/) · [Three-YD wiring](https://nevynit.github.io/miniMIDI-v2/probe-hub/wiring.html)
 
 **[R9 wiring explorer](wiring/README.md)** · Open [the recorded four-board panel](https://ai.dweomyr.it/minimidi/probe-hub/wiring-explorer.html) in Labs. Trace GP3, inspect shared strips, edit a lead and save a local copy. The panel combines an RP2350B, two YD-RP2040 boards, a compute Zero and a separate probe. The three-YD guides below describe the earlier bench.

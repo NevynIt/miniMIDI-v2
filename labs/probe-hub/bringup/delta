@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Wired R9, commissioned 21 December 2026. A replacement needs its own live IDs.
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+exec python3 -B "$here/update/upload.py" --probe 50444668805F701C --slot 3 --uid 5044466888A8CC1C "$@"
