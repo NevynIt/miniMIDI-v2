@@ -2,6 +2,8 @@
 
 **[Use the wired R9 bench](../environment/BENCH.md)** · The shared guide has the port map, console checks, Delta updater and handoff commands.
 
+[**R113 · Alpha OLED for APC Live**](r113/README.md) · [See the simulated screens](https://ai.dweomyr.it/minimidi/probe-hub/#r113). Optional GP36/37 status and Panic for the pinned R105 player. The integration was tested offline and leaves the wired rig unchanged.
+
 [**R131 · Wired R9 handoff**](r131/README.md) · The black hub enumerated Bravo and the USB sound card. Keep GP18–21 as inputs and SD disabled from boot. The probe and Charlie changed USB paths. Rediscover by full UID. Alpha retains R105 in Panic and Delta retains Halo104 with its P3 updater.
 
 [Earlier R95 checks](r95/README.md) · Four service links, seven shared lines and both visual outputs passed.

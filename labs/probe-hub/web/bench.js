@@ -45,6 +45,7 @@ for(const [state,title,desc] of facts){
 function route(){
   const results=location.hash==='#results', timing=location.hash==='#r38';
   const fromTiming=!$('#releaseView').hidden;
+  $('#r113').hidden=timing;
   $('#r95').hidden=timing;
   $('#benchView').hidden=results||timing;
   $('#resultsView').hidden=!results;
@@ -52,7 +53,8 @@ function route(){
   $('.intro').hidden=$('#pair').hidden=timing;
   for (const a of all('nav a')) a.removeAttribute('aria-current');
   $('nav a[href="'+(timing?'#r38':results?'#results':'#bench')+'"]').setAttribute('aria-current','page');
-  window.scrollTo(0,0);
+  if(location.hash==='#r131') $('#r95').scrollIntoView();
+  else window.scrollTo(0,0);
   if(fromTiming&&!timing)refresh();
 }
 window.addEventListener('hashchange',route);route();

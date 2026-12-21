@@ -172,6 +172,31 @@ const ProbeSound = (() => {
 <button class="sound-toggle" type="button" aria-pressed="false">Enable sound</button>
 </div></header>
 <main class="wrap">
+<section id="r113" class="panel" aria-labelledby="oledTitle">
+  <div class="heading"><span class="label">21 DEC 2026 &nbsp; / &nbsp; R113 &nbsp; / &nbsp; OFFLINE SIMULATION</span>
+    <a href="#r131">Wired R9 findings ↓</a></div>
+  <h1 id="oledTitle">Alpha’s OLED · Reading the player</h1>
+  <p>The R105 player and its new display module sent these four screens to a simulated 128 × 64 OLED. K8 sets the master level. The bar beside it follows the digital peak.</p>
+  <div class="screens">
+    <figure>
+      <img data-oled="show" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQMAAADoGO08AAAABlBMVEUGHCW5//M83eQWAAABl0lEQVR42o3RPUvDQBgA4LckmA4lacQhLlac1CmQpULxGrCj6OKqOLg4iVOK+DGV0m5O7dQ/ILgLlUIHndRfIClFcGoiEWolcN4loUnvgvpy5ODJ+3GXAGYCxtiuTsjCqOcrFDwWPnCnPSHLR8jwKLgcXHYmFDDCRj8AxELBtjKddhsj1zM4GNQcUoJpUwLPrje62yFNZ+A2Gts6xAh53qB2Gx0sgtG9Mz26r0BJoTBOwoAAd30u5I3PA7qXTlevAlAr4i7dVxprYUbenAuhuR6VmG/7Qcn3TQgZU3wJS44hvcd0SiOawoVka8GOPFB6vq7zoGlWALoAuiGkgqXFAGmw2Iqa9gG5PnJ5WNLiEp025UBLgJEKkn0RAdZ1Pw3432DZ8rkLw/fNE1Gu5OknzKsmwHU2WxfFyjIFoNAI4KgMUKiCWrWh+Zj9EsU98lnJ6zhju0yB7VG2ZQJDp16XnuiUf4XgIg6krnP2OqYPCrlc76HrJDJSAP4AwVWkGNQiA/NbTMkCC1qRGRtkJIH0mD16MAX9cvUfqlxEfLo0jT4AAAAASUVORK5CYII=" width="128" height="64" alt="Show, 120 BPM. Scene 1, flash bank, APC off, Delta linked, K8 at 83.">
+      <figcaption><strong>Eight-bar show</strong>Alpha plays its flash bank. Delta answers the phrase. No APC is connected.</figcaption>
+    </figure>
+    <figure>
+      <img data-oled="lost" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQMAAADoGO08AAAABlBMVEUGHCW5//M83eQWAAABkUlEQVR42o3RPUvDQBgA4CsJpkNJGnGIiwUndQpkaaF4DdRZf4Hi6iROKeLHVEq7ObVT/4DQXagUOuik/gJJKYJTc3JCrQTOu0to07ugvhw5eHg/7i6ACAGmxK/N6CJwEBoMsAgfpNuZ0RVC6GAGSIKr7owBgcQZcoAiFHwv0+10CETYkWBUD2gJYU0pPCM8udunTZegF49tHxMIMR7Ve/HBYpjcB/OjhwYoGwymSRhRkK4vhV76PGJ7+WzrmoO5px6wfbO5HWXk3ZUIWjtxift2yEu+byPIuOpLVHIC0nvMpzTjKVJovsV3iIExCG1bBsvyONgKsB0lFTxrASAN1ttx0yGAKIRIhg1rUWKzphJYCXBSQfMvYyC2HaaB/Bs8X79AYPy+e6rqJcSeMG+6ANxksw3VrFYYAAZNDhUKhRowaz5oPWa/VLPIMtxEhspB7FHxdQrjoNHQnljJv0JBUAKtH5y/TtmHQS43eOgHiYwUAH+AggxtAWZRgNWqULImglUUxvKMJNAey0fnU+AvV/8BtGBFJ8DKPpsAAAAASUVORK5CYII=" width="128" height="64" alt="Same show at 120 BPM. Delta is lost.">
+      <figcaption><strong>No Delta reply</strong>LOST means the reply failed. The original phrase keeps playing on Alpha.</figcaption>
+    </figure>
+    <figure>
+      <img data-oled="mix" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQMAAADoGO08AAAABlBMVEUGHCW5//M83eQWAAABpElEQVR42oXRz0vCUBwA8Dcm6kHcFh7WRaFTdXrgRUGaQjvnxWt1C4IgOilB7SSit051af9AUOeoGHiog4f+glIs6OQWC9QQXu/7tmruaX0Ze/Dh++ttiIQCDYlRI93amGjuRAJww/BOzDP6jCda23UBHA6OAc53aAnxQAtDhjY1MiaAxEGvbkPJmJgmwIQMrjegaRAuYew3uKRXv4TFfmFwZ9PVzZFAYSJZjggwDEKPAnd9LpL5jy04CwfLBgNFj5ThXGqueBlyKepBa9UvKb1uspLPCw+EUuTRK9lFs3v8TGn6U7hQ1SNVpafUFnGWYMxDuqoywFkRQ/CweKpGtwFQpzAXBFhAsnAWY83hgbZkJYimO5jtwYM31o9Z4K9uzQP+N1S7ybyM+m9r+7FnvW/QTygryhU6iccbgryXKlJAslJGTQYVCpkaSlJoPcRHQrryQjNKSFBkP0OPANAest+DQdGbYjcaQkYX5/yKcIiOxkHs1j58GsILIJGw7m+CGTOg/Q+ITicASi4EC+u0xAlAKgxqLjSWZVjTPaZXZ1O0P67+BYASSq48Q0zHAAAAAElFTkSuQmCC" width="128" height="64" alt="Play, 112 BPM. Mixed scenes, synth bank, simulated APC, Delta tempo gate, K8 at 80.">
+      <figcaption><strong>Mixed scenes</strong>Tracks are on different rows. A bad bank triggered synth fallback. Delta needs 120 BPM.</figcaption>
+    </figure>
+    <figure>
+      <img data-oled="panic" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQMAAADoGO08AAAABlBMVEUGHCW5//M83eQWAAABBElEQVR42s3RvU7DMBAH8L+awQdLXqCDZRj6EFbyTu0LWM6AlWyIsUPlsbwDslg6sjOxpRsfXYqwZGwXISgDomHo2bLsn3R3so2wF/gBHkVwha997dLmMKi9zPNjDIBidwzhIEDhASnlEKhDruv+Ab5cbgB8PvKf4fffP5Yoq6Yfb5mYPSqwauZAC01WkRUjcDItz7BQJDJQhFI2d/MnVp3dYsuoczjlmrRCToFpgRP+rQZAN2/reewyHQGMpjjeKOXrCi9MFD02vegeQFZPVEsWJq33SEBo6SqDWKaU55hSmgiblbiOTzhRXGlKYGHT9c9jjR1cUgYRuzRrgwt0/Th22Y93LaGQWm/HXaQAAAAASUVORK5CYII=" width="128" height="64" alt="Panic. Release Shift and Stop, then press Play to resume.">
+      <figcaption><strong>Shift + Stop</strong>Panic takes over the screen. Release both buttons and press Play again to resume.</figcaption>
+    </figure>
+  </div>
+  <p class="oledProof"><strong>Panic released a held note within one 48-frame block</strong> even when the display stalled. All eight bars matched R105 with the screen working, missing, stuck or disabled. On a responsive screen polled every 100 µs, the old text cleared within 2.2 ms and the full warning appeared within 164.2 ms across 2,001 trials. A disconnected screen can keep showing old text.</p>
+</section>
 <section id="r95" class="panel" aria-labelledby="r95title">
   <div class="heading" id="r131"><span class="label">21 DEC 2026 &nbsp; / &nbsp; R131 &nbsp; / &nbsp; SAVED MEASUREMENTS</span>
     <a href="./wiring-explorer.html">Trace the wiring ↗</a></div>

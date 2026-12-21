@@ -1,0 +1,63 @@
+--- a/r101/main.cpp
++++ b/r101/main.cpp
+@@ -14,6 +14,9 @@
+ #include "player.hpp"
+ #include "profile.h"
+ #ifdef APC_R105
++#ifdef APC_OLED
++#include "../r105/player_view.hpp"
++#endif
+ #include "../r105/answer.hpp"
+ #include "../r105/native.hpp"
+ #include "../r105/r104/bus.hpp"
+@@ -60,6 +63,19 @@
+ #ifdef APC_R105
+ r105::Answer answer;
+ halo::Bus linkBus;
++#ifdef APC_OLED
++r113::PlayerView view;
++r113::Screen screen;
++r113::PicoBus oled;
++void pollScreen(uint32_t now) {
++  static uint32_t last;
++  if (now - last < 100 || !heartbeat.load(std::memory_order_relaxed))
++    return;
++  last = now;
++  const auto current = view.read(host.online(Origin::Apc), host.online(Origin::Sim));
++  screen.poll(oled, now, current);
++}
++#endif
+ std::atomic<unsigned> lastIn{}, resync{}, late{};
+ std::atomic<bool> priming{};
+ // Some computers stop requesting IN packets before closing the alternate
+@@ -158,6 +174,10 @@
+ #endif
+     int16_t mono[block];
+     auto fold = r97::fold48(frame.samples, mono, 32767);
++#if defined(APC_R105) && defined(APC_OLED)
++    view.publish(player, answer, fold.peak,
++                 player.bank ? r113::Bank::Flash : r113::Bank::Synth);
++#endif
+     if (fold.peak > maximum)
+       peak.store(maximum = fold.peak);
+     for (auto v : frame.samples)
+@@ -480,5 +500,8 @@
+ #endif
+       watchdog_update();
+     }
++#if defined(APC_R105) && defined(APC_OLED)
++    pollScreen(time_us_32());
++#endif
+   }
+ }
+--- a/r105/CMakeLists.txt
++++ b/r105/CMakeLists.txt
+@@ -17,3 +17,8 @@
+ pico_enable_stdio_usb(apc_live 0)
+ pico_enable_stdio_uart(apc_live 0)
+ pico_add_extra_outputs(apc_live)
++
++option(APC_OLED "R113 Alpha status on I2C0 GP36/37" OFF)
++if(APC_OLED)
++    target_compile_definitions(apc_live PRIVATE APC_OLED=1)
++endif()
