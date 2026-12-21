@@ -7,7 +7,7 @@ const path = require('node:path')
 const { execFileSync } = require('node:child_process')
 const { pathToFileURL } = require('node:url')
 const base = new URL(process.env.PATCHBAY_URL || 'http://127.0.0.1:8109/')
-const pages = ['', 'Patchbay.html', 'artifacts/Night-Ferry.html', 'r75/', 'r77/', 'r87/']
+const pages = ['', 'Patchbay.html', 'artifacts/Night-Ferry.html', 'r75/', 'r77/', 'r87/', 'r117/']
 const html = file => file === '' || file.endsWith('/') ? file + 'index.html' : file
 const root = path.resolve('build/sound-review')
 const gallery = path.join(root, 'gallery')
@@ -171,7 +171,19 @@ async function examples(page, file) {
   await ready(page)
   await page.click('[data-sound]')
   await quiet(page)
-  if (file.includes('Ferry')) {
+  if (file==='r117/') {
+    await page.click('[data-parts="14"]')
+    await signal(page)
+    await page.waitForSelector('#revision:text-is("Rev 2")')
+    for (const value of ['0','1','2','3','4','5']) {
+      await page.selectOption('#monitor',value)
+      await page.waitForTimeout(125)
+      await signal(page)
+    }
+    await page.click('#panic')
+    await quiet(page)
+    console.log('PASS Quartet dry, octave, room, answer, Main, Print and Panic')
+  } else if (file.includes('Ferry')) {
     await page.click('#play')
     for (const scene of await page.locator('#scenes button').all()) {
       await scene.click()
@@ -317,14 +329,17 @@ async function preferences(browser) {
   await demo.addInitScript(()=>{
     Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Denied','SecurityError')}})
   })
-  await demo.reload()
-  await label(demo,false)
-  await toggle(demo)
-  await demo.click('#keysA .key:first-child')
-  await signal(demo)
-  await toggle(demo)
-  await quiet(demo)
-  await label(demo,false)
+  for (const [file, play] of [['r87/', '#keysA .key:first-child'], ['r117/', '#play']]) {
+    await demo.goto(new URL(file,base).href)
+    await ready(demo)
+    await label(demo,false)
+    await toggle(demo)
+    await demo.click(play)
+    await signal(demo)
+    await toggle(demo)
+    await quiet(demo)
+    await label(demo,false)
+  }
   assert.deepEqual(errors,[])
   await ctx.close()
   console.log('PASS pageshow, invalid and missing preferences, blocked storage and draft preservation')

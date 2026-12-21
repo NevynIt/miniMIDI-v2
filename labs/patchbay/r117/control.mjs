@@ -23,7 +23,9 @@ export function cue(snapshot,id,when,changes={}) {
   if (!id || !when || snapshot.boot.length!==4) throw RangeError('Supply request, block and boots')
   const fields=[id,snapshot.revision,when,...snapshot.boot]
   fields.forEach((value,i)=>v.setUint32(2+i*4,check(value),true))
-  const plan={...snapshot.live,...changes}
+  // Carry forward the voices that still qualify. Editing Print must never
+  // bring a rebooted worker back without an explicit request for its layer.
+  const plan={...snapshot.live,parts:snapshot.eligible,...changes}
   if (Object.keys(changes).some(key=>!properties.includes(key))) throw RangeError('Unknown plan field')
   properties.forEach((key,i)=>p[30+i]=check(plan[key],255))
   v.setUint16(38,crc(p),true)

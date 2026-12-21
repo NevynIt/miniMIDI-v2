@@ -2,6 +2,10 @@
 
 Choose **Enable sound** once. Labs on the same site remember it and wait for your next interaction to play. **Mute sound** silences previews across open tabs immediately while the performance and your edits continue. With storage blocked, the choice lasts on the current page. The miniMIDI mark returns to the Labs menu.
 
+**Room for four** · [Play the quartet](https://ai.dweomyr.it/minimidi/patchbay/r117/) · [Offline page](web/r117/index.html) · [R117 rehearsal](r117/README.md) · [Integration](r117/HANDOFF.md)
+
+Press **Play tour**. One chord grows an octave, a room and a bell answer. Pick **Double**, wait for the beat, then press **Try change** with Charlie silent. The octave keeps playing and the new patch waits for another try.
+
 **First Keys** · [Try the routing lab](https://ai.dweomyr.it/minimidi/patchbay/r87/) · [Offline page](web/r87/index.html) · [R87 evidence and R32 replay](r87/README.md)
 
 Hold **A** and **L** for two C4s. Pull one keyboard and hear the other keep playing. Run the cable test, then alternate **Studio Zero** and **Lost releases** to hear what happens when note-off and pedal-up go missing.

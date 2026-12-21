@@ -1,4 +1,5 @@
 #include "lanes.hpp"
+#include "worker.hpp"
 #include <cassert>
 #include <cstdio>
 // Offline integration with the pinned physical frame codec. No GPIO.
@@ -11,6 +12,7 @@ constexpr Fit fit{{base, base, base, base}};
 constexpr Cue cue{19, 1, 100, boot, {workers, cross}};
 void exchange(bool loseC, bool injectPanic) {
     Rack rack(boot);
+    Reservation bravo(B, 301, 402), charlie(C, 301, 517);
     assert(rack.stage(cue, 30, fit) == Code::waiting);
     assert(rack.ack(A, respond(cue, A, 301, Code::ok), 31) == Code::waiting);
     const auto plan = lanes::transport(rack.read(), 7, 1);
@@ -29,7 +31,8 @@ void exchange(bool loseC, bool injectPanic) {
         assert(!lanes::proposal(in, b ? Role::C : Role::B, got));
         assert(lanes::proposal(in, destination, got));
         u8 who = b ? B : C;
-        const Vote vote = respond(got, who, boot.id[index(who)], fit.board[index(who)].check());
+        const Vote vote = (b ? bravo : charlie).prepare(got, k, plan.revision, fit.board[index(who)], true);
+        assert(vote.decision == Code::ok);
         back.begin(plan.peer(destination), k + 3);
         auto m = lanes::answer(vote);
         assert(r120::putMessage(back, m));
@@ -50,14 +53,42 @@ void exchange(bool loseC, bool injectPanic) {
     assert(rack.ack(D, dv, 64) == (loseC ? Code::waiting : Code::ready));
     assert(rack.begin(99, boot) == (loseC ? Code::waiting : Code::ready));
     assert(rack.begin(100, boot) == (loseC ? Code::missing : Code::applied));
-    auto now = lanes::transport(rack.read(), 7, 1);
-    out.begin(now.peer(Role::A), 100);
-    assert(r120::putMessage(out, lanes::feedback(Role::B, rack.read())));
-    out.seal();
-    r120::Message m{};
-    assert(r120::getMessage({&out, now.peer(Role::A), 100}, Role::B, m));
+    // Approval comes from the control owner. Serial readbacks below follow
+    // that decision, and cannot grant permission to render an earlier block.
+    const auto approved = rack.read();
+    auto now = lanes::transport(approved, 7, 1);
+    for (Reservation *slot : {&bravo, &charlie}) {
+        Plan live{};
+        assert(slot->resolve(100, approved, live) == (loseC ? Code::refused : Code::applied));
+        assert(live.parts == (loseC ? 0 : workers));
+    }
     State state{};
-    assert(m.opcode == lanes::readback && wire::decode(m.payload, m.bytes, state));
+    for (auto dest : {Role::B, Role::C}) {
+        const u32 at = dest == Role::B ? 100 : 101;
+        const auto other = dest == Role::B ? Role::C : Role::B;
+        auto report = lanes::feedback(dest, approved);
+        out.begin(now.peer(Role::A), at);
+        assert(r120::putMessage(out, report));
+        assert(!r120::putMessage(out, lanes::feedback(other, approved)));
+        out.seal();
+        const r120::Input received(&out, now.peer(Role::A), at);
+        assert(!lanes::reported(received, other, state));
+        assert(lanes::reported(received, dest, state));
+        assert(state.target == 100 && state.request == cue.id && state.revision == approved.revision);
+        for (int fault = 0; fault < 4; ++fault) {
+            auto bad = report;
+            auto wrong = approved;
+            if (fault == 0) ++bad.request;
+            if (fault == 1) ++bad.apply;
+            if (fault == 2) ++wrong.revision;
+            if (fault == 3) ++wrong.boot.id[0];
+            if (fault >= 2) bad = lanes::feedback(dest, wrong);
+            out.begin(now.peer(Role::A), at);
+            assert(r120::putMessage(out, bad));
+            out.seal();
+            assert(!lanes::reported({&out, now.peer(Role::A), at}, dest, state));
+        }
+    }
     assert(state.revision == (loseC ? 1u : 2u) && state.live.parts == (loseC ? 0 : workers));
     if (loseC) {
         assert(state.fault == C && state.live.lr == straight);

@@ -38,6 +38,20 @@ inline r120::Message feedback(r120::Role destination, const State &s) {
     wire::encode(p, s);
     return pack(destination, readback, p, s.request, s.target);
 }
+// For diagnostics under an already approved transport plan. A readback is
+// never a way to adopt a different expected boot, run, epoch or revision.
+inline bool reported(const r120::Input &in, r120::Role local, State &state) {
+    r120::Message m{};
+    State s{};
+    if (!in.raw() || in.raw()->writer() != r120::Role::A ||
+        (local != r120::Role::B && local != r120::Role::C) || !r120::getMessage(in, local, m) ||
+        m.opcode != readback || !wire::decode(m.payload, m.bytes, s) || s.request != m.request ||
+        s.target != m.apply || s.revision != in.raw()->read32(6) || s.boot.id[0] != in.raw()->read32(4) ||
+        s.appliedAt > in.number())
+        return false;
+    state = s;
+    return true;
+}
 inline bool proposal(const r120::Input &in, r120::Role local, Cue &cue) {
     r120::Message m{};
     if (!in.raw() || in.raw()->writer() != r120::Role::A ||

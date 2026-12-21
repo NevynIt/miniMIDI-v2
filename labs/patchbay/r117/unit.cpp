@@ -175,8 +175,16 @@ void faults() {
     r.panic();
     r.begin(100, boots);
     assert(r.muted() && r.read().revision == 1 && r.stage(c, 101, fit) == Code::panic);
+    auto next = boots;
+    next.id[0]++;
+    assert(r.begin(101, next) == Code::panic && r.muted());
+    assert(r.read().boot.id[0] == next.id[0] && !r.read().eligible);
+    c.boot = next;
+    c.when = 130;
+    assert(r.stage(c, 102, fit) == Code::panic);
     r.resume();
     assert(!r.muted() && !r.read().pending());
+    assert(r.stage(c, 103, fit) == Code::waiting);
 }
 template <class T, size_t N> void roundtrip(const T &source) {
     u8 p[N], q[N];

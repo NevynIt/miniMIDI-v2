@@ -153,6 +153,7 @@ header {
   text-decoration: none;
   color: inherit;
 }
+#quartet,
 #first-keys,
 #release,
 #unison {
@@ -165,9 +166,13 @@ header {
 #release {
   color: var(--mint);
 }
+#quartet {
+  color: #b7caff;
+}
 #demos {
   gap: 20px;
 }
+#quartet:hover,
 #first-keys:hover,
 #release:hover,
 #unison:hover {
@@ -1270,11 +1275,11 @@ footer a {
   margin-top: 12px;
 }
 
-@media (max-width: 1170px) {
+@media (max-width: 1270px) {
   .bar, #demos {gap: 14px}
   #demos span {display:none}
 }
-@media (max-width: 995px) {
+@media (max-width: 1070px) {
   .bar {
     height: auto;
     padding-block: 9px;
@@ -1297,7 +1302,10 @@ footer a {
     display: none;
   }
 }
-@media (max-width: 390px) {
+@media (max-width: 480px) {
   #demos span {display:none}
   .bar {column-gap:4px}
+}
+@media (max-width: 400px) {
+  #demos {gap: 9px; font-size: 12px}
 }

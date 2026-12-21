@@ -248,7 +248,11 @@ class Rack {
     // the boundary. A reboot creates a new authority with a dry revision 1.
     void observe(Boots current) {
         if (s.boot.id[0] != current.id[0]) {
+            // Seeing a new controller is never a player's Resume gesture.
+            const bool keepMuted = silenced;
             *this = Rack(current);
+            if (keepMuted)
+                panic();
             return;
         }
         u8 changed = 0;

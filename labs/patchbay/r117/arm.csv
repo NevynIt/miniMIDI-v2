@@ -1,0 +1,5 @@
+core,role,text,data,bss,largestIndividualStackFrame
+cortex-m33,alpha,3104,4,92,192
+cortex-m33,worker,1848,4,52,176
+cortex-m0plus,alpha,3588,4,92,192
+cortex-m0plus,worker,2024,4,52,176
