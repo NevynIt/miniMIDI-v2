@@ -1,3 +1,4 @@
+import {openMusicPort} from '../build/r116/input/labs/lua-runtime/r118/serial.mjs'
 import {MusicClient,instruments} from '../build/r116/input/labs/lua-runtime/r118/client.mjs'
 import {Contacts,feedback} from './midi.mjs'
 
@@ -11,52 +12,14 @@ export async function connectControls(api=navigator.serial,timeout=1400) {
   if (!api?.requestPort) throw Error('Web Serial is unavailable on this page.')
   // R105's native stereo descriptor. Explicit user choice remains required.
   const port = await api.requestPort({filters:[{usbVendorId:0xcafe,usbProductId:0x4052}]})
-  await port.open({baudRate:115200})
-  let reader,writer,closed=false,busy=false
-  async function close() {
-    if (closed) return
-    closed=true
-    await Promise.allSettled([reader?.cancel(),writer?.abort()])
-    reader?.releaseLock()
-    writer?.releaseLock()
-    await port.close().catch(()=>{})
-  }
-  try {
-    reader=port.readable.getReader()
-    writer=port.writable.getWriter()
-  } catch (e) { await close(); throw e }
-  async function transfer(line) {
-    await writer.write(new TextEncoder().encode(line))
-    let answer=''
-    for (;;) {
-      const {value,done}=await reader.read()
-      if (done || closed) throw Error('Alpha disconnected.')
-      for (const byte of value) {
-        if (byte===13) continue
-        if (byte===10) {
-          if (answer.startsWith('M1')) return answer+'\n'
-          answer='' // ignore bounded startup banners, never display their contents
-        } else {
-          if (byte<32 || byte>126 || answer.length>=154) throw Error('Malformed Alpha reply.')
-          answer+=String.fromCharCode(byte)
-        }
-      }
+  const link=await openMusicPort(port,timeout)
+  return {
+    close:link.close,
+    async exchange(line) {
+      if (!operations.test(line)) throw Error('Musical command required.')
+      return link.exchange(line)
     }
   }
-  async function exchange(line) {
-    if (closed || busy || !operations.test(line)) throw Error('Musical link unavailable.')
-    let timer
-    busy=true
-    try {
-      return await Promise.race([transfer(line),new Promise((_,reject)=>{
-        timer=setTimeout(()=>reject(Error('No musical reply. Reconnect and read the strip.')),timeout)
-      })])
-    } catch (e) {
-      void close()
-      throw e
-    } finally { clearTimeout(timer); busy=false }
-  }
-  return {exchange,close}
 }
 
 // Independent of document, timers, Web MIDI and Web Serial. One owner per

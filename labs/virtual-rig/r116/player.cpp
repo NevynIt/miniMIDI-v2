@@ -68,7 +68,7 @@ void mix(int16_t *out) {
   }
 }
 
-r118::Console controls(m, rack);
+r118::Console controls(m, rack, true);
 // R118 uses one revision for all instruments and clips. Read copies only
 // to detect outside edits. Page, clock, selection and pedal are excluded.
 live::Song previous;

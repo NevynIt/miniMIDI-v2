@@ -56,18 +56,61 @@ export function requestPorts(api = navigator) {
 
 // The UI calls this after a separate port selection. R105 alone does not
 // echo its host lamps to PC. No LED is inferred from a transmitted event.
-export async function connectMidi({keys,panel,returns,onLamp,onLoss}) {
+// Only the opt-in R105-M1-L build consumes Panel CC119 before musical
+// dispatch. Require its tag and a complete unique set before repainting.
+export class LampReader {
+  constructor(write,paint,clear,seed=1) {
+    this.write=write
+    this.paint=paint
+    this.clear=clear
+    this.tag=seed
+    this.due=0
+    this.pending=false
+  }
+  poll(now) {
+    if (now<this.due) return
+    if (this.pending) this.clear()
+    this.due=now+350
+    this.tag=this.tag%127+1
+    this.frame=undefined
+    this.pending=true
+    this.write([176,119,this.tag])
+  }
+  receive(bytes,now) {
+    if (!this.pending || now>=this.due || bytes?.length!==3) return
+    const [s,n,v]=bytes
+    if (s===176 && n===119) {
+      this.frame=v===this.tag?new Map():undefined
+      return
+    }
+    if (!this.frame || !feedback(bytes)) return
+    if (this.frame.has(n)) { this.frame=undefined; return }
+    this.frame.set(n,Array.from(bytes))
+    if (this.frame.size===lamps.length) {
+      for (const packet of this.frame.values()) this.paint(packet)
+      this.pending=false
+      this.due=now+75
+    }
+  }
+}
+
+export async function connectMidi({keys,panel,returns,onLamp,onLoss,pull=false,onClear}) {
   if (!keys || !panel || keys.id === panel.id || keys.type !== 'output' ||
       panel.type !== 'output' || (returns && returns.type !== 'input'))
     throw Error('Choose separate Alpha Keys and Panel outputs.')
   const ports = [keys,panel,...returns ? [returns] : []]
+  if (pull && (!returns || !onClear)) throw Error('A lamp input is required.')
+  const read=pull && new LampReader(bytes=>panel.send(bytes),onLamp,onClear,
+                                    Math.floor(Math.random()*127))
   let closed = false
   const contacts = new Contacts((p,bytes) => {
     if (closed || ports[p].state !== 'connected') return false
     ports[p].send(bytes)
   })
   const lamp = event => {
-    if (!closed && feedback(event.data)) onLamp(Array.from(event.data))
+    if (closed) return
+    if (read) read.receive(event.data,performance.now())
+    else if (feedback(event.data)) onLamp(Array.from(event.data))
   }
   const changed = () => {
     if (!closed && ports.some(p=>p.state !== 'connected')) onLoss(close())
@@ -88,7 +131,11 @@ export async function connectMidi({keys,panel,returns,onLamp,onLoss}) {
     if (ports.some(p=>p.state !== 'connected')) throw Error('Alpha port missing.')
     returns?.addEventListener('midimessage',lamp)
     for (const port of ports) port.addEventListener('statechange',changed)
-    return {contacts,close}
+    return {contacts,close,poll(now){
+      if (!closed && read) {
+        try { read.poll(now) } catch { onLoss(close()) }
+      }
+    }}
   } catch (error) {
     close()
     throw error

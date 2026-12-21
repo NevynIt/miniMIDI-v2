@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {requestPorts,connectMidi,lamps} from './midi.mjs'
+import {requestPorts,connectMidi,lamps,LampReader} from './midi.mjs'
 
 const wire = [], lights = []
 class Port extends EventTarget {
@@ -52,3 +52,32 @@ assert.equal(failed,1)
 assert.deepEqual(wire.at(-1),[1,128,17,0])
 assert(!panel.opened && !returns.opened && !keys.opened)
 console.log('R116 synthetic MIDI ports passed. 55 lamp returns, no optimistic light, scoped cleanup, one missing key release reported.')
+
+const commands=[],painted=[]
+let timedOut=0
+const scan=new LampReader(b=>commands.push(b),b=>painted.push(b),()=>++timedOut,126)
+scan.poll(0)
+assert.deepEqual(commands[0],[176,119,127])
+scan.receive([176,119,10],1)
+for (const n of lamps) scan.receive([150,n,5],2)
+assert.equal(painted.length,0)
+scan.receive(commands[0],3)
+for (const n of lamps.slice(1)) scan.receive([150,n,5],4)
+assert.equal(painted.length,0)
+scan.poll(351)
+assert.equal(timedOut,1)
+assert.deepEqual(commands[1],[176,119,1])
+scan.receive(commands[0],360)
+scan.receive([150,0,1],361)
+assert.equal(painted.length,0)
+scan.receive(commands[1],362)
+for (const n of lamps) scan.receive([150,n,21],363)
+assert.equal(painted.length,55)
+scan.poll(410)
+assert.equal(commands.length,2)
+scan.poll(450)
+scan.receive(commands[2],451)
+scan.receive([150,0,1],452)
+for (const n of lamps) scan.receive([150,n,21],453)
+assert.equal(painted.length,55)
+console.log('R116 optional Panel CC119 passed. Tag wrap, partial, duplicate, old frame and timeout checked.')

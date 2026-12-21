@@ -1,0 +1,50 @@
+--- a/r105/native.hpp
++++ b/r105/native.hpp
+@@ -1,5 +1,6 @@
+ #pragma once
+ #include "tusb.h"
++#include "lamps.hpp"
+ #if R101_HOST || R101_SPEAKER || CFG_TUH_ENABLED
+ #error "R105 is native USB only"
+ #endif
+@@ -23,7 +24,8 @@
+   if (tud_mounted()) {
+     Packet packet;
+     for (unsigned n = 0; n < 16 && tud_midi_packet_read(packet.data()); ++n)
+-      host.receive(host.session(Origin::Pc), packet, time_us_32());
++      if (!r116::lamps.accept(packet,host.session(Origin::Pc),time_us_32()))
++        host.receive(host.session(Origin::Pc), packet, time_us_32());
+   } else
+     host.detach(host.session(Origin::Pc));
+ }
+--- a/r101/main.cpp
++++ b/r101/main.cpp
+@@ -19,7 +19,7 @@
+ #include "../r105/answer.hpp"
+ #include "../r105/native.hpp"
+ #include "../r105/r104/bus.hpp"
+-#define APC_BUILD "R105-M1"
++#define APC_BUILD "R105-M1-L"
+ #else
+ #include "r96/pico.hpp"
+ #define APC_BUILD "R101"
+@@ -217,6 +217,7 @@
+     lost.store(panel.m.drops);
+     master.store(panel.m.song.master);
+     attacks.store(panel.m.attacks.hits[1]);
++    r116::lamps.capture(panel);
+     unsigned elapsed = time_us_32() - start;
+ #ifdef APC_R105
+     if (elapsed >= 1000)
+@@ -507,6 +508,11 @@
+     }
+     if (heartbeat.load() != last) {
+       last = heartbeat.load();
++      r116::lamps.pump(host.session(Origin::Pc), time_us_32(),
++                        [](const r96::Packet &packet) {
++                          return tud_midi_mounted() &&
++                                 tud_midi_packet_write(packet.data());
++                        });
+ #ifndef APC_R105
+       buttons();
+ #endif

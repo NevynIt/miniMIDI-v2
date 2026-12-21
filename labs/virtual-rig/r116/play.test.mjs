@@ -129,6 +129,7 @@ const fake={
   requestPort:async({filters})=>{
     assert.deepEqual(filters,[{usbVendorId:0xcafe,usbProductId:0x4052}])
     return {
+      async setSignals({dataTerminalReady}){assert(dataTerminalReady)},
       async open({baudRate}){assert.equal(baudRate,115200)},
       readable:new ReadableStream({start(c){ controller=c }}),
       writable:new WritableStream({async write(chunk){
@@ -136,7 +137,7 @@ const fake={
         writes.push(line[2])
         const answer=await current.exchange(line)
         if (!drop) {
-          const data=new TextEncoder().encode('hello\r\n'+answer)
+          const data=new TextEncoder().encode(answer)
           controller.enqueue(data.slice(0,12)); controller.enqueue(data.slice(12))
         }
       }}),
@@ -151,7 +152,7 @@ const bank=await serial.poll()
 assert.equal(bank.strips.length,8)
 assert.equal((await serial.set(2,'tone',83,bank.head.revision)).status,'applied')
 drop=true
-await assert.rejects(serial.set(2,'tone',99,serial.data.head.revision),/No musical reply/)
+await assert.rejects(serial.set(2,'tone',99,serial.data.head.revision),/reply timeout/)
 await new Promise(r=>setTimeout(r,1))
 assert(closed)
 assert.equal(writes.filter(x=>x==='T').length,2)

@@ -15,7 +15,7 @@ git -C "$repo" archive 2fa0285b18d96fb6adcecb045dfd9ec2a7769eb1 \
 git -C "$repo" archive 8824ebaa0cff82977492cdd221e902de4811f230 labs/patchbay/r117/{rack,mix}.hpp | tar -xf - -C "$src"
 git -C "$repo" archive a651c54991da2cf1c18c10dcb07f8627369f1658 labs/audio-buffers/r120/{adapter,control,wire}.hpp | tar -xf - -C "$src"
 git -C "$repo" archive a1457522b30fe1f3f12ef38b5ea24832a5b68085 labs/dsp-vm/r119/workers.hpp | tar -xf - -C "$src"
-git -C "$repo" archive 6d59b541f45cab19b1fb4a78f9984394b8f49cdd labs/lua-runtime/r118/{console.hpp,client.mjs} | tar -xf - -C "$src"
+git -C "$repo" archive 8a8442ca1966dc7cedb05a8a21ad9bc758585af6 labs/lua-runtime/r118/{console.hpp,client.mjs,serial.mjs} | tar -xf - -C "$src"
 bridge=$PWD/r116/player.cpp
 cd "$src/labs/apc-emulator"
 cp ../patchbay/r100/sessions.hpp r101/
