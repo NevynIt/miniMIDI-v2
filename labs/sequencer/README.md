@@ -4,6 +4,8 @@
 
 **Stock boards** · [Download Pico · RP2040](artifacts/sequencer-pico-rp2040.uf2) · [Download Pico 2 · RP2350](artifacts/sequencer-pico2-rp2350.uf2)
 
+**R92 · Memory** · [Patch and recover eight bars](https://ai.dweomyr.it/minimidi/sequencer/memory.html) · [Firmware interface and proof](r92/README.md) · [Editable take](r92/fixtures/memory-1.json) · [Timed MIDI](r92/fixtures/replay.csv)
+
 **R83 · NIGHT 8 on YD A** · [Inspect the first late block](https://ai.dweomyr.it/minimidi/sequencer/r83.html) · [Results and replay](r83/README.md) · [Board timing](r83/results/timing.csv) · [Timed MIDI](r83/results/midi.csv)
 
 **R47 · NIGHT 8** · [Play the recording starts and Keep 8](https://ai.dweomyr.it/minimidi/sequencer/night8.html) · [Test report and commands](r47/README.md) · [Timed replay](r47/fixtures/replay.json) · [Studio readback](r47/fixtures/settings.jsonl)

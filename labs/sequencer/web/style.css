@@ -88,11 +88,12 @@ a.brand, .night-links a {
   border: 1px solid #6f4844;
   border-radius: 8px;
 }
+.night-links .mem { color: #cbbaff; background: #2b253d; border-color: #554975; }
 .night-links .yd { color: #8be8c0; background: #192f2a; border-color: #376255; }
 .night-links a:hover { border-color: currentColor; }
-@media (max-width: 1050px) {
+@media (max-width: 1150px) {
   .night-links { flex-direction: column; gap: 2px; }
-  .night-links a { padding: 4px 6px; font-size: 10px; text-align: center; }
+  .night-links a { padding: 3px 6px; font-size: 10px; text-align: center; }
 }
 @media (max-width: 515px) {
   .top { flex-wrap: wrap; padding: 6px 0; }
