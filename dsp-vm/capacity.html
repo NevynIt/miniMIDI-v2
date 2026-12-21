@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Share the bus · DSP Lab · miniMIDI</title>
+  <link rel="stylesheet" href="assets-87b09259bf7d851a/style.css">
+  <link rel="stylesheet" href="assets-87b09259bf7d851a/capacity.css">
+  <script type="application/json" id="score">[{"workers": "1", "voiceSlots": "12", "peakBeforeClamp": "15565", "clippedFrames": "0", "digest": "2b2b5b70"}, {"workers": "2", "voiceSlots": "24", "peakBeforeClamp": "19245", "clippedFrames": "0", "digest": "776ee871"}, {"workers": "3", "voiceSlots": "36", "peakBeforeClamp": "23654", "clippedFrames": "0", "digest": "96b9018b"}, {"workers": "4", "voiceSlots": "48", "peakBeforeClamp": "36280", "clippedFrames": "22", "digest": "9d108b45"}, {"workers": "5", "voiceSlots": "60", "peakBeforeClamp": "40294", "clippedFrames": "118", "digest": "59bf1216"}, {"workers": "6", "voiceSlots": "72", "peakBeforeClamp": "47308", "clippedFrames": "352", "digest": "9941dd13"}, {"workers": "7", "voiceSlots": "84", "peakBeforeClamp": "57058", "clippedFrames": "792", "digest": "aba592d8"}, {"workers": "8", "voiceSlots": "96", "peakBeforeClamp": "63240", "clippedFrames": "1462", "digest": "39db0f08"}, {"workers": "9", "voiceSlots": "108", "peakBeforeClamp": "70962", "clippedFrames": "2324", "digest": "99c4243d"}, {"workers": "10", "voiceSlots": "120", "peakBeforeClamp": "79836", "clippedFrames": "3423", "digest": "24cfbe40"}, {"workers": "11", "voiceSlots": "132", "peakBeforeClamp": "86212", "clippedFrames": "4549", "digest": "45b44488"}, {"workers": "12", "voiceSlots": "144", "peakBeforeClamp": "94616", "clippedFrames": "5477", "digest": "078f7980"}, {"workers": "13", "voiceSlots": "156", "peakBeforeClamp": "102808", "clippedFrames": "6727", "digest": "63003bf7"}, {"workers": "14", "voiceSlots": "168", "peakBeforeClamp": "109728", "clippedFrames": "7750", "digest": "d8b1684b"}, {"workers": "15", "voiceSlots": "180", "peakBeforeClamp": "118270", "clippedFrames": "8553", "digest": "0c978394"}, {"workers": "16", "voiceSlots": "192", "peakBeforeClamp": "125780", "clippedFrames": "9561", "digest": "d9472dda"}]</script>
+  <script type="module" src="assets-87b09259bf7d851a/capacity.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a href="../" aria-label="miniMIDI Labs">
+        <svg viewBox="0 0 42 32" width="38" fill="none" stroke="currentColor"
+          stroke-width="3.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 14v4m7-11v18m7-22v26m7-16v22m7-15v8" />
+        </svg>miniMIDI
+      </a>
+      <span>DSP Lab</span>
+    </div><button type="button" id="soundToggle" aria-pressed="false">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+ stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 9h4l5-4v14l-5-4H3z"/><path class="cross" d="m16 10 5 5m0-5-5 5"/>
+<path class="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg>Enable sound</button>
+<div hidden role="status" id="soundHint">Sound is off. Choose Enable sound in the header.</div>
+<style>#soundToggle {
+  display:inline-flex; flex:none; align-items:center; justify-content:center; gap:7px;
+  min-height:36px; margin:0; padding:7px 11px; border-radius:8px;
+  border:1px solid #53616a; background:#21292e; color:#f1f5f4;
+  font:600 13px/1.3 system-ui,sans-serif; text-transform:none; letter-spacing:normal;
+  cursor:pointer; white-space:nowrap; box-shadow:none;
+}
+#soundToggle svg {width:17px; height:17px; flex:none; color:inherit}
+#soundToggle[aria-pressed=true] {color:#96f2cb; background:#16392f; border-color:#417a63}
+#soundToggle[aria-pressed=false] .waves,#soundToggle[aria-pressed=true] .cross {display:none}
+#soundToggle:hover {border-color:#a1e4ce}
+header .tags:has(> #soundToggle),header .brand:has(> #soundToggle) {
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px;
+}
+#soundToggle:focus-visible,#hearExample:focus-visible,a[aria-label^="miniMIDI"]:focus-visible {
+  outline:3px solid #ffcc80; outline-offset:3px;
+}
+#soundHint:not([hidden]) {
+  position:fixed; z-index:200; bottom:22px; left:50%; transform:translateX(-50%); width:max-content;
+  max-width:90vw; background:#233831; color:#e4ffef; padding:9px 16px; border:1px solid #81b69e;
+  font:500 14px/1.4 system-ui,sans-serif; border-radius:9px; pointer-events:none; text-align:center;
+}
+#soundHint[hidden] {display:none}
+#soundPreview {
+  display:flex; align-items:center; flex-wrap:wrap; gap:10px 14px;
+  padding:12px 14px; margin:16px 0; border-radius:12px; color:#c6d6d3;
+  background:linear-gradient(110deg,#182c27,#1b2029); border:1px solid #304a42;
+  font:14px/1.45 system-ui,sans-serif; text-align:left;
+}
+#soundPreview output {flex:1 1 200px; color:inherit; font:inherit; min-height:0; margin:0}
+#hearExample {
+  font:600 14px/1.25 system-ui,sans-serif; color:#112c24; background:#90edc6;
+  padding:9px 14px; border:0; border-radius:7px; cursor:pointer; white-space:nowrap;
+}
+#hearExample:disabled {background:#354a45; color:#d5dfdd; cursor:default; opacity:1}
+#soundPreview select {background:#232d32; color:#f1f5f4; padding:7px; border:1px solid #5b6d72; border-radius:6px; font:inherit}
+@media (max-width:620px) {
+  #soundToggle {padding:7px 9px; gap:5px}
+  #soundPreview {font-size:13px}
+  #soundPreview output {flex-basis:100%}
+}
+@media print {#soundToggle,#soundHint,#soundPreview {display:none}}
+</style>
+<script>// One local monitor gate. The VM, recording, MIDI routing and WAV exports keep running.
+(() => {
+  const button = document.getElementById('soundToggle')
+  const hint = document.getElementById('soundHint')
+  const key = 'minimidi.sound'
+  let preferred = false, hidden = false, storage
+  try { storage = window.localStorage } catch { /* Storage may be blocked. */ }
+  const buses = new Map()
+  // Include paused players and even a play() whose first event is still queued.
+  // Weak references let edits replace short-lived players without retaining their WAVs.
+  const players = new Set()
+  const gated = new WeakSet()
+  let enabled = false, audible = false, hintTimer
+  function remind() {
+    if (enabled || !hint.hidden) return
+    hint.hidden = false
+    clearTimeout(hintTimer)
+    hintTimer = setTimeout(() => { hint.hidden = true }, 2700)
+  }
+  function output(context) {
+    if (buses.has(context)) return buses.get(context)
+    const bus = context.createGain()
+    bus.gain.value = +audible
+    bus.connect(context.destination)
+    buses.set(context,bus)
+    context.addEventListener('statechange', () => {
+      if (context.state === 'closed') buses.delete(context)
+    })
+    remind()
+    return bus
+  }
+  // Manage only our own mute. Preserve a listener's per-player mute and volume.
+  function sync(player) {
+    if (!audible && !player.muted) {
+      gated.add(player)
+      player.muted = true
+    } else if (audible && gated.delete(player)) player.muted = false
+  }
+  function media(player) {
+    players.add(new WeakRef(player))
+    sync(player)
+    player.addEventListener('play', () => {
+      sync(player)
+      remind()
+    })
+    player.addEventListener('volumechange', () => sync(player))
+    return player
+  }
+  function monitor(on) {
+    if (audible === on) return
+    audible = on
+    for (const [ctx,bus] of buses) {
+      if (ctx.state === 'closed') buses.delete(ctx)
+      else bus.gain.value = +on
+    }
+    for (const ref of players) {
+      const player = ref.deref()
+      if (player) sync(player)
+      else players.delete(ref)
+    }
+  }
+  function change(on) {
+    if (!on) monitor(false)
+    if (enabled === on) return
+    enabled = on
+    hint.hidden = true
+    button.setAttribute('aria-pressed',String(on))
+    button.lastChild.textContent = on ? 'Mute sound' : 'Enable sound'
+    button.dispatchEvent(new Event('soundchange'))
+  }
+  // Space belongs to the focused button even on instruments with a sustain shortcut.
+  for (const name of ['keydown','keyup']) button.addEventListener(name, e => {
+    if (e.code === 'Space') e.stopPropagation()
+  })
+  // Only an explicit toggle writes the shared preference. Navigation mutes
+  // this page temporarily, including when it enters the back/forward cache.
+  function restore() {
+    hidden = false
+    try {
+      if (storage) preferred = storage.getItem(key) === 'on'
+    } catch { storage = null }
+    change(preferred)
+  }
+  button.addEventListener('click', () => {
+    preferred = !enabled
+    change(preferred)
+    if (preferred) monitor(true)
+    try { storage?.setItem(key, preferred ? 'on' : 'off') }
+    catch { storage = null } // Keep the in-page choice if writes are blocked.
+  })
+  // An opt-in in another tab must not make a running, muted patch audible
+  // here until the player interacts. Open the gate before the first note.
+  function interact(event) {
+    if (!enabled || audible || !event.isTrusted || button.contains(event.target)) return
+    if (event.key === 'Tab' || event.metaKey || event.ctrlKey || event.altKey || event.target.closest?.('a')) return
+    monitor(true)
+  }
+  for (const type of ['pointerdown','keydown','click']) window.addEventListener(type, interact, true)
+  window.addEventListener('storage', event => {
+    if (event.storageArea && event.storageArea !== storage) return
+    if (event.key !== key && event.key !== null) return
+    preferred = event.newValue === 'on'
+    if (!hidden) change(preferred)
+  })
+  window.addEventListener('pagehide', () => {
+    hidden = true
+    change(false)
+  })
+  window.addEventListener('pageshow', restore)
+  window.labSound = { output, media, get enabled() { return enabled } }
+  restore()
+})()
+</script>
+<script type="module" src="assets-87b09259bf7d851a/preview.js" id="previewPage" data-page="capacity"></script>
+
+    <div class="spacer"></div>
+    <a class="action" href="demos.html">Demos</a>
+    <a class="action" href="spread.html">Three-board FM</a>
+  </header>
+  <main inert>
+    <div class="intro">
+      <div>
+        <small>R70 · Offline model</small>
+        <h1>Share <i>the bus</i></h1>
+      </div>
+      <p>Every codec stays on the patchbay. Only active pairs take up space. Try a swap while the other routes keep playing.</p>
+    </div>
+    <section class="deck">
+      <div class="controls">
+        <label>Population
+          <select id="population">
+            <option value="0">16 Audio</option>
+            <option value="8">8 Audio + 8 Processing</option>
+            <option value="16">16 Processing</option>
+            <option value="1">1 compute Zero</option>
+            <option value="2">2 compute Zeros</option>
+            <option value="3">3 compute Zeros</option>
+            <option value="4">4 compute Zeros</option>
+            <option value="5">5 compute Zeros</option>
+          </select>
+        </label>
+        <label>Guard
+          <select id="guard">
+            <option value="0">0 bits · ideal</option>
+            <option value="1">1 bit</option>
+            <option value="8">8 bits</option>
+            <option value="16" selected>16 bits</option>
+            <option value="24">24 bits</option>
+            <option value="32">32 bits</option>
+          </select>
+        </label>
+        <label>MCU layout
+          <select id="layout">
+            <option value="4">Dedicated writers</option>
+            <option value="3">D0 frame number</option>
+            <option value="0">Packed stereo</option>
+            <option value="1">Stereo + status</option>
+            <option value="2">PCM + messages</option>
+          </select>
+        </label>
+        <button id="reset">Reset</button>
+      </div>
+      <div class="visual">
+        <div>
+          <div class="title"><h2 id="found">Inventory</h2><span id="active"></span></div>
+          <div id="matrix"></div>
+          <div id="options">
+            <label><input id="fail" type="checkbox"> Lose release ACK</label>
+            <label>Setup <select id="setup" aria-label="Setup transactions">
+              <option value="1">1 transfer</option>
+              <option value="4">4 transfers</option>
+            </select></label>
+          </div>
+        </div>
+        <div>
+          <div class="title"><h2>One frame</h2><span>48 kHz · 256 bits</span></div>
+          <div id="lines"></div>
+          <div id="key"><span>Codec</span><span>Worker</span><span>Base</span><span>Guard</span></div>
+          <p id="route"></p>
+        </div>
+        <div id="feedback" role="status">Loading the Studio planner…</div>
+      </div>
+    </section>
+    <div class="title"><h2>What fits</h2><span>Model · no hardware connected</span></div>
+    <div id="metrics"></div>
+    <section class="story">
+      <small>Try the limits</small>
+      <h2>One more part can clip the mix</h2>
+      <p>We replayed the three recorded FM parts in order, repeating from the first for each extra worker. The original mix matched the RP2040 capture. The fourth part clipped 22 frames at unity gain.</p>
+      <div id="meter" aria-label="Peak mix relative to PCM16 with one to five workers"></div>
+      <p id="headroom"></p>
+      <p class="note">Each part has 12 voice slots. Repeated parts test gain. Real-time capacity on a stack of Zeros remains open.</p>
+    </section>
+    <details>
+      <summary>Assumptions and limits</summary>
+      <p><b>Discovery.</b> Both flat Base designs expose four branches with four height addresses each. The two-slot version puts two bays underneath. Probe every height, even after a silent spacer. In the Zero cases each module represents one worker. The Base is extra.</p>
+      <p><b>Codecs.</b> CODEC_TX carries stereo ADC returns. CODEC_RX carries Base playback. Duplex pairs share an offset and reserve 32 bits plus a guard including wrap. Playback alone has one writer and can carry eight distinct feeds. Multiple listeners may share a feed if their outputs stay off. Check offsets, high impedance and the latched ARM gate before connecting anything.</p>
+      <p><b>Switching.</b> Start from simulated verified inventory. The old writer must confirm release. At 100 kHz one selected register write with readback costs 135 clock pulses. Allow one to four after release and round up to a 32-frame boundary. The gap is illustrative. Lost proof locks the switch until a fresh simulation. No hardware is driven.</p>
+      <p><b>Compute.</b> Dedicated gives D0 to Base and one writer to each return line. The D0 alternative keeps the frame number and shares the other three lines. The packed layouts put Base on every used lane. Count one eight-word service record per block, then grants or notes. Independent R22 parts need 24 more control words each.</p>
+      <p><b>One frame.</b> With 16 guard bits, packed stereo spends 48 bits on Base, 16 on the first gap and 48 per worker including its gap. Four workers fill the line. In the D0 layouts, allow 64 bits before any worker starts. Each worker then needs 64 bits plus any gap. Keep the final guard across frame wrap.</p>
+      <p><b>Power and clocks.</b> Sensitivity inputs in mA at 5 V for Base, worker and codec respectively are 150–400, 60–220 and 40–160 at startup. Running ranges are 100–250, 30–65 and 15–45 plus 20–55 per active worker and 10–35 per active codec. Each clock starts at 10–40 pF with 4–12 per board, using 5–18 for Audio on BCLK. These are assumptions. Idle boards still load the system.</p>
+      <p><b>Physical limit.</b> R38 found drivers in opposition. R67’s per-frame check worked on separate wires with 32-bit guards. Shared outputs still need independent exclusion and measured timing under load. None of these scenarios clears a shared wire for use.</p>
+      <p><b>Replay.</b> All 272 swaps preserved the unrelated parts across 315,392 checked stereo frames. The release and setup delays are simulated. The C++ planner runs here in WASM and was linked into Studio on both chip families.</p>
+      <nav aria-label="Download model data">
+        <a href="assets-87b09259bf7d851a/r70-assumptions.md" download>All calculations ↓</a>
+        <a href="assets-87b09259bf7d851a/r70-capacity.csv" download>660 budgets ↓</a>
+        <a href="assets-87b09259bf7d851a/r70-discovery.csv" download>Discovery ↓</a>
+        <a href="assets-87b09259bf7d851a/r70-swaps.csv" download>Switch checks ↓</a>
+        <a href="assets-87b09259bf7d851a/r70-trace.csv" download>Swap trace ↓</a>
+        <a href="assets-87b09259bf7d851a/r70-score.csv" download>FM peaks ↓</a>
+        <a href="assets-87b09259bf7d851a/r70-arm.csv" download>Firmware sizes ↓</a>
+      </nav>
+    </details>
+  </main>
+</body>
+</html>

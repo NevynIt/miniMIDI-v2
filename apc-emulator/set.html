@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Night 8 · APC sampled set · miniMIDI</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./set/look.css">
+  <script defer src="./preview.js"></script>
+  <script defer src="./apc-key-25.js"></script>
+  <script defer src="./set/night-r78.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" aria-label="miniMIDI Labs" href="../">
+      <svg width="25" height="25" viewBox="0 0 26 26" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg>miniMIDI
+    </a>
+    <h1>Night 8 <span>Sampled set</span></h1>
+    <a id="origin" hidden href="./map.html?build=r68-2">R68 chooser</a>
+    <button type="button" id="sound" aria-pressed="false" disabled>Enable sound</button>
+  </header>
+  <p id="loading" role="status">Opening NIGHT 8 on the virtual card…</p>
+  <main hidden>
+    <nav aria-label="Walkthrough pages">
+      <div id="pages">
+        <button data-go="38"><b>1</b>Drums</button>
+        <button data-go="24"><b>2</b>Voice</button>
+        <button data-go="35"><b>3</b>Patterns</button>
+        <button data-go="36"><b>4</b>Mixer</button>
+        <button data-go="39"><b>5</b>Files</button>
+      </div>
+      <button id="choose" title="Shift + Select">Shift + Select</button>
+      <button id="back" title="Shift + Left">← Back</button>
+    </nav>
+    <div class="layout">
+      <section class="deck" aria-label="Virtual APC Key 25 mk2">
+        <div class="rail">
+          <button id="play">▶ Play</button>
+          <button id="stop">■ Stop</button>
+          <button id="rec">● Record</button>
+          <span id="beat">1.1</span>
+          <div id="clock" aria-hidden="true"></div>
+          <span class="tempo">125 BPM</span>
+          <button id="panic">Panic</button>
+        </div>
+        <div id="mount"></div>
+        <div class="options">
+          <button id="focus">Enable keyboard</button>
+          <span><kbd>M</kbd> B3 &nbsp; <kbd>Q</kbd> C4 &nbsp; <kbd>U</kbd> B4</span>
+          <button id="pedal" aria-pressed="false">Hold Sustain</button>
+          <label><input id="labels" type="checkbox" checked> Labels</label>
+        </div>
+      </section>
+      <aside>
+        <div class="line"><strong>OLED</strong><span>128 × 64 · Virtual</span></div>
+        <div class="bezel"><canvas id="oled" width="128" height="64" role="img"></canvas></div>
+        <div id="guide">
+          <div class="line"><strong id="step"></strong><span id="bank"></span></div>
+          <h2 id="heading"></h2>
+          <p id="how"></p>
+          <div id="actions"><button id="try"></button><button id="next"></button></div>
+          <output id="message" aria-live="polite"></output>
+        </div>
+      </aside>
+    </div>
+    <section class="strips" aria-label="Current sound and storage">
+      <div id="zones">
+        <div class="line"><strong id="left"></strong><span id="right"></span></div>
+        <div class="bar"><i></i></div>
+        <small id="zoneNote"></small>
+      </div>
+      <div id="mix">
+        <div class="line"><strong id="kit"></strong><span id="fx"></span></div>
+        <div class="bar"><i></i></div>
+        <small id="level"></small>
+      </div>
+      <div class="storage">
+        <div class="line"><strong id="current"></strong><span id="revision"></span></div>
+        <small id="cardStatus" role="status"></small>
+        <small id="boot"></small>
+      </div>
+    </section>
+    <section id="files" hidden aria-label="Files controls">
+      <div class="row">
+        <button id="save">Save as</button>
+        <button id="sampleName">Type JAZZ 90</button>
+        <select id="directory" aria-label="Saved sets"></select>
+        <button id="load">Load</button>
+        <button id="mark">Use at boot</button>
+        <button id="restart">Restart</button>
+      </div>
+      <p>Each numbered pad selects a saved set. Only a fresh Track press and release confirms a write or load. Restart reopens the boot choice and discards RAM edits.</p>
+    </section>
+    <details>
+      <summary>Control card and recall check</summary>
+      <section id="paper">
+        <h1>Night 8 · APC Key 25 mk2</h1>
+        <p>R78 → R61 &nbsp; / &nbsp; 48 kHz · 125 BPM · D minor · 8 bars &nbsp; / &nbsp; Cable 0 keys · Cable 1 panel and LEDs</p>
+        <h3>Hold Shift, tap Select, release both, then choose a lit pad</h3>
+        <div id="map-grid" class="grid"></div>
+        <h3>Drums &nbsp; / &nbsp; top row selects Pocket tuning</h3>
+        <div id="hits-grid" class="grid"></div>
+        <h3>Files &nbsp; / &nbsp; Save as on the top left opens the keypad</h3>
+        <div id="keys-grid" class="grid"></div>
+      </section>
+      <div class="instructions">
+        <article><h3>Play the set</h3><p>Enable sound, then Play. The original D minor score has a 240 ms rest before the opening chord. Stop rewinds. Play pauses and continues. Shift + Stop silences the deck. Shift + Play resumes input.</p>
+          <p>Shift + Select opens the R68 chooser. Blue switches on release, green stays. Shift + Left goes back. The numbered tabs play the same panel gestures. Labels can be hidden for practice.</p></article>
+        <article><h3>Shape the sound</h3><p>The eight top pads tune Pocket from its original speed to seven variations. All blocks share the same four velocities. Upper left and right give 96 and 127. Lower left and right give 32 and 64.</p>
+          <p>K1 moves the split. K2–5 scale new lower, upper, pad and band attacks. K6 picks a tuning, K7 switches Ember, K8 is Main. Halo spans MIDI 60–96. Soft Keys fills in outside that range.</p></article>
+        <article><h3>Record track 4</h3><p>Choose On Play or First note in Patterns, or use Shift + Record. Arm with Record. Play keeps a rest. First note starts on a piano key or drum hit. Record ends the pass. Stop and Play to hear it back.</p>
+          <p>The band plays once. Track 4 loops every eight bars. Clear T4 removes its RAM part while stopped. Save up to 56 MIDI events including releases and pedal. The saved split and tuning apply to the whole part.</p></article>
+        <article><h3>Save and recall</h3><p>Stop. Select Files, then Save as. Use the pads to enter a name, K1 to move the cursor and OK to preview. Tap Track 1 to save, 2 to replace, or ESC to cancel. A boot choice takes a separate Track 3 confirmation.</p>
+          <p>Change the split. Return to Files, select the saved name, tap Load and confirm on Track 4. Check the split, Main and record mode. The transport stays stopped and unarmed.</p></article>
+      </div>
+      <section id="bench">
+        <h3>R61 check on a disposable copy</h3>
+        <p>Hold B3 and C4 (M and Q) under Sustain. Switch to Voice and let go of both keys. Check that the OLED still shows SUSTAIN. Lift the pedal. In Patterns, queue Break during bar 4. Halo should leave at bar 5. Stop, set Main to 75% and save JAZZ 90. Change Main, load the folder with Track 4 and check for 75%, stopped and unarmed.</p>
+        <p>Compare the resting panel, held preview and release with matching MIDI and OLED logs. Six sampled voices share the deck. Overload can steal a voice. A take over 56 events stays in RAM when Save refuses it.</p>
+      </section>
+      <p id="stats"></p>
+    </details>
+    <footer><span>R78 · APC Key 25 mk2 · 48 kHz stereo · Simulated FAT16 card</span><button id="print">Print control card</button><a id="replay" href="./set/r61.json" download="R61-night8.json">R61 replay ↓</a></footer>
+  </main>
+  <dialog id="resetDialog"><form method="dialog"><h2>Restart this set?</h2><p>Unsaved edits and the current take will be discarded. Saved folders stay on this virtual card.</p><div class="row"><button value="cancel" autofocus>Cancel</button><button class="primary" value="restart">Restart</button></div></form></dialog>
+</body>
+</html>

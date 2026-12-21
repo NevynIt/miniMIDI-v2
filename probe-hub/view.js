@@ -10,7 +10,7 @@ function append(command, result) {
   while(log.children.length>120)log.firstElementChild.remove();
   log.scrollTop=log.scrollHeight;
 }
-ProbeLab().then(mod=>{
+if (!new URLSearchParams(location.search).has('four')) ProbeLab().then(mod=>{
   const run=mod.cwrap('simulate','string',['string']), value=mod._value;
   const slots=[1,2,3].map(i=>{
     const row=document.createElement('div');
@@ -44,9 +44,30 @@ ProbeLab().then(mod=>{
       active?(queued?'Drop the client to strand the write, or finish to apply it.':'Queue a write to see what happens if the client disappears.'):
       slot?'Start debugging to lock the selection.':'Select a target to route the debug connection.';
   }
-  function command(text){
-    append(text,run(text));
+  const {note} = ProbeSound;
+  // Only powered targets sound. A selected target takes the foreground.
+  // Active SWD adds a fifth, deferred writes add pulses and loss falls away.
+  function score(result='',lastWrites=0,stale=value(3)){
+    const slot=value(0), part=[];
+    [50,54,57].forEach((key,i)=>{
+      if(!(value(13)&(1<<i)))return;
+      const lead=slot===i+1, t=i*.14;
+      part.push(note(key,t,.46,!slot||lead?1:.32));
+      if(lead&&value(1))part.push(note(key+7,t+.07,.4,.7));
+      if(lead)for(let k=0;k<value(2);k++)part.push(note(key+12,.48+k*.105,.15,.65));
+    });
+    const writes=value(7)+value(8)+value(9)-lastWrites;
+    if(writes>0)part.push(note(74,.49,.42));
+    if(value(6)||value(3)>stale||result.startsWith('ERR'))
+      part.push(note(52,.41,.15),note(50,.55,.3));
+    return part;
+  }
+  const sound=ProbeSound.mount(document,()=>score('',value(7)+value(8)+value(9)));
+  function command(text,listen=true){
+    const writes=value(7)+value(8)+value(9), stale=value(3), result=run(text);
+    append(text,result);
     draw();
+    if(listen)sound.play(()=>score(result,writes,stale));
   }
   actions.forEach(b=>b.onclick=()=>command(b.dataset.c));
   byId('terminal').onsubmit=e=>{
@@ -58,5 +79,5 @@ ProbeLab().then(mod=>{
   byId('clear').onclick=()=>log.replaceChildren();
   byId('restart').onclick=()=>location.reload();
   byId('engine').textContent='WASM ready';
-  command('STATUS');
+  command('STATUS',false);
 }).catch(error=>{byId('engine').textContent='WASM failed';append('START','ERR '+error);});

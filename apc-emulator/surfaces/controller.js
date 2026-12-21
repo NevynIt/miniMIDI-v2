@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const padIndex = n => (4 - Math.floor(n / 8)) * 8 + n % 8; // its own inverse
-  function create({ pages, read, dispatch, feedback, ports = { keybed: 0, panel: 1, feedback: 1 },
+  function create({ pages, read, dispatch, feedback, files, ports = { keybed: 0, panel: 1, feedback: 1 },
                     change = () => {}, now = () => performance.now() }) {
     if (ports.keybed === ports.panel || !pages.length || pages.length > 5)
       throw Error("Use distinct inputs and one to five page factories");
@@ -24,7 +24,8 @@
     }
     function draw() {
       const state = read();
-      const page = slots[index].draw({
+      const owner = files?.active() ? files : slots[index];
+      const page = owner.draw({
         state, track, shift, send,
         focus: t => { if (state.tracks[t]) track = t; }
       });
@@ -41,7 +42,7 @@
     function refresh(force = false) {
       if (closed) return;
       view = draw();
-      const flash = now() < flashUntil;
+      const flash = !view.files && now() < flashUntil;
       for (let n = 0; n < 40; ++n) {
         const p = view.pads[padIndex(n)];
         if (flash && failedPad === n) light(force, n, 5, 0x9d);
@@ -62,8 +63,23 @@
     function cancelPads() {
       for (const n of held.keys()) cancelPad(n);
     }
+    function toggleFiles() {
+      if (closed || !files) return;
+      cancelPads();
+      files.toggle();
+      message = "";
+      rejected = false;
+      failedPad = -1;
+      return refresh();
+    }
+    function leaveFiles() {
+      if (!files?.active()) return;
+      cancelPads();
+      files.close();
+    }
     function select(i, cycle = false) {
       if (closed || !slots[i]) return;
+      leaveFiles();
       if (cycle && variants[i].length > 1) {
         cancelPads();
         variants[i].push(variants[i].shift());
@@ -80,6 +96,7 @@
     }
     function replace(i, factory) {
       if (closed || !slots[i]) return;
+      leaveFiles();
       const next = factory();
       if (i === index) cancelPads();
       variants[i] = [factory];
@@ -125,6 +142,9 @@
       if (held.has(n)) return;
       held.set(n, null);
       if (n === 98) shift = true;
+      // Only panel presses get this far. A keybed B4 has the same note
+      // number as Track 8. Never fall through to Patterns' All 8.
+      else if (files?.shortcut(shift, n)) toggleFiles();
       else if (n >= 82 && n <= 86) select(n - 82, shift);
       else if (n === 91) transport(shift ? "resume" : read().playing ? "stop" : "play");
       else if (n === 81) transport(shift ? "panic" : "stop");
@@ -147,9 +167,10 @@
       refresh();
       return true;
     }
-    function release() {
+    function release(closeFiles = true) {
       if (closed) return;
       cancelPads();
+      if (closeFiles) files?.close();
       held.clear();
       shift = false;
       for (const [pitch, played] of keys)
@@ -174,7 +195,7 @@
       for (const n of leds.keys()) light(true, n, 0);
     }
     refresh(true);
-    return { input, refresh, select, replace, transport, cancelPad, release, rebind, dispose, view: () => view };
+    return { input, refresh, select, replace, toggleFiles, transport, cancelPad, release, rebind, dispose, view: () => view };
   }
   globalThis.ApcSurface = Object.freeze({ create });
 })();

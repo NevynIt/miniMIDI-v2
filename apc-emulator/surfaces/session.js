@@ -60,6 +60,8 @@
       const address = m._render(blocks) / 4;
       return [address, address + 2048].map(i => m.HEAPF32.subarray(i, i + blocks * 64));
     }
-    return { read, dispatch, render };
+    // Files is an optional surface. The normal host API stays usable without it.
+    const files = globalThis.createFilesPage?.(m, read);
+    return { read, dispatch, render, files };
   };
 })();

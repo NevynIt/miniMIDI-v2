@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Files under sustain · miniMIDI APC</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./r85/style.css" />
+    <script src="./preview.js" defer></script>
+    <script src="./apc-key-25.js" defer></script>
+    <script src="./r85/trial.js" defer></script>
+    <script src="./r85/play.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="../" aria-label="miniMIDI Labs">
+        <svg width="25" height="25" viewBox="0 0 26 26" aria-hidden="true">
+          <path
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+            d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"
+          /></svg
+        >miniMIDI
+      </a>
+      <span>APC Key 25 mk2</span>
+      <nav>
+        <a href="#results">Bench results</a><a href="./map.html">R68 pages</a
+        ><a href="./index.html">Monitor</a>
+      </nav>
+      <button type="button" id="sound" aria-pressed="false" disabled>Enable sound</button>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <p class="kicker">R85 &nbsp; / &nbsp; FILES REHEARSAL</p>
+          <h1>Open Files without lifting the pedal</h1>
+          <p>
+            Hold B4 and Sustain, try a shortcut, then choose Files. See what happens to the note as you
+            save a name.
+          </p>
+        </div>
+        <label
+          >Start page
+          <select id="start" disabled></select>
+        </label>
+      </section>
+      <fieldset id="controls" disabled>
+        <legend>Shortcut comparison</legend>
+        <div class="routes">
+          <button data-route="0" aria-pressed="false">
+            <span>A</span><strong>Shift + Sustain</strong><small>Uses both MIDI cables</small>
+          </button>
+          <button data-route="1" aria-pressed="true">
+            <span>B</span><strong>Shift + Select</strong><small>Panel only · recommended</small>
+          </button>
+          <button data-route="2" aria-pressed="false">
+            <span>F</span><strong>Shift + Track 8</strong><small>Direct Files · replaces Device</small>
+          </button>
+        </div>
+        <div class="tools">
+          <button id="hold" aria-pressed="false">Hold B4 + Sustain</button>
+          <button id="chord" class="primary">Try shortcut</button>
+          <label><input id="early" type="checkbox" />Release Shift first</label>
+          <label><input id="labels" type="checkbox" checked />Pad guide</label>
+          <button id="reset">Reset</button>
+        </div>
+        <div class="desk">
+          <apc-key-25></apc-key-25>
+          <aside>
+            <div class="signals">
+              <span id="b4">B4</span><span id="sustain">Sustain</span><span id="panel">0 held</span>
+            </div>
+            <h2 id="page">Loading…</h2>
+            <p id="guide" role="status">Starting the surface in this browser.</p>
+            <div class="preview">
+              <label><input id="preview" type="checkbox" checked />Computer name preview</label>
+              <output id="name">—</output>
+              <small id="detail">RAM directory · three entries</small>
+            </div>
+            <div class="actions">
+              <button id="next" class="primary">Choose Files</button>
+              <button id="cancel">ESC</button>
+            </div>
+            <small id="wire">Two MIDI cables · virtual</small>
+          </aside>
+        </div>
+      </fieldset>
+      <div class="foot">
+        <span
+          >Changing the start page or shortcut resets this temporary directory. No storage or USB access.</span
+        >
+        <span>Enable sound to hear keys, sustain and drum hits. File commands stay silent.</span>
+      </div>
+      <section id="results">
+        <p class="kicker">ON THE BENCH &nbsp; / &nbsp; YD C · RP2040</p>
+        <h2>What reached the real controller?</h2>
+        <p>
+          Replayed MIDI drove the same C++ surface on C. The physical APC received the light commands.
+          Its input endpoint stayed open separately. No OLED was fitted.
+        </p>
+        <div class="evidence">
+          <div>
+            <div id="metrics"></div>
+            <p id="outcome"></p>
+            <p>
+              <a href="./r85/summary.json" download>Measurements ↓</a> &nbsp;
+              <a href="./r85/replay.json" download>R61 replay ↓</a>
+            </p>
+          </div>
+          <div class="grid-box">
+            <h3>Camera check · facing the player</h3>
+            <div id="grid" aria-label="Pad MIDI notes and camera results"></div>
+            <p id="observations">
+              Each pad was lit separately in red. The camera check measures position only.
+            </p>
+          </div>
+        </div>
+      </section>
+      <footer>R85 · APC Emulator <a href="./surfaces.html#files">Original R66 editor</a></footer>
+    </main>
+  </body>
+</html>

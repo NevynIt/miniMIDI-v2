@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UART and I²C recovery · Stack Boot · miniMIDI</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="r41.js"></script>
+<script defer src="sound.js"></script>
+<header><nav><a href="../" aria-label="miniMIDI Labs index"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><path d="M3 19V12M9 5V27M15 10V22M21 2V30M27 8V24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>miniMIDI</a><span>Stack Boot</span><small>R41 + R73</small><button id="sound" aria-pressed="false">Enable sound</button></nav></header>
+<div class="sound-status" role="status" id="soundStatus"></div>
+<main>
+<a style="font-size:16px;margin-top:18px;color:var(--mint)" href="r44.html">R44 · Compare UART, I²C and TDM from Lua →</a>
+<a style="font-size:16px;margin-top:18px;color:var(--mint)" href="r40.html">← R40 · UART comparison</a>
+<h1>Update a board without target USB</h1>
+<p>Two physical runs on three RP2040 boards. Both sent the same 1,458,176-byte sampler to B.</p>
+<div class="audition"><button disabled data-preview="mix">Play sampler checks · roots 48 &amp; 60</button></div>
+<p class="caption">Both transfers used the same sampler. Hear its two verified four-chord mixes.</p>
+<section id="comparison" aria-label="Full-size results">
+<div class="comparisonCards" style="margin:22px 0">
+<article><small>UART · 115,200 BAUD</small><br><strong id="uartTime">…</strong><p>PC through the probe to B</p></article>
+<article><small>I²C · 100 kHz</small><br><strong id="busTime">…</strong><p>A to B over GP2 and GP3</p></article>
+<article><small>TIME SAVED OVER UART</small><br><strong id="savedTime">…</strong><p id="retries">Loading recorded results…</p></article>
+</div>
+<details open><summary>What happens when the transfer or boot fails?</summary>
+<p>With four sectors left, B reset to the old version and refused the next write. Both senders had to verify the saved prefix. The first launch deliberately stalled. The watchdog restored the original application. A second approval launched the same sampler successfully.</p>
+<div style="overflow:auto"><table><thead><tr><th>Stage</th><th>UART</th><th>I²C</th></tr></thead><tbody id="comparisonRows"></tbody></table></div>
+<p id="uartTotal"></p>
+<p>Data times cover two transfer segments, including flash writes, receipts and witness checks. They exclude the interruption, verification and boot. Each run used its own pacing. These are measurements of the two implementations.</p>
+<p>Two earlier UART attempts are excluded. The host stopped after 292 acknowledged sectors. On retry it failed to parse the reset reply after sector 352. The final host reader tolerates leading zero bytes during reset polling and still requires the correct sequence and checksum.</p>
+<p>The UART run sent every sector and both launch requests directly to B. The sampler reports over I²C, so A checked both digital mixes before and after a further reset. The original staging bytes were restored after each run.</p>
+</details></section>
+<h2 style="margin-top:24px">I²C run · R41</h2>
+<p>GP2 / GP3 · 100 kHz</p>
+<section class="route" style="margin:22px 0">
+<div><small>A · CONTROLLER</small><h2>Send the image</h2><p>Only A reads the operator’s UART commands.</p></div>
+<div><small>B · 0x31</small><h2>Verify before boot</h2><p>Keep the original slot available during transfer.</p></div>
+<div><small>C · 0x32</small><h2>Reject the update</h2><p>Refused the offer, data and activation. Flash unchanged.</p></div>
+</section>
+<section id="large" aria-label="Studio-scale test">
+<h2>1,458,176 bytes · Sampler</h2>
+<p>An 88-key PCM bank and a bootable app, 0.21% larger than the R08 Studio reference. This tests a realistic transfer size with a dedicated sampler.</p>
+<article style="margin:18px 0">
+<div class="line"><small>RECORDED SECTOR WRITES</small><span id="count"></span></div>
+<label>Inspect an acknowledged sector
+<input style="width:100%;margin:16px 0;accent-color:var(--mint)" type="range" min="1" max="356" value="352" id="sector"></label>
+<output id="sectorInfo" for="sector"></output>
+<p id="checkpoint"></p>
+</article>
+<div class="route">
+<div><small>DATA TRANSFER</small><h2 id="duration"></h2><p>Two segments, excluding restart and host outage</p></div>
+<div><small>FAILED BOOT</small><h2 id="fallback"></h2><p>Watchdog returned to v1</p></div>
+<div><small>HEALTHY BOOT</small><h2 id="healthy"></h2><p>Sampler confirmed</p></div>
+</div>
+<details open><summary>What happened after the interruption?</summary>
+<p id="recovery">Loading the recorded run…</p>
+<p>The host disconnected after the denied write. After reconnecting through A, the operator checked all three identities. B verified the saved prefix before accepting more data. A’s UART overflow count rose by 12 across the break.</p>
+<p>The sampler mixed two four-chord phrases digitally. After a second reset both checksums matched again. The entire slot matched the reference byte for byte. The original staging contents and silent YD images were then restored.</p></details>
+<details><summary>Image and timing details</summary>
+<p id="hash" style="overflow-wrap:anywhere"></p>
+<p id="verify"></p>
+<p>A generated the bank from the same synthesis code as the reference packer. All 356 sectors crossed the bus. The two trials used one unchanged candidate. The first deliberately stalled in the application. The original fallback was smaller than Studio. No power cut or simultaneous music test.</p></details>
+</section>
+<h2 style="margin:24px 0 8px">4 KiB · R40 control</h2>
+<label>Recorded case<select id="case" disabled>
+<option value="stall">4 KiB · Stall the trial boot</option>
+<option value="accept">4 KiB · Lose two receipts and activate</option>
+<option value="retry">4 KiB · Lose three receipts and restart A</option>
+<option value="restart">4 KiB · Restart B after six pages</option>
+<option value="deny">4 KiB · Reject activation after verification</option>
+</select></label>
+<div class="audition"><button disabled data-preview="voice">Play active note 60</button></div>
+<p class="caption">Browser tone at the pitch reported by B for this attempt.</p>
+<section aria-live="polite">
+<div id="boards">
+<article><small>TRANSFER</small><h2 id="bytes"></h2><strong id="send"></strong><p>Includes receipt waits</p></article>
+<article><small>BOOT RESPONSE</small><h2 id="boot"></h2><strong id="time"></strong><p id="origin"></p></article>
+<article><small>REPORT FROM B</small><h2 id="version"></h2><strong id="pitch"></strong><p id="digital">Note 60 · digital result only</p></article>
+</div>
+<article><h2 id="reason">Loading results…</h2><p id="detail"></p></article>
+</section>
+<details open><summary>What the 4 KiB control proved</summary>
+<p>The same 16 pages used in R40 reached B over I²C. Fourteen identity checks reached C. Both applications and the trial journal matched the expected flash bytes after the run. B returned to version 1 without external rescue on a failed boot.</p>
+<p>The first run exposed a slow final receipt. Allowing 25 ms for the last page gave B time to check the whole digest. A retries each page at most twice. It never repeats activation automatically.</p></details>
+<details><summary>How to read these timings</summary>
+<p>Transfer is host elapsed time, including operator commands, flash writes, waits, receipt reads and witness queries. Boot time runs from the command to the first complete identity and state report. No audio was played. This page only reads stored measurements.</p></details>
+</main></html>

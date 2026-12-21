@@ -1,0 +1,5 @@
+board,variant,flash,deltaFlash,staticSRAM,deltaSRAM,planBytes,heapCeiling
+pico2,stock,1441864,0,179516,0,0,336580
+pico2,capacity,1443584,1720,179556,40,40,336540
+pico,stock,1455140,0,183824,0,0,70128
+pico,capacity,1456908,1768,183864,40,40,70088

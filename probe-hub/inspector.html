@@ -204,7 +204,7 @@ footer {padding:19px 2px 25px;flex-wrap:wrap}
   .spectrum {margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
   #fft {height:155px;margin:6px 0}
   .guide {flex-wrap:wrap;gap:6px;margin:12px 0}
-  .guide p {flex:1}
+  .guide div {flex:1}
   .guide a {flex-basis:100%;margin-left:24px}
   #events td:nth-child(4),#events th:nth-child(4),#events td:nth-child(5),#events th:nth-child(5) {display:none}
   .title {padding:13px 10px}.title .row {gap:6px}
@@ -236,7 +236,170 @@ footer {padding:19px 2px 25px;flex-wrap:wrap}
   #burst {font-size:11px}
   #count {padding:2px 3px}
 }
+#audition {font-size:13px;margin-top:3px}
+@media(max-width:640px){.safe{display:none}.top .sound-toggle{margin-left:auto}}
+@media(max-width:360px){.brand small{display:none}}
 </style>
+<script data-sound>
+// Local, one-shot browser previews. Embedded for the standalone and gallery pages.
+const ProbeSound = (() => {
+  'use strict';
+  const rate = 48000;
+  const note = (key, at=0, length=.36, level=1) => ({key, at, length, level});
+  const degree = i => 50 + [0, 2, 4, 7, 9][i % 5] + 12 * Math.floor(i / 5);
+
+  // A soft pluck with a short attack, two fading overtones and a finite tail.
+  // Render the whole phrase to one buffer so mute can also cancel future notes.
+  function phrase(notes) {
+    const end = Math.max(0, ...notes.map(n => n.at + n.length));
+    const pcm = new Float32Array(Math.ceil(Math.min(end, 3) * rate));
+    for (const {key, at, length, level} of notes) {
+      const first = Math.round(at * rate);
+      const count = Math.min(Math.round(length * rate), pcm.length - first);
+      const step = 2 * Math.PI * 440 * 2 ** ((key - 69) / 12) / rate;
+      for (let i=0; i<count; i++) {
+        const a = i * step, envelope = Math.exp(-4 * i / count);
+        const edge = Math.min(1, i / 200, (count - i - 1) / 480);
+        const tone = Math.sin(a) + envelope * (.26 * Math.sin(2*a) + .11 * Math.sin(3*a));
+        pcm[first+i] += level * .46 * edge * envelope * tone;
+      }
+    }
+    return pcm;
+  }
+
+  function mount(root, score) {
+    const toggle = root.querySelector('header .sound-toggle');
+    const style = document.createElement('style');
+    style.textContent = `
+      header button.sound-toggle {
+        display:inline-flex; align-items:center; justify-content:center; gap:7px; flex:none;
+        min-width:138px; min-height:38px; padding:8px 11px; border:1px solid #76999c;
+        border-radius:8px; background:#1b3940; color:#f6fffe;
+        font:600 13px/1.2 system-ui,sans-serif; white-space:nowrap; cursor:pointer;
+      }
+      header button.sound-toggle:hover {background:#31565b}
+      header button.sound-toggle[aria-pressed=true] {background:#89ebcd; color:#0d3430; border-color:#89ebcd}
+      header button.sound-toggle[aria-pressed=true]:hover {background:#adf7de}
+      header button.sound-toggle:focus-visible, header a.brand:focus-visible {
+        outline:3px solid #51c7ed; outline-offset:3px; border-radius:6px;
+      }
+      header .sound-toggle svg {width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+      .sound-issue:empty {display:none}
+      .sound-issue:not(:empty) {display:block;position:fixed;z-index:10;top:76px;right:4%;padding:12px;background:#ffe5cf;color:#472705;border-radius:6px;font:14px/1.4 system-ui,sans-serif}
+      @media(max-width:480px) {header button.sound-toggle {min-width:122px;font-size:12px;padding:8px;gap:5px}}
+      @media print {header button.sound-toggle {display:none}}
+    `;
+    (root.head || root).append(style);
+    const issue = document.createElement('span');
+    issue.className = 'sound-issue';
+    issue.setAttribute('role','status');
+    toggle.after(issue);
+    // A saved preference can arm the next preview without opening an audio device.
+    const key = 'minimidi.sound';
+    let enabled = false, localOnly = false;
+    let ctx, bus, source;
+    function label(on) {
+      toggle.setAttribute('aria-pressed',String(on));
+      toggle.title = on ? 'Mute previews across miniMIDI labs' : 'Enable previews across miniMIDI labs';
+      const path = on ? 'M15 8q4 4 0 8M18 5q7 7 0 14' : 'M16 9l6 6m-6 0 6-6';
+      toggle.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z'+path+'"/></svg>' +
+        (on ? 'Mute sound' : 'Enable sound');
+    }
+    function stop() {
+      if (!source) return;
+      source.onended = null;
+      source.disconnect();
+      source.stop();
+      source = null;
+    }
+    function release() {
+      if (!ctx) return;
+      const old = ctx;
+      ctx = null;
+      old.onstatechange = null;
+      bus.gain.value = 0;
+      bus.disconnect();
+      stop();
+      bus = null;
+      if (old.state !== 'closed') old.close().catch(()=>{});
+    }
+    function apply(on) {
+      enabled = on;
+      if (!on) release();
+      label(on);
+      issue.textContent = '';
+    }
+    function restore() {
+      // A refused write leaves the last explicit choice in force for this page.
+      if (localOnly) return;
+      let value;
+      try { value = localStorage.getItem(key); } catch { return; }
+      apply(value === 'on');
+    }
+    function fail() {
+      apply(false);
+      issue.textContent = 'Preview unavailable. Check this tab’s audio permissions and try again.';
+    }
+    function openAudio() {
+      const context = new (window.AudioContext || window.webkitAudioContext)();
+      bus = context.createGain();
+      bus.gain.value = .18;
+      bus.connect(context.destination);
+      ctx = context;
+      context.onstatechange = () => {
+        if (context === ctx && ['closed','interrupted'].includes(context.state)) release();
+      };
+    }
+    function play(render=score) {
+      if (!enabled || document.hidden) return;
+      try {
+        if (!ctx) openAudio();
+        const active = ctx;
+        if (active.state === 'suspended')
+          active.resume().catch(()=>{ if (active === ctx) fail(); });
+        stop();
+        const item = render();
+        const pcm = item instanceof Float32Array ? item : phrase(item);
+        if (!pcm.length || !pcm.some(v=>v!==0)) return;
+        const buffer = ctx.createBuffer(1, pcm.length, rate);
+        buffer.copyToChannel(pcm,0);
+        const voice = ctx.createBufferSource();
+        voice.buffer = buffer;
+        voice.connect(bus);
+        voice.onended = () => {
+          voice.disconnect();
+          if (voice === source) source = null;
+        };
+        voice.start();
+        source = voice;
+      } catch { fail(); }
+    }
+    label(false);
+    restore();
+    toggle.onclick = () => {
+      apply(!enabled);
+      try {
+        localStorage.setItem(key, enabled ? 'on' : 'off');
+        localOnly = false;
+      } catch { localOnly = true; }
+      if (enabled) play();
+    };
+    window.addEventListener('storage', event => {
+      if (event.key !== key && event.key !== null) return;
+      try { if (event.storageArea && event.storageArea !== localStorage) return; }
+      catch { return; }
+      localOnly = false;
+      apply(event.key === key && event.newValue === 'on');
+    });
+    window.addEventListener('pageshow',restore);
+    document.addEventListener('visibilitychange',()=>{ if (document.hidden) release(); });
+    window.addEventListener('pagehide',release);
+    window.addEventListener('hashchange',stop);
+    return {play, stop, get enabled() { return enabled; }};
+  }
+  return {mount, note, degree};
+})();
+</script>
 </head>
 <body>
 <header>
@@ -245,7 +408,7 @@ footer {padding:19px 2px 25px;flex-wrap:wrap}
       <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path d="M3 19V12M9 5V27M15 10V22M21 2V30M27 8V24" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>miniMIDI <small>LABS</small>
     </a>
     <span class="product">Probe Hub</span>
-    <span class="safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15V9h4l6-5v16l-6-5zM17 9l5 6m-5 0 5-6"/></svg>Offline · Silent</span>
+    <span class="safe">Offline · WASM</span><button class="sound-toggle" type="button" aria-pressed="false">Enable sound</button>
   </div>
 </header>
 <main class="wrap">
@@ -324,7 +487,7 @@ footer {padding:19px 2px 25px;flex-wrap:wrap}
     </section>
   </div>
   <div class="guide"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg>
-    <p id="description"></p><a id="timingLink" href="#cost">Capture cost ↓</a></div>
+    <div><p id="description"></p><p id="audition">Select Both to hear dry, then wet. Silent windows stay silent.</p></div><a id="timingLink" href="#cost">Capture cost ↓</a></div>
   <section class="panel log">
     <div class="row title">
       <div class="row"><h2>Matched events</h2><output id="count" aria-live="polite"></output></div>
@@ -360,6 +523,7 @@ footer {padding:19px 2px 25px;flex-wrap:wrap}
     <div class="inside">
       <p>Every change makes a fresh, bounded capture from the start state of the same five-second score. Drag the cursor or step with ← and →. Hold Shift to step 32 frames. Home and End reach the edges. Move Start to inspect other parts of the phrase.</p>
       <p><b>Both</b> overlays the two signals for the selected link. <b>Δ</b> shows wet minus dry. The vertical scale fits each comparison. The first clip button jumps to the first output sample that required saturation. Rail hits include exact full-scale samples, even if they needed no clipping.</p>
+      <p>Enable sound to hear up to 341 ms from the window start, including a little of the following score. Each pass uses the selected route and drive at 48 kHz. A pass with an entirely silent window stays quiet. Change a preset or waveform view to listen again.</p>
       <p>The dashed control target and solid applied value are local to the right channel of A’s main mix. CC1 moves Colour and Pan, CC74 moves Colour. A change glides over 240 frames. Control values appear as percentages. Audio readouts are signed sample counts.</p>
       <p>The spectrum uses a periodic Hann window and coherent gain correction. Move over it for a bin reading. Peak bin excludes DC. RMS and peak use 32,768 counts as 0 dBFS. A silent signal reads −∞.</p>
       <p>Event times are zero-based 48 kHz frames. The frame at the right boundary belongs to the next window. Port filtering happens before the 64-row limit. The burst adds 96 writes from frame 175917. A full event list never blocks the audio calculation.</p>
@@ -508,6 +672,7 @@ function cursor(frame,focus=false) {
   });
   for(const b of $('paths').children) b.setAttribute('aria-pressed',+b.dataset.frame===frame);
   if(focus) {
+    listenAtCursor();
     el.focus({preventScroll:true});
     if(el.getBoundingClientRect().top<0) el.scrollIntoView({block:'center'});
   }
@@ -570,12 +735,13 @@ function render(keep) {
   cursor(s.frame);
   spectrum();
 }
-function load(name) {
+function load(name,listen=true) {
   scene=name;
   shots[name].forEach((value,i)=>state[dimensions[i]]=value);
   all('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scene===scene));
   setMode('both');
   render();
+  if(listen) preview.play();
 }
 function setMode(m) {
   mode=m;
@@ -746,10 +912,54 @@ function spectrum() {
   }
 }
 
+// The inspector keeps typed views into its WASM memory. Use the same compiled
+// route in a second instance to hear the continuation without disturbing them.
+let previewAPI;
+function audition(start=state.first) {
+  const count = Math.min(16384, duration-start);
+  const channel = mode==='both' ? ['dry','wet'] : [mode];
+  const gap = hzRate * .06;
+  const pcm = new Float32Array(count * channel.length + gap * (channel.length-1));
+  const read = (dry,wet,side) => side==='dry' ? dry : side==='wet' ? wet : (wet-dry)/2;
+  const audible = channel.map(side=>data.p.some(p=>read(p.dry,p.wet,side)!==0));
+  if (!audible.some(Boolean)) return pcm;
+  function sample(i,dry,wet) {
+    const fade = Math.min(1,i/96,(count-i-1)/288);
+    for(let k=0;k<channel.length;k++)
+      if(audible[k]) pcm[k*(count+gap)+i] = fade * read(dry,wet,channel[k])/32768;
+  }
+  let i=0;
+  for (;i<count && start+i<state.first+state.n;i++) {
+    const p = data.p[start+i-state.first];
+    sample(i,p.dry,p.wet);
+  }
+  if (i===count) return pcm;
+  if (!previewAPI) {
+    previewAPI = new WebAssembly.Instance(wasm).exports;
+    previewAPI._initialize();
+  }
+  const a=previewAPI;
+  while (i<count) {
+    const first = Math.min(start+i,duration-8192);
+    if (!a.capture(first,8192,state.link,state.lane,state.port,state.gain,state.flood))
+      throw Error('Cannot render preview');
+    const words = new Int16Array(a.memory.buffer,a.points(),8192*6);
+    for (;i<count && start+i<first+8192;i++) {
+      const j = (start+i-first)*6;
+      sample(i,words[j],words[j+1]);
+    }
+  }
+  return pcm;
+}
+const preview = ProbeSound.mount(document,audition);
+function listenAtCursor() {
+  preview.play(()=>audition(Math.max(state.first,state.frame-96)));
+}
+
 function bind() {
   for(let n=64;n<=8192;n*=2) $('size').add(new Option(n.toLocaleString('en-US')+' frames',n));
   all('[data-scene]').forEach(button=>button.onclick=()=>load(button.dataset.scene));
-  all('[data-view]').forEach(button=>button.onclick=()=>{setMode(button.dataset.view);drawWave();});
+  all('[data-view]').forEach(button=>button.onclick=()=>{setMode(button.dataset.view);drawWave();preview.play();});
   for(const name of ['link','lane','port','gain']) $(name).oninput=e=>{
     state[name]=+e.target.value;
     render();
@@ -762,12 +972,18 @@ function bind() {
   };
   $('position').oninput=e=>move(+e.target.value);
   $('start').onchange=e=>move(Math.round(+e.target.value));
-  $('prev').onclick=()=>move(state.first-state.n/2);
-  $('next').onclick=()=>move(state.first+state.n/2);
+  $('prev').onclick=()=>{move(state.first-state.n/2);preview.play();};
+  $('next').onclick=()=>{move(state.first+state.n/2);preview.play();};
   $('flood').onchange=e=>{state.flood=Number(e.target.checked); render();};
   $('clip').onclick=()=>cursor(state.first+data.stats[9],true);
   $('reset').onclick=()=>load(scene);
   $('timingLink').onclick=()=>{$('cost').open=true;};
+  for(const name of ['link','lane','port','gain','size','start','position','flood'])
+    $(name).addEventListener('change',()=>preview.play());
+  $('screen').onpointerup=listenAtCursor;
+  $('screen').onkeyup=e=>{
+    if (/^(Arrow|Home|End)/.test(e.key)) listenAtCursor();
+  };
   $('screen').onkeydown=e=>{
     const step=e.shiftKey?32:1;
     const dest={Home:state.first,End:state.first+state.n-1,
@@ -796,14 +1012,15 @@ function bind() {
   $('fft').onpointerleave=()=>{hot=-1;spectrum();};
   new ResizeObserver(()=>{drawWave();spectrum();}).observe(document.querySelector('.compare'));
 }
+let wasm;
 try {
-  const wasm=new WebAssembly.Module(Uint8Array.from(atob(packet),ch=>ch.charCodeAt(0)));
+  wasm=new WebAssembly.Module(Uint8Array.from(atob(packet),ch=>ch.charCodeAt(0)));
   if(WebAssembly.Module.imports(wasm).length) throw Error('Expected an isolated module.');
   api=new WebAssembly.Instance(wasm).exports;
   api._initialize();
   bind();
   timing();
-  load(scene);
+  load(scene,false);
 } catch(e) {failure(e);}
 </script>
 </body>

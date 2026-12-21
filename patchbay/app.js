@@ -2,7 +2,10 @@ import { instantiate, configure, Renderer } from './engine.js'
 import { scene, names, tones, fxTypes, validate } from './rig.js'
 const $ = (id) => document.getElementById(id)
 const all = (q) => document.querySelectorAll(q)
-if (location.protocol !== 'file:') $('night-ferry').hidden = false
+if (location.protocol !== 'file:') {
+  $('night-ferry').hidden = false
+  $('demos').hidden = false
+}
 const paths = {
   play: 'M6 4v16l13-8z',
   stop: 'M5 5h14v14H5z',
@@ -98,6 +101,7 @@ const available = (k) => (slotMode && k === 2 ? [...new Set(current().slots)] : 
 function send(data) {
   sender?.(data)
 }
+const monitor = createMonitor({ start: boot, error: message => tell(message, true) })
 async function boot() {
   if (sender) {
     if (audio.state === 'suspended') await audio.resume()
@@ -105,7 +109,7 @@ async function boot() {
   }
   if (!booting)
     booting = (async () => {
-      audio = new AudioContext({ sampleRate: 48000, latencyHint: 'interactive' })
+      audio = monitor.context()
       await audio.resume()
       let node
       try {
@@ -134,12 +138,9 @@ async function boot() {
       }
       send({ config: state, listen: +$('listen').value, volume: +$('volume').value / 100 })
       if (locked) send({ cmd: [18] })
-      node.connect(audio.destination)
+      node.connect(monitor.output)
       active = true
       $('engine').classList.add('live')
-      $('enable').classList.add('on')
-      $('enable').textContent = 'Live'
-      $('enable').disabled = true
       status()
     })()
   try {
@@ -769,7 +770,7 @@ function load(s, guide = false) {
         'Play C4. The recorder gets C, the synth gets a chord.',
         'Listen to USB 1 / 2 for the mic and echo.',
         'Play the pattern. Switch between Monitor and USB.',
-        'Start audio. Low click on the left, high on the right.',
+        'Enable sound. Low click on the left, high on the right.',
         'Open Signal log and send seven events.',
         'Detector returns to Synth 1 one tick later.',
         'Choose a MIDI pad, then connect a synth to an audio sink.',
@@ -811,7 +812,6 @@ function init() {
     }
   }
   $('panic').onclick = () => panic(!locked)
-  $('enable').onclick = () => boot()
   $('volume').oninput = (e) => {
     $('vol').textContent = e.target.value + '%'
     send({ volume: e.target.value / 100 })

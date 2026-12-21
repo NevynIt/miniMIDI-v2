@@ -1,0 +1,1052 @@
+{
+  "rate": 48000,
+  "block": 64,
+  "presets": [
+    {
+      "name": "Felt",
+      "heat": 15,
+      "tone": 19,
+      "level": 70
+    },
+    {
+      "name": "Reed",
+      "heat": 91,
+      "tone": 47,
+      "level": 80
+    },
+    {
+      "name": "Brass",
+      "heat": 119,
+      "tone": 104,
+      "level": 92
+    }
+  ],
+  "sources": [
+    "APC",
+    "P-85",
+    "Browser"
+  ],
+  "operations": [
+    "keybed",
+    "panel",
+    "set",
+    "preset",
+    "navigate",
+    "focus",
+    "holdFeedback",
+    "lateFeedback",
+    "connect",
+    "release",
+    "panic"
+  ],
+  "results": [
+    "ok",
+    "applied",
+    "noChange",
+    "conflict",
+    "oldFeedback",
+    "oldSession",
+    "duplicate",
+    "offline",
+    "invalid",
+    "unbound",
+    "full"
+  ],
+  "views": "revision,page,focus,online,sustain,B4,chooser",
+  "format": "source,session,sequence,op,a,b,c,observedRevision,result",
+  "steps": [
+    {
+      "title": "APC catches B4",
+      "detail": "Press B4, lower Sustain, then release the key. Open Presets in the browser. The APC stays on Voice.",
+      "commands": [
+        [
+          0,
+          1,
+          1,
+          0,
+          144,
+          71,
+          91,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          2,
+          0,
+          176,
+          64,
+          127,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          3,
+          0,
+          128,
+          71,
+          0,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          1,
+          4,
+          1,
+          0,
+          0,
+          1,
+          0
+        ]
+      ],
+      "blocks": 30,
+      "frame": 1920,
+      "values": [
+        1,
+        91,
+        47,
+        80
+      ],
+      "owners": 1,
+      "views": [
+        [
+          1,
+          0,
+          0,
+          1,
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "crc32": "6ff11925"
+    },
+    {
+      "title": "Two players, one B4",
+      "detail": "On the P-85 hold the left pedal and tap B0 for Upper. Play B4 in the middle zone. Both players now own a single gate.",
+      "commands": [
+        [
+          1,
+          1,
+          1,
+          0,
+          176,
+          67,
+          127,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          2,
+          0,
+          144,
+          23,
+          91,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          3,
+          0,
+          128,
+          23,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          4,
+          0,
+          144,
+          71,
+          91,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          5,
+          0,
+          176,
+          64,
+          127,
+          1,
+          0
+        ]
+      ],
+      "blocks": 30,
+      "frame": 3840,
+      "values": [
+        1,
+        91,
+        47,
+        80
+      ],
+      "owners": 3,
+      "views": [
+        [
+          1,
+          0,
+          0,
+          1,
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "crc32": "86ec6cc9"
+    },
+    {
+      "title": "One preset reaches everyone",
+      "detail": "Tap D1 on the P-85 to recall Brass. Drive, Tone and Level change together. The focus on each surface stays put.",
+      "commands": [
+        [
+          1,
+          1,
+          6,
+          0,
+          144,
+          26,
+          91,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          7,
+          0,
+          128,
+          26,
+          0,
+          2,
+          0
+        ]
+      ],
+      "blocks": 30,
+      "frame": 5760,
+      "values": [
+        2,
+        119,
+        104,
+        92
+      ],
+      "owners": 3,
+      "views": [
+        [
+          2,
+          0,
+          0,
+          1,
+          1,
+          2,
+          0
+        ],
+        [
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "crc32": "f22d6aff"
+    },
+    {
+      "title": "The browser falls behind",
+      "detail": "Pause incoming browser feedback. Turn K2 up one tick on the APC. The piano sees Tone 105, the browser still shows 104.",
+      "commands": [
+        [
+          2,
+          1,
+          2,
+          6,
+          1,
+          0,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          1,
+          4,
+          1,
+          176,
+          49,
+          1,
+          2,
+          1
+        ]
+      ],
+      "blocks": 30,
+      "frame": 7680,
+      "values": [
+        3,
+        119,
+        105,
+        92
+      ],
+      "owners": 3,
+      "views": [
+        [
+          3,
+          0,
+          1,
+          1,
+          1,
+          2,
+          0
+        ],
+        [
+          3,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "crc32": "ce654f58"
+    },
+    {
+      "title": "An old edit loses",
+      "detail": "Try Felt from that older browser view. The owner rejects it and replies with the current values. B4 keeps ringing.",
+      "commands": [
+        [
+          2,
+          1,
+          3,
+          3,
+          0,
+          0,
+          0,
+          2,
+          3
+        ]
+      ],
+      "blocks": 30,
+      "frame": 9600,
+      "values": [
+        3,
+        119,
+        105,
+        92
+      ],
+      "owners": 3,
+      "views": [
+        [
+          3,
+          0,
+          1,
+          1,
+          1,
+          2,
+          0
+        ],
+        [
+          3,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          3,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "crc32": "72d11cb3"
+    },
+    {
+      "title": "Old feedback arrives",
+      "detail": "Deliver the old snapshot. It cannot rewind the browser. Resume updates, open Controls and focus Level.",
+      "commands": [
+        [
+          2,
+          1,
+          4,
+          7,
+          0,
+          0,
+          0,
+          3,
+          4
+        ],
+        [
+          2,
+          1,
+          5,
+          6,
+          0,
+          0,
+          0,
+          3,
+          0
+        ],
+        [
+          2,
+          1,
+          6,
+          4,
+          0,
+          0,
+          0,
+          3,
+          0
+        ],
+        [
+          2,
+          1,
+          7,
+          5,
+          2,
+          0,
+          0,
+          3,
+          0
+        ]
+      ],
+      "blocks": 30,
+      "frame": 11520,
+      "values": [
+        3,
+        119,
+        105,
+        92
+      ],
+      "owners": 3,
+      "views": [
+        [
+          3,
+          0,
+          1,
+          1,
+          1,
+          2,
+          0
+        ],
+        [
+          3,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          3,
+          0,
+          2,
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "crc32": "99d06ef0"
+    },
+    {
+      "title": "The browser changes Level",
+      "detail": "Set Level to 81. The three displays agree again. The APC still targets Tone and the piano still targets Upper.",
+      "commands": [
+        [
+          2,
+          1,
+          8,
+          2,
+          2,
+          81,
+          0,
+          3,
+          1
+        ]
+      ],
+      "blocks": 30,
+      "frame": 13440,
+      "values": [
+        4,
+        119,
+        105,
+        81
+      ],
+      "owners": 3,
+      "views": [
+        [
+          4,
+          0,
+          1,
+          1,
+          1,
+          2,
+          0
+        ],
+        [
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          4,
+          0,
+          2,
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "crc32": "d7ce1416"
+    },
+    {
+      "title": "Open the APC chooser",
+      "detail": "Send Shift + Select on cable 1. The sustained key on cable 0 and the piano stay live.",
+      "commands": [
+        [
+          0,
+          1,
+          5,
+          1,
+          144,
+          98,
+          127,
+          4,
+          0
+        ],
+        [
+          0,
+          1,
+          6,
+          1,
+          144,
+          86,
+          127,
+          4,
+          0
+        ],
+        [
+          0,
+          1,
+          7,
+          1,
+          128,
+          98,
+          0,
+          4,
+          0
+        ],
+        [
+          0,
+          1,
+          8,
+          1,
+          128,
+          86,
+          0,
+          4,
+          0
+        ]
+      ],
+      "blocks": 30,
+      "frame": 15360,
+      "values": [
+        4,
+        119,
+        105,
+        81
+      ],
+      "owners": 3,
+      "views": [
+        [
+          4,
+          0,
+          1,
+          1,
+          1,
+          2,
+          1
+        ],
+        [
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          4,
+          0,
+          2,
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "crc32": "cf8c3c63"
+    },
+    {
+      "title": "Only the APC changes page",
+      "detail": "Tap the second lit pad. Presets opens on the APC while the piano stays in Edit and the browser stays on Controls.",
+      "commands": [
+        [
+          0,
+          1,
+          9,
+          1,
+          144,
+          25,
+          127,
+          4,
+          0
+        ],
+        [
+          0,
+          1,
+          10,
+          1,
+          128,
+          25,
+          0,
+          4,
+          0
+        ]
+      ],
+      "blocks": 30,
+      "frame": 17280,
+      "values": [
+        4,
+        119,
+        105,
+        81
+      ],
+      "owners": 3,
+      "views": [
+        [
+          4,
+          1,
+          1,
+          1,
+          1,
+          2,
+          0
+        ],
+        [
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          4,
+          0,
+          2,
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "crc32": "2c8653ab"
+    },
+    {
+      "title": "Two independent pedals",
+      "detail": "Lift the left pedal, then release B4 on the P-85. The right pedal holds its share of B4. Both keybeds are now hands free.",
+      "commands": [
+        [
+          1,
+          1,
+          8,
+          0,
+          176,
+          67,
+          0,
+          4,
+          0
+        ],
+        [
+          1,
+          1,
+          9,
+          0,
+          128,
+          71,
+          0,
+          4,
+          0
+        ]
+      ],
+      "blocks": 30,
+      "frame": 19200,
+      "values": [
+        4,
+        119,
+        105,
+        81
+      ],
+      "owners": 3,
+      "views": [
+        [
+          4,
+          1,
+          1,
+          1,
+          1,
+          2,
+          0
+        ],
+        [
+          4,
+          0,
+          1,
+          1,
+          1,
+          2,
+          0
+        ],
+        [
+          4,
+          0,
+          2,
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "crc32": "9829fe5e"
+    },
+    {
+      "title": "Unplug the APC",
+      "detail": "Disconnect its two simulated cables together. Only the P-85 pedal now owns B4.",
+      "commands": [
+        [
+          0,
+          1,
+          11,
+          8,
+          0,
+          0,
+          0,
+          4,
+          0
+        ]
+      ],
+      "blocks": 30,
+      "frame": 21120,
+      "values": [
+        4,
+        119,
+        105,
+        81
+      ],
+      "owners": 2,
+      "views": [
+        [
+          4,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          4,
+          0,
+          1,
+          1,
+          1,
+          2,
+          0
+        ],
+        [
+          4,
+          0,
+          2,
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "crc32": "e007013d"
+    },
+    {
+      "title": "Edit while disconnected",
+      "detail": "Change Drive to 92 from the browser. The piano sees the change immediately. The APC is offline.",
+      "commands": [
+        [
+          2,
+          1,
+          9,
+          5,
+          0,
+          0,
+          0,
+          4,
+          0
+        ],
+        [
+          2,
+          1,
+          10,
+          2,
+          0,
+          92,
+          0,
+          4,
+          1
+        ]
+      ],
+      "blocks": 30,
+      "frame": 23040,
+      "values": [
+        5,
+        92,
+        105,
+        81
+      ],
+      "owners": 2,
+      "views": [
+        [
+          4,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          1,
+          1,
+          1,
+          2,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "crc32": "52154bb2"
+    },
+    {
+      "title": "Reconnect without replaying keys",
+      "detail": "Reconnect the APC. It keeps its page and gets the latest values. A snapshot from its old session is discarded.",
+      "commands": [
+        [
+          0,
+          1,
+          12,
+          8,
+          1,
+          0,
+          0,
+          4,
+          0
+        ],
+        [
+          0,
+          2,
+          1,
+          7,
+          0,
+          0,
+          0,
+          5,
+          4
+        ]
+      ],
+      "blocks": 30,
+      "frame": 24960,
+      "values": [
+        5,
+        92,
+        105,
+        81
+      ],
+      "owners": 2,
+      "views": [
+        [
+          5,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          1,
+          1,
+          1,
+          2,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "crc32": "61ae5595"
+    },
+    {
+      "title": "Last pedal up",
+      "detail": "Lift the P-85 sustain pedal. The one B4 gate closes on the final release. All three views agree on the same instrument.",
+      "commands": [
+        [
+          1,
+          1,
+          10,
+          0,
+          176,
+          64,
+          0,
+          5,
+          0
+        ]
+      ],
+      "blocks": 480,
+      "frame": 55680,
+      "values": [
+        5,
+        92,
+        105,
+        81
+      ],
+      "owners": 0,
+      "views": [
+        [
+          5,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "crc32": "3d944960"
+    }
+  ]
+}

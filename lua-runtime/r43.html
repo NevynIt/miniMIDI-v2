@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Two shells, one take · miniMIDI Lua</title>
+  <style>
+    * { box-sizing:border-box }
+    :root { --ink:#153a38; --muted:#4b645e; --lime:#d0f882; --rule:#c9d4c9 }
+    body { margin:0; color:var(--ink); background:#f5f4ed; font:16px/1.5 system-ui,sans-serif }
+    header,main,footer { width:min(1150px,93%); margin:auto }
+    header,.intro,footer,.row,.brand { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+    header,footer,.intro { justify-content:space-between }
+    header,footer { padding:18px 0; font-size:14px; font-weight:600 }
+    header { border-bottom:1px solid var(--rule) }
+    a { color:inherit; text-underline-offset:4px }
+    .brand { text-decoration:none; font-size:20px; letter-spacing:-.7px; font-weight:800; gap:8px }
+    .intro { padding:40px 0 28px }
+    h1 { font-size:clamp(39px,6.1vw,76px); line-height:1.04; letter-spacing:-.065em; margin:10px 0 }
+    h2 { font-size:clamp(23px,3vw,30px); line-height:1.16; letter-spacing:-.04em; margin:10px 0 }
+    small,dt,.port { font:700 12px/1.5 ui-monospace,monospace; text-transform:uppercase; letter-spacing:.075em }
+    .intro p,p { margin:8px 0 0; color:var(--muted); max-width:67ch }
+    .try { border-radius:10px; text-decoration:none; background:var(--lime); border:1px solid #accd6c;
+      padding:14px 20px; font-weight:750; display:inline-block }
+    .try:hover { background:#bcf054 }
+    dl { display:grid; grid-template-columns:1fr 1.65fr 1fr; margin:0; padding:22px 0;
+      border-block:1px solid var(--rule); gap:20px }
+    dl div { min-width:0 }
+    dl div+div { border-left:1px solid var(--rule); padding-left:25px }
+    dt { color:var(--muted) }
+    dd { margin:0; font-weight:700; font-size:clamp(26px,3.8vw,40px); letter-spacing:-.05em }
+    dd+dd { color:var(--muted); font-weight:450; font-size:14px; letter-spacing:0 }
+    #timing { width:48%; height:42px; margin-left:12px; vertical-align:middle }
+    section { padding:26px 0 20px }
+    button { font:650 14px/1.4 system-ui; cursor:pointer; padding:10px 14px; border-radius:9px;
+      color:inherit; border:1px solid #b9c9bd; background:transparent }
+    button:hover { background:#e4ecdd }
+    button[aria-pressed=true] { color:white; background:var(--ink); border-color:var(--ink) }
+    :focus-visible { outline:3px solid #df6727; outline-offset:3px }
+    #cases { gap:8px }
+    article { display:grid; grid-template-columns:1fr 2.2fr; gap:28px; margin-top:20px }
+    aside { padding:8px 0 }
+    aside a { display:inline-block; font-weight:650; margin-top:20px }
+    #log { border-radius:14px; background:#102e2e; color:#f8faef; min-width:0; padding:10px 18px }
+    .line { display:grid; grid-template-columns:61px 1.25fr 1fr; gap:12px; align-items:baseline;
+      padding:10px 0; font:14px/1.55 ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere; tab-size:3 }
+    .line.playing { background:#234f49; border-radius:5px }
+    .line+.line { border-top:1px solid #284644 }
+    .port { color:#8ce4e4 }
+    .CDC { color:#ffd68f }
+    .reply { color:var(--lime) }
+    .notes { display:grid; grid-template-columns:repeat(3,1fr); gap:24px;
+      border-block:1px solid var(--rule); padding:22px 0; font-size:15px }
+    .notes p { margin:0 }
+    .notes strong { display:block; color:var(--ink); margin-bottom:6px }
+    @media(max-width:900px) {
+      #timing { display:none }
+      article { grid-template-columns:1fr; gap:12px; margin-top:10px }
+      aside a { margin-top:12px }
+      aside p { max-width:unset }
+    }
+    @media(max-width:690px) {
+      .intro { padding:24px 0 }
+      .notes { grid-template-columns:1fr; gap:16px }
+      dl { grid-template-columns:1fr 1fr; gap:12px; padding:14px 0 }
+      dl div+div { border:0; padding:0 }
+      dl div:nth-child(2) { grid-row:2; grid-column:1/-1 }
+      #timing { display:inline-block; width:45% }
+      dt,small { font-size:11px }
+      dd+dd { font-size:13px }
+      .line { grid-template-columns:53px 1fr; gap:2px 6px; font-size:13px }
+      .reply { grid-column:2 }
+      #log { padding:6px 12px }
+      button { font-size:13px; padding:9px 10px }
+    }
+  </style>
+<style>header .brand { white-space: nowrap; flex-wrap: nowrap; }
+header .brand svg { flex: none; }
+header #listen {
+  cursor: pointer;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #99b958;
+  border-radius: 9px;
+  background: #d0f882;
+  color: #123333;
+  white-space: nowrap;
+  font: 700 14px/1.3 system-ui, sans-serif;
+}
+header #listen[aria-pressed=true] {
+  background: #123333;
+  color: #dcff9c;
+  border-color: #8dba4e;
+}
+header #listen:hover { box-shadow: inset 0 0 0 2px currentColor; }
+header #listen:focus-visible, header a.brand:focus-visible {
+  outline: 3px solid #eb772c;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #102e2e;
+}
+#soundError:not(:empty) {
+  display: block;
+  margin: 8px auto;
+  width: min(94%, 1160px);
+  font: 600 14px/1.5 system-ui;
+}
+@media (max-width: 510px) {
+  header #listen { padding: 6px 9px; font-size: 13px; }
+}
+/* Keep mute within reach while a score, trace or console is in view. */
+body > header { position: sticky; top: 0; z-index: 20; }
+body > header:has(> .brand) { background: inherit; }
+html { scroll-padding-top: 85px; }
+@media (max-width: 700px) {
+  body > header:has(> .brand) { padding: 10px 0; gap: 9px; }
+  body > header > .brand + :is(nav, .row, a) {
+    order: 2; flex: 1 0 100%; justify-content: flex-start;
+  }
+  html { scroll-padding-top: 120px; }
+}
+</style></head>
+<body>
+  <header>
+    <a href="../" class="brand" aria-label="miniMIDI labs index">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="currentColor"/>
+        <path d="M7 14v4m4-9v14m4-7v4m4-13v18m4-14v10" stroke="#d0f882" stroke-width="2.6"/>
+      </svg>miniMIDI
+    </a>
+    <a href="./">Lua studio</a>
+    <button type="button" id="listen" aria-pressed="false">Enable sound</button>
+</header><div id="soundError" role="status"></div><script>// Share the choice across labs. Each document waits for its own user gesture.
+window.LabSound = (() => {
+  // A downloaded page has no HTTP origin for its root-relative menu.
+  const home = document.querySelector("header a.brand");
+  if (location.protocol === "file:" && home.getAttribute("href") === "/minimidi")
+    home.href = "https://ai.dweomyr.it/minimidi";
+  const button = document.getElementById("listen");
+  const error = document.getElementById("soundError");
+  const sources = new Set();
+  const key = "minimidi.sound";
+  let storage, preferred = false, memoryOnly = false;
+  let context, master, next = 0, session = 0;
+  // A one-shot action can schedule its first note while resume() is pending.
+  const enabled = () => !!context && context.state !== "closed";
+
+  function apply(on) {
+    preferred = on;
+    if (!on) mute();
+    error.textContent = "";
+    button.textContent = on ? "Mute sound" : "Enable sound";
+    button.setAttribute("aria-pressed", String(on));
+  }
+  function restore() {
+    if (memoryOnly) return;
+    try {
+      storage = window.localStorage;
+      apply(storage.getItem(key) === "on");
+    } catch {
+      // Storage may be unavailable in a private window or a downloaded page.
+    }
+  }
+  function stop() {
+    session++;
+    next = 0;
+    for (const src of sources) {
+      src.disconnect();
+      src.stop();
+    }
+    sources.clear();
+  }
+  function mute() {
+    if (!context) return;
+    master.gain.value = 0;
+    master.disconnect();
+    stop();
+    const old = context;
+    context = master = null;
+    window.dispatchEvent(new Event("soundmute"));
+    old.close().catch(() => {});
+  }
+  async function activate() {
+    if (!preferred || document.hidden || context?.state === "running") return;
+    error.textContent = "";
+    let opening = context;
+    try {
+      if (!opening) {
+        opening = new AudioContext();
+        master = opening.createGain();
+        master.gain.value = 0.45;
+        master.connect(opening.destination);
+        session++;
+        context = opening;
+      }
+      await opening.resume();
+      if (opening.state !== "running") throw Error();
+    } catch {
+      if (context !== opening) return;
+      mute();
+      error.textContent = "Sound unavailable. Check your browser’s audio settings.";
+    }
+  }
+  button.onclick = () => {
+    apply(!preferred);
+    try {
+      storage.setItem(key, preferred ? "on" : "off");
+      memoryOnly = false;
+    } catch {
+      memoryOnly = true;
+    }
+    if (preferred) activate();
+  };
+  restore();
+  window.addEventListener("pageshow", restore);
+  window.addEventListener("storage", (event) => {
+    if (event.key !== key && event.key !== null) return;
+    if (event.storageArea && event.storageArea !== storage) return;
+    memoryOnly = false;
+    apply(event.newValue === "on");
+  });
+  // Run before a pad, keyboard or one-shot preview handles the same gesture.
+  function gesture(event) {
+    if (!preferred || !event.isTrusted || event.target.closest?.("#listen, a")) return;
+    if (event.type === "keydown" && ["Tab", "Shift", "Control", "Alt", "Meta", "Escape"].includes(event.key)) return;
+    activate();
+  }
+  for (const type of ["pointerdown", "keydown", "click"])
+    window.addEventListener(type, gesture, true);
+  window.addEventListener("pagehide", mute);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) mute();
+  });
+
+  function track(source) {
+    sources.add(source);
+    source.onended = () => {
+      source.disconnect();
+      sources.delete(source);
+    };
+  }
+  // Keep the 48 kHz render clock. AudioBuffer handles device resampling.
+  function bufferSource(left, right) {
+    if (!enabled() || !left.length) return;
+    const buffer = context.createBuffer(right ? 2 : 1, left.length, 48000);
+    buffer.copyToChannel(left, 0);
+    if (right) buffer.copyToChannel(right, 1);
+    const src = context.createBufferSource();
+    src.buffer = buffer;
+    src.connect(master);
+    track(src);
+    return src;
+  }
+  function clip(left, right) {
+    bufferSource(left, right)?.start();
+  }
+  function pcm(left, right) {
+    const src = bufferSource(left, right);
+    if (!src) return;
+    const now = context.currentTime;
+    if (next < now) next = now + 0.035;
+    src.start(next);
+    next += src.buffer.duration;
+  }
+  // Short, velocity-sensitive voices for MIDI events and data without a PCM sink.
+  function note(key, velocity, duration = 0.34, delay = 0, pan = 0, bright = false) {
+    if (!enabled() || !(velocity > 0) || !(key >= 0 && key <= 127) || sources.size >= 96) return;
+    const audio = context;
+    const src = audio.createOscillator();
+    const gain = audio.createGain();
+    const stereo = audio.createStereoPanner();
+    const t = audio.currentTime + 0.008 + delay;
+    stereo.pan.value = pan;
+    src.type = bright ? "triangle" : "sine";
+    src.frequency.value = 440 * 2 ** ((key - 69) / 12);
+    src.connect(gain).connect(stereo).connect(master);
+    const level = Math.min(127, velocity) / 550;
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(level, t + 0.008);
+    gain.gain.exponentialRampToValueAtTime(level * 0.38, t + duration * 0.65);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+    track(src);
+    src.start(t);
+    src.stop(t + duration + 0.01);
+    return () => {
+      if (!sources.has(src)) return;
+      const now = audio.currentTime;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setTargetAtTime(0, now, 0.004);
+      src.stop(now + 0.024);
+    };
+  }
+  return {
+    get preferred() { return preferred; },
+    get enabled() { return enabled(); },
+    get session() { return session; },
+    get queued() { return enabled() ? next - context.currentTime : 0; },
+    pcm, clip, note, stop,
+  };
+})();
+</script>
+  <main>
+    <div class="intro">
+      <div>
+        <small>R43 &nbsp; / &nbsp; YD A · RP2040 · 125 MHz &nbsp; / &nbsp; <time datetime="2026-12-20">20&nbsp;Dec&nbsp;2026</time></small>
+        <h1>Two shells, one&nbsp;take</h1>
+        <p>Arm track 3 over UART0. Play a note over USB. Close both Lua shells.<br>
+          The sequencer keeps recording in RAM.</p>
+      </div>
+      <a class="try" href="r69.html#take">Try the simulation ↗</a>
+    </div>
+    <dl aria-label="Measured on YD A">
+      <div><dt>Replies checked</dt><dd>128 / 128</dd><dd>USB CDC + UART0</dd></div>
+      <div><dt>Median time for both replies</dt>
+        <dd><span id="median"></span> ms<svg id="timing" role="img" aria-label="64 paired round trips, scaled from zero" viewBox="0 0 192 44" preserveAspectRatio="none"></svg></dd>
+        <dd id="tails"></dd>
+      </div>
+      <div><dt>Lua after exit</dt><dd>0 B</dd><dd>Heap, stack and contexts</dd></div>
+    </dl>
+    <section aria-label="Recorded terminal exchanges">
+      <div class="row" id="cases" role="group" aria-label="Choose a bench test"></div>
+      <article>
+        <aside aria-live="polite">
+          <small>From the bench log</small>
+          <h2 id="heading"></h2>
+          <p id="caption"></p>
+          <p><button id="phrase">Play exchange</button></p>
+          <p id="key">Enable sound, then choose a test. USB replies play on the left, UART on the right. The two takes use their recorded MIDI keys and velocities. Empty replies are rests.</p>
+          <a href="r43.txt">Full serial transcript ↗</a>
+        </aside>
+        <div id="log" aria-label="Selected commands and replies"></div>
+      </article>
+    </section>
+    <div class="notes">
+      <p><strong>What stayed in memory</strong>Two fresh shells used 28,082 B of heap, a 24,576 B shared stack and 288 B of contexts. Exiting released all three. Firmware, transport buffers and the score still occupy RAM.</p>
+      <p><strong>What to watch under load</strong>The longest measured service gap was 14.86 ms. The timing bars include USB, the probe and host scheduling. This silent build used a 48 kHz virtual clock with 1 ms steps.</p>
+      <p><strong>What remains for R56</strong>UART0 used GP0/1 at 115200 8N1. GP4/5 stayed free for TDM and GP20/21 for wired audio. UART1 runs in the simulator. The third physical link needs the next harness.</p>
+    </div>
+  </main>
+  <footer>
+    <a href="r69.html">Three-console simulator ↗</a>
+    <span>Silent bench capture · browser preview only</span>
+  </footer>
+  <script type="application/json" id="capture">{"events": [["CDC", "!probe", "lua=0 peak=0 gap_us=539 turn_us=0 command_us=0 rx=0,0 sent=0,0 match=0,0 drops=0 errors=0 clock=125000000 uarts=1 stack_used=0 rx_errors=0,0"], ["CDC", "!probe", "lua=0 peak=0 gap_us=947 turn_us=0 command_us=0 rx=0,0 sent=0,0 match=0,0 drops=0 errors=0 clock=125000000 uarts=1 stack_used=0 rx_errors=0,0"], ["UART0", ":pwd", "/"], ["CDC", "!zero", "OK"], ["UART0", ":status", "Lua 0 B | peak 0 | stack 0 | contexts 0 | delay 0 | free 106496 | voices 0 | blocks 0 | errors 0"], ["CDC", "?6*7", "42"], ["UART0", "6*7", "42"], ["CDC", "x=1 [partial]", ""], ["UART0", "x=2 [partial]", ""], ["CDC", "1; print(x+1)", "12"], ["UART0", "2; print(x+1)", "23"], ["CDC", ":status", "Lua 28082 B | peak 28721 | stack 24576 | contexts 288 | delay 0 | free 53550 | voices 0 | blocks 0 | errors 0\n#0 shell 14041 B | 2 turns | console\n#1 shell 14041 B | 2 turns | console"], ["CDC", "!probe", "lua=28082 peak=28721 gap_us=14052 turn_us=1315 command_us=13731 rx=34,0 sent=0,0 match=0,0 drops=0 errors=0 clock=125000000 uarts=1 stack_used=1532 rx_errors=0,0"], ["Both", "x*100+i for i=0..63", "128/128 checked replies"], ["CDC", "mm.seq.recordStart()", "read\tplay\t0"], ["CDC", "mm.seq.recordStart('fir [partial]", ""], ["CDC", "[close \u00b7 DTR low]", ""], ["UART0", ":status", "Lua 24694 B | peak 53986 | stack 24576 | contexts 144 | delay 0 | free 57082 | voices 0 | blocks 0 | errors 0\n#1 shell 24694 B | 66 turns | console"], ["UART0", "x", "22"], ["UART0", "mm.seq.recordStart('firstNote')", "applied\tfirstNote\t1"], ["CDC", "x", "nil"], ["CDC", "mm.seq.recordStart()", "read\tfirstNote\t1"], ["CDC", "mm.seq.recordStart('pl [partial]", ""], ["UART0", "mm.seq.recordStart()", "read\tfirstNote\t1"], ["CDC", "ay')", "applied\tplay\t2"], ["UART0", "mm.seq.record(3)", "true"], ["CDC", "mm.seq.state()", "false\t3\t-1\t0\t0"], ["CDC", "mm.seq.play()", "true"], ["UART0", "mm.seq.note(50,74)", "true"], ["CDC", "mm.seq.state()", "true\t-3\t3\t12144\t1"], ["CDC", "mm.seq.recordStart('firstNote')", "busy\tplay\t2"], ["UART0", "mm.seq.note(50,0)", "true"], ["UART0", "mm.seq.stop()", "false\t-3\t-1\t13056\t2"], ["CDC", "mm.seq.recordStart('firstNote')", "applied\tfirstNote\t3"], ["UART0", "mm.seq.recordStart()", "read\tfirstNote\t3"], ["UART0", "mm.seq.record(3)", "true"], ["CDC", "mm.seq.note(53,0)", "true"], ["UART0", "mm.seq.state()", "false\t3\t-1\t13056\t2"], ["CDC", "mm.seq.note(53,80)", "true"], ["UART0", "mm.seq.state()", "true\t-3\t3\t13248\t3"], ["CDC", "exit", "closed"], ["UART0", "exit", "closed"], ["UART0", ":status", "Lua 0 B | peak 53986 | stack 0 | contexts 0 | delay 0 | free 106496 | voices 0 | blocks 0 | errors 0"], ["CDC", "mm.seq.state()", "true\t-3\t3\t18336\t3"], ["UART0", "mm.seq.note(53,0)", "true"], ["UART0", ":panic", "silenced"], ["CDC", "mm.seq.state()", "false\t-3\t-1\t19392\t4"], ["CDC", "mm.seq.play()", "false"], ["UART0", ":resume", "resumed"], ["CDC", "mm.seq.state()", "false\t-3\t-1\t19392\t4"], ["CDC", "!probe", "lua=29903 peak=53986 gap_us=14861 turn_us=1879 command_us=13731 rx=855,0 sent=0,0 match=0,0 drops=0 errors=0 clock=125000000 uarts=1 stack_used=1532 rx_errors=0,0"], ["CDC", "!pro [partial]", ""], ["CDC", "?2+3", "5"], ["CDC", "x=71; print(x)", "71"], ["UART0", "x=82; print(x)", "82"], ["UART0", "x=99 [partial]", ""], ["UART0", "[bridge off, reopen and drain]", ""], ["UART0", "Ctrl-]", ""], ["UART0", "x", "nil"], ["UART0", "x=82; print(x)", "82"], ["CDC", "x", "nil"], ["UART0", "mm.seq.play()", "true"], ["CDC", "while true do end", ""], ["UART0", "x", "82"], ["UART0", ":panic", "silenced"], ["UART0", "mm.seq.state()", "false\t-3\t-1\t21600\t4"], ["UART0", ":resume", "resumed"], ["CDC", "Ctrl-C", "interrupted"], ["CDC", ":status", "Lua 17779 B | peak 53986 | stack 24576 | contexts 144 | delay 0 | free 63997 | voices 0 | blocks 0 | errors 0\n#1 shell 17779 B | 5 turns | console"], ["CDC", "string.rep('x',50000)", "ERR not enough memory"], ["CDC", ":pwd", "/"], ["CDC", "21*2", "42"], ["CDC", "for i=1,512 do print(string.rep('z',191)) mm.sleep(1) end [reader paused]", ""], ["UART0", "mm.seq.recordStart()", "read\tfirstNote\t3"], ["UART0", "x", "82"], ["UART0", ":status", "Lua 44445 B | peak 53986 | stack 24576 | contexts 288 | delay 0 | free 37187 | voices 0 | blocks 0 | errors 1\n#0 shell 24219 B | 563 turns | console\n#1 shell 20226 B | 7 turns | console\nport 0 dropped 89024 bytes"], ["CDC", "[drain]", "9280 bytes"], ["CDC", "mm.seq.recordStart()", "read\tfirstNote\t3"], ["CDC", "local a,b,c=mm.seq.recordStart('play'); mm.sleep(400); print(a,b,c) [close before reply]", ""], ["UART0", "mm.seq.recordStart()", "read\tplay\t4"], ["CDC", "mm.seq.recordStart()", "read\tplay\t4"], ["UART0", "x", "82"], ["CDC", "!probe", "lua=36395 peak=53986 gap_us=14861 turn_us=2167 command_us=13731 rx=997,0 sent=0,0 match=0,0 drops=0 errors=1 clock=125000000 uarts=1 stack_used=1716 rx_errors=0,0"], ["UART0", "exit", "closed"], ["CDC", "exit", "closed"], ["CDC", ":status", "Lua 0 B | peak 53986 | stack 0 | contexts 0 | delay 0 | free 106496 | voices 0 | blocks 0 | errors 1"]], "pair_us": [9713, 9566, 10115, 9242, 9073, 9224, 9259, 9258, 9311, 9258, 13678, 9450, 9188, 9332, 8666, 9519, 9607, 9103, 8691, 8995, 8930, 13081, 9180, 9407, 9000, 9186, 8850, 8720, 8954, 9188, 9408, 8797, 13280, 9074, 9016, 8915, 8841, 8907, 8774, 9118, 9024, 8992, 9254, 13575, 9464, 9230, 9547, 9145, 8761, 8933, 8901, 8973, 9177, 8955, 13031, 9099, 8963, 9113, 9179, 8801, 8736, 8975, 8605, 8883]}</script>
+  <script>
+    const $ = id => document.getElementById(id);
+    const {events, pair_us} = JSON.parse($("capture").textContent);
+    const ordered = pair_us.slice().sort((a,b) => a-b);
+    const ms = x => (x/1000).toFixed(2);
+    $("median").textContent = ms((ordered[31]+ordered[32])/2);
+    $("tails").textContent = "64 pairs · p95 " + ms(ordered[60]) + " ms · max " + ms(ordered[63]) + " ms";
+    pair_us.forEach((v,i) => {
+      const bar = document.createElementNS("http://www.w3.org/2000/svg","rect");
+      const h = Math.round(v/ordered[63]*43);
+      for(const [k,n] of Object.entries({x:i*3,y:44-h,width:2,height:h,fill:v>=ordered[60]?"#a75027":"#448679"}))
+        bar.setAttribute(k,n);
+      const title = document.createElementNS(bar.namespaceURI,"title");
+      title.textContent = "Pair " + (i+1) + " · " + ms(v) + " ms";
+      bar.append(title);
+      $("timing").append(bar);
+    });
+    const cases = [
+      ["Private shells", "Same variable, two values",
+       "Each terminal sent half a line. Finishing the lines set x to 11 over USB and 22 over UART0. The board answered all 64 pairs of numbered expressions correctly.",
+       [5,6,7,8,9,10,13]],
+      ["Reconnect", "Discard an unfinished edit",
+       "USB disconnected halfway through a change. UART0 kept its private x and applied First note. The new USB shell had no x and read the shared setting at revision 1.",
+       [14,15,16,18,19,20,21]],
+      ["Record", "Check the applied setting",
+       "A split USB command selected Play at revision 2. First note returned busy during the take. After Stop, both ports agreed on First note at revision 3.",
+       [22,23,24,25,27,28,30,31,32,33,34]],
+      ["Exit Lua", "The clock keeps moving",
+       "Track 3 kept recording as both shells closed. Native status showed zero Lua allocation. A new USB shell found frame 18,336, up from 13,248. The state fields are playing, armed track, recorder, frame and row count.",
+       [35,38,39,40,41,42,43,44]],
+      ["Recovery", "Interrupt a busy shell",
+       "While USB ran a loop, UART0 stopped the transport with native Panic. Ctrl-C ended the loop. Even after an intentional allocation failure, the native prompt and Lua answered again.",
+       [62,63,64,66,67,69,70,71]],
+      ["Slow reader", "Keep UART0 responsive",
+       "USB stopped reading while Lua printed 98,304 bytes. UART0 still replied. The device counted 89,024 discarded bytes and the host drained the other 9,280.",
+       [72,73,74,75,76]],
+      ["Lost reply", "Read before retrying",
+       "USB applied Play, then closed before the delayed reply. UART0 saw revision 4 and the new USB shell confirmed it. Retrying the write would have changed the revision again.",
+       [77,78,79,80,81,83,84,85]]
+    ];
+    const help = $("key").textContent;
+    let highlights = [];
+    function clear() {
+      highlights.forEach(clearTimeout);
+      highlights = [];
+      for (const el of $("log").children) el.classList.remove("playing");
+    }
+    window.addEventListener("soundmute", clear);
+    function play(ids) {
+      clear();
+      LabSound.stop();
+      if (!LabSound.enabled) return;
+      $("key").textContent = help;
+      // The transcript has order but no per-command timestamps. Give each
+      // exchange an eighth note. Reply length selects a pentatonic degree.
+      const beat = 0.19;
+      const rows = ids.map(id => events[id]);
+      rows.forEach(([port, tx, rx], j) => {
+        const line = $("log").children[j];
+        const pan = port === "CDC" ? -0.65 : port === "UART0" ? 0.65 : 0;
+        const note = /^mm\.seq\.note\((\d+),(\d+)\)/.exec(tx);
+        if (note && rx === "true" && Number(note[2])) {
+          const off = rows.findIndex(([,cmd], k) => k>j && cmd === "mm.seq.note(" + note[1] + ",0)");
+          LabSound.note(+note[1], +note[2], beat * (off>j ? off-j : 1), j*beat, pan, true);
+        } else if (rx && !note) {
+          const degree = [0,3,5,7,10][rx.length % 5];
+          LabSound.note(62 + degree, 52, 0.29, j*beat, pan, port === "UART0");
+        }
+        highlights.push(setTimeout(() => line.classList.add("playing"), j*beat*1000),
+          setTimeout(() => line.classList.remove("playing"), (j+1)*beat*1000));
+      });
+    }
+    function show(i) {
+      const [,title,caption,ids] = cases[i];
+      $("heading").textContent = title;
+      $("phrase").onclick = () => play(ids);
+      $("caption").textContent = caption;
+      $("log").replaceChildren();
+      for(const index of ids) {
+        const [port,tx,rx] = events[index];
+        const line = document.createElement("div");
+        line.className = "line";
+        for(const [cls,text] of [["port "+port,port],["command",tx],["reply",rx]]) {
+          const field = document.createElement("span");
+          field.className = cls;
+          field.textContent = text;
+          line.append(field);
+        }
+        $("log").append(line);
+      }
+      Array.from($("cases").children).forEach((el,k)=>el.setAttribute("aria-pressed",k===i));
+    }
+    cases.forEach(([label],i) => {
+      const b = document.createElement("button");
+      b.textContent = label;
+      b.onclick = () => {show(i); play(cases[i][3]);};
+      $("cases").append(b);
+    });
+    show(3);
+  </script>
+</body>
+</html>

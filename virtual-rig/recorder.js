@@ -36,7 +36,7 @@ export function createRecorder(port) {
   }
   function enable(active) {
     button.disabled = !active
-    if (!chunks) status.textContent = active ? 'Stereo · 48 kHz · up to 2 min' : 'Start audio here to record the stereo master.'
+    if (!chunks) status.textContent = active ? 'Stereo · 48 kHz · up to 2 min' : 'Monitor the rig in this tab to record the stereo master.'
   }
   button.onclick = () => {
     if (chunks) {

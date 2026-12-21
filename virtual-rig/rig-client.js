@@ -1,3 +1,5 @@
+import { soundToggle } from './three/sound.js'
+import { phrase } from './three/phrase.js'
 import { createApcControls } from './apc-controls.js'
 import { bank } from './lib/bank.js'
 import { inputs, slots, clock, stripName } from './model.js'
@@ -10,7 +12,7 @@ const $$ = selector => document.querySelectorAll(selector)
 const page = document.body.dataset.page
 const query = new URLSearchParams(location.search)
 let player = query.get('id')
-let self, rig, topology, port, context, node, starting, ownsSound = false
+let self, rig, topology, port, context, node, ownsSound = false
 let apc, wiring, noticeTimer, ready = false, frozen = false
 const recording = page==='mixer' ? createRecorder(()=>node?.port) : null
 const notes = new Map()
@@ -32,63 +34,85 @@ const meterBars = values => {
   window.scoreRig?.levels(values)
 }
 
-function silence() {
-  recording?.detach()
-  node?.disconnect()
-  node = undefined
-  context?.close()
-  context = undefined
-  ownsSound = false
+let previewPending = false
+function audioControls(enabled) {
+  const elsewhere = rig?.owner && rig.owner !== self
+  $('#moveAudio').hidden = !enabled || !elsewhere
+  $('#previewPhrase').hidden = !enabled || !rig || !!elsewhere
 }
-
-async function startSound() {
-  $('#listen').disabled = true
-  try {
-    const ctx = context = new AudioContext({sampleRate:48000,latencyHint:'interactive'})
+const sound = soundToggle({
+  changed:audioControls,
+  // Editing or playing in a second tab must not take audio from the mixer.
+  wake:()=>!rig?.owner,
+  options:{sampleRate:48000},
+  warn:text=>message(text,true),
+  async start({context:ctx, output, current}) {
     const [module] = await Promise.all([
       fetch('./lib/audio.wasm').then(r=>r.arrayBuffer()).then(WebAssembly.compile),
-      ctx.audioWorklet.addModule('./audio.js'), ctx.resume()
+      ctx.audioWorklet.addModule('./audio.js')
     ])
-    if (context !== ctx) return
+    if (!current()) return
+    context = ctx
     node = new AudioWorkletNode(ctx,'studio',{numberOfInputs:0,outputChannelCount:[2],processorOptions:{module}})
     node.port.onmessage = ({data}) => {
-      if (!ownsSound) return
+      if (!current() || !ownsSound) return
       if (data.type === 'pcm') recording?.receive(data)
       else post(data)
     }
     node.onprocessorerror = () => {
-      message('Audio stopped. Restart audio to reload the rack.',true)
-      post({type:'silent'})
-      silence()
+      if (!current()) return
+      sound.mute()
+      message('Audio stopped. Play again to reload the rack.',true)
     }
-    node.connect(ctx.destination)
+    node.connect(output)
     post({type:'audio'})
-  } catch (error) {
-    silence()
-    message('Audio could not start. Open the rig on localhost or HTTPS and enable sound.',true)
-    console.error(error)
-    $('#listen').disabled = false
-  } finally { starting = undefined }
-}
-function listen() {
-  if (!starting) starting = startSound()
-  return starting
-}
-function perform(m) {
-  if (rig?.panic) {
-    if (m.type==='preview' && m.bytes[0]===144) message('Press Resume to hear new notes.')
-    post(m)
-    return
+  },
+  stop() {
+    if (node) post({type:'silent'})
+    recording?.detach()
+    node?.disconnect()
+    node = context = undefined
+    ownsSound = false
+    previewPending = false
   }
-  if (!rig?.owner && !node) {
-    if (!starting && !navigator.userActivation.hasBeenActive) return post(m)
-    listen().then(() => post(m))
-  } else post(m)
+})
+// Keep the first note behind worklet startup. Other tabs can keep playing
+// through an existing monitor without starting a second one.
+function perform(m) {
+  if (rig?.panic && m.type==='preview' && m.bytes[0]===144)
+    message('Press Resume to hear new notes.')
+  if (sound.active && !node) sound.ready.then(()=>post(m))
+  else post(m)
 }
-$('#listen').onclick = () => {
-  if (ownsSound) post({type:'silent'})
-  else listen()
-  $('#apc')?.focus({preventScroll:true})
+$('#listen').addEventListener('click',e=>{
+  if (sound.active && e.detail) $('#apc')?.focus({preventScroll:true})
+})
+// Audition the actual player or Keys destinations in the running worklet.
+// Source 10 is separate from tracks 1–8 and the live tab sources (12+).
+$('#moveAudio').onclick = sound.activate
+$('#previewPhrase').onclick = () => {
+  if (rig.panic) return
+  if (ownsSound) previewPhrase()
+  else {
+    sound.activate()
+    previewPending = sound.active
+  }
+}
+function previewPhrase() {
+  const at = Math.ceil(context.currentTime * 48000) + 960
+  let sent = false
+  rig.players.forEach((p,index)=>{
+    if (!p || (player ? p.id!==player : !(p.sources & 1))) return
+    sent = true
+    const kind = bank[p.kind].key
+    for (const {offset,bytes} of phrase) {
+      const event = {type:'midi', id:p.id, index, frame:at+48*offset, source:10,
+        bytes:kind==='kit'?[bytes[0],36+bytes[1]-60,bytes[2]]:bytes, inlet:1}
+      node.port.postMessage(event)
+      if (kind==='strum') node.port.postMessage({...event,inlet:2})
+    }
+  })
+  if (!sent) message('Connect Keys to a player in Patchbay to hear the preview.')
 }
 $('#allOff').onclick = () => post({type:rig?.panic ? 'resume' : 'panic'})
 
@@ -96,14 +120,17 @@ function syncAudio() {
   if (self === rig.owner && node) {
     ownsSound = true
     node.port.postMessage({type:'state',rig})
-  } else if (ownsSound) silence()
+    if (previewPending && !rig.panic) previewPhrase()
+    previewPending = false
+  } else if (ownsSound) sound.mute()
   const owner = rig.tabs.find(t=>t.id===rig.owner)
   const name = owner?.page === 'synth' ? 'Player' : titles[owner?.page]
   recording?.enable(ownsSound)
-  $('#listen').disabled = !!starting
-  $('#listen').textContent = ownsSound ? 'Stop audio' : owner ? 'Listen here' : 'Start audio'
-  $('#host').textContent = owner ? (ownsSound ? 'Audio on' : 'Audio in ' + name) : ''
-  $('#host').classList.toggle('live',!!owner)
+  $('#listen').disabled = false
+  audioControls(sound.enabled)
+  $('#previewPhrase').disabled = rig.panic
+  $('#host').textContent = owner && !ownsSound ? 'Audio in ' + name : ''
+  $('#host').classList.toggle('live',!!owner && !ownsSound)
   if (!owner) meterBars(Array(9).fill(0))
 }
 
@@ -326,7 +353,7 @@ function connect() {
       window.rigPost = m => {
         if (m.type==='ready') ready = true
         if (!ready) return
-        if (starting && m.type==='track') starting.then(()=>post(m))
+        if (sound.active && !node && m.type==='track') sound.ready.then(()=>post(m))
         else post(m)
       }
       if (window.scoreRig) window.rigPost({type:'ready'})
@@ -335,23 +362,16 @@ function connect() {
     message('SharedWorker is unavailable. Use a desktop browser on localhost or HTTPS.',true)
   }
 }
-if (page==='sequencer') {
-  const auto = e=>{
-    if (e.target.closest('.rigbar') || (rig?.score && rig.score !== self)) {
-      if (e.type==='keydown') e.stopPropagation()
-      return
-    }
-    if (!rig?.owner && !node && !starting) listen()
-  }
-  document.addEventListener('pointerdown',auto,true)
-  document.addEventListener('keydown',auto,true)
-}
+// Keep Sequencer shortcuts from consuming Enter or Space in the header.
+if (page==='sequencer') document.addEventListener('keydown',e=>{
+  if (e.target.closest('.rigbar') || (rig?.score && rig.score !== self)) e.stopPropagation()
+},true)
 addEventListener('pagehide',()=>{
   release()
   post({type:'bye'})
   port?.close()
   port = undefined
-  silence()
+  sound.mute()
 })
 addEventListener('pageshow',e=>{ if (e.persisted) location.reload() })
 connect()

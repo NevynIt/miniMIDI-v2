@@ -3,13 +3,28 @@
   const $ = selector => document.querySelector(selector);
   const device = $("apc-key-25");
   const input = device.ports.feedback;
+  const preview = ApcPreview();
+  const keys = preview.instrument();
+  device.addEventListener("midioutput", e => keys.midi(e.detail));
   if (location.protocol !== "file:") {
-    $(".brand").hidden = false;
-    const link = document.createElement("a");
-    link.href = "./surfaces.html";
-    link.textContent = "Try surfaces";
-    link.className = "surface-link";
-    $("#help").before(link);
+    const menu = document.createElement("nav");
+    menu.setAttribute("aria-label", "APC examples");
+    for (const [title, href, style] of [
+      ["Play Night 8", "./set.html", "night-link"],
+      ["Two APCs", "./pair.html"],
+      ["Three surfaces", "./r94/"],
+      ["Files under sustain", "./r85.html"],
+      ["Page chooser", "./map.html?build=r68-2", "chooser-link"],
+      ["Files & naming", "./surfaces.html#files", "files-link"],
+      ["Try surfaces", "./surfaces.html", "surface-link"],
+    ]) {
+      const link = document.createElement("a");
+      link.href = href;
+      link.textContent = title;
+      link.className = style || "lab-link";
+      menu.append(link);
+    }
+    $("header").append(menu);
   }
 
   function keyboard(active) {

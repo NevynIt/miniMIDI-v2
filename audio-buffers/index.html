@@ -5,20 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Switchback · miniMIDI Audio Buffers</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=69de2071052ff444">
 </head>
 <body>
-<header>
+<header class="lab-header">
   <a class="brand" href="../" aria-label="miniMIDI Labs index">
     <svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><path d="M3 19V12M9 5V27M15 10V22M21 2V30M27 8V24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>miniMIDI
   </a>
   <span class="division">Audio Buffers</span>
-  <span class="edition mono">R02 <span> / </span> 3 × RP2040</span>
+  <button type="button" id="sound" aria-pressed="false" aria-describedby="sound-tip">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 9h4l5-4v14l-5-4H3z"/>
+      <path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 9q3 3 0 6m3-9q6 6 0 12"/>
+    </svg>
+    <span>Enable sound</span>
+  </button>
+  <span role="status" id="sound-tip"></span>
+
+<nav aria-label="Audio Buffers experiments">
+  <a class="mono" href="#switchback" aria-label="R02 Switchback" title="R02 Switchback">R02</a>
+  <a class="mono r81-link" href="#r81" aria-label="R81 Gaps" title="R81 Gaps">R81</a>
+  <a class="mono r39-link" href="#r39" aria-label="R39 GP4" title="R39 GP4">R39</a>
+  <a class="mono r42-link" href="#r42" aria-label="R42 Update" title="R42 Update">R42</a>
+  <a class="mono r72-link" href="#r72" aria-label="R72 On the pins" title="R72 On the pins">R72</a>
+  <a class="mono r71-link" href="#r71" aria-label="R71 Analyser" title="R71 Analyser">R71</a>
+  <a class="mono r67-link" href="#r67" aria-label="R67 Sync fault" title="R67 Sync fault">R67</a>
+  <a class="mono r37-link" href="#r37" aria-label="R37 TDM replay" title="R37 TDM replay">R37</a>
+  <a class="mono r15-link" href="tape.html" aria-label="R15 Tape machine" title="R15 Tape machine">R15</a>
+</nav>
 </header>
-<main>
+<main id="switchback">
   <section class="intro">
     <div><h1>Switchback</h1>
-      <p>A sends the notes. B plays them. C adds a quarter-second echo. <br>A sends the result back over USB.</p>
+      <p>R02 · A sends the notes. B plays them. C adds a quarter-second echo. <br>A sends the result back over USB.</p>
     </div>
     <div class="controls">
       <fieldset><legend>Write ahead</legend>
@@ -84,8 +103,380 @@
       <p>Playback uses the same C++ instrument, rings and TDM messages in WebAssembly. The long jobs replay the measured send decisions. All four channels, including timing markers, matched the corresponding captures byte for byte in offline checks. The browser plays only the selected audio track.</p>
     </details>
   </section>
+  <section id="r81" aria-labelledby="group-title">
+  <div class="r37-row"><strong class="mono">R81 &nbsp; / &nbsp; GROUPED PCM16</strong><a href="#r39">Original handoffs ↓</a></div>
+  <h2 id="group-title">How much fits on one wire?</h2>
+  <p>Pack each board’s channels together. A sends a 16-bit frame number and keeps its turn for audio. Leave a gap only when the writer changes, including the return to A.</p>
+  <div class="r37-panel slot-panel">
+    <div class="r37-row"><strong class="mono">PATCH SIMULATOR</strong><span class="mono">256 bits · 48 kHz · PCM16</span></div>
+    <div class="r37-marks slot-tools">
+      <label>Boards <select id="slot-boards"></select></label>
+      <label>Gap <select id="slot-gap"></select></label>
+      <button id="slot-fill">Balance &amp; fill</button><button id="slot-reset">Reset</button>
+    </div>
+    <div id="slot-writers"></div>
+    <div class="r37-row" id="slot-status" aria-live="polite">
+      <strong id="slot-capacity"></strong><span id="slot-left" class="mono"></span>
+    </div>
+    <div id="slot-bits" role="img"></div>
+    <div class="r37-row mono slot-scale"><span>0</span><span>64</span><span>128</span><span>192</span><span>256 ↻ A</span></div>
+    <p id="slot-sum"></p>
+    <p id="slot-route" class="mono"></p>
+    <p id="slot-fit"></p>
+  </div>
+  <p>Give a board zero channels to make it a listener. A still sends sync. For 15 channels, choose zero gap and press “Balance &amp; fill”. This simulator shows the wire budget. The bench firmware uses a small set of approved layouts and keeps each layout for the full run.</p>
+  <h3>What ran on the shared wire?</h3>
+  <p>Three RP2040 boards checked the frame number and every driven test bit. Each sustained run lasted 12 seconds. The table counts a frame once, even though all three boards read it.</p>
+  <p id="slot-interruption"></p>
+  <div class="r37-panel slot-results">
+    <div class="r37-row">
+      <div class="r37-marks" id="slot-select" role="group" aria-label="Measured sync width">
+        <button value="16">16-bit sync</button><button value="32">32-bit sync</button>
+      </div>
+      <strong class="mono">GP4 · SHARED</strong>
+    </div>
+    <table class="mono" aria-label="Sustained GP4 results">
+      <thead><tr><th>Gap</th><th>Mono</th><th>Runs</th><th>Frames</th><th>RX errors</th></tr></thead>
+      <tbody id="slot-tested"></tbody>
+    </table>
+    <p id="slot-notes"></p>
+    <div id="slot-phase">
+      <strong>What changed 8.33 ns earlier?</strong>
+      <p id="slot-phase-info"></p>
+      <table class="mono" aria-label="Early sync mismatches in GP1189">
+        <thead><tr><th>Reader</th><th>Misses</th><th>First frame</th><th>Early</th><th>Expected</th></tr></thead>
+        <tbody id="slot-misses"></tbody>
+      </table>
+      <p>Each first mismatch lost the top bit of A’s number, right after C’s last zero. The normal receiver got it right. The passive inputs could only listen.</p>
+    </div>
+    <div class="r37-row"><label for="slot-run">Inspect a run</label><select id="slot-run"></select></div>
+    <p class="mono" id="slot-receivers"></p>
+  </div>
+  <h3>Zero blank bits still leaves time to let go</h3>
+  <p>The PIO releases the wire inside every bit. On separate wires we sent a copy of each enable command, so one observer could time both sides of a handoff. These readings show the shortest fall-to-rise interval in each direction, in 8.33 ns ticks.</p>
+  <div class="r37-panel slot-results">
+    <table id="slot-directions" class="mono" aria-label="Minimum command separation in ticks">
+      <thead><tr><th>Bits</th><th>A→B</th><th>A→C</th><th>B→A</th><th>B→C</th><th>C→A</th><th>C→B</th></tr></thead>
+      <tbody id="slot-timing"></tbody>
+    </table>
+    <p>Pick a number above to see the last and first enable pulses for that handoff.</p>
+    <div id="slot-pulses" role="img"></div>
+    <p class="mono" id="slot-probe"></p>
+    <p id="slot-minimum"></p>
+  </div>
+  <div class="r37-files" id="slot-files">
+    <label for="slot-archive">Evidence</label>
+    <select id="slot-archive"></select>
+    <button id="slot-download">Download</button>
+  </div>
+  <h3>Replay the original short bursts</h3>
+  <p>These earlier captures use a 32-bit number. Select a gap and step through all twelve frames, including a missing vote and a silent writer in the four-bit trials.</p>
+  <div class="r37-panel">
+    <div id="group-choices" class="r37-marks" role="group" aria-label="Blank clocks between writers"></div>
+    <div class="r37-row">
+      <strong id="group-count" aria-live="polite"></strong>
+      <span class="mono" id="group-time"></span>
+    </div>
+    <div id="group-bits" role="img"></div>
+    <div class="r37-row mono" id="group-axis"><span>Bit 0</span><span>64</span><span>128</span><span>192</span><span>255</span></div>
+    <div class="r37-row" id="group-controls">
+      <select id="group-run" aria-label="Captured session"></select>
+      <div>
+        <button id="group-prev" aria-label="Previous grouped frame">←</button>
+        <input id="group-frame" type="range" min="0" max="11" value="8" aria-label="Data frame">
+        <button id="group-next" aria-label="Next grouped frame">→</button>
+        <span class="mono" id="group-position"></span>
+      </div>
+    </div>
+    <p id="group-detail"></p>
+    <p class="mono" id="group-facts"></p>
+    <details>
+      <summary>Compare the three receivers</summary>
+      <p id="group-retained"></p>
+      <table class="mono"><thead><tr><th>Bit</th><th>From</th><th>A read</th><th>B read</th><th>C read</th></tr></thead><tbody id="group-samples"></tbody></table>
+    </details>
+  </div>
+  <p>Each frame has 256 bits. Subtract the 32-bit number and three gaps, then divide by 16 and keep whole samples. Any spare bits carry a test pattern from the last writer. This keeps the final gap just as short as the others.</p>
+  <p>The replay shows measured digital patterns. Speakers were off. Neither test included a live synth, USB traffic or SD streaming.</p>
+  <div class="r37-files"><button id="group-raw">Download GP4 captures</button><button id="group-json">Download decoded trials</button></div>
+</section>
+
+  <section id="r39" aria-labelledby="turn-title">
+  <div class="r37-row"><strong class="mono">R39 &nbsp; / &nbsp; SHARED GP4</strong><a href="#r42">Dedicated update lanes ↓</a></div>
+  <h2 id="turn-title">Three boards, one data wire</h2>
+  <p>A sends the frame number and clocks. Each board takes its own turn on D0, with a full word of silence between turns. Pick a frame to compare the values that A, B and C actually read.</p>
+  <div class="r37-panel">
+    <div class="r37-marks" id="turn-cases" role="group" aria-label="Recorded GP4 trial"></div>
+    <div class="r37-row mono"><span id="turn-grant"></span><span id="turn-frame"></span></div>
+    <div id="turn-strip" aria-label="Frame words in bit order"></div>
+    <div class="r37-row mono turn-ticks"><span>Bit 0</span><span>64</span><span>128</span><span>192</span><span>255</span></div>
+    <div class="turn-nav"><button id="turn-prev" aria-label="Previous frame">←</button><input id="turn-index" type="range" min="0" max="11" value="0" aria-label="Frame in data burst"><button id="turn-next" aria-label="Next frame">→</button></div>
+    <div class="r37-marks"><button id="turn-idle" aria-pressed="false">Show readings in gaps</button></div>
+    <div id="turn-words" class="mono"></div>
+    <p id="turn-story" aria-live="polite"></p>
+  </div>
+  <h3>What fits in 256 bits?</h3>
+  <p>The rotation leaves 96 payload bits, or six 16-bit samples. A uses 32 bits for the number. The four gaps cost 128 bits, including the gap before the next frame. The proposal, three votes and commit take five more frames per trial.</p>
+  <div class="r37-panel">
+    <div class="r37-row"><h3>Did the writer let go?</h3><span class="mono">ISOLATED TESTS</span></div>
+    <div class="r37-row">
+      <div class="r37-marks" id="turn-writers" role="group" aria-label="Isolated writer">
+        <button>A</button><button>B</button><button>C</button>
+      </div>
+      <div class="r37-marks" id="turn-ends" role="group" aria-label="Last level driven">
+        <button>End low</button><button>End high</button>
+      </div>
+    </div>
+    <div id="turn-traces" class="mono"></div>
+    <p id="turn-pull" aria-live="polite"></p>
+    <p>These are separate recordings. Each row spans the three test frames. The pad register is sampled more slowly and can miss the gap between adjacent pulses.</p>
+  </div>
+  <details>
+    <summary>What the measurements establish</summary>
+    <p>Before sharing D0, each writer sent three 32-bit words alone. The local PIO direction record and the GPIO enable after overrides both placed these words in their allotted turns. A different board then pulled the line high and low with all drivers released. All three inputs followed both ways.</p>
+    <p>Each grant and every numbered frame used GP4. GP5 and GP6 stayed separate. A missing vote blocked the map. A missing payload left its slot unclaimed until a new grant. No overlapping enable was observed in the sampled bit positions.</p>
+    <p>Only this three-board harness was tested. The traces cannot measure leakage, instantaneous switching or the electrical margin of a future stack. These were short digital bursts with the speakers off.</p>
+  </details>
+  <div class="r37-files"><button id="turn-raw">Download register and pin captures</button><button id="turn-json">Download decoded trials</button></div>
+</section>
+
+  <section id="r42" aria-labelledby="up-title">
+  <div class="r37-row"><strong class="mono">R42 &nbsp; / &nbsp; YD BENCH REPLAY</strong><a href="#r72">R72 pin captures ↓</a></div>
+  <h2 id="up-title">How fast can B load a sampler?</h2>
+  <p>A sent a 1,458,176-byte sampler on GP4. B wrote each sector to flash and replied on GP5. C checked the same stream and answered on GP6. B accepted all 356 sectors without a retry.</p>
+  <div class="r37-panel">
+    <div class="r37-row">
+      <div class="r37-marks" id="up-links" role="group" aria-label="Select update transport">
+        <button data-link="R42" aria-pressed="true">R42 · TDM</button>
+        <button data-link="R73" aria-pressed="false">R73 · UART</button>
+        <button data-link="R41" aria-pressed="false">R41 · I²C</button>
+      </div>
+      <span class="mono">4 KiB per sector</span>
+    </div>
+    <div class="r37-row up-result"><strong id="up-total"></strong><span id="up-rate" class="mono"></span></div>
+    <div class="r37-row mono"><span id="up-y"></span><span>Time per command</span></div>
+    <div id="up-chart">
+      <svg id="up-timeline" viewBox="0 0 1068 180" preserveAspectRatio="none" role="img" aria-label="Sector command times in update order"></svg>
+      <div id="up-cursor"></div>
+      <input type="range" id="up-sector" min="0" max="355" value="198" aria-label="Inspect sector by index">
+    </div>
+    <div class="r37-row mono"><span>0</span><span>352 · Resume ↗</span></div>
+    <output id="up-inspect" for="up-sector" aria-live="polite"></output>
+    <div class="r37-marks" id="up-jumps" role="group" aria-label="Inspect a sector">
+      <button data-i="0">First sector</button><button data-i="197">197</button><button data-i="198">198</button>
+      <button data-i="240">240</button><button data-i="352">Resume</button><button data-i="355">Last sector</button>
+    </div>
+    <p id="up-caption"></p>
+  </div>
+  <h3>One image, three transfer times</h3>
+  <div class="rot-table">
+    <table id="up-compare" aria-label="Elapsed time for each transfer and recovery step">
+      <thead><tr><th>Step</th><th>TDM</th><th>UART</th><th>I²C</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p>Totals include flash writes, receipts and witness checks across both transfer segments. The three senders use different pacing. R41 waits 90 ms for each write and excludes a host outage. Boot times include polling.</p>
+  <details>
+    <summary>What happened at sector 352?</summary>
+    <p>B reset after 1,441,792 bytes and refused the next sector. A requested a hash check of the saved prefix. B accepted the final four sectors, verified the whole image and launched it. The first trial deliberately stopped servicing its watchdog. The original voice returned.</p>
+    <p>After a second verification and launch, the sampler rendered both test sequences before and after reset. Both runs returned <code>6b8e2237</code> and <code>604f4e8d</code>. An independent flash read matched every byte. Speakers and microphones stayed off.</p>
+  </details>
+  <div class="r37-panel">
+    <div class="r37-row"><h3>Break a control page</h3><span class="mono">R40 · 4 KiB control</span></div>
+    <div class="r37-marks" id="up-faults" role="group" aria-label="Replay a recorded fault"></div>
+    <div id="up-attempts" class="mono"></div>
+    <p id="up-story" aria-live="polite"></p>
+  </div>
+  <p>The transfer used A’s clock pair in short bursts. GP2 and GP3 carried management and sampler health checks. Normal audio traffic was paused throughout.</p>
+  <div class="r37-files"><button id="up-download">Download timings and fault receipts</button></div>
+</section>
+
+  <section id="r72" aria-labelledby="rot-title">
+  <div class="r37-row"><strong class="mono">R72 &nbsp; / &nbsp; PHYSICAL CAPTURES</strong><a href="#r71">Synthetic checks ↓</a></div>
+  <h2 id="rot-title">Does the old line stay high?</h2>
+  <p>Try 0, 8 and 16 blank bits between writers. The third board samples both data pins and both clocks together. A supplies the clocks throughout. Each writer has its own wire.</p>
+  <div class="r37-panel">
+    <div class="r37-row">
+      <div class="r37-marks" id="rot-pairs" role="group" aria-label="Writer order"></div>
+      <span class="mono" id="rot-observer"></span>
+    </div>
+    <div class="r37-marks" id="rot-modes" role="group" aria-label="Compare cases">
+      <button data-rot="g0">0 bits</button><button data-rot="g8">8 bits</button><button data-rot="g16">16 bits</button><button data-rot="g32">32 bits</button><button data-rot="missed">Missed sync</button><button data-rot="exact">Every frame</button>
+    </div>
+    <div class="rot-controls">
+      <label>Signal or fault<select id="rot-test"></select></label>
+      <label>Capture<select id="rot-shot"></select></label>
+      <label>Boundary<select id="rot-event"></select></label>
+    </div>
+    <div class="rot-graph">
+      <div id="rot-pins" class="mono"></div>
+      <svg id="rot-lines" role="img" aria-label="Measured pin levels in time order" viewBox="0 0 840 192" preserveAspectRatio="none"></svg>
+    </div>
+    <div class="r37-row mono"><span id="rot-start"></span><span id="rot-span"></span><span id="rot-end"></span></div>
+    <input id="rot-pan" type="range" min="0" max="31999" value="0" aria-label="Centre sample">
+    <div class="r37-row">
+      <div class="r37-marks" id="rot-zooms" role="group" aria-label="Samples in view">
+        <button data-span="80">80 samples</button><button data-span="160">160</button><button data-span="480">480</button><button data-span="2500">One frame</button>
+      </div>
+      <button id="rot-home">Back to event</button>
+    </div>
+    <output id="rot-read" aria-live="polite">Loading the observer record…</output>
+    <p id="rot-detail"></p>
+    <p id="rot-local"></p>
+  </div>
+  <div class="r37-files" id="rot-compare">
+    <button id="rot-old">See A start one bit late</button>
+    <button id="rot-new">Check the same word after the fix</button>
+  </div>
+  <p>With C sending the number, A once started at bit 129 instead of 128. The revised PIO counts from the next blank bit so that it has time to finish checking the number.</p>
+  <h3>Smallest observed level gap in each direction</h3>
+  <p>Select any result to inspect its trace. Each direction includes changes within a frame and across frame wrap. A dash opens an ambiguous transition that prevented a reliable minimum.</p>
+  <div class="rot-table"><table id="rot-summary"></table></div>
+  <p id="rot-budget"></p>
+  <details>
+    <summary>What the three boards could measure</summary>
+    <p id="rot-quality"></p>
+    <p>The shaded interval runs between observed threshold crossings. Positive means a gap, negative means both pins retained the active level together. The uncertainty allows one sample per edge. A weak opposite bias discharges each line after a known last bit. Wire capacitance, coupling and input thresholds can all move the crossing.</p>
+    <p>Each transmitter records its own PIO output enables. The two records can name the same bit, but their local clocks cannot time one driver against the other. The observer sees voltage levels only. Keep the outputs separate. A shared circuit still needs independent exclusion and measured switching times at the intended load.</p>
+    <p>In these two-writer tests the vote and commit decisions are injected into the queues. R67 exercised the live exchange. In the halt tests one sender CPU is stopped across the flight. Reset follows a clock stop, and the next arm uses a fresh session. The digital records cannot resolve a transient during reset.</p>
+  </details>
+  <div class="r37-files"><button id="rot-capture">Download all raw traces</button><button id="rot-save">Download measurements</button></div>
+</section>
+
+  <section id="r71" aria-labelledby="scope-title">
+  <div class="r37-row"><strong class="mono">R71 &nbsp; / &nbsp; OFFLINE PREPARATION</strong><a href="#r67">R67 handover ↓</a></div>
+  <h2 id="scope-title">A third board watches</h2>
+  <p>Rotate the observer to read two data pins and both clocks in a single sample. A always supplies the clocks. These traces are synthetic. <a href="#r72">See the physical R72 captures ↑</a></p>
+  <div class="r37-panel">
+    <div class="r37-row">
+      <div class="r37-marks" id="scope-roles" role="group" aria-label="Observer">
+        <button data-observer="C">C watches</button>
+        <button data-observer="B">B watches</button>
+        <button data-observer="A">A watches</button>
+      </div>
+      <span class="mono">SYNTHETIC · 8.33 ns per sample</span>
+    </div>
+    <div class="scope-layout">
+      <div id="scope-pins" class="mono"></div>
+      <svg viewBox="0 0 500 164" preserveAspectRatio="none" role="img" aria-label="Simulated data, bit clock and frame sync together" id="scope-lines"></svg>
+    </div>
+    <div class="r37-marks" id="scope-modes" role="group" aria-label="Test signal">
+      <button data-ticks="4">Gap</button><button data-ticks="-6">Overlap</button>
+      <button data-ticks="1">One tick</button><button data-ticks="0">Coincident</button>
+    </div>
+    <output id="scope-label" aria-live="polite"></output>
+    <p id="scope-text"></p>
+  </div>
+  <div class="gate-cost">
+    <div><h3>Separate clocks · archived hardware</h3>
+      <p id="scope-archive"></p>
+    </div>
+    <div><h3>When to discard a capture</h3>
+      <p id="scope-invalid"></p>
+    </div>
+  </div>
+  <details>
+    <summary>What the observer can establish</summary>
+    <p>The shaded interval runs between the old level falling and the new one rising, around bit 128. FS stays low in this window. A retained level can look like continued drive. Even a clean voltage gap cannot certify driver release.</p>
+    <p>The firmware requests five samples per 32-bit DMA word at one sample per 120 MHz system tick. R72 measures the rate against frame sync. Analog switching time and loading remain open. It compares the observer record with each sender’s own enable trace. Keep GP4, GP5 and GP6 separate.</p>
+  </details>
+  <div class="r37-files"><button id="scope-save">Download offline checks</button></div>
+</section>
+
+  <section id="r67" aria-labelledby="gate-title">
+  <div class="r37-row"><strong class="mono">R67 &nbsp; / &nbsp; OUTPUT ENABLES</strong><a href="#r37">R37 reference ↓</a></div>
+  <h2 id="gate-title">Who drives bit 133?</h2>
+  <p>A takes over B’s word at frame 32768. In the opening replay, B missed the first frame marker. Compare the three physical outputs as the boards change maps. Each wire stayed separate throughout.</p>
+  <div class="r37-panel">
+    <div class="r37-row">
+      <div class="r37-marks" id="gate-presets">
+        <button data-take="missed">R38 slip</button>
+        <button data-take="interval">Every fourth frame</button>
+        <button data-take="perframe">Every frame</button>
+        <button data-take="recover">Fresh grant</button>
+      </div>
+      <select aria-label="R67 capture" id="gate-take"></select>
+    </div>
+    <div class="gate-plot">
+      <div class="gate-y mono"><b>GP4 · A</b><b>GP5 · B</b><b>GP6 · C</b></div>
+      <div id="gate-raster">
+        <div class="gate-x mono" aria-hidden="true"></div>
+        <div class="gate-line"></div>
+        <div class="gate-line"></div>
+        <div class="gate-line"></div>
+        <div id="gate-needle"></div>
+        <input type="range" min="0" max="255" value="133" id="gate-bit" aria-label="TDM bit position">
+      </div>
+    </div>
+    <div class="r37-row gate-scrub">
+      <label class="mono">Frame <input type="range" min="32767" max="32770" value="32768" id="gate-frame" aria-label="R67 frame number"></label>
+      <output class="mono" id="gate-pos"></output>
+      <button id="gate-home">Back to bit 133</button>
+    </div>
+    <p id="gate-read" role="status"></p>
+    <div id="gate-votes" class="mono"></div>
+    <p id="gate-story"></p>
+  </div>
+  <div class="gate-cost">
+    <div><h3>One number per frame</h3><p>Both four-frame schemes let A and B drive the same 32 positions. At bit 133 all three receivers saw A send 0 and B send 1. With an exact check, B parked before sending its first payload.</p></div>
+    <div><h3>Silence has a cost</h3><p>The guarded example spends one 32-bit word on sync and four on gaps. Three payload words remain. Losing the final commit silenced all ten observed frames after the switch, about 208 µs.</p></div>
+  </div>
+  <details>
+    <summary>Reading the captures and their limits</summary>
+    <p>Each row shows the bit positions where the board’s output direction was enabled. Drag across the rows to inspect any bit. The values come from A’s receiver. A floating wire can hold a previous value, so only enabled outputs get a number. The dedicated control deliberately drives all three separate wires.</p>
+    <p>In the guarded layout, word 0 carries the frame number. Words 2 and 4 trade owners at the switch. C returns the echo in word 6. The four intervening blanks include the wrap to the next frame. The R38 replay uses the original sixteen 16-bit positions instead.</p>
+    <p>Each sender’s PIO limits a pulse to five system ticks. If the bit clock stops, an independent state machine on that chip parks the queue. The repeated captures include both clock levels, an actual halted CPU and a watchdog reset. This still depends on the local chip and its clock.</p>
+    <p id="gate-evidence"></p>
+    <p><strong>Keep the wires separate.</strong> The boards have separate sampling clocks. A shared circuit still needs independent driver exclusion and measured switching times under load.</p>
+  </details>
+  <div class="r37-files"><button id="gate-download">Download digital captures</button><button id="gate-results">Download measurements</button></div>
+</section>
+
+  <section id="r37" aria-labelledby="lane-title">
+  <div class="r37-row"><strong class="mono">R37 &nbsp; / &nbsp; THREE YD-RP2040s</strong><a href="#switchback">Switchback ↑</a></div>
+  <h2 id="lane-title">Three wires, one lane</h2>
+  <p>Each board sent on its own wire and listened to all three. Select a coloured channel to follow its writer through eight maps. At slot 1,400, C drops out during a held note. B keeps playing.</p>
+  <div class="r37-panel">
+    <div class="r37-row">
+      <strong id="lane-pos" class="mono"></strong>
+      <span class="mono" id="lane-map"></span>
+    </div>
+    <div id="lane-chart">
+      <canvas id="lane-waves" aria-label="Five seconds of B’s Switchback synth, C’s echo and B’s Afterglow synth. Vertical lines mark new maps."></canvas>
+      <div id="lane-head"></div>
+      <input type="range" min="0" max="7499" step="1" value="1400" id="lane-slot" aria-label="Rehearsal slot">
+    </div>
+    <div class="r37-marks">
+      <button data-k="1399">Before loss</button><button data-k="1400">C out</button>
+      <button data-k="1610">Stale grant</button><button data-k="1620">New grant</button>
+      <button data-k="1632">C returns</button><button data-k="2197">All sounding</button><button data-k="5555">Held chord</button><button data-k="5777">C takes CH 0</button>
+    </div>
+    <div id="lane-grid" role="group" aria-label="Channel number and current writer"></div>
+    <div class="r37-row r37-probe">
+      <output class="mono" id="lane-word"></output>
+      <label class="mono">Frame <input type="range" min="0" max="31" value="0" id="lane-frame" aria-label="Frame within slot"></label>
+    </div>
+    <p id="lane-story" role="status">Rebuilding the reference…</p>
+  </div>
+  <div class="r37-row r37-jobs"><h3>Measured work per slot</h3><span class="mono">Budget 666.67 µs</span></div>
+  <div id="lane-load"></div>
+  <p id="lane-check"></p>
+  <details>
+    <summary>What the boards measured</summary>
+    <p>All three boards checked the numbered signals, including unused positions on each wire. All 22,500 slot records matched the lane and audio checksums. Eight complete slots per board also matched byte for byte. The three plots replay the reference for channels 2, 3 and 5.</p>
+    <p>Each board timed its own receive loop. Timer offset shows elapsed time since the first block against an ideal 48 kHz timeline. B’s timer gained about 79 µs while the numbered frames stayed aligned. Its longest job took 538 µs.</p>
+    <p>C’s return was empty for 232 slots, or 154.67 ms. The stripes mark only C’s missing contributions. The other writers preserved their positions. A single shared data wire still needs a separate electrical test of driver release.</p>
+    <p>The lane download contains 240,000 frames of 16 little-endian 16-bit words in channel order. Channels 2, 3 and 5 are signed PCM. Keep control and test words away from speakers. The compressed CSV contains per-board timing, checksums and map history.</p>
+  </details>
+  <div class="r37-files">
+    <button id="lane-data" disabled>Download 16-channel reference</button>
+    <button id="lane-trace">Download measured CSV.gz</button>
+  </div>
+</section>
+
+  <a class="tape-link" href="tape.html">R15 · Compare two tape loops at the five-minute wrap →</a>
 </main>
-<script src="engine.js"></script>
-<script src="app.js"></script>
+<script src="engine.js?v=acea5e24592bdae8"></script>
+<script src="app.js?v=d0f5ebed3c90e3da"></script>
 </body>
 </html>

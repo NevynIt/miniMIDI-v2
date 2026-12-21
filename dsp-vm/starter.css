@@ -1,0 +1,98 @@
+header {padding-inline:max(3%,(100% - 948px)/2)}
+main {width:min(94%,948px);--purple:#c3afff;--soft:#bac3ce}
+.intro {margin:24px 0 19px}
+small,.fine,#transport span,#clips,.axis {font:12px/1.45 var(--mono);color:var(--soft)}
+small {font-weight:600;letter-spacing:.085em;text-transform:uppercase;color:var(--mint)}
+h1 {color:var(--ink);font-size:clamp(39px,5vw,56px);letter-spacing:-.05em;line-height:1.04;margin:4px 0 8px}
+h1 i {font:italic 1.01em Georgia,serif;color:var(--mint)}
+h2 {font-size:20px;letter-spacing:-.03em}
+p {margin:0;color:var(--soft);line-height:1.52;text-wrap:pretty}
+#status:not(:empty) {padding:8px 0;color:var(--gold)}
+section {border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:clamp(13px,3vw,24px)}
+.deck {background:linear-gradient(123deg,#162522,#191c21 60%);border-color:#314a41}
+.top,.row,.fine,.axis {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.top,.fine,.axis {justify-content:space-between}
+.top label {color:var(--soft);font-size:13px;font-weight:600}
+.top select {font-size:15px}
+.level input {width:clamp(110px,22vw,260px)}
+.level output {font:600 14px var(--mono);color:var(--mint);width:3ch}
+select,button,.action {min-height:36px}
+#scores {margin:16px 0 14px}
+#scores button {flex:1 0 auto}
+.tray {background:#0e1518;border-radius:8px;position:relative;overflow:hidden}
+canvas {height:158px}
+.axis {padding:0 10px 6px;font-size:11px}
+#release {color:var(--purple)}
+#cursor {position:absolute;width:2px;inset:0 auto 22px 0;background:#fff;box-shadow:0 0 5px #fff8}
+#zoom {position:absolute;right:5px;top:5px;font:11px var(--mono);min-height:26px;padding:4px 8px;z-index:1}
+#transport {margin:14px 0 10px}
+#transport .action,.row .primary {min-width:76px;text-align:center;padding:9px}
+#play {min-width:105px}
+#peak {border-left:1px solid #444d52;padding-left:9px}
+#clips {color:var(--mint)}
+#clips.hot {color:var(--gold)}
+#story {min-height:1.6em}
+#keyboard {position:relative;display:flex;gap:3px;margin:17px 0 9px}
+#keyboard button {flex:1;display:grid;align-content:end;gap:3px;min-width:0;height:100px;border-radius:5px;padding:8px 0;
+  background:linear-gradient(#c0d0ce,#e4ece8 60%);border:0;box-shadow:0 4px #889b9c;color:#30454b;font:600 13px var(--mono)}
+#keyboard span {font:11px var(--mono);color:#557073}
+#keyboard button.black {height:57%;background:linear-gradient(#171a1f,#303740);color:#dbe0ef;position:absolute;
+  width:7.6%;transform:translateX(-50%);box-shadow:0 4px #090e11,0 6px 5px #1117;z-index:1}
+#keyboard button:is(:hover,:focus-visible,.live) {background:var(--mint);color:#213535;box-shadow:0 3px #38946e}
+.fine {font-size:11px}
+.data {margin-top:16px}
+.data p {font-size:13px;margin-top:12px}
+.table {overflow:auto}
+table {border-collapse:collapse;font:13px var(--mono);width:100%;margin-top:12px}
+td,th {border-bottom:1px solid var(--line);padding:10px 3px;text-align:right}
+td:first-child,th:first-child {text-align:left}
+th,td span {color:var(--muted);font:12px system-ui}
+td span {display:inline-block;min-width:52px}
+tr.best, tr.best span {color:var(--mint)}
+summary {cursor:pointer;font-weight:600;margin-top:15px}
+#digest {font:12px var(--mono);color:var(--purple)}
+.intro a,#yd a {color:var(--mint);text-underline-offset:3px}
+#yd {scroll-margin-top:12px}
+#yd h3 {margin:20px 0 10px;font-size:16px}
+#compareYD {margin:16px 0 12px}
+#budget {font:600 13px var(--mono);color:var(--purple)}
+#metersYD,#pressureYD {display:grid;gap:6px;--tone:var(--mint)}
+#yd .late {--tone:var(--gold)}
+#metersYD button {display:grid;grid-template-columns:145px 1fr 112px 155px;gap:12px;align-items:center;text-align:left}
+#metersYD button:hover {border-color:var(--tone)}
+#metersYD button b,#metersYD button span:last-child {font:13px var(--mono);color:var(--tone);text-align:right}
+#metersYD button span:last-child {font-size:12px;color:var(--soft)}
+.meter {height:7px;background:#0f1518;border-radius:4px;overflow:hidden}
+.meter:before {display:block;content:'';height:100%;width:var(--cost);background:var(--tone);border-radius:4px}
+#pressureYD div {display:grid;grid-template-columns:175px repeat(16,1fr);align-items:center;gap:4px;font-size:13px}
+#pressureYD span {text-align:center;font:12px/2.1 var(--mono);color:var(--tone);background:#203b33;border-radius:4px}
+#pressureYD .late {background:#433429}
+@media(max-width:740px) {
+  #metersYD button {grid-template-columns:1fr auto;gap:6px 12px}
+  .meter {grid-row:2}
+  #pressureYD div {grid-template-columns:repeat(16,1fr);gap:2px}
+  #pressureYD strong {grid-column:1/-1;margin:4px 0}
+  #pressureYD span {font-size:11px}
+  #compareYD select {flex:1 1 auto;padding-inline:5px}
+  #compareYD .spacer {display:none}
+  #budget {flex-basis:100%;margin-top:5px}
+}
+@media(max-width:600px) {
+  header .brand {width:auto;margin-right:auto}
+  header .brand span {display:none}
+  header .action {padding:8px 7px;font-size:12px}
+  .top label {width:100%}
+  .level input,.top select {flex:1;min-width:0}
+  .row {gap:6px}
+  #scores button {flex-basis:30%;font-size:12px;padding:7px 3px}
+  #transport .spacer {flex-basis:100%}
+  #transport button,#transport a {flex:1}
+  #transport span,#clips {font-size:11px}
+  canvas {height:118px}
+  #story {font-size:13px;min-height:3em}
+  h2 {font-size:17px}
+  th,td,td span {font-size:11px}
+  th {vertical-align:bottom}
+  td span {display:block}
+  #keyboard button {height:90px}
+}

@@ -2,6 +2,24 @@
 import { BLOCK, noteOn, noteOff, keyName } from './machine.js'
 
 export const rate = 48000
+// Sonify the actual values, including indirect register targets. Compress
+// the range so the same scale covers fractions and 32-bit phase counters.
+export function stepNotes(demo) {
+  const { after } = demo.step()
+  const pairs = demo.before.flatMap((v, i) => [v, after[i]])
+  const stride = 12000
+  const samples = new Float32Array(pairs.length * stride)
+  pairs.forEach((value, i) => {
+    const n = value === 'unset' ? -1 : Number(String(value).replace(/^R/, ''))
+    const pitch = Math.sign(n) * Math.round(4 * Math.log2(1 + Math.log2(1 + Math.abs(n) * 8)))
+    const step = 2 * Math.PI * 220 * 2 ** (pitch / 12) / rate
+    for (let j = 0; j < stride; j++) {
+      const envelope = Math.min(1, j / 90, (stride - 1 - j) / 400) * Math.exp(-j / 4700)
+      samples[stride * i + j] = envelope * (0.32 * Math.sin(step * j) + 0.06 * Math.sin(2 * step * j))
+    }
+  })
+  return samples
+}
 export const phrase = [noteOn(60, 96), noteOn(64, 80), noteOn(67, 110), noteOff(60), noteOff(64), noteOff(67)]
 export function tone(engine, position, blocks = 6) {
   const { f } = engine

@@ -6,12 +6,13 @@
   <title>APC Key 25 mk2 · MIDI controller</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./example.css">
+  <script defer src="./preview.js"></script>
   <script defer src="./apc-key-25.js"></script>
   <script defer src="./example.js"></script>
 </head>
 <body>
   <header>
-    <a class="brand" href="../" aria-label="miniMIDI Labs" hidden>
+    <a class="brand" href="../" aria-label="miniMIDI Labs">
       <svg width="25" height="25" viewBox="0 0 26 26" aria-hidden="true">
         <path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/>
       </svg>miniMIDI
@@ -25,6 +26,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
       <span>Get component</span>
     </a>
+    <button type="button" id="sound" aria-pressed="false" disabled>Enable sound</button>
   </header>
   <main>
     <section aria-label="Controller">
@@ -42,7 +44,7 @@
         <div class="log">
           <div class="head"><span>Port</span><span>Bytes</span><span>Control</span></div>
           <ol id="events" tabindex="0" aria-label="Outgoing MIDI, newest first"></ol>
-          <p>Play a key or pad to see its messages here. This controller sends MIDI only.</p>
+          <p>Play a key or pad to see its messages. Enable sound for a local preview.</p>
         </div>
         <label class="row" for="velocity">Key velocity <output id="value" for="velocity">96</output></label>
         <input id="velocity" type="range" min="1" max="127" value="96">
@@ -66,7 +68,7 @@
   <dialog aria-labelledby="tips">
     <h2 id="tips" tabindex="-1" autofocus>How to play</h2>
     <p>Click or touch the controller. Play a chord with the letters printed on the keys.
-      MIDI goes to the log. This example makes no sound.</p>
+      MIDI goes to the log. Enable sound to preview the keybed and pentatonic pads.</p>
     <dl>
       <dt>Keys</dt><dd><kbd>Z</kbd> starts at C3 and <kbd>Q</kbd> at C4. Use the velocity slider for softer or harder attacks.</dd>
       <dt>Octaves</dt><dd>Press <kbd>[</kbd> or <kbd>]</kbd> to shift. Hold both to reset.</dd>

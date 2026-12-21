@@ -8,9 +8,10 @@
   <link rel="icon" href="data:,">
   
   <link rel="stylesheet" href="rig.css">
+  <link rel="stylesheet" href="three/sound.css">
 </head>
 <body data-page="mixer">
-  <div class="rigbar">
+  <header class="rigbar">
     <div class="barinner">
       <a class="labbrand" href="../" aria-label="miniMIDI Labs">
         <svg viewBox="0 0 42 32" width="36" height="32" fill="currentColor" aria-hidden="true">
@@ -20,11 +21,13 @@
       <nav class="sections" aria-label="Virtual Rig pages"><a href="./" target="_blank" rel="noopener">Rig</a><a href="apc.html" target="_blank" rel="noopener">APC Key 25</a><a href="sequencer.html" target="_blank" rel="noopener">Sequencer</a><a href="patchbay.html" target="_blank" rel="noopener">Patchbay</a><span aria-current="page">Mixer</span><a href="synth.html" target="_blank" rel="noopener">Players</a></nav>
       <div class="soundbar">
         <span id="host"></span>
-        <button id="listen" disabled>Start audio</button>
+        <button id="moveAudio" hidden title="Move the rig’s stereo output to this tab">Move audio here</button>
+        <button id="previewPhrase" hidden title="Play the three-tab phrase through this patch">Preview</button>
+        <button id="listen" data-sound aria-pressed="false" disabled>Enable sound</button>
         <button id="allOff" title="Stop the sequencer and silence every player">Panic</button>
       </div>
     </div>
-  </div>
+  </header>
   <div id="notice" role="status" hidden></div>
   <main id="rig" class="rig"></main>
   <script type="module" src="rig-client.js"></script>

@@ -1,0 +1,21 @@
+/* Shared across studio tabs, the MIDI room and the offline rehearsals. */
+button[data-sound], .rigbar button[data-sound] {
+  flex:none; white-space:nowrap; font:600 14px/1.3 Space,system-ui,sans-serif;
+  background:#78f3cd; color:#102820; border:1px solid transparent;
+  padding:7px 12px; min-height:36px; border-radius:8px; cursor:pointer;
+}
+button[data-sound][aria-pressed=true], .rigbar button[data-sound][aria-pressed=true] {
+  color:#90ffda; background:#203e36; border-color:#589483
+}
+button[data-sound]:enabled:hover, .rigbar button[data-sound]:enabled:hover {
+  color:#102820; background:#acffe5
+}
+button[data-sound]:disabled { opacity:.5; cursor:default }
+button[data-sound]:focus-visible, a[aria-label="miniMIDI Labs"]:focus-visible {
+  outline:2px solid white; outline-offset:3px
+}
+@media(max-width:600px) {
+  button[data-sound], .rigbar button[data-sound] {
+    padding:6px 8px; min-height:34px; font-size:12px
+  }
+}

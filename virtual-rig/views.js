@@ -55,12 +55,16 @@ function rack(rig) {
     ${rows}<div class="masterrow"><a href="mixer.html" ${blank}>Stereo master ↗</a>${stereo}${slider('master','Master',7)}</div>
   </section>`
 }
+function patchViews() {
+  return document.body.hasAttribute('data-patch-views')
+    ? `<a class="patchViewsLink" href="r89/" ${blank} title="Open a separate patch">Patch views ↗</a>` : ''
+}
 function home(rig, playerPage = false) {
   const room=!playerPage && document.body.hasAttribute('data-midi-room')
-    ? `<a class="roomLink" href="r11/" ${blank}>MIDI room ↗</a>` : ''
+    ? `<a class="roomLink" href="r11/" ${blank}>MIDI room ↗</a><a class="stackLink" href="r21/" ${blank}>Stack rehearsal ↗</a><a class="rehearsalLink" href="r48/" ${blank}>Frame rehearsal ↗</a>` : ''
   return heading(playerPage ? 'DSP players' : 'Virtual Rig',
     playerPage ? 'Open a player to edit its sound, inputs and sends.' : 'Open each instrument or workbench in its own tab.',
-    room ? `<div class="runbox">${room}${transport}</div>` : transport) +
+    room ? `<div class="runbox">${room}${patchViews()}${transport}</div>` : transport) +
     (playerPage ? '' : launchers()) +
     `<div class="columns"><div>${rack(rig)}
     <div class="footnote"><small id="tabcount"></small><a ${blank} href="three/">Original three-tab demo ↗</a></div></div>
@@ -85,7 +89,7 @@ function patchbay(rig) {
   const destinations = rig.players.flatMap((p,i) => p ? [i] : [])
   const sources = [...destinations,5,6]
   return heading('Patchbay', 'Click a crosspoint to connect or disconnect a cable.',
-    '<div class="runbox"><button id="diagram">Wiring</button>'+transport+'</div>') +
+    '<div class="runbox"><button id="diagram">Wiring</button>'+patchViews()+transport+'</div>') +
     `<div class="matrices">
     <section class="box"><div class="caption"><h2>MIDI</h2><small>Sources → players</small></div>
       <div class="scroll"><table class="matrix"><thead><tr><th>Note source</th>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>APC page chooser · miniMIDI</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./map/look.css">
+  <script defer src="./preview.js"></script>
+  <script defer src="./apc-key-25.js"></script>
+  <script defer src="./map/chooser-r68.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../" aria-label="miniMIDI Labs">
+      <svg width="25" height="25" viewBox="0 0 26 26" aria-hidden="true">
+        <path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/>
+      </svg>miniMIDI
+    </a>
+    <h1>APC page chooser</h1>
+    <a id="original" hidden href="./surfaces.html">R31 surfaces</a>
+    <button id="guide">Control map</button>
+    <button type="button" id="sound" aria-pressed="false" disabled>Enable sound</button>
+  </header>
+  <main>
+    <section class="choice" aria-label="Choose a shortcut">
+      <div class="switch" role="group" aria-label="Shortcut">
+        <button id="cross" aria-pressed="false"><span>A</span><strong>Shift + Sustain</strong><small>Two cables</small></button>
+        <button id="panel" aria-pressed="true"><span>B</span><strong>Shift + Select</strong><small>Panel only</small></button>
+      </div>
+      <p id="method">Hold Shift and tap Select, just above Stop. Sustain stays musical.</p>
+      <button id="open"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h5v5H1zM10 1h5v5h-5zM1 10h5v5H1zM10 10h5v5h-5z"/></svg><span>Open chooser</span></button>
+      <button id="back" title="Shift + Left">← Back</button>
+    </section>
+    <div class="layout">
+      <section class="desk" aria-label="Controller">
+        <div class="rail">
+          <button id="play">▶ Play</button>
+          <button id="stop">■ Stop</button>
+          <button id="rec">● Record</button>
+          <span id="beat">01.01</span>
+          <div id="clock" aria-hidden="true"></div>
+          <span id="tempo">112 BPM</span>
+          <button id="panic">Panic</button>
+        </div>
+        <div id="mount">Loading the local music engine…</div>
+        <div class="options">
+          <button id="focus">Enable keyboard</button>
+          <span><kbd>Q</kbd> Middle C · <kbd>U</kbd> B4</span>
+          <label><input id="labels" type="checkbox" checked> Pad labels</label>
+          <label><input id="display" type="checkbox" checked> OLED</label>
+          <label><input id="probes" type="checkbox"> Test all 40</label>
+        </div>
+      </section>
+      <aside>
+        <div class="monitor" id="monitor">
+          <div class="line"><strong>OLED</strong><span>128 × 64 · SIMULATED</span></div>
+          <div class="bezel"><canvas width="128" height="64" id="oled" aria-hidden="true"></canvas></div>
+          <output id="oled-text" class="sr"></output>
+        </div>
+        <div class="guide">
+          <div class="line"><span id="location"></span><span id="bank"></span></div>
+          <h2 id="page" aria-live="polite"></h2>
+          <p id="help"></p>
+          <div id="velocities" hidden>
+            <div class="levels"><i>96</i><i>127</i><i>32</i><i>64</i></div>
+            <div><strong>Velocity per block</strong><p>Same four positions for every instrument.</p></div>
+          </div>
+          <div id="colors" hidden><span>Current</span><span>Available</span><span>Press</span></div>
+          <div id="track"></div>
+          <output id="status" aria-live="polite">Ready</output>
+        </div>
+      </aside>
+    </div>
+    <section class="lab" aria-label="Check the inputs">
+      <div class="intro">
+        <h2>Try both shortcuts</h2>
+        <p>Hold Sustain first, wait, then press Shift. Try changing pages with the pedal held. Switch to the other shortcut and compare.</p>
+      </div>
+      <div class="ports">
+        <div class="line"><b>APC Key 25 mk2</b><span>Paired inputs</span></div>
+        <div class="row"><label><input type="checkbox" id="cable0" checked> 0 · Keys</label><span id="key-state"></span></div>
+        <div class="row"><label><input type="checkbox" id="cable1" checked> 1 · Panel</label><span id="panel-state"></span></div>
+        <div class="row"><label><input type="checkbox" id="other"> Other B4 + pedal</label><span id="guest-state"></span></div>
+      </div>
+      <div class="trials">
+        <div class="row"><button id="sustain" aria-pressed="false">Hold Sustain</button><button id="reverse">Reverse · 20 ms</button></div>
+        <p>Uncheck a cable to simulate a disconnect. The second keyboard has its own B4 and pedal.</p>
+      </div>
+    </section>
+    <details id="trace">
+      <summary>Inspect the last 12 MIDI messages</summary>
+      <p>Newest first, in milliseconds since opening this page. Input shows the two APC cables and the other keyboard. Music shows the messages passed to the instrument. A chooser chord should stay on the input side.</p>
+      <ol id="edges"></ol>
+    </details>
+    <footer><span>R68 · 65 simulated cases · 1,741 MIDI packets · No unintended launches</span><a id="replay" download="R68-chooser.json" href="./map/replay.json">Download R61 replay ↓</a></footer>
+  </main>
+  <dialog id="card">
+    <div class="line"><strong>miniMIDI · APC Key 25 mk2</strong><span>R68 / R61</span></div>
+    <form method="dialog"><h2>APC control map</h2><button type="button" id="print">Print map</button><button>Close</button></form>
+    <p><b>Suggested for R61 · Shift + Select.</b> Both buttons use the panel cable. A held pedal never prevents page changes. Tap Select alone for track selection. Press Shift first for a reliable chord.</p>
+    <p><b>Shift + Sustain</b> keeps Select free, but needs both cables from the same APC. Sustain arriving first gets a 40 ms window. A key event or the deadline sends the pedal to the instrument. Once sent, the pedal stays musical until released.</p>
+    <h3>Find a page by feel</h3>
+    <p>Release the chord. Hold a blue pad to preview it in white, release to switch. Tap the green current page or repeat the chord to cancel. Shift + ◀ goes back.</p>
+    <div id="destinations" class="diagram" aria-label="Page chooser, first two rows, Drums selected"></div>
+    <p>Dark pads are free. Test all 40 gives those 30 slots a number and a light.</p>
+    <h3>Use the printed legends</h3>
+    <dl>
+      <dt>Right column</dt><dd>Clip Stop, Solo, Mute, Rec Arm or Select sets the job of the eight track buttons below the pads. Press a track to apply it. Lights show its state. In Patterns the bottom pad row launches whole scenes.</dd>
+      <dt>Shift + arrows</dt><dd>◀ Back · ▶ Next. ▲ and ▼ change input or lane banks on Patchbay and Lanes. Elsewhere they move track focus.</dd>
+      <dt>Shift + track 5–8</dt><dd>Volume, Pan, Send or Device assigns K1–7. Send steps through off, A, B and both. Device restores the page controls. K8 stays Main. Files keeps K1.</dd>
+      <dt>Play / Pause</dt><dd>Pause keeps position. Stop rewinds. Shift + Stop is Panic, Shift + Play resumes after Panic.</dd>
+      <dt>Record</dt><dd>Stopped, arm the selected track. Play starts the take. Shift + Record switches between Play and first APC note while stopped. During playback Record starts or ends the take.</dd>
+      <dt>Files</dt><dd>Top right of the chooser. Choose Save As. OK previews. Confirm with Track 1 for new, 2 for replace or 3 for boot. ESC backs out. Changes stay in memory.</dd>
+    </dl>
+    <h3>Drums · Eight kits and eight instruments</h3>
+    <div id="drum-map" class="diagram" aria-label="Kit selectors and drum velocities"></div>
+    <p>The top row selects a kit. Each colored block has the same four velocities. Start at the lower left for a soft hit and move to the upper right for the loudest hit.</p>
+    <p class="footnote">Browser trial · Hold computer Shift and click the second control, or touch both. Turn off pad labels and the OLED to try playing by LEDs alone. Physical verification is pending.</p>
+  </dialog>
+</body>
+</html>

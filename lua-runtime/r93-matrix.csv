@@ -1,0 +1,15 @@
+case,pad,link,keys_to_main,keys_to_cue,bed_to_main,revision,cue_open_frames,attacks,releases,rejected,stale,duplicates,main_fnv,cue_fnv
+clean,snapshot,TDM,1,0,1,2,0,2,2,0,0,0,81a5c8fc,76efddc5
+clean,macro,TDM,1,0,1,4,256,2,2,0,0,0,81a5c8fc,80c6318d
+bed-first,snapshot,TDM,1,0,1,3,0,2,2,0,0,0,cad4ed26,76efddc5
+bed-first,macro,TDM,1,0,0,5,256,2,2,0,0,0,aa7a306c,80c6318d
+studio,snapshot,TDM,0,1,1,4,2336,2,2,0,0,0,e7a6008c,1e4f2d6d
+studio,macro,TDM,0,0,0,6,256,2,2,0,0,0,23d77ad8,80c6318d
+same-slot,snapshot,USB,1,0,1,3,0,2,2,0,0,0,81a5c8fc,76efddc5
+same-slot,macro,USB,1,0,1,4,256,2,2,0,0,0,81a5c8fc,80c6318d
+failed,snapshot,USB,1,0,1,1,0,2,2,1,0,0,81a5c8fc,76efddc5
+failed,macro,USB,1,1,1,2,2400,2,2,1,0,0,81a5c8fc,16de692d
+retry,snapshot,TDM,1,0,1,2,0,2,2,1,0,0,81a5c8fc,76efddc5
+retry,macro,TDM,1,0,1,4,448,2,2,1,0,0,81a5c8fc,806272cf
+stale,snapshot,TDM,1,0,1,2,0,2,2,0,2,1,81a5c8fc,76efddc5
+stale,macro,TDM,1,0,1,4,256,2,2,0,1,2,81a5c8fc,80c6318d

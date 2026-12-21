@@ -118,3 +118,74 @@ select { min-width: 0; flex: 1 }
   #panic { margin-left: auto; order: 3 }
   .rail #play { flex: 1 }
 }
+
+/* Files borrows the pad surface. Keep the OLED visible above the pads on a phone. */
+nav { grid-template-columns: repeat(6,minmax(0,1fr)) }
+#files { color:var(--teal); display:flex; align-items:center; justify-content:center; gap:7px; border-color:#9abfb1 }
+#files::before { display:none }
+#files[aria-pressed=true] { background:var(--teal); border-color:var(--teal); color:white }
+#file-panel { display:flex; flex-direction:column; gap:16px; padding:16px; min-width:0 }
+.screen, .file-task, #storage { min-width:0 }
+#file-panel .context { letter-spacing:.025em; font-size:12px }
+#card-state, #save-count { color:var(--muted) }
+#card-state.warn, #file-panel[data-state="replace"] #file-title { color:#b31b2c }
+.bezel { background:#09191c; padding:10px; border-radius:8px; border:3px solid #293638; box-shadow:inset 0 0 13px #0007; margin-top:8px }
+#oled { display:block; width:100%; image-rendering:pixelated; filter: drop-shadow(0 0 4px #67ffdb55) }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+.file-task h2 { margin:0; font-size:22px }
+.file-task p { margin:6px 0 0; font-size:14px }
+.file-actions { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:12px }
+.file-actions button { padding:8px 10px; font-size:13px }
+.file-actions label { font-size:13px; gap:4px; cursor:pointer }
+#file-next { background:var(--teal); border-color:var(--teal); color:#fff; flex:1 }
+#file-next:hover { background:#00463b }
+#file-next:disabled { cursor:default; opacity:.5 }
+#file-panel[data-state="replace"] #file-next { background:#af2432; border-color:#af2432 }
+#file-hint,#storage small { color:var(--muted); font-size:13px }
+#storage { border-top:1px solid var(--line); padding-top:14px }
+#storage small { display:block; margin-top:9px }
+#entries { padding:0; margin:9px 0; font:13px var(--mono); max-height:152px; overflow:auto }
+#entries li { list-style:none; margin:0; padding:6px; display:flex; gap:8px; align-items:center; border-radius:4px }
+#entries li.selected { background:#def6eb; color:#005040; font-weight:700 }
+#entries li span { overflow-wrap:anywhere; flex:1; white-space:pre-wrap }
+#entries li b { font-size:11px; color:var(--teal) }
+#entries li small { display:inline; margin:0; font-size:11px }
+#file-strip { display:flex; justify-content:space-between; color:var(--muted); flex-wrap:wrap; gap:12px; align-items:center; border-top:1px solid var(--line); margin-top:18px; padding-top:14px; font-size:14px }
+#file-strip kbd { font-size:12px }
+#file-strip strong { color:var(--teal); margin-right:6px }
+#file-live { font:13px var(--mono) }
+#file-strip a { text-underline-offset:.2em }
+#file-results { font-size:14px; margin-top:12px; color:var(--muted) }
+#file-results summary { cursor:pointer; color:var(--teal); font-weight:600 }
+#file-results p { margin:8px 0; max-width:76ch }
+footer { margin-top:14px }
+@media (max-width: 1080px) {
+  .rack.naming { display:grid; grid-template-columns:1fr 1fr; gap:14px }
+  .naming .instrument, .naming #file-panel { display:contents; }
+  .naming nav { grid-row:1; grid-column:1 / -1; margin:0 }
+  .naming .screen { grid-row:2; grid-column:1; align-self:center; max-width:295px; width:100%; justify-self:center }
+  .naming .file-task { grid-row:2; grid-column:2; align-self:center }
+  .naming apc-key-25 { grid-row:3; grid-column:1 / -1; min-width:0 }
+  .naming .below { grid-row:4; grid-column:1 / -1; margin-top:8px }
+  .naming #storage { grid-row:5; grid-column:1 / -1 }
+}
+@media (max-width: 740px) {
+  #files svg { display:none }
+  .rack.naming { grid-template-columns:1fr; gap:10px }
+  .naming .screen { max-width:252px }
+  .naming .file-task { grid-row:4; grid-column:1 }
+  .naming .below { grid-row:5 }
+  .naming #storage { grid-row:6 }
+  .naming .bezel { padding:6px; margin-top:4px }
+  .naming .file-task h2 { font-size:18px }
+  .naming .file-task p { font-size:13px }
+  #file-strip { font-size:13px; line-height:1.75 }
+}
+@media (max-width: 520px) {
+  nav { grid-template-columns:repeat(3,1fr); gap:4px }
+  nav button { padding:7px 0 }
+}
+
+#file-example { margin-top:10px; padding:0; border:0; background:none; text-decoration:underline; text-underline-offset:3px; font-size:13px; color:var(--teal) }
+#file-example:disabled { visibility:hidden }
+#entries { position:relative }

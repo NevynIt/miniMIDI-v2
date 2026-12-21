@@ -229,7 +229,9 @@ async function install(packages, mode = $('profile').value, reset = true, exampl
   msg(
     exampleName === 'duet'
       ? 'Listen plays the recorded duet. Play or Connect MIDI to perform it yourself. Glass on channel 1 · Pluck on channel 2.'
-      : warnings.join(' '),
+      : exampleName === 'pulse'
+        ? 'Preview trace plays a chord coloured by the emitted CC74. Pulse itself sends MIDI only.'
+        : warnings.join(' '),
   )
 }
 on('configure', () => {
@@ -626,7 +628,7 @@ async function startAudio() {
     node.connect(scopes[1])
     const gain = ctx.createGain()
     gain.gain.value = 0.45
-    node.connect(gain).connect(ctx.destination)
+    node.connect(gain).connect(labSound.output(ctx))
     postInstall()
     await connectAudio()
     active(true)
@@ -844,7 +846,7 @@ function midiSetup() {
       clock: 'Feed Clock into transport · tap a note on keys for depth · Stop holds the tempo.',
       split: 'Low keys use voices 1–3 · high keys use 4–6.',
       strum: 'Hold a chord on keys · tap hits on a second keyboard for rhythm.',
-      pulse: 'No keys needed · Pulse moves CC74 and feeds the counter.',
+      pulse: 'No keys needed · Preview trace maps Pulse’s CC74 to the brightness of a chord.',
     }[$('example').value] || 'Select Debug to stop live playback on a musical event.'
   bindDevices(true)
 }
@@ -1737,6 +1739,30 @@ function clearAuditions() {
 function exportAudio(branch) {
   return tape.audio(offline, branch)
 }
+// Pulse has no audio port. Monitor its actual CC stream locally without
+// changing the recorded channels, WAV export or external MIDI routing.
+function monitorPulse(data, branch) {
+  let target = 0, colour = 0
+  const length = data[0].length
+  for (let b = 0; b < tape.blocks.length; b++) {
+    const messages = tape.messagesAt(b, tape.branches[branch])
+    let m = 0
+    for (let j = 0; j < BLOCK; j++) {
+      while (m < messages.length && (messages[m].frame || 0) <= j) {
+        const event = messages[m++]
+        if (event.valid && event.data[0] >> 4 === 11 && event.data[1] === 74)
+          target = event.data[2] / 127
+      }
+      colour += (target - colour) * 0.02
+      const i = b * BLOCK + j, t = i * 2 * Math.PI / rate
+      const fade = Math.min(1, i / 240, (length - 1 - i) / 960)
+      let sum = 0
+      for (const hz of [146.83, 220, 349.23])
+        sum += Math.sin(t * hz + 2.8 * colour * Math.sin(t * hz * 2))
+      data[0][i] = data[1][i] = fade * sum * 0.13
+    }
+  }
+}
 function auditions(pair) {
   clearAuditions()
   const box = $('auditions')
@@ -1744,7 +1770,8 @@ function auditions(pair) {
   let a
   for (const i of pair ? [0, tape.selected || 1] : [tape.selected]) {
     const data = exportAudio(i)
-    const player = el('audio')
+    if ($('example').value === 'pulse') monitorPulse(data, i)
+    const player = labSound.media(el('audio'))
     player.controls = true
     player.src = URL.createObjectURL(wav(data, rate))
     const label = String.fromCharCode(65 + i)
@@ -1773,6 +1800,10 @@ function auditions(pair) {
       .catch(() => {})
 }
 on('listen', () => auditions(false))
+on('audition', () => auditions(false))
+const updateAudition = () => { $('audition').disabled = !labSound.enabled }
+on('soundToggle', updateAudition, 'soundchange')
+updateAudition()
 on('compare', () => auditions(true))
 on('patches', () => {
   $('library').hidden = !$('library').hidden

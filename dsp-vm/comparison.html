@@ -2,7 +2,7 @@
 <html lang="en" data-register="instrument">
 <head>
 <title>One FM sound, five ways to play it · R16</title>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="assets-40f499e610bd4b08/plots.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="assets-87b09259bf7d851a/plots.css">
 <style>
 :root{--accent:light-dark(#006a53,#8cdebf);--hot:light-dark(#a33c13,#ffbc94)}
 main{max-width:1000px}
@@ -57,7 +57,170 @@ figure{margin-top:var(--s-4)}
 </head>
 <body><main>
 <header>
-<div class="brand"><a href="../" aria-label="miniMIDI Labs index"><svg width="35" height="24" viewBox="0 0 35 24" aria-hidden="true"><path d="M2 10v4M8 5v14M14 2v20M20 9v6M26 4v16M32 9v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>miniMIDI</a><a href="demos.html" class="all-demos">All demos</a><span>R16 · DSP-VM · 150 MHz</span></div>
+<div class="brand"><a href="../" aria-label="miniMIDI Labs index"><svg width="35" height="24" viewBox="0 0 35 24" aria-hidden="true"><path d="M2 10v4M8 5v14M14 2v20M20 9v6M26 4v16M32 9v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>miniMIDI</a><button type="button" id="soundToggle" aria-pressed="false">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+ stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 9h4l5-4v14l-5-4H3z"/><path class="cross" d="m16 10 5 5m0-5-5 5"/>
+<path class="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg>Enable sound</button>
+<div hidden role="status" id="soundHint">Sound is off. Choose Enable sound in the header.</div>
+<style>#soundToggle {
+  display:inline-flex; flex:none; align-items:center; justify-content:center; gap:7px;
+  min-height:36px; margin:0; padding:7px 11px; border-radius:8px;
+  border:1px solid #53616a; background:#21292e; color:#f1f5f4;
+  font:600 13px/1.3 system-ui,sans-serif; text-transform:none; letter-spacing:normal;
+  cursor:pointer; white-space:nowrap; box-shadow:none;
+}
+#soundToggle svg {width:17px; height:17px; flex:none; color:inherit}
+#soundToggle[aria-pressed=true] {color:#96f2cb; background:#16392f; border-color:#417a63}
+#soundToggle[aria-pressed=false] .waves,#soundToggle[aria-pressed=true] .cross {display:none}
+#soundToggle:hover {border-color:#a1e4ce}
+header .tags:has(> #soundToggle),header .brand:has(> #soundToggle) {
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px;
+}
+#soundToggle:focus-visible,#hearExample:focus-visible,a[aria-label^="miniMIDI"]:focus-visible {
+  outline:3px solid #ffcc80; outline-offset:3px;
+}
+#soundHint:not([hidden]) {
+  position:fixed; z-index:200; bottom:22px; left:50%; transform:translateX(-50%); width:max-content;
+  max-width:90vw; background:#233831; color:#e4ffef; padding:9px 16px; border:1px solid #81b69e;
+  font:500 14px/1.4 system-ui,sans-serif; border-radius:9px; pointer-events:none; text-align:center;
+}
+#soundHint[hidden] {display:none}
+#soundPreview {
+  display:flex; align-items:center; flex-wrap:wrap; gap:10px 14px;
+  padding:12px 14px; margin:16px 0; border-radius:12px; color:#c6d6d3;
+  background:linear-gradient(110deg,#182c27,#1b2029); border:1px solid #304a42;
+  font:14px/1.45 system-ui,sans-serif; text-align:left;
+}
+#soundPreview output {flex:1 1 200px; color:inherit; font:inherit; min-height:0; margin:0}
+#hearExample {
+  font:600 14px/1.25 system-ui,sans-serif; color:#112c24; background:#90edc6;
+  padding:9px 14px; border:0; border-radius:7px; cursor:pointer; white-space:nowrap;
+}
+#hearExample:disabled {background:#354a45; color:#d5dfdd; cursor:default; opacity:1}
+#soundPreview select {background:#232d32; color:#f1f5f4; padding:7px; border:1px solid #5b6d72; border-radius:6px; font:inherit}
+@media (max-width:620px) {
+  #soundToggle {padding:7px 9px; gap:5px}
+  #soundPreview {font-size:13px}
+  #soundPreview output {flex-basis:100%}
+}
+@media print {#soundToggle,#soundHint,#soundPreview {display:none}}
+</style>
+<script>// One local monitor gate. The VM, recording, MIDI routing and WAV exports keep running.
+(() => {
+  const button = document.getElementById('soundToggle')
+  const hint = document.getElementById('soundHint')
+  const key = 'minimidi.sound'
+  let preferred = false, hidden = false, storage
+  try { storage = window.localStorage } catch { /* Storage may be blocked. */ }
+  const buses = new Map()
+  // Include paused players and even a play() whose first event is still queued.
+  // Weak references let edits replace short-lived players without retaining their WAVs.
+  const players = new Set()
+  const gated = new WeakSet()
+  let enabled = false, audible = false, hintTimer
+  function remind() {
+    if (enabled || !hint.hidden) return
+    hint.hidden = false
+    clearTimeout(hintTimer)
+    hintTimer = setTimeout(() => { hint.hidden = true }, 2700)
+  }
+  function output(context) {
+    if (buses.has(context)) return buses.get(context)
+    const bus = context.createGain()
+    bus.gain.value = +audible
+    bus.connect(context.destination)
+    buses.set(context,bus)
+    context.addEventListener('statechange', () => {
+      if (context.state === 'closed') buses.delete(context)
+    })
+    remind()
+    return bus
+  }
+  // Manage only our own mute. Preserve a listener's per-player mute and volume.
+  function sync(player) {
+    if (!audible && !player.muted) {
+      gated.add(player)
+      player.muted = true
+    } else if (audible && gated.delete(player)) player.muted = false
+  }
+  function media(player) {
+    players.add(new WeakRef(player))
+    sync(player)
+    player.addEventListener('play', () => {
+      sync(player)
+      remind()
+    })
+    player.addEventListener('volumechange', () => sync(player))
+    return player
+  }
+  function monitor(on) {
+    if (audible === on) return
+    audible = on
+    for (const [ctx,bus] of buses) {
+      if (ctx.state === 'closed') buses.delete(ctx)
+      else bus.gain.value = +on
+    }
+    for (const ref of players) {
+      const player = ref.deref()
+      if (player) sync(player)
+      else players.delete(ref)
+    }
+  }
+  function change(on) {
+    if (!on) monitor(false)
+    if (enabled === on) return
+    enabled = on
+    hint.hidden = true
+    button.setAttribute('aria-pressed',String(on))
+    button.lastChild.textContent = on ? 'Mute sound' : 'Enable sound'
+    button.dispatchEvent(new Event('soundchange'))
+  }
+  // Space belongs to the focused button even on instruments with a sustain shortcut.
+  for (const name of ['keydown','keyup']) button.addEventListener(name, e => {
+    if (e.code === 'Space') e.stopPropagation()
+  })
+  // Only an explicit toggle writes the shared preference. Navigation mutes
+  // this page temporarily, including when it enters the back/forward cache.
+  function restore() {
+    hidden = false
+    try {
+      if (storage) preferred = storage.getItem(key) === 'on'
+    } catch { storage = null }
+    change(preferred)
+  }
+  button.addEventListener('click', () => {
+    preferred = !enabled
+    change(preferred)
+    if (preferred) monitor(true)
+    try { storage?.setItem(key, preferred ? 'on' : 'off') }
+    catch { storage = null } // Keep the in-page choice if writes are blocked.
+  })
+  // An opt-in in another tab must not make a running, muted patch audible
+  // here until the player interacts. Open the gate before the first note.
+  function interact(event) {
+    if (!enabled || audible || !event.isTrusted || button.contains(event.target)) return
+    if (event.key === 'Tab' || event.metaKey || event.ctrlKey || event.altKey || event.target.closest?.('a')) return
+    monitor(true)
+  }
+  for (const type of ['pointerdown','keydown','click']) window.addEventListener(type, interact, true)
+  window.addEventListener('storage', event => {
+    if (event.storageArea && event.storageArea !== storage) return
+    if (event.key !== key && event.key !== null) return
+    preferred = event.newValue === 'on'
+    if (!hidden) change(preferred)
+  })
+  window.addEventListener('pagehide', () => {
+    hidden = true
+    change(false)
+  })
+  window.addEventListener('pageshow', restore)
+  window.labSound = { output, media, get enabled() { return enabled } }
+  restore()
+})()
+</script>
+<script type="module" src="assets-87b09259bf7d851a/preview.js" id="previewPage" data-page="comparison"></script>
+<a href="demos.html" class="all-demos">All demos</a><span>R16 · DSP-VM · 150 MHz</span></div>
 <h1>One FM sound, five ways to play it</h1>
 <p class="lead">One RP2350 core kept <b>30 voices</b> on time with a prelinked chain. Compiling the whole voice raised that to <b>39</b>.</p>
 </header>

@@ -1,0 +1,29 @@
+/* One browser monitor. Keep the action readable even in the narrowest header. */
+html {scroll-padding-top:90px}
+header {position:sticky; top:0; z-index:5}
+header button[data-sound] {
+  display:inline-flex; align-items:center; justify-content:center; flex:none;
+  min-height:36px; min-width:134px; padding:7px 12px; gap:7px;
+  font:650 13px/1.2 system-ui,sans-serif; letter-spacing:0; white-space:nowrap;
+  border-radius:9px; border:1px solid #79918a; color:#173b33; background:#edf6f1;
+  cursor:pointer; touch-action:manipulation;
+}
+header button[data-sound]::before {
+  content:""; width:7px; height:7px; border-radius:50%;
+  border:1.5px solid currentColor; box-sizing:border-box;
+}
+header button[data-sound][aria-pressed=true] {
+  color:#112f26; background:#72e6be; border-color:#53b99a;
+}
+header button[data-sound][aria-pressed=true]::before {background:currentColor}
+header button[data-sound]:hover {background:#fff; color:#14382e}
+header button[data-sound]:focus-visible, header a[aria-label="miniMIDI Labs"]:focus-visible {
+  outline:3px solid #418fff; outline-offset:3px;
+}
+@media (max-width:560px) {
+  header button[data-sound] {min-width:111px; padding:6px; font-size:12px; gap:5px}
+}
+@media (max-width:370px) {
+  header button[data-sound] {min-width:96px; padding:6px 5px}
+  header button[data-sound]::before {display:none}
+}

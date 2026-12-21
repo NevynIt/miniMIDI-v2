@@ -7,9 +7,37 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<style>header #sound {
+  display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto;
+  padding:0 12px; height:38px; min-width:138px; gap:8px;
+  font:650 13px/1 system-ui,sans-serif; text-transform:none; letter-spacing:0;
+  white-space:nowrap; border:1px solid #728982; border-radius:10px;
+  background:#162b2a; color:#f4fffb; cursor:pointer;
+}
+header #sound::before {
+  content:""; width:16px; height:16px; background:currentColor;
+  mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M1 7h4l5-4v14l-5-4H1z'/%3E%3Cpath stroke='black' stroke-width='2' d='m13 7 6 6m-6 0 6-6'/%3E%3C/svg%3E");
+}
+header #sound[aria-pressed=true] { color:#10342c; background:#9aefc5; border-color:#4b9b81 }
+header #sound[aria-pressed=true]::before {
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M1 7h4l5-4v14l-5-4H1z'/%3E%3Cpath fill='none' stroke='black' stroke-width='2' d='M13 6q4 4 0 8m3-11q6 7 0 14'/%3E%3C/svg%3E");
+}
+header #sound:hover { box-shadow:0 0 0 2px #66be9d }
+header #sound:focus-visible, header a[href]:focus-visible {
+  outline:3px solid #14715d; outline-offset:3px; box-shadow:0 0 0 3px white
+}
+#sound-error:not([hidden]) { position:absolute; z-index:20; top:62px; right:3%; background:#162b2a; color:white; padding:10px; border-radius:8px }
+@media(max-width:600px) {
+  header #sound { font-size:12px; min-width:120px; padding:0 8px; gap:6px; height:36px }
+  header > .caps, header > small { display:none }
+  header:has(> nav) { height:auto; flex-wrap:wrap; gap:8px; padding:10px 0 }
+  header > nav { order:1; flex-basis:100%; justify-content:flex-start }
+}
+</style>
 <header>
  <div class="top wrap">
-  <a class="brand" href="../" aria-label="miniMIDI Labs" style="color:inherit;text-decoration:none"><svg viewBox="0 0 42 32" width="38" height="32" fill="currentColor" aria-hidden="true"><rect x="2" y="12" width="6" height="18" rx="3"/><rect x="12" y="3" width="6" height="21" rx="3"/><rect x="22" y="9" width="6" height="21" rx="3"/><rect x="32" y="2" width="6" height="16" rx="3"/></svg><strong>miniMIDI</strong><span>Sequencer</span></a>
+  <a class="brand" href="../" aria-label="miniMIDI Labs index"><svg viewBox="0 0 42 32" width="38" height="32" fill="currentColor" aria-hidden="true"><rect x="2" y="12" width="6" height="18" rx="3"/><rect x="12" y="3" width="6" height="21" rx="3"/><rect x="22" y="9" width="6" height="21" rx="3"/><rect x="32" y="2" width="6" height="16" rx="3"/></svg><strong>miniMIDI</strong><span>Sequencer</span></a>
+  <details class="night-links"><summary>Demos</summary><nav aria-label="Sequencer demos">   <a href="night-train.html" title="Start the 16-bar show and take over the band">Night Train</a>   <a class="night" href="night8.html" title="Try both recording starts and Keep 8">NIGHT 8</a>   <a class="mem" href="memory.html" title="Patch MIDI to Memory and recover a phrase">Memory</a>   <a href="jump.html" title="Jump the playhead with a chord still ringing">Jump to Nine</a>   <a href="Glasshouse.html" title="Edit the score and audition both paths">Glasshouse</a>   <a class="mem" href="Afterimage.html" title="Recover eight bars and play your edits">Afterimage</a>   <a class="yd" href="Afterimage-AB.html" title="Compare two renders and solo the stems">Glass &amp; Felt</a>   <a class="yd" href="r83.html" title="Inspect NIGHT 8 timing on the YD">YD timing</a></nav></details>
   <div class="project"><i data-icon="disc"></i><select id="song" aria-label="Demo groove"><option value="1">After Hours</option><option value="2">Loose Change</option><option value="3">Third Rail</option><option value="5">Orbit · 3 / 4 / 7</option><option value="4">Atlas · Original</option><option value="0">Empty session</option></select><i data-icon="down"></i></div>
   <div class="files">
    <button id="save" title="Save session" data-icon="save">Save</button>
@@ -18,8 +46,104 @@
    <input type="file" id="file" accept=".json,application/json" hidden>
    <button id="help" class="icon" title="How to play" data-icon="help" aria-label="How to play"></button>
   </div>
+  <button type="button" id="sound" aria-pressed="false">Enable sound</button><span id="sound-error" role="status" hidden></span>
  </div>
 </header>
+<script>// All labs on this origin share one preference. Each document still needs
+// its own user gesture before opening the monitor, including after Back.
+window.LabSound = (() => {
+  const button = document.getElementById('sound');
+  const error = document.getElementById('sound-error');
+  const key = 'minimidi.sound';
+  let ctx, gate, enabled = false, listening = false, localOnly = false;
+
+  function context() {
+    if (!ctx) {
+      ctx = new AudioContext({ sampleRate:48000, latencyHint:'interactive' });
+      gate = ctx.createGain();
+      gate.gain.value = 0;
+      gate.connect(ctx.destination);
+    }
+    return ctx;
+  }
+  function monitor(on) {
+    if (gate) gate.gain.value = Number(on);
+    if (listening === on) return;
+    listening = on;
+    button.dispatchEvent(new Event('monitorchange'));
+  }
+  function preference(on) {
+    if (!on) monitor(false);
+    enabled = on;
+    error.hidden = true;
+    button.setAttribute('aria-pressed', String(on));
+    button.textContent = on ? 'Mute sound' : 'Enable sound';
+    button.dispatchEvent(new Event('soundchange'));
+  }
+  function restore() {
+    if (localOnly) return;
+    try {
+      preference(localStorage.getItem(key) === 'on');
+    } catch {
+      // Storage can be denied on local files or in private browser contexts.
+      // Keep the current page's choice, initially off.
+    }
+  }
+  async function listen() {
+    if (!enabled || (listening && ctx.state === 'running')) return;
+    try {
+      const ready = context().resume();
+      monitor(true);
+      await ready;
+    } catch {
+      preference(false);
+      error.textContent = 'Sound unavailable. Enable audio in this browser and try again.';
+      error.hidden = false;
+    }
+  }
+  button.addEventListener('click', () => {
+    preference(!enabled);
+    try {
+      localStorage.setItem(key, enabled ? 'on' : 'off');
+      localOnly = false;
+    } catch {
+      localOnly = true;
+    }
+    if (enabled) listen();
+  });
+  // Unlock synchronously, before a preview starts an asynchronous render or
+  // a transport defers its first note to the next animation frame.
+  function interact(event) {
+    if (!enabled || !event.isTrusted || button.contains(event.target) ||
+        event.target.closest?.('a') || event.key === 'Tab' || event.metaKey ||
+        event.ctrlKey || event.altKey) return;
+    listen();
+  }
+  for (const type of ['pointerdown', 'keydown', 'click'])
+    document.addEventListener(type, interact, true);
+
+  window.addEventListener('storage', event => {
+    if (event.key !== key && event.key !== null) return;
+    try {
+      if (event.storageArea && event.storageArea !== localStorage) return;
+    } catch { return; }
+    localOnly = false;
+    preference(event.key === key && event.newValue === 'on');
+  });
+  window.addEventListener('pagehide', () => monitor(false));
+  window.addEventListener('pageshow', restore);
+  restore();
+
+  return {
+    context,
+    get output() { return gate; },
+    get enabled() { return enabled; },
+    get listening() { return listening; },
+    onChange(fn) { button.addEventListener('soundchange', () => fn(enabled)); },
+    onMonitor(fn) { button.addEventListener('monitorchange', () => fn(listening)); },
+  };
+})();
+</script>
 <main class="wrap">
  <section id="transport" class="panel transport" aria-label="Transport">
   <div class="playgroup">
@@ -35,7 +159,7 @@
   </div>
   <div class="beat"><div class="label" id="clock">Internal</div><div id="counter">01.1.01</div><div class="ticks" id="beatLights"><i></i><i></i><i></i><i></i></div></div>
   <div class="meter"><canvas width="380" height="86" id="scope" aria-label="Master waveform"></canvas></div>
-  <div class="master"><button class="icon flat" id="sound" title="Mute speaker" data-icon="speaker" aria-label="Mute speaker"></button><input id="volume" type="range" min="0" max="100" value="74" aria-label="Master volume"></div>
+  <div class="master"><input id="volume" type="range" min="0" max="100" value="74" aria-label="Master volume"></div>
  </section>
  <section class="panel deck">
   <div class="deckrow">
