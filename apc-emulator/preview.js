@@ -22,9 +22,9 @@
   `;
   document.head.append(style);
   const home = document.querySelector("header .brand");
-  // A downloaded file has no site root. Preserve any gallery-relative URL.
-  if (location.protocol === "file:" && home?.getAttribute("href") === "/minimidi")
-    home.href = "https://ai.dweomyr.it/minimidi";
+  // Downloads have no site root. Hosted copies keep their own gallery link.
+  if (location.protocol === "file:" && home)
+    home.href = "https://nevynit.github.io/miniMIDI-v2/";
 
   window.ApcPreview = function (level = 0.65) {
     const button = document.querySelector("header #sound");

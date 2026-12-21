@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>APC page chooser · miniMIDI</title>
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./file-pads.css">
   <link rel="stylesheet" href="./map/look.css">
   <script defer src="./preview.js"></script>
   <script defer src="./apc-key-25.js"></script>
@@ -47,8 +48,10 @@
         <div class="options">
           <button id="focus">Enable keyboard</button>
           <span><kbd>Q</kbd> Middle C · <kbd>U</kbd> B4</span>
-          <label><input id="labels" type="checkbox" checked> Pad labels</label>
+          <label>Pad print <select id="pad-print"><option value="">None</option><option value="coords">A1–H5</option><option value="keys">ABC 123</option></select></label>
+          <label><input id="labels" type="checkbox"> Extra labels</label>
           <label><input id="display" type="checkbox" checked> OLED</label>
+          <button id="read-pads" hidden title="Only the selected name scrolls. T5 stops or replays it.">Read name · T5</button>
           <label><input id="probes" type="checkbox"> Test all 40</label>
         </div>
       </section>
@@ -111,7 +114,7 @@
       <dt>Shift + track 5–8</dt><dd>Volume, Pan, Send or Device assigns K1–7. Send steps through off, A, B and both. Device restores the page controls. K8 stays Main. Files keeps K1.</dd>
       <dt>Play / Pause</dt><dd>Pause keeps position. Stop rewinds. Shift + Stop is Panic, Shift + Play resumes after Panic.</dd>
       <dt>Record</dt><dd>Stopped, arm the selected track. Play starts the take. Shift + Record switches between Play and first APC note while stopped. During playback Record starts or ends the take.</dd>
-      <dt>Files</dt><dd>Top right of the chooser. Choose Save As. OK previews. Confirm with Track 1 for new, 2 for replace or 3 for boot. ESC backs out. Changes stay in memory.</dd>
+      <dt>Files</dt><dd>Top right of the chooser. Choose Save As. OK previews. Confirm with Track 1 for new, 2 for replace or 3 for boot. ESC backs out. At the directory, T6 switches between names and pad slots. With OLED off, T5 scrolls only a name. Changes stay in memory.</dd>
     </dl>
     <h3>Drums · Eight kits and eight instruments</h3>
     <div id="drum-map" class="diagram" aria-label="Kit selectors and drum velocities"></div>

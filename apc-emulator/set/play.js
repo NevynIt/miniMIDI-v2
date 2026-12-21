@@ -11,6 +11,7 @@
   if (location.protocol !== "file:") $(".brand").hidden = $("#origin").hidden = false;
   const device = document.createElement("apc-key-25"),
     root = device.shadowRoot;
+  const reader = mountFilePads(device, n => { tap(n); readPanel(); }, true);
   const pads = [...root.querySelectorAll(".pad")].map((b) => {
     const cap = b.appendChild(document.createElement("span"));
     cap.className = "caption";
@@ -138,7 +139,7 @@
       return [
         "Load this folder?",
         (s.dirty ? "This discards unsaved edits. " : "") +
-          "Check the name above. Release keys and sustain. Tap Track 4 to load stopped or ESC to cancel.",
+          "Check the name. Release keys and sustain. Tap Track 4 to load stopped or ESC to cancel.",
         "Track 4 · Load",
       ];
     if (s.mode === 2)
@@ -278,17 +279,19 @@
     for (let n = 0; n < 128; n++) {
       const at = n * 3;
       if (s.leds[at] && (s.leds[at] !== ledCache[at] || s.leds[at + 2] !== ledCache[at + 2])) {
-        if (!device.receive(device.ports.feedback, s.leds.subarray(at, at + 3)))
+        if (!reader.feedback(s.leds.subarray(at, at + 3)))
           throw Error("LED rejected " + n);
       }
     }
     ledCache.set(s.leds);
+    reader.update(s, files && !s.panic);
     const showing = $("#labels").checked;
     const key = [
       s.page,
       s.choosing,
       s.mode,
       s.loading,
+      reader.active,
       s.split,
       s.count,
       s.selected,
@@ -302,6 +305,7 @@
           label = engine.label(n);
         text(cap, showing ? label : "");
         cap.classList.toggle("letter", label.length === 1);
+        if (reader.active) return;
         b.title = label.replace("\n", " ");
         b.setAttribute("aria-label", original + (label ? " · " + b.title : ""));
       });
@@ -477,7 +481,7 @@
   });
   device.addEventListener("midioutput", ({ detail }) => {
     endDemo();
-    send(detail.portId, detail.bytes);
+    if (!reader.handle(detail)) send(detail.portId, detail.bytes);
     readPanel();
   });
   for (const type of ["pointercancel", "lostpointercapture", "focusout"]) {
@@ -518,6 +522,7 @@
     },
     true
   );
+  if (location.hash === "#files" || document.body.hasAttribute("data-slots")) go(39);
   readPanel();
   setInterval(pump, 8);
   setInterval(() => {

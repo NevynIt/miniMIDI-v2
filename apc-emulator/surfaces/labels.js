@@ -62,6 +62,7 @@
         if (pad) el.classList.toggle("wide", caption.length > 1);
         update(text, enabled ? caption : label);
         const description = original + " · " + tip;
+        if (device.hasAttribute("data-slots") && (pad || el.classList.contains("track"))) continue;
         if (el.title !== tip) el.title = tip;
         if (el.getAttribute("aria-label") !== description) el.setAttribute("aria-label", description);
       }

@@ -57,11 +57,11 @@ function rack(rig) {
 }
 function patchViews() {
   return document.body.hasAttribute('data-patch-views')
-    ? `<a class="patchViewsLink" href="r89/" ${blank} title="Open a separate patch">Patch views ↗</a>` : ''
+    ? `<a class="patchViewsLink" href="Patch-views.html" ${blank} title="Open a separate patch">Patch views ↗</a>` : ''
 }
 function home(rig, playerPage = false) {
-  const room=!playerPage && document.body.hasAttribute('data-midi-room')
-    ? `<a class="roomLink" href="r11/" ${blank}>MIDI room ↗</a><a class="stackLink" href="r21/" ${blank}>Stack rehearsal ↗</a><a class="rehearsalLink" href="r48/" ${blank}>Frame rehearsal ↗</a>` : ''
+  const room=!playerPage && document.body.hasAttribute('data-rehearsals')
+    ? `<a class="stackLink" href="Stack.html" ${blank}>Stack rehearsal ↗</a><a class="rehearsalLink" href="Rehearsal.html" ${blank}>Frame rehearsal ↗</a>` : ''
   return heading(playerPage ? 'DSP players' : 'Virtual Rig',
     playerPage ? 'Open a player to edit its sound, inputs and sends.' : 'Open each instrument or workbench in its own tab.',
     room ? `<div class="runbox">${room}${patchViews()}${transport}</div>` : transport) +
@@ -133,6 +133,7 @@ function controller(rig) {
   `<div class="surfaces" aria-label="APC modes">${['Play','Patchbay','Steps','Lanes','Patterns','Mixer','Sends'].map(name=>
     `<button data-mode="${name}" aria-pressed="${name==='Play'}">${name}</button>`).join('')}</div>
   <div id="surfaceInfo" hidden><strong></strong><span></span></div>
+  <div class="apc-options"><label>Pad print <select id="pad-print"><option value="">None</option><option value="coords">A1–H5</option><option value="keys">ABC 123</option></select></label><label><input id="labels" type="checkbox"> Extra labels</label></div>
   <div class="board"><apc-key-25 id="apc" aria-label="Play APC Key 25"></apc-key-25></div>
   <div class="controllerinfo">
     <div class="box"><div class="caption"><h2>Keys</h2><output id="apcNote"></output></div><div class="toggles">${rig.players.map((p,i)=> p ? inputButton(rig,i,0,'apc') : '').join('')}</div>
