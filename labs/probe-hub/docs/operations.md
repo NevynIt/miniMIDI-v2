@@ -1,4 +1,6 @@
-# Installation, operation and recovery
+# Three-port probe reference
+
+Use the [wired R9 bench guide](../../environment/BENCH.md) to operate the shared panel. The following installation procedure applies only to the separate three-port profile.
 
 ## Requirements
 

@@ -6,7 +6,7 @@ On a `labs/<name>` branch, the experiment lives in `labs/<name>/`. Start with [l
 
 On every hosted lab page, link the top-left miniMIDI symbol and wordmark [back to the Labs index](labs/AGENTS.md#return-to-the-labs-index).
 
-Before hardware work read the [shared bench handback and wiring](labs/environment/BENCH.md). For the OLED, RGB strip and APC Key 25 pads, use the [read-only webcam procedure](labs/environment/WEBCAM.md#verify-a-visible-output).
+Before hardware work read the [current bench guide](labs/environment/BENCH.md) at `/workspace/miniMIDI-v2/labs/environment/BENCH.md`. Only the assigned operator may flash targets. Skip firmware backups and restores. Leave your build installed, silent and reflashable. **Delta uses the resident UART updater on P3 for every application change.** Preserve the probe firmware. Use the [read-only webcam procedure](labs/environment/WEBCAM.md#verify-a-visible-output) for visible checks.
 
 | Work | Start here |
 |---|---|

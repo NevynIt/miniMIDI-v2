@@ -61,13 +61,13 @@ The [active registry](environment/labs.json) drives provisioning. Each workbench
 | [patchbay](patchbay/BRIEF.md) | 8109 | MIDI and audio connections, effect chains and Returns |
 | [sequencer](sequencer/BRIEF.md) | 8110 | Musical timing, recording, playback and automation |
 | [usb-descriptors](usb-descriptors/BRIEF.md) | 8111 | USB descriptors, composite devices and host validation |
-| [probe-hub](probe-hub/BRIEF.md) | 8113 | Three-target SWD, physical UART tests, diagnostics and webcam-assisted checks |
+| [probe-hub](probe-hub/BRIEF.md) | 8113 | [Four-port bench](environment/BENCH.md), SWD, UART and visual checks |
 
 **Retired as independent labs** · [Synth Engine](synth-engine/BRIEF.md) and [Fixed Point](fixed-point/BRIEF.md) remain references for DSP-VM and other consumers. [Diagnostics](diagnostics/BRIEF.md) continues in Probe Hub. Stack Boot takes over port 8102.
 
 **Parked** · [Config Compiler](config-compiler/BRIEF.md) and [Parser Engine](parser-engine/BRIEF.md) retain their briefs and work for later. Parked and retired labs have static reference pages at their original paths and no active port. Keep their branches and existing checkouts intact.
 
-Use simulated neighbours for independent work. Check the [shared bench handback and peripheral map](environment/BENCH.md) before physical tests. All labs can [observe the OLED, RGB strip and APC pads](environment/WEBCAM.md#verify-a-visible-output) through the same read-only camera.
+Use simulated neighbours for independent work. Check the [shared bench handback and peripheral map](environment/BENCH.md) before physical tests. Use the [read-only camera](environment/WEBCAM.md#verify-a-visible-output) for visible checks.
 
 ## Development environment
 
