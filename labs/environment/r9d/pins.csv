@@ -1,0 +1,251 @@
+Module,Pin,Reference,Column from right,Row from rear,Under X from left mm,Y from rear mm,Function,Step,Destination,Wire colour,Action
+A,A GP23 · H1.29,"39,61",39,61,87.17,162.39,Onboard KEY · local Panic,,,,Leave open
+A,A GP24 · H1.30,"38,61",38,61,89.71,162.39,Spare,,,,Leave open
+A,A GP25 · H2.29,"25,61",25,61,122.73,162.39,Onboard LED,,,,Leave open
+A,A GP26 · H2.30,"24,61",24,61,125.27,162.39,Service IRQ candidate,114,SYB U19.4,green,Leave open
+A,A GP21 · H1.27,"39,62",39,62,87.17,164.93,Mic 1 data in,084,"Mic 1 SD [5,46]",yellow,Verify label
+A,A GP22 · H1.28,"38,62",38,62,89.71,164.93,Line DAC data out,108,DAC DIN [M-R05.5],yellow,Verify label
+A,A GP27 · H2.27,"25,62",25,62,122.73,164.93,USB role · open,091,Open GP27 adapter,purple,Leave open
+A,A GP28 · H2.28,"24,62",24,62,125.27,164.93,Panic candidate,118,SYB U21.4,purple,Leave open
+A,A GP19 · H1.25,"39,63",39,63,87.17,167.47,Local I²S WSEL out,081,SYB L04.1,white,Verify label
+A,A GP20 · H1.26,"38,63",38,63,89.71,167.47,Amp data out,083,"Amp DIN [46,56]",yellow,Verify label
+A,A GP29 · H2.25,"25,63",25,63,122.73,167.47,Spare,,,,Leave open
+A,A GP30 · H2.26,"24,63",24,63,125.27,167.47,Spare,,,,Leave open
+A,A GP17 · H1.23,"39,64",39,64,87.17,170.01,PIO USB D− · hold,089,"PIO D− [66,39]",orange,Leave open
+A,A GP18 · H1.24,"38,64",38,64,89.71,170.01,Local I²S BCLK out,079,SYB L02.1,orange,Verify label
+A,A GP31 · H2.23,"25,64",25,64,122.73,170.01,Spare,,,,Leave open
+A,A GP32 · H2.24,"24,64",24,64,125.27,170.01,UART0 TX to probe,017,"Probe GP5 [35,6]",blue,Jumper
+A,A GP15 · H1.21,"39,65",39,65,87.17,172.55,Spare,,,,Leave open
+A,A GP16 · H1.22,"38,65",38,65,89.71,172.55,PIO USB D+ · hold,088,"PIO D+ [66,38]",yellow,Leave open
+A,A GP33 · H2.21,"25,65",25,65,122.73,172.55,UART0 RX from probe,016,"Probe GP4 [35,5]",green,Jumper
+A,A GP34 · H2.22,"24,65",24,65,125.27,172.55,Spare,,,,Leave open
+A,A GP13 · H1.19,"39,66",39,66,87.17,175.09,SD chip select,072,"SD CS [48,70]",white,Verify label
+A,A GP14 · H1.20,"38,66",38,66,89.71,175.09,RGB data to buffer,093,Level shifter IN,white,Connect later
+A,A GP35 · H2.19,"25,66",25,66,122.73,175.09,Spare,,,,Leave open
+A,A GP36 · H2.20,"24,66",24,66,125.27,175.09,I²C0 SDA to OLED,075,"OLED SDA [11,56]",blue,Verify label
+A,A GP11 · H1.17,"39,67",39,67,87.17,177.63,SPI1 TX / MOSI,070,"SD MOSI [49,70]",yellow,Verify label
+A,A GP12 · H1.18,"38,67",38,67,89.71,177.63,SPI1 RX / MISO,071,"SD MISO [51,70]",blue,Verify label
+A,A GP37 · H2.17,"25,67",25,67,122.73,177.63,I²C0 SCL to OLED,076,"OLED SCL [10,56]",grey,Verify label
+A,A GP38 · H2.18,"24,67",24,67,125.27,177.63,Spare,,,,Leave open
+A,A GP9 · H1.15,"39,68",39,68,87.17,180.17,TDM frame sync out,041,SYB U09.4,blue,Jumper
+A,A GP10 · H1.16,"38,68",38,68,89.71,180.17,SPI1 SCK to SD,069,"SD CLK [50,70]",orange,Verify label
+A,A GP39 · H2.15,"25,68",25,68,122.73,180.17,Spare,,,,Leave open
+A,A GP40 · H2.16,"24,68",24,68,125.27,180.17,Spare,,,,Leave open
+A,A GP7 · H1.13,"39,69",39,69,87.17,182.71,TDM D3 · reserve,057,SYB U17.4,purple,Leave open
+A,A GP8 · H1.14,"38,69",38,69,89.71,182.71,TDM BCLK out,037,SYB U05.4,orange,Jumper
+A,A GP41 · H2.13,"25,69",25,69,122.73,182.71,Spare,,,,Leave open
+A,A GP42 · H2.14,"24,69",24,69,125.27,182.71,Spare,,,,Leave open
+A,A GP5 · H1.11,"39,70",39,70,87.17,185.25,TDM D1 · listen,049,SYB U13.4,white,Jumper
+A,A GP6 · H1.12,"38,70",38,70,89.71,185.25,TDM D2 · listen,053,SYB U15.4,grey,Jumper
+A,A GP43 · H2.11,"25,70",25,70,122.73,185.25,Spare,,,,Leave open
+A,A GP44 · H2.12,"24,70",24,70,125.27,185.25,Spare,,,,Leave open
+A,A GP3 · H1.9,"39,71",39,71,87.17,187.79,I²C1 SCL · shared,033,SYB U03.4,green,Jumper
+A,A GP4 · H1.10,"38,71",38,71,89.71,187.79,TDM D0 · A writer,045,SYB U11.4,yellow,Jumper
+A,A GP45 · H2.9,"25,71",25,71,122.73,187.79,Spare,,,,Leave open
+A,A GP46 · H2.10,"24,71",24,71,125.27,187.79,Spare,,,,Leave open
+A,A GP1 · H1.7,"39,72",39,72,87.17,190.33,Spare,,,,Leave open
+A,A GP2 · H1.8,"38,72",38,72,89.71,190.33,I²C1 SDA · shared,029,SYB U01.4,blue,Jumper
+A,A GP47 · H2.7,"25,72",25,72,122.73,190.33,Spare,,,,Leave open
+A,A RUN · H2.8,"24,72",24,72,125.27,190.33,No jumper,,,,Leave open
+A,A REF · H1.5,"39,73",39,73,87.17,192.87,No jumper,,,,Leave open
+A,A GP0 · H1.6,"38,73",38,73,89.71,192.87,PSRAM chip select reserved,,,,Leave open
+A,A 3V3 · H2.5,"25,73",25,73,122.73,192.87,No jumper,,,,Leave open
+A,A 3V3 · H2.6,"24,73",24,73,125.27,192.87,A local +,061,SYB L18.1,orange,Jumper
+A,A GND · H1.3,"39,74",39,74,87.17,195.41,Reference,090,"PIO GND [66,37]",black,Leave open
+A,A GND · H1.4,"38,74",38,74,89.71,195.41,Common signal ground,003,SYB L12.1,black,Jumper
+A,A EN · H2.3,"25,74",25,74,122.73,195.41,No jumper,,,,Leave open
+A,A GND · H2.4,"24,74",24,74,125.27,195.41,A local −,062,SYB L16.1,black,Jumper
+A,A VBUS · H1.1,"39,75",39,75,87.17,197.95,No jumper,,,,Leave open
+A,A 5V · H1.2,"38,75",38,75,89.71,197.95,No jumper,,,,Leave open
+A,A GND · H2.1,"25,75",25,75,122.73,197.95,No jumper,,,,Leave open
+A,A GND · H2.2,"24,75",24,75,125.27,197.95,Return,092,Adapter GND,black,Leave open
+Amp,Amp LRC,"46,54",46,54,69.39,144.61,Amp word,105,SYB L04.3,white,Verify label
+Amp,Amp BCLK,"46,55",46,55,69.39,147.15,Amp clock,104,SYB L02.3,orange,Verify label
+Amp,Amp DIN,"46,56",46,56,69.39,149.69,Playback,083,"A GP20 · H1.26 [38,63]",yellow,Verify label
+Amp,Amp GAIN,"46,57",46,57,69.39,152.23,Gain strap,,,,Leave open
+Amp,Amp SD,"46,58",46,58,69.39,154.77,Shutdown / channel select,,,,Leave open
+Amp,Amp GND,"46,59",46,59,69.39,157.31,Amp −,098,0 V · amp return,black,Connect later
+Amp,Amp VIN,"46,60",46,60,69.39,159.85,Amp +,097,5 V · amp feed,red,Connect later
+B,B Vout · p40,"8,1",8,1,165.91,9.99,No jumper,,,,Leave open
+B,B GP0 · p1,"1,1",1,1,183.69,9.99,UART0 TX to probe,025,"Probe GP27 [29,6]",blue,Jumper
+B,B Vin · p39,"8,2",8,2,165.91,12.53,No jumper,,,,Leave open
+B,B GP1 · p2,"1,2",1,2,183.69,12.53,UART0 RX from probe,024,"Probe GP26 [29,7]",green,Jumper
+B,B GND · p38,"8,3",8,3,165.91,15.07,No jumper,,,,Leave open
+B,B GND · p3,"1,3",1,3,183.69,15.07,No jumper,,,,Leave open
+B,B GP23 · p37,"8,4",8,4,165.91,17.61,YD RGB · board revision dependent,,,,Leave open
+B,B GP2 · p4,"1,4",1,4,183.69,17.61,I²C1 SDA · shared,030,SYB U01.2,blue,Jumper
+B,B 3V3 · p36,"8,5",8,5,165.91,20.15,B mic 3V3,066,"Mic 2 VDD [19,10]",orange,Verify label
+B,B GP3 · p5,"1,5",1,5,183.69,20.15,I²C1 SCL · shared,034,SYB U03.2,green,Jumper
+B,B GP29 · p35,"8,6",8,6,165.91,22.69,No jumper,,,,Leave open
+B,B GP4 · p6,"1,6",1,6,183.69,22.69,TDM D0 · listen,046,SYB U11.2,yellow,Jumper
+B,B GP28 · p34,"8,7",8,7,165.91,25.23,Panic candidate,116,SYB U21.2,purple,Leave open
+B,B GP5 · p7,"1,7",1,7,183.69,25.23,TDM D1 · writer,050,SYB U13.2,white,Jumper
+B,B AGND · p33,"8,8",8,8,165.91,27.77,No jumper,,,,Leave open
+B,B GND · p8,"1,8",1,8,183.69,27.77,No jumper,,,,Leave open
+B,B GP27 · p32,"8,9",8,9,165.91,30.31,No jumper,,,,Leave open
+B,B GP6 · p9,"1,9",1,9,183.69,30.31,TDM D2 · listen,054,SYB U15.2,grey,Jumper
+B,B GP26 · p31,"8,10",8,10,165.91,32.85,Service IRQ candidate,112,SYB U19.2,green,Leave open
+B,B GP7 · p10,"1,10",1,10,183.69,32.85,TDM D3 · reserve,058,SYB U17.2,purple,Leave open
+B,B RUN · p30,"8,11",8,11,165.91,35.39,No jumper,,,,Leave open
+B,B GP8 · p11,"1,11",1,11,183.69,35.39,TDM BCLK in,038,SYB U05.2,orange,Jumper
+B,B GP22 · p29,"8,12",8,12,165.91,37.93,No jumper,,,,Leave open
+B,B GP9 · p12,"1,12",1,12,183.69,37.93,TDM frame sync in,042,SYB U09.2,blue,Jumper
+B,B GND · p28,"8,13",8,13,165.91,40.47,No jumper,,,,Leave open
+B,B GND · p13,"1,13",1,13,183.69,40.47,Common signal ground,004,SYB L12.2,black,Jumper
+B,B GP21 · p27,"8,14",8,14,165.91,43.01,Optional Mic 2 data in,065,"Mic 2 SD [19,11]",yellow,Verify label
+B,B GP10 · p14,"1,14",1,14,183.69,43.01,No jumper,,,,Leave open
+B,B GP20 · p26,"8,15",8,15,165.91,45.55,No jumper,,,,Leave open
+B,B GP11 · p15,"1,15",1,15,183.69,45.55,No jumper,,,,Leave open
+B,B GP19 · p25,"8,16",8,16,165.91,48.09,Optional Local I²S WSEL out,064,"Mic 2 WS [16,10]",white,Verify label
+B,B GP12 · p16,"1,16",1,16,183.69,48.09,No jumper,,,,Leave open
+B,B GP18 · p24,"8,17",8,17,165.91,50.63,Optional Local I²S BCLK out,063,"Mic 2 SCK [16,11]",orange,Verify label
+B,B GP13 · p17,"1,17",1,17,183.69,50.63,No jumper,,,,Leave open
+B,B GND · p23,"8,18",8,18,165.91,53.17,B mic GND,067,SYB L21.1,black,Verify label
+B,B GND · p18,"1,18",1,18,183.69,53.17,No jumper,,,,Leave open
+B,B GP17 · p22,"8,19",8,19,165.91,55.71,No jumper,,,,Leave open
+B,B GP14 · p19,"1,19",1,19,183.69,55.71,No jumper,,,,Leave open
+B,B GP16 · p21,"8,20",8,20,165.91,58.25,No jumper,,,,Leave open
+B,B GP15 · p20,"1,20",1,20,183.69,58.25,No jumper,,,,Leave open
+C,C Vout · p40,"63,1",63,1,26.21,9.99,No jumper,,,,Leave open
+C,C GP0 · p1,"56,1",56,1,43.99,9.99,UART0 TX to probe,012,"Probe GP1 [35,2]",blue,Jumper
+C,C Vin · p39,"63,2",63,2,26.21,12.53,No jumper,,,,Leave open
+C,C GP1 · p2,"56,2",56,2,43.99,12.53,UART0 RX from probe,011,"Probe GP0 [35,1]",green,Jumper
+C,C GND · p38,"63,3",63,3,26.21,15.07,No jumper,,,,Leave open
+C,C GND · p3,"56,3",56,3,43.99,15.07,No jumper,,,,Leave open
+C,C GP23 · p37,"63,4",63,4,26.21,17.61,YD RGB · board revision dependent,,,,Leave open
+C,C GP2 · p4,"56,4",56,4,43.99,17.61,I²C1 SDA · shared,031,SYB U01.1,blue,Jumper
+C,C 3V3 · p36,"63,5",63,5,26.21,20.15,No jumper,,,,Leave open
+C,C GP3 · p5,"56,5",56,5,43.99,20.15,I²C1 SCL · shared,035,SYB U03.1,green,Jumper
+C,C GP29 · p35,"63,6",63,6,26.21,22.69,No jumper,,,,Leave open
+C,C GP4 · p6,"56,6",56,6,43.99,22.69,TDM D0 · listen,047,SYB U11.1,yellow,Jumper
+C,C GP28 · p34,"63,7",63,7,26.21,25.23,Panic candidate,115,SYB U21.1,purple,Leave open
+C,C GP5 · p7,"56,7",56,7,43.99,25.23,TDM D1 · listen,051,SYB U13.1,white,Jumper
+C,C AGND · p33,"63,8",63,8,26.21,27.77,No jumper,,,,Leave open
+C,C GND · p8,"56,8",56,8,43.99,27.77,No jumper,,,,Leave open
+C,C GP27 · p32,"63,9",63,9,26.21,30.31,No jumper,,,,Leave open
+C,C GP6 · p9,"56,9",56,9,43.99,30.31,TDM D2 · writer,055,SYB U15.1,grey,Jumper
+C,C GP26 · p31,"63,10",63,10,26.21,32.85,Service IRQ candidate,111,SYB U19.1,green,Leave open
+C,C GP7 · p10,"56,10",56,10,43.99,32.85,TDM D3 · reserve,059,SYB U17.1,purple,Leave open
+C,C RUN · p30,"63,11",63,11,26.21,35.39,No jumper,,,,Leave open
+C,C GP8 · p11,"56,11",56,11,43.99,35.39,TDM BCLK in,039,SYB U05.1,orange,Jumper
+C,C GP22 · p29,"63,12",63,12,26.21,37.93,No jumper,,,,Leave open
+C,C GP9 · p12,"56,12",56,12,43.99,37.93,TDM frame sync in,043,SYB U09.1,blue,Jumper
+C,C GND · p28,"63,13",63,13,26.21,40.47,No jumper,,,,Leave open
+C,C GND · p13,"56,13",56,13,43.99,40.47,Common signal ground,005,SYB L12.3,black,Jumper
+C,C GP21 · p27,"63,14",63,14,26.21,43.01,No jumper,,,,Leave open
+C,C GP10 · p14,"56,14",56,14,43.99,43.01,No jumper,,,,Leave open
+C,C GP20 · p26,"63,15",63,15,26.21,45.55,No jumper,,,,Leave open
+C,C GP11 · p15,"56,15",56,15,43.99,45.55,No jumper,,,,Leave open
+C,C GP19 · p25,"63,16",63,16,26.21,48.09,No jumper,,,,Leave open
+C,C GP12 · p16,"56,16",56,16,43.99,48.09,No jumper,,,,Leave open
+C,C GP18 · p24,"63,17",63,17,26.21,50.63,No jumper,,,,Leave open
+C,C GP13 · p17,"56,17",56,17,43.99,50.63,No jumper,,,,Leave open
+C,C GND · p23,"63,18",63,18,26.21,53.17,No jumper,,,,Leave open
+C,C GND · p18,"56,18",56,18,43.99,53.17,No jumper,,,,Leave open
+C,C GP17 · p22,"63,19",63,19,26.21,55.71,No jumper,,,,Leave open
+C,C GP14 · p19,"56,19",56,19,43.99,55.71,No jumper,,,,Leave open
+C,C GP16 · p21,"63,20",63,20,26.21,58.25,No jumper,,,,Leave open
+C,C GP15 · p20,"56,20",56,20,43.99,58.25,No jumper,,,,Leave open
+D,D GP14,"13,68",13,68,153.21,180.17,No jumper,,,,Leave open
+D,D GP13,"12,68",12,68,155.75,180.17,No jumper,,,,Leave open
+D,D GP12,"11,68",11,68,158.29,180.17,No jumper,,,,Leave open
+D,D GP11,"10,68",10,68,160.83,180.17,No jumper,,,,Leave open
+D,D GP10,"9,68",9,68,163.37,180.17,No jumper,,,,Leave open
+D,D GP9,"8,68",8,68,165.91,180.17,TDM frame sync in,044,SYB U09.3,blue,Jumper
+D,D GP8,"7,68",7,68,168.45,180.17,TDM BCLK in,040,SYB U05.3,orange,Jumper
+D,D GP15,"13,69",13,69,153.21,182.71,Leave free for USB workaround,,,,Leave open
+D,D GP7,"7,69",7,69,168.45,182.71,TDM D3 · reserve,060,SYB U17.3,purple,Leave open
+D,D GP26,"13,70",13,70,153.21,185.25,Service IRQ candidate,113,SYB U19.3,green,Leave open
+D,D GP6,"7,70",7,70,168.45,185.25,TDM D2 · listen,056,SYB U15.3,grey,Jumper
+D,D GP27,"13,71",13,71,153.21,187.79,No jumper,,,,Leave open
+D,D GP5,"7,71",7,71,168.45,187.79,TDM D1 · listen,052,SYB U13.3,white,Jumper
+D,D GP28,"13,72",13,72,153.21,190.33,Panic candidate,117,SYB U21.3,purple,Leave open
+D,D GP4,"7,72",7,72,168.45,190.33,TDM D0 · listen,048,SYB U11.3,yellow,Jumper
+D,D GP29,"13,73",13,73,153.21,192.87,No jumper,,,,Leave open
+D,D GP3,"7,73",7,73,168.45,192.87,I²C1 SCL · shared,036,SYB U03.3,green,Jumper
+D,D 3V3,"13,74",13,74,153.21,195.41,No jumper,,,,Leave open
+D,D GP2,"7,74",7,74,168.45,195.41,I²C1 SDA · shared,032,SYB U01.3,blue,Jumper
+D,D GND,"13,75",13,75,153.21,197.95,Common signal ground,006,D return · JD1,black,Jumper
+D,D GP1,"7,75",7,75,168.45,197.95,UART0 RX from probe,021,"Probe GP9 [34,9]",green,Jumper
+D,D 5V,"13,76",13,76,153.21,200.49,D power,009,5 V · D feed,red,Connect later
+D,D GP0,"7,76",7,76,168.45,200.49,UART0 TX to probe,022,"Probe GP10 [33,9]",blue,Jumper
+Mic 1,Mic 1 GND,"5,44",5,44,173.53,119.21,Mic 1 GND,086,SYB L16.4,black,Verify label
+Mic 1,Mic 1 L/R,"2,44",2,44,181.15,119.21,Left select · ground,087,SYB L16.5,black,Verify label
+Mic 1,Mic 1 VDD,"5,45",5,45,173.53,121.75,Mic 1 3V3,085,SYB L18.4,orange,Verify label
+Mic 1,Mic 1 WS,"2,45",2,45,181.15,121.75,Word select,082,SYB L04.2,white,Verify label
+Mic 1,Mic 1 SD,"5,46",5,46,173.53,124.29,Mic PCM output,084,"A GP21 · H1.27 [39,62]",yellow,Verify label
+Mic 1,Mic 1 SCK,"2,46",2,46,181.15,124.29,Bit clock,080,SYB L02.2,orange,Verify label
+Mic 2,Mic 2 GND,"19,9",19,9,137.97,30.31,Mic 2 ground,068,SYB L21.2,black,Verify label
+Mic 2,Mic 2 L/R,"16,9",16,9,145.59,30.31,Left select · ground,103,SYB L21.3,black,Verify label
+Mic 2,Mic 2 VDD,"19,10",19,10,137.97,32.85,B mic 3V3,066,"B 3V3 · p36 [8,5]",orange,Verify label
+Mic 2,Mic 2 WS,"16,10",16,10,145.59,32.85,B word,064,"B GP19 · p25 [8,16]",white,Verify label
+Mic 2,Mic 2 SD,"19,11",19,11,137.97,35.39,Mic PCM output,065,"B GP21 · p27 [8,14]",yellow,Verify label
+Mic 2,Mic 2 SCK,"16,11",16,11,145.59,35.39,B clock,063,"B GP18 · p24 [8,17]",orange,Verify label
+OLED,OLED SDA,"11,56",11,56,158.29,149.69,SDA,075,"A GP36 · H2.20 [24,66]",blue,Verify label
+OLED,OLED SCL,"10,56",10,56,160.83,149.69,SCL,076,"A GP37 · H2.17 [25,67]",grey,Verify label
+OLED,OLED VCC,"9,56",9,56,163.37,149.69,OLED 3V3,077,SYB L18.3,orange,Verify label
+OLED,OLED GND,"8,56",8,56,165.91,149.69,OLED GND,078,SYB L16.3,black,Verify label
+PIO,PIO GND,"66,37",66,37,18.59,101.43,Reference,090,"A GND · H1.3 [39,74]",black,Leave open
+PIO,PIO D+,"66,38",66,38,18.59,103.97,D+,088,"A GP16 · H1.22 [38,65]",yellow,Leave open
+PIO,PIO D−,"66,39",66,39,18.59,106.51,D−,089,"A GP17 · H1.23 [39,64]",orange,Leave open
+PIO,PIO V,"66,40",66,40,18.59,109.05,VBUS · insulate,,,,Leave open
+Probe,Probe GP0,"35,1",35,1,97.33,9.99,P1 TX,011,"C GP1 · p2 [56,2]",green,Jumper
+Probe,Probe 5V,"29,1",29,1,112.57,9.99,No jumper,,,,Leave open
+Probe,Probe GP1,"35,2",35,2,97.33,12.53,P1 RX,012,"C GP0 · p1 [56,1]",blue,Jumper
+Probe,Probe GND,"29,2",29,2,112.57,12.53,Probe,001,SYB U23.1,black,Jumper
+Probe,Probe GP2,"35,3",35,3,97.33,15.07,P1 CLK,013,C top CK,orange,Top header
+Probe,Probe 3V3,"29,3",29,3,112.57,15.07,No jumper,,,,Leave open
+Probe,Probe GP3,"35,4",35,4,97.33,17.61,P1 DIO,014,C top IO,yellow,Top header
+Probe,Probe GP29,"29,4",29,4,112.57,17.61,P4 DIO,027,B top IO,blue,Top header
+Probe,Probe GP4,"35,5",35,5,97.33,20.15,P2 TX,016,"A GP33 · H2.21 [25,65]",green,Jumper
+Probe,Probe GP28,"29,5",29,5,112.57,20.15,P4 CLK,026,B top CK,purple,Top header
+Probe,Probe GP5,"35,6",35,6,97.33,22.69,P2 RX,017,"A GP32 · H2.24 [24,64]",blue,Jumper
+Probe,Probe GP27,"29,6",29,6,112.57,22.69,P4 RX,025,"B GP0 · p1 [1,1]",blue,Jumper
+Probe,Probe GP6,"35,7",35,7,97.33,25.23,P2 CLK,018,A top CK,orange,Top header
+Probe,Probe GP26,"29,7",29,7,112.57,25.23,P4 TX,024,"B GP1 · p2 [1,2]",green,Jumper
+Probe,Probe GP7,"35,8",35,8,97.33,27.77,P2 DIO,019,A top IO,yellow,Top header
+Probe,Probe GP15,"29,8",29,8,112.57,27.77,Unused · leave free,,,,Leave open
+Probe,Probe GP8,"35,9",35,9,97.33,30.31,No jumper,,,,Leave open
+Probe,Probe GP9,"34,9",34,9,99.87,30.31,P3 TX,021,"D GP1 [7,75]",green,Jumper
+Probe,Probe GP10,"33,9",33,9,102.41,30.31,P3 RX,022,"D GP0 [7,76]",blue,Jumper
+Probe,Probe GP11,"32,9",32,9,104.95,30.31,Unused · leave free,,,,Leave open
+Probe,Probe GP12,"31,9",31,9,107.49,30.31,Unused · leave free,,,,Leave open
+Probe,Probe GP13,"30,9",30,9,110.03,30.31,Unused · leave free,,,,Leave open
+Probe,Probe GP14,"29,9",29,9,112.57,30.31,No jumper,,,,Leave open
+SD,SD GND,"52,70",52,70,54.15,185.25,SD GND,074,SYB L16.2,black,Verify label
+SD,SD MISO,"51,70",51,70,56.69,185.25,MISO,071,"A GP12 · H1.18 [38,67]",blue,Verify label
+SD,SD CLK,"50,70",50,70,59.23,185.25,Clock,069,"A GP10 · H1.16 [38,68]",orange,Verify label
+SD,SD MOSI,"49,70",49,70,61.77,185.25,MOSI,070,"A GP11 · H1.17 [39,67]",yellow,Verify label
+SD,SD CS,"48,70",48,70,64.31,185.25,Select,072,"A GP13 · H1.19 [39,66]",white,Verify label
+SD,SD 3V3,"47,70",47,70,66.85,185.25,SD 3V3,073,SYB L18.2,orange,Verify label
+A,A top GND,top,,,,,P2 GND,020,SYB U23.3,white,Top header
+A,A top CK,top,,,,,P2 CLK,018,"Probe GP6 [35,7]",orange,Top header
+A,A top IO,top,,,,,P2 DIO,019,"Probe GP7 [35,8]",yellow,Top header
+A,A top 3V3,top,,,,,Debug supply · insulate,,,,Leave open
+B,B top GND,top,,,,,P4 GND,028,SYB U23.5,black,Top header
+B,B top CK,top,,,,,P4 CLK,026,"Probe GP28 [29,5]",purple,Top header
+B,B top IO,top,,,,,P4 DIO,027,"Probe GP29 [29,4]",blue,Top header
+B,B top 3V3,top,,,,,Debug supply · insulate,,,,Leave open
+C,C top GND,top,,,,,P1 GND,015,SYB U23.2,grey,Top header
+C,C top CK,top,,,,,P1 CLK,013,"Probe GP2 [35,3]",orange,Top header
+C,C top IO,top,,,,,P1 DIO,014,"Probe GP3 [35,4]",yellow,Top header
+C,C top 3V3,top,,,,,Debug supply · insulate,,,,Leave open
+Line out,DAC DEEM,M-L03,,,,,De-emphasis · low,,,,Leave open
+Line out,DAC PLL,M-L04,,,,,Audio mode · low,,,,Leave open
+Line out,DAC SF0,M-L05,,,,,I²S format · low,,,,Leave open
+Line out,DAC MUTE,M-L06,,,,,High mutes · low plays,,,,Leave open
+Line out,DAC SF1,M-L07,,,,,I²S format · low,,,,Leave open
+Line out,DAC SCLK,M-L08,,,,,Audio range · low at 48 kHz,,,,Leave open
+Line out,DAC Rout,M-R01,,,,,Right output · use jack,,,,Leave open
+Line out,DAC AGND,M-R02,,,,,Analogue return · use jack,,,,Leave open
+Line out,DAC Lout,M-R03,,,,,Left output · use jack,,,,Leave open
+Line out,DAC BCLK,M-R04.5,,,,,3.072 MHz bit clock in,106,SYB L02.4,orange,Verify label
+Line out,DAC DIN,M-R05.5,,,,,Stereo PCM data in,108,"A GP22 · H1.28 [38,62]",yellow,Verify label
+Line out,DAC WSEL,M-R06.5,,,,,48 kHz word select in,107,SYB L04.4,white,Verify label
+Line out,DAC GND,M-R07.5,,,,,Digital and supply ground,109,0 V · DAC return,black,Verify label
+Line out,DAC 3Vo,M-R08,,,,,Regulator output · insulate,,,,Leave open
+Line out,DAC VIN,M-R09.5,,,,,Module power input,110,5 V · DAC feed,red,Connect later
+Power USB,Power USB V,rear,,,,,Power input only,120,5 V · protected input,red,Connect later
+Power USB,Power USB D−,rear,,,,,No data · insulate,,,,Leave open
+Power USB,Power USB D+,rear,,,,,No data · insulate,,,,Leave open
+Power USB,Power USB G,rear,,,,,Supply return,119,0 V · input,black,Verify label

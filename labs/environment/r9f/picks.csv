@@ -1,0 +1,27 @@
+Colour,Pick,Ends / type,Quantity,Wire IDs
+black,10 cm,Check ends,2,008 090
+black,10 cm,F–M,8,001 028 067 068 078 086 087 103
+black,10 cm,M–M,2,023 002
+black,20 cm,F–M,5,003 004 005 062 074
+black,Existing pair,Existing pair,1,100
+black,Rated lead,Rated lead,7,010 109 119 123 096 102 098
+blue,10 cm,F–M,13,012 131 017 133 135 025 137 031 043 071 144 075 146
+blue,20 cm,F–M,7,022 029 030 032 041 042 044
+blue,Rated lead,Rated lead,1,095
+green,10 cm,F–M,7,011 130 016 132 021 024 136
+green,20 cm,F–M,1,134
+orange,10 cm,F–M,20,013 124 018 126 026 128 077 085 066 141 035 039 069 142 076 147 079 104 063 138
+orange,20 cm,F–F,1,089
+orange,20 cm,F–M,9,061 073 033 034 036 037 038 040 080
+orange,20 cm,M–M,1,106
+yellow,10 cm,F–M,14,014 125 019 127 027 129 070 143 065 140 083 148 084 149
+yellow,20 cm,F–F,1,088
+yellow,20 cm,F–M,5,045 046 047 048 108
+white,10 cm,Check ends,1,094
+white,10 cm,F–M,6,072 145 081 105 064 139
+white,20 cm,Check ends,1,093
+white,20 cm,F–M,6,020 049 050 051 052 082
+white,20 cm,M–M,1,107
+grey,20 cm,F–M,5,015 053 054 055 056
+red,Existing pair,Existing pair,1,099
+red,Rated lead,Rated lead,6,101 097 009 110 121 120

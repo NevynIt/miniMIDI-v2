@@ -1,0 +1,171 @@
+Proposed contact,Bank as viewed from top,Row from rear if Rout starts at 01,Hole from left in bank,Pin sharing row · verify by continuity,Step,Other end,Wire colour,Action
+M-L01.1,L,1,1,,,,,Keep free
+M-L01.2,L,1,2,,,,,Keep free
+M-L01.3,L,1,3,,,,,Keep free
+M-L01.4,L,1,4,,,,,Keep free
+M-L01.5,L,1,5,,,,,Keep free
+M-L02.1,L,2,1,,,,,Keep free
+M-L02.2,L,2,2,,,,,Keep free
+M-L02.3,L,2,3,,,,,Keep free
+M-L02.4,L,2,4,,,,,Keep free
+M-L02.5,L,2,5,,,,,Keep free
+M-L03.1,L,3,1,DAC DEEM,,,,Same strip as pin · leave free
+M-L03.2,L,3,2,DAC DEEM,,,,Same strip as pin · leave free
+M-L03.3,L,3,3,DAC DEEM,,,,Same strip as pin · leave free
+M-L03.4,L,3,4,DAC DEEM,,,,Same strip as pin · leave free
+M-L03.5,L,3,5,DAC DEEM,,,,Same strip as pin · leave free
+M-L04.1,L,4,1,DAC PLL,,,,Same strip as pin · leave free
+M-L04.2,L,4,2,DAC PLL,,,,Same strip as pin · leave free
+M-L04.3,L,4,3,DAC PLL,,,,Same strip as pin · leave free
+M-L04.4,L,4,4,DAC PLL,,,,Same strip as pin · leave free
+M-L04.5,L,4,5,DAC PLL,,,,Same strip as pin · leave free
+M-L05.1,L,5,1,DAC SF0,,,,Same strip as pin · leave free
+M-L05.2,L,5,2,DAC SF0,,,,Same strip as pin · leave free
+M-L05.3,L,5,3,DAC SF0,,,,Same strip as pin · leave free
+M-L05.4,L,5,4,DAC SF0,,,,Same strip as pin · leave free
+M-L05.5,L,5,5,DAC SF0,,,,Same strip as pin · leave free
+M-L06.1,L,6,1,DAC MUTE,,,,Same strip as pin · leave free
+M-L06.2,L,6,2,DAC MUTE,,,,Same strip as pin · leave free
+M-L06.3,L,6,3,DAC MUTE,,,,Same strip as pin · leave free
+M-L06.4,L,6,4,DAC MUTE,,,,Same strip as pin · leave free
+M-L06.5,L,6,5,DAC MUTE,,,,Same strip as pin · leave free
+M-L07.1,L,7,1,DAC SF1,,,,Same strip as pin · leave free
+M-L07.2,L,7,2,DAC SF1,,,,Same strip as pin · leave free
+M-L07.3,L,7,3,DAC SF1,,,,Same strip as pin · leave free
+M-L07.4,L,7,4,DAC SF1,,,,Same strip as pin · leave free
+M-L07.5,L,7,5,DAC SF1,,,,Same strip as pin · leave free
+M-L08.1,L,8,1,DAC SCLK,,,,Same strip as pin · leave free
+M-L08.2,L,8,2,DAC SCLK,,,,Same strip as pin · leave free
+M-L08.3,L,8,3,DAC SCLK,,,,Same strip as pin · leave free
+M-L08.4,L,8,4,DAC SCLK,,,,Same strip as pin · leave free
+M-L08.5,L,8,5,DAC SCLK,,,,Same strip as pin · leave free
+M-L09.1,L,9,1,,,,,Keep free
+M-L09.2,L,9,2,,,,,Keep free
+M-L09.3,L,9,3,,,,,Keep free
+M-L09.4,L,9,4,,,,,Keep free
+M-L09.5,L,9,5,,,,,Keep free
+M-L10.1,L,10,1,,,,,Keep free
+M-L10.2,L,10,2,,,,,Keep free
+M-L10.3,L,10,3,,,,,Keep free
+M-L10.4,L,10,4,,,,,Keep free
+M-L10.5,L,10,5,,,,,Keep free
+M-L11.1,L,11,1,,,,,Keep free
+M-L11.2,L,11,2,,,,,Keep free
+M-L11.3,L,11,3,,,,,Keep free
+M-L11.4,L,11,4,,,,,Keep free
+M-L11.5,L,11,5,,,,,Keep free
+M-L12.1,L,12,1,,,,,Keep free
+M-L12.2,L,12,2,,,,,Keep free
+M-L12.3,L,12,3,,,,,Keep free
+M-L12.4,L,12,4,,,,,Keep free
+M-L12.5,L,12,5,,,,,Keep free
+M-L13.1,L,13,1,,,,,Keep free
+M-L13.2,L,13,2,,,,,Keep free
+M-L13.3,L,13,3,,,,,Keep free
+M-L13.4,L,13,4,,,,,Keep free
+M-L13.5,L,13,5,,,,,Keep free
+M-L14.1,L,14,1,,,,,Keep free
+M-L14.2,L,14,2,,,,,Keep free
+M-L14.3,L,14,3,,,,,Keep free
+M-L14.4,L,14,4,,,,,Keep free
+M-L14.5,L,14,5,,,,,Keep free
+M-L15.1,L,15,1,,,,,Keep free
+M-L15.2,L,15,2,,,,,Keep free
+M-L15.3,L,15,3,,,,,Keep free
+M-L15.4,L,15,4,,,,,Keep free
+M-L15.5,L,15,5,,,,,Keep free
+M-L16.1,L,16,1,,,,,Keep free
+M-L16.2,L,16,2,,,,,Keep free
+M-L16.3,L,16,3,,,,,Keep free
+M-L16.4,L,16,4,,,,,Keep free
+M-L16.5,L,16,5,,,,,Keep free
+M-L17.1,L,17,1,,,,,Keep free
+M-L17.2,L,17,2,,,,,Keep free
+M-L17.3,L,17,3,,,,,Keep free
+M-L17.4,L,17,4,,,,,Keep free
+M-L17.5,L,17,5,,,,,Keep free
+M-R01.1,R,1,1,DAC Rout,,,,Same strip as pin · leave free
+M-R01.2,R,1,2,DAC Rout,,,,Same strip as pin · leave free
+M-R01.3,R,1,3,DAC Rout,,,,Same strip as pin · leave free
+M-R01.4,R,1,4,DAC Rout,,,,Same strip as pin · leave free
+M-R01.5,R,1,5,DAC Rout,,,,Same strip as pin · leave free
+M-R02.1,R,2,1,DAC AGND,,,,Same strip as pin · leave free
+M-R02.2,R,2,2,DAC AGND,,,,Same strip as pin · leave free
+M-R02.3,R,2,3,DAC AGND,,,,Same strip as pin · leave free
+M-R02.4,R,2,4,DAC AGND,,,,Same strip as pin · leave free
+M-R02.5,R,2,5,DAC AGND,,,,Same strip as pin · leave free
+M-R03.1,R,3,1,DAC Lout,,,,Same strip as pin · leave free
+M-R03.2,R,3,2,DAC Lout,,,,Same strip as pin · leave free
+M-R03.3,R,3,3,DAC Lout,,,,Same strip as pin · leave free
+M-R03.4,R,3,4,DAC Lout,,,,Same strip as pin · leave free
+M-R03.5,R,3,5,DAC Lout,,,,Same strip as pin · leave free
+M-R04.1,R,4,1,DAC BCLK,,,,Same strip as pin · leave free
+M-R04.2,R,4,2,DAC BCLK,,,,Same strip as pin · leave free
+M-R04.3,R,4,3,DAC BCLK,,,,Same strip as pin · leave free
+M-R04.4,R,4,4,DAC BCLK,,,,Same strip as pin · leave free
+M-R04.5,R,4,5,DAC BCLK,106,SYB L02.4,orange,Jumper
+M-R05.1,R,5,1,DAC DIN,,,,Same strip as pin · leave free
+M-R05.2,R,5,2,DAC DIN,,,,Same strip as pin · leave free
+M-R05.3,R,5,3,DAC DIN,,,,Same strip as pin · leave free
+M-R05.4,R,5,4,DAC DIN,,,,Same strip as pin · leave free
+M-R05.5,R,5,5,DAC DIN,108,"A GP22 · H1.28 [38,62]",yellow,Jumper
+M-R06.1,R,6,1,DAC WSEL,,,,Same strip as pin · leave free
+M-R06.2,R,6,2,DAC WSEL,,,,Same strip as pin · leave free
+M-R06.3,R,6,3,DAC WSEL,,,,Same strip as pin · leave free
+M-R06.4,R,6,4,DAC WSEL,,,,Same strip as pin · leave free
+M-R06.5,R,6,5,DAC WSEL,107,SYB L04.4,white,Jumper
+M-R07.1,R,7,1,DAC GND,,,,Same strip as pin · leave free
+M-R07.2,R,7,2,DAC GND,,,,Same strip as pin · leave free
+M-R07.3,R,7,3,DAC GND,,,,Same strip as pin · leave free
+M-R07.4,R,7,4,DAC GND,,,,Same strip as pin · leave free
+M-R07.5,R,7,5,DAC GND,109,0 V · DAC return,black,Jumper
+M-R08.1,R,8,1,DAC 3Vo,,,,Same strip as pin · leave free
+M-R08.2,R,8,2,DAC 3Vo,,,,Same strip as pin · leave free
+M-R08.3,R,8,3,DAC 3Vo,,,,Same strip as pin · leave free
+M-R08.4,R,8,4,DAC 3Vo,,,,Same strip as pin · leave free
+M-R08.5,R,8,5,DAC 3Vo,,,,Same strip as pin · leave free
+M-R09.1,R,9,1,DAC VIN,,,,Same strip as pin · leave free
+M-R09.2,R,9,2,DAC VIN,,,,Same strip as pin · leave free
+M-R09.3,R,9,3,DAC VIN,,,,Same strip as pin · leave free
+M-R09.4,R,9,4,DAC VIN,,,,Same strip as pin · leave free
+M-R09.5,R,9,5,DAC VIN,110,5 V · DAC feed,red,Jumper
+M-R10.1,R,10,1,,,,,Keep free
+M-R10.2,R,10,2,,,,,Keep free
+M-R10.3,R,10,3,,,,,Keep free
+M-R10.4,R,10,4,,,,,Keep free
+M-R10.5,R,10,5,,,,,Keep free
+M-R11.1,R,11,1,,,,,Keep free
+M-R11.2,R,11,2,,,,,Keep free
+M-R11.3,R,11,3,,,,,Keep free
+M-R11.4,R,11,4,,,,,Keep free
+M-R11.5,R,11,5,,,,,Keep free
+M-R12.1,R,12,1,,,,,Keep free
+M-R12.2,R,12,2,,,,,Keep free
+M-R12.3,R,12,3,,,,,Keep free
+M-R12.4,R,12,4,,,,,Keep free
+M-R12.5,R,12,5,,,,,Keep free
+M-R13.1,R,13,1,,,,,Keep free
+M-R13.2,R,13,2,,,,,Keep free
+M-R13.3,R,13,3,,,,,Keep free
+M-R13.4,R,13,4,,,,,Keep free
+M-R13.5,R,13,5,,,,,Keep free
+M-R14.1,R,14,1,,,,,Keep free
+M-R14.2,R,14,2,,,,,Keep free
+M-R14.3,R,14,3,,,,,Keep free
+M-R14.4,R,14,4,,,,,Keep free
+M-R14.5,R,14,5,,,,,Keep free
+M-R15.1,R,15,1,,,,,Keep free
+M-R15.2,R,15,2,,,,,Keep free
+M-R15.3,R,15,3,,,,,Keep free
+M-R15.4,R,15,4,,,,,Keep free
+M-R15.5,R,15,5,,,,,Keep free
+M-R16.1,R,16,1,,,,,Keep free
+M-R16.2,R,16,2,,,,,Keep free
+M-R16.3,R,16,3,,,,,Keep free
+M-R16.4,R,16,4,,,,,Keep free
+M-R16.5,R,16,5,,,,,Keep free
+M-R17.1,R,17,1,,,,,Keep free
+M-R17.2,R,17,2,,,,,Keep free
+M-R17.3,R,17,3,,,,,Keep free
+M-R17.4,R,17,4,,,,,Keep free
+M-R17.5,R,17,5,,,,,Keep free

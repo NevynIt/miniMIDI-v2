@@ -1,0 +1,118 @@
+Order,IDs,Category,Signal,Endpoint or feed,Other endpoint(s),Shared strip(s),Action,Reference from,Reference to,Details
+1,001,Probe · SWD,GND / 0 V,Probe GND,"A, B and C top GND + link to L14",U23,Jumper,Probe GND,SYB U23.1,One real probe ground serves four probe returns. Verify the isolated five-hole strip first.
+2,028,Probe · SWD,GND / 0 V,C top GND,Probe GND,U23,Top header,SYB U23.5,C top GND,Black P4 ground to C’s marked GND on top.
+3,015,Probe · SWD,GND / 0 V,B top GND,Probe GND,U23,Top header,SYB U23.2,B top GND,Grey P1 ground to B’s marked GND on top. Never use SWD 3V3.
+4,020,Probe · SWD,GND / 0 V,A top GND,Probe GND,U23,Top header,SYB U23.3,A top GND,White P2 ground to A’s marked GND on top. Never use SWD 3V3.
+5,013 + 124,Probe · SWD,SWCLK,Probe GP2,B top CK,,One connection,Probe GP2,B top CK,Use the labelled top header. Keep debug 3V3 open.
+6,018 + 126,Probe · SWD,SWCLK,Probe GP6,A top CK,,One connection,Probe GP6,A top CK,Use the labelled top header. Keep debug 3V3 open.
+7,026 + 128,Probe · SWD,SWCLK,Probe GP28,C top CK,,One connection,Probe GP28,C top CK,Use the labelled top header. Keep debug 3V3 open.
+8,014 + 125,Probe · SWD,SWDIO,Probe GP3,B top IO,,One connection,Probe GP3,B top IO,Use the labelled top header. Keep debug 3V3 open.
+9,019 + 127,Probe · SWD,SWDIO,Probe GP7,A top IO,,One connection,Probe GP7,A top IO,Use the labelled top header. Keep debug 3V3 open.
+10,027 + 129,Probe · SWD,SWDIO,Probe GP29,C top IO,,One connection,Probe GP29,C top IO,Use the labelled top header. Keep debug 3V3 open.
+11,023,Probe · UART,GND / 0 V,SYB U23.4,SYB L14.3,U23 + L14,Jumper,SYB U23.4,SYB L14.3,"Black M–M ground bridge. U23.4 → L14.3. D uses the same reference via 008 and 010, or a temporary USB setup lead to L14.1. D has UART only. Leave probe GP11 and GP12 free."
+12,008,Probe · UART,GND / 0 V,0 V · common reference,SYB L14.2,L14,Verify label,0 V · common reference,SYB L14.2,Link one 0 V reference terminal to L14.2. This also ties D’s return to probe ground via 023. Check continuity with all power removed.
+13,010,Probe · UART,GND / 0 V,D GND,0 V · D return,,Verify label,D GND,0 V · D return,"One black return from D’s GND straight to the D terminal of the 0 V bar. Fit 008 for the signal reference. With USB only and no bar, use a temporary black 20 cm F–M to L14.1 instead. Remove that jumper before fitting 010."
+14,011 + 130,Probe · UART,UART · probe TX,Probe GP0,B GP1 · p2,,One connection,Probe GP0,B GP1 · p2,Cross TX to RX. Check the target GPIO at the far end.
+15,016 + 132,Probe · UART,UART · probe TX,Probe GP4,A GP33 · H2.21,,One connection,Probe GP4,A GP33 · H2.21,A uses UART0 on GP32 TX and GP33 RX. Leave GP0 free for PSRAM.
+16,021 + 134,Probe · UART,UART · probe TX,Probe GP9,D GP1,,One connection,Probe GP9,D GP1,P3 is UART only. Probe GP9 to D GP1 and D GP0 to probe GP10. Leave probe GP11 and GP12 open.
+17,024 + 136,Probe · UART,UART · probe TX,Probe GP26,C GP1 · p2,,One connection,Probe GP26,C GP1 · p2,Cross TX to RX. Check the target GPIO at the far end.
+18,012 + 131,Probe · UART,UART · probe RX,B GP0 · p1,Probe GP1,,One connection,B GP0 · p1,Probe GP1,Cross TX to RX. Check the target GPIO at the far end.
+19,017 + 133,Probe · UART,UART · probe RX,A GP32 · H2.24,Probe GP5,,One connection,A GP32 · H2.24,Probe GP5,A uses UART0 on GP32 TX and GP33 RX. Leave GP0 free for PSRAM.
+20,022 + 135,Probe · UART,UART · probe RX,D GP0,Probe GP10,,One connection,D GP0,Probe GP10,P3 is UART only. Probe GP9 to D GP1 and D GP0 to probe GP10. Leave probe GP11 and GP12 open.
+21,025 + 137,Probe · UART,UART · probe RX,C GP0 · p1,Probe GP27,,One connection,C GP0 · p1,Probe GP27,Cross TX to RX. Check the target GPIO at the far end.
+22,002,Ground returns,GND / 0 V,SYB L12.5,SYB L14.5,L14 + L12,Jumper,SYB L12.5,SYB L14.5,Short black bridge between the two shared signal-ground strips. Leave the nearby supply strips separate.
+23,003,Ground returns,GND / 0 V,A GND · H1.4,Signal GND · L12,L12,Jumper,A GND · H1.4,SYB L12.1,A H1.4 is signal ground. Check against H1.2 and H1.1 before plugging in.
+24,004,Ground returns,GND / 0 V,C GND · p13,Signal GND · L12,L12,Jumper,C GND · p13,SYB L12.2,C p13 is ground beside the clocks.
+25,005,Ground returns,GND / 0 V,B GND · p13,Signal GND · L12,L12,Jumper,B GND · p13,SYB L12.3,B p13 is ground beside the clocks.
+26,062,Ground returns,GND / 0 V,A GND · H2.4,"SD GND, OLED GND, Mic 1 GND, Mic 1 L/R",L16,Jumper,A GND · H2.4,SYB L16.1,H2.04 is A local GND. Check against EN across the header.
+27,067,Ground returns,GND / 0 V,C GND · p23,"Mic 2 GND, Mic 2 L/R",R16,Verify label,C GND · p23,Red R16.1,C p23 is GND for the optional second mic. Use the separate R16 ground strip on red.
+28,068,Ground returns,GND / 0 V,C GND · p23,Mic 2 GND,R16,Verify label,Red R16.3,Mic 2 GND,Mic 2 ground to C only. Use step 103 to select its left slot. Use the separate R16 ground strip on red.
+29,074,Ground returns,GND / 0 V,A GND · H2.4,SD GND,L16,Verify label,SYB L16.2,SD GND,Return to A. Leave the card out during wiring.
+30,078,Ground returns,GND / 0 V,A GND · H2.4,OLED GND,L16,Verify label,SYB L16.3,OLED GND,Identify GND and VCC on this exact OLED.
+31,086,Ground returns,GND / 0 V,A GND · H2.4,Mic 1 GND,L16,Verify label,SYB L16.4,Mic 1 GND,A’s local ground for Mic 1.
+32,087,Ground returns,GND / 0 V,A GND · H2.4,Mic 1 L/R,L16,Verify label,SYB L16.5,Mic 1 L/R,Select the left slot at Mic 1 by joining L/R to its ground.
+33,103,Ground returns,GND / 0 V,C GND · p23,Mic 2 L/R,R16,Verify label,Red R16.5,Mic 2 L/R,Optional Mic 2 left-channel strap to C ground. Use the separate R16 ground strip on red.
+34,061,Local 3V3,A · 3V3,A 3V3 · H2.6,"SD 3V3, OLED VCC, Mic 1 VDD",L18,Jumper,A 3V3 · H2.6,SYB L18.1,Use H2.06 for the A-only 3.3 V bus. Confirm regulator budget.
+35,073,Local 3V3,A · 3V3,A 3V3 · H2.6,SD 3V3,L18,Verify label,SYB L18.2,SD 3V3,A’s 3.3 V only. The other orange SD lead is clock. Confirm the label and regulator.
+36,077,Local 3V3,A · 3V3,A 3V3 · H2.6,OLED VCC,L18,Verify label,SYB L18.3,OLED VCC,OLED supply from A. Confirm 3.3 V compatibility and pull-ups.
+37,085,Local 3V3,A · 3V3,A 3V3 · H2.6,Mic 1 VDD,L18,Verify label,SYB L18.4,Mic 1 VDD,A’s 3.3 V supplies Mic 1.
+38,066 + 141,Local 3V3,C · 3V3,C 3V3 · p36,Mic 2 VDD,,One connection,C 3V3 · p36,Mic 2 VDD,Optional second mic on C.
+39,029,I²C control,I²C SDA · GP2,A GP2 · H1.8,B + C + D · GP2,U01,Jumper,A GP2 · H1.8,SYB U01.4,"J1 uses U01. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. SDA on I²C1. Verify 3.3 V pull-ups."
+40,030,I²C control,I²C SDA · GP2,C GP2 · p4,A + B + D · GP2,U01,Jumper,C GP2 · p4,SYB U01.2,"J1 uses U01. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. SDA on I²C1. Verify 3.3 V pull-ups."
+41,031,I²C control,I²C SDA · GP2,B GP2 · p4,A + C + D · GP2,U01,Jumper,B GP2 · p4,SYB U01.1,"J1 uses U01. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. SDA on I²C1. Verify 3.3 V pull-ups."
+42,032,I²C control,I²C SDA · GP2,D GP2,A + B + C · GP2,U01,Jumper,D GP2,SYB U01.3,"J1 uses U01. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. SDA on I²C1. Verify 3.3 V pull-ups."
+43,033,I²C control,I²C SCL · GP3,A GP3 · H1.9,B + C + D · GP3,U03,Jumper,A GP3 · H1.9,SYB U03.4,"J2 uses U03. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. SCL on I²C1. Verify 3.3 V pull-ups."
+44,034,I²C control,I²C SCL · GP3,C GP3 · p5,A + B + D · GP3,U03,Jumper,C GP3 · p5,SYB U03.2,"J2 uses U03. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. SCL on I²C1. Verify 3.3 V pull-ups."
+45,035,I²C control,I²C SCL · GP3,B GP3 · p5,A + C + D · GP3,U03,Jumper,B GP3 · p5,SYB U03.1,"J2 uses U03. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. SCL on I²C1. Verify 3.3 V pull-ups."
+46,036,I²C control,I²C SCL · GP3,D GP3,A + B + C · GP3,U03,Jumper,D GP3,SYB U03.3,"J2 uses U03. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. SCL on I²C1. Verify 3.3 V pull-ups."
+47,037,TDM clocks,TDM BCLK · GP8,A GP8 · H1.14,B + C + D · GP8,U05,Jumper,A GP8 · H1.14,SYB U05.4,"J3 uses U05. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. GP8 is the TDM bit clock from A."
+48,038,TDM clocks,TDM BCLK · GP8,C GP8 · p11,A + B + D · GP8,U05,Jumper,C GP8 · p11,SYB U05.2,"J3 uses U05. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. GP8 is the TDM bit clock from A."
+49,039,TDM clocks,TDM BCLK · GP8,B GP8 · p11,A + C + D · GP8,U05,Jumper,B GP8 · p11,SYB U05.1,"J3 uses U05. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. GP8 is the TDM bit clock from A."
+50,040,TDM clocks,TDM BCLK · GP8,D GP8,A + B + C · GP8,U05,Jumper,D GP8,SYB U05.3,"J3 uses U05. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. GP8 is the TDM bit clock from A."
+51,041,TDM clocks,TDM FS · GP9,A GP9 · H1.15,B + C + D · GP9,U09,Jumper,A GP9 · H1.15,SYB U09.4,"J4 uses U09. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. GP9 is the TDM frame sync from A."
+52,042,TDM clocks,TDM FS · GP9,C GP9 · p12,A + B + D · GP9,U09,Jumper,C GP9 · p12,SYB U09.2,"J4 uses U09. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. GP9 is the TDM frame sync from A."
+53,043,TDM clocks,TDM FS · GP9,B GP9 · p12,A + C + D · GP9,U09,Jumper,B GP9 · p12,SYB U09.1,"J4 uses U09. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. GP9 is the TDM frame sync from A."
+54,044,TDM clocks,TDM FS · GP9,D GP9,A + B + C · GP9,U09,Jumper,D GP9,SYB U09.3,"J4 uses U09. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. GP9 is the TDM frame sync from A."
+55,045,TDM data,TDM D0 · GP4,A GP4 · H1.10,B + C + D · GP4,U11,Jumper,A GP4 · H1.10,SYB U11.4,"J5 uses U11. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. A is the proposed sole writer."
+56,046,TDM data,TDM D0 · GP4,C GP4 · p6,A + B + D · GP4,U11,Jumper,C GP4 · p6,SYB U11.2,"J5 uses U11. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. A is the proposed sole writer."
+57,047,TDM data,TDM D0 · GP4,B GP4 · p6,A + C + D · GP4,U11,Jumper,B GP4 · p6,SYB U11.1,"J5 uses U11. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. A is the proposed sole writer."
+58,048,TDM data,TDM D0 · GP4,D GP4,A + B + C · GP4,U11,Jumper,D GP4,SYB U11.3,"J5 uses U11. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. A is the proposed sole writer."
+59,049,TDM data,TDM D1 · GP5,A GP5 · H1.11,B + C + D · GP5,U13,Jumper,A GP5 · H1.11,SYB U13.4,"J6 uses U13. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. C is the proposed sole writer."
+60,050,TDM data,TDM D1 · GP5,C GP5 · p7,A + B + D · GP5,U13,Jumper,C GP5 · p7,SYB U13.2,"J6 uses U13. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. C is the proposed sole writer."
+61,051,TDM data,TDM D1 · GP5,B GP5 · p7,A + C + D · GP5,U13,Jumper,B GP5 · p7,SYB U13.1,"J6 uses U13. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. C is the proposed sole writer."
+62,052,TDM data,TDM D1 · GP5,D GP5,A + B + C · GP5,U13,Jumper,D GP5,SYB U13.3,"J6 uses U13. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. C is the proposed sole writer."
+63,053,TDM data,TDM D2 · GP6,A GP6 · H1.12,B + C + D · GP6,U15,Jumper,A GP6 · H1.12,SYB U15.4,"J7 uses U15. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. B is the proposed sole writer."
+64,054,TDM data,TDM D2 · GP6,C GP6 · p9,A + B + D · GP6,U15,Jumper,C GP6 · p9,SYB U15.2,"J7 uses U15. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. B is the proposed sole writer."
+65,055,TDM data,TDM D2 · GP6,B GP6 · p9,A + C + D · GP6,U15,Jumper,B GP6 · p9,SYB U15.1,"J7 uses U15. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. B is the proposed sole writer."
+66,056,TDM data,TDM D2 · GP6,D GP6,A + B + C · GP6,U15,Jumper,D GP6,SYB U15.3,"J7 uses U15. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. B is the proposed sole writer."
+67,071 + 144,SD + display,SD · MISO,SD MISO,A GP12 · H1.18,,One connection,SD MISO,A GP12 · H1.18,The metal reader socket faces you. Match its labels and the OLED before connecting power.
+68,075 + 146,SD + display,OLED SDA,A GP36 · H2.20,OLED SDA,,One connection,A GP36 · H2.20,OLED SDA,A uses GP36 and GP37 on I²C0. OLED connects to A on this panel.
+69,069 + 142,SD + display,SD · SCK,A GP10 · H1.16,SD CLK,,One connection,A GP10 · H1.16,SD CLK,Clock is orange. The other orange lead powers 3V3.
+70,076 + 147,SD + display,OLED SCL,A GP37 · H2.17,OLED SCL,,One connection,A GP37 · H2.17,OLED SCL,A uses GP36 and GP37 on I²C0. OLED connects to A on this panel.
+71,070 + 143,SD + display,SD · MOSI,A GP11 · H1.17,SD MOSI,,One connection,A GP11 · H1.17,SD MOSI,The metal reader socket faces you. Match its labels and the OLED before connecting power.
+72,072 + 145,SD + display,SD · CS,A GP13 · H1.19,SD CS,,One connection,A GP13 · H1.19,SD CS,The metal reader socket faces you. Match its labels and the OLED before connecting power.
+73,079,Audio clocks,A · I²S BCLK,A GP18 · H1.24,"Mic 1 SCK, Amp BCLK, DAC BCLK",L02,Verify label,A GP18 · H1.24,SYB L02.1,"A supplies the local bit clock. Use L02.2, L02.3 and L02.4 for mic, amp and DAC."
+74,080,Audio clocks,A · I²S BCLK,A GP18 · H1.24,Mic 1 SCK,L02,Verify label,SYB L02.2,Mic 1 SCK,Mic 1 bit clock shares A GP18.
+75,104,Audio clocks,A · I²S BCLK,A GP18 · H1.24,Amp BCLK,L02,Verify label,SYB L02.3,Amp BCLK,A GP18 bit clock goes to the MAX98357A BCLK.
+76,106,Audio clocks,A · I²S BCLK,A GP18 · H1.24,DAC BCLK,L02,Verify label,SYB L02.4,DAC BCLK,Pass through the mesh to green M-R04.5 on top. Shares A GP18 via L02.1. Use BCLK on the nine-pin row. Keep SCLK on the six-pin row free.
+77,063 + 138,Audio clocks,C · I²S BCLK,C GP18 · p24,Mic 2 SCK,,One connection,C GP18 · p24,Mic 2 SCK,Optional second mic on C.
+78,081,Audio clocks,A · I²S WS,A GP19 · H1.25,"Mic 1 WS, Amp LRC, DAC WSEL",L04,Verify label,A GP19 · H1.25,SYB L04.1,"A supplies local WS. Use L04.2, L04.3 and L04.4 for mic, amp and DAC."
+79,082,Audio clocks,A · I²S WS,A GP19 · H1.25,Mic 1 WS,L04,Verify label,SYB L04.2,Mic 1 WS,Mic 1 word select shares A GP19.
+80,105,Audio clocks,A · I²S WS,A GP19 · H1.25,Amp LRC,L04,Verify label,SYB L04.3,Amp LRC,A GP19 word select goes to LRC.
+81,107,Audio clocks,A · I²S WS,A GP19 · H1.25,DAC WSEL,L04,Verify label,SYB L04.4,DAC WSEL,Pass through the mesh to green M-R06.5 on top. Shares A GP19 via L04.1. WSEL receives the 48 kHz left/right clock.
+82,064 + 139,Audio clocks,C · I²S WS,C GP19 · p25,Mic 2 WS,,One connection,C GP19 · p25,Mic 2 WS,Optional second mic on C.
+83,065 + 140,Audio data,Mic 2 · SD,Mic 2 SD,C GP21 · p27,,One connection,Mic 2 SD,C GP21 · p27,Optional second mic on C.
+84,083 + 148,Audio data,Amp · DIN,A GP20 · H1.26,Amp DIN,,One connection,A GP20 · H1.26,Amp DIN,GP20 is the yellow amp playback lead. GP21 receives Mic 1. GP22 sends line data. Never join these three pins.
+85,084 + 149,Audio data,Mic 1 · SD,Mic 1 SD,A GP21 · H1.27,,One connection,Mic 1 SD,A GP21 · H1.27,Clock the amp and mic locally. Keep GP18 and GP19 separate from the shared GP8 and GP9 clocks.
+86,108,Audio data,DAC · DIN,A GP22 · H1.28,DAC DIN,,Verify label,A GP22 · H1.28,DAC DIN,"Pass through the mesh to green M-R05.5 on top. Direct from GP22 on H1.28. Use a new synchronized I²S data output. Never join GP20, GP21 and GP22."
+87,109,Audio data,GND / 0 V,0 V · DAC return,DAC GND,,Verify label,0 V · DAC return,DAC GND,"Pass through the mesh to green M-R07.5 on top. DAC GND to protected supply return. First bond A to the same 0 V via 003, 002 and 008. Keep AGND for the analogue output."
+88,119,Hub + inlet,GND / 0 V,Power USB G,0 V · input,,Verify label,Power USB G,0 V · input,Black from G on the separate white-cable power inlet. Bond to the rated distribution return. Leave the two data lines isolated.
+89,090,Hub + inlet,GND / 0 V,A GND · H1.3,0 V · A USB reference,,Verify label,A GND · H1.3,0 V · A USB reference,A H1.3 to its own 0 V reference terminal beside the hub return. Fit one wire per terminal. Check the common bar with power off.
+90,123,Hub + inlet,GND / 0 V,PIO GND,Hub supply return · 0 V,,Verify label,PIO GND,Hub supply return · 0 V,G on the right-hand USB socket goes straight to its own rated HUB return terminal on the 0 V bar. Keep the hub load off the breadboards.
+91,088,Hub + inlet,USB D+,A GP16 · H1.22,PIO D+,,Verify label,A GP16 · H1.22,PIO D+,Yellow GP16 on A to D+ at the fixed hub socket. Reserve one 20 cm F–F. Route alongside 089 with no breadboard break. Check the actual pad labels.
+92,089,Hub + inlet,USB D−,A GP17 · H1.23,PIO D−,,Verify label,A GP17 · H1.23,PIO D−,Orange GP17 on A to D−. Reserve one 20 cm F–F. Route alongside 088. Keep slack together and clear of power leads. Test before relying on USB.
+93,096,LED strip,GND / 0 V,0 V · strip return,Strip GND lead,,Connect later,0 V · strip return,Strip GND lead,Paired strip return. Keep load current off the signal board.
+94,093,LED strip,LED data,A GP14 · H1.20,Strip DIN lead,,Connect later,A GP14 · H1.20,Strip DIN lead,A GP14 (H1.20) to strip DIN through the series resistor near DIN. Jill confirmed 3.3 V data. Keep strip power on its separate 5 V branch and verify ground first.
+95,095,LED strip,5 V feeds,5 V · strip feed,Strip +5 V lead,,Connect later,5 V · strip feed,Strip +5 V lead,Blue is +5 V on Jill’s strip. Verify the input end. Use a protected branch.
+96,099,Speaker + amp,Speaker + / −,Amp terminal +,Speaker +,,Connect later,Amp terminal +,Speaker +,Red speaker +. Check the screw terminal mark.
+97,100,Speaker + amp,Speaker + / −,Amp terminal −,Speaker −,,Connect later,Amp terminal −,Speaker −,Isolated black speaker lead. Never join to ground.
+98,098,Speaker + amp,GND / 0 V,0 V · amp return,Amp GND,,Connect later,0 V · amp return,Amp GND,Paired amp return. Speaker − stays isolated.
+99,097,Speaker + amp,5 V feeds,5 V · amp feed,Amp VIN,,Connect later,5 V · amp feed,Amp VIN,"Dedicated amp supply. Verify rated 5 V, speaker and mute before connection."
+100,009,Power branches,5 V feeds,5 V · D feed,D 5V,,Connect later,5 V · D feed,D 5V,Unplug D’s setup USB. Verify the direct rated return 010 and common reference 008 before fitting D’s protected 5 V lead. Leave 009 off whenever D has USB.
+101,110,Power branches,5 V feeds,5 V · DAC feed,DAC VIN,,Connect later,5 V · DAC feed,DAC VIN,Pass through the mesh to green M-R09.5 on top. Protected regulated 5 V to module VIN only after checks. Insulate 3Vo. Pair this feed with the ground return.
+102,121,Power branches,Hub VBUS,Protected hub switch OUT · 5 V,PIO V,,Connect later,Protected hub switch OUT · 5 V,PIO V,"Fixed red hub only. From the switched, current-limited, reverse-blocking 5 V output to PIO V. Keep disconnected if protection is unavailable. Attach and secure the USB-C plug with power off. No live plug changes."
+103,120,Power branches,5 V feeds,Power USB V,5 V · protected input,,Connect later,Power USB V,5 V · protected input,"Connect the rear V input through protection only after checking polarity, load and conductor ratings. Start with the hub switch off. Keep A’s PC VBUS isolated."
+104,057,Leave open,TDM D3,A GP7 · H1.13,SYB U17.4,,Leave open,A GP7 · H1.13,SYB U17.4,"J8 uses U17. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. Reserve GP7 on all boards. Leave this strip empty."
+105,058,Leave open,TDM D3,C GP7 · p10,SYB U17.2,,Leave open,C GP7 · p10,SYB U17.2,"J8 uses U17. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. Reserve GP7 on all boards. Leave this strip empty."
+106,059,Leave open,TDM D3,B GP7 · p10,SYB U17.1,,Leave open,B GP7 · p10,SYB U17.1,"J8 uses U17. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. Reserve GP7 on all boards. Leave this strip empty."
+107,060,Leave open,TDM D3,D GP7,SYB U17.3,,Leave open,D GP7,SYB U17.3,"J8 uses U17. Count .1–.4 upwards from the bottom in photo view. B, C, D, A. Reserve GP7 on all boards. Leave this strip empty."
+108,091,Leave open,Role jumper,A GP27 · H2.27,Open GP27 adapter,,Leave open,A GP27 · H2.27,Open GP27 adapter,Open adapter contact 1. Check the pull-up first. GP28 opposite GP27 is a GPIO. Keep the two adapter contacts open.
+109,092,Leave open,Role jumper,A GND · H2.2,Adapter GND,,Leave open,A GND · H2.2,Adapter GND,Contact 2. Keep the shunt off. GP28 opposite GP27 is a GPIO. Keep the two adapter contacts open.
+110,111,Leave open,Service IRQ,B GP26 · p31,SYB U19.1,,Leave open,B GP26 · p31,SYB U19.1,"Candidate only. Leave open pending R52 verification of released outputs, 3.3 V pull-ups and power-off states on all four boards. No old straps."
+111,112,Leave open,Service IRQ,C GP26 · p31,SYB U19.2,,Leave open,C GP26 · p31,SYB U19.2,"Candidate only. Leave open pending R52 verification of released outputs, 3.3 V pull-ups and power-off states on all four boards. No old straps."
+112,113,Leave open,Service IRQ,D GP26,SYB U19.3,,Leave open,D GP26,SYB U19.3,"Candidate only. Leave open pending R52 verification of released outputs, 3.3 V pull-ups and power-off states on all four boards. No old straps."
+113,114,Leave open,Service IRQ,A GP26 · H2.30,SYB U19.4,,Leave open,A GP26 · H2.30,SYB U19.4,"Candidate only. Leave open pending R52 verification of released outputs, 3.3 V pull-ups and power-off states on all four boards. No old straps."
+114,115,Leave open,Panic,B GP28 · p34,SYB U21.1,,Leave open,B GP28 · p34,SYB U21.1,"Candidate only. Leave open pending R52 verification of released outputs, 3.3 V pull-ups and power-off states on all four boards. No old straps."
+115,116,Leave open,Panic,C GP28 · p34,SYB U21.2,,Leave open,C GP28 · p34,SYB U21.2,"Candidate only. Leave open pending R52 verification of released outputs, 3.3 V pull-ups and power-off states on all four boards. No old straps."
+116,117,Leave open,Panic,D GP28,SYB U21.3,,Leave open,D GP28,SYB U21.3,"Candidate only. Leave open pending R52 verification of released outputs, 3.3 V pull-ups and power-off states on all four boards. No old straps."
+117,118,Leave open,Panic,A GP28 · H2.28,SYB U21.4,,Leave open,A GP28 · H2.28,SYB U21.4,"Candidate only. Leave open pending R52 verification of released outputs, 3.3 V pull-ups and power-off states on all four boards. No old straps."

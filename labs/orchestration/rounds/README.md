@@ -1,6 +1,6 @@
 # miniMIDI experiment queue
 
-**Only Jill starts or resumes rounds.** She can ask the coordinator or tell a lab directly. Different ready rounds can run in parallel, each with one active claim and one owner. Finish or pause the requested work, report to Jill and stop. Labs stop at handback. Jill authorized the coordinator’s ten-minute watchdog on 20 December. Fill available slots on each check, aiming for three or four independent owners across the approved rounds. Four is the limit. R82–R85 share the reduced YD bench and run one at a time.
+**Only Jill starts or resumes rounds.** She can ask the coordinator or tell a lab directly. Up to four independent rounds can run in parallel, each with one active claim and one owner. Finish or pause the requested work, report to Jill and stop. Jill stopped the watchdog on 21 December 2026 and released the old bench for teardown. See the [rebuild status](../../environment/BENCH.md) before planning hardware access.
 
 **The physical bench remains exclusive.** One owner at a time may use the multi-board bench and one the isolated RP2350. A combined setup reserves both. Other work can run offline. The primary ledger checks these reservations under the claim lock. Check the [bench handback](../../environment/BENCH.md) before any hardware work.
 

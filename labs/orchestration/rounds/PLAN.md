@@ -4,7 +4,7 @@ Read the [operating instructions](README.md) and [RP2350 target](TARGET.md) for 
 
 Jill can start independent rounds in parallel through the coordinator or directly with the labs. Use `python3 /workspace/miniMIDI-v2/labs/orchestration/rounds/rounds.py choices` for current options and `choices --after R13` to preview a move. See the [dependency map](MAP.md) for all branches.
 
-Jill approved [R37–R63](R32-B7.html) and delegated their starts to the coordinator. R64–R66 track the [early offline portions](R32-B6.md#what-can-run-before-the-rp2350-is-ready) of the starter synth, save recovery and pad editor. R67 tests TDM handoffs. R68 redesigns the APC interface. R69 and R70 separate the offline work in R43 and R62 from their hardware checks. R71 and R72 cover the offline and physical parts of Jill’s rotating logic analyser study. Aim for three or four independent owners when the work permits. Each listed hardware resource is exclusive for the entire claim. `bench` includes the YDs, probe and connected hubs. `rp2350` is separate until installed, then one owner takes both. `offline` uses no hardware. Follow [the teardown conditions](R32-B4.md#how-to-read-the-plan). Build toward one firmware, publish each result on its live lab page and record evidence and handback. Assigned firmware may be replaced without a backup. Keep a reboot watchdog and remote serial BOOTSEL on unprobed boards.
+Jill approved [R37–R63](R32-B7.html) and delegated their starts to the coordinator. R64–R66 track the [early offline portions](R32-B6.md#what-can-run-before-the-rp2350-is-ready) of the starter synth, save recovery and pad editor. R67 tests TDM handoffs. R68 redesigns the APC interface. R69 and R70 separate the offline work in R43 and R62 from their hardware checks. R71 and R72 cover the offline and physical parts of Jill’s rotating logic analyser study. Aim for three or four independent owners when the work permits. Each listed hardware resource is exclusive for the entire claim. `bench` includes the YDs, probe and connected hubs. `rp2350` is separate until installed, then one owner takes both. `offline` uses no hardware. Jill released the old rig for teardown on 21 December 2026 before R49 and R50. Check [rebuild status](../../environment/BENCH.md) before hardware use. Build toward one firmware, publish each result on its live lab page and record evidence and handback. Assigned firmware may be replaced without a backup. Keep a reboot watchdog and remote serial BOOTSEL on unprobed boards.
 
 R86–R94 are offline comparisons for Jill’s design discussion. Use completed fixtures, a silent digital sink and the existing lab pages. Keep all speakers and microphone capture off. Record evidence, alternatives and limitations for review before R32. Adoption is Jill’s decision.
 
@@ -564,7 +564,7 @@ Helpful R74 for the candidate profile, connector view and simulated tests.
 
 Resources spare-probe rp2350
 
-Try TX, RX, SWCLK, SWDIO on GP0–3, 4–7, 9–12 and 26–29, plus ground per cable. Prove four serial flows and one selected debugger, mixed family detection and stale-write rejection. Keep the old setup available. Final rotation with all targets belongs to R52. Use a separate fixture with a spare probe. Hand the verified pin order, connector orientation and limitations to R52. Keep the installed probe in service.
+Try TX, RX, SWCLK, SWDIO on GP0–3, 4–7, 9–12 and 26–29, plus ground per cable. Prove four serial flows and one selected debugger, mixed family detection and stale-write rejection. Use the spare four-port probe with verified test connections. Preserve the original three-port probe. Final rotation with all targets belongs to R52. Hand the verified pin order, connector orientation and limitations to R52.
 
 ## R50 | usb-descriptors | L | Test WeAct native USB, PIO host, jumper and recovery
 
@@ -572,7 +572,7 @@ Helpful R33 and R36 for serial recovery and USB-only tests.
 
 Resources rp2350
 
-An open jumper selects the full native USB device plus PIO host. Validate the powered hub with upstream VBUS omitted, both power orders, APC and CDC recovery. A grounded jumper requests native host with PIO parked. Check CC and power before connecting. Test watchdog override and recovery. Start with the isolated USB-only RP2350, R33/R36 recovery and native device evidence. Test the GP27 adapter and both roles when Jill provides the separate wiring. Keep the installed YD hub with its owner. Report unfinished physical checks separately with the hookup needed for R52.
+An open jumper selects the full native USB device plus PIO host. Follow the [fixed red hub plan](../../environment/BENCH.md#red-hub-on-as-right-hand-usb-c-socket). Verify its protected 5 V branch, startup, power loss and CDC recovery. Check hub and peripheral budgets before attachment. Verify APC on a suitable rated path and distinguish the tested routes. A grounded jumper requests native host with PIO parked. Check CC and power before connecting. Test watchdog override and recovery. Start with the isolated USB-only RP2350, R33/R36 recovery and native device evidence. Test the GP27 adapter and both roles when Jill provides the separate wiring. Verify the hub route after the rebuild. Report unfinished physical checks separately with the hookup needed for R52.
 
 ## R51 | usb-descriptors | M | Swap roles on a separate rig. Native host, PIO MIDI and serial
 
@@ -588,7 +588,7 @@ Requires R49 R50
 
 Resources bench rp2350
 
-Verify power, connectors, A’s local peripherals, service and Panic conductors, and rotation of A, B, C and a compute Zero through the four ports. Keep SWD released for a UART-only Zero. Require Jill’s review and release of the original rig and confirmation of the new wiring. Use [direct leads and breadboard junctions](STANDALONE.md#breadboard-layout-for-r52). Include local SD, OLED, LEDs, mic and I²S output. Hand back a verified inventory, recovery and idle procedure.
+Verify power, connectors, A’s local peripherals, service and Panic conductors, and rotation of A, B, C and a compute Zero through the four ports. Keep SWD released for a UART-only Zero. Jill released the original rig on 21 December 2026. Await her confirmation of the actual new wiring. Use the [Wired R9f proposal](../../environment/BENCH.md#wired-r9f-proposal-for-the-rebuild) for the white SYB-46, red C and blue B probe minis, and green DAC mini. B and C labels changed from R9e. Verify P1 B, P2 A, P3 D UART only and P4 C against live identities. Check the rear 5 V inlet, total load and separate switched hub branch on 121, with individual returns 090 and 123 on the same negative bar. Include A’s local SD, OLED, LEDs, mic and speaker. Follow the [configuration guide](../../environment/BENCH.md#what-stays-connected). Jill plans to fit stereo line out on GP22. It remains optional for R52. When fitted, verify the shared local clocks, channel order and separate output mutes. Hand back a verified inventory, recovery and idle procedure.
 
 ## R53 | stack-boot | L | Discover, silence and update a compute Zero without USB
 
@@ -802,7 +802,7 @@ Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34
 
 Resources bench rp2350
 
-Keep R32 last. All twelve owners reviewed the plan and Jill completed the [interview](STANDALONE.md#review-record). Settle any outstanding measured limits with Jill before the final field trial. Keep the existing rig intact until Jill reviews the pre-teardown evidence and releases it.
+Keep R32 last. All twelve owners reviewed the plan and Jill completed the [interview](STANDALONE.md#review-record). Settle any outstanding measured limits with Jill before the final field trial.
 
 Use the candidate qualified by the preceding experiments for [final acceptance and deployment](STANDALONE.md). Install one release built for each identified target. Verify standalone cold start, APC performance and recovery with and without expansion hardware. With the selector open, A runs the full native USB device and hosts the powered hub over PIO. Grounding the selector requests native host. Deliver the tested player guide and document limits. Hold any missing essential evidence.
 

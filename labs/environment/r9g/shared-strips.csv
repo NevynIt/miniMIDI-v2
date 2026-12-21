@@ -1,0 +1,16 @@
+Board,Strip,Function,1,2,3,4,5,Details
+White,U01,I²C SDA,B GP2 · p4,C GP2 · p4,D GP2,A GP2 · H1.8,,Shared control data. Keep OLED SDA on A GP36 separate.
+White,U03,I²C SCL,B GP3 · p5,C GP3 · p5,D GP3,A GP3 · H1.9,,Shared control clock. Keep OLED SCL on A GP37 separate.
+White,U05,TDM BCLK,B GP8 · p11,C GP8 · p11,D GP8,A GP8 · H1.14,,A supplies the bit clock. Keep local I²S clocks separate.
+White,U09,TDM FS,B GP9 · p12,C GP9 · p12,D GP9,A GP9 · H1.15,,A supplies frame sync. Keep the two local word clocks separate.
+White,U11,TDM D0,B GP4 · p6,C GP4 · p6,D GP4,A GP4 · H1.10,,"Only A drives D0. B, C and D listen."
+White,U13,TDM D1,B GP5 · p7,C GP5 · p7,D GP5,A GP5 · H1.11,,"Only C drives D1. A, B and D listen."
+White,U15,TDM D2,B GP6 · p9,C GP6 · p9,D GP6,A GP6 · H1.12,,"Only B drives D2. A, C and D listen."
+White,L02,I²S BCLK,A GP18 · H1.24,Mic 1 SCK,Amp BCLK,DAC BCLK,,"A GP18 supplies mic 1, amp and DAC. Mic 2 uses C GP18 separately."
+White,L04,I²S WS,A GP19 · H1.25,Mic 1 WS,Amp LRC,DAC WSEL,,"A GP19 supplies mic 1, amp and DAC. Mic 2 uses C GP19 separately."
+White,U23,Probe GND,Probe GND,B top GND,A top GND,SYB L14.3,C top GND,Probe and the three SWD ground pins. Bridge U23 to L14 with 023. D uses its return.
+White,L14,GND links,,0 V · common reference,SYB U23.4,,SYB L12.5,Bridge to U23 with 023 and L12 with 002. Follow the D ground note for USB setup.
+White,L12,Signal GND,A GND · H1.4,C GND · p13,B GND · p13,,SYB L14.5,"Main ground pins on A, C and B. Bridge to L14 with 002."
+White,L16,A local GND,A GND · H2.4,SD GND,OLED GND,Mic 1 GND,Mic 1 L/R,"A local ground for the card, display and mic 1, including its L/R pin."
+White,L18,A local 3V3,A 3V3 · H2.6,SD 3V3,OLED VCC,Mic 1 VDD,,"A supplies the card, display and mic 1. Keep C’s 3V3 separate."
+Red,R16,C mic GND,C GND · p23,,Mic 2 GND,,Mic 2 L/R,"On the red mini, group C ground with mic 2 GND and L/R. Mic 2 VDD goes to C 3V3."

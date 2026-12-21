@@ -1,0 +1,271 @@
+Hole,Function,Bank,Column from left,Hole from top of bank,Step,Other end,Wire colour,Action
+U01.1,SDA · J1,U,1,1,031,"C GP2 · p4 [56,4]",blue,Jumper
+U01.2,SDA · J1,U,1,2,030,"B GP2 · p4 [1,4]",blue,Jumper
+U01.3,SDA · J1,U,1,3,032,"D GP2 [7,74]",blue,Jumper
+U01.4,SDA · J1,U,1,4,029,"A GP2 · H1.8 [38,72]",blue,Jumper
+U01.5,SDA · J1,U,1,5,,,,Spare
+U02.1,Unused,U,2,1,,,,Spare
+U02.2,Unused,U,2,2,,,,Spare
+U02.3,Unused,U,2,3,,,,Spare
+U02.4,Unused,U,2,4,,,,Spare
+U02.5,Unused,U,2,5,,,,Spare
+U03.1,SCL · J2,U,3,1,035,"C GP3 · p5 [56,5]",green,Jumper
+U03.2,SCL · J2,U,3,2,034,"B GP3 · p5 [1,5]",green,Jumper
+U03.3,SCL · J2,U,3,3,036,"D GP3 [7,73]",green,Jumper
+U03.4,SCL · J2,U,3,4,033,"A GP3 · H1.9 [39,71]",green,Jumper
+U03.5,SCL · J2,U,3,5,,,,Spare
+U04.1,Unused,U,4,1,,,,Spare
+U04.2,Unused,U,4,2,,,,Spare
+U04.3,Unused,U,4,3,,,,Spare
+U04.4,Unused,U,4,4,,,,Spare
+U04.5,Unused,U,4,5,,,,Spare
+U05.1,TDM BCLK · J3,U,5,1,039,"C GP8 · p11 [56,11]",orange,Jumper
+U05.2,TDM BCLK · J3,U,5,2,038,"B GP8 · p11 [1,11]",orange,Jumper
+U05.3,TDM BCLK · J3,U,5,3,040,"D GP8 [7,68]",orange,Jumper
+U05.4,TDM BCLK · J3,U,5,4,037,"A GP8 · H1.14 [38,69]",orange,Jumper
+U05.5,TDM BCLK · J3,U,5,5,,,,Spare
+U06.1,Unused,U,6,1,,,,Spare
+U06.2,Unused,U,6,2,,,,Spare
+U06.3,Unused,U,6,3,,,,Spare
+U06.4,Unused,U,6,4,,,,Spare
+U06.5,Unused,U,6,5,,,,Spare
+U07.1,Unused,U,7,1,,,,Spare
+U07.2,Unused,U,7,2,,,,Spare
+U07.3,Unused,U,7,3,,,,Spare
+U07.4,Unused,U,7,4,,,,Spare
+U07.5,Unused,U,7,5,,,,Spare
+U08.1,Unused,U,8,1,,,,Spare
+U08.2,Unused,U,8,2,,,,Spare
+U08.3,Unused,U,8,3,,,,Spare
+U08.4,Unused,U,8,4,,,,Spare
+U08.5,Unused,U,8,5,,,,Spare
+U09.1,TDM FS · J4,U,9,1,043,"C GP9 · p12 [56,12]",blue,Jumper
+U09.2,TDM FS · J4,U,9,2,042,"B GP9 · p12 [1,12]",blue,Jumper
+U09.3,TDM FS · J4,U,9,3,044,"D GP9 [8,68]",blue,Jumper
+U09.4,TDM FS · J4,U,9,4,041,"A GP9 · H1.15 [39,68]",blue,Jumper
+U09.5,TDM FS · J4,U,9,5,,,,Spare
+U10.1,Unused,U,10,1,,,,Spare
+U10.2,Unused,U,10,2,,,,Spare
+U10.3,Unused,U,10,3,,,,Spare
+U10.4,Unused,U,10,4,,,,Spare
+U10.5,Unused,U,10,5,,,,Spare
+U11.1,D0 · J5,U,11,1,047,"C GP4 · p6 [56,6]",yellow,Jumper
+U11.2,D0 · J5,U,11,2,046,"B GP4 · p6 [1,6]",yellow,Jumper
+U11.3,D0 · J5,U,11,3,048,"D GP4 [7,72]",yellow,Jumper
+U11.4,D0 · J5,U,11,4,045,"A GP4 · H1.10 [38,71]",yellow,Jumper
+U11.5,D0 · J5,U,11,5,,,,Spare
+U12.1,Unused,U,12,1,,,,Spare
+U12.2,Unused,U,12,2,,,,Spare
+U12.3,Unused,U,12,3,,,,Spare
+U12.4,Unused,U,12,4,,,,Spare
+U12.5,Unused,U,12,5,,,,Spare
+U13.1,D1 · J6,U,13,1,051,"C GP5 · p7 [56,7]",white,Jumper
+U13.2,D1 · J6,U,13,2,050,"B GP5 · p7 [1,7]",white,Jumper
+U13.3,D1 · J6,U,13,3,052,"D GP5 [7,71]",white,Jumper
+U13.4,D1 · J6,U,13,4,049,"A GP5 · H1.11 [39,70]",white,Jumper
+U13.5,D1 · J6,U,13,5,,,,Spare
+U14.1,Unused,U,14,1,,,,Spare
+U14.2,Unused,U,14,2,,,,Spare
+U14.3,Unused,U,14,3,,,,Spare
+U14.4,Unused,U,14,4,,,,Spare
+U14.5,Unused,U,14,5,,,,Spare
+U15.1,D2 · J7,U,15,1,055,"C GP6 · p9 [56,9]",grey,Jumper
+U15.2,D2 · J7,U,15,2,054,"B GP6 · p9 [1,9]",grey,Jumper
+U15.3,D2 · J7,U,15,3,056,"D GP6 [7,70]",grey,Jumper
+U15.4,D2 · J7,U,15,4,053,"A GP6 · H1.12 [38,70]",grey,Jumper
+U15.5,D2 · J7,U,15,5,,,,Spare
+U16.1,Unused,U,16,1,,,,Spare
+U16.2,Unused,U,16,2,,,,Spare
+U16.3,Unused,U,16,3,,,,Spare
+U16.4,Unused,U,16,4,,,,Spare
+U16.5,Unused,U,16,5,,,,Spare
+U17.1,D3 · park,U,17,1,059,"C GP7 · p10 [56,10]",purple,Leave open
+U17.2,D3 · park,U,17,2,058,"B GP7 · p10 [1,10]",purple,Leave open
+U17.3,D3 · park,U,17,3,060,"D GP7 [7,69]",purple,Leave open
+U17.4,D3 · park,U,17,4,057,"A GP7 · H1.13 [39,69]",purple,Leave open
+U17.5,D3 · park,U,17,5,,,,Spare
+U18.1,Unused,U,18,1,,,,Spare
+U18.2,Unused,U,18,2,,,,Spare
+U18.3,Unused,U,18,3,,,,Spare
+U18.4,Unused,U,18,4,,,,Spare
+U18.5,Unused,U,18,5,,,,Spare
+U19.1,IRQ · park,U,19,1,111,"C GP26 · p31 [63,10]",green,Leave open
+U19.2,IRQ · park,U,19,2,112,"B GP26 · p31 [8,10]",green,Leave open
+U19.3,IRQ · park,U,19,3,113,"D GP26 [13,70]",green,Leave open
+U19.4,IRQ · park,U,19,4,114,"A GP26 · H2.30 [24,61]",green,Leave open
+U19.5,IRQ · park,U,19,5,,,,Spare
+U20.1,Unused,U,20,1,,,,Spare
+U20.2,Unused,U,20,2,,,,Spare
+U20.3,Unused,U,20,3,,,,Spare
+U20.4,Unused,U,20,4,,,,Spare
+U20.5,Unused,U,20,5,,,,Spare
+U21.1,Panic · park,U,21,1,115,"C GP28 · p34 [63,7]",purple,Leave open
+U21.2,Panic · park,U,21,2,116,"B GP28 · p34 [8,7]",purple,Leave open
+U21.3,Panic · park,U,21,3,117,"D GP28 [13,72]",purple,Leave open
+U21.4,Panic · park,U,21,4,118,"A GP28 · H2.28 [24,62]",purple,Leave open
+U21.5,Panic · park,U,21,5,,,,Spare
+U22.1,Unused,U,22,1,,,,Spare
+U22.2,Unused,U,22,2,,,,Spare
+U22.3,Unused,U,22,3,,,,Spare
+U22.4,Unused,U,22,4,,,,Spare
+U22.5,Unused,U,22,5,,,,Spare
+U23.1,Probe GND,U,23,1,001,"Probe GND [29,2]",black,Jumper
+U23.2,Probe GND,U,23,2,015,C top GND,grey,Top header
+U23.3,Probe GND,U,23,3,020,A top GND,white,Top header
+U23.4,Probe GND,U,23,4,023,SYB L14.3,black,Jumper
+U23.5,Probe GND,U,23,5,028,B top GND,black,Top header
+L01.1,Unused,L,1,1,,,,Spare
+L01.2,Unused,L,1,2,,,,Spare
+L01.3,Unused,L,1,3,,,,Spare
+L01.4,Unused,L,1,4,,,,Spare
+L01.5,Unused,L,1,5,,,,Spare
+L02.1,A BCLK,L,2,1,079,"A GP18 · H1.24 [38,64]",orange,Verify label
+L02.2,A BCLK,L,2,2,080,"Mic 1 SCK [2,46]",orange,Verify label
+L02.3,A BCLK,L,2,3,104,"Amp BCLK [46,55]",orange,Verify label
+L02.4,A BCLK,L,2,4,106,DAC BCLK [M-R04.5],orange,Verify label
+L02.5,A BCLK,L,2,5,,,,Spare
+L03.1,Unused,L,3,1,,,,Spare
+L03.2,Unused,L,3,2,,,,Spare
+L03.3,Unused,L,3,3,,,,Spare
+L03.4,Unused,L,3,4,,,,Spare
+L03.5,Unused,L,3,5,,,,Spare
+L04.1,A WSEL,L,4,1,081,"A GP19 · H1.25 [39,63]",white,Verify label
+L04.2,A WSEL,L,4,2,082,"Mic 1 WS [2,45]",white,Verify label
+L04.3,A WSEL,L,4,3,105,"Amp LRC [46,54]",white,Verify label
+L04.4,A WSEL,L,4,4,107,DAC WSEL [M-R06.5],white,Verify label
+L04.5,A WSEL,L,4,5,,,,Spare
+L05.1,Unused,L,5,1,,,,Spare
+L05.2,Unused,L,5,2,,,,Spare
+L05.3,Unused,L,5,3,,,,Spare
+L05.4,Unused,L,5,4,,,,Spare
+L05.5,Unused,L,5,5,,,,Spare
+L06.1,Unused,L,6,1,,,,Spare
+L06.2,Unused,L,6,2,,,,Spare
+L06.3,Unused,L,6,3,,,,Spare
+L06.4,Unused,L,6,4,,,,Spare
+L06.5,Unused,L,6,5,,,,Spare
+L07.1,Unused,L,7,1,,,,Spare
+L07.2,Unused,L,7,2,,,,Spare
+L07.3,Unused,L,7,3,,,,Spare
+L07.4,Unused,L,7,4,,,,Spare
+L07.5,Unused,L,7,5,,,,Spare
+L08.1,Unused,L,8,1,,,,Spare
+L08.2,Unused,L,8,2,,,,Spare
+L08.3,Unused,L,8,3,,,,Spare
+L08.4,Unused,L,8,4,,,,Spare
+L08.5,Unused,L,8,5,,,,Spare
+L09.1,Unused,L,9,1,,,,Spare
+L09.2,Unused,L,9,2,,,,Spare
+L09.3,Unused,L,9,3,,,,Spare
+L09.4,Unused,L,9,4,,,,Spare
+L09.5,Unused,L,9,5,,,,Spare
+L10.1,Unused,L,10,1,,,,Spare
+L10.2,Unused,L,10,2,,,,Spare
+L10.3,Unused,L,10,3,,,,Spare
+L10.4,Unused,L,10,4,,,,Spare
+L10.5,Unused,L,10,5,,,,Spare
+L11.1,Unused,L,11,1,,,,Spare
+L11.2,Unused,L,11,2,,,,Spare
+L11.3,Unused,L,11,3,,,,Spare
+L11.4,Unused,L,11,4,,,,Spare
+L11.5,Unused,L,11,5,,,,Spare
+L12.1,Bus GND,L,12,1,003,"A GND · H1.4 [38,74]",black,Jumper
+L12.2,Bus GND,L,12,2,004,"B GND · p13 [1,13]",black,Jumper
+L12.3,Bus GND,L,12,3,005,"C GND · p13 [56,13]",black,Jumper
+L12.4,Bus GND,L,12,4,,,,Spare
+L12.5,Bus GND,L,12,5,002,SYB L14.5,black,Jumper
+L13.1,Unused,L,13,1,,,,Spare
+L13.2,Unused,L,13,2,,,,Spare
+L13.3,Unused,L,13,3,,,,Spare
+L13.4,Unused,L,13,4,,,,Spare
+L13.5,Unused,L,13,5,,,,Spare
+L14.1,Bus GND,L,14,1,007,D return · JD2,black,Jumper
+L14.2,Bus GND,L,14,2,008,0 V · common reference,black,Jumper
+L14.3,Bus GND,L,14,3,023,SYB U23.4,black,Jumper
+L14.4,Bus GND,L,14,4,,,,Spare
+L14.5,Bus GND,L,14,5,002,SYB L12.5,black,Jumper
+L15.1,Unused,L,15,1,,,,Spare
+L15.2,Unused,L,15,2,,,,Spare
+L15.3,Unused,L,15,3,,,,Spare
+L15.4,Unused,L,15,4,,,,Spare
+L15.5,Unused,L,15,5,,,,Spare
+L16.1,A GND,L,16,1,062,"A GND · H2.4 [24,74]",black,Jumper
+L16.2,A GND,L,16,2,074,"SD GND [52,70]",black,Verify label
+L16.3,A GND,L,16,3,078,"OLED GND [8,56]",black,Verify label
+L16.4,A GND,L,16,4,086,"Mic 1 GND [5,44]",black,Verify label
+L16.5,A GND,L,16,5,087,"Mic 1 L/R [2,44]",black,Verify label
+L17.1,Unused,L,17,1,,,,Spare
+L17.2,Unused,L,17,2,,,,Spare
+L17.3,Unused,L,17,3,,,,Spare
+L17.4,Unused,L,17,4,,,,Spare
+L17.5,Unused,L,17,5,,,,Spare
+L18.1,A 3V3,L,18,1,061,"A 3V3 · H2.6 [24,73]",orange,Jumper
+L18.2,A 3V3,L,18,2,073,"SD 3V3 [47,70]",orange,Verify label
+L18.3,A 3V3,L,18,3,077,"OLED VCC [9,56]",orange,Verify label
+L18.4,A 3V3,L,18,4,085,"Mic 1 VDD [5,45]",orange,Verify label
+L18.5,A 3V3,L,18,5,,,,Spare
+L19.1,Unused,L,19,1,,,,Spare
+L19.2,Unused,L,19,2,,,,Spare
+L19.3,Unused,L,19,3,,,,Spare
+L19.4,Unused,L,19,4,,,,Spare
+L19.5,Unused,L,19,5,,,,Spare
+L20.1,Unused,L,20,1,,,,Spare
+L20.2,Unused,L,20,2,,,,Spare
+L20.3,Unused,L,20,3,,,,Spare
+L20.4,Unused,L,20,4,,,,Spare
+L20.5,Unused,L,20,5,,,,Spare
+L21.1,B mic GND,L,21,1,067,"B GND · p23 [8,18]",black,Verify label
+L21.2,B mic GND,L,21,2,068,"Mic 2 GND [19,9]",black,Verify label
+L21.3,B mic GND,L,21,3,103,"Mic 2 L/R [16,9]",black,Verify label
+L21.4,B mic GND,L,21,4,,,,Spare
+L21.5,B mic GND,L,21,5,,,,Spare
+L22.1,Unused,L,22,1,,,,Spare
+L22.2,Unused,L,22,2,,,,Spare
+L22.3,Unused,L,22,3,,,,Spare
+L22.4,Unused,L,22,4,,,,Spare
+L22.5,Unused,L,22,5,,,,Spare
+L23.1,Unused,L,23,1,,,,Spare
+L23.2,Unused,L,23,2,,,,Spare
+L23.3,Unused,L,23,3,,,,Spare
+L23.4,Unused,L,23,4,,,,Spare
+L23.5,Unused,L,23,5,,,,Spare
+upper rail 1,Unused,,1,,,,,Leave open
+upper rail 2,Unused,,2,,,,,Leave open
+upper rail 3,Unused,,3,,,,,Leave open
+upper rail 4,Unused,,4,,,,,Leave open
+upper rail 5,Unused,,5,,,,,Leave open
+upper rail 6,Unused,,6,,,,,Leave open
+upper rail 7,Unused,,7,,,,,Leave open
+upper rail 8,Unused,,8,,,,,Leave open
+upper rail 9,Unused,,9,,,,,Leave open
+upper rail 10,Unused,,10,,,,,Leave open
+upper rail 11,Unused,,11,,,,,Leave open
+upper rail 12,Unused,,12,,,,,Leave open
+upper rail 13,Unused,,13,,,,,Leave open
+upper rail 14,Unused,,14,,,,,Leave open
+upper rail 15,Unused,,15,,,,,Leave open
+upper rail 16,Unused,,16,,,,,Leave open
+upper rail 17,Unused,,17,,,,,Leave open
+upper rail 18,Unused,,18,,,,,Leave open
+upper rail 19,Unused,,19,,,,,Leave open
+upper rail 20,Unused,,20,,,,,Leave open
+lower rail 1,Unused,,1,,,,,Leave open
+lower rail 2,Unused,,2,,,,,Leave open
+lower rail 3,Unused,,3,,,,,Leave open
+lower rail 4,Unused,,4,,,,,Leave open
+lower rail 5,Unused,,5,,,,,Leave open
+lower rail 6,Unused,,6,,,,,Leave open
+lower rail 7,Unused,,7,,,,,Leave open
+lower rail 8,Unused,,8,,,,,Leave open
+lower rail 9,Unused,,9,,,,,Leave open
+lower rail 10,Unused,,10,,,,,Leave open
+lower rail 11,Unused,,11,,,,,Leave open
+lower rail 12,Unused,,12,,,,,Leave open
+lower rail 13,Unused,,13,,,,,Leave open
+lower rail 14,Unused,,14,,,,,Leave open
+lower rail 15,Unused,,15,,,,,Leave open
+lower rail 16,Unused,,16,,,,,Leave open
+lower rail 17,Unused,,17,,,,,Leave open
+lower rail 18,Unused,,18,,,,,Leave open
+lower rail 19,Unused,,19,,,,,Leave open
+lower rail 20,Unused,,20,,,,,Leave open
