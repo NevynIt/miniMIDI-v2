@@ -47,8 +47,8 @@
     "d9d369024bd50553c3325b93fa4c50c64166b509",
     "095194518a5dd7bdc6f5d300217bf79d95118afadc1b29e5b4aecfbdf0a5d92d"
   ],
-  "apc-emulator/web/apc-key-25.js": [
-    "eb2dd74b58d32bd86c918abbb6600ebb57793e21",
+  "virtual-rig/web/apc-key-25.js": [
+    "92e526d28ec7fd70ccd8e88c64ccc464bbc8e6e2",
     "a29b43bac14053e41de33389ea1004eac9f7c6ef1a184790e222dd4b768224fa"
   ],
   "apc-emulator/hardware/observed.jsonl": [

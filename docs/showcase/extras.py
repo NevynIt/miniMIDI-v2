@@ -42,6 +42,36 @@ mmSound.configure("Hear cue", concert.audition, "Play Afterglow from the selecte
 """)
 
 
+def rig_links(out):
+    """Offer the standalone rehearsals without the server-only MIDI room."""
+    rig = out / "virtual-rig"
+    views = rig / "views.js"
+    js = views.read_text()
+    js, count = re.subn(r'<a class="roomLink"[^>]+>[^<]+</a>', '', js)
+    if count != 1:
+        raise ValueError("Check Virtual Rig links before publishing")
+    js = js.replace("data-midi-room", "data-rehearsals")
+    for route, file in (("r21/", "Stack.html"), ("r48/", "Rehearsal.html"), ("r89/", "Patch-views.html")):
+        if not (rig / file).is_file() or f'href="{route}"' not in js:
+            raise ValueError(file)
+        js = js.replace(f'href="{route}"', f'href="{file}"')
+    views.write_text(js)
+    for name in ("index.html", "patchbay.html"):
+        page = rig / name
+        page.write_text(page.read_text().replace("<body ", "<body data-rehearsals data-patch-views ", 1))
+
+
+def check_public(out):
+    """Fail the static export if it starts shipping bench or room resources."""
+    for path in out.rglob("*"):
+        parts = path.relative_to(out).parts
+        if "webcam" in parts or parts[:2] == ("virtual-rig", "r11") or path.name == "latest.jpg":
+            raise ValueError(f"Private asset in gallery: {path}")
+        if path.suffix in {".js", ".mjs", ".html", ".css"}:
+            if re.search(r"/webcam/|latest\.jpg|new\s+WebSocket\s*\(|href=[\"'](?:[^\"']*/)?r11/", path.read_text()):
+                raise ValueError(f"Private endpoint in gallery: {path}")
+
+
 def firmware(out):
     # Limit direct downloads to the plain-board table. The separate USB host
     # builds require additional equipment and have their own setup guide.
@@ -85,3 +115,4 @@ if __name__ == "__main__":
     root = Path(sys.argv[1])
     concert(root)
     firmware(root)
+    rig_links(root)

@@ -26,7 +26,7 @@ The browser runs the C++ engines through WebAssembly. [Step through a DSP instru
 
 [Open mMedia](https://nevynit.github.io/miniMIDI-v2/mmedia/) to audition sampled instruments. Play the demo, compare two SoundFonts on the same song or [open your own library](labs/mmedia/README.md) without uploading it.
 
-[Listen to Pico USB recordings with CPU traces](https://nevynit.github.io/miniMIDI-v2/studio/Studio.html) or [simulate one probe switching between three boards](https://nevynit.github.io/miniMIDI-v2/probe-hub/). The [bench notebook](labs/probe-hub/docs/quiet-bench-results.md) covers 54,000 UART replies, concurrent flash checks and what failed. Explore the [wiring map](https://nevynit.github.io/miniMIDI-v2/probe-hub/wiring.html) and [all lab briefs](labs/README.md#experiments).
+[Listen to Pico USB recordings with CPU traces](https://nevynit.github.io/miniMIDI-v2/studio/Studio.html) or [simulate one probe switching between three boards](https://nevynit.github.io/miniMIDI-v2/probe-hub/). The [bench notebook](labs/probe-hub/docs/quiet-bench-results.md) covers 54,000 UART replies, concurrent flash checks and what failed. Trace a lead on the [four-board R9 panel](https://nevynit.github.io/miniMIDI-v2/probe-hub/wiring-explorer.html), then explore the [earlier wiring map](https://nevynit.github.io/miniMIDI-v2/probe-hub/wiring.html) and [all lab briefs](labs/README.md#experiments).
 
 ## Start with two slots
 

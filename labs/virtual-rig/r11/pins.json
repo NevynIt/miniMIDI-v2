@@ -4,8 +4,8 @@
     "output": "fixtures/gestures.json",
     "sha256": "067d4d505fd2b3182fb8c872cd71b90d2f10524908a03f99616f8066d4fe5b9c"
   },
-  "apc-emulator/web/apc-key-25.js": {
-    "commit": "eb2dd74b58d32bd86c918abbb6600ebb57793e21",
+  "virtual-rig/web/apc-key-25.js": {
+    "commit": "92e526d28ec7fd70ccd8e88c64ccc464bbc8e6e2",
     "output": "web/apc-key-25.js",
     "sha256": "a29b43bac14053e41de33389ea1004eac9f7c6ef1a184790e222dd4b768224fa"
   },

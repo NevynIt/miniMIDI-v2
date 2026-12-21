@@ -142,6 +142,9 @@ def check(browser, base):
         if url == base + "virtual-rig/":
             assert page.goto(url).ok, url
             page.wait_for_selector("#listen:enabled")
+            assert not page.locator(".roomLink").count()
+            for filename in ("Stack.html", "Rehearsal.html", "Patch-views.html"):
+                page.wait_for_selector(f'a[href="{filename}"]')
         elif url == base + "virtual-rig/three/":
             assert page.goto(url).ok, url
             page.wait_for_selector("#panic:enabled")

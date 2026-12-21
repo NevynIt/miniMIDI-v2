@@ -32,7 +32,7 @@ script = ('/*\n' + Path('../../../LICENSE').read_text() + '\n*/\n'
           + 'const binary = "' + encode(out/'peer.wasm') + '"\n'
           + '\n'.join(module(path) for path in ['../web/three/phrase.js', '../web/three/ports.js',
                                                'model.mjs', 'view.mjs']))
-apc = Path('../../apc-emulator/web/apc-key-25.js').read_text()
+apc = Path('../web/apc-key-25.js').read_text()
 script = Path('../web/three/sound.js').read_text() + '\n' + Path('../web/pcm.js').read_text() + '\n' + script
 html = Path('page.html').read_text()
 for key, data in [('style',style), ('apc',apc), ('script',script)]:

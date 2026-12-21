@@ -63,7 +63,7 @@ Preview the generated files with `python3 -m http.server 8080 --bind 127.0.0.1 -
 - Check the first visit starts muted. Choose **Enable sound** and try **Simulate Pico**, **Play here**, **Start show** and **Play**. Check sound and controls in a desktop browser.
 - In mMedia, press **Play demo**, try the keyboard, close the player and compare the two SoundFonts. Reload `mmedia/#compare` and use the miniMIDI link to return.
 - Open the workbenches. In Lua choose **Trace → Play Atlas**. In the probe simulator select a target and start debug. Check the browser console for missing files.
-- Keep relative URLs under `/miniMIDI-v2/`. Only the simulator, wiring diagram and offline signal inspector ship from Probe Hub. The physical workbench, camera, operator credentials, USB profile API and private proxy stay out of this build.
+- Keep relative URLs under `/miniMIDI-v2/`. Probe Hub publishes the simulator, offline signal inspector and both wiring diagrams. Virtual Rig links directly to the self-contained rehearsals and patch views. The WebSocket MIDI room stays on the authenticated site. The physical workbench, camera, operator credentials, USB profile API and private proxy stay out of this build.
 - Capture Studio’s `#covers` during simulation at 1220 px wide. For `sets-it.png`, translate the six `.subtitle` captions in the browser before capture. The three previews show the running demos at 1220 × 760.
 
 ## Release
