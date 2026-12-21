@@ -1,0 +1,10 @@
+Host microseconds · 1000 unpaced trials each
+Operation                     median      p99       max
+Load, run and close Lua        6.670    9.339    59.428
+Discover via line              0.410    0.420     2.360
+Prepare six commands           0.850    0.850     2.530
+One pitch at boundary          0.100    0.110     0.540
+Dense 32-cell boundary         2.400    2.430     4.920
+48-frame render only           4.040    4.920    15.960
+Lua allocator peak 6693 B, retained 0 B. Precompiled bytes 64.
+Applied 2000. Rendered 96000 frames. Drops 0.

@@ -1,0 +1,4 @@
+Framing · 12 splits, 9 corruptions, 31 unknown sizes, overflow, DTR and native recovery passed
+Transfers · 24 orders, duplicates, 4 missing parts, 5 detach points, conflicting part, invalid note, checksum, timeout, late, jump, stale, recording and Panic passed
+Mailbox · 128 blocks without TX space, disconnect on each side, exclusive SHOW, retained Panic passed
+Live · dense publication, 32 paired gates, pedal over same-pitch overlap and constrained link policy passed

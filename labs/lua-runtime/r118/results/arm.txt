@@ -1,0 +1,7 @@
+M33 bytes · Console 180, Mailbox 120, Line 80, Reply 160, Rack 92, Command 36
+Stock fixture rows before and after dense edit 178 206
+idle music owner        19 Thumb instructions
+Q music owner           233 Thumb instructions
+Q reply on USB owner    3386 Thumb instructions
+one pitch changed       1404 Thumb instructions
+all 32 occupied         18600 Thumb instructions

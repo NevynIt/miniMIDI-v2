@@ -64,7 +64,7 @@
 +r118::Line inputLine;
 +r117::Boots roster{};
 +r117::Rack rack(roster);
-+r118::Console console(panel.m, rack);
++r118::Console console(panel.m, rack, true);
 +unsigned generation = 0;
 +void newSession(bool open) {
 +  inputLine.clear();

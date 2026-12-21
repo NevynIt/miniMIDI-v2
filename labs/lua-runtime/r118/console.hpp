@@ -130,7 +130,7 @@ class Console {
   Receipt last{};
   u8 key[20]{}, size = 0, mask = 0;
   u8 draft[64]{};
-  bool collecting = false;
+  bool collecting = false, lightLive = false;
   u32 expiry = 0;
   r117::Cue proposal{};
   static bool waiting(Code c) { return c == Code::waiting || c == Code::ready; }
@@ -148,6 +148,34 @@ class Console {
     if (rev != last.base) return finish(Code::stale);
     if (music.recording || music.seq.transport().recorder == last.track) return finish(Code::busy);
     auto t = last.track, s = last.field;
+    // A one-cell change is common on a running instrument. Keep every other ID
+    // and existing scheduled release. Erasing a row still needs a reindex.
+    auto &steps = music.song.clip[t][s].steps;
+    unsigned edits = 0, pos = 0;
+    for (unsigned i = 0; i < cells; ++i) {
+      if (draft[2 * i] != steps[i].key || draft[2 * i + 1] != steps[i].vel) {
+        ++edits;
+        pos = i;
+      }
+    }
+    if (!edits) {
+      ++rev;
+      return finish(Code::applied);
+    }
+    if (edits == 1 && draft[2 * pos + 1]) {
+      auto &id = music.ids[t][s][pos];
+      live::Step hit{draft[2 * pos], draft[2 * pos + 1]};
+      mini::Event note{pos * mini::step, live::Music::gate(t), mini::Midi::note(hit.key, hit.vel, t, s)};
+      auto result = id ? music.seq.update(id, note) : music.seq.add({t, s}, note);
+      if (!result) return finish(id ? Code::stale : Code::ram);
+      if (!id) id = result.id;
+      steps[pos] = hit;
+      ++rev;
+      return finish(Code::applied);
+    }
+    // The R105 link has only 39 us measured slack in its heaviest prior
+    // concert block. Keep full compaction off that particular live path.
+    if (lightLive && music.seq.transport().playing) return finish(Code::cpu);
     // Stock Live owns all rows on this clip. Preflight *before* a single
     // prune. Each new gated cell needs exactly one row. Other clips survive.
     int count = music.seq.rows();
@@ -239,7 +267,8 @@ class Console {
   }
 
 public:
-  Console(live::Music &m, r117::Rack &r) : music(m), rack(r) {}
+  Console(live::Music &m, r117::Rack &r, bool smallLive = false)
+      : music(m), rack(r), lightLive(smallLive) {}
   // Supply a fresh nonzero link generation on every attach. Zero retires it.
   void session(u32 generation) {
     if (generation != link && collecting) finish(Code::missing);
