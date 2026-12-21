@@ -1,4 +1,7 @@
 // R20, volatile program for the assigned C only. No flash, SD, audio or shared bus.
+#ifdef APC_R85
+#include "../r85/protocol.hpp"
+#endif
 #include "pico/stdlib.h"
 #include "hardware/watchdog.h"
 #include "hardware/structs/timer.h"
@@ -187,7 +190,16 @@ void reply(const char *s) {
   uart_puts(uart0, s);
   uart_putc_raw(uart0, '\n');
 }
+#ifdef APC_R85
+#include "../r85/bridge.inc"
+#endif
 void command(const char *line) {
+#ifdef APC_R85
+  if (line[0] == 'M' || line[0] == 'R' || line[0] == 'T')
+    return replay(line);
+  if (!strcmp(line,"build"))
+    return reply("R85 C " "5044187858B16B0C");
+#endif
   char text[120];
   if (!strcmp(line, "who")) {
     snprintf(text, sizeof text, "R20 C %s %s tx=%lu fail=%lu rx=%u over=%lu err=%lu in=%d", r20_uid,

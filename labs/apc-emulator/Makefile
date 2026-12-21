@@ -2,7 +2,7 @@
 
 EMXX ?= /opt/emsdk/upstream/emscripten/em++
 SESSION = surfaces/session.cpp
-FILES = r66/sim.cpp r66/files.hpp r66/oled.hpp
+FILES = r66/sim.cpp r66/files.hpp r66/oled.hpp r66/ram.hpp
 MAP = r68/bridge.cpp r68/picker.hpp r68/drums.hpp
 SCORING = $(addprefix ../sequencer/src/,editor.cpp player.cpp transport.cpp record.cpp)
 STOCK = ../patchbay/src/engine.cpp ../patchbay/src/studio.cpp $(SCORING)
@@ -21,6 +21,8 @@ CHOOSER_SOURCES = $(ENGINE) web/surfaces/session.js web/surfaces/files.js web/su
 # The R09 device and monitor also work without a compiler or sibling modules.
 serve: $(if $(wildcard $(EMXX)),web/set/night-r78.js) $(if $(and $(wildcard ../sequencer/src/editor.cpp),$(shell command -v $(EMXX))),$(CHOOSER))
 	python3 -m http.server 8103 --bind 0.0.0.0 --directory web
+
+include r85/browser.mk
 
 standalone:
 	python3 standalone.py

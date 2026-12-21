@@ -1,0 +1,35 @@
+2026-12-21 00:59:54.116830+00:00 31 red near two installed indicators 157 423
+2026-12-21 00:59:54.622606+00:00 25 red near two installed indicators 155 428
+2026-12-21 00:59:55.620810+00:00 5 red near two installed indicators 156 422
+1797814802051 OK STATUS slot=0 active=0 epoch=10109 queued=0 pending=0
+1797814802052 OK INFO serial=E6625887D3712437 board=waveshare_rp2040_zero profile=bench proto=1 run=0
+1797814802052 OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+1797814802053 OK PINS slot=3 swclk=6 swdio=7 tx=4 rx=5 run=255 run_enabled=0 uart=uart1
+1797814802054 OK DIAG commands=137254 rejects=0 packets=9687439 stale=0 forced=0 faults=0 events=523140 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
+1797814802055 OK DIAG slot=3 enabled=0 baud=115207 rx=3895261 tx=1145102 overflow=0 errors=49
+1797814802107 {'rows': [{'slot': 3, 'role': 'C', 'code': 1, 'uid': '5044187858B16B0C', 'ms': 4.11, 'devices': {'hubs': 2, 'audio': 1, 'studio': 0, 'apc': 1}, 'rx': 3895328, 'tx': 1145115, 'errors': 49, 'overflow': 0, 'at': 1797814802099}], 'action': 'devices', 'device': '85'}
+1797814802114 OK DIAG slot=3 enabled=0 baud=115207 rx=3895328 tx=1145115 overflow=0 errors=49
+1797814802114 OK STATUS slot=0 active=0 epoch=10109 queued=0 pending=0
+slot=3 role=C id=1 uid=5044187858B16B0C
+1797814834947 inventory {'devices': {'hubs': 2, 'audio': 1, 'studio': 0, 'apc': 1}}
+1797814834947 WARNING Studio missing from inventory. No output to that peer.
+1797814834953 OK DIAG slot=3 enabled=0 baud=115207 rx=3895674 tx=1145236 overflow=0 errors=49
+1797814836139 C 01604f693d9d 49152 flash bytes matched, audio idle, heartbeat 2848747722 2848766015
+1797814836150 OK STATUS slot=0 active=0 epoch=10111 queued=0 pending=0
+1797814836203 R85-route padOff {'slot': 3, 'role': 'C', 'code': 1, 'uid': '5044187858B16B0C', 'ms': 3.76, 'devices': {'hubs': 2, 'audio': 1, 'studio': 0, 'apc': 1}, 'output': 'padOff', 'rx': 3895751, 'tx': 1145256, 'errors': 49, 'overflow': 0, 'at': 1797814836195}
+1797814838199 R85-route 1797814838172 7 ms old. peaks []
+1797814838708 R85-route 1797814838681 16 ms old. peaks []
+1797814838761 R85-route padR07 {'slot': 3, 'role': 'C', 'code': 1, 'uid': '5044187858B16B0C', 'ms': 3.77, 'devices': {'hubs': 2, 'audio': 1, 'studio': 0, 'apc': 1}, 'output': 'padR07', 'rx': 3895828, 'tx': 1145276, 'errors': 49, 'overflow': 0, 'at': 1797814838754}
+1797814840220 R85-route 1797814840192 18 ms old. peaks [[302, 114, 181, 31, -10], [334, 118, 145, 43, 23], [278, 138, 143, 32, -5]]
+1797814841236 R85-route 1797814841214 12 ms old. peaks [[302, 114, 184, 30, -6], [334, 118, 148, 43, 24], [278, 134, 145, -13, -20]]
+1797814841289 R85-route padR39 {'slot': 3, 'role': 'C', 'code': 1, 'uid': '5044187858B16B0C', 'ms': 3.8, 'devices': {'hubs': 2, 'audio': 1, 'studio': 0, 'apc': 1}, 'output': 'padR39', 'rx': 3895905, 'tx': 1145296, 'errors': 49, 'overflow': 0, 'at': 1797814841282}
+1797814842751 R85-route 1797814842718 23 ms old. peaks [[134, 2, 218, 62, 9], [182, 10, 188, 131, 62], [130, 26, 185, 85, -4]]
+1797814844290 R85-route 1797814844253 27 ms old. peaks [[134, 2, 220, 106, 56], [174, 22, 197, 82, 28], [126, 26, 194, 20, -21]]
+1797814844342 R85-route padOff {'slot': 3, 'role': 'C', 'code': 1, 'uid': '5044187858B16B0C', 'ms': 3.45, 'devices': {'hubs': 2, 'audio': 1, 'studio': 0, 'apc': 1}, 'output': 'padOff', 'rx': 3895982, 'tx': 1145316, 'errors': 49, 'overflow': 0, 'at': 1797814844336}
+1797814845804 R85-route 1797814845761 32 ms old. peaks [[134, 2, 220, 13, -17], [182, 10, 187, 74, -3], [130, 26, 186, 19, -40]]
+1797814847310 R85-route 1797814847299 0 ms old. peaks []
+1797814847318 OK STATUS slot=0 active=0 epoch=10111 queued=0 pending=0
+1797814847319 OK DIAG slot=3 enabled=0 baud=115207 rx=3895982 tx=1145316 overflow=0 errors=49
+1797814847320 OK DIAG commands=137356 rejects=0 packets=9688825 stale=0 forced=0 faults=0 events=523246 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
+1797815700262 2 C side red indicator 505
+1797815701258 36 C side red indicator 487

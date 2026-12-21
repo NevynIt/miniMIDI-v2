@@ -1,0 +1,54 @@
+1797815239507 USB(path='3-1', bus='3', addr='85', serial='E6625887D3712437', kind='hub', ports=('/dev/lab-serial/ttyACM0', '/dev/lab-serial/ttyACM1', '/dev/lab-serial/ttyACM2', '/dev/lab-serial/ttyACM3'))
+1797815239515 OK INFO serial=E6625887D3712437 board=waveshare_rp2040_zero profile=bench proto=1 run=0
+1797815239515 OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+1797815239515 OK STATUS slot=0 active=0 epoch=10111 queued=0 pending=0
+1797815239516 OK PINS slot=3 swclk=6 swdio=7 tx=4 rx=5 run=255 run_enabled=0 uart=uart1
+1797815239517 OK DIAG slot=1 enabled=0 baud=115200 rx=6502990 tx=2613527 overflow=13 errors=12
+1797815239517 OK DIAG slot=2 enabled=0 baud=115207 rx=4272095 tx=6308977 overflow=1 errors=59
+1797815239518 OK DIAG slot=3 enabled=0 baud=115207 rx=3895982 tx=1145316 overflow=0 errors=49
+1797815239518 OK DIAG commands=137374 rejects=0 packets=9688825 stale=0 forced=0 faults=0 events=523246 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
+slot=3 role=C id=1 uid=5044187858B16B0C
+1797815244612 inventory {'devices': {'hubs': 2, 'audio': 1, 'studio': 0, 'apc': 1}}
+1797815244612 WARNING Studio missing from inventory. No output to that peer.
+1797815244618 OK DIAG slot=3 enabled=0 baud=115207 rx=3896328 tx=1145437 overflow=0 errors=49
+1797815245802 C 01604f693d9d 49152 flash bytes matched, audio idle, heartbeat 2996967041 2996985971
+1797815245819 OK STATUS slot=0 active=0 epoch=10113 queued=0 pending=0
+1797815245908 GP2-22 released, PIO1 idle
+1797815245914 OK INFO serial=E6625887D3712437 board=waveshare_rp2040_zero profile=bench proto=1 run=0
+1797815245915 OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+1797815245915 OK STATUS slot=0 active=0 epoch=10115 queued=0 pending=0
+1797815245916 OK PINS slot=3 swclk=6 swdio=7 tx=4 rx=5 run=255 run_enabled=0 uart=uart1
+1797815245917 OK DIAG slot=1 enabled=0 baud=115200 rx=6502990 tx=2613527 overflow=13 errors=12
+1797815245917 OK DIAG slot=2 enabled=0 baud=115207 rx=4272095 tx=6308977 overflow=1 errors=59
+1797815245918 OK DIAG slot=3 enabled=0 baud=115207 rx=3896328 tx=1145437 overflow=0 errors=49
+1797815245919 OK DIAG commands=137438 rejects=0 packets=9690312 stale=0 forced=0 faults=0 events=523364 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
+1797815245932 SRAM 3 55556 2faa54279c101834729eb6ea80ce0bd484a84d105a011721c69f8ffed5ea79c8
+slot=3 role=C id=1 uid=5044187858B16B0C
+1797815262570 inventory {'devices': {'hubs': 2, 'audio': 1, 'studio': 0, 'apc': 1}}
+1797815262570 WARNING Studio missing from inventory. No output to that peer.
+1797815262575 OK DIAG slot=3 enabled=0 baud=115207 rx=3896675 tx=1145564 overflow=0 errors=50
+1797815263746 C 01604f693d9d 49152 flash bytes matched, audio idle, heartbeat 3614138 3631700
+1797815263758 OK STATUS slot=0 active=0 epoch=10121 queued=0 pending=0
+1797815263850 GP2-22 released, PIO1 idle
+1797815263857 OK INFO serial=E6625887D3712437 board=waveshare_rp2040_zero profile=bench proto=1 run=0
+1797815263858 OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+1797815263858 OK STATUS slot=0 active=0 epoch=10123 queued=0 pending=0
+1797815263859 OK PINS slot=3 swclk=6 swdio=7 tx=4 rx=5 run=255 run_enabled=0 uart=uart1
+1797815263859 OK DIAG slot=1 enabled=0 baud=115200 rx=6502990 tx=2613527 overflow=13 errors=12
+1797815263860 OK DIAG slot=2 enabled=0 baud=115207 rx=4272095 tx=6308977 overflow=1 errors=59
+1797815263860 OK DIAG slot=3 enabled=0 baud=115207 rx=3896675 tx=1145564 overflow=0 errors=50
+1797815263861 OK DIAG commands=137540 rejects=0 packets=9695184 stale=0 forced=0 faults=0 events=523740 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
+Traceback (most recent call last):
+  File "./r85/hil.py", line 219, in <module>
+    with session() as port:
+  File "/usr/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "./r85/hil.py", line 95, in session
+    f.check(f.request(port,'build')=='R85 C '+f.UID,'Program identity')
+            ^^^^^^^^^^^^^^^^^^^^^^^
+  File "./hardware/fixture.py", line 122, in request
+    check(
+  File "/workspace/labs/apc-emulator/labs/probe-hub/host/link.py", line 28, in check
+    raise Error(message, code)
+link.Error: build failed b''

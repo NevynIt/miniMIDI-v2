@@ -1,0 +1,122 @@
+1797815705600 USB(path='3-1', bus='3', addr='85', serial='E6625887D3712437', kind='hub', ports=('/dev/lab-serial/ttyACM0', '/dev/lab-serial/ttyACM1', '/dev/lab-serial/ttyACM2', '/dev/lab-serial/ttyACM3'))
+1797815705608 OK INFO serial=E6625887D3712437 board=waveshare_rp2040_zero profile=bench proto=1 run=0
+1797815705608 OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+1797815705609 OK STATUS slot=0 active=0 epoch=10155 queued=0 pending=0
+1797815705609 OK PINS slot=3 swclk=6 swdio=7 tx=4 rx=5 run=255 run_enabled=0 uart=uart1
+1797815705610 OK DIAG slot=1 enabled=0 baud=115200 rx=6502990 tx=2613527 overflow=13 errors=12
+1797815705610 OK DIAG slot=2 enabled=0 baud=115207 rx=4272095 tx=6308977 overflow=1 errors=59
+1797815705611 OK DIAG slot=3 enabled=0 baud=115207 rx=4358911 tx=1204161 overflow=0 errors=50
+1797815705612 OK DIAG commands=138088 rejects=0 packets=9714910 stale=0 forced=0 faults=0 events=525364 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
+slot=3 role=C id=1 uid=5044187858B16B0C
+1797815710710 inventory {'devices': {'hubs': 2, 'audio': 1, 'studio': 0, 'apc': 1}}
+1797815710710 WARNING Studio missing from inventory. No output to that peer.
+1797815710719 OK DIAG slot=3 enabled=0 baud=115207 rx=4359257 tx=1204282 overflow=0 errors=50
+1797815711905 C 01604f693d9d 49152 flash bytes matched, audio idle, heartbeat 21893350 21911984
+1797815711917 OK STATUS slot=0 active=0 epoch=10157 queued=0 pending=0
+1797815712008 GP2-22 released, PIO1 idle
+1797815712014 OK INFO serial=E6625887D3712437 board=waveshare_rp2040_zero profile=bench proto=1 run=0
+1797815712015 OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+1797815712015 OK STATUS slot=0 active=0 epoch=10159 queued=0 pending=0
+1797815712016 OK PINS slot=3 swclk=6 swdio=7 tx=4 rx=5 run=255 run_enabled=0 uart=uart1
+1797815712016 OK DIAG slot=1 enabled=0 baud=115200 rx=6502990 tx=2613527 overflow=13 errors=12
+1797815712017 OK DIAG slot=2 enabled=0 baud=115207 rx=4272095 tx=6308977 overflow=1 errors=59
+1797815712017 OK DIAG slot=3 enabled=0 baud=115207 rx=4359257 tx=1204282 overflow=0 errors=50
+1797815712018 OK DIAG commands=138152 rejects=0 packets=9716467 stale=0 forced=0 faults=0 events=525502 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
+1797815712033 SRAM 3 55620 f68d509a15e30b3a2462e2d69280b5ba81d6057bca12184355f8ddd87ff27e43
+1797815714703 Prior MPU 5
+1797815715178 New MPU 5, GP2-22 released
+1797815718963 R20 C 5044187858B16B0C 09e8:004e tx=0 fail=0 rx=0 over=0 err=0 in=0
+1797815718972 Listening R20 C 5044187858B16B0C 09e8:004e tx=55 fail=0 rx=0 over=0 err=0 in=1
+1797815722569 R85 camera dark [0, 9]
+1797815726176 R85 camera lamp-7 [[302, 123, 576, 220], [302, 123, 583, 222]]
+1797815729297 R85 camera lamp-39 [[157, 32, 2614, 235], [157, 31, 2617, 237]]
+1797815732405 R85 camera lamp-0 [[23, 387, 2780, 231], [23, 387, 2758, 229]]
+1797815735590 R85 camera lamp-32 [[0, 0, 0, 0], [219, 456, 1, 61]]
+1797815738711 R85 camera lamp-1 [[46, 360, 2965, 210], [46, 360, 2958, 208]]
+1797815741863 R85 camera lamp-2 [[75, 331, 2499, 220], [75, 331, 2509, 218]]
+1797815744977 R85 camera lamp-3 [[106, 296, 1940, 229], [106, 297, 1944, 234]]
+1797815748173 R85 camera lamp-4 [[150, 257, 1311, 207], [149, 257, 1287, 210]]
+1797815751308 R85 camera lamp-5 [[199, 216, 717, 198], [199, 216, 725, 203]]
+1797815754413 R85 camera lamp-6 [[248, 170, 553, 201], [249, 170, 558, 194]]
+1797815757564 R85 camera lamp-8 [[15, 370, 2073, 200], [15, 370, 2040, 198]]
+1797815761763 R85 camera lamp-9 [[25, 341, 2976, 226], [25, 341, 2974, 238]]
+1797815765437 R85 camera lamp-10 [[44, 307, 2581, 217], [44, 306, 2581, 213]]
+1797815768583 R85 camera lamp-11 [[73, 270, 2133, 204], [73, 269, 2119, 203]]
+1797815771731 R85 camera lamp-12 [[111, 228, 1672, 203], [111, 227, 1681, 217]]
+1797815775893 R85 camera lamp-13 [[156, 187, 1219, 205], [156, 187, 1202, 218]]
+1797815779576 R85 camera lamp-14 [[207, 136, 602, 218], [207, 136, 601, 217]]
+1797815782730 R85 camera lamp-15 [[263, 85, 750, 221], [263, 85, 756, 215]]
+1797815785875 R85 camera lamp-16 [[4, 362, 370, 115], [4, 361, 325, 114]]
+1797815789020 R85 camera lamp-17 [[16, 319, 2199, 222], [16, 319, 2227, 223]]
+1797815792165 R85 camera lamp-18 [[25, 284, 3056, 220], [25, 284, 3035, 217]]
+1797815795314 R85 camera lamp-19 [[41, 242, 2433, 211], [41, 242, 2410, 212]]
+1797815798464 R85 camera lamp-20 [[74, 197, 1896, 224], [74, 197, 1881, 225]]
+1797815801615 R85 camera lamp-21 [[117, 153, 1668, 232], [117, 153, 1657, 213]]
+1797815804723 R85 camera lamp-22 [[166, 103, 1471, 248], [166, 103, 1459, 240]]
+1797815807868 R85 camera lamp-23 [[215, 52, 1524, 231], [215, 52, 1525, 229]]
+1797815811059 R85 camera lamp-24 [[0, 0, 0, 0], [0, 0, 0, 0]]
+1797815814161 R85 camera lamp-25 [[4, 309, 373, 104], [3, 309, 372, 105]]
+1797815817300 R85 camera lamp-26 [[16, 261, 2127, 208], [16, 261, 2124, 201]]
+1797815820978 R85 camera lamp-27 [[27, 219, 3002, 213], [27, 219, 3006, 220]]
+1797815824130 R85 camera lamp-28 [[42, 170, 2447, 218], [42, 170, 2439, 222]]
+1797815827279 R85 camera lamp-29 [[80, 122, 2051, 231], [80, 122, 2044, 234]]
+1797815830388 R85 camera lamp-30 [[126, 68, 1849, 232], [127, 68, 1818, 230]]
+1797815834058 R85 camera lamp-31 [[173, 21, 1640, 239], [173, 21, 1642, 244]]
+1797815837209 R85 camera lamp-33 [[0, 0, 0, 0], [0, 0, 0, 0]]
+1797815840339 R85 camera lamp-34 [[3, 250, 310, 123], [3, 248, 280, 120]]
+1797815843529 R85 camera lamp-35 [[16, 194, 2085, 219], [15, 193, 2073, 215]]
+1797815846635 R85 camera lamp-36 [[35, 153, 2999, 233], [35, 153, 2998, 229]]
+1797815849806 R85 camera lamp-37 [[68, 107, 2868, 228], [68, 108, 2876, 217]]
+1797815852920 R85 camera lamp-38 [[113, 54, 2458, 242], [113, 54, 2448, 244]]
+1797815856089 R85 camera lamp-64 [[57, 413, 923, 227], [57, 413, 937, 229]]
+1797815859219 R85 camera lamp-65 [[89, 386, 955, 230], [89, 386, 959, 230]]
+1797815862347 R85 camera blank [17, 17]
+1797815862360 R85 0 from-0-A-0 R20 C 5044187858B16B0C 09e8:004e tx=193 fail=0 rx=0 over=0 err=0 in=1
+1797815867061 R85 camera Patchbay [221, 219]
+1797815873331 R85 camera Steps [225, 225]
+1797815874163 R85 10 from-1-F-0 R20 C 5044187858B16B0C 09e8:004e tx=3479 fail=0 rx=0 over=0 err=0 in=1
+1797815879486 R85 camera Lanes [226, 226]
+1797815882029 R85 20 from-3-B-0 R20 C 5044187858B16B0C 09e8:004e tx=6673 fail=0 rx=0 over=0 err=0 in=1
+1797815885591 R85 camera Patterns [224, 224]
+1797815891639 R85 camera Mixer [228, 227]
+1797815893253 R85 30 from-5-A-0 R20 C 5044187858B16B0C 09e8:004e tx=9855 fail=0 rx=0 over=0 err=0 in=1
+1797815897626 R85 camera Sends [229, 229]
+1797815903063 R85 camera picker-A [222, 222]
+1797815907522 R85 camera Drums [227, 227]
+1797815910992 R85 camera picker-B [222, 222]
+1797815911736 R85 40 from-6-F-0 R20 C 5044187858B16B0C 09e8:004e tx=13089 fail=0 rx=0 over=0 err=0 in=1
+1797815916889 R85 camera Files [212, 212]
+1797815919561 R85 50 from-8-B-0 R20 C 5044187858B16B0C 09e8:004e tx=16331 fail=0 rx=0 over=0 err=0 in=1
+1797815922796 R85 camera Voice [229, 229]
+1797815928638 R85 camera Space [224, 223]
+1797815930217 R85 60 positions-A-0 R20 C 5044187858B16B0C 09e8:004e tx=19471 fail=0 rx=0 over=0 err=0 in=1
+1797815949346 R85 70 keypad-6 R20 C 5044187858B16B0C 09e8:004e tx=34029 fail=0 rx=0 over=0 err=0 in=1
+1797815951477 R85 80 keypad-16 R20 C 5044187858B16B0C 09e8:004e tx=35436 fail=0 rx=0 over=0 err=0 in=1
+1797815953503 R85 90 keypad-26 R20 C 5044187858B16B0C 09e8:004e tx=36766 fail=0 rx=0 over=0 err=0 in=1
+1797815955522 R85 100 keypad-36 R20 C 5044187858B16B0C 09e8:004e tx=38096 fail=0 rx=0 over=0 err=0 in=1
+1797815960337 R85 camera alphabet [228, 228]
+1797815963984 R85 camera save [206, 207]
+1797815968140 R85 camera saved [218, 218]
+1797815971396 R85 camera collision [192, 193]
+1797815972846 R85 110 panic R20 C 5044187858B16B0C 09e8:004e tx=39864 fail=0 rx=0 over=0 err=0 in=1
+1797815973227 R85 USB 39906 MIDI writes 3262 commands {'tx': '193', 'fail': '0', 'rx': '0', 'over': '0', 'err': '0', 'in': '1'} {'tx': '40099', 'fail': '0', 'rx': '0', 'over': '0', 'err': '0', 'in': '1'}
+1797815976512 R85 camera end [7, 7]
+1797815976519 R85 independent live MIDI IN count 0
+1797815976532 final clear OK
+1797815976539 final counters R20 C 5044187858B16B0C 09e8:004e tx=40209 fail=0 rx=0 over=0 err=0 in=1
+slot=3 role=C id=1 uid=5044187858B16B0C
+1797815985646 inventory {'devices': {'hubs': 2, 'audio': 1, 'studio': 0, 'apc': 1}}
+1797815985646 WARNING Studio missing from inventory. No output to that peer.
+1797815985652 OK DIAG slot=3 enabled=0 baud=115207 rx=4805573 tx=1260150 overflow=0 errors=50
+1797815986834 C 01604f693d9d 49152 flash bytes matched, audio idle, heartbeat 3630852 3648026
+1797815986847 OK STATUS slot=0 active=0 epoch=10163 queued=0 pending=0
+1797815986940 GP2-22 released, PIO1 idle
+1797815986947 OK INFO serial=E6625887D3712437 board=waveshare_rp2040_zero profile=bench proto=1 run=0
+1797815986948 OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+1797815986948 OK STATUS slot=0 active=0 epoch=10165 queued=0 pending=0
+1797815986949 OK PINS slot=3 swclk=6 swdio=7 tx=4 rx=5 run=255 run_enabled=0 uart=uart1
+1797815986949 OK DIAG slot=1 enabled=0 baud=115200 rx=6502990 tx=2613527 overflow=13 errors=12
+1797815986950 OK DIAG slot=2 enabled=0 baud=115207 rx=4272095 tx=6308977 overflow=1 errors=59
+1797815986950 OK DIAG slot=3 enabled=0 baud=115207 rx=4805573 tx=1260150 overflow=0 errors=50
+1797815986951 OK DIAG commands=138248 rejects=0 packets=9721439 stale=0 forced=0 faults=0 events=525896 usb=1 mounts=1 reset=watchdog oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3044 loop_us=3237
+1797815986953 Lock released. R85 silent.

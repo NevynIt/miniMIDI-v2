@@ -172,14 +172,14 @@ def gate():
         )
 
 
-def start_ram(d, fd, slot):
+def start_ram(d, fd, slot, *, directory=BUILD, handover=False):
     check(slot in BOARDS, "Unknown slot")
     uid = BOARDS[slot][2]
     base = "hub_program" if slot == 3 else "sound"
     marker = b"R20 C " if slot == 3 else b"R20 idle "
-    data = (BUILD / (base + ".bin")).read_bytes()
+    data = (directory / (base + ".bin")).read_bytes()
     symbols = subprocess.check_output(
-        ["arm-none-eabi-nm", BUILD / (base + ".elf")], text=True
+        ["arm-none-eabi-nm", directory / (base + ".elf")], text=True
     )
     addr = int(
         next(
@@ -209,10 +209,32 @@ def start_ram(d, fd, slot):
             f"load_image {tmp}/app 0x20000000 bin; dump_image {tmp}/check 0x20000000 {len(data)}"
         )
         check((tmp / "check").read_bytes() == data, "RAM readback failed")
+        # R82 SRAM handover. The installed image can leave its smaller
+        # stack guard in the new program's stack. Pico CRT installs its own.
+        reset_guard = ""
+        if handover:
+            r.call(f"dump_image {tmp}/mpu 0xe000ed94 4")
+            mpu = int.from_bytes((tmp / "mpu").read_bytes(), "little")
+            check(mpu in (0, 5), "Unexpected MPU")
+            log("Prior MPU", mpu)
+            reset_guard = "mww 0xe000ed94 0; "
         r.call(
             f"load_image {tmp}/uid {addr:#x} bin; mww 0xe000e010 0; mww 0xe000e180 0xffffffff; "
-            "mww 0xe000e280 0xffffffff; reg control 0; reg xpsr 0x01000000; reg primask 0; resume 0x20000000"
+            f"mww 0xe000e280 0xffffffff; {reset_guard}reg control 0; reg xpsr 0x01000000; reg primask 0; resume 0x20000000"
         )
+
+        if handover:
+            time.sleep(0.25)
+            r.call(
+                f"dump_image {tmp}/after 0xe000ed94 4; dump_image {tmp}/pins 0x40014010 168"
+            )
+            check(
+                int.from_bytes((tmp / "after").read_bytes(), "little") == 5,
+                "New MPU guard missing",
+            )
+            pins = struct.unpack("<42I", (tmp / "pins").read_bytes())[::2]
+            check(not any(p & 8192 for p in pins), "GP2-22 driven")
+            log("New MPU 5, GP2-22 released")
 
 
 @contextmanager

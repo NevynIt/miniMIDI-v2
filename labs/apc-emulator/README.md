@@ -1,5 +1,7 @@
 # APC Key 25 mk2 for the browser
 
+**R85 · [Try Files under sustain](https://ai.dweomyr.it/minimidi/apc-emulator/r85.html)** · [Silent controller results](r85/README.md) · [R61 replay](web/r85/replay.json). Compare three shortcuts and try a name collision in RAM.
+
 Open [the MIDI monitor](web/index.html) directly, or open [two independent controllers](example.html) side by side. Keep the files together. Both examples work offline. To take just **one HTML file**, run `make standalone` here and open `build/APC-Key-25.html`. Its **Get component** button saves the reusable script.
 
 Hold **Q E T** for a C major chord. The monitor shows raw bytes, newest first. Release the keys, clear the LEDs and send `96 00 15` to light the bottom-left pad green. **Test corners** plays the [ten-second comparison](fixtures/corners.json). This is a silent MIDI controller. It requests no hardware access and makes no network connections.

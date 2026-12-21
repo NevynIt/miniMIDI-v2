@@ -25,6 +25,11 @@
     night.textContent = "Play Night 8";
     night.className = "night-link";
     chooser.before(night);
+    const bench = document.createElement("a");
+    bench.href = "./r85.html";
+    bench.textContent = "Files under sustain";
+    bench.className = "chooser-link";
+    night.before(bench);
   }
 
   function keyboard(active) {

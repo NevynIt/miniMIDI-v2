@@ -1,6 +1,7 @@
 // R66 only. A simulated catalog held in the local session. Firmware replaces
 // apply() with the Object Store transaction and supplies its own directory.
 #include "oled.hpp"
+#include "ram.hpp"
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 #define PANEL_API extern "C" EMSCRIPTEN_KEEPALIVE
@@ -10,45 +11,7 @@
 
 namespace {
 using namespace apc::files;
-struct Rehearsal {
-  Directory dir{
-      {{"NIGHT 8", 1, 125, 88}, {"B-SIDE", 1, 104, 75}, {"Echo 5", 1, 112, 62}}, 3, 1, 0, true};
-  Editor editor{};
-  Screen oled{};
-  unsigned writes = 0, marks = 0;
-  bool fail = false;
-
-  void apply(const Request &req, int bpm, int main) {
-    if (req.action == Action::None)
-      return;
-    if (!dir.present || req.generation != dir.generation) {
-      editor.invalidate(Notice::Changed);
-      return;
-    }
-    if (fail) {
-      fail = false;
-      editor.invalidate(Notice::Failed);
-      return;
-    }
-    if (req.action == Action::Boot) {
-      dir.boot = editor.target;
-      ++marks;
-      editor.enter(Mode::Browse, Notice::Marked);
-    } else {
-      const bool replace = req.action == Action::Replace;
-      int dest = replace ? editor.target : int(dir.count++);
-      auto &row = dir.rows[dest];
-      strcpy(row.name, req.name);
-      ++row.revision;
-      row.bpm = bpm;
-      row.main = main;
-      ++writes;
-      editor.selected = dest;
-      editor.enter(Mode::Browse, replace ? Notice::Replaced : Notice::Saved);
-    }
-    ++dir.generation;
-  }
-};
+struct Rehearsal : RamCatalog { Screen oled{}; };
 Rehearsal rehearsal;
 } // namespace
 
