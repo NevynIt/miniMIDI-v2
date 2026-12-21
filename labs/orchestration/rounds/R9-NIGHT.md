@@ -17,6 +17,7 @@ Start with the individual hardware checks. Three other labs can work offline at 
 | R101 | APC Emulator | Offline | Does the complete APC Live player fit Alpha and work without storage? |
 | R102 | USB Descriptors | Panel | Can Bravo replay both controller cables through the hub and receive the lamps? |
 | R103 | Object Store | Panel | Can Alpha read, validate and play a sound that only exists on the SD card? |
+| R112 | USB Descriptors | Panel after R102 | Can the USB sound card play the show and handle input while MIDI and lamp updates continue? |
 | R104 | Stack Boot | Panel | Does Delta compute different musical answers and recover mid-phrase? |
 | R105 | APC Emulator | Panel | Can we leave a playable first version on the speaker before trying extras? |
 | R106 | Sequencer | Offline | Can we capture, loop, break and return to the same beat in eight bars? |
@@ -24,7 +25,6 @@ Start with the individual hardware checks. Three other labs can work offline at 
 | R108 | Virtual Rig | Offline | Do the simulated and native performances agree down to note ownership and sound? |
 | R113 | Probe Hub | Offline | Can the OLED report scene, sample source, level, Delta and Panic? |
 | R109 | Audio Buffers | Panel, time permitting | Are the three wired TDM lanes reliable while the control bus is busy? |
-| R112 | USB Descriptors | Panel, time permitting | Which USB audio modes work alongside MIDI on this hub? |
 | R110 | APC Emulator | Panel | Which combination works together on the travel build? Install that one. |
 | R111 | Probe Hub | Panel | Can a second operator reproduce the show on the unchanged installation? |
 
@@ -97,6 +97,10 @@ The bench can demonstrate three different things. A software replay exercises mu
 ## Physical checks before combining features
 
 Read the latest handback every time. R95 initially saw an unexpected high on GP19, no CMD0 response from the SD card and no hub attachment. For any unresolved branch keep its drivers disabled even on reset, especially GP18–21. Alpha must be able to boot with local I²S disabled. On that path render privately and use the native USB and browser alternatives. Check R95 or R131 for any subsequent clearance. A software pass cannot clear these hardware findings.
+
+**USB sound card priority after R131.** Keep GP18–21 released, including reset, and Mic 1 disconnected. The black hub identified Bravo and a card advertising 48 kHz, 16-bit stereo output and mono input. Streaming remains untested. After the replacement SD check and R102, prioritize R112 before other expansion work. Start R112 before 04:15 Rome. Test each direction separately so an input failure cannot mask usable playback. Leave the card optional at startup. R110 should use the verified mode if it fits. R111 should check it on the installed build, with the PC out of the audio path.
+
+The audio jacks are empty. Test the USB streams as wired. Use separate left and right markers in the digital output, and count mono input packets without interpreting silence as a dead microphone. An analog loopback is outside this pass. Use controlled, bounded levels on a confirmed output path only. Respect SILENT for playback and input. Never route live input back to the output. Report actual USB transfers, verified signal and audible results separately. An empty jack permits USB transport checks but cannot prove analog performance. Retain only timing and aggregate input measurements.
 
 **Integration checks from the expanded review**
 

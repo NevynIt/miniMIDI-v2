@@ -640,7 +640,7 @@ Helpful R101 for the first integrated candidate, R85 and R45 for earlier hardwar
 
 Resources bench rp2350
 
-Follow [R9 tonight](R9-NIGHT.md) and R95. On the existing black hub log the real topology, available endpoint resources and mount/LED traffic. Use the actual APC when attached. Also use Bravo as an identified two-cable USB MIDI test device replaying qualified APC packets through Alpha's PIO host, with a test identity distinct from production. Check pad lights returned, key/pedal versus panel, four drum velocities, dropped or stale packets, detach mid-chord and rejoin without replugging cables. Exercise software detach if physical detach is unavailable. Use in-engine injection only as a labelled fallback. Keep the audio card present. Separate USB simulator, real APC enumeration, real presses and injected cases. Leave Bravo inert unless deliberately commanded for a test, with no autonomous notes. Handoff replay, recovery and release.
+Follow [R9 tonight](R9-NIGHT.md) and R95. On the existing black hub log the real topology, available endpoint resources and mount/LED traffic. Use the actual APC when attached. Also use Bravo as an identified two-cable USB MIDI test device replaying qualified APC packets through Alpha's PIO host, with a test identity distinct from production. Check pad lights returned, key/pedal versus panel, four drum velocities, dropped or stale packets, detach mid-chord and rejoin without replugging cables. Exercise software detach if physical detach is unavailable. Use in-engine injection only as a labelled fallback. Keep the audio card present. Separate USB simulator, real APC enumeration, real presses and injected cases. Leave Bravo inert unless deliberately commanded for a test, with no autonomous notes. Pin the replay and timing baseline for R112, then hand off recovery and release.
 
 ## R103 | object-store | M | Load the concert bank from Alpha’s real microSD
 
@@ -716,11 +716,11 @@ Time permitting before the final install, test GP8/9 clocks from Alpha and uniqu
 
 Requires R95 R94
 
-Helpful R101 R105 for the player, R96 R97 R100 R102 for input and output, R98 R99 R103 for samples, R104 for Delta, R106 R107 R108 for music, R113 for the display and R121 R122 R123 R124 for the proven expansion paths.
+Helpful R101 R105 for the player, R96 R97 R100 R102 for input and output, R98 R99 R103 for samples, R104 for Delta, R106 R107 R108 for music, R112 for USB sound card audio, R113 for the display and R121 R122 R123 R124 for the proven expansion paths.
 
 Resources bench rp2350
 
-Final integration after the coordinator reviews the completed handoffs. Follow [R9 tonight](R9-NIGHT.md). Select the best working player, preserve the earlier playable build as a fallback and bypass failed optional branches explicitly. Never install the old preview unchanged. Include the real mk2 mapping, session-aware Panic, one protected speaker, layered instruments, SD-only sample proof, local fallback, scenes and a real computed Delta answer wherever verified. Verify the integrated image on Alpha, with and without each optional input, including a deliberate unassisted start and safe stop. Provide one release with exact images, hashes, sources, recovery and a short player card. Leave the selected build installed, silent, reflashable and ready for R111. Report omissions without claiming R32.
+Final integration after the coordinator reviews the completed handoffs. Follow [R9 tonight](R9-NIGHT.md). Select the best working player, preserve the earlier playable build as a fallback and bypass failed optional branches explicitly. Never install the old preview unchanged. Include the real mk2 mapping, session-aware Panic, the proven audio output, layered instruments, SD-only sample proof, local fallback, scenes and a real computed Delta answer wherever verified. Prefer verified R112 playback while local I²S is disabled. Verify the integrated image on Alpha, with and without each optional input, including a deliberate unassisted start and safe stop. Provide one release with exact images, hashes, sources, recovery and a short player card. Leave the selected build installed, silent, reflashable and ready for R111. Report omissions without claiming R32.
 
 ## R111 | probe-hub | M | Check the installed travel build without replacing it
 
@@ -740,7 +740,9 @@ Helpful R19 for digital returns and R45 for simultaneous MIDI.
 
 Resources bench rp2350
 
-Time permitting before release, identify actual audio profiles on the black hub. Try a supported low-bandwidth alternate with bounded digital silence while Bravo sends MIDI. Compare packet cadence, PIO resources, host limits, lost events and the ability to close the stream cleanly. If periodic audio is unsupported, isolate the first failing layer and prove enumeration and MIDI survive with streaming disabled. Keep the local amp muted, avoid external playback and keep the concert independent of the card. Reinstate any displaced playable build and verify release per [R9 tonight](R9-NIGHT.md).
+Use the USB sound card on Alpha’s PIO host as the candidate audio path while the local I²S pins stay released. Recheck the hub and profiles from R131. Repeat the R102 performance with MIDI alone, stereo output, mono input and full duplex where supported. The jacks are empty. Start with digital silence. Test the actual eight bars, separate left and right, and Delta’s reply at the USB endpoint. Verify input and output packet counts against elapsed frames with sustained traffic and repeated stream restarts. Check packet timing, drift, drops, underruns, MIDI latency, missed notes and lamps, CPU, PIO and DMA headroom across repeated passes. Exercise Panic under load, stream close, restart, a missing card and recovery without replugging. If a mode fails, isolate the first failing layer, try a bounded alternative and retain each working direction.
+
+Follow [R9 tonight](R9-NIGHT.md) for sound and capture limits. Keep input private and out of playback. Separate USB transfers from evidence at the analog jacks. Supply APC a pinned example for R110 with its timing budget, a silent startup and a clean fallback to native USB. Reinstate any displaced playable build and verify release.
 
 ## R113 | probe-hub | S | Show the player what is ready without a laptop
 
