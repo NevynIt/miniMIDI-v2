@@ -20,7 +20,7 @@
 
 **R02 played a five-second phrase on three physical YD-RP2040 boards.** A scheduled 24 notes. B synthesized them. C sent a direct copy and a mix with a 250 ms repeat. A captured those returns alongside B’s dry sound and sent them to the PC over USB. Both speakers stayed off during these runs.
 
-The workbench and tape comparison open silently. Choose **Enable sound** in the header, then press a Play button. **Mute sound** cuts the output immediately. R02 and R37 play rendered audio. The other views turn selected timings, writer assignments, faults and queue misses into short musical phrases. Each Play button explains what its notes represent.
+The workbench and tape comparison remember **Enable sound** or **Mute sound** across Labs on the same site. Playback always waits for Play. Muting cuts sound immediately in open tabs. If the browser blocks storage, the choice applies to the current page. R02 and R37 play rendered audio. The other views turn selected timings, writer assignments, faults and queue misses into short musical phrases. Each Play button explains what its notes represent.
 
 In the listening bench, press **Hear +1 under load**, then **Hear +2 under load**. Select Dry, Bypass or Echo to solo a track. The red marks locate missed transmissions. Click the timeline to seek or use the arrow keys. WAV exports the selected mono track. Playback runs the C++ model in WebAssembly. It reproduces both the clean and damaged USB samples. The measurements below the waveforms come from the physical runs.
 

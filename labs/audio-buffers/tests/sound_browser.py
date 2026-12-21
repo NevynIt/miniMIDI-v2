@@ -56,29 +56,33 @@ AudioBufferSourceNode.prototype.stop = function(...args) {
 
 
 def enable(page):
-    before = page.evaluate("meter.starts")
+    before = page.evaluate("[meter.contexts, meter.starts]")
     page.get_by_role("button", name="Enable sound", exact=True).press("Enter")
     assert page.get_by_role("button", name="Mute sound", pressed=True).count() == 1
-    page.wait_for_function("meter.context.state === 'running'")
-    assert page.evaluate("meter.starts") == before
+    assert page.evaluate("[meter.contexts, meter.starts]") == before
 
 
 def play(page, selector):
     before = page.evaluate("meter.starts")
     page.click(selector)
     assert page.evaluate("meter.starts") == before + 1, selector
+    page.wait_for_function("meter.context.state === 'running'")
     clip = page.evaluate("meter.clip")
     assert 0.01 < clip["peak"] < 1 and 0 < clip["length"] <= 240000, (selector, clip)
     assert page.locator("button.playing").count() == 1
     return clip["hash"]
 
 
-def mute(page):
+def audible(page):
     page.wait_for_function("""() => {
         const a = new Float32Array(meter.probe.fftSize);
         meter.probe.getFloatTimeDomainData(a);
         return a.some(x => Math.abs(x) > .001);
     }""")
+
+
+def mute(page):
+    audible(page)
     # Inspect the disconnect in the same JS task as the click.
     assert page.eval_on_selector("#sound", """button => {
         const {cuts, stops} = meter;
@@ -96,6 +100,87 @@ def silent_start(page):
     assert page.get_attribute("#sound", "aria-pressed") == "false"
     assert page.evaluate("meter.contexts === 0 && meter.starts === 0")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def preferences(page):
+    def check(tab, on):
+        label = "Mute sound" if on else "Enable sound"
+        tab.get_by_role("button", name=label, pressed=on).wait_for(timeout=3000)
+        assert tab.evaluate("localStorage.getItem('minimidi.sound')") == ("on" if on else "off")
+
+    # A separate tab plays the other demo, then acts as a same-origin lab.
+    peer = page.context.new_page()
+    peer.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(HOST)
+    assert page.evaluate("localStorage.getItem('minimidi.sound')") is None
+    enable(page)
+    check(page, True)
+    peer.goto(HOST + "tape.html")
+    check(peer, True)
+    assert peer.evaluate("meter.contexts === 0 && meter.starts === 0")
+    play(peer, "#q8-play")
+    audible(peer)
+    page.click("#sound")
+    check(peer, False)
+    assert peer.evaluate("meter.cuts === 1 && meter.stops === 1 && !document.querySelector('.playing')")
+    enable(peer)
+    check(page, True)
+    assert page.evaluate("meter.starts === 0")
+    play(page, "#example")
+    audible(page)
+    peer.click("#sound")
+    check(page, False)
+    assert page.evaluate("meter.cuts === 1 && meter.stops === 1 && !document.querySelector('.playing')")
+
+    path = HOST + "minimidi/other-lab/"
+    peer.route(path, lambda r: r.fulfill(body="Lab", content_type="text/html"))
+    peer.goto(path)
+    peer.evaluate("localStorage.setItem('minimidi.sound', 'on')")
+    check(page, True)
+    page.reload()
+    check(page, True)
+    assert page.evaluate("meter.starts === 0 && meter.contexts === 0")
+    play(page, "#scope-text-play")
+    page.evaluate("dispatchEvent(new PageTransitionEvent('pagehide', {persisted:true}))")
+    check(page, True)
+    assert page.evaluate("meter.cuts === 1 && meter.stops === 1")
+    # Same-document writes do not fire storage events. Only pageshow can
+    # refresh the setting here, as on return from the back/forward cache.
+    for value in ("off", "on"):
+        page.evaluate("""value => {
+            localStorage.setItem('minimidi.sound', value);
+            dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true}));
+        }""", value)
+        check(page, value == "on")
+        assert page.evaluate("meter.starts === 1")
+    play(page, "#play")
+    audible(page)
+    peer.evaluate("localStorage.clear()")
+    page.wait_for_function("meter.cuts === 2 && meter.stops === 2")
+    peer.evaluate("localStorage.setItem('minimidi.sound', 'ON')")
+    page.reload()
+    silent_start(page)
+    assert peer.evaluate("localStorage.getItem('minimidi.sound')") == "ON"
+    peer.evaluate("localStorage.removeItem('minimidi.sound')")
+    peer.close()
+    print("Shared on/off, remote mute, reload, pageshow, cleared and invalid preferences OK")
+
+
+def blocked_storage(page):
+    for block in [
+        "Object.defineProperty(window, 'localStorage', {get() { throw new DOMException('blocked'); }});",
+        "Storage.prototype.setItem = () => { throw new DOMException('read-only'); };",
+    ]:
+        tab = page.context.new_page()
+        tab.on("pageerror", lambda e: errors.append(str(e)))
+        tab.add_init_script(block)
+        tab.goto(HOST + "tape.html")
+        silent_start(tab)
+        enable(tab)
+        play(tab, "#q8-play")
+        mute(tab)
+        tab.close()
+    print("Blocked storage and failed saves allow local playback and mute")
 
 
 def bench(page, url):
@@ -197,14 +282,17 @@ def gallery(route):
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(args=["--no-sandbox", "--mute-audio", "--no-proxy-server"])
-    page = browser.new_page(viewport={"width": 1180, "height": 850})
-    page.set_default_timeout(5000)
+    context = browser.new_context(viewport={"width": 1180, "height": 850})
+    context.set_default_timeout(5000)
+    context.add_init_script(METER)
+    page = context.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.add_init_script(METER)
     page.route(GALLERY + "**", gallery)
     for home in (HOST + "minimidi", GALLERY, HOME):
         page.route(home, lambda route: route.fulfill(body="Experiment menu", content_type="text/html"))
+    preferences(page)
+    blocked_storage(page)
     bench(page, HOST)
     page.click(".r15-link")
     page.wait_for_url(HOST + "tape.html")

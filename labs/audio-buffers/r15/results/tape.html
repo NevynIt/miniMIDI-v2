@@ -151,30 +151,44 @@ const sound = (() => {
   const toggle = document.getElementById('sound');
   const tip = document.getElementById('sound-tip');
   const rate = 48000;
+  const key = 'minimidi.sound';
+  let enabled = false, storage;
   let context, output, current, returnTo;
   const brand = document.querySelector('.brand');
   if (['file:', 'blob:'].includes(location.protocol) && brand.getAttribute('href') === '/minimidi') {
     brand.href = 'https://ai.dweomyr.it/minimidi';
   }
 
-  function state(enabled, message = '') {
+  function setEnabled(on) {
+    enabled = on;
+    if (!enabled) disconnect();
     toggle.setAttribute('aria-pressed', enabled);
     toggle.querySelector('span').textContent = enabled ? 'Mute sound' : 'Enable sound';
-    tip.textContent = message;
+    tip.textContent = '';
+  }
+
+  function restore() {
+    let value;
+    try {
+      storage = window.localStorage;
+      value = storage.getItem(key);
+    } catch {
+      return; // Keep this page's choice when storage is blocked.
+    }
+    setEnabled(value === 'on');
   }
 
   function stop(button) {
     if (current && (!button || current.button === button)) current.stop();
   }
 
-  function mute(message = '') {
+  function disconnect() {
     // Disconnect before stopping. This also cuts any four-ms edit fades.
     output?.disconnect();
     stop();
     context?.close();
     context = output = null;
     returnTo = null;
-    state(false, message);
   }
 
   toggle.onblur = () => {
@@ -182,34 +196,58 @@ const sound = (() => {
     tip.textContent = '';
   };
   toggle.onclick = () => {
-    if (context) return mute();
+    setEnabled(!enabled);
     try {
-      const session = context = new AudioContext();
-      output = session.createGain();
-      output.connect(session.destination);
-      state(true);
-      returnTo?.focus({preventScroll:true});
-      session.resume().catch(() => {
-        if (context === session) mute('Browser audio is unavailable. Try enabling sound again.');
-      });
+      storage?.setItem(key, enabled ? 'on' : 'off');
     } catch {
-      mute('This browser could not open audio.');
+      // Private or read-only storage still allows a local toggle.
     }
+    if (enabled) returnTo?.focus({preventScroll:true});
   };
-  window.addEventListener('pagehide', () => mute());
+  restore();
+  window.addEventListener('pageshow', restore);
+  window.addEventListener('pagehide', disconnect);
+  window.addEventListener('storage', event => {
+    if (event.storageArea && event.storageArea !== storage) return;
+    if (event.key === key || event.key === null) setEnabled(event.newValue === 'on');
+  });
+
+  // Only a playback gesture opens audio, including after a remote opt-in.
+  function openAudio() {
+    if (context?.state === 'running') return true;
+    try {
+      if (!context) {
+        context = new AudioContext();
+        output = context.createGain();
+        output.connect(context.destination);
+      }
+      const session = context;
+      tip.textContent = '';
+      session.resume().catch(() => {
+        if (context !== session) return;
+        disconnect();
+        tip.textContent = 'Browser audio is unavailable. Try Play again.';
+      });
+      return true;
+    } catch {
+      disconnect();
+      tip.textContent = 'This browser could not open audio.';
+      return false;
+    }
+  }
 
   // A single finite buffer owns the monitor. Enabling it never schedules a note.
   function enabledFor(button) {
-    if (!context) {
+    if (!enabled) {
       returnTo = button;
       tip.textContent = 'Choose Enable sound, then press Play.';
       toggle.focus({preventScroll:true});
     }
-    return Boolean(context);
+    return enabled;
   }
 
   function play(button, render, {offset = 0, progress, finish} = {}) {
-    if (!enabledFor(button)) return;
+    if (!enabledFor(button) || !openAudio()) return;
     stop();
     const pcm = render();
     const buffer = context.createBuffer(1, pcm.length, rate);
