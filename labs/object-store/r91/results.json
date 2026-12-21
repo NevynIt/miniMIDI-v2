@@ -1,0 +1,551 @@
+{
+  "scoreBytes": 6819,
+  "scoreSHA256": "3bdd300e6d0863c502bb04c392a29a501af18e3c999672b25fd138e2e0237e41",
+  "snapshotBytes": 204884,
+  "meter": [
+    "frames",
+    "events",
+    "attacks",
+    "peak",
+    "softVoices",
+    "sampleVoices",
+    "fallbacks",
+    "errors",
+    "clips",
+    "cuts"
+  ],
+  "sha256Order": [
+    "monoS16BeforeLevel",
+    "monoS16AfterProcessing",
+    "deliveredMidiLE5xU32"
+  ],
+  "trials": {
+    "daybreak": {
+      "rig": {
+        "format": "miniMIDI.rig",
+        "version": 1,
+        "song": {
+          "path": "song.sqc",
+          "crc32": "84f87345",
+          "bytes": 2367,
+          "title": "Daybreak",
+          "binding": [
+            0,
+            1,
+            2
+          ]
+        },
+        "instrument": "Soft Keys",
+        "programs": [
+          3,
+          3,
+          3
+        ],
+        "channels": [
+          5,
+          7,
+          12
+        ],
+        "output": "aux",
+        "controls": [
+          74,
+          71,
+          11
+        ],
+        "effect": "Low-pass",
+        "filterShift": 3,
+        "level": 58,
+        "monitor": "pc",
+        "record": "aux",
+        "start": "play",
+        "clock": "internal",
+        "send": false,
+        "remote": false,
+        "playOnLoad": false,
+        "armOnLoad": false
+      },
+      "meter": [
+        230400,
+        24,
+        8,
+        585,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": [
+        "2e27ba9857855eec09665f3db5a4cddc2510766dcd5c2e98c8c951511c684181",
+        "00420622beb0d5b89e577a642fc8af8c7b10b2c126ccc03c1dd8494afa21c51a",
+        "ab381553d9726dab6de2e3e6adae9d99498d765860ce68d3bca5bbe8b5ede040"
+      ]
+    },
+    "yesterday": {
+      "rig": {
+        "format": "miniMIDI.rig",
+        "version": 1,
+        "song": {
+          "path": "song.sqc",
+          "crc32": "ac5b1296",
+          "bytes": 6819,
+          "title": "Night 8",
+          "binding": [
+            0,
+            1,
+            2
+          ]
+        },
+        "instrument": "R46 sampler",
+        "programs": [
+          0,
+          1,
+          2
+        ],
+        "channels": [
+          1,
+          2,
+          10
+        ],
+        "output": "main",
+        "controls": [
+          7,
+          10,
+          91
+        ],
+        "effect": "Ember",
+        "filterShift": 0,
+        "level": 72,
+        "monitor": "keys",
+        "record": "pc",
+        "start": "firstNote",
+        "clock": "internal",
+        "send": false,
+        "remote": false,
+        "playOnLoad": false,
+        "armOnLoad": false
+      },
+      "meter": [
+        737280,
+        350,
+        122,
+        14862,
+        0,
+        5,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": [
+        "104d387fbc025ba55ab19858d317c6deb0e2fc9a0259c2eaac3f149ce7d84625",
+        "b57b23517b69805b438e1b88bb32554204705afe986cc9e6897ef5d1cb07dcf8",
+        "fdd40d8d4129f6d2f2e6dbe212c4c935151612a0d9728779896fd2825715aff9"
+      ]
+    },
+    "swapped": {
+      "rig": {
+        "format": "miniMIDI.rig",
+        "version": 1,
+        "song": {
+          "path": "song.sqc",
+          "crc32": "ac5b1296",
+          "bytes": 6819,
+          "title": "Night 8",
+          "binding": [
+            1,
+            0,
+            2
+          ]
+        },
+        "instrument": "Soft Keys",
+        "programs": [
+          3,
+          3,
+          3
+        ],
+        "channels": [
+          5,
+          7,
+          12
+        ],
+        "output": "aux",
+        "controls": [
+          74,
+          71,
+          11
+        ],
+        "effect": "Low-pass",
+        "filterShift": 3,
+        "level": 58,
+        "monitor": "pc",
+        "record": "aux",
+        "start": "play",
+        "clock": "internal",
+        "send": false,
+        "remote": false,
+        "playOnLoad": false,
+        "armOnLoad": false
+      },
+      "meter": [
+        737280,
+        350,
+        122,
+        2763,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": [
+        "93c7e48d8cabb7019e5c00bfae645f51387dc6c0b4c9f29c36d2c8996a0cb11c",
+        "901a34cf1ebe316687d4ce82565dde287156b9b396d6697abc395b3d37c35fbc",
+        "071753e8f921fd1298000e75dfc1c4d6d1758fd3d9ee2497d7385cfdb1a60b46"
+      ]
+    },
+    "selective": {
+      "rig": {
+        "format": "miniMIDI.rig",
+        "version": 1,
+        "song": {
+          "path": "song.sqc",
+          "crc32": "ac5b1296",
+          "bytes": 6819,
+          "title": "Night 8",
+          "binding": [
+            0,
+            1,
+            2
+          ]
+        },
+        "instrument": "Soft Keys",
+        "programs": [
+          3,
+          3,
+          3
+        ],
+        "channels": [
+          5,
+          7,
+          12
+        ],
+        "output": "aux",
+        "controls": [
+          74,
+          71,
+          11
+        ],
+        "effect": "Low-pass",
+        "filterShift": 3,
+        "level": 58,
+        "monitor": "pc",
+        "record": "aux",
+        "start": "play",
+        "clock": "internal",
+        "send": false,
+        "remote": false,
+        "playOnLoad": false,
+        "armOnLoad": false
+      },
+      "meter": [
+        737280,
+        350,
+        122,
+        2763,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": [
+        "93c7e48d8cabb7019e5c00bfae645f51387dc6c0b4c9f29c36d2c8996a0cb11c",
+        "901a34cf1ebe316687d4ce82565dde287156b9b396d6697abc395b3d37c35fbc",
+        "8ef4afc7f36e420266c93a5a776b7917e33fb0e73867b53127949faa617cb7f8"
+      ]
+    },
+    "full": {
+      "rig": {
+        "format": "miniMIDI.rig",
+        "version": 1,
+        "song": {
+          "path": "song.sqc",
+          "crc32": "ac5b1296",
+          "bytes": 6819,
+          "title": "Night 8",
+          "binding": [
+            0,
+            1,
+            2
+          ]
+        },
+        "instrument": "R46 sampler",
+        "programs": [
+          0,
+          1,
+          2
+        ],
+        "channels": [
+          1,
+          2,
+          10
+        ],
+        "output": "main",
+        "controls": [
+          7,
+          10,
+          91
+        ],
+        "effect": "Ember",
+        "filterShift": 0,
+        "level": 72,
+        "monitor": "keys",
+        "record": "pc",
+        "start": "firstNote",
+        "clock": "internal",
+        "send": false,
+        "remote": false,
+        "playOnLoad": false,
+        "armOnLoad": false
+      },
+      "meter": [
+        737280,
+        350,
+        122,
+        14862,
+        0,
+        5,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": [
+        "104d387fbc025ba55ab19858d317c6deb0e2fc9a0259c2eaac3f149ce7d84625",
+        "b57b23517b69805b438e1b88bb32554204705afe986cc9e6897ef5d1cb07dcf8",
+        "fdd40d8d4129f6d2f2e6dbe212c4c935151612a0d9728779896fd2825715aff9"
+      ]
+    }
+  },
+  "checks": [
+    "R65 replacement plus control map, all 18 original files and RIG.JSON",
+    "Unassigned, duplicate, cancelled, playing, armed and stale plans write zero bytes",
+    "Only the song changes, including 106 program translations and two channel maps",
+    "Full restore equals R46 PCM before level and R65 edit after level, replacement reread",
+    "Explicit boot choice is independent of Apply and Save As, always stopped and disarmed",
+    "Missing Chime, changed sample, corrupt rig or song, removal after preview and repair",
+    "Interrupted capture reopens only a verified generation",
+    "Interrupted save reopens only a verified generation",
+    "Interrupted replace reopens only a verified generation",
+    "Interrupted boot reopens only a verified generation"
+  ],
+  "interruptions": [
+    {
+      "task": "capture",
+      "fault": "song193",
+      "sectorWrite": 619,
+      "result": "failed",
+      "snapshot": 0,
+      "remix": 0,
+      "boot": "DAYBREAK",
+      "writable": true
+    },
+    {
+      "task": "capture",
+      "fault": "before",
+      "sectorWrite": 692,
+      "result": "uncertain",
+      "snapshot": 0,
+      "remix": 0,
+      "boot": "DAYBREAK",
+      "writable": true
+    },
+    {
+      "task": "capture",
+      "fault": "torn256",
+      "sectorWrite": 692,
+      "result": "uncertain",
+      "snapshot": 0,
+      "remix": 0,
+      "boot": "DAYBREAK",
+      "writable": true
+    },
+    {
+      "task": "capture",
+      "fault": "lostAck",
+      "sectorWrite": 692,
+      "result": "uncertain",
+      "snapshot": 1,
+      "remix": 0,
+      "boot": "DAYBREAK",
+      "writable": true
+    },
+    {
+      "task": "capture",
+      "fault": "fat2",
+      "sectorWrite": 2,
+      "result": "failed",
+      "snapshot": 0,
+      "remix": 0,
+      "boot": "DAYBREAK",
+      "writable": false
+    },
+    {
+      "task": "save",
+      "fault": "song193",
+      "sectorWrite": 43,
+      "result": "failed",
+      "snapshot": 1,
+      "remix": 0,
+      "boot": "DAYBREAK",
+      "writable": true
+    },
+    {
+      "task": "save",
+      "fault": "before",
+      "sectorWrite": 65,
+      "result": "uncertain",
+      "snapshot": 1,
+      "remix": 0,
+      "boot": "DAYBREAK",
+      "writable": true
+    },
+    {
+      "task": "save",
+      "fault": "torn256",
+      "sectorWrite": 65,
+      "result": "uncertain",
+      "snapshot": 1,
+      "remix": 0,
+      "boot": "DAYBREAK",
+      "writable": true
+    },
+    {
+      "task": "save",
+      "fault": "lostAck",
+      "sectorWrite": 65,
+      "result": "uncertain",
+      "snapshot": 1,
+      "remix": 1,
+      "boot": "DAYBREAK",
+      "writable": true
+    },
+    {
+      "task": "save",
+      "fault": "fat2",
+      "sectorWrite": 2,
+      "result": "failed",
+      "snapshot": 1,
+      "remix": 0,
+      "boot": "DAYBREAK",
+      "writable": false
+    },
+    {
+      "task": "replace",
+      "fault": "song193",
+      "sectorWrite": 605,
+      "result": "failed",
+      "snapshot": 1,
+      "remix": 1,
+      "boot": "DAYBREAK",
+      "writable": true
+    },
+    {
+      "task": "replace",
+      "fault": "before",
+      "sectorWrite": 678,
+      "result": "uncertain",
+      "snapshot": 1,
+      "remix": 1,
+      "boot": "DAYBREAK",
+      "writable": true
+    },
+    {
+      "task": "replace",
+      "fault": "torn256",
+      "sectorWrite": 678,
+      "result": "uncertain",
+      "snapshot": 1,
+      "remix": 1,
+      "boot": "DAYBREAK",
+      "writable": true
+    },
+    {
+      "task": "replace",
+      "fault": "lostAck",
+      "sectorWrite": 678,
+      "result": "uncertain",
+      "snapshot": 1,
+      "remix": 2,
+      "boot": "DAYBREAK",
+      "writable": true
+    },
+    {
+      "task": "replace",
+      "fault": "fat2",
+      "sectorWrite": 4,
+      "result": "failed",
+      "snapshot": 1,
+      "remix": 1,
+      "boot": "DAYBREAK",
+      "writable": false
+    },
+    {
+      "task": "boot",
+      "fault": "before",
+      "sectorWrite": 1,
+      "result": "uncertain",
+      "snapshot": 1,
+      "remix": 1,
+      "boot": "DAYBREAK",
+      "writable": true
+    },
+    {
+      "task": "boot",
+      "fault": "torn256",
+      "sectorWrite": 1,
+      "result": "uncertain",
+      "snapshot": 1,
+      "remix": 1,
+      "boot": "DAYBREAK",
+      "writable": true
+    },
+    {
+      "task": "boot",
+      "fault": "lostAck",
+      "sectorWrite": 1,
+      "result": "uncertain",
+      "snapshot": 1,
+      "remix": 1,
+      "boot": "REMIX",
+      "writable": true
+    }
+  ],
+  "arm": {
+    "cortex-m33": {
+      "text_rodata": 50674,
+      "data_bss": 338935,
+      "bank": 0
+    },
+    "cortex-m33-psram": {
+      "text_rodata": 50674,
+      "data_bss": 155521,
+      "bank": 183414
+    },
+    "cortex-m0plus": {
+      "text_rodata": 53166,
+      "data_bss": 338935,
+      "bank": 0
+    },
+    "cortex-m0plus-paged": {
+      "text_rodata": 53654,
+      "data_bss": 157569,
+      "bank": 0
+    }
+  },
+  "commands": 272
+}

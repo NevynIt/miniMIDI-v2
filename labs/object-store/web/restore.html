@@ -1,0 +1,81 @@
+<section id="restoreView" aria-label="Restore a performance" hidden>
+  <div class="grid">
+    <article class="display" id="night91">
+      <div class="cap">
+        <h2><svg><use href="#disk"/></svg><span id="source91">JAZZ 90</span></h2>
+        <span class="badge" id="seal91">Reading</span>
+      </div>
+      <div class="r91title"><strong>Night 8</strong><span>8 bars &nbsp; / &nbsp; 125 BPM &nbsp; / &nbsp; 15.36 s</span></div>
+      <div id="lanes91" role="img" aria-label="Captured note events for Reed, Halo and Pocket"></div>
+      <div class="r91bottom">
+        <span id="count91"></span>
+        <span id="size91"></span>
+      </div>
+    </article>
+    <article class="panel" id="plan91">
+      <div class="cap">
+        <h2>Restore</h2>
+        <button class="plain" id="reset91"><svg><use href="#icoReset"/></svg>Reset demo</button>
+      </div>
+      <div class="r91switch" role="group" aria-label="Restore scope">
+        <button id="song91" aria-pressed="true">Song only</button>
+        <button id="full91" aria-pressed="false">Full performance</button>
+      </div>
+      <div class="r91bindings" id="bindings91">
+        <label for="lane091"><i></i>Reed</label><select id="lane091"></select>
+        <label for="lane191"><i></i>Halo</label><select id="lane191"></select>
+        <label for="lane291"><i></i>Pocket</label><select id="lane291"></select>
+      </div>
+      <div id="needs91"></div>
+      <div class="r91buttons">
+        <button id="accept91" class="hot" disabled>Loading</button>
+        <button id="cancel91" class="border" disabled>Cancel</button>
+      </div>
+    </article>
+  </div>
+  <div id="message91" role="status" aria-live="polite">Opening a private copy…</div>
+  <div class="grid">
+    <article class="panel" id="compare91">
+      <div class="cap"><h2>What changes?</h2><span id="dirty91"></span></div>
+      <table aria-label="Compare the working copy and proposed changes">
+        <thead><tr><th>Setting</th><th id="from91">Working copy</th><th id="to91">Preview</th></tr></thead>
+        <tbody id="diff91"></tbody>
+      </table>
+      <div class="cap"><h2>Digital replay</h2><span class="r91hint">48 kHz · silent</span></div>
+      <div class="wave91" id="before91"></div>
+      <div class="wave91" id="after91"></div>
+      <div id="meter91"></div>
+    </article>
+    <article class="panel" id="file91">
+      <div class="cap"><h2>Virtual card</h2><span id="write91"></span></div>
+      <label for="fault91">Try a failure</label>
+      <select id="fault91">
+        <option value="0">All files present</option>
+        <option value="1">Hide Chime.wav</option>
+        <option value="2">Damage the song</option>
+        <option value="11">Cut power during song write</option>
+        <option value="13">Tear commit during save</option>
+        <option value="14">Lose save acknowledgement</option>
+      </select>
+      <div class="r91buttons">
+        <button class="border" id="save91">Save as REMIX</button>
+        <button class="border" id="load91">Load REMIX</button>
+      </div>
+      <div id="saved91"></div>
+      <div class="r91rule"></div>
+      <div class="cap"><h2>On restart</h2><span id="current91"></span></div>
+      <label for="boot91">Choose a saved performance</label>
+      <select id="boot91">
+        <option value="0">DAYBREAK · Soft Keys</option>
+        <option value="1">REMIX</option>
+        <option value="2">JAZZ 90 · Sampler</option>
+      </select>
+      <div class="r91buttons">
+        <button class="border" id="choose91">Set boot</button>
+        <button class="border" id="restart91">Restart</button>
+      </div>
+      <button id="today91" class="plain">Reload DAYBREAK <svg><use href="#arrow"/></svg></button>
+      <p class="r91hint">Loading or restarting discards unsaved edits. Your virtual card lasts until you reset this demo or reload the page.</p>
+    </article>
+  </div>
+</section>

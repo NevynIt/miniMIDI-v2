@@ -1,5 +1,7 @@
 #!/bin/bash
 set -euo pipefail
+stop=/tmp/minimidi-watch-20261219/STOP
+[[ ! -e "$stop" && ! -L "$stop" ]] || exit 97
 cd "$(dirname "$0")"
 export PYTHONDONTWRITEBYTECODE=1
 export PATH="$PATH:/opt/emsdk/upstream/emscripten"
@@ -28,4 +30,7 @@ python3 ../r65/rehearse.py "$tmp/r65"
 cmp "$tmp/r65/results.json" ../r65/results.json
 node ../r65/parity.cjs "$tmp/r65"
 cmp "$tmp/r65/replay.jsonl" ../r65/replay.jsonl
+bash ../r91/test.sh "$tmp"
+cmp "$tmp/r91/results.json" ../r91/results.json
+[[ ! -e "$stop" && ! -L "$stop" ]] || exit 97
 python3 build.py "$tmp"

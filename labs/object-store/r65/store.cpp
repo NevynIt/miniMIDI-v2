@@ -57,6 +57,10 @@ FIL in, out;
 bool full;
 
 bool valid(Tone t) {
+#ifdef R65_EXTENDED
+  if (!validExtension(t))
+    return false;
+#endif
   return t.level <= 100 && t.first <= 1 && t.monitor < 4 && t.record < 4;
 }
 
@@ -134,7 +138,7 @@ bool mkdir_once(const char *path) {
 
 // A single, bounded transfer buffer. Only compile-time R46 relative paths
 // reach the filesystem. Check the source while copying and reopen the result.
-bool transfer(const Saved &from, const Saved *to = nullptr) {
+bool baseTransfer(const Saved &from, const Saved *to) {
   unsigned length = render(from);
   if (f_open(&in, Path(from, Manifest).p, FA_READ) != FR_OK)
     return false;
@@ -183,6 +187,14 @@ bool transfer(const Saved &from, const Saved *to = nullptr) {
   return write_file(Path(*to, Manifest).p, json, length);
 }
 
+bool transfer(const Saved &from, const Saved *to = nullptr) {
+#ifdef R65_EXTENDED
+  if ((to ? *to : from).tone.extension[0])
+    return bundle(from, to, baseTransfer);
+#endif
+  return baseTransfer(from, to);
+}
+
 void put32(uint8_t *p, uint32_t v) {
   for (int i = 0; i < 4; i++)
     p[i] = v >> (8 * i);
@@ -210,6 +222,12 @@ bool publish(const Saved &s, bool boot) {
     sector[34] = s.tone.first;
     sector[35] = s.tone.monitor;
     sector[36] = s.tone.record;
+#ifdef R65_EXTENDED
+    if (s.tone.extension[0]) {
+      memcpy(sector + 37, "RS1", 3);
+      memcpy(sector + 40, s.tone.extension, sizeof s.tone.extension);
+    }
+#endif
   }
   memcpy(sector + 504, "DONE", 4);
   put32(sector + 508, crc32(sector, 508));
@@ -247,6 +265,13 @@ bool latest(Saved &chosen, const char *name = nullptr) {
     strcpy(s.name, label);
     if (name)
       s.tone = {sector[33], sector[34], sector[35], sector[36]};
+#ifdef R65_EXTENDED
+    if (name && sector[37]) {
+      if (memcmp(sector + 37, "RS1", 3) || !sector[40])
+        return false;
+      memcpy(s.tone.extension, sector + 40, sizeof s.tone.extension);
+    }
+#endif
     if (!valid(s.tone))
       return false;
     if (s.generation > chosen.generation)
@@ -303,6 +328,13 @@ bool scan() {
 } // namespace
 
 void cancel() { session.pending = Saved{}; }
+
+#ifdef R65_EXTENDED
+bool inspect(const char *name, Saved &s) {
+  return session.mounted && valid_name(name) && latest(s, name) && s.generation;
+}
+bool verified(const Saved &s) { return session.mounted && ready(s); }
+#endif
 
 void detach() {
   cancel();

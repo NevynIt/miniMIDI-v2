@@ -280,19 +280,28 @@ $('fault').onchange=checkDrive;
 $('usbReset').onclick=()=>{pick('versions',2);$('fault').value='0';checkDrive()};
 $('getKit').onclick=()=>{if(kit.length===6)save('miniMIDI-Studio-v'+selected('versions')+'.zip',archive(kit),'application/zip')};
 /* SAVES */
+/* RESTORE */
 function route(){
   stop();
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
   usb=location.hash==='#studio';
-  const saves=location.hash==='#saves';
-  for(const [key,visible] of [['SD',!usb&&!saves],['USB',usb],['Saves',saves]]){
+  const saves=location.hash==='#saves', restoring=location.hash==='#restore';
+  for(const [key,visible] of [['Restore',restoring],['SD',!usb&&!saves&&!restoring],['USB',usb],['Saves',saves]]){
     $(key.toLowerCase()+'View').hidden=$('about'+key).hidden=!visible;
     if(visible)$('link'+key).setAttribute('aria-current','page');
     else $('link'+key).removeAttribute('aria-current');
   }
-  $('export').hidden=saves;
+  $('export').hidden=saves||restoring;
+  $('report91').hidden=!restoring;
   $('savedZip').hidden=!saves;
   $('origin').textContent=saves?'R65 · Offline FAT16 tests':'RP2040 measurements';
+  if(restoring){
+    $('origin').textContent='R91 · Offline restore';
+    $('lead').textContent='Can yesterday’s song play on today’s synth?';
+    $('footerText').textContent='R46 + R65 · Private FAT16 copy · Digital only';
+    openRestore();
+    return;
+  }
   if(saves){
     $('lead').textContent='What survives an interrupted save?';
     $('footerText').textContent='R46 NIGHT 8 · WebAssembly · Virtual card';

@@ -8,6 +8,9 @@ constexpr unsigned MaxName = 24;
 constexpr unsigned Limit = 12; // bounded Files view for this experiment
 struct Tone {
   uint8_t level = 100, first = 0, monitor = 0, record = 0;
+#ifdef R65_EXTENDED
+  uint8_t extension[16]{};
+#endif
 };
 struct Saved {
   char name[MaxName + 1]{};
@@ -25,6 +28,15 @@ struct Session {
        armed = false;
 };
 extern Session session;
+#ifdef R65_EXTENDED
+// Build-time pack adapter. The commit and boot protocol still has one owner.
+using BaseTransfer = bool (*)(const Saved &, const Saved *);
+bool validExtension(const Tone &);
+bool bundle(const Saved &, const Saved *, BaseTransfer);
+// Read the committed identity only. Consumers must verify every selected file.
+bool inspect(const char *name, Saved &s);
+bool verified(const Saved &s);
+#endif
 enum class Result {
   Ok,
   Missing,

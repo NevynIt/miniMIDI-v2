@@ -7,6 +7,10 @@ const path=require('node:path');
 const os=require('node:os');
 const {execFileSync}=require('node:child_process');
 const {pathToFileURL}=require('node:url');
+function running(){
+  if(fs.lstatSync('/tmp/minimidi-watch-20261219/STOP',{throwIfNoEntry:false}))throw Error('STOP');
+}
+running();
 const server='http://127.0.0.1:8105';
 const prefix='https://lab.invalid/minimidi/object-store/';
 process.chdir(__dirname);
@@ -16,9 +20,10 @@ async function downloads(p,button){
   return fs.readFileSync(await dl.path());
 }
 async function fit(p,width){
+  running();
   await p.setViewportSize({width,height:840});
   await p.evaluate(()=>document.fonts.ready);
-  const clipped=await p.evaluate(()=>[...document.querySelectorAll('body,header,.grid,.metrics,.transport,.setup,.plot,.scrub,fieldset,.stat,#files button,.cap,.entry,.score,.saveSetup,#findings,.tools,nav')]
+  const clipped=await p.evaluate(()=>[...document.querySelectorAll('body,header,.grid,.metrics,.transport,.setup,.plot,.scrub,fieldset,.stat,#files button,.cap,.entry,.score,.saveSetup,#findings,.tools,nav,#plan91,#night91,#compare91,#file91,.r91buttons,.wave91')]
     .filter(x=>x.offsetWidth && x.scrollWidth>x.clientWidth+1).map(x=>[x.className,x.tagName,x.scrollWidth,x.clientWidth]));
   assert.deepEqual(clipped,[],String(width));
 }
@@ -222,6 +227,75 @@ for version, expected in json.loads(Path('../r65/results.json').read_text())['ma
     await p.waitForSelector('#files button');await p.click('#linkSaves');
     assert.equal(await p.locator('dialog[open]').count(),0);
     assert.equal(await p.locator('.entry').count(),1);
+    running();
+    // R91. All three tracks, live conflict detection, actual digital output and media faults.
+    await p.click('#linkRestore');
+    await p.waitForSelector('#accept91:enabled');
+    const message = async re=>assert.match(await text('#message91'),re);
+    const click91 = async name=>p.click('#'+name+'91');
+    const choose91 = async (name,v)=>p.selectOption('#'+name+'91',String(v));
+    const report91 = async ()=>JSON.parse(await downloads(p,'#report91'));
+    const proof=JSON.parse(fs.readFileSync('../r91/results.json'));
+    const initial91=await report91();
+    assert.deepEqual(initial91.rehearsal,proof);
+    assert.deepEqual(initial91.session.rig,proof.trials.daybreak.rig);
+    assert.deepEqual(initial91.session.next,proof.trials.selective.rig);
+    assert.equal(await p.locator('#lanes91 rect').count(),122);
+    assert.equal(await p.locator('#diff91 .changed').count(),1);
+    for(const w of sizes)await fit(p,w);
+    await fit(p,1280);
+    await p.click('#help');await p.waitForSelector('#aboutRestore');
+    await p.keyboard.press('Escape');
+    await click91('reset');assert.equal(await text('#accept91'),'Take snapshot');
+    await click91('accept');await message(/Saved JAZZ 90/);
+    await click91('cancel');await message(/cancelled/);
+    await choose91('lane0',1);await message(/share a destination/);
+    await choose91('lane1',15);await message(/Assign a destination/);
+    await choose91('lane1',0);await message(/verified/);
+    await click91('accept');
+    const swap91=(await report91()).session;
+    assert.deepEqual(swap91.rig,proof.trials.swapped.rig);
+    assert.equal(swap91.writes,initial91.session.writes);
+    await click91('reset');await click91('accept');
+    await click91('full');await message(/19 files verified/);
+    await choose91('fault',1);await message(/incomplete/);
+    await click91('song');await message(/Chime is unnecessary/);
+    await click91('accept');await message(/restored on Soft Keys/);
+    let s91=(await report91()).session;
+    assert.deepEqual(s91.rig,proof.trials.selective.rig);
+    assert.deepEqual(s91.meter,proof.trials.selective.meter);
+    await click91('save');await message(/Saved REMIX version 1/);
+    await choose91('boot',1);await click91('choose');await click91('restart');
+    s91=(await report91()).session;
+    assert.equal(s91.boot,'REMIX');
+    assert.deepEqual(s91.rig,proof.trials.selective.rig);
+    await choose91('fault',2);await message(/integrity/);
+    await choose91('fault',0);
+    await click91('full');await click91('accept');
+    s91=(await report91()).session;
+    assert.deepEqual(s91.rig,proof.trials.full.rig);
+    assert.deepEqual(s91.meter,proof.trials.full.meter);
+    assert.equal(await p.locator('#before91 path').getAttribute('d'),await p.locator('#after91 path').getAttribute('d'));
+    await choose91('fault',13);await click91('save');await click91('save');
+    await message(/Previous REMIX version 1 survived/);
+    await click91('reset');await click91('accept');await click91('accept');
+    await choose91('fault',11);await click91('save');await message(/No partial REMIX/);
+    await click91('song');await click91('accept');await choose91('fault',14);
+    await click91('save');await message(/complete REMIX survived/);
+    assert.equal((await report91()).session.boot,'DAYBREAK');
+    await click91('load');await message(/REMIX loaded/);
+    await click91('today');await message(/DAYBREAK reopened/);
+    await p.click('#linkSaves');await p.click('#linkRestore');
+    await message(/Pending confirmation cancelled/);
+    const returned91=(await report91()).session;
+    assert.equal(returned91.mix,1);
+    assert.equal(returned91.plan,0);
+    await click91('accept');await click91('accept');
+    await click91('save');
+    assert.equal(await text('#save91'),'Confirm replace');
+    await p.click('#linkSD');await p.click('#linkRestore');
+    assert.equal(await text('#save91'),'Replace REMIX');
+    assert.equal((await report91()).session.dirty,1);
     await p.locator('.brand').focus();await p.keyboard.press('Enter');
     await p.waitForURL('https://lab.invalid/minimidi');
     await p.context().setOffline(true);
@@ -229,6 +303,10 @@ for version, expected in json.loads(Path('../r65/results.json').read_text())['ma
     await fit(p,390);await p.click('#linkUSB');await p.waitForSelector('#files button');
     await p.click('#linkSaves');await p.waitForSelector('#preview:enabled');
     await write(0,false);assert.deepEqual(await downloads(p,'#savedZip'),renamed);
+    await p.click('#linkRestore');await p.waitForSelector('#accept91:enabled');
+    await click91('accept');await message(/restored on Soft Keys/);
+    assert.deepEqual((await report91()).session.rig,proof.trials.selective.rig);
+    console.log('Passed R91 snapshot, selective and full restore, channel conflicts, boot, faults and offline replay.');
     assert.deepEqual(errors,[]);
     console.log('Passed R65 saved ZIPs, fault cases, boot, late media, cancellation, navigation and offline save.');
     console.log('Passed 240 replay cases, both trace exports and kit hashes, faults, recovery, navigation, controls, offline and '+sizes.length+' widths.');

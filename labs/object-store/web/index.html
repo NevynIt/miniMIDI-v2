@@ -33,6 +33,7 @@
 <a href="#streams" id="linkSD" aria-current="page"><svg><use href="#sd"/></svg>SD streams</a>
 <a href="#studio" id="linkUSB"><svg><use href="#usb"/></svg>Studio USB</a>
 <a href="#saves" id="linkSaves"><svg><use href="#disk"/></svg>Save As</a>
+<a href="#restore" id="linkRestore"><svg><use href="#icoReset"/></svg>Restore</a>
 </nav>
 <button id="help"><svg><use href="#book"/></svg>How it works</button>
 </div></header>
@@ -40,6 +41,7 @@
 <div class="intro">
 <div><h1>Object Store</h1><p id="lead">How many audio streams can one SD card sustain?</p></div>
 <button class="border" id="export" aria-label="Export trace"><svg><use href="#download"/></svg>Export trace</button>
+<button class="border" id="report91" hidden disabled aria-label="Download restore report"><svg><use href="#download"/></svg>Report</button>
 <button class="border" id="savedZip" hidden disabled aria-label="Download saved ZIP"><svg><use href="#download"/></svg>Saved ZIP</button>
 </div>
 <noscript>Enable JavaScript to run the local replay.</noscript>
@@ -109,6 +111,7 @@
 </section>
 </section>
 @SAVES@
+@RESTORE@
 <footer><span><i></i><span id="origin">RP2040 measurements</span></span><span id="footerText">48 kHz stereo · 2 KiB reads · Silent replay</span></footer>
 </main>
 <dialog id="notes" aria-labelledby="notesHeading"><div class="cap"><h2 id="notesHeading">How it works</h2><button id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button></div>
@@ -127,6 +130,16 @@
 <h3>Find the limit</h3>
 <p>At 1×, eight 16-bit streams with 8 KiB each pass on both traces. Try 2×, then cut the stream count to four. A larger buffer can absorb an occasional stall, but sustained demand must stay below card speed.</p>
 <p>The bars show fill just before the selected refill. Replay slows the sequence to 64 reads per second. The clock shows modeled time. Summary figures cover the entire trace, even when paused. This model excludes synthesis and hardware contention.</p>
+</div>
+<div id="aboutRestore" hidden>
+<h3>Bring back the song</h3>
+<p>On opening this experiment, the service snapshots NIGHT 8 with R65’s JAZZ 90 settings to a disposable FAT16 image, loads DAYBREAK and previews a song-only restore. To take the snapshot yourself, choose Reset demo, then Take snapshot.</p>
+<p>The score includes notes, timing, cues and program changes. The three tracks keep their bytes. The player translates channels and programs as events reach Soft Keys. Try sending two tracks to one channel, then fix the conflict. Cancel discards the preview. Apply changes the working copy in memory.</p>
+<h3>Compare the two instruments</h3>
+<p>Full restore verifies the entire sampler pack, including its 12 instrument files. Song only needs the score, its committed identity and the resident synth. Hide Chime to see why the two modes behave differently. All charts come from a silent 48 kHz render in WebAssembly. Each waveform uses its own peak scale.</p>
+<h3>Try a failed save</h3>
+<p>Save writes a separate REMIX. A simulated interruption reopens the image immediately. A complete commit can survive even if the caller saw an error. Check the version before retrying. Boot selection follows a saved name, so replacing that name changes what the next restart loads. The whole image disappears when you reload this page.</p>
+<p>Report includes the current state and offline checks for the native and WebAssembly engines. Board sizes are Arm component builds. No device or external memory was measured.</p>
 </div>
 <div id="aboutUSB" hidden>
 <h3>Same Studio, smaller firmware</h3>
