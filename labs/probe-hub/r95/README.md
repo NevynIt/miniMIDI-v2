@@ -4,6 +4,8 @@
 
 [Machine-readable handoff](handoff.json) · [Bench and port map](../../environment/BENCH.md) · [R9 operating instructions](../../orchestration/rounds/R9-NIGHT.md) · [Delta recovery](../bringup/update/README.md)
 
+**Integration decision.** Leave the local audio, SD and PIO USB drivers disabled from reset. Alpha boots in that state. The SD and host commands below describe diagnostics for a separately authorized recheck only. R131 requires Jill’s explicit wiring handback or agreement on a specific new diagnostic.
+
 ## What responded
 
 | Path | Stimulus | Observation | Result |
@@ -59,7 +61,7 @@ bash r95/build.sh
 python3 -B r95/validate.py
 ~~~
 
-The build runs the native cue bounds test and the offline Delta layout check. The installed Alpha image has no sound or microphone handler. The first transient zero test used [the duplex PIO](../experiments/r01/duplex.pio) with a 55 ms host heartbeat deadline, finite DMA, UART abort and a watchdog. The nonzero cue in [cue.hpp](cue.hpp) is offline only. A 150 ms 660/880/1100 Hz note sequence with fades peaked at 5,293 in signed 24-bit units in the native test. It was never played.
+The build runs the native cue bounds test and the offline Delta layout check. The installed Alpha image has no sound or microphone handler. The first transient zero test used [the duplex PIO](../experiments/r01/duplex.pio) with a 55 ms host heartbeat deadline, finite DMA, UART abort and a watchdog. The nonzero cue in [cue.hpp](cue.hpp) is offline only. The three faded notes at 660, 880 and 1100 Hz lasted 150 ms each and peaked at 5,293 in signed 24-bit units in the native test. It was never played.
 
 - Alpha uses `build/r95/alpha/r95.uf2`. P2 UART `id` should include `build=R95g audio_oe=0`. Use `INPUT` for raw levels with no outputs. During an assigned test, issue one of `OLED`, `PIXEL`, `SD`, `HOST` at a time. `!` ends the visual sequence or restarts out of host mode. Host mode also restarts after eight seconds. USB CDC remains the recovery console.
 - B and C use `build/r95/observer/observe.uf2`. For Delta use only `./bringup/delta install build/r95/observer/delta.uf2`, then `./bringup/delta status`. Keep the first 64 KiB, application base 0x10010000, UART update hook and watchdog. Never put the B/C image on Delta.

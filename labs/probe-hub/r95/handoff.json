@@ -5,6 +5,8 @@
   "base": "7abeff13487f99edf4a90ba75ce760a6afa2f92e",
   "observed_utc": ["2026-12-21T21:13:49Z", "2026-12-21T21:33:19Z"],
   "scope": "Individual checks. Signal-level evidence only for inter-board buses. No integration clearance.",
+  "keep_disabled_from_reset": ["local_i2s", "sd_spi1", "pio_usb_host"],
+  "recheck": "R131 only after Jill hands back changed wiring or agrees on a specific diagnostic.",
   "probe": {"uid": "50444668805F701C", "usb_path": "3-1", "profile": "four", "protocol": 2, "build": "1.1-four-3329c2b7dee9", "modified": false},
   "installed": {
     "A": {
