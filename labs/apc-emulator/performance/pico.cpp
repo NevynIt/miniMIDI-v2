@@ -79,7 +79,7 @@ void music() {
     const volatile byte *src = storage[i];
     for (unsigned j = 0; j < sizeof(live::Snapshot); j++)
       reinterpret_cast<byte *>(&panel.files[i])[j] = src[j];
-    if (!panel.files[i].valid())
+    if (!panel.files[i].restore())
       panel.files[i] = live::Snapshot{};
   }
   uint32_t due = time_us_32(), next = 0, loss = 0;
@@ -165,8 +165,8 @@ void buttons() {
     unsigned value = lights[i].load();
     if (sent[i] == value || !value)
       continue;
-    byte pkt[4] = {0x19, byte(value >> 8), byte(live::noteAt(i)), byte(value)};
-    if (!tuh_midi_packet_write(mk2, pkt))
+    auto pkt = live::panelPacket(i, value);
+    if (!tuh_midi_packet_write(mk2, pkt.data()))
       break;
     sent[i] = value;
     ++tx;

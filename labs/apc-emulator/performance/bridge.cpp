@@ -23,10 +23,11 @@ API int16_t *render(int blocks) {
 }
 API Snapshot *saves() { return p.files; }
 API int stride() { return sizeof(Snapshot); }
+API int oldStride() { return Snapshot::oldPayload() + 4; }
 API int validate(int i) {
   if (unsigned(i) >= 8)
     return 0;
-  if (p.files[i].valid())
+  if (p.files[i].restore())
     return 1;
   p.files[i] = Snapshot{};
   return 0;
@@ -78,7 +79,8 @@ API int state(int field, int i) {
                         p.occupied,
                         p.clipLamp(i),
                         m.seq.head(i).pending,
-                        m.seq.head(i).slot};
+                        m.seq.head(i).slot,
+                        p.keyTarget()};
   return unsigned(field) < sizeof values / sizeof *values ? values[field] : 0;
 }
 API const char *text(int i) {

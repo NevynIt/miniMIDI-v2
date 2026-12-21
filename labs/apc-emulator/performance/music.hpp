@@ -19,8 +19,35 @@ inline constexpr const char *inputs[] = {"Keys", "Guest", "Seq", "USB", "Pads"};
 inline constexpr const char *buses[] = {"Main", "Cue", "Print", "X in", "Y in"};
 inline constexpr byte colours[] = {5, 9, 21, 49, 37, 53, 13, 29};
 inline constexpr byte roots[] = {36, 38, 62, 50, 69, 74, 57, 65};
+constexpr int maxHits = 4;
+constexpr int drumIndex(int n) { return (n + 64 - 36) & 63; }
 struct Step {
   byte key = 0, vel = 0;
+};
+struct Hits {
+  Step notes[maxHits]{};
+  int count = 0;
+  int find(int key) const {
+    for (int j = 0; j < count; ++j)
+      if (drumIndex(notes[j].key) == drumIndex(key))
+        return j;
+    return -1;
+  }
+  bool put(Step a, bool removeMatch) {
+    auto j = find(a.key);
+    if (j >= 0 && removeMatch) {
+      --count;
+      for (; j < count; ++j)
+        notes[j] = notes[j + 1];
+      notes[count] = {};
+    } else if (j >= 0)
+      notes[j] = a;
+    else if (count < maxHits)
+      notes[count++] = a;
+    else
+      return false;
+    return true;
+  }
 };
 struct Clip {
   Step steps[Length];
@@ -51,27 +78,87 @@ struct Matrix {
     }
   }
 };
+struct DrumLayers {
+  // The first hit occupies the ordinary note slot. The others coincide.
+  Clip extra[maxHits - 1][Rows]{};
+  byte legacy[4]{}; // v2 stored its four track defaults here.
+};
 struct Song {
   Clip clip[N][Rows]{};
   Strip strip[N]{};
   Matrix midi, audio;
   byte master = 83, tempo = 112, kit = 0;
   byte slot[N]{}, stopped[N]{};
+  DrumLayers drums{};
+  Clip &part(int t, int s, int lane) {
+    return t || !lane ? clip[t][s] : drums.extra[lane - 1][s];
+  }
+  const Clip &part(int t, int s, int lane) const {
+    return t || !lane ? clip[t][s] : drums.extra[lane - 1][s];
+  }
+  Hits hits(int t, int s, int k) const {
+    Hits out;
+    for (int j = 0; j < (t ? 1 : maxHits); ++j) {
+      auto a = part(t, s, j).steps[k];
+      if (a.vel)
+        out.notes[out.count++] = a;
+    }
+    return out;
+  }
+  void setHits(int s, int k, const Hits &hits) {
+    for (int j = 0; j < maxHits; j++)
+      part(0, s, j).steps[k] = hits.notes[j];
+  }
 };
 struct Snapshot {
-  byte magic[4] = {'A', 'P', 'C', 1};
+  byte magic[4] = {'A', 'P', 'C', 3};
   char name[13]{};
   Song song{};
   uint32_t hash = 0;
-  uint32_t digest() const {
+  static constexpr size_t oldPayload() {
+    return offsetof(Snapshot, song) + offsetof(Song, drums);
+  }
+  uint32_t digest(size_t bytes = offsetof(Snapshot, hash)) const {
     uint32_t x = 2166136261u;
     auto p = reinterpret_cast<const byte *>(this);
-    for (unsigned i = 0; i < offsetof(Snapshot, hash); i++)
+    for (unsigned i = 0; i < bytes; i++)
       x = (x ^ p[i]) * 16777619u;
     return x;
   }
+  bool restore() {
+    if (!memcmp(magic, "APC\1", 4)) {
+      // v1 had a single Kit lane with literal notes. Keep those notes fixed.
+      uint32_t stored;
+      memcpy(&stored, reinterpret_cast<const byte *>(this) + oldPayload(), 4);
+      if (stored != digest(oldPayload()))
+        return false;
+      song.drums = {};
+      magic[3] = 3;
+      hash = digest();
+    } else if (!memcmp(magic, "APC\2", 4)) {
+      if (hash != digest())
+        return false;
+      // Freeze every former reference to a track default as a literal hit.
+      for (int s = 0; s < Rows; ++s)
+        for (int k = 0; k < Length; ++k) {
+          Hits fixed;
+          for (int j = 0; j < maxHits; ++j) {
+            auto a = song.part(0, s, j).steps[k];
+            if (a.key == 128)
+              a.key = song.drums.legacy[j];
+            if (a.vel)
+              fixed.put(a, false);
+          }
+          song.setHits(s, k, fixed);
+        }
+      memset(song.drums.legacy, 0, sizeof song.drums.legacy);
+      magic[3] = 3;
+      hash = digest();
+    }
+    return valid();
+  }
   bool valid() const {
-    if (memcmp(magic, "APC\1", 4) || name[12] || !name[0] || hash != digest())
+    if (memcmp(magic, "APC\3", 4) || name[12] || !name[0] || hash != digest())
       return false;
     for (char c : name)
       if (c && c != ' ' && !(c >= 'A' && c <= 'Z') && !(c >= '0' && c <= '9'))
@@ -85,10 +172,12 @@ struct Snapshot {
           s.program >= 8 || s.tone > 127 || s.attack > 127 || s.release > 127 ||
           song.slot[t] >= Rows)
         return false;
-      for (auto &clip : song.clip[t])
-        for (auto e : clip.steps)
-          if (e.key > 127 || e.vel > 127)
-            return false;
+      for (int d = 0; d < (t ? 1 : maxHits); d++) {
+        for (int s = 0; s < Rows; s++)
+          for (auto e : song.part(t, s, d).steps)
+            if (e.key > 127 || e.vel > 127)
+              return false;
+      }
       for (auto *m : {&song.audio, &song.midi})
         if (m->source[t] > 4 || m->sink[t] > 4)
           return false;
@@ -129,6 +218,7 @@ struct Voice {
   byte key = 0, src = 0, tr = 0;
   bool held = false, down = false;
   unsigned strike = 0;
+  uint32_t previewFrames = 0;
 };
 struct Filter {
   int z = 0;
@@ -149,18 +239,21 @@ struct Filter {
 struct Music {
   Song song{};
   pb::Engine patch;
-  pb::Id from[12]{}, to[N]{};
+  static constexpr int direct = 12, sources = direct + N;
+  pb::Id from[sources]{}, to[N]{};
   mini::Sequencer seq;
   mini::Id ids[N][Rows][Length]{};
   struct Input {
-    byte row, s, n, v;
+    pb::Id port;
+    pb::Event event;
   };
   Input queue[64]{};
   int queued = 0;
-  uint32_t frames = 0, drops = 0;
-  bool pedal[12]{};
+  uint32_t frames = 0, drops = 0, fullSteps = 0;
+  bool pedal[sources]{};
   Voice voice[16]{};
-  apc::map::Drums drums[4]{};
+  apc::map::Drums drums[8]{};
+  byte soundingDrums = 0;
   int16_t delay[2][4096]{};
   Filter inFilter[8]{}, outFilter[5][2]{};
   int monitor = 0;
@@ -170,9 +263,24 @@ struct Music {
   bool panic = false;
   static void sequenced(void *context, const mini::Output &o) {
     auto &m = *static_cast<Music *>(context);
-    if (o.port == mini::Port::Playback)
-      m.patch.send(m.from[4 + o.track], {byte(o.frame - m.begin), o.midi.status,
-                                         o.midi.a, o.midi.b});
+    if (o.port != mini::Port::Playback)
+      return;
+    byte at = byte(o.frame - m.begin);
+    if (o.track) {
+      m.patch.send(m.from[4 + o.track],
+                   {at, o.midi.status, o.midi.a, o.midi.b});
+      return;
+    }
+    // One timing event per occupied Kit step keeps a fully populated set
+    // within the stock Sequencer's event limit. Expand into one-shot notes
+    // before patch processing. Every hit has its own pitch and velocity.
+    if (!o.midi.on() || o.midi.source >= Rows || o.midi.a >= Length)
+      return;
+    for (int d = 0; d < maxHits; d++) {
+      auto a = m.song.part(0, o.midi.source, d).steps[o.midi.a];
+      if (a.vel)
+        m.patch.send(m.from[4], {at, 144, a.key, a.vel});
+    }
   }
   mini::Frame begin = 0;
   void init() {
@@ -209,6 +317,9 @@ struct Music {
               a = {byte(i % 8 ? 37 : 36), 115};
             else if ((i % 2 == 0 && s != 3) || (s == 2 && i == 15))
               a = {byte(i == 6 ? 39 : 38), byte(i == 6 ? 85 : 55)};
+            // Let the player see and hear simultaneous drum colours on entry.
+            if (s == 0 && k % 16 == 0)
+              song.part(0, s, 1).steps[k] = {38, 55};
           } else if (t == 1 &&
                      (i == 0 || i == 3 || i == 7 || i == 10 || i == 12))
             a = {byte(root + (i == 10 ? 7 : 0)), 102};
@@ -228,6 +339,7 @@ struct Music {
       v = {};
     for (auto &d : drums)
       d = {};
+    soundingDrums = 0;
     for (auto &x : inFilter)
       x = {};
     for (auto &pair : outFilter)
@@ -251,6 +363,9 @@ struct Music {
     };
     auto &m = song.midi;
     for (int t = 0; t < N; t++) {
+      // Private editor inputs reach the selected instrument even if its
+      // Keyboard and Seq cables are disconnected. No saved cable is edited.
+      w.set({from[direct + t], to[t], false}, true);
       insert(to[t], m.sink[t]);
       for (int r = 0; r < Rows; r++) {
         int p = from[source(r, t)];
@@ -262,12 +377,20 @@ struct Music {
     if (patch.submit() != pb::Error::ok)
       ++drops;
   }
+  static constexpr mini::Tick gate(int t) {
+    return mini::step * (t == 3 ? 740 : 83) / 100;
+  }
   void sync(int t, int s, int i) {
     auto &id = ids[t][s][i];
     auto a = song.clip[t][s].steps[i];
+    if (!t) {
+      a = {byte(i), byte(song.hits(0, s, i).count ? 96 : 0)};
+      if (id && a.vel)
+        return;
+    }
     if (a.vel) {
-      mini::Event note{i * mini::step, mini::step * (t == 3 ? 740 : 83) / 100,
-                       mini::Midi::note(a.key, a.vel, t)};
+      mini::Event note{i * mini::step, gate(t),
+                       mini::Midi::note(a.key, a.vel, t, s)};
       auto result = id ? seq.update(id, note) : seq.add({t, s}, note);
       if (result) {
         if (!id)
@@ -303,30 +426,73 @@ struct Music {
     }
     wire();
   }
-  void input(int r, int s, int n, int v) {
+  bool enqueue(int src, pb::Event e) {
     if (queued == 64) {
       ++drops;
       quiet();
+      return false;
+    }
+    queue[queued++] = {from[src], e};
+    return true;
+  }
+  // Step previews use the Seq cable including its dry tap and inserts when
+  // present. The private direct input is also available on unrouted parts.
+  void preview(int t, Step a) {
+    int src = song.midi.connected(2, t) ? source(2, t) : direct + t;
+    if (!panic && a.vel)
+      enqueue(src, {0, byte(144 | t), a.key, a.vel, 1});
+  }
+  void capture(int t, int n, int v) {
+    if (!recording || !(armed & (1 << t)))
       return;
+    auto h = seq.head(t);
+    int slot = song.slot[t],
+        k = ((h.position + mini::step / 2) / mini::step) % Length;
+    Step hit{byte(n), byte(v)};
+    if (t)
+      song.clip[t][slot].steps[k] = hit;
+    else {
+      auto hits = song.hits(t, slot, k);
+      if (!hits.put(hit, false)) {
+        ++fullSteps;
+        return;
+      }
+      song.setHits(slot, k, hits);
     }
-    queue[queued++] = {byte(r), byte(s), byte(n), byte(v)};
-    if (recording && s == 144 && v) {
+    sync(t, slot, k);
+  }
+  void focusedKey(int t, int n, int v, int row) {
+    // Audition the selected tap without sending to that source's other
+    // destinations. The patch still applies the destination insert once.
+    pb::Block b;
+    b.push({0, byte((v ? 144 : 128) | t), byte(n), byte(v)});
+    auto &a = song.midi;
+    if (a.connected(row, t) && !a.original(row, t) && a.source[row])
+      midiFX(nullptr, b, 0, a.source[row]);
+    for (int i = 0; i < b.count; i++)
+      enqueue(direct + t, b.events[i]);
+  }
+  void input(int r, int s, int n, int v) {
+    if (!enqueue(source(r, 0), {0, byte(s), byte(n), byte(v)}))
+      return;
+    if (r == 0 && s == 176 && n == 64)
       for (int t = 0; t < N; t++)
-        if ((armed & (1 << t)) && song.midi.connected(r, t)) {
-          auto h = seq.head(t);
-          int slot = song.slot[t],
-              k = ((h.position + mini::step / 2) / mini::step) % 32;
-          song.clip[t][slot].steps[k] = {byte(n), byte(v)};
-          sync(t, slot, k);
-        }
-    }
+        enqueue(direct + t, {0, 176, 64, byte(v)});
+    if (recording && s == 144 && v)
+      for (int t = 0; t < N; t++)
+        if (song.midi.connected(r, t))
+          capture(t, n, v);
   }
   void note(int t, pb::Event e) {
     int src = 0;
-    while (src < 12 && from[src] != e.origin)
+    while (src < sources && from[src] != e.origin)
       src++;
-    if (src == 12)
+    if (src == sources)
       return;
+    // Keep playback, timed previews, and held editor keys independent even
+    // when they have the same pitch and use the same MIDI inserts.
+    if (e.cable == 1 && e.attack())
+      src = sources;
     if ((e.status & 240) == 192) {
       if (t)
         song.strip[t].program = e.a % 8;
@@ -377,7 +543,8 @@ struct Music {
         }
     } else if (e.attack()) {
       if (!t) {
-        unsigned index = (e.a + 32 - 36) & 31;
+        unsigned index = drumIndex(e.a);
+        soundingDrums |= 1 << (index / 8);
         drums[index / 8].hit((song.kit + index / 8) % 8, index % 8, e.b);
         return;
       }
@@ -399,6 +566,8 @@ struct Music {
                byte(src), byte(t),
                true,      true,
                240};
+      if (src == sources)
+        pick->previewFrames = uint32_t((gate(t) + song.tempo - 1) / song.tempo);
     }
   }
   static int pcm(int n) { return std::clamp(n, -32767, 32767); }
@@ -407,8 +576,7 @@ struct Music {
     patch.begin(count);
     for (int i = 0; i < queued; i++) {
       auto e = queue[i];
-      if (patch.send(from[source(e.row, 0)], {0, e.s, e.n, e.v}) !=
-          pb::Error::ok) {
+      if (patch.send(e.port, e.event) != pb::Error::ok) {
         ++drops;
         quiet();
         break;
@@ -446,6 +614,8 @@ struct Music {
               std::max(0, v.level - 1 - (v.level >> (6 + s.release / 24)));
         if (v.strike)
           --v.strike;
+        if (v.previewFrames && !--v.previewFrames)
+          v.held = v.down = false;
         v.phase += v.inc;
         int ramp = (v.phase >> 24) - 128, tri = 2 * std::abs(ramp) - 128;
         int overtone = std::abs(int((v.phase * 3) >> 23) - 256) - 128;
@@ -479,8 +649,9 @@ struct Music {
         v.filter += (wave - v.filter) * (4 + s.tone) / 160;
         dry[v.tr] += v.filter * v.level / 384;
       }
-      for (auto &d : drums)
-        dry[0] += d.sample() / 2;
+      for (int group = 0; group < 8; ++group)
+        if (soundingDrums & (1 << group))
+          dry[0] += drums[group].sample() / 2;
       int bus[5][2]{};
       auto &a = song.audio;
       for (int t = 0; t < 8; t++) {
@@ -522,6 +693,16 @@ struct Music {
         *out++ = panic ? 0 : pcm(y);
       }
     }
+    // Retire silent banks once per block so the RP2040 need not run the
+    // noise and oscillator loops for all 64 possible hits every sample.
+    for (int g = 0; g < 8; ++g)
+      if (soundingDrums & (1 << g)) {
+        bool active = false;
+        for (auto &v : drums[g].voices)
+          active |= v.level > 0;
+        if (!active)
+          soundingDrums &= ~(1 << g);
+      }
     for (int t = 0; t < 8; t++) {
       auto h = seq.head(t);
       if (h.slot >= 0 && h.slot < Rows)

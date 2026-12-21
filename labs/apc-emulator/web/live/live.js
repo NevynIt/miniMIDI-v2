@@ -82,7 +82,12 @@
     parent.append(el);
     return el;
   };
-  const navs = pages.slice(0, 12).map((label, i) => button($("#views"), label, () => m._page(i)));
+  const navs = pages.slice(0, 12).map((label, i) =>
+    button($("#views"), label, () => {
+      m._page(i);
+      if (state(44) >= 0) focus();
+    }),
+  );
   navs[4].after(navs[11]);
   const strip = names.map((name, i) => {
     const b = button($("#strip"), name, () => m._selectTrack(i));
@@ -92,7 +97,7 @@
   const ticks = range(32).map(() => $("#ticks").appendChild(document.createElement("i")));
   const css = document.createElement("style");
   css.textContent = `
- .caption{position:absolute;inset:0;display:grid;place-content:center;font:700 1.08cqw/1.1 Arial,sans-serif;letter-spacing:0;text-transform:none;color:#111;white-space:pre;text-shadow:0 0 .24cqw #fff9}
+ .caption{position:absolute;z-index:3;inset:0;display:grid;place-content:center;font:700 1.08cqw/1.1 Arial,sans-serif;letter-spacing:0;text-transform:none;color:#111;white-space:pre;text-shadow:0 0 .24cqw #fff9}
  .caption.dark{color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000}
  .track .cap{display:grid;place-content:center;font-size:.98cqw;color:#1c1c22}
  .knob .legend{font-size:1.04cqw;letter-spacing:0;text-transform:none}
@@ -136,7 +141,7 @@
       const value = localStorage.getItem(historyKey + i);
       if (!value) continue;
       const data = atob(value);
-      if (data.length !== stride) continue;
+      if (data.length !== stride && data.length !== m._oldStride()) continue;
       file(i).set(Uint8Array.from(data, (c) => c.charCodeAt(0)));
       m._validate(i);
     } catch {
@@ -164,6 +169,7 @@
     }
     [...area.children].forEach((el, i) => selected(el, i === active));
   }
+  let captionsChosen = false;
   function paint() {
     const [
       page,
@@ -264,19 +270,24 @@
         : "■ Stop · ▶ Restart · … Cancel",
     );
     put($("#title"), title);
-    put($("#context"), ctx);
+    put($("#context"), state(44) >= 0 ? "Keys → " + names[state(44)] + " · " + ctx : ctx);
     put(
       $("#help"),
       shift
         ? "Hold Shift and use the five side buttons for track modes or the eight bottom buttons for arrows and knob modes."
-        : intro[page],
+        : (page === 4 || page === 11) && t === 0
+          ? "Each colour is a drum. A changing pad plays several hits. Hold a key to find its steps. Tap steps while holding it to add or remove that sound."
+          : intro[page],
     );
     put(
       $("#result"),
       panic
         ? "Panic · Play to resume"
         : (edit >= 0 ? ["Copy", "Paste", "Clear"][edit] + " · " : "") +
-            (text(9) || "Tap Shift to choose a page."),
+            (text(9) ||
+              (page === 4 || page === 11
+                ? "Shift + step to listen. Hold a drum step to hear individual hits with the lit side buttons."
+                : "Tap Shift to choose a page.")),
     );
     $("#trackMode").value = mode;
     $("#bank").value = bank;
@@ -346,6 +357,7 @@
     }
     if (page === 13) extra.push(["Cancel", () => click(13)]);
     actions("#inspector", extra, edit, page + "-" + edit + "-" + monitor);
+    if (!captionsChosen) $("#captions").checked = !(page === 5 || ((page === 4 || page === 11) && t === 0));
     const caption = $("#captions").checked;
     const labels = (i) => {
       const r = Math.floor(i / 8),
@@ -516,6 +528,32 @@
     send(detail.portId === apc.ports.panel ? 1 : Number(keySource.value), detail.bytes),
   );
   const focus = () => apc.focus({ preventScroll: true });
+  // Shift may already be down before the APC receives keyboard focus.
+  // Bracket that pointer press only. The MIDI pad still owns its release.
+  let assistedShift = false;
+  root.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (
+        e.shiftKey &&
+        !state(12) &&
+        e.button === 0 &&
+        e.target.closest(".pad") &&
+        (state(0) === 4 || state(0) === 11)
+      ) {
+        assistedShift = true;
+        m._input(1, 144, 98, 127);
+      }
+    },
+    true,
+  );
+  root.addEventListener("pointerdown", () => {
+    if (assistedShift) {
+      assistedShift = false;
+      m._input(1, 128, 98, 0);
+      paint();
+    }
+  });
   $("#focus").onclick = focus;
   apc.addEventListener("focusin", () => put($("#focus"), "Keyboard on"));
   apc.addEventListener("focusout", () => put($("#focus"), "Enable keyboard"));
@@ -548,7 +586,10 @@
     m._mainLevel(Number(e.target.value));
     paint();
   };
-  $("#captions").onchange = paint;
+  $("#captions").onchange = () => {
+    captionsChosen = true;
+    paint();
+  };
   let access,
     ins = [];
   function detach(message = "Virtual APC · offline engine") {
@@ -654,6 +695,11 @@
     const offset = m._render(blocks) / 2;
     return m.HEAP16.subarray(offset, offset + 128 * blocks);
   }, 8);
+  if (location.hash === "#kit") {
+    m._page(11);
+    m._selectTrack(0);
+    focus();
+  }
   put($("#status"), "Virtual APC · offline engine");
   paint();
   setInterval(pump, 8);

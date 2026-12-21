@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>APC Live · miniMIDI</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="live.css?v=4">
+<link rel="stylesheet" href="live.css?v=8">
 <script defer src="../preview.js"></script>
 <script defer src="../apc-key-25.js?v=4"></script>
-<script defer src="core.js?v=4"></script>
-<script defer src="live.js?v=4"></script>
+<script defer src="core.js?v=8"></script>
+<script defer src="live.js?v=8"></script>
 </head>
 <body>
 <header>
@@ -62,15 +62,19 @@
 </main>
 <dialog id="manual">
  <button id="close" autofocus>Close</button><h2>Play the APC Key 25 mk2</h2>
- <p>Enable sound and tap Play. Press Q through I for a white-key octave. Use 2, 3, 5, 6 and 7 for sharps. The keys follow the MIDI patch even when you select another part. Change Play as to try Guest and USB with the same virtual keyboard. Use the printed Shift key or hold Shift on your computer.</p>
+ <p>Enable sound and tap Play. Press Q through I for a white-key octave. Use 2, 3, 5, 6 and 7 for sharps. In Steps, 32 steps, Voice and FX the keys play the selected part. In Play they play Kit. On the other pages they follow the MIDI patch. Held notes keep their original destination until released. Change Play as to try Guest and USB with the same virtual keyboard. Use the printed Shift key or hold Shift on your computer.</p>
  <h3>Try the same phrase both ways</h3>
  <ol><li>Tap Shift alone, then Scenes. Tap a pattern in Reed’s green column. A side button launches a row at the next bar. An empty pad keeps the current part playing.</li>
- <li>Open Steps. Each column has four sixteenths. Choose the beat on the bottom row. Tap a step, or hold it and strike a key to write pitch and velocity.</li>
+ <li>Open Steps. Each column has four sixteenths. Choose the beat on the bottom row. Hold Shift and tap a step to hear it.</li>
  <li>Tap the lowest right button to see all 32 steps for one part. Tap it again to return. The top strip picks the part. Shift + left or right changes the pattern in either editor.</li></ol>
+ <h3>Hear and edit a beat by colour</h3>
+ <p>Open 32 steps and press the top left pad for Kit. A red pad is a kick, blue is a clap and yellow is a hat. The first step alternates red and yellow. Hold Shift and tap it to hear both hits. Hold the step alone and the lit side buttons let you hear one hit at a time.</p>
+ <p>Hold a key to find its hits. Tap steps while holding it to add or remove just that drum. You can also hold a step and play a key. Up to four hits can share a step. Each keeps its own velocity. Four blinking side buttons mean the step is full.</p>
+ <p>Tap an empty step to add the last chosen note at velocity 96. Tap an occupied step to clear it. A short key press chooses a pitch for new steps only. Holding a step and playing a key sets a melodic note. Record captures your playing on the armed instrument.</p>
  <h3>Use the printed controls</h3>
  <p>Hold Shift and press a right button to choose Clip Stop, Solo, Mute, Rec Arm or Select. Release Shift, then press under a track. Shift + arrows move focus. Shift + Volume, Pan, Send or Device assigns the knobs. Repeat Send for Y. K8 always changes Main. Hold Shift while turning for fine control.</p>
  <p>In Clip Stop, the lower buttons also restart clips. A steady button means playing. Press it to stop on the next bar. While blinking, press it to cancel. Once dark, press it to restart the last clip from its beginning. Launching a populated pattern or scene also starts a stopped transport.</p>
- <p>Record starts a quantized take on armed, connected parts. Without an arm selection it arms the selected part. The last note in a sixteenth wins. Stop rewinds and disarms recording. Shift + Stop silences the engine until Play. Escape releases computer controls.</p>
+ <p>Record starts a quantized take on armed, connected parts. Without an arm selection it arms the selected part. Each sixteenth holds one melodic note per part and up to four Kit hits. Stop rewinds and disarms recording. Shift + Stop silences the engine until Play. Escape releases computer controls.</p>
  <h3>Make a set</h3>
  <p>Shift + pad on MIDI or Audio selects a cable. Open FX for its source, destination and tap. Stereo X and Y returns feed Main. Monitor Cue or Print from Mixer. In Macros, capture the mix in row two, then recall it in row one.</p>
  <p>Open Edit from Scenes or either Steps view. Choose Copy and a source. Return to Edit and choose Paste. Tap a target twice. A right button targets the entire scene. Clear uses the same confirmation. Changing pages cancels an unconfirmed edit.</p>

@@ -96,7 +96,7 @@ void editing() {
   p.event(1, 128, coord(10), 0);
   key(70, 0);
   auto &clip = m.song.clip[2][4];
-  assert(clip.steps[2].key == 70 && clip.steps[2].vel == 89 && !peak());
+  assert(clip.steps[2].key == 70 && clip.steps[2].vel == 89 && peak() > 0);
   p.setPage(Edit);
   pad(0);
   pad(10);
@@ -152,6 +152,286 @@ void editing() {
   tap(91);
   assert(peak() > 0 && !m.panic);
 }
+void stepListening() {
+  reset();
+  tap(98); // Shift opens Pages.
+  tap(27); // Row 2, pad 4 opens 32 steps.
+  tap(32); // Top left selects Kit.
+  assert(p.page == Detail && !p.t);
+  // Use the firmware's actual USB event packets, including cable and CIN.
+  using Packet = std::array<byte, 4>;
+  auto packet = [](int i) { return panelPacket(i, p.lamp(i)); };
+  Song original = m.song;
+  assert((packet(8) == Packet{0x19, 0x96, 0x18, 0x05}));
+  peak(300); // 400 ms at 48 kHz
+  assert((packet(8) == Packet{0x19, 0x96, 0x18, 0x0d}));
+  assert((packet(12) == Packet{0x19, 0x96, 0x1c, 0x29}));
+  peak(300);
+  assert(p.lamp(8) == 0x9605);
+  chord(coord(8));
+  assert(peak() > 0 && !ringing(2) && !m.seq.transport().playing);
+  assert(m.drums[0].voices[0].level && m.drums[0].voices[2].level);
+  assert(!memcmp(&original, &m.song, sizeof original) && p.stepPad < 0);
+  p.stop();
+  chord(coord(9));
+  assert(!peak() && !p.hitsAt(9).count);
+  p.event(1, 144, coord(8), 127);
+  assert((packet(48) == Packet{0x19, 0x90, 0x52, 0x01}));
+  assert((packet(49) == Packet{0x19, 0x90, 0x53, 0x01}));
+  assert(p.lamp(48) == 0x9001 && p.lamp(49) == 0x9001 && p.lamp(50) == 0x9000);
+  p.event(1, 144, 83, 127);
+  assert(p.lamp(8) == 0x960d);
+  assert(peak() && !m.drums[0].voices[0].level && m.drums[0].voices[2].level);
+  p.event(1, 128, 83, 0);
+  p.event(1, 128, coord(8), 0);
+  assert(p.hitsAt(8).count == 2 && p.lamp(48) == 0x9000);
+  p.event(1, 144, coord(8), 127);
+  peak(376);
+  p.event(1, 128, coord(8), 0);
+  assert(p.hitsAt(8).count == 2);
+  key(36, 90);
+  assert(p.lamp(8) == 0x9605 && p.lamp(16) == 0x9605);
+  assert(p.lamp(12) == 0x9129);
+  key(36, 0);
+  key(71, 98);
+  assert(peak() > 0 && m.drums[4].voices[3].level > 0 && !ringing(2));
+  key(71, 0);
+  key(39, 67);
+  peak(376);
+  key(39, 0);
+  assert(p.pitches[0] == 71 && !memcmp(&m.song, &original, sizeof original));
+  pad(9);
+  assert(p.stepAt(9).key == 71 && p.stepAt(9).vel == 96);
+  pad(9);
+  assert(!p.hitsAt(9).count);
+  // Both orders add independent notes. Matching notes remove only themselves.
+  p.event(1, 144, coord(8), 127);
+  key(71, 60);
+  key(71, 0);
+  key(42, 101);
+  key(42, 0);
+  auto hits = p.hitsAt(8);
+  assert(hits.count == 4 && hits.notes[0].vel == 115 &&
+         hits.notes[2].vel == 60 && hits.notes[3].vel == 101);
+  key(40, 85);
+  key(40, 0);
+  for (int j = 0; j < 4; j++)
+    assert(p.lamp(48 + j) == 0x9002);
+  assert(p.hitsAt(8).find(40) < 0);
+  key(42, 66);
+  p.event(1, 128, coord(8), 0);
+  key(42, 0);
+  assert(p.hitsAt(8).count == 3 && p.hitsAt(8).find(42) < 0);
+  key(39, 78);
+  pad(16);
+  pad(12);
+  assert(p.lamp(16) == 0x9631 && p.hitsAt(16).count == 2);
+  key(39, 0);
+  assert(p.pitches[0] == 71 && p.hitsAt(12).notes[1].vel == 78);
+  key(39, 89);
+  pad(12);
+  key(39, 0);
+  assert(p.hitsAt(12).count == 1 && p.stepAt(12).key == 37);
+  pad(8);
+  assert(!p.hitsAt(8).count && !m.ids[0][0][0]);
+  tap(93);
+  key(47, 42);
+  key(47, 0);
+  key(36, 78);
+  key(36, 0);
+  tap(93);
+  assert(p.hitsAt(8).count == 2 && p.hitsAt(8).notes[0].vel == 42 &&
+         p.hitsAt(8).notes[1].vel == 78);
+  tap(81);
+  p.setPage(Files);
+  pad(0);
+  pad(0);
+  pad(39);
+  assert(p.files[0].valid());
+  auto saved = m.song.drums;
+  m.song.drums = {};
+  m.song.clip[0][0].steps[0] = {};
+  pad(8);
+  pad(8);
+  assert(!memcmp(&saved, &m.song.drums, sizeof saved));
+  assert(m.song.clip[0][0].steps[0].key == 47);
+  assert(!memcmp(&m.song.midi, &original.midi, sizeof original.midi));
+
+  reset();
+  p.setPage(Steps);
+  chord(coord(1));
+  assert(p.t == 2 && p.shownPad == 1);
+  assert(peak() > 0 && ringing(1) && !ringing(2));
+  assert(!memcmp(&original, &m.song, sizeof original));
+  p.stop();
+  p.event(1, 144, coord(9), 127);
+  key(60, 67);
+  assert(peak() > 0 && ringing(1) && !ringing(2));
+  key(60, 0);
+  key(64, 101);
+  p.event(1, 128, coord(9), 0);
+  key(64, 0);
+  auto &step = m.song.clip[1][0].steps[1];
+  assert(p.t == 1 && step.key == 64 && step.vel == 101);
+  peak(250);
+  assert(!ringing(1));
+  pad(9);
+  assert(!step.vel);
+  pad(33);
+  key(63, 66);
+  key(63, 0);
+  assert(!step.vel && p.pitches[p.t] == 63);
+  pad(9);
+  assert(m.song.clip[1][0].steps[5].key == 63);
+  p.event(1, 144, coord(3), 127);
+  p.lost();
+  p.event(1, 128, coord(3), 0);
+  assert(!peak() && p.stepPad < 0 && !p.stepAt(3).vel);
+  // An audition of the same pitch must not cut a held key or get recorded.
+  reset();
+  key(62, 70);
+  peak();
+  p.setPage(Detail);
+  m.recording = true;
+  m.armed = 255;
+  chord(coord(8));
+  assert(peak() > 0 && ringing(2) == 2);
+  peak(125);
+  assert(ringing(2) == 1 && !memcmp(&m.song, &original, sizeof original));
+  key(62, 0);
+  peak();
+  assert(!ringing(2) && !m.drops);
+}
+void focusedKeys() {
+  reset();
+  p.setPage(MIDI);
+  pad(17); // Bass has neither a Keys nor a Seq route.
+  auto routing = m.song.midi;
+  for (auto page : {Device, FX, Detail, Steps}) {
+    p.setPage(page);
+    p.focus(1);
+    key(61, 110);
+    assert(peak() > 0 && ringing(1) && !ringing(2));
+    p.event(0, 176, 64, 127);
+    p.focus(4);
+    key(61, 0);
+    peak();
+    assert(ringing(1) && !ringing(4));
+    key(67, 103);
+    peak();
+    assert(ringing(1) && ringing(4) && !ringing(2));
+    p.setPage(Mixer);
+    p.event(0, 176, 64, 0);
+    key(67, 0);
+    peak();
+    assert(!ringing(1) && !ringing(4));
+    key(64, 111);
+    p.setPage(page);
+    peak();
+    assert(ringing(2) && !ringing(4));
+    key(64, 0);
+    peak();
+    assert(!ringing(2));
+    p.lost();
+  }
+  p.setPage(Play);
+  key(36, 90);
+  key(36, 0);
+  assert(peak() && m.drums[0].voices[0].level && !ringing(2));
+  p.setPage(Device);
+  p.focus(7);
+  tap(93);
+  key(52, 103);
+  peak();
+  assert(ringing(7) && m.song.clip[7][0].steps[0].vel == 103);
+  tap(81);
+  assert(!memcmp(&routing, &m.song.midi, sizeof routing) && !m.drops);
+}
+
+void stackedHits() {
+  reset();
+  p.setPage(Detail);
+  pad(0);
+  pad(8);
+  for (int d = 0; d < maxHits; ++d) {
+    key(36 + d, 87);
+    pad(8);
+    key(36 + d, 0);
+  }
+  p.stop();
+  tap(91);
+  peak();
+  for (int d = 0; d < maxHits; ++d)
+    assert(m.drums[0].voices[d].level > 0);
+  tap(81);
+  p.setPage(Edit);
+  pad(0);
+  pad(8);
+  p.setPage(Edit);
+  pad(1);
+  pad(9);
+  pad(9);
+  assert(p.hitsAt(9).count == 4);
+  p.setPage(Edit);
+  pad(2);
+  pad(9);
+  pad(9);
+  assert(!p.hitsAt(9).count);
+  p.setPage(Scenes);
+  p.setPage(Edit);
+  pad(0);
+  pad(0);
+  p.setPage(Edit);
+  pad(1);
+  pad(32);
+  pad(32);
+  for (int d = 0; d < maxHits; ++d)
+    assert(m.song.part(0, 4, d).steps[0].key == 36 + d);
+  p.setPage(Edit);
+  pad(2);
+  pad(32);
+  pad(32);
+  assert(!p.hasNotes(0, 4));
+  for (int t = 0; t < N; ++t)
+    for (int slot = 0; slot < Rows; ++slot)
+      for (int d = 0; d < (t ? 1 : maxHits); ++d)
+        for (auto &a : m.song.part(t, slot, d).steps)
+          a = {byte(t ? 60 : 36 + d), 96};
+  m.rebuild();
+  tap(91);
+  assert(peak() && !m.drops && !m.seq.stats().overflow);
+}
+// Compare the actual rendered sound with a one-step pattern through the
+// sequencer, including inserts, a dry tap, velocity and the long Pad gate.
+unsigned stepRender(int track, bool listen, bool dry) {
+  reset();
+  memset(m.song.midi.wet, 0, sizeof m.song.midi.wet);
+  m.song.midi.wet[2] = 1 << track;
+  m.song.midi.source[2] = 2;
+  m.song.midi.sink[track] = 4;
+  if (dry)
+    m.song.midi.tap(2, track);
+  for (auto &step : m.song.clip[track][0].steps)
+    step = {};
+  if (!track)
+    m.song.drums = {};
+  m.song.clip[track][0].steps[0] = {byte(track ? 62 : 36), 99};
+  m.rebuild();
+  p.setPage(Detail);
+  pad(track);
+  if (listen)
+    chord(coord(8));
+  else
+    tap(91);
+  unsigned hash = 1;
+  for (int i = 0; i < 950; ++i) {
+    m.render(pcm, 64);
+    for (auto x : pcm)
+      hash = hash * 33 + uint16_t(x);
+  }
+  assert(!m.drops && !ringing(track));
+  return hash;
+}
 void connections() {
   reset();
   p.setPage(MIDI);
@@ -161,15 +441,21 @@ void connections() {
   pad(17);
   pad(32);
   key(60, 110);
+  assert(peak() > 0 && ringing(2) == 1 && !ringing(3));
+  key(60, 0);
+  peak();
+  p.setPage(MIDI);
+  key(60, 110);
   assert(peak() > 0);
   assert(ringing(2) == 1 && ringing(3) == 3);
   key(60, 0);
   peak();
   assert(!ringing(2) && !ringing(3));
+  p.setPage(FX);
   pad(33);
   key(60, 110);
   peak();
-  assert(ringing(2) == 3);
+  assert(ringing(2) == 3 && !ringing(3));
   p.setPage(MIDI);
   pad(2);
   assert(!peak() && !ringing(2));
@@ -244,6 +530,20 @@ void files() {
   pad(9);
   pad(9);
   assert(m.song.master == 83 && !m.drops);
+  static_assert(Snapshot::oldPayload() == 2728);
+  auto old = p.files[1];
+  old.magic[3] = 1;
+  old.song.clip[0][0].steps[0] = {38, 83};
+  auto digest = old.digest(Snapshot::oldPayload());
+  memcpy(reinterpret_cast<byte *>(&old) + Snapshot::oldPayload(), &digest, 4);
+  assert(old.restore() && old.song.clip[0][0].steps[0].key == 38 &&
+         old.song.hits(0, 0, 0).count == 1);
+  old.magic[3] = 2;
+  old.song.part(0, 0, 2).steps[0] = {128, 95};
+  old.song.drums.legacy[2] = 56;
+  old.hash = old.digest();
+  assert(old.restore() && old.song.hits(0, 0, 0).count == 2 &&
+         old.song.hits(0, 0, 0).notes[1].key == 56);
   p.files[1].song.slot[0] = 255;
   assert(!p.files[1].valid());
   p.files[1].hash = p.files[1].digest();
@@ -333,6 +633,15 @@ int main() {
   reset();
   controls();
   editing();
+  stepListening();
+  focusedKeys();
+  stackedHits();
+  for (int tr : {0, 2, 3}) {
+    auto sound = stepRender(tr, true, false);
+    assert(sound == stepRender(tr, false, false));
+    auto dry = stepRender(tr, true, true);
+    assert(dry != sound && dry == stepRender(tr, false, true));
+  }
   connections();
   drums();
   files();

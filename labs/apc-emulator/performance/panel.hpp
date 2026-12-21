@@ -1,6 +1,7 @@
 #pragma once
 #include "../r66/files.hpp"
 #include "music.hpp"
+#include <array>
 namespace live {
 enum Page {
   MIDI,
@@ -33,6 +34,10 @@ inline int noteAt(int i) {
                    : 93;
 }
 inline int coord(int n) { return (4 - n / 8) * 8 + n % 8; }
+// USB-MIDI cable 1 is the mk2 panel. A lamp command is a Note On (CIN 9).
+inline std::array<byte, 4> panelPacket(int i, int value) {
+  return {0x19, byte(value >> 8), byte(noteAt(i)), byte(value)};
+}
 struct Rig {
   Strip strip[N];
   Matrix midi, audio;
@@ -47,12 +52,20 @@ struct Panel {
   int page = MIDI, previous = MIDI, editPage = Scenes, mode = 0, bank = 0,
       t = 2, row = 0, beat = 0, pattern = 0;
   int routeType = 0, drumMode = 0;
-  int stepPad = -1, stepTrack = 0, stepIndex = 0, stepSlot = 0, layerPad = -1;
-  bool usedKey = false, shift = false, used = false;
-  bool pressed[128]{}, owned[128]{};
+  int stepPad = -1, shownPad = -1, layerPad = -1;
+  int stepKey = -1, heldVelocity = 0;
+  byte pitches[N]{};
+  uint32_t stepStart = 0, keyStart = 0;
+  bool usedKey = false, placed = false;
+  bool shift = false, used = false;
+  bool pressed[128]{};
+  // Keep the original part and route with each physical note until release.
+  byte keyOwner[128]{};
   int audition[40]{};
   int action = -1, confirm = -1, copyKind = -1;
-  Clip copied[N]{};
+  Clip copied[N + maxHits - 1]{};
+  int copiedTrack = 0;
+  bool fullStep = false;
   char name[13]{}, msg[95]{};
   // Optional R9 line-out. The only other two controls in this row are
   // intentionally a whole hand apart. A page change cancels activation.
@@ -64,14 +77,37 @@ struct Panel {
   int slot = 0;
   void init() {
     m.init();
+    memcpy(pitches, roots, N);
     say("Keys play Reed. Press Play for the band.");
   }
   void say(const char *s) { snprintf(msg, sizeof msg, "%s", s); }
+  bool stepsPage() const { return page == Steps || page == Detail; }
+  int keyTarget() const {
+    if (page == Play)
+      return 0;
+    return stepsPage() || page == Device || page == FX ? t : -1;
+  }
+  // Same family palette on the Play pads and on both pattern views.
+  static int drumColour(int n) {
+    constexpr byte family[] = {5, 41, 13, 49, 21, 56, 9, 33};
+    return family[drumIndex(n) % 8];
+  }
+  static constexpr uint32_t colourPeriod = mini::hz * 2 / 5;
+  bool longPress(uint32_t start) const {
+    return m.frames - start > mini::hz / 2;
+  }
+  void clearStep() {
+    stepPad = stepKey = shownPad = -1;
+    fullStep = false;
+    if (stepsPage() && action < 0)
+      say("");
+  }
   void setPage(int next) {
     if (next < 0 || next > Name)
       return;
     armingLine = false;
-    stepPad = layerPad = confirm = action = -1;
+    clearStep();
+    layerPad = confirm = action = -1;
     int last = page == Home ? previous : page;
     if (next == Home)
       previous = page;
@@ -89,20 +125,23 @@ struct Panel {
   void lost() {
     armingLine = false;
     memset(pressed, 0, sizeof pressed);
-    memset(owned, 0, sizeof owned);
+    memset(keyOwner, 0, sizeof keyOwner);
     memset(audition, 0, sizeof audition);
     shift = used = false;
-    stepPad = layerPad = confirm = action = -1;
+    layerPad = confirm = action = -1;
+    clearStep();
     m.quiet();
     m.recording = false;
   }
   void stop() {
+    clearStep();
     m.seq.stop();
     m.recording = false;
     m.quiet();
     say("Stopped");
   }
   void focus(int track) {
+    clearStep();
     t = track;
     pattern = m.song.slot[t];
   }
@@ -111,9 +150,10 @@ struct Panel {
   bool hasNotes(int tr, int slot) const {
     if (unsigned(slot) >= Rows)
       return false;
-    for (auto step : m.song.clip[tr][slot].steps)
-      if (step.vel)
-        return true;
+    for (int d = 0; d < (tr ? 1 : maxHits); d++)
+      for (auto step : m.song.part(tr, slot, d).steps)
+        if (step.vel)
+          return true;
     return false;
   }
   int clipLamp(int tr) const {
@@ -124,6 +164,7 @@ struct Panel {
                                                                           : 0;
   }
   void toggleClip(int tr) {
+    clearStep();
     auto h = m.seq.head(tr);
     if (h.pending != mini::none) {
       mini::Pending item;
@@ -234,46 +275,138 @@ struct Panel {
       m.seq.play();
     say(any ? "Scene selected · blank parts keep playing" : "Empty scene");
   }
-  void stepTarget(int i, int &tr, int &k) const {
-    tr = page == Detail ? t : i % 8;
-    k = page == Detail ? i - 8 : beat * 4 + i / 8;
+  bool isStep(int i) const {
+    return (page == Steps && unsigned(i) < 32) ||
+           (page == Detail && i >= 8 && i < 40);
   }
-  void finishStep(int pitch, int vel) {
-    auto &step = m.song.clip[stepTrack][stepSlot].steps[stepIndex];
-    step = {byte(pitch), byte(vel)};
-    m.sync(stepTrack, stepSlot, stepIndex);
+  struct Target {
+    int track, slot, index;
+  };
+  Target stepTarget(int i) const {
+    int tr = page == Detail ? t : i % 8;
+    return {tr, tr == t ? pattern : m.song.slot[tr],
+            page == Detail ? i - 8 : beat * 4 + i / 8};
+  }
+  Hits hitsAt(int i) const {
+    auto [tr, p, k] = stepTarget(i);
+    return m.song.hits(tr, p, k);
+  }
+  int shownHit(int i, const Hits &hits) const {
+    if (hits.count < 2)
+      return 0;
+    if (stepPad == i)
+      for (int j = 0; j < hits.count; ++j)
+        if (pressed[82 + j])
+          return j;
+    return (m.frames / colourPeriod) % hits.count;
+  }
+  Step stepAt(int i) const {
+    auto hits = hitsAt(i);
+    return hits.notes[shownHit(i, hits)];
+  }
+  void inspect(int i, bool sound) {
+    shownPad = i;
+    auto [tr, p, k] = stepTarget(i);
+    auto hits = hitsAt(i);
+    if (sound)
+      for (int j = 0; j < hits.count; j++)
+        m.preview(tr, hits.notes[j]);
+    if (hits.count > 1)
+      snprintf(msg, sizeof msg, "Kit · step %d · %d hits", k + 1, hits.count);
+    else if (!hits.count)
+      snprintf(msg, sizeof msg, "%s · step %d · empty", names[tr], k + 1);
+    else
+      snprintf(msg, sizeof msg, "%s · step %d · note %d · velocity %d",
+               names[tr], k + 1, hits.notes[0].key, hits.notes[0].vel);
+  }
+  void writeStep(int i, Step value, bool combine = false) {
+    auto [tr, p, k] = stepTarget(i);
+    fullStep = false;
+    if (tr)
+      m.song.clip[tr][p].steps[k] = value;
+    else {
+      auto hits = combine ? hitsAt(i) : Hits{};
+      if (value.vel && !hits.put(value, true)) {
+        fullStep = true;
+        say("Four hits already · repeat a note to remove just that hit");
+        return;
+      }
+      m.song.setHits(p, k, hits);
+    }
+    m.sync(tr, p, k);
+    inspect(i, false);
+  }
+  void assign(int i, int note, int velocity) {
+    writeStep(i, {byte(note), byte(velocity)}, true);
   }
   void key(int src, int status, int n, int v) {
-    if (src == 0 && status != 176) {
-      if (status == 144 && v && stepPad >= 0) {
-        finishStep(n, v);
-        usedKey = true;
-        owned[n] = true;
-        snprintf(msg, sizeof msg, "%s · step %d · note %d · velocity %d",
-                 names[stepTrack], stepIndex + 1, n, v);
-        return;
-      }
-      if (owned[n]) {
-        if (status != 144 || !v)
-          owned[n] = false;
-        return;
-      }
+    if (src || (status != 144 && status != 128)) {
+      m.input(src, status, n, v);
+      return;
     }
-    m.input(src, status, n, v);
+    bool down = status == 144 && v;
+    int owner = keyOwner[n];
+    if (owner) {
+      m.focusedKey((owner - 1) % N, n, 0, (owner - 1) / N);
+      keyOwner[n] = 0;
+      if (n == stepKey) {
+        // A short strike supplies the pitch for future empty pads only.
+        // No stored step ever points at this selection.
+        if (!down && !placed && !longPress(keyStart))
+          pitches[t] = n;
+        stepKey = -1;
+        fullStep = false;
+      }
+      if (!down)
+        return;
+    }
+    int tr = keyTarget();
+    if (!down || tr < 0) {
+      m.input(src, status, n, v);
+      return;
+    }
+    int input = stepsPage() ? 2 : page == FX && !routeType ? row : 0;
+    keyOwner[n] = byte(input * N + tr + 1);
+    m.focusedKey(tr, n, v, input);
+    if (stepsPage() && stepPad >= 0) {
+      assign(stepPad, n, v);
+      usedKey = true;
+      return;
+    }
+    auto before = m.fullSteps;
+    m.capture(tr, n, v);
+    if (m.fullSteps != before) {
+      say("Four hits already · recording kept them");
+      return;
+    }
+    if (!stepsPage() || action >= 0)
+      return;
+    shownPad = -1;
+    if (!m.recording) {
+      stepKey = n;
+      heldVelocity = v;
+      keyStart = m.frames;
+      placed = false;
+    }
+    snprintf(msg, sizeof msg, "%s · note %d · velocity %d", names[t], n, v);
   }
   void edit(int tr, int p, int k, int kind) {
     if (action < 0)
       return;
     int token = kind * 4096 + tr * 256 + p * 32 + k;
-    auto &clip = m.song.clip[tr][p];
     if (action == 0) {
-      if (kind == 0)
-        copied[0].steps[0] = clip.steps[k];
-      else if (kind == 1)
-        copied[0] = clip;
-      else
-        for (int i = 0; i < 8; i++)
-          copied[i] = m.song.clip[i][p];
+      copiedTrack = tr;
+      for (int i = 0; i < (kind == 2 ? N : 1); ++i) {
+        int src = kind == 2 ? i : tr;
+        for (int j = 0; j < (src ? 1 : maxHits); ++j) {
+          auto &out = copied[j ? N + j - 1 : i];
+          auto &in = m.song.part(src, p, j);
+          if (!kind)
+            out.steps[0] = in.steps[k];
+          else
+            out = in;
+        }
+      }
       copyKind = kind;
       say("Copied · choose Paste in Edit");
     } else {
@@ -288,18 +421,31 @@ struct Panel {
       }
       for (int i = 0; i < (kind == 2 ? 8 : 1); i++) {
         int dest = kind == 2 ? i : tr;
-        for (int q = 0; q < 32; q++)
-          if (kind != 0 || q == k) {
-            m.song.clip[dest][p].steps[q] =
-                action == 1 ? copied[i].steps[kind == 0 ? 0 : q] : Step{};
-            m.sync(dest, p, q);
+        for (int q = 0; q < Length; q++) {
+          if (!kind && q != k)
+            continue;
+          for (int d = 0; d < (dest ? 1 : maxHits); d++) {
+            Step value{};
+            if (action == 1 && (!d || kind == 2 || !copiedTrack))
+              value = copied[d ? N + d - 1 : i].steps[kind ? q : 0];
+            m.song.part(dest, p, d).steps[q] = value;
           }
+          m.sync(dest, p, q);
+        }
       }
       say(action == 1 ? "Pasted" : "Cleared");
     }
     action = confirm = -1;
   }
   void side(int r) {
+    // Count and audition individual members of a chord without a display.
+    if (stepsPage() && !t && stepPad >= 0 && r < maxHits) {
+      auto hits = hitsAt(stepPad);
+      if (r < hits.count)
+        m.preview(0, hits.notes[r]);
+      usedKey = true;
+      return;
+    }
     row = r;
     if (page == Scenes) {
       if (action < 0)
@@ -308,11 +454,12 @@ struct Panel {
         edit(0, r, 0, 2);
     } else if (page == Play && r < 4)
       drumMode = r;
-    else if ((page == Steps || page == Detail) && r == 4)
+    else if (stepsPage() && r == 4)
       setPage(page == Steps ? Detail : Steps);
-    else if (page == Steps)
+    else if (page == Steps) {
+      clearStep();
       beat = r + beat / 4 * 4;
-    else if (page == Mixer && r < 3)
+    } else if (page == Mixer && r < 3)
       m.monitor = r;
     else if (page == FX && r < 2)
       routeType = r;
@@ -378,6 +525,7 @@ struct Panel {
         m.song = s;
       else {
         memcpy(m.song.clip, s.clip, sizeof s.clip);
+        m.song.drums = s.drums;
         memcpy(m.song.slot, s.slot, 8);
         memcpy(m.song.stopped, s.stopped, 8);
         m.song.tempo = s.tempo;
@@ -482,6 +630,14 @@ struct Panel {
   }
   void pad(int i) {
     int c = i % 8, r = i / 8;
+    if (shift && isStep(i)) {
+      if (stepPad < 0) {
+        inspect(i, true);
+        if (stepKey >= 0)
+          placed = true;
+      }
+      return;
+    }
     if (shift) {
       if (lineAvailable && page == Macros && (i == 31 || i == 24)) {
         if (lineOn && i == 31) {
@@ -503,9 +659,7 @@ struct Panel {
           pattern = r;
         say(page == Scenes ? "Selected silently · open Steps or 32 steps"
                            : "Cable selected · open FX");
-      } else if (page == Steps && r < 4)
-        focus(c);
-      else if (page == Detail && i < 8)
+      } else if (page == Detail && i < 8)
         focus(c);
       return;
     }
@@ -572,24 +726,29 @@ struct Panel {
         break;
       }
       if (page == Steps && r == 4) {
+        clearStep();
         beat = c;
         break;
       }
-      int tr, k;
-      stepTarget(i, tr, k);
+      if (stepPad >= 0)
+        break;
+      auto [tr, p, k] = stepTarget(i);
       if (tr != t)
         focus(tr);
       if (action >= 0) {
-        edit(tr, pattern, k, 0);
+        edit(tr, p, k, 0);
         break;
       }
-      if (stepPad < 0) {
-        stepPad = i;
-        stepTrack = tr;
-        stepSlot = pattern;
-        stepIndex = k;
-        usedKey = false;
+      if (stepKey >= 0) {
+        assign(i, stepKey, heldVelocity);
+        placed = true;
+        break;
       }
+      stepPad = i;
+      fullStep = false;
+      stepStart = m.frames;
+      usedKey = false;
+      inspect(i, false);
       break;
     }
     case Play: {
@@ -636,11 +795,11 @@ struct Panel {
     if (layerPad == i)
       layerPad = -1;
     if (stepPad == i) {
-      if (!usedKey) {
-        bool on = m.song.clip[stepTrack][stepSlot].steps[stepIndex].vel;
-        finishStep(roots[stepTrack], on ? 0 : 96);
+      if (!usedKey && !longPress(stepStart)) {
+        writeStep(i, hitsAt(i).count ? Step{} : Step{pitches[t], 96});
       }
       stepPad = -1;
+      fullStep = false;
     }
   }
   void event(int cable, int status, int n, int v) {
@@ -703,6 +862,7 @@ struct Panel {
         track(c);
       else if (c < 4) {
         if (page == Steps || page == Detail) {
+          clearStep();
           if (c < 2)
             beat = (beat + (c ? 1 : 7)) % 8;
           else
@@ -722,6 +882,7 @@ struct Panel {
         say("Panic · Play to resume");
       }
     } else if (n == 91) {
+      clearStep();
       m.panic = false;
       if (m.seq.transport().playing) {
         m.seq.pause();
@@ -730,6 +891,7 @@ struct Panel {
       } else
         m.seq.play();
     } else if (n == 93) {
+      clearStep();
       if (shift) {
         say("Capture MIDI reserved");
         return;
@@ -741,7 +903,7 @@ struct Panel {
           m.armed = 1 << (page == Play ? 0 : t);
         m.seq.play();
       }
-      say(m.recording ? "Recording · armed routes · one hit per step"
+      say(m.recording ? "Recording · armed instruments · quantized"
                       : "Take closed");
     }
   }
@@ -763,6 +925,13 @@ struct Panel {
                          : page == Play  ? drumMode
                          : page == Mixer ? m.monitor
                                          : row);
+        if (!shift && stepsPage() && !t) {
+          v = 0;
+          if (i < 52 && fullStep)
+            v = 2;
+          else if (stepPad >= 0)
+            v = i - 48 < hitsAt(stepPad).count;
+        }
         if (!shift && page == Scenes) {
           for (int tr = 0; tr < N; ++tr)
             if (m.seq.head(tr).pending == i - 48)
@@ -822,18 +991,40 @@ struct Panel {
       } else if (page == Detail && !r) {
         col = colours[c];
         level = c == t ? 0x96 : 0x91;
+        if (!t && !c && stepKey >= 0)
+          col = drumColour(stepKey);
       } else {
-        int tr, k;
-        stepTarget(i, tr, k);
+        auto [tr, p, k] = stepTarget(i);
         auto h = m.seq.head(tr);
-        col = s.clip[tr][tr == t ? pattern : s.slot[tr]].steps[k].vel
-                  ? colours[tr]
-                  : 0;
-        if (h.enabled && m.seq.transport().playing &&
-            h.position / mini::step == k)
-          col = 3;
-        if (i == stepPad)
-          col = 13;
+        auto hits = hitsAt(i);
+        bool held = i == stepPad || (i == shownPad && pressed[coord(i)]);
+        bool filter = tr == t && stepKey >= 0;
+        if (tr) {
+          auto note = hits.notes[0];
+          if (note.vel)
+            col = colours[tr];
+          if (held || (filter && note.vel && note.key == stepKey))
+            col = 13;
+        } else if (hits.count) {
+          int j = shownHit(i, hits);
+          col = drumColour(hits.notes[j].key);
+          // When two variations have the same hue, vary brightness too.
+          if (hits.count > 1 && (j & 1) &&
+              col == drumColour(hits.notes[j - 1].key))
+            level = 0x93;
+          if (filter) {
+            bool match = hits.find(stepKey) >= 0;
+            level = match ? 0x96 : 0x91;
+            if (match)
+              col = drumColour(stepKey);
+          }
+        } else if (held)
+          col = neutral;
+        if (!held && !filter && h.enabled && h.slot == p &&
+            m.seq.transport().playing && h.position / mini::step == k) {
+          col = neutral;
+          level = 0x96;
+        }
       }
     } else if (page == Play) {
       if (!r) {
@@ -842,8 +1033,7 @@ struct Panel {
       } else {
         int index, v;
         hit(i, index, v);
-        constexpr byte sounds[] = {5, 37, 13, 49, 21, 53, 9, 29};
-        col = sounds[(index + 3 * (index / 8)) % 8];
+        col = drumColour(36 + index);
         level = 0x91 + v * 5 / 127;
         if (audition[i])
           col = 3;

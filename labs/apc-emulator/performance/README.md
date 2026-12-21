@@ -4,12 +4,55 @@
 
 Jill’s direct interface trial, 21 December 2026. The bench is being rebuilt. The native and browser runs and the UF2 checks are offline. There was no flash, physical port enumeration, webcam or sound test on a board. This work opens no queued round.
 
-## Try it in a minute
+## Play a drum pattern on the APC
+
+From startup, tap **Shift** by itself. Press the fourth pad in the second row to open **32 steps**. Press the top left pad for **Kit**. These controls need only the mk2 keys, pads and lamps. The [simulator shortcut](https://ai.dweomyr.it/minimidi/apc-emulator/live/?v=8#kit) starts here with pad labels hidden.
+
+1. Find the first pad below the instrument row. It alternates red and yellow. Hold **Shift** and tap the pad. You will hear the kick and hi-hat together at their stored velocities, even with playback stopped.
+2. Hold that step by itself. Two green side buttons light. Press the first for the kick and the second for the hat. The step shows that sound's colour while its side button is held. Release the step. Hearing either hit leaves the score intact.
+3. Hold the same step and strike B4. The rim joins the kick and hat. Repeat B4 while holding the step to take just the rim out. On a centred APC B4 is the last white key before the high C. The computer shortcut is U.
+4. Hold any drum key. Its colour appears on the Kit selector. Pads containing that exact sound stay bright while other drum steps dim. Tap steps to add or remove that sound. A strike by itself never changes existing hits.
+5. A short tap on an empty step places the last chosen pitch at velocity 96. A short tap on an occupied step clears the **whole step**. Hold for more than half a second to inspect without editing. Up to four different hits share a step. Four blinking side buttons mean an extra hit could not fit.
+
+| Sound family | APC colour | Palette index |
+|---|---|---|
+| Kick | Red | 5 |
+| Clap / snare | Blue | 41 |
+| Hat | Yellow | 13 |
+| Rim | Violet | 49 |
+| Tom | Green | 21 |
+| Bell | Pink | 56 |
+| Wood | Orange | 9 |
+| Crash | Turquoise | 33 |
+
+All variations of each family use the same hue in Play, Steps and 32 steps. A single hit is steady. Multiple hits cycle every 400 ms even when stopped. Adjacent variations of the same colour also use brightness. The white playhead takes priority during playback unless the step or key is held. A held key filters for the exact variation. The green buttons count hits independently of hue.
+
+The bottom side button changes between both step views. In the overview the bottom row selects the beat. In 32 steps the top row chooses the part. Drum notes share one Kit instrument, clip and mixer strip. Every hit has its own pitch and velocity. Changing a pitch never changes other steps. See [the Circuit Tracks comparison](CIRCUIT-DRUMS.md) for the gestures we kept and the changes Jill requested.
+
+The keys play the selected part in **Voice, FX and both step views**. **Play** directs keys to Kit. On other pages the ordinary Keys patch applies. These gestures never rewrite the saved patchbay. A key release returns to its original instrument even across page changes. Sustain follows held notes. Guest and USB keep their own routes, including when simulated with Play as. The audio mixer, mutes and monitor still apply. The selected part is available even with its sequencer cable disconnected. Reconnect Seq to hear pattern playback.
+
+In either step view, holding a step and playing a key sets a melodic note. The other press order works too. With Kit, the same gestures add or remove that individual sound. Notes entered this way keep the strike velocity. Quantized recording replaces a repeated hit at the same position, retains other simultaneous sounds, and keeps the first four if a fifth arrives. Copy, paste and clear operate on all hits of the selected step or clip. Pasting into a melodic part takes the first note.
+
+### LED replay for commissioning
+
+The native test goes through the same MIDI event handler and USB packet builder as the Pico. Start with a new set and stopped transport. Tap panel notes 98, 27 and 32 in order. The expected USB-MIDI packets on panel cable 1 are in hex. Each colour change uses a standard full-brightness write. No browser timer or SysEx is required.
+
+| Action | Expected feedback |
+|---|---|
+| Observe step 1 for 800 ms | `19 96 18 05` and `19 96 18 0D` alternate every 19,200 rendered frames at 48 kHz |
+| Observe step 5 | `19 96 1C 29` stays blue |
+| Hold step 1, panel note 24 | `19 90 52 01` and `19 90 53 01` light the first two side buttons |
+| While held, press the second side button | Step 1 holds yellow while the hat sounds alone |
+| Release the step | Both side lights return to dark. The colour cycle resumes |
+
+The starting phase depends on elapsed render time. On the board, the LED scan samples state approximately every 12 ms and transmits only changed packets. USB scheduling, the physical hues and the feel of the interval still need a real-controller check.
+
+## Play the band
 
 1. Enable sound and press Play. The initial MIDI patch connects the keybed to green Reed. In the browser click Enable keyboard, then play Q, E and T. Play as lets you try the Guest and USB inputs with the same virtual keyboard.
 2. Open Scenes. Choose a populated slot in the green column, or press a button to the right for the whole row. A blank slot lets the previous part continue. Shift + pad selects without launching. Launching from rest also starts the transport with the other enabled parts.
 3. In Clip Stop mode press the button below Reed. While it blinks, a second press cancels. Once dark, the same button restarts Reed from the beginning on the next bar. The other tracks keep playing. The browser labels the next action with ■, ▶ or … and shows an empty track with a dash.
-4. Go to Steps. The four rows are one beat divided into sixteenths. The last row chooses among eight beats. Tap a step to toggle it or hold it and strike a key to write pitch and velocity. The lowest right button switches to 32 steps for one track. In this view the first row picks the part. The four remaining rows read left to right. Shift + left or right changes the pattern you are editing. Changes in either view share the same score.
+4. Go to Steps. The four rows are one beat divided into sixteenths. The last row chooses among eight beats. Hold a step and strike a key to enter a note. Shift + step plays it without editing. The lowest right button switches to 32 steps for one track. In this view the first row picks the part. The four remaining rows read left to right. Shift + left or right changes the pattern you are editing. Changes in either view share the same score.
 5. Press Shift alone for the chooser. Tap a destination or press Shift alone again to cancel. A shifted panel action uses the printed shortcut and consumes the gesture. Opening a page leaves the musical routes alone.
 
 ## Controls
@@ -19,7 +62,7 @@ Jill’s direct interface trial, 21 December 2026. The bench is being rebuilt. T
 | Shift + right button | Choose Clip Stop, Solo, Mute, Rec Arm or Select. Release Shift, then press under a track. The choice persists across pages. |
 | Shift + bottom 1–4 | Move the focused row or part. In Steps change beat or pattern. |
 | Shift + bottom 5–8 | Volume, Pan, Send or Device. Repeat Send for X and Y. K8 stays Main. Hold Shift while turning to adjust by one. Device includes level and pan for the eighth part. |
-| Play, Record, Stop | Play pauses or resumes. Record writes to connected armed tracks, automatically arming the selected part if none are armed, or Kit in Play. One hit per sixteenth, quantized. Record again to end. Stop rewinds and ends recording. Shift + Stop silences the engine until Play. |
+| Play, Record, Stop | Play pauses or resumes. Record writes to the armed part on instrument pages or connected armed parts on patch pages. With no arms it arms the selected part, or Kit in Play. Quantized to sixteenths, with one note per melodic part and up to four Kit hits. Record again to end. Stop rewinds and ends recording. Shift + Stop silences the engine until Play. |
 | MIDI and Audio | Tap to toggle a cable. Shift + pad inspects the route. Columns keep part identity. The Seq row gates each part’s own score. A MIDI rewiring or insert change retires sounding voices to avoid stuck notes. |
 | Mixer | Same matrix as Audio. Pads select without changing cables. The first three side buttons monitor Main, Cue or Print. X and Y feed separate short delay returns to Main. |
 | FX | Select a part and port. Set one source effect on row 3 and one destination effect on row 4. Dry bypasses the source effect for this cable alone. Counts show the scope of shared edits. |
@@ -27,9 +70,15 @@ Jill’s direct interface trial, 21 December 2026. The bench is being rebuilt. T
 | Voice | Pick a part then a program. Rows 3–5 control tone, attack and release of the melodic parts. Incoming CC 7, 10, 73, 72, 74, 91 and 93 drive level, pan, attack, release, tone and the two sends. Program Change selects modulo eight. |
 | Macros | Row 2 captures a snapshot of strips, patches, FX and kit in RAM. Row 1 recalls. Row 3 selects the program. Tempo uses a row of white pads, with the current preset bright. These snapshots are session-only. |
 | Edit | Open from Steps or Scenes. Copy, then tap a source. Reopen Edit and pick Paste, then tap the destination twice. Clear has the same confirmation. The right button targets a whole scene. |
-| Files | Save to one of eight slots on top. Type up to twelve characters on the R66 keypad. OK saves. Replacing a slot requires a second OK. The next rows recall a full set or music only with a confirming tap. Music includes tempo, patterns and playing slots. Full includes routes, FX, programs and levels. Macro snapshots, page focus and live gestures stay local. |
+| Files | Save to one of eight slots on top. Type up to twelve characters on the R66 keypad. OK saves. Replacing a slot requires a second OK. The next rows recall a full set or music only with a confirming tap. Music includes tempo, patterns and playing slots. Full includes routes, FX, programs and levels. Both loads include the complete Kit steps. Macro snapshots, page focus and live gestures stay local. |
 
 The five side buttons launch scenes on Scenes. Elsewhere they follow the view. A light on a single-colour track button in Clip Stop means playing, blink means queued, dark means stopped or empty. The corresponding RGB playing clip pulses in its part colour. Pending changes blink. Non-part pages use colours by purpose. The locally driven octave indicators follow Jill’s hardware observation. See [the emulator protocol](../PROTOCOL.md) and [Akai’s single LED table, p. 6](https://cdn.inmusicbrands.com/akai/attachments/APC%20Key%2025%20mk2%20-%20Communication%20Protocol%20-%20v1.1.pdf#page=6).
+
+### Scope and saved sets
+
+The 64 drum choices are eight variations of the eight R68 percussion voices. C2 through D♯7 select choices 1–64. The mapping repeats outside that range. The keyboard replaces the sample pads of the reference. This trial uses synthesized sounds, a shared Kit strip and quantized sixteenths. It omits sample import, separate drum mixer strips, Expanded Note, probability and microsteps.
+
+A saved set occupies 3,696 bytes. The loader accepts the original 2,732-byte sets and resolves any references from the short-lived four-track trial into fixed hits. Notes outside MIDI 36–67 can sound different because the former 32 sounds now span 64. Saving replaces the selected slot with a format older players cannot read. Existing sets stay untouched until explicitly saved.
 
 ## Real controller from the browser
 
@@ -63,5 +112,7 @@ make live-firmware
 With a pre-existing server, omit make serve. LIVE_URL overrides the hosted test address. The Pico build consumes the local Pico SDK, Arm toolchain, R50 descriptor and drive helpers, the WeAct R80 board header and the two pinned source trees in PROBE_CACHE. See [pico.sh](pico.sh). It does not access devices.
 
 The same portable [panel](panel.hpp) and [music owner](music.hpp) compile for native tests, Emscripten and all three boards. The engine reuses the stock MIDI patchbay and Sequencer, R68 kit generator and R66 keypad. A bounded stereo mixer, eight compact timbres, sixteen melodic voices and fixed effects support this trial. It is independent of Studio, TDM, Lua execution and SD sample loading. Shift + Record is reserved. The 25-key browser component preserves the [GridPico MIT notice](../GRIDPICO-LICENSE).
+
+A sequencer event for each occupied Kit position expands into as many as four hits before MIDI effects. This keeps a fully populated set within the stock sequencer capacity. Tests compare rendered Shift previews against the same individual pattern through wet and dry MIDI taps for Kit, Reed and Pad. Native checks also exercise overlapping drum hits, both hold orders, short and long presses, live velocity, save migration and held notes across page and part changes.
 
 Native address and undefined-behaviour sanitizer checks include both step views, stop, cancel and relaunch, editing, effects, all four drum layouts, controls, recall, corrupted snapshots, focus release and output arming. The native and WASM 10-second renders at 48 kHz matched across 480,000 stereo frames with no clipped samples. The browser checks use muted Chromium, synthetic MIDI ports, touch and keyboard. Image validation compares the actual UF2 blocks with the linked binaries, checks the board family and save region, and locates the offline player in every binary. These tests do not measure USB scheduling or CPU deadlines on a board.

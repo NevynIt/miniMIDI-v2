@@ -123,7 +123,61 @@ const path = require("node:path");
         await click('[data-note="86"]');
         assert.equal(await txt("#view"), "Steps");
         await click("#stop");
+        await page("32 steps");
+        await pad(0).click();
+        const lit = (n) => p.locator("apc-key-25").evaluate((apc, n) => apc.led(n), n);
+        const colour = (n, rgb) =>
+          p.waitForFunction(
+            ([n, rgb]) => document.querySelector("apc-key-25").led(n)?.color === rgb,
+            [n, rgb],
+          );
+        assert.equal(await p.isChecked("#captions"), false);
+        assert.equal(await pad(8).innerText(), "");
+        await colour(24, "#FF0000");
+        await colour(24, "#FFFF00");
+        await p.evaluate(() => (test.energy = 0));
+        await shift(24);
+        await p.waitForFunction(() => test.energy > 0.1);
+        assert.equal(await txt("#play"), "▶ Play");
+        await click("#stop");
+        await p.evaluate(() => (test.energy = 0));
+        await pad(8).hover();
+        await p.mouse.down();
+        assert.equal((await lit(82)).mode, "solid");
+        assert.equal((await lit(83)).mode, "solid");
+        assert.equal(await lit(84), null);
+        await p.keyboard.press("u");
+        assert.equal((await lit(84)).mode, "solid");
+        await p.mouse.up();
+        await p.waitForFunction(() => test.energy > 0.1);
+        await colour(24, "#5400FF");
+        await p.keyboard.down("u");
+        assert.equal((await lit(24)).color, "#5400FF");
+        assert.ok((await lit(28)).brightness < (await lit(24)).brightness);
+        await p.keyboard.up("u");
+        await p.keyboard.down("q");
+        await pad(9).click();
+        await pad(10).click();
+        await p.keyboard.up("q");
+        await colour(25, "#FF0000");
+        await colour(26, "#FFFF00");
+        await colour(26, "#FF0000");
+        await pad(9).click();
+        assert.equal(await lit(25), null);
+        await page("Steps");
+        await pad(32).click();
+        await colour(32, "#5400FF");
+        await page("Voice");
+        await pad(1).click();
+        assert.match(await txt("#context"), /Keys → Bass/);
+        await click("#stop");
+        await p.evaluate(() => (test.energy = 0));
+        await p.keyboard.press("t");
+        await p.waitForFunction(() => test.energy > 0.1);
+        await page("FX");
+        assert.match(await txt("#context"), /Keys → Bass/);
         await page("Play");
+        assert.match(await txt("#context"), /Keys → Kit/);
         await p.locator("#choices button").nth(3).click();
         await pad(8).tap();
         assert.match(await txt("#result"), /velocity 48/);
@@ -165,11 +219,27 @@ const path = require("node:path");
         await pad(8).click();
         await pad(8).click();
         assert.match(await txt("#result"), /Loaded AB/);
+        await page("32 steps");
+        await pad(0).click();
+        await colour(24, "#5400FF");
+        await colour(24, "#FFFF00");
         await click("#connect");
         for (const [i, name] of ["Keys", "Panel", "Guest", "LED"].entries())
           await p.locator("#ports select").nth(i).selectOption(name);
         await click("#apply");
-        assert.equal(await p.evaluate(() => test.bytes.length), 55);
+        assert.equal(await p.evaluate(() => new Set(test.bytes.map(([, n]) => n)).size), 55);
+        // Observe actual changing packets on the independent panel output.
+        await p.waitForFunction(() =>
+          [5, 13, 49].every((c) => test.bytes.some(([s, n, v]) => s === 0x96 && n === 24 && v === c)),
+        );
+        await p.evaluate(() => {
+          const fire = (name, data) => access.inputs.get(name).onmidimessage({ data });
+          fire("Panel", [144, 24, 127]);
+          fire("Keys", [144, 71, 95]);
+          fire("Keys", [128, 71, 0]);
+          fire("Panel", [128, 24, 0]);
+        });
+        assert.ok(await p.evaluate(() => test.bytes.some(([s, n, v]) => s === 0x90 && n === 83 && v === 1)));
         await p.evaluate(() => {
           const fire = (name, data) => access.inputs.get(name).onmidimessage({ data });
           fire("Keys", [144, 71, 100]);
@@ -200,6 +270,23 @@ const path = require("node:path");
         await p.setViewportSize({ width: 390, height: 844 });
         assert.ok(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
         if (!url.startsWith("file")) assert.equal(await p.getAttribute(".brand", "href"), "/minimidi");
+        await p.goto(url + "?drums#kit");
+        await p.waitForFunction(() => document.querySelector("#status").textContent.startsWith("Virtual"));
+        assert.equal(await txt("#view"), "32 steps");
+        assert.equal(await p.isChecked("#captions"), false);
+        assert.equal(await txt("#play"), "▶ Play");
+        assert.equal(await p.evaluate(() => test.opened + test.ports), 0);
+        assert.ok(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
+        await p.setViewportSize({ width: 1380, height: 950 });
+        const hit = finger(await pad(8).boundingBox());
+        const b4 = await p.locator('.key[data-index="23"]').boundingBox();
+        const note = { x: b4.x + b4.width / 2, y: b4.y + b4.height * 0.8 };
+        for (const touchPoints of [[hit], [hit, note]])
+          await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints });
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        await colour(24, "#5400FF");
+        await colour(24, "#FFFF00");
+        await colour(24, "#FF0000");
         assert.deepEqual(errors, []);
         console.log("PASS", url);
       } catch (e) {
