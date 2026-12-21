@@ -98,8 +98,8 @@ footer{border-top:1px solid #345152}
 <section>
  <div class="line">
   <div><h1 data-it="Sei brani. Un solo Pico.">Six sets. One Pico.</h1>
-   <p data-copy="en">Open Studio and press <b>Simulate Pico</b>. Play the band in your browser.<br>No board or install needed. Start with the volume low.</p>
-   <p data-copy="it">Apri Studio e premi <b>Simula Pico</b> per suonare con la band.<br>Basta il browser, anche senza scheda. Inizia con il volume basso.</p>
+   <p data-copy="en">Open Studio, choose <b>Enable sound</b> and press <b>Simulate Pico</b>.<br>No board or install needed. Start with the volume low.</p>
+   <p data-copy="it">Apri Studio, scegli <b>Attiva audio</b> e premi <b>Simula Pico</b>.<br>Basta il browser, anche senza scheda. Inizia con il volume basso.</p>
   </div>
   <a class="launch" href="studio/">▶ &nbsp;<span data-it="Apri Studio">Open Studio</span></a>
  </div>
@@ -133,14 +133,15 @@ footer{border-top:1px solid #345152}
   <a class="card" href="patchbay/artifacts/Night-Ferry.html" style="--ink:#c9c1fa">
    <img src="night-ferry.jpg" alt="MIDI and audio routing matrices" data-it-alt="Matrici dei collegamenti MIDI e audio">
    <div><small>03 &nbsp; / &nbsp; PATCHBAY</small><h3>Night Ferry ↗</h3>
-    <p data-copy="en">Press <b>Start audio</b>. In Fog bank, tap Bells → Left to bring the bells out of the echo.</p>
-    <p data-copy="it">Premi <b lang="en">Start audio</b>. Nella scena <b lang="en">Fog bank</b> tocca <b lang="en">Bells → Left</b> per sentire le campane insieme alla loro eco.</p>
+    <p data-copy="en">Press <b>Play</b>. In Fog bank, tap Bells → Left to bring the bells out of the echo.</p>
+    <p data-copy="it">Premi <b lang="en">Play</b>. Nella scena <b lang="en">Fog bank</b> tocca <b lang="en">Bells → Left</b> per sentire le campane insieme alla loro eco.</p>
    </div>
   </a>
  </div>
 </section>
 <section id="workbenches">
  <h2 data-it="Dentro gli strumenti">Inside the instruments</h2>
+ <p data-it="I laboratori partono senza audio. Scegli Enable sound per ascoltare la prossima esecuzione. Il browser ricorda la scelta anche nelle altre schede.">Labs start muted. Choose <b>Enable sound</b> to hear the next performance. Your browser shares this setting across tabs.</p>
  <div class="row"><a href="dsp-vm/sampler.html" data-it="Suona il campionatore">Play the sampler</a>
   <p data-copy="en">Play <strong>SoundFont</strong> keys and <strong>Decent Sampler</strong> bells with the Pico’s C++ instrument in WebAssembly. Try a soft touch, then a harder strike.</p>
   <p data-copy="it">Suona i tasti <strong>SoundFont</strong> e le campane <strong>Decent Sampler</strong> con lo strumento C++ del Pico in WebAssembly. Prova a cambiare la forza del tocco.</p>
@@ -150,12 +151,20 @@ footer{border-top:1px solid #345152}
   <p data-copy="it">Esegui una patch passo per passo, prova <a href="dsp-vm/studio.html?patch=harmony">Harmony</a> o esplora la <a href="dsp-vm/guide.html">guida interattiva alle istruzioni</a>.</p>
  </div>
  <div class="row"><a href="sequencer/">Sequencer</a><p data-it="Avvia After Hours, registra una frase e modifica i singoli colpi.">Play After Hours, record a phrase and edit individual hits.</p></div>
+ <div class="row"><a href="sequencer/night8.html" data-it="Night 8">Night 8</a>
+  <p data-copy="en">Record eight bars, then recover a phrase from <a href="sequencer/memory.html">MIDI Memory</a>.</p>
+  <p data-copy="it">Registra otto battute, poi recupera una frase da <a href="sequencer/memory.html">MIDI Memory</a>.</p>
+ </div>
  <div class="row"><a href="virtual-rig/">Virtual Rig</a>
-  <p data-it="Apri Mixer, premi Start audio e lascia aperta la scheda. Apri Sequencer in un’altra scheda e premi Play.">Open Mixer, choose Start audio and leave that tab open. Open Sequencer in another tab and press Play.</p>
+  <p data-it="Apri Mixer, premi Enable sound e lascia aperta la scheda. Apri Sequencer in un’altra scheda e premi Play.">Open Mixer, choose Enable sound and leave that tab open. Open Sequencer in another tab and press Play.</p>
  </div>
  <div class="row"><a href="apc-emulator/surfaces.html">APC Surfaces</a>
-  <p data-copy="en">Press Play with sound, then switch from Steps to Mixer. Inspect the messages in the <a href="apc-emulator/">APC MIDI monitor</a>.</p>
-  <p data-copy="it">Premi Play with sound, poi passa da Steps a Mixer. Esamina i messaggi nel <a href="apc-emulator/">monitor MIDI dell’APC</a>.</p>
+  <p data-copy="en">Press Play, then switch from Steps to Mixer. Inspect the messages in the <a href="apc-emulator/">APC MIDI monitor</a>.</p>
+  <p data-copy="it">Premi Play, poi passa da Steps a Mixer. Esamina i messaggi nel <a href="apc-emulator/">monitor MIDI dell’APC</a>.</p>
+ </div>
+ <div class="row"><a href="apc-emulator/set.html" data-it="Campioni sull’APC">APC sampled set</a>
+  <p data-copy="en">Play the sampled set, <a href="apc-emulator/map.html">change the layout</a> or try <a href="apc-emulator/r94/">Reed on three controllers</a>.</p>
+  <p data-copy="it">Suona con i campioni, <a href="apc-emulator/map.html">cambia disposizione</a> o prova <a href="apc-emulator/r94/">Reed su tre controller</a>.</p>
  </div>
  <div class="row"><a href="virtual-rig/three/" data-it="Tre schede del browser">Three browser tabs</a>
   <p data-copy="en">Open the controller, sequencer and synth in separate tabs of one browser. Try <b>Play phrase</b> and watch the lights return. You can also <a href="apc-emulator/pair.html">compare two APC controllers</a> side by side.</p>
@@ -185,7 +194,15 @@ footer{border-top:1px solid #345152}
   <p data-copy="it">Premi <b lang="en">Play demo</b> per provare tre strumenti campionati. Confronta due SoundFont o apri la tua libreria. I file restano sul tuo dispositivo.</p>
  </div>
  <div class="row"><a href="patchbay/">Patchbay</a><p data-it="In Midnight Glass premi un tasto e ascolta l’accordo. Scegli se registrare la singola nota o l’intero accordo.">In Midnight Glass, play one note, hear a chord and choose which to record.</p></div>
+ <div class="row"><a href="patchbay/r87/" data-it="First Keys">First Keys</a>
+  <p data-copy="en">Trace the keys through a patch. Try <a href="patchbay/r75/">Unison</a> or find the <a href="patchbay/r77/">missing note-off</a>.</p>
+  <p data-copy="it">Segui il percorso dei tasti. Prova <a href="patchbay/r75/">Unison</a> o trova il <a href="patchbay/r77/">Note Off mancante</a>.</p>
+ </div>
  <div class="row"><a href="lua-runtime/" data-it="Studio Lua">Lua studio</a><p data-it="Scegli Trace → Play Atlas. La sequenza continua a suonare anche dopo la chiusura di Lua.">Choose Trace → Play Atlas. The pattern keeps playing after Lua closes.</p></div>
+ <div class="row"><a href="lua-runtime/r93.html" data-it="Istantanea o macro?">Snapshot or macro?</a>
+  <p data-copy="en">Compare two ways to recall a setup. Explore <a href="lua-runtime/r86.html">Atlas</a> and <a href="lua-runtime/r69.html">three consoles</a>.</p>
+  <p data-copy="it">Confronta due modi per richiamare una configurazione. Esplora <a href="lua-runtime/r86.html">Atlas</a> e <a href="lua-runtime/r69.html">tre console</a>.</p>
+ </div>
  <div class="row"><a href="studio/apc.html" data-it="Simulatore APC Key 25">APC Key 25 simulator</a><p data-it="Tocca i pad virtuali per collegare la tastiera a strumenti diversi.">Tap the virtual pads to route keys to different instruments.</p></div>
  <div class="row"><a href="probe-hub/" data-it="Simulatore Probe Hub">Probe Hub simulator</a><p data-it="Seleziona una scheda e premi Start debug. Prova a passare a un’altra scheda mentre la prima è occupata.">Select a target and start debugging. Try switching while the first board is busy.</p></div>
  <div class="row"><a href="studio/Studio.html" data-it="Registrazioni dal Pico">Pico recordings</a>
@@ -221,12 +238,20 @@ footer{border-top:1px solid #345152}
  <div class="row"><a href="stack-boot/">Stack Boot</a>
   <p data-it="Scegli una scheda per il riverbero stereo. Allunga la coda e aggiungi memoria per vedere quali schede riescono a elaborare ogni blocco in tempo.">Choose a board for a stereo reverb. Try a longer tail, then add memory to see which boards can still process each block in time.</p>
  </div>
+ <div class="row"><a href="stack-boot/r40.html" data-it="Ripristino dello stack">Stack recovery</a>
+  <p data-copy="en">Compare recovery over <a href="stack-boot/r41.html">UART and I²C</a> or simulate a <a href="stack-boot/r44.html">firmware update from Lua</a>.</p>
+  <p data-copy="it">Confronta il ripristino via <a href="stack-boot/r41.html">UART e I²C</a> o simula un <a href="stack-boot/r44.html">aggiornamento del firmware da Lua</a>.</p>
+ </div>
  <div class="row"><a href="object-store/">Object Store</a>
   <p data-copy="en">Double the speed of eight SD streams and watch the buffers drain. In <a href="object-store/#studio">Studio USB</a>, unplug a simulated drive halfway through a read.</p>
   <p data-copy="it">Raddoppia la velocità di otto flussi dalla scheda SD e osserva i buffer che si svuotano. In <a href="object-store/#studio">Studio USB</a>, scollega l’unità virtuale a metà lettura.</p>
  </div>
  <div class="row"><a href="virtual-rig/Stack.html" data-it="Prova a tre schede">Stack rehearsal</a>
   <p data-it="Rallenta il sintetizzatore sulla scheda B. Confronta +1 e +2 per vedere quali blocchi arrivano in ritardo.">Slow down the synth on board B. Compare +1 and +2 to see which blocks arrive late.</p>
+ </div>
+ <div class="row"><a href="virtual-rig/Patch-views.html" data-it="Viste della patch">Patch views</a>
+  <p data-copy="en">Follow one cable through three views. In <a href="virtual-rig/Rehearsal.html">Frame rehearsal</a>, compare a lost packet with a missing note-off.</p>
+  <p data-copy="it">Segui un cavo in tre viste diverse. In <a href="virtual-rig/Rehearsal.html">Frame rehearsal</a> confronta un pacchetto perso con un Note Off mancante.</p>
  </div>
  <div class="row"><a href="probe-hub/inspector.html" data-it="Analisi del segnale">Signal inspector</a>
   <p data-it="Scegli Echo e confronta le forme d’onda e gli spettri prima e dopo l’effetto.">Choose Echo to compare waveforms and spectra before and after the effect.</p>
@@ -239,6 +264,7 @@ footer{border-top:1px solid #345152}
 <section id="firmware">
  <h2 data-it="Porta la musica sul Pico">Take it to a Pico</h2>
  <p data-it="Scegli il file UF2 per Pico (RP2040) o Pico 2 (RP2350). Per installarlo, tieni premuto BOOTSEL mentre colleghi la scheda via USB, poi rilascia il pulsante e copia il file sull’unità che compare. L’installazione sostituisce il firmware presente.">Choose the UF2 for Pico (RP2040) or Pico 2 (RP2350). Hold BOOTSEL while connecting the board by USB, release it and copy the file to the drive that appears. Installing replaces the current firmware.</p>
+ <p data-it="Studio + Solo è un’anteprima verificata solo in simulazione. Il cambio di modalità via USB e il riavvio su scheda sono ancora da verificare.">Studio + Solo is an offline-tested preview. USB switching and reboot on a physical board still need verification.</p>
  <!-- UF2 -->
 </section>
 <section>

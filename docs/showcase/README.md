@@ -16,7 +16,7 @@ The build also compiles Switchback, APC Surfaces and Virtual Rig from the same s
 
 The [Glasshouse editor](../../labs/sequencer/r04/README.md) bundles the Sequencer WASM and an optional monitor for both paths. The [sweep viewer](../../labs/dsp-vm/r05/README.md) now builds with the [DSP collection](../../labs/dsp-vm/web/demos.html). The DSP build uses the pinned Studio archive for the native instrument demonstration. Run `node labs/dsp-vm/tests/demos.cjs http://127.0.0.1:8080/dsp-vm/ http://127.0.0.1:8080/` against the preview to exercise all DSP links and muted playback.
 
-[extras.py](extras.py) extracts the Afterglow timeline and its optional local render from the USB workbench, adapts the dual APC example and lists UF2 downloads from the [stock-board table](../../labs/README.md#uf2-downloads). Check the UF2 family IDs when adding an image. The USB host builds need extra equipment and stay in the hardware guide. The three-tab Virtual Rig runs in one browser. Cross-browser rooms require the private server.
+[extras.py](extras.py) extracts the Afterglow timeline and its optional local render from the USB workbench and lists UF2 downloads from the [stock-board table](../../labs/README.md#uf2-downloads). Check the UF2 family IDs when adding an image. The USB host builds need extra equipment and stay in the hardware guide. The three-tab Virtual Rig runs in one browser. Cross-browser rooms require the private server.
 
 ### Browser snapshots
 
@@ -24,14 +24,13 @@ The [demo snapshots](demos/) let the gallery build offline while individual labs
 
 | Demo | Lab revision | Files to refresh, relative to the lab |
 |---|---|---|
-| Stack Boot | `a99e652` | Save the JSON from `r28/serve.py` at `/models.json` to `demos/stack-boot/models.json`. Check for 24 configurations. |
-| Object Store | `1904b2c` | Run `bash web/build.sh`, then copy `web/build/index.html`. The two USB kits use synthetic disk images. |
-| Stack rehearsal | `3c513e1` | Virtual Rig’s `build/r21/Stack.html` |
-| Afterimage and Glass & Felt | `243c31b` score, updated browser previews | Sequencer’s `build/r24/Afterimage.html` and `build/r25/Afterimage-AB.html` |
+| Object Store | `abd40ee` | Run `bash web/build.sh`, then copy `web/build/index.html`. The two USB kits use synthetic disk images. |
+
+Stack Boot regenerates its models and two audio previews from the lab sources. Virtual Rig and Sequencer build their standalone pages from source too. Keep the Stack and Afterimage snapshots for the authenticated index.
 
 ## Build and preview
 
-Run from the repository root on the host with Bash and the Labs Docker image installed. The build uses a clean Git archive, a disposable container with networking disabled and a fresh checkout for the generated files. It leaves the running labs alone.
+Run from the repository root on the host with Bash and the Labs Docker image installed. The offline build uses a Git bundle so the lab tools can read their pinned revisions. Only the files packaged under `build/site` leave the disposable container. It leaves the running labs alone.
 
 ```bash
 set -eo pipefail
@@ -39,17 +38,15 @@ git fetch origin main
 rev=$(git rev-parse origin/main)
 site=$(mktemp -d)
 git clone --single-branch --branch gh-pages --no-checkout git@github.com:NevynIt/miniMIDI-v2.git "$site"
-studio=$(mktemp)
-trap 'rm -f "$studio"' EXIT
-git archive 68a258cb8d291e708386e02ea72895a77140dd26 LICENSE labs/usb-descriptors > "$studio"
-chmod 644 "$studio"
-git archive "$rev" LICENSE labs docs/showcase docs/firmware-atlas.html |
+git bundle create - refs/remotes/origin/main |
   docker run --rm -i --network none -u agent --cpus=6 --memory=10g \
     -e CMAKE_BUILD_PARALLEL_LEVEL=5 -e EMCC_CORES=5 \
-    -v "$studio:/tmp/r17.tar:ro" -e R17_STUDIO_ARCHIVE=/tmp/r17.tar \
     --entrypoint bash minimidi-labs:dev -ec '
     cd "$(mktemp -d)"
-    tar -xf -
+    cat > main.bundle
+    git init -q
+    git fetch -q main.bundle refs/remotes/origin/main
+    git checkout -q --detach FETCH_HEAD
     bash docs/showcase/build.sh >&2
     tar -C build/site -cf - .
   ' | tar -C "$site" -xf -
@@ -59,7 +56,7 @@ git -C "$site" diff --cached --stat
 
 Preview the generated files with `python3 -m http.server 8080 --bind 127.0.0.1 --directory "$site"`. Open [the local gallery](http://127.0.0.1:8080/). Run `python3 docs/showcase/check.py http://127.0.0.1:8080/` with Playwright and Chromium to test both languages, the logo links and switching Studio during simulated playback. Stop the preview with Ctrl+C.
 
-- Start **Simulate Pico**, **Play here**, **Start show** and **Start audio**. Check sound and controls in a desktop browser.
+- Check the first visit starts muted. Choose **Enable sound** and try **Simulate Pico**, **Play here**, **Start show** and **Play**. Check sound and controls in a desktop browser.
 - In mMedia, press **Play demo**, try the keyboard, close the player and compare the two SoundFonts. Reload `mmedia/#compare` and use the miniMIDI link to return.
 - Open the workbenches. In Lua choose **Trace → Play Atlas**. In the probe simulator select a target and start debug. Check the browser console for missing files.
 - Keep relative URLs under `/miniMIDI-v2/`. Only the simulator, wiring diagram and offline signal inspector ship from Probe Hub. The physical workbench, camera, operator credentials, USB profile API and private proxy stay out of this build.

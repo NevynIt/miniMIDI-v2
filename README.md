@@ -6,14 +6,16 @@
 
 [![Open Studio to play First Light, Glass Tide, Night Train, Night Ferry, Tide and Afterglow](docs/showcase/sets.png)](https://nevynit.github.io/miniMIDI-v2/studio/)
 
-In **Studio**, turn your volume down and press **Simulate Pico**. Afterglow starts playing. Inspect the Lua setup or change the beat while the sequencer runs. Pick another cover to change the set. No install or board required.
+In **Studio**, turn your volume down, choose **Enable sound** and press **Simulate Pico**. Afterglow starts playing. Inspect the Lua setup or change the beat while the sequencer runs. Pick another cover to change the set. No install or board required.
 
 ## miniMIDI Labs
+
+Choose **Enable sound** once to listen across the demos. **Mute sound** silences the other Labs tabs too.
 
 | [▶ Glass Tide](https://nevynit.github.io/miniMIDI-v2/dsp-vm/tide.html) | [▶ Night Train](https://nevynit.github.io/miniMIDI-v2/sequencer/night-train.html) | [▶ Night Ferry](https://nevynit.github.io/miniMIDI-v2/patchbay/artifacts/Night-Ferry.html) |
 | --- | --- | --- |
 | [![Glass Tide FM controls and keyboard](docs/showcase/glass-tide.jpg)](https://nevynit.github.io/miniMIDI-v2/dsp-vm/tide.html) | [![Night Train eight-track step sequencer](docs/showcase/night-train.jpg)](https://nevynit.github.io/miniMIDI-v2/sequencer/night-train.html) | [![Night Ferry MIDI and audio routing](docs/showcase/night-ferry.jpg)](https://nevynit.github.io/miniMIDI-v2/patchbay/artifacts/Night-Ferry.html) |
-| **Play here** → hold A. Switch major to minor and hear one voice move. | **Start show** → tap a step. Four more parts join at bar three. | **Start audio** → choose Fog bank. Tap Bells → Left to hear the dry bells. |
+| **Play here** → hold A. Switch major to minor and hear one voice move. | **Start show** → tap a step. Four more parts join at bar three. | **Play** → choose Fog bank. Tap Bells → Left to hear the dry bells. |
 | [Inside the synth](labs/dsp-vm/docs/glass-tide.md) | [Inside the sequencer](labs/sequencer/docs/interface.md) | [Inside the patchbay](labs/patchbay/README.md) |
 
 The browser runs the C++ engines through WebAssembly. [Step through a DSP instruction](https://nevynit.github.io/miniMIDI-v2/dsp-vm/guide.html), [run a Lua score](https://nevynit.github.io/miniMIDI-v2/lua-runtime/) or [record a single note while hearing a chord](https://nevynit.github.io/miniMIDI-v2/patchbay/). [Midnight Glass](labs/ORCHESTRATION.md#midnight-glass) sketches how those pieces fit together.

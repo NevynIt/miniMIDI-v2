@@ -17,6 +17,7 @@ def check_mmedia(browser, base):
     page.locator('#workbenches a[href="mmedia/"]').click()
     page.wait_for_selector("article .tile")
     assert page.locator("article").count() == 87
+    page.click("#sound")
     page.click("#demo")
     page.wait_for_selector("dialog[open] #keys button")
     page.click("#closePlay")
@@ -49,6 +50,8 @@ def check_studio(browser, base):
     page.goto(urljoin(base, "studio/?lang=it"))
     picker = page.locator("#studio-language")
     assert picker.input_value() == "it"
+    page.get_by_role("button", name="Attiva audio", exact=True).click()
+    page.get_by_role("button", name="Disattiva audio", exact=True).wait_for()
     page.get_by_role("button", name="▶ Simula Pico").click()
     page.wait_for_function("Ensemble.status?.sim && Ensemble.status.blocks > 100 && signal.value > 0")
     assert "Battuta" in page.inner_text("#songState")

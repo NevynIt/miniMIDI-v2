@@ -17,6 +17,7 @@
     if (Object.hasOwn(it, s)) return it[s];
     if (!/[a-z]/i.test(s)) return s;
     return s
+      .replace(/^Studio recording · (.+)\. Preview only\. Current edits stay in place\.$/, 'Registrazione di Studio · $1. Solo anteprima. Le modifiche restano invariate.')
       .replace(/^(\d+) cues played on the sequencer clock$/, '$1 automazioni eseguite dal sequencer')
       .replace(/^last setup peaked at (\d+) B$/, 'picco dell’ultima configurazione $1 B')
       .replace(/^0 B live$/, '0 B in uso')
@@ -141,6 +142,10 @@
     }
     node.childNodes.forEach(restore);
   }
+  // The USB snapshot marks these controls as English. The gallery has its own translations.
+  const sound = document.querySelector('#deck .mm-audition');
+  sound?.removeAttribute('translate');
+  sound?.removeAttribute('lang');
   const roots = document.querySelectorAll('#deck,body > .view');
   const observer = new MutationObserver(records => {
     observer.disconnect();
