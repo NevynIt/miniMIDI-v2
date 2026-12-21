@@ -6,6 +6,8 @@ Jill can start independent rounds in parallel through the coordinator or directl
 
 Jill approved [R37–R63](R32-B7.html) and delegated their starts to the coordinator. R64–R66 track the [early offline portions](R32-B6.md#what-can-run-before-the-rp2350-is-ready) of the starter synth, save recovery and pad editor. R67 tests TDM handoffs. R68 redesigns the APC interface. R69 and R70 separate the offline work in R43 and R62 from their hardware checks. R71 and R72 cover the offline and physical parts of Jill’s rotating logic analyser study. Aim for three or four independent owners when the work permits. Each listed hardware resource is exclusive for the entire claim. `bench` includes the YDs, probe and connected hubs. `rp2350` is separate until installed, then one owner takes both. `offline` uses no hardware. Follow [the teardown conditions](R32-B4.md#how-to-read-the-plan). Build toward one firmware, publish each result on its live lab page and record evidence and handback. Assigned firmware may be replaced without a backup. Keep a reboot watchdog and remote serial BOOTSEL on unprobed boards.
 
+R86–R94 are offline comparisons for Jill’s design discussion. Use completed fixtures, a silent digital sink and the existing lab pages. Keep all speakers and microphone capture off. Record evidence, alternatives and limitations for review before R32. Adoption is Jill’s decision.
+
 ## R01 | probe-hub | M | Hear each speaker through both microphones
 
 Helpful R26 for waveforms and clipping traces.
@@ -460,6 +462,96 @@ Resources bench
 
 Verify a live APC route on the [reduced bench](../../environment/BENCH.md) before relying on C’s earlier inventory. Compare R68’s page chooser and the R66 Files shortcut from each page, both release orders, all 40 pads, name preview, cancel and collisions using a disposable RAM directory. Hold key 71 and sustain through changes. Count missed releases, unintended launches and feedback gaps. Verify pad feedback with the camera procedure. Distinguish physical input, replay and any on-screen name preview. If the APC is unavailable record the missing connection. Carry physical display readability and incremental OLED timing to R61.
 
+## R86 | lua-runtime | M | Swap Lua surfaces while the music keeps playing
+
+Requires R07 R43
+
+Helpful R69 for console replay and R68 for gestures.
+
+Resources offline
+
+Reuse Atlas and the existing Lua runtime. Swap two surfaces with direct gesture bindings, opt-in bounded callbacks and feedback from applied state. Compare no script, dormant and live Lua under identical MIDI and digital audio load. Report jitter, worst block, misses, GC pauses and memory. Run a runaway page through held notes, release and Panic. Demonstrate isolation, recovery and correct feedback after switching. Share the replay and separate host figures from board estimates.
+
+## R87 | patchbay | M | Play a stock board from a MIDI keyboard with no setup
+
+Requires R06 R64 R79
+
+Helpful R75 for route changes and R77 for note ownership.
+
+Resources offline
+
+Model a stock board with any USB MIDI keyboard, an external synth and a muted or playable local synth. Operate headlessly with no PC or APC. Compare channel-preserving default fanout with explicit saved routes, including a deliberately empty setup. Try two sources, hotplug in either order, held notes, sustain, disconnect, mute and reconnect. Count echoes, duplicate attacks and stuck notes. Show which defaults were applied and why. Use simulated ports and a digital sink.
+
+## R88 | usb-descriptors | M | Fit a selectable one-synth USB profile beside Studio
+
+Requires R08 R43 R80
+
+Helpful R19 for digital capture and R84 for recovery.
+
+Resources offline
+
+Build a selectable minimal computer synth profile with one MIDI destination, mono USB recording of synthesized sound, a read-only drive containing START.HTM and a serial Lua console. Compare matched builds with full Studio, including net linked flash, RAM, endpoints, selection and recovery costs for stock RP2040 and RP2350. Exercise descriptors, MIDI to digital PCM, readback, disconnect and return to Studio offline. Label host simulation, compile checks and outstanding device tests separately. Preserve the recovery path.
+
+## R89 | virtual-rig | M | Change the patchbay view without changing the music
+
+Requires R10 R11
+
+Helpful R06 for transactions and R75 for MIDI and audio fixtures.
+
+Resources offline
+
+Use one real MIDI graph and one real digital audio graph. Show several stable views with native left and right banks, bundles and partial connection state. Start with five synths, add one and change views with a held note and running audio. Check identities, routing, events and PCM before and after navigation. Demonstrate one deliberate edit reflected across views, including a partially patched bundle. Quantify any unintended graph changes.
+
+## R90 | mmedia | M | Carry an instrument and its editors in one folder
+
+Requires R46
+
+Helpful R34 for external pages, R68 for APC layouts and R76 for digital examples.
+
+Resources offline
+
+Use a redistributable instrument with sounds, DSP, Lua, presets, an APC layout and an optional rich local page on a simulated SD volume. Show a tiny flash fallback and the same saved parameter state from each editor. Move the folder, omit the page, corrupt an asset and test version or relative-path errors. Measure storage, linked fallback cost and load cost. Share the minimal folder, state example and verification commands. Use finished fixtures with no personal libraries.
+
+## R91 | object-store | M | Save a complete performance and restore just the song
+
+Requires R46 R65
+
+Helpful R47 for the playing state and R90 for an optional instrument example.
+
+Resources offline
+
+Use disposable file-backed media. Snapshot a whole performance including song, routing, instrument, controls and effects. Restore yesterday’s song onto a different synth while preserving unrelated state. Preview dependencies, remaps and conflicts, then compare full and selective restore. Demonstrate cancellation, missing assets and interrupted writes. Keep explicit save and boot selection independent. Use a completed R46 fixture without waiting on the instrument folder experiment.
+
+## R92 | sequencer | M | Recover a phrase from a routed MIDI Memory input
+
+Requires R24 R47
+
+Helpful R06 for live route changes and R83 for timestamped replay.
+
+Resources offline
+
+Offer an optional MIDI destination named Memory. Record only events explicitly patched there. Compare two sources, an unpatched control and a mid-phrase route change. Exercise bounded history wrap, held notes, pedal and disconnect. Recover and replay an editable phrase with timing preserved. Report memory limits, retention, boundary handling and proof that unrelated traffic was never stored. Use synthetic MIDI only.
+
+## R93 | lua-runtime | M | Compare a routing snapshot with an ordered Lua macro
+
+Requires R06 R07 R43
+
+Helpful R86 for surface callbacks, R75 for route fixtures and R84 for concurrent readback.
+
+Resources offline
+
+Perform the same routing change two ways. Capture the current patch as Lua, then record the ordered edits that got there. Replay each from a simulated pad during a held note. Change a route concurrently from a second Studio-style surface. Compare intermediate and final graphs, applied revisions, feedback, conflict handling and note releases. Demonstrate a failed edit and recovery. Use the existing finished fixtures if a new experiment is unavailable.
+
+## R94 | apc-emulator | M | Control one instrument from three independent surfaces
+
+Requires R68 R78
+
+Helpful R85 for observed page behavior, R86 for Lua bindings and R90 for a sample package.
+
+Resources offline
+
+After the R85 owner has verified bench release, use a separate experiment directory and leave the design drafts intact. Operate one instrument through the APC, a P-85 keyboard wrapper and a browser. Share applied state while keeping navigation, page choice and focus local. Test simultaneous edits, stale feedback, reconnect, held notes and sustain through view changes. Show a reproducible three-surface replay and the unresolved design choices. Use simulated controls and digital rendering only.
+
 ## R74 | probe-hub | M | Build and rehearse the four-port probe offline
 
 Resources offline
@@ -706,7 +798,7 @@ Jill has the WeAct in hand. Give her a single installable UF2 with the six Studi
 
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
-Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85
+Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94
 
 Resources bench rp2350
 
