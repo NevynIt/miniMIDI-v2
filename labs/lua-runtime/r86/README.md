@@ -1,6 +1,6 @@
 # R86 · Swap Atlas surfaces under a held note
 
-[Try the silent lab](/minimidi/lua-runtime/r86.html) · [Rescue trace](results/trace.csv) · [MIDI input](results/midi.csv) · [Host runs](results/runs.csv) · [Arm estimates](results/arm.json)
+[Try Atlas](/minimidi/lua-runtime/r86.html) · [Rescue trace](results/trace.csv) · [MIDI input](results/midi.csv) · [Host runs](results/runs.csv) · [Arm estimates](results/arm.json)
 
 **Recommendation for R32** — Bind the two pages once, then close Lua. A swap only needs a picker and the applied values. Offer a private live function for a knob when someone wants a custom response. Load it in advance, reuse its tables and close it explicitly. Keeping an idle interpreter open costs as much steady memory as the non-allocating callback.
 
@@ -8,7 +8,7 @@
 
 1. Hold B4 and choose Space. Tap the sixth pad for Blend 80. Switch to Voice and use the peer control to change Blend to 32. Returning to Space lights the third pad. No key change occurred.
 2. Enable Lua on Voice, then press **Runaway test**. Space times out. The attempted turn leaves the applied value alone. The very next turn works natively and Voice still owns its state. Release B4.
-3. Press **Run rescue** for the reproducible 12-step version, including a second failure under sustain. **Replay 3,600 blocks** checks a complete performance against the native sample checksum. Browser time is for display only. All audio stays in memory.
+3. Press **Run rescue** for the reproducible 12-step version, including a second failure under sustain. **Replay 3,600 blocks** checks a complete performance against the native sample checksum. Choose **Enable sound** to hear the same samples as the scope. The guide plays one 200 ms slice per step. The full replay runs continuously. Browser timing is excluded from the measurements.
 
 ## One firmware path
 
@@ -97,6 +97,6 @@ python3 -m http.server 8108 --bind 0.0.0.0 --directory dist
 /opt/browser-venv/bin/python r86/browser.py http://127.0.0.1:8108/
 ```
 
-Use the existing server when running. The first target checks native and Wasm traces, the independent MIDI reader, the failure drill and both CPU exercises, then builds the lab page. The second runs the paced comparison and writes local results under `build-r86/`. Set `R86_CPU` to an available CPU if needed. The site uses the reviewed tables in `r86/results/`. No audio, microphone, MIDI device, board, probe or user storage is opened.
+Use the existing server when running. The first target checks native and Wasm traces, the independent MIDI reader, the failure drill and both CPU exercises, then builds the lab page. The second runs the paced comparison and writes local results under `build-r86/`. Set `R86_CPU` to an available CPU if needed. The site uses the reviewed tables in `r86/results/`. The measurements run in memory. The page starts muted and needs no input devices.
 
 Prior results checked locally include [R07](../r07/README.md) at `be022f0b0d8e`, [R43](../r43/README.md) at `0bf8326e4251` and [R69](../r69/README.md) at `9cd57c266eff`. [Preparation](prepare.sh) reads R68 picker and gestures from APC `baf530e65e5c` and reuses the R69 preparation for Sequencer R47 `3027d79abf03`. The console rehearsal matches all ten R47 settings checkpoints. R43 verification here reads its saved transcript.

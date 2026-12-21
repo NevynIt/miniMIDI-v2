@@ -11,7 +11,7 @@ struct Session {
   mm::Station station{files};
   std::optional<Surface> desk;
   Capture sink;
-  int16_t samples[256]{};
+  int16_t samples[256]{}, recent[150 * 64]{};
   unsigned block = 0, step = 0;
 };
 std::unique_ptr<Session> run;
@@ -35,10 +35,15 @@ API void advance(int count, int workload) {
       ++r.step;
     else
       r.step = 0;
-    for (int i = 0; i < 64; i++)
+    for (int i = 0; i < 64; i++) {
+      r.recent[n * 64 + i] = r.sink.pcm[i];
       r.samples[(r.block % 4) * 64 + i] = r.sink.pcm[i];
+    }
     ++r.block;
   }
+}
+API const int16_t *recent() {
+  return run->recent;
 }
 API const int16_t *wave() {
   return run->samples;

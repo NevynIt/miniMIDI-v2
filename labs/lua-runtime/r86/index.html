@@ -15,10 +15,11 @@
     </svg>miniMIDI
   </a>
   <nav><a href="#timing">Measurements</a><a href="./">Lua studio</a></nav>
+  <!--sound-->
 </header>
 <main>
   <div class="intro">
-    <div><small>R86 / Silent WebAssembly · 48 kHz</small>
+    <div><small>R86 / WebAssembly · 48 kHz</small>
       <h1>Atlas <span>Surface lab</span></h1>
       <p>Hold B4 and swap Voice for Space. The key stays down while the controls change.</p>
     </div>
@@ -67,7 +68,7 @@
         <textarea id="code" rows="13" spellcheck="false" aria-label="Lua page source"></textarea>
         <div class="row"><button id="commit">Bind &amp; close</button><button class="lime" id="live">Run live</button><button id="stock">Original</button></div>
       </details>
-      <p class="fine">The waveform comes from Atlas and its Fixed16 Echo. All samples stay in memory. No speakers, microphones or MIDI devices are opened.</p>
+      <p class="fine">Enable sound to hear the waveform from Atlas and its Fixed16 Echo. Each rescue step plays a 200 ms slice. The controls and MIDI replay play continuously.</p>
     </fieldset>
   </div>
   <section id="timing">

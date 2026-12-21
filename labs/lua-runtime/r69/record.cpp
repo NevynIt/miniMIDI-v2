@@ -1,9 +1,27 @@
 // Adapted from R47 console.cpp. One applied settings owner across all Lua states.
 #include "record.hpp"
+#ifdef __EMSCRIPTEN__
+#include <emscripten/emscripten.h>
+#endif
 namespace recording {
 mini::Sequencer song;
+#ifdef __EMSCRIPTEN__
+// Browser only. Monitor the actual sequencer output, including Lua expressions,
+// partial commands once completed, and notes read back from a recorded take.
+EM_JS(void, preview, (int key, int velocity), {
+  if (Module["onNote"]) Module["onNote"](key, velocity);
+});
+static void monitor(void *, const mini::Output &out) {
+  const auto &m = out.midi;
+  if (m.on() || m.off()) preview(m.a, m.on() ? m.b : 0);
+}
+#endif
 Owner &owner() {
+#ifdef __EMSCRIPTEN__
+  static Owner deck(song, 7, {nullptr, monitor});
+#else
   static Owner deck(song, 7);
+#endif
   return deck;
 }
 static int start(lua_State *L) {

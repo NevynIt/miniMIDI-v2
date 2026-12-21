@@ -15,18 +15,21 @@
     </svg>miniMIDI
   </a>
   <nav><a href="#learn">Record a take</a><a href="#evidence">Results</a><a href="./">Lua studio</a></nav>
+  <!--sound-->
 </header>
 <main>
-  <small>R93  /  Lua + Patchbay  /  Silent replay</small>
+  <small>R93  /  Lua + Patchbay  /  Stereo replay</small>
   <h1>Snapshot <em>or</em> macro?</h1>
   <p class="lead">Two players hold the same C4. One pad recalls the finished patch. The other repeats the moves that made it. Watch the Cue feed.</p>
   <fieldset id="desk" disabled>
     <div class="row bar" id="cases" aria-label="Replay scenarios"></div>
     <div id="pair" class="pair"></div>
+    <p class="listenHint">Enable sound to compare Snapshot on the left and Macro on the right. Each step holds C4 longer so you can hear Cue’s brighter tone over the backing rhythm.</p>
     <div id="transport">
       <div class="row between">
         <div class="row">
           <button class="primary" id="play">Play both</button>
+          <button id="raw" title="Original 4,096 frames at 48 kHz, Main and Cue mixed per pad">Play 85 ms render</button>
           <button id="back" aria-label="Previous event">←</button>
           <button id="next">Next event →</button>
         </div>
@@ -113,7 +116,7 @@
       <div><strong>1,620 runs</strong><p>Ten Studio writes tested at 81 positions on each pad. Both players released every time, including on the switch itself.</p></div>
       <div><strong>68 bytes</strong><p>Both prepared pads in the Arm builds. The Lua loader peaked at 4,755 bytes of heap, then closed before playback.</p></div>
     </div>
-    <p>Fixed16 Patchbay, 48 kHz, 32 frames per block. The controls replay a short clip one event at a time. These USB and TDM links are simulated. No device, speaker or microphone opens.</p>
+    <p>Fixed16 Patchbay, 48 kHz, 32 frames per block. The controls replay a short clip one event at a time. The 85 ms render uses the original Main and Cue samples mixed per side. The longer preview follows the applied routes and held notes, with a pulse cut from the recorded backing. USB and TDM are simulated.</p>
     <div class="row downloads">
       <a href="r93-snapshot.lua" download>Snapshot Lua</a>
       <a href="r93-macro.lua" download>Macro Lua</a>

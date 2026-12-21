@@ -13,11 +13,19 @@ Bank bank;
 std::string sources[2], output;
 unsigned authorSlot = 0;
 bool author = false;
+// Keep the measured Main and Cue samples separate from the slow event monitor.
+float pcm[2][2][(limit - first) * period];
 void captureText() {
   sources[0] = exportLua(capture(rack->read()));
   sources[1] = exportLua(recorder.take);
 }
 } // namespace
+API const float *channel(unsigned pad, unsigned bus) {
+  return pcm[pad & 1][bus & 1];
+}
+API const int16_t *backing() {
+  return bed[0];
+}
 API int startTake() {
   author = true;
   recorder = {};
@@ -99,6 +107,11 @@ API const char *runPad(unsigned pad, unsigned index, unsigned fieldMask, unsigne
     Tick row{i};
     if (!replay.tick(r, bank, pad, test, row)) return "";
     report.sample(r, row);
+    for (unsigned sample = 0; sample < period; ++sample) {
+      auto at = (i - first) * period + sample;
+      pcm[pad][0][at] = r.mainPCM()[sample] / 32768.f;
+      pcm[pad][1][at] = r.cuePCM()[sample] / 32768.f;
+    }
     char line[320];
     report.row(line, test, pad, row);
     output += '\n';

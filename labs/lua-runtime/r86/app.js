@@ -40,7 +40,16 @@ async function start() {
   const canvas = $("scope");
   const ctx = canvas.getContext("2d");
   let s, current = -1, scripts, pressed, mode, action, running, due, clock;
+  function advance(blocks, workload) {
+    m._advance(blocks, workload);
+    // A throttled output clock must not queue a backlog behind the controls.
+    if (!LabSound.enabled || LabSound.queued > 0.18) return;
+    const at = m._recent() >> 1;
+    const mono = Float32Array.from(m.HEAP16.subarray(at, at + blocks * 64), x => x / 32768);
+    LabSound.pcm(mono);
+  }
   function fresh(profile=1) {
+    LabSound.stop();
     if (!m._fresh(profile)) throw Error("Atlas setup failed");
     scripts = [source(0),source(1)];
     current = -1;
@@ -156,7 +165,8 @@ async function start() {
     const key=s.panic?91:81;
     midi(1,144,98,127);midi(1,144,key,127);midi(1,128,key,0);midi(1,128,98,0);
     pressed=false;
-    m._advance(4,0);
+    LabSound.stop();
+    advance(4,0);
   });
   $("restart").onclick=edit(()=>{fresh();$("compareResult").textContent="Ready for a fresh pass.";});
   $("code").oninput=()=>{scripts[s.page]=$("code").value;};
@@ -194,7 +204,8 @@ async function start() {
     if(action===11) {manual();paint();return;}
     action++;
     if(!m._guide(action)) throw Error("Guide failed");
-    m._advance(150,0);
+    LabSound.stop();
+    advance(150,0);
     pressed=action<6;
     $("tip").textContent=walk[action];
     $("notice").textContent=action===5||action===9?"Space stopped at the instruction limit. Voice kept its private Lua state.":
@@ -205,7 +216,7 @@ async function start() {
   }
   $("auto").onclick=()=>{
     if(mode!=="walk"||action===11){manual();next();running=true;}
-    else {running=!running;due=performance.now()+1650;}
+    else {running=!running;due=performance.now()+1650;if(!running) LabSound.stop();}
     paint();
   };
   $("next").onclick=()=>{running=false;next();};
@@ -225,7 +236,8 @@ async function start() {
       const blocks=Math.min(75,Math.floor((t-clock)*.75));
       if(blocks>0) {
         const n=mode==="pass"?Math.min(blocks,3600-s.block):blocks;
-        m._advance(n,mode==="pass"?1:0);
+        if (s.panic) m._advance(n,0);
+        else advance(n,mode==="pass"?1:0);
         clock=blocks===75?t:clock+n/.75;
         paint();
         if(mode==="pass"&&s.block===3600){

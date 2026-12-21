@@ -10,7 +10,7 @@
 <header><div class="wrap bar">
 <a class="brand" href="/minimidi" aria-label="Back to miniMIDI index"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M7 14v4m4-9v14m5-18v22m5-16v10m4-8v6" stroke="#151a20" stroke-linecap="round" stroke-width="2.6"/></svg><strong>miniMIDI</strong><span>Lua studio</span></a>
 <nav id="tabs" aria-label="Workspace"><button data-page="studio" class="selected">Studio</button><button data-page="binary">Binary lab</button><button data-page="library">Files &amp; bindings</button><button data-page="trace">Trace</button></nav>
-<div class="row"><button id="listen" title="Toggle playback of the instrument"><i data-icon="sound"></i> Audio off</button><button id="panic" title="Stop held notes, patterns and effects"><i data-icon="stop"></i> Panic</button></div>
+<div class="row"><!--sound--><button id="panic" title="Stop held notes, patterns and effects"><i data-icon="stop"></i> Panic</button></div>
 </div></header>
 <main class="wrap">
 <!--r69-->
@@ -27,7 +27,7 @@
 <label id="parameter"><span><span id="parameterLabel">Tempo</span><b id="parameterValue">108</b></span><input aria-label="Patch parameter" id="amount" type="range"></label>
 <label><span>Gain <b id="gainValue">40%</b></span><input id="gain" aria-label="Gain" type="range" min="0" max="1" step="0.01" value=".4"></label></div>
 <div id="keys" aria-label="Play notes with mouse or keyboard"></div>
-<div class="scale"><span id="pattern">Play a note to listen</span><span>A – K &nbsp; / &nbsp; C4 – C5</span></div>
+<div class="scale"><span id="pattern">Muted</span><button class="plain" id="audition">Preview patch</button><span>A – K &nbsp; / &nbsp; C4 – C5</span></div>
 </div>
 </div>
 <div class="studioGrid">
@@ -47,7 +47,7 @@
 </div></div>
 </section>
 <section id="binary" class="page" hidden>
-<div class="intro"><div><h1>Binary lab</h1><p>Pack a Lua table, edit individual bytes and try another format.</p></div><select id="codecDemo" aria-label="Format examples"><option>Note packet</option><option>Network message</option><option>Float inspection</option></select></div>
+<div class="intro"><div><h1>Binary lab</h1><p>Pack or unpack to hear the notes, pitch or gain in the bytes. Custom formats play the first 12 bytes as pitches.</p></div><select id="codecDemo" aria-label="Format examples"><option>Note packet</option><option>Network message</option><option>Float inspection</option></select></div>
 <div class="pair">
 <div class="panel fields"><h2><i data-icon="code"></i> Lua table</h2>
 <label>Format<textarea rows="2" id="schema" spellcheck="false"></textarea></label>
@@ -77,7 +77,7 @@
 <div class="stack">
 <div class="panel fields">
 <h2>Instrument settings</h2><p>Keep the current sound, mappings and pattern in a portable image. Startup source is saved separately as <code>/sd/boot.lua</code>.</p>
-<div class="row flow"><button id="saveCfg">Save</button><button id="loadCfg">Recall</button><button id="exportCfg">Export .mml</button><button id="importCfg">Install .mml</button></div>
+<div class="row flow"><button id="previewCfg">Preview patch</button><button id="saveCfg">Save</button><button id="loadCfg">Recall</button><button id="exportCfg">Export .mml</button><button id="importCfg">Install .mml</button></div>
 </div>
 <div class="panel fields"><div class="row between"><h2>Module bindings</h2><input id="filter" type="search" placeholder="Filter names" aria-label="Filter bindings"></div><div id="bindings"></div></div></div>
 </div></section>

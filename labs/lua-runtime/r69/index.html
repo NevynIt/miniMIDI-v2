@@ -164,16 +164,17 @@
   <body>
     <header>
       <a href="/minimidi" class="brand" aria-label="miniMIDI labs index"
-        ><svg width="32" height="32" viewBox="0 0 32 32">
+        ><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
           <rect width="32" height="32" rx="8" fill="currentColor" />
           <path d="M7 14v4m4-9v14m4-7v4m4-13v18m4-14v10" stroke="#d0f882" stroke-width="2.6" /></svg
         >miniMIDI</a
       ><div class="row"><a href="r43.html">R43 bench log</a><a href="./">Lua studio</a></div>
+      <!--sound-->
     </header>
     <main>
       <div class="summary">
         <div>
-          <small>R69 · SILENT SIMULATION</small>
+          <small>R69 · CONSOLE SIMULATION</small>
           <h1>Three consoles, one song</h1>
         </div>
         <div id="readout" role="status">Record start<b id="applied">Loading…</b><span id="stats"></span></div>
@@ -186,9 +187,10 @@
           </p>
           <button class="accent" id="demo">Try three values</button>
         </div>
+        <p>Enable sound to hear the three replies as a chord or follow track 3. Try <code>mm.seq.note(60,90)</code> in any shell and <code>mm.seq.note(60,0)</code> in another.</p>
         <div class="row" id="take">
           <div>
-            <strong>Silent take · track 3</strong> · <span id="frame">Frame 0</span>
+            <strong>Guided take · track 3</strong> · <span id="frame">Frame 0</span>
             <p id="guide" role="status">Send one step at a time to the terminals below.</p>
           </div>
           <button id="step" class="accent">1. Choose first note</button>
@@ -221,6 +223,7 @@
           Type <code>:status</code> for native diagnostics or <code>exit</code> to release a shell. The
           browser simulates links and stores no settings on a board.
         </p>
+        <button id="settings">Play 10 settings</button> · Play and First note use different pitches. Each revision moves the pair up a step.
         <a href="r69.txt">Open full transcript</a>
         <pre id="trace"><!--trace--></pre>
       </details>
@@ -229,7 +232,16 @@
     <script>
       (async () => {
         const $ = (s) => document.querySelector(s);
-        const m = await ThreePorts({ noInitialRun: true });
+        const held = new Map();
+        window.addEventListener("soundmute", () => held.clear());
+        const m = await ThreePorts({
+          noInitialRun: true,
+          onNote(key, velocity) {
+            held.get(key)?.();
+            held.delete(key);
+            if (velocity && LabSound.enabled) held.set(key, LabSound.note(key, velocity, 4, 0, 0, true));
+          },
+        });
         const call = (name, args = [], ret = "number") => m.cwrap(name, ret, args);
         const send = call("sendChunk", ["number", "string"], null),
           read = call("receiveChunk", ["number"], "string"),
@@ -306,12 +318,30 @@
             pump: () => {
               if (pause.ariaPressed !== "true") {
                 const out = read(i);
-                if (out) write(out);
+                if (out) {
+                  write(out);
+                  for (const line of out.trim().split("\n")) {
+                    // A numeric reply picks a scale degree from its tens digit.
+                    if (/^\d+$/.test(line)) {
+                      const pitch = [48,50,53,57,60,62,65,69][Math.floor(Number(line)/10)%8];
+                      LabSound.note(pitch, 82, 0.72, i*0.095, (i-1)*0.6);
+                    }
+                    const mode = /^(read|busy|applied)\s+(play|firstNote)\s+(\d+)/.exec(line);
+                    if (mode) setting(mode[2], +mode[3], 0, i-1);
+                  }
+                }
               }
             },
           };
         });
         $("#demo").onclick = () => terms.forEach((t, i) => t.submit("x=" + 11 * (i + 1) + "; print(x+1)"));
+        function setting(mode, rev, delay, side) {
+          LabSound.note((mode === "play" ? 50 : 57) + 2*(rev%6), 66, 0.32, delay, side*0.55);
+        }
+        $("#settings").onclick = () => {
+          [...$("#trace").textContent.matchAll(/^@ \w+ (play|firstNote) (\d+|false)/gm)]
+            .forEach(([,mode,rev], i) => setting(mode, Number(rev) || 0, i*0.21, 0));
+        };
         const steps = [
           ["Choose first note", 0, "mm.seq.recordStart('firstNote')", "USB sets the shared trigger."],
           ["Arm track 3", 1, "mm.seq.record(3)", "UART0 arms the recorder. The frame stays still."],

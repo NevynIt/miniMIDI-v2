@@ -1,6 +1,7 @@
+import json
 from pathlib import Path
+
 from playwright.sync_api import sync_playwright
-import re, json
 
 errors = []
 
@@ -20,12 +21,10 @@ def ss(p, name):
 
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(
-        args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"]
-    )
+    browser = pw.chromium.launch(args=["--no-sandbox", "--mute-audio"])
 
     def page(w, h):
-        p = browser.new_page(viewport=dict(width=w, height=h), accept_downloads=True)
+        p = browser.new_page(viewport={"width": w, "height": h}, accept_downloads=True)
         p.set_default_timeout(4000)
         p.on("pageerror", lambda e: errors.append(str(e)))
         p.add_init_script("""window.rms=0;
@@ -67,7 +66,7 @@ with sync_playwright() as pw:
         with p.expect_file_chooser() as picker:
             click(i)
         picker.value.set_files(
-            dict(name=name, mimeType="application/octet-stream", buffer=b)
+            {"name": name, "mimeType": "application/octet-stream", "buffer": b}
         )
 
     ss(p, "studio")
@@ -78,7 +77,7 @@ with sync_playwright() as pw:
     wait("dialogTitle", "Credits")
     p.keyboard.press("Escape")
     click("listen")
-    wait("listen", "Audio on")
+    wait("listen", "Mute sound")
     click("run")
     wait("log", "Orbit installed")
     p.wait_for_function("window.rms>.00001")
@@ -157,8 +156,7 @@ with sync_playwright() as pw:
     tab("studio")
     wait("pattern", "32 steps")
     assert p.input_value("#patch") == "echo"
-    wait("listen", "Audio on")
-    click("listen")
+    wait("listen", "Enable sound")
     tab("trace")
     click("record")
     tab("studio")

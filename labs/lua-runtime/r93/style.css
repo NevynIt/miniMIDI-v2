@@ -100,3 +100,4 @@ tr.selected{background:#e2ebdb}
   .downloads{gap:13px}
   textarea{font-size:13px}
 }
+.listenHint{margin:12px 0 8px;font-size:14px;line-height:1.45}

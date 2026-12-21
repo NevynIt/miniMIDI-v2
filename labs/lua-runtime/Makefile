@@ -16,6 +16,11 @@ test: native
 web:
 	emcmake cmake -S . -B build-web -G Ninja -DCMAKE_BUILD_TYPE=Release
 	cmake --build build-web -j $(JOBS)
+	emcmake cmake -S tide -B build-web/tide -G Ninja -DCMAKE_BUILD_TYPE=Release
+	cmake --build build-web/tide --target tide_web -j $(JOBS)
+	if test -f build-r69/wasm/CMakeCache.txt; then cmake --build build-r69/wasm --target rehearsal -j $(JOBS); fi
+	if test -f build-r86/wasm/CMakeCache.txt; then cmake --build build-r86/wasm --target surfaces -j $(JOBS); fi
+	if test -f build-r93/wasm/CMakeCache.txt; then cmake --build build-r93/wasm --target recall -j $(JOBS); fi
 	python3 tools/web.py
 serve: web
 	python3 -m http.server 8108 --directory dist

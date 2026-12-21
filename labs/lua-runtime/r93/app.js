@@ -110,7 +110,7 @@ async function start(){
     card.querySelector("button").onclick=()=>{
       pause();
       frames[i]=decode(replay(i,scenario,...args));
-      show(2197);
+      show(2197,i);
       card.animate([{transform:"scale(.99)"},{transform:"scale(1)"}],{duration:160});
     };
     $("pair").append(card);
@@ -123,14 +123,46 @@ async function start(){
     $("cases").append(b);
     return b;
   });
+  // Stretch the event timeline, not the sampling rate. Use the actual backing
+  // as a percussive loop and hold each source's C4 only on its applied buses.
+  const at=m._backing()>>1;
+  const bed=Float32Array.from(m.HEAP16.subarray(at,at+4096),
+      (x,i)=>x/32768*Math.min(1,i/96,(4095-i)/160));
+  const pulse=new Float32Array(48000);
+  for(let i=0;i<4;i++) pulse.set(bed,i*12000);
+  const silence=new Float32Array(pulse.length);
+  function listen(rows,only){
+    if(!LabSound.enabled) return;
+    LabSound.stop();
+    const backing=rows.map((r,i)=>{
+      if(only!==undefined&&only!==i) return silence;
+      const pan=i?1:-1;
+      const level=((r.gates&1)+(r.gates>>1&1))*35;
+      if(r.graph&2) LabSound.note(60,level,1.22,0,pan);
+      if(r.graph&4) LabSound.note(60,level,1.22,0,pan,true);
+      return r.graph&8?pulse:silence;
+    });
+    if(backing.includes(pulse)) LabSound.clip(...backing);
+  }
+  $("raw").onclick=()=>{
+    pause();
+    if(!LabSound.enabled){$("explain").textContent="Choose Enable sound first, then play the render.";return;}
+    const clips=[0,1].map(pad=>{
+      const main=m._channel(pad,0)>>2, cue=m._channel(pad,1)>>2;
+      return Float32Array.from(m.HEAPF32.subarray(main,main+4096),(x,i)=>x+m.HEAPF32[cue+i]);
+    });
+    LabSound.clip(...clips);
+  };
   function pause(){
+    LabSound.stop();
     clearInterval(timer);timer=0;
     $("play").textContent="Play both";
   }
-  function show(t){
+  function show(t,only){
     slot=t;
     $("scrub").value=t;
     const [a,b]=frames.map(rows=>rows.get(t));
+    listen([a,b],only);
     $("clock").textContent=`Frame ${fmt(a.frame)} · Block ${fmt(t)}`;
     $("back").disabled=t<=2160;
     $("next").disabled=t>=events.at(-1);
@@ -180,11 +212,11 @@ async function start(){
   function step(){
     const next=events.find(i=>i>slot);
     if(next) show(next);
-    if(slot>=events.at(-1)) pause();
+    if(slot>=events.at(-1)) {clearInterval(timer);timer=0;$("play").textContent="Play both";}
   }
   $("play").onclick=()=>{
     if(timer){pause();$("play").textContent="Continue";return;}
-    if(slot>=events.at(-1)||$("play").textContent!=="Continue") show(2160);
+    show(slot>=events.at(-1)||$("play").textContent!=="Continue"?2160:slot);
     $("play").textContent="Pause";
     timer=setInterval(step,1430);
   };

@@ -5,6 +5,8 @@ import pathlib
 import shutil
 from html import escape
 
+from sound import with_sound
+
 root = pathlib.Path(__file__).resolve().parents[1]
 html = (root / "web/index.html").read_text()
 for target, source in [
@@ -29,6 +31,54 @@ html = html.replace(
 (root / "dist").mkdir(exist_ok=True)
 
 links = []
+tide = root / "build-web/tide/tide_web.js"
+if tide.exists():
+    # The hosted demo has no serial, device chooser or capture path.
+    folder = root / "tide"
+    page = (folder / "standalone.html").read_text()
+    notices = "\n\n".join(
+        (root / f).read_text()
+        for f in (
+            "tide/duet/LICENSE",
+            "tide/duet/vm/NOTICE.md",
+            "vendor/LUA-LICENSE.txt",
+        )
+    )
+    page = page.split("<!--board-->")[0] + (
+        "<details><summary>Credits and licenses</summary>"
+        '<pre style="white-space:pre-wrap;overflow-wrap:anywhere">'
+        + escape(notices)
+        + "</pre></details></body></html>"
+    )
+    page = (
+        page.split("<!--device-->")[0]
+        + '<p id="info" role="status">Loading the Fixed16 duet…</p>'
+        + page.split("<!--end-device-->")[1]
+    )
+    panel = (root / "ensemble/page.html").read_text()
+    assert (root / "ensemble/show.lua").read_text().strip() in panel
+    panel = (
+        panel.replace("Run the duet on Pico.", "Run the duet in your browser.")
+        .replace("Pico console", "Lua console")
+        .replace("Connect Pico, then play", "Play")
+        .replace("Connect Pico", "Loading…")
+        .replace("Waiting for board readback", "Loading the patches…")
+    )
+    page = (
+        page.replace("<!--studio-->", '<a href="../">Lua studio</a>')
+        .replace("Live USB input spectrum", "Recent stereo peaks")
+        .replace("<!--PAGE-->", panel)
+        .replace(
+            "/*SCRIPT*/", tide.read_text() + "\n" + (folder / "browser.js").read_text()
+        )
+    )
+    target = root / "dist/tide"
+    target.mkdir(exist_ok=True)
+    (target / "index.html").write_text(with_sound(page))
+    links.append(
+        '<a href="tide/" style="color:var(--mint)">Tide · Play a Lua duet ↗</a>'
+    )
+
 recall = root / "build-r93/wasm/recall.js"
 if recall.exists():
     folder = root / "r93"
@@ -43,7 +93,7 @@ if recall.exists():
         page = page.replace(
             "<!--" + marker + "-->", content.replace("</script>", "<\\/script>")
         )
-    (root / "dist/r93.html").write_text(page)
+    (root / "dist/r93.html").write_text(with_sound(page))
     links.append(
         '<a href="r93.html" style="color:var(--mint)">R93 · Snapshot or macro? ↗</a>'
     )
@@ -75,7 +125,7 @@ if surface.exists():
         page = page.replace(
             "<!--" + marker + "-->", content.replace("</script>", "<\\/script>")
         )
-    (root / "dist/r86.html").write_text(page)
+    (root / "dist/r86.html").write_text(with_sound(page))
     links.append(
         '<a href="r86.html" style="color:var(--mint)">R86 · Atlas surfaces ↗</a>'
     )
@@ -100,14 +150,14 @@ if rehearsal.exists():
             rehearsal.read_text().replace("</script>", "<\\/script>"),
         )
     )
-    (root / "dist/r69.html").write_text(simulator)
+    (root / "dist/r69.html").write_text(with_sound(simulator))
     capture = json.loads((root / "r43/results/trial.json").read_text())
     report = (
         (root / "r43/index.html")
         .read_text()
         .replace("<!--capture-->", json.dumps(capture).replace("<", "\\u003c"))
     )
-    (root / "dist/r43.html").write_text(report)
+    (root / "dist/r43.html").write_text(with_sound(report))
     links.extend(
         [
             '<a href="r43.html" style="color:inherit">R43 · USB + UART bench log ↗</a>',
@@ -121,4 +171,4 @@ if links:
         + "".join(links)
         + "</div>"
     )
-(root / "dist/index.html").write_text(html.replace("<!--r69-->", bar))
+(root / "dist/index.html").write_text(with_sound(html.replace("<!--r69-->", bar)))

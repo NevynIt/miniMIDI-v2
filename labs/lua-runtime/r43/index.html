@@ -44,6 +44,7 @@
     #log { border-radius:14px; background:#102e2e; color:#f8faef; min-width:0; padding:10px 18px }
     .line { display:grid; grid-template-columns:61px 1.25fr 1fr; gap:12px; align-items:baseline;
       padding:10px 0; font:14px/1.55 ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere; tab-size:3 }
+    .line.playing { background:#234f49; border-radius:5px }
     .line+.line { border-top:1px solid #284644 }
     .port { color:#8ce4e4 }
     .CDC { color:#ffd68f }
@@ -83,7 +84,8 @@
       </svg>miniMIDI
     </a>
     <a href="./">Lua studio</a>
-  </header>
+    <!--sound-->
+</header>
   <main>
     <div class="intro">
       <div>
@@ -92,7 +94,7 @@
         <p>Arm track 3 over UART0. Play a note over USB. Close both Lua shells.<br>
           The sequencer keeps recording in RAM.</p>
       </div>
-      <a class="try" href="r69.html#take">Try the silent simulation ↗</a>
+      <a class="try" href="r69.html#take">Try the simulation ↗</a>
     </div>
     <dl aria-label="Measured on YD A">
       <div><dt>Replies checked</dt><dd>128 / 128</dd><dd>USB CDC + UART0</dd></div>
@@ -109,6 +111,8 @@
           <small>From the bench log</small>
           <h2 id="heading"></h2>
           <p id="caption"></p>
+          <p><button id="phrase">Play exchange</button></p>
+          <p id="key">Enable sound, then choose a test. USB replies play on the left, UART on the right. The two takes use their recorded MIDI keys and velocities. Empty replies are rests.</p>
           <a href="r43.txt">Full serial transcript ↗</a>
         </aside>
         <div id="log" aria-label="Selected commands and replies"></div>
@@ -122,7 +126,7 @@
   </main>
   <footer>
     <a href="r69.html">Three-console simulator ↗</a>
-    <span>Silent test · no browser hardware access</span>
+    <span>Silent bench capture · browser preview only</span>
   </footer>
   <script type="application/json" id="capture"><!--capture--></script>
   <script>
@@ -151,10 +155,10 @@
        [14,15,16,18,19,20,21]],
       ["Record", "Check the applied setting",
        "A split USB command selected Play at revision 2. First note returned busy during the take. After Stop, both ports agreed on First note at revision 3.",
-       [22,23,24,25,27,28,30,32,33,34]],
+       [22,23,24,25,27,28,30,31,32,33,34]],
       ["Exit Lua", "The clock keeps moving",
        "Track 3 kept recording as both shells closed. Native status showed zero Lua allocation. A new USB shell found frame 18,336, up from 13,248. The state fields are playing, armed track, recorder, frame and row count.",
-       [35,38,39,40,41,42,43]],
+       [35,38,39,40,41,42,43,44]],
       ["Recovery", "Interrupt a busy shell",
        "While USB ran a loop, UART0 stopped the transport with native Panic. Ctrl-C ended the loop. Even after an intentional allocation failure, the native prompt and Lua answered again.",
        [62,63,64,66,67,69,70,71]],
@@ -165,9 +169,42 @@
        "USB applied Play, then closed before the delayed reply. UART0 saw revision 4 and the new USB shell confirmed it. Retrying the write would have changed the revision again.",
        [77,78,79,80,81,83,84,85]]
     ];
+    const help = $("key").textContent;
+    let highlights = [];
+    function clear() {
+      highlights.forEach(clearTimeout);
+      highlights = [];
+      for (const el of $("log").children) el.classList.remove("playing");
+    }
+    window.addEventListener("soundmute", clear);
+    function play(ids) {
+      clear();
+      LabSound.stop();
+      if (!LabSound.enabled) return;
+      $("key").textContent = help;
+      // The transcript has order but no per-command timestamps. Give each
+      // exchange an eighth note. Reply length selects a pentatonic degree.
+      const beat = 0.19;
+      const rows = ids.map(id => events[id]);
+      rows.forEach(([port, tx, rx], j) => {
+        const line = $("log").children[j];
+        const pan = port === "CDC" ? -0.65 : port === "UART0" ? 0.65 : 0;
+        const note = /^mm\.seq\.note\((\d+),(\d+)\)/.exec(tx);
+        if (note && rx === "true" && Number(note[2])) {
+          const off = rows.findIndex(([,cmd], k) => k>j && cmd === "mm.seq.note(" + note[1] + ",0)");
+          LabSound.note(+note[1], +note[2], beat * (off>j ? off-j : 1), j*beat, pan, true);
+        } else if (rx && !note) {
+          const degree = [0,3,5,7,10][rx.length % 5];
+          LabSound.note(62 + degree, 52, 0.29, j*beat, pan, port === "UART0");
+        }
+        highlights.push(setTimeout(() => line.classList.add("playing"), j*beat*1000),
+          setTimeout(() => line.classList.remove("playing"), (j+1)*beat*1000));
+      });
+    }
     function show(i) {
       const [,title,caption,ids] = cases[i];
       $("heading").textContent = title;
+      $("phrase").onclick = () => play(ids);
       $("caption").textContent = caption;
       $("log").replaceChildren();
       for(const index of ids) {
@@ -187,7 +224,7 @@
     cases.forEach(([label],i) => {
       const b = document.createElement("button");
       b.textContent = label;
-      b.onclick = () => show(i);
+      b.onclick = () => {show(i); play(cases[i][3]);};
       $("cases").append(b);
     });
     show(3);
