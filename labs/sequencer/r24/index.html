@@ -19,6 +19,7 @@ h1,h2,p{margin:0}
 h1{font:normal clamp(40px,5.3vw,72px)/1 Georgia,'Liberation Serif',serif;letter-spacing:-.055em}
 h2{font-size:19px;letter-spacing:-.035em}
 .intro{margin:26px 0 20px}
+.intro{flex-wrap:wrap}.intro button{white-space:nowrap}
 .intro p{font-size:16px;margin-top:8px;color:var(--mute)}
 small,.tag,.mono{font:600 12px/1.35 var(--mono);letter-spacing:.03em}
 small{text-transform:uppercase;display:block;font-size:11px;letter-spacing:.09em;color:var(--accent);margin-bottom:6px}
@@ -66,13 +67,14 @@ footer{margin:18px 0 28px}
 <header>
   <a class="brand" href="/minimidi" aria-label="miniMIDI Labs index"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#221e3c"/><path stroke="#d8fb83" stroke-width="3.5" stroke-linecap="round" d="M7 21V11m6 13V7m6 14V11m6 4V7"/></svg>miniMIDI</a>
   <nav aria-label="Local files"><button id="open">Open</button><input id="file" type="file" accept=".json" hidden><button id="save">Save take</button></nav>
+ <!-- SOUND -->
 </header>
 <main>
   <div class="line intro"><div>
     <small>Sequencer / 24 &nbsp; · &nbsp; Afterimage</small>
     <h1>Keep the last eight.</h1>
     <p>It’s bar 10. You never pressed Record. Bring back the phrase you just played.</p>
-  </div><span class="tag">Silent simulation</span></div>
+  </div><div class="buttons"><button class="primary" id="hearTake" disabled>Play take</button><button id="hearJump" disabled>Play jump</button></div></div>
   <div class="bar">
     <select id="mode" aria-label="Capture scenario">
       <option value="normal">Full performance</option><option value="short">Too soon</option>

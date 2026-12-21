@@ -1,5 +1,5 @@
 // All connections, history, editing and timed deliveries run in the C++ owner.
-// This page is a silent reader of those deliveries.
+// The optional monitor only reads the recovered take and its deliveries.
 'use strict';
 const $=q=>document.querySelector(q);
 const sources=['Keys','Pads','Dial'],colors=['#82efcc','#beabff','#ff997d'];
@@ -131,7 +131,29 @@ function setFrame(f){
   $('#line').style.left=100*f/take.length+'%';
   $('#timer').textContent=(f/take.rate).toFixed(2)+' / '+(take.length/take.rate).toFixed(2)+' s';
 }
+function listen() {
+  LabPreview.play({
+    frames:take.length, position:()=>Math.max(0,(performance.now()-startTime)*48),
+    render(ctx,bus) {
+      const monitor=scoreMonitor(ctx,bus);
+      const send=(at,src,st,a,b)=>monitor.send(at,src===1?2:0,st,a,b,src,0);
+      const {held,sustained,pedals,programPlusOne}=take.opening;
+      for (let ch=0;ch<16;ch++) for (let src=0;src<sources.length;src++) {
+        if (programPlusOne[ch]) send(0,src,192+ch,programPlusOne[ch]-1,0);
+        if (pedals[src] & (1<<ch)) send(0,src,176+ch,64,127);
+      }
+      for (const [,src,st,a,b] of sustained) {
+        send(0,src,st,a,b);
+        send(0,src,128+(st&15),a,0);
+      }
+      for (const [,src,st,a,b] of held) send(0,src,st,a,b);
+      for (const [at,,src,st,a,b] of played.delivered) send(at,src,st,a,b);
+    }
+  });
+}
+LabSound.onMonitor(on=>{ if(on && animation) listen(); });
 function pause(){
+  LabPreview.stop();
   cancelAnimationFrame(animation);animation=0;document.body.classList.remove('running');
   $('#play').innerHTML='<span>▶</span> '+(frame&&take&&frame<take.length?'Resume':'Replay');
 }
@@ -152,6 +174,7 @@ function play(){
   played=call('play 48');
   if(frame>=take.length)setFrame(0);
   startTime=performance.now()-frame/48;
+  if (LabSound.listening) listen();
   $('#play').innerHTML='<span>Ⅱ</span> Pause';
   document.body.classList.add('running');
   animation=requestAnimationFrame(animate);

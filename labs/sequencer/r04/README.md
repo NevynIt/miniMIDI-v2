@@ -7,7 +7,7 @@
 | Straight | 864,000 | Glass + Echo | B | 80% right | 42 / 96 | released |
 | Jump 2 → 9 | 96,000 | Felt + Room | A | centre | 7 / 28 | held |
 
-The jump skips a literal key-up at bar 3, the switch at bar 4 and the whole fade. The earlier bell's gate and echo still arrive at frames 102,000 and 120,000. No sound was generated or monitored.
+The jump skips a literal key-up at bar 3, the switch at bar 4 and the whole fade. The earlier bell's gate and echo still arrive at frames 102,000 and 120,000. The original measurement used silent destinations. Choose **Enable sound**, then **Play straight** or **Play jump** for a browser preview of those deliveries.
 
 ## Try it locally
 

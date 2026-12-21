@@ -59,8 +59,9 @@ b{color:var(--ink);white-space:nowrap}
 <body>
 <main>
 <header>
- <a href="/minimidi" aria-label="miniMIDI Labs index"><svg aria-hidden="true" viewBox="0 0 42 32" width="36" fill="currentColor"><rect x="2" y="12" width="6" height="18" rx="3"/><rect x="12" y="3" width="6" height="21" rx="3"/><rect x="22" y="9" width="6" height="21" rx="3"/><rect x="32" y="2" width="6" height="16" rx="3"/></svg>miniMIDI</a>
+ <a class="brand" href="/minimidi" aria-label="miniMIDI Labs index"><svg aria-hidden="true" viewBox="0 0 42 32" width="36" fill="currentColor"><rect x="2" y="12" width="6" height="18" rx="3"/><rect x="12" y="3" width="6" height="21" rx="3"/><rect x="22" y="9" width="6" height="21" rx="3"/><rect x="32" y="2" width="6" height="16" rx="3"/></svg>miniMIDI</a>
  <small>Sequencer / R03</small>
+ <!-- SOUND -->
 </header>
 <div class="row intro">
  <h1>Jump to nine</h1>
@@ -95,15 +96,15 @@ b{color:var(--ink);white-space:nowrap}
 'use strict';
 // Test destination only. No score lookup or state changes when seek is called.
 class Stage extends Jump.Receiver {
-  constructor(ctx) {
+  constructor(ctx, destination = ctx.destination) {
     super();
-    this.monitor = new Monitor(ctx);
+    this.monitor = new Monitor(ctx, destination);
     this.monitor.master.gain.value = 0.53;
     this.pan = ctx.createStereoPanner();
     this.pan.pan.value = -0.75;
     this.gate = ctx.createGain();
     this.monitor.meter.disconnect();
-    this.monitor.meter.connect(this.pan).connect(this.gate).connect(ctx.destination);
+    this.monitor.meter.connect(this.pan).connect(this.gate).connect(destination);
     this.sounding = new Map();
   }
   send(row, time) {
@@ -200,13 +201,13 @@ function controls() {
   $('resume').hidden = !panic;
 }
 function start(name) {
-  ctx ??= new AudioContext();
+  ctx ??= LabSound.context();
   ctx.resume();
   if (stage) {
     stage.silence(ctx.currentTime);
     stage.monitor.kill();
   }
-  stage = new Stage(ctx);
+  stage = new Stage(ctx, LabSound.output);
   origin = ctx.currentTime + 0.02;
   skipped = false;
   cut = name === 'straight' ? null : Jump.paths[name][1];
@@ -229,7 +230,7 @@ $('panic').onclick = () => {
 $('resume').onclick = () => {
   // A clean monitor discards old reverb. Keep applied settings without replaying the score.
   const old = stage;
-  stage = new Stage(ctx);
+  stage = new Stage(ctx, LabSound.output);
   stage.program = old.program;
   stage.expression = old.expression;
   stage.route = old.route;

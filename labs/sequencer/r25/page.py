@@ -5,10 +5,13 @@ import json
 from pathlib import Path
 import sys
 
+sys.path.insert(0, str(Path("tools").resolve()))
+from sound_header import with_sound
+
 out = Path("build/r25").resolve()
 src = Path("r25")
 bars = json.loads(Path("r24/fixtures/start.json").read_text())["barFrames"]
-html = (src / "index.html").read_text()
+html = with_sound((src / "index.html").read_text())
 for script in ["print.js", "listen.js"]:
     code = (src / script).read_text().replace("</script>", r"<\/script>")
     html = html.replace(f'<script src="{script}"></script>', f"<script>{code}</script>")
@@ -17,7 +20,9 @@ html = html.replace("/*BAR_FRAMES*/[]", json.dumps(bars))
 assert not any(k in html for k in ["getUserMedia", "requestMIDIAccess", "<audio", "fetch(", "autoplay"])
 bundle = out / "Afterimage-AB.html"
 bundle.write_text(html)
+Path("dist").mkdir(exist_ok=True)
 if "--build" in sys.argv:
+    (Path("dist") / bundle.name).write_text(html)
     sys.exit()
 
 from playwright.sync_api import sync_playwright
@@ -84,6 +89,7 @@ with sync_playwright() as pw:
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
     page.get_by_role("button", name="Full mix").click()
     assert page.evaluate("!window.sink")
+    page.click("#sound")
     page.click("#play")
     assert page.evaluate("sink instanceof OfflineAudioContext && active.sources.every(s=>s.node.loop)")
     page.evaluate("""async () => {

@@ -9,7 +9,7 @@
 <header><div class="wrap bar">
  <a class="brand" href="/minimidi" aria-label="miniMIDI Labs index"><svg viewBox="0 0 42 32" width="32" height="28" fill="currentColor" aria-hidden="true"><rect x="2" y="12" width="6" height="18" rx="3"/><rect x="12" y="3" width="6" height="21" rx="3"/><rect x="22" y="9" width="6" height="21" rx="3"/><rect x="32" y="2" width="6" height="16" rx="3"/></svg>miniMIDI</a>
  <nav><a href="./">Sequencer</a><span>/</span><span>Memory</span></nav>
- <span class="quiet"><i></i>Silent MIDI <b>· 48 kHz</b></span>
+ <!-- SOUND -->
 </div></header>
 <main class="wrap">
  <section class="intro">
@@ -78,7 +78,7 @@
    <summary>What crosses the cut?</summary>
    <p>Each bar lasts 92,160 frames at 125 BPM. The first patch also covers a one-bar lead-in. The last remains active for another 96 frames. Sent and written totals include both. The take spans the eight bars in between.</p>
    <p>Keys and pedal come from messages delivered to Memory. At the handoff, Keys plays C4 one frame before its cable comes out. The release goes elsewhere. A later C4 release from Pads belongs to a different source. Disconnecting adds nothing and reconnecting sends nothing until a fresh event arrives.</p>
-   <p>The moving line shows a silent replay into a digital receiver. An edit changes one message. JSON includes opening state and original ticks. MIDI carries the literal events at one tick per frame. Neither export invents missing releases.</p>
+   <p>The moving line follows the replay. Enable sound to hear only what reached Memory. An edit changes one message. JSON includes opening state and original ticks. MIDI carries the literal events at one tick per frame. Neither export invents missing releases.</p>
   </details>
  </div>
 </main>

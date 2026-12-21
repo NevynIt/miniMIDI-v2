@@ -5,8 +5,9 @@
 body{margin:0;background:var(--base);font:500 15px/1.45 Space,sans-serif;color:var(--white)}
 .wrap{width:min(1060px,94%);margin:auto}
 header{border-bottom:1px solid #2b3036}
-.bar,.brand,nav,.row,.intro,.buttons,.power,footer,.quiet,#states{display:flex;align-items:center;gap:12px}
-.bar{height:61px}
+.bar,.brand,nav,.row,.intro,.buttons,.power,footer,#states{display:flex;align-items:center;gap:12px}
+.bar{min-height:61px;flex-wrap:wrap;padding:9px 0}.bar #sound{margin-left:auto}
+@media(max-width:480px){.bar nav{order:1;flex-basis:100%}.bar nav a{padding-left:0;margin-left:0;border-left:0}}
 .brand{font-size:21px;font-weight:700;letter-spacing:-1px;gap:8px}
 .brand svg{color:var(--mint)}
 a{color:inherit;text-decoration:none}
@@ -15,8 +16,8 @@ nav{color:var(--muted);font-size:14px;letter-spacing:-.3px}
 nav a{border-left:1px solid #41464f;padding-left:17px;margin-left:6px}
 nav span:first-of-type{color:#626871}
 nav span:last-child{color:#e2e4e6}
-.quiet,footer,.stat,#timer,#states,#count,.matrix,.hint,#retention,.summary strong,small,label,#tag{font:500 12px/1.45 var(--mono);letter-spacing:-.02em;color:var(--muted)}
-.quiet{margin-left:auto;gap:8px}.quiet i{width:7px;height:7px;border-radius:50%;background:var(--mint)}b{font-weight:500}
+footer,.stat,#timer,#states,#count,.matrix,.hint,#retention,.summary strong,small,label,#tag{font:500 12px/1.45 var(--mono);letter-spacing:-.02em;color:var(--muted)}
+b{font-weight:500}
 .row,footer{justify-content:space-between}
 .intro{gap:22px;padding:24px 2px}
 .tape{width:111px;transform:rotate(-5deg);flex:none}
@@ -91,9 +92,9 @@ footer.wrap{padding:19px 2px 32px}footer a{color:var(--mint)}
  .panel{padding:15px}
 }
 @media(max-width:630px){
- .wrap{width:94%}.bar{height:52px}.intro{padding:18px 4px;gap:13px}
+ .wrap{width:94%}.bar{min-height:56px}.intro{padding:18px 4px;gap:13px}
  .intro p{font-size:14px}.tape{width:79px}
- .brand{font-size:19px;gap:6px}.quiet{font-size:11px}.quiet b,nav span{display:none}
+ .brand{font-size:19px;gap:6px}nav span{display:none}
  nav a{font-size:12px;margin:0;padding-left:10px}
  .panel{padding:13px;border-radius:14px}
  .heading{flex-wrap:wrap;gap:10px}h2{font-size:20px}
@@ -117,6 +118,6 @@ footer.wrap{padding:19px 2px 32px}footer a{color:var(--mint)}
  #edit button{padding:7px 0}
  .caption,#states,footer.wrap,#timer,#count{font-size:11px}
  #timer{white-space:nowrap}#notes{height:137px}
- footer{flex-wrap:wrap}.caption{gap:5px}.quiet{gap:4px}.bar{gap:8px}
+ footer{flex-wrap:wrap}.caption{gap:5px}.bar{gap:8px}
 }
 @media(prefers-reduced-motion:reduce){.running .reel{animation:none}}

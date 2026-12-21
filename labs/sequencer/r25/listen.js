@@ -101,7 +101,7 @@ function pause() {
   show();
 }
 function play() {
-  if (!context) context = new AudioContext({sampleRate:hz});
+  if (!context) context = LabSound.context();
   if (context.state === 'suspended') context.resume();
   if (offset >= frames) offset = 0;
   if (looping && (offset < from || offset >= until)) offset = from;
@@ -124,7 +124,7 @@ function play() {
     node.loopStart = from / hz;
     node.loopEnd = until / hz;
     level.gain.value = 0;
-    node.connect(level).connect(context.destination);
+    node.connect(level).connect(LabSound.output);
     return {node,level};
   });
   const when = context.currentTime + .008;

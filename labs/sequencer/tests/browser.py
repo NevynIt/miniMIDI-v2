@@ -181,7 +181,7 @@ def phone(p):
 
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(args=['--no-sandbox'])
+    browser = pw.chromium.launch(args=['--no-sandbox','--mute-audio'])
     try:
         try_playing(browser.new_page(viewport={'width': 1380, 'height': 930}))
         phone(browser.new_page(viewport={'width': 390, 'height': 844}, has_touch=True))

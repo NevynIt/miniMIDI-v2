@@ -4,7 +4,7 @@
 
 **Same hands, different keys.** A and B start on Felt. At the third downbeat, A turns to Glass and B stays on Felt. Listen for the upper ring on C5, then the answering echo across the stereo field. The short clip plays the same passage twice, Glass first and Felt at 5.70 s.
 
-Run `make r25-pack` in `labs/sequencer`. Open **`build/r25/Afterimage-AB.html`** locally. Choose **Loop bars 3–4**, press **Play**, and use **A** and **B** without losing your place. Try **Keys** and **Effects** separately. Choose a file from the menu to save a full-length WAV of the selected version. Rendering needs no network. Only Play enables preview.
+Run `make r25-pack` in `labs/sequencer`. Open **`build/r25/Afterimage-AB.html`** locally. Choose **Enable sound**, then **Loop bars 3–4**, press **Play**, and use **A** and **B** without losing your place. Try **Keys** and **Effects** separately. Choose a file from the menu to save a full-length WAV of the selected version. Rendering needs no network. Only Play enables preview.
 
 | Output in `build/r25/` | What to use |
 | --- | --- |

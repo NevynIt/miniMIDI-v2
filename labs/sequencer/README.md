@@ -2,6 +2,11 @@
 
 [Hear Night Train · 34 seconds](fixtures/night-train.mp3) · [Play the browser version](https://nevynit.github.io/miniMIDI-v2/sequencer/night-train.html) · [Open the full workbench](https://nevynit.github.io/miniMIDI-v2/sequencer/) · [C++ interface](docs/interface.md)
 
+[**Open the live desk**](https://ai.dweomyr.it/minimidi/sequencer/) and choose **Demos**. **Enable sound** remembers your choice across demos and labs on this site. Start playback when you are ready. **Mute sound** cuts the browser output immediately. The score, transport and exported files keep their own state.
+
+- **Glasshouse** and **Afterimage** play their straight or recovered events and the separate jump trace. The desk monitor supplies the voices. Use **Glass & Felt** for the two full renders and stems.
+- **Memory** plays the edited take from the routed messages, including the opening held notes. **NIGHT 8** and **YD timing** use the NIGHT 8 samples for timed MIDI previews.
+
 **Stock boards** · [Download Pico · RP2040](artifacts/sequencer-pico-rp2040.uf2) · [Download Pico 2 · RP2350](artifacts/sequencer-pico2-rp2350.uf2)
 
 **R92 · Memory** · [Patch and recover eight bars](https://ai.dweomyr.it/minimidi/sequencer/memory.html) · [Firmware interface and proof](r92/README.md) · [Editable take](r92/fixtures/memory-1.json) · [Timed MIDI](r92/fixtures/replay.csv)
@@ -12,9 +17,9 @@
 
 **R25 · Afterimage A/B** · [Hear Glass then Felt in 11 seconds](r25/evidence/Glass-Felt.mp3) · [Compare the two versions and export six stems](r25/README.md). Run `make r25-pack` for the private offline player and WAVs.
 
-**R24 · Afterimage** · [Keep the last eight bars as an editable take](r24/README.md) · [Starting project](r24/fixtures/start.json) · [Recorded events](r24/fixtures/take.csv). Run `make r24` for the silent offline editor.
+**R24 · Afterimage** · [Keep the last eight bars as an editable take](r24/README.md) · [Starting project](r24/fixtures/start.json) · [Recorded events](r24/fixtures/take.csv). Run `make r24` for the offline editor.
 
-**R04 · Glasshouse** · [Edit the score and compare two paths to bar 9](r04/README.md) · [Timestamped deliveries](r04/fixtures/trace.csv). Run `make r04` for the silent offline editor.
+**R04 · Glasshouse** · [Edit the score and compare two paths to bar 9](r04/README.md) · [Timestamped deliveries](r04/fixtures/trace.csv). Run `make r04` for the offline editor.
 
 **R03 · Jump to nine** · [Hear both landings in 13 seconds](fixtures/r03/two-landings.mp3) · [Play the offline experiment and inspect the trace](fixtures/r03/README.md). Jump over a key-up and keep the low D ringing.
 
@@ -28,7 +33,7 @@
 
 Editing a hit leaves the automatic arrangement running. Launch a scene, record a take or use **Take control** to lead the band yourself. **Stop** lets committed echoes finish. **Panic** cuts the sound. Closing the controller leaves the board playing. Edits live in RAM. **Restart show** and power cycling restore the original score.
 
-**Without a board**, open [Night Train](https://nevynit.github.io/miniMIDI-v2/sequencer/night-train.html) and press **Start show**. The self-contained HTML runs the same C++ player and Fixed16 sound engine locally. The MP3 is a native render. Both UF2s passed cross-build, target and embedded drive checks. Physical USB, listening and timing tests remain with the bench integrator.
+**Without a board**, open [Night Train](https://nevynit.github.io/miniMIDI-v2/sequencer/night-train.html) and press **Enable sound** then **Start show**. The self-contained HTML runs the same C++ player and Fixed16 sound engine locally. The MP3 is a native render. Both UF2s passed cross-build, target and embedded drive checks. Physical USB, listening and timing tests remain with the bench integrator.
 
 ![Night Train playing in the browser with Pluck selected and a new kick on step 2](fixtures/night-train.png)
 
@@ -63,6 +68,7 @@ From `labs/sequencer` in the Labs environment, use `make serve`. Open [port 8110
 |---|---|
 | `make native` | C++17 replay tool and tests. Try `printf 'load 1 71\nplay\nadvance 48000\n' \| build/replay`. |
 | `make web` | Emscripten, C++20 and Python build the full workbench and the standalone files `dist/miniMIDI-sequencer.html` and `dist/night-train.html`. |
+| `make sound-check` | Refresh all ten pages from the existing web builds and check the monitor and navigation in muted Chromium. `make refresh-web` only rebuilds the pages. |
 | `make performance` | Render one 16-bar loop to `build/night-train.s16` as stereo 48 kHz signed 16-bit PCM. |
 | `make night-train` | Compare native and WebAssembly audio, then exercise the offline controller and browser performance in Chromium. |
 | `make score-page` | Run the Ensemble adapter and UI against the local C++ core. See the [handoff](ensemble/HANDOFF.md) for the reduced build. |

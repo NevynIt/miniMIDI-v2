@@ -18,6 +18,8 @@ def request(line):
     return reply
 
 wire = r"""
+Object.defineProperty(navigator,'mediaDevices',{value:undefined});
+window.Audio=function(){ return window.inputPlayer=document.createElement('audio'); };
 Object.defineProperty(navigator,'serial',{value:{
   requestPort:async ({filters})=>{
     if (filters[0].usbProductId !== 0x4111 || filters[0].usbVendorId !== 0xcafe) throw Error('Wrong device');
@@ -41,7 +43,7 @@ Object.defineProperty(navigator,'serial',{value:{
 errors=[]
 try:
     with sync_playwright() as pw:
-        browser=pw.chromium.launch(args=['--no-sandbox'])
+        browser=pw.chromium.launch(args=['--no-sandbox','--mute-audio','--disable-audio-output'])
         p=browser.new_page(viewport={'width':1160,'height':1000}, offline=True)
         p.set_default_timeout(4500)
         p.expose_function('native', request)
@@ -50,6 +52,12 @@ try:
         p.on('dialog',lambda dialog:dialog.accept())
         p.goto((root/'START.HTM').resolve().as_uri())
         assert p.is_disabled('#sq-play')
+        assert p.locator('header a[href="/minimidi"] svg').is_visible()
+        assert p.evaluate('inputPlayer.muted && inputPlayer.paused')
+        p.get_by_role('button',name='Enable sound').press('Enter')
+        assert p.evaluate('!inputPlayer.muted && inputPlayer.paused')
+        p.get_by_role('button',name='Mute sound').press('Space')
+        assert p.evaluate('inputPlayer.muted && inputPlayer.paused')
         p.click('#connect')
         p.wait_for_selector('#sq-play:enabled')
         assert p.text_content('#section')=='Auto · Intro'

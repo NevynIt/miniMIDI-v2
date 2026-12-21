@@ -11,7 +11,7 @@ In the live run, `seek(8 * bar)` skips both D3 releases, the program switch, the
 
 ## Try it
 
-Run from `labs/sequencer` on branch `labs/sequencer`. Open `build/r24/Afterimage.html` directly after the build. No server, hardware, audio API or network required.
+Run from `labs/sequencer` on branch `labs/sequencer`. Open `build/r24/Afterimage.html` directly after the build. Choose **Enable sound**, then **Play take** or **Play jump**. The editor also works with audio disabled.
 
 ```sh
 make r24                        # C++17, em++, Node, Python, local Playwright + Chromium

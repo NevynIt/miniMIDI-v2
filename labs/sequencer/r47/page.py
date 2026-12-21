@@ -5,9 +5,12 @@ from pathlib import Path
 import shutil
 import sys
 
+sys.path.insert(0, str(Path("tools").resolve()))
+from sound_header import with_sound
+
 out = Path("build/r47").resolve()
 src = Path("r47")
-html = (src / "index.html").read_text()
+html = with_sound((src / "index.html").read_text(), preview="night")
 credits = (out / "mmedia/LICENSE").read_text()
 for f in ("Space","Plex"):
     folder = Path("web/fonts")
@@ -17,7 +20,6 @@ for f in ("Space","Plex"):
 html = html.replace("</head>", "<!--\n"+credits.replace("--","—")+"\n--></head>")
 script = (src/"workbench.js").read_text()
 script = script.replace("/*REPLAY*/{}",(src/"fixtures/replay.json").read_text().strip())
-script = script.replace("/*SAMPLES*/{}",(out/"preview.json").read_text())
 script = script.replace("/*STUDIO*/''",json.dumps((src/"fixtures/settings.jsonl").read_text()))
 script = script.replace("/*REPORT*/''",json.dumps((src/"README.md").read_text()))
 for name, text in [("player.js",(out/"player.js").read_text()), ("workbench.js",script)]:

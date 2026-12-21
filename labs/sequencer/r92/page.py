@@ -1,14 +1,17 @@
-"""Bundle the same WASM adapter as the native comparison. Offline and silent."""
+"""Bundle the same WASM adapter as the native comparison. Test silent operation with audio disabled."""
 import base64
 import json
 from pathlib import Path
 import shutil
 import sys
 
+sys.path.insert(0, str(Path("tools").resolve()))
+from sound_header import with_sound
+
 out = Path("build/r92").resolve()
 src = Path("r92")
 fixture = src / "fixtures"
-html = (src / "index.html").read_text()
+html = with_sound((src / "index.html").read_text(), preview='score')
 css = (src / "style.css").read_text()
 credits = ""
 for font in ("Plex", "Space"):
