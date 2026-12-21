@@ -110,6 +110,8 @@ flowchart LR
     R129["R129 · lua-runtime"]
     R130["R130 · patchbay"]
     R131["R131 · probe-hub"]
+    R132["R132 · dsp-vm"]
+    R133["R133 · dsp-vm"]
     R49["R49 · probe-hub"]
     R50["R50 · usb-descriptors"]
     R51["R51 · usb-descriptors"]
@@ -292,6 +294,16 @@ flowchart LR
     R107 --> R129
     R117 --> R130
     R95 --> R131
+    R17 --> R132
+    R18 --> R132
+    R35 --> R132
+    R36 --> R132
+    R90 --> R132
+    R91 --> R132
+    R99 --> R132
+    R95 --> R133
+    R105 --> R133
+    R132 --> R133
     R50 --> R51
     R49 --> R52
     R50 --> R52
@@ -457,8 +469,8 @@ flowchart LR
 | R14 Play a palette larger than RAM from SD | R12 R13 | R05 R15 R28 | R32 | R29 |
 | R15 Turn SD into a tape machine | R13 | R02 R05 | R32 | R14 |
 | R16 Price the VM, native kernels and memory placement | — | R02 R26 | R17 R64 | R12 R18 R22 R28 R35 R36 |
-| R17 Load a native instrument from the card | R13 R16 | R12 R18 | R35 R32 | R36 |
-| R18 Edit a running instrument or effect | — | R04 R16 | R29 | R08 R17 R28 |
+| R17 Load a native instrument from the card | R13 R16 | R12 R18 | R35 R132 R32 | R36 |
+| R18 Edit a running instrument or effect | — | R04 R16 | R29 R132 | R08 R17 R28 |
 | R19 Play the second Zero as an external synth | — | R02 R01 | R127 R79 R32 | R09 R11 R20 R34 R45 R88 R112 |
 | R20 Compare virtual and physical APC feedback | R09 | R19 R10 | R32 | R21 R45 R85 R97 R68 |
 | R21 Rehearse the physical stack in WASM | R02 R10 | R09 R20 R23 | R32 | — |
@@ -474,8 +486,8 @@ flowchart LR
 | R31 Switch APC surface pages while playing | R09 | — | R68 R66 R32 | — |
 | R33 Compare a real USB-only RP2350 with the RP2040 | — | R22 R02 | R32 | R36 R50 R80 |
 | R34 Serve Studio from external storage and measure the flash saved | — | R13 R19 R08 | R114 R79 R32 | R90 |
-| R35 Share native instrument pieces in a 64-page SRAM pool | R17 | R16 R28 | R36 R32 | — |
-| R36 Time the shared instrument pool on a physical RP2350 | R35 | R16 R17 R33 | R32 | R50 |
+| R35 Share native instrument pieces in a 64-page SRAM pool | R17 | R16 R28 | R36 R132 R32 | — |
+| R36 Time the shared instrument pool on a physical RP2350 | R35 | R16 R17 R33 | R132 R32 | R50 |
 | R37 Rehearse three TDM senders on separate wires | — | R02 R29 | R38 R42 R48 R120 R75 R60 R70 | — |
 | R38 Measure pin release during faults, resets and clock loss | R37 | — | R67 R39 R70 | — |
 | R67 Acknowledge TDM ownership changes and stop on loss of sync | R38 | — | R71 R39 | — |
@@ -502,30 +514,30 @@ flowchart LR
 | R87 Play a stock board from a MIDI keyboard with no setup | R06 R64 R79 | R75 R77 | R100 R32 | — |
 | R88 Fit a selectable one-synth USB profile beside Studio | R08 R43 R80 | R19 R84 | R114 R127 R32 | — |
 | R89 Change the patchbay view without changing the music | R10 R11 | R06 R75 | R116 R32 | — |
-| R90 Carry an instrument and its editors in one folder | R46 | R34 R68 R76 | R115 R32 | R91 R94 R98 |
-| R91 Save a complete performance and restore just the song | R46 R65 | R47 R90 | R32 | R103 R114 |
+| R90 Carry an instrument and its editors in one folder | R46 | R34 R68 R76 | R115 R132 R32 | R91 R94 R98 |
+| R91 Save a complete performance and restore just the song | R46 R65 | R47 R90 | R132 R32 | R103 R114 |
 | R92 Recover a phrase from a routed MIDI Memory input | R24 R47 | R06 R83 | R125 R32 | R106 |
 | R93 Compare a routing snapshot with an ordered Lua macro | R06 R07 R43 | R86 R75 R84 | R118 R129 R32 | R107 |
 | R94 Control one instrument from three independent surfaces | R68 R78 | R85 R86 R90 | R101 R110 R116 R32 | R99 R115 R118 |
 | R74 Build and rehearse the four-port probe offline | — | — | R95 R32 | R49 |
-| R95 Check each fitted R9 peripheral separately, speaker first | R74 | R01 R45 | R102 R103 R104 R105 R109 R110 R112 R113 R121 R122 R123 R124 R131 R32 | R111 |
+| R95 Check each fitted R9 peripheral separately, speaker first | R74 | R01 R45 | R102 R103 R104 R105 R109 R110 R112 R113 R121 R122 R123 R124 R131 R133 R32 | R111 |
 | R96 Give APC Live a session-aware host on Alpha | R79 | R45 R85 | R101 R102 R32 | R100 R110 |
 | R97 Make the one speaker a bounded mono output | R02 | R20 | R101 R109 R32 | R110 R120 |
 | R98 Make a small original NIGHT 8 sample bank | R46 | R78 R90 | R99 R103 R115 R32 | R105 R110 |
-| R99 Layer the sampled Reed attack over a living voice | R98 R76 | R94 R82 | R128 R32 | R100 R101 R105 R108 R110 R119 |
+| R99 Layer the sampled Reed attack over a living voice | R98 R76 | R94 R82 | R128 R132 R32 | R100 R101 R105 R108 R110 R119 |
 | R100 Keep the backing band playing when the keyboard leaves | R77 R87 | R96 R99 | R32 | R101 R110 R117 |
-| R101 Build one portable APC Live instrument before adding extras | R96 R97 R94 | R100 R99 R85 | R105 R108 R32 | R102 R110 R113 |
-| R102 Send a simulated performance through the real black hub | R95 R96 | R101 R85 R45 | R112 R32 | R105 R110 |
-| R103 Load the concert bank from Alpha’s real microSD | R95 R98 R13 | R12 R91 | R32 | R105 R110 R114 R121 |
+| R101 Build one portable APC Live instrument before adding extras | R96 R97 R94 | R100 R99 R85 | R105 R108 R32 | R102 R110 R113 R132 |
+| R102 Send a simulated performance through the real black hub | R95 R96 | R101 R85 R45 | R112 R32 | R105 R110 R133 |
+| R103 Load the concert bank from Alpha’s real microSD | R95 R98 R13 | R12 R91 | R32 | R105 R110 R112 R114 R121 R133 |
 | R104 Let compute-only Delta compose the next bar | R95 R41 | R44 R23 | R123 R126 R32 | R105 R108 R109 R110 R119 R125 |
-| R105 Put the first playable concert on the panel | R95 R101 | R102 R98 R99 R103 R104 R106 R113 | R124 R32 | R109 R110 |
+| R105 Put the first playable concert on the panel | R95 R101 | R102 R98 R99 R103 R104 R106 R113 | R124 R133 R32 | R109 R110 |
 | R106 Record and play an eight-bar concert rehearsal | R83 R47 | R92 R85 | R108 R125 R32 | R105 R107 R110 R126 |
 | R107 Turn Afterglow into a second playable scene set | R07 R86 | R93 R106 | R129 R32 | R110 R125 |
 | R108 Compare the real player with a repeatable digital rehearsal | R101 R106 | R48 R99 R104 | R32 | R110 R111 |
 | R109 Check the three fixed audio lanes on the rebuilt stack | R95 R02 R97 R120 | R104 R105 | R122 R123 R32 | — |
-| R110 Install the best verified standalone performance for travel | R95 R94 | R101 R105 R96 R97 R100 R102 R98 R99 R103 R104 R106 R107 R108 R113 R121 R122 R123 R124 | R111 R32 | — |
+| R110 Install the best verified standalone performance for travel | R95 R94 | R101 R105 R96 R97 R100 R102 R98 R99 R103 R104 R106 R107 R108 R112 R113 R121 R122 R123 R124 R133 | R111 R32 | — |
 | R111 Check the installed travel build without replacing it | R110 | R95 R108 | R32 | — |
-| R112 Measure the USB sound card beside MIDI traffic | R95 R102 | R19 R45 | R32 | — |
+| R112 Measure the USB sound card beside MIDI traffic | R95 R102 | R19 R45 R103 | R32 | R110 R133 |
 | R113 Show the player what is ready without a laptop | R95 | R85 R101 | R32 | R105 R110 |
 | R114 Expose two independent read-only drives on Alpha | R34 R88 | R91 R103 | R121 R32 | — |
 | R115 Carry a playable offline studio on the card | R90 R98 | R09 R08 R94 | R121 R32 | R116 |
@@ -545,13 +557,15 @@ flowchart LR
 | R129 Teach the band a gesture, then close the laptop | R93 R107 | R118 R125 | R32 | — |
 | R130 Play only the reflections of a chord | R117 | R119 R125 | R32 | — |
 | R131 Recheck the affected paths after a wiring change | R95 | — | R32 | — |
+| R132 Play a library of native instruments larger than the live pool | R17 R18 R35 R36 R90 R91 R99 | R76 R101 | R133 | — |
+| R133 Change native instruments on Alpha during a performance | R95 R105 R132 | R103 R102 R112 | — | R110 |
 | R49 Qualify four matching ports on a spare probe | — | R74 | R52 | — |
 | R50 Test WeAct native USB, PIO host, jumper and recovery | — | R33 R36 | R51 R52 R57 | — |
 | R51 Swap roles on a separate rig. Native host, PIO MIDI and serial | R50 | — | R32 | — |
 | R52 Commission the breadboard rig, peripherals and four probe ports | R49 R50 | — | R53 R54 R57 | — |
 | R53 Discover, silence and update a compute Zero without USB | R52 R41 R44 | — | R56 R59 R60 R62 | — |
 | R54 Load and save SD performances, test boot choice and recovery | R52 R46 | R65 | R55 R56 | — |
-| R76 Switch between the starter synth and sampled instruments offline | R12 R46 R64 | — | R99 R78 R32 | R82 R90 R55 |
+| R76 Switch between the starter synth and sampled instruments offline | R12 R46 R64 | — | R99 R78 R32 | R82 R90 R132 R55 |
 | R55 Play SoundFont and Decent Sampler alongside the starter synth | R54 R46 | R64 R76 R82 | R56 R61 | — |
 | R56 Control the rig and run real SD scripts from Lua | R43 R54 R55 R53 | — | R63 | — |
 | R79 Discover a changing USB rig and allocate streams offline | R19 R34 | — | R87 R96 R127 R32 | R57 |

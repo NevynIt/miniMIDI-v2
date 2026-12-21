@@ -1,6 +1,6 @@
 # R9 concert · 21–22 December 2026
 
-**Deliver by 08:00 Europe/Rome on 22 December.** One playable [APC Live](../../apc-emulator/performance/) on the wired panel. Alpha runs the show, with or without SD and Delta. Bravo and a USB sound card are on the black hub. Check for the APC each time. The simulator covers missing hands, with separate evidence for real USB and physical keys. [Bench](../../environment/BENCH.md) · [camera](../../environment/WEBCAM.md#verify-a-visible-output) · [queue](README.md) · [briefs](PLAN.md)
+**Deliver by 08:00 Europe/Rome on 22 December.** One playable [APC Live](../../apc-emulator/performance/) on the wired panel. Alpha runs the show, with or without SD and Delta. Bravo, a USB sound card and the replacement USB stick share the black hub. The SD card has been removed. Keep SD and local I²S disabled. Check for the APC each time. The simulator covers missing hands, with separate evidence for real USB and physical keys. [Bench](../../environment/BENCH.md) · [camera](../../environment/WEBCAM.md#verify-a-visible-output) · [queue](README.md) · [briefs](PLAN.md)
 
 ## Tonight's running order
 
@@ -16,8 +16,8 @@ Start with the individual hardware checks. Three other labs can work offline at 
 | R100 | Patchbay | Offline | Can we unplug the keyboard during a chord while the backing band continues? |
 | R101 | APC Emulator | Offline | Does the complete APC Live player fit Alpha and work without storage? |
 | R102 | USB Descriptors | Panel | Can Bravo replay both controller cables through the hub and receive the lamps? |
-| R103 | Object Store | Panel | Can Alpha read, validate and play a sound that only exists on the SD card? |
-| R112 | USB Descriptors | Panel after R102 | Can the USB sound card play the show and handle input while MIDI and lamp updates continue? |
+| R103 | Object Store | Panel | Can Alpha load a sound from external storage? Check the USB replacement separately from the failed SD attempts. |
+| R112 | USB Descriptors | Panel after R102 | How much storage traffic can the hub sustain alongside MIDI, lamps and duplex audio? |
 | R104 | Stack Boot | Panel | Does Delta compute different musical answers and recover mid-phrase? |
 | R105 | APC Emulator | Panel | Can we leave a playable first version on the speaker before trying extras? |
 | R106 | Sequencer | Offline | Can we capture, loop, break and return to the same beat in eight bars? |
@@ -30,7 +30,7 @@ Start with the individual hardware checks. Three other labs can work offline at 
 
 ## Additional experiments on the same panel
 
-The full programme has 37 briefs. The trial order depends on working connections and completed builds. The aim is to leave one usable player, with further modes only where they pass. Independent teams prepare code, cross-builds and reference traces while a single operator has the panel.
+The full programme has 39 briefs. The trial order depends on working connections and completed builds. The aim is to leave one usable player, with further modes only where they pass. Independent teams prepare code, cross-builds and reference traces while a single operator has the panel.
 
 | Round | Owner | Where | Question to answer |
 | --- | --- | --- | --- |
@@ -41,7 +41,7 @@ The full programme has 37 briefs. The trial order depends on working connections
 | R118 | Lua Runtime | Offline | Can the browser upload a phrase, lose the reply and learn whether it took effect? |
 | R119 | DSP-VM | Offline | Can Bravo add an octave while Charlie supplies only the echo? |
 | R120 | Audio Buffers | Offline | Can the three fixed lanes carry the rack and stereo bridge signals? |
-| R121 | Object Store | Panel | Can a computer open the actual card pages through Alpha and copy files while MIDI runs? |
+| R121 | Object Store | Panel | Can the PC open both read-only volumes and copy the studio pages during MIDI playback? |
 | R122 | USB Descriptors | Panel | Can the Alpha and Charlie USB clients exchange stereo and MIDI through the boards? |
 | R123 | Stack Boot | Panel | Can a browser on Alpha move the music among four real boards? |
 | R124 | Virtual Rig | Panel | Can the browser join mid-song, switch sound sources and leave without cutting the band? |
@@ -52,8 +52,22 @@ The full programme has 37 briefs. The trial order depends on working connections
 | R129 | Lua Runtime | Offline | Can we teach the band a two-bar knob gesture, then take it over live? |
 | R130 | Patchbay | Offline | Can we play only the reflections of the chord by subtracting synchronized stems? |
 | R131 | Probe Hub | Panel, conditional | After an agreed intervention, which missing physical paths now pass? |
+| R132 | DSP-VM | Offline | Can a chord keep sounding while a new native instrument loads from a much larger catalogue? |
+| R133 | DSP-VM | Panel after R132 | Can Alpha fetch, link and play a new program mid-song, then evict it and return to it later? |
 
-**One cable and two volumes.** Jill wants a read-only launcher volume in flash and read-only access to the entire card on her trusted computer. The flash side exposes selected files only. Unmount and disable all writers before exposing SD. Keep other card data local and private. Test two actual volumes separately from a synthetic second drive. Never infer a successful SD path from a page served by flash. Open the delivered mMedia and APC files in a browser with the network disabled. Compare one phrase rendered in the browser with the same phrase rendered by Alpha.
+### One hub under load
+
+R103 found a USB stick on port 1, the sound card on port 2 and Bravo on port 3. Recheck the live tree. R102 establishes the real two-cable performance and lamp return with the other devices attached and idle. R112 measures the same eight bars with each workload alone, then pairs and all three. Try a held chord, a fast drum roll and a full lamp repaint while the next bank loads. Test stereo output, mono input and both together, with digital markers and the jacks empty.
+
+Use only repeatable reads of verified test material from the identified drive. Sweep sequential and scattered bursts from one sector through 4, 16 and 32 KiB where they fit. Increase event and lamp rates separately. Log completed reads and matching bytes, p95 and worst note delay, lost releases, lamp lag, missed audio deadlines, drift, endpoint use and CPU and DMA margins. Repeat the last clean step and the first failing step, or report the highest load tried. Back off storage first. Verify Panic, recovery and another clean run without replugging. Give R110 a sustainable setting with headroom, including a preload-only option. A successful mount proves discovery alone.
+
+### Browse more instruments than fit in RAM
+
+R132 and R133 use the same test. Hold the first instrument, request a second and keep playing. The first notes should ring out on the original code while new attacks use the replacement. Select more instruments than the pool can keep, then return to the first one. Measure the cold read, dependency resolution, linking, switch and first note. Compare with a cache hit. Show library size, executable bytes, simultaneous voices and audio deadlines separately. If a request fails, retain the previous sound and let the player retry.
+
+Use R17, R35 and R36 for the Arm loader and memory budget, R90 and R91 for stored objects, R18 for note continuity and R99 for the concert comparison. Build trusted test modules locally. Verify them against a manifest pinned in the test build. Keep user-supplied code and automatic execution out of the test. R133 can run on a read-only flash store independently of USB. Add the physical USB path only with a verified pack and handback. R110 can omit the experiment and still ship the proven player.
+
+**One cable and two volumes.** The whole-card permission applies only to SD on the trusted computer. With SD removed, use the flash launcher and a labelled synthetic image or a curated demo image from the verified USB store. Keep unrelated drive contents private. The flash side exposes selected files only. Unmount and disable all writers before exposing SD. Keep other card data local and private. Test two actual volumes separately from a synthetic second drive. Never infer a successful SD path from a page served by flash. Open the delivered mMedia and APC files in a browser with the network disabled. Compare one phrase rendered in the browser with the same phrase rendered by Alpha.
 
 **Real placement.** Alpha keeps Reed, drums and the dry mix. Bravo returns a second voice. Charlie processes an echo. Delta composes replies. Change their assignments from the computer through Alpha, then close the browser. Solo each contribution, withdraw a worker and demonstrate which part disappears. The editor should show accepted changes and give a reason for rejected ones. A stale browser edit or a single missing acknowledgement must not cause a half-applied change.
 
@@ -98,7 +112,7 @@ The bench can demonstrate three different things. A software replay exercises mu
 
 Read the latest handback every time. R95 initially saw an unexpected high on GP19, no CMD0 response from the SD card and no hub attachment. For any unresolved branch keep its drivers disabled even on reset, especially GP18–21. Alpha must be able to boot with local I²S disabled. On that path render privately and use the native USB and browser alternatives. Check R95 or R131 for any subsequent clearance. A software pass cannot clear these hardware findings.
 
-**USB sound card priority after R131.** Keep GP18–21 released, including reset, and Mic 1 disconnected. The black hub identified Bravo and a card advertising 48 kHz, 16-bit stereo output and mono input. Streaming remains untested. After the replacement SD check and R102, prioritize R112 before other expansion work. Start R112 before 04:15 Rome. Test each direction separately so an input failure cannot mask usable playback. Leave the card optional at startup. R110 should use the verified mode if it fits. R111 should check it on the installed build, with the PC out of the audio path.
+**USB sound card priority after R131.** Keep GP18–21 released, including reset, and Mic 1 disconnected. The black hub identified Bravo and a card advertising 48 kHz, 16-bit stereo output and mono input. Streaming remains untested. After R103 releases the USB stick and R102 completes, prioritize R112 before other expansion work. Start R112 before 04:15 Rome. Test each direction separately so an input failure cannot mask usable playback. Leave the card optional at startup. R110 should use the verified mode if it fits. R111 should check it on the installed build, with the PC out of the audio path.
 
 The audio jacks are empty. Test the USB streams as wired. Use separate left and right markers in the digital output, and count mono input packets without interpreting silence as a dead microphone. An analog loopback is outside this pass. Use controlled, bounded levels on a confirmed output path only. Respect SILENT for playback and input. Never route live input back to the output. Report actual USB transfers, verified signal and audible results separately. An empty jack permits USB transport checks but cannot prove analog performance. Retain only timing and aggregate input measurements.
 
@@ -113,7 +127,7 @@ The audio jacks are empty. Test the USB streams as wired. Use separate left and 
 
 The first hardware round checks each peripheral in isolation, starting with audio. Jill confirms the amp and two microphones only on the local I²S clocks, the checked SD wiring, the direct black-hub supply and the existing connections. These are operator reports. Stop a branch on contrary evidence. Use the existing configuration. GP22 stays open. Keep the LED strip very dim, one pixel for the check. No full-strip load. Observe actual responses before combining paths. Never infer supply margins or pin continuity just from an enumeration.
 
-Jill permits the speaker and local microphone checks until she asks for quiet. Use short bounded trials, starting near silence with immediate mute available. Stop at roughness, unexpected activity or power trouble. Keep mic data private and out of playback. Check the coordinator's current quiet flag before sound or capture and monitor during tests. Quiet disables both immediately. End each claim silent. Use digital rehearsal for continuous stress. Jill allows work on Alpha's card. R95 identifies it read-only. Object Store stages demo material in a fresh directory only on the verified card. Preserve existing files.
+Local speaker and microphone checks are suspended. Only the USB audio tests above remain in scope. Use short bounded trials, starting near silence with immediate mute available. Stop at roughness, unexpected activity or power trouble. Keep mic data private and out of playback. Check the coordinator's current quiet flag before sound or capture and monitor during tests. Quiet disables both immediately. End each claim silent. Use digital rehearsal for continuous stress. The replacement USB drive is under Object Store’s R103 assignment. Use verified assets and preserve existing files.
 
 One physical owner reserves both resources. The host flags are /tmp/minimidi-watch-20261219/STOP and /tmp/minimidi-watch-20261219/SILENT. Check live status, latest handback and BENCH.md. Keep the probe intact, use only the P3 resident updater for Delta, keep its USB disconnected and preserve recovery. Leave the tested build installed, silent and reflashable. Record builds, flash routes and verified idle. No backups needed. Offline claims use pinned files and simulations only. Look at peers' work, build toward one firmware, publish a sanitized result on your lab page, commit locally and leave Git synchronization to Jill. No private captures or identifying service records on the public page.
 
