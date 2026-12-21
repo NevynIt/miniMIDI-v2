@@ -1,0 +1,26 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Reed</title>
+<style>body{font:15px system-ui;color:#112630;margin:1em}input{width:55%;accent-color:#08675e}p{margin:.65em 0}</style>
+<a href=/minimidi aria-label="miniMIDI Labs">▥ miniMIDI</a>
+<b>Reed · revision <span id=r></span></b>
+<div id=k></div><textarea id=t rows=4 style="width:95%" aria-label="State JSON"></textarea>
+<script>
+let s,host=parent!=window,keys=['heat','tone','level']
+function draw(x){
+ if(x?.id!=='reed'||x.version!==1||!Number.isInteger(x.revision)||x.revision<1||x.revision>2147483647||keys.some(p=>!Number.isInteger(x[p])||x[p]<0||x[p]>127))return
+ s=x;r.textContent=x.revision;t.value=JSON.stringify(x)
+ keys.forEach(p=>{document.getElementById(p).value=x[p];document.getElementById(p+'v').textContent=x[p]})
+}
+function edit(p,v){
+ if(host)parent.postMessage({key:p,value:v,rev:s.revision},'*')
+ else if(s[p]!=v)draw({...s,[p]:v,revision:s.revision+1})
+}
+for(let p of keys)k.insertAdjacentHTML('beforeend','<p><label>'+p+' <input id='+p+' type=range max=127 onchange="edit(this.id,+this.value)"></label> <span id='+p+'v></span>')
+if(host){
+ t.hidden=document.querySelector('a').hidden=true
+ onmessage=e=>{if(e.source===parent)draw(e.data)}
+ parent.postMessage('ready','*')
+}else{
+ draw({id:'reed',version:1,revision:1,heat:91,tone:47,level:80})
+ t.onchange=()=>{try{draw(JSON.parse(t.value))}catch{}draw(s)}
+}
+</script>

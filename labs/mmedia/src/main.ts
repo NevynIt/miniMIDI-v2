@@ -1,4 +1,5 @@
 import "./sampler.css";
+import { reedView } from "./reed.js";
 import { nightView } from "./night.js";
 import { attachSampler, forgetSet } from "./sampler.js";
 import catalog from "./catalog.json";
@@ -230,7 +231,7 @@ function updateView() {
       : "Browse sources for 75 SoundFonts and 12 Decent Sampler packs. Your files stay on this device.";
   }
   demo.hidden = library !== "catalog" || comparisonFiles;
-  nightView(!comparing && !demo.hidden);
+  nightView(!comparing && location.hash !== "#r90" && !demo.hidden);
   get("reset").hidden = !demo.hidden;
 }
 for (const id of ["midi", "pick"]) {
@@ -242,7 +243,12 @@ for (const id of ["midi", "pick"]) {
 function route() {
   const active = location.hash === "#compare";
   get("compare").hidden = !active;
-  get("library").hidden = active;
+  const reed = location.hash === "#r90";
+  get("library").hidden = active || reed;
+  document.querySelector<HTMLElement>(".intro")!.hidden = reed;
+  document.querySelector<HTMLElement>(".tools")!.hidden = reed;
+  get("reedBack").hidden = !reed;
+  reedView(reed);
   const toggle = get("toggle") as HTMLAnchorElement;
   toggle.href = active ? "#library" : "#compare";
   toggle.textContent = active ? "Back to instruments" : "Compare SoundFonts";

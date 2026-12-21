@@ -1,0 +1,315 @@
+#reedBack {
+  color: #00695e;
+  font-weight: 650;
+  font-size: 15px;
+}
+.tools {
+  flex-wrap: wrap;
+}
+@media (max-width: 470px) {
+  .tools {
+    gap: 6px;
+    font-size: 13px;
+  }
+  #folder {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+}
+#r90 {
+  scroll-margin-top: 145px;
+  --ink: #112630;
+  --teal: #08675e;
+  --quiet: #4e6264;
+  --paper: #fffdf6;
+  --divider: #c8d1c9;
+  color: var(--ink);
+  padding-top: 25px;
+}
+#r90 :is(.reedHeading, .reedRow, .reedExports, .reedCaption) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#r90 :is(.reedHeading, .reedCaption) {
+  justify-content: space-between;
+}
+#r90 .reedHeading {
+  gap: 14px;
+  margin-bottom: 22px;
+}
+#r90 .tag {
+  color: var(--teal);
+}
+#r90 h2 {
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.15;
+  letter-spacing: -0.05em;
+  margin: 4px 0 7px;
+}
+#r90 p {
+  color: var(--quiet);
+  font-size: 15px;
+}
+#r90 button {
+  font-size: 14px;
+  padding: 8px 14px;
+}
+#r90 button:disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
+#r90 :is(#reedFull, #reedSave):enabled {
+  background: var(--teal);
+  color: white;
+  border-color: var(--teal);
+}
+#r90 :is(#reedFull, #reedSave):enabled:hover {
+  background: #164f47;
+}
+#r90 .reedPair {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  gap: 18px;
+}
+#r90 .reedPair > * {
+  min-width: 0;
+}
+#r90 :is(.reedModule, .reedControl, .reedCard) {
+  border: 1px solid var(--divider);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--paper);
+}
+#r90 .reedCaption,
+#reedChecksum,
+#reedRevision,
+#reedRoot {
+  font:
+    650 13px/1.5 ui-monospace,
+    Consolas,
+    monospace;
+  letter-spacing: 0.04em;
+}
+#r90 .reedCaption {
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.085em;
+}
+#r90 .reedModule {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #eaf1de;
+}
+#r90 .reedModule .reedCaption {
+  padding: 12px 20px;
+  background: #1b3741;
+  color: #b1dad2;
+}
+#r90 .reedModule button {
+  font:
+    600 13px/1.4 system-ui,
+    sans-serif;
+  padding: 6px 12px;
+  border-color: #81a09f;
+  color: #f1f0df;
+}
+#r90 .reedModule button:hover {
+  background: #ffbf7e;
+  color: var(--ink);
+}
+#reedFrame {
+  height: 475px;
+  display: block;
+  width: 100%;
+  border: 0;
+}
+#reedFrame.tiny {
+  height: 164px;
+  background: white;
+}
+#reedFallback {
+  padding: 15px 24px;
+}
+#reedFallback h3 {
+  font-size: 26px;
+}
+#r90 #reedFallback p {
+  color: #b4d7d0;
+  margin-bottom: 14px;
+}
+#r90 .reedControl {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+#r90 .reedControl .reedCaption {
+  color: var(--teal);
+}
+#reedSteps > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 42px 1fr 38px 62px 38px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--divider);
+}
+#reedSteps span {
+  font:
+    600 14px ui-monospace,
+    monospace;
+  color: var(--quiet);
+}
+#reedSteps strong {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+#reedSteps output {
+  text-align: center;
+  font:
+    700 19px ui-monospace,
+    monospace;
+}
+#r90 #reedSteps button {
+  font:
+    500 22px/1 system-ui,
+    sans-serif;
+  padding: 0;
+  width: 38px;
+  height: 38px;
+}
+#r90 .reedMapping {
+  font-size: 13px;
+  color: var(--quiet);
+}
+#r90 .reedCapture {
+  padding: 16px;
+  border-radius: 12px;
+  background: #e4efe6;
+}
+#reedScope {
+  width: 100%;
+  height: 72px;
+  margin: 6px 0;
+  display: block;
+  background: repeating-linear-gradient(
+    to right,
+    #10685f19 0 1px,
+    transparent 1px 12.5%
+  );
+}
+#reedChecksum {
+  color: #204842;
+  font-size: 12px;
+}
+#reedRevision,
+#reedRoot {
+  margin-right: auto;
+}
+#r90 .reedCard {
+  margin-top: 16px;
+  padding: 18px 22px;
+}
+#reedRoot {
+  color: var(--teal);
+  font-size: 16px;
+}
+#r90 .reedCard p {
+  margin: 12px 0;
+  font-size: 14px;
+}
+#r90 #reedStatus {
+  margin: 12px 0 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #174e44;
+}
+#reedChecks .reedRow {
+  margin-top: 14px;
+}
+#reedEvidence {
+  border-top: 1px solid var(--divider);
+  padding-top: 14px;
+}
+#reedEvidence > div {
+  gap: 40px;
+}
+#reedEvidence h3 {
+  font-size: 22px;
+  margin-top: 22px;
+}
+#reedEvidence p {
+  margin-bottom: 12px;
+}
+#reedEvidence code {
+  font-size: 14px;
+}
+@media (min-width: 851px) and (max-width: 980px) {
+  #r90 .reedPair {
+    grid-template-columns: 1fr 1fr;
+  }
+  #r90 .reedControl {
+    padding: 16px;
+  }
+  #r90 .reedRow {
+    gap: 6px;
+  }
+  #r90 .reedRow button {
+    padding: 8px 10px;
+  }
+}
+@media (max-width: 850px) {
+  #r90 {
+    max-width: 620px;
+    margin: auto;
+  }
+  #r90 .reedPair {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+@media (max-width: 500px) {
+  #r90 {
+    padding-top: 18px;
+  }
+  #r90 :is(.reedControl, .reedCard) {
+    padding: 16px;
+  }
+  #r90 .reedModule .reedCaption {
+    padding: 12px 15px;
+  }
+  #r90 .reedCaption {
+    font-size: 11px;
+  }
+  #reedRoot,
+  #reedRevision {
+    width: 100%;
+  }
+  #r90 .reedHeading {
+    margin-bottom: 16px;
+  }
+  #r90 .reedRow {
+    gap: 7px;
+  }
+  #r90 button {
+    font-size: 13px;
+    padding: 7px 10px;
+  }
+  #reedSteps > div {
+    grid-template-columns: 32px 1fr 38px 52px 38px;
+  }
+  #reedSteps strong {
+    font-size: 16px;
+  }
+  #reedChecksum {
+    letter-spacing: 0;
+    font-size: 11px;
+  }
+}
+@media (max-width: 455px) {
+  #reedFrame:not(.tiny) {
+    height: 432px;
+  }
+}

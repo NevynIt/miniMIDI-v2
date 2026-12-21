@@ -1,0 +1,49 @@
+{
+  "host": "linux x64",
+  "node": "v22.24.0",
+  "unit": "microseconds",
+  "nativeSetup": {
+    "runs": 30,
+    "median": 337,
+    "p95": 532,
+    "max": 635
+  },
+  "full": {
+    "files": 11,
+    "bytes": 64001,
+    "fileAllocation": 72704,
+    "sectorsRead": 161,
+    "sectorsWritten": 0,
+    "mountAndOpen": {
+      "runs": 51,
+      "median": 410,
+      "p95": 1629,
+      "max": 1843
+    },
+    "throughFirstBlock": {
+      "runs": 51,
+      "median": 1568,
+      "p95": 2940,
+      "max": 3965
+    }
+  },
+  "minimal": {
+    "files": 10,
+    "bytes": 57293,
+    "fileAllocation": 65536,
+    "sectorsRead": 147,
+    "sectorsWritten": 0,
+    "mountAndOpen": {
+      "runs": 51,
+      "median": 382,
+      "p95": 1134,
+      "max": 2135
+    },
+    "throughFirstBlock": {
+      "runs": 51,
+      "median": 1419,
+      "p95": 2298,
+      "max": 3531
+    }
+  }
+}

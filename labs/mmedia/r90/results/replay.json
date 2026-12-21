@@ -1,0 +1,184 @@
+{
+  "rate": 48000,
+  "frames": 184320,
+  "block": 64,
+  "attacks": 8,
+  "nativeEqualsWasm": [
+    {
+      "step": "default",
+      "folder": "REED",
+      "editor": "EDITOR.HTM",
+      "state": {
+        "id": "reed",
+        "version": 1,
+        "revision": 1,
+        "heat": 91,
+        "tone": 47,
+        "level": 80
+      },
+      "peak": 14186,
+      "crc32": "38df0953"
+    },
+    {
+      "step": "drive from page",
+      "folder": "REED",
+      "editor": "EDITOR.HTM",
+      "state": {
+        "id": "reed",
+        "version": 1,
+        "revision": 2,
+        "heat": 92,
+        "tone": 47,
+        "level": 80
+      },
+      "peak": 14316,
+      "crc32": "42465b4e"
+    },
+    {
+      "step": "tone from APC",
+      "folder": "REED",
+      "editor": "EDITOR.HTM",
+      "state": {
+        "id": "reed",
+        "version": 1,
+        "revision": 3,
+        "heat": 92,
+        "tone": 48,
+        "level": 80
+      },
+      "peak": 14318,
+      "crc32": "31efdbd0"
+    },
+    {
+      "step": "level from fallback",
+      "folder": "NIGHT KEYS",
+      "editor": "Missing EDITOR.HTM",
+      "state": {
+        "id": "reed",
+        "version": 1,
+        "revision": 4,
+        "heat": 92,
+        "tone": 48,
+        "level": 81
+      },
+      "peak": 14497,
+      "crc32": "ec93d379"
+    },
+    {
+      "step": "restored page",
+      "folder": "NIGHT KEYS",
+      "editor": "EDITOR.HTM",
+      "state": {
+        "id": "reed",
+        "version": 1,
+        "revision": 4,
+        "heat": 92,
+        "tone": 48,
+        "level": 81
+      },
+      "peak": 14497,
+      "crc32": "ec93d379"
+    },
+    {
+      "step": "Brass preset",
+      "folder": "NIGHT KEYS",
+      "editor": "EDITOR.HTM",
+      "state": {
+        "id": "reed",
+        "version": 1,
+        "revision": 7,
+        "heat": 119,
+        "tone": 104,
+        "level": 92
+      },
+      "peak": 20834,
+      "crc32": "cae3fdf7"
+    }
+  ],
+  "rejected": [
+    {
+      "file": "Keys/Reed.sf2",
+      "reason": "Changed Keys/Reed.sf2"
+    },
+    {
+      "file": "REED.MMI",
+      "reason": "Changed REED.MMI"
+    },
+    {
+      "file": "EMBER.DSP",
+      "reason": "Changed EMBER.DSP"
+    },
+    {
+      "file": "EMBER.DVM",
+      "reason": "Changed EMBER.DVM"
+    },
+    {
+      "file": "setup.lua",
+      "reason": "Changed setup.lua"
+    },
+    {
+      "file": "apc.json",
+      "reason": "Changed apc.json"
+    },
+    {
+      "file": "presets.json",
+      "reason": "Changed presets.json"
+    },
+    {
+      "file": "LICENSE.txt",
+      "reason": "Changed LICENSE.txt"
+    },
+    {
+      "file": "Keys/Reed.sf2",
+      "reason": "Missing Keys/Reed.sf2"
+    },
+    {
+      "file": "manifest.json",
+      "reason": "Unsupported package version or identity"
+    },
+    {
+      "file": "manifest.json",
+      "reason": "Invalid relative path for sample"
+    },
+    {
+      "file": "manifest.json",
+      "reason": "Invalid relative path for sample"
+    },
+    {
+      "file": "manifest.json",
+      "reason": "Invalid relative path for sample"
+    },
+    {
+      "file": "manifest.json",
+      "reason": "Invalid relative path for sample"
+    },
+    {
+      "file": "manifest.json",
+      "reason": "Invalid relative path for sample"
+    },
+    {
+      "file": "state.json",
+      "reason": "Unknown state version or instrument"
+    },
+    {
+      "file": "state.json",
+      "reason": "Unknown state version or instrument"
+    },
+    {
+      "file": "state.json",
+      "reason": "Invalid parameter state"
+    },
+    {
+      "file": "state.json",
+      "reason": "Invalid parameter state"
+    },
+    {
+      "file": "state.json",
+      "reason": "Invalid parameter state"
+    },
+    {
+      "file": "state.json",
+      "reason": "Invalid parameter state"
+    }
+  ]
+}

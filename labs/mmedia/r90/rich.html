@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reed · miniMIDI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#112630;color:#f6f0dc;font:15px system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:22px}
+header,footer,.presets,.local{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+a{color:inherit;text-decoration:none;font-weight:700}
+a b{color:#ffb36b}
+header{justify-content:space-between}
+small,footer,output{font:600 12px ui-monospace,monospace;letter-spacing:1px}
+small{color:#9bc9c1}
+h1{font-size:clamp(34px,6vw,48px);line-height:1;margin:7px 0 0;letter-spacing:-.05em}
+svg{width:100%;height:78px;display:block;margin:10px 0;color:#ffc581}
+#controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+label{text-align:center;display:grid;gap:8px;font-weight:650;cursor:pointer}
+i{border-radius:100%;display:block;position:relative;width:min(17vw,94px);aspect-ratio:1;margin:auto;background:conic-gradient(from 220deg,#ffbc78 0 var(--turn),#38515a var(--turn) 280deg,transparent 280deg)}
+i:before,i:after{content:"";position:absolute}
+i:before{inset:5px;border:3px solid #112630;background:linear-gradient(130deg,#46606a,#1f353e 65%);border-radius:100%}
+i:after{width:3px;background:#ffe5bd;left:calc(50% - 1.5px);top:16%;bottom:53%;transform-origin:50% 110%;transform:rotate(calc(var(--turn) - 140deg))}
+output{font-size:18px;color:#ffd2a1}
+input[type=range]{accent-color:#f6b276;max-width:100%;width:95%;cursor:pointer;margin:auto}
+button{color:#fcf1d8;border:1px solid #68888f;background:#19323f;padding:8px 13px;border-radius:20px;cursor:pointer;font:inherit}
+button:hover,button[aria-pressed=true]{color:#10262d;background:#ffc581;border-color:#ffc581}
+:focus-visible{outline:2px solid #f6b276;outline-offset:3px}
+footer{justify-content:space-between;color:#acd0c9;border-top:1px solid #3d5661;padding-top:12px;margin-top:18px}
+.local{margin-top:20px}p{margin:0;font-size:13px;color:#cee4d9}
+[hidden]{display:none}
+@media(max-width:425px){main{padding:16px}header{gap:6px}svg{height:60px}button{padding:7px 11px;font-size:14px}.presets{gap:7px}}
+</style>
+</head>
+<body>
+<main>
+<a id="home" href="/minimidi" aria-label="miniMIDI Labs"><b>▥</b> miniMIDI</a>
+<header><div><small>01 &nbsp; / &nbsp; ELECTRIC KEYS</small><h1>Reed</h1></div><small>EMBER &nbsp;·&nbsp; PC 0</small></header>
+<svg viewBox="0 0 500 80" preserveAspectRatio="none" aria-hidden="true">
+<defs><pattern id="grid" width="25" height="20" patternUnits="userSpaceOnUse"><path d="M25 0H0V20" fill="none" stroke="#3d5661"/></pattern></defs>
+<rect width="500" height="80" fill="url(#grid)"/><path id="curve" stroke="currentColor" fill="none" stroke-width="2"/>
+</svg>
+<div class="presets" id="presets"></div>
+<div id="controls"></div>
+<footer><span id="rev"></span><span>CC 74 · 71 · 7</span></footer>
+<div class="local" id="local">
+<p>Open state.json from the instrument folder. Export a copy to keep your edits.</p>
+<button id="open">Open state</button><button id="save">Export state</button>
+<input id="file" type="file" accept=".json" hidden><p id="status" role="status"></p>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const hosted=window.parent!==window;
+const keys=["heat","tone","level"];
+let state,choices;
+const inputs=keys.map((key,i)=>{
+  const label=document.createElement("label");
+  label.innerHTML='<i aria-hidden="true"></i>'+["Drive","Tone","Level"][i]+' <output></output><input type="range" min="0" max="127">';
+  $("controls").append(label);
+  const control=label.querySelector("input");
+  control.setAttribute("aria-label",["Drive","Tone","Level"][i]);
+  control.oninput=()=>label.style.setProperty("--turn",280*control.value/127+"deg");
+  control.onchange=()=>edit({key,value:+control.value});
+  return control;
+});
+function edit(message){
+  if(!state)return;
+  if(hosted)parent.postMessage({...message,rev:state.revision},"*");
+  else {
+    const patch=message.key?{[message.key]:message.value}:choices[message.preset];
+    const next={...state};
+    for(const key of keys) if(key in patch) next[key]=patch[key];
+    if(keys.some(k=>next[k]!==state[k]))next.revision++;
+    draw(next);
+  }
+}
+function draw(next){
+  if(next?.id!=="reed"||next.version!==1||!Number.isInteger(next.revision)||next.revision<1||next.revision>2147483647||
+     keys.some(k=>!Number.isInteger(next[k])||next[k]<0||next[k]>127))throw Error("Invalid Reed state");
+  state=next;
+  $("rev").textContent="REV "+state.revision;
+  inputs.forEach((element,i)=>{
+    element.value=state[keys[i]];
+    element.oninput();
+    element.parentNode.querySelector("output").value=element.value;
+  });
+  choices.forEach((p,i)=>$("presets").children[i].setAttribute("aria-pressed", keys.every(k=>p[k]===state[k])));
+  // Drive transfer illustration, independent of the digital measurement on the host.
+  const path=[];
+  for(let i=0;i<=500;++i){
+    const t=i*Math.PI/125, tone=state.tone/127;
+    const x=Math.sin(t)+tone*.3*Math.sin(3*t);
+    const y=40-36*state.level/127*Math.tanh(x*(1+state.heat/40));
+    path.push((i?"L":"M")+i+" "+y.toFixed(2));
+  }
+  $("curve").setAttribute("d",path.join(" "));
+}
+function init(presets){
+  choices=presets;
+  choices.forEach((item,preset)=>{
+    const b=document.createElement("button");
+    b.textContent=item.name;
+    b.onclick=()=>edit({preset});
+    $("presets").append(b);
+  });
+}
+if(hosted){
+  $("home").hidden=$("local").hidden=true;
+  window.onmessage=e=>{
+    if(e.source!==parent||e.data?.id!=="reed")return;
+    if(!choices)init(e.data.presets);
+    draw(e.data);
+  };
+  parent.postMessage("ready","*");
+}else{
+  init(__PRESETS__);
+  draw(__STATE__);
+  $("open").onclick=()=>$("file").click();
+  $("file").onchange=async e=>{
+    try {
+      const file=e.target.files[0];
+      if(!file||file.size>512)throw Error();
+      const input=JSON.parse(await file.text());
+      const {id,version,revision,heat,tone,level}=input;
+      draw({id,version,revision,heat,tone,level});
+      $("status").textContent="State loaded";
+    }catch{$("status").textContent="Invalid state. Previous values kept."}
+    e.target.value="";
+  };
+  $("save").onclick=()=>{
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(state)+"\n"],{type:"application/json"}));
+    a.download="state.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  };
+}
+</script>
+</body></html>

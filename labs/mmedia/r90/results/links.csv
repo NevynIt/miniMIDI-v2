@@ -1,0 +1,9 @@
+board,editor,page_bytes,flash,delta_flash,static_ram,delta_ram
+pico,stock,0,1455140,0,183824,0
+pico,tiny,1458,1456756,1616,183824,0
+pico,rich,6708,1462388,7248,183824,0
+pico,fallback,1458,1457092,1952,183840,16
+pico2,stock,0,1441864,0,179516,0
+pico2,tiny,1458,1443480,1616,179516,0
+pico2,rich,6708,1449112,7248,179516,0
+pico2,fallback,1458,1443832,1968,179532,16

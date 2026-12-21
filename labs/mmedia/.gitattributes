@@ -7,3 +7,8 @@ r46/*.lua text eol=lf
 r46/*.sh text eol=lf
 r46/*.mmi binary
 r46/*.sqc binary
+r90/*.json text eol=lf
+r90/*.html text eol=lf
+r90/*.lua text eol=lf
+r90/*.sh text eol=lf
+r90/results/* text eol=lf

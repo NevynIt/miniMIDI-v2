@@ -27,7 +27,9 @@
           >
           <h1>mMedia</h1>
         </div>
+        <a id="reedBack" href="#library" hidden>← Sample library</a>
         <div class="tools">
+          <a href="#r90" id="reedLink">Reed editor</a>
           <a href="#compare" id="toggle">Compare SoundFonts</a>
           <button id="folder">
             <svg
@@ -59,6 +61,132 @@
           >Play demo
         </button>
         <button id="reset" hidden>Back to catalog</button>
+      </div>
+      <div id="r90" hidden>
+        <div class="reedHeading">
+          <div>
+            <div class="tag">R90 &nbsp; / &nbsp; PORTABLE INSTRUMENT</div>
+            <h2>One Reed, three editors</h2>
+            <p>
+              Change a control, save it, then remove the page to try the flash
+              editor.
+            </p>
+          </div>
+          <div class="reedExports">
+            <button id="reedFull">Full ZIP</button>
+            <button id="reedMinimal">Minimal ZIP</button>
+          </div>
+        </div>
+        <div class="reedWorkspace" inert>
+          <div class="reedPair">
+            <div class="reedModule">
+              <div class="reedCaption">
+                <span id="reedSource">SD editor</span
+                ><button id="reedToggle">Remove page</button>
+              </div>
+              <iframe
+                title="Reed controls"
+                id="reedFrame"
+                sandbox="allow-scripts"
+              ></iframe>
+              <div id="reedFallback" hidden>
+                <h3>Flash editor</h3>
+                <p id="reedReason"></p>
+                <p>
+                  Heat sets the drive. The three sliders still control the same
+                  instrument.
+                </p>
+                <button id="reedTiny">Download fallback HTML</button>
+              </div>
+            </div>
+            <div class="reedControl">
+              <div class="reedCaption">
+                <span>APC Key 25 · Voice</span><span>Simulated</span>
+              </div>
+              <div id="reedSteps"></div>
+              <div class="reedMapping">
+                Cable 1 · Relative CC 48–50 · K8 stays on Main
+              </div>
+              <div class="reedCapture">
+                <div class="reedCaption">
+                  <span>Silent render</span><span>48 kHz · 2 bars</span>
+                </div>
+                <canvas
+                  width="840"
+                  height="130"
+                  id="reedScope"
+                  aria-label="Digital waveform for two bars of NIGHT 8"
+                ></canvas>
+                <div id="reedChecksum" aria-live="polite"></div>
+              </div>
+              <div class="reedRow">
+                <strong id="reedRevision"></strong>
+                <button id="reedSave">Save to card</button>
+                <button id="reedReload">Reload</button>
+              </div>
+            </div>
+          </div>
+          <div class="reedCard">
+            <div class="reedRow">
+              <strong id="reedRoot"></strong>
+              <button id="reedMove">Move folder</button>
+              <button id="reedExport">Export state</button>
+              <button id="reedImport">Open state</button>
+              <input id="reedFile" type="file" accept=".json" hidden />
+            </div>
+            <p>
+              Save writes to a simulated SD card in this tab. Reload discards
+              unsaved edits. Download a ZIP or state file to keep your current
+              values after a refresh.
+            </p>
+            <details id="reedChecks">
+              <summary>Test a damaged copy</summary>
+              <div class="reedRow">
+                <button id="reedSample">Corrupt sample</button>
+                <button id="reedVersion">Wrong version</button>
+                <button id="reedPath">Path outside folder</button>
+              </div>
+            </details>
+          </div>
+        </div>
+        <p id="reedStatus" role="status">Mounting the simulated SD card…</p>
+        <details id="reedEvidence">
+          <summary>Folder contents and measurements</summary>
+          <div class="reedPair">
+            <div>
+              <h3>Portable folder</h3>
+              <p>
+                Unzip and open EDITOR.HTM locally. Choose Open state and select
+                state.json. The minimal ZIP omits the page. Both include the
+                original SoundFont, index, Ember effect, Lua setup, presets and
+                APC layout.
+              </p>
+              <pre id="reedFiles"></pre>
+            </div>
+            <div>
+              <h3>Offline checks</h3>
+              <p id="reedCost"></p>
+              <p>
+                Linking the fallback page into Studio added 1,616 flash bytes on
+                both Pico targets. The rich page added 7,248 bytes. Neither
+                changed static RAM. Including the shared control code with the
+                fallback brought the increase to 1,968 flash bytes on Pico 2 and
+                1,952 on Pico, plus 16 bytes of static RAM on each. These builds
+                measure link cost and omit the device transport.
+              </p>
+              <p>
+                The trace uses the R46 sampler and Ember in memory. The native
+                test loads the packaged DSP and runs Lua. The default 184,320
+                frames match byte for byte with CRC32 38df0953 per channel. No
+                audio device is opened.
+              </p>
+              <p>
+                From labs/mmedia run <code>bash r90/check.sh --links</code> to
+                repeat the offline tests.
+              </p>
+            </div>
+          </div>
+        </details>
       </div>
       <div id="compare" hidden>
         <div class="tag">SPESSASYNTH &nbsp; / &nbsp; LIVE A/B</div>

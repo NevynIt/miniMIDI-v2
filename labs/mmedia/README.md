@@ -2,6 +2,10 @@
 
 [**Open mMedia in the miniMIDI gallery**](https://nevynit.github.io/miniMIDI-v2/mmedia/) · [Instrument sources](docs/CATALOG.md) · [SD card layout](docs/SD-CARD.md) · [Lab brief](BRIEF.md)
 
+**[Open the Reed editor on the Labs host](https://ai.dweomyr.it/minimidi/mmedia/#r90)** · [R90 portable instrument](r90/README.md) · [Manifest](r90/manifest.json) · [Saved state](r90/results/state.json)
+
+Adjust Reed on the card page or simulated APC, save, then move the folder and remove its page to try the flash editor. The silent waveform uses the R46 sampler. Both ZIPs include the original sound, Ember, Lua, presets, APC layout and state.
+
 **[Play NIGHT 8 on the Labs host](https://ai.dweomyr.it/minimidi/mmedia/#r46)** · [R46 portable performance](r46/README.md) · [Manifest](r46/manifest.json)
 
 Choose **Play** for eight bars of Reed keys, Halo bells and Pocket drums. **Download ZIP** includes the generated sounds, native score, event list, Lua setup and index. Unzip, move the whole folder and use **Check folder** to verify it locally.
