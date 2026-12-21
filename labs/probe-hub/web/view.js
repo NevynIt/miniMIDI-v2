@@ -63,11 +63,11 @@ if (!new URLSearchParams(location.search).has('four')) ProbeLab().then(mod=>{
     return part;
   }
   const sound=ProbeSound.mount(document,()=>score('',value(7)+value(8)+value(9)));
-  function command(text){
+  function command(text,listen=true){
     const writes=value(7)+value(8)+value(9), stale=value(3), result=run(text);
     append(text,result);
     draw();
-    sound.play(()=>score(result,writes,stale));
+    if(listen)sound.play(()=>score(result,writes,stale));
   }
   actions.forEach(b=>b.onclick=()=>command(b.dataset.c));
   byId('terminal').onsubmit=e=>{
@@ -79,5 +79,5 @@ if (!new URLSearchParams(location.search).has('four')) ProbeLab().then(mod=>{
   byId('clear').onclick=()=>log.replaceChildren();
   byId('restart').onclick=()=>location.reload();
   byId('engine').textContent='WASM ready';
-  command('STATUS');
+  command('STATUS',false);
 }).catch(error=>{byId('engine').textContent='WASM failed';append('START','ERR '+error);});

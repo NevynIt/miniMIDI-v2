@@ -86,7 +86,8 @@ def check(browser, demo, public):
     if public:
         path = path.replace('simulator.html', 'index.html').replace('bench-map.html', 'wiring.html')
     url = origin + base + '/' + path
-    page = browser.new_page(viewport=dict(width=1300, height=920), service_workers='block')
+    context = browser.new_context(viewport=dict(width=1300, height=920), service_workers='block')
+    page = context.new_page()
     page.set_default_timeout(3900)
     failures = []
     page.on('pageerror', lambda e: failures.append(str(e)))
@@ -122,11 +123,13 @@ def check(browser, demo, public):
     assert brand.count() == 1 and 'miniMIDI' in brand.inner_text() and brand.locator('svg').count()==1
     assert brand.evaluate('(a)=>a.href') == home
     assert js('audit.contexts.length===0')
+    assert js('localStorage.getItem("minimidi.sound")') is None
     page.keyboard.press('Tab')
     assert brand.evaluate('(a)=>a.matches(":focus-visible")'), name
     button.press('Enter')
     mute = page.get_by_role('button', name='Mute sound', exact=True)
     assert mute.get_attribute('aria-pressed') == 'true'
+    assert js('localStorage.getItem("minimidi.sound")') == 'on'
     page.wait_for_function('audit.contexts[0].state==="running" && audit.contexts[0].currentTime>0')
     assert js('audit.notes.length') == 1
     if name == 'results':
@@ -166,6 +169,7 @@ def check(browser, demo, public):
     assert not loc('.sound-issue').inner_text()
     before = js('audit.stops')
     mute.press('Space')
+    assert js('localStorage.getItem("minimidi.sound")') == 'off'
     assert button.get_attribute('aria-pressed') == 'false'
     assert js('audit.stops>='+str(before+1)+' && audit.bus.gain.value===0 && audit.detached===1')
     page.wait_for_function('audit.contexts[0].state==="closed"')
@@ -180,11 +184,12 @@ def check(browser, demo, public):
     button.click()
     assert js('audit.contexts.length===2 && audit.notes.length>'+str(total))
     js('window.dispatchEvent(new PageTransitionEvent("pagehide"))')
-    assert button.is_visible() and js('audit.bus.gain.value===0')
+    assert mute.is_visible() and js('audit.bus.gain.value===0')
+    assert js('localStorage.getItem("minimidi.sound")') == 'on'
     for w in [1300, 1080, 940, 855, 768, 640, 425, 390, 350, 320]:
         page.set_viewport_size(dict(width=w, height=920))
         assert js('document.documentElement.scrollWidth <= innerWidth'), (name,w)
-        assert button.bounding_box()['x'] + button.bounding_box()['width'] <= w, (name,w)
+        assert mute.bounding_box()['x'] + mute.bounding_box()['width'] <= w, (name,w)
         if w in (1300,390) and not public:
             page.evaluate('window.scrollTo(0,0)')
             page.wait_for_timeout(90)
@@ -193,12 +198,98 @@ def check(browser, demo, public):
     page.wait_for_url(home)
     page.goto(url)
     loc(ready).first.wait_for()
-    assert js('audit.contexts.length===0')
+    assert mute.is_visible() and js('audit.contexts.length===0')
+    if name == 'results':
+        loc(action).press('ArrowRight')
+    else:
+        loc(action).first.click()
+    assert js('audit.notes.length===1'), name
+    page.wait_for_function('audit.contexts[0].state==="running"')
+    mute.click()
+    page.reload()
+    loc(ready).first.wait_for()
+    assert button.is_visible() and js('audit.contexts.length===0')
+    if name == 'bench':
+        preference_checks(page, serve, url, failures)
     brand.press('Enter')
     page.wait_for_url(home)
     assert not failures, (name, failures)
-    page.close()
+    context.close()
     print('Gallery' if public else 'Labs', name, 'OK')
+
+
+def preference_checks(page, serve, url, failures):
+    # Real storage events in both directions between different demos, then the
+    # same-origin menu as a stand-in for a different lab sharing the key.
+    peer = page.context.new_page()
+    peer.set_default_timeout(3900)
+    peer.on('pageerror', lambda e: failures.append(str(e)))
+    peer.route('**/*', serve)
+    peer.add_init_script(watch)
+    peer.goto(url+'inspector.html')
+    peer.locator('#events button').first.wait_for()
+
+    def control(tab, enabled):
+        text = 'Mute sound' if enabled else 'Enable sound'
+        return tab.get_by_role('button', name=text, exact=True)
+
+    control(peer, False).click()
+    control(page, True).wait_for()
+    assert page.evaluate('audit.contexts.length===0')
+    page.locator('#tour').click()
+    assert page.evaluate('audit.notes.length===1')
+    control(page, True).click()
+    control(peer, False).wait_for()
+    assert peer.evaluate('audit.bus.gain.value===0 && audit.detached===1')
+    control(page, False).click()
+    control(peer, True).wait_for()
+    assert peer.evaluate('audit.notes.length===1')
+    peer.goto(origin+labs)
+    page.locator('#tour').click()
+    stops = page.evaluate('audit.stops')
+    peer.evaluate('localStorage.setItem("minimidi.sound","off")')
+    control(page, False).wait_for()
+    assert page.evaluate('audit.bus.gain.value===0 && audit.detached===2')
+    assert page.evaluate('audit.stops') == stops+1
+    for value in ['invalid', None]:
+        peer.evaluate('localStorage.setItem("minimidi.sound","on")')
+        control(page, True).wait_for()
+        assert page.evaluate('audit.contexts.length===2')
+        if value is None:
+            peer.evaluate('localStorage.clear()')
+        else:
+            peer.evaluate('localStorage.setItem("minimidi.sound","invalid")')
+        control(page, False).wait_for()
+        assert page.evaluate('localStorage.getItem("minimidi.sound")') == value
+    peer.close()
+
+    # Emulate returning from the back/forward cache after missing a change.
+    show = 'window.dispatchEvent(new PageTransitionEvent("pageshow",{persisted:true}))'
+    page.evaluate('localStorage.setItem("minimidi.sound","on")')
+    page.evaluate(show)
+    assert control(page, True).is_visible() and page.evaluate('audit.contexts.length===2')
+    page.locator('#tour').click()
+    page.evaluate('localStorage.setItem("minimidi.sound","off")')
+    page.evaluate(show)
+    assert control(page, False).is_visible() and page.evaluate('audit.bus.gain.value===0')
+
+    # Block writes with a stale saved "on", then block the whole storage API.
+    page.evaluate('localStorage.setItem("minimidi.sound","on")')
+    page.add_init_script('Storage.prototype.setItem=()=>{throw new DOMException("quota")}')
+    page.reload()
+    control(page, True).click()
+    page.evaluate(show)
+    assert control(page, False).is_visible() and page.evaluate('audit.contexts.length===0')
+    page.add_init_script("""Object.defineProperty(window, 'localStorage', {
+        get(){throw new DOMException('blocked','SecurityError')}
+    })""")
+    page.reload()
+    control(page, False).click()
+    page.evaluate(show)
+    assert control(page, True).is_visible() and page.evaluate('audit.notes.length===1')
+    control(page, True).click()
+    assert page.evaluate('audit.bus.gain.value===0')
+    print('Cross-demo and same-origin preference, pageshow, invalid and blocked storage OK')
 
 
 def inspect(page):

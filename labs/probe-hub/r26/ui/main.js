@@ -202,13 +202,13 @@ function render(keep) {
   cursor(s.frame);
   spectrum();
 }
-function load(name) {
+function load(name,listen=true) {
   scene=name;
   shots[name].forEach((value,i)=>state[dimensions[i]]=value);
   all('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scene===scene));
   setMode('both');
   render();
-  preview.play();
+  if(listen) preview.play();
 }
 function setMode(m) {
   mode=m;

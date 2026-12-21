@@ -62,5 +62,5 @@ try {
   api._initialize();
   bind();
   timing();
-  load(scene);
+  load(scene,false);
 } catch(e) {failure(e);}

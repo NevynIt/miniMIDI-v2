@@ -294,10 +294,13 @@ const ProbeSound = (() => {
     issue.className = 'sound-issue';
     issue.setAttribute('role','status');
     toggle.after(issue);
+    // A saved preference can arm the next preview without opening an audio device.
+    const key = 'minimidi.sound';
+    let enabled = false, localOnly = false;
     let ctx, bus, source;
     function label(on) {
       toggle.setAttribute('aria-pressed',String(on));
-      toggle.title = on ? 'Stop all browser sound immediately' : 'Preview the current example in this tab only';
+      toggle.title = on ? 'Mute previews across miniMIDI labs' : 'Enable previews across miniMIDI labs';
       const path = on ? 'M15 8q4 4 0 8M18 5q7 7 0 14' : 'M16 9l6 6m-6 0 6-6';
       toggle.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z'+path+'"/></svg>' +
         (on ? 'Mute sound' : 'Enable sound');
@@ -309,7 +312,7 @@ const ProbeSound = (() => {
       source.stop();
       source = null;
     }
-    function mute() {
+    function release() {
       if (!ctx) return;
       const old = ctx;
       ctx = null;
@@ -318,16 +321,42 @@ const ProbeSound = (() => {
       bus.disconnect();
       stop();
       bus = null;
-      label(false);
       if (old.state !== 'closed') old.close().catch(()=>{});
     }
+    function apply(on) {
+      enabled = on;
+      if (!on) release();
+      label(on);
+      issue.textContent = '';
+    }
+    function restore() {
+      // A refused write leaves the last explicit choice in force for this page.
+      if (localOnly) return;
+      let value;
+      try { value = localStorage.getItem(key); } catch { return; }
+      apply(value === 'on');
+    }
     function fail() {
-      mute();
+      apply(false);
       issue.textContent = 'Preview unavailable. Check this tab’s audio permissions and try again.';
     }
+    function openAudio() {
+      const context = new (window.AudioContext || window.webkitAudioContext)();
+      bus = context.createGain();
+      bus.gain.value = .18;
+      bus.connect(context.destination);
+      ctx = context;
+      context.onstatechange = () => {
+        if (context === ctx && ['closed','interrupted'].includes(context.state)) release();
+      };
+    }
     function play(render=score) {
-      if (!ctx || document.hidden) return;
+      if (!enabled || document.hidden) return;
       try {
+        if (!ctx) openAudio();
+        const active = ctx;
+        if (active.state === 'suspended')
+          active.resume().catch(()=>{ if (active === ctx) fail(); });
         stop();
         const item = render();
         const pcm = item instanceof Float32Array ? item : phrase(item);
@@ -346,28 +375,27 @@ const ProbeSound = (() => {
       } catch { fail(); }
     }
     label(false);
+    restore();
     toggle.onclick = () => {
-      if (ctx) return mute();
-      issue.textContent = '';
-      // No audio API access before an explicit gesture. Never persist consent.
+      apply(!enabled);
       try {
-        const context = new (window.AudioContext || window.webkitAudioContext)();
-        bus = context.createGain();
-        bus.gain.value = .18;
-        bus.connect(context.destination);
-        ctx = context;
-        label(true);
-        context.onstatechange = () => {
-          if (context === ctx && ['closed','interrupted'].includes(context.state)) mute();
-        };
-        context.resume().catch(()=>{ if (context === ctx) fail(); });
-        play();
-      } catch { fail(); }
+        localStorage.setItem(key, enabled ? 'on' : 'off');
+        localOnly = false;
+      } catch { localOnly = true; }
+      if (enabled) play();
     };
-    document.addEventListener('visibilitychange',()=>{ if (document.hidden) mute(); });
-    window.addEventListener('pagehide',mute);
+    window.addEventListener('storage', event => {
+      if (event.key !== key && event.key !== null) return;
+      try { if (event.storageArea && event.storageArea !== localStorage) return; }
+      catch { return; }
+      localOnly = false;
+      apply(event.key === key && event.newValue === 'on');
+    });
+    window.addEventListener('pageshow',restore);
+    document.addEventListener('visibilitychange',()=>{ if (document.hidden) release(); });
+    window.addEventListener('pagehide',release);
     window.addEventListener('hashchange',stop);
-    return {play, stop, get enabled() { return !!ctx; }};
+    return {play, stop, get enabled() { return enabled; }};
   }
   return {mount, note, degree};
 })();
@@ -707,13 +735,13 @@ function render(keep) {
   cursor(s.frame);
   spectrum();
 }
-function load(name) {
+function load(name,listen=true) {
   scene=name;
   shots[name].forEach((value,i)=>state[dimensions[i]]=value);
   all('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scene===scene));
   setMode('both');
   render();
-  preview.play();
+  if(listen) preview.play();
 }
 function setMode(m) {
   mode=m;
@@ -992,7 +1020,7 @@ try {
   api._initialize();
   bind();
   timing();
-  load(scene);
+  load(scene,false);
 } catch(e) {failure(e);}
 </script>
 </body>

@@ -59,7 +59,7 @@ Open the [protected page](https://ai.dweomyr.it/minimidi/probe-hub/), choose **P
 
 ## Try it without hardware
 
-**Enable sound** in the header plays a short browser preview of the current selection. Further selections play while enabled. **Mute sound** cuts the phrase immediately. Every page opens silent. Changing tabs turns sound off. No preview requires the operator key, a microphone, a MIDI device or a bench speaker.
+**Enable sound** in the header plays a short browser preview of the current selection. Further selections play while enabled. **Mute sound** cuts the phrase immediately. Labs on the same origin share the `minimidi.sound` setting and sync changes between tabs. A saved `on` waits for your next preview action. Hiding a tab stops its audio without changing your preference. Missing or invalid settings default to `off`. If storage is blocked, the toggle still works on this page. No preview requires the operator key, a microphone, a MIDI device or a bench speaker.
 
 - In **Workbench**, stay unpaired and try **Run light test**. The browser plays the same tag, pixel and pad sequence. Type a tag, change colours or play the pad grid. Pairing controls real light requests separately.
 - In **Findings**, lower the queue depth. Each receiver whose measured peak fills the queue drops an octave. In **TDM timing**, replay eight bits near the cursor. Overlapping enables sound together. Pitch follows the board and the bit observed at receiver A.

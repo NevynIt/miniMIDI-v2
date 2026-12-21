@@ -144,12 +144,12 @@ if (new URLSearchParams(location.search).has('four')) {
       return part;
     }
     const sound=ProbeSound.mount(shadow,score);
-    function run(action,arg=0,n=focus) {
+    function run(action,arg=0,n=focus,listen=true) {
       const before=losses(), result=act(action,n,arg);
       el('event').textContent=result;
       el('event').classList.toggle('warn',/refused|Busy|ERROR|lost|invalid/.test(result));
       paint();
-      sound.play(()=>score(before,/refused|Busy|ERROR|first/.test(result)));
+      if(listen)sound.play(()=>score(before,/refused|Busy|ERROR|first/.test(result)));
     }
     el('face').onclick=()=>{rear=false;paint();};
     el('back').onclick=()=>{rear=true;paint();};
@@ -164,7 +164,7 @@ if (new URLSearchParams(location.search).has('four')) {
     el('release').onclick=()=>run(10,0,state(0));
     el('force').onclick=()=>run(3);
     el('loss').onclick=()=>run(get(1,2)?4:0);
-    run(0);
+    run(0,0,focus,false);
     el('loading').hidden=true;
     el('rig').hidden=false;
   }).catch(()=>el('loading').textContent='The local simulation could not load. The pin table is available below.');
