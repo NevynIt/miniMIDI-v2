@@ -81,7 +81,9 @@ with http.server.ThreadingHTTPServer(
                     "document.querySelector('#layer').textContent === '2 regions'"
                 )
             assert not page.evaluate("!!window.testAudio || stats().some(Boolean)")
-            page.click("#soundToggle")
+            if demo == "keys":
+                page.click("#soundToggle")
+            assert page.get_attribute("#soundToggle", "aria-pressed") == "true"
             assert page.evaluate("moduleHash") == hashlib.sha256(binary).hexdigest()
             assert page.evaluate("moduleBytes") == len(binary)
             assert page.evaluate("document.body.scrollWidth <= innerWidth")

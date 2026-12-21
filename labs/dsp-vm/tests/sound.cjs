@@ -86,6 +86,11 @@ async function render(page,selector) {
 
 async function checkPages(browser,width) {
   const page = await setup(browser,width)
+  // One pass enters every demo with sound already enabled, the other muted.
+  const remembered = width===375
+  await ready(page,'demos')
+  assert.equal(await page.evaluate(()=>localStorage.getItem('minimidi.sound')),null)
+  if (remembered) await page.click('#soundToggle')
   for (const file of pages) {
     const name=file.slice(0,-5)
     console.log(width,name)
@@ -101,10 +106,10 @@ async function checkPages(browser,width) {
       return [...document.querySelectorAll('header a,header button,header .tiny')].every(el=>
         el.getBoundingClientRect().bottom<=box.bottom+1)
     }),'header bounds on '+name)
-    assert.equal(await button.getAttribute('aria-pressed'),'false')
-    assert.equal(await page.getByRole('button',{name:'Enable sound',exact:true}).count(),1)
+    assert.equal(await button.getAttribute('aria-pressed'),String(remembered))
+    assert.equal(await page.getByRole('button',{name:remembered?'Mute sound':'Enable sound',exact:true}).count(),1)
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
-    await button.press('Space')
+    if (!remembered) await button.press('Space')
     assert.equal(await button.getAttribute('aria-pressed'),'true')
     assert.equal(await page.getByRole('button',{name:'Mute sound',exact:true}).count(),1)
     assert.deepEqual(await page.evaluate(()=>[players.length,buses.length]),[0,0],'Unexpected playback on enable')
@@ -121,12 +126,87 @@ async function checkPages(browser,width) {
     } else await button.click()
     assert.equal(await button.getAttribute('aria-pressed'),'false')
     assert.equal((await button.innerText()).trim(),'Enable sound')
+    assert.equal(await page.evaluate(()=>localStorage.getItem('minimidi.sound')),'off')
+    if (remembered) await button.press('Space')
     assert.deepEqual(page.errors,[],name)
     if (width===375) await logo.press('Enter')
     else await logo.locator('svg').click()
     await page.waitForURL(home.href)
   }
   await page.close()
+}
+
+async function sharedPreference(browser) {
+  const context = await browser.newContext({viewport:{width:1100,height:860}})
+  const page = await setup(context,1100)
+  const peer = await context.newPage()
+  // An independent page at another lab path, with the same origin and no DSP code.
+  const url = new URL('../other-lab/',root)
+  await peer.route(url.href,r=>r.fulfill({contentType:'text/html',body:'<title>Other lab</title>'}))
+  await peer.goto(url.href)
+  const read = () => peer.evaluate(()=>localStorage.getItem('minimidi.sound'))
+  const write = value => peer.evaluate(v=>localStorage.setItem('minimidi.sound',v),value)
+  const check = async on => {
+    await page.waitForFunction(on=>labSound.enabled===on,on)
+    assert.equal(await page.getAttribute('#soundToggle','aria-pressed'),String(on))
+    assert.equal(await page.innerText('#soundToggle'),on?'Mute sound':'Enable sound')
+  }
+  await write('ON')
+  await ready(page,'index')
+  await check(false)
+  assert.equal(await read(),'ON','invalid values must not be rewritten on load')
+  await page.click('#soundToggle')
+  assert.equal(await read(),'on')
+  await page.reload()
+  await page.waitForSelector('main:not([inert])')
+  await check(true)
+  assert.deepEqual(await page.evaluate(()=>[players.length,buses.length]),[0,0])
+  await render(page,'#play')
+  await write('off')
+  await check(false)
+  assert.ok(await page.evaluate(()=>buses.length && buses.every(b=>b.gain.value===0)))
+  await write('on')
+  await check(true)
+  assert.ok(await page.evaluate(()=>buses.every(b=>b.gain.value===0)),'remote opt-in started sound')
+  await page.click('#sourceTab')
+  assert.ok(await page.evaluate(()=>buses.every(b=>b.gain.value===1)),'first local interaction')
+  await page.click('#stop')
+  await ready(page,'demos')
+  await render(page,'#hearExample')
+  await peer.evaluate(()=>localStorage.removeItem('minimidi.sound'))
+  await check(false)
+  assert.ok(await page.evaluate(()=>players.at(-1).muted))
+  assert.equal(await read(),null)
+  await write('on')
+  await check(true)
+  await page.click('#soundToggle')
+  assert.equal(await read(),'off')
+  await page.evaluate(()=>{
+    // Same-document writes don't send storage events. Test pageshow separately.
+    window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}))
+    localStorage.setItem('minimidi.sound','on')
+    window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))
+  })
+  await check(true)
+  await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})))
+  assert.equal(await read(),'on')
+  await write('off')
+  await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})))
+  await check(false)
+  assert.equal(await page.evaluate(()=>players.length),1,'restoring sound must not play another clip')
+  await page.addInitScript(()=>{
+    Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Blocked','SecurityError')}})
+  })
+  await ready(page,'demos')
+  await check(false)
+  await page.click('#soundToggle')
+  await render(page,'#hearExample')
+  await page.click('#soundToggle')
+  await check(false)
+  assert.ok(await page.evaluate(()=>players.at(-1).muted))
+  assert.deepEqual(page.errors,[])
+  await context.close()
+  console.log('Shared preference, tab sync, pageshow, no autoplay and blocked storage passed')
 }
 
 async function examples(browser) {
@@ -164,7 +244,6 @@ async function examples(browser) {
   }
   console.log(ids.length,'opcode lessons passed')
   await ready(page,'streaming')
-  await page.click('#soundToggle')
   const hashes = new Set()
   for (const choice of await page.locator('.keys button').all()) {
     await choice.click()
@@ -173,7 +252,6 @@ async function examples(browser) {
   assert.equal(hashes.size,9)
   console.log(hashes.size,'distinct streaming trials passed')
   await ready(page,'sweep')
-  await page.click('#soundToggle')
   const original=await render(page,'#hearExample')
   await page.click('#hearExample')
   assert.equal(await page.evaluate(()=>players.at(-1).paused),true)
@@ -183,6 +261,7 @@ async function examples(browser) {
     await page.selectOption('#soundPreview select',{index})
     assert.notEqual(await render(page,'#hearExample'),original)
   }
+  await page.click('#soundToggle')
   await ready(page,'index')
   await page.click('#play')
   await page.waitForFunction(()=>buses.length)
@@ -202,6 +281,7 @@ async function examples(browser) {
   if (local) root=local.url
   home = new URL(process.argv[3] || '/minimidi',root)
   try {
+    await sharedPreference(browser)
     await checkPages(browser,375)
     await checkPages(browser,1280)
     await examples(browser)

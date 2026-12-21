@@ -137,7 +137,7 @@ with sync_playwright() as pw:
             "document.documentElement.scrollWidth <= innerWidth"
         ), target
     page.goto(url + "#native")
-    el("#soundToggle").tap()
+    expect(el("#soundToggle")).to_have_attribute("aria-pressed", "true")
     expect(el("#hearFM")).to_be_enabled()
     played = page.evaluate("window.started")
     for route, carriers in [(5, 3), (32, 6), (1, 2)]:

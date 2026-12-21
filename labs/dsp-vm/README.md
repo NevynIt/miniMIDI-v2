@@ -2,7 +2,7 @@
 
 **[Open the DSP demos](https://ai.dweomyr.it/minimidi/dsp-vm/demos.html)** · [Listen to Undertow](https://ai.dweomyr.it/minimidi/dsp-vm/undertow.html) · [See the SD streaming limit](https://ai.dweomyr.it/minimidi/dsp-vm/streaming.html)
 
-Every page starts silent. Choose **Enable sound**, then play a preview, a score or a key. **Mute sound** cuts browser output immediately. Recording and WAV export keep their original levels. Select the miniMIDI logo to return to the Labs index.
+Sound starts off on your first visit. Choose **Enable sound**, then play a preview, a score or a key. Labs on the same site remember your choice and sync open tabs. **Mute sound** cuts browser output immediately. Pages never start playback on their own. If browser storage is blocked, the toggle still works on the current page. Recording and WAV export keep their original levels. Select the miniMIDI logo to return to the Labs index.
 
 Try [One sweep, three controls](https://ai.dweomyr.it/minimidi/dsp-vm/sweep.html). Play **Score**, then **Add knob**. A short phrase follows the plotted colour, feedback and pan. The other views stretch tiny timing differences or compare the final settings after a jump.
 

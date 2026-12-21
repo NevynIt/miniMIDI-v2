@@ -182,9 +182,10 @@ async function check(browser, width) {
     assert.ok(await logo.locator("svg").count());
   };
   await layout();
+  await page.click("#soundToggle");
   for (const dest of links) {
     await page.goto(dest);
-    await page.click("#soundToggle");
+    assert.equal(await page.getAttribute("#soundToggle","aria-pressed"),"true",dest);
     const url = new URL(dest);
     switch (url.pathname.split("/").pop()) {
       case "night.html":
