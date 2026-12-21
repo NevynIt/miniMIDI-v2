@@ -750,7 +750,7 @@ Helpful R85 for page feedback and R101 for status fields.
 
 Resources offline
 
-Provide an optional small nonblocking Alpha status module based on the R95 OLED result, with bank source, APC state, scene, tempo, Delta status, level and a conspicuous Panic state. Use GP36/37 only for the display. Bench-test the timing model offline with absent or stuck display, a bounded refresh budget and no dependency on the strip. Give APC a standalone header, screenshot from a simulator and a drop-in example per [R9 tonight](R9-NIGHT.md).
+Provide an optional small nonblocking Alpha status module based on the R95 OLED result, with bank source, APC state, scene, tempo, Delta status, level and a conspicuous Panic state. Use GP36/37 only for the display. Bench-test the timing model offline with absent or stuck display, a bounded refresh budget and no dependency on the strip. Give APC a standalone header, screenshot from a simulator and a drop-in example per [R9 tonight](R9-NIGHT.md). Keep pixel initialization out of display setup and clear. The R96 host uses PIO0 SM0–2.
 
 ## R114 | object-store | M | Expose two independent read-only drives on Alpha
 
@@ -812,6 +812,8 @@ Resources offline
 
 Prepare real RP2040 workers with measured or conservative resource limits. Bravo adds a velocity-sensitive oscillator or octave layer. Charlie processes a stereo send with a finite echo, independent return gain and a bounded tail. Alpha mixes its existing dry sound and accepts only valid returns. Use the R9 fixed lanes, independent mute, latency alignment, sequence and generation checks. Give Audio Buffers a narrow worker callback and placement data. Compare isolated stems against the full mix, drop each worker, recover at a boundary and show how the sound changes. Cross-link target builds. Separate timing estimates from board measurements.
 
+If time allows, try mMedia’s missing tail. Use the same R98 hit from flash and the longer bank at equal tuning and velocity. Send just the sample difference through Charlie. Compare the reconstructed hit against the long original before effects. Drop the return and retain the local attack. Keep this optional extension separate from the primary echo fixture. An alternative is to let Charlie reverse a quarter-second slice of one rendered hit, ending immediately before frame 576000. Verify the returning downbeat stays put.
+
 ## R120 | audio-buffers | L | Prepare one inter-board transport for the rack and the bridge
 
 Requires R02 R37 R81
@@ -840,7 +842,7 @@ Helpful R117 for the routing matrix and R125 for the canon.
 
 Resources bench rp2350
 
-Use the two physical native USB connections on Jill's one lab computer per [R9 tonight](R9-NIGHT.md). Two independent clients each open exactly one board. No software bridge. Send distinguishable same-pitch notes and releases both ways, then opposite-direction signed L/R digital markers. Verify straight, swapped, split, isolated and full duplex on the actual stack. Run simultaneous music with a bounded drift test. Measure median, p99 and maximum delay, dropouts, frame counts, cross-talk, echo, FIFO high water and clock correction. Stop one client mid-note and keep the peer playing. Distinguish two USB links on one computer from independent host clocks, USB MIDI from UART and USB audio from captured TDM. Export a ready two-computer recipe and leave the known player available.
+Use the two physical native USB connections on Jill's one lab computer per [R9 tonight](R9-NIGHT.md). Two independent clients each open exactly one board. No software bridge. Send distinguishable same-pitch notes and releases both ways, then opposite-direction signed L/R digital markers. Verify straight, swapped, split, isolated and full duplex on the actual stack. Run simultaneous music with a bounded drift test. Measure median, p99 and maximum delay, dropouts, frame counts, cross-talk, echo, FIFO high water and clock correction. Stop one client mid-note and keep the peer playing. Distinguish two USB links on one computer from independent host clocks, USB MIDI from UART and USB audio from captured TDM. Try a click sent as audio and a simultaneous MIDI-triggered rim on separate channels. Measure their relative onset and label client buffering and instrument delay. Export a ready two-computer recipe and leave the known player available.
 
 ## R123 | stack-boot | L | Run a browser-directed quartet on the physical boards
 
@@ -880,7 +882,7 @@ Helpful R106 for the score, R120 for passive receiving and R125 for the altered 
 
 Resources offline
 
-Let Delta analyse eight half-beat energy bins over digital dry music and suggest two soft Halo answers for the quietest gaps. Keep MIDI identical but suppress one dry hit. Verify the answer follows the sound. Compare passive fixed-lane receive with Alpha sending envelopes over GP2/3. Test missing clock, late replies, duplicate generations and reboot. Give R123 a small optional worker and a P3-compatible offline-checked build. Keep the proven note-based worker available.
+Let Delta analyse eight half-beat energy bins over digital dry music and suggest two soft Halo answers for the quietest gaps. Keep MIDI identical but suppress one dry hit. Verify the answer follows the sound. Compare passive fixed-lane receive with Alpha sending envelopes over GP2/3. Test missing clock, late replies, duplicate generations and reboot. For a blind test, have Bravo omit a privately chosen accent. Charlie returns just one delayed reflection per remaining accent. Give Delta only that return and compare its answer with Bravo’s choice after Stop. Label any envelope-assisted or simulated result. Give R123 a small optional worker and a P3-compatible offline-checked build. Keep the proven note-based worker available.
 
 ## R127 | usb-descriptors | M | Prepare two native USB clients and a measured bridge
 

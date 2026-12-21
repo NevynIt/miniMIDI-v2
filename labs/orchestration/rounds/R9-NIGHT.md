@@ -70,17 +70,17 @@ The experiments share one piece of music so that each team can hear and measure 
 | Lab | What to try | Where to look |
 | --- | --- | --- |
 | APC Emulator | Hold a chord, let Delta answer, then capture just its answer into a spare clip. Mute Delta, edit a note and play the answer yourself. | R101, R105, R125 |
-| mMedia | Play an eight-piece kit and a Reed with a sampled attack even on a bare board. Open the full editor and simulator from the card and change the envelope of the same note. | R98, R115, R121 |
+| mMedia | Play an eight-piece kit and a Reed with a sampled attack even on a bare board. Open the editor and simulator from the card. Let Charlie restore just the tail of a drum sample missing from the flash version. | R98, R115, R119, R121 |
 | DSP-VM | Hold a key while the drummer changes its tone. Take the sample, synthesis and effects apart to hear what each contributes. | R99, R119, R128 |
 | Sequencer | Delay F4 ever so slightly. Trade the exact performance with its quantized twin during the break. | R106, R125 |
 | Lua Runtime | Teach the band a two-bar knob move, let go, then reclaim the knob without a jump. Let Afterglow keep playing after the browser leaves. | R107, R118, R129 |
 | Stack Boot | Ask Delta to fill the quietest gaps. Mute a hit without changing the note list and see if its answer moves. Reboot Delta and keep playing. | R104, R123, R126 |
 | Patchbay | Move the echo during a held chord. Subtract the dry sound to hear only the reflections. Remove one keyboard without silencing the rest. | R100, R117, R130 |
-| Audio Buffers | Stress the real inter-board lanes while sending control messages. Stall both local audio buffers, press Panic and test for silence until a deliberate restart. | R97, R120, R109 |
-| USB Descriptors | Reconnect a two-cable controller and restore every lamp. Then try two clients exchanging MIDI and stereo through the panel, with different content in each channel. | R96, R102, R122, R127 |
+| Audio Buffers | Stress the inter-board lanes and Panic. Have Charlie reverse one quarter-second of a played hit so it leads into the returning downbeat. | R97, R120, R109, R119 |
+| USB Descriptors | Reconnect a two-cable controller and restore every lamp. Exchange stereo through the panel. Send one beat as audio and as MIDI, then hear how far apart the two arrive. | R96, R102, R122, R127 |
 | Virtual Rig | Join the band mid-song. Give a listener on Charlie a secret stereo answer that disappears in the mono mix, then bring it into the room at the break. | R108, R116, R124, R130 |
 | Object Store | Identify a real SD performance by its unique Halo, open two drives, then take the concert home as an editable score that survives losing the card. | R103, R114, R121, R125 |
-| Probe Hub | Check every device separately, show readiness and Panic on the OLED and reproduce the final player from its instructions alone. | R95, R113, R131, R111 |
+| Probe Hub | Check every device and show readiness on the OLED. Let Bravo secretly skip a beat and see whether Delta finds it in Charlie’s echo. Verify the final player unchanged. | R95, R113, R126, R131, R111 |
 
 ## What to play
 
@@ -97,6 +97,13 @@ The bench can demonstrate three different things. A software replay exercises mu
 ## Physical checks before combining features
 
 Read the latest handback every time. R95 initially saw an unexpected high on GP19, no CMD0 response from the SD card and no hub attachment. For any unresolved branch keep its drivers disabled even on reset, especially GP18–21. Alpha must be able to boot with local I²S disabled. On that path render privately and use the native USB and browser alternatives. Check R95 or R131 for any subsequent clearance. A software pass cannot clear these hardware findings.
+
+**Integration checks from the expanded review**
+
+- Inspect the disabled build before installing. R97’s reference `holdLow()` drives GP20. Compile out that call, the pad override and the entire local I²S backend while GP19 is unresolved, including Panic, reset and recovery. Keep the software Panic path. Read back input direction at handover.
+- R96 uses PIO0 SM0–2 and DMA7 when the host is enabled. The old combined panel clear routine can claim SM0 for the strip. Use the OLED driver independently. Check instruction space as well as state machines.
+- Use the R9 wiring table for the TDM outputs. Bravo owns GP6, Charlie GP5. Verify the transfer count convention on each chip, ring wrap, the 48-frame deadline and tags through a reset. Keep Delta receive-only.
+- Keep an internal frame clock when native USB audio is closed. Select a single clock for each mode and demonstrate that opening a client cannot double the tempo. Compare independent USB audio, TDM and MIDI measurements. End-to-end note timing includes the client and the synth.
 
 ## Operating window
 
