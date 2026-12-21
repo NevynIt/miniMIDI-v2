@@ -1,0 +1,233 @@
+--- a/labs/apc-emulator/performance/pico.cpp
++++ b/labs/apc-emulator/performance/pico.cpp
+@@ -14,10 +14,10 @@
+ #include "pico/util/queue.h"
+ #define MM_INCLUDE_DESCRIPTORS
+ #include "line.hpp"
+-#include "pio_usb.h"
+ #include "profile.h"
+ #include "tusb.h"
+-#include <atomic>
++#include "../../usb-descriptors/r96/pico.hpp"
++#include "../../usb-descriptors/r96/live.hpp"
+ void pico_drive_mount();
+ namespace {
+ using live::byte;
+@@ -26,18 +26,15 @@
+ struct PCM {
+   int16_t samples[2 * block];
+ };
+-struct Event {
+-  byte source, s, n, v;
+-};
+-queue_t events, audio;
+-std::atomic<unsigned> heartbeat{}, releases{}, overruns{}, lights[55]{};
++r96::Live inputs{panel};
++queue_t audio;
++std::atomic<unsigned> heartbeat{}, overruns{}, lights[55]{};
++std::atomic<bool> panicRequested{};
+ // USB validates a complete setup record, then hands it to the musical owner.
+ enum Setup : unsigned { Idle, Pending, Applied, Playing };
+ std::atomic<unsigned> roleState{Idle};
+ live::DrumRoles nextRoles{};
+-unsigned missed = 0, clockReads = 0, rx = 0, tx = 0, drops = 0;
+-byte mk2 = 255, guest = 255;
+-unsigned sent[55]{};
++unsigned missed = 0, clockReads = 0;
+ static_assert(sizeof(live::Snapshot) <= FLASH_SECTOR_SIZE);
+ alignas(FLASH_SECTOR_SIZE) const byte storage[8][FLASH_SECTOR_SIZE]
+     __attribute__((used, section(".flashdata.panel_files"))) = {{0xFF}};
+@@ -86,7 +83,7 @@
+     if (!panel.files[i].restore())
+       panel.files[i] = live::Snapshot{};
+   }
+-  uint32_t due = time_us_32(), next = 0, loss = 0;
++  uint32_t due = time_us_32(), next = 0;
+   int version = 0;
+   unsigned steps = 0;
+   while (true) {
+@@ -122,12 +119,17 @@
+       overruns.store(overruns.load() + 1);
+       due = time_us_32() + 1000;
+     }
+-    Event e;
+-    for (int n = 0; n < 64 && queue_try_remove(&events, &e); n++)
+-      panel.event(e.source, e.s, e.n, e.v);
+-    if (releases.load() != loss) {
+-      loss = releases.load();
++    bool wasPanicked = panel.m.panic;
++    inputs.block(r96::host);
++    if (panicRequested.load()) {
++      panicRequested.store(false);
+       panel.lost();
++      panel.stop();
++      panel.m.panic = true;
++    }
++    if (panel.m.panic && !wasPanicked) {
++      PCM discard;
++      while (queue_try_remove(&audio, &discard)) {}
+     }
+     if (roleState.load() == Pending)
+       roleState.store(panel.m.configure(nextRoles) ? Applied : Playing);
+@@ -157,27 +159,13 @@
+     heartbeat.store(++steps);
+   }
+ }
+-void enqueue(byte kind, const byte *p) {
+-  Event e{kind, p[1], p[2], p[3]};
+-  if (!queue_try_add(&events, &e)) {
+-    ++drops;
+-    releases.store(releases.load() + 1);
+-  }
+-}
+ void buttons() {
+-  if (mk2 == 255)
+-    return;
+-  for (int i = 0; i < 55; i++) {
+-    unsigned value = lights[i].load();
+-    if (sent[i] == value || !value)
+-      continue;
+-    auto pkt = live::panelPacket(i, value);
+-    if (!tuh_midi_packet_write(mk2, pkt.data()))
+-      break;
+-    sent[i] = value;
+-    ++tx;
+-  }
+-  tuh_midi_write_flush(mk2);
++  auto lamp = [](unsigned i) {
++    unsigned v = lights[i].load();
++    return v ? live::panelPacket(i, v) : r96::Packet{};
++  };
++  r96::physical.paint(r96::host, r96::Origin::Apc, lamp);
++  r96::simulated.paint(r96::host, r96::Origin::Sim, lamp);
+ }
+ void serial() {
+   static char cmd[72];
+@@ -231,20 +219,20 @@
+       reset_usb_boot(0, 0);
+     if (!strcmp(cmd, "REBOOT"))
+       watchdog_reboot(0, 0, 20);
+-    if (!strcmp(cmd, "PANIC")) {
+-      releases.store(releases.load() + 1);
+-      const byte packet[] = {0, 144, 81, 127};
+-      enqueue(1, packet);
+-      const byte off[] = {0, 128, 81, 0};
+-      enqueue(1, off);
+-    }
++    if (!strcmp(cmd, "PANIC"))
++      panicRequested.store(true);
++    if (!strcmp(cmd, "PORTS"))
++      r96::report();
+     if (!strcmp(cmd, "INFO") || !strcmp(cmd, "STATS")) {
+-      char line[180];
++      auto &host = r96::host;
++      auto &apc = host.count[r96::slot(r96::Origin::Apc)];
++      char line[200];
+       snprintf(line, sizeof line,
+-               "APC Live mk2=%d guest=%d rx=%u tx=%u loss=%u render=%u gaps=%u "
++               "APC Live mk2=%d guest=%d rx=%lu tx=%lu loss=%lu render=%u gaps=%u "
+                "underruns=%u\r\n",
+-               mk2 != 255, guest != 255, rx, tx, drops, heartbeat.load(),
+-               overruns.load(), missed);
++               host.online(r96::Origin::Apc), host.online(r96::Origin::Guest),
++               (unsigned long)(apc.rx[0] + apc.rx[1]), (unsigned long)apc.tx,
++               (unsigned long)apc.drops, heartbeat.load(), overruns.load(), missed);
+       tud_cdc_write_str(line);
+       tud_cdc_write_flush();
+     }
+@@ -319,40 +307,12 @@
+   tud_audio_read(discard, sizeof discard);
+   return true;
+ }
+-void tud_mount_cb() { pico_drive_mount(); }
+-void tud_umount_cb() { releases.store(releases.load() + 1); }
+-void tuh_midi_mount_cb(uint8_t idx, const tuh_midi_mount_cb_t *it) {
+-  uint16_t vid, pid;
+-  if (!tuh_vid_pid_get(it->daddr, &vid, &pid))
+-    return;
+-  if (vid == 0x09e8 && pid == 0x004e) {
+-    if (mk2 == 255 && it->rx_cable_count >= 2 && it->tx_cable_count >= 2) {
+-      mk2 = idx;
+-      memset(sent, 0, sizeof sent);
+-    }
+-  } else if (guest == 255 && it->rx_cable_count)
+-    guest = idx;
+-}
+-void tuh_midi_umount_cb(uint8_t idx) {
+-  if (idx == mk2 || idx == guest) {
+-    if (idx == mk2)
+-      mk2 = 255;
+-    else
+-      guest = 255;
+-    releases.store(releases.load() + 1);
+-  }
+-}
+-void tuh_midi_rx_cb(uint8_t idx, uint32_t) {
+-  byte pkt[4];
+-  while (tuh_midi_packet_read(idx, pkt)) {
+-    byte cable = pkt[0] >> 4;
+-    if (idx == mk2 && cable < 2) {
+-      enqueue(cable, pkt);
+-      ++rx;
+-    } else if (idx == guest && cable == 0)
+-      enqueue(2, pkt);
+-  }
+-}
++void tud_mount_cb() {
++  r96::host.detach(r96::host.session(r96::Origin::Pc));
++  r96::host.pc();
++  pico_drive_mount();
++}
++void tud_umount_cb() { r96::host.detach(r96::host.session(r96::Origin::Pc)); }
+ }
+ int main() {
+   if (watchdog_caused_reboot())
+@@ -361,31 +321,16 @@
+   set_sys_clock_khz(120000, true);
+   if (!flash_safe_execute_core_init())
+     reset_usb_boot(0, 0);
+-  queue_init(&events, sizeof(Event), 128);
+   queue_init(&audio, sizeof(PCM), 6);
+   alignas(16) static uint32_t music_stack[3072];
++  if (!r96::host.begin(R96_HOST_POWER_CLEARED))
++    reset_usb_boot(0, 0);
+   multicore_launch_core1_with_stack(music, music_stack, sizeof music_stack);
+-  tusb_rhport_init_t dev{TUSB_ROLE_DEVICE, TUSB_SPEED_FULL},
+-      host{TUSB_ROLE_HOST, TUSB_SPEED_FULL};
+-  pio_usb_configuration_t cfg = PIO_USB_DEFAULT_CONFIG;
+-  cfg.pin_dp = 16;
+-  cfg.tx_ch = 7;
+-  if (!tusb_init(0, &dev) ||
+-      !tuh_configure(1, TUH_CFGID_RPI_PIO_USB_CONFIGURATION, &cfg) ||
+-      !tusb_init(1, &host))
+-    reset_usb_boot(0, 0);
+   uint32_t last = 0;
+   while (true) {
+-    tud_task_ext(0, false);
+-    tuh_task_ext(0, false);
+-    if (tud_mounted()) {
++    r96::poll();
++    if (tud_mounted())
+       serial();
+-      byte pkt[4];
+-      constexpr byte sources[] = {3, 1, 0, 2};
+-      for (unsigned n = 0; n < 32 && tud_midi_packet_read(pkt); ++n)
+-        if (pkt[0] < 64)
+-          enqueue(sources[pkt[0] >> 4], pkt);
+-    }
+     if (heartbeat.load() != last) {
+       last = heartbeat.load();
+       buttons();
+--- a/labs/apc-emulator/performance/CMakeLists.txt
++++ b/labs/apc-emulator/performance/CMakeLists.txt
+@@ -25,7 +25,6 @@
+ pico_enable_stdio_usb(apc_live 0)
+ pico_enable_stdio_uart(apc_live 0)
+ pico_add_extra_outputs(apc_live)
+-if(PICO_BOARD STREQUAL "weact_r80")
+-  target_compile_definitions(apc_live PRIVATE APC_R9_LINE=1)
+-  pico_generate_pio_header(apc_live ${CMAKE_CURRENT_LIST_DIR}/line.pio)
+-endif()
++# The legacy GP22 line path stays disabled on wired R9. R97 owns GP20.
++option(R96_HOST_POWER_CLEARED "Operator cleared the powered black hub" OFF)
++target_compile_definitions(apc_live PRIVATE R96_HOST_POWER_CLEARED=$<BOOL:${R96_HOST_POWER_CLEARED}>)

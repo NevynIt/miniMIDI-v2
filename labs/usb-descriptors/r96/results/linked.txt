@@ -1,0 +1,30 @@
+base
+   text	   data	    bss	    dec	    hex	filename
+ 465764	      0	 223860	 689624	  a85d8	apc_live.elf
+467784 apc_live.bin
+c5101e16a1cb88d84b170c03d8c44c90aa835483e92a1e402dc59f1390d3f5d6  apc_live.uf2
+gated
+   text	   data	    bss	    dec	    hex	filename
+ 472724	      0	 225784	 698508	  aa88c	apc_live.elf
+475992 apc_live.bin
+dc8c2eda810592e62f9742009635129e50eeaa4cbf21549c52bd496f3947b705  apc_live.uf2
+enabled
+   text	   data	    bss	    dec	    hex	filename
+ 472972	      0	 225784	 698756	  aa984	apc_live.elf
+475992 apc_live.bin
+f2efcf722d792028ad48385ffcd773cace0840016a4fca209241c31c32e7f056  apc_live.uf2
+enabled symbols
+2003401c 00000004 V guard variable for r96::host
+2003514c 00000b20 V r96::host
+20035c8c 000000e4 V r96::physical
+20035d70 000000e4 V r96::simulated
+20080000 B __HeapLimit
+2003b0c8 B __bss_end__
+10074358 R __flash_binary_end
+100176b8 0000001a T rom_reset_usb_boot
+1000d5bc 00000064 T tud_umount_cb
+1001e868 00000008 T tuh_configure
+1000cfc8 000000d8 T tuh_midi_mount_cb
+1000d12c 000001dc T tuh_midi_rx_cb
+1000d308 00000054 T tuh_midi_tx_cb
+1000d0a0 0000008c T tuh_midi_umount_cb

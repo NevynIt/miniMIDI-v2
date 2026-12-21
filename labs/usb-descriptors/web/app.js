@@ -970,6 +970,31 @@ try {
 // R79 · All inventory, admission, clock and completion state comes from C++.
 function hubWorkbench(module) {
   const request = module.cwrap("hubRun", "string", ["string", "number", "number", "number", "string"]);
+  const rehearse = module.cwrap("r96Replay", "string", ["number"]);
+  for (const [mode, id] of ["r96-pull", "r96-flood"].entries()) {
+    const button = $(id);
+    button.disabled = false;
+    button.onclick = () => {
+      stop();
+      const run = JSON.parse(rehearse(mode));
+      const notes = $("r96-notes");
+      notes.replaceChildren();
+      if (!run.notes || run.old === run.fresh || run.retired !== 1 || run.apcRx || run.streams) {
+        $("r96-result").textContent = "The simulator could not isolate the new session.";
+        return;
+      }
+      const names = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+      for (const midi of run.notes) {
+        const key = document.createElement("b");
+        key.textContent = names[midi % 12] + (Math.floor(midi / 12) - 1);
+        notes.append(key);
+      }
+      $("r96-result").textContent =
+        (run.drops ? "Queue full. A missed key release ended the old session." : "Reconnected. The old session ended.") +
+        ` Blocked ${run.stale} stale ${run.stale === 1 ? "note" : "notes"}. Repainted ${run.repaint}/55 lamps after ${run.busy} retry.`;
+      mmSound.score(run.notes.map((key, i) => [key, [0, 0.30, 0.45, 0.60][i], i ? 0.11 : 0.12, 0.08, "triangle"]));
+    };
+  }
   const scenes = [
     "Four devices discovered. Select a socket to open a stream or plug in different gear.",
     "Five streams active. Start the clock, then unplug the headset. Watch Studio keep counting.",

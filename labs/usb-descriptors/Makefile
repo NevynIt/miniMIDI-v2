@@ -48,9 +48,9 @@ build/r79:
 build/r79/captures.inc: r79/fixtures.py build/profile ../probe-hub/docs/results/native.log ../object-store/r34/discovery.txt | build/r79
 	python3 $< >$@.tmp && mv $@.tmp $@
 
-build/model.js: $(MODEL) src/profile.hpp r79/replay.cpp $(REPLAY) | build
-	$(EMXX) $(MODEL) r79/replay.cpp -Ibuild/r79 -std=c++20 -Oz --no-entry -sMODULARIZE=1 -sEXPORT_NAME=UsbModel \
-	  -sEXPORTED_FUNCTIONS=_profile,_hubRun -sEXPORTED_RUNTIME_METHODS=cwrap -sENVIRONMENT=web,node -sSINGLE_FILE=1 -o build/model-new.js
+build/model.js: $(MODEL) src/profile.hpp r79/replay.cpp $(REPLAY) r96/host.hpp r96/fixture.hpp r96/replay.cpp | build
+	$(EMXX) $(MODEL) r79/replay.cpp r96/replay.cpp -Ibuild/r79 -std=c++20 -Oz --no-entry -sMODULARIZE=1 -sEXPORT_NAME=UsbModel \
+	  -sEXPORTED_FUNCTIONS=_profile,_hubRun,_r96Replay -sEXPORTED_RUNTIME_METHODS=cwrap -sENVIRONMENT=web,node -sSINGLE_FILE=1 -o build/model-new.js
 	mv build/model-new.js $@
 
 build/r79/replay: r79/replay.cpp $(REPLAY)

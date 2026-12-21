@@ -277,6 +277,29 @@
           Real WeAct boot, sound, wiring and recovery still need a board check.</p>
       </section>
       <section id="hub-view" aria-labelledby="hub-title" hidden>
+        <section class="h79-pane r96" aria-labelledby="r96-title">
+          <div class="h79-bar">
+            <div>
+              <p class="h79-small">R96　/　APC Live · Alpha host in WebAssembly</p>
+              <h2 id="r96-title">Pull the keys mid-note</h2>
+            </div>
+            <div class="r96-actions">
+              <button id="r96-pull" class="primary" disabled>Replay reconnect</button>
+              <button id="r96-flood" disabled>Overflow the queue</button>
+            </div>
+          </div>
+          <div class="r96-row">
+            <div><b>Black hub</b> <span>Bravo · serial</span> <span>Sound card · idle</span> <span>APC simulator · 2 cables</span></div>
+            <div id="r96-notes" aria-label="Delivered notes"></div>
+          </div>
+          <p id="r96-result" role="status">Hold D with the pedal, then interrupt the controller. Can the old note sneak back in?</p>
+          <details>
+            <summary>What passed offline?</summary>
+            <p>The host adapter runs here with simulated USB packets. Cable 0 carries keys and sustain. Cable 1 carries pads, knobs and lamp replies. One lamp write is deliberately blocked. Enable sound to preview the notes that get through.</p>
+            <p>In the desktop test, the sequencer held its D while three other sources disconnected. With all 128 slots full, 32 old events were discarded and the other 96 stayed in order.</p>
+            <p>The TinyUSB drivers exchanged 18 input packets and 165 lamp replies through a virtual hub. Both WeAct RP2350B builds linked. Physical discovery, key presses and USB timing still need a bench test.</p>
+          </details>
+        </section>
         <div class="h79-rig">
           <div class="h79-bar">
             <div>
