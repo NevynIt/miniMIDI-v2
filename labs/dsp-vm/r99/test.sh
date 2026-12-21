@@ -22,6 +22,7 @@ for row in rows:
     if i==3: assert row['outputCRC']==entry['pcm48CRC32']
 print('R98 vectors passed, 76 strengths and 19 root 48 kHz CRCs')
 PY
+    cmp build-r99/checks.csv r99/results/checks.csv
   else
     build-r99/test
   fi

@@ -97,7 +97,7 @@ static void player() {
     assert(!p.strike(seq, 0, 2, 38, 100));
 }
 static void start() {
-    new (&m) Music{};
+    new (&m) Music();
     m.init();
     m.attacks.bind(&sd, &rom);
     m.attackSession[0] = 7;

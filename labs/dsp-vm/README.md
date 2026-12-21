@@ -2,6 +2,8 @@
 
 **[Open the DSP demos](https://ai.dweomyr.it/minimidi/dsp-vm/demos.html)** · [Listen to Undertow](https://ai.dweomyr.it/minimidi/dsp-vm/undertow.html) · [See the SD streaming limit](https://ai.dweomyr.it/minimidi/dsp-vm/streaming.html)
 
+**[Play Reed Room](https://ai.dweomyr.it/minimidi/dsp-vm/reed.html)** · Hold **S F H** and strike the eight pads. Switch the simulated bank to flash while a chord rings. [APC Live integration and PCM checks](r99/README.md).
+
 Sound starts off on your first visit. Choose **Enable sound**, then play a preview, a score or a key. Labs on the same site remember your choice and sync open tabs. **Mute sound** cuts browser output immediately. Pages never start playback on their own. If browser storage is blocked, the toggle still works on the current page. Recording and WAV export keep their original levels. Select the miniMIDI logo to return to the Labs index.
 
 Try [One sweep, three controls](https://ai.dweomyr.it/minimidi/dsp-vm/sweep.html). Play **Score**, then **Add knob**. A short phrase follows the plotted colour, feedback and pan. The other views stretch tiny timing differences or compare the final settings after a jump.

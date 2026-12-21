@@ -100,6 +100,14 @@ for filename, page in pages.items():
         takes = json.loads(Path("r76/results/events.json").read_text())
         take = next(x for x in takes if x["name"] == "handoff")
         html = html.replace("NIGHT_HANDOFF", json.dumps(take, separators=(",", ":")))
+    if filename == "reed.html":
+        # A single downloadable page, including the actual instrument and the
+        # two public NIGHT 8 images. File previews require no fetch or disk API.
+        html = (html.replace("R99_STYLE", (web/"style.css").read_text() + (web/"reed.css").read_text())
+                .replace("R99_WASM", b64encode(Path("build-r99/r99.wasm").read_bytes()).decode())
+                .replace("R99_LICENSE", Path("build-r99/bank/stage/LICENSE.TXT").read_text())
+                .replace("R99_PROCESSOR", (web/"reed-processor.js").read_text())
+                .replace("R99_SCRIPT", (web/"reed.js").read_text()))
     if filename == "night.html":
         results = Path("r76/results")
         takes = json.loads((results / "events.json").read_text())
