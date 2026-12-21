@@ -4,12 +4,11 @@ const $ = id => document.getElementById(id);
 const audioTracks = Array.from(document.querySelectorAll('button.track'));
 const rate = 48000, frames = 240000, block = 32;
 const seek = $('seek');
-if (location.protocol === 'file:') document.querySelector('.brand').href = 'https://ai.dweomyr.it/minimidi';
 const scope = document.querySelector('canvas');
 const trackColors = [...document.querySelectorAll('.track')].map(e =>
   getComputedStyle(e).getPropertyValue('--tone').trim());
 let engine, samples, lead, stress, observed;
-let context, current, gain, tick, started, position = 0, selected = 2;
+let playing = false, position = 0, selected = 2;
 
 function draw() {
   if (!samples) return;
@@ -80,60 +79,29 @@ function updatePosition(value) {
   seek.setAttribute('aria-valuetext',time + ' seconds');
 }
 
-function controls(playing) {
+function controls(active) {
+  playing = active;
   $('play').querySelector('span').textContent = playing ? 'Pause' : 'Play';
   $('play').querySelector('path').setAttribute('d',playing ? 'M4 3H8V17H4ZM12 3H16V17H12Z' : 'M4 2L18 10L4 18Z');
 }
 
 function pause() {
-  if (!current) return;
-  updatePosition(Math.round((context.currentTime - started)*rate));
-  current.onended = null;
-  // Fade monitor edits over 4 ms to keep a tap switch from sounding like
-  // one of the deliberately missed blocks. WAV downloads use the raw samples.
-  const now = context.currentTime;
-  const level = gain.gain.value;
-  gain.gain.cancelScheduledValues(now);
-  gain.gain.setValueAtTime(level,now);
-  gain.gain.linearRampToValueAtTime(0,now+.004);
-  current.stop(now+.004);
-  current = null;
-  cancelAnimationFrame(tick);
-  controls(false);
+  sound.stop($('play'));
 }
 
 function play() {
-  context ||= new AudioContext();
-  context.resume().catch(() => { $('status').textContent = 'Enable browser audio and press Play'; });
   if (position === frames) updatePosition(0);
-  const audio = context.createBuffer(1,frames,rate);
-  const data = audio.getChannelData(0);
-  for (let i = 0; i < frames; i++) data[i] = samples[4*i+selected] / 32768;
-  current = context.createBufferSource();
-  current.buffer = audio;
-  gain = context.createGain();
-  gain.gain.setValueAtTime(0,context.currentTime);
-  gain.gain.linearRampToValueAtTime(1,context.currentTime+.004);
-  current.connect(gain).connect(context.destination);
-  current.onended = () => {
-    current = null;
-    cancelAnimationFrame(tick);
-    controls(false);
-    updatePosition(frames);
-  };
-  started = context.currentTime - position/rate;
-  current.start(0,position/rate);
-  controls(true);
-  function frame() {
-    updatePosition(Math.round((context.currentTime - started) * rate));
-    tick = requestAnimationFrame(frame);
-  }
-  tick = requestAnimationFrame(frame);
+  sound.play($('play'), () => {
+    const pcm = new Float32Array(frames);
+    for (let i = 0; i < frames; i++) pcm[i] = samples[4*i+selected] / 32768;
+    controls(true);
+    return pcm;
+  }, {offset:position, progress:updatePosition, finish:() => controls(false)});
 }
 
 function render() {
   if (!engine) return;
-  const resume = Boolean(current);
+  const resume = playing;
   pause();
   lead = +document.querySelector('[name=lead]:checked').value;
   stress = +document.querySelector('[name=stress]:checked').value;
@@ -178,13 +146,13 @@ function save() {
   setTimeout(() => URL.revokeObjectURL(link.href), 5000);
 }
 
-$('play').onclick = () => current ? pause() : play();
+$('play').onclick = () => playing ? pause() : play();
 $('reset').onclick = () => { pause(); updatePosition(0); };
 $('save').onclick = save;
 for (const el of document.querySelectorAll('input[type=radio]')) el.onchange = render;
 for (const button of audioTracks) {
   button.onclick = () => {
-    const resume = Boolean(current);
+    const resume = playing;
     pause();
     selected = +button.dataset.tap;
     for (const b of audioTracks) b.setAttribute('aria-pressed', b === button);
@@ -193,6 +161,7 @@ for (const button of audioTracks) {
   };
 }
 $('example').onclick = () => {
+  if (!sound.enabledFor($('example'))) return;
   pause();
   updatePosition(0);
   document.querySelector('[name=lead][value="' + (observed.misses ? 2 : 1) + '"]').checked = true;
@@ -203,7 +172,7 @@ $('example').onclick = () => {
 };
 seek.oninput = () => {
   const target = +seek.value;
-  const resume = Boolean(current);
+  const resume = playing;
   pause();
   updatePosition(target);
   if (resume) play();

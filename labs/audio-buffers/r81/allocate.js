@@ -42,6 +42,11 @@ function patchSimulator(data) {
   for (let i = 1; i <= 16; ++i) boards.add(new Option(i, i));
   for (let i = 0; i <= 16; ++i) margin.add(new Option(i + (i === 1 ? ' bit' : ' bits'), i));
   let counts;
+  let accepted;
+  sound.preview(ui('bits'), 'patch', 'One low note marks sync. Each channel on the displayed map plays its writer’s pitch. Listen for rests between groups.', () => {
+    const fields = accepted.filter(s => s.board !== null).map(s => [s.pos, s.width, s.board, s.kind === 'sync']);
+    return sound.notes([...frameNotes(fields), ...frameNotes(fields, 2)]);
+  });
   function render() {
     const gap = Number(margin.value);
     const plan = framePlan(counts, gap);
@@ -61,6 +66,7 @@ function patchSimulator(data) {
       ui('route').textContent = 'Proposed map · ' + changes + ' changes × ' + gap + ' bits';
       return;
     }
+    accepted = spans;
     const wire = ui('bits');
     const desc = [];
     wire.replaceChildren();
@@ -177,12 +183,36 @@ function sustainedResults(data, archives) {
     const v = focus.boards[board];
     addRow('misses', [board, number(v.early), number(v.at), hex(v.old), hex(v.expect)]);
   }
+  sound.preview(ui('receivers'), 'run', 'Two frames of the selected run, stretched into beats. Hear the channel split and whether B and C trade places.', () => {
+    const run = data.runs[select.value], notes = [];
+    for (let i = 0; i < 2; i++) {
+      const order = run.order[i % run.order.length];
+      const fields = [[0, run.sync, 'A', true]];
+      let pos = run.sync;
+      for (const board of order) {
+        for (let j = 0; j < run.counts['ABC'.indexOf(board)]; j++) {
+          fields.push([pos, 16, board]);
+          pos += 16;
+        }
+        pos += run.gap;
+      }
+      notes.push(...frameNotes(fields, i * 1.5, 1.5));
+    }
+    return sound.notes(notes);
+  });
   select.onchange = inspect;
   show(16);
+  let pulseNotes;
+  sound.preview(ui('pulses'), 'pulses', 'Two pitches follow the selected writers. Each measured tick lasts 30 ms here. The second pair repeats an octave higher.', () => sound.notes(pulseNotes));
   function pulsePair(t, j, selected) {
     for (const button of ui('timing').querySelectorAll('button')) button.setAttribute('aria-pressed', button === selected);
     const [direction, pos, ticks] = t.handoffs[j];
     const [on, off, next, end] = t.pulses[j];
+    const beat = (end - on) * .03 + .22;
+    pulseNotes = [0, 1].flatMap(i => [
+      [i * beat, voice(direction[0]) + i*12, (off - on)*.03],
+      [i * beat + (next - on)*.03, voice(direction[1]) + i*12, (end - next)*.03]
+    ]);
     const interval = (ticks * 1000 / 120).toFixed(1);
     const plot = ui('pulses');
     plot.replaceChildren();

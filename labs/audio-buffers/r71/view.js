@@ -37,6 +37,13 @@ function scopeReplay(record) {
   }
   roles.forEach(b=>b.onclick=()=>{observer=b.dataset.observer;display();});
   modes.forEach(b=>b.onclick=()=>{ticks=b.dataset.ticks;display();});
+  sound.preview($("text"), 'edges', 'The two pitches follow the selected pins. Each of the 50 synthetic samples lasts 40 ms here. Listen for a gap or both notes together.', () => {
+    const {row,origin,samples} = record.vectors[observer][ticks];
+    return sound.notes([
+      [0, voice(row.direction[0]), (row.off - origin)*.04],
+      [(row.on - origin)*.04, voice(row.direction[1]), (samples.length + origin - row.on)*.04]
+    ]);
+  });
   const old=record.replays["R38 missed"], exact=record.replays["R67 faults3 perframe"];
   $("archive").textContent="In the R38 slip, the senders enabled "+old.multi+
     " of the same bit positions. All three receivers saw opposing values in "+old.opposed+

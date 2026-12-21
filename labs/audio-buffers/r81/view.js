@@ -61,6 +61,15 @@ function groupedReplay(data, captures) {
       ? 'Full runs · ' + stats.frames + ' frames · ' + handoffs + ' handoffs · ' + stats.rx + ' matching PCM16 reads'
       : 'Votes ' + board.filter((_, n) => row.votes[0] & (1 << n)).join(' ') + ' · ' + (row.grant.every(Boolean) ? 'Committed' : 'No grant');
   }
+  sound.preview(part('detail'), 'burst', 'The selected frame and the next two wrap through the session. Sync plays low. Missing channels leave rests.', () => {
+    const frames = data.trials[select.value].frames;
+    const notes = [0, 1, 2].flatMap(i => {
+      const frame = frames[(Number(number.value) + i) % frames.length];
+      const fields = frame.filter(([,width]) => width >= 16).map(([pos,width,b]) => [pos,width,b,width === 32]);
+      return frameNotes(fields, i, 1);
+    });
+    return sound.notes(notes);
+  });
   function choose(gap) {
     for (const btn of options.children) btn.setAttribute('aria-pressed', Number(btn.value) === gap);
     select.replaceChildren();

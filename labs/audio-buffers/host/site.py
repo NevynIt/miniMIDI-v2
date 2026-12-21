@@ -1,4 +1,4 @@
-"""Pack the offline listening bench or serve its four static files on 8104."""
+"""Pack the offline listening bench or serve its static files on 8104."""
 
 import base64
 import csv
@@ -49,7 +49,8 @@ def build():
             for row in csv.DictReader(f)
         ]
     data = json.dumps(dict(groups=groups, score=score))
-    js = f"const bench = {data};\n" + (WEB / "app.js").read_text()
+    js = (WEB / "sound.js").read_text() + "\n" + (WEB / "voices.js").read_text()
+    js += f"\nconst bench = {data};\n" + (WEB / "app.js").read_text()
     js += "\n" + assets(ROOT)
     lab = ROOT / "r67"
     record = lab / "results"
@@ -93,6 +94,7 @@ def build():
     js += f"\nsustainedResults({loads},{json.dumps(suites)});\n"
     (OUT / "app.js").write_text(js)
     html = (WEB / "index.html").read_text()
+    html = html.replace("  <!-- HEADER -->", (WEB / "header.html").read_text())
     html = html.replace("<!-- R37 -->", (ROOT / "r37/view.html").read_text())
     html = html.replace("<!-- R67 -->", (lab / "view.html").read_text())
     html = html.replace("<!-- R71 -->", (scope / "view.html").read_text())
@@ -115,7 +117,10 @@ def build():
     css += (update / "view.css").read_text()
     css += (turn / "view.css").read_text()
     css += (grouped / "view.css").read_text()
+    css += (WEB / "sound.css").read_text()
     (OUT / "style.css").write_text(css)
+    tape = (ROOT / "r15/results/tape.html").read_text()
+    (OUT / "tape.html").write_text(tape)
 
     # A new replay must not reuse cached scripts or styles from an older build.
     # Keep the original template for the self-contained file below.
@@ -133,6 +138,15 @@ def build():
         html = html.replace(
             f'<script src="{script}"></script>', f"<script>{js}</script>"
         )
+    # Carry the standalone comparison along when the bench is opened offline.
+    encoded = base64.b64encode(tape.encode()).decode()
+    offline = f"""<script>
+const tapeFile = new Blob([Uint8Array.from(atob('{encoded}'), c => c.charCodeAt(0))],
+                          {{type:'text/html;charset=utf-8'}});
+const tapeURL = URL.createObjectURL(tapeFile);
+for (const link of document.querySelectorAll('a[href="tape.html"]')) link.href = tapeURL;
+</script>"""
+    html = html.replace("</body>", offline + "</body>")
     (OUT.parent / "Switchback.html").write_text(html)
 
 
@@ -143,6 +157,7 @@ class Site(BaseHTTPRequestHandler):
             path = "/index.html"
         mime = {
             "/index.html": "text/html",
+            "/tape.html": "text/html",
             "/style.css": "text/css",
             "/app.js": "text/javascript",
             "/engine.js": "text/javascript",

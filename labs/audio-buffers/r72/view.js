@@ -38,9 +38,26 @@ function rotationReplay(data, compressed, archive) {
     if(Object.keys(r.anomalies).length) detail+=" · mismatch";
     return name+detail+" · "+r.cmd;
   }
+  const preview = sound.preview($("local"), 'pin levels', 'Listen to the two data lines in the visible window. Each beat covers one sixteenth of the plot. A pin that spends more time high plays a louder upper octave.', () => {
+    const notes = [];
+    const start = windowStart();
+    for (let i=0; i<16; i++) {
+      const left = start + Math.floor(span*i/16), right = start + Math.floor(span*(i+1)/16);
+      for (const board of pair) {
+        const mask = 1 << "ABC".indexOf(board);
+        let high = 0;
+        for (let t=left; t<right; t++) if (samples[t] & mask) high++;
+        const fraction = high / (right - left);
+        notes.push([i*.14, voice(board), .14, .1 * (1-fraction)],
+                   [i*.14, voice(board)+12, .14, .13 * fraction]);
+      }
+    }
+    return sound.notes(notes);
+  });
+  const windowStart = () => Math.max(0,Math.min(samples.length-span,centre-Math.floor(span/2)));
   function draw() {
     if(!samples) return;
-    const a=Math.max(0,Math.min(samples.length-span,centre-Math.floor(span/2))), b=a+span;
+    const a=windowStart(), b=a+span;
     const X=i=>(i-a)*840/span;
     const pins=[...pair].map(c=>"ABC".indexOf(c)).concat([4,5]);
     const colors=["#b4a1f9","#87d8fa","#f3c477",null,"#deeee9","#deeee9"];
@@ -119,6 +136,8 @@ function rotationReplay(data, compressed, archive) {
   }
   async function load(target) {
     const ticket=++serial;
+    sound.stop(preview);
+    preview.disabled=true;
     samples=null;
     const r=trial=shots.find(r=>r.id===$("shot").value);
     set($("observer"),r.observer+" watches · "+pair[0]+(r.edges.length?" first":" sends numbers"));
@@ -139,6 +158,7 @@ function rotationReplay(data, compressed, archive) {
       if(ticket!==serial) return;
       if(trace.length!==32000) throw Error("Length");
       samples=trace;
+      preview.disabled=false;
       event();
       $("lines").dataset.shot=r.id;
     } catch (error) {

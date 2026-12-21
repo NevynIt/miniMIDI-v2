@@ -116,6 +116,16 @@
     }
     get('data').onclick=()=>save(new Blob([frames]),'R37-lane.u16le');
     get('data').disabled=false;
+    sound.preview(get('story'), 'lane', 'Two seconds around the cursor. Solo PCM channels 2, 3 or 5. All other selections play the echo return.', () => {
+      const ch = [2,3,5].includes(selected) ? selected : 3;
+      const start = Math.max(0, Math.min(144000, +slot.value * 32 + +sub.value - 48000));
+      const pcm = new Float32Array(96000);
+      for (let i=0; i<pcm.length; ++i) {
+        const fade = Math.min(1, (pcm.length-i)/480);
+        pcm[i] = signed(frames[(start+i)*16+ch]) / 32768 * fade;
+      }
+      return pcm;
+    });
     slot.oninput=sub.oninput=update;
     for(const b of marks) b.onclick=()=>{slot.value=b.dataset.k; sub.value=0;update();};
     get('check').textContent='All 7,500 slots matched on A, B and C. Seven map changes, one rejected grant and zero late sends.';

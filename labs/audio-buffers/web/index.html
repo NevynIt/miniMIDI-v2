@@ -8,18 +8,19 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <a class="brand" href="/minimidi" aria-label="miniMIDI Labs index">
-    <svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><path d="M3 19V12M9 5V27M15 10V22M21 2V30M27 8V24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>miniMIDI
-  </a>
-  <span class="division">Audio Buffers</span>
-  <a class="edition mono r37-link" href="#r37">R37<span class="nav-long"> · TDM replay</span> ↓</a>
-  <a class="mono r67-link" href="#r67">R67<span class="nav-long"> · Sync fault</span> ↓</a>
-  <a class="mono r71-link" href="#r71">R71<span class="nav-long"> · Analyser</span> ↓</a>
-  <a class="mono r72-link" href="#r72">R72<span class="nav-long"> · On the pins</span> ↓</a>
-  <a class="mono r42-link" href="#r42">R42<span class="nav-long"> · Update</span> ↓</a>
-  <a class="mono r39-link" href="#r39">R39<span class="nav-long"> · GP4</span> ↓</a>
-  <a class="mono r81-link" href="#r81">R81<span class="nav-long"> · Gaps</span> ↓</a>
+<header class="lab-header">
+  <!-- HEADER -->
+<nav aria-label="Audio Buffers experiments">
+  <a class="mono" href="#switchback" aria-label="R02 Switchback" title="R02 Switchback">R02</a>
+  <a class="mono r81-link" href="#r81" aria-label="R81 Gaps" title="R81 Gaps">R81</a>
+  <a class="mono r39-link" href="#r39" aria-label="R39 GP4" title="R39 GP4">R39</a>
+  <a class="mono r42-link" href="#r42" aria-label="R42 Update" title="R42 Update">R42</a>
+  <a class="mono r72-link" href="#r72" aria-label="R72 On the pins" title="R72 On the pins">R72</a>
+  <a class="mono r71-link" href="#r71" aria-label="R71 Analyser" title="R71 Analyser">R71</a>
+  <a class="mono r67-link" href="#r67" aria-label="R67 Sync fault" title="R67 Sync fault">R67</a>
+  <a class="mono r37-link" href="#r37" aria-label="R37 TDM replay" title="R37 TDM replay">R37</a>
+  <a class="mono r15-link" href="tape.html" aria-label="R15 Tape machine" title="R15 Tape machine">R15</a>
+</nav>
 </header>
 <main id="switchback">
   <section class="intro">
@@ -97,6 +98,7 @@
   <!-- R71 -->
   <!-- R67 -->
   <!-- R37 -->
+  <a class="tape-link" href="tape.html">R15 · Compare two tape loops at the five-minute wrap →</a>
 </main>
 <script src="engine.js"></script>
 <script src="app.js"></script>

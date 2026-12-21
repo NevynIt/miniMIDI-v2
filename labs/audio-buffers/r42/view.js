@@ -50,6 +50,17 @@ function updateReplay(records, control) {
     slider.value = button.dataset.i;
     select();
   };
+  sound.preview(get('#up-caption'), 'sectors', 'Eight sectors near the cursor. Longer commands stretch the beat, blank sectors play low and the selected sector gets an accent.', () => {
+    const i = Number(slider.value);
+    const start = Math.max(0, Math.min(i - 3, 348));
+    let at = 0;
+    return sound.notes(records[key].sectorMs.slice(start, start + 8).map((ms,j) => {
+      const duration = .065 + ms / 1300;
+      const note = [at, (occupied(start+j) ? 62 : 50) + [0,7,3,7][j%4], duration, start+j === i ? .28 : .13];
+      at += duration;
+      return note;
+    }));
+  });
   draw(key);
   for (const [label, value] of [
     ['Transfer',d => total(d).toFixed(3) + ' s'],
@@ -75,10 +86,21 @@ function updateReplay(records, control) {
     ['Lost receipt',5,'A ignored the last receipt. B compared the repeated final page to flash and confirmed the same verified image.'],
     ['Retry limit',6,'A ignored three replies in a row. B wrote once, recognized both repeats and later timed out to the original voice.']
   ];
+  let attempts;
+  sound.preview(get('#up-story'), 'retries', 'Each attempt starts with a low note. Word count sets its length. B’s reply sets the next pitch and the measured time sets the pace.', () => {
+    let at = 0;
+    const replies = {MISSING:50, FRAME:53, CRC:55, CUT:48, VERIFIED:69, 'VERIFIED DUP':72, ACK:62, DUP:65};
+    return sound.notes(attempts.flatMap(r => {
+      const duration = r.words / 800;
+      const notes = [[at, 38, duration], [at + duration, replies[r.b], .2]];
+      at += .43 + r.totalUs/10000;
+      return notes;
+    }));
+  });
   function replay(n) {
     const [,fault,story] = faults[n];
     const first = control.findIndex(r => r.fault === fault && (fault !== 5 || r.command === 'BLf'));
-    const attempts = control.slice(first,first + (fault === 6 ? 3 : 2));
+    attempts = control.slice(first,first + (fault === 6 ? 3 : 2));
     const list = get('#up-attempts');
     list.replaceChildren();
     for (const values of [

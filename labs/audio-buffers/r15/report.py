@@ -1,8 +1,13 @@
-"""Build the small script-free queue comparison from the numeric run logs."""
+"""Build the small standalone queue comparison from the numeric run logs."""
 
 import csv
+import json
+from pathlib import Path
 
 from fixtures import expect
+
+HERE = Path(__file__).resolve().parent
+WEB = HERE.parent / "web"
 
 
 def read(work, name):
@@ -10,12 +15,16 @@ def read(work, name):
         return list(csv.DictReader(f))
 
 
-def plot(case, events, summary, stats, space):
-    depth = int(summary["depth"])
+def seam(case, events):
     points = [
         r for r in events if r["case"] == case and 29990 <= int(r["window"]) < 30050
     ]
     expect(len(points) == 60, "missing seam data")
+    return points
+
+
+def plot(points, summary, stats, space):
+    depth = int(summary["depth"])
 
     def curve(column, color):
         coords = " ".join(
@@ -61,10 +70,17 @@ def document(work):
     takes = {r["case"]: r for r in read(work, "takes.csv")}
     space = {r["depth"]: r for r in read(work, "space.csv") if r["head"] == "reverse"}
     envelope = read(work, "envelope.csv")
+    cases = ("loop-stall", "loop-deep")
     graphs = "".join(
-        plot(k, events, clocks[k], takes[k], space[clocks[k]["depth"]])
-        for k in ("loop-stall", "loop-deep")
+        plot(seam(k, events), clocks[k], takes[k], space[clocks[k]["depth"]])
+        for k in cases
     )
+    misses = [[int(r["miss_mask"]) for r in seam(k, events)] for k in cases]
+    score = read(HERE.parent / "docs/results", "score.csv")
+    keys = [int(r["key"]) for r in score if int(r["status"]) == 144][:12]
+    script = (WEB / "sound.js").read_text()
+    script += f"\nconst misses = {json.dumps(misses)}, keys = {json.dumps(keys)};\n"
+    script += (HERE / "preview.js").read_text()
     matrix = ""
     for d, entry in space.items():
         subset = [
@@ -87,12 +103,13 @@ def document(work):
     return (
         """<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
 <title>Five minutes around the tape · miniMIDI R15</title>
 <style>
 *{box-sizing:border-box}body{max-width:980px;margin:auto;padding:0 3vw 48px;background:#f6f5ee;color:#192923;font:16px/1.5 system-ui,sans-serif}
-header,header a,.key,dl{display:flex;align-items:center}header{justify-content:space-between;border-bottom:1px solid #bec7be;height:72px}
-header a{gap:8px;font-size:21px;font-weight:720;color:inherit;text-decoration:none;letter-spacing:-.04em}
-header span,.caption,dt{font:13px/1.4 monospace}h1{font-size:clamp(34px,6vw,60px);letter-spacing:-.055em;line-height:1.04;margin:36px 0 14px}
+.key,dl{display:flex;align-items:center}
+.division{border-left:1px solid #bdc5bb;padding-left:16px}.report{margin-top:24px;font:13px monospace}
+.caption,dt{font:13px/1.4 monospace}h1{font-size:clamp(34px,6vw,60px);letter-spacing:-.055em;line-height:1.04;margin:14px 0}
 p{max-width:78ch;margin:12px 0 22px;color:#445551}h2{font-size:24px;letter-spacing:-.04em;margin:28px 0 8px}
 article{background:#14231e;border-radius:20px;padding:24px;color:#f6fff8}input{position:absolute;opacity:0}
 label{cursor:pointer;display:inline-block;font-size:15px;font-weight:650;border:1px solid #778f83;border-radius:8px;padding:8px 18px;margin:0 5px 16px 0}
@@ -100,15 +117,23 @@ input:checked+label{background:#bafa86;color:#16221f;border-color:#bafa86}input:
 .view{display:none}#q8:checked~.d8,#q32:checked~.d32{display:block}
 .key{gap:22px;border-top:1px solid #374b42;padding:16px 0 10px;flex-wrap:wrap}
 .key>*{font:14px monospace}.key>*:before{content:"";display:inline-block;width:10px;height:10px;background:currentColor;margin-right:7px}
-b{color:#bafa86}i{color:#7ec5ff}em{color:#ff856f}svg{display:block;width:100%;font-family:monospace}
+b{color:#bafa86}i{color:#7ec5ff}em{color:#ff856f}article svg{display:block;width:100%;font-family:monospace}
 .caption{color:#afc7bc;text-align:center}dl{gap:18px;flex-wrap:wrap;justify-content:space-between;margin:20px 0 0}
 dt{color:#afc7bc}dd{margin:0;font-size:clamp(21px,3vw,30px);letter-spacing:-.03em}
 .table{overflow:auto}table{width:100%;border-spacing:4px;text-align:right;font:14px monospace;white-space:nowrap}th,td{padding:9px}
 .ok,.miss{text-align:center;border-radius:5px}.ok{background:#c9e8d5}.miss{background:#f0d8cf}
 small{font-size:13px;color:#51665a}strong{color:#153b2a}
-@media(max-width:600px){article{padding:15px}header span,.caption,dt{font-size:11px}.key{gap:10px}.key>*{font-size:11px}dl div{width:45%}label{padding:8px 12px}th,td{padding:6px}}
-</style>
-<header><a href="/minimidi" aria-label="miniMIDI Labs index"><svg style="width:28px" aria-hidden="true" viewBox="0 0 32 32"><path d="M3 19V12M9 5V27M15 10V22M21 2V30M27 8V24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>miniMIDI</a><span>R15 · OFFLINE SIMULATION</span></header>
+@media(max-width:600px){article{padding:15px}.caption,dt{font-size:11px}.key{gap:10px}.key>*{font-size:11px}dl div{width:45%}label{padding:8px 12px}th,td{padding:6px}}
+"""
+        + (WEB / "sound.css").read_text()
+        + """</style>
+<body>
+<header class="lab-header">
+"""
+        + (WEB / "header.html").read_text()
+        + """</header>
+<main>
+<div class="report">R15 · OFFLINE SIMULATION</div>
 <h1>Five minutes around the tape</h1>
 <p>Keep recording while a second head plays backwards. Just before the first wrap, one write takes 252 ms instead of 2 ms. Switch queue depths to see how much of the pause the tape can absorb.</p>
 <article aria-label="Queue depth per read head and writer">
@@ -129,7 +154,12 @@ small{font-size:13px;color:#51665a}strong{color:#153b2a}
         + """</tbody></table></div>
 <h2>A queue buys time</h2>
 <p>At 7.79 ms per write, seven of ten traces completed 61 seconds without a fault. Only three stayed clean through 601 seconds on the same tape. With a five-minute tape, two passed. Leave time for the reads, writes and other work on every turn.</p>
-<small>48 kHz stereo · PCM16 · 32 frames per DSP call · 2,048 bytes per storage request. Measured R13 read durations replayed in order. All writes and stalls are modeled. No card, audio device or sound library participated.</small>
+<small>48 kHz stereo · PCM16 · 32 frames per DSP call · 2,048 bytes per storage request. Measured R13 read durations replayed in order. All writes and stalls are modeled. The preview maps the logged misses onto the first twelve Switchback notes. The original simulation used no card, audio device or sound library.</small>
+</main>
+<script>"""
+        + script
+        + """</script>
+</body>
 </html>
 """
     )

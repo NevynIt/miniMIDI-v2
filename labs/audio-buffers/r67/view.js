@@ -78,6 +78,17 @@ function gateReplay(cases, results, compressed) {
   $("home").onclick=home;
   bit.oninput=inspect;
   frame.oninput=draw;
+  sound.preview($("story"), 'writers', 'Four beats follow the selected bit across the capture. Bass marks each frame. Each writer jumps an octave on a one. The selected frame gets an accent.', () => {
+    const j = +bit.value;
+    return sound.notes(cases[picker.value].frames.flatMap((f,i) => {
+      const at = i * .5;
+      const notes = [[at, 38, .2, .11]];
+      boards.forEach((b,k) => {
+        if (f.oe[k][j] === "1") notes.push([at+.1, voice(b)+12*Number(f.value[k][j]), .36, f === current ? .2 : .12]);
+      });
+      return notes;
+    }));
+  });
   const accepted = Object.values(results).flatMap(s => Object.entries(s)
     .filter(([key]) => !["missed","base","interval","periodic","pad"].includes(key))
     .map(([,row]) => row));

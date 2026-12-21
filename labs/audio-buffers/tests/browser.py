@@ -48,6 +48,7 @@ with sync_playwright() as pw:
         assert page.evaluate("document.body.scrollWidth <= innerWidth")
         page.screenshot(path=str(BUILD / f"view-{width}.png"), full_page=True)
         assert page.inner_text("#wet").startswith("4 ms")
+        page.get_by_role("button", name="Enable sound").click()
         page.click("#example")
         page.wait_for_function("() => +document.querySelector('#seek').value > 1200")
         assert page.inner_text("#status") == "1,457 echo samples differ"

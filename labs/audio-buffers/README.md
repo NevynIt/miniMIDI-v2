@@ -16,9 +16,11 @@
 
 **R37** · [Explore the three-wire rehearsal in Labs](https://ai.dweomyr.it/minimidi/audio-buffers/#r37) · [Measurements and replay](r37/README.md) · [Channel assignments](r37/results/maps.csv)
 
-**R15** · [Offline tape machine](r15/README.md) · [DSP access assumptions](r15/ACCESS.md) · [Compare the queues](r15/results/tape.html)
+**R15** · [Hear the queue comparison in Labs](https://ai.dweomyr.it/minimidi/audio-buffers/tape.html) · [Offline tape machine](r15/README.md) · [DSP access assumptions](r15/ACCESS.md) · [Compare the queues](r15/results/tape.html)
 
 **R02 played a five-second phrase on three physical YD-RP2040 boards.** A scheduled 24 notes. B synthesized them. C sent a direct copy and a mix with a 250 ms repeat. A captured those returns alongside B’s dry sound and sent them to the PC over USB. Both speakers stayed off during these runs.
+
+The workbench and tape comparison open silently. Choose **Enable sound** in the header, then press a Play button. **Mute sound** cuts the output immediately. R02 and R37 play rendered audio. The other views turn selected timings, writer assignments, faults and queue misses into short musical phrases. Each Play button explains what its notes represent.
 
 In the listening bench, press **Hear +1 under load**, then **Hear +2 under load**. Select Dry, Bypass or Echo to solo a track. The red marks locate missed transmissions. Click the timeline to seek or use the arrow keys. WAV exports the selected mono track. Playback runs the C++ model in WebAssembly. It reproduces both the clean and damaged USB samples. The measurements below the waveforms come from the physical runs.
 
@@ -47,7 +49,7 @@ python3 host/compare.py --lead 1 --capture build/missed.s16le --out build/missed
 
 The second comparison intentionally reports a mismatch with the clean +1 render. Four-channel raw data contains a diagnostic marker. Use the three extracted mono WAVs for listening. The [trace format](docs/results/README.md#replay-a-take) describes the channels and tags.
 
-To build the workbench, use Emscripten 3.1.64 and Node. The packer embeds the two licensed fonts from the Sequencer checkout. Open `build/Switchback.html` directly or run the final command to serve the four allowlisted files.
+To build the workbench, use Emscripten 3.1.64 and Node. The packer embeds the two licensed fonts from the Sequencer checkout. Open `build/Switchback.html` directly or run the final command to serve the five allowlisted files.
 
 ```sh
 source /opt/emsdk/emsdk_env.sh
@@ -55,7 +57,7 @@ source /opt/emsdk/emsdk_env.sh
 python3 host/site.py serve
 ```
 
-The service listens on port 8104. It has no board or recording controls. With the service running, the Labs browser check is `PLAYWRIGHT_BROWSERS_PATH=/opt/playwright /opt/browser-venv/bin/python tests/browser.py`. The top-left mark links back to Labs. The build compares WASM with the 21 physical capture digests. The browser check exercises playback, seeking, track selection, changing workloads, export and navigation.
+The service listens on port 8104. It has no board or recording controls. With the service running, the Labs browser check is `PLAYWRIGHT_BROWSERS_PATH=/opt/playwright /opt/browser-venv/bin/python tests/browser.py`. Run the same command with `tests/sound_browser.py` to check the generated audio, mute and navigation in muted Chromium. The top-left mark links back to Labs. The build compares WASM with the 21 physical capture digests. The browser check exercises playback, seeking, track selection, changing workloads, export and navigation.
 
 To rebuild the UF2s, use CMake, Ninja, Arm GNU 12.2, Pico SDK 2.1.1 at `bddd20f` and its TinyUSB checkout at `86ad6e5`.
 

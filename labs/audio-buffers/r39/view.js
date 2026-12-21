@@ -75,6 +75,15 @@ function turnReplay(trials, archive) {
     showFrame();
   };
   showFrame();
+  sound.preview(get('story'), 'turns', 'Start at the selected frame and cycle through three turns. Sync sounds low, each writer has its own pitch and free words stay silent.', () => {
+    const words = trials[cases[choice]].words;
+    const notes = [0,1,2].flatMap(i => {
+      const start = (Number(slider.value) + i) * 8 % words.length;
+      const fields = words.slice(start,start+8).flatMap((word,j) => word ? [[j*32,32,word[0],j===0]] : []);
+      return frameNotes(fields, i, 1);
+    });
+    return sound.notes(notes);
+  });
   function displayEvidence() {
     const b=alphabet[writer];
     const main=trials['I'+b+'D'+end],pad=trials['I'+b+'P'+end];
@@ -109,6 +118,18 @@ function turnReplay(trials, archive) {
   Array.from(get('writers').children).forEach((b,i)=>b.onclick=()=>{writer=i;displayEvidence();});
   Array.from(get('ends').children).forEach((b,i)=>b.onclick=()=>{end=i;displayEvidence();});
   displayEvidence();
+  sound.preview(get('pull'), 'release', 'Each of the three pulse groups plays the selected writer and its pad a fifth apart. A high ending raises both by an octave.', () => {
+    const b = alphabet[writer], notes = [];
+    for (const [channel, interval] of [['D',0],['P',7]]) {
+      const trace = trials['I'+b+channel+end].trace;
+      for (let i=0; i<3; ++i) {
+        const pulses = trace.filter(([at]) => Math.floor(at/256) === i);
+        const first = pulses[0][0], last = pulses.at(-1)[1];
+        notes.push([first/320, voice(b)+interval+12*end, (last-first)/320, .004*pulses.length]);
+      }
+    }
+    return sound.notes(notes);
+  });
   function save(blob,name) {
     const href=URL.createObjectURL(blob);
     const a=document.createElement('a');
