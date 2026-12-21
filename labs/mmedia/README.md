@@ -4,6 +4,10 @@
 
 Choose **Enable sound** once, then press Play or a key. Demos and labs on the same origin remember the setting and share changes across tabs. **Mute sound** immediately cuts output, clears held notes and cancels pending phrases. Restoring sound never starts playback. If browser storage is blocked, the switch still works in the current page.
 
+**[Play the NIGHT 8 concert bank](https://ai.dweomyr.it/minimidi/mmedia/#r98)** · [R98 format and build](r98/README.md) · [SD folder](r98/stage/) · [Embedded bank](r98/flash/BANK.BIN) · [Decoder vectors](r98/vectors.json)
+
+Try the four pad velocities, then play two bars at 120 BPM. Switch from **SD bank** to **Flash** and play again to compare the shorter attacks and the rests where Halo used to answer. **Download both banks** includes both MMB1 images, their checksums and the MIT license. **Check a BANK.BIN** compares a file locally without changing the preview.
+
 **[Open the Reed editor on the Labs host](https://ai.dweomyr.it/minimidi/mmedia/#r90)** · [R90 portable instrument](r90/README.md) · [Manifest](r90/manifest.json) · [Saved state](r90/results/state.json)
 
 Adjust Reed in the card editor or on the simulated APC. Use **Play** beside the waveform to hear those exact two bars through the R46 sampler and Ember. Save, move the folder and remove the page to try the flash editor. **Save playable HTML** takes the current editor and values offline, with its own sound switch. Both firmware ZIPs retain the original sound, Ember, Lua, presets, APC layout and state.

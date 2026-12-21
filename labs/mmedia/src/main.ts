@@ -3,6 +3,7 @@ import "./sampler.css";
 import "./sound.css";
 import { reedView } from "./reed.js";
 import { nightView } from "./night.js";
+import { concertView } from "./concert.js";
 import { attachSampler, forgetSet } from "./sampler.js";
 import catalog from "./catalog.json";
 import { scan, walk, accepted, type Item, type Files } from "./scan";
@@ -234,7 +235,7 @@ function updateView() {
       : "Browse sources for 75 SoundFonts and 12 Decent Sampler packs. Your files stay on this device.";
   }
   demo.hidden = library !== "catalog" || comparisonFiles;
-  nightView(!comparing && location.hash !== "#r90" && !demo.hidden);
+  nightView(!get("library").hidden && !demo.hidden);
   get("reset").hidden = !demo.hidden;
 }
 for (const id of ["midi", "pick"]) {
@@ -258,11 +259,14 @@ function route() {
     ab.update(pair, []);
   }
   const reed = location.hash === "#r90";
-  get("library").hidden = active || reed;
-  document.querySelector<HTMLElement>(".intro")!.hidden = reed;
-  document.querySelector<HTMLElement>(".tools")!.hidden = reed;
-  get("reedBack").hidden = !reed;
+  const concert = location.hash === "#r98";
+  const detail = reed || concert;
+  get("library").hidden = active || detail;
+  document.querySelector<HTMLElement>(".intro")!.hidden = detail;
+  document.querySelector<HTMLElement>(".tools")!.hidden = detail;
+  get("reedBack").hidden = !detail;
   reedView(reed);
+  concertView(concert);
   const toggle = get("toggle") as HTMLAnchorElement;
   toggle.href = active ? "#library" : "#compare";
   toggle.setAttribute(
@@ -306,7 +310,7 @@ async function load(files: Files, isDemo: boolean, requested: number) {
     const play = requested === soundRevision() && soundEnabled();
     if (location.hash === "#compare") {
       if (play) get("abPlay").click();
-    } else if (location.hash !== "#r90") {
+    } else if (!get("library").hidden) {
       results.querySelector<HTMLButtonElement>(".coverPlay")?.click();
       if (play) get("riff").click();
     }

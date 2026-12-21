@@ -98,3 +98,44 @@ test("NIGHT 8 plays only on request, exports the portable reference and catches 
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("the concert ZIP matches both release images and rejects a damaged copy locally", async ({
+  page,
+}) => {
+  await page.goto("/#r98");
+  const next = page.waitForEvent("download");
+  await page.click("#bankZip");
+  const files = unzipSync(readFileSync(await (await next).path()));
+  for (const name of [
+    "stage/BANK.BIN",
+    "flash/BANK.BIN",
+    "stage/LICENSE.TXT",
+    "vectors.json",
+  ])
+    expect(Buffer.from(files[name]).equals(readFileSync("r98/" + name))).toBe(
+      true,
+    );
+  expect(
+    Buffer.from(files["flash/LICENSE.TXT"]).equals(readFileSync("LICENSE")),
+  ).toBe(true);
+  async function check(buffer, message) {
+    await page
+      .locator("#bankUpload")
+      .setInputFiles({
+        name: "BANK.BIN",
+        mimeType: "application/octet-stream",
+        buffer,
+      });
+    await expect(page.locator("#bankResult")).toContainText(message);
+  }
+  const sd = Buffer.from(files["stage/BANK.BIN"]);
+  await check(sd, "Exact match for the SD");
+  await check(
+    Buffer.from(files["flash/BANK.BIN"]),
+    "Exact match for the flash",
+  );
+  sd[400] ^= 1;
+  await check(sd, "rejected (crc)");
+  await check(Buffer.alloc(65537), "rejected (size)");
+  await expect(page.locator("#bankSD")).toHaveAttribute("aria-pressed", "true");
+});

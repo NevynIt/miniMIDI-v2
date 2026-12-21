@@ -80,10 +80,10 @@ async function mute(page) {
 }
 async function signal(page) {
   await expect
-    .poll(() => page.evaluate(() => window.peak()))
+    .poll(() => page.evaluate(() => window.peak()), { intervals: [10, 12, 14] })
     .toBeGreaterThan(0.0001);
 }
-async function lastReed(page) {
+async function lastChannels(page) {
   return page.evaluate(() => {
     const b = window.starts.at(-1);
     return Array.from({ length: b.numberOfChannels }, (_, ch) => {
@@ -119,7 +119,7 @@ test("Reed plays the exact rich, APC and fallback renders, cancelling edits and 
     await expect(page.locator("#reedCursor")).toBeVisible();
     await signal(page);
     const channel = [184320, 48000, crc];
-    expect(await lastReed(page)).toEqual([channel, channel]);
+    expect(await lastChannels(page)).toEqual([channel, channel]);
   }
   await check("38df0953");
   const frame = page.frameLocator("#reedFrame");
@@ -268,6 +268,7 @@ test("the header stays accessible on narrow routes and in both modal players", a
     "#r46",
     "#compare",
     "#r90",
+    "#r98",
     "player",
     "sampler",
   ]) {
@@ -345,12 +346,12 @@ test("playable HTML preserves both editor states offline, including sound opt-in
     expect(await page.evaluate(() => window.outputs.length)).toBe(0);
     await page.click("#listen");
     await signal(page);
-    expect((await lastReed(page))[0]).toEqual([184320, 48000, "42465b4e"]);
+    expect((await lastChannels(page))[0]).toEqual([184320, 48000, "42465b4e"]);
     await page.locator("input[type=range]").nth(1).press("ArrowRight");
     await silent(page);
     await page.click("#listen");
     await signal(page);
-    expect((await lastReed(page))[0]).toEqual([184320, 48000, "31efdbd0"]);
+    expect((await lastChannels(page))[0]).toEqual([184320, 48000, "31efdbd0"]);
     await mute(page);
     await page.context().setOffline(false);
     await home.press("Enter");
@@ -487,10 +488,78 @@ for (const failure of ["access", "write"])
         await toggle(page, true);
         await page.click("#reedPlay");
         await signal(page);
-        await peer.evaluate(() => localStorage.setItem("minimidi.sound", "off"));
+        await peer.evaluate(() =>
+          localStorage.setItem("minimidi.sound", "off"),
+        );
         await expect(page.locator("#sound")).toHaveText("Enable sound");
         await silent(page);
       }
       expect(errors).toEqual([]);
     },
   );
+
+test("the concert audition uses the pinned attacks, cancels pending strikes and changes banks silently", async ({
+  page,
+}) => {
+  const errors = await monitor(page);
+  await page.goto("/");
+  await page.locator("#bankLink").press("Enter");
+  const pads = page.locator("#bankPads button");
+  await expect(pads).toHaveCount(10);
+  await pads.first().press("Space");
+  await expect(page.locator("#bankStatus")).toContainText("Enable sound");
+  expect(await page.evaluate(() => window.outputs.length)).toBe(0);
+  await toggle(page, true);
+  // Hold resume until after the mute. Cancelling an unstarted source must
+  // never throw or leak a previously requested hit upon the next opt-in.
+  await page.evaluate(() => {
+    const resume = AudioContext.prototype.resume;
+    AudioContext.prototype.resume = function () {
+      AudioContext.prototype.resume = resume;
+      return new Promise(
+        (resolve) => (window.releaseAudio = () => resolve(resume.call(this))),
+      );
+    };
+  });
+  await pads.first().click();
+  await mute(page);
+  await page.evaluate(() => window.releaseAudio());
+  await toggle(page, true);
+  expect(await page.evaluate(() => window.starts.length)).toBe(0);
+  let count = 0;
+  async function check(id, frames, rate, crc) {
+    await id.press("Enter");
+    ++count;
+    await expect
+      .poll(() => page.evaluate(() => window.starts.length))
+      .toBe(count);
+    expect(await lastChannels(page)).toEqual([[frames, rate, crc]]);
+  }
+  for (const [i, crc] of [
+    "9df9b83b",
+    "6c399ef2",
+    "ad6b154b",
+    "cb187e93",
+  ].entries()) {
+    await page.locator("#bankVelocity button").nth(i).click();
+    await check(pads.first(), 4224, 24000, crc);
+  }
+  await check(pads.last(), 5568, 24000, "02e54042");
+  await check(page.locator("#bankPlay"), 192000, 48000, "6117bb04");
+  await signal(page);
+  await page.click("#bankFlash");
+  await silent(page);
+  await expect(pads.last()).toBeDisabled();
+  await expect(page.locator("#bankSize")).toContainText("332effb1");
+  await check(pads.nth(8), 1344, 24000, "857c3895");
+  await check(page.locator("#bankPlay"), 192000, 48000, "284622f2");
+  await signal(page);
+  await mute(page);
+  await toggle(page, true);
+  await silent(page);
+  await page.click("#bankPlay");
+  await signal(page);
+  await page.click("#reedBack");
+  await silent(page);
+  expect(errors).toEqual([]);
+});

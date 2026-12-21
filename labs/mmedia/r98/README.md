@@ -1,6 +1,6 @@
 # R98 · NIGHT 8 concert bank
 
-[SD folder](stage/) · [Embedded image](flash/BANK.BIN) · [Decoder](mmb1.hpp) · [Example](example.cpp) · [Checksums and vectors](vectors.json)
+[Play and compare](https://ai.dweomyr.it/minimidi/mmedia/#r98) · [SD folder](stage/) · [Embedded image](flash/BANK.BIN) · [Decoder](mmb1.hpp) · [Example](example.cpp) · [Checksums and vectors](vectors.json)
 
 All sounds are generated under the [MIT license](stage/LICENSE.TXT), copyright 2026 NevynIt. [Source](sounds.mjs) checks the original [R46](../r46/originals.js) file lengths and CRCs, interpolates 22,050 Hz to 24,000 Hz at 147/160 input frame per output frame and tapers the tails. Rim, bell and wood use new resonators. Crash layers Ride and Open. The samples carry no clock, score, loops or tempo. A 120 BPM performance can change speed without retuning them.
 
@@ -39,5 +39,7 @@ All fields are little-endian. Header offsets 0, 4, 6, 8, 12 hold ASCII `MMB1`, u
 The export includes `cases/valid.bin` with signed extremes and 21 invalid files. [Vectors](vectors.json) provide expected values and rejection codes. Malformed entry cases have a fresh CRC to test structural checks. Canonical PCM in `pcm/{sd,flash}/` is headerless signed mono little-endian. Each `ID-name.s16le` is the root at 24 kHz. The `-48k` version alternates each sample with the mean of it and the next, rounding toward zero with a zero guard. Velocity fingerprints use truncation of sample × velocity / 127 at 24 kHz. These define isolated input checks, independent of the final mixer.
 
 ## Offline evidence
+
+The [browser audition](phrase.js) plays two bars in D minor at 120 BPM. It places each sixteenth exactly 6,000 frames apart, with the same events for both sources. Halo answers only on SD. The browser decodes the shipped images through the C++ reader built for WASM. The mono PCM16 buffers before monitor attenuation are 192,000 frames at 48 kHz, peak 19,322, with CRC32 `6117bb04` for SD and `284622f2` for flash. This short comparison is independent of the team's eight-bar rehearsal.
 
 Native and WASM decoding matched all 19 sample payloads. The native run also checked all 19 doubled-rate references, 1,024 Live kit/key pairs, 32 pad strengths on each bank and all 64,648 possible short lengths of the SD image. Both readers rejected all 21 malformed files. WASM reproduced 76 velocity CRCs. At 32, 64, 96 and 127 the kick peaks at 2,967, 5,934, 8,901 and 11,776 on both banks. The Cortex-M33 example object measured 16,764 bytes of text including the flash image, zero data and 240 B BSS for two views. The SD arena is extra. Full firmware fit, real card timing, physical input and speaker output remain unmeasured here.
