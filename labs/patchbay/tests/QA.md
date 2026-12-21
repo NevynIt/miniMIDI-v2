@@ -2,7 +2,9 @@
 
 Run `node tests/sound.cjs` with the lab served on port 8109. Muted Chromium directs Web Audio to a silent sink. The test measures samples at the final gain and checks the editor, standalone editor, Night Ferry, Unison, the note-off comparison and First Keys. The local server stands in for the two index endpoints. The gallery copy uses the real navigation rewrite.
 
-Each page starts silent. Play with sound off, enable via Enter, mute via Space, resume and toggle rapidly. Verify zero gain immediately on mute and digital silence after the analyser window. Check the symbol, wordmark and Tab then Enter on each hosted page. Repeat audio checks on downloaded files with networking disabled. Keep a saved tempo and an unapplied cable edit through the toggles.
+Each page starts silent. With no valid preference, play with sound off, enable via Enter, mute via Space, resume and toggle rapidly. Verify zero gain immediately on mute and digital silence after the analyser window. Check the symbol, wordmark and Tab then Enter on each hosted page. Repeat audio checks on downloaded files with networking disabled. Keep a saved tempo and an unapplied cable edit through the toggles.
+
+The shared key is `minimidi.sound`. Test `on` and `off` across two tabs and after reload. With `on`, the first key or Play gesture opens the output. A storage event alone must never start playback. Check `pageshow`, invalid values, key removal and blocked storage.
 
 | Claim | Play it | Evidence |
 | --- | --- | --- |

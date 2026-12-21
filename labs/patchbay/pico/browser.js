@@ -1,7 +1,10 @@
 // Dropped into the shared Night Ferry controls by tools/ferry.py.
 // In this edition both MIDI output ports are note monitors. No device APIs.
 function describe(s) {
-  if (!s) $('play').disabled = false
+  if (!s) {
+    $('play').disabled = false
+    buttons('#keys button').forEach(el => { el.disabled = false })
+  }
   $('state').textContent = s?.ferry[2] ? 'Playing locally' : 'Ready'
   $('state').className = s ? 'live' : ''
   $('listen').disabled = !s
@@ -98,7 +101,9 @@ $('play').onclick = async () => {
 }
 const file = $('file')
 function send(cmd) {
-  link?.(cmd)
+  if (link) link(cmd)
+  // The first interaction can be a key, before the worklet is ready.
+  else if (cmd.startsWith('key ')) prepare().then(() => link?.(cmd)).catch(e => report(e.message))
 }
 function stopLoop() {
   if (loop) {
@@ -151,7 +156,7 @@ async function startFerry() {
         if (ac === context) {
           monitor.mute()
           resetPlayer()
-          report('Audio interrupted. Enable sound to try again.')
+          report('Audio interrupted. Press Play to try again.')
         }
       }
       link = (line) => player.port.postMessage(line)

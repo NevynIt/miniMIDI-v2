@@ -1,6 +1,6 @@
 # miniMIDI · Patchbay
 
-Every page opens quietly. Choose **Enable sound** in the header to listen. **Mute sound** cuts the preview immediately while the performance and your edits continue. The miniMIDI mark returns to the Labs menu on hosted pages.
+Choose **Enable sound** once. Labs on the same site remember it and wait for your next interaction to play. **Mute sound** silences previews across open tabs immediately while the performance and your edits continue. With storage blocked, the choice lasts on the current page. The miniMIDI mark returns to the Labs menu.
 
 **First Keys** · [Try the routing lab](https://ai.dweomyr.it/minimidi/patchbay/r87/) · [Offline page](web/r87/index.html) · [R87 evidence and R32 replay](r87/README.md)
 

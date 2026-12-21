@@ -1,13 +1,28 @@
-// The last gain is independent of performance state, live routing and export.
-// Only the header button may open it. Never restore permission from a patch.
+// The preference is shared across Labs. Each page opens its own output only
+// on a user gesture, independently of performance state, drafts and export.
 function createMonitor({ start, stop, error } = {}) {
   const button = document.querySelector('header [data-sound]')
+  const key = 'minimidi.sound'
   const scheduled = new Set()
-  let audio, gate, enabled = false, change = 0
+  let preferred = false, unsaved = false
+  let audio, gate, enabled = false, starting = false, change = 0
 
-  function label() {
-    button.setAttribute('aria-pressed', String(enabled))
-    button.textContent = enabled ? 'Mute sound' : 'Enable sound'
+  function preference(on) {
+    preferred = on
+    if (!on) mute()
+    button.setAttribute('aria-pressed', String(on))
+    button.textContent = on ? 'Mute sound' : 'Enable sound'
+  }
+  function restore() {
+    if (unsaved) return
+    let value
+    try {
+      value = localStorage.getItem(key)
+    } catch {
+      // Keep the current page's choice when storage is blocked.
+      return
+    }
+    preference(value === 'on')
   }
   function context() {
     if (!audio) {
@@ -27,25 +42,26 @@ function createMonitor({ start, stop, error } = {}) {
   }
   function mute() {
     ++change
-    enabled = false
+    enabled = starting = false
     if (gate) gate.gain.value = 0
     clear()
-    label()
     stop?.()
   }
   async function enable() {
+    if (!preferred || enabled || starting) return
     const id = ++change
+    starting = true
     try {
       const ac = context()
-      enabled = true
-      label()
-      await ac.resume()
+      if (ac.state !== 'running') await ac.resume()
       if (id !== change) return
+      starting = false
+      enabled = true
       gate.gain.value = 1
       await start?.()
     } catch (e) {
       if (id !== change) return
-      mute()
+      preference(false)
       error?.('Could not enable sound. ' + e.message)
     }
   }
@@ -63,8 +79,40 @@ function createMonitor({ start, stop, error } = {}) {
     scheduled.add(source)
     source.start(when, offset)
   }
-  label()
-  button.onclick = () => enabled ? mute() : enable()
+  button.onclick = () => {
+    preference(!preferred)
+    try {
+      localStorage.setItem(key, preferred ? 'on' : 'off')
+      unsaved = false
+    } catch {
+      unsaved = true
+    }
+    if (preferred) enable()
+  }
+  function interact(event) {
+    if (!preferred || enabled || !event.isTrusted) return
+    if (event.type === 'keydown') {
+      if (event.ctrlKey || event.altKey || event.metaKey || event.repeat) return
+      if (event.key.length !== 1 && event.key !== 'Enter') return
+    }
+    if (event.type !== 'keydown' || event.key === 'Enter' || event.key === ' ') {
+      if (event.target.closest?.('[data-sound],a')) return
+    }
+    enable()
+  }
+  // Capture before the first note or Play handler, including keyboard shortcuts.
+  for (const type of ['pointerdown', 'keydown', 'click'])
+    window.addEventListener(type, interact, true)
+  window.addEventListener('storage', event => {
+    if (event.key !== key && event.key !== null) return
+    try {
+      if (event.storageArea && event.storageArea !== localStorage) return
+    } catch { return }
+    unsaved = false
+    preference(event.key === key && event.newValue === 'on')
+  })
+  restore()
+  window.addEventListener('pageshow', restore)
   window.addEventListener('pagehide', mute)
   return {
     context, play, clear, mute,

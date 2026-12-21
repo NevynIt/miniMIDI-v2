@@ -654,16 +654,31 @@ SOFTWARE.
 -->
 </head>
   <body>
-<script>// The last gain is independent of performance state, live routing and export.
-// Only the header button may open it. Never restore permission from a patch.
+<script>// The preference is shared across Labs. Each page opens its own output only
+// on a user gesture, independently of performance state, drafts and export.
 function createMonitor({ start, stop, error } = {}) {
   const button = document.querySelector('header [data-sound]')
+  const key = 'minimidi.sound'
   const scheduled = new Set()
-  let audio, gate, enabled = false, change = 0
+  let preferred = false, unsaved = false
+  let audio, gate, enabled = false, starting = false, change = 0
 
-  function label() {
-    button.setAttribute('aria-pressed', String(enabled))
-    button.textContent = enabled ? 'Mute sound' : 'Enable sound'
+  function preference(on) {
+    preferred = on
+    if (!on) mute()
+    button.setAttribute('aria-pressed', String(on))
+    button.textContent = on ? 'Mute sound' : 'Enable sound'
+  }
+  function restore() {
+    if (unsaved) return
+    let value
+    try {
+      value = localStorage.getItem(key)
+    } catch {
+      // Keep the current page's choice when storage is blocked.
+      return
+    }
+    preference(value === 'on')
   }
   function context() {
     if (!audio) {
@@ -683,25 +698,26 @@ function createMonitor({ start, stop, error } = {}) {
   }
   function mute() {
     ++change
-    enabled = false
+    enabled = starting = false
     if (gate) gate.gain.value = 0
     clear()
-    label()
     stop?.()
   }
   async function enable() {
+    if (!preferred || enabled || starting) return
     const id = ++change
+    starting = true
     try {
       const ac = context()
-      enabled = true
-      label()
-      await ac.resume()
+      if (ac.state !== 'running') await ac.resume()
       if (id !== change) return
+      starting = false
+      enabled = true
       gate.gain.value = 1
       await start?.()
     } catch (e) {
       if (id !== change) return
-      mute()
+      preference(false)
       error?.('Could not enable sound. ' + e.message)
     }
   }
@@ -719,8 +735,40 @@ function createMonitor({ start, stop, error } = {}) {
     scheduled.add(source)
     source.start(when, offset)
   }
-  label()
-  button.onclick = () => enabled ? mute() : enable()
+  button.onclick = () => {
+    preference(!preferred)
+    try {
+      localStorage.setItem(key, preferred ? 'on' : 'off')
+      unsaved = false
+    } catch {
+      unsaved = true
+    }
+    if (preferred) enable()
+  }
+  function interact(event) {
+    if (!preferred || enabled || !event.isTrusted) return
+    if (event.type === 'keydown') {
+      if (event.ctrlKey || event.altKey || event.metaKey || event.repeat) return
+      if (event.key.length !== 1 && event.key !== 'Enter') return
+    }
+    if (event.type !== 'keydown' || event.key === 'Enter' || event.key === ' ') {
+      if (event.target.closest?.('[data-sound],a')) return
+    }
+    enable()
+  }
+  // Capture before the first note or Play handler, including keyboard shortcuts.
+  for (const type of ['pointerdown', 'keydown', 'click'])
+    window.addEventListener(type, interact, true)
+  window.addEventListener('storage', event => {
+    if (event.key !== key && event.key !== null) return
+    try {
+      if (event.storageArea && event.storageArea !== localStorage) return
+    } catch { return }
+    unsaved = false
+    preference(event.key === key && event.newValue === 'on')
+  })
+  restore()
+  window.addEventListener('pageshow', restore)
   window.addEventListener('pagehide', mute)
   return {
     context, play, clear, mute,
@@ -848,7 +896,7 @@ function createMonitor({ start, stop, error } = {}) {
         </section>
       </div>
       <footer>
-        <span class="note" id="help">Enable sound, then press Play. Load an audio file to try the Playback rows.</span
+        <span class="note" id="help">Press Play or try the keys. Load an audio file to try the Playback rows.</span
         ><span class="stats" id="stats">Fixed16 · 48 kHz</span>
       </footer>
     </main>
@@ -947,7 +995,7 @@ function createMonitor({ start, stop, error } = {}) {
           el.title = "Play " + el.textContent + " with " + shortcut.toUpperCase();
           el.setAttribute("aria-label", "Keys " + (i < 4 ? "A" : "B") + " " + el.textContent);
           const start = () => {
-            if (!held.has(el) && live && !live.ferry[3]) {
+            if (!held.has(el) && !el.disabled) {
               held.set(el, cmd + "0");
               el.classList.add("down");
               send(cmd + "94");
@@ -1025,7 +1073,7 @@ function createMonitor({ start, stop, error } = {}) {
             ? "The purple return adds one 64-frame block before the next echo."
             : "Send any row to Echo. Connect the return to either side. Tap +1 to feed it back.";
           $("help").textContent = !s
-            ? "Enable sound, then press Play. Load an audio file to try the Playback rows."
+            ? "Press Play or try the keys. Load an audio file to try the Playback rows."
             : panic
               ? "Silenced. Rewire here, then press Resume."
               : !play
@@ -1065,7 +1113,10 @@ function createMonitor({ start, stop, error } = {}) {
         // Dropped into the shared Night Ferry controls by tools/ferry.py.
 // In this edition both MIDI output ports are note monitors. No device APIs.
 function describe(s) {
-  if (!s) $('play').disabled = false
+  if (!s) {
+    $('play').disabled = false
+    buttons('#keys button').forEach(el => { el.disabled = false })
+  }
   $('state').textContent = s?.ferry[2] ? 'Playing locally' : 'Ready'
   $('state').className = s ? 'live' : ''
   $('listen').disabled = !s
@@ -1162,7 +1213,9 @@ $('play').onclick = async () => {
 }
 const file = $('file')
 function send(cmd) {
-  link?.(cmd)
+  if (link) link(cmd)
+  // The first interaction can be a key, before the worklet is ready.
+  else if (cmd.startsWith('key ')) prepare().then(() => link?.(cmd)).catch(e => report(e.message))
 }
 function stopLoop() {
   if (loop) {
@@ -1215,7 +1268,7 @@ async function startFerry() {
         if (ac === context) {
           monitor.mute()
           resetPlayer()
-          report('Audio interrupted. Enable sound to try again.')
+          report('Audio interrupted. Press Play to try again.')
         }
       }
       link = (line) => player.port.postMessage(line)

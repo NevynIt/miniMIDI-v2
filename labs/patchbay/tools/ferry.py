@@ -31,7 +31,7 @@ for source, target in [
     ('<button id="swap">', '<button id="listen">Load loop</button><button id="swap">'),
     ("MIDI A and B send notes out to the computer.", "MIDI A and B show the last note and count below."),
     ("Connect the Pico for live routing. The music runs on the board.",
-     "Enable sound, then press Play. Load an audio file to try the Playback rows."),
+     "Press Play or try the keys. Load an audio file to try the Playback rows."),
 ]:
     assert source in html
     html = html.replace(source, target)

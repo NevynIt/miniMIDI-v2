@@ -819,7 +819,7 @@
           el.title = "Play " + el.textContent + " with " + shortcut.toUpperCase();
           el.setAttribute("aria-label", "Keys " + (i < 4 ? "A" : "B") + " " + el.textContent);
           const start = () => {
-            if (!held.has(el) && live && !live.ferry[3]) {
+            if (!held.has(el) && !el.disabled) {
               held.set(el, cmd + "0");
               el.classList.add("down");
               send(cmd + "94");
