@@ -1,6 +1,8 @@
 # Object Store
 
-[Restore a song](https://ai.dweomyr.it/minimidi/object-store/#restore) · [Try Save As](https://ai.dweomyr.it/minimidi/object-store/#saves) · [Try SD streams](https://ai.dweomyr.it/minimidi/object-store/) · [Open Studio USB](https://ai.dweomyr.it/minimidi/object-store/#studio)
+[Try two read-only drives](https://ai.dweomyr.it/minimidi/object-store/#drives) · [Restore a song](https://ai.dweomyr.it/minimidi/object-store/#restore) · [Try Save As](https://ai.dweomyr.it/minimidi/object-store/#saves) · [Try SD streams](https://ai.dweomyr.it/minimidi/object-store/) · [Open Studio USB](https://ai.dweomyr.it/minimidi/object-store/#studio)
+
+**Two drives** runs Alpha’s read-only C++ callbacks on disposable sectors. Read the last sector outside SIMCARD’s partition, try a write, then eject just the card. Download Night keys ZIP and open MMLAUNCH/START.HTM to play without an SD card. In the offline USB test, TinyUSB returned maximum LUN 1 and both disk images matched all 1,600 sectors. Real SD and USB delivery await R121. [Builds, evidence and integration](r114/README.md)
 
 **Restore** snapshots JAZZ 90 and opens DAYBREAK. Apply **Song only** to keep Soft Keys, the low-pass filter and your controller assignments. Compare all 350 delivered events with **Full performance**, then hide Chime.wav and try both again. Save REMIX and choose the next boot separately. [R91 replay and firmware handoff](r91/README.md)
 
@@ -16,6 +18,7 @@ Playback always waits for **Play preview** or **Replay**. Choose **Enable sound*
 
 | View | What the preview plays |
 |---|---|
+| Two drives | Night keys plays the flash launcher’s eight-note phrase on triangle voices. The downloaded keyboard also plays single notes. |
 | SD streams | A plucked arpeggio follows 1,024 measured reads at 64 reads/s, the selected rate and live buffer levels. Empty voices rest. The trace contains no library audio. Replay uses the current read position. |
 | Studio USB | The first 12 seconds of Afterglow, using 354 events from the kit’s own sequencer and browser instruments. The MIDI test slows the transfer’s note pairs by 64× and remains available during drive failures. |
 | Save As | NIGHT 8 through the sampler and Ember, checked against the displayed events and scaled to the current mix level. |

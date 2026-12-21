@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night keys · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#0b2228;color:#f8f6e8;font:1rem/1.5 system-ui,sans-serif;max-width:48rem;padding:1.2rem}a{color:#8ce7c7}header,section,.row{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}header a{display:flex;align-items:center;gap:.5rem;text-decoration:none;color:#f8f6e8;font-weight:800}h1{font-size:clamp(2.4rem,9vw,4.7rem);line-height:1.05;margin:.6rem 0;letter-spacing:-.05em}h2{font-size:1.15rem;margin:0}p{color:#c1d9d7}small{color:#88dac2;letter-spacing:.13em;font-weight:650}main{margin:3rem 0 1rem}button{background:#12363c;border:1px solid #6f958f;border-radius:.7rem;font:inherit;color:inherit;padding:.6rem .9rem;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #ffbd72;outline-offset:3px}button:hover{border-color:white}#keys{display:grid;grid-template-columns:repeat(5,1fr);gap:.45rem;margin:1.6rem 0 1rem}#keys button{display:grid;align-content:space-between;text-align:left;background:#f8f6e8;color:#18323a;height:9rem;font-weight:bold;border:0;padding:clamp(.3rem,2vw,1rem);box-shadow:inset 0 -7px #cbd9cc}#keys button.active{background:#ffbb70;box-shadow:inset 0 -7px #e2894a}#keys span{font-size:.85rem;font-weight:500}#sound[aria-pressed=true],#play{background:#95e5c4;color:#102b30;font-weight:650}output{color:#ffcb91;font-size:.95rem;min-height:1.6em}article{border-top:1px solid #49626a;margin-top:1.6rem;padding-top:1rem}article p{margin:.5rem 0 1rem}button:disabled{opacity:.55;cursor:default}
+</style></head>
+<body><header><a href="#menu"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#95e5c4"/><path d="M7 23V12l5 5 4-9 4 9 5-5v11" fill="none" stroke="#102b30" stroke-width="3"/></svg>miniMIDI</a>
+<button id="sound" aria-pressed="false">Enable sound</button></header>
+<main id="menu"><small>MMLAUNCH · FLASH / 01</small>
+<h1>Night keys</h1>
+<p>Play a five-note scale in this browser. Use the keys A S D F G or try the phrase. Alpha’s speaker stays separate.</p>
+<div id="keys" aria-label="Keyboard"></div>
+<div class="row"><button id="play">Play phrase</button><button id="stop">Stop</button><output id="status" aria-live="polite">Ready</output></div>
+<article><h2>Open the SD studio</h2><p>On your trusted computer, open the second drive. Find the miniMIDI folder for this show and open its START.HTM. The drive name comes from the card. Both drives are read-only. The computer can see the entire card, including private files.</p><p>If the card is missing, keep playing here. A drive labeled SIMCARD contains test data only.</p></article>
+<article><h2>Get back to the player</h2><p>Stop this preview, close files and eject both drives before maintenance. <a href="RECOVER.TXT">Read the recovery guide</a>.</p></article></main>
+<script>
+const byId=id=>document.getElementById(id),keys=byId('keys'),sound=byId('sound'),state=byId('status');
+const tones=[62,65,67,69,72], names=['D4','F4','G4','A4','C5'], letters='ASDFG';
+let enabled=false,local=false,ctx=null,timers=[];
+function stop(){
+  timers.forEach(clearTimeout);timers=[];
+  if(ctx){ctx.close().catch(()=>{});ctx=null}
+  for(const key of keys.children)key.classList.remove('active');
+  state.textContent='Stopped';
+}
+function set(value){
+  enabled=value;
+  if(!value)stop();
+  sound.textContent=value?'Mute sound':'Enable sound';
+  sound.setAttribute('aria-pressed',String(value));
+  state.textContent=value?'Ready':'Sound off';
+}
+function restore(){
+  try{const v=localStorage.getItem('minimidi.sound');if(!local||v==='on'||v==='off')set(v==='on')}catch{}
+}
+sound.onclick=()=>{
+  set(!enabled);
+  try{localStorage.setItem('minimidi.sound',enabled?'on':'off');local=false}catch{local=true}
+};
+addEventListener('storage',e=>{if(!e.key||e.key==='minimidi.sound'){local=false;restore()}});
+addEventListener('pageshow',restore);addEventListener('pagehide',stop);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+function play(notes){
+  stop();
+  if(enabled){
+    try{ctx=new AudioContext();ctx.resume().catch(()=>{});}
+    catch{state.textContent='Audio unavailable';return}
+  }
+  const base=ctx?ctx.currentTime:0;
+  notes.forEach((i,j)=>{
+    const at=j*.25;
+    if(ctx){
+      const o=ctx.createOscillator(),g=ctx.createGain(),t=base+at;
+      o.frequency.value=440*2**((tones[i]-69)/12);o.type='triangle';
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.055,t+.009);
+      g.gain.exponentialRampToValueAtTime(.0001,t+.38);
+      o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.4);
+    }
+    timers.push(setTimeout(()=>{
+      for(const key of keys.children)key.classList.remove('active');
+      keys.children[i].classList.add('active');
+      state.textContent=names[i]+(enabled?'':' · silent');
+    },at*1000));
+  });
+  timers.push(setTimeout(stop,notes.length*250+200));
+}
+names.forEach((name,i)=>{
+  const key=document.createElement('button');key.textContent=name;
+  key.setAttribute('aria-keyshortcuts',letters[i]);key.onclick=()=>play([i]);
+  const label=document.createElement('span');label.textContent=letters[i];key.append(label);keys.append(key);
+});
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+  const i=letters.indexOf(e.key.toUpperCase());if(i>=0)play([i]);if(e.key==='Escape')stop()
+});
+byId('play').onclick=()=>play([0,1,3,4,2,1,3,0]);byId('stop').onclick=stop;restore();
+</script></body></html>

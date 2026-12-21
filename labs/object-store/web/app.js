@@ -298,21 +298,31 @@ $('usbReset').onclick=()=>{pick('versions',2);$('fault').value='0';checkDrive()}
 $('getKit').onclick=()=>{if(kit.length===6)save('miniMIDI-Studio-v'+selected('versions')+'.zip',archive(kit),'application/zip')};
 /* SAVES */
 /* RESTORE */
+/* DRIVES */
 function route(){
   stop();
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
   usb=location.hash==='#studio';
+  const drives=location.hash==='#drives';
   const saves=location.hash==='#saves', restoring=location.hash==='#restore';
-  sound.select(restoring?'restore':saves?'saves':usb?'studio':'streams');
-  for(const [key,visible] of [['Restore',restoring],['SD',!usb&&!saves&&!restoring],['USB',usb],['Saves',saves]]){
+  sound.select(drives?'drives':restoring?'restore':saves?'saves':usb?'studio':'streams');
+  for(const [key,visible] of [['Drives',drives],['Restore',restoring],['SD',!usb&&!saves&&!restoring&&!drives],['USB',usb],['Saves',saves]]){
     $(key.toLowerCase()+'View').hidden=$('about'+key).hidden=!visible;
     if(visible)$('link'+key).setAttribute('aria-current','page');
     else $('link'+key).removeAttribute('aria-current');
   }
-  $('export').hidden=saves||restoring;
+  $('export').hidden=saves||restoring||drives;
+  $('launcherZip').hidden=!drives;
   $('report91').hidden=!restoring;
   $('savedZip').hidden=!saves;
   $('origin').textContent=saves?'R65 · Offline FAT16 tests':'RP2040 measurements';
+  if(drives){
+    $('origin').textContent='R114 · Offline USB tests';
+    $('footerText').textContent='Live · RP2350 build · Synthetic media';
+    $('lead').textContent='What can a computer read over one USB cable?';
+    openDrives();
+    return;
+  }
   if(restoring){
     $('origin').textContent='R91 · Offline restore';
     $('lead').textContent='Can yesterday’s song play on today’s synth?';

@@ -1,0 +1,449 @@
+--- a/pico.cpp
++++ b/pico.cpp
+@@ -1,6 +1,14 @@
+ // Adapted from USB Descriptors R50, with the same PC and PIO host wiring.
+-// Core 0 owns USB. Core 1 alone edits music, renders, and writes explicit
+-// saves.
++// R114 storage link. Native USB only. No external pins or media writer.
++#include "disk.hpp"
++#include "guard.hpp"
++#ifdef R114_SIMCARD
++#include "simulated.hpp"
++#endif
++#ifdef R114_MODEL
++#include "model.hpp"
++#include "panel.hpp"
++#else
+ #include "hardware/clocks.h"
+ #include "hardware/flash.h"
+ #include "hardware/pio.h"
+@@ -12,9 +20,12 @@
+ #include "pico/stdlib.h"
+ #include "pico/unique_id.h"
+ #include "pico/util/queue.h"
++#endif
+ #define MM_INCLUDE_DESCRIPTORS
+ #include "line.hpp"
++#ifndef R114_MODEL
+ #include "pio_usb.h"
++#endif
+ #include "profile.h"
+ #include "tusb.h"
+ #include <atomic>
+@@ -25,9 +36,11 @@
+ constexpr int block = 48;
+ struct PCM {
+   int16_t samples[2 * block];
++  uint32_t epoch;
+ };
+ struct Event {
+   byte source, s, n, v;
++  uint32_t epoch;
+ };
+ queue_t events, audio;
+ std::atomic<unsigned> heartbeat{}, releases{}, overruns{}, lights[55]{};
+@@ -38,146 +51,68 @@
+ unsigned missed = 0, clockReads = 0, rx = 0, tx = 0, drops = 0;
+ byte mk2 = 255, guest = 255;
+ unsigned sent[55]{};
+-static_assert(sizeof(live::Snapshot) <= FLASH_SECTOR_SIZE);
+-alignas(FLASH_SECTOR_SIZE) const byte storage[8][FLASH_SECTOR_SIZE]
+-    __attribute__((used, section(".flashdata.panel_files"))) = {{0xFF}};
+-alignas(4) byte staging[FLASH_SECTOR_SIZE];
+-struct Write {
+-  uint32_t offset;
+-};
+-void __not_in_flash_func(write_slot)(void *data) {
+-  auto off = static_cast<Write *>(data)->offset;
+-  flash_range_erase(off, FLASH_SECTOR_SIZE);
+-  flash_range_program(off, staging, FLASH_SECTOR_SIZE);
+-}
+-bool save(unsigned index) {
+-  if (index >= 8)
+-    return false;
+-  Write req{uint32_t(uintptr_t(storage[index]) - XIP_BASE)};
+-  if (req.offset % FLASH_SECTOR_SIZE ||
+-      req.offset > PICO_FLASH_SIZE_BYTES - FLASH_SECTOR_SIZE)
+-    return false;
+-  memset(staging, 255, sizeof staging);
+-  memcpy(staging, &panel.files[index], sizeof(live::Snapshot));
+-  if (flash_safe_execute(write_slot, &req, 250) != PICO_OK)
+-    return false;
+-  const volatile byte *p = storage[index];
+-  for (unsigned i = 0; i < sizeof staging; ++i)
+-    if (p[i] != staging[i])
+-      return false;
+-  return true;
+-}
+-#ifdef APC_R9_LINE
+-std::atomic<unsigned> lineCommand{};
+-std::atomic<bool> lineActive{};
+-#endif
++StopGate gate;
++uint32_t rendered = 0, loss = 0, steps = 0, next = 0;
++void tick_music() {
++    const auto epoch = gate.generation.load();
++    if (rendered != epoch) {
++      panel.lost();
++      panel.stop();
++      panel.m.panic = true;
++      rendered = epoch;
++    }
++    Event e;
++    for (int n = 0; n < 64 && queue_try_remove(&events, &e); n++) {
++      if (e.epoch != epoch) continue;
++      if (gate.playing.load() != epoch) {
++        if (e.source != 1 || (e.s & 0xf0) != 0x90 || e.n != 91 || !e.v) continue;
++        gate.playing.store(epoch);
++      }
++      panel.event(e.source, e.s, e.n, e.v);
++    }
++    if (releases.load() != loss) {
++      loss = releases.load();
++      panel.lost();
++    }
++    if (roleState.load() == Pending)
++      roleState.store(panel.m.configure(nextRoles) ? Applied : Playing);
++    PCM frame;
++    frame.epoch = epoch;
++    panel.m.render(frame.samples, block);
++    if (!queue_try_add(&audio, &frame)) {
++      PCM discard;
++      queue_try_remove(&audio, &discard);
++      queue_try_add(&audio, &frame);
++    }
++    if (steps >= next) {
++      for (int i = 0; i < 55; i++)
++        lights[i].store(panel.lamp(i));
++      next = steps + 12;
++    }
++    heartbeat.store(++steps);
++}
++#ifndef R114_MODEL
+ void music() {
+-  if (!flash_safe_execute_core_init())
+-    while (1)
+-      tight_loop_contents();
+   panel.init();
+-#ifdef APC_R9_LINE
+-  panel.lineAvailable = true;
+-#endif
+-  for (unsigned i = 0; i < 8; i++) {
+-    const volatile byte *src = storage[i];
+-    for (unsigned j = 0; j < sizeof(live::Snapshot); j++)
+-      reinterpret_cast<byte *>(&panel.files[i])[j] = src[j];
+-    if (!panel.files[i].restore())
+-      panel.files[i] = live::Snapshot{};
+-  }
+-  uint32_t due = time_us_32(), next = 0, loss = 0;
+-  int version = 0;
+-  unsigned steps = 0;
++  uint32_t due = time_us_32();
+   while (true) {
+-#ifdef APC_R9_LINE
+-    if (unsigned cmd = lineCommand.load()) {
+-      panel.lineOn = cmd == 1;
+-      panel.armingLine = false;
+-      lineCommand.store(0);
+-    }
+-    if (panel.lineOn != lineActive.load()) {
+-      bool enable = panel.lineOn;
+-      if (enable)
+-        line::enable();
+-      else
+-        line::disable();
+-      lineActive.store(enable);
+-      due = time_us_32();
+-    }
+-    if (lineActive.load()) {
+-      if (!line::ready()) {
+-        tight_loop_contents();
+-        continue;
+-      }
+-      due = time_us_32();
+-    }
+-#endif
+-    if (int32_t(time_us_32() - due) < 0) {
+-      tight_loop_contents();
+-      continue;
+-    }
++    if (int32_t(time_us_32() - due) < 0) { tight_loop_contents(); continue; }
+     due += 1000;
+     if (int32_t(time_us_32() - due) > 2000) {
+       overruns.store(overruns.load() + 1);
+       due = time_us_32() + 1000;
+     }
+-    Event e;
+-    for (int n = 0; n < 64 && queue_try_remove(&events, &e); n++)
+-      panel.event(e.source, e.s, e.n, e.v);
+-    if (releases.load() != loss) {
+-      loss = releases.load();
+-      panel.lost();
+-    }
+-    if (roleState.load() == Pending)
+-      roleState.store(panel.m.configure(nextRoles) ? Applied : Playing);
+-    if (version != panel.saveVersion) {
+-      version = panel.saveVersion;
+-      if (!save(panel.saveIndex)) {
+-        panel.m.panic = true;
+-        panel.stop();
+-      }
+-    }
+-    PCM frame;
+-    panel.m.render(frame.samples, block);
+-#ifdef APC_R9_LINE
+-    if (lineActive.load())
+-      line::push(frame.samples);
+-#endif
+-    if (!queue_try_add(&audio, &frame)) {
+-      PCM discard;
+-      queue_try_remove(&audio, &discard);
+-      queue_try_add(&audio, &frame);
+-    }
+-    if (steps >= next) {
+-      for (int i = 0; i < 55; i++)
+-        lights[i].store(panel.lamp(i));
+-      next = steps + 12;
+-    }
+-    heartbeat.store(++steps);
+-  }
+-}
++    tick_music();
++  }
++}
++#endif
+ void enqueue(byte kind, const byte *p) {
+-  Event e{kind, p[1], p[2], p[3]};
++  if (gate.intercept(kind, p[1], p[2], p[3])) return;
++  Event e{kind, p[1], p[2], p[3], gate.generation.load()};
+   if (!queue_try_add(&events, &e)) {
+     ++drops;
+     releases.store(releases.load() + 1);
+   }
+-}
+-void buttons() {
+-  if (mk2 == 255)
+-    return;
+-  for (int i = 0; i < 55; i++) {
+-    unsigned value = lights[i].load();
+-    if (sent[i] == value || !value)
+-      continue;
+-    auto pkt = live::panelPacket(i, value);
+-    if (!tuh_midi_packet_write(mk2, pkt.data()))
+-      break;
+-    sent[i] = value;
+-    ++tx;
+-  }
+-  tuh_midi_write_flush(mk2);
+ }
+ void serial() {
+   static char cmd[72];
+@@ -189,7 +124,7 @@
+     tud_cdc_write_flush();
+     roleState.store(Idle);
+   }
+-  while (tud_cdc_available()) {
++  for (int budget = 128; budget && tud_cdc_available(); --budget) {
+     int c = tud_cdc_read_char();
+     if (c < 0)
+       break;
+@@ -220,24 +155,12 @@
+       tud_cdc_write_flush();
+       continue;
+     }
+-#ifdef APC_R9_LINE
+-    if (!strcmp(cmd, "LINE ON") || !strcmp(cmd, "LINE OFF")) {
+-      lineCommand.store(!strcmp(cmd, "LINE ON") ? 1 : 2);
+-      tud_cdc_write_str("OK\r\n");
+-      tud_cdc_write_flush();
+-    }
+-#endif
+     if (!strcmp(cmd, "BOOTSEL"))
+       reset_usb_boot(0, 0);
+     if (!strcmp(cmd, "REBOOT"))
+       watchdog_reboot(0, 0, 20);
+-    if (!strcmp(cmd, "PANIC")) {
+-      releases.store(releases.load() + 1);
+-      const byte packet[] = {0, 144, 81, 127};
+-      enqueue(1, packet);
+-      const byte off[] = {0, 128, 81, 0};
+-      enqueue(1, off);
+-    }
++    if (!strcmp(cmd, "PANIC"))
++      gate.stop();
+     if (!strcmp(cmd, "INFO") || !strcmp(cmd, "STATS")) {
+       char line[180];
+       snprintf(line, sizeof line,
+@@ -301,7 +224,7 @@
+ bool tud_audio_set_itf_cb(uint8_t, tusb_control_request_t const *req) {
+   if (req->wValue && req->wIndex == MM_CAPTURE) {
+     PCM zero{};
+-    tud_audio_write(&zero, sizeof zero);
++    tud_audio_write(zero.samples, sizeof zero.samples);
+   }
+   if (req->wValue && req->wIndex == MM_PLAYBACK)
+     tud_audio_n_fb_set(0, 48000 / 1000u << 16);
+@@ -311,7 +234,8 @@
+   PCM frame{};
+   if (!queue_try_remove(&audio, &frame))
+     ++missed;
+-  tud_audio_write(&frame, sizeof frame);
++  if (!gate.accepts(frame.epoch)) memset(frame.samples, 0, sizeof frame.samples);
++  tud_audio_write(frame.samples, sizeof frame.samples);
+   return true;
+ }
+ bool tud_audio_rx_done_isr(uint8_t, uint16_t, uint8_t, uint8_t, uint8_t) {
+@@ -320,76 +244,53 @@
+   return true;
+ }
+ void tud_mount_cb() { pico_drive_mount(); }
+-void tud_umount_cb() { releases.store(releases.load() + 1); }
+-void tuh_midi_mount_cb(uint8_t idx, const tuh_midi_mount_cb_t *it) {
+-  uint16_t vid, pid;
+-  if (!tuh_vid_pid_get(it->daddr, &vid, &pid))
+-    return;
+-  if (vid == 0x09e8 && pid == 0x004e) {
+-    if (mk2 == 255 && it->rx_cable_count >= 2 && it->tx_cable_count >= 2) {
+-      mk2 = idx;
+-      memset(sent, 0, sizeof sent);
+-    }
+-  } else if (guest == 255 && it->rx_cable_count)
+-    guest = idx;
+-}
+-void tuh_midi_umount_cb(uint8_t idx) {
+-  if (idx == mk2 || idx == guest) {
+-    if (idx == mk2)
+-      mk2 = 255;
+-    else
+-      guest = 255;
+-    releases.store(releases.load() + 1);
+-  }
+-}
+-void tuh_midi_rx_cb(uint8_t idx, uint32_t) {
+-  byte pkt[4];
+-  while (tuh_midi_packet_read(idx, pkt)) {
+-    byte cable = pkt[0] >> 4;
+-    if (idx == mk2 && cable < 2) {
+-      enqueue(cable, pkt);
+-      ++rx;
+-    } else if (idx == guest && cable == 0)
+-      enqueue(2, pkt);
+-  }
+-}
+-}
++void tud_umount_cb() {
++  r114::disconnect();
++  gate.shift = false;
++  releases.store(releases.load() + 1);
++}
++}
++void service_usb(uint32_t now) {
++    tud_task_ext(0, false);
++    if (tud_mounted()) {
++      serial();
++      byte pkt[4];
++      constexpr byte sources[] = {3, 1, 0, 2};
++      for (unsigned n = 0; n < 32 && tud_midi_packet_read(pkt); ++n)
++        if (pkt[0] < 64) {
++          enqueue(sources[pkt[0] >> 4], pkt);
++          ++rx;
++        }
++    }
++    r114::poll(now);
++#ifdef R114_SIMCARD
++    r114::sim::step(now);
++#endif
++}
++#ifndef R114_MODEL
+ int main() {
+   if (watchdog_caused_reboot())
+     reset_usb_boot(0, 0);
+   watchdog_enable(4000, true);
+   set_sys_clock_khz(120000, true);
+-  if (!flash_safe_execute_core_init())
+-    reset_usb_boot(0, 0);
++
+   queue_init(&events, sizeof(Event), 128);
+   queue_init(&audio, sizeof(PCM), 6);
+   alignas(16) static uint32_t music_stack[3072];
+   multicore_launch_core1_with_stack(music, music_stack, sizeof music_stack);
+-  tusb_rhport_init_t dev{TUSB_ROLE_DEVICE, TUSB_SPEED_FULL},
+-      host{TUSB_ROLE_HOST, TUSB_SPEED_FULL};
+-  pio_usb_configuration_t cfg = PIO_USB_DEFAULT_CONFIG;
+-  cfg.pin_dp = 16;
+-  cfg.tx_ch = 7;
+-  if (!tusb_init(0, &dev) ||
+-      !tuh_configure(1, TUH_CFGID_RPI_PIO_USB_CONFIGURATION, &cfg) ||
+-      !tusb_init(1, &host))
+-    reset_usb_boot(0, 0);
++#ifdef R114_SIMCARD
++  if (!r114::bind(r114::sim::reader())) reset_usb_boot(0, 0);
++#endif
++  tusb_rhport_init_t dev{TUSB_ROLE_DEVICE, TUSB_SPEED_FULL};
++  if (!tusb_init(0, &dev)) reset_usb_boot(0, 0);
+   uint32_t last = 0;
+   while (true) {
+-    tud_task_ext(0, false);
+-    tuh_task_ext(0, false);
+-    if (tud_mounted()) {
+-      serial();
+-      byte pkt[4];
+-      constexpr byte sources[] = {3, 1, 0, 2};
+-      for (unsigned n = 0; n < 32 && tud_midi_packet_read(pkt); ++n)
+-        if (pkt[0] < 64)
+-          enqueue(sources[pkt[0] >> 4], pkt);
+-    }
++    service_usb(time_us_32());
+     if (heartbeat.load() != last) {
+       last = heartbeat.load();
+-      buttons();
++
+       watchdog_update();
+     }
+   }
+ }
++#endif
+--- a/panel.hpp
++++ b/panel.hpp
+@@ -549,16 +549,7 @@
+     else if (page == FX && r < 2)
+       routeType = r;
+   }
+-  void save() {
+-    auto &f = files[slot];
+-    f.song = m.song;
+-    memcpy(f.name, name, 13);
+-    f.hash = f.digest();
+-    saveIndex = slot;
+-    ++saveVersion;
+-    setPage(Files);
+-    snprintf(msg, sizeof msg, "Saved %d · %s", slot + 1, name);
+-  }
++  void save() { say("Read only"); }
+   void file(int i) {
+     int r = i / 8, c = i % 8;
+     if (page == Name) {
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -7,9 +7,9 @@
+ set(usb ../../usb-descriptors)
+ set(bay ../../patchbay)
+ set(seq ../../sequencer)
+-add_executable(apc_live pico.cpp ${usb}/pico-drive/disk.cpp ${bay}/src/engine.cpp
++add_executable(apc_live pico.cpp ${R114}/disk.cpp ${bay}/src/engine.cpp
+     ${seq}/src/editor.cpp ${seq}/src/player.cpp ${seq}/src/transport.cpp ${seq}/src/record.cpp)
+-target_include_directories(apc_live PRIVATE . ${usb}/r50 ${CMAKE_CURRENT_BINARY_DIR}/.. ${bay}/include ${seq}/include)
++target_include_directories(apc_live PRIVATE . ${R114} ${usb}/r50 ${CMAKE_CURRENT_BINARY_DIR}/.. ${bay}/include ${seq}/include)
+ target_compile_definitions(apc_live PRIVATE PATCHBAY_FIXED16=1 PICO_STACK_SIZE=0x1000 PICO_CORE1_STACK_SIZE=0x1000 PICO_USE_STACK_GUARDS=1)
+ target_link_libraries(apc_live PRIVATE pico_stdlib pico_multicore pico_flash pico_unique_id hardware_flash hardware_dma hardware_pio tinyusb_device tinyusb_host tinyusb_pico_pio_usb)
+ # Use the R50/Probe Hub workaround for the VIA hub without modifying TinyUSB.
+@@ -25,7 +25,6 @@
+ pico_enable_stdio_usb(apc_live 0)
+ pico_enable_stdio_uart(apc_live 0)
+ pico_add_extra_outputs(apc_live)
+-if(PICO_BOARD STREQUAL "weact_r80")
+-  target_compile_definitions(apc_live PRIVATE APC_R9_LINE=1)
+-  pico_generate_pio_header(apc_live ${CMAKE_CURRENT_LIST_DIR}/line.pio)
++if(R114_SIMCARD)
++  target_compile_definitions(apc_live PRIVATE R114_SIMCARD=1)
+ endif()

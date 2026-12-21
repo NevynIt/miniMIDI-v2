@@ -36,4 +36,5 @@ cmp "$tmp/r65/replay.jsonl" ../r65/replay.jsonl
 bash ../r91/test.sh "$tmp"
 cmp "$tmp/r91/results.json" ../r91/results.json
 [[ ! -e "$stop" && ! -L "$stop" ]] || exit 97
+bash ../r114/web.sh "$tmp"
 python3 build.py "$tmp"
