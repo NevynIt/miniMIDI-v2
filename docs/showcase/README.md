@@ -14,6 +14,8 @@ The [mMedia sample browser](../../labs/mmedia/README.md) runs at `mmedia/`. When
 
 The build also compiles Switchback, APC Surfaces and Virtual Rig from the same source revision as Sequencer. It bundles [Jump to Nine](../../labs/sequencer/fixtures/r03/README.md) with its tested WebAssembly engine. Only the browser files and notices ship. The bench services, measurement logs and private recordings stay outside the gallery.
 
+[APC Live](../../labs/apc-emulator/performance/README.md) uses the same C++ panel for the browser and the firmware previews. The gallery build runs `make live` to generate both the WebAssembly module and the offline HTML file. The drum grid and the 32-step editor open at `apc-emulator/live/#pads` and `apc-emulator/live/#brightness`. The two stock UF2 files come from the table in `labs/README.md`. The WeAct build has separate hardware requirements and stays in the lab guide.
+
 The [Glasshouse editor](../../labs/sequencer/r04/README.md) bundles the Sequencer WASM and an optional monitor for both paths. The [sweep viewer](../../labs/dsp-vm/r05/README.md) now builds with the [DSP collection](../../labs/dsp-vm/web/demos.html). The DSP build uses the pinned Studio archive for the native instrument demonstration. Run `node labs/dsp-vm/tests/demos.cjs http://127.0.0.1:8080/dsp-vm/ http://127.0.0.1:8080/` against the preview to exercise all DSP links and muted playback.
 
 [extras.py](extras.py) extracts the Afterglow timeline and its optional local render from the USB workbench and lists UF2 downloads from the [stock-board table](../../labs/README.md#uf2-downloads). Check the UF2 family IDs when adding an image. The USB host builds need extra equipment and stay in the hardware guide. The three-tab Virtual Rig runs in one browser. Cross-browser rooms require the private server.
@@ -72,3 +74,22 @@ git -C "$site" push origin gh-pages
 ```
 
 Check the [Pages deployment](https://github.com/NevynIt/miniMIDI-v2/actions?query=branch%3Agh-pages) and repeat the browser checks from the public gallery. Keep `.nojekyll`, the versioned DSP assets, companion files and licenses with the build.
+
+## Prepare a GitLab Pages copy
+
+Use the reviewed gallery output in a separate static project. The [GitLab Pages job](https://docs.gitlab.com/ci/yaml/#pages) checks the files and serves `public/` on the default branch. The template targets GitLab 17.10 or later. No Labs toolchain is needed on the runner.
+
+From the source root, set `site` to the clean gallery build. The following commands only create local files.
+
+```bash
+site="${site:-$PWD/build/site}"
+dest=$(mktemp -d)
+cp docs/showcase/gitlab-pages.yml "$dest/.gitlab-ci.yml"
+printf 'public/** -text\n' > "$dest/.gitattributes"
+mkdir "$dest/public"
+tar -C "$site" --exclude=.git -cf - . | tar -C "$dest/public" -xf -
+(cd "$dest" && find public -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS)
+printf 'Static GitLab project in %s\n' "$dest"
+```
+
+Keep the hidden configuration files and `SHA256SUMS` alongside `public/`. Preview with `python3 -m http.server 8080 --bind 127.0.0.1 --directory "$dest/public"` and run the same gallery checks. Hosted demo links resolve relative to the project root. A downloaded APC player opens the public miniMIDI gallery from its logo.

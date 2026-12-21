@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APC Live · miniMIDI</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="live.css?v=13">
+<script defer src="../preview.js"></script>
+<script defer src="../apc-key-25.js?v=5"></script>
+<script defer src="core.js?v=13"></script>
+<script defer src="live.js?v=13"></script>
+</head>
+<body>
+<header>
+ <a class="brand" href="/minimidi" aria-label="miniMIDI Labs"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg>miniMIDI</a>
+ <h1>APC Live</h1>
+ <label class="label-switch"><input type="checkbox" id="captions" checked> Show labels</label>
+ <button id="guide">Control guide</button><button id="connect">Connect MIDI</button>
+ <button id="sound" disabled aria-pressed="false">Enable sound</button>
+</header>
+<main>
+<section id="links" hidden>
+ <h2>MIDI connections</h2>
+ <p>Check the mk2’s first input for keys and second input for the panel. Choose its second output for panel lights. Guest is optional. Only the selected ports open when you apply.</p>
+ <p>Tap Shift on the APC, then the fourth pad across the top for Scenes. Press a button at the right to launch a row. You can also choose Scenes here. Both panels follow the same set.</p>
+ <div class="row" id="ports"></div>
+ <div class="row"><button id="apply">Use selected ports</button><button id="disconnect">Disconnect all</button><button id="hide">Close</button></div>
+</section>
+<div class="row tools">
+ <button id="play" class="strong">▶ Play</button><button id="stop">■ Stop</button><button id="record">● Record</button>
+ <label><input id="tempo" type="number" min="50" max="200" value="112"> BPM</label>
+ <output id="clock">01.01</output><div id="ticks" aria-hidden="true"></div>
+ <label class="volume">Main <input type="range" min="0" max="127" value="83" id="level"><output id="vol">83</output></label>
+ <button id="panic">Panic</button>
+</div>
+<nav id="views" aria-label="Surface pages"></nav>
+<div class="work">
+ <div class="surface">
+  <div id="strip"></div><div id="axis" hidden></div>
+  <apc-key-25 tabindex="0"></apc-key-25>
+  <div class="row under">
+   <button id="focus">Enable keyboard</button><label>Play as <select id="source"><option value="0">Keys</option><option value="2">Guest</option><option value="3">USB</option></select></label><span><kbd>Q</kbd> Middle C</span><span><kbd>Shift</kbd> Pages</span>
+   <button id="home">Open chooser</button>
+  </div>
+ </div>
+ <aside>
+  <div id="screen">
+   <div class="row"><span id="view">MIDI</span><span id="part">Reed</span></div>
+   <div id="title">Loading…</div>
+   <div id="context"></div>
+  </div>
+  <div id="choices" class="row"></div>
+  <div id="stepLights" hidden>
+   <label>Step brightness<select id="brightness"><option value="0">Uniform</option><option value="1">Octave</option><option value="2">Velocity</option></select></label>
+   <label>Virtual key velocity<input type="number" id="strike" min="1" max="127" value="96"></label>
+  </div>
+  <p id="help"></p>
+  <output id="result" aria-live="polite"></output>
+  <label>Bottom buttons<select id="trackMode"></select></label>
+  <div id="clipHint">■ Stop · ▶ Start · … Cancel queued change</div>
+  <label>Knobs 1–7<select id="bank"></select></label>
+  <div class="row" id="inspector"></div>
+ </aside>
+</div>
+<footer><span id="status" role="status">Starting the instrument…</span><span id="storage"></span><a id="offline" href="./APC-Live.html" download>Download offline player</a></footer>
+</main>
+<dialog id="manual">
+ <button id="close" autofocus>Close</button><h2>Play the APC Key 25 mk2</h2>
+ <p>Uncheck Show labels to play by the printed controls, lights and sound alone. Check it again to see the assignments, values and step details. The knobs are endless encoders with no position markers.</p>
+ <p>Enable sound and tap Play. Press Q through I for a white-key octave. Use 2, 3, 5, 6 and 7 for sharps. In Steps, 32 steps, Voice and FX the keys play the selected part. In Play they play Kit. On the other pages they follow the MIDI patch. Held notes keep their original destination until released. Change Play as to try Guest and USB with the same virtual keyboard. Use the printed Shift key or hold Shift on your computer.</p>
+ <h3>Try the same phrase both ways</h3>
+ <ol><li>Tap Shift alone, then Scenes. Tap a pattern in Reed’s green column. A side button launches a row at the next bar. An empty pad keeps the current part playing.</li>
+ <li>Open Steps. Each column has four sixteenths. Choose the beat on the bottom row. Hold Shift and tap a step to hear it.</li>
+ <li>Tap the lowest right button to see all 32 steps for one part. Tap it again to return. The top strip picks the part. Shift + left or right changes the pattern in either editor.</li></ol>
+ <h3>Play the drum pads</h3>
+ <p>Tap Shift alone, then the sixth pad across the top. In Play the brightest top pad marks the kit. Press the first right-side button for eight drums. Each colour is one drum. Go from soft to loud by playing the bottom pair left to right, then the top pair left to right. A held pad lights white.</p>
+ <p>The next three right-side buttons give you 32 single sounds, 16 pairs or eight blocks with two layers. For the last two layouts, hold the selected kit to reach the louder layer. Its light pulses while held.</p>
+ <h3>Read the brightness of a step</h3>
+ <p>In 32 steps, release the pads. Tap the first right-side button for octave, the second for velocity. Tap the lit one again for uniform brightness. Higher octaves or harder strikes glow brighter. The setting follows you to Steps. Holding a key temporarily shows matches instead.</p>
+ <p>Compare Reed steps 1 and 9 in Octave. Switch to Kit and choose Velocity. The kick and hat on step 1 have different strengths. Hold a drum step to hear its hits with the side buttons. Virtual key velocity sets the strength of new on-screen strikes. The physical keybed supplies its own velocity.</p>
+ <h3>Find a note by colour</h3>
+ <p>In 32 steps, tap the third top pad for Reed. The selector stays green. Each note has the same colour in every octave. Hold D just above middle C (W) in the opening phrase. Steps 1 and 6 stay bright yellow. Steps 9 and 31 pulse yellow for D an octave higher. Shift + step lets you hear the difference.</p>
+ <p>C is red, C♯ orange, D yellow, D♯ lime, E green, F turquoise, F♯ sky blue, G blue, G♯ indigo, A violet, A♯ magenta and B rose. The white light tracks playback. In the Steps overview each melodic column keeps the instrument colour until you inspect a note.</p>
+ <h3>Hear and edit a beat by colour</h3>
+ <p>Open 32 steps and press the top left pad for Kit. A red pad is a kick, blue is a clap and yellow is a hat. The first step alternates red and yellow. Hold Shift and tap it to hear both hits. Hold the step alone and the lit side buttons let you hear one hit at a time.</p>
+ <p>Hold middle C (Q) for bright red kicks on steps 1, 9, 17 and 25. Hold the lower E (C on the computer) for a different kick. Its relatives pulse red. Unrelated hits dim. Hold several keys to see their steps together.</p>
+ <p>Tap steps to add or remove only the last key still held. A pulsing step gains a second variation. You can also hold a step and play a key. Up to four hits can share a step. Each keeps its own velocity. Four blinking side buttons mean the step is full.</p>
+ <p>Tap an empty step to add the last chosen note at velocity 96. Tap an occupied step to clear it. A short key press chooses a pitch for new steps only. Holding a step and playing a key sets a melodic note. Record captures your playing on the armed instrument.</p>
+ <h3>Use the printed controls</h3>
+ <p>Hold Shift and press a right button to choose Clip Stop, Solo, Mute, Rec Arm or Select. Release Shift, then press under a track. Shift + arrows move focus. Shift + Volume, Pan, Send or Device assigns the knobs. Repeat Send for Y. K8 always changes Main. Hold Shift while turning for fine control.</p>
+ <p>In Clip Stop, the lower buttons also restart clips. A steady button means playing. Press it to stop on the next bar. While blinking, press it to cancel. Once dark, press it to restart the last clip from its beginning. Launching a populated pattern or scene also starts a stopped transport.</p>
+ <p>Record starts a quantized take on armed, connected parts. Without an arm selection it arms the selected part. Each sixteenth holds one melodic note per part and up to four Kit hits. Stop rewinds and disarms recording. Shift + Stop silences the engine until Play. Escape releases computer controls.</p>
+ <h3>Make a set</h3>
+ <p>Shift + pad on MIDI or Audio selects a cable. Open FX for its source, destination and tap. Stereo X and Y returns feed Main. Monitor Cue or Print from Mixer. In Macros, capture the mix in row two, then recall it in row one.</p>
+ <p>Open Edit from Scenes or either Steps view. Choose Copy and a source. Return to Edit and choose Paste. Tap a target twice. A right button targets the entire scene. Clear uses the same confirmation. Changing pages cancels an unconfirmed edit.</p>
+ <p>Files saves a named set in one of eight slots. Music restores patterns, slot selections and tempo. Full also restores routing, effects, patches and mix. Macro buttons are temporary. Local browser saves stay with this site and browser profile. A downloaded copy has its own storage.</p>
+ <h3>Real APC</h3>
+ <p>Connect MIDI uses Web MIDI on supported secure origins. Choose both mk2 inputs and its second output. Only light commands go back to the APC. The physical and virtual octave buttons are local. Match their ranges to see the same notes on the keybed. Keep the tab visible while playing. The web session runs locally and independently of the Pico.</p>
+ <details><summary>Kit configuration</summary>
+ <p>Stop playback before loading the role file exported from the instrument definition. This changes drum colours and family matches for this session. Reload the player to restore the built-in definition.</p>
+ <label>Drum roles <input type="file" id="roles" accept=".roles,.txt"></label>
+ <output id="roleResult" role="status"></output>
+ </details>
+</dialog>
+</body></html>

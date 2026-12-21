@@ -12,6 +12,8 @@ In **Studio**, turn your volume down, choose **Enable sound** and press **Simula
 
 Choose **Enable sound** once to listen across the demos. **Mute sound** silences the other Labs tabs too.
 
+[**Play APC Live**](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/) with the virtual keys or connect an APC Key 25 mk2. Try [four drum velocities](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/#pads), [edit a 32-step phrase](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/#brightness) or [read the controls and board guide](labs/apc-emulator/performance/README.md).
+
 | [▶ Glass Tide](https://nevynit.github.io/miniMIDI-v2/dsp-vm/tide.html) | [▶ Night Train](https://nevynit.github.io/miniMIDI-v2/sequencer/night-train.html) | [▶ Night Ferry](https://nevynit.github.io/miniMIDI-v2/patchbay/artifacts/Night-Ferry.html) |
 | --- | --- | --- |
 | [![Glass Tide FM controls and keyboard](docs/showcase/glass-tide.jpg)](https://nevynit.github.io/miniMIDI-v2/dsp-vm/tide.html) | [![Night Train eight-track step sequencer](docs/showcase/night-train.jpg)](https://nevynit.github.io/miniMIDI-v2/sequencer/night-train.html) | [![Night Ferry MIDI and audio routing](docs/showcase/night-ferry.jpg)](https://nevynit.github.io/miniMIDI-v2/patchbay/artifacts/Night-Ferry.html) |

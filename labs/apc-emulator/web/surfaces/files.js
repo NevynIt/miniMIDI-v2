@@ -186,12 +186,12 @@ globalThis.mountFiles = function (doc) {
       ],
       save: [
         "Save this set?",
-        "Check the name on the OLED. Press and release Track 1 below the pads to save.",
+        "Check the name. Press and release Track 1 below the pads to save.",
         "Only the name, tempo and Main level are stored in this simulation.",
       ],
       replace: [
         "Name already in use",
-        "Track 2 replaces the entry shown on the OLED. Press and release it to confirm.",
+        "Track 2 replaces the named entry. Press and release it to confirm.",
         "The original spelling stays. ESC returns to your draft without replacing anything.",
       ],
       boot: [

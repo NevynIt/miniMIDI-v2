@@ -1,0 +1,25 @@
+#read-pads,#file-bank{color:#075b48;background:#e8f4ec;border-color:#aacaba;font-size:13px;padding:7px 10px}
+#read-pads[aria-pressed=true]{color:white;background:#075b48}
+#file-bank:disabled{opacity:.5}
+#slot-guide{grid-column-end:-1;min-width:0;font:14px/1.45 system-ui,sans-serif}
+#slot-guide strong{color:#096450;font:600 12px monospace;text-transform:uppercase}
+#slot-guide h2{margin:8px 0;font-size:21px}
+#slot-guide p{margin:0 0 12px}
+#slot-guide div{margin:7px 0;padding:8px 10px;border-radius:7px;background:#eff5f2;color:#253c3b}
+#slot-guide small{display:block;color:#546461}
+#slot-oled{display:block;white-space:pre-line;font:bold 17px/1.6 monospace;letter-spacing:1px;color:#99ffda;background:#07191a;border:3px solid #293638;border-radius:9px;padding:15px;margin:9px 0 18px}
+.slot-view #entries,.slot-view #monitor .bezel,.slot-view #oled-text,.slot-view #monitor ~ .guide,
+.slot-view #monitor ~ #guide,.slot-view #monitor ~ .file-task,
+.slot-view main #files[aria-label="Files controls"] .row > :not(#restart),
+.slot-view main #files[aria-label="Files controls"] p{display:none!important}
+.slot-view .naming #slot-guide{grid-row:2}
+#monitor[hidden] ~ #slot-guide,#monitor[hidden] ~ .guide,#monitor[hidden] ~ #guide,
+.naming #monitor[hidden] ~ .file-task{grid-column:1/-1}
+@media(max-width:740px){
+  #slot-guide{font-size:13px}
+  #slot-guide div{margin:4px 0;padding:4px 8px}
+  #slot-guide h2{font-size:17px}
+  .slot-view .naming #slot-guide{grid-row:4}
+}
+#pad-print{min-height:30px;border:1px solid #b8c9c4;border-radius:6px;background:white;color:#1b3e39;padding:3px 6px;font-size:13px;width:auto}
+#slot-guide a{display:block;font-size:13px;margin:12px 0 2px;color:#0b6554;font-weight:600}

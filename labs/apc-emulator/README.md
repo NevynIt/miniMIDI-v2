@@ -1,5 +1,9 @@
 # APC Key 25 mk2 for the browser
 
+**[Play APC Live](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/)** · [Play the four drum velocities](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/?v=13#pads) · [Try octave and velocity brightness](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/?v=13#brightness) · [Try note colours](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/?v=13#notes) · [Try drum colours](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/?v=13#kit) · [Offline web player](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/APC-Live.html) · [Controls and setup](performance/README.md)
+
+Standalone firmware previews · [WeAct RP2350B](artifacts/APC-Live-weact_r80.uf2) · [Pico 2](artifacts/APC-Live-pico2.uf2) · [Pico](artifacts/APC-Live-pico.uf2). Cross-compiled and checked offline. The replacement hardware has not been commissioned.
+
 **R85 · [Try Files under sustain](https://ai.dweomyr.it/minimidi/apc-emulator/r85.html)** · [Silent controller results](r85/README.md) · [R61 replay](web/r85/replay.json). Compare three shortcuts and try a name collision in RAM.
 
 Open [the MIDI monitor](web/index.html) directly, or open [two independent controllers](example.html) side by side. Keep the files together. Both examples work offline. To take just **one HTML file**, run `make standalone` here and open `build/APC-Key-25.html`. Its **Get component** button saves the reusable script.

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>APC Surfaces · miniMIDI</title>
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./file-pads.css">
   <link rel="stylesheet" href="./surfaces/demo.css">
   <script defer src="./preview.js"></script>
   <script defer src="./apc-key-25.js"></script>
@@ -15,6 +16,8 @@
   <script defer src="./surfaces/pages.js"></script>
   <script defer src="./surfaces/labels.js"></script>
   <script defer src="./surfaces/midi.js"></script>
+  <script defer src="./surfaces/markings.js"></script>
+  <script defer src="./file-pads.js"></script>
   <script defer src="./surfaces/demo.js"></script>
 </head>
 <body>
@@ -58,7 +61,10 @@
           <button id="keyboard">Enable keyboard</button>
           <span><kbd>Q</kbd> Middle C</span>
           <span><kbd>[</kbd> <kbd>]</kbd> Octave</span>
-          <label><input id="labels" type="checkbox" checked> Pad labels</label>
+          <label>Pad print <select id="pad-print"><option value="">None</option><option value="coords">A1–H5</option><option value="keys">ABC 123</option></select></label>
+          <label><input id="labels" type="checkbox"> Extra labels</label>
+          <label><input id="display" type="checkbox" checked> OLED</label>
+          <button id="read-pads" hidden title="Only the selected name scrolls. T5 stops or replays it.">Read name · T5</button>
         </div>
       </section>
       <aside id="guide-panel" aria-label="Page guide">
@@ -72,7 +78,7 @@
         <div class="status" role="status" id="status">Starting local session…</div>
       </aside>
       <aside id="file-panel" hidden aria-label="Files and naming">
-        <div class="screen">
+        <div class="screen" id="monitor">
           <div class="context"><span>OLED · 128 × 64</span><span id="card-state">Simulated SD</span></div>
           <div class="bezel"><canvas width="128" height="64" id="oled" aria-hidden="true"></canvas></div>
           <output id="oled-text" class="sr" aria-live="polite"></output>
@@ -124,7 +130,7 @@
     <p><b>Files</b> · Hold Shift and tap Track 8 below the last pad column. Press Save As, then type on the pads. K1 moves the cursor, DEL removes the previous character and K8 controls Main. OK previews the name. Track 1 saves a new name. Track 2 replaces an existing one. ESC backs out. Use at boot has its own confirmation on Track 3. Everything stays in a simulated directory until reload.</p>
     <p><b>Record</b> toggles a live overdub on the selected track. Route Keys to Record first. Shift + Record removes the latest recorded pass group. Shift + scene 2 cycles the step layouts.</p>
     <p><b>Stop</b> rewinds. Cutting a cable can leave a note sounding. Shift + Stop silences the set and suspends MIDI. Use Shift + Play to resume, then Play to restart.</p>
-    <p>Use Z through I for notes, arrows to move between pads, Space to press and Escape to release. Drag knobs vertically or use arrow keys while focused. Turn off pad labels to rehearse with lights alone.</p>
+    <p>Use Z through I for notes, arrows to move between pads, Space to press and Escape to release. Drag knobs vertically or use arrow keys while focused. Turn off pad labels and OLED to rehearse with lights alone. In Files, T6 switches between names and pad slots. With OLED off, T5 scrolls only a name.</p>
   </dialog>
   <dialog id="ports">
     <form method="dialog"><h2>Connect an APC</h2><button>Close</button></form>

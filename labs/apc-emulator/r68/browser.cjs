@@ -81,6 +81,7 @@ async function exercise(browser, url) {
   }
   await p.waitForSelector("apc-key-25");
   await state(6);
+  await p.check("#labels");
   eq(await device.locator(".scene:not(.stop) .legend").allTextContents(), [
     "Clip Stop",
     "Solo",

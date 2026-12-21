@@ -21,6 +21,6 @@ export PATH="/usr/local/bin:/usr/bin:$PATH:/opt/emsdk/upstream/emscripten"
     make web JOBS=3
 )
 (cd labs/audio-buffers && bash build-web.sh)
-(cd labs/apc-emulator && make surfaces sampled web/r85/trial.js)
+(cd labs/apc-emulator && make surfaces sampled web/r85/trial.js live)
 (cd labs/virtual-rig && make assets stack rehearsal patch-views)
 bash docs/showcase/package.sh

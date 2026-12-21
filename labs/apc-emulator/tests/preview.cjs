@@ -236,7 +236,7 @@ async function check(browser, url, kind) {
         assert.ok(await button.isVisible(), "sound hidden at " + width);
       }
       const home = url.startsWith("file:")
-        ? "https://ai.dweomyr.it/minimidi"
+        ? "https://nevynit.github.io/miniMIDI-v2/"
         : new URL("/minimidi", url).href;
       await nav(page, url, home);
     }
@@ -256,7 +256,7 @@ async function check(browser, url, kind) {
     await page.close();
   }
 }
-// Render just the APC HTML with the repository gallery's own two transforms.
+// Render just the APC HTML with the gallery navigation transform.
 async function gallery(browser) {
   const html = JSON.parse(
     execFileSync(
@@ -266,19 +266,13 @@ async function gallery(browser) {
         "-c",
         `
 from pathlib import Path
-import tempfile, json, os, sys
+import json, os, sys
 os.chdir("../..")
 sys.path.insert(0,"docs/showcase")
 from navigation import link_home
-from extras import controllers
 src=Path("labs/apc-emulator/web")
-with tempfile.TemporaryDirectory() as folder:
-    root=Path(folder)
-    (root/"apc-emulator").mkdir()
-    controllers(root)
-    pages={p.relative_to(src):p.read_text() for p in src.rglob("*.html")}
-    pages[Path("pair.html")]=(root/"apc-emulator/pair.html").read_text()
-    print(json.dumps({str(p):link_home(Path("apc-emulator")/p,text) for p,text in pages.items()}))
+pages={p.relative_to(src):p.read_text() for p in src.rglob("*.html")}
+print(json.dumps({str(p):link_home(Path("apc-emulator")/p,text) for p,text in pages.items()}))
 `,
       ],
       { encoding: "utf8" },
@@ -294,7 +288,7 @@ with tempfile.TemporaryDirectory() as folder:
     await page.route("**/*", (route) => {
       const url = route.request().url();
       if (!url.startsWith(base)) return route.abort();
-      const name = url.slice(base.length);
+      const name = url.slice(base.length).split("?")[0];
       return html[name]
         ? route.fulfill({ contentType: "text/html", body: html[name] })
         : route.fulfill({ path: resolve("web", name) });

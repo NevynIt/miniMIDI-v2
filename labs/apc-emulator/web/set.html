@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Night 8 · APC sampled set · miniMIDI</title>
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./file-pads.css">
   <link rel="stylesheet" href="./set/look.css">
   <script defer src="./preview.js"></script>
   <script defer src="./apc-key-25.js"></script>
@@ -48,12 +49,17 @@
           <button id="focus">Enable keyboard</button>
           <span><kbd>M</kbd> B3 &nbsp; <kbd>Q</kbd> C4 &nbsp; <kbd>U</kbd> B4</span>
           <button id="pedal" aria-pressed="false">Hold Sustain</button>
-          <label><input id="labels" type="checkbox" checked> Labels</label>
+          <label>Pad print <select id="pad-print"><option value="">None</option><option value="coords">A1–H5</option><option value="keys">ABC 123</option></select></label>
+          <label><input id="labels" type="checkbox"> Extra labels</label>
+          <label><input id="display" type="checkbox" checked> OLED</label>
+          <button id="read-pads" hidden title="Only the selected name scrolls. T5 stops or replays it.">Read name · T5</button>
         </div>
       </section>
       <aside>
-        <div class="line"><strong>OLED</strong><span>128 × 64 · Virtual</span></div>
-        <div class="bezel"><canvas id="oled" width="128" height="64" role="img"></canvas></div>
+        <div id="monitor">
+          <div class="line"><strong>OLED</strong><span>128 × 64 · Virtual</span></div>
+          <div class="bezel"><canvas id="oled" width="128" height="64" role="img"></canvas></div>
+        </div>
         <div id="guide">
           <div class="line"><strong id="step"></strong><span id="bank"></span></div>
           <h2 id="heading"></h2>
@@ -105,13 +111,13 @@
       </section>
       <div class="instructions">
         <article><h3>Play the set</h3><p>Enable sound, then Play. The original D minor score has a 240 ms rest before the opening chord. Stop rewinds. Play pauses and continues. Shift + Stop silences the deck. Shift + Play resumes input.</p>
-          <p>Shift + Select opens the R68 chooser. Blue switches on release, green stays. Shift + Left goes back. The numbered tabs play the same panel gestures. Labels can be hidden for practice.</p></article>
+          <p>Shift + Select opens the chooser. Release blue to switch. Green stays. Shift + Left goes back. Files uses T6 for slots or names. With OLED off, T5 scrolls a name.</p></article>
         <article><h3>Shape the sound</h3><p>The eight top pads tune Pocket from its original speed to seven variations. All blocks share the same four velocities. Upper left and right give 96 and 127. Lower left and right give 32 and 64.</p>
           <p>K1 moves the split. K2–5 scale new lower, upper, pad and band attacks. K6 picks a tuning, K7 switches Ember, K8 is Main. Halo spans MIDI 60–96. Soft Keys fills in outside that range.</p></article>
         <article><h3>Record track 4</h3><p>Choose On Play or First note in Patterns, or use Shift + Record. Arm with Record. Play keeps a rest. First note starts on a piano key or drum hit. Record ends the pass. Stop and Play to hear it back.</p>
           <p>The band plays once. Track 4 loops every eight bars. Clear T4 removes its RAM part while stopped. Save up to 56 MIDI events including releases and pedal. The saved split and tuning apply to the whole part.</p></article>
         <article><h3>Save and recall</h3><p>Stop. Select Files, then Save as. Use the pads to enter a name, K1 to move the cursor and OK to preview. Tap Track 1 to save, 2 to replace, or ESC to cancel. A boot choice takes a separate Track 3 confirmation.</p>
-          <p>Change the split. Return to Files, select the saved name, tap Load and confirm on Track 4. Check the split, Main and record mode. The transport stays stopped and unarmed.</p></article>
+          <p>Load a set with Load then T4. In Pad slots, choose a coordinate like A5. Tap T1 save, T2 replace, T3 boot or T4 load. Tap the blinking button again to confirm. T8 cancels.</p></article>
       </div>
       <section id="bench">
         <h3>R61 check on a disposable copy</h3>

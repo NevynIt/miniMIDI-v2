@@ -17,6 +17,9 @@ done
 # Ship browser-only outputs. Keep device tools, fixture logs and recordings out.
 cp -R labs/audio-buffers/build/site "$out/audio-buffers"
 sed -i 's|https://ai.dweomyr.it/minimidi|https://nevynit.github.io/miniMIDI-v2/|g' "$out/audio-buffers/app.js"
+for asset in core.js APC-Live.html; do
+    test -s "labs/apc-emulator/web/live/$asset" || { echo "Run make -C labs/apc-emulator live first" >&2; exit 1; }
+done
 for lab in apc-emulator virtual-rig; do
     cp -R "labs/$lab/web" "$out/$lab"
 done

@@ -176,8 +176,10 @@
       knob.dataset.cc = 0x30 + i;
     }
     button(transport, "sustain", "Sustain", "Sustain");
-    button(transport, "down", "Octave down", "Oct −");
-    button(transport, "up", "Octave up", "Oct +");
+    for (const [direction, sign] of [["down", "−"], ["up", "+"]]) {
+      const el = button(transport, direction, "Octave " + direction, "Oct " + sign);
+      el.firstElementChild.appendChild(document.createElement("span")).className = "oct-lamp";
+    }
     add(transport, "play", 0x5b, "Play / Pause", "▶ / Ⅱ");
     add(transport, "record", 0x5d, "Record", "●");
     add(transport, "shift", 0x62, "Shift", "Shift");
@@ -268,6 +270,7 @@
       this.#lifetime.abort();
       this.releaseAll();
       this.clearLeds();
+      this.#octaveLights(false);
     }
 
     get ports() { return this.#ports; }
@@ -367,8 +370,31 @@
       }
     }
 
+    // Jill's observation of the mk2. These lamps are local to the keyboard.
+    // They never consume a MIDI address, clock tick or host LED reset.
+    #octaveLights(animate) {
+      const count = Math.abs(this.octave);
+      const reduced = this.ownerDocument.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      for (const [selector, dir] of [[".down", -1], [".up", 1]]) {
+        const button = this.shadowRoot.querySelector(selector);
+        const lamp = button.querySelector(".oct-lamp");
+        for (const a of lamp.getAnimations()) a.cancel();
+        const on = Math.sign(this.octave) === dir;
+        lamp.style.opacity = on ? "1" : "0";
+        button.setAttribute("aria-description", on ? count + " octaves from centre" : "Off");
+        if (!animate || reduced || (count && !on)) continue;
+        // Start dark so that counting back down is visible even on a lit lamp.
+        // At centre both flash in sync, then settle to the unlit base state.
+        lamp.animate([{ opacity: 0, easing: "steps(1, end)" },
+                      { opacity: 1, offset: .38 }, { opacity: 1 }],
+                     { duration: 360, iterations: count || 1 });
+      }
+    }
+
     #transpose(octave) {
+      const previous = this.octave;
       this.#octave = Math.min(5, Math.max(-4, octave));
+      if (previous !== this.octave) this.#octaveLights(previous !== 0);
       this.shadowRoot.querySelector(".octave").textContent =
         "Oct " + (this.octave > 0 ? "+" : "") + this.octave;
       this.#keys.forEach((key, index) => {
@@ -434,9 +460,6 @@
 
     #turn(el, steps) {
       const cc = Number(el.dataset.cc);
-      const angle = (Number(el.dataset.angle ?? 0) + steps * 15) % 360;
-      el.dataset.angle = angle;
-      el.style.setProperty("--angle", angle + "deg");
       for (let i = 0; i < Math.abs(steps); i++) this.#send(1, [0xb0, cc, steps > 0 ? 1 : 127]);
     }
 
@@ -610,16 +633,15 @@
         border-radius: 50%;
         background: repeating-conic-gradient(#101012 0deg 4deg, #303034 6deg 9deg, #08080b 10deg);
         box-shadow: 0 0 0 .2cqw #101014, 0 .3cqw .5cqw .2cqw #0009, inset 0 .15cqw .26cqw #fff3;
-        transform: rotate(var(--angle, 0deg));
       }
-      .knob .cap::before, .knob .cap::after { position: absolute; content: ""; }
       .knob .cap::before {
+        position: absolute;
+        content: "";
         inset: 9%;
         border-radius: 50%;
         background: repeating-conic-gradient(from 25deg, #141417, #414145 21deg, #18181c 55deg, #09090c 90deg);
         box-shadow: inset 0 0 .22cqw .1cqw #000b;
       }
-      .knob .cap::after { inset: 8% 48% 72%; background: #eee; border-radius: 12%; }
       .knob .legend { bottom: 6%; color: #ddd; }
       .transport { grid-template: repeat(2, 4.78cqw) / repeat(5, 1fr); align-self: end; }
       .transport .cap { aspect-ratio: auto; width: 65%; }
@@ -642,6 +664,11 @@
       .model span { font-size: .72em; font-weight: 600; letter-spacing: -.03em; }
       .model span small { font-size: .66em; letter-spacing: 0; }
       .octave { position: absolute; left: 21%; bottom: 1.1cqw; color: #d3d3d5; }
+      .oct-lamp {
+        position: absolute; inset: 0; border-radius: inherit; opacity: 0;
+        background: radial-gradient(ellipse at 50% 45%, #ff8380, #ff272a);
+        box-shadow: inset 0 .11cqw .15cqw #fff9, 0 0 .65cqw -.15cqw #f33;
+      }
       .keybed {
         position: relative;
         display: flex;

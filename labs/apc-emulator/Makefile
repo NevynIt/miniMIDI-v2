@@ -16,13 +16,14 @@ ENGINE = web/surfaces/stock.js
 # workbenches have already shipped incompatible code at surfaces/stock.js.
 CHOOSER = web/map/chooser-r68.js
 CHOOSER_SOURCES = $(ENGINE) web/surfaces/session.js web/surfaces/files.js web/surfaces/pages.js \
-                  web/map/views.js web/map/desk.js web/map/play.js
+                  web/map/views.js web/map/desk.js web/surfaces/markings.js web/file-pads.js web/map/play.js
 
 # The R09 device and monitor also work without a compiler or sibling modules.
 serve: $(if $(wildcard $(EMXX)),web/set/night-r78.js) $(if $(and $(wildcard ../sequencer/src/editor.cpp),$(shell command -v $(EMXX))),$(CHOOSER))
 	python3 -m http.server 8103 --bind 0.0.0.0 --directory web
 
 include r85/browser.mk
+include performance/live.mk
 
 standalone:
 	python3 standalone.py
@@ -69,7 +70,7 @@ check-traces: $(ENGINE)
 	node hardware/walk.cjs --clear
 	python3 hardware/check.py
 
-check-all: check-sampled check check-surfaces check-traces check-files check-map
+check-all: check-file-pads check-sampled check check-surfaces check-traces check-files check-map
 
 .PHONY: check-files files-arm
 ARM_CXX ?= arm-none-eabi-g++
@@ -127,7 +128,7 @@ build/r78/native: build/r78/prepared $(NIGHT_SOURCES) r78/native.cpp
 	bash r78/build.sh native
 
 $(NIGHT_APP): build/r78/engine.js web/preview.js web/set.html web/set/look.css web/set/session.js web/set/card.js \
-			  web/set/play.js web/set/r61.json r78/pack.py GRIDPICO-LICENSE r78/FatFs-LICENSE
+			  web/surfaces/markings.js web/file-pads.js web/file-pads.css web/set/play.js web/set/r61.json r78/pack.py GRIDPICO-LICENSE r78/FatFs-LICENSE
 	python3 r78/pack.py
 
 sampled: $(NIGHT_APP)
@@ -140,3 +141,7 @@ check-sampled: sampled build/r78/native
 	node r78/check.cjs
 	node r78/replay.cjs
 	node r78/browser.cjs
+
+.PHONY: check-file-pads
+check-file-pads: surfaces sampled
+	node tests/file-pads.cjs

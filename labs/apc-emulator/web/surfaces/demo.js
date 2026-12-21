@@ -11,6 +11,7 @@
     if (node.getAttribute("aria-pressed") !== String(value)) node.setAttribute("aria-pressed", value);
   };
   const labels = labelSurface(device);
+  const reader = mountFilePads(device, n => rehearsal.tap(n));
   const tabs = [...document.querySelectorAll("nav [data-slot]")];
   const clock = Array.from({ length: 16 }, () => $("#clock").appendChild(document.createElement("i")));
   const rows = Array.from({ length: 8 }, () => {
@@ -34,6 +35,7 @@
       pressed(tab, !view.files && index === i);
     });
     paintFiles(view);
+    reader.update(view.files, !physical && !s.panic);
     if (!view.files) {
       text($("#page"), two(index) + " / " + view.titles[index]);
       text($("#lead"), view.lead);
@@ -78,14 +80,14 @@
   const surface = ApcSurface.create({ ...session, pages, ports: virtual, change: paint,
     feedback(id, bytes) {
       physical?.feedback(id, bytes);
-      device.receive(virtual.feedback, bytes);
+      reader.feedback(bytes);
     }
   });
   const rehearsal = bindFiles({device, session, surface, virtual, isVirtual: () => !physical});
   device.addEventListener("midioutput", ({ detail: d }) => {
     if (physical) return;
     if (d.portId === virtual.panel) rehearsal.stop();
-    surface.input(d.portId, d.bytes, d.time);
+    if (!reader.handle(d)) surface.input(d.portId, d.bytes, d.time);
   });
   const focus = () => { if (!physical) device.focus({ preventScroll: true }); };
   device.addEventListener("focusin", () => {
@@ -194,7 +196,7 @@
   if (location.hash === "#files" || document.body.hasAttribute("data-files")) {
     surface.select(2);
     surface.toggleFiles();
-    rehearsal.tap(32);
+    if (!reader.slots) rehearsal.tap(32);
   }
   setInterval(pump, 8);
   setInterval(() => surface.refresh(), 1000 / 30);
