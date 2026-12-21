@@ -30,6 +30,11 @@
     bench.textContent = "Files under sustain";
     bench.className = "chooser-link";
     night.before(bench);
+    const trio = document.createElement("a");
+    trio.href = "./r94/";
+    trio.textContent = "Three surfaces";
+    trio.className = "chooser-link";
+    bench.before(trio);
   }
 
   function keyboard(active) {

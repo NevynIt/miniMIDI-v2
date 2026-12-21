@@ -1,0 +1,5 @@
+board,image,flash,delta_flash,static_ram,delta_ram
+pico2,stock,1441864,0,179516,0
+pico2,trio,1506376,64512,221820,42304
+pico,stock,1455140,0,183824,0
+pico,trio,1520428,65288,226144,42320

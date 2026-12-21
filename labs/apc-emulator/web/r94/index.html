@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reed on three surfaces · miniMIDI</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <script src="../apc-key-25.js" defer></script>
+    <script src="./session.js" defer></script>
+    <script src="./play.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/minimidi" aria-label="miniMIDI Labs">
+        <svg width="25" height="25" viewBox="0 0 26 26" aria-hidden="true">
+          <path
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+            d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"
+          /></svg
+        >miniMIDI
+      </a>
+      <h1>One instrument, three views</h1>
+      <nav>
+        <a href="../index.html">APC lab</a><a href="#notes">How it works</a
+        ><span>R94 · SIMULATION</span>
+      </nav>
+    </header>
+    <main>
+      <section class="instrument" aria-label="Applied instrument state">
+        <div class="identity">
+          <small>Shared instrument</small>
+          <h2>Reed <span id="rev">…</span></h2>
+        </div>
+        <div class="meter">
+          <small>Drive</small><strong id="drive">—</strong
+          ><meter aria-label="Shared drive" max="127"></meter>
+        </div>
+        <div class="meter">
+          <small>Tone</small><strong id="tone">—</strong
+          ><meter aria-label="Shared tone" max="127"></meter>
+        </div>
+        <div class="meter">
+          <small>Level</small><strong id="level">—</strong
+          ><meter aria-label="Shared level" max="127"></meter>
+        </div>
+        <div class="gate">
+          <small>B4 held by</small><strong id="owners">—</strong><span id="voices">Loading Reed…</span>
+        </div>
+        <div class="wave">
+          <canvas width="540" height="95" aria-label="Rendered samples"></canvas
+          ><span>48 kHz · Sound off</span>
+        </div>
+      </section>
+      <section class="walk" aria-label="Guided replay">
+        <div class="progress">
+          <span id="steps">00 / 14</span
+          ><progress id="progress" max="14" value="0" aria-label="Replay progress"></progress>
+        </div>
+        <div role="status">
+          <h2 id="title">Share B4 across two keyboards</h2>
+          <p id="detail">
+            Run the replay or try the controls below. The same sound follows all three views. Pages and
+            focus stay local.
+          </p>
+        </div>
+        <div class="actions">
+          <button id="run" class="primary">Run replay</button><button id="next">Step</button
+          ><button id="reset">Reset</button>
+        </div>
+      </section>
+      <div class="surfaces">
+        <section id="apc" class="surface">
+          <div class="top">
+            <span class="number">01</span>
+            <h2>APC Key 25 mk2</h2>
+            <span class="rev"></span><button class="connect">Disconnect</button>
+          </div>
+          <div class="local"></div>
+          <div class="controls">
+            <div class="bar">
+              <button id="choose">Shift + Select</button><button class="hold">Hold B4</button
+              ><button class="pedal">Sustain</button> <span class="state"></span>
+            </div>
+            <apc-key-25></apc-key-25>
+            <p id="apcHelp"></p>
+          </div>
+        </section>
+        <section id="piano" class="surface">
+          <div class="top">
+            <span class="number">02</span>
+            <h2>P-85 wrapper</h2>
+            <span class="rev"></span><button class="connect">Disconnect</button>
+          </div>
+          <div class="local"></div>
+          <div class="controls">
+            <div class="bar">
+              <button id="edit">Left · Edit</button><button class="hold">Hold B4</button
+              ><button class="pedal">Right · Sustain</button><span class="state"></span>
+            </div>
+            <div id="outer" aria-label="Low keys and edit commands" role="group"></div>
+            <div id="keys" role="group" aria-label="Middle two octaves, always musical"></div>
+            <p id="pianoHelp">
+              Switch on Left · Edit to turn the low keys into commands. C3 through B4 always play.
+            </p>
+          </div>
+        </section>
+        <section id="browser" class="surface">
+          <div class="top">
+            <span class="number">03</span>
+            <h2>Browser</h2>
+            <span class="rev"></span><button class="connect">Disconnect</button>
+          </div>
+          <div class="local"></div>
+          <div class="controls">
+            <div class="bar">
+              <div class="tabs">
+                <button id="voice">Controls</button><button id="banks">Presets</button>
+              </div>
+              <button class="hold">Hold B4</button><button class="pedal">Sustain</button
+              ><span class="state"></span>
+            </div>
+            <div id="sliders"></div>
+            <div id="presets" hidden></div>
+            <div class="bar">
+              <button id="pause">Pause updates</button><button id="late">Deliver old snapshot</button
+              ><span id="sync"></span>
+            </div>
+          </div>
+        </section>
+      </div>
+      <section class="log">
+        <div>
+          <h2>Event log</h2>
+          <span id="counts"></span><button id="panic">Release all</button>
+        </div>
+        <ol id="events" aria-label="Most recent actions first"></ol>
+      </section>
+      <section id="notes">
+        <div>
+          <h2>One sound, three views</h2>
+          <p>
+            All three simulations send commands to one sample player. Felt, Reed and Brass are three
+            settings of the same Reed sample and Ember effect. The waveform shows digital samples only.
+            No speakers, microphone or hardware MIDI are used.
+          </p>
+        </div>
+        <div>
+          <h2>Try a conflict</h2>
+          <p>
+            Pause browser updates and turn APC knob 1 on Voice. Then move a browser slider. An outdated
+            edit refreshes the browser without changing the instrument. A new edit applies. Deliver the
+            old snapshot to see it rejected.
+          </p>
+        </div>
+        <div>
+          <h2>What should stay local?</h2>
+          <p>
+            Page, focus and pedals belong to each player. A ringing pitch is shared until the last
+            release. A new player can strike it again if the sample has ended. Separate attacks and
+            per-control conflict checks remain open choices.
+          </p>
+        </div>
+      </section>
+      <details>
+        <summary>What the replay verified</summary>
+        <p>
+          Each step checks the control values, local views, B4 ownership and rendered samples. Step 5
+          rejects a stale preset, step 11 drops only the APC and step 14 leaves zero held or sounding
+          notes.
+        </p>
+        <p>
+          Across the full test suite the browser and native player matched on 1,415,744 stereo frames.
+          Four two-bar renders also matched the original Reed package. A firmware link check added
+          42,304 bytes of static RAM on Pico 2. Live USB and board timing remain untested.
+        </p>
+      </details>
+    </main>
+    <footer>
+      <span>R94 · Offline model</span><a download href="./replay.json">Download replay</a
+      ><a href="./licenses.txt">Credits and licenses</a>
+    </footer>
+  </body>
+</html>
