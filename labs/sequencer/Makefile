@@ -252,3 +252,13 @@ r92-bundle: build/r92/memory.js
 r92: r92-trace r92-arm build/engine.js
 	$(PY_BROWSER) r92/page.py
 	python3 tools/web.py
+
+# R106 · Two bars clear. Pinned Live player, no hardware or sound devices.
+.PHONY: r106-trace r106-sanitize
+r106-trace:
+	bash r106/build.sh
+	node r106/check.cjs
+	bash r106/portable.sh
+r106-sanitize:
+	bash r106/build.sh sanitize
+	node r106/check.cjs --sanitize
