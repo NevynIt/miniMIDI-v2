@@ -449,6 +449,8 @@ flowchart LR
     R129 --> R32
     R130 --> R32
     R131 --> R32
+    R132 --> R32
+    R133 --> R32
 ```
 
 | Round | Requires | Helpful | Required by | Also helps |
@@ -557,8 +559,8 @@ flowchart LR
 | R129 Teach the band a gesture, then close the laptop | R93 R107 | R118 R125 | R32 | — |
 | R130 Play only the reflections of a chord | R117 | R119 R125 | R32 | — |
 | R131 Recheck the affected paths after a wiring change | R95 | — | R32 | — |
-| R132 Play a library of native instruments larger than the live pool | R17 R18 R35 R36 R90 R91 R99 | R76 R101 | R133 | — |
-| R133 Change native instruments on Alpha during a performance | R95 R105 R132 | R103 R102 R112 | — | R110 |
+| R132 Play a library of native instruments larger than the live pool | R17 R18 R35 R36 R90 R91 R99 | R76 R101 | R133 R32 | — |
+| R133 Change native instruments on Alpha during a performance | R95 R105 R132 | R103 R102 R112 | R32 | R110 |
 | R49 Qualify four matching ports on a spare probe | — | R74 | R52 | — |
 | R50 Test WeAct native USB, PIO host, jumper and recovery | — | R33 R36 | R51 R52 R57 | — |
 | R51 Swap roles on a separate rig. Native host, PIO MIDI and serial | R50 | — | R32 | — |
@@ -585,4 +587,4 @@ flowchart LR
 | R65 Rehearse Save As and boot selection on disposable files | R46 | — | R91 R78 R32 | R54 |
 | R66 Try Files and the 40-pad keyboard in the emulator | R31 | — | R85 R68 R32 | R61 |
 | R80 Give Jill a playable WeAct RP2350B Studio with USB serial and UART updates | R08 | R33 R43 R73 | R88 R32 | — |
-| R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 | — | — | — |
+| R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 | — | — | — |

@@ -956,7 +956,7 @@ Helpful R103 for the verified USB store, R102 for MIDI replay and R112 for measu
 
 Resources bench rp2350
 
-Follow [R9 tonight](R9-NIGHT.md) after exclusive release. Run R132 on Alpha with the trusted pack as separate stored objects. Use the verified R103 stick and reader when available and authorized, otherwise a read-only Object Store volume in onboard flash. A prelinked voice, a preset flip and a host-fed simulation cannot demonstrate external loading. Verify package bytes against the independent build manifest before activation. Keep the executable test opt-in, with a built-in fallback, Panic and a proven recovery route.
+Follow [R9 tonight](R9-NIGHT.md) after exclusive release. Run R132 on Alpha with the trusted pack as separate stored objects. Jill authorizes one new folder for the R132 pack on the verified R103 USB stick. Follow the [single-writer and reread procedure](R9-NIGHT.md#browse-more-instruments-than-fit-in-ram), preserve every existing file and close the writer before playing. Prefer the actual USB reader. Use a read-only flash store as an independent comparison or fallback. A prelinked voice, a preset flip and a host-fed simulation cannot demonstrate external loading. Verify package bytes against the independent build manifest before activation. Keep the executable test opt-in, with a built-in fallback, Panic and a proven recovery route.
 
 With one unchanged player, hold an old chord, select a new instrument during the piece, play new notes and let both tails finish. Force eviction and return to the first sound. Time real fetch, linking, activation and the first correct sample separately. Repeat with the strongest proven R112 combination, then simulate late or missing media and verify uninterrupted fallback. Report the first failing load, missed deadlines, late notes, peak SRAM, safe polyphony and whether preloading was needed. Distinguish flash and USB results and hand a conservative, optional mode to R110. Keep the travel install independent.
 
@@ -1200,7 +1200,7 @@ Jill has the WeAct in hand. Give her a single installable UF2 with the six Studi
 
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
-Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131
+Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133
 
 Resources bench rp2350
 
