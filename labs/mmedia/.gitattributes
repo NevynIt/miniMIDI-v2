@@ -12,3 +12,7 @@ r90/*.html text eol=lf
 r90/*.lua text eol=lf
 r90/*.sh text eol=lf
 r90/results/* text eol=lf
+r98/* text eol=lf
+r98/*/BANK.BIN binary
+r98/stage/LICENSE.TXT text eol=lf
+r98/reader.js linguist-generated=true

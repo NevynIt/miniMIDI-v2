@@ -1,5 +1,12 @@
 import { readdirSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { banks } from "./r98/pack.mjs";
+
+// Only these two complete, regenerated MIT banks are release assets. No
+// general binary allow-list and no recorded or rendered preview audio.
+const originals = new Map(
+  banks().map(({ path, data }) => ["./r98/" + path, data]),
+);
 function inspect(dir) {
   for (const f of readdirSync(dir, { withFileTypes: true })) {
     if (
@@ -12,6 +19,11 @@ function inspect(dir) {
     assert(!f.isSymbolicLink(), path);
     if (f.isDirectory()) {
       inspect(path);
+      continue;
+    }
+    if (originals.has(path)) {
+      assert(readFileSync(path).equals(originals.get(path)), path);
+      originals.delete(path);
       continue;
     }
     // R46 contains a sequencer score and an index, never recorded audio.
@@ -31,6 +43,9 @@ function inspect(dir) {
         /^\.\/r90\/((card|controls|replay)\.cpp|(check|compile|card|native|link)\.sh|size\.py|setup\.lua|results\/links\.csv)$/.test(
           path,
         ) ||
+        /^\.\/r98\/(mmb1\.hpp|(example|check|web)\.cpp|(check|wasm)\.sh)$/.test(
+          path,
+        ) ||
         /\.(js|ts|mjs|json|txt|css|html|md|yml)$|\/LICENSE$|\/\.git(ignore|attributes)$|\/(public|dist)\/soundfonts-[012]\.png$/i.test(
           path,
         ),
@@ -39,6 +54,8 @@ function inspect(dir) {
   }
 }
 inspect(".");
+assert.equal(originals.size, 0, "Missing generated R98 bank");
+assert(readFileSync("r98/stage/LICENSE.TXT").equals(readFileSync("LICENSE")));
 const data = JSON.parse(readFileSync("src/catalog.json"));
 assert.equal(new Set(data.map((d) => d.path)).size, data.length);
 for (const d of data)
