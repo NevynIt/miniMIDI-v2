@@ -527,22 +527,22 @@
   ],
   "arm": {
     "cortex-m33": {
-      "text_rodata": 50674,
+      "text_rodata": 50734,
       "data_bss": 338935,
       "bank": 0
     },
     "cortex-m33-psram": {
-      "text_rodata": 50674,
+      "text_rodata": 50734,
       "data_bss": 155521,
       "bank": 183414
     },
     "cortex-m0plus": {
-      "text_rodata": 53166,
+      "text_rodata": 53200,
       "data_bss": 338935,
       "bank": 0
     },
     "cortex-m0plus-paged": {
-      "text_rodata": 53654,
+      "text_rodata": 53688,
       "data_bss": 157569,
       "bank": 0
     }

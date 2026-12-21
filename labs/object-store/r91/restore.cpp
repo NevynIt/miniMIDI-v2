@@ -296,11 +296,11 @@ static const char *checkPlan(bool full, unsigned lanes, Plan &next) {
       unsigned lane = (lanes >> (4 * track)) & 15;
       if (lane >= 3)
         return "unbound";
-      if (used & (1u << lane))
-        return "collision";
       used |= 1u << lane;
       x[Bind + track] = uint8_t(lane);
     }
+    if (used != 7 && !(lanes & AllowShared))
+      return "collision";
   }
   return "ready";
 }
@@ -359,7 +359,9 @@ bool validExtension(const Tone &t) {
     if (!x[Instrument] && (x[Bind + i] != i || x[Score] != 1))
       return false;
   }
-  return used == 7;
+  // A repeated binding on a saved NIGHT 8 remix is intentional. The synth's
+  // physical channel table must still be unique and every track assigned.
+  return used == 7 || (x[Instrument] && x[Score]);
 }
 bool bundle(const Saved &s, const Saved *to, BaseTransfer base) {
   return restore::transfer(s, to, base);

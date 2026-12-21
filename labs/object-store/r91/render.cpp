@@ -51,7 +51,10 @@ static void deliver(void *ctx, const mini::Output &o) {
   p[4] = m.b;
 #endif
   ++events;
-  static_cast<r76::Deck *>(ctx)->send(m.status, m.a, m.b, x[Output] + 1);
+  // The destination may be shared. Retain the sending track internally so
+  // overlapping presses of the same key can be released in either order.
+  const unsigned source = 1 + x[Output] + (x[Instrument] ? 2 * o.track : 0);
+  static_cast<r76::Deck *>(ctx)->send(m.status, m.a, m.b, source);
 }
 unsigned stats[10];
 extern "C" const char *rehearse() {
@@ -112,7 +115,9 @@ extern "C" const char *rehearse() {
   stats[7] = m.errors;
   stats[8] = m.clips;
   stats[9] = m.cuts;
-  return bad || !peak || m.errors || m.fallbacks ? "render" : "ok";
+  return bad || !peak || m.errors || m.fallbacks || deck.down || deck.keys.held
+             ? "render"
+             : "ok";
 }
 } // namespace restore
 

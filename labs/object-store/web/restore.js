@@ -20,6 +20,7 @@ async function initRestore(){
   const run=(op,arg=0)=>from(api.action(op,arg));
   const names=['Reed','Halo','Pocket'];
   const lanes=names.map((_,i)=>$('lane'+i+'91'));
+  const share=$('share91'), allowShared=0x1000;
   let full=false,damage=0,map=[0,1,2],source,active,previous,confirm=false;
   const tell=(text,warn=false)=>{
     $('message91').textContent=text;
@@ -29,7 +30,7 @@ async function initRestore(){
     song:'The score failed its integrity check. Repair the song before either restore.',
     assets:'The snapshot is incomplete. Check Chime.wav or restore just the song.',
     unbound:'Assign a destination to each track.',
-    collision:'Two tracks share a destination. Pick a different channel for one of them.',
+    collision:'Tracks share a destination. Turn on “Allow shared destinations” or choose different channels.',
     stale:'The working copy changed. Preview the restore again.',
     noTarget:'Load DAYBREAK to map the tracks onto Soft Keys.',
     invalid:'Could not verify every required file. The previous choice is unchanged.',
@@ -115,6 +116,7 @@ async function initRestore(){
     $('song91').setAttribute('aria-pressed',String(!full));
     $('full91').setAttribute('aria-pressed',String(full));
     $('song91').disabled=$('full91').disabled=!captured;
+    $('shareLabel91').hidden=full||!captured;
     lanes.forEach((select,i)=>{
       const channels=full?source.rig.channels:report.trials.daybreak.rig.channels;
       select.replaceChildren(...channels.map((ch,k)=>new Option((full?names[k]:'Soft Keys')+' · Ch '+ch,String(k))));
@@ -143,12 +145,16 @@ async function initRestore(){
 
   function preview(intro=''){
     confirm=false;previous=null;
-    const status=full?run(5):run(4,map[0]|(map[1]<<4)|(map[2]<<8));
+    const binding=map[0]|(map[1]<<4)|(map[2]<<8);
+    const status=full?run(5):run(4,binding|(share.checked?allowShared:0));
     show();
     if(status==='ready'){
-      tell(intro+(full?'All 19 files verified. Applying will replace the whole working rig.':
-        'Score verified. The player will translate 106 program changes for Soft Keys.')+
-        (damage===1?' Chime is unnecessary for this restore.':''));
+      if(full)return tell(intro+'All 19 files verified. Applying will replace the whole working rig.');
+      const shared=map.find((lane,i)=>map.indexOf(lane)!==i);
+      const group=names.filter((_,i)=>map[i]===shared);
+      const detail=shared===undefined?'The player will translate 106 program changes for Soft Keys.':
+        (group.length===3?'All three tracks':group.join(' and '))+' will share Soft Keys on Ch '+state().next.channels[shared]+'.';
+      tell(intro+'Score verified. '+detail+(damage===1?' Chime is unnecessary for this restore.':''));
     }else tell(error[status]||status,true);
   }
   function capture(){
@@ -159,6 +165,7 @@ async function initRestore(){
   }
   function reset(automatic){
     damage=0;map=[0,1,2];full=confirm=false;previous=null;
+    share.checked=false;
     $('fault91').value=$('boot91').value='0';
     mem.set(initial,api.image());
     if(run(0)!=='ok'||run(1)!=='ok')throw Error('Fixture unavailable');
@@ -174,6 +181,11 @@ async function initRestore(){
     confirm=false;previous=null;
     const result=run(op);
     active=render();
+    if(result==='ok'&&active?.rig.instrument==='Soft Keys'){
+      full=false;
+      map=active.rig.song.binding.slice();
+      share.checked=new Set(map).size<map.length;
+    }
     show();
     const s=state();
     tell(reason+(result==='ok'?s.source+' loaded. Stopped and disarmed.':error[result]||result),result!=='ok'||!!reason);
@@ -181,6 +193,7 @@ async function initRestore(){
   $('reset91').onclick=()=>reset(false);
   $('full91').onclick=()=>{full=true;preview()};
   $('song91').onclick=()=>{full=false;preview()};
+  share.onchange=()=>preview();
   lanes.forEach((sel,i)=>sel.onchange=()=>{map[i]=+sel.value;preview()});
   $('cancel91').onclick=()=>{
     run(7);show();tell('Preview cancelled. The working performance, virtual card and boot choice are unchanged.');

@@ -24,6 +24,8 @@ enum Offset {
 constexpr char Night[] = "NIGHT 8", Snapshot[] = "JAZZ 90",
                Today[] = "DAYBREAK", Mix[] = "REMIX";
 constexpr unsigned Identity = 0x210;
+// Preview option above the three lane nibbles. Only the bindings are saved.
+constexpr unsigned AllowShared = 1u << 12;
 constexpr unsigned MaxSong = 7000;
 struct Song {
   unsigned length;
