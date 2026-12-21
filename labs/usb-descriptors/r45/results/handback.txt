@@ -1,0 +1,53 @@
+2026-12-20T22:46:06Z C SRAM 9335dc7a7cdf6a5023a51cf3d484adfe232eedd49306e916b0a6ec67bd0c6275 bytes 61236 uid 0x2000ef34 BSS end 0x20010ab0
+2026-12-20T22:46:06Z exclusive, registry matches, operator absent USB(path='3-1', bus='3', addr='85', serial='E6625887D3712437', kind='hub')
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '5143639', 'tx': '2610244', 'overflow': '13', 'errors': '9'}
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '4272023', 'tx': '6308975', 'overflow': '1', 'errors': '59'}
+diag 3 {'slot': '3', 'enabled': '0', 'baud': '115207', 'rx': '3889603', 'tx': '1145065', 'overflow': '0', 'errors': '48'}
+2026-12-20T22:46:06Z idle slot 0 bridges off epoch 9873
+UID, SRAM, new MPU guard and idle GP18-20 verified 3 5044187858B16B0C
+2026-12-20T22:46:19Z ? R45 C 5044187858B16B0C 125000000Hz miniMIDI Studio 5044466888A8CC1C 8.4/2 Prism Reed 48000Hz APC 7.4/4
+2026-12-20T22:46:20Z L190 START LIVE
+2026-12-20T22:49:30Z END L 0 1 190000001 16 8 0 0 0 16 0 0 0 0
+M 0 28559 0 0 0 29 28559 1370803 6771 324815 0 0 1014
+M 1 161441 0 0 0 175 161441 7748993 5714 274123 80721 322884 1009
+counts 16 16
+2026-12-20T22:49:33Z C IDLE
+2026-12-20T22:49:38Z Restoring and verifying
+2026-12-20T22:49:38Z slot=1 role=A id=0 uid=5044187888936B1C
+2026-12-20T22:49:39Z start 0x48554231 5044187888936B1C b'web-A-01604f693d9d' boot 144 beat 3885057805 rx 24 tx 828 errors 0
+2026-12-20T22:49:39Z second 0x48554231 5044187888936B1C b'web-A-01604f693d9d' boot 144 beat 3885489633 rx 24 tx 828 errors 0
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+2026-12-20T22:49:40Z slot=2 role=B id=2 uid=50447350C057631C
+2026-12-20T22:49:41Z start 0x48554231 50447350C057631C b'web-B-01604f693d9d' boot 113 beat 899039851 rx 24 tx 828 errors 0
+2026-12-20T22:49:41Z second 0x48554231 50447350C057631C b'web-B-01604f693d9d' boot 113 beat 899304239 rx 24 tx 828 errors 0
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+2026-12-20T22:49:41Z slot=3 role=C id=1 uid=5044187858B16B0C
+2026-12-20T22:49:42Z start 0x48554231 5044187858B16B0C b'web-C-01604f693d9d' boot 248 beat 2762746 rx 2 tx 36 errors 0
+2026-12-20T22:49:42Z second 0x48554231 5044187858B16B0C b'web-C-01604f693d9d' boot 248 beat 2802218 rx 2 tx 36 errors 0
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+2026-12-20T22:49:43Z end 0x48554231 5044187858B16B0C b'web-C-01604f693d9d' boot 248 beat 3348179 rx 2 tx 36 errors 0
+2026-12-20T22:49:43Z address 4 host running flag 1 retries (0, 0) removals 0
+1 0x1f 0xb21 len 218 port 2 parent 7 configs 1 mounts 1 TinyUSB 0x1f 0xb21 flags 7
+2 0xcafe 0x4052 len 439 port 4 parent 8 configs 1 mounts 1 TinyUSB 0xcafe 0x4052 flags 7
+3 0x8644 0x800b len 32 port 3 parent 7 configs 1 mounts 1 TinyUSB 0x8644 0x800b flags 7
+4 0x9e8 0x4e len 145 port 4 parent 7 configs 1 mounts 1 TinyUSB 0x9e8 0x4e flags 7
+7 0xbda 0x5411 len 25 port 0 parent 0 configs 1 mounts 0 TinyUSB 0xbda 0x5411 flags 7
+8 0xbda 0x5411 len 25 port 1 parent 7 configs 1 mounts 0 TinyUSB 0xbda 0x5411 flags 7
+MOVING True APC flagged True Counts 2 1 1 1 1
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '5143711', 'tx': '2610246', 'overflow': '13', 'errors': '9'}
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '4272095', 'tx': '6308977', 'overflow': '1', 'errors': '59'}
+diag 3 {'slot': '3', 'enabled': '0', 'baud': '115207', 'rx': '3895230', 'tx': '1145090', 'overflow': '0', 'errors': '49'}
+2026-12-20T22:49:43Z idle slot 0 bridges off epoch 9895
+2026-12-20T22:49:43Z {'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}}
+2026-12-20T22:49:43Z slot 1 GP4-9 released
+2026-12-20T22:49:43Z slot 2 GP4-9 released
+2026-12-20T22:49:43Z slot 3 GP4-9 released
+2026-12-20T22:49:43Z C config 0xcafe 0x4052 439 100 mA 0ada0f320fa9d1dd528553601e40ad7bcb61de7ede79e2aaa92462d9c62872e8
+2026-12-20T22:49:43Z C config 0x9e8 0x4e 145 500 mA 7a82bc946abedceb250c0d268bd2609eb2956ac6518c7646bc30d1ff399eea6c
+APC endpoint fingerprint 09050102200000000008250102010300000905810220000000000825010221230000
+2026-12-20T22:49:43Z Silent release checked live-2026-12-20T224606Z
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '5143711', 'tx': '2610246', 'overflow': '13', 'errors': '9'}
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '4272095', 'tx': '6308977', 'overflow': '1', 'errors': '59'}
+diag 3 {'slot': '3', 'enabled': '0', 'baud': '115207', 'rx': '3895261', 'tx': '1145102', 'overflow': '0', 'errors': '49'}
+2026-12-20T22:49:43Z idle slot 0 bridges off epoch 9903
+2026-12-20T22:49:43Z lock released

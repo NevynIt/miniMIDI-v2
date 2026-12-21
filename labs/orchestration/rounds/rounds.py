@@ -1,4 +1,4 @@
-"""Track Jill's manually started rounds across linked Git worktrees."""
+"""Track Jill's authorized rounds across linked Git worktrees."""
 import argparse
 import datetime
 import fcntl
@@ -11,6 +11,9 @@ import uuid
 from typing import NamedTuple
 
 
+MAX_ACTIVE = 4
+
+
 class Round(NamedTuple):
     owner: str
     size: str
@@ -18,6 +21,37 @@ class Round(NamedTuple):
     needs: list[str]
     helpful: list[str]
     body: str
+
+    @property
+    def resources(self):
+        labels = re.findall(r"^Resources (.+)$", self.body, re.M)
+        if not labels:
+            return None  # Historical briefs predate hardware reservations.
+        names = labels[0].split()
+        if (len(labels) != 1 or not names or len(set(names)) != len(names)
+                or not set(names) <= {"bench", "rp2350", "spare-probe", "offline"}
+                or ("offline" in names and len(names) != 1)):
+            raise SystemExit(f"Check resources for {self.title}")
+        return [] if names == ["offline"] else names
+
+
+def conflict(plan, active, key):
+    """Evaluate while holding the same lock as the history append."""
+    task = plan[key]
+    if len(active) >= MAX_ACTIVE:
+        return f"{MAX_ACTIVE} rounds already active"
+    for other in active:
+        current = plan[other]
+        if current.owner == task.owner:
+            return f"{task.owner} already owns {other}"
+        if current.resources is None and task.resources is None:
+            continue
+        if current.resources is None or task.resources is None:
+            return f"Unspecified hardware scope for {key} or {other}"
+        overlap = set(task.resources) & set(current.resources)
+        if overlap:
+            return f"{' '.join(sorted(overlap))} reserved by {other}"
+    return None
 
 
 def git(*args):
@@ -120,6 +154,8 @@ def main():
     commands.add_parser("choices").add_argument("--after", metavar="ID")
     for action in ("status", "history", "show", "start", "note", "done", "hold"):
         sub = commands.add_parser(action)
+        if action == "status":
+            sub.add_argument("--json", action="store_true", help="locked snapshot for the coordinator")
         if action in ("show", "start", "note", "done", "hold"):
             sub.add_argument("id")
         if action == "start":
@@ -186,6 +222,16 @@ def main():
                 print("Preview only, assuming completion of", last)
             choices(plan, state, last)
             return
+        if args.action == "status" and args.json:
+            rows = {}
+            for key, task in plan.items():
+                status = state.get(key, "wait" if missing(key) else "ready")
+                rows[key] = dict(state="active" if status == "start" else status, owner=task.owner,
+                                 resources=task.resources, conflict=conflict(plan, active, key)
+                                 if status == "ready" else None)
+            print(json.dumps(dict(rounds=rows, active=active, limit=MAX_ACTIVE,
+                                  starts=[e["utc"] for e in events if e["action"] == "start"])))
+            return
         if args.action == "status":
             print("Ledger", log)
             show_active()
@@ -203,6 +249,9 @@ def main():
                 parser.error(f'Already active {args.id} by {current["session"]}')
             if state.get(args.id) == "done" or missing(args.id) or not args.session.strip():
                 parser.error("Check session, completed work and prerequisites with status")
+            reason = conflict(plan, active, args.id)
+            if reason:
+                parser.error(reason)
             claim = uuid.uuid4().hex[:12]
             session, message = args.session, plan[args.id].title
         else:

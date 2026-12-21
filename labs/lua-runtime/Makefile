@@ -16,6 +16,11 @@ test: native
 web:
 	emcmake cmake -S . -B build-web -G Ninja -DCMAKE_BUILD_TYPE=Release
 	cmake --build build-web -j $(JOBS)
+	emcmake cmake -S tide -B build-web/tide -G Ninja -DCMAKE_BUILD_TYPE=Release
+	cmake --build build-web/tide --target tide_web -j $(JOBS)
+	if test -f build-r69/wasm/CMakeCache.txt; then cmake --build build-r69/wasm --target rehearsal -j $(JOBS); fi
+	if test -f build-r86/wasm/CMakeCache.txt; then cmake --build build-r86/wasm --target surfaces -j $(JOBS); fi
+	if test -f build-r93/wasm/CMakeCache.txt; then cmake --build build-r93/wasm --target recall -j $(JOBS); fi
 	python3 tools/web.py
 serve: web
 	python3 -m http.server 8108 --directory dist
@@ -47,3 +52,37 @@ tide:
 tide-check: tide
 	$(PLAYWRIGHT_PYTHON) ensemble/test.py
 	$(PLAYWRIGHT_PYTHON) tide/browser.py
+
+.PHONY: r69
+r69:
+	bash r69/check.sh
+	bash r69/boards.sh
+	$(MAKE) web
+
+# Offline by design. Only the assigned bench runner may open serial ports.
+.PHONY: r43
+r43:
+	bash r69/check.sh
+	bash r43/build.sh
+	python3 r43/check.py
+	$(MAKE) web
+
+.PHONY: r86 r86-bench
+r86:
+	bash r86/check.sh
+	$(MAKE) web
+r86-bench:
+	bash r86/build.sh
+	bash r86/bench.sh
+	python3 r86/analyze.py
+
+.PHONY: r93 r93-sanitize
+r93:
+	bash r93/check.sh
+	$(MAKE) web
+r93-sanitize:
+	bash r93/prepare.sh
+	cmake -G Ninja -B build-r93/san -DCMAKE_BUILD_TYPE=Debug -DMM_SAN=ON -DMM_R93=ON -DMM_R69=ON -DMM_R86=ON
+	cmake --build build-r93/san --target recall -j $(JOBS)
+	ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 build-r93/san/recall > build-r93/san.csv
+	cmp build-r93/san.csv r93/results/trace.csv

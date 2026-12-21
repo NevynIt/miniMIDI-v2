@@ -1,5 +1,11 @@
 #define MM_INCLUDE_DESCRIPTORS
 #include "profile.h"
+#ifdef MM_R88
+#include "../r88/hooks.hpp"
+#endif
+#ifdef MM_R80
+#include "../r80/device.hpp"
+#endif
 #include "pico/stdlib.h"
 #include "pico/multicore.h"
 #include "pico/unique_id.h"
@@ -40,6 +46,9 @@ using Queue = mm::Ring<Frame>;
 Queue play, record;
 #ifdef MM_EXTERNAL_ENGINE
 uint32_t engineReady;
+#ifdef MM_R80
+uint32_t audioPulse;
+#endif
 #ifdef MM_ENSEMBLE
 uint32_t park, parked, booted;
 band::Transfer staging;
@@ -283,6 +292,12 @@ void audio_core() {
         while (!due(now(), next))
             m.sleep(1, next);
         m.sample();
+#ifdef MM_R88
+        r88::alive();
+#endif
+#ifdef MM_R80
+        put(audioPulse, now());
+#endif
         uint32_t target = next;
         next += 1333;
         if (++rem == 3) {
@@ -590,6 +605,10 @@ void command(const char* s) {
     }
 #ifdef MM_STUDIO
     {
+#ifdef MM_R88
+        if (tagged && r88::command(s))
+            return;
+#endif
         char reply[1024] = "ERR";
         if (get(engineReady) && studio::manage(s, reply, sizeof reply, staging, get(control.streaming))) {
             tud_cdc_write_str(reply);
@@ -748,6 +767,10 @@ void command(const char* s) {
 void service() {
     uint8_t packet[4];
     for (int i = 0; i < 64 && tud_midi_packet_read(packet); ++i) {
+#ifdef MM_R80
+        if (r80::busy())
+            continue;
+#endif
         unsigned index = packet[0] >> 4;
         if (index >= MM_MIDI_PORTS) {
             ++stats.bad;
@@ -772,6 +795,13 @@ void service() {
         if (echo && !tud_midi_packet_write(packet))
             ++stats.drops;
     }
+#ifdef MM_R80
+    while (tud_cdc_available())
+        r80::incoming(tud_cdc_read_char(), command, quiet);
+#elif defined(MM_R88)
+    while (tud_cdc_available())
+        r88::receive(tud_cdc_read_char(), command);
+#else
 #ifdef MM_DUET
     static char buffer[768];
 #else
@@ -794,6 +824,7 @@ void service() {
         else
             invalid = true;
     }
+#endif
 }
 } // namespace
 #ifdef MM_DUET
@@ -866,12 +897,21 @@ void duet::send(int port, int status, int a, int b) {
 #endif
 extern "C" {
 uint8_t const* tud_descriptor_device_cb() {
+#ifdef R88_BOTH
+    if (r88::solo()) return r88::device();
+#endif
     return device_bytes;
 }
 uint8_t const* tud_descriptor_configuration_cb(uint8_t) {
+#ifdef R88_BOTH
+    if (r88::solo()) return r88::config();
+#endif
     return desc_fs_configuration;
 }
 uint16_t const* tud_descriptor_string_cb(uint8_t id, uint16_t) {
+#ifdef R88_BOTH
+    if (r88::solo()) return r88::string(id);
+#endif
     static uint16_t chars[32];
     if (id >= sizeof(string_desc_arr) / sizeof(*string_desc_arr))
         return nullptr;
@@ -917,6 +957,9 @@ bool tud_audio_set_itf_close_EP_cb(uint8_t, tusb_control_request_t const* req) {
     uint32_t mask = save_and_disable_interrupts();
     if (bit == Recording) {
         capture_armed = false;
+#ifdef R88_BOTH
+        if (r88::solo()) r88::closeStream();
+#endif
         usb_dpram->ep_ctrl[0].in = 0;
         usb_dpram->ep_buf_ctrl[1].in = 0;
     } else {
@@ -966,6 +1009,9 @@ bool tud_audio_rx_done_post_read_cb(uint8_t, uint16_t n, uint8_t, uint8_t, uint8
     return true;
 }
 bool tud_audio_tx_done_pre_load_cb(uint8_t, uint8_t, uint8_t, uint8_t) {
+#ifdef R88_BOTH
+    if (r88::solo()) return r88::transmit();
+#endif
     Frame packet[49] = {};
     uint32_t t = now();
     int count = 48;
@@ -996,6 +1042,14 @@ bool tud_audio_tx_done_pre_load_cb(uint8_t, uint8_t, uint8_t, uint8_t) {
     return true;
 }
 void tud_cdc_line_state_cb(uint8_t, bool dtr, bool) {
+#ifdef MM_R88
+    if (!dtr) r88::detached(false);
+    if (r88::solo()) return;
+#endif
+#ifdef MM_R80
+    if (!dtr)
+        r80::disconnect();
+#endif
 #ifdef MM_DUET
     if (!dtr)
         duet::disconnect();
@@ -1012,6 +1066,13 @@ void tud_mount_cb() {
     pico_drive_mount();
 }
 void tud_umount_cb() {
+#ifdef MM_R88
+    r88::detached(true);
+    if (r88::solo()) return;
+#endif
+#ifdef MM_R80
+    r80::disconnect();
+#endif
 #ifdef MM_DUET
     duet::disconnect();
 #endif
@@ -1026,6 +1087,9 @@ void tud_umount_cb() {
 }
 }
 int main() {
+#ifdef MM_R88
+    r88::boot();
+#endif
     critical_section_init(&snapshot);
     ticks_per_us = clock_get_hz(clk_sys) / 1000000;
     for (int i = 0; i < 256; i++)
@@ -1038,6 +1102,10 @@ int main() {
     // only the top 12 KiB belong to audio. The lower 24 KiB become the
     // existing leased Lua PSP, including offline patch validation.
     alignas(8) static uint32_t engineStack[9216];
+#ifdef R88_BOTH
+    if (r88::solo())
+        r88::startSolo(engineStack, sizeof engineStack);
+#endif
 #else
     alignas(8) static uint32_t engineStack[8192];
 #endif
@@ -1062,9 +1130,15 @@ int main() {
     if (get(engineReady))
         studio::boot();
 #endif
+#ifdef MM_R80
+    r80::init();
+#endif
     usb.start();
     uint32_t next = now() + 1000, part = 0;
     while (true) {
+#ifdef MM_R88
+        r88::poll();
+#endif
         if (tud_task_event_ready()) {
             tud_task_ext(0, false);
             if (tud_mounted())
@@ -1098,11 +1172,18 @@ int main() {
         }
 #endif
 #ifdef MM_STUDIO
+#ifdef MM_R80
+        if (!r80::busy() && !studio::locked())
+#else
         if (!studio::locked())
+#endif
 #else
         if (tud_mounted())
 #endif
             duet::poll();
+#endif
+#ifdef MM_R80
+        r80::poll(get(engineReady), get(audioPulse), quiet);
 #endif
         auto t = now();
         if (due(t, next)) {

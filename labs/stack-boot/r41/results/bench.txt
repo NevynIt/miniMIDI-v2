@@ -1,0 +1,267 @@
+2026-12-20T18:05:09Z USB(path='3-1', bus='3', addr='85', serial='E6625887D3712437', kind='hub', ports=('/dev/lab-serial/ttyACM0', '/dev/lab-serial/ttyACM1', '/dev/lab-serial/ttyACM2', '/dev/lab-serial/ttyACM3')) exclusive, operator absent
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4755791', 'tx': '2559649', 'overflow': '1', 'errors': '3'}
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '3859460', 'tx': '697303', 'overflow': '0', 'errors': '27'}
+diag 3 {'slot': '3', 'enabled': '0', 'baud': '115207', 'rx': '3546596', 'tx': '1116590', 'overflow': '0', 'errors': '16'}
+2026-12-20T18:05:09Z idle slot 0 bridges off epoch 3923
+OK INFO serial=E6625887D3712437 board=waveshare_rp2040_zero profile=bench proto=1 run=0
+OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+OK PINS slot=1 swclk=26 swdio=27 tx=28 rx=29 run=255 run_enabled=0 uart=pio
+OK PINS slot=2 swclk=3 swdio=2 tx=0 rx=1 run=255 run_enabled=0 uart=uart0
+OK PINS slot=3 swclk=6 swdio=7 tx=4 rx=5 run=255 run_enabled=0 uart=uart1
+2026-12-20T18:05:09Z slot=1 role=A id=0 uid=5044187888936B1C
+2026-12-20T18:05:11Z start 0x48554231 5044187888936B1C b'web-A-01604f693d9d' boot 88 beat 124169744 rx 3 tx 72 errors 0
+2026-12-20T18:05:11Z second 0x48554231 5044187888936B1C b'web-A-01604f693d9d' boot 88 beat 124578794 rx 3 tx 72 errors 0
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+2026-12-20T18:05:11Z slot=2 role=B id=2 uid=50447350C057631C
+2026-12-20T18:05:12Z start 0x48554231 50447350C057631C b'web-B-01604f693d9d' boot 61 beat 73302719 rx 3 tx 72 errors 0
+2026-12-20T18:05:12Z second 0x48554231 50447350C057631C b'web-B-01604f693d9d' boot 61 beat 73570716 rx 3 tx 72 errors 0
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+2026-12-20T18:05:12Z slot=3 role=C id=1 uid=5044187858B16B0C
+2026-12-20T18:05:13Z start 0x48554231 5044187858B16B0C b'web-C-01604f693d9d' boot 186 beat 10177360 rx 15 tx 103 errors 0
+2026-12-20T18:05:13Z second 0x48554231 5044187858B16B0C b'web-C-01604f693d9d' boot 186 beat 10216836 rx 15 tx 103 errors 0
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+2026-12-20T18:05:14Z end 0x48554231 5044187858B16B0C b'web-C-01604f693d9d' boot 186 beat 10769728 rx 15 tx 103 errors 0
+2026-12-20T18:05:14Z address 4 host running flag 1 retries (0, 0) removals 0
+1 0x1f 0xb21 len 218 port 2 parent 7 configs 1 mounts 1 TinyUSB 0x1f 0xb21 flags 7
+2 0xcafe 0x4052 len 439 port 4 parent 8 configs 1 mounts 1 TinyUSB 0xcafe 0x4052 flags 7
+3 0x8644 0x800b len 32 port 3 parent 7 configs 1 mounts 1 TinyUSB 0x8644 0x800b flags 7
+4 0x9e8 0x4e len 145 port 4 parent 7 configs 1 mounts 1 TinyUSB 0x9e8 0x4e flags 7
+7 0xbda 0x5411 len 25 port 0 parent 0 configs 1 mounts 0 TinyUSB 0xbda 0x5411 flags 7
+8 0xbda 0x5411 len 25 port 1 parent 7 configs 1 mounts 0 TinyUSB 0xbda 0x5411 flags 7
+MOVING True APC flagged True Counts 2 1 1 1 1
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4755827', 'tx': '2559650', 'overflow': '1', 'errors': '3'}
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '3859496', 'tx': '697304', 'overflow': '0', 'errors': '27'}
+diag 3 {'slot': '3', 'enabled': '0', 'baud': '115207', 'rx': '3546632', 'tx': '1116591', 'overflow': '0', 'errors': '16'}
+2026-12-20T18:05:14Z idle slot 0 bridges off epoch 3929
+2026-12-20T18:05:14Z {'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}}
+2026-12-20T18:05:14Z C.bin verified slot=3 uid=5044187858B16B0C bytes=49152
+2026-12-20T18:05:18Z B.bin verified slot=2 uid=50447350C057631C bytes=49152
+2026-12-20T18:05:21Z A.bin verified slot=1 uid=5044187888936B1C bytes=49152
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4755827', 'tx': '2559650', 'overflow': '1', 'errors': '3'}
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '3859496', 'tx': '697304', 'overflow': '0', 'errors': '27'}
+diag 3 {'slot': '3', 'enabled': '0', 'baud': '115207', 'rx': '3546663', 'tx': '1116603', 'overflow': '0', 'errors': '16'}
+2026-12-20T18:05:25Z idle slot 0 bridges off epoch 3935
+2.41 ID b'A 5044187888936B1C\n'
+18.11 BSTATUS b'1 B 50447350C057631C v1 ORIGINAL\n'
+31.04 BNOTE b'1 60 1308\n'
+46.05 CSTATUS b'1 C 5044187858B16B0C WITNESS\n'
+165.45 CBEGIN b'1 REJECT PEER\n'
+229.63 CP0 b'1 REJECT PEER\n'
+250.47 CARM b'1 REJECT PEER\n'
+264.6 BDENY b'1 DENIED\n'
+CASE retry
+383.75 BBEGIN b'1 READY\n'
+447.45 BP0 b'1 ACK\n'
+510.87 BP1 b'1 ACK\n'
+574.09 BP2 b'1 ACK\n'
+589.22 CSTATUS b'1 C 5044187858B16B0C WITNESS\n'
+652.4 BP3 b'1 ACK\n'
+824.22 BX4 b'EXHAUSTED 3\n'
+TRANSFER retry 5 559.62 ms
+825.79 SESSION b'USED\n'
+A restart residue b''
+1079.44 SESSION b'FRESH\n'
+1082.06 ID b'A 5044187888936B1C\n'
+1097.19 CSTATUS b'1 C 5044187858B16B0C WITNESS\n'
+2662.97 BSTATUS b'1 B 50447350C057631C v1 INTERRUPTED\n'
+2675.98 BNOTE b'1 60 1308\n'
+2691.07 CSTATUS b'1 C 5044187858B16B0C WITNESS\n'
+CASE restart
+2810.1 BBEGIN b'1 READY\n'
+2873.74 BP0 b'1 ACK\n'
+2938.26 BP1 b'1 ACK\n'
+3001.59 BP2 b'1 ACK\n'
+3016.67 CSTATUS b'1 C 5044187858B16B0C WITNESS\n'
+3080.76 BP3 b'1 ACK\n'
+3144.71 BP4 b'1 ACK\n'
+3207.96 BP5 b'1 ACK\n'
+TRANSFER restart 6 516.89 ms
+3210.56 BRESET b'SENT\n'
+3271.28 BSTATUS b'1 B 50447350C057631C v1 INTERRUPTED\n'
+BOOT BRESET INTERRUPTED 63.3 ms
+3286.94 BSTATUS b'1 B 50447350C057631C v1 INTERRUPTED\n'
+3299.79 BNOTE b'1 60 1308\n'
+3314.64 CSTATUS b'1 C 5044187858B16B0C WITNESS\n'
+3378.45 BP6 b'1 DENIED\n'
+CASE deny
+3497.24 BBEGIN b'1 READY\n'
+3560.43 BP0 b'1 ACK\n'
+3623.63 BP1 b'1 ACK\n'
+3686.77 BP2 b'1 ACK\n'
+3701.9 CSTATUS b'1 C 5044187858B16B0C WITNESS\n'
+3765.17 BP3 b'1 ACK\n'
+3828.4 BP4 b'1 ACK\n'
+3891.6 BP5 b'1 ACK\n'
+3954.99 BP6 b'1 ACK\n'
+4018.46 BP7 b'1 ACK\n'
+4081.81 BP8 b'1 ACK\n'
+4145.1 BP9 b'1 ACK\n'
+4209.26 BPa b'1 ACK\n'
+4272.73 BPb b'1 ACK\n'
+4336.2 BPc b'1 ACK\n'
+4399.63 BPd b'1 ACK\n'
+4463.0 BPe b'1 ACK\n'
+4546.64 BPf b'1 VERIFIED\n'
+TRANSFER deny 16 1168.23 ms
+4561.01 BDENY b'1 DENIED\n'
+6376.85 BSTATUS b'1 B 50447350C057631C v1 INTERRUPTED\n'
+6389.84 BNOTE b'1 60 1308\n'
+6404.85 CSTATUS b'1 C 5044187858B16B0C WITNESS\n'
+CASE stall
+6523.73 BBEGIN b'1 READY\n'
+6586.96 BP0 b'1 ACK\n'
+6650.07 BP1 b'1 ACK\n'
+6713.25 BP2 b'1 ACK\n'
+6728.2 CSTATUS b'1 C 5044187858B16B0C WITNESS\n'
+6791.31 BP3 b'1 ACK\n'
+6854.47 BP4 b'1 ACK\n'
+6917.68 BP5 b'1 ACK\n'
+6980.87 BP6 b'1 ACK\n'
+7044.01 BP7 b'1 ACK\n'
+7107.09 BP8 b'1 ACK\n'
+7170.21 BP9 b'1 ACK\n'
+7233.44 BPa b'1 ACK\n'
+7296.65 BPb b'1 ACK\n'
+7360.35 BPc b'1 ACK\n'
+7423.54 BPd b'1 ACK\n'
+7486.69 BPe b'1 ACK\n'
+7570.2 BPf b'1 VERIFIED\n'
+TRANSFER stall 16 1165.36 ms
+7579.0 BSTALL b'SENT\n'
+7625.93 BSTATUS b'NO WRITE\n'
+7639.82 BSTATUS b'NO WRITE\n'
+7653.79 BSTATUS b'NO WRITE\n'
+7667.71 BSTATUS b'NO WRITE\n'
+7681.59 BSTATUS b'NO WRITE\n'
+7695.52 BSTATUS b'NO WRITE\n'
+7709.48 BSTATUS b'NO WRITE\n'
+7723.41 BSTATUS b'NO WRITE\n'
+7737.29 BSTATUS b'NO WRITE\n'
+7751.17 BSTATUS b'NO WRITE\n'
+7765.1 BSTATUS b'NO WRITE\n'
+7778.98 BSTATUS b'NO WRITE\n'
+7792.86 BSTATUS b'NO WRITE\n'
+7807.33 BSTATUS b'NO WRITE\n'
+7821.37 BSTATUS b'NO WRITE\n'
+7835.37 BSTATUS b'NO WRITE\n'
+7849.25 BSTATUS b'NO WRITE\n'
+7863.15 BSTATUS b'NO WRITE\n'
+7877.08 BSTATUS b'NO WRITE\n'
+7890.96 BSTATUS b'NO WRITE\n'
+7904.84 BSTATUS b'NO WRITE\n'
+7918.8 BSTATUS b'NO WRITE\n'
+7932.77 BSTATUS b'NO WRITE\n'
+7946.7 BSTATUS b'NO WRITE\n'
+7960.67 BSTATUS b'NO WRITE\n'
+7974.59 BSTATUS b'NO WRITE\n'
+7988.54 BSTATUS b'NO WRITE\n'
+8002.49 BSTATUS b'NO WRITE\n'
+8016.47 BSTATUS b'NO WRITE\n'
+8030.38 BSTATUS b'NO WRITE\n'
+8044.34 BSTATUS b'NO WRITE\n'
+8058.29 BSTATUS b'NO WRITE\n'
+8072.24 BSTATUS b'NO WRITE\n'
+8086.22 BSTATUS b'NO WRITE\n'
+8100.12 BSTATUS b'NO WRITE\n'
+8113.99 BSTATUS b'NO WRITE\n'
+8127.88 BSTATUS b'NO WRITE\n'
+8141.76 BSTATUS b'NO WRITE\n'
+8155.76 BSTATUS b'NO WRITE\n'
+8169.65 BSTATUS b'NO WRITE\n'
+8183.53 BSTATUS b'NO WRITE\n'
+8197.48 BSTATUS b'NO WRITE\n'
+8211.41 BSTATUS b'NO WRITE\n'
+8225.3 BSTATUS b'NO WRITE\n'
+8239.2 BSTATUS b'NO WRITE\n'
+8253.12 BSTATUS b'NO WRITE\n'
+8267.01 BSTATUS b'NO WRITE\n'
+8280.97 BSTATUS b'NO WRITE\n'
+8294.89 BSTATUS b'NO WRITE\n'
+8309.32 BSTATUS b'NO WRITE\n'
+8323.37 BSTATUS b'NO WRITE\n'
+8337.36 BSTATUS b'NO WRITE\n'
+8351.39 BSTATUS b'NO WRITE\n'
+8365.37 BSTATUS b'NO WRITE\n'
+8379.26 BSTATUS b'NO WRITE\n'
+8393.21 BSTATUS b'NO WRITE\n'
+8407.16 BSTATUS b'NO WRITE\n'
+8421.03 BSTATUS b'NO WRITE\n'
+8434.93 BSTATUS b'NO WRITE\n'
+8462.78 BSTATUS b'1 B 50447350C057631C v1 ROLLBACK_WDT\n'
+BOOT BSTALL ROLLBACK_WDT 892.58 ms
+8478.4 BSTATUS b'1 B 50447350C057631C v1 ROLLBACK_WDT\n'
+8491.25 BNOTE b'1 60 1308\n'
+8506.16 CSTATUS b'1 C 5044187858B16B0C WITNESS\n'
+CASE accept
+8625.05 BBEGIN b'1 READY\n'
+8688.18 BP0 b'1 ACK\n'
+8751.32 BP1 b'1 ACK\n'
+8871.08 BL2 b'2 DUP\n'
+8886.01 CSTATUS b'1 C 5044187858B16B0C WITNESS\n'
+8949.08 BP3 b'1 ACK\n'
+9012.23 BP4 b'1 ACK\n'
+9075.41 BP5 b'1 ACK\n'
+9138.58 BP6 b'1 ACK\n'
+9201.79 BP7 b'1 ACK\n'
+9265.08 BP8 b'1 ACK\n'
+9328.29 BP9 b'1 ACK\n'
+9391.47 BPa b'1 ACK\n'
+9454.65 BPb b'1 ACK\n'
+9517.8 BPc b'1 ACK\n'
+9581.0 BPd b'1 ACK\n'
+9644.19 BPe b'1 ACK\n'
+9805.27 BLf b'2 VERIFIED DUP\n'
+TRANSFER accept 16 1299.13 ms
+9814.31 BARM b'SENT\n'
+9861.28 BSTATUS b'NO WRITE\n'
+9888.75 BSTATUS b'1 B 50447350C057631C v2 CONFIRMED\n'
+BOOT BARM CONFIRMED 83.47 ms
+9904.11 BSTATUS b'1 B 50447350C057631C v2 CONFIRMED\n'
+9916.93 BNOTE b'1 60 654\n'
+9931.84 CSTATUS b'1 C 5044187858B16B0C WITNESS\n'
+9934.16 BRESET b'SENT\n'
+9981.12 BSTATUS b'NO WRITE\n'
+10008.7 BSTATUS b'1 B 50447350C057631C v2 CONFIRMED\n'
+BOOT BRESET CONFIRMED 76.86 ms
+10024.09 BSTATUS b'1 B 50447350C057631C v2 CONFIRMED\n'
+10036.92 BNOTE b'1 60 654\n'
+10051.83 CSTATUS b'1 C 5044187858B16B0C WITNESS\n'
+10170.79 BBEGIN b'1 LOCKED\n'
+10185.78 CSTATUS b'1 C 5044187858B16B0C WITNESS\n'
+2026-12-20T18:05:36Z exact flash 1 e320c9d29e27f54c7113a6bafe8275c7e7c31f53a713c4b4416b907cef05d62f
+2026-12-20T18:05:37Z exact flash 2 74bece92717789949f01f6f020b2eb8cc2f41b8c2df56a66b2c65b0fc74a824a
+2026-12-20T18:05:39Z exact flash 3 0ce80136e7e9cbd79b1e24d466295890ff23806a98e3c755d8140f2c5a16ac1c
+2026-12-20T18:05:39Z probe-hub-workbench.uf2 verified slot=1 uid=5044187888936B1C bytes=49152
+2026-12-20T18:05:42Z probe-hub-workbench.uf2 verified slot=2 uid=50447350C057631C bytes=49152
+2026-12-20T18:05:46Z probe-hub-workbench.uf2 verified slot=3 uid=5044187858B16B0C bytes=49152
+2026-12-20T18:05:53Z slot=1 role=A id=0 uid=5044187888936B1C
+2026-12-20T18:05:54Z start 0x48554231 5044187888936B1C b'web-A-01604f693d9d' boot 89 beat 44008451 rx 2 tx 36 errors 0
+2026-12-20T18:05:54Z second 0x48554231 5044187888936B1C b'web-A-01604f693d9d' boot 89 beat 44419657 rx 2 tx 36 errors 0
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+2026-12-20T18:05:55Z slot=2 role=B id=2 uid=50447350C057631C
+2026-12-20T18:05:56Z start 0x48554231 50447350C057631C b'web-B-01604f693d9d' boot 62 beat 22547818 rx 2 tx 36 errors 0
+2026-12-20T18:05:56Z second 0x48554231 50447350C057631C b'web-B-01604f693d9d' boot 62 beat 22815124 rx 2 tx 36 errors 0
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+2026-12-20T18:05:56Z slot=3 role=C id=1 uid=5044187858B16B0C
+2026-12-20T18:05:57Z start 0x48554231 5044187858B16B0C b'web-C-01604f693d9d' boot 187 beat 2526913 rx 2 tx 36 errors 0
+2026-12-20T18:05:57Z second 0x48554231 5044187858B16B0C b'web-C-01604f693d9d' boot 187 beat 2566570 rx 2 tx 36 errors 0
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+2026-12-20T18:05:58Z end 0x48554231 5044187858B16B0C b'web-C-01604f693d9d' boot 187 beat 3118462 rx 2 tx 36 errors 0
+2026-12-20T18:05:58Z address 4 host running flag 1 retries (0, 0) removals 0
+1 0x1f 0xb21 len 218 port 2 parent 7 configs 1 mounts 1 TinyUSB 0x1f 0xb21 flags 7
+2 0xcafe 0x4052 len 439 port 4 parent 8 configs 1 mounts 1 TinyUSB 0xcafe 0x4052 flags 7
+3 0x8644 0x800b len 32 port 3 parent 7 configs 1 mounts 1 TinyUSB 0x8644 0x800b flags 7
+4 0x9e8 0x4e len 145 port 4 parent 7 configs 1 mounts 1 TinyUSB 0x9e8 0x4e flags 7
+7 0xbda 0x5411 len 25 port 0 parent 0 configs 1 mounts 0 TinyUSB 0xbda 0x5411 flags 7
+8 0xbda 0x5411 len 25 port 1 parent 7 configs 1 mounts 0 TinyUSB 0xbda 0x5411 flags 7
+MOVING True APC flagged True Counts 2 1 1 1 1
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4757839', 'tx': '2560748', 'overflow': '1', 'errors': '4'}
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '3859532', 'tx': '697305', 'overflow': '0', 'errors': '27'}
+diag 3 {'slot': '3', 'enabled': '0', 'baud': '115207', 'rx': '3546699', 'tx': '1116604', 'overflow': '0', 'errors': '16'}
+2026-12-20T18:05:58Z idle slot 0 bridges off epoch 3953
+2026-12-20T18:05:58Z {'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}}
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4757839', 'tx': '2560748', 'overflow': '1', 'errors': '4'}
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '3859532', 'tx': '697305', 'overflow': '0', 'errors': '27'}
+diag 3 {'slot': '3', 'enabled': '0', 'baud': '115207', 'rx': '3546730', 'tx': '1116616', 'overflow': '0', 'errors': '16'}
+2026-12-20T18:05:58Z idle slot 0 bridges off epoch 3953
+2026-12-20T18:05:58Z released silent

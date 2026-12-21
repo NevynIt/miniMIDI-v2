@@ -19,6 +19,10 @@ _Avoid_ confusing a graph node with a physical board in a discussion about sever
 
 A named point where a **node** receives or supplies a particular kind of signal or data. On the **Patchbay**, each audio port carries one channel.
 
+**Path**
+
+One way to reach a **port**. If the same instrument appears through two paths, a player can switch paths without adding a second instrument or playing a note twice.
+
 **Patchbay**
 
 The part of the rig that connects compatible **ports**, attaches **source chains** and **sink chains**, and provides **Returns**.
@@ -146,9 +150,25 @@ An explicit choice of settings to recall together, such as a sound and a **contr
 
 **Boot performance**
 
-The performance a player saves for the rig to recall at startup, including the chosen sounds, music and routing.
+A saved performance the player explicitly chooses for recall at startup. It supplies the chosen sounds, music and routing. A normal save leaves that choice alone.
+
+**Worker update**
+
+A change to the software on a board that contributes processing to the rig. The new version can be transferred and checked before the player authorizes activation.
+
+**Drum bank**
+
+A selection of drum sounds available together on a **control surface**. Several pads can play the same sound at different velocities.
 
 ### Recording and arranging
+
+**Armed**
+
+Ready to record into a chosen destination when the selected start condition occurs. A player can arm a stopped song and still play live.
+
+**First note**
+
+A recording start option in which the first qualifying attack at the **recording port** sets beat one and belongs to the **take**.
 
 **Handoff**
 
@@ -211,6 +231,10 @@ A repeating sequence of **patterns** on one **track**. Each pattern plays for it
 **Scene**
 
 A coordinated choice of what to launch, leave running or stop across **tracks**. Several scenes can use the same **pattern**.
+
+**Song**
+
+A playable arrangement of **tracks**, **patterns** and musical changes that a player can select as a whole. Loading a song prepares it for the player to start.
 
 **Capture point**
 

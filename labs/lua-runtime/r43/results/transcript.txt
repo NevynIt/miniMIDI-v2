@@ -1,0 +1,196 @@
+miniMIDI R43 | YD A | 20 Dec 2026 UTC | USB CDC and UART0 115200 8N1
+Host > input, device < reply. Tabs separate Lua values. Brackets describe actions.
+Status uses a hidden :pwd / marker. Paired requests and the paused output are summarized.
+mm.seq.state() returns playing, armed track, recorder, 48 kHz frame, score rows.
+Armed -3 and recorder -1 mean none. No audio, storage or update endpoint.
+
+## Idle before the UART bridge opens
+CDC > !probe
+CDC < lua=0 peak=0 gap_us=539 turn_us=0 command_us=0 rx=0,0 sent=0,0 match=0,0 drops=0 errors=0 clock=125000000 uarts=1 stack_used=0 rx_errors=0,0
+
+## Bridge open | first command without reset
+CDC > !probe
+CDC < lua=0 peak=0 gap_us=947 turn_us=0 command_us=0 rx=0,0 sent=0,0 match=0,0 drops=0 errors=0 clock=125000000 uarts=1 stack_used=0 rx_errors=0,0
+UART0 > :pwd
+UART0 < /
+CDC > !zero
+CDC < OK
+UART0 > :status
+UART0 < Lua 0 B | peak 0 | stack 0 | contexts 0 | delay 0 | free 106496 | voices 0 | blocks 0 | errors 0
+
+## Private globals | interleaved fragments and 64 request pairs
+CDC > ?6*7
+CDC < 42
+UART0 > 6*7
+UART0 < 42
+CDC > x=1 [partial]
+UART0 > x=2 [partial]
+CDC > 1; print(x+1)
+CDC < 12
+UART0 > 2; print(x+1)
+UART0 < 23
+CDC > :status
+CDC < Lua 28082 B | peak 28721 | stack 24576 | contexts 288 | delay 0 | free 53550 | voices 0 | blocks 0 | errors 0
+CDC < #0 shell 14041 B | 2 turns | console
+CDC < #1 shell 14041 B | 2 turns | console
+CDC > !probe
+CDC < lua=28082 peak=28721 gap_us=14052 turn_us=1315 command_us=13731 rx=34,0 sent=0,0 match=0,0 drops=0 errors=0 clock=125000000 uarts=1 stack_used=1532 rx_errors=0,0
+Both > x*100+i for i=0..63
+Both < 128/128 checked replies
+
+## Disconnect with a partial setting | change it on the peer
+CDC > mm.seq.recordStart()
+CDC < read	play	0
+CDC > mm.seq.recordStart('fir [partial]
+CDC > [close | DTR low]
+UART0 > :status
+UART0 < Lua 24694 B | peak 53986 | stack 24576 | contexts 144 | delay 0 | free 57082 | voices 0 | blocks 0 | errors 0
+UART0 < #1 shell 24694 B | 66 turns | console
+UART0 > x
+UART0 < 22
+UART0 > mm.seq.recordStart('firstNote')
+UART0 < applied	firstNote	1
+
+## USB reopened | change again, arm track 3 and try an edit mid-take
+CDC > x
+CDC < nil
+CDC > mm.seq.recordStart()
+CDC < read	firstNote	1
+CDC > mm.seq.recordStart('pl [partial]
+UART0 > mm.seq.recordStart()
+UART0 < read	firstNote	1
+CDC > ay')
+CDC < applied	play	2
+UART0 > mm.seq.record(3)
+UART0 < true
+CDC > mm.seq.state()
+CDC < false	3	-1	0	0
+CDC > mm.seq.play()
+CDC < true
+UART0 > mm.seq.note(50,74)
+UART0 < true
+CDC > mm.seq.state()
+CDC < true	-3	3	12144	1
+CDC > mm.seq.recordStart('firstNote')
+CDC < busy	play	2
+UART0 > mm.seq.note(50,0)
+UART0 < true
+UART0 > mm.seq.stop()
+UART0 < false	-3	-1	13056	2
+CDC > mm.seq.recordStart('firstNote')
+CDC < applied	firstNote	3
+UART0 > mm.seq.recordStart()
+UART0 < read	firstNote	3
+
+## First note | both interpreters exit while the transport runs
+UART0 > mm.seq.record(3)
+UART0 < true
+CDC > mm.seq.note(53,0)
+CDC < true
+UART0 > mm.seq.state()
+UART0 < false	3	-1	13056	2
+CDC > mm.seq.note(53,80)
+CDC < true
+UART0 > mm.seq.state()
+UART0 < true	-3	3	13248	3
+CDC > exit
+CDC < closed
+UART0 > exit
+UART0 < closed
+UART0 > :status
+UART0 < Lua 0 B | peak 53986 | stack 0 | contexts 0 | delay 0 | free 106496 | voices 0 | blocks 0 | errors 0
+CDC > mm.seq.state()
+CDC < true	-3	3	18336	3
+UART0 > mm.seq.note(53,0)
+UART0 < true
+
+## Panic and explicit resume
+UART0 > :panic
+UART0 < silenced
+CDC > mm.seq.state()
+CDC < false	-3	-1	19392	4
+CDC > mm.seq.play()
+CDC < false
+UART0 > :resume
+UART0 < resumed
+CDC > mm.seq.state()
+CDC < false	-3	-1	19392	4
+CDC > !probe
+CDC < lua=29903 peak=53986 gap_us=14861 turn_us=1879 command_us=13731 rx=855,0 sent=0,0 match=0,0 drops=0 errors=0 clock=125000000 uarts=1 stack_used=1532 rx_errors=0,0
+CDC > !pro [partial]
+
+## CDC closed and reopened mid-!probe | UART session reset
+CDC > ?2+3
+CDC < 5
+CDC > x=71; print(x)
+CDC < 71
+UART0 > x=82; print(x)
+UART0 < 82
+UART0 > x=99 [partial]
+UART0 > [bridge off, reopen and drain]
+UART0 > Ctrl-]
+UART0 > x
+UART0 < nil
+UART0 > x=82; print(x)
+UART0 < 82
+
+## CDC reopened | native recovery under load
+CDC > x
+CDC < nil
+UART0 > mm.seq.play()
+UART0 < true
+CDC > while true do end
+UART0 > x
+UART0 < 82
+UART0 > :panic
+UART0 < silenced
+UART0 > mm.seq.state()
+UART0 < false	-3	-1	21600	4
+UART0 > :resume
+UART0 < resumed
+CDC > Ctrl-C
+CDC < interrupted
+CDC > :status
+CDC < Lua 17779 B | peak 53986 | stack 24576 | contexts 144 | delay 0 | free 63997 | voices 0 | blocks 0 | errors 0
+CDC < #1 shell 17779 B | 5 turns | console
+CDC > string.rep('x',50000)
+CDC < ERR not enough memory
+CDC > :pwd
+CDC < /
+CDC > 21*2
+CDC < 42
+
+## Pause the CDC reader | 98,304 bytes offered
+CDC > for i=1,512 do print(string.rep('z',191)) mm.sleep(1) end [reader paused]
+UART0 > mm.seq.recordStart()
+UART0 < read	firstNote	3
+UART0 > x
+UART0 < 82
+UART0 > :status
+UART0 < Lua 44445 B | peak 53986 | stack 24576 | contexts 288 | delay 0 | free 37187 | voices 0 | blocks 0 | errors 1
+UART0 < #0 shell 24219 B | 563 turns | console
+UART0 < #1 shell 20226 B | 7 turns | console
+UART0 < port 0 dropped 89024 bytes
+CDC > [drain]
+CDC < 9280 bytes
+
+## CDC reopened | apply a setting and disconnect before its acknowledgement
+CDC > mm.seq.recordStart()
+CDC < read	firstNote	3
+CDC > local a,b,c=mm.seq.recordStart('play'); mm.sleep(400); print(a,b,c) [close before reply]
+UART0 > mm.seq.recordStart()
+UART0 < read	play	4
+
+## CDC reopened | read the applied state once, then release both workspaces
+CDC > mm.seq.recordStart()
+CDC < read	play	4
+UART0 > x
+UART0 < 82
+CDC > !probe
+CDC < lua=36395 peak=53986 gap_us=14861 turn_us=2167 command_us=13731 rx=997,0 sent=0,0 match=0,0 drops=0 errors=1 clock=125000000 uarts=1 stack_used=1716 rx_errors=0,0
+UART0 > exit
+UART0 < closed
+CDC > exit
+CDC < closed
+CDC > :status
+CDC < Lua 0 B | peak 53986 | stack 0 | contexts 0 | delay 0 | free 106496 | voices 0 | blocks 0 | errors 1

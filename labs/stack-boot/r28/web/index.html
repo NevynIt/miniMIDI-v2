@@ -5,8 +5,13 @@
 <title>Reverb placement · Stack Boot · miniMIDI</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="app.js"></script>
-<header><nav><a href="/minimidi" aria-label="miniMIDI Labs index"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><path d="M3 19V12M9 5V27M15 10V22M21 2V30M27 8V24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>miniMIDI</a><span>Stack Boot</span><small>SIMULATED RIG</small></nav></header>
+<script defer src="sound.js"></script>
+<header><nav><a href="/minimidi" aria-label="miniMIDI Labs index"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><path d="M3 19V12M9 5V27M15 10V22M21 2V30M27 8V24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>miniMIDI</a><span>Stack Boot</span><small>SIMULATED RIG</small><button id="sound" aria-pressed="false">Enable sound</button></nav></header>
+<div class="sound-status" role="status" id="soundStatus"></div>
 <main>
+<a style="font-size:16px;margin-top:18px;color:var(--mint)" href="r44.html">R44 · Compare three updates from Lua →</a>
+<a style="font-size:16px;margin-top:18px;color:var(--mint)" href="r41.html">R41 + R73 · Compare full-size I²C and UART updates →</a>
+<a style="font-size:16px;margin-top:18px;color:var(--mint)" href="r40.html">R40 · See the UART update and rollback →</a>
 <h1>Place a stereo reverb</h1>
 <p id="summary" role="status">Reading recorded workloads…</p>
 <section class="settings" aria-label="Reverb settings">
@@ -21,6 +26,8 @@
 <div><small>ROUTE PREVIEW</small><h2 id="path">Waiting for estimates</h2><p id="help"></p></div>
 <button id="save" disabled>Save to simulated patch</button>
 </section>
+<div class="audition"><button disabled data-preview="dry">Play dry</button><button disabled data-preview="route">Play proposed route</button><button disabled data-preview="recovery">Play R23 recovery</button></div>
+<p class="caption">Switchback · 24 notes. The browser models the selected reverb and 4 ms return. Blocked routes stay dry. R23 replays the separate echo dropout and recovery.</p>
 <div id="saved" role="status"></div>
 <details id="budget"><summary>Resource budgets</summary><div id="table"></div></details>
 <details><summary>How the estimates work</summary>

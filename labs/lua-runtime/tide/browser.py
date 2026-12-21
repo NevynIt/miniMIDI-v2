@@ -1,15 +1,21 @@
 """Offline serial stub. Never opens a device."""
 
+import sys
 from pathlib import Path
+
 from playwright.sync_api import sync_playwright
 
+companion = Path(
+    sys.argv[1] if len(sys.argv) > 1 else "build-tide-pico/extracted/START.HTM"
+)
+
 with sync_playwright() as pw:
-    b = pw.chromium.launch(args=["--no-sandbox"])
+    b = pw.chromium.launch(args=["--no-sandbox", "--mute-audio"])
     for width in [350, 1250]:
         p = b.new_page(viewport={"width": width, "height": 850})
         p.set_default_timeout(3000)
         errors = []
-        p.on("pageerror", lambda e: errors.append(str(e)))
+        p.on("pageerror", lambda e, sink=errors: sink.append(str(e)))
         p.add_init_script("""window.writes=[];
     let controller;
     function put(s){controller.enqueue(new TextEncoder().encode(s))}
@@ -22,7 +28,7 @@ with sync_playwright() as pw:
       }})};
     Object.defineProperty(navigator,'serial',{value:{requestPort:async()=>fake}});
   """)
-        p.goto(Path("build-tide-pico/extracted/START.HTM").resolve().as_uri())
+        p.goto(companion.resolve().as_uri())
         p.click("#plug")
         p.click('[data-t="run"]')
         p.wait_for_function(

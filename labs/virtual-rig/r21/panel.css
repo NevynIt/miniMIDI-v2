@@ -178,3 +178,7 @@ footer { justify-content:space-between; margin:24px 0; gap:10px }
 #hops [aria-current] { background:#17342f; border-color:#478276 }
 #hops button:disabled { opacity:.9 }
 #hops button:disabled b { color:var(--coral) }
+
+header [data-sound] { margin-left:auto }
+.under { flex-wrap:wrap }
+#soundStatus:empty { display:none }

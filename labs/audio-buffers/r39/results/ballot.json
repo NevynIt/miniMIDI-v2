@@ -1,0 +1,202 @@
+{
+  "case": "SW0011",
+  "image": "d3e2e15b13adc1771676a693892ae2a1f4bb9fbe395157ee1b9f6aea10ad39d3",
+  "phases": [
+    {
+      "commands": {
+        "C": "SP0011",
+        "B": "SP0011",
+        "A": "SW0011"
+      },
+      "stats": {
+        "A": {
+          "err": 0,
+          "id": 11,
+          "map": 960626947,
+          "yes": 0,
+          "ok": 0,
+          "used": 0,
+          "got": 0,
+          "dir": 8,
+          "ctrl": 7,
+          "pad": 66,
+          "status": 118358016,
+          "pc": 25,
+          "park": 25,
+          "rem": 0,
+          "tx": 0,
+          "size": 4300,
+          "hash": 2989294877,
+          "wire": 1477535776
+        },
+        "B": {
+          "err": 0,
+          "id": 11,
+          "map": 960626947,
+          "yes": 0,
+          "ok": 0,
+          "used": 0,
+          "got": 0,
+          "dir": 8,
+          "ctrl": 7,
+          "pad": 66,
+          "status": 0,
+          "pc": 12,
+          "park": 12,
+          "rem": 0,
+          "tx": 0,
+          "size": 4300,
+          "hash": 3989982869,
+          "wire": 1477535776
+        },
+        "C": {
+          "err": 0,
+          "id": 11,
+          "map": 960626947,
+          "yes": 0,
+          "ok": 0,
+          "used": 0,
+          "got": 0,
+          "dir": 8,
+          "ctrl": 7,
+          "pad": 66,
+          "status": 0,
+          "pc": 12,
+          "park": 12,
+          "rem": 0,
+          "tx": 0,
+          "size": 4300,
+          "hash": 538124381,
+          "wire": 1477535776
+        }
+      },
+      "idle": {
+        "A": {
+          "oe": 0,
+          "dir": 0,
+          "ctrl": 5,
+          "pad": 66,
+          "status": 118358016,
+          "level": 1,
+          "changed": 0
+        },
+        "B": {
+          "oe": 0,
+          "dir": 0,
+          "ctrl": 5,
+          "pad": 66,
+          "status": 118358016,
+          "level": 1,
+          "changed": 0
+        },
+        "C": {
+          "oe": 0,
+          "dir": 0,
+          "ctrl": 5,
+          "pad": 66,
+          "status": 118358016,
+          "level": 1,
+          "changed": 0
+        }
+      }
+    },
+    {
+      "commands": {
+        "C": "V",
+        "B": "V",
+        "A": "V"
+      },
+      "stats": {
+        "A": {
+          "err": 0,
+          "id": 11,
+          "map": 960626947,
+          "yes": 7,
+          "ok": 0,
+          "used": 0,
+          "got": 0,
+          "dir": 8,
+          "ctrl": 7,
+          "pad": 66,
+          "status": 118358016,
+          "pc": 25,
+          "park": 25,
+          "rem": 0,
+          "tx": 0,
+          "size": 9300,
+          "hash": 1944120849,
+          "wire": 1775318362
+        },
+        "B": {
+          "err": 0,
+          "id": 11,
+          "map": 960626947,
+          "yes": 3,
+          "ok": 0,
+          "used": 0,
+          "got": 0,
+          "dir": 8,
+          "ctrl": 7,
+          "pad": 66,
+          "status": 118358016,
+          "pc": 12,
+          "park": 12,
+          "rem": 0,
+          "tx": 0,
+          "size": 9300,
+          "hash": 1688923825,
+          "wire": 1023090202
+        },
+        "C": {
+          "err": 0,
+          "id": 11,
+          "map": 960626947,
+          "yes": 7,
+          "ok": 0,
+          "used": 0,
+          "got": 0,
+          "dir": 8,
+          "ctrl": 7,
+          "pad": 66,
+          "status": 0,
+          "pc": 12,
+          "park": 12,
+          "rem": 0,
+          "tx": 0,
+          "size": 9300,
+          "hash": 604091485,
+          "wire": 1775318362
+        }
+      }
+    }
+  ],
+  "start": {
+    "A": {
+      "oe": 0,
+      "dir": 0,
+      "ctrl": 5,
+      "pad": 66,
+      "status": 0,
+      "level": 0,
+      "changed": 0
+    },
+    "B": {
+      "oe": 0,
+      "dir": 0,
+      "ctrl": 5,
+      "pad": 66,
+      "status": 0,
+      "level": 0,
+      "changed": 0
+    },
+    "C": {
+      "oe": 0,
+      "dir": 0,
+      "ctrl": 5,
+      "pad": 66,
+      "status": 0,
+      "level": 0,
+      "changed": 0
+    }
+  }
+}

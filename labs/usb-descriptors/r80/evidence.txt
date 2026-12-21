@@ -1,0 +1,84 @@
+R80 · Offline build and acceptance excerpts · 2026-12-20 UTC
+The UID below is synthetic. No board, audio device or bench access.
+
+84c3206f70d07a48b8b1fa95dc7393366e824927ef064e39eb6a39685f97f912  artifacts/miniMIDI-WeAct-Studio.uf2
+964b44374ddab0b9662908f8a589d40a67346eb1373ef5c40d7edd809470a418  artifacts/miniMIDI-WeAct-Studio.zip
+44ab611aa6c75e3ddddf364bd5c4cd63cba2dbae9b2d81b2894062f483551d11  build/r80/a/mm_usb_drive/drive_image.img
+44ab611aa6c75e3ddddf364bd5c4cd63cba2dbae9b2d81b2894062f483551d11  build/r80/b/mm_usb_drive/drive_image.img
+df8c2528dd4b78f2168d015e70c6794893bef37e6e077a4c160d76857321a49e  build/studio/START.HTM
+
+File artifacts/miniMIDI-WeAct-Studio.uf2 family ID 'rp2350-arm-s':
+
+Program Information
+ name:                miniMIDI WeAct Studio
+ version:             R80
+ description:         RP2350B USB device, Studio A/B, CDC + UART0 recovery
+ binary start:        0x10000000
+ binary end:          0x10002234
+ target chip:         RP2350
+ image type:          ARM Secure
+
+Fixed Pin Information
+ none
+
+Build Information
+ sdk version:         2.1.1
+ pico_board:          weact_r80
+ boot2_name:          boot2_generic_03h
+ build date:          Dec 20 2026
+build/r80/a/selector.elf
+20082000 R __StackTop
+10000000 T __vectors
+1000015c t _reset_handler
+build/r80/a/mm_usb.elf
+20080000 R __StackTop
+10010000 T __vectors
+10010230 t _reset_handler
+10010200 T weact_identity
+build/r80/b/mm_usb.elf
+20080000 R __StackTop
+10210000 T __vectors
+10210230 t _reset_handler
+10210200 T weact_identity
+
+WeAct RP2350B A 1458176 a2ca573cf1b752a9e6502daff87a390f0f36317647d0ab7057b5783b5050cd0d
+WeAct RP2350B B 1458176 64811d94e1f6d77f6714c96be6b344eec7dd88f980efa616af99a5e67d5fde13
+UF2: 15 damaged container, selector, manifest and app cases refused
+a raw 1455736 heap span 310288 FAT12 and embedded files match
+b raw 1455744 heap span 310280 FAT12 and embedded files match
+Boot gate: stale audio, foreground gap, setup failure, 2 s trial and feed passed
+CDC parser, ownership, CRC, SHA, partial sector, interrupted publish, trial, watchdog decision, healthy boot and ROM fallback passed
+UART parser, ownership, CRC, SHA, partial sector, interrupted publish, trial, watchdog decision, healthy boot and ROM fallback passed
+CDC status WeAct RP2350B uid=0102030405060708 slot=A gen=1 len=1458176 sha=a2ca573cf1b752a9e6502daff87a390f0f36317647d0ab7057b5783b5050cd0d confirmed=1 busy=0
+CDC abort R80 ABORTED
+CDC reboot Confirmed 0102030405060708 slot A generation 1 a2ca573cf1b752a9e6502daff87a390f0f36317647d0ab7057b5783b5050cd0d
+CDC install Confirmed 0102030405060708 slot B generation 2 64811d94e1f6d77f6714c96be6b344eec7dd88f980efa616af99a5e67d5fde13
+CDC bootsel R80 BOOTSEL — look for the RP2350 ROM drive over USB.
+UART status WeAct RP2350B uid=0102030405060708 slot=B gen=2 len=1458176 sha=64811d94e1f6d77f6714c96be6b344eec7dd88f980efa616af99a5e67d5fde13 confirmed=1 busy=0
+UART abort R80 ABORTED
+UART reboot Confirmed 0102030405060708 slot B generation 2 64811d94e1f6d77f6714c96be6b344eec7dd88f980efa616af99a5e67d5fde13
+UART install Confirmed 0102030405060708 slot A generation 3 a2ca573cf1b752a9e6502daff87a390f0f36317647d0ab7057b5783b5050cd0d
+UART bootsel R80 BOOTSEL — look for the RP2350 ROM drive over USB.
+A -> B -> A via two PTYs. Both full payloads, generation 3, selector and project sentinels intact.
+
+Studio passed · fusion, mixer, MIDI, project, autonomous playback, six voices
+R07 ordered events 1940 real rack B messages 194 two passes e3abb1e5
+First Light  1669696 frames 130 cues be456c0f 125 rows 4132 B saved  Lua [8404, 6200] B  edit 1 0 8
+Glass Tide   1596800 frames  21 cues 4d093f11  40 rows 2351 B saved  Lua [8409, 6205] B  edit 1 0 112
+Night Train  3315392 frames  18 cues 2e8ee98d 125 rows 4137 B saved  Lua [8409, 6205] B  edit 1 1 8
+Night Ferry  1560000 frames  18 cues 21f599cf 163 rows 4933 B saved  Lua [8407, 6203] B  edit 1 0 112
+Tide         1904768 frames 181 cues ad229a13 141 rows 4508 B saved  Lua [8411, 6207] B  edit 5 0 112
+Afterglow    1715008 frames 375 cues e3675944  85 rows 7998 B saved  Lua [8448, 6236] B  edit 8 0 112
+8 rejected setups kept playback intact. Custom Tide at 133 BPM starts on 66.
+Sweep takeover, four paired route/FX boundaries, editor detach and virtual boot passed.
+Original MMS1 Afterglow and its old two-flag variant each ran one legacy job.
+
+10 live resources match disk
+Four browser downloads, six tips, two links, 13 widths and hash routes passed
+Silent browser First Light · Bar 1 · Feedback 54%
+Silent browser Glass Tide · Bar 1 · Major
+Silent browser Night Train · Bar 1
+Silent browser Night Ferry · Bar 1 · Departure
+Silent browser Tide · Bar 1 · Colour 32
+Silent browser Afterglow · Bar 1
+Real START.HTM, WASM, silent sink, advancing bars and Stop all passed

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The missing note-off · miniMIDI Patchbay</title>
+<link rel="icon" href="data:,">
+<style>@@styles@@</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="playIcon" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor"/></symbol>
+  <symbol id="stopIcon" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1" fill="currentColor"/></symbol>
+  <symbol id="power" viewBox="0 0 24 24"><path d="M12 2v10m5-7a9 9 0 1 1-10 0"/></symbol>
+  <symbol id="prevIcon" viewBox="0 0 24 24"><path d="M16 5l-7 7 7 7"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+</svg>
+<header><div class="row wrap">
+  <a class="brand row" href="/minimidi" aria-label="miniMIDI Labs">
+    <svg width="26" height="28" viewBox="0 0 34 32" aria-hidden="true"><path fill="currentColor" d="M1 7h6v21H1zM10 3h6v15h-6zM19 11h6v18h-6zM28 3h5v20h-5z"/></svg><span>mini<b>MIDI</b></span>
+  </a><a href="../" class="bay">Patchbay</a><a href="../r75/" class="bay">Unison</a>
+  <span class="space"></span>
+  <button id="sound" data-sound aria-pressed="false">Enable sound</button>
+  <button id="panic" aria-pressed="false" aria-keyshortcuts="Escape"><svg class="icon"><use href="#power"/></svg><span>Panic</span></button>
+</div></header>
+<main class="wrap">
+  <div class="title row"><h1>The missing note-off</h1><span class="space"></span><span class="micro label">R77 &nbsp; / &nbsp; Simulated USB + TDM</span></div>
+  <p id="intro">Two players strike C4. A pedal message overtakes the release. Listen for C4 under the next phrase.</p>
+  <noscript>Enable JavaScript and WebAssembly to play.</noscript>
+  <section class="deck" aria-label="Compare receivers">
+    <div class="transport row">
+      <button id="play" aria-keyshortcuts="Space"><svg class="icon"><use href="#playIcon"/></svg>Play A then B</button>
+      <select id="scene" aria-label="Performance">
+        <optgroup label="Compare">
+          <option value="overtaken">Pedal overtakes C4</option>
+          <option value="forward">USB → TDM</option>
+          <option value="reverse">TDM → USB</option>
+          <option value="burst">Full queue</option>
+          <option value="deadline">At the deadline</option>
+          <option value="expired">One slot too late</option>
+          <option value="loss">Lost on the wire</option>
+          <option value="unplug">Unplug mid-phrase</option>
+          <option value="clear">Panic with a queue</option>
+        </optgroup>
+        <optgroup label="Unison · R75">
+          <option value="pair">Clean handover</option>
+          <option value="stale">Stale copies</option>
+          <option value="stuck">Lost off, later G4</option>
+          <option value="late">Delayed release</option>
+          <option value="pedal">Sustain and detach</option>
+          <option value="panic">Panic and resume</option>
+          <option value="roundtrip">Back to USB</option>
+          <option value="fixed">Fixed USB</option>
+        </optgroup>
+      </select>
+      <span class="space"></span><span class="micro" id="speed"></span>
+    </div>
+    <div id="tracks">
+      <button id="a" class="lane old" aria-label="Play A, original" aria-keyshortcuts="A">
+        <span class="row"><strong>A</strong> Original <svg class="icon"><use href="#playIcon"/></svg></span>
+        <small id="oldNotes">PC 2 · C4</small>
+      </button>
+      <button id="b" class="lane fixed" aria-label="Play B, ordered" aria-keyshortcuts="B">
+        <span class="row"><strong>B</strong> Ordered <svg class="icon"><use href="#playIcon"/></svg></span>
+        <small id="newNotes">Clear</small>
+      </button>
+      <div class="wave">
+        <canvas id="scope" aria-label="Original and ordered audio waveforms with C4 hold times for each player"></canvas>
+        <div id="cursor"></div>
+        <input id="seek" type="range" min="0" max="1" value="0" aria-label="Inspect slot">
+      </div>
+    </div>
+    <div class="strip row">
+      <div class="steps row">
+        <button id="prev" title="Previous event" aria-label="Previous event"><svg class="icon"><use href="#prevIcon"/></svg></button>
+        <button id="next" title="Next event" aria-label="Next event"><svg class="icon"><use href="#prevIcon"/></svg></button>
+      </div>
+      <span class="micro" id="stamp"></span>
+      <span class="space"></span><span id="hint" role="status"></span>
+    </div>
+  </section>
+  <div class="bottom">
+    <section id="control" class="panel">
+      <div class="row"><h2>Note-off delay</h2><span class="space"></span><button id="reset">Reset</button></div>
+      <div id="delayArea">
+        <div class="row value"><output for="delay" id="ms">8.67 ms</output><span class="space"></span><span class="micro" id="slots"></span></div>
+        <input id="delay" type="range" min="0" max="28" value="13" aria-label="Note-off delay in slots">
+        <div class="ends row micro"><span>On time</span><span class="space"></span><span>28 slots</span></div>
+        <label class="row"><input id="drop" type="checkbox"> Lose the release entirely</label>
+      </div>
+      <p id="description" hidden></p>
+    </section>
+    <section class="panel verdict">
+      <div class="row"><h2 id="event">C4 release arrives</h2><span class="space"></span><span class="micro" id="waiting"></span></div>
+      <div class="compare old"><b>A</b><span id="before"></span></div>
+      <div class="compare fixed"><b>B</b><span id="after"></span></div>
+    </section>
+  </div>
+  <details id="events">
+    <summary>Event log <span class="micro" id="count"></span></summary>
+    <div class="scroll"><table>
+      <thead><tr><th>Slot</th><th>Frame</th><th>Player</th><th>Arrival</th><th>A · Original</th><th>B · Ordered</th><th>B · Applied in order</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <p>Each player has four waiting positions. A missing serial gets up to 16 slots from the first sign of a gap. Later messages from that player can wait up to 10.67 ms. A timeout never invents a note-off.</p>
+    <p id="proof"></p>
+    <div class="row saves">
+      <button id="csv">This event log</button>
+      <button id="wavA">Exact A WAV</button><button id="wavB">Exact B WAV</button>
+      <button id="recipe">17 test scores</button>
+    </div>
+  </details>
+  <footer class="row micro"><span>Simulated links · Fixed16 · 48 kHz · 32 frames/slot</span><span class="space"></span>
+    <a class="row" id="offline" href="./index.html" download="Release.html"><svg class="icon"><use href="#down"/></svg>Offline comparison</a>
+  </footer>
+</main>
+<script>@@script@@</script>
+</body></html>

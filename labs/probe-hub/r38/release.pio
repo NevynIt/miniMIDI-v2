@@ -1,0 +1,66 @@
+; A complete data/enable pair is always present before the output
+; can turn on. Neither WAIT nor any potential pull can hold it on.
+.program pulse
+.side_set 1 opt pindirs
+    wait 0 gpio 9
+    wait 1 gpio 9
+.wrap_target
+    out pins, 1
+    out pindirs, 1 [4]
+    wait 1 gpio 8 side 0
+    wait 0 gpio 8
+.wrap
+
+; Two instances. Record the observed clock and FS in PIO1's direction
+; register only. No mux to physical GPIO2 or GPIO3.
+.program mirror
+.wrap_target
+    wait 1 pin 0
+    set pindirs, 1
+    wait 0 pin 0
+    set pindirs, 0
+.wrap
+
+; Trigger capture DMA 0 from the first frame sync. Optional delayed
+; refill of B on DMA 7 after the deliberately short transmission.
+.program trigger
+    set x, 1
+    mov isr, x
+    wait 1 gpio 9
+    push block
+count:
+    wait 1 gpio 8
+    wait 0 gpio 8
+    jmp y-- count
+    mov isr, osr
+    push block
+    wait 1 irq 0
+
+; Stop after the first bit of channel 2 with BCLK stuck high.
+.program high
+.side_set 2
+    nop            side 2
+    mov x, y       side 3
+more:
+    nop            side 0
+    jmp x-- more   side 1
+    pull block     side 1
+
+; Keep the five-tick aperture. If an automatic pull missed the end of
+; the word, park with OE low. No refill can restart a slipped sender.
+.program guarded
+.side_set 1 opt pindirs
+    wait 1 gpio 9    ; miss first FS, only for the late join fault
+public normal:
+    wait 0 gpio 9
+    wait 1 gpio 9
+.wrap_target
+    out pins, 1
+    out pindirs, 1 [2]
+    jmp !osre ready [1]
+public park:
+    jmp park side 0
+ready:
+    wait 1 gpio 8 side 0
+    wait 0 gpio 8
+.wrap

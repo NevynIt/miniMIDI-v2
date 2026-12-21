@@ -11,6 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
+from pages import EXAMPLES, content
 from capture import capture
 from console import Console
 from run import ROOT, run
@@ -19,6 +20,26 @@ from studio import AUDIO, PCM, midi, route, voice
 
 FILES = {
     "/": "web/index.html",
+    "/sound.js": "web/sound.js",
+    "/music.js": "web/music.js",
+    "/miniMIDI-Studio.html": "artifacts/miniMIDI-Studio.html",
+    "/duet.wav": "artifacts/duet.wav",
+    **EXAMPLES,
+    **{"/audio/" + name: "web/audio/" + name for name in (
+        "afterglow.mp3", "glass.wav", "solo.wav", *(f"set{i}.mp3" for i in range(6))
+    )},
+    "/covers.js": "studio/covers.js",
+    "/solo.js": "web/solo.js",
+    "/solo-core.js": "build/r88/wasm/model.js",
+    "/solo.htm": "r88/START.HTM",
+    "/solo-sizes.json": "r88/results/sizes.json",
+    "/studio-solo-pico.uf2": "artifacts/miniMIDI-Studio-Solo-pico.uf2",
+    "/studio-solo-pico2.uf2": "artifacts/miniMIDI-Studio-Solo-pico2.uf2",
+    "/weact.js": "web/weact.js",
+    "/miniMIDI-WeAct-Studio.uf2": "artifacts/miniMIDI-WeAct-Studio.uf2",
+    "/miniMIDI-WeAct-Studio.zip": "artifacts/miniMIDI-WeAct-Studio.zip",
+    "/upload.py": "r80/upload.py",
+    "/WeAct.md": "r80/README.md",
     "/studio-pico.uf2": "artifacts/miniMIDI-studio-pico.uf2",
     "/studio-pico2.uf2": "artifacts/miniMIDI-studio-pico2.uf2",
     "/Studio.html": "artifacts/Studio.html",
@@ -214,7 +235,7 @@ class Handler(BaseHTTPRequestHandler):
         if path and (ROOT / path).is_file():
             self.reply(
                 200,
-                (ROOT / path).read_bytes(),
+                content(path),
                 mimetypes.guess_type(path)[0] or "application/octet-stream",
             )
         else:

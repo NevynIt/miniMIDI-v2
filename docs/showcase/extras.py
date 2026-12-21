@@ -12,26 +12,31 @@ def concert(out):
     web = Path("labs/usb-descriptors/web")
     html = (web / "index.html").read_text()
     js = (web / "app.js").read_text()
-    # Ship only the captured peak/cue display. No device controls or server client.
+    # Standalone trace and local render. No device controls or server client.
     brand = html[html.index('<a class="brand"'):html.index('<nav aria-label="Workspace">')]
     start = html.index('<section id="concert-view"')
     panel = html[start:html.index('</section>', start)].replace(' hidden aria-labelledby', ' aria-labelledby')
-    replay = js[js.index("const concert ="):js.index("function concertRoute()")]
+    replay = js[js.index("const concert ="):js.index("// R50 uses")]
     helpers = []
     for name in ("$", "$$", "number", "sequence"):
         helpers.append(next(line for line in js.splitlines() if line.startswith(f"const {name} = ")))
     script = "\n".join(helpers + [replay])
     if any(token in script for token in ("fetch(", "/api/", "WebSocket", "navigator.")):
         raise ValueError("Check replay for non-static dependencies")
+    script = (web / "sound.js").read_text() + "\n" + script + """
+mmSound.configure("Hear cue", concert.audition, "Play Afterglow from the selected cue.");
+"""
     dest = out / "afterglow"
     dest.mkdir()
     copyfile(web / "style.css", dest / "style.css")
+    (dest / "audio").mkdir()
+    copyfile(web / "audio/afterglow.mp3", dest / "audio/afterglow.mp3")
     (dest / "index.html").write_text(f"""<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Afterglow · Silent concert replay · miniMIDI</title>
+<title>Afterglow · Concert replay · miniMIDI</title>
 <link rel="stylesheet" href="style.css">
 <body class="in-concert"><header><div class="shell mast">{brand}
-<span class="r29-badge">Silent replay</span></div></header>
+<span class="r29-badge">Local render</span></div></header>
 <main class="shell">{panel}</section></main>
 <script>{script}</script></body></html>
 """)

@@ -116,7 +116,32 @@
     });
   }
   draw();
+  // This small disk page previews the shipped score without Web Serial or capture.
+  $("sample").onclick = () => {
+    if (!LabSound.enabled) return report("Choose Enable sound first.");
+    stop();
+    LabSound.stop();
+    const { roots, tune, step } = /*score*/{};
+    let at = 0;
+    for (const [i, root] of roots.entries()) {
+      if (!(i % 2)) at += 0.024;
+      const third = root === 50 ? 3 : 4;
+      LabSound.note(root-12, 80, 8*step, at, -0.3);
+      LabSound.note(root+third, 59, 8*step, at, -0.3);
+      for (const [j, k] of tune.entries()) {
+        LabSound.note(root+12+(k ?? third), j%4 ? 72 : 98, step-0.04, at, 0.3, true);
+        at += step;
+      }
+    }
+    report("Original Tide · eight bars with browser instruments. Connect Pico to perform edits.");
+  };
+  window.addEventListener("soundmute", stop);
+  document.addEventListener("click", event => {
+    if (event.target.closest('[data-t="stop"]')) LabSound.stop();
+  });
+  let generation = 0;
   function stop() {
+    generation++;
     cancelAnimationFrame(raf);
     draw();
     stream?.getTracks().forEach((t) => t.stop());
@@ -159,6 +184,9 @@
       report("Monitoring off.");
       return;
     }
+    if (!LabSound.enabled) return report("Choose Enable sound first.");
+    LabSound.stop();
+    const request = ++generation;
     $("monitor").disabled = true;
     try {
       const id = $("input").value,
@@ -168,8 +196,10 @@
       if (/Tide/i.test($("output").selectedOptions[0]?.text)) throw Error("Use headphones for output.");
       context = new AudioContext();
       if (sink) await context.setSinkId(sink);
+      if (request !== generation) return;
       await context.resume();
-      stream = await navigator.mediaDevices.getUserMedia({
+      if (request !== generation) return;
+      const input = await navigator.mediaDevices.getUserMedia({
         audio: {
           deviceId: { exact: id },
           channelCount: 2,
@@ -178,6 +208,11 @@
           autoGainControl: false,
         },
       });
+      if (request !== generation || !LabSound.enabled) {
+        input.getTracks().forEach(t => t.stop());
+        return;
+      }
+      stream = input;
       const meter = context.createAnalyser();
       meter.fftSize = 1024;
       context.createMediaStreamSource(stream).connect(meter).connect(context.destination);

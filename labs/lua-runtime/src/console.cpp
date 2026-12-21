@@ -1,4 +1,10 @@
 #include "station.hpp"
+#if MM_R93
+#include "route.hpp"
+#endif
+#if MM_R69
+#include "record.hpp"
+#endif
 #include <algorithm>
 #include <charconv>
 #include <cstdio>
@@ -202,6 +208,26 @@ std::string Station::status() const {
       s += "port " + std::to_string(i) + " dropped " + std::to_string(ports[i].dropped) + " bytes\n";
   return s;
 }
+void Station::panic() {
+#if MM_R93
+  if (routes) routes->stopped(true);
+#endif
+  synth.panic();
+#if MM_R69
+  recording::owner().panic();
+#endif
+}
+void Station::resumeInput() {
+#if MM_R93
+  if (routes) routes->stopped(false);
+#endif
+#if MM_R86
+  if (synth.controls) synth.controls->stopped(false);
+#endif
+#if MM_R69
+  recording::owner().resumeInput();
+#endif
+}
 bool Station::restore(View data) {
   auto candidate = std::make_unique<Settings>();
   if (!candidate->decode(data)) return false;
@@ -326,6 +352,13 @@ void Station::line(int p, View raw) {
     s.remove_prefix(1);
     s = trim(s);
   }
+#if MM_R69
+  // Allocate on first Lua line. The native escape always works without a VM.
+  if (!direct && mode(p) == Mode::Closed && s != "lua" && s != "help" && s != "?" &&
+      !s.starts_with("eval ") && s != "exit") {
+    if (!exec(p, {}, Mode::Shell)) return;
+  }
+#endif
   if (mode(p) == Mode::Shell && !direct && s != "help" && s != "?") {
     if (running(p)) {
       err("busy, interrupt with Ctrl-C");
@@ -357,8 +390,13 @@ void Station::line(int p, View raw) {
   else if (cmd == "status" || cmd == "shells" || cmd == "tasks")
     c.write(status());
   else if (cmd == "panic") {
-    synth.panic();
+    panic();
     c.write("silenced\n");
+#if MM_R69 || MM_R86
+  } else if (cmd == "resume") {
+    resumeInput();
+    c.write("resumed\n");
+#endif
   } else if (cmd == "stop") {
     auto n = number(s);
     if (unsigned(n) >= nslots || !jobs[n])

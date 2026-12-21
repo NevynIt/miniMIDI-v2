@@ -1,0 +1,447 @@
+{
+  "base": {
+    "rxErrors": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "missing": 0,
+    "wrong": 11008,
+    "multiple": 11008,
+    "intersect": 11008,
+    "opposed": 3922,
+    "first": {
+      "index": 258,
+      "frame": 0,
+      "bit": 2,
+      "owners": "ABC",
+      "readings": [
+        "100",
+        "100",
+        "100"
+      ],
+      "estimate_ns": -81.38,
+      "bin_ns": 36.621
+    },
+    "worst": {
+      "index": 256,
+      "frame": 0,
+      "bit": 0,
+      "owners": "ABC",
+      "readings": [
+        "000",
+        "000",
+        "000"
+      ],
+      "estimate_ns": -81.38,
+      "bin_ns": 40.69
+    },
+    "worst_opposed": {
+      "index": 258,
+      "frame": 0,
+      "bit": 2,
+      "owners": "ABC",
+      "readings": [
+        "100",
+        "100",
+        "100"
+      ],
+      "estimate_ns": -81.38,
+      "bin_ns": 36.621
+    }
+  },
+  "pulse": {
+    "rxErrors": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "missing": 0,
+    "wrong": 0,
+    "first": null,
+    "worst": null,
+    "worst_opposed": null,
+    "all_switches": 450,
+    "window_joins": 4,
+    "unresolved": 176,
+    "unresolved_templates": 80,
+    "minimum": {
+      "epoch": "1",
+      "kind": "entry",
+      "frame": "0",
+      "bit_in_frame": "80",
+      "previous": "A",
+      "next": "B",
+      "index": 336,
+      "status": "switch",
+      "old": "11100",
+      "new": "11100",
+      "gap_ns": 32.552,
+      "bin_ns": 32.552
+    },
+    "wraps": {
+      "epoch": "4",
+      "kind": "entry",
+      "frame": "70304",
+      "bit_in_frame": "0",
+      "previous": "B",
+      "next": "C",
+      "index": 6400,
+      "status": "switch",
+      "old": "11100",
+      "new": "1100",
+      "gap_ns": 32.552,
+      "bin_ns": 36.621
+    }
+  },
+  "guard": {
+    "rxErrors": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "missing": 0,
+    "wrong": 0,
+    "first": null,
+    "worst": null,
+    "worst_opposed": null,
+    "all_switches": 450,
+    "window_joins": 4,
+    "unresolved": 198,
+    "unresolved_templates": 93,
+    "minimum": {
+      "epoch": "4",
+      "kind": "repeat",
+      "frame": "70305",
+      "bit_in_frame": "128",
+      "previous": "B",
+      "next": "C",
+      "index": 6784,
+      "status": "switch",
+      "old": "1110",
+      "new": "11100",
+      "gap_ns": 20.345,
+      "bin_ns": 36.621
+    },
+    "wraps": {
+      "epoch": "2",
+      "kind": "entry",
+      "frame": "32768",
+      "bit_in_frame": "0",
+      "previous": "C",
+      "next": "B",
+      "index": 1280,
+      "status": "switch",
+      "old": "11100",
+      "new": "11000",
+      "gap_ns": 32.552,
+      "bin_ns": 32.552
+    }
+  },
+  "pad": {
+    "rxErrors": [
+      [
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "padCounts": [
+      5910,
+      5265,
+      2937
+    ]
+  },
+  "low": {
+    "falls": 32,
+    "final_clock": 0,
+    "final_B_enabled": 0
+  },
+  "high": {
+    "falls": 32,
+    "final_clock": 1,
+    "final_B_enabled": 0
+  },
+  "starve": {
+    "rxErrors": [
+      [
+        0,
+        1374,
+        0
+      ],
+      [
+        0,
+        1374,
+        0
+      ],
+      [
+        0,
+        1374,
+        0
+      ]
+    ],
+    "missing": 3664,
+    "wrong": 0,
+    "first": null,
+    "worst": null,
+    "worst_opposed": null
+  },
+  "late": {
+    "rxErrors": [
+      [
+        0,
+        1401,
+        3
+      ],
+      [
+        0,
+        1401,
+        0
+      ],
+      [
+        0,
+        1401,
+        0
+      ]
+    ],
+    "missing": 2820,
+    "wrong": 2819,
+    "multiple": 2435,
+    "intersect": 2434,
+    "opposed": 957,
+    "first": {
+      "index": 875,
+      "frame": 2,
+      "bit": 107,
+      "owners": "AB",
+      "readings": [
+        "10",
+        "10",
+        "10"
+      ],
+      "estimate_ns": -32.552,
+      "bin_ns": 32.552
+    },
+    "worst": {
+      "index": 819,
+      "frame": 2,
+      "bit": 51,
+      "owners": "BC",
+      "readings": [
+        "00",
+        "00",
+        "00"
+      ],
+      "estimate_ns": -48.828,
+      "bin_ns": 32.552
+    },
+    "worst_opposed": {
+      "index": 880,
+      "frame": 2,
+      "bit": 112,
+      "owners": "AB",
+      "readings": [
+        "10",
+        "10",
+        "10"
+      ],
+      "estimate_ns": -48.828,
+      "bin_ns": 32.552
+    }
+  },
+  "lockout": {
+    "rxErrors": [
+      [
+        0,
+        1374,
+        0
+      ],
+      [
+        0,
+        1374,
+        0
+      ],
+      [
+        0,
+        1374,
+        0
+      ]
+    ],
+    "missing": 3664,
+    "wrong": 0,
+    "first": null,
+    "worst": null,
+    "worst_opposed": null
+  },
+  "missed": {
+    "rxErrors": [
+      [
+        0,
+        1421,
+        0
+      ],
+      [
+        0,
+        1421,
+        0
+      ],
+      [
+        0,
+        1420,
+        0
+      ]
+    ],
+    "missing": 304,
+    "wrong": 304,
+    "multiple": 304,
+    "intersect": 304,
+    "opposed": 181,
+    "first": {
+      "index": 1410,
+      "frame": 32768,
+      "bit": 130,
+      "owners": "AB",
+      "readings": [
+        "01",
+        "01",
+        "01"
+      ],
+      "estimate_ns": -32.552,
+      "bin_ns": 32.552
+    },
+    "worst": {
+      "index": 1408,
+      "frame": 32768,
+      "bit": 128,
+      "owners": "AB",
+      "readings": [
+        "00",
+        "00",
+        "00"
+      ],
+      "estimate_ns": -48.828,
+      "bin_ns": 32.552
+    },
+    "worst_opposed": {
+      "index": 1413,
+      "frame": 32768,
+      "bit": 133,
+      "owners": "AB",
+      "readings": [
+        "01",
+        "01",
+        "01"
+      ],
+      "estimate_ns": -48.828,
+      "bin_ns": 32.552
+    }
+  },
+  "halt": {
+    "rxErrors": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "missing": 0,
+    "wrong": 0,
+    "first": null,
+    "worst": null,
+    "worst_opposed": null,
+    "all_switches": 450,
+    "window_joins": 4,
+    "unresolved": 186,
+    "unresolved_templates": 83,
+    "minimum": {
+      "epoch": "1",
+      "kind": "entry",
+      "frame": "0",
+      "bit_in_frame": "48",
+      "previous": "B",
+      "next": "C",
+      "index": 304,
+      "status": "switch",
+      "old": "11100",
+      "new": "11000",
+      "gap_ns": 32.552,
+      "bin_ns": 32.552
+    },
+    "wraps": {
+      "epoch": "2",
+      "kind": "entry",
+      "frame": "32768",
+      "bit_in_frame": "0",
+      "previous": "C",
+      "next": "B",
+      "index": 1280,
+      "status": "switch",
+      "old": "11100",
+      "new": "11000",
+      "gap_ns": 32.552,
+      "bin_ns": 32.552
+    }
+  },
+  "reset": {
+    "falls": 32,
+    "final_clock": 0,
+    "final_B_enabled": 14000,
+    "post_reset_B_enabled": 0
+  }
+}

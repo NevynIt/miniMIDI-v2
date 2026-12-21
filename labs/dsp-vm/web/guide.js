@@ -2,7 +2,8 @@ import { Engine, moduleFor } from './engine.js'
 import { hex, describeBytes } from './bytes.js'
 import { instructions } from './opcodes.js'
 import { lesson } from './lesson.js'
-import { learn } from './tutorial.js'
+import { learn, listen } from './tutorial.js'
+import { stepNotes } from './guide-audio.js'
 import { initReference, showReference, operandLinks } from './language.js'
 
 const $ = (id) => document.getElementById(id)
@@ -166,6 +167,8 @@ async function load() {
     engine = new Engine(module)
     phaseBits = engine.build('block:\nret', 48000).binary[5]
     prepare()
+    // Keep the user's PC, register watch and Step / Reset state intact.
+    listen('hearStep', 'Hear step', () => stepNotes(lesson(new Engine(module), selected, phaseBits)))
   } catch (e) {
     report(e)
   }

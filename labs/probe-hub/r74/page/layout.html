@@ -1,0 +1,92 @@
+<header><div class="wrap row">
+  <a class="brand" href="/minimidi" aria-label="miniMIDI Labs index">
+    <svg viewBox="0 0 34 32" width="32" height="32" aria-hidden="true"><path d="M3 19V9m7-5v24m7-16v11m7-18v21m7-15v8" fill="none" stroke="#73e8c8" stroke-linecap="round" stroke-width="3.5"/></svg>
+    miniMIDI <small>LABS</small></a>
+  <nav><a href="./">Probe Hub</a><a href="?">Three ports</a><a class="here" href="?four">Four ports</a></nav>
+  <span class="offline">OFFLINE · WASM</span><button class="sound-toggle" type="button" aria-pressed="false">Enable sound</button>
+</div></header>
+<main class="wrap">
+  <div class="row lead">
+    <div><small>R74 &nbsp; / &nbsp; SPARE RP2040-ZERO</small>
+    <h1>Four serial links, one debugger</h1>
+    <p>Move a board between sockets. Hear each port in order and listen for a short low note when bytes drop.</p></div>
+    <button id="restart">↺ &nbsp; Start over</button>
+  </div>
+  <div id="loading" role="status">Starting the local simulation…</div>
+  <div class="grid" id="rig" hidden>
+    <section class="layout">
+      <div class="row spread"><h2>Probe pins</h2><div class="switch"><button id="face" aria-pressed="true">Front</button><button id="back" aria-pressed="false">Rear</button></div></div>
+      <svg id="map" viewBox="0 0 340 333" role="img"></svg>
+      <div id="caption"></div>
+      <div id="pins"></div>
+      <p class="note"><b>Separate ground return.</b> Route pin 5 to true GND on every socket. GP13 is a signal. Leave 5V, 3V3 and RUN open.</p>
+    </section>
+    <section class="console">
+      <div class="row spread"><h2>Target sockets</h2><small id="clock"></small></div>
+      <div id="ports"></div>
+      <div class="row controls">
+        <button id="run" class="green">Run 1 s</button><button id="run60">60 s</button>
+        <span id="pauseLabel">Pause reader</span>
+        <button id="short">100 ms</button><button id="long">250 ms</button>
+      </div>
+      <div class="line"><div class="row spread"><h3 id="active">SWD released</h3><span id="queue"></span></div>
+        <div class="row controls">
+          <button id="enqueue">Queue write</button><button id="apply">Finish</button>
+          <button id="release">Deselect</button><button id="force">Force release</button>
+        </div>
+      </div>
+      <div class="row controls exchange">
+        <label id="swapLabel" for="peer"></label><select id="peer"></select>
+        <button id="swap">Swap</button><button id="stale">Retry old write</button><button id="loss">Drop owner</button>
+      </div>
+      <div id="event" role="status"></div>
+      <p class="note">Try P2. Select it, queue a write, swap with P3 and retry the old write. Both YDs use the same chip. Their IDs differ by one digit.</p>
+    </section>
+  </div>
+  <section class="guide">
+    <div class="row spread"><h2>Connector guide</h2><div class="row"><a id="csv" download="R74-connectors.csv">Pin table ↓</a><button id="print">Print guide</button></div></div>
+    <p>Proposed keyed sockets, looking into the probe panel with the key up. Mark contact 1 on the left. The wire side mirrors this order. Check continuity unpowered before use.</p>
+    <div id="printMaps"><div><svg id="printFront" viewBox="0 0 340 333"></svg>Component side · USB up</div>
+      <div><svg id="printBack" viewBox="0 0 340 333"></svg>Rear view · USB up</div></div>
+    <div class="guideGrid">
+      <div>
+        <div class="socket"><span>1 · TX</span><span>2 · RX</span><span>3 · CLK</span><span>4 · IO</span><span>5 · GND</span></div>
+        <table><thead><tr><th>Zero</th><th>TX</th><th>RX</th><th>SWCLK</th><th>SWDIO</th><th>Return</th></tr></thead><tbody id="matrix"></tbody></table>
+      </div>
+      <div>
+        <h3>At the other end</h3>
+        <p><b>YD-RP2040</b> &nbsp; TX → GP1 RX, RX ← GP0 TX. Use the labelled SWCLK, SWDIO and GND debug contacts.</p>
+        <p><b>WeAct RP2350B</b> &nbsp; TX → GP33 RX, RX ← GP32 TX. Match SWCLK, SWDIO and GND by label.</p>
+        <p><b>Compute Zero</b> &nbsp; Proposed UART0 on GP1 RX and GP0 TX, plus GND. Leave contacts 3 and 4 open.</p>
+      </div>
+    </div>
+    <p class="note">Use four separate signal paths and a ground return for each full cable. GP13 beside P3 is a signal. Route contact 5 on each socket to true GND. Leave RUN, 3V3 and 5V open. Use 3.3 V logic and independent target power. Keep unknown or unpowered channels released. Never fit this layout to the installed three-port probe.</p>
+  </section>
+  <div class="results">
+    <section>
+      <small>OFFLINE CHECKS</small><h2>Where serial data was lost</h2>
+      <p>Each of three 60-second runs offered 691,200 bytes per direction per port at 115,200 baud. Each run included 600 debug sessions. No unexpected writes or mismatches.</p>
+      <table><thead><tr><th>Reader pause</th><th>P4 peak</th><th>P4 lost</th><th>P1–3 lost</th></tr></thead>
+      <tbody><tr><td>None</td><td>13</td><td>0</td><td>0</td></tr><tr><td>100 ms</td><td>1,164</td><td>0</td><td>0</td></tr><tr><td>250 ms</td><td>2,048</td><td>844</td><td>0</td></tr></tbody></table>
+      <p class="note">Bytes, with a 1 ms host poll and 75 µs serial service. A pause at a different point can give a different total. Time advances only on a run or pause. Debug writes affect local counters.</p>
+      <details><summary>Reproduce from the lab checkout</summary>
+        <pre>bash r74/build.sh
+bash r74/test.sh
+bash r74/wasm.sh
+python3 -B r74/page.py --check</pre>
+        <p>Use the shared clone and pinned SDK. Source build 3329c2b7dee9. The three-port updater refuses the spare UF2.</p>
+      </details>
+    </section>
+    <section>
+      <small>R49 · PHYSICAL CHECKS OPEN</small><h2>Before attaching a board</h2>
+      <p>The spare build reserves 95,308 of 270,336 SRAM bytes and 2,240 of 4,096 USB DPRAM bytes. Two hardware UARTs and two PIO UARTs leave PIO1 full. PIO0 runs one debugger.</p>
+      <ol>
+        <li>Check rear orientation, isolated signals, grounds, power states and plug fit on a spare fixture.</li>
+        <li>Verify the five CDC ports and one CMSIS-DAP interface. Confirm release through startup, disconnect and recovery.</li>
+        <li>Confirm chip family and full ID independently on each attachment. Check both families on every port before enabling family-specific tools.</li>
+        <li>Measure four real UARTs under SWD load. Repeat the stale-write and release checks.</li>
+      </ol>
+      <p class="note">The model supplies power state, board identity, UART clocks and SWD replies. This cable has no automatic power or replacement sensor.</p>
+    </section>
+  </div>
+</main>

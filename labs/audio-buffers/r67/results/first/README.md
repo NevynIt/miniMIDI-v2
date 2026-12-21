@@ -1,0 +1,1 @@
+The first image started B and C transmit pairs at bit 33. The capture DMA missed one mirrored BCLK falling edge on seven board traces. The failed windows were all blank guards. The replay rejects the entire affected observation. The original C to A pulse receiver also reported payload errors at positions 8,945, 8,958, 9,154 and 9,692 of the deliberately slipped legacy run.

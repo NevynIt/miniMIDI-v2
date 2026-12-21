@@ -1,0 +1,496 @@
+import { test, expect } from "@playwright/test";
+import { pathToFileURL } from "node:url";
+
+// Chromium itself is muted. Probe the actual last node before the destination
+// and watch HTML media separately, including voices which never enter the DOM.
+async function monitor(page) {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript(() => {
+    window.voices = [];
+    window.starts = [];
+    window.outputs = [];
+    const connect = AudioNode.prototype.connect;
+    AudioNode.prototype.connect = function (node, ...args) {
+      if (node === this.context.destination) {
+        const meter = this.context.createAnalyser();
+        meter.fftSize = 1024;
+        connect.call(this, meter);
+        window.outputs.push({ node: this, meter });
+      }
+      return connect.call(this, node, ...args);
+    };
+    window.peak = () =>
+      Math.max(
+        0,
+        ...window.outputs.map(({ meter }) => {
+          const data = new Float32Array(meter.fftSize);
+          meter.getFloatTimeDomainData(data);
+          return Math.max(...data.map(Math.abs));
+        }),
+      );
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      window.voices.push(this);
+      return play.call(this);
+    };
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (this.buffer?.length > 512) window.starts.push(this.buffer);
+      return start.apply(this, args);
+    };
+  });
+  return errors;
+}
+async function toggle(page, on, key = "Enter") {
+  const button = page.getByRole("button", {
+    name: on ? "Enable sound" : "Mute sound",
+    exact: true,
+  });
+  await expect(button).toHaveCount(1);
+  await button.press(key);
+  await expect(button).toHaveCount(0);
+  await expect(page.locator("#sound")).toHaveAttribute(
+    "aria-pressed",
+    String(on),
+  );
+}
+async function silent(page) {
+  await expect.poll(() => page.evaluate(() => window.peak())).toBe(0);
+  expect(
+    await page.evaluate(() => window.voices.every((a) => a.paused || a.muted)),
+  ).toBe(true);
+}
+async function mute(page) {
+  // Read synchronously on the actual click, before a render quantum elapses.
+  await page.evaluate(() => {
+    document.querySelector("#sound").addEventListener(
+      "click",
+      () => {
+        window.closedGate =
+          window.outputs.every(({ node }) => node.gain.value === 0) &&
+          window.voices.every((a) => a.paused || a.muted);
+      },
+      { once: true },
+    );
+  });
+  await toggle(page, false, "Space");
+  expect(await page.evaluate(() => window.closedGate)).toBe(true);
+  await silent(page);
+}
+async function signal(page) {
+  await expect
+    .poll(() => page.evaluate(() => window.peak()))
+    .toBeGreaterThan(0.0001);
+}
+async function lastReed(page) {
+  return page.evaluate(() => {
+    const b = window.starts.at(-1);
+    return Array.from({ length: b.numberOfChannels }, (_, ch) => {
+      const samples = Int16Array.from(b.getChannelData(ch), (x) => x * 65536);
+      let crc = -1;
+      for (const x of new Uint8Array(samples.buffer)) {
+        crc ^= x;
+        for (let i = 0; i < 8; i++)
+          crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+      }
+      return [
+        b.length,
+        b.sampleRate,
+        (~crc >>> 0).toString(16).padStart(8, "0"),
+      ];
+    });
+  });
+}
+test("Reed plays the exact rich, APC and fallback renders, cancelling edits and mute", async ({
+  page,
+}) => {
+  const errors = await monitor(page);
+  await page.goto("/#r90");
+  await page.click("#reedPlay");
+  await expect(page.locator("#reedPlayback")).toContainText("Enable sound");
+  await toggle(page, true);
+  expect(
+    await page.evaluate(() => [window.starts.length, window.outputs.length]),
+  ).toEqual([0, 0]);
+  async function check(crc) {
+    await expect(page.locator("#reedChecksum")).toContainText(crc);
+    await page.click("#reedPlay");
+    await expect(page.locator("#reedCursor")).toBeVisible();
+    await signal(page);
+    const channel = [184320, 48000, crc];
+    expect(await lastReed(page)).toEqual([channel, channel]);
+  }
+  await check("38df0953");
+  const frame = page.frameLocator("#reedFrame");
+  await frame.getByRole("slider", { name: "Drive" }).press("ArrowRight");
+  await expect(page.locator("#reedCursor")).toBeHidden();
+  await silent(page);
+  await check("42465b4e");
+  await page.getByLabel("Increase Tone").click();
+  await check("31efdbd0");
+  await page.click("#reedSave");
+  await page.click("#reedToggle");
+  await frame.locator("#level").press("ArrowRight");
+  await check("ec93d379");
+  await mute(page);
+  await expect(page.locator("#reedCursor")).toBeHidden();
+  await toggle(page, true);
+  await silent(page);
+  expect(await page.evaluate(() => window.starts.length)).toBe(4);
+  await check("ec93d379");
+  await page.click("#reedBack");
+  await silent(page);
+  await page.reload();
+  await expect(page.locator("#sound")).toHaveText("Mute sound");
+  await silent(page);
+  expect(errors).toEqual([]);
+});
+
+test("NIGHT 8 stops in flight and during playback, with no scheduled replay on re-enable", async ({
+  page,
+}) => {
+  const errors = await monitor(page);
+  await page.goto("/#r46");
+  await toggle(page, true);
+  await page.evaluate(() => {
+    document.querySelector("#nightPlay").click();
+    document.querySelector("#sound").click();
+    document.querySelector("#sound").click();
+  });
+  await page.click("#nightPlay");
+  await signal(page);
+  expect(await page.evaluate(() => window.starts.length)).toBe(1);
+  await mute(page);
+  await expect(page.locator("#nightCursor")).toBeHidden();
+  await toggle(page, true);
+  await silent(page);
+  expect(await page.evaluate(() => window.starts.length)).toBe(1);
+  expect(errors).toEqual([]);
+});
+
+test("all three A/B songs and both generated banks pass through the sound switch", async ({
+  page,
+}) => {
+  const errors = await monitor(page);
+  await page.goto("/#compare");
+  await expect(page.locator("#bankA option")).toHaveCount(2);
+  await page.click("#abPlay");
+  await expect(page.locator("#abStatus")).toContainText("Muted");
+  await silent(page);
+  for (const i of [0, 1, 2]) {
+    await toggle(page, true);
+    await page.selectOption("#song", { index: i });
+    await silent(page);
+    await page.click("#abPlay");
+    await signal(page);
+    await page
+      .locator(".abSide")
+      .nth(i % 2)
+      .click();
+    await signal(page);
+    await mute(page);
+    await expect(page.locator("#abPlay")).toContainText("Play");
+  }
+  expect(errors).toEqual([]);
+});
+
+test("demo phrases, original samples, SoundFonts and prepared voices share one mute", async ({
+  page,
+}) => {
+  const errors = await monitor(page);
+  await page.goto("/");
+  // A preference from before opt-in must not initiate playback.
+  await page.evaluate(() => localStorage.setItem("miniMIDI.autoplay", "on"));
+  await page.click("#demo");
+  await page.click("#riff");
+  await page.click("#samplePlay");
+  expect(await page.evaluate(() => window.voices.length)).toBe(0);
+  await toggle(page, true, "Space");
+  await expect(page.locator("#keys .lit")).toHaveCount(0);
+  await page.click("#riff");
+  await expect
+    .poll(() =>
+      page.evaluate(() => window.voices.some((a) => !a.muted && !a.paused)),
+    )
+    .toBe(true);
+  await mute(page);
+  await toggle(page, true);
+  await page.locator("#sample").selectOption({ index: 1 });
+  await silent(page);
+  await page.click("#samplePlay");
+  await expect
+    .poll(() => page.locator("audio").evaluate((a) => a.currentTime))
+    .toBeGreaterThan(0);
+  await mute(page);
+  await expect(page.locator("#keys .lit")).toHaveCount(0);
+  expect(await page.evaluate(() => window.voices.length)).toBe(2);
+  for (const name of ["Cloud Keys", "Copper Pluck"]) {
+    await page.getByRole("button", { name: "Open " + name }).click();
+    await expect(page.locator("#patchLabel")).toContainText(name);
+    await toggle(page, true);
+    await silent(page);
+    await page.keyboard.down("s");
+    await signal(page);
+    await mute(page);
+    await page.keyboard.up("s");
+    await expect(page.locator("#keys .lit")).toHaveCount(0);
+  }
+  await page.click("#closePlay");
+  await page.locator(".samplePrepare").first().click();
+  await page.click("#sMake");
+  await page.click("#sPlay");
+  await silent(page);
+  await toggle(page, true);
+  await page.click("#sWet");
+  await page.click("#sPlay");
+  await signal(page);
+  await mute(page);
+  await expect(page.locator("#sPlay")).toContainText("Phrase");
+  await toggle(page, true);
+  await silent(page);
+  await page.click("#sClose");
+  await expect(page.locator("main > header #sound")).toHaveText("Mute sound");
+  expect(await page.evaluate(() => window.outputs.length)).toBe(1);
+  expect(errors).toEqual([]);
+});
+
+test("the header stays accessible on narrow routes and in both modal players", async ({
+  page,
+}) => {
+  const errors = await monitor(page);
+  await page.route("**/minimidi", (route) =>
+    route.fulfill({ contentType: "text/html", body: "Labs menu" }),
+  );
+  await page.setViewportSize({ width: 320, height: 780 });
+  for (const section of [
+    "#library",
+    "#r46",
+    "#compare",
+    "#r90",
+    "player",
+    "sampler",
+  ]) {
+    await page.goto(section.startsWith("#") ? "/" + section : "/");
+    if (section === "player" || section === "sampler") {
+      await page.click("#demo");
+      await page.waitForSelector("#keys button");
+      if (section === "sampler") {
+        await page.click("#closePlay");
+        await page.locator(".samplePrepare").first().click();
+        await page.click("#sMake");
+        await page.locator("#sPlay").waitFor();
+      }
+    }
+    const brand = page.getByRole("link", { name: "miniMIDI Labs" });
+    await expect(brand).toHaveCount(1);
+    await expect(brand).toHaveAttribute("href", "/minimidi");
+    await expect(brand).toHaveText("miniMIDI");
+    await expect(brand.locator("svg")).toBeInViewport();
+    await expect(page.locator("header #sound")).toBeInViewport();
+    await expect(page.locator("header #sound")).toHaveText("Enable sound");
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(320);
+    if (section === "sampler" || section === "#compare")
+      await brand.locator("svg").click();
+    else await brand.press("Enter");
+    await expect(page).toHaveURL(/\/minimidi$/);
+  }
+  expect(errors).toEqual([]);
+});
+
+test("playable HTML preserves both editor states offline, including sound opt-in and home", async ({
+  page,
+}, info) => {
+  const errors = await monitor(page);
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto("/#r90");
+  await toggle(page, true);
+  await page.waitForSelector("#reedChecksum:text('38df0953')");
+  await page.getByLabel("Increase Drive").click();
+  await page.click("#reedSave");
+  await expect(page.locator("#reedRevision")).toHaveText("Rev 2 · Saved");
+  const copies = [];
+  for (const name of ["rich", "tiny"]) {
+    if (name === "tiny") {
+      await page.click("#reedToggle");
+      await page.frameLocator("#reedFrame").locator("#tone").waitFor();
+    }
+    const wait = page.waitForEvent("download");
+    await page.click("#reedWeb");
+    const path = info.outputPath(name + ".html");
+    await (await wait).saveAs(path);
+    copies.push(pathToFileURL(path).href);
+  }
+  await page.route("**/minimidi", (route) =>
+    route.fulfill({ contentType: "text/html", body: "Labs menu" }),
+  );
+  for (const url of copies) {
+    await page.context().setOffline(true);
+    await page.goto(url);
+    const home = page.locator("header a.brand");
+    await expect(home).toHaveAttribute(
+      "href",
+      "http://127.0.0.1:4179/minimidi",
+    );
+    await expect(home.locator("svg")).toBeInViewport();
+    expect((await home.locator("svg").boundingBox()).height).toBeLessThan(30);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(320);
+    await page.click("#listen");
+    await expect(page.locator("#playStatus")).toContainText("Enable sound");
+    await toggle(page, true);
+    expect(await page.evaluate(() => window.outputs.length)).toBe(0);
+    await page.click("#listen");
+    await signal(page);
+    expect((await lastReed(page))[0]).toEqual([184320, 48000, "42465b4e"]);
+    await page.locator("input[type=range]").nth(1).press("ArrowRight");
+    await silent(page);
+    await page.click("#listen");
+    await signal(page);
+    expect((await lastReed(page))[0]).toEqual([184320, 48000, "31efdbd0"]);
+    await mute(page);
+    await page.context().setOffline(false);
+    await home.press("Enter");
+    await expect(page).toHaveURL(/\/minimidi$/);
+  }
+  expect(errors).toEqual([]);
+});
+
+test("same-origin tabs remember sound and stop one another without autoplay", async ({
+  page,
+  context,
+}) => {
+  const errors = await monitor(page);
+  const peer = await context.newPage();
+  const peerErrors = await monitor(peer);
+  await page.goto("/#r46");
+  const key = "minimidi.sound";
+  const preference = (p) => p.evaluate((k) => localStorage.getItem(k), key);
+  expect(await preference(page)).toBeNull();
+  await toggle(page, true);
+  expect(await preference(page)).toBe("on");
+  await peer.goto("/#r90");
+  await expect(peer.locator("#sound")).toHaveText("Mute sound");
+  expect(
+    await peer.evaluate(() => [window.outputs.length, window.starts.length]),
+  ).toEqual([0, 0]);
+  await peer.click("#reedPlay");
+  await signal(peer);
+  await mute(page);
+  await expect(peer.locator("#sound")).toHaveText("Enable sound");
+  await expect(peer.locator("#reedCursor")).toBeHidden();
+  await silent(peer);
+  expect(await preference(peer)).toBe("off");
+  await peer.reload();
+  await expect(peer.locator("#sound")).toHaveAttribute("aria-pressed", "false");
+  await toggle(peer, true);
+  await expect(page.locator("#sound")).toHaveText("Mute sound");
+  expect(await page.evaluate(() => window.starts.length)).toBe(0);
+  await page.click("#nightPlay");
+  await signal(page);
+  await mute(peer);
+  await expect(page.locator("#nightCursor")).toBeHidden();
+  await silent(page);
+  await peer.evaluate((k) => localStorage.setItem(k, "on"), key);
+  await expect(page.locator("#sound")).toHaveAttribute("aria-pressed", "true");
+  await silent(page);
+  await peer.evaluate((k) => localStorage.removeItem(k), key);
+  await expect(page.locator("#sound")).toHaveText("Enable sound");
+  expect(await preference(peer)).toBeNull();
+  await toggle(page, true);
+  await peer.evaluate(() => localStorage.clear());
+  await expect(page.locator("#sound")).toHaveText("Enable sound");
+  expect(await preference(peer)).toBeNull();
+  expect([...errors, ...peerErrors]).toEqual([]);
+});
+
+test("pageshow restores exact values and pagehide never saves a mute", async ({
+  page,
+}) => {
+  const errors = await monitor(page);
+  await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("minimidi.sound", "ON"));
+  await page.reload();
+  await expect(page.locator("#sound")).toHaveText("Enable sound");
+  expect(
+    await page.evaluate(() => localStorage.getItem("minimidi.sound")),
+  ).toBe("ON");
+  await page.evaluate(() => {
+    localStorage.setItem("minimidi.sound", "on");
+    window.dispatchEvent(
+      new PageTransitionEvent("pageshow", { persisted: true }),
+    );
+  });
+  await expect(page.locator("#sound")).toHaveText("Mute sound");
+  expect(await page.evaluate(() => window.voices.length)).toBe(0);
+  await page.click("#demo");
+  await expect
+    .poll(() =>
+      page.evaluate(() => window.voices.some((a) => !a.paused && !a.muted)),
+    )
+    .toBe(true);
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new PageTransitionEvent("pagehide", { persisted: true }),
+    ),
+  );
+  await silent(page);
+  expect(
+    await page.evaluate(() => localStorage.getItem("minimidi.sound")),
+  ).toBe("on");
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new PageTransitionEvent("pageshow", { persisted: true }),
+    ),
+  );
+  await expect(page.locator("dialog #sound")).toHaveText("Mute sound");
+  await silent(page);
+  await page.evaluate(() => {
+    localStorage.setItem("minimidi.sound", "off");
+    window.dispatchEvent(
+      new PageTransitionEvent("pageshow", { persisted: true }),
+    );
+  });
+  await expect(page.locator("dialog #sound")).toHaveText("Enable sound");
+  expect(errors).toEqual([]);
+});
+
+for (const failure of ["access", "write"])
+  test(
+    "manual play and mute survive blocked storage " + failure,
+    async ({ page }) => {
+      const errors = await monitor(page);
+      await page.addInitScript((mode) => {
+        const deny = () => {
+          throw new DOMException("Blocked", "SecurityError");
+        };
+        if (mode === "access")
+          Object.defineProperty(window, "localStorage", { get: deny });
+        else Storage.prototype.setItem = deny;
+      }, failure);
+      await page.goto("/#r90");
+      await toggle(page, true);
+      await page.evaluate(() => {
+        window.dispatchEvent(new PageTransitionEvent("pagehide"));
+        window.dispatchEvent(new PageTransitionEvent("pageshow"));
+      });
+      await expect(page.locator("#sound")).toHaveText("Mute sound");
+      await page.click("#reedPlay");
+      await signal(page);
+      await mute(page);
+      if (failure === "write") {
+        const peer = await page.context().newPage();
+        await peer.goto("/");
+        await toggle(page, true);
+        await page.click("#reedPlay");
+        await signal(page);
+        await peer.evaluate(() => localStorage.setItem("minimidi.sound", "off"));
+        await expect(page.locator("#sound")).toHaveText("Enable sound");
+        await silent(page);
+      }
+      expect(errors).toEqual([]);
+    },
+  );

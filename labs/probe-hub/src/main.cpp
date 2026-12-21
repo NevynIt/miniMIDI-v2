@@ -21,7 +21,14 @@ extern volatile uint32_t __StackBottom[], __StackTop[];
 
 // The updater validates this marker in the actual UF2, before requesting a reboot.
 bi_decl(bi_program_version_string(HUB_BUILD));
+#ifdef HUB_FOUR
+// Distinct product and marker. The three-port updater must refuse this harness.
+bi_decl(bi_program_feature("PROBE-HUB4:RP2040-ZERO:" HUB_BUILD "!"));
+static_assert(CFG_TUD_CDC == 5 && CFG_TUD_INTERFACE_MAX >= 11 && CFG_TUD_ENDPPOINT_MAX >= 12);
+static_assert(offsetof(usb_device_dpram_t, epx_data) == 0x180);
+#else
 bi_decl(bi_program_feature("PROBE-HUB:RP2040-ZERO:" HUB_BUILD "!"));
+#endif
 using namespace hub;
 namespace {
 constexpr uint8_t outEp = 1, inEp = 0x81;
@@ -162,7 +169,7 @@ void commands() {
         if (state.action != Action::none) {
             // No later command or UART operation may get ahead of BOOTSEL.
             state.invalidate();
-            for (unsigned s = 1; s <= 3; s++)
+            for (unsigned s = 1; s <= HUB_PORTS; s++)
                 if (board.ports[s - 1].enabled)
                     board.uart(s, false);
             restartAt = time_us_32();
@@ -270,10 +277,16 @@ extern "C" void tud_cdc_line_state_cb(uint8_t i, bool dtr, bool) {
     if (!i && !dtr) {
         line.clear();
         tud_cdc_n_read_flush(0);
+#ifdef HUB_FOUR
+        // The spare requires an owner throughout a commissioned session.
+        // Defer cleanup to poll(), outside the TinyUSB line-state callback.
+        if (state.action == Action::none)
+            interrupted = true;
+#endif
     }
 }
 extern "C" void tud_cdc_line_coding_cb(uint8_t i, cdc_line_coding_t const *c) {
-    if (i && i <= 3)
+    if (i && i <= HUB_PORTS)
         bridge_coding(i, *c);
 }
 int main() {

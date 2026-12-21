@@ -69,7 +69,8 @@ page = page.replace("/*MONITOR*/", (root / "monitor.js").read_text())
 page = page.replace("/*PERFORM*/", (root / "perform.css").read_text()).replace(
     "<!--PERFORM-->", (root / "perform.html").read_text()
 )
-page = page.replace("/*PLAYER*/", (root / "perform.js").read_text())
+player = (root / "perform.js").read_text().replace("/*COVERS*/\n", (root / "covers.js").read_text())
+page = page.replace("/*PLAYER*/", player)
 page = page.replace(
     '<script src="BUILD.JS"></script>', "<script>" + (out / "BUILD.JS").read_text() + "</script>"
 )

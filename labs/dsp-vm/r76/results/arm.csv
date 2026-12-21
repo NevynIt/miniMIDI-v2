@@ -1,0 +1,5 @@
+board,variant,flash,deltaFlash,staticSRAM,deltaSRAM,heapCeiling
+pico2,stock,1441864,0,179516,0,336580
+pico2,night,1653040,211176,221676,42160,294420
+pico,stock,1455140,0,183824,0,70128
+pico,night,1673764,218624,226176,42352,27776

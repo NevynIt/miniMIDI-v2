@@ -1,11 +1,12 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
 <title>Five minutes around the tape · miniMIDI R15</title>
 <style>
 *{box-sizing:border-box}body{max-width:980px;margin:auto;padding:0 3vw 48px;background:#f6f5ee;color:#192923;font:16px/1.5 system-ui,sans-serif}
-header,header a,.key,dl{display:flex;align-items:center}header{justify-content:space-between;border-bottom:1px solid #bec7be;height:72px}
-header a{gap:8px;font-size:21px;font-weight:720;color:inherit;text-decoration:none;letter-spacing:-.04em}
-header span,.caption,dt{font:13px/1.4 monospace}h1{font-size:clamp(34px,6vw,60px);letter-spacing:-.055em;line-height:1.04;margin:36px 0 14px}
+.key,dl{display:flex;align-items:center}
+.division{border-left:1px solid #bdc5bb;padding-left:16px}.report{margin-top:24px;font:13px monospace}
+.caption,dt{font:13px/1.4 monospace}h1{font-size:clamp(34px,6vw,60px);letter-spacing:-.055em;line-height:1.04;margin:14px 0}
 p{max-width:78ch;margin:12px 0 22px;color:#445551}h2{font-size:24px;letter-spacing:-.04em;margin:28px 0 8px}
 article{background:#14231e;border-radius:20px;padding:24px;color:#f6fff8}input{position:absolute;opacity:0}
 label{cursor:pointer;display:inline-block;font-size:15px;font-weight:650;border:1px solid #778f83;border-radius:8px;padding:8px 18px;margin:0 5px 16px 0}
@@ -13,15 +14,85 @@ input:checked+label{background:#bafa86;color:#16221f;border-color:#bafa86}input:
 .view{display:none}#q8:checked~.d8,#q32:checked~.d32{display:block}
 .key{gap:22px;border-top:1px solid #374b42;padding:16px 0 10px;flex-wrap:wrap}
 .key>*{font:14px monospace}.key>*:before{content:"";display:inline-block;width:10px;height:10px;background:currentColor;margin-right:7px}
-b{color:#bafa86}i{color:#7ec5ff}em{color:#ff856f}svg{display:block;width:100%;font-family:monospace}
+b{color:#bafa86}i{color:#7ec5ff}em{color:#ff856f}article svg{display:block;width:100%;font-family:monospace}
 .caption{color:#afc7bc;text-align:center}dl{gap:18px;flex-wrap:wrap;justify-content:space-between;margin:20px 0 0}
 dt{color:#afc7bc}dd{margin:0;font-size:clamp(21px,3vw,30px);letter-spacing:-.03em}
 .table{overflow:auto}table{width:100%;border-spacing:4px;text-align:right;font:14px monospace;white-space:nowrap}th,td{padding:9px}
 .ok,.miss{text-align:center;border-radius:5px}.ok{background:#c9e8d5}.miss{background:#f0d8cf}
 small{font-size:13px;color:#51665a}strong{color:#153b2a}
-@media(max-width:600px){article{padding:15px}header span,.caption,dt{font-size:11px}.key{gap:10px}.key>*{font-size:11px}dl div{width:45%}label{padding:8px 12px}th,td{padding:6px}}
+@media(max-width:600px){article{padding:15px}.caption,dt{font-size:11px}.key{gap:10px}.key>*{font-size:11px}dl div{width:45%}label{padding:8px 12px}th,td{padding:6px}}
+/* One persistent monitor for the whole workbench, including deep links. */
+html {scroll-padding-top:82px}
+header.lab-header {
+  position:sticky;top:0;z-index:10;display:flex;align-items:center;height:auto;
+  padding:13px 0;gap:16px;background:var(--paper,#f6f5ee);border-bottom:1px solid #bec7be;
+}
+.lab-header .brand {display:inline-flex;align-items:center;gap:7px;letter-spacing:-.04em;
+  font-size:21px;font-weight:700;color:inherit;text-decoration:none}
+.lab-header .brand svg {width:31px;color:#245344}
+.lab-header .division {white-space:nowrap;font-size:15px}
+.lab-header nav {margin-left:auto;display:flex;gap:6px;align-items:center}
+.lab-header nav a.mono {text-align:center;padding:9px 10px;font-size:13px;margin:0;
+  color:#183e33;font-weight:500;line-height:1.2;border-radius:7px;text-decoration:none}
+.lab-header nav a.mono:hover {text-decoration:underline;text-underline-offset:3px}
+.lab-header nav a[href="#switchback"] {background:#d6e5dc}
+.lab-header nav .r15-link {background:#f1ddc2}
+#sound,.preview button {display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:42px;padding:8px 14px;cursor:pointer;font:inherit;font-weight:650;font-size:14px;
+  border:0;border-radius:9px;white-space:nowrap}
+#sound {order:1;margin-left:auto;min-width:151px;background:#245344;color:#fff}
+#sound:hover {background:#18392f}
+#sound[aria-pressed=true],.preview button {background:#cafa81;color:#14211e}
+#sound[aria-pressed=true]:hover,.preview button:hover {background:#dcffa5}
+#sound[aria-pressed=false] .on,#sound[aria-pressed=true] .off {display:none}
+#sound-tip {position:absolute;top:100%;right:0;max-width:100%}
+#sound-tip:not(:empty) {
+  color:white;background:#245344;padding:8px 14px;border-radius:0 0 8px 8px;font-size:14px}
+.lab-header :focus-visible,.preview button:focus-visible {outline:3px solid #4195eb;outline-offset:3px}
+.preview {margin-top:17px;padding-top:16px;border-top:1px solid #42564f;display:flex;
+  align-items:center;gap:10px 16px;flex-wrap:wrap}
+.preview button::before {content:"";border-block:6px solid transparent;border-left:10px solid}
+.preview button.playing {background:#f4f3ec}
+.preview button.playing::before {border:0;width:10px;height:10px;background:currentColor}
+.preview span {flex:1 1 270px;color:#cedfd6;font-size:14px;line-height:1.45}
+.tape-link {display:block;padding:24px 0 42px;border-top:1px solid #bec7be;color:#245344;font-weight:600}
+@media(max-width:1130px) {
+  .lab-header .division {display:none}
+}
+@media(max-width:940px) {
+  .lab-header nav {gap:4px}
+  .lab-header nav a.mono {padding:9px 7px;font-size:12px}
+}
+@media(max-width:815px) {
+  html {scroll-padding-top:108px}
+  header.lab-header {flex-wrap:wrap;gap:8px;padding:8px 0}
+  .lab-header .brand {font-size:19px;gap:4px}
+  .lab-header .brand svg {width:26px}
+  #sound {order:0;min-width:136px;padding-inline:9px;font-size:13px}
+  .lab-header nav {display:grid;grid-template-columns:repeat(9,minmax(0,1fr));width:100%;gap:3px}
+  .lab-header nav a.mono {padding:8px 0;font-size:clamp(11px,3vw,13px)}
+}
+@media(max-width:550px) {
+  .preview span {font-size:13px}
+}
 </style>
-<header><a href="/minimidi" aria-label="miniMIDI Labs index"><svg style="width:28px" aria-hidden="true" viewBox="0 0 32 32"><path d="M3 19V12M9 5V27M15 10V22M21 2V30M27 8V24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>miniMIDI</a><span>R15 · OFFLINE SIMULATION</span></header>
+<body>
+<header class="lab-header">
+  <a class="brand" href="/minimidi" aria-label="miniMIDI Labs index">
+    <svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><path d="M3 19V12M9 5V27M15 10V22M21 2V30M27 8V24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>miniMIDI
+  </a>
+  <span class="division">Audio Buffers</span>
+  <button type="button" id="sound" aria-pressed="false" aria-describedby="sound-tip">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 9h4l5-4v14l-5-4H3z"/>
+      <path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 9q3 3 0 6m3-9q6 6 0 12"/>
+    </svg>
+    <span>Enable sound</span>
+  </button>
+  <span role="status" id="sound-tip"></span>
+</header>
+<main>
+<div class="report">R15 · OFFLINE SIMULATION</div>
 <h1>Five minutes around the tape</h1>
 <p>Keep recording while a second head plays backwards. Just before the first wrap, one write takes 252 ms instead of 2 ms. Switch queue depths to see how much of the pause the tape can absorb.</p>
 <article aria-label="Queue depth per read head and writer">
@@ -72,5 +143,219 @@ small{font-size:13px;color:#51665a}strong{color:#153b2a}
 <tbody><tr><th>2</th><td>24,976</td><td class="ok">10</td><td class="miss">0</td><td class="miss">0</td><td class="miss">0</td><td class="miss">0</td><td class="miss">0</td></tr><tr><th>4</th><td>37,320</td><td class="ok">10</td><td class="ok">10</td><td class="miss">0</td><td class="miss">0</td><td class="miss">0</td><td class="miss">0</td></tr><tr><th>8</th><td>62,008</td><td class="ok">10</td><td class="ok">10</td><td class="ok">10</td><td class="miss">0</td><td class="miss">0</td><td class="miss">0</td></tr><tr><th>16</th><td>111,384</td><td class="ok">10</td><td class="ok">10</td><td class="ok">10</td><td class="ok">10</td><td class="miss">0</td><td class="miss">0</td></tr><tr><th>32</th><td>210,136</td><td class="ok">10</td><td class="ok">10</td><td class="ok">10</td><td class="ok">10</td><td class="ok">10</td><td class="miss">0</td></tr></tbody></table></div>
 <h2>A queue buys time</h2>
 <p>At 7.79 ms per write, seven of ten traces completed 61 seconds without a fault. Only three stayed clean through 601 seconds on the same tape. With a five-minute tape, two passed. Leave time for the reads, writes and other work on every turn.</p>
-<small>48 kHz stereo · PCM16 · 32 frames per DSP call · 2,048 bytes per storage request. Measured R13 read durations replayed in order. All writes and stalls are modeled. No card, audio device or sound library participated.</small>
+<small>48 kHz stereo · PCM16 · 32 frames per DSP call · 2,048 bytes per storage request. Measured R13 read durations replayed in order. All writes and stalls are modeled. The preview maps the logged misses onto the first twelve Switchback notes. The original simulation used no card, audio device or sound library.</small>
+</main>
+<script>'use strict';
+
+const sound = (() => {
+  const toggle = document.getElementById('sound');
+  const tip = document.getElementById('sound-tip');
+  const rate = 48000;
+  const key = 'minimidi.sound';
+  let enabled = false, storage;
+  let context, output, current, returnTo;
+  const brand = document.querySelector('.brand');
+  if (['file:', 'blob:'].includes(location.protocol) && brand.getAttribute('href') === '/minimidi') {
+    brand.href = 'https://ai.dweomyr.it/minimidi';
+  }
+
+  function setEnabled(on) {
+    enabled = on;
+    if (!enabled) disconnect();
+    toggle.setAttribute('aria-pressed', enabled);
+    toggle.querySelector('span').textContent = enabled ? 'Mute sound' : 'Enable sound';
+    tip.textContent = '';
+  }
+
+  function restore() {
+    let value;
+    try {
+      storage = window.localStorage;
+      value = storage.getItem(key);
+    } catch {
+      return; // Keep this page's choice when storage is blocked.
+    }
+    setEnabled(value === 'on');
+  }
+
+  function stop(button) {
+    if (current && (!button || current.button === button)) current.stop();
+  }
+
+  function disconnect() {
+    // Disconnect before stopping. This also cuts any four-ms edit fades.
+    output?.disconnect();
+    stop();
+    context?.close();
+    context = output = null;
+    returnTo = null;
+  }
+
+  toggle.onblur = () => {
+    returnTo = null;
+    tip.textContent = '';
+  };
+  toggle.onclick = () => {
+    setEnabled(!enabled);
+    try {
+      storage?.setItem(key, enabled ? 'on' : 'off');
+    } catch {
+      // Private or read-only storage still allows a local toggle.
+    }
+    if (enabled) returnTo?.focus({preventScroll:true});
+  };
+  restore();
+  window.addEventListener('pageshow', restore);
+  window.addEventListener('pagehide', disconnect);
+  window.addEventListener('storage', event => {
+    if (event.storageArea && event.storageArea !== storage) return;
+    if (event.key === key || event.key === null) setEnabled(event.newValue === 'on');
+  });
+
+  // Only a playback gesture opens audio, including after a remote opt-in.
+  function openAudio() {
+    if (context?.state === 'running') return true;
+    try {
+      if (!context) {
+        context = new AudioContext();
+        output = context.createGain();
+        output.connect(context.destination);
+      }
+      const session = context;
+      tip.textContent = '';
+      session.resume().catch(() => {
+        if (context !== session) return;
+        disconnect();
+        tip.textContent = 'Browser audio is unavailable. Try Play again.';
+      });
+      return true;
+    } catch {
+      disconnect();
+      tip.textContent = 'This browser could not open audio.';
+      return false;
+    }
+  }
+
+  // A single finite buffer owns the monitor. Enabling it never schedules a note.
+  function enabledFor(button) {
+    if (!enabled) {
+      returnTo = button;
+      tip.textContent = 'Choose Enable sound, then press Play.';
+      toggle.focus({preventScroll:true});
+    }
+    return enabled;
+  }
+
+  function play(button, render, {offset = 0, progress, finish} = {}) {
+    if (!enabledFor(button) || !openAudio()) return;
+    stop();
+    const pcm = render();
+    const buffer = context.createBuffer(1, pcm.length, rate);
+    buffer.copyToChannel(pcm, 0);
+    const source = context.createBufferSource(), gain = context.createGain();
+    source.buffer = buffer;
+    source.connect(gain).connect(output);
+    const start = context.currentTime;
+    const position = () => Math.min(pcm.length, offset + Math.round((context.currentTime - start)*rate));
+    let tick;
+    function frame() {
+      progress(position());
+      tick = requestAnimationFrame(frame);
+    }
+    function done(ended) {
+      cancelAnimationFrame(tick);
+      current = null;
+      button.classList.remove('playing');
+      progress?.(ended ? pcm.length : position());
+      finish?.();
+    }
+    current = {button, stop() {
+      const now = context.currentTime;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(gain.gain.value, now);
+      gain.gain.linearRampToValueAtTime(0, now + .004);
+      source.onended = null;
+      source.stop(now + .004);
+      done(false);
+    }};
+    source.onended = () => done(true);
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(1, start + .004);
+    source.start(start, offset / rate);
+    button.classList.add('playing');
+    if (progress) tick = requestAnimationFrame(frame);
+  }
+
+  function preview(anchor, title, caption, render) {
+    const row = document.createElement('div'), button = document.createElement('button');
+    const hint = document.createElement('span');
+    row.className = 'preview';
+    hint.id = anchor.id + '-caption';
+    hint.textContent = caption;
+    button.type = 'button';
+    button.id = anchor.id + '-play';
+    button.setAttribute('aria-describedby', hint.id);
+    const finish = () => { button.textContent = 'Play ' + title; };
+    finish();
+    button.onclick = () => {
+      if (current?.button === button) return stop(button);
+      play(button, render, {finish});
+      if (current?.button === button) button.textContent = 'Stop ' + title;
+    };
+    row.append(button, hint);
+    const panel = anchor.closest('.r37-panel,article');
+    panel.append(row);
+    // Edits invalidate the old selection. Never start the replacement implicitly.
+    panel.addEventListener('input', () => stop(button));
+    panel.addEventListener('click', e => {
+      if (e.target.closest('button') && !row.contains(e.target)) stop(button);
+    });
+    return button;
+  }
+
+  // Tuples are onset (s), MIDI key, duration (s), optional peak. Plucked notes
+  // keep digital test words and clock levels entirely outside the PCM path.
+  function notes(events) {
+    const end = Math.max(...events.map(([at,,duration]) => at + duration));
+    const pcm = new Float32Array(Math.ceil(end * rate));
+    for (const [at, key, duration, level = .18] of events) {
+      const step = 2 * Math.PI * 440 * 2 ** ((key - 69) / 12) / rate;
+      const start = Math.round(at * rate), length = Math.round((at + duration) * rate) - start;
+      for (let j = 0; j < length; ++j) {
+        const phase = step * j;
+        const edge = Math.min(1, j / 180, (length - j) / 420);
+        const fall = Math.exp(-2 * j / length);
+        pcm[start + j] += level * edge * fall * (Math.sin(phase) +
+          fall * (.31 * Math.sin(2 * phase) + .13 * Math.sin(3 * phase)));
+      }
+    }
+    return pcm;
+  }
+  return {enabledFor, play, stop, preview, notes};
+})();
+
+const misses = [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], keys = [62, 69, 72, 74, 65, 62, 69, 60, 65, 69, 69, 72];
+sound.preview(document.getElementById('q8'), 'tape',
+  'Four times slower. A low melody plays forward and a higher one runs backwards. Each head goes quiet on its logged read misses.',
+  () => {
+    const mask = document.getElementById('q8').checked ? misses[0] : misses[1];
+    const page = 1920; // 10 ms at 48 kHz stretched to 40 ms
+    const mix = new Float32Array(mask.length * page);
+    for (const head of [0, 1]) {
+      const phrase = head ? [...keys].reverse() : keys;
+      const pcm = sound.notes(phrase.map((key, i) => [i * .2, key - (head ? 0 : 12), .2, .14]));
+      mask.forEach((value, i) => {
+        if (value & (1 << head)) return;
+        for (let j = 0; j < page; j++) {
+          const index = i * page + j;
+          const fadeIn = mask[i-1] & (1 << head) ? j / 144 : 1;
+          const fadeOut = mask[i+1] & (1 << head) ? (page-j) / 144 : 1;
+          mix[index] += pcm[index] * Math.min(fadeIn, fadeOut);
+        }
+      });
+    }
+    return mix;
+  });
+</script>
+</body>
 </html>

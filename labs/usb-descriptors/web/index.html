@@ -8,8 +8,12 @@
     <link rel="icon" href="data:," />
     <link href="style.css" rel="stylesheet" />
     <script defer src="model.js"></script>
+    <script defer src="sound.js"></script>
+    <script defer src="music.js"></script>
     <script defer src="app.js"></script>
     <script defer src="studio.js"></script>
+    <script defer src="covers.js"></script>
+    <script defer src="weact.js"></script>
   </head>
   <body>
     <header>
@@ -32,8 +36,20 @@
           <button data-page="designer" aria-pressed="true">Profile</button
           ><button data-page="bench">Live bench</button><button data-page="results">Results</button>
           <button data-page="concert">Concert</button>
+          <button data-page="roles">USB roles</button>
+          <button data-page="hub">Hub</button>
+          <button data-page="weact">WeAct</button>
+          <button data-page="timing">Latency</button>
+          <button data-page="sessions">Reconnect</button>
+          <button data-page="solo">Solo</button>
         </nav>
-        <span class="r29-badge">Silent replay</span>
+        <span class="solo-badge">R88 · Offline</span>
+        <span class="s84-badge">Studio · R84</span>
+        <span class="r45-badge">Measured timing</span>
+        <span class="w80-badge">Device preview</span>
+        <span class="r29-badge">Trace replay</span>
+        <span class="h79-badge">Trace replay</span>
+        <span class="r50-badge">Offline model</span>
         <button class="connect" id="connect"><i></i><span>Connect Pico</span></button>
       </div>
     </header>
@@ -43,7 +59,8 @@
         <a href="studio/START.HTM"><b>miniMIDI Studio</b> · Play in your browser or connect a Pico →</a>
         <span><a href="Studio.html">Hear all six + CPU</a>
         <a href="studio-pico.uf2" download="miniMIDI-studio-pico.uf2">Pico ↓</a>
-        <a href="studio-pico2.uf2" download="miniMIDI-studio-pico2.uf2">Pico 2 ↓</a></span>
+        <a href="studio-pico2.uf2" download="miniMIDI-studio-pico2.uf2">Pico 2 ↓</a>
+        <a href="#weact"><b>WeAct kit →</b></a></span>
       </div>
       <div class="ensemble" aria-label="Ensemble firmware">
         <a href="ensemble/START.HTM"><b>Ensemble</b> · Open the Pico instruments →</a>
@@ -51,6 +68,370 @@
         <a href="ensemble-pico.uf2" download="miniMIDI-ensemble-pico.uf2">Pico ↓</a>
         <a href="ensemble-pico2.uf2" download="miniMIDI-ensemble-pico2.uf2">Pico 2 ↓</a></span>
       </div>
+      <section id="solo-view" aria-labelledby="solo-title" hidden>
+        <div class="r45-hero">
+          <div>
+            <p class="r45-caption">R88　/　One firmware · Two USB profiles</p>
+            <h1 id="solo-title">One synth. One track.</h1>
+            <p>Send a chord over MIDI. Take a mono track back. Switch to Studio when you need the band.</p>
+          </div>
+          <a class="button" href="#solo-kit" id="solo-guide">Get the builds ↓</a>
+        </div>
+        <div class="solo-grid">
+          <article class="s84-panel">
+            <iframe title="Solo keyboard and Lua console" id="solo-ui" allow="microphone 'none'; camera 'none'; midi 'none'; serial 'none'"></iframe>
+            <div class="solo-readout">
+              <div class="between"><b>Mono return</b><button id="solo-phrase" disabled>Capture a chord</button></div>
+              <svg id="solo-wave" viewBox="0 0 640 96" preserveAspectRatio="none" role="img" aria-label="Digital mono sample peaks"><path/></svg>
+              <p id="solo-meter" role="status">Loading the WASM model…</p>
+            </div>
+          </article>
+          <article class="s84-panel">
+            <div class="between">
+              <h2>Linked size</h2>
+              <div class="solo-boards" role="group" aria-label="Compare boards">
+                <button data-chip="pico" aria-pressed="true">Pico</button><button data-chip="pico2" aria-pressed="false">Pico 2</button>
+              </div>
+            </div>
+            <p id="solo-chip"></p>
+            <div id="solo-bars"></div>
+            <p id="solo-delta"></p>
+            <h2>What the computer sees</h2>
+            <table class="solo-io">
+              <thead><tr><th>USB</th><th>Studio</th><th>Solo</th></tr></thead>
+              <tbody>
+                <tr><td>MIDI</td><td>2 in + 2 out</td><td>1 destination</td></tr>
+                <tr><td>Record</td><td>Stereo</td><td>Mono</td></tr>
+                <tr><td>PC playback</td><td>Stereo</td><td>Off</td></tr>
+                <tr><td>Endpoints¹</td><td>10</td><td>7</td></tr>
+                <tr><td>Est. USB RAM</td><td>1,792 B</td><td>1,216 B</td></tr>
+                <tr><td>Drive + Lua</td><td>Yes</td><td>Yes</td></tr>
+              </tbody>
+            </table>
+            <p>¹ Endpoint directions excluding control EP0. Both profiles use fixed-point 16-bit audio at 48 kHz.</p>
+          </article>
+        </div>
+        <div class="s84-panel" id="solo-kit">
+          <h2>Studio + Solo · Offline preview</h2>
+          <p>These stock-board builds passed compilation and host tests. USB timing, recovery and enumeration on real hardware still need verification.</p>
+          <div class="s84-buttons">
+            <a class="button" href="studio-solo-pico.uf2" download="miniMIDI-Studio-Solo-pico.uf2">Pico · RP2040 ↓</a>
+            <a class="button" href="studio-solo-pico2.uf2" download="miniMIDI-Studio-Solo-pico2.uf2">Pico 2 · RP2350 ↓</a>
+          </div>
+          <p>Open <b>STUDIO → START.HTM</b>, connect and save your work. Choose <b>Switch to Solo</b>. After reboot open <b>SOLO → START.HTM</b>. Select Soft Keys as your MIDI destination and Solo mono as the recording input.</p>
+          <p><b>Return to Studio</b> reboots the board. A power cycle also restores Studio. Serial <code>REBOOT</code> and <code>BOOTSEL</code> remain available.</p>
+          <details><summary>What is simulated?</summary>
+            <p>The preview uses the on-drive page with the same C++ synth and Lua in WASM. The chord sends MIDI packets directly to that model and plots its samples. Enable sound to hear those same samples. No Pico or microphone is needed. Returning to Studio tests profile selection only.</p>
+            <p>In a separate host test, the SDK’s TinyUSB class drivers handled 400 mono packets, two recording starts, two serial disconnects and both read-only volumes. The controller was simulated.</p>
+          </details>
+        </div>
+      </section>
+      <section id="sessions-view" aria-labelledby="s84-title" hidden>
+        <div class="r45-hero">
+          <div>
+            <p class="r45-caption">R84　/　Studio · Glass Tide · RP2040</p>
+            <h1 id="s84-title">The music keeps playing</h1>
+            <p>Close Studio’s USB control session. Let the Pico keep time. Reopen and read the applied setting.</p>
+          </div>
+          <a class="button" href="#s84-controls" id="s84-jump">Try the controls ↓</a>
+        </div>
+        <section id="s84-report" class="s84-panel" aria-label="Recorded bench results">
+          <div class="between">
+            <h2>Three gaps in control</h2>
+            <span class="r45-caption">MEASURED　/　A · USB · 48 kHz</span>
+          </div>
+          <div id="s84-take"></div>
+          <svg id="s84-wave" viewBox="0 0 960 122" preserveAspectRatio="none" role="img"
+               aria-label="Stereo return with three shaded intervals when Studio was disconnected"></svg>
+          <div id="s84-picks" role="group" aria-label="Inspect a disconnect"></div>
+          <div id="s84-caption" aria-live="polite"></div>
+          <details>
+            <summary>What ran where?</summary>
+            <p>One RP2040 ran the sequencer, Lua controls and fixed-point Soft Keys. Chromium drove Studio through a Python bridge to the board’s USB serial port. The PC checked every stereo frame against a local render.</p>
+            <p>USB stayed plugged in. The PC replayed APC actions over UART. The test used a read-only settings baseline and left the card closed.</p>
+            <p><b>Before playback</b> · A partial command left revision 0 intact. Editing during a take returned <code>busy play 2</code>. After Stop, Studio applied <code>firstNote 3</code>.</p>
+            <p id="s84-cost"></p>
+          </details>
+        </section>
+        <div id="s84-controls" class="s84-panel">
+          <div class="between">
+            <h2>Studio · Recording</h2>
+            <button id="s84-link">Connect R84</button>
+          </div>
+          <p>Requires the temporary R84 image. Connect over Web Serial. Edits are in RAM only.</p>
+          <div class="s84-fields">
+            <span>Start mode <b id="s84-mode">—</b></span>
+            <span>Revision <b id="s84-revision">—</b></span>
+            <span>Storage <b id="s84-storage">—</b></span>
+            <span>Transport <b id="s84-frame">—</b></span>
+          </div>
+          <div class="s84-buttons">
+            <button data-session="play">On Play</button>
+            <button data-session="firstNote">On first note</button>
+            <button data-session="read">Read back</button>
+            <button data-session="start">▶ Start</button>
+            <button data-session="arm">Arm track 3</button>
+            <button data-session="stop">■ Stop</button>
+          </div>
+          <details>
+            <summary>Test a broken connection</summary>
+            <p>Start playback, then lose the reply. Reconnect to see which mode the board applied. No automatic retries.</p>
+            <div class="s84-buttons">
+              <button data-session="lost">Change mode and lose reply</button>
+              <button data-session="partial">Drop half a command</button>
+            </div>
+          </details>
+          <p id="s84-response" role="status">Disconnected · The trace above is read-only.</p>
+        </div>
+        <script type="application/json" id="s84-data">{"played":166416,"mismatch":0,"windows":[{"label":"Reopen","revision":3,"begin":22224,"end":44640,"frames":22416,"ms":467,"nonzero":22406},{"label":"Lost reply","revision":4,"begin":63168,"end":99120,"frames":35952,"ms":749,"nonzero":33220},{"label":"Panel replay","revision":6,"begin":110256,"end":135072,"frames":24816,"ms":517,"nonzero":24808}],"timing":{"blocks":3467,"nominalUs":3467000,"elapsedUs":3466995,"errorUs":-5,"meanRenderUs":74.13,"worstRenderUs":141,"maxIntervalUs":1035,"sofErrors":0,"late":0},"peaks":[1139,1682,1570,1423,1250,1078,1016,1016,1016,1016,1016,1016,1016,1016,1016,1016,1016,1016,1434,2024,1910,1796,1684,1594,1598,1603,1595,1551,1506,1435,1461,1417,1372,1326,1282,1236,1191,1145,1099,1054,1018,1016,1016,1016,1016,1016,1016,1016,1016,1016,1016,1016,1016,1016,947,869,791,733,655,578,500,437,793,1230,1142,966,790,660,610,610,610,604,557,514,470,423,383,336,295,353,1167,1354,1217,1112,966,826,803,803,803,803,803,803,803,803,803,803,803,803,768,707,645,584,538,477,415,354,633,1382,1293,1113,933,843,726,726,726,726,726,726,726,726,726,726,726,726,723,675,619,571,515,460,411,356,307,252,203,148,99,44,0,0,0,189,1332,1491,1353,1215,1077,940,910,910,910,910,910,910,910,910,910,910,910,1028,1924,1791,1798,1672,1546,1516,1459,1519,1516,1461,1406,1404,1350,1295,1239,1115,1183,1127,1071,1015,940,959,913,910,910,910,910,910,910,910,910,910,910,910,910,889,827,765,703,641,558,496,434,372,915,1231,1026,923,718,634,610,610,610,594,545,504,462,414,372,325,282,319,1378,1411,1302,1084,897,803,803,803,803,803,803,803,803,803,803,803,803,803]}</script>
+      </section>
+      <section id="timing-view" aria-labelledby="r45-title" hidden>
+        <div class="r45-hero">
+          <div>
+            <p class="r45-caption">R45　 /　 YD C + Studio Zero　 ·　 RP2040</p>
+            <h1 id="r45-title">A note’s round trip</h1>
+            <p id="r45-start"></p>
+          </div>
+          <div class="r45-control">
+            <div class="r45-source" role="group" aria-label="Timing source">
+              <button id="r45-scheduled" aria-pressed="true">Replay</button>
+              <button id="r45-live" aria-pressed="false">Live keys</button>
+            </div>
+            <span id="r45-availability"></span>
+          </div>
+        </div>
+        <div class="r45-readout" aria-live="polite">
+          <div id="r45-cards"></div>
+          <div class="r45-focus">
+            <div>
+              <p class="r45-caption">Inspect a note</p>
+              <h2 id="r45-attack"></h2>
+            </div>
+            <div id="r45-notes" role="group" aria-label="Measured attack"></div>
+          </div>
+          <div id="r45-bars"></div>
+          <p id="r45-caption"></p>
+          <p class="r45-finding"><b>Did the lights add a millisecond?</b> Both sets of four taps landed in the same two USB frame intervals. With identical scheduled notes, both medians were 5.36 ms.</p>
+        </div>
+        <details class="r45-method">
+          <summary>What starts the clock?</summary>
+          <p>Replay starts when C queues a programmed note. Live timing starts when C finishes the USB bulk read of the APC key packet. Both stop when C finishes reading the first packet containing a nonzero sample in either channel.</p>
+          <p>The Studio synth runs dry at 48 kHz, stereo, 16-bit. Only isolated attacks following eight quiet packets qualify. The clock excludes key travel, speaker latency and any browser audio. The comparison uses the original RP2040 rig.</p>
+          <p id="r45-details"></p>
+        </details>
+        <script type="application/json" id="r45-data">{"replay":[{"mode":0,"latency_us":[5363,5364,5368,5367,5363,5368,5365,5363],"median_us":5364.5,"pairs":8,"attacks":8,"excluded":0,"led_messages":0,"packets":8500,"gaps":0},{"mode":1,"latency_us":[5363,5362,5366,5365,5363,5365,5365,5363],"median_us":5364.0,"pairs":8,"attacks":8,"excluded":0,"led_messages":17000,"packets":8500,"gaps":0}],"live":[{"mode":0,"latency_us":[4360,4361,4361,5362],"median_us":4361.0,"pairs":4,"attacks":4,"excluded":0,"led_messages":0,"packets":28559,"gaps":0},{"mode":1,"latency_us":[4358,5367,5369,5366],"median_us":5366.5,"pairs":4,"attacks":4,"excluded":0,"led_messages":322884,"packets":161441,"gaps":0}],"liveNote":"No paired player trial yet","cpu":{"replay":[[4.9,52.78],[4.87,52.75]],"live":[[4.85,54.06]]},"rejected":3}</script>
+      </section>
+      <section id="weact-view" aria-labelledby="weact-title" hidden>
+        <div class="w80-show">
+          <div class="w80-row">
+            <div>
+              <p class="w80-caption">R80　/　RP2350B　·　16 MiB　·　USB device</p>
+              <h1 id="weact-title">Studio for WeAct</h1>
+              <p>Two MIDI ports　·　48 kHz stereo in and out　·　Lua　·　Fixed16 DSP</p>
+            </div>
+            <div class="w80-kit">
+              <a class="button" href="miniMIDI-WeAct-Studio.zip" download>Download the kit ↓</a>
+              <div><a href="miniMIDI-WeAct-Studio.uf2" download>UF2</a>
+                <a href="upload.py" download>Uploader</a><a href="WeAct.md" download>Guide</a></div>
+            </div>
+          </div>
+          <div id="w80-sets" role="group" aria-label="Choose a performance for a playing tip"></div>
+          <div class="w80-row">
+            <p id="w80-tip" aria-live="polite"></p>
+            <a href="studio/START.HTM">Open Studio ↗</a>
+          </div>
+        </div>
+        <div class="w80-grid">
+          <article>
+            <p class="w80-caption">01　/　First install</p>
+            <h2>From USB to Afterglow</h2>
+            <ol>
+              <li>Hold <b>BOOTSEL</b> while connecting USB-C. Release and copy the extracted UF2 to <b>RP2350</b>.</li>
+              <li>Open <b>STUDIO → START.HTM</b> in desktop Chrome or Edge. Choose <b>Connect Pico</b>.</li>
+              <li>Click <b>Listen</b>. Select miniMIDI line input and separate PC speakers at low volume.</li>
+              <li>Press <b>Afterglow</b>. Watch the step lights and both master meters. Mute the kit, then bring it back.</li>
+            </ol>
+            <p>Without the board, open Studio and choose <b>Simulate Pico</b>.</p>
+          </article>
+          <article>
+            <p class="w80-caption">02　/　Next update</p>
+            <h2>One file, either port</h2>
+            <div class="w80-controls" role="group" aria-label="Update connection">
+              <button id="w80-usb" aria-pressed="true">USB CDC</button>
+              <button id="w80-uart" aria-pressed="false">UART0</button>
+            </div>
+            <p id="w80-wire"></p>
+            <div class="w80-controls">
+              <label>Port <input id="w80-port" value="COM6" spellcheck="false" size="15" maxlength="75"/></label>
+              <label>Action <select id="w80-task">
+                <option value="status">Status</option><option value="install">Install</option>
+                <option value="reboot">Reboot</option><option value="bootsel">BOOTSEL</option>
+                <option value="abort">Abort</option>
+              </select></label>
+            </div>
+            <code id="w80-cmd" aria-live="polite"></code>
+            <p id="w80-hint"></p>
+          </article>
+        </div>
+        <p class="w80-proof"><b>Tested offline</b> · Six matching native and WASM renders. Two virtual serial ports completed full updates.
+          Real WeAct boot, sound, wiring and recovery still need a board check.</p>
+      </section>
+      <section id="hub-view" aria-labelledby="hub-title" hidden>
+        <div class="h79-rig">
+          <div class="h79-bar">
+            <div>
+              <p class="h79-small">R79　/　RP2350　·　USB host simulation</p>
+              <h1 id="hub-title">Swap gear mid-song</h1>
+            </div>
+            <div class="h79-time">
+              <output id="h79-clock">0 ms</output>
+              <button id="h79-play" aria-pressed="false">▶ Run clock</button>
+              <button id="h79-step">+250 ms</button>
+            </div>
+          </div>
+          <div id="h79-scenes" role="group" aria-label="Load a replay">
+            <button data-scene="0">Discover</button>
+            <button data-scene="1">Start five streams</button>
+            <button data-scene="2">Pull the headset</button>
+            <button data-scene="3">Swap twins</button>
+            <button data-scene="4">Fill the bus</button>
+            <button data-scene="5">Seventh device</button>
+          </div>
+          <div id="h79-tree" aria-label="Simulated hub sockets"></div>
+          <div class="h79-note" role="status" id="h79-note">Loading the shared USB code…</div>
+        </div>
+        <div class="h79-columns">
+          <section class="h79-pane" aria-label="Selected USB port">
+            <div id="h79-detail"></div>
+            <details id="h79-import">
+              <summary>Try a different USB descriptor</summary>
+              <p>Paste a complete full-speed configuration in hex, up to 1,024 bytes. It stays in this tab.</p>
+              <form id="h79-form">
+                <label>VID<input id="h79-vid" value="1234" maxlength="4" pattern="[0-9a-fA-F]{4}" required /></label>
+                <label>PID<input id="h79-pid" value="5678" maxlength="4" pattern="[0-9a-fA-F]{4}" required /></label>
+                <label>UAC2 clock<select id="h79-hz"><option value="0">Unknown</option><option>48000</option><option>44100</option></select></label>
+                <label class="h79-wide">Configuration bytes<textarea id="h79-hex" rows="3" maxlength="4096" required spellcheck="false">090220000101008032 090400000208065000 07050102400000 07058102400000</textarea></label>
+                <button class="primary h79-wide">Discover on this socket</button>
+              </form>
+            </details>
+          </section>
+          <section class="h79-pane" aria-labelledby="h79-cost-title">
+            <div class="h79-bar">
+              <div><p class="h79-small">Modeled cost</p><h2 id="h79-cost-title">Host budget</h2></div>
+              <button id="h79-release">Release streams</button>
+            </div>
+            <div id="h79-resources"></div>
+            <label class="h79-switch"><input id="h79-limit" type="checkbox"/> Limit each packet to 64 B</label>
+            <p class="h79-hint">The full-speed plan allows larger packets. Try the conservative PIO limit after releasing audio.</p>
+          </section>
+        </div>
+        <section class="h79-pane h79-feed" aria-labelledby="h79-history">
+          <div class="h79-bar">
+            <div><p class="h79-small">For R57　/　Simulated time</p><h2 id="h79-history">Event trace</h2></div>
+            <button id="h79-export">Download JSONL ↓</button>
+          </div>
+          <p id="h79-reference" class="h79-id"></p>
+          <div id="h79-log"></div>
+          <details>
+            <summary>What is real here?</summary>
+            <p>The browser runs the C++ MIDI and audio parsers and stream allocator in WebAssembly. The headset, APC and Studio configurations came from USB captures. The flash drive uses a reconstructed R34 layout. The DIN adapter and rack use generated MIDI descriptors.</p>
+            <p>The seven sockets model two powered hubs. IN flows to the host. OUT flows to a peripheral. A new scenario resets the replay. Only a verified APC panel can claim the shared feedback route.</p>
+            <p>Time, transfers, clock replies and bus costs are simulated. Test bytes pass through the allocated buffers. The clock advances audio frames at the selected rate, MIDI at 100 messages/s and storage at 125 reads/s. A pad event requires a click. No sound, USB, MIDI or file-system access is requested.</p>
+            <p>The pool is part of the fixed C++ table. Bus time covers periodic audio and feedback only. Host stack, enumeration, bulk scheduling, hub overhead and CPU time need hardware measurements. PSRAM, flash and SD receive no stream buffers. Exports keep the latest 2,000 events.</p>
+          </details>
+        </section>
+      </section>
+      <section id="roles-view" hidden aria-labelledby="roles-title">
+        <div class="r50-stage">
+          <div class="r50-heading">
+            <div>
+              <p class="r50-kicker">R50　/　WeAct USB trial</p>
+              <h1 id="roles-title">One jumper, two USB roles</h1>
+            </div>
+            <span class="r50-chip">Firmware logic · WebAssembly</span>
+          </div>
+          <div class="r50-controls">
+            <div role="group" aria-label="GP27 jumper">
+              <span>GP27</span>
+              <button data-high="16" aria-pressed="true">Open</button>
+              <button data-high="0" aria-pressed="false">Grounded</button>
+              <button data-high="8" aria-pressed="false">Unstable</button>
+            </div>
+            <label>Boot
+              <select id="r50-boot">
+                <option value="ram">USB RAM launch</option>
+                <option value="normal">Normal power-up</option>
+                <option value="fault">Watchdog trip</option>
+              </select>
+            </label>
+          </div>
+          <div class="r50-map" id="r50-map" aria-live="polite">
+            <div class="r50-port">
+              <span>Native USB</span><strong id="r50-native">Device</strong><small id="r50-left">PC connected</small>
+            </div>
+            <div class="r50-bus" aria-hidden="true"></div>
+            <div class="r50-board">
+              <svg viewBox="0 0 174 106" aria-hidden="true">
+                <rect x="4" y="2" width="166" height="102" rx="8" fill="#28736a" stroke="#90d5bb"/>
+                <path d="M14 11H161M14 95H161" stroke="#ffda91" stroke-width="6" stroke-dasharray="5 6" />
+                <rect x="0" y="34" width="27" height="38" rx="4" fill="#c6d9d4"/>
+                <path d="M27 48H49L58 39H88M27 56H51L59 48H88M102 39H124L140 55H160M104 48H121L136 63H160"
+                      fill="none" stroke="#86c8ac" stroke-width="2"/>
+                <rect x="60" y="25" width="56" height="56" rx="6" fill="#0c2829" stroke="#6aa48f"/>
+                <text x="88" y="57" text-anchor="middle" fill="#fff" font-size="12" font-family="monospace">RP2350</text>
+                <g fill="#eaffdd"><circle cx="142" cy="27" r="4"/><circle cx="157" cy="27" r="4"/></g>
+                <path id="r50-shunt" d="M142 27H157" stroke="#ffbf86" stroke-width="7" stroke-linecap="round"/>
+                <circle id="r50-led" cx="38" cy="75" r="4" fill="currentColor"/>
+              </svg>
+              <span id="r50-read">16 / 16 high</span>
+            </div>
+            <div class="r50-bus" aria-hidden="true"></div>
+            <div class="r50-port">
+              <span>PIO USB</span><strong id="r50-pio">Host</strong><small id="r50-right">No hub attached</small>
+            </div>
+          </div>
+          <div class="r50-verdict">
+            <b id="r50-mode">USB-only trial</b>
+            <p id="r50-explain">Select a boot condition to see what the firmware would do. This model never touches a board.</p>
+          </div>
+        </div>
+        <div class="r50-heading r50-summary">
+          <h2>Measured on the isolated RP2350</h2>
+          <span>20 Dec 2026　·　120 MHz　·　Silent test</span>
+        </div>
+        <div class="r50-metrics">
+          <article>
+            <span>Four MIDI cables</span><strong>4,760 <small>echoes</small></strong>
+            <p>Each message matched its cable in two runs with simultaneous stereo traffic.</p>
+          </article>
+          <article class="r50-warning">
+            <span>48 kHz stereo · 16 bit</span><strong>1 ms <small>short</small></strong>
+            <p>Each run delivered 2,000 packets to the PC and 1,999 to the board. Cause open.</p>
+          </article>
+          <article>
+            <span>Read-only drive</span><strong>384 <small>KiB</small></strong>
+            <p>Linux saw 768 protected sectors. All 521 USB descriptor bytes matched.</p>
+          </article>
+          <article>
+            <span>Watchdog → BOOTSEL</span><strong>10.65 <small>s</small></strong>
+            <p>Recovered from a forced stall. With serial unopened, recovery took 10.01&nbsp;s.</p>
+          </article>
+        </div>
+        <details class="r50-detail">
+          <summary>What the USB-only runs proved</summary>
+          <p>GP27 read high 16 times. All eight interfaces bound. The PIO timer advanced with zero devices. The hub and APC need a separate fixture.</p>
+          <p>Each two-second run returned 96,000 silent stereo frames. The board counted 95,952 in the reverse direction at both 480- and 48-frame ALSA periods. No FIFO errors appeared. The missing packet’s location is unresolved.</p>
+          <p>Serial BOOTSEL worked after reconnect. One launch missed the six-second discovery window. ROM returned automatically and both watchdog tests passed on retry. The board is back on its original confirmed firmware.</p>
+        </details>
+        <details class="r50-detail">
+          <summary>Separate fixture for the hub and GP27</summary>
+          <ol>
+            <li>Verify the WeAct revision and the dedicated GP27-to-ground adapter with power off. H2.28 is GP28. Never bridge it to H2.27. Keep a separate recovery path.</li>
+            <li>With GP27 open, keep native USB on the PC. The separate powered hub uses GP16 D+, GP17 D− and ground with upstream 5 V omitted. Verify isolation first. Test both power orders, APC gestures, LED replies and serial recovery.</li>
+            <li>For native hosting, disconnect the PC and verify USB-C role detection, independent power and backfeed protection first. A grounded jumper requests host mode at normal startup. Check PIO stays idle and reopening the jumper restores serial control on reboot.</li>
+          </ol>
+        </details>
+      </section>
       <section id="concert-view" hidden aria-labelledby="concert-title">
         <div class="r29-stage">
           <div class="r29-row">
@@ -107,7 +488,7 @@
         </div>
         <details class="r29-notes">
           <summary>What the trace measures</summary>
-          <p>20 December 2026 at 12:17 UTC · 48 kHz mono · Fixed16. This silent replay shows the peak of each 100 ms of the private digital recording. The sound and cues ran on the boards with no browser. The trace contains no playable audio.</p>
+          <p>20 December 2026 at 12:17 UTC · 48 kHz mono · Fixed16. Each bar shows 100 ms of measured peaks. Enable sound for a real-time replay of the matching local render. The original recording stays private. Muted replay runs at 4×.</p>
           <p>A controller on B requested a darker Velvet filter and lower gain. C changed both at 9 s, then restored them at 71 s while keeping the filter and delay memory. The orange waveform marks the edit. The APC indicator follows recorded LED commands. Two fresh frames per state confirmed pads 0 → 2 → 5 → 7 → 0 and clear. No gestures were tested.</p>
           <p>Each percentage is time spent processing blocks on one 120 MHz core during the take. USB polling between blocks is excluded. On A, 54 blocks took longer than 667 µs. The queue absorbed them all. The other core stayed unused.</p>
           <p>All 180,000 records matched the local render, including position and cue data. Tested with the Afterglow score, R02 synth and Velvet effect. RP2350 and external RAM were outside this physical run.</p>
@@ -292,9 +673,9 @@ nwTYBCUmcA3ZBCUdEgbaBCUUowPaBCUU+xjeBCcLTwHeBCcLZwbeBCcLigHeBCcLAADeBCcLAADeBCcL
             </p>
           </div>
           <div class="actions">
-            <a class="button" href="/play.uf2" download="miniMIDI-play.uf2">Flash &amp; play ↓</a>
-            <a class="button" href="/pico-drive.zip" download>Demo drive kit ↓</a>
-            <a class="button primary" href="/dsp-vm-pico.zip" download>DSP-VM kit ↓</a>
+            <a class="button" href="play.uf2" download="miniMIDI-play.uf2">Flash &amp; play ↓</a>
+            <a class="button" href="pico-drive.zip" download>Demo drive kit ↓</a>
+            <a class="button primary" href="dsp-vm-pico.zip" download>DSP-VM kit ↓</a>
           </div>
         </section>
       </section>
@@ -369,7 +750,7 @@ nwTYBCUmcA3ZBCUdEgbaBCUUowPaBCUU+xjeBCcLTwHeBCcLZwbeBCcLigHeBCcLAADeBCcLAADeBCcL
             <button id="arm" class="primary">Start engine</button>
           </section>
           <p class="notice" id="older" hidden>
-            Live instruments require the 4 × 4 <a href="/studio.uf2" download>studio firmware</a>.
+            Live instruments require the 4 × 4 <a href="studio.uf2" download>studio firmware</a>.
           </p>
           <div class="columns">
             <div class="instrument telemetry">
@@ -407,7 +788,7 @@ nwTYBCUmcA3ZBCUdEgbaBCUUowPaBCUU+xjeBCcLTwHeBCcLZwbeBCcLigHeBCcLAADeBCcLAADeBCcL
           <div id="recording" class="panel" hidden>
             <div class="between">
               <h2>Recorded channels</h2>
-              <a href="/capture.wav" download="miniMIDI.wav">Save WAV ↓</a>
+              <a href="capture.wav" download="miniMIDI.wav">Save WAV ↓</a>
             </div>
             <div id="waves"></div>
           </div>
@@ -446,8 +827,8 @@ nwTYBCUmcA3ZBCUdEgbaBCUUowPaBCUU+xjeBCcLTwHeBCcLZwbeBCcLigHeBCcLAADeBCcLAADeBCcL
             <h1>Bench results</h1>
           </div>
           <div class="actions">
-            <a class="button" href="/studio.json" download>Studio data ↓</a>
-            <a class="button primary" href="/studio.uf2" download="miniMIDI-rp2040-studio.uf2"
+            <a class="button" href="studio.json" download>Studio data ↓</a>
+            <a class="button primary" href="studio.uf2" download="miniMIDI-rp2040-studio.uf2"
               >Studio firmware ↓</a
             >
           </div>
@@ -455,6 +836,15 @@ nwTYBCUmcA3ZBCUdEgbaBCUUowPaBCUU+xjeBCcLTwHeBCcLZwbeBCcLigHeBCcLAADeBCcLAADeBCcL
         <div id="studio-results" hidden></div>
         <div id="evidence">No saved measurements yet.</div>
       </section>
+      <details class="mm-examples">
+        <summary>More USB examples</summary>
+        <div>
+          <a href="pocket/">Pocket Studio</a><a href="duet/">Duet</a>
+          <a href="duet/guide.html">APC guide</a><a href="drive/">Demo drive</a>
+          <a href="role/">Role check</a><a href="solo.htm">Solo console</a>
+          <a href="miniMIDI-Studio.html" download>Offline Studio ↓</a>
+        </div>
+      </details>
       <footer><span>miniMIDI · USB device lab</span><a href="apc.html">Try the APC patchbay →</a><span>RP2040 / Full speed</span></footer>
     </main>
   </body>

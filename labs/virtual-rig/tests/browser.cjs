@@ -152,7 +152,9 @@ async function flow(browser, url) {
   await a.locator('#volume').press('End')
   await signal(a, true)
   await click(a, '#audio')
-  await signal(a, false)
+  // An analyser freezes its last window after close. The page now
+  // disconnects the output and closes the entire context on mute.
+  await a.waitForFunction(() => audioContext.state === 'closed')
   await click(a, '#audio')
   await held(p, a, 3)
 
@@ -290,7 +292,8 @@ async function flow(browser, url) {
   await shows(fresh, '#feedback', '0 lights returned')
   const replacement = await peer(fresh, 'synth')
   await shows(replacement, '#voices', '0 voices')
-  await shows(replacement, '#audio', 'Enable sound')
+  await shows(replacement, '#audio', 'Mute sound')
+  assert.equal(await replacement.evaluate(() => !!window.audioContext), false)
   await click(fresh, '#chord')
   await shows(fresh, '#feedback', '0 lights returned')
   await c.close()

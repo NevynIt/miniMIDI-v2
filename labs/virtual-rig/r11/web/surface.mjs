@@ -20,7 +20,11 @@ function warn(msg) {
   $('notice').hidden=!msg
 }
 
-const audio=hosted?listenControl($('listen'),warn):null
+const audio=listenControl($('listen'),warn)
+function sendNotes(events) {
+  audio.preview(events,gen)
+  link.send(events)
+}
 const serverRTT=document.querySelector('.safe')
 const surfaceURL='?surface'+fragment
 if (hosted) {
@@ -173,13 +177,13 @@ function display() {
 
 const link=connect('controller',{
   joined(id,entries) { gen=id; trace=entries; warn(''); drawTrace() },
-  state(state) { online=state; audio?.update(state); display() },
-  play(frame) { audio?.play(frame) },
+  state(state) { online=state; audio.update(state); display() },
+  play(frame) { audio.play(frame) },
   latency(ms) { serverRTT.textContent=Math.round(ms)+' ms RTT' },
   rejected() { connected=false; display() },
   offline(reason) {
     online=null
-    audio?.update(null)
+    audio.update(null)
     if (hosted) serverRTT.textContent='Offline'
     text('status',plugged?reason:'Controller unplugged')
     display()
@@ -196,7 +200,7 @@ const controller=virtualAPC(apc,showLevel)
 const midi=bindWebMIDI(controller.access,controller.ids,{
   attach(){ if(connected) link.join() },
   detach(){ link.leave() },
-  input(event){link.send([event])},
+  input(event){sendNotes([event])},
   reflection(){ text('blocked',++blocked+' blocked') },
   error:warn
 })
@@ -237,12 +241,12 @@ $('plug').onclick=()=>{
 }
 $('delay').onchange=()=>link.delay(+$('delay').value)
 $('mirror').onchange=()=>controller.reflect($('mirror').checked)
-$('phrase').onclick=()=>link.send(scheduled(phrase,clock()+50))
-$('studio').onclick=()=>link.send(scheduled(studio,clock()+50))
+$('phrase').onclick=()=>sendNotes(scheduled(phrase,clock()+50))
+$('studio').onclick=()=>sendNotes(scheduled(studio,clock()+50))
 $('hold').onclick=()=>{
   latch(!latched)
   const due=clock()
-  link.send([60,64,67].map(n=>({bytes:note(n,latched),due})))
+  sendNotes([60,64,67].map(n=>({bytes:note(n,latched),due})))
 }
 $('slider').oninput=e=>controller.input(true,[176,7,+e.target.value])
 $('less').onclick=()=>controller.input(true,[176,48,127])

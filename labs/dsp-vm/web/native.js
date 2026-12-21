@@ -100,7 +100,7 @@ worker.onmessage = ({data})=>{
   for(let i=0;i<out.length;i++) out[i]=data.pcm[i]/32768;
   const src = audio.createBufferSource();
   src.buffer=buffer;
-  src.connect(audio.destination);
+  src.connect(labSound.output(audio));
   queuedUntil = Math.max(audio.currentTime+.008,queuedUntil);
   src.start(queuedUntil);
   queuedUntil+=buffer.duration;

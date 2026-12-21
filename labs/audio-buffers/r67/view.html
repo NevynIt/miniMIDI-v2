@@ -1,0 +1,48 @@
+<section id="r67" aria-labelledby="gate-title">
+  <div class="r37-row"><strong class="mono">R67 &nbsp; / &nbsp; OUTPUT ENABLES</strong><a href="#r37">R37 reference ↓</a></div>
+  <h2 id="gate-title">Who drives bit 133?</h2>
+  <p>A takes over B’s word at frame 32768. In the opening replay, B missed the first frame marker. Compare the three physical outputs as the boards change maps. Each wire stayed separate throughout.</p>
+  <div class="r37-panel">
+    <div class="r37-row">
+      <div class="r37-marks" id="gate-presets">
+        <button data-take="missed">R38 slip</button>
+        <button data-take="interval">Every fourth frame</button>
+        <button data-take="perframe">Every frame</button>
+        <button data-take="recover">Fresh grant</button>
+      </div>
+      <select aria-label="R67 capture" id="gate-take"></select>
+    </div>
+    <div class="gate-plot">
+      <div class="gate-y mono"><b>GP4 · A</b><b>GP5 · B</b><b>GP6 · C</b></div>
+      <div id="gate-raster">
+        <div class="gate-x mono" aria-hidden="true"></div>
+        <div class="gate-line"></div>
+        <div class="gate-line"></div>
+        <div class="gate-line"></div>
+        <div id="gate-needle"></div>
+        <input type="range" min="0" max="255" value="133" id="gate-bit" aria-label="TDM bit position">
+      </div>
+    </div>
+    <div class="r37-row gate-scrub">
+      <label class="mono">Frame <input type="range" min="32767" max="32770" value="32768" id="gate-frame" aria-label="R67 frame number"></label>
+      <output class="mono" id="gate-pos"></output>
+      <button id="gate-home">Back to bit 133</button>
+    </div>
+    <p id="gate-read" role="status"></p>
+    <div id="gate-votes" class="mono"></div>
+    <p id="gate-story"></p>
+  </div>
+  <div class="gate-cost">
+    <div><h3>One number per frame</h3><p>Both four-frame schemes let A and B drive the same 32 positions. At bit 133 all three receivers saw A send 0 and B send 1. With an exact check, B parked before sending its first payload.</p></div>
+    <div><h3>Silence has a cost</h3><p>The guarded example spends one 32-bit word on sync and four on gaps. Three payload words remain. Losing the final commit silenced all ten observed frames after the switch, about 208 µs.</p></div>
+  </div>
+  <details>
+    <summary>Reading the captures and their limits</summary>
+    <p>Each row shows the bit positions where the board’s output direction was enabled. Drag across the rows to inspect any bit. The values come from A’s receiver. A floating wire can hold a previous value, so only enabled outputs get a number. The dedicated control deliberately drives all three separate wires.</p>
+    <p>In the guarded layout, word 0 carries the frame number. Words 2 and 4 trade owners at the switch. C returns the echo in word 6. The four intervening blanks include the wrap to the next frame. The R38 replay uses the original sixteen 16-bit positions instead.</p>
+    <p>Each sender’s PIO limits a pulse to five system ticks. If the bit clock stops, an independent state machine on that chip parks the queue. The repeated captures include both clock levels, an actual halted CPU and a watchdog reset. This still depends on the local chip and its clock.</p>
+    <p id="gate-evidence"></p>
+    <p><strong>Keep the wires separate.</strong> The boards have separate sampling clocks. A shared circuit still needs independent driver exclusion and measured switching times under load.</p>
+  </details>
+  <div class="r37-files"><button id="gate-download">Download digital captures</button><button id="gate-results">Download measurements</button></div>
+</section>

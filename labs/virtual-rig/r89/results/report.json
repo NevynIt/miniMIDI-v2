@@ -1,0 +1,341 @@
+{
+  "rate": 48000,
+  "frames": 192000,
+  "join": 69632,
+  "gateOff": 182400,
+  "lanes": [
+    5,
+    6,
+    8,
+    9,
+    11,
+    12,
+    14,
+    15,
+    17,
+    18,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25
+  ],
+  "cases": [
+    {
+      "mode": "five",
+      "width": 32,
+      "changes": [],
+      "layoutChecks": 0,
+      "checksWithC3": 0,
+      "revision": 1,
+      "cables": 17,
+      "attacks": 57,
+      "releases": 57,
+      "deliveries": 114,
+      "highWater": 3,
+      "drops": 0,
+      "clips": 0,
+      "orphans": 0,
+      "remainingNotes": 0,
+      "nativeStreamBytes": 14643752,
+      "nativeWasmDifferences": 0,
+      "unintendedGraphChanges": 0,
+      "unexpectedPcmSamples": 0,
+      "unexpectedDeliveries": 0,
+      "changed": {},
+      "first": {},
+      "pcm": "d82c5fcebc6e7a376a6b31618a14c048b276fe52f9889d0030902780d52540e1",
+      "midi": "83fe67e73f3756fd5024015f092685f8c1f6675adb6f65c76679b5fb386b95b4"
+    },
+    {
+      "mode": "join",
+      "width": 32,
+      "changes": [
+        [
+          69632,
+          1,
+          0,
+          0
+        ]
+      ],
+      "layoutChecks": 6000,
+      "checksWithC3": 5700,
+      "revision": 2,
+      "cables": 17,
+      "attacks": 57,
+      "releases": 57,
+      "deliveries": 114,
+      "highWater": 3,
+      "drops": 0,
+      "clips": 0,
+      "orphans": 0,
+      "remainingNotes": 0,
+      "nativeStreamBytes": 14643752,
+      "nativeWasmDifferences": 0,
+      "unintendedGraphChanges": 0,
+      "unexpectedPcmSamples": 0,
+      "unexpectedDeliveries": 0,
+      "changed": {},
+      "first": {},
+      "pcm": "d82c5fcebc6e7a376a6b31618a14c048b276fe52f9889d0030902780d52540e1",
+      "midi": "83fe67e73f3756fd5024015f092685f8c1f6675adb6f65c76679b5fb386b95b4"
+    },
+    {
+      "mode": "cutRight",
+      "width": 32,
+      "changes": [
+        [
+          69632,
+          1,
+          0,
+          0
+        ],
+        [
+          70304,
+          3,
+          6,
+          23
+        ]
+      ],
+      "layoutChecks": 6000,
+      "checksWithC3": 5700,
+      "revision": 3,
+      "cables": 16,
+      "attacks": 57,
+      "releases": 57,
+      "deliveries": 114,
+      "highWater": 3,
+      "drops": 0,
+      "clips": 0,
+      "orphans": 0,
+      "remainingNotes": 0,
+      "nativeStreamBytes": 14643752,
+      "nativeWasmDifferences": 0,
+      "unintendedGraphChanges": 0,
+      "unexpectedPcmSamples": 0,
+      "unexpectedDeliveries": 0,
+      "changed": {
+        "23": 111231
+      },
+      "first": {
+        "23": 70304
+      },
+      "pcm": "7089537c9c4aa1770021d87e3bc729224182fad9c15e1725cc6a5788a461875f",
+      "midi": "83fe67e73f3756fd5024015f092685f8c1f6675adb6f65c76679b5fb386b95b4"
+    },
+    {
+      "mode": "patchNova",
+      "width": 32,
+      "changes": [
+        [
+          69632,
+          1,
+          0,
+          0
+        ],
+        [
+          76800,
+          2,
+          3,
+          19
+        ],
+        [
+          80000,
+          4,
+          20,
+          22
+        ]
+      ],
+      "layoutChecks": 6000,
+      "checksWithC3": 5700,
+      "revision": 4,
+      "cables": 20,
+      "attacks": 61,
+      "releases": 61,
+      "deliveries": 122,
+      "highWater": 3,
+      "drops": 0,
+      "clips": 0,
+      "orphans": 0,
+      "remainingNotes": 0,
+      "nativeStreamBytes": 14644008,
+      "nativeWasmDifferences": 0,
+      "unintendedGraphChanges": 0,
+      "unexpectedPcmSamples": 0,
+      "unexpectedDeliveries": 0,
+      "changed": {
+        "20": 18392,
+        "21": 18385,
+        "22": 18392,
+        "23": 18385
+      },
+      "first": {
+        "20": 99072,
+        "21": 99073,
+        "22": 99072,
+        "23": 99073
+      },
+      "pcm": "bf2153618c456fef06c2aebe00b1a3366256ee7b5f91eb3546d4dfbdf9872306",
+      "midi": "c89a04f24b8a57bc4690d03d9f67aaabc113de32c6d6ea60ee7f747e000e52be"
+    },
+    {
+      "mode": "five",
+      "width": 64,
+      "changes": [],
+      "layoutChecks": 0,
+      "checksWithC3": 0,
+      "revision": 1,
+      "cables": 17,
+      "attacks": 57,
+      "releases": 57,
+      "deliveries": 114,
+      "highWater": 3,
+      "drops": 0,
+      "clips": 0,
+      "orphans": 0,
+      "remainingNotes": 0,
+      "nativeStreamBytes": 13467752,
+      "nativeWasmDifferences": 0,
+      "unintendedGraphChanges": 0,
+      "unexpectedPcmSamples": 0,
+      "unexpectedDeliveries": 0,
+      "changed": {},
+      "first": {},
+      "pcm": "d82c5fcebc6e7a376a6b31618a14c048b276fe52f9889d0030902780d52540e1",
+      "midi": "83fe67e73f3756fd5024015f092685f8c1f6675adb6f65c76679b5fb386b95b4"
+    },
+    {
+      "mode": "join",
+      "width": 64,
+      "changes": [
+        [
+          69632,
+          1,
+          0,
+          0
+        ]
+      ],
+      "layoutChecks": 3000,
+      "checksWithC3": 2850,
+      "revision": 2,
+      "cables": 17,
+      "attacks": 57,
+      "releases": 57,
+      "deliveries": 114,
+      "highWater": 3,
+      "drops": 0,
+      "clips": 0,
+      "orphans": 0,
+      "remainingNotes": 0,
+      "nativeStreamBytes": 13467752,
+      "nativeWasmDifferences": 0,
+      "unintendedGraphChanges": 0,
+      "unexpectedPcmSamples": 0,
+      "unexpectedDeliveries": 0,
+      "changed": {},
+      "first": {},
+      "pcm": "d82c5fcebc6e7a376a6b31618a14c048b276fe52f9889d0030902780d52540e1",
+      "midi": "83fe67e73f3756fd5024015f092685f8c1f6675adb6f65c76679b5fb386b95b4"
+    },
+    {
+      "mode": "cutRight",
+      "width": 64,
+      "changes": [
+        [
+          69632,
+          1,
+          0,
+          0
+        ],
+        [
+          70336,
+          3,
+          6,
+          23
+        ]
+      ],
+      "layoutChecks": 3000,
+      "checksWithC3": 2850,
+      "revision": 3,
+      "cables": 16,
+      "attacks": 57,
+      "releases": 57,
+      "deliveries": 114,
+      "highWater": 3,
+      "drops": 0,
+      "clips": 0,
+      "orphans": 0,
+      "remainingNotes": 0,
+      "nativeStreamBytes": 13467752,
+      "nativeWasmDifferences": 0,
+      "unintendedGraphChanges": 0,
+      "unexpectedPcmSamples": 0,
+      "unexpectedDeliveries": 0,
+      "changed": {
+        "23": 111199
+      },
+      "first": {
+        "23": 70336
+      },
+      "pcm": "b99873ebfd7481991bc8c2f96beaabc4933f2bbe64a9cd838a6b7048f0d1f99a",
+      "midi": "83fe67e73f3756fd5024015f092685f8c1f6675adb6f65c76679b5fb386b95b4"
+    },
+    {
+      "mode": "patchNova",
+      "width": 64,
+      "changes": [
+        [
+          69632,
+          1,
+          0,
+          0
+        ],
+        [
+          76800,
+          2,
+          3,
+          19
+        ],
+        [
+          80000,
+          4,
+          20,
+          22
+        ]
+      ],
+      "layoutChecks": 3000,
+      "checksWithC3": 2850,
+      "revision": 4,
+      "cables": 20,
+      "attacks": 61,
+      "releases": 61,
+      "deliveries": 122,
+      "highWater": 3,
+      "drops": 0,
+      "clips": 0,
+      "orphans": 0,
+      "remainingNotes": 0,
+      "nativeStreamBytes": 13468008,
+      "nativeWasmDifferences": 0,
+      "unintendedGraphChanges": 0,
+      "unexpectedPcmSamples": 0,
+      "unexpectedDeliveries": 0,
+      "changed": {
+        "20": 18392,
+        "21": 18385,
+        "22": 18392,
+        "23": 18385
+      },
+      "first": {
+        "20": 99072,
+        "21": 99073,
+        "22": 99072,
+        "23": 99073
+      },
+      "pcm": "bf2153618c456fef06c2aebe00b1a3366256ee7b5f91eb3546d4dfbdf9872306",
+      "midi": "c89a04f24b8a57bc4690d03d9f67aaabc113de32c6d6ea60ee7f747e000e52be"
+    }
+  ],
+  "rackBytes": 47056
+}

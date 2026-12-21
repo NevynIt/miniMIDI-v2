@@ -1,9 +1,14 @@
 #pragma once
 #include "instrument.hpp"
 struct lua_State;
+#if MM_R93
+namespace routing {
+class Rack;
+}
+#endif
 namespace mm {
 constexpr int nports = 3, nslots = 6;
-#ifdef PICO_ON_DEVICE
+#if defined(PICO_ON_DEVICE) || MM_R69
 constexpr size_t txLimit = 1024, sourceLimit = 8192, jobLimit = 42 * 1024;
 #else
 constexpr size_t txLimit = 16384, sourceLimit = 32768, jobLimit = 128 * 1024;
@@ -32,6 +37,8 @@ struct Job {
   Settings &config();
   void print(View);
   bool open();
+  // A private control job can install a smaller API with the same allocator.
+  bool openWith(int (*initialize)(lua_State *));
   bool load(View code, bool multiline);
   void resume();
   ~Job();
@@ -48,11 +55,18 @@ class Station {
 public:
   Sources &files;
   Instrument synth;
+#if MM_R93
+  routing::Rack *routes = nullptr;
+#endif
   Limits limits;
   Port ports[nports];
   std::unique_ptr<Job> jobs[nslots];
-  Mode mode(unsigned p) const { return jobs[p] ? jobs[p]->mode : Mode::Closed; }
-  bool running(unsigned p) const { return jobs[p] && jobs[p]->co; }
+  Mode mode(unsigned p) const {
+    return jobs[p] ? jobs[p]->mode : Mode::Closed;
+  }
+  bool running(unsigned p) const {
+    return jobs[p] && jobs[p]->co;
+  }
   uint64_t now = 0;
 #if MM_LEASE_STACK
   unsigned char *workspace = nullptr;
@@ -72,6 +86,8 @@ public:
   bool step(uint64_t ms);
   bool busy() const;
   void stop(unsigned slot);
+  void panic();
+  void resumeInput();
   std::string take(int port);
   std::string status() const;
   bool restore(View image);

@@ -20,6 +20,7 @@ test("prepare, play both formats, save a set and reopen it in a narrow window", 
   await page.goto("/");
   await page.click("#demo");
   await page.click("#closePlay");
+  await page.click("#sound");
   const prepare = page.locator(".samplePrepare");
   await expect(prepare).toHaveCount(3);
   for (let i = 0; i < 2; i++) {

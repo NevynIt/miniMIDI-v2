@@ -1,0 +1,17 @@
+# R55 · Soft Keys reference
+
+**Use `starter::Keys<starter::Shared>` for the first hardware pass.** It runs without a card and boots silent. The eight voices are an offline test setting. Keep the existing Duo example available. Its ADSR controls remain editable, while Soft Keys has a fixed envelope.
+
+## Drop into a unified build
+
+1. Use [starter.hpp](starter.hpp) with Studio’s Fixed16, 32-bit phase, 48 kHz profile. [prepare.py](prepare.py) exposes the existing `usbPitch` and packed FM `wave` from private copies of the pinned VM sources. It also generates the compact comparison table. [overlay.py](overlay.py) shows the integration points. Keep the hot code and table in internal SRAM.
+2. Own one zero-initialized bank, call `reset()` on engine reset, and feed sorted, validated `dsp::Event` windows to `keys.render(wideMono, events)`. The renderer fills the wide sum. Saturate once at the mix boundary. Leave output selection, routing and monitoring gain to the desk. A missing SD card needs no preload.
+3. Preserve the source and channel before MIDI fan-in. Presses with the same pitch on one route release FIFO. A stolen press keeps its release record. There are 48 such records and 32 pedal routes. A 49th outstanding press clears the instrument as in Rack. A 33rd pedal route is ignored. Zero velocity acts as Off. CC64 holds the note, CC123 starts release, CC120 and disconnect clear the specified route, Panic clears all.
+4. The disposable Studio integration substitutes the startup instrument and centres the dry desk. It preserves stock banks, mixer, kit, effects and sequencer. Its test feeds events to the two Studio engine ports. Their IDs represent sources in the test. For a routed performance, make sure two inputs remain distinguishable after routing to one sink. Patchbay and the actual upstream transport are outside this proof. No new saved bank number is required.
+
+## Digital acceptance
+
+- Replay [events.csv](results/events.csv) in row order. Reset before each score. Subtract the block start from each absolute frame. Source and channel are one-based, note and velocity or CC and value are 7-bit. Finish the full frame count in [render.csv](results/render.csv), including silence. Use the `shared` rows for Soft Keys and `duo` for the unchanged two-voice reference.
+- Compare dry mono PCM16 before desk gain. Start a 32-bit accumulator at 2166136261. For each frame, XOR the unsigned 16-bit sample, then multiply by 16777619 modulo 2³². [pcm.sha256](results/pcm.sha256) verifies complete little-endian streams. [reference.hpp](reference.hpp) constructs the fixtures. The 64-frame Studio stereo run has its own post-desk [checksums](results/studio.txt).
+- In `pedal`, player 1 holds D4 through player 2’s release and new A4. Lift the first pedal at 40,320. Expect the last nonzero frame at 49,916, hash `598e64d4`. In `unison`, send eight A4s on frame zero and release on 14,400. Expect peak 16,312, zero clipped and hash `c7f2f80d`. Use a direct event buffer for this pressure test. Studio’s upstream MIDI batch limiter can split simultaneous attacks.
+- Later, on assigned hardware, measure attack, hold, release, pedal lift and steals at 32 and 64 frames, first alone and then with sample streaming and effects. Record clock, peak render time, stack and heap watermarks, late deliveries and the first overload. The 32-frame interval is 666.67 µs. Correct samples alone cannot prove timely delivery. The host timing file supplies no board voice limit.

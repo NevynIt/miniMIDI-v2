@@ -1,0 +1,41 @@
+<section id="r37" aria-labelledby="lane-title">
+  <div class="r37-row"><strong class="mono">R37 &nbsp; / &nbsp; THREE YD-RP2040s</strong><a href="#switchback">Switchback ↑</a></div>
+  <h2 id="lane-title">Three wires, one lane</h2>
+  <p>Each board sent on its own wire and listened to all three. Select a coloured channel to follow its writer through eight maps. At slot 1,400, C drops out during a held note. B keeps playing.</p>
+  <div class="r37-panel">
+    <div class="r37-row">
+      <strong id="lane-pos" class="mono"></strong>
+      <span class="mono" id="lane-map"></span>
+    </div>
+    <div id="lane-chart">
+      <canvas id="lane-waves" aria-label="Five seconds of B’s Switchback synth, C’s echo and B’s Afterglow synth. Vertical lines mark new maps."></canvas>
+      <div id="lane-head"></div>
+      <input type="range" min="0" max="7499" step="1" value="1400" id="lane-slot" aria-label="Rehearsal slot">
+    </div>
+    <div class="r37-marks">
+      <button data-k="1399">Before loss</button><button data-k="1400">C out</button>
+      <button data-k="1610">Stale grant</button><button data-k="1620">New grant</button>
+      <button data-k="1632">C returns</button><button data-k="2197">All sounding</button><button data-k="5555">Held chord</button><button data-k="5777">C takes CH 0</button>
+    </div>
+    <div id="lane-grid" role="group" aria-label="Channel number and current writer"></div>
+    <div class="r37-row r37-probe">
+      <output class="mono" id="lane-word"></output>
+      <label class="mono">Frame <input type="range" min="0" max="31" value="0" id="lane-frame" aria-label="Frame within slot"></label>
+    </div>
+    <p id="lane-story" role="status">Rebuilding the reference…</p>
+  </div>
+  <div class="r37-row r37-jobs"><h3>Measured work per slot</h3><span class="mono">Budget 666.67 µs</span></div>
+  <div id="lane-load"></div>
+  <p id="lane-check"></p>
+  <details>
+    <summary>What the boards measured</summary>
+    <p>All three boards checked the numbered signals, including unused positions on each wire. All 22,500 slot records matched the lane and audio checksums. Eight complete slots per board also matched byte for byte. The three plots replay the reference for channels 2, 3 and 5.</p>
+    <p>Each board timed its own receive loop. Timer offset shows elapsed time since the first block against an ideal 48 kHz timeline. B’s timer gained about 79 µs while the numbered frames stayed aligned. Its longest job took 538 µs.</p>
+    <p>C’s return was empty for 232 slots, or 154.67 ms. The stripes mark only C’s missing contributions. The other writers preserved their positions. A single shared data wire still needs a separate electrical test of driver release.</p>
+    <p>The lane download contains 240,000 frames of 16 little-endian 16-bit words in channel order. Channels 2, 3 and 5 are signed PCM. Keep control and test words away from speakers. The compressed CSV contains per-board timing, checksums and map history.</p>
+  </details>
+  <div class="r37-files">
+    <button id="lane-data" disabled>Download 16-channel reference</button>
+    <button id="lane-trace">Download measured CSV.gz</button>
+  </div>
+</section>

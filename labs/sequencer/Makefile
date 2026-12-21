@@ -23,7 +23,7 @@ build/replay: $(ADAPTER) $(HEADERS) $(PROJECT) examples/grooves.hpp | build
 	$(CXX) $(CXXFLAGS) -Iexamples $(ADAPTER) -o $@
 build/engine.js: $(ADAPTER) $(HEADERS) $(PROJECT) examples/grooves.hpp | build
 	em++ $(CXXFLAGS) -Iexamples $(ADAPTER) -O3 --no-entry -sMODULARIZE=1 -sEXPORT_NAME=createSequencer -sFILESYSTEM=0 -sSINGLE_FILE=1 -sENVIRONMENT=web,node -sEXPORTED_RUNTIME_METHODS=ccall -sSTACK_SIZE=524288 -sALLOW_MEMORY_GROWTH=1 -o $@
-web: build/engine.js rehearsal
+web: build/engine.js rehearsal $(if $(wildcard build/r47/player.js),r47-bundle) $(if $(wildcard build/r83/metrics.json),r83-bundle) $(if $(wildcard build/r92/memory.js),r92-bundle)
 	python3 tools/web.py
 serve: web
 	python3 -m http.server 8110 --bind 0.0.0.0 --directory dist
@@ -162,3 +162,78 @@ r25-sanitize: build/r25/score.hpp
 	$(CXX) $(R25_FLAGS) -O1 -g -no-pie -fsanitize=address,undefined -fno-omit-frame-pointer r25/render.cpp -o build/r25/sanitize
 	build/r25/sanitize 0 48 > /dev/null
 	build/r25/sanitize 1 127 > /dev/null
+
+# R47 · one headless player with a host-only command and presentation adapter.
+.PHONY: r47 r47-trace r47-page r47-arm r47-sanitize r47-settings
+build/r47/score.hpp: r47/prepare.mjs
+	node r47/prepare.mjs
+R47_SRC := r47/driver.cpp $(CORE) r47/night.hpp build/r47/score.hpp $(HEADERS) $(PROJECT)
+build/r47/run: $(R47_SRC)
+	$(CXX) $(CXXFLAGS) -Ibuild/r47 $(filter %.cpp,$^) -o $@
+build/r47/player.js: $(R47_SRC)
+	em++ $(CXXFLAGS) -Ibuild/r47 $(filter %.cpp,$^) -O3 --no-entry -sMODULARIZE=1 -sEXPORT_NAME=createNight -sFILESYSTEM=0 -sSINGLE_FILE=1 -sENVIRONMENT=web,node -sEXPORTED_RUNTIME_METHODS=ccall -sSTACK_SIZE=524288 -sALLOW_MEMORY_GROWTH=1 -o $@
+build/r47/console: r47/console.cpp $(CORE) $(HEADERS) $(PROJECT) $(LUA_DIR)/liblua.a r47/night.hpp build/r47/score.hpp
+	$(CXX) $(CXXFLAGS) -Ibuild/r47 -I$(LUA_DIR) $(filter %.cpp,$^) $(LUA_DIR)/liblua.a -lm -o $@
+r47-settings: build/r47/console
+	build/r47/console >build/r47/settings.jsonl
+r47-trace: build/r47/run build/r47/player.js r47-settings
+	node r47/check.mjs
+r47-page: r47-trace build/engine.js
+	$(PY_BROWSER) r47/page.py
+	python3 tools/web.py
+.PHONY: r47-bundle
+r47-bundle: build/r47/player.js
+	python3 r47/page.py --build
+r47: r47-page r47-arm
+r47-arm: build/r47/score.hpp
+	bash r47/arm.sh
+r47-sanitize: build/r47/player.js r47-settings
+	$(CXX) $(CXXFLAGS) -Ibuild/r47 -O1 -g -no-pie -fsanitize=address,undefined -fno-omit-frame-pointer $(CORE) r47/driver.cpp -o build/r47/asan
+	R47_RUN=build/r47/asan node r47/check.mjs
+
+# R83 compares saved SRAM captures. No flash, serial or probe actions.
+.PHONY: r83 r83-trace r83-bundle
+r83-trace:
+	bash r83/build.sh
+	node r83/reference.mjs
+	python3 -B r83/evidence.py
+	node r83/sampler.mjs
+r83-bundle:
+	python3 r83/page.py --build
+r83: r83-trace build/engine.js
+	$(PY_BROWSER) r83/page.py
+	python3 r47/page.py --build
+	python3 tools/web.py
+
+# R92 replays synthetic short messages with the pinned R06 Patchbay.
+.PHONY: r92 r92-trace r92-arm r92-sanitize r92-bundle
+build/r92/pinned: r92/pin.py | build
+	python3 $<
+	touch $@
+R92_FLAGS := -Ir92 -Ibuild/r92/include -DPATCHBAY_FIXED16=1
+R92_CORE := $(CORE) build/r92/src/engine.cpp
+R92_DEPS := $(HEADERS) $(CORE) r92/score.hpp r92/relay.hpp build/r92/pinned
+build/r92/run: $(R92_DEPS) r92/driver.cpp
+	$(CXX) $(CXXFLAGS) $(R92_FLAGS) $(R92_CORE) r92/driver.cpp -o $@
+build/r92/check: $(R92_DEPS) r92/check.cpp
+	$(CXX) $(CXXFLAGS) $(R92_FLAGS) $(R92_CORE) r92/check.cpp -o $@
+build/r92/memory.js: $(R92_DEPS) r92/driver.cpp
+	em++ $(CXXFLAGS) $(R92_FLAGS) $(R92_CORE) r92/driver.cpp -O3 --no-entry -sMODULARIZE=1 -sEXPORT_NAME=createMemory -sFILESYSTEM=0 -sSINGLE_FILE=1 -sENVIRONMENT=web,node -sEXPORTED_RUNTIME_METHODS=ccall -sSTACK_SIZE=524288 -o $@
+build/r92/firmware-test: $(R92_DEPS) r92/firmware.cpp
+	$(CXX) $(CXXFLAGS) $(R92_FLAGS) $(R92_CORE) r92/firmware.cpp -o $@
+r92-trace: build/r92/check build/r92/run build/r92/memory.js build/r92/firmware-test
+	./build/r92/firmware-test
+	./build/r92/check
+	node r92/check.cjs
+r92-arm: build/r92/pinned
+	bash r92/arm.sh
+r92-sanitize: build/r92/pinned build/r92/memory.js
+	$(CXX) $(CXXFLAGS) $(R92_FLAGS) -O1 -g -no-pie -fsanitize=address,undefined -fno-omit-frame-pointer $(R92_CORE) r92/check.cpp -o build/r92/sanitize
+	./build/r92/sanitize
+	$(CXX) $(CXXFLAGS) $(R92_FLAGS) -O1 -g -no-pie -fsanitize=address,undefined -fno-omit-frame-pointer $(R92_CORE) r92/driver.cpp -o build/r92/sanitize-run
+	R92_RUN=build/r92/sanitize-run node r92/check.cjs
+r92-bundle: build/r92/memory.js
+	python3 r92/page.py --build
+r92: r92-trace r92-arm build/engine.js
+	$(PY_BROWSER) r92/page.py
+	python3 tools/web.py

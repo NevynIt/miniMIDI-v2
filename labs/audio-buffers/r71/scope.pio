@@ -1,0 +1,9 @@
+; GP4..9 in one read. GP7 is ignored by the decoder. No OUT, SET or sideset.
+; After the trigger every system tick produces a six-bit slice. Autopush
+; packs five oldest-first slices per word. DMA stops this block on completion.
+.program scope
+    wait 0 gpio 9
+    wait 1 gpio 9
+.wrap_target
+    in pins, 6
+.wrap

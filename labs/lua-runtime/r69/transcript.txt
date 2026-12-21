@@ -1,0 +1,43 @@
+CDC > mm.seq.recordStart()
+CDC < read	play	0
+@ read play 0 -3 -1 0 play
+CDC > mm.seq.recordStart('first   [disconnect]
+@ incomplete play 0 -3 -1 0 play
+@ applied firstNote 1 -3 -1 0 play
+CDC > return mm.seq.recordStart()
+CDC < read	firstNote	1
+@ read firstNote 1 -3 -1 0 play
+UART0 > mm.seq.recordStart()
+UART0 < read	firstNote	1
+CDC > return mm.seq.recordStart('pl   [partial]
+CDC > ay')
+CDC < applied	play	2
+@ applied play 2 -3 -1 0 play
+@ applied play 2 3 -1 0 play
+CDC > mm.seq.recordStart('firstNote')
+CDC < busy	play	2
+@ busy play 2 -3 3 11520 play
+CDC > mm.seq.recordStart('firstNote')
+CDC < applied	firstNote	3
+@ applied firstNote 3 -3 -1 11520 play
+UART1 > mm.seq.recordStart()
+UART1 < read	firstNote	3
+@ saved firstNote 3 -3 -1 11520 firstNote
+@ cold firstNote false false
+CDC / UART0 / UART1 > interleaved x=11 / x=22 / x=33 then x+1
+CDC / UART0 / UART1 < 12 / 23 / 34
+CDC blocked, output bounded and excess counted
+UART0 > x
+UART0 < 22
+UART1 > x
+UART1 < 33
+CDC > x
+CDC < nil
+CDC > mm.seq.recordStart()
+CDC < read	firstNote	3
+UART0 > x
+UART0 < nil
+UART1 > x
+UART1 < nil
+UART0 > Ctrl-C then :status [native recovery]
+All sessions released. Lua heap 0 B.

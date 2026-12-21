@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Soft Keys · DSP Lab · miniMIDI</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="starter.css">
+  <script type="application/json" id="results">R64_DATA</script>
+  <script type="module" src="starter.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a href="/minimidi" aria-label="miniMIDI Labs">
+        <svg viewBox="0 0 42 32" width="38" fill="none" stroke="currentColor"
+          stroke-width="3.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 14v4m7-11v18m7-22v26m7-16v22m7-15v8" />
+        </svg>miniMIDI
+      </a>
+      <span>DSP Lab</span>
+    </div>
+    <div class="spacer"></div>
+    <a class="action" href="demos.html">Demos</a>
+    <a class="action" href="studio.html?patch=duo">Duo in Studio</a>
+  </header>
+  <main>
+    <div class="intro">
+      <small>R64 &nbsp; / &nbsp; Built-in instrument</small>
+      <h1>Soft <i>Keys</i></h1>
+      <p>One sine wave, eight voices. Play a chord with no SD card. <a href="#yd">See YD timings ↓</a></p>
+    </div>
+    <p id="status" role="status">Loading the C++ instruments…</p>
+    <div id="lab" inert>
+      <section class="deck">
+        <div class="top">
+          <label>Sound
+            <select id="instrument">
+              <option value="8">Soft Keys · shared FM sine</option>
+              <option value="0">Duo · original two voices</option>
+              <option value="7">Compact · new 256-point sine</option>
+              <option value="6">Native · Duo’s sine</option>
+              <option value="4">Duo ×8 · original gain</option>
+              <option value="5">Duo ×8 · gentle gain</option>
+              <option value="1">Native · match Duo</option>
+              <option value="2">Compact · match Duo</option>
+              <option value="3">Shared · match Duo</option>
+            </select>
+          </label>
+          <label class="level">Velocity <input id="velocity" type="range" min="1" max="127" value="127">
+            <output id="vel" for="velocity">127</output>
+          </label>
+        </div>
+        <div class="row" id="scores" role="group" aria-label="Choose a test phrase">
+          <button value="0" aria-pressed="true">Soft to loud</button>
+          <button value="1">Two players</button>
+          <button value="2">Big chord</button>
+          <button value="3">8 × A4</button>
+          <button value="4">Steal</button>
+          <button value="5">Short tap</button>
+        </div>
+        <div class="tray">
+          <canvas id="wave" aria-label="Rendered mono waveform with final key or pedal release marked"></canvas>
+          <button id="zoom" aria-pressed="true" aria-label="Fit waveform vertically"></button>
+          <div class="axis"><span>0 s</span><span id="release">Release</span><span id="duration"></span></div>
+          <div id="cursor" hidden></div>
+        </div>
+        <div class="row" id="transport">
+          <button class="primary" id="play">▶ Listen</button>
+          <a class="action" id="save" download>↓ WAV</a>
+          <div class="spacer"></div>
+          <span id="voices"></span><span id="peak" title="Peak before clipping"></span><b id="clips"></b>
+        </div>
+        <p id="story"></p>
+        <div id="keyboard" role="group" aria-label="Play a single test note"></div>
+        <div class="fine"><span>Tap a key or type A–K</span><span>48 kHz · PCM16</span></div>
+      </section>
+      <section class="data" id="yd" aria-labelledby="measured">
+        <div class="top">
+          <div>
+            <small>R82 · YD A · RP2040 · 125 MHz</small>
+            <h2 id="measured">Can the chord keep up?</h2>
+          </div>
+          <div id="widths" class="row" role="group" aria-label="Block size">
+            <button value="32" aria-pressed="true">32 frames</button>
+            <button value="64" aria-pressed="false">64 frames</button>
+          </div>
+        </div>
+        <div class="row" id="compareYD">
+          <select id="phraseYD" aria-label="Measured phrase">
+            <option value="chord">Big chord</option>
+            <option value="unison">8 × A4</option>
+            <option value="pedal">Two players</option>
+            <option value="touch">Soft to loud</option>
+            <option value="steal">Steal</option>
+            <option value="short">Short tap</option>
+            <option value="note">A4 · 300 ms</option>
+          </select>
+          <select id="gainYD" aria-label="Match gain and polyphony">
+            <option value="8">8 voices · 1/16 gain</option>
+            <option value="2">2 voices · 0.2 gain</option>
+          </select>
+          <span class="spacer"></span><strong id="budget"></strong>
+        </div>
+        <div id="metersYD"></div>
+        <p>Each bar shows the slowest block and fills at the deadline. Pick a row to load its exact phrase above. The browser plays the complete sound even when the board ran late.</p>
+        <h3>How many attacks at once?</h3>
+        <div id="pressureYD"></div>
+        <p id="edgeYD"></p>
+        <details>
+          <summary>What the board measured</summary>
+          <p>Nine versions × seven phrases × two block sizes matched the player’s PCM checks. The separate attack test uses a 16-voice bank. It starts 1–16 adjacent notes from C2 at velocity 32 and releases them together. A pass requires every measured block to fit, including attack and release.</p>
+          <p>One core ran the C++ renderers in SRAM at 48 kHz, with MIDI already in memory. It timed events, synthesis, the mono sum and PCM saturation. USB, the Studio desk, storage and physical audio were idle. Both renderers used <code>-Os</code>. Studio normally builds its hottest code with <code>-O3</code>. The RP2350 figures below come from linking firmware.</p>
+          <p id="memoryYD"></p>
+          <p>The CSV gives peak times in cycles. Divide by 125 for microseconds. The size report compares complete Studio builds in bytes. Rows ending in <code>-os</code> use the board trial’s compiler setting.</p>
+          <p><a href="r82-summary.csv" download>Board measurements ↓</a> · <a href="r82-links.csv" download>Combined firmware sizes ↓</a></p>
+        </details>
+      </section>
+      <section class="data">
+        <div class="row">
+          <h2>What fits on a Pico?</h2>
+          <div class="spacer"></div>
+          <select id="board" aria-label="Target build">
+            <option value="pico2">RP2350</option>
+            <option value="pico">RP2040</option>
+          </select>
+        </div>
+        <p id="saving"></p>
+        <div class="table">
+          <table>
+            <thead><tr><th>Studio build</th><th>Flash · B</th><th>Static SRAM · B</th><th>Per voice · B</th></tr></thead>
+            <tbody id="sizes"></tbody>
+          </table>
+        </div>
+        <p>Soft Keys uses 268 bytes of shared state plus 32 per voice, all included in static SRAM.
+          Duo uses 8,979 shared heap bytes plus 1,680 per voice at two and eight voices on the RP2040.</p>
+        <details>
+          <summary>How the comparison works</summary>
+          <p>All sounds use the same velocity response and a 20 ms attack. The envelope falls to 60% over 60 ms.
+            The 200 ms release takes 9,601 frames after fixed-point rounding. Use the two “match Duo” options to
+            compare oscillators at Duo’s original gain and voice count.</p>
+          <p>Each row comes from a full Studio firmware link. The native variants use the original 1,024-point
+            table, an extra 512-byte table, or the 256 samples and slopes already used by FM.
+            Duo ×8 is a stress test. The original Duo patch has two voices.</p>
+          <p id="time"></p>
+          <p>The trace and WAV come directly from C++ in WebAssembly. Listen uses a lower monitor volume.
+            The board measurements above use digital samples only.</p>
+          <p class="fine" id="digest"></p>
+        </details>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

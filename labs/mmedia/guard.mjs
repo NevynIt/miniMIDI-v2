@@ -14,10 +14,26 @@ function inspect(dir) {
       inspect(path);
       continue;
     }
+    // R46 contains a sequencer score and an index, never recorded audio.
+    if (path === "./r46/set.mmi" || path === "./r46/song.sqc") {
+      const file = readFileSync(path);
+      assert(file.length < 16384);
+      assert.equal(
+        file.toString("ascii", 0, 4),
+        path.endsWith(".mmi") ? "MMI1" : "SQC1",
+      );
+      continue;
+    }
     assert(
-      /\.(js|ts|mjs|json|txt|css|html|md|yml)$|\/LICENSE$|\/\.git(ignore|attributes)$|\/(public|dist)\/soundfonts-[012]\.png$/i.test(
+      /^\.\/r46\/(score\.cpp|replay\.cpp|check\.sh|check\.lua|setup\.lua)$/.test(
         path,
-      ),
+      ) ||
+        /^\.\/r90\/((card|controls|replay)\.cpp|(check|compile|card|native|link)\.sh|size\.py|setup\.lua|results\/links\.csv)$/.test(
+          path,
+        ) ||
+        /\.(js|ts|mjs|json|txt|css|html|md|yml)$|\/LICENSE$|\/\.git(ignore|attributes)$|\/(public|dist)\/soundfonts-[012]\.png$/i.test(
+          path,
+        ),
       "Review unexpected asset " + path,
     );
   }

@@ -381,6 +381,31 @@ footer { justify-content:space-between; margin:24px 0; gap:10px }
 #hops [aria-current] { background:#17342f; border-color:#478276 }
 #hops button:disabled { opacity:.9 }
 #hops button:disabled b { color:var(--coral) }
+
+header [data-sound] { margin-left:auto }
+.under { flex-wrap:wrap }
+#soundStatus:empty { display:none }
+/* Shared across studio tabs, the MIDI room and the offline rehearsals. */
+button[data-sound], .rigbar button[data-sound] {
+  flex:none; white-space:nowrap; font:600 14px/1.3 Space,system-ui,sans-serif;
+  background:#78f3cd; color:#102820; border:1px solid transparent;
+  padding:7px 12px; min-height:36px; border-radius:8px; cursor:pointer;
+}
+button[data-sound][aria-pressed=true], .rigbar button[data-sound][aria-pressed=true] {
+  color:#90ffda; background:#203e36; border-color:#589483
+}
+button[data-sound]:enabled:hover, .rigbar button[data-sound]:enabled:hover {
+  color:#102820; background:#acffe5
+}
+button[data-sound]:disabled { opacity:.5; cursor:default }
+button[data-sound]:focus-visible, a[aria-label="miniMIDI Labs"]:focus-visible {
+  outline:2px solid white; outline-offset:3px
+}
+@media(max-width:600px) {
+  button[data-sound], .rigbar button[data-sound] {
+    padding:6px 8px; min-height:34px; font-size:12px
+  }
+}
 </style>
 </head>
 <body>
@@ -392,7 +417,7 @@ footer { justify-content:space-between; margin:24px 0; gap:10px }
     </a>
     <span class="division">Virtual Rig</span>
     <nav><a href="#stack">Timeline</a><a href="#boards">Boards</a><a href="#evidence">Evidence</a></nav>
-    <span class="safe"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 7h3l5-4v14l-5-4H2Z M13 8l5 5m0-5-5 5"/></svg> Silent model</span>
+    <button id="listen" data-sound aria-pressed="false" disabled>Enable sound</button>
   </div></header>
   <main class="wrap" id="stack">
     <div class="headline">
@@ -436,6 +461,8 @@ footer { justify-content:space-between; margin:24px 0; gap:10px }
         </div>
       </div>
       <div class="under">
+        <button id="preview" disabled>Play return</button>
+        <span id="soundStatus" role="status"></span>
         <span id="observed" role="status">Preparing the three engines…</span>
         <span id="diff"></span>
         <button id="jump" title="Go to the first changed slot">First change ↗</button>
@@ -508,13 +535,13 @@ footer { justify-content:space-between; margin:24px 0; gap:10px }
     </section>
     <details id="notes">
       <summary>How to read this model</summary>
-      <p>Each of three WASM instances owns its state. A sends MIDI, B returns dry samples and C adds a single 250 ms repeat. A selects the echo or the time-aligned dry path. All four traces share a fixed scale. Coral marks differences from the same score and lead with no faults. The fourth diagnostic channel carries tags and stays outside the waveform view.</p>
+      <p>Enable sound to hear A’s selected return once. Play return repeats the active render. Scan moves the visual cursor independently. Each of three WASM instances owns its state. A sends MIDI, B returns dry samples and C adds a single 250 ms repeat. A selects the echo or the time-aligned dry path. All four traces share a fixed scale. Coral marks differences from the same score and lead with no faults. The fourth diagnostic channel carries tags and stays outside the waveform view.</p>
       <p>Try Slow synth B at +1 and +2. Use Restart echo C at +2 to compare the original withdrawal window. The slot is the completed input. A receiver works on slot k during k + 1 and targets k + 1 + lead. Late sends leave the previous ring entry in place. Each receiver validates its slot. The plot follows wire time. The counters show work on that slot.</p>
       <p id="method"></p>
       <p id="ledNote"></p>
       <p>The display and strip are simulated readouts. Pads show the feedback reconstructed from C’s event receipts. Note 48 maps to pad 0 for Switchback. Tab replay keeps the original eight pad assignments. Pad 0 is at the player’s lower left. Missed feedback can leave a light on.</p>
     </details>
-    <footer>miniMIDI &nbsp; / &nbsp; Virtual Rig &nbsp; / &nbsp; R21 <span>Offline · No audio or device connection</span></footer>
+    <footer>miniMIDI &nbsp; / &nbsp; Virtual Rig &nbsp; / &nbsp; R21 <span>Offline · Sound is optional</span></footer>
   </main>
   <script>/*!
  * APC Key 25 mk2 browser controller. Adapted from NevynIt's GridPico
@@ -1240,7 +1267,169 @@ footer { justify-content:space-between; margin:24px 0; gap:10px }
   customElements.define("apc-key-25", ApcKey25);
 })();
 </script>
-  <script type="module">/*
+  <script type="module">// The preference belongs to this origin. The output belongs to this document.
+// Neither a restore nor a storage event may create or resume an audio context.
+export function soundToggle({start, stop, warn, changed, wake, hide = false, options = {}}) {
+  const button = document.querySelector('button[data-sound]')
+  const key = 'minimidi.sound'
+  let session, enabled = false, localOnly = false
+
+  function apply(on) {
+    enabled = on
+    if (!enabled) mute()
+    button.textContent = enabled ? 'Mute sound' : 'Enable sound'
+    button.setAttribute('aria-pressed', String(enabled))
+    changed?.(enabled)
+  }
+  function restore() {
+    let on = enabled
+    try {
+      if (!localOnly) on = localStorage.getItem(key) === 'on'
+    } catch { /* Keep this page's choice when storage is blocked. */ }
+    apply(on)
+  }
+  window.addEventListener('pageshow',restore)
+  window.addEventListener('storage',event => {
+    if (event.key !== key && event.key !== null) return
+    try {
+      if (event.storageArea && event.storageArea !== localStorage) return
+    } catch { return }
+    localOnly = false
+    apply(event.newValue === 'on')
+  })
+  button.onclick = () => {
+    apply(!enabled)
+    try {
+      localStorage.setItem(key, enabled ? 'on' : 'off')
+      localOnly = false
+    } catch { localOnly = true }
+    if (enabled) activate()
+  }
+
+  // Page hides, Panic and a monitor handoff release only this output. A
+  // pending resume or module load must lose its authority as soon as we mute.
+  function mute() {
+    const old = session
+    if (!old) return
+    session = undefined
+    old.output.gain.cancelScheduledValues(old.context.currentTime)
+    old.output.gain.value = 0
+    old.output.disconnect()
+    try { stop?.() }
+    finally { old.context.close().catch(()=>{}) }
+  }
+  function activate() {
+    if (!enabled || button.disabled || session) return
+    let context
+    try {
+      context = new AudioContext({latencyHint:'interactive', ...options})
+      const output = context.createGain()
+      output.connect(context.destination)
+      const current = () => session?.context === context
+      const next = session = {context,output,current}
+      next.ready = context.resume().then(() => {
+        if (current()) return start(next)
+      }).catch(() => {
+        if (!current()) return
+        mute()
+        warn('Sound unavailable. Check your browser’s audio settings and try again.')
+      })
+    } catch {
+      if (session) mute()
+      else context?.close().catch(()=>{})
+      warn('Sound unavailable. Check your browser’s audio settings and try again.')
+    }
+  }
+  // Capture before the first note, including a key or pad played on press.
+  function interact(event) {
+    if (!enabled || !event.isTrusted || button.disabled) return
+    const target = event.target
+    if (event.type === 'keydown') {
+      if (event.repeat || event.ctrlKey || event.altKey || event.metaKey ||
+          ['Tab','Escape','Shift','Control','Alt','Meta'].includes(event.key)) return
+      if (target === button && ['Enter',' '].includes(event.key)) return
+    } else if (target === button) return
+    if (target.closest?.('a,#panic,#allOff,#reset,#connection,#plug')) return
+    // A touch press can precede the browser's first usable activation.
+    if (session?.context.state === 'suspended') session.context.resume().catch(()=>{})
+    else if (!session && (!wake || wake(event))) activate()
+  }
+  for (const type of ['pointerdown','keydown','click'])
+    window.addEventListener(type,interact,true)
+  window.addEventListener('pagehide',mute)
+  if (hide) document.addEventListener('visibilitychange',()=>{ if (document.hidden) mute() })
+  restore()
+  return {mute, activate, get enabled(){ return enabled },
+    get active(){ return !!session }, get ready(){ return session?.ready }}
+}
+
+// The two timeline views each own a complete five-second PCM16 render.
+// Play a copy at its original pitch, independent of the inspection zoom.
+export function pcmPreview(read) {
+  const button = document.querySelector('#preview')
+  const status = document.querySelector('#soundStatus')
+  let session, source
+  function stop() {
+    if (source) {
+      source.onended = null
+      source.stop()
+      source.disconnect()
+      source = undefined
+    }
+    status.textContent = ''
+  }
+  function play() {
+    stop()
+    if (!session) return
+    const {samples, stride=1, channel=0, name} = read()
+    const {context,output} = session
+    const buffer = context.createBuffer(1,samples.length / stride,48000)
+    const lane = buffer.getChannelData(0)
+    let first = -1, peak = 0
+    for (let i=0; i<lane.length; ++i) {
+      const sample = samples[i*stride+channel]
+      if (sample && first<0) first = i
+      peak = Math.max(peak,Math.abs(sample))
+      lane[i] = sample / 32768
+    }
+    if (!peak) {
+      status.textContent = name+' is silent in this run.'
+      return
+    }
+    // Leave 50 ms of pre-roll. Keep every subsequent gap and fault intact.
+    output.gain.value = Math.min(3, .15*32768/peak)
+    source = context.createBufferSource()
+    source.buffer = buffer
+    source.connect(output)
+    source.onended = () => {
+      source.disconnect()
+      source = undefined
+      status.textContent = ''
+    }
+    source.start(0,Math.max(0,first - 2400)/48000)
+    status.textContent = 'Playing '+name
+  }
+  button.onclick = () => session ? play() : sound.activate()
+  const sound = soundToggle({
+    hide:true,
+    // Inspecting a waveform must never start its five-second take.
+    wake:()=>false,
+    changed(on) { button.disabled = !on },
+    start(active) {
+      session = active
+      play()
+    },
+    stop() {
+      stop()
+      session = undefined
+    },
+    warn(text) { status.textContent = text }
+  })
+  document.querySelector('[data-sound]').disabled = false
+  return {play, stop, mute:sound.mute}
+}
+
+/*
 MIT License
 
 Copyright (c) 2026 NevynIt
@@ -1566,7 +1755,7 @@ const colour = ['#78f3cd','#87c5ff','#f6c578']
 const noteName = n=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][n%12]+(Math.floor(n/12)-1)
 const clampSlot = k=>Math.max(0,Math.min(slots-1,Math.trunc(k || 0)))
 let module, current, clean, stats, memory, span = slots, lead = 2, at = 5500
-let scanFrame, firstDirty, updating = 0, viewport = 0
+let preview, scanFrame, firstDirty, updating = 0, viewport = 0
 let scoreNotes = [], displayNotes = []
 const padSink = document.createElement('apc-key-25')
 const pads = [], pixels = []
@@ -1842,6 +2031,7 @@ function failure(err) {
 }
 
 async function update(move=false) {
+  preview?.stop()
   const token=++updating
   stopScan()
   const profile=profiles[+$('profile').value]
@@ -1940,6 +2130,7 @@ function connect() {
     scanFrame=requestAnimationFrame(advance)
   }
   $('reset').onclick=()=>{
+    preview.mute()
     for (const select of document.querySelectorAll('select')) select.selectedIndex=0
     for (const role of roles) $('wait'+role).value=0
     $('load').checked=false
@@ -1967,11 +2158,12 @@ async function setup() {
     el.innerHTML=['Late TX','Rejected RX','Job + wait'].map(label=>
       '<div><span>'+label+'</span><strong></strong></div>').join('')
   }
-  text('method','R02 digests cover all 240,000 frames of dry, bypass, echo and tags. R23 covers 67,200 selected mono frames from slot 600 through 2699. The original measurements used RP2040 at 120 MHz. The clocks, restarts and memory placements here are simulations. The model uses no playback clock or hardware.')
+  text('method','R02 digests cover all 240,000 frames of dry, bypass, echo and tags. R23 covers 67,200 selected mono frames from slot 600 through 2699. The original measurements used RP2040 at 120 MHz. The clocks, restarts and memory placements here are simulations. Sound follows the computed return. Playback timing never drives the model.')
   text('ledNote','R20’s retained paired observations confirm '+records.led.positions+' pad positions. Palette colour zero cleared the tested lights, while Note Off left them lit on the physical panel. Custom RGB showed no visible effect. The separate strip trace covered '+records.led.strip+' position and colour combinations.')
   module=await WebAssembly.compile(Uint8Array.from(atob(binary),c=>c.charCodeAt(0)))
   await document.fonts.ready
   await update(true)
+  preview=pcmPreview(()=>({samples:current.mix,name:'A return'}))
   connect()
 }
 setup().catch(failure)

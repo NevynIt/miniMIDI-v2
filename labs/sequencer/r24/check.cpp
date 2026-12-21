@@ -60,6 +60,13 @@ void carry() {
   history.boundary(edge(28), live);
   assert(history.recover(take, start).status == Recovery::Ready && take.size() == 2);
   assert(start.keys.count == 1 && start.rack == 11);
+  // Recovery, stable ties, insertion at the front and editing a full take.
+  assert(take.row(0)->id == 1 && take.row(1)->id == 2);
+  assert(take.add(note(0, 100)).id == 3 && take.add(note(17, 88)).id == 4);
+  assert(take.update(4, note(3, 92)) && take.update(1, note(3, 76)));
+  assert(take.row(1)->id == 1 && take.row(2)->id == 4);
+  assert(take.update(4, note(0, 91)) && take.row(0)->id == 3 && take.row(1)->id == 4);
+  assert(!take.update(5, note(0, 0)) && take.size() == 4);
 }
 void missing() {
   Retrospective<int, 3> h;

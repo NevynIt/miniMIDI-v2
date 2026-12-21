@@ -52,6 +52,7 @@ class Instrument {
   struct Voice {
     uint32_t phase = 0, step = 0;
     uint8_t key = 0;
+    bool pattern = false;
     int amp = 0;
   };
   Voice bank[voices]{};
@@ -60,9 +61,16 @@ class Instrument {
   int16_t *delay = nullptr;
   size_t length = 0, cursor = 0;
   std::unique_ptr<Effects> fx;
-  void key(int note, int velocity);
+  void key(int note, int velocity, bool pattern = false);
 
 public:
+#if MM_R86
+  // Borrow the single input owner. This also catches MIDI all-notes-off.
+  struct Controls {
+    virtual void stopped(bool) = 0;
+  };
+  Controls *controls = nullptr;
+#endif
   void (*notify)(int port, int status, int key, int value) = nullptr;
   Budget memory;
   Settings live;

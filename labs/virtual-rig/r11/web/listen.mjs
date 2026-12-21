@@ -1,22 +1,27 @@
-import {attack} from './ports.js'
+import {soundToggle} from './sound.js'
+import {attack,clock} from './ports.js'
 
-// Only live Voices deliveries can start an oscillator. No microphone, PCM
-// transport, saved trace replay or shared switch for another person's output.
+// With a synth present, only live Voices deliveries can sound. A lone
+// controller can audition its own notes locally while waiting for a session.
 export function listenControl(button,warn) {
   let context,bus,state
-  const voices=new Set()
-  function label() {
-    button.textContent=context?'Mute':'Listen'
-    button.setAttribute('aria-pressed',String(!!context))
-    button.disabled=!context && (!state || state.paused || !state.peers.some(p=>p.role==='synth'))
-  }
-  function mute() {
-    const old=context
-    context=bus=null
-    voices.clear()
-    old?.close().catch(()=>{})
-    label()
-  }
+  const voices=new Set(), pending=new Set()
+  const hasSynth=()=>state?.peers.some(p=>p.role==='synth')
+  const sound=soundToggle({
+    warn, hide:true,
+    start({context:ctx,output}) {
+      context=ctx
+      bus=ctx.createGain()
+      bus.gain.value=state.level/100
+      bus.connect(output)
+    },
+    stop() {
+      for (const id of pending) clearTimeout(id)
+      pending.clear()
+      context=bus=null
+      voices.clear()
+    }
+  })
   function release(voice) {
     voices.delete(voice)
     const t=context.currentTime
@@ -25,15 +30,22 @@ export function listenControl(button,warn) {
     voice.tone.stop(t+.04)
   }
   function update(snapshot) {
+    const hadSynth=hasSynth()
     state=snapshot
-    if (!state || state.paused || !state.peers.some(p=>p.role==='synth')) return mute()
-    label()
+    button.disabled=!state || state.paused
+    if (button.disabled || hadSynth!==hasSynth()) return sound.mute()
     if (!context) return
     bus.gain.setTargetAtTime(state.level/100,context.currentTime,.01)
     const live=new Set(state.peers.map(p=>p.gen))
     for (const voice of voices) if (voice.owners.some(id=>!live.has(id))) release(voice)
   }
-  function play({bytes,via,gen}) {
+  function play(event) {
+    // The first pad can reach the room before the browser finishes resume.
+    if (!context && sound.active) {
+      const ready=sound.ready
+      return ready.then(()=>{ if (context && ready===sound.ready) play(event) })
+    }
+    const {bytes,via,gen}=event
     if (!context || context.state!=='running') return
     const [status,key,velocity]=bytes
     const owners=[...via,gen]
@@ -57,23 +69,16 @@ export function listenControl(button,warn) {
     // A cut return path or suspended client must not leave a permanent tone.
     tone.stop(t+30)
   }
-  button.onclick=async()=>{
-    if (context) return mute()
-    let active
-    try {
-      active=context=new AudioContext({latencyHint:'interactive'})
-      bus=context.createGain()
-      bus.gain.value=state.level/100
-      bus.connect(context.destination)
-      label()
-      await active.resume()
-    } catch {
-      if (context===active) { mute(); warn('Audio unavailable. Check this browser’s playback settings.') }
+  function preview(events,gen) {
+    if (!sound.active || hasSynth()) return
+    for (const {bytes,due} of events) {
+      if (![8,9].includes(bytes[0]>>4)) continue
+      const id=setTimeout(()=>{
+        pending.delete(id)
+        if (!hasSynth()) play({bytes,via:[],gen})
+      },Math.max(0,due-clock()))
+      pending.add(id)
     }
   }
-  document.addEventListener('visibilitychange',()=>{ if (document.hidden) mute() })
-  window.addEventListener('pagehide',mute)
-  button.hidden=false
-  label()
-  return {update,play}
+  return {update,play,preview}
 }

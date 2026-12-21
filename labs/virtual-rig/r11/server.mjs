@@ -27,7 +27,7 @@ const mime={html:'text/html; charset=utf-8',js:'text/javascript',mjs:'text/javas
             css:'text/css',woff2:'font/woff2',wasm:'application/wasm',txt:'text/plain'}
 const app=['index.html','surface.mjs','client.mjs','protocol.mjs','midi.mjs','session.mjs',
            'style.css','Space.woff2','Plex.woff2','apc-key-25.js','ports.js','phrase.js',
-           'sequencer.js','studio.mjs','listen.mjs']
+           'sequencer.js','studio.mjs','listen.mjs','sound.js','sound.css']
 const reference=['index.html','controller.js','sequencer.html','synth.html','synth.js','ports.js',
                  'sequencer.js','router.js','desk.js','client.js','phrase.js','style.css']
 
@@ -71,7 +71,7 @@ export async function listen({port=0, baseline=false, labs=null}={}) {
     const path=pathOf(req.url.split('?')[0])
     const file=files.get(path)
     if (!allowedHost(req.headers.host) || !['GET','HEAD'].includes(req.method)) return res.writeHead(403).end()
-    if (labs && (path==='/r11'||path==='/three'))
+    if (labs && (path==='/r11'||path==='/three'||path==='/r21'||path==='/r48'||path==='/r89'))
       return res.writeHead(302,{Location:path.slice(1)+'/'+req.url.slice(req.url.split('?')[0].length)}).end()
     if (!labs && path==='/') return res.writeHead(302,{Location:base}).end()
     if (!labs && path==='/minimidi') return res.writeHead(200,{'Content-Type':'text/plain'}).end(
@@ -115,7 +115,7 @@ export async function listen({port=0, baseline=false, labs=null}={}) {
         ws.send(JSON.stringify(obj))
         // Fan out the final note once, in parallel with the visual synth.
         // Listeners need no extra trip through the synth or its LED reply.
-        if (labs && obj.type==='midi' && obj.to==='voices') {
+        if (obj.type==='midi' && obj.to==='voices') {
           const {via,gen,epoch,bytes}=obj
           for (const p of room.peers) if (p.role==='controller')
             p.write({type:'play',via,gen,epoch,bytes})

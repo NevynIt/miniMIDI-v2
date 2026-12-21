@@ -6,6 +6,7 @@ from base64 import b64encode
 from hashlib import sha256
 from pathlib import Path
 from shutil import copyfile
+from page_sound import with_sound
 
 
 def streaming_takes():
@@ -36,6 +37,17 @@ files["player.wasm"] = Path("build-sampler/player.wasm")
 files["r17.js"] = Path("build-r17-web/full/labs/usb-descriptors/build/studio-sim/pico.js")
 files["r18.js"] = Path("build-r18/r18.js")
 files["r35.js"] = Path("build-r35/r35.js")
+files["r64.js"] = Path("build-r64/r64.mjs")
+files["r70.js"] = Path("build-r70/r70.mjs")
+files["r76.wasm"] = Path("build-r76/r76.wasm")
+files["preview-fm.js"] = Path("build-sound/fm.mjs")
+for dataset in ("summary.csv", "links.csv"):
+    files["r82-" + dataset] = Path("r82/results") / dataset
+for dataset in ("render.csv", "arm.csv", "host.csv", "events.json"):
+    files["r76-" + dataset] = Path("r76/results") / dataset
+files["r70-assumptions.md"] = Path("r70/BUDGETS.md")
+for dataset in ("capacity", "discovery", "swaps", "trace", "score", "arm"):
+    files[f"r70-{dataset}.csv"] = Path(f"r70/results/{dataset}.csv")
 for module in ("indexer.js", "samples.js"):
     files[module] = Path("../mmedia/src") / module
 
@@ -74,12 +86,47 @@ pages = {
     "undertow.html": Path("build-r27/undertow.web.html"),
 }
 pages.update({p.name: p for p in web.glob("*.html")})
+# Preserve an existing local review and keep it out of clean gallery builds.
+review = dist / "dsp-buffer-review.html"
+if review.exists():
+    pages[review.name] = review
 for filename, page in pages.items():
     html = page.read_text().replace(
         '<link rel="stylesheet" href="kit.css" data-ve-kit>',
         '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         '<link rel="stylesheet" href="plots.css">',
     )
+    if filename == "demos.html":
+        takes = json.loads(Path("r76/results/events.json").read_text())
+        take = next(x for x in takes if x["name"] == "handoff")
+        html = html.replace("NIGHT_HANDOFF", json.dumps(take, separators=(",", ":")))
+    if filename == "night.html":
+        results = Path("r76/results")
+        takes = json.loads((results / "events.json").read_text())
+        with (results / "render.csv").open() as f:
+            for record, take in zip(csv.DictReader(f), takes, strict=True):
+                assert record["score"] == take["name"]
+                take.update(hash=record["hash"], peak=int(record["peak"]))
+        html = html.replace("R76_INPUT", json.dumps(takes, separators=(",", ":")))
+    if filename == "capacity.html":
+        with Path("r70/results/score.csv").open() as f:
+            html = html.replace("R70_SCORE", json.dumps(list(csv.DictReader(f))))
+    if filename == "starter.html":
+        results = Path("r64/results")
+        with (results / "arm.csv").open() as f:
+            arm = list(csv.DictReader(f))
+        with (results / "host.csv").open() as f:
+            host = {
+                row["path"]: int(row["medianNs"])
+                for row in csv.DictReader(f)
+                if row["score"] == "chord" and row["block"] == "32"
+            }
+        with files["r82-summary.csv"].open() as f:
+            yd = [
+                {k: v if k in ("path", "scene", "hash") else int(v) for k, v in row.items()}
+                for row in csv.DictReader(f) if int(row["notes"]) <= 16
+            ]
+        html = html.replace("R64_DATA", json.dumps(dict(arm=arm, host=host, yd=yd), separators=(",", ":")))
     if filename == "pool.html":
         timings = {}
         with Path("r36/results/stages.csv").open() as f:
@@ -112,8 +159,9 @@ for filename, page in pages.items():
             'href="TIDE.TXT"',
             'href="data:text/plain;base64,' + b64encode(rack).decode() + '"',
         )
+    html = with_sound(filename, html)
     for name in files:
-        if name.endswith((".js", ".css")):
+        if name.endswith((".js", ".css")) or name.startswith(("r70-", "r76-", "r82-")):
             html = html.replace(f'"{name}"', f'"{version}/{name}"')
     temp = dist / (filename + ".tmp")
     temp.write_text(html)

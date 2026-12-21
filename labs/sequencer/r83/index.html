@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:">
+<title>Time the downbeat · NIGHT 8 on YD A</title><link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Space;src:url(Space.woff2)}@font-face{font-family:Plex;src:url(Plex.woff2)}
+:root{color-scheme:dark;--bg:#101116;--card:#1b1d24;--line:#393b47;--ink:#f7f6f1;--sub:#bbbccc;--mint:#8be8c0;--salmon:#ff987c;--violet:#c0b3ff;--gold:#ffda80;--mono:Plex,monospace}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1070px;width:94%;font:500 15px/1.45 Space,system-ui;background:var(--bg);color:var(--ink)}
+h1,h2,p{margin:0}a{color:inherit;text-decoration:none}
+a:hover,button:hover{color:var(--mint)}
+header,nav,footer,.row,.brand,.controls,.choices,.taps{display:flex;align-items:center;gap:12px}
+header,footer,.row{justify-content:space-between}
+header{height:65px;border-bottom:1px solid var(--line)}
+.brand{font-size:21px;font-weight:700;letter-spacing:-.06em;gap:8px}.brand svg{width:30px}
+nav,small,.stat span,.ylabel,footer,kbd{font:500 12px/1.4 var(--mono);letter-spacing:.03em;color:var(--sub)}
+nav,small,.stat span,.ylabel:not(.value){text-transform:uppercase}
+nav a:last-child{color:var(--mint)}
+.hero{padding:30px 0;display:grid;grid-template-columns:104px 1fr 340px;gap:24px;align-items:center}
+.cover{height:104px;width:104px}
+h1{font-size:clamp(36px,5.6vw,65px);font-weight:700;letter-spacing:-.075em;line-height:1.04;margin-top:8px}
+h1 span,.peach{color:var(--salmon)}
+.hero p{font-size:17px;color:var(--sub)}
+b{color:var(--ink)}
+button,select{font:600 14px/1.35 Space;color:var(--ink);background:#262934;padding:8px 13px;border:1px solid #474956;border-radius:9px;min-height:38px;cursor:pointer}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.controls{justify-content:space-between;flex-wrap:wrap;margin-bottom:15px}
+.controls label{display:flex;gap:9px;align-items:center}
+.choices{gap:4px;padding:4px;background:var(--card);border-radius:11px}
+.choices button{border:0;background:transparent;min-height:34px;padding:5px 12px}
+.choices [aria-pressed=true]{color:#10231f;background:var(--mint)}
+h2{font-size:21px;letter-spacing:-.04em}
+.panel{padding:22px;border-radius:17px;background:var(--card);border:1px solid var(--line);margin-bottom:16px}
+#budget{color:var(--gold);font:500 14px var(--mono)}
+.plot{display:grid;grid-template-columns:168px minmax(0,1fr) 108px 90px;align-items:center;gap:0 12px;margin:18px 0}
+.plot>*{min-width:0}
+.plot .rail{height:48px;display:flex;align-items:center;position:relative;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#ffffff0d calc(10% - 1px) 10%)}
+.rail:after{content:'';position:absolute;inset:0 auto 0 var(--stop);border-left:2px dotted var(--gold)}
+.rail i{background:var(--paint);width:var(--width);height:22px;border-radius:0 5px 5px 0}
+.value{text-align:right;font:500 14px var(--mono)}
+.value[data-late=true]{color:var(--salmon)}
+.value[data-late=false]{color:var(--mint)}
+.plot .legend{font-weight:600;display:flex;align-items:center;gap:9px}
+.legend:before{content:'';background:var(--paint);height:10px;width:10px;border-radius:50%}
+.caption{border-top:1px solid var(--line);color:var(--sub);padding-top:16px}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0;gap:12px}
+.stat{border-left:2px solid var(--line);padding-left:14px}
+.stat strong{display:block;font:500 clamp(20px,3vw,30px) var(--mono);letter-spacing:-.04em;color:var(--mint)}
+.taps{gap:6px;flex-wrap:wrap}
+.taps button{font-size:13px;font-weight:500;min-height:30px;padding:5px 10px}
+.taps button[aria-pressed=true]{border-color:var(--violet);color:var(--violet)}
+.timeline{position:relative;padding:0 5px;border:1px solid var(--line);margin:16px 0 12px;border-radius:9px;background:var(--bg)}
+canvas{height:98px;width:100%;display:block}
+input[type=range]{width:100%;accent-color:var(--violet);cursor:pointer;margin:1px 0 10px}
+#time{font:500 13px/1.5 var(--mono);color:var(--violet)}
+#events{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+#events span{padding:4px 8px;border-radius:6px;background:#282c36;font:500 13px var(--mono)}
+#events span[data-kind="attack"]{color:var(--mint)}
+#events span[data-kind="program"]{color:var(--gold)}
+#events span[data-kind="action"]{color:var(--violet)}
+#events span[data-kind="release"]{color:var(--salmon)}
+details{border-top:1px solid var(--line);padding:16px 0}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--sub);margin:10px 0}
+footer{padding:19px 0 32px;border-top:1px solid var(--line)}
+footer a{color:var(--mint)}
+@media(max-width:885px){
+ .hero{grid-template-columns:85px 1fr;gap:15px;padding:21px 0}
+ .cover{height:85px;width:85px}
+ .hero p{grid-column:1/-1;font-size:15px}
+ .row,.controls{flex-wrap:wrap}.panel{padding:16px}
+ .plot{grid-template-columns:121px minmax(0,1fr) 82px 76px;column-gap:8px}
+ .plot .legend,.value{font-size:13px}
+}
+@media(max-width:640px){
+ .hero{grid-template-columns:64px 1fr;gap:12px}.cover{width:64px;height:64px}
+ .brand{font-size:19px}.brand svg{width:25px}header{height:55px}nav{font-size:11px}nav a:first-child{display:none}
+ h1{font-size:clamp(26px,7vw,41px);margin-top:5px}h2{font-size:19px}
+ small,.ylabel,.stat span{font-size:10px}
+ .controls{gap:8px;font-size:13px}
+ .controls label{width:100%;justify-content:space-between}.controls label>select{flex:1}
+ .choices{width:100%}.choices button{flex:1;padding:5px 3px}
+ .plot{grid-template-columns:1fr 89px 62px;row-gap:6px;margin-bottom:4px}
+ .plot .rail{grid-column:1/-1;grid-row:var(--r);height:26px;margin-bottom:11px}
+ .plot .rail i{height:16px}.ylabel:nth-child(2){display:none}
+ .plot .legend,.value{font-size:12px}.plot .legend{gap:5px}
+ .panel{padding:13px}.chips{grid-template-columns:repeat(2,1fr);gap:14px}
+ .caption,details,footer{font-size:13px}.taps button{font-size:12px;padding:6px 7px}
+ footer{flex-wrap:wrap}
+}
+</style></head>
+<body>
+<header>
+ <a class="brand" href="/minimidi" aria-label="miniMIDI Labs index"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#8be8c0"/><path stroke="#12151b" stroke-width="3.5" stroke-linecap="round" d="M7 21V11m6 13V7m6 14V11m6 4V7"/></svg>miniMIDI</a>
+ <nav><a href="./">Sequencer</a><a href="night8.html">Play NIGHT 8 ↗</a></nav>
+</header>
+<main>
+ <section class="hero">
+  <svg class="cover" viewBox="0 0 104 104" aria-hidden="true">
+   <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#544b90"/><stop offset="1" stop-color="#f9968b"/></linearGradient><clipPath id="cut"><rect width="104" height="104" rx="16"/></clipPath></defs>
+   <g clip-path="url(#cut)"><path fill="url(#sky)" d="M0 0h104v104H0z"/><circle cx="69" cy="39" r="26" fill="#ffc48e"/>
+   <path fill="#342e54" d="M0 51l20-11 30 18 13-7 12 6 29-19v66H0z"/><path fill="#171625" d="M0 55l31 14 22-4 14 4 37-19v54H0z"/>
+   <path fill="none" stroke="#8be8c0" stroke-width="2.5" stroke-linejoin="round" d="M0 81h17l4-9 5 17 10-63 7 61 6-16 4 10h51"/></g>
+  </svg>
+  <div><small class="peach">R83 &nbsp;/&nbsp; NIGHT 8 on YD A</small><h1>Beat the <span>clock.</span></h1></div>
+  <p>Every note landed on the right frame. <b>Could the Pico finish each block in time?</b> Follow the first miss through three builds.</p>
+ </section>
+ <div class="controls">
+   <label>Replay <select id="case"></select></label>
+   <div class="choices" aria-label="Frames per block" role="group"><button data-w="32">32 frames</button><button data-w="48">48 frames</button><button data-w="64">64 frames</button></div>
+   <label>Sink <select id="sink"><option value="keys">Soft Keys</option><option value="events">Events only</option></select></label>
+ </div>
+ <section class="panel" aria-live="polite">
+   <div class="row"><h2>Slowest block</h2><span id="budget"></span></div>
+   <div class="plot" id="plot"></div>
+   <div class="caption" id="note"></div>
+ </section>
+ <div class="chips">
+  <div class="stat"><strong id="rows"></strong><span>Ordered MIDI events</span></div>
+  <div class="stat"><strong id="kept"></strong><span>Events in Keep 8</span></div>
+  <div class="stat"><strong id="first"></strong><span>First late block · frame</span></div>
+  <div class="stat"><strong id="margin"></strong><span>Speed build spare time</span></div>
+ </div>
+ <section class="panel">
+  <div class="row"><h2>Inside the block</h2><div class="taps">
+   <button id="miss">First miss</button><button id="old">R47 peak</button><button id="new">Speed peak</button>
+  </div></div>
+  <div class="timeline"><canvas id="grid" aria-label="Notes by pitch and time"></canvas><input id="pos" type="range" min="0" value="0" aria-label="Inspect block"></div>
+  <div id="time"></div><div id="events"></div>
+ </section>
+ <details>
+  <summary>What the Pico ran</summary>
+  <p><b>Measured on YD A</b> · One RP2040 core at 125 MHz in SRAM. Each replay injects the saved gestures and clock at 48 kHz. Each block includes the sequencer, command readback and ordered event capture. Soft Keys adds the eight-voice Fixed16 instrument and mono saturation. The board ran at full speed into memory. The budget line marks the time a live audio block would allow.</p>
+  <p><b>Three builds</b> · R47 scans each active pattern for due rows. Cursor walks chronological patterns in order, copies validated history directly and moves only the affected rows when editing. Speed runs the same code and optimizes the replay and instrument compilation unit for speed at an extra 10 KiB. All 144 measured runs and four pilot runs matched the host traces.</p>
+  <p><b>What to listen for</b> · The original bell and hi-hat share an entrance 360 ms into the score. The host replay through the R46 sampler and Ember reproduced the original two channels. The board used a single dry Soft Keys instrument and returned PCM checksums. No speaker, microphone, USB audio or SD card was involved.</p>
+  <p>Times include terminal edits even when the last window contains only commands. The trace gives the start of the first late interval and the slowest interval. Transfer, hashing and file export ran outside the clocked work. The RP2350 result is a link check. Integrated I/O timing remains open.</p>
+ </details>
+ <details><summary>Download the evidence</summary>
+   <p>All measured widths, both sinks and the original frame order. Cycles ÷ 125 gives microseconds. The input replay lists the commands. The board trace includes their results, bar marks, pulse deliveries, take rows and opening state.</p>
+   <div class="taps"><button id="csv">Timing CSV ↓</button><button id="trace">Board trace ↓</button><button id="replay">Input replay ↓</button></div>
+ </details>
+</main>
+<footer><span>RP2040 &nbsp; / &nbsp; YD A &nbsp; / &nbsp; 48 kHz</span><a href="night8.html">Try both recording starts →</a></footer>
+<script src="page.js"></script>
+</body></html>

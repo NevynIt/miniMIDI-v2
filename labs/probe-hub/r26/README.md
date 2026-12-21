@@ -4,6 +4,10 @@ Open [**Signal inspector**](../web/inspector.html) directly in a browser. The si
 
 **Keep spectral analysis off the render path.** On this host, capture missed zero of 49,152 observed deadlines with collection enabled. Adding both spectra and the level calculations to the last job missed all 192 of those final deadlines. This was an offline experiment with a synthetic score and a memory sink. No shared bench, physical source, USB device, media, private recording or firmware was used.
 
+### Optional browser preview
+
+Select **Enable sound** to hear the current window. **Both** plays dry then wet with a 60 ms gap. **Δ** plays half the signed difference for headroom. The player starts with the captured samples, fades the edges and uses a separate instance of the same WASM module to extend short excerpts up to 16,384 frames (341 ms at 48 kHz). An entirely silent window in either pass stays silent. The second instance leaves the displayed samples, event list and analysis untouched. Select **Mute sound** to stop immediately. These browser previews were added after the offline R26 measurements and are outside the measured job.
+
 ## Follow one note
 
 1. Select **First note**. D4 leaves A at frame 19200. Select its row and use the route buttons to follow the synth at 19296, return at 19392 and first repeat at 31392. These times share a 48,000 Hz clock. A distant jump takes another bounded window. The port filter stays in effect.

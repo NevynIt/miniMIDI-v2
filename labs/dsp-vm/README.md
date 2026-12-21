@@ -2,7 +2,21 @@
 
 **[Open the DSP demos](https://ai.dweomyr.it/minimidi/dsp-vm/demos.html)** · [Listen to Undertow](https://ai.dweomyr.it/minimidi/dsp-vm/undertow.html) · [See the SD streaming limit](https://ai.dweomyr.it/minimidi/dsp-vm/streaming.html)
 
+Sound starts off on your first visit. Choose **Enable sound**, then play a preview, a score or a key. Labs on the same site remember your choice and sync open tabs. **Mute sound** cuts browser output immediately. Pages never start playback on their own. If browser storage is blocked, the toggle still works on the current page. Recording and WAV export keep their original levels. Select the miniMIDI logo to return to the Labs index.
+
+Try [One sweep, three controls](https://ai.dweomyr.it/minimidi/dsp-vm/sweep.html). Play **Score**, then **Add knob**. A short phrase follows the plotted colour, feedback and pan. The other views stretch tiny timing differences or compare the final settings after a jump.
+
 In Undertow, press **Listen**, then **Show five edits** and **Listen** again. The cursor follows the same samples you can save as WAV.
+
+The FM charts play the reference score at the selected voice count. Missed deadlines stay on the charts. Streaming uses the test cues with public Night Shift sounds. The opcode guide turns the before and after values into notes. Studio’s Pulse controls chord brightness through CC74. Runaway previews a repaired copy while the editor keeps the fault.
+
+**[Play Night Shift](https://ai.dweomyr.it/minimidi/dsp-vm/night.html)** · Hold **Space**, play **S** on Soft Keys, then **2 · D** for Reed and **3 · H** for Halo. Try **Remove Chime.wav** while they ring. [R76 comparison and R55 replay](r76/README.md).
+
+**[Share the bus](https://ai.dweomyr.it/minimidi/dsp-vm/capacity.html)** · Choose **A16 → A01** to trade places on the first stereo pair. [R70 assumptions and R62 replay](r70/README.md).
+
+**[Play Soft Keys](https://ai.dweomyr.it/minimidi/dsp-vm/starter.html)** · Try **Two players → Listen**, then compare **8 × A4** on the shared sine and Duo ×8. [R64 costs and digital reference](r64/README.md) · [R55 replay](r64/HANDOFF.md).
+
+**[Try the YD comparison](https://ai.dweomyr.it/minimidi/dsp-vm/starter.html#yd)** · Switch between 32 and 64 frames, then tap a timing bar to load its phrase. Eight Soft Keys voices peaked at 408 µs out of 667 µs on RP2040. [R82 measurements and R55 handoff](r82/README.md).
 
 **[Make room for the VM](https://ai.dweomyr.it/minimidi/dsp-vm/pool.html)** · Try **Load VM → Compact → Load VM**. [R35 Arm replay and Studio budget](r35/README.md) · [R36 physical timings](r36/README.md) · [Compare on the chart](https://ai.dweomyr.it/minimidi/dsp-vm/pool.html#timing).
 
@@ -89,7 +103,9 @@ Use `0.0.0.0` inside the Labs container and `127.0.0.1` for local development ou
 
 For a hosted build, serve the whole `dist/` directory, including `assets-<hash>/`. The HTML links to one build of the JavaScript, worklets, WASM, styles and examples together. Revalidate HTML on navigation. Versioned assets can be cached across visits.
 
-Open [the workbench](http://localhost:8101) or its [interactive guide](http://localhost:8101/guide.html). The workbench runs locally. No server-side DSP, Patchbay, Lua interpreter or board is required. Use localhost or HTTPS for the audio worklet and device permissions. **Play** enables audio. Use headphones at low volume before monitoring a microphone. **Stop** releases the input.
+Check the served pages with `node tests/sound.cjs http://localhost:8101/`. For a nested gallery preview use `node tests/sound.cjs http://localhost:8000/dsp-vm/ ../`. Chromium stays muted while checking the actual playback gates, rendered samples and menu links.
+
+Open [the workbench](http://localhost:8101) or its [interactive guide](http://localhost:8101/guide.html). The workbench runs locally. No server-side DSP, Patchbay, Lua interpreter or board is required. Use localhost or HTTPS for the audio worklet and device permissions. Choose **Enable sound** and **Play** for live audio. Use headphones at low volume before monitoring a microphone. **Stop** releases the input.
 
 | Try | What to do |
 |---|---|

@@ -1,6 +1,7 @@
 // Port of Jill's miniMIDI uti/usb_descr/build_descriptor.py profile and jack layout.
 // Source revision, original helpers and changes are listed in README.md.
 #include "profile.hpp"
+#include "full_speed.hpp"
 #include <algorithm>
 #include <sstream>
 #include <set>
@@ -8,11 +9,6 @@
 #include <type_traits>
 namespace mm {
 namespace {
-// Full-speed periodic transaction time in ns, as in Linux usb_calc_bus_time.
-// One 8-byte notification is included on the frame where CDC polls.
-int ns(int n, int overhead) {
-    return 1000 + overhead + 8354 * (31 + 10 * (56 * n / 6)) / 1000;
-}
 int align64(int n) {
     return (n + 63) & ~63;
 }
@@ -54,7 +50,9 @@ Limits budget(int ch) {
         return {};
     int peak = 49 * ch * 2;
     // RP2040 reserves 0x180 for control structures/EP0. TinyUSB doubles bulk buffers.
-    return {48 * ch * 2, peak, ns(peak, 7268) + ns(peak, 6265) + ns(4, 7268) + ns(8, 9107),
+    // Include the 8-byte notification on the frame where CDC polls.
+    return {48 * ch * 2, peak, int(transactionNs(peak, 7268) + transactionNs(peak, 6265) +
+                                  transactionNs(4, 7268) + transactionNs(8, 9107)),
             0x180 + 2 * align64(peak) + 64 + 64 + 6 * 128};
 }
 Image generate(const Profile& p) {

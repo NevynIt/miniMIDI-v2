@@ -1,16 +1,17 @@
+import { dialogHeader, onSilence, soundEnabled } from "./sound.js";
 export const bindPlayer = (() => {
   const $ = (s, p = document) => p.querySelector(s);
   const dlg = document.createElement("dialog");
   dlg.className = "playerStage";
   dlg.setAttribute("aria-labelledby", "instrument");
-  dlg.innerHTML = `<div class="top"><b>mMedia / PLAY</b><button id="closePlay">Close ×</button></div>
+  dlg.innerHTML = `<header class="top"><b>mMedia / PLAY</b><button id="closePlay" aria-label="Close player">✕</button></header>
 <div class="instrumentNav"><button id="prevCard" aria-label="Previous instrument">‹ Prev</button><small id="cardPos"></small><button id="nextCard" aria-label="Next instrument">Next ›</button></div><div class="instrumentInfo"><div id="picture"></div><div><h3 id="instrument"></h3><div id="patchLabel"></div><small id="patchCount"></small></div></div>
-<div id="instrumentStrip" aria-label="Instruments"></div><div class="midiRow"><label id="autoLabel"><input type="checkbox" checked id="autoPhrase"> Autoplay phrase</label><button id="connectMidi">Connect MIDI</button><select hidden aria-label="MIDI input" id="midiPorts"></select><small id="midiState" role="status"></small></div><select hidden id="patch"></select><label id="bankFile" hidden>Open this bank from the card<input id="fileChoice" type="file" accept=".sf2,.sf3"></label>
+<div id="instrumentStrip" aria-label="Instruments"></div><div class="midiRow"><button id="connectMidi">Connect MIDI</button><select hidden aria-label="MIDI input" id="midiPorts"></select><small id="midiState" role="status"></small></div><select hidden id="patch"></select><label id="bankFile" hidden>Open this bank from the card<input id="fileChoice" type="file" accept=".sf2,.sf3"></label>
 <div id="choosePatch"><div class="patchTools"><button id="prevPatch" aria-label="Previous patch">←</button><input id="patchQuery" type="search" aria-label="Search patches" placeholder="Find a patch"><button id="nextPatch" aria-label="Next patch">→</button></div><div class="pageTools"><button id="prevPage" aria-label="Previous patch page">PgUp</button><small id="pageCount"></small><small>1–9, 0 · Pick patch</small><button id="nextPage" aria-label="Next patch page">PgDn</button></div><div id="patchList"></div></div>
 <div class="transport"><button id="riff">▶ Try a phrase</button><button id="silence">■ Stop</button><label>Volume <input type="range" min="0" max="100" value="60" id="level"></label></div>
 <div class="controls"><button id="down" aria-label="Octave down">−</button><b id="oct"></b><button id="up" aria-label="Octave up">+</button><label>Velocity <input type="range" min="1" max="127" value="96" id="vel"></label></div>
 <div id="keys"></div><p id="voice" role="status"></p>
-<label class="dsOnly">Original sample or AIFF preview<select id="sample"></select></label><audio controls preload="none"></audio>
+<div class="dsOnly"><div class="rawPreview"><label>Original sample or AIFF preview<select id="sample"></select></label><button id="samplePlay">▶ Play sample</button></div></div><audio hidden muted preload="none"></audio>
 <small>Use the keys A W S E D F T G Y H U J K or tap the piano. Space stops playback. ← → step through presets and cross into the next or previous instrument. <span class="dsOnly">Notes use mapped samples, tuning and velocity ranges. Effects, loops and scripted layers are omitted. AIFF previews are limited to 10 seconds.</span></small>`;
   const panel = document.createElement("div");
   panel.className = "audition";
@@ -42,7 +43,7 @@ export const bindPlayer = (() => {
       dlg.close();
       return;
     }
-    if (!e.target.closest("input,select,audio,label")) focusPlayer();
+    if (!e.target.closest("input,select,audio,label,header")) focusPlayer();
   });
   rail.addEventListener(
     "wheel",
@@ -83,18 +84,14 @@ export const bindPlayer = (() => {
   let page = 0,
     results = [],
     currentCard;
-  const auto = q("#autoPhrase"),
-    strip = q("#instrumentStrip");
-  try {
-    auto.checked = localStorage.getItem("miniMIDI.autoplay") !== "off";
-  } catch {}
-  auto.onchange = () => {
-    try {
-      localStorage.setItem("miniMIDI.autoplay", auto.checked ? "on" : "off");
-    } catch {}
-    if (!auto.checked) stop();
+  const strip = q("#instrumentStrip");
+  function showPlayer() {
+    if (!dlg.open) {
+      dialogHeader(dlg);
+      dlg.showModal();
+    }
     focusPlayer();
-  };
+  }
   function visibleCards() {
     return [...document.querySelectorAll("article:not([hidden])")].filter(
       (el) => !el.closest("section[hidden]") && $(".coverPlay", el),
@@ -467,8 +464,7 @@ export const bindPlayer = (() => {
     vel.value = 96;
     base = 60;
     draw();
-    if (!dlg.open) dlg.showModal();
-    focusPlayer();
+    showPlayer();
     loadBank();
   }
   q("#fileChoice").onchange = (e) => {
@@ -485,6 +481,15 @@ export const bindPlayer = (() => {
     return names[n % 12] + (Math.floor(n / 12) - 1);
   }
   let phraseActive = false;
+  function pauseSample() {
+    raw.pause();
+    raw.muted = true;
+    q("#samplePlay").textContent = "▶ Play sample";
+  }
+  onSilence(() => {
+    stop();
+    if (dlg.open) instrumentReady();
+  });
   function stop() {
     phraseActive = false;
     sustain.clear();
@@ -495,8 +500,9 @@ export const bindPlayer = (() => {
 
     timers.forEach(clearTimeout);
     timers = [];
-    raw.pause();
+    pauseSample();
     for (const v of playing) {
+      v.a.muted = true;
       v.a.pause();
       v.key?.classList.remove("lit");
       clearInterval(v.fade);
@@ -573,12 +579,13 @@ export const bindPlayer = (() => {
       v.key?.classList.remove("lit");
   }
   function play(i, id, velocity = +vel.value) {
+    if (!soundEnabled()) return instrumentReady();
     if (id !== undefined && phraseActive) stop();
     if (isSF) return noteSF(i, id, velocity);
     const n = base + i,
       z = zone(n, velocity);
     if (!z) return;
-    raw.pause();
+    pauseSample();
     round++;
     const [name, url] = bank.samples[z[0]],
       a = new Audio(url),
@@ -611,6 +618,7 @@ export const bindPlayer = (() => {
       timers.push(setTimeout(() => fade(v), id === undefined ? 1100 : 9000));
   }
   function phrase() {
+    if (!soundEnabled()) return instrumentReady();
     stop();
     const notes = [0, 3, 7, 10, 12, 7, 3, 0].filter((i) => zone(base + i));
     if (!notes.length) {
@@ -654,13 +662,13 @@ export const bindPlayer = (() => {
     raw.volume = level.value / 100;
     voice.textContent = "Choose a phrase or play a note.";
     draw();
-    if (!dlg.open) dlg.showModal();
-    focusPlayer();
+    showPlayer();
     instrumentReady();
   }
   function instrumentReady() {
-    if (auto.checked) phrase();
-    else voice.textContent = "Ready. Play a note.";
+    voice.textContent = soundEnabled()
+      ? "Ready. Play a note or try a phrase."
+      : "Enable sound in the header, then try a phrase or a key.";
   }
   q("#riff").onclick = phrase;
   q("#silence").onclick = stop;
@@ -686,22 +694,25 @@ export const bindPlayer = (() => {
     instrumentReady();
   };
   sample.onchange = () => {
-    focusPlayer();
     stop();
     raw.src = sample.value;
-    raw
-      .play()
-      .catch(() => (voice.textContent = "Select Play in the audio controls."));
+    instrumentReady();
   };
-  raw.onplay = () => {
-    silenceMidi();
-    timers.forEach(clearTimeout);
-    timers = [];
-    for (const v of playing) {
-      v.a.pause();
-      finish(v);
+  raw.onended = pauseSample;
+  q("#samplePlay").onclick = async () => {
+    if (!soundEnabled()) return instrumentReady();
+    if (!raw.paused) return pauseSample();
+    stop();
+    raw.muted = false;
+    raw.currentTime = 0;
+    try {
+      await raw.play();
+      if (!raw.paused && soundEnabled())
+        q("#samplePlay").textContent = "■ Stop sample";
+    } catch (error) {
+      if (error.name !== "AbortError")
+        voice.textContent = "Unable to play this sample.";
     }
-    held.clear();
   };
   level.oninput = () => {
     live?.volume(level.value / 100);
@@ -721,6 +732,7 @@ export const bindPlayer = (() => {
       if (!dlg.open || e.isComposing || e.ctrlKey || e.altKey || e.metaKey)
         return;
       if (e.target === query || e.target.isContentEditable) return;
+      if (e.code === "Space" && e.target.closest("button,a")) return;
       if (
         e.target.matches?.("input,select,audio") &&
         [
@@ -773,7 +785,7 @@ export const bindPlayer = (() => {
   return (el, name, path, bankData) => {
     const btn = document.createElement("button");
     btn.className = "listen";
-    btn.textContent = "▶ Play instrument";
+    btn.textContent = "Open player";
     $(".coverPlay", el).onclick = btn.onclick = () =>
       bankData ? open(name, el, bankData) : openSF(el, name, path);
     $(".line", el).append(btn);

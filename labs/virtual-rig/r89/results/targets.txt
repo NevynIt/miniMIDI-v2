@@ -1,0 +1,7 @@
+Build checks only. All sizes in bytes.
+target,arch,flash_span,static_ram,stack_reserve,heap_reserve,sram_left,rack,report
+pico2,v8-M.mainline,15472,48204,4096,2048,478132,46664,392
+pico,v6S-M,16112,48600,4096,2048,215592,46664,392
+Modeled RP2350 8 MiB bank, optional four-second 16-channel PCM16 capture
+capacity 8388608 capture 6144000 left 2244608
+Renderer uses 0 external bytes, 0 SD bytes. No timing or physical claims.

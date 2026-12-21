@@ -3,11 +3,17 @@
 // allocation failures may longjmp, so C++ owned scratch lives on the job.
 #include "pack.hpp"
 #include "station.hpp"
+#if MM_R93
+#include "route.hpp"
+#endif
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <lua.hpp>
+#if MM_R69
+#include "record.hpp"
+#endif
 #include <utility>
 #if MM_LEASE_STACK
 #include "../pico/stack.hpp"
@@ -108,7 +114,7 @@ int note(lua_State *L) {
   return 0;
 }
 int panic(lua_State *L) {
-  job(L).station->synth.panic();
+  job(L).station->panic();
   return 0;
 }
 int midi(lua_State *L) {
@@ -432,6 +438,12 @@ int initialize(lua_State *L) {
     luaL_setfuncs(L, m.ops, 0);
     if (*m.name) lua_setfield(L, -2, m.name);
   }
+#if MM_R69
+  recording::install(L);
+#endif
+#if MM_R93
+  routing::mount(L);
+#endif
   lua_setglobal(L, "mm");
   return 0;
 }
@@ -479,6 +491,9 @@ std::string bindings() {
   return list;
 }
 bool Job::open() {
+  return openWith(initialize);
+}
+bool Job::openWith(int (*initializeJob)(lua_State *)) {
   return onStack(*station, [&]() {
     station->openMask |= 1u << id;
     state = lua_newstate(allocate, this);
@@ -487,7 +502,7 @@ bool Job::open() {
       return false;
     }
     *static_cast<Job **>(lua_getextraspace(state)) = this;
-    lua_pushcfunction(state, initialize);
+    lua_pushcfunction(state, initializeJob);
     return lua_pcall(state, 0, 0, 0) == LUA_OK;
   });
 }
@@ -513,7 +528,17 @@ bool Job::load(View code, bool multiline) {
     co = lua_tothread(state, -1);
     instructions = 0;
     wake = 0;
-    int status = luaL_loadbufferx(co, code.empty() ? "" : code.data(), code.size(), name.c_str(), "t");
+    int status = LUA_ERRSYNTAX;
+#if MM_R69
+    if (multiline) {
+      std::string expression = "return ";
+      expression += code;
+      status = luaL_loadbufferx(co, expression.data(), expression.size(), name.c_str(), "t");
+      if (status == LUA_ERRSYNTAX) lua_pop(co, 1);
+    }
+#endif
+    if (status == LUA_ERRSYNTAX)
+      status = luaL_loadbufferx(co, code.empty() ? "" : code.data(), code.size(), name.c_str(), "t");
     if (status != LUA_OK) {
       const char *raw = lua_tostring(co, -1);
       View msg = raw ? raw : "compile error";
@@ -545,6 +570,18 @@ void Job::resume() {
       finish(*this, false);
       return false;
     }
+#if MM_R69
+    if (rc == LUA_OK && results && mode == Mode::Shell) {
+      if (!lua_checkstack(co, 1)) {
+        print("ERR result stack full\n");
+        finish(*this, false);
+        return false;
+      }
+      lua_pushcfunction(co, mm::print);
+      lua_insert(co, 1);
+      rc = lua_pcall(co, results, 0, 0);
+    }
+#endif
     if (rc != LUA_OK) {
       print("ERR ");
       print(lua_type(co, -1) == LUA_TSTRING ? lua_tostring(co, -1) : "Lua error");

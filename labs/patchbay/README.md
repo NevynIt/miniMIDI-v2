@@ -1,10 +1,24 @@
 # miniMIDI · Patchbay
 
+Choose **Enable sound** once. Labs on the same site remember it and wait for your next interaction to play. **Mute sound** silences previews across open tabs immediately while the performance and your edits continue. With storage blocked, the choice lasts on the current page. The miniMIDI mark returns to the Labs menu.
+
+**First Keys** · [Try the routing lab](https://ai.dweomyr.it/minimidi/patchbay/r87/) · [Offline page](web/r87/index.html) · [R87 evidence and R32 replay](r87/README.md)
+
+Hold **A** and **L** for two C4s. Pull one keyboard and hear the other keep playing. Run the cable test, then alternate **Studio Zero** and **Lost releases** to hear what happens when note-off and pedal-up go missing.
+
+**The missing note-off** · [Play the A/B comparison](https://ai.dweomyr.it/minimidi/patchbay/r77/) · [Offline page](web/r77/index.html) · [R77 evidence and R60 replay](r77/README.md)
+
+Press **A** to hear the stuck C4, then **B** for the same phrase with ordered delivery. Slide the release earlier or later to find the limit.
+
+**Unison** · [Play on Labs](https://ai.dweomyr.it/minimidi/patchbay/r75/) · [Offline instrument](web/r75/index.html) · [R75 results and R60 replay](r75/README.md)
+
+Hold both C4s. Switch PC 1 from USB to TDM and release either player. The other voice keeps singing. Try **Out of order** to hear how a pedal message can leave a note stuck.
+
 **Night Ferry** · [Play in a browser](https://nevynit.github.io/miniMIDI-v2/patchbay/artifacts/Night-Ferry.html) · [Download the offline instrument](artifacts/Night-Ferry.html) · [Hear 16 seconds](artifacts/night-ferry.mp3)
 
 **Board downloads** · [Pico RP2040 UF2](artifacts/patchbay-pico-rp2040.uf2) · [Pico 2 RP2350 UF2](artifacts/patchbay-pico2-rp2350.uf2) · [Setup](#night-ferry-on-a-board)
 
-Start audio. Every two bars the same band changes its wiring. In **Fog bank**, the bells reach you only through the echo. Tap **Bells → Left** to hear the original. Try **Round trip**, pull the purple **+1** cable and listen to the repeats shorten. Press **Tour** to let the scenes change again.
+Press **Play**. Every two bars the same band changes its wiring. In **Fog bank**, the bells reach you only through the echo. Tap **Bells → Left** to hear the original. Try **Round trip**, pull the purple **+1** cable and listen to the repeats shorten. Press **Tour** to let the scenes change again.
 
 Play along with **A S D F** and **J K L**. **Stop** pauses the score and lets the tails ring. **Escape** latches Panic so you can rewire in silence. **Resume** brings the band back. The offline edition runs the Fixed16 player locally. **Load loop** supplies Playback L and R from a file. MIDI A and B show the last note and count.
 
@@ -21,7 +35,7 @@ Play along with **A S D F** and **J K L**. **Stop** pauses the score and lets th
 | Midnight Glass | Press Record, play and release C, then End take and Replay. Select P-85 and change the Recorder tap from Dry to FX. Record again. | The original take plays one note. The second plays the chord. The take remembers what arrived. |
 | Room & echo | Start the pattern. Switch Listen between Monitor and USB 1 / 2. Open Audio and disconnect Mic from USB 1. | The room follows Synth 2. The mic and the echo live on USB 1. Pulling a cable leaves the old echo to decay. |
 | Studio Kit | Start the pattern. Change snare delay. In Wiring, drag Room R to USB 4. In List, remove its old destination. | One kit feeds four mono channels. Show only slots for a two-row surface. Repatch Snare independently. |
-| Stereo check | Start audio. Use Edit together to cross Clicks L and R, then Apply. Select Mono on L under Devices. | The low and high clicks swap sides. The unused right source keeps its wiring. |
+| Stereo check | Enable sound. Use Edit together to cross Clicks L and R, then Apply. Select Mono on L under Devices. | The low and high clicks swap sides. The unused right source keeps its wiring. |
 | Seven events | Open Signal log and send the score. Compare 48 and 64 frames in Devices. | CC74 moves through 32, 96 and 48. Release precedes retrigger at frame 24. |
 | Feedback | Play C. Find the +1 cable. Press Escape, repair the loop on either page and explicitly Resume. | Panic holds silence through edits. Disconnecting an automatic delay forgets queued music. A Return always delays one tick. |
 
@@ -59,9 +73,11 @@ Open the [workbench](http://localhost:8109/) or copy `dist/Patchbay.html` anywhe
 ```sh
 tools/check-wasm.sh
 node tests/browser.cjs
+node tests/sound.cjs
+node tests/ferry-browser.cjs
 ```
 
-The second command needs Node, Playwright and its Chromium installation. [Browser checks](tests/QA.md) observe the rendered samples through a virtual audio output. No Web MIDI, mic or USB permission is requested.
+The [browser checks](tests/QA.md) need Node, Playwright and Chromium. They measure rendered samples at a silent output. No Web MIDI, mic or USB permission is requested. To check the onboard HTML with mock devices and the native player, run `node tests/ferry-page.cjs --source`. The usual test without that flag also compares both rebuilt disk images.
 
 ## Night Ferry on a board
 

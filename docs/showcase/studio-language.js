@@ -123,7 +123,7 @@
     if (node.nodeType === Node.TEXT_NODE) {
       localize(node);
     } else if (node.nodeType === Node.ELEMENT_NODE) {
-      if (node.matches('script,style,svg,code,#studio-language,#svPrograms')) return;
+      if (node.matches('script,style,svg,code,#studio-language,#svPrograms,[translate=no]')) return;
       if (node.matches('pre') && node.textContent.trim() !== 'Play Tide or send a command here.') return;
       for (const attr of attrs) if (node.hasAttribute(attr)) localize(node, attr);
       if (!node.matches('textarea,input')) node.childNodes.forEach(visit);
@@ -145,7 +145,7 @@
   const observer = new MutationObserver(records => {
     observer.disconnect();
     for (const rec of records) {
-      if (!rec.target.isConnected || rec.target.closest('pre,textarea,code,script,style,svg,#studio-language')) continue;
+      if (!rec.target.isConnected || rec.target.closest('pre,textarea,code,script,style,svg,#studio-language,[translate=no]')) continue;
       if (rec.type === 'attributes') localize(rec.target, rec.attributeName);
       else rec.addedNodes.forEach(visit);
     }

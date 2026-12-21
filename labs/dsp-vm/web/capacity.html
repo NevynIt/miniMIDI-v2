@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Share the bus · DSP Lab · miniMIDI</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="capacity.css">
+  <script type="application/json" id="score">R70_SCORE</script>
+  <script type="module" src="capacity.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a href="/minimidi" aria-label="miniMIDI Labs">
+        <svg viewBox="0 0 42 32" width="38" fill="none" stroke="currentColor"
+          stroke-width="3.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 14v4m7-11v18m7-22v26m7-16v22m7-15v8" />
+        </svg>miniMIDI
+      </a>
+      <span>DSP Lab</span>
+    </div>
+    <div class="spacer"></div>
+    <a class="action" href="demos.html">Demos</a>
+    <a class="action" href="spread.html">Three-board FM</a>
+  </header>
+  <main inert>
+    <div class="intro">
+      <div>
+        <small>R70 · Offline model</small>
+        <h1>Share <i>the bus</i></h1>
+      </div>
+      <p>Every codec stays on the patchbay. Only active pairs take up space. Try a swap while the other routes keep playing.</p>
+    </div>
+    <section class="deck">
+      <div class="controls">
+        <label>Population
+          <select id="population">
+            <option value="0">16 Audio</option>
+            <option value="8">8 Audio + 8 Processing</option>
+            <option value="16">16 Processing</option>
+            <option value="1">1 compute Zero</option>
+            <option value="2">2 compute Zeros</option>
+            <option value="3">3 compute Zeros</option>
+            <option value="4">4 compute Zeros</option>
+            <option value="5">5 compute Zeros</option>
+          </select>
+        </label>
+        <label>Guard
+          <select id="guard">
+            <option value="0">0 bits · ideal</option>
+            <option value="1">1 bit</option>
+            <option value="8">8 bits</option>
+            <option value="16" selected>16 bits</option>
+            <option value="24">24 bits</option>
+            <option value="32">32 bits</option>
+          </select>
+        </label>
+        <label>MCU layout
+          <select id="layout">
+            <option value="4">Dedicated writers</option>
+            <option value="3">D0 frame number</option>
+            <option value="0">Packed stereo</option>
+            <option value="1">Stereo + status</option>
+            <option value="2">PCM + messages</option>
+          </select>
+        </label>
+        <button id="reset">Reset</button>
+      </div>
+      <div class="visual">
+        <div>
+          <div class="title"><h2 id="found">Inventory</h2><span id="active"></span></div>
+          <div id="matrix"></div>
+          <div id="options">
+            <label><input id="fail" type="checkbox"> Lose release ACK</label>
+            <label>Setup <select id="setup" aria-label="Setup transactions">
+              <option value="1">1 transfer</option>
+              <option value="4">4 transfers</option>
+            </select></label>
+          </div>
+        </div>
+        <div>
+          <div class="title"><h2>One frame</h2><span>48 kHz · 256 bits</span></div>
+          <div id="lines"></div>
+          <div id="key"><span>Codec</span><span>Worker</span><span>Base</span><span>Guard</span></div>
+          <p id="route"></p>
+        </div>
+        <div id="feedback" role="status">Loading the Studio planner…</div>
+      </div>
+    </section>
+    <div class="title"><h2>What fits</h2><span>Model · no hardware connected</span></div>
+    <div id="metrics"></div>
+    <section class="story">
+      <small>Try the limits</small>
+      <h2>One more part can clip the mix</h2>
+      <p>We replayed the three recorded FM parts in order, repeating from the first for each extra worker. The original mix matched the RP2040 capture. The fourth part clipped 22 frames at unity gain.</p>
+      <div id="meter" aria-label="Peak mix relative to PCM16 with one to five workers"></div>
+      <p id="headroom"></p>
+      <p class="note">Each part has 12 voice slots. Repeated parts test gain. Real-time capacity on a stack of Zeros remains open.</p>
+    </section>
+    <details>
+      <summary>Assumptions and limits</summary>
+      <p><b>Discovery.</b> Both flat Base designs expose four branches with four height addresses each. The two-slot version puts two bays underneath. Probe every height, even after a silent spacer. In the Zero cases each module represents one worker. The Base is extra.</p>
+      <p><b>Codecs.</b> CODEC_TX carries stereo ADC returns. CODEC_RX carries Base playback. Duplex pairs share an offset and reserve 32 bits plus a guard including wrap. Playback alone has one writer and can carry eight distinct feeds. Multiple listeners may share a feed if their outputs stay off. Check offsets, high impedance and the latched ARM gate before connecting anything.</p>
+      <p><b>Switching.</b> Start from simulated verified inventory. The old writer must confirm release. At 100 kHz one selected register write with readback costs 135 clock pulses. Allow one to four after release and round up to a 32-frame boundary. The gap is illustrative. Lost proof locks the switch until a fresh simulation. No hardware is driven.</p>
+      <p><b>Compute.</b> Dedicated gives D0 to Base and one writer to each return line. The D0 alternative keeps the frame number and shares the other three lines. The packed layouts put Base on every used lane. Count one eight-word service record per block, then grants or notes. Independent R22 parts need 24 more control words each.</p>
+      <p><b>One frame.</b> With 16 guard bits, packed stereo spends 48 bits on Base, 16 on the first gap and 48 per worker including its gap. Four workers fill the line. In the D0 layouts, allow 64 bits before any worker starts. Each worker then needs 64 bits plus any gap. Keep the final guard across frame wrap.</p>
+      <p><b>Power and clocks.</b> Sensitivity inputs in mA at 5 V for Base, worker and codec respectively are 150–400, 60–220 and 40–160 at startup. Running ranges are 100–250, 30–65 and 15–45 plus 20–55 per active worker and 10–35 per active codec. Each clock starts at 10–40 pF with 4–12 per board, using 5–18 for Audio on BCLK. These are assumptions. Idle boards still load the system.</p>
+      <p><b>Physical limit.</b> R38 found drivers in opposition. R67’s per-frame check worked on separate wires with 32-bit guards. Shared outputs still need independent exclusion and measured timing under load. None of these scenarios clears a shared wire for use.</p>
+      <p><b>Replay.</b> All 272 swaps preserved the unrelated parts across 315,392 checked stereo frames. The release and setup delays are simulated. The C++ planner runs here in WASM and was linked into Studio on both chip families.</p>
+      <nav aria-label="Download model data">
+        <a href="r70-assumptions.md" download>All calculations ↓</a>
+        <a href="r70-capacity.csv" download>660 budgets ↓</a>
+        <a href="r70-discovery.csv" download>Discovery ↓</a>
+        <a href="r70-swaps.csv" download>Switch checks ↓</a>
+        <a href="r70-trace.csv" download>Swap trace ↓</a>
+        <a href="r70-score.csv" download>FM peaks ↓</a>
+        <a href="r70-arm.csv" download>Firmware sizes ↓</a>
+      </nav>
+    </details>
+  </main>
+</body>
+</html>

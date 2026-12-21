@@ -1,0 +1,27 @@
+--- deck.hpp
++++ deck.hpp
+@@ -65,3 +65,7 @@
+             return nullptr;
++#ifdef R91_PAGED
++        return readPage(q.file, q.offset, q.size);
++#else
+         return originals + offsets[q.file] + q.offset;
++#endif
+     }
+@@ -76,2 +80,12 @@
+                 return false;
++#ifdef R91_PAGED
++            uint32_t crc = ~0u;
++            for (unsigned pos = 0; pos < size;) {
++                unsigned n = std::min<unsigned>(size - pos, samples::PageBytes);
++                const auto *src = readPage(i, pos, n);
++                if (!src || (i == chime && state == ChangedChime)) return false;
++                crc = samples::update(crc, src, n);
++                pos += n;
++            }
++#else
+             const auto *src = originals + offsets[i];
+@@ -84,2 +98,3 @@
+                 crc = samples::update(crc, src, size);
++#endif
+             meter.verified += size;

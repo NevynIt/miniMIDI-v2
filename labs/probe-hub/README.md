@@ -8,7 +8,7 @@ One USB cable to a Waveshare RP2040-Zero gives a Linux host one selectable CMSIS
 
 Use the **bench** profile for A on Zero GP26–29, B on GP0–3 and C on GP4–7. Keep earlier profiles idle on this wiring. B uses purple GP3 for SWCLK and blue GP2 for SWDIO. Follow the [changeover and UART role check](docs/operations.md#long-edge-wiring-and-yd-roles) before driving any slot.
 
-**Silent workbench** · [Live page · sign-in required](https://ai.dweomyr.it/minimidi/probe-hub/) · [Results and measurements](docs/quiet-bench-results.md) · [Local setup](experiments/README.md) · [Shared workbench UF2](artifacts/probe-hub-workbench.uf2) · [Checksum](artifacts/probe-hub-workbench.uf2.sha256) · [ELF](artifacts/probe-hub-workbench.elf)
+**Probe Hub workbench** · [Live page · sign-in required](https://ai.dweomyr.it/minimidi/probe-hub/) · [Results and measurements](docs/quiet-bench-results.md) · [Local setup](experiments/README.md) · [Shared workbench UF2](artifacts/probe-hub-workbench.uf2) · [Checksum](artifacts/probe-hub-workbench.uf2.sha256) · [ELF](artifacts/probe-hub-workbench.elf)
 
 **Original UART fixture for all three YDs** · [Shared UF2](artifacts/probe-hub-yd.uf2) · [Checksum](artifacts/probe-hub-yd.uf2.sha256) · [ELF for SWD](artifacts/probe-hub-yd.elf) · [Identify, reboot or enter BOOTSEL over UART](docs/operations.md#yd-commands-over-uart)
 
@@ -17,6 +17,10 @@ Use the **bench** profile for A on Zero GP26–29, B on GP0–3 and C on GP4–7
 On a spare non-W board, hold BOOTSEL while connecting USB, release it and copy the matching demo UF2 onto the mounted drive. Open the new USB serial port at 115200 with DTR enabled. The demo queues a simulated write to slot 1, loses the client, refuses a switch with `ERR BUSY` and discards the write on forced release. Try `SELECT 3`, `CONNECT`, `QUEUE` and `FINISH`, one per line. Both demos run the [shared C++ engine](src/sim.cpp) without driving target wiring. Their UF2 types were checked with picotool. Neither demo has been run on a stock board here.
 
 ## Bench status
+
+**R74 · Four-port spare** · [Rehearse a swap offline](https://ai.dweomyr.it/minimidi/probe-hub/simulator.html?four) · [Connector guide](r74/connectors.pdf) · [Candidate build, measurements and R49 checklist](r74/README.md). The installed probe keeps its separate three-port profile.
+
+**R38 · Keep GP4, GP5 and GP6 separate.** [Replay the measured enables](https://ai.dweomyr.it/minimidi/probe-hub/#r38) or [inspect the evidence and R39 limits](r38/README.md). One missed sync produced 304 bit positions with two enabled drivers on separate wires. No positive electrical margin was established.
 
 **Current harness** · [Bench handback](../environment/BENCH.md). The Zero runs `1.0-bench-6584c859e5bb`. A, B and C run the shared workbench image `01604f693d9d` with [verified slot identities](docs/results/usb-handback.log). B controls the display and strip. C hosts the powered hub and APC lights. The temporary firmware that runs A’s USB device, the black hub and TDM is available in [experiments](experiments/README.md).
 
@@ -55,7 +59,13 @@ Open the [protected page](https://ai.dweomyr.it/minimidi/probe-hub/), choose **P
 
 ## Try it without hardware
 
-Open the [signal inspector](web/inspector.html) directly in a browser. Select **First note** and follow a MIDI event through the synth, return and echo. In **Chord**, compare 4× and 1× drive. The self-contained page runs a synthetic C++ route in WebAssembly and keeps everything silent. See [R26 results, timing and tests](r26/README.md).
+**Enable sound** in the header plays a short browser preview of the current selection. Further selections play while enabled. **Mute sound** cuts the phrase immediately. Labs on the same origin share the `minimidi.sound` setting and sync changes between tabs. A saved `on` waits for your next preview action. Hiding a tab stops its audio without changing your preference. Missing or invalid settings default to `off`. If storage is blocked, the toggle still works on this page. No preview requires the operator key, a microphone, a MIDI device or a bench speaker.
+
+- In **Workbench**, stay unpaired and try **Run light test**. The browser plays the same tag, pixel and pad sequence. Type a tag, change colours or play the pad grid. Pairing controls real light requests separately.
+- In **Findings**, lower the queue depth. Each receiver whose measured peak fills the queue drops an octave. In **TDM timing**, replay eight bits near the cursor. Overlapping enables sound together. Pitch follows the board and the bit observed at receiver A.
+- In **Simulator**, each target gets a pitch. Listen for queued writes or a refused handoff. In **Four ports**, swap two targets or stall one reader. A short low note marks a new loss. **Wiring** plays the visible leads in order, sampling up to eight, or the selected circuit and pins.
+
+Open the [signal inspector](web/inspector.html) directly in a browser. Select **First note** and follow a MIDI event through the synth, return and echo. In **Chord**, compare 4× and 1× drive. The self-contained page renders a synthetic C++ route in WebAssembly. With sound enabled, **Both** plays dry then wet, and **Δ** plays their difference. The **Silence** preset stays quiet. See [R26 results, timing and tests](r26/README.md).
 
 Open [the workbench on port 8113](http://127.0.0.1:8113/) or `/minimidi/probe-hub/` through the lab proxy. Choose **Simulator**. Select a target, start debug, queue a write, drop the client and try another target. Use **Force release** and check the discard count. The browser runs compiled C++ in WASM. The static server has no hardware access routes.
 
@@ -63,6 +73,17 @@ Open [the workbench on port 8113](http://127.0.0.1:8113/) or `/minimidi/probe-hu
 tests/offline.sh                         # native and host tests, linked firmware checks
 python3 tools/serve.py                   # 0.0.0.0:8113, if not already running
 ```
+
+### Check the browser previews
+
+The shared [preview player](tools/preview.js) is embedded in the four existing HTML assets so the offline files and gallery need no extra server routes. After changing it, run `python3 tools/preview.py`. Use `python3 r26/page.py` and `python3 r74/page.py` after editing their corresponding UI sources with the WASM builds present.
+
+```sh
+python3 tools/preview.py --check
+PLAYWRIGHT_BROWSERS_PATH=/opt/playwright /opt/browser-venv/bin/python -B tests/browser_sound.py
+```
+
+The test uses muted Chromium and local files for the Labs and gallery layouts. Pass the running static server URL as an optional argument to compare the served assets with the checkout. The test substitutes observations and rejects unexpected requests.
 
 ## Rebuild
 

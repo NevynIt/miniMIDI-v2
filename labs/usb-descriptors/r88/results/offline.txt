@@ -1,0 +1,21 @@
+1 s at 48000 Hz, 4 voices, CDC detach during sustain, CC7 + Lua, peak Lua heap in phrase 6923 bytes
+Selection, bad ticket, readback, rollback of failed edits, disconnect, watchdog fallback and return passed.
+WASM = native across 48,000 mono frames, returned to Studio.
+studio descriptor bytes=439 endpoint directions=10 drive+write protection OK
+solo descriptor bytes=287 endpoint directions=7 drive+write protection OK
+2 starts, 400 mono packets, 2 CDC drops, 19296 generated frames including primes
+studio descriptor bytes=439 endpoint directions=10 drive+write protection OK
+Fresh Studio instance after return, Glass Tide 750 blocks, detach, 750 blocks
+OK
+[3043606315,47995,47995]
+OK
+[1504252875,47992,47992]
+pico stock 1455140 183824 70128 768770
+pico guard 1456756 184044 69908 768770
+pico solo 178244 53508 200444 9537
+pico both 1479708 185500 68452 769297
+pico2 stock 1441864 179516 336580 768770
+pico2 guard 1443408 179704 336392 768770
+pico2 solo 173196 52920 463176 9537
+pico2 both 1466016 181120 334976 769297
+USB 1216 99925 {'frames': 48000, 'peak': 4179, 'nonzero': 41114, 'sha256': '07eb4dd9353428b6dfc78984864d1c06a17a6f7451489f8af2cafa6eae4d5dd8'}

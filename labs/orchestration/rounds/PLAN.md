@@ -1,8 +1,12 @@
-# Manually started experiments
+# miniMIDI experiments
 
-Read the [operating instructions](README.md) and [RP2350 target](TARGET.md) for all rounds. Follow any branch. Each round needs its own start request. S is a focused check, M a feature or bench trial, L a larger integration or investigation. **Requires** lists mandatory results. **Helpful** explains optional reuse and never blocks a start. Physical access, fitted equipment and today's audio window are separate conditions.
+Read the [operating instructions](README.md) and [RP2350 target](TARGET.md) for all rounds. Follow any branch. Each start needs Jill’s authority, directly or through her coordinator. S is a focused check, M a feature or bench trial, L a larger integration or investigation. **Requires** lists mandatory results. **Helpful** explains optional reuse and never blocks a start. Physical access, fitted equipment and today's audio window are separate conditions.
 
 Jill can start independent rounds in parallel through the coordinator or directly with the labs. Use `python3 /workspace/miniMIDI-v2/labs/orchestration/rounds/rounds.py choices` for current options and `choices --after R13` to preview a move. See the [dependency map](MAP.md) for all branches.
+
+Jill approved [R37–R63](R32-B7.html) and delegated their starts to the coordinator. R64–R66 track the [early offline portions](R32-B6.md#what-can-run-before-the-rp2350-is-ready) of the starter synth, save recovery and pad editor. R67 tests TDM handoffs. R68 redesigns the APC interface. R69 and R70 separate the offline work in R43 and R62 from their hardware checks. R71 and R72 cover the offline and physical parts of Jill’s rotating logic analyser study. Aim for three or four independent owners when the work permits. Each listed hardware resource is exclusive for the entire claim. `bench` includes the YDs, probe and connected hubs. `rp2350` is separate until installed, then one owner takes both. `offline` uses no hardware. Follow [the teardown conditions](R32-B4.md#how-to-read-the-plan). Build toward one firmware, publish each result on its live lab page and record evidence and handback. Assigned firmware may be replaced without a backup. Keep a reboot watchdog and remote serial BOOTSEL on unprobed boards.
+
+R86–R94 are offline comparisons for Jill’s design discussion. Use completed fixtures, a silent digital sink and the existing lab pages. Keep all speakers and microphone capture off. Record evidence, alternatives and limitations for review before R32. Adoption is Jill’s decision.
 
 ## R01 | probe-hub | M | Hear each speaker through both microphones
 
@@ -252,12 +256,554 @@ Helpful R16 for bus contention, R17 and R33 for the isolated board and recovery.
 
 Jill requested physical timing for R35. Use only the isolated USB-only RP2350 on 3-3. Verify identity and serial recovery, use RAM trials with a bounded watchdog and hand back silent recoverable CDC. Measure setup loading, fragmentation, compaction, rebinding, first block and sustained native and VM playback against the digital references, with and without competing reads. Separate real M33 internal-memory timings from simulated SD, emulation and any PSRAM model. Hand the costs and limits to the firmware review.
 
+## R37 | audio-buffers | M | Rehearse three TDM senders on separate wires
+
+Helpful R02 for timing and R29 for real traffic.
+
+Resources bench
+
+Use separate wires to reconstruct one 16-channel lane with A, B and C sending and listening. Version the map, give channel 0 one writer per interval and compare numbered payloads and held audio against a reference. Start with the R02 captures and R23/R29 traffic. Keep each YD on its own physical wire throughout. Record phase, load, loss and rejoin. Supply a trace R38 and R48 can replay.
+
+## R38 | probe-hub | M | Measure pin release during faults, resets and clock loss
+
+Requires R37
+
+Resources bench
+
+Capture actual output enables separately at every transition including wrap. Stop clocks, starve DMA, halt a core, reset and replay a stale grant. Require independent release and a measured positive gap on the exact circuit. Qualify external gating if needed. Give Jill and the R39 owner the worst measured gap, uncertainty and exact wiring. If the margin is missing or inconclusive, leave the wires separate and identify the limit.
+
+## R67 | audio-buffers | M | Acknowledge TDM ownership changes and stop on loss of sync
+
+Requires R38
+
+Resources bench
+
+Jill’s follow-up to R38. Reuse R37’s 16-channel schedule and R38’s output-enable captures. Simulate first, then test on the existing three YDs with GP4, GP5 and GP6 kept separate. Preserve the dedicated transport as the control.
+
+Iterate within this claim. Turn each failure into a regression test, try alternative designs and repeat the fault cases. Choose how to achieve reliable operation. Continue through ordinary setbacks until repeated runs support the design or further progress genuinely requires different equipment, wiring or a decision from Jill. Show the remaining limit and the next useful test if blocked.
+
+Require a positive acknowledgement from each affected board, including outgoing and incoming writers, for the same map version and future switch frame. Test a lost final commit. Have the old owner give up its slot before the new owner can drive it. Lost messages may leave a slot quiet. They must never authorize two writers.
+
+Compare periodic numbered sync with a fresh check at every frame before enabling output. Show how an unaligned board recognizes the correct frame even after a late start. On missing, stale or invalid sync, release to high impedance and require fresh alignment and permission before rejoining. Test a stopped clock, queued data, hung CPU, late DMA, reset, delayed or missing acknowledgements and lost sync immediately after an ACK. Repeat frame 32768 bit 133. Capture actual output enables, wrong and overlapping writers, release bounds, guard time, recovery, audio gaps and bandwidth cost. Publish a replay and any counterexample.
+
+R67 used separate wires throughout. See R39 for Jill’s later decision on the physical trial.
+
+## R71 | audio-buffers | S | Prepare the rotating YD logic analyser offline
+
+Requires R67
+
+Resources offline
+
+First part of Jill’s single investigation with R72. Prepare a PIO/DMA capture and decoder for one YD observing the other two on the [existing wires](../../probe-hub/docs/bench-wires.csv). Rotate the observer through C, B and A. Keep A as the only clock source, even when observing. Build the RP2040 test image and validate the decoder offline with known gaps, overlaps, missing samples and the R38/R67 fault cases. Label synthetic data and separate-clock replays. Give R72 a runnable test and a way to detect inconclusive captures.
+
+## R72 | audio-buffers | M | Rotate the logic analyser across the three YDs
+
+Requires R71
+
+Resources bench
+
+Run Jill’s experiment on the existing harness. Keep GP4, GP5 and GP6 separate. Observe A ↔ B from C, A ↔ C from B and B ↔ C from A. For each pair sample both senders and GP8/9 clocks together on one observer. Keep the observer off the data outputs. Exercise handoffs in both directions and across frame wrap.
+
+Start with the known missed-sync failure and compare R67’s exact-frame check. Vary patterns, guard times and load. Include late starts, lost votes or commit, clock stalls, DMA starvation, halt, reset and rejoin. Repeat, investigate counterexamples and improve the test through ordinary setbacks. Try a way to distinguish release from a retained level, such as a known final bit against a weak opposite bias. Explain what the pin levels and local enable records can establish independently.
+
+Publish replayable traces, measured sampling rate, dropped samples, worst gaps and uncertainty per direction, payload cost and any remaining blockers for R39. Use the existing wiring first. If more evidence needs jumpers, give Jill a minimal pin map and explain the additional measurement. R39 records the subsequent decision.
+
+## R39 | audio-buffers | L | Share one TDM data wire across three YDs after three high-impedance checks
+
+Requires R38 R67 R72
+
+Resources bench
+
+Jill accepts residual risk for a bounded experiment on the existing YDs using RP2040 specifications and the R67/R72 results. This replaces the earlier interlock and analogue timing prerequisites for R39 alone. Use the existing [D0 connection](../../probe-hub/docs/bench-wires.csv) between all three YD GP4 pins. A supplies the clocks and takes a transmit turn. Keep GP5 and GP6 separate from GP4. No wiring changes.
+
+Verify high impedance outside each board’s turn three ways before shared transmission. Save the evidence for A, B and C.
+
+1. Review the actual firmware and PIO direction changes against the [RP2040 datasheet](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf). Check startup, guard intervals, wrap, stalls, lost permission, shutdown and restart. Waits that can stall a handoff must leave the pin released.
+2. Measure output enables with each writer isolated in turn. Compare [PIO DBG_PADOE](https://github.com/raspberrypi/pico-sdk/blob/master/src/rp2040/hardware_regs/include/hardware/regs/pio.h#L385), [OETOPAD](https://github.com/raspberrypi/pico-sdk/blob/master/src/rp2040/hardware_regs/include/hardware/regs/io_bank0.h#L728) and [pad controls](https://github.com/raspberrypi/pico-sdk/blob/master/src/rp2040/hardware_regs/include/hardware/regs/pads_bank0.h#L317) with the intended slots. Check overrides, pulls and release before any pin changes function.
+3. With all drivers released, have another YD apply a weak pull in each direction in turn. Check the settled level on all boards after each writer releases both a high and a low. Remove test pulls. This checks static release. Record remaining uncertainty about switching time.
+
+After these checks pass, start with short, widely spaced turns, then run all three senders on D0. Keep one writer at a time, fresh numbered sync every frame, positive agreement from all affected boards and a gap across wrap. Each board must receive both other patterns. Exercise reassignment, a missing writer and a clean rejoin without another data wire for grants. Save traces, payload cost and errors. Stop driving on suspected overlap or failed release, investigate on separate lanes and retest. Keep deliberate conflict cases on separate lanes. Restore the dedicated-lane silent idle and release the bench. Report the limits of this trial separately from qualification of future stacks.
+
+## R81 | audio-buffers | M | Group PCM16 by writer and tighten the three TDM handoffs
+
+Requires R39
+
+Resources bench
+
+Jill requested a direct follow-up on the existing YDs. At 48 kHz and 256 bits per frame, keep A’s numbered sync together with A’s audio. Put a gap only between different writers, including wrap. Compare 32, 16, 8 and 4 blank bits. Report whole PCM16 channels, any padding, exact bit positions and errors.
+
+Start on separate lanes. For bounded shared trials use only existing D0 after repeating R39 direction, isolated enable and two-way weak-pull checks. Keep GP5 and GP6 separate, A clocking, unanimous grants and finite turns. Stop on suspected overlap or failed release, investigate on separate lanes and retest. Check every received pattern and output assignment, including wrap. Distinguish digital results from electrical margin. Publish replayable evidence and verify silent release.
+
+Jill extended R81 after the first short sweeps. Exercise sustained loads and, if clean, push to 2, 1 and 0 blank bits. Establish each change on separate lanes before considering shared use. Check actual spacing across wrap and report any evidence that limits the next step.
+
+## R40 | stack-boot | L | Update YD B over probe UART and prove rollback
+
+Resources bench
+
+Use B as target, C as witness. Verify SWD rescue, actual flash layout, two recoverable versions, compatible image and authorization. Bootstrap a resident updater once. Transfer through the probe UART without target USB data. Check verified activation and automatic rollback after interrupted transfers and failed boots. Hand R41 and R42 the identical indexed image, compatible target checks, witness transcript and recovery recipe. Distinguish the small trial from a full release.
+
+## R41 | stack-boot | M | Send the same update over I²C
+
+Requires R40
+
+Resources bench
+
+A transfers R40’s 4 KiB control to B over GP2/3. Check rejection by other peers, restarts, bounded retries, no accidental activation and rollback without a USB or SWD rescue. Repeat with a [Studio-sized application](STANDALONE.md#firmware-size-for-updates) targeting 1,455,140 raw bytes. Verify all bytes, late interruption, working boot and rollback. Hand the candidate, layout and timings to R42, R44 and R53.
+
+## R42 | audio-buffers | M | Transfer firmware over TDM using dedicated lanes
+
+Requires R40 R37
+
+Resources bench
+
+Use dedicated data wires first for image chunks and receipts. Keep system traffic separate. Recover from lost, duplicate or corrupted chunks and clock loss. Independent of R39. Use R40’s control and witness, then transfer a [Studio-sized application](STANDALONE.md#firmware-size-for-updates) over TDM, reusing R41’s full image if available. Verify all bytes, late interruption, working boot and rollback with the witness. Record time, missed frames and recovery for R44.
+
+## R69 | lua-runtime | S | Rehearse the three Lua consoles and settings offline
+
+Requires R07 R47
+
+Resources offline
+
+Prepare the offline part of R43. Use the [prior port evidence](R32-B3.md#lua-from-a-plain-terminal) to check the Pico adapter's UART indexing and pin assignments. Correct conflicts and build the shared adapter for both targets. Rehearse USB CDC and two UARTs with simulated streams, private state, interleaved commands, partial writes and reconnects. Replay a recording setting from R47 and verify the applied value. Give R43 a reproducible transcript and the remaining physical checks.
+
+## R43 | lua-runtime | M | Test independent Lua shells over USB and both UARTs
+
+Helpful R69 for the offline adapter checks and transcript.
+
+Resources bench
+
+Start offline. Check USB CDC plus two UARTs, default Lua expressions, private state, native recovery and clean reconnect. Correct the adapter indexing and pin conflicts. Verify physically where test pins are available. Finish the three-link check on A in R56. Rehearse the applied recording setting and retain a serial Lua transcript for Studio, R44 and R56. Check the [prior port evidence](R32-B3.md#lua-from-a-plain-terminal).
+
+## R73 | stack-boot | M | Transfer the Studio-sized sampler to YD B over UART
+
+Requires R40 R41
+
+Resources bench
+
+Jill requested an independent UART measurement before R44. Use the same [full-size application](STANDALONE.md#firmware-size-for-updates) and layout as R41. Verify all bytes, a late interruption, working boot and rollback without target USB or SWD rescue. Report timings and retries for R44. Its Lua integration remains separate.
+
+## R44 | stack-boot | L | Run all three updates from Lua and test recovery
+
+Requires R43 R40 R41 R42 R73
+
+Resources bench
+
+From Lua request a target, image and transport. Allow explicit activation at the local terminal. Run the same [full-size application](STANDALONE.md#firmware-size-for-updates) over UART, I²C and TDM. This includes repeating R40’s UART test at Studio scale. For each transport verify all bytes, late interruption, working boot and failed-boot rollback without target USB or SWD. Check an intentional Lua data write and verify ordinary use leaves saved data alone. Compare time, flash and RAM costs. Separate USB-free target updating from fully computer-free operation. Record the explicit terminal commands and results for R53 and R63. Keep stock autosave off.
+
+## R45 | usb-descriptors | M | Time real APC notes to Studio Zero’s digital audio return
+
+Helpful R19 for digital return and R20 for controller traces.
+
+Resources bench
+
+Use [the Q19 procedure](R32-B5.md#two-candidates-for-the-plan) and R19/R20. Route actual APC key input through C to Studio Zero. Measure the input packet to the first nonzero PCM at C with pad feedback idle and busy. Pair releases and count gaps. Separate replay from player trials and exclude mechanical key travel. Save the phrase for the new rig.
+
+## R46 | mmedia | M | Build a portable song, sample, instrument and script pack
+
+Helpful R12 for sample indexes and R08 for the song structure.
+
+Resources offline
+
+Bundle redistributable originals, index, script, song, kit and fixed program numbers. Move the folder and detect a stale same-size sample. Use a second name for the recall check and provide a project-relative manifest with reproducible verification for R47, R54, R55 and R61. Keep personal samples private.
+
+## R47 | sequencer | M | Test clock, transport, both recording starts and Keep 8
+
+Requires R46
+
+Resources offline
+
+Define commands and applied state before panel bindings. Verify boot waits for Play, chosen clock policy, remote control, bar changes and Keep 8. Supply a timed replay for R61. Run the integrated hardware check in R63. Use [Jill’s transport decisions](R32-B6.md). Start with internal tempo and clock transmission off. Test opt-in remote commands, Play with an intentional rest, First note at beat one exactly once, same-frame chords and independently routed recording. Hand Studio a settings and readback trace.
+
+## R48 | virtual-rig | M | Rehearse lost frames, stale routes and held notes in WASM
+
+Requires R37
+
+Resources offline
+
+Replay grants and lost frames in WASM. Add equal notes from two PCs, stale paths and missing releases. Save audio and ownership expectations. Compare physical traces later in R63. Simulation cannot certify electrical safety. Include replay of the R37 schedule, explicit Panic and digital output comparisons for R63.
+
+## R82 | dsp-vm | M | Measure Soft Keys and Duo on one YD
+
+Requires R64
+
+Helpful R76 for the combined Studio workload.
+
+Resources bench
+
+Use one verified powered YD on the [reduced bench](../../environment/BENCH.md), preferably A. Replay the R64 digital scores and compare Soft Keys with Duo at matched gain and with the compact table. Check PCM, loud chords and unison, pedal release, note stealing and silence. Measure 32- and 64-frame render deadlines at 48 kHz, peak time, misses and sustainable voices. Compare flash, shared and per-voice RAM and stack or heap peaks with the link estimates. Give R55 a reproducible baseline and explain any limits. No external audio or storage needed.
+
+## R83 | sequencer | M | Compare NIGHT 8 timing on a YD with the R47 replay
+
+Requires R47
+
+Helpful R46 for the reference PCM and R82 for a light render path.
+
+Resources bench
+
+Replay the timestamped R47 fixtures on a verified powered YD, using a local digital sink. Compare ordered events, frame positions and counts with the native and WASM results. Exercise Play with its rest, First note with simultaneous attacks, clock and remote transport, a bar launch and Keep 8. Check deadlines and identify the first discrepancy. Distinguish injected events, board execution and any PCM comparison. Hand R63 the trace and observed limits.
+
+## R84 | usb-descriptors | M | Check live Studio settings and playback through a disconnect on A
+
+Requires R08 R43 R47
+
+Helpful R83 for measured transport timing and R45 for controller traffic.
+
+Resources bench
+
+Use A’s native PC USB connection and R43’s Lua readback with R47’s settings trace. Change recording mode from Studio, check the applied value and revision, busy response and storage status. During digital playback drop and reopen the control session, recover a lost reply by reading back and measure continuity. Compare with the same change from an available APC bridge or a labelled replay. Report real USB, host assistance and simulated inputs separately. Leave saved settings and media unchanged. Hand R63 the reproducible sequence.
+
+## R85 | apc-emulator | M | Try Files and page changes on the real APC without an OLED
+
+Requires R66 R68
+
+Helpful R20 for the bridge, R45 for the last APC route and R78 for the set.
+
+Resources bench
+
+Verify a live APC route on the [reduced bench](../../environment/BENCH.md) before relying on C’s earlier inventory. Compare R68’s page chooser and the R66 Files shortcut from each page, both release orders, all 40 pads, name preview, cancel and collisions using a disposable RAM directory. Hold key 71 and sustain through changes. Count missed releases, unintended launches and feedback gaps. Verify pad feedback with the camera procedure. Distinguish physical input, replay and any on-screen name preview. If the APC is unavailable record the missing connection. Carry physical display readability and incremental OLED timing to R61.
+
+## R86 | lua-runtime | M | Swap Lua surfaces while the music keeps playing
+
+Requires R07 R43
+
+Helpful R69 for console replay and R68 for gestures.
+
+Resources offline
+
+Reuse Atlas and the existing Lua runtime. Swap two surfaces with direct gesture bindings, opt-in bounded callbacks and feedback from applied state. Compare no script, dormant and live Lua under identical MIDI and digital audio load. Report jitter, worst block, misses, GC pauses and memory. Run a runaway page through held notes, release and Panic. Demonstrate isolation, recovery and correct feedback after switching. Share the replay and separate host figures from board estimates.
+
+## R87 | patchbay | M | Play a stock board from a MIDI keyboard with no setup
+
+Requires R06 R64 R79
+
+Helpful R75 for route changes and R77 for note ownership.
+
+Resources offline
+
+Model a stock board with any USB MIDI keyboard, an external synth and a muted or playable local synth. Operate headlessly with no PC or APC. Compare channel-preserving default fanout with explicit saved routes, including a deliberately empty setup. Try two sources, hotplug in either order, held notes, sustain, disconnect, mute and reconnect. Count echoes, duplicate attacks and stuck notes. Show which defaults were applied and why. Use simulated ports and a digital sink.
+
+## R88 | usb-descriptors | M | Fit a selectable one-synth USB profile beside Studio
+
+Requires R08 R43 R80
+
+Helpful R19 for digital capture and R84 for recovery.
+
+Resources offline
+
+Build a selectable minimal computer synth profile with one MIDI destination, mono USB recording of synthesized sound, a read-only drive containing START.HTM and a serial Lua console. Compare matched builds with full Studio, including net linked flash, RAM, endpoints, selection and recovery costs for stock RP2040 and RP2350. Exercise descriptors, MIDI to digital PCM, readback, disconnect and return to Studio offline. Label host simulation, compile checks and outstanding device tests separately. Preserve the recovery path.
+
+## R89 | virtual-rig | M | Change the patchbay view without changing the music
+
+Requires R10 R11
+
+Helpful R06 for transactions and R75 for MIDI and audio fixtures.
+
+Resources offline
+
+Use one real MIDI graph and one real digital audio graph. Show several stable views with native left and right banks, bundles and partial connection state. Start with five synths, add one and change views with a held note and running audio. Check identities, routing, events and PCM before and after navigation. Demonstrate one deliberate edit reflected across views, including a partially patched bundle. Quantify any unintended graph changes.
+
+## R90 | mmedia | M | Carry an instrument and its editors in one folder
+
+Requires R46
+
+Helpful R34 for external pages, R68 for APC layouts and R76 for digital examples.
+
+Resources offline
+
+Use a redistributable instrument with sounds, DSP, Lua, presets, an APC layout and an optional rich local page on a simulated SD volume. Show a tiny flash fallback and the same saved parameter state from each editor. Move the folder, omit the page, corrupt an asset and test version or relative-path errors. Measure storage, linked fallback cost and load cost. Share the minimal folder, state example and verification commands. Use finished fixtures with no personal libraries.
+
+## R91 | object-store | M | Save a complete performance and restore just the song
+
+Requires R46 R65
+
+Helpful R47 for the playing state and R90 for an optional instrument example.
+
+Resources offline
+
+Use disposable file-backed media. Snapshot a whole performance including song, routing, instrument, controls and effects. Restore yesterday’s song onto a different synth while preserving unrelated state. Preview dependencies, remaps and conflicts, then compare full and selective restore. Demonstrate cancellation, missing assets and interrupted writes. Keep explicit save and boot selection independent. Use a completed R46 fixture without waiting on the instrument folder experiment.
+
+## R92 | sequencer | M | Recover a phrase from a routed MIDI Memory input
+
+Requires R24 R47
+
+Helpful R06 for live route changes and R83 for timestamped replay.
+
+Resources offline
+
+Offer an optional MIDI destination named Memory. Record only events explicitly patched there. Compare two sources, an unpatched control and a mid-phrase route change. Exercise bounded history wrap, held notes, pedal and disconnect. Recover and replay an editable phrase with timing preserved. Report memory limits, retention, boundary handling and proof that unrelated traffic was never stored. Use synthetic MIDI only.
+
+## R93 | lua-runtime | M | Compare a routing snapshot with an ordered Lua macro
+
+Requires R06 R07 R43
+
+Helpful R86 for surface callbacks, R75 for route fixtures and R84 for concurrent readback.
+
+Resources offline
+
+Perform the same routing change two ways. Capture the current patch as Lua, then record the ordered edits that got there. Replay each from a simulated pad during a held note. Change a route concurrently from a second Studio-style surface. Compare intermediate and final graphs, applied revisions, feedback, conflict handling and note releases. Demonstrate a failed edit and recovery. Use the existing finished fixtures if a new experiment is unavailable.
+
+## R94 | apc-emulator | M | Control one instrument from three independent surfaces
+
+Requires R68 R78
+
+Helpful R85 for observed page behavior, R86 for Lua bindings and R90 for a sample package.
+
+Resources offline
+
+After the R85 owner has verified bench release, use a separate experiment directory and leave the design drafts intact. Operate one instrument through the APC, a P-85 keyboard wrapper and a browser. Share applied state while keeping navigation, page choice and focus local. Test simultaneous edits, stale feedback, reconnect, held notes and sustain through view changes. Show a reproducible three-surface replay and the unresolved design choices. Use simulated controls and digital rendering only.
+
+## R74 | probe-hub | M | Build and rehearse the four-port probe offline
+
+Resources offline
+
+Prepare R49’s spare-probe profile alongside the existing three-port profile. Build it for the Zero and check the proposed pin groups, resource fit, four simultaneous UART streams and one selected debugger with simulated targets. Rehearse RP2040 and RP2350 targets on different ports, replacement, stale requests and deselection. Publish the connector view, reproducible tests and remaining physical checks for R49. Keep every device and the running probe service untouched.
+
+## R49 | probe-hub | L | Qualify four matching ports on a spare probe
+
+Helpful R74 for the candidate profile, connector view and simulated tests.
+
+Resources spare-probe rp2350
+
+Try TX, RX, SWCLK, SWDIO on GP0–3, 4–7, 9–12 and 26–29, plus ground per cable. Prove four serial flows and one selected debugger, mixed family detection and stale-write rejection. Keep the old setup available. Final rotation with all targets belongs to R52. Use a separate fixture with a spare probe. Hand the verified pin order, connector orientation and limitations to R52. Keep the installed probe in service.
+
+## R50 | usb-descriptors | L | Test WeAct native USB, PIO host, jumper and recovery
+
+Helpful R33 and R36 for serial recovery and USB-only tests.
+
+Resources rp2350
+
+An open jumper selects the full native USB device plus PIO host. Validate the powered hub with upstream VBUS omitted, both power orders, APC and CDC recovery. A grounded jumper requests native host with PIO parked. Check CC and power before connecting. Test watchdog override and recovery. Start with the isolated USB-only RP2350, R33/R36 recovery and native device evidence. Test the GP27 adapter and both roles when Jill provides the separate wiring. Keep the installed YD hub with its owner. Report unfinished physical checks separately with the hookup needed for R52.
+
+## R51 | usb-descriptors | M | Swap roles on a separate rig. Native host, PIO MIDI and serial
+
+Requires R50
+
+Resources rp2350
+
+Follow [the separate Q20 trial](R32-B5.md#two-candidates-for-the-plan). Build and service both roles, then on a dedicated fixture verify power, pull-up and recovery. Exercise PIO USB serial Lua and MIDI with native hosting. Interrupt each path and check note releases. Report driver changes, supported transfer types and limits. This alternative leaves R52 independent.
+
+## R52 | probe-hub | L | Commission the breadboard rig, peripherals and four probe ports
+
+Requires R49 R50
+
+Resources bench rp2350
+
+Verify power, connectors, A’s local peripherals, service and Panic conductors, and rotation of A, B, C and a compute Zero through the four ports. Keep SWD released for a UART-only Zero. Require Jill’s review and release of the original rig and confirmation of the new wiring. Use [direct leads and breadboard junctions](STANDALONE.md#breadboard-layout-for-r52). Include local SD, OLED, LEDs, mic and I²S output. Hand back a verified inventory, recovery and idle procedure.
+
+## R53 | stack-boot | L | Discover, silence and update a compute Zero without USB
+
+Requires R52 R41 R44
+
+Resources bench rp2350
+
+Prove discovery, true local and shared Panic, independent service IRQ, one clock and fresh grants. After USB provisioning, transfer a [full-size compute application](STANDALONE.md#firmware-size-for-updates) built for the measured Zero layout over I²C. Prove recovery from late interruption and failed boot without USB or SWD. Require R42 for a TDM repeat with the same image. Report recovery without a computer, including boot and failed update traces, for the remaining new-bench work.
+
+## R54 | object-store | M | Load and save SD performances, test boot choice and recovery
+
+Requires R52 R46
+
+Helpful R65 for the disposable file tests.
+
+Resources bench rp2350
+
+List, read and stream a test pack during a transactional song save. Inject interruption. Reopen the previous revision byte for byte. Reject stale media and leave original libraries intact. Local work can precede peer services. Use designated test media only. Rehearse save failure, explicit Save As, separate boot selection and a late card with disposable files first. Save the [whole performance](R32-B6.md#interview-round-6). Hand over repeatable files and recovery cases.
+
+## R76 | dsp-vm | M | Switch between the starter synth and sampled instruments offline
+
+Requires R12 R46 R64
+
+Resources offline
+
+Prepare R55 with the real shared C++ engine in native and WASM builds. Play R64 Soft Keys alongside shareable SoundFont and Decent Sampler instruments, using R46’s portable pack where applicable. Switch sounds under sustained notes, bound preload and recover from a missing sample or unavailable card. Compare output, voice use and memory. Publish a playable comparison and a repeatable input for R55. Leave physical streaming and timing for that round.
+
+## R55 | dsp-vm | M | Play SoundFont and Decent Sampler alongside the starter synth
+
+Requires R54 R46
+
+Helpful R64 for the starter synth comparison, R76 for the combined replay and R82 for measured YD costs.
+
+Resources bench rp2350
+
+Use the shared sampler to play a real SoundFont and Decent Sampler instrument. Check changes under sustained notes, missing samples, bounded preload, effect cost and fallback to built-ins. Include the [starter sine comparison](R32-B6.md#what-can-run-before-the-rp2350-is-ready), per-voice and linked costs, pressure and release tests. Hand off a gentle default that can run with no card.
+
+## R56 | lua-runtime | L | Control the rig and run real SD scripts from Lua
+
+Requires R43 R54 R55 R53
+
+Resources bench rp2350
+
+List real files, select an instrument, run a card script, edit effects and routes. Block USB output while both UARTs change state. Confirm native playback, prompt recovery and Panic. Reconnect through a peer with a clean session. Include immediate expressions, independent shells, deliberate data writes, applied state, and a plain terminal walkthrough for the guide.
+
+## R79 | usb-descriptors | M | Discover a changing USB rig and allocate streams offline
+
+Requires R19 R34
+
+Resources offline
+
+Prepare R57 by replaying saved descriptors and simulated hub changes through the shared USB code. Show how a different mix of MIDI cables, audio directions and storage becomes selectable. Treat only the APC control surface specially. Compare the resources used at discovery, activation and release. Exercise identical devices, changed port order, a full budget and unplugging one active device while another plays. Publish an interactive inventory and traces that R57 can compare with hardware. Report modeled costs separately. R50 stays on hold.
+
+## R57 | usb-descriptors | M | Discover arbitrary USB devices and open streams on demand
+
+Requires R50 R52
+
+Helpful R79 for descriptor replays and resource accounting.
+
+Resources bench rp2350
+
+Run native USB device plus PIO host under real hub load. Enumerate actual MIDI cables and audio directions. Measure idle and active resources, reboot and hot-plug behaviour. Route APC feedback to one host. Only the APC panel is special. Activate routes on demand, leaving active outputs stable. Test arbitrary devices and save inventory and resource traces.
+
+## R58 | usb-descriptors | L | Compare USB audio paths and run two audio devices together
+
+Requires R57
+
+Resources bench rp2350
+
+Compare native and PIO hosting, separately testing input and output and then C’s stereo stream with an audio interface. Record drift and unsupported modes. Preserve MIDI, local audio and the computer path if PIO playback fails. Repeat the R45 phrase where possible and report the supported profiles and measured limits for R63.
+
+## R59 | usb-descriptors | L | Bridge MIDI and audio between two computers
+
+Requires R53 R57
+
+Resources bench rp2350
+
+First use A and B as native devices over proven TDM. Test both directions, then full duplex. Repeat ten minutes on independent PCs under hub load with an APC reconnect. Count lost releases, echoes, sample gaps and buffer drift. PIO audio is separate. Keep two physical computers distinct from a replay on one machine. Supply a digital trace and hookup for the guide.
+
+## R75 | patchbay | M | Rehearse USB and TDM route changes in the patchbay
+
+Requires R06 R37 R48
+
+Resources offline
+
+Use the actual patchbay with the R48 replay to prepare R60. Switch a held note between simulated USB and TDM paths while a second source plays the same pitch. Inject stale copies and delayed releases. Check note ownership, gain and continuity when grouping route, effect and mixer edits. Compare native and WASM results, publish a playable demonstration and hand R60 the replay and expected events. Keep physical qualification in R60.
+
+## R77 | patchbay | M | Keep note releases in order during route changes
+
+Requires R75
+
+Resources offline
+
+Reproduce the stuck C4 in R75’s overtaken case. Keep each source’s delayed release and later pedal event in order across USB and TDM without delaying an independent player. Distinguish late, duplicate and truly lost events. Test bounded queues, disconnect and Panic against the original R75 cases. Measure added latency and memory. Publish a playable before and after comparison, native and WASM evidence and a regression replay for R60.
+
+## R60 | patchbay | M | Switch between USB and TDM without doubling notes
+
+Requires R53 R57 R37
+
+Helpful R75 for the patchbay replay and R77 for the delayed release regression.
+
+Resources bench rp2350
+
+Route C over USB and TDM. Switch a held note between paths and inject a delayed duplicate. Preserve legitimate unisons, release each note once, and keep the mix gain stable. Check grouped route, effect and mixer edits. Check independent source ownership and the [first-sound routing rules](R32-B6.md#answers-19-to-27). Supply transitions and expected results to R61.
+
+## R68 | apc-emulator | M | Redesign APC page selection and controls across pages
+
+Requires R31 R66
+
+Helpful R20 for the two real MIDI cable roles and R47 for transport behavior.
+
+Resources offline
+
+Brainstorm and prototype a consistent APC Key 25 mk2 interface in the emulator. Free the vertical Scene buttons beside Stop for their labelled roles. Compare Jill’s Shift + Sustain idea for a page chooser on all 40 pads with at least one Shift shortcut that stays on the panel. Show the current page, available destinations, selection, cancel and return. Test access to all 40 positions without having to implement 40 pages.
+
+Use the printed legends wherever possible. Show how the same controls, colors and feedback work across the six R31 layouts, Files and naming, the R61 drum groups and future instrument and effect pages. Keep everyday actions predictable, including transport, Panic and Main. Make the choices usable with the APC alone and show what an optional OLED adds.
+
+Replay Shift on cable 1 and Sustain on cable 0 from the same APC. Try both press and release orders, timing skew, a pedal already down, held notes, another MIDI source and either port disappearing. Check for stuck notes, lost sustain, accidental launches and leaked pad releases. Publish a playable comparison on the live page, a recommended control map with tradeoffs for Jill, and replay cases for R61. Use local simulation throughout.
+
+## R78 | apc-emulator | M | Play and recall a sampled set on the virtual APC
+
+Requires R46 R47 R65 R68 R76
+
+Resources offline
+
+Rehearse R61 from the virtual panel. Connect R68’s controls to the shared R76 instruments and R46 kit. Play all eight drum blocks at four velocities, split the keyboard, change pages under sustain and launch on the R47 transport. Name a set, save explicitly to simulated storage and reload it following R65. Check sound, held notes, feedback and restored settings. Publish a playable walkthrough and a repeatable sequence for the physical APC and OLED check in R61.
+
+## R61 | apc-emulator | L | Play, edit, name and recall a set from the APC and OLED
+
+Requires R60 R47 R55 R68
+
+Helpful R66 for the keypad and Files replay, R78 for the sampled performance rehearsal and R85 for pad feedback without a display.
+
+Resources bench rp2350
+
+Test drum velocity groups, split notes, Files, mixer, instrument and effect pages, timed launches and panel feedback. On the drumkit page, use the top row to select eight kits. Arrange the remaining 32 pads in eight 2×2 instrument blocks, four across and two down. Use color to distinguish neighboring blocks. Give every block the same four velocity positions. Change pages under sustain. Move a song folder and recall its sounds. Replay the R68 control map and verify its gestures on the real APC. Use the [approved keypad and recording modes](R32-B6.md). Check OLED responsiveness, cancellation, collisions, explicit named SD save, separate boot choice, and Studio settings via serial Lua. Supply a tested control card.
+
+Repeat the Files sequence with the physical OLED. Verify readable names by camera and measure service gaps during incremental updates against the display-free baseline.
+
+## R70 | dsp-vm | S | Model compute and codec capacity on the existing data lines
+
+Requires R22 R37 R38
+
+Helpful R28 for placement and resource accounting.
+
+Resources offline
+
+Prepare the early model for R62 from completed results and the [fixed board design](STANDALONE.md#full-stacks-at-48-khz). Compare one to five compute Zeros and full stacks of Processing, Audio or mixed modules. Show discovery, power, clock loading, control overhead, guard time and simultaneous stream limits separately. Use ranges for unmeasured costs. Rehearse selecting active codecs, exceeding capacity and releasing a slot before reuse while keeping other routes playing. Publish the model, assumptions and repeatable cases for R62. Physical qualification stays with the later rounds.
+
+## R62 | dsp-vm | L | Measure scaling from one to five compute Zeros
+
+Requires R53
+
+Helpful R70 for the early capacity model and selection cases.
+
+Resources bench rp2350
+
+Build a resource model early. Test each available count with R22’s score. Verify bus loading, traffic, memory, power, deadlines, loss and rejoin. Require R39 and renewed electrical checks for shared lines. Mark unbuilt configurations as models. Publish the capacity table for R63 and distinguish real worker counts from projections.
+
+Model Jill’s [full stack cases](STANDALONE.md#full-stacks-at-48-khz) with the existing hardware and data lines. Compare 16 Processing modules, 16 Audio modules and a mixed stack. Report discovery, power and simultaneous stream limits separately, including what remains unmeasured.
+
+Keep all discovered codecs selectable. Allocate audio slots only to the subset the user activates. At capacity, explain the limit and let the user swap one active codec for an idle one without unplugging anything. Verify that inactive codecs release the bus, the old writer releases its slot before reuse and unrelated routes keep playing. Report any interruption or hardware limit.
+
+## R63 | usb-descriptors | L | Qualify one release across both chips and optional hardware
+
+Requires R44 R56 R58 R59 R60 R62 R61 R48
+
+Helpful R83 for transport timing and R84 for settings readback during playback.
+
+Resources bench rp2350
+
+Integrate throughout. Compare the shared build on bare and expanded boards, native and WASM traces, storage, scripting, playback, resets, measured limits and recovery. Confirm firmware size and a viable future update path on actual flash. Repeat the [update and rollback tests](STANDALONE.md#firmware-size-for-updates) using the actual release image on each supported peer-update target. Rehearse the full guide before R32. Repeat the early control, sound and failure tests on the integrated build. Hand R32 the candidate revisions, measured capacity and outstanding hardware limitations.
+
+## R64 | dsp-vm | S | Compare the two starter sine instruments offline
+
+Requires R16
+
+Resources offline
+
+Run the [early comparison for R55](R32-B6.md#what-can-run-before-the-rp2350-is-ready). Compare the velocity-sensitive sine in duo.rack with a shared 256-point table. Price total and incremental linked size, shared and per-voice RAM, release tails, loud chords and timing. Distinguish target builds from host timing. Hand off a gentle card-free default, a digital reference and a repeatable comparison for later hardware tests.
+
+## R65 | object-store | S | Rehearse Save As and boot selection on disposable files
+
+Requires R46
+
+Resources offline
+
+Use a private working copy of the R46 pack and [the agreed save rules](R32-B6.md#interview-round-6). Rehearse named saves, replacement, interrupted writes, missing storage and a separate boot choice. Verify the prior performance survives, failed edits remain recoverable and ordinary use never autosaves. Give R54 reproducible cases for its later physical SD test.
+
+## R66 | apc-emulator | S | Try Files and the 40-pad keyboard in the emulator
+
+Requires R31
+
+Resources offline
+
+Use the [approved keypad](R32-B6.md#proposed-controls-to-try) with a simulated directory and OLED. Test the Files shortcut from each page, both release orders, all pads, JAZZ 90, Cancel, duplicate names and separate confirmation. Hold key 71 across the switch and check that editing never triggers a scene. Supply the replay to R61. Physical pad and OLED checks remain separate.
+
+## R80 | usb-descriptors | L | Give Jill a playable WeAct RP2350B Studio with USB serial and UART updates
+
+Requires R08
+
+Helpful R33 R43 R73 for recovery, independent consoles and the UART transfer.
+
+Resources offline
+
+Jill has the WeAct in hand. Give her a single installable UF2 with the six Studio performances, MIDI, audio, browser controls and Lua. Retain normal USB device mode. Provide deliberate reboot and ROM BOOTSEL requests plus actual firmware upload, verification and activation independently via USB CDC and the reserved UART0 (GP32 TX, GP33 RX, confirm the board mapping). Include the uploader, exact instructions and a simple musical test. Exercise interrupted, invalid and successful installs, recovery and playback offline. Preserve remote recovery and a watchdog. State physical checks outstanding. Deliver files directly to Jill. No board access or R50 resumption. This preview is independent of the final release.
+
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
-Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36
+Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94
 
-Keep R32 last. Once all prerequisites are complete, including R35’s follow-up to R17, the coordinator brings all active lab owners to agreement on one firmware proposal. The coordinator then interviews Jill in the coordinator chat to review the proposal and resolve significant choices. Track agreement, questions and Jill’s decisions in the [review record](STANDALONE.md#review-record).
+Resources bench rp2350
 
-During the discussion, propose additional rounds wherever an experiment could change the firmware design. Review those proposals with Jill during the interview. Give the agreed rounds fresh IDs, run them one at a time and use their results to revise the design before claiming R32.
+Keep R32 last. All twelve owners reviewed the plan and Jill completed the [interview](STANDALONE.md#review-record). Settle any outstanding measured limits with Jill before the final field trial. Keep the existing rig intact until Jill reviews the pre-teardown evidence and releases it.
 
-Follow the [standalone rig brief](STANDALONE.md). Start with a USB-only RP2350. Boot without a computer, discover instruments through a powered hub and use the APC Key 25 to select, layer and play them. Test optional USB audio and read-only USB storage under load. Preserve a playable MIDI path when extras disappear. Build, test and deploy the selected image on Jill's identified board. Verify a standalone cold start and an actual performance, supply the controls and recovery guide, and record any missing physical evidence as a hold.
+Use the candidate qualified by the preceding experiments for [final acceptance and deployment](STANDALONE.md). Install one release built for each identified target. Verify standalone cold start, APC performance and recovery with and without expansion hardware. With the selector open, A runs the full native USB device and hosts the powered hub over PIO. Grounding the selector requests native host. Deliver the tested player guide and document limits. Hold any missing essential evidence.
+
+Confirm the [Lua workflow](R32-B3.md#lua-from-a-plain-terminal) from a plain terminal as a release check. The preceding experiments establish the physical serial paths, SD scripts and independent Panic behaviour.

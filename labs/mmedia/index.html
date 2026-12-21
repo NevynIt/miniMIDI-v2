@@ -27,7 +27,9 @@
           >
           <h1>mMedia</h1>
         </div>
+        <a id="reedBack" href="#library" hidden>← Sample library</a>
         <div class="tools">
+          <a href="#r90" id="reedLink">Reed editor</a>
           <a href="#compare" id="toggle">Compare SoundFonts</a>
           <button id="folder">
             <svg
@@ -47,6 +49,24 @@
           </button>
           <input id="files" type="file" webkitdirectory multiple hidden />
         </div>
+        <button id="sound" type="button" aria-pressed="false">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 9h4l5-4v14l-5-4H3z" />
+            <path class="off" d="m16 10 5 5m0-5-5 5" />
+            <path class="on" d="M16 9q3 3 0 6m3-9q6 6 0 12" />
+          </svg>
+          <span>Enable sound</span>
+        </button>
       </header>
       <div class="intro">
         <div>
@@ -59,6 +79,140 @@
           >Play demo
         </button>
         <button id="reset" hidden>Back to catalog</button>
+      </div>
+      <div id="r90" hidden>
+        <div class="reedHeading">
+          <div>
+            <div class="tag">R90 &nbsp; / &nbsp; PORTABLE INSTRUMENT</div>
+            <h2>One Reed, three editors</h2>
+            <p>
+              Change a control, save it, then remove the page to try the flash
+              editor.
+            </p>
+          </div>
+          <div class="reedExports">
+            <button id="reedWeb">Save playable HTML</button>
+            <button id="reedFull">Full ZIP</button>
+            <button id="reedMinimal">Minimal ZIP</button>
+          </div>
+        </div>
+        <div class="reedWorkspace" inert>
+          <div class="reedPair">
+            <div class="reedModule">
+              <div class="reedCaption">
+                <span id="reedSource">SD editor</span
+                ><button id="reedToggle">Remove page</button>
+              </div>
+              <iframe
+                title="Reed controls"
+                id="reedFrame"
+                sandbox="allow-scripts"
+              ></iframe>
+              <div id="reedFallback" hidden>
+                <h3>Flash editor</h3>
+                <p id="reedReason"></p>
+                <p>
+                  Heat sets the drive. The three sliders still control the same
+                  instrument.
+                </p>
+                <button id="reedTiny">Download flash file</button>
+              </div>
+            </div>
+            <div class="reedControl">
+              <div class="reedCaption">
+                <span>APC Key 25 · Voice</span><span>Simulated</span>
+              </div>
+              <div id="reedSteps"></div>
+              <div class="reedMapping">
+                Cable 1 · Relative CC 48–50 · K8 stays on Main
+              </div>
+              <div class="reedCapture">
+                <div class="reedCaption">
+                  <span>Reed · 2 bars · 48 kHz</span>
+                  <button id="reedPlay" disabled>▶ Play</button>
+                </div>
+                <div class="reedTrace">
+                  <canvas
+                    width="840"
+                    height="130"
+                    id="reedScope"
+                    aria-label="Digital waveform for two bars of NIGHT 8"
+                  ></canvas>
+                  <span id="reedCursor" hidden></span>
+                </div>
+                <div id="reedChecksum" aria-live="polite"></div>
+                <div id="reedPlayback" role="status"></div>
+              </div>
+              <div class="reedRow">
+                <strong id="reedRevision"></strong>
+                <button id="reedSave">Save to card</button>
+                <button id="reedReload">Reload</button>
+              </div>
+            </div>
+          </div>
+          <div class="reedCard">
+            <div class="reedRow">
+              <strong id="reedRoot"></strong>
+              <button id="reedMove">Move folder</button>
+              <button id="reedExport">Export state</button>
+              <button id="reedImport">Open state</button>
+              <input id="reedFile" type="file" accept=".json" hidden />
+            </div>
+            <p>
+              Save writes to a simulated SD card in this tab. Reload discards
+              unsaved edits. Download a ZIP or state file to keep your current
+              values after a refresh.
+            </p>
+            <details id="reedChecks">
+              <summary>Test a damaged copy</summary>
+              <div class="reedRow">
+                <button id="reedSample">Corrupt sample</button>
+                <button id="reedVersion">Wrong version</button>
+                <button id="reedPath">Path outside folder</button>
+              </div>
+            </details>
+          </div>
+        </div>
+        <p id="reedStatus" role="status">Mounting the simulated SD card…</p>
+        <details id="reedEvidence">
+          <summary>Folder contents and measurements</summary>
+          <div class="reedPair">
+            <div>
+              <h3>Portable folder</h3>
+              <p>
+                Save playable HTML includes the current editor, values and
+                two-bar preview in a single offline file. The ZIPs and flash
+                file preserve the original firmware controls. Unzip and open
+                EDITOR.HTM locally. Choose Open state and select state.json. The
+                minimal ZIP omits the page. Both include the original SoundFont,
+                index, Ember effect, Lua setup, presets and APC layout.
+              </p>
+              <pre id="reedFiles"></pre>
+            </div>
+            <div>
+              <h3>Offline checks</h3>
+              <p id="reedCost"></p>
+              <p>
+                Linking the fallback page into Studio added 1,616 flash bytes on
+                both Pico targets. The rich page added 7,248 bytes. Neither
+                changed static RAM. Including the shared control code with the
+                fallback brought the increase to 1,968 flash bytes on Pico 2 and
+                1,952 on Pico, plus 16 bytes of static RAM on each. These builds
+                measure link cost and omit the device transport.
+              </p>
+              <p>
+                The trace uses the R46 sampler and Ember in memory. The native
+                test loads the packaged DSP and runs Lua. The default 184,320
+                frames match byte for byte with CRC32 38df0953 per channel.
+                Enable sound and press Play to hear the current render.
+              </p>
+              <p>
+                From labs/mmedia run <code>bash r90/check.sh --links</code> to
+                repeat the offline tests.
+              </p>
+            </div>
+          </div>
+        </details>
       </div>
       <div id="compare" hidden>
         <div class="tag">SPESSASYNTH &nbsp; / &nbsp; LIVE A/B</div>
@@ -120,6 +274,80 @@
         /></label>
       </div>
       <div id="library">
+        <section id="r46" aria-labelledby="nightTitle">
+          <div class="nightRow">
+            <div class="nightName">
+              <div class="tag">R46 &nbsp; / &nbsp; PORTABLE SET</div>
+              <h3 id="nightTitle">NIGHT 8</h3>
+              <span>8 bars · 125 BPM · D minor</span>
+            </div>
+            <div class="nightTimeline">
+              <div class="nightScore">
+                <svg
+                  viewBox="0 0 640 64"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                ></svg>
+                <span id="nightCursor" hidden></span>
+              </div>
+              <div class="nightLegend">
+                <span>Reed</span><span>Halo</span><span>Pocket kit</span>
+                <time id="nightTime">0:00 / 0:15</time>
+              </div>
+            </div>
+            <div class="nightActions">
+              <button id="nightPlay" aria-label="Play NIGHT 8">▶ Play</button>
+              <button id="nightDownload">Download ZIP</button>
+            </div>
+          </div>
+          <details id="nightDetails">
+            <summary>Pack contents and verification</summary>
+            <div class="nightInfo">
+              <div>
+                <h4>Three programs on bank 0</h4>
+                <p>
+                  0 · Reed keys (SoundFont)<br />1 · Halo bells (Decent
+                  Sampler)<br />2 · Pocket kit (eight WAVs)
+                </p>
+                <p>
+                  The pack includes the original sounds, score, event list, Lua
+                  setup and sample index.
+                  <button id="nightManifest">Save manifest</button>
+                </p>
+              </div>
+              <div>
+                <h4>Move the whole folder</h4>
+                <p>
+                  Unzip NIGHT 8. Move or rename the folder to JAZZ 90, then
+                  select the folder containing manifest.json. Change one sample
+                  in a copy to see which file fails.
+                </p>
+                <button id="nightCheck">Check folder</button>
+                <input
+                  type="file"
+                  id="nightFiles"
+                  webkitdirectory
+                  multiple
+                  hidden
+                />
+                <small>Checked locally. Lua stays off.</small>
+              </div>
+              <div>
+                <h4>Offline result</h4>
+                <p>
+                  Native and browser playback matched for all 737,280 stereo
+                  frames, including after Save As. The manifest and index both
+                  caught a one-bit edit in Kick.wav.
+                </p>
+                <p>
+                  This player runs the sequencer’s 122 attacks through Ember. SD
+                  timing awaits a bench test.
+                </p>
+              </div>
+            </div>
+          </details>
+          <p id="nightStatus" role="status"></p>
+        </section>
         <div class="search">
           <svg
             width="19"

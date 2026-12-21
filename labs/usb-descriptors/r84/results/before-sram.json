@@ -1,0 +1,114 @@
+{
+  "timing": {},
+  "lostReplyCloseUs": 70976,
+  "played": 167088,
+  "captured": 206880,
+  "leading": 23136,
+  "tail": 16656,
+  "pcmSHA256": "07c735e5da45418efed4ca96081dabac881465473399f7586edaa8ae262d6523",
+  "fnv": "d8f1304f",
+  "mismatch": 0,
+  "windows": [
+    {
+      "label": "Reopen",
+      "revision": 3,
+      "begin": 24384,
+      "end": 46368,
+      "frames": 21984,
+      "ms": 458,
+      "nonzero": 21976
+    },
+    {
+      "label": "Lost reply",
+      "revision": 4,
+      "begin": 64800,
+      "end": 100512,
+      "frames": 35712,
+      "ms": 744,
+      "nonzero": 32981
+    },
+    {
+      "label": "Panel replay",
+      "revision": 6,
+      "begin": 110640,
+      "end": 135216,
+      "frames": 24576,
+      "ms": 512,
+      "nonzero": 24568
+    }
+  ],
+  "baseline": {
+    "played": 24768,
+    "packets": 430,
+    "input": 1,
+    "short": 0,
+    "gap": 3877,
+    "peak": 1956,
+    "skip": 3,
+    "transport": 4,
+    "hash": 2567100547,
+    "opens": 2,
+    "closes": 1,
+    "down": 0,
+    "up": 0,
+    "drops": 0
+  },
+  "final": {
+    "played": 191856,
+    "packets": 4315,
+    "input": 0,
+    "short": 0,
+    "gap": 3877,
+    "peak": 2127,
+    "skip": 3,
+    "transport": 6,
+    "hash": 3639685199,
+    "opens": 5,
+    "closes": 4,
+    "down": 135408,
+    "up": 159984,
+    "drops": 0
+  },
+  "settings": [
+    {
+      "action": "Studio connected",
+      "value": "read\tplay\t0",
+      "frame": 0
+    },
+    {
+      "action": "partial line discarded at disconnect",
+      "value": "incomplete\tplay\t0",
+      "classification": "derived from readback"
+    },
+    {
+      "action": "APC without Studio",
+      "value": "applied\tfirstNote\t1"
+    },
+    {
+      "action": "Studio reconnected",
+      "value": "read\tfirstNote\t1",
+      "frame": 0
+    },
+    {
+      "action": "Studio write visible to APC",
+      "value": "applied\tplay\t2",
+      "frame": 0
+    },
+    {
+      "action": "APC armed Play",
+      "value": "applied\tplay\t2",
+      "classification": "derived from readback",
+      "frame": 0
+    },
+    {
+      "action": "Studio change during take",
+      "value": "busy\tplay\t2",
+      "frame": 18144
+    },
+    {
+      "action": "Studio retry after Stop",
+      "value": "applied\tfirstNote\t3",
+      "frame": 21600
+    }
+  ]
+}

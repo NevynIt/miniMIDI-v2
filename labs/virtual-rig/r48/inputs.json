@@ -1,0 +1,18 @@
+{
+  "commit": "827357d5287d2acb5d210ab2d373a57d53906498",
+  "sha256": {
+    "src/music.hpp": "7493a4cc868b88c0ff47c8fdbfc00a46cdf8ad4eef89948b9a2d0b9833eef762",
+    "src/wire.hpp": "72857aeb4492a9beb6f391fdd8b95a5a7f9100abe55c1809ef809efe40c0d6d4",
+    "r37/lane.hpp": "a2b54b1996b172737bd7377499ec9cdc8274fdcfb1cf609bc051108c4af99c19",
+    "r37/results/changes.inc": "ac1adbdd8cf04e20ed51aba90c8753563cff8c2fc0c64b7995f3c0d155c5ee8d",
+    "r37/replay.py": "a1b78590ac3ffc3e05b283fdf6c37f2088a33acf57b48d526afb1defb463dd6e",
+    "r37/results/maps.csv": "b7ec906d666dac2c3afc33db68616f65769afb4c0204321518ae3dd720196160",
+    "r37/results/stats.json": "10cd0b6191023bbbb2b8911cad236e147fcbaddd1af8ad7112d95cdda636b5d8",
+    "r37/results/trace.csv.gz": "fd54fb9192efd583164837b6844e7b230d5ca65a1ae1764a269a146f99f5c5c4",
+    "r37/results/witness.bin.gz": "f5a648fc6c930affccf160055ea73d2e3d8de9df8f5b21c1b23c402df073c16f",
+    "r37/results/reference.planes.xz": "50fe2b21d7f595eb2e4659c7288563e800de11a5c76f1db0d521a228f0385790",
+    "r37/results/handback.txt": "c4b1bd8ee5a34df7b92dd35e1af2b87014f12e8a6beba03ffb8d8b0547338037",
+    "r37/results/edges.csv": "b12b4c7fa0dbce20c24964af80e7d6419fe1527b9cb238b16ad7e4ad107394ff",
+    "r37/results/midi.csv": "6633234930388c1a5e6fa22c159d45d3b1d4a8b6695b556db1c853a5a2568c8d"
+  }
+}

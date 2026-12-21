@@ -1,0 +1,244 @@
+{"us": 388225, "kind": "open"}
+{"us": 460056, "kind": "send", "text": "mm.seq.recordStart()\n"}
+{"us": 480705, "kind": "reply", "value": "read\tplay\t0"}
+{"us": 485811, "kind": "send", "text": "mm.seq.storage()\n"}
+{"us": 493371, "kind": "reply", "value": "ramOnly\tplay\tclean\t0\tmediaClosed"}
+{"us": 497904, "kind": "send", "text": "mm.seq.state()\n"}
+{"us": 503642, "kind": "reply", "value": "false\t-3\t-1\t0\t0"}
+{"us": 508488, "kind": "send", "text": "!scope\n"}
+{"us": 512248, "kind": "reply", "value": "played=0 packets=4 input=0 short=0 gap=0 peak=8 skip=0 transport=0 hash=00000000 opens=1 closes=0 down=0 up=0 drops=0 active=0 worst=0 elapsed=0 interval=0 sofErrors=0 late=0 spent=0"}
+{"us": 538355, "kind": "ui", "action": "link", "current": "read\tplay\t0", "storage": "ramOnly\tplay\tclean\t0\tmediaClosed", "state": "false\t-3\t-1\t0\t0", "scope": "played=0 packets=4 input=0 short=0 gap=0 peak=8 skip=0 transport=0 hash=00000000 opens=1 closes=0 down=0 up=0 drops=0 active=0 worst=0 elapsed=0 interval=0 sofErrors=0 late=0 spent=0"}
+{"us": 570164, "kind": "send", "text": "mm.seq.recordStart('fir"}
+{"us": 644903, "kind": "close"}
+{"us": 669765, "kind": "ui", "action": "partial", "closed": true}
+{"us": 772419, "kind": "uart", "command": "mm.seq.recordStart()", "value": "read\tplay\t0"}
+{"us": 784298, "kind": "uart", "command": "mm.seq.recordStart('firstNote')", "value": "applied\tfirstNote\t1"}
+{"us": 824256, "kind": "open"}
+{"us": 891375, "kind": "send", "text": "mm.seq.recordStart()\n"}
+{"us": 911030, "kind": "reply", "value": "read\tfirstNote\t1"}
+{"us": 917838, "kind": "send", "text": "mm.seq.storage()\n"}
+{"us": 925115, "kind": "reply", "value": "ramOnly\tplay\tdirty\t0\tmediaClosed"}
+{"us": 928932, "kind": "send", "text": "mm.seq.state()\n"}
+{"us": 934852, "kind": "reply", "value": "false\t-3\t-1\t0\t0"}
+{"us": 939530, "kind": "send", "text": "!scope\n"}
+{"us": 942982, "kind": "reply", "value": "played=0 packets=4 input=0 short=0 gap=0 peak=8 skip=0 transport=0 hash=00000000 opens=2 closes=1 down=0 up=0 drops=0 active=0 worst=0 elapsed=0 interval=0 sofErrors=0 late=0 spent=0"}
+{"us": 951146, "kind": "ui", "action": "link", "current": "read\tfirstNote\t1", "storage": "ramOnly\tplay\tdirty\t0\tmediaClosed", "state": "false\t-3\t-1\t0\t0", "scope": "played=0 packets=4 input=0 short=0 gap=0 peak=8 skip=0 transport=0 hash=00000000 opens=2 closes=1 down=0 up=0 drops=0 active=0 worst=0 elapsed=0 interval=0 sofErrors=0 late=0 spent=0"}
+{"us": 987596, "kind": "send", "text": "mm.seq.recordStart('play')\n"}
+{"us": 993336, "kind": "reply", "value": "applied\tplay\t2"}
+{"us": 996968, "kind": "send", "text": "mm.seq.recordStart()\n"}
+{"us": 1001721, "kind": "reply", "value": "read\tplay\t2"}
+{"us": 1005624, "kind": "send", "text": "mm.seq.storage()\n"}
+{"us": 1010265, "kind": "reply", "value": "ramOnly\tplay\tclean\t0\tmediaClosed"}
+{"us": 1014991, "kind": "send", "text": "mm.seq.state()\n"}
+{"us": 1019531, "kind": "reply", "value": "false\t-3\t-1\t0\t0"}
+{"us": 1021522, "kind": "send", "text": "!scope\n"}
+{"us": 1024128, "kind": "reply", "value": "played=0 packets=4 input=0 short=0 gap=0 peak=8 skip=0 transport=0 hash=00000000 opens=2 closes=1 down=0 up=0 drops=0 active=0 worst=0 elapsed=0 interval=0 sofErrors=0 late=0 spent=0"}
+{"us": 1035260, "kind": "ui", "action": "play", "answer": "applied\tplay\t2", "current": "read\tplay\t2", "storage": "ramOnly\tplay\tclean\t0\tmediaClosed", "state": "false\t-3\t-1\t0\t0", "scope": "played=0 packets=4 input=0 short=0 gap=0 peak=8 skip=0 transport=0 hash=00000000 opens=2 closes=1 down=0 up=0 drops=0 active=0 worst=0 elapsed=0 interval=0 sofErrors=0 late=0 spent=0"}
+{"us": 1043375, "kind": "uart", "command": "mm.seq.recordStart()", "value": "read\tplay\t2"}
+{"us": 1050325, "kind": "uart", "command": "mm.seq.record(3)", "value": "true"}
+{"us": 1090247, "kind": "send", "text": "mm.seq.recordStart()\n"}
+{"us": 1094720, "kind": "reply", "value": "read\tplay\t2"}
+{"us": 1097547, "kind": "send", "text": "mm.seq.storage()\n"}
+{"us": 1102094, "kind": "reply", "value": "ramOnly\tplay\tclean\t0\tmediaClosed"}
+{"us": 1104687, "kind": "send", "text": "mm.seq.state()\n"}
+{"us": 1109082, "kind": "reply", "value": "false\t3\t-1\t0\t0"}
+{"us": 1111633, "kind": "send", "text": "!scope\n"}
+{"us": 1115347, "kind": "reply", "value": "played=0 packets=4 input=0 short=0 gap=0 peak=8 skip=0 transport=0 hash=00000000 opens=2 closes=1 down=0 up=0 drops=0 active=0 worst=0 elapsed=0 interval=0 sofErrors=0 late=0 spent=0"}
+{"us": 1137954, "kind": "ui", "action": "read", "answer": null, "current": "read\tplay\t2", "storage": "ramOnly\tplay\tclean\t0\tmediaClosed", "state": "false\t3\t-1\t0\t0", "scope": "played=0 packets=4 input=0 short=0 gap=0 peak=8 skip=0 transport=0 hash=00000000 opens=2 closes=1 down=0 up=0 drops=0 active=0 worst=0 elapsed=0 interval=0 sofErrors=0 late=0 spent=0"}
+{"us": 1186842, "kind": "send", "text": "mm.seq.play()\n"}
+{"us": 1191023, "kind": "reply", "value": "true"}
+{"us": 1194386, "kind": "send", "text": "mm.seq.recordStart()\n"}
+{"us": 1199162, "kind": "reply", "value": "read\tplay\t2"}
+{"us": 1201076, "kind": "send", "text": "mm.seq.storage()\n"}
+{"us": 1208241, "kind": "reply", "value": "ramOnly\tplay\tclean\t0\tmediaClosed"}
+{"us": 1211729, "kind": "send", "text": "mm.seq.state()\n"}
+{"us": 1217465, "kind": "reply", "value": "true\t-3\t3\t1152\t0"}
+{"us": 1221161, "kind": "send", "text": "!scope\n"}
+{"us": 1224161, "kind": "reply", "value": "played=1440 packets=4 input=0 short=0 gap=0 peak=79 skip=0 transport=1 hash=97d9133c opens=2 closes=1 down=0 up=0 drops=0 active=0 worst=0 elapsed=0 interval=0 sofErrors=0 late=0 spent=0"}
+{"us": 1232972, "kind": "ui", "action": "start", "answer": "true", "current": "read\tplay\t2", "storage": "ramOnly\tplay\tclean\t0\tmediaClosed", "state": "true\t-3\t3\t1152\t0", "scope": "played=1440 packets=4 input=0 short=0 gap=0 peak=79 skip=0 transport=1 hash=97d9133c opens=2 closes=1 down=0 up=0 drops=0 active=0 worst=0 elapsed=0 interval=0 sofErrors=0 late=0 spent=0"}
+{"us": 1488874, "kind": "uart", "command": "mm.seq.note(50,74)", "value": "true"}
+{"us": 1520697, "kind": "send", "text": "mm.seq.recordStart('firstNote')\n"}
+{"us": 1526277, "kind": "reply", "value": "busy\tplay\t2"}
+{"us": 1528424, "kind": "send", "text": "mm.seq.recordStart()\n"}
+{"us": 1533114, "kind": "reply", "value": "read\tplay\t2"}
+{"us": 1534775, "kind": "send", "text": "mm.seq.storage()\n"}
+{"us": 1539629, "kind": "reply", "value": "ramOnly\tplay\tclean\t0\tmediaClosed"}
+{"us": 1541710, "kind": "send", "text": "mm.seq.state()\n"}
+{"us": 1546547, "kind": "reply", "value": "true\t-3\t3\t16944\t1"}
+{"us": 1547779, "kind": "send", "text": "!scope\n"}
+{"us": 1549774, "kind": "reply", "value": "played=17136 packets=4 input=0 short=0 gap=0 peak=104 skip=0 transport=1 hash=309b952f opens=2 closes=1 down=0 up=0 drops=0 active=0 worst=0 elapsed=0 interval=0 sofErrors=0 late=0 spent=0"}
+{"us": 1569165, "kind": "ui", "action": "firstNote", "answer": "busy\tplay\t2", "current": "read\tplay\t2", "storage": "ramOnly\tplay\tclean\t0\tmediaClosed", "state": "true\t-3\t3\t16944\t1", "scope": "played=17136 packets=4 input=0 short=0 gap=0 peak=104 skip=0 transport=1 hash=309b952f opens=2 closes=1 down=0 up=0 drops=0 active=0 worst=0 elapsed=0 interval=0 sofErrors=0 late=0 spent=0"}
+{"us": 1576880, "kind": "uart", "command": "mm.seq.note(50,0)", "value": "true"}
+{"us": 1617700, "kind": "send", "text": "mm.seq.stop()\n"}
+{"us": 1623276, "kind": "reply", "value": "false\t-3\t-1\t20592\t2"}
+{"us": 1625276, "kind": "send", "text": "mm.seq.recordStart()\n"}
+{"us": 1629654, "kind": "reply", "value": "read\tplay\t2"}
+{"us": 1631832, "kind": "send", "text": "mm.seq.storage()\n"}
+{"us": 1636138, "kind": "reply", "value": "ramOnly\tplay\tclean\t0\tmediaClosed"}
+{"us": 1637713, "kind": "send", "text": "mm.seq.state()\n"}
+{"us": 1641999, "kind": "reply", "value": "false\t-3\t-1\t20592\t2"}
+{"us": 1643356, "kind": "send", "text": "!scope\n"}
+{"us": 1645613, "kind": "reply", "value": "played=20736 packets=4 input=0 short=0 gap=0 peak=104 skip=0 transport=2 hash=d8c2dc77 opens=2 closes=1 down=0 up=0 drops=0 active=0 worst=0 elapsed=0 interval=0 sofErrors=0 late=0 spent=0"}
+{"us": 1668135, "kind": "ui", "action": "stop", "answer": "false\t-3\t-1\t20592\t2", "current": "read\tplay\t2", "storage": "ramOnly\tplay\tclean\t0\tmediaClosed", "state": "false\t-3\t-1\t20592\t2", "scope": "played=20736 packets=4 input=0 short=0 gap=0 peak=104 skip=0 transport=2 hash=d8c2dc77 opens=2 closes=1 down=0 up=0 drops=0 active=0 worst=0 elapsed=0 interval=0 sofErrors=0 late=0 spent=0"}
+{"us": 1702261, "kind": "send", "text": "mm.seq.recordStart('firstNote')\n"}
+{"us": 1709493, "kind": "reply", "value": "applied\tfirstNote\t3"}
+{"us": 1711499, "kind": "send", "text": "mm.seq.recordStart()\n"}
+{"us": 1716196, "kind": "reply", "value": "read\tfirstNote\t3"}
+{"us": 1718200, "kind": "send", "text": "mm.seq.storage()\n"}
+{"us": 1722802, "kind": "reply", "value": "ramOnly\tplay\tdirty\t0\tmediaClosed"}
+{"us": 1724684, "kind": "send", "text": "mm.seq.state()\n"}
+{"us": 1729161, "kind": "reply", "value": "false\t-3\t-1\t20592\t2"}
+{"us": 1730855, "kind": "send", "text": "!scope\n"}
+{"us": 1733245, "kind": "reply", "value": "played=20736 packets=4 input=0 short=0 gap=0 peak=104 skip=0 transport=2 hash=d8c2dc77 opens=2 closes=1 down=0 up=0 drops=0 active=0 worst=0 elapsed=0 interval=0 sofErrors=0 late=0 spent=0"}
+{"us": 1752541, "kind": "ui", "action": "firstNote", "answer": "applied\tfirstNote\t3", "current": "read\tfirstNote\t3", "storage": "ramOnly\tplay\tdirty\t0\tmediaClosed", "state": "false\t-3\t-1\t20592\t2", "scope": "played=20736 packets=4 input=0 short=0 gap=0 peak=104 skip=0 transport=2 hash=d8c2dc77 opens=2 closes=1 down=0 up=0 drops=0 active=0 worst=0 elapsed=0 interval=0 sofErrors=0 late=0 spent=0"}
+{"us": 1785044, "kind": "send", "text": "mm.seq.record(3)\n"}
+{"us": 1789213, "kind": "reply", "value": "true"}
+{"us": 1790727, "kind": "send", "text": "mm.seq.recordStart()\n"}
+{"us": 1795022, "kind": "reply", "value": "read\tfirstNote\t3"}
+{"us": 1796298, "kind": "send", "text": "mm.seq.storage()\n"}
+{"us": 1800659, "kind": "reply", "value": "ramOnly\tplay\tdirty\t0\tmediaClosed"}
+{"us": 1802162, "kind": "send", "text": "mm.seq.state()\n"}
+{"us": 1806269, "kind": "reply", "value": "false\t3\t-1\t20592\t2"}
+{"us": 1808115, "kind": "send", "text": "!scope\n"}
+{"us": 1810231, "kind": "reply", "value": "played=20736 packets=4 input=0 short=0 gap=0 peak=104 skip=0 transport=2 hash=d8c2dc77 opens=2 closes=1 down=0 up=0 drops=0 active=0 worst=0 elapsed=0 interval=0 sofErrors=0 late=0 spent=0"}
+{"us": 1815172, "kind": "ui", "action": "arm", "answer": "true", "current": "read\tfirstNote\t3", "storage": "ramOnly\tplay\tdirty\t0\tmediaClosed", "state": "false\t3\t-1\t20592\t2", "scope": "played=20736 packets=4 input=0 short=0 gap=0 peak=104 skip=0 transport=2 hash=d8c2dc77 opens=2 closes=1 down=0 up=0 drops=0 active=0 worst=0 elapsed=0 interval=0 sofErrors=0 late=0 spent=0"}
+{"us": 1821851, "kind": "uart", "command": "mm.seq.note(53,0)", "value": "true"}
+{"us": 1830271, "kind": "uart", "command": "mm.seq.state()", "value": "false\t3\t-1\t20592\t2"}
+{"us": 1837990, "kind": "uart", "command": "mm.seq.note(53,80)", "value": "true"}
+{"us": 1846285, "kind": "uart", "command": "mm.seq.state()", "value": "true\t-3\t3\t20832\t3"}
+{"us": 1854043, "kind": "uart", "command": "mm.seq.note(53,0)", "value": "true"}
+{"us": 1884528, "kind": "send", "text": "mm.seq.stop()\n"}
+{"us": 1890188, "kind": "reply", "value": "false\t-3\t-1\t22992\t4"}
+{"us": 1892056, "kind": "send", "text": "mm.seq.recordStart()\n"}
+{"us": 1896663, "kind": "reply", "value": "read\tfirstNote\t3"}
+{"us": 1897843, "kind": "send", "text": "mm.seq.storage()\n"}
+{"us": 1902315, "kind": "reply", "value": "ramOnly\tplay\tdirty\t0\tmediaClosed"}
+{"us": 1903594, "kind": "send", "text": "mm.seq.state()\n"}
+{"us": 1910194, "kind": "reply", "value": "false\t-3\t-1\t22992\t4"}
+{"us": 1912050, "kind": "send", "text": "!scope\n"}
+{"us": 1914440, "kind": "reply", "value": "played=23280 packets=4 input=0 short=0 gap=0 peak=104 skip=0 transport=4 hash=5524537b opens=2 closes=1 down=0 up=0 drops=0 active=0 worst=0 elapsed=0 interval=0 sofErrors=0 late=0 spent=0"}
+{"us": 1932298, "kind": "ui", "action": "stop", "answer": "false\t-3\t-1\t22992\t4", "current": "read\tfirstNote\t3", "storage": "ramOnly\tplay\tdirty\t0\tmediaClosed", "state": "false\t-3\t-1\t22992\t4", "scope": "played=23280 packets=4 input=0 short=0 gap=0 peak=104 skip=0 transport=4 hash=5524537b opens=2 closes=1 down=0 up=0 drops=0 active=0 worst=0 elapsed=0 interval=0 sofErrors=0 late=0 spent=0"}
+{"us": 2432532, "kind": "send", "text": "mm.seq.recordStart()\n"}
+{"us": 2438012, "kind": "reply", "value": "read\tfirstNote\t3"}
+{"us": 2440304, "kind": "send", "text": "mm.seq.storage()\n"}
+{"us": 2445077, "kind": "reply", "value": "ramOnly\tplay\tdirty\t0\tmediaClosed"}
+{"us": 2447476, "kind": "send", "text": "mm.seq.state()\n"}
+{"us": 2451799, "kind": "reply", "value": "false\t-3\t-1\t22992\t4"}
+{"us": 2453728, "kind": "send", "text": "!scope\n"}
+{"us": 2455963, "kind": "reply", "value": "played=23280 packets=412 input=1 short=0 gap=3645 peak=104 skip=0 transport=4 hash=5524537b opens=2 closes=1 down=0 up=0 drops=0 active=0 worst=0 elapsed=0 interval=0 sofErrors=0 late=0 spent=0"}
+{"us": 2465906, "kind": "ui", "action": "read", "answer": null, "current": "read\tfirstNote\t3", "storage": "ramOnly\tplay\tdirty\t0\tmediaClosed", "state": "false\t-3\t-1\t22992\t4", "scope": "played=23280 packets=412 input=1 short=0 gap=3645 peak=104 skip=0 transport=4 hash=5524537b opens=2 closes=1 down=0 up=0 drops=0 active=0 worst=0 elapsed=0 interval=0 sofErrors=0 late=0 spent=0"}
+{"us": 2499514, "kind": "send", "text": "mm.seq.play()\n"}
+{"us": 2503406, "kind": "reply", "value": "true"}
+{"us": 2505062, "kind": "send", "text": "mm.seq.recordStart()\n"}
+{"us": 2510088, "kind": "reply", "value": "read\tfirstNote\t3"}
+{"us": 2511630, "kind": "send", "text": "mm.seq.storage()\n"}
+{"us": 2516641, "kind": "reply", "value": "ramOnly\tplay\tdirty\t0\tmediaClosed"}
+{"us": 2518343, "kind": "send", "text": "mm.seq.state()\n"}
+{"us": 2523740, "kind": "reply", "value": "true\t-3\t-1\t23856\t4"}
+{"us": 2525755, "kind": "send", "text": "!scope\n"}
+{"us": 2528297, "kind": "reply", "value": "played=24384 packets=485 input=1 short=0 gap=3645 peak=107 skip=0 transport=5 hash=f588886e opens=2 closes=1 down=0 up=0 drops=0 active=23 worst=107 elapsed=22006 interval=1012 sofErrors=0 late=0 spent=1975"}
+{"us": 2532128, "kind": "ui", "action": "start", "answer": "true", "current": "read\tfirstNote\t3", "storage": "ramOnly\tplay\tdirty\t0\tmediaClosed", "state": "true\t-3\t-1\t23856\t4", "scope": "played=24384 packets=485 input=1 short=0 gap=3645 peak=107 skip=0 transport=5 hash=f588886e opens=2 closes=1 down=0 up=0 drops=0 active=23 worst=107 elapsed=22006 interval=1012 sofErrors=0 late=0 spent=1975"}
+{"us": 2899118, "kind": "send", "text": "mm.seq.recordStart()\n"}
+{"us": 2904360, "kind": "reply", "value": "read\tfirstNote\t3"}
+{"us": 2906092, "kind": "send", "text": "mm.seq.storage()\n"}
+{"us": 2910954, "kind": "reply", "value": "ramOnly\tplay\tdirty\t0\tmediaClosed"}
+{"us": 2913637, "kind": "send", "text": "mm.seq.state()\n"}
+{"us": 2918311, "kind": "reply", "value": "true\t-3\t-1\t42816\t4"}
+{"us": 2919746, "kind": "send", "text": "!scope\n"}
+{"us": 2921778, "kind": "reply", "value": "played=43248 packets=878 input=1 short=0 gap=3645 peak=131 skip=0 transport=5 hash=da34a175 opens=2 closes=1 down=0 up=0 drops=0 active=416 worst=131 elapsed=415002 interval=1013 sofErrors=0 late=0 spent=31309"}
+{"us": 2932106, "kind": "ui", "action": "read", "answer": null, "current": "read\tfirstNote\t3", "storage": "ramOnly\tplay\tdirty\t0\tmediaClosed", "state": "true\t-3\t-1\t42816\t4", "scope": "played=43248 packets=878 input=1 short=0 gap=3645 peak=131 skip=0 transport=5 hash=da34a175 opens=2 closes=1 down=0 up=0 drops=0 active=416 worst=131 elapsed=415002 interval=1013 sofErrors=0 late=0 spent=31309"}
+{"us": 2969635, "kind": "close"}
+{"us": 2972787, "kind": "ui", "action": "link", "closed": true}
+{"us": 3408451, "kind": "uart", "command": "mm.seq.recordStart()", "value": "read\tfirstNote\t3"}
+{"us": 3418781, "kind": "uart", "command": "mm.seq.state()", "value": "true\t-3\t-1\t66720\t4"}
+{"us": 3433256, "kind": "open"}
+{"us": 3497110, "kind": "send", "text": "mm.seq.recordStart()\n"}
+{"us": 3516089, "kind": "reply", "value": "read\tfirstNote\t3"}
+{"us": 3517977, "kind": "send", "text": "mm.seq.storage()\n"}
+{"us": 3525182, "kind": "reply", "value": "ramOnly\tplay\tdirty\t0\tmediaClosed"}
+{"us": 3527045, "kind": "send", "text": "mm.seq.state()\n"}
+{"us": 3532306, "kind": "reply", "value": "true\t-3\t-1\t72240\t4"}
+{"us": 3534023, "kind": "send", "text": "!scope\n"}
+{"us": 3536637, "kind": "reply", "value": "played=72768 packets=1493 input=1 short=0 gap=3645 peak=141 skip=0 transport=5 hash=4da7a1b0 opens=3 closes=2 down=45504 up=67920 drops=0 active=1031 worst=141 elapsed=1029998 interval=1035 sofErrors=0 late=0 spent=79410"}
+{"us": 3549516, "kind": "ui", "action": "link", "current": "read\tfirstNote\t3", "storage": "ramOnly\tplay\tdirty\t0\tmediaClosed", "state": "true\t-3\t-1\t72240\t4", "scope": "played=72768 packets=1493 input=1 short=0 gap=3645 peak=141 skip=0 transport=5 hash=4da7a1b0 opens=3 closes=2 down=45504 up=67920 drops=0 active=1031 worst=141 elapsed=1029998 interval=1035 sofErrors=0 late=0 spent=79410"}
+{"us": 3749287, "kind": "send", "text": "local a,b,c=mm.seq.recordStart('play'); mm.sleep(600); print(a,b,c)\n"}
+{"us": 3822707, "kind": "close"}
+{"us": 3832942, "kind": "ui", "action": "lost", "closed": true}
+{"us": 3968671, "kind": "uart", "command": "mm.seq.recordStart()", "value": "read\tplay\t4"}
+{"us": 3976689, "kind": "uart", "command": "mm.seq.state()", "value": "true\t-3\t-1\t93504\t4"}
+{"us": 4568230, "kind": "open"}
+{"us": 4631775, "kind": "send", "text": "mm.seq.recordStart()\n"}
+{"us": 4650617, "kind": "reply", "value": "read\tplay\t4"}
+{"us": 4652931, "kind": "send", "text": "mm.seq.storage()\n"}
+{"us": 4660389, "kind": "reply", "value": "ramOnly\tplay\tclean\t0\tmediaClosed"}
+{"us": 4662946, "kind": "send", "text": "mm.seq.state()\n"}
+{"us": 4668463, "kind": "reply", "value": "true\t-3\t-1\t126768\t4"}
+{"us": 4670347, "kind": "send", "text": "!scope\n"}
+{"us": 4672636, "kind": "reply", "value": "played=127296 packets=2629 input=1 short=0 gap=3645 peak=141 skip=0 transport=5 hash=957a5619 opens=4 closes=3 down=86448 up=122400 drops=0 active=2167 worst=141 elapsed=2165997 interval=1035 sofErrors=0 late=0 spent=157879"}
+{"us": 4682538, "kind": "ui", "action": "link", "current": "read\tplay\t4", "storage": "ramOnly\tplay\tclean\t0\tmediaClosed", "state": "true\t-3\t-1\t126768\t4", "scope": "played=127296 packets=2629 input=1 short=0 gap=3645 peak=141 skip=0 transport=5 hash=957a5619 opens=4 closes=3 down=86448 up=122400 drops=0 active=2167 worst=141 elapsed=2165997 interval=1035 sofErrors=0 late=0 spent=157879"}
+{"us": 4715627, "kind": "send", "text": "mm.seq.recordStart('firstNote')\n"}
+{"us": 4721866, "kind": "reply", "value": "applied\tfirstNote\t5"}
+{"us": 4723533, "kind": "send", "text": "mm.seq.recordStart()\n"}
+{"us": 4728479, "kind": "reply", "value": "read\tfirstNote\t5"}
+{"us": 4730367, "kind": "send", "text": "mm.seq.storage()\n"}
+{"us": 4735423, "kind": "reply", "value": "ramOnly\tplay\tdirty\t0\tmediaClosed"}
+{"us": 4736857, "kind": "send", "text": "mm.seq.state()\n"}
+{"us": 4741965, "kind": "reply", "value": "true\t-3\t-1\t130320\t4"}
+{"us": 4743397, "kind": "send", "text": "!scope\n"}
+{"us": 4745894, "kind": "reply", "value": "played=130800 packets=2702 input=1 short=0 gap=3645 peak=141 skip=0 transport=5 hash=f89e06d4 opens=4 closes=3 down=86448 up=122400 drops=0 active=2240 worst=141 elapsed=2238997 interval=1035 sofErrors=0 late=0 spent=162482"}
+{"us": 4765998, "kind": "ui", "action": "firstNote", "answer": "applied\tfirstNote\t5", "current": "read\tfirstNote\t5", "storage": "ramOnly\tplay\tdirty\t0\tmediaClosed", "state": "true\t-3\t-1\t130320\t4", "scope": "played=130800 packets=2702 input=1 short=0 gap=3645 peak=141 skip=0 transport=5 hash=f89e06d4 opens=4 closes=3 down=86448 up=122400 drops=0 active=2240 worst=141 elapsed=2238997 interval=1035 sofErrors=0 late=0 spent=162482"}
+{"us": 4803359, "kind": "close"}
+{"us": 4807047, "kind": "ui", "action": "link", "closed": true}
+{"us": 4976512, "kind": "uart", "command": "mm.seq.recordStart('play')", "value": "applied\tplay\t6"}
+{"us": 5317208, "kind": "open"}
+{"us": 5380823, "kind": "send", "text": "mm.seq.recordStart()\n"}
+{"us": 5399705, "kind": "reply", "value": "read\tplay\t6"}
+{"us": 5401731, "kind": "send", "text": "mm.seq.storage()\n"}
+{"us": 5409125, "kind": "reply", "value": "ramOnly\tplay\tclean\t0\tmediaClosed"}
+{"us": 5411492, "kind": "send", "text": "mm.seq.state()\n"}
+{"us": 5416910, "kind": "reply", "value": "true\t-3\t-1\t162720\t4"}
+{"us": 5418916, "kind": "send", "text": "!scope\n"}
+{"us": 5422831, "kind": "reply", "value": "played=163248 packets=3378 input=1 short=0 gap=3645 peak=141 skip=0 transport=5 hash=767dce16 opens=5 closes=4 down=133536 up=158352 drops=0 active=2916 worst=141 elapsed=2915003 interval=1035 sofErrors=0 late=0 spent=215359"}
+{"us": 5433283, "kind": "ui", "action": "link", "current": "read\tplay\t6", "storage": "ramOnly\tplay\tclean\t0\tmediaClosed", "state": "true\t-3\t-1\t162720\t4", "scope": "played=163248 packets=3378 input=1 short=0 gap=3645 peak=141 skip=0 transport=5 hash=767dce16 opens=5 closes=4 down=133536 up=158352 drops=0 active=2916 worst=141 elapsed=2915003 interval=1035 sofErrors=0 late=0 spent=215359"}
+{"us": 5899261, "kind": "send", "text": "mm.seq.recordStart()\n"}
+{"us": 5904522, "kind": "reply", "value": "read\tplay\t6"}
+{"us": 5906007, "kind": "send", "text": "mm.seq.storage()\n"}
+{"us": 5910935, "kind": "reply", "value": "ramOnly\tplay\tclean\t0\tmediaClosed"}
+{"us": 5912513, "kind": "send", "text": "mm.seq.state()\n"}
+{"us": 5917742, "kind": "reply", "value": "true\t-3\t-1\t186768\t4"}
+{"us": 5919530, "kind": "send", "text": "!scope\n"}
+{"us": 5921863, "kind": "reply", "value": "played=187248 packets=3878 input=1 short=0 gap=3645 peak=141 skip=0 transport=5 hash=8ff2e9d9 opens=5 closes=4 down=133536 up=158352 drops=0 active=3416 worst=141 elapsed=3414992 interval=1035 sofErrors=0 late=0 spent=253828"}
+{"us": 5932549, "kind": "ui", "action": "read", "answer": null, "current": "read\tplay\t6", "storage": "ramOnly\tplay\tclean\t0\tmediaClosed", "state": "true\t-3\t-1\t186768\t4", "scope": "played=187248 packets=3878 input=1 short=0 gap=3645 peak=141 skip=0 transport=5 hash=8ff2e9d9 opens=5 closes=4 down=133536 up=158352 drops=0 active=3416 worst=141 elapsed=3414992 interval=1035 sofErrors=0 late=0 spent=253828"}
+{"us": 5965548, "kind": "send", "text": "mm.seq.stop()\n"}
+{"us": 5970900, "kind": "reply", "value": "false\t-3\t-1\t189312\t4"}
+{"us": 5972009, "kind": "send", "text": "mm.seq.recordStart()\n"}
+{"us": 5976461, "kind": "reply", "value": "read\tplay\t6"}
+{"us": 5977731, "kind": "send", "text": "mm.seq.storage()\n"}
+{"us": 5982246, "kind": "reply", "value": "ramOnly\tplay\tclean\t0\tmediaClosed"}
+{"us": 5983655, "kind": "send", "text": "mm.seq.state()\n"}
+{"us": 5988223, "kind": "reply", "value": "false\t-3\t-1\t189312\t4"}
+{"us": 5989193, "kind": "send", "text": "!scope\n"}
+{"us": 5991185, "kind": "reply", "value": "played=189696 packets=3948 input=1 short=0 gap=3645 peak=141 skip=0 transport=6 hash=1552f010 opens=5 closes=4 down=133536 up=158352 drops=0 active=3467 worst=141 elapsed=3466995 interval=1035 sofErrors=0 late=0 spent=256998"}
+{"us": 5998791, "kind": "ui", "action": "stop", "answer": "false\t-3\t-1\t189312\t4", "current": "read\tplay\t6", "storage": "ramOnly\tplay\tclean\t0\tmediaClosed", "state": "false\t-3\t-1\t189312\t4", "scope": "played=189696 packets=3948 input=1 short=0 gap=3645 peak=141 skip=0 transport=6 hash=1552f010 opens=5 closes=4 down=133536 up=158352 drops=0 active=3467 worst=141 elapsed=3466995 interval=1035 sofErrors=0 late=0 spent=256998"}
+{"us": 6265792, "kind": "send", "text": "mm.seq.recordStart()\n"}
+{"us": 6270263, "kind": "reply", "value": "read\tplay\t6"}
+{"us": 6272713, "kind": "send", "text": "mm.seq.storage()\n"}
+{"us": 6277197, "kind": "reply", "value": "ramOnly\tplay\tclean\t0\tmediaClosed"}
+{"us": 6278995, "kind": "send", "text": "mm.seq.state()\n"}
+{"us": 6285758, "kind": "reply", "value": "false\t-3\t-1\t189312\t4"}
+{"us": 6287916, "kind": "send", "text": "!scope\n"}
+{"us": 6290566, "kind": "reply", "value": "played=189696 packets=4247 input=1 short=0 gap=3645 peak=141 skip=0 transport=6 hash=1552f010 opens=5 closes=4 down=133536 up=158352 drops=0 active=3467 worst=141 elapsed=3466995 interval=1035 sofErrors=0 late=0 spent=256998"}
+{"us": 6299680, "kind": "ui", "action": "read", "answer": null, "current": "read\tplay\t6", "storage": "ramOnly\tplay\tclean\t0\tmediaClosed", "state": "false\t-3\t-1\t189312\t4", "scope": "played=189696 packets=4247 input=1 short=0 gap=3645 peak=141 skip=0 transport=6 hash=1552f010 opens=5 closes=4 down=133536 up=158352 drops=0 active=3467 worst=141 elapsed=3466995 interval=1035 sofErrors=0 late=0 spent=256998"}
+{"us": 6515686, "kind": "send", "text": "mm.seq.recordStart()\n"}
+{"us": 6520242, "kind": "reply", "value": "read\tplay\t6"}
+{"us": 6521678, "kind": "send", "text": "mm.seq.storage()\n"}
+{"us": 6526280, "kind": "reply", "value": "ramOnly\tplay\tclean\t0\tmediaClosed"}
+{"us": 6527404, "kind": "send", "text": "mm.seq.state()\n"}
+{"us": 6531623, "kind": "reply", "value": "false\t-3\t-1\t189312\t4"}
+{"us": 6532812, "kind": "send", "text": "!scope\n"}
+{"us": 6534786, "kind": "reply", "value": "played=189696 packets=4265 input=0 short=0 gap=3645 peak=141 skip=0 transport=6 hash=1552f010 opens=5 closes=4 down=133536 up=158352 drops=0 active=3467 worst=141 elapsed=3466995 interval=1035 sofErrors=0 late=0 spent=256998"}
+{"us": 6549992, "kind": "ui", "action": "read", "answer": null, "current": "read\tplay\t6", "storage": "ramOnly\tplay\tclean\t0\tmediaClosed", "state": "false\t-3\t-1\t189312\t4", "scope": "played=189696 packets=4265 input=0 short=0 gap=3645 peak=141 skip=0 transport=6 hash=1552f010 opens=5 closes=4 down=133536 up=158352 drops=0 active=3467 worst=141 elapsed=3466995 interval=1035 sofErrors=0 late=0 spent=256998"}
+{"us": 6557058, "kind": "uart", "command": "mm.seq.recordStart()", "value": "read\tplay\t6"}
+{"us": 6566034, "kind": "uart", "command": "mm.seq.storage()", "value": "ramOnly\tplay\tclean\t0\tmediaClosed"}
+{"us": 6585968, "kind": "close"}
+{"us": 6589478, "kind": "ui", "action": "link", "closed": true}

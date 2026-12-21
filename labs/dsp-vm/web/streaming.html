@@ -29,13 +29,13 @@
 </head>
 <body>
   <main>
-    <nav>
+    <header><nav>
       <a href="/minimidi" class="home" aria-label="miniMIDI Labs">
         <svg width="35" height="24" viewBox="0 0 35 24" aria-hidden="true"><path d="M2 10v4M8 5v14M14 2v20M20 9v6M26 4v16M32 9v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>miniMIDI
       </a>
       <a href="demos.html">All demos</a>
       <small>R14 · RP2040 · 125 MHz</small>
-    </nav>
+    </nav></header>
     <h1>Beyond RAM</h1>
     <p class="lead">A <b>278 MB</b> palette on SD. Just <b>112 KiB</b> for samples. Try going from three keys to four.</p>
     <figure>
@@ -61,6 +61,7 @@
     const get = id => document.getElementById(id)
     function show(key) {
       const t = takes[key]
+      get('result').dataset.blocks = t.blocks
       for (const button of buttons) button.setAttribute('aria-pressed', button.value === key)
       get('time').textContent = t.max + ' / 1,333 µs'
       get('cpu').style.width = 100 * t.max / (64000 / 48) + '%'

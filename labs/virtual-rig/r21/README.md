@@ -4,7 +4,9 @@
 
 [19 comparisons](results/cases.csv) · [498 ordered score rows](results/events.csv) · [Source pins](pins.json) · [Virtual Rig](../README.md)
 
-## Open the silent workbench
+## Open the workbench
+
+[Open Stack rehearsal on Labs](https://ai.dweomyr.it/minimidi/virtual-rig/r21/). **Enable sound** previews A’s selected mono return. Use **Play return** after changing the setup. The output gain adjustment and removal of excess leading silence apply to playback only. **Mute sound** stops the preview immediately. Scan remains a separate visual cursor.
 
 From the checkout root run the following. Build products stay in the ignored lab build directory, separate from the playable web tree.
 

@@ -1,7 +1,6 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const icons = {
-  sound: "M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6 M19 5q6 7 0 14",
   stop: "M7 3h10l4 4v10l-4 4H7l-4-4V7Z M9 9h6v6H9Z",
   wave: "M2 12h3l3-9 5 18 3-13 3 4h3",
   swap: "M3 8h17l-4-4 M21 16H4l4 4",
@@ -91,7 +90,7 @@ function question(title, value, accept) {
 function guide() {
   let e = document.createElement("div");
   e.innerHTML =
-    "<p><b>1 · Make a sound.</b> Run orbit.lua and turn on Audio. The native pattern keeps playing with the Lua heap back at zero. Try the DSP VM patches or play A–K. Panic stops the pattern and held notes. Stop any running scripts in Trace.</p>" +
+    "<p><b>1 · Make a sound.</b> Select Enable sound, then run orbit.lua. The native pattern keeps playing with the Lua heap back at zero. Try the DSP VM patches or play A–K. Panic stops the pattern and held notes. Stop any running scripts in Trace.</p>" +
     "<p><b>2 · Try three consoles.</b> Open Lua on USB CDC. Enter <code>x=42</code> then <code>?x</code>. Try the same query on another port. Use <code>:status</code> inside Lua, Ctrl-C to interrupt, and <code>exit</code> to release the shell. Use ↑ and ↓ for history.</p>" +
     "<p><b>3 · Inspect bytes.</b> In Binary lab, pack a record and change the read format or select a byte as the offset. The lab uses an independent disposable Lua workspace. The three Studio ports share one instrument.</p>" +
     "<p><b>4 · Keep a take.</b> Save the editor to <code>/sd/boot.lua</code>, then restart in Files. Export your .lua and .mml files before closing the page. These folders are examples in memory.</p>" +
@@ -198,10 +197,7 @@ async function bootStudio() {
     inputs = ["", "", ""],
     history = [[], [], []],
     index = [0, 0, 0];
-  let audio = null,
-    next = 0,
-    live = false,
-    output = new Float32Array(1024),
+  let output = new Float32Array(1024),
     viewLive = false;
   let recording = false,
     playing = false,
@@ -269,6 +265,12 @@ async function bootStudio() {
       if (!b.length) continue;
       let s = stat(40 + p) ? "TX  " + hex(b) + "\n" : text.decode(b);
       append(p, s, s.includes("ERR") ? "err" : "");
+      // The tagged UART example sends a big-endian pitch and Pascal string.
+      if (stat(40 + p) && b[0] === 165 && b.length === b[3] + 4)
+        pitch(b[1] * 256 + b[2]);
+      // Hear each actual heap report from the three-shell stress take.
+      if (/^slot\s+\d+\s+1000/m.test(s)) LabSound.note([60, 64, 67][p], 72, 0.6);
+      if (s.includes("My Lua heap") && LabSound.enabled && !stat(3)) audition();
     }
     for (const p of requested) {
       if (stat(20 + p) === 2) continue;
@@ -436,6 +438,13 @@ async function bootStudio() {
     if (utf.encode($("code").value).length > 32768) return notify("Script exceeds 32 KiB.");
     if (kind === 2 && stat(20 + port) === 1) return notify("Choose In shell or exit Lua first.");
     dispatch("cmd", port, $("code").value, kind, currentFile.split("/").pop());
+    if (currentFile === "/flash/chaos.lua" && LabSound.enabled && !stat(3) && !stat(14)) {
+      // Sample the evolving table without sending test notes into the live ports.
+      const source = port, session = LabSound.session;
+      setTimeout(() => {
+        if (session === LabSound.session && !stat(3) && stat(20 + source)) audition();
+      }, 350);
+    }
     updatePort();
     if (kind === 3) notify("Manage background scripts in Trace.");
   };
@@ -508,57 +517,43 @@ async function bootStudio() {
     $("scaleLabel").textContent = viewLive ? "21.3 ms · 48 kHz" : "1,024 samples · signed 16-bit";
     drawWave();
   };
-  let master;
-  async function listen(enable) {
-    try {
-      if (enable) {
-        if (!audio) {
-          audio = new AudioContext();
-          master = audio.createGain();
-          master.gain.value = 0.45;
-          master.connect(audio.destination);
-        }
-        await audio.resume();
-        master.gain.value = 0.45;
-        next = audio.currentTime + 0.012;
-      } else if (audio) {
-        master.gain.value = 0;
-        await audio.suspend();
-      }
-      live = enable;
-      $("listen").innerHTML = icon("sound") + (live ? " Audio on" : " Audio off");
-      $("listen").classList.toggle("on", live);
-    } catch (e) {
-      notify(e.message);
-    }
-  }
-  $("listen").onclick = () => listen(!live);
   function render() {
     const ptr = m._render(16) / 4;
     output.set(m.HEAPF32.subarray(ptr, ptr + 1024));
   }
   function pump() {
-    if (!live || audio.state !== "running") return;
-    next = Math.max(next, audio.currentTime + 0.004);
-    while (next < audio.currentTime + 0.09) {
+    while (LabSound.enabled && LabSound.queued < 0.075) {
       render();
-      const b = audio.createBuffer(1, 1024, 48000);
-      b.copyToChannel(output, 0);
-      const src = audio.createBufferSource();
-      src.buffer = b;
-      src.connect(master);
-      src.start(next);
-      next += b.duration;
+      LabSound.pcm(output);
     }
   }
+  // Audition a settings copy. Neither the live notes nor a recorded take changes.
+  let preview;
+  async function audition() {
+    if (!LabSound.enabled) return notify("Choose Enable sound first.");
+    const image = engine.info(2), session = LabSound.session;
+    preview ??= MiniMidi().then(bridge);
+    const copy = await preview;
+    if (session !== LabSound.session || !LabSound.enabled) return;
+    copy.m._reset(0);
+    if (!copy.install(image)) return notify("Cannot preview these settings.");
+    const clip = new Float32Array(48 * 1024);
+    for (let i = 0; i < 48; i++) {
+      const note = [60, 67, 72][Math.floor(i / 16)];
+      if (i % 16 === 0) copy.m._midi(1, 144, note, 86);
+      if (i % 16 === 11) copy.m._midi(1, 128, note, 0);
+      const at = copy.m._render(16) >> 2;
+      clip.set(copy.m.HEAPF32.subarray(at, at + 1024), i * 1024);
+    }
+    LabSound.clip(clip);
+  }
+  $("audition").onclick = $("previewCfg").onclick = audition;
   const held = new Set(),
     keyMap = {};
   function key(n, on) {
     if (on === held.has(n)) return;
-    if (on) {
-      if (!live) listen(true);
-      held.add(n);
-    } else held.delete(n);
+    if (on) held.add(n);
+    else held.delete(n);
     document.querySelector('[data-note="' + n + '"]')?.classList.toggle("held", on);
     dispatch("midi", 1, on ? 144 : 128, n, on ? 95 : 0);
   }
@@ -620,6 +615,7 @@ async function bootStudio() {
   });
   $("panic").onclick = () => {
     for (let n of held) key(n, false);
+    LabSound.stop();
     dispatch("stop", -1);
     notify("Notes and pattern stopped");
   };
@@ -646,8 +642,8 @@ async function bootStudio() {
     $("gain").value = stat(8);
     $("gainValue").textContent = Math.round(100 * stat(8)) + "%";
     $("pattern").textContent = stat(14)
-      ? stat(14) + " steps · " + Math.round(stat(15)) + " BPM" + (live ? "" : " · Audio off")
-      : "Play a note to listen";
+      ? stat(14) + " steps · " + Math.round(stat(15)) + " BPM" + (LabSound.preferred ? "" : " · Muted")
+      : LabSound.preferred ? "Play a note" : "Muted";
   }
 
   function saveEvents() {
@@ -747,6 +743,7 @@ async function bootStudio() {
       events = checkEvents(JSON.parse($("events").value));
       if (!events.length) throw Error("No events");
       requested.clear();
+      LabSound.stop();
       m._reset(0);
       if (!engine.install(base)) throw Error("Invalid initial settings");
       playStart = clock();
@@ -770,7 +767,6 @@ async function bootStudio() {
   $("replay").onclick = () => (playing ? finishReplay() : replay());
   $("atlas").onclick = () => {
     if (playing || recording) return;
-    if (!live) listen(true);
     base = engine.info(2);
     // A normal editable take. Every command uses the same path as the console.
     events = [
@@ -1012,7 +1008,7 @@ async function bootStudio() {
     }
     m._tick(now, 8);
     readOutput();
-    if (live) pump();
+    if (LabSound.enabled) pump();
     else if (now - lastRender >= 21) {
       lastRender = now;
       render();
@@ -1043,6 +1039,9 @@ async function bootStudio() {
   // Binary lab uses a second instance only while the user is experimenting.
   setupCodec();
   document.body.dataset.ready = "true";
+}
+function pitch(hz) {
+  if (hz >= 20 && hz <= 12000) LabSound.note(69 + 12 * Math.log2(hz / 440), 90, 0.65);
 }
 function setupCodec() {
   const examples = [
@@ -1090,9 +1089,23 @@ function setupCodec() {
     " table.sort(keys); local names=#keys; for i,v in ipairs(t) do if names==0 or not seen[v] then keys[#keys+1]=i end end\n" +
     " for _,k in ipairs(keys) do s[#s+1]=string.rep('  ',level+1)..tostring(k)..' = '..dump(t[k],level+1) end\n" +
     " return '{\\n'..table.concat(s,',\\n')..'\\n'..string.rep('  ',level)..'}' end\n";
+  function hearPacket(schema, offset) {
+    if (!LabSound.enabled) return;
+    const bytes = unhex($("hex").value).slice(offset);
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
+    if (schema === examples[0][0]) {
+      for (let i = 0; i < Math.min(bytes[0], 16); i++)
+        LabSound.note(bytes[2 + 2 * i], bytes[3 + 2 * i], 0.5, i * 0.12);
+    } else if (schema === examples[1][0]) pitch(view.getUint16(1));
+    else if (schema === examples[2][0])
+      LabSound.note(60, Math.min(1, view.getFloat32(0, true)) * 100, 0.6);
+    else
+      bytes.slice(0, 12).forEach((b, i) => LabSound.note(48 + b % 24, 65, 0.22, i * 0.095));
+  }
   let codec;
   async function convert(op) {
     try {
+      const session = LabSound.session;
       if (!codec) codec = await MiniMidi().then(bridge);
       codec.m._reset(1);
       const quote = (s) =>
@@ -1137,6 +1150,8 @@ function setupCodec() {
         update();
         $("decoded").textContent = "Packed. Select a byte to change the read offset.";
       }
+      if (session === LabSound.session) hearPacket((op === "read" && $("readSchema").value) || $("schema").value,
+        op === "pack" ? 0 : index - 1);
     } catch (e) {
       $("decoded").textContent = e.message;
     }

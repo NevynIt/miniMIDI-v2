@@ -343,7 +343,7 @@ def main():
         summarize(work)
         html = document(work)
         expect(
-            "<script" not in html and "src=" not in html,
+            'id="sound"' in html and "src=" not in html and "<audio" not in html,
             "report must be self-contained",
         )
         (work / "tape.html").write_text(html)

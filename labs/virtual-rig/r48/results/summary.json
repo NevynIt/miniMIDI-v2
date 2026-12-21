@@ -1,0 +1,443 @@
+{
+  "producer": "827357d5287d2acb5d210ab2d373a57d53906498",
+  "rate": 48000,
+  "framesPerSlot": 32,
+  "slots": 7500,
+  "channels": 4,
+  "observationBytes": 1604,
+  "stateAndObservation": 99344,
+  "ownershipBytes": 68,
+  "oscillatorBytes": 128,
+  "captureModel": [
+    {
+      "expanded": false,
+      "blocked": 0,
+      "written": 0,
+      "lost": 0
+    },
+    {
+      "expanded": true,
+      "blocked": 0,
+      "written": 7500,
+      "lost": 0
+    },
+    {
+      "expanded": true,
+      "blocked": 8,
+      "written": 7495,
+      "lost": 5
+    }
+  ],
+  "cases": [
+    {
+      "id": "reference",
+      "trial": 0,
+      "panic": null,
+      "resume": null,
+      "against": "reference",
+      "differentOwnership": 0,
+      "observations": "16c05fa8f398cc8e6221ddd38939e6ed38653a1bdc74c44b5871816d1d68f7b0",
+      "pcm": "8f5cb839f762a41a776ab7f9b03443707ac6b86ddc7bf3fe59b8018aa734658f",
+      "ownership": "46aedd708eb219ab68f5a5b65c7a41ad8008a7617eff884b2f2a89c8d4d15599",
+      "tracks": [
+        {
+          "name": "Switchback",
+          "sha256": "bd9af0f5675ae8b48e6749028576e13337f48488f73bc495c22cbe796c6d1211",
+          "different": 0,
+          "first": null,
+          "last": null
+        },
+        {
+          "name": "Echo",
+          "sha256": "4fcd6aa45eaca8d69a50fa6087e7adbb730da44df58e6804b4c0b743979f77e9",
+          "different": 0,
+          "first": null,
+          "last": null
+        },
+        {
+          "name": "Afterglow",
+          "sha256": "f23ece1d206b2de006c04d749e00219e0067a180f487b80e362c6b87b90d8461",
+          "different": 0,
+          "first": null,
+          "last": null
+        },
+        {
+          "name": "Two PCs",
+          "sha256": "baf1862a3e57a773bc10ba4920cffaa69d698720cf8c6ae105ae307533ba5a29",
+          "different": 0,
+          "first": null,
+          "last": null
+        }
+      ]
+    },
+    {
+      "id": "frame",
+      "trial": 1,
+      "panic": null,
+      "resume": null,
+      "against": "reference",
+      "differentOwnership": 0,
+      "observations": "197b1a064d956ffec0a50afa4f8caa8c65fc07c11340bd0984a120996c046cbd",
+      "pcm": "1354e3fb6c0e88b6cb980d4c27743b18f22fb9ad4f36dd595efd1ade18679e3d",
+      "ownership": "3f019507c0d26641f90352461150c18c02284b2cd5dd807e31bbc6acbefdbcb6",
+      "tracks": [
+        {
+          "name": "Switchback",
+          "sha256": "513b8a2cdfd79e4a7b32920c0dedd98bd2dda3940bcad27e832f6c18b4f5df5a",
+          "different": 1,
+          "first": 70317,
+          "last": 70317
+        },
+        {
+          "name": "Echo",
+          "sha256": "58d9a9e8ba70cd274de02e7ed58c518d8dcaa146e7fa55ef8095fd5f7b286462",
+          "different": 3,
+          "first": 70317,
+          "last": 82413
+        },
+        {
+          "name": "Afterglow",
+          "sha256": "6d96a2c6f3c5c66e8cf88e6d6422945a05773fe529e71ad0c2a62ccaec0c48f0",
+          "different": 1,
+          "first": 70317,
+          "last": 70317
+        },
+        {
+          "name": "Two PCs",
+          "sha256": "baf1862a3e57a773bc10ba4920cffaa69d698720cf8c6ae105ae307533ba5a29",
+          "different": 0,
+          "first": null,
+          "last": null
+        }
+      ]
+    },
+    {
+      "id": "grant",
+      "trial": 2,
+      "panic": null,
+      "resume": null,
+      "against": "reference",
+      "differentOwnership": 5696,
+      "observations": "999383ec1d22d81a09152a067ce2c84ae87d018983c644cc30d61c65b9a6397f",
+      "pcm": "812af589fa7f23cd6dc1ef85ddaa34d49ff5ad057f6b0148db280b6ae83ea563",
+      "ownership": "b9d04b7bb2f887580f094fa197ccd3618c5f3dcc82801005021602b5e5ac7441",
+      "tracks": [
+        {
+          "name": "Switchback",
+          "sha256": "d77acad89946008c669eefa094dbfccff3cc3c1eee491982cf10916e776c5f78",
+          "different": 71381,
+          "first": 51846,
+          "last": 180095
+        },
+        {
+          "name": "Echo",
+          "sha256": "0866682f039cd2a00bd35683f35994561698967e76630c1eac80436886624c74",
+          "different": 98270,
+          "first": 52224,
+          "last": 192189
+        },
+        {
+          "name": "Afterglow",
+          "sha256": "a47b6ebf9a2ee8a3ca9d17ee6c0b9449570d05dc703d1e124df16de1f7b6d1d1",
+          "different": 94998,
+          "first": 52928,
+          "last": 239999
+        },
+        {
+          "name": "Two PCs",
+          "sha256": "baf1862a3e57a773bc10ba4920cffaa69d698720cf8c6ae105ae307533ba5a29",
+          "different": 0,
+          "first": null,
+          "last": null
+        }
+      ]
+    },
+    {
+      "id": "midi",
+      "trial": 8,
+      "panic": null,
+      "resume": null,
+      "against": "reference",
+      "differentOwnership": 1922,
+      "observations": "3a3d49dc36e8dd4e706385654faa00cb2d98d6eb0c8023e4b4a17d1e465ac6ff",
+      "pcm": "c09c68150e81384510d74337f7401c2d3e1d86866882127134af04da8e38907d",
+      "ownership": "a0111b85a313b56c3424fa1d2de0e05e55a470c7e1103b4bc99fd87bf8b33511",
+      "tracks": [
+        {
+          "name": "Switchback",
+          "sha256": "075ac08c3e31417f5a3a24f256df08ce4aaff2dd04edfd83677e742d28491204",
+          "different": 53,
+          "first": 47684,
+          "last": 47836
+        },
+        {
+          "name": "Echo",
+          "sha256": "4fcd6aa45eaca8d69a50fa6087e7adbb730da44df58e6804b4c0b743979f77e9",
+          "different": 0,
+          "first": null,
+          "last": null
+        },
+        {
+          "name": "Afterglow",
+          "sha256": "d2bb8757c1d41a94c1014cd4873855073b60c79484ddc0764442bf651d29df1c",
+          "different": 2721,
+          "first": 47684,
+          "last": 50497
+        },
+        {
+          "name": "Two PCs",
+          "sha256": "baf1862a3e57a773bc10ba4920cffaa69d698720cf8c6ae105ae307533ba5a29",
+          "different": 0,
+          "first": null,
+          "last": null
+        }
+      ]
+    },
+    {
+      "id": "missing",
+      "trial": 3,
+      "panic": null,
+      "resume": null,
+      "against": "reference",
+      "differentOwnership": 1922,
+      "observations": "13d385a4eb7ac3e6e21d501efbbda353e2333b01603641c7d2d4acbb621fe3b9",
+      "pcm": "8f5cb839f762a41a776ab7f9b03443707ac6b86ddc7bf3fe59b8018aa734658f",
+      "ownership": "67de9e63b82dbb32768ff1159ae3dde6f4fd20af440c644552d5fecd14232222",
+      "tracks": [
+        {
+          "name": "Switchback",
+          "sha256": "bd9af0f5675ae8b48e6749028576e13337f48488f73bc495c22cbe796c6d1211",
+          "different": 0,
+          "first": null,
+          "last": null
+        },
+        {
+          "name": "Echo",
+          "sha256": "4fcd6aa45eaca8d69a50fa6087e7adbb730da44df58e6804b4c0b743979f77e9",
+          "different": 0,
+          "first": null,
+          "last": null
+        },
+        {
+          "name": "Afterglow",
+          "sha256": "f23ece1d206b2de006c04d749e00219e0067a180f487b80e362c6b87b90d8461",
+          "different": 0,
+          "first": null,
+          "last": null
+        },
+        {
+          "name": "Two PCs",
+          "sha256": "baf1862a3e57a773bc10ba4920cffaa69d698720cf8c6ae105ae307533ba5a29",
+          "different": 0,
+          "first": null,
+          "last": null
+        }
+      ]
+    },
+    {
+      "id": "pair",
+      "trial": 4,
+      "panic": null,
+      "resume": null,
+      "against": "reference",
+      "differentOwnership": 80,
+      "observations": "b90721e794cbe0e5ae03ab9205f15830126f729a2cd72a5eceff878cc538112c",
+      "pcm": "0f4ac004d6e80a9546754a113fa698774d8e1f9806cfc07b39a8d39fa3279f2a",
+      "ownership": "a6c95c0fbc61138ac933500ca7d6e17a80e742849585a92e8481620cd4b261e7",
+      "tracks": [
+        {
+          "name": "Switchback",
+          "sha256": "bd9af0f5675ae8b48e6749028576e13337f48488f73bc495c22cbe796c6d1211",
+          "different": 0,
+          "first": null,
+          "last": null
+        },
+        {
+          "name": "Echo",
+          "sha256": "4fcd6aa45eaca8d69a50fa6087e7adbb730da44df58e6804b4c0b743979f77e9",
+          "different": 0,
+          "first": null,
+          "last": null
+        },
+        {
+          "name": "Afterglow",
+          "sha256": "f23ece1d206b2de006c04d749e00219e0067a180f487b80e362c6b87b90d8461",
+          "different": 0,
+          "first": null,
+          "last": null
+        },
+        {
+          "name": "Two PCs",
+          "sha256": "490bb3d7b2f23b6bb05305aae4200f162c3dec0e8bc0d4c02e862276f1b053e7",
+          "different": 2563,
+          "first": 69120,
+          "last": 71702
+        }
+      ]
+    },
+    {
+      "id": "stale",
+      "trial": 5,
+      "panic": null,
+      "resume": null,
+      "against": "pair",
+      "differentOwnership": 0,
+      "observations": "b790f29adac755fc951247d1f78caf8d06bdf55cb08d6d9d9d6d40d124c2a164",
+      "pcm": "0f4ac004d6e80a9546754a113fa698774d8e1f9806cfc07b39a8d39fa3279f2a",
+      "ownership": "4aede5a8bb7c1224fb93f625c8c1b9239b4dafee30b70ee58aa12a552731d5ad",
+      "tracks": [
+        {
+          "name": "Switchback",
+          "sha256": "bd9af0f5675ae8b48e6749028576e13337f48488f73bc495c22cbe796c6d1211",
+          "different": 0,
+          "first": null,
+          "last": null
+        },
+        {
+          "name": "Echo",
+          "sha256": "4fcd6aa45eaca8d69a50fa6087e7adbb730da44df58e6804b4c0b743979f77e9",
+          "different": 0,
+          "first": null,
+          "last": null
+        },
+        {
+          "name": "Afterglow",
+          "sha256": "f23ece1d206b2de006c04d749e00219e0067a180f487b80e362c6b87b90d8461",
+          "different": 0,
+          "first": null,
+          "last": null
+        },
+        {
+          "name": "Two PCs",
+          "sha256": "490bb3d7b2f23b6bb05305aae4200f162c3dec0e8bc0d4c02e862276f1b053e7",
+          "different": 0,
+          "first": null,
+          "last": null
+        }
+      ]
+    },
+    {
+      "id": "pedal",
+      "trial": 7,
+      "panic": null,
+      "resume": null,
+      "against": "pair",
+      "differentOwnership": 10,
+      "observations": "635a233a8bfcf7a55e266ab1b8a4078f502c8a36cb87a4f71e8648e1ba6b1090",
+      "pcm": "e0500d2e0952afab719046a985b7810c295cb9ff3aa7c40b4eb783e6deb02da7",
+      "ownership": "03cc2a2be37dc73c0d4602a1c541adeff510bba7c5e9a024adac0e36ec7d731c",
+      "tracks": [
+        {
+          "name": "Switchback",
+          "sha256": "bd9af0f5675ae8b48e6749028576e13337f48488f73bc495c22cbe796c6d1211",
+          "different": 0,
+          "first": null,
+          "last": null
+        },
+        {
+          "name": "Echo",
+          "sha256": "4fcd6aa45eaca8d69a50fa6087e7adbb730da44df58e6804b4c0b743979f77e9",
+          "different": 0,
+          "first": null,
+          "last": null
+        },
+        {
+          "name": "Afterglow",
+          "sha256": "f23ece1d206b2de006c04d749e00219e0067a180f487b80e362c6b87b90d8461",
+          "different": 0,
+          "first": null,
+          "last": null
+        },
+        {
+          "name": "Two PCs",
+          "sha256": "f117ca5c04f68cb72117fae8da0844d145d2bb02771d1aa48e9c5ee26cd717f5",
+          "different": 318,
+          "first": 70720,
+          "last": 71039
+        }
+      ]
+    },
+    {
+      "id": "stuck",
+      "trial": 6,
+      "panic": null,
+      "resume": null,
+      "against": "reference",
+      "differentOwnership": 5340,
+      "observations": "c70318eeaaf24896c01005a5f55e604b0288dc9c4746767514ebfb3947078266",
+      "pcm": "1b7df92f8ba6b00c34dcaeb30a595b7efcdda3381fbb7fcdbbc981cec7ade83d",
+      "ownership": "d5c7e0555e6f5b518cbc36b2eba13dad5a6098dc74cc57495515d8edf0720f8d",
+      "tracks": [
+        {
+          "name": "Switchback",
+          "sha256": "bd9af0f5675ae8b48e6749028576e13337f48488f73bc495c22cbe796c6d1211",
+          "different": 0,
+          "first": null,
+          "last": null
+        },
+        {
+          "name": "Echo",
+          "sha256": "4fcd6aa45eaca8d69a50fa6087e7adbb730da44df58e6804b4c0b743979f77e9",
+          "different": 0,
+          "first": null,
+          "last": null
+        },
+        {
+          "name": "Afterglow",
+          "sha256": "f23ece1d206b2de006c04d749e00219e0067a180f487b80e362c6b87b90d8461",
+          "different": 0,
+          "first": null,
+          "last": null
+        },
+        {
+          "name": "Two PCs",
+          "sha256": "d5a89da4573199679839a4880eae1684a97faf77fcd27ba01b7495d2093188e4",
+          "different": 169566,
+          "first": 69120,
+          "last": 239999
+        }
+      ]
+    },
+    {
+      "id": "panic",
+      "trial": 6,
+      "panic": 2260,
+      "resume": 2400,
+      "against": "stuck",
+      "differentOwnership": 5240,
+      "observations": "8df01669731e87d931d097ed5ae70ec7189013023f7782853774852485ceb9ac",
+      "pcm": "b8c6aab6286cac5ec8c76efe469674cf2c8d5a5332ea409ed3d1ff58c2753bd1",
+      "ownership": "6f59f7ab45140f6e86c2603a6440446257f111e28fcd803b688e60e60da07175",
+      "tracks": [
+        {
+          "name": "Switchback",
+          "sha256": "bd9af0f5675ae8b48e6749028576e13337f48488f73bc495c22cbe796c6d1211",
+          "different": 0,
+          "first": null,
+          "last": null
+        },
+        {
+          "name": "Echo",
+          "sha256": "691fc147d3b1a837cd317bc18de217cbaa1acb5d0aa0bcb3c528c9f4229e5d27",
+          "different": 8885,
+          "first": 73376,
+          "last": 84237
+        },
+        {
+          "name": "Afterglow",
+          "sha256": "f23ece1d206b2de006c04d749e00219e0067a180f487b80e362c6b87b90d8461",
+          "different": 0,
+          "first": null,
+          "last": null
+        },
+        {
+          "name": "Two PCs",
+          "sha256": "eb631c77a42ea210713bfa87edcac7cf536a10785e2b85b4daff36a8b57836e6",
+          "different": 166371,
+          "first": 72320,
+          "last": 239999
+        }
+      ]
+    }
+  ]
+}

@@ -185,7 +185,7 @@ async function pump(token) {
       }
       const node = audio.createBufferSource();
       node.buffer = buffer;
-      node.connect(audio.destination);
+      node.connect(labSound.output(audio));
       nodes.add(node);
       node.onended = () => nodes.delete(node);
       next = Math.max(next, audio.currentTime + 0.003);

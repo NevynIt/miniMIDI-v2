@@ -1,0 +1,56 @@
+{
+  "format": "miniMIDI.instrument",
+  "version": 1,
+  "id": "reed",
+  "bank": 0,
+  "program": 0,
+  "state": "state.json",
+  "assets": {
+    "sample": {
+      "path": "Keys/Reed.sf2",
+      "bytes": 53448,
+      "crc32": "fabbd6dd"
+    },
+    "index": {
+      "path": "REED.MMI",
+      "bytes": 123,
+      "crc32": "58fc19a7"
+    },
+    "source": {
+      "path": "EMBER.DSP",
+      "bytes": 380,
+      "crc32": "74d1ff4b"
+    },
+    "effect": {
+      "path": "EMBER.DVM",
+      "bytes": 423,
+      "crc32": "2c72d434"
+    },
+    "setup": {
+      "path": "setup.lua",
+      "bytes": 219,
+      "crc32": "6f091b92"
+    },
+    "layout": {
+      "path": "apc.json",
+      "bytes": 368,
+      "crc32": "8d8c88d6"
+    },
+    "presets": {
+      "path": "presets.json",
+      "bytes": 156,
+      "crc32": "b634896b"
+    },
+    "license": {
+      "path": "LICENSE.txt",
+      "bytes": 1064,
+      "crc32": "1b3cf4be"
+    },
+    "editor": {
+      "path": "EDITOR.HTM",
+      "bytes": 6708,
+      "crc32": "4f135acf",
+      "optional": true
+    }
+  }
+}

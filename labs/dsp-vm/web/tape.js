@@ -77,8 +77,8 @@ export class Tape {
     this.selected = this.branches.length - 1
     this.seek(i)
   }
-  messagesAt(i = this.index) {
-    if (i >= (this.branch.edits[0]?.i ?? Infinity)) return this.branch.midi.get(i) || []
+  messagesAt(i = this.index, branch = this.branch) {
+    if (i >= (branch.edits[0]?.i ?? Infinity)) return branch.midi.get(i) || []
     return this.blocks[i].midi || []
   }
   get cursor() {

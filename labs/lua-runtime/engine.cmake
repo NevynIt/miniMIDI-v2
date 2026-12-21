@@ -9,6 +9,9 @@ else()
   file(GLOB examples CONFIGURE_DEPENDS "${root}/examples/*.lua" "${v}/dsp/examples/*.dsp")
   set(runtime "${root}/src/runtime.cpp")
 endif()
+if(MM_R86)
+  list(APPEND examples "${root}/r86/voice.lua" "${root}/r86/space.lua" "${root}/r86/runaway.lua")
+endif()
 add_custom_command(OUTPUT "${gen}/assets.inc"
   COMMAND Python3::Interpreter "${root}/tools/embed.py" "${gen}/assets.inc" ${examples}
   DEPENDS "${root}/tools/embed.py" ${examples})
@@ -36,13 +39,43 @@ if(MM_LUA)
 endif()
 if(MM_DSP)
   set(d "${v}/dsp")
+  if(MM_R86)
+    set(dsp_profile 1 16)
+    set(dsp_format DSP_FIXED=1 DSP_PRECISION=16 DSP_FM_WEIGHT_BITS=15 DSP_FM_ROUND=1)
+  else()
+    set(dsp_profile 0 32)
+    set(dsp_format DSP_FIXED=0 DSP_PRECISION=32)
+  endif()
   add_custom_command(OUTPUT sine.inc fm.inc
-    COMMAND Python3::Interpreter ${d}/tools/table.py sine.inc 0 32
+    COMMAND Python3::Interpreter ${d}/tools/table.py sine.inc ${dsp_profile}
     COMMAND Python3::Interpreter ${d}/tools/fm_table.py fm.inc
     DEPENDS ${d}/tools/table.py ${d}/tools/fm_table.py)
   add_library(patches STATIC sine.inc fm.inc ${d}/src/vm.cpp ${d}/src/program.cpp ${d}/src/native.cpp)
-  target_compile_definitions(patches PUBLIC DSP_FIXED=0 DSP_PRECISION=32 DSP_PHASE_BITS=32 DSP_NATIVE_CHAIN=0)
+  target_compile_definitions(patches PUBLIC ${dsp_format} DSP_PHASE_BITS=32 DSP_NATIVE_CHAIN=0)
   target_compile_options(patches PRIVATE -ffp-contract=off)
   target_include_directories(patches PUBLIC ${d}/include ${gen})
   target_link_libraries(mm PRIVATE patches)
+endif()
+if(MM_R86)
+  target_compile_definitions(mm PUBLIC MM_R86=1)
+  target_sources(mm PRIVATE "${root}/r86/surface.cpp")
+  target_include_directories(mm PUBLIC "${root}/r86" "${root}/build-r86/r68")
+endif()
+
+# One adapter and one sequencer owner for the offline rehearsal and target images.
+if(MM_R69 AND MM_LUA)
+  set(seq "${root}/build-r69/score")
+  target_include_directories(mm PUBLIC "${seq}/include" "${root}/r69")
+  target_compile_definitions(mm PUBLIC MM_R69=1)
+  target_sources(mm PRIVATE "${root}/r69/record.cpp" "${seq}/src/editor.cpp"
+    "${seq}/src/player.cpp" "${seq}/src/record.cpp" "${seq}/src/transport.cpp")
+endif()
+
+if(MM_R93)
+  set(patch "${root}/build-r93/patch")
+  target_compile_definitions(mm PUBLIC MM_R93=1 PATCHBAY_FIXED16=1)
+  target_include_directories(mm PUBLIC "${root}/r93" "${root}/build-r93"
+    "${patch}/include" "${patch}/r75" "${patch}/build-r75" "${patch}/build-r75/build/r48")
+  target_sources(mm PRIVATE "${root}/r93/route.cpp" "${root}/r93/script.cpp"
+    "${patch}/src/engine.cpp" "${patch}/r75/bridge.cpp")
 endif()

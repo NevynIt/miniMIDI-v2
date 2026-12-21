@@ -1,0 +1,100 @@
+/workspace/labs/audio-buffers/labs/audio-buffers/build/r39/split-vr6uywn1 d3e2e15b13adc1771676a693892ae2a1f4bb9fbe395157ee1b9f6aea10ad39d3
+2026-12-20T21:00:44Z USB(path='3-1', bus='3', addr='85', serial='E6625887D3712437', kind='hub', ports=('/dev/lab-serial/ttyACM0', '/dev/lab-serial/ttyACM1', '/dev/lab-serial/ttyACM2', '/dev/lab-serial/ttyACM3')) exclusive
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4929207', 'tx': '2595053', 'overflow': '13', 'errors': '9'}
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '4059158', 'tx': '6293748', 'overflow': '1', 'errors': '50'}
+diag 3 {'slot': '3', 'enabled': '0', 'baud': '115207', 'rx': '3651346', 'tx': '1129103', 'overflow': '0', 'errors': '32'}
+2026-12-20T21:00:44Z idle slot 0 bridges off epoch 7673
+OK STATUS slot=0 active=0 epoch=7673 queued=0 pending=0
+OK INFO serial=E6625887D3712437 board=waveshare_rp2040_zero profile=bench proto=1 run=0
+OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+OK PINS slot=1 swclk=26 swdio=27 tx=28 rx=29 run=255 run_enabled=0 uart=pio
+OK PINS slot=2 swclk=3 swdio=2 tx=0 rx=1 run=255 run_enabled=0 uart=uart0
+OK PINS slot=3 swclk=6 swdio=7 tx=4 rx=5 run=255 run_enabled=0 uart=uart1
+2026-12-20T21:00:44Z slot=1 role=A id=0 uid=5044187888936B1C
+2026-12-20T21:00:46Z start 0x48554231 5044187888936B1C b'web-A-01604f693d9d' boot 125 beat 124428531 rx 3 tx 72 errors 0
+2026-12-20T21:00:46Z second 0x48554231 5044187888936B1C b'web-A-01604f693d9d' boot 125 beat 124833806 rx 3 tx 72 errors 0
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+2026-12-20T21:00:46Z slot=2 role=B id=2 uid=50447350C057631C
+2026-12-20T21:00:47Z start 0x48554231 50447350C057631C b'web-B-01604f693d9d' boot 94 beat 81811867 rx 3 tx 72 errors 0
+2026-12-20T21:00:47Z second 0x48554231 50447350C057631C b'web-B-01604f693d9d' boot 94 beat 82070559 rx 3 tx 72 errors 0
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+2026-12-20T21:00:47Z slot=3 role=C id=1 uid=5044187858B16B0C
+2026-12-20T21:00:48Z start 0x48554231 5044187858B16B0C b'web-C-01604f693d9d' boot 219 beat 12706548 rx 15 tx 103 errors 0
+2026-12-20T21:00:48Z second 0x48554231 5044187858B16B0C b'web-C-01604f693d9d' boot 219 beat 12745790 rx 15 tx 103 errors 0
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+2026-12-20T21:00:49Z end 0x48554231 5044187858B16B0C b'web-C-01604f693d9d' boot 219 beat 13295414 rx 15 tx 103 errors 0
+2026-12-20T21:00:49Z address 4 host running flag 1 retries (0, 0) removals 0
+1 0x1f 0xb21 len 218 port 2 parent 7 configs 1 mounts 1 TinyUSB 0x1f 0xb21 flags 7
+2 0xcafe 0x4052 len 439 port 4 parent 8 configs 1 mounts 1 TinyUSB 0xcafe 0x4052 flags 7
+3 0x8644 0x800b len 32 port 3 parent 7 configs 1 mounts 1 TinyUSB 0x8644 0x800b flags 7
+4 0x9e8 0x4e len 145 port 4 parent 7 configs 1 mounts 1 TinyUSB 0x9e8 0x4e flags 7
+7 0xbda 0x5411 len 25 port 0 parent 0 configs 1 mounts 0 TinyUSB 0xbda 0x5411 flags 7
+8 0xbda 0x5411 len 25 port 1 parent 7 configs 1 mounts 0 TinyUSB 0xbda 0x5411 flags 7
+MOVING True APC flagged True Counts 2 1 1 1 1
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4929243', 'tx': '2595054', 'overflow': '13', 'errors': '9'}
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '4059194', 'tx': '6293749', 'overflow': '1', 'errors': '50'}
+diag 3 {'slot': '3', 'enabled': '0', 'baud': '115207', 'rx': '3651382', 'tx': '1129104', 'overflow': '0', 'errors': '32'}
+2026-12-20T21:00:49Z idle slot 0 bridges off epoch 7679
+2026-12-20T21:00:49Z {'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}}
+Previous MPU control 5
+UID, SRAM, new MPU guard and idle GP18-20 verified 3 5044187858B16B0C
+Previous MPU control 5
+UID, SRAM, new MPU guard and idle GP18-20 verified 2 50447350C057631C
+Previous MPU control 5
+UID, SRAM, new MPU guard and idle GP18-20 verified 1 5044187888936B1C
+2026-12-20T21:00:55Z Start SW0011
+2026-12-20T21:00:55Z slot=1 role=A id=0 uid=5044187888936B1C
+2026-12-20T21:00:55Z slot=2 role=B id=2 uid=50447350C057631C
+2026-12-20T21:00:55Z slot=3 role=C id=1 uid=5044187858B16B0C
+2026-12-20T21:01:09Z slot=1 role=A id=0 uid=5044187888936B1C
+2026-12-20T21:01:10Z start 0x48554231 5044187888936B1C b'web-A-01604f693d9d' boot 126 beat 18060640 rx 2 tx 36 errors 0
+2026-12-20T21:01:10Z second 0x48554231 5044187888936B1C b'web-A-01604f693d9d' boot 126 beat 18476339 rx 2 tx 36 errors 0
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+2026-12-20T21:01:10Z slot=2 role=B id=2 uid=50447350C057631C
+2026-12-20T21:01:11Z start 0x48554231 50447350C057631C b'web-B-01604f693d9d' boot 95 beat 14304890 rx 2 tx 36 errors 0
+2026-12-20T21:01:11Z second 0x48554231 50447350C057631C b'web-B-01604f693d9d' boot 95 beat 14596222 rx 2 tx 36 errors 0
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+2026-12-20T21:01:11Z slot=3 role=C id=1 uid=5044187858B16B0C
+2026-12-20T21:01:13Z start 0x48554231 5044187858B16B0C b'web-C-01604f693d9d' boot 220 beat 2527023 rx 2 tx 36 errors 0
+2026-12-20T21:01:13Z second 0x48554231 5044187858B16B0C b'web-C-01604f693d9d' boot 220 beat 2566888 rx 2 tx 36 errors 0
+49152 flash bytes match, GP18-20 and PIO idle. Heartbeat moved: True
+2026-12-20T21:01:13Z end 0x48554231 5044187858B16B0C b'web-C-01604f693d9d' boot 220 beat 3113669 rx 2 tx 36 errors 0
+2026-12-20T21:01:13Z address 4 host running flag 1 retries (0, 0) removals 0
+1 0x1f 0xb21 len 218 port 2 parent 7 configs 1 mounts 1 TinyUSB 0x1f 0xb21 flags 7
+2 0xcafe 0x4052 len 439 port 4 parent 8 configs 1 mounts 1 TinyUSB 0xcafe 0x4052 flags 7
+3 0x8644 0x800b len 32 port 3 parent 7 configs 1 mounts 1 TinyUSB 0x8644 0x800b flags 7
+4 0x9e8 0x4e len 145 port 4 parent 7 configs 1 mounts 1 TinyUSB 0x9e8 0x4e flags 7
+7 0xbda 0x5411 len 25 port 0 parent 0 configs 1 mounts 0 TinyUSB 0xbda 0x5411 flags 7
+8 0xbda 0x5411 len 25 port 1 parent 7 configs 1 mounts 0 TinyUSB 0xbda 0x5411 flags 7
+MOVING True APC flagged True Counts 2 1 1 1 1
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4930326', 'tx': '2595131', 'overflow': '13', 'errors': '9'}
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '4060271', 'tx': '6293826', 'overflow': '1', 'errors': '50'}
+diag 3 {'slot': '3', 'enabled': '0', 'baud': '115207', 'rx': '3652471', 'tx': '1129193', 'overflow': '0', 'errors': '32'}
+2026-12-20T21:01:13Z idle slot 0 bridges off epoch 7703
+2026-12-20T21:01:13Z {'devices': {'hubs': 2, 'audio': 1, 'studio': 1, 'apc': 1}}
+2026-12-20T21:01:13Z A GP4..9 OE clear
+2026-12-20T21:01:13Z B GP4..9 OE clear
+2026-12-20T21:01:13Z C GP4..9 OE clear
+diag 1 {'slot': '1', 'enabled': '0', 'baud': '115200', 'rx': '4930326', 'tx': '2595131', 'overflow': '13', 'errors': '9'}
+diag 2 {'slot': '2', 'enabled': '0', 'baud': '115207', 'rx': '4060271', 'tx': '6293826', 'overflow': '1', 'errors': '50'}
+diag 3 {'slot': '3', 'enabled': '0', 'baud': '115207', 'rx': '3652502', 'tx': '1129205', 'overflow': '0', 'errors': '32'}
+2026-12-20T21:01:13Z idle slot 0 bridges off epoch 7709
+Traceback (most recent call last):
+  File "/workspace/labs/audio-buffers/labs/audio-buffers/r39/bench.py", line 204, in <module>
+    if len(sys.argv)==4 and sys.argv[1:3]==['--assigned',CLAIM] and sys.argv[3] in ('split','isolated','bounded'):main(sys.argv[3])
+                                                                                                                  ^^^^^^^^^^^^^^^^^
+  File "/workspace/labs/audio-buffers/labs/audio-buffers/r39/bench.py", line 198, in main
+    for case in tests:run(g,d,fd,folder,case,addr)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/labs/audio-buffers/labs/audio-buffers/r39/bench.py", line 144, in run
+    verdict.append(phase_result(case,phase,meta['phases'][phase]['stats'],records))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/labs/audio-buffers/labs/audio-buffers/r39/judge.py", line 125, in phase_result
+    hits,f=local(localbuf,4+ABC.index(b) if split else 4,bits,bits==128)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/labs/audio-buffers/labs/audio-buffers/r39/judge.py", line 73, in local
+    need(not any(v&mask for v in buf[:low[0]]) and not any(v&mask for v in buf[low[-1]+(6 if cut else 0):]),'stray output')
+  File "/workspace/labs/audio-buffers/labs/audio-buffers/r39/judge.py", line 13, in need
+    if not ok: raise ValueError(msg)
+               ^^^^^^^^^^^^^^^^^^^^^
+ValueError: stray output

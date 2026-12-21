@@ -1,7 +1,9 @@
-"""Pack the offline listening bench or serve its four static files on 8104."""
+"""Pack the offline listening bench or serve its static files on 8104."""
 
 import base64
 import csv
+import gzip
+from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
@@ -15,6 +17,9 @@ WEB = ROOT / "web"
 
 
 def build():
+    sys.path.insert(0, str(ROOT / "r37"))
+    from web import assets
+
     takes = json.loads((RESULTS / "r02.json").read_text())["takes"]
     groups = {}
     for run in takes:
@@ -44,9 +49,59 @@ def build():
             for row in csv.DictReader(f)
         ]
     data = json.dumps(dict(groups=groups, score=score))
-    js = f"const bench = {data};\n" + (WEB / "app.js").read_text()
+    js = (WEB / "sound.js").read_text() + "\n" + (WEB / "voices.js").read_text()
+    js += f"\nconst bench = {data};\n" + (WEB / "app.js").read_text()
+    js += "\n" + assets(ROOT)
+    lab = ROOT / "r67"
+    record = lab / "results"
+    replay = gzip.decompress((record / "replay.json.gz").read_bytes()).decode()
+    captures = base64.b64encode((record / "captures.tar.xz").read_bytes()).decode()
+    summary = json.loads((record / "summary.json").read_text())
+    js += "\n;" + (lab / "view.js").read_text()
+    js += f'\ngateReplay({replay},{json.dumps(summary)},"{captures}");\n'
+    scope = ROOT / "r71"
+    js += "\n;" + (scope / "view.js").read_text()
+    js += "\nscopeReplay(" + (scope / "results/offline.json").read_text() + ");\n"
+    rotation = ROOT / "r72"
+    measurements = (rotation / "results/measurements.json").read_text()
+    traces = (rotation / "results/traces.json").read_text()
+    raw = base64.b64encode((rotation / "results/rotations.tar.xz").read_bytes()).decode()
+    js += "\n;" + (rotation / "view.js").read_text()
+    js += f'\nrotationReplay({measurements},{traces},"{raw}");\n'
+    update = ROOT / "r42"
+    record = update / "results"
+    timings = json.loads((record / "references.json").read_text())
+    timings["R42"] = json.loads((record / "times.json").read_text())
+    control = (record / "control.json").read_text()
+    js += "\n;" + (update / "view.js").read_text()
+    js += f"\nupdateReplay({json.dumps(timings)},{control});\n"
+    turn = ROOT / "r39"
+    trials = (turn / "results/replay.json").read_text()
+    shared = base64.b64encode((turn / "results/samples.tar.xz").read_bytes()).decode()
+    js += "\n;" + (turn / "view.js").read_text()
+    js += f'\nturnReplay({trials},"{shared}");\n'
+    grouped = ROOT / "r81"
+    maps = (grouped / "results/replay.json").read_text()
+    packed = base64.b64encode((grouped / "results/bounded.tar.xz").read_bytes()).decode()
+    js += "\n;" + (grouped / "view.js").read_text()
+    js += f'\ngroupedReplay({maps},"{packed}");\n'
+    loads = (grouped / "results/loads.json").read_text()
+    suites = {
+        tag: base64.b64encode((grouped / f"results/{tag}.tar.xz").read_bytes()).decode()
+        for tag in ("stream", "trigger", "pilot", "repro", "withdrawal", "pad-rate", "pad-check", "aligned")
+    }
+    js += "\n;" + (grouped / "allocate.js").read_text()
+    js += f"\nsustainedResults({loads},{json.dumps(suites)});\n"
     (OUT / "app.js").write_text(js)
     html = (WEB / "index.html").read_text()
+    html = html.replace("  <!-- HEADER -->", (WEB / "header.html").read_text())
+    html = html.replace("<!-- R37 -->", (ROOT / "r37/view.html").read_text())
+    html = html.replace("<!-- R67 -->", (lab / "view.html").read_text())
+    html = html.replace("<!-- R71 -->", (scope / "view.html").read_text())
+    html = html.replace("<!-- R72 -->", (rotation / "view.html").read_text())
+    html = html.replace("<!-- R42 -->", (update / "view.html").read_text())
+    html = html.replace("<!-- R39 -->", (turn / "view.html").read_text())
+    html = html.replace("<!-- R81 -->", (grouped / "view.html").read_text())
     # Use the same licensed fonts as Sequencer, including in the offline file.
     css = ""
     for name, weight in (("Space", "300 700"), ("Plex", "500")):
@@ -55,8 +110,26 @@ def build():
         license = (fonts / f"{name}-LICENSE.txt").read_text()
         css += f"/* {license} */\n@font-face{{font-family:{name};font-weight:{weight};src:url(data:font/woff2;base64,{font}) format('woff2')}}\n"
     css += (WEB / "style.css").read_text()
+    css += (ROOT / "r37/view.css").read_text()
+    css += (lab / "view.css").read_text()
+    css += (scope / "view.css").read_text()
+    css += (rotation / "view.css").read_text()
+    css += (update / "view.css").read_text()
+    css += (turn / "view.css").read_text()
+    css += (grouped / "view.css").read_text()
+    css += (WEB / "sound.css").read_text()
     (OUT / "style.css").write_text(css)
-    (OUT / "index.html").write_text(html)
+    tape = (ROOT / "r15/results/tape.html").read_text()
+    (OUT / "tape.html").write_text(tape)
+
+    # A new replay must not reuse cached scripts or styles from an older build.
+    # Keep the original template for the self-contained file below.
+    hosted = html
+    for name in ("style.css", "engine.js", "app.js"):
+        version = sha256((OUT / name).read_bytes()).hexdigest()[:16]
+        hosted = hosted.replace(f'"{name}"', f'"{name}?v={version}"')
+    (OUT / "index.html").write_text(hosted)
+
     html = html.replace(
         '<link rel="stylesheet" href="style.css">', f"<style>{css}</style>"
     )
@@ -65,6 +138,15 @@ def build():
         html = html.replace(
             f'<script src="{script}"></script>', f"<script>{js}</script>"
         )
+    # Carry the standalone comparison along when the bench is opened offline.
+    encoded = base64.b64encode(tape.encode()).decode()
+    offline = f"""<script>
+const tapeFile = new Blob([Uint8Array.from(atob('{encoded}'), c => c.charCodeAt(0))],
+                          {{type:'text/html;charset=utf-8'}});
+const tapeURL = URL.createObjectURL(tapeFile);
+for (const link of document.querySelectorAll('a[href="tape.html"]')) link.href = tapeURL;
+</script>"""
+    html = html.replace("</body>", offline + "</body>")
     (OUT.parent / "Switchback.html").write_text(html)
 
 
@@ -75,6 +157,7 @@ class Site(BaseHTTPRequestHandler):
             path = "/index.html"
         mime = {
             "/index.html": "text/html",
+            "/tape.html": "text/html",
             "/style.css": "text/css",
             "/app.js": "text/javascript",
             "/engine.js": "text/javascript",

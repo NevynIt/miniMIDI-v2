@@ -1,0 +1,34 @@
+button#sound {
+  background: #fffef9;
+  color: #12564f;
+  border: 1px solid #80a199;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  min-width: 154px;
+  white-space: nowrap;
+  font:
+    650 14px/1.2 system-ui,
+    sans-serif;
+  padding: 8px 13px;
+  border-radius: 24px;
+}
+button#sound[aria-pressed="true"] {
+  background: #08675e;
+  color: #fff;
+  border-color: #08675e;
+}
+button#sound:hover {
+  outline: 1px solid #14786c;
+}
+#sound[aria-pressed="false"] .on,
+#sound[aria-pressed="true"] .off {
+  display: none;
+}
+button#sound:focus-visible,
+.brand:focus-visible {
+  outline: 3px solid #d15237;
+  outline-offset: 3px;
+}

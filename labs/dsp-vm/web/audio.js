@@ -1,4 +1,4 @@
-export function wav(channels, rate) {
+export function wav(channels, rate, pcm16 = false) {
   const n = channels[0].length,
     count = channels.length
   const bytes = new ArrayBuffer(44 + n * count * 2),
@@ -28,7 +28,7 @@ export function wav(channels, rate) {
     for (let c = 0; c < count; c++)
       view.setInt16(
         44 + 2 * (i * count + c),
-        Math.round(32767 * Math.max(-1, Math.min(1, channels[c][i]))),
+        pcm16 ? channels[c][i] : Math.round(32767 * Math.max(-1, Math.min(1, channels[c][i]))),
         true,
       )
   return new Blob([bytes], { type: 'audio/wav' })

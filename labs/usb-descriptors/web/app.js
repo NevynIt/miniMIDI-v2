@@ -34,15 +34,29 @@ function showError(message) {
   $("error").hidden = !message;
   if (message) $("error").scrollIntoView({ block: "nearest" });
 }
+let hub;
+const reports = ["concert", "roles", "hub", "weact", "timing", "sessions", "solo"];
 function view(id) {
+  if (id === "solo" && !$("solo-module")) {
+    const script = document.createElement("script");
+    script.id = "solo-module";
+    script.src = "solo.js";
+    script.onerror = () => showError("Could not load Solo. Reload the page to retry.");
+    document.head.append(script);
+  }
+  if (page === "hub" && id !== page) hub?.stop();
   if (page === "bench" && id !== page) studio.stop();
   if (page === "concert" && id !== page) concert.stop();
-  if (id === "concert" || location.hash === "#concert") {
-    history.replaceState(null, "", location.pathname + location.search + (id === "concert" ? "#concert" : ""));
+  if (reports.includes(id) || reports.includes(location.hash.slice(1))) {
+    const hash = reports.includes(id) ? "#" + id : "";
+    history.replaceState(null, "", location.pathname + location.search + hash);
   }
-  $("concert-view").hidden = id !== "concert";
-  document.body.classList.toggle("in-concert", id === "concert");
+  for (const name of reports) {
+    $(name + "-view").hidden = id !== name;
+    document.body.classList.toggle("in-" + name, id === name);
+  }
   page = id;
+  music.view(id);
   for (const name of ["designer", "bench", "results"]) $(name).hidden = name !== id;
   $$("[data-page]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.page === id));
   if (page === "results") {
@@ -393,6 +407,7 @@ UsbModel()
   .then((m) => {
     model = m.cwrap("profile", "string", ["number", "number", ...Array(7).fill("string")]);
     reset();
+    hub = hubWorkbench(m);
   })
   .catch(() => showError("Build the WebAssembly model with make web, then reload."));
 
@@ -652,21 +667,8 @@ $("run").onclick = () =>
     }
   }, true);
 
-let audio, source;
-async function solo(i, url = "/capture.wav") {
-  audio ??= new AudioContext();
-  await audio.resume();
-  source?.stop();
-  const wav = await audio.decodeAudioData(await (await fetch(url)).arrayBuffer());
-  const one = audio.createBuffer(1, wav.length, wav.sampleRate);
-  one.copyToChannel(wav.getChannelData(i), 0);
-  source = audio.createBufferSource();
-  const gain = audio.createGain();
-  gain.gain.value = 0.45;
-  source.buffer = one;
-  source.connect(gain);
-  gain.connect(audio.destination);
-  source.start();
+async function solo(i, url = "capture.wav") {
+  return mmSound.clip(url, {channel:i, fresh:url === "capture.wav"});
 }
 $("record").onclick = () =>
   task(async () => {
@@ -704,7 +706,7 @@ async function loadResults() {
   const target = $("evidence");
   let data;
   try {
-    const response = await fetch("/results.json");
+    const response = await fetch("results.json");
     if (!response.ok) return;
     data = await response.json();
   } catch {
@@ -790,7 +792,7 @@ async function loadResults() {
     " µs of synthetic DSP work per 64 frames. The longest block took " +
     s.maxBlockUs +
     " µs.</p></div></div>" +
-    '<div class="panel"><div class="between"><h2>Recorded test tones</h2><a href="/tones.wav" download>WAV ↓</a></div><p class="hint">Solo one channel from the actual Pico recording.</p><div class="actions solos">' +
+    '<div class="panel"><div class="between"><h2>Recorded test tones</h2><a href="tones.wav" download>WAV ↓</a></div><p class="hint">Solo one channel from the actual Pico recording.</p><div class="actions solos">' +
     data.tones.channels
       .map(
         (c, i) => '<button data-solo="' + i + '">▶ ' + (i + 1) + " · " + Number(c.hz) + " Hz</button>",
@@ -812,11 +814,11 @@ async function loadResults() {
     "</tbody></table></div></details></div>";
   $$("[data-solo]").forEach(
     (b) =>
-      (b.onclick = () => solo(Number(b.dataset.solo), "/tones.wav").catch((e) => showError(e.message))),
+      (b.onclick = () => solo(Number(b.dataset.solo), "tones.wav").catch((e) => showError(e.message))),
   );
 }
 
-// Silent R29 replay. One record per 100 ms of A's captured return. The
+// R29 replay. One record per 100 ms of A's captured return. The
 // embedded data holds peak magnitude and control metadata only.
 const concert = (() => {
   const b = Uint8Array.from(atob($("r29-data").textContent), (ch) => ch.charCodeAt(0));
@@ -826,7 +828,14 @@ const concert = (() => {
   const pads = $("r29-pads");
   const paths = ["", ""];
   let animation = 0;
-  let start;
+  let start, tickMs, playingAudio = false;
+  function audition() {
+    stop();
+    playingAudio = true;
+    return mmSound.clip("audio/afterglow.mp3", {
+      offset: Math.min(119, position.value / 10), duration: 6,
+    });
+  }
   pads.innerHTML = sequence(40, () => "<i></i>");
   for (let i = 0; i < 1200; i++) {
     const h = Math.round(trace.getUint16(i * 6, true) / 160);
@@ -865,10 +874,12 @@ const concert = (() => {
   function stop() {
     cancelAnimationFrame(animation);
     animation = 0;
-    button.textContent = "▶ Replay trace · 4×";
+    if (playingAudio) mmSound.stop();
+    playingAudio = false;
+    button.textContent = mmSound.enabled ? "▶ Play render · 1×" : "▶ Replay trace · 4×";
   }
   function frame(now) {
-    const tick = Math.min(1200, Math.max(0, Math.round((now - start) / 25)));
+    const tick = Math.min(1200, Math.max(0, Math.round((now - start) / tickMs)));
     draw(tick);
     if (tick >= 1200) stop();
     else animation = requestAnimationFrame(frame);
@@ -876,7 +887,12 @@ const concert = (() => {
   button.onclick = () => {
     if (animation) return stop();
     if (+position.value === 1200) draw(0);
-    start = performance.now() - position.value * 25;
+    tickMs = mmSound.enabled ? 100 : 25;
+    start = performance.now() - position.value * tickMs;
+    playingAudio = mmSound.enabled;
+    if (playingAudio) mmSound.clip("audio/afterglow.mp3", {
+      offset: () => (performance.now() - start) / 1000,
+    });
     button.textContent = "Ⅱ Pause trace";
     animation = requestAnimationFrame(frame);
   };
@@ -888,15 +904,500 @@ const concert = (() => {
     el.onclick = () => {
       stop();
       draw(+el.dataset.tick);
+      if (mmSound.enabled) audition();
     };
   });
   document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+  document.addEventListener("mm-sound-change", stop);
+  stop();
   draw(+position.value);
-  return { stop };
+  return { stop, audition };
 })();
-function concertRoute() {
-  if (location.hash === "#concert") view("concert");
-  else if (page === "concert") view("designer");
+
+// R50 uses the actual boot decision from roles.hpp. Regenerate with r50/selector.sh --update.
+const roleCode = "AGFzbQEAAAABCAFgA39/fwF/AwIBAAUDAQACBxgCBm1lbW9yeQIAC3NlbGVjdF9yb2xlAAAKJAEiACACBEBBAA8LIABBEEYEQEEBDwtBACABQQBHQQF0IAAbCwBJD3RhcmdldF9mZWF0dXJlcwQrD211dGFibGUtZ2xvYmFscysIc2lnbi1leHQrD3JlZmVyZW5jZS10eXBlcysKbXVsdGl2YWx1ZQ==";
+function roleModel() {
+  const wasm = Uint8Array.from(atob(roleCode), (ch) => ch.charCodeAt(0));
+  const selectRole = new WebAssembly.Instance(new WebAssembly.Module(wasm)).exports.select_role;
+  const jumpers = $$("[data-high]");
+  const boot = $("r50-boot");
+  let high = 16;
+  function show() {
+    const normal = boot.value === "normal", fault = boot.value === "fault";
+    const mode = selectRole(high, normal, fault);
+    const measured = mode === 1 && !normal;
+    const native = ["BOOTSEL", "Device", "Host"][mode];
+    const reason = fault ? "The watchdog returns to ROM even when the jumper requests host mode."
+      : high === 8 ? "Mixed samples go straight to ROM. Check the jumper before the next boot."
+      : "A USB launch keeps the PC in control. Choose Normal power-up to model native hosting.";
+    for (const btn of jumpers) btn.setAttribute("aria-pressed", Number(btn.dataset.high) === high);
+    $("r50-map").dataset.mode = mode;
+    $("r50-native").textContent = native;
+    $("r50-left").textContent = ["ROM recovery", "MIDI · Audio · Serial · Drive", "External hub · PC detached"][mode];
+    $("r50-pio").textContent = mode === 1 ? "Host" : "Parked";
+    $("r50-right").textContent = measured ? "Timer running · No hub" : mode === 1 ? "Powered hub pending" : "No PIO traffic requested";
+    $("r50-read").textContent = fault ? "Watchdog override" : high + " / 16 high";
+    $("r50-shunt").style.opacity = high === 0 ? 1 : high === 8 ? 0.45 : 0;
+    $("r50-mode").textContent = measured ? "Tested on USB" : mode === 0 ? "Recovery model" : "Fixture pending";
+    $("r50-explain").textContent = measured ? "The PC saw all four functions. The PIO host ran with no downstream devices."
+      : mode === 0 ? reason : mode === 2 ? "The grounded jumper requests host mode. USB-C and hub power still need physical checks."
+      : "The default requests a PIO host alongside the PC connection. Hub power-up and APC tests are pending.";
+  }
+  for (const btn of jumpers) btn.onclick = () => {
+    high = Number(btn.dataset.high);
+    show();
+    music.roles();
+  };
+  boot.onchange = () => { show(); music.roles(); };
+  show();
 }
-window.addEventListener("hashchange", concertRoute);
-concertRoute();
+function reportRoute() {
+  const target = location.hash.slice(1);
+  if (reports.includes(target)) view(target);
+  else if (reports.includes(page)) view("designer");
+}
+window.addEventListener("hashchange", reportRoute);
+reportRoute();
+music.view(page);
+try {
+  roleModel();
+} catch {
+  $("r50-mode").textContent = "Static view";
+  $("r50-explain").textContent = "Enable WebAssembly to try the firmware selector. The measurements below are available offline.";
+  $$(".r50-controls button, .r50-controls select").forEach((el) => (el.disabled = true));
+}
+
+// R79 · All inventory, admission, clock and completion state comes from C++.
+function hubWorkbench(module) {
+  const request = module.cwrap("hubRun", "string", ["string", "number", "number", "number", "string"]);
+  const scenes = [
+    "Four devices discovered. Select a socket to open a stream or plug in different gear.",
+    "Five streams active. Start the clock, then unplug the headset. Watch Studio keep counting.",
+    "Headset reconnected. Its old transfer was rejected. Studio kept all 36,000 frames.",
+    "Two identical adapters returned in reverse order. Only the explicitly reopened input resumed.",
+    "The mic needs 208 B/ms. Only 168 remain. Close one Studio audio stream and try the mic again.",
+    "Six devices fit. Unplug one, then retry the DIN adapter on the last socket.",
+  ];
+  const paths = [
+    '<path d="M5 22v-5a11 11 0 0 1 22 0v5M5 18h5v9H7a2 2 0 0 1-2-2zm22 0h-5v9h3a2 2 0 0 0 2-2z"/>',
+    '<rect x="3" y="6" width="26" height="20" rx="4"/><path d="M6 17h4l3-6 5 10 3-6h5"/>',
+    '<rect x="2" y="6" width="28" height="20" rx="2"/><path d="M3 16h26M8 16v9m5-9v9m6-9v9m5-9v9M7 11h1m4 0h1m4 0h1m4 0h1"/>',
+    '<rect x="8" y="12" width="16" height="17" rx="3"/><path d="M11 12V3h10v9M14 7v1m4-1v1m-4 16h4"/>',
+    '<circle cx="16" cy="16" r="13"/><path d="M8 16h.3M10 11h.3M16 8h.3M22 11h.3M24 16h.3M14 24h4"/>',
+    '<rect x="2" y="6" width="28" height="9" rx="2"/><rect x="2" y="17" width="28" height="9" rx="2"/><path d="M7 10h4m-4 11h4m11-11h2m-2 11h2"/>',
+    '<rect x="3" y="5" width="26" height="22" rx="4"/><path d="M10 16h12m-6-6v12"/>',
+  ];
+  const icon = (id) => '<svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' + (paths[id] || paths[6]) + "</svg>";
+  const portName = (n) => n > 255 ? (n >> 8) + "." + (n & 255) : String(n);
+  const deviceName = (p) => state.fixtures[p.fixture]?.name ?? (p.epoch ? "Imported USB" : "Plug in");
+  const unit = (o) => o.kind === "Storage" ? "reads" : o.kind === "APC panel" ? "pad events" : o.hz ? "frames" : "messages";
+  const jack = (o) => o.kind + (o.kind.startsWith("MIDI") ? " · " + (o.cable + 1) : "");
+  const usbId = (v) => hex(v).padStart(4, "0");
+  let state, selected = 0, timer = null, trace = [];
+
+  function activity(p) {
+    const source = p.options?.find(o => o.lease && o.hz) ?? p.options?.find(o => o.lease);
+    return source ? number(source.units) + " " + unit(source) : "";
+  }
+  function tree() {
+    function jackCard(p, i) {
+      const open = p.options?.filter((o) => o.lease).length || 0;
+      const title = deviceName(p);
+      const text = open ? open + " active" : p.epoch ? p.options.length + " options" : "Empty";
+      return `<button data-socket="${i}" aria-pressed="${selected === i}" class="h79-jack ${!p.epoch ? "empty" : ""} ${open ? "active" : ""}">
+        <span>${portName(p.path)}<i></i></span>${icon(p.fixture)}
+        <strong>${title}</strong><small>${text}</small><small data-counter="${i}">${activity(p)}</small></button>`;
+    }
+    const group = (name, first, end) => `<div><div class="h79-rail">${name}</div>
+      <div class="h79-bank">${state.ports.slice(first, end).map((p, j) => jackCard(p, first + j)).join("")}</div></div>`;
+    $("h79-tree").innerHTML = group("Main hub", 0, 3) + group("Second hub · via port 1", 3, 7);
+  }
+
+  function detail() {
+    const p = state.ports[selected];
+    const heading = `<p class="h79-small">Socket ${portName(p.path)}${p.epoch ? "　/　" + (state.fixtures[p.fixture]?.source ?? "Custom") : ""}</p>`;
+    $("h79-import").hidden = !!p.epoch;
+    if (!p.epoch) {
+      $("h79-detail").innerHTML = heading + '<h2>Add a device</h2><div class="h79-pick">' +
+        state.fixtures.map((f, index) => `<button data-plug="${index}">${icon(index)}
+          <span>${f.name}<small>${f.source}</small></span></button>`).join("") + "</div>";
+      return;
+    }
+    const rows = p.options.map((o, j) => {
+      const format = o.hz ? o.channels + "ch · " + o.bits + " bit · " + o.hz / 1000 + " kHz" :
+        o.kind === "Storage" ? "Read only · 512 B blocks" : o.kind === "APC panel" ? "Cable 2 · Pads + LED replies" :
+        (o.kind === "MIDI IN" ? "From device" : "To device") + " · Cable " + (o.cable + 1);
+      const extra = "IF " + o.interface + (o.alt ? "." + o.alt : "") + " · EP " + hex(o.ep) + (o.ep2 ? " + " + hex(o.ep2) : "") +
+        (o.hz ? " · " + (o.packet + o.feedback) + " B/ms" : "");
+      const status = o.lease ? number(o.units) + " " + unit(o) : o.status === "ok" ? number(o.bufferBytes) + " B" : o.status;
+      return `<div class="h79-option ${o.lease ? "live" : ""}">
+        <div><b>${jack(o)}</b><small>${format}</small><small>${extra}</small></div>
+        <span class="h79-count ${o.status !== "ok" && !o.lease ? "blocked" : ""}" data-units="${j}">${status}</span>
+        <button data-stream="${j}" aria-label="${o.lease ? "Close" : "Open"} ${jack(o)}" aria-pressed="${!!o.lease}">${o.lease ? "Close" : "Open"}</button></div>`;
+    }).join("");
+    $("h79-detail").innerHTML = `<div class="h79-bar"><div>${heading}<h2>${deviceName(p)}</h2></div>
+      <button id="h79-remove">Unplug</button></div>
+      <p class="h79-id">${usbId(p.vid)}:${usbId(p.pid)} · USB #${p.addr} · Session ${p.epoch} · ${p.size} B</p>
+      ${rows || "<p>No supported streams in this configuration.</p>"}
+      ${p.skipped ? '<p class="h79-hint">Some audio modes need a supported clock or format.</p>' : ""}
+      ${p.options.some(o => o.kind === "APC panel" && o.lease) ? '<button id="h79-pad">Simulate a pad press</button>' : ""}`;
+  }
+  function budget() {
+    const l = state.limits;
+    function bar(name, value, max, suffix) {
+      return `<div class="h79-meter"><span>${name}</span><b>${number(value)} / ${number(max)} ${suffix}</b>
+        <meter min="0" max="${max}" value="${value}" aria-label="${name}"></meter></div>`;
+    }
+    $("h79-resources").innerHTML =
+      bar("Devices", state.devices, l.devices, "") + bar("MIDI interfaces", state.midiInterfaces, l.midi, "") +
+      bar("Transfer pipes", state.pipes, l.pipes, "") + bar("Stream buffers", state.bufferBytes, l.buffers, "B") +
+      bar("Audio + feedback", state.bytesPerMs, l.bytes, "B/ms") +
+      bar("Periodic time", Math.round(state.periodicNs / 1000), l.ns / 1000, "µs/ms") +
+      `<p class="h79-id">${state.streams} / ${l.streams} streams · ${state.descriptorBytes} B parsed</p>
+       <p class="h79-hint">${number(state.fixedBytes)} B fixed SRAM, including the ${l.buffers / 1024} KiB pool.</p>`;
+    $("h79-limit").checked = state.packetLimit === 64;
+    $("h79-release").disabled = !state.streams;
+  }
+  function journal() {
+    $("h79-clock").textContent = number(state.ms) + " ms";
+    $("h79-log").innerHTML = trace.slice(-9).reverse().map((e) => {
+      const item = (e.path ? "Port " + portName(e.path) + " · " : "") + e.op + (e.kind ? " " + jack(e) : "");
+      return `<div class="h79-event"><span>${number(e.ms)} ms</span><strong>${item}</strong>
+        <span class="${e.result === "ok" ? "" : "blocked"}">${e.result === "ok" ? e.streams + " open" : e.result}</span>
+        <span>${number(e.bufferBytes)} B</span><span>${e.bytesPerMs} B/ms</span></div>`;
+    }).join("");
+  }
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+    $("h79-play").textContent = "▶ Run clock";
+    $("h79-play").setAttribute("aria-pressed", "false");
+  }
+  function action(op, a = 0, b = 0, c = 0, data = "") {
+    state = JSON.parse(request(op, a, b, c, data));
+    if (op === "scene") {
+      const row = state.events.at(-1);
+      const audio = row.active.find((s) => s.path === 260 && s.hz);
+      const expected = a === 2 ? 2057223990 : a === 3 ? 3502156083 : 0;
+      $("h79-reference").textContent = expected ?
+        (audio?.fnv32 === expected ? "✓ " + number(audio.payloadBytes) + " PCM bytes · " + audio.kind +
+          " checksum matches the uninterrupted native run" : "PCM checksum differs from the native reference") :
+        "Most recent events first · Download the last 2,000 events in time order.";
+      stop();
+      trace = [];
+      selected = [3,0,3,1,0,6][a];
+      $$("[data-scene]").forEach((el) => el.setAttribute("aria-pressed", +el.dataset.scene === a));
+    }
+    trace.push(...state.events);
+    if (trace.length > 2000) trace.splice(0, trace.length - 2000);
+    journal();
+    const last = state.events.at(-1);
+    music.streams(last, state.ports, op === "advance");
+    if (op === "advance") {
+      $$("[data-counter]").forEach((el, i) => { el.textContent = activity(state.ports[i]); });
+      const p = state.ports[selected];
+      p.options?.forEach((o, i) => {
+        if (o.lease) document.querySelector(`[data-units="${i}"]`).textContent = number(o.units) + " " + unit(o);
+      });
+      return;
+    }
+    tree();
+    detail();
+    budget();
+    const note = $("h79-note");
+    note.classList.toggle("warn", last.result !== "ok");
+    note.textContent = op === "scene" ? scenes[a] : last.result !== "ok" ? last.result + ". Existing streams are unchanged." :
+      op === "unplug" ? "Device removed. Only its own streams were released." :
+      op === "plug" || op === "custom" ? "Discovered. Open any listed stream to allocate its buffers." :
+      op === "release" ? "All streams released. Devices remain discoverable." :
+      op === "pad" ? "Pad 1 pressed. Simulated LED reply on cable 2 · " + last.ledPacket.map(hex).join(" ") :
+      op === "limit" ? "Packet limit set to " + state.packetLimit + " B." :
+      (op === "open" ? "Opened " : "Closed ") + jack(last) + " on socket " + portName(last.path) + ".";
+  }
+  $("h79-scenes").onclick = (ev) => {
+    const btn = ev.target.closest("[data-scene]");
+    if (btn) action("scene", +btn.dataset.scene);
+  };
+  $("h79-tree").onclick = (ev) => {
+    const btn = ev.target.closest("[data-socket]");
+    if (!btn) return;
+    selected = +btn.dataset.socket;
+    $$("[data-socket]").forEach((el) => el.setAttribute("aria-pressed", el === btn));
+    detail();
+  };
+  $("h79-detail").onclick = (ev) => {
+    const btn = ev.target.closest("button");
+    if (!btn) return;
+    const p = state.ports[selected];
+    if (btn.id === "h79-remove") action("unplug", p.epoch);
+    if (btn.id === "h79-pad") action("pad", state.panel);
+    if (btn.hasAttribute("data-plug")) action("plug", selected, +btn.dataset.plug);
+    if (btn.hasAttribute("data-stream")) {
+      const i = +btn.dataset.stream;
+      const o = p.options[i];
+      if (o.lease) action("close", o.lease);
+      else action("open", p.epoch, i);
+      document.querySelector('[data-stream="' + i + '"]')?.focus({ preventScroll: true });
+    }
+  };
+  $("h79-form").onsubmit = (ev) => {
+    ev.preventDefault();
+    const ids = parseInt($("h79-vid").value + $("h79-pid").value, 16);
+    action("custom", selected, ids, +$("h79-hz").value, $("h79-hex").value);
+  };
+  $("h79-limit").onchange = () => action("limit", Number($("h79-limit").checked));
+  $("h79-step").onclick = () => action("advance", 250);
+  $("h79-play").onclick = () => {
+    if (timer) return stop();
+    timer = setInterval(() => action("advance", 250), 250);
+    $("h79-play").textContent = "Ⅱ Pause";
+    $("h79-play").setAttribute("aria-pressed", "true");
+  };
+  $("h79-release").onclick = () => { stop(); action("release"); };
+  $("h79-export").onclick = () => {
+    const blob = new Blob([trace.map((e) => JSON.stringify(e)).join("\n") + "\n"], { type: "application/x-ndjson" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "miniMIDI-hub.jsonl";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+  action("scene", 0);
+  return { stop };
+}
+
+// R45 trace. Keep the two clock origins and the pad traffic explicit.
+function timingReport() {
+  const traces = JSON.parse($("r45-data").textContent);
+  const scheduled = $("r45-scheduled"), live = $("r45-live");
+  const count = (n) => n.toLocaleString("en-US");
+  const ms = (us) => (Math.round(us) / 1000).toFixed(3);
+  const available = traces.live.length === 2 && traces.live.every((t) => t.latency_us.length);
+  live.disabled = !available;
+  $("r45-availability").textContent = available ? "Two separate measurements" : traces.liveNote;
+  function show(played) {
+    const rows = played ? traces.live : traces.replay;
+    scheduled.setAttribute("aria-pressed", !played);
+    live.setAttribute("aria-pressed", played);
+    $("r45-start").textContent = (played ? "APC key packet at C" : "Scheduled MIDI on C") +
+      " → Studio Zero → first nonzero audio packet back at C";
+    $("r45-cards").innerHTML = rows.map((r, i) => {
+      const values = r.latency_us;
+      const pads = Array.from({length: 40}, (_, j) =>
+        '<i' + (i && (j === 7 || j === 32) ? ' class="lit"' : '') + '></i>').join("");
+      return `<article>
+          <div class="r45-pad" aria-hidden="true">${pads}</div>
+          <p class="r45-caption">${i ? "Busy" : "Idle"} pads · median</p>
+          <strong>${ms(r.median_us)} <small>ms</small></strong>
+          <p>${ms(Math.min(...values))}–${ms(Math.max(...values))} ms across ${values.length} attacks</p>
+          <div>${r.pairs}/${r.attacks} paired · ${count(r.led_messages)} LED messages</div>
+          <div>${count(r.packets)} audio packets · ${r.gaps} gaps</div>
+        </article>`;
+    }).join("");
+    const notes = $("r45-notes");
+    const scale = Math.max(8, Math.ceil(Math.max(...rows.flatMap((r) => r.latency_us)) / 1000));
+    const size = Math.max(...rows.map((r) => r.latency_us.length));
+    function select(n) {
+      for (const [j, btn] of [...notes.children].entries()) btn.setAttribute("aria-pressed", n === j);
+      $("r45-attack").textContent = "Attack " + (n + 1) + " of " + size;
+      $("r45-bars").innerHTML = rows.map((r, i) => {
+        const us = r.latency_us[n];
+        return `<div><b>${i ? "Busy" : "Idle"}</b><span><i style="width:${(us || 0) / (10*scale)}%"></i></span>
+          <strong>${us ? ms(us) + " ms" : "—"}</strong></div>`;
+      }).join("");
+    }
+    notes.replaceChildren();
+    for (let n = 0; n < size; n++) {
+      const btn = document.createElement("button");
+      btn.textContent = played ? n + 1 : ["D4", "A4", "C5", "D5"][n % 4];
+      btn.setAttribute("aria-label", "Attack " + (n + 1) + (played ? "" : " " + btn.textContent));
+      btn.onclick = () => { select(n); music.timing(n); };
+      notes.append(btn);
+    }
+    select(0);
+    $("r45-caption").textContent = "0–" + scale + " ms · " + (played ?
+      "Clean attacks in order of arrival. Each pass has its own notes." :
+      "Two repeats of D4, A4, C5, D5. Each note lasts 120 ms.");
+    const cpu = traces.cpu[played ? "live" : "replay"];
+    const workload = cpu.map(([usb, dsp]) => usb.toFixed(2) + "% / " + dsp.toFixed(2) + "%").join(" idle and ");
+    $("r45-details").textContent = "Busy pads received four colour messages every 2 ms. Only two corners were lit. " +
+      rows.reduce((a,r) => a+r.excluded,0) + " attacks excluded. " +
+      (played ? "Player timings are shown without the keys. " :
+        "Replay uses the R19 score. C ignored " + traces.rejected + " physical key messages during replay. ") +
+      "Studio USB / DSP average load reached " + workload + (played ? " across both phases." : " busy.");
+  }
+  scheduled.onclick = () => show(false);
+  live.onclick = () => show(true);
+  show(available);
+}
+timingReport();
+
+// R84. The session owns only its partial line and pending replies.
+// Refresh from the applied settings owner on every new attachment.
+function recordingSession() {
+  const panel = $("s84-controls"), link = $("s84-link");
+  const controls = panel.querySelectorAll("[data-session]");
+  const message = (s) => ($("s84-response").textContent = s);
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const buttons = [link, ...controls];
+  let port, reader, writer, remainder = "", latest;
+  $("s84-jump").onclick = (e) => {
+    e.preventDefault();
+    panel.scrollIntoView();
+    link.focus({preventScroll:true});
+  };
+  function update(busy) {
+    panel.setAttribute("aria-busy", String(busy));
+    link.textContent = port ? "Disconnect" : "Connect R84";
+    buttons.forEach((b) => (b.disabled = busy || (b !== link && !port)));
+  }
+  async function close() {
+    try {
+      if (reader) {
+        try { await reader.cancel(); } finally { reader.releaseLock(); }
+      }
+    } finally {
+      writer?.releaseLock();
+      const p = port;
+      port = reader = writer = latest = null;
+      remainder = "";
+      for (const id of ["mode","revision","storage","frame"]) $("s84-" + id).textContent = "—";
+      if (p) await p.close();
+    }
+  }
+  async function connect() {
+    if (!navigator.serial) throw Error("Use Chrome or Edge on HTTPS or localhost.");
+    port = await navigator.serial.requestPort({filters:[{usbVendorId:0xcafe,usbProductId:0x4084}]});
+    await port.open({baudRate:115200});
+    await port.setSignals({dataTerminalReady:true});
+    reader = port.readable.getReader();
+    writer = port.writable.getWriter();
+    await wait(60);
+  }
+  const send = (s) => writer.write(new TextEncoder().encode(s));
+  async function ask(line) {
+    await send(line + "\n");
+    const until = performance.now() + 1800;
+    while (!remainder.includes("\n")) {
+      let timer;
+      const timeout = new Promise((_,reject) => {
+        timer = setTimeout(() => reject(Error("Reply missing. Reconnect to read back.")), until-performance.now());
+      });
+      const {done,value} = await Promise.race([reader.read(),timeout]).finally(() => clearTimeout(timer));
+      if (done) throw Error("Control session ended. Reconnect to read back.");
+      remainder += new TextDecoder().decode(value);
+      if (remainder.length>1024) throw Error("Unexpected Studio response.");
+    }
+    const cut = remainder.indexOf("\n");
+    const response = remainder.slice(0,cut).trim();
+    remainder = remainder.slice(cut+1);
+    return response;
+  }
+  async function readback(answer) {
+    const current = await ask("mm.seq.recordStart()");
+    const match = /^read\t(play|firstNote)\t(\d+)$/.exec(current);
+    if (!match) throw Error("Unexpected settings reply.");
+    const storage = await ask("mm.seq.storage()");
+    const state = await ask("mm.seq.state()");
+    const scope = await ask("!scope");
+    const v = storage.split("\t"), t = state.split("\t");
+    if (v.length!==5 || v[0]!=="ramOnly" || t.length!==5 || !scope.startsWith("played=")) {
+      throw Error("Unknown Studio build.");
+    }
+    latest = match[1];
+    $("s84-mode").textContent = latest==="play" ? "On Play" : "First note";
+    $("s84-revision").textContent = match[2];
+    $("s84-storage").textContent = v[2]==="dirty" ? "RAM · modified" : "RAM · baseline";
+    $("s84-frame").textContent = t[0]==="true" ? Number(t[3]).toLocaleString("en-US")+" frames" :
+      Number(t[1])>=0 ? "Armed" : "Stopped";
+    message(answer?.startsWith("busy") ? "Busy · Mode unchanged. Stop before editing." :
+      "Board readback · " + current.replaceAll("\t"," ") + " · media closed");
+    return {answer,current,storage,state,scope};
+  }
+  async function act(key) {
+    if (key==="link") {
+      if (port) {
+        await close();
+        message("Disconnected · Reconnect to read the current state.");
+        return;
+      }
+      await connect();
+      return readback();
+    }
+    if (key==="lost" || key==="partial") {
+      const mode = latest==="play" ? "firstNote" : "play";
+      if (key==="partial") await send("mm.seq.recordStart('fir");
+      else await send("local a,b,c=mm.seq.recordStart('"+mode+"'); mm.sleep(600); print(a,b,c)\n");
+      await wait(65);
+      await close();
+      message("Disconnected · Outcome unknown. Reconnect to read back before retrying.");
+      return;
+    }
+    const cmd = {
+      play:"mm.seq.recordStart('play')", firstNote:"mm.seq.recordStart('firstNote')",
+      start:"mm.seq.play()", stop:"mm.seq.stop()", arm:"mm.seq.record(3)"
+    }[key];
+    return readback(cmd ? await ask(cmd) : null);
+  }
+  for(const button of buttons) button.onclick=async()=>{
+    update(true);
+    delete panel.dataset.result;
+    try {
+      const result=await act(button.dataset.session || "link");
+      panel.dataset.result=JSON.stringify(result || {closed:true});
+    } catch (e) {
+      await close().catch(()=>{});
+      message(e.message);
+      panel.dataset.result=JSON.stringify({error:e.message});
+    } finally { update(false); }
+  };
+  update(false);
+}
+recordingSession();
+
+// A recorded take. Waveform and DTR markers come from the same
+// verified run. Only explicit playback opens audio.
+function sessionTrace() {
+  const take = JSON.parse($("s84-data").textContent);
+  if (!take) {
+    $("s84-report").hidden = true;
+    return;
+  }
+  const {played, mismatch, windows, timing, peaks} = take;
+  const number = n => n.toLocaleString("en-US");
+  const x = frame => 960 * frame / played;
+  const svg = $("s84-wave");
+  const peak = Math.max(...peaks);
+  const bars = peaks.map((value, i) => {
+    const h = Math.max(0.7, value / peak * 49);
+    return 'M' + (i*4+2) + ' ' + (61-h) + 'v' + (h*2);
+  });
+  svg.innerHTML = windows.map(w =>
+    '<rect x="' + x(w.begin) + '" width="' + x(w.frames) + '" height="122"/>').join("") +
+    '<path d="' + bars.join(" ") + '" stroke-width="2.4"/>';
+  $("s84-take").textContent = number(played) + " stereo frames · " + mismatch +
+    " mismatches · " + timing.sofErrors + " USB frame gaps";
+  $("s84-cost").textContent = "Rendering, checksum and queueing took " + timing.meanRenderUs +
+    " µs on average and " + timing.worstRenderUs + " µs at worst per 1,000 µs packet. This measures part of one core.";
+  const stories = [
+    "Studio reopened. First note was still selected.",
+    "Studio sent On Play, then closed before the reply. Readback confirmed the change without a retry.",
+    "The UART replay chose On Play while Studio was away. Both controls read the same revision."
+  ];
+  const buttons = windows.map((w, index) => {
+    const b = document.createElement("button");
+    b.innerHTML = "<span>0" + (index + 1) + "　" + w.label + "</span><b>" + w.ms + " ms</b>";
+    b.onclick = () => {
+      music.reconnect(index);
+      buttons.forEach((v, i) => v.setAttribute("aria-pressed", i === index));
+      svg.querySelectorAll("rect").forEach((r, i) => r.classList.toggle("selected", i === index));
+      $("s84-caption").textContent = "Rev " + w.revision + " · " + number(w.frames) +
+        " frames while disconnected. " + stories[index];
+    };
+    $("s84-picks").append(b);
+    return b;
+  });
+  buttons[1].click();
+}
+sessionTrace();

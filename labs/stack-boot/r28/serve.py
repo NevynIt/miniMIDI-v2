@@ -2,6 +2,8 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from itertools import product
 import json
+import gzip
+from preview import sampler
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -24,6 +26,20 @@ def serve():
     root = Path(__file__).with_name("web")
     assets = {"/" + name: (mime, (root / name).read_bytes()) for name, mime in
               [("index.html", "text/html"), ("style.css", "text/css"), ("app.js", "text/javascript")]}
+    assets["/sound.js"] = ("text/javascript", (root/"sound.js").read_bytes())
+    assets["/sampler.pcm"] = ("application/octet-stream", sampler())
+    assets["/switchback.pcm"] = ("application/octet-stream", gzip.decompress((root/"switchback.pcm.gz").read_bytes()))
+    recovery = root.parents[1] / "r40"
+    for name, mime in [("r40.html", "text/html"), ("r40.js", "text/javascript"),
+                       ("results/cases.json", "application/json")]:
+        assets["/" + name] = (mime, (recovery / name).read_bytes())
+    for name, mime in [("r41.html", "text/html"), ("r41.js", "text/javascript"),
+                       ("results/times.json", "application/json"),
+                       ("full/results/times.json", "application/json")]:
+        assets["/" + name] = (mime, (root.parents[1] / "r41" / name).read_bytes())
+    assets["/uart.json"] = ("application/json", (root.parents[1] / "r73/results/times.json").read_bytes())
+    for name,mime in [("r44.html","text/html"),("r44.js","text/javascript"),("results/r44.json","application/json")]:
+        assets["/"+name]=(mime,(root.parents[1]/"r44"/name).read_bytes())
     assets["/"] = assets["/index.html"]
     assets["/models.json"] = ("application/json", json.dumps(models()).encode())
 

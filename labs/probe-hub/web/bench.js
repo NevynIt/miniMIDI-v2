@@ -27,7 +27,7 @@ const facts=[
   ['Passed','Silent USB duplex','On the unplugged audio adapter only, C sent 192 bytes of digital silence and discarded 96 input bytes per millisecond. A five-second simultaneous run completed all 5,000 transfers each way. No analog quality test.'],
   ['Recovered','USB discovery on C','The APC appeared in four of six early warm starts. C now retries discovery twice on the affected port. All 30 warm starts on the installed image showed all five entries at the first check, about 3.65 s after reboot. Two starts used recovery. The light test can use B alone if the APC stays unavailable.'],
   ['Watch','Debugging A’s USB experiment','OpenOCD crashed on exit with A’s experimental USB device active. Disconnecting that device in firmware restored SWD operations. The installed workbench leaves A’s USB device off.'],
-  ['Excluded','Speaker outputs','The interface has no audio controls. The local amplifier paths on A and C stay idle. A’s microphone shares its clocks with the amplifier.']
+  ['Excluded','Speaker outputs','Sound previews run only in the browser. The amplifier paths on A and C stay idle. A’s microphone shares its clocks with the amplifier.']
 ];
 function pcb(color){
   const edge=[...Array(20)].map((_,i)=>'<circle cx="'+(23+i*8)+'" cy="0" r="2.5" stroke="#deb56a" stroke-width="1.75" fill="#132628"/>').join('');
@@ -43,11 +43,16 @@ for(const [state,title,desc] of facts){
   $('#entries').append(row);
 }
 function route(){
-  const results=location.hash==='#results';
-  $('#benchView').hidden=results; $('#resultsView').hidden=!results;
+  const results=location.hash==='#results', timing=location.hash==='#r38';
+  const fromTiming=!$('#releaseView').hidden;
+  $('#benchView').hidden=results||timing;
+  $('#resultsView').hidden=!results;
+  $('#releaseView').hidden=!timing;
+  $('.intro').hidden=$('#pair').hidden=timing;
   for (const a of all('nav a')) a.removeAttribute('aria-current');
-  all('nav a')[results?1:0].setAttribute('aria-current','page');
+  $('nav a[href="'+(timing?'#r38':results?'#results':'#bench')+'"]').setAttribute('aria-current','page');
   window.scrollTo(0,0);
+  if(fromTiming&&!timing)refresh();
 }
 window.addEventListener('hashchange',route);route();
 let ws,paired=false,busy=false,active=false,color='G',toastId,clockDelta=0,mode='Read-only',camAllowed=false;
@@ -64,6 +69,55 @@ function log(message,notify=true){
 }
 const shades={R:'#ff7167',G:'#5cffaf',B:'#5ab4ff'};
 let shade='G', padTimer, portStamp=0;
+// These are local interpretations of display and test data. Previewing a
+// phrase never sends anything. Passive inventory refreshes stay quiet.
+const {degree,note}=ProbeSound;
+const lightSteps=['tagMIDI','ledR00','padR00','ledG10','padG18','ledB21','padB39','clear','padOff'];
+const boardKey=[50,54,57];
+let bufferNotes=()=>[], bitNotes=()=>[], padNumber='00';
+function visualNotes(op,at=0) {
+  if (op.startsWith('tag')) {
+    return [...op.slice(3)].map((c,i)=>note(degree(parseInt(c,36)%12),at+i*.12,.3));
+  }
+  if (/^(led|pad)[RGB]\d\d$/.test(op)) {
+    const n=Number(op.slice(4)), root={R:0,G:2,B:4}[op[3]];
+    const key=op.startsWith('pad')?degree(n%8)+Math.floor(n/8)*5:degree(n%11);
+    return [note(key+root,at,.43), note(key-12,at+.03,.34,.5)];
+  }
+  if (op==='grid'||op==='frame') {
+    const shape=op==='grid'?[0,2,0,2]:[0,2,4,0];
+    return shape.map((v,i)=>note(degree(v),at+i*.13,.26));
+  }
+  return [];
+}
+const pixelOp=()=>'led'+color+$('#pixel').value.padStart(2,'0');
+function sceneNotes() {
+  if(!$('#releaseView').hidden)return bitNotes();
+  if(!$('#resultsView').hidden)return bufferNotes();
+  if(!$('#panelC').hidden)return visualNotes('pad'+shade+padNumber);
+  const oled=$('#letters');
+  return [...visualNotes(oled.className==='border'?'frame':oled.className==='grid'?'grid':'tag'+oled.textContent),
+    ...visualNotes(pixelOp(),.53)];
+}
+const sound=ProbeSound.mount(document,sceneNotes);
+all('#boards details').forEach((details,i)=>{
+  details.ontoggle=()=>{
+    if(details.open)sound.play(()=>targets[i][6].split(' / ').map((pin,k)=>
+      note(boardKey[i]+(+pin%12),.17*k,.44)));
+  };
+});
+function replyNotes(rows) {
+  return rows.flatMap((r,i)=>{
+    if(r.error)return [];
+    if(r.output)return visualNotes(r.output);
+    const key=boardKey[r.slot-1], t=.16*i;
+    if(r.samples)return r.samples.map((ms,j)=>note(key+(j%3)*5,j*.09,.14,.4+Math.min(ms,10)/20));
+    if(r.devices)return ['hubs','studio','audio','apc'].flatMap((d,j)=>
+      r.devices[d]?[note(key+[0,5,7,12][j],t+j*.11,.26)]:[]);
+    return [note(key,t,.34)];
+  });
+}
+
 function inventory(devices){
   if(devices && devices.at<portStamp)return;
   portStamp=devices?.at||0;
@@ -97,16 +151,21 @@ for (const tab of all('.tabs button'))tab.onclick=()=>{
     other.setAttribute('aria-pressed',String(other===tab));
     $('#'+other.getAttribute('aria-controls')).hidden=other!==tab;
   }
+  sound.play();
 };
 for (const btn of all('[data-shade]'))btn.onclick=()=>{
   shade=btn.dataset.shade;
   for(const b of all('[data-shade]'))b.setAttribute('aria-pressed',String(b===btn));
+  sound.play();
 };
 for(let row=7;row>=0;row--)for(let col=4;col>=0;col--){
   const n=String(8*col+row).padStart(2,'0'), pad=document.createElement('button');
   pad.textContent=n;pad.id='pad'+n;
   pad.setAttribute('aria-label','Light APC pad '+n);
-  pad.onclick=()=>send('pad'+shade+n);
+  pad.onclick=()=>{
+    padNumber=n;
+    send('pad'+shade+n);
+  };
   $('#pads').append(pad);
 }
 function update(row,notify=false){
@@ -133,7 +192,7 @@ function update(row,notify=false){
   }
   if(row.output?.startsWith('led')){
     $('#pixel').value=+row.output.slice(4);
-    $('#colors [data-color="'+row.output[3]+'"]').click();
+    setColor(row.output[3]);
   }
   if(row.output==='clear'){
     $('#letters').textContent='';$('#letters').className='';
@@ -157,8 +216,7 @@ function advanceTour(msg){
     const b=msg.rows.find(row=>row.slot===2);
     if(!b || b.error){endTour();log('Light test needs B');return;}
     const apc=msg.rows.find(row=>row.slot===3)?.devices?.apc;
-    tour=apc?['tagMIDI','ledR00','padR00','ledG10','padG18','ledB21','padB39','clear','padOff']:
-      ['tagMIDI','ledR00','ledG10','ledB21','clear'];
+    tour=lightSteps.filter(op=>apc||!op.startsWith('pad'));
     if(!apc)log('APC unavailable · testing B’s OLED and strip only');
   }else if(msg.rows.some(row=>row.error)){
     endTour();log('Light test interrupted · outputs time out automatically');return;
@@ -170,6 +228,12 @@ function advanceTour(msg){
   tourTimer=setTimeout(()=>send(tour.shift()),hold?1800:520);
 }
 $('#tour').onclick=()=>{
+  if(!paired && sound.enabled){
+    // Compress the same tour into one phrase. No timers, pairing or sends.
+    sound.play(()=>lightSteps.flatMap((op,i)=>visualNotes(op,i===0?0:.6+(i-1)*.21)));
+    log('Light test · Browser preview only',false);
+    return;
+  }
   if(!paired)return pair();
   if(tour){
     endTour();log('Light test stopped · outputs time out automatically');return;
@@ -187,6 +251,7 @@ function setMode(){
   $('#tour').disabled=busy&&!tour;
 }
 async function refresh(){
+  if(!$("#releaseView").hidden)return;
   try{
     const response=await fetch('./observations.json',{cache:'no-store',signal:AbortSignal.timeout(3500)});
     if(!response.ok)throw Error();
@@ -261,6 +326,7 @@ $('#pairForm').onsubmit=e=>{
     advanceTour(msg);
     if(msg.error)return log(msg.error);
     msg.rows.forEach(row=>update(row,true));
+    if(!$('#benchView').hidden)sound.play(()=>replyNotes(msg.rows));
     if(msg.action==='check')log(msg.rows.filter(row=>!row.error).length+' of 3 boards verified');
   };
   socket.onclose=()=>{
@@ -271,6 +337,20 @@ $('#pairForm').onsubmit=e=>{
   };
 };
 function send(op){
+  if(!paired && sound.enabled){
+    if(op==='clear'||op==='padOff'){
+      if(op==='clear'){$('#letters').textContent='';$('#letters').className='';}
+      else $('#selection').textContent='Choose a pad';
+      sound.stop();
+      return;
+    }
+    const notes=visualNotes(op);
+    if(notes.length){
+      if(op.startsWith('pad'))$('#selection').textContent='Pad '+op.slice(4)+' · Browser preview only';
+      sound.play(()=>notes);
+      return;
+    }
+  }
   if(!paired)return pair();
   if(ws.readyState!==WebSocket.OPEN){endTour();return}
   if(busy)return;
@@ -283,11 +363,13 @@ for (const el of all('[data-op]')) el.onclick=()=>{
   }
   send(op);
 };
-for(const el of all('[data-color]')) el.onclick=()=>{
-  color=el.dataset.color;
-  for(const b of all('[data-color]'))b.setAttribute('aria-pressed',String(b===el));
+function setColor(c){
+  color=c;
+  for(const b of all('[data-color]'))b.setAttribute('aria-pressed',String(b.dataset.color===color));
   preview();
-};
+}
+const playPixel=()=>sound.play(()=>visualNotes(pixelOp()));
+for(const el of all('[data-color]'))el.onclick=()=>{setColor(el.dataset.color);playPixel();};
 function preview(){
   const n=+$('#pixel').value;
   $('#number').textContent='№ '+String(n).padStart(2,'0');
@@ -299,18 +381,18 @@ function preview(){
 for(let n=0;n<22;n++){
   const pixel=document.createElement('button');
   pixel.title='Select pixel '+n;pixel.setAttribute('aria-label',pixel.title);
-  pixel.onclick=()=>{$('#pixel').value=n;preview()};
+  pixel.onclick=()=>{$('#pixel').value=n;preview();playPixel()};
   $('#strip').append(pixel);
 }
-$('#pixel').oninput=preview;preview();
-$('#light').onclick=()=>send('led'+color+$('#pixel').value.padStart(2,'0'));
+$('#pixel').oninput=()=>{preview();playPixel();};preview();
+$('#light').onclick=()=>send(pixelOp());
 function tag(){
   $('#tag').value=$('#tag').value.toUpperCase().replace(/[^0-9A-Z]/g,'').slice(0,4);
   $('#letters').className='';$('#letters').textContent=$('#tag').value;
 }
-$('#tag').oninput=tag;$('#sendtag').onsubmit=e=>{e.preventDefault();tag();send('tag'+$('#tag').value)};
+$('#tag').oninput=()=>{tag();sound.play(()=>visualNotes('tag'+$('#tag').value));};$('#sendtag').onsubmit=e=>{e.preventDefault();tag();send('tag'+$('#tag').value)};
 $('#wipe').onclick=()=>$('#log').replaceChildren();
-log('Pair controls to run a silent test.',false);
+log('Pair controls to send requests to the bench.',false);
 refresh().then(camera);
 setInterval(refresh,5000);
 
@@ -343,7 +425,166 @@ async function study(){
     $('#margin').className=overflow.length?'bad':'ok';
     $('#margin').textContent=overflow.length?'Would fill on '+overflow.join(', '):'Above all observed peaks';
   }
-  $('#depth').oninput=change;change();
+  bufferNotes=()=>boards.map(([role,r],i)=>{
+    const depth=+$('#depth').value, full=r.queueFrames>=depth;
+    const key=boardKey['ABC'.indexOf(role)];
+    return note(key-(full?12:0),i*.25,full ? .1 : .24+.32*(1-r.queueFrames/depth));
+  });
+  $('#depth').oninput=()=>{change();sound.play();};
+  change();
   $('#study').hidden=false;
 }
 study().catch(()=>{$('#study').hidden=true});
+
+// Replay only the frozen records embedded by r38/page.py. No operator channel.
+async function releaseViewer() {
+  const view = $('#releaseView');
+  if (view.hidden || view.dataset.loaded) return;
+  view.dataset.loaded = 'true';
+  const file = JSON.parse($('#r38-data').textContent);
+  const bytes = x => Uint8Array.from(atob(x), c => c.charCodeAt(0));
+  $('#r38Download').href = URL.createObjectURL(new Blob([bytes(file.bundle)], {type:'application/zip'}));
+  const stream = new Blob([bytes(file.trace)]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const data = await new Response(stream).json();
+  const boards = ['A','B','C'], range = $('#r38Position'), wave = $('#r38Wave');
+  const frame = $('#r38Frame'), channel = $('#r38Channel'), edges = $('#r38Edges');
+  const runs = {
+    missed: ['Missed sync',data.modes.missed.opposedExample.index,'B skipped the first frame sync. Its queue never emptied, so the starvation guard never caught the one-frame offset.'],
+    guard: ['Guarded',6784,'Each pulse ends independently. An empty queue disables B until the next explicit arm. All assigned bits matched in this run.'],
+    base: ['Original',258,'All three outputs stay enabled. Sending a zero still drives the wire. This configuration requires three separate wires.'],
+    pulse: ['Timed pulses',336,'The output switches off after five system clock ticks. This sender can resume out of phase if data arrives late.'],
+    starve: ['Empty queue',800,'B ran out of DMA data at bit 32 of frame 2. It released and stayed off for the rest of the capture.'],
+    late: ['Late refill',data.modes.late.opposedExample.index,'After a delay of one channel B continued with old masks. Some of its pulses landed in another sender’s slot.'],
+    lockout: ['Refill blocked',data.modes.late.opposedExample.index,'The same delayed refill left B parked. Its remaining assigned bits were lost, but no other sender shared an enabled bit.'],
+    halt: ['Halted CPU',6784,'B’s core was halted before clocks started. PIO and DMA still consumed the finite schedule and released the pin.']
+  };
+  let mode, q;
+  for (const [id,[label,start]] of Object.entries(runs)) {
+    const button = document.createElement('button');
+    button.textContent = label;
+    button.dataset.run = id;
+    button.onclick = () => select(id, start);
+    $('#r38Cases').append(button);
+  }
+  data.frames.forEach((n,i) => {if (i) frame.add(new Option(n,i));});
+  for (let i=0;i<16;i++) channel.add(new Option(i,i));
+  const boundaries = new Map();
+  edges.add(new Option('Jump to a guarded handoff…',''));
+  for (const line of data.edges.trim().split('\n').slice(1)) {
+    const [epoch,kind,n,bit,a,b,index,status,,,gap,bin] = line.split(',');
+    const timing = status==='switch' ? gap+' ns' : status;
+    edges.add(new Option(`Map ${epoch} · ${n} / ${bit} · ${a} → ${b} · ${timing}`,index));
+    boundaries.set(+index,{a,b,status,gap,bin});
+  }
+  const owner = i => data.owners[Math.floor(i/16)];
+  const pattern = (lane,i) => data.words[data.modes[mode].pins[lane].charCodeAt(i)-65];
+  function draw() {
+    const width = wave.clientWidth;
+    if (!width) return;
+    const label = width<420 ? 47 : 67, colCount = Math.max(4,Math.min(12,Math.floor((width-label)/62)));
+    const step = (width-label-3)/colCount;
+    // Never draw a continuous transition across two disjoint capture windows.
+    const k = q>>8, n = data.frames[k];
+    const lo = (k-(k>1 && data.frames[k-1]===n-1 ? 1:0))*256;
+    const hi = (k+(data.frames[k+1]===n+1 ? 2:1))*256;
+    const start = Math.min(hi-colCount,Math.max(lo,q-Math.floor(colCount/2)));
+    wave.setAttribute('viewBox',`0 0 ${width} 228`);
+    let svg = `<rect x="${label+(q-start)*step}" width="${step}" height="228" rx="4" fill="#275963"/>`;
+    function text(x,y,value,color='#c4dadb',anchor='middle') {
+      svg+=`<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="12" fill="${color}">${value}</text>`;
+    }
+    text(0,15,'BIT',undefined,'start');
+    text(0,222,'OWNER',undefined,'start');
+    for (let j=0;j<colCount;j++) {
+      const i=start+j, x=label+j*step, color=i===q?'white':'#b8d5d9';
+      svg+=`<path d="M${x} 23v178" stroke="${i%256?'#39565c':'#d4e4e6'}"/>`;
+      text(x+step/2,15,i%256,color);
+      text(x+step/2,222,owner(i),color);
+    }
+    boards.forEach((b,lane)=>{
+      const y=68+60*lane, color=['#6ae7c3','#8fc7ff','#ffc782'][lane];
+      text(0,y-9,b+' GP'+(4+lane),color,'start');
+      svg+=`<path d="M${label} ${y}H${width}" stroke="#39565c"/>`;
+      let path='M'+label+' ', dots='';
+      for (let j=0;j<colCount;j++) {
+        const bits=pattern(lane,start+j), size=step/bits.length;
+        for (let r=0;r<bits.length;r++) {
+          const top=y-29*Number(bits[r]), end=label+j*step+(r+1)*size;
+          path+=(j||r?'V':'')+top+'H'+end;
+          dots+=`<circle cx="${end-size/2}" cy="${top}" r="2" fill="${color}"/>`;
+        }
+      }
+      svg+=`<path d="${path}" fill="none" stroke="${color}" stroke-width="1.8"/>`+dots;
+    });
+    wave.innerHTML=svg;
+  }
+  bitNotes=()=>{
+    // Slow down the captured bits. Keep the replay inside a contiguous run.
+    const score=[], run=data.modes[mode], k=q>>8;
+    const lo=(k-(k>1 && data.frames[k-1]===data.frames[k]-1?1:0))*256;
+    const hi=(k+(data.frames[k+1]===data.frames[k]+1?2:1))*256;
+    const start=Math.min(hi-8,Math.max(lo,q-3));
+    for(let i=start;i<start+8;i++){
+      const t=(i-start)*.128;
+      score.push(note(38,t,.094,i===q ? .9 : .4));
+      boards.forEach((_,lane)=>{
+        if (!pattern(lane,i).includes('1'))return;
+        const bit=Number(run.rx[0][i])>>(2-lane)&1;
+        score.push(note(boardKey[lane]+12*bit,t,.18,i===q ? .95 : .56));
+      });
+    }
+    return score;
+  };
+  function select(id,i,listen=true) {
+    mode=id;
+    q=Math.max(+range.min,Math.min(+range.max,i));
+    const k=q>>8, run=data.modes[id], edge=id==='guard' && boundaries.get(q);
+    range.value=q;
+    frame.value=k;
+    channel.value=(q%256)>>4;
+    edges.value=edge?q:'';
+    $('#r38Back').disabled=q===+range.min;
+    $('#r38Forward').disabled=q===+range.max;
+    for (const b of all('#r38Cases button')) b.setAttribute('aria-pressed',String(b.dataset.run===id));
+    $('#r38Index').textContent=`Frame ${data.frames[k]} · Bit ${q%256} · Channel ${channel.value}`;
+    const driven=boards.filter((_,lane)=>pattern(lane,q).includes('1'));
+    const readings=run.rx.map(rx=>driven.map(b=>Number(rx[q])>>(2-boards.indexOf(b))&1).join(''));
+    const agree=new Set(readings).size===1;
+    const conflict=agree && new Set(readings[0]).size>1;
+    const mark=$('#r38Mark');
+    mark.parentElement.classList.toggle('r38-alert',driven.length>1 || (driven.join('')||'-')!==owner(q));
+    mark.textContent=driven.length ? driven.join(' + ')+' enabled'+(conflict?' · Opposite values':'') : 'All three outputs off';
+    const evidence = agree ? 'All receivers saw '+driven.map((b,j)=>b+' = '+readings[0][j]).join(', ')+'.' :
+      'Receivers A / B / C saw '+readings.join(' / ')+' in enabled pin order.';
+    $('#r38Now').textContent=(owner(q)==='-'?'Unassigned. ':'Assigned to '+owner(q)+'. ')+
+      (driven.length ? evidence : 'A released line can retain its previous level.');
+    $('#r38Mode').textContent=`${run.multi} shared bits · ${run.opposed} opposed · ${run.missing} missing`;
+    $('#r38Explain').textContent=runs[id][2];
+    $('#r38Resolution').textContent=edge && edge.status==='switch'
+      ? `${edge.a} → ${edge.b} · Apparent gap ${edge.gap} ns. Moving one sample on each side changes it by ${edge.bin} ns. Clock skew and pad delay remain unbounded.`
+      : 'Each bit spans 81.38 ns. Samples are scaled to the local bit on each board. These digital traces cannot prove a positive electrical gap.';
+    const hit=run.opposedExample;
+    if (id!=='base' && hit && q===hit.index) {
+      $('#r38Resolution').textContent=`Apparent overlap ${-hit.estimate_ns} ns. One sample per board changes it by ${hit.bin_ns} ns. The traces have independent time bases.`;
+    }
+    draw();
+    if(listen)sound.play();
+  }
+  range.oninput=()=>select(mode,+range.value);
+  frame.onchange=()=>select(mode,+frame.value*256+q%256);
+  channel.onchange=()=>select(mode,(q>>8)*256+16*Number(channel.value));
+  edges.onchange=()=>{if(edges.value)select('guard',+edges.value);};
+  $('#r38Back').onclick=()=>select(mode,q-1);
+  $('#r38Forward').onclick=()=>select(mode,q+1);
+  $('#r38Worst').onclick=()=>select('guard',6784);
+  $('#r38Wrap').onclick=()=>select('guard',1280);
+  select('missed',runs.missed[1],false);
+  new ResizeObserver(draw).observe(wave);
+}
+function showRelease() {
+  releaseViewer().catch(()=>{
+    $('#r38Index').textContent='Trace unavailable. Download the evidence below.';
+  });
+}
+window.addEventListener('hashchange',showRelease);
+showRelease();

@@ -46,7 +46,7 @@
   .spectrum {margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
   #fft {height:155px;margin:6px 0}
   .guide {flex-wrap:wrap;gap:6px;margin:12px 0}
-  .guide p {flex:1}
+  .guide div {flex:1}
   .guide a {flex-basis:100%;margin-left:24px}
   #events td:nth-child(4),#events th:nth-child(4),#events td:nth-child(5),#events th:nth-child(5) {display:none}
   .title {padding:13px 10px}.title .row {gap:6px}
@@ -78,3 +78,6 @@
   #burst {font-size:11px}
   #count {padding:2px 3px}
 }
+#audition {font-size:13px;margin-top:3px}
+@media(max-width:640px){.safe{display:none}.top .sound-toggle{margin-left:auto}}
+@media(max-width:360px){.brand small{display:none}}

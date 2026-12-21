@@ -24,7 +24,7 @@ async function sourceFile(name) {
   return res.text()
 }
 let stopAudio = () => {}
-function listen(id, text, samples) {
+export function listen(id, text, samples) {
   const b = $(id)
   b.disabled = false
   b.onclick = () => {
@@ -32,7 +32,7 @@ function listen(id, text, samples) {
     stopAudio()
     if (playing) return
     const url = URL.createObjectURL(wav([samples()], rate))
-    const player = new Audio(url)
+    const player = labSound.media(new Audio(url))
     b.textContent = '■ Stop'
     b.dataset.playing = 'true'
     const stop = () => {

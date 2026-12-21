@@ -156,6 +156,10 @@ unsigned dap_execute(Hub &h, Packet &p, uint8_t *out) {
         unsigned op = b[input];
         if (compound && (op == Connect || op == Disconnect))
             return reject(h, id, out);
+#ifdef HUB_FOUR
+        if (op == Reset)
+            return reject(h, id, out);
+#endif
         bool harmless = op == Info || op == HostStatus || op == Disconnect;
         bool config = op == Clock || op == Configure || op == SwdConfig;
         if (!harmless && (!p.slot || (op == Connect ? h.active : (!config && !h.active))))

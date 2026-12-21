@@ -1,0 +1,87 @@
+R83 · YD A · 2026-12-20 UTC
+Selected lines from the local Probe Hub sessions. Each SRAM image identifier is SHA-256.
+No flash writes. Check and all four trials ended on the original image.
+
+Initial check
+2026-12-20T23:33:28Z OK STATUS slot=0 active=0 epoch=9955 queued=0 pending=0
+2026-12-20T23:33:28Z OK INFO serial=E6625887D3712437 board=waveshare_rp2040_zero profile=bench proto=1 run=0
+2026-12-20T23:33:28Z OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+2026-12-20T23:33:28Z OK PINS slot=1 swclk=26 swdio=27 tx=28 rx=29 run=255 run_enabled=0 uart=pio
+2026-12-20T23:33:28Z OK DIAG slot=1 enabled=0 baud=115200 rx=5182418 tx=2612059 overflow=13 errors=10
+2026-12-20T23:33:28Z SWD deselected, bridges off, OE and pulls 0
+probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+slot=1 role=A id=0 uid=5044187888936B1C
+heartbeat 2697803302 2697989716
+verified 1 49152 bytes, GP18-20 and PIO idle
+2026-12-20T23:33:29Z web-A-01604f693d9d GP2-22 released
+2026-12-20T23:33:29Z OK STATUS slot=0 active=0 epoch=9959 queued=0 pending=0
+2026-12-20T23:33:29Z OK INFO serial=E6625887D3712437 board=waveshare_rp2040_zero profile=bench proto=1 run=0
+2026-12-20T23:33:29Z OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+2026-12-20T23:33:29Z OK PINS slot=1 swclk=26 swdio=27 tx=28 rx=29 run=255 run_enabled=0 uart=pio
+2026-12-20T23:33:29Z OK DIAG slot=1 enabled=0 baud=115200 rx=5182454 tx=2612060 overflow=13 errors=10
+2026-12-20T23:33:29Z SWD deselected, bridges off, OE and pulls 0
+2026-12-20T23:33:29Z Lock released
+
+Pilot
+2026-12-20T23:39:58Z Slot A SRAM 6282fd4d53a72ff206311f8ee719f032abb1e2796b5e381bc9e771639743ad28 61036 bytes
+2026-12-20T23:39:59Z SWD flash UID 5044187888936B1C
+2026-12-20T23:40:02Z Startup 0x52383303 (125000000, 125000000, 0, 624994, 115207, 0, 0)
+2026-12-20T23:40:02Z SRAM verified, MPU on, GP2-22 and PIO idle
+2026-12-20T23:40:03Z b'R83 A 5044187888936B1C 125000000 RAM'
+slot=1 role=A id=0 uid=5044187888936B1C
+heartbeat 7200667 7383607
+verified 1 49152 bytes, GP18-20 and PIO idle
+2026-12-20T23:40:26Z web-A-01604f693d9d GP2-22 released
+2026-12-20T23:40:26Z OK STATUS slot=0 active=0 epoch=9971 queued=0 pending=0
+2026-12-20T23:40:26Z OK DIAG slot=1 enabled=0 baud=115200 rx=5230991 tx=2612083 overflow=13 errors=10
+2026-12-20T23:40:26Z SWD deselected, bridges off, OE and pulls 0
+2026-12-20T23:40:26Z Lock released
+
+R47
+2026-12-20T23:40:34Z Slot A SRAM 6282fd4d53a72ff206311f8ee719f032abb1e2796b5e381bc9e771639743ad28 61036 bytes
+2026-12-20T23:40:35Z SWD flash UID 5044187888936B1C
+2026-12-20T23:40:38Z Startup 0x52383303 (125000000, 125000000, 0, 625002, 115207, 0, 0)
+2026-12-20T23:40:38Z SRAM verified, MPU on, GP2-22 and PIO idle
+2026-12-20T23:40:38Z b'R83 A 5044187888936B1C 125000000 RAM'
+slot=1 role=A id=0 uid=5044187888936B1C
+heartbeat 7098062 7290296
+verified 1 49152 bytes, GP18-20 and PIO idle
+2026-12-20T23:43:08Z web-A-01604f693d9d GP2-22 released
+2026-12-20T23:43:08Z OK STATUS slot=0 active=0 epoch=9983 queued=0 pending=0
+2026-12-20T23:43:08Z OK DIAG slot=1 enabled=0 baud=115200 rx=5654652 tx=2612326 overflow=13 errors=10
+2026-12-20T23:43:08Z SWD deselected, bridges off, OE and pulls 0
+2026-12-20T23:43:08Z Lock released
+
+Cursor
+2026-12-20T23:43:38Z Slot A SRAM 3487d2c1601e9b9d590299e3b24602e2318a2bf1a174413468c083a9d806d0e4 61100 bytes
+2026-12-20T23:43:40Z SWD flash UID 5044187888936B1C
+2026-12-20T23:43:43Z Startup 0x52383303 (125000000, 125000000, 0, 625002, 115207, 0, 0)
+2026-12-20T23:43:43Z SRAM verified, MPU on, GP2-22 and PIO idle
+2026-12-20T23:43:43Z b'R83 A 5044187888936B1C 125000000 RAM'
+slot=1 role=A id=0 uid=5044187888936B1C
+heartbeat 7118439 7300253
+verified 1 49152 bytes, GP18-20 and PIO idle
+2026-12-20T23:46:11Z web-A-01604f693d9d GP2-22 released
+2026-12-20T23:46:11Z OK STATUS slot=0 active=0 epoch=9995 queued=0 pending=0
+2026-12-20T23:46:11Z OK DIAG slot=1 enabled=0 baud=115200 rx=6078313 tx=2612569 overflow=13 errors=10
+2026-12-20T23:46:11Z SWD deselected, bridges off, OE and pulls 0
+2026-12-20T23:46:11Z Lock released
+
+Speed and final handback
+2026-12-20T23:46:28Z Slot A SRAM 3b264d4740b988b0347232758c15035f876e54d2af8d96615d3739055ab88db1 71340 bytes
+2026-12-20T23:46:30Z SWD flash UID 5044187888936B1C
+2026-12-20T23:46:34Z Startup 0x52383303 (125000000, 125000000, 0, 624999, 115207, 0, 0)
+2026-12-20T23:46:34Z SRAM verified, MPU on, GP2-22 and PIO idle
+2026-12-20T23:46:34Z b'R83 A 5044187888936B1C 125000000 RAM'
+probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+slot=1 role=A id=0 uid=5044187888936B1C
+heartbeat 7127521 7311625
+verified 1 49152 bytes, GP18-20 and PIO idle
+2026-12-20T23:48:35Z web-A-01604f693d9d GP2-22 released
+2026-12-20T23:48:35Z OK STATUS slot=0 active=0 epoch=10007 queued=0 pending=0
+2026-12-20T23:48:35Z OK INFO serial=E6625887D3712437 board=waveshare_rp2040_zero profile=bench proto=1 run=0
+2026-12-20T23:48:35Z OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+2026-12-20T23:48:35Z OK PINS slot=1 swclk=26 swdio=27 tx=28 rx=29 run=255 run_enabled=0 uart=pio
+2026-12-20T23:48:35Z OK DIAG slot=1 enabled=0 baud=115200 rx=6501974 tx=2612812 overflow=13 errors=10
+2026-12-20T23:48:35Z SWD deselected, bridges off, OE and pulls 0
+2026-12-20T23:48:35Z Lock released

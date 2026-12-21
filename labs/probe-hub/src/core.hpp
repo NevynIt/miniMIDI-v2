@@ -1,6 +1,7 @@
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
+#include "ports.h"
 
 #ifndef HUB_REV
 #define HUB_REV "native"
@@ -8,6 +9,8 @@
 #endif
 #ifdef HUB_RESCUE
 #define HUB_VERSION "0.1"
+#elif defined(HUB_FOUR)
+#define HUB_VERSION "1.1"
 #else
 #define HUB_VERSION "1.0"
 #endif
@@ -20,7 +23,7 @@ struct Indicator {
         if (now - last < 50000 || full)
             return 0;
         last = now;
-        static constexpr uint32_t colors[] = {0x00000300, 0x00040000, 0x04000000, 0x03000300};
+        static constexpr uint32_t colors[] = {0x00000300, 0x00040000, 0x04000000, 0x03000300, 0x02020200};
         return colors[slot];
     }
 };
@@ -48,7 +51,7 @@ struct Port {
 };
 struct Device {
     const char *serial = "OFFLINE";
-    Port ports[3]{};
+    Port ports[HUB_PORTS]{};
     virtual void release() = 0;
     virtual bool reset(unsigned slot, bool run) = 0;
     virtual bool uart(unsigned slot, bool on) = 0;
@@ -66,6 +69,15 @@ struct Packet {
 struct Hub {
     explicit Hub(Device &device) : io(device) { log(Event::start); }
     Device &io;
+#ifdef HUB_FOUR
+    struct Attachment {
+        char uid[17]{};
+        unsigned generation = 0;
+        bool debug = false;
+    } attached[HUB_PORTS]{};
+    unsigned nextGeneration = 0;
+    void detach(unsigned port);
+#endif
     unsigned slot = 0;
     unsigned epoch = 1, commands = 0, rejects = 0, stale = 0, forced = 0, faults = 0, packets = 0;
     bool active = false;

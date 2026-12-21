@@ -62,7 +62,7 @@ static void floating(unsigned n) {
     gpio_disable_pulls(n);
 }
 static void run_line(unsigned s, bool release) {
-    if (!s || s > 3 || !(RUN_MASK & BIT_PIN(s - 1)))
+    if (!s || s > HUB_PORTS || !(RUN_MASK & BIT_PIN(s - 1)))
         return;
     unsigned n = pins[s - 1].run;
     gpio_put(n, 0);
@@ -102,7 +102,7 @@ void probe_set_swclk_freq(unsigned khz) {
     pio_sm_set_clkdiv_int_frac(pio0, SM, div, 0);
 }
 void probe_init(void) {
-    if (running || !slot || slot > 3)
+    if (running || !slot || slot > HUB_PORTS)
         return;
     const Pins p = pins[slot - 1];
     pio_sm_config c = probe_program_get_default_config(offset);
@@ -172,6 +172,7 @@ void probe_write_mode(void) {
     idle();
 }
 
+#ifndef HUB_FOUR
 // Configure the RP2040 multidrop debug port before programming the watchdog.
 // SWD v2 dormant activation, TARGETSEL uses a five-clock undriven ack window.
 static bool xfer(unsigned req, uint32_t *val) {
@@ -238,6 +239,15 @@ bool swd_reset(unsigned s, bool run) {
     swd_release();
     return ok && !failed;
 }
+
+#else
+// Never run RP2040-specific watchdog writes on an unidentified family.
+bool swd_reset(unsigned s, bool run) {
+    (void)s;
+    (void)run;
+    return false;
+}
+#endif
 
 unsigned swd_command(const uint8_t *req, uint8_t *out) {
     if (req[0] == ID_DAP_SWJ_Pins) {

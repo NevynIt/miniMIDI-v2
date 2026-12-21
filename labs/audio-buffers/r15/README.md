@@ -4,7 +4,7 @@
 
 **A 30-second stereo echo fits the planned 8 MiB bank. A five-minute overdub needs streaming.** With a modeled 2 ms write time, eight pages per queue handled a 50 ms pause. A 250 ms pause cost the reverse-head loop 18 writes. Moving to 32 pages kept the entire 601-second reverse-head take identical to its in-memory reference.
 
-R15 ran offline on 20 December 2026. **Only the read times come from hardware**, via Object Store’s [R13 trace](../../object-store/r13/README.md). Write speed, pauses, scheduling and memory profiles are simulations. The host actually wrote and reread bounded scratch files. Its disk speed contributes nothing to the simulated clock. No card, library, audio or bench device participated. All inputs were generated as numbers. The report is self-contained and silent.
+R15 ran offline on 20 December 2026. **Only the read times come from hardware**, via Object Store’s [R13 trace](../../object-store/r13/README.md). Write speed, pauses, scheduling and memory profiles are simulations. The host actually wrote and reread bounded scratch files. Its disk speed contributes nothing to the simulated clock. No card, library, audio or bench device participated. All inputs were generated as numbers. The self-contained report uses the shared Labs sound preference. Choose **Enable sound** if needed, then **Play tape** to hear each head’s logged misses applied to the first twelve Switchback notes at four times the original time scale.
 
 ## The tape
 

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "page": "Voice",
+  "picker": [98, 86, 24],
+  "cable": 1,
+  "status": 176,
+  "increment": 1,
+  "decrement": 127,
+  "knobs": [
+    {"knob": 1, "cc": 48, "key": "heat", "effectCC": 74},
+    {"knob": 2, "cc": 49, "key": "tone", "effectCC": 71},
+    {"knob": 3, "cc": 50, "key": "level", "effectCC": 7}
+  ],
+  "reserved": {"knob": 8, "owner": "Main"}
+}

@@ -11,6 +11,7 @@
 #include "audio.hpp"
 #include "command.hpp"
 #include "../adapter.hpp"
+#include "../operator_line.hpp"
 #include "engine.hpp"
 #ifndef MM_EXTERNAL_ENGINE
 #include "studio.hpp"
@@ -22,6 +23,7 @@
 extern void init_disk();
 extern unsigned disk_reads;
 namespace {
+lab::OperatorLine operatorLine;
 constexpr int N = engine::channels, block = engine::frames;
 using engine::Frame;
 using Queue = mm::Ring<Frame>;
@@ -64,9 +66,9 @@ void wake1() {
 }
 void setup_alarm(int id) {
     hardware_alarm_claim(id);
-    irq_set_exclusive_handler(TIMER_IRQ_0 + id, id ? wake1 : wake0);
+    irq_set_exclusive_handler(TIMER_ALARM_IRQ_NUM(timer_hw, id), id ? wake1 : wake0);
     hw_set_bits(&timer_hw->inte, 1u << id);
-    irq_set_enabled(TIMER_IRQ_0 + id, true);
+    irq_set_enabled(TIMER_ALARM_IRQ_NUM(timer_hw, id), true);
     systick_hw->rvr = 0xffffff;
     systick_hw->cvr = 0;
     systick_hw->csr = 5;
@@ -478,27 +480,13 @@ void service() {
             ++stats.drops;
     }
     // The operator console multiplexes the original lab commands with Lua.
-    static char buffer[96];
-    static unsigned used;
-    static bool invalid, bench;
     for (int k = 0; k < 128 && tud_cdc_available(); ++k) {
-        int c = tud_cdc_read_char();
-        if (!bench && c == '!' && lab::lineStart()) { bench = true; continue; }
-        if (!bench) { lab::input(char(c)); continue; }
-        if (c == '\n' || c == '\r') {
-            bench = false;
-            if (used || invalid) {
-                buffer[used] = 0;
-                if (invalid || !lab::special(buffer))
-                    command(invalid ? "" : buffer);
-                invalid = false;
-                used = 0;
+        char c = char(tud_cdc_read_char());
+        if (!operatorLine.consume(c, c == '!' && lab::lineStart(), [](const char* text) {
+                if (!lab::special(text)) command(text);
                 tud_cdc_write_flush();
-            }
-        } else if (c >= 32 && c <= 126 && used < sizeof(buffer) - 1)
-            buffer[used++] = c;
-        else
-            invalid = true;
+            }))
+            lab::input(c);
     }
 }
 } // namespace
@@ -633,7 +621,16 @@ bool tud_audio_tx_done_pre_load_cb(uint8_t, uint8_t, uint8_t, uint8_t) {
         ++stats.bad;
     return true;
 }
+void tud_cdc_line_state_cb(uint8_t, bool dtr, bool) {
+    if (!dtr) {
+        operatorLine.reset();
+        lab::disconnect();
+        tud_cdc_read_flush();
+        tud_cdc_write_clear();
+    }
+}
 void tud_umount_cb() {
+    operatorLine.reset();
     lab::disconnect();
     put(control.streaming, 0);
     capture_armed = false;

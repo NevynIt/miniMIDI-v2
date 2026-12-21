@@ -219,6 +219,9 @@ unsigned Instrument::active() const {
   return n;
 }
 void Instrument::panic() {
+#if MM_R86
+  if (controls) controls->stopped(true);
+#endif
   if (notify) notify(0, 0xb0, 120, 0);
   for (auto &v : bank)
     v = {};
@@ -228,10 +231,10 @@ void Instrument::panic() {
   if (delay) std::memset(delay, 0, memory.audio);
   fx->silence();
 }
-void Instrument::key(int note, int velocity) {
+void Instrument::key(int note, int velocity, bool pattern) {
   if (!velocity) {
     for (auto &v : bank)
-      if (v.key == note) v.amp = 0;
+      if (v.key == note && v.pattern == pattern) v.amp = 0;
     return;
   }
   int k = std::clamp(note + live.transpose, 0, 127);
@@ -240,7 +243,7 @@ void Instrument::key(int note, int velocity) {
     i++;
   if (i == voices) i = next++ % voices;
   auto delta = uint64_t(live.tuning[k] * (4294967296.0 / rate));
-  bank[i] = {0, uint32_t(delta), uint8_t(note), live.velocity[velocity]};
+  bank[i] = {0, uint32_t(delta), uint8_t(note), pattern, live.velocity[velocity]};
 }
 void Instrument::note(int n, int v) {
   if (n >= 0 && n <= 127 && v >= 0 && v <= 127) {
@@ -285,16 +288,16 @@ void Instrument::render(float *out) {
   ++blocks;
   for (int i = 0; i < frames; i++) {
     if (live.count && remaining == 0) {
-      if (last >= 0) key(last, 0);
+      if (last >= 0) key(last, 0, true);
       last = live.pattern[step++ % live.count];
       if (last < 128)
-        key(last, 96);
+        key(last, 96, true);
       else
         last = -1;
       remaining = unsigned(rate * 15 / live.bpm);
     }
     if (remaining && !--remaining && last >= 0) {
-      key(last, 0);
+      key(last, 0, true);
       last = -1;
     }
     int total = 0;

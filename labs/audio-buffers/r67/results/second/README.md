@@ -1,0 +1,1 @@
+The second image separated refill and receive requests by moving B and C transmit pairs to bits 40 through 247. The starvation run retained a C to A error. At position 1,493 the expected low was read high on A and low on B and C. The next revision gave A one additional system tick before sampling C during pulse transmission.

@@ -1,0 +1,47 @@
+[
+  {
+    "name": "lost",
+    "pages": 5,
+    "transfer": 389.99,
+    "response": 1584.55,
+    "state": "INTERRUPTED",
+    "version": 1,
+    "reset": null
+  },
+  {
+    "name": "corrupt",
+    "pages": 16,
+    "transfer": 814.98,
+    "response": 49.45,
+    "state": "INTERRUPTED",
+    "version": 1,
+    "reset": null
+  },
+  {
+    "name": "unapproved",
+    "pages": 16,
+    "transfer": 813.58,
+    "response": 1575.33,
+    "state": "INTERRUPTED",
+    "version": 1,
+    "reset": null
+  },
+  {
+    "name": "failed",
+    "pages": 16,
+    "transfer": 814.67,
+    "response": 910.65,
+    "state": "ROLLBACK_WDT",
+    "version": 1,
+    "reset": null
+  },
+  {
+    "name": "accepted",
+    "pages": 16,
+    "transfer": 813.85,
+    "response": 61.77,
+    "state": "CONFIRMED",
+    "version": 2,
+    "reset": 49.58
+  }
+]

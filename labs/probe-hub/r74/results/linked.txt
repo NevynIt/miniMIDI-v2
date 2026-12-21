@@ -1,0 +1,7 @@
+artifacts/zero/probe-hub-zero-four.elf: 6 functions, 11 interfaces, 17 non-control endpoints, DPRAM 2240/4096
+1.1-four-3329c2b7dee9 203 UF2 blocks 5a9a501d661921fdbae77793ae4dc997d620b725e945aef379679fc30cc1c609
+Old updater and old discovery reject the spare.
+profile flash_bytes static_ram_bytes heap_min stack reserve_total free_unreserved
+bench 51460 81264 2048 4096 87408 182928
+four 51844 89164 2048 4096 95308 175028
+build/r74/regression-bench.elf: 5 functions, 9 interfaces, 14 non-control endpoints, DPRAM 1920/4096

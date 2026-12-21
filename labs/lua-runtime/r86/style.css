@@ -1,0 +1,114 @@
+*{box-sizing:border-box}
+:root{--ink:#113832;--dim:#4d665e;--line:#cbd6cc;--lime:#d0f882;--dark:#113933;--orange:#ffc37c;--mono:ui-monospace,"DejaVu Sans Mono",monospace}
+body{margin:0;color:var(--ink);background:#f5f4ed;font:16px/1.48 system-ui,sans-serif}
+header,main,footer{width:min(1160px,93%);margin:auto}
+header,footer,.row,.intro,.brand,nav,#tour,.check{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer,.between,.intro,#tour,.check{justify-content:space-between}
+header,footer{padding:18px 0;font-weight:650;font-size:14px}
+header{border-bottom:1px solid var(--line)}
+nav{gap:20px}
+a{color:inherit;text-underline-offset:4px}
+.brand{text-decoration:none;letter-spacing:-.7px;font-size:20px;font-weight:800;gap:8px}
+.intro{padding:22px 0}
+h1,h2{line-height:1.04;letter-spacing:-.055em;margin:8px 0;font-weight:740}
+h1{font-size:clamp(38px,5.3vw,64px)}
+h1 span{color:#59836b;font-weight:450}
+h2{font-size:clamp(23px,3vw,32px);letter-spacing:-.04em}
+p{margin:6px 0 0;color:var(--dim);max-width:84ch}
+small,dt,#voices,#lamp,#mode,.keyvalue{font:650 12px/1.45 var(--mono);letter-spacing:.065em;text-transform:uppercase}
+button,select{color:var(--ink);padding:11px 15px;border:1px solid #b8cabb;border-radius:10px;background:white;font:650 14px/1.3 system-ui;cursor:pointer}
+button:hover,select:hover{border-color:var(--ink);filter:brightness(.96)}
+:focus-visible{outline:3px solid #df6727;outline-offset:3px}
+button:active{transform:translateY(1px)}
+:disabled{cursor:default}
+.lime{background:var(--lime);border-color:#a2c567}
+#panic{background:#ffdfcd;color:#822e0d;border-color:#dfa786}
+#tour,.check{border:1px solid #cedbc7;border-radius:15px;background:#e6eddc;padding:14px 18px}
+#tour p,#tour small{color:var(--ink);margin:0}
+#tour p{font-size:15px}
+.stage{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;align-items:start;margin:18px 0 34px}
+fieldset{min-width:0;border:1px solid var(--line);border-radius:20px;background:#fff;margin:0;padding:24px}
+#device{background:var(--dark);color:#eaf3e9;border-color:var(--dark);box-shadow:0 6px 0 #09201e;display:grid;gap:15px}
+.screen{background:#071f1e;padding:14px 16px;border-radius:10px;color:var(--lime)}
+#voices,#lamp{font-size:11px;letter-spacing:.025em;color:#bad7c8}
+canvas{display:block;width:100%;height:64px;margin:6px 0}
+#pattern{display:flex;gap:4px}
+#pattern i{flex:1;background:#355751;border-radius:1px;height:7px}
+#pattern i:nth-child(8n+1){background:#6f9884}
+#pattern i.on{background:var(--lime)}
+#device button{background:#22534b;color:#f1fff0;border-color:#426b62}
+#device button:hover{border-color:var(--lime);filter:brightness(1.12)}
+#device button[aria-pressed=true]{background:var(--lime);color:var(--dark);border-color:var(--lime)}
+#device button:disabled{opacity:.55}
+#switch{gap:6px}
+#switch button{padding:10px 24px}
+#knobs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.control{border:1px solid #426b62;border-radius:14px;padding:12px;background:#173f39}
+.keyvalue{color:#bbdacf}
+.control .row{gap:5px}
+.control button{width:39px;height:39px;font-size:20px;line-height:1;padding:0}
+.value{font-size:29px;font-weight:700;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.meter{height:5px;background:#062521;border-radius:5px;margin:10px 0 0;overflow:hidden}
+.meter i{display:block;background:var(--orange);height:100%}
+#k1 .meter i{background:var(--lime)}
+#pads{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:-9px}
+#device #pads button{padding:13px 0;border-radius:8px;font:650 15px var(--mono);box-shadow:0 3px 0 #071f1e}
+#device #pads button:before{display:block;margin:auto auto 10px;content:"";height:4px;width:17px;border-radius:4px;background:#84ac9e}
+#device #pads button[aria-pressed=true]:before{background:#19423d}
+.keys{display:flex;flex-wrap:wrap;gap:8px}
+.keys button{flex:1;padding:10px 8px;white-space:nowrap}
+.keys #external{flex:1.5}
+#keys,#params{font:12px var(--mono);color:#c1dfd1}
+#mode{color:#235548;border-radius:6px;padding:4px 8px;background:#e6f4ee}
+#mode.fault{background:#ffe5cb;color:#933609}
+#edit .row{margin:16px 0}
+#edit .row:first-child{margin:0 0 18px}
+#notice{background:#f3f5f0;padding:12px;border-left:3px solid #98b578;border-radius:3px;font-size:14px}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:14px 8px;margin:18px 0}
+dt{color:#556d64;font-size:11px}
+dd{font-weight:680;letter-spacing:-.04em;font-size:24px;margin:0}
+details{border-top:1px solid var(--line);padding:13px 0}
+summary{font-size:15px;font-weight:650;cursor:pointer}
+textarea{width:100%;padding:12px;background:#102e2e;color:#dbffd7;border:0;border-radius:10px;font:13px/1.55 var(--mono);resize:vertical;margin-top:12px}
+.fine{font-size:14px;max-width:100ch}
+#timing{border-block:1px solid var(--line);padding:26px 0 15px;scroll-margin-top:12px}
+.table{overflow:auto;margin:22px 0 12px;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums;background:white}
+td,th{padding:12px 14px;border-bottom:1px solid #dae1d7}
+th{background:#e6eddc}
+td:first-child,th:first-child{text-align:left;font-weight:650}
+tr:last-child td{border-bottom:0}
+#results tr:nth-child(4){background:#eff9d8}
+.check{margin:22px 0}
+.check p{font-size:14px;max-width:60ch;margin:0}
+@media(max-width:980px){
+ .stage{grid-template-columns:1fr}
+ #edit dl{grid-template-columns:repeat(4,1fr)}
+ .intro{padding-top:18px}
+}
+@media(max-width:600px){
+ header,footer{gap:15px}
+ nav{gap:12px}
+ header nav{font-size:12px}
+ header .brand{font-size:17px}
+ header .brand svg{width:26px;height:26px}
+ .stage{margin-top:13px}
+ fieldset{padding:14px;border-radius:15px}
+ #tour{padding:13px}
+ #tour button{padding:10px 12px}
+ small,.keyvalue,#mode,#lamp,#voices{font-size:10px}
+ #knobs{gap:7px}
+ .control{padding:9px}
+ .control button{width:32px;height:35px}
+ .value{font-size:24px}
+ #pads{gap:4px}
+ #device #pads button{font-size:12px}
+ #device button{font-size:13px}
+ #switch button{padding:10px 16px}
+ #device{gap:12px}
+ .screen{padding:11px}
+ #pattern{gap:2px}
+ #edit dl{grid-template-columns:1fr 1fr}
+ .keys #external{flex-basis:100%}
+ #revision{letter-spacing:0}
+}

@@ -89,14 +89,21 @@ template <size_t Capacity> class Take {
   Id serial_ = 0;
   Frame length_ = 0;
 
-  void insert(TakeRow row) {
-    size_t i = used_++;
-    if constexpr (Capacity > 1)
-      while (i && (data_[i - 1].event.frame > row.event.frame ||
-                   (data_[i - 1].event.frame == row.event.frame && data_[i - 1].id > row.id))) {
-        data_[i] = data_[i - 1];
-        --i;
-      }
+  template <class, size_t> friend class Retrospective;
+  static bool before(const TakeRow &a, const TakeRow &b) {
+    return a.event.frame < b.event.frame ||
+           (a.event.frame == b.event.frame && a.id < b.id);
+  }
+  // An edit only moves the neighbours crossed by this event.
+  void place(size_t i, const TakeRow &row) {
+    while (i && before(row, data_[i - 1])) {
+      data_[i] = data_[i - 1];
+      --i;
+    }
+    while (i + 1 < used_ && before(data_[i + 1], row)) {
+      data_[i] = data_[i + 1];
+      ++i;
+    }
     data_[i] = row;
   }
 
@@ -117,7 +124,7 @@ public:
     }
     const Id id = restored ? restored : serial_ + 1;
     serial_ = std::max(serial_, id);
-    insert({id, g});
+    place(used_++, {id, g});
     return {Status::Applied, id};
   }
   Result erase(Id id) {
@@ -131,9 +138,13 @@ public:
     return {Status::Invalid};
   }
   Result update(Id id, Gesture g) {
-    if (!g.valid() || g.frame >= length_ || !erase(id)) return {Status::Invalid};
-    insert({id, g});
-    return {Status::Applied, id};
+    if (!g.valid() || g.frame >= length_) return {Status::Invalid};
+    for (size_t i = 0; i < used_; ++i)
+      if (data_[i].id == id) {
+        place(i, {id, g});
+        return {Status::Applied, id};
+      }
+    return {Status::Invalid};
   }
   template <class Visit> void visit(Frame begin, Frame end, Visit emit) const {
     auto p = std::lower_bound(data_, data_ + used_, begin,
@@ -225,11 +236,17 @@ public:
     const auto &first = edges_[(cursor_ + 1) % marks];
     project = first.project;
     out.reset(w.end.frame - w.begin.frame);
-    for (uint64_t i = 0; i < w.rows; ++i) {
-      Gesture g = ring_[(first.next + i) % Capacity];
-      g.frame -= w.begin.frame;
-      out.add(g);
+    // push already validated the gestures and their order. The boundary
+    // checks above guarantee a complete half-open window that fits the spare.
+    size_t cursor = first.next % Capacity;
+    for (size_t i = 0; i < w.rows; ++i) {
+      auto &row = out.data_[i];
+      row.id = i + 1;
+      row.event = ring_[cursor];
+      row.event.frame -= w.begin.frame;
+      if (++cursor == Capacity) cursor = 0;
     }
+    out.serial_ = out.used_ = w.rows;
     return w;
   }
 };

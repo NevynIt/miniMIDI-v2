@@ -18,7 +18,7 @@
     </a>
     <span class="division">Virtual Rig</span>
     <nav><a href="#stack">Timeline</a><a href="#boards">Boards</a><a href="#evidence">Evidence</a></nav>
-    <span class="safe"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 7h3l5-4v14l-5-4H2Z M13 8l5 5m0-5-5 5"/></svg> Silent model</span>
+    <button id="listen" data-sound aria-pressed="false" disabled>Enable sound</button>
   </div></header>
   <main class="wrap" id="stack">
     <div class="headline">
@@ -62,6 +62,8 @@
         </div>
       </div>
       <div class="under">
+        <button id="preview" disabled>Play return</button>
+        <span id="soundStatus" role="status"></span>
         <span id="observed" role="status">Preparing the three engines…</span>
         <span id="diff"></span>
         <button id="jump" title="Go to the first changed slot">First change ↗</button>
@@ -134,13 +136,13 @@
     </section>
     <details id="notes">
       <summary>How to read this model</summary>
-      <p>Each of three WASM instances owns its state. A sends MIDI, B returns dry samples and C adds a single 250 ms repeat. A selects the echo or the time-aligned dry path. All four traces share a fixed scale. Coral marks differences from the same score and lead with no faults. The fourth diagnostic channel carries tags and stays outside the waveform view.</p>
+      <p>Enable sound to hear A’s selected return once. Play return repeats the active render. Scan moves the visual cursor independently. Each of three WASM instances owns its state. A sends MIDI, B returns dry samples and C adds a single 250 ms repeat. A selects the echo or the time-aligned dry path. All four traces share a fixed scale. Coral marks differences from the same score and lead with no faults. The fourth diagnostic channel carries tags and stays outside the waveform view.</p>
       <p>Try Slow synth B at +1 and +2. Use Restart echo C at +2 to compare the original withdrawal window. The slot is the completed input. A receiver works on slot k during k + 1 and targets k + 1 + lead. Late sends leave the previous ring entry in place. Each receiver validates its slot. The plot follows wire time. The counters show work on that slot.</p>
       <p id="method"></p>
       <p id="ledNote"></p>
       <p>The display and strip are simulated readouts. Pads show the feedback reconstructed from C’s event receipts. Note 48 maps to pad 0 for Switchback. Tab replay keeps the original eight pad assignments. Pad 0 is at the player’s lower left. Missed feedback can leave a light on.</p>
     </details>
-    <footer>miniMIDI &nbsp; / &nbsp; Virtual Rig &nbsp; / &nbsp; R21 <span>Offline · No audio or device connection</span></footer>
+    <footer>miniMIDI &nbsp; / &nbsp; Virtual Rig &nbsp; / &nbsp; R21 <span>Offline · Sound is optional</span></footer>
   </main>
   <script>@@apc@@</script>
   <script type="module">@@script@@</script>

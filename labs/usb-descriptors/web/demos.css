@@ -1,0 +1,41 @@
+header {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+header .mm-brand span {
+  font: inherit;
+}
+#deck .top .mm-audition {
+  margin-left: auto;
+}
+#deck .top:has(#simulate[aria-pressed="true"]) #listen {
+  display: none;
+}
+#deck .top:has(#simulate[aria-pressed="true"]) .mm-audition #mm-preview {
+  display: none;
+}
+#deck .top > .row {
+  flex-wrap: wrap;
+}
+@media (max-width: 780px) {
+  header .mm-audition {
+    margin: 0;
+    justify-content: flex-start;
+  }
+  #deck .top .mm-audition {
+    margin-left: 0;
+  }
+  #deck .top .brand {
+    width: auto;
+  }
+}
+@media (max-width: 480px) {
+  header .mm-audition,
+  #deck .top .mm-audition {
+    width: 100%;
+    margin-left: 0;
+  }
+  header small {
+    white-space: normal;
+  }
+}

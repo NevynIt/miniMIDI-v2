@@ -26,12 +26,14 @@ for font in ('Space', 'Plex'):
     style += ('@font-face {font-family:' + font + ';font-weight:' + weight +
               ';src:url(data:font/woff2;base64,' + encode(base.with_suffix('.woff2')) + ') format("woff2")}\n')
 style += Path('panel.css').read_text()
+style += Path('../web/three/sound.css').read_text()
 script = ('/*\n' + Path('../../../LICENSE').read_text() + '\n*/\n'
           + 'const records = ' + (out/'inputs.json').read_text() + '\n'
           + 'const binary = "' + encode(out/'peer.wasm') + '"\n'
           + '\n'.join(module(path) for path in ['../web/three/phrase.js', '../web/three/ports.js',
                                                'model.mjs', 'view.mjs']))
 apc = Path('../../apc-emulator/web/apc-key-25.js').read_text()
+script = Path('../web/three/sound.js').read_text() + '\n' + Path('../web/pcm.js').read_text() + '\n' + script
 html = Path('page.html').read_text()
 for key, data in [('style',style), ('apc',apc), ('script',script)]:
     html = html.replace('@@'+key+'@@', data)

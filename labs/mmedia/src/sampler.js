@@ -1,6 +1,12 @@
+import {
+  audio as audioContext,
+  output,
+  dialogHeader,
+  soundEnabled,
+  onSilence,
+} from "./sound.js";
 import { prepare, read, reopen, palette, keyRange } from "./indexer.js";
 import encoded from "./sampler-wasm.js";
-import "./sampler.css";
 
 let current,
   collection = [];
@@ -64,7 +70,8 @@ async function open(files, path, patches, title) {
   current = dlg;
   dlg.className = "sampleLab";
   dlg.innerHTML = `
- <header><div><small>miniMIDI &nbsp;/&nbsp; SAMPLED INSTRUMENT</small><h2></h2></div><button id="sClose" aria-label="Close sampler">✕</button></header>
+ <header><button id="sClose" aria-label="Close sampler">✕</button></header>
+ <div class="sHeading"><small>SAMPLED INSTRUMENT</small><h2></h2></div>
  <section class="sTools"><label>Preset<select id="sPreset"></select></label><button id="sMake" class="sAccent">Prepare</button>
  <details class="sRange"><summary>Key range</summary><label>First<input id="sLo" type="number" min="0" max="127" value="0"></label>
  <label>Last<input id="sHi" type="number" min="0" max="127" value="127"></label></details>
@@ -89,6 +96,7 @@ async function open(files, path, patches, title) {
  <p id="sBudget"></p><p id="sWarnings"></p>
  </div>`;
   document.body.append(dlg);
+  dialogHeader(dlg);
   dlg.showModal();
   const $ = (q) => dlg.querySelector(q);
   $("h2").textContent = title;
@@ -165,11 +173,18 @@ async function open(files, path, patches, title) {
     status.textContent = e.message;
     status.classList.add("sError");
   }
+  const detach = onSilence(() => {
+    stop();
+    if (!ready.hidden)
+      $("#sVoice").textContent = soundEnabled()
+        ? "Play " + note(base) + " with A"
+        : "Enable sound in the header to play.";
+  });
   dlg.onclose = () => {
+    detach();
     seq++;
     stop();
     if (midi) midi.onmidimessage = null;
-    audio?.close();
     dlg.remove();
     if (current === dlg) current = null;
   };
@@ -238,7 +253,7 @@ async function open(files, path, patches, title) {
         }
         const node = audio.createBufferSource();
         node.buffer = buffer;
-        node.connect(audio.destination);
+        node.connect(output());
         nodes.add(node);
         node.onended = () => nodes.delete(node);
         start = Math.max(start, audio.currentTime + 0.004);
@@ -282,7 +297,11 @@ async function open(files, path, patches, title) {
         }
         return;
       }
-      audio ??= new AudioContext({ latencyHint: "interactive" });
+      if (!soundEnabled()) {
+        $("#sVoice").textContent = "Enable sound in the header to play.";
+        return;
+      }
+      audio ??= audioContext();
       if (audio.state === "suspended") audio.resume().catch(fail);
       const stats = new Uint32Array(vm.memory.buffer, vm.counts(), 9),
         attacks = stats[1];
@@ -371,6 +390,11 @@ async function open(files, path, patches, title) {
       stop();
       return;
     }
+    if (!soundEnabled()) {
+      $("#sVoice").textContent =
+        "Enable sound in the header, then press Phrase.";
+      return;
+    }
     const z = pack.presets[selected].zones.find((z) => !(z.tail & 1));
     if (!z) return;
     $("#sPlay").textContent = "■ Stop";
@@ -413,8 +437,10 @@ async function open(files, path, patches, title) {
         return;
       }
       if (!navigator.requestMIDIAccess) throw Error("Web MIDI unavailable");
-      audio ??= new AudioContext();
-      await audio.resume();
+      if (soundEnabled()) {
+        audio ??= audioContext();
+        await audio.resume();
+      }
       const access = await navigator.requestMIDIAccess();
       if (!dlg.open) return;
       midi = access.inputs.values().next().value;

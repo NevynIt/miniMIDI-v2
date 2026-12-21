@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>miniMIDI · Bench B4 · Removable trays and fit sheets</title>
+<style>
+:root{--ink:#132e40;--blue:#255078;--teal:#02665e;--grey:#48616b;--line:#b8cbd0;--paper:#fff;--ice:#eaf3f8;--mint:#e5f5ee;--sand:#fbf0d8;--copper:#885010}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#dce7eb;font:10.7pt/1.39 "Liberation Sans",Arial,sans-serif}
+.sheet{max-width:210mm;margin:16px auto;padding:12mm 15mm;position:relative;background:var(--paper)}
+header,footer,.key{font:700 8.6pt/1.3 "DejaVu Sans Mono",monospace;letter-spacing:.045em;text-transform:uppercase}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:3mm}
+header{color:var(--teal);border-bottom:.38mm solid var(--ink);padding-bottom:2.4mm}
+header b{font:700 12pt "Liberation Sans",Arial,sans-serif;letter-spacing:-.03em;text-transform:none;color:var(--ink)}
+h1,h2,p{margin:0}
+h1{font-size:23pt;line-height:1.04;letter-spacing:-.04em;margin:5mm 0 2.6mm}
+h2{font-size:14pt;line-height:1.16;letter-spacing:-.02em;margin:0 0 2mm}
+p+p{margin-top:2.5mm}
+.lead{font-size:12pt;line-height:1.32;color:var(--grey);margin-bottom:4mm}
+a{color:var(--teal);text-underline-offset:2px}
+.key{color:var(--teal);font-size:8.5pt;margin:0 0 1.8mm}
+.key.warm{color:var(--copper)}
+small,.small{font-size:9.4pt;line-height:1.36;color:var(--grey)}
+footer{padding-top:2.6mm;margin-top:8mm;border-top:.25mm solid var(--line);font-size:8pt;letter-spacing:.035em;color:var(--grey)}
+table{width:100%;border-collapse:collapse;font-size:10pt;line-height:1.26;text-align:left;font-variant-numeric:tabular-nums}
+td,th{padding:1.7mm 2mm;border-bottom:.22mm solid var(--line);vertical-align:middle}
+th{font-size:9pt;color:var(--blue);background:var(--ice)}
+.inventory td:first-child{width:26mm;font-weight:700}
+.inventory td:nth-child(2){width:15mm;text-align:center}
+.inventory th:nth-child(2){text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:7mm;margin:4mm 0 6mm}
+.row{display:grid;grid-template-columns:106mm 1fr;gap:5mm;align-items:center;padding:3.2mm 0;border-top:.25mm solid var(--line)}
+.row:last-of-type{border-bottom:.25mm solid var(--line)}
+.row p{font-size:10.3pt}
+.ref{margin-top:3mm;color:var(--grey);font-size:9.5pt}
+svg{display:block;width:100%;height:auto;color:var(--ink);font-family:"Liberation Sans",Arial,sans-serif}
+svg text{fill:currentColor;text-anchor:middle}
+svg .label{font-weight:700;font-size:3.9px}
+svg .note{font-size:3.2px;fill:var(--grey)}
+svg .side{fill:var(--blue);font-size:3.1px;font-weight:700}
+svg .tray{stroke:var(--ink);fill:none;stroke-width:.35}
+svg .blank{stroke:var(--teal);fill:var(--mint);stroke-width:.35}
+svg .guide{stroke:var(--copper);fill:var(--sand);stroke-dasharray:1.5 1;stroke-width:.34}
+svg .pad{stroke:var(--blue);fill:var(--ice);stroke-width:.32}
+svg .limit{fill:none;stroke:var(--grey);stroke-dasharray:1.4 1;stroke-width:.22}
+svg .dim{fill:none;stroke:var(--ink);stroke-width:.28}
+.fit{width:106mm;max-width:100%;margin:auto}
+.scale{width:55mm;max-width:100%}
+.scale path{stroke:var(--ink);stroke-width:.26;fill:none}
+.scale text{font-size:2.8px;font-weight:600;letter-spacing:.02em}
+.web-map{display:none}
+.notes{margin-top:4mm}
+.write td{height:8mm}
+#sheet4 .two{margin:3mm 0 4mm}
+#sheet4 .two p{font-size:10pt}
+.write td:first-child{width:42mm}
+@media screen and (max-width:810px){
+ .sheet{padding:6vw;margin:10px auto}
+ .row{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+}
+@media screen and (max-width:660px){
+ .row,.two{grid-template-columns:minmax(0,1fr);gap:4mm}
+ .row{padding:6mm 0}
+ h1{font-size:21pt}header,footer{flex-wrap:wrap;font-size:8pt}
+ .overview,.extras{display:none}.web-map{display:block;margin:4mm 0;padding-left:1.1em}
+ .web-map li{margin-bottom:2mm}
+ table{font-size:9.5pt}th,td{padding:1.5mm .9mm}
+ .inventory td:first-child{width:19mm}.inventory td:nth-child(2){width:9mm}
+ .write td:first-child{width:27mm}.write{table-layout:fixed}.write th{overflow-wrap:anywhere;font-size:8pt}
+}
+@page{size:A4;margin:0}
+@media print{
+ body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .sheet{width:210mm;height:296mm;max-width:none;margin:0;break-after:page}
+ .sheet:last-child{break-after:auto}
+ footer{position:absolute;left:15mm;right:15mm;bottom:10mm;margin:0}
+}
+</style>
+</head>
+<body>
+<section class="sheet" id="sheet1">
+<header><b>miniMIDI &nbsp;/&nbsp; B4</b><span>Bench layout &nbsp; · &nbsp; 01 / 04</span></header>
+<h1>Keep the processors in place</h1>
+<p class="lead">Reuse the two long breadboards for B and C. Give A its own cradle and change the small boards around it as the experiments evolve.</p>
+<div class="key">Proposed positions &nbsp; / &nbsp; top view &nbsp; / &nbsp; approximate spacing</div>
+<svg class="overview" viewBox="0 0 180 78" role="img" aria-label="B at the left and C at the right on long breadboards. Probe behind, a compute Zero behind A, controls on the front left and audio on the front right.">
+<defs>
+<pattern id="dots" width="2.55" height="2.55" patternUnits="userSpaceOnUse"><circle cx="1.275" cy="1.275" r=".37" fill="#7090a0"/></pattern>
+<g id="wing">
+ <rect class="pad" width="35" height="48" rx="1"/>
+ <rect x="2.2" y="2.5" width="30.6" height="43" fill="url(#dots)"/>
+ <rect x="6.5" y="8" width="22" height="31.5" fill="#fff" stroke="#255078" stroke-width=".34" rx="1.3"/>
+ <rect x="14" y="6.4" width="7" height="4.3" fill="#d0e0e7" stroke="#255078" stroke-width=".32"/>
+ <path d="M17.5 0v6.4" stroke="#255078" stroke-width="1" fill="none"/>
+</g>
+</defs>
+<use href="#wing" x="1" y="1"/><use href="#wing" x="144" y="1"/>
+<text x="18.5" y="20" class="label">B · YD</text><text x="18.5" y="26" class="note">PC USB</text>
+<text x="161.5" y="20" class="label">C · YD</text><text x="161.5" y="26" class="note">Hub USB</text>
+<rect class="pad" x="40" y="1" width="61" height="14" rx="1"/>
+<text class="label" x="57.5" y="9.4">Probe Zero</text>
+<g fill="#fff" stroke="#255078" stroke-width=".25">
+<rect x="73" y="5" width="5" height="6"/><rect x="79.5" y="5" width="5" height="6"/><rect x="86" y="5" width="5" height="6"/><rect x="92.5" y="5" width="5" height="6"/>
+</g>
+<g class="side"><text x="75.5" y="9.1">1</text><text x="82" y="9.1">2</text><text x="88.5" y="9.1">3</text><text x="95" y="9.1">4</text></g>
+<rect class="blank" x="105" y="1" width="35" height="14" rx="1"/>
+<text class="label" x="122.5" y="7.5">Compute</text><text x="122.5" y="12.1" class="note">One Zero first</text>
+<path class="limit" d="M38 20H66M114 20H142"/><text class="side" x="90" y="21.1">Short TDM + I²C run</text>
+<rect class="guide" x="40" y="25" width="24" height="20" rx=".7"/>
+<text class="label" x="52" y="34">Mic</text><text x="52" y="39.1" class="note">Far edge</text>
+<rect class="blank" x="68" y="25" width="44" height="35" rx="1.3"/>
+<path stroke="#02665e" stroke-width="1.45" stroke-dasharray=".9 1.65" d="M71 27.5v30M74 27.5v30M106 27.5v30M109 27.5v30"/>
+<text class="label" x="90" y="38">A · WeAct</text><text class="note" x="90" y="43.2">RP2350B</text><text class="note" x="90" y="48.4">Pins up</text>
+<rect class="pad" x="85.5" y="56" width="9" height="5"/>
+<rect class="guide" x="116" y="25" width="24" height="20" rx=".7"/>
+<text class="label" x="128" y="34">microSD</text><text x="128" y="39.1" class="note">Slide out</text>
+<rect class="guide" x="1" y="53" width="63" height="23" rx="1"/>
+<text class="label" x="32.5" y="61.7">Removable controls</text><text class="note" x="32.5" y="67">White board or two minis</text><text class="note" x="32.5" y="71.5">OLED · strip · buttons</text>
+<rect class="guide" x="116" y="53" width="63" height="23" rx="1"/>
+<text class="label" x="147.5" y="62">Amp + speaker</text><text class="note" x="147.5" y="68">Opposite the mic</text>
+<path class="dim" d="M90 62v6m-2 -2l2 2 2 -2"/>
+<text class="side" x="90" y="74">USB-C · player</text>
+</svg>
+<ul class="web-map"><li>The rear has the four-port probe and a separate compute Zero.</li><li>B faces the PC on the left. C faces the hub on the right.</li><li>A is between them. The mic is to the left, the microSD to the right.</li><li>The front has controls, an open USB-C path and the speaker opposite the mic.</li></ul>
+<div class="two">
+<div><h2>Start without solder</h2><p>Try the white SYB-46 in front. Swap in the two minis to separate the display from the buttons. Keep the SD reader by A and leave the hub cable clear of the controls.</p></div>
+<div><h2>Repeat the tray shape</h2><p>Try a <strong>100 × 80 mm</strong> clear area per tray. Use a removable insert for each board shape. Add wall thickness outside this area. Each insert keeps its own connectors. Change inserts with power off.</p></div>
+</div>
+<h2>How I’d use the BOJACK kit</h2>
+<table class="inventory">
+<thead><tr><th>Size in mm</th><th>Qty</th><th>Suggested use after testing</th></tr></thead>
+<tbody>
+<tr><td>20 × 80</td><td>9</td><td>Labelled test points or a short local connector strip.</td></tr>
+<tr><td>30 × 70</td><td>12</td><td>Front panel for the OLED, strip connector or controls.</td></tr>
+<tr><td>40 × 60</td><td>9</td><td>One removable carrier per compute Zero. Start with one.</td></tr>
+<tr><td>50 × 70</td><td>6</td><td>Separate probe carrier with four keyed sockets.</td></tr>
+<tr><td>60 × 80</td><td>2</td><td>Optional breakout below the insulated WeAct cradle.</td></tr>
+<tr><td>70 × 90</td><td>2</td><td>Hold in reserve for the larger connector panel.</td></tr>
+</tbody>
+</table>
+<p class="ref">The six sizes and 40 pieces come from the box label. Check usable holes, pitch and pad isolation on the actual boards. Keep the existing bench together through the bus and update trials. These are paper templates for checking fit. Set the printer to A4, 100% and check the scale on pages 2–4.</p>
+<footer><span>B4 &nbsp;·&nbsp; paper fit study<br>20 December 2026</span><span>Proposed layout &nbsp; / &nbsp; no wiring changes</span></footer>
+</section>
+<section class="sheet" id="sheet2">
+<header><b>miniMIDI &nbsp;/&nbsp; B4</b><span>Fit sheets · processors &nbsp; · &nbsp; 02 / 04</span></header>
+<h1>One controller or two compute cards</h1>
+<p class="lead">Print on A4 at actual size. Check the 50 mm line below with a ruler. Each dark rectangle marks a 100 × 80 mm clear area. The green outlines are nominal board sizes.</p>
+<div class="row">
+<svg class="fit" viewBox="0 0 106 86" role="img" aria-label="A 60 by 80 millimetre board with a WeAct above it, top view, USB at the front.">
+<g transform="translate(3 3)">
+<rect class="tray" width="100" height="80"/>
+<text class="side" x="50" y="6.8">100 × 80 mm clear</text>
+<rect class="blank" x="10" y="10" width="80" height="60"/>
+<text class="label" x="50" y="16.4">80 × 60</text>
+<g transform="translate(29.426 23)">
+<rect class="pad" width="41.148" height="41.402" rx="1.15"/>
+<g fill="#132e40">
+<g transform="translate(1.524 4.064)"><circle cy="0.00" r=".51"/><circle cy="2.54" r=".51"/><circle cy="5.08" r=".51"/><circle cy="7.62" r=".51"/><circle cy="10.16" r=".51"/><circle cy="12.70" r=".51"/><circle cy="15.24" r=".51"/><circle cy="17.78" r=".51"/><circle cy="20.32" r=".51"/><circle cy="22.86" r=".51"/><circle cy="25.40" r=".51"/><circle cy="27.94" r=".51"/><circle cy="30.48" r=".51"/><circle cy="33.02" r=".51"/><circle cy="35.56" r=".51"/></g>
+<g transform="translate(4.064 4.064)"><circle cy="0.00" r=".51"/><circle cy="2.54" r=".51"/><circle cy="5.08" r=".51"/><circle cy="7.62" r=".51"/><circle cy="10.16" r=".51"/><circle cy="12.70" r=".51"/><circle cy="15.24" r=".51"/><circle cy="17.78" r=".51"/><circle cy="20.32" r=".51"/><circle cy="22.86" r=".51"/><circle cy="25.40" r=".51"/><circle cy="27.94" r=".51"/><circle cy="30.48" r=".51"/><circle cy="33.02" r=".51"/><circle cy="35.56" r=".51"/></g>
+<g transform="translate(37.084 4.064)"><circle cy="0.00" r=".51"/><circle cy="2.54" r=".51"/><circle cy="5.08" r=".51"/><circle cy="7.62" r=".51"/><circle cy="10.16" r=".51"/><circle cy="12.70" r=".51"/><circle cy="15.24" r=".51"/><circle cy="17.78" r=".51"/><circle cy="20.32" r=".51"/><circle cy="22.86" r=".51"/><circle cy="25.40" r=".51"/><circle cy="27.94" r=".51"/><circle cy="30.48" r=".51"/><circle cy="33.02" r=".51"/><circle cy="35.56" r=".51"/></g>
+<g transform="translate(39.624 4.064)"><circle cy="0.00" r=".51"/><circle cy="2.54" r=".51"/><circle cy="5.08" r=".51"/><circle cy="7.62" r=".51"/><circle cy="10.16" r=".51"/><circle cy="12.70" r=".51"/><circle cy="15.24" r=".51"/><circle cy="17.78" r=".51"/><circle cy="20.32" r=".51"/><circle cy="22.86" r=".51"/><circle cy="25.40" r=".51"/><circle cy="27.94" r=".51"/><circle cy="30.48" r=".51"/><circle cy="33.02" r=".51"/><circle cy="35.56" r=".51"/></g>
+</g>
+<g fill="#02665e"><circle cx="24.845" cy="10.312" r=".55"/><circle cx="27.385" cy="10.312" r=".55"/><circle cx="29.925" cy="10.312" r=".55"/><circle cx="32.465" cy="10.312" r=".55"/></g>
+<g fill="white" stroke="#255078" stroke-width=".2">
+<rect x="9.22" y="2.03" width="1.96" height="2.76" rx=".7"/>
+<rect x="13.22" y="2.03" width="1.96" height="2.76" rx=".7"/>
+<rect x="17.52" y="2.03" width="1.96" height="2.76" rx=".7"/>
+<rect x="16.04" y="35" width="8.94" height="6.28" rx=".5"/>
+</g>
+<text x="28.6" y="14.5" class="side">H4</text>
+<text x="20.57" y="22" class="label">WeAct</text>
+<text x="20.57" y="27" class="note">RP2350B</text>
+</g>
+<path class="limit" d="M42 64.5v13M58 64.5v13"/>
+<text class="side" x="50" y="76.3">USB-C</text>
+</g>
+</svg>
+<div><div class="key">A  /  front edge open</div><h2>Lift A out as a unit</h2><p>Support the WeAct in an insulating cradle above the board. Face its pins up. Leave clear space below for pins and optional memory.</p>
+<p>Keep H4 on a separate lead. Check access to BOOT, RESET, KEY and the role jumper with the real USB plug in place.</p>
+<p>The PCB measures 41.148 × 41.402 mm in the v1.0 drawing. The cradle and plug need extra space.</p></div>
+</div>
+<div class="row">
+<svg class="fit" viewBox="0 0 106 86" role="img" aria-label="Two forty by sixty millimetre compute boards with a six millimetre gap.">
+<g transform="translate(3 3)">
+<rect class="tray" width="100" height="80"/>
+<text x="50" y="6.8" class="side">100 × 80 mm clear</text>
+<rect class="blank" x="7" y="10" width="40" height="60"/>
+<rect class="blank" x="53" y="10" width="40" height="60"/>
+<text class="label" x="27" y="36">Zero 1</text>
+<text class="note" x="27" y="42">40 × 60</text>
+<text class="label" x="73" y="36">Future Zero</text>
+<text class="note" x="73" y="42">40 × 60</text>
+<text class="side" x="27" y="63">USB access</text>
+<text class="side" x="73" y="63">USB access</text>
+<path class="dim" d="M47 71.5v5M53 71.5v5M47 74h6"/>
+<text class="side" x="67" y="75">6 mm gap</text>
+</g>
+</svg>
+<div><div class="key">Compute  /  lift separately</div><h2>Start with one Zero</h2><p>A pair uses the same board area as the 80 × 60 mm sheet. With a 6 mm gap the pair spans 86 mm, leaving 7 mm at either side.</p>
+<p>Make each independently removable. Leave USB and both buttons reachable for recovery. The fourth probe lead can serve a UART-only Zero.</p>
+<p>Add more only after testing a single worker, its update path and the bus timing.</p></div>
+</div>
+<p class="ref"><strong>Grid check.</strong> The WeAct’s outer header centres span 38.10 mm. The four columns occupy positions 1, 2, 15 and 16 of a 2.54 mm grid, with 15 holes per column. H4 sits off that grid. Verify the actual perfboard before considering sockets. See the <a href="https://raw.githubusercontent.com/WeActStudio/WeActStudio.RP2350BCoreBoard/main/HDK/%E5%B0%BA%E5%AF%B8%E5%9B%BE.pdf">WeAct drawing</a> and <a href="https://github.com/WeActStudio/WeActStudio.RP2350BCoreBoard/blob/main/HDK/3D_RP350B.step">STEP model</a>.</p>
+<footer><span>B4 &nbsp;·&nbsp; paper fit study<br>20 December 2026</span><svg class="scale" viewBox="0 0 55 9" role="img" aria-label="Fifty millimetre print calibration">
+<text x="27.5" y="3">50 mm at actual size</text>
+<path d="M2.5 6.7h50M2.5 4.7v4M12.5 5.3v2.8M22.5 5.3v2.8M32.5 5.3v2.8M42.5 5.3v2.8M52.5 4.7v4"/>
+</svg><span>A4 &nbsp; / &nbsp; 100%</span></footer>
+</section>
+<section class="sheet" id="sheet3">
+<header><b>miniMIDI &nbsp;/&nbsp; B4</b><span>Fit sheets · controls &nbsp; · &nbsp; 03 / 04</span></header>
+<h1>Two ways to try the front panel</h1>
+<p class="lead">Place the loose boards over the dashed outlines. Both options use the same clear area. Pencil in any tabs, feet and cable exits that extend beyond the outline.</p>
+<div class="row">
+<svg class="fit" viewBox="0 0 106 86" role="img" aria-label="Nominal SYB-46 board 90.5 by 52.6 millimetres centred in the proposed tray.">
+<g transform="translate(3 3)">
+<rect class="tray" width="100" height="80"/>
+<text class="side" x="50" y="7.5">100 × 80 mm clear</text>
+<rect class="guide" x="4.75" y="13.7" width="90.5" height="52.6"/>
+<text class="label" x="50" y="34.5">White · SYB-46</text>
+<text class="note" x="50" y="40.5">90.5 × 52.6 mm</text>
+<text class="note" x="50" y="46.5">Typical size</text>
+<path class="dim" d="M.2 69v4M4.75 69v4M0 71h4.75M95.25 69v4M99.8 69v4M95.25 71H100"/>
+<text class="side" x="50" y="74">4.75 mm each side before clips</text>
+</g>
+</svg>
+<div><div class="key warm">Option 1  /  one panel</div><h2>Start with the white board</h2><p>Try the OLED and control buttons together here. The four corner recesses make this a good candidate for a removable panel.</p>
+<p>Check their centres and depth before designing fixings. <strong>Check the 4.75 mm side margins</strong> before choosing clips.</p>
+<p>Typical height is about 8.5 mm. Measure the actual back and feet too.</p></div>
+</div>
+<div class="row">
+<svg class="fit" viewBox="0 0 106 86" role="img" aria-label="Two estimated thirty-five by forty-seven millimetre mini boards, with a six millimetre gap.">
+<g transform="translate(3 3)">
+<rect class="tray" width="100" height="80"/>
+<text class="side" x="50" y="7.5">100 × 80 mm clear</text>
+<rect class="guide" x="12" y="16.5" width="35" height="47"/>
+<rect class="guide" x="53" y="16.5" width="35" height="47"/>
+<text class="label" x="29.5" y="34.5">Green</text>
+<text class="note" x="29.5" y="40">35 × 47</text>
+<text class="side" x="29.5" y="52">Display</text>
+<text class="label" x="70.5" y="34.5">Red</text>
+<text class="note" x="70.5" y="40">35 × 47</text>
+<text class="side" x="70.5" y="52">Buttons</text>
+<path class="dim" d="M47 64.5v4M53 64.5v4M47 66.5h6"/>
+<text class="side" x="50" y="74">76 mm across with 6 mm gap</text>
+</g>
+</svg>
+<div><div class="key warm">Option 2  /  split panel</div><h2>Move the buttons alone</h2><p>Try green for the display or local controls. Use red to test the feel and reach of Panic and service buttons separately.</p>
+<p>These labels describe the layout. They imply no electrical connections. Keep A’s own Panic key accessible.</p>
+<p>Test the pair joined and apart. Interlocking tabs can change both the outside width and the gap.</p></div>
+</div>
+<p class="ref"><strong>Estimates from similar boards.</strong> The <a href="https://www.kuongshun-ks.com/uno/uno-board-shield/syb-46-270-points-breadboard.html">SYB-46 listing</a> gives the white outline. Small 170-point boards vary from <a href="https://www.artekit.eu/products/prototyping/breadboarding/breadboard-mini-red/">34.5 × 45.5 mm</a> to <a href="https://www.pololu.com/product/1491">35 × 47 mm</a> in these examples. The larger example is shown. Use the actual boards to size the clips.</p>
+<footer><span>B4 &nbsp;·&nbsp; paper fit study<br>20 December 2026</span><svg class="scale" viewBox="0 0 55 9" role="img" aria-label="Fifty millimetre print calibration">
+<text x="27.5" y="3">50 mm at actual size</text>
+<path d="M2.5 6.7h50M2.5 4.7v4M12.5 5.3v2.8M22.5 5.3v2.8M32.5 5.3v2.8M42.5 5.3v2.8M52.5 4.7v4"/>
+</svg><span>A4 &nbsp; / &nbsp; 100%</span></footer>
+</section>
+<section class="sheet" id="sheet4">
+<header><b>miniMIDI &nbsp;/&nbsp; B4</b><span>Fit sheets · other boards &nbsp; · &nbsp; 04 / 04</span></header>
+<h1>Try the probe and panel sizes</h1>
+<p class="lead">Lay loose parts inside these four BOJACK outlines. Include tabs, plugs and cable bends.</p>
+<svg class="extras" viewBox="0 0 180 119" width="180mm" height="119mm" role="img" aria-label="The 90 by 70 millimetre board sits inside the 100 by 80 millimetre area. Other boards are 50 by 70, 80 by 20 and 70 by 30 millimetres.">
+<rect x="2" y="2" width="100" height="80" class="tray"/>
+<rect x="7" y="7" width="90" height="70" class="blank"/>
+<text x="52" y="38" class="label">90 × 70 mm</text>
+<text x="52" y="44" class="note">Reserve for a larger panel</text>
+<text x="52" y="52" class="side">5 mm each side before clips</text>
+<rect x="119" y="7" width="50" height="70" class="blank"/>
+<text x="144" y="37" class="label">50 × 70 mm</text>
+<text x="144" y="43" class="note">Probe Zero</text>
+<text x="144" y="49" class="note">Four keyed sockets</text>
+<rect x="7" y="92" width="80" height="20" class="blank"/>
+<text x="47" y="101" class="label">80 × 20 mm</text>
+<text x="47" y="106" class="note">Short local connector strip</text>
+<rect x="104" y="87" width="70" height="30" class="blank"/>
+<text x="139" y="101" class="label">70 × 30 mm</text>
+<text x="139" y="106" class="note">Display or controls</text>
+</svg>
+<ul class="web-map"><li>90 × 70 mm leaves 5 mm on each edge of the tray.</li><li>50 × 70 mm for the probe, 80 × 20 mm for short connector runs, 70 × 30 mm for controls.</li><li>Print at actual size for the full outlines.</li></ul>
+<div class="two">
+<div><h2>Check the probe end first</h2><p>Try the probe Zero, USB plug and four cable ends. Leave GP9–12 clear. Check that each plug can come out on its own.</p></div>
+<div><h2>Allow room for cables</h2><p>Keep TDM leads short and removable. Route PIO USB separately. Check that the SD card can slide out past the tray wall.</p></div>
+</div>
+<h2>Actual measurements in millimetres</h2>
+<table class="write">
+<thead><tr><th>Part</th><th>Width</th><th>Depth</th><th>Height</th><th>Tabs, rails or clearance</th></tr></thead>
+<tbody>
+<tr><td>Long board</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>White SYB-46</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Mini pair</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>A with headers</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Probe with plugs</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Printer work area</td><td></td><td></td><td></td><td></td></tr>
+</tbody>
+</table>
+
+<footer><span>B4 &nbsp;·&nbsp; paper fit study<br>20 December 2026</span><svg class="scale" viewBox="0 0 55 9" role="img" aria-label="Fifty millimetre print calibration">
+<text x="27.5" y="3">50 mm at actual size</text>
+<path d="M2.5 6.7h50M2.5 4.7v4M12.5 5.3v2.8M22.5 5.3v2.8M32.5 5.3v2.8M42.5 5.3v2.8M52.5 4.7v4"/>
+</svg><span>A4 &nbsp; / &nbsp; 100%</span></footer>
+</section>
+</body>
+</html>

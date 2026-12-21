@@ -1,0 +1,17 @@
+{
+  "digest": "483193d67c806e0e281377d9d5ca9012a8fdded3794db3ddb6ca2a0089cf42da",
+  "transfer": {
+    "retry": 559.62,
+    "restart": 516.89,
+    "deny": 1168.23,
+    "stall": 1165.36,
+    "accept": 1299.13
+  },
+  "boot": [
+    63.3,
+    892.58,
+    83.47,
+    76.86
+  ],
+  "witness": 14
+}

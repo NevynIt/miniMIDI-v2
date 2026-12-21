@@ -1,0 +1,51 @@
+{
+  "model": 70,
+  "result": 0,
+  "phase": 0,
+  "ticket": 2,
+  "slot": 2,
+  "owners": [
+    1,
+    2,
+    8,
+    4,
+    5,
+    0,
+    0,
+    0
+  ],
+  "pairs": 5,
+  "feeds": 8,
+  "returns": 8,
+  "inputs": 4,
+  "baseBits": 48,
+  "workerBits": 32,
+  "perLane": 4,
+  "grants": 3,
+  "acks": 0,
+  "setupUs": 10800,
+  "bytes": 20480,
+  "gates": 4,
+  "gatesNoAudio": 8,
+  "fs": [
+    74,
+    232
+  ],
+  "returns3": 8,
+  "start": [
+    950,
+    3440
+  ],
+  "run": [
+    670,
+    1745
+  ],
+  "clock": [
+    82,
+    280
+  ],
+  "gap": [
+    96,
+    288
+  ]
+}

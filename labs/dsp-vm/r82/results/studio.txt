@@ -1,0 +1,5 @@
+R82 Studio bank 2 stereo 89633ce8 attack 2168 release 1302
+R82 Studio bank 3 stereo 89633ce8 attack 2168 release 1302
+R82 Studio bank 4 stereo ba929a02 attack 2167 release 1302
+R82 Studio bank 5 stereo ba929a02 attack 2167 release 1302
+R82 Studio bank 6 stereo c3187e32 attack 6935 release 4169

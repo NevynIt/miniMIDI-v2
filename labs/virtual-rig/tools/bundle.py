@@ -12,7 +12,7 @@ Extract the archive. From the directory containing START.txt run
 In desktop Chromium, visit http://127.0.0.1:8106/ in a normal browser window.
 Use the same address and profile for every tab. Everything runs locally.
 
-Open Mixer, choose Start audio and leave that tab open. Open Sequencer and
+Open Mixer, choose Enable sound and leave that tab open. Open Sequencer and
 press Play. In Rig, choose a sound to add a player, or click a player name
 to edit it. Open APC Key 25, focus the keys and play Q E T. On the Steps
 page, hold a step and play a key to edit the pattern. Switch back to Play

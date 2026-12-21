@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>miniMIDI · APC Keys · Names and recording</title>
+<style>
+:root{--ink:#132e40;--blue:#255078;--teal:#02665e;--grey:#48616b;--line:#b8cbd0;--ice:#eaf3f8;--mint:#e5f5ee;--sand:#fbf0d8}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#dce7eb;font:11pt/1.38 "Liberation Sans",Arial,sans-serif}
+main{max-width:210mm;margin:12px auto;padding:12mm 15mm;background:white}
+header,footer,.tag,dt{font:700 8.6pt/1.32 "DejaVu Sans Mono",monospace;text-transform:uppercase;letter-spacing:.04em}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:3mm;color:var(--teal);flex-wrap:wrap}
+header{border-bottom:.38mm solid var(--ink);padding-bottom:2mm}
+header b{font:700 12pt "Liberation Sans",Arial,sans-serif;text-transform:none;color:var(--ink)}
+h1,h2,p,dl,dd{margin:0}
+h1{font-size:23pt;line-height:1.04;letter-spacing:-.04em;margin:5mm 0 2.6mm}
+h2{font-size:15pt;line-height:1.1;margin:5mm 0 2mm;letter-spacing:-.02em}
+.tag,dt{color:var(--teal)}
+.tag{margin:5mm 0 2.5mm}
+p.lead{color:var(--grey);font-size:12pt}
+.pads{border-spacing:1.55mm;width:100%;table-layout:fixed;margin:1mm 0 2mm}
+.pads td{height:13mm;text-align:center;vertical-align:middle;border:1px solid #90abbe;background:var(--ice);color:var(--blue);font-size:15pt;font-weight:bold;border-radius:1.7mm}
+.pads .digit{color:var(--teal);background:var(--mint);border-color:#83b8a8}
+.pads .cmd{background:var(--sand);color:#75451a;border-color:#ccae7c;font-size:10pt}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin:3mm 0 4mm}
+.controls p{margin-top:1mm}
+.row{display:grid;grid-template-columns:30mm 1fr;gap:4mm;border-top:.25mm solid var(--line);padding:2.2mm 0}
+dt{padding-top:.7mm}
+.hint{background:var(--ice);padding:3mm 4mm;margin:2.5mm 0 3mm}
+footer{padding-top:2.3mm;margin-top:5mm;border-top:.25mm solid var(--line);color:var(--grey)}
+@page{size:A4;margin:0}
+@media print{body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{margin:0;width:210mm;height:296mm;position:relative}footer{position:absolute;left:15mm;right:15mm;bottom:11mm}}
+@media screen and (max-width:690px){main{margin:0;padding:4.5vw}header{font-size:8pt}h1{font-size:20pt}.pads{border-spacing:.55vw}.pads td{height:10vw;font-size:clamp(12px,4vw,16px);padding:0;border-radius:1vw}.pads .cmd{font-size:clamp(8px,2.38vw,12px)}.controls,.row{grid-template-columns:1fr;gap:2mm}.row{padding:3mm 0}}
+</style>
+</head>
+<body>
+<main>
+<header><b>miniMIDI &nbsp;/&nbsp; B6</b><span>APC Key 25 mk2 &nbsp;·&nbsp; pad proposal 2</span></header>
+<h1>Name a performance from the pads</h1>
+<p class="lead">Hold Shift and tap the eighth track button to try Files. Choose Save As. Only the name editor changes the pads into letters. Keep playing the piano keys.</p>
+<div class="tag">Facing the APC &nbsp; / &nbsp; five letters per row &nbsp; / &nbsp; 0 below 8</div>
+<table class="pads" aria-label="Suggested lettering for five rows of eight pads, facing the keyboard"><tbody>
+<tr><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td class="digit">1</td><td class="digit">2</td><td class="digit">3</td></tr>
+<tr><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td class="digit">4</td><td class="digit">5</td><td class="digit">6</td></tr>
+<tr><td>K</td><td>L</td><td>M</td><td>N</td><td>O</td><td class="digit">7</td><td class="digit">8</td><td class="digit">9</td></tr>
+<tr><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td class="cmd">ESC</td><td class="digit">0</td><td class="cmd">DEL</td></tr>
+<tr><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td><td class="cmd">Space</td><td class="cmd">OK</td></tr>
+</tbody></table>
+<div class="controls">
+<div><b>Try JAZZ 90</b><p>Enter JAZZ 91. Press DEL, then 0. Check the OLED for JAZZ 90. K1 moves the cursor. ESC exits without saving.</p></div>
+<div><b>Check the destination</b><p>OK previews the filename. Save writes the performance to SD. Use at boot selects it for startup without changing its name.</p></div>
+</div>
+<h2>Start with a rest or with the first note</h2>
+<p><b>Play</b> is the default. Choose <b>Record starts</b> on the APC or in Studio. With the song stopped, press Record and check the armed track and sources. Try the same phrase twice.</p>
+<dl>
+<div class="row"><dt>Play</dt><dd>Press Play, wait one beat and play a chord. The take keeps the silence on beat one. The chord should land on beat two.</dd></div>
+<div class="row"><dt>First note</dt><dd>Play a chord on a keyboard routed to Record. The first attack starts beat one and is captured once. Clock pulses, sustain and pad lettering leave the recorder waiting.</dd></div>
+</dl>
+<div class="hint"><b>Two independent routes.</b> Initially the recorder and synth hear the same musical inputs. Try routing only one keyboard to Record. In First note mode the other can still play the synth without starting a take.</div>
+<h2>Check on the current rig</h2>
+<p>Open Files from Patterns while holding a note and sustain. The shortcut should leave scene 8 alone. Check that the OLED stays readable, the held note releases cleanly and the name survives a cancelled replacement. Try temporary labels before applying stickers.</p>
+<footer><span>20 Dec 2026 &nbsp;·&nbsp; design review</span><span>Layout only &nbsp; / &nbsp; physical trial pending</span></footer>
+</main>
+</body>
+</html>

@@ -16,6 +16,9 @@
 <symbol id="icoReset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
 <symbol id="book" viewBox="0 0 24 24"><path d="M12 6q-4-3-10-2v15q5-1 10 2 5-3 10-2V4q-6-1-10 2v15"/></symbol>
 <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+<symbol id="soundOff" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="soundOn" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9q3 3 0 6 M19 6q6 6 0 12"/></symbol>
+<symbol id="stopSound" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
 <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8Z"/></symbol>
 <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
 <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
@@ -23,6 +26,7 @@
 <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3v.2"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+<symbol id="disk" viewBox="0 0 24 24"><path d="M4 3h12l5 5v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM7 3v6h9V3M7 21v-7h10v7"/></symbol>
 <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
 <symbol id="file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5Zm8 0v6h6M9 13h6m-6 4h4"/></symbol>
 </svg>
@@ -31,16 +35,33 @@
 <nav aria-label="Experiments">
 <a href="#streams" id="linkSD" aria-current="page"><svg><use href="#sd"/></svg>SD streams</a>
 <a href="#studio" id="linkUSB"><svg><use href="#usb"/></svg>Studio USB</a>
+<a href="#saves" id="linkSaves"><svg><use href="#disk"/></svg>Save As</a>
+<a href="#restore" id="linkRestore"><svg><use href="#icoReset"/></svg>Restore</a>
 </nav>
-<button id="help"><svg><use href="#book"/></svg>How it works</button>
+<div class="headActions">
+<button type="button" id="sound" aria-pressed="false" aria-controls="listen"><svg aria-hidden="true"><use href="#soundOff"/></svg><span>Enable sound</span></button>
+<button id="help" aria-label="How it works"><svg aria-hidden="true"><use href="#book"/></svg><span>How it works</span></button>
+</div>
 </div></header>
 <main class="wrap">
 <div class="intro">
 <div><h1>Object Store</h1><p id="lead">How many audio streams can one SD card sustain?</p></div>
 <button class="border" id="export" aria-label="Export trace"><svg><use href="#download"/></svg>Export trace</button>
+<button class="border" id="report91" hidden disabled aria-label="Download restore report"><svg><use href="#download"/></svg>Report</button>
+<button class="border" id="savedZip" hidden disabled aria-label="Download saved ZIP"><svg><use href="#download"/></svg>Saved ZIP</button>
 </div>
 <noscript>Enable JavaScript to run the local replay.</noscript>
 <p id="error" role="alert" hidden></p>
+<section id="listen" aria-label="Musical preview">
+  <button id="audition" type="button" aria-describedby="listenHint" disabled><svg aria-hidden="true"><use href="#play"/></svg><span>Play preview</span></button>
+  <div class="listenSource">
+    <strong id="listenTitle"></strong>
+    <select id="listenPick" aria-label="Preview source" hidden></select>
+    <span id="listenHint"></span>
+  </div>
+  <div class="listenTime" aria-hidden="true"><progress id="listenBar" max="1" value="0"></progress><span id="listenClock"></span></div>
+  <span id="listenStatus" role="status" class="listenStatus"></span>
+</section>
 <section id="sdView" aria-label="SD stream replay">
 <div class="grid">
 <div class="display">
@@ -105,10 +126,22 @@
 <p class="hint">Select a file to inspect its contents. To use Studio, extract the kit and open START.HTM locally. This demo never connects to your devices.</p>
 </section>
 </section>
-<footer><span><i></i>RP2040 measurements</span><span id="footerText">48 kHz stereo · 2 KiB reads · Silent replay</span></footer>
+@SAVES@
+@RESTORE@
+<footer><span><i></i><span id="origin">RP2040 measurements</span></span><span id="footerText">48 kHz stereo · 2 KiB reads</span></footer>
 </main>
 <dialog id="notes" aria-labelledby="notesHeading"><div class="cap"><h2 id="notesHeading">How it works</h2><button id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+<div id="aboutSaves" hidden>
+<h3>Try a failed replacement</h3>
+<p>Preview JAZZ 90 and confirm Save. Select Use at boot beside it. Change the mix, select a torn commit and preview the same name again. Confirm Replace. The last saved copy and your edits should both survive.</p>
+<p>Use a normal write to retry, or download the last saved ZIP to inspect it. Restart drops unsaved edits and recalls the named performance stopped and unarmed. With the card out, restart falls back to the built-in instrument. A late card waits for Load.</p>
+<h3>Inside the virtual card</h3>
+<p>The original NIGHT 8 performance comes from mMedia. The same C++ service used in the offline tests writes all 18 files to the inactive folder, checks each file, then writes a 512-byte commit record. A separate pair of records stores the boot name.</p>
+<p>Everything runs in this tab. Play preview uses the NIGHT 8 sampler render at the working mix level. The transport stays stopped. Refreshing the page discards this virtual card. No physical SD card, flash or device connection is involved.</p>
+</div>
 <div id="aboutSD">
+<h3>Hear the buffers</h3>
+<p>Choose Enable sound if needed, then Play preview. A plucked pattern follows the recorded reads at 64 reads per second. The selected rate changes the tuning. Each part follows its simulated buffer level and rests when empty. Only timings are used. No private samples are included.</p>
 <h3>One card, eight buffers</h3>
 <p>Board A timed 1,024 reads per setting from a WAV file or a SoundFont bank. Each read brings back 2 KiB. Only one read is in flight at a time. Traces contain timings only.</p>
 <p>The model starts with full buffers. Each 48 kHz stereo stream drains continuously at your selected rate. A stream that runs out of bytes before its refill counts one underrun. Bit depth changes consumption while the recorded card times stay fixed.</p>
@@ -116,7 +149,19 @@
 <p>At 1×, eight 16-bit streams with 8 KiB each pass on both traces. Try 2×, then cut the stream count to four. A larger buffer can absorb an occasional stall, but sustained demand must stay below card speed.</p>
 <p>The bars show fill just before the selected refill. Replay slows the sequence to 64 reads per second. The clock shows modeled time. Summary figures cover the entire trace, even when paused. This model excludes synthesis and hardware contention.</p>
 </div>
+<div id="aboutRestore" hidden>
+<h3>Bring back the song</h3>
+<p>On opening this experiment, the service snapshots NIGHT 8 with R65’s JAZZ 90 settings to a disposable FAT16 image, loads DAYBREAK and previews a song-only restore. To take the snapshot yourself, choose Reset demo, then Take snapshot.</p>
+<p>The score includes notes, timing, cues and program changes. The player translates channels and programs as events reach Soft Keys. Turn on <strong>Allow shared destinations</strong> to send two or three tracks to one channel. Each track keeps its own note releases. Cancel discards the preview. Apply changes the working copy in memory. Saving REMIX keeps your channel assignments.</p>
+<h3>Compare the two instruments</h3>
+<p>Full restore verifies the entire sampler pack, including its 12 instrument files. Song only needs the score, its committed identity and the resident synth. Hide Chime to see why the two modes behave differently. The charts and previews use the same 48 kHz WebAssembly render. Compare the snapshot and working copy, or choose After apply to hear the proposed change on a temporary copy. Each waveform uses its own peak scale.</p>
+<h3>Try a failed save</h3>
+<p>Save writes a separate REMIX. A simulated interruption reopens the image immediately. A complete commit can survive even if the caller saw an error. Check the version before retrying. Boot selection follows a saved name, so replacing that name changes what the next restart loads. The whole image disappears when you reload this page.</p>
+<p>Report includes the current state and offline checks for the native and WebAssembly engines. Board sizes are Arm component builds. No device or external memory was measured.</p>
+</div>
 <div id="aboutUSB" hidden>
+<h3>Listen to the kit</h3>
+<p>Afterglow plays the first 12 seconds of the verified AFTER.MMS score with browser drums, bass and keys. Its note timing comes from Studio’s sequencer. Lua automation and the original synth programs are excluded. The MIDI test plays the last complete note pairs from the simulated transfer, slowed 64 times. This pattern continues if the drive fails.</p>
 <h3>Same Studio, smaller firmware</h3>
 <p>Board C hosts the powered USB hub. The computer receives six files over the separate debug probe’s serial bridge. C read and checked the kit in about 1.26 seconds. At 115200 baud the bridge took about 70.59 seconds to deliver it.</p>
 <p>Switch versions to replace the external page and manifest without rebuilding the service. Version 2 displays the Quiet Lua example inside Studio. Both kits match the snapshots recovered from the drive. The flash comparison covers the page server only.</p>

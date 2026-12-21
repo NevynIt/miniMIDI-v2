@@ -204,6 +204,7 @@ async function apply(data = draft, keep = $('keep').checked, profile = $('profil
   if (typeof data !== 'string') meta.code.forEach((op, i) => (op.line = binaryLines[i]))
   const old = active,
     values = new Map()
+  stopAudition()
   for (const r of meta.regs.filter((r) => r.type === '.param')) {
     const prev =
       keep &&
@@ -442,10 +443,15 @@ function sourceData() {
     return Array.from({ length: clip.numberOfChannels }, (_, i) => clip.getChannelData(i))
   return generate($('source').value, rate())
 }
-function renderOffline(module, frames, input, profile = active.profile) {
-  const e = new Engine(module).build(profile === active.profile ? active.image : active.source, rate())
+function renderOffline(module, frames, input, profile = active.profile, audition = false) {
+  let program = profile === active.profile ? active.image : active.source
+  if (audition && repairable()) program = active.source.replace('  jmp loop', '  jnz x, loop')
+  const e = new Engine(module).build(program, rate())
   for (const [id, value] of active.values) e.f.control(id, value)
   const output = new Float32Array(frames)
+  const right = audition && e.outs > 1 ? new Float32Array(frames) : null
+  const pitch = audition && active.regs.find(r => r.type === '.param' && r.name === 'pitch')
+  const beat = Math.round(rate() / 2 / 128) * 128
   let block,
     failed = false
   for (let pos = 0; pos < frames; pos += 128) {
@@ -454,9 +460,15 @@ function renderOffline(module, frames, input, profile = active.profile) {
       const src = input[i] || (input.length === 1 ? input[0] : null)
       for (let j = 0; j < n; j++) e.inputs[i][j] = src ? src[(pos + j) % src.length] : 0
     }
-    const event = pos ? 6 : 1
+    let event = pos ? 6 : 1
+    if (pitch && pos % beat === 0) {
+      const ratio = [1, 1.5, 2, 1.25][(pos / beat) % 4]
+      e.f.control(pitch.id, Math.min(pitch.hi, active.values.get(pitch.id) * ratio))
+      event = 1
+    }
     const result = e.f.render(n, event, -1)
     output.set(e.outputs[0].subarray(0, n), pos)
+    if (right) right.set(e.outputs[1].subarray(0, n), pos)
     if (pos === 0 || result < 0) {
       block = {
         n,
@@ -473,8 +485,47 @@ function renderOffline(module, frames, input, profile = active.profile) {
       }
     }
   }
-  return { block, failed, output, e }
+  return { block, failed, output, right, e }
 }
+// A private render of the applied program. Never replace a draft, start a
+// microphone or change the execution fault the debugger is meant to show.
+let audition
+function repairable() {
+  return active?.source.startsWith('; Exercise. Inspect x,') && active.source.includes('  jmp loop')
+}
+function stopAudition() {
+  if (audition) {
+    audition.pause()
+    URL.revokeObjectURL(audition.src)
+    audition = null
+  }
+  $('audition').textContent = '▶ Preview patch'
+  $('audition').disabled = !labSound.enabled
+}
+bind('soundToggle', stopAudition, 'soundchange')
+bind('audition', async () => {
+  if (audition) return stopAudition()
+  if (!labSound.enabled || !active) return
+  const input = ['off', 'mic'].includes($('source').value) ? generate('demo', rate()) : sourceData()
+  const { output, right, failed } = renderOffline(active.module, rate() * 2, input, active.profile, true)
+  if (failed) throw Error('Execution fault. Check the applied patch.')
+  if (repairable()) notice('Preview runs the suggested JNZ fix on a copy. Play still demonstrates the fault.')
+  const channels = right ? [output, right] : [output]
+  for (const channel of channels)
+    for (let i = 0; i < 480; i++) channel[channel.length - 1 - i] *= i / 480
+  const url = URL.createObjectURL(wav(channels, rate()))
+  const player = audition = labSound.media(new Audio(url))
+  player.volume = 0.4
+  player.onended = () => { if (audition === player) stopAudition() }
+  $('audition').textContent = '■ Stop preview'
+  try {
+    await player.play()
+  } catch (e) {
+    if (audition !== player) return
+    stopAudition()
+    throw e
+  }
+})
 function preview() {
   const input = sourceData(),
     res = renderOffline(active.module, 8192, input)
@@ -602,6 +653,7 @@ async function route() {
   }
 }
 async function play() {
+  stopAudition()
   if (node) return
   notice()
   await context()
@@ -645,7 +697,7 @@ async function play() {
   node.connect(analysers[1])
   const monitor = ctx.createGain()
   monitor.gain.value = 0.45
-  node.connect(monitor).connect(ctx.destination)
+  node.connect(monitor).connect(labSound.output(ctx))
   node.monitor = monitor
   postProgram(false)
   if (bp >= 0) send('break', { pc: bp })
@@ -663,6 +715,7 @@ window.addEventListener('pagehide', () => {
   node?.disconnect()
 })
 function stop() {
+  stopAudition()
   if (recording) finishRecord()
   disconnect()
   if (node) {
@@ -794,7 +847,7 @@ bind('compare', async () => {
     const url = URL.createObjectURL(wav([output], rate()))
     previewUrl.push(url)
     const row = document.createElement('div'),
-      audio = document.createElement('audio')
+      audio = labSound.media(document.createElement('audio'))
     audio.controls = true
     audio.src = url
     audio.volume = 0.45
@@ -1123,4 +1176,5 @@ bind(
 )
 const example = new URLSearchParams(location.search).get('patch')
 if (example && Array.from($('patch').options).some((o) => o.value === example)) $('patch').value = example
-choose().catch(report)
+// Don't let slow requests overwrite edits made during the initial page load.
+choose().catch(report).finally(() => { document.querySelector('main').inert = false })
