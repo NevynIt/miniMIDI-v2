@@ -44,9 +44,9 @@ The [link table](results/placement.csv) comes from GCC Arm 12.2.1 Release at 120
 |---|---:|---:|---:|---:|---:|
 | A · M33 | 109056 | 203280 | 318960 | 150960 | 1080 |
 | B · M0+ | 36668 | 52264 | 207832 | 1788 | 576 |
-| C · M0+ | 50348 | 125200 | 134896 | 72156 | 664 |
+| C · M0+ | 50468 | 125200 | 134896 | 72156 | 664 |
 
-All three include the same 40960-byte bus. Use PIO1 SM0–3 and DMA0–3 with R120 alone. The ring requires 8192-byte alignment. The standalone worker objects cost 1652 bytes on B and 72020 on C. Charlie's 72000-byte sample history belongs in BSS. Avoid a statically preinitialized aggregate which puts zero samples in the flash image. A's queue and scratch cost 1856 bytes plus Output. The linked A includes the live music core and flash attacks. These totals exclude APC USB host, external USB audio, display, SD and D service.
+All three include the same 40960-byte bus. Use PIO1 SM0–3 and DMA0–3 with R120 alone. The ring requires 8192-byte alignment. The standalone worker objects cost 1652 bytes on B and 72020 on C. The checked Endpoint objects use 1676 and 72044 bytes respectively. Both bare declarations link into BSS on M0+. Keep initialized settings separate so the 72000-byte history stays out of the flash image. A's queue and scratch cost 1856 bytes plus Output. The linked A includes the live music core and flash attacks. These totals exclude APC USB host, external USB audio, display, SD and D service.
 
 **Admission budget** at 120 MHz is 90000 cycles for total service, reserving 30000 cycles for scheduling margin. Start with a provisional cap of 30000 cycles (250 µs) for either worker DSP, leaving 60000 for transport and other clients. This cap is an allocation to test. No physical timing was measured. Check R120 service ≤750 µs, age <1000 µs, masked copy <50 µs, zero late, misses and flags, and at least 32 KiB unallocated runtime headroom on A and 16 KiB on B/C. Include contention before enabling more work. For a missed deadline retain dry and refuse the optional layer.
 
@@ -54,6 +54,6 @@ All three include the same 40960-byte bus. Use PIO1 SM0–3 and DMA0–3 with R1
 
 From `labs/dsp-vm` run `bash r119/check.sh`, `bash r119/arm.sh` and `python3 r119/costs.py`. The Arm script builds three silent diagnostic images. The R120 watchdog, identity check, recovery shell and explicit arm remain. No amplifier, host, SD, D image or I²C job. Never deploy a link study as the complete concert.
 
-For a separately authorized digital comparison the fixed diagnostic reference is run 1, 5103 blocks, through the final aligned frame. Expect zero rejects, drops and clips. Compare [fixture.txt](results/fixture.txt) for lane digests and Alpha's mixed checksum. Other run IDs change lane digests. The five-second aligned master starts at receive block 103. Its PCM16LE CRC-32 is **23a41d5d**. Expect 30 sampled attacks, nine doubled notes, three peak octave voices and zero steals. The [stems](results/stems.csv) and [optional drum differences](results/tail.csv) use zero-based stereo frame positions at 48 kHz.
+For a separately authorized digital comparison the fixed diagnostic reference is run 1, 5103 blocks, through the final aligned frame. Expect zero rejects, drops and clips. Compare [fixture.txt](results/fixture.txt) for lane digests and Alpha's mixed checksum. Other run IDs change lane digests. The five-second aligned master starts at receive block 103. Its PCM16LE CRC-32 is **23a41d5d**. Expect 30 sampled attacks, nine doubled notes, three peak octave voices and zero steals. The [stems](results/stems.csv) use zero-based stereo frames at 48 kHz. The [optional drum differences](results/tail.csv) use mono frames at the same rate. See [the musical comparison](README.md) for return loss versus source loss.
 
 No panel was accessed. No authority for hardware or for audible output accompanies these files.

@@ -27,12 +27,12 @@ struct Concert {
                 lines[i].write(k, tx[i]);
         }
     }
-    void step(unsigned k, uint8_t missing = 0) {
+    void step(unsigned k, uint8_t missing = 0, uint8_t inputLoss = 0) {
         for (unsigned i = 0; i < 3; i++)
             lines[i].read(k, rx[i]);
         a.step(k, &rx[0], missing & r117::B ? nullptr : &rx[1], missing & r117::C ? nullptr : &rx[2], &tx[0]);
-        b.step(k, &rx[0], &rx[1], &rx[2], &tx[1]);
-        c.step(k, &rx[0], &rx[1], &rx[2], &tx[2]);
+        b.step(k, inputLoss & r117::B ? nullptr : &rx[0], &rx[1], &rx[2], &tx[1]);
+        c.step(k, inputLoss & r117::C ? nullptr : &rx[0], &rx[1], &rx[2], &tx[2]);
         for (unsigned i = 0; i < 3; i++)
             lines[i].write(k + Hop, tx[i]);
     }
@@ -41,14 +41,16 @@ enum Track { Dry, Octave, Echo, Main, Count };
 struct Take {
     int16_t pcm[Count][samples];
     unsigned missing[2], peakVoices;
-    bool render(Concert &band, r117::Plan p, uint8_t gap = 0, uint8_t mute = 0) {
+    bool render(Concert &band, r117::Plan p, uint8_t gap = 0, uint8_t mute = 0, bool atInput = false) {
         band.begin(p);
         band.a.mute = mute;
         peakVoices = missing[0] = missing[1] = 0;
         for (unsigned k = 0; k < endBlock; k++) {
             const unsigned block = k - startBlock - Hop;
             const uint8_t lost = (block >= gapStart && block < gapEnd) ? gap : 0;
-            band.step(k, lost);
+            // Lose the same source interval on either side of the three-block hop.
+            const uint8_t upstream = k >= startBlock + gapStart && k < startBlock + gapEnd ? gap : 0;
+            band.step(k, atInput ? 0 : lost, atInput ? upstream : 0);
             const auto &out = band.a.output;
             const unsigned voices = band.b.endpoint.worker.active();
             if (voices > peakVoices)
@@ -71,9 +73,9 @@ struct Take {
                     return false;
             }
         }
-        return !band.a.rejects && !band.b.rejects && !band.c.rejects && !band.a.clips &&
-               !band.a.source.drops && !band.a.source.limited && band.a.source.hits &&
-               !band.b.endpoint.worker.active();
+        return !band.a.rejects && band.b.rejects == (atInput ? missing[0] : 0) &&
+               band.c.rejects == (atInput ? missing[1] : 0) && !band.a.clips && !band.a.source.drops &&
+               !band.a.source.limited && band.a.source.hits && !band.b.endpoint.worker.active();
     }
 };
 } // namespace r119

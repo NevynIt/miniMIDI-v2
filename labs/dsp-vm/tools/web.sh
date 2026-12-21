@@ -25,5 +25,6 @@ bash r64/web.sh
 bash r70/web.sh
 bash r76/web.sh
 bash r99/web.sh
+bash r119/web.sh
 bash tools/preview.sh
 python3 tools/web_assets.py

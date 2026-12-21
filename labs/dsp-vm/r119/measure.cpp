@@ -75,6 +75,27 @@ int main() {
         assert(take.render(band, settings(), 0, mask));
         report(mask == 2 ? "mute_B" : mask == 4 ? "mute_C" : "dry_only", take, 0, mask);
     }
+    for (unsigned mask : {2, 4, 6}) {
+        assert(take.render(band, settings(), mask, 0, true));
+        assert(band.b.report[0].bad == take.missing[0] && band.c.report[0].bad == take.missing[1]);
+        assert(!band.a.report[1].bad && !band.a.report[2].bad);
+        constexpr int stop = gapStart * 96, resume = gapEnd * 96;
+        for (int n = 0; n < int(samples); n++) {
+            // Held chord is never re-created. The next fresh F4 is at 162000.
+            const int doubled = (mask & 2) && n >= stop && n < 162000 * 2 ? 0 : reference.pcm[Octave][n];
+            const auto sent = [&](int i) {
+                if (i < 0 || (mask & 4 && n >= stop && i < resume))
+                    return 0;
+                return r117::gain(reference.pcm[Dry][i], 96);
+            };
+            const int echo = r117::gain(sent(n - 12000) / 2 + sent((n ^ 1) - 24000) / 4, 80);
+            assert(take.pcm[Dry][n] == reference.pcm[Dry][n] && take.pcm[Octave][n] == doubled &&
+                   take.pcm[Echo][n] == echo && take.pcm[Main][n] == reference.pcm[Dry][n] + doubled + echo);
+        }
+        report(mask == 2 ? "input_B" : mask == 4 ? "input_C" : "input_BC", take);
+        if (mask == 6)
+            save("build-r119/input-bc.pcm", take);
+    }
     assert(take.render(band, settings(1)));
     assert(!std::memcmp(take.pcm, reference.pcm, 2 * sizeof(take.pcm[0])));
     assert(std::memcmp(take.pcm[Echo], reference.pcm[Echo], sizeof(take.pcm[0])));

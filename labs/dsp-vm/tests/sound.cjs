@@ -9,7 +9,7 @@ let root = new URL(process.argv[2] || 'http://localhost:8101/')
 let home
 const pages = fs.readdirSync(path.join(__dirname,'../dist')).filter(s=>s.endsWith('.html')).sort()
 const play = {
-  index:'#audition', studio:'#audition', starter:'#play', night:'#play', reed:'#play', guide:'#hearStep',
+  index:'#audition', studio:'#audition', starter:'#play', night:'#play', reed:'#play', octave:'#play', guide:'#hearStep',
   tide:'#preview', sampler:'#phrase', native:'#listen', 'live-edits':'#listen', undertow:'#listen',
 }
 
@@ -54,7 +54,7 @@ async function setup(browser,width) {
 
 async function ready(page,name,query='') {
   await page.goto(new URL(name+'.html'+query,root).href)
-  if (['studio','night','reed','index'].includes(name)) await page.waitForSelector('main:not([inert])')
+  if (['studio','night','reed','octave','index'].includes(name)) await page.waitForSelector('main:not([inert])')
   if (name==='sampler') await page.waitForSelector('#bells:enabled')
   if (name==='undertow') await page.waitForFunction(()=>document.querySelector('#state').textContent==='Preview')
   assert.deepEqual(page.errors,[],name)

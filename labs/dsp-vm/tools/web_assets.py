@@ -100,6 +100,20 @@ for filename, page in pages.items():
         takes = json.loads(Path("r76/results/events.json").read_text())
         take = next(x for x in takes if x["name"] == "handoff")
         html = html.replace("NIGHT_HANDOFF", json.dumps(take, separators=(",", ":")))
+    if filename == "octave.html":
+        license_file = Path("build-r119/labs/mmedia/r98/stage/LICENSE.TXT")
+        with Path("r119/results/placement.csv").open() as f:
+            links = "".join(
+                f'<tr><th scope="row">{row["board"]} · {row["core"]}</th>'
+                f'<td>{int(row["flash_B"]):,}</td><td>{int(row["main_sram_through_bss_B"]):,}</td>'
+                f'<td>{int(row["after_2KiB_heap_B"]):,}</td></tr>'
+                for row in csv.DictReader(f)
+            )
+        html = (html.replace("R119_STYLE", (web/"style.css").read_text() + (web/"octave.css").read_text())
+                .replace("R119_WASM", b64encode(Path("build-r119/r119.wasm").read_bytes()).decode())
+                .replace("R119_LINKS", links)
+                .replace("R119_LICENSE", license_file.read_text())
+                .replace("R119_SCRIPT", (web/"octave.js").read_text()))
     if filename == "reed.html":
         # A single downloadable page, including the actual instrument and the
         # two public NIGHT 8 images. File previews require no fetch or disk API.

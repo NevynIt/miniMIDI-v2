@@ -1,4 +1,4 @@
 board,core,clock_mhz,flash_B,main_sram_through_bss_B,main_sram_free_B,after_2KiB_heap_B,bus_B,station_B,stack_reserved_B,largest_station_function_B,largest_frame
 A,M33,120,109056,203280,321008,318960,40960,150960,4096,1080,write
 B,M0+,120,36668,52264,209880,207832,40960,1788,4096,576,publish
-C,M0+,120,50348,125200,136944,134896,40960,72156,4096,664,step
+C,M0+,120,50468,125200,136944,134896,40960,72156,4096,664,step

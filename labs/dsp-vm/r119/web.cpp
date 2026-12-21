@@ -5,34 +5,33 @@
 using namespace r119;
 namespace {
 Concert band;
-Take raw[2];
-bool prepared[2]{};
+Take raw;
+unsigned cacheKey = UINT32_MAX;
 int16_t audio[Count][samples];
 Hit hit;
 } // namespace
-// Two full transport rehearsals at unity return gains. Scrubbing, solo and
-// dropout compare the very same take. The native test physically removes
-// those RX blocks in the simulation. parity.mjs compares every sample.
-API int16_t *remix(unsigned room, unsigned voice, unsigned wet, unsigned gap, unsigned mute) {
-    if (room > 1 || voice > 127 || wet > 127 || (gap & ~6u) || (mute & ~7u))
+// Render packets through the actual workers on a room or fault change.
+// Faders, solo and scrubbing reuse this take with the R117 integer gains.
+API int16_t *remix(unsigned room, unsigned voice, unsigned wet, unsigned gap, unsigned mute, unsigned input) {
+    if (room > 1 || voice > 127 || wet > 127 || (gap & ~6u) || (mute & ~7u) || input > 1)
         return nullptr;
-    auto &t = raw[room];
-    if (!prepared[room] && !t.render(band, settings(room, 127, 127)))
-        return nullptr;
-    prepared[room] = true;
-    for (unsigned k = 0; k < blocks; k++) {
-        const unsigned hide = mute | ((k >= gapStart && k < gapEnd) ? gap : 0);
-        for (unsigned n = k * 96; n < (k + 1) * 96; n++) {
-            const int a = hide & r117::A ? 0 : t.pcm[Dry][n];
-            const int b = hide & r117::B ? 0 : r117::gain(t.pcm[Octave][n], voice);
-            const int c = hide & r117::C ? 0 : r117::gain(t.pcm[Echo][n], wet);
-            audio[Dry][n] = int16_t(a);
-            audio[Octave][n] = int16_t(b);
-            audio[Echo][n] = int16_t(c);
-            if (a + b + c > 32767 || a + b + c < -32768)
-                return nullptr;
-            audio[Main][n] = int16_t(a + b + c);
-        }
+    const unsigned key = room | gap | (input << 3);
+    if (cacheKey != key) {
+        cacheKey = UINT32_MAX;
+        if (!raw.render(band, settings(room, 127, 127), gap, 0, input))
+            return nullptr;
+        cacheKey = key;
+    }
+    for (unsigned n = 0; n < samples; n++) {
+        const int a = mute & r117::A ? 0 : raw.pcm[Dry][n];
+        const int b = mute & r117::B ? 0 : r117::gain(raw.pcm[Octave][n], voice);
+        const int c = mute & r117::C ? 0 : r117::gain(raw.pcm[Echo][n], wet);
+        audio[Dry][n] = int16_t(a);
+        audio[Octave][n] = int16_t(b);
+        audio[Echo][n] = int16_t(c);
+        if (a + b + c > 32767 || a + b + c < -32768)
+            return nullptr;
+        audio[Main][n] = int16_t(a + b + c);
     }
     return audio[0];
 }

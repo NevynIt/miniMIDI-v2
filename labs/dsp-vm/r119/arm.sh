@@ -7,6 +7,15 @@ export PICO_SDK_PATH=${PICO_SDK_PATH:-/opt/pico-sdk}
 out=$PWD/build-r119/arm
 pin=$out/pins
 mkdir -p "$pin"
+# Check the payload of the two bare worker declarations as an integrator
+# would use them, outside the diagnostic station and without its constructor.
+arm-none-eabi-g++ -mcpu=cortex-m0plus -mthumb -std=c++17 -O3 -fno-exceptions -fno-rtti \
+  -I r119 -I build-r119/labs/audio-buffers/r120 -x c++ -c - -o "$out/endpoints.o" <<'CPP'
+#include "workers.hpp"
+r119::Endpoint<r119::Bravo> octave;
+r119::Endpoint<r119::Charlie> echo;
+CPP
+arm-none-eabi-nm -S "$out/endpoints.o"
 git -C ../.. show 70a041285976:labs/probe-hub/r95/handoff.json | python3 -c '
 import json,sys
 records=json.load(sys.stdin)["installed"]

@@ -1,0 +1,1 @@
+blocks=120000 frames=5760000 strikes=478400 corrupt_B=16 corrupt_C=16 steals=0 final_silent=1 hash=3b1d9411

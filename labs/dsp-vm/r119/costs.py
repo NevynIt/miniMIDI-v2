@@ -5,6 +5,9 @@ from subprocess import check_output
 import sys
 
 out = Path("build-r119/arm")
+bare = check_output(["arm-none-eabi-nm", "-S", str(out/"endpoints.o")], text=True)
+objects = {row[3]:int(row[1],16) for row in map(str.split, bare.splitlines()) if row[2]=="B"}
+assert objects == {"octave":1676,"echo":72044}, bare
 writer = csv.writer(sys.stdout, lineterminator="\n")
 writer.writerow(("board", "core", "clock_mhz", "flash_B", "main_sram_through_bss_B",
                  "main_sram_free_B", "after_2KiB_heap_B", "bus_B", "station_B",

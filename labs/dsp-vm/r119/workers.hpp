@@ -199,15 +199,16 @@ class Charlie {
     // return fader. Room changes reset two indices, never clear 72 kB live.
     static constexpr unsigned maximum = 18000;
     int16_t ring[maximum][2]{};
-    unsigned head = 0, valid = 0, delay = 6000;
+    // A standalone static Endpoint<Charlie> stays entirely in BSS.
+    unsigned head = 0, valid = 0, preset = 0;
     Position clock{};
     unsigned past(unsigned frames) const { return head >= frames ? head - frames : head + maximum - frames; }
 
   public:
     static constexpr Role role = Role::C;
     static constexpr unsigned historyBytes = sizeof(ring);
-    unsigned first() const { return delay; }
-    unsigned tail() const { return 2 * delay; }
+    unsigned first() const { return preset ? 9000 : 6000; }
+    unsigned tail() const { return 2 * first(); }
     void reset() {
         head = valid = 0;
         clock = {};
@@ -215,10 +216,9 @@ class Charlie {
     bool setRoom(unsigned room) {
         if (room > 1)
             return false;
-        const unsigned next = room ? 9000 : 6000;
-        if (next != delay) {
+        if (room != preset) {
             reset();
-            delay = next;
+            preset = room;
         }
         return true;
     }
@@ -234,6 +234,7 @@ class Charlie {
         }
         if (clock.advance(x.sourceBlock))
             head = valid = 0;
+        const unsigned delay = first();
         for (unsigned i = 0; i < Frames; i++) {
             const unsigned direct = past(delay), cross = past(2 * delay);
             // Read BOTH channels before overwriting the oldest frame.
