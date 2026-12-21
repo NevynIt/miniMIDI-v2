@@ -97,6 +97,6 @@ python3 -m http.server 8108 --bind 0.0.0.0 --directory dist
 /opt/browser-venv/bin/python r86/browser.py http://127.0.0.1:8108/
 ```
 
-Use the existing server when running. The first target checks native and Wasm traces, the independent MIDI reader, the failure drill and both CPU exercises, then builds the lab page. The second runs the paced comparison and writes local results under `build-r86/`. Set `R86_CPU` to an available CPU if needed. The site uses the reviewed tables in `r86/results/`. The measurements run in memory. The page starts muted and needs no input devices.
+Use the existing server when running. The first target checks native and Wasm traces, the independent MIDI reader, the failure drill and both CPU exercises, then builds the lab page. The second runs the paced comparison and writes local results under `build-r86/`. Set `R86_CPU` to an available CPU if needed. The site uses the reviewed tables in `r86/results/`. The measurements run in memory. The page waits for a user gesture before playing and needs no input devices.
 
 Prior results checked locally include [R07](../r07/README.md) at `be022f0b0d8e`, [R43](../r43/README.md) at `0bf8326e4251` and [R69](../r69/README.md) at `9cd57c266eff`. [Preparation](prepare.sh) reads R68 picker and gestures from APC `baf530e65e5c` and reuses the R69 preparation for Sequencer R47 `3027d79abf03`. The console rehearsal matches all ten R47 settings checkpoints. R43 verification here reads its saved transcript.

@@ -12,7 +12,7 @@ UART 1   ─ native prompt ─ [private Lua] ─┘     ↑            ↑
 
 [Open the live studio](https://ai.dweomyr.it/minimidi/lua-runtime/) · [Play Tide in the browser](/minimidi/lua-runtime/tide/)
 
-All pages start muted. Choose **Enable sound** in the header, then use the example. **Mute sound** cuts the output and clears queued sound without closing shells, editing a score or resetting the transport. Hiding or leaving a page mutes it. The miniMIDI mark returns to the experiment menu.
+Sound defaults to off. **Enable sound** and **Mute sound** remember your choice across labs on the same origin. Returning with sound enabled waits for your next interaction. If storage is blocked, the choice applies to the current page. **Mute sound** cuts the output and clears queued sound without closing shells, editing a score or resetting the transport. Hiding or leaving a page cuts its output and keeps your preference. The miniMIDI mark returns to the experiment menu.
 
 ## Snapshot or macro?
 

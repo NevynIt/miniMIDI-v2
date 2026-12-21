@@ -65,7 +65,8 @@ if disk.exists() and 'id="listen"' in disk.read_text():
 errors = []
 with sync_playwright() as pw:
     browser = pw.chromium.launch(args=["--no-sandbox", "--mute-audio"])
-    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    context = browser.new_context(viewport={"width": 1280, "height": 900})
+    page = context.new_page()
     page.set_default_timeout(4500)
     page.add_init_script(meter)
     page.on("pageerror", lambda exc: errors.append(str(exc)))
@@ -259,6 +260,84 @@ with sync_playwright() as pw:
     el("#stress").click()
     page.wait_for_function("notes.length===3")
     mute()
+    # One origin, independent documents. Only a gesture may open an output.
+    stored = "localStorage.getItem('minimidi.sound')"
+    assert page.evaluate(stored) == "off"
+    page.goto(url)
+    el(pages[""]).wait_for()
+    el("#code").fill("-- unsaved")
+    peer = context.new_page()
+    peer.on("pageerror", lambda exc: errors.append(str(exc)))
+    peer.add_init_script(meter)
+    peer.goto(urljoin(url, "r43.html"))
+    other = peer.locator("#listen")
+    other.click()
+    expect(listen).to_have_accessible_name("Mute sound")
+    expect(listen).to_have_attribute("aria-pressed", "true")
+    assert page.evaluate(stored) == "on"
+    silence()
+    el("#audition").click()
+    audible()
+    other.click()
+    expect(listen).to_have_accessible_name("Enable sound")
+    page.wait_for_function("contexts.every(c=>c.state==='closed')")
+    assert page.evaluate(stored) == "off"
+    assert el("#code").input_value() == "-- unsaved"
+    enable()
+    expect(other).to_have_accessible_name("Mute sound")
+    assert peer.evaluate("contexts.every(c=>c.state==='closed')")
+    peer.evaluate("peak=0")
+    peer.locator("#phrase").press("Enter")
+    peer.wait_for_function("peak>0.0001")
+    mute()
+    expect(other).to_have_accessible_name("Enable sound")
+    peer.wait_for_function("contexts.every(c=>c.state==='closed')")
+    # An independent lab can write the same preference directly.
+    peer.evaluate("localStorage.setItem('minimidi.sound','on')")
+    expect(listen).to_have_text("Mute sound")
+    peer.close()
+    for path, action in [
+        ("r86.html", "#key"),
+        ("r69.html", "#demo"),
+        ("r93.html", "#raw"),
+        ("tide/", "[data-t=run]"),
+        ("", "#run"),
+        ("r43.html", "#phrase"),
+    ]:
+        page.goto(urljoin(url, path))
+        el(pages[path]).first.wait_for()
+        expect(listen).to_have_text("Mute sound")
+        assert page.evaluate(stored) == "on"
+        page.wait_for_timeout(120)
+        silence()
+        el(action).click()
+        audible()
+    restore = "dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))"
+    page.evaluate("localStorage.setItem('minimidi.sound','off');" + restore)
+    expect(listen).to_have_text("Enable sound")
+    page.wait_for_function("contexts.every(c=>c.state==='closed')")
+    page.evaluate("localStorage.setItem('minimidi.sound','on');" + restore)
+    expect(listen).to_have_text("Mute sound")
+    assert page.evaluate("contexts.every(c=>c.state==='closed')")
+    page.evaluate("localStorage.setItem('minimidi.sound','ON')")
+    page.reload()
+    expect(listen).to_have_text("Enable sound")
+    assert page.evaluate(stored) == "ON"
+    silence()
+    page.add_init_script("""Object.defineProperty(window, 'localStorage', {
+        get() {throw new DOMException('Storage blocked','SecurityError')}
+    })""")
+    page.reload()
+    silence()
+    enable()
+    page.evaluate(restore)
+    expect(listen).to_have_text("Mute sound")
+    el("#phrase").click()
+    audible()
+    mute()
+    print(
+        "Both tabs, persisted on/off, first action on six pages, pageshow and blocked storage passed"
+    )
     assert not errors, errors
     browser.close()
     print("All muted-browser signal, draft, opt-in, cutoff and menu checks passed")

@@ -642,8 +642,8 @@ async function bootStudio() {
     $("gain").value = stat(8);
     $("gainValue").textContent = Math.round(100 * stat(8)) + "%";
     $("pattern").textContent = stat(14)
-      ? stat(14) + " steps · " + Math.round(stat(15)) + " BPM" + (LabSound.enabled ? "" : " · Muted")
-      : LabSound.enabled ? "Play a note" : "Muted";
+      ? stat(14) + " steps · " + Math.round(stat(15)) + " BPM" + (LabSound.preferred ? "" : " · Muted")
+      : LabSound.preferred ? "Play a note" : "Muted";
   }
 
   function saveEvents() {

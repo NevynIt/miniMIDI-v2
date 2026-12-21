@@ -1,4 +1,4 @@
-// One output per document. Only the header may open it. Never replay a muted queue.
+// Share the choice across labs. Each document waits for its own user gesture.
 window.LabSound = (() => {
   // A downloaded page has no HTTP origin for its root-relative menu.
   const home = document.querySelector("header a.brand");
@@ -7,12 +7,27 @@ window.LabSound = (() => {
   const button = document.getElementById("listen");
   const error = document.getElementById("soundError");
   const sources = new Set();
+  const key = "minimidi.sound";
+  let storage, preferred = false, memoryOnly = false;
   let context, master, next = 0, session = 0;
-  const enabled = () => context?.state === "running";
+  // A one-shot action can schedule its first note while resume() is pending.
+  const enabled = () => !!context && context.state !== "closed";
 
-  function label(on) {
+  function apply(on) {
+    preferred = on;
+    if (!on) mute();
+    error.textContent = "";
     button.textContent = on ? "Mute sound" : "Enable sound";
     button.setAttribute("aria-pressed", String(on));
+  }
+  function restore() {
+    if (memoryOnly) return;
+    try {
+      storage = window.localStorage;
+      apply(storage.getItem(key) === "on");
+    } catch {
+      // Storage may be unavailable in a private window or a downloaded page.
+    }
   }
   function stop() {
     session++;
@@ -30,30 +45,56 @@ window.LabSound = (() => {
     stop();
     const old = context;
     context = master = null;
-    label(false);
     window.dispatchEvent(new Event("soundmute"));
     old.close().catch(() => {});
   }
-  button.onclick = async () => {
-    if (context) return mute();
+  async function activate() {
+    if (!preferred || document.hidden || context?.state === "running") return;
     error.textContent = "";
-    let opening;
+    let opening = context;
     try {
-      opening = new AudioContext();
-      master = opening.createGain();
-      master.gain.value = 0.45;
-      master.connect(opening.destination);
-      session++;
-      context = opening;
-      label(true);
+      if (!opening) {
+        opening = new AudioContext();
+        master = opening.createGain();
+        master.gain.value = 0.45;
+        master.connect(opening.destination);
+        session++;
+        context = opening;
+      }
       await opening.resume();
-      if (context === opening && !enabled()) throw Error();
+      if (opening.state !== "running") throw Error();
     } catch {
-      if (opening && context !== opening) return;
+      if (context !== opening) return;
       mute();
       error.textContent = "Sound unavailable. Check your browser’s audio settings.";
     }
+  }
+  button.onclick = () => {
+    apply(!preferred);
+    try {
+      storage.setItem(key, preferred ? "on" : "off");
+      memoryOnly = false;
+    } catch {
+      memoryOnly = true;
+    }
+    if (preferred) activate();
   };
+  restore();
+  window.addEventListener("pageshow", restore);
+  window.addEventListener("storage", (event) => {
+    if (event.key !== key && event.key !== null) return;
+    if (event.storageArea && event.storageArea !== storage) return;
+    memoryOnly = false;
+    apply(event.newValue === "on");
+  });
+  // Run before a pad, keyboard or one-shot preview handles the same gesture.
+  function gesture(event) {
+    if (!preferred || !event.isTrusted || event.target.closest?.("#listen, a")) return;
+    if (event.type === "keydown" && ["Tab", "Shift", "Control", "Alt", "Meta", "Escape"].includes(event.key)) return;
+    activate();
+  }
+  for (const type of ["pointerdown", "keydown", "click"])
+    window.addEventListener(type, gesture, true);
   window.addEventListener("pagehide", mute);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) mute();
@@ -118,6 +159,7 @@ window.LabSound = (() => {
     };
   }
   return {
+    get preferred() { return preferred; },
     get enabled() { return enabled(); },
     get session() { return session; },
     get queued() { return enabled() ? next - context.currentTime : 0; },
