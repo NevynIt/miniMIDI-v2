@@ -94,6 +94,11 @@ struct Panel {
     constexpr byte family[] = {5, 41, 13, 49, 21, 56, 9, 33};
     return family[m.roles.role(m.song.kit, n)];
   }
+  static constexpr int noteColour(int n) {
+    // C through B in semitones. White stays free for the playhead.
+    constexpr byte hue[] = {5, 9, 13, 17, 21, 33, 37, 41, 45, 49, 53, 57};
+    return hue[n % 12];
+  }
   // Exact matches take priority, even on steps shared with unrelated hits.
   // Never use a family match for editing. Each variation is a separate sound.
   int match(int n, bool drum) const {
@@ -102,7 +107,8 @@ struct Panel {
       int key = heldKeys[j].key;
       if (drum ? drumIndex(n) == drumIndex(key) : n == key)
         return 2;
-      if (drum && m.roles.role(m.song.kit, n) == m.roles.role(m.song.kit, key))
+      if (drum ? m.roles.role(m.song.kit, n) == m.roles.role(m.song.kit, key)
+               : n % 12 == key % 12)
         rank = 1;
     }
     return rank;
@@ -1019,19 +1025,13 @@ struct Panel {
         auto hits = hitsAt(i);
         bool held = i == stepPad || (i == shownPad && pressed[coord(i)]);
         bool filter = tr == t && heldCount;
-        if (tr) {
-          auto note = hits.notes[0];
-          if (note.vel)
-            col = colours[tr];
-          if (held || (filter && note.vel && match(note.key, false)))
-            col = 13;
-        } else if (hits.count) {
+        if (hits.count) {
           if (filter) {
             Hits visible;
             int best = 0;
             for (int j = 0; j < hits.count; ++j) {
               auto a = hits.notes[j];
-              int rank = match(a.key, true);
+              int rank = match(a.key, !tr);
               if (rank > best) {
                 best = rank;
                 visible.count = 0;
@@ -1042,11 +1042,19 @@ struct Panel {
             hits = visible;
             level = best == 2 ? 0x96 : best == 1 ? 0x99 : 0x91;
           }
-          int j = shownHit(i, hits);
-          col = drumColour(hits.notes[j].key);
-          // When two unfiltered variations have the same hue, vary brightness.
-          if (!filter && (j & 1) && col == drumColour(hits.notes[j - 1].key))
-            level = 0x93;
+          if (tr) {
+            // In the overview the columns identify instruments. Reveal pitch
+            // on inspection and whenever all 32 positions belong to one part.
+            col = page == Detail || filter || held
+                      ? noteColour(hits.notes[0].key)
+                      : colours[tr];
+          } else {
+            int j = shownHit(i, hits);
+            col = drumColour(hits.notes[j].key);
+            // When two unfiltered variations share a hue, vary brightness.
+            if (!filter && (j & 1) && col == drumColour(hits.notes[j - 1].key))
+              level = 0x93;
+          }
         } else if (held)
           col = neutral;
         if (!held && !filter && h.enabled && h.slot == p &&

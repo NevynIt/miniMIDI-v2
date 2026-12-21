@@ -288,6 +288,26 @@ const { execFileSync } = require("node:child_process");
           );
         const panel = (n) => hardware("Panel", [144, n, 127], [128, n, 0]);
         const lastPacket = (n) => p.evaluate((n) => test.bytes.filter(([, note]) => note === n).at(-1), n);
+        await panel(34); // Third selector, Reed.
+        assert.equal(await p.isChecked("#captions"), false);
+        assert.equal((await lit(34)).color, "#00FF00");
+        await hardware("Keys", [144, 62, 99]);
+        for (const n of [24, 29, 16, 6]) {
+          const pulse = n === 16 || n === 6;
+          assert.equal((await lit(n)).color, "#FFFF00");
+          assert.equal((await lit(n)).mode, pulse ? "pulse" : "solid");
+          assert.deepEqual(await lastPacket(n), [pulse ? 0x99 : 0x96, n, 13]);
+        }
+        assert.equal((await lit(26)).brightness, 25);
+        assert.equal((await lit(34)).color, "#00FF00");
+        await click("#focus");
+        await p.keyboard.down("r"); // Add F4 from the other keyboard.
+        assert.deepEqual(await lastPacket(26), [0x96, 26, 33]);
+        await hardware("Keys", [128, 62, 0]);
+        assert.deepEqual(await lastPacket(24), [0x91, 24, 13]);
+        await p.keyboard.up("r");
+        assert.deepEqual(await lastPacket(16), [0x96, 16, 13]);
+        await pad(0).click();
         await click("#focus");
         await hardware("Keys", [144, 60, 113], [176, 64, 127]);
         assert.equal(await p.locator(".key[data-index='12'][data-midi],.sustain[data-midi]").count(), 2);
@@ -425,6 +445,17 @@ const { execFileSync } = require("node:child_process");
         assert.equal((await lit(32)).color, "#FF0000");
         assert.equal((await lit(16)).mode, "pulse");
         await p.keyboard.up("e");
+        await p.goto(url + "?melody#notes");
+        await p.waitForFunction(() => document.querySelector("#status").textContent.startsWith("Virtual"));
+        assert.equal(await txt("#view"), "32 steps");
+        assert.match(await txt("#context"), /Keys → Reed/);
+        assert.equal(await pad(8).innerText(), "");
+        await p.keyboard.down("w");
+        assert.equal((await lit(24)).brightness, 100);
+        assert.equal((await lit(16)).mode, "pulse");
+        await p.keyboard.up("w");
+        assert.equal((await lit(16)).mode, "solid");
+        assert.equal(await p.evaluate(() => test.opened + test.ports), 0);
         assert.deepEqual(errors, []);
         console.log("PASS", url);
       } catch (e) {

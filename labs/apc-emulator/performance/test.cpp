@@ -222,6 +222,48 @@ void findNotes() {
   }
   assert(!p.heldCount && !m.drops);
 }
+void melodicColours() {
+  reset();
+  tap(98);
+  tap(27); // 32 steps, Reed A.
+  assert(p.page == Detail && p.t == 2);
+  auto original = m.song;
+  assert(p.lamp(2) == 0x9615); // Green instrument selector.
+  assert(p.lamp(8) == 0x960d && p.lamp(10) == 0x9621);
+  assert(!(p.lamp(9) & 127));
+  key(62, 92);
+  for (int i : {8, 13}) // D4
+    assert(p.lamp(i) == 0x960d);
+  for (int i : {16, 38}) // D5
+    assert(p.lamp(i) == 0x990d);
+  assert((panelPacket(16, p.lamp(16)) ==
+          std::array<byte, 4>{0x19, 0x99, 0x10, 0x0d}));
+  assert(p.lamp(2) == 0x9615 && p.lamp(10) == 0x9121);
+  key(74, 84);
+  assert(p.lamp(8) == 0x960d && p.lamp(16) == 0x960d);
+  key(62, 0);
+  assert(p.lamp(8) == 0x990d && p.lamp(16) == 0x960d);
+  key(74, 0);
+  chord(coord(16));
+  assert(peak() > 0 && !memcmp(&original, &m.song, sizeof original));
+  p.stop();
+  tap(86);
+  assert(p.page == Steps && p.lamp(2) == 0x9615);
+  key(50, 93);
+  assert(p.lamp(2) == 0x990d && p.lamp(1) == 0x9609);
+  p.lost();
+  assert(p.lamp(2) == 0x9615);
+  tap(86);
+  // All MIDI pitches, across every melodic instrument, use the same palette.
+  constexpr byte hue[] = {5, 9, 13, 17, 21, 33, 37, 41, 45, 49, 53, 57};
+  for (int tr = 1; tr < N; ++tr) {
+    pad(tr);
+    for (int n = 0; n < 128; ++n) {
+      m.song.clip[tr][0].steps[0] = {byte(n), 95};
+      assert(p.lamp(8) == (0x9600 | hue[n % 12]));
+    }
+  }
+}
 void roleDefinition() {
   reset();
   static_assert(sizeof(Snapshot) == 3696);
@@ -763,6 +805,7 @@ int main() {
   controls();
   editing();
   findNotes();
+  melodicColours();
   roleDefinition();
   stepListening();
   focusedKeys();

@@ -323,7 +323,9 @@
         ? "Hold Shift and use the five side buttons for track modes or the eight bottom buttons for arrows and knob modes."
         : (page === 4 || page === 11) && t === 0
           ? "Hold one or more keys. Exact hits stay bright, related drums pulse and other hits dim. Shift + step plays the hits without editing."
-          : intro[page],
+          : page === 11
+            ? "Top row selects the instrument. Hold a key. Exact notes stay bright, other octaves pulse and unrelated notes dim."
+            : intro[page],
     );
     put(
       $("#result"),
@@ -332,7 +334,9 @@
         : (edit >= 0 ? ["Copy", "Paste", "Clear"][edit] + " · " : "") +
             (text(9) ||
               (page === 4 || page === 11
-                ? "Shift + step to listen. Hold a drum step to hear individual hits with the lit side buttons."
+                ? t
+                  ? "Shift + step to listen. Hold a step and play a key to set its note."
+                  : "Shift + step to listen. Hold a drum step to hear individual hits with the lit side buttons."
                 : "Tap Shift to choose a page.")),
     );
     $("#trackMode").value = mode;
@@ -403,7 +407,7 @@
     }
     if (page === 13) extra.push(["Cancel", () => click(13)]);
     actions("#inspector", extra, edit, page + "-" + edit + "-" + monitor);
-    if (!captionsChosen) $("#captions").checked = !(page === 5 || ((page === 4 || page === 11) && t === 0));
+    if (!captionsChosen) $("#captions").checked = !(page === 5 || page === 11 || (page === 4 && t === 0));
     const caption = $("#captions").checked;
     const labels = (i) => {
       const r = Math.floor(i / 8),
@@ -786,9 +790,9 @@
     const offset = m._render(blocks) / 2;
     return m.HEAP16.subarray(offset, offset + 128 * blocks);
   }, 8);
-  if (location.hash === "#kit") {
+  if (location.hash === "#kit" || location.hash === "#notes") {
     m._page(11);
-    m._selectTrack(0);
+    m._selectTrack(location.hash === "#kit" ? 0 : 2);
     focus();
   }
   put($("#status"), "Virtual APC · offline engine");
