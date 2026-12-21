@@ -39,6 +39,14 @@ struct Rig {
   }
 };
 Rig rig;
+void reset() {
+  rig.~Rig();
+  new (&rig) Rig{};
+  rig.player.init();
+  assert(rig.player.bank);
+  rig.host.observe = [](const r96::Event &e) { return rig.ingress.observe(e); };
+  rig.session = rig.host.replay();
+}
 int16_t audio[end * 2], mono[end];
 char text[65536];
 size_t used;
@@ -154,6 +162,39 @@ void verifyFreshPlay() {
 }
 } // namespace
 
+// Isolate the first played D4. These edge cases deliberately preserve
+// stock Live monitoring, including the same-frame double attack.
+API const char *gridProbe() {
+  using namespace r106;
+  used = 0;
+  for (Frame offset : {0, 48, 2976, 3024}) {
+    reset();
+    auto &x = rig.player;
+    auto &m = x.p.m;
+    assert(prepare(x.p));
+    assert(rig.cursor.dispatch(0, [](Gesture g) { return rig.send(g); }));
+    int16_t scratch[96];
+    for (Frame f = 0; f < 204000; f += 48) {
+      if (f == offset) assert(rig.send(key(f, 62, 32)));
+      if (f == offset + step) assert(rig.send(key(f, 62, 0)));
+      if (f == 12000) assert(rig.send(press(f, 93)) && rig.send(lift(f, 93)));
+      x.drain(rig.host);
+      x.render(scratch);
+      auto &b = m.patch.block(m.to[reed]);
+      for (int i = 0; i < b.count; ++i) {
+        auto e = b.events[i];
+        if (!e.attack()) continue;
+        assert(e.a == 62 && e.b == 32);
+        assert(e.origin == m.from[6] || e.origin == m.from[14]);
+        row("%u,%u,%d\n", offset, f + e.offset, e.origin == m.from[6] ? 6 : 14);
+      }
+    }
+    const auto &clip = m.song.clip[reed][spare];
+    assert(clip.steps[offset < 3000 ? 0 : 1].vel == 32 && !m.drops);
+  }
+  return text;
+}
+
 API int16_t *samples() {
   return audio;
 }
@@ -163,21 +204,16 @@ API int16_t *folded() {
 API const char *rehearse(int pass, unsigned width) {
   using namespace r106;
   assert(pass >= Band && pass <= Manual && (width == 48 || width == 64));
-  rig.~Rig();
-  new (&rig) Rig{};
+  reset();
   used = 0;
   auto &x = rig.player;
   auto &p = x.p;
   auto &m = p.m;
-  x.init();
-  assert(x.bank);
   if (pass == Synth) m.attacks.bind(nullptr);
   if (pass == Reference) {
     assert(mmb1::decode(reference, sizeof reference, rig.sd) == mmb1::Error::ok);
     m.attacks.bind(&rig.sd, &x.flash);
   }
-  rig.host.observe = [](const r96::Event &e) { return rig.ingress.observe(e); };
-  rig.session = rig.host.replay();
   if (pass == Manual)
     manualSetup();
   else
@@ -186,7 +222,7 @@ API const char *rehearse(int pass, unsigned width) {
   if (pass == Rhythm || pass == Reed)
     for (int i = 0; i < live::N; ++i)
       m.song.strip[i].mute = pass == Rhythm ? i > 1 : i != reed;
-  // Record evidence only for the intact mix and independent Panic take.
+  // The isolated rhythm, Reed and return probes need only PCM.
   const bool trace =
       pass == Band || pass == Panic || pass == Reference || pass == Synth || pass == Manual;
   for (Frame f = 0; f < end;) {
@@ -255,6 +291,10 @@ API const char *rehearse(int pass, unsigned width) {
 
 #ifndef __EMSCRIPTEN__
 int main(int argc, char **argv) {
+  if (argc == 2 && !std::strcmp(argv[1], "grid")) {
+    std::fputs(gridProbe(), stdout);
+    return 0;
+  }
   if (argc != 4) return 2;
   std::fputs(rehearse(std::atoi(argv[1]), std::atoi(argv[2])), stdout);
   auto *file = std::fopen(argv[3], "wb");

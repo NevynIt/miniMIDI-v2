@@ -76,6 +76,15 @@ function signal(b, start, until, channels = 2) {
 async function test(profile) {
   const dir = path.join(out, profile);
   const mod = await require(path.join(dir, 'live.js'))();
+  // [D4 input frame, actual attack frame, direct (14) or clip (6)].
+  const grid = [[0,0,14],[0,0,6],[0,192000,6],[48,48,14],[48,192000,6],
+                [2976,2976,14],[2976,192000,6],[3024,3024,14],[3024,6000,6],[3024,198000,6]];
+  const observed = execFileSync(path.join(dir,'run'), ['grid'], {encoding:'utf8'});
+  assert.equal(observed,mod.UTF8ToString(mod._gridProbe()));
+  if (process.argv.includes('--sanitize'))
+    assert.equal(observed,execFileSync(path.join(dir,'sanitize'), ['grid'], {encoding:'utf8'}));
+  assert.deepEqual(observed.trim().split('\n').map(line=>line.split(',').map(Number)),grid);
+  console.log(profile + ' D4 at frame 0 doubled. +48 and +2976 single. +3024 records on step 2.');
   function run(pass, width = 48) {
     const raw = path.join(dir,'last.pcm');
     const params = [String(pass),String(width),raw];

@@ -55,10 +55,55 @@ int runExample() {
 }
 
 #ifndef __arm__
+#include <chrono>
+#include <cstdio>
+#include <new>
+
+// Host wall time only. A 48-frame deadline on Alpha still needs a board test.
+// Sample whole blocks including ingress, dispatch and R97 fold, excluding setup.
+int profile() {
+  using namespace std::chrono;
+  static long long blocks[stop / 48 + 1][5];
+  long long worst = 0, highestMedian = 0;
+  unsigned over = 0, peakFrame = 0;
+  int16_t out[96], mono[48];
+  for (int pass = 0; pass < 5; ++pass) {
+    demo.~Demo();
+    new (&demo) Demo{};
+    demo.player.init();
+    if (!prepare(demo.player.p)) return 9;
+    demo.host.observe = [](const r96::Event &e) { return demo.ingress.observe(e); };
+    demo.session = demo.host.replay();
+    for (Frame f = 0; f <= stop; f += 48) {
+      auto start = steady_clock::now();
+      if (!demo.block(f, out)) return 10;
+      auto fold = r97::fold48(out, mono, 32767);
+      long long ns = duration_cast<nanoseconds>(steady_clock::now() - start).count();
+      if (fold.limited || fold.peak > 14257) return 11;
+      blocks[f / 48][pass] = ns;
+      worst = std::max(worst, ns);
+      over += ns > 1000000;
+    }
+  }
+  for (Frame f = 0; f <= stop; f += 48) {
+    auto &cost = blocks[f / 48];
+    std::sort(cost, cost + 5);
+    if (cost[2] > highestMedian) {
+      highestMedian = cost[2];
+      peakFrame = f;
+    }
+  }
+  std::printf("Host only: 80005 blocks, max %lld ns, %u over 1 ms, highest per-block median %lld ns at "
+              "frame %u\n",
+              worst, over, highestMedian, peakFrame);
+  return 0;
+}
+
 int main() {
   r106::Cursor skipped;
   if (skipped.dispatch(48, [](auto) { return true; }) || skipped.index) return 7;
   if (skipped.dispatch(0, [](auto) { return false; }) || skipped.index) return 8;
-  return runExample();
+  if (int result = runExample()) return result;
+  return profile();
 }
 #endif

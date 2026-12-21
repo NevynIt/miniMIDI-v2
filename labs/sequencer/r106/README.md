@@ -2,6 +2,8 @@
 
 **Play D–F–A–C. Take your hands away. Pull the drums and bass out for four seconds. Bring them back and hold the whole D minor seventh over your loop.**
 
+[Open the rehearsal](https://ai.dweomyr.it/minimidi/sequencer/rehearsal.html) and press **Play**. The chart follows the actual render. For a quick comparison choose **Kit + Bass**, cue **Break** and then **Return**. Choose **Panic test** to interrupt the held chord. The sound toggle is shared with the other demos. **WAV** exports the selected mix. The timing panel also carries all seven CSVs.
+
 [Portable score](rehearsal.hpp) · [One-clock example](portable.cpp) · [Gestures](fixtures/score.csv) · [Recorded clip](fixtures/clip.csv) · [Deliveries](fixtures/deliveries.csv) · [Audio by bar](fixtures/bars.csv)
 
 ## Player card
@@ -42,7 +44,20 @@ Live stores one key and velocity per melodic cell. The rolled chord records just
 - **Stop at 768,000.** Process Stop before the next block. The stock Panel calls `Music::quiet`, clearing the mixer and delay. The last full-band nonzero frame is 767,999. All 24,000 subsequent frames are zero.
 - **Independent Panic at 672,096.** Start a fresh take and replace score rows starting at sequence 41 with [panic.csv](fixtures/panic.csv). Queue an old Play, then Shift + Stop during the chord. The R97 latch cuts before rendering. Subsequent Record, pad and key packets cannot reopen it. The next 119,904 frames are zero. A fresh Play after this observation starts sound in the memory sink, then the test latches Panic again. This tests the digital path only.
 
-**Panic detail for APC and Virtual Rig.** Both pinned players call `seq.stop()` in their emergency rewind path. Three already scheduled note-offs still reach the internal patch at 676,980 (Bass and Reed) and 716,400 (Pad). No new attacks, held gates or audible samples survive. A check requiring an empty internal release queue would fail on these pins. Keep that distinction when comparing a future implementation of `seq.panic()`.
+**Panic detail for APC and Virtual Rig.** Both pinned players call `seq.stop()` in their emergency rewind path. Three already scheduled note-offs still reach the internal patch at 676,980 (Bass and Reed) and 716,400 (Pad). No new attacks, held gates or nonzero output samples survive. A check requiring an empty internal release queue would fail on these pins. Keep that distinction when comparing a future implementation of `seq.panic()`.
+
+## Why start one millisecond late?
+
+The first note goes straight to the live voice. The same press also edits a step that the sequencer may still have time to play. The separate D4 test starts from an empty slot each time. It keeps both attacks whenever Live emits them.
+
+| First key frame | Recorded cell | Clip attack during recording | First repeat |
+|---:|---:|---:|---:|
+| 0 | 1 | 0, after the live attack at the same frame | 192,000 |
+| 48 | 1 | None | 192,000 |
+| 2,976 | 1 | None | 192,000 |
+| 3,024 | 2 | 6,000 | 198,000 |
+
+At 62 ms and 63 ms the two inputs fall on opposite sides of the 62.5 ms midpoint. Rounding them to a 192-frame window would hide this. Native and WASM R101 and R105 agree. Run `build/r106/r105/run grid` after building to see the key frame, actual attack frame and source. The main score leaves the deliberate 48-frame offset intact.
 
 ## Replay on the same player
 
@@ -74,10 +89,12 @@ The full bank steals one of four attack slots at frame 672,000. All four held sy
 From `labs/sequencer` with local Git objects for APC Live `3e51dc1857a7` (R101), `64061fdd9210` (R105) and mMedia `afd6c8664313` (R98). [pin.sh](pin.sh) extracts the player, Patchbay, Lua role generator and public synthetic bank to ignored build directories. Sequencer uses the unchanged core from `7abeff13487f`. No checkout switching or network needed.
 
 ```sh
-make r106-trace
+make r106
 make r106-sanitize
 ```
 
-Use GCC C++20, Node 22, Emscripten, Python 3 and Arm GNU. `check.cjs` derives the full expected delivery list separately and compares native, WASM and checked-in fixtures. For deliberate fixture changes only, `node r106/check.cjs --update` regenerates the CSVs after checks. No recordings are stored in Git.
+Use GCC C++20, Node 22, Emscripten, Python 3, Playwright Chromium and Arm GNU. `make r106-trace` runs just the engine comparisons and portable smoke test. The complete task also verifies eight downloaded WAVs and all CSVs with networking and sound output disabled, and installs the self-contained `build/r106/Two-bars-clear.html` at `dist/rehearsal.html`. Use `make serve` on port 8110 if the host is not already running. `check.cjs` derives the full expected delivery list separately and compares native, WASM and checked-in fixtures. For deliberate fixture changes only, `node r106/check.cjs --update` regenerates the CSVs after checks. No recordings are stored in Git.
+
+**Where to watch the deadline.** Two native host runs each timed five passes of 16,001 digital blocks including Stop. The slowest blocks took 11.000 and 56.268 µs, with zero over 1 ms. The highest median across corresponding blocks was at frame 672,000 in both runs (6.560 and 6.620 µs). That is the first bar-eight downbeat with the live chord still held. The test times Replay ingress, dispatch, rendering and the mono fold with a steady clock. Host scheduling varies. Use the frame to place a board measurement, never to estimate Alpha’s margin.
 
 The Arm relocatable links include the digital example, player, fixed bank and engine. Cortex-M33 text/data/BSS are 65,568 / 4 / 183,728 bytes and M0+ 68,574 / 4 / 183,728 with Arm GCC `-Os` soft-float. These are object totals before runtime, stack, final linker placement and board services. No PSRAM needed by the score. [render.cpp](render.cpp) uses large desktop-only observation buffers. Physical audio, DMA, USB latency, SD access and the 1 ms Alpha deadline remain unmeasured for this score. No bench access or saved-set writes.

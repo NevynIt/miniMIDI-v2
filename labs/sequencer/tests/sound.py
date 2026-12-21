@@ -18,6 +18,8 @@ actions = {
     'Afterimage.html': '#hearTake', 'Afterimage-AB.html': '#play',
     'r83.html': '#preview', 'memory.html': '#play',
 }
+if (dist / 'rehearsal.html').is_file():
+    actions['rehearsal.html'] = '#play'
 assert set(actions) == {p.name for p in dist.glob('*.html')}
 
 
@@ -177,7 +179,7 @@ def preferences(browser):
     assert peer.evaluate(get) is None
     context.close()
     assert not errors, errors
-    print('PASS shared on/off, next play on all 10 pages, cross-tab mute, pageshow, invalid and cleared key')
+    print(f'PASS shared on/off, next play on all {len(actions)} pages, cross-tab mute, pageshow, invalid and cleared key')
 
     for deny in ["Object.defineProperty(window,'localStorage',{get(){throw Error('denied')}})",
                  "Storage.prototype.setItem=()=>{throw Error('full')}"]:
@@ -276,6 +278,15 @@ with sync_playwright() as pw:
             page.keyboard.down('a')
             audible(page)
             page.keyboard.up('a')
+        if filename == 'rehearsal.html':
+            page.select_option('#pass', '1')  # isolate the rhythm section
+            page.click('[data-f="384000"]')
+            page.click('#sound')
+            silent(page)
+            assert page.evaluate('maximum(384000,576000)===0 && maximum(384000,576000,1)===0')
+            page.click('[data-f="576000"]')
+            audible(page)
+            page.click('#sound')
         if filename == 'jump.html':
             for name in ('#straight', '#between'):
                 page.click(name)

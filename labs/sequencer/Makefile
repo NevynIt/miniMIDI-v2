@@ -23,7 +23,7 @@ build/replay: $(ADAPTER) $(HEADERS) $(PROJECT) examples/grooves.hpp | build
 	$(CXX) $(CXXFLAGS) -Iexamples $(ADAPTER) -o $@
 build/engine.js: $(ADAPTER) $(HEADERS) $(PROJECT) examples/grooves.hpp | build
 	em++ $(CXXFLAGS) -Iexamples $(ADAPTER) -O3 --no-entry -sMODULARIZE=1 -sEXPORT_NAME=createSequencer -sFILESYSTEM=0 -sSINGLE_FILE=1 -sENVIRONMENT=web,node -sEXPORTED_RUNTIME_METHODS=ccall -sSTACK_SIZE=524288 -sALLOW_MEMORY_GROWTH=1 -o $@
-web: build/engine.js rehearsal demo-pages $(if $(wildcard build/r47/player.js),r47-bundle) $(if $(wildcard build/r83/metrics.json),r83-bundle) $(if $(wildcard build/r92/memory.js),r92-bundle)
+web: build/engine.js rehearsal demo-pages $(if $(wildcard build/r47/player.js),r47-bundle) $(if $(wildcard build/r83/metrics.json),r83-bundle) $(if $(wildcard build/r92/memory.js),r92-bundle) $(if $(wildcard build/r106/r105/live.js),r106-bundle)
 	python3 tools/web.py
 # Refresh existing browser builds without touching firmware or native tools.
 .PHONY: demo-pages refresh-web sound-check
@@ -32,7 +32,7 @@ demo-pages: build/engine.js
 	python3 r04/page.py --build
 	$(if $(wildcard build/r24/player.js),python3 r24/page.py --build)
 	$(if $(wildcard build/r25/print.wasm),python3 r25/page.py --build)
-refresh-web: demo-pages
+refresh-web: demo-pages $(if $(wildcard build/r106/r105/live.js),r106-bundle)
 	python3 r47/page.py --build
 	python3 r83/page.py --build
 	python3 r92/page.py --build
@@ -262,3 +262,12 @@ r106-trace:
 r106-sanitize:
 	bash r106/build.sh sanitize
 	node r106/check.cjs --sanitize
+
+.PHONY: r106 r106-bundle
+r106-bundle:
+	python3 r106/page.py --install
+r106: r106-trace build/engine.js
+	python3 r106/page.py
+	$(PY_BROWSER) r106/test_page.py
+	python3 r106/page.py --install
+	python3 tools/web.py
