@@ -9,6 +9,8 @@
 
 **Stock boards** · [Download Pico · RP2040](artifacts/sequencer-pico-rp2040.uf2) · [Download Pico 2 · RP2350](artifacts/sequencer-pico2-rp2350.uf2)
 
+**R125 · After you** · [Trade takes and edit Delta’s reply](https://ai.dweomyr.it/minimidi/sequencer/after-you.html) · [Play and verify](r125/README.md) · [Editable timing](r125/fixtures/played-grid.json) · [R122 canon](r125/CANON.md)
+
 **R106 · Two bars clear** · [Play the APC Live rehearsal](https://ai.dweomyr.it/minimidi/sequencer/rehearsal.html) · [Player card and results](r106/README.md) · [Portable score](r106/rehearsal.hpp) · [Timed controls](r106/fixtures/score.csv)
 
 **R92 · Memory** · [Patch and recover eight bars](https://ai.dweomyr.it/minimidi/sequencer/memory.html) · [Firmware interface and proof](r92/README.md) · [Editable take](r92/fixtures/memory-1.json) · [Timed MIDI](r92/fixtures/replay.csv)

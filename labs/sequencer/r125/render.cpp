@@ -1,8 +1,7 @@
 // Host + WASM rehearsal only. No driver, wall clock, microphone or audio device.
+#include "hesitation.hpp"
 #include "phrase.hpp"
 #include "r105/answer.hpp"
-#include "rehearsal.hpp"
-#include <array>
 #include <cassert>
 #include <cstdio>
 #include <cstdlib>
@@ -117,17 +116,30 @@ struct Call {
   Frame ask;
   Byte keys[4];
   enum Reply { Late, Good, Corrupt } reply;
+  Byte count = 4;
 };
-constexpr Call calls[] = {{240000, {60, 64, 67, 71}, Call::Late},
-                          {336000, {62, 65, 69, 72}, Call::Good},
-                          {624000, {67, 70, 74, 77}, Call::Corrupt}};
+Call calls[] = {{240000, {60, 64, 67, 71}, Call::Late},
+                {336000, {62, 65, 69, 72}, Call::Good},
+                {624000, {67, 70, 74, 77}, Call::Corrupt}};
+
+// C4 through C5 on the white keys, bit 0 first. This only changes the
+// keys we play into Live. The worker must derive the answer from its poll.
+bool selectChord(unsigned mask) {
+  constexpr Byte keys[] = {60, 62, 64, 65, 67, 69, 71, 72};
+  if (!mask || mask > 255 || __builtin_popcount(mask) > 4) return false;
+  auto &call = calls[1];
+  call.count = 0;
+  for (int i = 0; i < 8; ++i)
+    if (mask & (1u << i)) call.keys[call.count++] = keys[i];
+  return true;
+}
 
 // Deliver real Live key messages for half a beat either side of the poll.
 // The R105 adapter reads the voice owners. No saved chord goes into compose.
 void chordKeys(Frame f) {
   for (const auto &c : calls)
     if (f == c.ask - 12000 || f == c.ask + 12000)
-      for (int i = 0; i < 4; ++i)
+      for (int i = 0; i < c.count; ++i)
         rig.send(key(f, c.keys[i], f < c.ask ? Byte(88 + i * 4) : Byte(0)));
 }
 
@@ -139,9 +151,9 @@ void answer(Frame f, Music &m) {
     auto q = w.packet;
     bool send = true, corrupt = false;
     if (q.kind == halo::Ask) {
-      assert(q.count == 4 && d.asked >= 1 && d.asked <= 3);
+      assert(d.asked >= 1 && d.asked <= 3);
       const auto &c = calls[d.asked - 1];
-      assert(c.ask == d.posted && d.client.boundary == c.ask + bar / 2);
+      assert(q.count == c.count && c.ask == d.posted && d.client.boundary == c.ask + bar / 2);
       // Deliver the good response one full block after the simulated key
       // releases have reached Live. No second look at the current chord.
       const unsigned arrival = c.reply == Call::Late   ? d.client.boundary - 48
@@ -166,7 +178,7 @@ void answer(Frame f, Music &m) {
   auto before = d.ons.load();
   d.before(m);
   if (d.ons != before) {
-    // All four original key gates have actually ended before the answer.
+    // All original key gates have actually ended before the answer.
     for (auto &v : m.voice)
       assert(v.src != Music::direct + reed || (!v.held && !v.down));
   }
@@ -211,14 +223,9 @@ unsigned perform(Pass pass) {
   cables.~Patch();
   new (&cables) Patch{};
   cables.start(pass == Chord ? 4 : trading || pass == Unpatched ? 0 : 3);
-  auto score = std::to_array(events);
-  for (auto &g : score) {
-    if (pass != Control && g.frame == 30048) g.frame += 2400;
-    // Queue both Clip Stops half a beat sooner on the chord pass.
-    // Scene changes invalidate Halo packets. The audible cut stays at bar 5.
-    if (pass == Chord && g.frame >= 336000 && g.frame <= 342048) g.frame -= 12000;
-  }
-  std::stable_sort(score.begin(), score.end(), [](auto a, auto b) { return a.frame < b.frame; });
+  static constexpr auto control = rehearsal(false);
+  static constexpr auto chord = rehearsal(true, true);
+  const auto &score = pass == Control ? control : pass == Chord ? chord : hesitation;
   unsigned next = 0;
   for (Frame f = 0; f <= stop; f += 48) {
     while (next < count && score[next].frame == f)
@@ -307,7 +314,8 @@ API int16_t *samples() {
 API const char *rows() {
   return trace;
 }
-API unsigned render(int mode, int edit, int key) {
+API unsigned render(int mode, int edit, int key, unsigned chord) {
+  if (mode == Chord && !selectChord(chord)) return 0;
   if (mode < Control || mode > Break) return 0;
   used = 0;
   trace[0] = 0;
@@ -317,12 +325,16 @@ API unsigned render(int mode, int edit, int key) {
 
 #ifndef __EMSCRIPTEN__
 int main(int argc, char **argv) {
-  if (argc != 5) return 2;
+  if (argc != 5 && argc != 6) return 2;
   clearRows();
   unsigned id, f, tick, src, status, a, b;
-  while (std::scanf("%u,%u,%u,%u,%u,%u,%u", &id, &f, &tick, &src, &status, &a, &b) == 7)
-    if (!pushRow(id, f, tick, src, status, a, b)) return 4;
-  unsigned frames = render(std::atoi(argv[1]), std::atoi(argv[2]), std::atoi(argv[3]));
+  for (;;) {
+    int fields = std::scanf("%u,%u,%u,%u,%u,%u,%u", &id, &f, &tick, &src, &status, &a, &b);
+    if (fields == EOF) break;
+    if (fields != 7 || !pushRow(id, f, tick, src, status, a, b)) return 4;
+  }
+  unsigned frames = render(std::atoi(argv[1]), std::atoi(argv[2]), std::atoi(argv[3]),
+                           argc == 6 ? unsigned(std::atoi(argv[5])) : 0xaa);
   if (!frames) return 5;
   std::fputs(rows(), stdout);
   auto *file = std::fopen(argv[4], "wb");

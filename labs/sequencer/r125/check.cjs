@@ -18,13 +18,13 @@ const eq = assert.deepEqual;
 const wave = [];
 async function main() {
   const engine=await require('../build/r125/answer.js')();
-  function compare(name,mode,take,edit=-1,key=0) {
-    const x=run(engine,mode,take,edit,key);
+  function compare(name,mode,take,edit=-1,key=0,chord=0xaa) {
+    const x=run(engine,mode,take,edit,key,chord);
     const input=take ? take.rows.map(r=>r.join(',')+'\n').join('') : '';
     const path=dir+name+'.pcm';
     const tools=process.argv.includes('--sanitize') ? ['run','sanitize'] : ['run'];
     for (const program of tools) {
-      const text=execFileSync(dir+program,[mode,edit,key,path].map(String),{input,encoding:'utf8'});
+      const text=execFileSync(dir+program,[mode,edit,key,path,chord].map(String),{input,encoding:'utf8'});
       assert.equal(text,x.text,name+' event log');
       assert.ok(fs.readFileSync(path).equals(Buffer.from(x.pcm.buffer)),name+' PCM');
     }
@@ -118,9 +118,33 @@ async function main() {
   }
   assert.throws(()=>run(engine,6,answer,4,77));
   eq(run(engine,6,answer).notes,saved.notes);
+  // Same renderer, different held chord. The answer follows the current keys.
+  const major=compare('major',2,null,-1,0,0x15);
+  eq(read(major.text,'Q')[1],[336000,348048,384000,1,0,60,64,67,0]);
+  eq(major.take.rows.filter(r=>r[4]===144).map(r=>r[5]),[72,79,76,72]);
+  for (const mask of [0,0xff,256]) assert.throws(()=>run(engine,2,null,-1,0,mask));
+  eq(run(engine,2).take.rows,answer.rows);
+  if (process.argv.includes('--chords')) {
+    let count=0;
+    for (let mask=1; mask<256; ++mask) {
+      if (fs.existsSync('/tmp/minimidi-watch-20261219/STOP')) throw Error('STOP');
+      const keys=[60,62,64,65,67,69,71,72].filter((k,i)=>mask&(1<<i));
+      if (keys.length>4) continue;
+      const take=run(engine,2,null,-1,0,mask).take;
+      const pitches=take.rows.filter(e=>e[4]===144).map(e=>e[5]);
+      eq(pitches,[keys[0],keys.at(-1),keys[keys.length>>1],keys[0]].map(k=>k+12));
+      eq(run(engine,6,take).notes,solo(take.rows,384000));
+      ++count;
+    }
+    assert.equal(count,162);
+    console.log('All 162 held chords returned and replayed through WASM');
+  }
   // Machine-readable handoff. Frame zero names the first Play throughout.
   for (const [name,data] of Object.entries({'played-grid':pair,'delta':answer,'delta-edit':changed}))
     file(name+'.json', JSON.stringify(data)+'\n');
+  const old=read(control.text,'G');
+  file('hesitation.csv',table('frame,original_frame,sequence,cable,status,data1,data2',
+    read(held.text,'G').map(([at,...bytes],i)=>[at,old[i][0],i,...bytes])));
   file('trade.csv',table('row,frame,track,status,key,velocity',b));
   const score=read(live.text,'G').map(([f,c,s,a,b])=>[f,'gesture',c,s,a,b]);
   for (const [ask,returned,boundary,outcome,,...chord] of queries) {

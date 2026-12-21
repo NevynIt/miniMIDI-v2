@@ -12,19 +12,34 @@ enum Lane : uint8_t { Played, Grid, Delta };
 using Memory = mini::Memory<64>;
 using Phrase = mini::Phrase<64>;
 
-inline bool capture(Memory &memory, mini::Frame start, const patchbay::Block &block, unsigned frames) {
-  if (block.kind != patchbay::Kind::midi || block.dropped) {
+// Bind actual Patchbay IDs once. Memory has only sixteen logical source
+// numbers. In particular a Delta port numbered 20 must not alias port 4.
+struct Inputs {
+  patchbay::Id keys = 0, grid = 1, delta = 2;
+  uint8_t lane(patchbay::Id origin) const {
+    if (origin == patchbay::none) return patchbay::none;
+    if (origin == keys) return Played;
+    if (origin == grid) return Grid;
+    return origin == delta ? uint8_t(Delta) : patchbay::none;
+  }
+};
+
+inline bool capture(Memory &memory, mini::Frame start, const patchbay::Block &block, unsigned frames,
+                    Inputs ports = {}) {
+  if (block.kind != patchbay::Kind::midi || block.dropped || block.count > patchbay::maxEvents ||
+      ports.keys == ports.grid || ports.keys == ports.delta || ports.grid == ports.delta) {
     memory.gap();
     return false;
   }
   for (unsigned i = 0; i < block.count; ++i) {
     const auto &e = block.events[i];
-    if (e.origin > Delta || e.cable || e.offset >= frames) {
+    const auto lane = ports.lane(e.origin);
+    if (lane == patchbay::none || e.cable || e.offset >= frames) {
       memory.gap();
       return false;
     }
     const auto f = start + e.offset;
-    if (!memory.receive(f, mini::Tick(f) * ticks, {e.status, e.a, e.b, e.origin})) return false;
+    if (!memory.receive(f, mini::Tick(f) * ticks, {e.status, e.a, e.b, lane})) return false;
   }
   return true;
 }

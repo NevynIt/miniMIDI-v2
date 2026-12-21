@@ -13,9 +13,12 @@ const Take125 = (() => {
       .map(line => line.slice(2).split(',').map(Number));
   }
   function load(engine, take) {
-    const expected = doc([]);
+    const same=(ref,v) => Array.isArray(ref) ? Array.isArray(v) && ref.length===v.length &&
+      ref.every((k,i)=>v[i]===k) : ref===v;
+    const {opening,rows,...expected}=doc([]);
     if (!take || !Array.isArray(take.rows) || take.rows.length > 64 ||
-        Object.entries(expected).some(([k,v]) => k !== 'rows' && JSON.stringify(v) !== JSON.stringify(take[k])))
+        Object.entries(opening).some(([k,v]) => !same(v,take.opening?.[k])) ||
+        Object.entries(expected).some(([k,v]) => !same(v,take[k])))
       throw Error('Choose a 120 BPM eight-bar Memory take from this demo.');
     engine._clearRows();
     for (const row of take.rows) {
@@ -24,9 +27,9 @@ const Take125 = (() => {
           !engine._pushRow(...row)) throw Error('Check the IDs, frame times and MIDI bytes.');
     }
   }
-  function run(engine, mode, take, edit=-1, key=0) {
+  function run(engine, mode, take, edit=-1, key=0, chord=0xaa) {
     if (take) load(engine, take);
-    const frames = engine._render(mode, edit, key);
+    const frames = engine._render(mode, edit, key, chord);
     if (!frames) throw Error('Expected four complete notes with matching releases in each selected part.');
     const text = engine.UTF8ToString(engine._rows());
     const pcm = new Int16Array(engine.HEAP16.buffer, engine._samples(), frames*2).slice();
