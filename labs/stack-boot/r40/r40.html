@@ -5,7 +5,9 @@
 <title>UART recovery · Stack Boot · miniMIDI</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="r40.js"></script>
-<header><nav><a href="/minimidi" aria-label="miniMIDI Labs index"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><path d="M3 19V12M9 5V27M15 10V22M21 2V30M27 8V24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>miniMIDI</a><span>Stack Boot</span><small>R40 · RECORDED</small></nav></header>
+<script defer src="sound.js"></script>
+<header><nav><a href="/minimidi" aria-label="miniMIDI Labs index"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><path d="M3 19V12M9 5V27M15 10V22M21 2V30M27 8V24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>miniMIDI</a><span>Stack Boot</span><small>R40 · RECORDED</small><button id="sound" aria-pressed="false">Enable sound</button></nav></header>
+<div class="sound-status" role="status" id="soundStatus"></div>
 <main>
 <a style="font-size:16px;margin-top:18px;color:var(--mint)" href="./">← Reverb placement</a>
 <h1>When an update fails</h1>
@@ -18,6 +20,8 @@
 <option selected>4 · Candidate stalled on first boot</option>
 <option>5 · Healthy candidate</option>
 </select></label>
+<div class="audition"><button disabled data-preview="voice">Play active note 60</button></div>
+<p class="caption">Browser tone at the pitch reported by B for this attempt.</p>
 <section id="case" aria-live="polite">
 <div id="boards">
 <article><small>TRANSFER</small><h2 id="bytes"></h2><strong id="send"></strong><p>Including page replies</p></article>

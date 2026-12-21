@@ -20,7 +20,9 @@ output{font-variant-numeric:tabular-nums}
 main>a{font-size:16px;margin-top:18px;color:var(--mint)}
 </style>
 <script defer src="r44.js"></script>
-<header><nav><a href="/minimidi" aria-label="miniMIDI Labs index"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><path d="M3 19V12M9 5V27M15 10V22M21 2V30M27 8V24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>miniMIDI</a><span>Stack Boot</span><small>R44 · REPLAY</small></nav></header>
+<script defer src="sound.js"></script>
+<header><nav><a href="/minimidi" aria-label="miniMIDI Labs index"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><path d="M3 19V12M9 5V27M15 10V22M21 2V30M27 8V24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>miniMIDI</a><span>Stack Boot</span><small>R44 · REPLAY</small><button id="sound" aria-pressed="false">Enable sound</button></nav></header>
+<div class="sound-status" role="status" id="soundStatus"></div>
 <main>
 <h1>Update B from Lua</h1>
 <p>One sampler · 1,458,176 bytes · Three physical YD-RP2040 boards</p>
@@ -31,6 +33,8 @@ main>a{font-size:16px;margin-top:18px;color:var(--mint)}
 <h2 id="heading"></h2>
 <code id="command"></code>
 <p id="narrative"></p>
+<div class="audition"><button disabled data-preview="stage">Play this step’s instrument</button><button disabled data-preview="mix">Play confirmed sampler</button></div>
+<p class="caption">Before confirmation, preview the original note 60 mapping. After confirmation, hear the two verified PCM mixes.</p>
 <label for="stage" style="display:block;margin-top:18px">Inspect a step in the recorded update</label>
 <input id="stage" type="range" min="0" max="9" value="0" disabled>
 <div class="line"><small id="position"></small><output id="elapsed"></output></div>
@@ -48,6 +52,7 @@ main>a{font-size:16px;margin-top:18px;color:var(--mint)}
 <p>Transfer time includes both data segments, flash programming, receipts and C queries. It excludes the interruption, verification, operator wait, boots and separate SWD audits. These are single runs with different pacing. Reserve a maintenance window. This TDM setup stops the audio clock between bursts.</p>
 </details>
 <details><summary>What survives a restart?</summary>
+<div class="audition"><button disabled data-preview="edit">Play demo, edit and restart · 64 → 72 → 60</button></div>
 <p>On A, mm.write(60+7) deliberately stored 67. Loading a built-in demo and editing the note to 72 changed RAM. Stop and a save with no SD backend left 72 in memory. Restart returned the note to 60. All 4,096 saved bytes matched before and after. No card or audio device was used.</p>
 <p>On B, the first trial deliberately stalled. The watchdog restored the original voice. The same image passed on its second trial. Two digital mixes repeated after reset. Independent readback matched every byte and all six journal records after each transport.</p>
 </details>
