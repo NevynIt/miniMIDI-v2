@@ -5,7 +5,7 @@ base='http://127.0.0.1:8102/'
 with sync_playwright() as pw:
     browser=pw.chromium.launch(args=['--no-sandbox','--mute-audio'])
     for width in (360,1280):
-        for path in ('','r40.html','r41.html','r44.html','r104.html'):
+        for path in ('','r40.html','r41.html','r44.html','r104.html','r126.html'):
             page=browser.new_page(viewport={'width':width,'height':920})
             page.set_default_timeout(3000)
             errors=[]
@@ -38,6 +38,24 @@ with sync_playwright() as pw:
                   if(!(max>.01 && max<.151) || !zeros) throw Error('invalid samples');
                   return [buf.numberOfChannels,buf.length,zeros]
                 }""")
+            if path=='r126.html':
+                expect(page.locator('#bins li')).to_have_count(8)
+                expect(page.locator('#call')).to_contain_text('half-beat 2 ')
+                page.select_option('#omit','4')
+                expect(page.locator('#call')).to_contain_text('half-beat 5 ')
+                energy=page.locator('#bins li').all_text_contents()
+                page.select_option('#tap','1')
+                assert energy==page.locator('#bins li').all_text_contents()
+                for kind in ('gap-input','gap-solo','gap-mix'):
+                    assert play(kind)[:2]==[2,96000]
+                page.select_option('#tap','2')
+                page.wait_for_function('node.stopped')
+                play('gap-input')
+                page.click('#reveal')
+                expect(page.locator('#call')).to_contain_text('Match.')
+                page.wait_for_function('node.stopped')
+                page.click('#shuffle')
+                play('gap-mix')
             if path=='r104.html':
                 expect(page.locator('#bars button')).to_have_count(8)
                 assert play('halo')[:2]==[1,96000]

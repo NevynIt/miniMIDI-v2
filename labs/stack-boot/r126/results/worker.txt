@@ -1,0 +1,4 @@
+   text	   data	    bss	    dec	    hex	filename
+  39956	      0	   4268	  44224	   acc0	build/pico/gaps.elf
+6f04f285f05a0df17db8401ad7de731d523b4055e6341eb4dbee030658f7b257  build/pico/gaps.uf2
+MM-RP2040-V1 base=0x10010000 padded=40960 sha256=39e5842f4d14855addb0a9964c9e5018817353c9cb88a65c6fc20bc9c0fce4ad

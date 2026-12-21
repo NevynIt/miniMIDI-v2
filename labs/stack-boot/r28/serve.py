@@ -45,6 +45,9 @@ def serve():
     bars = run_path(str(halo / "verify.py"))["project"]()
     page = (halo / "r104.html").read_text().replace("/*take*/[]", json.dumps(bars))
     assets["/r104.html"] = ("text/html", page.encode())
+    gaps = root.parents[1] / "r126"
+    assets["/r126.html"] = ("text/html", (gaps / "r126.html").read_bytes())
+    assets["/gaps.wasm"] = ("application/wasm", (gaps / "results/gaps.wasm").read_bytes())
     assets["/"] = assets["/index.html"]
     assets["/models.json"] = ("application/json", json.dumps(models()).encode())
 
