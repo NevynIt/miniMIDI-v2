@@ -40,3 +40,11 @@ footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; 
  #timeline span { padding-left:0 }
  .hints { gap:8px 14px }
 }
+
+#r105 { scroll-margin-top:16px; background:white; border:1px solid #d5dcd9; border-radius:12px; padding:clamp(16px,2vw,26px); margin:22px 0 }
+#r105 h2 { color:#005c49; font-size:20px }
+#r105 p { margin:8px 0 0; color:#424957; line-height:1.55; font-size:14px }
+#r105 code { font:600 13px var(--mono); color:#005c49 }
+.card-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); gap:22px; margin:20px 0 }
+.card-grid h3 { margin:0; font-size:16px }
+#r105 .measured { padding-top:14px; border-top:1px solid #d5dcd9; font-size:13px }

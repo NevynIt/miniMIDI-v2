@@ -70,7 +70,7 @@ template <class Port> struct Player {
   static bool belongs(unsigned k, int src) {
     constexpr int route[] = {0, 3, 1, 2};
     return src == route[k] ||
-           (!k && src >= live::Music::direct && src < live::Music::sources) ||
+           (!k && src >= live::Music::direct && src < live::Music::direct + live::N) ||
            (k == 1 && src == live::Music::sources);
   }
   void release(unsigned k) {
@@ -107,12 +107,20 @@ template <class Port> struct Player {
       if (owner[k] == id)
         release(k);
   }
+  void rewind() {
+#ifdef APC_R105
+    // lost() already clears the effects buffers. Do that once per Stop.
+    p.m.seq.stop();
+#else
+    p.stop();
+#endif
+    p.lost();
+  }
   bool service() {
     if (!sink.service())
       return false;
     showing = false;
-    p.stop();
-    p.lost();
+    rewind();
     memset(owner, 0, sizeof owner);
     p.m.panic = true;
     p.say("Panic · Play to resume");
@@ -177,8 +185,7 @@ template <class Port> struct Player {
     if (showing || p.m.panic || p.m.seq.transport().playing ||
         !sink.accepts({epoch}))
       return false;
-    p.stop();
-    p.lost();
+    rewind();
     // The local score has no USB session. A previously attached keyboard
     // can now disappear without retiring the score's own chord or pedal.
     memset(owner, 0, sizeof owner);
@@ -193,8 +200,7 @@ template <class Port> struct Player {
     return true;
   }
   void finish(bool full) {
-    p.stop();
-    p.lost();
+    rewind();
     p.setPage(live::MIDI);
     showing = false;
     completed += full;

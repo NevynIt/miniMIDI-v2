@@ -4,7 +4,9 @@
 
 From `labs/apc-emulator` run `bash r101/test.sh`, `bash r101/build.sh`, then `python3 r101/check.py`. The output is `build/r101/safe/apc_live.{elf,bin,uf2}`. Use Pico SDK in /opt/pico-sdk, Arm GNU, CMake, Ninja, Node, Python 3 and Emscripten in /opt/emsdk. The build reuses the APC USB source cache or extracts the pinned TinyUSB and Pico-PIO-USB objects from `PROBE_CACHE`. There is no flash or device discovery step.
 
-## Operator card for R105
+## Historical R101 baseline
+
+Use the [R105 play card and installed image](../r105/README.md) for Alpha. Physical tests of the following original baseline measured a 3,314 µs block against 1,000 µs.
 
 Use only under the current bench handback and assignment. R95 left GP18–21 released, local I²S, host and SD disabled. This player never initializes them. The default profile uses only native USB device, RAM and flash. No microphone, GP22, boot song, local sound or autoplay. The read-only drive's START.HTM opens the independent original browser synth. It does not control the board.
 

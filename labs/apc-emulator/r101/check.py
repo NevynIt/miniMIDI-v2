@@ -1,4 +1,4 @@
-"""Offline R101 release checks. No discovery, flashing or board communication."""
+"""Offline R101 and R105 release checks. No discovery, flashing or board communication."""
 import hashlib
 from pathlib import Path
 import re
@@ -8,7 +8,8 @@ import sys
 
 out = Path("build/r101")
 for profile in sys.argv[1:] or ["safe"]:
-    base = out / profile / "apc_live"
+    installed = profile == "r105"
+    base = (Path("build/r105/ram") if installed else out / profile) / "apc_live"
     binary = base.with_suffix(".bin").read_bytes()
     firmware = base.with_suffix(".uf2").read_bytes()
     elf = base.with_suffix(".elf")
@@ -18,11 +19,11 @@ for profile in sys.argv[1:] or ["safe"]:
     for name in ("watchdog_enable_caused_reboot", "watchdog_enable", "watchdog_update",
                  "rom_reset_usb_boot", "multicore_launch_core1_with_stack"):
         assert f"<{name}>" in main, name
-    for marker in (b"PANIC", b"BOOTSEL", b"REBOOT", b"PORTS", b"SHOW", b"APC Live R101",
+    for marker in (b"PANIC", b"BOOTSEL", b"REBOOT", b"PORTS", b"SHOW", b"APC Live R105" if installed else b"APC Live R101",
                    Path("r101/r99/BANK.BIN").read_bytes(), Path("build/live/APC-Live.html").read_bytes()):
         assert marker in binary
     assert b"LINE ON" not in binary
-    enabled = {"safe": (0, 0), "link-speaker": (0, 1),
+    enabled = {"safe": (0, 0), "r105": (0, 0), "link-speaker": (0, 1),
                "link-host": (1, 0), "link-both": (1, 1)}[profile]
     ninja = (base.parent / "build.ninja").read_text()
     for flag, value in zip(("HOST", "SPEAKER"), enabled):
@@ -31,6 +32,17 @@ for profile in sys.argv[1:] or ["safe"]:
     if not enabled[0]:
         assert "tuh_configure" not in symbols
         assert main.count("<tusb_rhport_init>") == 1
+    if installed:
+        assert "-DAPC_R105=1" in ninja
+        assert "i2c_init" in symbols and b"HALO ON" in binary
+        for symbol in ("pio_usb", "tuh_", "spi_init", "r97_mono_program",
+                       "gpio_set_dir", "halo::compose", "line::enable"):
+            assert symbol not in symbols, symbol
+        assert firmware == Path("artifacts/APC-Live-R105-weact_r80.uf2").read_bytes()
+        assert hashlib.sha256(firmware).hexdigest() == "d36c614cc7a43cdfb33454f2ccfc689615622f42d2247d18ee897e6e2878f2a7"
+        for name, digest in (("bus", "fd9c234cd072296bf8a7957f229988453e9b9c4f6be15f55d9587d6f9b9a76ff"),
+                             ("halo", "441bcbf792767ce1d5914b8fe90eedf09447a365245e827aa9280f184e39c535")):
+            assert hashlib.sha256(Path(f"r105/r104/{name}.hpp").read_bytes()).hexdigest() == digest
     assert not len(firmware) % 512
     data = bytearray()
     for pos in range(0, len(firmware), 512):

@@ -1,0 +1,49 @@
+{
+  "date_utc": "2026-12-21",
+  "target": "WeAct RP2350B, R9 Alpha, R95 digital",
+  "installed_sha256": "d36c614cc7a43cdfb33454f2ccfc689615622f42d2247d18ee897e6e2878f2a7",
+  "show": {
+    "source": "native USB UAC2 PCM16LE stereo",
+    "bank_crc32": "3cc6d644",
+    "rate_hz": 48000,
+    "frames_per_block": 48,
+    "frames_per_bar": 96000,
+    "tempo_bpm": 120,
+    "master": 83,
+    "flash_strikes": 109,
+    "frames": 768000,
+    "first_nonzero_in_18s_read": 9600,
+    "exclusive_end": 777600,
+    "peaks_lr": [13831, 14113],
+    "unequal_lr_frames": 766908,
+    "digital_mono_meter_peak": 13972,
+    "stereo_crc32": "cdca5ba3",
+    "first_198000_frames_crc32": "1458f2f1",
+    "bar_crc32": ["4f8af372", "8bc647ed", "35aad5d5", "157fa99e", "dac74c78", "8b32d1e7", "6445e54f", "831ce6b8"],
+    "max_us": 961,
+    "late": 0, "gaps": 0, "drops": 0, "underruns": 0, "overruns": 0, "resync": 0, "rails": 0,
+    "worker": "Halo104 on Delta, I2C1 at 100 kHz",
+    "asks": 1, "accepted": 1, "turn_frames": 672, "faults": 0,
+    "reply_notes": [74, 81, 77, 74],
+    "gates_on": 4, "gates_off": 4,
+    "score_note_on_frames": [198000, 228000, 246000, 276000],
+    "score_note_off_frames": [210000, 240000, 258000, 288000]
+  },
+  "fresh_after_reboot": {
+    "first_stats_render_blocks": 2445, "takes": 0, "hits": 0, "peak": 0, "playing": 0, "panic": 0, "audio_oe": 0
+  },
+  "final_after_panic": {
+    "show_frame": 768000, "takes": 1, "playing": 0, "panic": 1, "gates": 0, "voices": 0,
+    "audio_oe": 0, "host": 0, "sd": 0, "speaker": 0, "usb_reader": 0,
+    "probe_slot": 0, "probe_active": 0, "probe_queued": 0, "probe_pending": 0, "bridge_count_enabled": 0
+  },
+  "earlier_dry_build": {
+    "sha256": "c91337b8f4c8466f81d8a2844cea1df9a626bfcbd611d46d0b4ed94e284ea8c9",
+    "stereo_crc32": "2e57a821", "max_us": 956, "show_underruns": 0, "show_overruns": 0,
+    "live_midi_packets_per_cable": [0, 40, 9, 0],
+    "kick_velocities": [32, 64, 96, 127], "kick_window_peaks": [492, 987, 1481, 1960],
+    "sustained_peak": 2011, "released_tail_peak": 0, "master": [83, 86, 83],
+    "chord_peak": 9109, "panic_window_peak": 0, "fresh_play_peak": 6574, "stopped_peak": 0,
+    "live_reader_close_overruns": 7
+  }
+}

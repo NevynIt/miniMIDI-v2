@@ -250,7 +250,14 @@ struct Music {
     return true;
   }
   pb::Engine patch;
-  static constexpr int direct = 12, sources = direct + N;
+  static constexpr int direct = 12;
+#ifdef APC_R105
+  // Separate note ownership for Delta, including unison with live Bell.
+  static constexpr int delta = direct + N, sources = delta + 1;
+  unsigned scene = 0;
+#else
+  static constexpr int sources = direct + N;
+#endif
   pb::Id from[sources]{}, to[N]{};
   mini::Sequencer seq;
   mini::Id ids[N][Rows][Length]{};
@@ -403,6 +410,9 @@ struct Music {
           w.set({byte(p), to[t], m.original(r, t)}, true);
       }
     }
+#ifdef APC_R105
+    w.set({from[delta], to[5], false}, true);
+#endif
     if (patch.submit() != pb::Error::ok)
       ++drops;
   }
@@ -432,6 +442,9 @@ struct Music {
     }
   }
   void launch(int t, int s, bool immediate = false) {
+#ifdef APC_R105
+    ++scene;
+#endif
     seq.request({s < 0 ? mini::Op::StopTrack : mini::Op::Launch,
                  {t, std::max(0, s)},
                  (!immediate && seq.transport().playing) ? mini::When::NextBar
@@ -512,6 +525,9 @@ struct Music {
         if (song.midi.connected(r, t))
           capture(t, n, v);
   }
+#ifdef APC_R105
+  __attribute__((noinline))
+#endif
   void note(int t, pb::Event e) {
     int src = 0;
     while (src < sources && from[src] != e.origin)
@@ -620,6 +636,9 @@ struct Music {
     }
   }
   static int pcm(int n) { return std::clamp(n, -32767, 32767); }
+#ifdef APC_R105
+  __attribute__((noinline))
+#endif
   void render(int16_t *out, int count) {
     begin = seq.transport().frame;
     patch.begin(count);
@@ -645,14 +664,44 @@ struct Music {
     bool solo = false;
     for (auto &s : song.strip)
       solo |= s.solo;
+#ifdef APC_R105
+    // Each patch block is ordered by offset. Visit the inputs only when a
+    // message is due, keeping the existing track and event tie breaks.
+    int nextMidi = 0;
+    unsigned active = 0;
+    unsigned routes[N]{};
+    for (int t = 0; t < N; ++t) {
+      auto &s = song.strip[t];
+      if (s.mute || (solo && !s.solo)) continue;
+      for (int r = 0; r < Rows; ++r)
+        if (song.audio.connected(r, t)) routes[t] |= 1u << r;
+    }
+#endif
     for (int f = 0; f < count; f++, frames++) {
       int dry[8]{};
+#ifdef APC_R105
+      if (f == nextMidi) {
+        nextMidi = count;
+        for (int t = 0; t < N; ++t) {
+          auto &b = patch.block(to[t]);
+          while (j[t] < b.count && b.events[j[t]].offset <= f)
+            note(t, b.events[j[t]++]);
+          if (j[t] < b.count) nextMidi = std::min(nextMidi, int(b.events[j[t]].offset));
+        }
+        active = 0;
+        for (int i = 0; i < 16; ++i)
+          if (voice[i].level || voice[i].held || voice[i].strike) active |= 1u << i;
+      }
+      for (unsigned left = active; left; left &= left - 1) {
+        auto &v = voice[__builtin_ctz(left)];
+#else
       for (int t = 0; t < N; t++) {
         auto &b = patch.block(to[t]);
         while (j[t] < b.count && b.events[j[t]].offset <= f)
           note(t, b.events[j[t]++]);
       }
       for (auto &v : voice) {
+#endif
         if (!v.level && !v.held && !v.strike)
           continue;
         auto &s = song.strip[v.tr];
@@ -719,10 +768,20 @@ struct Music {
         auto &s = song.strip[t];
         if (s.mute || (solo && !s.solo))
           continue;
+#ifdef APC_R105
+        // Stateful filters keep running into silence. All other inserts give
+        // zero on zero input and have no state to advance.
+        if (!dry[t] && a.source[t] != 1) continue;
+#endif
         int x = dry[t] * s.volume / 112;
         int wet = inFilter[t].process(a.source[t], x, frames);
+#ifdef APC_R105
+        for (unsigned left = routes[t]; left; left &= left - 1) {
+            int r = __builtin_ctz(left);
+#else
         for (int r = 0; r < 5; r++)
           if (a.connected(r, t)) {
+#endif
             int y = a.original(r, t) ? x : wet;
             if (r >= 3)
               y = y * (r == 3 ? s.x : s.y) / 127;
@@ -732,6 +791,9 @@ struct Music {
       }
       for (int r = 4; r >= 0; r--) {
         auto &p = bus[r];
+#ifdef APC_R105
+        if (a.sink[r])
+#endif
         for (int ch = 0; ch < 2; ch++)
           p[ch] = outFilter[r][ch].process(a.sink[r], p[ch], frames);
         peak[r] = std::max(peak[r], std::max(std::abs(p[0]), std::abs(p[1])));

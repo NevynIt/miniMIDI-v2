@@ -1,6 +1,8 @@
 // R101 on WeAct. Only the "safe" profile is eligible under the R95 handback.
 #include "hardware/clocks.h"
+#ifndef APC_R105
 #include "hardware/pio.h"
+#endif
 #include "hardware/structs/io_bank0.h"
 #include "hardware/watchdog.h"
 #include "pico/bootrom.h"
@@ -11,7 +13,15 @@
 #define MM_INCLUDE_DESCRIPTORS
 #include "player.hpp"
 #include "profile.h"
+#ifdef APC_R105
+#include "../r105/answer.hpp"
+#include "../r105/native.hpp"
+#include "../r105/r104/bus.hpp"
+#define APC_BUILD "R105"
+#else
 #include "r96/pico.hpp"
+#define APC_BUILD "R101"
+#endif
 #include "tusb.h"
 #if R101_SPEAKER
 #include "r97/weact.hpp"
@@ -46,7 +56,35 @@ enum Setup : unsigned { Idle, Pending, Applied, Playing };
 std::atomic<unsigned> roleState{Idle};
 live::DrumRoles nextRoles{};
 unsigned clockReads{};
-enum Request : unsigned { None, Show, Play, Stop };
+enum Request : unsigned { None, Show, Play, Stop, HaloOn, HaloOff };
+#ifdef APC_R105
+r105::Answer answer;
+halo::Bus linkBus;
+std::atomic<unsigned> lastIn{}, resync{}, late{};
+std::atomic<bool> priming{};
+// Some computers stop requesting IN packets before closing the alternate
+// setting. Stop feeding that queue after two missed host opportunities.
+bool reading() {
+  return streaming.load() && time_us_32() - lastIn.load() < 2200;
+}
+void haloInfo() {
+  char line[270];
+  auto k = answer.keys.load();
+  snprintf(line, sizeof line,
+           "enabled=%u bound=%u asks=%u accepted=%u on=%u off=%u "
+           "cancel=%u faults=%u keys=%u,%u,%u,%u turn_frames=%u "
+           "gates=%u voices=%u late=%u resync=%u usb=%u\r\n",
+           answer.enabled.load(), answer.bound.load(), answer.asked.load(),
+           answer.accepted.load(), answer.ons.load(), answer.offs.load(),
+           answer.cancelled.load(), answer.faults.load(), k & 255,
+           (k >> 8) & 255, (k >> 16) & 255, k >> 24, answer.turnFrames.load(),
+           answer.held.load(), answer.sounding.load(), late.load(),
+           resync.load(), unsigned(reading()));
+  tud_cdc_write_str(line);
+}
+#else
+bool reading() { return streaming.load(); }
+#endif
 
 void clearAudio() {
   PCM discard;
@@ -85,6 +123,15 @@ void music() {
     if (action) {
       r97::Ticket ticket{commandEpoch.load(), action == Play};
       if (sink.accepts(ticket)) {
+#ifdef APC_R105
+        if (action == HaloOn || action == HaloOff) {
+          answer.enabled.store(action == HaloOn);
+          if (action == HaloOn && !panel.m.seq.transport().playing) {
+            panel.m.song.tempo = 120;
+            panel.m.seq.tempo(120000);
+          }
+        }
+#endif
         if (action == Show)
           player.start(ticket.epoch);
         if (action == Stop)
@@ -101,7 +148,14 @@ void music() {
       roleState.store(panel.m.configure(nextRoles) ? Applied : Playing);
     PCM frame{};
     frame.epoch = epoch;
+#ifdef APC_R105
+    player.score();
+    answer.before(panel.m);
+    panel.m.render(frame.samples, block);
+    answer.meters(panel.m);
+#else
     player.render(frame.samples);
+#endif
     int16_t mono[block];
     auto fold = r97::fold48(frame.samples, mono, 32767);
     if (fold.peak > maximum)
@@ -119,16 +173,18 @@ void music() {
         starved.store(sink.stats().starved);
       }
 #endif
-      if (streaming.load() && !queue_try_add(&audio, &frame)) {
+      if (reading() && !queue_try_add(&audio, &frame)) {
         PCM discard;
         queue_try_remove(&audio, &discard);
         queue_try_add(&audio, &frame);
         ++overruns;
       }
     }
+#ifndef APC_R105
     if (steps % 12 == 0)
       for (int i = 0; i < 55; i++)
         lights[i].store(panel.lamp(i));
+#endif
     status.store(unsigned(panel.m.seq.transport().playing) |
                  (unsigned(panel.m.panic) << 1) |
                  (unsigned(player.showing) << 2) |
@@ -139,11 +195,16 @@ void music() {
     master.store(panel.m.song.master);
     attacks.store(panel.m.attacks.hits[1]);
     unsigned elapsed = time_us_32() - start;
+#ifdef APC_R105
+    if (elapsed >= 1000)
+      ++late;
+#endif
     if (elapsed > worst.load())
       worst.store(elapsed);
     heartbeat.store(++steps);
   }
 }
+#ifndef APC_R105
 void buttons() {
   auto lamp = [](unsigned i) {
     unsigned v = lights[i].load();
@@ -152,6 +213,7 @@ void buttons() {
   r96::physical.paint(host, Origin::Apc, lamp);
   r96::simulated.paint(host, Origin::Sim, lamp);
 }
+#endif
 unsigned outputMask() {
   unsigned bits = 0;
   for (unsigned pin = 18; pin <= 21; ++pin)
@@ -164,7 +226,7 @@ void info() {
   char line[480];
   snprintf(
       line, sizeof line,
-      "APC Live R101 host=%u speaker=%u audio_oe=%u sd=0 mk2=%u sim=%u bank=%s "
+      "APC Live " APC_BUILD " host=%u speaker=%u audio_oe=%u sd=0 mk2=%u sim=%u bank=%s "
       "playing=%u panic=%u show=%u frame=%u takes=%u master=%u hits=%u "
       "render=%u max_us=%u gaps=%u drops=%u underruns=%u overruns=%u "
       "dma_starved=%u peak=%u rails=%u\r\n",
@@ -219,6 +281,19 @@ void serial() {
       r96::report();
     else if (!strcmp(cmd, "INFO") || !strcmp(cmd, "STATS"))
       info();
+#ifdef APC_R105
+    else if (!strcmp(cmd, "HALO"))
+      haloInfo();
+    else if (!strcmp(cmd, "HALO ON") || !strcmp(cmd, "HALO OFF")) {
+      if (command.load())
+        tud_cdc_write_str("ERR BUSY\r\n");
+      else {
+        commandEpoch.store(sink.stamp().epoch);
+        command.store(!strcmp(cmd, "HALO ON") ? HaloOn : HaloOff);
+        tud_cdc_write_str("QUEUED\r\n");
+      }
+    }
+#endif
     else if (!strncmp(cmd, "ROLES ", 6)) {
       if (roleState.load() != Idle)
         tud_cdc_write_str("ERR BUSY\r\n");
@@ -297,7 +372,11 @@ bool tud_audio_set_itf_cb(uint8_t, tusb_control_request_t const *req) {
     if (req->wValue) {
       PCM zero{};
       tud_audio_write(zero.samples, sizeof zero.samples);
+#ifdef APC_R105
+      priming = true; // Wait for the first real IN token before producing for USB.
+#else
       streaming.store(true);
+#endif
     }
   }
   if (req->wValue && req->wIndex == MM_PLAYBACK)
@@ -306,6 +385,21 @@ bool tud_audio_set_itf_cb(uint8_t, tusb_control_request_t const *req) {
 }
 bool tud_audio_tx_done_isr(uint8_t, uint16_t, uint8_t, uint8_t, uint8_t) {
   PCM frame{};
+#ifdef APC_R105
+  unsigned now = time_us_32();
+  if (streaming.load() && now - lastIn.load() >= 2200) {
+    ++resync;
+    clearAudio();
+    priming = true;
+  }
+  lastIn.store(now);
+  streaming.store(true);
+  if (priming.load() && queue_get_level(&audio) < 3) {
+    tud_audio_write(frame.samples, sizeof frame.samples);
+    return true;
+  }
+  priming = false;
+#endif
   if (!queue_try_remove(&audio, &frame))
     ++missed;
   if (frame.epoch != sink.stamp().epoch)
@@ -332,7 +426,11 @@ int main() {
   if (watchdog_enable_caused_reboot())
     reset_usb_boot(0, 0);
   watchdog_enable(4000, true);
+#ifdef APC_R105
+  linkBus.begin();
+#else
   set_sys_clock_khz(120000, true);
+#endif
 #if R101_SPEAKER
   r97::holdLow();
 #endif
@@ -349,6 +447,9 @@ int main() {
 #endif
   while (true) {
     r96::poll();
+#ifdef APC_R105
+    answer.wire.poll(linkBus);
+#endif
     if (tud_mounted())
       serial();
 #if R101_SPEAKER
@@ -364,13 +465,19 @@ int main() {
 #endif
     unsigned epoch = sink.stamp().epoch;
     if (epoch != flushed) {
-      if (streaming.load())
+      if (streaming.load()) {
+#ifdef APC_R105
+        priming = true;
+#endif
         tud_audio_clear_ep_in_ff();
+      }
       flushed = epoch;
     }
     if (heartbeat.load() != last) {
       last = heartbeat.load();
+#ifndef APC_R105
       buttons();
+#endif
       watchdog_update();
     }
   }
