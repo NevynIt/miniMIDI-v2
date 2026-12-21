@@ -3,6 +3,7 @@ import argparse
 import base64
 import json
 from pathlib import Path
+from sound_header import with_sound
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--rehearsal", action="store_true")
@@ -12,7 +13,7 @@ license_text = source("../../LICENSE") + "\n" + source("../usb-descriptors/dsp-v
 page = source("ensemble/page.html")
 page = page.replace("'Prism'", "'Keys'").replace("'USB A'", "'USB MIDI'")
 page = page.replace("Play on Keys A.", "Play the pads or use A S D F G H J K.")
-stage = source("pico/stage.html")
+stage = with_sound(source("pico/stage.html"))
 assert stage.count("<!-- SCORE -->") == stage.count("/* SERIAL */") == 1
 script = source("pico/stage.js")
 if args.rehearsal:
@@ -20,10 +21,10 @@ if args.rehearsal:
     script += source("web/train.js").replace("WORKLET_SOURCE", json.dumps(source("web/train-worklet.js")))
     script = script.replace("WASM_DATA", json.dumps(wasm))
     stage = stage.replace("Pico · 01", "Browser · 01").replace("Live from the Pico", "Fixed16 rehearsal")
-    stage = stage.replace("Connect Pico", "Start show").replace('<button id="listen">Listen</button>', "")
+    stage = stage.replace("Connect Pico", "Start show").replace('<button id="listen">USB input</button>', "")
     stage = stage.replace("The show starts on power-up", "Your front row seat").replace("USB ·", "WASM ·")
-    stage = stage.replace("Connect to the board in Chrome or Edge. Use Listen to monitor its stereo USB input.",
-                          "Start the show, then tap a step to change the groove. The whole band runs in this file.")
+    stage = stage.replace("Connect to the board in Chrome or Edge. Choose USB input, then enable sound to listen.",
+                          "Enable sound and start the show. Tap a step to change the groove.")
     stage = stage.replace("Closing this page leaves the band playing.", "Closing this page ends the rehearsal.")
     stage = stage[:stage.index(' <div id="monitor"')] + stage[stage.index(' <p hidden id="notice"'):]
     page = page.replace("Connect Pico to read the score.", "Press Start show to play.")

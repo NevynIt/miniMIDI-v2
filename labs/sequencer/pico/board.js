@@ -116,12 +116,14 @@
   // Request microphone permission only on Listen. Never monitor an unrelated input by default.
   let stream;
   const audio = new Audio();
+  audio.muted = true;
+  LabSound.onMonitor((on) => { audio.muted = !on; });
   function silence() {
     audio.pause();
     audio.srcObject = null;
     stream?.getTracks().forEach((t) => t.stop());
     stream = null;
-    $('listen').textContent = 'Listen';
+    $('listen').textContent = 'USB input';
     $('listen').classList.remove('active');
     $('monitor').hidden = true;
   }
@@ -142,7 +144,7 @@
       stream.getAudioTracks()[0].onended = silence;
       audio.srcObject = stream;
       await audio.play();
-      $('listen').textContent = 'Mute monitor';
+      $('listen').textContent = 'Disconnect input';
       $('listen').classList.add('active');
       $('monitor').hidden = true;
       report('');

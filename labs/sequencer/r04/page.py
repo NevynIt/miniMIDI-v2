@@ -2,18 +2,23 @@
 from pathlib import Path
 import sys
 
+sys.path.insert(0, str(Path("tools").resolve()))
+from sound_header import with_sound
+
 folder = Path("build/r04").resolve()
 folder.mkdir(exist_ok=True, parents=True)
 page = Path("r04/index.html")
-html = page.read_text()
+html = with_sound(page.read_text(), preview='score')
 for script in ("../build/engine.js", "fixture.js", "editor.js"):
     data = (page.parent / script).read_text().replace("</script>", r"<\/script>")
     html = html.replace(f'<script src="{script}"></script>', f"<script>{data}</script>")
 bundle = folder / "Glasshouse.html"
-for forbidden in ("AudioContext", "getUserMedia", "requestMIDIAccess", "<audio", "new Audio("):
+for forbidden in ("getUserMedia", "requestMIDIAccess", "<audio", "new Audio("):
     assert forbidden not in html
 bundle.write_text(html)
+Path("dist").mkdir(exist_ok=True)
 if "--build" in sys.argv:
+    (Path("dist") / bundle.name).write_text(html)
     sys.exit()
 
 from playwright.sync_api import sync_playwright

@@ -5,9 +5,12 @@ import json
 import shutil
 import sys
 
+sys.path.insert(0, str(Path("tools").resolve()))
+from sound_header import with_sound
+
 out=Path("build/r83").resolve()
 src=Path("r83")
-html=(src/"index.html").read_text()
+html = with_sound((src/"index.html").read_text(), preview='night')
 credits=""
 for face in ("Space","Plex"):
     name=face+".woff2"

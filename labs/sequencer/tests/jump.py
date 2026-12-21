@@ -4,18 +4,26 @@ import base64
 import math
 from pathlib import Path
 import wave
+import sys
 
-from playwright.sync_api import sync_playwright
+sys.path.insert(0, str(Path("tools").resolve()))
+from sound_header import with_sound
 
 folder = Path("build/r03").resolve()
 folder.mkdir(exist_ok=True, parents=True)
 page = Path("examples/jump.html")
-html = page.read_text()
+html = with_sound(page.read_text())
 for script in ("../build/engine.js", "../web/audio.js", "jump.js"):
     data = (page.parent / script).read_text().replace("</script>", r"<\/script>")
     html = html.replace(f'<script src="{script}"></script>', f"<script>{data}</script>")
 bundle = folder / "jump.html"
 bundle.write_text(html)
+Path("dist").mkdir(exist_ok=True)
+if "--build" in sys.argv:
+    (Path("dist") / bundle.name).write_text(html)
+    sys.exit()
+
+from playwright.sync_api import sync_playwright
 
 # Use the same receiver as the buttons. The extra half-second is a silence check.
 render = """async name => {

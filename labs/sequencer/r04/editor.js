@@ -27,6 +27,20 @@
     return [kind==='off'?'Note off':'Note on',note(a)];
   };
   let focus = 9, path = 'straight', selected, rows, packed, previous, results;
+  function preview(events) {
+    return {
+      frames:(events.at(-1)?.frame ?? 0) + 48000,
+      render(ctx,bus) {
+        const monitor = scoreMonitor(ctx,bus);
+        for (const e of events) {
+          monitor.controls(e.frame, e.instrument, e.pan);
+          if (e.status) monitor.send(e.frame, e.track, e.status, e.a, e.b, e.source, e.port);
+        }
+      }
+    };
+  }
+  LabPreview.bind($('hearStraight'), () => preview(results.straight));
+  LabPreview.bind($('hearJump'), () => preview(results.jump));
   function message(text, error=false) {
     $('message').textContent = text;
     $('message').className = error ? 'error' : '';
@@ -124,6 +138,7 @@
     const next = {straight:simulate(hex,false), jump:simulate(hex,true)};
     packed = hex;
     rows = list;
+    LabPreview.stop();
     results = next;
     $('events').innerHTML = rows.map(r=>{
       const [b,i,off] = position(r.at);

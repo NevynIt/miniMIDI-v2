@@ -4,7 +4,7 @@
 
 **One ordinary MIDI destination.** Keys starts the phrase. Pads joins at bar 3. At bar 5 Keys drops out of Memory while the other destination keeps receiving it. Follow the long mint C4 in the roll. Its release missed the cable by one frame.
 
-1. Choose **The handoff**, press **Keep 8**, then **Replay**. The moving line follows a silent digital replay.
+1. Choose **The handoff**, press **Keep 8**, then **Replay**. Choose **Enable sound** to hear the delivered notes as the line moves.
 2. Select event 5 and try **+10 ms**, **Undo**, or edit velocity and press **Apply**. The recorded history stays unchanged.
 3. Choose **Fill the buffer**. The previous editable take survives. Try **No cables** and **Off** to compare an empty destination with an absent one.
 4. Open the controller test. It runs in a separate WASM instance so the current take survives.

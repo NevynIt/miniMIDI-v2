@@ -5,7 +5,6 @@
   const waiting = [];
   let context,
     node,
-    gain,
     polling = false;
   function send(line) {
     return new Promise((resolve, reject) => {
@@ -32,7 +31,7 @@
     button.disabled = true;
     try {
       if (!node) {
-        context = new AudioContext({ sampleRate: 48000, latencyHint: 'interactive' });
+        context = LabSound.context();
         await context.resume();
         if (!context.audioWorklet)
           throw Error('Open the downloaded HTML file locally, or use HTTPS or localhost.');
@@ -52,15 +51,10 @@
           else request.resolve(data === 'OK' ? data : JSON.parse(data));
         };
         node.onprocessorerror = () => report('The audio processor stopped. Reload this file to restart.');
-        const monitor = context.createGain();
-        gain = monitor.gain;
-        node.connect(monitor).connect(context.destination);
+        node.connect(LabSound.output);
         setInterval(poll, 180);
-      } else {
-        // Monitoring level changes never stop the transport.
-        gain.value = gain.value ? 0 : 1;
       }
-      button.textContent = gain.value ? 'Mute monitor' : 'Listen';
+      button.hidden = true;
       report('');
       await poll();
     } catch (e) {

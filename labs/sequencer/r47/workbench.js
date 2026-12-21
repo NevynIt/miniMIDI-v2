@@ -1,11 +1,11 @@
 // Standalone client. Only the C++ owner decides when armed input starts a take.
 const $ = s=>document.querySelector(s), $$ = s=>[...document.querySelectorAll(s)];
-const reference = /*REPLAY*/{}, sounds = /*SAMPLES*/{}, studioLog = /*STUDIO*/'', report = /*REPORT*/'';
+const reference = /*REPLAY*/{}, studioLog = /*STUDIO*/'', report = /*REPORT*/'';
 const rate = reference.hz, step = reference.quarterTicks/4, length = 128*step;
 const names = ['PC','APC keys','Aux'], chords = [[50,53,57],[50,53,58],[53,57,60],[52,55,60]];
 const colours = ['#ff967a','#bab0ff','#8be8c0','#f9d776'];
 const storageKey = 'miniMIDI.performance.NIGHT8.settings.v1';
-let engine, state, time, origin, firstAttack, finished=false, pulses=0, ctx, clip, canUndo=false;
+let engine, state, time, origin, firstAttack, finished=false, pulses=0, clip, canUndo=false;
 const keys = new Map(), voices = [], buffers = new Map();
 const call = line=>JSON.parse(engine.ccall('run','string',['string'],[line]));
 const onset = row=>(row[0]&240)===144 && row[2]>0;
@@ -21,51 +21,24 @@ function download(name,data,type='application/json') {
   setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 }
 function quiet() {
+  LabPreview.stop();
   for(const v of voices) v.node.stop();
   voices.length=0;
 }
 function preview(events) {
-  if(!ctx || $('#sound').getAttribute('aria-pressed')!=='true') return;
-  for(const [frame,track,status,key,velocity,src,port] of events) {
-    const id=[track,status&15,key,src,port].join('-');
-    const t=ctx.currentTime+(frame-events[0][0])/rate;
-    if((status&240)===128 || ((status&240)===144&&!velocity)){
-      const v=voices.find(x=>x.id===id&&!x.released);
-      if(v){
-        v.released=true;
-        v.gain.gain.setTargetAtTime(0,t,.026);
-        v.node.stop(t+.14);
-      }
-    } else if((status&240)===144){
-      const name=track===2?key:track===1?'halo':'reed';
-      if(!sounds[name]) continue;
-      if(!buffers.has(name)){
-        const pcm=new Int16Array(Uint8Array.from(atob(sounds[name]),c=>c.charCodeAt(0)).buffer);
-        const b=ctx.createBuffer(1,pcm.length,22050);
-        b.getChannelData(0).set(Float32Array.from(pcm,x=>x/32768));
-        buffers.set(name,b);
-      }
-      const node=ctx.createBufferSource(), gain=ctx.createGain();
-      node.buffer=buffers.get(name);
-      if(track!==2) node.playbackRate.value=2**((key-(track===1?72:60))/12);
-      gain.gain.value=.28*velocity/127;
-      node.connect(gain).connect(ctx.destination);
-      const v={node,gain,id};
-      node.onended=()=>{const i=voices.indexOf(v);if(i>=0) voices.splice(i,1);};
-      voices.push(v);
-      node.start(t);
-    }
-  }
+  if(!LabSound.listening || !events.length) return;
+  const ctx=LabSound.context();
+  playNight(ctx, LabSound.output, events, ctx.currentTime-events[0][0]/rate, voices, buffers);
 }
-$('#sound').onclick=async()=>{
-  try{
-    if(!ctx) ctx=new AudioContext();
-    const on=$('#sound').getAttribute('aria-pressed')!=='true';
-    if(on) await ctx.resume(); else quiet();
-    $('#sound').setAttribute('aria-pressed',on);
-    $('#sound').textContent=on?'Sound on':'Sound off';
-  }catch{tell('Sound unavailable. You can still play the score visually.',true);}
-};
+LabSound.onMonitor(on => { if(!on) quiet(); });
+LabPreview.bind($('#listenTake'), () => ({
+  frames:clip.length,
+  render(ctx, out) {
+    const held=clip.opening.held.map(([,st,a,b,src,tr,port])=>[0,tr,st,a,b,src,port]);
+    const events=clip.take.map(([,f,,tr,st,a,b,src,port])=>[f,tr,st,a,b,src,port]);
+    playNight(ctx, out, [...held,...events]);
+  }
+}));
 for(let i=1;i<=8;i++) $('#bars').insertAdjacentHTML('beforeend','<b>'+i+'</b>');
 for(const [i,name] of names.entries()){
   $('#routes').insertAdjacentHTML('beforeend',`<span>${name}</span>`+['monitor','record'].map(k=>
@@ -276,9 +249,11 @@ $('#load').onclick=()=>{
   }catch{tell('Could not recall settings.',true);}
 };
 function displayClip(id){
+  LabPreview.stop();
   const {take,opening,length,barFrames,startFrame}=state;
   clip={hz:rate,startFrame,barFrames,length,opening,take};
   $('#clip').hidden=false;
+  $('#listenTake').hidden=!take.length && !opening.held.length;
   $('#summary').textContent=take.length+' events · '+(length/rate).toFixed(2)+' s';
   $('#opening').textContent=take.length?'Offsets in frames at 48 kHz. Move an event in the spare copy.':'The recording input was silent. Try playing a chord during the song.';
   $('#event').replaceChildren(...take.map(r=>new Option('#'+r[0]+' · '+r[1]+' · '+names[r[7]]+' · '+(r[6]?'On ':'Off ')+r[5],r[0])));

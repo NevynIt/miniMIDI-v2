@@ -1,6 +1,6 @@
 // A deliberately separate monitor. The only score it sees is the ordered output port.
 class Monitor {
-  constructor(ctx) {
+  constructor(ctx, destination = ctx.destination) {
     this.ctx = ctx;
     this.enabled = true;
     this.voices = new Map();
@@ -20,7 +20,7 @@ class Monitor {
     this.master = gain(0.73);
     this.meter = ctx.createAnalyser();
     this.meter.fftSize = 1024;
-    comp.connect(this.master).connect(this.meter).connect(ctx.destination);
+    comp.connect(this.master).connect(this.meter).connect(destination);
     let seed = 127;
     const noise = () => {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -47,7 +47,7 @@ class Monitor {
       pan.pan.value = [0, -0.045, 0.22, -0.34, 0, 0.18, -0.18, 0.27][tr];
       filter.connect(level).connect(pan).connect(comp);
       pan.connect(gain([0, 0.17, 0.075, 0.27, 0.005, 0.28, 0.34, 0.31][tr])).connect(space);
-      return { filter, level };
+      return { filter, level, pan };
     });
   }
   off(v, t) {
@@ -64,7 +64,7 @@ class Monitor {
     this.voices.clear();
     this.released = [];
   }
-  send(row, time) {
+  send(row, time, pedal = row[2]) {
     const [, , tr, port, status, key, vel, source] = row;
     const ctx = this.ctx,
       t = Math.max(time, ctx.currentTime),
@@ -75,12 +75,12 @@ class Monitor {
       if (key === 74) strip.filter.frequency.setTargetAtTime(190 * Math.pow(94, vel / 127), t, 0.009);
       if (key === 7 || key === 11) strip.level.gain.setTargetAtTime(vel / 127, t, 0.012);
       if (key === 64) {
-        if (vel >= 64) this.hold.add(tr);
+        if (vel >= 64) this.hold.add(pedal);
         else {
-          this.hold.delete(tr);
+          this.hold.delete(pedal);
           this.released = this.released.filter((v) => {
-            if (v.tr === tr) this.off(v, t);
-            return v.tr !== tr;
+            if (v.pedal === pedal) this.off(v, t);
+            return v.pedal !== pedal;
           });
         }
       }
@@ -92,7 +92,7 @@ class Monitor {
     if (kind === 128 || (kind === 144 && !vel)) {
       let v = voices.shift();
       if (v) {
-        if (this.hold.has(tr)) this.released.push(v);
+        if (this.hold.has(pedal)) this.released.push(v);
         else this.off(v, t);
       }
       if (!voices.length) this.voices.delete(id);
@@ -192,7 +192,7 @@ class Monitor {
     );
     if (tr === 5) parts.push(osc(gain(low, 0.15), 'sine', freq * 3.01));
     if (voices.length >= 4) this.off(voices.shift(), t);
-    voices.push({ tr, g, parts, start: t, tail: tr === 6 ? 0.13 : tr === 4 ? 0.023 : 0.048 });
+    voices.push({ tr, pedal, g, parts, start: t, tail: tr === 6 ? 0.13 : tr === 4 ? 0.023 : 0.048 });
     this.voices.set(id, voices);
   }
 }

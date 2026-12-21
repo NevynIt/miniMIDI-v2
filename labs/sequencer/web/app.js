@@ -15,8 +15,6 @@ const icons = {
   folder: 'M3 19V5H10L12 8H21V11M3 19L6 11H22L19 19Z',
   wave: 'M2 12H5M8 6V18M12 3V21M16 8V16M20 10V14',
   help: 'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M9 9A3 3 0 1 1 14 11Q12 12 12 14M12 17H12.01',
-  speaker: 'M3 9H7L12 5V19L7 15H3ZM16 8Q20 12 16 16M19 5Q25 12 19 19',
-  silent: 'M3 9H7L12 5V19L7 15H3ZM16 9L22 15M22 9L16 15',
   capture: 'M9 4H4V9M15 4H20V9M4 15V20H9M15 20H20V15M16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12',
   arp: 'M2 19H8V14H13V9H18V4H22',
   undo: 'M9 5L3 11 9 17M3 11H14Q21 11 21 19',
@@ -129,7 +127,6 @@ let core,
 let inputDevice,
   externalClock = false,
   midiThrough = false,
-  masterOn = true,
   viewDirty = false;
 let score = [],
   feed = [],
@@ -231,8 +228,8 @@ function request(op, t = track, s = slot, when = 0, after = 0, ...data) {
 }
 function enable() {
   if (!ctx) {
-    ctx = new AudioContext({ latencyHint: 'interactive' });
-    audio = new Monitor(ctx);
+    ctx = LabSound.context();
+    audio = new Monitor(ctx, LabSound.output);
     anchor = ctx.currentTime + 0.015 - S.time[0] / Hz;
     volume();
   }
@@ -1117,6 +1114,10 @@ function field(e) {
   draw();
 }
 document.addEventListener('change', field);
+document.addEventListener('click', (e) => {
+  const demos = document.querySelector('.night-links[open]');
+  if (demos && !demos.contains(e.target)) demos.open = false;
+});
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.target.type === 'number') e.target.blur();
 });
@@ -1126,13 +1127,8 @@ document.addEventListener('input', (e) => {
 
 function volume() {
   if (audio)
-    audio.master.gain.setTargetAtTime(masterOn ? +$('volume').value / 100 : 0, ctx.currentTime, 0.008);
-  $('sound').innerHTML = icon(masterOn ? 'speaker' : 'silent');
+    audio.master.gain.setTargetAtTime(+$('volume').value / 100, ctx.currentTime, 0.008);
 }
-$('sound').onclick = () => {
-  masterOn = !masterOn;
-  volume();
-};
 $('volume').oninput = volume;
 function keyDown(n, vel = 104, tr = track, ch = tr, source = 1) {
   if (heldKeys.has(n) || !S) return;
@@ -1202,6 +1198,13 @@ for (let ev of ['pointerup', 'pointercancel'])
     }
   });
 window.addEventListener('keydown', (e) => {
+  if (e.target.closest('header') && e.key === ' ') return;
+  const demos = document.querySelector('.night-links[open]');
+  if (demos && e.key === 'Escape') {
+    demos.open = false;
+    demos.querySelector('summary').focus();
+    return;
+  }
   if (!S || e.repeat || e.ctrlKey || e.altKey || e.metaKey || $('modal').open) return;
   if (e.target.matches('input:not([type=range]),select,textarea')) return;
   const k = e.key.toLowerCase(),
@@ -1369,10 +1372,11 @@ $('song').onchange = () => {
   const song = +$('song').value;
   $('song').value = loaded;
   const go = () => {
+    const playing = S.time[3];
     stop();
     loaded = song;
     load(loaded);
-    if (ctx) run();
+    if (playing) run();
   };
   if (sessionChanged)
     confirmAction('Switch sessions?', 'Save any changes you want to keep before switching.', go);
@@ -1487,7 +1491,7 @@ $('bounce').onclick = async () => {
 
 $('help').onclick = () =>
   ask(`<h2>Play After Hours</h2>
-<p><strong>Space</strong> starts or pauses. <strong>Esc</strong> stops. Try the drum fill on scene C, then bring the whole band back with scene B.</p>
+<p>Choose <strong>Enable sound</strong> to listen. <strong>Space</strong> starts or pauses. <strong>Esc</strong> stops. Try the drum fill on scene C, then bring the whole band back with scene B.</p>
 <dl>
 <dt>Make a beat</dt><dd>Tap pads to add or remove notes. Hold or Shift-click to select. Drag a hit along its row, edit Step, or use ← and → to move it. Try a gate over 100% for a tie, Hits for a roll or Every 3 for a variation. Click step numbers to seek.</dd>
 <dt>Catch an idea</dt><dd>Choose a track. Play A W S E D F T G H J U K like piano keys. Z and X change octave. After two full bars press C. Capture layers onto a playing pattern, or queues a fresh phrase in an empty slot.</dd>

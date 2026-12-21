@@ -77,29 +77,35 @@ a.brand, .night-links a {
   color: inherit;
   text-decoration: none;
 }
-.night-links { display: flex; gap: 6px; }
-.night-links:empty { display: none; }
-.night-links a {
-  color: #ffad95;
-  background: #322627;
-  font: 500 12px var(--mono);
-  white-space: nowrap;
-  padding: 8px 11px;
-  border: 1px solid #6f4844;
-  border-radius: 8px;
+.night-links { position:relative; font-size:14px; font-weight:600; color:var(--teal) }
+.night-links summary { cursor:pointer; padding:9px 5px }
+.night-links summary:focus-visible { outline:2px solid currentColor; outline-offset:2px }
+.night-links nav {
+  position:absolute; z-index:10; left:0; top:100%; min-width:185px;
+  padding:6px; background:#1c2128; border:1px solid #444d58;
+  border-radius:12px; box-shadow:0 12px 35px #0007;
 }
-.night-links .mem { color: #cbbaff; background: #2b253d; border-color: #554975; }
-.night-links .yd { color: #8be8c0; background: #192f2a; border-color: #376255; }
-.night-links a:hover { border-color: currentColor; }
-@media (max-width: 1150px) {
-  .night-links { flex-direction: column; gap: 2px; }
-  .night-links a { padding: 3px 6px; font-size: 10px; text-align: center; }
+.night-links a { display:block; padding:10px 12px; border-radius:7px; color:var(--txt) }
+.night-links a:hover, .night-links a:focus-visible { background:#29433e; color:var(--teal) }
+.top { flex-wrap:wrap; padding-block:8px }
+@media (max-width:1070px) {
+  .top .brand span { display:none }
 }
-@media (max-width: 515px) {
-  .top { flex-wrap: wrap; padding: 6px 0; }
-  .top .files { width: 100%; justify-content: flex-end; }
-  .top .files button { flex: 1; }
-  .top .files button svg { margin: auto; }
+@media (max-width:880px) {
+  .top .files { flex-basis:100%; justify-content:flex-end; order:3 }
+  .top .project { margin-right:auto }
+}
+@media (max-width:660px) {
+  .top .brand { margin-right:auto }
+  .top #sound { order:1 }
+  .top .project { order:2; flex:1 0 42%; max-width:none }
+  .top .files { flex-basis:auto; gap:4px }
+  .night-links nav { left:auto; right:-54px }
+}
+@media (max-width:365px) {
+  .top .night-links { order:2 }
+  .top .project { flex-basis:100%; order:4 }
+  .night-links nav { right:auto; left:0 }
 }
 .brand {
   font-size: 23px;

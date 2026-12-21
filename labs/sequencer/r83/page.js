@@ -1,4 +1,4 @@
-// Static board evidence only. No live hardware, audio device or network APIs.
+// Play the stored MIDI trace locally. No connection to the board.
 const report=/*DATA*/{};
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const names={band:'Full band',play:'Play + rest',firstNote:'First note',remote:'Remote transport',
@@ -17,7 +17,12 @@ for(const [k,v] of Object.entries(names))$('#case').add(new Option(v,k));
 let width=48, rows, stream, name, actions;
 const fmt=x=>x.toLocaleString('en-US');
 const us=cycles=>cycles/125;
+LabPreview.bind($('#preview'), () => ({
+  frames:rows[0].frames,
+  render:(ctx,out)=>playNight(ctx,out,stream.midi)
+}));
 function change(){
+  LabPreview.stop();
   name=$('#case').value;
   stream=report.trace[name];
   rows=profiles.map(([build])=>report.metrics.find(r=>r.case===name && r.block===width && r.build===build && r.sink===$('#sink').value));

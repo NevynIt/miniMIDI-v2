@@ -31,6 +31,26 @@
   };
   const originalJump=run('capture jump 48');
   let s,selected,undo;
+  function preview(rows, frames, take) {
+    return {frames, render(ctx,bus) {
+      const monitor=scoreMonitor(ctx,bus);
+      const apply=(at,c)=>monitor.controls(at,c[1],c[8]);
+      if (take) {
+        apply(0,take.project.controls);
+        for (const [,st,a,b,src,tr,port] of take.project.held)
+          monitor.send(0,tr,st,a,b,src,port);
+      }
+      rows.forEach(([,at,,,kind,,,tr,port,st,a,b,src],i)=>{
+        if (take) apply(at,take.states[i].controls);
+        else if (kind===1) monitor.controls(at,rows[i][6],0);
+        if (kind===-1) monitor.send(at,tr,st,a,b,src,port);
+      });
+    }};
+  }
+  LabPreview.bind($('hearTake'),()=>preview(s.rows,s.length,s));
+  // The actual live jump includes bar one and the spill at the landing.
+  // Never apply the saved take's opening snapshot to this separate run.
+  LabPreview.bind($('hearJump'),()=>preview(originalJump.reference,originalJump.reference.at(-1)[1]+48000));
   const encode=data=>({project:project(data),take:csv(data.rows)});
   const load=data=>run(restore(data.project,data.take));
   function card(dest,rack) {
@@ -130,6 +150,7 @@
   }
   const valueIndex=r=>r[4]!==-1?6:(r[9]&240)===192?10:11;
   function show(data,id=23) {
+    LabPreview.stop();
     s=data;
     $('events').innerHTML=s.rows.map((r,i)=>`<option value="${i}">${r[0]} · ${title(r)} · ${fmt(r[1])} f</option>`).join('');
     select(s.rows.length?Math.max(0,s.rows.findIndex(r=>r[0]===id)):-1);

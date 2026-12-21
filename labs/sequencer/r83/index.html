@@ -26,6 +26,7 @@ b{color:var(--ink)}
 button,select{font:600 14px/1.35 Space;color:var(--ink);background:#262934;padding:8px 13px;border:1px solid #474956;border-radius:9px;min-height:38px;cursor:pointer}
 button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .controls{justify-content:space-between;flex-wrap:wrap;margin-bottom:15px}
+.controls{flex-wrap:wrap}
 .controls label{display:flex;gap:9px;align-items:center}
 .choices{gap:4px;padding:4px;background:var(--card);border-radius:11px}
 .choices button{border:0;background:transparent;min-height:34px;padding:5px 12px}
@@ -94,6 +95,7 @@ footer a{color:var(--mint)}
 <header>
  <a class="brand" href="/minimidi" aria-label="miniMIDI Labs index"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#8be8c0"/><path stroke="#12151b" stroke-width="3.5" stroke-linecap="round" d="M7 21V11m6 13V7m6 14V11m6 4V7"/></svg>miniMIDI</a>
  <nav><a href="./">Sequencer</a><a href="night8.html">Play NIGHT 8 ↗</a></nav>
+ <!-- SOUND -->
 </header>
 <main>
  <section class="hero">
@@ -104,10 +106,11 @@ footer a{color:var(--mint)}
    <path fill="none" stroke="#8be8c0" stroke-width="2.5" stroke-linejoin="round" d="M0 81h17l4-9 5 17 10-63 7 61 6-16 4 10h51"/></g>
   </svg>
   <div><small class="peach">R83 &nbsp;/&nbsp; NIGHT 8 on YD A</small><h1>Beat the <span>clock.</span></h1></div>
-  <p>Every note landed on the right frame. <b>Could the Pico finish each block in time?</b> Follow the first miss through three builds.</p>
+  <p>Every note landed on the right frame. <b>Could the Pico finish each block in time?</b> Listen to the board’s MIDI trace with NIGHT 8 samples.</p>
  </section>
  <div class="controls">
    <label>Replay <select id="case"></select></label>
+   <button id="preview" disabled>Play MIDI</button>
    <div class="choices" aria-label="Frames per block" role="group"><button data-w="32">32 frames</button><button data-w="48">48 frames</button><button data-w="64">64 frames</button></div>
    <label>Sink <select id="sink"><option value="keys">Soft Keys</option><option value="events">Events only</option></select></label>
  </div>
