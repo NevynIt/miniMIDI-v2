@@ -7,3 +7,6 @@ flags=(-std=c++20 -O1 -g -I"$out" -I../patchbay/include -I../sequencer/include -
 stock=(../patchbay/src/engine.cpp ../sequencer/src/{editor,player,transport,record}.cpp)
 g++ "${flags[@]}" -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie r101/test.cpp "${stock[@]}" -o "$out/test"
 "$out/test" | tee "$out/test.txt"
+g++ "${flags[@]}" -O3 r101/test.cpp "${stock[@]}" -o "$out/release-test"
+"$out/release-test" >"$out/release.txt"
+cmp "$out/test.txt" "$out/release.txt"

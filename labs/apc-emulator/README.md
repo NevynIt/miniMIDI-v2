@@ -2,7 +2,9 @@
 
 **[Play APC Live](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/)** · [Play the four drum velocities](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/?v=13#pads) · [Try octave and velocity brightness](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/?v=13#brightness) · [Try note colours](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/?v=13#notes) · [Try drum colours](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/?v=13#kit) · [Offline web player](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/APC-Live.html) · [Controls and setup](performance/README.md)
 
-Standalone firmware previews · [WeAct RP2350B](artifacts/APC-Live-weact_r80.uf2) · [Pico 2](artifacts/APC-Live-pico2.uf2) · [Pico](artifacts/APC-Live-pico.uf2). Cross-compiled and checked offline. The replacement hardware has not been commissioned.
+**R101 · [Eight bars on Alpha](https://ai.dweomyr.it/minimidi/apc-emulator/r101/)** · [R95-gated WeAct UF2](artifacts/APC-Live-R101-weact_r80.uf2) · [Build, checks and operator card](r101/README.md). Choose **Enable sound**, then **Rehearse 16 s**. Compare the flash kit and Reed with **Synth only**. The browser runs the same 48-frame C++ player. This image was verified offline. R9 local I²S, SD and the PIO host stay disabled.
+
+Earlier standalone firmware previews, **keep off R9** · [WeAct RP2350B](artifacts/APC-Live-weact_r80.uf2) · [Pico 2](artifacts/APC-Live-pico2.uf2) · [Pico](artifacts/APC-Live-pico.uf2). Cross-compiled and checked offline. The replacement hardware has not been commissioned.
 
 **R85 · [Try Files under sustain](https://ai.dweomyr.it/minimidi/apc-emulator/r85.html)** · [Silent controller results](r85/README.md) · [R61 replay](web/r85/replay.json). Compare three shortcuts and try a name collision in RAM.
 

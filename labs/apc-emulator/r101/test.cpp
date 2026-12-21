@@ -79,10 +79,14 @@ void concert() {
   auto &m = x.p.m;
   assert(x.start(0));
   std::vector<int16_t> audio;
-  unsigned peak = 0, rails = 0;
+  std::vector<int16_t> folded(endFrame);
+  unsigned peak = 0, rails = 0, monoPeak = 0;
   for (unsigned f = 0; f < endFrame; f += 48) {
     r.run();
     audio.insert(audio.end(), r.pcm, r.pcm + 96);
+    auto fold = r97::fold48(r.pcm, folded.data() + f, 32767);
+    monoPeak = std::max(monoPeak, fold.peak);
+    assert(!fold.limited);
     for (int v : r.pcm) {
       peak = std::max(peak, unsigned(std::abs(v)));
       rails += std::abs(v) == 32767;
@@ -109,6 +113,10 @@ void concert() {
          mmb1::crc32(reinterpret_cast<const Byte *>(audio.data()),
                      audio.size() * 2),
          peak, rails, m.attacks.hits[1], m.drops);
+  printf("mono=%08x monitorPeak=%u\n",
+         mmb1::crc32(reinterpret_cast<const Byte *>(folded.data()),
+                     folded.size() * 2),
+         monoPeak);
   auto pc = r.host.pc();
   assert(r.midi(pc, 2, 144, 62, 100));
   r.run();
@@ -197,8 +205,78 @@ void ports() {
          "panic=2 fresh Play OK\n",
          r.bus.writes, r.host.stale.load(), r.host.count[0].drops);
 }
+// A local rehearsal must not borrow a previous keyboard session. Remove
+// that keyboard with the local chord held and its sustain pedal down.
+void independentScore() {
+  static Rig r;
+  init(r, false);
+  auto pc = r.host.pc();
+  assert(r.midi(pc, 2, 144, 72, 80));
+  r.run();
+  assert(r.midi(pc, 2, 128, 72));
+  assert(r.midi(pc, 1, 144, 98, 127));
+  r.tap(pc, 93);
+  assert(r.midi(pc, 1, 128, 98));
+  r.run();
+  assert(r.player.showing);
+  for (int i = 0; i < 2001; ++i)
+    r.run();
+  auto &m = r.player.p.m;
+  assert(m.pedal[14]);
+  assert(r.host.detach(pc));
+  r.run();
+  assert(m.pedal[14] && r.player.showing);
+  unsigned chord = 0;
+  for (auto &v : m.voice)
+    if (v.src == 14 && v.down)
+      ++chord;
+  assert(chord == 3);
+  auto session = r.host.replay();
+  assert(r.midi(session, 1, 176, 55, 127));
+  r.run();
+  assert(m.song.master == 80);
+  r.tap(session, 81);
+  r.run();
+  assert(!r.player.showing && !r.sound() && !m.pedal[14]);
+  puts("Shift + Record, detach through scripted chord, replay K8, early Stop "
+       "OK");
+}
+
+struct Stalled : Digital {
+  bool busy = true;
+  int clamps = 0, primes = 0;
+  bool idle() { return !busy; }
+  void clamp() { ++clamps; }
+  void prime(const uint32_t *zero) {
+    for (unsigned i = 0; i < 48; ++i)
+      assert(!zero[i]);
+    ++primes;
+  }
+};
+void stall() {
+  static Stalled io;
+  static r97::Speaker<Stalled> sink(io);
+  static Player<Stalled> player(sink);
+  player.init();
+  assert(sink.arm({0, true}));
+  int16_t mono[48] = {512};
+  assert(sink.push48(mono) && sink.push48(mono) && !sink.ready());
+  sink.panic();
+  assert(io.clamps && player.service() && player.p.m.panic);
+  for (unsigned i = 0; i < 1000; ++i)
+    assert(!player.service() && !sink.arm({1, true}));
+  io.busy = false;
+  player.service();
+  assert(!sink.arm({0, true}) && sink.arm({1, true}));
+  assert(io.primes == 2 && sink.stats().discarded == 2);
+  puts("DMA stall model, both banks purged, 1000 busy polls, zero prime, stale "
+       "rearm rejected");
+}
+
 int main() {
   concert();
+  stall();
+  independentScore();
   ports();
   Rig &r = fallback;
   init(r, false, true);

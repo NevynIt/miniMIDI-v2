@@ -179,6 +179,10 @@ template <class Port> struct Player {
       return false;
     p.stop();
     p.lost();
+    // The local score has no USB session. A previously attached keyboard
+    // can now disappear without retiring the score's own chord or pedal.
+    memset(owner, 0, sizeof owner);
+    memset(p.m.attackSession, 0, sizeof p.m.attackSession);
     p.m.song.tempo = 120;
     p.m.seq.tempo(120000);
     p.setPage(live::Play);
