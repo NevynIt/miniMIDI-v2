@@ -116,11 +116,11 @@ async function check(browser, url, kind) {
   });
   await page.addInitScript(observe);
   const button = page.locator("header #sound");
-  const ready = async () => {
+  const ready = async (enabled = false) => {
     await page.waitForSelector("header #sound:enabled");
     assert.equal(await page.locator("#sound").count(), 1);
-    assert.equal(await button.innerText(), "Enable sound");
-    assert.equal(await button.getAttribute("aria-pressed"), "false");
+    assert.equal(await button.innerText(), enabled ? "Mute sound" : "Enable sound");
+    assert.equal(await button.getAttribute("aria-pressed"), String(enabled));
     assert.equal(await page.evaluate(() => stats.contexts), 0);
   };
   const click = (sel) => page.locator(sel).click();
@@ -174,6 +174,11 @@ async function check(browser, url, kind) {
     }
     await ready();
     await enable();
+    if (!url.startsWith("file:")) {
+      assert.equal(await page.evaluate(() => localStorage.getItem("minimidi.sound")), "on");
+      await page.reload();
+      await ready(true); // The first play after navigation must produce the whole event.
+    }
     await play();
     await page.waitForFunction(() => stats.peak > 0.0001);
     const data = await page.evaluate(() => stats);
@@ -216,6 +221,11 @@ async function check(browser, url, kind) {
     await page.waitForFunction(() => ctx.state === "closed");
     assert.equal(await button.innerText(), "Enable sound");
     assert.equal(await page.evaluate(() => stats.inputs), 0);
+    if (!url.startsWith("file:")) {
+      assert.equal(await page.evaluate(() => localStorage.getItem("minimidi.sound")), "off");
+      await page.reload();
+      await ready();
+    }
     {
       for (const width of [320, 390, 768, 1280]) {
         await page.setViewportSize({ width, height: 900 });
@@ -300,6 +310,91 @@ with tempfile.TemporaryDirectory() as folder:
   }
   console.log("OK gallery symbol + Enter on", Object.keys(html).length, "pages");
 }
+async function preferences(browser) {
+  const session = await browser.newContext();
+  session.setDefaultTimeout(4500);
+  await session.addInitScript(observe);
+  const monitor = await session.newPage(),
+    reed = await session.newPage();
+  const key = "minimidi.sound";
+  const expectSound = async (p, on) => {
+    const b = await p.waitForSelector('#sound:enabled[aria-pressed="' + on + '"]');
+    assert.equal(await b.innerText(), on ? "Mute sound" : "Enable sound");
+  };
+  try {
+    await monitor.goto(root);
+    await monitor.evaluate((k) => localStorage.setItem(k, "ON"), key);
+    await reed.goto(root + "r94/");
+    await expectSound(reed, false);
+    assert.equal(await reed.evaluate((k) => localStorage.getItem(k), key), "ON", "no implicit save");
+    await reed.click("#sound");
+    await expectSound(monitor, true);
+    assert.equal(await monitor.evaluate(() => stats.contexts), 0);
+    await monitor.locator("apc-key-25").focus();
+    await monitor.keyboard.down("q");
+    await monitor.waitForFunction(() => stats.peak > 0.0001);
+    await reed.click("#sound");
+    await expectSound(monitor, false);
+    assert.deepEqual(await monitor.evaluate(() => [master.gain.value, stats.disconnected]), [0, 1]);
+    await monitor.keyboard.up("q");
+    await monitor.keyboard.press("e");
+    assert.equal(await monitor.evaluate(() => stats.started), 1, "remote mute holds");
+
+    await monitor.click("#sound");
+    await expectSound(reed, true);
+    assert.equal(await reed.evaluate(() => stats.contexts), 1, "remote enable waits for interaction");
+    await reed.click("#run");
+    await reed.waitForFunction(() => stats.joined === "bb826055" && stats.peak > 0.0001);
+    await monitor.click("#sound");
+    await expectSound(reed, false);
+    assert.deepEqual(await reed.evaluate(() => [master.gain.value, stats.disconnected]), [0, 2]);
+
+    // Same-tab changes while away do not trigger a storage event here.
+    await monitor.evaluate((k) => {
+      localStorage.setItem(k, "on");
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    }, key);
+    await expectSound(monitor, true);
+    assert.equal(await monitor.evaluate(() => stats.contexts), 2);
+    await monitor.click("#sound"); // Mute an armed page without opening audio.
+    assert.equal(await monitor.evaluate((k) => localStorage.getItem(k), key), "off");
+    assert.equal(await monitor.evaluate(() => stats.contexts), 2);
+    await reed.evaluate((k) => localStorage.setItem(k, "on"), key);
+    await expectSound(monitor, true);
+    await reed.evaluate(() => localStorage.clear());
+    await expectSound(monitor, false);
+    console.log("OK shared preference in both directions, held note, queued replay, pageshow and clear");
+  } finally {
+    await session.close();
+  }
+}
+async function blockedStorage(browser) {
+  for (const writesOnly of [false, true]) {
+    const p = await browser.newPage();
+    p.setDefaultTimeout(4500);
+    await p.addInitScript(observe);
+    await p.addInitScript((writesOnly) => {
+      const deny = () => {
+        throw new DOMException("Blocked", "SecurityError");
+      };
+      if (writesOnly) Storage.prototype.setItem = deny;
+      else Object.defineProperty(window, "localStorage", { get: deny });
+    }, writesOnly);
+    const errors = [];
+    p.on("pageerror", (e) => errors.push(e.message));
+    await p.goto(root);
+    await p.click("#sound:enabled[aria-pressed=false]");
+    await p.evaluate(() => window.dispatchEvent(new Event("pageshow")));
+    await p.locator("apc-key-25").focus();
+    await p.keyboard.press("q");
+    await p.waitForFunction(() => stats.peak > 0.0001);
+    await p.click("#sound[aria-pressed=true]");
+    assert.equal(await p.evaluate(() => master.gain.value), 0);
+    assert.deepEqual(errors, []);
+    await p.close();
+  }
+  console.log("OK storage blocked or read-only");
+}
 async function race(browser) {
   const p = await browser.newPage();
   await p.addInitScript(observe);
@@ -329,7 +424,11 @@ async function race(browser) {
   await p.click("#sound");
   await p.waitForFunction(() => master.gain.value > 0);
   await p.evaluate(() => window.dispatchEvent(new Event("pagehide")));
-  assert.equal(await p.locator("#sound").innerText(), "Enable sound");
+  assert.deepEqual(await p.evaluate(() => [master.gain.value, localStorage.getItem("minimidi.sound")]), [
+    0,
+    "on",
+  ]);
+  assert.equal(await p.locator("#sound").innerText(), "Mute sound");
   await p.close();
   console.log("OK cancel pending resume, retry denied audio, pagehide");
 }
@@ -338,6 +437,8 @@ async function race(browser) {
     args: ["--mute-audio", "--disable-audio-output", "--disable-audio-input"],
   });
   try {
+    await preferences(browser);
+    await blockedStorage(browser);
     for (const [path, kind] of pages) await check(browser, root + path, kind);
     for (const [path, kind] of local) await check(browser, file(path), kind);
     await race(browser);

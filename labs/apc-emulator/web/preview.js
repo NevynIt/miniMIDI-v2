@@ -33,7 +33,10 @@
     error.setAttribute("role", "status");
     error.hidden = true;
     button.after(error);
-    let context,
+    const soundKey = "minimidi.sound";
+    let enabled = false,
+      pageOnly = false,
+      context,
       output,
       next = 0,
       pending = false,
@@ -41,11 +44,8 @@
     const sources = new Set(),
       resets = [];
     function active() {
-      return !!context && !pending && context.state === "running" && !panic;
-    }
-    function label(on) {
-      button.textContent = on ? "Mute sound" : "Enable sound";
-      button.setAttribute("aria-pressed", String(on));
+      // Queue the very first key or replay even if resume() is still settling.
+      return !!context && (pending || context.state === "running") && !panic;
     }
     function clear() {
       next = 0;
@@ -56,11 +56,10 @@
       sources.clear();
       for (const reset of resets) reset();
     }
-    function mute(reason = "") {
+    function stopOutput() {
       const previous = context;
       context = undefined;
       pending = false;
-      label(false);
       if (output) {
         output.gain.value = 0;
         output.disconnect();
@@ -68,35 +67,81 @@
       }
       clear();
       if (previous && previous.state !== "closed") previous.close().catch(() => {});
+    }
+    // The preference survives navigation. The audio graph needs a fresh gesture.
+    function setPreference(on, reason = "") {
+      enabled = on;
+      if (!on) stopOutput();
+      button.textContent = on ? "Mute sound" : "Enable sound";
+      button.setAttribute("aria-pressed", String(on));
       error.hidden = !reason;
       error.textContent = reason;
     }
-    button.disabled = false;
-    button.addEventListener("mousedown", (e) => e.preventDefault());
-    button.onclick = async () => {
-      if (context) return mute();
-      let opened;
+    function restorePreference() {
+      if (pageOnly) return;
+      let value;
       try {
-        const Audio = window.AudioContext || window.webkitAudioContext;
-        if (!Audio) throw Error("Web Audio unavailable");
-        opened = context = new Audio({ latencyHint: "interactive" });
-        output = opened.createGain();
-        output.gain.value = 0;
-        output.connect(opened.destination);
+        value = localStorage.getItem(soundKey);
+      } catch {
+        return; // If storage is inaccessible, keep the page's choice (initially off).
+      }
+      setPreference(value === "on");
+    }
+    async function openAudio() {
+      if (!enabled || document.hidden || (context && context.state !== "suspended")) return;
+      let opened = context;
+      try {
+        if (!opened) {
+          const Audio = window.AudioContext || window.webkitAudioContext;
+          opened = context = new Audio({ latencyHint: "interactive" });
+          output = opened.createGain();
+          output.gain.value = 0;
+          output.connect(opened.destination);
+        }
         pending = true;
-        label(true); // A second click can cancel a pending resume.
-        error.hidden = true;
         await opened.resume();
         if (context !== opened) return;
         pending = false;
         output.gain.value = panic ? 0 : level;
       } catch {
-        if (opened === context) mute("Audio unavailable. Check your browser and try again.");
+        if (opened === context) setPreference(false, "Audio unavailable. Check your browser and try again.");
       }
+    }
+    restorePreference();
+    button.disabled = false;
+    button.addEventListener("mousedown", (e) => e.preventDefault());
+    button.onclick = () => {
+      setPreference(!enabled);
+      try {
+        localStorage.setItem(soundKey, enabled ? "on" : "off");
+        pageOnly = false;
+      } catch {
+        pageOnly = true; // Keep this choice over pageshow even if only writes are blocked.
+      }
+      if (enabled) openAudio();
     };
-    window.addEventListener("pagehide", () => mute());
+    // Capture before the controller emits MIDI or a transport starts a render.
+    function gesture(event) {
+      if (!enabled || !event.isTrusted || event.target.closest?.("a, #sound")) return;
+      if (event.key === "Tab" || event.ctrlKey || event.metaKey || event.altKey) return;
+      openAudio();
+    }
+    for (const type of ["pointerdown", "pointerup", "keydown", "click"])
+      window.addEventListener(type, gesture, true);
+    window.addEventListener("storage", (event) => {
+      if (event.key !== soundKey && event.key !== null) return;
+      try {
+        if (event.storageArea && event.storageArea !== localStorage) return;
+      } catch {
+        return;
+      }
+      pageOnly = false;
+      setPreference(event.key === soundKey && event.newValue === "on");
+    });
+    window.addEventListener("pageshow", restorePreference);
+    window.addEventListener("pagehide", stopOutput);
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) mute();
+      if (document.hidden) stopOutput();
     });
 
     function queue(source, at, destination = output) {
@@ -145,12 +190,12 @@
           wall = now;
           return;
         }
-        if (active()) {
+        if (active() && !pending) {
           if (context.currentTime !== position) {
             position = context.currentTime;
             advanced = now;
           }
-          if (now - advanced > 500) mute("Audio clock stalled. Enable sound to retry.");
+          if (now - advanced > 500) setPreference(false, "Audio clock stalled. Enable sound to retry.");
         }
         if (active()) {
           const deadline = context.currentTime + 0.032;

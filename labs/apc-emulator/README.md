@@ -4,7 +4,9 @@
 
 Open [the MIDI monitor](web/index.html) directly, or open [two independent controllers](example.html) side by side. Keep the files together. Both examples work offline. To take just **one HTML file**, run `make standalone` here and open `build/APC-Key-25.html`. Its **Get component** button saves the reusable script.
 
-Hold **Q E T** for a C major chord. The monitor shows raw bytes, newest first. Release the keys, clear the LEDs and send `96 00 15` to light the bottom-left pad green. **Test corners** plays the [ten-second comparison](fixtures/corners.json). Every page starts muted. Only **Enable sound** opens browser audio. **Mute sound** cuts queued and held notes immediately. The controller component itself still sends MIDI only.
+Hold **Q E T** for a C major chord. The monitor shows raw bytes, newest first. Release the keys, clear the LEDs and send `96 00 15` to light the bottom-left pad green. **Test corners** plays the [ten-second comparison](fixtures/corners.json). The controller component itself still sends MIDI only.
+
+Sound defaults to off. **Enable sound** and **Mute sound** save `on` or `off` under `minimidi.sound` in localStorage. Labs on the same origin share this choice across tabs. With sound enabled, a new page waits for your first interaction. Muting cuts held and queued notes immediately. If storage is blocked, the toggle still works for the current page.
 
 [Two controllers](https://ai.dweomyr.it/minimidi/apc-emulator/pair.html) and the monitor use a local keyboard and short pentatonic pad tones. Files under sustain follows the simulator’s accepted notes, pedal and drum hits. File commands and LED tests stay silent. The stock surfaces, chooser, Night 8 and [three views of Reed](https://ai.dweomyr.it/minimidi/apc-emulator/r94/) play the actual 48 kHz render. Reed’s Run replay plays the joined samples at their original speed while the visual guide advances slowly.
 
@@ -62,7 +64,7 @@ make serve
 
 `make serve` exposes only [web/](web/) on `0.0.0.0:8103` for the host at `/minimidi/apc-emulator/`. Its wrapper supplies the Labs link. The [existing Studio example](../usb-descriptors/artifacts/apc.html) stays separate.
 
-For all web previews run `make standalone surfaces sampled` and `node tests/preview.cjs` with the lab host running. Set `APC_LIVE_URL` to the lab origin with a trailing slash to exercise a specific host. The test samples Web Audio in muted Chromium, verifies opt-in, immediate disconnection, the Reed checksum and both ways back to the menu. It also runs the repository gallery link transforms on the seven pages in temporary storage.
+For all web previews run `make standalone surfaces sampled` and `node tests/preview.cjs` with the lab host running. Set `APC_LIVE_URL` to the lab origin with a trailing slash to exercise a specific host. The test samples Web Audio in muted Chromium and checks reloads, cross-tab toggles, blocked storage, immediate disconnection, the Reed checksum and both ways back to the menu. It also runs the repository gallery link transforms on the seven pages in temporary storage.
 
 [Browser checks](tests/browser.cjs) passed on Linux with Node 22.24.0, Playwright 1.51.0 and Chromium 134.0.6998.35. They cover all controls, four concurrent browser touch points across two devices, custom port identities, cancellation, focus and removal, offline download, exact MIDI fixtures, malformed input, all 128 palette indices and 16 RGB behaviors. The checks use real browser input with CDP touch injection, simulated lifecycle events and a local proxy stub for the index link. The page and assets also matched over the container network. The authenticated public edge was not exercised.
 
