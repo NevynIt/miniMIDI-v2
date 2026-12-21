@@ -393,6 +393,31 @@ const { execFileSync } = require("node:child_process");
         await panel(81);
         assert.equal(await txt("#play"), "▶ Play");
         assert.deepEqual(await lastPacket(91), [0x90, 91, 0]);
+        await page("Play");
+        await panel(82);
+        await panel(32);
+        assert.deepEqual(await lastPacket(32), [0x96, 32, 8]);
+        assert.deepEqual(await lastPacket(33), [0x90, 33, 8]);
+        // The softest red pad is bottom left in its block, the hardest top right.
+        for (const [n, status, brightness, velocity] of [
+          [16, 0x90, 10, 32],
+          [17, 0x91, 25, 64],
+          [24, 0x92, 50, 96],
+          [25, 0x96, 100, 127],
+        ]) {
+          assert.equal((await lit(n)).brightness, brightness);
+          assert.deepEqual(await lastPacket(n), [status, n, 5]);
+          await hardware("Panel", [144, n, 127]);
+          assert.match(await txt("#result"), new RegExp("velocity " + velocity + "$"));
+          assert.deepEqual(await lastPacket(n), [0x96, n, 3]);
+          await hardware("Panel", [128, n, 0]);
+          assert.deepEqual(await lastPacket(n), [status, n, 5]);
+        }
+        await panel(85);
+        await hardware("Panel", [144, 32, 127]);
+        assert.deepEqual(await lastPacket(32), [0x99, 32, 8]);
+        await hardware("Panel", [128, 32, 0]);
+        assert.deepEqual(await lastPacket(32), [0x96, 32, 8]);
         await page("Scenes");
         await shift(32);
         await page("32 steps");
@@ -529,6 +554,16 @@ const { execFileSync } = require("node:child_process");
         await p.selectOption("#brightness", "0");
         assert.equal((await lit(25)).brightness, 100);
         assert.match(await pad(9).innerText(), /C4\s+v15/);
+        await p.goto(url + "?contrast#pads");
+        await p.waitForFunction(() => document.querySelector("#status").textContent.startsWith("Virtual"));
+        assert.equal(await txt("#view"), "Play");
+        assert.equal(await txt("#play"), "▶ Play");
+        assert.equal(await p.evaluate(() => test.opened + test.ports), 0);
+        for (const base of [16, 18, 20, 22, 0, 2, 4, 6]) {
+          const block = await Promise.all([0, 1, 8, 9].map((x) => lit(base + x)));
+          assert.deepEqual(block.map((led) => led.brightness), [10, 25, 50, 100]);
+          assert.equal(new Set(block.map((led) => led.color)).size, 1);
+        }
         assert.deepEqual(errors, []);
         console.log("PASS", url);
       } catch (e) {

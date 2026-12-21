@@ -1,6 +1,6 @@
 # APC Key 25 mk2 for the browser
 
-**[Play APC Live](https://ai.dweomyr.it/minimidi/apc-emulator/live/)** · [Try octave and velocity brightness](https://ai.dweomyr.it/minimidi/apc-emulator/live/?v=12#brightness) · [Try note colours](https://ai.dweomyr.it/minimidi/apc-emulator/live/?v=12#notes) · [Try drum colours](https://ai.dweomyr.it/minimidi/apc-emulator/live/?v=12#kit) · [Offline web player](https://ai.dweomyr.it/minimidi/apc-emulator/live/APC-Live.html) · [Controls and setup](performance/README.md)
+**[Play APC Live](https://ai.dweomyr.it/minimidi/apc-emulator/live/)** · [Play the four drum velocities](https://ai.dweomyr.it/minimidi/apc-emulator/live/?v=13#pads) · [Try octave and velocity brightness](https://ai.dweomyr.it/minimidi/apc-emulator/live/?v=13#brightness) · [Try note colours](https://ai.dweomyr.it/minimidi/apc-emulator/live/?v=13#notes) · [Try drum colours](https://ai.dweomyr.it/minimidi/apc-emulator/live/?v=13#kit) · [Offline web player](https://ai.dweomyr.it/minimidi/apc-emulator/live/APC-Live.html) · [Controls and setup](performance/README.md)
 
 Standalone firmware previews · [WeAct RP2350B](artifacts/APC-Live-weact_r80.uf2) · [Pico 2](artifacts/APC-Live-pico2.uf2) · [Pico](artifacts/APC-Live-pico.uf2). Cross-compiled and checked offline. The replacement hardware has not been commissioned.
 

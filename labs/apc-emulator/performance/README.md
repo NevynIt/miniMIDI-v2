@@ -4,9 +4,24 @@
 
 Jill’s direct interface trial, 21 December 2026. The bench is being rebuilt. The native and browser runs and the UF2 checks are offline. There was no flash, physical port enumeration, webcam or sound test on a board. This work opens no queued round.
 
+## Play four strengths of one drum
+
+[Open Play directly](https://ai.dweomyr.it/minimidi/apc-emulator/live/?v=13#pads) or tap **Shift** alone and then the sixth pad across the top. The bright pad in the top row marks the kit. Press the first right-side button for eight drums. Each block of four keeps its drum colour. In the first red block, play the bottom pair left to right, then the top pair left to right. A held pad turns white and returns to its own brightness on release.
+
+| Corner | Hit velocity | LED setting | Red kick feedback in hex |
+|---|---:|---:|---|
+| Bottom left | 32 | 10% | `90 10 05` |
+| Bottom right | 64 | 25% | `91 11 05` |
+| Top left | 96 | 50% | `92 18 05` |
+| Top right | 127 | 100% | `96 19 05` |
+
+Jill found that the previous 50%, 65%, 75% and 100% levels were hard to distinguish within the blocks on her APC Key 25 mk2. She tried the wider spacing on her controller through the web player and reported a clear improvement. The percentages describe the MIDI settings. The screen preview and the physical lights can still differ. The note velocities and sounds are unchanged.
+
+The next three right-side buttons select 32 single sounds, 16 pairs or eight blocks with two layers. In the last two layouts hold the selected kit to reach the louder layer. The kit lamp pulses during the hold. In 16 × 4 the four levels span both layers. In 8 × 8 each layer uses the full brightness range for its four different strengths. The step editor's brightness choice is independent of Play.
+
 ## See octave or velocity in the lights
 
-[Try step brightness](https://ai.dweomyr.it/minimidi/apc-emulator/live/?v=12#brightness) opens Reed with octave brightness. The normal player starts at uniform brightness. In **32 steps** release the pads, then use the top two buttons to the right of the grid without Shift. The active button glows green. Press it again for uniform lighting. In the guided web view the **Step brightness** menu does the same thing.
+[Try step brightness](https://ai.dweomyr.it/minimidi/apc-emulator/live/?v=13#brightness) opens Reed with octave brightness. The normal player starts at uniform brightness. In **32 steps** release the pads, then use the top two buttons to the right of the grid without Shift. The active button glows green. Press it again for uniform lighting. In the guided web view the **Step brightness** menu does the same thing.
 
 | Right button | What to try | What changes |
 |---|---|---|
@@ -14,7 +29,7 @@ Jill’s direct interface trial, 21 December 2026. The bench is being rebuilt. T
 | Second, Solo | Select Kit using the top left pad | Step 1 alternates a bright red kick at velocity 115 and a softer yellow hat at 55. Each hit has its own level. |
 | Lit button again | Return to Reed | Both Ds are equally bright. |
 
-Octave groups use five clearly separated levels. C2 and below use 10%, C3 uses 25%, C4 uses 50%, C5 uses 75% and C6 and above use 100%. Each band runs from C through B. Drum keys select sounds, so Octave leaves Kit at its usual brightness. Velocity uses all seven levels. Velocities 1–18, 19–36, 37–54, 55–72, 73–90, 91–108 and 109–127 select 10%, 25%, 50%, 65%, 75%, 90% and 100% respectively. These are nominal controller levels. The earlier camera check observed increasing or equal brightness and did not calibrate physical light output.
+Octave groups use five levels. C2 and below use 10%, C3 uses 25%, C4 uses 50%, C5 uses 75% and C6 and above use 100%. Each band runs from C through B. Drum keys select sounds, so Octave leaves Kit at its usual brightness. Velocity uses all seven levels. Velocities 1–18, 19–36, 37–54, 55–72, 73–90, 91–108 and 109–127 select 10%, 25%, 50%, 65%, 75%, 90% and 100% respectively. These are nominal controller levels. The earlier camera check observed increasing or equal brightness and did not calibrate physical light output.
 
 All notes in the opening Reed phrase have velocity 85. To compare velocity on one pitch, hold an empty step and gently strike middle C. Repeat on a different step with a harder strike. With a virtual keyboard change **Virtual key velocity** before each new strike. This has no effect on a physical controller’s own strike velocity.
 
@@ -28,7 +43,7 @@ The firmware uses palette Note On messages on the panel port. In hexadecimal, `9
 
 ## Find the same note in two octaves
 
-[Open Reed in 32 steps](https://ai.dweomyr.it/minimidi/apc-emulator/live/?v=12#notes). On the APC, tap **Shift** alone, press the fourth pad in the second row, then the third pad in the top row. The green selector identifies Reed. The four rows underneath show the music, with a colour for each of the twelve notes.
+[Open Reed in 32 steps](https://ai.dweomyr.it/minimidi/apc-emulator/live/?v=13#notes). On the APC, tap **Shift** alone, press the fourth pad in the second row, then the third pad in the top row. The green selector identifies Reed. The four rows underneath show the music, with a colour for each of the twelve notes.
 
 1. In the opening pattern hold **D4**, the white key just above middle C (computer W). Steps **1 and 6** stay bright yellow. Steps **9 and 31** pulse yellow for D5. Other notes dim. The selector stays green.
 2. Hold F4 as well (computer R). Step 3 lights turquoise. Release D4 while keeping F4 held. Only F4 and its other octaves remain highlighted.
@@ -50,7 +65,7 @@ To replay the LED check from startup, tap panel notes 98, 27 and 34, then send M
 
 ## Play a drum pattern on the APC
 
-From startup, tap **Shift** by itself. Press the fourth pad in the second row to open **32 steps**. Press the top left pad for **Kit**. These controls need only the mk2 keys, pads and lamps. The [simulator shortcut](https://ai.dweomyr.it/minimidi/apc-emulator/live/?v=12#kit) starts here with labels hidden unless you have saved a display preference.
+From startup, tap **Shift** by itself. Press the fourth pad in the second row to open **32 steps**. Press the top left pad for **Kit**. These controls need only the mk2 keys, pads and lamps. The [simulator shortcut](https://ai.dweomyr.it/minimidi/apc-emulator/live/?v=13#kit) starts here with labels hidden unless you have saved a display preference.
 
 1. Find the first pad below the instrument row. It alternates red and yellow. Hold **Shift** and tap the pad. You will hear the kick and hi-hat together at their stored velocities, even with playback stopped.
 2. Hold that step by itself. Two green side buttons light. Press the first for the kick and the second for the hat. The step shows that sound's colour while its side button is held. Release the step. Hearing either hit leaves the score intact.

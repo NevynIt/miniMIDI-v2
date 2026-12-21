@@ -292,7 +292,7 @@
             ? "Slot " + (state(25) + 1) + " · " + text(8).length + "/12"
             : page === 4 || page === 11
               ? "Pattern " + String.fromCharCode(65 + slot) + " · " + (k + 1) + "/32"
-              : page === 5 && layer >= 0
+              : page === 5 && drum >= 2 && layer >= 0
                 ? "Upper velocity layer"
                 : modes[mode] + " · " + banks[bank];
     put($("#view"), pages[page] + (monitor ? " · " + buses[monitor] : ""));
@@ -302,7 +302,11 @@
       "",
       "",
       "",
-      "Kits above · velocity increases within each group",
+      drum === 1
+        ? "32 sounds · one velocity"
+        : drum === 2
+          ? "Pairs · soft on the left, loud on the right"
+          : "Each block · bottom left to right, then top left to right",
       "Part · program · tone · attack · release",
       "Slots 1–8 · save · full set · music only",
       "Part · port · source · destination · tap",
@@ -821,7 +825,10 @@
     const offset = m._render(blocks) / 2;
     return m.HEAP16.subarray(offset, offset + 128 * blocks);
   }, 8);
-  if (["#kit", "#notes", "#brightness"].includes(location.hash)) {
+  if (location.hash === "#pads") {
+    m._page(5);
+    focus();
+  } else if (["#kit", "#notes", "#brightness"].includes(location.hash)) {
     m._page(11);
     m._selectTrack(location.hash === "#kit" ? 0 : 2);
     if (location.hash === "#brightness") m._brightness(1);

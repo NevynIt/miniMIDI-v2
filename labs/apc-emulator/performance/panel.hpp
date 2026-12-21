@@ -623,21 +623,24 @@ struct Panel {
       setPage(Scenes);
     }
   }
-  void hit(int i, int &index, int &v) const {
+  struct DrumPad {
+    int index, velocity, level;
+  };
+  DrumPad hit(int i) const {
+    // On the real pads the old 50/65/75/100% looked nearly identical.
+    // Use 10/25/50/100% and retain the same hue for all four strikes.
+    constexpr byte levels[] = {0x90, 0x91, 0x92, 0x96};
     int c = i % 8, r = i / 8 - 1, high = layerPad >= 0;
-    if (drumMode == 1) {
-      index = i - 8;
-      v = 100;
-      return;
-    }
+    if (drumMode == 1) // 32 sounds, one fixed velocity
+      return {i - 8, 100, 0x94};
     if (drumMode == 2) {
-      index = r * 4 + c / 2;
-      v = limit((1 + c % 2 + high * 2) * 32);
-      return;
+      int n = c % 2 + high * 2;
+      return {r * 4 + c / 2, limit((n + 1) * 32), levels[n]};
     }
-    index = r / 2 * 4 + c / 2;
-    int level = 1 + (1 - r % 2) * 2 + c % 2;
-    v = limit(drumMode == 3 ? (level + high * 4) * 16 : level * 32);
+    // Both layers of 8 × 8 use the full range. The kit lamp marks the layer.
+    int n = (1 - r % 2) * 2 + c % 2;
+    int v = drumMode == 3 ? (n + 1 + high * 4) * 16 : (n + 1) * 32;
+    return {r / 2 * 4 + c / 2, limit(v), levels[n]};
   }
   void fx(int i) {
     auto &a = routeType ? m.song.audio : m.song.midi;
@@ -844,12 +847,11 @@ struct Panel {
         m.song.kit = c;
         break;
       }
-      int index, v;
-      hit(i, index, v);
-      m.input(4, 144, 36 + index, v);
-      audition[i] = 36 + index;
+      auto a = hit(i);
+      m.input(4, 144, 36 + a.index, a.velocity);
+      audition[i] = 36 + a.index;
       snprintf(msg, sizeof msg, "Kit %d · hit %d · velocity %d", m.song.kit + 1,
-               index + 1, v);
+               a.index + 1, a.velocity);
       break;
     }
     case Device:
@@ -1104,14 +1106,14 @@ struct Panel {
     } else if (page == Play) {
       if (!r) {
         col = amber;
-        level = c == s.kit ? 0x96 : 0x91;
+        bool upper = drumMode >= 2 && layerPad >= 0;
+        level = c != s.kit ? 0x90 : upper ? 0x99 : 0x96;
+      } else if (audition[i]) {
+        col = neutral;
       } else {
-        int index, v;
-        hit(i, index, v);
-        col = drumColour(36 + index);
-        level = 0x91 + v * 5 / 127;
-        if (audition[i])
-          col = 3;
+        auto a = hit(i);
+        col = drumColour(36 + a.index);
+        level = a.level;
       }
     } else if (page == Device) {
       auto &x = s.strip[t];

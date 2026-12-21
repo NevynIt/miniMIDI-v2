@@ -108,9 +108,8 @@ API int padValue(int i) {
     return a.vel ? pitch * 128 + a.vel : 0;
   }
   if (p.page == Play && r) {
-    int index, v;
-    p.hit(i, index, v);
-    return index * 128 + v;
+    auto a = p.hit(i);
+    return a.index * 128 + a.velocity;
   }
   if (p.page <= Mixer || p.page == FX) {
     auto &a = p.routeType ? p.m.song.audio : p.m.song.midi;

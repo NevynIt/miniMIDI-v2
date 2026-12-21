@@ -730,15 +730,34 @@ void drums() {
     for (int h = 0; h <= 1; h++) {
       if (h)
         p.event(1, 144, 32, 127);
+      assert(p.lamp(0) == (h && layout >= 2 ? 0x9908 : 0x9608));
+      for (int i = 1; i < 8; ++i)
+        assert(p.lamp(i) == 0x9008);
       for (int i = 8; i < 40; i++) {
-        int d, v;
-        p.hit(i, d, v);
+        auto [d, v, level] = p.hit(i);
         assert(d >= 0 && d < 32 && v > 0 && v < 128);
+        constexpr int corners[] = {0x92, 0x96, 0x90, 0x91};
+        constexpr int strikes[] = {96, 127, 32, 64};
+        int pos = (i / 8 - 1) % 2 * 2 + i % 2;
+        if (layout == 1)
+          assert(level == 0x94 && v == 100);
+        else if (layout == 2) {
+          int pair = (1 - h) * 2 + i % 2;
+          assert(level == corners[pair] && v == strikes[pair]);
+        } else {
+          int strength =
+              layout == 3 ? (strikes[pos] + 1) / 2 + 64 * h : strikes[pos];
+          assert(level == corners[pos] && v == limit(strength));
+        }
+        int lamp = level * 256 + p.drumColour(36 + d);
+        assert(p.lamp(i) == lamp);
         if (!found[d][v])
           ++unique;
         found[d][v] = true;
-        pad(i);
-        assert(peak(2) > 0);
+        p.event(1, 144, coord(i), 127);
+        assert(p.lamp(i) == 0x9603);
+        p.event(1, 128, coord(i), 0);
+        assert(p.lamp(i) == lamp && peak(2) > 0);
       }
       if (h)
         p.event(1, 128, 32, 0);
