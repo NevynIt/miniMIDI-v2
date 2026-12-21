@@ -2,6 +2,8 @@
 
 **[Use the wired R9 bench](../environment/BENCH.md)** · The shared guide has the port map, console checks, Delta updater and handoff commands.
 
+[**R95 · 21 December 2026**](r95/README.md) · Four service links, seven shared lines and both visual outputs passed. Keep local audio disabled pending the GP19 check. The SD and USB hub did not respond.
+
 [Wiring explorer](https://ai.dweomyr.it/minimidi/probe-hub/wiring-explorer.html) · [Four-port simulator](https://ai.dweomyr.it/minimidi/probe-hub/simulator.html?four) · [Public browser simulator](https://nevynit.github.io/miniMIDI-v2/probe-hub/)
 
 **USB-only demos for stock boards** — [Download for Pico, RP2040](artifacts/probe-hub-pico.uf2) · [Download for Pico 2, RP2350](artifacts/probe-hub-pico2.uf2)

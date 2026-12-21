@@ -7,6 +7,9 @@
 #include "hardware/watchdog.h"
 #include <stdio.h>
 #include <string.h>
+#ifdef MM_LINK_CHECK
+#include "links.h"
+#endif
 
 #if defined(MM_RESIDENT) || defined(MM_APP)
 #include "update/service.h"
@@ -15,6 +18,8 @@
 #define SUFFIX " mode=loader layout=" MM_LAYOUT
 #elif defined(MM_APP)
 #define SUFFIX " mode=app build=" MM_APP " layout=" MM_LAYOUT
+#elif defined(MM_LINK_CHECK)
+#define SUFFIX " build=R95net"
 #else
 #define SUFFIX ""
 #endif
@@ -44,6 +49,13 @@ static char uid[2 * PICO_UNIQUE_BOARD_ID_SIZE_BYTES + 1];
 
 static void command(char *s, bool usb) {
     char reply[144];
+#ifdef MM_LINK_CHECK
+    if (!usb && net_cmd(uid, s, reply, sizeof reply)) {
+        uart_write_blocking(uart0, (const uint8_t *)reply, strlen(reply));
+        return;
+    }
+    net_stop();
+#endif
     const char *path = usb ? "usb" : "uart";
     if (usb)
         link_status.usb_commands++;
@@ -159,6 +171,9 @@ int main(void) {
                     break;
                 feed(&v, c, true);
             }
+#ifdef MM_LINK_CHECK
+        net_tick();
+#endif
         watchdog_update();
         tight_loop_contents();
     }

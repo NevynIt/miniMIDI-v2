@@ -23,7 +23,7 @@ static uint64_t led_end, oled_end;
 static uint8_t address;
 constexpr uint64_t duration = 20000000;
 
-static void light(int position, char color) {
+static void light(int position, char color, uint8_t level = 10) {
     static bool ready;
     if (!ready) {
         const unsigned offset = pio_add_program(pio0, &panel_pixel_program);
@@ -38,7 +38,7 @@ static void light(int position, char color) {
         ready = true;
     }
     // One dim pixel at most. Extra black words clear the tail of longer strips.
-    const uint32_t grb = 10u << (color == 'G' ? 24 : color == 'R' ? 16 : 8);
+    const uint32_t grb = uint32_t(level) << (color == 'G' ? 24 : color == 'R' ? 16 : 8);
     for (int i = 0; i < 32; ++i)
         pio_sm_put_blocking(pio0, 0, position == i ? grb : 0u);
     busy_wait_us_32(500);

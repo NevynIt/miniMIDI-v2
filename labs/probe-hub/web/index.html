@@ -172,7 +172,22 @@ const ProbeSound = (() => {
 <button class="sound-toggle" type="button" aria-pressed="false">Enable sound</button>
 </div></header>
 <main class="wrap">
-<div class="intro"><div><h1>Probe Hub</h1><p id="probe">RP2040-Zero · Checking connection…</p></div>
+<section id="r95" class="panel" aria-labelledby="r95title">
+  <div class="heading"><span class="label">21 DEC 2026 &nbsp; / &nbsp; R95 &nbsp; / &nbsp; SAVED MEASUREMENTS</span>
+    <a href="./wiring-explorer.html">Trace the wiring ↗</a></div>
+  <h1 id="r95title">Wired R9 · Four boards answered</h1>
+  <p>Alpha, Bravo, Charlie and Delta saw each shared line change and release. The display and strip worked. We stopped before the first note because the audio frame clock stayed high.</p>
+  <dl class="r95checks">
+    <div><dt><span>Passed</span>Service</dt><dd>80 of 80 serial replies, three SWD checks and a verified Delta update over UART.</dd></div>
+    <div><dt><span>Passed</span>Shared lines</dt><dd>7 of 7 lines reached all four boards at low speed. Full-rate TDM remains untested.</dd></div>
+    <div><dt><span>Passed</span>OLED and strip</dt><dd>The OLED lit and cleared. One pixel moved from green at 1 to blue at 9, then turned off.</dd></div>
+    <div><dt><span class="issue">Stopped</span>Speaker and mics</dt><dd>57,600 zero words on GP20. GP19 read high when set low. Both mic slots remain untested.</dd></div>
+    <div><dt><span class="issue">No reply</span>microSD</dt><dd>The card did not answer reset at either SPI clock rate. No sectors were written.</dd></div>
+    <div><dt><span class="issue">No attach</span>Black USB hub</dt><dd>No descriptors in two 8-second checks. Bravo’s USB, the sound card and APC remain unverified.</dd></div>
+  </dl>
+  <p class="r95foot">Read-only report · The three-board workbench and older measurements below describe the previous rig.</p>
+</section>
+<div class="intro"><div><h2>Three-board workbench</h2><p id="probe">RP2040-Zero · Checking connection…</p></div>
 <div class="right"><a href="./simulator.html?four">Four-port rehearsal ↗</a><button id="pair"><span class="dot"></span> Pair controls</button><button class="primary" data-op="check">Check all boards</button></div></div>
 <div id="benchView">
 <section id="boards" aria-label="Targets"></section>
@@ -291,7 +306,7 @@ const ProbeSound = (() => {
 <p>Each receiver used two 1,024-frame queues. The bars compare its busiest queue with your chosen capacity. A full queue counts as a loss. This calculation uses saved measurements and leaves the boards untouched.</p>
 <p id="mixedData"></p>
 </section>
-<div class="panel findings"><div class="heading"><h2>Bench notebook</h2><span class="label">19 DEC 2026 &nbsp; / &nbsp; PHYSICAL TESTS</span></div>
+<div class="panel findings"><div class="heading"><h2>Three-board notebook</h2><span class="label">19 DEC 2026 &nbsp; / &nbsp; PHYSICAL TESTS</span></div>
 <div id="entries"></div></div>
 <div class="panel docs"><h2>Bench references</h2><div class="choices"><a href="./wiring-explorer.html">Wiring explorer</a><a href="./bench-map.html">Three-YD wiring</a><a href="./bench-pinout.svg">Pin chart</a><a href="./bench-harness.pdf">Harness PDF</a><a href="./bench-power.pdf">Power sheets</a><a href="./bench-wires.csv">Wire list</a></div></div>
 </section>

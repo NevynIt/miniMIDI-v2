@@ -215,3 +215,18 @@ nav a{font-size:13px}.brand{font-size:18px;gap:5px}.brand small{font-size:10px}
 @media(max-width:540px){.intro .right a{flex-basis:100%}}
 .listen{font-size:13px;line-height:1.45;margin:12px 0;color:#435e62}
 @media(max-width:360px){.brand small{display:none}.right{gap:8px}.right button{padding:8px}}
+
+/* R95 observations are independent of the legacy control session. */
+#r95{margin-top:24px;padding:24px 26px;border-top:4px solid var(--teal)}
+#r95 .heading{flex-wrap:wrap}
+#r95 h1{font-size:clamp(23px,3vw,31px);margin:12px 0 8px;letter-spacing:-.8px}
+#r95>p{max-width:90ch}
+.r95checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 27px;margin:21px 0 18px}
+.r95checks>div{border-top:1px solid var(--rule);padding-top:12px}
+.r95checks dt{font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.r95checks span{font-size:12px;font-weight:650;padding:2px 7px;background:#def4eb;color:#126447;border-radius:5px}
+.r95checks .issue{background:#fdefdb;color:#863f11}
+.r95checks dd{margin:6px 0 0;font-size:14px;color:var(--muted)}
+#r95 .r95foot{font-size:13px;font-weight:600;max-width:none}
+@media(max-width:900px){.r95checks{grid-template-columns:1fr 1fr}}
+@media(max-width:570px){#r95{padding:16px}.r95checks{grid-template-columns:1fr;gap:10px}#r95 .heading{align-items:flex-start}}

@@ -1,0 +1,96 @@
+{
+  "round": "R95",
+  "rig": "wired R9",
+  "date": "2026-12-21",
+  "base": "7abeff13487f99edf4a90ba75ce760a6afa2f92e",
+  "observed_utc": ["2026-12-21T21:13:49Z", "2026-12-21T21:33:19Z"],
+  "scope": "Individual checks. Signal-level evidence only for inter-board buses. No integration clearance.",
+  "probe": {"uid": "50444668805F701C", "usb_path": "3-1", "profile": "four", "protocol": 2, "build": "1.1-four-3329c2b7dee9", "modified": false},
+  "installed": {
+    "A": {
+      "name": "Alpha", "chip": "RP2350B", "port": "P2", "uid": "A1257247063E2178", "usb_path": "5-1",
+      "build": "R95g", "uf2": "alpha/r95.uf2",
+      "sha256": "fd22043998c6fd565f3625dc5d6e9f26a9c3cb0703d406bbb898af5b44738f3a",
+      "recovery": "Native USB CDC bootsel, verify RP2350 ROM UID, load -v and verify. P2 SWD available.",
+      "uart_tx_rx": [32,33], "uart": "pass", "swd": "pass", "usb_cdc": "pass"
+    },
+    "B": {
+      "name": "Bravo", "chip": "RP2040", "port": "P1", "uid": "50447350B0AA9A1C",
+      "build": "R95net", "uf2": "observer/observe.uf2",
+      "sha256": "2d1d5282202b735abb6dec978b15ec31cf4c8e36c2f0e6cee2f6881350ef69c5",
+      "recovery": "P1 SWD, 1 MHz, UID check and readback. No PC USB route assumed.",
+      "uart_tx_rx": [0,1], "uart": "pass", "swd": "pass", "usb_on_black_hub": "unknown"
+    },
+    "C": {
+      "name": "Charlie", "chip": "RP2040", "port": "P4", "uid": "50447350C057631C", "usb_path": "7-1",
+      "build": "R95net", "uf2": "observer/observe.uf2",
+      "sha256": "2d1d5282202b735abb6dec978b15ec31cf4c8e36c2f0e6cee2f6881350ef69c5",
+      "recovery": "Native USB CDC bootsel or P4 SWD. UID and readback verified.",
+      "uart_tx_rx": [0,1], "uart": "pass", "swd": "pass", "usb_cdc": "pass"
+    },
+    "D": {
+      "name": "Delta", "chip": "RP2040", "port": "P3", "uid": "5044466888A8CC1C",
+      "build": "R95net", "uf2": "observer/delta.uf2",
+      "sha256": "40eee44ee00d1d26d74b381077abe86af065c8ff9de5b6b8bfb7c8e1d7ea7122",
+      "layout": "MM-RP2040-V1", "base": "0x10010000", "padded_bytes": 40960,
+      "padded_sha256": "39d7b5a2684fe7786bf0e6e3588fc7e28b70a17cbaae73b6b19a2c12e951966d",
+      "recovery": "Resident P3 UART only via ./bringup/delta. Keep USB disconnected and first 64 KiB intact. App to loader to app verified.",
+      "uart_tx_rx": [0,1], "uart": "pass", "swd": "absent", "usb": "absent", "resident_update": "pass"
+    }
+  },
+  "host_power": {
+    "status": "unknown",
+    "reported": "Jill confirmed the existing direct 5 V black hub feed.",
+    "observed": "Bravo answered UART and SWD. Both USB data inputs stayed low before and after the host trial.",
+    "uncertainty": "No voltage, headroom or reverse-current measurement. Bravo's response cannot establish the upstream USB path."
+  },
+  "sd_pins": {
+    "status": "fail",
+    "reported": "Jill checked SPI1 GP10 CLK, GP11 MOSI, GP12 MISO, GP13 CS.",
+    "observed": "CMD0 R1 ff at 300000 and 125000 Hz. Bit-banged CMD0 at about 83 kHz also ff, all 280 cycles with commanded pad readback. MISO sampled high.",
+    "uncertainty": "No pin swap attempted. Card seating, power and end-to-end pin mapping unverified."
+  },
+  "audio_clocks": {
+    "status": "fail",
+    "reported": "One amplifier and two microphones only. GP18 BCLK, GP19 WS, GP20 DIN, GP21 mic data. GP22 open.",
+    "observed": "GP19 read high while commanded low. With outputs disabled GP18 stayed low and GP19 high under weak pulls. Two input-only windows of 2000 raw pad reads each saw GP19..16 = 1000.",
+    "uncertainty": "Source of high level unknown. Leave GP18 through GP21 inputs. Do not start local I2S, even with zero data."
+  },
+  "speaker_permission": {
+    "status": "pass",
+    "reported": "Jill allowed short quiet tests and private metering during this assignment until quiet or stop.",
+    "observed": "Clock check failed before the phrase. No mic capture or sound stimulus.",
+    "authorizes_future_playback": false
+  },
+  "paths": {
+    "zero_data": {"status":"pass","test":"Self-read GP20 during two zero-only DMA trials","observed":"57600 words per trial, 600002 and 600003 us, zero mismatches, peak 0. Combined clock plus data low check failed."},
+    "speaker": {"status":"unknown","test":"Stop before phrase on clock conflict","observed":"No nonzero samples sent. No acoustic confirmation."},
+    "mic_1": {"status":"unknown","test":"GP21 left, L/R low per plan","observed":"Clock gate failed. No capture."},
+    "mic_2": {"status":"unknown","test":"GP21 right, L/R high per plan","observed":"Clock gate failed. No capture."},
+    "oled": {"status":"pass","test":"I2C0 GP36/37 at 100 kHz, A95, blank","observed":"ACK 0x3c, fresh camera frames changed near (146,88), then dark. Glyph legibility unverified."},
+    "strip": {"status":"pass","test":"GP14 GRB, one pixel 2/255, index 1 green then 9 blue, black","observed":"Two fresh frames or more per state, centroids (457,162) then (312,56), returned dark."},
+    "sd_identification": {"status":"fail","test":"SPI1 read-only initialization","observed":"No idle reply. CID, capacity and filesystem unknown."},
+    "sd_reread": {"status":"unknown","test":"LBA 0 twice with CRC16 and byte compare","observed":"Blocked before sector reads. Zero writes."},
+    "black_hub": {"status":"fail","test":"GP16 D+ GP17 D- PIO1 DMA7 at 120 MHz, two 8 s windows","observed":"Zero devices, zero configurations, zero mounts. No root attach. PIO-USB input inversion accounted for."},
+    "bravo_usb": {"status":"unknown","test":"USB interfaces on black hub","observed":"No upstream enumeration. P1 service passed independently."},
+    "usb_sound_card": {"status":"unknown","test":"Audio control and streaming interfaces by descriptor only","observed":"No upstream enumeration. No streams requested."},
+    "apc": {"status":"unknown","test":"Check for USB MIDI interface","observed":"No upstream enumeration. Physical presence unknown."},
+    "gp22": {"status":"absent","test":"Operator plan only","observed":"Left open and untouched. No continuity claim."}
+  },
+  "shared_lines": {
+    "status": "pass",
+    "test": "One static level at a time. P1 through P4 read every net before, during and after. No protocol rate claim.",
+    "mask": "0x37c",
+    "idle_and_released": "0x00c",
+    "observed_on_all": {"A_GP2":"0x008","A_GP3":"0x004","A_GP4":"0x01c","C_GP5":"0x02c","B_GP6":"0x04c","A_GP8":"0x10c","A_GP9":"0x20c"},
+    "unverified": ["I2C transactions","TDM timing","GP26","GP28"]
+  },
+  "release": {
+    "utc": "2026-12-21T21:33:19Z", "bench": "released", "rp2350": "released",
+    "uart_pings_per_port": [20,20,20,20], "uart_ping_errors": 0, "usb_pings_A_C": [5,5],
+    "p3_cumulative_errors": [6,12], "overflows": 0,
+    "audio_oe": 0, "audio_capture": false, "pio_usb_active": false, "display": "off", "strip": "off",
+    "slot": 0, "active": 0, "queued": 0, "pending": 0, "bridges": [false,false,false,false],
+    "oe": "00000000", "pulls": "00000000", "clients": 0
+  }
+}
