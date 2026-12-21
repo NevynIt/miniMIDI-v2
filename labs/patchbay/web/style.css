@@ -153,6 +153,7 @@ header {
   text-decoration: none;
   color: inherit;
 }
+#still,
 #quartet,
 #first-keys,
 #release,
@@ -166,12 +167,16 @@ header {
 #release {
   color: var(--mint);
 }
+#still {
+  color: #cebbff;
+}
 #quartet {
   color: #b7caff;
 }
 #demos {
   gap: 20px;
 }
+#still:hover,
 #quartet:hover,
 #first-keys:hover,
 #release:hover,
@@ -1275,11 +1280,11 @@ footer a {
   margin-top: 12px;
 }
 
-@media (max-width: 1270px) {
+@media (max-width: 1430px) {
   .bar, #demos {gap: 14px}
   #demos span {display:none}
 }
-@media (max-width: 1070px) {
+@media (max-width: 1190px) {
   .bar {
     height: auto;
     padding-block: 9px;
@@ -1307,5 +1312,13 @@ footer a {
   .bar {column-gap:4px}
 }
 @media (max-width: 400px) {
-  #demos {gap: 9px; font-size: 12px}
+  #demos {gap: 5px 13px; font-size: 12px}
+}
+@media (max-width: 620px) {
+  #demos {display:flex;flex-wrap:wrap;gap:0 15px}
+  #demos[hidden] {display:none}
+  #demos span {display:none}
+}
+@media (max-width: 455px) {
+  #demos {max-width:300px;margin-inline:auto;gap:0 20px}
 }

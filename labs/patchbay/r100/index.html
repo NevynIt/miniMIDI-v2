@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Still playing · miniMIDI Patchbay</title>
+<link rel="icon" href="data:,">
+<style>@@styles@@</style>
+</head>
+<body>
+<header><nav class="wrap line">
+  <a class="brand line" href="/minimidi" aria-label="miniMIDI Labs">
+    <svg width="26" height="28" viewBox="0 0 34 32" aria-hidden="true"><path fill="currentColor" d="M1 7h6v21H1zM10 3h6v15h-6zM19 11h6v18h-6zM28 3h5v20h-5z"/></svg><span>mini<b>MIDI</b></span>
+  </a>
+  <a href="../" id="back" hidden>Patchbay</a><span class="space"></span>
+  <button id="sound" data-sound aria-pressed="false">Enable sound</button>
+  <a id="offline" href="./index.html" download="Still-playing.html" title="Download offline page" aria-label="Download offline page" hidden><span>Offline copy</span> ↓</a>
+</nav></header>
+<main class="wrap">
+  <section class="intro line">
+    <div><p class="label">Patchbay &nbsp; / &nbsp; R100 &nbsp; · &nbsp; APC Live simulation</p>
+      <h1>Still playing<span>.</span></h1>
+      <p>Two players share a D4. Watch the clip hold its note when the keyboard leaves.</p>
+    </div>
+    <div class="line controls">
+      <button id="play" disabled>▶ &nbsp; Play phrase</button>
+      <button id="panic" disabled title="Emergency stop · Esc">Panic <kbd>Esc</kbd></button>
+    </div>
+  </section>
+  <p id="error" role="alert" hidden></p>
+  <section aria-label="Choose a test" class="choices line">
+    <span class="label">At 1.5 s</span>
+    <div id="takes" class="line">
+      <button data-take="0" aria-pressed="true">Unplug APC</button>
+      <button data-take="1" aria-pressed="false">Unplug guest</button>
+      <button data-take="2" aria-pressed="false">Unplug PC</button>
+      <button data-take="3" aria-pressed="false">Full queue</button>
+      <button data-take="4" aria-pressed="false">Old reset</button>
+      <button data-take="5" aria-pressed="false">Shift + Stop</button>
+    </div>
+  </section>
+  <div class="desk">
+    <section class="score" aria-label="Eight-second performance">
+      <div class="bar line">
+        <span id="badge">Ready</span><strong id="clock">0.000 s</strong>
+        <span id="bar">Bar 1 / 4</span><span class="space"></span>
+        <span class="tempo">120 BPM</span><span id="scene">Scene A</span>
+      </div>
+      <div class="roll">
+        <div class="ruler" id="ticks" aria-hidden="true"></div>
+        <div class="labels">
+          <div class="track" style="--ink:#c4acff"><span>APC Keys</span><b>D4</b></div>
+          <div class="track" style="--ink:#ffb36b"><span>Guest</span><b>F4</b></div>
+          <div class="track" style="--ink:#76ccff"><span>PC</span><b>A4</b></div>
+          <div class="track" style="--ink:#8deabb"><span>Reed clip</span><b>D4</b></div>
+          <div class="track" style="--ink:#e0e0ec"><span>Main</span><b>Stereo</b></div>
+        </div>
+        <div class="plot">
+          <div id="bars" aria-hidden="true"></div>
+          <canvas width="1120" height="92" id="wave" role="img" aria-label="Post-master peak waveform"></canvas>
+          <span id="edge"><em id="cue">Pull</em></span>
+          <span id="needle"></span>
+        </div>
+      </div>
+      <div class="legend line"><i></i>Key down <i class="stripe"></i>Sustain <span class="space"></span><span id="where">48 kHz stereo</span></div>
+    </section>
+    <aside class="device">
+      <div class="line"><strong>APC lamps</strong><span class="space"></span><span id="page">Mixer</span></div>
+      <div class="apc" id="lights" role="img" aria-label="Preview of 55 simulated panel lamps"></div>
+      <div class="values">
+        <div><span>Session</span><b id="session">17</b></div>
+        <div><span>Stale packets</span><b id="stale">0</b></div>
+        <div><span>Old messages refused</span><b id="late">0</b></div>
+      </div>
+    </aside>
+    <div class="foot line"><i></i><p role="status" id="story">Choose a take, then press Play phrase.</p>
+      <button id="record" hidden>Try Record</button>
+    </div>
+  </div>
+  <section class="moments" aria-label="What to listen for">
+    <article><span class="label">01 &nbsp; / &nbsp; Shared pitch</span><h2>Listen for the unison</h2><p>APC and clip play D4. Guest and PC add F4 and A4. Focus moves to Bell while the keys still belong to Reed.</p></article>
+    <article><span class="label">02 &nbsp; / &nbsp; At the break</span><h2 id="middle"></h2><p id="survival"></p></article>
+    <article><span class="label">03 &nbsp; / &nbsp; After the beat</span><h2 id="end"></h2><p id="rejoin"></p></article>
+  </section>
+  <details>
+    <summary>Rehearsal notes <span>6 takes &nbsp; · &nbsp; 48,000 blocks</span></summary>
+    <p>Local C++ player with the APC Live flash samples. The display follows the Reed gates, signed stereo mix and simulated panel messages. Lamp colours are approximate. Each mark on the waveform covers 25 ms.</p>
+    <p>Old reset uses the original global input-loss call with the same band. Shift + Stop cancels the scene and clears the sequencer. Try Record while muted. Only a fresh Play starts a new phrase.</p>
+    <p>In the separate stress test, all four players hold D4. Each input survived the other two disconnects. Panic passed at all 48 positions of a blocked audio transfer, with two banks and both input queues full.</p>
+    <div class="downloads line"><a id="events" download="r100-events.csv">Event trace ↓</a><a id="tests" download="r100-sessions.csv">Disconnect tests ↓</a><a id="digests" download="r100-takes.csv">Checksums ↓</a></div>
+  </details>
+  <footer>Offline simulation &nbsp; · &nbsp; No device connection &nbsp; · &nbsp; 48 frames per block</footer>
+</main>
+<script>@@script@@</script>
+</body></html>

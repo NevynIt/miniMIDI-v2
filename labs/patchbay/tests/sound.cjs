@@ -7,7 +7,7 @@ const path = require('node:path')
 const { execFileSync } = require('node:child_process')
 const { pathToFileURL } = require('node:url')
 const base = new URL(process.env.PATCHBAY_URL || 'http://127.0.0.1:8109/')
-const pages = ['', 'Patchbay.html', 'artifacts/Night-Ferry.html', 'r75/', 'r77/', 'r87/', 'r117/']
+const pages = ['', 'Patchbay.html', 'artifacts/Night-Ferry.html', 'r75/', 'r77/', 'r87/', 'r117/', 'r100/']
 const html = file => file === '' || file.endsWith('/') ? file + 'index.html' : file
 const root = path.resolve('build/sound-review')
 const gallery = path.join(root, 'gallery')
@@ -171,7 +171,24 @@ async function examples(page, file) {
   await ready(page)
   await page.click('[data-sound]')
   await quiet(page)
-  if (file==='r117/') {
+  if (file==='r100/') {
+    await page.click('#play')
+    await signal(page)
+    for (let choice = 1; choice < 6; ++choice) {
+      await page.click('[data-take="'+choice+'"]')
+      await page.waitForTimeout(140)
+      await signal(page)
+    }
+    await page.waitForSelector('#record:visible')
+    await quiet(page)
+    await page.click('#record')
+    await quiet(page)
+    await page.click('#play')
+    await signal(page)
+    await page.keyboard.press('Escape')
+    await quiet(page)
+    console.log('PASS Still playing, six scores, automatic Panic, Record refused, fresh Play and Esc')
+  } else if (file==='r117/') {
     await page.click('[data-parts="14"]')
     await signal(page)
     await page.waitForSelector('#revision:text-is("Rev 2")')
@@ -329,7 +346,7 @@ async function preferences(browser) {
   await demo.addInitScript(()=>{
     Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Denied','SecurityError')}})
   })
-  for (const [file, play] of [['r87/', '#keysA .key:first-child'], ['r117/', '#play']]) {
+  for (const [file, play] of [['r87/', '#keysA .key:first-child'], ['r117/', '#play'], ['r100/', '#play']]) {
     await demo.goto(new URL(file,base).href)
     await ready(demo)
     await label(demo,false)

@@ -27,7 +27,8 @@ struct MemoryBus {
             --stall;
             return false;
         }
-        assert(address == 0 && p[0] == 0x19 && p[2] < 128);
+        if (address || p[0] != 0x19 || p[2] >= 128)
+            return false;
         lights[p[2]] = p;
         ++writes;
         return true;

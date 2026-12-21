@@ -2,6 +2,8 @@
 
 **APC Live integration** · [sessions.hpp](sessions.hpp) · [r101.patch](r101.patch) · [Nine exchanges](results/sessions.csv)
 
+[Play the comparison](https://ai.dweomyr.it/minimidi/patchbay/r100/) · [Rebuild the rehearsal](README.md) · [Six score digests](results/takes.csv) · [Safe image comparison](results/links.csv)
+
 Use one player. The existing R101 image already separates USB sessions and guards Record. This change replaces that player's four ownership words with four words in a helper. It keeps R96, R97 and R99 intact. The patch also lets this rehearsal run the unmodified 7abeff1 Panel and Music without samples.
 
 ## Apply to the offline integration
@@ -32,4 +34,6 @@ Start the band and sustain three more D4s on Reed. Change Voice, queue scene B, 
 
 For Shift + Stop, stall the output at each of 48 offsets with two occupied banks, 128 input packets and 64 staged events. Even a dropped Stop must clamp immediately. Expect zero sequencer voices, scheduled edges, pending scenes, gates and active samples. A fresh Play after idle primes 48 zero frames. [stress.inc](stress.inc) includes the modeled six-block digital queue. The original R101 eight-bar replay remains byte-identical in its test report, stereo CRC32 `2e57a821` and mono `e9038ef5`.
 
-**Limit.** These are memory-backed USB, lamp and DMA tests with real controller, sequencer, patch and player code. No panel timing, physical lamps, emitted audio, hardware DMA, USB delivery, target SRAM headroom or pin behavior is inferred. Previously mixed tails and stock synthesized percussion one-shots may decay on ordinary unplug. Panic clears them.
+**Firmware check.** With the local SDK and USB source cache, `make link` builds the R101 safe profile twice offline. Both passed its release checker. The patch kept static SRAM at 237,824 bytes and reduced flash by 624 bytes. `make check` also compares six full scores against WebAssembly. `make browser` checks the muted offline page. The local lab serves the same page at `http://127.0.0.1:8109/r100/`.
+
+**Limit.** These are memory-backed USB, lamp and DMA tests with real controller, sequencer, patch and player code. No panel timing, physical lamps, emitted audio, hardware DMA, USB delivery, runtime SRAM headroom or pin behavior is inferred. Previously mixed tails and stock synthesized percussion one-shots may decay on ordinary unplug. Panic clears them.

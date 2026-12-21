@@ -31,7 +31,7 @@ void chord(Rig &r) {
     }
     r.run();
     assert(r.gates(14, 62, true) && r.gates(1, 62, true) && r.gates(2, 62, true));
-    r.tap(live::coord(5)); // Focus Halo while the original key is down.
+    r.tap(live::coord(5)); // Focus Bell while the original key is down.
     r.page(live::Scenes);
     r.tap(83);              // Queue row B for the next bar.
     r.page(live::Mixer);

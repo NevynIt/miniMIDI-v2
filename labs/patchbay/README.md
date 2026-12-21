@@ -2,6 +2,10 @@
 
 Choose **Enable sound** once. Labs on the same site remember it and wait for your next interaction to play. **Mute sound** silences previews across open tabs immediately while the performance and your edits continue. With storage blocked, the choice lasts on the current page. The miniMIDI mark returns to the Labs menu.
 
+**Still playing** · [Play the cable test](https://ai.dweomyr.it/minimidi/patchbay/r100/) · [Offline page](web/r100/index.html) · [R100 rehearsal](r100/README.md) · [Integration](r100/HANDOFF.md)
+
+Select **Unplug APC** and press **Play phrase**. Two players share a D4. Watch the green note outlast the purple one when the keyboard leaves. Compare **Old reset** and **Shift + Stop**, then **Try Record**.
+
 **Room for four** · [Play the quartet](https://ai.dweomyr.it/minimidi/patchbay/r117/) · [Offline page](web/r117/index.html) · [R117 rehearsal](r117/README.md) · [Integration](r117/HANDOFF.md)
 
 Press **Play tour**. One chord grows an octave, a room and a bell answer. Pick **Double**, wait for the beat, then press **Try change** with Charlie silent. The octave keeps playing and the new patch waits for another try.
