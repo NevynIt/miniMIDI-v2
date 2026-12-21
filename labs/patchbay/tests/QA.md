@@ -1,5 +1,9 @@
 # Browser rehearsal
 
+Run `node tests/sound.cjs` with the lab served on port 8109. Muted Chromium directs Web Audio to a silent sink. The test measures samples at the final gain and checks the editor, standalone editor, Night Ferry, Unison, the note-off comparison and First Keys. The local server stands in for the two index endpoints. The gallery copy uses the real navigation rewrite.
+
+Each page starts silent. Play with sound off, enable via Enter, mute via Space, resume and toggle rapidly. Verify zero gain immediately on mute and digital silence after the analyser window. Check the symbol, wordmark and Tab then Enter on each hosted page. Repeat audio checks on downloaded files with networking disabled. Keep a saved tempo and an unapplied cable edit through the toggles.
+
 | Claim | Play it | Evidence |
 | --- | --- | --- |
 | First sound | Open from a clean browser, play C and start the pattern. Switch to USB. | Headless Chromium screenshots, rendered stereo waveform, meters, note log, audio thread errors |

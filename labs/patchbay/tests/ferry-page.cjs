@@ -1,4 +1,4 @@
-// Run from labs/patchbay after building the host and the two UF2s.
+// Run after building the host and both UF2s. Use --source for web-only changes.
 // No Web Serial or audio device calls reach the OS. The C++ player reads stdin.
 const { chromium } = require('playwright')
 const { spawn } = require('node:child_process')
@@ -7,10 +7,13 @@ const { pathToFileURL } = require('node:url')
 const fs = require('node:fs')
 const assert = require('node:assert/strict')
 async function run() {
-  const html = fs.readFileSync('pico/start.html')
-  for (const board of ['pico', 'pico2'])
-    assert.deepEqual(fs.readFileSync('build-ferry-' + board + '/disk/START.HTM'), html)
-  const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-audio-output'] })
+  const source = process.argv.includes('--source')
+  if (!source) {
+    const html = fs.readFileSync('pico/start.html')
+    for (const board of ['pico', 'pico2'])
+      assert.deepEqual(fs.readFileSync('build-ferry-' + board + '/disk/START.HTM'), html)
+  }
+  const browser = await chromium.launch({ args: ['--mute-audio', '--disable-audio-output'] })
   const player = spawn('build/ferry', ['--serial'], { stdio: ['pipe', 'pipe', 'inherit'] })
   try {
     const log = [],
@@ -114,7 +117,9 @@ async function run() {
         }
       }
     })
-    await p.goto(pathToFileURL('build-ferry-pico/disk/START.HTM').href)
+    await p.goto(pathToFileURL(source ? 'pico/start.html' : 'build-ferry-pico/disk/START.HTM').href)
+    assert.equal(await p.getByRole('link', {name:'miniMIDI Labs'}).getAttribute('href'), '/minimidi')
+    assert.equal(await p.textContent('#listen'), 'Enable sound')
     const click = (s) => p.locator(s).click()
     const pressed = (s, v = true) => p.waitForSelector(s + '[aria-pressed="' + v + '"]')
     const ready = () => p.waitForSelector('#panic:enabled')
@@ -209,8 +214,10 @@ async function run() {
     assert.equal(await p.locator('#speaker option').count(), 1)
     await click('#hear')
     await pressed('#listen')
+    assert.equal(await p.textContent('#listen'), 'Mute sound')
     await click('#listen')
     await pressed('#listen', false)
+    assert.equal(await p.textContent('#listen'), 'Enable sound')
     const media = await p.evaluate(() => window.media)
     assert.deepEqual(media.slice(0, 3), [{ audio: true }, 'stopped', 'headphones'])
     assert.equal(media[3].audio.deviceId.exact, 'capture')
@@ -225,7 +232,8 @@ async function run() {
     assert.deepEqual(errors, [])
     assert.deepEqual(requests, [])
     console.log(
-      'PASS onboard page · both disks · C++ virtual cable · 57 pads · bad identity · feedback · rapid taps · notes · mix · rejection · panic · reconnect · monitor isolation · 350–1250px',
+      'PASS onboard page · ' + (source ? 'source' : 'both disks') +
+        ' · C++ virtual cable · 57 pads · bad identity · feedback · rapid taps · notes · mix · rejection · panic · reconnect · monitor isolation · 350–1250px',
     )
   } finally {
     player.stdin.end()

@@ -45,10 +45,17 @@ async function play(browser, fallback) {
             return null
           },
         })
-      const create = AudioContext.prototype.createGain
-      AudioContext.prototype.createGain = function () {
-        const node = create.call(this)
-        const meter = this.createAnalyser()
+      window.AudioContext = class extends window.AudioContext {
+        constructor(options) {
+          super({ ...options, sinkId: { type: 'none' } })
+          if (this.sinkId?.type !== 'none') throw Error('A silent output is required.')
+        }
+      }
+      const connect = AudioNode.prototype.connect
+      AudioNode.prototype.connect = function (target, ...args) {
+        if (target !== this.context.destination) return connect.call(this, target, ...args)
+        const node = this
+        const meter = node.context.createAnalyser()
         meter.fftSize = 2048
         node.connect(meter)
         const samples = new Float32Array(meter.fftSize)
@@ -56,7 +63,7 @@ async function play(browser, fallback) {
           meter.getFloatTimeDomainData(samples)
           return Math.max(...samples)
         }
-        return node
+        return connect.call(this, target, ...args)
       }
       window.starts = 0
       if (window.AudioWorkletNode)
@@ -74,6 +81,8 @@ async function play(browser, fallback) {
     const silent = () => page.waitForFunction(() => window.peak?.() === 0)
     await click('#connect')
     await pressed('#tour')
+    await silent()
+    await click('#play')
     await sound()
     assert.equal(await page.evaluate(() => window.starts), fallback ? 0 : 1)
     await click('#scenes button:last-child')
@@ -113,7 +122,9 @@ async function play(browser, fallback) {
     await click('#play')
     await sound()
     await click('#connect')
-    await page.waitForSelector('#panic:disabled')
+    await pressed('#connect', false)
+    await silent()
+    await page.waitForSelector('#play:text-is("Stop")')
     await page.setViewportSize({ width: 350, height: 840 })
     await click('#connect')
     await sound()
@@ -122,7 +133,7 @@ async function play(browser, fallback) {
     console.log(
       'PASS offline ' +
         (fallback ? 'fallback' : 'AudioWorklet') +
-        ' · output signal · feedback · Panic · MIDI monitor · isolated file · restart',
+        ' · output signal · feedback · Panic · MIDI monitor · isolated file · mute while playing',
     )
   } finally {
     await page.close()
@@ -130,7 +141,7 @@ async function play(browser, fallback) {
 }
 async function run() {
   compareTour()
-  const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-audio-output'] })
+  const browser = await chromium.launch({ args: ['--mute-audio', '--disable-background-networking'] })
   try {
     await play(browser, false)
     await play(browser, true)

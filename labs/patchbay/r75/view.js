@@ -248,48 +248,18 @@ $('next').onclick=()=>inspect(tape.steps.find(x=>x>position))
 
 // Audio starts only on a user gesture. The browser schedules PCM produced by
 // the C++ engine. No Web MIDI, host inputs, microphone or network dependencies.
-let audio, enabled=true, nextTime=0, start=0, animation
-const scheduled=new Set()
-function soundButton() {
-  $('sound').innerHTML=icon(enabled?'sound':'silent')+(enabled?'Sound on':'Sound off')
-  pressed('sound',enabled)
-}
-function enableAudio() {
-  if(!enabled) return
-  try {
-    audio ||= new AudioContext({sampleRate:hz,latencyHint:'interactive'})
-    if(audio.state==='suspended') audio.resume().catch(disableSound)
-  } catch { disableSound() }
-}
-function disableSound() {
-  enabled=false
-  silenceNow()
-  soundButton()
-}
+let nextTime=0, start=0, animation
+const monitor=createMonitor({
+  start() {
+    if (playing) monitor.play(tape.demo, 0, Math.max(0,(performance.now()-start)/1000))
+    else pump()
+  },
+  stop() { nextTime=0 },
+  error: message
+})
 function silenceNow() {
-  for (const source of scheduled) source.stop()
-  scheduled.clear()
+  monitor.clear()
   nextTime=0
-}
-function schedule(pcm, when, offset=0) {
-  const b=audio.createBuffer(1,pcm.length,hz)
-  const data=b.getChannelData(0)
-  for(let i=0;i<pcm.length;i++) data[i]=pcm[i]/32768
-  const source=audio.createBufferSource()
-  source.buffer=b
-  source.connect(audio.destination)
-  source.onended=()=>scheduled.delete(source)
-  scheduled.add(source)
-  source.start(when,offset)
-}
-$('sound').onclick=()=>{
-  if(enabled) return disableSound()
-  enabled=true
-  enableAudio()
-  soundButton()
-  if(!enabled) return
-  const offset=(performance.now()-start)/1000
-  if(playing && offset<tape.demo.length/hz) schedule(tape.demo,audio.currentTime,offset)
 }
 
 // Live audio is prepared in short groups of slots. Keep every generated
@@ -302,17 +272,17 @@ function liveBlock(event) {
     pcm.set(s.subarray(164,196),i)
     if(event) current=s.slice(0,22)
   }
-  if(enabled && audio && !current[7]) {
-    nextTime=Math.max(nextTime, audio.currentTime+.002)
-    schedule(pcm,nextTime)
+  if(monitor.enabled && !current[7]) {
+    nextTime=Math.max(nextTime, monitor.time+.002)
+    monitor.play(pcm,nextTime)
     nextTime+=pcm.length/hz
   }
   if(!event) draw(pcm.subarray(0,512))
 }
 function pump() {
   if(playing || !current[4]) return
-  if(!enabled || !audio) return liveBlock()
-  while(nextTime < audio.currentTime+.025) liveBlock()
+  if(!monitor.enabled) return liveBlock()
+  while(nextTime < monitor.time+.025) liveBlock()
 }
 setInterval(pump,12)
 function stopDemo() {
@@ -353,14 +323,13 @@ $('play').onclick=()=>{
   if(playing) return stopDemo()
   if(current[7] || current[4]) return
   beginLive()
-  enableAudio()
   silenceNow()
   playing=true
   $('play').classList.add('playing')
   $('play').innerHTML=icon('stop')+'Stop demo'
   start=performance.now()
   position=-1
-  if(enabled && audio) schedule(tape.demo,audio.currentTime)
+  monitor.play(tape.demo)
   playFrame()
 }
 function key(pc, down) {
@@ -369,7 +338,6 @@ function key(pc, down) {
   const i=pc-1
   if(down===undefined) down=!(current[4] & (1<<i))
   if(!!(current[4] & (1<<i))===down) return
-  if(down) enableAudio()
   const e={pc, op:'send',path:pc===1?links[current[1]]:'TDM',gen:current[2+i],
     serial:++serial[i], midi:down?'903C60':'803C00'}
   if(pc===1 && down) copy={...e,op:'arrive'}
@@ -466,5 +434,4 @@ if(location.protocol==='file:') {
   $('offline').remove()
   document.querySelector('.bay').remove()
 }
-soundButton()
 selectCase()

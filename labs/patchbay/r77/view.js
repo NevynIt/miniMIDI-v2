@@ -247,7 +247,7 @@ const descriptions={
   fixed:'A reference performance with both players on their original links.'
 }
 const intros=$('intro').textContent
-let csv,locked=false,run=null,audio,sound=true,animation
+let csv,locked=false,run=null,animation
 function logRows() {
   $('rows').replaceChildren()
   const records=[['slot','frame','pc','arrival','before','after','applied']]
@@ -332,34 +332,18 @@ function buttons(side=-1) {
   $('play').innerHTML='<svg class="icon"><use href="#'+(run?'stop':'play')+'Icon"/></svg>'+
     (run?'Stop':'Play A then B')
 }
-function toggleSound() {
-  sound=!sound
-  pressed('sound',sound)
-  document.querySelector('#sound span').textContent=sound?'Sound on':'Sound off'
-  if(run?.node && !sound) {
-    run.node.stop()
-    run.node=null
-  } else if(sound && run) schedule()
-}
+const monitor=createMonitor({
+  start: schedule,
+  error: text => setText('hint',text)
+})
 function schedule() {
-  if(!sound) return
-  try {
-    audio ||= new AudioContext({sampleRate:hz,latencyHint:'interactive'})
-    if(audio.state==='suspended') audio.resume().catch(()=>{if(sound)toggleSound()})
-    const offset=Math.max(0,(performance.now()-run.start)/1000)
-    if(offset>=run.pcm.length/hz) return
-    const node=audio.createBufferSource(), buffer=audio.createBuffer(1,run.pcm.length,hz)
-    const channel=buffer.getChannelData(0)
-    for(let i=0;i<channel.length;i++) channel[i]=run.pcm[i]/32768
-    node.buffer=buffer
-    node.connect(audio.destination)
-    node.start(0,offset)
-    run.node=node
-  } catch { if(sound) toggleSound() }
+  if(!run || !monitor.enabled) return
+  monitor.clear()
+  monitor.play(run.pcm, 0, Math.max(0,(performance.now()-run.start)/1000))
 }
 function stop() {
   cancelAnimationFrame(animation)
-  if(run?.node) run.node.stop()
+  monitor.clear()
   run=null
   buttons()
   setText('hint',locked?'Panic · Press Resume to play again.':'Press A or B to solo. Drag to inspect.')
@@ -405,7 +389,6 @@ function panic() {
   pressed('panic',locked)
   document.querySelector('#panic span').textContent=locked?'Resume':'Panic'
 }
-$('sound').onclick=toggleSound
 $('panic').onclick=panic
 $('a').onclick=()=>play(0)
 $('b').onclick=()=>play(1)

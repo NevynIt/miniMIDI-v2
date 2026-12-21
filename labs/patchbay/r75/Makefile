@@ -52,7 +52,7 @@ publish: page
 	cp $(OUT)/Unison.html ../web/r75/index.html
 	cp $(OUT)/Unison.html ../dist/r75/.index.tmp
 	mv ../dist/r75/.index.tmp ../dist/r75/index.html
-	cp ../web/index.html ../web/style.css ../web/app.js ../dist/
+	cp ../web/index.html ../web/style.css ../web/app.js ../web/sound.js ../web/sound.css ../dist/
 	python3 -B ../tools/standalone.py
 
 browser: page

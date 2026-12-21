@@ -1,8 +1,8 @@
 // Dropped into the shared Night Ferry controls by tools/ferry.py.
 // In this edition both MIDI output ports are note monitors. No device APIs.
 function describe(s) {
-  $('connect').textContent = s ? 'End set' : 'Start audio'
-  $('state').textContent = s ? 'Playing locally' : 'Ready'
+  if (!s) $('play').disabled = false
+  $('state').textContent = s?.ferry[2] ? 'Playing locally' : 'Ready'
   $('state').className = s ? 'live' : ''
   $('listen').disabled = !s
   const notes = (n) => {
@@ -32,6 +32,8 @@ class FerryAudio {
     this.line = new Uint8Array(mem, x.ferry_line(), 80)
     this.view = new Uint8Array(mem, x.ferry_status(), 480)
     this.ticks = 0
+    // The board starts its tour on boot. In a browser wait for Play.
+    this.receive('halt')
   }
   receive(line) {
     if (line.length >= 80) return
@@ -77,7 +79,23 @@ function processor() {
   }
   registerProcessor('night-ferry', FerryNode)
 }
-let context, player, loop
+let context, player, loop, starting
+const monitor = createMonitor({ start: prepare, error: report })
+function prepare() {
+  return starting ??= startFerry().finally(() => { starting = null })
+}
+// Play and the sound toggle are independent. Watch the tour silently if desired.
+const togglePlay = $('play').onclick
+$('play').onclick = async () => {
+  if (live) return togglePlay()
+  $('play').disabled = true
+  try {
+    await prepare()
+    send('start')
+  } catch (e) {
+    report(e.message)
+  }
+}
 const file = $('file')
 function send(cmd) {
   link?.(cmd)
@@ -92,6 +110,9 @@ function stopLoop() {
   file.value = ''
 }
 function stopAudio() {
+  monitor.mute()
+}
+function resetPlayer() {
   releaseAll()
   edits.clear()
   changing = false
@@ -101,15 +122,13 @@ function stopAudio() {
     player.disconnect()
     player = null
   }
-  if (context) context.close()
   context = null
   update(null)
 }
-$('connect').onclick = async () => {
-  if (context) return stopAudio()
-  $('connect').disabled = true
+async function startFerry() {
+  if (player) return
   try {
-    const ac = (context = new AudioContext({ sampleRate: 48000, latencyHint: 'interactive' }))
+    const ac = (context = monitor.context())
     await ac.resume()
     const module = await WebAssembly.compile(Uint8Array.from(atob('FERRY_WASM'), (c) => c.charCodeAt(0)))
     const show = (s) => {
@@ -130,8 +149,9 @@ $('connect').onclick = async () => {
       player.port.onmessage = (e) => show(e.data)
       player.onprocessorerror = () => {
         if (ac === context) {
-          stopAudio()
-          report('Audio interrupted. Start audio to try again.')
+          monitor.mute()
+          resetPlayer()
+          report('Audio interrupted. Enable sound to try again.')
         }
       }
       link = (line) => player.port.postMessage(line)
@@ -145,12 +165,10 @@ $('connect').onclick = async () => {
     }
     const gain = ac.createGain()
     gain.gain.value = 0.7
-    player.connect(gain).connect(ac.destination)
+    player.connect(gain).connect(monitor.output)
   } catch (e) {
-    stopAudio()
-    report(e.message)
-  } finally {
-    $('connect').disabled = false
+    resetPlayer()
+    throw e
   }
 }
 $('listen').onclick = () => file.click()

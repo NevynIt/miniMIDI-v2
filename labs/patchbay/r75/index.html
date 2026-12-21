@@ -10,8 +10,6 @@
 <body>
 <svg hidden xmlns="http://www.w3.org/2000/svg">
   <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10m5-7a9 9 0 1 1-10 0"/></symbol>
-  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6m3-9q6 6 0 12"/></symbol>
-  <symbol id="i-silent" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z M16 10l5 5m0-5-5 5"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor"/></symbol>
   <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1" fill="currentColor"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
@@ -23,7 +21,7 @@
  <a class="brand row" href="/minimidi" aria-label="miniMIDI Labs">
   <svg width="26" height="28" viewBox="0 0 34 32" aria-hidden="true"><path fill="currentColor" d="M1 7h6v21H1zM10 3h6v15h-6zM19 11h6v18h-6zM28 3h5v20h-5z"/></svg><span>mini<b>MIDI</b></span>
  </a><a class="bay" href="../">Patchbay</a><span class="space"></span>
- <button id="sound" aria-pressed="false"></button>
+ <button id="sound" data-sound aria-pressed="false">Enable sound</button>
  <button id="panic" aria-pressed="false" title="Panic (Esc)"><svg class="icon"><use href="#i-power"/></svg><span>Panic</span></button>
 </div></header>
 <main class="wrap">

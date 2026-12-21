@@ -6,16 +6,20 @@
 <title>miniMIDI · Patchbay</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./sound.css">
 </head>
 <body>
 <header><div class="wrap bar">
   <div class="brand"><a href="/minimidi" aria-label="miniMIDI Labs"><svg viewBox="0 0 34 32" width="32" height="32" aria-hidden="true"><path fill="currentColor" d="M1 7h6v21H1zM10 3h6v15h-6zM19 11h6v18h-6zM28 3h5v20h-5z"/></svg><span>mini<b>MIDI</b></span></a></div>
   <h1><i>/</i> Patchbay</h1>
   <div class="gap"></div>
-  <a id="unison" href="./r75/" hidden><span>Play </span>Unison ↗</a>
-  <a id="release" href="./r77/" hidden><span>Note-off </span>A/B ↗</a>
-  <a id="first-keys" href="./r87/" hidden>First Keys ↗</a>
+  <nav id="demos" aria-label="Patchbay demos" hidden>
+    <a id="unison" href="./r75/"><span>Play </span>Unison ↗</a>
+    <a id="release" href="./r77/"><span>Note-off </span>A/B ↗</a>
+    <a id="first-keys" href="./r87/">First Keys ↗</a>
+  </nav>
   <div id="engine"><i></i><span id="status">Loading</span></div>
+  <button id="enable" data-sound aria-pressed="false">Enable sound</button>
   <button id="panic" title="Silence the rig and hold until Resume (Esc)">Panic</button>
 </div></header>
 <main class="wrap">
@@ -61,7 +65,6 @@
         <div class="line">
           <span class="over">Listen</span>
           <select id="listen" aria-label="Listen to"><option value="0">Monitor L / R</option><option value="1">USB 1 / 2</option><option value="2">USB 3 / 4</option></select>
-          <span class="gap"></span><button id="enable" title="Start audio for autonomous sources">Start audio</button>
         </div>
         <canvas id="scope" width="660" height="134" aria-label="Live left and right waveforms"></canvas>
         <div class="line gain"><span id="volumeIcon"></span><input id="volume" aria-label="Listening level" type="range" min="0" max="100" value="65"><output id="vol">65%</output><span class="meters"><i id="peakL"></i><i id="peakR"></i></span></div>
@@ -124,12 +127,11 @@
   </details>
   <footer>
     <span>miniMIDI &nbsp;/&nbsp; Patchbay</span>
-    <a id="mini-unison" hidden href="./r75/">Play Unison ↗</a>
-    <a id="mini-release" hidden href="./r77/">Note-off A/B ↗</a>
     <a id="night-ferry" hidden href="./artifacts/Night-Ferry.html" target="_blank" rel="noopener">Play Night Ferry ↗</a>
     <span>48 kHz &nbsp;·&nbsp; C++ / WASM &nbsp;·&nbsp; Simulated ports</span>
   </footer>
 </main>
+<script src="./sound.js"></script>
 <script type="module" src="./app.js"></script>
 </body>
 </html>

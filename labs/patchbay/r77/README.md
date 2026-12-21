@@ -2,7 +2,7 @@
 
 [Play A then B on Labs](https://ai.dweomyr.it/minimidi/patchbay/r77/) · [Offline comparison](../web/r77/index.html) · [R60 score](replay.json) · [Arrivals](results/events.csv) · [Applied order](results/applied.csv) · [State](results/windows.csv) · [PCM hashes](results/summary.csv)
 
-Press **A**. Listen for C4 underneath the next phrase. Press **B**. The C4 clears and you hear the following notes alone. Try **USB → TDM**, **TDM → USB** and **Full queue**. The two thin lines below each waveform show C4 ownership for PC 1 and PC 2.
+Choose **Enable sound** and press **A**. Listen for C4 underneath the next phrase. Press **B**. The C4 clears and you hear the following notes alone. Try **USB → TDM**, **TDM → USB** and **Full queue**. The two thin lines below each waveform show C4 ownership for PC 1 and PC 2.
 
 ## The R75 failure, with the same packets
 

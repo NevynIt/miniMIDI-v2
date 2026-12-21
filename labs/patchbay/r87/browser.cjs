@@ -57,6 +57,7 @@ async function audit(browser, live) {
     await download('offline',fs.readFileSync(source))
     await click('#back')
     await page.waitForURL(base)
+    await page.waitForFunction(()=>document.querySelector('#status')?.textContent==='WASM ready')
     await page.goto(new URL('r87/',base).href)
   } else {
     await page.goto(pathToFileURL(source).href)

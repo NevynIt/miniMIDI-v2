@@ -22,11 +22,15 @@ function machine() {
   const port = api.inputs()>>>2
   const scope = new Int32Array(384)
   let cursor=0
-  function step(op=0, val=0, events=[]) {
+  function tick(op, val, events) {
     u.set([op,val,32,events.length],port)
     events.forEach((e,i)=>u.set([e[0],0,...e.slice(1)],port+4+5*i))
     const p=api.step()>>>2
     if (!p) throw Error('Rejected operation '+op)
+    return p
+  }
+  function step(op=0, val=0, events=[]) {
+    const p=tick(op,val,events)
     const head=u.subarray(p,p+32)
     if (op===1) { scope.fill(0);cursor=0 }
     scope.set(pcm.subarray(p+32,p+64),cursor)
@@ -38,8 +42,63 @@ function machine() {
       h.log.push(Array.from(u.subarray(p+96+i*8,p+104+i*8)))
     return h
   }
-  return {step, waveform:()=>Array.from(scope,(_,i)=>scope[(cursor+i)%scope.length])}
+  const voiceIndex=plan.fields.indexOf('voices')
+  function render(out,at,op=0,val=0,events=[]) {
+    const p=tick(op,val,events)
+    if(out) out.set(pcm.subarray(p+32,p+64),at)
+    return u[p+voiceIndex]
+  }
+  return {step,render,waveform:()=>Array.from(scope,(_,i)=>scope[(cursor+i)%scope.length])}
 }
+
+// Keep the evidence clock deterministic. Independent copies of the same
+// instrument run at listening speed, including while switching destinations.
+const previews={local:machine(),stage:machine(),lost:machine()}
+let active=0, nextTime=0
+const monitor=createMonitor({
+  start() { $('warning').hidden=true; pump() },
+  stop:()=>{ nextTime=0 },
+  error:text=>{ $('warning').textContent=text; $('warning').hidden=false }
+})
+function flush() {
+  monitor.clear()
+  nextTime=0
+}
+$('target').onchange=flush
+// A USB receiver knows only its delivered channel messages. Map that single
+// port to one keyboard. Do not forward the physical unplug or local mute.
+function received(h) {
+  return h.log.filter(row=>row[0]===2).map(row=>[0,row[3],row[4],row[5]])
+}
+function preview(op=0,val=0,events=[],h,control) {
+  const reset=op===1 || op===5 || op===6
+  const target=$('target').value
+  if(reset || (op===4 && target==='local')) flush()
+  // Each input call advances one 32-frame block. Between inputs, render
+  // 12 ms at a time and only copy the selected output into the browser.
+  const size=h?32:576
+  const out=monitor.enabled?new Int16Array(size):null
+  const action=reset?op:0
+  for(let i=0;i<size;i+=32) {
+    active=previews.local.render(target==='local' && out,i,op,val,events)
+    active+=previews.stage.render(target==='stage' && out,i,action,256,h?received(h):[])
+    if(!$('lost').hidden || reset)
+      active+=previews.lost.render(target==='lost' && out,i,action,256,control?received(control):[])
+  }
+  if(out) {
+    nextTime=Math.max(nextTime,monitor.time+.004)
+    monitor.play(out,nextTime)
+    nextTime+=size/48000
+  }
+}
+function pump() {
+  if (!monitor.enabled) {
+    if(active) preview()
+    return
+  }
+  while(active && nextTime<monitor.time+.03) preview()
+}
+setInterval(pump,12)
 const live=machine()
 let current, history=[], sample=[], lastPacket, running=false, nextStep
 const hands = []
@@ -186,7 +245,7 @@ function paint() {
     })
     showPlug(p.plug,i,online)
   }
-  $('mute').textContent=h.muted?'Unmute':'Mute'
+  $('mute').textContent=h.muted?'Unmute local':'Mute local'
   $('mute').setAttribute('aria-pressed',!!h.muted)
   $('mute').disabled=running
   $('voices').textContent=h.voices+' '+(h.voices===1?'voice':'voices')+(h.sustained?' · '+h.sustained+' sustained':'')
@@ -207,10 +266,15 @@ function paint() {
 }
 function run(op=0,val=0,events=[]) {
   $('comparison').hidden=true
+  $('lost').hidden=true
+  if ($('target').value==='lost') {
+    $('target').value='stage'
+    flush()
+  }
   current=live.step(op,val,events)
+  preview(op,val,events,current)
   log(current)
-  // Deterministic time. Show the attack after 24 ms or let the final tail
-  // finish. No real-time host clock, speaker, mic or MIDI device is involved.
+  // Show the attack after 24 ms or let the final tail finish.
   const steps=current.owners && current.voices<=current.held+current.sustained?36:current.voices?316:12
   for(let i=0;i<steps;++i) current=live.step()
   sample=live.waveform()
@@ -240,6 +304,7 @@ function init(preset) {
   running=false
   history=[]
   lastPacket=''
+  $('target').value=preset===2?'stage':'local'
   hands.forEach((p,i)=>{
     clearPlayer(i)
     p.select.value=i?3:16
@@ -280,6 +345,8 @@ function compare() {
   init(0)
   running=true
   $('comparison').hidden=false
+  $('lost').hidden=false
+  $('target').value='stage'
   if ($('comparison').getBoundingClientRect().bottom > innerHeight)
     $('comparison').scrollIntoView({block:'end'})
   const raw=machine()
@@ -303,6 +370,8 @@ function compare() {
       const [original,arg]=fault.get(frame)||[0,0]
       control=raw.step(original,arg,events)
       current=live.step(op,v,events)
+      if(op || events.length || current.messages || control.messages)
+        preview(op,v,events,current,control)
       log(current)
       for(const [s,status,k,value] of events) {
         const p=hands[s]

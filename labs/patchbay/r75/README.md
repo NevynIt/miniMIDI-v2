@@ -2,7 +2,7 @@
 
 [Play on Labs](https://ai.dweomyr.it/minimidi/patchbay/r75/) · [Offline page](../web/r75/index.html) · [Input score](replay.json) · [Expected events](results/events.csv) · [Key windows](results/windows.csv) · [PCM hashes](results/summary.csv)
 
-**Hold A and L. Move PC 1 to TDM, inject a copy, then release either C4.** The other player keeps sounding. Try **Out of order** and **Missing release**. They produce identical audio even though every packet arrived in the first case.
+Choose **Enable sound**. **Hold A and L. Move PC 1 to TDM, inject a copy, then release either C4.** The other player keeps sounding. Try **Out of order** and **Missing release**. They produce identical audio even though every packet arrived in the first case.
 
 Tap to latch the pads. Escape clears both players and latches Panic. Resume waits for a new strike. Release both pads before playing the demo. The player solos C's gentle sine and stretches the gaps between events 75× or 20× at normal pitch. The arrows, event buttons and scrubber inspect the original render without moving live notes. **Exact keys WAV** saves five seconds at the original rate.
 

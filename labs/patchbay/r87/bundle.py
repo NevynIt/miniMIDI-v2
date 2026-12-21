@@ -1,4 +1,4 @@
-"""One standalone page. All sound stays in the digital sink in WebAssembly."""
+"""One standalone page with a deterministic digital sink and opt-in browser preview."""
 import base64
 import json
 from pathlib import Path
@@ -21,9 +21,11 @@ for name in ("Space", "Plex"):
             "src:url(data:font/woff2;base64," + encoded(fonts / (name + ".woff2")) + ")}\n")
     notice += "\n" + (fonts / (name + "-LICENSE.txt")).read_text()
 css += (here / "style.css").read_text()
+css += (here.parent / "web/sound.css").read_text()
 data = dict(binary=encoded(build / "stock.wasm"), recipe=(here / "replay.json").read_text(),
             evidence=(here / "results/summary.csv").read_text())
 js = "'use strict'\n" + "".join(f"const {k} = {json.dumps(v)}\n" for k,v in data.items())
+js += (here.parent / "web/sound.js").read_text()
 js += (here / "view.js").read_text()
 assert "</script" not in js.lower()
 html = (here / "index.html").read_text().replace("@@styles@@", css).replace("@@script@@", js)

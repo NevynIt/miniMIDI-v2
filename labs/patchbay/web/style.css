@@ -165,9 +165,8 @@ header {
 #release {
   color: var(--mint);
 }
-#mini-release,
-#mini-unison {
-  display: none;
+#demos {
+  gap: 20px;
 }
 #first-keys:hover,
 #release:hover,
@@ -526,19 +525,12 @@ h1 i {
   color: #eac67e;
 }
 #batch,
-#enable,
 #slots,
 #apply {
   padding: 4px 10px;
   font-size: 12px;
   min-height: 29px;
   min-width: 0;
-}
-#enable.on {
-  color: var(--mint);
-  background: transparent;
-  border-color: transparent;
-  opacity: 1;
 }
 aside {
   display: grid;
@@ -1238,10 +1230,6 @@ footer a {
   .inspect {
     padding: 12px !important;
   }
-  #enable {
-    font-size: 11px;
-    padding: 4px;
-  }
   #engine {
     display: none;
   }
@@ -1282,29 +1270,34 @@ footer a {
   margin-top: 12px;
 }
 
-@media (max-width: 975px) {
-  #unison {
-    display: none;
-  }
-  #mini-unison:not([hidden]) {
-    display: inline;
-  }
+@media (max-width: 1170px) {
+  .bar, #demos {gap: 14px}
+  #demos span {display:none}
 }
-@media (max-width: 765px) {
-  #release {
-    display: none;
+@media (max-width: 995px) {
+  .bar {
+    height: auto;
+    padding-block: 9px;
+    flex-wrap: wrap;
+    row-gap: 0;
+    column-gap: 8px;
   }
-  #mini-release:not([hidden]) {
-    display: inline;
+  #demos {
+    order: 1;
+    width: 100%;
+    font-size: 13px;
+    justify-content: center;
+    margin-bottom: -5px;
   }
+  #demos span {display:inline}
+  .bar h1 {margin-left:0}
 }
-@media (max-width: 520px) {
+@media (max-width: 565px) {
   .bar h1 {
     display: none;
   }
 }
 @media (max-width: 390px) {
-  #first-keys {
-    font-size: 13px;
-  }
+  #demos span {display:none}
+  .bar {column-gap:4px}
 }

@@ -18,8 +18,6 @@ header>.wrap{min-height:66px}
 .brand svg{color:var(--amber)}
 .bay{color:#c3c4c6;border-left:1px solid #48494c;padding-left:18px;margin-left:10px;font-size:15px}
 .bay:hover,footer a:hover{color:white;text-decoration:underline}
-#sound{background:none;border-color:transparent;color:#cacdd3}
-#sound[aria-pressed=true]{color:var(--cyan)}
 #panic{color:#ff9794;background:#301e23;border-color:#703e44}
 #panic[aria-pressed=true]{background:var(--cyan);color:#152520;border-color:var(--cyan)}
 .heading{margin:30px auto 23px;align-items:flex-end}
@@ -126,7 +124,6 @@ footer a{font-size:12px;color:#c4c7cf}
  .brand{gap:5px;font-size:18px}
  .brand svg{width:20px}
  header button{gap:5px;padding:4px 9px;font-size:13px;min-height:34px}
- #sound{padding:3px}
  header>.row{gap:5px}
  .heading{margin:22px 0 16px}
  .heading p{font-size:14px;max-width:34em;margin-top:8px}
@@ -183,8 +180,6 @@ footer a{font-size:12px;color:#c4c7cf}
  .pad{padding:0 17px 0 9px}
  .pc{gap:4px}
  #total{display:block;margin:4px 0 0 15px}
- #sound{font-size:12px}
- #sound svg{display:none}
  .switch{padding:2px}
  .tape{padding:12px 10px 0}
  .levels,.levels b{font-size:11px}

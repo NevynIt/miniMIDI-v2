@@ -2,6 +2,8 @@
 
 Run a local file with the network disabled and a second pass through the existing lab server. Block media, MIDI device APIs and playback. Compare with the native packets and PCM in the headless verifier.
 
+Run `node tests/sound.cjs` from the parent lab for the separate opt-in check. Verify the local mute leaves the external preview playing, the saved split auditions each side, empty routes stay silent, and the two receivers differ after reconnecting. Use muted Chromium with a silent Web Audio sink.
+
 | Interaction | Observable check |
 | --- | --- |
 | Factory and six boot choices | Buttons show the selected setup. Read the corresponding explanation. Verify 10, 3 or 0 streams, the split cable, local mute, an empty graph across hotplug and invalid setup recovery. |

@@ -36,7 +36,8 @@ async function run(browser) {
     await page.evaluate(()=>document.fonts.ready)
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)
     assert.equal(overflow,0,'Horizontal overflow at width '+width)
-    assert.equal(await page.locator('header').evaluate(el=>el.offsetTop),0)
+    // The sound control stays pinned to the viewport even in a long log.
+    assert.equal(await page.locator('header').evaluate(el=>el.getBoundingClientRect().top),0)
     if(await page.locator('#lanes').count())
       assert.ok((await page.locator('#scene').boundingBox()).width>=145,'Readable picker at '+width)
   }
@@ -87,6 +88,10 @@ async function run(browser) {
   await click('pc1')
   await click('pc2')
   await active(2)
+  await pressed('sound',false)
+  assert.equal(await page.evaluate(()=>!!window.silentSink),false)
+  await click('sound')
+  await pressed('sound',true)
   assert.equal(await page.evaluate(()=>window.silentSink),true)
   await click('copy')
   assert.match(await read('message'),/duplicate/)

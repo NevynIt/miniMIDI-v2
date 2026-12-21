@@ -24,16 +24,20 @@ html = replace_block(html, "<!-- BEGIN INPUT PANEL -->", "<!-- END INPUT PANEL -
 """)
 for source, target in [
     ("Live from Pico", "Browser edition"),
-    ("Connect Pico", "Start audio"),
+    ('<button id="connect">Connect Pico</button>',
+     '<button id="connect" data-sound aria-pressed="false">Enable sound</button>'),
     ("Disconnected", "Ready"),
-    (">Listen</button", ">Load loop</button"),
+    ('        <button id="listen" aria-pressed="false">Enable sound</button>\n', ''),
+    ('<button id="swap">', '<button id="listen">Load loop</button><button id="swap">'),
     ("MIDI A and B send notes out to the computer.", "MIDI A and B show the last note and count below."),
     ("Connect the Pico for live routing. The music runs on the board.",
-     "Press Start audio to play. Load an audio file to try the Playback rows."),
+     "Enable sound, then press Play. Load an audio file to try the Playback rows."),
 ]:
     assert source in html
     html = html.replace(source, target)
 notice = (root.parents[1] / "LICENSE").read_text()
+html = html.replace("</head>", "<style>" + (root / "web/sound.css").read_text() + "</style>\n</head>")
+html = html.replace("<body>", "<body>\n<script>" + (root / "web/sound.js").read_text() + "</script>")
 html = html.replace("</head>", "<!--\n" + notice + "-->\n</head>")
 assert "navigator.serial" not in html and "getUserMedia" not in html
 (root / "artifacts/Night-Ferry.html").write_text(html)

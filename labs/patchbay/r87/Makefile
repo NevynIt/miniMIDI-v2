@@ -45,5 +45,5 @@ publish: page
 	cp $(OUT)/FirstKeys.html ../web/r87/index.html
 	cp $(OUT)/FirstKeys.html ../dist/r87/.index.tmp
 	mv ../dist/r87/.index.tmp ../dist/r87/index.html
-	cp ../web/index.html ../web/style.css ../web/app.js ../dist/
+	cp ../web/index.html ../web/style.css ../web/app.js ../web/sound.js ../web/sound.css ../dist/
 	python3 -B ../tools/standalone.py

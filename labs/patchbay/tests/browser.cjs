@@ -13,6 +13,12 @@ async function open(b, link, width = 1280) {
     if (m.type() === 'error') errors.push(m.text())
   })
   await p.addInitScript(() => {
+    window.AudioContext = class extends window.AudioContext {
+      constructor(options) {
+        super({ ...options, sinkId: { type: 'none' } })
+        if (this.sinkId?.type !== 'none') throw Error('A silent output is required.')
+      }
+    }
     // Observe actual samples posted from the worklet. No app testing API.
     window.signals = []
     if (window.AudioWorkletNode)
@@ -253,7 +259,7 @@ async function suite(b) {
 }
 ;(async () => {
   const b = await chromium.launch({
-    args: ['--no-sandbox', '--disable-audio-output', '--autoplay-policy=no-user-gesture-required'],
+    args: ['--mute-audio', '--disable-background-networking'],
   })
   try {
     await suite(b)

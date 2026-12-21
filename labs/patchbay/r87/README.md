@@ -1,8 +1,12 @@
 # First Keys · R87
 
-[Try the silent lab](https://ai.dweomyr.it/minimidi/patchbay/r87/) · [Offline page](../web/r87/index.html) · [Results](results/summary.csv) · [Delivered messages](results/trace.csv) · [State](results/windows.csv) · [Replay](replay.json)
+[Try First Keys](https://ai.dweomyr.it/minimidi/patchbay/r87/) · [Offline page](../web/r87/index.html) · [Results](results/summary.csv) · [Delivered messages](results/trace.csv) · [State](results/windows.csv) · [Replay](replay.json)
 
 Hold **A** and **L** for two C4s. Unplug Keys A. Channel 3 stays lit and B keeps playing. Tap keys to latch them on a phone. Try **Saved empty**, then **Run cable test**. The test reboots the virtual board with factory settings.
+
+Choose **Enable sound** to listen. **Soft Keys** renders the local routes. **Studio Zero** uses the same instrument to play only the MIDI delivered to the simulated USB receiver. In the cable test, switch to **Lost releases** after reconnecting to hear the stuck C4. **Mute local** affects just the local path. **Mute sound** silences any preview. **Panic** clears the notes.
+
+The preview uses separate instances of the same WASM build. Notes follow your playing or the pauses in the cable test. The scope, signal log and downloadable results keep their original timing.
 
 ## What boots
 
@@ -67,4 +71,4 @@ R87_URL=http://127.0.0.1:8109/ node r87/browser.cjs
 make -C r77 check
 ```
 
-The existing host serves `dist/`. For a fresh server build the parent editor with `bash tools/web.sh`, then use `python3 -m http.server 8109 --bind 0.0.0.0 --directory dist`. [Browser checks](QA.md) keep audio, microphones and physical MIDI unavailable.
+The existing host serves `dist/`. For a fresh server build the parent editor with `bash tools/web.sh`, then use `python3 -m http.server 8109 --bind 0.0.0.0 --directory dist`. [Browser checks](QA.md) cover the default with playback blocked and the optional preview on a silent sink.

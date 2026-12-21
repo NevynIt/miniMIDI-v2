@@ -10,7 +10,6 @@
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
   <symbol id="plug" viewBox="0 0 24 24"><path d="M8 3v5m8-5v5M5 8h14v4a7 7 0 0 1-14 0zM12 19v3"/></symbol>
-  <symbol id="speaker" viewBox="0 0 24 24"><path d="M12 4 6 9H3v6h3l6 5ZM17 10l5 5m0-5-5 5"/></symbol>
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
   <symbol id="replay" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></symbol>
 </svg>
@@ -18,7 +17,7 @@
   <a class="brand row" href="/minimidi" aria-label="miniMIDI Labs">
     <svg width="26" height="28" viewBox="0 0 34 32" aria-hidden="true"><path fill="currentColor" d="M1 7h6v21H1zM10 3h6v15h-6zM19 11h6v18h-6zM28 3h5v20h-5z"/></svg><span>mini<b>MIDI</b></span>
   </a><a href="../" id="back" hidden>Patchbay</a><span class="spacer"></span>
-  <span class="quiet row"><svg class="icon"><use href="#speaker"/></svg> Silent simulation</span>
+  <button id="sound" data-sound aria-pressed="false">Enable sound</button>
   <a id="offline" class="row" href="./index.html" download="FirstKeys.html" aria-label="Download offline page" hidden><svg class="icon"><use href="#arrow"/></svg><span>Offline copy</span></a>
 </nav></header>
 <main class="wrap">
@@ -37,12 +36,20 @@
           <option value="3">Saved empty</option><option value="5">Invalid file</option>
         </select>
       </label>
+      <label class="row preview">Listen to
+        <select id="target" aria-label="Listen to">
+          <option value="local">Soft Keys</option>
+          <option value="stage">Studio Zero</option>
+          <option value="lost" id="lost" hidden>Lost releases</option>
+        </select>
+      </label>
       <span class="spacer"></span>
       <span class="stream"><i></i><b id="streams"></b> USB streams</span>
       <button id="reset" title="Reboot with all devices connected" aria-label="Reboot"><svg class="icon"><use href="#replay"/></svg></button>
       <button id="panic">Panic</button>
     </div>
     <p id="why"></p>
+    <p id="warning" role="alert" hidden></p>
     <div class="rig" id="rig">
       <svg id="cables" aria-hidden="true"></svg>
       <div id="players">
@@ -61,7 +68,7 @@
         <section class="unit local">
           <i class="jack"></i>
           <div class="row head"><h2>Soft Keys</h2><span class="tag">LOCAL</span>
-            <span class="spacer"></span><button id="mute" aria-pressed="false">Mute</button>
+            <span class="spacer"></span><button id="mute" aria-pressed="false">Mute local</button>
           </div>
           <div class="readout"><svg id="scope" viewBox="0 0 384 62" preserveAspectRatio="none" aria-label="Digital mono waveform"><path id="wave"/></svg>
             <div class="row"><span id="voices">Idle</span><span class="spacer"></span><span id="level"></span></div>
@@ -96,7 +103,7 @@
     <a id="summary" download="first-keys.csv">Results CSV ↓</a>
     <a id="recipe" download="first-keys.json">Replay JSON ↓</a>
   </div></div>
-  <p class="note">C++ · Fixed16 · Simulated USB MIDI · No audio device access. Sustain is shared on each external channel. With MIDI Thru enabled on another keyboard, a note can come back as a new strike. A saved split avoids that return.</p>
+  <p class="note">Studio Zero preview plays the MIDI that reached the USB port using Soft Keys. During the cable test, switch to Lost releases to hear the stuck C4. Panic clears it. USB is simulated. Sustain is shared on each external channel.</p>
 </main>
 <script>@@script@@</script>
 </body>

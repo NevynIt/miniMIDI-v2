@@ -68,5 +68,5 @@ publish: page
 	cp $(OUT)/Release.html ../web/r77/index.html
 	cp $(OUT)/Release.html ../dist/r77/.index.tmp
 	mv ../dist/r77/.index.tmp ../dist/r77/index.html
-	cp ../web/index.html ../web/style.css ../web/app.js ../dist/
+	cp ../web/index.html ../web/style.css ../web/app.js ../web/sound.js ../web/sound.css ../dist/
 	python3 -B ../tools/standalone.py
