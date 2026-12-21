@@ -576,6 +576,7 @@ header .mm-brand span {
 (() => {
   if (window.frameElement?.soloModel) {
     window.mmSound = parent.mmSound;
+    window.mmSound.listen(document);
     return;
   }
   const header = document.querySelector("header");
@@ -629,7 +630,7 @@ header .mm-brand span {
       </svg><span>Enable sound</span>
     </button>
     <button id="mm-preview" type="button" hidden disabled aria-describedby="mm-description"></button>
-    <span id="mm-description" class="mm-sr">Sound starts off. Enable sound, then play.</span>
+    <span id="mm-description" class="mm-sr">Enable sound to hear the next performance.</span>
     <span class="mm-sound-error" role="status" hidden></span>`;
   host.append(controls);
   const toggle = controls.querySelector("#mm-sound");
@@ -640,7 +641,10 @@ header .mm-brand span {
   const gates = new Map(),
     sources = new Set(),
     cache = new Map();
+  const preference = "minimidi.sound";
   let active = false,
+    audible = false,
+    unsaved = false,
     ctx,
     next = 0,
     epoch = 0,
@@ -650,7 +654,7 @@ header .mm-brand span {
   function output(context) {
     if (!gates.has(context)) {
       const gain = context.createGain();
-      gain.gain.value = active ? 1 : 0;
+      gain.gain.value = audible ? 1 : 0;
       gain.connect(context.destination);
       gates.set(context, gain);
       context.addEventListener("statechange", () => {
@@ -668,8 +672,8 @@ header .mm-brand span {
     }
     sources.clear();
   }
-  function set(on) {
-    active = on;
+  function route(on) {
+    audible = on;
     for (const [context, gate] of gates) {
       if (context.state === "closed") {
         gates.delete(context);
@@ -683,23 +687,68 @@ header .mm-brand span {
       if (!on && !player.paused) player.pause();
     }
     if (!on) stop();
+  }
+
+  // Restoring an enabled preference arms the next gesture. Never resume a
+  // running simulator, media element or queued preview in response to storage.
+  function set(on, explicit = false) {
+    const changed = active !== on;
+    active = on;
+    if (!on || explicit) route(on);
     toggle.setAttribute("aria-pressed", String(on));
     toggle.querySelector("span").textContent = on ? "Mute sound" : "Enable sound";
     preview.disabled = !on || !ready();
     error.hidden = true;
-    document.dispatchEvent(new CustomEvent("mm-sound-change", { detail: on }));
+    if (changed) document.dispatchEvent(new CustomEvent("mm-sound-change", { detail: on }));
   }
   function fail(e) {
-    if (!active) return;
+    if (!audible) return;
     error.textContent = "Could not play preview. " + e.message;
     error.hidden = false;
   }
-  toggle.onclick = () => set(!active);
-  set(false);
-  // A tab restored from the back/forward cache or background is also quiet.
-  window.addEventListener("pagehide", () => set(false));
+  function listen(doc) {
+    const unlock = (event) => {
+      if (!active || audible || !event.isTrusted || event.target.closest?.("#mm-sound")) return;
+      route(true);
+    };
+    for (const type of ["pointerdown", "keydown", "click"]) doc.addEventListener(type, unlock, true);
+  }
+  function restore() {
+    // When writes alone are blocked, a stale read must not undo a local mute.
+    let on = active;
+    try {
+      if (!unsaved) on = localStorage.getItem(preference) === "on";
+    } catch {
+      // Storage may be inaccessible in a private tab or a downloaded file.
+    }
+    set(on);
+  }
+  toggle.onclick = () => {
+    set(!active, true);
+    try {
+      localStorage.setItem(preference, active ? "on" : "off");
+      unsaved = false;
+    } catch {
+      unsaved = true;
+    }
+  };
+  window.addEventListener("storage", (event) => {
+    if (event.key !== preference && event.key !== null) return;
+    try {
+      if (event.storageArea && event.storageArea !== localStorage) return;
+    } catch {
+      return;
+    }
+    unsaved = false;
+    set(event.key === preference && event.newValue === "on");
+  });
+  listen(document);
+  restore();
+  window.addEventListener("pageshow", restore);
+  window.addEventListener("pagehide", () => route(false));
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) set(false);
+    if (document.hidden) route(false);
+    else restore();
   });
 
   function configure(label, action, help, isReady = () => true) {
@@ -710,7 +759,7 @@ header .mm-brand span {
     preview.title = help;
     description.textContent = help;
     preview.onclick = () => {
-      if (!active) return;
+      if (!audible) return;
       error.hidden = true;
       try {
         Promise.resolve(action()).catch(fail);
@@ -751,7 +800,7 @@ header .mm-brand span {
     url,
     { offset = 0, duration = Infinity, channel, volume = 0.42, started, fresh = false } = {},
   ) {
-    if (!active) return;
+    if (!audible) return;
     stop();
     const token = epoch,
       c = context();
@@ -767,7 +816,7 @@ header .mm-brand span {
         if (!fresh) cache.set(url, pending);
       }
       const decoded = await pending;
-      if (!active || token !== epoch) return;
+      if (!audible || token !== epoch) return;
       if (typeof offset === "function") offset = offset();
       duration = Math.min(duration, decoded.duration - offset);
       if (duration <= 0) return;
@@ -787,7 +836,7 @@ header .mm-brand span {
     }
   }
   function pcm(samples, stream = false) {
-    if (!active || !samples.length) return;
+    if (!audible || !samples.length) return;
     if (!stream) stop();
     const c = context();
     const b = c.createBuffer(1, samples.length, 48000),
@@ -802,7 +851,7 @@ header .mm-brand span {
   // A small score for views that expose MIDI or events, but no PCM.
   // Rows are MIDI note, seconds from start, length, gain, waveform and pan.
   function score(notes, replace = true) {
-    if (!active) return;
+    if (!audible) return;
     if (replace) stop();
     const c = context(),
       base = c.currentTime + 0.01;
@@ -827,6 +876,7 @@ header .mm-brand span {
       return active;
     },
     output,
+    listen,
     configure,
     stop,
     clip,

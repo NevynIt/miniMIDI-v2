@@ -909,6 +909,7 @@ const concert = (() => {
   });
   document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
   document.addEventListener("mm-sound-change", stop);
+  stop();
   draw(+position.value);
   return { stop, audition };
 })();

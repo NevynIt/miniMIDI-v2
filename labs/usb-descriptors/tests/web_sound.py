@@ -168,9 +168,13 @@ def check(playwright, folder):
         errors.append("Unexpected request " + uri[:120])
         route.abort()
 
-    def open_page(target):
-        p = browser.new_page(
-            viewport={"width": 1280, "height": 920}, reduced_motion="reduce"
+    def open_page(target, context=None):
+        p = (
+            context.new_page()
+            if context
+            else browser.new_page(
+                viewport={"width": 1280, "height": 920}, reduced_motion="reduce"
+            )
         )
         p.set_default_timeout(4400)
         p.route("**/*", allow)
@@ -274,6 +278,133 @@ def check(playwright, folder):
 
     def audible(p):
         p.wait_for_function("audit.peak>0.00005")
+
+    def preferences():
+        # A peer on the experiment menu's origin stands in for another lab.
+        p = open_page(url + "#sessions", browser.new_context())
+        peer = p.context.new_page()
+        peer.route("**/*", allow)
+        peer.goto(home)
+        p.bring_to_front()
+
+        def state(on):
+            title = "Mute sound" if on else "Enable sound"
+            p.get_by_role("button", name=title, exact=True).wait_for()
+            assert (
+                p.locator("#mm-sound").get_attribute("aria-pressed") == str(on).lower()
+            )
+            assert p.evaluate("mmSound.enabled") == on
+
+        def put(value):
+            peer.evaluate("v=>localStorage.setItem('minimidi.sound', v)", value)
+            state(value == "on")
+
+        def stored():
+            return peer.evaluate("localStorage.getItem('minimidi.sound')")
+
+        def idle():
+            p.wait_for_timeout(120)
+            assert p.evaluate("!audit.plays && !audit.created && !audit.peak")
+
+        def show():
+            p.evaluate(
+                "dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))"
+            )
+
+        state(False)
+        assert stored() is None
+        peer.evaluate("localStorage.setItem('draft.probe', 'keep')")
+        put("ON")
+        p.reload()
+        state(False)
+        assert stored() == "ON"
+        p.locator("#mm-sound").press("Enter")
+        assert stored() == "on"
+        # Both views preselect an item at startup. Neither may play it.
+        p.reload()
+        state(True)
+        idle()
+        p.goto(url + "#weact")
+        p.reload()
+        state(True)
+        idle()
+        p.locator("#w80-sets button").first.click()
+        audible(p)
+        put("off")
+        assert p.evaluate("audit.taps.every(x=>x.node.gain.value===0)")
+        quiet(p)
+        put("on")
+        quiet(p)
+        p.locator("#mm-preview").click()
+        audible(p)
+        p.locator("#mm-sound").click()
+        assert stored() == "off"
+        p.goto(url + "studio/SYNTH.HTM")
+        p.wait_for_url(url + "studio/START.HTM#synth")
+        state(False)
+        put("on")
+        idle()
+        p.locator("#mm-preview").click()
+        audible(p)
+        # No storage event is delivered to the writer. pageshow must re-read.
+        p.evaluate("localStorage.setItem('minimidi.sound','off')")
+        show()
+        state(False)
+        quiet(p)
+        p.evaluate("localStorage.setItem('minimidi.sound','on')")
+        show()
+        state(True)
+        quiet(p)
+        p.goto(url + "#solo")
+        p.locator("#solo-phrase:enabled").wait_for()
+        state(True)
+        idle()
+        p.frame_locator("#solo-ui").locator('[aria-label="MIDI 60"]').press(
+            "Enter", delay=130
+        )
+        audible(p)
+        p.goto(url + "Studio.html")
+        state(True)
+        idle()
+        p.locator("#play").click()
+        p.wait_for_function("!sound.muted && sound.currentTime>0.1")
+        put("off")
+        assert p.evaluate("sound.paused && sound.muted")
+        put("on")
+        assert p.evaluate("sound.paused && audit.plays===1")
+        peer.evaluate("localStorage.removeItem('minimidi.sound')")
+        state(False)
+        assert stored() is None
+        assert peer.evaluate("localStorage.getItem('draft.probe')") == "keep"
+        print(
+            "PASS cross-lab on/off, nested navigation, pageshow, live mute, first gesture and no autoplay"
+        )
+        put("on")
+        p.evaluate(
+            """() => {Storage.prototype.setItem=()=>{throw new DOMException("Full","QuotaExceededError")}}"""
+        )
+        p.locator("#mm-sound").click()
+        show()
+        state(False)
+        assert stored() == "on"
+        peer.evaluate("localStorage.removeItem('minimidi.sound')")
+        p.add_init_script("""Object.defineProperty(window,"localStorage",{
+            get(){throw new DOMException("Blocked","SecurityError")}
+        })""")
+        p.goto(url)
+        state(False)
+        p.locator("#mm-sound").click()
+        show()
+        state(True)
+        p.locator("#mm-preview").click()
+        audible(p)
+        p.locator("#mm-sound").click()
+        state(False)
+        quiet(p)
+        assert stored() is None
+        assert not errors, errors[:3]
+        p.context.close()
+        print("PASS blocked storage with a working in-page toggle")
 
     def details():
         # A master mute must leave the simulated transport and edits intact.
@@ -426,6 +557,9 @@ def check(playwright, folder):
         finally:
             if p:
                 p.close()
+    if args.only in ("", "preferences"):
+        errors.clear()
+        preferences()
     if args.only in ("", "details"):
         errors.clear()
         try:

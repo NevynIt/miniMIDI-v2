@@ -1,6 +1,6 @@
 # USB lab sound
 
-[Open the workbench](https://ai.dweomyr.it/minimidi/usb-descriptors/) and choose **Enable sound**, then play a preview. **Mute sound** cuts the browser output. Changing the sound setting leaves the simulator clock, open drafts and board settings alone. A new page always opens muted. Leaving the tab mutes it again.
+[Open the workbench](https://ai.dweomyr.it/minimidi/usb-descriptors/) and choose **Enable sound**, then play a preview. **Mute sound** cuts the browser output. Changing the sound setting leaves the simulator clock, open drafts and board settings alone. The switch shares `minimidi.sound` across demos and labs on the same origin. Only explicit toggles write `on` or `off`. Missing or invalid values default to off. Returning to a page restores the preference without starting playback. A mute in another tab takes effect immediately. If storage is blocked, the switch works in the current page.
 
 ## What you hear
 
