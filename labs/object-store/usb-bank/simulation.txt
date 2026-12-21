@@ -1,0 +1,37 @@
+miniMIDI NIGHT8 USB 1
+BANK.BIN 64648 bf5ab681
+HALO.BIN 11164 788c0307
+LICENSE.TXT 1064 1b3cf4be
+ZIP SHA256 ac62309f0e3d6e567235e80166f3b8ad37a7110997cd6d7561bd43f29c6f716e
+Mode Case      Bank    ms Req Sec Max MIDI LEDs Halo48k
+Eight bars flash=0 external=113 drops=0 held=0 steals=2 Halo stereo=69aa1355 first198000=2a6e5077 bars 06e7c065 19f58ed7 068ddcd2 061c4c1d c57f6bb2 4770599e 4dd3aa31 514bed96
+Full good      RAM   1173  42 136  34 1173  660 4ba09cca
+Full late      RAM   1353  42 136 214 1353  770 4ba09cca
+Full absent    flash    0   0   0   0    0    0 00000000
+Full other     flash    0   0   0   0    0    0 00000000
+Full noindex   flash   40   4   4  10   40   55 00000000
+Full truncated flash   80   8   8  10   80   55 00000000
+Full corrupt   flash 1172  42 136  34 1172  660 00000000
+Full short     flash  127  11  13  34  127  110 00000000
+Full badtag    flash  158  11  13  34  158  110 00000000
+Full pull      flash  126  11  13  34  126  110 00000000
+Full timeout   flash  374  11  13 250  374  220 00000000
+Full budget    flash 2000  11  13 209 2000 1100 00000000
+Full fat32     RAM   1381 138 138  10 1381  770 4ba09cca
+Full exfat     RAM   1193  44 138  34 1193  660 4ba09cca
+Eight bars flash=109 external=4 drops=0 held=0 steals=2 Halo stereo=2d32d67c first198000=1458f2f1 bars 4f8af372 8bc647ed 190ba4b2 157fa99e dac74c78 8b32d1e7 6445e54f 831ce6b8
+Halo good      RAM    281  16  31  34  281  165 4ba09cca
+Halo late      RAM    461  16  31 214  461  275 4ba09cca
+Eight bars flash=109 external=0 drops=0 held=0 steals=2 Halo stereo=cdca5ba3 first198000=1458f2f1 bars 4f8af372 8bc647ed 35aad5d5 157fa99e dac74c78 8b32d1e7 6445e54f 831ce6b8
+Halo absent    flash    0   0   0   0    0    0 00000000
+Halo other     flash    0   0   0   0    0    0 00000000
+Halo noindex   flash   40   4   4  10   40   55 00000000
+Halo truncated flash   80   8   8  10   80   55 00000000
+Halo corrupt   flash  280  16  31  34  280  165 00000000
+Halo short     flash  127  11  13  34  127  110 00000000
+Halo badtag    flash  158  11  13  34  158  110 00000000
+Halo pull      flash  126  11  13  34  126  110 00000000
+Halo timeout   flash  374  11  13 250  374  220 00000000
+Halo budget    flash 2000  11  13 209 2000 1100 00000000
+Halo fat32     RAM    321  32  32  10  321  220 4ba09cca
+Halo exfat     RAM    301  18  33  34  301  165 4ba09cca
