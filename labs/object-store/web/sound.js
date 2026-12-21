@@ -1,9 +1,9 @@
-// One output for the whole workbench. A user must first enable it and then
-// explicitly play a preview. Neither hash navigation nor edits can start audio.
+// The preference is shared across labs. Only a play gesture opens the output.
 const sound=(()=>{
   const button=$('sound'), playButton=$('audition'), picker=$('listenPick');
+  const soundKey='minimidi.sound';
   const bank=new Map();
-  let view, context, master, playing, animation;
+  let enabled=false, view, context, master, playing, animation;
   const stamp=seconds=>Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0');
   const selectedClip=()=>bank.get(view)?.clips[+picker.value||0];
   function clock(at=0){
@@ -12,7 +12,7 @@ const sound=(()=>{
     $('listenClock').textContent=len?stamp(at)+' / '+stamp(len):'—';
   }
   function controls(){
-    const enabled=!!context, clip=selectedClip();
+    const clip=selectedClip();
     button.setAttribute('aria-pressed',String(enabled));
     button.innerHTML=icon(enabled?'soundOn':'soundOff')+'<span>'+(enabled?'Mute sound':'Enable sound')+'</span>';
     playButton.disabled=!enabled||!clip;
@@ -35,7 +35,7 @@ const sound=(()=>{
     if(finished)clock(current.clip.seconds);
     $('listenStatus').textContent=finished?'Preview complete.':'Preview stopped.';
   }
-  function mute(message='Sound muted.'){
+  function closeOutput(message='Preview stopped.'){
     const old=context;
     context=null;
     if(master){
@@ -51,27 +51,49 @@ const sound=(()=>{
   }
   function fail(ctx){
     if(ctx!==context)return;
-    mute('Sound unavailable.');
+    closeOutput('Sound unavailable.');
     $('listenHint').textContent='Browser audio unavailable. Check your sound permissions and try again.';
   }
+  function setEnabled(on){
+    if(enabled===on)return;
+    enabled=on;
+    if(!on)return closeOutput('Sound muted.');
+    controls();
+    $('listenStatus').textContent='Sound enabled. Choose Play preview to listen.';
+  }
+  function restorePreference(){
+    let value;
+    try{value=localStorage.getItem(soundKey)}catch{return}
+    setEnabled(value==='on');
+  }
   button.onclick=()=>{
-    if(context)return mute();
-    try{
-      const Output=window.AudioContext||window.webkitAudioContext;
-      const ctx=context=new Output({latencyHint:'interactive'});
-      master=ctx.createGain();
-      master.gain.value=.45;
-      master.connect(ctx.destination);
-      controls();
-      $('listenStatus').textContent='Sound enabled. Choose Play preview to listen.';
-      ctx.resume().catch(()=>fail(ctx));
-    }catch{fail(context)}
+    setEnabled(!enabled);
+    // Keep the in-page choice if storage is blocked or full.
+    try{localStorage.setItem(soundKey,enabled?'on':'off')}catch{}
   };
+  window.addEventListener('storage',event=>{
+    if(event.key!==soundKey&&event.key!==null)return;
+    try{if(event.storageArea&&event.storageArea!==localStorage)return}catch{return}
+    setEnabled(event.key===soundKey&&event.newValue==='on');
+  });
+  window.addEventListener('pageshow',restorePreference);
+  restorePreference();
+  function output(){
+    if(!context||context.state==='closed'){
+      const Output=window.AudioContext||window.webkitAudioContext;
+      context=new Output({latencyHint:'interactive'});
+      master=context.createGain();
+      master.gain.value=.45;
+      master.connect(context.destination);
+    }
+    return context;
+  }
   function play(startAt=0){
-    const clip=selectedClip(),ctx=context;
-    if(!clip||!ctx)return;
+    const clip=selectedClip();
+    if(!clip||!enabled)return;
     stop();
     try{
+      const ctx=output();
       const samples=clip.render();
       if(!samples){
         $('listenHint').textContent='Could not verify the performance. Load it again before listening.';
@@ -99,7 +121,7 @@ const sound=(()=>{
         animation=requestAnimationFrame(progress);
       }
       progress();
-    }catch{fail(ctx)}
+    }catch{fail(context)}
   }
   function refresh(){
     const list=bank.get(view)?.clips||[];
@@ -123,15 +145,15 @@ const sound=(()=>{
   }
   picker.onchange=()=>{stop();controls()};
   playButton.onclick=()=>playing?stop():play();
-  window.addEventListener('pagehide',()=>mute());
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)mute()});
+  window.addEventListener('pagehide',()=>closeOutput());
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)closeOutput()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&playing)stop()});
-  document.querySelector('.brand').addEventListener('click',()=>mute());
+  document.querySelector('.brand').addEventListener('click',()=>closeOutput());
   // Native modal dialogs make header controls inaccessible until closed.
   document.addEventListener('beforetoggle',e=>{
     if(e.target instanceof HTMLDialogElement&&e.newState==='open')stop();
   },true);
-  return {select,set,play,stop,enabled:()=>!!context,streams:()=>view==='streams'&&!!playing};
+  return {select,set,play,stop,enabled:()=>enabled,streams:()=>view==='streams'&&!!playing};
 })();
 
 // Only compiled code is shared. Each card and all interpreter state are

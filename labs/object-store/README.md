@@ -12,7 +12,7 @@
 
 ## Musical previews
 
-The workbench starts silent. Choose **Enable sound**, then **Play preview**. **Mute sound** cuts the preview and closes the audio context. Changing views stops playback. Leaving the page or hiding the tab also turns sound off. No microphone, external MIDI device or physical media access is involved.
+Playback always waits for **Play preview** or **Replay**. Choose **Enable sound** once. Labs on the same origin share `minimidi.sound` in local storage (`on` or `off`). Missing or invalid settings default to off. **Mute sound** stops playback across open tabs. Hiding or leaving a page stops its preview and keeps the preference. With storage blocked, the choice lasts for the current page. No microphone, external MIDI device or physical media access is involved.
 
 | View | What the preview plays |
 |---|---|

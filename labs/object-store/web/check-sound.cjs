@@ -61,13 +61,14 @@ function galleryPage(relative){
 (async()=>{
   const browser=await chromium.launch({args:['--mute-audio','--disable-audio-output']});
   try{
-    const p=await browser.newPage({viewport:{width:1280,height:840}});
+    const context=await browser.newContext({viewport:{width:1280,height:840}});
+    const p=await context.newPage();
     p.setDefaultTimeout(4500);
     const errors=[];
     p.on('pageerror',e=>errors.push(e.message));
     p.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
-    await p.addInitScript(meter);
-    await p.route('**/*',async r=>{
+    await context.addInitScript(meter);
+    await context.route('**/*',async r=>{
       const url=r.request().url();
       if([prefix,prefix+'mark.svg'].includes(url)){
         const asset=url.slice(prefix.length),response=await p.request.get(local+'/'+asset);
@@ -89,11 +90,11 @@ function galleryPage(relative){
       const {routes,starts,ends,muted}=window.testOutput;
       return [routes,starts,ends,muted];
     });
-    async function initial(){
+    async function initial(on=false){
       await p.waitForSelector('#listenTitle:visible, #listenPick:visible');
-      await byName('Enable sound').waitFor();
-      assert.equal(await p.getAttribute('#sound','aria-pressed'),'false');
-      assert(await byName('Play preview').isDisabled());
+      await byName(on?'Mute sound':'Enable sound').waitFor();
+      assert.equal(await p.getAttribute('#sound','aria-pressed'),String(on));
+      assert.equal(await byName('Play preview').isEnabled(),on);
       assert.deepEqual(await numbers(),[0,0,0,true]);
     }
     async function enable(){
@@ -160,6 +161,53 @@ function galleryPage(relative){
       await home(origin+'/minimidi','keyboard');
     }
     console.log('Direct links, opt-in, immediate mute and keyboard return passed on all four views at 13 widths.');
+    // Two independent pages on the same origin. Only the explicit choice is
+    // shared. Check the actual key, including invalid values and removal.
+    const peer=await context.newPage();
+    peer.on('pageerror',e=>errors.push(e.message));
+    const stored=()=>peer.evaluate(()=>localStorage.getItem('minimidi.sound'));
+    const peerButton=name=>peer.getByRole('button',{name,exact:true});
+    await peer.goto(gallery+'object-store/#restore');
+    assert.equal(await stored(),'off');
+    await peer.evaluate(()=>localStorage.setItem('minimidi.sound','ON'));
+    await p.goto(prefix+'#saves');await initial();
+    assert.equal(await stored(),'ON');
+    await enable();await peerButton('Mute sound').waitFor();
+    assert.equal(await stored(),'on');
+    await p.reload();await initial(true);
+    await p.fill('#saveName','TAB DRAFT');
+    await play(renders.yesterday.sha256[0]);
+    await peerButton('Mute sound').click();await byName('Enable sound').waitFor();
+    assert.deepEqual(await numbers(),[1,1,1,true]);
+    assert.equal(await stored(),'off');
+    await peerButton('Enable sound').click();await byName('Mute sound').waitFor();
+    assert.deepEqual(await numbers(),[1,1,1,true]);
+    assert.equal(await p.inputValue('#saveName'),'TAB DRAFT');
+    await peerButton('Play preview').click();
+    await mute();await peerButton('Enable sound').waitFor();
+    assert.equal(await stored(),'off');
+    assert.deepEqual(await peer.evaluate(()=>{
+      const {starts,ends,muted}=window.testOutput;
+      return [starts,ends,muted];
+    }),[1,1,true]);
+    await peer.close();
+    await p.reload();await initial();
+    // A same-page storage write produces no storage event here. Simulate
+    // restoration from the back/forward cache to exercise pageshow alone.
+    await p.evaluate(()=>{
+      localStorage.setItem('minimidi.sound','on');
+      window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));
+    });
+    await initial(true);
+    await play(renders.yesterday.sha256[0]);
+    await p.evaluate(()=>{
+      localStorage.removeItem('minimidi.sound');
+      window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));
+    });
+    assert.deepEqual(await numbers(),[1,1,1,true]);
+    assert(await byName('Enable sound').isVisible());
+    await home(origin+'/minimidi','keyboard');
+    console.log('Shared preference passed both directions, reload, invalid values, pageshow, no autoplay and draft preservation.');
     await p.goto(prefix);
     await initial();await enable();
     const stable=await play();
@@ -236,7 +284,9 @@ function galleryPage(relative){
     await home(origin+'/minimidi','img');
     console.log('Working edits, snapshot, full and shared-channel restore match digital references. Draft survived.');
     for(const sub of ['object-store/','deep/object-store/']){
-      await p.goto(gallery+sub+'#restore');await initial();await enable();
+      const remembered=sub==='object-store/';
+      await p.goto(gallery+sub+'#restore');await initial(remembered);
+      if(!remembered)await enable();
       await play(renders.daybreak.sha256[1]);await mute();
       await home(gallery,sub.startsWith('deep')?'keyboard':'strong');
     }
@@ -244,6 +294,11 @@ function galleryPage(relative){
     await p.goto(pathToFileURL(path.resolve('build/Object-Store.html')).href+'#saves');
     await initial();await enable();await play(renders.yesterday.sha256[0]);await mute();
     assert.equal(await p.getAttribute('.brand','href'),'https://ai.dweomyr.it/minimidi');
+    await p.addInitScript(()=>Object.defineProperty(window,'localStorage',{
+      get(){throw new DOMException('Storage blocked','SecurityError')}
+    }));
+    await p.reload();await initial();await enable();await play(renders.yesterday.sha256[0]);await mute();
+    console.log('Blocked storage kept the toggle usable in memory.');
     assert.deepEqual(errors,[]);
     console.log('Gallery menu at both depths, wordmark click and standalone offline playback passed.');
   }finally{await browser.close()}
