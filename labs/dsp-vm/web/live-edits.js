@@ -61,7 +61,7 @@ function refresh() {
     " · " + (((now - START) % PERIOD) / RATE).toFixed(2) + " s";
   $("phase").textContent = failed ? "Fault" : ["Active", "Staged", "Queued", read(15) ? "Fading" : "Ringing out"][state];
   $("run").textContent = mode === "paused" ? "Run silent" : "Pause";
-  $("listen").textContent = mode === "audio" ? "Mute" : "▶ Listen";
+  $("listen").textContent = mode === "audio" ? "Stop listening" : "▶ Listen";
   $("run").disabled = $("listen").disabled = failed;
   $("step").disabled = failed || mode !== "paused";
   $("stage").textContent = ["","Stage A","Stage X","Stage both"][select()];
@@ -209,7 +209,7 @@ function tick() {
       }
       const node = audio.createBufferSource();
       node.buffer = buf;
-      node.connect(audio.destination);
+      node.connect(labSound.output(audio));
       playAt = Math.max(audio.currentTime, playAt);
       node.start(playAt);
       playAt += buf.duration;
@@ -262,7 +262,7 @@ function showProbes() {
         for (let i=0;i<pcm.length;++i) mono[i] = pcm[i]/131072;
         const player = opened.createBufferSource();
         player.buffer = buffer;
-        player.connect(opened.destination);
+        player.connect(labSound.output(opened));
         player.onended = () => { if (audio === opened) pause(); };
         player.start();
         $("probeStatus").textContent = button.textContent+" · "+gaps+" silent blocks";

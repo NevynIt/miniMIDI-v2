@@ -12,7 +12,7 @@ errors = []
 examples = Path(__file__).resolve().parents[1] / "examples"
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch()
+    browser = pw.chromium.launch(args=["--mute-audio", "--disable-audio-output"])
     page = browser.new_page(**pw.devices["Pixel 7"])
     page.set_default_timeout(5000)
     page.context.on("weberror", lambda e: errors.append(str(e.error)))
@@ -28,6 +28,7 @@ with sync_playwright() as pw:
     """)
     el = page.locator
     page.goto(url)
+    el("#soundToggle").tap()
     el('nav a[href="#assembly"]').tap()
     expect(el("#pitchHz")).to_have_text("220 Hz")
     expect(el("#pitchPath")).to_contain_text("R12 = 0.2")
@@ -136,6 +137,7 @@ with sync_playwright() as pw:
             "document.documentElement.scrollWidth <= innerWidth"
         ), target
     page.goto(url + "#native")
+    el("#soundToggle").tap()
     expect(el("#hearFM")).to_be_enabled()
     played = page.evaluate("window.started")
     for route, carriers in [(5, 3), (32, 6), (1, 2)]:

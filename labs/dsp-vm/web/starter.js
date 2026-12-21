@@ -55,7 +55,7 @@ function stop() {
 }
 async function listen() {
   if (player) return stop()
-  const audio = new Audio(url)
+  const audio = labSound.media(new Audio(url))
   player = audio
   audio.volume = 0.18
   el('play').textContent = '■ Stop'

@@ -96,7 +96,7 @@ function enable() {
     node.port.onmessage = event=>live(event.data)
     const gain = ac.createGain()
     gain.gain.value=.36
-    node.connect(gain).connect(ac.destination)
+    node.connect(gain).connect(labSound.output(ac))
   })().catch(error=>{
     console.error(error)
     errorText='Live keys need Web Audio over HTTPS. Replay is still available.'
@@ -264,7 +264,7 @@ function render(name) {
     (track.wet?' Ember is on.':'')
   el('report').textContent=m[9]+' peak voices · '+m[14]+' starved blocks · '+m[15]+' clips · '+track.hash
   url=URL.createObjectURL(wav([waveform,right],audioRate,true))
-  clip=new Audio(url)
+  clip=labSound.media(new Audio(url))
   clip.volume=.45
   clip.onended=()=>{pause();position(track.frames/audioRate)}
   el('save').href=url

@@ -2,7 +2,13 @@
 
 **[Open the DSP demos](https://ai.dweomyr.it/minimidi/dsp-vm/demos.html)** · [Listen to Undertow](https://ai.dweomyr.it/minimidi/dsp-vm/undertow.html) · [See the SD streaming limit](https://ai.dweomyr.it/minimidi/dsp-vm/streaming.html)
 
+Every page starts silent. Choose **Enable sound**, then play a preview, a score or a key. **Mute sound** cuts browser output immediately. Recording and WAV export keep their original levels. Select the miniMIDI logo to return to the Labs index.
+
+Try [One sweep, three controls](https://ai.dweomyr.it/minimidi/dsp-vm/sweep.html). Play **Score**, then **Add knob**. A short phrase follows the plotted colour, feedback and pan. The other views stretch tiny timing differences or compare the final settings after a jump.
+
 In Undertow, press **Listen**, then **Show five edits** and **Listen** again. The cursor follows the same samples you can save as WAV.
+
+The FM charts play the reference score at the selected voice count. Missed deadlines stay on the charts. Streaming uses the test cues with public Night Shift sounds. The opcode guide turns the before and after values into notes. Studio’s Pulse controls chord brightness through CC74. Runaway previews a repaired copy while the editor keeps the fault.
 
 **[Play Night Shift](https://ai.dweomyr.it/minimidi/dsp-vm/night.html)** · Hold **Space**, play **S** on Soft Keys, then **2 · D** for Reed and **3 · H** for Halo. Try **Remove Chime.wav** while they ring. [R76 comparison and R55 replay](r76/README.md).
 
@@ -97,7 +103,9 @@ Use `0.0.0.0` inside the Labs container and `127.0.0.1` for local development ou
 
 For a hosted build, serve the whole `dist/` directory, including `assets-<hash>/`. The HTML links to one build of the JavaScript, worklets, WASM, styles and examples together. Revalidate HTML on navigation. Versioned assets can be cached across visits.
 
-Open [the workbench](http://localhost:8101) or its [interactive guide](http://localhost:8101/guide.html). The workbench runs locally. No server-side DSP, Patchbay, Lua interpreter or board is required. Use localhost or HTTPS for the audio worklet and device permissions. **Play** enables audio. Use headphones at low volume before monitoring a microphone. **Stop** releases the input.
+Check the served pages with `node tests/sound.cjs http://localhost:8101/`. For a nested gallery preview use `node tests/sound.cjs http://localhost:8000/dsp-vm/ ../`. Chromium stays muted while checking the actual playback gates, rendered samples and menu links.
+
+Open [the workbench](http://localhost:8101) or its [interactive guide](http://localhost:8101/guide.html). The workbench runs locally. No server-side DSP, Patchbay, Lua interpreter or board is required. Use localhost or HTTPS for the audio worklet and device permissions. Choose **Enable sound** and **Play** for live audio. Use headphones at low volume before monitoring a microphone. **Stop** releases the input.
 
 | Try | What to do |
 |---|---|

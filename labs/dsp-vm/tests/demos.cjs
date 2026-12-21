@@ -184,6 +184,7 @@ async function check(browser, width) {
   await layout();
   for (const dest of links) {
     await page.goto(dest);
+    await page.click("#soundToggle");
     const url = new URL(dest);
     switch (url.pathname.split("/").pop()) {
       case "night.html":

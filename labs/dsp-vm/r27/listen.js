@@ -28,7 +28,7 @@ player=(()=>{
     if(audio && !audio.paused){audio.pause();return}
     if(!audio){
       url=URL.createObjectURL(new Blob([waveBytes()],{type:"audio/wav"}));
-      audio=new Audio(url);
+      audio=labSound.media(new Audio(url));
       audio.onpause=()=>{
         cancelAnimationFrame(tick);
         button.textContent="▶ Resume";

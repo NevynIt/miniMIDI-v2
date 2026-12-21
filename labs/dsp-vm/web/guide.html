@@ -95,8 +95,10 @@
               <div class="byteFields" id="fields" aria-label="Instruction encoding"></div>
               <div class="experiment">
                 <div id="watch" aria-live="polite"></div>
+                <button id="hearStep" aria-describedby="hearHelp" disabled>▶ Hear step</button>
                 <button class="primary" id="step" disabled>Step →</button>
               </div>
+              <p id="hearHelp">Hear each watched value before and after the instruction. Higher values play higher notes. This runs a separate copy.</p>
               <p id="error" role="alert" hidden></p>
             </div>
             <div id="related"></div>
@@ -105,7 +107,7 @@
       </section>
       <section id="tour">
         <h2>Lab tour</h2>
-        <p class="intro">Pick a patch. Each link opens a fresh bench so your current draft stays put.</p>
+        <p class="intro">Pick a patch, then choose Enable sound on its bench. Each link opens a fresh bench so your current draft stays put.</p>
         <div class="cards">
           <article>
             <span class="number">01 / PLAY</span>

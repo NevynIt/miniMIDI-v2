@@ -46,7 +46,7 @@
       <a class="action studioLink" href="studio.html">Studio · MIDI &amp; trace ↗</a>
       <a class="action" id="help" href="guide.html" target="_blank" rel="noopener">Guide ↗</a>
     </header>
-    <main>
+    <main inert>
       <section class="toolbar">
         <label class="stack"
           >Example patch<select id="patch">
@@ -77,6 +77,7 @@
         <input id="audioFile" type="file" accept="audio/*" hidden />
         <select id="device" hidden aria-label="Input device"></select>
         <div class="spacer"></div>
+        <button id="audition" disabled>▶ Preview patch</button>
         <button id="play" class="primary">▶　Play</button>
         <button id="stop">■　Stop</button>
         <button id="record" title="Record the output and download a WAV">●　Record</button>

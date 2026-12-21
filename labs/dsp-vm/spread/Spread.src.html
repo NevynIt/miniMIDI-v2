@@ -44,9 +44,9 @@ const captions=[
   "Sixteen voices per board. One job crossed the line, but the two-slot lead absorbed it. Both takes matched the single-renderer software reference. This is the fixture’s limit."
 ];
 function show(i){
- document.querySelectorAll("button").forEach((b,k)=>b.setAttribute("aria-pressed",i===k));
+ document.querySelectorAll("nav button").forEach((b,k)=>b.setAttribute("aria-pressed",i===k));
  document.getElementById("bars").innerHTML=values[i].map((us,j)=>'<div class="row"><span>Board '+ "ABC"[j]+'</span><div><i style="width:'+us/8+'%"></i></div><span>'+us+' µs</span></div>').join("");
  document.getElementById("detail").textContent=captions[i];
 }
-document.querySelectorAll("button").forEach((b,k)=>b.onclick=()=>show(k));show(2)
+document.querySelectorAll("nav button").forEach((b,k)=>b.onclick=()=>show(k));show(2)
 </script></html>

@@ -6,6 +6,7 @@ from base64 import b64encode
 from hashlib import sha256
 from pathlib import Path
 from shutil import copyfile
+from page_sound import with_sound
 
 
 def streaming_takes():
@@ -39,6 +40,7 @@ files["r35.js"] = Path("build-r35/r35.js")
 files["r64.js"] = Path("build-r64/r64.mjs")
 files["r70.js"] = Path("build-r70/r70.mjs")
 files["r76.wasm"] = Path("build-r76/r76.wasm")
+files["preview-fm.js"] = Path("build-sound/fm.mjs")
 for dataset in ("summary.csv", "links.csv"):
     files["r82-" + dataset] = Path("r82/results") / dataset
 for dataset in ("render.csv", "arm.csv", "host.csv", "events.json"):
@@ -84,12 +86,20 @@ pages = {
     "undertow.html": Path("build-r27/undertow.web.html"),
 }
 pages.update({p.name: p for p in web.glob("*.html")})
+# Preserve an existing local review and keep it out of clean gallery builds.
+review = dist / "dsp-buffer-review.html"
+if review.exists():
+    pages[review.name] = review
 for filename, page in pages.items():
     html = page.read_text().replace(
         '<link rel="stylesheet" href="kit.css" data-ve-kit>',
         '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         '<link rel="stylesheet" href="plots.css">',
     )
+    if filename == "demos.html":
+        takes = json.loads(Path("r76/results/events.json").read_text())
+        take = next(x for x in takes if x["name"] == "handoff")
+        html = html.replace("NIGHT_HANDOFF", json.dumps(take, separators=(",", ":")))
     if filename == "night.html":
         results = Path("r76/results")
         takes = json.loads((results / "events.json").read_text())
@@ -149,6 +159,7 @@ for filename, page in pages.items():
             'href="TIDE.TXT"',
             'href="data:text/plain;base64,' + b64encode(rack).decode() + '"',
         )
+    html = with_sound(filename, html)
     for name in files:
         if name.endswith((".js", ".css")) or name.startswith(("r70-", "r76-", "r82-")):
             html = html.replace(f'"{name}"', f'"{version}/{name}"')

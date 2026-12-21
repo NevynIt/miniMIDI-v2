@@ -130,6 +130,7 @@ function numbers() {
     show('Full FM gate maps',m.gates + ' workers','Keep the inputs, or spend those bits on gates for up to ' + m.gatesNoAudio + ' workers. Excludes new grants.')
   }
   const take = score[(m.returns || 5)-1]
+  el('headroom').dataset.parts = take.workers
   const trim = Math.max(0,20*Math.log10(take.peakBeforeClamp / 32767))
   el('headroom').textContent = take.workers + ' parts · ' + take.clippedFrames + ' clipped frames out of 105,600. ' +
     (trim ? 'Reduce the sum by at least ' + (Math.ceil(trim*10)/10).toFixed(1) + ' dB for this score.' : 'This take fits at unity gain.')

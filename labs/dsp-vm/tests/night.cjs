@@ -3,25 +3,13 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const root=new URL(process.argv[2]||'http://localhost:8101/')
-// Worklet fetches may bypass Playwright's page route. Loopback supplies a
-// secure context with the same nested URLs as the HTTPS lab.
-const http=require('node:http')
-const prefix='/minimidi/dsp-vm/'
-const local=http.createServer(async(req,res)=>{
-  const path=req.url.slice(prefix.length)
-  if(!req.url.startsWith(prefix)||!/^(assets-[a-f0-9]+\/)?[\w.-]+$/.test(path)) {
-    res.writeHead(404);res.end();return
-  }
-  const src=await fetch(new URL(path,root))
-  res.writeHead(src.status,{'Content-Type':src.headers.get('content-type')})
-  res.end(Buffer.from(await src.arrayBuffer()))
-})
+const previewServer=require('./preview-server.cjs')
 
 ;(async()=>{
   const browser=await chromium.launch({args:['--mute-audio','--disable-audio-output','--disable-background-networking']})
+  const local=await previewServer(root)
   try {
-    await new Promise(resolve=>local.listen(0,'127.0.0.1',resolve))
-    const origin='http://127.0.0.1:'+local.address().port+prefix
+    const origin=local.url.href
     const page=await browser.newPage({viewport:{width:375,height:855},hasTouch:true})
     page.setDefaultTimeout(6000)
     const errors=[]
@@ -46,10 +34,12 @@ const local=http.createServer(async(req,res)=>{
           return ac
         }
       }
-      window.Audio=class {pause(){}}
+      window.Audio=class extends EventTarget {pause(){}}
     })
     await page.goto(origin+'night.html')
     await page.waitForSelector('main:not([inert])')
+    await page.click('#soundToggle')
+    await page.locator('#soundToggle').blur()
     await page.keyboard.down('Space')
     await page.keyboard.down('s')
     await page.waitForFunction(()=>window.worklet)
