@@ -1,0 +1,138 @@
+{
+  "timing": {
+    "blocks": 3467,
+    "nominalUs": 3467000,
+    "elapsedUs": 3466995,
+    "errorUs": -5,
+    "meanRenderUs": 74.13,
+    "worstRenderUs": 141,
+    "maxIntervalUs": 1035,
+    "sofErrors": 0,
+    "late": 0
+  },
+  "lostReplyCloseUs": 73420,
+  "played": 166416,
+  "captured": 204480,
+  "leading": 21984,
+  "tail": 16080,
+  "pcmSHA256": "51e91d060953dee6fb0176d4454f18362bce599fa2f84fe910f44656e8db9215",
+  "fnv": "1552f010",
+  "mismatch": 0,
+  "windows": [
+    {
+      "label": "Reopen",
+      "revision": 3,
+      "begin": 22224,
+      "end": 44640,
+      "frames": 22416,
+      "ms": 467,
+      "nonzero": 22406
+    },
+    {
+      "label": "Lost reply",
+      "revision": 4,
+      "begin": 63168,
+      "end": 99120,
+      "frames": 35952,
+      "ms": 749,
+      "nonzero": 33220
+    },
+    {
+      "label": "Panel replay",
+      "revision": 6,
+      "begin": 110256,
+      "end": 135072,
+      "frames": 24816,
+      "ms": 517,
+      "nonzero": 24808
+    }
+  ],
+  "baseline": {
+    "played": 23280,
+    "packets": 412,
+    "input": 1,
+    "short": 0,
+    "gap": 3645,
+    "peak": 104,
+    "skip": 0,
+    "transport": 4,
+    "hash": 1428444027,
+    "opens": 2,
+    "closes": 1,
+    "down": 0,
+    "up": 0,
+    "drops": 0,
+    "active": 0,
+    "worst": 0,
+    "elapsed": 0,
+    "interval": 0,
+    "sofErrors": 0,
+    "late": 0,
+    "spent": 0
+  },
+  "final": {
+    "played": 189696,
+    "packets": 4265,
+    "input": 0,
+    "short": 0,
+    "gap": 3645,
+    "peak": 141,
+    "skip": 0,
+    "transport": 6,
+    "hash": 357756944,
+    "opens": 5,
+    "closes": 4,
+    "down": 133536,
+    "up": 158352,
+    "drops": 0,
+    "active": 3467,
+    "worst": 141,
+    "elapsed": 3466995,
+    "interval": 1035,
+    "sofErrors": 0,
+    "late": 0,
+    "spent": 256998
+  },
+  "settings": [
+    {
+      "action": "Studio connected",
+      "value": "read\tplay\t0",
+      "frame": 0
+    },
+    {
+      "action": "partial line discarded at disconnect",
+      "value": "incomplete\tplay\t0",
+      "classification": "derived from readback"
+    },
+    {
+      "action": "APC without Studio",
+      "value": "applied\tfirstNote\t1"
+    },
+    {
+      "action": "Studio reconnected",
+      "value": "read\tfirstNote\t1",
+      "frame": 0
+    },
+    {
+      "action": "Studio write visible to APC",
+      "value": "applied\tplay\t2",
+      "frame": 0
+    },
+    {
+      "action": "APC armed Play",
+      "value": "applied\tplay\t2",
+      "classification": "derived from readback",
+      "frame": 0
+    },
+    {
+      "action": "Studio change during take",
+      "value": "busy\tplay\t2",
+      "frame": 16944
+    },
+    {
+      "action": "Studio retry after Stop",
+      "value": "applied\tfirstNote\t3",
+      "frame": 20592
+    }
+  ]
+}

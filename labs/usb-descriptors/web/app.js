@@ -35,7 +35,7 @@ function showError(message) {
   if (message) $("error").scrollIntoView({ block: "nearest" });
 }
 let hub;
-const reports = ["concert", "roles", "hub", "weact", "timing"];
+const reports = ["concert", "roles", "hub", "weact", "timing", "sessions"];
 function view(id) {
   if (page === "hub" && id !== page) hub?.stop();
   if (page === "bench" && id !== page) studio.stop();
@@ -1217,3 +1217,171 @@ function timingReport() {
   show(available);
 }
 timingReport();
+
+// R84. The session owns only its partial line and pending replies.
+// Refresh from the applied settings owner on every new attachment.
+function recordingSession() {
+  const panel = $("s84-controls"), link = $("s84-link");
+  const controls = panel.querySelectorAll("[data-session]");
+  const message = (s) => ($("s84-response").textContent = s);
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const buttons = [link, ...controls];
+  let port, reader, writer, remainder = "", latest;
+  $("s84-jump").onclick = (e) => {
+    e.preventDefault();
+    panel.scrollIntoView();
+    link.focus({preventScroll:true});
+  };
+  function update(busy) {
+    panel.setAttribute("aria-busy", String(busy));
+    link.textContent = port ? "Disconnect" : "Connect R84";
+    buttons.forEach((b) => (b.disabled = busy || (b !== link && !port)));
+  }
+  async function close() {
+    try {
+      if (reader) {
+        try { await reader.cancel(); } finally { reader.releaseLock(); }
+      }
+    } finally {
+      writer?.releaseLock();
+      const p = port;
+      port = reader = writer = latest = null;
+      remainder = "";
+      for (const id of ["mode","revision","storage","frame"]) $("s84-" + id).textContent = "—";
+      if (p) await p.close();
+    }
+  }
+  async function connect() {
+    if (!navigator.serial) throw Error("Use Chrome or Edge on HTTPS or localhost.");
+    port = await navigator.serial.requestPort({filters:[{usbVendorId:0xcafe,usbProductId:0x4084}]});
+    await port.open({baudRate:115200});
+    await port.setSignals({dataTerminalReady:true});
+    reader = port.readable.getReader();
+    writer = port.writable.getWriter();
+    await wait(60);
+  }
+  const send = (s) => writer.write(new TextEncoder().encode(s));
+  async function ask(line) {
+    await send(line + "\n");
+    const until = performance.now() + 1800;
+    while (!remainder.includes("\n")) {
+      let timer;
+      const timeout = new Promise((_,reject) => {
+        timer = setTimeout(() => reject(Error("Reply missing. Reconnect to read back.")), until-performance.now());
+      });
+      const {done,value} = await Promise.race([reader.read(),timeout]).finally(() => clearTimeout(timer));
+      if (done) throw Error("Control session ended. Reconnect to read back.");
+      remainder += new TextDecoder().decode(value);
+      if (remainder.length>1024) throw Error("Unexpected Studio response.");
+    }
+    const cut = remainder.indexOf("\n");
+    const response = remainder.slice(0,cut).trim();
+    remainder = remainder.slice(cut+1);
+    return response;
+  }
+  async function readback(answer) {
+    const current = await ask("mm.seq.recordStart()");
+    const match = /^read\t(play|firstNote)\t(\d+)$/.exec(current);
+    if (!match) throw Error("Unexpected settings reply.");
+    const storage = await ask("mm.seq.storage()");
+    const state = await ask("mm.seq.state()");
+    const scope = await ask("!scope");
+    const v = storage.split("\t"), t = state.split("\t");
+    if (v.length!==5 || v[0]!=="ramOnly" || t.length!==5 || !scope.startsWith("played=")) {
+      throw Error("Unknown Studio build.");
+    }
+    latest = match[1];
+    $("s84-mode").textContent = latest==="play" ? "On Play" : "First note";
+    $("s84-revision").textContent = match[2];
+    $("s84-storage").textContent = v[2]==="dirty" ? "RAM · modified" : "RAM · baseline";
+    $("s84-frame").textContent = t[0]==="true" ? Number(t[3]).toLocaleString("en-US")+" frames" :
+      Number(t[1])>=0 ? "Armed" : "Stopped";
+    message(answer?.startsWith("busy") ? "Busy · Mode unchanged. Stop before editing." :
+      "Board readback · " + current.replaceAll("\t"," ") + " · media closed");
+    return {answer,current,storage,state,scope};
+  }
+  async function act(key) {
+    if (key==="link") {
+      if (port) {
+        await close();
+        message("Disconnected · Reconnect to read the current state.");
+        return;
+      }
+      await connect();
+      return readback();
+    }
+    if (key==="lost" || key==="partial") {
+      const mode = latest==="play" ? "firstNote" : "play";
+      if (key==="partial") await send("mm.seq.recordStart('fir");
+      else await send("local a,b,c=mm.seq.recordStart('"+mode+"'); mm.sleep(600); print(a,b,c)\n");
+      await wait(65);
+      await close();
+      message("Disconnected · Outcome unknown. Reconnect to read back before retrying.");
+      return;
+    }
+    const cmd = {
+      play:"mm.seq.recordStart('play')", firstNote:"mm.seq.recordStart('firstNote')",
+      start:"mm.seq.play()", stop:"mm.seq.stop()", arm:"mm.seq.record(3)"
+    }[key];
+    return readback(cmd ? await ask(cmd) : null);
+  }
+  for(const button of buttons) button.onclick=async()=>{
+    update(true);
+    delete panel.dataset.result;
+    try {
+      const result=await act(button.dataset.session || "link");
+      panel.dataset.result=JSON.stringify(result || {closed:true});
+    } catch (e) {
+      await close().catch(()=>{});
+      message(e.message);
+      panel.dataset.result=JSON.stringify({error:e.message});
+    } finally { update(false); }
+  };
+  update(false);
+}
+recordingSession();
+
+// A silent, recorded take. Waveform and DTR markers come from the same
+// verified run. No serial port or audio client is opened by this view.
+function sessionTrace() {
+  const take = JSON.parse($("s84-data").textContent);
+  if (!take) {
+    $("s84-report").hidden = true;
+    return;
+  }
+  const {played, mismatch, windows, timing, peaks} = take;
+  const number = n => n.toLocaleString("en-US");
+  const x = frame => 960 * frame / played;
+  const svg = $("s84-wave");
+  const peak = Math.max(...peaks);
+  const bars = peaks.map((value, i) => {
+    const h = Math.max(0.7, value / peak * 49);
+    return 'M' + (i*4+2) + ' ' + (61-h) + 'v' + (h*2);
+  });
+  svg.innerHTML = windows.map(w =>
+    '<rect x="' + x(w.begin) + '" width="' + x(w.frames) + '" height="122"/>').join("") +
+    '<path d="' + bars.join(" ") + '" stroke-width="2.4"/>';
+  $("s84-take").textContent = number(played) + " stereo frames · " + mismatch +
+    " mismatches · " + timing.sofErrors + " USB frame gaps";
+  $("s84-cost").textContent = "Rendering, checksum and queueing took " + timing.meanRenderUs +
+    " µs on average and " + timing.worstRenderUs + " µs at worst per 1,000 µs packet. This measures part of one core.";
+  const stories = [
+    "Studio reopened. First note was still selected.",
+    "Studio sent On Play, then closed before the reply. Readback confirmed the change without a retry.",
+    "The UART replay chose On Play while Studio was away. Both controls read the same revision."
+  ];
+  const buttons = windows.map((w, index) => {
+    const b = document.createElement("button");
+    b.innerHTML = "<span>0" + (index + 1) + "　" + w.label + "</span><b>" + w.ms + " ms</b>";
+    b.onclick = () => {
+      buttons.forEach((v, i) => v.setAttribute("aria-pressed", i === index));
+      svg.querySelectorAll("rect").forEach((r, i) => r.classList.toggle("selected", i === index));
+      $("s84-caption").textContent = "Rev " + w.revision + " · " + number(w.frames) +
+        " frames while disconnected. " + stories[index];
+    };
+    $("s84-picks").append(b);
+    return b;
+  });
+  buttons[1].click();
+}
+sessionTrace();

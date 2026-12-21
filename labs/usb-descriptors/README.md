@@ -2,6 +2,8 @@
 
 **[miniMIDI Studio](STUDIO.md)** · **[Pico RP2040 UF2](artifacts/miniMIDI-studio-pico.uf2)** · **[Pico 2 RP2350 UF2](artifacts/miniMIDI-studio-pico2.uf2)** · [Listen to all six sets with live CPU traces](https://nevynit.github.io/miniMIDI-v2/studio/Studio.html) · [Measurements](artifacts/studio-results.json)
 
+**[R84 · Studio reconnect](https://ai.dweomyr.it/minimidi/usb-descriptors/#sessions)** · Inspect three control disconnects while Glass Tide plays on A. [All 166,416 stereo frames matched](r84/README.md).
+
 **[R45 · A note’s round trip](https://ai.dweomyr.it/minimidi/usb-descriptors/#timing)** · [APC keys → C → Studio Zero → digital return](r45/README.md). Compare idle and busy pads, note by note.
 
 **[WeAct Studio · R80](https://ai.dweomyr.it/minimidi/usb-descriptors/#weact)** · **[Download kit](artifacts/miniMIDI-WeAct-Studio.zip)** · [16 MiB WeAct RP2350B UF2](artifacts/miniMIDI-WeAct-Studio.uf2) · [Uploader](r80/upload.py) · [Play and update](r80/README.md) · [Offline tests and build](r80/RESULTS.md)

@@ -38,7 +38,9 @@
           <button data-page="hub">Hub</button>
           <button data-page="weact">WeAct</button>
           <button data-page="timing">Latency</button>
+          <button data-page="sessions">Reconnect</button>
         </nav>
+        <span class="s84-badge">Studio · R84</span>
         <span class="r45-badge">Silent trace</span>
         <span class="w80-badge">Device preview</span>
         <span class="r29-badge">Silent replay</span>
@@ -62,6 +64,65 @@
         <a href="ensemble-pico.uf2" download="miniMIDI-ensemble-pico.uf2">Pico ↓</a>
         <a href="ensemble-pico2.uf2" download="miniMIDI-ensemble-pico2.uf2">Pico 2 ↓</a></span>
       </div>
+      <section id="sessions-view" aria-labelledby="s84-title" hidden>
+        <div class="r45-hero">
+          <div>
+            <p class="r45-caption">R84　/　Studio · Glass Tide · RP2040</p>
+            <h1 id="s84-title">The music keeps playing</h1>
+            <p>Close Studio’s USB control session. Let the Pico keep time. Reopen and read the applied setting.</p>
+          </div>
+          <a class="button" href="#s84-controls" id="s84-jump">Try the controls ↓</a>
+        </div>
+        <section id="s84-report" class="s84-panel" aria-label="Recorded bench results">
+          <div class="between">
+            <h2>Three gaps in control</h2>
+            <span class="r45-caption">MEASURED　/　A · USB · 48 kHz</span>
+          </div>
+          <div id="s84-take"></div>
+          <svg id="s84-wave" viewBox="0 0 960 122" preserveAspectRatio="none" role="img"
+               aria-label="Stereo return with three shaded intervals when Studio was disconnected"></svg>
+          <div id="s84-picks" role="group" aria-label="Inspect a disconnect"></div>
+          <div id="s84-caption" aria-live="polite"></div>
+          <details>
+            <summary>What ran where?</summary>
+            <p>One RP2040 ran the sequencer, Lua controls and fixed-point Soft Keys. Chromium drove Studio through a Python bridge to the board’s USB serial port. The PC checked every stereo frame against a local render.</p>
+            <p>USB stayed plugged in. The PC replayed APC actions over UART. The test used a read-only settings baseline and left the card closed.</p>
+            <p><b>Before playback</b> · A partial command left revision 0 intact. Editing during a take returned <code>busy play 2</code>. After Stop, Studio applied <code>firstNote 3</code>.</p>
+            <p id="s84-cost"></p>
+          </details>
+        </section>
+        <div id="s84-controls" class="s84-panel">
+          <div class="between">
+            <h2>Studio · Recording</h2>
+            <button id="s84-link">Connect R84</button>
+          </div>
+          <p>Requires the temporary R84 image. Connect over Web Serial. Edits are in RAM only.</p>
+          <div class="s84-fields">
+            <span>Start mode <b id="s84-mode">—</b></span>
+            <span>Revision <b id="s84-revision">—</b></span>
+            <span>Storage <b id="s84-storage">—</b></span>
+            <span>Transport <b id="s84-frame">—</b></span>
+          </div>
+          <div class="s84-buttons">
+            <button data-session="play">On Play</button>
+            <button data-session="firstNote">On first note</button>
+            <button data-session="read">Read back</button>
+            <button data-session="start">▶ Start</button>
+            <button data-session="arm">Arm track 3</button>
+            <button data-session="stop">■ Stop</button>
+          </div>
+          <details>
+            <summary>Test a broken connection</summary>
+            <p>Start playback, then lose the reply. Reconnect to see which mode the board applied. No automatic retries.</p>
+            <div class="s84-buttons">
+              <button data-session="lost">Change mode and lose reply</button>
+              <button data-session="partial">Drop half a command</button>
+            </div>
+          </details>
+          <p id="s84-response" role="status">Disconnected · The trace above is read-only.</p>
+        </div>
+        <script type="application/json" id="s84-data">{"played":166416,"mismatch":0,"windows":[{"label":"Reopen","revision":3,"begin":22224,"end":44640,"frames":22416,"ms":467,"nonzero":22406},{"label":"Lost reply","revision":4,"begin":63168,"end":99120,"frames":35952,"ms":749,"nonzero":33220},{"label":"Panel replay","revision":6,"begin":110256,"end":135072,"frames":24816,"ms":517,"nonzero":24808}],"timing":{"blocks":3467,"nominalUs":3467000,"elapsedUs":3466995,"errorUs":-5,"meanRenderUs":74.13,"worstRenderUs":141,"maxIntervalUs":1035,"sofErrors":0,"late":0},"peaks":[1139,1682,1570,1423,1250,1078,1016,1016,1016,1016,1016,1016,1016,1016,1016,1016,1016,1016,1434,2024,1910,1796,1684,1594,1598,1603,1595,1551,1506,1435,1461,1417,1372,1326,1282,1236,1191,1145,1099,1054,1018,1016,1016,1016,1016,1016,1016,1016,1016,1016,1016,1016,1016,1016,947,869,791,733,655,578,500,437,793,1230,1142,966,790,660,610,610,610,604,557,514,470,423,383,336,295,353,1167,1354,1217,1112,966,826,803,803,803,803,803,803,803,803,803,803,803,803,768,707,645,584,538,477,415,354,633,1382,1293,1113,933,843,726,726,726,726,726,726,726,726,726,726,726,726,723,675,619,571,515,460,411,356,307,252,203,148,99,44,0,0,0,189,1332,1491,1353,1215,1077,940,910,910,910,910,910,910,910,910,910,910,910,1028,1924,1791,1798,1672,1546,1516,1459,1519,1516,1461,1406,1404,1350,1295,1239,1115,1183,1127,1071,1015,940,959,913,910,910,910,910,910,910,910,910,910,910,910,910,889,827,765,703,641,558,496,434,372,915,1231,1026,923,718,634,610,610,610,594,545,504,462,414,372,325,282,319,1378,1411,1302,1084,897,803,803,803,803,803,803,803,803,803,803,803,803,803]}</script>
+      </section>
       <section id="timing-view" aria-labelledby="r45-title" hidden>
         <div class="r45-hero">
           <div>

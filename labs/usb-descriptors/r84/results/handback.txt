@@ -1,0 +1,54 @@
+2026-12-21T00:39:39Z Operator absent, registry matched USB(path='3-1', bus='3', addr='85', serial='E6625887D3712437', kind='hub', ports=('/dev/lab-serial/ttyACM0', '/dev/lab-serial/ttyACM1', '/dev/lab-serial/ttyACM2', '/dev/lab-serial/ttyACM3'))
+2026-12-21T00:39:39Z OK STATUS slot=0 active=0 epoch=10095 queued=0 pending=0
+2026-12-21T00:39:39Z OK INFO serial=E6625887D3712437 board=waveshare_rp2040_zero profile=bench proto=1 run=0
+2026-12-21T00:39:39Z OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+2026-12-21T00:39:39Z OK PINS slot=1 swclk=26 swdio=27 tx=28 rx=29 run=255 run_enabled=0 uart=pio
+2026-12-21T00:39:39Z OK DIAG slot=1 enabled=0 baud=115200 rx=6502680 tx=2613175 overflow=13 errors=12
+2026-12-21T00:39:39Z SWD deselected, bridges off, OE and pulls 0
+probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+slot=1 role=A id=0 uid=5044187888936B1C
+heartbeat 148000714 148181535
+verified 1 49152 bytes, GP18-20 and PIO idle
+2026-12-21T00:39:40Z web-A-01604f693d9d GP2-22 released
+2026-12-21T00:39:40Z OK STATUS slot=0 active=0 epoch=10099 queued=0 pending=0
+2026-12-21T00:39:40Z OK INFO serial=E6625887D3712437 board=waveshare_rp2040_zero profile=bench proto=1 run=0
+2026-12-21T00:39:40Z OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+2026-12-21T00:39:40Z OK PINS slot=1 swclk=26 swdio=27 tx=28 rx=29 run=255 run_enabled=0 uart=pio
+2026-12-21T00:39:40Z OK DIAG slot=1 enabled=0 baud=115200 rx=6502716 tx=2613176 overflow=13 errors=12
+2026-12-21T00:39:40Z SWD deselected, bridges off, OE and pulls 0
+2026-12-21T00:39:40Z Operator absent, registry matched USB(path='3-1', bus='3', addr='85', serial='E6625887D3712437', kind='hub', ports=('/dev/lab-serial/ttyACM0', '/dev/lab-serial/ttyACM1', '/dev/lab-serial/ttyACM2', '/dev/lab-serial/ttyACM3'))
+2026-12-21T00:39:40Z Reviewed cb59c0908a6e9d51d4eedb7e565a16650ba20ac2d425abc09ee659b6a11f27f9 padded bytes 401408
+probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+2026-12-21T00:39:49Z A prior extent 401408 a78fd03e3f32559d25ee24bea14ee82da10104da10a7d81f11c7bce3ad53a4fc
+2026-12-21T00:40:21Z Installed 5044187888936B1C 401408 bytes verified
+2026-12-21T00:40:22Z PC native 5-1 ['5044187888936B1C', 'cafe', '4084', 'miniMIDI Studio R84'] ['02', '0a', '01', '01'] /dev/lab-serial/ttyACM5 /dev/snd/pcmC2D0c capture only
+2026-12-21T00:40:24Z Core clocks (2214592513, 2399332, 2399357) (2214592513, 2707084, 2707065)
+2026-12-21T00:40:24Z GP2-22 released, PIO idle. USB verified before control
+2026-12-21T00:40:24Z OK STATUS slot=0 active=0 epoch=10103 queued=0 pending=0
+2026-12-21T00:40:24Z OK INFO serial=E6625887D3712437 board=waveshare_rp2040_zero profile=bench proto=1 run=0
+2026-12-21T00:40:24Z OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+2026-12-21T00:40:24Z OK PINS slot=1 swclk=26 swdio=27 tx=28 rx=29 run=255 run_enabled=0 uart=pio
+2026-12-21T00:40:24Z OK DIAG slot=1 enabled=0 baud=115200 rx=6502716 tx=2613176 overflow=13 errors=12
+2026-12-21T00:40:24Z SWD deselected, bridges off, OE and pulls 0
+2026-12-21T00:40:25Z PC native 5-1 ['5044187888936B1C', 'cafe', '4084', 'miniMIDI Studio R84'] ['02', '0a', '01', '01'] /dev/lab-serial/ttyACM5 /dev/snd/pcmC2D0c capture only
+2026-12-21T00:40:25Z PC native 5-1 ['5044187888936B1C', 'cafe', '4084', 'miniMIDI Studio R84'] ['02', '0a', '01', '01'] /dev/lab-serial/ttyACM5 /dev/snd/pcmC2D0c capture only
+2026-12-21T00:40:26Z PC native 5-1 ['5044187888936B1C', 'cafe', '4084', 'miniMIDI Studio R84'] ['02', '0a', '01', '01'] /dev/lab-serial/ttyACM5 /dev/snd/pcmC2D0c capture only
+2026-12-21T00:40:28Z PC native 5-1 ['5044187888936B1C', 'cafe', '4084', 'miniMIDI Studio R84'] ['02', '0a', '01', '01'] /dev/lab-serial/ttyACM5 /dev/snd/pcmC2D0c capture only
+2026-12-21T00:40:29Z PC native 5-1 ['5044187888936B1C', 'cafe', '4084', 'miniMIDI Studio R84'] ['02', '0a', '01', '01'] /dev/lab-serial/ttyACM5 /dev/snd/pcmC2D0c capture only
+2026-12-21T00:40:29Z PC native 5-1 ['5044187888936B1C', 'cafe', '4084', 'miniMIDI Studio R84'] ['02', '0a', '01', '01'] /dev/lab-serial/ttyACM5 /dev/snd/pcmC2D0c capture only
+Panel replay mm.seq.storage() ramOnly	play	clean	0	mediaClosed
+2026-12-21T00:40:31Z Core clocks (2214592513, 9471314, 9471354) (2214592513, 9517306, 9517277)
+2026-12-21T00:41:03Z Restored 5044187888936B1C 401408 bytes verified
+probe-hub-workbench.uf2 a24b2616d51f8cf846436988ab9f45d086dbec57036b73c0a6ae242bef622c30
+slot=1 role=A id=0 uid=5044187888936B1C
+heartbeat 7621186 7803060
+verified 1 49152 bytes, GP18-20 and PIO idle
+2026-12-21T00:41:05Z web-A-01604f693d9d GP2-22 released
+2026-12-21T00:41:05Z OK STATUS slot=0 active=0 epoch=10109 queued=0 pending=0
+2026-12-21T00:41:05Z OK INFO serial=E6625887D3712437 board=waveshare_rp2040_zero profile=bench proto=1 run=0
+2026-12-21T00:41:05Z OK VERSION version=1.0 git=6584c859e5bb build=1.0-bench-6584c859e5bb
+2026-12-21T00:41:05Z OK PINS slot=1 swclk=26 swdio=27 tx=28 rx=29 run=255 run_enabled=0 uart=pio
+2026-12-21T00:41:05Z OK DIAG slot=1 enabled=0 baud=115200 rx=6502990 tx=2613527 overflow=13 errors=12
+2026-12-21T00:41:05Z SWD deselected, bridges off, OE and pulls 0
+2026-12-21T00:41:05Z Restored original extent, native endpoint gone, silent release verified
+2026-12-21T00:41:05Z Lock released
