@@ -1,0 +1,2176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1150" height="1150" viewBox="-9 -8 228 230" tabindex="0" id="layout" role="img" aria-label="Wired R9 panel from below. A at the top, probe at the bottom, red left and blue right. Select a lead to see both ends.">
+<g id="schematic" transform="rotate(180 105 105)">
+<image x="-9" y="-8" width="228" height="230" pointer-events="none" href="@@svg:panel@@"/>
+<g data-layer="IT">
+<image x="-9" y="-8" width="228" height="230" pointer-events="none" href="@@svg:contact0@@"/>
+</g>
+<g data-layer="L">
+<image x="-9" y="-8" width="228" height="230" pointer-events="none" href="@@svg:contact0@@"/>
+</g>
+<g data-layer="U">
+<image x="-9" y="-8" width="228" height="230" pointer-events="none" href="@@svg:contact1@@"/>
+</g>
+<rect x="85.72" y="159.027" width="41" height="40" rx="1" data-part="partA" fill="transparent">
+<title>Show A connections</title>
+</rect>
+<rect x="164.3" y="8.519999999999996" width="21" height="51.2" rx="1" data-part="partC" fill="transparent">
+<title>Show C connections</title>
+</rect>
+<rect x="24.599999999999994" y="8.519999999999996" width="21" height="51.2" rx="1" data-part="partB" fill="transparent">
+<title>Show B connections</title>
+</rect>
+<rect x="95.65" y="8.399999999999999" width="18.6" height="23.5" rx="1" data-part="partProbe" fill="transparent">
+<title>Show Probe connections</title>
+</rect>
+<rect x="151.52999999999997" y="178.58" width="18.6" height="23.5" rx="1" data-part="partD" fill="transparent">
+<title>Show D connections</title>
+</rect>
+<rect x="148.6" y="148.19" width="27" height="26" rx="1" data-part="partOLED" fill="transparent">
+<title>Show OLED connections</title>
+</rect>
+<rect x="52.0" y="184.45" width="17" height="19" rx="1" data-part="partSD" fill="transparent">
+<title>Show SD connections</title>
+</rect>
+<rect x="51.889999999999986" y="143.23" width="19" height="18" rx="1" data-part="partAmp" fill="transparent">
+<title>Show Amp connections</title>
+</rect>
+<rect x="7.189999999999998" y="99.74" width="13" height="11" rx="1" data-part="partHub" fill="transparent">
+<title>Show Hub connections</title>
+</rect>
+<rect x="171.34" y="115.75" width="12" height="12" rx="1" data-part="partMic" fill="transparent">
+<title>Show Mic connections</title>
+</rect>
+<rect x="135.78" y="26.85" width="12" height="12" rx="1" data-part="partMic2" fill="transparent">
+<title>Show Mic2 connections</title>
+</rect>
+<rect x="15.0" y="153.0" width="26" height="26" rx="1" data-part="partSpeaker" fill="transparent">
+<title>Show Speaker connections</title>
+</rect>
+<rect x="47.2" y="20" width="35" height="47" rx="1" data-part="partBlue" fill="transparent">
+<title>Show Blue connections</title>
+</rect>
+<rect x="87.5" y="32.2" width="47" height="35" rx="1" data-part="partRed" fill="transparent">
+<title>Show Red connections</title>
+</rect>
+<rect x="56.75" y="74.7" width="90.5" height="52.6" rx="1" data-part="partWhite" fill="transparent">
+<title>Show White connections</title>
+</rect>
+<rect x="71.5" y="127.6" width="11" height="9.3" rx="1" data-part="partDAC" fill="transparent">
+<title>Show DAC connections</title>
+</rect>
+<rect x="57" y="9.8" width="12" height="13.4" rx="1" data-part="partInlet" fill="transparent">
+<title>Show Inlet connections</title>
+</rect>
+<rect x="1.5" y="120.4" width="54.5" height="9.5" rx="1" data-part="partSupply" fill="transparent">
+<title>Show Supply connections</title>
+</rect>
+<rect x="196.6" y="22" width="6" height="12" rx="1" data-part="partStrip" fill="transparent">
+<title>Show Strip connections</title>
+</rect>
+<g id="userStrips">
+</g>
+<g id="leads">
+<g data-step="1">
+<title>001  Probe GND → SYB U23.1  black</title>
+<path d="M112.57,12.53 L126,40 L132.94,68 L129.94,85.76" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112.57,12.53 L126,40 L132.94,68 L129.94,85.76" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112.57,12.53 L126,40 L132.94,68 L129.94,85.76" fill="none" stroke="#161b22" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="2">
+<title>002  SYB L12.5 → SYB L14.5  black</title>
+<path d="M102.0,116.24 L107.08,116.24" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M102.0,116.24 L107.08,116.24" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M102.0,116.24 L107.08,116.24" fill="none" stroke="#161b22" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="3">
+<title>003  A GND · H1.4 → SYB L12.1  black</title>
+<path d="M89.71,195.41 L94,149 L102.0,106.08" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89.71,195.41 L94,149 L102.0,106.08" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89.71,195.41 L94,149 L102.0,106.08" fill="none" stroke="#161b22" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="4">
+<title>004  C GND · p13 → SYB L12.2  black</title>
+<path d="M183.69,40.47 L179,57 L150,84 L102.0,108.62" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M183.69,40.47 L179,57 L150,84 L102.0,108.62" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M183.69,40.47 L179,57 L150,84 L102.0,108.62" fill="none" stroke="#161b22" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="5">
+<title>005  B GND · p13 → SYB L12.3  black</title>
+<path d="M43.99,40.47 L54,58 L72,84 L102.0,111.16" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M43.99,40.47 L54,58 L72,84 L102.0,111.16" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M43.99,40.47 L54,58 L72,84 L102.0,111.16" fill="none" stroke="#161b22" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="8">
+<title>008  0 V · common reference → SYB L14.2  black</title>
+<path d="M41,122.9 L107.08,108.62" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M41,122.9 L107.08,108.62" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M41,122.9 L107.08,108.62" fill="none" stroke="#161b22" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="9">
+<title>009  5 V · D feed → D 5V  red</title>
+<path d="M23,127 L73,143 L131,158 L144,199 L153.21,200.49" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+<path d="M23,127 L73,143 L131,158 L144,199 L153.21,200.49" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+<path d="M23,127 L73,143 L131,158 L144,199 L153.21,200.49" fill="none" stroke="#cb283d" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+</g>
+<g data-step="10">
+<title>010  D GND → 0 V · D return  black</title>
+<path d="M153.21,197.95 L142,196 L129,156 L73,140 L23,122.9" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M153.21,197.95 L142,196 L129,156 L73,140 L23,122.9" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M153.21,197.95 L142,196 L129,156 L73,140 L23,122.9" fill="none" stroke="#161b22" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="11">
+<title>011  Probe GP0 → Blue B05.4  green</title>
+<path d="M97.33,9.99 L57.8,53.94" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M97.33,9.99 L57.8,53.94" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M97.33,9.99 L57.8,53.94" fill="none" stroke="#00876e" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="12">
+<title>012  B GP0 · p1 → Blue B06.1  blue</title>
+<path d="M43.99,9.99 L50.18,51.4" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M43.99,9.99 L50.18,51.4" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M43.99,9.99 L50.18,51.4" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="13">
+<title>013  Probe GP2 → Blue B02.4  orange</title>
+<path d="M97.33,15.07 L57.8,61.56" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M97.33,15.07 L57.8,61.56" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M97.33,15.07 L57.8,61.56" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="14">
+<title>014  Probe GP3 → Blue B01.4  yellow</title>
+<path d="M97.33,17.61 L57.8,64.1" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M97.33,17.61 L57.8,64.1" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M97.33,17.61 L57.8,64.1" fill="none" stroke="#ffd522" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="15">
+<title>015  SYB U23.2 → B top GND  grey</title>
+<path d="M129.94,88.3 L110,69 L76,61 L31.29,58.25" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+<path d="M129.94,88.3 L110,69 L76,61 L31.29,58.25" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+<path d="M129.94,88.3 L110,69 L76,61 L31.29,58.25" fill="none" stroke="#828992" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+</g>
+<g data-step="16">
+<title>016  Probe GP4 → SYB L09.1  green</title>
+<path d="M97.33,20.15 L94.38,106.08" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M97.33,20.15 L94.38,106.08" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M97.33,20.15 L94.38,106.08" fill="none" stroke="#00876e" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="17">
+<title>017  A GP32 · H2.24 → SYB L10.5  blue</title>
+<path d="M125.27,170.01 L96.92,116.24" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M125.27,170.01 L96.92,116.24" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M125.27,170.01 L96.92,116.24" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="18">
+<title>018  Probe GP6 → SYB L22.1  orange</title>
+<path d="M97.33,25.23 L127.4,106.08" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M97.33,25.23 L127.4,106.08" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M97.33,25.23 L127.4,106.08" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="19">
+<title>019  Probe GP7 → SYB L23.1  yellow</title>
+<path d="M97.33,27.77 L129.94,106.08" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M97.33,27.77 L129.94,106.08" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M97.33,27.77 L129.94,106.08" fill="none" stroke="#ffd522" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="20">
+<title>020  SYB U23.3 → A top GND  white</title>
+<path d="M129.94,90.84 L118,105 L110,146 L101.949,168.638" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+<path d="M129.94,90.84 L118,105 L110,146 L101.949,168.638" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+<path d="M129.94,90.84 L118,105 L110,146 L101.949,168.638" fill="none" stroke="#ffffff" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+</g>
+<g data-step="21">
+<title>021  Probe GP9 → SYB L15.1  green</title>
+<path d="M99.87,30.31 L109.62,106.08" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M99.87,30.31 L109.62,106.08" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M99.87,30.31 L109.62,106.08" fill="none" stroke="#00876e" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="22">
+<title>022  D GP0 → SYB L17.5  blue</title>
+<path d="M168.45,200.49 L114.7,116.24" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M168.45,200.49 L114.7,116.24" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M168.45,200.49 L114.7,116.24" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="23">
+<title>023  SYB U23.4 → SYB L14.3  black</title>
+<path d="M129.94,93.38 L107.08,111.16" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M129.94,93.38 L107.08,111.16" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M129.94,93.38 L107.08,111.16" fill="none" stroke="#161b22" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="24">
+<title>024  Probe GP26 → Red R05.4  green</title>
+<path d="M112.57,25.23 L121.16,56.58" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112.57,25.23 L121.16,56.58" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112.57,25.23 L121.16,56.58" fill="none" stroke="#00876e" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="25">
+<title>025  C GP0 · p1 → Red R06.1  blue</title>
+<path d="M183.69,9.99 L118.62,64.2" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M183.69,9.99 L118.62,64.2" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M183.69,9.99 L118.62,64.2" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="26">
+<title>026  Probe GP28 → Red R02.4  orange</title>
+<path d="M112.57,20.15 L128.78,56.58" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112.57,20.15 L128.78,56.58" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112.57,20.15 L128.78,56.58" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="27">
+<title>027  Probe GP29 → Red R01.4  yellow</title>
+<path d="M112.57,17.61 L131.32,56.58" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112.57,17.61 L131.32,56.58" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112.57,17.61 L131.32,56.58" fill="none" stroke="#ffd522" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="28">
+<title>028  SYB U23.5 → C top GND  black</title>
+<path d="M129.94,95.92 L153,64 L170.99,58.25" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+<path d="M129.94,95.92 L153,64 L170.99,58.25" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+<path d="M129.94,95.92 L153,64 L170.99,58.25" fill="none" stroke="#161b22" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+</g>
+<g data-step="29">
+<title>029  A GP2 · H1.8 → SYB U01.4  blue</title>
+<path d="M89.71,190.33 L74.0,190.33 L74.0,152 L83.22,120 L74.06,93.38" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89.71,190.33 L74.0,190.33 L74.0,152 L83.22,120 L74.06,93.38" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89.71,190.33 L74.0,190.33 L74.0,152 L83.22,120 L74.06,93.38" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="30">
+<title>030  C GP2 · p4 → SYB U01.2  blue</title>
+<path d="M183.69,17.61 L189.0,17.61 L189.0,49 L135.0,67 L74.06,88.3" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M183.69,17.61 L189.0,17.61 L189.0,49 L135.0,67 L74.06,88.3" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M183.69,17.61 L189.0,17.61 L189.0,49 L135.0,67 L74.06,88.3" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="31">
+<title>031  B GP2 · p4 → SYB U01.1  blue</title>
+<path d="M43.99,17.61 L50.0,17.61 L60.0,66 L74.06,85.76" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M43.99,17.61 L50.0,17.61 L60.0,66 L74.06,85.76" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M43.99,17.61 L50.0,17.61 L60.0,66 L74.06,85.76" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="32">
+<title>032  D GP2 → SYB U01.3  blue</title>
+<path d="M168.45,195.41 L168.45,195.41 L176.0,195.41 L176.0,165 L135.0,124 L74.06,90.84" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M168.45,195.41 L168.45,195.41 L176.0,195.41 L176.0,165 L135.0,124 L74.06,90.84" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M168.45,195.41 L168.45,195.41 L176.0,195.41 L176.0,165 L135.0,124 L74.06,90.84" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="33">
+<title>033  A GP3 · H1.9 → SYB U03.4  orange</title>
+<path d="M87.17,187.79 L76.35,187.79 L76.35,152 L88.3,120 L79.14,93.38" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M87.17,187.79 L76.35,187.79 L76.35,152 L88.3,120 L79.14,93.38" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M87.17,187.79 L76.35,187.79 L76.35,152 L88.3,120 L79.14,93.38" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="34">
+<title>034  C GP3 · p5 → SYB U03.2  orange</title>
+<path d="M183.69,20.15 L191.3,20.15 L191.3,49 L137.85,67 L79.14,88.3" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M183.69,20.15 L191.3,20.15 L191.3,49 L137.85,67 L79.14,88.3" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M183.69,20.15 L191.3,20.15 L191.3,49 L137.85,67 L79.14,88.3" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="35">
+<title>035  B GP3 · p5 → SYB U03.1  orange</title>
+<path d="M43.99,20.15 L52.45,20.15 L62.65,66 L79.14,85.76" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M43.99,20.15 L52.45,20.15 L62.65,66 L79.14,85.76" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M43.99,20.15 L52.45,20.15 L62.65,66 L79.14,85.76" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="36">
+<title>036  D GP3 → SYB U03.3  orange</title>
+<path d="M168.45,192.87 L168.45,192.87 L178.2,192.87 L178.2,165 L137.5,124 L79.14,90.84" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M168.45,192.87 L168.45,192.87 L178.2,192.87 L178.2,165 L137.5,124 L79.14,90.84" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M168.45,192.87 L168.45,192.87 L178.2,192.87 L178.2,165 L137.5,124 L79.14,90.84" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="37">
+<title>037  A GP8 · H1.14 → SYB U05.4  orange</title>
+<path d="M89.71,182.71 L78.7,182.71 L78.7,152 L93.38,120 L84.22,93.38" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89.71,182.71 L78.7,182.71 L78.7,152 L93.38,120 L84.22,93.38" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89.71,182.71 L78.7,182.71 L78.7,152 L93.38,120 L84.22,93.38" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="38">
+<title>038  C GP8 · p11 → SYB U05.2  orange</title>
+<path d="M183.69,35.39 L193.6,35.39 L193.6,49 L140.7,67 L84.22,88.3" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M183.69,35.39 L193.6,35.39 L193.6,49 L140.7,67 L84.22,88.3" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M183.69,35.39 L193.6,35.39 L193.6,49 L140.7,67 L84.22,88.3" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="39">
+<title>039  B GP8 · p11 → SYB U05.1  orange</title>
+<path d="M43.99,35.39 L54.9,35.39 L65.3,66 L84.22,85.76" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M43.99,35.39 L54.9,35.39 L65.3,66 L84.22,85.76" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M43.99,35.39 L54.9,35.39 L65.3,66 L84.22,85.76" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="40">
+<title>040  D GP8 → SYB U05.3  orange</title>
+<path d="M168.45,180.17 L168.45,180.17 L180.4,180.17 L180.4,165 L140.0,124 L84.22,90.84" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M168.45,180.17 L168.45,180.17 L180.4,180.17 L180.4,165 L140.0,124 L84.22,90.84" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M168.45,180.17 L168.45,180.17 L180.4,180.17 L180.4,165 L140.0,124 L84.22,90.84" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="41">
+<title>041  A GP9 · H1.15 → SYB U09.4  blue</title>
+<path d="M87.17,180.17 L81.05,180.17 L81.05,152 L98.46,120 L94.38,93.38" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M87.17,180.17 L81.05,180.17 L81.05,152 L98.46,120 L94.38,93.38" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M87.17,180.17 L81.05,180.17 L81.05,152 L98.46,120 L94.38,93.38" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="42">
+<title>042  C GP9 · p12 → SYB U09.2  blue</title>
+<path d="M183.69,37.93 L195.9,37.93 L195.9,49 L143.55,67 L94.38,88.3" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M183.69,37.93 L195.9,37.93 L195.9,49 L143.55,67 L94.38,88.3" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M183.69,37.93 L195.9,37.93 L195.9,49 L143.55,67 L94.38,88.3" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="43">
+<title>043  B GP9 · p12 → SYB U09.1  blue</title>
+<path d="M43.99,37.93 L57.35,37.93 L67.95,66 L94.38,85.76" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M43.99,37.93 L57.35,37.93 L67.95,66 L94.38,85.76" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M43.99,37.93 L57.35,37.93 L67.95,66 L94.38,85.76" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="44">
+<title>044  D GP9 → SYB U09.3  blue</title>
+<path d="M165.91,180.17 L165.91,176.67 L182.6,176.67 L182.6,165 L142.5,124 L94.38,90.84" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M165.91,180.17 L165.91,176.67 L182.6,176.67 L182.6,165 L142.5,124 L94.38,90.84" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M165.91,180.17 L165.91,176.67 L182.6,176.67 L182.6,165 L142.5,124 L94.38,90.84" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="45">
+<title>045  A GP4 · H1.10 → SYB U11.4  yellow</title>
+<path d="M89.71,187.79 L74.0,187.79 L74.0,152 L103.54,120 L99.46,93.38" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89.71,187.79 L74.0,187.79 L74.0,152 L103.54,120 L99.46,93.38" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89.71,187.79 L74.0,187.79 L74.0,152 L103.54,120 L99.46,93.38" fill="none" stroke="#ffd522" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="46">
+<title>046  C GP4 · p6 → SYB U11.2  yellow</title>
+<path d="M183.69,22.69 L189.0,22.69 L189.0,49 L135.0,67 L99.46,88.3" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M183.69,22.69 L189.0,22.69 L189.0,49 L135.0,67 L99.46,88.3" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M183.69,22.69 L189.0,22.69 L189.0,49 L135.0,67 L99.46,88.3" fill="none" stroke="#ffd522" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="47">
+<title>047  B GP4 · p6 → SYB U11.1  yellow</title>
+<path d="M43.99,22.69 L50.0,22.69 L60.0,66 L99.46,85.76" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M43.99,22.69 L50.0,22.69 L60.0,66 L99.46,85.76" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M43.99,22.69 L50.0,22.69 L60.0,66 L99.46,85.76" fill="none" stroke="#ffd522" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="48">
+<title>048  D GP4 → SYB U11.3  yellow</title>
+<path d="M168.45,190.33 L168.45,190.33 L176.0,190.33 L176.0,165 L135.0,124 L99.46,90.84" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M168.45,190.33 L168.45,190.33 L176.0,190.33 L176.0,165 L135.0,124 L99.46,90.84" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M168.45,190.33 L168.45,190.33 L176.0,190.33 L176.0,165 L135.0,124 L99.46,90.84" fill="none" stroke="#ffd522" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="49">
+<title>049  A GP5 · H1.11 → SYB U13.4  white</title>
+<path d="M87.17,185.25 L76.35,185.25 L76.35,152 L108.62,120 L104.54,93.38" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M87.17,185.25 L76.35,185.25 L76.35,152 L108.62,120 L104.54,93.38" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M87.17,185.25 L76.35,185.25 L76.35,152 L108.62,120 L104.54,93.38" fill="none" stroke="#ffffff" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="50">
+<title>050  C GP5 · p7 → SYB U13.2  white</title>
+<path d="M183.69,25.23 L191.3,25.23 L191.3,49 L137.85,67 L104.54,88.3" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M183.69,25.23 L191.3,25.23 L191.3,49 L137.85,67 L104.54,88.3" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M183.69,25.23 L191.3,25.23 L191.3,49 L137.85,67 L104.54,88.3" fill="none" stroke="#ffffff" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="51">
+<title>051  B GP5 · p7 → SYB U13.1  white</title>
+<path d="M43.99,25.23 L52.45,25.23 L62.65,66 L104.54,85.76" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M43.99,25.23 L52.45,25.23 L62.65,66 L104.54,85.76" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M43.99,25.23 L52.45,25.23 L62.65,66 L104.54,85.76" fill="none" stroke="#ffffff" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="52">
+<title>052  D GP5 → SYB U13.3  white</title>
+<path d="M168.45,187.79 L168.45,187.79 L178.2,187.79 L178.2,165 L137.5,124 L104.54,90.84" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M168.45,187.79 L168.45,187.79 L178.2,187.79 L178.2,165 L137.5,124 L104.54,90.84" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M168.45,187.79 L168.45,187.79 L178.2,187.79 L178.2,165 L137.5,124 L104.54,90.84" fill="none" stroke="#ffffff" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="53">
+<title>053  A GP6 · H1.12 → SYB U15.4  grey</title>
+<path d="M89.71,185.25 L78.7,185.25 L78.7,152 L113.7,120 L109.62,93.38" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89.71,185.25 L78.7,185.25 L78.7,152 L113.7,120 L109.62,93.38" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89.71,185.25 L78.7,185.25 L78.7,152 L113.7,120 L109.62,93.38" fill="none" stroke="#828992" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="54">
+<title>054  C GP6 · p9 → SYB U15.2  grey</title>
+<path d="M183.69,30.31 L193.6,30.31 L193.6,49 L140.7,67 L109.62,88.3" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M183.69,30.31 L193.6,30.31 L193.6,49 L140.7,67 L109.62,88.3" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M183.69,30.31 L193.6,30.31 L193.6,49 L140.7,67 L109.62,88.3" fill="none" stroke="#828992" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="55">
+<title>055  B GP6 · p9 → SYB U15.1  grey</title>
+<path d="M43.99,30.31 L54.9,30.31 L65.3,66 L109.62,85.76" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M43.99,30.31 L54.9,30.31 L65.3,66 L109.62,85.76" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M43.99,30.31 L54.9,30.31 L65.3,66 L109.62,85.76" fill="none" stroke="#828992" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="56">
+<title>056  D GP6 → SYB U15.3  grey</title>
+<path d="M168.45,185.25 L168.45,185.25 L180.4,185.25 L180.4,165 L140.0,124 L109.62,90.84" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M168.45,185.25 L168.45,185.25 L180.4,185.25 L180.4,165 L140.0,124 L109.62,90.84" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M168.45,185.25 L168.45,185.25 L180.4,185.25 L180.4,165 L140.0,124 L109.62,90.84" fill="none" stroke="#828992" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="57">
+<title>057  A GP7 · H1.13 → SYB U17.4  purple</title>
+<path d="M87.17,182.71 L81.05,182.71 L81.05,152 L118.78,120 L114.7,93.38" fill="none" stroke="#997fb0" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1 1.7"/>
+</g>
+<g data-step="58">
+<title>058  C GP7 · p10 → SYB U17.2  purple</title>
+<path d="M183.69,32.85 L195.9,32.85 L195.9,49 L143.55,67 L114.7,88.3" fill="none" stroke="#997fb0" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1 1.7"/>
+</g>
+<g data-step="59">
+<title>059  B GP7 · p10 → SYB U17.1  purple</title>
+<path d="M43.99,32.85 L57.35,32.85 L67.95,66 L114.7,85.76" fill="none" stroke="#997fb0" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1 1.7"/>
+</g>
+<g data-step="60">
+<title>060  D GP7 → SYB U17.3  purple</title>
+<path d="M168.45,182.71 L168.45,182.71 L182.6,182.71 L182.6,165 L142.5,124 L114.7,90.84" fill="none" stroke="#997fb0" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1 1.7"/>
+</g>
+<g data-step="61">
+<title>061  A 3V3 · H2.6 → SYB L18.1  orange</title>
+<path d="M125.27,192.87 L129,154 L117.24,106.08" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M125.27,192.87 L129,154 L117.24,106.08" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M125.27,192.87 L129,154 L117.24,106.08" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="62">
+<title>062  A GND · H2.4 → SYB L16.1  black</title>
+<path d="M125.27,195.41 L133,157 L112.16,106.08" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M125.27,195.41 L133,157 L112.16,106.08" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M125.27,195.41 L133,157 L112.16,106.08" fill="none" stroke="#161b22" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="63">
+<title>063  SYB L02.5 → Mic 2 SCK  orange</title>
+<path d="M76.6,116.24 L145.59,35.39" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M76.6,116.24 L145.59,35.39" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M76.6,116.24 L145.59,35.39" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="64">
+<title>064  SYB L04.5 → Mic 2 WS  white</title>
+<path d="M81.68,116.24 L145.59,32.85" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M81.68,116.24 L145.59,32.85" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M81.68,116.24 L145.59,32.85" fill="none" stroke="#ffffff" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="65">
+<title>065  Mic 2 SD → SYB L13.1  yellow</title>
+<path d="M137.97,35.39 L104.54,106.08" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M137.97,35.39 L104.54,106.08" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M137.97,35.39 L104.54,106.08" fill="none" stroke="#ffd522" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="66">
+<title>066  SYB L18.5 → Red R14.4  orange</title>
+<path d="M117.24,116.24 L98.3,56.58" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M117.24,116.24 L98.3,56.58" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M117.24,116.24 L98.3,56.58" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="68">
+<title>068  SYB L12.4 → Mic 2 GND  black</title>
+<path d="M102.0,113.7 L137.97,30.31" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M102.0,113.7 L137.97,30.31" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M102.0,113.7 L137.97,30.31" fill="none" stroke="#161b22" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="69">
+<title>069  A GP10 · H1.16 → SYB L01.3  orange</title>
+<path d="M89.71,180.17 L74.06,111.16" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89.71,180.17 L74.06,111.16" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89.71,180.17 L74.06,111.16" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="70">
+<title>070  A GP11 · H1.17 → SYB L03.3  yellow</title>
+<path d="M87.17,177.63 L79.14,111.16" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M87.17,177.63 L79.14,111.16" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M87.17,177.63 L79.14,111.16" fill="none" stroke="#ffd522" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="71">
+<title>071  SD MISO → SYB L05.5  blue</title>
+<path d="M56.69,185.25 L84.22,116.24" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M56.69,185.25 L84.22,116.24" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M56.69,185.25 L84.22,116.24" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="72">
+<title>072  A GP13 · H1.19 → SYB L06.3  white</title>
+<path d="M87.17,175.09 L86.76,111.16" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M87.17,175.09 L86.76,111.16" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M87.17,175.09 L86.76,111.16" fill="none" stroke="#ffffff" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="73">
+<title>073  SYB L18.2 → SD 3V3  orange</title>
+<path d="M117.24,108.62 L81,145 L66.85,185.25" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M117.24,108.62 L81,145 L66.85,185.25" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M117.24,108.62 L81,145 L66.85,185.25" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="74">
+<title>074  SYB L16.2 → SD GND  black</title>
+<path d="M112.16,108.62 L78,141 L54.15,185.25" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112.16,108.62 L78,141 L54.15,185.25" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112.16,108.62 L78,141 L54.15,185.25" fill="none" stroke="#161b22" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="75">
+<title>075  A GP36 · H2.20 → SYB L19.3  blue</title>
+<path d="M125.27,175.09 L119.78,111.16" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M125.27,175.09 L119.78,111.16" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M125.27,175.09 L119.78,111.16" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="76">
+<title>076  A GP37 · H2.17 → SYB L20.3  orange</title>
+<path d="M122.73,177.63 L122.32,111.16" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M122.73,177.63 L122.32,111.16" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M122.73,177.63 L122.32,111.16" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="77">
+<title>077  SYB L18.3 → OLED VCC  orange</title>
+<path d="M117.24,111.16 L145,131 L163.37,149.69" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M117.24,111.16 L145,131 L163.37,149.69" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M117.24,111.16 L145,131 L163.37,149.69" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="78">
+<title>078  SYB L16.3 → OLED GND  black</title>
+<path d="M112.16,111.16 L147,129 L165.91,149.69" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112.16,111.16 L147,129 L165.91,149.69" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112.16,111.16 L147,129 L165.91,149.69" fill="none" stroke="#161b22" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="79">
+<title>079  A GP18 · H1.24 → SYB L02.1  orange</title>
+<path d="M89.71,170.01 L85,148 L83,123 L75,115 L75,104.08 L76.6,106.08" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89.71,170.01 L85,148 L83,123 L75,115 L75,104.08 L76.6,106.08" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89.71,170.01 L85,148 L83,123 L75,115 L75,104.08 L76.6,106.08" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="80">
+<title>080  SYB L02.2 → Mic 1 SCK  orange</title>
+<path d="M76.6,108.62 L97,116 L166,116 L181.15,124.29" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M76.6,108.62 L97,116 L166,116 L181.15,124.29" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M76.6,108.62 L97,116 L166,116 L181.15,124.29" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="81">
+<title>081  A GP19 · H1.25 → SYB L04.1  white</title>
+<path d="M87.17,167.47 L87,149 L85,123 L79.5,114 L79.5,104 L81.68,106.08" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M87.17,167.47 L87,149 L85,123 L79.5,114 L79.5,104 L81.68,106.08" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M87.17,167.47 L87,149 L85,123 L79.5,114 L79.5,104 L81.68,106.08" fill="none" stroke="#ffffff" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="82">
+<title>082  SYB L04.2 → Mic 1 WS  white</title>
+<path d="M81.68,108.62 L98,118 L177,118 L181.15,121.75" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M81.68,108.62 L98,118 L177,118 L181.15,121.75" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M81.68,108.62 L98,118 L177,118 L181.15,121.75" fill="none" stroke="#ffffff" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="83">
+<title>083  A GP20 · H1.26 → SYB L07.3  yellow</title>
+<path d="M89.71,167.47 L89.3,111.16" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89.71,167.47 L89.3,111.16" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89.71,167.47 L89.3,111.16" fill="none" stroke="#ffd522" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="84">
+<title>084  Mic 1 SD → SYB L13.5  yellow</title>
+<path d="M173.53,124.29 L104.54,116.24" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M173.53,124.29 L104.54,116.24" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M173.53,124.29 L104.54,116.24" fill="none" stroke="#ffd522" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="85">
+<title>085  SYB L18.4 → Mic 1 VDD  orange</title>
+<path d="M117.24,113.7 L152,135 L173.53,121.75" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M117.24,113.7 L152,135 L173.53,121.75" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M117.24,113.7 L152,135 L173.53,121.75" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="86">
+<title>086  SYB L16.4 → Mic 1 GND  black</title>
+<path d="M112.16,113.7 L150,126 L173.53,119.21" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112.16,113.7 L150,126 L173.53,119.21" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112.16,113.7 L150,126 L173.53,119.21" fill="none" stroke="#161b22" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="87">
+<title>087  SYB L16.5 → Mic 1 L/R  black</title>
+<path d="M112.16,116.24 L149,122 L177,122 L181.15,119.21" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112.16,116.24 L149,122 L177,122 L181.15,119.21" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112.16,116.24 L149,122 L177,122 L181.15,119.21" fill="none" stroke="#161b22" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="88">
+<title>088  A GP16 · H1.22 → PIO D+  yellow</title>
+<path d="M89.71,172.55 L80,172.55 L72,150 L30,103.97 L18.59,103.97" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89.71,172.55 L80,172.55 L72,150 L30,103.97 L18.59,103.97" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89.71,172.55 L80,172.55 L72,150 L30,103.97 L18.59,103.97" fill="none" stroke="#ffd522" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="89">
+<title>089  A GP17 · H1.23 → PIO D−  orange</title>
+<path d="M87.17,170.01 L80,170.01 L72,152.54 L30,106.51 L18.59,106.51" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M87.17,170.01 L80,170.01 L72,152.54 L30,106.51 L18.59,106.51" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M87.17,170.01 L80,170.01 L72,152.54 L30,106.51 L18.59,106.51" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="90">
+<title>090  A GND · H1.3 → 0 V · A USB reference  black</title>
+<path d="M87.17,195.41 L53,122.9" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M87.17,195.41 L53,122.9" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M87.17,195.41 L53,122.9" fill="none" stroke="#161b22" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="91">
+<title>091  A GP27 · H2.27 → Open GP27 adapter  purple</title>
+<path d="M122.73,164.93 L134,165 L135,184" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1.4 1.2"/>
+<path d="M122.73,164.93 L134,165 L135,184" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1.4 1.2"/>
+<path d="M122.73,164.93 L134,165 L135,184" fill="none" stroke="#954ac2" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1.4 1.2"/>
+</g>
+<g data-step="92">
+<title>092  A GND · H2.2 → Adapter GND  black</title>
+<path d="M125.27,197.95 L134,198 L135,189" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1.4 1.2"/>
+<path d="M125.27,197.95 L134,198 L135,189" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1.4 1.2"/>
+<path d="M125.27,197.95 L134,198 L135,189" fill="none" stroke="#161b22" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1.4 1.2"/>
+</g>
+<g data-step="93">
+<title>093  A GP14 · H1.20 → Strip DIN lead  white</title>
+<path d="M89.71,175.09 L97,159 L169,80 L196,38 L199,32" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+<path d="M89.71,175.09 L97,159 L169,80 L196,38 L199,32" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+<path d="M89.71,175.09 L97,159 L169,80 L196,38 L199,32" fill="none" stroke="#ffffff" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+</g>
+<g data-step="95">
+<title>095  5 V · strip feed → Strip +5 V lead  blue</title>
+<path d="M29,127 L199,25" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+<path d="M29,127 L199,25" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+<path d="M29,127 L199,25" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+</g>
+<g data-step="96">
+<title>096  0 V · strip return → Strip GND lead  black</title>
+<path d="M29,122.9 L199,28.5" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+<path d="M29,122.9 L199,28.5" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+<path d="M29,122.9 L199,28.5" fill="none" stroke="#161b22" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+</g>
+<g data-step="97">
+<title>097  5 V · amp feed → Amp VIN  red</title>
+<path d="M17,127 L69.39,159.85" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+<path d="M17,127 L69.39,159.85" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+<path d="M17,127 L69.39,159.85" fill="none" stroke="#cb283d" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+</g>
+<g data-step="98">
+<title>098  0 V · amp return → Amp GND  black</title>
+<path d="M17,122.9 L69.39,157.31" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+<path d="M17,122.9 L69.39,157.31" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+<path d="M17,122.9 L69.39,157.31" fill="none" stroke="#161b22" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+</g>
+<g data-step="99">
+<title>099  Amp terminal + → Speaker +  red</title>
+<path d="M56.6,155 L39,169" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+<path d="M56.6,155 L39,169" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+<path d="M56.6,155 L39,169" fill="none" stroke="#cb283d" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+</g>
+<g data-step="100">
+<title>100  Amp terminal − → Speaker −  black</title>
+<path d="M56.6,149.5 L39,163.5" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+<path d="M56.6,149.5 L39,163.5" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+<path d="M56.6,149.5 L39,163.5" fill="none" stroke="#161b22" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+</g>
+<g data-step="103">
+<title>103  Red R14.3 → Mic 2 L/R  orange</title>
+<path d="M98.3,59.12 L145.59,30.31" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M98.3,59.12 L145.59,30.31" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M98.3,59.12 L145.59,30.31" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="104">
+<title>104  SYB L02.3 → Amp BCLK  orange</title>
+<path d="M76.6,111.16 L69,127 L69.39,147.15" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M76.6,111.16 L69,127 L69.39,147.15" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M76.6,111.16 L69,127 L69.39,147.15" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="105">
+<title>105  SYB L04.3 → Amp LRC  white</title>
+<path d="M81.68,111.16 L72,129 L69.39,144.61" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M81.68,111.16 L72,129 L69.39,144.61" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M81.68,111.16 L72,129 L69.39,144.61" fill="none" stroke="#ffffff" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="106">
+<title>106  SYB L02.4 → DAC BCLK  orange</title>
+<path d="M76.6,113.7 L71,119 L71,128 L73.1,130.85" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M76.6,113.7 L71,119 L71,128 L73.1,130.85" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M76.6,113.7 L71,119 L71,128 L73.1,130.85" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="107">
+<title>107  SYB L04.4 → DAC WSEL  white</title>
+<path d="M81.68,113.7 L80.5,122 L80.5,127.5 L78.4,130.85" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M81.68,113.7 L80.5,122 L80.5,127.5 L78.4,130.85" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M81.68,113.7 L80.5,122 L80.5,127.5 L78.4,130.85" fill="none" stroke="#ffffff" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="108">
+<title>108  A GP22 · H1.28 → DAC DIN  yellow</title>
+<path d="M89.71,164.93 L89.71,147 L84.6,140 L75.75,138 L75.75,130.85" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89.71,164.93 L89.71,147 L84.6,140 L75.75,138 L75.75,130.85" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89.71,164.93 L89.71,147 L84.6,140 L75.75,138 L75.75,130.85" fill="none" stroke="#ffd522" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="109">
+<title>109  0 V · DAC return → DAC GND  black</title>
+<path d="M11,122.9 L73.1,133.45" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M11,122.9 L73.1,133.45" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M11,122.9 L73.1,133.45" fill="none" stroke="#161b22" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="110">
+<title>110  5 V · DAC feed → DAC VIN  red</title>
+<path d="M11,127 L75.75,133.45" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+<path d="M11,127 L75.75,133.45" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+<path d="M11,127 L75.75,133.45" fill="none" stroke="#cb283d" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+</g>
+<g data-step="111">
+<title>111  B GP26 · p31 → SYB U19.1  white</title>
+<path d="M26.21,32.85 L119.78,85.76" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M26.21,32.85 L119.78,85.76" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M26.21,32.85 L119.78,85.76" fill="none" stroke="#ffffff" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="112">
+<title>112  C GP26 · p31 → SYB U19.2  white</title>
+<path d="M165.91,32.85 L119.78,88.3" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M165.91,32.85 L119.78,88.3" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M165.91,32.85 L119.78,88.3" fill="none" stroke="#ffffff" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="113">
+<title>113  D GP26 → SYB U19.3  white</title>
+<path d="M153.21,185.25 L119.78,90.84" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M153.21,185.25 L119.78,90.84" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M153.21,185.25 L119.78,90.84" fill="none" stroke="#ffffff" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="114">
+<title>114  A GP26 · H2.30 → SYB U19.4  white</title>
+<path d="M125.27,162.39 L119.78,93.38" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M125.27,162.39 L119.78,93.38" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M125.27,162.39 L119.78,93.38" fill="none" stroke="#ffffff" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="115">
+<title>115  B GP28 · p34 → SYB U21.1  grey</title>
+<path d="M26.21,25.23 L124.86,85.76" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M26.21,25.23 L124.86,85.76" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M26.21,25.23 L124.86,85.76" fill="none" stroke="#828992" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="116">
+<title>116  C GP28 · p34 → SYB U21.2  grey</title>
+<path d="M165.91,25.23 L124.86,88.3" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M165.91,25.23 L124.86,88.3" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M165.91,25.23 L124.86,88.3" fill="none" stroke="#828992" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="117">
+<title>117  D GP28 → SYB U21.3  grey</title>
+<path d="M153.21,190.33 L124.86,90.84" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M153.21,190.33 L124.86,90.84" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M153.21,190.33 L124.86,90.84" fill="none" stroke="#828992" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="118">
+<title>118  A GP28 · H2.28 → SYB U21.4  grey</title>
+<path d="M125.27,164.93 L124.86,93.38" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M125.27,164.93 L124.86,93.38" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M125.27,164.93 L124.86,93.38" fill="none" stroke="#828992" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="119">
+<title>119  Power USB G → 0 V · input  black</title>
+<path d="M66.81,21 L4,122.9" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M66.81,21 L4,122.9" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M66.81,21 L4,122.9" fill="none" stroke="#161b22" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="120">
+<title>120  Power USB V → 5 V · protected input  red</title>
+<path d="M59.19,21 L4,127" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+<path d="M59.19,21 L4,127" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+<path d="M59.19,21 L4,127" fill="none" stroke="#cb283d" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+</g>
+<g data-step="121">
+<title>121  Protected hub switch OUT · 5 V → PIO V  red</title>
+<path d="M47,127 L18.59,109.05" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+<path d="M47,127 L18.59,109.05" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+<path d="M47,127 L18.59,109.05" fill="none" stroke="#cb283d" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 .85"/>
+</g>
+<g data-step="123">
+<title>123  PIO GND → Hub supply return · 0 V  black</title>
+<path d="M18.59,101.43 L47,122.9" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M18.59,101.43 L47,122.9" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M18.59,101.43 L47,122.9" fill="none" stroke="#161b22" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="124">
+<title>124  Blue B02.1 → B top CK  orange</title>
+<path d="M50.18,61.56 L33.83,58.25" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+<path d="M50.18,61.56 L33.83,58.25" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+<path d="M50.18,61.56 L33.83,58.25" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+</g>
+<g data-step="125">
+<title>125  Blue B01.1 → B top IO  yellow</title>
+<path d="M50.18,64.1 L36.37,58.25" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+<path d="M50.18,64.1 L36.37,58.25" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+<path d="M50.18,64.1 L36.37,58.25" fill="none" stroke="#ffd522" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+</g>
+<g data-step="126">
+<title>126  SYB L22.5 → A top CK  orange</title>
+<path d="M127.4,116.24 L99.409,168.638" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+<path d="M127.4,116.24 L99.409,168.638" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+<path d="M127.4,116.24 L99.409,168.638" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+</g>
+<g data-step="127">
+<title>127  SYB L23.5 → A top IO  yellow</title>
+<path d="M129.94,116.24 L96.869,168.638" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+<path d="M129.94,116.24 L96.869,168.638" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+<path d="M129.94,116.24 L96.869,168.638" fill="none" stroke="#ffd522" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+</g>
+<g data-step="128">
+<title>128  Red R02.1 → C top CK  orange</title>
+<path d="M128.78,64.2 L173.53,58.25" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+<path d="M128.78,64.2 L173.53,58.25" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+<path d="M128.78,64.2 L173.53,58.25" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+</g>
+<g data-step="129">
+<title>129  Red R01.1 → C top IO  yellow</title>
+<path d="M131.32,64.2 L176.07,58.25" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+<path d="M131.32,64.2 L176.07,58.25" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+<path d="M131.32,64.2 L176.07,58.25" fill="none" stroke="#ffd522" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 .73"/>
+</g>
+<g data-step="130">
+<title>130  Blue B05.1 → B GP1 · p2  green</title>
+<path d="M50.18,53.94 L43.99,12.53" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M50.18,53.94 L43.99,12.53" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M50.18,53.94 L43.99,12.53" fill="none" stroke="#00876e" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="131">
+<title>131  Blue B06.4 → Probe GP1  blue</title>
+<path d="M57.8,51.4 L97.33,12.53" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M57.8,51.4 L97.33,12.53" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M57.8,51.4 L97.33,12.53" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="132">
+<title>132  SYB L09.5 → A GP33 · H2.21  green</title>
+<path d="M94.38,116.24 L122.73,172.55" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M94.38,116.24 L122.73,172.55" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M94.38,116.24 L122.73,172.55" fill="none" stroke="#00876e" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="133">
+<title>133  SYB L10.1 → Probe GP5  blue</title>
+<path d="M96.92,106.08 L97.33,22.69" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M96.92,106.08 L97.33,22.69" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M96.92,106.08 L97.33,22.69" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="134">
+<title>134  SYB L15.5 → D GP1  green</title>
+<path d="M109.62,116.24 L168.45,197.95" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M109.62,116.24 L168.45,197.95" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M109.62,116.24 L168.45,197.95" fill="none" stroke="#00876e" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="135">
+<title>135  SYB L17.1 → Probe GP10  blue</title>
+<path d="M114.7,106.08 L102.41,30.31" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M114.7,106.08 L102.41,30.31" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M114.7,106.08 L102.41,30.31" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="136">
+<title>136  Red R05.1 → C GP1 · p2  green</title>
+<path d="M121.16,64.2 L183.69,12.53" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M121.16,64.2 L183.69,12.53" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M121.16,64.2 L183.69,12.53" fill="none" stroke="#00876e" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="137">
+<title>137  Red R06.4 → Probe GP27  blue</title>
+<path d="M118.62,56.58 L112.57,22.69" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M118.62,56.58 L112.57,22.69" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M118.62,56.58 L112.57,22.69" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="141">
+<title>141  Red R14.1 → Mic 2 VDD  orange</title>
+<path d="M98.3,64.2 L137.97,32.85" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M98.3,64.2 L137.97,32.85" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M98.3,64.2 L137.97,32.85" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="142">
+<title>142  SYB L01.5 → SD CLK  orange</title>
+<path d="M74.06,116.24 L59.23,185.25" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M74.06,116.24 L59.23,185.25" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M74.06,116.24 L59.23,185.25" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="143">
+<title>143  SYB L03.5 → SD MOSI  yellow</title>
+<path d="M79.14,116.24 L61.77,185.25" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M79.14,116.24 L61.77,185.25" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M79.14,116.24 L61.77,185.25" fill="none" stroke="#ffd522" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="144">
+<title>144  SYB L05.3 → A GP12 · H1.18  blue</title>
+<path d="M84.22,111.16 L89.71,177.63" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M84.22,111.16 L89.71,177.63" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M84.22,111.16 L89.71,177.63" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="145">
+<title>145  SYB L06.5 → SD CS  white</title>
+<path d="M86.76,116.24 L64.31,185.25" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M86.76,116.24 L64.31,185.25" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M86.76,116.24 L64.31,185.25" fill="none" stroke="#ffffff" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="146">
+<title>146  SYB L19.5 → OLED SDA  blue</title>
+<path d="M119.78,116.24 L158.29,149.69" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M119.78,116.24 L158.29,149.69" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M119.78,116.24 L158.29,149.69" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="147">
+<title>147  SYB L20.5 → OLED SCL  orange</title>
+<path d="M122.32,116.24 L160.83,149.69" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M122.32,116.24 L160.83,149.69" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M122.32,116.24 L160.83,149.69" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="148">
+<title>148  SYB L07.5 → Amp DIN  yellow</title>
+<path d="M89.3,116.24 L69.39,149.69" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89.3,116.24 L69.39,149.69" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89.3,116.24 L69.39,149.69" fill="none" stroke="#ffd522" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-step="149">
+<title>149  SYB L13.3 → A GP21 · H1.27  yellow</title>
+<path d="M104.54,111.16 L87.17,164.93" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M104.54,111.16 L87.17,164.93" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M104.54,111.16 L87.17,164.93" fill="none" stroke="#ffd522" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-direct="13" style="display:none">
+<title>Probe GP2 → B top CK</title>
+<path d="M97.33,15.07 L33.83,58.25" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M97.33,15.07 L33.83,58.25" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M97.33,15.07 L33.83,58.25" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-direct="14" style="display:none">
+<title>Probe GP3 → B top IO</title>
+<path d="M97.33,17.61 L36.37,58.25" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M97.33,17.61 L36.37,58.25" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M97.33,17.61 L36.37,58.25" fill="none" stroke="#ffd522" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-direct="18" style="display:none">
+<title>Probe GP6 → A top CK</title>
+<path d="M97.33,25.23 L99.409,168.638" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M97.33,25.23 L99.409,168.638" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M97.33,25.23 L99.409,168.638" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-direct="19" style="display:none">
+<title>Probe GP7 → A top IO</title>
+<path d="M97.33,27.77 L96.869,168.638" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M97.33,27.77 L96.869,168.638" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M97.33,27.77 L96.869,168.638" fill="none" stroke="#ffd522" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-direct="26" style="display:none">
+<title>Probe GP28 → C top CK</title>
+<path d="M112.57,20.15 L173.53,58.25" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112.57,20.15 L173.53,58.25" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112.57,20.15 L173.53,58.25" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-direct="27" style="display:none">
+<title>Probe GP29 → C top IO</title>
+<path d="M112.57,17.61 L176.07,58.25" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112.57,17.61 L176.07,58.25" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112.57,17.61 L176.07,58.25" fill="none" stroke="#ffd522" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-direct="11" style="display:none">
+<title>Probe GP0 → B GP1 · p2</title>
+<path d="M97.33,9.99 L43.99,12.53" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M97.33,9.99 L43.99,12.53" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M97.33,9.99 L43.99,12.53" fill="none" stroke="#00876e" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-direct="12" style="display:none">
+<title>B GP0 · p1 → Probe GP1</title>
+<path d="M43.99,9.99 L97.33,12.53" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M43.99,9.99 L97.33,12.53" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M43.99,9.99 L97.33,12.53" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-direct="16" style="display:none">
+<title>Probe GP4 → A GP33 · H2.21</title>
+<path d="M97.33,20.15 L122.73,172.55" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M97.33,20.15 L122.73,172.55" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M97.33,20.15 L122.73,172.55" fill="none" stroke="#00876e" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-direct="17" style="display:none">
+<title>A GP32 · H2.24 → Probe GP5</title>
+<path d="M125.27,170.01 L97.33,22.69" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M125.27,170.01 L97.33,22.69" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M125.27,170.01 L97.33,22.69" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-direct="21" style="display:none">
+<title>Probe GP9 → D GP1</title>
+<path d="M99.87,30.31 L168.45,197.95" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M99.87,30.31 L168.45,197.95" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M99.87,30.31 L168.45,197.95" fill="none" stroke="#00876e" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-direct="22" style="display:none">
+<title>D GP0 → Probe GP10</title>
+<path d="M168.45,200.49 L102.41,30.31" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M168.45,200.49 L102.41,30.31" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M168.45,200.49 L102.41,30.31" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-direct="24" style="display:none">
+<title>Probe GP26 → C GP1 · p2</title>
+<path d="M112.57,25.23 L183.69,12.53" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112.57,25.23 L183.69,12.53" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112.57,25.23 L183.69,12.53" fill="none" stroke="#00876e" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-direct="25" style="display:none">
+<title>C GP0 · p1 → Probe GP27</title>
+<path d="M183.69,9.99 L112.57,22.69" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M183.69,9.99 L112.57,22.69" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M183.69,9.99 L112.57,22.69" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-direct="69" style="display:none">
+<title>A GP10 · H1.16 → SD CLK</title>
+<path d="M89.71,180.17 L59.23,185.25" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89.71,180.17 L59.23,185.25" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89.71,180.17 L59.23,185.25" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-direct="70" style="display:none">
+<title>A GP11 · H1.17 → SD MOSI</title>
+<path d="M87.17,177.63 L61.77,185.25" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M87.17,177.63 L61.77,185.25" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M87.17,177.63 L61.77,185.25" fill="none" stroke="#ffd522" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-direct="71" style="display:none">
+<title>SD MISO → A GP12 · H1.18</title>
+<path d="M56.69,185.25 L89.71,177.63" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M56.69,185.25 L89.71,177.63" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M56.69,185.25 L89.71,177.63" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-direct="72" style="display:none">
+<title>A GP13 · H1.19 → SD CS</title>
+<path d="M87.17,175.09 L64.31,185.25" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M87.17,175.09 L64.31,185.25" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M87.17,175.09 L64.31,185.25" fill="none" stroke="#ffffff" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-direct="75" style="display:none">
+<title>A GP36 · H2.20 → OLED SDA</title>
+<path d="M125.27,175.09 L158.29,149.69" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M125.27,175.09 L158.29,149.69" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M125.27,175.09 L158.29,149.69" fill="none" stroke="#194ab5" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-direct="76" style="display:none">
+<title>A GP37 · H2.17 → OLED SCL</title>
+<path d="M122.73,177.63 L160.83,149.69" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M122.73,177.63 L160.83,149.69" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M122.73,177.63 L160.83,149.69" fill="none" stroke="#e37512" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g data-direct="83" style="display:none">
+<title>A GP20 · H1.26 → Amp DIN</title>
+<path d="M89.71,167.47 L69.39,149.69" fill="none" stroke="#ffffff" stroke-width="1.29" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89.71,167.47 L69.39,149.69" fill="none" stroke="#405569" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89.71,167.47 L69.39,149.69" fill="none" stroke="#ffd522" stroke-width="0.77" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+</g>
+<image x="-9" y="-8" width="228" height="230" pointer-events="none" href="@@svg:overlay@@"/>
+<g id="userWires">
+</g>
+<g id="terminals">
+<g data-step="1">
+<title>001  Probe GND → SYB U23.1  black</title>
+<image x="108.07" y="10.03" width="9" height="5" pointer-events="none" href="@@svg:contact2@@"/>
+<circle cx="112.57" cy="12.53" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="125.44" y="83.26" width="9" height="5" pointer-events="none" href="@@svg:contact3@@"/>
+<circle cx="129.94" cy="85.76" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="2">
+<title>002  SYB L12.5 → SYB L14.5  black</title>
+<image x="97.5" y="113.74" width="9" height="5" pointer-events="none" href="@@svg:contact4@@"/>
+<circle cx="102.0" cy="116.24" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="102.58" y="113.74" width="9" height="5" pointer-events="none" href="@@svg:contact5@@"/>
+<circle cx="107.08" cy="116.24" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="3">
+<title>003  A GND · H1.4 → SYB L12.1  black</title>
+<image x="85.21" y="192.91" width="9" height="5" pointer-events="none" href="@@svg:contact6@@"/>
+<circle cx="89.71" cy="195.41" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="97.5" y="103.58" width="9" height="5" pointer-events="none" href="@@svg:contact7@@"/>
+<circle cx="102.0" cy="106.08" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="4">
+<title>004  C GND · p13 → SYB L12.2  black</title>
+<image x="179.19" y="37.97" width="9" height="5" pointer-events="none" href="@@svg:contact8@@"/>
+<circle cx="183.69" cy="40.47" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="97.5" y="106.12" width="9" height="5" pointer-events="none" href="@@svg:contact9@@"/>
+<circle cx="102.0" cy="108.62" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="5">
+<title>005  B GND · p13 → SYB L12.3  black</title>
+<image x="39.49" y="37.97" width="9" height="5" pointer-events="none" href="@@svg:contact10@@"/>
+<circle cx="43.99" cy="40.47" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="97.5" y="108.66" width="9" height="5" pointer-events="none" href="@@svg:contact11@@"/>
+<circle cx="102.0" cy="111.16" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="8">
+<title>008  0 V · common reference → SYB L14.2  black</title>
+<image x="36.5" y="120.4" width="9" height="5" pointer-events="none" href="@@svg:contact12@@"/>
+<circle cx="41" cy="122.9" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="102.58" y="106.12" width="9" height="5" pointer-events="none" href="@@svg:contact13@@"/>
+<circle cx="107.08" cy="108.62" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="9">
+<title>009  5 V · D feed → D 5V  red</title>
+<image x="18.5" y="124.5" width="9" height="5" pointer-events="none" href="@@svg:contact14@@"/>
+<circle cx="23" cy="127" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="148.71" y="197.99" width="9" height="5" pointer-events="none" href="@@svg:contact15@@"/>
+<circle cx="153.21" cy="200.49" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="10">
+<title>010  D GND → 0 V · D return  black</title>
+<image x="148.71" y="195.45" width="9" height="5" pointer-events="none" href="@@svg:contact16@@"/>
+<circle cx="153.21" cy="197.95" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="18.5" y="120.4" width="9" height="5" pointer-events="none" href="@@svg:contact17@@"/>
+<circle cx="23" cy="122.9" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="11">
+<title>011  Probe GP0 → Blue B05.4  green</title>
+<image x="92.83" y="7.49" width="9" height="5" pointer-events="none" href="@@svg:contact18@@"/>
+<circle cx="97.33" cy="9.99" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="53.3" y="51.44" width="9" height="5" pointer-events="none" href="@@svg:contact19@@"/>
+<circle cx="57.8" cy="53.94" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="12">
+<title>012  B GP0 · p1 → Blue B06.1  blue</title>
+<image x="39.49" y="7.49" width="9" height="5" pointer-events="none" href="@@svg:contact20@@"/>
+<circle cx="43.99" cy="9.99" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="45.68" y="48.9" width="9" height="5" pointer-events="none" href="@@svg:contact21@@"/>
+<circle cx="50.18" cy="51.4" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="13">
+<title>013  Probe GP2 → Blue B02.4  orange</title>
+<image x="92.83" y="12.57" width="9" height="5" pointer-events="none" href="@@svg:contact22@@"/>
+<circle cx="97.33" cy="15.07" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="53.3" y="59.06" width="9" height="5" pointer-events="none" href="@@svg:contact23@@"/>
+<circle cx="57.8" cy="61.56" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="14">
+<title>014  Probe GP3 → Blue B01.4  yellow</title>
+<image x="92.83" y="15.11" width="9" height="5" pointer-events="none" href="@@svg:contact24@@"/>
+<circle cx="97.33" cy="17.61" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="53.3" y="61.599999999999994" width="9" height="5" pointer-events="none" href="@@svg:contact25@@"/>
+<circle cx="57.8" cy="64.1" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="15">
+<title>015  SYB U23.2 → B top GND  grey</title>
+<image x="125.44" y="85.8" width="9" height="5" pointer-events="none" href="@@svg:contact26@@"/>
+<circle cx="129.94" cy="88.3" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="26.79" y="55.75" width="9" height="5" pointer-events="none" href="@@svg:contact27@@"/>
+<circle cx="31.29" cy="58.25" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="16">
+<title>016  Probe GP4 → SYB L09.1  green</title>
+<image x="92.83" y="17.65" width="9" height="5" pointer-events="none" href="@@svg:contact28@@"/>
+<circle cx="97.33" cy="20.15" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="89.88" y="103.58" width="9" height="5" pointer-events="none" href="@@svg:contact29@@"/>
+<circle cx="94.38" cy="106.08" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="17">
+<title>017  A GP32 · H2.24 → SYB L10.5  blue</title>
+<image x="120.77" y="167.51" width="9" height="5" pointer-events="none" href="@@svg:contact30@@"/>
+<circle cx="125.27" cy="170.01" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="92.42" y="113.74" width="9" height="5" pointer-events="none" href="@@svg:contact31@@"/>
+<circle cx="96.92" cy="116.24" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="18">
+<title>018  Probe GP6 → SYB L22.1  orange</title>
+<image x="92.83" y="22.73" width="9" height="5" pointer-events="none" href="@@svg:contact32@@"/>
+<circle cx="97.33" cy="25.23" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="122.9" y="103.58" width="9" height="5" pointer-events="none" href="@@svg:contact33@@"/>
+<circle cx="127.4" cy="106.08" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="19">
+<title>019  Probe GP7 → SYB L23.1  yellow</title>
+<image x="92.83" y="25.27" width="9" height="5" pointer-events="none" href="@@svg:contact34@@"/>
+<circle cx="97.33" cy="27.77" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="125.44" y="103.58" width="9" height="5" pointer-events="none" href="@@svg:contact35@@"/>
+<circle cx="129.94" cy="106.08" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="20">
+<title>020  SYB U23.3 → A top GND  white</title>
+<image x="125.44" y="88.34" width="9" height="5" pointer-events="none" href="@@svg:contact36@@"/>
+<circle cx="129.94" cy="90.84" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="97.449" y="166.138" width="9" height="5" pointer-events="none" href="@@svg:contact37@@"/>
+<circle cx="101.949" cy="168.638" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="21">
+<title>021  Probe GP9 → SYB L15.1  green</title>
+<image x="95.37" y="27.81" width="9" height="5" pointer-events="none" href="@@svg:contact38@@"/>
+<circle cx="99.87" cy="30.31" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="105.12" y="103.58" width="9" height="5" pointer-events="none" href="@@svg:contact39@@"/>
+<circle cx="109.62" cy="106.08" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="22">
+<title>022  D GP0 → SYB L17.5  blue</title>
+<image x="163.95" y="197.99" width="9" height="5" pointer-events="none" href="@@svg:contact40@@"/>
+<circle cx="168.45" cy="200.49" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="110.2" y="113.74" width="9" height="5" pointer-events="none" href="@@svg:contact41@@"/>
+<circle cx="114.7" cy="116.24" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="23">
+<title>023  SYB U23.4 → SYB L14.3  black</title>
+<image x="125.44" y="90.88" width="9" height="5" pointer-events="none" href="@@svg:contact42@@"/>
+<circle cx="129.94" cy="93.38" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="102.58" y="108.66" width="9" height="5" pointer-events="none" href="@@svg:contact43@@"/>
+<circle cx="107.08" cy="111.16" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="24">
+<title>024  Probe GP26 → Red R05.4  green</title>
+<image x="108.07" y="22.73" width="9" height="5" pointer-events="none" href="@@svg:contact44@@"/>
+<circle cx="112.57" cy="25.23" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="116.66" y="54.08" width="9" height="5" pointer-events="none" href="@@svg:contact45@@"/>
+<circle cx="121.16" cy="56.58" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="25">
+<title>025  C GP0 · p1 → Red R06.1  blue</title>
+<image x="179.19" y="7.49" width="9" height="5" pointer-events="none" href="@@svg:contact46@@"/>
+<circle cx="183.69" cy="9.99" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="114.12" y="61.7" width="9" height="5" pointer-events="none" href="@@svg:contact47@@"/>
+<circle cx="118.62" cy="64.2" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="26">
+<title>026  Probe GP28 → Red R02.4  orange</title>
+<image x="108.07" y="17.65" width="9" height="5" pointer-events="none" href="@@svg:contact48@@"/>
+<circle cx="112.57" cy="20.15" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="124.28" y="54.08" width="9" height="5" pointer-events="none" href="@@svg:contact49@@"/>
+<circle cx="128.78" cy="56.58" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="27">
+<title>027  Probe GP29 → Red R01.4  yellow</title>
+<image x="108.07" y="15.11" width="9" height="5" pointer-events="none" href="@@svg:contact50@@"/>
+<circle cx="112.57" cy="17.61" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="126.82" y="54.08" width="9" height="5" pointer-events="none" href="@@svg:contact51@@"/>
+<circle cx="131.32" cy="56.58" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="28">
+<title>028  SYB U23.5 → C top GND  black</title>
+<image x="125.44" y="93.42" width="9" height="5" pointer-events="none" href="@@svg:contact52@@"/>
+<circle cx="129.94" cy="95.92" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="166.49" y="55.75" width="9" height="5" pointer-events="none" href="@@svg:contact53@@"/>
+<circle cx="170.99" cy="58.25" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="29">
+<title>029  A GP2 · H1.8 → SYB U01.4  blue</title>
+<image x="85.21" y="187.83" width="9" height="5" pointer-events="none" href="@@svg:contact54@@"/>
+<circle cx="89.71" cy="190.33" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="69.56" y="90.88" width="9" height="5" pointer-events="none" href="@@svg:contact55@@"/>
+<circle cx="74.06" cy="93.38" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="30">
+<title>030  C GP2 · p4 → SYB U01.2  blue</title>
+<image x="179.19" y="15.11" width="9" height="5" pointer-events="none" href="@@svg:contact56@@"/>
+<circle cx="183.69" cy="17.61" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="69.56" y="85.8" width="9" height="5" pointer-events="none" href="@@svg:contact57@@"/>
+<circle cx="74.06" cy="88.3" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="31">
+<title>031  B GP2 · p4 → SYB U01.1  blue</title>
+<image x="39.49" y="15.11" width="9" height="5" pointer-events="none" href="@@svg:contact58@@"/>
+<circle cx="43.99" cy="17.61" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="69.56" y="83.26" width="9" height="5" pointer-events="none" href="@@svg:contact59@@"/>
+<circle cx="74.06" cy="85.76" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="32">
+<title>032  D GP2 → SYB U01.3  blue</title>
+<image x="163.95" y="192.91" width="9" height="5" pointer-events="none" href="@@svg:contact60@@"/>
+<circle cx="168.45" cy="195.41" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="69.56" y="88.34" width="9" height="5" pointer-events="none" href="@@svg:contact61@@"/>
+<circle cx="74.06" cy="90.84" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="33">
+<title>033  A GP3 · H1.9 → SYB U03.4  orange</title>
+<image x="82.67" y="185.29" width="9" height="5" pointer-events="none" href="@@svg:contact62@@"/>
+<circle cx="87.17" cy="187.79" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="74.64" y="90.88" width="9" height="5" pointer-events="none" href="@@svg:contact63@@"/>
+<circle cx="79.14" cy="93.38" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="34">
+<title>034  C GP3 · p5 → SYB U03.2  orange</title>
+<image x="179.19" y="17.65" width="9" height="5" pointer-events="none" href="@@svg:contact64@@"/>
+<circle cx="183.69" cy="20.15" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="74.64" y="85.8" width="9" height="5" pointer-events="none" href="@@svg:contact65@@"/>
+<circle cx="79.14" cy="88.3" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="35">
+<title>035  B GP3 · p5 → SYB U03.1  orange</title>
+<image x="39.49" y="17.65" width="9" height="5" pointer-events="none" href="@@svg:contact66@@"/>
+<circle cx="43.99" cy="20.15" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="74.64" y="83.26" width="9" height="5" pointer-events="none" href="@@svg:contact67@@"/>
+<circle cx="79.14" cy="85.76" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="36">
+<title>036  D GP3 → SYB U03.3  orange</title>
+<image x="163.95" y="190.37" width="9" height="5" pointer-events="none" href="@@svg:contact68@@"/>
+<circle cx="168.45" cy="192.87" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="74.64" y="88.34" width="9" height="5" pointer-events="none" href="@@svg:contact69@@"/>
+<circle cx="79.14" cy="90.84" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="37">
+<title>037  A GP8 · H1.14 → SYB U05.4  orange</title>
+<image x="85.21" y="180.21" width="9" height="5" pointer-events="none" href="@@svg:contact70@@"/>
+<circle cx="89.71" cy="182.71" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="79.72" y="90.88" width="9" height="5" pointer-events="none" href="@@svg:contact71@@"/>
+<circle cx="84.22" cy="93.38" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="38">
+<title>038  C GP8 · p11 → SYB U05.2  orange</title>
+<image x="179.19" y="32.89" width="9" height="5" pointer-events="none" href="@@svg:contact72@@"/>
+<circle cx="183.69" cy="35.39" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="79.72" y="85.8" width="9" height="5" pointer-events="none" href="@@svg:contact73@@"/>
+<circle cx="84.22" cy="88.3" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="39">
+<title>039  B GP8 · p11 → SYB U05.1  orange</title>
+<image x="39.49" y="32.89" width="9" height="5" pointer-events="none" href="@@svg:contact74@@"/>
+<circle cx="43.99" cy="35.39" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="79.72" y="83.26" width="9" height="5" pointer-events="none" href="@@svg:contact75@@"/>
+<circle cx="84.22" cy="85.76" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="40">
+<title>040  D GP8 → SYB U05.3  orange</title>
+<image x="163.95" y="177.67" width="9" height="5" pointer-events="none" href="@@svg:contact76@@"/>
+<circle cx="168.45" cy="180.17" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="79.72" y="88.34" width="9" height="5" pointer-events="none" href="@@svg:contact77@@"/>
+<circle cx="84.22" cy="90.84" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="41">
+<title>041  A GP9 · H1.15 → SYB U09.4  blue</title>
+<image x="82.67" y="177.67" width="9" height="5" pointer-events="none" href="@@svg:contact78@@"/>
+<circle cx="87.17" cy="180.17" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="89.88" y="90.88" width="9" height="5" pointer-events="none" href="@@svg:contact79@@"/>
+<circle cx="94.38" cy="93.38" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="42">
+<title>042  C GP9 · p12 → SYB U09.2  blue</title>
+<image x="179.19" y="35.43" width="9" height="5" pointer-events="none" href="@@svg:contact80@@"/>
+<circle cx="183.69" cy="37.93" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="89.88" y="85.8" width="9" height="5" pointer-events="none" href="@@svg:contact81@@"/>
+<circle cx="94.38" cy="88.3" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="43">
+<title>043  B GP9 · p12 → SYB U09.1  blue</title>
+<image x="39.49" y="35.43" width="9" height="5" pointer-events="none" href="@@svg:contact82@@"/>
+<circle cx="43.99" cy="37.93" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="89.88" y="83.26" width="9" height="5" pointer-events="none" href="@@svg:contact83@@"/>
+<circle cx="94.38" cy="85.76" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="44">
+<title>044  D GP9 → SYB U09.3  blue</title>
+<image x="161.41" y="177.67" width="9" height="5" pointer-events="none" href="@@svg:contact84@@"/>
+<circle cx="165.91" cy="180.17" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="89.88" y="88.34" width="9" height="5" pointer-events="none" href="@@svg:contact85@@"/>
+<circle cx="94.38" cy="90.84" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="45">
+<title>045  A GP4 · H1.10 → SYB U11.4  yellow</title>
+<image x="85.21" y="185.29" width="9" height="5" pointer-events="none" href="@@svg:contact86@@"/>
+<circle cx="89.71" cy="187.79" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="94.96" y="90.88" width="9" height="5" pointer-events="none" href="@@svg:contact87@@"/>
+<circle cx="99.46" cy="93.38" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="46">
+<title>046  C GP4 · p6 → SYB U11.2  yellow</title>
+<image x="179.19" y="20.19" width="9" height="5" pointer-events="none" href="@@svg:contact88@@"/>
+<circle cx="183.69" cy="22.69" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="94.96" y="85.8" width="9" height="5" pointer-events="none" href="@@svg:contact89@@"/>
+<circle cx="99.46" cy="88.3" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="47">
+<title>047  B GP4 · p6 → SYB U11.1  yellow</title>
+<image x="39.49" y="20.19" width="9" height="5" pointer-events="none" href="@@svg:contact90@@"/>
+<circle cx="43.99" cy="22.69" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="94.96" y="83.26" width="9" height="5" pointer-events="none" href="@@svg:contact91@@"/>
+<circle cx="99.46" cy="85.76" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="48">
+<title>048  D GP4 → SYB U11.3  yellow</title>
+<image x="163.95" y="187.83" width="9" height="5" pointer-events="none" href="@@svg:contact92@@"/>
+<circle cx="168.45" cy="190.33" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="94.96" y="88.34" width="9" height="5" pointer-events="none" href="@@svg:contact93@@"/>
+<circle cx="99.46" cy="90.84" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="49">
+<title>049  A GP5 · H1.11 → SYB U13.4  white</title>
+<image x="82.67" y="182.75" width="9" height="5" pointer-events="none" href="@@svg:contact94@@"/>
+<circle cx="87.17" cy="185.25" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="100.04" y="90.88" width="9" height="5" pointer-events="none" href="@@svg:contact95@@"/>
+<circle cx="104.54" cy="93.38" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="50">
+<title>050  C GP5 · p7 → SYB U13.2  white</title>
+<image x="179.19" y="22.73" width="9" height="5" pointer-events="none" href="@@svg:contact96@@"/>
+<circle cx="183.69" cy="25.23" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="100.04" y="85.8" width="9" height="5" pointer-events="none" href="@@svg:contact97@@"/>
+<circle cx="104.54" cy="88.3" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="51">
+<title>051  B GP5 · p7 → SYB U13.1  white</title>
+<image x="39.49" y="22.73" width="9" height="5" pointer-events="none" href="@@svg:contact98@@"/>
+<circle cx="43.99" cy="25.23" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="100.04" y="83.26" width="9" height="5" pointer-events="none" href="@@svg:contact99@@"/>
+<circle cx="104.54" cy="85.76" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="52">
+<title>052  D GP5 → SYB U13.3  white</title>
+<image x="163.95" y="185.29" width="9" height="5" pointer-events="none" href="@@svg:contact100@@"/>
+<circle cx="168.45" cy="187.79" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="100.04" y="88.34" width="9" height="5" pointer-events="none" href="@@svg:contact101@@"/>
+<circle cx="104.54" cy="90.84" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="53">
+<title>053  A GP6 · H1.12 → SYB U15.4  grey</title>
+<image x="85.21" y="182.75" width="9" height="5" pointer-events="none" href="@@svg:contact102@@"/>
+<circle cx="89.71" cy="185.25" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="105.12" y="90.88" width="9" height="5" pointer-events="none" href="@@svg:contact103@@"/>
+<circle cx="109.62" cy="93.38" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="54">
+<title>054  C GP6 · p9 → SYB U15.2  grey</title>
+<image x="179.19" y="27.81" width="9" height="5" pointer-events="none" href="@@svg:contact104@@"/>
+<circle cx="183.69" cy="30.31" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="105.12" y="85.8" width="9" height="5" pointer-events="none" href="@@svg:contact105@@"/>
+<circle cx="109.62" cy="88.3" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="55">
+<title>055  B GP6 · p9 → SYB U15.1  grey</title>
+<image x="39.49" y="27.81" width="9" height="5" pointer-events="none" href="@@svg:contact106@@"/>
+<circle cx="43.99" cy="30.31" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="105.12" y="83.26" width="9" height="5" pointer-events="none" href="@@svg:contact107@@"/>
+<circle cx="109.62" cy="85.76" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="56">
+<title>056  D GP6 → SYB U15.3  grey</title>
+<image x="163.95" y="182.75" width="9" height="5" pointer-events="none" href="@@svg:contact108@@"/>
+<circle cx="168.45" cy="185.25" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="105.12" y="88.34" width="9" height="5" pointer-events="none" href="@@svg:contact109@@"/>
+<circle cx="109.62" cy="90.84" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="57">
+<title>057  A GP7 · H1.13 → SYB U17.4  purple</title>
+<image x="82.67" y="180.21" width="9" height="5" pointer-events="none" href="@@svg:contact110@@"/>
+<circle cx="87.17" cy="182.71" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="110.2" y="90.88" width="9" height="5" pointer-events="none" href="@@svg:contact111@@"/>
+<circle cx="114.7" cy="93.38" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="58">
+<title>058  C GP7 · p10 → SYB U17.2  purple</title>
+<image x="179.19" y="30.35" width="9" height="5" pointer-events="none" href="@@svg:contact112@@"/>
+<circle cx="183.69" cy="32.85" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="110.2" y="85.8" width="9" height="5" pointer-events="none" href="@@svg:contact113@@"/>
+<circle cx="114.7" cy="88.3" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="59">
+<title>059  B GP7 · p10 → SYB U17.1  purple</title>
+<image x="39.49" y="30.35" width="9" height="5" pointer-events="none" href="@@svg:contact114@@"/>
+<circle cx="43.99" cy="32.85" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="110.2" y="83.26" width="9" height="5" pointer-events="none" href="@@svg:contact115@@"/>
+<circle cx="114.7" cy="85.76" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="60">
+<title>060  D GP7 → SYB U17.3  purple</title>
+<image x="163.95" y="180.21" width="9" height="5" pointer-events="none" href="@@svg:contact116@@"/>
+<circle cx="168.45" cy="182.71" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="110.2" y="88.34" width="9" height="5" pointer-events="none" href="@@svg:contact117@@"/>
+<circle cx="114.7" cy="90.84" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="61">
+<title>061  A 3V3 · H2.6 → SYB L18.1  orange</title>
+<image x="120.77" y="190.37" width="9" height="5" pointer-events="none" href="@@svg:contact118@@"/>
+<circle cx="125.27" cy="192.87" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="112.74" y="103.58" width="9" height="5" pointer-events="none" href="@@svg:contact119@@"/>
+<circle cx="117.24" cy="106.08" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="62">
+<title>062  A GND · H2.4 → SYB L16.1  black</title>
+<image x="120.77" y="192.91" width="9" height="5" pointer-events="none" href="@@svg:contact120@@"/>
+<circle cx="125.27" cy="195.41" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="107.66" y="103.58" width="9" height="5" pointer-events="none" href="@@svg:contact121@@"/>
+<circle cx="112.16" cy="106.08" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="63">
+<title>063  SYB L02.5 → Mic 2 SCK  orange</title>
+<image x="72.1" y="113.74" width="9" height="5" pointer-events="none" href="@@svg:contact122@@"/>
+<circle cx="76.6" cy="116.24" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="141.09" y="32.89" width="9" height="5" pointer-events="none" href="@@svg:contact123@@"/>
+<circle cx="145.59" cy="35.39" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="64">
+<title>064  SYB L04.5 → Mic 2 WS  white</title>
+<image x="77.18" y="113.74" width="9" height="5" pointer-events="none" href="@@svg:contact124@@"/>
+<circle cx="81.68" cy="116.24" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="141.09" y="30.35" width="9" height="5" pointer-events="none" href="@@svg:contact125@@"/>
+<circle cx="145.59" cy="32.85" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="65">
+<title>065  Mic 2 SD → SYB L13.1  yellow</title>
+<image x="133.47" y="32.89" width="9" height="5" pointer-events="none" href="@@svg:contact126@@"/>
+<circle cx="137.97" cy="35.39" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="100.04" y="103.58" width="9" height="5" pointer-events="none" href="@@svg:contact127@@"/>
+<circle cx="104.54" cy="106.08" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="66">
+<title>066  SYB L18.5 → Red R14.4  orange</title>
+<image x="112.74" y="113.74" width="9" height="5" pointer-events="none" href="@@svg:contact128@@"/>
+<circle cx="117.24" cy="116.24" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="93.8" y="54.08" width="9" height="5" pointer-events="none" href="@@svg:contact129@@"/>
+<circle cx="98.3" cy="56.58" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="68">
+<title>068  SYB L12.4 → Mic 2 GND  black</title>
+<image x="97.5" y="111.2" width="9" height="5" pointer-events="none" href="@@svg:contact130@@"/>
+<circle cx="102.0" cy="113.7" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="133.47" y="27.81" width="9" height="5" pointer-events="none" href="@@svg:contact131@@"/>
+<circle cx="137.97" cy="30.31" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="69">
+<title>069  A GP10 · H1.16 → SYB L01.3  orange</title>
+<image x="85.21" y="177.67" width="9" height="5" pointer-events="none" href="@@svg:contact132@@"/>
+<circle cx="89.71" cy="180.17" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="69.56" y="108.66" width="9" height="5" pointer-events="none" href="@@svg:contact133@@"/>
+<circle cx="74.06" cy="111.16" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="70">
+<title>070  A GP11 · H1.17 → SYB L03.3  yellow</title>
+<image x="82.67" y="175.13" width="9" height="5" pointer-events="none" href="@@svg:contact134@@"/>
+<circle cx="87.17" cy="177.63" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="74.64" y="108.66" width="9" height="5" pointer-events="none" href="@@svg:contact135@@"/>
+<circle cx="79.14" cy="111.16" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="71">
+<title>071  SD MISO → SYB L05.5  blue</title>
+<image x="52.19" y="182.75" width="9" height="5" pointer-events="none" href="@@svg:contact136@@"/>
+<circle cx="56.69" cy="185.25" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="79.72" y="113.74" width="9" height="5" pointer-events="none" href="@@svg:contact137@@"/>
+<circle cx="84.22" cy="116.24" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="72">
+<title>072  A GP13 · H1.19 → SYB L06.3  white</title>
+<image x="82.67" y="172.59" width="9" height="5" pointer-events="none" href="@@svg:contact138@@"/>
+<circle cx="87.17" cy="175.09" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="82.26" y="108.66" width="9" height="5" pointer-events="none" href="@@svg:contact139@@"/>
+<circle cx="86.76" cy="111.16" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="73">
+<title>073  SYB L18.2 → SD 3V3  orange</title>
+<image x="112.74" y="106.12" width="9" height="5" pointer-events="none" href="@@svg:contact140@@"/>
+<circle cx="117.24" cy="108.62" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="62.349999999999994" y="182.75" width="9" height="5" pointer-events="none" href="@@svg:contact141@@"/>
+<circle cx="66.85" cy="185.25" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="74">
+<title>074  SYB L16.2 → SD GND  black</title>
+<image x="107.66" y="106.12" width="9" height="5" pointer-events="none" href="@@svg:contact142@@"/>
+<circle cx="112.16" cy="108.62" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="49.65" y="182.75" width="9" height="5" pointer-events="none" href="@@svg:contact143@@"/>
+<circle cx="54.15" cy="185.25" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="75">
+<title>075  A GP36 · H2.20 → SYB L19.3  blue</title>
+<image x="120.77" y="172.59" width="9" height="5" pointer-events="none" href="@@svg:contact144@@"/>
+<circle cx="125.27" cy="175.09" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="115.28" y="108.66" width="9" height="5" pointer-events="none" href="@@svg:contact145@@"/>
+<circle cx="119.78" cy="111.16" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="76">
+<title>076  A GP37 · H2.17 → SYB L20.3  orange</title>
+<image x="118.23" y="175.13" width="9" height="5" pointer-events="none" href="@@svg:contact146@@"/>
+<circle cx="122.73" cy="177.63" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="117.82" y="108.66" width="9" height="5" pointer-events="none" href="@@svg:contact147@@"/>
+<circle cx="122.32" cy="111.16" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="77">
+<title>077  SYB L18.3 → OLED VCC  orange</title>
+<image x="112.74" y="108.66" width="9" height="5" pointer-events="none" href="@@svg:contact148@@"/>
+<circle cx="117.24" cy="111.16" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="158.87" y="147.19" width="9" height="5" pointer-events="none" href="@@svg:contact149@@"/>
+<circle cx="163.37" cy="149.69" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="78">
+<title>078  SYB L16.3 → OLED GND  black</title>
+<image x="107.66" y="108.66" width="9" height="5" pointer-events="none" href="@@svg:contact150@@"/>
+<circle cx="112.16" cy="111.16" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="161.41" y="147.19" width="9" height="5" pointer-events="none" href="@@svg:contact151@@"/>
+<circle cx="165.91" cy="149.69" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="79">
+<title>079  A GP18 · H1.24 → SYB L02.1  orange</title>
+<image x="85.21" y="167.51" width="9" height="5" pointer-events="none" href="@@svg:contact152@@"/>
+<circle cx="89.71" cy="170.01" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="72.1" y="103.58" width="9" height="5" pointer-events="none" href="@@svg:contact153@@"/>
+<circle cx="76.6" cy="106.08" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="80">
+<title>080  SYB L02.2 → Mic 1 SCK  orange</title>
+<image x="72.1" y="106.12" width="9" height="5" pointer-events="none" href="@@svg:contact154@@"/>
+<circle cx="76.6" cy="108.62" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="176.65" y="121.79" width="9" height="5" pointer-events="none" href="@@svg:contact155@@"/>
+<circle cx="181.15" cy="124.29" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="81">
+<title>081  A GP19 · H1.25 → SYB L04.1  white</title>
+<image x="82.67" y="164.97" width="9" height="5" pointer-events="none" href="@@svg:contact156@@"/>
+<circle cx="87.17" cy="167.47" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="77.18" y="103.58" width="9" height="5" pointer-events="none" href="@@svg:contact157@@"/>
+<circle cx="81.68" cy="106.08" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="82">
+<title>082  SYB L04.2 → Mic 1 WS  white</title>
+<image x="77.18" y="106.12" width="9" height="5" pointer-events="none" href="@@svg:contact158@@"/>
+<circle cx="81.68" cy="108.62" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="176.65" y="119.25" width="9" height="5" pointer-events="none" href="@@svg:contact159@@"/>
+<circle cx="181.15" cy="121.75" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="83">
+<title>083  A GP20 · H1.26 → SYB L07.3  yellow</title>
+<image x="85.21" y="164.97" width="9" height="5" pointer-events="none" href="@@svg:contact160@@"/>
+<circle cx="89.71" cy="167.47" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="84.8" y="108.66" width="9" height="5" pointer-events="none" href="@@svg:contact161@@"/>
+<circle cx="89.3" cy="111.16" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="84">
+<title>084  Mic 1 SD → SYB L13.5  yellow</title>
+<image x="169.03" y="121.79" width="9" height="5" pointer-events="none" href="@@svg:contact162@@"/>
+<circle cx="173.53" cy="124.29" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="100.04" y="113.74" width="9" height="5" pointer-events="none" href="@@svg:contact163@@"/>
+<circle cx="104.54" cy="116.24" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="85">
+<title>085  SYB L18.4 → Mic 1 VDD  orange</title>
+<image x="112.74" y="111.2" width="9" height="5" pointer-events="none" href="@@svg:contact164@@"/>
+<circle cx="117.24" cy="113.7" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="169.03" y="119.25" width="9" height="5" pointer-events="none" href="@@svg:contact165@@"/>
+<circle cx="173.53" cy="121.75" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="86">
+<title>086  SYB L16.4 → Mic 1 GND  black</title>
+<image x="107.66" y="111.2" width="9" height="5" pointer-events="none" href="@@svg:contact166@@"/>
+<circle cx="112.16" cy="113.7" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="169.03" y="116.71" width="9" height="5" pointer-events="none" href="@@svg:contact167@@"/>
+<circle cx="173.53" cy="119.21" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="87">
+<title>087  SYB L16.5 → Mic 1 L/R  black</title>
+<image x="107.66" y="113.74" width="9" height="5" pointer-events="none" href="@@svg:contact168@@"/>
+<circle cx="112.16" cy="116.24" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="176.65" y="116.71" width="9" height="5" pointer-events="none" href="@@svg:contact169@@"/>
+<circle cx="181.15" cy="119.21" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="88">
+<title>088  A GP16 · H1.22 → PIO D+  yellow</title>
+<image x="85.21" y="170.05" width="9" height="5" pointer-events="none" href="@@svg:contact170@@"/>
+<circle cx="89.71" cy="172.55" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="14.09" y="101.47" width="9" height="5" pointer-events="none" href="@@svg:contact171@@"/>
+<circle cx="18.59" cy="103.97" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="89">
+<title>089  A GP17 · H1.23 → PIO D−  orange</title>
+<image x="82.67" y="167.51" width="9" height="5" pointer-events="none" href="@@svg:contact172@@"/>
+<circle cx="87.17" cy="170.01" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="14.09" y="104.01" width="9" height="5" pointer-events="none" href="@@svg:contact173@@"/>
+<circle cx="18.59" cy="106.51" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="90">
+<title>090  A GND · H1.3 → 0 V · A USB reference  black</title>
+<image x="82.67" y="192.91" width="9" height="5" pointer-events="none" href="@@svg:contact174@@"/>
+<circle cx="87.17" cy="195.41" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="48.5" y="120.4" width="9" height="5" pointer-events="none" href="@@svg:contact175@@"/>
+<circle cx="53" cy="122.9" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="91">
+<title>091  A GP27 · H2.27 → Open GP27 adapter  purple</title>
+<image x="118.23" y="162.43" width="9" height="5" pointer-events="none" href="@@svg:contact176@@"/>
+<circle cx="122.73" cy="164.93" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="130.5" y="181.5" width="9" height="5" pointer-events="none" href="@@svg:contact177@@"/>
+<circle cx="135" cy="184" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="92">
+<title>092  A GND · H2.2 → Adapter GND  black</title>
+<image x="120.77" y="195.45" width="9" height="5" pointer-events="none" href="@@svg:contact178@@"/>
+<circle cx="125.27" cy="197.95" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="130.5" y="186.5" width="9" height="5" pointer-events="none" href="@@svg:contact179@@"/>
+<circle cx="135" cy="189" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="93">
+<title>093  A GP14 · H1.20 → Strip DIN lead  white</title>
+<image x="85.21" y="172.59" width="9" height="5" pointer-events="none" href="@@svg:contact180@@"/>
+<circle cx="89.71" cy="175.09" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="194.5" y="29.5" width="9" height="5" pointer-events="none" href="@@svg:contact181@@"/>
+<circle cx="199" cy="32" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="95">
+<title>095  5 V · strip feed → Strip +5 V lead  blue</title>
+<image x="24.5" y="124.5" width="9" height="5" pointer-events="none" href="@@svg:contact182@@"/>
+<circle cx="29" cy="127" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="194.5" y="22.5" width="9" height="5" pointer-events="none" href="@@svg:contact183@@"/>
+<circle cx="199" cy="25" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="96">
+<title>096  0 V · strip return → Strip GND lead  black</title>
+<image x="24.5" y="120.4" width="9" height="5" pointer-events="none" href="@@svg:contact184@@"/>
+<circle cx="29" cy="122.9" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="194.5" y="26.0" width="9" height="5" pointer-events="none" href="@@svg:contact185@@"/>
+<circle cx="199" cy="28.5" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="97">
+<title>097  5 V · amp feed → Amp VIN  red</title>
+<image x="12.5" y="124.5" width="9" height="5" pointer-events="none" href="@@svg:contact186@@"/>
+<circle cx="17" cy="127" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="64.89" y="157.35" width="9" height="5" pointer-events="none" href="@@svg:contact187@@"/>
+<circle cx="69.39" cy="159.85" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="98">
+<title>098  0 V · amp return → Amp GND  black</title>
+<image x="12.5" y="120.4" width="9" height="5" pointer-events="none" href="@@svg:contact188@@"/>
+<circle cx="17" cy="122.9" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="64.89" y="154.81" width="9" height="5" pointer-events="none" href="@@svg:contact189@@"/>
+<circle cx="69.39" cy="157.31" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="99">
+<title>099  Amp terminal + → Speaker +  red</title>
+<image x="52.1" y="152.5" width="9" height="5" pointer-events="none" href="@@svg:contact190@@"/>
+<circle cx="56.6" cy="155" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="34.5" y="166.5" width="9" height="5" pointer-events="none" href="@@svg:contact191@@"/>
+<circle cx="39" cy="169" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="100">
+<title>100  Amp terminal − → Speaker −  black</title>
+<image x="52.1" y="147.0" width="9" height="5" pointer-events="none" href="@@svg:contact192@@"/>
+<circle cx="56.6" cy="149.5" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="34.5" y="161.0" width="9" height="5" pointer-events="none" href="@@svg:contact193@@"/>
+<circle cx="39" cy="163.5" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="103">
+<title>103  Red R14.3 → Mic 2 L/R  orange</title>
+<image x="93.8" y="56.62" width="9" height="5" pointer-events="none" href="@@svg:contact194@@"/>
+<circle cx="98.3" cy="59.12" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="141.09" y="27.81" width="9" height="5" pointer-events="none" href="@@svg:contact195@@"/>
+<circle cx="145.59" cy="30.31" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="104">
+<title>104  SYB L02.3 → Amp BCLK  orange</title>
+<image x="72.1" y="108.66" width="9" height="5" pointer-events="none" href="@@svg:contact196@@"/>
+<circle cx="76.6" cy="111.16" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="64.89" y="144.65" width="9" height="5" pointer-events="none" href="@@svg:contact197@@"/>
+<circle cx="69.39" cy="147.15" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="105">
+<title>105  SYB L04.3 → Amp LRC  white</title>
+<image x="77.18" y="108.66" width="9" height="5" pointer-events="none" href="@@svg:contact198@@"/>
+<circle cx="81.68" cy="111.16" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="64.89" y="142.11" width="9" height="5" pointer-events="none" href="@@svg:contact199@@"/>
+<circle cx="69.39" cy="144.61" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="106">
+<title>106  SYB L02.4 → DAC BCLK  orange</title>
+<image x="72.1" y="111.2" width="9" height="5" pointer-events="none" href="@@svg:contact200@@"/>
+<circle cx="76.6" cy="113.7" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="68.6" y="128.35" width="9" height="5" pointer-events="none" href="@@svg:contact201@@"/>
+<circle cx="73.1" cy="130.85" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="107">
+<title>107  SYB L04.4 → DAC WSEL  white</title>
+<image x="77.18" y="111.2" width="9" height="5" pointer-events="none" href="@@svg:contact202@@"/>
+<circle cx="81.68" cy="113.7" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="73.89999999999999" y="128.35" width="9" height="5" pointer-events="none" href="@@svg:contact203@@"/>
+<circle cx="78.4" cy="130.85" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="108">
+<title>108  A GP22 · H1.28 → DAC DIN  yellow</title>
+<image x="85.21" y="162.43" width="9" height="5" pointer-events="none" href="@@svg:contact204@@"/>
+<circle cx="89.71" cy="164.93" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="71.25" y="128.35" width="9" height="5" pointer-events="none" href="@@svg:contact205@@"/>
+<circle cx="75.75" cy="130.85" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="109">
+<title>109  0 V · DAC return → DAC GND  black</title>
+<image x="6.5" y="120.4" width="9" height="5" pointer-events="none" href="@@svg:contact206@@"/>
+<circle cx="11" cy="122.9" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="68.6" y="130.95" width="9" height="5" pointer-events="none" href="@@svg:contact207@@"/>
+<circle cx="73.1" cy="133.45" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="110">
+<title>110  5 V · DAC feed → DAC VIN  red</title>
+<image x="6.5" y="124.5" width="9" height="5" pointer-events="none" href="@@svg:contact208@@"/>
+<circle cx="11" cy="127" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="71.25" y="130.95" width="9" height="5" pointer-events="none" href="@@svg:contact209@@"/>
+<circle cx="75.75" cy="133.45" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="111">
+<title>111  B GP26 · p31 → SYB U19.1  white</title>
+<image x="21.71" y="30.35" width="9" height="5" pointer-events="none" href="@@svg:contact210@@"/>
+<circle cx="26.21" cy="32.85" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="115.28" y="83.26" width="9" height="5" pointer-events="none" href="@@svg:contact211@@"/>
+<circle cx="119.78" cy="85.76" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="112">
+<title>112  C GP26 · p31 → SYB U19.2  white</title>
+<image x="161.41" y="30.35" width="9" height="5" pointer-events="none" href="@@svg:contact212@@"/>
+<circle cx="165.91" cy="32.85" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="115.28" y="85.8" width="9" height="5" pointer-events="none" href="@@svg:contact213@@"/>
+<circle cx="119.78" cy="88.3" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="113">
+<title>113  D GP26 → SYB U19.3  white</title>
+<image x="148.71" y="182.75" width="9" height="5" pointer-events="none" href="@@svg:contact214@@"/>
+<circle cx="153.21" cy="185.25" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="115.28" y="88.34" width="9" height="5" pointer-events="none" href="@@svg:contact215@@"/>
+<circle cx="119.78" cy="90.84" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="114">
+<title>114  A GP26 · H2.30 → SYB U19.4  white</title>
+<image x="120.77" y="159.89" width="9" height="5" pointer-events="none" href="@@svg:contact216@@"/>
+<circle cx="125.27" cy="162.39" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="115.28" y="90.88" width="9" height="5" pointer-events="none" href="@@svg:contact217@@"/>
+<circle cx="119.78" cy="93.38" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="115">
+<title>115  B GP28 · p34 → SYB U21.1  grey</title>
+<image x="21.71" y="22.73" width="9" height="5" pointer-events="none" href="@@svg:contact218@@"/>
+<circle cx="26.21" cy="25.23" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="120.36" y="83.26" width="9" height="5" pointer-events="none" href="@@svg:contact219@@"/>
+<circle cx="124.86" cy="85.76" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="116">
+<title>116  C GP28 · p34 → SYB U21.2  grey</title>
+<image x="161.41" y="22.73" width="9" height="5" pointer-events="none" href="@@svg:contact220@@"/>
+<circle cx="165.91" cy="25.23" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="120.36" y="85.8" width="9" height="5" pointer-events="none" href="@@svg:contact221@@"/>
+<circle cx="124.86" cy="88.3" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="117">
+<title>117  D GP28 → SYB U21.3  grey</title>
+<image x="148.71" y="187.83" width="9" height="5" pointer-events="none" href="@@svg:contact222@@"/>
+<circle cx="153.21" cy="190.33" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="120.36" y="88.34" width="9" height="5" pointer-events="none" href="@@svg:contact223@@"/>
+<circle cx="124.86" cy="90.84" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="118">
+<title>118  A GP28 · H2.28 → SYB U21.4  grey</title>
+<image x="120.77" y="162.43" width="9" height="5" pointer-events="none" href="@@svg:contact224@@"/>
+<circle cx="125.27" cy="164.93" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="120.36" y="90.88" width="9" height="5" pointer-events="none" href="@@svg:contact225@@"/>
+<circle cx="124.86" cy="93.38" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="119">
+<title>119  Power USB G → 0 V · input  black</title>
+<image x="62.31" y="18.5" width="9" height="5" pointer-events="none" href="@@svg:contact226@@"/>
+<circle cx="66.81" cy="21" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="-0.5" y="120.4" width="9" height="5" pointer-events="none" href="@@svg:contact227@@"/>
+<circle cx="4" cy="122.9" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="120">
+<title>120  Power USB V → 5 V · protected input  red</title>
+<image x="54.69" y="18.5" width="9" height="5" pointer-events="none" href="@@svg:contact228@@"/>
+<circle cx="59.19" cy="21" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="-0.5" y="124.5" width="9" height="5" pointer-events="none" href="@@svg:contact229@@"/>
+<circle cx="4" cy="127" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="121">
+<title>121  Protected hub switch OUT · 5 V → PIO V  red</title>
+<image x="42.5" y="124.5" width="9" height="5" pointer-events="none" href="@@svg:contact230@@"/>
+<circle cx="47" cy="127" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="14.09" y="106.55" width="9" height="5" pointer-events="none" href="@@svg:contact231@@"/>
+<circle cx="18.59" cy="109.05" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="123">
+<title>123  PIO GND → Hub supply return · 0 V  black</title>
+<image x="14.09" y="98.93" width="9" height="5" pointer-events="none" href="@@svg:contact232@@"/>
+<circle cx="18.59" cy="101.43" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="42.5" y="120.4" width="9" height="5" pointer-events="none" href="@@svg:contact233@@"/>
+<circle cx="47" cy="122.9" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="124">
+<title>124  Blue B02.1 → B top CK  orange</title>
+<image x="45.68" y="59.06" width="9" height="5" pointer-events="none" href="@@svg:contact234@@"/>
+<circle cx="50.18" cy="61.56" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="29.33" y="55.75" width="9" height="5" pointer-events="none" href="@@svg:contact235@@"/>
+<circle cx="33.83" cy="58.25" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="125">
+<title>125  Blue B01.1 → B top IO  yellow</title>
+<image x="45.68" y="61.599999999999994" width="9" height="5" pointer-events="none" href="@@svg:contact236@@"/>
+<circle cx="50.18" cy="64.1" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="31.869999999999997" y="55.75" width="9" height="5" pointer-events="none" href="@@svg:contact237@@"/>
+<circle cx="36.37" cy="58.25" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="126">
+<title>126  SYB L22.5 → A top CK  orange</title>
+<image x="122.9" y="113.74" width="9" height="5" pointer-events="none" href="@@svg:contact238@@"/>
+<circle cx="127.4" cy="116.24" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="94.909" y="166.138" width="9" height="5" pointer-events="none" href="@@svg:contact239@@"/>
+<circle cx="99.409" cy="168.638" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="127">
+<title>127  SYB L23.5 → A top IO  yellow</title>
+<image x="125.44" y="113.74" width="9" height="5" pointer-events="none" href="@@svg:contact240@@"/>
+<circle cx="129.94" cy="116.24" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="92.369" y="166.138" width="9" height="5" pointer-events="none" href="@@svg:contact241@@"/>
+<circle cx="96.869" cy="168.638" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="128">
+<title>128  Red R02.1 → C top CK  orange</title>
+<image x="124.28" y="61.7" width="9" height="5" pointer-events="none" href="@@svg:contact242@@"/>
+<circle cx="128.78" cy="64.2" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="169.03" y="55.75" width="9" height="5" pointer-events="none" href="@@svg:contact243@@"/>
+<circle cx="173.53" cy="58.25" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="129">
+<title>129  Red R01.1 → C top IO  yellow</title>
+<image x="126.82" y="61.7" width="9" height="5" pointer-events="none" href="@@svg:contact244@@"/>
+<circle cx="131.32" cy="64.2" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="171.57" y="55.75" width="9" height="5" pointer-events="none" href="@@svg:contact245@@"/>
+<circle cx="176.07" cy="58.25" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="130">
+<title>130  Blue B05.1 → B GP1 · p2  green</title>
+<image x="45.68" y="51.44" width="9" height="5" pointer-events="none" href="@@svg:contact246@@"/>
+<circle cx="50.18" cy="53.94" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="39.49" y="10.03" width="9" height="5" pointer-events="none" href="@@svg:contact247@@"/>
+<circle cx="43.99" cy="12.53" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="131">
+<title>131  Blue B06.4 → Probe GP1  blue</title>
+<image x="53.3" y="48.9" width="9" height="5" pointer-events="none" href="@@svg:contact248@@"/>
+<circle cx="57.8" cy="51.4" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="92.83" y="10.03" width="9" height="5" pointer-events="none" href="@@svg:contact249@@"/>
+<circle cx="97.33" cy="12.53" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="132">
+<title>132  SYB L09.5 → A GP33 · H2.21  green</title>
+<image x="89.88" y="113.74" width="9" height="5" pointer-events="none" href="@@svg:contact250@@"/>
+<circle cx="94.38" cy="116.24" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="118.23" y="170.05" width="9" height="5" pointer-events="none" href="@@svg:contact251@@"/>
+<circle cx="122.73" cy="172.55" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="133">
+<title>133  SYB L10.1 → Probe GP5  blue</title>
+<image x="92.42" y="103.58" width="9" height="5" pointer-events="none" href="@@svg:contact252@@"/>
+<circle cx="96.92" cy="106.08" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="92.83" y="20.19" width="9" height="5" pointer-events="none" href="@@svg:contact253@@"/>
+<circle cx="97.33" cy="22.69" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="134">
+<title>134  SYB L15.5 → D GP1  green</title>
+<image x="105.12" y="113.74" width="9" height="5" pointer-events="none" href="@@svg:contact254@@"/>
+<circle cx="109.62" cy="116.24" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="163.95" y="195.45" width="9" height="5" pointer-events="none" href="@@svg:contact255@@"/>
+<circle cx="168.45" cy="197.95" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="135">
+<title>135  SYB L17.1 → Probe GP10  blue</title>
+<image x="110.2" y="103.58" width="9" height="5" pointer-events="none" href="@@svg:contact256@@"/>
+<circle cx="114.7" cy="106.08" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="97.91" y="27.81" width="9" height="5" pointer-events="none" href="@@svg:contact257@@"/>
+<circle cx="102.41" cy="30.31" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="136">
+<title>136  Red R05.1 → C GP1 · p2  green</title>
+<image x="116.66" y="61.7" width="9" height="5" pointer-events="none" href="@@svg:contact258@@"/>
+<circle cx="121.16" cy="64.2" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="179.19" y="10.03" width="9" height="5" pointer-events="none" href="@@svg:contact259@@"/>
+<circle cx="183.69" cy="12.53" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="137">
+<title>137  Red R06.4 → Probe GP27  blue</title>
+<image x="114.12" y="54.08" width="9" height="5" pointer-events="none" href="@@svg:contact260@@"/>
+<circle cx="118.62" cy="56.58" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="108.07" y="20.19" width="9" height="5" pointer-events="none" href="@@svg:contact261@@"/>
+<circle cx="112.57" cy="22.69" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="141">
+<title>141  Red R14.1 → Mic 2 VDD  orange</title>
+<image x="93.8" y="61.7" width="9" height="5" pointer-events="none" href="@@svg:contact262@@"/>
+<circle cx="98.3" cy="64.2" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="133.47" y="30.35" width="9" height="5" pointer-events="none" href="@@svg:contact263@@"/>
+<circle cx="137.97" cy="32.85" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="142">
+<title>142  SYB L01.5 → SD CLK  orange</title>
+<image x="69.56" y="113.74" width="9" height="5" pointer-events="none" href="@@svg:contact264@@"/>
+<circle cx="74.06" cy="116.24" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="54.73" y="182.75" width="9" height="5" pointer-events="none" href="@@svg:contact265@@"/>
+<circle cx="59.23" cy="185.25" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="143">
+<title>143  SYB L03.5 → SD MOSI  yellow</title>
+<image x="74.64" y="113.74" width="9" height="5" pointer-events="none" href="@@svg:contact266@@"/>
+<circle cx="79.14" cy="116.24" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="57.27" y="182.75" width="9" height="5" pointer-events="none" href="@@svg:contact267@@"/>
+<circle cx="61.77" cy="185.25" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="144">
+<title>144  SYB L05.3 → A GP12 · H1.18  blue</title>
+<image x="79.72" y="108.66" width="9" height="5" pointer-events="none" href="@@svg:contact268@@"/>
+<circle cx="84.22" cy="111.16" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="85.21" y="175.13" width="9" height="5" pointer-events="none" href="@@svg:contact269@@"/>
+<circle cx="89.71" cy="177.63" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="145">
+<title>145  SYB L06.5 → SD CS  white</title>
+<image x="82.26" y="113.74" width="9" height="5" pointer-events="none" href="@@svg:contact270@@"/>
+<circle cx="86.76" cy="116.24" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="59.81" y="182.75" width="9" height="5" pointer-events="none" href="@@svg:contact271@@"/>
+<circle cx="64.31" cy="185.25" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="146">
+<title>146  SYB L19.5 → OLED SDA  blue</title>
+<image x="115.28" y="113.74" width="9" height="5" pointer-events="none" href="@@svg:contact272@@"/>
+<circle cx="119.78" cy="116.24" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="153.79" y="147.19" width="9" height="5" pointer-events="none" href="@@svg:contact273@@"/>
+<circle cx="158.29" cy="149.69" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="147">
+<title>147  SYB L20.5 → OLED SCL  orange</title>
+<image x="117.82" y="113.74" width="9" height="5" pointer-events="none" href="@@svg:contact274@@"/>
+<circle cx="122.32" cy="116.24" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="156.33" y="147.19" width="9" height="5" pointer-events="none" href="@@svg:contact275@@"/>
+<circle cx="160.83" cy="149.69" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="148">
+<title>148  SYB L07.5 → Amp DIN  yellow</title>
+<image x="84.8" y="113.74" width="9" height="5" pointer-events="none" href="@@svg:contact276@@"/>
+<circle cx="89.3" cy="116.24" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="64.89" y="147.19" width="9" height="5" pointer-events="none" href="@@svg:contact277@@"/>
+<circle cx="69.39" cy="149.69" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-step="149">
+<title>149  SYB L13.3 → A GP21 · H1.27  yellow</title>
+<image x="100.04" y="108.66" width="9" height="5" pointer-events="none" href="@@svg:contact278@@"/>
+<circle cx="104.54" cy="111.16" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="82.67" y="162.43" width="9" height="5" pointer-events="none" href="@@svg:contact279@@"/>
+<circle cx="87.17" cy="164.93" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-direct="13" style="display:none">
+<title>Probe GP2 → B top CK</title>
+<image x="92.83" y="12.57" width="9" height="5" pointer-events="none" href="@@svg:contact22@@"/>
+<circle cx="97.33" cy="15.07" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="29.33" y="55.75" width="9" height="5" pointer-events="none" href="@@svg:contact235@@"/>
+<circle cx="33.83" cy="58.25" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-direct="14" style="display:none">
+<title>Probe GP3 → B top IO</title>
+<image x="92.83" y="15.11" width="9" height="5" pointer-events="none" href="@@svg:contact24@@"/>
+<circle cx="97.33" cy="17.61" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="31.869999999999997" y="55.75" width="9" height="5" pointer-events="none" href="@@svg:contact237@@"/>
+<circle cx="36.37" cy="58.25" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-direct="18" style="display:none">
+<title>Probe GP6 → A top CK</title>
+<image x="92.83" y="22.73" width="9" height="5" pointer-events="none" href="@@svg:contact32@@"/>
+<circle cx="97.33" cy="25.23" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="94.909" y="166.138" width="9" height="5" pointer-events="none" href="@@svg:contact239@@"/>
+<circle cx="99.409" cy="168.638" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-direct="19" style="display:none">
+<title>Probe GP7 → A top IO</title>
+<image x="92.83" y="25.27" width="9" height="5" pointer-events="none" href="@@svg:contact34@@"/>
+<circle cx="97.33" cy="27.77" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="92.369" y="166.138" width="9" height="5" pointer-events="none" href="@@svg:contact241@@"/>
+<circle cx="96.869" cy="168.638" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-direct="26" style="display:none">
+<title>Probe GP28 → C top CK</title>
+<image x="108.07" y="17.65" width="9" height="5" pointer-events="none" href="@@svg:contact48@@"/>
+<circle cx="112.57" cy="20.15" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="169.03" y="55.75" width="9" height="5" pointer-events="none" href="@@svg:contact243@@"/>
+<circle cx="173.53" cy="58.25" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-direct="27" style="display:none">
+<title>Probe GP29 → C top IO</title>
+<image x="108.07" y="15.11" width="9" height="5" pointer-events="none" href="@@svg:contact50@@"/>
+<circle cx="112.57" cy="17.61" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="171.57" y="55.75" width="9" height="5" pointer-events="none" href="@@svg:contact245@@"/>
+<circle cx="176.07" cy="58.25" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-direct="11" style="display:none">
+<title>Probe GP0 → B GP1 · p2</title>
+<image x="92.83" y="7.49" width="9" height="5" pointer-events="none" href="@@svg:contact18@@"/>
+<circle cx="97.33" cy="9.99" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="39.49" y="10.03" width="9" height="5" pointer-events="none" href="@@svg:contact247@@"/>
+<circle cx="43.99" cy="12.53" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-direct="12" style="display:none">
+<title>B GP0 · p1 → Probe GP1</title>
+<image x="39.49" y="7.49" width="9" height="5" pointer-events="none" href="@@svg:contact20@@"/>
+<circle cx="43.99" cy="9.99" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="92.83" y="10.03" width="9" height="5" pointer-events="none" href="@@svg:contact249@@"/>
+<circle cx="97.33" cy="12.53" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-direct="16" style="display:none">
+<title>Probe GP4 → A GP33 · H2.21</title>
+<image x="92.83" y="17.65" width="9" height="5" pointer-events="none" href="@@svg:contact28@@"/>
+<circle cx="97.33" cy="20.15" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="118.23" y="170.05" width="9" height="5" pointer-events="none" href="@@svg:contact251@@"/>
+<circle cx="122.73" cy="172.55" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-direct="17" style="display:none">
+<title>A GP32 · H2.24 → Probe GP5</title>
+<image x="120.77" y="167.51" width="9" height="5" pointer-events="none" href="@@svg:contact30@@"/>
+<circle cx="125.27" cy="170.01" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="92.83" y="20.19" width="9" height="5" pointer-events="none" href="@@svg:contact253@@"/>
+<circle cx="97.33" cy="22.69" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-direct="21" style="display:none">
+<title>Probe GP9 → D GP1</title>
+<image x="95.37" y="27.81" width="9" height="5" pointer-events="none" href="@@svg:contact38@@"/>
+<circle cx="99.87" cy="30.31" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="163.95" y="195.45" width="9" height="5" pointer-events="none" href="@@svg:contact255@@"/>
+<circle cx="168.45" cy="197.95" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-direct="22" style="display:none">
+<title>D GP0 → Probe GP10</title>
+<image x="163.95" y="197.99" width="9" height="5" pointer-events="none" href="@@svg:contact40@@"/>
+<circle cx="168.45" cy="200.49" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="97.91" y="27.81" width="9" height="5" pointer-events="none" href="@@svg:contact257@@"/>
+<circle cx="102.41" cy="30.31" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-direct="24" style="display:none">
+<title>Probe GP26 → C GP1 · p2</title>
+<image x="108.07" y="22.73" width="9" height="5" pointer-events="none" href="@@svg:contact44@@"/>
+<circle cx="112.57" cy="25.23" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="179.19" y="10.03" width="9" height="5" pointer-events="none" href="@@svg:contact259@@"/>
+<circle cx="183.69" cy="12.53" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-direct="25" style="display:none">
+<title>C GP0 · p1 → Probe GP27</title>
+<image x="179.19" y="7.49" width="9" height="5" pointer-events="none" href="@@svg:contact46@@"/>
+<circle cx="183.69" cy="9.99" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="108.07" y="20.19" width="9" height="5" pointer-events="none" href="@@svg:contact261@@"/>
+<circle cx="112.57" cy="22.69" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-direct="69" style="display:none">
+<title>A GP10 · H1.16 → SD CLK</title>
+<image x="85.21" y="177.67" width="9" height="5" pointer-events="none" href="@@svg:contact132@@"/>
+<circle cx="89.71" cy="180.17" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="54.73" y="182.75" width="9" height="5" pointer-events="none" href="@@svg:contact265@@"/>
+<circle cx="59.23" cy="185.25" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-direct="70" style="display:none">
+<title>A GP11 · H1.17 → SD MOSI</title>
+<image x="82.67" y="175.13" width="9" height="5" pointer-events="none" href="@@svg:contact134@@"/>
+<circle cx="87.17" cy="177.63" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="57.27" y="182.75" width="9" height="5" pointer-events="none" href="@@svg:contact267@@"/>
+<circle cx="61.77" cy="185.25" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-direct="71" style="display:none">
+<title>SD MISO → A GP12 · H1.18</title>
+<image x="52.19" y="182.75" width="9" height="5" pointer-events="none" href="@@svg:contact136@@"/>
+<circle cx="56.69" cy="185.25" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="85.21" y="175.13" width="9" height="5" pointer-events="none" href="@@svg:contact269@@"/>
+<circle cx="89.71" cy="177.63" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-direct="72" style="display:none">
+<title>A GP13 · H1.19 → SD CS</title>
+<image x="82.67" y="172.59" width="9" height="5" pointer-events="none" href="@@svg:contact138@@"/>
+<circle cx="87.17" cy="175.09" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="59.81" y="182.75" width="9" height="5" pointer-events="none" href="@@svg:contact271@@"/>
+<circle cx="64.31" cy="185.25" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-direct="75" style="display:none">
+<title>A GP36 · H2.20 → OLED SDA</title>
+<image x="120.77" y="172.59" width="9" height="5" pointer-events="none" href="@@svg:contact144@@"/>
+<circle cx="125.27" cy="175.09" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="153.79" y="147.19" width="9" height="5" pointer-events="none" href="@@svg:contact273@@"/>
+<circle cx="158.29" cy="149.69" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-direct="76" style="display:none">
+<title>A GP37 · H2.17 → OLED SCL</title>
+<image x="118.23" y="175.13" width="9" height="5" pointer-events="none" href="@@svg:contact146@@"/>
+<circle cx="122.73" cy="177.63" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="156.33" y="147.19" width="9" height="5" pointer-events="none" href="@@svg:contact275@@"/>
+<circle cx="160.83" cy="149.69" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+<g data-direct="83" style="display:none">
+<title>A GP20 · H1.26 → Amp DIN</title>
+<image x="85.21" y="164.97" width="9" height="5" pointer-events="none" href="@@svg:contact160@@"/>
+<circle cx="89.71" cy="167.47" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+<image x="64.89" y="147.19" width="9" height="5" pointer-events="none" href="@@svg:contact277@@"/>
+<circle cx="69.39" cy="149.69" r="1.21" fill="transparent" stroke="none" stroke-width="0.2" />
+</g>
+</g>
+<g id="donePins" pointer-events="none">
+</g>
+<g id="missingPins" pointer-events="none">
+</g>
+<g id="focusMark">
+</g>
+</g>
+<g id="pinSurface">
+<g id="pinUnder">
+<g transform="rotate(180 105 105)">
+<image x="-9" y="-8" width="228" height="230" pointer-events="none" href="@@svg:labels@@"/>
+</g>
+<g id="surfaceSpots">
+</g>
+</g>
+<g id="topSpots">
+</g>
+<g id="allTraces" pointer-events="none"></g>
+<g id="tracedLead" pointer-events="none">
+</g>
+<g id="pinCursor" pointer-events="none">
+</g>
+</g>
+<image id="diagram-leads" style="display:none" width="1250" height="1250" href="@@svg:leads@@"/>
+<image id="diagram-top" style="display:none" width="1300" height="1300" href="@@svg:top@@"/>
+</svg>

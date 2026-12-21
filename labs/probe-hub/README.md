@@ -1,10 +1,12 @@
 # Pico Debug Hub
 
-[Try the browser simulator](https://nevynit.github.io/miniMIDI-v2/probe-hub/) · [Trace the bench wiring](https://nevynit.github.io/miniMIDI-v2/probe-hub/wiring.html)
+[Try the browser simulator](https://nevynit.github.io/miniMIDI-v2/probe-hub/) · [Three-YD wiring](https://nevynit.github.io/miniMIDI-v2/probe-hub/wiring.html)
+
+**[R9 wiring explorer](wiring/README.md)** · Open [the recorded four-board panel](https://ai.dweomyr.it/minimidi/probe-hub/wiring-explorer.html) in Labs. Trace GP3, inspect shared strips, edit a lead and save a local copy. The panel combines an RP2350B, two YD-RP2040 boards, a compute Zero and a separate probe. The three-YD guides below describe the earlier bench.
 
 One USB cable to a Waveshare RP2040-Zero gives a Linux host one selectable CMSIS-DAP port, a control console and three independent UARTs. The original harness uses [Zero firmware](artifacts/zero/probe-hub-zero-hub.uf2) · [ELF](artifacts/zero/probe-hub-zero-hub.elf) · [checksum](artifacts/zero/probe-hub-zero-hub.uf2.sha256) · [Python CLI](host/probe).
 
-**Installed three-YD harness** · [Wire colors and positions](docs/bench-harness.pdf) · [Zero bench UF2](artifacts/zero/probe-hub-zero-bench.uf2) · [Checksum](artifacts/zero/probe-hub-zero-bench.uf2.sha256) · [ELF](artifacts/zero/probe-hub-zero-bench.elf)
+**Earlier three-YD harness** · [Wire colors and positions](docs/bench-harness.pdf) · [Zero bench UF2](artifacts/zero/probe-hub-zero-bench.uf2) · [Checksum](artifacts/zero/probe-hub-zero-bench.uf2.sha256) · [ELF](artifacts/zero/probe-hub-zero-bench.elf)
 
 Use the **bench** profile for A on Zero GP26–29, B on GP0–3 and C on GP4–7. Keep earlier profiles idle on this wiring. B uses purple GP3 for SWCLK and blue GP2 for SWDIO. Follow the [changeover and UART role check](docs/operations.md#long-edge-wiring-and-yd-roles) before driving any slot.
 
@@ -22,7 +24,7 @@ On a spare non-W board, hold BOOTSEL while connecting USB, release it and copy t
 
 **R38 · Keep GP4, GP5 and GP6 separate.** [Replay the measured enables](https://ai.dweomyr.it/minimidi/probe-hub/#r38) or [inspect the evidence and R39 limits](r38/README.md). One missed sync produced 304 bit positions with two enabled drivers on separate wires. No positive electrical margin was established.
 
-**Current harness** · [Bench handback](../environment/BENCH.md). The Zero runs `1.0-bench-6584c859e5bb`. A, B and C run the shared workbench image `01604f693d9d` with [verified slot identities](docs/results/usb-handback.log). B controls the display and strip. C hosts the powered hub and APC lights. The temporary firmware that runs A’s USB device, the black hub and TDM is available in [experiments](experiments/README.md).
+**Three-YD measurement fixture** · [Bench handback](../environment/BENCH.md). The Zero runs `1.0-bench-6584c859e5bb`. A, B and C run the shared workbench image `01604f693d9d` with [verified slot identities](docs/results/usb-handback.log). B controls the display and strip. C hosts the powered hub and APC lights. The temporary firmware that runs A’s USB device, the black hub and TDM is available in [experiments](experiments/README.md).
 
 In the [silent trials](docs/quiet-bench-results.md), all six TDM paths ran at 48 kHz for over 31 minutes without detected frame loss. Short event deadlines, long display writes and USB restarts exposed separate failure modes. The microSD reports locked. Keep both speakers off until Jill explicitly enables them.
 

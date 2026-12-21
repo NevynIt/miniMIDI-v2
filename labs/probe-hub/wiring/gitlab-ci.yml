@@ -1,0 +1,11 @@
+# Template for a separate, static GitLab Pages project. Requires GitLab 17.10+.
+wiring-pages:
+  image: alpine:3.22
+  stage: deploy
+  script:
+    - test -s public/index.html
+    - test -s public/LICENSE
+  pages:
+    publish: public
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
