@@ -11,6 +11,7 @@ const assets=[
   'lib/audio.wasm','lib/bank.js','lib/engine.js','lib/score.css','lib/score.js',
   'lib/fonts/Plex.woff2','lib/fonts/Plex-LICENSE.txt','lib/fonts/Space.woff2','lib/fonts/Space-LICENSE.txt',
   'surfaces/bridge.js','surfaces/controller.js','surfaces/labels.js','surfaces/pages.js',
+  'three/sound.css','three/sound.js',
   'three/index.html','three/controller.js','three/sequencer.html','three/synth.html',
   'three/synth.js','three/ports.js','three/sequencer.js','three/router.js','three/desk.js',
   'three/client.js','three/phrase.js','three/style.css'
@@ -26,10 +27,11 @@ export async function serveLabs({port=8106,bind='0.0.0.0',origin=external}={}) {
     path(raw) { return raw.startsWith(prefix+'/')?raw.slice(prefix.length):raw },
     mount(files,mime) {
       // Snapshot only the published browser files before taking the port.
-      for (const [round,name] of [['r48','Rehearsal.html'],['r89','Patch-views.html']]) {
+      for (const [round,name] of [['r21','Stack.html'],['r48','Rehearsal.html'],['r89','Patch-views.html']]) {
         const page={mime:mime.html,body:readFileSync(new URL('../'+round+'/'+name,import.meta.url))}
         files.set('/'+round+'/',page)
         files.set('/'+round+'/index.html',page)
+        if (round==='r21') files.set('/Stack.html',page)
       }
       for (const name of assets) {
         let body=readFileSync(new URL('../../web/'+name,import.meta.url))

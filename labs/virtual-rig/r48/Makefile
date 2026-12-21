@@ -22,7 +22,7 @@ $(OUT)/native: $(CORE) | pin
 $(OUT)/rig.wasm: $(CORE) | pin
 	$(EMS)/em++ $(FLAGS) -O3 -mbulk-memory --no-entry -sSTANDALONE_WASM=1 -sFILESYSTEM=0 -sSTACK_SIZE=65536 -sINITIAL_MEMORY=262144 replay.cpp -o $@
 
-$(OUT)/Rehearsal.html: $(OUT)/rig.wasm index.html style.css trace.mjs view.mjs bundle.py $(wildcard ../../sequencer/web/fonts/*)
+$(OUT)/Rehearsal.html: $(OUT)/rig.wasm index.html style.css trace.mjs view.mjs ../web/three/sound.js ../web/three/sound.css ../web/pcm.js bundle.py $(wildcard ../../sequencer/web/fonts/*)
 	python3 -B bundle.py
 
 arm: $(CORE) fit.cpp | pin

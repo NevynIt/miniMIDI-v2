@@ -5,7 +5,7 @@
 ## Play together on Labs
 
 1. Sign in, open the room and keep your session page open. Choose **Copy surface link** and send that link to up to three other people with Labs access. **Open surface** launches another controller directly. A fresh visit through the plain room URL starts a separate session.
-2. Choose **Listen** on each device that should make sound, then try **Hold chord**, a pad or **Run 8 s**. Each listener synthesizes new notes locally. No recorded history plays on joining. **Mute** affects just your device. Hiding the page, disconnecting, losing the synth or pressing **Panic** turns listening off. Choose Listen again when ready.
+2. Choose **Enable sound** on each device that should make sound, then try **Hold chord**, a pad or **Run 8 s**. Each listener synthesizes new notes locally. No recorded history plays on joining. **Mute sound** affects just your device. Hiding the page, disconnecting, losing the synth or pressing **Panic** turns listening off. Choose Enable sound again when ready.
 3. Anyone with the invitation and Labs access can play, change the master level or edit cables. **Panic** stops the whole room. If the session page leaves, another participant can choose **Open session** to bring back the sequencer and synth. Unsaved takes belong to the original page.
 
 The header shows your most recent round trip to the server. It measures the connection, excluding the other player's network and playback buffers. With default wiring a key reaches the server, the session sequencer, the server again and each listening browser. To shorten that path for live playing, release held keys, switch **Keys → Capture** off and **Keys → Voices** on. This skips the sequencer for new notes, including recording. Keep the delay selector off unless demonstrating latency. Scheduled phrases are less sensitive to a slow connection than live chords.
@@ -24,7 +24,7 @@ For hosted connections the client estimates its clock offset from the midpoint o
 
 Run `make -C labs/virtual-rig check-hosted` to test through an isolated HTTPS proxy that strips the Labs prefix, including the WebSocket upgrade. The browser test checks room separation, four controllers and a refused fifth, clocks offset by +90 and −55 seconds, shared levels, mute, Panic and reconnects. Offline Web Audio nodes render into a private buffer. The same browser checks can run against the live local service from `labs/virtual-rig/build/r11` with `node hosted-test.cjs --live`. Neither check supplies a Cloudflare login.
 
-## Silent standalone runner
+## Standalone runner
 
 Two browsers on one computer can play and edit the same session. Open the **Session** URL in one profile and the **Surface** URL in another. All ports are simulated.
 
@@ -40,13 +40,13 @@ The runner chooses a free loopback port and prints both links. Ctrl+C closes the
 
 1. Choose **Run 8 s** on Session. While the score runs, move the other surface's slider past 100. Both numbers and meters settle on 100. Turn K1 back a step for 99. Touch the fifth orange-row pad for 60. The revision identifies the last editor.
 2. Choose **Hold chord** on both surfaces. Six voices share three green lights. **Unplug** one controller. The other three voices and lights survive. Edit the level and plug back in. The new surface receives the current level and starts with no held keys.
-3. For single notes, click the lower four rows or focus the APC and press Q. **Record**, play the **R19 score**, finish and **Replay** to watch the silent waveform and lights. The roll uses R10's eight demo pitches. The trace also shows pitches outside those lanes.
+3. For single notes, click the lower four rows or focus the APC and press Q. **Record**, play the **R19 score**, finish and **Replay** to follow the waveform and lights. The roll uses R10's eight demo pitches. The trace also shows pitches outside those lanes.
 4. Set **Delay per hop** and play **R10 phrase**. The first hop reaches Capture, the second reaches Voices and the third returns to Pads. **JSON** saves the last 512 rows. The live p95 pools all receipts in that window. The measurements below separate each destination.
 5. Turn on **Play → Capture** and **Reflect MIDI output**. The cable guard counts second visits. The APC counts reflected output separately. **Panic** clears held notes and queued work across the room. **Resume** permits new traffic. Use Panic if you cut a cable between attack and release.
 
 ## What needs a server
 
-The original R10 pages share a worker inside a single browser profile and need only static hosting. R11 uses a persistent WebSocket server to cross profiles or processes. The APC, sequencer, synthesis and Web MIDI binding run in clients. The server owns discovery, scheduling, cable revisions, acknowledgement checks, shared level and connection expiry. It carries no PCM. The visual synth draws 512 local 48 kHz samples per active animation frame with up to 24 voices. The standalone runner stays silent.
+The original R10 pages share a worker inside a single browser profile and need only static hosting. R11 uses a persistent WebSocket server to cross profiles or processes. The APC, sequencer, synthesis and Web MIDI binding run in clients. The server owns discovery, scheduling, cable revisions, acknowledgement checks, shared level and connection expiry. It carries no PCM. The visual synth draws 512 local 48 kHz samples per active animation frame with up to 24 voices. The standalone runner also offers opt-in sound. A lone surface previews its own note events while waiting for a session. Connecting or losing the synth turns off the local preview.
 
 The standalone server binds only to `127.0.0.1`. Its asset list, exact Host, browser Origin, socket path `/minimidi/virtual-rig/r11/midi` and subprotocol `minimidi.r11` are fixed. The page denies MIDI, microphone and device permissions. There are no probe, storage, firmware or system control operations. Use a trusted local machine. The standalone mode assumes one trusted computer and provides no sign-in, TLS or synchronization across hosts. Static file hosting alone cannot run R11.
 

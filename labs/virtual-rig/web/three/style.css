@@ -256,3 +256,12 @@ td [data-state=Active]::before { background: currentColor }
   td button::before { display: none }
   .actions button { padding: 6px 7px }
 }
+
+@media (max-width:620px) {
+  header .title { display:none }
+  header .wrap { height:auto; min-height:58px; flex-wrap:wrap; padding-block:8px }
+}
+@media (max-width:440px) {
+  header #status { order:4; width:100%; text-align:right }
+  header #audio { margin-left:auto }
+}

@@ -7,6 +7,7 @@
   <title>MIDI room · Virtual Rig · miniMIDI</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="sound.css">
   <script src="apc-key-25.js"></script>
   <script type="module" src="surface.mjs"></script>
 </head>
@@ -18,8 +19,8 @@
       </svg>miniMIDI
     </a>
     <span class="division">Virtual Rig</span>
-    <span class="safe">Local &nbsp; / &nbsp; Digital only</span>
-    <button id="listen" hidden disabled>Listen</button>
+    <span class="safe">Local session</span>
+    <button id="listen" data-sound aria-pressed="false" disabled>Enable sound</button>
     <button id="panic" disabled>Panic</button>
   </div></header>
   <main class="wrap">
@@ -35,8 +36,8 @@
       <div class="members"><span id="surfaces">0 surfaces</span><span id="seq">Sequencer</span><span id="syn">Synth</span></div>
       <button id="connection" disabled>Disconnect</button>
     </div>
-    <p id="invite" hidden>Copy the surface link for up to three other signed-in players. Each person can choose Listen for sound on this device.</p>
-    <p id="missing" hidden>Open a session to connect the sequencer and synth. Unsent notes will be skipped.</p>
+    <p id="invite" hidden>Copy the surface link for up to three other signed-in players. Each person can enable sound on their own device.</p>
+    <p id="missing" hidden>Open a session to connect the sequencer and synth. Until then, enable sound to preview this surface locally.</p>
     <p id="notice" role="status" hidden></p>
     <div class="desk">
       <section class="device">

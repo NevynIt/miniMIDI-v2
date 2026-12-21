@@ -1,6 +1,6 @@
 # R89 · Change the patchbay view without changing the music
 
-[Open Patch views](https://ai.dweomyr.it/minimidi/virtual-rig/r89/) from **Virtual Rig** or **Patchbay**. This separate session renders the C++ engine in WASM. The only output is digital data for the meters, waveforms and tests. No Web Audio, device access, room connection or playback is needed.
+[Open Patch views](https://ai.dweomyr.it/minimidi/virtual-rig/r89/) from **Virtual Rig** or **Patchbay**. This separate session renders the C++ engine in WASM. **Enable sound** monitors the same 48 kHz Main L/R samples as the two waveforms. The browser schedules 1,024-frame stereo buffers with about 55 ms of initial lead. **Mute sound** disconnects the output and closes the context. Reset, Panic and hiding the page also turn sound off. The routing model and counters run without audio.
 
 ## Try it
 

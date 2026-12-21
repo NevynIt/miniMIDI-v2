@@ -11,7 +11,7 @@
 3. Compare **Lost MIDI frame** with **Missing note-off**. Both leave C5 down. Only the damaged packet fails its check.
 4. Choose **Stuck C4**, press **Panic here**, enter frame 76800 and choose **Resume here**. At frame 79200 PC 2 has a fresh D4. Compare the **Panic and resume** preset. Reset restores the selected scenario.
 
-The page contains the WASM, score and fonts. Run moves a silent cursor. Save WAV exports a mono digital track. The offline copy runs in Chromium without a server or any device access. Its Labs index link needs the hosted origin.
+The page contains the WASM, score and fonts. **Enable sound** previews the selected mono render. **Play track** repeats it at 48 kHz regardless of cursor zoom. Excess leading silence is skipped and playback gain is limited. **Mute sound** cuts the output immediately. Run moves a separate cursor. Save WAV exports the original samples. The offline copy runs in Chromium without a server. Its Labs index link needs the hosted origin.
 
 ## Reproduce
 

@@ -1,4 +1,4 @@
-.PHONY: serve check assets legacy bundle check-hosted
+.PHONY: serve check assets legacy bundle check-hosted check-sound
 EMS ?= /opt/emsdk/upstream/emscripten
 export PATH := $(PATH):$(EMS)
 DSP := ../dsp-vm
@@ -14,18 +14,25 @@ assets: web/lib/audio.wasm web/lib/engine.js
 bundle: assets
 	python3 tools/bundle.py
 
-.PHONY: rehearsal patch-views
+.PHONY: rehearsal stack patch-views
+stack:
+	$(MAKE) -C r21 all
+
 rehearsal:
 	$(MAKE) -C r48 bundle
 
 patch-views:
 	$(MAKE) -C r89 bundle
 
-serve: assets rehearsal patch-views
+serve: assets stack rehearsal patch-views
 	$(MAKE) -C r11 build
 	node build/r11/hosted.mjs
 
-check-hosted: assets rehearsal patch-views
+check-sound: assets stack rehearsal patch-views
+	$(MAKE) -C r11 build
+	node tests/sound.cjs
+
+check-hosted: assets stack rehearsal patch-views
 	$(MAKE) -C r11 build
 	cd build/r11 && node hosted-test.cjs
 	cd r48 && node browser.cjs --hosted

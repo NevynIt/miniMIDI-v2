@@ -89,11 +89,43 @@ function monitor(x) {
   const canvas=$('#wave'), pen=canvas.getContext('2d')
   const sources=[22,23].map(id=>new Int32Array(x.memory.buffer,x.pcm(id),32))
   const length=1536, wave=sources.map(()=>new Int16Array(length))
+  // Copy the same Main blocks shown on the scope. Schedule short consecutive
+  // stereo buffers without moving the engine clock or running a second synth.
+  let stream, block, offset=0, next=0
+  const sound=soundToggle({
+    hide:true,
+    start(active) {
+      stream=active
+      offset=next=0
+    },
+    stop() { stream=block=undefined },
+    warn:text=>message(text,true)
+  })
+  $('#listen').disabled=false
+  function output() {
+    const {context,output}=stream
+    if (!offset) block=context.createBuffer(2,1024,48000)
+    for (let ch=0;ch<2;ch++) {
+      const row=block.getChannelData(ch)
+      for (let i=0;i<32;++i) row[offset+i]=sources[ch][i]/32768
+    }
+    offset+=32
+    if (offset!==block.length) return
+    offset=0
+    if (next<context.currentTime+.005) next=context.currentTime+.055
+    const node=context.createBufferSource()
+    node.buffer=block
+    node.connect(output)
+    node.onended=()=>node.disconnect()
+    node.start(next)
+    next+=block.duration
+  }
   let head=0
   function step() {
     if (x.advance(32)) throw new Error('Render failed')
     wave.forEach((lane,i)=>lane.set(sources[i],head))
     head=(head+32)%length
+    if (stream) output()
   }
   function draw() {
     pen.clearRect(0,0,640,180)
@@ -112,7 +144,7 @@ function monitor(x) {
       pen.stroke()
     }
   }
-  return {step,draw,zero(){for(const lane of wave) lane.fill(0)}}
+  return {step,draw,zero(){sound.mute(); for(const lane of wave) lane.fill(0)}}
 }
 
 async function start() {
@@ -176,6 +208,7 @@ async function start() {
     $('#join').disabled=s.running===6
     $('#join').textContent=s.running===6?'Nova joined':'＋ Add synth 6'
     $('#gate').disabled=!!s.muted
+    $('#listen').disabled=!!s.muted
     $('#gate').textContent=s.down?'Release C3':'Hold C3'
     $('#gate').setAttribute('aria-pressed',String(!!s.down))
     $('#panic').textContent=s.muted?'Resume':'Panic'

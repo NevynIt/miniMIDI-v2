@@ -19,7 +19,7 @@ $(OUT)/native: native.cpp $(HEADERS)
 $(OUT)/reference: $(AB)/render.cpp $(HEADERS)
 	$(CXX) $(FLAGS) -O2 $< -o $@
 
-$(OUT)/Stack.html: $(FONTS) ../../../LICENSE ../../apc-emulator/web/apc-key-25.js ../web/three/phrase.js ../web/three/ports.js bundle.py page.html panel.css model.mjs view.mjs $(OUT)/peer.wasm $(OUT)/inputs.json
+$(OUT)/Stack.html: $(FONTS) ../../../LICENSE ../../apc-emulator/web/apc-key-25.js ../web/three/phrase.js ../web/three/ports.js ../web/three/sound.js ../web/three/sound.css ../web/pcm.js bundle.py page.html panel.css model.mjs view.mjs $(OUT)/peer.wasm $(OUT)/inputs.json
 	python3 bundle.py
 
 arm: $(HEADERS)

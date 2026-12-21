@@ -17,7 +17,7 @@
     </svg>miniMIDI
   </a>
   <a id="home" href="../">Virtual Rig</a>
-  <span class="mode"><i></i> Silent WASM</span>
+  <button id="listen" data-sound aria-pressed="false" disabled>Enable sound</button>
 </nav></header>
 <main>
   <div class="top">
@@ -42,6 +42,12 @@
           <div class="line"><h2 id="scenario"></h2><span id="state"></span></div>
           <p id="detail"></p>
           <p id="override" hidden></p>
+        </div>
+        <div class="strip trackActions">
+          <label>Track <select id="tap" aria-label="Preview and export track"></select></label>
+          <button id="preview" disabled>Play track</button>
+          <span id="soundStatus" role="status"></span>
+          <button id="audio">Save WAV</button>
         </div>
         <div class="strip">
           <button id="play" class="start" aria-label="Run cursor">▶ Run</button>
@@ -71,8 +77,6 @@
         <div id="events"></div>
       </section>
       <div class="exports">
-        <label>Track <select id="tap" aria-label="Export track"></select></label>
-        <button id="audio">Save WAV</button>
         <button id="owners">Ownership CSV</button>
         <button id="save">Offline page ↓</button>
       </div>
@@ -81,7 +85,7 @@
         <p>Each run reconstructs the five-second R37 schedule in C++ compiled to WebAssembly. A, B and C each run the original grant and audio logic. Each numbered cell shows the writer for one channel. A dash means no writer was observed. Channel 0 carries grants. B plays two instruments and C adds the echo.</p>
         <p>Bright lines show the selected run. The faint reference underneath comes from the comparison named below the plot. The colored bar above the tracks shows who manages channel 0. Run moves the cursor across the visible window, slowing down when zoomed in. Each track has its own vertical scale. The numbers at left are signed 16-bit samples. All frame and slot numbers start at zero.</p>
         <p>The extra two-PC part is a synthetic instrument on the same timeline. Its USB and TDM paths carry a logical source, route generation and serial number. They use no new R37 channel. Panic cuts the entire simulated rig at the start of the chosen slot. Move forward and choose Resume here for fresh events. A prepares MIDI three slots ahead. An attack that was already queued stays discarded even on a quick resume. Reset restores the scenario.</p>
-        <p>The R37 comparison uses retained board fingerprints and 24 complete blocks. The timeline, faults and two PCs are simulated. This tests musical behavior only. Electrical safety and hardware deadlines need separate measurements. No connection to devices, audio output or the running Virtual Rig.</p>
+        <p>The R37 comparison uses retained board fingerprints and 24 complete blocks. The timeline, faults and two PCs are simulated. This tests musical behavior only. Electrical safety and hardware deadlines need separate measurements. Enable sound to hear one pass of the selected track. Play track repeats it at the original speed. The cursor runs independently. No connection to the running Virtual Rig.</p>
       </details>
     </div>
   </div>

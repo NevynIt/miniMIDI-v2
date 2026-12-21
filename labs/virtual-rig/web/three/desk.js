@@ -153,7 +153,11 @@ function message(text, warning = false) {
 }
 function error(reason) { message(reason, true) }
 
-const instrument = { controller, sequencer, synth }[role](events => client.send(events), error)
+const monitor = synth(error)
+const instrument = role === 'synth' ? monitor : { controller, sequencer }[role](events => {
+  monitor.preview(events)
+  client.send(events)
+}, error)
 function state({ online, cables, paused }) {
   const here = online[role]
   for (const [id, tab] of tabs) {
@@ -171,11 +175,13 @@ function state({ online, cables, paused }) {
   $('#panic').textContent = paused ? 'Resume' : 'Panic'
   $('#panic').classList.toggle('held', paused)
   patchView(online, cables)
-  instrument.update(new Set(Object.values(online).map(peer => peer.gen)), !!here && !paused)
+  const live = new Set(Object.values(online).map(peer => peer.gen))
+  instrument.update(live, !!here && !paused)
+  if (instrument !== monitor) monitor.update(live, !!here && !paused)
   if (paused) return error('Panic is holding all notes silent. Edit cables or choose Resume.')
   if (cables.includes('play>capture')) return error('Play loops back to Capture every 125 ms. Cut the cable to stop repeats.')
   const missing = Object.keys(devices).filter(id => !online[id]).map(id => devices[id].name)
-  if (missing.length) message('Open ' + missing.join(' and ') + ' above. Enable sound in Synth to listen.')
+  if (missing.length) message('Open ' + missing.join(' and ') + ' above to patch the tabs together. Enable sound here for a local preview.')
   else message({
     controller: 'Play a phrase or hold a chord. Green lights show feedback from Synth.',
     sequencer: 'Keys pass through to Play. Record a new take from the controller, then replay it.',
@@ -185,7 +191,11 @@ function state({ online, cables, paused }) {
 
 const client = connect(role, {
   state, error,
-  midi: instrument.midi,
+  midi(event) {
+    const reply = instrument.midi(event)
+    if (role === 'sequencer' && reply) monitor.preview([reply], event.via)
+    return reply
+  },
   history(trace) { entries = trace; drawTrace() },
   trace: addTrace,
   offline(reason) {

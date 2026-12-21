@@ -57,11 +57,11 @@ function rack(rig) {
 }
 function patchViews() {
   return document.body.hasAttribute('data-patch-views')
-    ? `<a class="patchViewsLink" href="r89/" ${blank} title="Open a separate silent patch">Patch views ↗</a>` : ''
+    ? `<a class="patchViewsLink" href="r89/" ${blank} title="Open a separate patch">Patch views ↗</a>` : ''
 }
 function home(rig, playerPage = false) {
   const room=!playerPage && document.body.hasAttribute('data-midi-room')
-    ? `<a class="roomLink" href="r11/" ${blank}>MIDI room ↗</a><a class="rehearsalLink" href="r48/" ${blank}>Frame rehearsal ↗</a>` : ''
+    ? `<a class="roomLink" href="r11/" ${blank}>MIDI room ↗</a><a class="stackLink" href="r21/" ${blank}>Stack rehearsal ↗</a><a class="rehearsalLink" href="r48/" ${blank}>Frame rehearsal ↗</a>` : ''
   return heading(playerPage ? 'DSP players' : 'Virtual Rig',
     playerPage ? 'Open a player to edit its sound, inputs and sends.' : 'Open each instrument or workbench in its own tab.',
     room ? `<div class="runbox">${room}${patchViews()}${transport}</div>` : transport) +

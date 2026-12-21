@@ -17,7 +17,7 @@
     </svg>miniMIDI
   </a>
   <a id="home" href="../">Virtual Rig</a>
-  <span class="mode"><i></i> Digital only</span>
+  <button id="listen" data-sound aria-pressed="false" disabled>Enable sound</button>
 </nav></header>
 <main>
   <div class="top">
@@ -80,7 +80,7 @@
       <details id="checks">
         <summary>Native and WASM replay results</summary>
         <p id="summary"></p>
-        <p>These are repeatable digital checks. The live counter above compares the engine state immediately before and after each view move. The browser clock slows in hidden tabs. No audio devices are used.</p>
+        <p>These are repeatable digital checks. The live counter above compares the engine state immediately before and after each view move. Enable sound to hear the live Main pair. The browser clock slows in hidden tabs and the preview mutes.</p>
         <button id="save">Save results · JSON</button>
       </details>
     </section>

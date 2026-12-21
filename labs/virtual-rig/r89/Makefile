@@ -26,7 +26,7 @@ $(OUT)/rig.wasm: $(CORE) interface.cpp | pin
 	$(EMS)/em++ $(FLAGS) -O3 -mbulk-memory --no-entry -sSTANDALONE_WASM=1 -sFILESYSTEM=0 \
 	    -sSTACK_SIZE=65536 -sINITIAL_MEMORY=262144 $(SOURCES) interface.cpp -o $@
 
-$(OUT)/Patch-views.html: $(OUT)/rig.wasm index.html style.css host.mjs view.mjs bundle.py results/report.json $(wildcard ../../sequencer/web/fonts/*)
+$(OUT)/Patch-views.html: $(OUT)/rig.wasm index.html style.css host.mjs view.mjs ../web/three/sound.js ../web/three/sound.css bundle.py results/report.json $(wildcard ../../sequencer/web/fonts/*)
 	python3 -B bundle.py
 
 verify record: $(OUT)/native $(OUT)/rig.wasm

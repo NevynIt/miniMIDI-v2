@@ -21,7 +21,7 @@ const find=id=>cases.find(c=>c.id===id)
 const pcCase=c=>c.trial>=4 && c.trial<=7
 const fmt=n=>n.toLocaleString('en-US')
 const focusFrame=c=>c.slot*frames+(c.offset||0)
-let engine, scenario, trace, against, marks=[], cursor=0, left=0, animation=0, manual=false
+let preview, engine, scenario, trace, against, marks=[], cursor=0, left=0, animation=0, manual=false
 let peak
 const span=()=>Number($('zoom').value)
 const canvas=$('waveform')
@@ -191,6 +191,7 @@ function logEvents() {
   }
 }
 function update() {
+  preview?.stop()
   trace=run(engine,scenario)
   const id=manual?scenario.id:({stale:'pair',pedal:'pair',panic:'stuck'}[scenario.id]||'reference')
   const baseline=find(id)
@@ -254,7 +255,7 @@ function install() {
     $('tracks').insertAdjacentHTML('beforeend','<div style="color:'+palette[i]+'">'+name+'<span id="sample'+i+'"></span></div>')
   })
   $('select').onchange=()=>selectCase($('select').value)
-  $('reset').onclick=()=>selectCase(scenario.id)
+  $('reset').onclick=()=>{preview.mute();selectCase(scenario.id)}
   $('zoom').onchange=()=>{stop();locationAt(cursor,true)}
   $('focus').onclick=()=>{stop();locationAt(focusFrame(scenario),true)}
   $('scrub').oninput=e=>{stop();locationAt(+e.target.value)}
@@ -262,6 +263,7 @@ function install() {
   $('frame').onkeydown=e=>{if(e.key==='Enter') e.target.blur()}
   canvas.onclick=e=>{stop();locationAt(left+e.offsetX*(span()-1)/(canvas.clientWidth-1))}
   $('panic').onclick=()=>{
+    preview.mute()
     stop()
     manual=true
     cursor-=cursor%frames
@@ -295,6 +297,8 @@ function install() {
   $('loading').hidden=true
   $('desk').hidden=false
   selectCase('stale')
+  preview=pcmPreview(()=>({samples:trace.pcm,stride:4,channel:+$('tap').value,name:taps[+$('tap').value]}))
+  $('tap').onchange=preview.stop
   new ResizeObserver(()=>locationAt(cursor,true)).observe(canvas)
   document.fonts.ready.then(()=>locationAt(cursor,true))
 }

@@ -29,7 +29,7 @@ vendor = {
 web = ['web/' + p.name for p in Path('web').iterdir() if p.is_file()]
 web += [p['output'] for p in json.loads(Path('pins.json').read_text()).values()
         if p['output'].startswith('web/')]
-web += ['web/ports.js', 'web/phrase.js', 'web/sequencer.js', 'web/studio.mjs']
+web += ['web/ports.js', 'web/phrase.js', 'web/sequencer.js', 'web/studio.mjs', 'web/sound.js', 'web/sound.css']
 with ZipFile(target, 'w', compression=ZIP_DEFLATED) as out:
     for name in sorted(web + ['server.mjs', 'room.mjs', 'package.json', 'LICENSE',
                                'GRIDPICO-LICENSE', 'unit.mjs', 'fixtures/gestures.json']):

@@ -20,15 +20,14 @@ button.primary:hover:enabled { background:#acffe5 }
 :focus-visible { outline:2px solid white; outline-offset:2px }
 header { background:#15181c; border-bottom:1px solid #2b3036 }
 nav,main { width:min(94%,1152px); margin:auto }
-nav,.brand,.top,.controls,.row,.toolbar,.mode,.tabs,.player,.jack,.legend { display:flex; align-items:center; gap:9px }
+nav,.brand,.top,.controls,.row,.toolbar,.tabs,.player,.jack,.legend { display:flex; align-items:center; gap:9px }
 .top,.row,.toolbar { justify-content:space-between; flex-wrap:wrap }
 nav { height:64px; gap:26px }
 .brand { font-size:22px; line-height:1; font-weight:700; letter-spacing:-1px; gap:7px }
-.brand svg,a:hover,.mode,#gate[aria-pressed=true],#diff { color:var(--mint) }
+.brand svg,a:hover,#gate[aria-pressed=true],#diff { color:var(--mint) }
 #home { color:var(--muted); font-weight:600 }
 #home:hover { color:white }
-.mode { margin-left:auto; font:var(--code); gap:8px }
-.mode i,.player i { display:inline-block; width:7px; height:7px; border-radius:50%; background:currentColor }
+ .player i { display:inline-block; width:7px; height:7px; border-radius:50%; background:currentColor }
 main { padding:26px 0 56px }
 h1,h2,p { margin:0 }
 h1 { font-size:clamp(29px,3vw,39px); letter-spacing:-.055em; line-height:1.15 }
@@ -142,7 +141,6 @@ details p { margin-top:8px }
 @media(max-width:590px) {
   nav { height:54px; gap:16px }
   main { padding-top:18px }
-  .mode { font-size:10px }
   .brand { font-size:19px; gap:4px }
   .brand svg { width:27px }
   .controls,.tabs,.tabs button { flex:1 }
@@ -173,11 +171,19 @@ details p { margin-top:8px }
 @media(max-width:380px) {
   nav { gap:10px }
   #home { font-size:12px }
-  .mode i,.tabs svg { display:none }
+  .tabs svg { display:none }
   .bank-select,.wires { grid-template-columns:minmax(0,38%) 1fr minmax(0,38%) }
   .bank-select button { font-size:10px }
   .tabs button { font-size:12px }
   .bank-select .tabs button { font-size:10px }
   .jack { font-size:11px }
   .controls button { padding-inline:8px; font-size:13px }
+}
+
+header [data-sound] { margin-left:auto }
+@media(max-width:415px) {
+  header nav { gap:8px; height:auto; min-height:56px; padding-block:8px; flex-wrap:wrap }
+  .brand { font-size:18px; gap:3px }
+  .brand svg { width:26px }
+  #home { font-size:12px }
 }

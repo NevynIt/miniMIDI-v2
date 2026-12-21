@@ -8,7 +8,7 @@ const colour = ['#78f3cd','#87c5ff','#f6c578']
 const noteName = n=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][n%12]+(Math.floor(n/12)-1)
 const clampSlot = k=>Math.max(0,Math.min(slots-1,Math.trunc(k || 0)))
 let module, current, clean, stats, memory, span = slots, lead = 2, at = 5500
-let scanFrame, firstDirty, updating = 0, viewport = 0
+let preview, scanFrame, firstDirty, updating = 0, viewport = 0
 let scoreNotes = [], displayNotes = []
 const padSink = document.createElement('apc-key-25')
 const pads = [], pixels = []
@@ -284,6 +284,7 @@ function failure(err) {
 }
 
 async function update(move=false) {
+  preview?.stop()
   const token=++updating
   stopScan()
   const profile=profiles[+$('profile').value]
@@ -382,6 +383,7 @@ function connect() {
     scanFrame=requestAnimationFrame(advance)
   }
   $('reset').onclick=()=>{
+    preview.mute()
     for (const select of document.querySelectorAll('select')) select.selectedIndex=0
     for (const role of roles) $('wait'+role).value=0
     $('load').checked=false
@@ -409,11 +411,12 @@ async function setup() {
     el.innerHTML=['Late TX','Rejected RX','Job + wait'].map(label=>
       '<div><span>'+label+'</span><strong></strong></div>').join('')
   }
-  text('method','R02 digests cover all 240,000 frames of dry, bypass, echo and tags. R23 covers 67,200 selected mono frames from slot 600 through 2699. The original measurements used RP2040 at 120 MHz. The clocks, restarts and memory placements here are simulations. The model uses no playback clock or hardware.')
+  text('method','R02 digests cover all 240,000 frames of dry, bypass, echo and tags. R23 covers 67,200 selected mono frames from slot 600 through 2699. The original measurements used RP2040 at 120 MHz. The clocks, restarts and memory placements here are simulations. Sound follows the computed return. Playback timing never drives the model.')
   text('ledNote','R20’s retained paired observations confirm '+records.led.positions+' pad positions. Palette colour zero cleared the tested lights, while Note Off left them lit on the physical panel. Custom RGB showed no visible effect. The separate strip trace covered '+records.led.strip+' position and colour combinations.')
   module=await WebAssembly.compile(Uint8Array.from(atob(binary),c=>c.charCodeAt(0)))
   await document.fonts.ready
   await update(true)
+  preview=pcmPreview(()=>({samples:current.mix,name:'A return'}))
   connect()
 }
 setup().catch(failure)
