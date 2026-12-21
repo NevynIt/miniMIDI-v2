@@ -65,6 +65,18 @@ def run(sn, targets):
             "Unexpected control firmware",
         )
         idle(ask)
+        if not targets:
+            # Inspect the probe without attaching or enabling a target.
+            print(f"{sn} profile=four proto=2 build={ask('VERSION')['build']}")
+            print(c.ask("SELFTEST"))
+            for n in range(1, 5):
+                print(c.ask(f"PINS {n}"))
+                print(c.ask(f"DIAG {n}"))
+            print(c.ask("STATUS"))
+            print(c.ask("DIAG"))
+            idle(ask)
+            print("SWD deselected, bridges off, output enables and pulls clear")
+            return
         try:
             with ExitStack() as stack:
                 ports, before = {}, {}
@@ -112,11 +124,16 @@ def run(sn, targets):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--idle", action="store_true", help="check the probe only, without attaching targets"
+    )
     parser.add_argument("probe", help="current probe serial")
     parser.add_argument(
-        "targets", nargs="+", help="powered slot=UID pairs, e.g. 2=0123456789ABCDEF"
+        "targets", nargs="*", help="powered slot=UID pairs, e.g. 2=0123456789ABCDEF"
     )
     args = parser.parse_args()
+    if args.idle == bool(args.targets):
+        parser.error("Use --idle or supply one or more powered slot=UID pairs")
     sn = args.probe.upper()
     validate_serial(sn)
     targets = {}

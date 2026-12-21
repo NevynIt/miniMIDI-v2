@@ -1,31 +1,50 @@
 # Wired R9 bench commissioning
 
-On 21 December 2026 Jill assigned the new bench directly. The Zero probe at USB `3-1` is running [Probe Hub 4](../r74/README.md), build `1.1-four-3329c2b7dee9`, serial `50444668805F701C`. The previous three-port CLI and registry do not manage this profile. Use the four-port tools here. No hardware controls run over HTTP.
+Use the [shared bench guide](../../environment/BENCH.md) for the pin map, current firmware policy and handoff. The commands below run from the Probe Hub lab directory. Bench Link is a commissioning fixture. You may leave your own silent, reflashable firmware installed. Preserve [Delta’s P3 updater](update/README.md).
 
-**Use [the resident UART updater](update/README.md) for all future Delta application changes.** Delta has no SWD connection. Writing an ordinary full-board UF2 to Delta would remove that recovery route. Its serial also appears in the historical three-port instructions as the old probe. Use the live roles below.
+## Verification on 21 December 2026
 
-**Handback on 21 December, 20:42 UTC.** A and C are on PC USB. B and D use the normal hub and external supply respectively. Delta passed two full P3 updates with its USB cable removed. All four boards passed 80/80 combined UART pings. The probe is idle with all bridges off and SWD deselected. See [measurements and recovery tests](update/README.md#physical-check-on-21-december-2026).
-
-| Port | Current target | Probe TX → RX on target | Probe RX ← TX on target | Probe CK / IO | Observed target ID |
-|---|---|---|---|---|---|
-| P1 | Bravo, hub YD-RP2040 | GP0 → GP1 | GP1 ← GP0 | GP2 / GP3 | `50447350B0AA9A1C` |
-| P2 | Alpha, PC WeAct RP2350B | GP4 → GP33 | GP5 ← GP32 | GP6 / GP7 | `A1257247063E2178` |
-| P3 | Delta, compute RP2040-Zero | GP9 → GP1 | GP10 ← GP0 | Open | `5044466888A8CC1C` |
-| P4 | Charlie, PC YD-RP2040 | GP26 → GP1 | GP27 ← GP0 | GP28 / GP29 | `50447350C057631C` |
-
-These are observations of this assembly. Match the physical ports and confirm power again after a move. Keep ground common and debug 3V3 open. For Delta use the external 5 V lead 009 only with USB removed. The [Zero's USB and 5 V pin connect directly](https://www.waveshare.com/wiki/RP2040-Zero). In normal use the PC sees the probe, Alpha at `5-1` and Charlie at `7-1`. Bravo gets power through the hub. Alpha's test program leaves the second USB host inactive.
+At 20:48 UTC the four-port probe `50444668805F701C` ran `1.1-four-3329c2b7dee9`. A and C replied to five direct USB pings each. The four concurrent UARTs passed 80/80 tags with no new errors or overflows. SWD matched the UART IDs and advancing uptimes of A, B and C. D reported `link_a` with its UART updater on external power. See [upload and recovery tests](update/README.md#physical-check-on-21-december-2026).
 
 ## Repeat the check
 
 Run in `labs/probe-hub` from an exclusive, powered session. Pass only the powered targets. The checker sends 20 tagged pings per port, keeping all named bridges open together. It verifies inbound IDs, checks for new receive errors and overflow during the ping run and releases the ports. Use `python3 -m pip install pyserial` in a virtual environment if needed.
 
 ```sh
+python3 -B bringup/check.py --idle 50444668805F701C
 python3 -B bringup/check.py 50444668805F701C \
     1=50447350B0AA9A1C 2=A1257247063E2178 3=5044466888A8CC1C 4=50447350C057631C
 ./bringup/delta status
 ```
 
 All targets have a 115200 8N1 console. End commands with LF. If opening a bridge after a reset, send a blank line and discard startup fragments first. Both UART and native USB serial accept `id`, `ping hello`, `reboot` and `bootsel`. Use `bootsel` only with USB data available to the board. On Delta use `update` for UART maintenance. The application includes a 2.5 s watchdog. Its `link_status` symbol in SRAM exposes a magic word, elapsed milliseconds, UART and USB command counts and the ID. Read its address from the exact ELF for the installed build.
+
+## Talk to one UART
+
+This example uses the existing exclusive bridge from the uploader. It opens P1, verifies the live reply from Bravo and closes the bridge even on failure. Substitute the corresponding powered slot and full UID together. Check the target application's protocol before sending anything else.
+
+```sh
+PYTHONPATH=bringup/update python3 -B - <<'PY'
+from upload import Client, bridge, check
+uid = "50447350B0AA9A1C"
+with bridge("50444668805F701C", 1, uid) as port:
+    client = Client(port, uid)
+    client.line("")
+    port.reset_input_buffer()
+    line = client.line("id")
+    check(line.startswith("LINK 1.0 ") and f"uid={uid} via=uart " in line, "Unexpected target")
+    print(line)
+    print(client.line("ping hello"))
+PY
+```
+
+## Debug and recovery
+
+- **Probe control.** Use the named `Probe Control` interface and `Target N UART` labels. Hold the probe and control locks from `host/link.py` and keep control DTR asserted for the whole attachment. `ATTACH n SWD UID` records the supplied ID. It cannot discover the silicon at the other end. Use its returned generation in `SELECT n generation`. Only one debug pair can be active. Confirm the actual target ID and family before any write. Disconnect DAP, `DESELECT`, then `DETACH n`. Discard old generations and handles after a USB reconnect. The [four-port protocol](../r74/README.md) describes the sequence.
+- **A and C.** Their current console can enter USB BOOTSEL. Match the physical USB path and full flash UID again in ROM before a directed picotool operation. Preserve watchdog and serial recovery in subsequent images. A requires RP2350B firmware and C requires RP2040 firmware. The P2 SWD check used the RP2350 dormant wake sequence and both M33 access ports. The RP2040 OpenOCD configuration cannot check A.
+- **B and C.** A verified SWD path exists to both YDs. Bravo has no direct PC USB path in this arrangement. Use the explicit CMSIS-DAP bulk settings in the [hardware observations](README.md#hardware-observations) with the selected probe serial. For the installed Bench Link ELFs, `arm-none-eabi-nm` locates `link_status` at 0x20001ecc on the YDs and 0x20001da4 on A. Read the magic 0x4c494e4b, then uptime at +4 and the 16 ASCII UID bytes at +16. Check the matching ELF again after a rebuild.
+
+## Build the test firmware
 
 Build the quiet Alpha, Bravo and Charlie programs from one source with Pico SDK 2.1.1. The RP2040 version uses generic 03h flash reads. The RP2350B version leaves external RAM alone. These programs only start UART, watchdog and USB device service. No SD, application audio, display, MIDI, hub host or inter-board bus activity is requested.
 

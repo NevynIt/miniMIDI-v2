@@ -1,4 +1,6 @@
-# Wiring the Waveshare RP2040-Zero to three YD-RP2040 boards
+# Three-YD wiring archive
+
+The [current four-board connections](../../environment/BENCH.md) are in the shared bench guide.
 
 Use the [Zero bench build](../artifacts/zero/probe-hub-zero-bench.uf2) and its [checksum](../artifacts/zero/probe-hub-zero-bench.uf2.sha256) for the installed harness. **Keep the old hub and sides images idle on these wires. All three slots have changed.** See [changeover and role checks](operations.md#long-edge-wiring-and-yd-roles).
 

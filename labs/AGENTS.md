@@ -1,6 +1,6 @@
 # miniMIDI Labs — agent guidance
 
-**Design for [RP2350 and 8 MiB PSRAM](orchestration/rounds/TARGET.md)** across all application labs and simulated rigs. Keep the connected RP2040 harness as the measurement baseline. A separate USB-only RP2350 is assigned for R33. Check the [handback](environment/BENCH.md) and current assignment before any use. External memory remains a model until verified.
+**Design for [RP2350 and 8 MiB PSRAM](orchestration/rounds/TARGET.md)** across all application labs and simulated rigs. Check the [handback](environment/BENCH.md) and current assignment before any use. External memory remains a model until verified.
 
 For a [queued follow-up](orchestration/rounds/README.md), the selected round defines this session's scope and acceptance checks. Read the underlying lab brief for context. Jill can start rounds directly with each lab or through the coordinator. Different IDs can run in parallel. Use the primary helper at `/workspace/miniMIDI-v2/labs/orchestration/rounds/rounds.py` to claim your round once or verify the coordinator's claim. Share evidence and stop after reporting. The full lab deliverables below apply to full lab assignments.
 
@@ -21,11 +21,10 @@ Use the [active assignments](README.md#experiments). Preserve parked and retired
 
 ## Shared hardware bench
 
-Read the [bench handback, wiring and peripheral map](environment/BENCH.md) before touching hardware. Only Jill’s assigned session may drive the bench. Everyone can observe the read-only camera. Keep hardware control off HTTP and private images out of Git.
+Use the [current bench guide](environment/BENCH.md) at `/workspace/miniMIDI-v2/labs/environment/BENCH.md` for the port map, power, commands and release. One operator at a time. Keep hardware control off HTTP and [camera frames](environment/WEBCAM.md#verify-a-visible-output) private.
 
-- Use the **bench** profile on the RP2040-Zero. Slot 1 is A (main, PC USB-C, card, mic and speaker), 2 is B (mic, OLED and RGB strip), 3 is C (speaker and powered USB hub path for the APC Key 25, headset and second Zero). A’s PIO USB is intended to host B through the black hub. Check the [installed pinout](probe-hub/docs/wiring.md) and outstanding power checks first.
-- The [physical checks](probe-hub/docs/verification.md#three-yd-reachability) confirmed SWD reads and UART identity on A, B and C. The fixture leaves application peripherals idle. Rediscover live devices and check the assigned slot, full UID and running firmware. Prior single-Pico results are historical.
-- Inspect fresh frames at `/reference/.webcam/latest.jpg` for the **OLED, RGB LEDs and APC pads**. Keep the existing framing. Compare a baseline, a sustained visible change and clearing against the corresponding UART or MIDI log. Follow the [verification procedure](environment/WEBCAM.md#verify-a-visible-output). Report unclear or stale views as inconclusive.
+- Flash the assigned targets with the firmware you need. Skip backups and restores. Leave any silent, reflashable build installed. Record the build and update route at handoff.
+- Keep the probe firmware intact. **Delta is UART only on P3.** Use `bringup/delta` from `/workspace/labs/probe-hub/labs/probe-hub`. Every app must preserve the resident loader and accept the next UART update. Never give Delta a full-board UF2.
 
 ## Musical responsibilities
 

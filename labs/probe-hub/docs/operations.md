@@ -1,6 +1,6 @@
-# Installation, operation and recovery
+# Three-port probe reference
 
-**For the wired R9 panel, follow the [four-port procedure](../bringup/README.md) and [Delta UART updater](../bringup/update/README.md).** The commands below are for the former three-port rig. Its historical probe serial `5044466888A8CC1C` now identifies the compute Zero on P3. Sending a probe image to that board would remove its resident updater.
+Use the [wired R9 bench guide](../../environment/BENCH.md) to operate the shared panel. The following installation procedure applies only to the separate three-port profile.
 
 ## Requirements
 

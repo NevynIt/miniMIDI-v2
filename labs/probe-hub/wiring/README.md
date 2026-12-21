@@ -1,5 +1,7 @@
 # R9 wiring explorer
 
+For hardware use the [current port map and operating instructions](../../environment/BENCH.md).
+
 Open **Wiring** in Probe Hub. The starting view shows the underside of a real miniMIDI panel, with the RP2350B at the top and the probe at the bottom. A drives the local peripherals. B connects through the black hub, C has its own computer connection and D is a compute Zero. The optional line DAC is hidden at first.
 
 ## Try it
