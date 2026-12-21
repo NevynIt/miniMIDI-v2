@@ -1,7 +1,40 @@
-import { defineConfig } from "vite";
+import { build, defineConfig } from "vite";
+
+// Bundle the same preview engine for an offline HTML download without
+// changing the measured SD and flash files or adding a gallery dependency.
+function offlineEditor() {
+  const name = "virtual:reed-editor";
+  return {
+    name: "mmedia-offline-editor",
+    resolveId(id) {
+      if (id === name) return "\0" + name;
+    },
+    async load(id) {
+      if (id !== "\0" + name) return;
+      const result = await build({
+        configFile: false,
+        publicDir: false,
+        logLevel: "error",
+        build: {
+          write: false,
+          lib: {
+            entry: "src/web-editor.js",
+            name: "ReedEditor",
+            formats: ["iife"],
+          },
+        },
+      });
+      const chunk = result[0].output.find((file) => file.type === "chunk");
+      for (const module of Object.keys(chunk.modules))
+        if (!module.startsWith("\0")) this.addWatchFile(module);
+      return "export default " + JSON.stringify(chunk.code);
+    },
+  };
+}
 
 export default defineConfig(({ mode }) => ({
   base: "./",
+  plugins: [offlineEditor()],
   server: { host: "127.0.0.1" },
   // The offline gallery takes the four static files directly from public/.
   build:

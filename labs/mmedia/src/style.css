@@ -627,8 +627,7 @@ footer span {
 
 .instrumentNav,
 .midiRow,
-.pageTools,
-#autoLabel {
+.pageTools {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -696,16 +695,6 @@ footer span {
 }
 .midiRow {
   margin: 9px 0;
-}
-.audition #autoPhrase {
-  width: 16px;
-  height: 16px;
-  margin: 0;
-}
-#autoLabel {
-  color: white;
-  cursor: pointer;
-  margin-right: auto;
 }
 .audition #midiPorts {
   width: auto;
@@ -1240,5 +1229,180 @@ body:has(.playerStage[open]) {
   .demo .cards details {
     grid-column: 1/-1;
     margin: 10px 12px;
+  }
+}
+/* The same two controls move to the active modal's header. */
+main > header {
+  position: sticky;
+  z-index: 4;
+  top: 0;
+  background: #f7f4eb;
+  padding-block: 15px;
+}
+main > header .identity {
+  margin-right: auto;
+}
+main > header .tools {
+  gap: 16px;
+}
+dialog .brand {
+  font-size: 20px;
+  letter-spacing: -0.05em;
+}
+dialog .brand svg {
+  width: 23px;
+}
+dialog header .brand {
+  margin-right: auto;
+}
+.audition header.top {
+  position: sticky;
+  top: -1px;
+  background: #16313c;
+  padding-block: 8px;
+  border-color: #ffffff30;
+  z-index: 4;
+  color: #ffcd72;
+  box-shadow: 0 -25px #16313c;
+}
+.audition header.top .brand {
+  color: #fff9ed;
+}
+.audition header.top .brand svg {
+  color: #ffb778;
+}
+.audition #sound[aria-pressed="true"] {
+  border-color: #77d1bf;
+}
+.audition #sound:focus-visible,
+.audition .brand:focus-visible {
+  outline-color: #ffcd72;
+}
+.audition .rawPreview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.audition #closePlay,
+.sampleLab #sClose {
+  padding: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.sampleLab header {
+  position: sticky;
+  background: #fffcf4;
+  top: 0;
+  box-shadow: 0 -28px #fffcf4;
+  z-index: 4;
+  padding-block: 6px 10px;
+}
+.sampleLab .sHeading {
+  margin-top: 12px;
+}
+/* Direct fragment links include the page title above the workbench. */
+#library,
+#compare,
+#r46,
+#r90 {
+  scroll-margin-top: 380px;
+}
+main :is(a, button, summary, input, select):focus-visible {
+  scroll-margin-top: 142px;
+}
+dialog :is(a, button, summary, input, select):focus-visible {
+  scroll-margin-top: 68px;
+}
+@media (max-width: 970px) {
+  main > header {
+    gap: 10px;
+    padding-block: 12px;
+  }
+  main > header .tools {
+    width: 100%;
+    order: 3;
+    justify-content: flex-start;
+    gap: 14px;
+  }
+  main > header #folder {
+    margin-left: auto;
+  }
+}
+@media (max-width: 640px) {
+  main > header .identity {
+    gap: 10px;
+  }
+  main > header .identity h1 {
+    font-size: 18px;
+    padding-left: 10px;
+  }
+  main > header .brand,
+  dialog .brand {
+    font-size: 18px;
+    gap: 4px;
+  }
+  main > header .brand svg,
+  dialog .brand svg {
+    width: 20px;
+  }
+  main > header #reedBack {
+    order: 4;
+    font-size: 14px;
+    flex-basis: 100%;
+  }
+  button#sound {
+    min-width: 132px;
+    font-size: 13px;
+    padding: 7px 10px;
+    gap: 5px;
+  }
+  button#sound svg {
+    width: 17px;
+  }
+  .audition header.top b {
+    display: none;
+  }
+  .audition header.top,
+  .sampleLab header {
+    gap: 6px;
+  }
+}
+@media (max-width: 445px) {
+  main > header .tools {
+    gap: 8px;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+  main > header #toggle span {
+    display: none;
+  }
+  main > header .tools #folder {
+    font-size: 12px;
+    padding: 8px;
+  }
+  main > header .tools #folder svg {
+    display: none;
+  }
+  main > header .identity h1 {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  dialog .brand {
+    font-size: 16px;
+    gap: 3px;
+  }
+  dialog button#sound {
+    min-width: 116px;
+    padding-inline: 7px;
+  }
+  dialog #sound svg {
+    display: none;
+  }
+  main > header .tools #folder {
+    margin-left: 0;
   }
 }

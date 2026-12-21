@@ -1,3 +1,4 @@
+import { pcmPreview } from "./sound.js";
 import { zipSync } from "fflate";
 import { assemble, verify } from "../r46/project.js";
 import { render } from "../r46/render.js";
@@ -111,58 +112,23 @@ picker.onchange = async () => {
   }
 };
 
-let audio, node, raf;
-function stop() {
-  cancelAnimationFrame(raf);
-  if (node) {
-    node.onended = null;
-    node.stop();
-    node.disconnect();
-    node = null;
-  }
-  audio?.close();
-  audio = null;
-  play.textContent = "▶ Play";
-  play.setAttribute("aria-label", "Play NIGHT 8");
-  cursor.hidden = true;
-  get("Time").textContent = "0:00 / 0:15";
-}
-play.onclick = async () => {
-  if (audio) return stop();
-  status.textContent = "";
-  try {
-    const ctx = (audio = new AudioContext());
-    play.textContent = "■ Stop";
-    play.setAttribute("aria-label", "Stop NIGHT 8");
-    await ctx.resume();
+const stop = pcmPreview(
+  play,
+  "NIGHT 8",
+  async () => {
     const { performance } = await bundled();
     const { pcm } = await render(performance);
-    if (audio !== ctx) return;
-    const buffer = ctx.createBuffer(2, pcm[0].length, song.frameRate);
-    pcm.forEach((samples, i) => {
-      const dest = buffer.getChannelData(i);
-      for (let j = 0; j < samples.length; j++) dest[j] = samples[j] / 65536;
-    });
-    node = ctx.createBufferSource();
-    node.buffer = buffer;
-    node.connect(ctx.destination);
-    node.onended = stop;
-    const start = ctx.currentTime;
-    node.start(start);
-    cursor.hidden = false;
-    function tick() {
-      const t = Math.min(duration, ctx.currentTime - start);
-      cursor.style.left = (100 * t) / duration + "%";
-      get("Time").textContent =
-        "0:" + String(Math.floor(t)).padStart(2, "0") + " / 0:15";
-      raf = requestAnimationFrame(tick);
-    }
-    tick();
-  } catch (e) {
-    stop();
-    status.textContent = e.message;
-  }
-};
+    return { pcm, rate: song.frameRate };
+  },
+  (time) => {
+    cursor.hidden = time === null;
+    const t = time ?? 0;
+    cursor.style.left = (100 * t) / duration + "%";
+    get("Time").textContent =
+      "0:" + String(Math.floor(t)).padStart(2, "0") + " / 0:15";
+  },
+  status,
+);
 export function nightView(visible) {
   panel.hidden = !visible;
   if (!visible) stop();

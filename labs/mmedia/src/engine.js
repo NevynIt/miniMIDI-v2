@@ -1,6 +1,13 @@
+import { audio, output, onSilence, soundEnabled } from "./sound.js";
 import { WorkletSynthesizer, Sequencer } from "spessasynth_lib";
 import processorURL from "spessasynth_lib/dist/spessasynth_processor.min.js?url";
 import { demos } from "./songs";
+let processor;
+async function loadWorklet(context) {
+  processor ??= context.audioWorklet.addModule(processorURL);
+  await context.resume();
+  await processor;
+}
 export function compare() {
   const box = document.getElementById("compare");
   const find = (s) => box.querySelector(s),
@@ -14,7 +21,6 @@ export function compare() {
   const names = new Map();
   let context,
     master,
-    processor,
     slots = [],
     chosen = 0,
     playing = false,
@@ -57,7 +63,8 @@ export function compare() {
           0.009,
         );
     });
-    if (!loading && slots[i]) message("Hearing " + selectors[i].value);
+    if (!loading && slots[i])
+      message((soundEnabled() ? "Hearing " : "Muted · ") + selectors[i].value);
   }
   function dispose(v) {
     if (!v) return;
@@ -97,14 +104,12 @@ export function compare() {
   }
   async function engine() {
     if (!context) {
-      context = new AudioContext();
+      context = audio();
       master = context.createGain();
       master.gain.value = +find("#abVolume").value / 100;
-      master.connect(context.destination);
-      processor = context.audioWorklet.addModule(processorURL);
+      master.connect(output());
     }
-    await context.resume();
-    await processor;
+    await loadWorklet(context);
   }
   async function prepare(i, bytes, t, token) {
     const name = selectors[i].value;
@@ -186,9 +191,9 @@ export function compare() {
     }
   }
   function change(reset) {
-    const auto = playing || loading;
+    const running = playing || loading;
     if (loading) stop();
-    if (auto || slots.length) start(reset, auto);
+    if (running || slots.length) start(reset, !reset && running);
   }
   go.onclick = () => {
     if (playing) pause();
@@ -252,6 +257,9 @@ export function compare() {
     }
   }
   find("#midi").onchange = (e) => addSongs(e.target.files);
+  onSilence(() => {
+    if (playing || loading || slots.length) stop();
+  });
   window.addEventListener("pagehide", stop);
   return {
     stop,
@@ -274,14 +282,12 @@ export function compare() {
 {
   const names = new Map();
 
-  let context, processor;
+  let context;
   async function engine() {
     if (!context) {
-      context = new AudioContext();
-      processor = context.audioWorklet.addModule(processorURL);
+      context = audio();
     }
-    await context.resume();
-    await processor;
+    await loadWorklet(context);
   }
 
   // Create the keyboard audio context on the first user gesture.
@@ -296,7 +302,7 @@ export function compare() {
       })();
       const synth = new WorkletSynthesizer(context),
         gain = context.createGain();
-      gain.connect(context.destination);
+      gain.connect(output());
       synth.connect(gain);
       try {
         const patches = new Promise((resolve) =>

@@ -17,7 +17,6 @@
   }
 }
 #r90 {
-  scroll-margin-top: 145px;
   --ink: #112630;
   --teal: #08675e;
   --quiet: #4e6264;
@@ -312,4 +311,26 @@
   #reedFrame:not(.tiny) {
     height: 432px;
   }
+}
+.reedTrace {
+  position: relative;
+}
+#reedCursor {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: #a53622;
+}
+#r90 #reedPlay {
+  border-color: #14685d;
+  background: #14685d;
+  color: #fff;
+  padding: 6px 15px;
+}
+#r90 #reedPlay:hover {
+  background: #123d3d;
+}
+#reedPlayback:not(:empty) {
+  font-size: 14px;
+  margin-top: 8px;
 }

@@ -1,3 +1,4 @@
+import { pcmPreview } from "./sound.js";
 import { zipSync } from "fflate";
 import {
   makeFiles,
@@ -19,16 +20,36 @@ import state from "../r90/state.json?raw";
 import dsp from "../../dsp-vm/studio/ember.dsp?raw";
 import license from "../LICENSE?raw";
 import "./reed.css";
+import webPlayer from "virtual:reed-editor";
+import soundStyle from "./sound.css?raw";
+import webStyle from "./web-editor.css?raw";
 
 const panel = document.getElementById("r90");
 const get = (id) => document.getElementById("reed" + id);
 const frame = get("Frame");
 const status = get("Status");
 const workspace = panel.querySelector(".reedWorkspace");
-let started = false;
+let started = false,
+  rendered;
+const cursor = get("Cursor");
+const stopPreview = pcmPreview(
+  get("Play"),
+  "Reed",
+  () => ({
+    pcm: [rendered, rendered],
+    rate: 48000,
+  }),
+  (time) => {
+    cursor.hidden = time === null;
+    if (time !== null)
+      cursor.style.left = ((time * 48000) / rendered.length) * 100 + "%";
+  },
+  get("Playback"),
+);
 
 export function reedView(show) {
   panel.hidden = !show;
+  if (!show) stopPreview();
   if (show && !started) {
     started = true;
     mount().catch((e) => {
@@ -46,7 +67,43 @@ function download(name, data, type) {
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 
-// Min/max envelope of the actual PCM. No AudioContext, MIDI or hardware.
+// Keep the verified packs intact. Only the separate browser download
+// gets a transport, the real two-bar sampler and a fresh, muted header.
+function webCopy(unit) {
+  const doc = new DOMParser().parseFromString(unit.page || tiny, "text/html");
+  const header = doc.createElement("header");
+  header.id = "webHeader";
+  const original = document.querySelector("a.brand");
+  const home = original.cloneNode(true);
+  // A file: copy must still return to the menu of the hosting lab or gallery.
+  home.href = original.href;
+  home.id = "home";
+  doc.querySelector("a").remove();
+  const sound = document.getElementById("sound").cloneNode(true);
+  sound.setAttribute("aria-pressed", "false");
+  sound.querySelector("span").textContent = "Enable sound";
+  header.innerHTML =
+    '<div><button id="listen">Play</button><progress id="position" aria-label="Two bars of Reed" max="3.84" value="0"></progress></div><div role="status" id="playStatus"></div>';
+  header.prepend(home, sound);
+  doc.body.prepend(header);
+  const css = doc.createElement("style");
+  css.textContent = soundStyle + "\n" + webStyle;
+  doc.head.append(css);
+  const data = doc.createElement("script");
+  data.type = "application/json";
+  data.id = "reedData";
+  data.textContent = JSON.stringify({
+    index: Array.from(unit.pack.bytes),
+    layout: unit.layout,
+  });
+  const script = doc.createElement("script");
+  script.textContent =
+    "draw(" + JSON.stringify(unit.snapshot()) + ");\n" + webPlayer;
+  doc.body.append(data, script, doc.createComment(license));
+  return "<!doctype html>\n" + doc.documentElement.outerHTML;
+}
+
+// The waveform and preview use the same validated two bars.
 function draw(pcm) {
   const canvas = get("Scope");
   const { width: w, height: h } = canvas;
@@ -117,6 +174,9 @@ async function mount() {
       (dirty ? " Save before moving the folder or changing editors." : "");
     post();
     // Discard late renders if another surface has already changed the state.
+    stopPreview();
+    rendered = null;
+    get("Play").disabled = true;
     const request = ++renderId;
     clearTimeout(timer);
     get("Checksum").textContent = "Rendering revision " + s.revision + "…";
@@ -124,7 +184,9 @@ async function mount() {
       try {
         const { crc32, pcm, peak } = await probe(unit);
         if (request !== renderId) return;
+        rendered = pcm;
         draw(pcm);
+        get("Play").disabled = false;
         get("Checksum").textContent =
           "PCM16  ·  Peak " + peak + "  ·  CRC32 " + crc32;
       } catch (e) {
@@ -242,6 +304,12 @@ async function mount() {
   };
   get("Export").onclick = () =>
     download(cardFile, unit.save(), "application/json");
+  get("Web").onclick = () =>
+    download(
+      unit.page ? "Reed.html" : "Reed-flash.html",
+      webCopy(unit),
+      "text/html",
+    );
   get("Tiny").onclick = () => download("REED.HTM", tiny, "text/html");
   for (const variant of ["Full", "Minimal"])
     get(variant).onclick = () => {
@@ -288,6 +356,6 @@ async function mount() {
     ms(minimal) +
     " ms respectively, over 51 trials per layout. Physical SD timing is unmeasured.";
   editor();
-  refresh("Simulated FAT16 card ready. Digital output only.");
+  refresh("Simulated FAT16 card ready. Edits update the two-bar preview.");
   workspace.inert = false;
 }

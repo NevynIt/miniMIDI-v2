@@ -2,29 +2,31 @@
 
 [**Open mMedia in the miniMIDI gallery**](https://nevynit.github.io/miniMIDI-v2/mmedia/) · [Instrument sources](docs/CATALOG.md) · [SD card layout](docs/SD-CARD.md) · [Lab brief](BRIEF.md)
 
+**Enable sound** in the header, then press Play or a key. The same switch moves into each player. **Mute sound** cuts the output, clears held notes and cancels pending phrases. Enabling sound again leaves playback stopped. Each page starts silent, including after reload.
+
 **[Open the Reed editor on the Labs host](https://ai.dweomyr.it/minimidi/mmedia/#r90)** · [R90 portable instrument](r90/README.md) · [Manifest](r90/manifest.json) · [Saved state](r90/results/state.json)
 
-Adjust Reed on the card page or simulated APC, save, then move the folder and remove its page to try the flash editor. The silent waveform uses the R46 sampler. Both ZIPs include the original sound, Ember, Lua, presets, APC layout and state.
+Adjust Reed in the card editor or on the simulated APC. Use **Play** beside the waveform to hear those exact two bars through the R46 sampler and Ember. Save, move the folder and remove the page to try the flash editor. **Save playable HTML** takes the current editor and values offline, with its own sound switch. Both firmware ZIPs retain the original sound, Ember, Lua, presets, APC layout and state.
 
 **[Play NIGHT 8 on the Labs host](https://ai.dweomyr.it/minimidi/mmedia/#r46)** · [R46 portable performance](r46/README.md) · [Manifest](r46/manifest.json)
 
-Choose **Play** for eight bars of Reed keys, Halo bells and Pocket drums. **Download ZIP** includes the generated sounds, native score, event list, Lua setup and index. Unzip, move the whole folder and use **Check folder** to verify it locally.
+Enable sound and choose **Play** for eight bars of Reed keys, Halo bells and Pocket drums. **Download ZIP** includes the generated sounds, native score, event list, Lua setup and index. Unzip, move the whole folder and use **Check folder** to verify it locally.
 
-Press **Play demo** to hear Glass Bells. Try the **Soft** preset, tap the piano or press A S D F G. Choose Cloud Keys or Copper Pluck in the dock. Close the player, choose **Compare SoundFonts** and press **Play**. Switch A and B while the song runs. The browser generates all three instruments on demand. No card or downloads are needed for the demo.
+With sound enabled, press **Play demo** to hear Glass Bells. Try the **Soft** preset, tap the piano or press A S D F G. Choose Cloud Keys or Copper Pluck in the dock. Close the player, choose **Compare SoundFonts** and press **Play**. Switch A and B while the song runs. The browser generates all three instruments on demand. No card or downloads are needed for the demo.
 
 ## Play your own instruments
 
 1. The illustrated catalog links to sources for 75 SoundFonts and 12 Decent Sampler bundles. Choose a cover for the source page. Download packs from their creators, extract them and keep the sample folders beside their presets. Third-party instruments are not bundled.
 2. Select **Open folder** and choose `miniMIDI` or `Samples` on a mounted drive. Selecting `miniMIDI` includes sibling MIDI folders. The app reads only the folder you choose. Some browsers call the fallback chooser an upload. The files stay on your device. Use desktop Chrome or Edge for the directory picker and optional MIDI.
 3. Filter by folder or search for a title, creator, file or patch. Open a local cover to play. The dock follows the visible results and its badges show preset counts. **Back to catalog** clears the session. Reselect the folder after a refresh.
-4. Play A W S E D F T G Y H U J K, tap the keyboard or choose **Connect MIDI**. Space stops the phrase. Left and right step across preset and instrument boundaries. Page Up and Page Down change pages. 1–9 and 0 choose one of ten results. Enter selects the first visible result in a patch search. Only the autoplay preference persists.
-5. [Compare SoundFonts](https://nevynit.github.io/miniMIDI-v2/mmedia/#compare) with a built-in study or a local MIDI file. Changing a bank resumes at the same position. Start with small GM banks. Single-instrument banks may lack requested programs and two large banks can exhaust tab memory. The SpessaSynth link opens a separate site with its own file selection.
+4. Play A W S E D F T G Y H U J K, tap the keyboard or choose **Connect MIDI**. Space stops the phrase. Left and right step across preset and instrument boundaries. Page Up and Page Down change pages. 1–9 and 0 choose one of ten results. Enter selects the first visible result in a patch search. Selecting a patch or raw sample leaves it quiet until you play a key, **Try a phrase** or **Play sample**.
+5. [Compare SoundFonts](https://nevynit.github.io/miniMIDI-v2/mmedia/#compare) with a built-in study or a local MIDI file. The comparison opens with two generated banks when no collection is loaded. Switching A/B keeps the current song position. Start with small GM banks. Single-instrument banks may lack requested programs and two large banks can exhaust tab memory. The SpessaSynth link opens a separate site with its own file selection.
 
 The Decent Sampler preview handles mapped WAV and uncompressed AIFF samples, with AIFF previews limited to ten seconds. It omits effects, loops and scripted layers. The sampler below has a separate playback engine. The R46 player uses one verified sequencer performance. General project editing and writing to cards remain [future work](BRIEF.md).
 
 ## Make a playable miniMIDI set
 
-**Play demo → close the player → Prepare for miniMIDI → Prepare.** Try a phrase, then play the keys yourself. Change **Velocity**, switch on **Ember FX** or connect the first available MIDI input. The lime mark follows the most recently selected layer. Under **Voice limits**, try six layers and an 800 kB/s source budget. The browser runs the sampler's voice allocation and the actual DSP-VM effect. Its file reads and audio scheduling have different timing from a board.
+**Enable sound → Play demo → close the player → Prepare for miniMIDI → Prepare.** Try a phrase, then play the keys yourself. Change **Velocity**, switch on **Ember FX** or connect the first available MIDI input. The lime mark follows the most recently selected layer. Under **Voice limits**, try six layers and an 800 kB/s source budget. The browser runs the sampler's voice allocation and the actual DSP-VM effect. Its file reads and audio scheduling have different timing from a board.
 
 1. Choose a preset on an instrument card. Preparation checks the whole source locally and builds a directory of playable byte ranges. To trim a very large preset, choose an optional **Key range** before preparation. All keys are available by default.
 2. **Save index** downloads one small `.mmi` file. Or **Add to set**, close this instrument, add a second and **Save set**. Program Change 0, 1, … selects them in that order. The size indicator checks A's 16 KiB, 64-file index limits. A also needs a compatible card layout and enough streaming capacity.

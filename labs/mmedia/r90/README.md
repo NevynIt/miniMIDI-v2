@@ -1,17 +1,17 @@
 # R90 · One Reed, three editors
 
-[Open the silent workbench](https://ai.dweomyr.it/minimidi/mmedia/#r90) · [Manifest](manifest.json) · [Edited state](results/state.json) · [Digital replay](results/replay.json) · [Load costs](results/cost.json) · [Linked sizes](results/links.csv)
+[Open the Reed workbench](https://ai.dweomyr.it/minimidi/mmedia/#r90) · [Manifest](manifest.json) · [Edited state](results/state.json) · [Digital replay](results/replay.json) · [Load costs](results/cost.json) · [Linked sizes](results/links.csv)
 
 **Recommendation for review** — Keep the sound, program, setup, controls and optional rich page together. Keep one applied state in the instrument, one file for explicit saves and a small recovery editor in flash. Compared with carrying this rich page in flash, the small page saves 5,632 linked bytes per tested build. Keeping only the rich page on the card would save the fallback cost but lose editing when the page is damaged. These are fixture results for Jill's design discussion.
 
 ## Try it
 
-1. Open **Reed editor**. Increase Drive once with the slider's right arrow, then increase Tone once with APC K2. Choose **Save to card**. The card remounts and both views show revision 3.
+1. Open **Reed editor**. Use **Enable sound** and **Play** beside the waveform for an optional browser preview. Increase Drive once with the slider's right arrow, then increase Tone once with APC K2. Choose **Save to card**. The card remounts and both views show revision 3.
 2. **Move folder** renames `REED` to `NIGHT KEYS` on an 8 MiB FAT16 volume. **Remove page** deletes `EDITOR.HTM`. Increase Level once in the flash editor. Save, restore the page, then reload. Expect revision 4, Drive 92, Tone 48, Level 81 and per-channel PCM CRC32 `ec93d379`.
 3. Under **Test a damaged copy**, try each fault. The active unit and card stay usable. **Reload** discards edits since the last save. The simulated card lives only in this tab. The ZIPs and **Export state** capture the current values, including unsaved edits.
 4. Unzip **Full ZIP** and open `EDITOR.HTM` directly. Use **Open state** on the folder's `state.json`, then **Export state**. The standalone page starts from factory values until a file is selected. The standalone [fallback](tiny.html) takes the same JSON in its text box. Paste and tab out, or copy back the edited JSON. Transfer between standalone pages is explicit. In the workbench, both pages receive applied values automatically.
 
-The scope on the right plots real digital samples. The amber curve on the rich page illustrates the controls. No physical SD, MIDI, speaker, microphone, USB or probe access is required.
+**Save playable HTML** exports the selected editor and current values with a self-contained browser preview. This extra file is separate from the measured ZIPs and flash image. The scope on the right plots real digital samples. The amber curve on the rich page illustrates the controls. No physical SD, MIDI, speaker, microphone, USB or probe access is required.
 
 ## Minimal folder and shared state
 

@@ -43,6 +43,10 @@ test("catalog, directory fallback, keyboard, and comparison", async ({
     await page.locator(".coverPlay").first().click();
     await expect(page.locator("#instrument")).toHaveText("Lab bell");
     await expect(page.locator("#patchLabel")).toHaveText("Bright");
+    await expect(page.locator("#voice")).toContainText("Enable sound");
+    await page.locator("#sound").click();
+    await expect(page.locator("#keys .lit")).toHaveCount(0);
+    await page.locator("#riff").click();
     await expect(page.locator("#voice")).toContainText("tone.wav");
     await page.keyboard.press("ArrowRight");
     await expect(page.locator("#patchLabel")).toHaveText("Soft");
@@ -140,17 +144,19 @@ test("play demo with no card, release notes, switch banks and return to the cata
   await expect(
     page.getByRole("link", { name: "miniMIDI Labs" }),
   ).toHaveAttribute("href", "/minimidi");
+  await page.getByRole("button", { name: "Enable sound" }).click();
   await page.getByRole("button", { name: "Play demo" }).click();
   await expect(page.locator("#instrument")).toHaveText("Glass Bells");
   await expect(page.locator("#voice")).toContainText("Bright.wav");
   await page.keyboard.press("Space");
   await expect(page.locator("#keys .lit")).toHaveCount(0);
-  await page.locator("#autoPhrase").uncheck();
   await page.locator("#patchQuery").fill("Soft");
   await page.keyboard.press("Enter");
   await page.keyboard.press("a");
   await expect(page.locator("#voice")).toContainText("Soft.wav");
   await page.locator("#sample").selectOption({ index: 0 });
+  expect(await page.locator("audio").evaluate((a) => a.paused)).toBe(true);
+  await page.click("#samplePlay");
   await expect
     .poll(() => page.locator("audio").evaluate((a) => a.currentTime))
     .toBeGreaterThan(0);
@@ -203,6 +209,7 @@ test("cancel the picker, filter, use simulated MIDI sustain and disconnect", asy
   await page.getByRole("button", { name: "All", exact: true }).click();
   await expect(page.locator("article:visible")).toHaveCount(1);
   await page.locator("#demo").click();
+  await page.locator("#sound").click();
   await page.locator("#silence").click();
   await page.locator("#connectMidi").click();
   await expect(page.locator("#midiState")).toContainText("Ready");
@@ -217,6 +224,21 @@ test("cancel the picker, filter, use simulated MIDI sustain and disconnect", asy
   await expect(page.locator("#keys .lit")).toHaveCount(1);
   await page.evaluate(() =>
     window.inputPort.onmidimessage({ data: [176, 64, 0] }),
+  );
+  await expect(page.locator("#keys .lit")).toHaveCount(0);
+  await page.evaluate(() => {
+    for (const data of [
+      [144, 60, 90],
+      [176, 64, 127],
+      [128, 60, 0],
+    ])
+      window.inputPort.onmidimessage({ data });
+  });
+  await expect(page.locator("#keys .lit")).toHaveCount(1);
+  await page.locator("#sound").press("Space");
+  await expect(page.locator("#keys .lit")).toHaveCount(0);
+  await page.evaluate(() =>
+    window.inputPort.onmidimessage({ data: [144, 60, 90] }),
   );
   await expect(page.locator("#keys .lit")).toHaveCount(0);
   await page.locator("#connectMidi").click();

@@ -38,6 +38,11 @@ test("NIGHT 8 plays only on request, exports the portable reference and catches 
     await expect(page.locator(".nightScore rect")).toHaveCount(130);
     expect(await page.evaluate(() => window.starts)).toEqual([]);
     await page.getByRole("button", { name: "Play NIGHT 8" }).click();
+    expect(await page.evaluate(() => window.starts)).toEqual([]);
+    await expect(page.locator("#nightStatus")).toContainText("Enable sound");
+    await page.locator("#sound").press("Enter");
+    expect(await page.evaluate(() => window.starts)).toEqual([]);
+    await page.getByRole("button", { name: "Play NIGHT 8" }).click();
     await expect(page.locator("#nightCursor")).toBeVisible();
     expect(await page.evaluate(() => window.starts)).toEqual([
       [2, 737280, 48000, 11530],

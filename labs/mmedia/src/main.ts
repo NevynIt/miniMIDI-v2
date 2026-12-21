@@ -1,4 +1,6 @@
+import { initSound, soundEnabled, soundRevision } from "./sound.js";
 import "./sampler.css";
+import "./sound.css";
 import { reedView } from "./reed.js";
 import { nightView } from "./night.js";
 import { attachSampler, forgetSet } from "./sampler.js";
@@ -7,6 +9,7 @@ import { scan, walk, accepted, type Item, type Files } from "./scan";
 import { compare } from "./engine.js";
 import { bindPlayer } from "./player.js";
 import { demoFiles, demoTiles } from "./demo";
+initSound();
 const ab = compare();
 const get = (id: string) => document.getElementById(id)!;
 const search = get("search") as HTMLInputElement,
@@ -102,7 +105,7 @@ function render(items: Item[], files?: Files) {
     );
     frame.setAttribute(
       "aria-label",
-      (playable ? "Play " : "Source for ") + name,
+      (playable ? "Open player for " : "Source for ") + name,
     );
     if (frame instanceof HTMLAnchorElement && ref) {
       frame.href = ref.source;
@@ -224,10 +227,10 @@ function updateView() {
   if (library === "demo") {
     progress.textContent = comparing
       ? "Switch between Cloud Keys and Copper Pluck as the song plays."
-      : "Three instruments generated in this browser. Choose a cover to play or compare the two SoundFonts.";
+      : "Open a cover to try a phrase, or compare the two generated SoundFonts.";
   } else if (library === "catalog") {
     progress.textContent = comparing
-      ? "Choose two SoundFonts to hear the same song through each bank. Your files stay on this device."
+      ? "Play the same song with Cloud Keys and Copper Pluck, or choose two of your own banks."
       : "Browse sources for 75 SoundFonts and 12 Decent Sampler packs. Your files stay on this device.";
   }
   demo.hidden = library !== "catalog" || comparisonFiles;
@@ -243,6 +246,17 @@ for (const id of ["midi", "pick"]) {
 function route() {
   const active = location.hash === "#compare";
   get("compare").hidden = !active;
+  if (
+    active &&
+    library === "catalog" &&
+    !comparisonFiles &&
+    !(get("bankA") as HTMLSelectElement).length
+  ) {
+    const pair = new Map(
+      [...demoFiles()].filter(([name]) => name.endsWith(".sf2")),
+    );
+    ab.update(pair, []);
+  }
   const reed = location.hash === "#r90";
   get("library").hidden = active || reed;
   document.querySelector<HTMLElement>(".intro")!.hidden = reed;
@@ -251,14 +265,22 @@ function route() {
   reedView(reed);
   const toggle = get("toggle") as HTMLAnchorElement;
   toggle.href = active ? "#library" : "#compare";
-  toggle.textContent = active ? "Back to instruments" : "Compare SoundFonts";
+  toggle.setAttribute(
+    "aria-label",
+    active ? "Back to instruments" : "Compare SoundFonts",
+  );
+  const extra = document.createElement("span");
+  extra.textContent = active ? " to instruments" : " SoundFonts";
+  toggle.replaceChildren(active ? "Back" : "Compare", extra);
   updateView();
   if (!active) ab.stop();
-  document.querySelector("dialog")?.close();
+  document
+    .querySelectorAll("dialog[open]")
+    .forEach((dialog) => (dialog as HTMLDialogElement).close());
 }
 window.onhashchange = route;
 route();
-async function load(files: Files, isDemo: boolean) {
+async function load(files: Files, isDemo: boolean, requested: number) {
   const next: string[] = [];
   const items = await scan(files, (b) => {
     const src = URL.createObjectURL(b);
@@ -281,8 +303,13 @@ async function load(files: Files, isDemo: boolean) {
   render(items, files);
   updateView();
   if (isDemo) {
-    if (location.hash === "#compare") get("abPlay").click();
-    else results.querySelector<HTMLButtonElement>(".coverPlay")?.click();
+    const play = requested === soundRevision() && soundEnabled();
+    if (location.hash === "#compare") {
+      if (play) get("abPlay").click();
+    } else if (location.hash !== "#r90") {
+      results.querySelector<HTMLButtonElement>(".coverPlay")?.click();
+      if (play) get("riff").click();
+    }
   } else {
     progress.textContent = items.length
       ? "Files stay on this device. Check filename matches against the credits that came with your instruments."
@@ -296,7 +323,8 @@ async function run(getFiles: () => Promise<Files>, isDemo = false) {
     ? "Preparing demo…"
     : "Reading local instruments…";
   try {
-    await load(await getFiles(), isDemo);
+    const requested = soundRevision();
+    await load(await getFiles(), isDemo, requested);
   } catch (e) {
     progress.textContent =
       e instanceof DOMException && e.name === "AbortError"

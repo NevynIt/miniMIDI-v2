@@ -9,8 +9,8 @@
       name="description"
       content="Play three demo instruments, browse the illustrated sample catalog or compare your own SoundFonts in the browser. Your files stay on your device."
     />
-    <script type="module" crossorigin src="./assets/index-TEyQkt0z.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-PBP7B2cB.css">
+    <script type="module" crossorigin src="./assets/index-9yJ1gGHi.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B9issPxW.css">
   </head>
   <body>
     <main>
@@ -50,6 +50,24 @@
           </button>
           <input id="files" type="file" webkitdirectory multiple hidden />
         </div>
+        <button id="sound" type="button" aria-pressed="false">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 9h4l5-4v14l-5-4H3z" />
+            <path class="off" d="m16 10 5 5m0-5-5 5" />
+            <path class="on" d="M16 9q3 3 0 6m3-9q6 6 0 12" />
+          </svg>
+          <span>Enable sound</span>
+        </button>
       </header>
       <div class="intro">
         <div>
@@ -74,6 +92,7 @@
             </p>
           </div>
           <div class="reedExports">
+            <button id="reedWeb">Save playable HTML</button>
             <button id="reedFull">Full ZIP</button>
             <button id="reedMinimal">Minimal ZIP</button>
           </div>
@@ -97,7 +116,7 @@
                   Heat sets the drive. The three sliders still control the same
                   instrument.
                 </p>
-                <button id="reedTiny">Download fallback HTML</button>
+                <button id="reedTiny">Download flash file</button>
               </div>
             </div>
             <div class="reedControl">
@@ -110,15 +129,20 @@
               </div>
               <div class="reedCapture">
                 <div class="reedCaption">
-                  <span>Silent render</span><span>48 kHz · 2 bars</span>
+                  <span>Reed · 2 bars · 48 kHz</span>
+                  <button id="reedPlay" disabled>▶ Play</button>
                 </div>
-                <canvas
-                  width="840"
-                  height="130"
-                  id="reedScope"
-                  aria-label="Digital waveform for two bars of NIGHT 8"
-                ></canvas>
+                <div class="reedTrace">
+                  <canvas
+                    width="840"
+                    height="130"
+                    id="reedScope"
+                    aria-label="Digital waveform for two bars of NIGHT 8"
+                  ></canvas>
+                  <span id="reedCursor" hidden></span>
+                </div>
                 <div id="reedChecksum" aria-live="polite"></div>
+                <div id="reedPlayback" role="status"></div>
               </div>
               <div class="reedRow">
                 <strong id="reedRevision"></strong>
@@ -157,10 +181,12 @@
             <div>
               <h3>Portable folder</h3>
               <p>
-                Unzip and open EDITOR.HTM locally. Choose Open state and select
-                state.json. The minimal ZIP omits the page. Both include the
-                original SoundFont, index, Ember effect, Lua setup, presets and
-                APC layout.
+                Save playable HTML includes the current editor, values and
+                two-bar preview in a single offline file. The ZIPs and flash
+                file preserve the original firmware controls. Unzip and open
+                EDITOR.HTM locally. Choose Open state and select state.json. The
+                minimal ZIP omits the page. Both include the original SoundFont,
+                index, Ember effect, Lua setup, presets and APC layout.
               </p>
               <pre id="reedFiles"></pre>
             </div>
@@ -178,8 +204,8 @@
               <p>
                 The trace uses the R46 sampler and Ember in memory. The native
                 test loads the packaged DSP and runs Lua. The default 184,320
-                frames match byte for byte with CRC32 38df0953 per channel. No
-                audio device is opened.
+                frames match byte for byte with CRC32 38df0953 per channel.
+                Enable sound and press Play to hear the current render.
               </p>
               <p>
                 From labs/mmedia run <code>bash r90/check.sh --links</code> to

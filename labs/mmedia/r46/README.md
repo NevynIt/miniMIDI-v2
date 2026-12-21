@@ -2,7 +2,7 @@
 
 [Play the set and download the ZIP](https://ai.dweomyr.it/minimidi/mmedia/#r46) · [Manifest](manifest.json) · [Score](song.sqc) · [Ordered events](events.json) · [Setup](setup.lua)
 
-Press **Play**. After a short rest, Reed plays D minor. Halo answers in the upper register while the Pocket kit moves from hats to a tom fill. Eight bars take 15.36 seconds. **Download ZIP** includes 18 files, 204,473 bytes unpacked. Unzip and move the whole folder. **Check folder** verifies the chosen copy locally. **Play** always uses the bundled reference. The browser never runs imported Lua.
+Choose **Enable sound**, then **Play**. After a short rest, Reed plays D minor. Halo answers in the upper register while the Pocket kit moves from hats to a tom fill. Eight bars take 15.36 seconds. **Download ZIP** includes 18 files, 204,473 bytes unpacked. Unzip and move the whole folder. **Check folder** verifies the chosen copy locally. **Play** always uses the bundled reference. The browser never runs imported Lua.
 
 ## Reproduce from a checkout
 
