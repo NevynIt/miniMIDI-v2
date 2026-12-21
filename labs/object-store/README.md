@@ -2,6 +2,8 @@
 
 [Try two read-only drives](https://ai.dweomyr.it/minimidi/object-store/#drives) · [Restore a song](https://ai.dweomyr.it/minimidi/object-store/#restore) · [Try Save As](https://ai.dweomyr.it/minimidi/object-store/#saves) · [Try SD streams](https://ai.dweomyr.it/minimidi/object-store/) · [Open Studio USB](https://ai.dweomyr.it/minimidi/object-store/#studio)
 
+**[R103 replacement card](r103/README.md)** is on hold. Alpha received no idle reply to the SD reset. No files were read or written. The SD streams replay uses the earlier R13 card.
+
 **Two drives** runs Alpha’s read-only C++ callbacks on disposable sectors. Read the last sector outside SIMCARD’s partition, try a write, then eject just the card. Download Night keys ZIP and open MMLAUNCH/START.HTM to play without an SD card. In the offline USB test, TinyUSB returned maximum LUN 1 and both disk images matched all 1,600 sectors. Real SD and USB delivery await R121. [Builds, evidence and integration](r114/README.md)
 
 **Restore** snapshots JAZZ 90 and opens DAYBREAK. Apply **Song only** to keep Soft Keys, the low-pass filter and your controller assignments. Compare all 350 delivered events with **Full performance**, then hide Chime.wav and try both again. Save REMIX and choose the next boot separately. [R91 replay and firmware handoff](r91/README.md)
