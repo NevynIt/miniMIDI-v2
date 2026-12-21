@@ -1,0 +1,180 @@
+--- a/r105/CMakeLists.txt
++++ b/r105/CMakeLists.txt
+@@ -11,7 +11,7 @@
+     ${seq}/src/editor.cpp ${seq}/src/player.cpp ${seq}/src/transport.cpp ${seq}/src/record.cpp)
+ target_include_directories(apc_live PRIVATE . ../r101 ../performance ${CMAKE_CURRENT_LIST_DIR}/../build/r101 ${bay}/include ${seq}/include)
+ target_compile_definitions(apc_live PRIVATE PATCHBAY_FIXED16=1 APC_LIVE_SAMPLES=1 APC_R105=1 R101_HOST=0 R101_SPEAKER=0 PICO_STACK_SIZE=0x1000 PICO_CORE1_STACK_SIZE=0x1000 PICO_USE_STACK_GUARDS=1)
+-target_link_libraries(apc_live PRIVATE pico_stdlib pico_multicore pico_unique_id tinyusb_device hardware_i2c)
++target_link_libraries(apc_live PRIVATE pico_stdlib pico_multicore pico_unique_id tinyusb_device hardware_i2c pico_rand)
+ # Keep the read-only HTML drive in .flashdata. Both cores run from SRAM.
+ pico_set_binary_type(apc_live copy_to_ram)
+ pico_enable_stdio_usb(apc_live 0)
+--- a/r101/player.hpp
++++ b/r101/player.hpp
+@@ -49,6 +49,7 @@
+   mmb1::Bank flash{};
+   bool bank = false;
+   unsigned owner[4]{}, conflicts = 0, rejected = 0;
++  unsigned musicalEdits = 0;
+   bool showing = false;
+   uint32_t cursor = 0, completed = 0;
+   explicit Player(r97::Speaker<Port> &s) : sink(s) {}
+@@ -168,6 +169,10 @@
+       start(e.epoch);
+       return;
+     }
++    // Conservatively invalidate pending edits on panel input, recording and
++    // external strip control. Ordinary key presses and pedal keep the revision.
++    if (k == 1 || p.m.recording || ((e.status & 240) == 176 && e.data1 != 64))
++      ++musicalEdits;
+     p.event(k, e.status, e.data1, e.data2);
+     if (p.m.panic)
+       sink.panic();
+@@ -195,6 +200,7 @@
+     p.setPage(live::Play);
+     p.drumMode = 0;
+     p.m.seq.play();
++    ++musicalEdits;
+     cursor = 0;
+     showing = true;
+     return true;
+--- a/r101/main.cpp
++++ b/r101/main.cpp
+@@ -12,12 +12,14 @@
+ #include "pico/util/queue.h"
+ #define MM_INCLUDE_DESCRIPTORS
+ #include "player.hpp"
++#include "mailbox.hpp"
++#include "pico/rand.h"
+ #include "profile.h"
+ #ifdef APC_R105
+ #include "../r105/answer.hpp"
+ #include "../r105/native.hpp"
+ #include "../r105/r104/bus.hpp"
+-#define APC_BUILD "R105"
++#define APC_BUILD "R105-M1"
+ #else
+ #include "r96/pico.hpp"
+ #define APC_BUILD "R101"
+@@ -43,6 +45,17 @@
+ r101::Ingress<Port> ingress{sink};
+ r101::Player<Port> player(sink);
+ auto &panel = player.p;
++r118::Mailbox control;
++r118::Line inputLine;
++r117::Boots roster{};
++r117::Rack rack(roster);
++r118::Console console(panel.m, rack);
++unsigned generation = 0;
++void newSession(bool open) {
++  inputLine.clear();
++  if (open && !++generation) ++generation;
++  control.session(open ? generation : 0);
++}
+ struct PCM {
+   int16_t samples[2 * block];
+   uint32_t epoch;
+@@ -97,11 +110,14 @@
+     reset_usb_boot(0, 0);
+ #endif
+   player.init();
++  unsigned edits = 0;
+   uint32_t due = time_us_32();
+   unsigned steps = 0, maximum = 0, clipped = 0;
+   while (true) {
+-    if (player.service())
++    if (player.service()) {
+       clearAudio();
++      console.changed();
++    }
+ #if R101_SPEAKER
+     if (sink.armed()) {
+       if (!sink.ready())
+@@ -150,6 +166,13 @@
+     frame.epoch = epoch;
+ #ifdef APC_R105
+     player.score();
++    if (edits != player.musicalEdits) {
++      edits = player.musicalEdits;
++      console.changed();
++    }
++    // Local Alpha only. No simulated workers, votes or fitted costs here.
++    rack.begin(steps, roster);
++    control.step(console, steps, player.showing);
+     answer.before(panel.m);
+     panel.m.render(frame.samples, block);
+     answer.meters(panel.m);
+@@ -239,33 +262,32 @@
+   tud_cdc_write_str(line);
+ }
+ void serial() {
+-  static char cmd[72];
+-  static unsigned length = 0;
+-  static bool overflow = false;
++  r118::Reply musical;
++  if (control.take(musical, tud_cdc_write_available())) {
++    tud_cdc_write(musical.line, musical.n);
++    tud_cdc_write_flush();
++  }
+   auto reply = roleState.load();
+   if (reply == Applied || reply == Playing) {
+     tud_cdc_write_str(reply == Applied ? "OK ROLES\r\n" : "ERR STOP\r\n");
+     tud_cdc_write_flush();
+     roleState.store(Idle);
+   }
+-  while (tud_cdc_available()) {
++  for (unsigned budget = 96; budget && tud_cdc_available(); --budget) {
+     int c = tud_cdc_read_char();
+     if (c < 0)
+       break;
+-    if (c != '\r' && c != '\n') {
+-      if (length + 1 < sizeof cmd && c >= 32 && c <= 126)
+-        cmd[length++] = char(c);
+-      else
+-        overflow = true;
++    r118::Command request;
++    auto kind = inputLine.feed(char(c), request);
++    const char *cmd = inputLine.text;
++    if (kind == r118::Line::more)
+       continue;
+-    }
+-    cmd[length] = 0;
+-    length = 0;
+-    if (overflow) {
+-      overflow = false;
++    if (kind == r118::Line::invalid)
+       tud_cdc_write_str("ERR LINE\r\n");
+-    } else if (!*cmd)
+-      continue;
++    else if (kind == r118::Line::musical) {
++      // No credit means no submission. The client must read back before retry.
++      control.post(request);
++    }
+     else if (!strcmp(cmd, "BOOTSEL")) {
+       sink.panic();
+       reset_usb_boot(0, 0);
+@@ -417,7 +439,15 @@
+   host.pc();
+   pico_drive_mount();
+ }
++void tud_cdc_line_state_cb(uint8_t, bool dtr, bool) {
++  newSession(dtr);
++  if (!dtr) {
++    tud_cdc_read_flush();
++    tud_cdc_write_clear();
++  }
++}
+ void tud_umount_cb() {
++  newSession(false);
+   streaming.store(false);
+   host.detach(host.session(Origin::Pc));
+ }
+@@ -427,6 +457,8 @@
+     reset_usb_boot(0, 0);
+   watchdog_enable(4000, true);
+ #ifdef APC_R105
++  generation = get_rand_32();
++  roster.id[0] = generation ? generation : 1;
+   linkBus.begin();
+ #else
+   set_sys_clock_khz(120000, true);

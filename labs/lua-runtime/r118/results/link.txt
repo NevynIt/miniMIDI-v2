@@ -1,0 +1,3 @@
+   text	   data	    bss	    dec	    hex	filename
+ 428800	      0	 209668	 638468	  9be04	build-r118/linked/base.elf
+ 429564	      0	 210132	 639696	  9c2d0	build-r118/linked/apc-emulator/build/r105/ram/apc_live.elf

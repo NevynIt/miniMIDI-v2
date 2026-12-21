@@ -273,7 +273,8 @@ public:
     else if (now > last.due)
       finish(Code::late);
   }
-  Code handle(const Command &c, Reply &reply, const r117::Fit *fit = nullptr) {
+  template <class Response>
+  Code handle(const Command &c, Response &reply, const r117::Fit *fit = nullptr) {
     u8 out[68]{};
     auto done = [&](Code code, unsigned n = 0) {
       reply.make(c, code, out, n);
