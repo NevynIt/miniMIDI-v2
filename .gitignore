@@ -1,4 +1,5 @@
 # Local hardware archives
+/.codex-attachments/
 /imports/
 .history/
 /hardware/base/validation/miniMIDI_Base_A1_schematics.pdf

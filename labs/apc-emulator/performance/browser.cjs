@@ -470,7 +470,10 @@ const { execFileSync } = require("node:child_process");
         assert.equal(await txt("#sound"), "Enable sound");
         await p.setViewportSize({ width: 390, height: 844 });
         assert.ok(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
-        if (!url.startsWith("file")) assert.equal(await p.getAttribute(".brand", "href"), "/minimidi");
+        const home = url.startsWith("file:")
+          ? "https://nevynit.github.io/miniMIDI-v2/"
+          : process.env.LIVE_HOME || "/minimidi";
+        assert.equal(await p.getAttribute(".brand", "href"), home);
         await p.uncheck("#captions");
         await p.goto(url + "?drums#kit");
         await p.waitForFunction(() => document.querySelector("#status").textContent.startsWith("Virtual"));

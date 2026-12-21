@@ -117,7 +117,9 @@ def check(browser, base):
     italian = set(links.evaluate_all("links => links.map(a => a.href)"))
     assert italian == english
     downloads = page.locator("a[download]").evaluate_all("aa => aa.map(a => a.href)")
-    assert len(set(downloads)) == 18
+    assert len(set(downloads)) == 20
+    for board in ("pico", "pico2"):
+        assert base + f"firmware/APC-Live-{board}.uf2" in downloads
     for url in downloads:
         assert url.startswith(base + "firmware/") and url.endswith(".uf2")
         # Pages can gzip the transfer. Check decoded UF2 blocks, not Content-Length.
@@ -157,6 +159,21 @@ def check(browser, base):
             assert page.inner_text("#r29-count") == "1,246"
         if url == base + "apc-emulator/pair.html":
             assert page.locator("apc-key-25:defined").count() == 2
+        if url.startswith(base + "apc-emulator/live/"):
+            page.wait_for_selector("apc-key-25:defined")
+            page.wait_for_function("document.querySelector('#status').textContent.startsWith('Virtual')")
+            assert page.inner_text("#play") == "▶ Play"
+            if url.endswith("#pads"):
+                assert page.inner_text("#view") == "Play"
+                assert page.eval_on_selector("apc-key-25",
+                    "d => [16,17,24,25].map(n => d.led(n).brightness)") == [10, 25, 50, 100]
+            elif url.endswith("#brightness"):
+                assert page.inner_text("#view") == "32 steps"
+                assert page.input_value("#brightness") == "1"
+            else:
+                download = page.request.get(urljoin(url, page.get_attribute("#offline", "href")))
+                assert download.ok and b"LivePanel" in download.body()
+                download.dispose()
         if url == base + "stack-boot/":
             page.wait_for_selector("[data-board=B]:enabled")
             page.select_option("#tail", "1")
@@ -186,7 +203,7 @@ def check(browser, base):
 
 if __name__ == "__main__":
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        browser = pw.chromium.launch(args=["--mute-audio"])
         check(browser, sys.argv[1])
         check_mmedia(browser, sys.argv[1])
         check_studio(browser, sys.argv[1])

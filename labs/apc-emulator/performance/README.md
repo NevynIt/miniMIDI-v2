@@ -1,12 +1,12 @@
 # APC Live
 
-[Play in the lab](https://ai.dweomyr.it/minimidi/apc-emulator/live/) · [One HTML file](https://ai.dweomyr.it/minimidi/apc-emulator/live/APC-Live.html) · [WeAct RP2350B](../artifacts/APC-Live-weact_r80.uf2) · [Pico 2](../artifacts/APC-Live-pico2.uf2) · [Pico](../artifacts/APC-Live-pico.uf2)
+[Play in the gallery](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/) · [One HTML file](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/APC-Live.html) · [WeAct RP2350B](../artifacts/APC-Live-weact_r80.uf2) · [Pico 2](../artifacts/APC-Live-pico2.uf2) · [Pico](../artifacts/APC-Live-pico.uf2)
 
 Jill’s direct interface trial, 21 December 2026. The bench is being rebuilt. The native and browser runs and the UF2 checks are offline. There was no flash, physical port enumeration, webcam or sound test on a board. This work opens no queued round.
 
 ## Play four strengths of one drum
 
-[Open Play directly](https://ai.dweomyr.it/minimidi/apc-emulator/live/?v=13#pads) or tap **Shift** alone and then the sixth pad across the top. The bright pad in the top row marks the kit. Press the first right-side button for eight drums. Each block of four keeps its drum colour. In the first red block, play the bottom pair left to right, then the top pair left to right. A held pad turns white and returns to its own brightness on release.
+[Open Play directly](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/?v=13#pads) or tap **Shift** alone and then the sixth pad across the top. The bright pad in the top row marks the kit. Press the first right-side button for eight drums. Each block of four keeps its drum colour. In the first red block, play the bottom pair left to right, then the top pair left to right. A held pad turns white and returns to its own brightness on release.
 
 | Corner | Hit velocity | LED setting | Red kick feedback in hex |
 |---|---:|---:|---|
@@ -21,7 +21,7 @@ The next three right-side buttons select 32 single sounds, 16 pairs or eight blo
 
 ## See octave or velocity in the lights
 
-[Try step brightness](https://ai.dweomyr.it/minimidi/apc-emulator/live/?v=13#brightness) opens Reed with octave brightness. The normal player starts at uniform brightness. In **32 steps** release the pads, then use the top two buttons to the right of the grid without Shift. The active button glows green. Press it again for uniform lighting. In the guided web view the **Step brightness** menu does the same thing.
+[Try step brightness](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/?v=13#brightness) opens Reed with octave brightness. The normal player starts at uniform brightness. In **32 steps** release the pads, then use the top two buttons to the right of the grid without Shift. The active button glows green. Press it again for uniform lighting. In the guided web view the **Step brightness** menu does the same thing.
 
 | Right button | What to try | What changes |
 |---|---|---|
@@ -43,7 +43,7 @@ The firmware uses palette Note On messages on the panel port. In hexadecimal, `9
 
 ## Find the same note in two octaves
 
-[Open Reed in 32 steps](https://ai.dweomyr.it/minimidi/apc-emulator/live/?v=13#notes). On the APC, tap **Shift** alone, press the fourth pad in the second row, then the third pad in the top row. The green selector identifies Reed. The four rows underneath show the music, with a colour for each of the twelve notes.
+[Open Reed in 32 steps](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/?v=13#notes). On the APC, tap **Shift** alone, press the fourth pad in the second row, then the third pad in the top row. The green selector identifies Reed. The four rows underneath show the music, with a colour for each of the twelve notes.
 
 1. In the opening pattern hold **D4**, the white key just above middle C (computer W). Steps **1 and 6** stay bright yellow. Steps **9 and 31** pulse yellow for D5. Other notes dim. The selector stays green.
 2. Hold F4 as well (computer R). Step 3 lights turquoise. Release D4 while keeping F4 held. Only F4 and its other octaves remain highlighted.
@@ -65,7 +65,7 @@ To replay the LED check from startup, tap panel notes 98, 27 and 34, then send M
 
 ## Play a drum pattern on the APC
 
-From startup, tap **Shift** by itself. Press the fourth pad in the second row to open **32 steps**. Press the top left pad for **Kit**. These controls need only the mk2 keys, pads and lamps. The [simulator shortcut](https://ai.dweomyr.it/minimidi/apc-emulator/live/?v=13#kit) starts here with labels hidden unless you have saved a display preference.
+From startup, tap **Shift** by itself. Press the fourth pad in the second row to open **32 steps**. Press the top left pad for **Kit**. These controls need only the mk2 keys, pads and lamps. The [simulator shortcut](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/?v=13#kit) starts here with labels hidden unless you have saved a display preference.
 
 1. Find the first pad below the instrument row. It alternates red and yellow. Hold **Shift** and tap the pad. You will hear the kick and hi-hat together at their stored velocities, even with playback stopped.
 2. Hold that step by itself. Two green side buttons light. Press the first for the kick and the second for the hat. The step shows that sound's colour while its side button is held. Release the step. Hearing either hit leaves the score intact.
@@ -168,7 +168,7 @@ With a local Lua 5.4 interpreter, `lua performance/roles.lua performance/second-
 3. Tap physical Shift alone, then the fourth pad from the left on the top row. **Scenes** opens on screen. Press the second side button to launch row B. Choose the third side button on screen to queue row C. Check that the clips blink while queued, then pulse on the downbeat. Press Stop All Clips on either side.
 4. **APC linked → Disconnect all** releases the controls and clears the lamps. A lost input releases held notes. Only light commands go to the APC. The physical unit cannot move its keys or knobs in response. Octave changes stay local on each keyboard. Match their ranges to see the same notes. The host can send the same pulse mode to each grid. The two animation clocks are independent.
 
-No SysEx, microphone or serial permissions are needed for Web MIDI. Browser slots use localStorage when accessible and remain in RAM otherwise. The offline file and hosted page can have different storage. The muted browser replay uses simulated inputs and checks outgoing LED packets. Laptop hardware feedback needs confirmation from the player.
+No SysEx, microphone or serial permissions are needed for Web MIDI. Browser slots use localStorage when accessible and remain in RAM otherwise. The offline file and hosted page can have different storage. The muted browser replay uses simulated inputs and checks outgoing LED packets. The physical comparison above used the browser and a controller on a laptop. USB host operation on a Pico remains unverified.
 
 ## Board preview
 

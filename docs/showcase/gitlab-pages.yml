@@ -1,0 +1,12 @@
+# Use as .gitlab-ci.yml in the separate static gallery project.
+publish-gallery:
+  stage: deploy
+  image: alpine:3.22
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - test -s public/index.html
+    - test -s public/apc-emulator/live/core.js
+    - test -s public/apc-emulator/live/APC-Live.html
+    - sha256sum -c SHA256SUMS
+  pages: true
