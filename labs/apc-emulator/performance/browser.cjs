@@ -2,7 +2,9 @@ const { chromium } = require("playwright"),
   assert = require("node:assert/strict");
 const { pathToFileURL } = require("node:url");
 const path = require("node:path");
+const { execFileSync } = require("node:child_process");
 (async () => {
+  const secondKick = execFileSync("bash", ["performance/roles.sh", "performance/second-kick.lua"]);
   const browser = await chromium.launch({
     args: ["--mute-audio", "--disable-audio-input", "--disable-audio-output"],
   });
@@ -48,6 +50,9 @@ const path = require("node:path");
         });
         const map = (...names) => new Map(names.map((n) => [n, port(n)]));
         const access = (window.access = { inputs: map("Keys", "Panel", "Guest"), outputs: map("LED") });
+        access.inputs.get("Keys").name = "APC Key 25 mk2";
+        access.inputs.get("Panel").name = "MIDIIN2 (APC Key 25 mk2)";
+        access.outputs.get("LED").name = "MIDIOUT2 (APC Key 25 mk2)";
         Object.defineProperty(navigator, "requestMIDIAccess", {
           value: async (opts) => {
             if (opts.sysex) throw Error("sysex");
@@ -135,6 +140,25 @@ const path = require("node:path");
         assert.equal(await pad(8).innerText(), "");
         await colour(24, "#FF0000");
         await colour(24, "#FFFF00");
+        await p.keyboard.down("q");
+        for (const n of [24, 16, 8, 0]) {
+          const light = await lit(n);
+          assert.equal(light.color, "#FF0000");
+          assert.equal(light.mode, "solid");
+          assert.equal(light.brightness, 100);
+        }
+        await p.keyboard.down("w");
+        assert.equal((await lit(26)).brightness, 100);
+        assert.equal((await lit(16)).brightness, 100);
+        await p.keyboard.up("w");
+        assert.equal((await lit(26)).brightness, 25);
+        await p.keyboard.down("c");
+        assert.equal((await lit(16)).mode, "solid");
+        await p.keyboard.up("q");
+        assert.equal((await lit(16)).mode, "pulse");
+        assert.equal((await lit(24)).color, "#FF0000");
+        await p.keyboard.up("c");
+        assert.equal((await lit(16)).mode, "solid");
         await p.evaluate(() => (test.energy = 0));
         await shift(24);
         await p.waitForFunction(() => test.energy > 0.1);
@@ -224,13 +248,102 @@ const path = require("node:path");
         await colour(24, "#5400FF");
         await colour(24, "#FFFF00");
         await click("#connect");
+        assert.deepEqual(await p.locator("#ports select").evaluateAll((els) => els.map((s) => s.value)), [
+          "Keys",
+          "Panel",
+          "",
+          "LED",
+        ]);
+        assert.equal(await p.evaluate(() => test.bytes.length), 0);
         for (const [i, name] of ["Keys", "Panel", "Guest", "LED"].entries())
           await p.locator("#ports select").nth(i).selectOption(name);
         await click("#apply");
+        assert.equal(await txt("#connect"), "APC linked");
         assert.equal(await p.evaluate(() => new Set(test.bytes.map(([, n]) => n)).size), 55);
         // Observe actual changing packets on the independent panel output.
         await p.waitForFunction(() =>
           [5, 13, 49].every((c) => test.bytes.some(([s, n, v]) => s === 0x96 && n === 24 && v === c)),
+        );
+        await p.evaluate(() => {
+          test.bytes.length = 0;
+          const send = (data) => access.inputs.get("Keys").onmidimessage({ data });
+          send([144, 52, 95]);
+          send([144, 60, 99]);
+          send([128, 60, 0]);
+          send([128, 52, 0]);
+        });
+        assert.deepEqual(await p.evaluate(() => test.bytes.filter(([, n]) => n === 16)), [
+          [0x99, 16, 5],
+          [0x96, 16, 5],
+          [0x99, 16, 5],
+          [0x96, 16, 5],
+        ]);
+        const hardware = (name, ...packets) =>
+          p.evaluate(
+            ([name, packets]) => {
+              for (const data of packets)
+                access.inputs.get(name).onmidimessage({ data: new Uint8Array(data) });
+            },
+            [name, packets],
+          );
+        const panel = (n) => hardware("Panel", [144, n, 127], [128, n, 0]);
+        const lastPacket = (n) => p.evaluate((n) => test.bytes.filter(([, note]) => note === n).at(-1), n);
+        await click("#focus");
+        await hardware("Keys", [144, 60, 113], [176, 64, 127]);
+        assert.equal(await p.locator(".key[data-index='12'][data-midi],.sustain[data-midi]").count(), 2);
+        await p.keyboard.down("q");
+        await hardware("Keys", [128, 60, 0], [176, 64, 0]);
+        assert.equal(await p.locator("[data-midi]").count(), 0);
+        assert.equal((await lit(28)).brightness, 25);
+        await p.keyboard.up("q");
+        assert.equal((await lit(28)).brightness, 100);
+        await p.keyboard.down("q");
+        await hardware("Keys", [144, 60, 110]);
+        await p.keyboard.up("q");
+        assert.equal((await lit(28)).brightness, 25);
+        await hardware("Keys", [144, 60, 0]);
+        assert.equal((await lit(28)).brightness, 100);
+        const before = Number(await p.inputValue("#level"));
+        await hardware("Panel", [176, 55, 2]);
+        assert.equal(Number(await p.inputValue("#level")), before + 6);
+        await p.locator(".knob[data-cc='55']").press("ArrowLeft");
+        await hardware("Panel", [176, 55, 127]);
+        assert.equal(Number(await p.inputValue("#level")), before);
+        // The real Shift and a virtual step share one gesture.
+        await hardware("Panel", [144, 98, 127]);
+        assert.equal(await p.locator(".shift[data-midi]").count(), 1);
+        await pad(8).click();
+        await hardware("Panel", [128, 98, 0]);
+        assert.equal(await txt("#view"), "32 steps");
+        await panel(98);
+        assert.equal(await txt("#view"), "Pages");
+        await panel(35);
+        assert.equal(await txt("#view"), "Scenes");
+        await hardware("Panel", [144, 83, 127]);
+        assert.equal(await p.locator(".scene[data-note='83'][data-midi]").count(), 1);
+        await hardware("Panel", [128, 83, 0]);
+        await p.locator(".pad[data-note='24'][data-led=pulse]").waitFor();
+        assert.deepEqual(await lastPacket(24), [0x99, 24, 5]);
+        assert.deepEqual(await lastPacket(91), [0x90, 91, 1]);
+        await click('[data-note="84"]');
+        await p.locator(".pad[data-note='16'][data-led=blink]").waitFor();
+        assert.deepEqual(await lastPacket(16), [0x9e, 16, 5]);
+        await p.locator(".pad[data-note='16'][data-led=pulse]").waitFor();
+        assert.deepEqual(await lastPacket(16), [0x99, 16, 5]);
+        await panel(81);
+        assert.equal(await txt("#play"), "▶ Play");
+        assert.deepEqual(await lastPacket(91), [0x90, 91, 0]);
+        await page("Scenes");
+        await shift(32);
+        await page("32 steps");
+        assert.ok(
+          await p.evaluate(() =>
+            test.bytes.every(
+              ([s, n]) =>
+                (n < 40 && s >= 144 && s <= 159) ||
+                (s === 144 && ((n >= 64 && n <= 71) || (n >= 82 && n <= 86) || n === 91 || n === 93)),
+            ),
+          ),
         );
         await p.evaluate(() => {
           const fire = (name, data) => access.inputs.get(name).onmidimessage({ data });
@@ -256,6 +369,9 @@ const path = require("node:path");
           access.onstatechange({ port });
         });
         assert.match(await txt("#status"), /disconnected/);
+        assert.equal(await p.locator("[data-midi]").count(), 0);
+        assert.equal(await txt("#connect"), "Connect MIDI");
+        assert.ok(await p.evaluate(() => test.bytes.slice(-55).every(([, , v]) => v === 0)));
         await p.evaluate(() =>
           window.dispatchEvent(new StorageEvent("storage", { key: "minimidi.sound", newValue: "on" })),
         );
@@ -287,6 +403,28 @@ const path = require("node:path");
         await colour(24, "#5400FF");
         await colour(24, "#FFFF00");
         await colour(24, "#FF0000");
+        const configure = async (buffer, message) => {
+          await click("#guide");
+          await p.locator("#roles").setInputFiles({ name: "kit.roles", mimeType: "text/plain", buffer });
+          await p.waitForFunction(
+            (s) => document.querySelector("#roleResult").textContent.startsWith(s),
+            message,
+          );
+          await click("#close");
+        };
+        await click("#play");
+        await configure(secondKick, "Stop playback");
+        await click("#stop");
+        await p.keyboard.down("e");
+        assert.equal((await lit(32)).color, "#00FF00");
+        await p.keyboard.up("e");
+        await configure(secondKick, "Kit roles loaded");
+        await configure(Buffer.from("ROLES " + "1".repeat(63) + "8"), "Invalid");
+        await click("#focus");
+        await p.keyboard.down("e");
+        assert.equal((await lit(32)).color, "#FF0000");
+        assert.equal((await lit(16)).mode, "pulse");
+        await p.keyboard.up("e");
         assert.deepEqual(errors, []);
         console.log("PASS", url);
       } catch (e) {

@@ -61,14 +61,35 @@
   const selected = (b, v) => {
     if (b.getAttribute("aria-pressed") !== String(v)) b.setAttribute("aria-pressed", String(v));
   };
+  // The actual APC, the virtual controls and the toolbar can overlap. Send
+  // one press and release it only after the final owner lets go. Each cable
+  // has its own note space. CC64 gets a separate slot from piano note 64.
+  const owners = new Uint8Array(257);
+  const virtual = 1,
+    physical = 2,
+    toolbar = 4;
+  function input(port, status, n, v, owner) {
+    const type = status & 240;
+    const pedal = port === 0 && type === 176 && n === 64;
+    if (pedal || (port < 2 && (type === 144 || type === 128))) {
+      const id = pedal ? 256 : port * 128 + n;
+      const down = pedal ? v >= 64 : type === 144 && v > 0;
+      const was = owners[id];
+      owners[id] = down ? was | owner : was & ~owner;
+      if (owner === physical) mirror(id, down);
+      if (down ? was & ~owner : owners[id] || !(was & owner)) return;
+    }
+    if (type === 176 && n === 123) clearContacts();
+    m._input(port, status, n, v);
+  }
   const click = (n) => {
-    m._input(1, 144, n, 127);
-    m._input(1, 128, n, 0);
+    input(1, 144, n, 127, toolbar);
+    input(1, 128, n, 0, toolbar);
   };
   function chord(n) {
-    m._input(1, 144, 98, 127);
+    input(1, 144, 98, 127, toolbar);
     click(n);
-    m._input(1, 128, 98, 0);
+    input(1, 128, 98, 0, toolbar);
   }
   const button = (parent, name, act) => {
     const el = document.createElement("button");
@@ -105,6 +126,10 @@
  .pad.selected .cap{box-shadow:0 0 0 .11cqw #fff9}
  .deck .pad:not([data-led]) .cap{background:#414349}
  .scene[data-led] .legend{color:#94ffbd}
+ [data-midi] .cap,.key[data-midi]{outline:max(2px,.27cqw) solid #fb6550;outline-offset:-.16cqw}
+ button[data-midi] .cap{transform:translateY(.15cqw)}
+ .key[data-midi]{background:linear-gradient(#c0bdbd,#ffdbcc);color:#111}
+ .black[data-midi]{background:#70332f;color:white}
  @container(max-width:780px){.caption{font-size:1.32cqw}.knob .legend{font-size:1.19cqw}}
  `;
   root.append(css);
@@ -114,6 +139,21 @@
   }));
   const tracks = [...root.querySelectorAll(".track .cap")],
     knobs = [...root.querySelectorAll(".knob .legend")];
+  const keys = [...root.querySelectorAll(".key")];
+  const contacts = new Map(
+    [...root.querySelectorAll("[data-note]")].map((b) => [128 + Number(b.dataset.note), b]),
+  );
+  contacts.set(256, root.querySelector(".sustain"));
+  let visibleBase = 48;
+  function mirror(id, down) {
+    // Display incoming contact without synthesising a second MIDI message.
+    const b = id < 128 ? keys[id - visibleBase] : contacts.get(id);
+    b?.toggleAttribute("data-midi", down);
+  }
+  function clearContacts() {
+    owners.fill(0);
+    for (const b of root.querySelectorAll("[data-midi]")) b.removeAttribute("data-midi");
+  }
   for (const [id, items] of [
     ["#trackMode", modes],
     ["#bank", banks],
@@ -171,6 +211,12 @@
   }
   let captionsChosen = false;
   function paint() {
+    if (visibleBase !== 48 + apc.octave * 12) {
+      visibleBase = 48 + apc.octave * 12;
+      keys.forEach((b, i) =>
+        b.toggleAttribute("data-midi", !!(owners[visibleBase + i] & physical) && visibleBase + i < 128),
+      );
+    }
     const [
       page,
       previous,
@@ -276,7 +322,7 @@
       shift
         ? "Hold Shift and use the five side buttons for track modes or the eight bottom buttons for arrows and knob modes."
         : (page === 4 || page === 11) && t === 0
-          ? "Each colour is a drum. A changing pad plays several hits. Hold a key to find its steps. Tap steps while holding it to add or remove that sound."
+          ? "Hold one or more keys. Exact hits stay bright, related drums pulse and other hits dim. Shift + step plays the hits without editing."
           : intro[page],
     );
     put(
@@ -487,17 +533,24 @@
               bank === 3 ? t : i,
             );
       put(legend, caption ? label + " " + vol : "K" + (i + 1));
+      const knob = legend.parentElement;
+      const angle = String(Math.round((vol / 127 - 0.5) * 270));
+      if (knob.dataset.angle !== angle) {
+        knob.dataset.angle = angle;
+        knob.style.setProperty("--angle", angle + "deg");
+      }
     });
     store();
   }
-  function send(port, bytes) {
+  function send(port, bytes, owner = virtual) {
     if (bytes.length === 2 && (bytes[0] & 240) === 192) bytes = [bytes[0], bytes[1], 0];
     if (bytes.length !== 3) return;
-    m._input(port, ...bytes);
+    input(port, ...bytes, owner);
     if (port === 1 && bytes[1] === 81) audio.clear();
     paint();
   }
   const reset = () => {
+    clearContacts();
     m._resetKeys();
     apc.releaseAll();
     audio.clear();
@@ -542,7 +595,7 @@
         (state(0) === 4 || state(0) === 11)
       ) {
         assistedShift = true;
-        m._input(1, 144, 98, 127);
+        input(1, 144, 98, 127, toolbar);
       }
     },
     true,
@@ -550,7 +603,7 @@
   root.addEventListener("pointerdown", () => {
     if (assistedShift) {
       assistedShift = false;
-      m._input(1, 128, 98, 0);
+      input(1, 128, 98, 0, toolbar);
       paint();
     }
   });
@@ -559,6 +612,27 @@
   apc.addEventListener("focusout", () => put($("#focus"), "Enable keyboard"));
   $("#guide").onclick = () => $("#manual").showModal();
   $("#close").onclick = () => $("#manual").close();
+  $("#roles").onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    e.target.value = "";
+    const result = $("#roleResult");
+    try {
+      if (file.size < 70 || file.size > 72) throw Error();
+      const record = (await file.text()).replace(/\r?\n$/, "");
+      if (record.length !== 70 || /[^ -~]/.test(record)) throw Error();
+      m.HEAPU8.set(
+        Uint8Array.from(record, (c) => c.charCodeAt(0)),
+        m._roleRecord(),
+      );
+      const loaded = m._loadRoles();
+      if (loaded < 0) throw Error();
+      put(result, loaded ? "Kit roles loaded for this session." : "Stop playback and recording first.");
+      paint();
+    } catch {
+      put(result, "Invalid role file. Existing roles kept.");
+    }
+  };
   for (const [id, n] of [
     ["#home", 98],
     ["#play", 91],
@@ -608,6 +682,7 @@
       old.close().catch(() => {});
     }
     leds.fill(-1);
+    put($("#connect"), "Connect MIDI");
     reset();
     put($("#status"), message);
   }
@@ -618,7 +693,7 @@
     $("#ports").append(field);
     return select;
   });
-  function list() {
+  function list(suggest = false) {
     ports.forEach((select, i) => {
       const current = select.value;
       select.replaceChildren(new Option("Off", ""));
@@ -628,6 +703,18 @@
       select.value = current;
       if (select.selectedIndex < 0) select.selectedIndex = 0;
     });
+    if (!suggest || ports.some((s) => s.value)) return;
+    // Only suggest a uniquely named mk2 pair. Never infer a cable from
+    // enumeration order, which can put a different instrument first.
+    const apcPorts = (map) =>
+      [...map.values()].filter((p) => p.state === "connected" && /apc\s*key\s*25\s*mk\s*2/i.test(p.name));
+    const second = (p) => /(?:midi(?:in|out)?|port)\s*2\b|\bpanel\b/i.test(p.name);
+    const inputs = apcPorts(access.inputs),
+      outputs = apcPorts(access.outputs).filter(second);
+    if (inputs.length !== 2 || inputs.filter(second).length !== 1 || outputs.length !== 1) return;
+    ports[0].value = inputs.find((p) => !second(p)).id;
+    ports[1].value = inputs.find(second).id;
+    ports[3].value = outputs[0].id;
   }
   $("#connect").onclick = async () => {
     try {
@@ -638,7 +725,7 @@
           detach("Port disconnected · all held controls released");
         list();
       };
-      list();
+      list(true);
       $("#links").hidden = false;
     } catch (e) {
       put($("#status"), "MIDI unavailable · " + e.message);
@@ -662,7 +749,7 @@
         if (p) {
           await p.open();
           p.onmidimessage = (e) => {
-            if (!document.hidden) send(i, e.data);
+            if (!document.hidden) send(i, e.data, physical);
           };
         }
       const output = access.outputs.get(ids[3]);
@@ -673,6 +760,10 @@
       leds.fill(-1);
       paint();
       $("#links").hidden = true;
+      put(
+        $("#connect"),
+        outs && ins[0] && ins[1] ? "APC linked" : used.length ? "MIDI ports" : "Connect MIDI",
+      );
       put(
         $("#status"),
         used.length

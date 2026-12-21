@@ -1,5 +1,6 @@
 #pragma once
 #include "../r68/drums.hpp"
+#include "kit.hpp"
 #include "mini/sequencer.hpp"
 #include "patchbay/engine.hpp"
 #include <algorithm>
@@ -18,9 +19,9 @@ inline constexpr const char *names[] = {"Kit",  "Bass", "Reed",  "Pad",
 inline constexpr const char *inputs[] = {"Keys", "Guest", "Seq", "USB", "Pads"};
 inline constexpr const char *buses[] = {"Main", "Cue", "Print", "X in", "Y in"};
 inline constexpr byte colours[] = {5, 9, 21, 49, 37, 53, 13, 29};
-inline constexpr byte roots[] = {36, 38, 62, 50, 69, 74, 57, 65};
+inline constexpr byte kitRoot = 60;
+inline constexpr byte roots[] = {kitRoot, 38, 62, 50, 69, 74, 57, 65};
 constexpr int maxHits = 4;
-constexpr int drumIndex(int n) { return (n + 64 - 36) & 63; }
 struct Step {
   byte key = 0, vel = 0;
 };
@@ -238,6 +239,13 @@ struct Filter {
 };
 struct Music {
   Song song{};
+  DrumRoles roles = factoryRoles;
+  bool configure(const DrumRoles &next) {
+    if (seq.transport().playing || recording)
+      return false;
+    roles = next;
+    return true;
+  }
   pb::Engine patch;
   static constexpr int direct = 12, sources = direct + N;
   pb::Id from[sources]{}, to[N]{};
@@ -314,12 +322,12 @@ struct Music {
           Step &a = song.clip[t][s].steps[k];
           if (!t) {
             if (i % 4 == 0)
-              a = {byte(i % 8 ? 37 : 36), 115};
+              a = {byte(kitRoot + (i % 8 ? 1 : 0)), 115};
             else if ((i % 2 == 0 && s != 3) || (s == 2 && i == 15))
-              a = {byte(i == 6 ? 39 : 38), byte(i == 6 ? 85 : 55)};
+              a = {byte(kitRoot + (i == 6 ? 3 : 2)), byte(i == 6 ? 85 : 55)};
             // Let the player see and hear simultaneous drum colours on entry.
             if (s == 0 && k % 16 == 0)
-              song.part(0, s, 1).steps[k] = {38, 55};
+              song.part(0, s, 1).steps[k] = {kitRoot + 2, 55};
           } else if (t == 1 &&
                      (i == 0 || i == 3 || i == 7 || i == 10 || i == 12))
             a = {byte(root + (i == 10 ? 7 : 0)), 102};
@@ -545,7 +553,8 @@ struct Music {
       if (!t) {
         unsigned index = drumIndex(e.a);
         soundingDrums |= 1 << (index / 8);
-        drums[index / 8].hit((song.kit + index / 8) % 8, index % 8, e.b);
+        auto sound = drumSound(song.kit, e.a);
+        drums[index / 8].hit(sound / 8, sound % 8, e.b);
         return;
       }
       Voice *pick = &voice[0];

@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>APC Live · miniMIDI</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="live.css?v=8">
+<link rel="stylesheet" href="live.css?v=10">
 <script defer src="../preview.js"></script>
 <script defer src="../apc-key-25.js?v=4"></script>
-<script defer src="core.js?v=8"></script>
-<script defer src="live.js?v=8"></script>
+<script defer src="core.js?v=10"></script>
+<script defer src="live.js?v=10"></script>
 </head>
 <body>
 <header>
@@ -21,7 +21,8 @@
 <main>
 <section id="links" hidden>
  <h2>MIDI connections</h2>
- <p>Use the mk2’s first input for keys and the second for controls. Choose its second output for LED feedback. Close other APC apps first. The guest input accepts any musical keyboard.</p>
+ <p>Check the mk2’s first input for keys and second input for the panel. Choose its second output for panel lights. Guest is optional. Only the selected ports open when you apply.</p>
+ <p>Tap Shift on the APC, then the fourth pad across the top for Scenes. Press a button at the right to launch a row. You can also choose Scenes here. Both panels follow the same set.</p>
  <div class="row" id="ports"></div>
  <div class="row"><button id="apply">Use selected ports</button><button id="disconnect">Disconnect all</button><button id="hide">Close</button></div>
 </section>
@@ -69,7 +70,8 @@
  <li>Tap the lowest right button to see all 32 steps for one part. Tap it again to return. The top strip picks the part. Shift + left or right changes the pattern in either editor.</li></ol>
  <h3>Hear and edit a beat by colour</h3>
  <p>Open 32 steps and press the top left pad for Kit. A red pad is a kick, blue is a clap and yellow is a hat. The first step alternates red and yellow. Hold Shift and tap it to hear both hits. Hold the step alone and the lit side buttons let you hear one hit at a time.</p>
- <p>Hold a key to find its hits. Tap steps while holding it to add or remove just that drum. You can also hold a step and play a key. Up to four hits can share a step. Each keeps its own velocity. Four blinking side buttons mean the step is full.</p>
+ <p>Hold middle C (Q) for bright red kicks on steps 1, 9, 17 and 25. Hold the lower E (C on the computer) for a different kick. Its relatives pulse red. Unrelated hits dim. Hold several keys to see their steps together.</p>
+ <p>Tap steps to add or remove only the last key still held. A pulsing step gains a second variation. You can also hold a step and play a key. Up to four hits can share a step. Each keeps its own velocity. Four blinking side buttons mean the step is full.</p>
  <p>Tap an empty step to add the last chosen note at velocity 96. Tap an occupied step to clear it. A short key press chooses a pitch for new steps only. Holding a step and playing a key sets a melodic note. Record captures your playing on the armed instrument.</p>
  <h3>Use the printed controls</h3>
  <p>Hold Shift and press a right button to choose Clip Stop, Solo, Mute, Rec Arm or Select. Release Shift, then press under a track. Shift + arrows move focus. Shift + Volume, Pan, Send or Device assigns the knobs. Repeat Send for Y. K8 always changes Main. Hold Shift while turning for fine control.</p>
@@ -80,6 +82,11 @@
  <p>Open Edit from Scenes or either Steps view. Choose Copy and a source. Return to Edit and choose Paste. Tap a target twice. A right button targets the entire scene. Clear uses the same confirmation. Changing pages cancels an unconfirmed edit.</p>
  <p>Files saves a named set in one of eight slots. Music restores patterns, slot selections and tempo. Full also restores routing, effects, patches and mix. Macro buttons are temporary. Local browser saves stay with this site and browser profile. A downloaded copy has its own storage.</p>
  <h3>Real APC</h3>
- <p>Connect MIDI uses Web MIDI on supported secure origins. Use an APC Key 25 mk2. Choose both inputs and its panel output. No system-exclusive permission is needed. The web session runs locally and independently of the Pico.</p>
+ <p>Connect MIDI uses Web MIDI on supported secure origins. Choose both mk2 inputs and its second output. Only light commands go back to the APC. The physical and virtual octave buttons are local. Match their ranges to see the same notes on the keybed. Keep the tab visible while playing. The web session runs locally and independently of the Pico.</p>
+ <details><summary>Kit configuration</summary>
+ <p>Stop playback before loading the role file exported from the instrument definition. This changes drum colours and family matches for this session. Reload the player to restore the built-in definition.</p>
+ <label>Drum roles <input type="file" id="roles" accept=".roles,.txt"></label>
+ <output id="roleResult" role="status"></output>
+ </details>
 </dialog>
 </body></html>

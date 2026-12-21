@@ -6,13 +6,14 @@ Jill’s direct interface trial, 21 December 2026. The bench is being rebuilt. T
 
 ## Play a drum pattern on the APC
 
-From startup, tap **Shift** by itself. Press the fourth pad in the second row to open **32 steps**. Press the top left pad for **Kit**. These controls need only the mk2 keys, pads and lamps. The [simulator shortcut](https://ai.dweomyr.it/minimidi/apc-emulator/live/?v=8#kit) starts here with pad labels hidden.
+From startup, tap **Shift** by itself. Press the fourth pad in the second row to open **32 steps**. Press the top left pad for **Kit**. These controls need only the mk2 keys, pads and lamps. The [simulator shortcut](https://ai.dweomyr.it/minimidi/apc-emulator/live/?v=10#kit) starts here with pad labels hidden.
 
 1. Find the first pad below the instrument row. It alternates red and yellow. Hold **Shift** and tap the pad. You will hear the kick and hi-hat together at their stored velocities, even with playback stopped.
 2. Hold that step by itself. Two green side buttons light. Press the first for the kick and the second for the hat. The step shows that sound's colour while its side button is held. Release the step. Hearing either hit leaves the score intact.
 3. Hold the same step and strike B4. The rim joins the kick and hat. Repeat B4 while holding the step to take just the rim out. On a centred APC B4 is the last white key before the high C. The computer shortcut is U.
-4. Hold any drum key. Its colour appears on the Kit selector. Pads containing that exact sound stay bright while other drum steps dim. Tap steps to add or remove that sound. A strike by itself never changes existing hits.
-5. A short tap on an empty step places the last chosen pitch at velocity 96. A short tap on an occupied step clears the **whole step**. Hold for more than half a second to inspect without editing. Up to four different hits share a step. Four blinking side buttons mean an extra hit could not fit.
+4. Hold **middle C** (Q on a computer). Kicks on steps **1, 9, 17 and 25** stay bright red. Try the lower E (computer C). It is another kick, so the same four steps pulse red. Unrelated hits dim. Hold middle C and D at once to find both the kicks and the hats. Release D and just the kicks stay bright.
+5. The selector shows the most recently pressed key still held. Tap a step to add or remove just that sound. Tapping a pulsing step adds the new variation alongside the existing one. Repeat to take it back out. Searching by itself never edits a step.
+6. A short tap on an empty step places the last chosen pitch at velocity 96. A short tap on an occupied step clears the **whole step**. Hold for more than half a second to inspect without editing. Up to four different hits share a step. Four blinking side buttons mean an extra hit could not fit.
 
 | Sound family | APC colour | Palette index |
 |---|---|---|
@@ -25,7 +26,7 @@ From startup, tap **Shift** by itself. Press the fourth pad in the second row to
 | Wood | Orange | 9 |
 | Crash | Turquoise | 33 |
 
-All variations of each family use the same hue in Play, Steps and 32 steps. A single hit is steady. Multiple hits cycle every 400 ms even when stopped. Adjacent variations of the same colour also use brightness. The white playhead takes priority during playback unless the step or key is held. A held key filters for the exact variation. The green buttons count hits independently of hue.
+All variations of each family use the same hue in Play, Steps and 32 steps. A single hit is steady. Multiple hits cycle every 400 ms even when stopped. Adjacent variations of the same colour also use brightness. The white playhead takes priority during playback unless the step or key is held. An exact match takes priority over a related variation. When several held keys match the same position equally, their colours alternate. The green buttons count hits independently of hue.
 
 The bottom side button changes between both step views. In the overview the bottom row selects the beat. In 32 steps the top row chooses the part. Drum notes share one Kit instrument, clip and mixer strip. Every hit has its own pitch and velocity. Changing a pitch never changes other steps. See [the Circuit Tracks comparison](CIRCUIT-DRUMS.md) for the gestures we kept and the changes Jill requested.
 
@@ -35,11 +36,14 @@ In either step view, holding a step and playing a key sets a melodic note. The o
 
 ### LED replay for commissioning
 
-The native test goes through the same MIDI event handler and USB packet builder as the Pico. Start with a new set and stopped transport. Tap panel notes 98, 27 and 32 in order. The expected USB-MIDI packets on panel cable 1 are in hex. Each colour change uses a standard full-brightness write. No browser timer or SysEx is required.
+The native test goes through the same MIDI event handler and USB packet builder as the Pico. Start with a new set and stopped transport. Tap panel notes 98, 27 and 32 in order. The expected USB-MIDI packets on panel cable 1 are in hex. The panel uses palette messages for brightness and pulse. No browser timer or SysEx is required.
 
 | Action | Expected feedback |
 |---|---|
 | Observe step 1 for 800 ms | `19 96 18 05` and `19 96 18 0D` alternate every 19,200 rendered frames at 48 kHz |
+| Hold MIDI 60 with velocity 96 on the first input | Step 1 holds red with `19 96 18 05`. Step 9 holds red with `19 96 10 05` |
+| Release 60, hold 52 or 68 | Step 1 and step 9 pulse red with `19 99 18 05` and `19 99 10 05` |
+| Release all keys | The kick and hat alternate again |
 | Observe step 5 | `19 96 1C 29` stays blue |
 | Hold step 1, panel note 24 | `19 90 52 01` and `19 90 53 01` light the first two side buttons |
 | While held, press the second side button | Step 1 holds yellow while the hat sounds alone |
@@ -76,13 +80,36 @@ The five side buttons launch scenes on Scenes. Elsewhere they follow the view. A
 
 ### Scope and saved sets
 
-The 64 drum choices are eight variations of the eight R68 percussion voices. C2 through D♯7 select choices 1–64. The mapping repeats outside that range. The keyboard replaces the sample pads of the reference. This trial uses synthesized sounds, a shared Kit strip and quantized sixteenths. It omits sample import, separate drum mixer strips, Expanded Note, probability and microsteps.
+The 64 drum choices are eight variations of the eight R68 percussion voices. C2 through D♯7 select choices 1–64. The mapping repeats outside that range. The fresh demo plays MIDI 60–63 (C4 through D♯4). These are a different tuning of the four starter voices so all four are on the centred keybed. Existing sets keep their original pitches. For the older starter kick at 36, press Oct − once from centre, then hold the lowest C. The keyboard replaces the sample pads of the reference. This trial uses synthesized sounds, a shared Kit strip and quantized sixteenths. It omits sample import, separate drum mixer strips, Expanded Note, probability and microsteps.
 
 A saved set occupies 3,696 bytes. The loader accepts the original 2,732-byte sets and resolves any references from the short-lived four-track trial into fixed hits. Notes outside MIDI 36–67 can sound different because the former 32 sounds now span 64. Saving replaces the selected slot with a format older players cannot read. Existing sets stay untouched until explicitly saved.
 
+### Drum roles in the instrument definition
+
+[Kit](kit.lua) assigns a role to each of the 64 sounds, indexed by tuning and voice. The same sound keeps its role if another kit places it under a different key. The panel uses the role to choose the pad colour. The patchbay, synthesizer and step editor continue to use the original MIDI pitches and velocities. Roles describe the unprocessed instruments before any MIDI effects.
+
+[The Lua exporter](roles.lua) runs on the control computer during preparation. The build packs the default definition into the firmware and web player. To change only the roles without reloading the instrument, export a replacement from a trusted local Lua definition. [Second kick](second-kick.lua) changes the role of the fourth tuning’s tom. Hold E4 (computer E) after loading it into the starting kit. You should hear the same tom and see the kick steps pulse red. The first command makes the example and the second exports the original.
+
+```sh
+bash performance/roles.sh performance/second-kick.lua > second-kick.roles
+bash performance/roles.sh > factory.roles
+```
+
+With a local Lua 5.4 interpreter, `lua performance/roles.lua performance/second-kick.lua` prints the same record. Run these commands from the directory containing `performance/`.
+
+- Stop transport. In **Control guide → Kit configuration**, load the exported file. In the board build the existing USB serial console accepts the same line, `ROLES ` followed by 64 digits in tuning order. Await `OK ROLES` before sending another. Playing or recording returns `ERR STOP`. Malformed data and a pending transfer return `ERR ROLES` and `ERR BUSY` respectively. The board path is compiled and awaits commissioning.
+- The player accepts only the 70-character data record. Lua runs off the audio path on the host. A role is the zero-based row of the colour table. The packed map occupies 32 bytes once per instrument. The Pico reserves a separate 32-byte staging map for transfer between cores. The musical owner switches the complete map between blocks. Failed loads preserve the previous map. No APC gesture changes roles.
+- Role edits belong in the instrument’s Lua file. Loading another set keeps the current instrument definition. A session override lasts until the player reloads or the board restarts. Packs should carry the definition with the instrument. Set size stays at 3,696 bytes with no extra data per step.
+- The native test checks the role of every MIDI note in all eight kits and compares 48,000 stereo frames sample for sample with the new role and the factory role. Both renders match.
+
 ## Real controller from the browser
 
-Use Connect MIDI on a supported secure browser origin. Select mk2 port 1 for keys, port 2 for panel input and port 2 for panel light output. A guest input is optional. Only explicit connections send feedback. Disconnect all releases notes and clears the hardware lamps. No SysEx, microphone or serial permissions are needed. Browser slots use localStorage when accessible and remain in RAM otherwise. The offline file and hosted page can have different storage.
+1. Use one visible tab on a secure browser origin with Web MIDI. Choose **Connect MIDI**. Check mk2 input 1 for Keys, input 2 for Panel and output 2 for Panel lights. On systems with MIDIIN2 and MIDIOUT2 use those for the panel. Leave Guest off unless using a separate instrument. A clearly named mk2 pair is suggested automatically. **Use selected ports** opens them. Check for **APC linked** and enable sound.
+2. Hold middle C. The virtual key should depress and both grids should show the four red kicks. Hold Shift on either APC and tap a step on the other to hear it. Each key or panel button stays held until both sources release it. K8 and the on-screen Main control adjust the same level.
+3. Tap physical Shift alone, then the fourth pad from the left on the top row. **Scenes** opens on screen. Press the second side button to launch row B. Choose the third side button on screen to queue row C. Check that the clips blink while queued, then pulse on the downbeat. Press Stop All Clips on either side.
+4. **APC linked → Disconnect all** releases the controls and clears the lamps. A lost input releases held notes. Only light commands go to the APC. The physical unit cannot move its keys or knobs in response. Octave changes stay local on each keyboard. Match their ranges to see the same notes. The host can send the same pulse mode to each grid. The two animation clocks are independent.
+
+No SysEx, microphone or serial permissions are needed for Web MIDI. Browser slots use localStorage when accessible and remain in RAM otherwise. The offline file and hosted page can have different storage. The muted browser replay uses simulated inputs and checks outgoing LED packets. Laptop hardware feedback needs confirmation from the player.
 
 ## Board preview
 
@@ -111,8 +138,8 @@ make live-firmware
 
 With a pre-existing server, omit make serve. LIVE_URL overrides the hosted test address. The Pico build consumes the local Pico SDK, Arm toolchain, R50 descriptor and drive helpers, the WeAct R80 board header and the two pinned source trees in PROBE_CACHE. See [pico.sh](pico.sh). It does not access devices.
 
-The same portable [panel](panel.hpp) and [music owner](music.hpp) compile for native tests, Emscripten and all three boards. The engine reuses the stock MIDI patchbay and Sequencer, R68 kit generator and R66 keypad. A bounded stereo mixer, eight compact timbres, sixteen melodic voices and fixed effects support this trial. It is independent of Studio, TDM, Lua execution and SD sample loading. Shift + Record is reserved. The 25-key browser component preserves the [GridPico MIT notice](../GRIDPICO-LICENSE).
+The same portable [panel](panel.hpp) and [music owner](music.hpp) compile for native tests, Emscripten and all three boards. The engine reuses the stock MIDI patchbay and Sequencer, R68 kit generator and R66 keypad. A bounded stereo mixer, eight compact timbres, sixteen melodic voices and fixed effects support this trial. The player runs independently of Studio, TDM and SD sample loading. The setup helper builds the pinned Lua 5.4.8 host tool from the sibling Lua lab archive. No interpreter is linked into the player. Shift + Record is reserved. The 25-key browser component preserves the [GridPico MIT notice](../GRIDPICO-LICENSE).
 
 A sequencer event for each occupied Kit position expands into as many as four hits before MIDI effects. This keeps a fully populated set within the stock sequencer capacity. Tests compare rendered Shift previews against the same individual pattern through wet and dry MIDI taps for Kit, Reed and Pad. Native checks also exercise overlapping drum hits, both hold orders, short and long presses, live velocity, save migration and held notes across page and part changes.
 
-Native address and undefined-behaviour sanitizer checks include both step views, stop, cancel and relaunch, editing, effects, all four drum layouts, controls, recall, corrupted snapshots, focus release and output arming. The native and WASM 10-second renders at 48 kHz matched across 480,000 stereo frames with no clipped samples. The browser checks use muted Chromium, synthetic MIDI ports, touch and keyboard. Image validation compares the actual UF2 blocks with the linked binaries, checks the board family and save region, and locates the offline player in every binary. These tests do not measure USB scheduling or CPU deadlines on a board.
+Native address and undefined-behaviour sanitizer checks include both step views, stop, cancel and relaunch, editing, effects, all four drum layouts, controls, recall, corrupted snapshots, focus release and output arming. The native and WASM 10-second renders at 48 kHz matched across 480,000 stereo frames with no clipped samples. The browser checks use muted Chromium, synthetic MIDI ports, touch and keyboard. They check simultaneous input, changing direction between the real and virtual controls, missing input cleanup, panel-only feedback, queued scenes, configuration reload and rejection of bad records. Image validation compares the actual UF2 blocks with the linked binaries, checks the board family and save region, and locates the offline player in every binary. These tests do not measure USB scheduling or CPU deadlines on a board.

@@ -53,7 +53,9 @@ struct Panel {
       t = 2, row = 0, beat = 0, pattern = 0;
   int routeType = 0, drumMode = 0;
   int stepPad = -1, shownPad = -1, layerPad = -1;
-  int stepKey = -1, heldVelocity = 0;
+  // Keep the hold order so releasing a key restores the previous edit pitch.
+  Step heldKeys[128]{};
+  int heldCount = 0;
   byte pitches[N]{};
   uint32_t stepStart = 0, keyStart = 0;
   bool usedKey = false, placed = false;
@@ -88,16 +90,30 @@ struct Panel {
     return stepsPage() || page == Device || page == FX ? t : -1;
   }
   // Same family palette on the Play pads and on both pattern views.
-  static int drumColour(int n) {
+  int drumColour(int n) const {
     constexpr byte family[] = {5, 41, 13, 49, 21, 56, 9, 33};
-    return family[drumIndex(n) % 8];
+    return family[m.roles.role(m.song.kit, n)];
+  }
+  // Exact matches take priority, even on steps shared with unrelated hits.
+  // Never use a family match for editing. Each variation is a separate sound.
+  int match(int n, bool drum) const {
+    int rank = 0;
+    for (int j = 0; j < heldCount; ++j) {
+      int key = heldKeys[j].key;
+      if (drum ? drumIndex(n) == drumIndex(key) : n == key)
+        return 2;
+      if (drum && m.roles.role(m.song.kit, n) == m.roles.role(m.song.kit, key))
+        rank = 1;
+    }
+    return rank;
   }
   static constexpr uint32_t colourPeriod = mini::hz * 2 / 5;
   bool longPress(uint32_t start) const {
     return m.frames - start > mini::hz / 2;
   }
   void clearStep() {
-    stepPad = stepKey = shownPad = -1;
+    stepPad = shownPad = -1;
+    heldCount = 0;
     fullStep = false;
     if (stepsPage() && action < 0)
       say("");
@@ -349,13 +365,17 @@ struct Panel {
     if (owner) {
       m.focusedKey((owner - 1) % N, n, 0, (owner - 1) / N);
       keyOwner[n] = 0;
-      if (n == stepKey) {
-        // A short strike supplies the pitch for future empty pads only.
-        // No stored step ever points at this selection.
-        if (!down && !placed && !longPress(keyStart))
+      for (int j = 0; j < heldCount; ++j) {
+        if (heldKeys[j].key != n)
+          continue;
+        // Only a short, single strike selects a pitch for future empty pads.
+        if (!down && !placed && heldCount == 1 && !longPress(keyStart))
           pitches[t] = n;
-        stepKey = -1;
+        --heldCount;
+        for (; j < heldCount; ++j)
+          heldKeys[j] = heldKeys[j + 1];
         fullStep = false;
+        break;
       }
       if (!down)
         return;
@@ -383,10 +403,9 @@ struct Panel {
       return;
     shownPad = -1;
     if (!m.recording) {
-      stepKey = n;
-      heldVelocity = v;
+      heldKeys[heldCount++] = {byte(n), byte(v)};
       keyStart = m.frames;
-      placed = false;
+      placed = heldCount > 1;
     }
     snprintf(msg, sizeof msg, "%s · note %d · velocity %d", names[t], n, v);
   }
@@ -633,7 +652,7 @@ struct Panel {
     if (shift && isStep(i)) {
       if (stepPad < 0) {
         inspect(i, true);
-        if (stepKey >= 0)
+        if (heldCount)
           placed = true;
       }
       return;
@@ -739,8 +758,9 @@ struct Panel {
         edit(tr, p, k, 0);
         break;
       }
-      if (stepKey >= 0) {
-        assign(i, stepKey, heldVelocity);
+      if (heldCount) {
+        auto key = heldKeys[heldCount - 1];
+        assign(i, key.key, key.vel);
         placed = true;
         break;
       }
@@ -991,33 +1011,42 @@ struct Panel {
       } else if (page == Detail && !r) {
         col = colours[c];
         level = c == t ? 0x96 : 0x91;
-        if (!t && !c && stepKey >= 0)
-          col = drumColour(stepKey);
+        if (!t && !c && heldCount)
+          col = drumColour(heldKeys[heldCount - 1].key);
       } else {
         auto [tr, p, k] = stepTarget(i);
         auto h = m.seq.head(tr);
         auto hits = hitsAt(i);
         bool held = i == stepPad || (i == shownPad && pressed[coord(i)]);
-        bool filter = tr == t && stepKey >= 0;
+        bool filter = tr == t && heldCount;
         if (tr) {
           auto note = hits.notes[0];
           if (note.vel)
             col = colours[tr];
-          if (held || (filter && note.vel && note.key == stepKey))
+          if (held || (filter && note.vel && match(note.key, false)))
             col = 13;
         } else if (hits.count) {
+          if (filter) {
+            Hits visible;
+            int best = 0;
+            for (int j = 0; j < hits.count; ++j) {
+              auto a = hits.notes[j];
+              int rank = match(a.key, true);
+              if (rank > best) {
+                best = rank;
+                visible.count = 0;
+              }
+              if (rank == best)
+                visible.notes[visible.count++] = a;
+            }
+            hits = visible;
+            level = best == 2 ? 0x96 : best == 1 ? 0x99 : 0x91;
+          }
           int j = shownHit(i, hits);
           col = drumColour(hits.notes[j].key);
-          // When two variations have the same hue, vary brightness too.
-          if (hits.count > 1 && (j & 1) &&
-              col == drumColour(hits.notes[j - 1].key))
+          // When two unfiltered variations have the same hue, vary brightness.
+          if (!filter && (j & 1) && col == drumColour(hits.notes[j - 1].key))
             level = 0x93;
-          if (filter) {
-            bool match = hits.find(stepKey) >= 0;
-            level = match ? 0x96 : 0x91;
-            if (match)
-              col = drumColour(stepKey);
-          }
         } else if (held)
           col = neutral;
         if (!held && !filter && h.enabled && h.slot == p &&

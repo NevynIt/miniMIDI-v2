@@ -152,6 +152,135 @@ void editing() {
   tap(91);
   assert(peak() > 0 && !m.panic);
 }
+void findNotes() {
+  reset();
+  p.setPage(Detail);
+  pad(0);
+  Song original = m.song;
+  key(60, 90);
+  for (int i : {8, 16, 24, 32})
+    assert(p.lamp(i) == 0x9605);
+  peak(300); // Still red during the yellow phase of the first step.
+  assert(p.lamp(8) == 0x9605);
+  key(52, 70);
+  assert(p.lamp(16) == 0x9605);
+  key(60, 0);
+  assert(p.lamp(16) == 0x9905 && p.lamp(8) == 0x9905);
+  key(52, 0);
+  for (int n = 48; n <= 72; ++n) {
+    key(n, 98);
+    int role = (n - 36) % 8;
+    if (role < 4) {
+      constexpr int first[] = {8, 12, 10, 14}, palette[] = {5, 41, 13, 49};
+      int mode = n == 60 + role ? 0x9600 : 0x9900;
+      assert(p.lamp(first[role]) == (mode | palette[role]));
+    }
+    key(n, 0);
+    peak(1); // Separate the 25 individual trials from the single chord.
+  }
+  assert(!m.drops);
+  for (int n = 48; n <= 72; ++n)
+    key(n, 90);
+  assert(p.lamp(16) == 0x9605 && p.lamp(12) == 0x9629 && p.lamp(10) == 0x960d &&
+         p.lamp(14) == 0x9631);
+  int first = p.lamp(8);
+  peak(300);
+  assert(p.lamp(8) != first);
+  for (int n = 72; n >= 48; --n)
+    key(n, 0);
+  peak(1);
+  assert(!m.drops && !p.heldCount);
+  assert(!memcmp(&original, &m.song, sizeof original));
+  // Old sets keep their original kick. Editing a related sound is independent.
+  m.song.clip[0][0].steps[8] = {36, 88};
+  key(60, 77);
+  assert(p.lamp(16) == 0x9905);
+  key(62, 92);
+  assert(p.lamp(16) == 0x9905 && p.lamp(10) == 0x960d);
+  key(62, 0);
+  pad(16);
+  assert(p.lamp(16) == 0x9605 && p.hitsAt(16).count == 2 &&
+         p.hitsAt(16).notes[1].vel == 77);
+  pad(16);
+  assert(p.lamp(16) == 0x9905 && p.stepAt(16).key == 36);
+  key(60, 0);
+  key(36, 94);
+  assert(p.lamp(16) == 0x9605);
+  p.lost();
+  assert(p.lamp(10) == 0x960d);
+  // Repeated note-on messages at the top of the valid MIDI range replace
+  // the existing hold, even when both aliases of every drum are down.
+  for (int n = 0; n < 128; ++n) {
+    key(n, 95);
+    peak(1);
+  }
+  key(127, 99);
+  assert(p.heldCount == 128 && p.lamp(16) == 0x9605);
+  for (int n = 0; n < 128; ++n) {
+    key(n, 0);
+    peak(1);
+  }
+  assert(!p.heldCount && !m.drops);
+}
+void roleDefinition() {
+  reset();
+  static_assert(sizeof(Snapshot) == 3696);
+  static_assert(sizeof(DrumRoles) == 32);
+  auto original = m.song;
+  DrumRoles other;
+  char record[sizeof kitDefinition];
+  memcpy(record, kitDefinition, sizeof record);
+  assert(other.read(record));
+  assert(!other.read("ROLES 0123"));
+  record[6 + 28] = '0'; // The tom in tuning 4 takes the kick role.
+  record[6 + 63] = '8';
+  assert(!other.read(record) && other.role(0, 64) == 4);
+  record[6 + 63] = '7';
+  assert(other.read(record));
+  for (int kit = 0; kit < 8; ++kit)
+    for (int n = 0; n < 128; ++n) {
+      int id = (drumIndex(n) + kit * 8) % 64;
+      assert(other.role(kit, n) == (id == 28 ? 0 : id % 8));
+    }
+  assert(m.configure(other));
+  assert(!memcmp(&original, &m.song, sizeof original));
+  p.setPage(Detail);
+  pad(0);
+  key(64, 90);
+  assert(p.lamp(0) == 0x9605 && p.lamp(16) == 0x9905);
+  assert(peak() && m.drums[3].voices[4].level && !m.drums[3].voices[0].level);
+  pad(9);
+  assert(p.stepAt(9).key == 64 && p.lamp(9) == 0x9605);
+  key(64, 0);
+  p.setPage(Steps);
+  assert(p.lamp(8) == 0x9605);
+  p.setPage(Play);
+  tap(83); // 32 sounds
+  assert((p.lamp(36) & 127) == 5);
+  pad(3); // The same sound is now on note 40.
+  assert((p.lamp(12) & 127) == 5 && (p.lamp(36) & 127) == 21);
+  tap(91);
+  assert(!m.configure(factoryRoles) && (p.lamp(12) & 127) == 5);
+  tap(81);
+  m.recording = true;
+  assert(!m.configure(factoryRoles));
+  m.recording = false;
+  assert(m.configure(factoryRoles) && (p.lamp(12) & 127) == 21);
+  auto render = [](DrumRoles roles) {
+    reset();
+    assert(m.configure(roles));
+    p.setPage(Detail);
+    pad(0);
+    key(64, 90);
+    tap(91);
+    std::array<int16_t, 48000 * 2> samples;
+    for (int i = 0; i < 750; ++i) {
+      m.render(samples.data() + 128 * i, 64);
+    }
+    return samples;
+  };
+  assert(render(factoryRoles) == render(other));
+}
 void stepListening() {
   reset();
   tap(98); // Shift opens Pages.
@@ -170,7 +299,7 @@ void stepListening() {
   assert(p.lamp(8) == 0x9605);
   chord(coord(8));
   assert(peak() > 0 && !ringing(2) && !m.seq.transport().playing);
-  assert(m.drums[0].voices[0].level && m.drums[0].voices[2].level);
+  assert(m.drums[3].voices[0].level && m.drums[3].voices[2].level);
   assert(!memcmp(&original, &m.song, sizeof original) && p.stepPad < 0);
   p.stop();
   chord(coord(9));
@@ -181,7 +310,7 @@ void stepListening() {
   assert(p.lamp(48) == 0x9001 && p.lamp(49) == 0x9001 && p.lamp(50) == 0x9000);
   p.event(1, 144, 83, 127);
   assert(p.lamp(8) == 0x960d);
-  assert(peak() && !m.drums[0].voices[0].level && m.drums[0].voices[2].level);
+  assert(peak() && !m.drums[3].voices[0].level && m.drums[3].voices[2].level);
   p.event(1, 128, 83, 0);
   p.event(1, 128, coord(8), 0);
   assert(p.hitsAt(8).count == 2 && p.lamp(48) == 0x9000);
@@ -189,10 +318,10 @@ void stepListening() {
   peak(376);
   p.event(1, 128, coord(8), 0);
   assert(p.hitsAt(8).count == 2);
-  key(36, 90);
+  key(60, 90);
   assert(p.lamp(8) == 0x9605 && p.lamp(16) == 0x9605);
   assert(p.lamp(12) == 0x9129);
-  key(36, 0);
+  key(60, 0);
   key(71, 98);
   assert(peak() > 0 && m.drums[4].voices[3].level > 0 && !ringing(2));
   key(71, 0);
@@ -231,7 +360,7 @@ void stepListening() {
   key(39, 89);
   pad(12);
   key(39, 0);
-  assert(p.hitsAt(12).count == 1 && p.stepAt(12).key == 37);
+  assert(p.hitsAt(12).count == 1 && p.stepAt(12).key == 61);
   pad(8);
   assert(!p.hitsAt(8).count && !m.ids[0][0][0]);
   tap(93);
@@ -633,6 +762,8 @@ int main() {
   reset();
   controls();
   editing();
+  findNotes();
+  roleDefinition();
   stepListening();
   focusedKeys();
   stackedHits();

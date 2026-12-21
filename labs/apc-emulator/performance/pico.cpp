@@ -31,6 +31,10 @@ struct Event {
 };
 queue_t events, audio;
 std::atomic<unsigned> heartbeat{}, releases{}, overruns{}, lights[55]{};
+// USB validates a complete setup record, then hands it to the musical owner.
+enum Setup : unsigned { Idle, Pending, Applied, Playing };
+std::atomic<unsigned> roleState{Idle};
+live::DrumRoles nextRoles{};
 unsigned missed = 0, clockReads = 0, rx = 0, tx = 0, drops = 0;
 byte mk2 = 255, guest = 255;
 unsigned sent[55]{};
@@ -125,6 +129,8 @@ void music() {
       loss = releases.load();
       panel.lost();
     }
+    if (roleState.load() == Pending)
+      roleState.store(panel.m.configure(nextRoles) ? Applied : Playing);
     if (version != panel.saveVersion) {
       version = panel.saveVersion;
       if (!save(panel.saveIndex)) {
@@ -174,9 +180,15 @@ void buttons() {
   tuh_midi_write_flush(mk2);
 }
 void serial() {
-  static char cmd[64];
+  static char cmd[72];
   static unsigned length = 0;
   static bool overflow = false;
+  auto roleReply = roleState.load();
+  if (roleReply == Applied || roleReply == Playing) {
+    tud_cdc_write_str(roleReply == Applied ? "OK ROLES\r\n" : "ERR STOP\r\n");
+    tud_cdc_write_flush();
+    roleState.store(Idle);
+  }
   while (tud_cdc_available()) {
     int c = tud_cdc_read_char();
     if (c < 0)
@@ -192,6 +204,20 @@ void serial() {
     length = 0;
     if (overflow) {
       overflow = false;
+      if (!strncmp(cmd, "ROLES ", 6)) {
+        tud_cdc_write_str("ERR ROLES\r\n");
+        tud_cdc_write_flush();
+      }
+      continue;
+    }
+    if (!strncmp(cmd, "ROLES ", 6)) {
+      if (roleState.load() != Idle)
+        tud_cdc_write_str("ERR BUSY\r\n");
+      else if (!nextRoles.read(cmd))
+        tud_cdc_write_str("ERR ROLES\r\n");
+      else
+        roleState.store(Pending);
+      tud_cdc_write_flush();
       continue;
     }
 #ifdef APC_R9_LINE

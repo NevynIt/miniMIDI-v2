@@ -16,6 +16,16 @@ API void tempo(int bpm) {
 }
 API void turn(int i, int delta) { p.turn(i, std::clamp(delta, -127, 127)); }
 API int led(int i) { return unsigned(i) < 55 ? p.lamp(i) : 0; }
+API char *roleRecord() {
+  static char record[70];
+  return record;
+}
+API int loadRoles() {
+  DrumRoles next;
+  if (!next.read({roleRecord(), 70}))
+    return -1;
+  return p.m.configure(next);
+}
 API int16_t *render(int blocks) {
   for (int i = 0; i < std::clamp(blocks, 0, 32); i++)
     p.m.render(pcm + 128 * i, 64);
