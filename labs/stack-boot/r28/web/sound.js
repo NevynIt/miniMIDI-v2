@@ -1,11 +1,12 @@
-// One short preview at a time. Never persist consent or alter the patch.
+// One short preview at a time. Share only the sound preference across labs.
 (() => {
   const rate = 48000;
   const byId = id => document.getElementById(id);
   const toggle = byId('sound');
   const status = byId('soundStatus');
   const buttons = document.querySelectorAll('[data-preview]');
-  let context, source, ticket = 0;
+  const key = 'minimidi.sound';
+  let enabled = false, context, source, ticket = 0;
   const cache = new Map();
 
   function stop() {
@@ -16,31 +17,38 @@
       source = null;
     }
   }
-  function mute(message = '') {
+  function silence() {
     stop();
     if (context) context.close();
     context = null;
-    toggle.textContent = 'Enable sound';
-    toggle.setAttribute('aria-pressed','false');
-    buttons.forEach(b => b.disabled = true);
-    status.textContent = message;
+    status.textContent = '';
   }
-  toggle.onclick = async () => {
-    if (context) return mute('Sound muted.');
-    try {
-      const current = context = new AudioContext();
-      toggle.textContent = 'Mute sound';
-      toggle.setAttribute('aria-pressed','true');
-      await current.resume();
-      if (current !== context) return;
-      buttons.forEach(b => b.disabled = false);
-      status.textContent = 'Sound enabled. Choose a preview.';
-    } catch {
-      mute('Audio unavailable. Check your browser settings.');
-    }
+  function apply(on) {
+    if (!on) silence();
+    enabled = on;
+    toggle.textContent = on ? 'Mute sound' : 'Enable sound';
+    toggle.setAttribute('aria-pressed', String(on));
+    buttons.forEach(b => b.disabled = !on);
+  }
+  function restore() {
+    let value;
+    try { value = localStorage.getItem(key); }
+    catch { return apply(enabled); }
+    apply(value === 'on');
+  }
+  toggle.onclick = () => {
+    apply(!enabled);
+    status.textContent = enabled ? 'Sound enabled. Choose a preview.' : 'Sound muted.';
+    try { localStorage.setItem(key, enabled ? 'on' : 'off'); }
+    catch { status.textContent += ' Preference applies to this page only.'; }
   };
-  window.addEventListener('pagehide', () => mute());
-  document.addEventListener('visibilitychange', () => { if (document.hidden) mute(); });
+  window.addEventListener('storage', event => {
+    if (event.key === key || event.key === null) restore();
+  });
+  window.addEventListener('pageshow', restore);
+  window.addEventListener('pagehide', silence);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) silence(); });
+  restore();
   function cancelPreview() {
     if (context) { stop(); status.textContent = 'Choose a preview.'; }
   }
@@ -108,10 +116,14 @@
     return [0,1].map(side=>reverb(dry,side,byId('tail').value==='1',byId('swap').value==='1'));
   }
   buttons.forEach(button => button.onclick = async () => {
-    if (!context) return;
+    if (!enabled) return;
     stop();
     const id = ticket;
     try {
+      // Start Web Audio only inside a play gesture, including after navigation.
+      context ??= new AudioContext();
+      await context.resume();
+      if (ticket!==id) return;
       const channels = await render(button.dataset.preview);
       if (ticket!==id) return;
       const buffer = context.createBuffer(channels.length, channels[0].length, rate);
