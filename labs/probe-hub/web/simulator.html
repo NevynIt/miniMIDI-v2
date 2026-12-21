@@ -4,11 +4,143 @@
 <title>Probe Hub · miniMIDI Labs</title>
 <link rel="stylesheet" href="./style.css"><link rel="icon" href="data:,">
 <script defer src="./probe.js"></script><script defer src="./view.js"></script>
+<script data-sound>
+// Local, one-shot browser previews. Embedded for the standalone and gallery pages.
+const ProbeSound = (() => {
+  'use strict';
+  const rate = 48000;
+  const note = (key, at=0, length=.36, level=1) => ({key, at, length, level});
+  const degree = i => 50 + [0, 2, 4, 7, 9][i % 5] + 12 * Math.floor(i / 5);
+
+  // A soft pluck with a short attack, two fading overtones and a finite tail.
+  // Render the whole phrase to one buffer so mute can also cancel future notes.
+  function phrase(notes) {
+    const end = Math.max(0, ...notes.map(n => n.at + n.length));
+    const pcm = new Float32Array(Math.ceil(Math.min(end, 3) * rate));
+    for (const {key, at, length, level} of notes) {
+      const first = Math.round(at * rate);
+      const count = Math.min(Math.round(length * rate), pcm.length - first);
+      const step = 2 * Math.PI * 440 * 2 ** ((key - 69) / 12) / rate;
+      for (let i=0; i<count; i++) {
+        const a = i * step, envelope = Math.exp(-4 * i / count);
+        const edge = Math.min(1, i / 200, (count - i - 1) / 480);
+        const tone = Math.sin(a) + envelope * (.26 * Math.sin(2*a) + .11 * Math.sin(3*a));
+        pcm[first+i] += level * .46 * edge * envelope * tone;
+      }
+    }
+    return pcm;
+  }
+
+  function mount(root, score) {
+    const toggle = root.querySelector('header .sound-toggle');
+    const style = document.createElement('style');
+    style.textContent = `
+      header button.sound-toggle {
+        display:inline-flex; align-items:center; justify-content:center; gap:7px; flex:none;
+        min-width:138px; min-height:38px; padding:8px 11px; border:1px solid #76999c;
+        border-radius:8px; background:#1b3940; color:#f6fffe;
+        font:600 13px/1.2 system-ui,sans-serif; white-space:nowrap; cursor:pointer;
+      }
+      header button.sound-toggle:hover {background:#31565b}
+      header button.sound-toggle[aria-pressed=true] {background:#89ebcd; color:#0d3430; border-color:#89ebcd}
+      header button.sound-toggle[aria-pressed=true]:hover {background:#adf7de}
+      header button.sound-toggle:focus-visible, header a.brand:focus-visible {
+        outline:3px solid #51c7ed; outline-offset:3px; border-radius:6px;
+      }
+      header .sound-toggle svg {width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+      .sound-issue:empty {display:none}
+      .sound-issue:not(:empty) {display:block;position:fixed;z-index:10;top:76px;right:4%;padding:12px;background:#ffe5cf;color:#472705;border-radius:6px;font:14px/1.4 system-ui,sans-serif}
+      @media(max-width:480px) {header button.sound-toggle {min-width:122px;font-size:12px;padding:8px;gap:5px}}
+      @media print {header button.sound-toggle {display:none}}
+    `;
+    (root.head || root).append(style);
+    const issue = document.createElement('span');
+    issue.className = 'sound-issue';
+    issue.setAttribute('role','status');
+    toggle.after(issue);
+    let ctx, bus, source;
+    function label(on) {
+      toggle.setAttribute('aria-pressed',String(on));
+      toggle.title = on ? 'Stop all browser sound immediately' : 'Preview the current example in this tab only';
+      const path = on ? 'M15 8q4 4 0 8M18 5q7 7 0 14' : 'M16 9l6 6m-6 0 6-6';
+      toggle.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z'+path+'"/></svg>' +
+        (on ? 'Mute sound' : 'Enable sound');
+    }
+    function stop() {
+      if (!source) return;
+      source.onended = null;
+      source.disconnect();
+      source.stop();
+      source = null;
+    }
+    function mute() {
+      if (!ctx) return;
+      const old = ctx;
+      ctx = null;
+      old.onstatechange = null;
+      bus.gain.value = 0;
+      bus.disconnect();
+      stop();
+      bus = null;
+      label(false);
+      if (old.state !== 'closed') old.close().catch(()=>{});
+    }
+    function fail() {
+      mute();
+      issue.textContent = 'Preview unavailable. Check this tab’s audio permissions and try again.';
+    }
+    function play(render=score) {
+      if (!ctx || document.hidden) return;
+      try {
+        stop();
+        const item = render();
+        const pcm = item instanceof Float32Array ? item : phrase(item);
+        if (!pcm.length || !pcm.some(v=>v!==0)) return;
+        const buffer = ctx.createBuffer(1, pcm.length, rate);
+        buffer.copyToChannel(pcm,0);
+        const voice = ctx.createBufferSource();
+        voice.buffer = buffer;
+        voice.connect(bus);
+        voice.onended = () => {
+          voice.disconnect();
+          if (voice === source) source = null;
+        };
+        voice.start();
+        source = voice;
+      } catch { fail(); }
+    }
+    label(false);
+    toggle.onclick = () => {
+      if (ctx) return mute();
+      issue.textContent = '';
+      // No audio API access before an explicit gesture. Never persist consent.
+      try {
+        const context = new (window.AudioContext || window.webkitAudioContext)();
+        bus = context.createGain();
+        bus.gain.value = .18;
+        bus.connect(context.destination);
+        ctx = context;
+        label(true);
+        context.onstatechange = () => {
+          if (context === ctx && ['closed','interrupted'].includes(context.state)) mute();
+        };
+        context.resume().catch(()=>{ if (context === ctx) fail(); });
+        play();
+      } catch { fail(); }
+    };
+    document.addEventListener('visibilitychange',()=>{ if (document.hidden) mute(); });
+    window.addEventListener('pagehide',mute);
+    window.addEventListener('hashchange',stop);
+    return {play, stop, get enabled() { return !!ctx; }};
+  }
+  return {mount, note, degree};
+})();
+</script>
 </head>
 <body><main>
 <header><a class="brand" href="/minimidi" aria-label="miniMIDI Labs index" style="color:inherit;text-decoration:none"><svg viewBox="0 0 34 32" width="32" height="32" aria-hidden="true"><path d="M3 19V9m7-5v24m7-16v11m7-18v21m7-15v8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>miniMIDI <small>LABS</small></a>
-<a href="./" style="color:inherit">Back to bench</a><a href="?four" style="color:inherit">Four ports ↗</a><span class="mode"><i></i> OFFLINE SIMULATION</span></header>
-<div class="intro"><div><h1>Probe Hub</h1><p>Explore how one debug connection moves between three Picos.</p></div>
+<nav><a href="./" style="color:inherit">Back to bench</a><a href="?four" style="color:inherit">Four ports ↗</a></nav><span class="mode"><i></i> OFFLINE SIMULATION</span><button class="sound-toggle" type="button" aria-pressed="false">Enable sound</button></header>
+<div class="intro"><div><h1>Probe Hub</h1><p>Move one debug connection between three Picos. Each target has its own pitch.</p></div>
 <button id="restart" aria-label="Start over">↻ &nbsp; Start over</button></div>
 <section class="board">
 <div class="label"><strong>SWD routing</strong><span>RP2040-ZERO &nbsp; / &nbsp; 3 SLOTS</span></div>
@@ -63,7 +195,12 @@
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .spread{justify-content:space-between}
 header{background:#102a31;color:white}
-header .row{min-height:66px;gap:26px}
+header .row{min-height:66px;gap:20px}
+header nav{display:flex;gap:18px}
+@media(max-width:855px){
+  header .offline{display:none}
+  header .sound-toggle{margin-left:auto}
+}
 a{font-weight:640;color:var(--green);font-size:14px;text-decoration:none}
 a:hover{text-decoration:underline}
 header a{color:#bfd1d4}
@@ -144,8 +281,11 @@ pre{font:13px/1.6 var(--mono);background:#edf5f4;padding:10px;border-radius:8px;
   #pins{grid-column:2;grid-row:2;padding-top:16px}.layout .note{grid-column:2;grid-row:3}
   .offline{font-size:11px}.console{grid-row:1}
 }
-@media(max-width:620px){
-  header .row{gap:13px;min-height:0;padding:11px 0 13px}.brand{flex-basis:auto}.offline{order:-1;position:absolute;right:4%;top:20px;letter-spacing:0;font-size:10px}header .brand{flex-basis:100%}
+@media(max-width:680px){
+  header .row{gap:12px;min-height:0;padding:11px 0 13px}
+  header nav{order:2;flex-basis:100%}
+  header .brand{font-size:17px;gap:6px}
+  header .brand small{display:none}
   .wrap{width:94%}.lead{margin:16px auto}section{padding:13px}.lead p{font-size:14px}
   .port{grid-template-columns:1fr 80px;padding:9px}
   .port .count{grid-column:1/-1;grid-row:2;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;padding-top:5px}
@@ -180,14 +320,14 @@ pre{font:13px/1.6 var(--mono);background:#edf5f4;padding:10px;border-radius:8px;
   <a class="brand" href="/minimidi" aria-label="miniMIDI Labs index">
     <svg viewBox="0 0 34 32" width="32" height="32" aria-hidden="true"><path d="M3 19V9m7-5v24m7-16v11m7-18v21m7-15v8" fill="none" stroke="#73e8c8" stroke-linecap="round" stroke-width="3.5"/></svg>
     miniMIDI <small>LABS</small></a>
-  <a href="./">Probe Hub</a><a href="./simulator.html">Three ports</a><a class="here" href="?four">Four ports</a>
-  <span class="offline">OFFLINE · WASM</span>
+  <nav><a href="./">Probe Hub</a><a href="?">Three ports</a><a class="here" href="?four">Four ports</a></nav>
+  <span class="offline">OFFLINE · WASM</span><button class="sound-toggle" type="button" aria-pressed="false">Enable sound</button>
 </div></header>
 <main class="wrap">
   <div class="row lead">
     <div><small>R74 &nbsp; / &nbsp; SPARE RP2040-ZERO</small>
     <h1>Four serial links, one debugger</h1>
-    <p>Move a board to another socket. Check which requests survive the swap.</p></div>
+    <p>Move a board between sockets. Hear each port in order and listen for a short low note when bytes drop.</p></div>
     <button id="restart">↺ &nbsp; Start over</button>
   </div>
   <div id="loading" role="status">Starting the local simulation…</div>
@@ -296,11 +436,17 @@ else if (typeof define === 'function' && define['amd'])
 
 if (new URLSearchParams(location.search).has('four')) {
   document.title='Four ports · Probe Hub · miniMIDI Labs';
-  document.querySelector('body > main').hidden=true;
+  document.querySelector('body > main').remove();
   document.body.style.background='#f2f6f5';
   const shadow=document.querySelector('#r74').attachShadow({mode:'open'});
   shadow.append(document.querySelector('#four-template').content.cloneNode(true));
   const el=id=>shadow.getElementById(id);
+  // On Pages both simulations share index.html, so preserve the current path.
+  if (!location.pathname.endsWith('/simulator.html')) {
+    const home=shadow.querySelector('a[href="./"]');
+    home.href='./inspector.html';
+    home.textContent='Inspector';
+  }
   const names=['WeAct RP2350B','YD B · RP2040','YD C · RP2040','Zero · UART only'];
   const colors=['#087367','#315fb6','#914f15','#803d85'];
   const ink=['#65e6bf','#8dc5ff','#ffbf71','#eda8ee'];
@@ -377,7 +523,7 @@ if (new URLSearchParams(location.search).has('four')) {
       row.innerHTML=`<button class="name" aria-label="Inspect P${n}"><span>P${n}</span><span><strong></strong><small></small></span></button><div class="count"><span></span><small></small></div><button class="select"></button>`;
       el('ports').append(row);
       const q=selector=>row.querySelector(selector);
-      q('.name').onclick=()=>{focus=n;paint();};
+      q('.name').onclick=()=>{focus=n;paint();sound.play();};
       q('.select').onclick=()=>{focus=n;run(state(0)===n?10:6);};
       rows.push(q);
     }
@@ -414,11 +560,32 @@ if (new URLSearchParams(location.search).has('four')) {
       el('stale').disabled=!state(7);
       drawMap(get(focus,0));
     }
+    const {note}=ProbeSound;
+    const losses=()=>rows.map((_,i)=>get(i+1,5));
+    function score(before=losses(),refused=false) {
+      const part=[];
+      for(let n=1;n<=4;n++){
+        const key=[50,54,57,62][n-1], t=.16*(n-1);
+        if(!get(n,2)) continue;
+        const lost=get(n,5)>before[n-1];
+        // Port sets the bass, the attached fixture sets its upper voice.
+        const level=focus===n?1:.58;
+        part.push(note(key-(lost?12:0),t,lost ? .095 : .38,level));
+        if(!lost)part.push(note([62,66,69,74][get(n,0)],t+.045,.22,level*.7));
+        if(get(n,4)&&!lost)part.push(note(key+12,t+.1,.12,.32));
+        if(state(0)===n)part.push(note(key+12,.68,.38));
+      }
+      for(let i=0;i<state(2);i++)part.push(note(74,.86+.09*i,.12,.55));
+      if(refused)part.push(note(57,.79,.18),note(54,.95,.23));
+      return part;
+    }
+    const sound=ProbeSound.mount(shadow,score);
     function run(action,arg=0,n=focus) {
-      const result=act(action,n,arg);
+      const before=losses(), result=act(action,n,arg);
       el('event').textContent=result;
       el('event').classList.toggle('warn',/refused|Busy|ERROR|lost|invalid/.test(result));
       paint();
+      sound.play(()=>score(before,/refused|Busy|ERROR|first/.test(result)));
     }
     el('face').onclick=()=>{rear=false;paint();};
     el('back').onclick=()=>{rear=true;paint();};

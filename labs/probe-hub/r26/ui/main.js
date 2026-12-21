@@ -139,6 +139,7 @@ function cursor(frame,focus=false) {
   });
   for(const b of $('paths').children) b.setAttribute('aria-pressed',+b.dataset.frame===frame);
   if(focus) {
+    listenAtCursor();
     el.focus({preventScroll:true});
     if(el.getBoundingClientRect().top<0) el.scrollIntoView({block:'center'});
   }
@@ -207,6 +208,7 @@ function load(name) {
   all('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scene===scene));
   setMode('both');
   render();
+  preview.play();
 }
 function setMode(m) {
   mode=m;

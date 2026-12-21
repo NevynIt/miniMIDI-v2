@@ -27,7 +27,7 @@ const facts=[
   ['Passed','Silent USB duplex','On the unplugged audio adapter only, C sent 192 bytes of digital silence and discarded 96 input bytes per millisecond. A five-second simultaneous run completed all 5,000 transfers each way. No analog quality test.'],
   ['Recovered','USB discovery on C','The APC appeared in four of six early warm starts. C now retries discovery twice on the affected port. All 30 warm starts on the installed image showed all five entries at the first check, about 3.65 s after reboot. Two starts used recovery. The light test can use B alone if the APC stays unavailable.'],
   ['Watch','Debugging A’s USB experiment','OpenOCD crashed on exit with A’s experimental USB device active. Disconnecting that device in firmware restored SWD operations. The installed workbench leaves A’s USB device off.'],
-  ['Excluded','Speaker outputs','The interface has no audio controls. The local amplifier paths on A and C stay idle. A’s microphone shares its clocks with the amplifier.']
+  ['Excluded','Speaker outputs','Sound previews run only in the browser. The amplifier paths on A and C stay idle. A’s microphone shares its clocks with the amplifier.']
 ];
 function pcb(color){
   const edge=[...Array(20)].map((_,i)=>'<circle cx="'+(23+i*8)+'" cy="0" r="2.5" stroke="#deb56a" stroke-width="1.75" fill="#132628"/>').join('');
@@ -69,6 +69,55 @@ function log(message,notify=true){
 }
 const shades={R:'#ff7167',G:'#5cffaf',B:'#5ab4ff'};
 let shade='G', padTimer, portStamp=0;
+// These are local interpretations of display and test data. Previewing a
+// phrase never sends anything. Passive inventory refreshes stay quiet.
+const {degree,note}=ProbeSound;
+const lightSteps=['tagMIDI','ledR00','padR00','ledG10','padG18','ledB21','padB39','clear','padOff'];
+const boardKey=[50,54,57];
+let bufferNotes=()=>[], bitNotes=()=>[], padNumber='00';
+function visualNotes(op,at=0) {
+  if (op.startsWith('tag')) {
+    return [...op.slice(3)].map((c,i)=>note(degree(parseInt(c,36)%12),at+i*.12,.3));
+  }
+  if (/^(led|pad)[RGB]\d\d$/.test(op)) {
+    const n=Number(op.slice(4)), root={R:0,G:2,B:4}[op[3]];
+    const key=op.startsWith('pad')?degree(n%8)+Math.floor(n/8)*5:degree(n%11);
+    return [note(key+root,at,.43), note(key-12,at+.03,.34,.5)];
+  }
+  if (op==='grid'||op==='frame') {
+    const shape=op==='grid'?[0,2,0,2]:[0,2,4,0];
+    return shape.map((v,i)=>note(degree(v),at+i*.13,.26));
+  }
+  return [];
+}
+const pixelOp=()=>'led'+color+$('#pixel').value.padStart(2,'0');
+function sceneNotes() {
+  if(!$('#releaseView').hidden)return bitNotes();
+  if(!$('#resultsView').hidden)return bufferNotes();
+  if(!$('#panelC').hidden)return visualNotes('pad'+shade+padNumber);
+  const oled=$('#letters');
+  return [...visualNotes(oled.className==='border'?'frame':oled.className==='grid'?'grid':'tag'+oled.textContent),
+    ...visualNotes(pixelOp(),.53)];
+}
+const sound=ProbeSound.mount(document,sceneNotes);
+all('#boards details').forEach((details,i)=>{
+  details.ontoggle=()=>{
+    if(details.open)sound.play(()=>targets[i][6].split(' / ').map((pin,k)=>
+      note(boardKey[i]+(+pin%12),.17*k,.44)));
+  };
+});
+function replyNotes(rows) {
+  return rows.flatMap((r,i)=>{
+    if(r.error)return [];
+    if(r.output)return visualNotes(r.output);
+    const key=boardKey[r.slot-1], t=.16*i;
+    if(r.samples)return r.samples.map((ms,j)=>note(key+(j%3)*5,j*.09,.14,.4+Math.min(ms,10)/20));
+    if(r.devices)return ['hubs','studio','audio','apc'].flatMap((d,j)=>
+      r.devices[d]?[note(key+[0,5,7,12][j],t+j*.11,.26)]:[]);
+    return [note(key,t,.34)];
+  });
+}
+
 function inventory(devices){
   if(devices && devices.at<portStamp)return;
   portStamp=devices?.at||0;
@@ -102,16 +151,21 @@ for (const tab of all('.tabs button'))tab.onclick=()=>{
     other.setAttribute('aria-pressed',String(other===tab));
     $('#'+other.getAttribute('aria-controls')).hidden=other!==tab;
   }
+  sound.play();
 };
 for (const btn of all('[data-shade]'))btn.onclick=()=>{
   shade=btn.dataset.shade;
   for(const b of all('[data-shade]'))b.setAttribute('aria-pressed',String(b===btn));
+  sound.play();
 };
 for(let row=7;row>=0;row--)for(let col=4;col>=0;col--){
   const n=String(8*col+row).padStart(2,'0'), pad=document.createElement('button');
   pad.textContent=n;pad.id='pad'+n;
   pad.setAttribute('aria-label','Light APC pad '+n);
-  pad.onclick=()=>send('pad'+shade+n);
+  pad.onclick=()=>{
+    padNumber=n;
+    send('pad'+shade+n);
+  };
   $('#pads').append(pad);
 }
 function update(row,notify=false){
@@ -138,7 +192,7 @@ function update(row,notify=false){
   }
   if(row.output?.startsWith('led')){
     $('#pixel').value=+row.output.slice(4);
-    $('#colors [data-color="'+row.output[3]+'"]').click();
+    setColor(row.output[3]);
   }
   if(row.output==='clear'){
     $('#letters').textContent='';$('#letters').className='';
@@ -162,8 +216,7 @@ function advanceTour(msg){
     const b=msg.rows.find(row=>row.slot===2);
     if(!b || b.error){endTour();log('Light test needs B');return;}
     const apc=msg.rows.find(row=>row.slot===3)?.devices?.apc;
-    tour=apc?['tagMIDI','ledR00','padR00','ledG10','padG18','ledB21','padB39','clear','padOff']:
-      ['tagMIDI','ledR00','ledG10','ledB21','clear'];
+    tour=lightSteps.filter(op=>apc||!op.startsWith('pad'));
     if(!apc)log('APC unavailable · testing B’s OLED and strip only');
   }else if(msg.rows.some(row=>row.error)){
     endTour();log('Light test interrupted · outputs time out automatically');return;
@@ -175,6 +228,12 @@ function advanceTour(msg){
   tourTimer=setTimeout(()=>send(tour.shift()),hold?1800:520);
 }
 $('#tour').onclick=()=>{
+  if(!paired && sound.enabled){
+    // Compress the same tour into one phrase. No timers, pairing or sends.
+    sound.play(()=>lightSteps.flatMap((op,i)=>visualNotes(op,i===0?0:.6+(i-1)*.21)));
+    log('Light test · Browser preview only',false);
+    return;
+  }
   if(!paired)return pair();
   if(tour){
     endTour();log('Light test stopped · outputs time out automatically');return;
@@ -267,6 +326,7 @@ $('#pairForm').onsubmit=e=>{
     advanceTour(msg);
     if(msg.error)return log(msg.error);
     msg.rows.forEach(row=>update(row,true));
+    if(!$('#benchView').hidden)sound.play(()=>replyNotes(msg.rows));
     if(msg.action==='check')log(msg.rows.filter(row=>!row.error).length+' of 3 boards verified');
   };
   socket.onclose=()=>{
@@ -277,6 +337,20 @@ $('#pairForm').onsubmit=e=>{
   };
 };
 function send(op){
+  if(!paired && sound.enabled){
+    if(op==='clear'||op==='padOff'){
+      if(op==='clear'){$('#letters').textContent='';$('#letters').className='';}
+      else $('#selection').textContent='Choose a pad';
+      sound.stop();
+      return;
+    }
+    const notes=visualNotes(op);
+    if(notes.length){
+      if(op.startsWith('pad'))$('#selection').textContent='Pad '+op.slice(4)+' · Browser preview only';
+      sound.play(()=>notes);
+      return;
+    }
+  }
   if(!paired)return pair();
   if(ws.readyState!==WebSocket.OPEN){endTour();return}
   if(busy)return;
@@ -289,11 +363,13 @@ for (const el of all('[data-op]')) el.onclick=()=>{
   }
   send(op);
 };
-for(const el of all('[data-color]')) el.onclick=()=>{
-  color=el.dataset.color;
-  for(const b of all('[data-color]'))b.setAttribute('aria-pressed',String(b===el));
+function setColor(c){
+  color=c;
+  for(const b of all('[data-color]'))b.setAttribute('aria-pressed',String(b.dataset.color===color));
   preview();
-};
+}
+const playPixel=()=>sound.play(()=>visualNotes(pixelOp()));
+for(const el of all('[data-color]'))el.onclick=()=>{setColor(el.dataset.color);playPixel();};
 function preview(){
   const n=+$('#pixel').value;
   $('#number').textContent='№ '+String(n).padStart(2,'0');
@@ -305,18 +381,18 @@ function preview(){
 for(let n=0;n<22;n++){
   const pixel=document.createElement('button');
   pixel.title='Select pixel '+n;pixel.setAttribute('aria-label',pixel.title);
-  pixel.onclick=()=>{$('#pixel').value=n;preview()};
+  pixel.onclick=()=>{$('#pixel').value=n;preview();playPixel()};
   $('#strip').append(pixel);
 }
-$('#pixel').oninput=preview;preview();
-$('#light').onclick=()=>send('led'+color+$('#pixel').value.padStart(2,'0'));
+$('#pixel').oninput=()=>{preview();playPixel();};preview();
+$('#light').onclick=()=>send(pixelOp());
 function tag(){
   $('#tag').value=$('#tag').value.toUpperCase().replace(/[^0-9A-Z]/g,'').slice(0,4);
   $('#letters').className='';$('#letters').textContent=$('#tag').value;
 }
-$('#tag').oninput=tag;$('#sendtag').onsubmit=e=>{e.preventDefault();tag();send('tag'+$('#tag').value)};
+$('#tag').oninput=()=>{tag();sound.play(()=>visualNotes('tag'+$('#tag').value));};$('#sendtag').onsubmit=e=>{e.preventDefault();tag();send('tag'+$('#tag').value)};
 $('#wipe').onclick=()=>$('#log').replaceChildren();
-log('Pair controls to run a silent test.',false);
+log('Pair controls to send requests to the bench.',false);
 refresh().then(camera);
 setInterval(refresh,5000);
 
@@ -349,7 +425,13 @@ async function study(){
     $('#margin').className=overflow.length?'bad':'ok';
     $('#margin').textContent=overflow.length?'Would fill on '+overflow.join(', '):'Above all observed peaks';
   }
-  $('#depth').oninput=change;change();
+  bufferNotes=()=>boards.map(([role,r],i)=>{
+    const depth=+$('#depth').value, full=r.queueFrames>=depth;
+    const key=boardKey['ABC'.indexOf(role)];
+    return note(key-(full?12:0),i*.25,full ? .1 : .24+.32*(1-r.queueFrames/depth));
+  });
+  $('#depth').oninput=()=>{change();sound.play();};
+  change();
   $('#study').hidden=false;
 }
 study().catch(()=>{$('#study').hidden=true});
@@ -436,7 +518,24 @@ async function releaseViewer() {
     });
     wave.innerHTML=svg;
   }
-  function select(id,i) {
+  bitNotes=()=>{
+    // Slow down the captured bits. Keep the replay inside a contiguous run.
+    const score=[], run=data.modes[mode], k=q>>8;
+    const lo=(k-(k>1 && data.frames[k-1]===data.frames[k]-1?1:0))*256;
+    const hi=(k+(data.frames[k+1]===data.frames[k]+1?2:1))*256;
+    const start=Math.min(hi-8,Math.max(lo,q-3));
+    for(let i=start;i<start+8;i++){
+      const t=(i-start)*.128;
+      score.push(note(38,t,.094,i===q ? .9 : .4));
+      boards.forEach((_,lane)=>{
+        if (!pattern(lane,i).includes('1'))return;
+        const bit=Number(run.rx[0][i])>>(2-lane)&1;
+        score.push(note(boardKey[lane]+12*bit,t,.18,i===q ? .95 : .56));
+      });
+    }
+    return score;
+  };
+  function select(id,i,listen=true) {
     mode=id;
     q=Math.max(+range.min,Math.min(+range.max,i));
     const k=q>>8, run=data.modes[id], edge=id==='guard' && boundaries.get(q);
@@ -469,6 +568,7 @@ async function releaseViewer() {
       $('#r38Resolution').textContent=`Apparent overlap ${-hit.estimate_ns} ns. One sample per board changes it by ${hit.bin_ns} ns. The traces have independent time bases.`;
     }
     draw();
+    if(listen)sound.play();
   }
   range.oninput=()=>select(mode,+range.value);
   frame.onchange=()=>select(mode,+frame.value*256+q%256);
@@ -478,7 +578,7 @@ async function releaseViewer() {
   $('#r38Forward').onclick=()=>select(mode,q+1);
   $('#r38Worst').onclick=()=>select('guard',6784);
   $('#r38Wrap').onclick=()=>select('guard',1280);
-  select('missed',runs.missed[1]);
+  select('missed',runs.missed[1],false);
   new ResizeObserver(draw).observe(wave);
 }
 function showRelease() {

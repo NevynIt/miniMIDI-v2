@@ -1,10 +1,16 @@
 if (new URLSearchParams(location.search).has('four')) {
   document.title='Four ports · Probe Hub · miniMIDI Labs';
-  document.querySelector('body > main').hidden=true;
+  document.querySelector('body > main').remove();
   document.body.style.background='#f2f6f5';
   const shadow=document.querySelector('#r74').attachShadow({mode:'open'});
   shadow.append(document.querySelector('#four-template').content.cloneNode(true));
   const el=id=>shadow.getElementById(id);
+  // On Pages both simulations share index.html, so preserve the current path.
+  if (!location.pathname.endsWith('/simulator.html')) {
+    const home=shadow.querySelector('a[href="./"]');
+    home.href='./inspector.html';
+    home.textContent='Inspector';
+  }
   const names=['WeAct RP2350B','YD B · RP2040','YD C · RP2040','Zero · UART only'];
   const colors=['#087367','#315fb6','#914f15','#803d85'];
   const ink=['#65e6bf','#8dc5ff','#ffbf71','#eda8ee'];
@@ -81,7 +87,7 @@ if (new URLSearchParams(location.search).has('four')) {
       row.innerHTML=`<button class="name" aria-label="Inspect P${n}"><span>P${n}</span><span><strong></strong><small></small></span></button><div class="count"><span></span><small></small></div><button class="select"></button>`;
       el('ports').append(row);
       const q=selector=>row.querySelector(selector);
-      q('.name').onclick=()=>{focus=n;paint();};
+      q('.name').onclick=()=>{focus=n;paint();sound.play();};
       q('.select').onclick=()=>{focus=n;run(state(0)===n?10:6);};
       rows.push(q);
     }
@@ -118,11 +124,32 @@ if (new URLSearchParams(location.search).has('four')) {
       el('stale').disabled=!state(7);
       drawMap(get(focus,0));
     }
+    const {note}=ProbeSound;
+    const losses=()=>rows.map((_,i)=>get(i+1,5));
+    function score(before=losses(),refused=false) {
+      const part=[];
+      for(let n=1;n<=4;n++){
+        const key=[50,54,57,62][n-1], t=.16*(n-1);
+        if(!get(n,2)) continue;
+        const lost=get(n,5)>before[n-1];
+        // Port sets the bass, the attached fixture sets its upper voice.
+        const level=focus===n?1:.58;
+        part.push(note(key-(lost?12:0),t,lost ? .095 : .38,level));
+        if(!lost)part.push(note([62,66,69,74][get(n,0)],t+.045,.22,level*.7));
+        if(get(n,4)&&!lost)part.push(note(key+12,t+.1,.12,.32));
+        if(state(0)===n)part.push(note(key+12,.68,.38));
+      }
+      for(let i=0;i<state(2);i++)part.push(note(74,.86+.09*i,.12,.55));
+      if(refused)part.push(note(57,.79,.18),note(54,.95,.23));
+      return part;
+    }
+    const sound=ProbeSound.mount(shadow,score);
     function run(action,arg=0,n=focus) {
-      const result=act(action,n,arg);
+      const before=losses(), result=act(action,n,arg);
       el('event').textContent=result;
       el('event').classList.toggle('warn',/refused|Busy|ERROR|lost|invalid/.test(result));
       paint();
+      sound.play(()=>score(before,/refused|Busy|ERROR|first/.test(result)));
     }
     el('face').onclick=()=>{rear=false;paint();};
     el('back').onclick=()=>{rear=true;paint();};

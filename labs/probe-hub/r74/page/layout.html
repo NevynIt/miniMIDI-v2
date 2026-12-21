@@ -2,14 +2,14 @@
   <a class="brand" href="/minimidi" aria-label="miniMIDI Labs index">
     <svg viewBox="0 0 34 32" width="32" height="32" aria-hidden="true"><path d="M3 19V9m7-5v24m7-16v11m7-18v21m7-15v8" fill="none" stroke="#73e8c8" stroke-linecap="round" stroke-width="3.5"/></svg>
     miniMIDI <small>LABS</small></a>
-  <a href="./">Probe Hub</a><a href="./simulator.html">Three ports</a><a class="here" href="?four">Four ports</a>
-  <span class="offline">OFFLINE · WASM</span>
+  <nav><a href="./">Probe Hub</a><a href="?">Three ports</a><a class="here" href="?four">Four ports</a></nav>
+  <span class="offline">OFFLINE · WASM</span><button class="sound-toggle" type="button" aria-pressed="false">Enable sound</button>
 </div></header>
 <main class="wrap">
   <div class="row lead">
     <div><small>R74 &nbsp; / &nbsp; SPARE RP2040-ZERO</small>
     <h1>Four serial links, one debugger</h1>
-    <p>Move a board to another socket. Check which requests survive the swap.</p></div>
+    <p>Move a board between sockets. Hear each port in order and listen for a short low note when bytes drop.</p></div>
     <button id="restart">↺ &nbsp; Start over</button>
   </div>
   <div id="loading" role="status">Starting the local simulation…</div>

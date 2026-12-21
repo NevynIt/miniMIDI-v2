@@ -1,7 +1,7 @@
 function bind() {
   for(let n=64;n<=8192;n*=2) $('size').add(new Option(n.toLocaleString('en-US')+' frames',n));
   all('[data-scene]').forEach(button=>button.onclick=()=>load(button.dataset.scene));
-  all('[data-view]').forEach(button=>button.onclick=()=>{setMode(button.dataset.view);drawWave();});
+  all('[data-view]').forEach(button=>button.onclick=()=>{setMode(button.dataset.view);drawWave();preview.play();});
   for(const name of ['link','lane','port','gain']) $(name).oninput=e=>{
     state[name]=+e.target.value;
     render();
@@ -14,12 +14,18 @@ function bind() {
   };
   $('position').oninput=e=>move(+e.target.value);
   $('start').onchange=e=>move(Math.round(+e.target.value));
-  $('prev').onclick=()=>move(state.first-state.n/2);
-  $('next').onclick=()=>move(state.first+state.n/2);
+  $('prev').onclick=()=>{move(state.first-state.n/2);preview.play();};
+  $('next').onclick=()=>{move(state.first+state.n/2);preview.play();};
   $('flood').onchange=e=>{state.flood=Number(e.target.checked); render();};
   $('clip').onclick=()=>cursor(state.first+data.stats[9],true);
   $('reset').onclick=()=>load(scene);
   $('timingLink').onclick=()=>{$('cost').open=true;};
+  for(const name of ['link','lane','port','gain','size','start','position','flood'])
+    $(name).addEventListener('change',()=>preview.play());
+  $('screen').onpointerup=listenAtCursor;
+  $('screen').onkeyup=e=>{
+    if (/^(Arrow|Home|End)/.test(e.key)) listenAtCursor();
+  };
   $('screen').onkeydown=e=>{
     const step=e.shiftKey?32:1;
     const dest={Home:state.first,End:state.first+state.n-1,
@@ -48,8 +54,9 @@ function bind() {
   $('fft').onpointerleave=()=>{hot=-1;spectrum();};
   new ResizeObserver(()=>{drawWave();spectrum();}).observe(document.querySelector('.compare'));
 }
+let wasm;
 try {
-  const wasm=new WebAssembly.Module(Uint8Array.from(atob(packet),ch=>ch.charCodeAt(0)));
+  wasm=new WebAssembly.Module(Uint8Array.from(atob(packet),ch=>ch.charCodeAt(0)));
   if(WebAssembly.Module.imports(wasm).length) throw Error('Expected an isolated module.');
   api=new WebAssembly.Instance(wasm).exports;
   api._initialize();
