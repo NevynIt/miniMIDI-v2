@@ -1,0 +1,15 @@
+set(generated88 "${r88}/../build/r88")
+target_sources(mm_usb PRIVATE "${r88}/target.cpp" "${r88}/render.cpp" "${r88}/solo.cpp")
+target_include_directories(mm_usb PRIVATE "${generated88}" "${r88}/../ensemble/dsp-vm/include")
+target_link_libraries(mm_usb upstream)
+set_source_files_properties("${r88}/solo.cpp" PROPERTIES COMPILE_OPTIONS -Os)
+if(R88 STREQUAL "both")
+    file(READ "${CMAKE_BINARY_DIR}/duet.ld" studio_layout)
+    string(REPLACE "EXCLUDE_FILE(*device.cpp.o" "EXCLUDE_FILE(*render.cpp.o *device.cpp.o" studio_layout "${studio_layout}")
+    file(WRITE "${CMAKE_BINARY_DIR}/switch.ld" "${studio_layout}")
+    pico_set_linker_script(mm_usb "${CMAKE_BINARY_DIR}/switch.ld")
+    add_custom_command(OUTPUT "${generated88}/solo_drive.h"
+        COMMAND Python3::Interpreter "${r88}/../pico-drive/pack.py" "${generated88}/solo_drive.h" "${r88}/START.HTM" --label SOLO
+        DEPENDS "${r88}/START.HTM" "${r88}/../pico-drive/pack.py" VERBATIM)
+    target_sources(mm_usb PRIVATE "${generated88}/solo_drive.h")
+endif()

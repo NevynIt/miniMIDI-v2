@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>miniMIDI Solo · Soft Keys</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#143432;font:15px/1.45 system-ui,sans-serif}
+main{width:min(760px,94%);margin:26px auto}a{color:inherit;text-decoration:none}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(34px,6vw,48px);letter-spacing:-.05em;line-height:1;margin:7px 0 15px}
+header a{font-size:21px;font-weight:800;letter-spacing:-.05em}
+button,input{font:inherit;color:inherit;min-width:0}button{background:white;border:1px solid #b5c7be;min-height:42px;border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:650}
+button:hover{border-color:#319974}button:disabled{opacity:.55;cursor:default}
+.primary{background:#ccfa78;color:#143432;border:0}
+#panel{background:#103332;color:white;border-radius:19px;padding:clamp(14px,4vw,25px);margin:16px 0}
+#panel button{color:#143432}small{font:600 12px monospace;letter-spacing:.04em}
+#panel small{color:#ccfa78}label{display:flex;align-items:center;gap:8px}
+input[type=range]{width:clamp(90px,18vw,148px);accent-color:#ccfa78}output{min-width:3ch}
+#piano{height:142px;position:relative;display:flex;gap:3px;margin:12px 0;user-select:none;touch-action:none}
+#piano button{flex:1;background:#fffdf5;display:flex;align-items:end;justify-content:center;padding:0 0 8px;border:0;border-radius:4px 4px 8px 8px;touch-action:none}
+#piano button.black{position:absolute;background:#061b1b;color:white;top:0;transform:translateX(-50%);width:8%;height:62%}
+#piano button.down{background:#ccfa78;color:#143432}
+#status{font:13px/1.55 monospace;overflow-wrap:anywhere;min-height:1.55em}
+form{display:flex;gap:7px;margin:8px 0}form input{border:1px solid #b5c7be;border-radius:9px;padding:10px;flex:1;font:14px monospace}
+#reply{white-space:pre-wrap;overflow-wrap:anywhere;background:#dcece3;padding:11px;border-radius:9px;margin:0}
+p{margin:8px 0}summary{cursor:pointer;font-weight:650}details{margin-top:16px}
+#return{margin-top:10px}code{font-size:13px}
+@media(max-width:440px){header a{font-size:18px}button{padding:7px 10px}#piano{height:114px}}
+body.preview{background:transparent}body.preview main{margin:0 auto;width:100%}body.preview header a{display:none}
+body.preview #panel{margin-top:10px}
+</style>
+<main>
+<header>
+<a href="/minimidi" aria-label="miniMIDI index">∿ miniMIDI <span style="font-weight:400">Solo</span></a>
+<small id="source">USB · 48 kHz mono</small>
+<button class="primary" id="link">Connect Solo</button>
+</header>
+<section id="panel">
+<small>01　/　FOUR VOICES · ONE SYNTH</small>
+<div class="row"><h1>Soft Keys</h1>
+<label>Level <input id="level" type="range" min="0" max="127" value="96" disabled><output id="gain">96</output></label></div>
+<div id="piano" aria-label="Soft Keys keyboard"></div>
+<div class="row"><span id="status" role="status">Play from your DAW or connect the page.</span><button id="stop" disabled>All off</button></div>
+</section>
+<b>Serial Lua</b>
+<form id="terminal"><input id="line" aria-label="Lua command" value="return mm.status()" maxlength="251" spellcheck="false"><button id="run" disabled>Run</button></form>
+<pre id="reply" aria-live="polite">Try mm.level(78) or return 6 * 7</pre>
+<details><summary>Play, record and recover</summary>
+<p id="guide">Send MIDI to Soft Keys. Record one channel from Solo mono at 48 kHz, 16-bit. This page never opens a microphone or speakers. Use Chrome or Edge for Web Serial.</p>
+<p>The white keys follow A S D F G H J K. Try <code>mm.note(60,96)</code>, then <code>mm.note(60,0)</code>. Read the applied level with <code>return mm.level()</code>.</p>
+<p id="recovery">Switching reboots the board. Reopen START.HTM on the new drive. A power cycle also brings back Studio. Serial recovery commands are REBOOT and BOOTSEL.</p>
+</details>
+<button id="return" disabled>Return to Studio ↗</button>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const model=window.frameElement?.soloModel;
+let port,reader,writer,online=false,cache="",chain=Promise.resolve(),generation=0;
+const held=new Set(),keys=new Map();
+const display=s=>$("status").textContent=s;
+if(model){
+  document.body.classList.add("preview");
+  $("source").textContent="WASM · silent simulation";
+  $("link").textContent="Start Solo";
+  $("guide").textContent="This preview generates digital samples in memory. The physical Solo profile presents one MIDI destination and one mono audio input to your recording app.";
+  $("recovery").textContent="Return to Studio models a reboot. Only Solo’s synth and Lua run inside this preview.";
+}
+function enabled(on){
+  online=on;
+  $("link").textContent=on?"Disconnect":model?"Start Solo":"Connect Solo";
+  for(const el of document.querySelectorAll("button:not(#link),#level"))el.disabled=!on;
+  if(!on){held.clear();for(const el of keys.values())el.classList.remove("down");}
+}
+async function close(message){
+  generation++;
+  enabled(false);
+  const old=port,r=reader,w=writer;
+  reader=writer=port=null;cache="";
+  try{await r?.cancel();}catch{}
+  try{r?.releaseLock();w?.releaseLock();}catch{}
+  try{await old?.close();}catch{}
+  if(model)model.drop();
+  display(message);
+}
+async function ask(s){
+  if(model)return model.send(s);
+  await writer.write(new TextEncoder().encode(s+"\n"));
+  while(!cache.includes("\n")){
+    let timer;
+    const timeout=new Promise((_,fail)=>{timer=setTimeout(()=>fail(Error("Reply lost. Reconnect for readback.")),1800)});
+    const {value,done}=await Promise.race([reader.read(),timeout]).finally(()=>clearTimeout(timer));
+    if(done)throw Error("Disconnected");
+    cache+=new TextDecoder().decode(value);
+    if(cache.length>512)throw Error("Unexpected reply");
+  }
+  const i=cache.indexOf("\n"),result=cache.slice(0,i).trim();
+  cache=cache.slice(i+1);
+  return result;
+}
+async function readback(){
+  const raw=await ask("status");
+  const m=/^solo level=(\d+) rev=(\d+) voices=(\d+)/.exec(raw);
+  if(!m)throw Error("Choose miniMIDI Solo");
+  $("level").value=$("gain").textContent=m[1];
+  display(m[3]+"/4 voices · revision "+m[2]);
+}
+function queue(fn){
+  const g=generation;
+  chain=chain.then(()=>g===generation&&online?fn():undefined).catch(e=>close(e.message));
+  return chain;
+}
+$("link").onclick=async()=>{
+  $("link").disabled=true;
+  try{
+    if(online){await chain;await close("Console disconnected");return;}
+    if(model)model.send("profile solo");
+    else {
+      if(!navigator.serial)throw Error("Open in Chrome or Edge for Web Serial.");
+      port=await navigator.serial.requestPort({filters:[{usbVendorId:0xcafe,usbProductId:0x4088}]});
+      await port.open({baudRate:115200});await port.setSignals({dataTerminalReady:true});
+      reader=port.readable.getReader();writer=port.writable.getWriter();
+      await new Promise(resolve=>setTimeout(resolve,70));
+    }
+    await readback();enabled(true);
+  }catch(e){await close(e.message);}
+  finally{$("link").disabled=false;}
+};
+// Do not queue polls behind a slow edit or a disappearing CDC port.
+let polling=false;
+setInterval(()=>{
+  if(!online||polling||document.hidden||$("level").matches(":active"))return;
+  polling=true;
+  queue(readback).finally(()=>polling=false);
+},500);
+function play(k,down){
+  if(!online||held.has(k)===down)return;
+  if(down)held.add(k);else held.delete(k);
+  keys.get(k).classList.toggle("down",down);
+  queue(async()=>{
+    const r=await ask("mm.note("+k+","+(down?100:0)+")");
+    if(r!=="OK")throw Error(r);
+    await readback();
+  });
+}
+function release(){for(const k of held)play(k,false);}
+const letters="awsedftgyhujk";
+let white=0;
+for(let i=0;i<13;i++){
+  const k=60+i,b=document.createElement("button");
+  b.textContent=letters[i].toUpperCase();
+  b.setAttribute("aria-label","MIDI "+k);
+  if([1,3,6,8,10].includes(i)){b.className="black";b.style.left=12.5*white+"%";}else white++;
+  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);play(k,true)};
+  b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>play(k,false);
+  let keyed=false;
+  b.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){keyed=true;play(k,true)}};
+  b.onkeyup=e=>{if(e.key===" "||e.key==="Enter"){keyed=false;play(k,false)}};
+  b.onblur=()=>{if(keyed){keyed=false;play(k,false)}};
+  keys.set(k,b);$("piano").append(b);
+}
+window.onkeydown=e=>{
+  const i=letters.indexOf(e.key.toLowerCase());
+  if(i>=0&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.target.tagName!=="INPUT")play(60+i,true);
+};
+window.onkeyup=e=>{const i=letters.indexOf(e.key.toLowerCase());if(i>=0)play(60+i,false);};
+window.onblur=release;
+$("level").oninput=e=>$("gain").textContent=e.target.value;
+$("level").onchange=e=>{const n=e.target.value;queue(async()=>{await ask("mm.level("+n+")");await readback()})};
+$("stop").onclick=()=>{release();queue(async()=>{await ask("mm.panic()");await readback()})};
+$("terminal").onsubmit=e=>{
+  e.preventDefault();const s=$("line").value;
+  if(!/^[ -~]{1,251}$/.test(s)||!s.trim()){ $("reply").textContent="Use one line of Lua.";return; }
+  queue(async()=>{$("reply").textContent=await ask("lua "+s);await readback()});
+};
+$("return").onclick=()=>queue(async()=>{
+  const r=await ask("profile studio");
+  if(r!=="OK"){$("reply").textContent="This build only contains Solo.";return;}
+  await close(model?"Studio selected · simulated reboot":"Open START.HTM on the Studio drive.");
+});
+enabled(false);
+</script>
+</html>

@@ -20,6 +20,12 @@ from studio import AUDIO, PCM, midi, route, voice
 FILES = {
     "/": "web/index.html",
     "/covers.js": "studio/covers.js",
+    "/solo.js": "web/solo.js",
+    "/solo-core.js": "build/r88/wasm/model.js",
+    "/solo.htm": "r88/START.HTM",
+    "/solo-sizes.json": "r88/results/sizes.json",
+    "/studio-solo-pico.uf2": "artifacts/miniMIDI-Studio-Solo-pico.uf2",
+    "/studio-solo-pico2.uf2": "artifacts/miniMIDI-Studio-Solo-pico2.uf2",
     "/weact.js": "web/weact.js",
     "/miniMIDI-WeAct-Studio.uf2": "artifacts/miniMIDI-WeAct-Studio.uf2",
     "/miniMIDI-WeAct-Studio.zip": "artifacts/miniMIDI-WeAct-Studio.zip",

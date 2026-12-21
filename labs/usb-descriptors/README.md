@@ -2,6 +2,10 @@
 
 **[miniMIDI Studio](STUDIO.md)** · **[Pico RP2040 UF2](artifacts/miniMIDI-studio-pico.uf2)** · **[Pico 2 RP2350 UF2](artifacts/miniMIDI-studio-pico2.uf2)** · [Listen to all six sets with live CPU traces](https://nevynit.github.io/miniMIDI-v2/studio/Studio.html) · [Measurements](artifacts/studio-results.json)
 
+**[R88 · Studio + Solo](https://ai.dweomyr.it/minimidi/usb-descriptors/#solo)** · [Pico UF2](artifacts/miniMIDI-Studio-Solo-pico.uf2) · [Pico 2 UF2](artifacts/miniMIDI-Studio-Solo-pico2.uf2) · [Build sizes and recovery](r88/README.md)
+
+Try the silent WASM keyboard online. For the firmware preview, hold BOOTSEL while connecting USB and copy the matching UF2. Open **STUDIO → START.HTM**, connect, save your work and choose **Switch to Solo**. After reboot, open **SOLO → START.HTM** for four voices, one mono recording channel and serial Lua. Tested offline. Physical USB and reboot checks are pending.
+
 **[R84 · Studio reconnect](https://ai.dweomyr.it/minimidi/usb-descriptors/#sessions)** · Inspect three control disconnects while Glass Tide plays on A. [All 166,416 stereo frames matched](r84/README.md).
 
 **[R45 · A note’s round trip](https://ai.dweomyr.it/minimidi/usb-descriptors/#timing)** · [APC keys → C → Studio Zero → digital return](r45/README.md). Compare idle and busy pads, note by note.

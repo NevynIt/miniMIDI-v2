@@ -1,7 +1,20 @@
 #include "tusb.h"
 #include <cstring>
+#ifdef R88_BOTH
+#include "../r88/hooks.hpp"
+namespace solo_drive {
+#include "solo_drive.h"
+}
+#endif
 namespace {
 #include "drive_image.h"
+unsigned capacity() {
+#ifdef R88_BOTH
+    if (r88::solo())
+        return solo_drive::sectors;
+#endif
+    return sectors;
+}
 bool ejected;
 } // namespace
 unsigned disk_reads;
@@ -20,7 +33,7 @@ bool tud_msc_test_unit_ready_cb(uint8_t lun) {
     return !ejected;
 }
 void tud_msc_capacity_cb(uint8_t, uint32_t* n, uint16_t* s) {
-    *n = sectors;
+    *n = capacity();
     *s = 512;
 }
 bool tud_msc_start_stop_cb(uint8_t, uint8_t, bool start, bool load) {
@@ -32,16 +45,24 @@ bool tud_msc_is_writable_cb(uint8_t) {
     return false;
 }
 int32_t tud_msc_read10_cb(uint8_t lun, uint32_t block, uint32_t off, void* out, uint32_t n) {
-    if (lun || block >= sectors || off >= 512 || n > 512 - off || ejected) {
+    if (lun || block >= capacity() || off >= 512 || n > 512 - off || ejected) {
         tud_msc_set_sense(lun, SCSI_SENSE_ILLEGAL_REQUEST, 0x21, 0);
         return -1;
     }
     const auto pos = block * 512 + off;
-    unsigned stored = pos < sizeof image ? sizeof image - pos : 0;
+    const uint8_t* data = image;
+    unsigned length = sizeof image;
+#ifdef R88_BOTH
+    if (r88::solo()) {
+        data = solo_drive::image;
+        length = sizeof solo_drive::image;
+    }
+#endif
+    unsigned stored = pos < length ? length - pos : 0;
     if (stored > n)
         stored = n;
     if (stored)
-        memcpy(out, image + pos, stored);
+        memcpy(out, data + pos, stored);
     if (stored < n)
         memset(static_cast<uint8_t*>(out) + stored, 0, n - stored);
     ++disk_reads;

@@ -1525,3 +1525,41 @@ footer {
 }
 #s84-report details p { margin:10px 0 0; max-width:80ch; }
 #s84-controls p { margin:9px 0 13px; }
+
+/* R88 · Solo */
+.in-solo :is(.ensemble,.connect,footer span:last-child), .solo-badge { display:none; }
+.in-solo .solo-badge { display:block; justify-self:end; color:var(--green); font:bold 12px var(--mono); }
+#solo-view { margin:28px auto; }
+#solo-title { font-size:clamp(32px,4.2vw,50px); line-height:1.04; letter-spacing:-.04em; margin:9px 0; }
+#solo-guide { background:var(--lime); color:var(--ink); }
+.solo-grid { display:grid; grid-template-columns:1.17fr 1fr; gap:16px; }
+.solo-grid article { min-width:0; }
+#solo-ui { display:block; width:100%; min-height:380px; height:446px; border:0; }
+#solo-bars { margin:15px 0 10px; }
+.solo-bar { display:flex; flex-wrap:wrap; gap:5px; justify-content:space-between; margin:12px 0; font-size:14px; }
+.solo-bar span { font:13px/1.5 var(--mono); }
+.solo-bar i { width:100%; height:9px; background:#eef1e8; }
+.solo-bar em { display:block; background:#80bcaa; height:100%; }
+.solo-bar i, .solo-bar em { border-radius:9px; }
+.solo-bar:nth-child(3) em { background:var(--green); }
+.solo-bar:last-child em { background:#a074ca; }
+.solo-boards { display:flex; gap:4px; }
+.solo-boards button { min-height:35px; padding:0 12px; }
+.solo-boards [aria-pressed="true"], #solo-kit .button:first-child { background:var(--ink); color:#fff; }
+.solo-io { width:100%; text-align:left; border-collapse:collapse; font-size:14px; margin:8px 0; }
+.solo-io :is(th,td) { padding:5px 1px; border-bottom:1px solid var(--line); }
+.solo-io :is(th,td):last-child { color:var(--green); font-weight:600; }
+#solo-view .s84-panel p { margin:9px 0 14px; }
+#solo-view .s84-panel p:last-child { margin-bottom:0; }
+.solo-readout { margin-top:14px; padding:14px; background:#edf3ee; border-radius:14px; }
+#solo-phrase { min-height:34px; }
+#solo-wave { width:100%; height:80px; display:block; margin-top:8px; }
+#solo-wave path { stroke:#00785f; stroke-width:2.6px; }
+#solo-meter { font:13px/1.4 var(--mono); }
+@media (max-width:920px) { .solo-grid { grid-template-columns:1fr; } }
+@media (min-width:1000px) and (max-width:1110px) {
+  .mast { grid-template-columns:1fr auto; padding:10px 0; }
+  nav { grid-row:2; grid-column:span 2; }
+}
+@media (max-width:800px) { nav button {flex-basis:18%;} }
+@media (max-width:485px) { nav button {flex-basis:29%;} .solo-io {font-size:12px;} }

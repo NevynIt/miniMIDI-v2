@@ -39,7 +39,9 @@
           <button data-page="weact">WeAct</button>
           <button data-page="timing">Latency</button>
           <button data-page="sessions">Reconnect</button>
+          <button data-page="solo">Solo</button>
         </nav>
+        <span class="solo-badge">R88 · Offline</span>
         <span class="s84-badge">Studio · R84</span>
         <span class="r45-badge">Silent trace</span>
         <span class="w80-badge">Device preview</span>
@@ -64,6 +66,64 @@
         <a href="ensemble-pico.uf2" download="miniMIDI-ensemble-pico.uf2">Pico ↓</a>
         <a href="ensemble-pico2.uf2" download="miniMIDI-ensemble-pico2.uf2">Pico 2 ↓</a></span>
       </div>
+      <section id="solo-view" aria-labelledby="solo-title" hidden>
+        <div class="r45-hero">
+          <div>
+            <p class="r45-caption">R88　/　One firmware · Two USB profiles</p>
+            <h1 id="solo-title">One synth. One track.</h1>
+            <p>Send a chord over MIDI. Take a mono track back. Switch to Studio when you need the band.</p>
+          </div>
+          <a class="button" href="#solo-kit" id="solo-guide">Get the builds ↓</a>
+        </div>
+        <div class="solo-grid">
+          <article class="s84-panel">
+            <iframe title="Solo keyboard and Lua console" id="solo-ui" allow="microphone 'none'; camera 'none'; midi 'none'; serial 'none'"></iframe>
+            <div class="solo-readout">
+              <div class="between"><b>Mono return</b><button id="solo-phrase" disabled>Capture a chord</button></div>
+              <svg id="solo-wave" viewBox="0 0 640 96" preserveAspectRatio="none" role="img" aria-label="Digital mono sample peaks"><path/></svg>
+              <p id="solo-meter" role="status">Loading the silent model…</p>
+            </div>
+          </article>
+          <article class="s84-panel">
+            <div class="between">
+              <h2>Linked size</h2>
+              <div class="solo-boards" role="group" aria-label="Compare boards">
+                <button data-chip="pico" aria-pressed="true">Pico</button><button data-chip="pico2" aria-pressed="false">Pico 2</button>
+              </div>
+            </div>
+            <p id="solo-chip"></p>
+            <div id="solo-bars"></div>
+            <p id="solo-delta"></p>
+            <h2>What the computer sees</h2>
+            <table class="solo-io">
+              <thead><tr><th>USB</th><th>Studio</th><th>Solo</th></tr></thead>
+              <tbody>
+                <tr><td>MIDI</td><td>2 in + 2 out</td><td>1 destination</td></tr>
+                <tr><td>Record</td><td>Stereo</td><td>Mono</td></tr>
+                <tr><td>PC playback</td><td>Stereo</td><td>Off</td></tr>
+                <tr><td>Endpoints¹</td><td>10</td><td>7</td></tr>
+                <tr><td>Est. USB RAM</td><td>1,792 B</td><td>1,216 B</td></tr>
+                <tr><td>Drive + Lua</td><td>Yes</td><td>Yes</td></tr>
+              </tbody>
+            </table>
+            <p>¹ Endpoint directions excluding control EP0. Both profiles use fixed-point 16-bit audio at 48 kHz.</p>
+          </article>
+        </div>
+        <div class="s84-panel" id="solo-kit">
+          <h2>Studio + Solo · Offline preview</h2>
+          <p>These stock-board builds passed compilation and host tests. USB timing, recovery and enumeration on real hardware still need verification.</p>
+          <div class="s84-buttons">
+            <a class="button" href="studio-solo-pico.uf2" download="miniMIDI-Studio-Solo-pico.uf2">Pico · RP2040 ↓</a>
+            <a class="button" href="studio-solo-pico2.uf2" download="miniMIDI-Studio-Solo-pico2.uf2">Pico 2 · RP2350 ↓</a>
+          </div>
+          <p>Open <b>STUDIO → START.HTM</b>, connect and save your work. Choose <b>Switch to Solo</b>. After reboot open <b>SOLO → START.HTM</b>. Select Soft Keys as your MIDI destination and Solo mono as the recording input.</p>
+          <p><b>Return to Studio</b> reboots the board. A power cycle also restores Studio. Serial <code>REBOOT</code> and <code>BOOTSEL</code> remain available.</p>
+          <details><summary>What is simulated?</summary>
+            <p>The preview uses the on-drive page with the same C++ synth and Lua in WASM. The chord sends MIDI packets directly to that model and plots its samples. No sound device or Pico is opened. Returning to Studio tests profile selection only.</p>
+            <p>In a separate host test, the SDK’s TinyUSB class drivers handled 400 mono packets, two recording starts, two serial disconnects and both read-only volumes. The controller was simulated.</p>
+          </details>
+        </div>
+      </section>
       <section id="sessions-view" aria-labelledby="s84-title" hidden>
         <div class="r45-hero">
           <div>

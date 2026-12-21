@@ -1,0 +1,2 @@
+Both extracted START.HTM files passed offline with mock serial transport.
+Hosted page OK http://172.28.0.2:8111/ 13 widths, both boards, WASM MIDI, Lua gain, DTR, return and index links.

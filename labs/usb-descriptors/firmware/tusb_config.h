@@ -1,4 +1,7 @@
 #pragma once
+#ifdef R88_MIN
+#include "../r88/min_config.h"
+#else
 #include "profile.h"
 #define CFG_TUSB_RHPORT0_MODE (OPT_MODE_DEVICE | OPT_MODE_FULL_SPEED)
 #define CFG_TUD_ENDPOINT0_SIZE 64
@@ -18,7 +21,15 @@
 #define CFG_TUD_AUDIO_ENABLE_FEEDBACK_EP 1
 #define CFG_TUD_AUDIO_ENABLE_FEEDBACK_FORMAT_CORRECTION 0
 #define CFG_TUD_AUDIO_EP_IN_FLOW_CONTROL 0
+#ifdef R88_BOTH
+#ifdef __cplusplus
+extern "C"
+#endif
+unsigned r88_audio_len(void);
+#define CFG_TUD_AUDIO_FUNC_1_DESC_LEN r88_audio_len()
+#else
 #define CFG_TUD_AUDIO_FUNC_1_DESC_LEN MM_AUDIO_LEN
+#endif
 #define CFG_TUD_AUDIO_FUNC_1_N_AS_INT 2
 #define CFG_TUD_AUDIO_FUNC_1_CTRL_BUF_SZ 64
 #define CFG_TUD_AUDIO_FUNC_1_EP_IN_SZ_MAX MM_MAX_PACKET
@@ -27,3 +38,4 @@
 #define CFG_TUD_AUDIO_FUNC_1_EP_IN_SW_BUF_SZ (MM_MAX_PACKET*2)
 #define CFG_TUD_AUDIO_FUNC_1_N_CHANNELS_RX MM_CHANNELS
 #define CFG_TUD_AUDIO_FUNC_1_N_CHANNELS_TX MM_CHANNELS
+#endif

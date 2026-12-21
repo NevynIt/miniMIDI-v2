@@ -35,8 +35,15 @@ function showError(message) {
   if (message) $("error").scrollIntoView({ block: "nearest" });
 }
 let hub;
-const reports = ["concert", "roles", "hub", "weact", "timing", "sessions"];
+const reports = ["concert", "roles", "hub", "weact", "timing", "sessions", "solo"];
 function view(id) {
+  if (id === "solo" && !$("solo-module")) {
+    const script = document.createElement("script");
+    script.id = "solo-module";
+    script.src = "solo.js";
+    script.onerror = () => showError("Could not load Solo. Reload the page to retry.");
+    document.head.append(script);
+  }
   if (page === "hub" && id !== page) hub?.stop();
   if (page === "bench" && id !== page) studio.stop();
   if (page === "concert" && id !== page) concert.stop();

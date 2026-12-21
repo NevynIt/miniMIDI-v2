@@ -1,0 +1,251 @@
+{
+  "studio": {
+    "configBytes": 439,
+    "interfaces": 8,
+    "directions": 10,
+    "endpoints": {
+      "81": [
+        5,
+        196,
+        1
+      ],
+      "02": [
+        5,
+        196,
+        2
+      ],
+      "82": [
+        17,
+        4,
+        2
+      ],
+      "83": [
+        3,
+        8,
+        3
+      ],
+      "04": [
+        2,
+        64,
+        4
+      ],
+      "84": [
+        2,
+        64,
+        4
+      ],
+      "05": [
+        2,
+        64,
+        6
+      ],
+      "85": [
+        2,
+        64,
+        6
+      ],
+      "06": [
+        2,
+        64,
+        7
+      ],
+      "86": [
+        2,
+        64,
+        7
+      ]
+    },
+    "dpram": 1792,
+    "periodicNs": 349803
+  },
+  "solo": {
+    "configBytes": 287,
+    "interfaces": 7,
+    "directions": 7,
+    "endpoints": {
+      "81": [
+        13,
+        96,
+        1
+      ],
+      "83": [
+        3,
+        8,
+        2
+      ],
+      "04": [
+        2,
+        64,
+        3
+      ],
+      "84": [
+        2,
+        64,
+        3
+      ],
+      "05": [
+        2,
+        64,
+        5
+      ],
+      "06": [
+        2,
+        64,
+        6
+      ],
+      "86": [
+        2,
+        64,
+        6
+      ]
+    },
+    "dpram": 1216,
+    "periodicNs": 99925
+  },
+  "mono": {
+    "frames": 48000,
+    "peak": 4179,
+    "nonzero": 41114,
+    "sha256": "07eb4dd9353428b6dfc78984864d1c06a17a6f7451489f8af2cafa6eae4d5dd8"
+  },
+  "pico": {
+    "stock": {
+      "flash": 1455140,
+      "linkedRam": 183824,
+      "stacks": 12288,
+      "ramWithStacks": 196112,
+      "heapSpan": 70128,
+      "unmapped": 4096,
+      "beforeProjects": 576476,
+      "uf2Bytes": 2910720,
+      "sha256": "32057b20b5cc9cb33c7bdedff66a43050bb9bb5fb734150f910f7fd999706ef4",
+      "startBytes": 768770,
+      "driveInFlash": 1005104
+    },
+    "guard": {
+      "flash": 1456756,
+      "linkedRam": 184044,
+      "stacks": 12288,
+      "ramWithStacks": 196332,
+      "heapSpan": 69908,
+      "unmapped": 4096,
+      "beforeProjects": 574860,
+      "uf2Bytes": 2913792,
+      "sha256": "09a1b1e6b0f9d407a5a333138805a430dfcc8a361e8400556f95abc215c7af16",
+      "startBytes": 768770,
+      "driveInFlash": 1005104
+    },
+    "solo": {
+      "flash": 178244,
+      "linkedRam": 53508,
+      "stacks": 12288,
+      "ramWithStacks": 65796,
+      "heapSpan": 200444,
+      "unmapped": 4096,
+      "beforeProjects": 1853372,
+      "uf2Bytes": 356864,
+      "sha256": "289c1aac54eb726b0a4b34a3810cc3873eb40f43dca71bd957fe12f84a51a623",
+      "startBytes": 9537,
+      "driveInFlash": 14413
+    },
+    "both": {
+      "flash": 1479708,
+      "linkedRam": 185500,
+      "stacks": 12288,
+      "ramWithStacks": 197788,
+      "heapSpan": 68452,
+      "unmapped": 4096,
+      "beforeProjects": 551908,
+      "uf2Bytes": 2959872,
+      "sha256": "30fa0d71434dcd99979395269205354a2223578b342cb911068e6b5146941757",
+      "startBytes": 769297,
+      "driveInFlash": 1005616
+    },
+    "recovery": {
+      "flash": 1616,
+      "linkedRam": 220
+    },
+    "selection": {
+      "flash": 22952,
+      "linkedRam": 1456
+    },
+    "total": {
+      "flash": 24568,
+      "linkedRam": 1676
+    },
+    "saving": {
+      "flash": 1278512,
+      "linkedRam": 130536
+    }
+  },
+  "pico2": {
+    "stock": {
+      "flash": 1441864,
+      "linkedRam": 179516,
+      "stacks": 12288,
+      "ramWithStacks": 191804,
+      "heapSpan": 336580,
+      "unmapped": 4096,
+      "beforeProjects": 589752,
+      "uf2Bytes": 2884608,
+      "sha256": "401b35283b4e92560e84a4f45feebd0fffdaab590f9198dbce98e44c144e40d7",
+      "startBytes": 768770,
+      "driveInFlash": 1005104
+    },
+    "guard": {
+      "flash": 1443408,
+      "linkedRam": 179704,
+      "stacks": 12288,
+      "ramWithStacks": 191992,
+      "heapSpan": 336392,
+      "unmapped": 4096,
+      "beforeProjects": 588208,
+      "uf2Bytes": 2887680,
+      "sha256": "33f63b97c25b9f2d68e1af1461f219d247ecd52eccdfb121bf9945bf92513a01",
+      "startBytes": 768770,
+      "driveInFlash": 1005104
+    },
+    "solo": {
+      "flash": 173196,
+      "linkedRam": 52920,
+      "stacks": 12288,
+      "ramWithStacks": 65208,
+      "heapSpan": 463176,
+      "unmapped": 4096,
+      "beforeProjects": 1858420,
+      "uf2Bytes": 347136,
+      "sha256": "e812c6140b72ca6d37d1bf17ccac952a451f379ea81188c722f7c26fa105f0e9",
+      "startBytes": 9537,
+      "driveInFlash": 14413
+    },
+    "both": {
+      "flash": 1466016,
+      "linkedRam": 181120,
+      "stacks": 12288,
+      "ramWithStacks": 193408,
+      "heapSpan": 334976,
+      "unmapped": 4096,
+      "beforeProjects": 565600,
+      "uf2Bytes": 2932736,
+      "sha256": "ed39afe481232070377dc63151de590afb444f0a6fbd9386fd09f7c180309993",
+      "startBytes": 769297,
+      "driveInFlash": 1005616
+    },
+    "recovery": {
+      "flash": 1544,
+      "linkedRam": 188
+    },
+    "selection": {
+      "flash": 22608,
+      "linkedRam": 1416
+    },
+    "total": {
+      "flash": 24152,
+      "linkedRam": 1604
+    },
+    "saving": {
+      "flash": 1270212,
+      "linkedRam": 126784
+    }
+  }
+}
