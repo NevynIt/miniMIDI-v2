@@ -26,13 +26,17 @@ export async function serveLabs({port=8106,bind='0.0.0.0',origin=external}={}) {
     path(raw) { return raw.startsWith(prefix+'/')?raw.slice(prefix.length):raw },
     mount(files,mime) {
       // Snapshot only the published browser files before taking the port.
-      const replay={mime:mime.html,body:readFileSync(new URL('../r48/Rehearsal.html',import.meta.url))}
-      files.set('/r48/',replay)
-      files.set('/r48/index.html',replay)
+      for (const [round,name] of [['r48','Rehearsal.html'],['r89','Patch-views.html']]) {
+        const page={mime:mime.html,body:readFileSync(new URL('../'+round+'/'+name,import.meta.url))}
+        files.set('/'+round+'/',page)
+        files.set('/'+round+'/index.html',page)
+      }
       for (const name of assets) {
         let body=readFileSync(new URL('../../web/'+name,import.meta.url))
         if (name==='index.html')
           body=Buffer.from(body.toString().replace('data-page="home"','data-page="home" data-midi-room'))
+        if (name==='index.html' || name==='patchbay.html')
+          body=Buffer.from(body.toString().replace('<body ','<body data-patch-views '))
         const file={mime:mime[name.split('.').at(-1)],body}
         files.set('/'+name,file)
         if (name.endsWith('index.html')) files.set('/'+name.slice(0,-10),file)

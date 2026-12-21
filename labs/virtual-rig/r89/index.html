@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101215">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@digest@@' 'wasm-unsafe-eval'; font-src data:; style-src 'unsafe-inline'; img-src data:; base-uri 'none'">
+  <title>Patch views · Virtual Rig · miniMIDI</title>
+  <link rel="icon" href="data:,">
+  <style>@@style@@</style>
+</head>
+<body>
+<header><nav>
+  <a class="brand" href="/minimidi" aria-label="miniMIDI Labs">
+    <svg viewBox="0 0 42 32" width="36" height="32" fill="currentColor" aria-hidden="true">
+      <rect x="2" y="12" width="6" height="18" rx="3"/><rect x="12" y="3" width="6" height="21" rx="3"/><rect x="22" y="9" width="6" height="21" rx="3"/><rect x="32" y="2" width="6" height="16" rx="3"/>
+    </svg>miniMIDI
+  </a>
+  <a id="home" href="../">Virtual Rig</a>
+  <span class="mode"><i></i> Digital only</span>
+</nav></header>
+<main>
+  <div class="top">
+    <div><h1>Patch views</h1><p>Follow one patch through three views while the notes keep playing.</p></div>
+    <div class="controls">
+      <button id="join" class="primary">＋ Add synth 6</button>
+      <button id="panic">Panic</button><button id="reset">Reset</button>
+    </div>
+  </div>
+  <p id="loading" role="status">Starting the digital loop…</p>
+  <div id="desk" hidden>
+    <section class="patch" aria-label="Patchbay">
+      <div class="toolbar">
+        <div class="tabs signal" role="group" aria-label="Signal">
+          <button data-layer="midi">MIDI</button><button data-layer="audio">Audio</button>
+        </div>
+        <div class="tabs" role="group" aria-label="View">
+          <button data-view="banks"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 3h4m-4 5h4m-4 5h4M11 3h4m-4 5h4m-4 5h4M5 8C9 8 7 3 11 3"/></svg>Banks</button>
+          <button data-view="matrix"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12H2zM2 8h12M8 2v12"/></svg>Matrix</button>
+          <button data-view="bundles"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 4h3c3 0 2 3 5 3h6M1 12h3c3 0 2-3 5-3h6"/></svg>Bundles</button>
+        </div>
+      </div>
+      <div id="editor"></div>
+      <div class="hint"><b id="selection"></b><p id="help"></p></div>
+      <div id="message" role="status"></div>
+    </section>
+    <aside aria-label="Live signal">
+      <section class="rack">
+        <div class="row"><h2>Live rack <small id="count"></small></h2><button id="gate">Release C3</button></div>
+        <div id="players"></div>
+        <div class="row monitor"><h2>Main</h2><small id="clock"></small></div>
+        <div class="scope">
+          <canvas id="wave" width="640" height="180" aria-label="Main L and Main R digital waveforms for the last 32 milliseconds"></canvas>
+          <i>L</i><i>R</i>
+        </div>
+        <div class="row"><small>48 kHz · PCM16</small><small id="delivery"></small></div>
+      </section>
+      <section class="audit">
+        <div class="row"><h2>Routing</h2><small id="revision"></small></div>
+        <div class="stats">
+          <div><strong id="cables"></strong>Cables</div>
+          <div><strong id="moves"></strong>View moves</div>
+          <div><strong id="diff"></strong>Side effects</div>
+        </div>
+        <p id="health"></p>
+      </section>
+    </aside>
+    <section class="guide">
+      <h2>Try a cable change</h2>
+      <ol>
+        <li>Leave C3 held. Add synth 6. Nova joins with all three jacks open.</li>
+        <li>In <b>Audio → Matrix</b>, tap <b>Ember R → Main R</b> to unplug it.</li>
+        <li>In <b>Bundles</b>, find <b>Ember → Main</b>. Only L remains. Tap the half pair to restore R, then check Banks.</li>
+      </ol>
+      <details>
+        <summary>Send the next phrase to Nova</summary>
+        <p>In MIDI Matrix, connect Steps to Nova. In Audio Bundles, connect Nova to Main. Watch for Nova’s first notes on the next two-second loop. An edit takes effect at the next 32-frame boundary.</p>
+        <p>Disconnecting a live MIDI cable can strand a note. Release it first or use Panic to clear all voices. Resume starts with new notes. Reset restores the original five synths.</p>
+      </details>
+      <details id="checks">
+        <summary>Native and WASM replay results</summary>
+        <p id="summary"></p>
+        <p>These are repeatable digital checks. The live counter above compares the engine state immediately before and after each view move. The browser clock slows in hidden tabs. No audio devices are used.</p>
+        <button id="save">Save results · JSON</button>
+      </details>
+    </section>
+  </div>
+</main>
+<script type="module">@@script@@</script>
+</body>
+</html>

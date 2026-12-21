@@ -4,6 +4,8 @@
 
 Open the APC Key 25, Sequencer, Patchbay, Mixer and individual DSP players as separate tabs. Use the same browser profile and origin for all of them. The workbench runs entirely in the browser. All scripts, fonts, instruments and audio processing are local.
 
+[Open Patch views on Labs](https://ai.dweomyr.it/minimidi/virtual-rig/r89/) to follow the same MIDI and audio cables in Banks, Matrix and Bundles. Leave C3 held, add the sixth synth and try removing just Ember R from Main R. This silent experiment runs in its own tab and leaves the performance rig alone. [R89 tests and build](r89/README.md)
+
 [Open MIDI room on Labs](https://ai.dweomyr.it/minimidi/virtual-rig/r11/) to play with up to three other signed-in people. Keep the session open, use **Copy surface link** to invite them and choose **Listen** on each device that should play. Each new visit through the plain link creates a separate room. This demo has its own sequencer, triangle synth and APCs. [Hosting and offline instructions](r11/README.md)
 
 [Open Frame rehearsal on Labs](https://ai.dweomyr.it/minimidi/virtual-rig/r48/) to replay R37 in WASM. Try a lost frame, two computers playing the same note, or Panic during a route change. The silent page exports digital tracks and note ownership. [R48 results and R63 comparison](r48/README.md)
