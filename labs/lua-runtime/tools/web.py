@@ -28,6 +28,39 @@ html = html.replace(
 )
 (root / "dist").mkdir(exist_ok=True)
 
+links = []
+surface = root / "build-r86/wasm/surfaces.js"
+if surface.exists():
+    folder = root / "r86"
+    records = folder / "results"
+    for file in (
+        "trace.csv",
+        "midi.csv",
+        "runs.csv",
+        "arm.json",
+        "rescue.csv",
+        "misses.csv",
+    ):
+        shutil.copyfile(records / file, root / "dist" / ("r86-" + file))
+    data = {
+        "host": json.loads((records / "summary.json").read_text()),
+        "arm": json.loads((records / "arm.json").read_text()),
+    }
+    page = (folder / "index.html").read_text()
+    for marker, content in [
+        ("metrics", json.dumps(data)),
+        ("style", (folder / "style.css").read_text()),
+        ("engine", surface.read_text()),
+        ("app", (folder / "app.js").read_text()),
+    ]:
+        page = page.replace(
+            "<!--" + marker + "-->", content.replace("</script>", "<\\/script>")
+        )
+    (root / "dist/r86.html").write_text(page)
+    links.append(
+        '<a href="r86.html" style="color:var(--mint)">R86 · Atlas surfaces ↗</a>'
+    )
+
 # Publish the rehearsal only when the local WASM target is present.
 rehearsal = root / "build-r69/wasm/rehearsal.js"
 if rehearsal.exists():
@@ -56,10 +89,17 @@ if rehearsal.exists():
         .replace("<!--capture-->", json.dumps(capture).replace("<", "\\u003c"))
     )
     (root / "dist/r43.html").write_text(report)
-    html = html.replace(
-        "<!--r69-->",
-        '<div class="row" style="flex-wrap:wrap;gap:8px 22px;padding-top:14px">'
-        '<a href="r43.html" style="color:var(--mint)">R43 · USB + UART bench log ↗</a>'
-        '<a href="r69.html" style="color:inherit">R69 · Try three consoles ↗</a></div>',
+    links.extend(
+        [
+            '<a href="r43.html" style="color:inherit">R43 · USB + UART bench log ↗</a>',
+            '<a href="r69.html" style="color:inherit">R69 · Try three consoles ↗</a>',
+        ]
     )
-(root / "dist/index.html").write_text(html.replace("<!--r69-->", ""))
+bar = ""
+if links:
+    bar = (
+        '<div class="row" style="flex-wrap:wrap;gap:8px 22px;padding-top:14px">'
+        + "".join(links)
+        + "</div>"
+    )
+(root / "dist/index.html").write_text(html.replace("<!--r69-->", bar))

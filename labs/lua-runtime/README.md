@@ -10,6 +10,12 @@ UART 1   ─ native prompt ─ [private Lua] ─┘     ↑            ↑
                   source folders ← injected provider
 ```
 
+## Swap Atlas controls while holding a note
+
+[Open R86 on the lab server](/minimidi/lua-runtime/r86.html) · [Results and replay](r86/README.md)
+
+Press **Run rescue** to see a runaway Space callback stop while Voice keeps working. Edit either page, switch back to native controls and watch the Lua heap return to zero. This page sends samples only to a display in memory.
+
 ## USB and UART on YD A
 
 [Open the R43 bench log](/minimidi/lua-runtime/r43.html) · [Try a silent take](/minimidi/lua-runtime/r69.html#take) · [Serial transcript](r43/results/transcript.txt) · [Studio and R44 handoff](r43/README.md)

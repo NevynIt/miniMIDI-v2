@@ -111,10 +111,7 @@ int note(lua_State *L) {
   return 0;
 }
 int panic(lua_State *L) {
-  job(L).station->synth.panic();
-#if MM_R69
-  recording::owner().panic();
-#endif
+  job(L).station->panic();
   return 0;
 }
 int midi(lua_State *L) {
@@ -488,6 +485,9 @@ std::string bindings() {
   return list;
 }
 bool Job::open() {
+  return openWith(initialize);
+}
+bool Job::openWith(int (*initializeJob)(lua_State *)) {
   return onStack(*station, [&]() {
     station->openMask |= 1u << id;
     state = lua_newstate(allocate, this);
@@ -496,7 +496,7 @@ bool Job::open() {
       return false;
     }
     *static_cast<Job **>(lua_getextraspace(state)) = this;
-    lua_pushcfunction(state, initialize);
+    lua_pushcfunction(state, initializeJob);
     return lua_pcall(state, 0, 0, 0) == LUA_OK;
   });
 }

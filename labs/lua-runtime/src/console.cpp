@@ -205,6 +205,20 @@ std::string Station::status() const {
       s += "port " + std::to_string(i) + " dropped " + std::to_string(ports[i].dropped) + " bytes\n";
   return s;
 }
+void Station::panic() {
+  synth.panic();
+#if MM_R69
+  recording::owner().panic();
+#endif
+}
+void Station::resumeInput() {
+#if MM_R86
+  if (synth.controls) synth.controls->stopped(false);
+#endif
+#if MM_R69
+  recording::owner().resumeInput();
+#endif
+}
 bool Station::restore(View data) {
   auto candidate = std::make_unique<Settings>();
   if (!candidate->decode(data)) return false;
@@ -367,14 +381,11 @@ void Station::line(int p, View raw) {
   else if (cmd == "status" || cmd == "shells" || cmd == "tasks")
     c.write(status());
   else if (cmd == "panic") {
-    synth.panic();
-#if MM_R69
-    recording::owner().panic();
-#endif
+    panic();
     c.write("silenced\n");
-#if MM_R69
+#if MM_R69 || MM_R86
   } else if (cmd == "resume") {
-    recording::owner().resumeInput();
+    resumeInput();
     c.write("resumed\n");
 #endif
   } else if (cmd == "stop") {

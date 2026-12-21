@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atlas · miniMIDI Lua surfaces</title>
+  <style><!--style--></style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/minimidi" aria-label="miniMIDI labs index">
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="currentColor"/>
+      <path d="M7 14v4m4-9v14m4-7v4m4-13v18m4-14v10" stroke="#d0f882" stroke-width="2.6"/>
+    </svg>miniMIDI
+  </a>
+  <nav><a href="#timing">Measurements</a><a href="./">Lua studio</a></nav>
+</header>
+<main>
+  <div class="intro">
+    <div><small>R86 / Silent WebAssembly · 48 kHz</small>
+      <h1>Atlas <span>Surface lab</span></h1>
+      <p>Hold B4 and swap Voice for Space. The key stays down while the controls change.</p>
+    </div>
+    <div class="row"><button id="restart">Reset</button><button id="panic">Panic</button></div>
+  </div>
+  <div id="tour">
+    <div><small id="phase">Guided replay</small>
+    <p id="tip" role="status">Break a Lua callback, release a held note and recover from Panic.</p></div>
+    <div class="row"><button id="auto" class="lime">Run rescue</button><button id="next">Next step →</button></div>
+  </div>
+  <div class="stage">
+    <fieldset id="device" disabled>
+      <div class="screen">
+        <div class="row between"><small id="transport">Loading Atlas…</small><span id="voices"></span></div>
+        <canvas id="scope" width="1200" height="128" aria-label="Last 256 digital samples"></canvas>
+        <div id="pattern" aria-label="Atlas pattern, 32 steps"></div>
+      </div>
+      <div class="row between">
+        <div class="row" id="switch"><button id="voice">Voice</button><button id="space">Space</button></div>
+        <small id="revision">Applied</small>
+      </div>
+      <div id="knobs"></div>
+      <div class="row between"><small id="padsLabel">Presets</small><span id="lamp"></span></div>
+      <div id="pads"></div>
+      <div class="keys">
+        <button id="key">Hold B4</button><button id="pedal">Sustain</button>
+        <button id="external">Peer · set blend 32</button>
+      </div>
+      <div class="row between"><span id="keys">No held keys</span><span id="params"></span></div>
+    </fieldset>
+    <fieldset id="edit" disabled>
+      <div class="row between"><small id="pageName">Voice / K2</small><span id="mode"></span></div>
+      <h2>Gesture callback</h2>
+      <p>K1 and the pads use native bindings. K2 can run a Lua function on each turn.</p>
+      <div class="row"><button id="enable" class="lime">Enable Lua</button><button id="break">Runaway test</button></div>
+      <p id="notice" role="status">The bindings are installed. Both Lua states have closed.</p>
+      <dl>
+        <div><dt>Lua heap</dt><dd id="heap">—</dd></div>
+        <div><dt>Job records</dt><dd id="contexts">—</dd></div>
+        <div><dt>Callbacks</dt><dd id="calls">—</dd></div>
+        <div><dt>Faults</dt><dd id="faults">—</dd></div>
+      </dl>
+      <details id="editor">
+        <summary>Edit this page in Lua</summary>
+        <p>Try changing a pad value or the step sizes. Values snap to 0–127. Each page has a private 16 KiB heap and 512 instructions per turn.</p>
+        <textarea id="code" rows="13" spellcheck="false" aria-label="Lua page source"></textarea>
+        <div class="row"><button id="commit">Bind &amp; close</button><button class="lime" id="live">Run live</button><button id="stock">Original</button></div>
+      </details>
+      <p class="fine">The waveform comes from Atlas and its Fixed16 Echo. All samples stay in memory. No speakers, microphones or MIDI devices are opened.</p>
+    </fieldset>
+  </div>
+  <section id="timing">
+    <small>Host measurements / 3 passes per mode</small>
+    <h2>What does a turn cost?</h2>
+    <p>Each pass plays a 4.8-second pattern under 1,884 MIDI messages. All 15 passes produced identical PCM. The page chooser consumed 156 of the 1,200 K2 turns, leaving 1,044 edits for each live mode.</p>
+    <div class="table" tabindex="0">
+      <table>
+      <thead><tr><th>Page mode</th><th>K2 median</th><th>Worst block</th><th>Jitter p99</th><th>Misses</th><th>GC peak</th><th>Heap peak</th></tr></thead>
+      <tbody id="results"></tbody>
+      </table>
+    </div>
+    <p class="fine">Times in µs. Jitter is the absolute change in start lateness between consecutive blocks. Each row covers 10,800 blocks of 64 frames. The host started 14 blocks past deadline. One more began with 2.92 µs left and needed 7.25 µs. No block spent its entire 1,333 µs budget on processing.</p>
+    <div class="check">
+      <div class="row"><select id="profile" aria-label="Replay mode"><option value="1">Bind &amp; close</option><option value="2">Parked</option><option value="3" selected>Live · reused table</option><option value="4">Live · new table</option></select>
+        <button id="compare" class="lime">Replay 3,600 blocks</button></div>
+      <p id="compareResult" role="status">Run the same MIDI and signal path here. This checks output and leaves the timing figures above unchanged.</p>
+    </div>
+    <details>
+      <summary>How fast did the runaway stop?</summary>
+      <p>In 256 separate unpaced host tests, six notes stayed down through the fault. The instruction limit and closing the failed Lua state took up to 3.92 µs. The whole block including that turn and the render took up to 13.48 µs. These runs used a warm CPU and cannot predict board latency.</p>
+      <p>Half the trials used a native turn and six ordinary note releases. The rest hit Panic while sustain held the notes. All 1,536 notes cleared. Each trial reloaded Space and applied another live turn.</p>
+    </details>
+    <details>
+      <summary>What the modes measure</summary>
+      <p>The host loaded one saved Atlas sound for every pass. The first executable omits Lua. Bind &amp; close loads both maps and frees Lua. Parked retains two private states with callbacks off. Live uses a three-value lookup table. Rebuilding it on every turn caused 54 collection steps and a 20.86 µs peak pause. The other modes recorded zero steps during the timed replay.</p>
+      <p>The host counts requested Lua heap bytes. Setup, allocator overhead, the instrument and fixed storage are separate. Browser readouts show the active WebAssembly instance. Browser timing depends on tab scheduling.</p>
+    </details>
+    <details>
+      <summary>Arm estimates · RP2040 and RP2350</summary>
+      <p>The linked Arm code ran under instruction emulation. Two active pages took 11,062 B of Lua heap, 288 B of contexts and a shared 24,576 B stack. Closing both with no other jobs released 35,926 B. The native surface itself stays at 184 B. The allocator retained its 80,256 B high-water mark for reuse.</p>
+      <div class="table" tabindex="0"><table><thead><tr><th>Thumb instructions</th><th>Direct K2</th><th>Lua K2</th><th>Open both</th><th>Switch</th><th>Fault + close</th><th>Panic</th><th>Render</th></tr></thead><tbody id="arm"></tbody></table></div>
+      <p>The render column shows a 64-frame Atlas block with six additional held notes. At 125 MHz the M0+ has about 166,667 cycles per block. Its render alone exceeded that count in instructions. At 150 MHz an M33 has 200,000 cycles per block. Opening both pages alone used about 186,000 instructions. Load ahead of the gesture. These counts exclude device traffic, contention and real clock timing. Neither board was accessed.</p>
+    </details>
+  </section>
+</main>
+<footer><span>R86 · replay data</span>
+  <nav><a href="r86-trace.csv">Rescue trace</a><a href="r86-midi.csv">MIDI input</a><a href="r86-runs.csv">Host runs</a><a href="r86-misses.csv">Late blocks</a><a href="r86-rescue.csv">Fault timings</a><a href="r86-arm.json">Arm results</a></nav>
+</footer>
+<script id="data" type="application/json"><!--metrics--></script>
+<script><!--engine--></script>
+<script><!--app--></script>
+</body>
+</html>

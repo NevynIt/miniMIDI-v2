@@ -32,6 +32,8 @@ struct Job {
   Settings &config();
   void print(View);
   bool open();
+  // A private control job can install a smaller API with the same allocator.
+  bool openWith(int (*initialize)(lua_State *));
   bool load(View code, bool multiline);
   void resume();
   ~Job();
@@ -72,6 +74,8 @@ public:
   bool step(uint64_t ms);
   bool busy() const;
   void stop(unsigned slot);
+  void panic();
+  void resumeInput();
   std::string take(int port);
   std::string status() const;
   bool restore(View image);

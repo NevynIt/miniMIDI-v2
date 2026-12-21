@@ -61,3 +61,12 @@ r43:
 	bash r43/build.sh
 	python3 r43/check.py
 	$(MAKE) web
+
+.PHONY: r86 r86-bench
+r86:
+	bash r86/check.sh
+	$(MAKE) web
+r86-bench:
+	bash r86/build.sh
+	bash r86/bench.sh
+	python3 r86/analyze.py
