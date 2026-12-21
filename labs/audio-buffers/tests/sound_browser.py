@@ -1,6 +1,7 @@
 """Check rendered audio before Chromium's muted output, on the lab and gallery paths."""
 
 from pathlib import Path
+import json
 import runpy
 import socket
 from urllib.parse import urlsplit
@@ -183,11 +184,30 @@ def blocked_storage(page):
     print("Blocked storage and failed saves allow local playback and mute")
 
 
+def speaker(page):
+    runs = json.loads((ROOT / "r97/results/replay.json").read_text())
+    for name in ("panic", "band", "zeros", "late"):
+        row = runs[name]
+        page.locator(f'#speaker-cases [value="{name}"]').press("Enter")
+        assert not page.locator(".playing").count()
+        assert page.locator("#speaker-cases [aria-pressed=true]").get_attribute("value") == name
+        for key in ("primes", "silence", "starved", "discarded"):
+            assert int(page.inner_text("#speaker-" + key)) == row[key]
+        fingerprint = play(page, "#speaker-story-play") & 0xFFFFFFFF
+        assert fingerprint == row["hash"], (name, fingerprint)
+        assert page.evaluate("meter.clip.length === 96000 && meter.clip.peak === 0.25")
+        page.wait_for_selector("#speaker-head:visible")
+    mute(page)
+    assert page.locator("#speaker-head").is_hidden()
+    enable(page)
+    print("All four R97 speaker previews match native 96,000-sample fingerprints")
+
+
 def bench(page, url):
     page.goto(url + "#r71")
     page.wait_for_selector("#lane-story-play")
     silent_start(page)
-    assert page.locator(".preview button").count() == 12
+    assert page.locator(".preview button").count() == 13
     page.click("#scope-text-play")
     page.click("#play")
     silent_start(page)
@@ -202,6 +222,7 @@ def bench(page, url):
     assert page.inner_text("#play") == "Play"
     page.click("#slot-bits-play")
     assert not page.locator(".playing").count()
+    speaker(page)
     for name, change in [
         ("slot-bits", '[aria-label="Remove channel from B"]'),
         ("slot-receivers", '#slot-select [value="32"]'),
@@ -226,7 +247,7 @@ def bench(page, url):
     page.click("#sound")
     page.click("#lane-story-play")
     assert not page.locator(".playing").count()
-    print("Muted start, user opt-in, rendered PCM, 12 responsive previews, stops and mute", url)
+    print("Muted start, user opt-in, rendered PCM, 13 responsive previews, stops and mute", url)
 
 
 def tape(page):
@@ -297,6 +318,7 @@ with sync_playwright() as pw:
     page.click(".r15-link")
     page.wait_for_url(HOST + "tape.html")
     tape(page)
+    navigation(page, HOST + "#r97", HOST + "minimidi")
     navigation(page, HOST + "#r67", HOST + "minimidi")
     navigation(page, HOST + "tape.html", HOST + "minimidi")
     page.set_viewport_size({"width": 320, "height": 850})

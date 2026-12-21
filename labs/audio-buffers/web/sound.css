@@ -46,7 +46,7 @@ header.lab-header {
   .lab-header .brand {font-size:19px;gap:4px}
   .lab-header .brand svg {width:26px}
   #sound {order:0;min-width:136px;padding-inline:9px;font-size:13px}
-  .lab-header nav {display:grid;grid-template-columns:repeat(9,minmax(0,1fr));width:100%;gap:3px}
+  .lab-header nav {display:grid;grid-template-columns:repeat(10,minmax(0,1fr));width:100%;gap:3px}
   .lab-header nav a.mono {padding:8px 0;font-size:clamp(11px,3vw,13px)}
 }
 @media(max-width:550px) {

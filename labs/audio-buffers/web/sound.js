@@ -139,7 +139,7 @@ const sound = (() => {
     if (progress) tick = requestAnimationFrame(frame);
   }
 
-  function preview(anchor, title, caption, render) {
+  function preview(anchor, title, caption, render, progress) {
     const row = document.createElement('div'), button = document.createElement('button');
     const hint = document.createElement('span');
     row.className = 'preview';
@@ -152,7 +152,7 @@ const sound = (() => {
     finish();
     button.onclick = () => {
       if (current?.button === button) return stop(button);
-      play(button, render, {finish});
+      play(button, render, {finish, progress});
       if (current?.button === button) button.textContent = 'Stop ' + title;
     };
     row.append(button, hint);
