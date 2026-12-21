@@ -28,7 +28,59 @@ Start with the individual hardware checks. Three other labs can work offline at 
 | R110 | APC Emulator | Panel | Which combination works together on the travel build? Install that one. |
 | R111 | Probe Hub | Panel | Can a second operator reproduce the show on the unchanged installation? |
 
-**Time reserve, Rome.** Stop adding optional physical experiments by 03:10. Start no new preliminary hardware trial after 03:45. Release preliminary work by 04:40. Proceed to the final install as soon as the useful inputs are in, giving it priority from 04:45. Aim to have the installed instrument ready for independent checks by 06:30. Keep it silent and ready for handover by 07:45. Leave the panel untouched after verification. The schedule ends at 08:00.
+## Additional experiments on the same panel
+
+The full programme has 37 briefs. The trial order depends on working connections and completed builds. The aim is to leave one usable player, with further modes only where they pass. Independent teams prepare code, cross-builds and reference traces while a single operator has the panel.
+
+| Round | Owner | Where | Question to answer |
+| --- | --- | --- | --- |
+| R114 | Object Store | Offline | Can one mass-storage interface expose two read-only volumes and survive eject and reset? |
+| R115 | mMedia | Offline | Can we open the real sample editor and APC simulator from local files, with no network? |
+| R116 | Virtual Rig | Offline | Can a browser play locally, follow Alpha or edit an effect without changing the physical keyboard's focus? |
+| R117 | Patchbay | Offline | Can every affected worker agree on a reroute before it takes effect? |
+| R118 | Lua Runtime | Offline | Can the browser upload a phrase, lose the reply and learn whether it took effect? |
+| R119 | DSP-VM | Offline | Can Bravo add an octave while Charlie supplies only the echo? |
+| R120 | Audio Buffers | Offline | Can the three fixed lanes carry the rack and stereo bridge signals? |
+| R121 | Object Store | Panel | Can a computer open the actual card pages through Alpha and copy files while MIDI runs? |
+| R122 | USB Descriptors | Panel | Can the Alpha and Charlie USB clients exchange stereo and MIDI through the boards? |
+| R123 | Stack Boot | Panel | Can a browser on Alpha move the music among four real boards? |
+| R124 | Virtual Rig | Panel | Can the browser join mid-song, switch sound sources and leave without cutting the band? |
+| R125 | Sequencer | Offline | Does an answer preserve the player's hesitation as well as the quantized score? |
+| R126 | Stack Boot | Offline | Can Delta answer a gap it hears in the digital signal? |
+| R127 | USB Descriptors | Offline | How much clock drift can the stereo bridge absorb? |
+| R128 | DSP-VM | Offline | Can a drum change a held chord's timbre without another key attack? |
+| R129 | Lua Runtime | Offline | Can we teach the band a two-bar knob gesture, then take it over live? |
+| R130 | Patchbay | Offline | Can we play only the reflections of the chord by subtracting synchronized stems? |
+| R131 | Probe Hub | Panel, conditional | After an agreed intervention, which missing physical paths now pass? |
+
+**One cable and two volumes.** Jill wants a read-only launcher volume in flash and read-only access to the entire card on her trusted computer. The flash side exposes selected files only. Unmount and disable all writers before exposing SD. Keep other card data local and private. Test two actual volumes separately from a synthetic second drive. Never infer a successful SD path from a page served by flash. Open the delivered mMedia and APC files in a browser with the network disabled. Compare one phrase rendered in the browser with the same phrase rendered by Alpha.
+
+**Real placement.** Alpha keeps Reed, drums and the dry mix. Bravo returns a second voice. Charlie processes an echo. Delta composes replies. Change their assignments from the computer through Alpha, then close the browser. Solo each contribution, withdraw a worker and demonstrate which part disappears. The editor should show accepted changes and give a reason for rejected ones. A stale browser edit or a single missing acknowledgement must not cause a half-applied change.
+
+**Bridge proof.** Tonight Jill chose two native USB links on one lab computer. Two isolated clients, one per device, must exchange notes and different left and right patterns through the panel. Test a straight pair, crossed channels, isolated outputs, a mix and a simultaneous answer. No host software bridge. Real independent computers and their clock domains remain a separate future test.
+
+**Admit by evidence.** The wired panel is the scarce resource. Favor R104 and a first player while the SD and hub branches are being checked. R109 precedes R122 and R123. R121, R122 and R123 are the highest-value extended checks. Fold R124 into a short additional pass where possible. Do not spend the whole window trying to mount an absent card or attach an unresponsive USB hub. A failed clock, card or hub still allows independent trials. Record any simulated replacement and retain the strongest installed result.
+
+**Time reserve, Rome.** Stop adding low-priority physical trials by 04:15. Start no new preliminary panel trials after 04:45. Hand the panel back by 05:30. Give R110 priority as soon as the useful inputs are in, and by 05:35 at the latest if available. Aim for independent checks by 06:30 and release by 07:45. The schedule ends at 08:00. Protect at least 5% of the weekly allowance for wrap-up. Switch to the release early if 14% or less remains.
+
+## Ideas from the twelve labs
+
+The experiments share one piece of music so that each team can hear and measure what another team changed. The middle two bars are the invitation to improvise. These are proposals and acceptance tests. The handback records which ones ran on the installed player.
+
+| Lab | What to try | Where to look |
+| --- | --- | --- |
+| APC Emulator | Hold a chord, let Delta answer, then capture just its answer into a spare clip. Mute Delta, edit a note and play the answer yourself. | R101, R105, R125 |
+| mMedia | Play an eight-piece kit and a Reed with a sampled attack even on a bare board. Open the full editor and simulator from the card and change the envelope of the same note. | R98, R115, R121 |
+| DSP-VM | Hold a key while the drummer changes its tone. Take the sample, synthesis and effects apart to hear what each contributes. | R99, R119, R128 |
+| Sequencer | Delay F4 ever so slightly. Trade the exact performance with its quantized twin during the break. | R106, R125 |
+| Lua Runtime | Teach the band a two-bar knob move, let go, then reclaim the knob without a jump. Let Afterglow keep playing after the browser leaves. | R107, R118, R129 |
+| Stack Boot | Ask Delta to fill the quietest gaps. Mute a hit without changing the note list and see if its answer moves. Reboot Delta and keep playing. | R104, R123, R126 |
+| Patchbay | Move the echo during a held chord. Subtract the dry sound to hear only the reflections. Remove one keyboard without silencing the rest. | R100, R117, R130 |
+| Audio Buffers | Stress the real inter-board lanes while sending control messages. Stall both local audio buffers, press Panic and test for silence until a deliberate restart. | R97, R120, R109 |
+| USB Descriptors | Reconnect a two-cable controller and restore every lamp. Then try two clients exchanging MIDI and stereo through the panel, with different content in each channel. | R96, R102, R122, R127 |
+| Virtual Rig | Join the band mid-song. Give a listener on Charlie a secret stereo answer that disappears in the mono mix, then bring it into the room at the break. | R108, R116, R124, R130 |
+| Object Store | Identify a real SD performance by its unique Halo, open two drives, then take the concert home as an editable score that survives losing the card. | R103, R114, R121, R125 |
+| Probe Hub | Check every device separately, show readiness and Panic on the OLED and reproduce the final player from its instructions alone. | R95, R113, R131, R111 |
 
 ## What to play
 
@@ -42,20 +94,24 @@ The bench can demonstrate three different things. A software replay exercises mu
 - For the performance, record model, build, bank and score, worst render block against 1 ms, SRAM headroom, queue losses, DMA starvation, peaks and clipping, gated notes and post-Panic silence. Attribute any reduction. Compare an SD-only Halo and Delta's fresh answers with their fallbacks. Preserve anonymous event timing and reference checksums for tomorrow's bare RP2350 and RP2040.
 - Run a restart with no PC commands or clock. Check local play when storage fails or the worker vanishes, and that recovery still works. Record which build remained installed, how to play it, the last verified release, and any unperformed cold-power or physical-controller test.
 
+## Physical checks before combining features
+
+Read the latest handback every time. R95 initially saw an unexpected high on GP19, no CMD0 response from the SD card and no hub attachment. For any unresolved branch keep its drivers disabled even on reset, especially GP18–21. Alpha must be able to boot with local I²S disabled. On that path render privately and use the native USB and browser alternatives. Check R95 or R131 for any subsequent clearance. A software pass cannot clear these hardware findings.
+
 ## Operating window
 
 The first hardware round checks each peripheral in isolation, starting with audio. Jill confirms the amp and two microphones only on the local I²S clocks, the checked SD wiring, the direct black-hub supply and the existing connections. These are operator reports. Stop a branch on contrary evidence. Use the existing configuration. GP22 stays open. Keep the LED strip very dim, one pixel for the check. No full-strip load. Observe actual responses before combining paths. Never infer supply margins or pin continuity just from an enumeration.
 
-Jill permits the speaker and local microphone checks until she asks for quiet. Use short bounded trials, starting near silence with immediate mute available. Stop at roughness, unexpected activity or power trouble. Keep mic data private and out of playback. Check the coordinator's current quiet flag before sound or capture and monitor during tests. Quiet disables both immediately. End each claim silent. Use digital rehearsal for continuous stress. Jill allows work on Alpha's card. R95 identifies it read-only. Only Object Store stages the demo in a fresh directory on that verified card. Preserve existing files.
+Jill permits the speaker and local microphone checks until she asks for quiet. Use short bounded trials, starting near silence with immediate mute available. Stop at roughness, unexpected activity or power trouble. Keep mic data private and out of playback. Check the coordinator's current quiet flag before sound or capture and monitor during tests. Quiet disables both immediately. End each claim silent. Use digital rehearsal for continuous stress. Jill allows work on Alpha's card. R95 identifies it read-only. Object Store stages demo material in a fresh directory only on the verified card. Preserve existing files.
 
-One physical owner reserves both resources. Check live status, latest handback and BENCH.md. Keep the probe intact, use only the P3 resident updater for Delta, keep its USB disconnected and preserve recovery. Leave the tested build installed, silent and reflashable. Record builds, flash routes and verified idle. No backups needed. Offline claims use pinned files and simulations only. Look at peers' work, build toward one firmware, publish a sanitized result on your lab page, commit locally and leave Git synchronization to Jill. No private captures or identifying service records on the public page.
+One physical owner reserves both resources. The host flags are /tmp/minimidi-watch-20261219/STOP and /tmp/minimidi-watch-20261219/SILENT. Check live status, latest handback and BENCH.md. Keep the probe intact, use only the P3 resident updater for Delta, keep its USB disconnected and preserve recovery. Leave the tested build installed, silent and reflashable. Record builds, flash routes and verified idle. No backups needed. Offline claims use pinned files and simulations only. Look at peers' work, build toward one firmware, publish a sanitized result on your lab page, commit locally and leave Git synchronization to Jill. No private captures or identifying service records on the public page.
 
 ## What the twelve labs agreed
 
 Use the primary plan and helper. Acknowledge the supplied claim immediately with a note naming your thread and scope. Stop on Jill's request or the coordinator STOP flag. Provide a pinned producer commit, path, build command, example and result in history. Finish only the assigned round. Labs work in their own checkout against 7abeff1. APC Emulator owns the single integration, panel, lamp state, transport and mixer. Prefer small vendorable headers or precise patches. No dependency on another owner's working tree. Keep the build independent of external PSRAM, the browser, PC services and the probe.
 
 - Host packets carry source, session, cable, timestamp, MIDI status and two data bytes. Watch sessions independently of queue capacity. Retire only the lost source's holds, sustain and attacks. Cable 0 carries keys and pedal, cable 1 panel and LEDs on the mk2. Repaint all 55 lamps on remount. Shift + Stop clears everything, including buffered audio, until fresh Play.
-- Render 48 stereo frames per millisecond at 48 kHz. Keep GP20 low until armed. Compare at 48 frames, keeping 64-frame runs diagnostic. Never round a musical event to align blocks.
+- Render 48 stereo frames per millisecond at 48 kHz. If the audio branch is cleared, hold the amplifier data silent until armed. Otherwise leave the local pins as inputs. Compare at 48 frames, keeping 64-frame runs diagnostic. Never round a musical event to align blocks.
 - BANK.BIN v1 is little-endian. The header has ASCII MMB1, u16 version 1, u16 count, u32 total bytes and u32 CRC-32/ISO-HDLC over byte 16 through EOF, including entries. Each 12-byte entry is u8 ID, u8 root, u16 zero, u32 absolute byte offset, u32 frame count. Mono PCM16 at 24 kHz. IDs 0–7 follow drumSound modulo eight in kit.lua order with tuning retained, Reed 8 and Halo 9. Use up to 64 KiB SD and 16 KiB embedded, falling back from SD to flash to synth.
 - Object Store supplies a bounded read-only preload while muted, before host polling, with size, deadline, metadata, offsets, unique IDs and CRC checked. Hold validated spans in SRAM for sounding voices. DSP uses the native 48-frame engine, layering up to four sampled attacks before strip effects.
 - Alpha polls Delta over GP2/3 for the next bar. Delta composes up to four notes. Accept one timely, CRC-valid answer for the right boot, request, scene and bar. A missing reply leaves the original phrase intact. Cancel stale work on Stop, Panic, restart or scene change. Delta is compute-only and never a TDM transmitter.

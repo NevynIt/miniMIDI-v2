@@ -8,7 +8,7 @@ Jill approved [R37–R63](R32-B7.html) and delegated their starts to the coordin
 
 R86–R94 are offline comparisons for Jill’s design discussion. Use completed fixtures, a silent digital sink and the existing lab pages. Keep all speakers and microphone capture off. Record evidence, alternatives and limitations for review before R32. Adoption is Jill’s decision.
 
-Jill authorized the [wired R9 concert and checks](R9-NIGHT.md) for 21–22 December 2026. Start with one peripheral at a time in R95 while R96–R98 run offline. Use the concert order and time reserves for R99–R113. Keep R110 for the final install and R111 for unchanged verification. Evidence here can inform R49–R63 without closing their different requirements or resuming R50.
+Jill authorized the [wired R9 concert and checks](R9-NIGHT.md) for 21–22 December 2026. Start with one peripheral at a time in R95 while R96–R98 run offline. Use the concert order and time reserves for R99–R131. Jill added a one-cable web studio, dual read-only volumes, a physical quartet and the Alpha–Charlie bridge. R131 is gated on a specific retest. Keep R110 for the final install and R111 for unchanged verification. Evidence here can inform R49–R63 without closing their different requirements or resuming R50.
 
 ## R01 | probe-hub | M | Hear each speaker through both microphones
 
@@ -630,7 +630,7 @@ Helpful R100 for session loss, R99 for sampler hooks and R85 for physical gestur
 
 Resources offline
 
-Own the first linked WeAct integration at [R9 tonight](R9-NIGHT.md). Start from APC Live performance at 7abeff1. Reuse its real controls, eight strips, patchbay, mixer, LEDs, kit, clip ownership and effects. Bind the pinned host and speaker adapters. Boot stopped with native recovery even if the host is disabled or absent. Make local instruments immediately playable by deliberate input, with usable volume control, independent Panic, safe rearm and a bounded test score that can run without a PC. Keep the player's real mk2 path and the explicit simulator distinct. Verify releases, factory state, normal compile, linker headroom and watchdog. Hand the physical owners a reproducible test build, event injection point and recipe, with host and speaker independently selectable.
+Own the first linked WeAct integration at [R9 tonight](R9-NIGHT.md). Start from APC Live performance at 7abeff1. Reuse its real controls, eight strips, patchbay, mixer, LEDs, kit, clip ownership and effects. Bind the pinned host and speaker adapters. Boot stopped with native recovery even if the host is disabled or absent. Make local instruments immediately playable by deliberate input, with usable volume control, independent Panic, safe rearm and a bounded test score that can run without a PC. Keep the player's real mk2 path and the explicit simulator distinct. Account for R95 faults in every boot profile. A disabled local I²S path must leave GP18–21 released, including initialization and mute. Verify releases, factory state, normal compile, linker headroom and watchdog. Hand the physical owners a reproducible test build, event injection point and recipe, with host and speaker independently selectable.
 
 ## R102 | usb-descriptors | M | Send a simulated performance through the real black hub
 
@@ -670,7 +670,7 @@ Helpful R102 for real USB traffic, R98 R99 R103 for samples, R104 for harmony, R
 
 Resources bench rp2350
 
-Use [R9 tonight](R9-NIGHT.md). Establish an early known playable build with recovery. Prioritize a verified single-speaker path, real APC Live controls and expressed synth over extras. Mix four-strength drums and layered Reed with FX. Add finished samples, SD and Delta clients that pass their checks. Give Bravo's USB replay a turn if present. Play a bounded rehearsal and exercise live keys if available. Measure deadline, release, clipping and Panic on Alpha. Confirm stopped boot without service commands and explicit musical start. Include a practical hand-play card and an exact build that can be installed again. Leave it silent and installed. Identify any missing paths for R110.
+Use [R9 tonight](R9-NIGHT.md). Establish an early known playable build with recovery. On unresolved hardware branches compile out the corresponding drivers even during startup. Give the player a working native USB MIDI and digital audio path if the hub or speaker is unavailable. Prioritize a verified single-speaker path, real APC Live controls and expressed synth over extras. Mix four-strength drums and layered Reed with FX. Add finished samples, SD and Delta clients that pass their checks. Give Bravo's USB replay a turn if present. Play a bounded rehearsal and exercise live keys if available. Measure deadline, release, clipping and Panic on Alpha. Confirm stopped boot without service commands and explicit musical start. Include a practical hand-play card and an exact build that can be installed again. Leave it silent and installed. Identify any missing paths for R110.
 
 ## R106 | sequencer | M | Record and play an eight-bar concert rehearsal
 
@@ -704,7 +704,7 @@ Pin the actual R101 player and R106 events. Compare native and WASM using 48-fra
 
 ## R109 | audio-buffers | M | Check the three fixed audio lanes on the rebuilt stack
 
-Requires R95 R02 R97
+Requires R95 R02 R97 R120
 
 Helpful R104 for the worker and R105 for the known playable build.
 
@@ -716,7 +716,7 @@ Time permitting before the final install, test GP8/9 clocks from Alpha and uniqu
 
 Requires R95 R94
 
-Helpful R101 R105 for the player, R96 R97 R100 R102 for input and output, R98 R99 R103 for samples, R104 for Delta, R106 R107 R108 for music and R113 for the display.
+Helpful R101 R105 for the player, R96 R97 R100 R102 for input and output, R98 R99 R103 for samples, R104 for Delta, R106 R107 R108 for music, R113 for the display and R121 R122 R123 R124 for the proven expansion paths.
 
 Resources bench rp2350
 
@@ -751,6 +751,184 @@ Helpful R85 for page feedback and R101 for status fields.
 Resources offline
 
 Provide an optional small nonblocking Alpha status module based on the R95 OLED result, with bank source, APC state, scene, tempo, Delta status, level and a conspicuous Panic state. Use GP36/37 only for the display. Bench-test the timing model offline with absent or stuck display, a bounded refresh budget and no dependency on the strip. Give APC a standalone header, screenshot from a simulator and a drop-in example per [R9 tonight](R9-NIGHT.md).
+
+## R114 | object-store | M | Expose two independent read-only drives on Alpha
+
+Requires R34 R88
+
+Helpful R91 for consistent snapshots and R103 for card information.
+
+Resources offline
+
+Build and link a drop-in for Live's pico-drive disk.cpp. Jill chose one native USB mass-storage interface with two simultaneous logical units. Unit 0 is an intentional flash FAT image containing START.HTM, recovery and a miniature playable fallback. Unit 1 passes through the entire SD card read-only to her trusted computer. Expose neither raw program flash nor unrelated host storage. Use a disposable sector image, distinguish a missing card from a simulated volume and prove the real TinyUSB maximum-LUN wire reply is 1. Check both volumes' capacities, arbitrary and partial reads, write protection and failed mutations, eject independence, disconnect, asynchronous reset and stale completions. Preserve serial recovery, MIDI and immediate Panic during slow reads. Provide an actual build, memory budget and hardware recipe for R121, with no concurrent filesystem writer.
+
+## R115 | mmedia | L | Carry a playable offline studio on the card
+
+Requires R90 R98
+
+Helpful R09 for the controller, R08 for Studio and R94 for shared state.
+
+Resources offline
+
+Prepare a versioned miniMIDI directory with START.HTM, the actual mMedia editor, the actual APC Live simulator and a musical sample/instrument example. Reuse the current applications and inline their needed assets, code and engines for direct file opening. Open offline in a fresh browser, play an original sampled chord, change its envelope, trigger kit pads, switch between browser playback and an explicit Alpha destination, then stop. Offer a local permission fallback for connected editing. Test browser-only sound digitally and label board simulations. Include build tags visible only in this pack, byte counts, checksums, license, cold timings and a reproducible manifest for R121. Keep the flash launch guide independent of drive letters.
+
+## R116 | virtual-rig | L | Play locally, follow Alpha or edit from one browser
+
+Requires R89 R94
+
+Helpful R115 for card delivery, R117 for routing and R118 for control messages.
+
+Resources offline
+
+Build a reusable browser view with three explicit destinations. Play the real local engine, operate Alpha's existing panel with returned lamps, or inspect a different instrument without stealing the physical player's focus. One active sound source, explicit audio opt-in, source-specific releases when switching or closing. Use the actual APC Live surface and keep the eight strips. Show where the instrument and effect run, committed values, board health, latency and unavailable choices. Compare two clients changing one knob under sustain, refresh on a stale edit and recover the same session after reconnect. Provide a packaged page with a real device adapter and independent transport fixture. Keep simulation visibly distinct and expose musical controls only.
+
+## R117 | patchbay | M | Move instruments and effects while a chord rings
+
+Requires R75 R77 R28
+
+Helpful R100 for session retirement and R119 for worker costs.
+
+Resources offline
+
+Offer a portable placement and patching contract for the browser and the four boards. A dry Reed and master always stay playable. Bring up Bravo's separate voice, Charlie's return and Delta's answer independently. Try dry, doubled and spacious mixes over one held phrase. Stage edits against a graph revision and actual boot generations. Apply on the agreed future block only after every needed worker acknowledges. Reject a missing reply, over-budget graph, stale edit or feedback route cleanly. Test L/R straight, crossed, split and isolated routes, plus same-pitch notes with different owners. Hand off deterministic routing vectors, compact messages and applied-state feedback for the integration.
+
+## R118 | lua-runtime | M | Give the browser a live musical console over Alpha USB
+
+Requires R43 R86 R93
+
+Helpful R94 for focus and R117 for graph edits.
+
+Resources offline
+
+Offer a small bounded control adapter for the native Alpha link alongside MIDI and storage, reusing the existing console and Lua tools. Discover the stack, read an instrument, set one parameter, request an effect placement, apply a 32-cell phrase at a boundary and report actual acceptance or rejection. Keep the musical command subset separate from maintenance and direct hardware access. Compare explicit Lua authoring with precompiled commands. Test malformed, partial, duplicate, stale and disconnected sessions while the clock runs. Preserve recovery commands and Panic, avoid automatic saves and show a useful minimum without a Lua runtime. Provide a tested client, target adapter, transcripts, timing and memory costs.
+
+## R119 | dsp-vm | M | Give Bravo a voice and Charlie a room
+
+Requires R22 R28
+
+Helpful R99 for Alpha's sample layer, R117 for routing and R104 for answers.
+
+Resources offline
+
+Prepare real RP2040 workers with measured or conservative resource limits. Bravo adds a velocity-sensitive oscillator or octave layer. Charlie processes a stereo send with a finite echo, independent return gain and a bounded tail. Alpha mixes its existing dry sound and accepts only valid returns. Use the R9 fixed lanes, independent mute, latency alignment, sequence and generation checks. Give Audio Buffers a narrow worker callback and placement data. Compare isolated stems against the full mix, drop each worker, recover at a boundary and show how the sound changes. Cross-link target builds. Separate timing estimates from board measurements.
+
+## R120 | audio-buffers | L | Prepare one inter-board transport for the rack and the bridge
+
+Requires R02 R37 R81
+
+Helpful R97 for resource allocations, R119 for workers and R127 for USB.
+
+Resources offline
+
+Pin a transport that R109, R122 and R123 can all run without changing wiring. Alpha is sole GP8/9 clock source. GP4 sends A, GP5 C, GP6 B, Delta listens. Publish the exact 48 kHz frame, 48-frame block, slot pairs, timing, sequence, generation and loss policy early. Separate dry send, peer returns, bidirectional bridge channels and MIDI control. Work within PIO, instruction, IRQ, DMA and SRAM headroom beside Alpha's local output and host. Build for RP2040 and RP2350. Prove with tagged signed stereo impulses, a quiet forbidden channel, a late block, resets, drift and a wet dropout. Provide linked panel fixtures and explicit CPU, RAM and deadline thresholds.
+
+## R121 | object-store | L | Open the actual SD studio through Alpha’s two read-only drives
+
+Requires R95 R114 R115
+
+Helpful R103 for verified card identity and R116 for connected playback.
+
+Resources bench rp2350
+
+Follow [R9 tonight](R9-NIGHT.md). Confirm R95 and R103 media results. Jill authorizes this entire card read-only on the trusted lab computer. Stage only new licensed examples on the identified card while detached from MSC, sync, reread and close the writer before export. Prove simultaneous flash and whole-card volumes under one native identity, stable labels, independent ejection and consistent sectors with the card mounted locally read-only. Verify write rejection on disposable media and unchanged source on the real device. Open mMedia and APC from the delivered SD files in a browser. Demonstrate a sampled phrase and one edit, local rendering versus explicit Alpha sound, copy traffic during MIDI, recovery after a failed read and flash-only startup. Compare delivery hashes. If no SD responds, exercise both LUNs on Alpha with a labelled synthetic image and report the missing physical evidence. Never publish card data. Leave a reproducible stand-alone handoff for the player.
+
+## R122 | usb-descriptors | L | Exchange stereo and MIDI through Alpha and Charlie
+
+Requires R95 R109 R127
+
+Helpful R117 for the routing matrix and R125 for the canon.
+
+Resources bench rp2350
+
+Use the two physical native USB connections on Jill's one lab computer per [R9 tonight](R9-NIGHT.md). Two independent clients each open exactly one board. No software bridge. Send distinguishable same-pitch notes and releases both ways, then opposite-direction signed L/R digital markers. Verify straight, swapped, split, isolated and full duplex on the actual stack. Run simultaneous music with a bounded drift test. Measure median, p99 and maximum delay, dropouts, frame counts, cross-talk, echo, FIFO high water and clock correction. Stop one client mid-note and keep the peer playing. Distinguish two USB links on one computer from independent host clocks, USB MIDI from UART and USB audio from captured TDM. Export a ready two-computer recipe and leave the known player available.
+
+## R123 | stack-boot | L | Run a browser-directed quartet on the physical boards
+
+Requires R95 R104 R109 R117 R119
+
+Helpful R116 R118 for control and R126 for the answer.
+
+Resources bench rp2350
+
+Exercise the published worker and routing adapters together. Connect only through Alpha for musical control. Trigger dry Reed, add Bravo's harmony or octave, send Charlie a stereo echo and solicit a real new answer from Delta. Solo returns and inspect each board's independent workload and generation. Change the allocation and an effect while a note is held, reject a stale revision and lose one worker without losing dry sound. Require positive acknowledgements and bounded deadlines. Close the browser while music continues. Capture a per-board trace and an integrated build with rollback to dry performance. Preserve Delta P3, test the next update path and hand back per [R9 tonight](R9-NIGHT.md). Distinguish browser edits from scripted control and each real return from a local substitute.
+
+## R124 | virtual-rig | M | Join the stage from a browser and walk away while it plays
+
+Requires R95 R105 R116
+
+Helpful R118 for the session, R121 for SD delivery and R123 for real worker placement.
+
+Resources bench rp2350
+
+Use the strongest tested player through Alpha's actual native musical USB endpoints. Prefer the files provided by the panel. In a real browser, play the same kit and phrase first through local rendering, then through Alpha. Verify the destination by returned state and signal evidence. Change a parameter from each controller, reconcile a stale edit, change focus without changing a route, close under pedal and rejoin without duplicate notes, clock restart or stale lamps. Check a full hardware placement if available. Compare the delivered build and a local copy. No service endpoints in the browser. Preserve the active player and disclose any simulated transport or missing permission. Use [R9 tonight](R9-NIGHT.md).
+
+## R125 | sequencer | M | Play back the hesitation and trade stereo answers
+
+Requires R92 R106
+
+Helpful R107 for clips and R104 for harmonic replies.
+
+Resources offline
+
+Against the eight-bar control, delay one F4 attack by a known amount while remaining in the same recorded cell. Recover both the played offset and the quantized clip from a deliberate Memory patch. Let each answer the other over the break. Supply a two-bar stereo canon for the Alpha and Charlie test with distinct signed L/R markers, expected silence and channel matrix. Preserve original event frames. Export the phrase as an editable portable take. Include accepted Delta notes and intentional misses in the score. Try replaying the accepted answer alone in an empty clip, mute the worker, change one pitch and audition through an embedded voice. Keep a proposed Shift + Record gesture experimental. Include one live held-chord variant so Delta answers an actual chord after the original keys have been released.
+
+## R126 | stack-boot | M | Have Delta answer the gaps it hears
+
+Requires R104
+
+Helpful R106 for the score, R120 for passive receiving and R125 for the altered phrase.
+
+Resources offline
+
+Let Delta analyse eight half-beat energy bins over digital dry music and suggest two soft Halo answers for the quietest gaps. Keep MIDI identical but suppress one dry hit. Verify the answer follows the sound. Compare passive fixed-lane receive with Alpha sending envelopes over GP2/3. Test missing clock, late replies, duplicate generations and reboot. Give R123 a small optional worker and a P3-compatible offline-checked build. Keep the proven note-based worker available.
+
+## R127 | usb-descriptors | M | Prepare two native USB clients and a measured bridge
+
+Requires R19 R79 R88
+
+Helpful R120 for the wire format and R117 for routing.
+
+Resources offline
+
+Link device images and independent client programs for R122. Start with bidirectional musical MIDI, then stereo playback and record endpoints. Match native USB clocks to the actual inter-board stream. Separate PCs by source and session. Verify no local USB echo, correct left/right markers, release handling and a quiet forbidden output. Simulate opposing clock errors, including ±100 and ±300 ppm, and track buffer occupancy, corrections and discontinuities. Publish descriptor, endpoint, DMA, RAM and timing costs. Supply explicit commands using two native USB nodes on one host and a separate two-computer recipe.
+
+## R128 | dsp-vm | M | Let a drum change the colour of a held chord
+
+Requires R27 R99
+
+Helpful R125 for dynamics and R126 for analysis.
+
+Resources offline
+
+Use the digital kit signal to animate a sustained Reed or Glass voice. Compare a kick-driven filter envelope with an upper-partial recipe derived from a hat. Preserve note ownership and the attack, limit modulation, match levels and verify no new trigger when the drum arrives. Show how a pad, a browser control and a Delta-generated summary can drive the same bounded parameters. Report worst-case time, peak, memory and a hand-play recipe. Give the player a switchable preset and retain a cheap dry voice.
+
+## R129 | lua-runtime | M | Teach the band a gesture, then close the laptop
+
+Requires R93 R107
+
+Helpful R118 for revisioned edits and R125 for the feel of a take.
+
+Resources offline
+
+Record a two-bar tone and send gesture independently of the played notes. Replay it on a second phrase, reverse or halve the curve, take back one knob manually, then close the browser under sustain. Compare an interrupted draft with the previous committed loop. Preserve the actual last applied values and the unaffected voice. Give the player a small bounded clip, local transport example, trace and optional generated header.
+
+## R130 | patchbay | M | Play only the reflections of a chord
+
+Requires R117
+
+Helpful R119 for Charlie's echo and R125 for the break.
+
+Resources offline
+
+From a synchronized mono Reed stem put dry on left and the same dry plus a bounded echo on right. Subtract the aligned channels before gain in a wider accumulator. Demand nonzero inputs and an exact null on bypass, then isolate the delayed wet tap. Drop a frame, switch generation and verify the difference mutes without disturbing Main. Repeat with a harmonized reflection in the bar-five break. Supply a preset and check that can also run in R123 on fixed lanes. Try Virtual Rig’s second mix with backing plus Halo on the left and backing minus Halo on the right, at levels with headroom. Recover Halo in stereo and show it vanishes in the mono average. Delay one channel a frame to reveal an alignment error.
+
+## R131 | probe-hub | S | Recheck the affected paths after a wiring change
+
+Requires R95
+
+Resources bench rp2350
+
+Manual gate. Wait for Jill's explicit wiring handback or a specific new, agreed diagnostic, with the panel available again. Check the latest R95 evidence for GP19, SD and hub data. Repeat each affected check separately. Confirm all card pins by label before use. Verify released pad and safe clock states before driving audio, then bounded digital silence and a quiet musical test only within the current audio window. Confirm the attached hub and each interface independently. Report the exact changed observation, clear only passing paths, preserve any already-installed player and recheck all update routes and idle. See [R9 tonight](R9-NIGHT.md).
 
 ## R49 | probe-hub | L | Qualify four matching ports on a spare probe
 
@@ -992,7 +1170,7 @@ Jill has the WeAct in hand. Give her a single installable UF2 with the six Studi
 
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
-Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113
+Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131
 
 Resources bench rp2350
 
