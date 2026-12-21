@@ -44,18 +44,19 @@ export function pcmPreview(read) {
     source.start(0,Math.max(0,first - 2400)/48000)
     status.textContent = 'Playing '+name
   }
-  button.onclick = play
+  button.onclick = () => session ? play() : sound.activate()
   const sound = soundToggle({
     hide:true,
+    // Inspecting a waveform must never start its five-second take.
+    wake:()=>false,
+    changed(on) { button.disabled = !on },
     start(active) {
       session = active
-      button.disabled = false
       play()
     },
     stop() {
       stop()
       session = undefined
-      button.disabled = true
     },
     warn(text) { status.textContent = text }
   })

@@ -39,7 +39,13 @@ export function listenControl(button,warn) {
     const live=new Set(state.peers.map(p=>p.gen))
     for (const voice of voices) if (voice.owners.some(id=>!live.has(id))) release(voice)
   }
-  function play({bytes,via,gen}) {
+  function play(event) {
+    // The first pad can reach the room before the browser finishes resume.
+    if (!context && sound.active) {
+      const ready=sound.ready
+      return ready.then(()=>{ if (context && ready===sound.ready) play(event) })
+    }
+    const {bytes,via,gen}=event
     if (!context || context.state!=='running') return
     const [status,key,velocity]=bytes
     const owners=[...via,gen]
@@ -64,7 +70,7 @@ export function listenControl(button,warn) {
     tone.stop(t+30)
   }
   function preview(events,gen) {
-    if (!sound.on || hasSynth()) return
+    if (!sound.active || hasSynth()) return
     for (const {bytes,due} of events) {
       if (![8,9].includes(bytes[0]>>4)) continue
       const id=setTimeout(()=>{

@@ -14,6 +14,8 @@ Run `make check-sound` from `labs/virtual-rig` with the build tools listed in th
 
 The browser runs muted with audio input and output disabled. A silent Web Audio sink and a zero gain isolate the analyser from playback. The test blocks requests for device access. It checks for zero audio contexts before opt-in, a nonzero digital signal after **Enable sound**, and a disconnected, zeroed output after **Mute sound**. It also checks cancellation during startup and layout at widths of 320, 390, 768 and 1220 pixels.
 
+On all 15 Labs paths a second page acts as another lab on the same origin. Both pages read and write `minimidi.sound` using only `on` and `off` for valid choices. Check that the first gesture produces a signal after restoring `on`, that neither load nor storage events play audio, and that remote mute disconnects the output. The tests also cover a restored page, invalid and cleared values, and denied storage access.
+
 The full run exercises two Stack scores across six faults each and ten Frame scenarios. It compares one selected Frame track sample for sample with its WAV export. In Patch views, cutting all Main R cables silences only that channel.
 
 Each hosted page has one header link around the symbol and wordmark. Enter and a click on the symbol both reach the expected menu URL. The test substitutes a local response for that destination. A detached HTML file has no site menu. The tests cover the Labs listener and the gallery layout locally. They do not measure perceived loudness, test the external sign-in proxy or exercise physical devices.

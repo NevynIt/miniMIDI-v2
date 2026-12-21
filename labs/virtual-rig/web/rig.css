@@ -35,6 +35,8 @@ body { margin:0; color:var(--paper); background:var(--floor); font:500 14px/1.4 
 .sections [aria-current] { color:var(--mint)!important; background:#233932 }
 .soundbar { flex-shrink:0; gap:8px }
 #host { color:var(--muted); font-size:13px; margin-right:4px }
+@media(max-width:1300px) { #host { display:none } }
+@media(max-width:540px) { .soundbar { flex-wrap:wrap } }
 #host.live::before,.linkname i { content:''; display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--mint); margin-right:7px; vertical-align:2px }
 .rig [data-transport=play],.rig a.add { background:var(--mint); color:#102820; border-color:transparent }
 .rig [data-transport=play]:hover,.rig a.add:hover { background:#acffe5 }
@@ -216,7 +218,6 @@ a.preset:hover b { color:var(--hue) }
   .soundbar { gap:6px }
   .barinner { column-gap:6px }
   .soundbar button { padding:7px 10px; min-height:32px; font-size:13px }
-  #host { display:none }
   .rig { padding-top:20px }
   .sections>* { font-size:13px; padding:6px }
   .launchers { grid-template-columns:repeat(2,1fr); margin-bottom:14px }

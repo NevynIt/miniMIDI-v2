@@ -12,7 +12,7 @@ export function synth(error) {
   const pen = canvas?.getContext('2d')
   const samples = new Float32Array(512)
   const voices = []
-  let audio, master, analyser, drawing
+  let audio, master, analyser, drawing, available = false
 
   function start(voice) {
     if (!audio) return
@@ -34,12 +34,12 @@ export function synth(error) {
     }
   }
 
-  function paint() {
+  function paint(enabled = sound.enabled) {
     if (!canvas) return
     document.querySelector('#voices').textContent = voices.length + (voices.length === 1 ? ' voice' : ' voices')
     document.querySelector('#sounding').textContent = voices.map(v => names[pitches.indexOf(v.key)] ?? v.key).join('  ')
     document.querySelector('#render').textContent = audio ?
-      'Triangle · ' + (audio.sampleRate / 1000) + ' kHz · local' : 'Sound off · MIDI still active'
+      'Triangle · ' + (audio.sampleRate / 1000) + ' kHz · local' : (enabled ? 'Ready to play' : 'Sound off · MIDI still active')
   }
 
   function draw() {
@@ -69,6 +69,10 @@ export function synth(error) {
   }
   const sound = soundToggle({
     warn:error,
+    changed(on) {
+      if (preview) preview.disabled = !on || !available
+      paint(on)
+    },
     start({context,output}) {
       audio = context
       master = audio.createGain()
@@ -81,14 +85,12 @@ export function synth(error) {
       voices.forEach(start)
       draw()
       paint()
-      if (preview) preview.disabled = document.querySelector('#panic').classList.contains('held')
     },
     stop() {
       cancelAnimationFrame(drawing)
       clear(via=>!canvas || !via.length)
       voices.forEach(v=>v.stop?.())
       audio = master = analyser = undefined
-      if (preview) preview.disabled = true
       draw()
       paint()
     }
@@ -101,7 +103,7 @@ export function synth(error) {
 
   const monitor = {
     preview(events,via=[]) {
-      if (!sound.on) return
+      if (!sound.active) return
       for (const {bytes,due} of events) {
         const timer = setTimeout(()=>{
           pending.delete(timer)
@@ -133,7 +135,8 @@ export function synth(error) {
     },
     update(live, ready) {
       clear(via=>!ready || !via.every(gen=>live.has(gen)))
-      if (preview) preview.disabled = !audio || !ready
+      available = ready
+      if (preview) preview.disabled = !sound.enabled || !ready
       paint()
     },
   }

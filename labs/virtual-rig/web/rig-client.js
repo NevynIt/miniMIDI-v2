@@ -34,7 +34,16 @@ const meterBars = values => {
   window.scoreRig?.levels(values)
 }
 
+let previewPending = false
+function audioControls(enabled) {
+  const elsewhere = rig?.owner && rig.owner !== self
+  $('#moveAudio').hidden = !enabled || !elsewhere
+  $('#previewPhrase').hidden = !enabled || !rig || !!elsewhere
+}
 const sound = soundToggle({
+  changed:audioControls,
+  // Editing or playing in a second tab must not take audio from the mixer.
+  wake:()=>!rig?.owner,
   options:{sampleRate:48000},
   warn:text=>message(text,true),
   async start({context:ctx, output, current}) {
@@ -53,7 +62,7 @@ const sound = soundToggle({
     node.onprocessorerror = () => {
       if (!current()) return
       sound.mute()
-      message('Audio stopped. Enable sound to reload the rack.',true)
+      message('Audio stopped. Play again to reload the rack.',true)
     }
     node.connect(output)
     post({type:'audio'})
@@ -64,24 +73,32 @@ const sound = soundToggle({
     node?.disconnect()
     node = context = undefined
     ownsSound = false
-    $('#previewPhrase').hidden = true
+    previewPending = false
   }
 })
-// Enabling a monitor is always explicit. Playing, editing and recording MIDI
-// still work with no monitor, including from another tab.
+// Keep the first note behind worklet startup. Other tabs can keep playing
+// through an existing monitor without starting a second one.
 function perform(m) {
   if (rig?.panic && m.type==='preview' && m.bytes[0]===144)
     message('Press Resume to hear new notes.')
-  if (sound.on && !node) sound.ready.then(()=>post(m))
+  if (sound.active && !node) sound.ready.then(()=>post(m))
   else post(m)
 }
 $('#listen').addEventListener('click',e=>{
-  if (sound.on && e.detail) $('#apc')?.focus({preventScroll:true})
+  if (sound.active && e.detail) $('#apc')?.focus({preventScroll:true})
 })
 // Audition the actual player or Keys destinations in the running worklet.
 // Source 10 is separate from tracks 1–8 and the live tab sources (12+).
+$('#moveAudio').onclick = sound.activate
 $('#previewPhrase').onclick = () => {
-  if (!ownsSound || rig.panic) return
+  if (rig.panic) return
+  if (ownsSound) previewPhrase()
+  else {
+    sound.activate()
+    previewPending = sound.active
+  }
+}
+function previewPhrase() {
   const at = Math.ceil(context.currentTime * 48000) + 960
   let sent = false
   rig.players.forEach((p,index)=>{
@@ -103,12 +120,14 @@ function syncAudio() {
   if (self === rig.owner && node) {
     ownsSound = true
     node.port.postMessage({type:'state',rig})
+    if (previewPending && !rig.panic) previewPhrase()
+    previewPending = false
   } else if (ownsSound) sound.mute()
   const owner = rig.tabs.find(t=>t.id===rig.owner)
   const name = owner?.page === 'synth' ? 'Player' : titles[owner?.page]
   recording?.enable(ownsSound)
   $('#listen').disabled = false
-  $('#previewPhrase').hidden = !ownsSound
+  audioControls(sound.enabled)
   $('#previewPhrase').disabled = rig.panic
   $('#host').textContent = owner && !ownsSound ? 'Audio in ' + name : ''
   $('#host').classList.toggle('live',!!owner && !ownsSound)
@@ -334,7 +353,7 @@ function connect() {
       window.rigPost = m => {
         if (m.type==='ready') ready = true
         if (!ready) return
-        if (sound.on && !node && m.type==='track') sound.ready.then(()=>post(m))
+        if (sound.active && !node && m.type==='track') sound.ready.then(()=>post(m))
         else post(m)
       }
       if (window.scoreRig) window.rigPost({type:'ready'})

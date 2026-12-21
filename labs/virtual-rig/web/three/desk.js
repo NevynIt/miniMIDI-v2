@@ -181,7 +181,7 @@ function state({ online, cables, paused }) {
   if (paused) return error('Panic is holding all notes silent. Edit cables or choose Resume.')
   if (cables.includes('play>capture')) return error('Play loops back to Capture every 125 ms. Cut the cable to stop repeats.')
   const missing = Object.keys(devices).filter(id => !online[id]).map(id => devices[id].name)
-  if (missing.length) message('Open ' + missing.join(' and ') + ' above to patch the tabs together. Enable sound here for a local preview.')
+  if (missing.length) message('Open ' + missing.join(' and ') + ' above to patch the tabs together. You can also play a local preview here.')
   else message({
     controller: 'Play a phrase or hold a chord. Green lights show feedback from Synth.',
     sequencer: 'Keys pass through to Play. Record a new take from the controller, then replay it.',

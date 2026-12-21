@@ -112,6 +112,111 @@ async function fits(p,width,tag) {
   })
   assert(layout.width<=width && layout.left>=0 && layout.right<=width,tag+' '+width+' '+JSON.stringify(layout))
 }
+// Act as a second lab on the same origin. Use real browser storage events
+// in both directions. The other lab has no script from Virtual Rig.
+async function preference(p,url,origin,slug,trigger) {
+  const other=await p.context().newPage()
+  const route=origin+'/minimidi/example/'
+  await other.route(route,r=>r.fulfill({contentType:'text/html',body:'Another lab'}))
+  await other.goto(route)
+  const write=value=>other.evaluate(v=>localStorage.setItem('minimidi.sound',v),value)
+  const read=()=>other.evaluate(()=>localStorage.getItem('minimidi.sound'))
+  async function shows(on) {
+    await p.waitForSelector(toggle+'[aria-pressed="'+on+'"]')
+    assert.equal(await p.locator(toggle).innerText(),on?'Mute sound':'Enable sound')
+  }
+  assert.equal(await read(),'off')
+  await write('on')
+  await p.goto(url)
+  await p.waitForSelector(toggle+':enabled')
+  await shows(true)
+  await delay(100)
+  assert.equal(await p.evaluate(()=>monitors.length),0,'Autoplay on '+slug)
+  if (slug==='apc.html' || slug.includes('?new=')) {
+    if (slug==='apc.html') await p.focus('#apc')
+    const key=slug==='apc.html'?'q':'a'
+    await p.keyboard.down(key)
+    await measure(p)
+    await p.keyboard.up(key)
+  } else {
+    const first={'sequencer.html':'#play','r11/':'#hold','r11/?surface':'#hold',
+      'r21/':'#preview','r48/':'#preview','r89/':'#join'}
+    await p.click(first[slug] || trigger)
+    await measure(p)
+  }
+
+  await write('off')
+  await shows(false)
+  assert(await p.evaluate(()=>monitors.every(c=>!c.wired && c.edge.gain.value===0)))
+  await until(p,()=>monitors[0].state==='closed','Remote mute left an open context')
+  await write('on')
+  await shows(true)
+  await delay(80)
+  assert.equal(await p.evaluate(()=>monitors.length),1,'Autoplay from a storage event')
+  await other.evaluate(()=>window.addEventListener('storage',e=>{
+    if (e.key==='minimidi.sound') window.preference=e.newValue
+  }))
+  await p.press(toggle,'Space')
+  await other.waitForFunction(()=>window.preference==='off')
+  assert.equal(await read(),'off')
+  assert.equal(await p.evaluate(()=>monitors.length),1,'Mute created a context')
+  await openSound(p)
+  await other.waitForFunction(()=>window.preference==='on')
+  assert.equal(await read(),'on')
+  await mute(p)
+
+  if (slug==='r48/') {
+    // Same-document writes do not fire storage. A restored page must re-read.
+    const restore=value=>p.evaluate(v=>{
+      localStorage.setItem('minimidi.sound',v)
+      dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))
+    },value)
+    await restore('on')
+    await shows(true)
+    assert.equal(await p.evaluate(()=>monitors.length),2)
+    await p.click('#preview')
+    await measure(p)
+    await restore('off')
+    await shows(false)
+    assert(await p.evaluate(()=>monitors.every(c=>!c.wired)))
+    await write('on')
+    await shows(true)
+    await write('true')
+    await shows(false)
+    await write('on')
+    await shows(true)
+    await other.evaluate(()=>localStorage.clear())
+    await shows(false)
+
+    // Start in Stack. The already open Frame page should play on the first
+    // click. Muting there must disconnect both live renders.
+    await other.addInitScript(observe)
+    await other.goto(origin+base+'r21/')
+    await ready(other)
+    await openSound(other)
+    await shows(true)
+    await p.click('#preview')
+    await Promise.all([measure(p),measure(other)])
+    await mute(p)
+    await until(other,()=>!monitors[0].wired && monitors[0].state==='closed','Stack still active')
+    assert.equal(await other.locator(toggle).innerText(),'Enable sound')
+  }
+  if (slug==='r21/') {
+    await p.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){
+      throw new DOMException('Storage blocked','SecurityError')
+    }}))
+    await p.reload()
+    await ready(p)
+    await openSound(p)
+    await measure(p)
+    await p.evaluate(()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})))
+    await shows(true)
+    assert.equal(await read(),'off')
+    await mute(p)
+  }
+  await other.close()
+}
+
 async function exercise(browser,origin,slug,{file='',gallery=false,standalone=false,deep=false}={}) {
   const label=(file?'file ':gallery?'gallery ':standalone?'standalone ':'Labs ')+(slug||'home')
   const root=gallery?'/gallery/virtual-rig/':base
@@ -231,6 +336,7 @@ async function exercise(browser,origin,slug,{file='',gallery=false,standalone=fa
       assert.equal(await p.locator(logo).evaluate(a=>a.href),index)
       await p.press(logo,'Enter')
       await p.waitForURL(index)
+      if (!gallery && !standalone) await preference(p,url,origin,slug,trigger)
       await p.goto(url)
       await ready(p)
       await click(logo+' svg')
@@ -293,6 +399,7 @@ async function gallery(browser) {
     }
     fs.writeFileSync(work+(live?'/live.json':'/checks.json'),JSON.stringify(results,null,2))
     console.log(results.length,'checks passed for opt-in, digital signal, immediate mute and navigation')
+    console.log('Shared preference and first interaction passed on all 15 Labs paths')
   } finally {
     await app?.stop()
     await local?.stop()
