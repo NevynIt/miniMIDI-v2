@@ -1,0 +1,9 @@
+141 rows, 705 bytes of hits, 3676 bytes per selector, 48 kHz stereo, 48 frames/block
+Afterglow ROM  151 attacks  72 melodic pairs  0 break Kit/Bass  109 flash  0 steals  peak 9788  max gates 4  PCM b0e59c9d
+Hand ROM  151 attacks  72 melodic pairs  0 break Kit/Bass  109 flash  0 steals  peak 9788  max gates 4  PCM b0e59c9d
+Blank ROM  189 attacks  76 melodic pairs  38 break Kit/Bass  143 flash  0 steals  peak 9788  max gates 4  PCM 21525b3b
+Afterglow synth  151 attacks  72 melodic pairs  0 break Kit/Bass  0 flash  0 steals  peak 8180  max gates 4  PCM ce337df0
+Stock ROM  155 attacks  97 melodic pairs  0 break Kit/Bass  109 flash  2 steals  peak 14113  max gates 6  PCM 306f6dbc
+Stock ROM after switch  155 attacks  97 melodic pairs  0 break Kit/Bass  109 flash  2 steals  peak 14113  max gates 6  PCM 306f6dbc
+768000 stereo frames exact for hand vs SHOW and unmodified stock vs stock before and after the round trip.
+Both edited songs survived. Busy, paused, held, pending, recording, armed and Panic guards passed. Silent Stop and fresh Play verified.
