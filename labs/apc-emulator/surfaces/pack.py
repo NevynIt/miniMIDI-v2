@@ -12,6 +12,7 @@ license_text = (root.parents[1] / "LICENSE").read_text(encoding="utf-8")
 
 def pack(source, stylesheet, fixture, count):
     html = (web / source).read_text(encoding="utf-8")
+    html = html.replace('<link rel="stylesheet" href="./file-pads.css">', "<style>" + (web / "file-pads.css").read_text() + "</style>")
     css = (web / stylesheet).read_text(encoding="utf-8")
     html = html.replace(f'<link rel="stylesheet" href="./{stylesheet}">', f"<style>{css}</style>")
     replay = base64.b64encode((web / fixture).read_bytes()).decode("ascii")
@@ -32,7 +33,7 @@ def write(name, html):
     print(out, out.stat().st_size, "bytes")
 
 
-session = pack("surfaces.html", "surfaces/demo.css", "surfaces/r66.json", 9)
+session = pack("surfaces.html", "surfaces/demo.css", "surfaces/r66.json", 11)
 write("APC-Surfaces.html", session)
 write("APC-Files.html", session.replace("<body>", "<body data-files>"))
 write("APC-Chooser.html", pack("map.html", "map/look.css", "map/replay.json", 2))

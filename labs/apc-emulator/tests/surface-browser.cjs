@@ -40,6 +40,7 @@ async function offline(browser) {
   await fakePorts(page);
   await page.goto(packed);
   await page.waitForSelector("#play:enabled");
+  await page.check("#labels");
   const device = page.locator("apc-key-25");
   const pad = n => device.locator(".pad[data-note='" + n + "']");
   const scene = n => device.locator(".scene[data-note='" + (82+n) + "']");

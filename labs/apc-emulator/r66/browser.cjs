@@ -74,6 +74,7 @@ async function run(browser, url) {
   }
   await page.waitForSelector("#oled");
   await mode("edit");
+  await page.check("#labels");
   const labels = await device.locator(".pad .caption").allTextContents();
   eq(
     labels,

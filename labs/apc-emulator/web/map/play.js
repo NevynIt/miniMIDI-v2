@@ -13,6 +13,7 @@
   $("#print").onclick = () => window.print();
   const device = document.createElement("apc-key-25"),
     root = device.shadowRoot;
+  const reader = mountFilePads(device, n => tap(n));
   const pads = [...root.querySelectorAll(".pad")].map((b) => {
     const cap = b.appendChild(document.createElement("span"));
     cap.className = "caption";
@@ -220,6 +221,7 @@
         ];
     if (!f || f !== previousFile) screen(f ? f.lines : lines, f?.pixels);
     previousFile = f;
+    reader.update(f, online && !choosing && !s.panic);
     const labels = $("#labels").checked;
     pads.forEach(({ b, cap, original }, i) => {
       const p = view.pads[i];
@@ -227,7 +229,7 @@
       cap.classList.toggle("inverse", p.mode < 148);
       cap.classList.toggle("letter", p.label.length === 1);
       const label = original + (p.tip ? " · " + p.tip : "");
-      if (b.title !== (p.tip || "")) {
+      if (!reader.active && b.title !== (p.tip || "")) {
         b.title = p.tip || "";
         b.setAttribute("aria-label", label);
       }
@@ -279,7 +281,7 @@
     factory: async () => m,
     ports,
     change: paint,
-    feedback: (id, bytes) => device.receive(id, bytes),
+    feedback: (_id, bytes) => reader.feedback(bytes),
     action: (a) => {
       if (a.type === "midi" && a.ok) log(a.portId, a.bytes, true);
     },
@@ -318,7 +320,7 @@
   device.addEventListener("focusin", () => focusState(true));
   device.addEventListener("focusout", () => focusState(false));
   device.addEventListener("midioutput", ({ detail: d }) => {
-    send(d.portId, d.bytes);
+    if (!reader.handle(d)) send(d.portId, d.bytes);
   });
   for (const type of ["pointercancel", "lostpointercapture", "focusout"]) {
     root.addEventListener(
@@ -415,10 +417,6 @@
     desk.refresh();
     focus();
   };
-  $("#display").onchange = (e) => {
-    $("#monitor").hidden = !e.target.checked;
-    focus();
-  };
   $("#probes").onchange = (e) => {
     desk.option("probes", e.target.checked);
     focus();
@@ -446,6 +444,7 @@
     advance();
   }
   $("#mount").replaceWith(device);
+  if (location.hash === "#files") { $("#open").click(); tap(39); }
   setInterval(pump, 8);
   setInterval(() => desk.refresh(), 1000 / 25);
   device.classList.add("initial");
