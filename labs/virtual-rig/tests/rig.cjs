@@ -15,7 +15,7 @@ const proxy = http.createServer(async (req,res) => {
   if (!req.url.startsWith(prefix)) return res.writeHead(404).end()
   const path = req.url.slice(prefix.length)
   const root = original ? 'three/' : ''
-  const upstream = await fetch('http://127.0.0.1:8106/'+root+path)
+  const upstream = await fetch('http://127.0.0.1:' + (process.env.RIG_TEST_PORT || 8106) + '/' + root + path)
   const headers = {'Content-Type':upstream.headers.get('content-type')}
   if (root && path.endsWith('.js')) headers['Cache-Control'] = 'public, max-age=86400'
   res.writeHead(upstream.status,headers)
@@ -100,6 +100,10 @@ async function upgrade(browser,url) {
     await click(page,'[data-mode="Mixer"]')
     await click(page,'.pad[data-note="16"]')
     await page.waitForFunction(()=>patch.strips[0].level===50)
+    assert(await device.evaluate(el=>el.hasAttribute('data-bare') && !el.hasAttribute('labeled')))
+    await page.selectOption('#pad-print','coords')
+    assert.equal(await device.locator('.pad[data-note="0"]').getAttribute('data-print'),'A5')
+    await page.check('#labels')
     assert(await device.evaluate(el=>el.hasAttribute('labeled')))
     assert.deepEqual(failures,[])
     console.log('Cached three-tab demo → APC lights, Q, drum pad, stereo output and mixer control passed')
@@ -321,6 +325,7 @@ async function surfaces(browser,url) {
   const key = n=>click(apc,'[data-note="'+n+'"]')
   const note = n => seq.evaluate(n=>window.scoreRig.snapshot().tracks[0].steps[n],n)
   await wait(apc,()=>patch.score && patch.owner)
+  await apc.check('#labels')
   await mode('Patchbay')
   await pad(33)
   await wait(mixer,()=>patch.players[1].sources & 1)
@@ -407,7 +412,7 @@ async function links(browser,url) {
 async function main() {
   proxy.listen(0,'127.0.0.1')
   await once(proxy,'listening')
-  const browser = await chromium.launch({args:['--mute-audio']})
+  const browser = await chromium.launch({args:['--mute-audio','--disable-audio-output','--disable-audio-input']})
   try {
     results.chromium=browser.version()
     const url = 'http://127.0.0.1:'+proxy.address().port+prefix

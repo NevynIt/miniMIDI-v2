@@ -1,6 +1,7 @@
 // Adapt the APC lab's page factories to the live SharedWorker patch and to
 // snapshots sent by the active Sequencer editor. Only one pad map receives
 // an event. Play mode owns the percussion pads and scene launch buttons.
+import './surfaces/markings.js'
 import * as model from './model.js'
 
 const padColor = [5,9,13,38]
@@ -14,6 +15,9 @@ const emptyTracks = model.inputs.slice(2).map((name,t)=>({
 export function createApcControls(apc, {post,perform,message}) {
   const original = Array.from(apc.shadowRoot.querySelectorAll('button'),b=>[b,b.title,b.ariaLabel])
   const labels = window.labelSurface(apc)
+  const extra = document.querySelector('#labels')
+  window.apcPrinting.mount(apc,extra,document.querySelector('#pad-print'))
+  extra.addEventListener('change',()=>{ if (surface) labels(surface.view(),extra.checked) })
   const controls = document.querySelectorAll('[data-mode]')
   const info = document.querySelector('#surfaceInfo')
   const flash = new Map()
@@ -82,7 +86,7 @@ export function createApcControls(apc, {post,perform,message}) {
     },edit)
   }
   function draw(view) {
-    labels(view,true)
+    labels(view,extra.checked)
     const mode = view.titles[view.index]
     for (const b of controls) b.setAttribute('aria-pressed',String(b.dataset.mode===mode))
     info.firstElementChild.textContent = view.lead + ' · ' + view.sub
@@ -123,7 +127,7 @@ export function createApcControls(apc, {post,perform,message}) {
     }
     apc.focus({preventScroll:true})
   }
-  new ResizeObserver(()=>{ if (surface) labels(surface.view(),true) }).observe(apc)
+  new ResizeObserver(()=>{ if (surface) labels(surface.view(),extra.checked) }).observe(apc)
   for (const b of controls) b.onclick = ()=>choose(b.dataset.mode)
   function release() {
     surface?.release()

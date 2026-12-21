@@ -10,7 +10,7 @@ const assets=[
   'recorder.js','rig-client.js','rig.css','rig.js','session.js','views.js','wiring.js',
   'lib/audio.wasm','lib/bank.js','lib/engine.js','lib/score.css','lib/score.js',
   'lib/fonts/Plex.woff2','lib/fonts/Plex-LICENSE.txt','lib/fonts/Space.woff2','lib/fonts/Space-LICENSE.txt',
-  'surfaces/bridge.js','surfaces/controller.js','surfaces/labels.js','surfaces/pages.js',
+  'surfaces/bridge.js','surfaces/controller.js','surfaces/labels.js','surfaces/markings.js','surfaces/pages.js',
   'three/sound.css','three/sound.js',
   'three/index.html','three/controller.js','three/sequencer.html','three/synth.html',
   'three/synth.js','three/ports.js','three/sequencer.js','three/router.js','three/desk.js',
