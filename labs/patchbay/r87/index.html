@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Keys · miniMIDI Patchbay</title>
+<link rel="icon" href="data:,">
+<style>@@styles@@</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="plug" viewBox="0 0 24 24"><path d="M8 3v5m8-5v5M5 8h14v4a7 7 0 0 1-14 0zM12 19v3"/></symbol>
+  <symbol id="speaker" viewBox="0 0 24 24"><path d="M12 4 6 9H3v6h3l6 5ZM17 10l5 5m0-5-5 5"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="replay" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></symbol>
+</svg>
+<header><nav class="wrap row">
+  <a class="brand row" href="/minimidi" aria-label="miniMIDI Labs">
+    <svg width="26" height="28" viewBox="0 0 34 32" aria-hidden="true"><path fill="currentColor" d="M1 7h6v21H1zM10 3h6v15h-6zM19 11h6v18h-6zM28 3h5v20h-5z"/></svg><span>mini<b>MIDI</b></span>
+  </a><a href="../" id="back" hidden>Patchbay</a><span class="spacer"></span>
+  <span class="quiet row"><svg class="icon"><use href="#speaker"/></svg> Silent simulation</span>
+  <a id="offline" class="row" href="./index.html" download="FirstKeys.html" aria-label="Download offline page" hidden><svg class="icon"><use href="#arrow"/></svg><span>Offline copy</span></a>
+</nav></header>
+<main class="wrap">
+  <div class="intro row">
+    <div><p class="label">PATCHBAY &nbsp; / &nbsp; R87</p>
+    <h1>First Keys<span>.</span></h1>
+    <p>Hold C on both keyboards. Unplug one. Watch the other keep playing.</p></div>
+    <button id="demo"><svg class="icon"><use href="#replay"/></svg><span>Run cable test</span></button>
+  </div>
+  <section class="console" aria-label="Headless stock board">
+    <div class="toolbar row">
+      <label class="row">Boot setup
+        <select id="preset" aria-label="Boot setup">
+          <option value="0">Factory</option><option value="1">Saved split</option>
+          <option value="2">External only</option><option value="4">Muted layer</option>
+          <option value="3">Saved empty</option><option value="5">Invalid file</option>
+        </select>
+      </label>
+      <span class="spacer"></span>
+      <span class="stream"><i></i><b id="streams"></b> USB streams</span>
+      <button id="reset" title="Reboot with all devices connected" aria-label="Reboot"><svg class="icon"><use href="#replay"/></svg></button>
+      <button id="panic">Panic</button>
+    </div>
+    <p id="why"></p>
+    <div class="rig" id="rig">
+      <svg id="cables" aria-hidden="true"></svg>
+      <div id="players">
+        <template id="player">
+          <section class="unit player">
+            <div class="row head"><h2><i></i>Keys <b></b></h2>
+              <select aria-label="MIDI channel"></select><span class="spacer"></span>
+              <button class="pedal" aria-pressed="false">Sustain</button>
+              <button class="plug"><svg class="icon"><use href="#plug"/></svg><span></span></button>
+            </div>
+            <div class="piano"></div><i class="jack"></i>
+          </section>
+        </template>
+      </div>
+      <div id="sinks">
+        <section class="unit local">
+          <i class="jack"></i>
+          <div class="row head"><h2>Soft Keys</h2><span class="tag">LOCAL</span>
+            <span class="spacer"></span><button id="mute" aria-pressed="false">Mute</button>
+          </div>
+          <div class="readout"><svg id="scope" viewBox="0 0 384 62" preserveAspectRatio="none" aria-label="Digital mono waveform"><path id="wave"/></svg>
+            <div class="row"><span id="voices">Idle</span><span class="spacer"></span><span id="level"></span></div>
+          </div>
+        </section>
+        <section class="unit external">
+          <i class="jack"></i>
+          <div class="row head"><h2>Studio Zero</h2><span class="tag" id="cable"></span>
+            <span class="spacer"></span>
+            <button id="stage" class="plug"><svg class="icon"><use href="#plug"/></svg><span></span></button>
+          </div>
+          <div class="readout">
+            <div class="channels" aria-label="External MIDI channels"></div>
+            <div class="row"><span id="count"></span><span class="spacer"></span><span id="packet"></span></div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div class="foot row"><span id="hint">Tap to latch a note or hold <kbd>A</kbd> and <kbd>L</kbd> for C4.</span>
+    <span class="spacer"></span><span id="routeLabel"></span></div>
+  </section>
+  <section id="comparison" hidden>
+    <div><b id="compareTitle"></b><p id="report" role="status"></p></div>
+    <div class="numbers"><span>Lost releases <b id="loose">0</b></span><span>With cleanup <b id="fixed">0</b></span></div>
+  </section>
+  <details id="events">
+    <summary><b>Signal log</b> <span id="latest"></span></summary>
+    <p>The diagram shows the two keyboards’ first cables. The count includes all seven inputs and routes to other keyboards. The latest 24 deliveries appear first, in simulated 48 kHz frames.</p>
+    <div class="table"><table><thead><tr><th>Frame</th><th>From</th><th>To</th><th>Channel</th><th>Message</th><th>Bytes</th><th>Reason</th></tr></thead><tbody id="lines"></tbody></table></div>
+  </details>
+  <div class="evidence row"><div><strong id="scoreCount"></strong><p id="finding"></p></div><div class="files row">
+    <a id="summary" download="first-keys.csv">Results CSV ↓</a>
+    <a id="recipe" download="first-keys.json">Replay JSON ↓</a>
+  </div></div>
+  <p class="note">C++ · Fixed16 · Simulated USB MIDI · No audio device access. Sustain is shared on each external channel. With MIDI Thru enabled on another keyboard, a note can come back as a new strike. A saved split avoids that return.</p>
+</main>
+<script>@@script@@</script>
+</body>
+</html>

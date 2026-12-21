@@ -7,6 +7,8 @@ if (location.protocol !== 'file:') {
   $('unison').hidden = false
   $('mini-unison').hidden = false
   $('release').hidden = false
+  $('mini-release').hidden = false
+  $('first-keys').hidden = false
 }
 const paths = {
   play: 'M6 4v16l13-8z',

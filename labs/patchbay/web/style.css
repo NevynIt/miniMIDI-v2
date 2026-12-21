@@ -153,6 +153,7 @@ header {
   text-decoration: none;
   color: inherit;
 }
+#first-keys,
 #release,
 #unison {
   color: var(--orange);
@@ -164,9 +165,11 @@ header {
 #release {
   color: var(--mint);
 }
+#mini-release,
 #mini-unison {
   display: none;
 }
+#first-keys:hover,
 #release:hover,
 #unison:hover {
   text-decoration: underline;
@@ -1279,7 +1282,7 @@ footer a {
   margin-top: 12px;
 }
 
-@media (max-width: 865px) {
+@media (max-width: 975px) {
   #unison {
     display: none;
   }
@@ -1287,16 +1290,21 @@ footer a {
     display: inline;
   }
 }
-@media (max-width: 485px) {
+@media (max-width: 765px) {
+  #release {
+    display: none;
+  }
+  #mini-release:not([hidden]) {
+    display: inline;
+  }
+}
+@media (max-width: 520px) {
   .bar h1 {
     display: none;
   }
 }
 @media (max-width: 390px) {
-  #release {
+  #first-keys {
     font-size: 13px;
-  }
-  #release span {
-    display: none;
   }
 }

@@ -1,5 +1,9 @@
 # miniMIDI · Patchbay
 
+**First Keys** · [Try the silent routing lab](https://ai.dweomyr.it/minimidi/patchbay/r87/) · [Offline page](web/r87/index.html) · [R87 evidence and R32 replay](r87/README.md)
+
+Hold **A** and **L** for two C4s. Pull one keyboard and watch the other keep playing. Run the cable test to see why a powered synth can hold a note after USB disappears.
+
 **The missing note-off** · [Play the A/B comparison](https://ai.dweomyr.it/minimidi/patchbay/r77/) · [Offline page](web/r77/index.html) · [R77 evidence and R60 replay](r77/README.md)
 
 Press **A** to hear the stuck C4, then **B** for the same phrase with ordered delivery. Slide the release earlier or later to find the limit.

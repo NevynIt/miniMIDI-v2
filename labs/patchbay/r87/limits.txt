@@ -1,0 +1,4 @@
+Rig 17232, R79 12108, Soft Keys 524, Patchbay 16064
+Factory with one Thru hop: 2 local, 2 stage, 1 returned attack.
+Saved layer with one Thru hop: 1 local, 1 stage, 0 returned attack.
+Input only, two identical players, 2000 cycles, 4000 old packets, burst limit and missing cable passed.

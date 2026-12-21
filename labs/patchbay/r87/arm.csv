@@ -1,0 +1,3 @@
+board,baseFlash,flash,extraFlash,baseStaticSRAM,staticSRAM,extraSRAM,staticToStackLimit,sharedGraphSlot,hub,largestIndividualFrame
+pico2,1441864,1449616,7752,179516,202072,22556,314024,15480,12108,640
+pico,1455140,1462612,7472,183824,206380,22556,47572,15480,12108,648
