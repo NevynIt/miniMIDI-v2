@@ -6,6 +6,11 @@ import mimetypes
 from pathlib import Path
 from urllib.parse import urlsplit
 
+if __package__:
+    from .wiring import write_explorer
+else:
+    from wiring import write_explorer
+
 LAB = Path(__file__).resolve().parents[1]
 ASSETS = {
     "/" + name: LAB / "web" / name
@@ -21,6 +26,7 @@ ASSETS = {
         "probe.wasm",
     )
 }
+ASSETS["/wiring-explorer.html"] = write_explorer(LAB / "build/wiring-explorer.html")
 ASSETS["/"] = ASSETS["/index.html"]
 ASSETS["/soak.json"] = LAB / "docs" / "results" / "soak.json"
 for name in (

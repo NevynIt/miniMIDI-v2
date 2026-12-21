@@ -18,6 +18,8 @@ The [Glasshouse editor](../../labs/sequencer/r04/README.md) bundles the Sequence
 
 [extras.py](extras.py) extracts the Afterglow timeline and its optional local render from the USB workbench and lists UF2 downloads from the [stock-board table](../../labs/README.md#uf2-downloads). Check the UF2 family IDs when adding an image. The USB host builds need extra equipment and stay in the hardware guide. The three-tab Virtual Rig runs in one browser. Cross-browser rooms require the private server.
 
+The [R9 wiring explorer](../../labs/probe-hub/wiring/README.md) at `probe-hub/wiring-explorer.html` opens the recorded four-board panel. The older `probe-hub/wiring.html` still covers the three-YD harness. The gallery builds the explorer directly from the reviewed wiring model, SVG drawings and editor sources. Visitors’ changes stay in their browsers.
+
 ### Browser snapshots
 
 The [demo snapshots](demos/) let the gallery build offline while individual labs work on their next experiments. Refresh these from tested lab builds. Keep the original Labs home links in the snapshots. The Pages build rewrites them for the public gallery.

@@ -1,0 +1,1865 @@
+{
+  "format": "miniMIDI-wiring",
+  "version": 1,
+  "plan": "R9j",
+  "seed": "r9-wired-v1",
+  "handReview": {
+    "returns": "Traced"
+  },
+  "stripLabels": {
+    "R01": {
+      "colour": "yellow",
+      "name": "SWDIO",
+      "signal": "sigIO"
+    },
+    "R02": {
+      "colour": "orange",
+      "name": "SWCLK",
+      "signal": "sigCK"
+    },
+    "R₂-01": {
+      "colour": "green",
+      "name": "UART? · probe TX",
+      "signal": "sigTX"
+    },
+    "R₂-02": {
+      "colour": "blue",
+      "name": "UART? · probe RX",
+      "signal": "sigRX"
+    },
+    "R₂-05": {
+      "colour": "red",
+      "name": "3.3 V · main feed",
+      "signal": "sigV3A"
+    },
+    "U23": {
+      "colour": "blue",
+      "name": "I²C SDA · GP2",
+      "signal": "sigU01"
+    },
+    "U22": {
+      "colour": "orange",
+      "name": "I²C SCL · GP3",
+      "signal": "sigU03"
+    },
+    "L15": {
+      "colour": "white",
+      "name": "GP26",
+      "signal": "sigGP26"
+    },
+    "L14": {
+      "colour": "grey",
+      "name": "GP28",
+      "signal": "sigGP28"
+    },
+    "U18": {
+      "colour": "blue",
+      "name": "D UART? · probe TX",
+      "signal": "sigTX"
+    },
+    "U17": {
+      "colour": "green",
+      "name": "D UART? · probe RX",
+      "signal": "sigRX"
+    },
+    "L11": {
+      "colour": "purple",
+      "name": "Mic SD · GP21",
+      "signal": "sigMicData"
+    },
+    "L08": {
+      "colour": "red",
+      "name": "A · 3.3 V",
+      "signal": "sigV3A"
+    },
+    "L02": {
+      "colour": "orange",
+      "name": "I²S BCLK? · GP18",
+      "signal": "sigL02"
+    },
+    "L01": {
+      "colour": "yellow",
+      "name": "I²S WS? · GP19",
+      "signal": "sigL04"
+    },
+    "U14": {
+      "colour": "purple",
+      "name": "TDM D0 · GP4",
+      "signal": "sigU11"
+    },
+    "U13": {
+      "colour": "blue",
+      "name": "TDM D1 · GP5",
+      "signal": "sigU13"
+    },
+    "U12": {
+      "colour": "green",
+      "name": "TDM D2 · GP6",
+      "signal": "sigU15"
+    },
+    "U10": {
+      "colour": "orange",
+      "name": "TDM BCLK? · GP8",
+      "signal": "sigU05"
+    },
+    "U09": {
+      "colour": "yellow",
+      "name": "TDM FS · GP9",
+      "signal": "sigU09"
+    }
+  },
+  "untraced": {
+    "66": "L18.5"
+  },
+  "holeColours": {
+    "White D1": "white",
+    "White E1": "black",
+    "White A2": "grey",
+    "White B2": "black",
+    "White A3": "grey",
+    "White B3": "grey",
+    "White C3": "white",
+    "White A4": "black",
+    "White D4": "white",
+    "White B5": "black",
+    "Red A1": "yellow",
+    "Red A6": "open",
+    "Red A2": "yellow",
+    "Red A7": "open",
+    "Red A3": "open",
+    "Red A8": "open",
+    "Red A4": "open",
+    "Red A9": "green",
+    "Red A5": "open",
+    "Red A10": "green",
+    "Red B1": "orange",
+    "Red B6": "open",
+    "Red B2": "orange",
+    "Red B7": "open",
+    "Red B3": "open",
+    "Red B8": "open",
+    "Red B4": "open",
+    "Red B9": "blue",
+    "Red B5": "open",
+    "Red B10": "blue",
+    "Red C1": "open",
+    "Red C6": "open",
+    "Red C2": "open",
+    "Red C7": "open",
+    "Red C3": "open",
+    "Red C8": "open",
+    "Red C4": "open",
+    "Red C9": "open",
+    "Red C5": "open",
+    "Red C10": "open",
+    "Red D1": "open",
+    "Red D6": "open",
+    "Red D2": "open",
+    "Red D7": "open",
+    "Red D3": "open",
+    "Red D8": "open",
+    "Red D4": "open",
+    "Red D9": "open",
+    "Red D5": "open",
+    "Red D10": "open",
+    "Red E1": "open",
+    "Red E6": "open",
+    "Red E2": "open",
+    "Red E7": "open",
+    "Red E3": "open",
+    "Red E4": "open",
+    "Red E9": "purple",
+    "Red E5": "open",
+    "Red E10": "blue",
+    "Red F1": "open",
+    "Red F6": "open",
+    "Red F2": "open",
+    "Red F7": "open",
+    "Red F3": "open",
+    "Red F8": "open",
+    "Red F4": "open",
+    "Red F9": "open",
+    "Red F5": "open",
+    "Red F10": "open",
+    "Red G1": "open",
+    "Red G6": "open",
+    "Red G2": "open",
+    "Red G7": "open",
+    "Red G3": "open",
+    "Red G8": "open",
+    "Red G4": "open",
+    "Red G9": "open",
+    "Red G5": "open",
+    "Red G10": "open",
+    "Red H1": "open",
+    "Red H6": "open",
+    "Red H2": "open",
+    "Red H7": "open",
+    "Red H3": "open",
+    "Red H8": "open",
+    "Red H4": "open",
+    "Red H9": "open",
+    "Red H5": "open",
+    "Red H10": "open",
+    "Red I1": "open",
+    "Red I6": "open",
+    "Red I2": "open",
+    "Red I7": "open",
+    "Red I3": "open",
+    "Red I8": "open",
+    "Red I4": "open",
+    "Red I9": "open",
+    "Red I5": "open",
+    "Red I10": "open",
+    "Red J1": "open",
+    "Red J6": "open",
+    "Red J2": "open",
+    "Red J7": "open",
+    "Red J3": "open",
+    "Red J8": "open",
+    "Red J4": "open",
+    "Red J9": "open",
+    "Red J5": "open",
+    "Red J10": "open",
+    "Red K1": "open",
+    "Red K6": "open",
+    "Red K2": "open",
+    "Red K7": "open",
+    "Red K3": "open",
+    "Red K8": "open",
+    "Red K4": "open",
+    "Red K9": "open",
+    "Red K5": "open",
+    "Red K10": "open",
+    "Red L1": "open",
+    "Red L6": "open",
+    "Red L2": "open",
+    "Red L7": "open",
+    "Red L3": "open",
+    "Red L8": "open",
+    "Red L4": "open",
+    "Red L9": "open",
+    "Red L5": "open",
+    "Red L10": "open",
+    "Red M1": "open",
+    "Red M6": "open",
+    "Red M2": "open",
+    "Red M7": "open",
+    "Red M3": "open",
+    "Red M8": "open",
+    "Red M4": "open",
+    "Red M9": "open",
+    "Red M5": "open",
+    "Red M10": "open",
+    "Red N1": "open",
+    "Red N6": "open",
+    "Red N2": "open",
+    "Red N7": "open",
+    "Red N3": "open",
+    "Red N8": "open",
+    "Red N4": "open",
+    "Red N9": "open",
+    "Red N5": "open",
+    "Red N10": "open",
+    "Red O1": "open",
+    "Red O6": "open",
+    "Red O2": "open",
+    "Red O7": "open",
+    "Red O3": "open",
+    "Red O8": "open",
+    "Red O4": "open",
+    "Red O9": "open",
+    "Red O5": "open",
+    "Red O10": "open",
+    "Red P1": "open",
+    "Red P6": "open",
+    "Red P2": "open",
+    "Red P7": "open",
+    "Red P3": "open",
+    "Red P8": "open",
+    "Red P4": "open",
+    "Red P9": "open",
+    "Red P5": "open",
+    "Red P10": "open",
+    "Red Q1": "open",
+    "Red Q6": "open",
+    "Red Q2": "open",
+    "Red Q7": "open",
+    "Red Q3": "open",
+    "Red Q8": "open",
+    "Red Q4": "open",
+    "Red Q9": "open",
+    "Red Q5": "open",
+    "Red Q10": "open",
+    "Blue A5": "red",
+    "Blue A4": "red",
+    "Blue A3": "red",
+    "Blue A2": "red",
+    "Blue B5": "open",
+    "Blue B4": "open",
+    "Blue B3": "open",
+    "Blue B2": "open",
+    "Blue B1": "open",
+    "Blue C5": "open",
+    "Blue C4": "open",
+    "Blue C3": "open",
+    "Blue C2": "open",
+    "Blue C1": "open",
+    "Blue D5": "open",
+    "Blue D4": "open",
+    "Blue D3": "open",
+    "Blue D2": "open",
+    "Blue D1": "open",
+    "Blue E10": "open",
+    "Blue E5": "open",
+    "Blue E9": "open",
+    "Blue E4": "open",
+    "Blue E8": "open",
+    "Blue E3": "open",
+    "Blue E7": "open",
+    "Blue E2": "open",
+    "Blue E6": "open",
+    "Blue E1": "open",
+    "Blue F10": "open",
+    "Blue F5": "open",
+    "Blue F9": "open",
+    "Blue F4": "open",
+    "Blue F8": "open",
+    "Blue F3": "open",
+    "Blue F7": "open",
+    "Blue F2": "open",
+    "Blue F6": "open",
+    "Blue F1": "open",
+    "Blue G10": "open",
+    "Blue G5": "open",
+    "Blue G9": "open",
+    "Blue G4": "open",
+    "Blue G8": "open",
+    "Blue G3": "open",
+    "Blue G7": "open",
+    "Blue G2": "open",
+    "Blue G6": "open",
+    "Blue G1": "open",
+    "Blue H10": "open",
+    "Blue H5": "open",
+    "Blue H9": "open",
+    "Blue H4": "open",
+    "Blue H8": "open",
+    "Blue H3": "open",
+    "Blue H7": "open",
+    "Blue H2": "open",
+    "Blue H6": "open",
+    "Blue H1": "open",
+    "Blue I10": "open",
+    "Blue I5": "open",
+    "Blue I9": "open",
+    "Blue I4": "open",
+    "Blue I8": "open",
+    "Blue I3": "open",
+    "Blue I7": "open",
+    "Blue I2": "open",
+    "Blue I6": "open",
+    "Blue I1": "open",
+    "Blue J10": "open",
+    "Blue J5": "open",
+    "Blue J9": "open",
+    "Blue J4": "open",
+    "Blue J8": "open",
+    "Blue J3": "open",
+    "Blue J7": "open",
+    "Blue J2": "open",
+    "Blue J6": "open",
+    "Blue J1": "open",
+    "Blue K10": "open",
+    "Blue K5": "open",
+    "Blue K9": "open",
+    "Blue K4": "open",
+    "Blue K8": "open",
+    "Blue K3": "open",
+    "Blue K7": "open",
+    "Blue K2": "open",
+    "Blue K6": "open",
+    "Blue K1": "open",
+    "Blue L10": "open",
+    "Blue L5": "open",
+    "Blue L9": "open",
+    "Blue L4": "open",
+    "Blue L8": "open",
+    "Blue L3": "open",
+    "Blue L7": "open",
+    "Blue L2": "open",
+    "Blue L6": "open",
+    "Blue L1": "open",
+    "Blue M10": "open",
+    "Blue M5": "open",
+    "Blue M9": "open",
+    "Blue M4": "open",
+    "Blue M8": "open",
+    "Blue M3": "open",
+    "Blue M7": "open",
+    "Blue M2": "open",
+    "Blue M6": "open",
+    "Blue M1": "open",
+    "Blue N10": "open",
+    "Blue N5": "open",
+    "Blue N9": "open",
+    "Blue N4": "open",
+    "Blue N8": "open",
+    "Blue N3": "open",
+    "Blue N7": "open",
+    "Blue N2": "open",
+    "Blue N6": "open",
+    "Blue N1": "open",
+    "Blue O10": "open",
+    "Blue O5": "open",
+    "Blue O9": "open",
+    "Blue O4": "open",
+    "Blue O8": "open",
+    "Blue O3": "open",
+    "Blue O7": "open",
+    "Blue O2": "open",
+    "Blue O6": "open",
+    "Blue O1": "open",
+    "Blue P10": "open",
+    "Blue P5": "open",
+    "Blue P9": "open",
+    "Blue P4": "open",
+    "Blue P8": "open",
+    "Blue P3": "open",
+    "Blue P7": "open",
+    "Blue P2": "open",
+    "Blue P6": "open",
+    "Blue P1": "open",
+    "Blue Q10": "open",
+    "Blue Q5": "open",
+    "Blue Q9": "open",
+    "Blue Q4": "open",
+    "Blue Q8": "open",
+    "Blue Q3": "open",
+    "Blue Q7": "open",
+    "Blue Q2": "open",
+    "Blue Q6": "open",
+    "Blue Q1": "open",
+    "White A6": "blue",
+    "White A7": "blue",
+    "White A8": "grey",
+    "White A9": "white",
+    "White B6": "green",
+    "White B7": "green",
+    "White B8": "brown",
+    "White B9": "brown",
+    "White F6": "blue",
+    "White F10": "blue",
+    "White G6": "green",
+    "White G10": "green",
+    "White P1": "red",
+    "White P2": "red",
+    "White P3": "red",
+    "White P4": "red",
+    "White P5": "red",
+    "White V1": "orange",
+    "White V2": "orange",
+    "White V3": "orange",
+    "White V4": "orange",
+    "White V5": "orange",
+    "White W1": "yellow",
+    "White W2": "yellow",
+    "White W3": "yellow",
+    "White W4": "yellow",
+    "White W5": "yellow",
+    "White M6": "open",
+    "White M7": "open",
+    "White M8": "open",
+    "White M9": "open",
+    "White M10": "open",
+    "Blue A8": "brown",
+    "Red E8": "red",
+    "Blue A1": "red",
+    "White A1": "turquoise",
+    "White C1": "turquoise",
+    "White B1": "turquoise",
+    "White D2": "turquoise",
+    "White C2": "turquoise",
+    "White E3": "turquoise",
+    "White A5": "turquoise",
+    "White D5": "turquoise",
+    "Blue A7": "black",
+    "White E5": "black",
+    "Blue A10": "turquoise",
+    "Blue D10": "turquoise",
+    "Blue D6": "turquoise",
+    "Blue B6": "turquoise",
+    "Blue A6": "turquoise",
+    "Blue C6": "turquoise"
+  },
+  "pinEnds": {
+    "b.G18": "grey",
+    "b.G23": "white",
+    "c.G18": "black",
+    "c.G23": "white"
+  },
+  "checked": [
+    1,
+    28,
+    15,
+    20,
+    13,
+    124,
+    18,
+    126,
+    26,
+    128,
+    14,
+    125,
+    19,
+    127,
+    27,
+    129,
+    23,
+    8,
+    10,
+    11,
+    130,
+    16,
+    132,
+    21,
+    134,
+    24,
+    136,
+    12,
+    131,
+    17,
+    133,
+    22,
+    135,
+    25,
+    137,
+    2,
+    4,
+    5,
+    62,
+    68,
+    74,
+    78,
+    86,
+    87,
+    61,
+    73,
+    77,
+    85,
+    66,
+    141,
+    103,
+    71,
+    144,
+    75,
+    146,
+    69,
+    142,
+    76,
+    147,
+    70,
+    143,
+    72,
+    145,
+    79,
+    80,
+    104,
+    63,
+    81,
+    82,
+    105,
+    64,
+    83,
+    148,
+    149,
+    65,
+    109,
+    119,
+    90,
+    123,
+    88,
+    89,
+    96,
+    93,
+    95,
+    99,
+    100,
+    98,
+    97,
+    9,
+    110,
+    121,
+    120,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    84,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    3,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006,
+    1007,
+    1008
+  ],
+  "edits": {
+    "5": {
+      "a": "c.G13",
+      "b": "L12.3",
+      "sleeve": "white",
+      "name": "",
+      "note": "",
+      "stage": 3,
+      "signal": "sigGround"
+    },
+    "10": {
+      "a": "d.GND",
+      "b": "rx.B01.3",
+      "sleeve": "brown",
+      "name": "",
+      "note": "Brown lead traced by hand from D GND to Blue A8.",
+      "stage": 2,
+      "signal": "sigGround",
+      "fitted": true
+    },
+    "21": {
+      "a": "q.9",
+      "b": "L15.1",
+      "sleeve": "blue",
+      "name": "",
+      "note": "",
+      "stage": 2,
+      "signal": "sigTX"
+    },
+    "22": {
+      "a": "d.0",
+      "b": "L17.5",
+      "sleeve": "green",
+      "name": "",
+      "note": "",
+      "stage": 2,
+      "signal": "sigRX"
+    },
+    "30": {
+      "a": "b.2",
+      "b": "U01.2",
+      "sleeve": "grey",
+      "name": "",
+      "note": "",
+      "stage": 5,
+      "signal": "sigU01"
+    },
+    "31": {
+      "a": "c.2",
+      "b": "U01.1",
+      "sleeve": "white",
+      "name": "",
+      "note": "",
+      "stage": 5,
+      "signal": "sigU01"
+    },
+    "33": {
+      "a": "a.3",
+      "b": "U03.4",
+      "sleeve": "green",
+      "name": "",
+      "note": "",
+      "stage": 5,
+      "signal": "sigU03"
+    },
+    "34": {
+      "a": "b.3",
+      "b": "U03.2",
+      "sleeve": "brown",
+      "name": "",
+      "note": "",
+      "stage": 5,
+      "signal": "sigU03"
+    },
+    "35": {
+      "a": "c.3",
+      "b": "U03.1",
+      "sleeve": "brown",
+      "name": "",
+      "note": "",
+      "stage": 5,
+      "signal": "sigU03"
+    },
+    "36": {
+      "a": "d.3",
+      "b": "U03.3",
+      "sleeve": "green",
+      "name": "",
+      "note": "",
+      "stage": 5,
+      "signal": "sigU03"
+    },
+    "38": {
+      "a": "b.8",
+      "b": "U05.2",
+      "sleeve": "purple",
+      "name": "",
+      "note": "",
+      "stage": 6,
+      "signal": "sigU05"
+    },
+    "39": {
+      "a": "c.8",
+      "b": "U05.1",
+      "sleeve": "purple",
+      "name": "",
+      "note": "",
+      "stage": 6,
+      "signal": "sigU05"
+    },
+    "41": {
+      "a": "a.9",
+      "b": "U09.4",
+      "sleeve": "yellow",
+      "name": "",
+      "note": "",
+      "stage": 6,
+      "signal": "sigU09"
+    },
+    "42": {
+      "a": "b.9",
+      "b": "U09.2",
+      "sleeve": "grey",
+      "name": "",
+      "note": "",
+      "stage": 6,
+      "signal": "sigU09"
+    },
+    "43": {
+      "a": "c.9",
+      "b": "U09.1",
+      "sleeve": "grey",
+      "name": "",
+      "note": "",
+      "stage": 6,
+      "signal": "sigU09"
+    },
+    "44": {
+      "a": "d.9",
+      "b": "U09.3",
+      "sleeve": "yellow",
+      "name": "",
+      "note": "",
+      "stage": 6,
+      "signal": "sigU09"
+    },
+    "45": {
+      "a": "a.4",
+      "b": "U11.4",
+      "sleeve": "purple",
+      "name": "",
+      "note": "",
+      "stage": 7,
+      "signal": "sigU11"
+    },
+    "46": {
+      "a": "b.4",
+      "b": "U11.2",
+      "sleeve": "purple",
+      "name": "",
+      "note": "",
+      "stage": 7,
+      "signal": "sigU11"
+    },
+    "47": {
+      "a": "c.4",
+      "b": "U11.1",
+      "sleeve": "purple",
+      "name": "",
+      "note": "",
+      "stage": 7,
+      "signal": "sigU11"
+    },
+    "48": {
+      "a": "d.4",
+      "b": "U11.3",
+      "sleeve": "purple",
+      "name": "",
+      "note": "",
+      "stage": 7,
+      "signal": "sigU11"
+    },
+    "49": {
+      "a": "a.5",
+      "b": "U13.4",
+      "sleeve": "blue",
+      "name": "",
+      "note": "",
+      "stage": 7,
+      "signal": "sigU13"
+    },
+    "50": {
+      "a": "b.5",
+      "b": "U13.2",
+      "sleeve": "blue",
+      "name": "",
+      "note": "",
+      "stage": 7,
+      "signal": "sigU13"
+    },
+    "51": {
+      "a": "c.5",
+      "b": "U13.1",
+      "sleeve": "blue",
+      "name": "",
+      "note": "",
+      "stage": 7,
+      "signal": "sigU13"
+    },
+    "52": {
+      "a": "d.5",
+      "b": "U13.3",
+      "sleeve": "blue",
+      "name": "",
+      "note": "",
+      "stage": 7,
+      "signal": "sigU13"
+    },
+    "53": {
+      "a": "a.6",
+      "b": "U15.4",
+      "sleeve": "green",
+      "name": "",
+      "note": "",
+      "stage": 7,
+      "signal": "sigU15"
+    },
+    "54": {
+      "a": "b.6",
+      "b": "U15.2",
+      "sleeve": "green",
+      "name": "",
+      "note": "",
+      "stage": 7,
+      "signal": "sigU15"
+    },
+    "55": {
+      "a": "c.6",
+      "b": "U15.1",
+      "sleeve": "green",
+      "name": "",
+      "note": "",
+      "stage": 7,
+      "signal": "sigU15"
+    },
+    "56": {
+      "a": "d.6",
+      "b": "U15.3",
+      "sleeve": "green",
+      "name": "",
+      "note": "",
+      "stage": 7,
+      "signal": "sigU15"
+    },
+    "61": {
+      "a": "a.3V3",
+      "b": "L18.1",
+      "sleeve": "red",
+      "name": "",
+      "note": "",
+      "stage": 4,
+      "signal": "sigV3A"
+    },
+    "62": {
+      "a": "a.G3",
+      "b": "L16.1",
+      "sleeve": "white",
+      "name": "",
+      "note": "",
+      "stage": 3,
+      "signal": "sigGround"
+    },
+    "64": {
+      "a": "L04.5",
+      "b": "mic2.WS",
+      "sleeve": "yellow",
+      "name": "",
+      "note": "",
+      "stage": 9,
+      "signal": "sigL04"
+    },
+    "65": {
+      "a": "mic2.SD",
+      "b": "L13.1",
+      "sleeve": "purple",
+      "name": "",
+      "note": "",
+      "stage": 10,
+      "signal": "sigMicData"
+    },
+    "66": {
+      "a": "L18.5",
+      "b": "far.R05.3",
+      "sleeve": "red",
+      "name": "Main 3.3 V link",
+      "note": "Red E8 to the main 3.3 V group. Its far hole is unknown.",
+      "stage": 4,
+      "signal": "sigV3A"
+    },
+    "69": {
+      "a": "a.10",
+      "b": "L01.3",
+      "sleeve": "green",
+      "name": "",
+      "note": "",
+      "stage": 8,
+      "signal": "sigSCK"
+    },
+    "70": {
+      "a": "a.11",
+      "b": "L03.3",
+      "sleeve": "purple",
+      "name": "",
+      "note": "",
+      "stage": 8,
+      "signal": "sigMOSI"
+    },
+    "71": {
+      "a": "sd.MISO",
+      "b": "L05.5",
+      "sleeve": "green",
+      "name": "",
+      "note": "",
+      "stage": 8,
+      "signal": "sigMISO"
+    },
+    "72": {
+      "a": "a.13",
+      "b": "L06.3",
+      "sleeve": "grey",
+      "name": "",
+      "note": "",
+      "stage": 8,
+      "signal": "sigCS"
+    },
+    "73": {
+      "a": "L18.2",
+      "b": "sd.3V3",
+      "sleeve": "red",
+      "name": "",
+      "note": "",
+      "stage": 4,
+      "signal": "sigV3A"
+    },
+    "76": {
+      "a": "a.37",
+      "b": "L20.3",
+      "sleeve": "green",
+      "name": "",
+      "note": "",
+      "stage": 8,
+      "signal": "sigOSCL"
+    },
+    "77": {
+      "a": "L18.3",
+      "b": "oled.VCC",
+      "sleeve": "red",
+      "name": "",
+      "note": "",
+      "stage": 4,
+      "signal": "sigV3A"
+    },
+    "78": {
+      "a": "L16.3",
+      "b": "oled.GND",
+      "sleeve": "grey",
+      "name": "",
+      "note": "",
+      "stage": 3,
+      "signal": "sigGround"
+    },
+    "81": {
+      "a": "a.19",
+      "b": "L04.1",
+      "sleeve": "yellow",
+      "name": "",
+      "note": "",
+      "stage": 9,
+      "signal": "sigL04"
+    },
+    "82": {
+      "a": "L04.2",
+      "b": "mic.WS",
+      "sleeve": "yellow",
+      "name": "",
+      "note": "",
+      "stage": 9,
+      "signal": "sigL04"
+    },
+    "83": {
+      "a": "a.20",
+      "b": "L07.3",
+      "sleeve": "purple",
+      "name": "",
+      "note": "",
+      "stage": 10,
+      "signal": "sigAmp"
+    },
+    "85": {
+      "a": "L18.4",
+      "b": "mic.VDD",
+      "sleeve": "red",
+      "name": "",
+      "note": "",
+      "stage": 4,
+      "signal": "sigV3A"
+    },
+    "86": {
+      "a": "L16.4",
+      "b": "mic.GND",
+      "sleeve": "grey",
+      "name": "",
+      "note": "",
+      "stage": 3,
+      "signal": "sigGround"
+    },
+    "88": {
+      "a": "a.16",
+      "b": "pio.D+",
+      "sleeve": "green",
+      "name": "",
+      "note": "",
+      "stage": 11,
+      "signal": "sigDP"
+    },
+    "89": {
+      "a": "a.17",
+      "b": "pio.D−",
+      "sleeve": "blue",
+      "name": "",
+      "note": "",
+      "stage": 11,
+      "signal": "sigDM"
+    },
+    "95": {
+      "a": "far.B01.5",
+      "b": "rgb.5",
+      "sleeve": "blue",
+      "name": "",
+      "note": "LED +5 V · blue becomes red to Blue A1.",
+      "stage": 12,
+      "signal": "sigFive",
+      "fitted": true
+    },
+    "98": {
+      "a": "neg.amp",
+      "b": "amp.GND",
+      "sleeve": "brown",
+      "name": "",
+      "note": "",
+      "stage": 13,
+      "signal": "sigGround"
+    },
+    "103": {
+      "a": "rx.R14.3",
+      "b": "mic2.L/R",
+      "sleeve": "blue",
+      "name": "",
+      "note": "",
+      "stage": 4,
+      "signal": "sigV3A"
+    },
+    "105": {
+      "a": "L04.3",
+      "b": "amp.LRC",
+      "sleeve": "yellow",
+      "name": "",
+      "note": "",
+      "stage": 9,
+      "signal": "sigL04"
+    },
+    "115": {
+      "a": "c.28",
+      "b": "U21.1",
+      "sleeve": "brown",
+      "name": "",
+      "note": "",
+      "stage": 15,
+      "signal": "sigGP28"
+    },
+    "119": {
+      "a": "in.G",
+      "b": "neg.in",
+      "sleeve": "brown",
+      "name": "",
+      "note": "",
+      "stage": 11,
+      "signal": "sigGround"
+    },
+    "123": {
+      "a": "pio.GND",
+      "b": "neg.hub",
+      "sleeve": "brown",
+      "name": "",
+      "note": "",
+      "stage": 11,
+      "signal": "sigGround"
+    },
+    "134": {
+      "a": "L15.5",
+      "b": "d.1",
+      "sleeve": "blue",
+      "name": "",
+      "note": "",
+      "stage": 2,
+      "signal": "sigTX"
+    },
+    "135": {
+      "a": "L17.1",
+      "b": "q.10",
+      "sleeve": "green",
+      "name": "",
+      "note": "",
+      "stage": 2,
+      "signal": "sigRX"
+    },
+    "141": {
+      "a": "rx.R14.1",
+      "b": "mic2.VDD",
+      "sleeve": "purple",
+      "name": "",
+      "note": "",
+      "stage": 4,
+      "signal": "sigV3A"
+    },
+    "142": {
+      "a": "L01.5",
+      "b": "sd.CLK",
+      "sleeve": "blue",
+      "name": "",
+      "note": "",
+      "stage": 8,
+      "signal": "sigSCK"
+    },
+    "143": {
+      "a": "L03.5",
+      "b": "sd.MOSI",
+      "sleeve": "purple",
+      "name": "",
+      "note": "",
+      "stage": 8,
+      "signal": "sigMOSI"
+    },
+    "145": {
+      "a": "L06.5",
+      "b": "sd.CS",
+      "sleeve": "grey",
+      "name": "",
+      "note": "",
+      "stage": 8,
+      "signal": "sigCS"
+    },
+    "147": {
+      "a": "L20.5",
+      "b": "oled.SCL",
+      "sleeve": "green",
+      "name": "",
+      "note": "",
+      "stage": 8,
+      "signal": "sigOSCL"
+    },
+    "148": {
+      "a": "L07.5",
+      "b": "amp.DIN",
+      "sleeve": "purple",
+      "name": "",
+      "note": "",
+      "stage": 10,
+      "signal": "sigAmp"
+    },
+    "149": {
+      "a": "L13.3",
+      "b": "a.21",
+      "sleeve": "purple",
+      "name": "",
+      "note": "",
+      "stage": 10,
+      "signal": "sigMicData"
+    },
+    "1001": {
+      "a": "L23.5",
+      "b": "L21.5",
+      "sleeve": "turquoise",
+      "name": "Ground jumper",
+      "note": "Short link between ground strips on the white breadboard.",
+      "stage": 3,
+      "signal": "sigGround"
+    },
+    "1002": {
+      "a": "L22.5",
+      "b": "L20.4",
+      "sleeve": "turquoise",
+      "name": "Ground jumper",
+      "note": "Short link between ground strips on the white breadboard.",
+      "stage": 3,
+      "signal": "sigGround"
+    },
+    "1003": {
+      "a": "L21.4",
+      "b": "L19.3",
+      "sleeve": "turquoise",
+      "name": "Ground jumper",
+      "note": "Short link between ground strips on the white breadboard.",
+      "stage": 3,
+      "signal": "sigGround"
+    },
+    "1004": {
+      "a": "L23.1",
+      "b": "L20.1",
+      "sleeve": "turquoise",
+      "name": "Ground jumper",
+      "note": "Short link between ground strips on the white breadboard.",
+      "stage": 3,
+      "signal": "sigGround"
+    },
+    "1005": {
+      "a": "rx.B01.4",
+      "b": "L19.1",
+      "sleeve": "black",
+      "name": "Ground link",
+      "note": "Black lead traced from Blue A7 to White E5. Counted at both breadboards.",
+      "stage": 3,
+      "signal": "sigGround",
+      "fitted": true
+    },
+    "1006": {
+      "a": "rx.B01.1",
+      "b": "rx.B04.1",
+      "sleeve": "turquoise",
+      "name": "Ground jumper",
+      "note": "Short ground jumper traced by hand on Blue. Turquoise marks a jumper. Its physical colour was not specified.",
+      "stage": 3,
+      "signal": "sigGround",
+      "fitted": true
+    },
+    "1007": {
+      "a": "rx.B04.5",
+      "b": "rx.B02.5",
+      "sleeve": "turquoise",
+      "name": "Ground jumper",
+      "note": "Short ground jumper traced by hand on Blue. Turquoise marks a jumper. Its physical colour was not specified.",
+      "stage": 3,
+      "signal": "sigGround",
+      "fitted": true
+    },
+    "1008": {
+      "a": "rx.B01.5",
+      "b": "rx.B03.5",
+      "sleeve": "turquoise",
+      "name": "Ground jumper",
+      "note": "Short ground jumper traced by hand on Blue. Turquoise marks a jumper. Its physical colour was not specified.",
+      "stage": 3,
+      "signal": "sigGround",
+      "fitted": true
+    }
+  },
+  "nextId": 1009,
+  "sizes": [
+    10,
+    20
+  ],
+  "view": {
+    "pinsOnly": true,
+    "pinArea": "Panel",
+    "hideComplete": false,
+    "ignored": [
+      "partDAC"
+    ],
+    "amber": true,
+    "green": true,
+    "active": true,
+    "logical": false,
+    "axis": "all",
+    "group": "all",
+    "keys": {
+      "stage": [],
+      "component": [],
+      "colour": [],
+      "signal": [],
+      "shared": [],
+      "all": [],
+      "state": [],
+      "length": []
+    },
+    "checkedOnly": false,
+    "unchecked": false,
+    "selected": 0,
+    "query": "",
+    "globalSearch": false,
+    "added": [
+      "b",
+      "c",
+      "d",
+      "p",
+      "mic",
+      "dp",
+      "dac",
+      "host"
+    ],
+    "spot": "a.3",
+    "showTraces": true
+  },
+  "pins": {
+    "1": [
+      "q.GND",
+      "U23.1"
+    ],
+    "2": [
+      "L12.5",
+      "L14.5"
+    ],
+    "3": [
+      "a.G4",
+      "L12.1"
+    ],
+    "4": [
+      "b.G13",
+      "L12.2"
+    ],
+    "5": [
+      "c.G13",
+      "L12.3"
+    ],
+    "8": [
+      "neg.ref",
+      "L14.2"
+    ],
+    "9": [
+      "plus.d",
+      "d.5V"
+    ],
+    "10": [
+      "d.GND",
+      "neg.d"
+    ],
+    "11": [
+      "q.0",
+      "rx.B05.4"
+    ],
+    "12": [
+      "c.0",
+      "rx.B06.1"
+    ],
+    "13": [
+      "q.2",
+      "rx.B02.4"
+    ],
+    "14": [
+      "q.3",
+      "rx.B01.4"
+    ],
+    "15": [
+      "U23.2",
+      "c.topGND"
+    ],
+    "16": [
+      "q.4",
+      "L09.1"
+    ],
+    "17": [
+      "a.32",
+      "L10.5"
+    ],
+    "18": [
+      "q.6",
+      "L22.1"
+    ],
+    "19": [
+      "q.7",
+      "L23.1"
+    ],
+    "20": [
+      "U23.3",
+      "a.topGND"
+    ],
+    "21": [
+      "q.9",
+      "L15.1"
+    ],
+    "22": [
+      "d.0",
+      "L17.5"
+    ],
+    "23": [
+      "U23.4",
+      "L14.3"
+    ],
+    "24": [
+      "q.26",
+      "rx.R05.4"
+    ],
+    "25": [
+      "b.0",
+      "rx.R06.1"
+    ],
+    "26": [
+      "q.28",
+      "rx.R02.4"
+    ],
+    "27": [
+      "q.29",
+      "rx.R01.4"
+    ],
+    "28": [
+      "U23.5",
+      "b.topGND"
+    ],
+    "29": [
+      "a.2",
+      "U01.4"
+    ],
+    "30": [
+      "b.2",
+      "U01.2"
+    ],
+    "31": [
+      "c.2",
+      "U01.1"
+    ],
+    "32": [
+      "d.2",
+      "U01.3"
+    ],
+    "33": [
+      "a.3",
+      "U03.4"
+    ],
+    "34": [
+      "b.3",
+      "U03.2"
+    ],
+    "35": [
+      "c.3",
+      "U03.1"
+    ],
+    "36": [
+      "d.3",
+      "U03.3"
+    ],
+    "37": [
+      "a.8",
+      "U05.4"
+    ],
+    "38": [
+      "b.8",
+      "U05.2"
+    ],
+    "39": [
+      "c.8",
+      "U05.1"
+    ],
+    "40": [
+      "d.8",
+      "U05.3"
+    ],
+    "41": [
+      "a.9",
+      "U09.4"
+    ],
+    "42": [
+      "b.9",
+      "U09.2"
+    ],
+    "43": [
+      "c.9",
+      "U09.1"
+    ],
+    "44": [
+      "d.9",
+      "U09.3"
+    ],
+    "45": [
+      "a.4",
+      "U11.4"
+    ],
+    "46": [
+      "b.4",
+      "U11.2"
+    ],
+    "47": [
+      "c.4",
+      "U11.1"
+    ],
+    "48": [
+      "d.4",
+      "U11.3"
+    ],
+    "49": [
+      "a.5",
+      "U13.4"
+    ],
+    "50": [
+      "b.5",
+      "U13.2"
+    ],
+    "51": [
+      "c.5",
+      "U13.1"
+    ],
+    "52": [
+      "d.5",
+      "U13.3"
+    ],
+    "53": [
+      "a.6",
+      "U15.4"
+    ],
+    "54": [
+      "b.6",
+      "U15.2"
+    ],
+    "55": [
+      "c.6",
+      "U15.1"
+    ],
+    "56": [
+      "d.6",
+      "U15.3"
+    ],
+    "61": [
+      "a.3V3",
+      "L18.1"
+    ],
+    "62": [
+      "a.G3",
+      "L16.1"
+    ],
+    "63": [
+      "L02.5",
+      "mic2.SCK"
+    ],
+    "64": [
+      "L04.5",
+      "mic2.WS"
+    ],
+    "65": [
+      "mic2.SD",
+      "L13.1"
+    ],
+    "66": [
+      "L18.5",
+      "rx.R14.4"
+    ],
+    "68": [
+      "L12.4",
+      "mic2.GND"
+    ],
+    "69": [
+      "a.10",
+      "L01.3"
+    ],
+    "70": [
+      "a.11",
+      "L03.3"
+    ],
+    "71": [
+      "sd.MISO",
+      "L05.5"
+    ],
+    "72": [
+      "a.13",
+      "L06.3"
+    ],
+    "73": [
+      "L18.2",
+      "sd.3V3"
+    ],
+    "74": [
+      "L16.2",
+      "sd.GND"
+    ],
+    "75": [
+      "a.36",
+      "L19.3"
+    ],
+    "76": [
+      "a.37",
+      "L20.3"
+    ],
+    "77": [
+      "L18.3",
+      "oled.VCC"
+    ],
+    "78": [
+      "L16.3",
+      "oled.GND"
+    ],
+    "79": [
+      "a.18",
+      "L02.1"
+    ],
+    "80": [
+      "L02.2",
+      "mic.SCK"
+    ],
+    "81": [
+      "a.19",
+      "L04.1"
+    ],
+    "82": [
+      "L04.2",
+      "mic.WS"
+    ],
+    "83": [
+      "a.20",
+      "L07.3"
+    ],
+    "84": [
+      "mic.SD",
+      "L13.5"
+    ],
+    "85": [
+      "L18.4",
+      "mic.VDD"
+    ],
+    "86": [
+      "L16.4",
+      "mic.GND"
+    ],
+    "87": [
+      "L16.5",
+      "mic.L/R"
+    ],
+    "88": [
+      "a.16",
+      "pio.D+"
+    ],
+    "89": [
+      "a.17",
+      "pio.D−"
+    ],
+    "90": [
+      "a.G5",
+      "neg.pio"
+    ],
+    "93": [
+      "a.14",
+      "rgb.D"
+    ],
+    "95": [
+      "plus.rgb",
+      "rgb.5"
+    ],
+    "96": [
+      "neg.rgb",
+      "rgb.G"
+    ],
+    "97": [
+      "plus.amp",
+      "amp.VIN"
+    ],
+    "98": [
+      "neg.amp",
+      "amp.GND"
+    ],
+    "99": [
+      "amp.plus",
+      "sp.plus"
+    ],
+    "100": [
+      "amp.minus",
+      "sp.minus"
+    ],
+    "103": [
+      "rx.R14.3",
+      "mic2.L/R"
+    ],
+    "104": [
+      "L02.3",
+      "amp.BCLK"
+    ],
+    "105": [
+      "L04.3",
+      "amp.LRC"
+    ],
+    "109": [
+      "neg.dac",
+      "dac.GND"
+    ],
+    "110": [
+      "plus.dac",
+      "dac.VIN"
+    ],
+    "111": [
+      "c.26",
+      "U19.1"
+    ],
+    "112": [
+      "b.26",
+      "U19.2"
+    ],
+    "113": [
+      "d.26",
+      "U19.3"
+    ],
+    "114": [
+      "a.26",
+      "U19.4"
+    ],
+    "115": [
+      "c.28",
+      "U21.1"
+    ],
+    "116": [
+      "b.28",
+      "U21.2"
+    ],
+    "117": [
+      "d.28",
+      "U21.3"
+    ],
+    "118": [
+      "a.28",
+      "U21.4"
+    ],
+    "119": [
+      "in.G",
+      "neg.in"
+    ],
+    "120": [
+      "in.V",
+      "plus.in"
+    ],
+    "121": [
+      "switch.hub",
+      "pio.V"
+    ],
+    "123": [
+      "pio.GND",
+      "neg.hub"
+    ],
+    "124": [
+      "rx.B02.1",
+      "c.topCK"
+    ],
+    "125": [
+      "rx.B01.1",
+      "c.topIO"
+    ],
+    "126": [
+      "L22.5",
+      "a.topCK"
+    ],
+    "127": [
+      "L23.5",
+      "a.topIO"
+    ],
+    "128": [
+      "rx.R02.1",
+      "b.topCK"
+    ],
+    "129": [
+      "rx.R01.1",
+      "b.topIO"
+    ],
+    "130": [
+      "rx.B05.1",
+      "c.1"
+    ],
+    "131": [
+      "rx.B06.4",
+      "q.1"
+    ],
+    "132": [
+      "L09.5",
+      "a.33"
+    ],
+    "133": [
+      "L10.1",
+      "q.5"
+    ],
+    "134": [
+      "L15.5",
+      "d.1"
+    ],
+    "135": [
+      "L17.1",
+      "q.10"
+    ],
+    "136": [
+      "rx.R05.1",
+      "b.1"
+    ],
+    "137": [
+      "rx.R06.4",
+      "q.27"
+    ],
+    "141": [
+      "rx.R14.1",
+      "mic2.VDD"
+    ],
+    "142": [
+      "L01.5",
+      "sd.CLK"
+    ],
+    "143": [
+      "L03.5",
+      "sd.MOSI"
+    ],
+    "144": [
+      "L05.3",
+      "a.12"
+    ],
+    "145": [
+      "L06.5",
+      "sd.CS"
+    ],
+    "146": [
+      "L19.5",
+      "oled.SDA"
+    ],
+    "147": [
+      "L20.5",
+      "oled.SCL"
+    ],
+    "148": [
+      "L07.5",
+      "amp.DIN"
+    ],
+    "149": [
+      "L13.3",
+      "a.21"
+    ]
+  }
+}

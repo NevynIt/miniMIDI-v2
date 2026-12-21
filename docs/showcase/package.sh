@@ -66,6 +66,7 @@ PYTHON
 )
 cp "$demo/object-store/index.html" labs/object-store/web/mark.svg "$out/object-store/"
 cp labs/probe-hub/web/inspector.html "$out/probe-hub/"
+python3 labs/probe-hub/tools/wiring.py "$out/probe-hub/wiring-explorer.html"
 
 # These interactive diagrams stand alone. Keep research and module links on GitHub.
 sed '/<link .*https:\/\/fonts\./d' labs/probe-hub/docs/bench-map.html > "$out/probe-hub/wiring.html"

@@ -32,7 +32,8 @@ if live:
 # Same file names, renames and root adaptation as the Pages build.
 link_home = runpy.run_path(str(lab.parents[1] / 'docs/showcase/navigation.py'))['link_home']
 pages = {path: files[path] for path in ('/style.css', '/view.js', '/probe.wasm', '/probe.js')}
-for source, name in (('simulator', 'index'), ('bench-map', 'wiring'), ('inspector', 'inspector')):
+for source, name in (('simulator', 'index'), ('bench-map', 'wiring'), ('inspector', 'inspector'),
+                     ('wiring-explorer', 'wiring-explorer')):
     text = files[f'/{source}.html'].decode()
     text = re.sub(r'<link .*https://fonts\..*\n', '', text)
     text = text.replace('href="./" style="color:inherit">Back to bench',
@@ -74,6 +75,7 @@ routes = [
     ('three', 'simulator.html', '#slots .slot', '.slot button'),
     ('four', 'simulator.html?four', '#ports .port', '#long'),
     ('inspector', 'inspector.html', '#events button', '[data-scene=attack]'),
+    ('explorer', 'wiring-explorer.html', '#pinSurface', '#tryTrace'),
     ('wiring', 'bench-map.html', '#layout', '[data-circuit=slotC]'),
 ]
 

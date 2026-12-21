@@ -1,0 +1,1428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--
+@@license@@
+-->
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wiring explorer · miniMIDI Labs</title>
+<style>
+@@styles@@
+</style>
+</head>
+<body>
+<header class="mast"><div>
+<a class="brand" href="/minimidi" aria-label="miniMIDI Labs index"><svg width="33" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 19V12M9 5V27M15 10V22M21 2V30M27 8V24" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>miniMIDI <small>LABS</small></a>
+<span class="location">Probe Hub</span>
+<button class="sound-toggle" type="button" aria-pressed="false">Enable sound</button>
+</div></header>
+<main>
+<header class="introbar">
+ <div><h1>Wiring explorer</h1>
+ <p class="intro">Pick a pin to trace its lead. Dashed lines are suggestions. Confirm a pair or move the other end.</p></div>
+ <button type="button" id="tryTrace">Trace GP3 <span aria-hidden="true">→</span></button>
+</header>
+<div class="context"><b>R9 panel</b> <span>Offline editor</span> <span>Recorded four-board wiring</span> <span>Edits stay in your browser</span> <a href="#help">Quick guide</a></div>
+<figure id="rig">
+<div class="pinNav">
+ <div role="group" aria-label="Map style" class="viewSwitch">
+<button id="pinsMode" type="button" aria-pressed="false">Pins only</button>
+<button id="wireMode" type="button" aria-pressed="true">Wiring map</button>
+</div>
+ <button type="button" id="handToggle" aria-expanded="false" aria-controls="handBox">Before power · 0/8</button>
+ <div id="pinZones" class="pinOnly" role="group" aria-label="Zoom to an area">
+</div>
+ <span id="pinLegend" class="pinOnly">Tap a hole to edit its strip &nbsp; <b>●</b> Wire &nbsp; ○ Empty &nbsp; ◌ Unknown</span>
+</div>
+<section id="handBox" class="pinOnly" aria-label="Before power" hidden>
+ <div class="handTop"><b>Trace by hand · all power and USB unplugged</b><span id="handCount"></span>
+</div>
+ <div id="handProgress" role="group" aria-label="Choose a check">
+</div>
+ <strong id="handTitle" aria-live="polite"></strong>
+ <div id="handContent">
+</div>
+ <div id="handSpots" aria-label="Locate on map">
+</div>
+ <div id="handActions">
+  <button type="button" id="handPrev">← Back</button>
+  <button type="button" id="handTraced" title="I followed this group by hand">Traced</button>
+  <button type="button" id="handUnsure">Unsure</button>
+  <button type="button" id="handNext">Next →</button>
+ </div>
+ <small>Follow one wire at a time without pulling. Mark the group Unsure if a lead disappears. These marks stay separate from Confirm guess and the wiring checks.</small>
+</section>
+<div id="traceBar" class="pinOnly" role="group" aria-label="Selected connection">
+ <button type="button" id="showTraces" aria-pressed="false" aria-controls="allTraces">All traces</button>
+ <button type="button" id="guessSwitch" aria-pressed="true" title="Show or hide provisional matches">Guesses on</button>
+ <span id="traceLabel" role="status"></span>
+ <button type="button" id="showPair" hidden>Show both</button>
+ <button type="button" id="confirmGuess" hidden>Confirm guess</button>
+</div>
+<div id="targetActive" class="pinOnly" hidden><span id="targetFrom"></span>
+<button type="button" id="dismissTarget">Cancel</button>
+</div>
+<div class="benchPad">
+ <div class="benchbar">
+  <button type="button" id="allConnected" title="See every connected lead, ignoring other filters">All connected</button>
+  <button type="button" id="newWire">+ Add cable</button>
+  <button type="button" id="reviewEdits">Changes</button>
+  <button type="button" id="undoWire" disabled>Undo</button>
+  <button type="button" id="showGP26" title="Separate GP26 and GP28 lines across the four targets">GP26 + GP28</button>
+  <button type="button" id="pairGuide">Both mics on A</button>
+  <span class="savegroup">
+<button type="button" id="fileOpen">Open</button>
+<button type="button" id="saveBench">Save backup</button>
+<button type="button" id="saveOptions" title="Transfer checks, paste a backup or download a working copy">More…</button></span>
+ </div>
+ <div class="savehint"><span id="saveState" role="status">Loading your checks…</span><span class="pinLegend">
+<button type="button" id="greenPins" aria-pressed="true" title="Keep connected pin labels green in every view">Green · connected</button>
+<button type="button" id="amberPins" aria-pressed="true" title="Show contacts still to wire">Amber · missing</button></span><span id="benchHint">Choose a lead to edit its colour or route.</span>
+</div>
+ <details id="componentColours">
+  <summary>Pin colours · 12 components &nbsp; <span id="endTally"></span></summary>
+  <div id="boardTabs" role="group" aria-label="Read pins in physical order">
+</div>
+  <p id="readerNote"></p>
+  <div id="boardPanes">
+</div>
+  <div id="contactRows" hidden>
+</div>
+  <div class="readerFooter">In Pins only, select a pad to change its colour. In Wiring map, select a wired pin to trace it. A question mark means only this end is known.</div>
+ </details>
+</div>
+<div class="referenceAlert"><b>Reference routes.</b> Use Pins only for the recorded wiring. The hub has a direct 5 V feed on this panel. The diagram shows a protected switch. Ground now occupies the old SWD positions on white and blue and the OLED positions on white. Those hole assignments are retired.</div>
+<dialog id="twDialog" aria-labelledby="twHead">
+ <header><h2 id="twHead">My bench</h2>
+<button id="twClose" type="button" aria-label="Close dialog">✕</button></header>
+ <div id="twBody">
+</div>
+ <p id="twError" role="alert" hidden></p>
+ <footer id="twFoot"></footer>
+</dialog>
+<div class="navhead">
+ <nav class="modes" aria-label="Explore wiring">
+<button id="modeStage" type="button" aria-pressed="true">In order</button>
+<button id="modeComponent" type="button" aria-pressed="false">Component</button>
+<button id="modeColour" type="button" aria-pressed="false">Colour</button>
+<button id="modeSignal" type="button" aria-pressed="false">Signal</button>
+<button id="modeShared" type="button" aria-pressed="false">Shared strips</button>
+<button id="modeAll" type="button" aria-pressed="false">All wires</button></nav>
+ <div class="present" role="group" aria-label="Display">
+<button type="button" id="asBuilt" aria-pressed="false" title="Edit the wiring as fitted">My bench</button>
+<button id="endpoints" type="button" aria-pressed="true">Endpoints</button>
+<button id="physical" type="button" aria-pressed="false" title="Original holes, individual jumpers and sizes">Individual leads</button>
+</div>
+ <button id="resume" type="button" title="Next unchecked connection in assembly order">Next unchecked</button>
+</div>
+ <div class="walkbar">
+<div class="shift">
+<button id="backSet" type="button" aria-label="Previous category">←</button><strong id="stageLabel">01 · Probe · SWD</strong>
+<button id="nextSet" type="button" aria-label="Next category">→</button>
+</div>
+ <div class="ctrl">
+<details class="facet" id="facet-stage"><summary id="fhead-stage">Steps</summary>
+<div class="pop">
+<div class="pophead">
+<button id="clear-stage" type="button">Clear</button>
+<button type="button" id="close-stage">Done</button>
+</div>
+<div id="fbody-stage" class="pickrows">
+<label id="pick-step1"><input id="include-stage-step1" type="checkbox">Probe · SWD</label>
+<label id="pick-step2"><input id="include-stage-step2" type="checkbox">Probe · UART</label>
+<label id="pick-step3"><input id="include-stage-step3" type="checkbox">Ground returns</label>
+<label id="pick-step4"><input id="include-stage-step4" type="checkbox">Local 3V3</label>
+<label id="pick-step5"><input id="include-stage-step5" type="checkbox">I²C control</label>
+<label id="pick-step6"><input id="include-stage-step6" type="checkbox">TDM clocks</label>
+<label id="pick-step7"><input id="include-stage-step7" type="checkbox">TDM data</label>
+<label id="pick-step8"><input id="include-stage-step8" type="checkbox">SD + display</label>
+<label id="pick-step9"><input id="include-stage-step9" type="checkbox">Audio clocks</label>
+<label id="pick-step10"><input id="include-stage-step10" type="checkbox">Audio data</label>
+<label id="pick-step11"><input id="include-stage-step11" type="checkbox">Hub + inlet</label>
+<label id="pick-step12"><input id="include-stage-step12" type="checkbox">LED strip</label>
+<label id="pick-step13"><input id="include-stage-step13" type="checkbox">Speaker + amp</label>
+<label id="pick-step14"><input id="include-stage-step14" type="checkbox">Power branches</label>
+<label id="pick-step15"><input id="include-stage-step15" type="checkbox">GP26 + GP28</label>
+<label id="pick-step16"><input id="include-stage-step16" type="checkbox">Leave open</label>
+</div>
+</div>
+</details>
+<details class="facet" id="facet-component"><summary id="fhead-component">Components</summary>
+<div class="pop">
+<div class="pophead">
+<button id="clear-component" type="button">Clear</button>
+<button type="button" id="close-component">Done</button>
+</div>
+<div id="fbody-component" class="pickrows"><strong class="railtitle" id="choices-partA">Boards</strong>
+<label id="pick-partA"><input id="include-component-partA" type="checkbox">A · RP2350B</label>
+<label id="pick-partB"><input id="include-component-partB" type="checkbox">B · YD2040</label>
+<label id="pick-partC"><input id="include-component-partC" type="checkbox">C · YD2040</label>
+<label id="pick-partD"><input id="include-component-partD" type="checkbox">D · Zero</label>
+<label id="pick-partProbe"><input id="include-component-partProbe" type="checkbox">Probe · Zero</label><strong class="railtitle" id="choices-partP1">Probe ports</strong>
+<label id="pick-partP1"><input id="include-component-partP1" type="checkbox">P1 · B</label>
+<label id="pick-partP2"><input id="include-component-partP2" type="checkbox">P2 · A</label>
+<label id="pick-partP3"><input id="include-component-partP3" type="checkbox">P3 · D</label>
+<label id="pick-partP4"><input id="include-component-partP4" type="checkbox">P4 · C</label><strong class="railtitle" id="choices-partSD">Peripherals</strong>
+<label id="pick-partSD"><input id="include-component-partSD" type="checkbox">microSD</label>
+<label id="pick-partOLED"><input id="include-component-partOLED" type="checkbox">OLED</label>
+<label id="pick-partMic"><input id="include-component-partMic" type="checkbox">Mic 1 · A left</label>
+<label id="pick-partMic2"><input id="include-component-partMic2" type="checkbox">Mic 2 · A right</label>
+<label id="pick-partAmp"><input id="include-component-partAmp" type="checkbox">Amp · MAX98357A</label>
+<label id="pick-partSpeaker"><input id="include-component-partSpeaker" type="checkbox">Speaker</label>
+<label id="pick-partDAC"><input id="include-component-partDAC" type="checkbox">DAC · line out</label>
+<label id="pick-partStrip"><input id="include-component-partStrip" type="checkbox">LED strip</label><strong class="railtitle" id="choices-partHub">USB and power</strong>
+<label id="pick-partHub"><input id="include-component-partHub" type="checkbox">PIO USB · hub</label>
+<label id="pick-partInlet"><input id="include-component-partInlet" type="checkbox">Power inlet</label>
+<label id="pick-partSupply"><input id="include-component-partSupply" type="checkbox">Supply branches</label>
+<label id="pick-partRole"><input id="include-component-partRole" type="checkbox">Role jumper</label><strong class="railtitle" id="choices-partWhite">Breadboards</strong>
+<label id="pick-partWhite"><input id="include-component-partWhite" type="checkbox">White · SYB-46</label>
+<label id="pick-partBlue"><input id="include-component-partBlue" type="checkbox">Blue · B</label>
+<label id="pick-partRed"><input id="include-component-partRed" type="checkbox">Red · C</label>
+<label id="pick-partGreen"><input id="include-component-partGreen" type="checkbox">Green · DAC</label>
+</div>
+</div>
+</details>
+<details class="facet" id="facet-colour"><summary id="fhead-colour">Colours</summary>
+<div class="pop">
+<div class="pophead">
+<button id="clear-colour" type="button">Clear</button>
+<button type="button" id="close-colour">Done</button>
+</div>
+<div id="fbody-colour" class="pickrows">
+<label id="pick-colour1"><input id="include-colour-colour1" type="checkbox"><i class="sw" style="--wire:#161b22"></i>Black</label>
+<label id="pick-colour2"><input id="include-colour-colour2" type="checkbox"><i class="sw" style="--wire:#194ab5"></i>Blue</label>
+<label id="pick-colour3"><input id="include-colour-colour3" type="checkbox"><i class="sw" style="--wire:#00876e"></i>Green</label>
+<label id="pick-colour4"><input id="include-colour-colour4" type="checkbox"><i class="sw" style="--wire:#e37512"></i>Orange</label>
+<label id="pick-colour5"><input id="include-colour-colour5" type="checkbox"><i class="sw" style="--wire:#ffd522"></i>Yellow</label>
+<label id="pick-colour6"><input id="include-colour-colour6" type="checkbox"><i class="sw" style="--wire:#ffffff"></i>White</label>
+<label id="pick-colour7"><input id="include-colour-colour7" type="checkbox"><i class="sw" style="--wire:#828992"></i>Grey</label>
+<label id="pick-colour8"><input id="include-colour-colour8" type="checkbox"><i class="sw" style="--wire:#cb283d"></i>Red</label>
+<label id="pick-colour9"><input id="include-colour-colour9" type="checkbox"><i class="sw" style="--wire:#954ac2"></i>Purple</label>
+<label id="pick-colour10"><input id="include-colour-colour10" type="checkbox"><i class="sw" style="--wire:#895231"></i>Brown</label>
+<label id="pick-colour11"><input id="include-colour-colour11" type="checkbox"><i class="sw" style="--wire:#dc4890"></i>Pink</label>
+<label id="pick-colour12"><input id="include-colour-colour12" type="checkbox"><i class="sw" style="--wire:#00a6a4"></i>Turquoise</label>
+<label id="pick-colour13"><input id="include-colour-colour13" type="checkbox"><i class="sw" style="--wire:#637e82"></i>Custom</label>
+</div>
+</div>
+</details>
+<details class="facet" id="facet-signal"><summary id="fhead-signal">Signals</summary>
+<div class="pop">
+<div class="pophead">
+<button id="clear-signal" type="button">Clear</button>
+<button type="button" id="close-signal">Done</button>
+</div>
+<div id="fbody-signal" class="pickrows"><strong class="railtitle" id="choices-sigCK">Probe</strong>
+<label id="pick-sigCK"><input id="include-signal-sigCK" type="checkbox">SWCLK</label>
+<label id="pick-sigIO"><input id="include-signal-sigIO" type="checkbox">SWDIO</label>
+<label id="pick-sigTX"><input id="include-signal-sigTX" type="checkbox">UART · probe TX</label>
+<label id="pick-sigRX"><input id="include-signal-sigRX" type="checkbox">UART · probe RX</label><strong class="railtitle" id="choices-sigU01">Stack control</strong>
+<label id="pick-sigU01"><input id="include-signal-sigU01" type="checkbox">I²C SDA · GP2</label>
+<label id="pick-sigU03"><input id="include-signal-sigU03" type="checkbox">I²C SCL · GP3</label><strong class="railtitle" id="choices-sigU05">TDM</strong>
+<label id="pick-sigU05"><input id="include-signal-sigU05" type="checkbox">TDM BCLK · GP8</label>
+<label id="pick-sigU09"><input id="include-signal-sigU09" type="checkbox">TDM FS · GP9</label>
+<label id="pick-sigU11"><input id="include-signal-sigU11" type="checkbox">TDM D0 · GP4</label>
+<label id="pick-sigU13"><input id="include-signal-sigU13" type="checkbox">TDM D1 · GP5</label>
+<label id="pick-sigU15"><input id="include-signal-sigU15" type="checkbox">TDM D2 · GP6</label><strong class="railtitle" id="choices-sigOSDA">Display and storage</strong>
+<label id="pick-sigOSDA"><input id="include-signal-sigOSDA" type="checkbox">OLED SDA</label>
+<label id="pick-sigOSCL"><input id="include-signal-sigOSCL" type="checkbox">OLED SCL</label>
+<label id="pick-sigSCK"><input id="include-signal-sigSCK" type="checkbox">SD · SCK</label>
+<label id="pick-sigMOSI"><input id="include-signal-sigMOSI" type="checkbox">SD · MOSI</label>
+<label id="pick-sigMISO"><input id="include-signal-sigMISO" type="checkbox">SD · MISO</label>
+<label id="pick-sigCS"><input id="include-signal-sigCS" type="checkbox">SD · CS</label><strong class="railtitle" id="choices-sigL02">Audio</strong>
+<label id="pick-sigL02"><input id="include-signal-sigL02" type="checkbox">A · I²S BCLK</label>
+<label id="pick-sigL04"><input id="include-signal-sigL04" type="checkbox">A · I²S WS</label>
+<label id="pick-sigAmp"><input id="include-signal-sigAmp" type="checkbox">Amp · DIN</label>
+<label id="pick-sigDAC"><input id="include-signal-sigDAC" type="checkbox">DAC · DIN</label>
+<label id="pick-sigMicData"><input id="include-signal-sigMicData" type="checkbox">Stereo SD · A GP21</label>
+<label id="pick-sigSP"><input id="include-signal-sigSP" type="checkbox">Speaker + / −</label><strong class="railtitle" id="choices-sigDP">External I/O</strong>
+<label id="pick-sigDP"><input id="include-signal-sigDP" type="checkbox">USB D+</label>
+<label id="pick-sigDM"><input id="include-signal-sigDM" type="checkbox">USB D−</label>
+<label id="pick-sigPix"><input id="include-signal-sigPix" type="checkbox">LED data</label><strong class="railtitle" id="choices-sigGround">Power and returns</strong>
+<label id="pick-sigGround"><input id="include-signal-sigGround" type="checkbox">GND / 0 V</label>
+<label id="pick-sigV3A"><input id="include-signal-sigV3A" type="checkbox">A · 3V3</label>
+<label id="pick-sigFive"><input id="include-signal-sigFive" type="checkbox">5 V feeds</label>
+<label id="pick-sigVBUS"><input id="include-signal-sigVBUS" type="checkbox">Hub VBUS</label><strong class="railtitle" id="choices-sigGP26">Shared GPIO</strong>
+<label id="pick-sigGP26"><input id="include-signal-sigGP26" type="checkbox">GP26</label>
+<label id="pick-sigGP28"><input id="include-signal-sigGP28" type="checkbox">GP28</label><strong class="railtitle" id="choices-sigD3">Leave open</strong>
+<label id="pick-sigD3"><input id="include-signal-sigD3" type="checkbox">TDM D3</label>
+<label id="pick-sigRole"><input id="include-signal-sigRole" type="checkbox">Role jumper</label>
+</div>
+</div>
+</details>
+<details class="facet" id="facet-shared"><summary id="fhead-shared">Strips</summary>
+<div class="pop">
+<div class="pophead">
+<button id="clear-shared" type="button">Clear</button>
+<button type="button" id="close-shared">Done</button>
+</div>
+<div id="fbody-shared" class="pickrows"><strong class="railtitle" id="choices-sharedBus">Overview</strong>
+<label id="pick-sharedBus"><input id="include-shared-sharedBus" type="checkbox">I²C + TDM</label>
+<label id="pick-sharedAll"><input id="include-shared-sharedAll" type="checkbox">All shared strips</label><strong class="railtitle" id="choices-joinU01">White · I²C and TDM</strong>
+<label id="pick-joinU01"><input id="include-shared-joinU01" type="checkbox">U01 · I²C SDA</label>
+<label id="pick-joinU03"><input id="include-shared-joinU03" type="checkbox">U03 · I²C SCL</label>
+<label id="pick-joinU05"><input id="include-shared-joinU05" type="checkbox">U05 · TDM BCLK</label>
+<label id="pick-joinU09"><input id="include-shared-joinU09" type="checkbox">U09 · TDM FS</label>
+<label id="pick-joinU11"><input id="include-shared-joinU11" type="checkbox">U11 · TDM D0</label>
+<label id="pick-joinU13"><input id="include-shared-joinU13" type="checkbox">U13 · TDM D1</label>
+<label id="pick-joinU15"><input id="include-shared-joinU15" type="checkbox">U15 · TDM D2</label><strong class="railtitle" id="choices-joinU19">White · shared GPIO</strong>
+<label id="pick-joinU19"><input id="include-shared-joinU19" type="checkbox">U19 · GP26</label>
+<label id="pick-joinU21"><input id="include-shared-joinU21" type="checkbox">U21 · GP28</label><strong class="railtitle" id="choices-joinL02">White · local audio</strong>
+<label id="pick-joinL02"><input id="include-shared-joinL02" type="checkbox">L02 · I²S BCLK</label>
+<label id="pick-joinL04"><input id="include-shared-joinL04" type="checkbox">L04 · I²S WS</label>
+<label id="pick-joinL13"><input id="include-shared-joinL13" type="checkbox">L13 · Stereo mic SD</label><strong class="railtitle" id="choices-joinU23">White · returns and supply</strong>
+<label id="pick-joinU23"><input id="include-shared-joinU23" type="checkbox">U23 · Probe GND</label>
+<label id="pick-joinL14"><input id="include-shared-joinL14" type="checkbox">L14 · GND links</label>
+<label id="pick-joinL12"><input id="include-shared-joinL12" type="checkbox">L12 · Signal GND</label>
+<label id="pick-joinL16"><input id="include-shared-joinL16" type="checkbox">L16 · A local GND</label>
+<label id="pick-joinL18"><input id="include-shared-joinL18" type="checkbox">L18 · A local 3V3</label><strong class="railtitle" id="choices-joinR14">Red · mic 2</strong>
+<label id="pick-joinR14"><input id="include-shared-joinR14" type="checkbox">R14 · A 3V3 · mic 2</label>
+</div>
+</div>
+</details>
+<details class="facet" id="facet-all"><summary id="fhead-all">Circuits</summary>
+<div class="pop">
+<div class="pophead">
+<button id="clear-all" type="button">Clear</button>
+<button type="button" id="close-all">Done</button>
+</div>
+<div id="fbody-all" class="pickrows">
+<label id="pick-base"><input id="include-all-base" type="checkbox">Panel</label>
+<label id="pick-gnd"><input id="include-all-gnd" type="checkbox">GND</label>
+<label id="pick-logic"><input id="include-all-logic" type="checkbox">3V3</label>
+<label id="pick-power"><input id="include-all-power" type="checkbox">5 V</label>
+<label id="pick-park"><input id="include-all-park" type="checkbox">Leave open</label><strong class="railtitle" id="choices-viaL">Breadboards</strong>
+<label id="pick-viaL"><input id="include-all-viaL" type="checkbox">White joins</label>
+<label id="pick-viaB"><input id="include-all-viaB" type="checkbox">Blue · B</label>
+<label id="pick-viaR"><input id="include-all-viaR" type="checkbox">Red · C</label><strong class="railtitle" id="choices-port1">Probe</strong>
+<label id="pick-port1"><input id="include-all-port1" type="checkbox">P1 · B</label>
+<label id="pick-port2"><input id="include-all-port2" type="checkbox">P2 · A</label>
+<label id="pick-port3"><input id="include-all-port3" type="checkbox">P3 · D</label>
+<label id="pick-port4"><input id="include-all-port4" type="checkbox">P4 · C</label><strong class="railtitle" id="choices-dref">Circuits</strong>
+<label id="pick-dref"><input id="include-all-dref" type="checkbox">D ground</label>
+<label id="pick-red"><input id="include-all-red" type="checkbox">Black hub leads</label>
+<label id="pick-mix"><input id="include-all-mix" type="checkbox">DAC trial</label>
+<label id="pick-inlet"><input id="include-all-inlet" type="checkbox">Power inlet</label>
+<label id="pick-board"><input id="include-all-board" type="checkbox">SYB-46</label>
+<label id="pick-G"><input id="include-all-G" type="checkbox">GND + supply</label>
+<label id="pick-P"><input id="include-all-P" type="checkbox">Probe 1–2</label>
+<label id="pick-Q"><input id="include-all-Q" type="checkbox">Probe 3–4</label>
+<label id="pick-I"><input id="include-all-I" type="checkbox">Clocks</label>
+<label id="pick-T"><input id="include-all-T" type="checkbox">Data lanes</label>
+<label id="pick-B"><input id="include-all-B" type="checkbox">Local power</label>
+<label id="pick-S"><input id="include-all-S" type="checkbox">SD + OLED</label>
+<label id="pick-M"><input id="include-all-M" type="checkbox">Audio A</label>
+<label id="pick-U"><input id="include-all-U" type="checkbox">Host + role</label>
+<label id="pick-L"><input id="include-all-L" type="checkbox">Outputs</label>
+<label id="pick-D"><input id="include-all-D" type="checkbox">Line out</label>
+<label id="pick-R"><input id="include-all-R" type="checkbox">Spare GPIO</label>
+</div>
+</div>
+</details>
+<details class="facet" id="facet-state"><summary id="fhead-state">Wiring plan</summary>
+<div class="pop">
+<div class="pophead">
+<button id="clear-state" type="button">Clear</button>
+<button type="button" id="close-state">Done</button>
+</div>
+<div id="fbody-state" class="pickrows">
+<label id="pick-fitNow"><input id="include-state-fitNow" type="checkbox">Panel wiring</label>
+<label id="pick-delayed"><input id="include-state-delayed" type="checkbox">Connect later</label>
+<label id="pick-unused"><input id="include-state-unused" type="checkbox">Leave open</label>
+</div>
+</div>
+</details>
+<details class="facet" id="facet-length"><summary id="fhead-length">Lengths</summary>
+<div class="pop">
+<div class="pophead">
+<button id="clear-length" type="button">Clear</button>
+<button type="button" id="close-length">Done</button>
+</div>
+<div id="fbody-length" class="pickrows">
+</div>
+</div>
+</details>
+<details class="facet" id="facet-ignore"><summary id="fhead-ignore">Ignore components</summary>
+<div class="pop">
+<div class="pophead">
+<button id="clear-ignore" type="button">Show all</button>
+<button type="button" id="close-ignore">Done</button>
+</div><p id="ignoreHint"></p>
+<div class="pickrows"><strong class="railtitle">Boards</strong>
+<label><input type="checkbox" id="ignore-partA">A · RP2350B</label>
+<label><input type="checkbox" id="ignore-partB">B · YD2040</label>
+<label><input type="checkbox" id="ignore-partC">C · YD2040</label>
+<label><input type="checkbox" id="ignore-partD">D · Zero</label>
+<label><input type="checkbox" id="ignore-partProbe">Probe · Zero</label><strong class="railtitle">Peripherals</strong>
+<label><input type="checkbox" id="ignore-partSD">microSD</label>
+<label><input type="checkbox" id="ignore-partOLED">OLED</label>
+<label><input type="checkbox" id="ignore-partMic">Mic 1 · A left</label>
+<label><input type="checkbox" id="ignore-partMic2">Mic 2 · A right</label>
+<label><input type="checkbox" id="ignore-partAmp">Amp · MAX98357A</label>
+<label><input type="checkbox" id="ignore-partSpeaker">Speaker</label>
+<label><input type="checkbox" id="ignore-partDAC">DAC · line out</label>
+<label><input type="checkbox" id="ignore-partStrip">LED strip</label><strong class="railtitle">USB and power</strong>
+<label><input type="checkbox" id="ignore-partHub">PIO USB · hub</label>
+<label><input type="checkbox" id="ignore-partInlet">Power inlet</label>
+<label><input type="checkbox" id="ignore-partSupply">Supply branches</label>
+<label><input type="checkbox" id="ignore-partRole">Role jumper</label><strong class="railtitle">Breadboards</strong>
+<label><input type="checkbox" id="ignore-partWhite">White · SYB-46</label>
+<label><input type="checkbox" id="ignore-partBlue">Blue · B</label>
+<label><input type="checkbox" id="ignore-partRed">Red · C</label>
+<label><input type="checkbox" id="ignore-partGreen">Green · DAC</label>
+</div>
+</div>
+</details>
+<button type="button" id="connected" aria-pressed="false" title="Only checked connections in this view">Connected</button>
+<button id="openOnly" title="Show only individual wires still unchecked" type="button" aria-pressed="false">Unchecked</button>
+ <button id="resetFilters" type="button">Clear filters</button>
+</div>
+</div>
+ <div id="crumbs" aria-label="Current filters" hidden>
+</div>
+ <div class="drawer">
+<details id="inventory"><summary>Pick list &amp; jumper sizes <span id="sizeSummary"></span></summary>
+ <div class="trays">
+<div><h3>Choose your jumper lengths</h3>
+ <div class="sizeForm">
+<label for="sizes">cm</label><input id="sizes" type="text" value="10 20" aria-describedby="hintSize">
+<button type="button" id="applySizes">Apply</button>
+</div>
+ <p id="hintSize" role="status">Enter up to six lengths, separated by spaces. The smallest suitable size appears on each row.</p>
+ <p><b>F</b> means female. <b>M</b> means male. Check the actual ends at terminals and loose leads. Rated feeds, the speaker pair and empty pins are counted separately.</p>
+ <p>Allowances are estimates. Check long runs against the assembled panel. <a href="#method">How lengths work</a></p>
+ <button type="button" id="csvDownload">Save lead list · CSV</button>
+ <p>To move progress between copies, turn Unchecked off, select Full bench and save the list. Import keeps existing checks and skips replaced mic and LED routes.</p>
+ <label for="importCsv">Import lead checks</label> <input type="file" id="importCsv" accept=".csv,text/csv"><p id="checkStatus" role="status"></p>
+</div>
+ <div>
+<div class="trayscope">
+<button id="pickScope" type="button" aria-pressed="true">Current view</button>
+<button id="pickFull" type="button" aria-pressed="false">Full bench</button>
+</div>
+<div id="stockTable">
+</div><p id="customCounts"></p>
+</div>
+</div>
+</details>
+<details class="other"><summary>Configurations</summary>
+<div class="build" aria-label="Wiring configuration">
+ <div class="config">
+<button type="button" id="loadFull">Full bench</button>
+<button type="button" id="resetPanel">A only</button>
+<button type="button" aria-pressed="false" data-extra="b">C · red · PC bridge</button>
+<button type="button" aria-pressed="false" data-extra="c">B · blue · USB instrument</button>
+<button type="button" aria-pressed="false" data-extra="d">D · compute</button>
+<button type="button" aria-pressed="false" data-extra="p">Probe</button>
+<button type="button" aria-pressed="false" data-extra="mic">Mic 2</button>
+<button type="button" aria-pressed="false" data-extra="dp">D · external 5 V</button>
+<button type="button" aria-pressed="false" data-extra="dac">DAC · line out</button>
+<button type="button" aria-pressed="false" data-extra="host">Black hub</button>
+</div>
+ <div class="tools">
+<button type="button" id="showPlan" aria-pressed="true">My wiring</button>
+ <button type="button" id="onlyExtras" aria-pressed="false">Extras only</button>
+ <button type="button" id="stackOnly" aria-pressed="false">Shared bus</button>
+ <button type="button" id="now">Panel wiring</button>
+ <button type="button" id="later">Connect later</button>
+ <button type="button" id="openEnds">Leave open</button>
+ <a class="port-link" href="#hub-plan">Hub power ↓</a>
+ <div id="summary" aria-live="polite">
+</div>
+</div>
+</div>
+</details>
+<details class="wfilters"><summary>Circuit shortcuts</summary>
+<div class="choices" aria-label="Circuit filters">
+<button type="button" data-circuit="viaR" aria-pressed="false"><i style="--tone:#a9263b"></i>Red · C</button>
+<button type="button" data-circuit="viaB" aria-pressed="false"><i style="--tone:#384b9a"></i>Blue · B</button>
+<button type="button" data-circuit="viaL" aria-pressed="false"><i style="--tone:#9199a1"></i>White joins</button>
+<button type="button" data-circuit="port1" aria-pressed="false"><i style="--tone:#385695"></i>P1 · B</button>
+<button type="button" data-circuit="port2" aria-pressed="false"><i style="--tone:#566878"></i>P2 · A</button>
+<button type="button" data-circuit="port3" aria-pressed="false"><i style="--tone:#1b3047"></i>P3 · D</button>
+<button type="button" data-circuit="port4" aria-pressed="false"><i style="--tone:#ae343d"></i>P4 · C</button>
+<button type="button" data-circuit="dref" aria-pressed="false"><i style="--tone:#152432"></i>D ground</button>
+<button type="button" data-circuit="red" aria-pressed="false"><i style="--tone:#ce3538"></i>Black hub leads</button>
+<button type="button" data-circuit="mix" aria-pressed="false"><i style="--tone:#7a2c81"></i>DAC trial</button>
+<button type="button" data-circuit="inlet" aria-pressed="false"><i style="--tone:#bb2434"></i>Power inlet</button>
+<button type="button" data-circuit="board" aria-pressed="false"><i style="--tone:#437468"></i>SYB-46</button>
+<button type="button" data-circuit="base" aria-pressed="false"><i style="--tone:#007663"></i>Panel</button>
+<button type="button" data-circuit="all" aria-pressed="false">All</button>
+<button type="button" data-circuit="G" aria-pressed="false"><i style="--tone:#161b22"></i>GND + supply</button>
+<button type="button" data-circuit="P" aria-pressed="false"><i style="--tone:#e37512"></i>Probe 1–2</button>
+<button type="button" data-circuit="Q" aria-pressed="false"><i style="--tone:#e37512"></i>Probe 3–4</button>
+<button type="button" data-circuit="I" aria-pressed="false"><i style="--tone:#e37512"></i>Clocks</button>
+<button type="button" data-circuit="T" aria-pressed="false"><i style="--tone:#ffd522"></i>Data lanes</button>
+<button type="button" data-circuit="B" aria-pressed="false"><i style="--tone:#e37512"></i>Local power</button>
+<button type="button" data-circuit="S" aria-pressed="false"><i style="--tone:#194ab5"></i>SD + OLED</button>
+<button type="button" data-circuit="M" aria-pressed="false"><i style="--tone:#ffffff"></i>Audio A</button>
+<button type="button" data-circuit="U" aria-pressed="false"><i style="--tone:#ffd522"></i>Host + role</button>
+<button type="button" data-circuit="L" aria-pressed="false"><i style="--tone:#cb283d"></i>Outputs</button>
+<button type="button" data-circuit="D" aria-pressed="false"><i style="--tone:#954ac2"></i>Line out</button>
+<button type="button" data-circuit="R" aria-pressed="false"><i style="--tone:#828992"></i>Spare GPIO</button>
+<button type="button" data-circuit="gnd" aria-pressed="false"><i style="--tone:#161b22"></i>GND</button>
+<button type="button" data-circuit="logic" aria-pressed="false"><i style="--tone:#e37512"></i>3V3</button>
+<button type="button" data-circuit="power" aria-pressed="false"><i style="--tone:#cb283d"></i>5 V</button>
+<button type="button" data-circuit="park" aria-pressed="false"><i style="--tone:#954ac2"></i>Leave open</button>
+</div>
+</details>
+</div>
+<div class="benchgrid"><nav class="rail" aria-label="Wiring lists">
+<label class="railHide" title="Hide completed entries in the lists and menus. Use Unchecked for individual leads."><input type="checkbox" id="hideComplete"><span id="hideLabel">Hide connected signals</span></label><span id="noGroups" hidden>All groups are hidden.</span>
+<div class="railcap">Name to focus · Tick to combine</div>
+<div id="byStage" class="railrows">
+<div class="navrow" id="row-step1"><input type="checkbox" aria-label="Include Probe · SWD" id="multi-step1">
+<button type="button" class="stepbtn" id="nav-step1" data-circuit="step1" aria-pressed="false"><i>01</i><span>Probe · SWD</span><b id="score-step1">16</b></button>
+</div>
+<div class="navrow" id="row-step2"><input type="checkbox" aria-label="Include Probe · UART" id="multi-step2">
+<button type="button" class="stepbtn" id="nav-step2" data-circuit="step2" aria-pressed="false"><i>02</i><span>Probe · UART</span><b id="score-step2">19</b></button>
+</div>
+<div class="navrow" id="row-step3"><input type="checkbox" aria-label="Include Ground returns" id="multi-step3">
+<button type="button" class="stepbtn" id="nav-step3" data-circuit="step3" aria-pressed="false"><i>03</i><span>Ground returns</span><b id="score-step3">10</b></button>
+</div>
+<div class="navrow" id="row-step4"><input type="checkbox" aria-label="Include Local 3V3" id="multi-step4">
+<button type="button" class="stepbtn" id="nav-step4" data-circuit="step4" aria-pressed="false"><i>04</i><span>Local 3V3</span><b id="score-step4">7</b></button>
+</div>
+<div class="navrow" id="row-step5"><input type="checkbox" aria-label="Include I²C control" id="multi-step5">
+<button type="button" class="stepbtn" id="nav-step5" data-circuit="step5" aria-pressed="false"><i>05</i><span>I²C control</span><b id="score-step5">8</b></button>
+</div>
+<div class="navrow" id="row-step6"><input type="checkbox" aria-label="Include TDM clocks" id="multi-step6">
+<button type="button" class="stepbtn" id="nav-step6" data-circuit="step6" aria-pressed="false"><i>06</i><span>TDM clocks</span><b id="score-step6">8</b></button>
+</div>
+<div class="navrow" id="row-step7"><input type="checkbox" aria-label="Include TDM data" id="multi-step7">
+<button type="button" class="stepbtn" id="nav-step7" data-circuit="step7" aria-pressed="false"><i>07</i><span>TDM data</span><b id="score-step7">12</b></button>
+</div>
+<div class="navrow" id="row-step8"><input type="checkbox" aria-label="Include SD + display" id="multi-step8">
+<button type="button" class="stepbtn" id="nav-step8" data-circuit="step8" aria-pressed="false"><i>08</i><span>SD + display</span><b id="score-step8">12</b></button>
+</div>
+<div class="navrow" id="row-step9"><input type="checkbox" aria-label="Include Audio clocks" id="multi-step9">
+<button type="button" class="stepbtn" id="nav-step9" data-circuit="step9" aria-pressed="false"><i>09</i><span>Audio clocks</span><b id="score-step9">10</b></button>
+</div>
+<div class="navrow" id="row-step10"><input type="checkbox" aria-label="Include Audio data" id="multi-step10">
+<button type="button" class="stepbtn" id="nav-step10" data-circuit="step10" aria-pressed="false"><i>10</i><span>Audio data</span><b id="score-step10">7</b></button>
+</div>
+<div class="navrow" id="row-step11"><input type="checkbox" aria-label="Include Hub + inlet" id="multi-step11">
+<button type="button" class="stepbtn" id="nav-step11" data-circuit="step11" aria-pressed="false"><i>11</i><span>Hub + inlet</span><b id="score-step11">5</b></button>
+</div>
+<div class="navrow" id="row-step12"><input type="checkbox" aria-label="Include LED strip" id="multi-step12">
+<button type="button" class="stepbtn" id="nav-step12" data-circuit="step12" aria-pressed="false"><i>12</i><span>LED strip</span><b id="score-step12">3</b></button>
+</div>
+<div class="navrow" id="row-step13"><input type="checkbox" aria-label="Include Speaker + amp" id="multi-step13">
+<button type="button" class="stepbtn" id="nav-step13" data-circuit="step13" aria-pressed="false"><i>13</i><span>Speaker + amp</span><b id="score-step13">4</b></button>
+</div>
+<div class="navrow" id="row-step14"><input type="checkbox" aria-label="Include Power branches" id="multi-step14">
+<button type="button" class="stepbtn" id="nav-step14" data-circuit="step14" aria-pressed="false"><i>14</i><span>Power branches</span><b id="score-step14">4</b></button>
+</div>
+<div class="navrow" id="row-step15"><input type="checkbox" aria-label="Include GP26 + GP28" id="multi-step15">
+<button type="button" class="stepbtn" id="nav-step15" data-circuit="step15" aria-pressed="false"><i>15</i><span>GP26 + GP28</span><b id="score-step15">8</b></button>
+</div>
+<div class="navrow" id="row-step16"><input type="checkbox" aria-label="Include Leave open" id="multi-step16">
+<button type="button" class="stepbtn" id="nav-step16" data-circuit="step16" aria-pressed="false"><i>16</i><span>Leave open</span><b id="score-step16">6</b></button>
+</div>
+</div><select aria-label="Jump to one stage" class="moveSelect" id="stageMenu">
+<option value="">Choose one…</option>
+<option id="opt-step1" value="step1">Probe · SWD</option>
+<option id="opt-step2" value="step2">Probe · UART</option>
+<option id="opt-step3" value="step3">Ground returns</option>
+<option id="opt-step4" value="step4">Local 3V3</option>
+<option id="opt-step5" value="step5">I²C control</option>
+<option id="opt-step6" value="step6">TDM clocks</option>
+<option id="opt-step7" value="step7">TDM data</option>
+<option id="opt-step8" value="step8">SD + display</option>
+<option id="opt-step9" value="step9">Audio clocks</option>
+<option id="opt-step10" value="step10">Audio data</option>
+<option id="opt-step11" value="step11">Hub + inlet</option>
+<option id="opt-step12" value="step12">LED strip</option>
+<option id="opt-step13" value="step13">Speaker + amp</option>
+<option id="opt-step14" value="step14">Power branches</option>
+<option id="opt-step15" value="step15">GP26 + GP28</option>
+<option id="opt-step16" value="step16">Leave open</option></select>
+<div id="byComponent" class="railrows" hidden><strong class="railtitle" id="heading-partA">Boards</strong>
+<div class="navrow" id="row-partA"><input type="checkbox" aria-label="Include A · RP2350B" id="multi-partA">
+<button type="button" class="stepbtn" id="nav-partA" data-circuit="partA" aria-pressed="false"><span>A · RP2350B</span><b id="score-partA">46</b></button>
+</div>
+<div class="navrow" id="row-partB"><input type="checkbox" aria-label="Include B · YD2040" id="multi-partB">
+<button type="button" class="stepbtn" id="nav-partB" data-circuit="partB" aria-pressed="false"><span>B · YD2040</span><b id="score-partB">20</b></button>
+</div>
+<div class="navrow" id="row-partC"><input type="checkbox" aria-label="Include C · YD2040" id="multi-partC">
+<button type="button" class="stepbtn" id="nav-partC" data-circuit="partC" aria-pressed="false"><span>C · YD2040</span><b id="score-partC">20</b></button>
+</div>
+<div class="navrow" id="row-partD"><input type="checkbox" aria-label="Include D · Zero" id="multi-partD">
+<button type="button" class="stepbtn" id="nav-partD" data-circuit="partD" aria-pressed="false"><span>D · Zero</span><b id="score-partD">17</b></button>
+</div>
+<div class="navrow" id="row-partProbe"><input type="checkbox" aria-label="Include Probe · Zero" id="multi-partProbe">
+<button type="button" class="stepbtn" id="nav-partProbe" data-circuit="partProbe" aria-pressed="false"><span>Probe · Zero</span><b id="score-partProbe">33</b></button>
+</div><strong class="railtitle" id="heading-partP1">Probe ports</strong>
+<div class="navrow" id="row-partP1"><input type="checkbox" aria-label="Include P1 · B" id="multi-partP1">
+<button type="button" class="stepbtn" id="nav-partP1" data-circuit="partP1" aria-pressed="false"><span>P1 · B</span><b id="score-partP1">10</b></button>
+</div>
+<div class="navrow" id="row-partP2"><input type="checkbox" aria-label="Include P2 · A" id="multi-partP2">
+<button type="button" class="stepbtn" id="nav-partP2" data-circuit="partP2" aria-pressed="false"><span>P2 · A</span><b id="score-partP2">10</b></button>
+</div>
+<div class="navrow" id="row-partP3"><input type="checkbox" aria-label="Include P3 · D" id="multi-partP3">
+<button type="button" class="stepbtn" id="nav-partP3" data-circuit="partP3" aria-pressed="false"><span>P3 · D</span><b id="score-partP3">8</b></button>
+</div>
+<div class="navrow" id="row-partP4"><input type="checkbox" aria-label="Include P4 · C" id="multi-partP4">
+<button type="button" class="stepbtn" id="nav-partP4" data-circuit="partP4" aria-pressed="false"><span>P4 · C</span><b id="score-partP4">10</b></button>
+</div><strong class="railtitle" id="heading-partSD">Peripherals</strong>
+<div class="navrow" id="row-partSD"><input type="checkbox" aria-label="Include microSD" id="multi-partSD">
+<button type="button" class="stepbtn" id="nav-partSD" data-circuit="partSD" aria-pressed="false"><span>microSD</span><b id="score-partSD">10</b></button>
+</div>
+<div class="navrow" id="row-partOLED"><input type="checkbox" aria-label="Include OLED" id="multi-partOLED">
+<button type="button" class="stepbtn" id="nav-partOLED" data-circuit="partOLED" aria-pressed="false"><span>OLED</span><b id="score-partOLED">6</b></button>
+</div>
+<div class="navrow" id="row-partMic"><input type="checkbox" aria-label="Include Mic 1 · A left" id="multi-partMic">
+<button type="button" class="stepbtn" id="nav-partMic" data-circuit="partMic" aria-pressed="false"><span>Mic 1 · A left</span><b id="score-partMic">6</b></button>
+</div>
+<div class="navrow" id="row-partMic2"><input type="checkbox" aria-label="Include Mic 2 · A right" id="multi-partMic2">
+<button type="button" class="stepbtn" id="nav-partMic2" data-circuit="partMic2" aria-pressed="false"><span>Mic 2 · A right</span><b id="score-partMic2">7</b></button>
+</div>
+<div class="navrow" id="row-partAmp"><input type="checkbox" aria-label="Include Amp · MAX98357A" id="multi-partAmp">
+<button type="button" class="stepbtn" id="nav-partAmp" data-circuit="partAmp" aria-pressed="false"><span>Amp · MAX98357A</span><b id="score-partAmp">8</b></button>
+</div>
+<div class="navrow" id="row-partSpeaker"><input type="checkbox" aria-label="Include Speaker" id="multi-partSpeaker">
+<button type="button" class="stepbtn" id="nav-partSpeaker" data-circuit="partSpeaker" aria-pressed="false"><span>Speaker</span><b id="score-partSpeaker">2</b></button>
+</div>
+<div class="navrow" id="row-partDAC"><input type="checkbox" aria-label="Include DAC · line out" id="multi-partDAC">
+<button type="button" class="stepbtn" id="nav-partDAC" data-circuit="partDAC" aria-pressed="false"><span>DAC · line out</span><b id="score-partDAC">5</b></button>
+</div>
+<div class="navrow" id="row-partStrip"><input type="checkbox" aria-label="Include LED strip" id="multi-partStrip">
+<button type="button" class="stepbtn" id="nav-partStrip" data-circuit="partStrip" aria-pressed="false"><span>LED strip</span><b id="score-partStrip">3</b></button>
+</div><strong class="railtitle" id="heading-partHub">USB and power</strong>
+<div class="navrow" id="row-partHub"><input type="checkbox" aria-label="Include PIO USB · hub" id="multi-partHub">
+<button type="button" class="stepbtn" id="nav-partHub" data-circuit="partHub" aria-pressed="false"><span>PIO USB · hub</span><b id="score-partHub">5</b></button>
+</div>
+<div class="navrow" id="row-partInlet"><input type="checkbox" aria-label="Include Power inlet" id="multi-partInlet">
+<button type="button" class="stepbtn" id="nav-partInlet" data-circuit="partInlet" aria-pressed="false"><span>Power inlet</span><b id="score-partInlet">2</b></button>
+</div>
+<div class="navrow" id="row-partSupply"><input type="checkbox" aria-label="Include Supply branches" id="multi-partSupply">
+<button type="button" class="stepbtn" id="nav-partSupply" data-circuit="partSupply" aria-pressed="false"><span>Supply branches</span><b id="score-partSupply">14</b></button>
+</div>
+<div class="navrow" id="row-partRole"><input type="checkbox" aria-label="Include Role jumper" id="multi-partRole">
+<button type="button" class="stepbtn" id="nav-partRole" data-circuit="partRole" aria-pressed="false"><span>Role jumper</span><b id="score-partRole">2</b></button>
+</div><strong class="railtitle" id="heading-partWhite">Breadboards</strong>
+<div class="navrow" id="row-partWhite"><input type="checkbox" aria-label="Include White · SYB-46" id="multi-partWhite">
+<button type="button" class="stepbtn" id="nav-partWhite" data-circuit="partWhite" aria-pressed="false"><span>White · SYB-46</span><b id="score-partWhite">100</b></button>
+</div>
+<div class="navrow" id="row-partBlue"><input type="checkbox" aria-label="Include Blue · B" id="multi-partBlue">
+<button type="button" class="stepbtn" id="nav-partBlue" data-circuit="partBlue" aria-pressed="false"><span>Blue · B</span><b id="score-partBlue">8</b></button>
+</div>
+<div class="navrow" id="row-partRed"><input type="checkbox" aria-label="Include Red · C" id="multi-partRed">
+<button type="button" class="stepbtn" id="nav-partRed" data-circuit="partRed" aria-pressed="false"><span>Red · C</span><b id="score-partRed">11</b></button>
+</div>
+<div class="navrow" id="row-partGreen"><input type="checkbox" aria-label="Include Green · DAC" id="multi-partGreen">
+<button type="button" class="stepbtn" id="nav-partGreen" data-circuit="partGreen" aria-pressed="false"><span>Green · DAC</span><b id="score-partGreen">5</b></button>
+</div>
+</div><select aria-label="Jump to one component" class="moveSelect" id="componentMenu" hidden>
+<option value="">Choose one…</option>
+<option id="opt-partA" value="partA">A · RP2350B</option>
+<option id="opt-partB" value="partB">B · YD2040</option>
+<option id="opt-partC" value="partC">C · YD2040</option>
+<option id="opt-partD" value="partD">D · Zero</option>
+<option id="opt-partProbe" value="partProbe">Probe · Zero</option>
+<option id="opt-partP1" value="partP1">P1 · B</option>
+<option id="opt-partP2" value="partP2">P2 · A</option>
+<option id="opt-partP3" value="partP3">P3 · D</option>
+<option id="opt-partP4" value="partP4">P4 · C</option>
+<option id="opt-partSD" value="partSD">microSD</option>
+<option id="opt-partOLED" value="partOLED">OLED</option>
+<option id="opt-partMic" value="partMic">Mic 1 · A left</option>
+<option id="opt-partMic2" value="partMic2">Mic 2 · A right</option>
+<option id="opt-partAmp" value="partAmp">Amp · MAX98357A</option>
+<option id="opt-partSpeaker" value="partSpeaker">Speaker</option>
+<option id="opt-partDAC" value="partDAC">DAC · line out</option>
+<option id="opt-partStrip" value="partStrip">LED strip</option>
+<option id="opt-partHub" value="partHub">PIO USB · hub</option>
+<option id="opt-partInlet" value="partInlet">Power inlet</option>
+<option id="opt-partSupply" value="partSupply">Supply branches</option>
+<option id="opt-partRole" value="partRole">Role jumper</option>
+<option id="opt-partWhite" value="partWhite">White · SYB-46</option>
+<option id="opt-partBlue" value="partBlue">Blue · B</option>
+<option id="opt-partRed" value="partRed">Red · C</option>
+<option id="opt-partGreen" value="partGreen">Green · DAC</option></select>
+<div id="byColour" class="railrows" hidden>
+<div class="navrow" id="row-colour1"><input type="checkbox" aria-label="Include Black" id="multi-colour1">
+<button type="button" class="stepbtn" id="nav-colour1" data-circuit="colour1" aria-pressed="false"><i class="sw" style="--wire:#161b22"></i><span>Black</span><b id="score-colour1">23</b></button>
+</div>
+<div class="navrow" id="row-colour2"><input type="checkbox" aria-label="Include Blue" id="multi-colour2">
+<button type="button" class="stepbtn" id="nav-colour2" data-circuit="colour2" aria-pressed="false"><i class="sw" style="--wire:#194ab5"></i><span>Blue</span><b id="score-colour2">21</b></button>
+</div>
+<div class="navrow" id="row-colour3"><input type="checkbox" aria-label="Include Green" id="multi-colour3">
+<button type="button" class="stepbtn" id="nav-colour3" data-circuit="colour3" aria-pressed="false"><i class="sw" style="--wire:#00876e"></i><span>Green</span><b id="score-colour3">8</b></button>
+</div>
+<div class="navrow" id="row-colour4"><input type="checkbox" aria-label="Include Orange" id="multi-colour4">
+<button type="button" class="stepbtn" id="nav-colour4" data-circuit="colour4" aria-pressed="false"><i class="sw" style="--wire:#e37512"></i><span>Orange</span><b id="score-colour4">31</b></button>
+</div>
+<div class="navrow" id="row-colour5"><input type="checkbox" aria-label="Include Yellow" id="multi-colour5">
+<button type="button" class="stepbtn" id="nav-colour5" data-circuit="colour5" aria-pressed="false"><i class="sw" style="--wire:#ffd522"></i><span>Yellow</span><b id="score-colour5">19</b></button>
+</div>
+<div class="navrow" id="row-colour6"><input type="checkbox" aria-label="Include White" id="multi-colour6">
+<button type="button" class="stepbtn" id="nav-colour6" data-circuit="colour6" aria-pressed="false"><i class="sw" style="--wire:#ffffff"></i><span>White</span><b id="score-colour6">17</b></button>
+</div>
+<div class="navrow" id="row-colour7"><input type="checkbox" aria-label="Include Grey" id="multi-colour7">
+<button type="button" class="stepbtn" id="nav-colour7" data-circuit="colour7" aria-pressed="false"><i class="sw" style="--wire:#828992"></i><span>Grey</span><b id="score-colour7">9</b></button>
+</div>
+<div class="navrow" id="row-colour8"><input type="checkbox" aria-label="Include Red" id="multi-colour8">
+<button type="button" class="stepbtn" id="nav-colour8" data-circuit="colour8" aria-pressed="false"><i class="sw" style="--wire:#cb283d"></i><span>Red</span><b id="score-colour8">6</b></button>
+</div>
+<div class="navrow" id="row-colour9"><input type="checkbox" aria-label="Include Purple" id="multi-colour9">
+<button type="button" class="stepbtn" id="nav-colour9" data-circuit="colour9" aria-pressed="false"><i class="sw" style="--wire:#954ac2"></i><span>Purple</span><b id="score-colour9">5</b></button>
+</div>
+<div class="navrow" id="row-colour10"><input type="checkbox" aria-label="Include Brown" id="multi-colour10">
+<button type="button" class="stepbtn" id="nav-colour10" data-circuit="colour10" aria-pressed="false"><i class="sw" style="--wire:#895231"></i><span>Brown</span><b id="score-colour10">0</b></button>
+</div>
+<div class="navrow" id="row-colour11"><input type="checkbox" aria-label="Include Pink" id="multi-colour11">
+<button type="button" class="stepbtn" id="nav-colour11" data-circuit="colour11" aria-pressed="false"><i class="sw" style="--wire:#dc4890"></i><span>Pink</span><b id="score-colour11">0</b></button>
+</div>
+<div class="navrow" id="row-colour12"><input type="checkbox" aria-label="Include Turquoise" id="multi-colour12">
+<button type="button" class="stepbtn" id="nav-colour12" data-circuit="colour12" aria-pressed="false"><i class="sw" style="--wire:#00a6a4"></i><span>Turquoise</span><b id="score-colour12">0</b></button>
+</div>
+<div class="navrow" id="row-colour13"><input type="checkbox" aria-label="Include Custom" id="multi-colour13">
+<button type="button" class="stepbtn" id="nav-colour13" data-circuit="colour13" aria-pressed="false"><i class="sw" style="--wire:#637e82"></i><span>Custom</span><b id="score-colour13">0</b></button>
+</div>
+</div><select aria-label="Jump to one colour" class="moveSelect" id="colourMenu" hidden>
+<option value="">Choose one…</option>
+<option id="opt-colour1" value="colour1">Black</option>
+<option id="opt-colour2" value="colour2">Blue</option>
+<option id="opt-colour3" value="colour3">Green</option>
+<option id="opt-colour4" value="colour4">Orange</option>
+<option id="opt-colour5" value="colour5">Yellow</option>
+<option id="opt-colour6" value="colour6">White</option>
+<option id="opt-colour7" value="colour7">Grey</option>
+<option id="opt-colour8" value="colour8">Red</option>
+<option id="opt-colour9" value="colour9">Purple</option>
+<option id="opt-colour10" value="colour10">Brown</option>
+<option id="opt-colour11" value="colour11">Pink</option>
+<option id="opt-colour12" value="colour12">Turquoise</option>
+<option id="opt-colour13" value="colour13">Custom</option></select>
+<div id="bySignal" class="railrows" hidden><strong class="railtitle" id="heading-sigCK">Probe</strong>
+<div class="navrow" id="row-sigCK"><input type="checkbox" aria-label="Include SWCLK" id="multi-sigCK">
+<button type="button" class="stepbtn" id="nav-sigCK" data-circuit="sigCK" aria-pressed="false"><span>SWCLK</span><b id="score-sigCK">6</b></button>
+</div>
+<div class="navrow" id="row-sigIO"><input type="checkbox" aria-label="Include SWDIO" id="multi-sigIO">
+<button type="button" class="stepbtn" id="nav-sigIO" data-circuit="sigIO" aria-pressed="false"><span>SWDIO</span><b id="score-sigIO">6</b></button>
+</div>
+<div class="navrow" id="row-sigTX"><input type="checkbox" aria-label="Include UART · probe TX" id="multi-sigTX">
+<button type="button" class="stepbtn" id="nav-sigTX" data-circuit="sigTX" aria-pressed="false"><span>UART · probe TX</span><b id="score-sigTX">8</b></button>
+</div>
+<div class="navrow" id="row-sigRX"><input type="checkbox" aria-label="Include UART · probe RX" id="multi-sigRX">
+<button type="button" class="stepbtn" id="nav-sigRX" data-circuit="sigRX" aria-pressed="false"><span>UART · probe RX</span><b id="score-sigRX">8</b></button>
+</div><strong class="railtitle" id="heading-sigU01">Stack control</strong>
+<div class="navrow" id="row-sigU01"><input type="checkbox" aria-label="Include I²C SDA · GP2" id="multi-sigU01">
+<button type="button" class="stepbtn" id="nav-sigU01" data-circuit="sigU01" aria-pressed="false"><span>I²C SDA · GP2</span><b id="score-sigU01">4</b></button>
+</div>
+<div class="navrow" id="row-sigU03"><input type="checkbox" aria-label="Include I²C SCL · GP3" id="multi-sigU03">
+<button type="button" class="stepbtn" id="nav-sigU03" data-circuit="sigU03" aria-pressed="false"><span>I²C SCL · GP3</span><b id="score-sigU03">4</b></button>
+</div><strong class="railtitle" id="heading-sigU05">TDM</strong>
+<div class="navrow" id="row-sigU05"><input type="checkbox" aria-label="Include TDM BCLK · GP8" id="multi-sigU05">
+<button type="button" class="stepbtn" id="nav-sigU05" data-circuit="sigU05" aria-pressed="false"><span>TDM BCLK · GP8</span><b id="score-sigU05">4</b></button>
+</div>
+<div class="navrow" id="row-sigU09"><input type="checkbox" aria-label="Include TDM FS · GP9" id="multi-sigU09">
+<button type="button" class="stepbtn" id="nav-sigU09" data-circuit="sigU09" aria-pressed="false"><span>TDM FS · GP9</span><b id="score-sigU09">4</b></button>
+</div>
+<div class="navrow" id="row-sigU11"><input type="checkbox" aria-label="Include TDM D0 · GP4" id="multi-sigU11">
+<button type="button" class="stepbtn" id="nav-sigU11" data-circuit="sigU11" aria-pressed="false"><span>TDM D0 · GP4</span><b id="score-sigU11">4</b></button>
+</div>
+<div class="navrow" id="row-sigU13"><input type="checkbox" aria-label="Include TDM D1 · GP5" id="multi-sigU13">
+<button type="button" class="stepbtn" id="nav-sigU13" data-circuit="sigU13" aria-pressed="false"><span>TDM D1 · GP5</span><b id="score-sigU13">4</b></button>
+</div>
+<div class="navrow" id="row-sigU15"><input type="checkbox" aria-label="Include TDM D2 · GP6" id="multi-sigU15">
+<button type="button" class="stepbtn" id="nav-sigU15" data-circuit="sigU15" aria-pressed="false"><span>TDM D2 · GP6</span><b id="score-sigU15">4</b></button>
+</div><strong class="railtitle" id="heading-sigOSDA">Display and storage</strong>
+<div class="navrow" id="row-sigOSDA"><input type="checkbox" aria-label="Include OLED SDA" id="multi-sigOSDA">
+<button type="button" class="stepbtn" id="nav-sigOSDA" data-circuit="sigOSDA" aria-pressed="false"><span>OLED SDA</span><b id="score-sigOSDA">2</b></button>
+</div>
+<div class="navrow" id="row-sigOSCL"><input type="checkbox" aria-label="Include OLED SCL" id="multi-sigOSCL">
+<button type="button" class="stepbtn" id="nav-sigOSCL" data-circuit="sigOSCL" aria-pressed="false"><span>OLED SCL</span><b id="score-sigOSCL">2</b></button>
+</div>
+<div class="navrow" id="row-sigSCK"><input type="checkbox" aria-label="Include SD · SCK" id="multi-sigSCK">
+<button type="button" class="stepbtn" id="nav-sigSCK" data-circuit="sigSCK" aria-pressed="false"><span>SD · SCK</span><b id="score-sigSCK">2</b></button>
+</div>
+<div class="navrow" id="row-sigMOSI"><input type="checkbox" aria-label="Include SD · MOSI" id="multi-sigMOSI">
+<button type="button" class="stepbtn" id="nav-sigMOSI" data-circuit="sigMOSI" aria-pressed="false"><span>SD · MOSI</span><b id="score-sigMOSI">2</b></button>
+</div>
+<div class="navrow" id="row-sigMISO"><input type="checkbox" aria-label="Include SD · MISO" id="multi-sigMISO">
+<button type="button" class="stepbtn" id="nav-sigMISO" data-circuit="sigMISO" aria-pressed="false"><span>SD · MISO</span><b id="score-sigMISO">2</b></button>
+</div>
+<div class="navrow" id="row-sigCS"><input type="checkbox" aria-label="Include SD · CS" id="multi-sigCS">
+<button type="button" class="stepbtn" id="nav-sigCS" data-circuit="sigCS" aria-pressed="false"><span>SD · CS</span><b id="score-sigCS">2</b></button>
+</div><strong class="railtitle" id="heading-sigL02">Audio</strong>
+<div class="navrow" id="row-sigL02"><input type="checkbox" aria-label="Include A · I²S BCLK" id="multi-sigL02">
+<button type="button" class="stepbtn" id="nav-sigL02" data-circuit="sigL02" aria-pressed="false"><span>A · I²S BCLK</span><b id="score-sigL02">5</b></button>
+</div>
+<div class="navrow" id="row-sigL04"><input type="checkbox" aria-label="Include A · I²S WS" id="multi-sigL04">
+<button type="button" class="stepbtn" id="nav-sigL04" data-circuit="sigL04" aria-pressed="false"><span>A · I²S WS</span><b id="score-sigL04">5</b></button>
+</div>
+<div class="navrow" id="row-sigAmp"><input type="checkbox" aria-label="Include Amp · DIN" id="multi-sigAmp">
+<button type="button" class="stepbtn" id="nav-sigAmp" data-circuit="sigAmp" aria-pressed="false"><span>Amp · DIN</span><b id="score-sigAmp">2</b></button>
+</div>
+<div class="navrow" id="row-sigDAC"><input type="checkbox" aria-label="Include DAC · DIN" id="multi-sigDAC">
+<button type="button" class="stepbtn" id="nav-sigDAC" data-circuit="sigDAC" aria-pressed="false"><span>DAC · DIN</span><b id="score-sigDAC">1</b></button>
+</div>
+<div class="navrow" id="row-sigMicData"><input type="checkbox" aria-label="Include Stereo SD · A GP21" id="multi-sigMicData">
+<button type="button" class="stepbtn" id="nav-sigMicData" data-circuit="sigMicData" aria-pressed="false"><span>Stereo SD · A GP21</span><b id="score-sigMicData">3</b></button>
+</div>
+<div class="navrow" id="row-sigSP"><input type="checkbox" aria-label="Include Speaker + / −" id="multi-sigSP">
+<button type="button" class="stepbtn" id="nav-sigSP" data-circuit="sigSP" aria-pressed="false"><span>Speaker + / −</span><b id="score-sigSP">2</b></button>
+</div><strong class="railtitle" id="heading-sigDP">External I/O</strong>
+<div class="navrow" id="row-sigDP"><input type="checkbox" aria-label="Include USB D+" id="multi-sigDP">
+<button type="button" class="stepbtn" id="nav-sigDP" data-circuit="sigDP" aria-pressed="false"><span>USB D+</span><b id="score-sigDP">1</b></button>
+</div>
+<div class="navrow" id="row-sigDM"><input type="checkbox" aria-label="Include USB D−" id="multi-sigDM">
+<button type="button" class="stepbtn" id="nav-sigDM" data-circuit="sigDM" aria-pressed="false"><span>USB D−</span><b id="score-sigDM">1</b></button>
+</div>
+<div class="navrow" id="row-sigPix"><input type="checkbox" aria-label="Include LED data" id="multi-sigPix">
+<button type="button" class="stepbtn" id="nav-sigPix" data-circuit="sigPix" aria-pressed="false"><span>LED data</span><b id="score-sigPix">1</b></button>
+</div><strong class="railtitle" id="heading-sigGround">Power and returns</strong>
+<div class="navrow" id="row-sigGround"><input type="checkbox" aria-label="Include GND / 0 V" id="multi-sigGround">
+<button type="button" class="stepbtn" id="nav-sigGround" data-circuit="sigGround" aria-pressed="false"><span>GND / 0 V</span><b id="score-sigGround">23</b></button>
+</div>
+<div class="navrow" id="row-sigV3A"><input type="checkbox" aria-label="Include A · 3V3" id="multi-sigV3A">
+<button type="button" class="stepbtn" id="nav-sigV3A" data-circuit="sigV3A" aria-pressed="false"><span>A · 3V3</span><b id="score-sigV3A">7</b></button>
+</div>
+<div class="navrow" id="row-sigFive"><input type="checkbox" aria-label="Include 5 V feeds" id="multi-sigFive">
+<button type="button" class="stepbtn" id="nav-sigFive" data-circuit="sigFive" aria-pressed="false"><span>5 V feeds</span><b id="score-sigFive">5</b></button>
+</div>
+<div class="navrow" id="row-sigVBUS"><input type="checkbox" aria-label="Include Hub VBUS" id="multi-sigVBUS">
+<button type="button" class="stepbtn" id="nav-sigVBUS" data-circuit="sigVBUS" aria-pressed="false"><span>Hub VBUS</span><b id="score-sigVBUS">1</b></button>
+</div><strong class="railtitle" id="heading-sigGP26">Shared GPIO</strong>
+<div class="navrow" id="row-sigGP26"><input type="checkbox" aria-label="Include GP26" id="multi-sigGP26">
+<button type="button" class="stepbtn" id="nav-sigGP26" data-circuit="sigGP26" aria-pressed="false"><span>GP26</span><b id="score-sigGP26">4</b></button>
+</div>
+<div class="navrow" id="row-sigGP28"><input type="checkbox" aria-label="Include GP28" id="multi-sigGP28">
+<button type="button" class="stepbtn" id="nav-sigGP28" data-circuit="sigGP28" aria-pressed="false"><span>GP28</span><b id="score-sigGP28">4</b></button>
+</div><strong class="railtitle" id="heading-sigD3">Leave open</strong>
+<div class="navrow" id="row-sigD3"><input type="checkbox" aria-label="Include TDM D3" id="multi-sigD3">
+<button type="button" class="stepbtn" id="nav-sigD3" data-circuit="sigD3" aria-pressed="false"><span>TDM D3</span><b id="score-sigD3">4</b></button>
+</div>
+<div class="navrow" id="row-sigRole"><input type="checkbox" aria-label="Include Role jumper" id="multi-sigRole">
+<button type="button" class="stepbtn" id="nav-sigRole" data-circuit="sigRole" aria-pressed="false"><span>Role jumper</span><b id="score-sigRole">2</b></button>
+</div>
+</div><select aria-label="Jump to one signal" class="moveSelect" id="signalMenu" hidden>
+<option value="">Choose one…</option>
+<option id="opt-sigCK" value="sigCK">SWCLK</option>
+<option id="opt-sigIO" value="sigIO">SWDIO</option>
+<option id="opt-sigTX" value="sigTX">UART · probe TX</option>
+<option id="opt-sigRX" value="sigRX">UART · probe RX</option>
+<option id="opt-sigU01" value="sigU01">I²C SDA · GP2</option>
+<option id="opt-sigU03" value="sigU03">I²C SCL · GP3</option>
+<option id="opt-sigU05" value="sigU05">TDM BCLK · GP8</option>
+<option id="opt-sigU09" value="sigU09">TDM FS · GP9</option>
+<option id="opt-sigU11" value="sigU11">TDM D0 · GP4</option>
+<option id="opt-sigU13" value="sigU13">TDM D1 · GP5</option>
+<option id="opt-sigU15" value="sigU15">TDM D2 · GP6</option>
+<option id="opt-sigOSDA" value="sigOSDA">OLED SDA</option>
+<option id="opt-sigOSCL" value="sigOSCL">OLED SCL</option>
+<option id="opt-sigSCK" value="sigSCK">SD · SCK</option>
+<option id="opt-sigMOSI" value="sigMOSI">SD · MOSI</option>
+<option id="opt-sigMISO" value="sigMISO">SD · MISO</option>
+<option id="opt-sigCS" value="sigCS">SD · CS</option>
+<option id="opt-sigL02" value="sigL02">A · I²S BCLK</option>
+<option id="opt-sigL04" value="sigL04">A · I²S WS</option>
+<option id="opt-sigAmp" value="sigAmp">Amp · DIN</option>
+<option id="opt-sigDAC" value="sigDAC">DAC · DIN</option>
+<option id="opt-sigMicData" value="sigMicData">Stereo SD · A GP21</option>
+<option id="opt-sigSP" value="sigSP">Speaker + / −</option>
+<option id="opt-sigDP" value="sigDP">USB D+</option>
+<option id="opt-sigDM" value="sigDM">USB D−</option>
+<option id="opt-sigPix" value="sigPix">LED data</option>
+<option id="opt-sigGround" value="sigGround">GND / 0 V</option>
+<option id="opt-sigV3A" value="sigV3A">A · 3V3</option>
+<option id="opt-sigFive" value="sigFive">5 V feeds</option>
+<option id="opt-sigVBUS" value="sigVBUS">Hub VBUS</option>
+<option id="opt-sigGP26" value="sigGP26">GP26</option>
+<option id="opt-sigGP28" value="sigGP28">GP28</option>
+<option id="opt-sigD3" value="sigD3">TDM D3</option>
+<option id="opt-sigRole" value="sigRole">Role jumper</option></select>
+<div id="byShared" class="railrows" hidden><strong class="railtitle" id="heading-sharedBus">Overview</strong>
+<div class="navrow" id="row-sharedBus"><input type="checkbox" aria-label="Include I²C + TDM" id="multi-sharedBus">
+<button type="button" class="stepbtn" id="nav-sharedBus" data-circuit="sharedBus" aria-pressed="false"><span>I²C + TDM</span><b id="score-sharedBus">28</b></button>
+</div>
+<div class="navrow" id="row-sharedAll"><input type="checkbox" aria-label="Include All shared strips" id="multi-sharedAll">
+<button type="button" class="stepbtn" id="nav-sharedAll" data-circuit="sharedAll" aria-pressed="false"><span>All shared strips</span><b id="score-sharedAll">72</b></button>
+</div><strong class="railtitle" id="heading-joinU01">White · I²C and TDM</strong>
+<div class="navrow" id="row-joinU01"><input type="checkbox" aria-label="Include U01 · I²C SDA" id="multi-joinU01">
+<button type="button" class="stepbtn" id="nav-joinU01" data-circuit="joinU01" aria-pressed="false"><span>U01 · I²C SDA</span><b id="score-joinU01">4</b></button>
+</div>
+<div class="navrow" id="row-joinU03"><input type="checkbox" aria-label="Include U03 · I²C SCL" id="multi-joinU03">
+<button type="button" class="stepbtn" id="nav-joinU03" data-circuit="joinU03" aria-pressed="false"><span>U03 · I²C SCL</span><b id="score-joinU03">4</b></button>
+</div>
+<div class="navrow" id="row-joinU05"><input type="checkbox" aria-label="Include U05 · TDM BCLK" id="multi-joinU05">
+<button type="button" class="stepbtn" id="nav-joinU05" data-circuit="joinU05" aria-pressed="false"><span>U05 · TDM BCLK</span><b id="score-joinU05">4</b></button>
+</div>
+<div class="navrow" id="row-joinU09"><input type="checkbox" aria-label="Include U09 · TDM FS" id="multi-joinU09">
+<button type="button" class="stepbtn" id="nav-joinU09" data-circuit="joinU09" aria-pressed="false"><span>U09 · TDM FS</span><b id="score-joinU09">4</b></button>
+</div>
+<div class="navrow" id="row-joinU11"><input type="checkbox" aria-label="Include U11 · TDM D0" id="multi-joinU11">
+<button type="button" class="stepbtn" id="nav-joinU11" data-circuit="joinU11" aria-pressed="false"><span>U11 · TDM D0</span><b id="score-joinU11">4</b></button>
+</div>
+<div class="navrow" id="row-joinU13"><input type="checkbox" aria-label="Include U13 · TDM D1" id="multi-joinU13">
+<button type="button" class="stepbtn" id="nav-joinU13" data-circuit="joinU13" aria-pressed="false"><span>U13 · TDM D1</span><b id="score-joinU13">4</b></button>
+</div>
+<div class="navrow" id="row-joinU15"><input type="checkbox" aria-label="Include U15 · TDM D2" id="multi-joinU15">
+<button type="button" class="stepbtn" id="nav-joinU15" data-circuit="joinU15" aria-pressed="false"><span>U15 · TDM D2</span><b id="score-joinU15">4</b></button>
+</div><strong class="railtitle" id="heading-joinU19">White · shared GPIO</strong>
+<div class="navrow" id="row-joinU19"><input type="checkbox" aria-label="Include U19 · GP26" id="multi-joinU19">
+<button type="button" class="stepbtn" id="nav-joinU19" data-circuit="joinU19" aria-pressed="false"><span>U19 · GP26</span><b id="score-joinU19">4</b></button>
+</div>
+<div class="navrow" id="row-joinU21"><input type="checkbox" aria-label="Include U21 · GP28" id="multi-joinU21">
+<button type="button" class="stepbtn" id="nav-joinU21" data-circuit="joinU21" aria-pressed="false"><span>U21 · GP28</span><b id="score-joinU21">4</b></button>
+</div><strong class="railtitle" id="heading-joinL02">White · local audio</strong>
+<div class="navrow" id="row-joinL02"><input type="checkbox" aria-label="Include L02 · I²S BCLK" id="multi-joinL02">
+<button type="button" class="stepbtn" id="nav-joinL02" data-circuit="joinL02" aria-pressed="false"><span>L02 · I²S BCLK</span><b id="score-joinL02">5</b></button>
+</div>
+<div class="navrow" id="row-joinL04"><input type="checkbox" aria-label="Include L04 · I²S WS" id="multi-joinL04">
+<button type="button" class="stepbtn" id="nav-joinL04" data-circuit="joinL04" aria-pressed="false"><span>L04 · I²S WS</span><b id="score-joinL04">5</b></button>
+</div>
+<div class="navrow" id="row-joinL13"><input type="checkbox" aria-label="Include L13 · Stereo mic SD" id="multi-joinL13">
+<button type="button" class="stepbtn" id="nav-joinL13" data-circuit="joinL13" aria-pressed="false"><span>L13 · Stereo mic SD</span><b id="score-joinL13">3</b></button>
+</div><strong class="railtitle" id="heading-joinU23">White · returns and supply</strong>
+<div class="navrow" id="row-joinU23"><input type="checkbox" aria-label="Include U23 · Probe GND" id="multi-joinU23">
+<button type="button" class="stepbtn" id="nav-joinU23" data-circuit="joinU23" aria-pressed="false"><span>U23 · Probe GND</span><b id="score-joinU23">5</b></button>
+</div>
+<div class="navrow" id="row-joinL14"><input type="checkbox" aria-label="Include L14 · GND links" id="multi-joinL14">
+<button type="button" class="stepbtn" id="nav-joinL14" data-circuit="joinL14" aria-pressed="false"><span>L14 · GND links</span><b id="score-joinL14">3</b></button>
+</div>
+<div class="navrow" id="row-joinL12"><input type="checkbox" aria-label="Include L12 · Signal GND" id="multi-joinL12">
+<button type="button" class="stepbtn" id="nav-joinL12" data-circuit="joinL12" aria-pressed="false"><span>L12 · Signal GND</span><b id="score-joinL12">5</b></button>
+</div>
+<div class="navrow" id="row-joinL16"><input type="checkbox" aria-label="Include L16 · A local GND" id="multi-joinL16">
+<button type="button" class="stepbtn" id="nav-joinL16" data-circuit="joinL16" aria-pressed="false"><span>L16 · A local GND</span><b id="score-joinL16">5</b></button>
+</div>
+<div class="navrow" id="row-joinL18"><input type="checkbox" aria-label="Include L18 · A local 3V3" id="multi-joinL18">
+<button type="button" class="stepbtn" id="nav-joinL18" data-circuit="joinL18" aria-pressed="false"><span>L18 · A local 3V3</span><b id="score-joinL18">5</b></button>
+</div><strong class="railtitle" id="heading-joinR14">Red · mic 2</strong>
+<div class="navrow" id="row-joinR14"><input type="checkbox" aria-label="Include R14 · A 3V3 · mic 2" id="multi-joinR14">
+<button type="button" class="stepbtn" id="nav-joinR14" data-circuit="joinR14" aria-pressed="false"><span>R14 · A 3V3 · mic 2</span><b id="score-joinR14">3</b></button>
+</div>
+</div><select aria-label="Jump to one shared" class="moveSelect" id="sharedMenu" hidden>
+<option value="">Choose one…</option>
+<option id="opt-sharedBus" value="sharedBus">I²C + TDM</option>
+<option id="opt-sharedAll" value="sharedAll">All shared strips</option>
+<option id="opt-joinU01" value="joinU01">U01 · I²C SDA</option>
+<option id="opt-joinU03" value="joinU03">U03 · I²C SCL</option>
+<option id="opt-joinU05" value="joinU05">U05 · TDM BCLK</option>
+<option id="opt-joinU09" value="joinU09">U09 · TDM FS</option>
+<option id="opt-joinU11" value="joinU11">U11 · TDM D0</option>
+<option id="opt-joinU13" value="joinU13">U13 · TDM D1</option>
+<option id="opt-joinU15" value="joinU15">U15 · TDM D2</option>
+<option id="opt-joinU19" value="joinU19">U19 · GP26</option>
+<option id="opt-joinU21" value="joinU21">U21 · GP28</option>
+<option id="opt-joinL02" value="joinL02">L02 · I²S BCLK</option>
+<option id="opt-joinL04" value="joinL04">L04 · I²S WS</option>
+<option id="opt-joinL13" value="joinL13">L13 · Stereo mic SD</option>
+<option id="opt-joinU23" value="joinU23">U23 · Probe GND</option>
+<option id="opt-joinL14" value="joinL14">L14 · GND links</option>
+<option id="opt-joinL12" value="joinL12">L12 · Signal GND</option>
+<option id="opt-joinL16" value="joinL16">L16 · A local GND</option>
+<option id="opt-joinL18" value="joinL18">L18 · A local 3V3</option>
+<option id="opt-joinR14" value="joinR14">R14 · A 3V3 · mic 2</option></select>
+<div id="byAll" class="railrows" hidden><strong class="railtitle" id="heading-all">Overview</strong>
+<div class="navrow" id="row-all"><span></span>
+<button type="button" class="stepbtn" id="nav-all" data-circuit="all" aria-pressed="false"><span>All</span><b id="score-all">139</b></button>
+</div>
+<div class="navrow" id="row-base"><input type="checkbox" aria-label="Include Panel" id="multi-base">
+<button type="button" class="stepbtn" id="nav-base" data-circuit="base" aria-pressed="false"><span>Panel</span><b id="score-base">111</b></button>
+</div>
+<div class="navrow" id="row-gnd"><input type="checkbox" aria-label="Include GND" id="multi-gnd">
+<button type="button" class="stepbtn" id="nav-gnd" data-circuit="gnd" aria-pressed="false"><span>GND</span><b id="score-gnd">23</b></button>
+</div>
+<div class="navrow" id="row-logic"><input type="checkbox" aria-label="Include 3V3" id="multi-logic">
+<button type="button" class="stepbtn" id="nav-logic" data-circuit="logic" aria-pressed="false"><span>3V3</span><b id="score-logic">7</b></button>
+</div>
+<div class="navrow" id="row-power"><input type="checkbox" aria-label="Include 5 V" id="multi-power">
+<button type="button" class="stepbtn" id="nav-power" data-circuit="power" aria-pressed="false"><span>5 V</span><b id="score-power">12</b></button>
+</div>
+<div class="navrow" id="row-park"><input type="checkbox" aria-label="Include Leave open" id="multi-park">
+<button type="button" class="stepbtn" id="nav-park" data-circuit="park" aria-pressed="false"><span>Leave open</span><b id="score-park">6</b></button>
+</div><strong class="railtitle" id="heading-viaL">Breadboards</strong>
+<div class="navrow" id="row-viaL"><input type="checkbox" aria-label="Include White joins" id="multi-viaL">
+<button type="button" class="stepbtn" id="nav-viaL" data-circuit="viaL" aria-pressed="false"><span>White joins</span><b id="score-viaL">28</b></button>
+</div>
+<div class="navrow" id="row-viaB"><input type="checkbox" aria-label="Include Blue · B" id="multi-viaB">
+<button type="button" class="stepbtn" id="nav-viaB" data-circuit="viaB" aria-pressed="false"><span>Blue · B</span><b id="score-viaB">8</b></button>
+</div>
+<div class="navrow" id="row-viaR"><input type="checkbox" aria-label="Include Red · C" id="multi-viaR">
+<button type="button" class="stepbtn" id="nav-viaR" data-circuit="viaR" aria-pressed="false"><span>Red · C</span><b id="score-viaR">12</b></button>
+</div><strong class="railtitle" id="heading-port1">Probe</strong>
+<div class="navrow" id="row-port1"><input type="checkbox" aria-label="Include P1 · B" id="multi-port1">
+<button type="button" class="stepbtn" id="nav-port1" data-circuit="port1" aria-pressed="false"><span>P1 · B</span><b id="score-port1">10</b></button>
+</div>
+<div class="navrow" id="row-port2"><input type="checkbox" aria-label="Include P2 · A" id="multi-port2">
+<button type="button" class="stepbtn" id="nav-port2" data-circuit="port2" aria-pressed="false"><span>P2 · A</span><b id="score-port2">10</b></button>
+</div>
+<div class="navrow" id="row-port3"><input type="checkbox" aria-label="Include P3 · D" id="multi-port3">
+<button type="button" class="stepbtn" id="nav-port3" data-circuit="port3" aria-pressed="false"><span>P3 · D</span><b id="score-port3">8</b></button>
+</div>
+<div class="navrow" id="row-port4"><input type="checkbox" aria-label="Include P4 · C" id="multi-port4">
+<button type="button" class="stepbtn" id="nav-port4" data-circuit="port4" aria-pressed="false"><span>P4 · C</span><b id="score-port4">10</b></button>
+</div><strong class="railtitle" id="heading-dref">Circuits</strong>
+<div class="navrow" id="row-dref"><input type="checkbox" aria-label="Include D ground" id="multi-dref">
+<button type="button" class="stepbtn" id="nav-dref" data-circuit="dref" aria-pressed="false"><span>D ground</span><b id="score-dref">4</b></button>
+</div>
+<div class="navrow" id="row-red"><input type="checkbox" aria-label="Include Black hub leads" id="multi-red">
+<button type="button" class="stepbtn" id="nav-red" data-circuit="red" aria-pressed="false"><span>Black hub leads</span><b id="score-red">5</b></button>
+</div>
+<div class="navrow" id="row-mix"><input type="checkbox" aria-label="Include DAC trial" id="multi-mix">
+<button type="button" class="stepbtn" id="nav-mix" data-circuit="mix" aria-pressed="false"><span>DAC trial</span><b id="score-mix">12</b></button>
+</div>
+<div class="navrow" id="row-inlet"><input type="checkbox" aria-label="Include Power inlet" id="multi-inlet">
+<button type="button" class="stepbtn" id="nav-inlet" data-circuit="inlet" aria-pressed="false"><span>Power inlet</span><b id="score-inlet">5</b></button>
+</div>
+<div class="navrow" id="row-board"><input type="checkbox" aria-label="Include SYB-46" id="multi-board">
+<button type="button" class="stepbtn" id="nav-board" data-circuit="board" aria-pressed="false"><span>SYB-46</span><b id="score-board">100</b></button>
+</div>
+<div class="navrow" id="row-G"><input type="checkbox" aria-label="Include GND + supply" id="multi-G">
+<button type="button" class="stepbtn" id="nav-G" data-circuit="G" aria-pressed="false"><span>GND + supply</span><b id="score-G">10</b></button>
+</div>
+<div class="navrow" id="row-P"><input type="checkbox" aria-label="Include Probe 1–2" id="multi-P">
+<button type="button" class="stepbtn" id="nav-P" data-circuit="P" aria-pressed="false"><span>Probe 1–2</span><b id="score-P">18</b></button>
+</div>
+<div class="navrow" id="row-Q"><input type="checkbox" aria-label="Include Probe 3–4" id="multi-Q">
+<button type="button" class="stepbtn" id="nav-Q" data-circuit="Q" aria-pressed="false"><span>Probe 3–4</span><b id="score-Q">14</b></button>
+</div>
+<div class="navrow" id="row-I"><input type="checkbox" aria-label="Include Clocks" id="multi-I">
+<button type="button" class="stepbtn" id="nav-I" data-circuit="I" aria-pressed="false"><span>Clocks</span><b id="score-I">16</b></button>
+</div>
+<div class="navrow" id="row-T"><input type="checkbox" aria-label="Include Data lanes" id="multi-T">
+<button type="button" class="stepbtn" id="nav-T" data-circuit="T" aria-pressed="false"><span>Data lanes</span><b id="score-T">16</b></button>
+</div>
+<div class="navrow" id="row-B"><input type="checkbox" aria-label="Include Local power" id="multi-B">
+<button type="button" class="stepbtn" id="nav-B" data-circuit="B" aria-pressed="false"><span>Local power</span><b id="score-B">9</b></button>
+</div>
+<div class="navrow" id="row-S"><input type="checkbox" aria-label="Include SD + OLED" id="multi-S">
+<button type="button" class="stepbtn" id="nav-S" data-circuit="S" aria-pressed="false"><span>SD + OLED</span><b id="score-S">16</b></button>
+</div>
+<div class="navrow" id="row-M"><input type="checkbox" aria-label="Include Audio A" id="multi-M">
+<button type="button" class="stepbtn" id="nav-M" data-circuit="M" aria-pressed="false"><span>Audio A</span><b id="score-M">13</b></button>
+</div>
+<div class="navrow" id="row-U"><input type="checkbox" aria-label="Include Host + role" id="multi-U">
+<button type="button" class="stepbtn" id="nav-U" data-circuit="U" aria-pressed="false"><span>Host + role</span><b id="score-U">7</b></button>
+</div>
+<div class="navrow" id="row-L"><input type="checkbox" aria-label="Include Outputs" id="multi-L">
+<button type="button" class="stepbtn" id="nav-L" data-circuit="L" aria-pressed="false"><span>Outputs</span><b id="score-L">7</b></button>
+</div>
+<div class="navrow" id="row-D"><input type="checkbox" aria-label="Include Line out" id="multi-D">
+<button type="button" class="stepbtn" id="nav-D" data-circuit="D" aria-pressed="false"><span>Line out</span><b id="score-D">5</b></button>
+</div>
+<div class="navrow" id="row-R"><input type="checkbox" aria-label="Include Spare GPIO" id="multi-R">
+<button type="button" class="stepbtn" id="nav-R" data-circuit="R" aria-pressed="false"><span>Spare GPIO</span><b id="score-R">8</b></button>
+</div>
+</div><select aria-label="Jump to one circuit" class="moveSelect" id="allMenu" hidden>
+<option value="">Choose one…</option>
+<option id="opt-all" value="all">All</option>
+<option id="opt-base" value="base">Panel</option>
+<option id="opt-gnd" value="gnd">GND</option>
+<option id="opt-logic" value="logic">3V3</option>
+<option id="opt-power" value="power">5 V</option>
+<option id="opt-park" value="park">Leave open</option>
+<option id="opt-viaL" value="viaL">White joins</option>
+<option id="opt-viaB" value="viaB">Blue · B</option>
+<option id="opt-viaR" value="viaR">Red · C</option>
+<option id="opt-port1" value="port1">P1 · B</option>
+<option id="opt-port2" value="port2">P2 · A</option>
+<option id="opt-port3" value="port3">P3 · D</option>
+<option id="opt-port4" value="port4">P4 · C</option>
+<option id="opt-dref" value="dref">D ground</option>
+<option id="opt-red" value="red">Black hub leads</option>
+<option id="opt-mix" value="mix">DAC trial</option>
+<option id="opt-inlet" value="inlet">Power inlet</option>
+<option id="opt-board" value="board">SYB-46</option>
+<option id="opt-G" value="G">GND + supply</option>
+<option id="opt-P" value="P">Probe 1–2</option>
+<option id="opt-Q" value="Q">Probe 3–4</option>
+<option id="opt-I" value="I">Clocks</option>
+<option id="opt-T" value="T">Data lanes</option>
+<option id="opt-B" value="B">Local power</option>
+<option id="opt-S" value="S">SD + OLED</option>
+<option id="opt-M" value="M">Audio A</option>
+<option id="opt-U" value="U">Host + role</option>
+<option id="opt-L" value="L">Outputs</option>
+<option id="opt-D" value="D">Line out</option>
+<option id="opt-R" value="R">Spare GPIO</option></select>
+<div class="railfoot"><span id="globalCount"></span><progress id="progressBar" value="0" max="133" aria-label="Wiring progress"></progress>
+</div></nav>
+<div class="paper">
+@@map@@
+<div class="actions">
+<button type="button" id="diagram" aria-pressed="false">Diagrams</button>
+<select id="diagramPick" hidden aria-label="Reference image">
+<option value="top">Top view</option>
+<option value="leads">USB plan</option></select>
+<button type="button" id="topview" aria-pressed="false">Top view</button>
+<button type="button" id="cables">Cables</button>
+<button type="button" id="boards">Boards</button>
+<button type="button" id="fit" title="Frame the filtered wires or selected lead and resume automatic framing (0)">Fit</button>
+<button type="button" id="wide">Full rig</button>
+<button type="button" class="delta" id="out" aria-label="Zoom out">−</button>
+<button type="button" class="delta" id="in" aria-label="Zoom in">+</button>
+</div>
+</div>
+<div id="pinInspector" class="pinOnly">
+ <div id="pinReadout" aria-live="polite">
+  <div id="pinKicker">
+</div>
+  <div class="pinName"><i id="pinSample"></i><strong id="pinName"></strong>
+</div>
+  <p id="pinNote"></p>
+ </div>
+<details id="reviewPairs" hidden>
+ <summary><span id="reviewTotals"></span> · Review</summary>
+ <div id="reviewLinks">
+</div>
+</details>
+<div id="targetBox" hidden>
+ <div id="targetTag">
+</div>
+ <strong id="targetName"></strong>
+ <p id="traceWhy" hidden></p>
+ <button type="button" id="confirmTarget" hidden>Confirm guess</button>
+ <div id="targetActions">
+  <button type="button" id="clearPair" hidden>Remove match</button>
+  <button type="button" id="traceReview" hidden>Review guess</button>
+  <button type="button" id="targetJump">Go to other end</button>
+  <button type="button" id="targetEdit">Change target</button>
+ </div>
+ <div id="targetVia">
+</div>
+ <div id="matchList">
+</div>
+</div>
+<div id="targetPicker" hidden>
+ <div class="tpEyebrow">Change the other end</div>
+ <strong id="fixedPin"></strong>
+ <p>Keep this end fixed. Tap a new pin on the map or choose one below.</p>
+ <div class="targetRow"><select id="targetBoard" aria-label="Destination board"></select><input id="targetRef" type="text" placeholder="F3" autocapitalize="characters" autocomplete="off" maxlength="14" aria-label="Destination hole"><select id="targetPad" aria-label="Destination pad"></select>
+</div>
+ <div id="targetPreview" aria-live="polite">
+</div>
+ <p id="targetError" role="status"></p>
+ <div class="targetRow">
+<button type="button" id="cancelTarget">Cancel</button>
+<button type="button" id="saveTarget">Save target</button>
+</div>
+</div>
+<details id="bandEditor" hidden>
+ <summary><i id="bandDot"></i><span id="bandTitle"></span><b>Edit strip</b></summary>
+ <p id="bandExplain"></p>
+ <label for="bandSignal">Signal for all five holes</label>
+ <select id="bandSignal"></select>
+ <input id="bandName" maxlength="48" type="text" placeholder="Optional label" autocomplete="off" aria-label="Strip label">
+ <div id="bandColours" role="group" aria-label="Whole strip colour">
+</div>
+ <div class="targetRow">
+<button id="bandReset" type="button">Reset strip</button>
+<button type="button" id="bandApply">Apply to strip</button>
+</div>
+ <p id="bandTip">Only the strip background changes. Cable colours stay as recorded.</p>
+</details>
+ <div id="padTools" hidden>
+  <strong>Change pad colour</strong>
+  <div id="padPalette" role="group" aria-label="Cable colour at this pad">
+</div>
+  <div class="pinOptions">
+<button id="padEmpty" type="button">Mark empty</button>
+<button id="padClear" type="button" hidden>Clear mark</button>
+<button id="padUndo" type="button" disabled>Undo</button>
+</div>
+  <p id="padHint"></p>
+ </div>
+ <div id="pinSingle" hidden>
+<button id="tracePin" type="button">View lead</button>
+</div>
+ <section id="stripReview" hidden>
+<div id="stripHead">
+</div>
+<div id="stripCards">
+</div><p id="stripBlurb"></p></section>
+ <section id="groundReview" aria-label="Ground leads and links" hidden>
+ <div class="groundTitle"><strong id="groundBoard">White · ground</strong><span id="groundMarked"></span>
+</div>
+ <div id="groundStats" aria-live="polite">
+</div>
+ <div id="groundColours">
+</div>
+ <p id="groundPath"></p>
+ <div id="groundLinks">
+</div>
+ <p id="groundOther"></p>
+ <p id="groundDelta"></p>
+</section>
+
+ <div class="fieldPower" id="fieldPower">
+ <div class="fieldCaption">Shared power groups</div>
+ <div id="powerJumps">
+</div>
+ <p id="powerExplain">Bands mark shared groups. Tap a group to inspect the first hole.</p>
+ <div class="fieldCaption">RGB strip · data and power</div>
+ <div id="stripAdapter">
+</div>
+ <div id="guessNote">
+</div>
+</div>
+
+ <div class="pinEntry">
+  <label for="holeSearch">Go to a hole</label>
+  <div><select id="holeBoard" aria-label="Breadboard">
+<option>White</option>
+<option>Red</option>
+<option>Blue</option>
+<option>Green</option></select><input id="holeSearch" type="text" placeholder="A2" autocapitalize="characters" autocomplete="off" maxlength="14">
+<button id="goHole" type="button">Find</button>
+</div>
+  <div id="addressError" role="status">
+</div>
+ </div>
+ <div id="holeRecord" hidden>
+  <div id="holeRail">
+</div>
+<div id="holeDetails">
+</div>
+  <div id="holeGroup">
+</div>
+  <div id="holeTools">
+   <strong>Mark the colour you see</strong>
+   <div id="holePalette">
+</div>
+   <div class="pinOptions">
+<button id="holeBlank" type="button">Mark empty</button>
+<button id="holeClear" type="button">Clear mark</button>
+</div>
+   <div id="groundLinkEditor" hidden><select id="groundTarget" aria-label="Other end of the ground jumper"></select>
+<button id="jumpOther" type="button" hidden>Other end</button>
+<button id="joinGround" type="button">Add jumper</button>
+</div>
+   <p id="holeHint">Hole marks leave the cable routes and checkmarks unchanged.</p>
+  </div>
+ </div>
+ <details class="hintFold" id="pinHelp">
+  <summary>How to read the coordinates</summary>
+  <p>Keep the SD card at the top and the probe below. Start each board at A1.</p>
+  <div class="boardLegend">
+   <div><b>White</b><span>A–W →</span><span>1–10 ↓</span>
+</div>
+   <div><b>Red</b><span>A–Q →</span><span>1–10 ↓</span>
+</div>
+   <div><b>Blue</b><span>A–Q ↓</span><span>1–10 →</span>
+</div>
+   <div><b>Green¹</b><span>A–Q ↓</span><span>1–10 →</span>
+</div>
+  </div>
+  <p>¹ Green is on top, with the jack facing up.</p>
+  <p>Each letter has two separate groups. Holes 1–5 share one strip and 6–10 share the other. The outer rails on white are separate.</p>
+ </details>
+ <details id="bandIndex" hidden><summary id="bandCount">My strip labels</summary>
+<div id="bandRows">
+</div>
+</details>
+ <details id="pinList"><summary id="holeTally">Breadboard marks</summary>
+<div id="holeLog">
+</div>
+</details>
+</div>
+<div class="inspector">
+<div class="status">
+<div aria-live="polite" aria-atomic="true">
+<div class="kicker" id="kind">All connections · Proposal</div>
+<h2 id="lineName">One lead at a time</h2>
+<div id="pickBox" hidden>
+</div>
+<div id="routeHint" hidden>
+</div>
+<div id="coords">
+</div><p id="note">Select a wire to trace its endpoints. Drag to pan and scroll to zoom.</p>
+</div>
+<div class="stepbar">
+<button type="button" id="previous" aria-label="Previous wire">← Prev</button>
+<button type="button" id="next" aria-label="Next wire">Next →</button>
+<button type="button" id="advance">Start here</button>
+<button type="button" id="tick">Check</button>
+<button type="button" id="showGroup">Show group</button>
+</div>
+</div>
+<div class="twinTools">
+<button type="button" id="editWire">Edit lead</button>
+<button type="button" id="moreWire">+ Cable</button>
+<div id="doneCount">
+</div>
+</div><section class="quickPaint" aria-label="Change wire colours">
+ <div class="qScope">
+  <strong>Colour</strong>
+  <button type="button" id="paintAll" aria-pressed="false" title="Colour every matching wire, including rows below the fold">All shown</button>
+  <button type="button" id="paintPick" aria-pressed="false" title="Tap rows to select several. Shift selects a range.">Pick several</button>
+  <button type="button" id="paintUndo" title="Undo the last change" disabled>↶ Undo</button>
+ </div>
+ <div id="paintTray" role="group" aria-label="Apply a wire colour">
+</div>
+ <div id="paintHint" role="status" aria-live="polite">
+</div>
+</section>
+<div class="findrow"><input class="finder" id="lookup" type="search" placeholder="Find a pin, color or step" aria-label="Filter the current wire list">
+<button id="scope" type="button" aria-pressed="false">Search all</button>
+</div>
+<div class="catalog" id="catalog" aria-label="Wire checklist">
+<button type="button" data-row="1" id="wire-1" aria-pressed="false"><span class="idkeep"><b id="flag-1"></b><span class="code">001</span></span><i class="dotkey" style="--tone:#161b22"></i><span class="leadtext">Probe GND [29,2]<span class="end">SYB U23.1 · black</span></span><span class="routetext" id="route-1" hidden></span><span class="stock" id="stock-1"></span></button>
+<button type="button" data-row="2" id="wire-2" aria-pressed="false"><span class="idkeep"><b id="flag-2"></b><span class="code">002</span></span><i class="dotkey" style="--tone:#161b22"></i><span class="leadtext">SYB L12.5<span class="end">SYB L14.5 · black</span></span><span class="routetext" id="route-2" hidden></span><span class="stock" id="stock-2"></span></button>
+<button type="button" data-row="3" id="wire-3" aria-pressed="false"><span class="idkeep"><b id="flag-3"></b><span class="code">003</span></span><i class="dotkey" style="--tone:#161b22"></i><span class="leadtext">A GND · H1.4 [38,74]<span class="end">SYB L12.1 · black</span></span><span class="routetext" id="route-3" hidden></span><span class="stock" id="stock-3"></span></button>
+<button type="button" data-row="4" id="wire-4" aria-pressed="false"><span class="idkeep"><b id="flag-4"></b><span class="code">004</span></span><i class="dotkey" style="--tone:#161b22"></i><span class="leadtext">C GND · p13 [1,13]<span class="end">SYB L12.2 · black</span></span><span class="routetext" id="route-4" hidden></span><span class="stock" id="stock-4"></span></button>
+<button type="button" data-row="5" id="wire-5" aria-pressed="false"><span class="idkeep"><b id="flag-5"></b><span class="code">005</span></span><i class="dotkey" style="--tone:#161b22"></i><span class="leadtext">B GND · p13 [56,13]<span class="end">SYB L12.3 · black</span></span><span class="routetext" id="route-5" hidden></span><span class="stock" id="stock-5"></span></button>
+<button type="button" data-row="8" id="wire-8" aria-pressed="false"><span class="idkeep"><b id="flag-8"></b><span class="code">008</span></span><i class="dotkey" style="--tone:#161b22"></i><span class="leadtext">0 V · common reference<span class="end">SYB L14.2 · black</span></span><span class="routetext" id="route-8" hidden></span><span class="stock" id="stock-8"></span></button>
+<button type="button" data-row="9" id="wire-9" aria-pressed="false"><span class="idkeep"><b id="flag-9"></b><span class="code">009</span></span><i class="dotkey" style="--tone:#cb283d"></i><span class="leadtext">5 V · D feed<span class="end">D 5V [13,76] · red</span><small>Connect later</small></span><span class="routetext" id="route-9" hidden></span><span class="stock" id="stock-9"></span></button>
+<button type="button" data-row="10" id="wire-10" aria-pressed="false"><span class="idkeep"><b id="flag-10"></b><span class="code">010</span></span><i class="dotkey" style="--tone:#161b22"></i><span class="leadtext">D GND [13,75]<span class="end">0 V · D return · black</span></span><span class="routetext" id="route-10" hidden></span><span class="stock" id="stock-10"></span></button>
+<button type="button" data-row="11" id="wire-11" aria-pressed="false"><span class="idkeep"><b id="flag-11"></b><span class="code">011</span></span><i class="dotkey" style="--tone:#00876e"></i><span class="leadtext">Probe GP0 [35,1]<span class="end">Blue B05.4 · green</span></span><span class="routetext" id="route-11" hidden></span><span class="stock" id="stock-11"></span></button>
+<button type="button" data-row="12" id="wire-12" aria-pressed="false"><span class="idkeep"><b id="flag-12"></b><span class="code">012</span></span><i class="dotkey" style="--tone:#194ab5"></i><span class="leadtext">B GP0 · p1 [56,1]<span class="end">Blue B06.1 · blue</span></span><span class="routetext" id="route-12" hidden></span><span class="stock" id="stock-12"></span></button>
+<button type="button" data-row="13" id="wire-13" aria-pressed="false"><span class="idkeep"><b id="flag-13"></b><span class="code">013</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">Probe GP2 [35,3]<span class="end">Blue B02.4 · orange</span></span><span class="routetext" id="route-13" hidden></span><span class="stock" id="stock-13"></span></button>
+<button type="button" data-row="14" id="wire-14" aria-pressed="false"><span class="idkeep"><b id="flag-14"></b><span class="code">014</span></span><i class="dotkey" style="--tone:#ffd522"></i><span class="leadtext">Probe GP3 [35,4]<span class="end">Blue B01.4 · yellow</span></span><span class="routetext" id="route-14" hidden></span><span class="stock" id="stock-14"></span></button>
+<button type="button" data-row="15" id="wire-15" aria-pressed="false"><span class="idkeep"><b id="flag-15"></b><span class="code">015</span></span><i class="dotkey" style="--tone:#828992"></i><span class="leadtext">SYB U23.2<span class="end">B top GND · grey</span><small>Top header</small></span><span class="routetext" id="route-15" hidden></span><span class="stock" id="stock-15"></span></button>
+<button type="button" data-row="16" id="wire-16" aria-pressed="false"><span class="idkeep"><b id="flag-16"></b><span class="code">016</span></span><i class="dotkey" style="--tone:#00876e"></i><span class="leadtext">Probe GP4 [35,5]<span class="end">SYB L09.1 · green</span></span><span class="routetext" id="route-16" hidden></span><span class="stock" id="stock-16"></span></button>
+<button type="button" data-row="17" id="wire-17" aria-pressed="false"><span class="idkeep"><b id="flag-17"></b><span class="code">017</span></span><i class="dotkey" style="--tone:#194ab5"></i><span class="leadtext">A GP32 · H2.24 [24,64]<span class="end">SYB L10.5 · blue</span></span><span class="routetext" id="route-17" hidden></span><span class="stock" id="stock-17"></span></button>
+<button type="button" data-row="18" id="wire-18" aria-pressed="false"><span class="idkeep"><b id="flag-18"></b><span class="code">018</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">Probe GP6 [35,7]<span class="end">SYB L22.1 · orange</span></span><span class="routetext" id="route-18" hidden></span><span class="stock" id="stock-18"></span></button>
+<button type="button" data-row="19" id="wire-19" aria-pressed="false"><span class="idkeep"><b id="flag-19"></b><span class="code">019</span></span><i class="dotkey" style="--tone:#ffd522"></i><span class="leadtext">Probe GP7 [35,8]<span class="end">SYB L23.1 · yellow</span></span><span class="routetext" id="route-19" hidden></span><span class="stock" id="stock-19"></span></button>
+<button type="button" data-row="20" id="wire-20" aria-pressed="false"><span class="idkeep"><b id="flag-20"></b><span class="code">020</span></span><i class="dotkey" style="--tone:#ffffff"></i><span class="leadtext">SYB U23.3<span class="end">A top GND · white</span><small>Top header</small></span><span class="routetext" id="route-20" hidden></span><span class="stock" id="stock-20"></span></button>
+<button type="button" data-row="21" id="wire-21" aria-pressed="false"><span class="idkeep"><b id="flag-21"></b><span class="code">021</span></span><i class="dotkey" style="--tone:#00876e"></i><span class="leadtext">Probe GP9 [34,9]<span class="end">SYB L15.1 · green</span></span><span class="routetext" id="route-21" hidden></span><span class="stock" id="stock-21"></span></button>
+<button type="button" data-row="22" id="wire-22" aria-pressed="false"><span class="idkeep"><b id="flag-22"></b><span class="code">022</span></span><i class="dotkey" style="--tone:#194ab5"></i><span class="leadtext">D GP0 [7,76]<span class="end">SYB L17.5 · blue</span></span><span class="routetext" id="route-22" hidden></span><span class="stock" id="stock-22"></span></button>
+<button type="button" data-row="23" id="wire-23" aria-pressed="false"><span class="idkeep"><b id="flag-23"></b><span class="code">023</span></span><i class="dotkey" style="--tone:#161b22"></i><span class="leadtext">SYB U23.4<span class="end">SYB L14.3 · black</span></span><span class="routetext" id="route-23" hidden></span><span class="stock" id="stock-23"></span></button>
+<button type="button" data-row="24" id="wire-24" aria-pressed="false"><span class="idkeep"><b id="flag-24"></b><span class="code">024</span></span><i class="dotkey" style="--tone:#00876e"></i><span class="leadtext">Probe GP26 [29,7]<span class="end">Red R05.4 · green</span></span><span class="routetext" id="route-24" hidden></span><span class="stock" id="stock-24"></span></button>
+<button type="button" data-row="25" id="wire-25" aria-pressed="false"><span class="idkeep"><b id="flag-25"></b><span class="code">025</span></span><i class="dotkey" style="--tone:#194ab5"></i><span class="leadtext">C GP0 · p1 [1,1]<span class="end">Red R06.1 · blue</span></span><span class="routetext" id="route-25" hidden></span><span class="stock" id="stock-25"></span></button>
+<button type="button" data-row="26" id="wire-26" aria-pressed="false"><span class="idkeep"><b id="flag-26"></b><span class="code">026</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">Probe GP28 [29,5]<span class="end">Red R02.4 · orange</span></span><span class="routetext" id="route-26" hidden></span><span class="stock" id="stock-26"></span></button>
+<button type="button" data-row="27" id="wire-27" aria-pressed="false"><span class="idkeep"><b id="flag-27"></b><span class="code">027</span></span><i class="dotkey" style="--tone:#ffd522"></i><span class="leadtext">Probe GP29 [29,4]<span class="end">Red R01.4 · yellow</span></span><span class="routetext" id="route-27" hidden></span><span class="stock" id="stock-27"></span></button>
+<button type="button" data-row="28" id="wire-28" aria-pressed="false"><span class="idkeep"><b id="flag-28"></b><span class="code">028</span></span><i class="dotkey" style="--tone:#161b22"></i><span class="leadtext">SYB U23.5<span class="end">C top GND · black</span><small>Top header</small></span><span class="routetext" id="route-28" hidden></span><span class="stock" id="stock-28"></span></button>
+<button type="button" data-row="29" id="wire-29" aria-pressed="false"><span class="idkeep"><b id="flag-29"></b><span class="code">029</span></span><i class="dotkey" style="--tone:#194ab5"></i><span class="leadtext">A GP2 · H1.8 [38,72]<span class="end">SYB U01.4 · blue</span></span><span class="routetext" id="route-29" hidden></span><span class="stock" id="stock-29"></span></button>
+<button type="button" data-row="30" id="wire-30" aria-pressed="false"><span class="idkeep"><b id="flag-30"></b><span class="code">030</span></span><i class="dotkey" style="--tone:#194ab5"></i><span class="leadtext">C GP2 · p4 [1,4]<span class="end">SYB U01.2 · blue</span></span><span class="routetext" id="route-30" hidden></span><span class="stock" id="stock-30"></span></button>
+<button type="button" data-row="31" id="wire-31" aria-pressed="false"><span class="idkeep"><b id="flag-31"></b><span class="code">031</span></span><i class="dotkey" style="--tone:#194ab5"></i><span class="leadtext">B GP2 · p4 [56,4]<span class="end">SYB U01.1 · blue</span></span><span class="routetext" id="route-31" hidden></span><span class="stock" id="stock-31"></span></button>
+<button type="button" data-row="32" id="wire-32" aria-pressed="false"><span class="idkeep"><b id="flag-32"></b><span class="code">032</span></span><i class="dotkey" style="--tone:#194ab5"></i><span class="leadtext">D GP2 [7,74]<span class="end">SYB U01.3 · blue</span></span><span class="routetext" id="route-32" hidden></span><span class="stock" id="stock-32"></span></button>
+<button type="button" data-row="33" id="wire-33" aria-pressed="false"><span class="idkeep"><b id="flag-33"></b><span class="code">033</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">A GP3 · H1.9 [39,71]<span class="end">SYB U03.4 · orange</span></span><span class="routetext" id="route-33" hidden></span><span class="stock" id="stock-33"></span></button>
+<button type="button" data-row="34" id="wire-34" aria-pressed="false"><span class="idkeep"><b id="flag-34"></b><span class="code">034</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">C GP3 · p5 [1,5]<span class="end">SYB U03.2 · orange</span></span><span class="routetext" id="route-34" hidden></span><span class="stock" id="stock-34"></span></button>
+<button type="button" data-row="35" id="wire-35" aria-pressed="false"><span class="idkeep"><b id="flag-35"></b><span class="code">035</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">B GP3 · p5 [56,5]<span class="end">SYB U03.1 · orange</span></span><span class="routetext" id="route-35" hidden></span><span class="stock" id="stock-35"></span></button>
+<button type="button" data-row="36" id="wire-36" aria-pressed="false"><span class="idkeep"><b id="flag-36"></b><span class="code">036</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">D GP3 [7,73]<span class="end">SYB U03.3 · orange</span></span><span class="routetext" id="route-36" hidden></span><span class="stock" id="stock-36"></span></button>
+<button type="button" data-row="37" id="wire-37" aria-pressed="false"><span class="idkeep"><b id="flag-37"></b><span class="code">037</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">A GP8 · H1.14 [38,69]<span class="end">SYB U05.4 · orange</span></span><span class="routetext" id="route-37" hidden></span><span class="stock" id="stock-37"></span></button>
+<button type="button" data-row="38" id="wire-38" aria-pressed="false"><span class="idkeep"><b id="flag-38"></b><span class="code">038</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">C GP8 · p11 [1,11]<span class="end">SYB U05.2 · orange</span></span><span class="routetext" id="route-38" hidden></span><span class="stock" id="stock-38"></span></button>
+<button type="button" data-row="39" id="wire-39" aria-pressed="false"><span class="idkeep"><b id="flag-39"></b><span class="code">039</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">B GP8 · p11 [56,11]<span class="end">SYB U05.1 · orange</span></span><span class="routetext" id="route-39" hidden></span><span class="stock" id="stock-39"></span></button>
+<button type="button" data-row="40" id="wire-40" aria-pressed="false"><span class="idkeep"><b id="flag-40"></b><span class="code">040</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">D GP8 [7,68]<span class="end">SYB U05.3 · orange</span></span><span class="routetext" id="route-40" hidden></span><span class="stock" id="stock-40"></span></button>
+<button type="button" data-row="41" id="wire-41" aria-pressed="false"><span class="idkeep"><b id="flag-41"></b><span class="code">041</span></span><i class="dotkey" style="--tone:#194ab5"></i><span class="leadtext">A GP9 · H1.15 [39,68]<span class="end">SYB U09.4 · blue</span></span><span class="routetext" id="route-41" hidden></span><span class="stock" id="stock-41"></span></button>
+<button type="button" data-row="42" id="wire-42" aria-pressed="false"><span class="idkeep"><b id="flag-42"></b><span class="code">042</span></span><i class="dotkey" style="--tone:#194ab5"></i><span class="leadtext">C GP9 · p12 [1,12]<span class="end">SYB U09.2 · blue</span></span><span class="routetext" id="route-42" hidden></span><span class="stock" id="stock-42"></span></button>
+<button type="button" data-row="43" id="wire-43" aria-pressed="false"><span class="idkeep"><b id="flag-43"></b><span class="code">043</span></span><i class="dotkey" style="--tone:#194ab5"></i><span class="leadtext">B GP9 · p12 [56,12]<span class="end">SYB U09.1 · blue</span></span><span class="routetext" id="route-43" hidden></span><span class="stock" id="stock-43"></span></button>
+<button type="button" data-row="44" id="wire-44" aria-pressed="false"><span class="idkeep"><b id="flag-44"></b><span class="code">044</span></span><i class="dotkey" style="--tone:#194ab5"></i><span class="leadtext">D GP9 [8,68]<span class="end">SYB U09.3 · blue</span></span><span class="routetext" id="route-44" hidden></span><span class="stock" id="stock-44"></span></button>
+<button type="button" data-row="45" id="wire-45" aria-pressed="false"><span class="idkeep"><b id="flag-45"></b><span class="code">045</span></span><i class="dotkey" style="--tone:#ffd522"></i><span class="leadtext">A GP4 · H1.10 [38,71]<span class="end">SYB U11.4 · yellow</span></span><span class="routetext" id="route-45" hidden></span><span class="stock" id="stock-45"></span></button>
+<button type="button" data-row="46" id="wire-46" aria-pressed="false"><span class="idkeep"><b id="flag-46"></b><span class="code">046</span></span><i class="dotkey" style="--tone:#ffd522"></i><span class="leadtext">C GP4 · p6 [1,6]<span class="end">SYB U11.2 · yellow</span></span><span class="routetext" id="route-46" hidden></span><span class="stock" id="stock-46"></span></button>
+<button type="button" data-row="47" id="wire-47" aria-pressed="false"><span class="idkeep"><b id="flag-47"></b><span class="code">047</span></span><i class="dotkey" style="--tone:#ffd522"></i><span class="leadtext">B GP4 · p6 [56,6]<span class="end">SYB U11.1 · yellow</span></span><span class="routetext" id="route-47" hidden></span><span class="stock" id="stock-47"></span></button>
+<button type="button" data-row="48" id="wire-48" aria-pressed="false"><span class="idkeep"><b id="flag-48"></b><span class="code">048</span></span><i class="dotkey" style="--tone:#ffd522"></i><span class="leadtext">D GP4 [7,72]<span class="end">SYB U11.3 · yellow</span></span><span class="routetext" id="route-48" hidden></span><span class="stock" id="stock-48"></span></button>
+<button type="button" data-row="49" id="wire-49" aria-pressed="false"><span class="idkeep"><b id="flag-49"></b><span class="code">049</span></span><i class="dotkey" style="--tone:#ffffff"></i><span class="leadtext">A GP5 · H1.11 [39,70]<span class="end">SYB U13.4 · white</span></span><span class="routetext" id="route-49" hidden></span><span class="stock" id="stock-49"></span></button>
+<button type="button" data-row="50" id="wire-50" aria-pressed="false"><span class="idkeep"><b id="flag-50"></b><span class="code">050</span></span><i class="dotkey" style="--tone:#ffffff"></i><span class="leadtext">C GP5 · p7 [1,7]<span class="end">SYB U13.2 · white</span></span><span class="routetext" id="route-50" hidden></span><span class="stock" id="stock-50"></span></button>
+<button type="button" data-row="51" id="wire-51" aria-pressed="false"><span class="idkeep"><b id="flag-51"></b><span class="code">051</span></span><i class="dotkey" style="--tone:#ffffff"></i><span class="leadtext">B GP5 · p7 [56,7]<span class="end">SYB U13.1 · white</span></span><span class="routetext" id="route-51" hidden></span><span class="stock" id="stock-51"></span></button>
+<button type="button" data-row="52" id="wire-52" aria-pressed="false"><span class="idkeep"><b id="flag-52"></b><span class="code">052</span></span><i class="dotkey" style="--tone:#ffffff"></i><span class="leadtext">D GP5 [7,71]<span class="end">SYB U13.3 · white</span></span><span class="routetext" id="route-52" hidden></span><span class="stock" id="stock-52"></span></button>
+<button type="button" data-row="53" id="wire-53" aria-pressed="false"><span class="idkeep"><b id="flag-53"></b><span class="code">053</span></span><i class="dotkey" style="--tone:#828992"></i><span class="leadtext">A GP6 · H1.12 [38,70]<span class="end">SYB U15.4 · grey</span></span><span class="routetext" id="route-53" hidden></span><span class="stock" id="stock-53"></span></button>
+<button type="button" data-row="54" id="wire-54" aria-pressed="false"><span class="idkeep"><b id="flag-54"></b><span class="code">054</span></span><i class="dotkey" style="--tone:#828992"></i><span class="leadtext">C GP6 · p9 [1,9]<span class="end">SYB U15.2 · grey</span></span><span class="routetext" id="route-54" hidden></span><span class="stock" id="stock-54"></span></button>
+<button type="button" data-row="55" id="wire-55" aria-pressed="false"><span class="idkeep"><b id="flag-55"></b><span class="code">055</span></span><i class="dotkey" style="--tone:#828992"></i><span class="leadtext">B GP6 · p9 [56,9]<span class="end">SYB U15.1 · grey</span></span><span class="routetext" id="route-55" hidden></span><span class="stock" id="stock-55"></span></button>
+<button type="button" data-row="56" id="wire-56" aria-pressed="false"><span class="idkeep"><b id="flag-56"></b><span class="code">056</span></span><i class="dotkey" style="--tone:#828992"></i><span class="leadtext">D GP6 [7,70]<span class="end">SYB U15.3 · grey</span></span><span class="routetext" id="route-56" hidden></span><span class="stock" id="stock-56"></span></button>
+<button type="button" data-row="57" id="wire-57" aria-pressed="false"><span class="idkeep"><b id="flag-57"></b><span class="code">057</span></span><i class="dotkey" style="--tone:#954ac2"></i><span class="leadtext">A GP7 · H1.13 [39,69]<span class="end">SYB U17.4 · purple</span><small>Leave open</small></span><span class="routetext" id="route-57" hidden></span><span class="stock" id="stock-57"></span></button>
+<button type="button" data-row="58" id="wire-58" aria-pressed="false"><span class="idkeep"><b id="flag-58"></b><span class="code">058</span></span><i class="dotkey" style="--tone:#954ac2"></i><span class="leadtext">C GP7 · p10 [1,10]<span class="end">SYB U17.2 · purple</span><small>Leave open</small></span><span class="routetext" id="route-58" hidden></span><span class="stock" id="stock-58"></span></button>
+<button type="button" data-row="59" id="wire-59" aria-pressed="false"><span class="idkeep"><b id="flag-59"></b><span class="code">059</span></span><i class="dotkey" style="--tone:#954ac2"></i><span class="leadtext">B GP7 · p10 [56,10]<span class="end">SYB U17.1 · purple</span><small>Leave open</small></span><span class="routetext" id="route-59" hidden></span><span class="stock" id="stock-59"></span></button>
+<button type="button" data-row="60" id="wire-60" aria-pressed="false"><span class="idkeep"><b id="flag-60"></b><span class="code">060</span></span><i class="dotkey" style="--tone:#954ac2"></i><span class="leadtext">D GP7 [7,69]<span class="end">SYB U17.3 · purple</span><small>Leave open</small></span><span class="routetext" id="route-60" hidden></span><span class="stock" id="stock-60"></span></button>
+<button type="button" data-row="61" id="wire-61" aria-pressed="false"><span class="idkeep"><b id="flag-61"></b><span class="code">061</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">A 3V3 · H2.6 [24,73]<span class="end">SYB L18.1 · orange</span></span><span class="routetext" id="route-61" hidden></span><span class="stock" id="stock-61"></span></button>
+<button type="button" data-row="62" id="wire-62" aria-pressed="false"><span class="idkeep"><b id="flag-62"></b><span class="code">062</span></span><i class="dotkey" style="--tone:#161b22"></i><span class="leadtext">A GND · H2.4 [24,74]<span class="end">SYB L16.1 · black</span></span><span class="routetext" id="route-62" hidden></span><span class="stock" id="stock-62"></span></button>
+<button type="button" data-row="63" id="wire-63" aria-pressed="false"><span class="idkeep"><b id="flag-63"></b><span class="code">063</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">SYB L02.5<span class="end">Mic 2 SCK [16,11] · orange</span></span><span class="routetext" id="route-63" hidden></span><span class="stock" id="stock-63"></span></button>
+<button type="button" data-row="64" id="wire-64" aria-pressed="false"><span class="idkeep"><b id="flag-64"></b><span class="code">064</span></span><i class="dotkey" style="--tone:#ffffff"></i><span class="leadtext">SYB L04.5<span class="end">Mic 2 WS [16,10] · white</span></span><span class="routetext" id="route-64" hidden></span><span class="stock" id="stock-64"></span></button>
+<button type="button" data-row="65" id="wire-65" aria-pressed="false"><span class="idkeep"><b id="flag-65"></b><span class="code">065</span></span><i class="dotkey" style="--tone:#ffd522"></i><span class="leadtext">Mic 2 SD [19,11]<span class="end">SYB L13.1 · yellow</span></span><span class="routetext" id="route-65" hidden></span><span class="stock" id="stock-65"></span></button>
+<button type="button" data-row="66" id="wire-66" aria-pressed="false"><span class="idkeep"><b id="flag-66"></b><span class="code">066</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">SYB L18.5<span class="end">Red R14.4 · orange</span></span><span class="routetext" id="route-66" hidden></span><span class="stock" id="stock-66"></span></button>
+<button type="button" data-row="68" id="wire-68" aria-pressed="false"><span class="idkeep"><b id="flag-68"></b><span class="code">068</span></span><i class="dotkey" style="--tone:#161b22"></i><span class="leadtext">SYB L12.4<span class="end">Mic 2 GND [19,9] · black</span></span><span class="routetext" id="route-68" hidden></span><span class="stock" id="stock-68"></span></button>
+<button type="button" data-row="69" id="wire-69" aria-pressed="false"><span class="idkeep"><b id="flag-69"></b><span class="code">069</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">A GP10 · H1.16 [38,68]<span class="end">SYB L01.3 · orange</span></span><span class="routetext" id="route-69" hidden></span><span class="stock" id="stock-69"></span></button>
+<button type="button" data-row="70" id="wire-70" aria-pressed="false"><span class="idkeep"><b id="flag-70"></b><span class="code">070</span></span><i class="dotkey" style="--tone:#ffd522"></i><span class="leadtext">A GP11 · H1.17 [39,67]<span class="end">SYB L03.3 · yellow</span></span><span class="routetext" id="route-70" hidden></span><span class="stock" id="stock-70"></span></button>
+<button type="button" data-row="71" id="wire-71" aria-pressed="false"><span class="idkeep"><b id="flag-71"></b><span class="code">071</span></span><i class="dotkey" style="--tone:#194ab5"></i><span class="leadtext">SD MISO [51,70]<span class="end">SYB L05.5 · blue</span></span><span class="routetext" id="route-71" hidden></span><span class="stock" id="stock-71"></span></button>
+<button type="button" data-row="72" id="wire-72" aria-pressed="false"><span class="idkeep"><b id="flag-72"></b><span class="code">072</span></span><i class="dotkey" style="--tone:#ffffff"></i><span class="leadtext">A GP13 · H1.19 [39,66]<span class="end">SYB L06.3 · white</span></span><span class="routetext" id="route-72" hidden></span><span class="stock" id="stock-72"></span></button>
+<button type="button" data-row="73" id="wire-73" aria-pressed="false"><span class="idkeep"><b id="flag-73"></b><span class="code">073</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">SYB L18.2<span class="end">SD 3V3 [47,70] · orange</span></span><span class="routetext" id="route-73" hidden></span><span class="stock" id="stock-73"></span></button>
+<button type="button" data-row="74" id="wire-74" aria-pressed="false"><span class="idkeep"><b id="flag-74"></b><span class="code">074</span></span><i class="dotkey" style="--tone:#161b22"></i><span class="leadtext">SYB L16.2<span class="end">SD GND [52,70] · black</span></span><span class="routetext" id="route-74" hidden></span><span class="stock" id="stock-74"></span></button>
+<button type="button" data-row="75" id="wire-75" aria-pressed="false"><span class="idkeep"><b id="flag-75"></b><span class="code">075</span></span><i class="dotkey" style="--tone:#194ab5"></i><span class="leadtext">A GP36 · H2.20 [24,66]<span class="end">SYB L19.3 · blue</span></span><span class="routetext" id="route-75" hidden></span><span class="stock" id="stock-75"></span></button>
+<button type="button" data-row="76" id="wire-76" aria-pressed="false"><span class="idkeep"><b id="flag-76"></b><span class="code">076</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">A GP37 · H2.17 [25,67]<span class="end">SYB L20.3 · orange</span></span><span class="routetext" id="route-76" hidden></span><span class="stock" id="stock-76"></span></button>
+<button type="button" data-row="77" id="wire-77" aria-pressed="false"><span class="idkeep"><b id="flag-77"></b><span class="code">077</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">SYB L18.3<span class="end">OLED VCC [9,56] · orange</span></span><span class="routetext" id="route-77" hidden></span><span class="stock" id="stock-77"></span></button>
+<button type="button" data-row="78" id="wire-78" aria-pressed="false"><span class="idkeep"><b id="flag-78"></b><span class="code">078</span></span><i class="dotkey" style="--tone:#161b22"></i><span class="leadtext">SYB L16.3<span class="end">OLED GND [8,56] · black</span></span><span class="routetext" id="route-78" hidden></span><span class="stock" id="stock-78"></span></button>
+<button type="button" data-row="79" id="wire-79" aria-pressed="false"><span class="idkeep"><b id="flag-79"></b><span class="code">079</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">A GP18 · H1.24 [38,64]<span class="end">SYB L02.1 · orange</span></span><span class="routetext" id="route-79" hidden></span><span class="stock" id="stock-79"></span></button>
+<button type="button" data-row="80" id="wire-80" aria-pressed="false"><span class="idkeep"><b id="flag-80"></b><span class="code">080</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">SYB L02.2<span class="end">Mic 1 SCK [2,46] · orange</span></span><span class="routetext" id="route-80" hidden></span><span class="stock" id="stock-80"></span></button>
+<button type="button" data-row="81" id="wire-81" aria-pressed="false"><span class="idkeep"><b id="flag-81"></b><span class="code">081</span></span><i class="dotkey" style="--tone:#ffffff"></i><span class="leadtext">A GP19 · H1.25 [39,63]<span class="end">SYB L04.1 · white</span></span><span class="routetext" id="route-81" hidden></span><span class="stock" id="stock-81"></span></button>
+<button type="button" data-row="82" id="wire-82" aria-pressed="false"><span class="idkeep"><b id="flag-82"></b><span class="code">082</span></span><i class="dotkey" style="--tone:#ffffff"></i><span class="leadtext">SYB L04.2<span class="end">Mic 1 WS [2,45] · white</span></span><span class="routetext" id="route-82" hidden></span><span class="stock" id="stock-82"></span></button>
+<button type="button" data-row="83" id="wire-83" aria-pressed="false"><span class="idkeep"><b id="flag-83"></b><span class="code">083</span></span><i class="dotkey" style="--tone:#ffd522"></i><span class="leadtext">A GP20 · H1.26 [38,63]<span class="end">SYB L07.3 · yellow</span></span><span class="routetext" id="route-83" hidden></span><span class="stock" id="stock-83"></span></button>
+<button type="button" data-row="84" id="wire-84" aria-pressed="false"><span class="idkeep"><b id="flag-84"></b><span class="code">084</span></span><i class="dotkey" style="--tone:#ffd522"></i><span class="leadtext">Mic 1 SD [5,46]<span class="end">SYB L13.5 · yellow</span></span><span class="routetext" id="route-84" hidden></span><span class="stock" id="stock-84"></span></button>
+<button type="button" data-row="85" id="wire-85" aria-pressed="false"><span class="idkeep"><b id="flag-85"></b><span class="code">085</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">SYB L18.4<span class="end">Mic 1 VDD [5,45] · orange</span></span><span class="routetext" id="route-85" hidden></span><span class="stock" id="stock-85"></span></button>
+<button type="button" data-row="86" id="wire-86" aria-pressed="false"><span class="idkeep"><b id="flag-86"></b><span class="code">086</span></span><i class="dotkey" style="--tone:#161b22"></i><span class="leadtext">SYB L16.4<span class="end">Mic 1 GND [5,44] · black</span></span><span class="routetext" id="route-86" hidden></span><span class="stock" id="stock-86"></span></button>
+<button type="button" data-row="87" id="wire-87" aria-pressed="false"><span class="idkeep"><b id="flag-87"></b><span class="code">087</span></span><i class="dotkey" style="--tone:#161b22"></i><span class="leadtext">SYB L16.5<span class="end">Mic 1 L/R [2,44] · black</span></span><span class="routetext" id="route-87" hidden></span><span class="stock" id="stock-87"></span></button>
+<button type="button" data-row="88" id="wire-88" aria-pressed="false"><span class="idkeep"><b id="flag-88"></b><span class="code">088</span></span><i class="dotkey" style="--tone:#ffd522"></i><span class="leadtext">A GP16 · H1.22 [38,65]<span class="end">PIO D+ [66,38] · yellow</span></span><span class="routetext" id="route-88" hidden></span><span class="stock" id="stock-88"></span></button>
+<button type="button" data-row="89" id="wire-89" aria-pressed="false"><span class="idkeep"><b id="flag-89"></b><span class="code">089</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">A GP17 · H1.23 [39,64]<span class="end">PIO D− [66,39] · orange</span></span><span class="routetext" id="route-89" hidden></span><span class="stock" id="stock-89"></span></button>
+<button type="button" data-row="90" id="wire-90" aria-pressed="false"><span class="idkeep"><b id="flag-90"></b><span class="code">090</span></span><i class="dotkey" style="--tone:#161b22"></i><span class="leadtext">A GND · H1.3 [39,74]<span class="end">0 V · A USB reference · black</span></span><span class="routetext" id="route-90" hidden></span><span class="stock" id="stock-90"></span></button>
+<button type="button" data-row="91" id="wire-91" aria-pressed="false"><span class="idkeep"><b id="flag-91"></b><span class="code">091</span></span><i class="dotkey" style="--tone:#954ac2"></i><span class="leadtext">A GP27 · H2.27 [25,62]<span class="end">Open GP27 adapter · purple</span><small>Leave open</small></span><span class="routetext" id="route-91" hidden></span><span class="stock" id="stock-91"></span></button>
+<button type="button" data-row="92" id="wire-92" aria-pressed="false"><span class="idkeep"><b id="flag-92"></b><span class="code">092</span></span><i class="dotkey" style="--tone:#161b22"></i><span class="leadtext">A GND · H2.2 [24,75]<span class="end">Adapter GND · black</span><small>Leave open</small></span><span class="routetext" id="route-92" hidden></span><span class="stock" id="stock-92"></span></button>
+<button type="button" data-row="93" id="wire-93" aria-pressed="false"><span class="idkeep"><b id="flag-93"></b><span class="code">093</span></span><i class="dotkey" style="--tone:#ffffff"></i><span class="leadtext">A GP14 · H1.20 [38,66]<span class="end">Strip DIN lead · white</span><small>Connect later</small></span><span class="routetext" id="route-93" hidden></span><span class="stock" id="stock-93"></span></button>
+<button type="button" data-row="95" id="wire-95" aria-pressed="false"><span class="idkeep"><b id="flag-95"></b><span class="code">095</span></span><i class="dotkey" style="--tone:#194ab5"></i><span class="leadtext">5 V · strip feed<span class="end">Strip +5 V lead · blue</span><small>Connect later</small></span><span class="routetext" id="route-95" hidden></span><span class="stock" id="stock-95"></span></button>
+<button type="button" data-row="96" id="wire-96" aria-pressed="false"><span class="idkeep"><b id="flag-96"></b><span class="code">096</span></span><i class="dotkey" style="--tone:#161b22"></i><span class="leadtext">0 V · strip return<span class="end">Strip GND lead · black</span><small>Connect later</small></span><span class="routetext" id="route-96" hidden></span><span class="stock" id="stock-96"></span></button>
+<button type="button" data-row="97" id="wire-97" aria-pressed="false"><span class="idkeep"><b id="flag-97"></b><span class="code">097</span></span><i class="dotkey" style="--tone:#cb283d"></i><span class="leadtext">5 V · amp feed<span class="end">Amp VIN [46,60] · red</span><small>Connect later</small></span><span class="routetext" id="route-97" hidden></span><span class="stock" id="stock-97"></span></button>
+<button type="button" data-row="98" id="wire-98" aria-pressed="false"><span class="idkeep"><b id="flag-98"></b><span class="code">098</span></span><i class="dotkey" style="--tone:#161b22"></i><span class="leadtext">0 V · amp return<span class="end">Amp GND [46,59] · black</span><small>Connect later</small></span><span class="routetext" id="route-98" hidden></span><span class="stock" id="stock-98"></span></button>
+<button type="button" data-row="99" id="wire-99" aria-pressed="false"><span class="idkeep"><b id="flag-99"></b><span class="code">099</span></span><i class="dotkey" style="--tone:#cb283d"></i><span class="leadtext">Amp terminal +<span class="end">Speaker + · red</span><small>Connect later</small></span><span class="routetext" id="route-99" hidden></span><span class="stock" id="stock-99"></span></button>
+<button type="button" data-row="100" id="wire-100" aria-pressed="false"><span class="idkeep"><b id="flag-100"></b><span class="code">100</span></span><i class="dotkey" style="--tone:#161b22"></i><span class="leadtext">Amp terminal −<span class="end">Speaker − · black</span><small>Connect later</small></span><span class="routetext" id="route-100" hidden></span><span class="stock" id="stock-100"></span></button>
+<button type="button" data-row="103" id="wire-103" aria-pressed="false"><span class="idkeep"><b id="flag-103"></b><span class="code">103</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">Red R14.3<span class="end">Mic 2 L/R [16,9] · orange</span></span><span class="routetext" id="route-103" hidden></span><span class="stock" id="stock-103"></span></button>
+<button type="button" data-row="104" id="wire-104" aria-pressed="false"><span class="idkeep"><b id="flag-104"></b><span class="code">104</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">SYB L02.3<span class="end">Amp BCLK [46,55] · orange</span></span><span class="routetext" id="route-104" hidden></span><span class="stock" id="stock-104"></span></button>
+<button type="button" data-row="105" id="wire-105" aria-pressed="false"><span class="idkeep"><b id="flag-105"></b><span class="code">105</span></span><i class="dotkey" style="--tone:#ffffff"></i><span class="leadtext">SYB L04.3<span class="end">Amp LRC [46,54] · white</span></span><span class="routetext" id="route-105" hidden></span><span class="stock" id="stock-105"></span></button>
+<button type="button" data-row="106" id="wire-106" aria-pressed="false"><span class="idkeep"><b id="flag-106"></b><span class="code">106</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">SYB L02.4<span class="end">DAC BCLK [M-R04.5] · orange</span></span><span class="routetext" id="route-106" hidden></span><span class="stock" id="stock-106"></span></button>
+<button type="button" data-row="107" id="wire-107" aria-pressed="false"><span class="idkeep"><b id="flag-107"></b><span class="code">107</span></span><i class="dotkey" style="--tone:#ffffff"></i><span class="leadtext">SYB L04.4<span class="end">DAC WSEL [M-R06.5] · white</span></span><span class="routetext" id="route-107" hidden></span><span class="stock" id="stock-107"></span></button>
+<button type="button" data-row="108" id="wire-108" aria-pressed="false"><span class="idkeep"><b id="flag-108"></b><span class="code">108</span></span><i class="dotkey" style="--tone:#ffd522"></i><span class="leadtext">A GP22 · H1.28 [38,62]<span class="end">DAC DIN [M-R05.5] · yellow</span></span><span class="routetext" id="route-108" hidden></span><span class="stock" id="stock-108"></span></button>
+<button type="button" data-row="109" id="wire-109" aria-pressed="false"><span class="idkeep"><b id="flag-109"></b><span class="code">109</span></span><i class="dotkey" style="--tone:#161b22"></i><span class="leadtext">0 V · DAC return<span class="end">DAC GND [M-R07.5] · black</span></span><span class="routetext" id="route-109" hidden></span><span class="stock" id="stock-109"></span></button>
+<button type="button" data-row="110" id="wire-110" aria-pressed="false"><span class="idkeep"><b id="flag-110"></b><span class="code">110</span></span><i class="dotkey" style="--tone:#cb283d"></i><span class="leadtext">5 V · DAC feed<span class="end">DAC VIN [M-R09.5] · red</span><small>Connect later</small></span><span class="routetext" id="route-110" hidden></span><span class="stock" id="stock-110"></span></button>
+<button type="button" data-row="111" id="wire-111" aria-pressed="false"><span class="idkeep"><b id="flag-111"></b><span class="code">111</span></span><i class="dotkey" style="--tone:#ffffff"></i><span class="leadtext">B GP26 · p31 [63,10]<span class="end">SYB U19.1 · white</span></span><span class="routetext" id="route-111" hidden></span><span class="stock" id="stock-111"></span></button>
+<button type="button" data-row="112" id="wire-112" aria-pressed="false"><span class="idkeep"><b id="flag-112"></b><span class="code">112</span></span><i class="dotkey" style="--tone:#ffffff"></i><span class="leadtext">C GP26 · p31 [8,10]<span class="end">SYB U19.2 · white</span></span><span class="routetext" id="route-112" hidden></span><span class="stock" id="stock-112"></span></button>
+<button type="button" data-row="113" id="wire-113" aria-pressed="false"><span class="idkeep"><b id="flag-113"></b><span class="code">113</span></span><i class="dotkey" style="--tone:#ffffff"></i><span class="leadtext">D GP26 [13,70]<span class="end">SYB U19.3 · white</span></span><span class="routetext" id="route-113" hidden></span><span class="stock" id="stock-113"></span></button>
+<button type="button" data-row="114" id="wire-114" aria-pressed="false"><span class="idkeep"><b id="flag-114"></b><span class="code">114</span></span><i class="dotkey" style="--tone:#ffffff"></i><span class="leadtext">A GP26 · H2.30 [24,61]<span class="end">SYB U19.4 · white</span></span><span class="routetext" id="route-114" hidden></span><span class="stock" id="stock-114"></span></button>
+<button type="button" data-row="115" id="wire-115" aria-pressed="false"><span class="idkeep"><b id="flag-115"></b><span class="code">115</span></span><i class="dotkey" style="--tone:#828992"></i><span class="leadtext">B GP28 · p34 [63,7]<span class="end">SYB U21.1 · grey</span></span><span class="routetext" id="route-115" hidden></span><span class="stock" id="stock-115"></span></button>
+<button type="button" data-row="116" id="wire-116" aria-pressed="false"><span class="idkeep"><b id="flag-116"></b><span class="code">116</span></span><i class="dotkey" style="--tone:#828992"></i><span class="leadtext">C GP28 · p34 [8,7]<span class="end">SYB U21.2 · grey</span></span><span class="routetext" id="route-116" hidden></span><span class="stock" id="stock-116"></span></button>
+<button type="button" data-row="117" id="wire-117" aria-pressed="false"><span class="idkeep"><b id="flag-117"></b><span class="code">117</span></span><i class="dotkey" style="--tone:#828992"></i><span class="leadtext">D GP28 [13,72]<span class="end">SYB U21.3 · grey</span></span><span class="routetext" id="route-117" hidden></span><span class="stock" id="stock-117"></span></button>
+<button type="button" data-row="118" id="wire-118" aria-pressed="false"><span class="idkeep"><b id="flag-118"></b><span class="code">118</span></span><i class="dotkey" style="--tone:#828992"></i><span class="leadtext">A GP28 · H2.28 [24,62]<span class="end">SYB U21.4 · grey</span></span><span class="routetext" id="route-118" hidden></span><span class="stock" id="stock-118"></span></button>
+<button type="button" data-row="119" id="wire-119" aria-pressed="false"><span class="idkeep"><b id="flag-119"></b><span class="code">119</span></span><i class="dotkey" style="--tone:#161b22"></i><span class="leadtext">Power USB G<span class="end">0 V · input · black</span></span><span class="routetext" id="route-119" hidden></span><span class="stock" id="stock-119"></span></button>
+<button type="button" data-row="120" id="wire-120" aria-pressed="false"><span class="idkeep"><b id="flag-120"></b><span class="code">120</span></span><i class="dotkey" style="--tone:#cb283d"></i><span class="leadtext">Power USB V<span class="end">5 V · protected input · red</span><small>Connect later</small></span><span class="routetext" id="route-120" hidden></span><span class="stock" id="stock-120"></span></button>
+<button type="button" data-row="121" id="wire-121" aria-pressed="false"><span class="idkeep"><b id="flag-121"></b><span class="code">121</span></span><i class="dotkey" style="--tone:#cb283d"></i><span class="leadtext">Protected hub switch OUT · 5 V<span class="end">PIO V [66,40] · red</span><small>Connect later</small></span><span class="routetext" id="route-121" hidden></span><span class="stock" id="stock-121"></span></button>
+<button type="button" data-row="123" id="wire-123" aria-pressed="false"><span class="idkeep"><b id="flag-123"></b><span class="code">123</span></span><i class="dotkey" style="--tone:#161b22"></i><span class="leadtext">PIO GND [66,37]<span class="end">Hub supply return · 0 V · black</span></span><span class="routetext" id="route-123" hidden></span><span class="stock" id="stock-123"></span></button>
+<button type="button" data-row="124" id="wire-124" aria-pressed="false"><span class="idkeep"><b id="flag-124"></b><span class="code">124</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">Blue B02.1<span class="end">B top CK · orange</span><small>Top header</small></span><span class="routetext" id="route-124" hidden></span><span class="stock" id="stock-124"></span></button>
+<button type="button" data-row="125" id="wire-125" aria-pressed="false"><span class="idkeep"><b id="flag-125"></b><span class="code">125</span></span><i class="dotkey" style="--tone:#ffd522"></i><span class="leadtext">Blue B01.1<span class="end">B top IO · yellow</span><small>Top header</small></span><span class="routetext" id="route-125" hidden></span><span class="stock" id="stock-125"></span></button>
+<button type="button" data-row="126" id="wire-126" aria-pressed="false"><span class="idkeep"><b id="flag-126"></b><span class="code">126</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">SYB L22.5<span class="end">A top CK · orange</span><small>Top header</small></span><span class="routetext" id="route-126" hidden></span><span class="stock" id="stock-126"></span></button>
+<button type="button" data-row="127" id="wire-127" aria-pressed="false"><span class="idkeep"><b id="flag-127"></b><span class="code">127</span></span><i class="dotkey" style="--tone:#ffd522"></i><span class="leadtext">SYB L23.5<span class="end">A top IO · yellow</span><small>Top header</small></span><span class="routetext" id="route-127" hidden></span><span class="stock" id="stock-127"></span></button>
+<button type="button" data-row="128" id="wire-128" aria-pressed="false"><span class="idkeep"><b id="flag-128"></b><span class="code">128</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">Red R02.1<span class="end">C top CK · orange</span><small>Top header</small></span><span class="routetext" id="route-128" hidden></span><span class="stock" id="stock-128"></span></button>
+<button type="button" data-row="129" id="wire-129" aria-pressed="false"><span class="idkeep"><b id="flag-129"></b><span class="code">129</span></span><i class="dotkey" style="--tone:#ffd522"></i><span class="leadtext">Red R01.1<span class="end">C top IO · yellow</span><small>Top header</small></span><span class="routetext" id="route-129" hidden></span><span class="stock" id="stock-129"></span></button>
+<button type="button" data-row="130" id="wire-130" aria-pressed="false"><span class="idkeep"><b id="flag-130"></b><span class="code">130</span></span><i class="dotkey" style="--tone:#00876e"></i><span class="leadtext">Blue B05.1<span class="end">B GP1 · p2 [56,2] · green</span></span><span class="routetext" id="route-130" hidden></span><span class="stock" id="stock-130"></span></button>
+<button type="button" data-row="131" id="wire-131" aria-pressed="false"><span class="idkeep"><b id="flag-131"></b><span class="code">131</span></span><i class="dotkey" style="--tone:#194ab5"></i><span class="leadtext">Blue B06.4<span class="end">Probe GP1 [35,2] · blue</span></span><span class="routetext" id="route-131" hidden></span><span class="stock" id="stock-131"></span></button>
+<button type="button" data-row="132" id="wire-132" aria-pressed="false"><span class="idkeep"><b id="flag-132"></b><span class="code">132</span></span><i class="dotkey" style="--tone:#00876e"></i><span class="leadtext">SYB L09.5<span class="end">A GP33 · H2.21 [25,65] · green</span></span><span class="routetext" id="route-132" hidden></span><span class="stock" id="stock-132"></span></button>
+<button type="button" data-row="133" id="wire-133" aria-pressed="false"><span class="idkeep"><b id="flag-133"></b><span class="code">133</span></span><i class="dotkey" style="--tone:#194ab5"></i><span class="leadtext">SYB L10.1<span class="end">Probe GP5 [35,6] · blue</span></span><span class="routetext" id="route-133" hidden></span><span class="stock" id="stock-133"></span></button>
+<button type="button" data-row="134" id="wire-134" aria-pressed="false"><span class="idkeep"><b id="flag-134"></b><span class="code">134</span></span><i class="dotkey" style="--tone:#00876e"></i><span class="leadtext">SYB L15.5<span class="end">D GP1 [7,75] · green</span></span><span class="routetext" id="route-134" hidden></span><span class="stock" id="stock-134"></span></button>
+<button type="button" data-row="135" id="wire-135" aria-pressed="false"><span class="idkeep"><b id="flag-135"></b><span class="code">135</span></span><i class="dotkey" style="--tone:#194ab5"></i><span class="leadtext">SYB L17.1<span class="end">Probe GP10 [33,9] · blue</span></span><span class="routetext" id="route-135" hidden></span><span class="stock" id="stock-135"></span></button>
+<button type="button" data-row="136" id="wire-136" aria-pressed="false"><span class="idkeep"><b id="flag-136"></b><span class="code">136</span></span><i class="dotkey" style="--tone:#00876e"></i><span class="leadtext">Red R05.1<span class="end">C GP1 · p2 [1,2] · green</span></span><span class="routetext" id="route-136" hidden></span><span class="stock" id="stock-136"></span></button>
+<button type="button" data-row="137" id="wire-137" aria-pressed="false"><span class="idkeep"><b id="flag-137"></b><span class="code">137</span></span><i class="dotkey" style="--tone:#194ab5"></i><span class="leadtext">Red R06.4<span class="end">Probe GP27 [29,6] · blue</span></span><span class="routetext" id="route-137" hidden></span><span class="stock" id="stock-137"></span></button>
+<button type="button" data-row="141" id="wire-141" aria-pressed="false"><span class="idkeep"><b id="flag-141"></b><span class="code">141</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">Red R14.1<span class="end">Mic 2 VDD [19,10] · orange</span></span><span class="routetext" id="route-141" hidden></span><span class="stock" id="stock-141"></span></button>
+<button type="button" data-row="142" id="wire-142" aria-pressed="false"><span class="idkeep"><b id="flag-142"></b><span class="code">142</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">SYB L01.5<span class="end">SD CLK [50,70] · orange</span></span><span class="routetext" id="route-142" hidden></span><span class="stock" id="stock-142"></span></button>
+<button type="button" data-row="143" id="wire-143" aria-pressed="false"><span class="idkeep"><b id="flag-143"></b><span class="code">143</span></span><i class="dotkey" style="--tone:#ffd522"></i><span class="leadtext">SYB L03.5<span class="end">SD MOSI [49,70] · yellow</span></span><span class="routetext" id="route-143" hidden></span><span class="stock" id="stock-143"></span></button>
+<button type="button" data-row="144" id="wire-144" aria-pressed="false"><span class="idkeep"><b id="flag-144"></b><span class="code">144</span></span><i class="dotkey" style="--tone:#194ab5"></i><span class="leadtext">SYB L05.3<span class="end">A GP12 · H1.18 [38,67] · blue</span></span><span class="routetext" id="route-144" hidden></span><span class="stock" id="stock-144"></span></button>
+<button type="button" data-row="145" id="wire-145" aria-pressed="false"><span class="idkeep"><b id="flag-145"></b><span class="code">145</span></span><i class="dotkey" style="--tone:#ffffff"></i><span class="leadtext">SYB L06.5<span class="end">SD CS [48,70] · white</span></span><span class="routetext" id="route-145" hidden></span><span class="stock" id="stock-145"></span></button>
+<button type="button" data-row="146" id="wire-146" aria-pressed="false"><span class="idkeep"><b id="flag-146"></b><span class="code">146</span></span><i class="dotkey" style="--tone:#194ab5"></i><span class="leadtext">SYB L19.5<span class="end">OLED SDA [11,56] · blue</span></span><span class="routetext" id="route-146" hidden></span><span class="stock" id="stock-146"></span></button>
+<button type="button" data-row="147" id="wire-147" aria-pressed="false"><span class="idkeep"><b id="flag-147"></b><span class="code">147</span></span><i class="dotkey" style="--tone:#e37512"></i><span class="leadtext">SYB L20.5<span class="end">OLED SCL [10,56] · orange</span></span><span class="routetext" id="route-147" hidden></span><span class="stock" id="stock-147"></span></button>
+<button type="button" data-row="148" id="wire-148" aria-pressed="false"><span class="idkeep"><b id="flag-148"></b><span class="code">148</span></span><i class="dotkey" style="--tone:#ffd522"></i><span class="leadtext">SYB L07.5<span class="end">Amp DIN [46,56] · yellow</span></span><span class="routetext" id="route-148" hidden></span><span class="stock" id="stock-148"></span></button>
+<button type="button" data-row="149" id="wire-149" aria-pressed="false"><span class="idkeep"><b id="flag-149"></b><span class="code">149</span></span><i class="dotkey" style="--tone:#ffd522"></i><span class="leadtext">SYB L13.3<span class="end">A GP21 · H1.27 [39,62] · yellow</span></span><span class="routetext" id="route-149" hidden></span><span class="stock" id="stock-149"></span></button>
+<p id="empty" hidden>No matches. Clear filters or choose All wires.</p>
+</div>
+</div>
+</div>
+
+<figcaption>Underside view · A at the top, probe at the bottom. Each trace connects two endpoints and leaves the physical route up to you.</figcaption>
+</figure>
+<section class="manual" id="help">
+<h2>Working with a panel</h2>
+<div>
+ <section><h3>Trace a lead</h3><p>Choose <b>Trace GP3</b> for the I²C clock from A. <b>All traces</b> shows the other pairs in their wire colours. Switch off guesses to see only recorded pairs. Follow the dashed line to White. Use <b>Show both</b> to fit both ends, then <b>Confirm guess</b> to keep the pair. Undo reverses your last edit.</p></section>
+ <section><h3>Record your wiring</h3><p>Use <b>Pins only</b> to mark a pin or breadboard hole. Choose <b>Edit strip</b> to label a group of five holes. In Pins only, each breadboard starts at A1 on the top left. Holes 1–5 and 6–10 form separate groups.</p></section>
+ <section><h3>Keep a copy</h3><p><b>Save backup</b> downloads your wiring as JSON. To begin another panel, import a backup or choose <b>Start empty</b> in <b>More…</b>. A saved HTML copy contains your edits. Keep personal copies private.</p></section>
+ <section id="method"><h3>Find a cable</h3><p>Try <b>Wiring map</b> for the full plan. Combine filters to narrow it down. Within a filter, select any combination of items. Lengths allow for the drawn route and slack. Check the physical run before choosing a jumper.</p></section>
+ <section id="hub-plan"><h3>Check power separately</h3><p>The black hub uses the right-hand PIO port. Its VBUS connects directly to external 5 V on this build. The reference drawing shows a protected supply. Trace with power and USB disconnected. Verify polarity and current protection. Use one supply at a time for D.</p></section>
+ <section><h3>What the colours mean</h3><p>Green rings mark connections you checked. Amber calls out an unmarked connection in the plan. A coloured pin shows the wire colour. These are hand records. The editor cannot verify continuity or electrical safety.</p></section>
+</div>
+</section>
+</main>
+<template id="benchSeed">@@example@@</template>
+<script type="application/json" id="panelModel">@@model@@</script>
+<script>
+@@sound@@
+@@app@@
+</script></body></html>
