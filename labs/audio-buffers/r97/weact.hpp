@@ -97,7 +97,10 @@ inline void holdLow() {
 
 // Once on core 1. Reserve PIO2 SM0 and flag 4, DMA8 / IRQ1. The USB host
 // keeps PIO0/1 and DMA7. GP21 and GP22 are never touched here.
-inline bool init() {
+// By default even a Play drives only the internal PIO shifter. GP20 stays
+// SIO low and neither clock pin is routed. Opt in only on a verified bench.
+enum class ClockPins { Isolated, Verified };
+inline bool init(ClockPins wiring = ClockPins::Isolated) {
     constexpr unsigned sm = WeAct::sm, dma = WeAct::dma;
     if (clock_get_hz(clk_sys) != 120000000 || pio_sm_is_claimed(pio2, sm) ||
         dma_channel_is_claimed(dma) || !pio_can_add_program(pio2, &r97_mono_program))
@@ -118,10 +121,12 @@ inline bool init() {
         return false;
     pins.reset();
     pio_interrupt_clear(pio2, WeAct::flag);
-    if (pio_sm_set_consecutive_pindirs(pio2, sm, WeAct::bclk, 3, true) != PICO_OK)
-        return false;
-    for (unsigned pin = WeAct::bclk; pin <= WeAct::data; ++pin)
-        pio_gpio_init(pio2, pin);
+    if (wiring == ClockPins::Verified) {
+        if (pio_sm_set_consecutive_pindirs(pio2, sm, WeAct::bclk, 3, true) != PICO_OK)
+            return false;
+        for (unsigned pin = WeAct::bclk; pin <= WeAct::data; ++pin)
+            pio_gpio_init(pio2, pin);
+    }
     WeAct::clamp();
     auto channel = dma_channel_get_default_config(dma);
     channel_config_set_transfer_data_size(&channel, DMA_SIZE_32);

@@ -15,8 +15,11 @@ when merging the session and mixer changes. It replaces the former line output.
 It preserves the USB stereo packet size of 192 bytes.
 
 1. Core 0 calls `r97::holdLow()` early. The reference uses 120 MHz. Core 1 calls
-   `r97::init()` once before the first block. The board owner must have cleared the
-   clocks before init. Reserve PIO2 SM0, 22 instructions and sticky IRQ flag 4,
+   `r97::init()` once before the first block. **By default GP18 and GP19 stay
+   untouched and GP20 stays SIO low even on Play.** DMA and PIO still run
+   internally. Only after the bench owner clears both clocks for speaker use
+   should the integration call `r97::init(r97::ClockPins::Verified)` instead.
+   Reserve PIO2 SM0, 22 instructions and sticky IRQ flag 4,
    GP18 BCLK, GP19 WS, GP20 data, DMA8 and a shared DMA IRQ1 handler on core 1.
    Keep GP22 open, GP21 untouched and DMA7 available to USB.
 2. On core 0 keep one `r97::Buttons` per trusted panel session. Clear it on
@@ -84,7 +87,9 @@ software counters, not a physical sample count.
 From `labs/audio-buffers` run `bash r97/check.sh`. It stages the pinned git
 archive under ignored `build/r97/`, runs ASan + UBSan on the real APC panel,
 mixer and sequencer with a peripheral model, checks the replay, links the
-WeAct firmware and decodes the resulting PIO header. It never deploys.
+WeAct firmware in both configurations and decodes the resulting PIO header.
+It builds the verified-clock variant for the link check first, then leaves
+the isolated configuration staged. It never deploys.
 For just the portable tests run `bash r97/stage.sh && bash r97/native.sh`.
 Use `bash r97/check.sh --record` only to regenerate the two replay fixtures.
 
@@ -100,7 +105,7 @@ TinyUSB `dae3f9a366bfcddbf9dcf1b48d7500286a849539` and Pico-PIO-USB
 | Full queues and stalled transfer | 48/48 offsets, two banks and 128 events full. GP20 model low before service, 1,000 busy polls per offset. Late writes cleared. Fresh Play starts from zero. |
 | Assembled PIO | 256 frames, including 111 empty FIFO decisions. All pairs matched. Each frame took 256 ticks. |
 | Stock band and D4–F4–A4–C5 at 120 BPM | 768,000 frames, 16,000 blocks, zero native drops or missed refills under scheduled completion. At unity gain with a digital ceiling of 8,192, 379 frames limited. |
-| WeAct full reference link | 467,212 bytes text and 223,340 bytes BSS. This excludes later integration work and runtime allocation. |
+| WeAct full reference links | 467,124 bytes text with isolated pins and 467,220 with opt-in pin routing. Both have 223,340 bytes BSS. This excludes later integration work and runtime allocation. |
 
 The web example uses the first two seconds including a 1 ms zero prime.
 `results/bar.s16le.gz` holds generated mono samples. `results/replay.json`
