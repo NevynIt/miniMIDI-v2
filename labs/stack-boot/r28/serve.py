@@ -40,6 +40,11 @@ def serve():
     assets["/uart.json"] = ("application/json", (root.parents[1] / "r73/results/times.json").read_bytes())
     for name,mime in [("r44.html","text/html"),("r44.js","text/javascript"),("results/r44.json","application/json")]:
         assets["/"+name]=(mime,(root.parents[1]/"r44"/name).read_bytes())
+    from runpy import run_path
+    halo = root.parents[1] / "r104"
+    bars = run_path(str(halo / "verify.py"))["project"]()
+    page = (halo / "r104.html").read_text().replace("/*take*/[]", json.dumps(bars))
+    assets["/r104.html"] = ("text/html", page.encode())
     assets["/"] = assets["/index.html"]
     assets["/models.json"] = ("application/json", json.dumps(models()).encode())
 

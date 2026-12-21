@@ -101,6 +101,7 @@
     return out;
   }
   async function render(kind) {
+    if (kind==="halo") return [window.haloPreview()];
     if (kind==='stage') kind = Number(byId('stage').value)>=8 ? 'mix' : 'original';
     if (kind==='mix') return [await pcm('sampler')];
     if (kind==='edit') return [tones([64,72,60].map(n=>440*2**((n-69)/12)))];

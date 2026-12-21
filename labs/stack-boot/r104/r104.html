@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halo returns · Stack Boot · miniMIDI</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="sound.js"></script>
+<header><nav><a href="/minimidi" aria-label="miniMIDI Labs index"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><path d="M3 19V12M9 5V27M15 10V22M21 2V30M27 8V24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>miniMIDI</a><span>Stack Boot</span><small>R104 · WIRED R9</small><button id="sound" aria-pressed="false">Enable sound</button></nav></header>
+<div class="sound-status" role="status" id="soundStatus"></div>
+<style>
+main{max-width:970px}
+main>a{margin-top:24px;color:var(--mint);font-size:16px}
+h2{margin:28px 0 6px}
+p{max-width:74ch}
+#bars{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:24px 0 12px}
+#bars button{padding:10px 4px;font-size:13px;font-variant-numeric:tabular-nums}
+#bars [aria-pressed=true]{border-color:var(--mint);background:#253e39}
+#bars span{display:block;color:var(--warn)}
+#bars .live{color:var(--mint)}
+#bars svg{display:block;margin:10px auto;width:90%}
+#detail{min-height:3em}
+.audition{flex-wrap:wrap}
+@media(max-width:740px){#bars{grid-template-columns:repeat(4,1fr)}}
+</style>
+<main>
+<a href="./">← Stack Boot experiments</a>
+<h1>When Delta goes quiet</h1>
+<p>Alpha kept all <b>32 beats</b> while Delta restarted. Listen for the high notes dropping out for three bars, then returning on bar six.</p>
+<div id="bars" role="group" aria-label="Inspect a bar"></div>
+<p id="detail" role="status"></p>
+<div class="audition">
+<button disabled data-preview="halo" id="one">Play bar 2</button>
+<button disabled data-preview="halo" id="all">Play all · 16 s</button>
+</div>
+<p>White marks show Alpha’s pulse. Green marks show Delta’s answer. Select a bar to inspect its timing. The browser synthesizes a bass line on the measured pulse and uses pitches from the matching chord trials. The boards stayed silent.</p>
+<h2>Two chords, two answers</h2>
+<p>In bar 2, a soft D–F–A asks for a reply. Delta lifts D and A into a higher register. In bar 7, a strongly played C joins the chord and Delta answers twice as often, tracing D–C–A–D.</p>
+<h2>What happened during the restart?</h2>
+<p>Delta entered its resident updater. Alpha gave up after 25 ms on each of two requests. In bar 5 the worker had restarted, so Alpha rejected the changed boot identifier. A fresh handshake and answer took 27.527 ms together. The ten missing notes stayed skipped.</p>
+<h2>What the boards proved</h2>
+<p>Alpha’s RP2350B polled Delta’s RP2040 over GP2/3 I²C. The longest single poll in the phrase took 24 µs. Separate trials rejected damaged and late replies, accepted a duplicate once and cleared pending notes on scene change, Stop and Panic. This test counted timed events without a player or audio engine.</p>
+</main>
+<script>
+const take=/*take*/[];
+const labels={BASE:'Intro',PLAY:'Halo',STALE:'Restart',TIMEOUT:'Timeout'};
+let selected=1,whole=false;
+const grid=document.querySelector('#bars'),one=document.querySelector('#one');
+function selectBar(i){
+  selected=i;
+  const bar=take[i];
+  Array.from(grid.children).forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));
+  one.textContent='Play bar '+(i+1);
+  const pitches=bar.notes.map(([k])=>({74:'D5',81:'A5',84:'C6'})[k]).join(' · ');
+  const timing=bar.us?' · '+(bar.us/1000).toFixed(3)+' ms total · '+bar.peak+' µs longest poll':'';
+  document.querySelector('#detail').textContent='Bar '+(i+1)+' · '+(pitches||'Local pulse only')+timing;
+}
+take.forEach(({notes,status},i)=>{
+  const button=document.createElement('button');
+  const local=[0,4,8,12].map(s=>[42,70,s,2]);
+  const marks=local.concat(notes).map(([k,v,s,len])=>
+    '<rect x="'+s*5+'" y="'+(k===42?43:32-(k-74)*2.5)+'" width="'+(len*5-1)+'" height="5" rx="1" fill="'+(k===42?'white':'currentColor')+'"/>').join('');
+  button.innerHTML='Bar '+(i+1)+'<svg aria-hidden="true" viewBox="0 0 80 54">'+marks+'</svg><span class="'+(notes.length?'live':'')+'">'+labels[status]+'</span>';
+  button.onclick=()=>{grid.dispatchEvent(new Event('input',{bubbles:true}));selectBar(i)};
+  grid.append(button);
+});
+selectBar(1);
+one.addEventListener('click',()=>whole=false);
+document.querySelector('#all').addEventListener('click',()=>whole=true);
+window.haloPreview=()=>{
+  const bars=whole?take:[take[selected]],samples=new Float32Array(96000*bars.length);
+  bars.forEach(({notes},i)=>{
+    const pulse=[38,45,41,45].map((k,j)=>[k,80,j*4,2]);
+    for(const [key,v,s,len] of pulse.concat(notes)){
+      const freq=440*2**((key-69)/12),n=len*6000;
+      for(let j=0;j<n;j++){
+        const phase=2*Math.PI*freq*j/48000;
+        const env=Math.min(1,j/200,(n-j)/800)*Math.exp(-2*j/n);
+        samples[i*96000+s*6000+j]+=v/1200*env*(Math.sin(phase)+.25*Math.sin(2*phase));
+      }
+    }
+  });
+  return samples;
+};
+</script>
+</html>

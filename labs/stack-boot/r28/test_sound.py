@@ -5,7 +5,7 @@ base='http://127.0.0.1:8102/'
 with sync_playwright() as pw:
     browser=pw.chromium.launch(args=['--no-sandbox','--mute-audio'])
     for width in (360,1280):
-        for path in ('','r40.html','r41.html','r44.html'):
+        for path in ('','r40.html','r41.html','r44.html','r104.html'):
             page=browser.new_page(viewport={'width':width,'height':920})
             page.set_default_timeout(3000)
             errors=[]
@@ -38,6 +38,14 @@ with sync_playwright() as pw:
                   if(!(max>.01 && max<.151) || !zeros) throw Error('invalid samples');
                   return [buf.numberOfChannels,buf.length,zeros]
                 }""")
+            if path=='r104.html':
+                expect(page.locator('#bars button')).to_have_count(8)
+                assert play('halo')[:2]==[1,96000]
+                page.click('#bars button:nth-child(3)')
+                expect(page.locator('#detail')).to_contain_text('Local pulse only')
+                page.click('#all')
+                page.wait_for_function('starts===2')
+                assert page.evaluate('node.buffer.length===768000')
             if not path:
                 assert play('dry')[:2]==[1,240000]
                 assert play('route')[:2]==[2,288000]
