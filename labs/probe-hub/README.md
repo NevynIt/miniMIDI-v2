@@ -2,7 +2,9 @@
 
 **[Use the wired R9 bench](../environment/BENCH.md)** · The shared guide has the port map, console checks, Delta updater and handoff commands.
 
-[**R95 · 21 December 2026**](r95/README.md) · Four service links, seven shared lines and both visual outputs passed. Keep local audio disabled pending the GP19 check. The SD and USB hub did not respond.
+[**R131 · Wired R9 handoff**](r131/README.md) · The black hub enumerated Bravo and the USB sound card. Keep GP18–21 as inputs and SD disabled from boot. The probe and Charlie changed USB paths. Rediscover by full UID. Alpha retains R105 in Panic and Delta retains Halo104 with its P3 updater.
+
+[Earlier R95 checks](r95/README.md) · Four service links, seven shared lines and both visual outputs passed.
 
 [Wiring explorer](https://ai.dweomyr.it/minimidi/probe-hub/wiring-explorer.html) · [Four-port simulator](https://ai.dweomyr.it/minimidi/probe-hub/simulator.html?four) · [Public browser simulator](https://nevynit.github.io/miniMIDI-v2/probe-hub/)
 

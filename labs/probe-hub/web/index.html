@@ -173,18 +173,19 @@ const ProbeSound = (() => {
 </div></header>
 <main class="wrap">
 <section id="r95" class="panel" aria-labelledby="r95title">
-  <div class="heading"><span class="label">21 DEC 2026 &nbsp; / &nbsp; R95 &nbsp; / &nbsp; SAVED MEASUREMENTS</span>
+  <div class="heading" id="r131"><span class="label">21 DEC 2026 &nbsp; / &nbsp; R131 &nbsp; / &nbsp; SAVED MEASUREMENTS</span>
     <a href="./wiring-explorer.html">Trace the wiring ↗</a></div>
-  <h1 id="r95title">Wired R9 · Four boards answered</h1>
-  <p>Alpha, Bravo, Charlie and Delta saw each shared line change and release. The display and strip worked. We stopped before the first note because the audio frame clock stayed high.</p>
+  <h1 id="r95title">Wired R9 · The black hub found Bravo and the sound card</h1>
+  <p>After the panel returned, Alpha found both devices on six consecutive attempts. The frame clock still reads high and the card reader gave no reply. Alpha is back in Panic with the R105 player intact.</p>
   <dl class="r95checks">
-    <div><dt><span>Passed</span>Service</dt><dd>80 of 80 serial replies, three SWD checks and a verified Delta update over UART.</dd></div>
-    <div><dt><span>Passed</span>Shared lines</dt><dd>7 of 7 lines reached all four boards at low speed. Full-rate TDM remains untested.</dd></div>
-    <div><dt><span>Passed</span>OLED and strip</dt><dd>The OLED lit and cleared. One pixel moved from green at 1 to blue at 9, then turned off.</dd></div>
-    <div><dt><span class="issue">Stopped</span>Speaker and mics</dt><dd>57,600 zero words on GP20. GP19 read high when set low. Both mic slots remain untested.</dd></div>
-    <div><dt><span class="issue">No reply</span>microSD</dt><dd>The card did not answer reset at either SPI clock rate. No sectors were written.</dd></div>
-    <div><dt><span class="issue">No attach</span>Black USB hub</dt><dd>No descriptors in two 8-second checks. Bravo’s USB, the sound card and APC remain unverified.</dd></div>
+    <div><dt><span>6 of 7</span>Black USB hub</dt><dd>The first check missed. PIO0 succeeded 4 of 4 times and PIO1 succeeded 2 of 3 times. No APC appeared in the device list.</dd></div>
+    <div><dt><span>Port 2</span>USB sound card</dt><dd>Advertises 48 kHz, 16-bit stereo out, mono in and a separate HID interface. Both audio streams stayed closed.</dd></div>
+    <div><dt><span>Port 3</span>Bravo</dt><dd>The USB serial number matched Bravo on the probe. The host read the serial control, data and vendor interface descriptors.</dd></div>
+    <div><dt><span class="issue">Blocked</span>Speaker and mics</dt><dd>GP19 stayed high with a weak pull-down. GP18 stayed low with a weak pull-up. All four audio pins remained inputs. Mic 1 stayed disconnected.</dd></div>
+    <div><dt><span class="issue">No reply</span>microSD</dt><dd>At 300 kHz the command matched at Alpha’s pins, but MISO stayed high for all 8,359 samples while selected. No sector reads or writes.</dd></div>
+    <div><dt><span>Silent</span>Four boards</dt><dd>Three SWD links passed. Delta entered its UART updater and returned to Halo104. All bridges are off and the debugger is deselected.</dd></div>
   </dl>
+  <details class="r131prior"><summary>Earlier R95 checks</summary><p>All four boards saw seven shared lines change and release at low speed. The OLED lit and cleared. One dim pixel moved from green to blue, then went dark. R95 found no hub devices on either attempt.</p></details>
   <p class="r95foot">Read-only report · The three-board workbench and older measurements below describe the previous rig.</p>
 </section>
 <div class="intro"><div><h2>Three-board workbench</h2><p id="probe">RP2040-Zero · Checking connection…</p></div>

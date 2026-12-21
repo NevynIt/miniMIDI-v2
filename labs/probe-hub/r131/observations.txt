@@ -1,0 +1,109 @@
+22:58:17 R95g PIO1
+END dev=0 configs=0 mounts=0 states=c ms=8000 reset=1
+
+23:02:11 trace-v1 PIO0
+ROOT attach=3 remove=0 reset=1/1 frames=7949 setup=59 first_us=216992 last_us=2222179 ok=163 fail=0 last=0 audio_oe=0
+PADS at_60MHz SE0=101 J=75767 K=859 SE1=73 low_runs=10 runs_ge_7=10
+END dev=3 configs=3 mounts=2 states=c ms=8015 reset=1
+
+23:02:48 trace-v1 PIO0
+ROOT attach=3 remove=0 reset=1/1 frames=7949 setup=59 first_us=216906 last_us=2222177 ok=163 fail=0 last=0 audio_oe=0
+PADS at_60MHz SE0=102 J=75798 K=889 SE1=11 low_runs=10 runs_ge_7=10
+END dev=3 configs=3 mounts=2 states=c ms=8015 reset=1
+
+23:04:07 trace PIO0
+ROOT attach=3 remove=0 reset=1/1 frames=7949 setup=64 first_us=216233 last_us=4015193 ok=178 fail=0 last=0 audio_oe=0
+PADS at_60MHz SE0=51 J=76289 K=460 SE1=0 low_runs=5 runs_ge_7=5
+END dev=3 configs=3 mounts=2 states=c ms=8052 reset=1
+
+23:04:38 trace PIO1
+ROOT attach=3 remove=0 reset=1/1 frames=7949 setup=64 first_us=216658 last_us=4015194 ok=178 fail=0 last=0 audio_oe=0
+PADS at_60MHz SE0=51 J=76289 K=460 SE1=0 low_runs=5 runs_ge_7=5
+END dev=3 configs=3 mounts=2 states=c ms=8052 reset=1
+
+23:04:57 R95g PIO1
+END dev=3 configs=3 mounts=2 states=c ms=8044 reset=1
+
+23:05:49 trace PIO0
+ROOT attach=3 remove=0 reset=1/1 frames=7949 setup=64 first_us=216162 last_us=4015193 ok=178 fail=0 last=0 audio_oe=0
+PADS at_60MHz SE0=51 J=76289 K=460 SE1=0 low_runs=5 runs_ge_7=5
+END dev=3 configs=3 mounts=2 states=c ms=8052 reset=1
+
+Downstream inventory and endpoint rereads from window 4
+DEVICE a=7 hub=0 port=0 vidpid=2109:2822 class=09
+IF a=7 i=0 alt=0 class=09/00/00 eps=1
+DEVICE a=1 hub=7 port=2 vidpid=001f:0b21 class=00
+IF a=1 i=0 alt=0 class=01/01/00 eps=0
+IF a=1 i=1 alt=0 class=01/02/00 eps=0
+IF a=1 i=1 alt=1 class=01/02/00 eps=1
+IF a=1 i=2 alt=0 class=01/02/00 eps=0
+IF a=1 i=2 alt=1 class=01/02/00 eps=1
+IF a=1 i=3 alt=0 class=03/00/00 eps=1
+MOUNT a=1
+DEVICE a=2 hub=7 port=3 vidpid=2e8a:000a class=ef
+IF a=2 i=0 alt=0 class=02/02/00 eps=1
+IF a=2 i=1 alt=0 class=0a/00/00 eps=2
+IF a=2 i=2 alt=0 class=ff/00/01 eps=0
+MOUNT a=2
+FORMAT a=1 i=1.1 ch=2 bytes=2 bits=16 Hz=48000
+EP a=1 i=1.1 addr=03 attr=09 max=384 interval=1
+FORMAT a=1 i=2.1 ch=1 bytes=2 bits=16 Hz=48000
+EP a=1 i=2.1 addr=83 attr=05 max=208 interval=1
+EP a=1 i=3.0 addr=82 attr=03 max=16 interval=1
+REREAD a=1 ok=1
+EP a=2 i=0.0 addr=81 attr=03 max=8 interval=16
+EP a=2 i=1.0 addr=02 attr=02 max=64 interval=0
+EP a=2 i=1.0 addr=82 attr=02 max=64 interval=0
+REREAD a=2 ok=1
+BRAVO a=2 exact_uid=1
+
+Released inputs, then weak pulls, then the independent passive check
+INPUT GP19..16 initial=9 and=9 or=9 changes=0 OE=0
+WEAK j=0 in=2 oe=0 raw=0100
+WEAK j=1 in=2 oe=0 raw=0100
+WEAK j=2 in=2 oe=0 raw=0100
+WEAK j=3 in=2 oe=0 raw=0100
+WEAK j=4 in=2 oe=0 raw=0100
+INPUT GP19..16 initial=9 and=9 or=9 changes=0 OE=0
+INPUT GP19..16 initial=9 and=9 or=9 changes=0 OE=0
+PASSIVE up=0 CLK/MOSI/MISO/CS=1111 BCLK/WS=01 audio_oe=0
+PASSIVE up=1 CLK/MOSI/MISO/CS=1111 BCLK/WS=01 audio_oe=0
+PASSIVE up=0 CLK/MOSI/MISO/CS=1111 BCLK/WS=01 audio_oe=0
+INPUT GP19..16 initial=9 and=9 or=9 changes=0 OE=0
+
+Separate read-only card tests
+SD0 r=ff failed_pin=0 cycles=280 miso=1
+SD fail cmd=0 r1=ff hz=125000
+SD reset hz=300000 safe=1 clocks=96/176/8 tx_bad=0 miso_low=0/8359 r1=ff
+
+Service checks and silent release
+DPIDR=4c013477
+TARGETID=00040927
+AP 2000 IDR=34770008 CSW=43800042
+SYSINFO.CHIP_ID=20004927 PACKAGE_SEL=00000000 CPUID=411fd210
+10/10 repeated ID pairs stable
+AP 4000 IDR=34770008 CSW=43800042
+SYSINFO.CHIP_ID=20004927 PACKAGE_SEL=00000000 CPUID=411fd210
+10/10 repeated ID pairs stable
+Released CTRL/STAT=00000040
+Running OK 50447350B0AA9A1C [1942120, 1942171]
+Running OK 50447350C057631C [1980359, 1980409]
+3-1 ROM UID and readback OK
+3-1 5/5
+LINK 1.0 chip=RP2040 uid=5044466888A8CC1C via=uart tx=0 rx=1 ms=2065957 mode=app build=Halo104 layout=MM-RP2040-V1
+LINK 1.0 chip=RP2040 uid=5044466888A8CC1C via=uart tx=0 rx=1 ms=433 mode=loader layout=MM-RP2040-V1
+LINK 1.0 chip=RP2040 uid=5044466888A8CC1C via=uart tx=0 rx=1 ms=353 mode=app build=Halo104 layout=MM-RP2040-V1
+20/20 id matched
+P1 20/20 matched, no new errors or overflows
+P4 20/20 matched, no new errors or overflows
+APC Live R105 host=0 speaker=0 audio_oe=0 sd=0 mk2=0 sim=0 bank=flash playing=0 panic=1 show=0 frame=0 takes=0 master=83 hits=0 render=4377 max_us=355 gaps=0 drops=0 underruns=0 overruns=0 dma_starved=0 peak=0 rails=0
+OK PANIC
+APC Live R105 host=0 speaker=0 audio_oe=0 sd=0 mk2=0 sim=0 bank=flash playing=0 panic=1 show=0 frame=0 takes=0 master=83 hits=0 render=4519 max_us=355 gaps=0 drops=0 underruns=0 overruns=0 dma_starved=0 peak=0 rails=0
+enabled=0 bound=0 asks=0 accepted=0 on=0 off=0 cancel=0 faults=0 keys=0,0,0,0 turn_frames=0 gates=0 voices=0 late=0 resync=0 usb=0
+OK DIAG slot=1 enabled=0 baud=115207 rx=1875 tx=752 overflow=0 errors=0
+OK DIAG slot=2 enabled=0 baud=115207 rx=8620 tx=161 overflow=0 errors=0
+OK DIAG slot=3 enabled=0 baud=115200 rx=2964 tx=98 overflow=0 errors=3
+OK DIAG slot=4 enabled=0 baud=115200 rx=1873 tx=752 overflow=0 errors=0
+OK STATUS slot=0 active=0 epoch=40 queued=0 pending=0
+OK DIAG commands=545 rejects=0 packets=1141 stale=0 forced=0 faults=0 events=305 usb=1 mounts=1 reset=power_or_run oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3056 loop_us=703
+SWD deselected, bridges off, output enables and pulls clear

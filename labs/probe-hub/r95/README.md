@@ -1,5 +1,7 @@
 # R95 · Individual checks on wired R9
 
+> **[R131 recheck](../r131/README.md) supersedes this handoff.** The hub now enumerates Bravo and the sound card. Local audio and SD remain blocked. Rediscover the probe and Charlie by UID after the cable changes.
+
 **21 December 2026, 21:13–21:33 UTC.** Four boards answered. Seven shared lines passed at static levels. Alpha's OLED and strip worked. **Leave Alpha GP18–21 as inputs.** GP19 read high when commanded low. We stopped before the first note. No microphone data was acquired. The card and upstream USB hub did not respond.
 
 [Machine-readable handoff](handoff.json) · [Bench and port map](../../environment/BENCH.md) · [R9 operating instructions](../../orchestration/rounds/R9-NIGHT.md) · [Delta recovery](../bringup/update/README.md)
