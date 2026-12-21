@@ -30,3 +30,6 @@ timeline.jsonl
 *.log
 APC-Recordings*.zip
 APC-Listening*.html
+
+/web/live/core.js
+/web/live/APC-Live.html

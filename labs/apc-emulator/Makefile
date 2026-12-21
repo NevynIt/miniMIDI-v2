@@ -23,6 +23,7 @@ serve: $(if $(wildcard $(EMXX)),web/set/night-r78.js) $(if $(and $(wildcard ../s
 	python3 -m http.server 8103 --bind 0.0.0.0 --directory web
 
 include r85/browser.mk
+include performance/live.mk
 
 standalone:
 	python3 standalone.py

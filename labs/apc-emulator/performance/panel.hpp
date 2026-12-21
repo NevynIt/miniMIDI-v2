@@ -1,0 +1,928 @@
+#pragma once
+#include "../r66/files.hpp"
+#include "music.hpp"
+namespace live {
+enum Page {
+  MIDI,
+  Audio,
+  Mixer,
+  Scenes,
+  Steps,
+  Play,
+  Device,
+  Files,
+  FX,
+  Macros,
+  Edit,
+  Detail,
+  Home,
+  Name
+};
+constexpr const char *pages[] = {
+    "MIDI",  "Audio", "Mixer",  "Scenes", "Steps",    "Play",  "Voice",
+    "Files", "FX",    "Macros", "Edit",   "32 steps", "Pages", "Name"};
+constexpr const char *modes[] = {"Clip Stop", "Solo", "Mute", "Rec Arm",
+                                 "Select"};
+constexpr const char *knobs[] = {"Volume", "Pan", "Send X", "Device", "Send Y"};
+constexpr int notes[] = {82, 83, 84, 85, 86};
+inline int noteAt(int i) {
+  return i < 40    ? (4 - i / 8) * 8 + i % 8
+         : i < 48  ? 64 + i - 40
+         : i < 53  ? 82 + i - 48
+         : i == 53 ? 91
+                   : 93;
+}
+inline int coord(int n) { return (4 - n / 8) * 8 + n % 8; }
+struct Rig {
+  Strip strip[N];
+  Matrix midi, audio;
+  byte kit;
+};
+struct Panel {
+  Music m;
+  Snapshot files[8]{};
+  Rig macros[8]{};
+  byte occupied = 0;
+  int saveVersion = 0, saveIndex = 0;
+  int page = MIDI, previous = MIDI, editPage = Scenes, mode = 0, bank = 0,
+      t = 2, row = 0, beat = 0, pattern = 0;
+  int routeType = 0, drumMode = 0;
+  int stepPad = -1, stepTrack = 0, stepIndex = 0, stepSlot = 0, layerPad = -1;
+  bool usedKey = false, shift = false, used = false;
+  bool pressed[128]{}, owned[128]{};
+  int audition[40]{};
+  int action = -1, confirm = -1, copyKind = -1;
+  Clip copied[N]{};
+  char name[13]{}, msg[95]{};
+  // Optional R9 line-out. The only other two controls in this row are
+  // intentionally a whole hand apart. A page change cancels activation.
+  bool lineAvailable = false, lineOn = false, armingLine = false;
+  uint32_t lineStart = 0;
+  bool linePending() const {
+    return armingLine && m.frames - lineStart < 3 * 48000;
+  }
+  int slot = 0;
+  void init() {
+    m.init();
+    say("Keys play Reed. Press Play for the band.");
+  }
+  void say(const char *s) { snprintf(msg, sizeof msg, "%s", s); }
+  void setPage(int next) {
+    if (next < 0 || next > Name)
+      return;
+    armingLine = false;
+    stepPad = layerPad = confirm = action = -1;
+    int last = page == Home ? previous : page;
+    if (next == Home)
+      previous = page;
+    if (next == Edit)
+      editPage = last == Detail || last == Steps ? last : Scenes;
+    if (next == Device && last != Device)
+      bank = 3;
+    if (next == MIDI)
+      routeType = 0;
+    if (next == Audio || next == Mixer)
+      routeType = 1;
+    page = next;
+    say("");
+  }
+  void lost() {
+    armingLine = false;
+    memset(pressed, 0, sizeof pressed);
+    memset(owned, 0, sizeof owned);
+    memset(audition, 0, sizeof audition);
+    shift = used = false;
+    stepPad = layerPad = confirm = action = -1;
+    m.quiet();
+    m.recording = false;
+  }
+  void stop() {
+    m.seq.stop();
+    m.recording = false;
+    m.quiet();
+    say("Stopped");
+  }
+  void focus(int track) {
+    t = track;
+    pattern = m.song.slot[t];
+  }
+  // The pending request belongs to this part alone. A second press before
+  // the bar cancels that request. Once stopped the same button relaunches.
+  bool hasNotes(int tr, int slot) const {
+    if (unsigned(slot) >= Rows)
+      return false;
+    for (auto step : m.song.clip[tr][slot].steps)
+      if (step.vel)
+        return true;
+    return false;
+  }
+  int clipLamp(int tr) const {
+    auto h = m.seq.head(tr);
+    if (h.pending != mini::none)
+      return 2;
+    return m.seq.transport().playing && h.enabled && hasNotes(tr, h.slot) ? 1
+                                                                          : 0;
+  }
+  void toggleClip(int tr) {
+    auto h = m.seq.head(tr);
+    if (h.pending != mini::none) {
+      mini::Pending item;
+      for (int i = 0; m.seq.pending(i, item); i++) {
+        auto &q = item.request;
+        if (q.target.track == tr &&
+            (q.op == mini::Op::StopTrack || q.op == mini::Op::Launch)) {
+          m.seq.cancel(q.id);
+          if (t == tr)
+            pattern = h.slot;
+          snprintf(msg, sizeof msg, "%s · change cancelled", names[tr]);
+          return;
+        }
+      }
+    }
+    const bool playing = m.seq.transport().playing;
+    if (playing && h.enabled && hasNotes(tr, h.slot)) {
+      m.launch(tr, -1);
+      snprintf(msg, sizeof msg,
+               "%s · press the same button again to restart once dark",
+               names[tr]);
+      return;
+    }
+    int slot = h.slot;
+    if (!hasNotes(tr, slot)) {
+      slot = 0;
+      while (slot < Rows && !hasNotes(tr, slot))
+        ++slot;
+      if (slot == Rows) {
+        say("Empty track · add a step first");
+        return;
+      }
+    }
+    if (m.panic)
+      return;
+    launch(tr, slot);
+    if (!playing)
+      m.seq.play();
+    snprintf(msg, sizeof msg, "%s %c · %s", names[tr], 'A' + slot,
+             playing ? "restart on downbeat" : "started");
+  }
+  void track(int i) {
+    auto &s = m.song.strip[i];
+    switch (mode) {
+    case 0:
+      toggleClip(i);
+      return;
+    case 1:
+      s.solo ^= 1;
+      break;
+    case 2:
+      s.mute ^= 1;
+      break;
+    case 3:
+      m.armed ^= 1 << i;
+      if (!m.armed)
+        m.recording = false;
+      break;
+    case 4:
+      focus(i);
+      break;
+    }
+    snprintf(msg, sizeof msg, "%s · %s", modes[mode], names[i]);
+  }
+  void turn(int i, int delta) {
+    if (i < 0 || i > 7 || !delta)
+      return;
+    if (shift)
+      used = true;
+    int speed = shift ? 1 : 3;
+    auto &s = m.song.strip[bank == 3 ? t : i];
+    byte *dest = &m.song.master;
+    const char *title = "Main";
+    if (i < 7) {
+      title = knobs[bank];
+      if (bank == 3) {
+        byte *params[] = {&s.tone, &s.attack, &s.release, &s.volume,
+                          &s.pan,  &s.x,      &s.y};
+        const char *names2[] = {"Tone", "Attack", "Release", "Level",
+                                "Pan",  "Send X", "Send Y"};
+        dest = params[i];
+        title = names2[i];
+      } else
+        dest = bank == 0   ? &s.volume
+               : bank == 1 ? &s.pan
+               : bank == 2 ? &s.x
+                           : &s.y;
+    }
+    *dest = limit(*dest + delta * speed);
+    snprintf(msg, sizeof msg, "%s · %s %d",
+             i == 7 ? "Mix" : names[bank == 3 ? t : i], title, *dest);
+  }
+  bool launch(int tr, int p) {
+    if (m.panic || !hasNotes(tr, p))
+      return false;
+    m.launch(tr, p);
+    if (tr == t)
+      pattern = p;
+    return true;
+  }
+  void scene(int r) {
+    bool any = false;
+    for (int i = 0; i < 8; i++)
+      any |= launch(i, r);
+    row = r;
+    // Keep an entire row on the same downbeat when transport was stopped.
+    if (any && !m.seq.transport().playing)
+      m.seq.play();
+    say(any ? "Scene selected · blank parts keep playing" : "Empty scene");
+  }
+  void stepTarget(int i, int &tr, int &k) const {
+    tr = page == Detail ? t : i % 8;
+    k = page == Detail ? i - 8 : beat * 4 + i / 8;
+  }
+  void finishStep(int pitch, int vel) {
+    auto &step = m.song.clip[stepTrack][stepSlot].steps[stepIndex];
+    step = {byte(pitch), byte(vel)};
+    m.sync(stepTrack, stepSlot, stepIndex);
+  }
+  void key(int src, int status, int n, int v) {
+    if (src == 0 && status != 176) {
+      if (status == 144 && v && stepPad >= 0) {
+        finishStep(n, v);
+        usedKey = true;
+        owned[n] = true;
+        snprintf(msg, sizeof msg, "%s · step %d · note %d · velocity %d",
+                 names[stepTrack], stepIndex + 1, n, v);
+        return;
+      }
+      if (owned[n]) {
+        if (status != 144 || !v)
+          owned[n] = false;
+        return;
+      }
+    }
+    m.input(src, status, n, v);
+  }
+  void edit(int tr, int p, int k, int kind) {
+    if (action < 0)
+      return;
+    int token = kind * 4096 + tr * 256 + p * 32 + k;
+    auto &clip = m.song.clip[tr][p];
+    if (action == 0) {
+      if (kind == 0)
+        copied[0].steps[0] = clip.steps[k];
+      else if (kind == 1)
+        copied[0] = clip;
+      else
+        for (int i = 0; i < 8; i++)
+          copied[i] = m.song.clip[i][p];
+      copyKind = kind;
+      say("Copied · choose Paste in Edit");
+    } else {
+      if (action == 1 && copyKind != kind) {
+        say("Copy the same kind first");
+        return;
+      }
+      if (confirm != token) {
+        confirm = token;
+        say("Tap the same target again to confirm");
+        return;
+      }
+      for (int i = 0; i < (kind == 2 ? 8 : 1); i++) {
+        int dest = kind == 2 ? i : tr;
+        for (int q = 0; q < 32; q++)
+          if (kind != 0 || q == k) {
+            m.song.clip[dest][p].steps[q] =
+                action == 1 ? copied[i].steps[kind == 0 ? 0 : q] : Step{};
+            m.sync(dest, p, q);
+          }
+      }
+      say(action == 1 ? "Pasted" : "Cleared");
+    }
+    action = confirm = -1;
+  }
+  void side(int r) {
+    row = r;
+    if (page == Scenes) {
+      if (action < 0)
+        scene(r);
+      else
+        edit(0, r, 0, 2);
+    } else if (page == Play && r < 4)
+      drumMode = r;
+    else if ((page == Steps || page == Detail) && r == 4)
+      setPage(page == Steps ? Detail : Steps);
+    else if (page == Steps)
+      beat = r + beat / 4 * 4;
+    else if (page == Mixer && r < 3)
+      m.monitor = r;
+    else if (page == FX && r < 2)
+      routeType = r;
+  }
+  void save() {
+    auto &f = files[slot];
+    f.song = m.song;
+    memcpy(f.name, name, 13);
+    f.hash = f.digest();
+    saveIndex = slot;
+    ++saveVersion;
+    setPage(Files);
+    snprintf(msg, sizeof msg, "Saved %d · %s", slot + 1, name);
+  }
+  void file(int i) {
+    int r = i / 8, c = i % 8;
+    if (page == Name) {
+      int len = strlen(name);
+      char key = apc::files::layout[coord(i)];
+      if (key == 27) {
+        setPage(Files);
+        return;
+      }
+      if (key == 13) {
+        if (!len || strspn(name, " ") == size_t(len)) {
+          say("Enter a name first");
+          return;
+        }
+        if (files[slot].name[0] && confirm != i) {
+          confirm = i;
+          say("OK again to replace that slot");
+          return;
+        }
+        save();
+        return;
+      }
+      confirm = -1;
+      say("");
+      if (key == 8) {
+        if (len)
+          name[len - 1] = 0;
+      } else if (len < 12)
+        name[len] = key;
+    } else if (r == 0) {
+      slot = c;
+      memset(name, 0, sizeof name);
+      setPage(Name);
+    } else if (r == 1 || r == 2) {
+      if (!files[c].valid()) {
+        say("Empty or unreadable slot");
+        return;
+      }
+      if (confirm != i) {
+        confirm = i;
+        snprintf(msg, sizeof msg, "Tap again · %s · %s",
+                 r == 1 ? "load set" : "music only", files[c].name);
+        return;
+      }
+      lost();
+      m.seq.stop();
+      const auto &s = files[c].song;
+      if (r == 1)
+        m.song = s;
+      else {
+        memcpy(m.song.clip, s.clip, sizeof s.clip);
+        memcpy(m.song.slot, s.slot, 8);
+        memcpy(m.song.stopped, s.stopped, 8);
+        m.song.tempo = s.tempo;
+      }
+      m.rebuild();
+      m.monitor = 0;
+      focus(t);
+      snprintf(msg, sizeof msg, "Loaded %s", files[c].name);
+    } else if (i == 39) {
+      setPage(Scenes);
+    }
+  }
+  void hit(int i, int &index, int &v) const {
+    int c = i % 8, r = i / 8 - 1, high = layerPad >= 0;
+    if (drumMode == 1) {
+      index = i - 8;
+      v = 100;
+      return;
+    }
+    if (drumMode == 2) {
+      index = r * 4 + c / 2;
+      v = limit((1 + c % 2 + high * 2) * 32);
+      return;
+    }
+    index = r / 2 * 4 + c / 2;
+    int level = 1 + (1 - r % 2) * 2 + c % 2;
+    v = limit(drumMode == 3 ? (level + high * 4) * 16 : level * 32);
+  }
+  void fx(int i) {
+    auto &a = routeType ? m.song.audio : m.song.midi;
+    if (i < 8) {
+      focus(i);
+      return;
+    }
+    if (i < 13) {
+      row = i - 8;
+      return;
+    }
+    if (i == 13 || i == 14) {
+      routeType = i - 13;
+      return;
+    }
+    if (i >= 16 && i < 21)
+      a.source[routeType ? t : row] = i - 16;
+    else if (i >= 24 && i < 29)
+      a.sink[routeType ? row : t] = i - 24;
+    else if (i == 32 || i == 33) {
+      if (!a.connected(row, t)) {
+        say("Connect this cable first");
+        return;
+      }
+      if (a.original(row, t) != (i == 32))
+        a.tap(row, t);
+    } else if (i == 39) {
+      setPage(routeType ? Audio : MIDI);
+      return;
+    } else
+      return;
+    if (!routeType)
+      m.wire();
+    say("Source affects FX taps · destination affects every incoming cable");
+  }
+  void macro(int i) {
+    int k = i % 8;
+    if (confirm != i)
+      confirm = -1;
+    auto &x = macros[k];
+    auto &s = m.song;
+    if (i < 8) {
+      if (!(occupied & (1 << k))) {
+        say("Capture a mix below first");
+        return;
+      }
+      memcpy(s.strip, x.strip, sizeof x.strip);
+      s.midi = x.midi;
+      s.audio = x.audio;
+      s.kit = x.kit;
+      m.wire();
+      say("Recalled routes, mix and timbres");
+    } else if (i < 16) {
+      if ((occupied & (1 << k)) && confirm != i) {
+        confirm = i;
+        say("Again to replace snapshot");
+        return;
+      }
+      memcpy(x.strip, s.strip, sizeof s.strip);
+      x.midi = s.midi;
+      x.audio = s.audio;
+      x.kit = s.kit;
+      occupied |= 1 << k;
+      confirm = -1;
+      say("Captured current setup in RAM");
+    } else if (i < 24) {
+      if (t)
+        s.strip[t].program = k;
+      else
+        s.kit = k;
+    } else if (i >= 32) {
+      s.tempo = byte(80 + k * 8);
+      m.seq.tempo(s.tempo * 1000);
+    }
+  }
+  void pad(int i) {
+    int c = i % 8, r = i / 8;
+    if (shift) {
+      if (lineAvailable && page == Macros && (i == 31 || i == 24)) {
+        if (lineOn && i == 31) {
+          lineOn = false;
+          armingLine = false;
+        } else if (!m.seq.transport().playing && i == 31) {
+          armingLine = true;
+          lineStart = m.frames;
+        } else if (!m.seq.transport().playing && i == 24 && linePending()) {
+          lineOn = true;
+          armingLine = false;
+        }
+        return;
+      }
+      if (page == MIDI || page == Audio || page == Mixer || page == Scenes) {
+        focus(c);
+        row = r;
+        if (page == Scenes)
+          pattern = r;
+        say(page == Scenes ? "Selected silently · open Steps or 32 steps"
+                           : "Cable selected · open FX");
+      } else if (page == Steps && r < 4)
+        focus(c);
+      else if (page == Detail && i < 8)
+        focus(c);
+      return;
+    }
+    switch (page) {
+    case Home:
+      if (i <= Detail)
+        setPage(i);
+      break;
+    case MIDI:
+    case Audio:
+    case Mixer: {
+      row = r;
+      focus(c);
+      auto &a = page == MIDI ? m.song.midi : m.song.audio;
+      if (page != Mixer) {
+        a.toggle(r, c);
+        if (page == MIDI)
+          m.wire();
+      }
+      snprintf(msg, sizeof msg, "%s · %s · %s", names[c],
+               page == MIDI ? inputs[r] : buses[r],
+               !a.connected(r, c) ? "off"
+               : a.original(r, c) ? "dry"
+                                  : "FX");
+      break;
+    }
+    case FX:
+      fx(i);
+      break;
+    case Macros:
+      macro(i);
+      break;
+    case Files:
+    case Name:
+      file(i);
+      break;
+    case Edit:
+      if (i < 3) {
+        setPage(editPage);
+        action = i;
+        say(i ? "Choose a target twice" : "Choose a target to copy");
+      }
+      if (i == 39)
+        setPage(editPage);
+      break;
+    case Scenes:
+      if (action >= 0) {
+        edit(c, r, 0, 1);
+        break;
+      }
+      focus(c);
+      pattern = r;
+      if (launch(c, r)) {
+        if (!m.seq.transport().playing)
+          m.seq.play();
+        snprintf(msg, sizeof msg, "%s · pattern %c", names[c], 'A' + r);
+      } else
+        say("Empty slot · open Steps to write a pattern");
+      break;
+    case Detail:
+    case Steps: {
+      if (page == Detail && i < 8) {
+        focus(c);
+        break;
+      }
+      if (page == Steps && r == 4) {
+        beat = c;
+        break;
+      }
+      int tr, k;
+      stepTarget(i, tr, k);
+      if (tr != t)
+        focus(tr);
+      if (action >= 0) {
+        edit(tr, pattern, k, 0);
+        break;
+      }
+      if (stepPad < 0) {
+        stepPad = i;
+        stepTrack = tr;
+        stepSlot = pattern;
+        stepIndex = k;
+        usedKey = false;
+      }
+      break;
+    }
+    case Play: {
+      if (!r) {
+        if (m.song.kit == c)
+          layerPad = i;
+        m.song.kit = c;
+        break;
+      }
+      int index, v;
+      hit(i, index, v);
+      m.input(4, 144, 36 + index, v);
+      audition[i] = 36 + index;
+      snprintf(msg, sizeof msg, "Kit %d · hit %d · velocity %d", m.song.kit + 1,
+               index + 1, v);
+      break;
+    }
+    case Device:
+      if (!r)
+        focus(c);
+      else if (r == 1) {
+        if (t)
+          m.song.strip[t].program = c;
+        else
+          m.song.kit = c;
+      } else {
+        auto &s = m.song.strip[t];
+        byte v = byte((c + 1) * 16 - 1);
+        if (r == 2)
+          s.tone = v;
+        else if (r == 3)
+          s.attack = v;
+        else
+          s.release = v;
+      }
+      break;
+    }
+  }
+  void releasePad(int i) {
+    if (audition[i]) {
+      m.input(4, 128, audition[i], 0);
+      audition[i] = 0;
+    }
+    if (layerPad == i)
+      layerPad = -1;
+    if (stepPad == i) {
+      if (!usedKey) {
+        bool on = m.song.clip[stepTrack][stepSlot].steps[stepIndex].vel;
+        finishStep(roots[stepTrack], on ? 0 : 96);
+      }
+      stepPad = -1;
+    }
+  }
+  void event(int cable, int status, int n, int v) {
+    if (unsigned(cable) > 3 || unsigned(v) > 127 || unsigned(n) > 127)
+      return;
+    status &= 240;
+    if (status != 144 && status != 128 && status != 176 &&
+        (cable == 1 || status != 192))
+      return;
+    if (cable != 1) {
+      if (status == 176 && n == 123) {
+        lost();
+        return;
+      }
+      key(cable == 0 ? 0 : cable == 2 ? 1 : 3, status, n, v);
+      return;
+    }
+    if (status == 176) {
+      if (n >= 48 && n < 56)
+        turn(n - 48, v < 64 ? v : v - 128);
+      return;
+    }
+    bool on = status == 144 && v;
+    if (pressed[n] == on)
+      return;
+    pressed[n] = on;
+    if (n == 98) {
+      if (on) {
+        shift = true;
+        used = false;
+      } else {
+        shift = false;
+        if (!used)
+          setPage(page == Home ? previous : Home);
+      }
+      return;
+    }
+    if (!on) {
+      if (n < 40)
+        releasePad(coord(n));
+      return;
+    }
+    if (shift)
+      used = true;
+    if (!(shift && page == Macros && (n == coord(31) || n == coord(24))))
+      armingLine = false;
+    if (n < 40) {
+      pad(coord(n));
+      return;
+    }
+    if (n >= 82 && n <= 86) {
+      if (shift) {
+        mode = n - 82;
+        say(modes[mode]);
+      } else
+        side(n - 82);
+    } else if (n >= 64 && n < 72) {
+      int c = n - 64;
+      if (!shift)
+        track(c);
+      else if (c < 4) {
+        if (page == Steps || page == Detail) {
+          if (c < 2)
+            beat = (beat + (c ? 1 : 7)) % 8;
+          else
+            pattern = (pattern + (c == 2 ? 4 : 1)) % 5;
+        } else if (c < 2)
+          row = (row + (c ? 1 : 4)) % 5;
+        else
+          focus((t + (c == 2 ? 7 : 1)) % 8);
+      } else {
+        bank = c == 6 && bank == 2 ? 4 : c - 4;
+        say(knobs[bank]);
+      }
+    } else if (n == 81) {
+      stop();
+      if (shift) {
+        m.panic = true;
+        say("Panic · Play to resume");
+      }
+    } else if (n == 91) {
+      m.panic = false;
+      if (m.seq.transport().playing) {
+        m.seq.pause();
+        m.recording = false;
+        m.quiet();
+      } else
+        m.seq.play();
+    } else if (n == 93) {
+      if (shift) {
+        say("Capture MIDI reserved");
+        return;
+      }
+      m.recording = !m.recording;
+      if (m.recording) {
+        m.panic = false;
+        if (!m.armed)
+          m.armed = 1 << (page == Play ? 0 : t);
+        m.seq.play();
+      }
+      say(m.recording ? "Recording · armed routes · one hit per step"
+                      : "Take closed");
+    }
+  }
+  int lamp(int i) const {
+    auto &s = m.song;
+    if (i >= 40) {
+      int v = 0;
+      if (i < 48) {
+        int c = i - 40;
+        auto &part = s.strip[c];
+        v = shift       ? (c < 4 || c == 4 + (bank == 4 ? 2 : bank))
+            : mode == 0 ? clipLamp(c)
+            : mode == 1 ? part.solo
+            : mode == 2 ? part.mute
+            : mode == 3 ? !!(m.armed & (1 << c))
+                        : c == t;
+      } else if (i < 53) {
+        v = (i - 48) == (shift           ? mode
+                         : page == Play  ? drumMode
+                         : page == Mixer ? m.monitor
+                                         : row);
+        if (!shift && page == Scenes) {
+          for (int tr = 0; tr < N; ++tr)
+            if (m.seq.head(tr).pending == i - 48)
+              v = 2;
+        }
+      } else
+        v = i == 53 ? m.seq.transport().playing : m.recording;
+      return 0x9000 | v;
+    }
+    // Only colour by column where a column really owns a part.
+    int r = i / 8, c = i % 8, col = 0, level = 0x96;
+    constexpr int neutral = 3, amber = 8, saveColour = 37, loadColour = 21,
+                  programColour = 49;
+    const int program = t ? s.strip[t].program : s.kit;
+    if (page == Home) {
+      constexpr int destinations[] = {33,
+                                      33,
+                                      33,
+                                      24,
+                                      24,
+                                      amber,
+                                      programColour,
+                                      neutral,
+                                      33,
+                                      programColour,
+                                      neutral,
+                                      24};
+      if (i <= Detail)
+        col = destinations[i];
+      if (i == previous)
+        level = 0x99;
+    } else if (page <= Mixer) {
+      auto &a = page == MIDI ? s.midi : s.audio;
+      if (a.connected(r, c))
+        col = colours[c];
+      if (a.original(r, c))
+        level = 0x92;
+      if (shift && r == row && t == c) {
+        col = 3;
+        level = 0x9e;
+      }
+    } else if (page == Scenes) {
+      auto h = m.seq.head(c);
+      if (hasNotes(c, r)) {
+        col = colours[c];
+        bool current = h.enabled && h.slot == r;
+        bool pending = h.pending == r || (current && h.pending == mini::halt);
+        level = pending   ? 0x9e
+                : current ? (m.seq.transport().playing ? 0x99 : 0x96)
+                          : 0x91;
+      }
+      if (c == t && pattern == r && shift)
+        col = 3;
+    } else if (page == Steps || page == Detail) {
+      if (page == Steps && r == 4) {
+        col = c == beat ? 3 : 2;
+      } else if (page == Detail && !r) {
+        col = colours[c];
+        level = c == t ? 0x96 : 0x91;
+      } else {
+        int tr, k;
+        stepTarget(i, tr, k);
+        auto h = m.seq.head(tr);
+        col = s.clip[tr][tr == t ? pattern : s.slot[tr]].steps[k].vel
+                  ? colours[tr]
+                  : 0;
+        if (h.enabled && m.seq.transport().playing &&
+            h.position / mini::step == k)
+          col = 3;
+        if (i == stepPad)
+          col = 13;
+      }
+    } else if (page == Play) {
+      if (!r) {
+        col = amber;
+        level = c == s.kit ? 0x96 : 0x91;
+      } else {
+        int index, v;
+        hit(i, index, v);
+        constexpr byte sounds[] = {5, 37, 13, 49, 21, 53, 9, 29};
+        col = sounds[(index + 3 * (index / 8)) % 8];
+        level = 0x91 + v * 5 / 127;
+        if (audition[i])
+          col = 3;
+      }
+    } else if (page == Device) {
+      auto &x = s.strip[t];
+      if (!r) {
+        col = colours[c];
+        level = c == t ? 0x96 : 0x91;
+      } else if (r == 1) {
+        col = t ? programColour : amber;
+        level = c == program ? 0x96 : 0x91;
+      } else {
+        col = r == 2 ? 33 : r == 3 ? amber : programColour;
+        level = c <= (r == 2   ? x.tone
+                      : r == 3 ? x.attack
+                               : x.release) /
+                            16
+                    ? 0x96
+                    : 0x90;
+      }
+    } else if (page == FX) {
+      auto &a = routeType ? s.audio : s.midi;
+      col = r == 0             ? colours[c]
+            : r == 1           ? (c < 5   ? 37
+                                  : c < 7 ? 13
+                                          : 0)
+            : r == 2 || r == 3 ? (c < 5 ? 21 : 0)
+            : c < 2            ? 9
+            : c == 7           ? 3
+                               : 0;
+      bool on = r == 0   ? c == t
+                : r == 1 ? (c == row || c == 5 + routeType)
+                : r == 2 ? c == a.source[routeType ? t : row]
+                : r == 3 ? c == a.sink[routeType ? row : t]
+                         : c == 7 || (a.connected(row, t) &&
+                                      c == !a.original(row, t));
+      if (!on)
+        level = 0x91;
+    } else if (page == Macros) {
+      if (!r)
+        col = (occupied & (1 << c)) ? loadColour : 0;
+      if (r == 1)
+        col = saveColour;
+      if (r == 2) {
+        col = t ? programColour : amber;
+        level = c == program ? 0x96 : 0x91;
+      }
+      if (r == 4) {
+        col = neutral;
+        level = s.tempo == 80 + 8 * c ? 0x96 : 0x91;
+      }
+      if (r == 3) {
+        col = 0;
+        if (lineAvailable && i == 31)
+          col = lineOn ? 21 : 9;
+        if (lineAvailable && i == 24 && linePending()) {
+          col = 13;
+          level = 0x9e;
+        }
+      }
+    } else if (page == Edit)
+      col = i == 0 ? 37 : i == 1 ? 21 : i == 2 ? 5 : i == 39 ? 3 : 0;
+    else if (page == Files)
+      col = !r                           ? 37
+            : r <= 2 && files[c].name[0] ? (r == 1 ? 21 : 49)
+            : i == 39                    ? 3
+                                         : 0;
+    else if (page == Name)
+      col = i == 39             ? 21
+            : i == 29           ? 5
+            : i == 31           ? 9
+            : c >= 5 && i != 37 ? 37
+                                : 3;
+    if (confirm == i && (page == Files || page == Name || page == Macros))
+      level = 0x9e;
+    if (action >= 0 && col)
+      level = 0x9e;
+    return (level << 8) | col;
+  }
+};
+} // namespace live

@@ -4,6 +4,7 @@ from pathlib import Path
 root = Path(__file__).parent
 web = root / "web"
 html = (web / "index.html").read_text(encoding="utf-8")
+html = html.replace('href="./live/"', 'href="https://ai.dweomyr.it/minimidi/apc-emulator/live/"')
 css = (web / "example.css").read_text(encoding="utf-8")
 html = html.replace('<link rel="stylesheet" href="./example.css">', f"<style>{css}</style>")
 
