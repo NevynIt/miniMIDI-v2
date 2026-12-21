@@ -1,0 +1,58 @@
+{
+  "local": {
+    "frames": 768000,
+    "crc32": "2e57a821",
+    "hits": 109,
+    "drops": 0,
+    "alignment": 0
+  },
+  "alpha": {
+    "frames": 768000,
+    "crc32": "2e57a821",
+    "hits": 109,
+    "drops": 0,
+    "alignment": 144
+  },
+  "sustain": {
+    "initial": 74,
+    "turn": 77,
+    "old": "stale",
+    "commit": 92,
+    "rejoinTone": 104,
+    "appliedRevision": 5,
+    "joined": [
+      21,
+      53
+    ],
+    "boot": 301,
+    "lamps": 55,
+    "continuedFrames": 9600,
+    "gatesAndPedals": [
+      1,
+      0,
+      1,
+      0
+    ],
+    "apcFocus": 2,
+    "routeMasks": [
+      4,
+      4
+    ]
+  },
+  "echo": {
+    "block": 316,
+    "revision": 2,
+    "votes": 5,
+    "wetPeak": 1962
+  },
+  "panic": {
+    "silentFrames": 12288,
+    "recordBlocked": true,
+    "freshPlay": true
+  },
+  "serial": {
+    "commands": "HGIIIIIIIITHGIIIIIIIIT",
+    "noRetry": true,
+    "recovered": 99
+  }
+}
