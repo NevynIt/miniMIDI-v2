@@ -6,9 +6,9 @@ Jill takes one programmed board to the instruments, connects the powered USB hub
 
 Start with [the breadboard layout](#breadboard-layout-for-r52), [the approved numbers](R32-B7.html), [Jill’s latest answers and the plan for the present bench](R32-B6.md), [the B5 layout](R32-B5.html), [the original 25 experiments](R32-B4.md) and [the two additions](R32-B5.md#two-candidates-for-the-plan). Keep the [Lua evidence](R32-B3.md#lua-from-a-plain-terminal) and [earlier answers](R32-B2.md). Replace old copies of the v1 and B2 header drawings. Their original H1 columns were reversed.
 
-- Keep the installed YDs for timing and update tests. After R72, Jill approved a bounded R39 trial sharing the existing D0 wire. Check high impedance three ways on each YD before they take turns. Jill decides when to dismantle. On the new WeAct, the default is native USB device plus PIO host to the powered hub with the upstream 5 V lead omitted. Validate attachment and power first. Ground the board-mounted GP27 adapter to request native host. Keep Panic and the service IRQ separate.
+- Keep the installed YDs for timing and update tests. After R72, Jill approved a bounded R39 trial sharing the existing D0 wire. Check high impedance three ways on each YD before they take turns. Jill decides when to dismantle. On the new WeAct, the bench default is native USB device plus PIO host to the [fixed red hub](../../environment/BENCH.md#red-hub-on-as-right-hand-usb-c-socket) on its own protected 5 V branch. Validate attachment and power first. Ground the board-mounted GP27 adapter to request native host. Keep Panic and the service IRQ separate.
 - Discover actual ports and activate streams on demand. Only the APC panel receives special treatment. Its keys, other controllers and MIDI from the PC are ordinary musical sources.
-- One release, the same musical functions on both chip families, capacity by measurement. Fit A with one microSD, OLED, RGB strip, microphone and dedicated I²S amp and speaker. Keep the standalone board useful with just USB.
+- One release, the same musical functions on both chip families, capacity by measurement. Fit A with one microSD, OLED, RGB strip, microphone, dedicated I²S amp and speaker. The stereo line DAC is an optional expansion. Keep the standalone board useful with just USB.
 - **USB serial is a Lua console.** From a plain terminal browse available storage, change instruments, effects, mix, routes and score settings, and run a chosen Lua file from a real SD card. Keep both UART consoles where exposed. Private shells share the live instrument. Keep recovery, Panic and native playback independent of Lua. Verify access to A through a selectable peer or UART when its native port hosts the hub.
 
 ## Decide together once all R32 prerequisites are complete
@@ -99,7 +99,9 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 
 ## Breadboard layout for R52
 
-20 Dec 2026 — Jill has prepared the spare probe and soldered the WeAct RP2350B headers. Use loose boards on an insulating surface, short removable jumpers and small breadboards. Omit the printed mounts and perfboard carriers. Keep USB, BOOT and RESET accessible.
+20 Dec 2026 — Jill reports the WeAct RP2350B is soldered and flashed. The installed image and recovery paths still need verification on the board. The flash report alone does not close R50. Use short removable jumpers and small breadboards, with the optional paper-topped printed frame for mechanical support. Keep USB, BOOT and RESET accessible.
+
+The WeAct and both YDs need clearance for top-mounted right-angle SWD plugs. A standard RP2040-Zero with all headers underneath can serve as the spare probe. The [round microphone modules](../../probe-hub/docs/bench-build.md#round-microphones) have two columns of three pins each. Keep their acoustic ports clear. Lay the LED strip flat with one cable opening at its input end.
 
 | Connection | Proposed arrangement |
 |---|---|
@@ -107,7 +109,7 @@ The coordinator keeps this record current across sessions. Record each lab’s r
 | Several connections to one signal | Use the white SYB-46 as a junction for common ground, SDA, SCL, BCLK and frame sync. Give each signal its own verified strip. Keep the data lanes separate with one writer per lane. |
 | A’s local peripherals | Use the mini breadboards only where a signal branches or a module needs support. Check each supply separately. Keep power feeds off the probe leads. |
 
-First qualify the separate RP2040-Zero probe with the R74 four-port image in R49. Its assignment differs from the installed three-port probe. R50 still needs the USB role and power checks. Leave the existing rig intact until Jill reviews the results and releases it. Verify the actual connections before R52. The proposed layout does not describe the installed bench.
+21 Dec 2026 — Jill released the old bench for teardown. The [R9f wiring plan](../../environment/BENCH.md#wired-r9f-proposal-for-the-rebuild) keeps the mounted panel intact. The separate rear inlet and vertical green mini are mounted. The WCMCU-1334 faces rearward. Fit 106–110 on Jill’s full bench. Keep this output optional in software. See [wiring by configuration](../../environment/BENCH.md#what-stays-connected). The underside has a white SYB-46 for common signals and A, blue for B on P1, and red for C on P4. Identify both YDs again because the B/C position labels changed from R9e. First qualify the separate RP2040-Zero probe with the R74 four-port image in R49. Its assignment differs from the previous three-port probe. R50 still needs the USB role and power checks. Verify the actual connections before R52.
 
 ## Firmware size for updates
 

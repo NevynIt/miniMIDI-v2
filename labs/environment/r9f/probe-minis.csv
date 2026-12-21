@@ -1,0 +1,171 @@
+Hole,Board,Count strips,Hole from outside,Function,Step,Other end,Wire colour,Action
+R01.1,Red,From left,1,P4 DIO · 027 + 129,129,C top IO,yellow,Top header
+R01.2,Red,From left,2,P4 DIO · 027 + 129,,,,Spare
+R01.3,Red,From left,3,P4 DIO · 027 + 129,,,,Spare
+R01.4,Red,From left,4,P4 DIO · 027 + 129,027,"Probe GP29 [29,4]",yellow,Jumper
+R01.5,Red,From left,5,P4 DIO · 027 + 129,,,,Spare
+R02.1,Red,From left,1,P4 CLK · 026 + 128,128,C top CK,orange,Top header
+R02.2,Red,From left,2,P4 CLK · 026 + 128,,,,Spare
+R02.3,Red,From left,3,P4 CLK · 026 + 128,,,,Spare
+R02.4,Red,From left,4,P4 CLK · 026 + 128,026,"Probe GP28 [29,5]",orange,Jumper
+R02.5,Red,From left,5,P4 CLK · 026 + 128,,,,Spare
+R03.1,Red,From left,1,Unused,,,,Spare
+R03.2,Red,From left,2,Unused,,,,Spare
+R03.3,Red,From left,3,Unused,,,,Spare
+R03.4,Red,From left,4,Unused,,,,Spare
+R03.5,Red,From left,5,Unused,,,,Spare
+R04.1,Red,From left,1,Unused,,,,Spare
+R04.2,Red,From left,2,Unused,,,,Spare
+R04.3,Red,From left,3,Unused,,,,Spare
+R04.4,Red,From left,4,Unused,,,,Spare
+R04.5,Red,From left,5,Unused,,,,Spare
+R05.1,Red,From left,1,P4 TX · 024 + 136,136,"C GP1 · p2 [1,2]",green,Jumper
+R05.2,Red,From left,2,P4 TX · 024 + 136,,,,Spare
+R05.3,Red,From left,3,P4 TX · 024 + 136,,,,Spare
+R05.4,Red,From left,4,P4 TX · 024 + 136,024,"Probe GP26 [29,7]",green,Jumper
+R05.5,Red,From left,5,P4 TX · 024 + 136,,,,Spare
+R06.1,Red,From left,1,P4 RX · 025 + 137,025,"C GP0 · p1 [1,1]",blue,Jumper
+R06.2,Red,From left,2,P4 RX · 025 + 137,,,,Spare
+R06.3,Red,From left,3,P4 RX · 025 + 137,,,,Spare
+R06.4,Red,From left,4,P4 RX · 025 + 137,137,"Probe GP27 [29,6]",blue,Jumper
+R06.5,Red,From left,5,P4 RX · 025 + 137,,,,Spare
+R07.1,Red,From left,1,Unused,,,,Spare
+R07.2,Red,From left,2,Unused,,,,Spare
+R07.3,Red,From left,3,Unused,,,,Spare
+R07.4,Red,From left,4,Unused,,,,Spare
+R07.5,Red,From left,5,Unused,,,,Spare
+R08.1,Red,From left,1,Unused,,,,Spare
+R08.2,Red,From left,2,Unused,,,,Spare
+R08.3,Red,From left,3,Unused,,,,Spare
+R08.4,Red,From left,4,Unused,,,,Spare
+R08.5,Red,From left,5,Unused,,,,Spare
+R09.1,Red,From left,1,C clock · 063 + 138,138,"Mic 2 SCK [16,11]",orange,Verify label
+R09.2,Red,From left,2,C clock · 063 + 138,,,,Spare
+R09.3,Red,From left,3,C clock · 063 + 138,,,,Spare
+R09.4,Red,From left,4,C clock · 063 + 138,063,"C GP18 · p24 [8,17]",orange,Verify label
+R09.5,Red,From left,5,C clock · 063 + 138,,,,Spare
+R10.1,Red,From left,1,C word · 064 + 139,139,"Mic 2 WS [16,10]",white,Verify label
+R10.2,Red,From left,2,C word · 064 + 139,,,,Spare
+R10.3,Red,From left,3,C word · 064 + 139,,,,Spare
+R10.4,Red,From left,4,C word · 064 + 139,064,"C GP19 · p25 [8,16]",white,Verify label
+R10.5,Red,From left,5,C word · 064 + 139,,,,Spare
+R11.1,Red,From left,1,C capture · 065 + 140,065,"Mic 2 SD [19,11]",yellow,Verify label
+R11.2,Red,From left,2,C capture · 065 + 140,,,,Spare
+R11.3,Red,From left,3,C capture · 065 + 140,,,,Spare
+R11.4,Red,From left,4,C capture · 065 + 140,140,"C GP21 · p27 [8,14]",yellow,Verify label
+R11.5,Red,From left,5,C capture · 065 + 140,,,,Spare
+R12.1,Red,From left,1,Unused,,,,Spare
+R12.2,Red,From left,2,Unused,,,,Spare
+R12.3,Red,From left,3,Unused,,,,Spare
+R12.4,Red,From left,4,Unused,,,,Spare
+R12.5,Red,From left,5,Unused,,,,Spare
+R13.1,Red,From left,1,Unused,,,,Spare
+R13.2,Red,From left,2,Unused,,,,Spare
+R13.3,Red,From left,3,Unused,,,,Spare
+R13.4,Red,From left,4,Unused,,,,Spare
+R13.5,Red,From left,5,Unused,,,,Spare
+R14.1,Red,From left,1,C mic 3V3 · 066 + 141,141,"Mic 2 VDD [19,10]",orange,Verify label
+R14.2,Red,From left,2,C mic 3V3 · 066 + 141,,,,Spare
+R14.3,Red,From left,3,C mic 3V3 · 066 + 141,,,,Spare
+R14.4,Red,From left,4,C mic 3V3 · 066 + 141,066,"C 3V3 · p36 [8,5]",orange,Verify label
+R14.5,Red,From left,5,C mic 3V3 · 066 + 141,,,,Spare
+R15.1,Red,From left,1,Unused,,,,Spare
+R15.2,Red,From left,2,Unused,,,,Spare
+R15.3,Red,From left,3,Unused,,,,Spare
+R15.4,Red,From left,4,Unused,,,,Spare
+R15.5,Red,From left,5,Unused,,,,Spare
+R16.1,Red,From left,1,C mic GND · 067 + 068 + 103,067,"C GND · p23 [8,18]",black,Verify label
+R16.2,Red,From left,2,C mic GND · 067 + 068 + 103,,,,Spare
+R16.3,Red,From left,3,C mic GND · 067 + 068 + 103,068,"Mic 2 GND [19,9]",black,Verify label
+R16.4,Red,From left,4,C mic GND · 067 + 068 + 103,,,,Spare
+R16.5,Red,From left,5,C mic GND · 067 + 068 + 103,103,"Mic 2 L/R [16,9]",black,Verify label
+R17.1,Red,From left,1,Unused,,,,Spare
+R17.2,Red,From left,2,Unused,,,,Spare
+R17.3,Red,From left,3,Unused,,,,Spare
+R17.4,Red,From left,4,Unused,,,,Spare
+R17.5,Red,From left,5,Unused,,,,Spare
+B01.1,Blue,From top,1,P1 DIO · 014 + 125,125,B top IO,yellow,Top header
+B01.2,Blue,From top,2,P1 DIO · 014 + 125,,,,Spare
+B01.3,Blue,From top,3,P1 DIO · 014 + 125,,,,Spare
+B01.4,Blue,From top,4,P1 DIO · 014 + 125,014,"Probe GP3 [35,4]",yellow,Jumper
+B01.5,Blue,From top,5,P1 DIO · 014 + 125,,,,Spare
+B02.1,Blue,From top,1,P1 CLK · 013 + 124,124,B top CK,orange,Top header
+B02.2,Blue,From top,2,P1 CLK · 013 + 124,,,,Spare
+B02.3,Blue,From top,3,P1 CLK · 013 + 124,,,,Spare
+B02.4,Blue,From top,4,P1 CLK · 013 + 124,013,"Probe GP2 [35,3]",orange,Jumper
+B02.5,Blue,From top,5,P1 CLK · 013 + 124,,,,Spare
+B03.1,Blue,From top,1,Unused,,,,Spare
+B03.2,Blue,From top,2,Unused,,,,Spare
+B03.3,Blue,From top,3,Unused,,,,Spare
+B03.4,Blue,From top,4,Unused,,,,Spare
+B03.5,Blue,From top,5,Unused,,,,Spare
+B04.1,Blue,From top,1,Unused,,,,Spare
+B04.2,Blue,From top,2,Unused,,,,Spare
+B04.3,Blue,From top,3,Unused,,,,Spare
+B04.4,Blue,From top,4,Unused,,,,Spare
+B04.5,Blue,From top,5,Unused,,,,Spare
+B05.1,Blue,From top,1,P1 TX · 011 + 130,130,"B GP1 · p2 [56,2]",green,Jumper
+B05.2,Blue,From top,2,P1 TX · 011 + 130,,,,Spare
+B05.3,Blue,From top,3,P1 TX · 011 + 130,,,,Spare
+B05.4,Blue,From top,4,P1 TX · 011 + 130,011,"Probe GP0 [35,1]",green,Jumper
+B05.5,Blue,From top,5,P1 TX · 011 + 130,,,,Spare
+B06.1,Blue,From top,1,P1 RX · 012 + 131,012,"B GP0 · p1 [56,1]",blue,Jumper
+B06.2,Blue,From top,2,P1 RX · 012 + 131,,,,Spare
+B06.3,Blue,From top,3,P1 RX · 012 + 131,,,,Spare
+B06.4,Blue,From top,4,P1 RX · 012 + 131,131,"Probe GP1 [35,2]",blue,Jumper
+B06.5,Blue,From top,5,P1 RX · 012 + 131,,,,Spare
+B07.1,Blue,From top,1,Unused,,,,Spare
+B07.2,Blue,From top,2,Unused,,,,Spare
+B07.3,Blue,From top,3,Unused,,,,Spare
+B07.4,Blue,From top,4,Unused,,,,Spare
+B07.5,Blue,From top,5,Unused,,,,Spare
+B08.1,Blue,From top,1,Unused,,,,Spare
+B08.2,Blue,From top,2,Unused,,,,Spare
+B08.3,Blue,From top,3,Unused,,,,Spare
+B08.4,Blue,From top,4,Unused,,,,Spare
+B08.5,Blue,From top,5,Unused,,,,Spare
+B09.1,Blue,From top,1,Unused,,,,Spare
+B09.2,Blue,From top,2,Unused,,,,Spare
+B09.3,Blue,From top,3,Unused,,,,Spare
+B09.4,Blue,From top,4,Unused,,,,Spare
+B09.5,Blue,From top,5,Unused,,,,Spare
+B10.1,Blue,From top,1,Unused,,,,Spare
+B10.2,Blue,From top,2,Unused,,,,Spare
+B10.3,Blue,From top,3,Unused,,,,Spare
+B10.4,Blue,From top,4,Unused,,,,Spare
+B10.5,Blue,From top,5,Unused,,,,Spare
+B11.1,Blue,From top,1,Unused,,,,Spare
+B11.2,Blue,From top,2,Unused,,,,Spare
+B11.3,Blue,From top,3,Unused,,,,Spare
+B11.4,Blue,From top,4,Unused,,,,Spare
+B11.5,Blue,From top,5,Unused,,,,Spare
+B12.1,Blue,From top,1,Unused,,,,Spare
+B12.2,Blue,From top,2,Unused,,,,Spare
+B12.3,Blue,From top,3,Unused,,,,Spare
+B12.4,Blue,From top,4,Unused,,,,Spare
+B12.5,Blue,From top,5,Unused,,,,Spare
+B13.1,Blue,From top,1,Unused,,,,Spare
+B13.2,Blue,From top,2,Unused,,,,Spare
+B13.3,Blue,From top,3,Unused,,,,Spare
+B13.4,Blue,From top,4,Unused,,,,Spare
+B13.5,Blue,From top,5,Unused,,,,Spare
+B14.1,Blue,From top,1,Unused,,,,Spare
+B14.2,Blue,From top,2,Unused,,,,Spare
+B14.3,Blue,From top,3,Unused,,,,Spare
+B14.4,Blue,From top,4,Unused,,,,Spare
+B14.5,Blue,From top,5,Unused,,,,Spare
+B15.1,Blue,From top,1,Unused,,,,Spare
+B15.2,Blue,From top,2,Unused,,,,Spare
+B15.3,Blue,From top,3,Unused,,,,Spare
+B15.4,Blue,From top,4,Unused,,,,Spare
+B15.5,Blue,From top,5,Unused,,,,Spare
+B16.1,Blue,From top,1,Unused,,,,Spare
+B16.2,Blue,From top,2,Unused,,,,Spare
+B16.3,Blue,From top,3,Unused,,,,Spare
+B16.4,Blue,From top,4,Unused,,,,Spare
+B16.5,Blue,From top,5,Unused,,,,Spare
+B17.1,Blue,From top,1,Unused,,,,Spare
+B17.2,Blue,From top,2,Unused,,,,Spare
+B17.3,Blue,From top,3,Unused,,,,Spare
+B17.4,Blue,From top,4,Unused,,,,Spare
+B17.5,Blue,From top,5,Unused,,,,Spare

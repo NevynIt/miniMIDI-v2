@@ -1,5 +1,115 @@
 # Shared miniMIDI bench
 
+**21 December 2026 · Rebuild in progress.** Jill released the three-YD rig for teardown and is assembling the Wired R9 panel. No hardware is available to agents during the rebuild. R85 recorded the last silent handback at 01:19:46 UTC with SWD deselected and all UART bridges off. The old port, slot, power and wiring records below are historical.
+
+When Jill makes hardware available, identify the actual probe, targets, connections and power sources before operating them. The four-port Zero still needs physical qualification in R49. R50 remains on hold for the WeAct USB checks. [R52](../orchestration/rounds/PLAN.md#r52--probe-hub--l--commission-the-breadboard-rig-peripherals-and-four-probe-ports) follows both results and Jill’s confirmation of the new wiring. Jill has mounted the components on the R9 print. The new wiring is proposed and has not been commissioned.
+
+<a id="wired-r9d-proposal-for-the-rebuild"></a>
+
+<a id="wired-r9e-proposal-for-the-rebuild"></a>
+
+<a id="wired-r9f-proposal-for-the-rebuild"></a>
+
+## Wired R9g proposal for the rebuild
+
+Keep the glued panel intact. Follow the [wiring order](r9g/order.csv), [jumper quantities](r9g/picks.csv), [pin functions](r9g/pins.csv) and [lead IDs](r9g/wires.csv). The [white SYB-46](r9g/holes.csv) handles shared signals, most of A and the D UART pair. The [red and blue minis](r9g/probe-minis.csv) handle the two YDs. The [green mini](r9g/mini.csv) stays on top for the DAC. These tables describe a proposed harness. Verify it against the installed boards before using it.
+
+**The B and C labels have exchanged places since R9e.** In Jill’s underside photo the SD opening and A’s native USB are at the top and the probe is at the bottom. The YD on the right beside blue is B on P1. The left YD beside red is C on P4. These are position names for this drawing. Check the actual board identities and port assignments in R49 and R52. Do not infer firmware, USB identity or device availability from the map.
+
+**Follow the [endpoints](r9g/endpoints.csv) and [shared strips](r9g/shared-strips.csv).** For a connection marked “Two pins” in the guide, a direct jumper or any spare isolated strip for that pair works. Colours, lengths and intermediate holes are suggestions. Keep distinct signals isolated. On white, the four boards share GP2 on U01, GP3 on U03, GP8 on U05, GP9 on U09 and GP4/5/6 on U11/U13/U15 respectively. The OLED is a separate pair on A GP36/37. Keep GP7, GP26 and GP28 on the targets open.
+
+**LED data on A.** Jill confirmed 3.3 V data for this strip. Lead 093 runs from A GP14 (H1.20) through the series resistor near DIN to the white strip input. Use 095 for the protected 5 V feed and 096 for its rated return. Leave the old R9f driver connections 094, 101 and 102 out. Check 093 again when carrying progress forward. The strip takes no signals from C.
+
+### Probe first
+
+With all power and USB cables removed, check [which five holes are connected](https://learn.sparkfun.com/tutorials/how-to-use-a-breadboard/all) and verify isolation between strips. Ignore both outer rails. In the photo the panel grid counts columns from the left and rows from the probe edge. Keep the original SYB numbering, counting columns from the right and holes from the bottom in each bank. L is above the gap and U below. The upper left contact is L23.5. On red count columns from the left and holes down from the white board. On blue count rows from the top and holes left from the outer right. Keep each pair on one side of the centre gap.
+
+Fit 001 from probe ground to U23.1. Use U23.2 for B, .3 for A, .4 for the ground bridge to L14.3 and .5 for C. Leave all debug 3V3 pins open. Orange is SWCLK and yellow SWDIO. The proposed strips follow the visible leads. Check the actual strip where plugs obscure the contacts. Each pair of female–male jumpers meets on a single strip.
+
+| Probe | Target | Orange SWCLK | Yellow SWDIO | Green TX → target RX | Blue RX ← target TX |
+|---|---|---|---|---|---|
+| P1 | Blue B | GP2 via B02 | GP3 via B01 | GP0 via B05 to GP1 | GP1 via B06 from GP0 |
+| P2 | White A | GP6 via L22 | GP7 via L23 | GP4 via L09 to GP33 | GP5 via L10 from GP32 |
+| P3 | D | Leave probe GP11 open | Leave probe GP12 open | GP9 via L15 to GP1 | GP10 via L17 from GP0 |
+| P4 | Red C | GP28 via R02 | GP29 via R01 | GP26 via R05 to GP1 | GP27 via R06 from GP0 |
+
+The red mini needs to leave the short edge of the probe accessible for GP9 and GP10. Orange also marks I²C SCL, SPI clock and I²S and TDM bit clocks. I²S word select is white and TDM frame sync is blue. Check pin labels on the orange 3V3 and USB D− leads. The length estimates use the nominal 210 mm panel, the photographed placements and bend allowance. Check the actual paths before tying wires. The two 20 cm female–female leads are for USB data.
+
+**D ground.** The 0 V bar in the guide represents separate terminals with a shared return. Run 010 directly from D GND to its own rated return and 008 from the reference terminal to L14.2. For USB setup without a bar, use one temporary black 20 cm female–male jumper from D GND to L14.1 in place of 010. Keep 009 disconnected. Before fitting the external pair, power down, remove D’s USB and that temporary jumper, and verify 008 and 010. The [Zero power notes](https://www.waveshare.com/wiki/RP2040-Zero) describe the direct USB supply connection. Use a protected distribution block for load feeds and returns. R9f retires splice leads 006, 007 and 122. The numbered second halves of split jumpers are 124–149.
+
+### What stays connected
+
+A is the main instrument. Native USB alone is enough for the standalone design. Jill plans to fit all peripherals from the start. The [wiring checklist by configuration](r9g/configurations.csv) groups the wire numbers by what is fitted to the panel. Positions below are from the top with the SD opening toward you.
+
+| Fit | Board and function | Wiring |
+|---|---|---|
+| Standard panel | A · front centre WeAct RP2350B. Synth, effects, sequencer, routing, storage and local controls | SD GP10–13, OLED GP36/37, strip DIN from GP14, mic 1 GP21 and amp GP20 with common GP18/19 clocks. The separate rear inlet supplies the protected load branches. |
+| Common to any stack | A and each participating peer | Common ground, GP2/3 I²C, GP8/9 TDM clocks from A and GP4/5/6 data. Each peer has a removable branch to the same white SYB-46. |
+| Second computer | C · rear left YD beside red | Its own computer USB cable supplies power and data. C has no 5 V jumper. Mic 2 uses C’s GP18/19 and GP21. |
+| Hub test | B · rear right YD beside blue | Its USB connection to the red hub supplies power and data after the hub checks. A hosts the hub. Keep 091–092 open pending R50. |
+| Extra compute | D · front left Zero | UART and ground for service. Use setup USB with 009 off or the separate 009–010 pair after power checks. |
+| Bench service | Rear centre Zero probe | P2 A, P1 B, P4 C, P3 D (UART and reference only). Use only the ports for connected targets. Verify in R49. |
+| Fitted option | Stereo line out on A | Include 106–110 on the full panel. Keep the speaker independent. The DAC remains optional for software. |
+
+For a fixed multi-board bench, keep the links for all powered participants and choose roles in software. Isolate signal branches to unpowered boards. In the initial separate-lane layout A writes GP4, C writes GP5 and B writes GP6. D can receive. Its audio return needs a separately verified assignment before transmission. GP7, GP26 and GP28 remain reserved. The physical checks for R52 still cover all four targets.
+
+### Red hub on A’s right-hand USB-C socket
+
+Jill reports that the red bus-powered hub worked on USB-C without added CC connections. Use this specific plug as a fixed connection. The old black hub and the self-powered hub on the old C were separate devices. Leave the USB-A option unused. Retain the lead with slack, label the socket **RED HUB ONLY** and power down before changing cables. A normal [USB-C source uses CC and controls VBUS on attachment](https://www.ti.com/document-viewer/lit/html/SSZT748/GUID-8EF72458-ECA3-4FF5-86B1-AFA60AEFF352). This fixture is specific to the tested pairing.
+
+In the new underside photo the socket is at right. Read the pads from bottom to top. Check the actual labels.
+
+| Pad | Lead | Other end |
+|---|---|---|
+| G | 123 black | HUB return on the 0 V bar, directly. Use black 090 between A H1.3 and its own adjacent reference terminal on that bar. |
+| D+ | 088 yellow | A GP16 H1.22 |
+| D− | 089 orange | A GP17 H1.23 |
+| V | 121 red | Dedicated switched, current-limited, reverse-blocking 5 V output from the protected distribution block |
+
+Lead 121 is isolated until the switched output is available and checked. [Example switch function](https://www.ti.com/product/TPS2553). A passive splitter alone lacks that protection. Keep A’s native VBUS, all other USB sources and the bench 5 V separate. Start the fixed branch with A ready and turn it off before removing A power. Keep signals off unpowered boards, including B. No PC or charger on this right-hand port.
+
+For the full harness, identify 118 panel leads, 11 for connection or verification after checks and 14 to leave open (057–060, 091–092 and 111–118). The full view selects D’s external supply with its setup USB removed. R50 still needs power, load, recovery and enumeration checks. Check the red hub empty, then with one suitable load. The [old APC descriptor](../probe-hub/docs/quiet-bench-results.md#usb-surfaces-and-host-drivers) declared a 500 mA maximum. Actual draw was not measured. A conventional [USB 2.0 bus-powered hub](https://www.alsa-project.org/files/pub/datasheets/usb/usb_20.pdf#page=199) budgets 100 mA per downstream port. Check the actual per-port and aggregate ratings. Use a separate rated path when needed for APC testing.
+
+### Fitted DAC and rear supply inlet
+
+View the top with the SD opening and A’s native USB facing you. Jill has already glued the rear inlet and the green mini breadboard. Leave both in place.
+
+- **Optional line out.** The 17-row mini sits above the amp with its gap running front to back. Keep the jack pointing rearward. Its cable exits between the probe and the power inlet. Thread leads 106–110 individually through the mesh immediately left of the amp at about X133 Y132 from the rear left on top (X133 Y78 in the underside photo, measured from its upper left). Check the opening is free underneath. Check clearance near the white SYB-46.
+- **External supply.** The second green USB-C breakout sits between the probe and B and faces the rear. It takes the white supply cable. Check the actual markings and polarity. Expected left to right on top is G, D+, D−, V. The new underside photo keeps this left-to-right order. Support the connector and strain-relieve the cable.
+- **One supply port.** Use only a verified regulated 5 V power-only port. Check its current rating, total load and protection first. Use 119 black G and 120 red V for the rated, insulated distribution block. Insulate both data pins individually. The separate right socket uses only the protected hub output described above. Never feed the hub brick voltage into the panel or parallel USB supplies. Leave the strip, amp and D supply off until the load budget is verified. D may only use its external feed when USB is disconnected.
+
+### A local audio
+
+Use the [WeAct pinout](https://github.com/WeActStudio/WeActStudio.RP2350BCoreBoard/blob/main/HDK/RP2350B_PINOUT.png) and [schematic](https://github.com/WeActStudio/WeActStudio.RP2350BCoreBoard/blob/main/HDK/RP2350B_SCH.pdf). A supplies the local I²S clocks. The shared TDM bus has its own GP8 and GP9 clocks.
+
+| A header | Function | Destination |
+|---|---|---|
+| GP18 · H1.24 | I²S BCLK out | L02.1 feeds Mic 1 SCK on .2, amp BCLK on .3 and DAC BCLK on .4 |
+| GP19 · H1.25 | I²S word select out | L04.1 feeds Mic 1 WS on .2, amp LRC on .3 and DAC WSEL on .4 |
+| GP20 · H1.26 | Speaker data out | MAX98357A DIN via L07 |
+| GP21 · H1.27 | Mic 1 data in | Mic 1 SD via L13 |
+| GP22 · H1.28 | Stereo line data out | WCMCU-1334 DIN only, independent of the speaker |
+
+For the optional A and DAC trial alone use leads **002, 003, 008, 079, 081 and 106–110** plus **119–120** for the separate supply inlet. A H1.4 ground goes to L12.1. Bridge L12.5 to L14.5 and return L14.2 to the external supply 0 V. Run a separate protected regulated 5 V branch to the module’s VIN and its return to digital GND after verifying the module rating. Leave 3Vo unconnected. Keep the two amplifier outputs isolated from ground and the DAC. The 3.5 mm jack feeds a line input. Keep any unpowered peripheral disconnected from driven signals.
+
+On the top face, read down the DAC’s nine-pin right side from the jack. Verify that Rout starts at the rearmost row 01 before using these numbers. If it starts lower, shift all row numbers accordingly. Each M-Rxx.5 denotes the outermost right hole on that strip. Verify continuity with all power removed. If the holes are covered, lift only the plug-in DAC and seat it two holes left in the same rows, still straddling the gap. If it cannot seat freely use insulated female jumpers directly on the five marked pins.
+
+| Green mini, top | Pin | Lead | Other end |
+|---|---|---|---|
+| M-R01–03 | Rout, AGND, Lout | Open | Use the stereo jack |
+| M-R04.5 | BCLK | 106 orange | White SYB-46 L02.4 from GP18 |
+| M-R05.5 | DIN | 108 yellow | A GP22 directly |
+| M-R06.5 | WSEL | 107 white | White SYB-46 L04.4 from GP19 |
+| M-R07.5 | GND | 109 black | Supply 0 V |
+| M-R08 | 3Vo | Open | Regulator output |
+| M-R09.5 | VIN | 110 red | Protected regulated 5 V, connect last |
+
+The shorter left row reads DEEM, PLL, SF0, MUTE, SF1, SCLK from the jack down. Check the actual board’s pull-downs before relying on defaults. The [NXP UDA1334A datasheet, sections 8.1 and 8.6](https://www.nxp.com/docs/en/data-sheet/UDA1334ATS.pdf) specifies low PLL and SCLK for 48 kHz audio, low SF0 and SF1 for I²S, low DEEM for normal response and high MUTE for silence. [Adafruit’s reference breakout](https://learn.adafruit.com/adafruit-i2s-stereo-decoder-uda1334a/pinouts) illustrates the supply and control functions. The module in Jill’s photo is a different PCB.
+
+The proposed firmware uses 48 kHz Philips I²S with two 32-bit slots, 3.072 MHz BCLK and a one-bit delay. When the DAC is fitted, verify a synchronized GP22 output, startup silence, L/R channel order and independent speaker and line mute. Check the three clock loads as they are added. Current firmware support and physical results remain unverified. Keep U17, U19 and U21 empty. The service and Panic candidates on GP26 and GP28 still need electrical checks. Leave the GP27 adapter open and the hub detached pending R50.
+
+## Previous bench records
+
 **Reduced YD bench · 20 December 2026, after R45.** Jill removed B’s OLED, the PIO USB port and its hub. The inventory below predates removal. Treat A’s GP16/17 host route and B’s hub connection as absent. Verify target power independently before using a probe slot, particularly B. Check A’s native PC link and C’s separate native host path to the APC only when needed. A previous hub inventory cannot confirm either path now. Keep the existing wiring and installed probe intact.
 
 For [R82–R85](../orchestration/rounds/PLAN.md#r82--dsp-vm--m--measure-soft-keys-and-duo-on-one-yd), reserve the whole YD bench for one owner. Use digital comparisons, protect media and leave unused pins idle. Record the actual target, limitations and verified silent release with SWD deselected and bridges off. The physical OLED check moves to R61 after commissioning in R52.
