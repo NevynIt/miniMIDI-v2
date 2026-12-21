@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { banks } from "./r98/pack.mjs";
 
 // Only these two complete, regenerated MIT banks are release assets. No
@@ -19,6 +20,16 @@ function inspect(dir) {
     assert(!f.isSymbolicLink(), path);
     if (f.isDirectory()) {
       inspect(path);
+      continue;
+    }
+    // Optional live download. Keep the extension guard for every other ZIP
+    // and reject any bytes outside the checked public release.
+    if (path === "./dist/R115.zip") {
+      const release = JSON.parse(readFileSync("r115/results/checks.json"));
+      const actual = createHash("sha256")
+        .update(readFileSync(path))
+        .digest("hex");
+      assert.equal(actual, release.archiveSha256, path);
       continue;
     }
     if (originals.has(path)) {
@@ -43,6 +54,7 @@ function inspect(dir) {
         /^\.\/r90\/((card|controls|replay)\.cpp|(check|compile|card|native|link)\.sh|size\.py|setup\.lua|results\/links\.csv)$/.test(
           path,
         ) ||
+        /^\.\/r115\/(alpha\.cpp|(engines|build)\.sh)$/.test(path) ||
         /^\.\/r98\/(mmb1\.hpp|(example|check|web)\.cpp|(check|wasm)\.sh)$/.test(
           path,
         ) ||

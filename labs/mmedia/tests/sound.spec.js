@@ -269,6 +269,7 @@ test("the header stays accessible on narrow routes and in both modal players", a
     "#compare",
     "#r90",
     "#r98",
+    "#r115",
     "player",
     "sampler",
   ]) {
@@ -561,5 +562,44 @@ test("the concert audition uses the pinned attacks, cancels pending strikes and 
   await signal(page);
   await page.click("#reedBack");
   await silent(page);
+  expect(errors).toEqual([]);
+});
+
+test("card studio switches actual engines, stops on navigation and keeps device output offline", async ({
+  page,
+}) => {
+  const errors = await monitor(page);
+  await page.addInitScript(() => {
+    navigator.requestMIDIAccess = () => {
+      throw Error("Unexpected MIDI request");
+    };
+  });
+  await page.goto("/");
+  await page.click("#studioLink");
+  await expect(page.locator('[data-engine="usb"]')).toHaveCount(0);
+  await expect(page.locator("#r115")).not.toContainText("N8-C5");
+  await page.click("#cardPlay");
+  expect(await page.evaluate(() => window.starts.length)).toBe(0);
+  await toggle(page, true);
+  await page.click("#cardPlay");
+  await signal(page);
+  expect(await lastChannels(page)).toEqual([[96000, 48000, "df012e12"]]);
+  await page.click('[data-engine="model"]');
+  await silent(page);
+  await page.click("#cardPlay");
+  await signal(page);
+  expect(await lastChannels(page)).toEqual([
+    [96000, 48000, "8626e3cc"],
+    [96000, 48000, "58859586"],
+  ]);
+  await mute(page);
+  await toggle(page, true);
+  await page.click("#cardPlay");
+  await signal(page);
+  await page.click("#reedBack");
+  await silent(page);
+  await page.click("#studioLink");
+  await expect(page.locator("#cardCursor")).toBeHidden();
+  await expect(page.locator("#cardPlay")).toBeEnabled();
   expect(errors).toEqual([]);
 });

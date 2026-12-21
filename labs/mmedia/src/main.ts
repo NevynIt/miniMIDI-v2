@@ -3,6 +3,7 @@ import "./sampler.css";
 import "./sound.css";
 import { reedView } from "./reed.js";
 import { nightView } from "./night.js";
+import { cardView } from "./card.js";
 import { concertView } from "./concert.js";
 import { attachSampler, forgetSet } from "./sampler.js";
 import catalog from "./catalog.json";
@@ -132,7 +133,8 @@ function render(items: Item[], files?: Files) {
     } else if (tile) {
       const [sheet, x, y] = tile;
       art = element("span", "", "cover tile");
-      art.style.backgroundImage = 'url("./soundfonts-' + sheet + '.png")';
+      if (import.meta.env.MODE === "card") art.dataset.sheet = String(sheet);
+      else art.style.backgroundImage = 'url("./soundfonts-' + sheet + '.png")';
       art.style.backgroundPosition = x + "% " + y + "%";
     }
     frame.append(art);
@@ -260,13 +262,15 @@ function route() {
   }
   const reed = location.hash === "#r90";
   const concert = location.hash === "#r98";
-  const detail = reed || concert;
+  const studio = location.hash === "#r115";
+  const detail = reed || concert || studio;
   get("library").hidden = active || detail;
   document.querySelector<HTMLElement>(".intro")!.hidden = detail;
   document.querySelector<HTMLElement>(".tools")!.hidden = detail;
   get("reedBack").hidden = !detail;
   reedView(reed);
   concertView(concert);
+  cardView(studio);
   const toggle = get("toggle") as HTMLAnchorElement;
   toggle.href = active ? "#library" : "#compare";
   toggle.setAttribute(

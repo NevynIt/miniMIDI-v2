@@ -1,0 +1,38 @@
+Night Keys · local opening and MIDI permissions
+
+Open START.HTM directly. The full sample browser and Reed editor live in
+MMEDIA.HTM. APC.HTM is the standalone APC Live simulator. ALPHA.HTM plays
+the eight-bar rehearsal in the simulated R101 player. Each HTML file
+contains its own scripts, sounds, artwork and audio engine. The illustration
+sheets make MMEDIA.HTM larger. Give it time to load on slow drives.
+
+On the MMLAUNCH drive, START.HTM is a separate miniature instrument.
+On the other drive look for miniMIDI / R115-01 / START.HTM. Neither a fixed
+drive letter nor a particular card label is required. Only the trusted
+computer should see the whole card. Do not share or serve the card root.
+
+To use Web MIDI where local files lack permission
+
+1. Save patch. Copy only this verified public studio folder to a new empty
+   folder on your computer. Leave your JSON patch in Downloads.
+2. Open a terminal in the copied folder. With Python 3 installed, run
+   python3 -m http.server 8115 --bind 127.0.0.1
+   On Windows you can use py -3 instead of python3.
+3. Open http://127.0.0.1:8115/START.HTM and choose Open patch. Select your
+   JSON file. The patch contains two numbers and a version, no executable code.
+4. Only with authorization to use the instrument, choose Alpha USB and Find
+   MIDI outputs. Allow access in a Web MIDI browser. Select the confirmed
+   computer-facing Keys output (cable 2, counting from zero). Do not use
+   Panel. Use a stopped, factory Reed route with no competing controller.
+5. Enable sound, then Play chord. The selected MIDI output gets CC73 and
+   CC72 and six note pairs. There is no browser audio on this route. Stop
+   releases this page's notes. Live's Shift + Stop is global Panic. The two
+   envelope values stay in the current state until changed. No save command
+   goes to the device. Returning to Browser does not alter Alpha.
+6. Stop, close the page, then press Ctrl+C in the terminal. With no available
+   output, keep the patch and play Browser or Alpha simulation locally.
+
+The optional loopback server only serves static files. It does not proxy
+MIDI. Catalog source and attribution links lead to external sites if opened.
+Folder access, the MIDI output and APC controller connections are optional.
+The original Reed editor models card saves in memory. Keep edits by export.
