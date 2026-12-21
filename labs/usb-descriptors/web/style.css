@@ -1619,3 +1619,36 @@ header .mast {
 .mm-examples {padding:16px 0; border-top:1px solid var(--line); margin-top:28px}
 .mm-examples summary {font-weight:650;cursor:pointer}
 .mm-examples div {display:flex;flex-wrap:wrap;gap:14px;padding-top:12px}
+
+/* R127 · Two independent native ports, simulated in WebAssembly */
+.bridge127 { margin-bottom: 16px; }
+.bridge127 h2 { font-size: clamp(24px, 3vw, 32px); line-height: 1.1; letter-spacing: -.05em; margin: 0; }
+.bridge127 .h79-small { margin-top: 0; }
+.r127-facts, .r127-desk small, .r127-desk span { font: bold 12px/1.35 var(--mono); }
+.r127-facts { color: #15574b; }
+.r127-setup { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) auto; gap: 12px; align-items: end; margin: 18px 0; }
+.r127-setup button { min-height: 42px; }
+.r127-setup label { min-width: 0; }
+.r127-setup select { margin-top: 4px; background: white; font-size: 14px; }
+.r127-duo { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+.r127-desk { --tone: var(--lime); background: var(--night); color: white; padding: 16px; border-radius: 12px; min-width: 0; }
+.r127-desk + .r127-desk { --tone: #9ee4fa; }
+.r127-desk > div:not(.r127-track) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.r127-desk span { color: var(--tone); }
+.r127-desk button { color: var(--night); background: var(--tone); border: none; font-size: 13px; min-height: 36px; padding: 0 12px; }
+.r127-desk button:disabled { opacity: .76; }
+.r127-wave { margin: 12px 0 15px; color: var(--tone); }
+.r127-wave svg { width: 100%; height: 62px; display: block; }
+.r127-track { height: 5px; background: #355354; margin-top: 12px; border-radius: 5px; }
+.r127-track i { display: block; height: 100%; background: var(--tone); border-radius: 5px; }
+.r127-track.bad i { background: #ff9774; }
+#r127-result { margin: 12px 0 6px; font-weight: 600; }
+.bridge127 details { font-size: 13px; }
+.bridge127 summary { cursor: pointer; color: var(--green); }
+.bridge127 details p { margin: 8px 0 0; max-width: 84ch; }
+@media (max-width: 810px) {
+  .r127-setup { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .r127-setup button { padding: 0 8px; }
+}
+@media (max-width: 700px) { .r127-duo { grid-template-columns: 1fr; } }
+@media (max-width: 445px) { .r127-setup { grid-template-columns: 1fr; gap: 8px; } }

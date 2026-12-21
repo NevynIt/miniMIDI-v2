@@ -277,6 +277,60 @@
           Real WeAct boot, sound, wiring and recovery still need a board check.</p>
       </section>
       <section id="hub-view" aria-labelledby="hub-title" hidden>
+        <section class="h79-pane bridge127" aria-labelledby="r127-title">
+          <div class="h79-bar">
+            <div>
+              <p class="h79-small">R127　/　Two USB links · Offline simulation</p>
+              <h2 id="r127-title">Two players, one pulse</h2>
+            </div>
+            <div class="r127-facts">MIDI ⇄ Stereo　·　48 kHz / 16 bit</div>
+          </div>
+          <div class="r127-setup">
+            <label>Stereo route
+              <select id="r127-mode">
+                <option>Straight</option><option>Swap L / R</option><option>Left only</option>
+                <option>Right only</option><option>Mix to both</option>
+              </select>
+            </label>
+            <label>USB intervals · A / C
+              <select id="r127-ppm">
+                <option value="300">+300 / −300 ppm</option><option value="100">+100 / −100 ppm</option>
+                <option value="0">Matched</option><option value="-100">−100 / +100 ppm</option>
+                <option value="-300">−300 / +300 ppm</option>
+              </select>
+            </label>
+            <label>USB playback
+              <select id="r127-correct"><option value="1">Follow feedback</option><option value="0">Ignore feedback</option></select>
+            </label>
+            <button type="button" class="primary" id="r127-run" disabled>Run 40 seconds</button>
+          </div>
+          <div class="r127-duo">
+            <div class="r127-desk">
+              <div><b>Alpha → Charlie</b><span>GP4</span></div>
+              <div class="r127-wave" id="r127-ac"></div>
+              <div><button id="r127-hear-a" type="button" disabled>Preview Charlie</button><small id="r127-fill-a">Alpha playback buffer</small></div>
+              <div class="r127-track"><i></i></div>
+            </div>
+            <div class="r127-desk">
+              <div><b>Charlie → Alpha</b><span>GP5</span></div>
+              <div class="r127-wave" id="r127-ca"></div>
+              <div><button id="r127-hear-c" type="button" disabled>Preview Alpha</button><small id="r127-fill-c">Charlie playback buffer</small></div>
+              <div class="r127-track"><i></i></div>
+            </div>
+          </div>
+          <p role="status" id="r127-result">Run the bridge, then ignore feedback. Enable sound to preview either route.</p>
+          <details>
+            <summary>What the bridge measures</summary>
+            <p>Two independent USB clients share one computer. Alpha sets the wire clock. Each 1 ms block carries
+              48 stereo frames on slots 6/7 and computer MIDI on slot 11. The model varies each USB interval
+              in opposite directions, measured in parts per million (ppm), and checks each signed sample. The bars show the range of buffer fill.</p>
+            <p>Enable sound to hear the alternating notes through the selected route. This separate two-second
+              audition uses the same WebAssembly transport. The stress test stays silent.</p>
+            <p>In the offline duet, a MIDI-triggered rim reached the right channel 144 frames (3 ms) before
+              the matching left click. Both firmware images linked. Physical USB timing and two separate
+              computers remain untested.</p>
+          </details>
+        </section>
         <section class="h79-pane r96" aria-labelledby="r96-title">
           <div class="h79-bar">
             <div>

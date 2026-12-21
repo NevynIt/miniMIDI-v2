@@ -4,6 +4,8 @@
 
 [**Try the musical previews**](https://ai.dweomyr.it/minimidi/usb-descriptors/) · Choose **Enable sound**, then play a preview or interact with the instruments. **Mute sound** cuts the browser output and leaves your edits alone. [Audio sources and web checks](web/SOUND.md)
 
+**[R127 · Two players, one pulse](https://ai.dweomyr.it/minimidi/usb-descriptors/#hub)** · Swap stereo lanes and hear the return. Run 40 simulated seconds with and without USB clock feedback. [Models, two native clients and the R122 recipe](r127/README.md).
+
 **[R96 · Pull the keys mid-note](https://ai.dweomyr.it/minimidi/usb-descriptors/#hub)** · Reconnect a two-cable APC simulator or overflow its input queue. Watch which notes survive and how all 55 lamps return. [Alpha host adapter and offline results](r96/README.md).
 
 **[R88 · Studio + Solo](https://ai.dweomyr.it/minimidi/usb-descriptors/#solo)** · [Pico UF2](artifacts/miniMIDI-Studio-Solo-pico.uf2) · [Pico 2 UF2](artifacts/miniMIDI-Studio-Solo-pico2.uf2) · [Build sizes and recovery](r88/README.md)

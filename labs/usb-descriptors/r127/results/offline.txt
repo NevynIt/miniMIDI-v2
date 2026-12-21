@@ -1,0 +1,68 @@
+A 384 B config, 8 EP directions, 349803 ns, 1536 B DPRAM estimate
+   text	   data	    bss	    dec	    hex	filename
+  55892	      0	  50184	 106076	  19e5c	r127_A.elf
+55896 r127_A.bin
+7b6f6797abe0355daa77d97cb0d24f3b929108bc1b24e1f07d05f0c0697684dc  r127_A.uf2
+C 384 B config, 8 EP directions, 349803 ns, 1536 B DPRAM estimate
+   text	   data	    bss	    dec	    hex	filename
+  62312	      0	  50828	 113140	  1b9f4	r127_C.elf
+62312 r127_C.bin
+6b3de9255fc9738d30481c1890644b06078c90376d209d4797a83d7368b435ba  r127_C.uf2
+A verified UF2 payload + descriptors. Flash 55896 B, static span 58104 B, bus 40960 B, port 4308 B, stack reserve 4096 B, largest app frame 584 B, heap gap 466184 B.
+C verified UF2 payload + descriptors. Flash 62312 B, static span 67020 B, bus 40960 B, port 4308 B, stack reserve 4096 B, largest app frame 632 B, heap gap 195124 B.
+R120 v1 vectors OK, 12288 single-bit corruptions rejected, A100 check=5208c443
+R120 a651c54991da · signed wire fixture matched all 3072 bytes
+No replay into an absent receiver, no stale cleanup, blocked TX overflow recovers after partial write OK
+MIDI opposite D4 velocity and offset, sustain, lease loss, wrap, stale replay, full queue, spill, same-lane rejection, Panic, fresh run OK
+A and C shared R120 blocks preserved Main, Send and Notes. Refused wrong writer, revision, transmission number and duplicate slots.
+Rim starts at offset 47 without rounding, crosses the block boundary and leaves left click intact.
+FIFO starvation, overflow, oversized packet, recovery, alternate zero and 600 split DMA ring copies OK
+bytes port=4308 lane=1604 wire=1536 per-desk. One desktop test, no hardware.
+A period=+0ppm frames=5759520 lead=480 out=144..217 in=144..192 out47/49=27/51 in47/49=0/0 fbQ16=-70..+5553 faults=0 mismatches=0
+C period=+0ppm frames=5759520 lead=480 out=144..217 in=144..192 out47/49=27/51 in47/49=0/0 fbQ16=-70..+5553 faults=0 mismatches=0
+A period=+100ppm frames=5759464 lead=480 out=120..217 in=144..296 out47/49=62/662 in47/49=0/520 fbQ16=-226..+10760 faults=0 mismatches=0
+C period=-100ppm frames=5759528 lead=480 out=122..264 in=89..232 out47/49=599/47 in47/49=568/0 fbQ16=-10963..+5553 faults=0 mismatches=0
+Ignoring feedback (period A=+100ppm, C opposite) first fault at 36879 ms on A
+A period=-100ppm frames=5759528 lead=480 out=122..264 in=89..232 out47/49=599/47 in47/49=568/0 fbQ16=-10963..+5553 faults=0 mismatches=0
+C period=+100ppm frames=5759464 lead=480 out=120..217 in=144..296 out47/49=62/662 in47/49=0/520 fbQ16=-226..+10760 faults=0 mismatches=0
+Ignoring feedback (period A=-100ppm, C opposite) first fault at 32514 ms on C
+A period=+300ppm frames=5759464 lead=480 out=120..217 in=144..296 out47/49=9/1759 in47/49=0/1672 fbQ16=-219..+10768 faults=0 mismatches=0
+C period=-300ppm frames=5759528 lead=480 out=136..264 in=89..232 out47/49=1728/24 in47/49=1720/0 fbQ16=-10852..+5553 faults=0 mismatches=0
+Ignoring feedback (period A=+300ppm, C opposite) first fault at 12338 ms on A
+A period=-300ppm frames=5759528 lead=480 out=137..264 in=89..232 out47/49=1727/23 in47/49=1720/0 fbQ16=-10852..+5553 faults=0 mismatches=0
+C period=+300ppm frames=5759464 lead=480 out=119..217 in=144..296 out47/49=9/1761 in47/49=0/1672 fbQ16=-221..+10864 faults=0 mismatches=0
+Ignoring feedback (period A=-300ppm, C opposite) first fault at 10883 ms on C
+120000 ms per matrix, 287975040 frames verified in total. 5 opposing period cases x 5 matrices x 2 directions, paired PCM16, zero forbidden samples, errors or discontinuities
+Portable ASan/UBSan · 25 short paired cases passed
+TinyUSB A pass 1: CDC, MIDI opposite D4, UAC2 OUT 38208 IN 38160 frames checked, 192 prime frames, feedback 3139749, alt0 and DTR release OK
+TinyUSB A pass 2: CDC, MIDI opposite D4, UAC2 OUT 38208 IN 38160 frames checked, 192 prime frames, feedback 3139749, alt0 and DTR release OK
+CDC A readiness, invalid matrix, Panic, stale arm, expiry, fresh arm, 125 ms heartbeats and full stats OK
+TinyUSB C pass 1: CDC, MIDI opposite D4, UAC2 OUT 38208 IN 38160 frames checked, 192 prime frames, feedback 3139749, alt0 and DTR release OK
+TinyUSB C pass 2: CDC, MIDI opposite D4, UAC2 OUT 38208 IN 38160 frames checked, 192 prime frames, feedback 3139749, alt0 and DTR release OK
+CDC C readiness, invalid matrix, Panic, stale arm, expiry, fresh arm, 125 ms heartbeats and full stats OK
+Mock sysfs · two unique CDC/MIDI/PCM paths. Rejected role swap, path, serial, device number and descriptor mismatches.
+101  straight midi  ·  A→C 24 MIDI events ms 3.000/3.000/3.000  C→A 24 MIDI events ms 3.000/3.000/3.000
+102  straight midi --cut  ·  A→C 6 MIDI events ms 3.000/3.000/3.000  C→A 6 MIDI events ms 3.000/3.000/3.000 pedal + notes retired, peer continued
+Rejected missing all-sound-off on client loss.
+103  straight A  ·  A→C 24 MIDI events ms 3.000/3.000/3.000 · PCM 384000/384000 frames, 48 codes, offset 480, mismatches 0 ms 10.000/10.000/10.000  C→A 24 MIDI events ms 3.000/3.000/3.000 · PCM exact silence
+104  straight C  ·  A→C 24 MIDI events ms 3.000/3.000/3.000 · PCM exact silence  C→A 24 MIDI events ms 3.000/3.000/3.000 · PCM 384000/384000 frames, 48 codes, offset 480, mismatches 0 ms 10.000/10.000/10.000
+105  straight both  ·  A→C 24 MIDI events ms 3.000/3.000/3.000 · PCM 384000/384000 frames, 48 codes, offset 480, mismatches 0 ms 10.000/10.000/10.000  C→A 24 MIDI events ms 3.000/3.000/3.000 · PCM 384000/384000 frames, 48 codes, offset 480, mismatches 0 ms 10.000/10.000/10.000
+106  swap both  ·  A→C 24 MIDI events ms 3.000/3.000/3.000 · PCM 384000/384000 frames, 48 codes, offset 480, mismatches 0 ms 10.000/10.000/10.000  C→A 24 MIDI events ms 3.000/3.000/3.000 · PCM 384000/384000 frames, 48 codes, offset 480, mismatches 0 ms 10.000/10.000/10.000
+107  left both  ·  A→C 24 MIDI events ms 3.000/3.000/3.000 · PCM 384000/384000 frames, 48 codes, offset 480, mismatches 0 ms 10.000/10.000/10.000  C→A 24 MIDI events ms 3.000/3.000/3.000 · PCM 384000/384000 frames, 48 codes, offset 480, mismatches 0 ms 10.000/10.000/10.000
+Rejected one-bit leakage, one-frame slip, local echo, missing release, duplicate strike and mixed runs.
+108  right both  ·  A→C 24 MIDI events ms 3.000/3.000/3.000 · PCM 384000/384000 frames, 48 codes, offset 480, mismatches 0 ms 10.000/10.000/10.000  C→A 24 MIDI events ms 3.000/3.000/3.000 · PCM 384000/384000 frames, 48 codes, offset 480, mismatches 0 ms 10.000/10.000/10.000
+109  mix both  ·  A→C 24 MIDI events ms 3.000/3.000/3.000 · PCM 384000/384000 frames, 48 codes, offset 480, mismatches 0 ms 10.000/10.000/10.000  C→A 24 MIDI events ms 3.000/3.000/3.000 · PCM 384000/384000 frames, 48 codes, offset 480, mismatches 0 ms 10.000/10.000/10.000
+110  straight both --long  ·  A→C 120 MIDI events ms 3.000/3.000/3.000 · PCM 1920000/1920000 frames, 304 codes, offset 480, mismatches 0 ms 10.000/10.000/10.000  C→A 120 MIDI events ms 3.000/3.000/3.000 · PCM 1920000/1920000 frames, 304 codes, offset 480, mismatches 0 ms 10.000/10.000/10.000
+111  onset both  ·  A→C 96 MIDI events ms 3.000/3.000/3.000 · PCM 384000/384000 frames, 48 codes, offset 480, mismatches 0 ms 10.000/10.000/10.000 · rim minus click frames min/median/max -144/-144/-144 · MIDI minus PCM submit ms 0.000/0.000/0.000  C→A 96 MIDI events ms 3.000/3.000/3.000 · PCM 384000/384000 frames, 48 codes, offset 480, mismatches 0 ms 10.000/10.000/10.000 · rim minus click frames min/median/max -144/-144/-144 · MIDI minus PCM submit ms 0.000/0.000/0.000
+Rejected a damaged rim in the right capture channel.
+MODEL straight midi cut · ms p50/p99/max at client API
+A→C 6 MIDI events ms 3.000/3.000/3.000
+C→A 6 MIDI events ms 3.000/3.000/3.000 pedal + notes retired, peer continued
+MODEL swap both full · ms p50/p99/max at client API
+A→C 24 MIDI events ms 3.000/3.000/3.000 · PCM 384000/384000 frames, 48 codes, offset 480, mismatches 0 ms 10.000/10.000/10.000
+C→A 24 MIDI events ms 3.000/3.000/3.000 · PCM 384000/384000 frames, 48 codes, offset 480, mismatches 0 ms 10.000/10.000/10.000
+MODEL swap both full · no shared timestamps
+A→C 24 MIDI events · PCM 384000/384000 frames, 48 codes, offset 480, mismatches 0
+C→A 24 MIDI events · PCM 384000/384000 frames, 48 codes, offset 480, mismatches 0
+R127 live static page · native/WASM match all ten stereo clips and two 40 s trials. Keys, gate and width 1366/780/390/320 passed. No audio context or board API.
+Clean staged-source rebuild from local pinned Git objects · both UF2s byte-identical by cmp. Relinked both native Linux clients. Rechecked budgets, TinyUSB in memory and musical fixtures.

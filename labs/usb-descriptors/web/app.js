@@ -969,6 +969,7 @@ try {
 
 // R79 · All inventory, admission, clock and completion state comes from C++.
 function hubWorkbench(module) {
+  bridgeWorkbench(module, stop);
   const request = module.cwrap("hubRun", "string", ["string", "number", "number", "number", "string"]);
   const rehearse = module.cwrap("r96Replay", "string", ["number"]);
   for (const [mode, id] of ["r96-pull", "r96-flood"].entries()) {
@@ -1426,3 +1427,85 @@ function sessionTrace() {
   buttons[1].click();
 }
 sessionTrace();
+
+// R127 · Reference samples cross the pinned R120 slots inside the WASM model.
+function bridgeWorkbench(m, stopClock) {
+  const stress = m.cwrap("r127Run", "string", ["number", "number", "number"]);
+  const mode = $("r127-mode"), ppm = $("r127-ppm"), feedback = $("r127-correct");
+  const button = $("r127-run"), result = $("r127-result");
+  const tracks = $$(".r127-track");
+  const listen = [$("r127-hear-a"), $("r127-hear-c")];
+  const clips = [];
+  let generation = 0;
+  function paint() {
+    for (const [j, id] of ["r127-ac", "r127-ca"].entries()) {
+      const ptr = m._r127Play(mode.selectedIndex, j) / 2;
+      if (!ptr) throw Error("No stereo return");
+      const samples = clips[j] = m.HEAP16.slice(ptr, ptr + 192000);
+      const points = [];
+      for (let ch = 0; ch < 2; ch++) {
+        const y = ch * 32 + 15;
+        points.push('<text x="0" y="' + (y + 4) + '" font-size="12">' + "LR"[ch] + "</text>");
+        for (let x = 0; x < 128; x++) {
+          let peak = 0;
+          for (let f = 750 * x; f < 750 * (x + 1); f++) peak = Math.max(peak, Math.abs(samples[2*f+ch]));
+          const height = Math.max(1, peak / 210);
+          points.push('<rect x="' + (18 + 3*x) + '" y="' + (y - height/2) + '" width="2" height="' + height + '"/>');
+        }
+      }
+      $(id).innerHTML = '<svg aria-hidden="true" viewBox="0 0 402 62" preserveAspectRatio="none" fill="currentColor">' + points.join("") + "</svg>";
+    }
+  }
+  function toggle() { listen.forEach(b => b.disabled = !mmSound.enabled); }
+  listen.forEach((b, j) => b.onclick = () => {
+    stopClock();
+    mmSound.pcm(clips[j], false, 2);
+  });
+  document.addEventListener("mm-sound-change", toggle);
+  function reset() {
+    generation++;
+    button.disabled = false;
+    button.textContent = "Run 40 seconds";
+    tracks.forEach((t, i) => {
+      t.firstChild.style.cssText = "width:0";
+      $("r127-fill-" + "ac"[i]).textContent = (i ? "Charlie" : "Alpha") + " playback buffer";
+    });
+  }
+  for (const select of [mode, ppm, feedback]) select.onchange = () => {
+    mmSound.stop();
+    reset();
+    if (select === mode) paint();
+    result.textContent = "Run the bridge to check the new settings.";
+  };
+  button.onclick = () => {
+    stopClock();
+    const ticket = ++generation;
+    button.disabled = true;
+    result.textContent = "Comparing signed stereo frames in both directions…";
+    function step(first) {
+      if (ticket !== generation) return;
+      const stats = JSON.parse(stress(first ? mode.selectedIndex : -1, +ppm.value, +feedback.value));
+      button.textContent = Math.ceil(stats.ms / 1000) + " / 40 s";
+      for (const [i, desk] of [stats.a, stats.c].entries()) {
+        const [low, high] = desk.out;
+        const t = tracks[i];
+        t.classList.toggle("bad", !!desk.fault);
+        t.firstChild.style.marginLeft = low / 3.84 + "%";
+        t.firstChild.style.width = (high - low) / 3.84 + "%";
+        $("r127-fill-" + "ac"[i]).textContent = low + "–" + high + " / 384 frames";
+      }
+      const fault = stats.a.fault || stats.c.fault;
+      if (!fault && stats.ms < 40000) return requestAnimationFrame(() => step(false));
+      button.disabled = false;
+      button.textContent = "Run 40 seconds";
+      result.textContent = fault ?
+        (stats.a.fault ? "Alpha" : "Charlie") + " lost continuity after " + (fault / 1000).toFixed(3) + " s. Follow feedback and replay." :
+        "40 s · " + number(stats.a.frames + stats.c.frames) + " frames compared · " + stats.errors + " mismatches · " +
+        number(stats.a.changes + stats.c.changes) + " adjusted USB packets.";
+    }
+    requestAnimationFrame(() => step(true));
+  };
+  reset();
+  paint();
+  toggle();
+}

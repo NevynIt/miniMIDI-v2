@@ -6,6 +6,7 @@
 
 | Example | Source |
 |---|---|
+| Two players, one pulse | Alternating PCM16 notes through the selected R120 routing matrix in WASM. The two stereo previews are separate from the silent signed-frame test. |
 | Profile and Pocket Studio | A pluck per configured MIDI port, repeated for each stereo pair. Pocket Studio uses its four white-key chord. |
 | Live bench and Results | Existing USB capture. Solo the six-voice synth, wet or dry signal and individual test tones. |
 | Studio and Ensemble | Each instrument tab offers its matching Studio performance. In **Simulate Pico**, the active project feeds the output directly from WASM. |
