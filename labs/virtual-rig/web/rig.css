@@ -180,6 +180,9 @@ a.preset:hover b { color:var(--hue) }
 .drums button { height:110px; touch-action:none }
 .ivories button.held,.drums button.held { background:var(--hue); color:#12161a }
 .board { max-width:1020px; margin:auto }
+.apc-options { max-width:1020px; margin:0 auto 12px; display:flex; flex-wrap:wrap; gap:14px; align-items:center; font-size:14px }
+.apc-options label { display:flex; align-items:center; gap:6px }
+.apc-options select { padding:5px 8px; width:auto; font-size:14px }
 .controllerinfo { grid-template-columns:1.3fr 1fr 1fr; margin-top:24px }
 .controllerinfo .box { margin:0 }
 .controllerinfo .caption { margin-bottom:9px }

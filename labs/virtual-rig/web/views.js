@@ -133,6 +133,7 @@ function controller(rig) {
   `<div class="surfaces" aria-label="APC modes">${['Play','Patchbay','Steps','Lanes','Patterns','Mixer','Sends'].map(name=>
     `<button data-mode="${name}" aria-pressed="${name==='Play'}">${name}</button>`).join('')}</div>
   <div id="surfaceInfo" hidden><strong></strong><span></span></div>
+  <div class="apc-options"><label>Pad print <select id="pad-print"><option value="">None</option><option value="coords">A1–H5</option><option value="keys">ABC 123</option></select></label><label><input id="labels" type="checkbox"> Extra labels</label></div>
   <div class="board"><apc-key-25 id="apc" aria-label="Play APC Key 25"></apc-key-25></div>
   <div class="controllerinfo">
     <div class="box"><div class="caption"><h2>Keys</h2><output id="apcNote"></output></div><div class="toggles">${rig.players.map((p,i)=> p ? inputButton(rig,i,0,'apc') : '').join('')}</div>
