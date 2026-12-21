@@ -29,6 +29,25 @@ html = html.replace(
 (root / "dist").mkdir(exist_ok=True)
 
 links = []
+recall = root / "build-r93/wasm/recall.js"
+if recall.exists():
+    folder = root / "r93"
+    for file in ("snapshot.lua", "macro.lua", "trace.csv", "matrix.csv", "arm.json"):
+        shutil.copyfile(folder / "results" / file, root / "dist" / ("r93-" + file))
+    page = (folder / "index.html").read_text()
+    for marker, content in [
+        ("style", (folder / "style.css").read_text()),
+        ("engine", recall.read_text()),
+        ("app", (folder / "app.js").read_text()),
+    ]:
+        page = page.replace(
+            "<!--" + marker + "-->", content.replace("</script>", "<\\/script>")
+        )
+    (root / "dist/r93.html").write_text(page)
+    links.append(
+        '<a href="r93.html" style="color:var(--mint)">R93 · Snapshot or macro? ↗</a>'
+    )
+
 surface = root / "build-r86/wasm/surfaces.js"
 if surface.exists():
     folder = root / "r86"

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Snapshot or macro? · miniMIDI Lua</title>
+  <style><!--style--></style>
+</head>
+<body>
+<header>
+  <a class="brand" aria-label="miniMIDI labs index" href="/minimidi">
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="currentColor"/>
+      <path d="M7 14v4m4-9v14m4-7v4m4-13v18m4-14v10" stroke="#d0f882" stroke-width="2.6"/>
+    </svg>miniMIDI
+  </a>
+  <nav><a href="#learn">Record a take</a><a href="#evidence">Results</a><a href="./">Lua studio</a></nav>
+</header>
+<main>
+  <small>R93  /  Lua + Patchbay  /  Silent replay</small>
+  <h1>Snapshot <em>or</em> macro?</h1>
+  <p class="lead">Two players hold the same C4. One pad recalls the finished patch. The other repeats the moves that made it. Watch the Cue feed.</p>
+  <fieldset id="desk" disabled>
+    <div class="row bar" id="cases" aria-label="Replay scenarios"></div>
+    <div id="pair" class="pair"></div>
+    <div id="transport">
+      <div class="row between">
+        <div class="row">
+          <button class="primary" id="play">Play both</button>
+          <button id="back" aria-label="Previous event">←</button>
+          <button id="next">Next event →</button>
+        </div>
+        <span id="clock"></span>
+      </div>
+      <input id="scrub" aria-label="Replay slot" type="range" min="2159" max="2241" value="2197">
+      <div class="row between" id="stops">
+        <button data-t="2160">Both down</button><button data-t="2197">Hit pads</button>
+        <button data-t="2210">PC 1 up</button><button data-t="2240">PC 2 up</button>
+      </div>
+    </div>
+    <div class="caption">
+      <h2 id="story">Loading the routing engine…</h2>
+      <p id="explain" role="status">Both graphs run locally in WebAssembly.</p>
+      <button id="repair" hidden>Repair insert and press again</button>
+    </div>
+    <details id="peer">
+      <summary>Send an edit from Studio</summary>
+      <div class="row inputs">
+        <label>Studio route
+          <select id="request">
+            <option value="6,4">Keys to Cue only</option>
+            <option value="6,2">Keys to Main only</option>
+            <option value="6,6">Keys to both</option>
+            <option value="1,0">PC 1 over USB</option>
+            <option value="1,1">PC 1 over TDM</option>
+            <option value="8,0">Mute backing</option>
+            <option value="8,8">Restore backing</option>
+          </select>
+        </label>
+        <label>Send at
+          <select id="where">
+            <option value="2195">Before the pads</option>
+            <option value="2197">On the pads</option>
+            <option value="2199" selected>Between moves</option>
+            <option value="2201">On the link change</option>
+            <option value="2205">On the final move</option>
+            <option value="2210">On PC 1 release</option>
+            <option value="2240">On PC 2 release</option>
+          </select>
+        </label>
+        <label><input id="lose" type="checkbox" checked> Lose reply</label>
+        <button id="send" class="primary">Send to both</button>
+      </div>
+      <p id="reply">Studio writes after the pad on a tie. A lost reply leaves Studio showing its last confirmed state until it reads again one block later.</p>
+    </details>
+    <details id="learn">
+      <summary>Record and edit the Lua pads</summary>
+      <p>Start a new take on USB. Tap the routes in any order. Each tap advances 128 frames. The left script captures the current patch. The right script records your taps.</p>
+      <div class="row bar">
+        <button id="new">New take</button>
+        <button id="link" data-field="1">Link</button>
+        <button data-field="2">Keys → Main</button>
+        <button data-field="4">Keys → Cue</button>
+        <button data-field="8">Backing → Main</button>
+        <span id="counter"></span>
+      </div>
+      <div class="pair code">
+        <label>Pad 24 · Snapshot<textarea id="snapshot" rows="7" spellcheck="false"></textarea></label>
+        <label>Pad 25 · Macro<textarea id="macro" rows="7" spellcheck="false"></textarea></label>
+      </div>
+      <div class="row bar">
+        <button class="primary" id="bind">Bind and compare</button>
+        <button id="restore">Original take</button>
+        <span id="memory"></span>
+      </div>
+      <p role="status" id="message"></p>
+      <p>Or edit the Lua directly. Use up to eight moves, starting at frame zero and increasing in multiples of 32. The browser clip allows offsets through 1,024. Tapping the recorder replaces both drafts.</p>
+    </details>
+    <details id="log">
+      <summary>Applied routes and note releases</summary>
+      <p>Choose an event to inspect it. Each revision belongs to a single run. The two performances run separately with identical MIDI input.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Frame</th><th>Event</th><th>Snapshot</th><th>Macro</th><th>C4 owners</th></tr></thead>
+        <tbody id="events"></tbody>
+      </table></div>
+    </details>
+  </fieldset>
+  <section id="evidence">
+    <small>Reference take / test results</small>
+    <h2>One press or three moves</h2>
+    <div class="facts">
+      <div><strong>256 frames</strong><p>The macro opens Cue for 5.33 ms. The snapshot leaves it off. Main matches sample for sample in the clean run.</p></div>
+      <div><strong>1,620 runs</strong><p>Ten Studio writes tested at 81 positions on each pad. Both players released every time, including on the switch itself.</p></div>
+      <div><strong>68 bytes</strong><p>Both prepared pads in the Arm builds. The Lua loader peaked at 4,755 bytes of heap, then closed before playback.</p></div>
+    </div>
+    <p>Fixed16 Patchbay, 48 kHz, 32 frames per block. The controls replay a short clip one event at a time. These USB and TDM links are simulated. No device, speaker or microphone opens.</p>
+    <div class="row downloads">
+      <a href="r93-snapshot.lua" download>Snapshot Lua</a>
+      <a href="r93-macro.lua" download>Macro Lua</a>
+      <a href="r93-trace.csv">Event trace</a>
+      <a href="r93-matrix.csv">Results table</a>
+      <a href="r93-arm.json">Arm estimates</a>
+    </div>
+  </section>
+</main>
+<footer><span>miniMIDI · Lua runtime</span><a href="r86.html">Atlas surfaces ↗</a></footer>
+<script><!--engine--></script>
+<script><!--app--></script>
+</body>
+</html>

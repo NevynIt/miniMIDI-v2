@@ -70,3 +70,12 @@ if(MM_R69 AND MM_LUA)
   target_sources(mm PRIVATE "${root}/r69/record.cpp" "${seq}/src/editor.cpp"
     "${seq}/src/player.cpp" "${seq}/src/record.cpp" "${seq}/src/transport.cpp")
 endif()
+
+if(MM_R93)
+  set(patch "${root}/build-r93/patch")
+  target_compile_definitions(mm PUBLIC MM_R93=1 PATCHBAY_FIXED16=1)
+  target_include_directories(mm PUBLIC "${root}/r93" "${root}/build-r93"
+    "${patch}/include" "${patch}/r75" "${patch}/build-r75" "${patch}/build-r75/build/r48")
+  target_sources(mm PRIVATE "${root}/r93/route.cpp" "${root}/r93/script.cpp"
+    "${patch}/src/engine.cpp" "${patch}/r75/bridge.cpp")
+endif()

@@ -10,6 +10,12 @@ UART 1   ─ native prompt ─ [private Lua] ─┘     ↑            ↑
                   source folders ← injected provider
 ```
 
+## Snapshot or macro?
+
+[Compare the R93 pads](/minimidi/lua-runtime/r93.html) · [Test results and build](r93/README.md)
+
+Two players hold C4. Choose **Studio takeover**, then step forward to see how another surface can change the outcome. Record your own route changes and inspect the Lua each pad uses. Playback is silent.
+
 ## Swap Atlas controls while holding a note
 
 [Open R86 on the lab server](/minimidi/lua-runtime/r86.html) · [Results and replay](r86/README.md)

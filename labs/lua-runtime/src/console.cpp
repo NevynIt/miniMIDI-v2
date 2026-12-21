@@ -1,4 +1,7 @@
 #include "station.hpp"
+#if MM_R93
+#include "route.hpp"
+#endif
 #if MM_R69
 #include "record.hpp"
 #endif
@@ -206,12 +209,18 @@ std::string Station::status() const {
   return s;
 }
 void Station::panic() {
+#if MM_R93
+  if (routes) routes->stopped(true);
+#endif
   synth.panic();
 #if MM_R69
   recording::owner().panic();
 #endif
 }
 void Station::resumeInput() {
+#if MM_R93
+  if (routes) routes->stopped(false);
+#endif
 #if MM_R86
   if (synth.controls) synth.controls->stopped(false);
 #endif

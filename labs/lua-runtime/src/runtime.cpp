@@ -3,6 +3,9 @@
 // allocation failures may longjmp, so C++ owned scratch lives on the job.
 #include "pack.hpp"
 #include "station.hpp"
+#if MM_R93
+#include "route.hpp"
+#endif
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -437,6 +440,9 @@ int initialize(lua_State *L) {
   }
 #if MM_R69
   recording::install(L);
+#endif
+#if MM_R93
+  routing::mount(L);
 #endif
   lua_setglobal(L, "mm");
   return 0;

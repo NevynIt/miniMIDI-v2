@@ -1,6 +1,11 @@
 #pragma once
 #include "instrument.hpp"
 struct lua_State;
+#if MM_R93
+namespace routing {
+class Rack;
+}
+#endif
 namespace mm {
 constexpr int nports = 3, nslots = 6;
 #if defined(PICO_ON_DEVICE) || MM_R69
@@ -50,11 +55,18 @@ class Station {
 public:
   Sources &files;
   Instrument synth;
+#if MM_R93
+  routing::Rack *routes = nullptr;
+#endif
   Limits limits;
   Port ports[nports];
   std::unique_ptr<Job> jobs[nslots];
-  Mode mode(unsigned p) const { return jobs[p] ? jobs[p]->mode : Mode::Closed; }
-  bool running(unsigned p) const { return jobs[p] && jobs[p]->co; }
+  Mode mode(unsigned p) const {
+    return jobs[p] ? jobs[p]->mode : Mode::Closed;
+  }
+  bool running(unsigned p) const {
+    return jobs[p] && jobs[p]->co;
+  }
   uint64_t now = 0;
 #if MM_LEASE_STACK
   unsigned char *workspace = nullptr;
