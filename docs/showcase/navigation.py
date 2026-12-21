@@ -65,6 +65,8 @@ def link_home(page, html):
     if not header:
         return html
     head, end, tail = rest.partition("</header>")
+    if f'href="{home}"' in head:
+        return html
     if '<div class="brand">' in head:
         head = re.sub(r'<div class="brand">(?!\s*<a\b)(.*?)</div>',
                       rf'<a class="brand" {link} style="color:inherit;text-decoration:none">\1</a>',

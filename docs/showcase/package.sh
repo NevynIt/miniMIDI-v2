@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Run in a clean Git checkout with the Labs toolchain. Output goes to build/site.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+export PATH="/usr/local/bin:/usr/bin:$PATH:/opt/emsdk/upstream/emscripten"
+out="$PWD/build/site"
+mkdir -p build
+mkdir "$out"  # Never mix old assets or a developer's files into a release.
+touch "$out/.nojekyll"
+cp LICENSE "$out/"
+
+# Ship the public browser builds, including fonts, offline companions and notices.
+for lab in dsp-vm sequencer patchbay lua-runtime; do
+    cp -R "labs/$lab/dist" "$out/$lab"
+done
+
+# Ship browser-only outputs. Keep device tools, fixture logs and recordings out.
+cp -R labs/audio-buffers/build/site "$out/audio-buffers"
+sed -i 's|https://ai.dweomyr.it/minimidi|https://nevynit.github.io/miniMIDI-v2/|g' "$out/audio-buffers/app.js"
+for lab in apc-emulator virtual-rig; do
+    cp -R "labs/$lab/web" "$out/$lab"
+done
+cp labs/apc-emulator/GRIDPICO-LICENSE "$out/apc-emulator/GRIDPICO-LICENSE.txt"
+cp labs/virtual-rig/docs/GRIDPICO-LICENSE "$out/virtual-rig/GRIDPICO-LICENSE.txt"
+
+# Use the reviewed Vite build in the network-free gallery container. Keep the
+# cover sheets and credits in one place. Never publish a user's library.
+mkdir -p "$out/mmedia/assets"
+cp labs/mmedia/artifacts/index.html labs/mmedia/public/{credits.txt,soundfonts-[012].png} "$out/mmedia/"
+cp labs/mmedia/artifacts/assets/{index-*.js,index-*.css,spessasynth_processor.min-*.js} "$out/mmedia/assets/"
+
+# Studio bundles its companion files as blob URLs. The USB profile server stays private.
+mkdir "$out/studio"
+cp labs/usb-descriptors/artifacts/miniMIDI-Studio.html "$out/studio/index.html"
+cp labs/usb-descriptors/artifacts/{First-Light.html,Studio.html,apc.html,NOTICES.txt} "$out/studio/"
+
+# Explicit list so the physical workbench and its socket client stay off Pages.
+mkdir "$out/probe-hub"
+cp -R labs/probe-hub/licenses labs/probe-hub/web/{style.css,probe.js,probe.wasm,view.js} "$out/probe-hub/"
+sed 's|href="./" style="color:inherit">Back to bench|href="../" style="color:inherit">All labs|' \
+    labs/probe-hub/web/simulator.html > "$out/probe-hub/index.html"
+
+# Package the static demos without their lab servers.
+demo=docs/showcase/demos
+mkdir "$out/stack-boot" "$out/object-store"
+cp labs/virtual-rig/build/{r21/Stack,r48/Rehearsal,r89/Patch-views}.html "$out/virtual-rig/"
+(
+    cd labs/stack-boot/r28
+    python3 - "$out/stack-boot" <<'PYTHON'
+import gzip, json, sys
+from pathlib import Path
+from serve import models, sampler
+
+dest = Path(sys.argv[1])
+model = models()
+assert len(model["cases"]) == 24
+(dest / "models.json").write_text(json.dumps(model))
+(dest / "sampler.pcm").write_bytes(sampler())
+(dest / "switchback.pcm").write_bytes(gzip.decompress(Path("web/switchback.pcm.gz").read_bytes()))
+PYTHON
+    cp web/{index.html,style.css,app.js,sound.js} ../r{40,41,44}/r*.{html,js} "$out/stack-boot/"
+    mkdir -p "$out/stack-boot/"{results,full/results}
+    cp ../r40/results/cases.json ../r41/results/times.json ../r44/results/r44.json "$out/stack-boot/results/"
+    cp ../r41/full/results/times.json "$out/stack-boot/full/results/"
+    cp ../r73/results/times.json "$out/stack-boot/uart.json"
+)
+cp "$demo/object-store/index.html" labs/object-store/web/mark.svg "$out/object-store/"
+cp labs/probe-hub/web/inspector.html "$out/probe-hub/"
+
+# These interactive diagrams stand alone. Keep research and module links on GitHub.
+sed '/<link .*https:\/\/fonts\./d' labs/probe-hub/docs/bench-map.html > "$out/probe-hub/wiring.html"
+repo=https://github.com/NevynIt/miniMIDI-v2/blob/main
+sed -e "s|href=\"firmware-research/|href=\"$repo/docs/firmware-research/|g" \
+    -e "s|'\.\./firmware/|'$repo/firmware/|g" docs/firmware-atlas.html > "$out/atlas.html"
+
+cp docs/showcase/index.html docs/showcase/sets{,-it}.png docs/showcase/*.jpg "$out/"
+cp labs/sequencer/web/fonts/{Space.woff2,Space-LICENSE.txt} "$out/"
+python3 docs/showcase/extras.py "$out"
+python3 docs/showcase/navigation.py "$out"
+python3 docs/showcase/landings.py --public "$out"

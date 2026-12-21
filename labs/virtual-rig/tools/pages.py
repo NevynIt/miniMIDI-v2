@@ -17,6 +17,10 @@ def replace(text, old, new):
     return text.replace(old, new)
 
 app = (seq/'app.js').read_text()
+# The standalone score uses a global opt-in. The rig also has a mix mute.
+app = replace(app, 'const icons = {', """const icons = {
+  speaker: 'M3 9H7L12 5V19L7 15H3ZM16 8Q20 12 16 16M19 5Q25 12 19 19',
+  silent: 'M3 9H7L12 5V19L7 15H3ZM16 9L22 15M22 9L16 15',""")
 app = section(app, 'function enable()', 'function flush()', Path('src/score.js').read_text() + '\n')
 app = section(app, '    if (midiOutput &&', '    if (port === 5)', '')
 app = section(app, 'function meter() {\n  const el', 'function ui(now)', '')
@@ -35,9 +39,10 @@ app = replace(app, 'setInterval(flush, 9);', 'attachRig();')
 (lib/'score.js').write_text(app)
 
 body = (seq/'index.html').read_text().split('<body>')[1].split('<script')[0]
-body = section(body, '<div class="brand">', '<div class="project">', '<strong>Sequencer</strong>\n  ')
+body = section(body, '<a class="brand"', '<div class="project">', '<strong>Sequencer</strong>\n  ')
 body = section(body, '<button id="bounce"', '<input type="file"', '')
 body = section(body, '<button id="midi"', '<span class="engine">', '<a id="captureStatus" href="patchbay.html" target="_blank"></a><button hidden id="panic"></button>')
+body = replace(body, '<input id="volume"', '<button class="icon flat" id="sound" title="Mute mix" aria-label="Mute mix"></button><input id="volume"')
 body = replace(body, 'max="100" value="74"', 'max="127" value="74"')
 body = replace(body, 'Master waveform','Stereo peak history')
 body += '<script src="lib/engine.js"></script><script src="lib/score.js"></script>'

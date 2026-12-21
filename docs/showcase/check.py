@@ -114,7 +114,7 @@ def check(browser, base):
     italian = set(links.evaluate_all("links => links.map(a => a.href)"))
     assert italian == english
     downloads = page.locator("a[download]").evaluate_all("aa => aa.map(a => a.href)")
-    assert len(set(downloads)) == 16
+    assert len(set(downloads)) == 18
     for url in downloads:
         assert url.startswith(base + "firmware/") and url.endswith(".uf2")
         # Pages can gzip the transfer. Check decoded UF2 blocks, not Content-Length.

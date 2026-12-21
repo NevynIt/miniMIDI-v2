@@ -1,4 +1,4 @@
-"""Publish the self-contained concert, dual controller and stock-board downloads."""
+"""Publish the self-contained concert and stock-board downloads."""
 
 from html import escape
 from pathlib import Path
@@ -40,16 +40,6 @@ mmSound.configure("Hear cue", concert.audition, "Play Afterglow from the selecte
 <main class="shell">{panel}</section></main>
 <script>{script}</script></body></html>
 """)
-
-
-def controllers(out):
-    example = Path("labs/apc-emulator/example.html").read_text()
-    example = example.replace("./web/apc-key-25.js", "apc-key-25.js")
-    home = """<header><a href="/minimidi" style="color:inherit;text-decoration:none;font-size:21px">
-<svg width="30" height="24" viewBox="0 0 32 24" style="vertical-align:middle" aria-hidden="true">
-<path d="M2 10v5M9 5v14M16 2v20M23 7v10M30 4v16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-</svg> <b>miniMIDI</b></a></header>"""
-    (out / "apc-emulator/pair.html").write_text(example.replace("<h1>", home + "\n<h1>", 1))
 
 
 def firmware(out):
@@ -94,5 +84,4 @@ def firmware(out):
 if __name__ == "__main__":
     root = Path(sys.argv[1])
     concert(root)
-    controllers(root)
     firmware(root)
