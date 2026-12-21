@@ -86,7 +86,8 @@ class RoundTests(unittest.TestCase):
         self.assertEqual(re.findall(r"^\| (R\d+) ", expected, re.M), self.ids)
         plan = self.log.with_name("PLAN.md")
         original = plan.read_text()
-        for bad in ("Helpful R99 for unknown sources.", "Requires R04"):
+        unknown = max(int(key[1:]) for key in self.ids) + 1
+        for bad in (f"Helpful R{unknown} for unknown sources.", "Requires R04"):
             plan.write_text(original.replace("Helpful R26 for an independent event trace.", bad))
             self.call("status", ok=False)
 
