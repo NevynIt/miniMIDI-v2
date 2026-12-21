@@ -1,3 +1,6 @@
    text	   data	    bss	    dec	    hex	filename
  428800	      0	 209668	 638468	  9be04	build-r118/linked/base.elf
  430276	      0	 210132	 640408	  9c598	build-r118/linked/apc-emulator/build/r105/ram/apc_live.elf
+__flash_binary_end 0x10068b00 to 0x100690c4 delta 1476 bytes
+__bss_end__ 0x20058794 to 0x20058f24 delta 1936 bytes
+Linked SRAM from BSS end to heap limit 159964 bytes

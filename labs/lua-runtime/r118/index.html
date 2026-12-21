@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Did the edit land? · miniMIDI Lua</title>
+  <style><!--style--></style>
+</head>
+<body>
+<header>
+  <a class="brand" aria-label="miniMIDI labs index" href="/minimidi">
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="currentColor"/>
+      <path d="M7 14v4m4-9v14m4-7v4m4-13v18m4-14v10" stroke="#d0f882" stroke-width="2.6"/>
+    </svg>miniMIDI
+  </a>
+  <nav><a href="./">Lua studio</a><a href="#evidence">Results</a></nav>
+  <!--sound-->
+</header>
+<main>
+  <div class="topline">
+    <b>R118 <i>/</i> Lua console</b>
+    <div class="row"><span id="target">Local simulation</span><button id="connect" disabled>Connect Alpha</button></div>
+  </div>
+  <div class="hero">
+    <div>
+      <h1>Did the edit land?</h1>
+      <p>Change Reed’s last C to A. Drop the reply. Ask Alpha what’s playing before you send another note.</p>
+    </div>
+    <div id="demo">
+      <button id="trial" class="cta" disabled>Run lost-reply test <span>↗</span></button>
+      <small>Resets the local two-bar loop</small>
+    </div>
+  </div>
+  <div class="trip" aria-label="Latest phrase update">
+    <div><b>01 <span>Upload</span></b><output id="tx">32 cells · 4 packets</output></div>
+    <div><b>02 <span>Reply</span></b><output id="ack">Waiting for an edit</output></div>
+    <div><b>03 <span>Readback</span></b><output id="proof">Check the actual notes</output></div>
+  </div>
+  <p id="notice" role="status">Loading the APC Live engine…</p>
+  <fieldset id="desk" disabled>
+    <section class="sequencer">
+      <div class="row between">
+        <div>
+          <div class="kicker" id="position">ALPHA · LOCAL</div>
+          <h2 id="trackTitle">Reed <i>/</i> Clip 1</h2>
+        </div>
+        <div class="row">
+          <output id="phase"></output>
+          <button id="preview" class="lime">▶ Play two bars</button>
+          <button id="read">Read Alpha</button>
+        </div>
+      </div>
+      <div id="grid" role="group" aria-label="Two bars of sixteen steps"></div>
+      <div class="row between settings">
+        <div class="row">
+          <label>Paint <select id="brush">
+            <option value="62">D4</option><option value="65">F4</option>
+            <option value="69" selected>A4</option><option value="72">C5</option>
+            <option value="-1">Rest</option>
+          </select></label>
+          <label>Velocity <input type="number" required id="velocity" min="1" max="127" value="96"></label>
+          <span id="changes">In sync</span>
+        </div>
+        <button id="send" class="lime">Apply phrase</button>
+      </div>
+      <small id="hint">Tap a step to paint it. Tap the same note again to clear. Edits stay here until you apply.</small>
+    </section>
+    <div class="cards">
+      <section>
+        <div class="row between">
+          <h2>Write in Lua</h2><button id="restore">Example</button>
+        </div>
+        <p>Build the draft locally. The player gets only the note pairs.</p>
+        <textarea id="source" aria-label="Lua source" autocomplete="off" autocapitalize="off" spellcheck="false"><!--source--></textarea>
+        <div class="row"><button id="compile" class="dark">Build draft</button><output id="cost" role="status">Lua runs once, then closes.</output></div>
+      </section>
+      <section>
+        <div class="row between"><h2>Inspect a strip</h2><span id="rev"></span></div>
+        <p>Inspect any of eight strips without moving the panel’s focus.</p>
+        <div class="row">
+          <label>Strip <select id="track"></select></label>
+          <label>Clip <select id="slot"></select></label>
+          <span id="instrument"></span>
+        </div>
+        <div class="row knobs">
+          <select aria-label="Strip parameter" id="field"><option value="tone">Tone</option><option value="volume">Volume</option><option value="pan">Pan</option><option value="x">Send X</option><option value="y">Send Y</option></select>
+          <input type="range" min="0" max="127" id="value" aria-label="Draft parameter value">
+          <output id="number"></output><button id="set" class="dark">Set</button>
+        </div>
+        <output id="current"></output>
+      </section>
+    </div>
+    <section class="rack">
+      <div class="row between"><h2>Place the echo</h2><span id="route"></span></div>
+      <div id="roster"></div>
+      <div class="row">
+        <label>Charlie <select id="room"><option value="1">Long room</option><option value="0">Short room</option><option value="2">Remove echo</option></select></label>
+        <button id="request" class="dark">Request change</button>
+        <label id="fault"><input id="miss" type="checkbox"> Drop Charlie’s vote</label>
+      </div>
+      <p id="routing">Control simulation only. The local preview renders stock APC Live. Echo placement needs real worker votes on a connected rack.</p>
+    </section>
+    <section class="terminal">
+      <h2>Musical console</h2>
+      <p>Try <code>status</code>, <code>receipt</code>, <code>tone 96</code> or <code>room long</code>. Use <code>help</code> for all commands. Only musical requests reach the player.</p>
+      <form class="row" id="terminal">
+        <label for="command" id="prompt">Reed ›</label>
+        <input id="command" type="text" maxlength="32" placeholder="status" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Musical command">
+        <button type="submit" class="dark">Run</button>
+      </form>
+      <output id="answer" role="status">Ready</output>
+    </section>
+  </fieldset>
+  <details id="trace">
+    <summary>Wire transcript <span id="tally"></span></summary>
+    <p>Newest last. H discovers Alpha, I and Q read a strip and phrase, R reads the decision, G the rack. P, D and C prepare, transfer and commit. T sets a control. F asks for echo placement.</p>
+    <pre id="log" tabindex="0" aria-label="Console transcript"></pre>
+  </details>
+  <section id="evidence">
+    <div class="kicker">Offline results · 48 kHz · 48 frames per block</div>
+    <h2>One commit. Two passes.</h2>
+    <p>At block 3,999 the old phrase still ended on C5. Block 4,000 published A4. It sounded at frames 336,000 and 528,000 in the digital render. The clean and lost-reply runs matched.</p>
+    <p>The M33 simulation counted 1,404 instructions for a one-note change and 18,600 for a dense rewrite. The R105 adapter accepts one nonempty cell change during playback. Stop the player for a larger rewrite or deletion.</p>
+    <p>Local mode uses an injected clock and the native player compiled to WebAssembly. Web Serial needs a compatible M1 build and a user-selected port. A connected player keeps its own clock and output. Browser sound controls only local previews. No automatic saves.</p>
+    <details><summary>Test trace and build costs</summary><pre><!--evidence--></pre></details>
+    <details><summary>Software credits</summary><pre><!--credits--></pre></details>
+  </section>
+</main>
+<script><!--engine--></script>
+<script type="module"><!--app--></script>
+</body>
+</html>

@@ -164,6 +164,11 @@ if rehearsal.exists():
             '<a href="r69.html" style="color:inherit">R69 · Try three consoles ↗</a>',
         ]
     )
+if (root / "build-r118/console.js").exists():
+    import runpy
+    runpy.run_path(str(root / "r118/package.py"),run_name="__main__")
+    links.insert(0, '<a href="r118.html" style="color:var(--mint)">R118 · Did the edit land? ↗</a>')
+
 bar = ""
 if links:
     bar = (
