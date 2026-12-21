@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import json
+import mimetypes
 import subprocess
 import sys
 import urllib.request
@@ -14,9 +15,11 @@ url = (
     + subprocess.check_output(["hostname", "-I"], text=True).split()[0]
     + ":8111/"
 )
+sys.path.insert(0, str(root / "host"))
+from pages import content
+
 stage = "--staged" in sys.argv
 if stage:
-    sys.path.insert(0, str(root / "host"))
     from server import FILES
 else:
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -32,7 +35,7 @@ else:
         ("studio-solo-pico2.uf2", "artifacts/miniMIDI-Studio-Solo-pico2.uf2"),
     ]:
         with opener.open(url + name, timeout=4) as response:
-            assert response.read() == (root / file).read_bytes(), name
+            assert response.read() == content(file), name
 disabled = """
 for (const k of ["mediaDevices","requestMIDIAccess","serial","usb"])
   Object.defineProperty(navigator,k,{value:undefined,configurable:true});
@@ -99,7 +102,8 @@ with sync_playwright() as pw:
                 errors.append(req.url[:110])
                 return route.abort()
             if stage:
-                return route.fulfill(path=root / FILES["/" + req.url[len(url) :]])
+                path = FILES["/" + req.url[len(url) :]]
+                return route.fulfill(body=content(path), content_type=mimetypes.guess_type(path)[0])
             return route.continue_()
 
         p.route("**/*", allow)

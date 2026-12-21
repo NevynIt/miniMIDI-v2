@@ -11,6 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
+from pages import EXAMPLES, content
 from capture import capture
 from console import Console
 from run import ROOT, run
@@ -19,6 +20,14 @@ from studio import AUDIO, PCM, midi, route, voice
 
 FILES = {
     "/": "web/index.html",
+    "/sound.js": "web/sound.js",
+    "/music.js": "web/music.js",
+    "/miniMIDI-Studio.html": "artifacts/miniMIDI-Studio.html",
+    "/duet.wav": "artifacts/duet.wav",
+    **EXAMPLES,
+    **{"/audio/" + name: "web/audio/" + name for name in (
+        "afterglow.mp3", "glass.wav", "solo.wav", *(f"set{i}.mp3" for i in range(6))
+    )},
     "/covers.js": "studio/covers.js",
     "/solo.js": "web/solo.js",
     "/solo-core.js": "build/r88/wasm/model.js",
@@ -226,7 +235,7 @@ class Handler(BaseHTTPRequestHandler):
         if path and (ROOT / path).is_file():
             self.reply(
                 200,
-                (ROOT / path).read_bytes(),
+                content(path),
                 mimetypes.guess_type(path)[0] or "application/octet-stream",
             )
         else:

@@ -81,6 +81,8 @@ def studio():
                 if name not in (
                     "index.html",
                     "app.js",
+                    "sound.js",
+                    "music.js",
                     "style.css",
                     "model.js",
                     "studio.js",
@@ -89,7 +91,7 @@ def studio():
                 ):
                     return route.abort()
                 response = route.fetch(timeout=2000, max_redirects=0)
-                if name in ("index.html", "app.js", "style.css"):
+                if name in ("index.html", "app.js", "style.css", "sound.js", "music.js"):
                     need(response.body() == (root / "web" / name).read_bytes(), name)
                 route.fulfill(response=response)
 

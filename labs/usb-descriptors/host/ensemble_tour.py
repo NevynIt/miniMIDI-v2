@@ -6,6 +6,7 @@ import wave
 from array import array
 from base64 import b64encode
 from pathlib import Path
+from pages import decorate
 
 out = Path("build")
 art = Path("artifacts")
@@ -62,4 +63,4 @@ for name, path in [("audio", art / "first-light.mp3")] + [
     (tab, out / ("ensemble-" + tab + ".png")) for tab in ("synth", "sequencer", "patchbay", "lua")
 ]:
     html = html.replace("@" + name + "@", b64encode(path.read_bytes()).decode())
-(art / "First-Light.html").write_text(html)
+(art / "First-Light.html").write_text(decorate(html, "tour"))

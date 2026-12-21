@@ -244,7 +244,7 @@ const studio = (() => {
       if (at < context.currentTime || at > context.currentTime + 0.25) at = context.currentTime + 0.05;
       const src = context.createBufferSource();
       src.buffer = buffer;
-      src.connect(context.destination);
+      src.connect(mmSound.output(context));
       src.start(at);
       at += buffer.duration;
     }
@@ -276,7 +276,7 @@ const studio = (() => {
   async function results() {
     const target = $("studio-results");
     if (!target.hidden) return;
-    const response = await fetch("/studio.json");
+    const response = await fetch("studio.json");
     if (!response.ok) return;
     const { trials } = await response.json();
     const full = trials.at(-1),
@@ -319,14 +319,14 @@ const studio = (() => {
       '<div class="loads">' +
       loadBars(full.avg, full.seconds + " s average") +
       "</div>" +
-      '<div class="actions solos"><button id="solo-keys">▶ Keys</button><button id="solo-wet">▶ Processed voice</button><button id="solo-dry">▶ Dry voice</button><a href="/studio.wav" download>WAV ↓</a></div>' +
+      '<div class="actions solos"><button id="solo-keys">▶ Keys</button><button id="solo-wet">▶ Processed voice</button><button id="solo-dry">▶ Dry voice</button><a href="studio.wav" download>WAV ↓</a></div>' +
       '<div class="scroll"><table><thead><tr><th>Duplex workload</th><th>USB avg</th><th>Audio avg</th><th>Audio peak</th><th>Worst block</th><th>Checks</th></tr></thead><tbody>' +
       rows +
-      '</tbody></table></div></section><div class="previous between"><h2>Earlier USB baseline · synthetic load</h2><div class="actions"><a href="/results.json" download>Baseline data ↓</a><a href="/miniMIDI-rp2040-4x4.uf2" download>Baseline UF2 ↓</a></div></div>';
+      '</tbody></table></div></section><div class="previous between"><h2>Earlier USB baseline · synthetic load</h2><div class="actions"><a href="results.json" download>Baseline data ↓</a><a href="miniMIDI-rp2040-4x4.uf2" download>Baseline UF2 ↓</a></div></div>';
     ["keys", "wet", "dry"].forEach(
       (name, i) =>
         ($("solo-" + name).onclick = () =>
-          solo([0, 2, 3][i], "/studio.wav").catch((e) => showError(e.message))),
+          solo([0, 2, 3][i], "studio.wav").catch((e) => showError(e.message))),
     );
     target.hidden = false;
   }

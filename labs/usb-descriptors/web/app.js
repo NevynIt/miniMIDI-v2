@@ -56,6 +56,7 @@ function view(id) {
     document.body.classList.toggle("in-" + name, id === name);
   }
   page = id;
+  music.view(id);
   for (const name of ["designer", "bench", "results"]) $(name).hidden = name !== id;
   $$("[data-page]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.page === id));
   if (page === "results") {
@@ -666,21 +667,8 @@ $("run").onclick = () =>
     }
   }, true);
 
-let audio, source;
-async function solo(i, url = "/capture.wav") {
-  audio ??= new AudioContext();
-  await audio.resume();
-  source?.stop();
-  const wav = await audio.decodeAudioData(await (await fetch(url)).arrayBuffer());
-  const one = audio.createBuffer(1, wav.length, wav.sampleRate);
-  one.copyToChannel(wav.getChannelData(i), 0);
-  source = audio.createBufferSource();
-  const gain = audio.createGain();
-  gain.gain.value = 0.45;
-  source.buffer = one;
-  source.connect(gain);
-  gain.connect(audio.destination);
-  source.start();
+async function solo(i, url = "capture.wav") {
+  return mmSound.clip(url, {channel:i, fresh:url === "capture.wav"});
 }
 $("record").onclick = () =>
   task(async () => {
@@ -718,7 +706,7 @@ async function loadResults() {
   const target = $("evidence");
   let data;
   try {
-    const response = await fetch("/results.json");
+    const response = await fetch("results.json");
     if (!response.ok) return;
     data = await response.json();
   } catch {
@@ -804,7 +792,7 @@ async function loadResults() {
     " µs of synthetic DSP work per 64 frames. The longest block took " +
     s.maxBlockUs +
     " µs.</p></div></div>" +
-    '<div class="panel"><div class="between"><h2>Recorded test tones</h2><a href="/tones.wav" download>WAV ↓</a></div><p class="hint">Solo one channel from the actual Pico recording.</p><div class="actions solos">' +
+    '<div class="panel"><div class="between"><h2>Recorded test tones</h2><a href="tones.wav" download>WAV ↓</a></div><p class="hint">Solo one channel from the actual Pico recording.</p><div class="actions solos">' +
     data.tones.channels
       .map(
         (c, i) => '<button data-solo="' + i + '">▶ ' + (i + 1) + " · " + Number(c.hz) + " Hz</button>",
@@ -826,11 +814,11 @@ async function loadResults() {
     "</tbody></table></div></details></div>";
   $$("[data-solo]").forEach(
     (b) =>
-      (b.onclick = () => solo(Number(b.dataset.solo), "/tones.wav").catch((e) => showError(e.message))),
+      (b.onclick = () => solo(Number(b.dataset.solo), "tones.wav").catch((e) => showError(e.message))),
   );
 }
 
-// Silent R29 replay. One record per 100 ms of A's captured return. The
+// R29 replay. One record per 100 ms of A's captured return. The
 // embedded data holds peak magnitude and control metadata only.
 const concert = (() => {
   const b = Uint8Array.from(atob($("r29-data").textContent), (ch) => ch.charCodeAt(0));
@@ -840,7 +828,14 @@ const concert = (() => {
   const pads = $("r29-pads");
   const paths = ["", ""];
   let animation = 0;
-  let start;
+  let start, tickMs, playingAudio = false;
+  function audition() {
+    stop();
+    playingAudio = true;
+    return mmSound.clip("audio/afterglow.mp3", {
+      offset: Math.min(119, position.value / 10), duration: 6,
+    });
+  }
   pads.innerHTML = sequence(40, () => "<i></i>");
   for (let i = 0; i < 1200; i++) {
     const h = Math.round(trace.getUint16(i * 6, true) / 160);
@@ -879,10 +874,12 @@ const concert = (() => {
   function stop() {
     cancelAnimationFrame(animation);
     animation = 0;
-    button.textContent = "▶ Replay trace · 4×";
+    if (playingAudio) mmSound.stop();
+    playingAudio = false;
+    button.textContent = mmSound.enabled ? "▶ Play render · 1×" : "▶ Replay trace · 4×";
   }
   function frame(now) {
-    const tick = Math.min(1200, Math.max(0, Math.round((now - start) / 25)));
+    const tick = Math.min(1200, Math.max(0, Math.round((now - start) / tickMs)));
     draw(tick);
     if (tick >= 1200) stop();
     else animation = requestAnimationFrame(frame);
@@ -890,7 +887,12 @@ const concert = (() => {
   button.onclick = () => {
     if (animation) return stop();
     if (+position.value === 1200) draw(0);
-    start = performance.now() - position.value * 25;
+    tickMs = mmSound.enabled ? 100 : 25;
+    start = performance.now() - position.value * tickMs;
+    playingAudio = mmSound.enabled;
+    if (playingAudio) mmSound.clip("audio/afterglow.mp3", {
+      offset: () => (performance.now() - start) / 1000,
+    });
     button.textContent = "Ⅱ Pause trace";
     animation = requestAnimationFrame(frame);
   };
@@ -902,11 +904,13 @@ const concert = (() => {
     el.onclick = () => {
       stop();
       draw(+el.dataset.tick);
+      if (mmSound.enabled) audition();
     };
   });
   document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+  document.addEventListener("mm-sound-change", stop);
   draw(+position.value);
-  return { stop };
+  return { stop, audition };
 })();
 
 // R50 uses the actual boot decision from roles.hpp. Regenerate with r50/selector.sh --update.
@@ -941,8 +945,9 @@ function roleModel() {
   for (const btn of jumpers) btn.onclick = () => {
     high = Number(btn.dataset.high);
     show();
+    music.roles();
   };
-  boot.onchange = show;
+  boot.onchange = () => { show(); music.roles(); };
   show();
 }
 function reportRoute() {
@@ -952,6 +957,7 @@ function reportRoute() {
 }
 window.addEventListener("hashchange", reportRoute);
 reportRoute();
+music.view(page);
 try {
   roleModel();
 } catch {
@@ -1085,6 +1091,7 @@ function hubWorkbench(module) {
     if (trace.length > 2000) trace.splice(0, trace.length - 2000);
     journal();
     const last = state.events.at(-1);
+    music.streams(last, state.ports, op === "advance");
     if (op === "advance") {
       $$("[data-counter]").forEach((el, i) => { el.textContent = activity(state.ports[i]); });
       const p = state.ports[selected];
@@ -1159,7 +1166,7 @@ function hubWorkbench(module) {
   return { stop };
 }
 
-// Silent R45 trace. Keep the two clock origins and the pad traffic explicit.
+// R45 trace. Keep the two clock origins and the pad traffic explicit.
 function timingReport() {
   const traces = JSON.parse($("r45-data").textContent);
   const scheduled = $("r45-scheduled"), live = $("r45-live");
@@ -1204,7 +1211,7 @@ function timingReport() {
       const btn = document.createElement("button");
       btn.textContent = played ? n + 1 : ["D4", "A4", "C5", "D5"][n % 4];
       btn.setAttribute("aria-label", "Attack " + (n + 1) + (played ? "" : " " + btn.textContent));
-      btn.onclick = () => select(n);
+      btn.onclick = () => { select(n); music.timing(n); };
       notes.append(btn);
     }
     select(0);
@@ -1348,8 +1355,8 @@ function recordingSession() {
 }
 recordingSession();
 
-// A silent, recorded take. Waveform and DTR markers come from the same
-// verified run. No serial port or audio client is opened by this view.
+// A recorded take. Waveform and DTR markers come from the same
+// verified run. Only explicit playback opens audio.
 function sessionTrace() {
   const take = JSON.parse($("s84-data").textContent);
   if (!take) {
@@ -1381,6 +1388,7 @@ function sessionTrace() {
     const b = document.createElement("button");
     b.innerHTML = "<span>0" + (index + 1) + "　" + w.label + "</span><b>" + w.ms + " ms</b>";
     b.onclick = () => {
+      music.reconnect(index);
       buttons.forEach((v, i) => v.setAttribute("aria-pressed", i === index));
       svg.querySelectorAll("rect").forEach((r, i) => r.classList.toggle("selected", i === index));
       $("s84-caption").textContent = "Rev " + w.revision + " · " + number(w.frames) +

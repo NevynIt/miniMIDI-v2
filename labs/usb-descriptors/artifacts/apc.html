@@ -270,12 +270,12 @@
   </style>
   <main>
     <header>
-      <b>∿ miniMIDI</b><small>APC KEY 25 MK2 / <span id="mode">OFFLINE SIMULATOR</span></small
+      <a class="mm-brand" href="/minimidi" aria-label="miniMIDI index"><span aria-hidden="true">∿</span>&nbsp;miniMIDI</a><small>APC KEY 25 MK2 / <span id="mode">OFFLINE SIMULATOR</span></small
       ><button id="link">Set up live MIDI</button>
     </header>
     <h1>Patch your keys.</h1>
     <p>Tap a pad to connect a source to a destination. Tap a row name to trace a note.</p>
-    <p id="message" role="status">Simulated devices · no MIDI or audio leaves this page.</p>
+    <p id="message" role="status">Local preview follows the selected routes and knobs. Live MIDI is separate.</p>
     <div id="setup" hidden>
       <p>
         Connect the Pico in Duet device mode and the APC to your computer. Choose the Duet ports in order.
@@ -327,6 +327,7 @@
       const mask = edit(4, i, 0);
       const routes = dst.filter((_, k) => mask & (1 << k) && (k > 1 || audio));
       el("result").textContent = src[i] + " → " + (routes.join(" + ") || "No active destination");
+      if (!live) window.mmTrace?.(i);
     }
     function draw() {
       edit(2, 0, +audio);
@@ -526,7 +527,7 @@
       }
       el("devices").hidden = false;
       el("mode").textContent = "OFFLINE SIMULATOR";
-      el("message").textContent = "Simulated devices · no MIDI or audio leaves this page.";
+      el("message").textContent = "Local preview follows the selected routes and knobs. Live MIDI is separate.";
       el("link").textContent = "Set up live MIDI";
       el("setup").hidden = true;
       el("result").textContent = "Try APC Keys → Reed to layer both synths.";
@@ -635,4 +636,415 @@
 
     draw();
   </script>
-</html>
+<!-- miniMIDI web audio --><style>header {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+header .mm-brand span {
+  font: inherit;
+}
+#deck .top .mm-audition {
+  margin-left: auto;
+}
+#deck .top:has(#simulate[aria-pressed="true"]) #listen {
+  display: none;
+}
+#deck .top:has(#simulate[aria-pressed="true"]) .mm-audition #mm-preview {
+  display: none;
+}
+#deck .top > .row {
+  flex-wrap: wrap;
+}
+@media (max-width: 780px) {
+  header .mm-audition {
+    margin: 0;
+    justify-content: flex-start;
+  }
+  #deck .top .mm-audition {
+    margin-left: 0;
+  }
+  #deck .top .brand {
+    width: auto;
+  }
+}
+@media (max-width: 480px) {
+  header .mm-audition,
+  #deck .top .mm-audition {
+    width: 100%;
+    margin-left: 0;
+  }
+  header small {
+    white-space: normal;
+  }
+}
+</style><script>// One output switch per document, deliberately never saved with a user's draft.
+// The nested Solo keyboard feeds the parent's actual WASM samples to this bus.
+(() => {
+  if (window.frameElement?.soloModel) {
+    window.mmSound = parent.mmSound;
+    return;
+  }
+  const header = document.querySelector("header");
+  // Portable copies and their blob companions have no HTTP root.
+  const logo = header.querySelector('a[href="/minimidi"]');
+  if (logo && (location.protocol === "file:" || location.protocol === "blob:")) {
+    logo.href = new URL(
+      "/minimidi",
+      location.origin.startsWith("http") ? location.origin : "https://ai.dweomyr.it",
+    );
+    logo.target = "_top";
+  }
+  const host = header.querySelector(".mast, .top") || header;
+  const css = document.createElement("style");
+  css.textContent = `
+    header .mm-audition { display:flex; flex-wrap:wrap; align-items:center; gap:6px; justify-content:flex-end; }
+    header .mm-audition button, #deck .mm-audition button {
+      font:650 14px/1.2 system-ui,sans-serif; min-height:40px; padding:9px 13px;
+      border-radius:11px; border:1px solid #aac2b8; color:#103432; background:#fff;
+      display:inline-flex; align-items:center; justify-content:center; gap:7px; cursor:pointer;
+      white-space:nowrap; letter-spacing:0; text-transform:none; margin:0;
+    }
+    header .mm-audition button:hover { border-color:#146b61; background:#eefae8; }
+    header .mm-audition #mm-sound, #deck .mm-audition #mm-sound {color:white; background:#123534; border-color:#123534;}
+    header .mm-audition #mm-sound[aria-pressed=true], #deck .mm-audition #mm-sound[aria-pressed=true] {
+      color:#123534; background:#cafa7a; border-color:#94be51;
+    }
+    header .mm-audition button:disabled, #deck .mm-audition button:disabled {
+      cursor:default; background:#f4f6f3; color:#526561; border-color:#d6e0d9; opacity:1;
+    }
+    header .mm-audition svg {width:17px;height:17px;flex-shrink:0;display:block;}
+    header .mm-audition [aria-pressed=false] .waves,header .mm-audition [aria-pressed=true] .slash {display:none;}
+    header .mm-audition [hidden] {display:none!important}
+    header .mm-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    header .mm-brand {display:inline-flex;align-items:center;color:inherit;text-decoration:none;letter-spacing:-.04em;
+      min-height:38px;white-space:nowrap;font:bold 21px/1.1 system-ui,sans-serif;}
+    header .mm-audition button:focus-visible, header a:focus-visible {outline:3px solid #2079cf;outline-offset:3px;}
+    header .mm-sound-error {font:14px/1.4 system-ui; color:#b32a14; padding:7px 0;}
+    @media(max-width:520px){header .mm-audition button,#deck .mm-audition button {padding:8px 10px;font-size:13px}}
+  `;
+  document.head.append(css);
+  const controls = document.createElement("div");
+  controls.className = "mm-audition";
+  controls.translate = false;
+  controls.lang = "en";
+  controls.innerHTML = `
+    <button id="mm-sound" type="button" aria-pressed="false" aria-describedby="mm-description">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 9h4l5-5v16l-5-5H3z"/><path class="slash" d="m16 9 6 6m0-6-6 6"/>
+        <path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/>
+      </svg><span>Enable sound</span>
+    </button>
+    <button id="mm-preview" type="button" hidden disabled aria-describedby="mm-description"></button>
+    <span id="mm-description" class="mm-sr">Sound starts off. Enable sound, then play.</span>
+    <span class="mm-sound-error" role="status" hidden></span>`;
+  host.append(controls);
+  const toggle = controls.querySelector("#mm-sound");
+  const preview = controls.querySelector("#mm-preview");
+  const description = controls.querySelector("#mm-description");
+  const error = controls.querySelector('[role="status"]');
+  const media = [...document.querySelectorAll("audio, video")];
+  const gates = new Map(),
+    sources = new Set(),
+    cache = new Map();
+  let active = false,
+    ctx,
+    next = 0,
+    epoch = 0,
+    ready = () => true;
+
+  // Gate only the final output. Upstream DSP, meters and editors continue working.
+  function output(context) {
+    if (!gates.has(context)) {
+      const gain = context.createGain();
+      gain.gain.value = active ? 1 : 0;
+      gain.connect(context.destination);
+      gates.set(context, gain);
+      context.addEventListener("statechange", () => {
+        if (context.state === "closed") gates.delete(context);
+      });
+    }
+    return gates.get(context);
+  }
+  function stop() {
+    ++epoch;
+    next = 0;
+    for (const node of sources) {
+      node.disconnect();
+      node.stop();
+    }
+    sources.clear();
+  }
+  function set(on) {
+    active = on;
+    for (const [context, gate] of gates) {
+      if (context.state === "closed") {
+        gates.delete(context);
+        continue;
+      }
+      gate.gain.value = on ? 1 : 0;
+      if (on && context.state === "suspended") context.resume().catch(fail);
+    }
+    for (const player of media) {
+      player.muted = !on;
+      if (!on && !player.paused) player.pause();
+    }
+    if (!on) stop();
+    toggle.setAttribute("aria-pressed", String(on));
+    toggle.querySelector("span").textContent = on ? "Mute sound" : "Enable sound";
+    preview.disabled = !on || !ready();
+    error.hidden = true;
+    document.dispatchEvent(new CustomEvent("mm-sound-change", { detail: on }));
+  }
+  function fail(e) {
+    if (!active) return;
+    error.textContent = "Could not play preview. " + e.message;
+    error.hidden = false;
+  }
+  toggle.onclick = () => set(!active);
+  set(false);
+  // A tab restored from the back/forward cache or background is also quiet.
+  window.addEventListener("pagehide", () => set(false));
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) set(false);
+  });
+
+  function configure(label, action, help, isReady = () => true) {
+    ready = isReady;
+    preview.disabled = !active || !ready();
+    preview.hidden = !action;
+    preview.textContent = label;
+    preview.title = help;
+    description.textContent = help;
+    preview.onclick = () => {
+      if (!active) return;
+      error.hidden = true;
+      try {
+        Promise.resolve(action()).catch(fail);
+      } catch (e) {
+        fail(e);
+      }
+    };
+  }
+  function context() {
+    if (!ctx || ctx.state === "closed") ctx = new AudioContext({ latencyHint: "interactive" });
+    if (ctx.state === "suspended") ctx.resume().catch(fail);
+    return ctx;
+  }
+  function schedule(node, dest, at, duration, offset) {
+    sources.add(node);
+    node.addEventListener("ended", () => {
+      sources.delete(node);
+      node.disconnect();
+    });
+    node.connect(dest);
+    if (offset === undefined) {
+      node.start(at);
+      node.stop(at + duration);
+    } else node.start(at, offset, duration);
+  }
+  function fade(c, at, duration, volume) {
+    const gain = c.createGain();
+    const ramp = Math.min(0.01, duration / 4);
+    gain.gain.setValueAtTime(0, at);
+    gain.gain.linearRampToValueAtTime(volume, at + ramp);
+    gain.gain.setValueAtTime(volume, at + duration - ramp);
+    gain.gain.linearRampToValueAtTime(0, at + duration);
+    gain.connect(output(c));
+    return gain;
+  }
+  // An old decode must never start after a mute, a second click or a page switch.
+  async function clip(
+    url,
+    { offset = 0, duration = Infinity, channel, volume = 0.42, started, fresh = false } = {},
+  ) {
+    if (!active) return;
+    stop();
+    const token = epoch,
+      c = context();
+    try {
+      let pending = cache.get(url);
+      if (!pending || fresh) {
+        pending = fetch(url)
+          .then((r) => {
+            if (!r.ok) throw Error("Missing audio");
+            return r.arrayBuffer();
+          })
+          .then((data) => c.decodeAudioData(data));
+        if (!fresh) cache.set(url, pending);
+      }
+      const decoded = await pending;
+      if (!active || token !== epoch) return;
+      if (typeof offset === "function") offset = offset();
+      duration = Math.min(duration, decoded.duration - offset);
+      if (duration <= 0) return;
+      const node = c.createBufferSource();
+      if (channel === undefined) node.buffer = decoded;
+      else {
+        const one = c.createBuffer(1, decoded.length, decoded.sampleRate);
+        one.copyToChannel(decoded.getChannelData(channel), 0);
+        node.buffer = one;
+      }
+      const at = c.currentTime + 0.005;
+      schedule(node, fade(c, at, duration, volume), at, duration, offset);
+      started?.(c, at);
+    } catch (e) {
+      cache.delete(url);
+      if (epoch === token) fail(e);
+    }
+  }
+  function pcm(samples, stream = false) {
+    if (!active || !samples.length) return;
+    if (!stream) stop();
+    const c = context();
+    const b = c.createBuffer(1, samples.length, 48000),
+      data = b.getChannelData(0);
+    for (let i = 0; i < data.length; ++i) data[i] = samples[i] / 32768;
+    const node = c.createBufferSource();
+    node.buffer = b;
+    if (next < c.currentTime || next > c.currentTime + 0.17) next = c.currentTime + 0.045;
+    schedule(node, stream ? output(c) : fade(c, next, b.duration, 0.9), next, b.duration, 0);
+    next += b.duration;
+  }
+  // A small score for views that expose MIDI or events, but no PCM.
+  // Rows are MIDI note, seconds from start, length, gain, waveform and pan.
+  function score(notes, replace = true) {
+    if (!active) return;
+    if (replace) stop();
+    const c = context(),
+      base = c.currentTime + 0.01;
+    for (const [key, t, length = 0.26, level = 0.095, type = "sine", pan = 0] of notes) {
+      if (!level) continue;
+      const osc = c.createOscillator(),
+        env = c.createGain(),
+        stereo = c.createStereoPanner();
+      const at = base + t;
+      osc.type = type;
+      osc.frequency.value = 440 * 2 ** ((key - 69) / 12);
+      env.gain.setValueAtTime(0, at);
+      env.gain.linearRampToValueAtTime(level, at + 0.009);
+      env.gain.exponentialRampToValueAtTime(0.0001, at + length);
+      stereo.pan.value = pan;
+      env.connect(stereo).connect(output(c));
+      schedule(osc, env, at, length, undefined);
+    }
+  }
+  window.mmSound = {
+    get enabled() {
+      return active;
+    },
+    output,
+    configure,
+    stop,
+    clip,
+    score,
+    pcm,
+  };
+})();
+</script><script>// Runs at the end of each HTML document. Device controls remain independent.
+((kind, clips) => {
+  if (window.frameElement?.soloModel) return;
+  const sound = window.mmSound;
+  const $ = (id) => document.getElementById(id);
+  const clip = (name) => sound.clip(clips[name]);
+  const keys = [60, 64, 67, 71];
+  const chord = () => sound.score(keys.map((key, i) => [key, i * 0.035, 0.85, 0.085, "triangle"]));
+  const setup = (label, play, help) => sound.configure(label, play, help);
+  if (kind === "studio" || kind === "ensemble") {
+    const byTab = { synth: 1, sequencer: 2, patchbay: 3, lua: 4, home: kind === "studio" ? 5 : 0 };
+    const titles = ["First Light", "Glass Tide", "Night Train", "Night Ferry", "Tide", "Afterglow"];
+    function tab(name) {
+      sound.stop();
+      const id = byTab[name] ?? byTab.home;
+      setup(
+        "Play sample",
+        () => clip("set" + id),
+        "Studio recording · " + titles[id] + ". Preview only. Current edits stay in place.",
+      );
+    }
+    tab(document.querySelector("#deck nav a[aria-current]")?.hash.slice(1));
+    Ensemble.onPage(tab);
+    // Keep audition transport independent of the simulator and of Web Serial.
+    for (const id of ["panic", "simulate", "plug", "listen", "testSpeaker", "goShow", "halt"])
+      $(id)?.addEventListener("click", sound.stop);
+    $("home")?.addEventListener("click", (e) => {
+      if (e.target.closest(".set")) sound.stop();
+    });
+  } else if (kind === "apc") {
+    let source = 0;
+    function trace(row, single = false) {
+      source = row;
+      const routes = edit(4, row, 0);
+      const dial = (n) => edit(7, n, 0);
+      const events = [];
+      for (let d = 0; d < 7; ++d) {
+        if (!(routes & (1 << d)) || (d < 2 && !audio)) continue;
+        const level = d < 2 ? dial(4 * d + 2) / 127 : 0.75;
+        const patch = d < 2 ? dial(4 * d) : 0;
+        const depth = d < 2 ? dial(4 * d + 1) / 127 : 0.1;
+        const voice = ["triangle", "sine", "triangle", "sine"][patch];
+        const pan = d === 0 ? -0.38 : d === 1 ? 0.38 : 0;
+        const base = d === 0 ? 60 : d === 1 ? 48 : [55, 59, 62, 64, 67][d - 2];
+        const fx = dial(3),
+          send = dial(7) / 127;
+        for (const [j, key] of (single ? [0] : [0, 4, 7, 12]).entries()) {
+          const t = j * 0.16,
+            note = key + base + (patch === 2 ? 12 : 0);
+          events.push([note, t, 0.45, 0.07 * level, voice, pan]);
+          if (d >= 2) continue;
+          events.push([note + 12, t, 0.28, 0.036 * depth * level, "sine", pan]);
+          if (fx === 1 || fx === 2) {
+            for (let repeat = 1; repeat <= (fx === 1 ? 2 : 5); ++repeat)
+              events.push([
+                note,
+                t + repeat * (fx === 1 ? 0.25 : 0.07),
+                0.46,
+                (0.036 * level * send) / repeat,
+                voice,
+                -pan,
+              ]);
+          } else if (fx === 3) events.push([note, t, 0.39, 0.025 * level * send, "sawtooth", pan]);
+        }
+      }
+      sound.score(events);
+      if (!events.length && sound.enabled) $("result").textContent = src[row] + " → No audible route";
+    }
+    // Read the existing WASM router and knob state. Never emit real MIDI here.
+    window.mmTrace = (i) => trace(i, true);
+    $("knobs").addEventListener("click", (e) => {
+      if (e.target.closest("button") && !live) trace(source, true);
+    });
+    setup(
+      "Play route",
+      () => trace(source),
+      "Browser sketch of the selected row, routed voices and knob values.",
+    );
+  } else if (kind === "solo") {
+    setup(
+      "Play chord",
+      () => clip("solo"),
+      "Soft Keys · local MIDI and Lua render. Connect Solo for board control.",
+    );
+  } else if (kind === "duet" || kind === "guide") {
+    setup("Play Duet", () => clip("duet"), "Duet · recorded USB synth and effects.");
+  } else if (kind === "pocket") {
+    setup("Play chord", chord, "The four white keys from Play a chord, voiced in the browser.");
+  } else if (kind === "lamp") {
+    const lamp = (on) => sound.score((on ? [60, 67, 72] : [72, 67, 60]).map((v, i) => [v, i * 0.13]));
+    $("on").addEventListener("click", () => lamp(true));
+    $("off").addEventListener("click", () => lamp(false));
+    setup(
+      "Play On / Off",
+      () => sound.score([60, 67, 72, 72, 67, 60].map((v, i) => [v, i * 0.14])),
+      "The LED commands as a rising and falling phrase.",
+    );
+  } else if (kind === "role") {
+    setup(
+      "Play ports",
+      () => sound.score(keys.map((v, i) => [v, 0.16 * i])),
+      "One ascending note for each of the four MIDI ports.",
+    );
+  } else {
+    setup("", null, "Enable sound, then use the recording's play control.");
+  }
+})("apc", {});
+</script><!-- end miniMIDI web audio --></html>

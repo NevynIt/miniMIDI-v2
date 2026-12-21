@@ -8,6 +8,7 @@ import sys
 from array import array
 from hashlib import sha256
 from pathlib import Path
+from pages import decorate
 from zipfile import ZIP_DEFLATED, ZipFile
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -182,5 +183,5 @@ with ZipFile("build/miniMIDI-Showcase.zip", "w", ZIP_DEFLATED) as z:
         tracks.append([name, owner, mp3, peaks, duration, pair, ref])
     html = Path("ensemble/showcase.html").read_text().replace("/*TRACKS*/ null", json.dumps(tracks))
     assert "/*TRACKS*/" not in html
-    z.writestr("START.html", html)
+    z.writestr("START.html", decorate(html, "tour"))
     z.writestr("SHA256SUMS.txt", "\n".join(checks) + "\n")

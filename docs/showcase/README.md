@@ -16,7 +16,7 @@ The build also compiles Switchback, APC Surfaces and Virtual Rig from the same s
 
 The silent [Glasshouse editor](../../labs/sequencer/r04/README.md) bundles the Sequencer WASM. The [sweep viewer](../../labs/dsp-vm/r05/README.md) now builds with the [DSP collection](../../labs/dsp-vm/web/demos.html). The DSP build uses the pinned Studio archive for the native instrument demonstration. Run `node labs/dsp-vm/tests/demos.cjs http://127.0.0.1:8080/dsp-vm/ http://127.0.0.1:8080/` against the preview to exercise all DSP links and muted playback.
 
-[extras.py](extras.py) extracts the silent Afterglow timeline from the USB workbench, adapts the dual APC example and lists UF2 downloads from the [stock-board table](../../labs/README.md#uf2-downloads). Check the UF2 family IDs when adding an image. The USB host builds need extra equipment and stay in the hardware guide. The three-tab Virtual Rig runs in one browser. Cross-browser rooms require the private server.
+[extras.py](extras.py) extracts the Afterglow timeline and its optional local render from the USB workbench, adapts the dual APC example and lists UF2 downloads from the [stock-board table](../../labs/README.md#uf2-downloads). Check the UF2 family IDs when adding an image. The USB host builds need extra equipment and stay in the hardware guide. The three-tab Virtual Rig runs in one browser. Cross-browser rooms require the private server.
 
 ### Browser snapshots
 

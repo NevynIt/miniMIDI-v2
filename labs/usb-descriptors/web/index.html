@@ -8,6 +8,8 @@
     <link rel="icon" href="data:," />
     <link href="style.css" rel="stylesheet" />
     <script defer src="model.js"></script>
+    <script defer src="sound.js"></script>
+    <script defer src="music.js"></script>
     <script defer src="app.js"></script>
     <script defer src="studio.js"></script>
     <script defer src="covers.js"></script>
@@ -43,10 +45,10 @@
         </nav>
         <span class="solo-badge">R88 · Offline</span>
         <span class="s84-badge">Studio · R84</span>
-        <span class="r45-badge">Silent trace</span>
+        <span class="r45-badge">Measured timing</span>
         <span class="w80-badge">Device preview</span>
-        <span class="r29-badge">Silent replay</span>
-        <span class="h79-badge">Silent replay</span>
+        <span class="r29-badge">Trace replay</span>
+        <span class="h79-badge">Trace replay</span>
         <span class="r50-badge">Offline model</span>
         <button class="connect" id="connect"><i></i><span>Connect Pico</span></button>
       </div>
@@ -81,7 +83,7 @@
             <div class="solo-readout">
               <div class="between"><b>Mono return</b><button id="solo-phrase" disabled>Capture a chord</button></div>
               <svg id="solo-wave" viewBox="0 0 640 96" preserveAspectRatio="none" role="img" aria-label="Digital mono sample peaks"><path/></svg>
-              <p id="solo-meter" role="status">Loading the silent model…</p>
+              <p id="solo-meter" role="status">Loading the WASM model…</p>
             </div>
           </article>
           <article class="s84-panel">
@@ -119,7 +121,7 @@
           <p>Open <b>STUDIO → START.HTM</b>, connect and save your work. Choose <b>Switch to Solo</b>. After reboot open <b>SOLO → START.HTM</b>. Select Soft Keys as your MIDI destination and Solo mono as the recording input.</p>
           <p><b>Return to Studio</b> reboots the board. A power cycle also restores Studio. Serial <code>REBOOT</code> and <code>BOOTSEL</code> remain available.</p>
           <details><summary>What is simulated?</summary>
-            <p>The preview uses the on-drive page with the same C++ synth and Lua in WASM. The chord sends MIDI packets directly to that model and plots its samples. No sound device or Pico is opened. Returning to Studio tests profile selection only.</p>
+            <p>The preview uses the on-drive page with the same C++ synth and Lua in WASM. The chord sends MIDI packets directly to that model and plots its samples. Enable sound to hear those same samples. No Pico or microphone is needed. Returning to Studio tests profile selection only.</p>
             <p>In a separate host test, the SDK’s TinyUSB class drivers handled 400 mono packets, two recording starts, two serial disconnects and both read-only volumes. The controller was simulated.</p>
           </details>
         </div>
@@ -486,7 +488,7 @@
         </div>
         <details class="r29-notes">
           <summary>What the trace measures</summary>
-          <p>20 December 2026 at 12:17 UTC · 48 kHz mono · Fixed16. This silent replay shows the peak of each 100 ms of the private digital recording. The sound and cues ran on the boards with no browser. The trace contains no playable audio.</p>
+          <p>20 December 2026 at 12:17 UTC · 48 kHz mono · Fixed16. Each bar shows 100 ms of measured peaks. Enable sound for a real-time replay of the matching local render. The original recording stays private. Muted replay runs at 4×.</p>
           <p>A controller on B requested a darker Velvet filter and lower gain. C changed both at 9 s, then restored them at 71 s while keeping the filter and delay memory. The orange waveform marks the edit. The APC indicator follows recorded LED commands. Two fresh frames per state confirmed pads 0 → 2 → 5 → 7 → 0 and clear. No gestures were tested.</p>
           <p>Each percentage is time spent processing blocks on one 120 MHz core during the take. USB polling between blocks is excluded. On A, 54 blocks took longer than 667 µs. The queue absorbed them all. The other core stayed unused.</p>
           <p>All 180,000 records matched the local render, including position and cue data. Tested with the Afterglow score, R02 synth and Velvet effect. RP2350 and external RAM were outside this physical run.</p>
@@ -671,9 +673,9 @@ nwTYBCUmcA3ZBCUdEgbaBCUUowPaBCUU+xjeBCcLTwHeBCcLZwbeBCcLigHeBCcLAADeBCcLAADeBCcL
             </p>
           </div>
           <div class="actions">
-            <a class="button" href="/play.uf2" download="miniMIDI-play.uf2">Flash &amp; play ↓</a>
-            <a class="button" href="/pico-drive.zip" download>Demo drive kit ↓</a>
-            <a class="button primary" href="/dsp-vm-pico.zip" download>DSP-VM kit ↓</a>
+            <a class="button" href="play.uf2" download="miniMIDI-play.uf2">Flash &amp; play ↓</a>
+            <a class="button" href="pico-drive.zip" download>Demo drive kit ↓</a>
+            <a class="button primary" href="dsp-vm-pico.zip" download>DSP-VM kit ↓</a>
           </div>
         </section>
       </section>
@@ -748,7 +750,7 @@ nwTYBCUmcA3ZBCUdEgbaBCUUowPaBCUU+xjeBCcLTwHeBCcLZwbeBCcLigHeBCcLAADeBCcLAADeBCcL
             <button id="arm" class="primary">Start engine</button>
           </section>
           <p class="notice" id="older" hidden>
-            Live instruments require the 4 × 4 <a href="/studio.uf2" download>studio firmware</a>.
+            Live instruments require the 4 × 4 <a href="studio.uf2" download>studio firmware</a>.
           </p>
           <div class="columns">
             <div class="instrument telemetry">
@@ -786,7 +788,7 @@ nwTYBCUmcA3ZBCUdEgbaBCUUowPaBCUU+xjeBCcLTwHeBCcLZwbeBCcLigHeBCcLAADeBCcLAADeBCcL
           <div id="recording" class="panel" hidden>
             <div class="between">
               <h2>Recorded channels</h2>
-              <a href="/capture.wav" download="miniMIDI.wav">Save WAV ↓</a>
+              <a href="capture.wav" download="miniMIDI.wav">Save WAV ↓</a>
             </div>
             <div id="waves"></div>
           </div>
@@ -825,8 +827,8 @@ nwTYBCUmcA3ZBCUdEgbaBCUUowPaBCUU+xjeBCcLTwHeBCcLZwbeBCcLigHeBCcLAADeBCcLAADeBCcL
             <h1>Bench results</h1>
           </div>
           <div class="actions">
-            <a class="button" href="/studio.json" download>Studio data ↓</a>
-            <a class="button primary" href="/studio.uf2" download="miniMIDI-rp2040-studio.uf2"
+            <a class="button" href="studio.json" download>Studio data ↓</a>
+            <a class="button primary" href="studio.uf2" download="miniMIDI-rp2040-studio.uf2"
               >Studio firmware ↓</a
             >
           </div>
@@ -834,6 +836,15 @@ nwTYBCUmcA3ZBCUdEgbaBCUUowPaBCUU+xjeBCcLTwHeBCcLZwbeBCcLigHeBCcLAADeBCcLAADeBCcL
         <div id="studio-results" hidden></div>
         <div id="evidence">No saved measurements yet.</div>
       </section>
+      <details class="mm-examples">
+        <summary>More USB examples</summary>
+        <div>
+          <a href="pocket/">Pocket Studio</a><a href="duet/">Duet</a>
+          <a href="duet/guide.html">APC guide</a><a href="drive/">Demo drive</a>
+          <a href="role/">Role check</a><a href="solo.htm">Solo console</a>
+          <a href="miniMIDI-Studio.html" download>Offline Studio ↓</a>
+        </div>
+      </details>
       <footer><span>miniMIDI · USB device lab</span><a href="apc.html">Try the APC patchbay →</a><span>RP2040 / Full speed</span></footer>
     </main>
   </body>

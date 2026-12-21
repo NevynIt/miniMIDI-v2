@@ -6,6 +6,9 @@ import urllib.request
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(root / "host"))
+from pages import content
+
 url = sys.argv[1].rstrip("/") + "/"
 opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 check = {
@@ -22,7 +25,7 @@ check = {
 }
 for href, path in check.items():
     with opener.open(url + href, timeout=5) as response:
-        assert response.read() == (root / path).read_bytes(), path
+        assert response.read() == content(path), path
 print("10 live resources match disk")
 out = root / "build/r80"
 out.mkdir(exist_ok=True, parents=True)

@@ -15,6 +15,7 @@
     button.onclick = () => {
       for (const other of covers) other.setAttribute("aria-pressed", other === button);
       $("w80-tip").textContent = tips[i];
+      music.cover(i);
     };
     $("w80-sets").append(button);
     return button;

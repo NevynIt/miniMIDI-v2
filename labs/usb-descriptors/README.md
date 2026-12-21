@@ -2,9 +2,11 @@
 
 **[miniMIDI Studio](STUDIO.md)** · **[Pico RP2040 UF2](artifacts/miniMIDI-studio-pico.uf2)** · **[Pico 2 RP2350 UF2](artifacts/miniMIDI-studio-pico2.uf2)** · [Listen to all six sets with live CPU traces](https://nevynit.github.io/miniMIDI-v2/studio/Studio.html) · [Measurements](artifacts/studio-results.json)
 
+[**Try the musical previews**](https://ai.dweomyr.it/minimidi/usb-descriptors/) · Choose **Enable sound**, then play a preview or interact with the instruments. **Mute sound** cuts the browser output and leaves your edits alone. [Audio sources and web checks](web/SOUND.md)
+
 **[R88 · Studio + Solo](https://ai.dweomyr.it/minimidi/usb-descriptors/#solo)** · [Pico UF2](artifacts/miniMIDI-Studio-Solo-pico.uf2) · [Pico 2 UF2](artifacts/miniMIDI-Studio-Solo-pico2.uf2) · [Build sizes and recovery](r88/README.md)
 
-Try the silent WASM keyboard online. For the firmware preview, hold BOOTSEL while connecting USB and copy the matching UF2. Open **STUDIO → START.HTM**, connect, save your work and choose **Switch to Solo**. After reboot, open **SOLO → START.HTM** for four voices, one mono recording channel and serial Lua. Tested offline. Physical USB and reboot checks are pending.
+Try the WASM keyboard online. For the firmware preview, hold BOOTSEL while connecting USB and copy the matching UF2. Open **STUDIO → START.HTM**, connect, save your work and choose **Switch to Solo**. After reboot, open **SOLO → START.HTM** for four voices, one mono recording channel and serial Lua. Tested offline. Physical USB and reboot checks are pending.
 
 **[R84 · Studio reconnect](https://ai.dweomyr.it/minimidi/usb-descriptors/#sessions)** · Inspect three control disconnects while Glass Tide plays on A. [All 166,416 stereo frames matched](r84/README.md).
 
@@ -22,7 +24,7 @@ Try the silent WASM keyboard online. For the firmware preview, hold BOOTSEL whil
 
 **[R08 · Six covers, one sequencer](r08/README.md)** · Lua prepares the set and exits. Sequencer runs its notes and cues. **Take over** freezes automation while you play. **Follow cues** rejoins at the next change.
 
-**No board?** Save [the offline Studio page](artifacts/miniMIDI-Studio.html), open it in desktop Chrome or Edge and press **▶ Simulate Pico**. Edit any cover, save an `.mms` and reopen it in the simulator or on a Pico. The [public gallery](https://nevynit.github.io/miniMIDI-v2/studio/) may carry an earlier build.
+**No board?** Save [the offline Studio page](artifacts/miniMIDI-Studio.html), open it in desktop Chrome or Edge and choose **Enable sound → ▶ Simulate Pico**. Edit any cover, save an `.mms` and reopen it in the simulator or on a Pico. The [public gallery](https://nevynit.github.io/miniMIDI-v2/studio/) may carry an earlier build.
 
 Hold **BOOTSEL** as you plug in a stock Pico with a USB data cable. Release it and copy the matching UF2 to the boot drive. Open **STUDIO → START.HTM** in desktop Chrome or Edge. **Connect Pico → miniMIDI Studio → Listen**. Choose your PC speakers under **Play through**, click **Test speakers** for a low note on the left and a higher one on the right, then launch **Afterglow**. The pink cover starts a band on the board. Edit the score, synth, effects, routes and Lua while sharing a single connection.
 

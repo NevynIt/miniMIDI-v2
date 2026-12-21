@@ -5,6 +5,7 @@ import json
 import subprocess as sp
 from array import array
 from pathlib import Path
+from pages import decorate
 
 out = Path("build")
 art = Path("artifacts")
@@ -81,6 +82,6 @@ page = (
     .replace("MP3_DATA", music)
     .replace("SCREENS_JSON", json.dumps(screens))
 )
-(art / "Studio.html").write_text(page)
+(art / "Studio.html").write_text(decorate(page, "tour"))
 (art / "studio-results.json").write_text(json.dumps(summary, indent=2) + "\n")
 print("USB recording", len(tape) / 192000, "seconds", len(page), "characters")

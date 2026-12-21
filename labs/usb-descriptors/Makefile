@@ -35,6 +35,11 @@ firmware: build/profile $(if $(filter-out engine/keys,$(ENGINE)),,build/keys.hpp
 	cmake --build build/pico
 
 web: build/model.js
+
+.PHONY: web-pages
+web-pages:
+	python3 -B host/pages.py
+
 HUB := usb-host/inventory.hpp usb-host/router.hpp usb-host/audio.hpp usb-host/patchbay.hpp src/full_speed.hpp
 REPLAY := r79/traffic.hpp r79/fixtures.hpp build/r79/captures.inc $(HUB)
 build/r79:
@@ -167,6 +172,7 @@ test-host-audio: duet-pack
 apc-preview: | build
 	$(EMXX) -std=c++20 -Oz usb-host/preview.cpp --no-entry -sEXPORTED_FUNCTIONS=_edit -sSINGLE_FILE=1 -sENVIRONMENT=web -sWASM_ASYNC_COMPILATION=0 -o build/apc.js
 	python3 -c 'from pathlib import Path as P; P("artifacts/apc.html").write_text(P("usb-host/preview.html").read_text().replace("/*WASM*/",P("build/apc.js").read_text()))'
+	python3 -B host/pages.py
 
 .PHONY: ensemble ensemble-pack
 ensemble-pack: build/profile
@@ -203,6 +209,7 @@ studio-pack: ensemble-pack
 
 studio-page: studio-pack
 	python3 studio/standalone.py
+	python3 -B host/pages.py
 
 STUDIO_BOARDS ?= pico pico2
 studio: studio-page
