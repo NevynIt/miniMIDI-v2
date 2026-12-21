@@ -9,4 +9,5 @@ em++ -std=c++17 -O3 -fno-exceptions src/render.cpp -o build/site/engine.js \
   -sMODULARIZE=1 -sEXPORT_NAME=createR02 -sEXPORTED_FUNCTIONS=_render \
   -sEXPORTED_RUNTIME_METHODS=HEAP16 -sSINGLE_FILE=1 -sENVIRONMENT=web,node
 node tests/wasm.cjs
+sh r120/wasm.sh
 python3 -B host/site.py

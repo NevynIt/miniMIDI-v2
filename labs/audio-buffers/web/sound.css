@@ -36,19 +36,25 @@ header.lab-header {
 @media(max-width:1130px) {
   .lab-header .division {display:none}
 }
-@media(max-width:940px) {
+@media(max-width:974px) {
   .lab-header nav {gap:4px}
   .lab-header nav a.mono {padding:9px 7px;font-size:12px}
 }
-@media(max-width:815px) {
+@media(max-width:864px) {
   html {scroll-padding-top:108px}
   header.lab-header {flex-wrap:wrap;gap:8px;padding:8px 0}
   .lab-header .brand {font-size:19px;gap:4px}
   .lab-header .brand svg {width:26px}
   #sound {order:0;min-width:136px;padding-inline:9px;font-size:13px}
-  .lab-header nav {display:grid;grid-template-columns:repeat(10,minmax(0,1fr));width:100%;gap:3px}
+  .lab-header nav {display:grid;grid-template-columns:repeat(11,minmax(0,1fr));width:100%;gap:3px}
   .lab-header nav a.mono {padding:8px 0;font-size:clamp(11px,3vw,13px)}
 }
 @media(max-width:550px) {
   .preview span {font-size:13px}
+}
+@media(max-width:510px) {
+  html {scroll-padding-top:146px}
+  .lab-header nav {grid-template-columns:repeat(6,minmax(0,1fr))}
+  .lab-header nav a.mono {font-size:12px}
+  .lab-header nav a[href="#r120"] {grid-column:span 2}
 }
