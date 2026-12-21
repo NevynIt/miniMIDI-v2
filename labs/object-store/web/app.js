@@ -11,6 +11,7 @@ const historyU=new Uint32Array(RAM,engine.history(),10240);
 const historyF=new Float32Array(RAM,engine.history(),10240);
 const readResult=ptr=>Array.from(new Float64Array(RAM,ptr,7));
 let trace, streams, capacity, usb, stats, worst, running=false, raf, prior=0;
+/* SOUND */
 function choices(id, options, start, change){
   $(id).innerHTML=options.map(([value,name])=>'<label><input type="radio" name="'+id+'" value="'+value+'" '+(value===start?'checked':'')+'><span>'+name+'</span></label>').join('');
   $(id).onchange=change;
@@ -56,18 +57,24 @@ function show(index){
   }
 }
 function stop(){
+  if(sound.streams())return sound.stop();
   running=false;
   cancelAnimationFrame(raf);
   $('run').innerHTML=icon('play')+'<span>Replay</span>';
   $('sdView').classList.remove('playing');
 }
-function play(){
-  if(running){stop();return}
+function beginReplay(){
+  cancelAnimationFrame(raf);
   running=true;
   $('sdView').classList.add('playing');
   $('run').innerHTML=icon('pause')+'<span>Pause</span>';
+}
+function play(){
+  if(running){stop();return}
   let offset=Number($('position').value)-1;
   if(offset===1023)offset=0;
+  if(sound.enabled())return sound.play(offset/64);
+  beginReplay();
   prior=performance.now();
   function frame(now){
     const next=Math.min(1023,offset+Math.floor(Math.max(0,now-prior)*.064));
@@ -116,7 +123,7 @@ function update(){
   $('rate').textContent=speed(pitch);range($('pitch'));
   $('pitch').setAttribute('aria-valuetext',speed(pitch));
   const total=streams*capacity;
-  $('footerText').textContent='48 kHz stereo · '+total+' KiB buffered · Silent replay';
+  $('footerText').textContent='48 kHz stereo · '+total+' KiB buffered · Timed replay';
   metrics('numbers',[
     ['Card speed',(supply/1e6).toFixed(2),'MB/s'],
     ['Demand',(demand/1e6).toFixed(2),'MB/s',demand>supply?'bad':''],
@@ -135,6 +142,13 @@ function update(){
   else if(episodes)result+='A stall emptied a buffer. Try more space per stream.';
   else result+='Average fill was '+(avg/1024).toFixed(2)+' KiB per stream.';
   $('insight').textContent=result;
+  sound.set('streams',[{
+    name:'Buffer arpeggio',seconds:16,
+    description:streams+' stream'+(streams===1?'':'s')+' · '+speed(pitch)+' · Empty buffers fall silent',
+    render:music.buffers,begin:beginReplay,
+    position:time=>{const i=Math.min(1023,Math.floor(time*64));if(+$('position').value!==i+1)show(i)},
+    finish:ended=>{if(ended)show(1023);stop()}
+  }]);
   createMeters();show(+$('position').value-1);plot();
 }
 choices('counts',[1,2,4,8].map(n=>[n,n]),8,update);
@@ -233,6 +247,7 @@ function archive(files,folder='miniMIDI'){
 let stamp=0,kit=[];
 async function checkDrive(){
   const version=selected('versions'),fault=+$('fault').value,ticket=++stamp;
+  sound.set('studio',[],'Checking the virtual drive…');
   $('getKit').disabled=true;kit=[];$('checked').textContent='';$('files').replaceChildren();
   $('answer').textContent='Checking the FAT16 image…';
   metrics('usbNumbers',[
@@ -257,6 +272,7 @@ async function checkDrive(){
     $('files').innerHTML=ok?kit.map(f=>'<button aria-label="Inspect '+f.name+'">'+icon('file')+f.name+icon('check')+'<small>'+fmt(f.out.length)+' B · '+f.crc.toString(16).padStart(8,'0')+'</small></button>').join(''):
       '<p>Studio unavailable. No partial files were released. Select Connected to retry.</p>';
     $('getKit').disabled=!ok;
+    sound.set('studio',music.studio(ok,during+after));
   }catch(e){
     $('answer').textContent='Unable to load this image. Try a current browser with gzip support.';
     $('answer').classList.add('fail');console.error(e);
@@ -272,6 +288,7 @@ $('files').onclick=e=>{
   $('filemeta').textContent=fmt(f.out.length)+' bytes · CRC32 '+f.crc.toString(16).padStart(8,'0');
   $('contents').textContent=new TextDecoder().decode(f.out.slice(0,limit))+
     (f.out.length>limit?'\n… Showing the first 4 KiB only.':'');
+  sound.stop();
   $('inspect').showModal();
   $('contents').scrollTop=0;
 };
@@ -286,6 +303,7 @@ function route(){
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
   usb=location.hash==='#studio';
   const saves=location.hash==='#saves', restoring=location.hash==='#restore';
+  sound.select(restoring?'restore':saves?'saves':usb?'studio':'streams');
   for(const [key,visible] of [['Restore',restoring],['SD',!usb&&!saves&&!restoring],['USB',usb],['Saves',saves]]){
     $(key.toLowerCase()+'View').hidden=$('about'+key).hidden=!visible;
     if(visible)$('link'+key).setAttribute('aria-current','page');
@@ -298,7 +316,7 @@ function route(){
   if(restoring){
     $('origin').textContent='R91 · Offline restore';
     $('lead').textContent='Can yesterday’s song play on today’s synth?';
-    $('footerText').textContent='R46 + R65 · Private FAT16 copy · Digital only';
+    $('footerText').textContent='R46 + R65 · Private FAT16 copy · 48 kHz';
     openRestore();
     return;
   }
@@ -310,11 +328,11 @@ function route(){
   }
   $('lead').textContent=usb?'How much flash does moving Studio to USB save?':'How many audio streams can one SD card sustain?';
   if(usb){
-    $('footerText').textContent='USB host · Read-only FAT16 · Silent simulation';
+    $('footerText').textContent='USB host · Read-only FAT16 · Simulated MIDI';
     checkDrive();
   } else update();
 }
-$('help').onclick=()=>{stop();$('notes').showModal()};
+$('help').onclick=()=>{sound.stop();stop();$('notes').showModal()};
 $('dismiss').onclick=()=>$('notes').close();
 $('closeFile').onclick=()=>$('inspect').close();
 for(const dialog of document.querySelectorAll('dialog')){

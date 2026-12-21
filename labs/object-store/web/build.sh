@@ -18,8 +18,11 @@ em++ -Oz -std=c++17 -I"$ff" engine.cpp "$tmp/ff.o" "$tmp/uni.o" --no-entry \
  -sSTANDALONE_WASM -sFILESYSTEM=0 -sEXPORTED_FUNCTIONS=_durations,_history,_replay,_wire,_disk,_snapshot -o "$tmp/player.wasm"
 # R34 measured this Studio revision. Build it in isolation so edits in the
 # USB Descriptors worktree cannot change the comparison or the download.
+git -C ../../.. archive 8919e898757d6eca80369ea55b2459eecb606bdf LICENSE labs/usb-descriptors | tar -xf - -C "$tmp"
+usb="$tmp/labs/usb-descriptors"
+g++ -std=c++20 -O2 -I"$usb/studio/parts" -I"$usb/ensemble/sequencer/include" usb_score.cpp \
+  "$usb"/ensemble/sequencer/src/{transport,player,record,editor}.cpp -o "$tmp/usb-score"
 if [[ -z "${STUDIO_DIR:-}" ]]; then
-  git -C ../../.. archive 8919e898757d6eca80369ea55b2459eecb606bdf LICENSE labs/usb-descriptors | tar -xf - -C "$tmp"
   make -C "$tmp/labs/usb-descriptors" studio-pack
   STUDIO_DIR="$tmp/labs/usb-descriptors/build/studio"
 fi

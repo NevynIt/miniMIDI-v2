@@ -12,12 +12,7 @@ async function initRestore(){
   const lab=data.restore, report=lab.results;
   const stream=new Blob([decode(lab.card)]).stream().pipeThrough(new DecompressionStream('gzip'));
   const initial=new Uint8Array(await new Response(stream).arrayBuffer());
-  const api=new WebAssembly.Instance(new WebAssembly.Module(decode(lab.wasm))).exports;
-  api._initialize();
-  const mem=new Uint8Array(api.memory.buffer), decoder=new TextDecoder();
-  const from=ptr=>decoder.decode(mem.subarray(ptr,mem.indexOf(0,ptr)));
-  const state=()=>JSON.parse(from(api.state()));
-  const run=(op,arg=0)=>from(api.action(op,arg));
+  const {api,mem,state,run}=performanceEngine();
   const names=['Reed','Halo','Pocket'];
   const lanes=names.map((_,i)=>$('lane'+i+'91'));
   const share=$('share91'), allowShared=0x1000;
@@ -49,7 +44,7 @@ async function initRestore(){
       peaks.push(peak);
     }
     const events=new Uint32Array(api.memory.buffer,api.trace(2),count*5).slice();
-    return {rig,meter,peaks,events};
+    return {rig,meter,peaks,events,pcm:pcm.slice()};
   }
   function chart(id,take){
     if(!take){$(id).textContent='No complete render';return;}
@@ -105,6 +100,21 @@ async function initRestore(){
     $('meter91').textContent=active?'Working copy · '+active.rig.song.title+' · '+active.meter[1]+
       ' events · '+active.meter[2]+' notes · '+active.meter[6]+' fallbacks':'Working copy unavailable. Load a verified performance.';
   }
+  function proposedClip(next,whole){
+    return {name:'After apply',description:next.song.title+' · '+next.instrument+' · Unsaved preview',
+      seconds:report.trials.yesterday.meter[0]/48000,render:()=>{
+        // Recreate the plan on an isolated copy. The fixed DAYBREAK destination
+        // has the same non-song state for every permitted selective restore.
+        const copy=performanceEngine(mem.subarray(api.image(),api.image()+initial.length));
+        copy.run(0);
+        const [a,b,c]=next.song.binding;
+        const lanes=allowShared|a|(b<<4)|(c<<8);
+        if(copy.run(3)!=='ok'||copy.run(whole?5:4,lanes)!=='ready'||copy.run(6)!=='ok'||
+           JSON.stringify(copy.state().rig)!==JSON.stringify(next)||copy.run(11)!=='ok')return null;
+        const pcm=new Int16Array(copy.api.memory.buffer,copy.api.trace(1),copy.state().meter[0]);
+        return Float32Array.from(pcm,x=>x/32768);
+      }};
+  }
   function show(){
     const s=state(),captured=!!s.snapshot;
     $('source91').textContent=captured?'JAZZ 90':'Working performance';
@@ -141,6 +151,11 @@ async function initRestore(){
     $('boot91').options[2].disabled=!captured;
     $('choose91').disabled=$('boot91').disabled=$('today91').disabled=$('restart91').disabled=!captured;
     compare(s);
+    const clips=[];
+    if(active)clips.push(pcmClip('Working copy',active.rig.song.title+' · '+active.rig.instrument+' · '+active.rig.effect,active.pcm));
+    if(captured&&source)clips.push(pcmClip('Snapshot at capture','Night 8 · R46 sampler · Ember',source.pcm));
+    if(s.plan)clips.push(proposedClip(s.next,full));
+    sound.set('restore',clips,'Load a verified performance to listen.');
   }
 
   function preview(intro=''){

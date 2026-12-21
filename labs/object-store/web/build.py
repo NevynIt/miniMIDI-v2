@@ -1,4 +1,4 @@
-"""Bundle only timings, the two measured Studio kits, local fonts and WebAssembly."""
+"""Bundle the workbench, measured Studio kits, verified scores and WebAssembly."""
 import base64
 import csv
 import gzip
@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import struct
 import sys
+import subprocess
 import zlib
 
 root = Path(sys.argv[1])
@@ -61,6 +62,25 @@ hashes = {name: h for h, name in (line.split() for line in Path('../r34/usb/wire
 for v in ('1', '2'):
     disks[v], files[v] = bundle(v, hashes[f'v{v}.wire'])
 
+# The two pinned Studio releases carry the same board project. Decode only
+# its bounded SQP1 payload, using the original three-slot Studio sequencer.
+def score(version):
+    project = json.loads((root / 'kit' / version / 'miniMIDI/AFTER.MMS').read_bytes())
+    record = bytes.fromhex(project['bytes'])
+    assert project['format'] == 'miniMIDI Studio 1' and record[:4] == b'MMS1'
+    assert len(record) == struct.unpack_from('<I', record, 12)[0] <= 18432
+    assert zlib.crc32(record[8:]) == struct.unpack_from('<I', record, 4)[0]
+    start = 456 + sum(struct.unpack_from('<5I', record, 20))
+    assert record[start:start+4] == b'SQP1'
+    return record[start:]
+
+
+payload = score('1')
+assert payload == score('2')
+timeline = subprocess.check_output([root / 'usb-score'], input=payload)
+afterglow = [list(map(int, row.split())) for row in timeline.splitlines()]
+assert len(afterglow) == 354 and all(0 <= frame < 12*48000 for frame, *_ in afterglow)
+
 fonts = Path('../../sequencer/web/fonts')
 style = Path('style.css').read_text()
 for name in ('Space', 'Plex'):
@@ -69,7 +89,7 @@ for name in ('Space', 'Plex'):
     style += '\n/* ' + (fonts / (name + '-LICENSE.txt')).read_text().replace('*/', '* /') + ' */'
 style += '\n' + (root / 'readonly/ff.c').read_text().split('*/', 1)[0] + '*/'
 
-style += Path('saves.css').read_text() + Path('restore.css').read_text()
+style += Path('saves.css').read_text() + Path('restore.css').read_text() + Path('sound.css').read_text()
 snapshot = root / 'r91'
 restore = dict(wasm=enc((snapshot/'restore.wasm').read_bytes()),
                card=enc(gzip.compress((snapshot/'day.img').read_bytes(), mtime=0)),
@@ -79,12 +99,13 @@ saves = dict(wasm=enc((lab / 'saves.wasm').read_bytes()),
              card=enc(gzip.compress((lab / 'night.img').read_bytes(), mtime=0)),
              replay=(lab / 'replay.jsonl').read_text(),
              results=json.loads((lab / 'results.json').read_text()))
-data = dict(restore=restore, saves=saves, wasm=enc((root / 'player.wasm').read_bytes()), sd=sd, usb=usb, files=files, disks=disks)
+data = dict(afterglow=afterglow, restore=restore, saves=saves, wasm=enc((root / 'player.wasm').read_bytes()), sd=sd, usb=usb, files=files, disks=disks)
 page = Path('index.html').read_text()
 tokens = dict(RESTORE=Path("restore.html").read_text(), STYLE=style, DATA=json.dumps(data, separators=(',', ':')),
               CARD=Path('card.svg').read_text(), SAVES=Path('saves.html').read_text(),
               SCRIPT=Path('app.js').read_text().replace('/* SAVES */', Path('saves.js').read_text())
-              .replace('/* RESTORE */', Path('restore.js').read_text()))
+              .replace('/* RESTORE */', Path('restore.js').read_text())
+              .replace('/* SOUND */', Path('sound.js').read_text()))
 for key, value in tokens.items():
     page = page.replace('@' + key + '@', value)
 

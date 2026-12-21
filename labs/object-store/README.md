@@ -10,7 +10,20 @@
 
 **Studio USB** compares two RP2040 builds of the page server. Moving the original Studio kit to a USB drive saved **770,932 bytes of flash** including the host, filesystem and fallback costs. Switch kits, inspect the manifest, or simulate pulling the drive during a read. The same [C++ service](r34/service.hpp) runs in WebAssembly and withholds incomplete snapshots. Reconnect to download the six verified files. [R34 results and transport limits](r34/README.md)
 
-The workbench is silent and self-contained. It has no hardware access and contains no samples from the SD library. Save As and Restore each write to a separate in-memory FAT16 image generated from mMedia’s redistributable R46 pack. Studio USB uses read-only images with one recorded wait per logical read. Its MIDI counter covers simulated time, including 20 ms after the request finishes. The board and PC timings come from the physical runs. These results do not predict RP2350 or PSRAM performance.
+## Musical previews
+
+The workbench starts silent. Choose **Enable sound**, then **Play preview**. **Mute sound** cuts the preview and closes the audio context. Changing views stops playback. Leaving the page or hiding the tab also turns sound off. No microphone, external MIDI device or physical media access is involved.
+
+| View | What the preview plays |
+|---|---|
+| SD streams | A plucked arpeggio follows 1,024 measured reads at 64 reads/s, the selected rate and live buffer levels. Empty voices rest. The trace contains no library audio. Replay uses the current read position. |
+| Studio USB | The first 12 seconds of Afterglow, using 354 events from the kit’s own sequencer and browser instruments. The MIDI test slows the transfer’s note pairs by 64× and remains available during drive failures. |
+| Save As | NIGHT 8 through the sampler and Ember, checked against the displayed events and scaled to the current mix level. |
+| Restore | The working copy, original snapshot or **After apply**. The last choice rehearses the pending mapping in an isolated WebAssembly instance and verifies the proposed settings before playing. |
+
+The Studio preview omits Lua automation and the original synth programs. The downloadable kit remains the measured USB fixture. Its files are never executed by the workbench.
+
+Save As and Restore each write to a separate in-memory FAT16 image generated from mMedia’s redistributable R46 pack. Studio USB uses read-only images with one recorded wait per logical read. Its MIDI counter covers simulated time, including 20 ms after the request finishes. The board and PC timings come from the physical runs. These results do not predict RP2350 or PSRAM performance.
 
 ## Run locally
 
@@ -31,3 +44,5 @@ The R65 step also needs Node 22.12+ and local Git commit `a26b3941703a`. It rege
 With the server running, run `node check.cjs` from the same directory in another shell. Playwright checks all 240 reference buffer cases, CSV exports, both Studio ZIPs against the USB captures, all three R65 performance ZIPs, interrupted saves, boot and late insertion, media failures, navigation, responsive controls and offline operation in Chromium.
 
 The R91 build also uses GNU patch and pinned local Sequencer and DSP-VM sources. It verifies both native storage profiles, the browser engine and four Arm component links before publication. Run `node web/check.cjs` from this lab directory against the running server for the silent browser checks.
+
+Run `node web/check-sound.cjs` from this lab directory while the server is running. It uses muted Chromium with a disconnected audio graph, checks digital render hashes and verifies the home link on the live page, gallery copies and standalone file. The gallery snapshot in `docs/showcase/demos/object-store/` keeps `/minimidi` until the Pages build rewrites the link for its output depth.

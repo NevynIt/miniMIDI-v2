@@ -67,7 +67,24 @@ async function initSaves(){
   $('report').onclick=()=>save('R65-results.json',JSON.stringify(lab.results,null,2)+'\n','application/json');
   $('trace65').onclick=()=>save('R65-replay.jsonl',lab.replay,'application/x-ndjson');
 
+  // R65 edits only the level and input settings. Render its verified score
+  // once through the same sampler/Ember path as Restore, without touching
+  // the writable image, pending confirmation, focus or name draft.
+  let events65, samples65;
+  function sampler(){
+    if(samples65)return samples65;
+    const copy=performanceEngine(initial),voice=copy.api;
+    if(copy.run(0)!=='builtIn'||copy.run(1)!=='ok'||copy.run(11)!=='ok')return null;
+    const [frames,count]=copy.state().meter;
+    const midi=new Uint32Array(voice.memory.buffer,voice.trace(2),count*5);
+    if(count!==events65.length||events65.some((row,i)=>row.some((v,j)=>midi[i*5+j]!==v)))
+      return null;
+    samples65=new Int16Array(voice.memory.buffer,voice.trace(0),frames).slice();
+    return samples65;
+  }
+
   function draw(events){
+    events65=events;
     const tracks=['Reed','Halo','Pocket'];
     const colors=['#7bdfb8','#ffa47e','#e5dc85'];
     const notes=tracks.map(()=>[]), active=new Map();
@@ -117,6 +134,7 @@ async function initSaves(){
     $('detail').textContent=text;
     $('accept').textContent=button;
     action=fn;
+    sound.stop();
     prompt.showModal();
   }
   $('decline').onclick=()=>prompt.close();
@@ -130,6 +148,14 @@ async function initSaves(){
 
   function update(){
     const current=label(-2), boot=label(-1), mounted=field(1), dirty=field(7);
+    const level=field(3);
+    sound.set('saves',current&&level?[{
+      name:'NIGHT 8',seconds:15.36,description:'Reed, Halo and Pocket · Ember · '+level+'% mix',
+      render:()=>{
+        const pcm=sampler();
+        return pcm&&Float32Array.from(pcm,x=>Math.trunc(x*level/100)/32768);
+      }
+    }]:[],current?'Raise the mix level above 0% to listen.':'Load a saved performance to listen.');
     $('workName').textContent=current||'Built-in';
     $('workName').classList.toggle('long',current.length>12);
     $('editState').textContent=dirty?'Unsaved':current?'Revision '+field(2):'Ready';
