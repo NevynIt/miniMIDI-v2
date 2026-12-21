@@ -460,9 +460,6 @@
 
     #turn(el, steps) {
       const cc = Number(el.dataset.cc);
-      const angle = (Number(el.dataset.angle ?? 0) + steps * 15) % 360;
-      el.dataset.angle = angle;
-      el.style.setProperty("--angle", angle + "deg");
       for (let i = 0; i < Math.abs(steps); i++) this.#send(1, [0xb0, cc, steps > 0 ? 1 : 127]);
     }
 
@@ -636,16 +633,15 @@
         border-radius: 50%;
         background: repeating-conic-gradient(#101012 0deg 4deg, #303034 6deg 9deg, #08080b 10deg);
         box-shadow: 0 0 0 .2cqw #101014, 0 .3cqw .5cqw .2cqw #0009, inset 0 .15cqw .26cqw #fff3;
-        transform: rotate(var(--angle, 0deg));
       }
-      .knob .cap::before, .knob .cap::after { position: absolute; content: ""; }
       .knob .cap::before {
+        position: absolute;
+        content: "";
         inset: 9%;
         border-radius: 50%;
         background: repeating-conic-gradient(from 25deg, #141417, #414145 21deg, #18181c 55deg, #09090c 90deg);
         box-shadow: inset 0 0 .22cqw .1cqw #000b;
       }
-      .knob .cap::after { inset: 8% 48% 72%; background: #eee; border-radius: 12%; }
       .knob .legend { bottom: 6%; color: #ddd; }
       .transport { grid-template: repeat(2, 4.78cqw) / repeat(5, 1fr); align-self: end; }
       .transport .cap { aspect-ratio: auto; width: 65%; }

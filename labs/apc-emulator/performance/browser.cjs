@@ -136,7 +136,22 @@ const { execFileSync } = require("node:child_process");
             ([n, rgb]) => document.querySelector("apc-key-25").led(n)?.color === rgb,
             [n, rgb],
           );
-        assert.equal(await p.isChecked("#captions"), false);
+        assert.equal(await p.isChecked("#captions"), true);
+        assert.match(await pad(8).innerText(), /Kick|Hat/);
+        await p.uncheck("#captions");
+        for (const selector of [
+          "aside",
+          "#views",
+          ".tools",
+          "#axis",
+          "#strip",
+          ".octave",
+          ".key .legend",
+          ".knob .legend",
+        ])
+          assert.ok(await p.locator(selector).first().isHidden(), selector);
+        assert.equal(await p.locator("apc-key-25 button[title]").count(), 0);
+        assert.ok(await p.locator(".shift .legend").isVisible());
         assert.equal(await pad(8).innerText(), "");
         await colour(24, "#FF0000");
         await colour(24, "#FFFF00");
@@ -162,6 +177,7 @@ const { execFileSync } = require("node:child_process");
         await p.evaluate(() => (test.energy = 0));
         await shift(24);
         await p.waitForFunction(() => test.energy > 0.1);
+        await p.check("#captions");
         assert.equal(await txt("#play"), "▶ Play");
         await click("#stop");
         await p.evaluate(() => (test.energy = 0));
@@ -289,7 +305,18 @@ const { execFileSync } = require("node:child_process");
         const panel = (n) => hardware("Panel", [144, n, 127], [128, n, 0]);
         const lastPacket = (n) => p.evaluate((n) => test.bytes.filter(([, note]) => note === n).at(-1), n);
         await panel(34); // Third selector, Reed.
-        assert.equal(await p.isChecked("#captions"), false);
+        assert.equal(await p.isChecked("#captions"), true);
+        assert.match(await pad(8).innerText(), /D4\s+v85/);
+        await panel(82);
+        assert.equal(await p.inputValue("#brightness"), "1");
+        assert.deepEqual(await lastPacket(24), [0x92, 24, 13]);
+        assert.deepEqual(await lastPacket(16), [0x94, 16, 13]);
+        await p.selectOption("#brightness", "2");
+        assert.deepEqual(await lastPacket(24), [0x94, 24, 13]);
+        assert.deepEqual(await lastPacket(83), [0x90, 83, 1]);
+        await panel(83);
+        assert.equal(await p.inputValue("#brightness"), "0");
+        await p.uncheck("#captions");
         assert.equal((await lit(34)).color, "#00FF00");
         await hardware("Keys", [144, 62, 99]);
         for (const n of [24, 29, 16, 6]) {
@@ -326,7 +353,17 @@ const { execFileSync } = require("node:child_process");
         const before = Number(await p.inputValue("#level"));
         await hardware("Panel", [176, 55, 2]);
         assert.equal(Number(await p.inputValue("#level")), before + 6);
-        await p.locator(".knob[data-cc='55']").press("ArrowLeft");
+        const k8 = p.locator(".knob[data-cc='55']");
+        assert.ok(
+          await k8.evaluate((b) => {
+            const cap = b.querySelector(".cap");
+            return (
+              getComputedStyle(cap, "::after").content === "none" &&
+              getComputedStyle(cap).transform === "none"
+            );
+          }),
+        );
+        await k8.press("ArrowLeft");
         await hardware("Panel", [176, 55, 127]);
         assert.equal(Number(await p.inputValue("#level")), before);
         // The real Shift and a virtual step share one gesture.
@@ -339,6 +376,9 @@ const { execFileSync } = require("node:child_process");
         assert.equal(await txt("#view"), "Pages");
         await panel(35);
         assert.equal(await txt("#view"), "Scenes");
+        assert.equal(await p.isChecked("#captions"), false);
+        await p.check("#captions");
+        assert.equal(await k8.locator(".legend").innerText(), "Main " + before);
         await hardware("Panel", [144, 83, 127]);
         assert.equal(await p.locator(".scene[data-note='83'][data-midi]").count(), 1);
         await hardware("Panel", [128, 83, 0]);
@@ -406,6 +446,7 @@ const { execFileSync } = require("node:child_process");
         await p.setViewportSize({ width: 390, height: 844 });
         assert.ok(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
         if (!url.startsWith("file")) assert.equal(await p.getAttribute(".brand", "href"), "/minimidi");
+        await p.uncheck("#captions");
         await p.goto(url + "?drums#kit");
         await p.waitForFunction(() => document.querySelector("#status").textContent.startsWith("Virtual"));
         assert.equal(await txt("#view"), "32 steps");
@@ -423,6 +464,7 @@ const { execFileSync } = require("node:child_process");
         await colour(24, "#5400FF");
         await colour(24, "#FFFF00");
         await colour(24, "#FF0000");
+        await p.check("#captions");
         const configure = async (buffer, message) => {
           await click("#guide");
           await p.locator("#roles").setInputFiles({ name: "kit.roles", mimeType: "text/plain", buffer });
@@ -449,6 +491,8 @@ const { execFileSync } = require("node:child_process");
         await p.waitForFunction(() => document.querySelector("#status").textContent.startsWith("Virtual"));
         assert.equal(await txt("#view"), "32 steps");
         assert.match(await txt("#context"), /Keys → Reed/);
+        assert.equal(await p.isChecked("#captions"), true);
+        await p.uncheck("#captions");
         assert.equal(await pad(8).innerText(), "");
         await p.keyboard.down("w");
         assert.equal((await lit(24)).brightness, 100);
@@ -456,6 +500,35 @@ const { execFileSync } = require("node:child_process");
         await p.keyboard.up("w");
         assert.equal((await lit(16)).mode, "solid");
         assert.equal(await p.evaluate(() => test.opened + test.ports), 0);
+        await p.goto(url + "?lighting#brightness");
+        await p.waitForFunction(() => document.querySelector("#status").textContent.startsWith("Virtual"));
+        assert.equal(await p.isChecked("#captions"), false);
+        assert.equal((await lit(24)).brightness, 50);
+        assert.equal((await lit(16)).brightness, 75);
+        await click('[data-note="83"]');
+        assert.equal((await lit(24)).brightness, 75);
+        await p.check("#captions");
+        assert.equal(await p.inputValue("#brightness"), "2");
+        await p.fill("#strike", "15");
+        await click("#focus");
+        await p.keyboard.down("q");
+        await pad(9).click();
+        await p.keyboard.up("q");
+        assert.equal((await lit(25)).brightness, 10);
+        assert.match(await pad(9).innerText(), /C4\s+v15/);
+        await p.fill("#strike", "127");
+        await click("#focus");
+        await p.keyboard.down("q");
+        await pad(11).click();
+        await p.keyboard.up("q");
+        assert.equal((await lit(27)).brightness, 100);
+        assert.match(await pad(11).innerText(), /C4\s+v127/);
+        await p.selectOption("#brightness", "1");
+        assert.equal((await lit(25)).brightness, 50);
+        assert.equal((await lit(27)).brightness, 50);
+        await p.selectOption("#brightness", "0");
+        assert.equal((await lit(25)).brightness, 100);
+        assert.match(await pad(9).innerText(), /C4\s+v15/);
         assert.deepEqual(errors, []);
         console.log("PASS", url);
       } catch (e) {

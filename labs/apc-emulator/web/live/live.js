@@ -10,6 +10,8 @@
     text = (i) => m.UTF8ToString(m._text(i));
   const range = (n) => Array.from({ length: n }, (_, i) => i);
   const names = ["Kit", "Bass", "Reed", "Pad", "Lead", "Bell", "Pluck", "Organ"];
+  const drums = ["Kick", "Clap", "Hat", "Rim", "Tom", "Bell", "Wood", "Crash"];
+  const pitchNames = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
   const inputs = ["Keys", "Guest", "Seq", "USB", "Pads"],
     buses = ["Main", "Cue", "Print", "X in", "Y in"];
   const colors = ["#fa6369", "#f79844", "#36c19c", "#aa86fb", "#4faff4", "#f383c7", "#e8c639", "#46cdd2"];
@@ -122,6 +124,7 @@
  .caption.dark{color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000}
  .track .cap{display:grid;place-content:center;font-size:.98cqw;color:#1c1c22}
  .knob .legend{font-size:1.04cqw;letter-spacing:0;text-transform:none}
+ :host([data-blind]) :is(.knob .legend,.key .legend,.octave){display:none}
  .pad.mark .cap{outline:.2cqw solid white;outline-offset:-.2cqw}
  .pad.selected .cap{box-shadow:0 0 0 .11cqw #fff9}
  .deck .pad:not([data-led]) .cap{background:#414349}
@@ -209,13 +212,30 @@
     }
     [...area.children].forEach((el, i) => selected(el, i === active));
   }
-  let captionsChosen = false;
+  const captions = $("#captions");
+  const labelKey = "minimidi.apc.live.labels";
+  captions.checked = !["#kit", "#notes"].includes(location.hash);
+  try {
+    const saved = localStorage.getItem(labelKey);
+    if (saved === "on" || saved === "off") captions.checked = saved === "on";
+  } catch {}
+  function showLabels() {
+    const on = captions.checked;
+    document.body.classList.toggle("blind", !on);
+    apc.toggleAttribute("data-blind", !on);
+    for (const b of root.querySelectorAll("button")) {
+      if (on) b.title = b.getAttribute("aria-label") || "";
+      else b.removeAttribute("title");
+    }
+  }
+  showLabels();
   function paint() {
     if (visibleBase !== 48 + apc.octave * 12) {
       visibleBase = 48 + apc.octave * 12;
-      keys.forEach((b, i) =>
-        b.toggleAttribute("data-midi", !!(owners[visibleBase + i] & physical) && visibleBase + i < 128),
-      );
+      keys.forEach((b, i) => {
+        b.toggleAttribute("data-midi", !!(owners[visibleBase + i] & physical) && visibleBase + i < 128);
+        if (!captions.checked) b.removeAttribute("title");
+      });
     }
     const [
       page,
@@ -316,13 +336,15 @@
         : "■ Stop · ▶ Restart · … Cancel",
     );
     put($("#title"), title);
+    $("#stepLights").hidden = page !== 4 && page !== 11;
+    $("#brightness").value = state(45);
     put($("#context"), state(44) >= 0 ? "Keys → " + names[state(44)] + " · " + ctx : ctx);
     put(
       $("#help"),
       shift
         ? "Hold Shift and use the five side buttons for track modes or the eight bottom buttons for arrows and knob modes."
         : (page === 4 || page === 11) && t === 0
-          ? "Hold one or more keys. Exact hits stay bright, related drums pulse and other hits dim. Shift + step plays the hits without editing."
+          ? "Hold a key to find its hits. Velocity follows each drum as its colour changes. Octave applies to melodic parts."
           : page === 11
             ? "Top row selects the instrument. Hold a key. Exact notes stay bright, other octaves pulse and unrelated notes dim."
             : intro[page],
@@ -407,8 +429,7 @@
     }
     if (page === 13) extra.push(["Cancel", () => click(13)]);
     actions("#inspector", extra, edit, page + "-" + edit + "-" + monitor);
-    if (!captionsChosen) $("#captions").checked = !(page === 5 || page === 11 || (page === 4 && t === 0));
-    const caption = $("#captions").checked;
+    const caption = captions.checked;
     const labels = (i) => {
       const r = Math.floor(i / 8),
         c = i % 8,
@@ -431,7 +452,13 @@
         return mark + String.fromCharCode(65 + r) + " " + (c + 1);
       }
       if (page === 4) return r < 4 ? String(beat * 4 + r + 1) : "Beat " + (c + 1);
-      if (page === 11) return r ? String(i - 7) : names[c];
+      if (page === 11) {
+        if (!r) return names[c];
+        if (!v) return String(i - 7);
+        const n = v >> 7;
+        const sound = t ? pitchNames[n % 12] + (Math.floor(n / 12) - 1) : drums[n];
+        return i - 7 + " " + sound + "\nv" + (v & 127);
+      }
       if (page === 5) return r ? Math.floor(v / 128) + 1 + "\n" + (v % 128) : "Kit " + (c + 1);
       if (page === 6)
         return r < 2
@@ -504,12 +531,12 @@
           (page < 4 ? names[c] + " · " : "") +
           value.replace("\n", " ") +
           (page === 7 && i < 24 ? " · " + fileNames[c] : "");
-        if (tooltip !== b.title) {
-          b.title = tooltip;
+        if (caption && tooltip !== b.title) b.title = tooltip;
+        if (b.getAttribute("aria-label") !== (tooltip || "Unused pad " + (i + 1))) {
           b.setAttribute("aria-label", tooltip || "Unused pad " + (i + 1));
         }
-        b.classList.toggle("mark", page <= 2 && i === row * 8 + t);
-        b.classList.toggle("selected", page <= 4 && c === t && (page !== 4 || i < 32));
+        b.classList.toggle("mark", caption && page <= 2 && i === row * 8 + t);
+        b.classList.toggle("selected", caption && page <= 4 && c === t && (page !== 4 || i < 32));
       }
     }
     tracks.forEach((cap, i) => {
@@ -521,10 +548,8 @@
       const title = shift
         ? ["Up", "Down", "Left", "Right", "Volume", "Pan", "Send", "Device"][i]
         : (mode === 0 ? label : modes[mode]) + " · " + names[i];
-      if (b.title !== title) {
-        b.title = title;
-        b.setAttribute("aria-label", title);
-      }
+      if (caption && b.title !== title) b.title = title;
+      if (b.getAttribute("aria-label") !== title) b.setAttribute("aria-label", title);
     });
     knobs.forEach((legend, i) => {
       const label =
@@ -536,13 +561,7 @@
               bank === 3 ? [32, 33, 34, 27, 28, 29, 30][i] : [27, 28, 29, 0, 30][bank],
               bank === 3 ? t : i,
             );
-      put(legend, caption ? label + " " + vol : "K" + (i + 1));
-      const knob = legend.parentElement;
-      const angle = String(Math.round((vol / 127 - 0.5) * 270));
-      if (knob.dataset.angle !== angle) {
-        knob.dataset.angle = angle;
-        knob.style.setProperty("--angle", angle + "deg");
-      }
+      put(legend, caption ? label + " " + vol : "");
     });
     store();
   }
@@ -664,9 +683,21 @@
     m._mainLevel(Number(e.target.value));
     paint();
   };
-  $("#captions").onchange = () => {
-    captionsChosen = true;
+  $("#brightness").onchange = (e) => {
+    m._brightness(Number(e.target.value));
     paint();
+  };
+  $("#strike").onchange = (e) => {
+    apc.velocity = Math.round(Math.max(1, Math.min(127, Number(e.target.value) || 96)));
+    e.target.value = apc.velocity;
+  };
+  captions.onchange = () => {
+    try {
+      localStorage.setItem(labelKey, captions.checked ? "on" : "off");
+    } catch {}
+    showLabels();
+    paint();
+    focus();
   };
   let access,
     ins = [];
@@ -790,9 +821,10 @@
     const offset = m._render(blocks) / 2;
     return m.HEAP16.subarray(offset, offset + 128 * blocks);
   }, 8);
-  if (location.hash === "#kit" || location.hash === "#notes") {
+  if (["#kit", "#notes", "#brightness"].includes(location.hash)) {
     m._page(11);
     m._selectTrack(location.hash === "#kit" ? 0 : 2);
+    if (location.hash === "#brightness") m._brightness(1);
     focus();
   }
   put($("#status"), "Virtual APC · offline engine");

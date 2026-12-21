@@ -16,6 +16,7 @@ API void tempo(int bpm) {
 }
 API void turn(int i, int delta) { p.turn(i, std::clamp(delta, -127, 127)); }
 API int led(int i) { return unsigned(i) < 55 ? p.lamp(i) : 0; }
+API void brightness(int mode) { p.setBrightness(mode); }
 API char *roleRecord() {
   static char record[70];
   return record;
@@ -90,7 +91,8 @@ API int state(int field, int i) {
                         p.clipLamp(i),
                         m.seq.head(i).pending,
                         m.seq.head(i).slot,
-                        p.keyTarget()};
+                        p.keyTarget(),
+                        p.brightness};
   return unsigned(field) < sizeof values / sizeof *values ? values[field] : 0;
 }
 API const char *text(int i) {
@@ -99,6 +101,12 @@ API const char *text(int i) {
 API int padValue(int i) {
   i = limit(i, 39);
   int c = i % 8, r = i / 8;
+  if (p.isStep(i)) {
+    auto a = p.stepAt(i);
+    auto pitch =
+        p.stepTarget(i).track ? a.key : p.m.roles.role(p.m.song.kit, a.key);
+    return a.vel ? pitch * 128 + a.vel : 0;
+  }
   if (p.page == Play && r) {
     int index, v;
     p.hit(i, index, v);

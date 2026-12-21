@@ -34,6 +34,18 @@ header {
   border-bottom: 1px solid var(--line);
   margin-bottom: 20px;
 }
+.label-switch {
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  min-height: 37px;
+}
+.label-switch input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  cursor: pointer;
+}
 a {
   color: var(--green);
   font-weight: 650;
@@ -258,6 +270,12 @@ aside label {
 #inspector:empty {
   display: none;
 }
+#stepLights {
+  margin: 12px 0;
+}
+#strike {
+  width: 68px;
+}
 #choices button,
 #inspector button {
   font-size: 13px;
@@ -423,4 +441,23 @@ li + li {
 nav button[aria-pressed="true"]:hover {
   background: var(--green);
   color: white;
+}
+
+/* Keep connection and sound controls reachable during a panel-only take. */
+body.blind .tools,
+body.blind #views,
+body.blind aside,
+body.blind #strip,
+body.blind #axis,
+body.blind .under > :not(#focus),
+body.blind #storage {
+  display: none;
+}
+body.blind .work {
+  display: block;
+  max-width: max(750px, calc((100svh - 180px) * 1.65));
+  margin-inline: auto;
+}
+body.blind .under {
+  justify-content: center;
 }

@@ -44,6 +44,7 @@ struct Rig {
   byte kit;
 };
 struct Panel {
+  enum Brightness : byte { Uniform, Octave, Velocity };
   Music m;
   Snapshot files[8]{};
   Rig macros[8]{};
@@ -52,6 +53,7 @@ struct Panel {
   int page = MIDI, previous = MIDI, editPage = Scenes, mode = 0, bank = 0,
       t = 2, row = 0, beat = 0, pattern = 0;
   int routeType = 0, drumMode = 0;
+  Brightness brightness = Uniform;
   int stepPad = -1, shownPad = -1, layerPad = -1;
   // Keep the hold order so releasing a key restores the previous edit pitch.
   Step heldKeys[128]{};
@@ -98,6 +100,25 @@ struct Panel {
     // C through B in semitones. White stays free for the playhead.
     constexpr byte hue[] = {5, 9, 13, 17, 21, 33, 37, 41, 45, 49, 53, 57};
     return hue[n % 12];
+  }
+  void setBrightness(int value) {
+    if (value < Uniform || value > Velocity)
+      return;
+    brightness = Brightness(value);
+    say(brightness == Octave     ? "Higher octaves are brighter"
+        : brightness == Velocity ? "Stronger hits are brighter"
+                                 : "Uniform step brightness");
+  }
+  int stepLevel(Step note, int tr) const {
+    // The seven steady channels give 10, 25, 50, 65, 75, 90, 100 percent.
+    // Leave wider gaps for octave comparisons within the keyboard range.
+    if (brightness == Octave && tr) {
+      constexpr byte levels[] = {0x90, 0x91, 0x92, 0x94, 0x96};
+      return levels[limit(note.key / 12 - 3, 4)];
+    }
+    if (brightness == Velocity)
+      return 0x90 + limit((note.vel - 1) / 18, 6);
+    return 0x96;
   }
   // Exact matches take priority, even on steps shared with unrelated hits.
   // Never use a family match for editing. Each variation is a separate sound.
@@ -322,9 +343,44 @@ struct Panel {
           return j;
     return (m.frames / colourPeriod) % hits.count;
   }
+  // The optional caption and the lamp must refer to the same hit even when
+  // a held key singles out one member of a multi-hit drum step.
+  Step stepAt(int i, int &level) const {
+    auto [tr, p, k] = stepTarget(i);
+    auto hits = m.song.hits(tr, p, k);
+    if (!hits.count)
+      return {};
+    bool filter = tr == t && heldCount;
+    if (filter) {
+      Hits visible;
+      int best = 0;
+      for (int j = 0; j < hits.count; ++j) {
+        auto a = hits.notes[j];
+        int rank = match(a.key, !tr);
+        if (rank > best) {
+          best = rank;
+          visible.count = 0;
+        }
+        if (rank == best)
+          visible.notes[visible.count++] = a;
+      }
+      hits = visible;
+      level = best == 2 ? 0x96 : best == 1 ? 0x99 : 0x91;
+    }
+    int j = shownHit(i, hits);
+    auto hit = hits.notes[j];
+    if (!filter) {
+      level = stepLevel(hit, tr);
+      // A velocity reading must always belong to the displayed hit.
+      if (!tr && brightness != Velocity && (j & 1) &&
+          drumColour(hit.key) == drumColour(hits.notes[j - 1].key))
+        level = 0x93;
+    }
+    return hit;
+  }
   Step stepAt(int i) const {
-    auto hits = hitsAt(i);
-    return hits.notes[shownHit(i, hits)];
+    int level = 0x96;
+    return stepAt(i, level);
   }
   void inspect(int i, bool sound) {
     shownPad = i;
@@ -469,6 +525,10 @@ struct Panel {
       if (r < hits.count)
         m.preview(0, hits.notes[r]);
       usedKey = true;
+      return;
+    }
+    if (page == Detail && r < 2 && stepPad < 0) {
+      setBrightness(brightness == r + 1 ? Uniform : r + 1);
       return;
     }
     row = r;
@@ -951,7 +1011,10 @@ struct Panel {
                          : page == Play  ? drumMode
                          : page == Mixer ? m.monitor
                                          : row);
-        if (!shift && stepsPage() && !t) {
+        if (!shift && page == Detail)
+          v = brightness == i - 48 + 1;
+        if (!shift && stepsPage() && !t &&
+            (page == Steps || stepPad >= 0 || fullStep)) {
           v = 0;
           if (i < 52 && fullStep)
             v = 2;
@@ -1022,39 +1085,14 @@ struct Panel {
       } else {
         auto [tr, p, k] = stepTarget(i);
         auto h = m.seq.head(tr);
-        auto hits = hitsAt(i);
         bool held = i == stepPad || (i == shownPad && pressed[coord(i)]);
         bool filter = tr == t && heldCount;
-        if (hits.count) {
-          if (filter) {
-            Hits visible;
-            int best = 0;
-            for (int j = 0; j < hits.count; ++j) {
-              auto a = hits.notes[j];
-              int rank = match(a.key, !tr);
-              if (rank > best) {
-                best = rank;
-                visible.count = 0;
-              }
-              if (rank == best)
-                visible.notes[visible.count++] = a;
-            }
-            hits = visible;
-            level = best == 2 ? 0x96 : best == 1 ? 0x99 : 0x91;
-          }
-          if (tr) {
-            // In the overview the columns identify instruments. Reveal pitch
-            // on inspection and whenever all 32 positions belong to one part.
-            col = page == Detail || filter || held
-                      ? noteColour(hits.notes[0].key)
-                      : colours[tr];
-          } else {
-            int j = shownHit(i, hits);
-            col = drumColour(hits.notes[j].key);
-            // When two unfiltered variations share a hue, vary brightness.
-            if (!filter && (j & 1) && col == drumColour(hits.notes[j - 1].key))
-              level = 0x93;
-          }
+        auto hit = stepAt(i, level);
+        if (hit.vel) {
+          // The overview shows each instrument until a note is inspected.
+          col = !tr                                ? drumColour(hit.key)
+                : page == Detail || filter || held ? noteColour(hit.key)
+                                                   : colours[tr];
         } else if (held)
           col = neutral;
         if (!held && !filter && h.enabled && h.slot == p &&

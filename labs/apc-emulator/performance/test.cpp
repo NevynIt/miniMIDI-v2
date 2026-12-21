@@ -264,6 +264,74 @@ void melodicColours() {
     }
   }
 }
+void stepBrightness() {
+  reset();
+  p.setPage(Detail);
+  Song original = m.song;
+  tap(82);
+  assert(p.brightness == Panel::Octave && p.lamp(48) == 0x9001 &&
+         p.lamp(49) == 0x9000);
+  assert(p.lamp(8) == 0x920d && p.lamp(16) == 0x940d);
+  assert(p.lamp(2) == 0x9615 && !(p.lamp(9) & 127));
+  key(62, 100);
+  assert(p.lamp(8) == 0x960d && p.lamp(16) == 0x990d);
+  key(62, 0);
+  assert(p.lamp(8) == 0x920d && p.lamp(16) == 0x940d);
+  tap(86);
+  assert(p.page == Steps && p.lamp(2) == 0x9215);
+  tap(83);
+  assert(p.beat == 1 && p.brightness == Panel::Octave);
+  tap(86);
+  chord(83);
+  assert(p.mode == 1 && p.brightness == Panel::Octave);
+  tap(83);
+  assert(p.brightness == Panel::Velocity && p.lamp(49) == 0x9001);
+  assert(p.lamp(8) == 0x940d && p.lamp(16) == 0x940d);
+  pad(0);
+  assert(p.lamp(8) == 0x9605);
+  peak(300);
+  assert(p.lamp(8) == 0x930d && p.stepAt(8).vel == 55);
+  key(60, 99);
+  assert(p.lamp(8) == 0x9605 && p.stepAt(8).vel == 115);
+  key(60, 0);
+  assert(p.lamp(8) == 0x930d && p.stepAt(8).vel == 55);
+  p.event(1, 144, coord(8), 127);
+  assert(p.lamp(48) == 0x9001 && p.lamp(49) == 0x9001);
+  tap(82);
+  p.event(1, 128, coord(8), 0);
+  assert(p.lamp(48) == 0x9000 && p.lamp(49) == 0x9001);
+  assert(p.brightness == Panel::Velocity);
+  tap(83);
+  assert(p.brightness == Panel::Uniform && p.lamp(49) == 0x9000);
+  assert(!memcmp(&original, &m.song, sizeof original));
+  pad(2);
+  auto &note = m.song.clip[2][0].steps[0];
+  tap(82);
+  for (int n = 0; n < 128; ++n) {
+    note = {byte(n), 100};
+    int expected = n < 48   ? 0x90
+                   : n < 60 ? 0x91
+                   : n < 72 ? 0x92
+                   : n < 84 ? 0x94
+                            : 0x96;
+    assert((p.lamp(8) >> 8) == expected);
+  }
+  tap(83);
+  int previous = 0x90;
+  for (int v = 1; v <= 127; ++v) {
+    note = {60, byte(v)};
+    int lamp = p.lamp(8);
+    assert((lamp & 127) == 5 && (lamp >> 8) >= previous &&
+           (lamp >> 8) <= previous + 1);
+    previous = lamp >> 8;
+  }
+  assert(previous == 0x96);
+  note = {60, 1};
+  assert(p.lamp(8) == 0x9005);
+  tap(91);
+  peak(1);
+  assert(p.lamp(8) == 0x9603);
+}
 void roleDefinition() {
   reset();
   static_assert(sizeof(Snapshot) == 3696);
@@ -806,6 +874,7 @@ int main() {
   editing();
   findNotes();
   melodicColours();
+  stepBrightness();
   roleDefinition();
   stepListening();
   focusedKeys();

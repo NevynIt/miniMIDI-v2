@@ -5,16 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>APC Live · miniMIDI</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="live.css?v=11">
+<link rel="stylesheet" href="live.css?v=12">
 <script defer src="../preview.js"></script>
-<script defer src="../apc-key-25.js?v=4"></script>
-<script defer src="core.js?v=11"></script>
-<script defer src="live.js?v=11"></script>
+<script defer src="../apc-key-25.js?v=5"></script>
+<script defer src="core.js?v=12"></script>
+<script defer src="live.js?v=12"></script>
 </head>
 <body>
 <header>
  <a class="brand" href="/minimidi" aria-label="miniMIDI Labs"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg>miniMIDI</a>
  <h1>APC Live</h1>
+ <label class="label-switch"><input type="checkbox" id="captions" checked> Show labels</label>
  <button id="guide">Control guide</button><button id="connect">Connect MIDI</button>
  <button id="sound" disabled aria-pressed="false">Enable sound</button>
 </header>
@@ -40,7 +41,6 @@
   <apc-key-25 tabindex="0"></apc-key-25>
   <div class="row under">
    <button id="focus">Enable keyboard</button><label>Play as <select id="source"><option value="0">Keys</option><option value="2">Guest</option><option value="3">USB</option></select></label><span><kbd>Q</kbd> Middle C</span><span><kbd>Shift</kbd> Pages</span>
-   <label><input type="checkbox" id="captions" checked> Pad labels</label>
    <button id="home">Open chooser</button>
   </div>
  </div>
@@ -51,6 +51,10 @@
    <div id="context"></div>
   </div>
   <div id="choices" class="row"></div>
+  <div id="stepLights" hidden>
+   <label>Step brightness<select id="brightness"><option value="0">Uniform</option><option value="1">Octave</option><option value="2">Velocity</option></select></label>
+   <label>Virtual key velocity<input type="number" id="strike" min="1" max="127" value="96"></label>
+  </div>
   <p id="help"></p>
   <output id="result" aria-live="polite"></output>
   <label>Bottom buttons<select id="trackMode"></select></label>
@@ -63,11 +67,15 @@
 </main>
 <dialog id="manual">
  <button id="close" autofocus>Close</button><h2>Play the APC Key 25 mk2</h2>
+ <p>Uncheck Show labels to play by the printed controls, lights and sound alone. Check it again to see the assignments, values and step details. The knobs are endless encoders with no position markers.</p>
  <p>Enable sound and tap Play. Press Q through I for a white-key octave. Use 2, 3, 5, 6 and 7 for sharps. In Steps, 32 steps, Voice and FX the keys play the selected part. In Play they play Kit. On the other pages they follow the MIDI patch. Held notes keep their original destination until released. Change Play as to try Guest and USB with the same virtual keyboard. Use the printed Shift key or hold Shift on your computer.</p>
  <h3>Try the same phrase both ways</h3>
  <ol><li>Tap Shift alone, then Scenes. Tap a pattern in Reed’s green column. A side button launches a row at the next bar. An empty pad keeps the current part playing.</li>
  <li>Open Steps. Each column has four sixteenths. Choose the beat on the bottom row. Hold Shift and tap a step to hear it.</li>
  <li>Tap the lowest right button to see all 32 steps for one part. Tap it again to return. The top strip picks the part. Shift + left or right changes the pattern in either editor.</li></ol>
+ <h3>Read the brightness of a step</h3>
+ <p>In 32 steps, release the pads. Tap the first right-side button for octave, the second for velocity. Tap the lit one again for uniform brightness. Higher octaves or harder strikes glow brighter. The setting follows you to Steps. Holding a key temporarily shows matches instead.</p>
+ <p>Compare Reed steps 1 and 9 in Octave. Switch to Kit and choose Velocity. The kick and hat on step 1 have different strengths. Hold a drum step to hear its hits with the side buttons. Virtual key velocity sets the strength of new on-screen strikes. The physical keybed supplies its own velocity.</p>
  <h3>Find a note by colour</h3>
  <p>In 32 steps, tap the third top pad for Reed. The selector stays green. Each note has the same colour in every octave. Hold D just above middle C (W) in the opening phrase. Steps 1 and 6 stay bright yellow. Steps 9 and 31 pulse yellow for D an octave higher. Shift + step lets you hear the difference.</p>
  <p>C is red, C♯ orange, D yellow, D♯ lime, E green, F turquoise, F♯ sky blue, G blue, G♯ indigo, A violet, A♯ magenta and B rose. The white light tracks playback. In the Steps overview each melodic column keeps the instrument colour until you inspect a note.</p>
