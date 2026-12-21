@@ -15,9 +15,10 @@ Choose **Enable sound** once. Labs pages in the same browser profile and origin 
 | [MIDI room](https://ai.dweomyr.it/minimidi/virtual-rig/r11/) · remote surface | Play a pad, **Hold chord**, **R10 phrase** or **R19 score**. Each listener chooses sound independently. Use **Copy surface link** to invite up to three other signed-in people. A fresh plain link starts a separate room. [Hosting and local runner](r11/README.md) |
 | [Stack rehearsal](https://ai.dweomyr.it/minimidi/virtual-rig/r21/) | Enabling plays A’s rendered return once. Change the score, queue or fault, then choose **Play return**. [Model](r21/README.md) |
 | [Frame rehearsal](https://ai.dweomyr.it/minimidi/virtual-rig/r48/) | Enabling plays the selected track once. Select a different scenario or track and use **Play track**. The preview uses the samples exported by **Save WAV**. [Results](r48/README.md) |
+| [APC Live](https://ai.dweomyr.it/minimidi/virtual-rig/r116/) | Play **8 bars** locally or follow a simulated Alpha. Hold D4 while editing Bell, race the APC’s Tone knob and reconnect. [Save offline](https://ai.dweomyr.it/minimidi/virtual-rig/r116/STAGE.HTM) · [R116 guide and USB limits](r116/README.md) |
 | [Patch views](https://ai.dweomyr.it/minimidi/virtual-rig/r89/) | Follow Main L/R live while changing views. Leave C3 held, add the sixth synth and try removing just Ember R from Main R. [Tests and build](r89/README.md) |
 
-Use `make check-sound` for the muted Chromium checks. The test starts an isolated server, checks the local runner and standalone files, and rewrites a gallery preview using the shared navigation script. To repeat against port 8106 run `node tests/sound.cjs --live`. Both commands use silent browser output. [Coverage and limitations](tests/sound.md)
+Use `make check-stage` for APC Live and `make check-sound` for the other muted Chromium checks. The test starts an isolated server, checks the local runner and standalone files, and rewrites a gallery preview using the shared navigation script. To repeat against port 8106 run `node tests/sound.cjs --live`. Both commands use silent browser output. [Coverage and limitations](tests/sound.md)
 
 ## Play a first set
 
