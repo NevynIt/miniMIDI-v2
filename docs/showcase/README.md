@@ -26,7 +26,7 @@ The [demo snapshots](demos/) let the gallery build offline while individual labs
 |---|---|---|
 | Stack Boot | `a99e652` | Save the JSON from `r28/serve.py` at `/models.json` to `demos/stack-boot/models.json`. Check for 24 configurations. |
 | Object Store | `1904b2c` | Run `bash web/build.sh`, then copy `web/build/index.html`. The two USB kits use synthetic disk images. |
-| Stack rehearsal | `62b2b3e` | Virtual Rig’s `build/r21/Stack.html` |
+| Stack rehearsal | `3c513e1` | Virtual Rig’s `build/r21/Stack.html` |
 | Afterimage and Glass & Felt | `243c31b` | Sequencer’s `build/r24/Afterimage.html` and `build/r25/Afterimage-AB.html` |
 
 ## Build and preview
