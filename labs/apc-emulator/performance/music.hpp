@@ -1,6 +1,9 @@
 #pragma once
 #include "../r68/drums.hpp"
 #include "kit.hpp"
+#ifdef APC_LIVE_SAMPLES
+#include "../r101/r99/player.hpp"
+#endif
 #include "mini/sequencer.hpp"
 #include "patchbay/engine.hpp"
 #include <algorithm>
@@ -260,6 +263,21 @@ struct Music {
   uint32_t frames = 0, drops = 0, fullSteps = 0;
   bool pedal[sources]{};
   Voice voice[16]{};
+#ifdef APC_LIVE_SAMPLES
+  r99::Player attacks;
+  bool richReed = true;
+  uint32_t attackSession[sources + 1]{};
+  // Call with the retired origin before accepting a new session. The host
+  // must also retire its queued packets, including stale Note Off and CC64.
+  void detachLayer(unsigned src, uint32_t session) {
+    if (src > sources || attackSession[src] != session) return;
+    attacks.detach({byte(src), session});
+    for (auto &v : voice)
+      if (v.src == src) v = {};
+    if (src < sources) pedal[src] = false;
+    ++attackSession[src];
+  }
+#endif
   apc::map::Drums drums[8]{};
   byte soundingDrums = 0;
   int16_t delay[2][4096]{};
@@ -343,6 +361,9 @@ struct Music {
     rebuild();
   }
   void quiet() {
+#ifdef APC_LIVE_SAMPLES
+    attacks.panic();
+#endif
     for (auto &v : voice)
       v = {};
     for (auto &d : drums)
@@ -539,8 +560,12 @@ struct Music {
       pedal[src] = e.b >= 64;
       if (!pedal[src])
         for (auto &v : voice)
-          if (v.src == src && v.tr == t && !v.down)
+          if (v.src == src && v.tr == t && !v.down) {
             v.held = false;
+#ifdef APC_LIVE_SAMPLES
+            attacks.release(byte(&v - voice));
+#endif
+          }
       return;
     }
     if (e.release()) {
@@ -548,12 +573,20 @@ struct Music {
         if (v.tr == t && v.key == e.a && v.src == src) {
           v.down = false;
           v.held = pedal[src];
+#ifdef APC_LIVE_SAMPLES
+          if (!v.held) attacks.release(byte(&v - voice));
+#endif
         }
     } else if (e.attack()) {
       if (!t) {
         unsigned index = drumIndex(e.a);
-        soundingDrums |= 1 << (index / 8);
         auto sound = drumSound(song.kit, e.a);
+#ifdef APC_LIVE_SAMPLES
+        if (attacks.strike({byte(src), attackSession[src]}, 0, sound % 8,
+                           e.a, e.b, sound / 8))
+          return; // sample replaces the hit, never double it
+#endif
+        soundingDrums |= 1 << (index / 8);
         drums[index / 8].hit(sound / 8, sound % 8, e.b);
         return;
       }
@@ -566,6 +599,13 @@ struct Music {
         if (v.level < pick->level || (!v.down && pick->down))
           pick = &v;
       }
+#ifdef APC_LIVE_SAMPLES
+      const byte slot = byte(pick - voice);
+      attacks.cancel(slot); // even a synth-only voice can steal a sampled one
+      if (t == 2 || t == 5)
+        attacks.strike({byte(src), attackSession[src]}, t,
+                       t == 2 ? mmb1::reed : mmb1::halo, e.a, e.b, 0, slot);
+#endif
       constexpr uint32_t freq[] = {731558,  775059,  821146,  869973,
                                    921705,  976513,  1034588, 1096102,
                                    1161274, 1230329, 1303487, 1381005};
@@ -623,8 +663,12 @@ struct Music {
               std::max(0, v.level - 1 - (v.level >> (6 + s.release / 24)));
         if (v.strike)
           --v.strike;
-        if (v.previewFrames && !--v.previewFrames)
+        if (v.previewFrames && !--v.previewFrames) {
           v.held = v.down = false;
+#ifdef APC_LIVE_SAMPLES
+          attacks.release(byte(&v - voice));
+#endif
+        }
         v.phase += v.inc;
         int ramp = (v.phase >> 24) - 128, tri = 2 * std::abs(ramp) - 128;
         int overtone = std::abs(int((v.phase * 3) >> 23) - 256) - 128;
@@ -637,7 +681,12 @@ struct Music {
           wave = tri + (ramp >> 2);
           break;
         case 2:
+#ifdef APC_LIVE_SAMPLES
+          wave = richReed && v.tr == 2 ? r99::reed(v.phase, v.goal / 100, s.tone)
+                                       : (tri * 2 + overtone) / 3;
+#else
           wave = (tri * 2 + overtone) / 3;
+#endif
           break;
         case 3:
           wave = (ramp + tri) / 2;
@@ -661,6 +710,9 @@ struct Music {
       for (int group = 0; group < 8; ++group)
         if (soundingDrums & (1 << group))
           dry[0] += drums[group].sample() / 2;
+#ifdef APC_LIVE_SAMPLES
+      attacks.mix<2>(dry);
+#endif
       int bus[5][2]{};
       auto &a = song.audio;
       for (int t = 0; t < 8; t++) {

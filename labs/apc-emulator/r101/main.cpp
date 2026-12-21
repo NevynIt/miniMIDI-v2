@@ -1,0 +1,377 @@
+// R101 on WeAct. Only the "safe" profile is eligible under the R95 handback.
+#include "hardware/clocks.h"
+#include "hardware/pio.h"
+#include "hardware/structs/io_bank0.h"
+#include "hardware/watchdog.h"
+#include "pico/bootrom.h"
+#include "pico/multicore.h"
+#include "pico/stdlib.h"
+#include "pico/unique_id.h"
+#include "pico/util/queue.h"
+#define MM_INCLUDE_DESCRIPTORS
+#include "player.hpp"
+#include "profile.h"
+#include "r96/pico.hpp"
+#include "tusb.h"
+#if R101_SPEAKER
+#include "r97/weact.hpp"
+#endif
+void pico_drive_mount();
+namespace {
+using live::byte;
+using r101::block;
+using r96::host;
+using r96::Origin;
+#if R101_SPEAKER
+using Port = r97::WeAct;
+auto &sink = r97::speaker;
+#else
+using Port = r101::Digital;
+Port digital;
+r97::Speaker<Port> sink(digital);
+#endif
+r101::Ingress<Port> ingress{sink};
+r101::Player<Port> player(sink);
+auto &panel = player.p;
+struct PCM {
+  int16_t samples[2 * block];
+  uint32_t epoch;
+};
+queue_t audio;
+std::atomic<bool> streaming{};
+std::atomic<unsigned> heartbeat{}, overruns{}, lights[55]{}, worst{}, gaps{},
+    peak{}, clip{}, master{}, attacks{}, status{}, cursor{}, shows{}, lost{},
+    starved{}, command{}, commandEpoch{}, missed{};
+enum Setup : unsigned { Idle, Pending, Applied, Playing };
+std::atomic<unsigned> roleState{Idle};
+live::DrumRoles nextRoles{};
+unsigned clockReads{};
+enum Request : unsigned { None, Show, Play, Stop };
+
+void clearAudio() {
+  PCM discard;
+  while (queue_try_remove(&audio, &discard)) {
+  }
+}
+void music() {
+#if R101_SPEAKER
+  if (!r97::init(r97::ClockPins::Verified))
+    reset_usb_boot(0, 0);
+#endif
+  player.init();
+  uint32_t due = time_us_32();
+  unsigned steps = 0, maximum = 0, clipped = 0;
+  while (true) {
+    if (player.service())
+      clearAudio();
+#if R101_SPEAKER
+    if (sink.armed()) {
+      if (!sink.ready())
+        continue; // Panic is serviced ahead of this wait.
+      due = time_us_32();
+    }
+#endif
+    const auto start = time_us_32();
+    if (int32_t(start - due) < 0)
+      continue;
+    due += 1000;
+    if (int32_t(start - due) >= 0) {
+      ++gaps;
+      due = start + 1000;
+    }
+    const auto epoch = sink.stamp().epoch;
+    player.drain(host);
+    const auto action = command.load();
+    if (action) {
+      r97::Ticket ticket{commandEpoch.load(), action == Play};
+      if (sink.accepts(ticket)) {
+        if (action == Show)
+          player.start(ticket.epoch);
+        if (action == Stop)
+          player.finish(false);
+        if (action == Play && !panel.m.seq.transport().playing &&
+            (sink.armed() || sink.arm(ticket))) {
+          panel.event(1, 144, 91, 127);
+          panel.event(1, 128, 91, 0);
+        }
+      }
+      command.store(None);
+    }
+    if (roleState.load() == Pending)
+      roleState.store(panel.m.configure(nextRoles) ? Applied : Playing);
+    PCM frame{};
+    frame.epoch = epoch;
+    player.render(frame.samples);
+    int16_t mono[block];
+    auto fold = r97::fold48(frame.samples, mono, 32767);
+    if (fold.peak > maximum)
+      peak.store(maximum = fold.peak);
+    for (auto v : frame.samples)
+      clipped += v == 32767 || v == -32767;
+    clip.store(clipped);
+    if (sink.accepts({epoch})) {
+#if R101_SPEAKER
+      if (sink.armed()) {
+        // Link-test only. A subsequent operator clearance is required.
+        for (auto &v : mono)
+          v /= 1024;
+        sink.push48(mono);
+        starved.store(sink.stats().starved);
+      }
+#endif
+      if (streaming.load() && !queue_try_add(&audio, &frame)) {
+        PCM discard;
+        queue_try_remove(&audio, &discard);
+        queue_try_add(&audio, &frame);
+        ++overruns;
+      }
+    }
+    if (steps % 12 == 0)
+      for (int i = 0; i < 55; i++)
+        lights[i].store(panel.lamp(i));
+    status.store(unsigned(panel.m.seq.transport().playing) |
+                 (unsigned(panel.m.panic) << 1) |
+                 (unsigned(player.showing) << 2) |
+                 (unsigned(player.bank) << 3) | (unsigned(sink.armed()) << 4));
+    cursor.store(player.cursor);
+    shows.store(player.completed);
+    lost.store(panel.m.drops);
+    master.store(panel.m.song.master);
+    attacks.store(panel.m.attacks.hits[1]);
+    unsigned elapsed = time_us_32() - start;
+    if (elapsed > worst.load())
+      worst.store(elapsed);
+    heartbeat.store(++steps);
+  }
+}
+void buttons() {
+  auto lamp = [](unsigned i) {
+    unsigned v = lights[i].load();
+    return v ? live::panelPacket(i, v) : r96::Packet{};
+  };
+  r96::physical.paint(host, Origin::Apc, lamp);
+  r96::simulated.paint(host, Origin::Sim, lamp);
+}
+unsigned outputMask() {
+  unsigned bits = 0;
+  for (unsigned pin = 18; pin <= 21; ++pin)
+    if (io_bank0_hw->io[pin].status & IO_BANK0_GPIO0_STATUS_OETOPAD_BITS)
+      bits |= 1u << (pin - 18);
+  return bits;
+}
+void info() {
+  auto flags = status.load();
+  char line[480];
+  snprintf(
+      line, sizeof line,
+      "APC Live R101 host=%u speaker=%u audio_oe=%u sd=0 mk2=%u sim=%u bank=%s "
+      "playing=%u panic=%u show=%u frame=%u takes=%u master=%u hits=%u "
+      "render=%u max_us=%u gaps=%u drops=%u underruns=%u overruns=%u "
+      "dma_starved=%u peak=%u rails=%u\r\n",
+      unsigned(host.hosting()), unsigned(R101_SPEAKER), outputMask(),
+      unsigned(host.online(Origin::Apc)), unsigned(host.online(Origin::Sim)),
+      flags & 8 ? "flash" : "synth", flags & 1, (flags >> 1) & 1,
+      (flags >> 2) & 1, cursor.load(), shows.load(), master.load(),
+      attacks.load(), heartbeat.load(), worst.load(), gaps.load(), lost.load(),
+      missed.load(), overruns.load(), starved.load(), peak.load(), clip.load());
+  tud_cdc_write_str(line);
+}
+void serial() {
+  static char cmd[72];
+  static unsigned length = 0;
+  static bool overflow = false;
+  auto reply = roleState.load();
+  if (reply == Applied || reply == Playing) {
+    tud_cdc_write_str(reply == Applied ? "OK ROLES\r\n" : "ERR STOP\r\n");
+    tud_cdc_write_flush();
+    roleState.store(Idle);
+  }
+  while (tud_cdc_available()) {
+    int c = tud_cdc_read_char();
+    if (c < 0)
+      break;
+    if (c != '\r' && c != '\n') {
+      if (length + 1 < sizeof cmd && c >= 32 && c <= 126)
+        cmd[length++] = char(c);
+      else
+        overflow = true;
+      continue;
+    }
+    cmd[length] = 0;
+    length = 0;
+    if (overflow) {
+      overflow = false;
+      tud_cdc_write_str("ERR LINE\r\n");
+    } else if (!*cmd)
+      continue;
+    else if (!strcmp(cmd, "BOOTSEL")) {
+      sink.panic();
+      reset_usb_boot(0, 0);
+    } else if (!strcmp(cmd, "REBOOT")) {
+      sink.panic();
+      watchdog_reboot(0, 0, 20);
+      while (true)
+        tight_loop_contents();
+    } else if (!strcmp(cmd, "PANIC")) {
+      sink.panic();
+      tud_cdc_write_str("OK PANIC\r\n");
+    } else if (!strcmp(cmd, "PORTS"))
+      r96::report();
+    else if (!strcmp(cmd, "INFO") || !strcmp(cmd, "STATS"))
+      info();
+    else if (!strncmp(cmd, "ROLES ", 6)) {
+      if (roleState.load() != Idle)
+        tud_cdc_write_str("ERR BUSY\r\n");
+      else if (!nextRoles.read(cmd))
+        tud_cdc_write_str("ERR ROLES\r\n");
+      else
+        roleState.store(Pending);
+    } else if (!strcmp(cmd, "SHOW") || !strcmp(cmd, "PLAY") ||
+               !strcmp(cmd, "STOP")) {
+      if (command.load())
+        tud_cdc_write_str("ERR BUSY\r\n");
+      else {
+        commandEpoch.store(sink.stamp().epoch);
+        command.store(!strcmp(cmd, "SHOW")   ? Show
+                      : !strcmp(cmd, "PLAY") ? Play
+                                             : Stop);
+        tud_cdc_write_str("QUEUED\r\n");
+      }
+    } else
+      tud_cdc_write_str("ERR CMD\r\n");
+    tud_cdc_write_flush();
+  }
+}
+} // namespace
+extern "C" {
+uint8_t const *tud_descriptor_device_cb() { return device_bytes; }
+uint8_t const *tud_descriptor_configuration_cb(uint8_t) {
+  return desc_fs_configuration;
+}
+uint16_t const *tud_descriptor_string_cb(uint8_t id, uint16_t) {
+  static uint16_t chars[32];
+  if (id >= sizeof(string_desc_arr) / sizeof(*string_desc_arr))
+    return nullptr;
+  char serial[2 * PICO_UNIQUE_BOARD_ID_SIZE_BYTES + 1];
+  size_t n = 1;
+  if (!id)
+    chars[1] = 0x409;
+  else {
+    const char *s = string_desc_arr[id];
+    if (id == 3) {
+      pico_get_unique_board_id_string(serial, sizeof serial);
+      s = serial;
+    }
+    n = strlen(s);
+    for (size_t i = 0; i < n; ++i)
+      chars[i + 1] = s[i];
+  }
+  chars[0] = (3 << 8) | (n * 2 + 2);
+  return chars;
+}
+bool tud_audio_get_req_entity_cb(uint8_t port,
+                                 tusb_control_request_t const *req) {
+  ++clockReads;
+  if ((req->wIndex >> 8) != MM_CLOCK)
+    return false;
+  uint32_t rate = 48000;
+  uint8_t range[] = {1, 0, 128, 187, 0, 0, 128, 187, 0, 0, 0, 0, 0, 0},
+          valid = 1;
+  if (req->wValue == 0x100 && req->bRequest == 1)
+    return tud_audio_buffer_and_schedule_control_xfer(port, req, &rate, 4);
+  if (req->wValue == 0x100 && req->bRequest == 2)
+    return tud_audio_buffer_and_schedule_control_xfer(port, req, range, 14);
+  if (req->wValue == 0x200 && req->bRequest == 1)
+    return tud_audio_buffer_and_schedule_control_xfer(port, req, &valid, 1);
+  return false;
+}
+void tud_audio_feedback_params_cb(uint8_t, uint8_t,
+                                  audio_feedback_params_t *params) {
+  params->sample_freq = 48000;
+  params->method = AUDIO_FEEDBACK_METHOD_DISABLED;
+}
+bool tud_audio_set_itf_cb(uint8_t, tusb_control_request_t const *req) {
+  if (req->wIndex == MM_CAPTURE) {
+    streaming.store(false);
+    clearAudio();
+    if (req->wValue) {
+      PCM zero{};
+      tud_audio_write(zero.samples, sizeof zero.samples);
+      streaming.store(true);
+    }
+  }
+  if (req->wValue && req->wIndex == MM_PLAYBACK)
+    tud_audio_n_fb_set(0, 48000 / 1000u << 16);
+  return true;
+}
+bool tud_audio_tx_done_isr(uint8_t, uint16_t, uint8_t, uint8_t, uint8_t) {
+  PCM frame{};
+  if (!queue_try_remove(&audio, &frame))
+    ++missed;
+  if (frame.epoch != sink.stamp().epoch)
+    memset(frame.samples, 0, sizeof frame.samples);
+  tud_audio_write(frame.samples, sizeof frame.samples);
+  return true;
+}
+bool tud_audio_rx_done_isr(uint8_t, uint16_t, uint8_t, uint8_t, uint8_t) {
+  byte discard[MM_MAX_PACKET];
+  tud_audio_read(discard, sizeof discard);
+  return true;
+}
+void tud_mount_cb() {
+  host.detach(host.session(Origin::Pc));
+  host.pc();
+  pico_drive_mount();
+}
+void tud_umount_cb() {
+  streaming.store(false);
+  host.detach(host.session(Origin::Pc));
+}
+}
+int main() {
+  if (watchdog_enable_caused_reboot())
+    reset_usb_boot(0, 0);
+  watchdog_enable(4000, true);
+  set_sys_clock_khz(120000, true);
+#if R101_SPEAKER
+  r97::holdLow();
+#endif
+  queue_init(&audio, sizeof(PCM), 6);
+  host.observe = [](const r96::Event &e) { return ingress.observe(e); };
+  host.disconnected = [](Origin o) { ingress.disconnect(o); };
+  if (!host.begin(R101_HOST))
+    reset_usb_boot(0, 0);
+  alignas(16) static uint32_t music_stack[3072];
+  multicore_launch_core1_with_stack(music, music_stack, sizeof music_stack);
+  unsigned last = 0, flushed = 0;
+#if R101_SPEAKER
+  uint32_t started = 0;
+#endif
+  while (true) {
+    r96::poll();
+    if (tud_mounted())
+      serial();
+#if R101_SPEAKER
+    if (status.load() & 16) {
+      if (!started)
+        started = time_us_32();
+      if (time_us_32() - started >= 1000000) {
+        sink.panic();
+        started = 0;
+      }
+    } else
+      started = 0;
+#endif
+    unsigned epoch = sink.stamp().epoch;
+    if (epoch != flushed) {
+      if (streaming.load())
+        tud_audio_clear_ep_in_ff();
+      flushed = epoch;
+    }
+    if (heartbeat.load() != last) {
+      last = heartbeat.load();
+      buttons();
+      watchdog_update();
+    }
+  }
+}
