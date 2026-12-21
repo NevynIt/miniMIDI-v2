@@ -23,3 +23,8 @@ with open('../dsp-vm/r99/results/score.csv') as f,open('build/r101/phrase.inc','
     for row in csv.DictReader(f):
         print('    {'+','.join(row.values())+'},',file=out)
 PY
+python3 - <<'PY'
+from pathlib import Path
+src=Path('../mmedia/r98/stage/BANK.BIN').read_bytes()
+Path('build/r101/long_bank.hpp').write_text('namespace mmb1 { inline constexpr uint8_t longBank[] = {\n'+'\n'.join(','.join(map(str,src[i:i+32]))+',' for i in range(0,len(src),32))+'\n}; }\n')
+PY
