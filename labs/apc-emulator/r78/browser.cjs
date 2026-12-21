@@ -76,7 +76,7 @@ async function visit(browser, url) {
       await page.waitForURL("**/set.html");
     }
     await ready();
-    assert.equal(await page.locator(".brand").isVisible(), !local);
+    assert.equal(await page.locator(".brand").isVisible(), true);
     assert.match(await oled(), /POCKET/);
     if (hosted) {
       await page.screenshot({ path: shot("desktop"), fullPage: true });

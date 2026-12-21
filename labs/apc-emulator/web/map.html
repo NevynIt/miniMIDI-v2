@@ -6,12 +6,13 @@
   <title>APC page chooser · miniMIDI</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./map/look.css">
+  <script defer src="./preview.js"></script>
   <script defer src="./apc-key-25.js"></script>
   <script defer src="./map/chooser-r68.js"></script>
 </head>
 <body>
   <header>
-    <a class="brand" href="/minimidi" aria-label="miniMIDI Labs" hidden>
+    <a class="brand" href="/minimidi" aria-label="miniMIDI Labs">
       <svg width="25" height="25" viewBox="0 0 26 26" aria-hidden="true">
         <path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/>
       </svg>miniMIDI
@@ -19,7 +20,7 @@
     <h1>APC page chooser</h1>
     <a id="original" hidden href="./surfaces.html">R31 surfaces</a>
     <button id="guide">Control map</button>
-    <button id="sound" aria-pressed="false">Sound off</button>
+    <button type="button" id="sound" aria-pressed="false" disabled>Enable sound</button>
   </header>
   <main>
     <section class="choice" aria-label="Choose a shortcut">

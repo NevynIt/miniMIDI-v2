@@ -44,7 +44,7 @@
   $("#mount").append(device);
   $("#loading").hidden = true;
   $("main").hidden = false;
-  $("#sound").disabled = false;
+  const preview = ApcPreview();
   const order = [6, 8, 3, 4, 7],
     pageNotes = [38, 24, 35, 36, 39];
   const tabs = [...document.querySelectorAll("[data-go]")];
@@ -57,12 +57,7 @@
     folderKey,
     s = engine.read(),
     commits = s.commits;
-  let audio,
-    gain,
-    sound = false,
-    audioTime = 0,
-    wall = performance.now(),
-    meter = 0;
+  let meter = 0;
   let timers = [],
     demo = false;
   // Print the original Pocket pad labels straight from the initial C++ frame.
@@ -191,6 +186,7 @@
   }
   function readPanel() {
     s = engine.read();
+    preview.panic(s.panic);
     if (s.commits !== commits) {
       commits = s.commits;
       persist();
@@ -336,59 +332,7 @@
     );
   }
 
-  function pump() {
-    const now = performance.now();
-    if (document.hidden) {
-      wall = now;
-      return;
-    }
-    if (sound && audio?.state === "running") {
-      audioTime = Math.max(audioTime, audio.currentTime + 0.006);
-      while (audioTime < audio.currentTime + 0.042) {
-        const pcm = engine.render(12);
-        const block = audio.createBuffer(2, 768, 48000);
-        for (let c = 0; c < 2; ++c) {
-          const lane = block.getChannelData(c);
-          for (let j = 0; j < 768; ++j) lane[j] = pcm[2 * j + c] / 32768;
-        }
-        const src = audio.createBufferSource();
-        src.buffer = block;
-        src.connect(gain);
-        src.start(audioTime);
-        audioTime += 0.016;
-      }
-      wall = now;
-    } else {
-      wall = Math.max(wall, now - 100);
-      let count = Math.floor((now - wall) * 0.75);
-      while (count > 0) {
-        const n = Math.min(count, 32);
-        engine.render(n);
-        count -= n;
-        wall += n / 0.75;
-      }
-    }
-  }
-  async function enable(on) {
-    try {
-      if (on && !audio) {
-        audio = new AudioContext({ latencyHint: "interactive" });
-        gain = audio.createGain();
-        gain.connect(audio.destination);
-      }
-      if (on) await audio.resume();
-      sound = on;
-      gain.gain.value = on ? 0.65 : 0;
-      audioTime = 0;
-      text($("#sound"), on ? "Sound on" : "Enable sound");
-      pressed($("#sound"), on);
-      return true;
-    } catch {
-      sound = false;
-      text($("#sound"), "Audio unavailable");
-      return false;
-    }
-  }
+  const pump = preview.stream(engine.render, 12);
 
   const send = (port, bytes) => engine.input(port, bytes, performance.now());
   const edge = (n, on) => send(1, [on ? 144 : 128, n, on ? 127 : 0]);
@@ -432,7 +376,7 @@
     root.querySelectorAll(".demo").forEach((el) => el.classList.remove("demo"));
     root.querySelector(selector)?.classList.add("demo");
   }
-  async function example() {
+  function example() {
     if (demo) {
       endDemo();
       return;
@@ -452,7 +396,6 @@
       tap(5);
       return;
     }
-    if (!sound && !(await enable(true))) return;
     if (s.page === 6) {
       demo = "drums";
       for (let j = 0; j < 32; ++j) {
@@ -491,7 +434,6 @@
       readPanel();
     };
   };
-  bind("#sound", () => enable(!sound));
   bind("#play", () => tap(91));
   bind("#stop", () => tap(81));
   bind("#rec", () => tap(93));

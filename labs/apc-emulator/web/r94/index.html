@@ -6,6 +6,7 @@
     <title>Reed on three surfaces · miniMIDI</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./style.css" />
+    <script src="../preview.js" defer></script>
     <script src="../apc-key-25.js" defer></script>
     <script src="./session.js" defer></script>
     <script src="./play.js" defer></script>
@@ -27,6 +28,7 @@
         <a href="../index.html">APC lab</a><a href="#notes">How it works</a
         ><span>R94 · SIMULATION</span>
       </nav>
+      <button type="button" id="sound" aria-pressed="false" disabled>Enable sound</button>
     </header>
     <main>
       <section class="instrument" aria-label="Applied instrument state">
@@ -51,7 +53,7 @@
         </div>
         <div class="wave">
           <canvas width="540" height="95" aria-label="Rendered samples"></canvas
-          ><span>48 kHz · Sound off</span>
+          ><span>48 kHz · Reed + Ember</span>
         </div>
       </section>
       <section class="walk" aria-label="Guided replay">
@@ -143,8 +145,7 @@
           <h2>One sound, three views</h2>
           <p>
             All three simulations send commands to one sample player. Felt, Reed and Brass are three
-            settings of the same Reed sample and Ember effect. The waveform shows digital samples only.
-            No speakers, microphone or hardware MIDI are used.
+            settings of the same Reed sample and Ember effect. Enable sound to listen to the rendered samples. Run replay plays the full 1.16 seconds of audio while the guide advances slowly. Step plays just its own slice.
           </p>
         </div>
         <div>

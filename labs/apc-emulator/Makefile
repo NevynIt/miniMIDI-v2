@@ -126,7 +126,7 @@ build/r78/engine.js: build/r78/prepared $(NIGHT_SOURCES)
 build/r78/native: build/r78/prepared $(NIGHT_SOURCES) r78/native.cpp
 	bash r78/build.sh native
 
-$(NIGHT_APP): build/r78/engine.js web/set.html web/set/look.css web/set/session.js web/set/card.js \
+$(NIGHT_APP): build/r78/engine.js web/preview.js web/set.html web/set/look.css web/set/session.js web/set/card.js \
 			  web/set/play.js web/set/r61.json r78/pack.py GRIDPICO-LICENSE r78/FatFs-LICENSE
 	python3 r78/pack.py
 

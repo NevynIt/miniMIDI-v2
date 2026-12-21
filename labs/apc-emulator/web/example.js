@@ -3,38 +3,28 @@
   const $ = selector => document.querySelector(selector);
   const device = $("apc-key-25");
   const input = device.ports.feedback;
+  const preview = ApcPreview();
+  const keys = preview.instrument();
+  device.addEventListener("midioutput", e => keys.midi(e.detail));
   if (location.protocol !== "file:") {
-    $(".brand").hidden = false;
-    const link = document.createElement("a");
-    link.href = "./surfaces.html";
-    link.textContent = "Try surfaces";
-    link.className = "surface-link";
-    $("#help").before(link);
-    const files = document.createElement("a");
-    files.href = "./surfaces.html#files";
-    files.textContent = "Files & naming";
-    files.className = "files-link";
-    link.before(files);
-    const chooser = document.createElement("a");
-    chooser.href = "./map.html?build=r68-2";
-    chooser.textContent = "Page chooser";
-    chooser.className = "chooser-link";
-    files.before(chooser);
-    const night = document.createElement("a");
-    night.href = "./set.html";
-    night.textContent = "Play Night 8";
-    night.className = "night-link";
-    chooser.before(night);
-    const bench = document.createElement("a");
-    bench.href = "./r85.html";
-    bench.textContent = "Files under sustain";
-    bench.className = "chooser-link";
-    night.before(bench);
-    const trio = document.createElement("a");
-    trio.href = "./r94/";
-    trio.textContent = "Three surfaces";
-    trio.className = "chooser-link";
-    bench.before(trio);
+    const menu = document.createElement("nav");
+    menu.setAttribute("aria-label", "APC examples");
+    for (const [title, href, style] of [
+      ["Play Night 8", "./set.html", "night-link"],
+      ["Two APCs", "./pair.html"],
+      ["Three surfaces", "./r94/"],
+      ["Files under sustain", "./r85.html"],
+      ["Page chooser", "./map.html?build=r68-2", "chooser-link"],
+      ["Files & naming", "./surfaces.html#files", "files-link"],
+      ["Try surfaces", "./surfaces.html", "surface-link"],
+    ]) {
+      const link = document.createElement("a");
+      link.href = href;
+      link.textContent = title;
+      link.className = style || "lab-link";
+      menu.append(link);
+    }
+    $("header").append(menu);
   }
 
   function keyboard(active) {

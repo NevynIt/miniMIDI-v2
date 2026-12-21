@@ -1,6 +1,6 @@
 # R94 · One instrument, three views
 
-[Try the silent lab](https://ai.dweomyr.it/minimidi/apc-emulator/r94/) · [Replay](../web/r94/replay.json) · [Test results](results.json) · [Studio link sizes](links.csv)
+[Try the lab](https://ai.dweomyr.it/minimidi/apc-emulator/r94/) · [Replay](../web/r94/replay.json) · [Test results](results.json) · [Studio link sizes](links.csv)
 
 **Recommendation for R32** — Keep one owner of the instrument in miniMIDI. Give each attached controller its own page, focus, connection and pedal state. A preset changes the shared sound in a single revision. Moving around a surface never changes the sound. This is a proposal for review.
 
@@ -13,7 +13,7 @@ Choose **Run replay** or **Step**. The first step starts from factory Reed. The 
 3. At steps 8–10, use Shift + Select and the second lit pad on the APC. The browser keeps Controls and the P-85 plays through its local mode change. The two pedals now share B4.
 4. Steps 11–14 disconnect only the APC, change Drive, then reconnect. The APC returns to Presets, with the latest values and no held keys. The P-85 releases B4 last. All three end on revision 5 at 92, 105, 81 with zero gates or sounding voices.
 
-The walkthrough advances 30 digital blocks per step, then 480 for the release. The screen waits 2.9 seconds between steps for reading. Manual play follows the browser clock and keeps the most recent waveform visible. A held gate and an active voice are shown separately. There is no speaker, microphone, hardware MIDI or board access.
+The walkthrough advances 30 digital blocks per step, then 480 for the release. The screen waits 2.9 seconds between steps for reading. Manual play follows the browser clock and keeps the most recent waveform visible. A held gate and an active voice are shown separately. The original R94 run was digital only. The web page now offers **Enable sound** for the same stereo PCM. Run replay plays the joined 1.16-second phrase at its true rate while the guide advances slowly. Step plays one slice with a short fade at its edges. There is no microphone, hardware MIDI or board access.
 
 ## What is shared
 

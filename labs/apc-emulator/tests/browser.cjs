@@ -52,7 +52,7 @@ async function controls(page) {
   assert.equal(await device.locator(".pad").count(), 40);
   assert.equal(await device.locator(".knob").count(), 8);
   assert.equal(await device.locator("button").count(), 25 + 40 + 8 + 20);
-  assert.equal(await page.locator(".brand").isVisible(), false);
+  assert.equal(await page.locator(".brand").isVisible(), true);
   assert.deepEqual(await device.evaluate(d => d.ports), { keybed: 0, panel: 1, feedback: 1 });
 
   await keyboard.down("q");
@@ -185,7 +185,7 @@ async function isolation(page) {
   await page.evaluate(() => window.dispatchEvent(new Event("blur")));
   await touch("touchEnd");
   await expectOutput(page, [["a.keys", [176, 64, 127]], chord[1], chord[2], ["a.keys", [176, 64, 0]], released[1], released[2]]);
-  assert.equal(await page.locator("[aria-pressed]").count(), 0);
+  assert.equal(await page.locator("apc-key-25 [aria-pressed]").count(), 0);
   await cdp.detach();
   console.log("PASS two independent devices · four concurrent CDP touches, both octaves, multiple owners, touchcancel and blur");
 
@@ -423,7 +423,7 @@ async function hosted(browser) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ["--mute-audio", "--disable-audio-output"] });
   try {
     console.log("Chromium", browser.version());
     const page = await browser.newPage({ viewport: { width: 1680, height: 1040 }, hasTouch: true, offline: true });

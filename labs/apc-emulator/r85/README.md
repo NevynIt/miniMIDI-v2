@@ -1,6 +1,8 @@
 # R85 · Open Files without lifting the pedal
 
-[Play the silent comparison](https://ai.dweomyr.it/minimidi/apc-emulator/r85.html) · [Measurements](../web/r85/summary.json) · [Replay for R61](../web/r85/replay.json) · [Silent handback](results/run.txt)
+[Try the Files comparison](https://ai.dweomyr.it/minimidi/apc-emulator/r85.html) · [Measurements](../web/r85/summary.json) · [Replay for R61](../web/r85/replay.json) · [Silent handback](results/run.txt)
+
+The web comparison now offers **Enable sound** for a local preview of accepted notes, sustain and drum hits. File commands stay silent. The original controller measurements below were made with audio off.
 
 **Keep Shift + Select for the page chooser.** Hold Shift, tap Select above Stop, release the buttons in either order, then tap the top right pad for Files. This preserves Sustain and the printed Device shortcut. Test reach and discoverability with a person in R61.
 

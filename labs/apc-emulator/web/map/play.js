@@ -100,9 +100,7 @@
     replace: "Name in use. Tap Track 2 to replace, or ESC to keep editing.",
     boot: "Tap Track 3 to mark this set for boot, or ESC to cancel.",
   };
-  let audio,
-    gain,
-    sound = false;
+  const preview = ApcPreview();
   let previousFile;
   function paint(view) {
     const { ui: u, state: s, files: f, name } = view;
@@ -194,7 +192,7 @@
     pressed($("#sustain"), u.pedalState);
     $("#other").checked = u.guestPedal;
     text($("#sustain"), u.pedalState ? "Lift Sustain" : "Hold Sustain");
-    if (gain) gain.gain.value = sound && !s.panic ? 0.65 : 0;
+    preview.panic(s.panic);
     const lines = choosing
       ? [
           "PAGES / " + two(u.page) + " " + name,
@@ -442,47 +440,10 @@
       focus();
     };
 
-  let last = performance.now(),
-    next = 0;
-  $("#sound").onclick = async () => {
-    try {
-      if (!audio) {
-        audio = new AudioContext({ sampleRate: 48000 });
-        gain = audio.createGain();
-        gain.gain.value = 0;
-        gain.connect(audio.destination);
-      }
-      if (!sound) await audio.resume();
-      sound = !sound;
-      next = audio.currentTime;
-      pressed($("#sound"), sound);
-      text($("#sound"), sound ? "Sound on" : "Sound off");
-      desk.refresh();
-      focus();
-    } catch (error) {
-      text($("#status"), error.message);
-    }
-  };
+  const advance = preview.stream(desk.session.render);
   function pump() {
-    const t = performance.now();
     desk.tick();
-    if (sound && audio.state === "running") {
-      next = Math.max(next, audio.currentTime + 0.004);
-      while (next < audio.currentTime + 0.032) {
-        const buffer = audio.createBuffer(2, 512, 48000);
-        desk.session.render(8).forEach((channel, i) => buffer.copyToChannel(channel, i));
-        const source = audio.createBufferSource();
-        source.buffer = buffer;
-        source.connect(gain);
-        source.start(next);
-        next += 512 / 48000;
-      }
-      last = t;
-    } else {
-      const n = Math.floor((Math.min(t - last, 100) * 48) / 64);
-      for (let b = n; b > 0; b -= 32) desk.session.render(Math.min(b, 32));
-      last = t - (((t - last) * 48) % 64) / 48;
-    }
+    advance();
   }
   $("#mount").replaceWith(device);
   setInterval(pump, 8);

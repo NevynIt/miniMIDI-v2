@@ -22,7 +22,7 @@ def pack(source, stylesheet, fixture, count):
         assert "</script" not in js.lower()
         html = html.replace(f'<script defer src="./{name}"></script>', "")
         scripts.append(f"<script>\n{js}\n</script>")
-    assert len(scripts) == count
+    assert len(scripts) == count + 1  # shared sound preview
     return html.replace("</body>", "\n".join(scripts) + f"\n<!--\n{license_text}\n-->\n</body>")
 
 

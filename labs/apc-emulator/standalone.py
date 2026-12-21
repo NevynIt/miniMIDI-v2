@@ -8,7 +8,7 @@ css = (web / "example.css").read_text(encoding="utf-8")
 html = html.replace('<link rel="stylesheet" href="./example.css">', f"<style>{css}</style>")
 
 scripts = []
-for name in ["apc-key-25.js", "example.js"]:
+for name in ["preview.js", "apc-key-25.js", "example.js"]:
     tag = f'<script defer src="./{name}"></script>'
     source = (web / name).read_text(encoding="utf-8")
     assert html.count(tag) == 1 and "</script" not in source.lower()
@@ -25,3 +25,7 @@ out = root / "build" / "APC-Key-25.html"
 out.parent.mkdir(exist_ok=True)
 out.write_text(html.replace("</body>", "\n".join(scripts) + "\n</body>"), encoding="utf-8")
 print(out)
+
+# Mirror the repository example inside the static web root and the gallery.
+pair = (root / "example.html").read_text().replace("./web/apc-key-25.js", "./apc-key-25.js")
+(web / "pair.html").write_text(pair)

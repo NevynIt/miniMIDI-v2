@@ -37,6 +37,8 @@
   pages.forEach((s, i) => start.add(new Option(s, i)));
   start.value = "6";
   const api = await R85Trial();
+  const preview = ApcPreview();
+  const synth = preview.instrument();
   const exchange = api.cwrap("exchange", "string", ["string"]);
   let strategy = 1,
     s,
@@ -46,7 +48,7 @@
     draft = "",
     warned = false;
   const clock = () => Math.floor(performance.now());
-  const model = (line) => {
+  const model = (line, event) => {
     const result = exchange(line);
     if (result === "ERR") throw Error("Input outside the trial range");
     const [fields, visible, typed, wire] = result.split("|");
@@ -57,6 +59,21 @@
     const values = fields.split(" ").map(Number);
     const prev = s;
     s = Object.fromEntries(keys.map((k, i) => [k, values[i]]));
+    // Use accepted actions, including delayed CC64 and the hidden-page panic.
+    // Musical keys stay live in Files. A chooser pad or typed letter is silent.
+    if (!prev || line.startsWith("R ")) preview.clear();
+    else {
+      const [port, status, n, v] = event || [];
+      if (s.sustain !== prev.sustain) synth.sustain(!!s.sustain);
+      if (port === 0 && s.attacks > prev.attacks) synth.note(n, n, v * s.main / 127);
+      if (port === 0 && s.releases > prev.releases) synth.note(n, n, 0);
+      if (port === 1 && status === 144 && n === 81 && v && prev.shift) preview.clear();
+      if (s.hits > prev.hits) {
+        const part = (n < 16 ? 4 : 0) + ((n % 8) >> 1);
+        const velocity = [32, 64, 96, 127][(n & 1) + ((n & 8) >> 2)];
+        synth.note(null, [36, 50, 78, 82, 43, 48, 55, 74][part], velocity * s.main / 127, true);
+      }
+    }
     if (!prev || s.blocked !== prev.blocked) warned = !!s.blocked;
     if (!s.sustain || s.chooser) warned = false;
     name = visible;
@@ -170,7 +187,8 @@
     track.forEach((el, i) => (el.dataset.index = label ? String(i + 1) : ""));
   }
   function send(port, status, n, v) {
-    model(["M", clock(), port, status, n, v].join(" "));
+    const event = [port, status, n, v];
+    model(["M", clock(), ...event].join(" "), event);
     if (s.latch === 1 || n === 86) {
       clearTimeout(wait);
       wait = setTimeout(() => model("T " + clock()), 45);

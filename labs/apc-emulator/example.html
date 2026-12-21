@@ -3,13 +3,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Two APC Key 25 controllers</title>
+<link rel="icon" href="data:,">
 <style>
+  header, .brand { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+  header { gap:16px; padding-bottom:14px; border-bottom:1px solid #ccd5cf }
+  .brand { color:inherit; font-size:20px; font-weight:780; letter-spacing:-.05em; text-decoration:none }
+  .brand svg { color:#d8292c }
+  h1 { font-size:19px; margin:0 auto 0 0; letter-spacing:-.03em }
   body { margin: 3%; font: 16px/1.5 system-ui, sans-serif; color: #242426; background: #f5f4f1; }
   main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 30px; }
   output { display: block; margin: 1.5em 0; font: 14px/1.5 monospace; }
 </style>
-<h1>Two APC Key 25 controllers</h1>
-<p>Click one controller, then play the letters printed on its keys. Each has its own output and lights.</p>
+<header>
+  <a class="brand" href="/minimidi" aria-label="miniMIDI Labs">
+    <svg width="25" height="25" viewBox="0 0 26 26" aria-hidden="true">
+      <path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/>
+    </svg>miniMIDI
+  </a>
+  <h1 id="title">Two APC Key 25 controllers</h1>
+  <button type="button" id="sound" aria-pressed="false" disabled>Enable sound</button>
+</header>
+<p>Click one controller, then play the letters printed on its keys. Enable sound to compare two timbres. Each controller has its own sustain, output and lights.</p>
 <main>
   <section>
     <apc-key-25 id="a" aria-label="Controller A"></apc-key-25>
@@ -22,6 +36,17 @@
 </main>
 <script src="./web/apc-key-25.js"></script>
 <script>
+  // The gallery relocates the component beside this example.
+  const script = document.createElement("script");
+  script.src = new URL("preview.js", document.currentScript.previousElementSibling.src);
+  script.onload = () => {
+    const preview = ApcPreview();
+    for (const device of document.querySelectorAll("apc-key-25")) {
+      const keyboard = preview.instrument(device.id === "b");
+      device.addEventListener("midioutput", e => keyboard.midi(e.detail));
+    }
+  };
+  document.head.append(script);
   for (const device of document.querySelectorAll("apc-key-25")) {
     const id = device.id;
     device.ports = { keybed: id + ".keys", panel: id + ".panel", feedback: id + ".lights" };

@@ -6,6 +6,7 @@
   <title>APC Surfaces · miniMIDI</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./surfaces/demo.css">
+  <script defer src="./preview.js"></script>
   <script defer src="./apc-key-25.js"></script>
   <script defer src="./surfaces/stock.js"></script>
   <script defer src="./surfaces/session.js"></script>
@@ -18,7 +19,7 @@
 </head>
 <body>
   <header>
-    <a class="brand" href="/minimidi" aria-label="miniMIDI Labs" hidden>
+    <a class="brand" href="/minimidi" aria-label="miniMIDI Labs">
       <svg width="25" height="25" viewBox="0 0 26 26" aria-hidden="true">
         <path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/>
       </svg>miniMIDI
@@ -27,12 +28,12 @@
     <a id="raw" hidden href="./">MIDI monitor</a>
     <button id="connect">MIDI ports</button>
     <button id="guide">How to play</button>
+    <button type="button" id="sound" aria-pressed="false" disabled>Enable sound</button>
   </header>
   <main>
     <section class="rail" aria-label="Transport">
-      <button id="play" disabled>▶ Play with sound</button>
+      <button id="play" disabled>▶ Play</button>
       <button id="rec" aria-pressed="false">● Record</button>
-      <button id="sound" aria-pressed="false">Sound off</button>
       <div class="bpm"><button id="slower" aria-label="Slower">−</button>
         <span><b id="bpm">112</b> BPM</span><button id="faster" aria-label="Faster">+</button></div>
       <div id="clock" aria-hidden="true"></div>
@@ -112,7 +113,7 @@
   </main>
   <dialog id="instructions">
     <form method="dialog"><h2>Play the set</h2><button>Close</button></form>
-    <p>Press <b>Play with sound</b> to start the band. Switch pages using the five buttons to the right of the pads or the tabs above them. Your changes stay in this tab.</p>
+    <p>Choose <b>Enable sound</b> to listen, then <b>Play</b> to start the band. Switch pages using the five buttons to the right of the pads or the tabs above them. Your changes stay in this tab.</p>
     <ol>
       <li><b>Patchbay</b> · Tap the top row to layer Keys with Pad. Focus the APC and play Q, E and T. Cut the cable after releasing the keys.</li>
       <li><b>Steps</b> · Choose Lead. Hold step 1 and play Q. Drag K2 up to accent the note. Try Lanes to see the same step on a four-track grid.</li>

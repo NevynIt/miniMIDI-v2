@@ -20,6 +20,18 @@
     request("./replay.json").then((r) => r.json()),
   ]);
   const { steps } = replay;
+  const preview = ApcPreview();
+  // Join the actual 40 ms slices for uninterrupted listening. Use the same
+  // player before taking live input, then reset it for the checked walkthrough.
+  const phrase = new Int16Array(steps.at(-1).frame * 2);
+  for (const step of steps) {
+    for (const row of step.commands) unit.raw(...row.slice(0, 8));
+    const pcm = unit.render(step.blocks);
+    if (checksum(pcm) !== step.crc32) throw Error("Reed audio does not match the replay");
+    phrase.set(pcm, step.frame * 2 - pcm.length);
+  }
+  unit.reset();
+  let listening = false;
   const A = 0,
     P = 1,
     W = 2;
@@ -301,6 +313,8 @@ color:white;text-shadow:0 1px 3px #111,0 0 2px #111}
     $("#next").textContent = position === steps.length ? "Restart" : "Step";
   }
   function pause() {
+    preview.clear();
+    listening = false;
     clearTimeout(timer);
     timer = 0;
     if (position > 0) $("#run").textContent = position === steps.length ? "Run again" : "Resume";
@@ -374,6 +388,10 @@ color:white;text-shadow:0 1px 3px #111,0 0 2px #111}
       rehearsing = true;
     }
     const entry = steps[position];
+    if (run && !listening && preview.active()) {
+      preview.play(phrase.subarray(unit.state().frame * 2), position > 0);
+    }
+    listening = run && preview.active();
     for (const row of entry.commands) {
       if (command(row.slice(0, 8)) !== row[8])
         throw new Error("Command mismatch at step " + (position + 1));
@@ -389,6 +407,7 @@ color:white;text-shadow:0 1px 3px #111,0 0 2px #111}
       checksum(pcm) !== entry.crc32
     )
       throw new Error("Replay mismatch at step " + (position + 1));
+    if (!run) preview.play(pcm, true);
     position++;
     wave(pcm);
     draw();
@@ -402,6 +421,7 @@ color:white;text-shadow:0 1px 3px #111,0 0 2px #111}
   };
   $("#reset").onclick = reset;
   $("#panic").onclick = () => {
+    preview.clear();
     clearInputs();
     const source = [W, A, P].find((id) => current(id).online);
     if (source !== undefined) act(source, 10);
@@ -512,24 +532,19 @@ color:white;text-shadow:0 1px 3px #111,0 0 2px #111}
     if (document.hidden) leave();
   });
   window.addEventListener("pagehide", leave);
-  // Manual motion is wall-clock paced. Replays always advance in fixed block counts.
-  let previous = performance.now();
-  function frame(now) {
-    if (!rehearsing && !document.hidden) {
-      const n = Math.min(48, Math.floor((now - previous) * 0.75));
-      if (n > 0) {
-        const pcm = unit.render(n);
-        const r = unit.state();
-        if (r.active || pcm.some((x) => x)) wave(pcm);
-        voices(r);
-        previous = n === 48 ? now : previous + n / 0.75;
-      }
-    } else previous = now;
-    requestAnimationFrame(frame);
-  }
+  // Advance exactly one render clock. Waveform and preview share the PCM.
+  const advance = preview.stream((blocks) => {
+    const pcm = unit.render(blocks);
+    const r = unit.state();
+    if (r.active || pcm.some((x) => x)) wave(pcm);
+    voices(r);
+    return pcm;
+  });
+  setInterval(() => {
+    if (!rehearsing) advance();
+  }, 8);
   reset();
   document.body.dataset.ready = "true";
-  requestAnimationFrame(frame);
 })().catch((err) => {
   document.querySelector("#title").textContent = "Reed could not start";
   document.querySelector("#detail").textContent = err.message;

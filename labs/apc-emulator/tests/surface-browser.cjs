@@ -83,6 +83,7 @@ async function offline(browser) {
   await pad(9).click();
   await page.click("#swap");
   assert.match(await pad(25).innerText(),/A4/);
+  await page.click("#sound");
   await page.click("#play");
   await page.waitForFunction(() => peak > .01 && document.querySelector("#position").textContent !== "01.01");
   const max = await page.evaluate(() => peak);

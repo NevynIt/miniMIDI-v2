@@ -13,7 +13,7 @@ tmp.write_text(bundle)
 tmp.replace(target)
 html = (web/"set.html").read_text()
 scripts = []
-for name in ("apc-key-25.js", "set/night-r78.js"):
+for name in ("preview.js", "apc-key-25.js", "set/night-r78.js"):
     data = (web/name).read_text()
     assert "</script" not in data.lower()
     scripts.append("<script>\n" + data + "\n</script>")

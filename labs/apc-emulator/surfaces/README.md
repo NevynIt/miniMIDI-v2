@@ -19,7 +19,7 @@ make serve
 
 Open [the workbench](../web/surfaces.html) under `/minimidi/apc-emulator/surfaces.html` on the Labs host or open `build/APC-Surfaces.html` directly. The single file needs no server, network or installation. Everything starts locally, with no audible output until an explicit sound gesture. A reload discards this session.
 
-1. Choose **Play with sound**. On **Patchbay**, tap **Keys / Pad** on row 1. Play **W R Y** together, then release them. Pluck and Pad now sound together. Keys also feed Record.
+1. Choose **Enable sound**, then **Play**. On **Patchbay**, tap **Keys / Pad** on row 1. Play **W R Y** together, then release them. Pluck and Pad now sound together. Keys also feed Record.
 2. On **Steps**, tap **Lead**, hold **01** and play **I**. Hold **07** and play **Y**. Each key sets pitch and velocity without also firing a live note. A mouse alone can choose a pitch on the bottom two rows and tap an empty step.
 3. Choose **Try Lanes in slot 2** while the set is playing. Select **T5–8** and add two Lead hits. Return to Steps. All four notes are there.
 4. On **Patterns**, use **All 2**. The second row blinks amber until the next bar and then turns green. Mute Bass with the bottom-left pad.

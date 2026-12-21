@@ -6,6 +6,7 @@
     <title>Files under sustain · miniMIDI APC</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./r85/style.css" />
+    <script src="./preview.js" defer></script>
     <script src="./apc-key-25.js" defer></script>
     <script src="./r85/trial.js" defer></script>
     <script src="./r85/play.js" defer></script>
@@ -27,11 +28,12 @@
         <a href="#results">Bench results</a><a href="./map.html">R68 pages</a
         ><a href="./index.html">Monitor</a>
       </nav>
+      <button type="button" id="sound" aria-pressed="false" disabled>Enable sound</button>
     </header>
     <main>
       <section class="intro">
         <div>
-          <p class="kicker">R85 &nbsp; / &nbsp; SILENT REHEARSAL</p>
+          <p class="kicker">R85 &nbsp; / &nbsp; FILES REHEARSAL</p>
           <h1>Open Files without lifting the pedal</h1>
           <p>
             Hold B4 and Sustain, try a shortcut, then choose Files. See what happens to the note as you
@@ -86,10 +88,9 @@
       </fieldset>
       <div class="foot">
         <span
-          >Changing the start page or shortcut resets this temporary directory. No audio, storage or USB
-          access.</span
+          >Changing the start page or shortcut resets this temporary directory. No storage or USB access.</span
         >
-        <span>Page LEDs show the idle layout. Only navigation and naming are active.</span>
+        <span>Enable sound to hear keys, sustain and drum hits. File commands stay silent.</span>
       </div>
       <section id="results">
         <p class="kicker">ON THE BENCH &nbsp; / &nbsp; YD C · RP2040</p>
