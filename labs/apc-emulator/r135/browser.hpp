@@ -51,8 +51,8 @@ inline const char *reason(State s) {
 
 // One foreground owner. folder/row is local to this surface. Reading and
 // painting never access live Music objects beyond the explicitly shared port.
-template <class Reader> struct Browser {
-  Sound &sound;
+template <class Reader, class Engine = Sound> struct Browser {
+  Engine &sound;
   Reader &reader;
   Page page{};
   Level path[depthLimit + 1]{};
@@ -66,7 +66,7 @@ template <class Reader> struct Browser {
   PhaseUI state = PhaseUI::Browse;
   State error = State::Pending;
   bool retryList = false;
-  Browser(Sound &s, Reader &r) : sound(s), reader(r) { std::strcpy(path[0].name, "LIBRARY"); }
+  Browser(Engine &s, Reader &r) : sound(s), reader(r) { std::strcpy(path[0].name, "LIBRARY"); }
   Location &loc() { return path[depth].at; }
   const Item *focus() const { return page.at(path[depth].at.row); }
   const Item *current() const {
