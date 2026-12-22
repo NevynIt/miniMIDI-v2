@@ -4,6 +4,10 @@
 
 Choose **Enable sound** once, then press Play or a key. Demos and labs on the same origin remember the setting and share changes across tabs. **Mute sound** immediately cuts output, clears held notes and cancels pending phrases. Restoring sound never starts playback. If browser storage is blocked, the switch still works in the current page.
 
+**[Try the USB sample player](https://ai.dweomyr.it/minimidi/mmedia/#r134)** · [R134 reader and Alpha handoff](r134/README.md) · [Digital measurements](r134/results.txt)
+
+Compare four original instruments in SoundFont and Decent Sampler format. Play Dusk at C4, increase the read time from 34 to 68 ms, then drop to C3. The trace shows each refill and gap. The compact Alpha reader runs locally in WebAssembly with generated files.
+
 **[Try Night Keys](https://ai.dweomyr.it/minimidi/mmedia/#r115)** · [Download the offline card studio](https://ai.dweomyr.it/minimidi/mmedia/R115.zip) · [R115 handoff and measurements](r115/README.md)
 
 Open `miniMIDI/R115-01/START.HTM` after extracting the ZIP. Play a sampled D minor chord, change Attack and Release, then try the same phrase on the simulated Alpha. The card includes the full mMedia editor, APC Live simulator and eight-bar Alpha rehearsal. Its optional Alpha USB destination needs a deliberate MIDI output choice. The offline checks used a simulated port.

@@ -270,6 +270,7 @@ test("the header stays accessible on narrow routes and in both modal players", a
     "#r90",
     "#r98",
     "#r115",
+    "#r134",
     "player",
     "sampler",
   ]) {
@@ -602,4 +603,102 @@ test("card studio switches actual engines, stops on navigation and keeps device 
   await expect(page.locator("#cardCursor")).toBeHidden();
   await expect(page.locator("#cardPlay")).toBeEnabled();
   expect(errors).toEqual([]);
+});
+
+test("the USB reader renders both source formats, exposes misses and stops on changes", async ({
+  page,
+}) => {
+  const errors = await monitor(page);
+  await page.addInitScript(() => {
+    navigator.requestMIDIAccess = () => {
+      throw Error("unexpected MIDI request");
+    };
+  });
+  await page.goto("/");
+  await page.locator("#usbLink").press("Enter");
+  await expect(page.locator("#usbMode")).toHaveText("Streaming");
+  const values = page.locator("#usbMetrics dd");
+  await expect(values).toHaveText([
+    "1",
+    "6,144 B",
+    "148,206 B",
+    "74",
+    "0",
+    "1",
+  ]);
+  await page.click("#usbPlay");
+  await expect(page.locator("#usbStatus")).toContainText("Enable sound");
+  await toggle(page, true);
+  expect(await page.evaluate(() => window.starts.length)).toBe(0);
+  const codes = [
+    ["57d272a4", "57d272a4"],
+    ["182da0b5", "182da0b5"],
+    ["e74db124", "e74db124"],
+    ["440fd378", "be6e08e4"],
+  ];
+  for (let f = 0; f < 2; ++f) {
+    await page.locator("#usbSource button").nth(f).click();
+    for (let i = 0; i < 4; ++i) {
+      await page.locator("#usbList button").nth(i).click();
+      await expect(page.locator("#usbMode")).toHaveText(
+        ["Full preload", "Full preload", "Streaming", "Resident loop"][i],
+      );
+      await expect(values.nth(3)).toHaveText(i === 2 ? String(74 - f) : "0");
+      await expect(values.nth(4)).toHaveText("0");
+      await page.click("#usbPlay");
+      await signal(page);
+      expect(await lastChannels(page)).toEqual(
+        codes[i].map((code) => [i < 2 ? 86400 : 192000, 48000, code]),
+      );
+      await expect(page.locator("#usbCursor")).toBeVisible();
+    }
+  }
+  await mute(page);
+  await expect(page.locator("#usbCursor")).toBeHidden();
+  await page.locator("#usbList button").nth(2).click();
+  for (const time of [68, 130]) {
+    await page.getByText(time + " ms", { exact: true }).click();
+    await expect(page.locator("#usbMode")).toHaveText("Stream gaps");
+    await expect(values.nth(4)).not.toHaveText("0");
+  }
+  await page.getByText("68 ms", { exact: true }).click();
+  await page.getByText("C3", { exact: true }).click();
+  await expect(values.nth(4)).toHaveText("0");
+  await page.getByText("C5", { exact: true }).click();
+  await page.getByText("34 ms", { exact: true }).click();
+  await expect(page.locator("#usbMode")).toHaveText("Stream gaps");
+  await page.getByText("0 ms", { exact: true }).click();
+  await expect(values.nth(4)).toHaveText("0");
+  await toggle(page, true);
+  await page.click("#usbPlay");
+  await signal(page);
+  await page.getByText("C4", { exact: true }).click();
+  await silent(page);
+  await page.click("#usbPlay");
+  await signal(page);
+  await page.click("#reedBack");
+  await expect(page.locator("#library")).toBeVisible();
+  await silent(page);
+  expect(errors).toEqual([]);
+});
+
+test("R134 download contains only the four generated loose instruments and their sources", async ({
+  page,
+}) => {
+  const { readFileSync } = await import("node:fs");
+  const { unzipSync } = await import("fflate");
+  const { labExample } = await import("../r134/originals.js");
+  await page.goto("/#r134");
+  const download = page.waitForEvent("download");
+  await page.click("#usbDownload");
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("R134-Lab.zip");
+  const unpacked = unzipSync(readFileSync(await file.path()));
+  const expected = labExample(readFileSync("LICENSE"));
+  expect(Object.keys(unpacked).length).toBe(Object.keys(expected).length + 1);
+  for (const [name, bytes] of Object.entries(expected)) {
+    expect(Buffer.from(unpacked["R134-Lab/" + name]).equals(bytes), name).toBe(
+      true,
+    );
+  }
 });

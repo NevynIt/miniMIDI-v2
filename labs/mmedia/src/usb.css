@@ -1,0 +1,225 @@
+/* Keep the sound control beside the brand even when the tool links wrap. */
+@media (min-width: 1181px) {
+  main > header .tools:has(#usbLink) {
+    order: 3;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  main > header #folder {
+    margin-left: auto;
+  }
+}
+#r134 {
+  scroll-margin-top: 250px;
+  padding-top: 28px;
+  --deck: #10373c;
+}
+#r134 .bankIntro p {
+  max-width: 76ch;
+}
+#usbDownload {
+  color: #08675e;
+  border-color: #76a29b;
+  min-height: 44px;
+}
+#usbDownload:hover {
+  background: #e2eee3;
+}
+.usbColumns {
+  display: grid;
+  grid-template-columns: minmax(195px, 1fr) minmax(0, 3fr);
+  gap: clamp(20px, 3vw, 40px);
+  margin: 24px 0;
+}
+#usbList {
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+  gap: 8px;
+}
+#usbList button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 16px;
+  border-radius: 12px;
+  border-color: #4e7575;
+  background: #193f46;
+  padding: 13px;
+  line-height: 1.35;
+}
+#usbList strong,
+#usbList small {
+  display: block;
+}
+#usbList small {
+  font-weight: 450;
+  font-size: 13px;
+}
+#usbList strong {
+  font-size: 18px;
+}
+#usbList span {
+  font: 14px monospace;
+  color: #ffd26e;
+}
+#usbList button:hover {
+  border-color: #a6e3d4;
+}
+#usbList button[aria-pressed="true"],
+#usbPlay {
+  background: #ffcf64;
+  color: #16323d;
+  border-color: #ffcf64;
+}
+#usbList button[aria-pressed="true"] span {
+  color: #774625;
+}
+#usbPlay {
+  min-width: 100px;
+  min-height: 42px;
+}
+#usbPlay:hover {
+  background: #ffe5a0;
+}
+#usbPath,
+#usbHint,
+#usbMetrics dt,
+.usbLegend {
+  color: #c3dfda;
+}
+#usbName {
+  margin: 0 0 3px;
+}
+#usbPitch {
+  flex-wrap: nowrap;
+}
+#usbGraph {
+  position: relative;
+  margin: 16px 0;
+  background: #08272e;
+  border-radius: 10px;
+  overflow: hidden;
+}
+#usbWave {
+  width: 100%;
+  height: 150px;
+  display: block;
+}
+#usbCursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: white;
+  width: 2px;
+}
+#usbMode {
+  margin-right: auto;
+  font-weight: 650;
+}
+.usbWarning,
+#usbStatus {
+  color: #ffb6a2;
+}
+#usbHint {
+  margin-top: 12px;
+}
+#usbStatus:not(:empty) {
+  margin-top: 8px;
+}
+.usbLegend {
+  display: flex;
+  gap: 12px;
+  font-size: 13px;
+}
+.usbLegend span:before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: #9de2ce;
+  margin-right: 5px;
+  border-radius: 2px;
+}
+.usbLegend span:nth-child(2):before {
+  background: #ffcc61;
+}
+.usbLegend span:nth-child(3):before {
+  background: #ff8466;
+}
+#usbMetrics {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  margin: 0;
+  padding: 16px 0 0;
+  border-top: 1px solid #477174;
+  gap: 12px;
+}
+#usbMetrics dd {
+  font-weight: 650;
+  font-size: clamp(16px, 2vw, 21px);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+#usbExplanation {
+  display: grid;
+  gap: 7px;
+  max-width: 92ch;
+  color: #37595b;
+  font-size: 15px;
+}
+#usbExplanation details p {
+  margin-block: 8px;
+}
+@media (max-width: 930px) {
+  .usbColumns {
+    grid-template-columns: 1fr;
+  }
+  #usbList {
+    grid-template-rows: repeat(2, 1fr);
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #usbMetrics {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 580px) {
+  #usbList button {
+    padding: 9px;
+    gap: 4px;
+  }
+  #usbList span {
+    display: none;
+  }
+  #usbList small {
+    font-size: 12px;
+  }
+  #usbList strong {
+    font-size: 16px;
+  }
+  #usbMetrics {
+    gap: 10px;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  #usbMetrics dd {
+    font-size: 15px;
+  }
+  #usbWave {
+    height: 105px;
+  }
+  #usbDelay span {
+    display: block;
+    width: 100%;
+  }
+  #r134 .bankChoice button {
+    font-size: 13px;
+    padding: 6px 9px;
+  }
+  .usbColumns {
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .usbLegend {
+    width: 100%;
+  }
+}

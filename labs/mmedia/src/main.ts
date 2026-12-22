@@ -3,6 +3,7 @@ import "./sampler.css";
 import "./sound.css";
 import { reedView } from "./reed.js";
 import { nightView } from "./night.js";
+import { usbView } from "./usb.js";
 import { cardView } from "./card.js";
 import { concertView } from "./concert.js";
 import { attachSampler, forgetSet } from "./sampler.js";
@@ -263,7 +264,8 @@ function route() {
   const reed = location.hash === "#r90";
   const concert = location.hash === "#r98";
   const studio = location.hash === "#r115";
-  const detail = reed || concert || studio;
+  const usb = location.hash === "#r134";
+  const detail = reed || concert || studio || usb;
   get("library").hidden = active || detail;
   document.querySelector<HTMLElement>(".intro")!.hidden = detail;
   document.querySelector<HTMLElement>(".tools")!.hidden = detail;
@@ -271,6 +273,7 @@ function route() {
   reedView(reed);
   concertView(concert);
   cardView(studio);
+  usbView(usb);
   const toggle = get("toggle") as HTMLAnchorElement;
   toggle.href = active ? "#library" : "#compare";
   toggle.setAttribute(

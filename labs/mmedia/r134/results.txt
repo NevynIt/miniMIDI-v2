@@ -1,0 +1,162 @@
+R46 verified, R12 DOM indexes and dry WASM stereo reference renders 14
+R12_PAGES=16
+   text	   data	    bss	    dec	    hex	filename
+  18267	    276	 146328	 164871	  28407	alpha.o
+host sizes Reader 24592 Selection 18024 Player 42400 Stage 280
+reference  0 Wood       regions 1 metadata 2/3764 MMI1 119 attacks 3 releases 2 peak 3 CRC 59d65ae1
+reference  1 Switch     regions 3 metadata 2/3764 MMI1 217 attacks 6 releases 4 peak 4 CRC 1d69365b
+reference  2 Dusk       regions 1 metadata 2/3764 MMI1 119 attacks 1 releases 0 peak 1 CRC c423726b
+reference  3 Lantern    regions 2 metadata 2/3764 MMI1 170 attacks 7 releases 7 peak 7 CRC 223dbd35
+reference  4 Wood       regions 1 metadata 2/2261 MMI1 150 attacks 3 releases 2 peak 3 CRC 59d65ae1
+reference  5 Switch     regions 3 metadata 4/6566 MMI1 304 attacks 6 releases 4 peak 4 CRC 1d69365b
+reference  6 Dusk       regions 1 metadata 2/2261 MMI1 150 attacks 1 releases 0 peak 1 CRC c423726b
+reference  7 Lantern    regions 2 metadata 3/4511 MMI1 233 attacks 7 releases 7 peak 7 CRC 223dbd35
+reference  8 Reed       regions 1 metadata 3/4296 MMI1 123 attacks 1 releases 0 peak 1 CRC 51d7ceaf
+reference  9 Halo       regions 1 metadata 2/2195 MMI1 157 attacks 1 releases 1 peak 1 CRC 7cdb6a3a
+reference 10 Pocket     regions 8 metadata 9/17031 MMI1 706 attacks 8 releases 7 peak 2 CRC c4ba3008
+reference 11 Night      regions 3 metadata 3/4713 MMI1 715 attacks 6 releases 3 peak 3 CRC 3ef32fee
+reference 12 Lantern    regions 2 metadata 5/9420 MMI1 169 attacks 7 releases 7 peak 7 CRC 223dbd35
+reference 13 Window     regions 32 metadata 7/13960 MMI1 1610 attacks 3 releases 2 peak 1 CRC 2fef142c
+source            key ms gap load pre bytes res onset req newBytes late starved missing fail CRC
+Wood.dspreset      60  0   0    0  2  3200 1/1  3   0      0   0    0      0    0 8f63445d
+Wood.dspreset      60 34   0  136  2  3200 1/1  3   0      0   0    0      0    0 8f63445d
+Wood.dspreset      60 68   0  272  2  3200 1/1  3   0      0   0    0      0    0 8f63445d
+Wood.dspreset      60 130   0  520  2  3200 1/1  3   0      0   0    0      0    0 8f63445d
+Switch.dspreset    60  0   0    0  6 10200 3/3  3   0      0   0    0      0    0 a637869f
+Switch.dspreset    60 34   0  340  6 10200 3/3  3   0      0   0    0      0    0 a637869f
+Switch.dspreset    60 68   0  680  6 10200 3/3  3   0      0   0    0      0    0 a637869f
+Switch.dspreset    60 130   0 1300  6 10200 3/3  3   0      0   0    0      0    0 a637869f
+Dusk.dspreset      60  0   0    0 10 20480 0/1  4  66 133870  49    0      0    0 fdca130c
+Dusk.dspreset      60 34   0  408 10 20480 0/1  4  66 133870  50    0      0    0 fdca130c
+Dusk.dspreset      60 68   0  816 10 20480 0/1  4  49  99284  38 1953 124911    0 ffe00775
+Dusk.dspreset      60 130   0 1560 10 20480 0/1  4  27  54228  20 2141 136979    0 ed869b5a
+Dusk.dspreset      48 68   0  816 10 20480 0/1  5  35  70612  30    0      0    0 fd6401b1
+Dusk.dspreset      48  0   0    0 10 20480 0/1  5  35  70612  29    0      0    0 fd6401b1
+Dusk.dspreset      72 34   0  408 10 20480 0/1  2  49  99284  23  979  62552    0 da0b9f6d
+Dusk.dspreset      60 34 400  408 10 20480 0/1  4  63 127726  55  293  18625   11 71ac440d
+Lantern.dspreset   57  0   0    0 10 20480 2/2  8   0      0   0    0      0    0 e2a74d3f
+Lantern.dspreset   57 34   0  442 10 20480 2/2  8   0      0   0    0      0    0 e2a74d3f
+Lantern.dspreset   57 68   0  884 10 20480 2/2  8   0      0   0    0      0    0 e2a74d3f
+Lantern.dspreset   57 130   0 1690 10 20480 2/2  8   0      0   0    0      0    0 e2a74d3f
+Light.sf2          60  0   0    0  2  3200 1/1  3   0      0   0    0      0    0 8f63445d
+Light.sf2          60 34   0  136  2  3200 1/1  3   0      0   0    0      0    0 8f63445d
+Light.sf2          60 68   0  272  2  3200 1/1  3   0      0   0    0      0    0 8f63445d
+Light.sf2          60 130   0  520  2  3200 1/1  3   0      0   0    0      0    0 8f63445d
+Light.sf2          60  0   0    0  6 10200 3/3  3   0      0   0    0      0    0 a637869f
+Light.sf2          60 34   0  272  6 10200 3/3  3   0      0   0    0      0    0 a637869f
+Light.sf2          60 68   0  544  6 10200 3/3  3   0      0   0    0      0    0 a637869f
+Light.sf2          60 130   0 1040  6 10200 3/3  3   0      0   0    0      0    0 a637869f
+Light.sf2          60  0   0    0 10 20480 0/1  4  67 133870  50    0      0    0 fdca130c
+Light.sf2          60 34   0  408 10 20480 0/1  4  67 133870  51    0      0    0 fdca130c
+Light.sf2          60 68   0  816 10 20480 0/1  4  49  99000  38 1969 125842    0 05ab677a
+Light.sf2          60 130   0 1560 10 20480 0/1  4  27  53944  20 2151 137597    0 0f0e36e8
+Light.sf2          48 68   0  816 10 20480 0/1  5  35  70328  30    0      0    0 fd6401b1
+Light.sf2          48  0   0    0 10 20480 0/1  5  35  70328  29    0      0    0 fd6401b1
+Light.sf2          72 34   0  408 10 20480 0/1  2  49  99000  23  988  63082    0 d5025296
+Light.sf2          60 34 400  408 10 20480 0/1  4  63 125678  55  293  18581   12 eff8ef19
+Light.sf2          57  0   0    0 10 20480 2/2  8   0      0   0    0      0    0 e2a74d3f
+Light.sf2          57 34   0  408 10 20480 2/2  8   0      0   0    0      0    0 e2a74d3f
+Light.sf2          57 68   0  816 10 20480 2/2  8   0      0   0    0      0    0 e2a74d3f
+Light.sf2          57 130   0 1560 10 20480 2/2  8   0      0   0    0      0    0 e2a74d3f
+Keys/Reed.sf2      60  0   0    0 10 20480 0/1  8  17  32440   0    0      0    0 221f7dfb
+Keys/Reed.sf2      60 34   0  442 10 20480 0/1  8  17  32440   1    0      0    0 221f7dfb
+Bells/Halo.dspreset  72  0   0    0 10 20480 0/1  2  10  19210   0    0      0    0 9f306521
+Bells/Halo.dspreset  72 34   0  408 10 20480 0/1  2  10  19210   0    0      0    0 9f306521
+Kit/Pocket.dspreset  36  0   0    0 16 20480 0/8  4   7  11552   0    0      0    0 19892b84
+Kit/Pocket.dspreset  36 34   0  850 16 20480 0/8  4   7  11552   0    0      0    0 19892b84
+generation, cancelled/stale loads, pedal SF2 -> DS -> SF2, old key ownership and panic passed
+stale revision, silent byte change, unavailable file, bounds, unsafe XML, warnings and capacity checks passed
+FAT16 2000000000 bytes, first match step 1 of 467, 444 entries 8 SF2 2 loose, longest preset path 839 bytes, 201 disk calls 207 sectors
+first path after mount 2 disk commands, resumed after reading preset
+page 352-383 generation 8 metadata 5 reads 9932 bytes
+FAT SF2 setup 59856 disk calls, stream 67/133870 bytes, disk 78 calls 268 sectors 60 aligned 2 KiB 5 long jumps, CRC c423726b
+FAT SF2 setup 89 disk calls, stream 67/133870 bytes, disk 75 calls 271 sectors 62 aligned 2 KiB 5 long jumps, CRC c423726b
+FAT DS setup 135 disk calls, stream 66/133870 bytes, disk 74 calls 270 sectors 62 aligned 2 KiB 4 long jumps, CRC c423726b
+FAT SF2 scaled stall 0 peak 70 ms, 67 transfers/133870 bytes, 75 commands, 0 starved blocks, 0 missing, CRC fdca130c
+FAT SF2 fixed stall 0 peak 102 ms, 67 transfers/133870 bytes, 75 commands, 0 starved blocks, 0 missing, CRC fdca130c
+FAT SF2 scaled stall 130 peak 130 ms, 67 transfers/133870 bytes, 75 commands, 0 starved blocks, 0 missing, CRC fdca130c
+FAT DS scaled stall 0 peak 70 ms, 66 transfers/133870 bytes, 74 commands, 0 starved blocks, 0 missing, CRC fdca130c
+FAT DS fixed stall 0 peak 68 ms, 66 transfers/133870 bytes, 72 commands, 0 starved blocks, 0 missing, CRC fdca130c
+FAT DS scaled stall 130 peak 130 ms, 66 transfers/133870 bytes, 72 commands, 0 starved blocks, 0 missing, CRC fdca130c
+R12_PAGES=8
+   text	   data	    bss	    dec	    hex	filename
+  18255	    276	  76696	  95227	  173fb	alpha.o
+host sizes Reader 12304 Selection 5928 Player 25760 Stage 280
+reference  0 Wood       regions 1 metadata 2/3764 MMI1 119 attacks 3 releases 2 peak 3 CRC 59d65ae1
+reference  1 Switch     regions 3 metadata 2/3764 MMI1 217 attacks 6 releases 4 peak 4 CRC 1d69365b
+reference  2 Dusk       regions 1 metadata 2/3764 MMI1 119 attacks 1 releases 0 peak 1 CRC c423726b
+reference  3 Lantern    regions 2 metadata 2/3764 MMI1 170 attacks 7 releases 7 peak 7 CRC 223dbd35
+reference  4 Wood       regions 1 metadata 2/2261 MMI1 150 attacks 3 releases 2 peak 3 CRC 59d65ae1
+reference  5 Switch     regions 3 metadata 4/6566 MMI1 304 attacks 6 releases 4 peak 4 CRC 1d69365b
+reference  6 Dusk       regions 1 metadata 2/2261 MMI1 150 attacks 1 releases 0 peak 1 CRC c423726b
+reference  7 Lantern    regions 2 metadata 3/4511 MMI1 233 attacks 7 releases 7 peak 7 CRC 223dbd35
+reference  8 Reed       regions 1 metadata 3/4296 MMI1 123 attacks 1 releases 0 peak 1 CRC 51d7ceaf
+reference  9 Halo       regions 1 metadata 2/2195 MMI1 157 attacks 1 releases 1 peak 1 CRC 7cdb6a3a
+reference 10 Pocket     regions 8 metadata 9/17031 MMI1 706 attacks 8 releases 7 peak 2 CRC c4ba3008
+reference 11 Night      regions 3 metadata 3/4713 MMI1 715 attacks 6 releases 3 peak 3 CRC 3ef32fee
+reference 12 Lantern    regions 2 metadata 5/9420 MMI1 169 attacks 7 releases 7 peak 7 CRC 223dbd35
+reference 13 Window     regions 32 metadata 8/15632 MMI1 1610 attacks 3 releases 2 peak 1 CRC 2fef142c
+source            key ms gap load pre bytes res onset req newBytes late starved missing fail CRC
+Wood.dspreset      60  0   0    0  2  3200 1/1  3   0      0   0    0      0    0 8f63445d
+Wood.dspreset      60 34   0  136  2  3200 1/1  3   0      0   0    0      0    0 8f63445d
+Wood.dspreset      60 68   0  272  2  3200 1/1  3   0      0   0    0      0    0 8f63445d
+Wood.dspreset      60 130   0  520  2  3200 1/1  3   0      0   0    0      0    0 8f63445d
+Switch.dspreset    60  0   0    0  6 10200 3/3  3   0      0   0    0      0    0 a637869f
+Switch.dspreset    60 34   0  340  6 10200 3/3  3   0      0   0    0      0    0 a637869f
+Switch.dspreset    60 68   0  680  6 10200 3/3  3   0      0   0    0      0    0 a637869f
+Switch.dspreset    60 130   0 1300  6 10200 3/3  3   0      0   0    0      0    0 a637869f
+Dusk.dspreset      60  0   0    0  3  6144 0/1  4  73 148206  50    0      0    0 fdca130c
+Dusk.dspreset      60 34   0  170  3  6144 0/1  4  73 148206  51    0      0    0 fdca130c
+Dusk.dspreset      60 68   0  340  3  6144 0/1  4  52 105198  38 2410 154120    0 bcce7288
+Dusk.dspreset      60 130   0  650  3  6144 0/1  4  27  54228  20 2505 160312    0 57587fd8
+Dusk.dspreset      48 68   0  340  3  6144 0/1  5  41  82900  30    0      0    0 fd6401b1
+Dusk.dspreset      48  0   0    0  3  6144 0/1  5  41  82900  29    0      0    0 fd6401b1
+Dusk.dspreset      72 34   0  170  3  6144 0/1  2  52 105198  23 1206  77091    0 753a6958
+Dusk.dspreset      60 34 400  170  3  6144 0/1  4  69 140014  55  328  20854   11 a3f7d6c9
+Lantern.dspreset   57  0   0    0  4  8192 2/2  8   0      0   0    0      0    0 e2a74d3f
+Lantern.dspreset   57 34   0  238  4  8192 2/2  8   0      0   0    0      0    0 e2a74d3f
+Lantern.dspreset   57 68   0  476  4  8192 2/2  8   0      0   0    0      0    0 e2a74d3f
+Lantern.dspreset   57 130   0  910  4  8192 2/2  8   0      0   0    0      0    0 e2a74d3f
+Light.sf2          60  0   0    0  2  3200 1/1  3   0      0   0    0      0    0 8f63445d
+Light.sf2          60 34   0  136  2  3200 1/1  3   0      0   0    0      0    0 8f63445d
+Light.sf2          60 68   0  272  2  3200 1/1  3   0      0   0    0      0    0 8f63445d
+Light.sf2          60 130   0  520  2  3200 1/1  3   0      0   0    0      0    0 8f63445d
+Light.sf2          60  0   0    0  6 10200 3/3  3   0      0   0    0      0    0 a637869f
+Light.sf2          60 34   0  272  6 10200 3/3  3   0      0   0    0      0    0 a637869f
+Light.sf2          60 68   0  544  6 10200 3/3  3   0      0   0    0      0    0 a637869f
+Light.sf2          60 130   0 1040  6 10200 3/3  3   0      0   0    0      0    0 a637869f
+Light.sf2          60  0   0    0  3  6144 0/1  4  74 148206  51    0      0    0 fdca130c
+Light.sf2          60 34   0  170  3  6144 0/1  4  74 148206  52    0      0    0 fdca130c
+Light.sf2          60 68   0  340  3  6144 0/1  4  52 105144  38 2427 155166    0 c46117b4
+Light.sf2          60 130   0  650  3  6144 0/1  4  27  53944  20 2510 160621    0 948d120e
+Light.sf2          48 68   0  340  3  6144 0/1  5  41  82616  30    0      0    0 fd6401b1
+Light.sf2          48  0   0    0  3  6144 0/1  5  41  82616  29    0      0    0 fd6401b1
+Light.sf2          72 34   0  170  3  6144 0/1  2  52 105144  23 1215  77635    0 283cd32a
+Light.sf2          60 34 400  170  3  6144 0/1  4  69 137966  55  327  20811   12 5683437f
+Light.sf2          57  0   0    0  4  8192 2/2  8   0      0   0    0      0    0 e2a74d3f
+Light.sf2          57 34   0  204  4  8192 2/2  8   0      0   0    0      0    0 e2a74d3f
+Light.sf2          57 68   0  408  4  8192 2/2  8   0      0   0    0      0    0 e2a74d3f
+Light.sf2          57 130   0  780  4  8192 2/2  8   0      0   0    0      0    0 e2a74d3f
+Keys/Reed.sf2      60  0   0    0  3  6144 0/1  8  24  46776   1    0      0    0 221f7dfb
+Keys/Reed.sf2      60 34   0  204  3  6144 0/1  8  24  46776   2    0      0    0 221f7dfb
+Bells/Halo.dspreset  72  0   0    0  3  6144 0/1  2  17  33546   0    0      0    0 9f306521
+Bells/Halo.dspreset  72 34   0  170  3  6144 0/1  2  17  33546   0    0      0    0 9f306521
+Kit/Pocket.dspreset  36  0   0    0  8  6144 0/8  4   8  13344   0    0      0    0 19892b84
+Kit/Pocket.dspreset  36 34   0  578  8  6144 0/8  4   8  13344   0   62   3954    0 0d30eada
+Kit/Pocket.dspreset  36 34   0  238  4  6144 0/2  4   6  11040   0    0      0    0 19892b84
+generation, cancelled/stale loads, pedal SF2 -> DS -> SF2, old key ownership and panic passed
+stale revision, silent byte change, unavailable file, bounds, unsafe XML, warnings and capacity checks passed
+FAT16 2000000000 bytes, first match step 1 of 467, 444 entries 8 SF2 2 loose, longest preset path 839 bytes, 201 disk calls 207 sectors
+first path after mount 2 disk commands, resumed after reading preset
+page 352-383 generation 8 metadata 5 reads 9932 bytes
+FAT SF2 setup 59842 disk calls, stream 74/148206 bytes, disk 85 calls 296 sectors 67 aligned 2 KiB 5 long jumps, CRC c423726b
+FAT SF2 setup 75 disk calls, stream 74/148206 bytes, disk 82 calls 299 sectors 69 aligned 2 KiB 5 long jumps, CRC c423726b
+FAT DS setup 121 disk calls, stream 73/148206 bytes, disk 81 calls 298 sectors 69 aligned 2 KiB 4 long jumps, CRC c423726b
+FAT SF2 scaled stall 0 peak 70 ms, 74 transfers/148206 bytes, 82 commands, 0 starved blocks, 0 missing, CRC fdca130c
+FAT SF2 fixed stall 0 peak 102 ms, 74 transfers/148206 bytes, 82 commands, 0 starved blocks, 0 missing, CRC fdca130c
+FAT SF2 scaled stall 130 peak 130 ms, 74 transfers/148206 bytes, 82 commands, 0 starved blocks, 0 missing, CRC fdca130c
+FAT DS scaled stall 0 peak 70 ms, 73 transfers/148206 bytes, 81 commands, 0 starved blocks, 0 missing, CRC fdca130c
+FAT DS fixed stall 0 peak 68 ms, 73 transfers/148206 bytes, 79 commands, 0 starved blocks, 0 missing, CRC fdca130c
+FAT DS scaled stall 130 peak 130 ms, 73 transfers/148206 bytes, 79 commands, 0 starved blocks, 0 missing, CRC fdca130c
+   text	   data	    bss	    dec	    hex	filename
+  38528	    368	  86944	 125840	  1eb90	alpha.elf
