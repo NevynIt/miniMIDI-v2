@@ -1,8 +1,12 @@
 // Adapted from Jill's P-85 Wrap chart. Commands are assigned from both
 // ends so short keyboards keep a playable stretch in the middle.
 (typeof window==="undefined"?globalThis:window).PianoWrap = class PianoWrap {
+  static scales = ['D♭ / B♭m','A♭ / Fm','E♭ / Cm','B♭ / Gm','F / Dm','C / Am',
+    'G / Em','D / Bm','A / F♯m','E / C♯m','B / G♯m','F♯ / D♯m'];
+
   constructor(profile, emit) {
     this.profile = profile;
+    profile.scales ??= [-1,-1];
     this.emit = emit;
     this.part = 'lower';
     this.held = new Map();
@@ -12,6 +16,19 @@
 
   get active() {
     return this.latched || this.pedal;
+  }
+
+  get choosing() {
+    return this.active && Array.from(this.held.values()).includes('Scale');
+  }
+
+  // The mode table spells each natural degree with its signature accidental.
+  accidental(n) {
+    const p = this.profile;
+    const value = p.scales[+(n >= p.split)];
+    if (value < 0) return 0;
+    const order = value < 5 ? [11,4,9,2,7] : [5,0,7,2,9,4];
+    return order.slice(0, Math.abs(value-5)).includes(n%12) ? Math.sign(value-5) : 0;
   }
 
   modifier(on) {
@@ -30,6 +47,13 @@
     const {first, count} = this.profile;
     const i = n - first;
     if (i < 0 || i >= count) return '';
+    if (count < 88) {
+      if (i === count-8) return 'Scale';
+      if (this.choosing) {
+        if (i < 5) return 'Value ' + i;
+        if (i >= count-7) return 'Value ' + (12+i-count);
+      }
+    }
     if (i < 3) return ['Lower', 'Store', 'Upper'][i];
 
     // Reserve 24 musical keys where possible, then expand the preset bank.
@@ -63,15 +87,26 @@
     let message = label;
     if (label === 'Upper' || label === 'Lower') {
       this.part = label.toLowerCase();
+    } else if (label === 'Scale') {
+      message = 'Hold Scale and tap a signature for the ' + hand + ' part';
+    } else if (label.startsWith('Value ')) {
+      if (!this.choosing) {
+        this.emit('message','Hold Scale first');
+        return;
+      }
+      const value = Number(label.slice(6));
+      p.scales[index] = value;
+      message = hand + ' · ' + PianoWrap.scales[value];
     } else if (label.startsWith('Preset ')) {
       if (held('Store')) {
         this.presets.set(label, {
-          lower: p.lower, upper: p.upper, split: p.split, transpose: p.transpose.slice()
+          lower: p.lower, upper: p.upper, split: p.split, transpose: p.transpose.slice(),
+          scales: p.scales.slice()
         });
         message += ' saved';
       } else if (this.presets.has(label)) {
         const saved = this.presets.get(label);
-        Object.assign(p, saved, {transpose: saved.transpose.slice()});
+        Object.assign(p, saved, {transpose: saved.transpose.slice(), scales: saved.scales?.slice() ?? [-1,-1]});
         message += ' recalled';
       } else message += ' empty';
     } else if (label === 'Store') {
@@ -97,7 +132,14 @@
   release(id) {
     const press = this.held.get(id);
     this.held.delete(id);
-    if (Array.isArray(press)) this.emit('note', press[0], press[1], 0);
+    if (press === 'Scale') this.emit('change');
+    if (Array.isArray(press) && !this.sounding(...press)) this.emit('note', press[0], press[1], 0);
+  }
+
+  sounding(track,pitch) {
+    for (const press of this.held.values())
+      if (press[0] === track && press[1] === pitch) return true;
+    return false;
   }
 
   input(status, n, v, source = 0) {
@@ -127,11 +169,12 @@
       this.command(label);
     } else {
       const upper = n >= p.split;
-      const pitch = n + p.transpose[upper ? 1 : 0];
+      const pitch = n + this.accidental(n) + p.transpose[upper ? 1 : 0];
       if (pitch < 0 || pitch > 127) return;
       const track = upper ? p.upper : p.lower;
+      const shared = this.sounding(track,pitch);
       this.held.set(id, [track, pitch]);
-      this.emit('note', track, pitch, v);
+      if (!shared) this.emit('note', track, pitch, v);
     }
   }
 };

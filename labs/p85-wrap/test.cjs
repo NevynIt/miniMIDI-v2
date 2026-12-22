@@ -78,5 +78,33 @@ assert.equal(w.held.size,2);
 up(60);
 assert.equal(w.held.size,1);
 w.reset();
-assert.deepEqual(events.map(e=>e[3]),[99,102,0,0]);
+assert.deepEqual(events.map(e=>e[3]),[99,0]);
+Object.assign(p,{first:21,count:88,split:60,transpose:[0,0],pedals:2});
+events.length=0;
+cc(67,127);
+tap(23);
+down(83);
+tap(90); // G major
+up(83);
+down(65);
+down(22); tap(24); up(22);
+down(83); tap(84); up(83);
+assert.deepEqual(p.scales,[-1,0]);
+up(65);
+tap(60);
+tap(24);
+assert.deepEqual(p.scales,[-1,6]);
+tap(53);
+tap(65);
+assert.deepEqual(events.map(e=>e[2]),[66,66,60,60,53,53,66,66]);
+for(p.count=25;p.count<=88;p.count++){
+  const notes=Array.from({length:p.count},(_,i)=>21+i);
+  down(notes.find(n=>w.role(n)==='Scale'));
+  assert.ok(notes.filter(n=>!w.role(n)).length>=Math.min(24,p.count-13));
+  for(let i=0;i<12;i++){
+    tap(notes.find(n=>w.role(n)==='Value '+i));
+    assert.equal(p.scales[1],i);
+  }
+  up(notes.find(n=>w.role(n)==='Scale'));
+}
 console.log('Piano Wrap tests passed');

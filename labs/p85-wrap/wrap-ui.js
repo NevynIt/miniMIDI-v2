@@ -9,6 +9,17 @@
   for (const select of [fields.lower, fields.upper])
     parts.forEach((name,i)=>select.add(new Option(name,i)));
 
+  const scales = [q('#wlower'),q('#wupper')];
+  scales.forEach((select,index)=>{
+    select.add(new Option('Chromatic',-1));
+    PianoWrap.scales.forEach((name,i)=>select.add(new Option(name,i)));
+    select.onchange = ()=>{
+      p.scales[index] = +select.value;
+      paint();
+      show(select.selectedOptions[0].text);
+    };
+  });
+
   function save() {
     try {
       localStorage.setItem(key,JSON.stringify({...p,presets:[...wrap.presets]}));
@@ -20,6 +31,11 @@
     q('#wl').textContent = wrap.active ? 'Commands · '+wrap.part : 'Commands';
     q('#ws').setAttribute('aria-pressed',wrap.sustained);
     q('#wp').textContent = p.transpose.map(t=>t>0?'+'+t:t).join(' / ')+' st';
+    scales.forEach((select,i)=>select.value=p.scales[i]);
+    q('#wguide').textContent = (p.count===88
+      ? 'In Commands, hold Scale and tap one of the next 12 keys.'
+      : 'In Commands, hold the eighth key from the right. Choose a scale on the first five or last seven keys.')
+      + (p.lights?' Gold marks altered notes or the selected scale.':'');
     for (const [name,e] of Object.entries(fields))
       e[e.type==='checkbox'?'checked':'value'] = p[name];
     ['sustain','modifier','middle','recordPedal'].forEach((name,i)=>{
@@ -28,10 +44,16 @@
     for (const b of piano.children) {
       const n = +b.value, role = wrap.active && wrap.role(n);
       const note = 'C C♯ D D♯ E F F♯ G G♯ A A♯ B'.split(' ')[n%12]+(Math.floor(n/12)-1);
-      b.textContent = role || note;
+      const value = wrap.choosing && role && role.startsWith('Value ') ? +role.slice(6) : -1;
+      const selected = value>=0 && value===p.scales[+(wrap.part==='upper')];
+      const shift = wrap.accidental(n);
+      const degree = shift ? note[0]+(shift>0?'♯':'♭')+note.slice(1) : note;
+      b.textContent = value>=0 ? (selected?'✓ ':'')+PianoWrap.scales[value] : role || degree;
       b.title = n+' · '+note+(role?' · '+role:'');
       b.classList.toggle('split',n===p.split);
-      b.style.setProperty('--lamp',!p.lights?'transparent':role?'#ff936b':colors[n<p.split?p.lower:p.upper]);
+      const lamp = selected || (!role && shift) ? '#ffda38'
+        : role ? '#ff936b' : colors[n<p.split?p.lower:p.upper];
+      b.style.setProperty('--lamp',p.lights ? lamp : 'transparent');
     }
     save();
   }
