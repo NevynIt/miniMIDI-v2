@@ -1,0 +1,35 @@
+frame=23999 step=4 beat=1 row=4 detail=4
+frame=24000 step=5 beat=2 row=1 detail=5
+frame=47999 step=8 beat=2 row=4 detail=8
+frame=48000 step=9 beat=3 row=1 detail=9
+frame=191999 step=32 beat=8 row=4 detail=32
+frame=192000 step=1 beat=1 row=1 detail=1
+frame=192000 step=24 beat=6 row=4 detail=24
+frame=192000 step=3 beat=1 row=3 detail=3
+R157 held edits, pairing, page follow, manual bank, refusal OK
+clock,24 PPQN,100->120 BPM,freewheel,relocked,stop,continue,start
+MIDI capture, edit, literal release, equal-frame ordering OK
+storage,partial page,unity,50%,undo,clip,starved,full,read,write,sync,stop,CRC OK
+bytes,seq=12872,tape1=6112,tape2=10208,tape8=34784
+run=create error_line=0 bytes=29424 score=2427 events=42 trace=db655a8a
+run=reload error_line=0 bytes=29424 score=2427 events=28 trace=7c4f6473
+take 1 CRC 03c13e3f peak 2272 seam 0, bit-exact replay
+take 2 CRC 667e7f02 peak 3693 seam 0, bit-exact replay
+42 ordered MIDI events, 28 identical after restart with clock offset 192000
+File-backed 1+1 pages, missing object, restore, new pass, replay and undo OK
+Wasm block 1 player 29384 exact creation and restart
+Wasm block 48 player 29384 exact creation and restart
+Wasm block 127 player 29384 exact creation and restart
+Wasm block 256 player 29384 exact creation and restart
+Wasm block 480 player 29384 exact creation and restart
+   text	   data	    bss	    dec	    hex	filename
+  44968	      4	2389725	2434697	 252689	results/m0.elf
+m0 emulated reload 0 player 29384 flash 44972 stack watermark 1124 trace 0xdb655a8a exact project and stereo PCM
+m0 emulated reload 1 player 29384 flash 44972 stack watermark 1124 trace 0x7c4f6473 exact project and stereo PCM
+   text	   data	    bss	    dec	    hex	filename
+  39768	      4	2389725	2429497	 251239	results/m33.elf
+m33 emulated reload 0 player 29384 flash 39772 stack watermark 1096 trace 0xdb655a8a exact project and stereo PCM
+m33 emulated reload 1 player 29384 flash 39772 stack watermark 1096 trace 0x7c4f6473 exact project and stereo PCM
+Native GCC 12 ASan and UBSan passed, full PCM and all action logs matched.
+Release CMake C++17 consumer and C++20 rack matched native archive, trace and PCM.
+Full-size Sequencer regression passed 9277 checks.

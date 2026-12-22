@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(r160_smoke LANGUAGES CXX)
+add_subdirectory(runtime)
+add_subdirectory(rack)
+add_executable(performance example.cpp)
+target_compile_definitions(performance PRIVATE HOST)
+target_link_libraries(performance PRIVATE mm160 mm159)
