@@ -101,6 +101,7 @@
     return out;
   }
   async function render(kind) {
+    if (kind==="reed137") return [window.pocketPreview()];
     if (kind.startsWith("gap-")) return window.gapPreview(kind);
     if (kind==="halo") return [window.haloPreview()];
     if (kind==='stage') kind = Number(byId('stage').value)>=8 ? 'mix' : 'original';

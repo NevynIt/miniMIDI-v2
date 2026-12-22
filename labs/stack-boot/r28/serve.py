@@ -48,6 +48,7 @@ def serve():
     gaps = root.parents[1] / "r126"
     assets["/r126.html"] = ("text/html", (gaps / "r126.html").read_bytes())
     assets["/gaps.wasm"] = ("application/wasm", (gaps / "results/gaps.wasm").read_bytes())
+    assets["/r137.html"] = ("text/html", (root.parents[1] / "r137/r137.html").read_bytes())
     assets["/"] = assets["/index.html"]
     assets["/models.json"] = ("application/json", json.dumps(models()).encode())
 

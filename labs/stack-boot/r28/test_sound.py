@@ -5,7 +5,7 @@ base='http://127.0.0.1:8102/'
 with sync_playwright() as pw:
     browser=pw.chromium.launch(args=['--no-sandbox','--mute-audio'])
     for width in (360,1280):
-        for path in ('','r40.html','r41.html','r44.html','r104.html','r126.html'):
+        for path in ('','r40.html','r41.html','r44.html','r104.html','r126.html','r137.html'):
             page=browser.new_page(viewport={'width':width,'height':920})
             page.set_default_timeout(3000)
             errors=[]
@@ -38,6 +38,16 @@ with sync_playwright() as pw:
                   if(!(max>.01 && max<.151) || !zeros) throw Error('invalid samples');
                   return [buf.numberOfChannels,buf.length,zeros]
                 }""")
+            if path=='r137.html':
+                import hashlib, struct
+                assert play('reed137')[:2]==[1,36000]
+                for key,digest in [
+                    ('62','f4ac4bdbba7492a5a75c31b186642cd0e762c812f2b18809a4e803a775f319e4'),
+                    ('69','773a7c2f7901efe187750dff2b0b6402f72042bf5d3839c4202b7fc2f40c0862')]:
+                    page.select_option('#take',key)
+                    samples=page.evaluate('Array.from(note(Number(take.value)))')
+                    assert hashlib.sha256(struct.pack('>12000h',*samples)).hexdigest()==digest
+                    assert play('reed137')[:2]==[1,12000]
             if path=='r126.html':
                 expect(page.locator('#bins li')).to_have_count(8)
                 expect(page.locator('#call')).to_contain_text('half-beat 2 ')
