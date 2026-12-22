@@ -1,0 +1,49 @@
+<section id="wrap" hidden>
+<style>
+#wrap .wr{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}
+#wrap label,#wrap p{color:var(--d);font-size:14px}
+#wrap input{accent-color:var(--mint)}
+#wrap input[type=number]{width:5em;background:var(--pad);color:var(--f);border:1px solid var(--line);border-radius:8px;padding:9px 4px;font:inherit}
+#wrap select{max-width:100%}
+#wrap output{color:var(--gold);overflow-wrap:anywhere}
+#wrap .rail{overflow-x:auto;padding:6px 12px 14px;scrollbar-color:var(--d) var(--pad)}
+#wrap .piano{display:flex;align-items:start;min-width:max-content}
+#wrap .piano button{flex:1 0 34px;height:202px;background:#f3f0e5;color:#182025;border-radius:4px;padding:0 0 8px;writing-mode:vertical-rl;text-align:end;font:600 13px monospace;touch-action:pan-x;box-shadow:inset 0 8px var(--lamp,transparent)}
+#wrap .piano .sharp{flex:0 0 24px;margin:0 -12px;background:#202632;color:white;z-index:1;height:114px}
+#wrap .piano button.hit{background:var(--mint);color:#142121}
+#wrap .piano button.split{border-left:3px solid #e28134}
+</style>
+<small>P-85 Wrap</small>
+<div class="wr">
+<button id="wl">Commands</button>
+<button id="ws">Sustain</button>
+<button id="wr">Release all</button>
+<label><input name="lights" type="checkbox"> Preview lights</label>
+</div>
+<div class="wr">
+<label>Lower <select name="lower"></select></label>
+<label>Split <input name="split" type="number"></label>
+<label>Upper <select name="upper"></select></label>
+<strong id="wp"></strong>
+</div>
+<div class="rail"><div class="piano"></div></div>
+<output aria-live="polite"></output>
+<p>Swipe across the keys to scroll. Toggle Commands or hold the modifier pedal. Select Lower or Upper before changing pitch or voice. Hold Store and tap a preset to save both parts.</p>
+<div class="wr">
+<button id="wm">Connect MIDI</button>
+<select id="wi" aria-label="MIDI input"></select>
+<label><input name="enabled" type="checkbox"> Wrap this input</label>
+</div>
+<p id="wd"></p>
+<div class="wr">
+<label>Keys <input name="count" type="number" min="25" max="88"></label>
+<label>First MIDI note <input name="first" type="number" min="0"></label>
+<label>Pedals <input name="pedals" type="number" min="0" max="3"></label>
+</div>
+<div class="wr">
+<label>Sustain CC <input name="sustain" type="number" min="0" max="127"></label>
+<label>Modifier CC <input name="modifier" type="number" min="0" max="127"></label>
+<label>Middle CC <input name="middle" type="number" min="0" max="127"></label>
+<label><input name="recordPedal" type="checkbox"> Middle toggles record</label>
+</div>
+</section>
