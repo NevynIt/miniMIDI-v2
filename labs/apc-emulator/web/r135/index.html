@@ -6,7 +6,7 @@
   <title>APC Live · Instrument library</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../example.css">
-  <link rel="stylesheet" href="library.css?v=136.1">
+  <link rel="stylesheet" href="library.css?v=110.5">
   <script defer src="../preview.js"></script>
   <script defer src="../apc-key-25.js"></script>
   <script defer src="library.js?v=135.1"></script>
@@ -20,7 +20,7 @@
       </svg>miniMIDI
     </a>
     <h1>APC Live <span>· Instrument library</span></h1>
-    <a href="#r136">USB results</a>
+    <a href="#r110">Travel card</a>
     <a href="../r101/">Eight bars on Alpha</a>
     <button id="sound" type="button" aria-pressed="false" disabled>Enable sound</button>
   </header>
@@ -107,6 +107,64 @@
         <label><input type="checkbox" id="absent"> No OLED</label>
       </div>
     </div>
+  </section>
+  <section id="r110" aria-labelledby="travel-title">
+    <div class="usb-intro">
+      <div>
+        <div class="eyebrow">R110 · R9 travel player · 22 December 2026</div>
+        <h2 id="travel-title">From the band to a single instrument</h2>
+      </div>
+      <a href="../experiments/">Hear the duet and solo reference →</a>
+    </div>
+    <p>One build on Alpha now runs the eight-bar set and browses the USB library.
+      Use these gestures on the travel build. The browser above rehearses the earlier library
+      with demonstration sounds. <a href="#r136">Compare the original USB trials.</a></p>
+    <div class="takes">
+      <article>
+        <h3>1 · Start from silence</h3>
+        <strong>Shift + Record</strong>
+        <p>After Panic, release both buttons and tap Play once to unlock. From stopped, hold
+          Shift and tap Record for the digital rehearsal. Four kicks lead into the Reed chord.
+          Delta answers in bar three. The band stops after 16 seconds.</p>
+      </article>
+      <article>
+        <h3>2 · Find a sound</h3>
+        <strong>Shift + row 2, pad 5</strong>
+        <p>Count from the top left. Highlight an entry on the top four rows. Bottom pad 8 opens
+          a folder or selects a preset. Choose a program inside a SoundFont. Open a Decent Sampler
+          preset directly. Wait for READY, then play.</p>
+      </article>
+      <article>
+        <h3>3 · Return or stop</h3>
+        <strong>Shift + Stop</strong>
+        <p>Bottom pad 1 goes up a folder and pad 7 cancels a load. Repeat the library shortcut
+          to return to the band. Shift + Stop silences both pages, closes the card and locks
+          the controls until a fresh Play.</p>
+      </article>
+    </div>
+    <div class="usb-notes">
+      <div>
+        <h3>Choose the attack</h3>
+        <p>Start with FLASH. From stopped, Shift + row 2, pad 6 switches to the verified
+          USB Halo layer. Run the same eight bars. Only the Bell answer in bar three changes.</p>
+      </div>
+      <div>
+        <h3>Try the prepared presets</h3>
+        <p>In M142A140, hold a chord on Loop. Try Small across the keyboard.
+          Loop fits in RAM. Small reads additional samples from the stick. Keep the pedal down
+          while changing sounds and release it to let the first instrument ring out.</p>
+      </div>
+      <div>
+        <h3>Check the output</h3>
+        <p>The USB card starts closed. Shift + row 2, pad 7 requests a quiet, bounded SHOW.
+          Shift + Play requests 16 seconds of live output. The bench used Bravo and native MIDI.
+          The physical APC and analogue output remain untested.</p>
+      </div>
+    </div>
+    <p><strong>On Alpha</strong> · Two runs each sent 16,000 music packets to the USB card
+      with no underruns. The queue covered a worst render of 1.162 ms. The camera confirmed
+      the OLED switched from SoundFont to Decent Sampler and back. Both held-note transitions
+      ended with zero active voices. <a href="travel.json" download>Download the measurements</a></p>
   </section>
   <section id="r136" aria-labelledby="usb-title">
     <div class="usb-intro">
