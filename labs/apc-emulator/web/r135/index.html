@@ -6,7 +6,7 @@
   <title>APC Live · Instrument library</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../example.css">
-  <link rel="stylesheet" href="library.css?v=135.1">
+  <link rel="stylesheet" href="library.css?v=136.1">
   <script defer src="../preview.js"></script>
   <script defer src="../apc-key-25.js"></script>
   <script defer src="library.js?v=135.1"></script>
@@ -20,6 +20,7 @@
       </svg>miniMIDI
     </a>
     <h1>APC Live <span>· Instrument library</span></h1>
+    <a href="#r136">USB results</a>
     <a href="../r101/">Eight bars on Alpha</a>
     <button id="sound" type="button" aria-pressed="false" disabled>Enable sound</button>
   </header>
@@ -104,6 +105,56 @@
         <label><input type="checkbox" id="slow"> Slow reads</label>
         <label><input type="checkbox" id="missing"> Fail next load</label>
         <label><input type="checkbox" id="absent"> No OLED</label>
+      </div>
+    </div>
+  </section>
+  <section id="r136" aria-labelledby="usb-title">
+    <div class="usb-intro">
+      <div>
+        <div class="eyebrow">R136 · R9 bench · 22 December 2026</div>
+        <h2 id="usb-title">From the USB stick to the keys</h2>
+      </div>
+      <a href="#live">Try the simulated library ↑</a>
+    </div>
+    <p>Alpha found 67 SoundFonts and 25 Decent Sampler presets in 1.74 seconds.
+      The board opened the originals read-only, displayed the selection on the OLED and rendered
+      the notes at 48 kHz. The browser above uses separate demonstration sounds.</p>
+    <div class="takes">
+      <article>
+        <h3>Eight rapid hits</h3>
+        <strong>0 extra bytes</strong>
+        <p>One 33 ms SoundFont strike fit in 2,074 bytes. All eight hits played from RAM.</p>
+      </article>
+      <article>
+        <h3>One sustained stereo note</h3>
+        <strong>3,037,086 extra bytes</strong>
+        <p>A Decent Sampler loop ran for 10.65 seconds. Alpha kept reading after the first
+          49,152 bytes and crossed the loop point without a missing frame.</p>
+      </article>
+      <article>
+        <h3>Changing instruments</h3>
+        <strong>2 sounds under one pedal</strong>
+        <p>The first note kept its sound while the next preset loaded. New keys played the new
+          sound. The test worked in both directions. Cancel and a missing file kept the old selection.</p>
+      </article>
+    </div>
+    <div class="usb-notes">
+      <div>
+        <h3>On the panel</h3>
+        <p>Use Up and Down to browse, Right to open and Left to return. Pads in the top four rows
+          highlight entries. Bottom pad 8 confirms and pad 7 cancels. K4 narrows the next load.
+          Turn K5 clockwise for one voice, then load. K8 controls master level.</p>
+      </div>
+      <div>
+        <h3>Where it breaks up</h3>
+        <p>Three low keys played six SoundFont voices or three stereo Decent Sampler voices cleanly.
+          Eight stereo layers on one key overwhelmed the stream. K5 kept one layer playable.</p>
+      </div>
+      <div>
+        <h3>What was verified</h3>
+        <p>Native MIDI and the Bravo two-cable simulator drove Alpha. The camera confirmed OLED changes.
+          Alpha sent stereo packets to a USB card with empty jacks. No physical APC or analog listening
+          test was available.</p>
       </div>
     </div>
   </section>

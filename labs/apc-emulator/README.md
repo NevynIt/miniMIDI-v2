@@ -2,6 +2,8 @@
 
 **[Play APC Live](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/)** · [Play the four drum velocities](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/?v=13#pads) · [Try octave and velocity brightness](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/?v=13#brightness) · [Try note colours](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/?v=13#notes) · [Try drum colours](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/?v=13#kit) · [Offline web player](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/APC-Live.html) · [Controls and setup](performance/README.md)
 
+**R136 · [USB library on Alpha](https://ai.dweomyr.it/minimidi/apc-emulator/r135/#r136)** · [Play card and measured limits](r136/README.md) · [WeAct UF2](artifacts/APC-Live-R136-weact_r80.uf2). Alpha browsed and played original SoundFont and Decent Sampler instruments directly from USB. The web rehearsal uses the separate R135 examples.
+
 **R135 · [Play the instrument library](https://ai.dweomyr.it/minimidi/apc-emulator/r135/)** · [OLED play card, build and R136 adapter](r135/README.md) · [MIDI replay](web/r135/replay.json). Hold Reed, load Halo and try a fresh note over the ringing chord. Browse 384 presets or play the Pocket kit. The browser and WeAct builds use lab fixtures. This round ran offline.
 
 **R105 · [Alpha play card and lab results](https://ai.dweomyr.it/minimidi/apc-emulator/r101/#r105)** · [Installed digital UF2](artifacts/APC-Live-R105-weact_r80.uf2) · [Rebuild and evidence](r105/README.md). Native stereo on WeAct with a four-note reply from the installed Halo104 worker. Use R105 for the R95 profile. The original R101 missed the deadline on Alpha.
