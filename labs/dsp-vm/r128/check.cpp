@@ -146,8 +146,10 @@ void controls() {
     c.pad(Hat, 105);
     assert(!c.target.kick && c.target.hat == 105);
 }
+void extra();
 int main() {
     verify();
     controls();
+    extra();
     printf("preset %zu B, player %zu B\n", sizeof(Colour), sizeof(live::Music));
 }

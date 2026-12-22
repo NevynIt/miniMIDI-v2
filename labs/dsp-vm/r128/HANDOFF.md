@@ -21,3 +21,5 @@ The pair is **kick filter depth, hat partial depth** in 0–127. Each write repl
 **Delta is optional** · The offline example supplies eight consecutive 250 ms R126 energy bins from the isolated reference kit, with 8× analysis gain. The simulated peer returns depths 127 and 14 for the full bank. Accept only a complete varied bar and a timely response for its active scene, session and epoch. Keep the current setting on loss or stale data. This does not assign a packet type or change R104/R126.
 
 From `labs/dsp-vm` run `bash r128/check.sh`. The unmodified R99 dry mix checksums are `bab5e634` (flash) and `374d01d1` (stage). Both at depth 112 gives `5a8c8f56` and `44752417`. The [vectors](results/render.csv) include isolated Reed, kit mix and the original score, with 48- and 64-frame parity. Offline only. Confirm the full panel budget before enabling in a travel build.
+
+The [measurements and tests](README.md) cover the on/off build cost, playback levels and browser parity. Budget 168 extra bytes of BSS and 1,648 extra bytes of text in the M33 object comparison. Board timing remains open.

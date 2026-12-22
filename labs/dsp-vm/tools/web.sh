@@ -27,5 +27,6 @@ bash r76/web.sh
 bash r99/web.sh
 bash r119/web.sh
 bash r132/web.sh
+bash r128/web.sh
 bash tools/preview.sh
 python3 tools/web_assets.py

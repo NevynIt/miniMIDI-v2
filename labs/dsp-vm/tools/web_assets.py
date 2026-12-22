@@ -100,6 +100,12 @@ for filename, page in pages.items():
         takes = json.loads(Path("r76/results/events.json").read_text())
         take = next(x for x in takes if x["name"] == "handoff")
         html = html.replace("NIGHT_HANDOFF", json.dumps(take, separators=(",", ":")))
+    if filename == "pulse.html":
+        pulse = Path("build-r128")
+        html = (html.replace("R128_STYLE", (web/"style.css").read_text() + (web/"pulse.css").read_text())
+                .replace("R128_WASM", b64encode((pulse/"pulse.wasm").read_bytes()).decode())
+                .replace("R128_LICENSE", (pulse/"labs/mmedia/r98/stage/LICENSE.TXT").read_text())
+                .replace("R128_SCRIPT", (web/"pulse.js").read_text()))
     if filename == "atlas.html":
         atlas = Path("build-r132")
         html = (html.replace("R132_STYLE", (web/"style.css").read_text() + (web/"atlas.css").read_text())

@@ -20,7 +20,7 @@ struct Scene {
     mmb1::Bank flash{}, stage{};
     unsigned index = 0, clock = 0;
     bool open(bool full, bool concert = false) {
-        new (&m) live::Music{};
+        new (&m) live::Music();
         m.init();
         if (mmb1::decode(mmb1::embedded, sizeof mmb1::embedded, flash) != mmb1::Error::ok ||
             mmb1::decode(mmb1::longBank, sizeof mmb1::longBank, stage) != mmb1::Error::ok)
