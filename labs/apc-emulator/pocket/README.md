@@ -13,7 +13,7 @@ The web player uses an AudioWorklet. Host the standalone HTML over HTTPS or loca
 
 ### Android
 
-Use miniMIDI-Pocket-arm64.apk on an ARM64 Android test device. This is a local test signature for org.minimidi.portable version 2. Use a current Android System WebView. The APK requests no permissions. The picker grants access to the selected document. The web interface is bundled, network loading is disabled and the page sends commands to native C++ via a small Java bridge. AudioTrack and the existing single USB MIDI device support run natively. There is no requirement to connect anything. If the WebView fails or does not initialize in 30 seconds, the compact native screen offers notes, transport, 40 pads and page selection. It omits sample import and full APC graphics.
+Use miniMIDI-Pocket-P85-R154.apk on an ARM64 Android test device. The [R154 verification](evidence/R154.md) covers the locally signed org.minimidi.portable version 0.3 (code 3). Use a current Android System WebView. The APK requests no permissions. The picker grants access to the selected document. The web interface is bundled, network loading is disabled and the page sends commands to native C++ via a small Java bridge. AudioTrack and the existing single USB MIDI device support run natively. There is no requirement to connect anything. If the WebView fails or does not initialize in 30 seconds, the compact native screen offers notes, transport, 40 pads and page selection. It omits sample import and full APC graphics.
 
 ### Reproduce
 
@@ -33,7 +33,7 @@ bash build.sh arm64
 bash build.sh x86_64
 ```
 
-The test key stays in the builder's home directory. A rebuild with a different key needs a fresh install. Skip the Android steps for web only. The standalone page is out/index.html. The controller retains its MIT notice. The renderer is the R101/R105 Linux snapshot from the original Android prototype. Host tests use JNI and the original CLI as a reference. Run check.py with Python Playwright and Chromium after packaging. For bridge-check.py also serve out/index.html at localhost port 8103 under /pocket/. That test uses a mock Java bridge.
+The test key stays in the builder's home directory. A rebuild with a different key needs a fresh install. Skip the Android steps for web only. The standalone page is out/index.html. The controller retains its MIT notice. The renderer is the R101/R105 Linux snapshot from the original Android prototype. Host tests use JNI and the original CLI as a reference. Run check.py with Python Playwright and Chromium after packaging. Run bridge-check.py after check.py for a mock Java bridge and local navigation test.
 
 ### Evidence and limits
 

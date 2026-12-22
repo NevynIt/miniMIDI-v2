@@ -85,7 +85,7 @@ input[type=range]{width:100%;margin:0;accent-color:var(--mint);height:40px}
 <section hidden><div class="line"><h2>Channel levels</h2><small>Volume / mute</small></div><div id="mix"></div></section>
 <section hidden>
 <div class="line"><h2 id="filename">Glass pluck</h2><small id="duration"></small></div>
-<canvas id="wave" width="900" height="156"></canvas>
+<svg id="wave" viewBox="0 0 900 156" preserveAspectRatio="none" aria-hidden="true"><path stroke="#87ebc6" stroke-width="3"/></svg>
 <button id="import">Choose a local WAV</button><input id="file" type="file" accept=".wav,audio/wav,audio/x-wav" hidden>
 <p>Play from C4. Up to 20 seconds of 16 or 24-bit PCM, mixed to mono. Your file stays in memory. The Android picker clears session edits.</p>
 </section>

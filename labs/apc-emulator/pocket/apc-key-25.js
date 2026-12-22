@@ -416,7 +416,8 @@
       key.dataset.lights = signature;
       const stops = colours.map((c,i) => c+" "+(100*i/colours.length)+"%, "+c+" "+(100*(i+1)/colours.length)+"%");
       key.style.setProperty("--guide", colours.length>1 ? "linear-gradient(90deg,"+stops.join(",")+")" : colours[0] || "transparent");
-      key.toggleAttribute("data-layered",colours.length>1);
+      if (colours.length > 1) key.setAttribute("data-layered", "");
+      else key.removeAttribute("data-layered");
     }
     #paintKeys() {
       if (!this.#guide) return;

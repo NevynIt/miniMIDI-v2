@@ -104,11 +104,13 @@ function frameIn(s,data,usb,underruns){
   });
   previous=f;
 }
+let centerWrap;
 function tab(i){
   cancel();view=i;
   lightManual();
   all('nav button').forEach((b,j)=>b.classList.toggle('current',i===j));
   all('main section').forEach((s,j)=>s.hidden=i!==j);
+  if(i===5)centerWrap();
   $('#manual').hidden=i!==0&&i!==4;
   $('#keylabel').textContent=i===4?'Sample keys':'Keyboard';
 }
@@ -225,13 +227,13 @@ function sample(name,data){
   try{publish()}catch(e){bank=old;throw e}
   $('#duration').textContent=(data.length/48000).toFixed(2)+' s';
   $('#filename').textContent=name;
-  const c=$('#wave').getContext('2d');
-  c.clearRect(0,0,900,156);c.fillStyle='#87ebc6';
+  let wave='';
   for(let x=0;x<900;x+=4){
     let h=1;
     for(let i=Math.floor(x*data.length/900);i<(x+4)*data.length/900;++i)h=Math.max(h,Math.abs(data[i])/430);
-    c.fillRect(x,78-h,3,2*h);
+    wave+='M'+(x+1.5)+' '+(78-h)+'v'+(2*h);
   }
+  $('#wave path').setAttribute('d',wave);
 }
 sample('Glass pluck',Int16Array.from({length:96000},(_,i)=>{
   let w=i*2*Math.PI*261.626/48000;

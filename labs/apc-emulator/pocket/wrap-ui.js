@@ -1,7 +1,8 @@
 ;(() => {
   const root = document.querySelector('#wrap');
   const q = s => root.querySelector(s);
-  const fields = Object.fromEntries([...root.querySelectorAll('[name]')].map(e=>[e.name,e]));
+  const fields = {};
+  for (const field of root.querySelectorAll('[name]')) fields[field.name] = field;
   const piano = q('.piano'), inputs = q('#wi');
   const show = text => q('output').textContent = text;
   let p, wrap, key, access, port;
@@ -72,7 +73,7 @@
     fields.split.max = p.first+p.count-1;
     if(p.split<=p.first || p.split>=p.first+p.count)
       p.split = p.first+Math.floor(p.count/2);
-    piano.replaceChildren();
+    piano.textContent = '';
     for(let n=p.first;n<p.first+p.count;n++) {
       const b = document.createElement('button');
       b.value = n;
@@ -88,7 +89,15 @@
       piano.append(b);
     }
     paint();
-    requestAnimationFrame(()=>piano.parentElement.scrollLeft=(p.split-p.first)*20-piano.parentElement.clientWidth/2);
+    // The hidden tab has no layout until its first visit.
+    centerWrap = ()=>{
+      if(root.hidden) return;
+      const rail = piano.parentElement;
+      const split = q('.split').getBoundingClientRect();
+      rail.scrollLeft += split.left - rail.getBoundingClientRect().left - rail.clientWidth/2;
+      centerWrap = ()=>{};
+    };
+    centerWrap();
   }
 
   function route() {
@@ -123,10 +132,11 @@
   inputs.onchange = ()=>{
     if(port) port.onmidimessage = null;
     port = access.inputs.get(inputs.value);
-    window.wrapDevice(port?.id,port?.name);
+    window.wrapDevice(port && port.id,port && port.name);
   };
   function scan() {
-    inputs.replaceChildren(new Option('Touch only',''));
+    inputs.length = 0;
+    inputs.add(new Option('Touch only',''));
     for(const device of access.inputs.values())
       if(device.state==='connected') inputs.add(new Option(device.name,device.id));
     if(port && port.state==='connected') inputs.value=port.id;
