@@ -1,6 +1,6 @@
 # P85 Wrap
 
-Open [the standalone player](web/index.html) in Chromium, or serve it over localhost or HTTPS. Choose **Enable sound** at low volume. Try bass below C4 and reed above it. Select Upper, turn on Arp, hold C4–E4–G4 and tap the first number after Drums for a kick and snare loop. **Release all** stops the loops, click, pending recordings and notes. Pocket’s Band and Demo have separate transport.
+Open [P85 Wrap in Labs](https://ai.dweomyr.it/minimidi/apc-emulator/p85-wrap/) or download [the standalone player](web/index.html) and open it in Chromium. Choose **Enable sound** at low volume. Try bass below C4 and reed above it. Select Upper, turn on Arp, hold C4–E4–G4 and tap the first number after Drums for a kick and snare loop. **Release all** stops the loops, click, pending recordings and notes. Pocket’s Band and Demo have separate transport.
 
 The dedicated page opens Pocket’s P85 tab. The gold line divides the hands. Tap **Commands** or hold the left pedal. Swipe to move between ranges. **Hold next** keeps one key down while you operate another with a single pointer. Press the held key again to release. Buttons also respond to Space and Enter.
 
@@ -49,4 +49,8 @@ Open [the local preview](http://127.0.0.1:8155/minimidi/apc-emulator/p85-wrap/).
 
 The model tests use a virtual clock for chart data, all 64 key counts, pedal combinations, routing, releases, presets, recordings and layered pulses. Chromium exercises the simulated strip, actual AudioWorklet, mock Web MIDI and USB bridge, reconnects, screen widths 320–1280 and both index link actions. The 12-second stereo render uses Pocket WASM at 48 kHz. The reference run produced 129 attacks, a peak of 10,369 / 32,768 and a silent last 250 ms.
 
-**Integration.** The player reuses Pocket `551788e` with its notices. The build refreshes the same three marked inserts from the packaged page when that Git object is unavailable. For Pocket and Android packaging, use `wrap.html`, `wrap.js` and `wrap-ui.js` together with Pocket’s existing packer. The native bridge provides identified input and local sound. External transmission here uses Web MIDI. Native MIDI output and anonymous native USB inputs would require bridge work. No APK, physical devices, strip or live hosted deployment were tested. Browser timing uses a foreground timer and can drift under load.
+**Integration.** The player reuses Pocket `551788e` with its notices. The build refreshes the same three marked inserts from the packaged page when that Git object is unavailable. For Pocket and Android packaging, use `wrap.html`, `wrap.js` and `wrap-ui.js` together with Pocket’s existing packer. The native bridge provides identified input and local sound. External transmission here uses Web MIDI. Native MIDI output and anonymous native USB inputs would require bridge work. No APK, physical devices or hardware strip were tested. Browser timing uses a foreground timer and can drift under load.
+
+## Labs publication
+
+The APC Labs menu links to `/minimidi/apc-emulator/p85-wrap/`. The existing APC server on port 8103 serves the standalone page from `web/p85-wrap/index.html`. Release `bf8629f` on `labs/apc-emulator` publishes the exact R155 file from `b63f4ba`. Chromium followed the menu link on the running origin, found 88 keys, measured Beat 1 audio and stopped playback. The external sign-in flow was outside this check.
