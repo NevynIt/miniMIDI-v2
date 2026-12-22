@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export PICO_SDK_PATH="${PICO_SDK_PATH:-/opt/pico-sdk}"
 out="$PWD/build/r120/arm"
+if [[ ${R109_PANEL:-OFF} == ON ]]; then out="$PWD/build/r109/arm"; fi
 pin="$out/pins"
 mkdir -p "$pin"
 for file in halo.hpp bus.hpp; do
@@ -17,7 +18,7 @@ print("constexpr const char *ids[]={"+",".join(json.dumps(records[k]["uid"]) for
 for board in r9_weact pico; do
     b="$out/$board"
     cmake -S r120 -B "$b" -G Ninja -DPICO_BOARD="$board" -DR120_PINS="$pin" \
-      -DCMAKE_BUILD_TYPE=Release -DFETCHCONTENT_FULLY_DISCONNECTED=ON
+      -DR109_PANEL="${R109_PANEL:-OFF}" -DCMAKE_BUILD_TYPE=Release -DFETCHCONTENT_FULLY_DISCONNECTED=ON
     cmake --build "$b" --parallel "${JOBS:-6}"
     arm-none-eabi-size "$b"/r120_?.elf
 done

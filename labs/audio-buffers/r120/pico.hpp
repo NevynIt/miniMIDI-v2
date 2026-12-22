@@ -24,6 +24,7 @@ template <Role Local> class Bus {
     Ring rings[last - first + 1];
     Wire rx[lanes], staging;
     unsigned listen = 0, drive = 0;
+    unsigned returned = 0;
     bool allocated = false;
     uint32_t count = 0, total = 0, armedAt = 0, progress = 0, polled = 0;
     static PIO io() { return pio1; }
@@ -31,11 +32,13 @@ template <Role Local> class Bus {
     uint32_t words(unsigned sm) const { return count - dma_channel_hw_addr(sm)->transfer_count; }
     // Call once after claiming resources. Rebuild SM state on every start.
     void receiver(unsigned sm) {
-        auto cfg = r9_listen_program_get_default_config(listen);
+        // Alpha sees the follower's data after a round trip over the panel.
+        const unsigned offset = leader && sm == 2 ? returned : listen;
+        auto cfg = r9_listen_program_get_default_config(offset);
         sm_config_set_in_pins(&cfg, sm + 3);
         sm_config_set_in_shift(&cfg, false, true, 32);
         sm_config_set_fifo_join(&cfg, PIO_FIFO_JOIN_RX);
-        pio_sm_init(io(), sm, listen, &cfg);
+        pio_sm_init(io(), sm, offset, &cfg);
         auto ch = dma_channel_get_default_config(sm);
         channel_config_set_transfer_data_size(&ch, DMA_SIZE_32);
         channel_config_set_read_increment(&ch, false);
@@ -89,7 +92,14 @@ template <Role Local> class Bus {
     Timing timing{};
     End state = End::Idle;
     bool running() const { return state == End::Running; }
-    bool init() {
+    // Optional independent GP5 phase for R9. No change to GP4, GP6 or clocks.
+    bool setCharliePhase(unsigned ticks) {
+        if (!leader || running() || returned == listen || ticks < 2 || ticks > 5)
+            return false;
+        io()->instr_mem[returned + 2] = pio_encode_wait_gpio(true, 8) | pio_encode_delay(ticks - 1);
+        return true;
+    }
+    bool init(bool separateCharlie = false) {
         if (allocated || clock_get_hz(clk_sys) != 120000000)
             return false;
         for (unsigned i = first; i <= last; ++i)
@@ -105,6 +115,16 @@ template <Role Local> class Bus {
                 return false;
             }
             drive = pio_add_program(io(), program);
+        }
+        returned = listen;
+        if (leader && separateCharlie) {
+            if (!pio_can_add_program(io(), &r9_listen_program)) {
+                pio_remove_program(io(), &r9_lead_program, drive);
+                pio_remove_program(io(), &r9_listen_program, listen);
+                return false;
+            }
+            returned = pio_add_program(io(), &r9_listen_program);
+            setCharliePhase(4);
         }
         pio_claim_sm_mask(io(), active);
         dma_claim_mask(active);

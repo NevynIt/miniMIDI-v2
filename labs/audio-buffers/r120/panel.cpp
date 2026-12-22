@@ -2,6 +2,9 @@
 // No local I2S, card, downstream USB host, DAC or amplifier initialization.
 #include "fixture.hpp"
 #include "hardware/uart.h"
+#if R109_PANEL
+#include "hardware/structs/io_bank0.h"
+#endif
 #include "hardware/watchdog.h"
 #include "ids.hpp"
 #include "pico.hpp"
@@ -53,6 +56,16 @@ void send(bool usb, const char *fmt, ...) {
 #endif
 }
 
+#if R109_PANEL
+unsigned phase = Here == Role::A ? 4 : 3;
+unsigned oe() {
+    unsigned mask = 0;
+    for (unsigned i = 2; i <= 22; ++i)
+        if (io_bank0_hw->io[i].status & IO_BANK0_GPIO0_STATUS_OETOPAD_BITS)
+            mask |= 1u << i;
+    return mask;
+}
+#endif
 void stats(bool usb) {
     auto &s = bus.timing;
     send(usb,
@@ -72,6 +85,9 @@ void stats(bool usb) {
 #if R120_ROLE == 0
     send(usb, "load calls=%lu ok=%lu failures=%lu worst=%lu\n", load.calls, load.ok, load.failures,
          load.worst);
+#endif
+#if R109_PANEL
+    send(usb, "panel phase=%u oe=%x\n", phase, oe());
 #endif
     send(usb, "end %c\n", Letter);
 }
@@ -120,6 +136,14 @@ void command(bool usb, const char *s) {
     // Never print or parse an arm while clocks are live.
     if (bus.running())
         return;
+#if R109_PANEL
+    if (!strcmp(s, "panel"))
+        return send(usb, "panel phase=%u oe=%x\n", phase, oe());
+    if (ready && !strncmp(s, "phase ", 6) && strlen(s) == 7 && bus.setCharliePhase(s[6] - '0')) {
+        phase = s[6] - '0';
+        return send(usb, "OK phase=%u\n", phase);
+    }
+#endif
     if (!strcmp(s, "id")) {
         return send(usb,
                     "LINK 1.0 chip=%s uid=%s via=%s tx=%u rx=%u ms=%lu "
@@ -195,7 +219,11 @@ int main() {
     Parser usb;
 #endif
     Parser serial;
+#if R109_PANEL
+    ready = !strcmp(uid, ids[R120_ROLE]) && bus.init(true);
+#else
     ready = !strcmp(uid, ids[R120_ROLE]) && bus.init();
+#endif
     for (;;) {
         watchdog_update();
         if (bus.running()) {
