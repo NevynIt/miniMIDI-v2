@@ -89,37 +89,104 @@ input[type=range]{width:100%;margin:0;accent-color:var(--mint);height:40px}
 <button id="import">Choose a local WAV</button><input id="file" type="file" accept=".wav,audio/wav,audio/x-wav" hidden>
 <p>Play from C4. Up to 20 seconds of 16 or 24-bit PCM, mixed to mono. Your file stays in memory. The Android picker clears session edits.</p>
 </section>
+<!-- begin wrap.html -->
 <section id="wrap" hidden>
 <style>
-#wrap .wr{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}
-#wrap label,#wrap p{color:var(--d);font-size:14px}
-#wrap input{accent-color:var(--mint)}
-#wrap input[type=number]{width:5em;background:var(--pad);color:var(--f);border:1px solid var(--line);border-radius:8px;padding:9px 4px;font:inherit}
-#wrap select{max-width:100%}
-#wrap output{color:var(--gold);overflow-wrap:anywhere}
-#wrap .rail{overflow-x:auto;padding:6px 12px 14px;scrollbar-color:var(--d) var(--pad)}
-#wrap .piano{display:flex;align-items:start;min-width:max-content}
-#wrap .piano button{flex:1 0 34px;height:202px;background:#f3f0e5;color:#182025;border-radius:4px;padding:0 0 8px;writing-mode:vertical-rl;text-align:end;font:600 13px monospace;touch-action:pan-x;box-shadow:inset 0 8px var(--lamp,transparent)}
-#wrap .piano .sharp{flex:0 0 24px;margin:0 -12px;background:#202632;color:white;z-index:1;height:114px}
-#wrap .piano button.hit{background:var(--mint);color:#142121}
+#wrap{--amber:#ffbf78;--cyan:#87ebc6;--slate:#25323d;--ink:#12191f}
+#wrap .wr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+#wrap .spread{justify-content:space-between}
+#wrap .hands{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#wrap .hands button{min-width:0;text-align:left;background:linear-gradient(112deg,#1d2931,#172026);padding:12px 16px;color:var(--f);border:1px solid #35404a;border-left:4px solid var(--tone)}
+#wrap .hands button[aria-pressed=true]{border-color:var(--tone)}
+#wrap .hands small{display:block;color:var(--tone);letter-spacing:1.6px}
+#wrap .hands strong{display:block;font-size:clamp(20px,3vw,30px);letter-spacing:-.7px;margin:3px 0}
+#wrap .hands span,#wrap label,#wrap p{color:var(--d);font-size:13px;font-weight:450}
+#wrap input{accent-color:var(--cyan)}
+#wrap input[type=number],#wrap input[type=text]{width:5em;background:var(--pad);color:var(--f);border:1px solid var(--line);border-radius:8px;padding:9px 5px;font:inherit}
+#wrap input[type=text]{width:12em}
+#wrap select,#wrap input,#wrap button{max-width:100%}
+#wrap output{display:block;color:var(--amber);overflow-wrap:anywhere;min-height:22px;font-size:14px}
+#wrap .rail{overflow-x:auto;padding:6px 12px 10px;scrollbar-color:#506270 #192229;scrollbar-width:thin}
+#wrap .piano{display:flex;align-items:start;min-width:max-content;position:relative}
+#wrap .piano button{flex:1 0 42px;height:212px;background:linear-gradient(#c0c6c5,#f7f6ec 53%);color:#182025;border:1px solid #141b22;border-radius:4px 4px 7px 7px;padding:0 0 10px;font:600 13px monospace;touch-action:pan-x;box-shadow:inset 0 9px var(--lamp,transparent),inset 0 -5px #0003;display:flex;justify-content:center;align-items:flex-end;position:relative}
+#wrap .piano span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;pointer-events:none}
+#wrap .piano .sharp{flex:0 0 28px;margin:0 -14px;background:linear-gradient(#101319,#283541);color:white;z-index:1;height:114px}
+#wrap .piano button.hit,#wrap .piano button.flash{background:var(--cyan);color:var(--ink)}
+#wrap .piano button.locked{background:var(--amber);color:var(--ink)}
 #wrap .piano button.split{border-left:3px solid #e28134}
+#wrap .piano button:focus-visible{outline-offset:-3px}
+#wrap .jump button,#wrap .groove button{flex:auto;font-size:13px;padding:6px 8px;min-height:38px;touch-action:manipulation}
+#wrap .jump button{background:transparent;color:var(--d)}
+#wrap .groove{margin-top:8px}
+#wrap .groove button.locked{outline:2px solid var(--amber)}
+#wrap .groove .grouping{display:flex;flex:auto;gap:6px}
+#wrap .groove button{min-width:38px}
+#wrap .groove .rec{background:#ff9284;color:#101419}
+#wrap #wsteps{display:flex;gap:4px;margin:8px 0 12px}
+#wrap #wsteps i{background:#37444e;flex:1;height:6px;border-radius:2px}
+#wrap #wsteps i:nth-child(4n+1){background:#637988}
+#wrap #wsteps i.current{background:var(--cyan)}
+#wrap details{border-top:1px solid var(--line);padding:12px 0}
+#wrap summary{cursor:pointer;font-weight:620;font-size:15px}
+#wrap details p{margin:8px 0;overflow-wrap:anywhere}
+#wrap .monitor{font:13px monospace;color:var(--cyan);overflow-wrap:anywhere}
+#wrap .tools button{padding:9px 10px;font-size:14px}
+#wrap .tools label{margin-left:auto}
+#wrap #wtime{color:var(--cyan);font:600 13px monospace}
+@media(max-width:540px){
+  #wrap .hands button{padding:10px}
+  #wrap .groove .grouping{flex:1 1 100%}
+  #wrap .groove button{min-width:32px}
+  #wrap .hands span{font-size:12px}
+  #wrap .wr{gap:6px}
+  #wrap .tools button{font-size:13px;padding:6px 8px}
+  #wrap .tools label{margin-left:0}
+  #wrap .piano button{height:184px}
+  #wrap .piano .sharp{height:98px}
+  #wrap .piano span{font-size:12px}
+}
 </style>
-<small>P-85 Wrap</small>
-<div class="wr">
+<div class="hands">
+  <button id="wleft"><small></small><strong></strong><span></span></button>
+  <button id="wright"><small></small><strong></strong><span></span></button>
+</div>
+<div class="wr tools">
 <button id="wl">Commands</button>
+<button id="wh" title="Keep the next key down until tapped again">Hold next</button>
 <button id="ws">Sustain</button>
 <button id="wr">Release all</button>
 <label><input name="lights" type="checkbox"> Preview lights</label>
 </div>
-<div class="wr">
-<label>Lower <select name="lower"></select></label>
-<label>Split <input name="split" type="number"></label>
-<label>Upper <select name="upper"></select></label>
-<strong id="wp"></strong>
+<div class="wr jump">
+<button data-jump="0">Presets</button>
+<button data-jump="1">Middle</button>
+<button data-jump="2">Tone</button>
+<button data-jump="3">Rhythm</button>
+<select id="wpage" aria-label="Compact command page" hidden></select>
 </div>
 <div class="rail"><div class="piano"></div></div>
 <output aria-live="polite"></output>
-<p>Swipe across the keys to scroll. Toggle Commands or hold the modifier pedal. Select Lower or Upper before changing pitch or voice. Hold Store and tap a preset to save both parts.</p>
+<p id="wguide"></p>
+<div class="wr spread"><small>Pulse</small><span id="wtime"></span></div>
+<div id="wsteps" aria-hidden="true"></div>
+<div class="wr groove"><div class="grouping"><button data-cmd="Arp">Arp</button><button data-cmd="Arp 1">1</button><button data-cmd="Arp 2">2</button><button data-cmd="Arp 3">3</button><button data-cmd="Arp 4">4</button></div>
+<div class="grouping"><button data-cmd="Drums">Drums</button><button data-cmd="Beat 1">1</button><button data-cmd="Beat 2">2</button><button data-cmd="Beat 3">3</button><button data-cmd="Beat 4">4</button><button data-cmd="Beat 5">5</button></div>
+<div class="grouping"><button data-cmd="Click">Click</button><button data-cmd="Meter">Meter</button></div></div>
+<details><summary>Voices, split &amp; pulse</summary>
+<div class="wr">
+<label>Lower <select name="lower"></select></label>
+<label>Scale <select id="wlower"></select></label>
+<label>Split <input name="split" type="number"></label>
+<label>Upper <select name="upper"></select></label>
+<label>Scale <select id="wupper"></select></label>
+</div>
+<div class="wr">
+<label>Tempo <input name="tempo" type="number" min="30" max="240"> BPM</label>
+<button id="wrecall">Recall stored pulse</button>
+</div>
+<p>Choose Commands and hold Click for tempos or Meter for signatures. Press several signatures together to layer pulses. Hold Meter and play C6 through F♯6 to toggle beat accents. On shorter keyboards use the lowest four keys, adding Page for accents 5–7. With Click held, tap Meter to store or tap repeatedly to set tempo.</p>
+</details>
+<details><summary>Controller &amp; MIDI ports</summary>
 <div class="wr">
 <button id="wm">Connect MIDI</button>
 <select id="wi" aria-label="MIDI input"></select>
@@ -127,17 +194,33 @@ input[type=range]{width:100%;margin:0;accent-color:var(--mint);height:40px}
 </div>
 <p id="wd"></p>
 <div class="wr">
+<label>Profile <input id="wname" type="text" maxlength="48" placeholder="Device default"></label>
+<button id="wprofile">Load or create</button>
+</div>
+<div class="wr">
 <label>Keys <input name="count" type="number" min="25" max="88"></label>
 <label>First MIDI note <input name="first" type="number" min="0"></label>
 <label>Pedals <input name="pedals" type="number" min="0" max="3"></label>
 </div>
 <div class="wr">
-<label>Sustain CC <input name="sustain" type="number" min="0" max="127"></label>
-<label>Modifier CC <input name="modifier" type="number" min="0" max="127"></label>
-<label>Middle CC <input name="middle" type="number" min="0" max="127"></label>
-<label><input name="recordPedal" type="checkbox"> Middle toggles record</label>
+<label>Sustain CC <input name="sustain" type="number" min="0" max="119"></label>
+<label>Modifier CC <input name="modifier" type="number" min="0" max="119"></label>
+<label>Middle CC <input name="middle" type="number" min="0" max="119"></label>
+<label><input name="recordPedal" type="checkbox"> Middle toggles Pocket record</label>
 </div>
+<p>With zero or one pedal, hold the highest key for Commands. Press Lower and Upper together to exit. Profiles save locally. Use a name to carry settings between inputs.</p>
+<div class="wr"><label>Output <select id="wslot"></select></label><select id="wout" aria-label="MIDI destination"></select></div>
+<p>Hold Output and choose 0 for local, 1 for drums or 2–15 for MIDI. Bind each MIDI slot here for this session. Unbound slots only display their messages below.</p>
+<div class="monitor" id="wmonitor">MIDI monitor · waiting</div>
+</details>
+<details><summary>How to play the chart</summary>
+<p>Enable sound and play either side of the orange split. Swipe the keys or jump to a range. Hold the left pedal or latch Commands. On the full keyboard, C3 through B4 keep playing. Choose Lower or Upper to edit that part. With one pointer use Hold next, press a key, then press it again to release.</p>
+<p>Hold Store and tap a preset to save both parts. Tap a preset alone to recall. Hold Output, Channel or Bank and play C6 through D♯7 for values 0–15. Channel zero means channel one. Repeat a high bank digit quickly to add 16. Tap Voice − or + to step, tap rapidly for 16s, or press both to reset. Hold Scale and select C6 through B6.</p>
+<p>Turn on Arp and hold a chord. Tap 1–4 to select a pattern. Drums maps the chart to percussion. Tap 1–5 after Drums to start or stop independent loops. Hold any pattern button for 450 ms, play a phrase, then release to replace it. Recording starts at the first note and wraps at one bar. Release all stops the loops.</p>
+<p>On smaller keyboards use the fifth key to turn pages. Tone includes Scale, with choices on the first five and last seven keys. Routing uses the last eight for digits, plus Page for 8–15. Rhythm has drums, patterns, click and meter. In drums, the first two keys shift the kit range. The last three pages hold eight presets each.</p>
+</details>
 </section>
+<!-- end wrap.html -->
 
 <div id="manual"><div class="line"><small id="keylabel">Keyboard</small><div class="group"><button id="minus" aria-label="Octave down">−</button><span id="oct">C4</span><button id="plus" aria-label="Octave up">+</button></div></div><div class="keys" id="keys"></div></div>
 </main>
@@ -1191,293 +1274,1898 @@ $('#file').onchange=async e=>{
     say(active?'Loaded • Play the sample below.':'Loaded • Enable sound to play.');
   }catch(err){say(err.message)}
 };
-// Adapted from Jill's P-85 Wrap chart. Commands are assigned from both
-// ends so short keyboards keep a playable stretch in the middle.
-(typeof window==="undefined"?globalThis:window).PianoWrap = class PianoWrap {
-  constructor(profile, emit) {
+/* begin wrap.js */
+// Jill's P-85 Wrap chart. Input time is monotonic milliseconds. No DOM or
+// device handles here, so the same gestures can run against a virtual clock.
+(function (host) {
+const voices = ['Kit','Bass','Reed','Pad','Lead','Bell','Pluck','Organ'];
+const signatures = ['D♭ / B♭m','A♭ / Fm','E♭ / Cm','B♭ / Gm','F / Dm','C / Am',
+  'G / Em','D / Bm','A / F♯m','E / C♯m','B / G♯m','F♯ / D♯m'];
+const tempos = [60,80,100,120,200];
+const meters = ['7/8','4/4','6/8','3/4','2/4'];
+const numeric = ['Output','Channel','Bank low','Bank high'];
+const pitch = ['Voice −','Voice +','Reset pitch','−12','+12','−1','+1'];
+const rhythm = ['Drums','Beat 1','Beat 2','Beat 3','Beat 4','Beat 5','Click','Meter'];
+const arps = ['Arp','Arp 1','Arp 2','Arp 3','Arp 4'];
+const hands = ['Lower','Store','Upper','Preset 1'];
+const pages = ['Tone','Routing & arp','Rhythm','Presets 1–8','Presets 9–16','Presets 17–24'];
+const range = n => Array.from({length:n}, (_,i)=>i);
+const clone = x => JSON.parse(JSON.stringify(x));
+const clamp = (n,low,high) => Math.min(high,Math.max(low,n));
+const defaults = () => ({
+  scales:[-1,-1], transpose:[0,0], lower:1, upper:2, split:60,
+  outputs:[0,0], channels:[0,1], banks:[0,0], arpOn:[false,false], arpSlot:[0,0]
+});
+const pulseDefaults = () => ({tempo:120,meters:[1],accents:[9,1,9,1,1]});
+const factory = [
+  [[0,36],[4,38],[8,36],[12,38]],
+  range(8).map(i=>[i*2,i===7?46:42]),
+  [[0,41],[3,45],[6,47],[10,50],[14,45]],
+  [[2,39],[6,39],[9,39],[12,39],[15,39]],
+  [[0,56],[3,56],[7,56],[10,56],[13,56]]
+];
+const drums = [
+  'High Q','Slap','Scratch ↑','Scratch ↓','Sticks','Square click','Click','Bell',
+  'Acoustic kick','Kick','Side stick','Snare','Clap','E. snare','Floor tom L','Closed hat',
+  'Floor tom H','Pedal hat','Tom L','Open hat','Tom LM','Tom HM','Crash 1','Tom H',
+  'Ride 1','China','Ride bell','Tambourine','Splash','Cowbell','Crash 2','Vibra-slap','Ride 2',
+  'Bongo H','Bongo L','Conga mute','Conga H','Conga L','Timbale H','Timbale L',
+  'Agogo H','Agogo L','Cabasa','Maracas','Whistle S','Whistle L','Guiro S','Guiro L',
+  'Claves','Block H','Block L','Cuica mute','Cuica open','Triangle mute','Triangle','Shaker',
+  'Jingle bell','Bell tree','Castanets','Surdo mute','Surdo'
+];
+// Pocket has eight groups of eight percussion voices. Keep GM addresses for
+// stored events and external MIDI. Translate only at the local synth boundary.
+const kit = [
+  50,57,51,59,39,42,43,49,44,36,39,37,45,53,48,38,40,46,52,54,60,68,62,76,
+  70,78,58,87,86,66,94,47,98,65,57,55,73,81,69,61,74,82,63,71,90,75,79,95,
+  99,91,83,77,85,50,58,87,90,98,67,48,56
+];
+
+class PianoWrap {
+  constructor(profile, emit, now = ()=>performance.now()) {
     this.profile = profile;
+    const init = Object.assign(defaults(),pulseDefaults(),{
+      arpPatterns:[[],[]], beats:factory.map(pattern=>pattern.map(([step,n])=>[step,n,90])),
+      drumBase:36
+    });
+    for (const [k,v] of Object.entries(init)) if (profile[k] == null) profile[k] = v;
     this.emit = emit;
+    this.now = now;
     this.part = 'lower';
+    this.page = 0;
     this.held = new Map();
-    this.presets = new Map();
+    this.notes = new Map();
+    this.sustainRoutes = new Map();
+    this.patches = new Map();
+    this.taps = new Map();
+    this.presets = new Map(profile.presets);
     this.latched = this.pedal = this.sustained = this.record = false;
+    this.drumming = this.click = false;
+    this.running = new Map();
+    this.cursors = [0,0];
+    this.step = 0;
+    this.next = null;
+    this.capture = null;
+    this.lastProgram = this.lastTap = null;
   }
 
-  get active() {
-    return this.latched || this.pedal;
+  get active() { return this.latched || this.pedal; }
+  get hand() { return +(this.part==='upper'); }
+  get short() { return this.profile.count<88; }
+  get choosing() { return this.active && !!this.find('Scale'); }
+  get bar() {
+    const m = this.profile.meters[0];
+    return parseInt(meters[m],10) * (meters[m].endsWith('8') ? 2 : 4);
   }
-
+  find(label) {
+    for (const press of this.held.values()) if (press.label===label) return press;
+  }
+  changed(message) {
+    this.emit('change');
+    if (message) this.emit('message',message);
+  }
   modifier(on) {
     this.latched = !!on;
-    this.emit('change');
+    this.changed();
+  }
+  accidental(n) {
+    const p = this.profile;
+    const value = p.scales[+(n >= p.split)];
+    if (value < 0) return 0;
+    const order = value < 5 ? [11,4,9,2,7] : [5,0,7,2,9,4];
+    return order.slice(0, Math.abs(value-5)).includes(n%12) ? Math.sign(value-5) : 0;
   }
 
+  get kitMode() { return this.drumming || !!(this.capture && this.capture.press.pattern==='beat'); }
+  get editing() { return this.active || this.kitMode || !!this.find('Click') || !!this.find('Meter'); }
+
+  // Compact layouts use the same physical edges on every page. The centre
+  // never becomes a value keypad, even while entering a 4-bit number.
+  role(n) {
+    const {first,count} = this.profile;
+    const i = n-first, end = i-count+8;
+    if (i<0 || i>=count) return '';
+    const pad = this.short ? end : i-80;
+    const beat = pad-1;
+    if (beat>=0 && beat<5 && (this.find('Click') || this.find('Meter')))
+      return this.panelLabel(rhythm[pad]);
+    if (this.find('Meter') && !this.find('Click')) {
+      if (this.short && i===4) return 'Page';
+      const index = this.short ? (i<4 ? i+(this.find('Page')?4:0) : -1) : i-63;
+      if (index>=0 && index<7) return 'Accent '+(index+1);
+    }
+    if (this.kitMode) {
+      if (pad>=0) return rhythm[pad];
+      if (this.short && i<2) return i ? 'Kit +':'Kit −';
+      return '';
+    }
+    const entering = numeric.some(label=>this.find(label));
+    if (this.short) {
+      if (this.choosing) {
+        if (i<5) return 'Value '+i;
+        if (end>0) return 'Value '+(4+end);
+      }
+      if (i===4) return 'Page';
+      if (entering && end>=0) return 'Value '+(end+(this.find('Page')?8:0));
+      if (i<4) return this.page===1 ? numeric[i] : hands[i];
+      if (end<0) return '';
+      if (this.page===0) return end===0 ? 'Scale' : pitch[end-1];
+      if (this.page===1) return arps[end] || ['Lower','Upper','Drums'][end-5];
+      if (this.page===2) return rhythm[end];
+      return 'Preset '+((this.page-3)*8+end+1);
+    }
+    if (i<3) return hands[i];
+    if (i<27) return 'Preset '+(i-2);
+    if (i<51) return '';
+    if (i<55) return numeric[i-51];
+    if (i<62) return pitch[i-55];
+    if (i===62) return 'Scale';
+    if (i<75 || (entering && i<79)) return 'Value '+(i-63);
+    return i<80 ? arps[i-75] : rhythm[pad];
+  }
+
+  drumKey(n) {
+    const p=this.profile;
+    return this.short ? p.drumBase+n-p.first-2 : n-p.first+21;
+  }
+  // Eight local timbres. Rotate the assignment for each 16-program bank
+  // so a quick program jump also changes the local instrument.
+  track(program) { return (program+(program>>4))%8; }
+  voice(index) { return voices[this.track(index)]; }
+  // Bank MSB, bank LSB and program must precede the first attack on a
+  // destination, including when both hands share the same MIDI channel.
+  setup(h) {
+    const p=this.profile, out=p.outputs[h], ch=p.channels[h];
+    if (out<2) return;
+    const bank=p.banks[h], program=h?p.upper:p.lower;
+    const dest=out+':'+ch, patch=bank*128+program;
+    if (this.patches.get(dest)===patch) return;
+    this.patches.set(dest,patch);
+    this.emit('midi',out,[176+ch,0,bank>>7]);
+    this.emit('midi',out,[176+ch,32,bank&127]);
+    this.emit('midi',out,[192+ch,program]);
+    if (this.sustained) this.sendPedal(out,ch);
+  }
+  sendPedal(out,ch) {
+    if (this.sustainRoutes.has(out+':'+ch)) return;
+    this.sustainRoutes.set(out+':'+ch,[out,ch]);
+    this.emit('midi',out,[176+ch,64,127]);
+  }
+  sustain(on) {
+    if (on===this.sustained) return;
+    this.sustained=on;
+    this.emit('sustain',on?127:0);
+    if (on) {
+      const p=this.profile;
+      p.outputs.forEach((out,h)=>{ if(out>=2) this.sendPedal(out,p.channels[h]); });
+      for (const note of this.notes.values()) if (note.out>=2) this.sendPedal(note.out,note.ch);
+    } else {
+      for (const [out,ch] of this.sustainRoutes.values()) this.emit('midi',out,[176+ch,64,0]);
+      this.sustainRoutes.clear();
+    }
+  }
+
+  // Remember the destination chosen at note-on. Shared pitches have one
+  // sounding voice until the last physical or clock-generated owner lets go.
+  start(owner,h,n,v,drum=false,local=false) {
+    if (n<0 || n>127) return;
+    const p=this.profile, out=local ? 1 : p.outputs[h];
+    const ch=drum ? 9 : p.channels[h];
+    const track=drum || out===1 ? 0 : this.track(h?p.upper:p.lower);
+    const pitch=out<2 && (drum || out===1) ? kit[n-27] : n;
+    if (pitch==null) return;
+    const id=out>=2 ? 'm'+out+':'+ch+':'+pitch : track+':'+pitch;
+    const existing=this.notes.get(id);
+    owner.note=id;
+    if (existing) {
+      existing.refs++;
+      // A loop may strike a drum again while its physical key is still down.
+      if (out>=2 || track!==0) return;
+    }
+    else this.notes.set(id,{out,ch,track,pitch,refs:1});
+    if (out>=2) {
+      if (!drum) this.setup(h);
+      this.emit('midi',out,[144+ch,pitch,v]);
+    } else this.emit('note',track,pitch,v);
+  }
+  stop(owner) {
+    const id=owner.note, note=this.notes.get(id);
+    delete owner.note;
+    if (!note || --note.refs) return;
+    this.notes.delete(id);
+    const {out,ch,track,pitch}=note;
+    if (out>=2) this.emit('midi',out,[128+ch,pitch,0]);
+    else this.emit('note',track,pitch,0);
+  }
+  strike(n,v,local=false,hand=this.hand) {
+    const owner={};
+    this.start(owner,hand,n,v,true,local);
+    this.stop(owner);
+    this.emit('flash',n,v);
+  }
   reset() {
-    for (const id of this.held.keys()) this.release(id);
-    if (this.sustained) this.emit('sustain', 0);
-    this.pedal = this.sustained = this.record = false;
+    // Cancel pending holds rather than interpreting a disconnect as a tap.
+    this.capture=null;
+    this.running.clear();
+    this.taps.clear();
+    this.patches.clear();
+    this.click=this.drumming=false;
+    this.next=null;
+    this.gates=null;
+    this.step=0;
+    this.lastProgram=this.lastTap=null;
+    this.cursors=[0,0];
+    for (const id of this.notes.keys()) {
+      this.notes.get(id).refs=1;
+      this.stop({note:id});
+    }
+    this.held.clear();
+    this.sustain(false);
+    this.pedal=this.record=false;
     this.modifier(false);
   }
 
-  role(n) {
-    const {first, count} = this.profile;
-    const i = n - first;
-    if (i < 0 || i >= count) return '';
-    if (i < 3) return ['Lower', 'Store', 'Upper'][i];
-
-    // Reserve 24 musical keys where possible, then expand the preset bank.
-    const low = Math.min(27, Math.max(4, count - 34));
-    if (i < low) return 'Preset ' + (i - 2);
-    if (count === 88) {
-      if (i < 51) return '';
-      if (i < 55) return ['Output','Channel','Bank low','Bank high'][i-51];
-      if (i === 62) return 'Scale';
-      if (i < 75 && i >= 63) return 'Value ' + (i-63);
-      if (i >= 75) return ['Arp','Arp 1','Arp 2','Arp 3','Arp 4','Drums','Beat 1','Beat 2','Beat 3','Beat 4','Beat 5','Click','Meter'][i-75];
+  preset(label) {
+    const p=this.profile;
+    if (this.find('Store')) {
+      const state={};
+      for (const k of Object.keys(defaults())) state[k]=clone(p[k]);
+      this.presets.set(label,state);
+      return label+' saved';
     }
-    const start = count === 88 ? 55 : count - 7;
-    const j = i - start;
-    if (j >= 0 && j < 7) {
-      return ['Voice −', 'Voice +', 'Reset pitch', '−12', '+12', '−1', '+1'][j];
-    }
-
-    return '';
+    if (!this.presets.has(label)) return label+' empty';
+    Object.assign(p,defaults(),clone(this.presets.get(label)));
+    p.split=clamp(p.split,p.first+1,p.first+p.count-1);
+    for (const h of [0,1]) if (!p.arpOn[h]) this.leaveArp(h);
+    this.setup(0);
+    this.setup(1);
+    return label+' recalled';
   }
 
-  voice(index) {
-    return ['Kit', 'Bass', 'Reed', 'Pad', 'Lead', 'Bell', 'Pluck', 'Organ'][index];
+  value(value,time) {
+    const p=this.profile, h=this.hand;
+    if (this.choosing && value<12) {
+      p.scales[h]=value;
+      return this.part+' · '+signatures[value];
+    }
+    const label=numeric.find(name=>this.find(name));
+    if (!label) return 'Hold Output, Channel, Bank or Scale first';
+    const selector=this.find(label);
+    if (label==='Output') p.outputs[h]=value;
+    if (label==='Channel') p.channels[h]=value;
+    if (label==='Bank low') p.banks[h]=(p.banks[h]&~15)+value;
+    if (label==='Bank high') {
+      selector.high = selector.digit===value && time-selector.time<320
+        ? Math.min(1023,selector.high+16) : value;
+      selector.digit=value;
+      selector.time=time;
+      p.banks[h]=selector.high*16+(p.banks[h]&15);
+    }
+    this.setup(h);
+    if (label==='Output') return value===0?'Local sound':value===1?'Drums':'MIDI out '+value;
+    return label==='Channel' ? 'Channel '+(value+1) : 'Bank '+p.banks[h];
   }
-
-  command(label) {
-    const p = this.profile;
-    const hand = this.part;
-    const index = hand === 'upper' ? 1 : 0;
-    const held = name => Array.from(this.held.values()).includes(name);
-    let message = label;
-    if (label === 'Upper' || label === 'Lower') {
-      this.part = label.toLowerCase();
-    } else if (label.startsWith('Preset ')) {
-      if (held('Store')) {
-        this.presets.set(label, {
-          lower: p.lower, upper: p.upper, split: p.split, transpose: p.transpose.slice()
-        });
-        message += ' saved';
-      } else if (this.presets.has(label)) {
-        const saved = this.presets.get(label);
-        Object.assign(p, saved, {transpose: saved.transpose.slice()});
-        message += ' recalled';
-      } else message += ' empty';
-    } else if (label === 'Store') {
-      message = 'Keep holding and tap a preset';
-
-    } else if (label === 'Reset pitch' || /^[−+]/.test(label)) {
-      const delta = Number(label.replace('−', '-'));
-      p.transpose[index] = delta ? Math.max(-48, Math.min(48, p.transpose[index] + delta)) : 0;
-      message = hand + ' pitch ' + p.transpose[index];
+  program(label,time) {
+    const p=this.profile, part=this.part;
+    const last=this.lastProgram;
+    const sign=label==='Voice +'?1:-1;
+    if (this.find('Voice −') && this.find('Voice +')) {
+      p[part]=0;
+      this.lastProgram=null;
     } else {
-      if (label.startsWith('Voice')) {
-        p[hand] = held('Voice −') && held('Voice +') ? 0
-          : (p[hand] + (label === 'Voice +' ? 1 : 7)) % 8;
-      } else {
-        this.emit('message',label+' · reserved for a later experiment'); return;
-      }
-      message = hand + ' · ' + this.voice(p[hand]);
+      const quick=last && last.part===part && last.sign===sign && time-last.time<320;
+      const base=quick ? last.base : p[part], count=quick ? last.count+1 : 1;
+      p[part]=clamp(base+sign*(count===1?1:16*(count-1)),0,127);
+      this.lastProgram={time,part,base,count,sign};
     }
-    this.emit('change');
-    this.emit('message', message);
+    this.setup(this.hand);
+    return part+' · program '+p[part]+' · '+this.voice(p[part]);
   }
 
-  release(id) {
-    const press = this.held.get(id);
+  command(press,time) {
+    const {label}=press, p=this.profile, h=this.hand;
+    const slot=Number(label.split(' ')[1])-1;
+    let message=label;
+    if (!pitch.slice(0,2).includes(label)) this.lastProgram=null;
+    if (label==='Lower' || label==='Upper') {
+      this.part=label.toLowerCase();
+      if (this.latched && this.find('Lower') && this.find('Upper')) {
+        this.latched=false;
+        message='Commands unlocked';
+      }
+    } else if (label==='Page') {
+      if (!this.find('Meter') && !numeric.some(name=>this.find(name))) this.page=(this.page+1)%pages.length;
+      message=pages[this.page];
+    } else if (label.startsWith('Preset ')) message=this.preset(label);
+    else if (label==='Store') message='Hold and tap a preset';
+    else if (label==='Scale') message='Hold and choose a signature for '+this.part;
+    else if (numeric.includes(label)) message='Hold and tap 0–15'+(this.short?' · hold Page for 8–15':'');
+    else if (label.startsWith('Value ')) message=this.value(slot+1,time);
+    else if (label.startsWith('Voice')) message=this.program(label,time);
+    else if (label==='Reset pitch' || /^[−+]/.test(label)) {
+      const delta=Number(label.replace('−','-'));
+      p.transpose[h]=delta ? clamp(p.transpose[h]+delta,-48,48) : 0;
+      message=this.part+' pitch '+p.transpose[h];
+    } else if (label==='Arp') {
+      p.arpOn[h]=!p.arpOn[h];
+      if (!p.arpOn[h]) this.leaveArp(h);
+      else for (const key of this.held.values()) {
+        if (key.hand===h && key.pitch!=null && !key.escape && !key.arp) {
+          this.stop(key);
+          key.arp=true;
+        }
+      }
+      this.cursors[h]=0;
+      message=this.part+' arp '+(p.arpOn[h]?p.arpSlot[h]+1:'off');
+    } else if (/^(Arp|Beat) /.test(label)) {
+      press.pattern=label.startsWith('Arp')?'arp':'beat';
+      press.slot=slot;
+      press.hand=h;
+      message=label+' · tap to '+(press.pattern==='arp'?'select':'start or stop')+' · hold to record';
+    } else if (label==='Drums') {
+      this.drumming=!this.drumming;
+      message=this.drumming?'GM drums · play 27–87':'Drums off';
+    } else if (label.startsWith('Kit ')) {
+      p.drumBase=clamp(p.drumBase+(label==='Kit +'?12:-12),27,84);
+      message='First drum · '+p.drumBase;
+    } else if (label==='Click') {
+      this.lastTap=null;
+      message='Tap for click · hold for tempo';
+    } else if (label==='Meter') {
+      const click=this.find('Click');
+      if (click) {
+        click.used=press.used=true;
+        const interval=time-this.lastTap;
+        if (this.lastTap!==null && interval>=250 && interval<=2000)
+          p.tempo=Math.round(60000/interval);
+        this.lastTap=time;
+        p.savedPulse={tempo:p.tempo,meters:p.meters.slice(),accents:p.accents.slice()};
+        message='Stored '+p.tempo+' BPM · '+p.meters.map(i=>meters[i]).join(' + ');
+      } else message='Hold and choose meters or accents';
+    } else if (label.startsWith('BPM ')) {
+      this.find('Click').used=true;
+      p.tempo=slot+1;
+    } else if (label.startsWith('Time ')) {
+      const meter=this.find('Meter');
+      meter.used=true;
+      const i=meters.indexOf(label.slice(5));
+      const chord=[...this.held.values()].filter(x=>x.label && x.label.startsWith('Time '));
+      p.meters=[...new Set(chord.map(x=>meters.indexOf(x.label.slice(5))))];
+      this.step=0;
+      message=p.meters.map(k=>meters[k]).join(' + ')+' · '+meters[i]+' selected';
+    } else if (label.startsWith('Accent ')) {
+      this.find('Meter').used=true;
+      for (const i of p.meters) if (slot<parseInt(meters[i],10)) p.accents[i]^=1<<slot;
+      message='Accents · '+p.meters.map(i=>this.accentText(i)).join(' + ');
+    }
+    this.changed(message);
+  }
+
+  accentText(i) {
+    return range(parseInt(meters[i],10)).map(k=>this.profile.accents[i]&(1<<k)?'●':'·').join('');
+  }
+
+  // One quantized bar per recording. Arps retain intervals from the first
+  // strike. Each held key can therefore play back the phrase in a new key.
+  arm(press) {
+    press.used=true;
+    if (this.capture) { this.emit('message','Finish recording '+this.capture.press.label+' first'); return; }
+    this.capture={press,events:[],start:null};
+    this.changed('Recording '+press.label+' · play, then release the pattern key');
+  }
+  write(n,v,time) {
+    const cap=this.capture;
+    if (cap.start===null) { cap.start=time; cap.root=n; }
+    const step=Math.round((time-cap.start)*this.profile.tempo/15000)%this.bar;
+    const key=cap.press.pattern==='arp'?n-cap.root:n;
+    const old=cap.events.find(hit=>hit[0]===step && hit[1]===key);
+    if (old) old[2]=v;
+    else cap.events.push([step,key,v]);
+  }
+  finish(press) {
+    const p=this.profile, {pattern,hand,slot}=press;
+    if (this.capture && this.capture.press===press) {
+      const {events}=this.capture;
+      this.capture=null;
+      if (!events.length) { this.changed(press.label+' unchanged'); return; }
+      if (pattern==='arp') {
+        p.arpPatterns[hand][slot]=events;
+        p.arpSlot[hand]=slot;
+        p.arpOn[hand]=true;
+        this.cursors[hand]=0;
+      } else {
+        p.beats[slot]=events;
+        this.running.set(slot,hand);
+        this.step=0;
+      }
+      this.changed(press.label+' saved · '+events.length+' hits');
+    } else if (!press.used) {
+      if (pattern==='arp') {
+        p.arpSlot[hand]=slot;
+        this.cursors[hand]=0;
+      } else if (this.running.has(slot)) this.running.delete(slot);
+      else this.running.set(slot,hand);
+      this.changed(press.label+(pattern==='arp'?' selected':this.running.has(slot)?' playing':' stopped'));
+    }
+  }
+
+  chord(h) {
+    return [...this.held.values()].filter(a=>a.arp && a.hand===h).sort((a,b)=>a.pitch-b.pitch);
+  }
+  leaveArp(h) {
+    for (const gate of this.gates || []) if (gate.hand===h) this.stop(gate);
+    for (const key of this.chord(h)) {
+      key.arp=false;
+      this.start(key,h,key.pitch,key.v);
+    }
+    this.cursors[h]=0;
+  }
+  playArp(h) {
+    const chord=this.chord(h);
+    if (!chord.length) return;
+    const p=this.profile, cursor=this.cursors[h]++, slot=p.arpSlot[h];
+    const recorded=p.arpPatterns[h][slot];
+    const attack=(key,n,v)=>{
+      const owner={hand:h};
+      this.start(owner,h,n,v);
+      this.gates.push(owner);
+      this.emit('pulse',key.n);
+    };
+    if (recorded) {
+      for (const [step,delta,v] of recorded) if (step%this.bar===cursor%this.bar)
+        for (const key of chord) attack(key,key.pitch+delta,Math.max(1,Math.round(v*key.v/127)));
+    } else {
+      const size=chord.length, index=cursor%size;
+      const bounce=cursor%Math.max(1,2*size-2);
+      const key=chord[[index,size-1-index,bounce<size?bounce:2*size-2-bounce,index][slot]];
+      attack(key,key.pitch+(slot===3 && Math.floor(cursor/size)%2 ? 12:0),key.v);
+    }
+  }
+  advance(time=this.now()) {
+    for (const press of this.held.values()) {
+      if (press.used || time-press.at<450) continue;
+      if (press.pattern) this.arm(press);
+      if (press.escape) {
+        press.used=true;
+        this.latched=true;
+        this.page=0;
+        this.changed('Commands locked · Lower + Upper to exit');
+      }
+    }
+    for (const [id,tap] of this.taps) if (tap.until<=time) {
+      this.stop(tap);
+      this.taps.delete(id);
+    }
+    if (this.gates && time>=this.gateEnd) {
+      for (const owner of this.gates) this.stop(owner);
+      this.gates=null;
+    }
+    const ticking=this.click || this.running.size || this.chord(0).length || this.chord(1).length;
+    if (!ticking) {
+      if (this.next!==null) this.emit('step',-1);
+      this.next=null;
+      this.step=0;
+      return;
+    }
+    if (this.next!==null && time<this.next) return;
+    const p=this.profile, interval=15000/p.tempo;
+    // Do not burst old events after the browser falls behind.
+    if (this.next===null || time-this.next>interval) this.next=time;
+    this.next+=interval;
+    this.gateEnd=time+interval*0.72;
+    if (this.gates) for (const owner of this.gates) this.stop(owner);
+    this.gates=[];
+    this.playArp(0);
+    this.playArp(1);
+    for (const [i,hand] of this.running) {
+      for (const [step,n,v] of p.beats[i]) if (step%this.bar===this.step%this.bar) this.strike(n,v,false,hand);
+    }
+    if (this.click) for (const i of p.meters) {
+      const unit=meters[i].endsWith('8')?2:4;
+      if (this.step%unit) continue;
+      const beat=(this.step/unit)%parseInt(meters[i],10);
+      const loud=p.accents[i]&(1<<beat);
+      this.strike(loud?34:33,loud?106:57,true);
+    }
+    this.emit('step',this.step%this.bar);
+    this.step++;
+  }
+
+  release(id,time) {
+    const press=this.held.get(id);
+    if (!press) return;
     this.held.delete(id);
-    if (Array.isArray(press)) this.emit('note', press[0], press[1], 0);
+    this.stop(press);
+    if (press.escape && !press.used) {
+      this.start(press,1,press.pitch,press.v);
+      press.until=time+75;
+      this.taps.set(id,press);
+    }
+    if (press.arp && !this.chord(press.hand).length) {
+      this.cursors[press.hand]=0;
+      for (const gate of this.gates || []) if (gate.hand===press.hand) this.stop(gate);
+    }
+    const label=press.label;
+    if (!label) return;
+    if (press.pattern) this.finish(press);
+    else if (label==='Click' && !press.used && time-press.at<450) {
+      this.click=!this.click;
+      this.changed(this.click?'Click on':'Click off');
+    } else if (label==='Meter' && !press.used && this.profile.savedPulse && time-press.at>=450) {
+      Object.assign(this.profile,clone(this.profile.savedPulse));
+      this.changed('Stored pulse recalled');
+    } else if (['Click','Meter','Scale','Page',...numeric].includes(label)) this.changed();
   }
 
-  input(status, n, v, source = 0) {
-    const p = this.profile;
-    const kind = status & 240;
-    if (kind === 176) {
-      const down = v >= 64;
-      if (p.pedals >= 2 && n === p.modifier) {
-        this.pedal = down;
-        this.emit('change');
-      } else if (p.pedals >= 1 && n === p.sustain) {
-        this.sustained = down;
-        this.emit('sustain', down ? 127 : 0);
-      } else if (p.pedals >= 3 && n === p.middle) {
-        if (p.recordPedal && down && !this.record) this.emit('transport', 93);
-        this.record = down;
+  panelLabel(label) {
+    if (label.startsWith('Beat ')) {
+      const i=Number(label.slice(5))-1;
+      if (this.find('Click')) return 'BPM '+tempos[i];
+      if (this.find('Meter')) return 'Time '+meters[i];
+    }
+    return label;
+  }
+
+  // Direct buttons use the same hold, cancellation and release logic.
+  control(label,down) {
+    const id='control:'+label, time=this.now();
+    this.advance(time);
+    if (!down) return this.release(id,time);
+    if (this.held.has(id)) return;
+    const press={label:this.panelLabel(label),at:time};
+    this.held.set(id,press);
+    this.command(press,time);
+  }
+
+  input(status,n,v,source=0) {
+    const time=this.now(), p=this.profile, kind=status&240;
+    if (kind!==176 && kind!==144 && kind!==128) return;
+    this.advance(time);
+    if (kind===176) {
+      const down=v>=64;
+      if (n===120 || n===123) { this.reset(); return; }
+      if (p.pedals>=2 && n===p.modifier) {
+        this.pedal=down;
+        this.changed();
+      } else if (p.pedals>=1 && n===p.sustain) this.sustain(down);
+      else if (p.pedals>=3 && n===p.middle) {
+        if (p.recordPedal && down && !this.record) this.emit('transport',93);
+        this.record=down;
       }
       return;
     }
-    if (kind !== 144 && kind !== 128) return;
-    const id = source * 2048 + (status & 15) * 128 + n;
-    this.release(id);
-    if (kind === 128 || !v || n < p.first || n >= p.first + p.count) return;
-    const label = this.active && this.role(n);
-    if (label) {
-      this.held.set(id, label);
-      this.command(label);
+    const id=source*2048+(status&15)*128+n;
+    this.release(id,time);
+    if (kind===128 || !v || n<p.first || n>=p.first+p.count) return;
+    if (this.taps.has(id)) {
+      this.stop(this.taps.get(id));
+      this.taps.delete(id);
+    }
+    const recording=this.capture && this.capture.press.pattern;
+    const drum=recording==='beat' || this.drumming;
+    const label=this.editing ? this.role(n) : '';
+    const press={n,v,at:time};
+    this.held.set(id,press);
+    if (drum && !label) {
+      const key=this.drumKey(n);
+      if (!drums[key-27]) return;
+      if (recording==='beat') this.write(key,v,time);
+      this.start(press,recording==='beat'?this.capture.press.hand:this.hand,key,v,true);
+      this.emit('flash',key,v);
+    } else if (label) {
+      press.label=label;
+      this.command(press,time);
     } else {
-      const upper = n >= p.split;
-      const pitch = n + p.transpose[upper ? 1 : 0];
-      if (pitch < 0 || pitch > 127) return;
-      const track = upper ? p.upper : p.lower;
-      this.held.set(id, [track, pitch]);
-      this.emit('note', track, pitch, v);
+      const h=+(n>=p.split);
+      press.pitch=n+this.accidental(n)+p.transpose[h];
+      press.hand=h;
+      if (p.pedals<2 && !this.editing && n===p.first+p.count-1) press.escape=true;
+      else if (recording==='arp') {
+        this.write(press.pitch,v,time);
+        this.start(press,h,press.pitch,v);
+      } else if (p.arpOn[h]) {
+        press.arp=true;
+        this.advance(time);
+      } else this.start(press,h,press.pitch,v);
     }
   }
-};
+}
+Object.assign(PianoWrap,{scales:signatures,meters,pages,drums});
+host.PianoWrap=PianoWrap;
+})(typeof window==='undefined'?globalThis:window);
+/* end wrap.js */
 
+/* begin wrap-ui.js */
 ;(() => {
-  const root = document.querySelector('#wrap');
-  const q = s => root.querySelector(s);
-  const fields = Object.fromEntries([...root.querySelectorAll('[name]')].map(e=>[e.name,e]));
-  const piano = q('.piano'), inputs = q('#wi');
-  const show = text => q('output').textContent = text;
-  let p, wrap, key, access, port;
+  const root=document.querySelector('#wrap');
+  const q=s=>root.querySelector(s), qa=s=>Array.from(root.querySelectorAll(s));
+  const fields={};
+  for (const e of qa('[name]')) fields[e.name]=e;
+  const piano=q('.piano'), inputs=q('#wi'), slots=q('#wslot'), outputs=q('#wout');
+  const cards=[q('#wleft'),q('#wright')], scales=[q('#wlower'),q('#wupper')];
+  const show=text=>q('output').textContent=text;
+  const pressed=(e,on)=>e.setAttribute('aria-pressed',String(!!on));
+  const noteName=n=>'C C♯ D D♯ E F F♯ G G♯ A A♯ B'.split(' ')[n%12]+(Math.floor(n/12)-1);
+  const routes=new Map(), locked=new Map();
+  let p,wrap,key,access,port,deviceId,deviceName,hold=false,dirty=false;
 
-  for (const select of [fields.lower, fields.upper])
+  for (const select of [fields.lower,fields.upper])
     parts.forEach((name,i)=>select.add(new Option(name,i)));
+  for (let i=2;i<=15;i++) slots.add(new Option(i,i));
+  PianoWrap.pages.forEach((name,i)=>q('#wpage').add(new Option(name,i)));
+  scales.forEach((select,index)=>{
+    select.add(new Option('Chromatic',-1));
+    PianoWrap.scales.forEach((name,i)=>select.add(new Option(name,i)));
+    select.onchange=()=>{
+      p.scales[index]=+select.value;
+      paint();
+      show(select.selectedOptions[0].text);
+    };
+  });
 
   function save() {
-    try {
-      localStorage.setItem(key,JSON.stringify({...p,presets:[...wrap.presets]}));
-    } catch { show('Local storage unavailable'); }
+    if (!dirty) return;
+    dirty=false;
+    try { localStorage.setItem(key,JSON.stringify({...p,presets:[...wrap.presets]})); }
+    catch { show('Local storage unavailable · changes only last this session'); }
   }
-
-  function paint() {
-    q('#wl').setAttribute('aria-pressed',wrap.latched);
-    q('#wl').textContent = wrap.active ? 'Commands · '+wrap.part : 'Commands';
-    q('#ws').setAttribute('aria-pressed',wrap.sustained);
-    q('#wp').textContent = p.transpose.map(t=>t>0?'+'+t:t).join(' / ')+' st';
-    for (const [name,e] of Object.entries(fields))
-      e[e.type==='checkbox'?'checked':'value'] = p[name];
-    ['sustain','modifier','middle','recordPedal'].forEach((name,i)=>{
-      fields[name].disabled = p.pedals <= Math.min(i,2);
-    });
-    for (const b of piano.children) {
-      const n = +b.value, role = wrap.active && wrap.role(n);
-      const note = 'C C♯ D D♯ E F F♯ G G♯ A A♯ B'.split(' ')[n%12]+(Math.floor(n/12)-1);
-      b.textContent = role || note;
-      b.title = n+' · '+note+(role?' · '+role:'');
-      b.classList.toggle('split',n===p.split);
-      b.style.setProperty('--lamp',!p.lights?'transparent':role?'#ff936b':colors[n<p.split?p.lower:p.upper]);
+  function selected(label) {
+    const h=wrap.hand, i=Number(label.split(' ')[1])-1;
+    if (label==='Arp') return p.arpOn[h];
+    if (label.startsWith('Arp ')) return p.arpSlot[h]===i;
+    if (label.startsWith('Beat ')) return wrap.running.has(i);
+    if (label==='Drums') return wrap.drumming;
+    if (label==='Click') return wrap.click;
+    if (label==='Lower' || label==='Upper') return label.toLowerCase()===wrap.part;
+    if (label.startsWith('Preset ')) return wrap.presets.has(label);
+    if (label.startsWith('Time ')) return p.meters.includes(PianoWrap.meters.indexOf(label.slice(5)));
+    if (label.startsWith('BPM ')) return p.tempo===i+1;
+    if (label.startsWith('Accent ')) return p.meters.some(m=>p.accents[m]&(1<<i));
+    if (label.startsWith('Value ')) {
+      if (wrap.choosing) return i+1===p.scales[h];
+      if (wrap.find('Output')) return i+1===p.outputs[h];
+      if (wrap.find('Channel')) return i+1===p.channels[h];
+      if (wrap.find('Bank low')) return i+1===(p.banks[h]&15);
+      if (wrap.find('Bank high')) return i+1===((p.banks[h]>>4)&15);
     }
-    save();
+    return false;
   }
-
+  function keyLabel(b) {
+    const n=+b.value, role=wrap.editing?wrap.role(n):'', note=noteName(n);
+    const shift=wrap.accidental(n), marked=selected(role);
+    let text=role || (shift ? note[0]+(shift>0?'♯':'♭')+note.slice(1) : note);
+    const program=n<p.split?p.lower:p.upper;
+    let lamp=role?'#ff936b':shift?'#ffda38':colors[wrap.track(program)];
+    if (role.startsWith('Value ') && wrap.choosing) text=PianoWrap.scales[+role.slice(6)];
+    if (!role && wrap.kitMode) {
+      const drum=wrap.drumKey(n);
+      text=PianoWrap.drums[drum-27] || '—';
+      lamp=text==='—'?'transparent':colors[drum%8];
+    }
+    if (marked) { text='✓ '+text; lamp='#ffda38'; }
+    if (wrap.capture && wrap.capture.press.label===role) lamp='#ff3758';
+    if (b.firstChild.textContent!==text) b.firstChild.textContent=text;
+    b.title=n+' · '+note+' · '+text;
+    b.setAttribute('aria-label',b.title);
+    b.classList.toggle('split',n===p.split);
+    b.style.setProperty('--lamp',p.lights?lamp:'transparent');
+  }
+  function paint() {
+    dirty=true;
+    pressed(q('#wl'),wrap.active);
+    q('#wl').textContent=wrap.active?'Commands · '+wrap.part:'Commands';
+    pressed(q('#ws'),wrap.sustained);
+    q('#wpage').hidden=!wrap.short;
+    q('#wpage').value=wrap.page;
+    q('#wrecall').disabled=!p.savedPulse;
+    q('#wtime').textContent=p.tempo+' BPM · '+p.meters.map(i=>PianoWrap.meters[i]+' '+wrap.accentText(i)).join(' + ');
+    const steps=q('#wsteps');
+    if (steps.children.length!==wrap.bar) steps.innerHTML='<i></i>'.repeat(wrap.bar);
+    cards.forEach((card,h)=>{
+      const program=h?p.upper:p.lower, out=p.outputs[h];
+      const route=(routes.has(out)?'Out ':'Sim ')+out+' · Ch '+(p.channels[h]+1);
+      card.style.setProperty('--tone',colors[wrap.track(program)]);
+      pressed(card,h===wrap.hand);
+      card.querySelector('small').textContent=(h?'Upper':'Lower')+' · '+(h ? noteName(p.split)+'–'+noteName(p.first+p.count-1) : noteName(p.first)+'–'+noteName(p.split-1));
+      card.querySelector('strong').textContent=out>=2?route:out===1?'Drums':wrap.voice(program);
+      card.querySelector('span').textContent='P'+program+' · Bank '+p.banks[h]+' · '+(p.transpose[h]>0?'+':'')+p.transpose[h]+' st · '+
+        (PianoWrap.scales[p.scales[h]]||'Chromatic')+(p.arpOn[h]?' · Arp '+(p.arpSlot[h]+1):'');
+      scales[h].value=p.scales[h];
+    });
+    q('#wguide').textContent=wrap.capture?'Recording · release the pattern key to finish':
+      wrap.kitMode?'GM drums · tap Drums to return to the split':
+      wrap.active?(wrap.short?'Page '+(wrap.page+1)+' · '+PianoWrap.pages[wrap.page]+' · use key 5 to turn pages':
+      'C3–B4 stay playable. Hold a selector and tap a value. Use Hold next for one pointer.'):
+      'Play the split or turn on Commands to edit. Swipe the keyboard to move across octaves.';
+    for (const [name,e] of Object.entries(fields)) {
+      if (document.activeElement===e && e.type==='number') continue;
+      e[e.type==='checkbox'?'checked':'value']=(name==='lower'||name==='upper')?wrap.track(p[name]):p[name];
+    }
+    ['sustain','modifier','middle','recordPedal'].forEach((name,i)=>{
+      fields[name].disabled=p.pedals<=Math.min(i,2);
+    });
+    for (const b of qa('[data-cmd]')) {
+      const label=wrap.panelLabel(b.dataset.cmd);
+      b.textContent=label.includes(' ')?label.split(' ')[1]:label;
+      b.setAttribute('aria-label',label);
+      pressed(b,selected(label) || wrap.find(label));
+      b.classList.toggle('rec',!!wrap.capture && wrap.capture.press.label===label);
+      b.classList.toggle('locked',locked.has(b));
+    }
+    for (const b of piano.children) keyLabel(b);
+  }
+  function flash(n) {
+    const b=piano.children[n-p.first];
+    if (!b) return;
+    b.classList.add('flash');
+    clearTimeout(b.fade);
+    b.fade=setTimeout(()=>b.classList.remove('flash'),90);
+  }
   function emit(type,a,b,c) {
-    if(type==='change') paint();
-    if(type==='message') show(a);
-    if(type==='note') midi(3,16+a,b,c);
-    if(type==='transport') pulse(a);
-    if(type==='sustain') {
+    if (type==='change') paint();
+    if (type==='message') show(a);
+    if (type==='note') midi(3,16+a,b,c);
+    if (type==='transport') pulse(a);
+    if (type==='sustain') {
       midi(3,24,64,a);
-      q('#ws').setAttribute('aria-pressed',!!a);
+      pressed(q('#ws'),a);
+    }
+    if (type==='step') {
+      const steps=q('#wsteps').children;
+      for (let i=0;i<steps.length;i++) steps[i].classList.toggle('current',i===a);
+    }
+    if (type==='pulse') flash(a);
+    if (type==='flash' && wrap.kitMode) flash(a+p.first-(wrap.short?p.drumBase-2:21));
+    if (type==='midi') {
+      const dest=routes.get(a);
+      let label='Monitor';
+      if (dest) {
+        try { dest.send(b); label=dest.name; }
+        catch { label='Send failed'; }
+      }
+      q('#wmonitor').textContent=label+' · out '+a+' · '+b.map(x=>x.toString(16).padStart(2,'0')).join(' ').toUpperCase();
     }
   }
 
   function play(status,n,v,source) {
+    if ((status&240)===176 && (n===120 || n===123)) return window.wrapReset();
     wrap.input(status,n,v,source);
-    const held = new Set([...wrap.held.keys()].map(id=>id%128));
-    for(const b of piano.children) b.classList.toggle('hit',held.has(+b.value));
+    const b=piano.children[n-p.first];
+    if (b && (status&240)!==176)
+      b.classList.toggle('hit',[...wrap.held.values()].some(x=>x.n===n));
   }
-  window.wrapInput = (s,n,v)=>{ if(p.enabled) play(s,n,v,0); };
-  window.wrapReset = ()=>{
+  window.wrapInput=(s,n,v)=>{ if (p.enabled) play(s,n,v,0); };
+  window.wrapReset=()=>{
+    hold=false;
+    pressed(q('#wh'),false);
+    locked.clear();
     wrap.reset();
-    for(const b of piano.children) b.classList.remove('hit');
+    for (const b of qa('.hit,.locked,.current,.flash')) b.classList.remove('hit','locked','current','flash');
+    show('Released · play the split or turn on Commands.');
+    save();
   };
   window.addEventListener('blur',window.wrapReset);
-  q('#wr').onclick = window.wrapReset;
-  q('#wl').onclick = ()=>wrap.modifier(!wrap.latched);
-  q('#ws').onclick = ()=>{
-    wrap.sustained = !wrap.sustained;
-    emit('sustain',wrap.sustained?127:0);
-  };
+  window.addEventListener('pagehide',window.wrapReset);
+  document.addEventListener('visibilitychange',()=>{ if (document.hidden) window.wrapReset(); });
+  for (const btn of document.querySelectorAll('#stop,#demo,#panic,#sound,nav button'))
+    btn.addEventListener('click',window.wrapReset,true);
+  q('#wr').onclick=window.wrapReset;
+  q('#wl').onclick=()=>wrap.modifier(!wrap.latched);
+  q('#wh').onclick=()=>{hold=!hold; pressed(q('#wh'),hold);};
+  q('#ws').onclick=()=>wrap.sustain(!wrap.sustained);
+  q('#wrecall').onclick=()=>{Object.assign(p,JSON.parse(JSON.stringify(p.savedPulse))); paint();};
+  q('#wpage').onchange=e=>{wrap.page=+e.target.value; wrap.latched=true; paint();};
 
+  // Pointer capture, keyboard and one-pointer holds all send paired events.
+  function bind(b,send) {
+    let owner=null;
+    const start=id=>{
+      if (locked.has(b)) {
+        const release=locked.get(b);
+        locked.delete(b);
+        b.classList.remove('locked');
+        release();
+      } else if (owner===null) {
+        const latch=hold;
+        const source=latch?1:id;
+        if (latch) {
+          hold=false;
+          pressed(q('#wh'),false);
+          locked.set(b,()=>send(false,source));
+          b.classList.add('locked');
+        } else owner=id;
+        send(true,source);
+      }
+    };
+    const stop=id=>{if(owner===id) {owner=null; send(false,id);}};
+    b.onpointerdown=e=>{
+      if (e.button!==0) return;
+      b.setPointerCapture(e.pointerId);
+      start(e.pointerId+2);
+    };
+    b.onlostpointercapture=e=>stop(e.pointerId+2);
+    b.onkeydown=e=>{
+      if (e.key===' ' || e.key==='Enter') {e.preventDefault(); if(!e.repeat) start(2);}
+    };
+    b.onkeyup=e=>{if(e.key===' ' || e.key==='Enter') stop(2);};
+    b.onblur=()=>stop(2);
+    b.onclick=e=>{if(!e.detail){start(2);stop(2);}};
+    b.oncontextmenu=e=>e.preventDefault();
+  }
+  cards.forEach((b,h)=>b.onclick=()=>{
+    const label=h?'Upper':'Lower';
+    wrap.control(label,true);wrap.control(label,false);
+  });
+  for (const b of qa('[data-cmd]')) {
+    bind(b,down=>wrap.control(b.dataset.cmd,down));
+  }
+  function jump(i) {
+    const rail=piano.parentElement;
+    const n=wrap.short?[0,p.split-p.first,p.count-7,p.count-1][i]:[0,39,62,87][i];
+    const b=piano.children[n];
+    if (b) rail.scrollLeft=b.offsetLeft-rail.clientWidth/2+30;
+  }
+  for(const b of qa('[data-jump]')) b.onclick=()=>{
+    const i=+b.dataset.jump;
+    if (i!==1) {
+      if(wrap.short) wrap.page=[3,0,0,2][i];
+      wrap.modifier(true);
+    }
+    jump(i);
+  };
   function layout() {
-    p.first = Math.min(p.first,128-p.count);
-    fields.first.max = 128-p.count;
-    fields.split.min = p.first+1;
-    fields.split.max = p.first+p.count-1;
-    if(p.split<=p.first || p.split>=p.first+p.count)
-      p.split = p.first+Math.floor(p.count/2);
-    piano.replaceChildren();
+    p.first=Math.min(p.first,128-p.count);
+    fields.first.max=128-p.count;
+    fields.split.min=p.first+1;
+    fields.split.max=p.first+p.count-1;
+    if(p.split<=p.first || p.split>=p.first+p.count) p.split=p.first+Math.floor(p.count/2);
+    piano.textContent='';
     for(let n=p.first;n<p.first+p.count;n++) {
-      const b = document.createElement('button');
-      b.value = n;
+      const b=document.createElement('button');
+      b.value=n;
+      b.append(document.createElement('span'));
       if([1,3,6,8,10].includes(n%12)) b.className='sharp';
-      b.onpointerdown = e=>{
-        b.setPointerCapture(e.pointerId);
-        play(144,n,102,e.pointerId+2);
-      };
-      b.onlostpointercapture = e=>play(128,n,0,e.pointerId+2);
-      b.onclick = e=>{
-        if(!e.detail){ play(144,n,102,1); play(128,n,0,1); }
-      };
+      bind(b,(down,id)=>play(down?144:128,n,down?102:0,id));
       piano.append(b);
     }
     paint();
-    requestAnimationFrame(()=>piano.parentElement.scrollLeft=(p.split-p.first)*20-piano.parentElement.clientWidth/2);
+    requestAnimationFrame(()=>jump(1));
   }
 
   function route() {
-    if(native) Pocket.wrap(!!p.enabled);
-    if(port) port.onmidimessage = p.enabled ? e=>window.wrapInput(...e.data) : null;
+    if (native) Pocket.wrap(!!deviceId && !!p.enabled);
+    if (port) port.onmidimessage=p.enabled?e=>window.wrapInput(...e.data):null;
   }
-  window.wrapDevice = (id,name)=>{
-    if(wrap) window.wrapReset();
-    key = 'p85.v1.'+(id ? (native?'usb.':'web.')+id : 'touch');
-    p = {first:21,count:88,split:60,lower:1,upper:2,transpose:[0,0],
-      pedals:2,sustain:64,modifier:67,middle:66,enabled:false,lights:false,recordPedal:false};
+  function loadProfile(name) {
+    if (wrap) window.wrapReset();
+    key='p85.v1.'+(name?'name.'+name:deviceId?(native?'usb.':'web.')+deviceId:'touch');
+    p={first:21,count:88,pedals:2,sustain:64,modifier:67,middle:66,enabled:false,lights:false,recordPedal:false};
     try { Object.assign(p,JSON.parse(localStorage.getItem(key))); } catch {}
-    fields.enabled.disabled = !id;
-    q('#wd').textContent = id ? name+' · '+id : 'Touch keyboard · settings saved locally';
-    wrap = new PianoWrap(p,emit);
-    wrap.presets = new Map(p.presets);
-    show('Enable sound and play either side of the split.');
+    fields.enabled.disabled=!deviceId;
+    q('#wd').textContent=deviceId?deviceName+' · '+deviceId:'Touch keyboard · settings saved locally';
+    wrap=new PianoWrap(p,emit);
+    show('Try a bass note below C4 and a melody above it.');
     layout();
     route();
+  }
+  window.wrapDevice=(id,name)=>{
+    deviceId=id;
+    deviceName=name;
+    q('#wname').value='';
+    loadProfile('');
   };
-  root.onchange = ({target:e})=>{
+  q('#wprofile').onclick=()=>loadProfile(q('#wname').value.trim());
+  root.onchange=({target:e})=>{
     if(!e.name) return;
-    if(e.type==='checkbox') p[e.name]=e.checked;
-    else if(e.value && e.validity.valid) p[e.name]=+e.value;
+    if(e.type!=='checkbox' && (!e.value || !e.validity.valid)) { e.value=p[e.name]; return; }
+    const value=e.type==='checkbox'?e.checked:+e.value;
     if(['first','count','pedals','modifier','middle','sustain','enabled'].includes(e.name))
       window.wrapReset();
-    if(['first','count'].includes(e.name)) layout();
+    const before=p[e.name];
+    p[e.name]=value;
+    if(new Set([p.sustain,p.modifier,p.middle].slice(0,p.pedals)).size<p.pedals) {
+      p[e.name]=before;
+      e.value=before;
+      show('Choose different pedal CCs.');
+    }
+    if(['first','count'].includes(e.name)) {wrap.page=0; layout();}
     else paint();
     if(e.name==='enabled') route();
+    save();
   };
-
-  inputs.onchange = ()=>{
-    if(port) port.onmidimessage = null;
-    port = access.inputs.get(inputs.value);
-    window.wrapDevice(port?.id,port?.name);
+  inputs.onchange=()=>{
+    if(port) port.onmidimessage=null;
+    port=access.inputs.get(inputs.value);
+    window.wrapDevice(port && port.id,port && port.name);
+  };
+  slots.onchange=()=>{
+    const dest=routes.get(+slots.value);
+    outputs.value=dest?dest.id:'';
+  };
+  outputs.onchange=()=>{
+    window.wrapReset();
+    if (outputs.value) {
+      for (const [slot,dest] of routes) if (dest.id===outputs.value) routes.delete(slot);
+      routes.set(+slots.value,access.outputs.get(outputs.value));
+    }
+    else routes.delete(+slots.value);
+    paint();
   };
   function scan() {
-    inputs.replaceChildren(new Option('Touch only',''));
+    inputs.textContent=outputs.textContent='';
+    inputs.add(new Option('Touch only',''));
+    outputs.add(new Option('Monitor only',''));
+    if (!access) return;
     for(const device of access.inputs.values())
       if(device.state==='connected') inputs.add(new Option(device.name,device.id));
     if(port && port.state==='connected') inputs.value=port.id;
     else if(port) inputs.onchange();
+    for(const [slot,dest] of routes) if(dest.state!=='connected') {
+      window.wrapReset();
+      routes.delete(slot);
+      paint();
+      show('MIDI output disconnected · now monitoring only');
+    }
+    for(const dest of access.outputs.values())
+      if(dest.state==='connected') outputs.add(new Option(dest.name,dest.id));
+    slots.onchange();
     if(inputs.length===1) show('No MIDI inputs connected');
   }
-  q('#wm').onclick = async()=>{
+  q('#wm').onclick=async()=>{
     try {
-      access = await navigator.requestMIDIAccess();
-      access.onstatechange = scan;
+      access=await navigator.requestMIDIAccess();
+      access.onstatechange=scan;
       scan();
       q('#wm').hidden=true;
     } catch { show('Web MIDI unavailable or permission denied. Touch still works.'); }
   };
-  inputs.hidden = q('#wm').hidden = native;
-  inputs.add(new Option('Touch only',''));
+  inputs.hidden=q('#wm').hidden=native;
+  scan();
   window.wrapDevice();
+  setInterval(()=>{if(wrap.held.size || wrap.next!==null || wrap.click || wrap.running.size || wrap.taps.size) wrap.advance();},10);
+  setInterval(save,300);
 })();
+/* end wrap-ui.js */
 
 if(location.pathname.includes('/p85-wrap/') || location.hash==='#p85' || document.body.hasAttribute('data-piano'))tab(5);
 window.addEventListener('blur',()=>window.wrapReset && window.wrapReset());
 if(native)Pocket.ready();
-</script></body></html>
+</script><!-- Pocket engine notices
+MIT License
+
+Copyright (c) 2026 NevynIt
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+# Original work
+
+This lab builds on Jill’s [miniMIDI DSP engine at 0554c951](https://github.com/NevynIt/miniMIDI/tree/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/dsp). The direct and indirect registers, wave lifecycle, sample/advance split, table indexing, user operations, parameter reflection and script/native composition come from that work. See the [design decisions](docs/adr/) and [repository license](../../LICENSE).
+
+The fixed-point descriptors and scaling in `include/dsp/numeric.hpp` adapt `fpm.h` and `types.h`. The phase accumulator and table indexing adapt `wave_logic_builtin.h`. The low-pass design and history update in `src/vm.cpp` adapt `iir.cpp` and `iir.h`. The interpreter takes its semantics from `exec_asm.*`, `wave_opCodes.h`, `wave_script_wave.h`, `wave_logic_wave.h`, `wave_logic_base.h` and the assembly sketches in `todo.md`.
+
+The midpoint sine formula in `tools/table.py` comes from `genTables.py`, adapted in miniMIDI from John D. Haughton’s picoX7 tooling. The original generator and generated tables carry the following notices.
+
+Copyright (c) 2023 John D. Haughton
+
+Copyright (c) 2024 NevynIT
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+Pico SDK 2.1.1
+
+Copyright 2020 (c) 2020 Raspberry Pi (Trading) Ltd.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the
+following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following
+   disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following
+   disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products
+   derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
+INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+TinyUSB (86ad6e56)
+
+Copyright (c) 2019 Ha Thach (tinyusb.org)
+Copyright (c) 2020 Ha Thach (tinyusb.org)
+Copyright (c) 2020 Raspberry Pi (Trading) Ltd.
+Copyright (c) 2020 Reinhard Panhuber
+Copyright (c) 2020 Reinhard Panhuber - rework to unmasked pointers
+Copyright (c) 2020 Reinhard Panhuber, Jerzy Kasenberg
+Copyright (c) 2021 Ha Thach (tinyusb.org) for Double Buffered
+Copyright (c) 2021, Ha Thach (tinyusb.org)
+Copyright (c) 2022, Ha Thach (tinyusb.org)
+Copyright (c) 2023 HiFiPhile
+
+The MIT License (MIT)
+
+Copyright (c) 2018, hathach (tinyusb.org)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+Newlib notices from libnewlib-arm-none-eabi
+
+This package was Debianised by Shaun Jackman <sjackman@debian.org> on
+Sat, 13 Nov 2004 11:59:20 -0800.
+
+This package was downloaded from http://sources.redhat.com/newlib/.
+
+Upstream Authors:
+newlib@sources.redhat.com
+Jeff Johnston <jjohnstn@redhat.com>
+Tom Fitzsimmons <fitzsim@redhat.com>
+
+The newlib subdirectory is a collection of software from several sources.
+Each file may have its own copyright/license that is embedded in the source
+file.
+
+This list documents those licenses which are more restrictive than
+a BSD-like license or require the copyright notice
+to be duplicated in documentation and/or other materials associated with
+the distribution.  Certain licenses documented here only apply to
+specific targets.  Certain clauses only apply if you are building the
+code as part of your binary.
+
+Note that this list may omit certain licenses that
+only pertain to the copying/modifying of the individual source code.
+If you are distributing the source code, then you do not need to
+worry about these omitted licenses, so long as you do not modify the
+copyright information already in place.
+
+Parts of this work are licensed under the terms of the GNU General
+Public License. On Debian systems, the complete text of this license
+can be found in /usr/share/common-licenses/GPL.
+
+Parts of this work are licensed under the terms of the GNU Library
+General Public License. On Debian systems, the complete text of this
+license be found in /usr/share/common-licenses/LGPL.
+
+(1) University of California, Berkeley
+
+[1a]
+
+Copyright (c) 1990 The Regents of the University of California.
+All rights reserved.
+
+Redistribution and use in source and binary forms are permitted
+provided that the above copyright notice and this paragraph are
+duplicated in all such forms and that any documentation,
+and other materials related to such distribution and use
+acknowledge that the software was developed
+by the University of California, Berkeley.  The name of the
+University may not be used to endorse or promote products derived
+from this software without specific prior written permission.
+THIS SOFTWARE IS PROVIDED ``AS IS'' AND WITHOUT ANY EXPRESS OR
+IMPLIED WARRANTIES, INCLUDING, WITHOUT LIMITATION, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+
+[1b]
+
+Copyright (c) 1990 The Regents of the University of California.
+All rights reserved.
+
+Redistribution and use in source and binary forms are permitted
+provided that the above copyright notice and this paragraph are
+duplicated in all such forms and that any documentation,
+advertising materials, and other materials related to such
+distribution and use acknowledge that the software was developed
+by the University of California, Berkeley.  The name of the
+University may not be used to endorse or promote products derived
+from this software without specific prior written permission.
+THIS SOFTWARE IS PROVIDED ``AS IS'' AND WITHOUT ANY EXPRESS OR
+IMPLIED WARRANTIES, INCLUDING, WITHOUT LIMITATION, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+
+[1c]
+
+Copyright (c) 1981, 1983, 1986, 1988, 1989, 1991, 1992, 1993, 1994
+The Regents of the University of California.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+3. All advertising materials mentioning features or use of this software
+   must display the following acknowledgement:
+     This product includes software developed by the University of
+     California, Berkeley and its contributors.
+4. Neither the name of the University nor the names of its contributors
+   may be used to endorse or promote products derived from this software
+   without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE REGENTS AND CONTRIBUTORS ``AS IS'' AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED.  IN NO EVENT SHALL THE REGENTS OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGE.
+
+[1d]
+
+Copyright (c) 1988, 1990, 1993 Regents of the University of California.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+3. Neither the name of the University nor the names of its contributors
+   may be used to endorse or promote products derived from this software
+   without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE REGENTS AND CONTRIBUTORS ``AS IS'' AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED.  IN NO EVENT SHALL THE REGENTS OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGE.
+
+[1e]
+
+Copyright (c) 1982, 1986, 1989, 1991, 1993, 1994
+The Regents of the University of California.  All rights reserved.
+(c) UNIX System Laboratories, Inc.
+All or some portions of this file are derived from material licensed
+to the University of California by American Telephone and Telegraph
+Co. or Unix System Laboratories, Inc. and are reproduced herein with
+the permission of UNIX System Laboratories, Inc.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+3. All advertising materials mentioning features or use of this software
+   must display the following acknowledgement:
+     This product includes software developed by the University of
+     California, Berkeley and its contributors.
+4. Neither the name of the University nor the names of its contributors
+   may be used to endorse or promote products derived from this software
+   without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE REGENTS AND CONTRIBUTORS ``AS IS'' AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED.  IN NO EVENT SHALL THE REGENTS OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGE.
+
+[1f]
+
+Copyright (c) 1987, 1988, 2000 Regents of the University of California.
+All rights reserved.
+
+Redistribution and use in source and binary forms are permitted
+provided that: (1) source distributions retain this entire copyright
+notice and comment, and (2) distributions including binaries display
+the following acknowledgement:  ``This product includes software
+developed by the University of California, Berkeley and its contributors''
+in the documentation or other materials provided with the distribution
+and in all advertising materials mentioning features or use of this
+software. Neither the name of the University nor the names of its
+contributors may be used to endorse or promote products derived
+from this software without specific prior written permission.
+THIS SOFTWARE IS PROVIDED ``AS IS'' AND WITHOUT ANY EXPRESS OR
+IMPLIED WARRANTIES, INCLUDING, WITHOUT LIMITATION, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+
+-------------------------------------------------------------
+ Please note that in some of the above alternate licenses, there is a
+ statement regarding that acknowledgement must be made in any
+ advertising materials for products using the code.  This restriction
+ no longer applies due to the following license change:
+
+  ftp://ftp.cs.berkeley.edu/pub/4bsd/README.Impt.License.Change
+
+ In some cases the defunct clause has been removed in modified newlib code and
+ in some cases, the clause has been left as-is.
+-------------------------------------------------------------
+
+(2) Cygwin (cygwin targets only)
+
+Copyright 2001 Red Hat, Inc.
+
+This software is a copyrighted work licensed under the terms of the
+Cygwin license.  Please consult the file "CYGWIN_LICENSE" for
+details.
+
+(3) David M. Gay at AT&T
+
+The author of this software is David M. Gay.
+
+Copyright (c) 1991 by AT&T.
+
+Permission to use, copy, modify, and distribute this software for any
+purpose without fee is hereby granted, provided that this entire notice
+is included in all copies of any software which is or includes a copy
+or modification of this software and in all copies of the supporting
+documentation for such software.
+
+THIS SOFTWARE IS BEING PROVIDED "AS IS", WITHOUT ANY EXPRESS OR IMPLIED
+WARRANTY.  IN PARTICULAR, NEITHER THE AUTHOR NOR AT&T MAKES ANY
+REPRESENTATION OR WARRANTY OF ANY KIND CONCERNING THE MERCHANTABILITY
+OF THIS SOFTWARE OR ITS FITNESS FOR ANY PARTICULAR PURPOSE.
+
+(4) Advanced Micro Devices
+
+Copyright 1989, 1990 Advanced Micro Devices, Inc.
+
+This software is the property of Advanced Micro Devices, Inc  (AMD)  which
+specifically  grants the user the right to modify, use and distribute this
+software provided this notice is not removed or altered.  All other rights
+are reserved by AMD.
+
+AMD MAKES NO WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, WITH REGARD TO THIS
+SOFTWARE.  IN NO EVENT SHALL AMD BE LIABLE FOR INCIDENTAL OR CONSEQUENTIAL
+DAMAGES IN CONNECTION WITH OR ARISING FROM THE FURNISHING, PERFORMANCE, OR
+USE OF THIS SOFTWARE.
+
+So that all may benefit from your experience, please report  any  problems
+or  suggestions about this software to the 29K Technical Support Center at
+800-29-29-AMD (800-292-9263) in the USA, or 0800-89-1131  in  the  UK,  or
+0031-11-1129 in Japan, toll free.  The direct dial number is 512-462-4118.
+
+Advanced Micro Devices, Inc.
+29K Support Products
+Mail Stop 573
+5900 E. Ben White Blvd.
+Austin, TX 78741
+800-292-9263
+
+(5) C.W. Sandmann
+
+Copyright (C) 1993 C.W. Sandmann
+
+This file may be freely distributed as long as the author's name remains.
+
+(6) Eric Backus
+
+(C) Copyright 1992 Eric Backus
+
+This software may be used freely so long as this copyright notice is
+left intact.  There is no warrantee on this software.
+
+(7) Sun Microsystems
+
+Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+
+Developed at SunPro, a Sun Microsystems, Inc. business.
+Permission to use, copy, modify, and distribute this
+software is freely granted, provided that this notice
+is preserved.
+
+(8) Hewlett Packard
+
+(c) Copyright 1986 HEWLETT-PACKARD COMPANY
+
+To anyone who acknowledges that this file is provided "AS IS"
+without any express or implied warranty:
+    permission to use, copy, modify, and distribute this file
+for any purpose is hereby granted without fee, provided that
+the above copyright notice and this notice appears in all
+copies, and that the name of Hewlett-Packard Company not be
+used in advertising or publicity pertaining to distribution
+of the software without specific, written prior permission.
+Hewlett-Packard Company makes no representations about the
+suitability of this software for any purpose.
+
+(9) Hans-Peter Nilsson
+
+Copyright (C) 2001 Hans-Peter Nilsson
+
+Permission to use, copy, modify, and distribute this software is
+freely granted, provided that the above copyright notice, this notice
+and the following disclaimer are preserved with no changes.
+
+THIS SOFTWARE IS PROVIDED ``AS IS'' AND WITHOUT ANY EXPRESS OR
+IMPLIED WARRANTIES, INCLUDING, WITHOUT LIMITATION, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+PURPOSE.
+
+(10) Stephane Carrez (m68hc11-elf/m68hc12-elf targets only)
+
+Copyright (C) 1999, 2000, 2001, 2002 Stephane Carrez (stcarrez@nerim.fr)
+
+The authors hereby grant permission to use, copy, modify, distribute,
+and license this software and its documentation for any purpose, provided
+that existing copyright notices are retained in all copies and that this
+notice is included verbatim in any distributions. No written agreement,
+license, or royalty fee is required for any of the authorized uses.
+Modifications to this software may be copyrighted by their authors
+and need not follow the licensing terms described here, provided that
+the new terms are clearly indicated on the first page of each file where
+they apply.
+
+(11) Christopher G. Demetriou
+
+Copyright (c) 2001 Christopher G. Demetriou
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+3. The name of the author may not be used to endorse or promote products
+   derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
+IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+(12) SuperH, Inc.
+
+Copyright 2002 SuperH, Inc. All rights reserved
+
+This software is the property of SuperH, Inc (SuperH) which specifically
+grants the user the right to modify, use and distribute this software
+provided this notice is not removed or altered.  All other rights are
+reserved by SuperH.
+
+SUPERH MAKES NO WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, WITH REGARD TO
+THIS SOFTWARE.  IN NO EVENT SHALL SUPERH BE LIABLE FOR INDIRECT, SPECIAL,
+INCIDENTAL OR CONSEQUENTIAL DAMAGES IN CONNECTION WITH OR ARISING FROM
+THE FURNISHING, PERFORMANCE, OR USE OF THIS SOFTWARE.
+
+So that all may benefit from your experience, please report any problems
+or suggestions about this software to the SuperH Support Center via
+e-mail at softwaresupport@superh.com .
+
+SuperH, Inc.
+405 River Oaks Parkway
+San Jose
+CA 95134
+USA
+
+(13) Royal Institute of Technology
+
+Copyright (c) 1999 Kungliga Tekniska Hgskolan
+(Royal Institute of Technology, Stockholm, Sweden).
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+3. Neither the name of KTH nor the names of its contributors may be
+   used to endorse or promote products derived from this software without
+   specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY KTH AND ITS CONTRIBUTORS ``AS IS'' AND ANY
+EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL KTH OR ITS CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+(14) Alexey Zelkin
+
+Copyright (c) 2000, 2001 Alexey Zelkin <phantom@FreeBSD.org>
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGE.
+
+(15) Andrey A. Chernov
+
+Copyright (C) 1997 by Andrey A. Chernov, Moscow, Russia.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED.  IN NO EVENT SHALL THE REGENTS OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGE.
+
+(16) FreeBSD
+
+Copyright (c) 1997-2002 FreeBSD Project.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGE.
+
+(17) S. L. Moshier
+
+Author:  S. L. Moshier.
+
+Copyright (c) 1984,2000 S.L. Moshier
+
+Permission to use, copy, modify, and distribute this software for any
+purpose without fee is hereby granted, provided that this entire notice
+is included in all copies of any software which is or includes a copy
+or modification of this software and in all copies of the supporting
+documentation for such software.
+
+THIS SOFTWARE IS BEING PROVIDED "AS IS", WITHOUT ANY EXPRESS OR IMPLIED
+WARRANTY.  IN PARTICULAR,  THE AUTHOR MAKES NO REPRESENTATION
+OR WARRANTY OF ANY KIND CONCERNING THE MERCHANTABILITY OF THIS
+SOFTWARE OR ITS FITNESS FOR ANY PARTICULAR PURPOSE.
+
+(18) Citrus Project
+
+Copyright (c)1999 Citrus Project,
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGE.
+
+(19) Todd C. Miller
+
+Copyright (c) 1998 Todd C. Miller <Todd.Miller@courtesan.com>
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+3. The name of the author may not be used to endorse or promote products
+   derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES,
+INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY
+AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL
+THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;
+OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+(20) DJ Delorie (i386)
+
+Copyright (C) 1991 DJ Delorie
+All rights reserved.
+
+Redistribution and use in source and binary forms is permitted
+provided that the above copyright notice and following paragraph are
+duplicated in all such forms.
+
+This file is distributed WITHOUT ANY WARRANTY; without even the implied
+warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+(21) Free Software Foundation LGPL License (*-linux* targets only)
+
+   Copyright (C) 1990-1999, 2000, 2001
+   Free Software Foundation, Inc.
+   This file is part of the GNU C Library.
+   Contributed by Mark Kettenis <kettenis@phys.uva.nl>, 1997.
+
+   The GNU C Library is free software; you can redistribute it and/or
+   modify it under the terms of the GNU Lesser General Public
+   License as published by the Free Software Foundation; either
+   version 2.1 of the License, or (at your option) any later version.
+
+   The GNU C Library is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+   Lesser General Public License for more details.
+
+   You should have received a copy of the GNU Lesser General Public
+   License along with the GNU C Library; if not, write to the Free
+   Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA
+   02110-1301 USA
+
+(22) Xavier Leroy LGPL License (i[3456]86-*-linux* targets only)
+
+Copyright (C) 1996 Xavier Leroy (Xavier.Leroy@inria.fr)
+
+This program is free software; you can redistribute it and/or
+modify it under the terms of the GNU Library General Public License
+as published by the Free Software Foundation; either version 2
+of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Library General Public License for more details.
+
+(23) Intel (i960)
+
+Copyright (c) 1993 Intel Corporation
+
+Intel hereby grants you permission to copy, modify, and distribute this
+software and its documentation.  Intel grants this permission provided
+that the above copyright notice appears in all copies and that both the
+copyright notice and this permission notice appear in supporting
+documentation.  In addition, Intel grants this permission provided that
+you prominently mark as "not part of the original" any modifications
+made to this software or documentation, and that the name of Intel
+Corporation not be used in advertising or publicity pertaining to
+distribution of the software or the documentation without specific,
+written prior permission.
+
+Intel Corporation provides this AS IS, WITHOUT ANY WARRANTY, EXPRESS OR
+IMPLIED, INCLUDING, WITHOUT LIMITATION, ANY WARRANTY OF MERCHANTABILITY
+OR FITNESS FOR A PARTICULAR PURPOSE.  Intel makes no guarantee or
+representations regarding the use of, or the results of the use of,
+the software and documentation in terms of correctness, accuracy,
+reliability, currentness, or otherwise; and you rely on the software,
+documentation and results solely at your own risk.
+
+IN NO EVENT SHALL INTEL BE LIABLE FOR ANY LOSS OF USE, LOSS OF BUSINESS,
+LOSS OF PROFITS, INDIRECT, INCIDENTAL, SPECIAL OR CONSEQUENTIAL DAMAGES
+OF ANY KIND.  IN NO EVENT SHALL INTEL'S TOTAL LIABILITY EXCEED THE SUM
+PAID TO INTEL FOR THE PRODUCT LICENSED HEREUNDER.
+
+(24) Hewlett-Packard  (hppa targets only)
+
+(c) Copyright 1986 HEWLETT-PACKARD COMPANY
+
+To anyone who acknowledges that this file is provided "AS IS"
+without any express or implied warranty:
+    permission to use, copy, modify, and distribute this file
+for any purpose is hereby granted without fee, provided that
+the above copyright notice and this notice appears in all
+copies, and that the name of Hewlett-Packard Company not be
+used in advertising or publicity pertaining to distribution
+of the software without specific, written prior permission.
+Hewlett-Packard Company makes no representations about the
+suitability of this software for any purpose.
+
+(25) Henry Spencer (only *-linux targets)
+
+Copyright 1992, 1993, 1994 Henry Spencer.  All rights reserved.
+This software is not subject to any license of the American Telephone
+and Telegraph Company or of the Regents of the University of California.
+
+Permission is granted to anyone to use this software for any purpose on
+any computer system, and to alter it and redistribute it, subject
+to the following restrictions:
+
+1. The author is not responsible for the consequences of use of this
+   software, no matter how awful, even if they arise from flaws in it.
+
+2. The origin of this software must not be misrepresented, either by
+   explicit claim or by omission.  Since few users ever read sources,
+   credits must appear in the documentation.
+
+3. Altered versions must be plainly marked as such, and must not be
+   misrepresented as being the original software.  Since few users
+   ever read sources, credits must appear in the documentation.
+
+4. This notice may not be removed or altered.
+
+(26) Mike Barcroft
+
+Copyright (c) 2001 Mike Barcroft <mike@FreeBSD.org>
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGE.
+
+(27) Konstantin Chuguev (--enable-newlib-iconv)
+
+Copyright (c) 1999, 2000
+   Konstantin Chuguev.  All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGE.
+
+   iconv (Charset Conversion Library) v2.0
+
+(27) Artem Bityuckiy (--enable-newlib-iconv)
+
+Copyright (c) 2003, Artem B. Bityuckiy, SoftMine Corporation.
+Rights transferred to Franklin Electronic Publishers.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGE.
+
+(28) Red Hat Incorporated
+
+Unless otherwise stated in each remaining newlib file, the remaining
+files in the newlib subdirectory default to the following copyright.
+It should be noted that Red Hat Incorporated now owns copyrights
+belonging to Cygnus Solutions and Cygnus Support.
+
+Copyright (c) 1994, 1997, 2001, 2002, 2003, 2004 Red Hat Incorporated.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+    Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+
+    Redistributions in binary form must reproduce the above copyright
+    notice, this list of conditions and the following disclaimer in the
+    documentation and/or other materials provided with the distribution.
+
+    The name of Red Hat Incorporated may not be used to endorse
+    or promote products derived from this software without specific
+    prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED.  IN NO EVENT SHALL RED HAT INCORPORATED BE LIABLE FOR ANY
+DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+DSP-VM sine table and generator
+
+Copyright (c) 2023 John D. Haughton
+
+Copyright (c) 2024 NevynIT
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+</body></html>
