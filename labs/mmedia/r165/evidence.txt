@@ -48,3 +48,10 @@ f3b17c12d89c74f8b853597d37d84458ec65adff19156650c3eae969822d3545  build/events.b
 ea5a3269d34e4f38edc3ef00eacf6364f5ebf917cc2ed788fce35db82197299d  build/take.pcm
 82d58b88ee2561b37da85843e91e55e519cf6a9188693e7ef3e4ba722e493330  build/After.mmp
 7f4221909c38c52b29cd113e16a18a382d56429bf6afec7c80726da872924230  build/Return.mmp
+Clean exported build, bash verify.sh
+Packaged and rebuilt UF2 match.
+Unicorn 2.1.4 · python3 -B emulate.py "$WORK" on the verified linked ARM binary
+M0 linked concert: 59 exact events, 304000 exact frames and both takes saved, exact 505342 bytes
+Stack touched 11804 of 32768 bytes, no IRQ load
+M0 stopped reopen, exact 48000-frame overdub and 48000-frame Undo from saved flash
+Reopen stack touched 9796 of 32768 bytes, no IRQ load

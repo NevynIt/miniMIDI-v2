@@ -7,7 +7,7 @@ dest=${1:?Supply a fresh export path}
 src=${PARITY:-/mnt/data/miniMIDI-parity}
 mkdir "$dest"
 dest=$(realpath "$dest")
-git archive HEAD:labs/mmedia/r165 | tar xf - -C "$dest"
+git -C ../../.. archive HEAD:labs/mmedia/r165 | tar xf - -C "$dest"
 git rev-parse HEAD > "$dest/REVISION"
 cp "$WORK/arm/crossing.uf2" "$dest/Crossing-RP2040-PiZero.uf2"
 cp "$src/R162/WIRING.md" "$dest/"
