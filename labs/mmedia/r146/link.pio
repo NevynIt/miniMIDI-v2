@@ -1,0 +1,41 @@
+; One LR frame for every 256 TDM clocks. MSB first. Each channel word
+; carries one pad bit, PCM16 then fifteen zeroes for the I2S WS lead.
+.program stereo
+.side_set 2
+    wait 0 gpio 9 side 0
+    wait 1 gpio 9 side 0
+.wrap_target
+    set x, 31 side 0
+left_bits:
+    out pins, 1 side 0
+    wait 1 gpio 8 side 0
+    wait 0 gpio 8 side 0
+    wait 1 gpio 8 side 0
+    wait 0 gpio 8 side 0
+    in pins, 1 side 1
+    wait 1 gpio 8 side 1
+    wait 0 gpio 8 side 1
+    wait 1 gpio 8 side 1
+    wait 0 gpio 8 side 1
+    jmp x-- left_bits side 1
+    set x, 31 side 1
+right_bits:
+    out pins, 1 side 2
+    wait 1 gpio 8 side 2
+    wait 0 gpio 8 side 2
+    wait 1 gpio 8 side 2
+    wait 0 gpio 8 side 2
+    in pins, 1 side 3
+    wait 1 gpio 8 side 3
+    wait 0 gpio 8 side 3
+    wait 1 gpio 8 side 3
+    wait 0 gpio 8 side 3
+    jmp x-- right_bits side 3
+.wrap
+
+; Pinless DMA and serializer test. Internal X scratch replaces the wire.
+.program witness
+.wrap_target
+    out x, 1
+    in x, 1
+.wrap

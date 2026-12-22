@@ -1,0 +1,41 @@
+    <details class="stage" id="piControl">
+      <summary>PiZero · microSD and board roles</summary>
+      <p>Connect the real Studio board. Check the card once, then load one preset.
+        Send notes on MIDI B. MIDI A keeps the Studio instrument. Stop held notes before changing presets.</p>
+      <div class="row">
+        <button data-pi="open">Check card</button>
+        <label>Instrument <select id="piPatch">
+          <option>Tide</option><option>Straight</option><option>Octaves</option>
+          <option selected>Dense</option><option>Loop</option><option>Small</option>
+        </select></label>
+        <label>2 KiB pages <input type="number" min="4" max="32" value="10" id="piPages"></label>
+        <label>Voices <input type="number" min="1" max="8" value="4" id="piVoices"></label>
+        <button data-pi="play">Load</button><button data-pi="unload">Unload</button>
+        <button data-pi="quiet">Panic</button>
+      </div>
+      <p>Sharing makes the entire card readable on this computer. Use a trusted host.
+        Eject the card volume on the computer before ending sharing.</p>
+      <div class="row">
+        <button data-pi="share on">Share card read-only</button>
+        <button data-pi="share off">End sharing</button>
+        <button data-pi="off">Close card and buses</button>
+      </div>
+      <p>Local USB is the fallback. Selecting a role reserves RAM. The two roles share PIO and DMA.
+        Release one before selecting another. Rehearsals use internal data and leave pins released.</p>
+      <div class="row">
+        <button data-pi="role test base">Rehearse base</button>
+        <button data-pi="role test follower">Rehearse follower</button>
+        <button data-pi="role base">Select base</button>
+        <button data-pi="role follower">Select follower</button>
+        <button data-pi="role off">Release role</button>
+      </div>
+      <p>For wired 3.3 V peers only, start the follower first. Connect enables I²C discovery on GP4/5.
+        TDM and I²S need a matching peer. Leave USB host J2 unused.</p>
+      <div class="row">
+        <button data-pi="role connect">Connect wired peer</button>
+        <button data-pi="scope on">Enable level display</button>
+        <button data-pi="scope off">Release display</button>
+        <button data-pi="health">Refresh meters</button>
+      </div>
+      <p id="piReport" role="status" style="overflow-wrap:anywhere;white-space:pre-line">Hardware only</p>
+    </details>

@@ -214,3 +214,56 @@ main > header .tools:has(#piLink) {
 #piPattern {
   margin: 8px 0 12px;
 }
+.travel146 {
+  background: #e6f0e8;
+  color: #10373c;
+  border-radius: 20px;
+  padding: clamp(16px, 2.5vw, 36px);
+  margin-bottom: 32px;
+  line-height: 1.5;
+}
+.travel146 h2 {
+  margin: 8px 0;
+  line-height: 1.15;
+}
+.travel146 h3 {
+  margin: 0;
+}
+.travel146 p {
+  font-size: 15px;
+  max-width: 80ch;
+}
+.travelGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 24px;
+}
+.travelBudget {
+  background: #fffef9;
+  border-radius: 16px;
+  padding: 18px;
+}
+.travelBudget label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+.travelBudget input {
+  accent-color: #11695c;
+}
+.travelBudget select {
+  font: inherit;
+  background: white;
+  color: inherit;
+}
+.travelBudget output {
+  display: block;
+  font-weight: 650;
+  margin: 12px 0;
+}
+.travel146 summary {
+  cursor: pointer;
+  font-weight: 650;
+}

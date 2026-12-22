@@ -921,3 +921,17 @@ test("PiZero results play the generated reference and distinguish failed trials"
   await expect(page.locator("#octTitle")).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("Studio146 estimates memory and explains the PIO conflict", async ({
+  page,
+}) => {
+  await page.goto("/#r146");
+  const output = page.locator(".travelBudget output");
+  await expect(output).toContainText("5,096 B above reserve");
+  await page.selectOption("#r146role", "Follower");
+  await expect(output).toContainText("Over budget");
+  await page.check("#r146host");
+  await expect(output).toContainText("PIO conflict");
+  await page.selectOption("#r146role", "Local");
+  await expect(output).toContainText("above reserve");
+});

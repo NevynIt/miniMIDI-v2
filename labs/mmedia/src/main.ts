@@ -268,7 +268,7 @@ function route() {
   const studio = location.hash === "#r115";
   const usb = location.hash === "#r134";
   const octaves = location.hash === "#r142";
-  const pi = location.hash === "#r139";
+  const pi = ["#r139", "#r146"].includes(location.hash);
   const detail = pi || reed || concert || studio || usb || octaves;
   get("library").hidden = active || detail;
   document.querySelector<HTMLElement>(".intro")!.hidden = detail;

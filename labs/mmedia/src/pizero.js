@@ -1,3 +1,4 @@
+import { travelDesk } from "../r146/studio.js";
 import { pcmPreview } from "./sound.js";
 import midi from "../r139/midi.txt?raw";
 import measured from "../r139/runs.txt?raw";
@@ -94,12 +95,13 @@ function init() {
       <button id="piDownload">Download measurements ↓</button></div>
       <div><h3>What changed?</h3>
       <p>Octaves and Dense use filtered pitch copies. The board added 3,182,183 bytes and took 4.50 seconds to verify the files after reopening read-only. Loop keeps the entire playable region in RAM. Small trades stereo and treble for lower read demand.</p>
-      <p>USB MIDI played the samples, a SoundFont and a Decent Sampler preset into RAM. No USB audio was sent. Play rebuilds the generated reference locally, without card stalls or private recordings.</p></div>
+      <p>USB MIDI played the samples, a SoundFont and a Decent Sampler preset into RAM. Play139 sent no USB audio. Play rebuilds the generated reference locally, without card stalls or private recordings.</p></div>
     </div>
-    <details class="piGuide"><summary>Try the installed PiZero player</summary>
+    <details class="piGuide"><summary>Earlier Play139 firmware and measurements</summary>
       <p>Keep USB serial open at 115200 baud with LF endings. Send <code>open</code> and wait for <code>ok=1</code>. Send <code>play 3</code> for Dense. Play middle C over USB MIDI, hold it and send <code>meter</code>. Release it and check again for zero active voices. Send <code>off</code> to close the card session.</p>
       <p>The read-only build uses 109,052 bytes of flash and 241,952 bytes of static RAM including the second core’s stack. Adding guarded Prepare to that build costs 19,504 bytes of flash and 8,404 bytes of static RAM. The board used a separate one-shot image for the write.</p>
     </details>`;
+  travelDesk(panel);
   const by = (id) => panel.querySelector("#pi" + id);
   const profile = by("Profile");
   for (const [i, title] of scores.entries()) {
