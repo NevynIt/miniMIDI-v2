@@ -1,0 +1,9 @@
+Identity and 20 pings OK
+SD ready=1 cmd0=1 cmd8=1 echo=1aa acmd41=0 ocr=c0ff8000 hc=1 hz=3906250
+FAT32 2048 32 sectors/cluster
+Root {'folder': 2}
+PCM (1, 2, 48000, 24) data bytes 787644 2 KiB repeated OK
+PCM (1, 2, 48000, 24) data bytes 787644 2 KiB repeated OK
+PCM (1, 2, 48000, 24) data bytes 787644 2 KiB repeated OK
+OK off
+Identity and 20 pings OK

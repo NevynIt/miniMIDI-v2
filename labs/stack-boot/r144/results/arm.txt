@@ -1,0 +1,11 @@
+   text	   data	    bss	    dec	    hex	filename
+  42532	      0	  44304	  86836	  15334	build/pico/q_B.elf
+  56716	      0	 117240	 173956	  2a784	build/pico/q_C.elf
+  40544	      0	   4268	  44812	   af0c	build/pico/q_D.elf
+   text	   data	    bss	    dec	    hex	filename
+ 104580	      0	 196324	 300904	  49768	build/r9_weact/q_A.elf
+0bee3383f530da1661752659a6809b01c4df94a7b70d20ec696ed5ca8b2640e9  build/pico/q_B.uf2
+dcd28dbdc04e1972f402afb38463a023eb801bcc9f82d6319aa33acf1826d98b  build/pico/q_C.uf2
+6165e7a16e1cc63aa6f8056e100ed6b84728678c89579bbdf516db85e17f7026  build/pico/q_D.uf2
+5b6744fc24bb5dfd09b41e4fc4734e55f2499ce0410d64ab158de767a7b1029a  build/r9_weact/q_A.uf2
+MM-RP2040-V1 base=0x10010000 padded=40960 sha256=dcc7030fd67b9609935cb54b98d58b1a38db9eab397220e75ec4dadc60673f64

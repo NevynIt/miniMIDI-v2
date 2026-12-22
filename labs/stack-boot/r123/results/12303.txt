@@ -1,0 +1,17 @@
+R144 A gen=4197009554 run=12303 running=0 oe=0
+R144 A run=12303 state=2 blocks=16000/16000 elapsed=15998999 late=0 flags=0 rejects=0
+time service=737 age=761 copy=9 poll=740 backlog=57 skew=0 missed=0 over750=0
+gen=4197009554 work=16000 revision=1
+Q 15999 1 1 632 0 panic 3 0 0 0 0 0 0 0 0 0 0 0 0 1668139393 8079 8079 0 0 0 4197009554 192570127 3925021922 2351527209 12303
+end A
+R144 B gen=192570127 run=12303 running=0 oe=0
+R144 B run=12303 state=2 blocks=16000/16000 elapsed=15999224 late=0 flags=0 rejects=0
+time service=415 age=415 copy=13 poll=417 backlog=0 skew=0 missed=0 over750=0
+gen=192570127 work=0 revision=1
+end B
+R144 C gen=3925021922 run=12303 running=0 oe=0
+R144 C run=12303 state=2 blocks=16000/16000 elapsed=15999235 late=0 flags=0 rejects=0
+time service=381 age=384 copy=13 poll=384 backlog=1 skew=0 missed=0 over750=0
+gen=3925021922 work=0 revision=1
+end C
+D boot=636dc981 jobs=2 bad=0 oe=0

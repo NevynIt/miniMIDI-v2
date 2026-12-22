@@ -1,0 +1,10 @@
+Identity and 20 pings OK
+VOICE notes=1 key=62 velocity=72 frames=12000 peak=4493 busy=0 stops=0 worst_us=92
+62 72 f4ac4bdbba7492a5a75c31b186642cd0e762c812f2b18809a4e803a775f319e4
+VOICE notes=2 key=69 velocity=108 frames=12000 peak=6686 busy=0 stops=1 worst_us=33
+69 108 773a7c2f7901efe187750dff2b0b6402f72042bf5d3839c4202b7fc2f40c0862
+VOICE notes=3 key=62 velocity=72 frames=12000 peak=4493 busy=0 stops=2 worst_us=32
+62 72 f4ac4bdbba7492a5a75c31b186642cd0e762c812f2b18809a4e803a775f319e4
+Note-offs and CC120 cleared every sample
+OK clear
+VOICE notes=4 key=65 velocity=0 frames=0 peak=0 busy=0 stops=5 worst_us=33

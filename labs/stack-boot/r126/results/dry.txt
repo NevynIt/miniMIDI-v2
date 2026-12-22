@@ -1,0 +1,11 @@
+Meter=48 Sender=128 Packet=48 bytes
+mute=-1 bins 306 91 261 194 388 136 328 171 | 74@2 | 81@10
+mute=0 bins 1 91 261 194 388 136 328 171 | 74@0 | 81@2
+mute=1 bins 306 0 261 194 388 136 328 171 | 74@2 | 81@10
+mute=2 bins 306 91 3 194 388 136 328 171 | 81@2 | 74@4
+mute=3 bins 306 91 261 0 388 136 328 171 | 81@2 | 74@6
+mute=4 bins 306 91 261 194 0 136 328 171 | 81@2 | 74@8
+mute=5 bins 306 91 261 194 388 0 328 171 | 81@2 | 74@10
+mute=6 bins 306 91 261 194 388 136 0 171 | 81@2 | 74@12
+mute=7 bins 306 91 261 194 388 136 328 0 | 81@2 | 74@14
+PASS no clock / dropped block / repeated block / epoch / stale lane / flat / silent / CRC 384+384 / late / duplicate generation / reboot + rebind / cancel / R104

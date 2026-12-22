@@ -1,0 +1,18 @@
+R144 A gen=1783086179 run=12309 running=0 oe=0
+R144 A run=12309 state=2 blocks=16000/16000 elapsed=15999000 late=0 flags=0 rejects=0
+time service=820 age=1010 copy=9 poll=823 backlog=100 skew=1 missed=1 over750=90
+gen=1783086179 work=16000 revision=4
+dry=8c297529 bypass=152 soloBlocks=400,399,401,2935 soloPeaks=3746,6712,1688,4038
+Q 15999 4 5 2206 5 panic 15 15 14 0 0 0 0 0 8 15401 14439 0 0 1668139393 10400 8079 10223 3053 4038 1783086179 192570127 3925021922 3807792967 12309
+end A
+R144 B gen=192570127 run=12309 running=0 oe=0
+R144 B run=12309 state=2 blocks=16000/16000 elapsed=15999224 late=0 flags=0 rejects=0
+time service=611 age=611 copy=13 poll=612 backlog=0 skew=0 missed=0 over750=0
+gen=192570127 work=15410 revision=4
+end B
+R144 C gen=3925021922 run=12309 running=0 oe=0
+R144 C run=12309 state=2 blocks=16000/16000 elapsed=15999234 late=0 flags=0 rejects=0
+time service=600 age=600 copy=13 poll=603 backlog=1 skew=0 missed=0 over750=0
+gen=3925021922 work=14977 revision=4
+end C
+D boot=636dc981 jobs=22 bad=0 oe=0
