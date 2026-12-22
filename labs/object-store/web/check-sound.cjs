@@ -176,6 +176,36 @@ function galleryPage(relative){
           assert.equal(rendered.frames,192000);
           await byName('Stop preview').click();
         }
+      }else if(id==='drives'){
+        const expected=[['df012e12'],['4202e0c8'],['8626e3cc','58859586'],['797cefe1','707ad319']];
+        for(let i=0;i<4;i++){
+          await p.selectOption('#listenPick',String(i+1));
+          const result=await play();
+          assert.equal(result.frames,96000);
+          const hashes=await p.evaluate(()=>{
+            const {samples,right}=window.testOutput;
+            return (right?[samples,right]:[samples]).map(s=>{
+              let v=-1;
+              for(const x of s){
+                v^=(x*32768)&65535;
+                for(let j=0;j<16;j++)v=(v>>>1)^((v&1)?0xedb88320:0);
+              }
+              return ((~v)>>>0).toString(16).padStart(8,'0');
+            });
+          });
+          assert.deepEqual(hashes,expected[i]);
+          await byName('Stop preview').click();
+        }
+        for(const [id,max] of [[1,'48.610 ms'],[0,'67.321 ms']]){
+          await p.check('#source121 [value="'+id+'"]');
+          await p.locator('#read121').press('Home');
+          assert.equal(await p.inputValue('#read121'),'1');
+          await p.click('#peak121');
+          assert.equal(await p.textContent('#ms121'),max);
+        }
+        await p.selectOption('#listenPick','0');
+        await play();
+        console.log('R121 both traces and four R115 PCM checks passed.');
       }else await play(id==='bank'?'801915ef3a9c7194d3661f2c796f3f0aa8026597496d167b938984111c4363b9':undefined);
       await mute();
       await home(origin+'/minimidi','keyboard');

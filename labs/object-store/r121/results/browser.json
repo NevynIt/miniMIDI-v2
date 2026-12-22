@@ -1,0 +1,80 @@
+{
+  "archiveSha256": "eef46569aba3d2fb7eaefeca8a9380409195fb5623ba1ac6a9ff1f2e40f2baac",
+  "archiveBytes": 10484615,
+  "unpackedBytes": 15194857,
+  "chromium": "134.0.6998.35",
+  "coldMs": {
+    "START.HTM": 54,
+    "MMEDIA.HTM": 348,
+    "APC.HTM": 39,
+    "ALPHA.HTM": 43
+  },
+  "renders": [
+    {
+      "engine": "Browser",
+      "attack": 5,
+      "release": 38,
+      "crc32": [
+        "df012e12"
+      ],
+      "first": 9,
+      "last": 75982
+    },
+    {
+      "engine": "Alpha simulation",
+      "attack": 5,
+      "release": 38,
+      "crc32": [
+        "8626e3cc",
+        "58859586"
+      ],
+      "first": 1,
+      "last": 89448
+    },
+    {
+      "engine": "Browser",
+      "attack": 127,
+      "release": 38,
+      "crc32": [
+        "a3bacc68"
+      ],
+      "first": 16,
+      "last": 75982
+    },
+    {
+      "engine": "Browser",
+      "attack": 127,
+      "release": 0,
+      "crc32": [
+        "4202e0c8"
+      ],
+      "first": 16,
+      "last": 75263
+    },
+    {
+      "engine": "Alpha simulation",
+      "attack": 127,
+      "release": 0,
+      "crc32": [
+        "797cefe1",
+        "707ad319"
+      ],
+      "first": 4,
+      "last": 89402
+    }
+  ],
+  "gestureToBufferMs": 16,
+  "postMutePeak": 0,
+  "edit": {
+    "format": "NIGHT8-REED-1",
+    "attack": 127,
+    "release": 0
+  },
+  "kickVelocities": [
+    32,
+    64,
+    96,
+    127
+  ],
+  "flashHits": 109
+}

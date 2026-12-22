@@ -160,13 +160,16 @@ def media_lab():
                 readings=json.loads((path/'readings.json').read_text()))
 
 
-data = dict(media=media_lab(), bank=usb_bank(), drives=enc((drive / 'disk.wasm').read_bytes()), launch=launch, afterglow=afterglow, restore=restore, saves=saves, wasm=enc((root / 'player.wasm').read_bytes()), sd=sd, usb=usb, files=files, disks=disks)
+copies = [list(map(int, Path('../r121/results/'+name+'-us.txt').read_text().split()))
+          for name in ('nightusb', 'simstudio')]
+assert all(len(row)==1024 and min(row)>0 for row in copies)
+data = dict(copies=copies, media=media_lab(), bank=usb_bank(), drives=enc((drive / 'disk.wasm').read_bytes()), launch=launch, afterglow=afterglow, restore=restore, saves=saves, wasm=enc((root / 'player.wasm').read_bytes()), sd=sd, usb=usb, files=files, disks=disks)
 page = Path('index.html').read_text()
 tokens = dict(MEDIA=Path('media.html').read_text(), BANK=Path('bank.html').read_text(), DRIVES=Path('drives.html').read_text(), RESTORE=Path("restore.html").read_text(), STYLE=style, DATA=json.dumps(data, separators=(',', ':')),
               CARD=Path('card.svg').read_text(), SAVES=Path('saves.html').read_text(),
               SCRIPT=Path('app.js').read_text().replace('/* SAVES */', Path('saves.js').read_text())
               .replace('/* RESTORE */', Path('restore.js').read_text())
-              .replace('/* DRIVES */', Path('drives.js').read_text())
+              .replace('/* DRIVES */', (root/'r121/preview.min.js').read_text() + Path('drives.js').read_text())
               .replace('/* MEDIA */', Path('media.js').read_text())
               .replace('/* BANK */', Path('bank.js').read_text())
               .replace('/* SOUND */', Path('sound.js').read_text()))

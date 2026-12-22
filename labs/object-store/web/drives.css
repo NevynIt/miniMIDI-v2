@@ -27,3 +27,11 @@
  #launcherZip{margin-top:9px;font-size:12px;padding-inline:10px}
  .bytes114 code{font-size:15px;max-width:26ch}
 }
+.trace121{gap:12px;padding-bottom:22px}
+#plot121{width:100%;height:138px;position:relative;background:repeating-linear-gradient(to top,#65736d60 0 1px,transparent 1px 14.286%)}
+#plot121 path{stroke:var(--mint);stroke-width:2;fill:none;vector-effect:non-scaling-stroke}
+#plot121 line{stroke:#ffb25f;stroke-width:2;vector-effect:non-scaling-stroke}
+#peak121{color:#fff;text-decoration:underline;text-underline-offset:4px}
+#proof121{min-height:6em}
+.zip121{color:#12624b;font-weight:650;text-underline-offset:4px}
+#read121{margin:4px 0}

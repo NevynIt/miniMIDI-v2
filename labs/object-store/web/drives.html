@@ -1,5 +1,26 @@
 <section id="drivesView" aria-label="Two read-only USB drives" hidden>
 <div class="grid">
+  <div class="display trace121">
+    <div class="cap"><h2><svg aria-hidden="true"><use href="#pulse"/></svg>Copy time</h2><span class="badge">16 KiB per read</span></div>
+    <svg id="plot121" role="img" viewBox="0 0 1024 160" preserveAspectRatio="none"><path/><line y1="0" y2="160"/></svg>
+    <div class="bankLegend"><span>0 MiB</span><span>0 – 70 ms</span><span>16 MiB</span></div>
+    <div class="bankProof"><label for="read121">Read <b id="num121"></b></label><b id="ms121"></b><button class="plain" id="peak121">Slowest read</button></div>
+    <input id="read121" type="range" min="1" max="1024" value="1">
+  </div>
+  <aside class="panel setup">
+    <h2>Second drive</h2>
+    <fieldset><legend>Measured image</legend><div class="seg" id="source121"></div></fieldset>
+    <p id="proof121" class="hint" aria-live="polite"></p>
+    <a class="zip121" href="https://ai.dweomyr.it/minimidi/mmedia/R115.zip" download>Get R115 Studio · 10 MB ZIP</a>
+  </aside>
+</div>
+<div class="metrics panel" id="stats121" aria-live="polite"></div>
+<section class="panel detail">
+  <h2>Play Night Keys offline</h2>
+  <p class="hint">Unzip the studio and open miniMIDI / R115-01 / START.HTM. Play the D minor chord, then set Attack to 127 and Release to 0. Compare Browser and Alpha simulation in the preview menu. Both stereo takes matched Alpha’s digital output.</p>
+  <p class="hint">The small Night keys ZIP contains the independent flash launcher. Try ejecting either disk below in the R114 sector simulator.</p>
+</section>
+<div class="grid">
   <div class="display units114">
     <div class="cap"><h2><svg><use href="#usb"/></svg>Alpha USB</h2><span class="badge">Read only</span></div>
     <div class="units114list" role="group" aria-label="Select a disk">
@@ -28,6 +49,6 @@
 <section class="panel detail">
 <div class="cap"><h2>Take Night keys with you</h2></div>
 <p class="hint">Download the flash files, unzip MMLAUNCH and open START.HTM. Play the phrase or use A S D F G on your keyboard. It runs offline, even without a card.</p>
-<p class="hint">This demo uses disposable sectors only. The real adapter exposes the entire card to a trusted computer. Check the last sector to see how data outside a partition remains readable.</p>
+<p class="hint">SIMCARD contains generated test sectors. The final sector shows why exporting a whole card can reveal bytes beyond its filesystem. The R121 USB test kept the stick private.</p>
 </section>
 </section>

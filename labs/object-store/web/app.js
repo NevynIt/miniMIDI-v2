@@ -336,9 +336,9 @@ function route(){
     return;
   }
   if(drives){
-    $('origin').textContent='R114 · Offline USB tests';
-    $('footerText').textContent='Live · RP2350 build · Synthetic media';
-    $('lead').textContent='What can a computer read over one USB cable?';
+    $('origin').textContent='R121 · Wired Alpha';
+    $('footerText').textContent='R121 · USB measurements · R114 sector simulator';
+    $('lead').textContent='Copy a studio while Alpha handles MIDI.';
     openDrives();
     return;
   }

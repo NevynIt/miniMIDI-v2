@@ -151,11 +151,11 @@
 </div>
 <div id="aboutDrives" hidden>
 <h3>One cable, two disks</h3>
-<p>One USB mass-storage interface serves two logical units. Unit 0 holds the miniature Night keys synth and a recovery guide. Unit 1 passes through every sector of a card, including data outside its filesystem. Connect only to a trusted computer. Read-only access protects against changes, but reveals the contents.</p>
+<p>One USB mass-storage interface serves two logical units. Unit 0 holds the miniature Night keys synth and a recovery guide. Unit 1 is a generated image. Alpha reads the USB bank through the black hub. The computer reads both disks through Alpha’s native USB port. The panel had no SD card.</p>
 <h3>Try both ends</h3>
 <p>Read the last sector of SIMCARD, beyond its test partition. Eject just that disk. The launcher stays visible. Choose No card to restart without an SD reader. The browser runs the C++ block callbacks in WebAssembly on generated data. It cannot reach your drives.</p>
 <h3>Under load</h3>
-<p>Offline, the TinyUSB device stack answered a simulated computer with maximum unit 1. Both disks matched all 1,600 sectors. During a 200 ms virtual read, Live handled 200 MIDI messages with no drops. Panic silenced the next render with a full queue. Physical USB timing and real SD remain untested here.</p>
+<p>Offline, the TinyUSB device stack answered a simulated computer with maximum unit 1. Both disks matched all 1,600 sectors. During a 200 ms virtual read, Live handled 200 MIDI messages with no drops. Panic silenced the next render with a full queue. The upper chart shows real PC read times, including transport and host overhead. Both 16 MiB copies include unused space. Only the first 64 KiB of payload on NIGHTUSB draws on the stick. The two curves describe different ways of supplying data.</p>
 </div>
 <div id="aboutMedia" hidden>
 <h3>Measure the whole path</h3>
