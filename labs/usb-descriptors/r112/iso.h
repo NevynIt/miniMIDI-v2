@@ -3,7 +3,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-enum { ringSize=16, blocks=16000 };
+enum { ringSize = 16, blocks = 16000 };
 typedef struct {
     uint8_t bytes[464];
     unsigned size, tag, crc, left, right;
@@ -17,7 +17,7 @@ typedef struct {
 } Iso;
 extern volatile Iso iso;
 void init_packets(void);
-void publish(unsigned index, const int16_t *samples);
+void publish(unsigned index, const int16_t* samples);
 #ifdef __cplusplus
 }
 #endif

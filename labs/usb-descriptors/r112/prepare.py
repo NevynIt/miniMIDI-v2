@@ -10,7 +10,8 @@ def one(s,a,b):
     assert s.count(a)==1,a
     return s.replace(a,b)
 s=(src/'alpha.cpp').read_text()
-s=s.replace('120000000','144000000').replace('120000, true','144000, true')
+s=one(s,'120000000','R112_KHZ * 1000u')
+s=one(s,'120000, true','R112_KHZ, true')
 s=one(s,'build=R102A rev=2','build=R112A rev=1 variant=" VARIANT "')
 s=one(s,'static Device topology','#include "rack.hpp"\nstatic Device topology')
 s=one(s,'    return a < std::size(topology) && d->wTotalLength <= CFG_TUH_ENUMERATION_BUFSIZE &&\n           topology[a].scan(a, reinterpret_cast<const uint8_t *>(d), d->wTotalLength);','''    if (a >= std::size(topology) || d->wTotalLength > CFG_TUH_ENUMERATION_BUFSIZE ||

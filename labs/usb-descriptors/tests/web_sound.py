@@ -428,7 +428,9 @@ def check(playwright, folder):
             p.wait_for_function("n=>Ensemble.status.blocks>n", arg=before)
             get("#mm-sound").press("Space")
             audible(p)
-            assert get("#mm-sound").inner_text() == "Mute sound"
+            label = "Disattiva audio" if endpoint.endswith("?lang=it") else "Mute sound"
+            assert get("#mm-sound").inner_text() == label
+            assert get("#mm-sound").get_attribute("aria-pressed") == "true"
             get("#mm-sound").click()
             assert editor.input_value() == draft
             assert not errors, errors[:3]
@@ -510,6 +512,10 @@ def check(playwright, folder):
         get("#r29-play").click()
         quiet(p)
         get('[data-page="hub"]').click()
+        get("#r112-solo").press("Enter")
+        audible(p)
+        get("#r112-play").click()
+        quiet(p)
         get('[data-scene="1"]').click()
         get("#h79-step").click()
         audible(p)

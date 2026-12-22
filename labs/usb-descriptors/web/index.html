@@ -277,6 +277,56 @@
           Real WeAct boot, sound, wiring and recovery still need a board check.</p>
       </section>
       <section id="hub-view" aria-labelledby="hub-title" hidden>
+        <section class="h79-pane r112" aria-labelledby="r112-title">
+          <div class="h79-bar">
+            <div>
+              <p class="h79-small">R112　/　R9 · RP2350B · 144 MHz</p>
+              <h2 id="r112-title">Eight bars, one hub</h2>
+            </div>
+            <label class="r112-pick">Read strategy
+              <select id="r112-mode" disabled>
+                <option>Preloaded · no reads</option>
+                <option>2 KiB · burst off</option>
+                <option selected>2 KiB · burst on</option>
+                <option>32 KiB · fast lights</option>
+              </select>
+            </label>
+          </div>
+          <p>Bravo sent keys and pads while Alpha played its own score over USB. Delta answered in bar three.</p>
+          <div class="r112-stage">
+            <div class="r112-song">
+              <div class="r112-line"><span id="r112-bar">8 bars · 120 BPM</span><span id="r112-cue">D5　A5　F5　D5</span></div>
+              <div id="r112-wave" aria-hidden="true"></div>
+              <div class="r112-buttons">
+                <button id="r112-play" class="primary" type="button" disabled>Replay 8 bars</button>
+                <button id="r112-solo" type="button" disabled>Jump to Delta</button>
+              </div>
+            </div>
+            <div class="r112-budget">
+              <div class="r112-line"><span>USB frame work</span><b id="r112-usb"></b></div>
+              <div class="r112-track"><i></i></div>
+              <div class="r112-line"><span>Render + encode</span><b id="r112-dsp"></b></div>
+              <div class="r112-track"><i></i></div>
+              <div class="r112-line"><span>Peak USB frame</span><b id="r112-peak"></b></div>
+            </div>
+          </div>
+          <div class="r112-stats">
+            <div><small>Note transfer · p95</small><b id="r112-note">—</b></div>
+            <div><small>Lamp messages</small><b id="r112-lamps">—</b></div>
+            <div><small>Verified reads</small><b id="r112-bytes">—</b></div>
+            <div><small>Music packets sent</small><b>16,000</b></div>
+            <div><small>Underruns</small><b>0</b></div>
+          </div>
+          <p id="r112-why" role="status"></p>
+          <p id="r112-tip"></p>
+          <details>
+            <summary>What did the boards prove?</summary>
+            <p>Each selection shows a measured run. Bravo emulated an APC over two MIDI cables. All 192 messages got a reply. The note figure covers 95% of key presses from submission to USB completion on Bravo.</p>
+            <p>Alpha sent 48 stereo frames per millisecond and counted mono packets privately. Eight bar checksums matched the software score. USB playback has no receipt from the card. Both jacks were empty.</p>
+            <p>The upper meter shows the average time core 0 spent in the USB frame routine. The lower meter measures core 1 rendering and encoding. Two blocks exceeded 1 ms in each run. A 16-block queue kept playback continuous.</p>
+            <p>In a separate test, Panic silenced the next USB frame while Delta was playing. Restarting worked without a replug. The audio here comes from the matching local score, independent of the boards.</p>
+          </details>
+        </section>
         <section class="h79-pane r102" aria-labelledby="r102-title">
           <div class="h79-bar">
             <div>

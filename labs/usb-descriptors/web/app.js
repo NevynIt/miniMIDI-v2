@@ -970,6 +970,7 @@ try {
 // R79 · All inventory, admission, clock and completion state comes from C++.
 function hubWorkbench(module) {
   const stopReplay = measured102(module, stop);
+  const stopSong = measured112(stop);
   bridgeWorkbench(module, stop);
   const request = module.cwrap("hubRun", "string", ["string", "number", "number", "number", "string"]);
   const rehearse = module.cwrap("r96Replay", "string", ["number"]);
@@ -1096,6 +1097,7 @@ function hubWorkbench(module) {
   }
   function stop() {
     stopReplay();
+    stopSong();
     clearInterval(timer);
     timer = null;
     $("h79-play").textContent = "▶ Run clock";
@@ -1178,6 +1180,7 @@ function hubWorkbench(module) {
   $("h79-play").onclick = () => {
     if (timer) return stop();
     stopReplay();
+    stopSong();
     timer = setInterval(() => action("advance", 250), 250);
     $("h79-play").textContent = "Ⅱ Pause";
     $("h79-play").setAttribute("aria-pressed", "true");
@@ -1632,5 +1635,86 @@ function measured102(module, stopClock) {
   document.addEventListener("mm-sound-change", tip);
   tip();
   change();
+  return stop;
+}
+
+// R112. Matched takes from r112/results/runs.csv. The envelope comes from
+// 250 ms peak windows of the CRC-checked local score, before MP3 encoding.
+function measured112(stopClock) {
+  const cases = [
+    [30.46, 63.55, 344, 892, 71060, 0, "Preloading left the most time for the rest of the player."],
+    [34.82, 63.57, 397, 947, 71005, 974848, "One bulk packet per frame. A 2 KiB read took about 34 ms."],
+    [62.43, 63.47, 874, 878, 71005, 5525504, "Burst reads cut 2 KiB from 34 ms to 6 ms. The busiest USB frame had 126 µs left."],
+    [77.46, 63.41, 871, 553, 120065, 7929856, "Scattered 32 KiB reads shared the hub with 2,183 full repaints. All 192 MIDI replies arrived."],
+  ];
+  const peaks = [
+    7027,6458,4694,4191,8848,6209,8770,4307,14113,11039,9216,8898,10912,9408,10727,9539,
+    8014,6449,4699,4817,7390,7841,8019,5369,7615,5244,4079,4239,6723,5697,5860,5118,
+    4326,5318,4699,2652,5227,5023,2937,4150,4276,5348,4079,2763,5078,5697,3520,5118,
+    7177,6449,4699,4193,7364,6209,8019,4307,7615,5244,4079,4239,6723,5697,5860,5118,
+  ];
+  const mode = $("r112-mode"), play = $("r112-play"), cue = $("r112-solo"), wave = $("r112-wave");
+  const meters = $$(".r112-track i");
+  wave.innerHTML = peaks.map(v => '<i style="height:' + Math.round(100*v/14113) + '%"></i>').join("");
+  let animation = 0, last = -1;
+  function paint() {
+    const [usb, dsp, peak, note, lamps, bytes, why] = cases[mode.selectedIndex];
+    $("r112-usb").textContent = usb + "%";
+    $("r112-dsp").textContent = dsp + "%";
+    meters[0].style.width = usb + "%";
+    meters[1].style.width = dsp + "%";
+    $("r112-peak").textContent = peak + " / 1,000 µs";
+    $("r112-note").textContent = (note / 1000).toFixed(3) + " ms";
+    $("r112-lamps").textContent = number(lamps);
+    $("r112-bytes").textContent = number(bytes / 1024) + " KiB";
+    $("r112-why").textContent = why;
+  }
+  function stop() {
+    if (animation) {
+      cancelAnimationFrame(animation);
+      mmSound.stop();
+    }
+    animation = 0;
+    last = -1;
+    wave.querySelector(".now")?.classList.remove("now");
+    $("r112-bar").textContent = "8 bars · 120 BPM";
+    play.textContent = "Replay 8 bars";
+  }
+  function start(offset) {
+    stopClock();
+    const startTime = performance.now();
+    let elapsed = () => (performance.now() - startTime) / 1000;
+    const duration = offset ? 2 : 16;
+    if (mmSound.enabled) mmSound.clip("audio/r112.mp3", {
+      offset, duration, started: (ctx, at) => { elapsed = () => Math.max(0, ctx.currentTime - at); }
+    });
+    play.textContent = "Stop replay";
+    function tick() {
+      const t = elapsed();
+      if (t >= duration) return stop();
+      const position = Math.floor((offset + t) * 4);
+      if (position !== last) {
+        wave.children[last]?.classList.remove("now");
+        wave.children[position].classList.add("now");
+        last = position;
+        const bar = Math.floor(position / 8) + 1;
+        $("r112-bar").textContent = "Bar " + bar + " · " +
+          (bar === 3 ? "Delta answers" : bar === 5 || bar === 6 ? "Break" : "Band");
+      }
+      animation = requestAnimationFrame(tick);
+    }
+    tick();
+  }
+  function tip() {
+    $("r112-tip").textContent = mmSound.enabled ? "Local stereo render · Delta enters at 4.125 s." :
+      "Silent replay · Enable sound for the matching stereo render.";
+  }
+  mode.onchange = paint;
+  play.onclick = () => animation ? stop() : start(0);
+  cue.onclick = () => start(4);
+  document.addEventListener("mm-sound-change", tip);
+  play.disabled = cue.disabled = mode.disabled = false;
+  paint();
+  tip();
   return stop;
 }

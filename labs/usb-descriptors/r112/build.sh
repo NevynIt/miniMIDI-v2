@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build only. No USB, SWD, serial access or downloads.
+# Build only. No USB, SWD or serial access. Verify the optional Adafruit archive.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 stop=/tmp/minimidi-watch-20261219/STOP
@@ -46,7 +46,7 @@ python3 r112/prepare.py "$b"
 mode=${1:-base}
 pio="$b/Pico-PIO-USB"
 case "$mode" in
-  base) ;;
+  base|base120) ;;
   off|on)
     pin=399479837efcc835a807a9d25c0e86a5b93ef5b8
     tar="$b/vendor/$pin.tgz"
@@ -63,16 +63,15 @@ case "$mode" in
   *) exit 2 ;;
 esac
 python3 r112/adapt.py "$pio"
-for role in alpha; do
-    check_stop
-    dir="$b/$mode/$role"
-    log="$b/$mode.log"
-    (cmake -S r112 -B "$dir" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCACHE112="$b" -DMODE="$mode" \
-      -DFETCHCONTENT_FULLY_DISCONNECTED=ON -DPICO_TINYUSB_PATH="$b/tinyusb-next" -DPICO_PIO_USB_PATH="$pio" &&
-      cmake --build "$dir" --target "$role" -j5) > "$log" 2>&1 || {
-        grep -E 'error:|failed|overflowed|undefined reference|Error' "$log" | tail -18; exit 1; }
-    arm-none-eabi-size "$dir/$role.elf"
-    arm-none-eabi-nm "$dir/$role.elf" > "$dir/$role.syms"
-    ! grep -Eq ' (tuh_(audio|hid|cdc)_|spi_init|i2s_|tuh_msc_write10|disk_write)' "$dir/$role.syms" || exit 1
-    (cd "$dir" && sha256sum "$role.uf2")
-done
+role=alpha
+check_stop
+dir="$b/$mode/$role"
+log="$b/$mode.log"
+(cmake -S r112 -B "$dir" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCACHE112="$b" -DMODE="$mode" \
+  -DFETCHCONTENT_FULLY_DISCONNECTED=ON -DPICO_TINYUSB_PATH="$b/tinyusb-next" -DPICO_PIO_USB_PATH="$pio" &&
+  cmake --build "$dir" --target "$role" -j5) > "$log" 2>&1 || {
+    grep -E 'error:|failed|overflowed|undefined reference|Error' "$log" | tail -18; exit 1; }
+arm-none-eabi-size "$dir/$role.elf"
+arm-none-eabi-nm "$dir/$role.elf" > "$dir/$role.syms"
+! grep -Eq ' (tuh_(audio|hid|cdc)_|spi_init|i2s_|tuh_msc_write10|disk_write)' "$dir/$role.syms" || exit 1
+(cd "$dir" && sha256sum "$role.uf2")

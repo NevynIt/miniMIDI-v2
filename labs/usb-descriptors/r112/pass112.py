@@ -23,7 +23,17 @@ def report(a,p,path,mode,bars,speed,paint,sectors,scattered,show,duration):
         if sectors:ask(a,f'read {sectors} {scattered}')
         if show: d['play']=ask(a,'play 2')
         if bars:ask(p,f'run {bars} {speed}')
-        watch_for(a,duration,mode)
+        if show and sectors and path.stem=='backoff':
+            watch_for(a,5,mode)
+            d['underLoad']=ask(a,'load')
+            d['backoff']=ask(a,'suspend')
+            watch_for(a,.13,mode)
+            d['drained']=ask(a,'reads')
+            expect(d['drained'],busy=0,errors=0)
+            d['afterSuspend']=ask(a,'iso')
+            watch_for(a,duration-5.13,mode)
+        else:
+            watch_for(a,duration,mode)
         d['load']=ask(a,'load')
         if sectors: d['stopReads']=ask(a,'suspend')
         if paint: ask(a,'paint 0')

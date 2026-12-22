@@ -16,8 +16,8 @@ def authorize():
     panel()
     for path in ('3-1','5-1','7-1'):
         check(attr(path,'power/runtime_status')=='active',f'Inactive {path}')
-    check(time.gmtime()[:4]==(2026,12,22,0) or
-        time.gmtime()[:3]==(2026,12,22) and time.gmtime()[3]<4,'Outside R112')
+    now = time.gmtime()[:5]
+    check((2026,12,22,0,41) <= now < (2026,12,22,4,30), 'Outside R112')
     guard()
 def quiet():
     guard()

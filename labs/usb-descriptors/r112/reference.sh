@@ -6,7 +6,10 @@ cd "$(dirname "$0")/../build/r112/source/labs/apc-emulator"
 python3 - <<'PY'
 from pathlib import Path
 src=Path('r105/test.cpp').read_text()
-fn='''    unsigned sig=2166136261u,left=0,right=0,peak=0;
+fn='''    auto *f=fopen("../../../reference.pcm","wb");
+    assert(f && fwrite(bytes,1,audio.size()*2,f)==audio.size()*2);
+    assert(!fclose(f));
+    unsigned sig=2166136261u,left=0,right=0,peak=0;
     for (unsigned i=0;i<audio.size();i+=96) {
       unsigned c=0xffff;
       for(unsigned j=i;j<i+96;j++){
