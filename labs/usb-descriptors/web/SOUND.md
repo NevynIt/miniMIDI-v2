@@ -12,6 +12,7 @@
 | Studio and Ensemble | Each instrument tab offers its matching Studio performance. In **Simulate Pico**, the active project feeds the output directly from WASM. |
 | Concert | Two minutes of Afterglow at 1× from the R29 local render. The score and edits reproduce the measured digest before MP3 encoding. Scrub or jump to an edit, then press **Hear cue**. The silent trace runs at 4×. |
 | USB roles, role check and demo drive | A rising or falling phrase follows the selected role. ROM resolves in two notes. The role check plays four ports. The drive demo maps LED on and off to opposite phrases. |
+| R102 · One chord, 55 lights | Eight bars use Alpha’s measured MIDI arrival times, pedal releases and four APC kick strengths. The local browser score is gated by the header. No board audio was used or recorded. |
 | Hub | The changing port inventory, active streams and R79 MIDI packet sequence determine the notes. MIDI is slowed for clarity. |
 | WeAct | Six RP2040 Studio excerpts matched to the covers. No sound from a physical WeAct is claimed. |
 | Latency | D–A–C–D with the measured attack delays, idle on the left and busy on the right. Live timing uses the same reference pitches. The player's notes remain private. |

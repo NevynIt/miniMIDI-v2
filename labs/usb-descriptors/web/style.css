@@ -1652,3 +1652,66 @@ header .mast {
 }
 @media (max-width: 700px) { .r127-duo { grid-template-columns: 1fr; } }
 @media (max-width: 445px) { .r127-setup { grid-template-columns: 1fr; gap: 8px; } }
+
+/* R102 uses the physical MIDI trace, with one column per packet in a bar. */
+.r102 { margin-bottom: 16px; }
+.r102 h2 { font-size: clamp(26px,3vw,34px); letter-spacing: -.05em; line-height: 1.08; margin: 0; }
+.r102 .h79-small { margin-top: 0; }
+.r102-controls, .r102-caption, .r102-head, .r102-legend, .r102-seek {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.r102-controls select { margin: 0; width: auto; font-size: 13px; font-weight: 600; padding: 6px 10px; height: 38px; }
+.r102-controls #r102-play { min-height: 38px; min-width: 116px; }
+.r102-route { font-size: 14px; margin: 17px 0 11px; }
+.r102-stage { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(326px,1fr); background: var(--night); border-radius: 14px; color: white; }
+.r102-head, .r102-caption { justify-content: space-between; }
+.r102-head, .r102-seek, .r102-message span, .r102-message small { font: bold 12px/1.35 var(--mono); }
+.r102-legend i { width: .85em; height: .85em; border-radius: 3px; background: var(--lime); }
+.r102-legend i+i { background: #98dcff; margin-left: .4em; }
+.r102-trace { padding: 18px 20px; min-width: 0; }
+.r102-bars { height: 103px; display: grid; grid-template-columns: repeat(24,minmax(0,1fr)); gap: clamp(2px,.55vw,8px);
+  margin: 12px 0 7px; background: repeating-linear-gradient(0deg,#416061 0 1px, transparent 1px 25%); }
+.r102-bars > i { display: flex; align-items: end; min-width: 0; cursor: pointer; }
+.r102-bars b { width: 100%; background: #98dcff; border-radius: 3px 3px 0 0; display: flex; align-items: end; }
+.r102-bars em { width: 100%; background: var(--lime); }
+.r102-bars i.now b, .r102-bars i:hover b { background: #ffb389; outline: 2px solid white; outline-offset: 1px; }
+.r102-bars i.now em { background: white; }
+.r102-seek { flex-wrap: nowrap; gap: 14px; }
+.r102-seek #r102-seek { flex: 1; min-width: 0; padding: 0; accent-color: var(--lime); height: 26px; cursor: pointer; margin: 0; }
+.r102-seek span { width: 9ch; text-align: right; }
+.r102-return { padding: 18px; border-left: 1px solid #436163; display: flex; align-items: center; justify-content: center; gap: 18px; }
+#r102-pad { display: grid; grid-template-columns: repeat(8,1fr); gap: 4px; flex: 1; max-width: 194px; min-width: 100px; }
+#r102-pad i { aspect-ratio: 1; border-radius: 3px; background: #416967; }
+#r102-pad i.on { background: #ffb389; box-shadow: 0 0 12px #fb9459a1; }
+.r102-message { display: grid; gap: 5px; width: 165px; }
+.r102-message small { color: #ffbf9b; }
+.r102-message b { font-size: 20px; letter-spacing: -.04em; }
+.r102-message #r102-time { color: var(--lime); }
+.r102-numbers { display: grid; grid-template-columns: repeat(6,1fr); margin: 16px 0; gap: 12px; }
+.r102-numbers b, .r102-numbers small { display: block; }
+.r102-numbers small, .r102-caption, .r102 details { color: var(--muted); font-size: 13px; }
+.r102-numbers b { font: bold clamp(18px, 2vw, 23px) var(--mono); letter-spacing: -.05em; }
+.r102 details { margin-top: 9px; }
+.r102 details p { line-height: 1.5; margin: 7px 0; }
+@media (max-width: 1060px) {
+  .r102-numbers { grid-template-columns: repeat(3,1fr); }
+}
+@media (max-width: 920px) {
+  .r102-stage { grid-template-columns: 1fr; }
+  .r102-return { border: 0; border-top: 1px solid #436163; padding: 12px 16px; }
+}
+@media (max-width: 660px) {
+  .r102-numbers { grid-template-columns: repeat(2,1fr); }
+}
+@media (max-width: 540px) {
+  .r102-controls { display:grid; width: 100%; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); }
+  .r102-controls select { min-width: 0; padding: 6px; }
+  #r102-play { grid-column: span 2; }
+  .r102-trace { padding: 14px 12px 9px; }
+  .r102-return { gap: 10px; padding: 14px 12px; }
+  #r102-pad { min-width: 70px; gap: 2px; }
+  .r102-message { width: 143px; }
+  .r102-message b { font-size: 17px; }
+  .r102-numbers small { font-size: 12px; }
+  .r102-head, .r102-message span, .r102-message small { font-size: 11px; }
+}

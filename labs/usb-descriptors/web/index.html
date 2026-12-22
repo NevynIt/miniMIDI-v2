@@ -277,6 +277,67 @@
           Real WeAct boot, sound, wiring and recovery still need a board check.</p>
       </section>
       <section id="hub-view" aria-labelledby="hub-title" hidden>
+        <section class="h79-pane r102" aria-labelledby="r102-title">
+          <div class="h79-bar">
+            <div>
+              <p class="h79-small">R102　/　Measured on wired R9</p>
+              <h2 id="r102-title">One chord, 55 lights</h2>
+            </div>
+            <div class="r102-controls">
+              <select id="r102-mode" aria-label="Lamp traffic" disabled>
+                <option value="1">Full repaints</option>
+                <option value="0">Replies only</option>
+              </select>
+              <select id="r102-take" aria-label="Recorded performance" disabled>
+                <option>Take 1</option><option>Take 2</option><option>Take 3</option>
+              </select>
+              <button id="r102-play" class="primary" type="button" disabled>Replay 8 bars</button>
+            </div>
+          </div>
+          <p class="r102-route"><b>Bravo</b> sent keys, pedal and pads to <b>Alpha</b> through the black hub. Alpha sent a lamp message back for every event.</p>
+          <div class="r102-stage">
+            <div class="r102-trace">
+              <div class="r102-head">
+                <span id="r102-bar">Bar 1 of 8</span>
+                <span class="r102-legend"><i></i>MIDI transfer <i></i>Round trip</span>
+              </div>
+              <div class="r102-bars" id="r102-bars" aria-hidden="true"></div>
+              <div class="r102-seek">
+                <input id="r102-seek" aria-label="Inspect MIDI event" type="range" min="0" max="191" step="1" value="0" disabled>
+                <span id="r102-position">1 / 192</span>
+              </div>
+            </div>
+            <div class="r102-return">
+              <div id="r102-pad" aria-hidden="true"></div>
+              <div class="r102-message">
+                <small id="r102-cable">Cable 1 · Pads</small>
+                <b id="r102-action">Kick · 32</b>
+                <span id="r102-state">8 bars · 16 seconds</span>
+                <span id="r102-time">Waiting for the trace</span>
+              </div>
+            </div>
+          </div>
+          <div class="r102-numbers">
+            <div><small>MIDI transfer · p95</small><b id="r102-in">—</b></div>
+            <div><small>Round trip · p95</small><b id="r102-out">—</b></div>
+            <div><small>Worst round trip</small><b id="r102-worst">—</b></div>
+            <div><small>Extra lamp messages</small><b id="r102-lights">—</b></div>
+            <div><small>USB frame work · avg</small><b id="r102-irq">—</b></div>
+            <div><small>Frame work · peak</small><b id="r102-peak">—</b></div>
+          </div>
+          <div class="r102-caption">
+            <span id="r102-caption" role="status">Three takes per setting. The stick and sound card stayed idle.</span>
+            <span id="r102-tip">Enable sound for a local preview.</span>
+          </div>
+          <details>
+            <summary>What travelled through the hub?</summary>
+            <p>Bravo simulated an APC using two MIDI cables on one USB link. The grid marks the reply address for each event. No physical APC appeared. The sounds here are a browser preview of the measured performance. The boards stayed silent.</p>
+            <p>Each column is one packet in the current bar. The green portion measures submission to USB IN completion on Bravo. The full height ends when Bravo receives the matching light. The figures below the graph pool 576 packets per setting. 95% finished within the p95 time.</p>
+            <p>USB frame work measures the share of Alpha’s first core spent inside the PIO host frame routine at 120 MHz. The peak is the longest call in a 1,000 µs frame. The foreground task and any synth work fall outside this measurement.</p>
+            <p id="r102-detail"></p>
+            <p>Three of four starts found the hub. A fresh start recovered the miss. During a separate pull-up disconnect, Alpha cleared three held notes, sustain and a pad. It ignored a queued note and restored all 55 lights on rejoin.</p>
+          </details>
+        </section>
         <section class="h79-pane bridge127" aria-labelledby="r127-title">
           <div class="h79-bar">
             <div>

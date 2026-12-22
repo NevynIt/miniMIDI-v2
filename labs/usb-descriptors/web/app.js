@@ -969,6 +969,7 @@ try {
 
 // R79 · All inventory, admission, clock and completion state comes from C++.
 function hubWorkbench(module) {
+  const stopReplay = measured102(module, stop);
   bridgeWorkbench(module, stop);
   const request = module.cwrap("hubRun", "string", ["string", "number", "number", "number", "string"]);
   const rehearse = module.cwrap("r96Replay", "string", ["number"]);
@@ -1094,6 +1095,7 @@ function hubWorkbench(module) {
     }).join("");
   }
   function stop() {
+    stopReplay();
     clearInterval(timer);
     timer = null;
     $("h79-play").textContent = "▶ Run clock";
@@ -1175,6 +1177,7 @@ function hubWorkbench(module) {
   $("h79-step").onclick = () => action("advance", 250);
   $("h79-play").onclick = () => {
     if (timer) return stop();
+    stopReplay();
     timer = setInterval(() => action("advance", 250), 250);
     $("h79-play").textContent = "Ⅱ Pause";
     $("h79-play").setAttribute("aria-pressed", "true");
@@ -1508,4 +1511,126 @@ function bridgeWorkbench(m, stopClock) {
   reset();
   paint();
   toggle();
+}
+
+// R102 · Follow one recorded USB transaction at a time. Both timing marks
+// on the graph use Bravo's clock. Playback follows Alpha's receipt times.
+function measured102(module, stopClock) {
+  const request = module.cwrap("r102Trace", "string", ["number", "number"]);
+  const mode = $("r102-mode"), take = $("r102-take"), play = $("r102-play");
+  const seek = $("r102-seek"), graph = $("r102-bars"), pad = $("r102-pad");
+  const ms = us => (us / 1000).toFixed(3) + " ms";
+  const names = {62: "D4", 65: "F4", 69: "A4", 74: "D5"};
+  let events, frame = 0, bar = -1;
+  pad.innerHTML = sequence(40, () => "<i></i>");
+  function select(index) {
+    const current = Math.floor(index / 24);
+    if (bar !== current) {
+      bar = current;
+      $("r102-bar").textContent = "Bar " + (bar + 1) + " of 8";
+      graph.innerHTML = sequence(24, i => {
+        const [,, transfer, reply] = events[24 * bar + i];
+        return '<i data-packet="' + (24 * bar + i) + '" title="' + ms(transfer) + ' · ' + ms(reply) +
+          '"><b style="height:' + reply / 40 + '%"><em style="height:' + (100 * transfer / reply) + '%"></em></b></i>';
+      });
+    }
+    const [,, transfer, reply, service, dispatch, cable, status, key, value, held, pedal, kick, lamp] = events[index];
+    const control = status === 176, on = status === 144;
+    const label = cable ? (control ? "K8 · " + value : on ? "Kick · " + kick : "Pad released")
+      : control ? "Pedal " + (pedal ? "down" : "up") : names[key] + (on ? " · " + value : " released");
+    const route = cable ? "Cable 1 · Panel" : "Cable 0 · Keys";
+    $("r102-cable").textContent = route;
+    $("r102-action").textContent = label;
+    $("r102-state").textContent = held + " held · " + (pedal ? "sustain" : "pedal up");
+    $("r102-time").textContent = ms(reply) + " return";
+    $("r102-position").textContent = index + 1 + " / 192";
+    $("r102-detail").textContent = "Packet " + (index + 1) + " took " + ms(transfer) +
+      " to complete at Bravo. On Alpha the MIDI callback followed the host transfer by " + service +
+      " µs. Dispatch took another " + dispatch + " µs. The matching reply reached lamp " + lamp +
+      " at " + ms(reply) + " from submission. Each board timed its own intervals.";
+    seek.value = index;
+    seek.setAttribute("aria-valuetext", (index + 1) + " of 192, " + route + ", " + label +
+      ", transfer " + ms(transfer) + ", return " + ms(reply));
+    graph.querySelector(".now")?.classList.remove("now");
+    graph.children[index % 24].classList.add("now");
+    pad.querySelector(".on")?.classList.remove("on");
+    pad.children[(4 - Math.floor(lamp / 8)) * 8 + lamp % 8].classList.add("on");
+  }
+  function stop() {
+    if (frame) {
+      cancelAnimationFrame(frame);
+      mmSound.stop();
+    }
+    frame = 0;
+    play.textContent = "Replay 8 bars";
+  }
+  function change() {
+    stop();
+    const data = JSON.parse(request(+mode.value, take.selectedIndex));
+    if (data.events?.length !== 192) {
+      $("r102-caption").textContent = "The saved MIDI take did not match the score.";
+      for (const control of [mode, take, seek, play]) control.disabled = true;
+      return;
+    }
+    events = data.events;
+    $("r102-in").textContent = ms(data.in95);
+    $("r102-out").textContent = ms(data.rt95);
+    $("r102-worst").textContent = ms(data.rtMax);
+    $("r102-lights").textContent = number(data.lights);
+    $("r102-irq").textContent = (100 * data.irq / data.window).toFixed(2) + "%";
+    $("r102-peak").textContent = data.peak + " µs";
+    $("r102-caption").textContent = number(data.packets) + " replies over 3 takes · 0 lost · " +
+      number(data.pictures) + " full repaints in this take";
+    for (const control of [mode, take, seek, play]) control.disabled = false;
+    bar = -1;
+    select(+seek.value);
+  }
+  function notes() {
+    const rows = [], pending = new Map();
+    for (const [us,,,,,, cable, status, key, value,, pedal, kick] of events) {
+      const t = us / 1e6;
+      if (kick) {
+        rows.push([35, t, .135, .0011 * kick, "sine", 0], [52, t, .038, .0005 * kick, "triangle", 0]);
+      } else if (!cable && status === 144) {
+        pending.set(key, {key, t, value, down: true});
+      } else if (!cable) {
+        if (status === 128) pending.get(key).down = false;
+        if (!pedal) for (const n of pending.values()) if (!n.down) {
+          rows.push([n.key, n.t, t - n.t, .00072 * n.value, "triangle", (n.key - 68) / 18]);
+          pending.delete(n.key);
+        }
+      }
+    }
+    return rows;
+  }
+  play.onclick = () => {
+    if (frame) return stop();
+    stopClock();
+    if (mmSound.enabled) mmSound.score(notes());
+    play.textContent = "Stop replay";
+    const start = performance.now();
+    let index = 0;
+    select(0);
+    function tick(now) {
+      const us = (now - start) * 1000;
+      const previous = index;
+      while (index < 191 && events[index+1][0] <= us) ++index;
+      if (index !== previous) select(index);
+      if (us >= 16000000) return stop();
+      frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+  };
+  graph.onclick = event => {
+    const col = event.target.closest("[data-packet]");
+    if (col) { stop(); select(+col.dataset.packet); }
+  };
+  seek.oninput = () => { stop(); select(+seek.value); };
+  mode.onchange = take.onchange = change;
+  const tip = () => $("r102-tip").textContent = mmSound.enabled
+    ? "Sound on · Browser preview from the MIDI trace" : "Enable sound for a local preview.";
+  document.addEventListener("mm-sound-change", tip);
+  tip();
+  change();
+  return stop;
 }
