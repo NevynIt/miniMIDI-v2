@@ -1,0 +1,38 @@
+const assert=require('node:assert/strict')
+const read=require('node:fs').readFileSync
+const m=new WebAssembly.Module(read('build/player.wasm'))
+assert.deepEqual(WebAssembly.Module.imports(m),[])
+const x=new WebAssembly.Instance(m).exports
+x._initialize()
+const bytes=Buffer.from(x.memory.buffer)
+const open=file=>{
+  const data=read(file)
+  data.copy(bytes,x.staging())
+  assert.equal(x.openProject(data.length),1)
+}
+const tick=n=>new Int16Array(bytes.buffer,x.renderBlock(n),n*2).some(Boolean)
+open('reference/Crossing.mmp')
+assert(!tick(48))
+assert(x.command(0,1))
+const t=x.connectPort(101)
+assert(x.midi(101,t,144,61,97))
+assert(tick(256))
+assert(!x.openProject(32))
+assert(tick(256))
+assert(x.disconnectPort(101,t))
+assert(!x.midi(101,t,144,60,99))
+assert(x.selectSound(10,-1)&&x.selectSound(2,-1)&&!x.selectSound(3,-1))
+assert(x.state(0)===515)
+assert(x.command(3,1))
+assert(x.paint(0)&&x.paint(1))
+for(const i of [3,4,7,8,31,0]){
+  assert(x.command(6,i))
+  assert.equal(x.positionOf(2,4)&65535,i+(i&~3)*256)
+  assert.equal(x.positionOf(2,32)&65535,i)
+}
+assert(x.command(1,0)&&!tick(1024)&&x.command(2,0))
+open('build/After.mmp')
+assert(!x.state(1)&&!tick(256)&&x.state(5)===2)
+assert(x.command(0,1)&&x.command(5,1)&&tick(2048))
+assert(x.exportProject()>500000)
+console.log('Live ABI: quiet start, failed swap preserved playing key, disconnect, capacity, views, Panic, tape and export passed')

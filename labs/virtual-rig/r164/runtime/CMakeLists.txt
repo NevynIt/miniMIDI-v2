@@ -1,0 +1,6 @@
+add_subdirectory(vendor/r159)
+add_subdirectory(vendor/r160)
+add_library(mm164 STATIC player.cpp surface.cpp project.cpp)
+target_link_libraries(mm164 PUBLIC mm159 mm160)
+target_include_directories(mm164 PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_compile_features(mm164 PUBLIC cxx_std_20)
