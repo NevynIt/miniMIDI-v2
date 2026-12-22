@@ -51,6 +51,10 @@ struct Check {
           mmb1::crc32(mmb1::embedded, sizeof mmb1::embedded) != ref->bank)
         return result = setup;
     }
+    if (host.session(r96::Origin::Replay) != token)
+      return result = packet;
+    if (m.panic || (frame && frame < r106::stop && !m.seq.transport().playing))
+      return result = render;
     if (!cursor.dispatch(frame, [&](r106::Gesture g) {
           return host.receive(
               token,

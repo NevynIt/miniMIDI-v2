@@ -14,7 +14,7 @@ assets: web/lib/audio.wasm web/lib/engine.js
 bundle: assets
 	python3 tools/bundle.py
 
-.PHONY: rehearsal stack patch-views stage check-stage
+.PHONY: rehearsal stack patch-views stage check-stage replay check-replay
 stack:
 	$(MAKE) -C r21 all
 
@@ -23,6 +23,15 @@ rehearsal:
 
 patch-views:
 	$(MAKE) -C r89 bundle
+
+replay:
+	bash r108/build.sh
+	node r108/compare.mjs
+	python3 r108/bundle.py
+
+check-replay: replay
+	bash r108/board.sh
+	node r108/browser.cjs
 
 stage:
 	bash r116/engine.sh
@@ -34,20 +43,21 @@ check-stage: stage
 	node r116/play.test.mjs | diff -u r116/results/play.json -
 	node r116/browser.cjs
 
-serve: assets stack rehearsal patch-views stage
+serve: assets stack rehearsal patch-views stage replay
 	$(MAKE) -C r11 build
 	node build/r11/hosted.mjs
 
-check-sound: assets stack rehearsal patch-views stage
+check-sound: assets stack rehearsal patch-views stage replay
 	$(MAKE) -C r11 build
 	node tests/sound.cjs
 
-check-hosted: assets stack rehearsal patch-views stage
+check-hosted: assets stack rehearsal patch-views stage replay
 	$(MAKE) -C r11 build
 	cd build/r11 && node hosted-test.cjs
 	cd r48 && node browser.cjs --hosted
 	cd r89 && node browser.cjs --hosted
 	node r116/browser.cjs --hosted
+	node r108/browser.cjs --hosted
 
 web/lib:
 	mkdir -p $@

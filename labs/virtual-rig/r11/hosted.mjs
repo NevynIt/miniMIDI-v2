@@ -27,7 +27,7 @@ export async function serveLabs({port=8106,bind='0.0.0.0',origin=external}={}) {
     path(raw) { return raw.startsWith(prefix+'/')?raw.slice(prefix.length):raw },
     mount(files,mime) {
       // Snapshot only the published browser files before taking the port.
-      for (const [round,name] of [['r21','Stack.html'],['r48','Rehearsal.html'],['r89','Patch-views.html'],['r116','STAGE.HTM']]) {
+      for (const [round,name] of [['r21','Stack.html'],['r48','Rehearsal.html'],['r89','Patch-views.html'],['r108','Replay.html'],['r116','STAGE.HTM']]) {
         const page={mime:mime.html,body:readFileSync(new URL('../'+round+'/'+name,import.meta.url))}
         files.set('/'+round+'/',page)
         files.set('/'+round+'/index.html',page)

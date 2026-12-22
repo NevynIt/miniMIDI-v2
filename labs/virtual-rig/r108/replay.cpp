@@ -11,6 +11,7 @@
 #include <emscripten/emscripten.h>
 #define API extern "C" EMSCRIPTEN_KEEPALIVE
 #else
+#include <chrono>
 #define API extern "C"
 #endif
 #ifdef NDEBUG
@@ -151,9 +152,19 @@ struct Fixture {
 
   void drive(Frame f, int pass) {
     if (pass == Panic && f >= fault) {
-      if (f == fault)
+      if (f == fault) {
+        // Stall both R97 slots with actual pre-cut data in the Digital sink.
+        // Shift + Stop must clamp before player.drain processes the stale Play.
+        for (Frame start : {f - 96, f - 48}) {
+          int16_t block[48];
+          assert(r97::fold48(stereo + 2 * start, block, 32767).peak > 0);
+          assert(sink.push48(block));
+        }
+        assert(!sink.ready() && sink.armed());
         for (auto g : {press(f, 91), lift(f, 91), press(f, 98), press(f, 81)})
           assert(send(lane, g));
+        assert(!sink.armed());
+      }
       if (f == fault + 48)
         for (auto g : {lift(f, 81), lift(f, 98), press(f, 93), lift(f, 93),
                        press(f, 38), lift(f, 38), key(f, 62, 100)})
@@ -306,6 +317,12 @@ API unsigned run(int pass, unsigned width) {
   rig.begin(pass);
   auto &x = rig.player;
   auto &m = x.p.m;
+#ifndef __EMSCRIPTEN__
+  using Clock = std::chrono::steady_clock;
+  const bool measure = std::getenv("REPLAY_TIMING") && width == 48;
+  uint64_t worst = 0, total = 0;
+  unsigned worstFrame = 0, overruns = 0;
+#endif
   for (Frame f = 0; f < end;) {
     rig.drive(f, pass);
     Frame last = std::min(end, f + width - f % width);
@@ -330,6 +347,9 @@ API unsigned run(int pass, unsigned width) {
         edge(boundary + step * (n.step + n.length));
       }
     }
+#ifndef __EMSCRIPTEN__
+    const auto before = measure ? Clock::now() : Clock::time_point{};
+#endif
     x.drain(rig.host);
     if (width == 48) {
       assert(last - f == 48);
@@ -338,9 +358,28 @@ API unsigned run(int pass, unsigned width) {
       assert(last > f && !x.showing);
       m.render(stereo + 2 * f, last - f);
     }
+#ifndef __EMSCRIPTEN__
+    if (measure) {
+      auto ns = uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
+                             Clock::now() - before)
+                             .count());
+      total += ns;
+      overruns += ns > 1000000;
+      if (ns > worst) {
+        worstFrame = f;
+        worst = ns;
+      }
+    }
+#endif
     rig.observe(f, last, pass);
     f = last;
   }
+#ifndef __EMSCRIPTEN__
+  if (measure)
+    std::fprintf(stderr, "%d,%u,%llu,%llu,%u,%u\n", pass, countBlocks,
+                 (unsigned long long)(total / countBlocks),
+                 (unsigned long long)worst, worstFrame, overruns);
+#endif
   assert(!m.drops && !m.fullSteps && !m.queued && !m.seq.stats().overflow &&
          !x.conflicts);
   assert(!m.seq.transport().playing && !m.recording && !m.attacks.active());
@@ -352,7 +391,9 @@ API unsigned run(int pass, unsigned width) {
   row("T,%u,%u,%u,%u,%u\n", limited, rails, unsigned(m.seq.stats().late),
       m.drops, x.conflicts);
   if (pass == Panic) {
-    assert(m.panic && !rig.sink.armed());
+    const auto stats = rig.sink.stats();
+    assert(m.panic && !rig.sink.armed() && stats.discarded == 2 &&
+           !stats.signal);
     assert(rig.send(rig.lane, press(end, 91)) &&
            rig.send(rig.lane, lift(end, 91)));
     x.drain(rig.host);

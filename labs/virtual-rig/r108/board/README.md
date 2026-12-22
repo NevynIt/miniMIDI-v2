@@ -14,4 +14,6 @@ Use the same isolated R101 digital owner on either bare board. No SD, USB device
 
 Check deliveries at frames 384000 (bass and kit drop out), 576000 (kit 60, kit 62, bass 38, Reed 62, Pad 50), 672000 (live and recorded A4), 719040 (four live keys still held) and 756000 (pedal up). Stop is frame 768000.
 
+The downloadable kit includes the original `r106/score.csv` in wire order and `r106/deliveries.csv` in mixer order. For the separate emergency test, replace score rows starting at index 41 with `r106/panic.csv`. Check `results/lamps.csv` for the 55 initial packets and 22 changes on the normal flash take. Lamp timestamps identify the start of the observed 48-frame block. `results/bars.csv` excludes the silence tail. `results/runs.csv` includes it.
+
 From `labs/virtual-rig` run `bash r108/build.sh && bash r108/board.sh`. The example runs on the host. Cortex-M0+ and M33 checks compile the translation unit only. Memory after linking, target timing and USB behavior require separate board tests.

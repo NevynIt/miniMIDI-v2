@@ -13,7 +13,7 @@ const inputs = name => csv(name).map(([time,index,origin,...data])=>{
 const score = inputs('score'), panic = score.slice(0,41).concat(inputs('panic'))
 const delivered = csv('deliveries').map(row=>row.map(Number))
 const reference = csv('bars'), states = csv('states')
-const sums = {}, roll = [], bars = [], stress = []
+const sums = {}, roll = [], bars = [], stress = [], packets = []
 const peak = bytes => {
   let value = 0
   for (let i=0;i<bytes.length;i+=2) value = Math.max(value, Math.abs(bytes.readInt16LE(i)))
@@ -97,6 +97,7 @@ export function evidence(take, name, scenario, width, common) {
     assert.deepEqual([row[0],...fields.slice(2,16).map(k=>String(b[k])),hex(b.lamps)],row,'state '+frame)
   }
   const labels = only(rows,'L')
+  if (name==='stock' && scenario==='flash') packets.push(...labels)
   const packet = Buffer.alloc(55*4)
   let change = 0, lampCRC = 0
   for (let f=0;f<end;f+=48) {
@@ -164,6 +165,7 @@ export function evidence(take, name, scenario, width, common) {
 export function saveEvidence() {
   const save = (name,header,rows) => writeFileSync(new URL(name+'.csv',dir),
     header+'\n'+rows.map(row=>row.join(',')).join('\n')+'\n')
+  save('lamps','block_frame,index,cin_cable,status,note,value',packets)
   save('runs','player,case,width,blocks,common_ends,inputs,deliveries,lamp_packets,state_crc,trace_crc,stereo_crc,mono_crc,native_vs_wasm',roll)
   save('bars','player,case,bar,start,end,bank_crc,stereo_peak,stereo_crc,mono_peak,mono_crc,hits,steals,deliveries,start_lamps,start_held',bars)
   save('checkpoints','player,case,frame,lamps,down,held,live,pedal,samples,keys_session,panel_session,guest_session,panic,scheduled,seq_voices,drop,stale,refused,blocked',stress)
