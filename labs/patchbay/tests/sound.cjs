@@ -7,7 +7,7 @@ const path = require('node:path')
 const { execFileSync } = require('node:child_process')
 const { pathToFileURL } = require('node:url')
 const base = new URL(process.env.PATCHBAY_URL || 'http://127.0.0.1:8109/')
-const pages = ['', 'Patchbay.html', 'artifacts/Night-Ferry.html', 'r75/', 'r77/', 'r87/', 'r117/', 'r100/']
+const pages = ['', 'Patchbay.html', 'artifacts/Night-Ferry.html', 'r75/', 'r77/', 'r87/', 'r117/', 'r100/', 'r130/']
 const html = file => file === '' || file.endsWith('/') ? file + 'index.html' : file
 const root = path.resolve('build/sound-review')
 const gallery = path.join(root, 'gallery')
@@ -171,7 +171,42 @@ async function examples(page, file) {
   await ready(page)
   await page.click('[data-sound]')
   await quiet(page)
-  if (file==='r100/') {
+  if (file==='r130/') {
+    const select = async selector=>{
+      await page.click(selector)
+      await page.waitForSelector('#play:enabled')
+      await page.waitForSelector('#play:text-is("Ⅱ Pause")')
+    }
+    await page.click('#play')
+    await signal(page)
+    await select('[data-take="0"]')
+    await quiet(page,220)
+    await select('[data-out="2"]')
+    await signal(page)
+    await select('[data-take="2"]')
+    await signal(page)
+    await select('[data-take="3"]')
+    await signal(page)
+    await select('[data-out="0"]')
+    await signal(page)
+    await select('#halo')
+    await signal(page)
+    await select('[data-out="1"]')
+    await signal(page)
+    await select('[data-out="2"]')
+    await signal(page)
+    await select('[data-out="3"]')
+    await quiet(page,160)
+    await select('[data-shift="1"]')
+    await signal(page)
+    await page.keyboard.press('Escape')
+    await quiet(page)
+    await page.click('#play')
+    await signal(page)
+    await page.click('#panic')
+    await quiet(page)
+    console.log('PASS Reflections, dry, null, room, octave, loss, Main, stereo, fold, side, skew and Panic')
+  } else if (file==='r100/') {
     await page.click('#play')
     await signal(page)
     for (let choice = 1; choice < 6; ++choice) {
@@ -346,7 +381,7 @@ async function preferences(browser) {
   await demo.addInitScript(()=>{
     Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Denied','SecurityError')}})
   })
-  for (const [file, play] of [['r87/', '#keysA .key:first-child'], ['r117/', '#play'], ['r100/', '#play']]) {
+  for (const [file, play] of [['r87/', '#keysA .key:first-child'], ['r117/', '#play'], ['r100/', '#play'], ['r130/', '#play']]) {
     await demo.goto(new URL(file,base).href)
     await ready(demo)
     await label(demo,false)

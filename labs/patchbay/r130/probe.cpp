@@ -46,7 +46,10 @@ static void trial(unsigned run, Mode mode, Fault fault = Fault::None) {
         auto expected = probe::source(n);
         assert(!std::memcmp(&expected, &bus.mix.main, sizeof(Stereo)));
         if (fault == Fault::Reboot && n >= 125) {
-            assert(bus.status == Status::Unavailable && silent(p));
+            // The grant is renewed at 375. No pre-reboot tail is allowed
+            // when the first fresh pair arrives three blocks later.
+            assert(bus.status == (n < 378 ? Status::Unavailable : Status::Ready));
+            assert(silent(p));
             continue;
         } else if (inject != Fault::None) {
             ++refused;

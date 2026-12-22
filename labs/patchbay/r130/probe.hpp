@@ -4,7 +4,7 @@
 #include "reflections.hpp"
 
 namespace r130::probe {
-constexpr unsigned blocks = 376;
+constexpr unsigned blocks = 502; // Includes the last cross tap at 24047 and one quiet block.
 constexpr int16_t input(int frame) {
     // Impulses at both sides of the block boundary and alternating signs.
     return frame == 47 ? 8191 : frame == 48 ? -8191 : frame == 6047 ? -3001 : frame == 12047 ? 4003 : 0;

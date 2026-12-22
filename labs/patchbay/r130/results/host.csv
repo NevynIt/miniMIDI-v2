@@ -1,0 +1,5 @@
+take,meanNs,worstNs,worstBlock,atLeast1ms,liveDrops,stageHits,stageSteals,bravoStrikes,bravoSteals,bravoLosses,haloHits,haloSteals
+0,8495,61358,11539,0,0,72,0,0,0,0,4,0
+1,5960,50909,6796,0,0,72,0,0,0,0,4,0
+2,8757,54579,368,0,0,72,0,4,0,0,4,0
+3,6576,50758,5370,0,0,72,0,4,0,0,4,0

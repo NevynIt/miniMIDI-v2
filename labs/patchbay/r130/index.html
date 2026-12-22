@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reflections · miniMIDI Patchbay</title>
+<link rel="icon" href="data:,">
+<style>@@styles@@</style>
+</head>
+<body>
+<header><nav class="wrap line">
+  <a class="brand line" href="/minimidi" aria-label="miniMIDI Labs">
+    <svg width="26" height="28" viewBox="0 0 34 32" aria-hidden="true"><path fill="currentColor" d="M1 7h6v21H1zM10 3h6v18H10zM19 11h6v18h-6zM28 3h5v20h-5z"/></svg><span>mini<b>MIDI</b></span>
+  </a>
+  <a href="../" id="back" hidden>Patchbay</a><span class="space"></span>
+  <a id="offline" href="./index.html" download="Reflections.html" title="Download offline page" aria-label="Download offline page" hidden><span>Offline copy</span> ↓</a>
+  <button id="sound" data-sound aria-pressed="false">Enable sound</button>
+</nav></header>
+<main class="wrap">
+  <section class="intro line">
+    <div><p class="label">Patchbay &nbsp; / &nbsp; R130 &nbsp; · &nbsp; Eight bars</p>
+      <h1>Reflections<svg viewBox="0 0 68 64" aria-hidden="true"><path d="M7 23q10 9 0 18M22 14q19 18 0 36M39 5q28 27 0 54" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg></h1>
+      <p id="subtitle">Take away the chord and play just its echoes.</p>
+    </div>
+    <div class="tabs line" role="group" aria-label="Experiment">
+      <button id="reed" aria-pressed="true">Reed echoes</button>
+      <button id="halo" aria-pressed="false">Hidden Halo</button>
+    </div>
+  </section>
+  <div id="error" role="alert" hidden></div>
+  <div class="patch line">
+    <div id="takes" class="line" role="group" aria-label="Echo preset">
+      <button data-take="0" aria-pressed="false">Bypass</button>
+      <button data-take="1" aria-pressed="true">Two echoes</button>
+      <button data-take="2" aria-pressed="false">Octave answer</button>
+      <button data-take="3" aria-pressed="false">Lose Charlie</button>
+    </div>
+    <div id="alignment" class="line" role="group" aria-label="Time alignment" hidden>
+      <button data-shift="0" aria-pressed="true">In time</button>
+      <button data-shift="1" aria-pressed="false">Right +1 frame</button>
+    </div>
+    <span class="space"></span><span class="micro" id="formula">Right − Left</span>
+  </div>
+  <section class="deck" aria-label="Stereo monitor">
+    <div class="transport line">
+      <button id="play" disabled>▶ &nbsp; Play</button>
+      <button id="rewind" aria-label="Return to start of selection" title="Return to start of selection" disabled>
+        <svg viewBox="0 0 22 22" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M4 4h2v14H4zm13 0L7 11l10 7z"/></svg>
+      </button>
+      <output id="time" aria-live="off">0.000 s</output>
+      <span class="space"></span>
+      <div id="sections" class="line" role="group" aria-label="Passage">
+        <button data-cue="0" aria-pressed="true">Full song</button>
+        <button data-cue="1" aria-pressed="false">Break</button>
+        <button data-cue="2" aria-pressed="false">Held chord</button>
+      </div>
+      <button id="panic" disabled title="Silence immediately (Escape)">Panic <kbd>Esc</kbd></button>
+    </div>
+    <div class="scope">
+      <div class="channels" aria-hidden="true">
+        <div><i>L</i><b id="chL">Reed</b></div>
+        <div><i>R</i><b id="chR">Reed + room</b></div>
+        <div><i id="sign">Δ</i><b id="chS">Echoes</b></div>
+      </div>
+      <div class="plot">
+        <div id="ruler" class="micro"></div>
+        <canvas id="wave" role="img" aria-label="Stereo channels and their isolated difference"></canvas>
+        <div id="needle"></div>
+        <input id="seek" type="range" min="0" max="767999" value="0" step="1" aria-label="Seek by sample frame">
+      </div>
+    </div>
+    <aside>
+      <h2 class="label">Listen to</h2>
+      <div id="outputs" role="group" aria-label="Monitor output">
+        <button data-out="0" aria-pressed="false">Main</button>
+        <button data-out="1" aria-pressed="false">Stereo</button>
+        <button data-out="2" aria-pressed="false">Dry Reed</button>
+        <button data-out="3" aria-pressed="true">Echo solo</button>
+      </div>
+      <div class="reading">
+        <span class="label" id="what">First reflection</span>
+        <strong id="metric">125 ms</strong>
+        <p id="hint">A softer reply follows at 250 ms.</p>
+      </div>
+    </aside>
+    <div class="status line">
+      <i id="led"></i><span id="story" role="status">Preparing the three lanes…</span>
+      <span class="space"></span><span id="frame" class="micro"></span>
+    </div>
+  </section>
+  <section class="notes" aria-label="Listening guide">
+    <article><span class="label">01 &nbsp; / &nbsp; Listen</span><h2 id="one"></h2><p id="first"></p></article>
+    <article><span class="label">02 &nbsp; / &nbsp; Compare</span><h2 id="two"></h2><p id="second"></p></article>
+    <article><span class="label">03 &nbsp; / &nbsp; Test</span><h2 id="three"></h2><p id="third"></p></article>
+  </section>
+  <details>
+    <summary>Signal checks &amp; downloads</summary>
+    <p>All four takes use the same eight bars at 120 BPM. One sample frame is 1/48,000 of a second. Each simulated lane carries 48 frames per block. The traces follow the aligned music after the three-block return trip.</p>
+    <p id="proof"></p>
+    <p>Press the plot to seek. Focus it and use the arrow keys to inspect individual samples. The right-channel slip moves only the Halo experiment. Its leak compares the two folded mixes after giving both backings the same delay.</p>
+    <div class="downloads line"><a id="takesFile" download="reflections-takes.csv">Checksums ↓</a><a id="trace" download="reflections-trace.csv">Frame trace ↓</a><a id="checks" download="reflections-probe.csv">Lane check ↓</a><a id="score" download="reflections-score.csv">Score ↓</a></div>
+  </details>
+  <footer class="line micro"><span>APC Live · digital simulation</span><span class="space"></span><span>48 kHz · PCM16</span></footer>
+</main>
+<script>@@script@@</script>
+</body>
+</html>

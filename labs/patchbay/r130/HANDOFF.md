@@ -20,7 +20,7 @@ Run `make probe` from `labs/patchbay/r130` with C++17 and the local Git objects.
 
 ## First check
 
-Use an idle, privately rendered run. Start a fresh short room with zero pre-roll and get actual admission first. For source blocks `n = start + i`, publish `r130::probe::source(i)` for `0 ≤ i < 376` with empty Notes. At receive block `n + 3` require `r130::probe::check(i,bypass,status,print,out.main)` on **every** block. Run once in Bypass and again in Echo. No amplifier, capture or USB output is required.
+Use an idle, privately rendered run. Start a fresh short room with zero pre-roll and get actual admission first. For source blocks `n = start + i`, publish `r130::probe::source(i)` for `0 ≤ i < 502` with empty Notes. At receive block `n + 3` require `r130::probe::check(i,bypass,status,print,out.main)` on **every** block. Run once in Bypass and again in Echo. No amplifier, capture or USB output is required.
 
 | Relative frame | Dry | Right in Echo | Isolated |
 | ---: | ---: | ---: | ---: |
@@ -28,5 +28,6 @@ Use an idle, privately rendered run. Start a fresh short room with zero pre-roll
 | 6,047 | −3,001 | 1,094 | 4,095 |
 | 6,048 | 0 | −4,095 | −4,095 |
 | 12,047 | 4,003 | 4,550 | 547 |
+| 24,047 | 0 | 1,000 | 1,000 |
 
 For the [host test](probe.cpp) the first source block is 103. At receive block 231 replace frame 17 with frame 16 and reseal. Expect a counter error, zero solo over the block, and dry −3,001 at offset 47. Also try a one-bit payload error at offset 47 with valid counters. Expect `Slipped` and the same intact Main. A changed C boot, a lost vote, Panic and a fresh run have separate checks. No transport timings, installations or hardware results are claimed.
