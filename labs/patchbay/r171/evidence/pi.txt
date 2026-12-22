@@ -1,0 +1,253 @@
++ pi
++ cd R165
++ export WORK=SCRATCH/R165/work
++ WORK=SCRATCH/R165/work
++ bash verify.sh
+R162/SHA256SUMS: OK
+R163/SHA256SUMS: OK
+R164/SHA256SUMS: OK
+Using PICO_SDK_PATH from environment ('/opt/pico-sdk')
+PICO_SDK_PATH is /opt/pico-sdk
+Target board (PICO_BOARD) is 'waveshare_rp2040_pizero'.
+Using board configuration from /opt/pico-sdk/src/boards/include/boards/waveshare_rp2040_pizero.h
+Defaulting platform (PICO_PLATFORM) to 'rp2040' based on PICO_BOARD setting.
+Defaulting compiler (PICO_COMPILER) to 'pico_arm_cortex_m0plus_gcc' since not specified.
+Configuring toolchain based on PICO_COMPILER 'pico_arm_cortex_m0plus_gcc'
+Defaulting PICO_GCC_TRIPLE to 'arm-none-eabi'
+-- The ASM compiler identification is GNU
+-- Found assembler: /usr/bin/arm-none-eabi-gcc
+-- The C compiler identification is GNU 12.2.1
+-- The CXX compiler identification is GNU 12.2.1
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/arm-none-eabi-gcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/arm-none-eabi-g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+Build type is Release
+-- Found Python3: /usr/bin/python3 (found version "3.11.2") found components: Interpreter
+TinyUSB available at SCRATCH/R165/work/inputs/R163/build/tiny/src/portable/raspberrypi/rp2040; enabling build support for USB.
+BTstack available at /opt/pico-sdk/lib/btstack
+cyw43-driver available at /opt/pico-sdk/lib/cyw43-driver
+lwIP available at /opt/pico-sdk/lib/lwip
+mbedtls available at /opt/pico-sdk/lib/mbedtls
+-- Configuring done
+-- Generating done
+-- Build files have been written to: SCRATCH/R165/work/arm
+[1/136] Building ASM object pico-sdk/src/rp2040/boot_stage2/CMakeFiles/bs2_default.dir/compile_time_choice.S.o
+[2/136] Creating directories for 'pioasmBuild'
+[3/136] Linking ASM executable pico-sdk/src/rp2040/boot_stage2/bs2_default.elf
+[4/136] Generating bs2_default.bin
+[5/136] No download step for 'pioasmBuild'
+[6/136] Generating bs2_default_padded_checksummed.S
+[7/136] No update step for 'pioasmBuild'
+[8/136] Building ASM object pico-sdk/src/rp2040/boot_stage2/CMakeFiles/bs2_default_library.dir/bs2_default_padded_checksummed.S.o
+[9/136] No patch step for 'pioasmBuild'
+[10/136] Performing configure step for 'pioasmBuild'
+Not searching for unused variables given on the command line.
+loading initial cache file SCRATCH/R165/work/arm/pico-sdk/src/rp2_common/tinyusb/pioasm/tmp/pioasmBuild-cache-Release.cmake
+-- The CXX compiler identification is GNU 12.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done
+-- Generating done
+-- Build files have been written to: SCRATCH/R165/work/arm/pioasm
+[11/136] Building CXX object runtime/vendor/r160/CMakeFiles/mm160.dir/src/editor.cpp.o
+[12/136] Building CXX object runtime/vendor/r159/CMakeFiles/mm159.dir/engine.cpp.o
+[13/136] Linking CXX static library runtime/vendor/r159/libmm159.a
+[14/136] Building CXX object runtime/vendor/r160/CMakeFiles/mm160.dir/src/player.cpp.o
+[15/136] Building CXX object runtime/CMakeFiles/mm164.dir/surface.cpp.o
+[16/136] Building CXX object runtime/CMakeFiles/mm164.dir/project.cpp.o
+[17/136] Building CXX object runtime/vendor/r160/CMakeFiles/mm160.dir/src/transport.cpp.o
+[18/136] Building CXX object runtime/vendor/r160/CMakeFiles/mm160.dir/src/record.cpp.o
+[19/136] Linking CXX static library runtime/vendor/r160/libmm160.a
+[20/136] Building CXX object runtime/CMakeFiles/mm164.dir/player.cpp.o
+[21/136] Linking CXX static library runtime/libmm164.a
+[22/136] Performing build step for 'pioasmBuild'
+[1/12] Building CXX object CMakeFiles/pioasm.dir/hex_output.cpp.o
+[2/12] Building CXX object CMakeFiles/pioasm.dir/ada_output.cpp.o
+[3/12] Building CXX object CMakeFiles/pioasm.dir/c_sdk_output.cpp.o
+[4/12] Building CXX object CMakeFiles/pioasm.dir/json_output.cpp.o
+[5/12] Building CXX object CMakeFiles/pioasm.dir/go_output.cpp.o
+[6/12] Building CXX object CMakeFiles/pioasm.dir/pio_disassembler.cpp.o
+[7/12] Building CXX object CMakeFiles/pioasm.dir/main.cpp.o
+[8/12] Building CXX object CMakeFiles/pioasm.dir/gen/lexer.cpp.o
+[9/12] Building CXX object CMakeFiles/pioasm.dir/python_output.cpp.o
+[10/12] Building CXX object CMakeFiles/pioasm.dir/gen/parser.cpp.o
+[11/12] Building CXX object CMakeFiles/pioasm.dir/pio_assembler.cpp.o
+[12/12] Linking CXX executable pioasm
+[23/136] Performing install step for 'pioasmBuild'
+-- Install configuration: "Release"
+[24/136] Completed 'pioasmBuild'
+[25/136] Generating r9.pio.h
+[26/136] Generating link.pio.h
+[27/136] Generating usb_tx.pio.h
+[28/136] Generating usb_rx.pio.h
+[29/136] Building ASM object CMakeFiles/crossing.dir/media.S.o
+[30/136] Building CXX object CMakeFiles/crossing.dir/work/inputs/R163/device.cpp.o
+[31/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/inputs/card.c.o
+[32/136] Building C object CMakeFiles/crossing.dir/via.c.o
+[33/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_i2c_slave/i2c_slave.c.o
+[34/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2040/pico_platform/platform.c.o
+[35/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_platform_panic/panic.c.o
+[36/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_i2c/i2c.c.o
+[37/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_sync/sync.c.o
+[38/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/hardware_claim/claim.c.o
+[39/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_sync_spin_lock/sync_spin_lock.c.o
+[40/136] Building C object CMakeFiles/crossing.dir/work/inputs/fat/ff.c.o
+[41/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_time/timeout_helper.c.o
+[42/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_timer/timer.c.o
+[43/136] Building ASM object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_irq/irq_handler_chain.S.o
+[44/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_time/time.c.o
+[45/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_irq/irq.c.o
+[46/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_sync/sem.c.o
+[47/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_sync/lock_core.c.o
+[48/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_sync/critical_section.c.o
+[49/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_util/datetime.c.o
+[50/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_sync/mutex.c.o
+[51/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_util/pheap.c.o
+[52/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/common/pico_util/queue.c.o
+[53/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_pll/pll.c.o
+[54/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_clocks/clocks.c.o
+[55/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_vreg/vreg.c.o
+[56/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_ticks/ticks.c.o
+[57/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_watchdog/watchdog.c.o
+[58/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_gpio/gpio.c.o
+[59/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_bootrom/bootrom_lock.c.o
+[60/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_boot_lock/boot_lock.c.o
+[61/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_bootrom/bootrom.c.o
+[62/136] Building CXX object CMakeFiles/crossing.dir/work/inputs/R163/link.cpp.o
+[63/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_xosc/xosc.c.o
+[64/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_flash/flash.c.o
+[65/136] Building ASM object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_divider/divider.S.o
+[66/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_stdlib/stdlib.c.o
+[67/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_runtime/runtime.c.o
+[68/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_uart/uart.c.o
+[69/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_runtime_init/runtime_init.c.o
+[70/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_runtime_init/runtime_init_clocks.c.o
+[71/136] Building ASM object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_divider/divider_hardware.S.o
+[72/136] Building ASM object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_bit_ops/bit_ops_aeabi.S.o
+[73/136] Building ASM object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_double/double_aeabi_rp2040.S.o
+[74/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_runtime_init/runtime_init_stack_guard.c.o
+[75/136] Building ASM object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_double/double_v1_rom_shim_rp2040.S.o
+[76/136] Building ASM object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_int64_ops/pico_int64_ops_aeabi.S.o
+[77/136] Building ASM object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_float/float_aeabi_rp2040.S.o
+[78/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_double/double_init_rom_rp2040.c.o
+[79/136] Building ASM object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_float/float_v1_rom_shim_rp2040.S.o
+[80/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_float/float_init_rom_rp2040.c.o
+[81/136] Building ASM object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_mem_ops/mem_ops_aeabi.S.o
+[82/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_malloc/malloc.c.o
+[83/136] Building CXX object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_cxx_options/new_delete.cpp.o
+[84/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_standard_binary_info/standard_binary_info.c.o
+[85/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_atomic/atomic.c.o
+[86/136] Building ASM object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_crt0/crt0.S.o
+[87/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_float/float_math.c.o
+[88/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_double/double_math.c.o
+[89/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_clib_interface/newlib_interface.c.o
+[90/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_unique_id/unique_id.c.o
+[91/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_xip_cache/xip_cache.c.o
+[92/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_flash/flash.c.o
+[93/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_stdio/stdio.c.o
+[94/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_printf/printf.c.o
+[95/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_dma/dma.c.o
+[96/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_spi/spi.c.o
+[97/136] Building CXX object CMakeFiles/crossing.dir/work/inputs/R163/rp.cpp.o
+[98/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/hardware_pio/pio.c.o
+[99/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/portable/raspberrypi/rp2040/rp2040_usb.c.o
+[100/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/dfu/dfu_device.c.o
+[101/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/dfu/dfu_rt_device.c.o
+[102/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/portable/raspberrypi/rp2040/dcd_rp2040.c.o
+[103/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/hid/hid_device.c.o
+[104/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/midi/midi2_device.c.o
+[105/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/cdc/cdc_device.c.o
+[106/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/mtp/mtp_device.c.o
+[107/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/net/ecm_rndis_device.c.o
+[108/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/audio/audio_device.c.o
+[109/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/net/ncm_device.c.o
+[110/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/device/usbd.c.o
+[111/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/printer/printer_device.c.o
+[112/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/usbtmc/usbtmc_device.c.o
+[113/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/vendor/vendor_device.c.o
+[114/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/video/video_device.c.o
+[115/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/midi/midi_device.c.o
+[116/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/portable/raspberrypi/pio_usb/dcd_pio_usb.c.o
+[117/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/portable/raspberrypi/rp2040/hcd_rp2040.c.o
+[118/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/msc/msc_device.c.o
+[119/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/cdc/cdc_host.c.o
+[120/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_fix/rp2040_usb_device_enumeration/rp2040_usb_device_enumeration.c.o
+[121/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/hid/hid_host.c.o
+[122/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/midi/midi2_host.c.o
+[123/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/tusb.c.o
+[124/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/common/tusb_fifo.c.o
+[125/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/vendor/vendor_host.c.o
+[126/136] Building CXX object CMakeFiles/crossing.dir/main.cpp.o
+[127/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/msc/msc_host.c.o
+[128/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/portable/raspberrypi/pio_usb/hcd_pio_usb.c.o
+[129/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/class/midi/midi_host.c.o
+[130/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/pio/src/usb_crc.c.o
+[131/136] Building C object CMakeFiles/crossing.dir/opt/pico-sdk/src/rp2_common/pico_multicore/multicore.c.o
+[132/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/tiny/src/host/usbh.c.o
+[133/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/pio/src/pio_usb_device.c.o
+[134/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/pio/src/pio_usb_host.c.o
+[135/136] Building C object CMakeFiles/crossing.dir/work/inputs/R163/build/pio/src/pio_usb.c.o
+[136/136] Linking CXX executable crossing.elf
+Memory region         Used Size  Region Size  %age Used
+           FLASH:     1856744 B        16 MB     11.07%
+             RAM:      181804 B       256 KB     69.35%
+       SCRATCH_X:          0 GB         4 KB      0.00%
+       SCRATCH_Y:          0 GB         4 KB      0.00%
+   text	   data	    bss	    dec	    hex	filename
+1855180	      0	 153324	2008504	 1ea5b8	SCRATCH/R165/work/arm/crossing.elf
+UF2 3713536 bytes 7253 verified RP2040 pages a499200b8e9040d8038c37b76cca8b76ca3fa996a9835c159664333c05a830f0
+Flash image 1856744 includes factory FAT12 131072 and writable reserve 1466368 unused after final UF2 page 14920448
+RAM static 181804 player 86496 rig 23568 LCD 2108 stack 32768 gap 55764 largest compiled frame 9736
+Embedded Crossing.mmp, aligned erased ranges, recovery symbols and 424-byte native USB descriptor verified.
+Packaged and rebuilt UF2 match.
+Player 87400 bytes, 59 events, peak 9297, 505342 project bytes, checkpoints 2 10 3029440286 52 59 9 0 0
+reference/actions.inc: OK
+reference/Crossing.mmp: OK
+reference/Wood.wav: OK
+reference/Dusk.wav: OK
+build/events.bin: OK
+build/take.pcm: OK
+build/After.mmp: OK
+WASM block 1 exact events, stereo and saved project. Player bytes 86496
+WASM block 48 exact events, stereo and saved project. Player bytes 86496
+WASM block 127 exact events, stereo and saved project. Player bytes 86496
+WASM block 256 exact events, stereo and saved project. Player bytes 86496
+WASM block 480 exact events, stereo and saved project. Player bytes 86496
+Live ABI: quiet start, failed swap preserved playing key, disconnect, capacity, views, Panic, tape and export passed
+generation 4 Hybrid, stopped, 9 events, take 2 and parent recovered
+Base and follower simulated admission, TDM pair and codec PCM agree. HAT, host and live SD refused.
+Headless, absent expander, FAT12 through SD, import, checksum refusal, card loss and boot rollback passed.
+Native MIDI/PCM, pedal loss, stale ticket, P85, APC host reconnect, 2 x 55 lamps, bounded host audio and Panic passed.
+LCD tiles, local note, follow 5/9, edit across jump, Panic, panel loss, headless recovery, print, dub, save, reopen and undo passed.
+Both simulated recovery calls reached. No hardware.
+Base and follower simulated admission, TDM pair and codec PCM agree. HAT, host and live SD refused.
+Firmware concert command after 500 quiet ticks, native PCM exact through frame 303999, both takes saved.
+Linked descriptor 424 B MIDI 4 audio 2 MSC 1
+PiZero HAT interposer model, R146 TDM -> I2S 48+16 frames, cycle, starvation silence, lease loss OK
+RP2040-PiZero 120MHz D+6 UART0 SD18 memory, update bounds, allocation OK
+MIDI native + APC panel + pedal release + address reuse + ambiguous twin + DIN fallback OK
+Storage missing SD, read, fault retirement, USB stale completion, bounds, snapshot RO OK
+Hub APC + MSC + rack + UAC 6 streams 7 pipes 4864 B scratch 306931 ns periodic, RX cable 3, loop refused, APC to TX cable 2, direct fallback OK
+48000 S16 LR monitor frames exact, native 999 packets, host 499 published, ALT failure, reconnect muted, Panic OK
+ROM and watchdog dispatch OK
+48k stereo S16 frames=131088 hash=e37c1b71 notes=4 recovery_peak=998 held=0 xruns=0
+Surface=120 State=72 Display=2100
+R160 follow, paired edit on step 4, overview, stopped browse and length refusal passed
+mode=1 startup, conflict, unavailable, pixels, key, SPI failure and cleanup passed
+mode=2 startup, conflict, unavailable, pixels, key, SPI failure and cleanup passed
+mode=3 startup, conflict, unavailable, pixels, key, SPI failure and cleanup passed
++ python3 -B emulate.py SCRATCH/R165/work
+M0 linked concert: 59 exact events, 304000 exact frames and both takes saved, exact 505342 bytes
+Stack touched 11804 of 32768 bytes, no IRQ load
+M0 stopped reopen, exact 48000-frame overdub and 48000-frame Undo from saved flash
+Reopen stack touched 9796 of 32768 bytes, no IRQ load

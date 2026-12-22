@@ -1,0 +1,31 @@
++ bash REVIEW/transfer.sh
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+x86_64 NDK rebuild identical to signed library
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+arm64-v8a NDK rebuild identical to signed library
+Crossing-arm64-v8a.apk 779105 6c0cc30da1060b1c122526a195c50515857d8c4cd0110178ddf8faa5aafedb21
+Crossing-x86_64.apk 787294 43ea388c8a8324f23b3fcfe9f751b4a2f98f4ea8bc72fc895765770bb668f950
+Byte-identical DEX, resources, manifest, complete UI, factory project and notices across ABIs
+android events.bin 708 f3b17c12d89c74f8b853597d37d84458ec65adff19156650c3eae969822d3545
+host events.bin 708 f3b17c12d89c74f8b853597d37d84458ec65adff19156650c3eae969822d3545
+android take.pcm 1600000 ea5a3269d34e4f38edc3ef00eacf6364f5ebf917cc2ed788fce35db82197299d
+host take.pcm 1600000 ea5a3269d34e4f38edc3ef00eacf6364f5ebf917cc2ed788fce35db82197299d
+android After.mmp 505342 82d58b88ee2561b37da85843e91e55e519cf6a9188693e7ef3e4ba722e493330
+host After.mmp 505342 82d58b88ee2561b37da85843e91e55e519cf6a9188693e7ef3e4ba722e493330
+change SCRATCH/R170/out/android/After.mmp frame=0 generation=3 enabled=0 slots=49669 panic=0 running=0 step=1 first=1 hits=136 rows=9 held=0 take=2 previous=1 hat=0 rejected=0 queued_dub=0
+WASM return generation 4, stopped, nine events, tape and undo OK
+Android AVD export → packaged armhf under QEMU → Android host JNI. Reopened project equals AVD undo save.

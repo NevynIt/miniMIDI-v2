@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crossing v1 · miniMIDI release review</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f4f3ea;--muted:#a9b5b4;--sea:#75e3be;--sun:#ffbf78;--line:#354144;--mono:ui-monospace,Consolas,monospace}
+body{margin:0 auto;background:#101719;color:var(--ink);font:16px/1.53 system-ui,sans-serif;max-width:1220px;padding:0 clamp(16px,4vw,48px) 60px}
+header,nav,.top,.links{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,.top{justify-content:space-between}
+header{padding:21px 0;border-bottom:1px solid var(--line)}
+nav a,header a{color:inherit;text-decoration:none}
+a{color:var(--sea);text-underline-offset:4px}
+a:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+a:hover{text-decoration:underline;color:white}
+.brand{font-size:21px;font-weight:800;letter-spacing:-.7px;display:flex;align-items:center;gap:9px}
+svg{color:var(--sea)}
+header small,nav,.links{font-size:14px}
+.hero{display:grid;grid-template-columns:1.6fr 1fr;gap:22px;align-items:center;margin:32px 0}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(44px,6.2vw,80px);letter-spacing:-.065em;line-height:1.05;margin:6px 0 15px}
+h2{font-size:24px;letter-spacing:-.04em}
+h3{font-size:20px;letter-spacing:-.03em}
+p,li{color:#c6d0ce;max-width:78ch}
+.k{font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--sea)}
+aside{border-left:3px solid var(--sun);padding:15px 20px;background:#28241e;border-radius:0 12px 12px 0}
+aside b{color:var(--sun)}
+aside p{font-size:15px;margin-top:6px}
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:14px;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#161f21}
+th,td{text-align:center;padding:11px 9px;border-bottom:1px solid #293538;white-space:nowrap}
+th{font-weight:550}
+th:first-child,td:first-child,td:nth-child(2){text-align:left}
+th:first-child{padding-left:17px}
+tbody th a{text-decoration:none;display:block;color:var(--ink)}
+tbody tr:hover{background:#203032}
+thead{color:var(--muted);background:#1e282b}
+td:nth-child(2){color:var(--muted);font-size:13px}
+td span{color:var(--sea);font:600 12px var(--mono);background:#17342f;padding:4px 9px;border-radius:6px}
+td .limited{color:var(--sun);background:#392e22}
+.small,small{font-size:14px;color:var(--muted)}
+section{margin:35px 0;scroll-margin-top:12px}
+.facts,.cards{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px}
+article{background:#172023;border:1px solid var(--line);padding:20px;border-radius:13px;scroll-margin-top:12px}
+article:target{border-color:var(--sun)}
+article p{font-size:15px;margin:11px 0}
+article b{color:var(--ink)}
+code{overflow-wrap:anywhere;color:var(--muted);font:12px/1.6 var(--mono)}
+.art{display:inline-block;background:var(--sea);padding:8px 13px;color:#0c2622;font-weight:700;border-radius:8px;text-decoration:none;overflow-wrap:anywhere;font-size:14px}
+.art:hover{color:#081a17;background:#b7f1dc}
+summary{cursor:pointer;color:var(--sea);font-size:14px;margin-top:13px}
+details a{overflow-wrap:anywhere}
+#scope p{margin:11px 0}
+@media(max-width:800px){.hero,.cards,.facts{grid-template-columns:1fr}nav{gap:12px}th:first-child{position:sticky;left:0;background:#182225;padding:10px;font-size:13px;white-space:normal;min-width:126px}td{padding:8px 5px}table{font-size:13px}article{padding:15px}.hero{margin:24px 0}td:nth-child(2),thead th:nth-child(2){white-space:normal;min-width:128px}}
+</style>
+<header><a class="brand" href="/minimidi" aria-label="miniMIDI Labs"><svg width="30" height="28" viewBox="0 0 34 32" aria-hidden="true"><path fill="currentColor" d="M1 7h6v21H1zM10 3h6v15h-6zM19 11h6v18h-6zM28 4h5v17h-5z"/></svg>miniMIDI</a>
+<nav><a href="#results">Results</a><a href="#evidence">Replay</a><a href="#packages">Packages</a><a href="build-record.md">Build record ↗</a></nav></header>
+<main>
+<div class="hero"><div><div class="k">22 Dec 2026 · Offline release review</div>
+<h1>Crossing v1</h1><p>Nine targets matched the same 59 events and 400,000 stereo frames in the reference tests. Choose a target to see where the music ran.</p></div>
+<aside><b>Hold the full hardware release</b><p>Three boards need more writable storage for the one-second overdub. All physical results remain untested. Keep the travel builds installed.</p></aside></div>
+<section id="results"><div class="top"><h2>Six checks, nine targets</h2><a href="#scope">How to read this</a></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable target comparison">
+<table><thead><tr><th>Target ↓</th><th>Test environment</th><th>1 Start</th><th>2 Play</th><th>3 Follow</th><th>4 Render</th><th>5 Recover</th><th>6 Exchange</th></tr></thead><tbody>{{matrix}}</tbody></table></div>
+<p class="small">Pass applies only to the named test. Blocked shows the shipped recording limit, even where an expanded simulation passed. † Full-take recall on these boards required a separate boot image. Android ARM64 execution is untested.</p></section>
+<section id="evidence"><div class="top"><h2>Follow the performance</h2><a href="R164/bin/Crossing.html">Open the reference player ↗</a></div>
+<div class="facts">
+<article><div class="k">01–02 · Start and play</div><p>Start with slot 1 alone. Add two APCs and a pedal-free split, play the kit on channel 10, then switch to Brass. The two views keep independent selections.</p><div class="links"><a href="R164/reference/actions.inc">Actions</a><a href="R164/results/events.csv">59 deliveries</a><a href="evidence/room.txt">Two seats</a></div></article>
+<article><div class="k">03 · Follow the beat</div><p>Steps 4 → 5 and 8 → 9 turn the page. Step 32 wraps to 1. Jump 24 → 3. The overview keeps all 32 cells. Held edits remain on 4 and 8. Browse freely when stopped.</p><div class="links"><a href="evidence/views.txt">HAT and screens</a><a href="R164/reference/replay.cpp">APC assertions</a><a href="evidence/linux.txt">Linux</a></div></article>
+<article><div class="k">04–05 · Print, overdub and recover</div><p>Unload the original voice, add Velvet, undo. All six loop joins reached zero. Panic silenced frames 295,017–296,002. A fresh note arrived at 296,033.</p><div class="links"><a href="evidence/compare.txt">Exact comparisons</a><a href="evidence/trio.txt">RAM limits</a><a href="evidence/common.txt">Loop checks</a></div></article>
+<article><div class="k">06 · Exchange a project</div><p>Android emulator save → packaged Linux ARMv6 under QEMU → Android host JNI. The Hybrid edit matched generation 4. The undo save matched the emulator export.</p><div class="links"><a href="R164/reference/Crossing.mmp">2 · Start</a><a href="R164/reference/After.mmp">3 · Overdub</a><a href="R164/reference/Return.mmp">4 · Hybrid</a><a href="evidence/transfer.txt">Log</a></div></article>
+</div></section>
+<section id="packages"><div class="top"><h2>Packages and field notes</h2><a href="artifacts.sha256">Artifact checksums ↗</a></div><div class="cards">{{cards}}</div></section>
+<section id="scope"><h2>Scope of the review</h2>
+<p>First coordinated set. The shared player and all six tests passed in the documented reference environments. The shipped RAM limits take precedence in column 4. Results for one environment do not certify another. No stale baseline was found.</p>
+<p>The comparison stops at the fixed-point player output, before a physical driver. Exact means byte equality for ordered events, stereo PCM16 LE at 48 kHz and saved projects. Real latency, sustained polyphony, electrical recovery and physical LEDs remain unmeasured.</p>
+<p>Use these packages together for offline comparison. Start with Studio or the reference player. Export projects before changing installations. Keep standalone UF2s away from Delta.</p>
+<div class="links"><a href="R164/baseline/COMMON.md">Common pins</a><a href="R164/baseline/one-minimidi.md">Requirements</a><a href="evidence/pins.txt">Source audit</a><a href="review/README.md">Repeat the tests</a><a href="#results">Back to results ↑</a></div>
+</section></main></html>
