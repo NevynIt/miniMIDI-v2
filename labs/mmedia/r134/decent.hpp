@@ -72,7 +72,7 @@ struct DS {
     unsigned stride = ch * (bits / 8), rate = u32(h + 4);
     if (!rate || rate > 192000 || u16(h + 12) != stride || d.size % stride)
       return j.fail();
-    Wave &w = j.wave[id];
+    Wave &w = j.loose.wave[id];
     w = {d.at, d.size / stride, rate, 0, 0, uint8_t(ch), uint8_t(bits)};
     if (l.size >= 60) {
       if (!j.get(id, l.at, h, 60))
@@ -93,13 +93,13 @@ struct DS {
       return j.fail(Error::path);
     const char *last = strrchr(j.path, '/');
     unsigned n = last ? last - j.path : 0;
-    memcpy(j.ref, j.path, n);
+    memcpy(j.loose.ref, j.path, n);
     while (*p) {
       unsigned k = strcspn(p, "/\\");
       if (k == 2 && !memcmp(p, "..", 2)) {
         if (!n)
           return j.fail(Error::path);
-        while (n && j.ref[n - 1] != '/')
+        while (n && j.loose.ref[n - 1] != '/')
           --n;
         if (n)
           --n;
@@ -107,21 +107,22 @@ struct DS {
         if (n + !!n + k >= Path)
           return j.fail(Error::path);
         if (n)
-          j.ref[n++] = '/';
-        memcpy(j.ref + n, p, k);
+          j.loose.ref[n++] = '/';
+        memcpy(j.loose.ref + n, p, k);
         n += k;
       }
       p += k;
       if (*p)
         ++p;
     }
-    j.ref[n] = 0;
-    return validPath(j.ref) || j.fail(Error::path);
+    j.loose.ref[n] = 0;
+    return validPath(j.loose.ref) || j.fail(Error::path);
   }
   bool emit(const Map &m) {
-    if (!*j.ref)
+    if (!*j.loose.ref)
       return j.fail(Error::missing);
-    if (!suffix(j.ref, ".wav") || m.get(trigger) > 1 || m.get(seqMode) > 2) {
+    if (!suffix(j.loose.ref, ".wav") || m.get(trigger) > 1 ||
+        m.get(seqMode) > 2) {
       j.s->warnings |= attribute | reduced;
       return true;
     }
@@ -137,13 +138,15 @@ struct DS {
       return true;
     unsigned id;
     unsigned prior = j.count;
-    if (!j.add(j.ref, id) || (prior == id && !wave(id)))
+    if (!j.add(j.loose.ref, id) || (prior == id && !wave(id)))
       return false;
-    const Wave &w = j.wave[id];
+    const Wave &w = j.loose.wave[id];
     uint32_t a = m.get(start), b = m.get(end, w.frames - 1) + 1;
     if (a >= b || b > w.frames)
       return j.fail();
     z.file = id;
+    if (w.bits == 24)
+      j.s->warnings |= precision;
     z.bits = w.bits;
     z.channels = w.channels;
     z.rate = w.rate;
@@ -153,7 +156,7 @@ struct DS {
     z.trigger = int(m.get(trigger)) | (m.get(seqMode) == 2 ? 2 : 0);
     z.position = m.get(seqMode) ? m.get(seqPosition, 1) : 1;
     z.length = m.get(seqMode) ? m.get(seqLength) : 1;
-    if (m.get(loopEnabled, w.end != 0)) {
+    if (m.get(loopEnabled, w.end != 0) != 0) {
       uint32_t left = m.get(loopStart, w.end ? w.begin : a);
       uint32_t right = m.get(loopEnd, (w.end ? w.end : b) - 1) + 1;
       if (left < a || right > b || left >= right)
@@ -254,7 +257,7 @@ struct DS {
     if (seen & bit)
       return j.fail();
     seen |= bit;
-    char *v = j.value;
+    char *v = j.loose.value;
     if (id == path)
       return resolve(v);
     double n;
@@ -373,14 +376,14 @@ struct DS {
     if (n + bytes >= Path)
       return j.fail(Error::limit);
     for (unsigned i = bytes - 1; i; --i) {
-      j.value[n + i] = char(128 | (v & 63));
+      j.loose.value[n + i] = char(128 | (v & 63));
       v >>= 6;
     }
-    j.value[n] = char((bytes == 1   ? 0
-                       : bytes == 2 ? 192
-                       : bytes == 3 ? 224
-                                    : 240) |
-                      v);
+    j.loose.value[n] = char((bytes == 1   ? 0
+                             : bytes == 2 ? 192
+                             : bytes == 3 ? 224
+                                          : 240) |
+                            v);
     n += bytes;
     return true;
   }
@@ -401,11 +404,11 @@ struct DS {
         if (!entity(n))
           return false;
       } else if (n + 1 < Path)
-        j.value[n++] = c;
+        j.loose.value[n++] = c;
       else
         return j.fail(Error::limit);
     }
-    j.value[n] = 0;
+    j.loose.value[n] = 0;
     return true;
   }
   bool open() {
@@ -438,7 +441,7 @@ struct DS {
         *map = {};
       else
         *map = *(map - 1);
-      j.ref[0] = 0;
+      j.loose.ref[0] = 0;
     }
     uint32_t seen = 0;
     for (;;) {
@@ -532,7 +535,7 @@ struct DS {
   }
 };
 inline bool Job::decent() {
-  static_assert(sizeof(DS) <= sizeof(xml));
-  return (new (xml) DS{*this, 0, 0, false, {}, {}})->parse();
+  static_assert(sizeof(DS) <= sizeof(loose.xml));
+  return (new (loose.xml) DS{*this, 0, 0, false, {}, {}})->parse();
 }
 } // namespace r134::detail

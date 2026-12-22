@@ -96,7 +96,8 @@ struct Fat {
     UINT actual = 0;
     if (f_tell(&v.file) == off ||
         (f_lseek(&v.file, off) == FR_OK && f_tell(&v.file) == off))
-      if (f_read(&v.file, dst, n, &actual) == FR_OK && actual == n)
+      if (f_read(&v.file, dst, n, &actual) == FR_OK && actual == n &&
+          v.epoch == v.openedEpoch)
         return true;
     v.close();
     return false;
@@ -151,7 +152,7 @@ struct Walker {
       result = FR_INVALID_NAME;
       return false;
     }
-    strcpy(path, folder);
+    memmove(path, folder, strlen(folder) + 1);
     result = f_opendir(stack, *path ? path : "/");
     if (result != FR_OK)
       return false;

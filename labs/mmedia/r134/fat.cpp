@@ -35,7 +35,7 @@ static Reader reader;
 static Slot slot;
 static uint8_t bytes[Chunk];
 
-static void play(const char *path, unsigned ordinal) {
+static unsigned play(const char *path, unsigned ordinal) {
   auto io = media.io();
   transactions = sectors = multi = scattered = 0;
   assert(slot.prepare(reader, io, path, ordinal, 4) == Error::ok);
@@ -72,9 +72,64 @@ static void play(const char *path, unsigned ordinal) {
          scattered >= 4 && multi >= 55);
   media.close();
   ++media.epoch;
+  filter.clear();
   assert(slot.s.verify(io) == Error::changed &&
          !slot.s.read(io, {z.file, z.offset, 1}, bytes));
+  return setup;
 }
+// Also time the actual disk_read calls emitted by FatFs. Model a 2 ms
+// command plus 8 ms/sector, or charge every command 34 ms regardless of
+// length. Both models reproduce the observed 34 ms full-page transfer.
+// Hold the results off the audio core until the simulated deadline.
+static unsigned paced(const char *path, unsigned ordinal, bool flat,
+                      unsigned stall) {
+  auto io = media.io();
+  assert(slot.prepare(reader, io, path, ordinal, 4) == Error::ok);
+  Stage stage;
+  assert(stage.activate(slot, 4));
+  auto &p = slot.player;
+  stage.note(60, 99);
+  transactions = sectors = multi = scattered = 0;
+  unsigned due = 0, count = 0, total = 0, maxRead = 0, after = 0;
+  bool busy = false;
+  uint32_t crc = ~0u;
+  for (unsigned ms = 0; ms < 4000; ++ms) {
+    if (ms == 3600)
+      stage.off(60);
+    if (busy && ms >= due) {
+      assert(slot.supply(4, p.cache.request, bytes));
+      busy = false;
+    }
+    if (!busy && p.request()) {
+      auto q = p.cache.request;
+      auto t = transactions, n = sectors;
+      assert(slot.s.read(io, q, bytes));
+      ++count;
+      total += q.size;
+      unsigned delay = flat ? 34 * (transactions - t)
+                            : 2 * (transactions - t) + 8 * (sectors - n);
+      if (count == 32 && stall)
+        delay = stall;
+      maxRead = std::max(maxRead, delay);
+      due = ms + delay;
+      busy = true;
+    }
+    int16_t l[48], r[48];
+    stage.render48(l, r);
+    crc = samples::update(crc, reinterpret_cast<uint8_t *>(l), 96);
+    crc = samples::update(crc, reinterpret_cast<uint8_t *>(r), 96);
+    if (ms >= 2500 && l[0])
+      ++after;
+  }
+  printf("FAT %s %s stall %u peak %u ms, %u transfers/%u bytes, %u commands, "
+         "%u starved blocks, %u missing, CRC %08x\n",
+         ordinal ? "SF2" : "DS", flat ? "fixed" : "scaled", stall, maxRead,
+         count, total, transactions, p.stats.starved, p.stats.missing, ~crc);
+  assert(after && !p.active() && !p.stats.clipped);
+  assert(!p.stats.missing && ~crc == 0xfdca130c);
+  return p.stats.missing;
+}
+
 int main() {
   setbuf(stdout, nullptr);
   disk = fopen("lab.img", "rb");
@@ -82,6 +137,8 @@ int main() {
   assert(volume.fs_type == FS_FAT16);
   assert(walker.begin());
   unsigned sf = 0, ds = 0, steps = 0, first = 0;
+  bool shown = false;
+  unsigned firstCalls = 0;
   std::string dusk, rr;
   for (;;) {
     assert(++steps < 1000);
@@ -91,8 +148,15 @@ int main() {
       break;
     if (ev == Event::sf2) {
       ++sf;
-      if (!first)
+      if (!first) {
         first = steps;
+        firstCalls = transactions;
+        Info preview;
+        assert(reader.describe(media.io(), walker.path, 0, 1, preview) ==
+               Error::ok);
+        assert(!strcmp(preview.title, "Reed"));
+        shown = true;
+      }
     }
     if (ev == Event::dspreset) {
       ++ds;
@@ -107,7 +171,10 @@ int main() {
   printf("FAT16 2000000000 bytes, first match step %u of %u, %u entries %u SF2 "
          "%u loose, longest preset path %zu bytes, %u disk calls %u sectors\n",
          first, steps, walker.seen, sf, ds, dusk.size(), transactions, sectors);
-  assert(first == 1 && walker.begin("Copies"));
+  printf(
+      "first path after mount %u disk commands, resumed after reading preset\n",
+      firstCalls);
+  assert(shown && first == 1 && walker.begin("Copies"));
   for (int i = 0; i < 6; ++i)
     assert(walker.step(false) == Event::folder);
   assert(walker.step(false) == Event::end);
@@ -123,10 +190,21 @@ int main() {
          reader.transferred);
   assert(reader.load(media.io(), rr.c_str(), 0, 9, slot.s) == Error::ok &&
          slot.s.zones == 3);
-  play("Archive.SF2", 382);
+  auto cold = play("Archive.SF2", 382);
   filter.bind(volume);
-  play("Archive.SF2", 382);
+  auto warm = play("Archive.SF2", 382);
+  assert(cold > 50000 && warm < 110);
+  filter.bind(volume);
   play(dusk.c_str(), 0);
+  filter.bind(volume);
+  for (auto p : {"Archive.SF2", dusk.c_str()}) {
+    unsigned which = suffix(p, ".sf2") ? 382 : 0;
+    paced(p, which, false, 0);
+    paced(p, which, true, 0);
+    paced(p, which, false, 130);
+  }
+  media.close();
+  filter.clear();
   assert(maxSector > 3800000);
   f_mount(nullptr, "", 0);
   fclose(disk);

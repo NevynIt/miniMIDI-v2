@@ -62,18 +62,29 @@ struct Job {
   Error error = Error::ok;
   Stamp source{};
   unsigned count = 0, chars = 0, tick = 0, steps = 0;
-  Page pages[Pages];
+  // The XML scratch and decoded WAV headers are dead during an SF2 load.
+  // Reuse that space so bag, generator and sample records can stay hot.
+  struct Loose {
+    Page pages[Pages];
+    Wave wave[Files];
+    char ref[Path], value[Path];
+    alignas(8) uint8_t xml[2048];
+  };
+  struct Bank {
+    Page pages[Pages + 2];
+  };
+  union {
+    Loose loose;
+    Bank bank;
+  };
+  Page *pages;
+  unsigned pageCount;
   Range part[parts];
   samples::File files[Files];
   Region regions[Regions];
-  Wave wave[Files];
-  char ref[Path], value[Path];
-  alignas(8) uint8_t xml[2048];
   Job(Reader &r, IO i, const char *p, uint32_t id, Selection *slot)
       : reader(r), io(i), path(p), generation(id), s(slot) {
     reader.reads = reader.transferred = 0;
-    for (auto &page : pages)
-      page.stamp = 0;
   }
   bool fail(Error e = Error::malformed) {
     if (error == Error::ok)
@@ -117,7 +128,8 @@ struct Job {
     while (n) {
       unsigned base = pos / Chunk * Chunk;
       Page *p = pages;
-      for (auto &q : pages) {
+      for (unsigned i = 0; i < pageCount; ++i) {
+        auto &q = pages[i];
         if (q.stamp && q.base == base && q.file == file) {
           p = &q;
           break;
@@ -269,12 +281,22 @@ struct Job {
       return Error::path;
     if (!io.current(generation))
       return Error::cancelled;
+    if (suffix(path, ".sf2")) {
+      pages = (new (&bank) Bank)->pages;
+      pageCount = Pages + 2;
+    } else {
+      pages = (new (&loose) Loose)->pages;
+      pageCount = Pages;
+    }
+    for (unsigned i = 0; i < pageCount; ++i)
+      pages[i].stamp = 0;
     if (!io.stat(io.ctx, path, source))
       return Error::missing;
     if (s) {
       if (reader.lo > reader.hi || reader.hi > 127)
         return Error::malformed;
-      strcpy(s->path, path);
+      memmove(s->path, path, strlen(path) + 1);
+      path = s->path;
       s->source = source;
       s->ordinal = first;
       s->generation = generation;

@@ -24,11 +24,22 @@ struct Slot {
   }
   // A request owns the slot until the loader returns the page, even after
   // panic. Only the audio owner tests/completes a pending request.
-  bool supply(uint32_t id, samples::Request q, const uint8_t *data) {
+  bool pending(uint32_t id, samples::Request q) const {
     auto &c = player.cache;
     return ready && id == s.generation && c.pending &&
            q.file == c.request.file && q.offset == c.request.offset &&
-           q.size == c.request.size && c.supply(data, q.size);
+           q.size == c.request.size;
+  }
+  bool supply(uint32_t id, samples::Request q, const uint8_t *data) {
+    return pending(id, q) && player.cache.supply(data, q.size);
+  }
+  // Call only after the loader returns a failed request and relinquishes
+  // the slot. request() will choose the most urgent outstanding page anew.
+  bool discard(uint32_t id, samples::Request q) {
+    if (!pending(id, q))
+      return false;
+    player.cache.pending = nullptr;
+    return true;
   }
 };
 // No I/O or allocation. Consume R12's native 64-frame blocks in 48-frame

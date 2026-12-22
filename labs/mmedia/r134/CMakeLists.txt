@@ -1,0 +1,18 @@
+# Link-only test with the board and headers extracted in check.sh.
+cmake_minimum_required(VERSION 3.19)
+set(PICO_BOARD_HEADER_DIRS "${INPUT}/labs/probe-hub/bringup")
+set(PICO_BOARD r9_weact)
+set(PICO_NO_PICOTOOL 1)
+include($ENV{PICO_SDK_PATH}/external/pico_sdk_import.cmake)
+project(r134 C CXX ASM)
+set(CMAKE_CXX_STANDARD 17)
+pico_sdk_init()
+add_executable(alpha example.cpp ${INPUT}/ff.c ${INPUT}/ffunicode.c)
+target_link_libraries(alpha PRIVATE pico_stdlib)
+pico_set_binary_type(alpha no_flash)
+pico_enable_stdio_uart(alpha 0)
+pico_enable_stdio_usb(alpha 0)
+target_include_directories(alpha PRIVATE ${INPUT} ${INPUT}/labs/dsp-vm)
+target_compile_definitions(alpha PRIVATE PICO_STACK_SIZE=0x1000 PICO_USE_STACK_GUARDS=1
+    R134_OFFLINE_LINK R134_FATFS R134_SMALL R12_PAGES=8 R14)
+target_compile_options(alpha PRIVATE -Wall -Wextra -Os -fstack-usage)

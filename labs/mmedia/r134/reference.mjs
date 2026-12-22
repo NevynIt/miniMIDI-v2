@@ -7,12 +7,13 @@ import { crc32 } from "node:zlib";
 import { chromium } from "@playwright/test";
 import { engine, fill } from "../src/sampler.js";
 import { reopen } from "../src/indexer.js";
-import { chunk, u, l } from "../src/samples.js";
+import { riffWriters } from "../src/samples.js";
 import { originals } from "../r46/originals.js";
 import { instruments, examples } from "./originals.js";
 import { writePack, readPack } from "../r46/pack.mjs";
 import { verify } from "../r46/project.js";
 
+const { chunk, u, l } = riffWriters();
 const dir = process.argv[2];
 if (!dir) throw Error("Use node r134/reference.mjs NEW_LOCAL_DIRECTORY");
 mkdirSync(dir);
@@ -74,9 +75,77 @@ function stereo() {
     chunk("data", pcm),
   );
 }
+// A bank larger than either on-target region table. Its three hot SF2
+// tables are many pages apart. Compare a bounded eight-key window.
+function layered() {
+  const { name, list, join } = riffWriters();
+  const rec = (a, b) => join(u(a), u(b));
+  const ibag = [],
+    igen = [];
+  for (let key = 0; key < 128; key++) {
+    for (let velocity = 0; velocity < 128; velocity += 32) {
+      ibag.push(rec(igen.length, 0));
+      igen.push(
+        rec(43, key * 257),
+        rec(44, velocity + 256 * (velocity + 31)),
+        rec(48, 96 - velocity),
+        rec(53, 0),
+      );
+    }
+  }
+  ibag.push(rec(igen.length, 0));
+  igen.push(l(0));
+  const pcm = matrix["Waves/Wood.wav"].subarray(44);
+  const length = pcm.length / 2;
+  return chunk(
+    "RIFF",
+    "sfbk",
+    list(
+      "INFO",
+      chunk("ifil", u(2), u(1)),
+      chunk("isng", "EMU8000\0"),
+      chunk("INAM", "Window\0\0"),
+    ),
+    list("sdta", chunk("smpl", pcm, new Uint8Array(92))),
+    list(
+      "pdta",
+      chunk(
+        "phdr",
+        name("Window"),
+        new Uint8Array(18),
+        name("EOP"),
+        l(0),
+        u(1),
+        new Uint8Array(12),
+      ),
+      chunk("pbag", l(0), rec(1, 0)),
+      chunk("pmod", new Uint8Array(10)),
+      chunk("pgen", rec(41, 0), l(0)),
+      chunk("inst", name("Keys"), u(0), name("EOI"), u(512)),
+      chunk("ibag", ...ibag),
+      chunk("imod", new Uint8Array(10)),
+      chunk("igen", ...igen),
+      chunk(
+        "shdr",
+        name("Wood"),
+        l(0),
+        l(length),
+        l(8),
+        l(length - 8),
+        l(22050),
+        [60, 0],
+        u(0),
+        u(1),
+        name("EOS"),
+        new Uint8Array(26),
+      ),
+    ),
+  );
+}
 const files = {
   ...matrix,
   ...originals(),
+  "Window.sf2": layered(),
   "Many.sf2": instruments(384)["Light.sf2"],
   [extra + "/Night.dspreset"]: xml,
   [dirname(extra) + "/Leaf & Sea.wav"]: stereo(),
@@ -91,6 +160,7 @@ const cases = [
   ["Kit/Pocket.dspreset", 0, 5],
   [extra + "/Night.dspreset", 0, 6],
   ["Many.sf2", 383, 3],
+  ["Window.sf2", 0, 0],
 ];
 const on = (b, k, v) => [b, 144, k, v],
   off = (b, k) => [b, 128, k, 0],
@@ -169,7 +239,8 @@ try {
       );
       const a = [];
       for (const [path, ordinal] of cases) {
-        const { bytes } = await prepare(f, path, ordinal);
+        const pack = await prepare(f, path, ordinal);
+        const { bytes } = path === "Window.sf2" ? keyRange(pack, 60, 67) : pack;
         a.push([...bytes]);
       }
       return a;

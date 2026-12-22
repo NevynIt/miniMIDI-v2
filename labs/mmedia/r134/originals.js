@@ -1,7 +1,8 @@
 // MIT. Original signals with matched SF2 and loose Decent Sampler mappings.
 // Deterministically generated in memory. Frequencies are periodic for the
 // held voices so their first loop can stay in the attack cache.
-import { join, u, l, chunk, list, name, wave } from "../src/samples.js";
+import { riffWriters, wave } from "../src/samples.js";
+const { join, u, l, chunk, list, name } = riffWriters();
 
 const text = (s) => new TextEncoder().encode(s);
 const sin = (x) => Math.sin(2 * Math.PI * x);
@@ -200,5 +201,15 @@ export function instruments(count = 4) {
     files[e.title + ".dspreset"] = loose(e, i);
   for (const [i, [title]] of samples.entries())
     files["Waves/" + title + ".wav"] = wave(pcm[i]);
+  return files;
+}
+
+export function labExample(license) {
+  const files = instruments();
+  delete files["Light.sf2"];
+  files["LICENSE.txt"] = license;
+  files["README.txt"] = text(
+    "miniMIDI mMedia R134 lab example. Original generated instruments under MIT.\nWood and Switch are short. Play Switch across B3 and C4, above and below velocity 80.\nDusk is a 3.5 second tail at middle C. Hold Lantern at A3 with a pedal and vary velocity around 72.\n",
+  );
   return files;
 }

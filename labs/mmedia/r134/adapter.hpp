@@ -7,7 +7,7 @@ namespace r134 {
 constexpr unsigned Path = 1024, Chunk = samples::PageBytes;
 #ifdef R134_SMALL
 constexpr unsigned Files = 24, Regions = 32, Image = 4608, Workspace = 12288,
-                   Pages = 2, Rolling = 4;
+                   Pages = 2, Rolling = 5;
 #else
 constexpr unsigned Files = 64, Regions = samples::Cache::MaxStarts,
                    Image = 16384, Workspace = 24576, Pages = 5, Rolling = 6;
@@ -62,6 +62,27 @@ enum Warning : unsigned {
   reduced = 64,
   clipped = 128
 };
+inline const char *warning(Warning w) {
+  switch (w) {
+  case modulation:
+    return "SF2 modulation omitted";
+  case generator:
+    return "SF2 generator omitted";
+  case precision:
+    return "24-bit PCM reduced to 16 bits";
+  case effects:
+    return "custom XML section omitted";
+  case attribute:
+    return "unknown mapping or attribute";
+  case loop:
+    return "unsupported loop or crossfade";
+  case reduced:
+    return "reduced region or key range";
+  case clipped:
+    return "level or envelope clamped";
+  }
+  return "unknown";
+}
 struct Stamp {
   uint32_t size, revision;
   bool operator==(Stamp b) const {
@@ -101,8 +122,26 @@ inline bool validPath(const char *s) {
   if (!s || !*s)
     return false;
   const char *part = s;
+  unsigned trailing = 0, code = 0, least = 0;
   for (unsigned i = 0; i < Path; ++i) {
     auto c = uint8_t(s[i]);
+    if (trailing) {
+      if ((c & 192) != 128)
+        return false;
+      code = (code << 6) | (c & 63);
+      if (!--trailing && (code < least || code > 0x10ffff ||
+                          (code >= 0xd800 && code <= 0xdfff)))
+        return false;
+      continue;
+    }
+    if (c >= 128) {
+      if (c < 194 || c > 244)
+        return false;
+      trailing = c < 224 ? 1 : c < 240 ? 2 : 3;
+      least = trailing == 1 ? 128 : trailing == 2 ? 2048 : 65536;
+      code = c & (63 >> trailing);
+      continue;
+    }
     if (!c || c == '/') {
       if (s + i == part || s[i - 1] == '.' || s[i - 1] == ' ')
         return false;
@@ -138,13 +177,13 @@ struct Selection {
     samples::Index index;
     if (bytes > Image || !index.open(image, bytes) || header().files > Files)
       return Error::malformed;
-    for (unsigned i = 0; i <= header().files; ++i) {
+    for (unsigned i = 0; i < header().files; ++i) {
       if (!io.current(generation))
         return Error::cancelled;
       Stamp s;
-      if (!io.stat(io.ctx, i ? name(i - 1) : path, s))
+      if (!io.stat(io.ctx, name(i), s))
         return Error::missing;
-      if (!(s == (i ? files[i - 1] : source)))
+      if (!(s == files[i]))
         return Error::changed;
     }
     return io.current(generation) ? Error::ok : Error::cancelled;
@@ -158,7 +197,8 @@ struct Selection {
     if (io.bound)
       return io.bound(io.ctx, name(q.file), expected, q.offset, out, q.size);
     return io.stat(io.ctx, name(q.file), now) && now == expected &&
-           io.read(io.ctx, name(q.file), q.offset, out, q.size);
+           io.read(io.ctx, name(q.file), q.offset, out, q.size) &&
+           io.stat(io.ctx, name(q.file), now) && now == expected;
   }
 };
 struct Reader {
@@ -180,24 +220,27 @@ inline Error prime(IO io, const Selection &s, samples::Player &p,
                    unsigned rolling = Rolling) {
   if (rolling < 2 || rolling >= R12_PAGES)
     return Error::limit;
-  if (!s.bytes || !p.load(s.image, s.bytes))
+  if (!s.bytes || s.bytes > Image || !p.load(s.image, s.bytes) ||
+      s.zones != p.index.head->zones || s.zones > Regions ||
+      p.index.head->files > Files)
     return Error::malformed;
-  // R12 divides the start arena by duration. If the entire instrument
-  // fits by borrowing rolling pages, no sustained refills will be needed.
+  // R12 divides the start arena by duration. Borrow rolling pages only
+  // if all reachable data will fit. A continuous loop stays active through
+  // release. A loop-until-release may need the entire tail.
   uint64_t rate = 0;
   for (unsigned i = 0; i < s.zones; ++i) {
     auto &z = p.index.zones[i];
     rate += uint64_t(z.rate) * z.stride();
   }
-  unsigned room = (R12_PAGES - 2) * Chunk;
-  bool fits = true;
+  uint64_t need = 0;
   for (unsigned i = 0; i < s.zones; ++i) {
     auto &z = p.index.zones[i];
-    if (uint64_t(room) * z.rate / rate < z.frames)
-      fits = false;
+    unsigned required = z.loop == 1 ? z.end : z.frames;
+    uint64_t divisor = z.rate * Chunk;
+    need = std::max(need, (required * rate + divisor - 1) / divisor);
   }
-  if (fits)
-    rolling = 2;
+  if (need <= R12_PAGES - 2)
+    rolling = std::min<unsigned>(rolling, R12_PAGES - need);
   if (!p.cache.prime(p.index, rolling, [&](samples::Request q, uint8_t *dst) {
         return io.current(s.generation) && s.read(io, q, dst);
       }))
