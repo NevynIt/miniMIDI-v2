@@ -2,10 +2,18 @@
 
 This folder contains comprehensive documentation about the APC interface in miniMIDI—how pages integrate, interact, and connect to the engine and hardware.
 
+**Two independent implementations:**
+- **RP2040 Firmware (C++)** – Authoritative state, persistent, deterministic latency
+- **Browser Host (JavaScript)** – Secondary UI, remote-capable, rich interface
+
+This guide covers both clearly and separately.
+
 ## Documents
 
-### 1. **APC_QUICK_REFERENCE.md** ⚡
-**Start here for a quick overview.**
+### 🚀 **Start Here**
+
+#### 1. **APC_QUICK_REFERENCE.md** ⚡
+**Quick overview of the whole system.**
 - 5-layer stack diagram
 - Key concepts (pages, gestures, actions, LED feedback)
 - How it works (pad press example with timing)
@@ -13,10 +21,36 @@ This folder contains comprehensive documentation about the APC interface in mini
 - File map and glossary
 - **~10 min read**
 
-### 2. **APC_INTERFACE_GUIDE.md** 📚
-**Comprehensive architecture deep-dive.**
+#### 2. **FIRMWARE_VS_BROWSER.md** 🔀 (NEW!)
+**Understand which does what and why they're separate.**
+- Quick reference table: Firmware vs. Browser responsibilities
+- Detailed data flow: Pad press example (complete timing)
+- Why two implementations? (performance vs. flexibility)
+- Synchronization strategy (revisions, deduplication)
+- Conflict resolution & desynchronization
+- FAQ (crashes, latency, unification)
+- **~20 min read** · Start here if you're confused about browser vs. firmware
+
+### 📖 **Deep Dives**
+
+#### 3. **FIRMWARE_RP2040_GUIDE.md** 🔧 (NEW!)
+**Complete RP2040 firmware implementation.**
+- Five firmware layers (transport → input dispatch → surface → pages → session)
+- Surface state machine (gesture ownership, LED rendering)
+- Page controllers (Mixer, Patchbay, Files, etc.)
+- LED feedback encoding (brightness, palette, animation)
+- Revisions & hardware variants (R85, R101, R110, R136, R169)
+- Persistence & synchronization (SD card, revision tracking)
+- Class patterns (ownership, deduplication, revision tracking)
+- Building & testing (emulation, bench, live hardware)
+- Debugging & probe instrumentation
+- Integration checklist (add page, add engine module)
+- **~45 min read** · Essential reading for firmware development
+
+#### 4. **APC_INTERFACE_GUIDE.md** 📚
+**Comprehensive browser + architecture guide.**
 - Shared language glossary (16 terms)
-- Five-layer architecture with detailed explanation
+- Five-layer architecture overview
   - Layer 1: Hardware (APC Key 25 mk2)
   - Layer 2: Firmware (apc_surface module)
   - Layer 3: Browser controller (pages + state machine)
@@ -31,9 +65,9 @@ This folder contains comprehensive documentation about the APC interface in mini
   - Revision-linked acknowledgment
 - Integration checklist (add new page, add engine module)
 - Debugging & inspection guide
-- **~30 min read**
+- **~30 min read** · Best for browser/bridge development
 
-### 3. **APC_CODE_EXAMPLES.md** 💻
+#### 5. **APC_CODE_EXAMPLES.md** 💻
 **Concrete code examples for each layer.**
 - Hardware layer: MIDI message format
 - Firmware layer: C++ Surface struct and refresh loop
@@ -56,27 +90,43 @@ The `/images/` folder contains generated diagrams:
 ### I want a quick overview
 → Read **APC_QUICK_REFERENCE.md** (10 min)
 
-### I need to understand how pages work
-→ Read **APC_INTERFACE_GUIDE.md** § "Layer 3: Browser Controller & Pages"
+### I'm confused: firmware vs. browser?
+→ Read **FIRMWARE_VS_BROWSER.md** (20 min) · NEW!
+→ Shows clear responsibilities, synchronization, and why there are two
+
+### I need to understand RP2040 firmware implementation
+→ Read **FIRMWARE_RP2040_GUIDE.md** (45 min) · NEW!
+→ Complete guide to Surface, pages, LED feedback, persistence
+
+### I need to understand browser implementation
+→ Read **APC_INTERFACE_GUIDE.md** § "Layer 3: Browser Controller & Pages" (20 min)
 → Then **APC_CODE_EXAMPLES.md** § "Layer 3: Browser Controller & Pages"
 
-### I need to add a new page
+### I need to add a new page (firmware)
+→ **FIRMWARE_RP2040_GUIDE.md** § "Integration Checklist → Add a New Page"
+→ Code is in `labs/apc-emulator/r110/show.hpp`
+
+### I need to add a new page (browser)
 → **APC_CODE_EXAMPLES.md** § "Full Integration Example"
 → **APC_INTERFACE_GUIDE.md** § "Integration Checklist → To Add a New Page"
 
 ### I need to add a new engine module
-→ **APC_INTERFACE_GUIDE.md** § "Integration Checklist → To Add a New Engine Module"
+→ **FIRMWARE_RP2040_GUIDE.md** § "Integration Checklist → Add a New Engine Module"
+→ Or **APC_INTERFACE_GUIDE.md** § "Integration Checklist → To Add a New Engine Module"
 → Understand the bridge pattern in **APC_CODE_EXAMPLES.md** § "Layer 4: Bridge Adapter"
 
 ### I'm debugging a problem
-→ **APC_INTERFACE_GUIDE.md** § "Debugging & Inspection"
+→ **FIRMWARE_RP2040_GUIDE.md** § "Debugging" (if firmware)
+→ **APC_INTERFACE_GUIDE.md** § "Debugging & Inspection" (if browser)
 → **APC_CODE_EXAMPLES.md** § "Debugging Tips"
 
 ### I want to understand persistence
-→ **APC_INTERFACE_GUIDE.md** § "Persistence & State Flow"
+→ **FIRMWARE_RP2040_GUIDE.md** § "Persistence & Synchronization" (SD card, revision tracking)
+→ **FIRMWARE_VS_BROWSER.md** § "Synchronization Strategy"
 → **APC_QUICK_REFERENCE.md** § "Persistence & Synchronization"
 
 ### I want to know why the design is this way
+→ **FIRMWARE_VS_BROWSER.md** § "Why Two Implementations?"
 → **APC_QUICK_REFERENCE.md** § "Why This Design?"
 
 ## Key Takeaways
