@@ -1,0 +1,10 @@
+case,stat,request_ns,root_fetch_check_ns,dependencies_fetch_check_ns,place_link_ns,commit_ns,first_block_ns,total_ns
+empty,p50,30,4380,8440,150,20,340,13520
+empty,p95,40,4420,8490,170,20,350,13739
+empty,max,240,6210,9499,460,20,740,17559
+hit,p50,20,0,0,0,20,320,410
+hit,p95,20,0,0,0,20,330,420
+hit,max,20,0,0,0,20,370,480
+revisit,p50,30,4390,0,120,20,340,4990
+revisit,p95,40,4420,0,120,20,350,5040
+revisit,max,110,5750,0,300,20,520,6350

@@ -1,0 +1,7 @@
+R99 pitched strips 240000/240000 exact, PCM FNV16=b6cea7ac peak=4005 voices=4 gaps=0 clips=0 drops=0
+publishes=258 loads=257 hits=3 links=510 evictions=193 final=0 reads=515 bytes=162039 writes=0
+Host us first prepare 37.339 warm 0.060 revisit 4.820 max setup 34.989 render 29.109 total 40.349 misses render 0/5000 combined 0/5000
+Dependency, cancelled stage + hit, altered code + row, wrong target + ABI, detach, pinned full, retry, Panic, audio guard passed
+Modelled 75ms delayed completion, due 10ms, switched 75ms, 151/151 blocks audible in PCM
+128/128 different D4 attacks. Stage 1092 B, bank 1804 B, player 2292 B, concert 2408 B, FATFS 576 B, FIL 568 B
+Threaded FatFs stall 3 x 75 ticks, same-ID retry + panic discarded stale work, late handover OK. Render max 6.070 us, misses 0/225

@@ -1,0 +1,5 @@
+Alpha ELF flash 76248 B, .data 7660 B, no bodies of 130 objects present. Arena 0x20002000
+No volume and corrupt volume refused. Cold load stack high water 1792
+concert 240000 samples exact. FNV16 b6cea7ac stack high water 1792 B. Executed pages [0, 2, 3, 5, 13]
+catalogue 49152 samples exact. FNV16 617c50b1 stack high water 1792 B. Executed pages 63
+Alpha player SHA256 860602aa5796b671a773496afae970566d945972bba7102f39c9349f97d63fe3
