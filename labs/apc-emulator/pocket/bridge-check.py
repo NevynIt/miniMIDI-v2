@@ -4,7 +4,7 @@ with sync_playwright() as p:
     browser=p.chromium.launch(args=['--no-sandbox'])
     pg=browser.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True)
     pg.add_init_script('''window.events=[];window.Pocket={
-      enable(on){events.push(on)},ready(){events.push('ready')},
+      wrap(on){window.wrapEnabled=on},enable(on){events.push(on)},ready(){events.push('ready')},
       event(e){events.push(e)},load(text){events.push(atob(text).length);return true}}''')
     pg.goto(Path('app/assets/index.html').resolve().as_uri())
     pg.tap('#sound')

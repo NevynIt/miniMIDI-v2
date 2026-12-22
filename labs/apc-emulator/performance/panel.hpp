@@ -116,6 +116,20 @@ struct Panel {
     constexpr byte hue[] = {5, 9, 13, 17, 21, 33, 37, 41, 45, 49, 53, 57};
     return hue[n % 12];
   }
+  // Display only. The first eight bytes describe simultaneous destinations.
+  // 255 looks up the note in the following repeating pitch or kit table.
+  void keyLights(byte *out, int cable = 0) const {
+    const int row = cable == 2 ? 1 : cable == 3 ? 3 : 0;
+    const int target = row == 0 ? keyTarget() : -1;
+    const bool pitch = target > 0 && stepsPage();
+    for (int i = 0; i < N; ++i) {
+      const bool routed = target >= 0 ? target == i : m.song.midi.connected(row, i);
+      out[i] = !routed ? 0 : (i == 0 || pitch) ? 255 : colours[i];
+    }
+    out[N] = pitch ? 12 : 64;
+    for (int n = 0; n < 64; ++n)
+      out[N + 1 + n] = pitch ? noteColour(n) : drumColour(n);
+  }
   void setBrightness(int value) {
     if (value < Uniform || value > Velocity)
       return;

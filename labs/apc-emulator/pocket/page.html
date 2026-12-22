@@ -51,10 +51,20 @@ input[type=range]{width:100%;margin:0;accent-color:var(--mint);height:40px}
 @media(max-width:420px){body{padding:0 10px 20px}.tag{font-size:10px;letter-spacing:1px}nav button{font-size:13px}.line{gap:4px}#padgrid{gap:3px}.group{gap:4px}.readout{padding:12px}.transport button{font-size:13px}.tiles,.chords{gap:5px}.tiles button{font-size:14px}.bank button{font-size:12px}}
 @media(orientation:landscape) and (max-height:550px){header{padding:4px 0;float:left;width:37%}nav{width:61%;margin-left:auto}nav button{min-height:50px}section{padding:8px 0}.transport{margin:6px 0}.tiles{grid-template-columns:repeat(8,1fr);margin:6px 0}.tiles button,.chords button{min-height:44px}.readout{display:none}.chords{margin:4px 0}.keys{height:120px}.line{margin:4px 0}#panelbox{max-width:180vh;margin:auto}.tag{display:none}}
 @supports not (height:1cqw){.keys{height:146px}.keys button{margin:0 1px}.transport button{margin:0 2px}.tiles,.chords,#padgrid{grid-gap:4px}h1{font-size:30px}#padgrid button{min-height:44px}}
+.keys button:not(.sharp){position:relative}
+.keys button[data-lights]:not([data-lights=""])::before {
+  content:"";position:absolute;top:70%;left:50%;transform:translate(-50%,-50%);
+  height:10px;width:10px;box-shadow:0 0 0 1.5px #111,0 0 0 2px #fff;
+  background:var(--guide);border-radius:12px;pointer-events:none
+}
+.keys button.sharp[data-lights]::before {top:48%}
+.keys button[data-layered]::before {width:65%}
+.keys .sharp{z-index:1}
+@media(max-width:425px){nav button{font-size:12px}}
 </style></head>
 <body>
 <header><a id="logo" href="/minimidi" aria-label="miniMIDI Labs index"><svg viewBox="0 0 26 26" aria-hidden="true"><rect y="8" width="4" height="13" rx="2"/><rect x="7" y="2" width="4" height="21" rx="2"/><rect x="14" y="6" width="4" height="15" rx="2"/><rect x="21" y="3" width="4" height="13" rx="2"/></svg>miniMIDI <span class="tag">Pocket</span></a><button id="sound">Enable sound</button></header>
-<nav aria-label="Views"><button class="current">Play</button><button>APC</button><button>Grid</button><button>Mixer</button><button>Sample</button></nav>
+<nav aria-label="Views"><button class="current">Play</button><button>APC</button><button>Grid</button><button>Mixer</button><button>Sample</button><button>P85</button></nav>
 <div class="transport"><button id="demo">▶ Demo</button><button id="play">▶ Band</button><button id="stop">■ Stop</button><button id="panic" title="Reset all edits and stop notes">Reset</button></div>
 <p id="notice" role="status">Enable sound to play. Start with low volume.</p>
 <main>
@@ -79,6 +89,7 @@ input[type=range]{width:100%;margin:0;accent-color:var(--mint);height:40px}
 <button id="import">Choose a local WAV</button><input id="file" type="file" accept=".wav,audio/wav,audio/x-wav" hidden>
 <p>Play from C4. Up to 20 seconds of 16 or 24-bit PCM, mixed to mono. Your file stays in memory. The Android picker clears session edits.</p>
 </section>
+<!--wrap-->
 <div id="manual"><div class="line"><small id="keylabel">Keyboard</small><div class="group"><button id="minus" aria-label="Octave down">−</button><span id="oct">C4</span><button id="plus" aria-label="Octave up">+</button></div></div><div class="keys" id="keys"></div></div>
 </main>
 <div class="foot"><div class="line"><small id="state">Standby</small><div id="meter"><i></i></div></div>

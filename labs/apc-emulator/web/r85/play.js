@@ -18,6 +18,7 @@
   const modes = ["", "Directory", "Save As", "New name", "Name in use", "Boot choice"];
   const start = $("#start"),
     device = $("apc-key-25");
+  device.setKeyLights("pitch");
   const controls = $("#controls"),
     next = $("#next");
   const position = (n) => (4 - (n >> 3)) * 8 + (n % 8);

@@ -6,6 +6,11 @@ int16_t stream[4096];
 unsigned readAt = 96;
 } // namespace
 #define API extern "C" EMSCRIPTEN_KEEPALIVE
+API const uint8_t *keyLights(int cable) {
+  static uint8_t lights[73];
+  rig.panel.keyLights(lights, cable);
+  return lights;
+}
 API void init() { rig.init(); }
 API unsigned input(unsigned cable, unsigned s, unsigned n, unsigned v) {
   auto ok = rig.midi(cable, s, n, v);

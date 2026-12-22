@@ -23,9 +23,9 @@ extern "C" JNIEXPORT jint JNICALL JNI(render)(JNIEnv *env, jclass, jlong id,
     env->GetIntArrayRegion(events,0,count,queue);
     for(int i=0;i<count;++i) session.event(queue[i]);
     int16_t block[384];
-    unsigned char frame[175];
+    unsigned char frame[248];
     unsigned state=session.render(block,leds?frame:nullptr);
     env->SetShortArrayRegion(pcm,0,384,block);
-    if(leds) {session.info(frame+165); env->SetByteArrayRegion(leds,0,env->GetArrayLength(leds)>=175?175:165,reinterpret_cast<jbyte*>(frame));}
+    if(leds) {session.info(frame+165); env->SetByteArrayRegion(leds,0,env->GetArrayLength(leds)>=248?248:165,reinterpret_cast<jbyte*>(frame));}
     return state;
 }

@@ -29,6 +29,7 @@
   const two = n => String(n+1).padStart(2, "0");
   function paint(view) {
     const { state: s, index } = view;
+    device.setKeyLights(surfaceKeyLights(s.routes));
     labels(view, $("#labels").checked);
     tabs.forEach((tab, i) => {
       text(tab, view.titles[i]);

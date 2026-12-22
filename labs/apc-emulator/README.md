@@ -83,3 +83,9 @@ For all web previews run `make standalone surfaces sampled` and `node tests/prev
 The R09 measurement is browser-only. No board, audio, memory profile or physical timing is simulated. The example log keeps 128 events. [Protocol, evidence and limitations](PROTOCOL.md) describe what still needs comparison.
 
 Adapted from [NevynIt's GridPico Web APC](https://github.com/NevynIt/gridpico/tree/2fa07061ca184bee3b4c56f3320a6d7efc78adb0/web/apc) under the [MIT notice](GRIDPICO-LICENSE), included in the script as well.
+
+### Key lights
+
+In [APC Live](web/live/index.html), Alpha and the Library, open 32 steps and select Reed. D is yellow in every octave. Choose Kit to follow the current drum roles instead. MIDI, Guest and USB follow their respective connections, with stripes for layers. Unmapped and out-of-range keys stay dark. Lights never emit MIDI. Earlier experiments use the routing or split where available and pitch colours otherwise. Run tests/key-lights.py with Playwright against the running workbench.
+
+[P85 Wrap](web/p85-wrap/index.html) is a first incremental panel shared with [Pocket](web/pocket/index.html). Its dedicated lab owns the gesture layer. The strip is a visual preview only.

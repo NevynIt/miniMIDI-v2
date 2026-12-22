@@ -16,6 +16,11 @@ int16_t frame[96], output[4096];
 unsigned readAt = 96, peak = 0;
 } // namespace
 #define API extern "C" EMSCRIPTEN_KEEPALIVE
+API const uint8_t *keyLights(int cable) {
+  static uint8_t lights[73];
+  p.keyLights(lights, cable);
+  return lights;
+}
 API void init() {
   player.init();
   host.observe = [](const r96::Event &e) { return ingress.observe(e); };

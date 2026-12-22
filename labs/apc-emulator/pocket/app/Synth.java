@@ -24,11 +24,12 @@ final class Synth {
         return n;
     }
     // A decoder per cable keeps running status across Android packet boundaries.
-    static final class Decoder {
+    static class Decoder {
         final Synth target;
         final int port;
         int code, first=-1;
         Decoder(Synth s,int p) { target=s; port=p; }
+        void emit(int status,int n,int v) { target.offer(midi(port,status,n,v)); }
         void parse(byte[] packet, int offset, int count) {
             for(int i=offset;i<offset+count;++i) {
                 int b=packet[i]&255;
@@ -36,7 +37,7 @@ final class Synth {
                 if(b>=128) { code=b&240; first=-1; }
                 else if(code==128 || code==144 || code==176) {
                     if(first<0) first=b;
-                    else { target.offer(midi(port,code,first,b)); first=-1; }
+                    else { emit(code,first,b); first=-1; }
                 }
             }
         }
