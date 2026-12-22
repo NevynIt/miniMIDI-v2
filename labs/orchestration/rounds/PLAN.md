@@ -8,7 +8,7 @@ Jill approved [R37–R63](R32-B7.html) and delegated their starts to the coordin
 
 R86–R94 are offline comparisons for Jill’s design discussion. Use completed fixtures, a silent digital sink and the existing lab pages. Keep all speakers and microphone capture off. Record evidence, alternatives and limitations for review before R32. Adoption is Jill’s decision.
 
-Jill authorized the [wired R9 concert and checks](R9-NIGHT.md) for 21–22 December 2026. Start with one peripheral at a time in R95 while R96–R98 run offline. Use the concert order and time reserves for R99–R141. R141 is an optional rehearsal of live audio overdubs using simulated storage boards. R138 and R140 compare one file API on the PiZero microSD and Alpha’s USB stick. R137–R139 test an independent USB RP2040-PiZero with its own microSD. R134–R136 bring the USB SoundFont and Decent Sampler library to the keyboard and OLED. R132 and R133 test a library of native instruments that exceeds the space available for playing them. Jill added a one-cable web studio, dual read-only volumes, a physical quartet and the Alpha–Charlie bridge. R131 is gated on a specific retest. Keep R110 for the final install and R111 for unchanged verification. Evidence here can inform R49–R63 without closing their different requirements or resuming R50.
+Jill authorized the [wired R9 concert and checks](R9-NIGHT.md) for 21–22 December 2026. Start with one peripheral at a time in R95 while R96–R98 run offline. Use the concert order and time reserves for R99–R142. R142 prepares higher octaves locally in mMedia to reduce streaming demand. R141 is an optional rehearsal of live audio overdubs using simulated storage boards. R138 and R140 compare one file API on the PiZero microSD and Alpha’s USB stick. R137–R139 test an independent USB RP2040-PiZero with its own microSD. R134–R136 bring the USB SoundFont and Decent Sampler library to the keyboard and OLED. R132 and R133 test a library of native instruments that exceeds the space available for playing them. Jill added a one-cable web studio, dual read-only volumes, a physical quartet and the Alpha–Charlie bridge. R131 is gated on a specific retest. Keep R110 for the final install and R111 for unchanged verification. Evidence here can inform R49–R63 without closing their different requirements or resuming R50.
 
 ## R01 | probe-hub | M | Hear each speaker through both microphones
 
@@ -1052,6 +1052,18 @@ Low priority. Use miniMIDI’s own live digital render, R15’s tape engine and 
 
 Simulate one storage board and then distribute playback and recording across two or more boards. Bound RAM and queues. Show alignment, resource reuse, peak levels, stalls and what happens to the last good loop on failure. Use disposable simulated media only and publish a playable, opt-in example on the Sequencer page.
 
+## R142 | mmedia | L | Prepare higher octaves so long samples keep playing
+
+Requires R134
+
+Helpful R112 for USB burst timing, R138 and R140 for storage traces, R136 and R139 for player limits when complete.
+
+Resources offline
+
+Add optional local preparation to mMedia. Start with [R134’s Dusk comparison](https://ai.dweomyr.it/minimidi/mmedia/#r134). Make anti-aliased copies at higher pitches, like mipmaps, and map each key to a suitable copy. Let the player compare the same phrase and download a separate playable bank or preset folder. Preserve the originals and keep the conversion on the computer.
+
+Follow [the pitch comparison](R9-NIGHT.md#prepare-higher-octaves). Reopen the result through the existing reader and measure bytes added, sustained read rate, missed audio, usable voices and sound quality. Separate savings from pitch preparation and changes to rate, bit depth or channels. Publish the interactive example and reproducible results with original fixtures. Share a small player example early. No board time or writes to Jill’s media.
+
 ## R49 | probe-hub | L | Qualify four matching ports on a spare probe
 
 Helpful R74 for the candidate profile, connector view and simulated tests.
@@ -1292,7 +1304,7 @@ Jill has the WeAct in hand. Give her a single installable UF2 with the six Studi
 
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
-Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141
+Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142
 
 Resources bench rp2350
 

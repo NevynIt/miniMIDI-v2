@@ -62,6 +62,7 @@ The full programme has 47 briefs, including three for the separate PiZero and a 
 | R139 | mMedia | PiZero | Which actual samples play over a single USB cable within RP2040 RAM? |
 | R140 | Object Store | Panel after R138 | What changes when the identical client reads and saves on the USB stick? |
 | R141 | Sequencer | Offline, spare time | Can I loop the music, unload its instruments and overdub a new band on the same voices? |
+| R142 | mMedia | Offline | How much extra storage buys clean high notes when we prepare several octaves? |
 
 ### Standalone RP2040-PiZero
 
@@ -102,6 +103,15 @@ R136 runs this matrix **separately for SoundFont 2 and Decent Sampler**, using s
 For each format show a real selection on the OLED, send fresh MIDI notes after loading, verify source reads, region choices and distinct digital audio on Alpha. Compare real APC input if present, Bravo replay and native MIDI separately. Switch SF2 to Decent Sampler and back under sustain. Prove a true long read by measuring new USB bytes after note-on beyond the initial cache. Report full preload, loop reuse, partial playback and continuing disk reads separately. Measure discovery and load times, key-to-first-sample delay, RAM, polyphony, misses and recovery from a simulated unavailable file. Keep a playable subset if streaming saturates. Repeat with MIDI, lamps and available USB audio together. Capture the simplest working route in R110 and confirm it with R111.
 
 Use Jill’s originals first. If a full search finds no complete Decent Sampler preset with its WAVs, Jill permits the R136 operator to add one separate folder with the R134 original example. Verify drive identity, volume and space after handback. Choose an unused directory, preserve existing files, use one writer, sync, close, reread and return to read-only access. Label it as a lab example. A scan timeout, unsupported preset or missing reader is not evidence that the files are absent. A packed bank or standalone WAV does not establish a live Decent Sampler result.
+
+### Prepare higher octaves
+
+R142 asks how much extra space on SD or USB will let a player hold higher notes without gaps. Use the finished R134 reader at `e0f16135c36b`. This offline work can run while R138 owns the PiZero. Give R139 first choice if both are ready. Keep the travel build independent.
+
+* **Prepare a copy.** Let the musician pick local instruments in mMedia, preview the space needed, choose a budget and export to a separate download. Process samples in bounded batches, reuse identical regions and keep originals intact. Exercise PCM16 SoundFont 2 and loose Decent Sampler presets with PCM16 and PCM24 WAVs. Prefer ordinary SF2 and preset/WAV outputs that reopen through R134. Flag unsupported mappings. Keep user files private.
+* **Compare pitches.** Start with the original and add filtered copies rooted one and two octaves higher. For normal pitch tracking, the octave-up copy has half as many frames at the same sample rate and plays at its new root. Preserve the intended tuning, duration at each key, velocity layers, stereo pairing, transients, loop boundaries and releases. Keep a voice on its selected sample through sustain. Check keys on both sides of each split, pitch bends and aliasing against a high-quality reference. Try closer spacing where a level still overruns the drive or loses too much treble.
+* **Separate the costs.** Compare unprepared and prepared at identical resolution first. A 22,050 Hz mono PCM16 source needs 44,100 bytes/s at its root and 88,200 one octave up. At 34 ms per 2 KiB the ideal ceiling is about 60,235 bytes/s. Stereo 48 kHz PCM24 needs 288,000 bytes/s even at its root. Compare a separate lower-rate or PCM16 option and an explicit mono mix if useful. Show the musician which trade-off is necessary, including when only preloading works.
+* **Prove it in the player.** A/B the same notes, long tails and chords in native and browser playback with R134’s compact cache. Repeat Dusk C4, C5 and C6, the 34 and 68 ms read profiles and an isolated 130 ms stall. Count new reads well beyond the preload, gaps, startup delay, RAM, polyphony and extra disk bytes. Reuse completed SD and USB traces where available. Label simulations. Make the opt-in listening comparison reachable from R134 and offer a recommended setting per storage budget.
 
 ### One hub under load
 
