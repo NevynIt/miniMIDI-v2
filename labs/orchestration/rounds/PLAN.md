@@ -10,6 +10,8 @@ R86–R94 are offline comparisons for Jill’s design discussion. Use completed 
 
 Jill authorized the [wired R9 concert and checks](R9-NIGHT.md) for 21–22 December 2026. Start with one peripheral at a time in R95 while R96–R98 run offline. Use the concert order and time reserves for R99–R142. R142 prepares higher octaves in mMedia for a matched hardware polyphony test in R139 and R140. R141 is an optional rehearsal of live audio overdubs using simulated storage boards. R138 and R140 compare one file API on the PiZero microSD and Alpha’s USB stick. R137–R139 test an independent USB RP2040-PiZero with its own microSD. R134–R136 bring the USB SoundFont and Decent Sampler library to the keyboard and OLED. R132 and R133 test a library of native instruments that exceeds the space available for playing them. Jill added a one-cable web studio, dual read-only volumes, a physical quartet and the Alpha–Charlie bridge. R131 is gated on a specific retest. Keep R110 for the final install and R111 for unchanged verification. Evidence here can inform R49–R63 without closing their different requirements or resuming R50.
 
+R156–R171 use the [shared requirements](../../../docs/one-minimidi.md) and [build record](../../../docs/build-record.md). R171 compares the nine builds. R32 remains the separately authorized final physical trial. Keep its brief last when adding rounds and regenerate the dependency map.
+
 ## R01 | probe-hub | M | Hear each speaker through both microphones
 
 Helpful R26 for waveforms and clipping traces.
@@ -842,7 +844,7 @@ Follow [R9 tonight](R9-NIGHT.md). Confirm R95 and R103 media results. Jill autho
 
 Requires R95 R109 R127
 
-Helpful R117 for the routing matrix and R125 for the canon.
+Helpful R143 for the offline preparation, R117 for the routing matrix and R125 for the canon.
 
 Resources bench rp2350
 
@@ -852,7 +854,7 @@ Use the two physical native USB connections on Jill's one lab computer per [R9 t
 
 Requires R95 R104 R109 R117 R119
 
-Helpful R116 R118 for control and R126 for the answer.
+Helpful R144 for the offline preparation, R116 R118 for control and R126 for the answer.
 
 Resources bench rp2350
 
@@ -862,7 +864,7 @@ Exercise the published worker and routing adapters together. Connect only throug
 
 Requires R95 R105 R116
 
-Helpful R118 for the session, R121 for SD delivery and R123 for real worker placement.
+Helpful R145 for the offline preparation, R118 for the session, R121 for SD delivery and R123 for real worker placement.
 
 Resources bench rp2350
 
@@ -1069,6 +1071,46 @@ Implement sample preparation inside miniMIDI as well as in mMedia. Start with [R
 Deliver a portable streaming C++ converter and an explicit `Prepare` example that can read a selected instrument and write its playable copies through bounded file callbacks. Pin the code and a test vector early for R139 and R140. Exercise it natively and link it for RP2040 and RP2350, measuring the extra flash and RAM against matching builds without preparation. Compare the outputs with mMedia. Follow [the on-device checks](R9-NIGHT.md#prepare-on-minimidi).
 
 Follow [the pitch comparison](R9-NIGHT.md#prepare-higher-octaves). Reopen the result through the existing reader and measure bytes added, sustained read rate, missed audio, usable voices and sound quality. Separate savings from pitch preparation and changes to rate, bit depth or channels. Publish the interactive example and reproducible results with original fixtures. Pin a bank, generation command, checksums and a chord sweep for [both physical players](R9-NIGHT.md#prepared-samples-on-both-boards). Include the PCM24 source, its straight PCM16 equivalent and pitch-prepared PCM16. Try a roughly threefold storage budget. No board time or writes to Jill’s media.
+
+## R143 | usb-descriptors | M | Prepare the two USB clients and board builds for R122
+
+Requires R120 R127
+
+Resources offline
+
+Offline phase of R122 only. Build and exercise the paired Alpha and Charlie endpoints and separate test clients using the released transport fixtures. Cover the two-way markers, faults and drift checks. Hand off pinned binaries, commands and remaining assumptions for R122. The R109 measurements and exclusive physical claim come separately.
+
+## R144 | stack-boot | M | Prepare the quartet and allocation controls for R123
+
+Requires R104 R117 R119 R120
+
+Resources offline
+
+Offline phase of R123 only. Build the quartet endpoints and browser control path, rehearse a change under sustain and loss of one worker, and stage the dry fallback. Hand off pinned binaries, commands and remaining assumptions for R123. Preserve Delta’s resident update route. The R109 measurements and exclusive physical claim come separately.
+
+## R145 | virtual-rig | M | Prepare a browser performance session for R124
+
+Requires R110 R111 R116
+
+Resources offline
+
+Offline phase of R124 only. Rehearse browser join, destination changes, close under pedal and rejoin against the actual R110 rev 6 protocol using a simulated endpoint. Stage an interactive client and repeatable browser checks for the separate exclusive hardware pass. Identify unsupported operations.
+
+## R146 | mmedia | L | Perform from a single Waveshare RP2040-PiZero with the full USB profile and selectable board roles
+
+Requires R88 R120 R139
+
+Helpful R08 for Studio, R104 for worker control, R110 for player behaviour, R121 for two volumes, R134 for the instrument reader and R142 for sample preparation.
+
+Resources pizero
+
+Jill wants one installed, remotely recoverable build. Start from the R139 PiZero and merge the full R88 Studio device functions, including stereo USB audio both ways with feedback, the paired MIDI cables, serial Lua and read-only mass storage with a local Studio page. Include read-only access to the inserted SD on Jill's trusted computer alongside the flash volume, and let MIDI play real SD samples into USB audio while mounted. Preserve the built-in instrument, playable sampler, patching, sequencer, effects, Panic and explicit settings. Test the full device profile under simultaneous traffic. Reuse the PIO USB host path for external musical gear where feasible. Report endpoint, CPU, buffer and pin limits.
+
+Provide runtime base or follower selection with I²C discovery/control, synchronized TDM and local I²S. Implement working engines and a documented Waveshare pin map checked against the schematic and active SD, USB and recovery pins. Release outputs until explicitly selected and peers agree. Rehearse both directions, clock loss and fallback, showing any resource conflicts in the UI. Distinguish linked, simulated, internally looped and physically connected paths. This standalone board has no confirmed external bus peers.
+
+Load optional engines, voices, cache pages, display/workspace, routing and transport buffers on demand. Share memory between mutually exclusive users. Size at activation, release on exit, keep allocation off real-time callbacks and refuse an over-budget change without losing the previous playable state. Compare linker maps, runtime free memory and stack peaks before and after against Play139. Exercise repeated loads, mode changes, memory pressure and recovery. No silent reduction to Solo. Stage incrementally, finish with the strongest verified integrated image and identify gaps.
+
+Use the standalone procedure in [R9 tonight](R9-NIGHT.md#standalone-rp2040-pizero) on 3-3 only. Read-only card, watchdog, targeted BOOTSEL and verified serial recovery throughout. Verify the actual installed UF2, run host digital captures and MIDI/MSC checks, leave silent. Deliver the UF2 and concise play/role guide under /mnt/data, record the digest, evidence and final release. Play139 stays archived separately.
 
 ## R49 | probe-hub | L | Qualify four matching ports on a spare probe
 
@@ -1308,9 +1350,217 @@ Resources offline
 
 Jill has the WeAct in hand. Give her a single installable UF2 with the six Studio performances, MIDI, audio, browser controls and Lua. Retain normal USB device mode. Provide deliberate reboot and ROM BOOTSEL requests plus actual firmware upload, verification and activation independently via USB CDC and the reserved UART0 (GP32 TX, GP33 RX, confirm the board mapping). Include the uploader, exact instructions and a simple musical test. Exercise interrupted, invalid and successful installs, recovery and playback offline. Preserve remote recovery and a watchdog. State physical checks outstanding. Deliver files directly to Jill. No board access or R50 resumption. This preview is independent of the final release.
 
+## R147 | apc-emulator | M | Route MIDI channels in the Linux travel player
+
+Requires R101 R105
+
+Resources offline
+
+Build a separate Linux travel update using the existing player. Preserve channels and System events through decoding, map channel 1 to slot 1 and channel 10 to drums, keep APC control separate. Support editable channel mapping and instrument selection on a constrained player. Verify simultaneous keys and pads, note releases, existing demo and ARM cross-builds. Report available slots and limitations. Use the shared channel and voice decisions 10–11 in orchestration/docs/adr.
+
+## R148 | dsp-vm | M | Configure instrument loading and voice sharing
+
+Requires R64
+
+Resources offline
+
+Implement a portable allocation component and executable tests for the sixteen instrument slots. Start with one loaded, drums at ten. Support single and multi modes, refusal on insufficient memory, fixed limits, shared stealing and guaranteed minima with borrowing. Verify late releases, merged notes, pedal and allocation refusal. Hand off a reusable header with example and constraints. See performance decisions 10–11.
+
+## R149 | mmedia | M | Split keys and pads on the Waveshare travel firmware
+
+Requires R146
+
+Resources offline
+
+Produce a separate candidate UF2 from the staged Studio146 release with musical channel 1 and channel 10 split to keys and drums on one external cable. Preserve velocity, APC control protocol, Studio, SD and recovery. Share channel handling with Linux where possible. Verify offline build, binary identity, RAM and functional traces. State limits and leave the installed release untouched.
+
+## R150 | apc-emulator | S | Keep APC key gestures with the travel channel split
+
+Requires R147
+
+Resources offline
+
+Correct the R147 regression. Give the APC keybed its original focused routing and step editor where needed, preserve the normal channel split on other keyboards, check the Pico bridge still sends notes to its musical cable, and verify ARM builds and offline tests before packaging.
+
+## R151 | patchbay | S | Verify the two external channel maps and MIDI Thru
+
+Requires R87
+
+Resources offline
+
+Supply a shared portable C++ mapping component to implement performance decision 10 including many-to-many input and output channel assignment, channel-neutral internal streams, the separate System connection and transparent Thru. Test the MPK use case, active-channel indications, overlapping notes and clock isolation. Document integration boundaries.
+
+## R152 | apc-emulator | M | Build the P85 Wrap keyboard lab and shared key lights
+
+Requires R94
+
+Resources offline
+
+Jill requested a dedicated piano workbench. Compare a playable split under a command layer with a shorter controller, verify release order and zero through three pedals, then test model profile recall and strip feedback on and off. Share the musical engine with Pocket and show the pad palette on the recent APC keybeds. Keep real USB and physical strip validation separate.
+
+## R153 | p85-wrap | S | Play the piano through pedal gestures and recall a controller profile
+
+Requires R94
+
+Resources offline
+
+First incremental dedicated P85 Wrap panel. Verify the 88-key command map, a short keyboard with no pedals, controller profile recall, correct release order and optional virtual lights. Coordinator integrates into Pocket and the authenticated lab page.
+
+## R154 | android | S | Verify standalone Pocket and APC on Android
+
+Requires R153
+
+Resources offline
+
+The Android owner uses branch labs/android at /workspace/labs/android. Start from 551788e under labs/apc-emulator/pocket. Verify the signed build, touch APC, key lights, P85 Wrap and sample playback without a controller. Distinguish emulator results from phone, USB and screen-off behaviour. Record evidence and hand back through this ledger.
+
+## R155 | p85-wrap | L | Complete the P85 Wrap performance interface
+
+Requires R153
+
+Resources offline
+
+**Owner and outcome.** Jill wants a musician to play and configure miniMIDI from the piano alone. The dedicated p85-wrap owner has the full remaining interface, including its playable Labs experience, through completion. Deliver incrementally under this one round. The owner chooses the experiments, order, design and tests. Scale selection is one increment. No further assignment per feature is needed.
+
+**Reference.** Jill’s original `/mnt/data/P85-wrap-manual.pdf` defines the 88-key layout, modifiers, combinations, values and musical behaviour. `/mnt/data/miniMIDI-P85.html` illustrates the experience and includes proposals beyond the chart. R153 on labs/p85-wrap (2ecfc42), the integrated Pocket player (551788e), R152 browser evidence and R94 shared-state work are available to reuse. This brief supersedes the first-increment limits in BRIEF.md.
+
+**What a player can do.** Play both hands and keep the two middle octaves musical while editing. Select a half, store and recall the 24 presets, route to local sounds, drums or external MIDI, and control channel, bank, program, pitch and scale. Perform with and record the four arpeggiator patterns and five drum patterns, use the GM drum layout, and control click, tempo, meter and accents. Follow the chart for tap, hold, combined and reset actions. Changes must affect what plays or what leaves the MIDI port. A label alone counts as unfinished.
+
+**Portability.** Support configurable 88-key and shorter controllers with zero through three pedals. Recall profiles by USB identity where available and provide a practical alternative where it is unavailable. Keep the instrument usable without lights. Optional strip feedback should communicate the current key functions and musical state. Keyboard, pedal and controller changes must release cleanly.
+
+**Completion.** A musician can try the interface on a dedicated Labs page with the shared player, using simulated controls or a connected controller. Give a brief guide and reproducible evidence covering the chart, adapted profiles, musical results and integration. Identify the tested revision and reusable deliverables for Pocket and Android. Keep simulated strip and MIDI results distinct from real-device evidence. Work in the owner's checkout, respecting sibling ownership. Record any missing behaviour or integration blocker in a resumable hold. Leave physical validation for authorized hardware access.
+
+## R156 | p85-wrap | L | Take the complete P85 performance surface onto the portable player
+
+Requires R155
+
+Resources offline
+
+Read PARITY.md in the primary rounds folder. Own the portable P85 behaviour for the nine builds. Deliver the latest complete chart and controller profiles as a reusable implementation that also runs without a browser. Compare its gestures, patterns, timing, note releases, live mirroring and optional strip feedback against c687c5a. Include small keyboards and zero to three pedals. Hand the common player an executable interface with evidence and a resource budget.
+
+## R157 | apc-emulator | L | Share the current APC controls and feedback on every player
+
+Requires R152 R150
+
+Resources offline
+
+Read primary PARITY.md. Deliver the common portable APC surface using the current panel and real and simulated APC protocol. Preserve the playable pages, step view, pads, knobs, navigation, layers, key colours and feedback from applied state. Demonstrate page changes, disconnect and control from a second surface without losing the performance. Give the common player the same controller behaviour for a physical device or a screen. Include automatic playhead page following from PARITY.md in the portable player and current web APC views.
+
+## R158 | patchbay | L | Discover and patch physical and simulated devices through the same graph
+
+Requires R151
+
+Resources offline
+
+Read primary PARITY.md. Own shared discovery, capability reporting and routing for multiple MIDI, audio and storage endpoints. Deliver reusable code and tests with live adapter examples, saved routes, reconnection, defaults, channel maps, system messages, loop prevention, effects, and clean release. Make both simulated and attached endpoints individually usable through the same interfaces. Preserve the approved channel-neutral merge semantics.
+
+## R159 | dsp-vm | L | Run native and VM instruments and effects from one dynamic rack
+
+Requires R148
+
+Resources offline
+
+Read primary PARITY.md. Deliver shared executable native and VM instruments and effects, including FM and mixed chains. Reuse the existing engines. Demonstrate runtime load, swap, voice configuration, admission, recovery and meaningful render comparisons with small RAM, desktop and WebAssembly. Preserve releases and sounding parts. Expose measured resource demand and clear refusal reasons for integration.
+
+## R160 | sequencer | L | Sequence, record, loop and overdub a portable performance
+
+Requires R141
+
+Resources offline
+
+Read primary PARITY.md. Own reusable timing, sequence, audio tape and overdub support. Play a recorded loop after freeing the original instrument, play another instrument, overdub and recover. Demonstrate transport, sync, persistence, constrained buffers, storage streaming, end-of-loop continuity and clean failure. Hand the common player the tested implementation. Expose the applied transport position for shared sequencer page following in PARITY.md.
+
+## R161 | object-store | L | Load the same project and samples from any available storage
+
+Requires R140 R142
+
+Resources offline
+
+Read primary PARITY.md. Own portable project and asset storage, sampler and streaming integration. Reuse portable files, prepared samples, SoundFont and Decent Sampler work. Demonstrate real imports, short and long samples, persistence, media loss and recovery on file and simulated block backends. Provide redistributable fixtures, project exchange and bounded working sets for the common player.
+
+## R162 | probe-hub | L | Play and navigate from the Waveshare LCD HAT
+
+Requires R146 R147
+
+Resources offline
+
+Read primary PARITY.md. Own the HAT display, buttons and joystick as a shared surface with real drivers for Waveshare RP2040-PiZero, Linux Pi Zero and Zero 2 W. Verify physical pin mapping, SD and USB coexistence and SPI, I²S and TDM conflicts. Demonstrate useful status, navigation and performance actions in simulation with display captures and input replay. Keep headless operation available. Deliver buildable adapters and supported wiring guidance.
+
+## R163 | stack-boot | L | Make the four RP boards host and discover external gear
+
+Requires R158
+
+Resources offline
+
+Read primary PARITY.md. Own deployable RP I/O adapters and board profiles across Waveshare RP2040-PiZero, WeAct RP2350B, RP2040-Zero and YD-RP2040. Integrate USB host, hub, device, MIDI, audio, storage and available board buses with the common discovery graph. Verify resource allocation, conflicts, fallback transports, hotplug and update paths in builds and simulation. Document physical prerequisites for each profile.
+
+## R164 | virtual-rig | L | Assemble one portable miniMIDI player and reference performance
+
+Requires R156 R157 R158 R159 R160 R161
+
+Resources offline
+
+Read primary PARITY.md. Own common integration. Deliver one working portable runtime consuming all six handoffs, including a saved reference project and deterministic input replay usable by every target owner. Resolve real interface mismatches. Verify native, WebAssembly and constrained RP builds. Show full musical behaviour, resource admission and failure recovery. Publish the exact common revision and runnable reuse instructions in the handoff. Pin the requirements, project and replay baseline from docs/one-minimidi.md for the release record. Include the four-row sequencer page-follow test from PARITY.md in the common replay.
+
+## R165 | mmedia | L | Ship Waveshare RP2040-PiZero with the common player and HAT
+
+Requires R149 R162 R163 R164
+
+Resources offline
+
+Read primary PARITY.md. Deliver the integrated Waveshare RP2040-PiZero UF2 with the full common performance, native USB profile and host options, microSD, bus roles, display and controls. Exercise the common suite, HAT present and absent, storage and recovery. Report linked RAM and flash, remaining headroom and runtime constraints.
+
+## R166 | stack-boot | L | Ship WeAct RP2350B, RP2040-Zero and YD-RP2040 builds
+
+Requires R163 R164
+
+Resources offline
+
+Read primary PARITY.md. Deliver three independently verified standalone firmware artifacts from the same player and board profiles. Test each through the common performance, host and device paths, resource and recovery cases. Respect actual memory and board differences, including optional PSRAM and unpopulated peripherals. Keep each release and its evidence distinct.
+
+## R167 | virtual-rig | L | Play the shared performance across the WebSocket MIDI Room
+
+Requires R164 R11
+
+Resources offline
+
+Read primary PARITY.md. Integrate into the real WebSocket MIDI Room. Show separate clients playing through the same controls, physical or simulated adapters, shared performance state and local navigation. Exercise reconnect, feedback, local permission boundaries, audio and storage access and the common replay. Deliver the usable room and repeatable browser evidence.
+
+## R168 | usb-descriptors | L | Bring the shared player and surfaces to miniMIDI Studio
+
+Requires R164 R08
+
+Resources offline
+
+Read primary PARITY.md. Integrate into miniMIDI Studio for browser-only and connected operation. Preserve project editing, load and save, live device selection and existing Studio workflows. Verify the common replay in WASM and against the connected protocol with simulated devices. Ship the working application and offline bundle.
+
+## R169 | apc-emulator | L | Ship the same headless performance on Linux Zero and Zero 2 W
+
+Requires R162 R164
+
+Resources offline
+
+Read primary PARITY.md. Deliver matching installable Linux builds for the original ARMv6 Pi Zero and Pi Zero 2 W with native discovery, storage, audio, controllers and optional HAT. Preserve travel startup, network recovery and headless controls. Run both architecture builds under emulation, compare the common performance and provide separate install and rollback instructions without altering any live Pi.
+
+## R170 | android | L | Ship native Android with the full portable performance
+
+Requires R164 R154
+
+Resources offline
+
+Read primary PARITY.md. Deliver a signed ARM64 APK with the latest P85 and APC, native audio engine, standalone touchscreen playing, USB and virtual endpoints, device storage and sample access. Exercise the common performance, WebView compatibility, lifecycle and screen-off controller use. Include emulator evidence and separate physical-device limitations.
+
+## R171 | patchbay | L | Verify the nine releases against one performance
+
+Requires R165 R166 R167 R168 R169 R170
+
+Resources offline
+
+Read primary PARITY.md. Independently validate the nine target artifacts, common project interchange, controls, discovery, recovery, resource reports and musical results. Resolve integration discrepancies with their owners through the ledger. Produce one navigable release index with runnable artifacts, checksums, source revisions, evidence and honest per-target limits. Use docs/build-record.md to compare all nine rows against the same six reference checks and list stale or missing results explicitly. Hold unresolved parity failures for correction. Verify automatic sequencer page following across all relevant surfaces as specified in PARITY.md.
+
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
-Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142
+Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171
 
 Resources bench rp2350
 

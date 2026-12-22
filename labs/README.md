@@ -4,6 +4,8 @@
 
 Press **Simulate Pico** in Studio to play without hardware. The [public gallery](https://nevynit.github.io/miniMIDI-v2/) runs static builds of the musical workbenches and Probe Hub simulator. The physical bench and server tools stay behind the Labs login. [How to refresh the site](../docs/showcase/README.md)
 
+The [shared requirements](../docs/one-minimidi.md) describe how these modules work together across platforms.
+
 These experiments build on the original miniMIDI code and turn unfinished ideas into reusable modules.
 
 ```text

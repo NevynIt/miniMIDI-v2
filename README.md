@@ -10,6 +10,8 @@ In **Studio**, turn your volume down, choose **Enable sound** and press **Simula
 
 ## miniMIDI Labs
 
+[**One miniMIDI experience**](docs/one-minimidi.md) describes what should stay the same when you move a performance between a board, browser, Linux Pi and Android. See [how builds are compared](docs/one-minimidi.md#reference-performance).
+
 Choose **Enable sound** once to listen across the demos. **Mute sound** silences the other Labs tabs too.
 
 [**Play APC Live**](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/) with the virtual keys or connect an APC Key 25 mk2. Try [four drum velocities](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/#pads), [edit a 32-step phrase](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/#brightness) or [read the controls and board guide](labs/apc-emulator/performance/README.md).

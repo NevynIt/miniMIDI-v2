@@ -1,6 +1,8 @@
 # miniMIDI Labs — agent guidance
 
-**Design for [RP2350 and 8 MiB PSRAM](orchestration/rounds/TARGET.md)** across all application labs and simulated rigs. Check the [handback](environment/BENCH.md) and current assignment before any use. External memory remains a model until verified.
+Use [One miniMIDI experience](../docs/one-minimidi.md) for shared behaviour. For a cross-platform change, check the affected surfaces and update the common replay expectation. Report gaps and the tested revision in the existing handoff. A focused experiment stays within its assigned scope.
+
+Use [RP2350 and 8 MiB PSRAM](orchestration/rounds/TARGET.md) as the expanded hardware design target. For each build, use its actual resource budget. Check the [handback](environment/BENCH.md) and current assignment before any use. External memory remains a model until verified.
 
 For a [queued follow-up](orchestration/rounds/README.md), the selected round defines this session's scope and acceptance checks. Read the underlying lab brief for context. Jill can start rounds directly with each lab or through the coordinator. Different IDs can run in parallel. Use the primary helper at `/workspace/miniMIDI-v2/labs/orchestration/rounds/rounds.py` to claim your round once or verify the coordinator's claim. Share evidence and stop after reporting. The full lab deliverables below apply to full lab assignments.
 
