@@ -1,6 +1,6 @@
 // The preference belongs to this origin. The output belongs to this document.
 // Neither a restore nor a storage event may create or resume an audio context.
-export function soundToggle({start, stop, warn, changed, wake, hide = false, options = {}}) {
+export function soundToggle({start, stop, warn, changed, wake, canStart, hide = false, options = {}}) {
   const button = document.querySelector('button[data-sound]')
   const key = 'minimidi.sound'
   let session, enabled = false, localOnly = false
@@ -50,7 +50,7 @@ export function soundToggle({start, stop, warn, changed, wake, hide = false, opt
     finally { old.context.close().catch(()=>{}) }
   }
   function activate() {
-    if (!enabled || button.disabled || session) return
+    if (!enabled || button.disabled || session || (canStart && !canStart())) return
     let context
     try {
       context = new AudioContext({latencyHint:'interactive', ...options})

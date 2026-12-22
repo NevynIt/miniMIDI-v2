@@ -85,3 +85,8 @@ export function soundfont(pcm, patchName) {
     ),
   );
 }
+
+// Shared RIFF writers for the R134 original comparison instruments.
+export function riffWriters() {
+  return { join, u, l, chunk, list, name };
+}

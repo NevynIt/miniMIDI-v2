@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Reed · Stack Boot · miniMIDI</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="sound.js"></script>
+<header><nav><a href="../" aria-label="miniMIDI Labs index"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><path d="M3 19V12M9 5V27M15 10V22M21 2V30M27 8V24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>miniMIDI</a><span>Stack Boot</span><small>R137 · RP2040</small><button id="sound" aria-pressed="false">Enable sound</button></nav></header>
+<div class="sound-status" role="status" id="soundStatus"></div>
+<style>
+main{max-width:860px}
+main>a{margin-top:22px;color:var(--mint);font-size:16px}
+h2{margin:26px 0 6px}
+p{max-width:76ch}
+#scope{display:block;width:100%;height:145px;background:#0a1012;border:1px solid var(--edge);border-radius:8px;margin:12px 0}
+#bar{display:flex;gap:14px;align-items:end;flex-wrap:wrap;margin-top:18px}
+#bar label{flex:1;min-width:170px}
+#bar button{width:auto}
+#reading{font-variant-numeric:tabular-nums;color:var(--mint)}
+</style>
+<main>
+<a href="./">← Stack Boot experiments</a>
+<h1>Pocket Reed</h1>
+<p>One USB cable carried MIDI notes to a Waveshare RP2040-PiZero and brought back a quarter second of digital samples for each note. Try the three strikes we tested.</p>
+<div id="bar">
+<label>Test phrase
+<select id="take"><option value="all">D4 · A4 · D4</option><option value="62">D4 · velocity 72</option><option value="69">A4 · velocity 108</option></select></label>
+<button disabled data-preview="reed137">Play preview</button>
+</div>
+<svg id="scope" viewBox="0 0 720 144" preserveAspectRatio="none" role="img" aria-label="Amplitude envelope of the selected notes">
+<path d="M0 72 H720" stroke="#51666a"/>
+<path id="wave" stroke="currentColor" fill="none"/>
+</svg>
+<p id="reading" role="status"></p>
+<p>The browser recreates the board’s triangle voice. The board stayed silent. All <b>36,000 samples</b> matched the reference, including the repeated D4. Note-off and All Sound Off each cleared the entire buffer.</p>
+<h2>Could we update it without touching it?</h2>
+<p>Yes. The USB serial command restarted the PiZero in its ROM loader. We checked the flash identity on the same physical port, verified the image after writing it and got 20 of 20 replies after reboot. Both the original recovery image and the musical build passed.</p>
+<h2>What did the card contain?</h2>
+<p>Three verified WAV files held 24-bit stereo PCM at 48 kHz. We read two KiB from each twice and compared the bytes. All three comparisons passed. The card stayed read-only and its recordings stay private. The preview uses the built-in voice.</p>
+<h2>What remains untested?</h2>
+<p>The board rendered into memory. Continuous audio streaming and playing samples from the card during USB traffic require separate tests.</p>
+</main>
+<script>
+const take=document.getElementById('take');
+const keys={62:72,69:108};
+function note(key){
+  const step=Math.round(440*2**((key-69)/12)*2**32/48000);
+  return Int16Array.from({length:12000},(_,i)=>{
+    const a=(i*step)>>>16;
+    const wave=Math.min(a,65535-a)-16384;
+    const env=i<240?i*48:12000-i;
+    return Math.trunc(Math.trunc(wave*keys[key]/256)*env/12000);
+  });
+}
+function selected(){
+  return (take.value==='all'?[62,69,62]:[Number(take.value)]).map(note);
+}
+function display(){
+  const notes=selected(),size=notes.length*12000;
+  let path='',peak=0;
+  for(let x=0;x<720;x++){
+    let lo=0,hi=0;
+    for(let i=Math.floor(x*size/720);i<Math.floor((x+1)*size/720);i++){
+      const v=notes[Math.floor(i/12000)][i%12000];
+      peak=Math.max(peak,Math.abs(v));
+      lo=Math.min(lo,v);hi=Math.max(hi,v);
+    }
+    path+='M'+x+' '+(72-hi/105)+'V'+(72-lo/105);
+  }
+  document.getElementById('wave').setAttribute('d',path);
+  document.getElementById('reading').textContent=size.toLocaleString('en')+' frames · '+size/48+' ms · peak '+peak+' / 32,768';
+}
+take.onchange=display;
+window.pocketPreview=()=>{
+  const notes=selected();
+  return Float32Array.from({length:12000*notes.length},(_,i)=>notes[Math.floor(i/12000)][i%12000]/32768);
+};
+display();
+</script>
+</html>

@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Eight bars, four boards · miniMIDI R9</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Hear Alpha and Delta play the same eight bars, then explore 37 illustrated experiments and the 75 proposals behind them."
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="explorer.js"></script>
+  </head>
+  <body>
+    <svg class="svgdefs" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="inkgrain" patternUnits="userSpaceOnUse" width="19" height="23">
+          <path
+            stroke="#fff9cd"
+            stroke-linecap="round"
+            stroke-dasharray=".1 4.1 .2 3.2 .1 6"
+            d="M1 1L18 17M3 19L16 2M0 10L11 21M11 1L17 8M18 21L2 4"
+          />
+        </pattern>
+      </defs>
+    </svg>
+    <main>
+      <header class="titlebar">
+        <a class="brand" href="../../" aria-label="miniMIDI Labs">
+          <svg width="25" height="25" viewBox="0 0 26 26" aria-hidden="true">
+            <path
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"
+            />
+          </svg>
+          miniMIDI
+        </a>
+        <span class="dated">R9 snapshot · 22 Dec 2026 · 00:19 Rome</span>
+        <button id="sound" type="button" aria-pressed="false">Enable sound</button>
+      </header>
+      <div class="canopy">
+        <div class="intro">
+          <div class="strap">12 labs &nbsp;·&nbsp; 75 ideas &nbsp;·&nbsp; 37 rounds</div>
+          <h1>
+            Eight bars,
+            <br />
+            <i>four boards</i>
+          </h1>
+          <p>
+            Hold a chord on Alpha. In the third bar, Delta answers with four notes. Alpha sent the duet over
+            USB. Can the whole band play through one speaker with the computer gone?
+          </p>
+          <div class="headline">
+            <a href="#collection">Explore the experiments</a>
+            <a href="#method">How we chose</a>
+            <a href="poster.png" download="miniMIDI-37-prints.png">Download the poster</a>
+          </div>
+          <p class="smalltag">17 finished &nbsp;·&nbsp; 3 running &nbsp;·&nbsp; 17 still to start</p>
+        </div>
+        <figure class="opening">
+          <img
+            src="cover.png"
+            width="1536"
+            height="1024"
+            alt="A player at a pad keyboard sends a gold four-note phrase across four teal boards toward one speaker."
+          />
+          <figcaption>
+            The night’s goal was a playable instrument that could travel with the panel.
+          </figcaption>
+        </figure>
+      </div>
+      <figure class="listen">
+        <div class="controllers">
+          <div><h2>Listen for the reply</h2></div>
+          <div role="group" aria-label="Choose the arrangement">
+            <button data-take="0" aria-pressed="true">Alpha + Delta</button>
+            <button data-take="1" aria-pressed="false">Alpha alone</button>
+          </div>
+          <div>
+            <button id="listen" aria-pressed="false">Play</button>
+            <button id="stop">Stop</button>
+          </div>
+        </div>
+        <div id="tracks" aria-label="Choose your starting bar"></div>
+        <div class="meter">
+          <span id="positionTime"></span>
+          <span id="cue"></span>
+        </div>
+        <figcaption>
+          Choose bar 3, start playback and switch takes to hear the Bell reply against the same backing,
+          rendered offline from the R105 player.
+        </figcaption>
+      </figure>
+      <section id="collection">
+        <div class="overline">
+          <div><h2>Inside the set</h2></div>
+          <div class="switch" aria-label="What to explore">
+            <button id="showrounds" aria-pressed="true">37 experiments</button>
+            <button id="showideas" aria-pressed="false">75 proposals</button>
+          </div>
+        </div>
+        <div id="legendtests">
+          <button type="button" class="update" data-entry="R131">
+            <b>Panel check · R131 ↗</b>
+            The hub found Bravo and the USB sound card. The local speaker stayed off and the SD card gave no
+            reply.
+          </button>
+          <p class="introline">
+            <a href="../r135/#r110">Read the R110 travel card</a> for the installed player.
+            Open a print below to explore the earlier experiments and the ideas behind them.
+          </p>
+          <div class="counts">
+            <button data-tab="tests" data-filter="done">
+              <strong>17</strong>
+              finished rounds
+            </button>
+            <button data-tab="tests" data-filter="active">
+              <strong>3</strong>
+              running at snapshot
+            </button>
+            <button data-tab="tests" data-filter="new">
+              <strong>17</strong>
+              still to start
+            </button>
+          </div>
+        </div>
+        <div id="legendideas" hidden>
+          <p class="introline">
+            Each proposal contributes one central question. A shared trial can answer several teams’
+            questions. Open an idea to see the original title and follow its routes into the programme.
+          </p>
+          <div class="counts">
+            <button data-tab="ideas" data-filter="K">
+              <strong>61</strong>
+              core ideas kept
+            </button>
+            <button data-tab="ideas" data-filter="P">
+              <strong>12</strong>
+              narrowed
+            </button>
+            <button data-tab="ideas" data-filter="D">
+              <strong>2</strong>
+              set aside
+            </button>
+          </div>
+        </div>
+        <div class="filterbox">
+          <label>
+            Find a title, part or ID
+            <input type="search" id="q" placeholder="Try Delta or R123" />
+          </label>
+          <label>
+            Team
+            <select id="who"></select>
+          </label>
+          <label>
+            Show
+            <select id="which"></select>
+          </label>
+          <label id="groupLabel">
+            Chapter
+            <select id="chapter"></select>
+          </label>
+          <button id="reset">Clear filters</button>
+        </div>
+        <output class="smalltag" id="found" aria-live="polite"></output>
+        <div id="prints"></div>
+      </section>
+      <section class="sources" id="method" aria-label="How the proposals were counted and sources">
+        <div>
+          <b>What we combined</b>
+          <p>
+            The 12 labs wrote an initial note each, reviewed one another and expanded their proposals. The
+            first 19 rounds stayed. Seventeen more and a separate wiring recheck brought the total to 37.
+            Fourteen need the panel. The other 23 can run offline.
+          </p>
+          <p>
+            Grouping the 75 proposals by musical question kept 61 central tests, narrowed 12 and set 2 aside.
+            Subtests and alternative implementations stay with their parent. These are editorial judgments
+            about scope. A finished trial can still record a failure.
+          </p>
+          <div class="listening">
+            <button data-tab="ideas" data-filter="P">See what changed</button>
+            <button data-tab="ideas" data-filter="D">See both omissions</button>
+          </div>
+        </div>
+        <div>
+          <b>How to read the evidence</b>
+          <p>
+            Snapshot from the primary R9 night plan, round history and 12 expanded submissions. The final two
+            experiments cover installing the player and having a second person try it. Some successful ideas
+            may stay separate from the instrument.
+          </p>
+          <p>
+            The two stereo examples come from APC Emulator’s R105 reference player at revision 64061fdd9210.
+            The duet matched Alpha’s USB checksums in all eight bars. Only bars three and four differ from the
+            solo take. The artwork depicts each proposal. Open a print to see what the team tested.
+          </p>
+          <p>
+            <a href="../live/">APC Live</a>
+            &nbsp; · &nbsp;
+            <a href="../../sequencer/">Sequencer</a>
+          </p>
+        </div>
+      </section>
+    </main>
+    <dialog id="viewer" class="reader" aria-labelledby="picname">
+      <nav aria-label="Experiment navigation">
+        <button id="back" hidden>Back</button>
+        <span id="position"></span>
+        <button id="previous">Prev</button>
+        <button id="next">Next</button>
+        <button id="close">Close</button>
+      </nav>
+      <figure>
+        <div id="large"></div>
+        <figcaption id="picinfo">Selected experiment</figcaption>
+      </figure>
+      <h2 id="picname">The first duet</h2>
+      <p id="picbody"></p>
+      <div class="kicker" id="original"></div>
+      <p id="prompt"></p>
+      <p id="why"></p>
+      <h3 id="linksTitle">Ideas behind this round</h3>
+      <div id="related"></div>
+    </dialog>
+  </body>
+</html>

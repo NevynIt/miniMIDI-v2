@@ -160,6 +160,9 @@ header {
   text-decoration: none;
   color: inherit;
 }
+#reflections,
+#still,
+#quartet,
 #first-keys,
 #release,
 #unison {
@@ -172,9 +175,21 @@ header {
 #release {
   color: var(--mint);
 }
+#reflections {
+  color: #dfef81;
+}
+#still {
+  color: #cebbff;
+}
+#quartet {
+  color: #b7caff;
+}
 #demos {
   gap: 20px;
 }
+#reflections:hover,
+#still:hover,
+#quartet:hover,
 #first-keys:hover,
 #release:hover,
 #unison:hover {
@@ -1277,11 +1292,11 @@ footer a {
   margin-top: 12px;
 }
 
-@media (max-width: 1170px) {
+@media (max-width: 1570px) {
   .bar, #demos {gap: 14px}
   #demos span {display:none}
 }
-@media (max-width: 995px) {
+@media (max-width: 1340px) {
   .bar {
     height: auto;
     padding-block: 9px;
@@ -1304,9 +1319,20 @@ footer a {
     display: none;
   }
 }
-@media (max-width: 390px) {
+@media (max-width: 480px) {
   #demos span {display:none}
   .bar {column-gap:4px}
+}
+@media (max-width: 400px) {
+  #demos {gap: 5px 13px; font-size: 12px}
+}
+@media (max-width: 747px) {
+  #demos {display:flex;flex-wrap:wrap;gap:0 15px}
+  #demos[hidden] {display:none}
+  #demos span {display:none}
+}
+@media (max-width: 595px) {
+  #demos {max-width:300px;margin-inline:auto;gap:0 20px}
 }
 </style>
 <style>/* One browser monitor. Keep the action readable even in the narrowest header. */
@@ -1369,6 +1395,9 @@ SOFTWARE.
   <h1><i>/</i> Patchbay</h1>
   <div class="gap"></div>
   <nav id="demos" aria-label="Patchbay demos" hidden>
+    <a id="reflections" href="./r130/">Reflections ↗</a>
+    <a id="still" href="./r100/">Still playing ↗</a>
+    <a id="quartet" href="./r117/">Quartet ↗</a>
     <a id="unison" href="./r75/"><span>Play </span>Unison ↗</a>
     <a id="release" href="./r77/"><span>Note-off </span>A/B ↗</a>
     <a id="first-keys" href="./r87/">First Keys ↗</a>

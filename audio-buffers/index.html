@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Switchback · miniMIDI Audio Buffers</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=69de2071052ff444">
+<link rel="stylesheet" href="style.css?v=02170bb5821a033e">
 </head>
 <body>
 <header class="lab-header">
@@ -24,6 +24,9 @@
 
 <nav aria-label="Audio Buffers experiments">
   <a class="mono" href="#switchback" aria-label="R02 Switchback" title="R02 Switchback">R02</a>
+  <a class="mono r109-link" href="#r109" aria-label="R109 Wired R9" title="R109 Wired R9">R109</a>
+  <a class="mono r120-link" href="#r120" aria-label="R120 Rack and bridge" title="R120 Rack and bridge">R120</a>
+  <a class="mono r97-link" href="#r97" aria-label="R97 Speaker" title="R97 Speaker">R97</a>
   <a class="mono r81-link" href="#r81" aria-label="R81 Gaps" title="R81 Gaps">R81</a>
   <a class="mono r39-link" href="#r39" aria-label="R39 GP4" title="R39 GP4">R39</a>
   <a class="mono r42-link" href="#r42" aria-label="R42 Update" title="R42 Update">R42</a>
@@ -103,6 +106,125 @@
       <p>Playback uses the same C++ instrument, rings and TDM messages in WebAssembly. The long jobs replay the measured send decisions. All four channels, including timing markers, matched the corresponding captures byte for byte in offline checks. The browser plays only the selected audio track.</p>
     </details>
   </section>
+  <section id="r109" aria-labelledby="wire-title">
+  <div class="r37-row"><strong class="mono">R109 &nbsp; / &nbsp; WIRED R9 · DIGITAL</strong><a href="#r120">Try the rack ↓</a></div>
+  <h2 id="wire-title">What drops out when a board stops?</h2>
+  <p>Bravo plays an octave. Charlie adds an echo. Each has a separate wire, so either can leave without interrupting the other. Alpha supplies the clocks for all three.</p>
+  <div class="r37-panel">
+    <div class="r37-row">
+      <div id="wire-tests" class="r37-marks" role="group" aria-label="Recorded panel trial">
+        <button value="113">Stop Bravo</button><button value="112">Stop Charlie</button>
+        <button value="114">Stop Alpha</button><button value="115">Restart all</button>
+      </div>
+      <span class="mono">ALPHA RECEIVER · FIRST 2 s</span>
+    </div>
+    <div id="wire-tracks">
+      <div><strong>Alpha · GP4</strong><span><i></i></span><output></output></div>
+      <div><strong>Bravo · GP6</strong><span><i></i></span><output></output></div>
+      <div><strong>Charlie · GP5</strong><span><i></i></span><output></output></div>
+    </div>
+    <p id="wire-story" role="status">Each coloured bar shows how long Alpha accepted the signal.</p>
+  </div>
+  <h3>One tick changed the return</h3>
+  <p>Alpha sometimes misread Charlie while the other receivers agreed. We moved just Alpha’s GP5 read by one processor tick, about 8.33 ns. The table counts rejected 1 ms blocks in the phase tests with the program running in SRAM.</p>
+  <div id="wire-phase">
+    <div>+2 ticks<strong>2,000 / 2,000</strong></div>
+    <div>+3 ticks<strong>2 / 32,000</strong></div>
+    <div>+4 ticks<strong>0 / 206,000</strong></div>
+    <div>+5 ticks<strong>139 / 2,000</strong></div>
+  </div>
+  <details>
+    <summary>What passed on the physical boards?</summary>
+    <p>After reboot, all three boards checked all three wires for two minutes. Each wire carried 5,760,000 frames. There were no rejected blocks, late sends or deadline misses. Delta answered all 3,749 control exchanges on GP2/3. It never drove an audio wire.</p>
+    <p>With the original flash build, Bravo and Charlie took as long as 2,454 and 2,526 µs and missed five sends between them on a cold start. Running the test code in SRAM brought the peak service times to 392 µs on Alpha, 558 µs on Bravo and 619 µs on Charlie in the two-minute trial. Each block allows 1,000 µs.</p>
+    <p>The phase totals combine uninterrupted trials of different lengths. Only the GP5 receiver on Alpha used four ticks after the observed rising edge. This setting applies to this panel at 120 MHz. The fixture carried tagged impulses and MIDI. The music above is a browser reconstruction. No speaker, microphone or USB audio stream was tested.</p>
+  </details>
+</section>
+
+  <section id="r120" aria-labelledby="rack-title">
+  <div class="r37-row"><strong class="mono">R120 &nbsp; / &nbsp; R9 · OFFLINE REHEARSAL</strong><a href="#r97">Speaker replay ↓</a></div>
+  <h2 id="rack-title">Can you hear the downbeat coming?</h2>
+  <p>Alpha plays a hit. Bravo answers an octave higher. Charlie reverses a quarter second of the hit to lead the band back in. Solo a row, then try losing Charlie’s echo.</p>
+  <div class="r37-panel">
+    <div class="r37-row">
+      <div id="rack-faults" class="r37-marks" role="group" aria-label="Transport condition">
+        <button value="0">All connected</button>
+        <button value="1">One late block</button>
+        <button value="2">Echo drops out</button>
+        <button value="3">Charlie restarts</button>
+      </div>
+      <span class="mono">48 kHz · 1 ms blocks</span>
+    </div>
+    <div id="rack-grid" role="group" aria-label="Choose the mix or solo a row">
+      <div class="rack-scale mono" aria-hidden="true"><span>0</span><span>0.5</span><b>Return · 1 s</b><span>1.5</span><span>2 s</span></div>
+      <button value="0"><span>Rack mix<small>A + B + C</small></span><canvas aria-hidden="true"></canvas></button>
+      <button value="1"><span>Alpha · Dry<small>GP4 &nbsp; 2/3</small></span><canvas aria-hidden="true"></canvas></button>
+      <button value="2"><span>Bravo · Octave<small>GP6 &nbsp; 2/3</small></span><canvas aria-hidden="true"></canvas></button>
+      <button value="3"><span>Charlie · Echo<small>GP5 &nbsp; 2/3</small></span><canvas aria-hidden="true"></canvas></button>
+      <button value="4"><span>Charlie · Reverse<small>GP5 &nbsp; 8/9</small></span><canvas aria-hidden="true"></canvas></button>
+      <div class="rack-bridge">
+        <strong>Stereo bridge</strong>
+        <label>Route
+          <select id="rack-route">
+            <option value="0">Straight</option><option value="1">Swap L and R</option>
+            <option value="2">Left only</option><option value="3">Right only</option>
+            <option value="4">Mix to both</option>
+          </select>
+        </label>
+      </div>
+      <button value="5"><span>Alpha → Charlie<small>GP4 &nbsp; 6/7</small></span><canvas aria-hidden="true"></canvas></button>
+      <button value="6"><span>Charlie → Alpha<small>GP5 &nbsp; 6/7</small></span><canvas aria-hidden="true"></canvas></button>
+      <div id="rack-head" hidden></div>
+    </div>
+    <div id="rack-stats" class="mono"><span>Rejected C blocks <b></b></span><span>Missing echo <b></b></span><span>Reverse present <b></b></span></div>
+    <p id="rack-story" role="status">Loading the digital rehearsal…</p>
+  </div>
+  <details>
+    <summary>What the three wires carry</summary>
+    <p>Alpha alone supplies GP8 and GP9 clocks. Each data wire carries 16 slots of 16 bits every 48 kHz frame. A pair holds left and right. Slots 2/3 carry the main parts, 4/5 the send or bypass, 6/7 the independent stereo bridge, and 8/9 the captured hit and its reverse. Slot 15 stays zero. Delta never transmits on these wires.</p>
+    <p>In this two-second arrangement the R97 digital recording supplies the hit. A note or send in block 100 returns at the same sample offset in block 103. Charlie adds 122 ms for an echo exactly one sixteenth later at 120 BPM. The reverse ends at frame 575,999. Each bridge direction carries a different pair of excerpts, outside the rack mix. The upper trace in each row is left.</p>
+    <p>The browser runs the C++ encoder, worker adapters and decoder. In separate offline checks, all three simulated wires passed 120,000 blocks each. Varying USB packets between 47 and 49 frames kept the model in range at offsets through ±600 ppm. R109 above measures the physical R9 link. USB feedback and speaker output remain separate tests.</p>
+  </details>
+</section>
+
+  <section id="r97" aria-labelledby="speaker-title">
+  <div class="r37-row"><strong class="mono">R97 &nbsp; / &nbsp; APC LIVE · OFFLINE</strong><a href="#r81">Shared wire ↓</a></div>
+  <h2 id="speaker-title">What gets through after Panic?</h2>
+  <p>Play the same band four ways. In the Panic replay, both audio banks are full when the transfer stalls. Shift + Stop cuts the data line. Only a fresh Play brings the band back.</p>
+  <div class="r37-panel">
+    <div class="r37-row">
+      <div id="speaker-cases" class="r37-marks" role="group" aria-label="Speaker replay">
+        <button value="band">Full band</button>
+        <button value="zeros">Written zeros</button>
+        <button value="late">Missed refills</button>
+        <button value="panic">Shift + Stop</button>
+      </div>
+      <span class="mono">MONO · 48 kHz</span>
+    </div>
+    <div id="speaker-chart" role="img">
+      <svg viewBox="0 -100 2000 200" preserveAspectRatio="none" aria-hidden="true">
+        <path id="speaker-wave" fill="none" stroke="#cafa81" stroke-width="1.1"></path>
+      </svg>
+      <div id="speaker-gap"><span class="mono"></span></div>
+      <div id="speaker-head" hidden></div>
+    </div>
+    <div class="axis mono" aria-hidden="true"><span>0</span><span>0.5</span><span>1.0</span><span>1.5</span><span>2 s</span></div>
+    <dl id="speaker-counts">
+      <div><dt>Zero starts</dt><dd id="speaker-primes"></dd></div>
+      <div><dt>Written zeros</dt><dd id="speaker-silence"></dd></div>
+      <div><dt>Missed refills</dt><dd id="speaker-starved"></dd></div>
+      <div><dt>Discarded banks</dt><dd id="speaker-discarded"></dd></div>
+    </dl>
+    <p id="speaker-story" role="status"></p>
+  </div>
+  <details>
+    <summary>How the offline checks work</summary>
+    <p>Each block contains 48 stereo frames after effects. The player averages left and right in 32 bits and limits the result. The speaker gets the same mono sample in both I²S slots. The preview uses a digital ceiling of 8,192 counts.</p>
+    <p>We stopped a simulated transfer at every one of the 48 sample positions while all 128 event slots were full. In all 48 cases the model forced the data line low before queue handling, discarded both banks and cleared late data. A held key, Record and page changes stayed silent.</p>
+    <p>We also decoded the assembled PIO program. Each of 111 empty FIFO frames produced two zero slots. The WeAct firmware linked offline. Physical pin timing, acoustic level and speaker latency remain unmeasured here.</p>
+  </details>
+</section>
+
   <section id="r81" aria-labelledby="group-title">
   <div class="r37-row"><strong class="mono">R81 &nbsp; / &nbsp; GROUPED PCM16</strong><a href="#r39">Original handoffs ↓</a></div>
   <h2 id="group-title">How much fits on one wire?</h2>
@@ -477,6 +599,6 @@
   <a class="tape-link" href="tape.html">R15 · Compare two tape loops at the five-minute wrap →</a>
 </main>
 <script src="engine.js?v=acea5e24592bdae8"></script>
-<script src="app.js?v=d0f5ebed3c90e3da"></script>
+<script src="app.js?v=3bf0e51a1ba259b9"></script>
 </body>
 </html>

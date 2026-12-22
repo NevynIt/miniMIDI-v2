@@ -1,0 +1,65 @@
+{
+  "build": "R110 rev 6",
+  "sample_rate_hz": 48000,
+  "block_frames": 48,
+  "takes": [
+    {
+      "name": "Local cue",
+      "music_packets": 16000,
+      "minimum_queue_blocks": 12,
+      "underruns": 0,
+      "missed_frames": 0,
+      "worst_render_us": 1162,
+      "renders_over_1ms": 22,
+      "packet_digest": "f4ced78e"
+    },
+    {
+      "name": "Native panel",
+      "music_packets": 16000,
+      "minimum_queue_blocks": 12,
+      "underruns": 0,
+      "missed_frames": 0,
+      "worst_render_us": 1134,
+      "renders_over_1ms": 28,
+      "packet_digest": "f4ced78e"
+    }
+  ],
+  "presets": [
+    {
+      "name": "SoundFont",
+      "preparation_us": 231804,
+      "preload_bytes": 20700,
+      "short_additional_bytes": 0,
+      "held_additional_bytes": 0,
+      "short_peak": 1355,
+      "held_peak": 2975
+    },
+    {
+      "name": "Decent Sampler",
+      "preparation_us": 824808,
+      "preload_bytes": 20472,
+      "short_additional_bytes": 1696674,
+      "held_additional_bytes": 1382592,
+      "short_peak": 575,
+      "held_peak": 1256
+    },
+    {
+      "name": "Prepared Loop",
+      "preparation_us": 97785,
+      "preload_bytes": 5120,
+      "short_additional_bytes": 0,
+      "held_additional_bytes": 0,
+      "short_peak": 607,
+      "held_peak": 1333
+    },
+    {
+      "name": "Prepared Small",
+      "preparation_us": 237790,
+      "preload_bytes": 20478,
+      "short_additional_bytes": 15190,
+      "held_additional_bytes": 47104,
+      "short_peak": 607,
+      "held_peak": 1333
+    }
+  ]
+}

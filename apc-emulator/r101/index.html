@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>APC Live · Eight bars on Alpha</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../example.css">
+  <link rel="stylesheet" href="alpha.css?v=105">
+  <script defer src="../preview.js"></script>
+  <script defer src="../apc-key-25.js"></script>
+  <script defer src="alpha.js?v=101"></script>
+  <script defer src="desk.js?v=101"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../../" aria-label="miniMIDI Labs">
+      <svg width="25" height="25" viewBox="0 0 26 26" aria-hidden="true">
+        <path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/>
+      </svg>miniMIDI
+    </a>
+    <h1>APC Live <span>· Eight bars on Alpha</span></h1>
+    <a href="../r135/#r110">R110 travel card</a>
+    <a href="#r105">R105 play card</a>
+    <a href="../live/">APC Live with labels</a>
+    <button id="sound" type="button" aria-pressed="false" disabled>Enable sound</button>
+  </header>
+  <main>
+    <section aria-label="Play the instrument">
+      <div class="tools">
+        <button id="show" disabled>▶ Rehearse 16 s</button>
+        <button id="play" disabled>Play</button>
+        <button id="stop" disabled>Stop</button>
+        <button id="panic" disabled>Panic</button>
+        <label for="bank">Instrument</label>
+        <select id="bank" disabled>
+          <option value="1">Flash + synth</option>
+          <option value="0">Synth only</option>
+        </select>
+      </div>
+      <div id="timeline" aria-label="Eight rehearsal bars">
+        <span>1 · Kit</span><span>2 · Reed</span><span>3</span><span>4</span>
+        <span>5 · Break</span><span>6</span><span>7 · Return</span><span>8</span>
+      </div>
+      <apc-key-25 tabindex="0" data-blind></apc-key-25>
+      <div class="hints">
+        <button id="focus">Enable keyboard</button>
+        <span><kbd>Q</kbd> Middle C</span><span><kbd>W</kbd> D4</span>
+        <span><kbd>Esc</kbd> Release</span><span>K8 · Main volume</span>
+      </div>
+    </section>
+    <aside aria-label="Rehearsal monitor">
+      <section id="display">
+        <div class="row"><span id="view">MIDI</span><span id="bpm"></span></div>
+        <h2 id="position">Loading the player…</h2>
+        <div id="meter" aria-hidden="true"></div>
+        <div class="row"><span id="master"></span><span id="hits"></span></div>
+      </section>
+      <section>
+        <h2 id="stage">Hear the four strengths</h2>
+        <p id="guide" role="status">Enable sound and choose Rehearse. Four kicks lead into a sustained Reed chord. Listen for Kit and Bass to drop out for two bars.</p>
+        <p id="message"></p>
+        <p class="quick">Play by hand</p>
+        <div class="tools pages">
+          <button data-pad="37">Kit</button>
+          <button data-pad="38">Voice</button>
+          <button data-pad="35">Scenes</button>
+          <button data-pad="27">32 steps</button>
+        </div>
+      </section>
+      <section>
+        <h2>Listen for the attack</h2>
+        <p>Stop and switch to Synth only. Repeat the rehearsal. The flash bank adds eight drum samples and the first breath of the Reed.</p>
+      </section>
+    </aside>
+  </main>
+  <section id="r105" aria-labelledby="card-title" tabindex="-1">
+    <h2 id="card-title">R105 · Alpha play card</h2>
+    <p>The browser above plays the original eight bars. On the wired rig, Delta answered the Reed chord in bar three with <strong>D5 · A5 · F5 · D5</strong>. Alpha mixed it on the Bell strip.</p>
+    <div class="card-grid">
+      <div>
+        <h3>1 · Start from silence</h3>
+        <p>For an assigned operator after bench release. Use Alpha’s native USB stereo input at 48 kHz. Send <code>INFO</code> over serial and check <code>audio_oe=0</code>. After Panic, use <code>PLAY</code> then <code>STOP</code> as separate commands to rearm.</p>
+      </div>
+      <div>
+        <h3>2 · Hear the difference</h3>
+        <p>Send <code>SHOW</code> from a fresh boot. After 16 seconds send <code>HALO ON</code>, then <code>SHOW</code> again. Listen for the Bell after the pedal lifts. <code>HALO</code> reports the reply. <code>HALO OFF</code> removes just that part.</p>
+      </div>
+      <div>
+        <h3>3 · Play it yourself</h3>
+        <p>Use USB MIDI cable 2 for keys and sustain, cable 1 for the panel, counting from zero. At 120 BPM press Play and hold D4, F4 and A4 through beat three. Turn K8 for master level. Finish with Shift + Stop or <code>PANIC</code>.</p>
+      </div>
+    </div>
+    <p class="measured">Measured via USB · 768,000 stereo frames · 109 flash strikes · 14 ms reply · 961 µs worst block of 1,000 µs · zero clipped samples. Local speaker, hub and SD stayed off.</p>
+  </section>
+  <footer>
+    <span>R101 · Browser render of Alpha’s C++ player · 48 kHz stereo</span>
+    <span>R105 · Digital hardware test · This page runs locally and opens no devices</span>
+  </footer>
+</body>
+</html>

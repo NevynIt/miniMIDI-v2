@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The missing accent · Stack Boot · miniMIDI</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="sound.js"></script>
+<header><nav><a href="../" aria-label="miniMIDI Labs index"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><path d="M3 19V12M9 5V27M15 10V22M21 2V30M27 8V24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>miniMIDI</a><span>Stack Boot</span><small>R126 · SIMULATION</small><button id="sound" aria-pressed="false">Enable sound</button></nav></header>
+<div class="sound-status" role="status" id="soundStatus"></div>
+<style>
+main{max-width:950px}
+main>a{margin-top:22px;color:var(--mint);font-size:16px}
+h2{margin:26px 0 6px}
+p{max-width:75ch}
+#paths{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:22px 0}
+#paths label{min-width:0}
+#bins{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin:18px 0 10px;padding:0;list-style:none}
+#bins li{padding:9px 0;text-align:center;border-radius:8px;background:#1a2227;font-size:14px;font-variant-numeric:tabular-nums}
+#bins .hit{box-shadow:inset 0 0 0 1px var(--mint)}
+#bins i{display:flex;align-items:end;height:90px;justify-content:center;margin:10px 0}
+#bins span{display:block;width:45%;background:#91a9cd;border-radius:3px 3px 0 0}
+#bins strong{display:block;margin:6px 0 0;color:var(--mint);font-size:15px}
+#call{color:var(--mint)}
+#reveal{margin-top:14px;width:auto}
+[hidden]{display:none!important}
+@media(max-width:600px){#paths{grid-template-columns:1fr}#bins{gap:3px}#bins li{font-size:12px}#bins strong{font-size:13px}}
+</style>
+<main>
+<a href="./">← Stack Boot experiments</a>
+<h1>The missing accent</h1>
+<p>Keep the MIDI fixed. Mute one hit in the mix and watch where Delta puts its two soft notes. Each column covers half a beat at 120 BPM.</p>
+<div id="paths">
+<label>What reaches Delta
+<select id="tap" disabled>
+<option value="0">Alpha’s eight energy values · GP2/3</option>
+<option value="1">Dry stereo · Alpha’s fixed lane</option>
+<option value="2">Blind trial · Charlie’s echo alone</option>
+</select></label>
+<label id="which">Mute after the note is played
+<select id="omit" disabled><option value="-1">All accents present</option></select></label>
+<button id="shuffle" hidden>Hide a new accent</button>
+</div>
+<ol id="bins" aria-label="Half-beat energy and proposed notes"></ol>
+<p id="call" role="status">Loading the digital listener…</p>
+<button id="reveal" hidden>Stop and reveal Bravo’s choice</button>
+<div class="audition">
+<button disabled data-preview="gap-input">Play input</button>
+<button disabled data-preview="gap-solo">Play Halo alone</button>
+<button disabled data-preview="gap-mix">Play repeat with Halo</button>
+</div>
+<p id="hint"></p>
+<h2>How the listener decides</h2>
+<p>Blue bars show summed stereo energy. Delta puts D5 in the quietest interval and A5 in the next quietest. Earlier intervals win ties. A completely flat bar gets no answer. The preview places Halo over a repeat so you can check the fit.</p>
+<h2>What the blind trial proved</h2>
+<p>Bravo omitted one of eight equal accents. Charlie sent just one reflection of each remaining hit, 125 ms later. A separate program received only that stereo return. After Stop, its first choice matched <b>32 of 32</b> omissions across eight positions. The second note breaks a tie between equally loud reflections.</p>
+<h2>Where this runs</h2>
+<p>This is a C++ simulation running in your browser. The nine dry tests gave the same answers on both paths. The optional firmware accepts energy values over GP2/3 and passed an offline image check. Passive lane reception and the new worker await a panel test.</p>
+<a href="r104.html">Explore the earlier wired note test →</a>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const tap=el('tap'),omit=el('omit');
+for(let i=0;i<8;i++) omit.add(new Option('Half-beat '+(i+1),i));
+let worker,secret,guess;
+function redraw(){
+  document.dispatchEvent(new Event('input'));
+  const blind=tap.value==='2';
+  el('which').hidden=blind;
+  el('shuffle').hidden=el('reveal').hidden=!blind;
+  if(blind) secret=crypto.getRandomValues(new Uint8Array(1))[0]%8;
+  const ptr=worker.evaluate(Number(tap.value),blind?secret:Number(omit.value));
+  const values=Array.from(new Uint32Array(worker.memory.buffer,ptr,10));
+  guess=values[8];
+  const second=values[9],peak=Math.max(...values.slice(0,8),1);
+  el('bins').replaceChildren();
+  values.slice(0,8).forEach((value,i)=>{
+    const note=i===guess?'D5':i===second?'A5':'';
+    const li=document.createElement('li');
+    if(note) li.className='hit';
+    li.setAttribute('aria-label','Half-beat '+(i+1)+', energy '+value+(note?', '+note:''));
+    li.innerHTML=(i+1)+'<i><span style="height:'+100*value/peak+'%"></span></i>'+value+'<strong>'+(note||'·')+'</strong>';
+    el('bins').append(li);
+  });
+  el('call').textContent='Delta chose half-beat '+(guess+1)+' for D5 and '+(second+1)+' for A5.';
+  el('hint').textContent=blind?'Only Charlie’s reflections reach the listener. Stop to compare the lowest energy with Bravo’s hidden choice.':'Try muting half-beat 5. The Reed plays the same D4 and delayed F4 throughout.';
+}
+el('reveal').onclick=()=>{
+  document.dispatchEvent(new Event('input'));
+  el('call').textContent='Bravo omitted '+(secret+1)+'. Delta chose '+(guess+1)+'. '+(secret===guess?'Match.':'Miss.');
+  el('reveal').hidden=true;
+};
+window.gapPreview=kind=>{
+  const dry=new Int16Array(worker.memory.buffer,worker.soundInput(),192000);
+  const layer=new Int16Array(worker.memory.buffer,worker.haloTrack(),96000);
+  return [0,1].map(side=>Float32Array.from(layer,(y,i)=>
+    ((kind==='gap-solo'?0:dry[2*i+side])+(kind==='gap-input'?0:y))/32768));
+};
+fetch('gaps.wasm').then(r=>r.arrayBuffer()).then(buf=>WebAssembly.instantiate(buf,{})).then(result=>{
+  worker=result.instance.exports;
+  worker._initialize();
+  tap.disabled=omit.disabled=false;
+  tap.onchange=omit.onchange=el('shuffle').onclick=redraw;
+  redraw();
+}).catch(()=>el('call').textContent='Listener unavailable. Reload to try again.');
+</script>
+</html>

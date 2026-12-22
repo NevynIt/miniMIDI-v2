@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101215">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Q2samFZwFzkYlE4vki/YDk/QRo7f551oVgdAIcwGDfs=' 'wasm-unsafe-eval'; font-src data:; style-src 'unsafe-inline'; img-src data:; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cduUCKhMgxUXywslGQCLwsAxwQTl1+VeZZcxDCc8KSk=' 'wasm-unsafe-eval'; font-src data:; style-src 'unsafe-inline'; img-src data:; base-uri 'none'">
   <title>Frame rehearsal · Virtual Rig · miniMIDI</title>
   <link rel="icon" href="data:,">
   <style>/*
@@ -460,7 +460,7 @@ button[data-sound]:focus-visible, a[aria-label="miniMIDI Labs"]:focus-visible {
 </main>
 <script type="module">// The preference belongs to this origin. The output belongs to this document.
 // Neither a restore nor a storage event may create or resume an audio context.
-export function soundToggle({start, stop, warn, changed, wake, hide = false, options = {}}) {
+export function soundToggle({start, stop, warn, changed, wake, canStart, hide = false, options = {}}) {
   const button = document.querySelector('button[data-sound]')
   const key = 'minimidi.sound'
   let session, enabled = false, localOnly = false
@@ -510,7 +510,7 @@ export function soundToggle({start, stop, warn, changed, wake, hide = false, opt
     finally { old.context.close().catch(()=>{}) }
   }
   function activate() {
-    if (!enabled || button.disabled || session) return
+    if (!enabled || button.disabled || session || (canStart && !canStart())) return
     let context
     try {
       context = new AudioContext({latencyHint:'interactive', ...options})
