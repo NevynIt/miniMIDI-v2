@@ -20,6 +20,8 @@ actions = {
 }
 if (dist / 'rehearsal.html').is_file():
     actions['rehearsal.html'] = '#play'
+if (dist / 'tape.html').is_file():
+    actions['tape.html'] = '#play'
 if (dist / 'after-you.html').is_file():
     actions['after-you.html'] = '#play'
 assert set(actions) == {p.name for p in dist.glob('*.html')}

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tape relay · miniMIDI Sequencer</title>
+<meta name="theme-color" content="#111416"><link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap top">
+  <a class="brand" href="/minimidi" aria-label="miniMIDI Labs index"><svg viewBox="0 0 42 32" width="32" height="28" fill="currentColor" aria-hidden="true"><rect x="2" y="12" width="6" height="18" rx="3"/><rect x="12" y="3" width="6" height="21" rx="3"/><rect x="22" y="9" width="6" height="21" rx="3"/><rect x="32" y="2" width="6" height="16" rx="3"/></svg>miniMIDI</a>
+  <a class="back" href="./">Sequencer</a>
+  <!-- SOUND -->
+</div></header>
+<main class="wrap">
+  <div class="intro">
+    <div><small>Sequencer &nbsp; / &nbsp; 02 bars &nbsp; / &nbsp; 120 BPM</small>
+    <h1>Tape relay<span>.</span></h1>
+    <p>Keep the band on tape. Give its voices to the next player.</p></div>
+    <svg id="machine" viewBox="0 0 242 110" aria-hidden="true">
+      <defs>
+        <g id="wheel">
+          <circle r="44" fill="#222528" stroke="currentColor" stroke-width="2"/>
+          <circle r="38" fill="#684131" stroke="#f08c56" stroke-width="2"/>
+          <path fill="none" stroke="#f7e9ca" stroke-width="24" stroke-dasharray="26.18 26.18" d="M25 0a25 25 0 1 1-50 0a25 25 0 1 1 50 0"/>
+          <circle r="14" fill="#222528" stroke="#f7e9ca" stroke-width="4"/><circle r="4" fill="currentColor"/>
+        </g>
+      </defs>
+      <path d="M17 51Q18 99 51 99H192Q226 99 225 51" fill="none" stroke="#f08c56" stroke-width="3"/>
+      <rect x="106" y="86" width="30" height="19" rx="4" fill="#ff9562"/>
+      <g transform="translate(55 51)"><use href="#wheel"/></g>
+      <g transform="translate(187 51)"><use href="#wheel"/></g>
+    </svg>
+  </div>
+  <div id="loading" role="status">Recording the rhythm section…</div>
+  <div id="ready" hidden>
+    <section class="deck" aria-label="Stereo tape">
+      <div class="strip">
+        <div class="buttons">
+          <button id="play">▶ Play</button><button id="stop" disabled>■ Stop</button>
+          <button id="undo" disabled>↶ Undo</button>
+        </div>
+        <span id="counter">1 · 1</span>
+        <span class="meta">48 kHz &nbsp; / &nbsp; 4.00 s</span>
+      </div>
+      <div id="tracks">
+        <div class="track" style="--ink:#ffac76">
+          <div><b>Drums &amp; bass</b><small></small></div>
+          <canvas width="1200" height="150" aria-label="Drums and bass level"></canvas>
+          <button>Solo</button>
+        </div>
+        <div class="track" style="--ink:#89eaca">
+          <div><b>Felt</b><small></small></div>
+          <canvas width="1200" height="150" aria-label="Felt chords level"></canvas>
+          <button>+ Add Felt</button>
+        </div>
+        <div class="track" style="--ink:#d3afff">
+          <div><b>Glass</b><small></small></div>
+          <canvas width="1200" height="150" aria-label="Glass melody level"></canvas>
+          <button>+ Add Glass</button>
+        </div>
+        <div class="timeline" aria-hidden="true"><div id="head"></div></div>
+      </div>
+      <div id="status" role="status"></div>
+    </section>
+    <div class="controls">
+      <label>Storage sim · resets tape
+        <select id="boards"><option value="2">Two boards</option><option value="1">One board</option></select>
+      </label>
+      <label>Old tape on next pass
+        <select id="feedback"><option value="10000">100% · Unity</option><option value="5000">50% · Half</option></select>
+      </label>
+      <label>Next write
+        <select id="stall"><option value="0">Normal</option><option value="2">+50 ms</option><option value="1">+250 ms</option></select>
+      </label>
+    </div>
+    <details>
+      <summary>Inside the last pass</summary>
+      <p id="report"></p>
+      <p>Each tap runs the live score through miniMIDI in your browser, then checks the saved stereo loop with the instruments unloaded. Solo plays a preview of the isolated input. Undo reads the earlier mix.</p>
+      <p>Try a 250 ms stall before an overdub. The recorder abandons the new pass and keeps the previous loop. Switching board count starts fresh with drums and bass.</p>
+      <p>The simulation uses recorded storage timings. No card, microphone or connected instrument is involved.</p>
+    </details>
+  </div>
+</main>
+<script src="reel.js"></script>
+<script src="page.js"></script>
+</body></html>
