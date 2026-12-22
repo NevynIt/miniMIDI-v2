@@ -8,7 +8,7 @@ Jill approved [R37–R63](R32-B7.html) and delegated their starts to the coordin
 
 R86–R94 are offline comparisons for Jill’s design discussion. Use completed fixtures, a silent digital sink and the existing lab pages. Keep all speakers and microphone capture off. Record evidence, alternatives and limitations for review before R32. Adoption is Jill’s decision.
 
-Jill authorized the [wired R9 concert and checks](R9-NIGHT.md) for 21–22 December 2026. Start with one peripheral at a time in R95 while R96–R98 run offline. Use the concert order and time reserves for R99–R136. R134–R136 bring the USB SoundFont and Decent Sampler library to the keyboard and OLED. R132 and R133 test a library of native instruments that exceeds the space available for playing them. Jill added a one-cable web studio, dual read-only volumes, a physical quartet and the Alpha–Charlie bridge. R131 is gated on a specific retest. Keep R110 for the final install and R111 for unchanged verification. Evidence here can inform R49–R63 without closing their different requirements or resuming R50.
+Jill authorized the [wired R9 concert and checks](R9-NIGHT.md) for 21–22 December 2026. Start with one peripheral at a time in R95 while R96–R98 run offline. Use the concert order and time reserves for R99–R139. R137–R139 test an independent USB RP2040-PiZero with its own microSD. R134–R136 bring the USB SoundFont and Decent Sampler library to the keyboard and OLED. R132 and R133 test a library of native instruments that exceeds the space available for playing them. Jill added a one-cable web studio, dual read-only volumes, a physical quartet and the Alpha–Charlie bridge. R131 is gated on a specific retest. Keep R110 for the final install and R111 for unchanged verification. Evidence here can inform R49–R63 without closing their different requirements or resuming R50.
 
 ## R01 | probe-hub | M | Hear each speaker through both microphones
 
@@ -994,6 +994,38 @@ Follow [the USB sampler plan](R9-NIGHT.md#play-the-usb-library). After exclusive
 
 Browse, select and play both formats on one build. Verify the OLED and live MIDI path, short and long samples, simple and complex instruments, real sample provenance and safe switching under sustain. Compare preload to sustained reads beyond the resident window. Try the R112 sound card alongside MIDI and loading where feasible. If it limits playback, isolate the bottleneck and prove the strongest playable mode digitally. Hand R110 the pinned build, live controls, limits and recovery. Keep private sounds out of published artifacts and return the panel silent.
 
+## R137 | stack-boot | M | Build a recoverable USB instrument for RP2040-PiZero
+
+Requires R88 R95
+
+Helpful R13 for card access, R14 for bounded streaming and R33 for recovery practice.
+
+Resources offline
+
+Jill will install Probe Hub’s generic RP2040 Bench Link 1.0 herself. Prepare the next reproducible UF2 for the standalone Waveshare RP2040-PiZero. Keep the USB serial id, ping, reboot and bootsel commands and watchdog recovery available throughout, including card faults. Start silent with a playable built-in voice over USB MIDI and digital USB audio or a bounded digital render. Provide a read-only card check, a small directory listing and a bounded file read. Keep these out of the audio loop. Use the [isolated board wiring](R9-NIGHT.md#standalone-rp2040-pizero). Preserve a working serial path even with no card.
+
+Test the build and UF2 offline. Exercise missing, slow and invalid media and document any untested target behavior. Hand Object Store the build, digest, path to recovery, command transcript and portable reader interface. Keep R9 and Delta builds separate.
+
+## R138 | object-store | M | Check USB recovery and read the PiZero’s own microSD
+
+Requires R137
+
+Helpful R13 for latency traces and R103 for media identification.
+
+Resources pizero
+
+Wait for Jill’s explicit [standalone board handoff](R9-NIGHT.md#standalone-rp2040-pizero). Use only its confirmed USB path. Verify Bench Link id and ping, prove serial BOOTSEL, install the R137 image, verify the same UID and demonstrate repeatable remote recovery. Check the preloaded card read-only. Report the filesystem, usable formats, cold reads, repeated random reads and latency under USB load. Test the fallback and real digital note path. Leave the board silent in the verified application, serial connected for the next update. Record the exact private port and UID in the handback. Keep the card contents private.
+
+## R139 | mmedia | M | Stream a sampled instrument from PiZero over one USB cable
+
+Requires R138 R134
+
+Helpful R14 for the streaming baseline and R136 for comparison with the panel.
+
+Resources pizero
+
+After a verified R138 release, run the live R134 reader on the PiZero’s read-only card, with USB serial recovery and watchdog intact. Select actual SoundFont and Decent Sampler instruments where available. Play short hits and long sustained notes via USB MIDI, measure digital output, read stalls and voice limits, switch instruments, release all notes and check the built-in fallback. Separate demonstrated formats and actual USB audio from simulations and local renders. Leave a silent, remotely recoverable image. Give Jill the image, first-note steps and limits. Keep the panel release independent.
+
 ## R49 | probe-hub | L | Qualify four matching ports on a spare probe
 
 Helpful R74 for the candidate profile, connector view and simulated tests.
@@ -1234,7 +1266,7 @@ Jill has the WeAct in hand. Give her a single installable UF2 with the six Studi
 
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
-Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136
+Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139
 
 Resources bench rp2350
 

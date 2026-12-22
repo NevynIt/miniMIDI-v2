@@ -29,7 +29,7 @@ class Round(NamedTuple):
             return None  # Historical briefs predate hardware reservations.
         names = labels[0].split()
         if (len(labels) != 1 or not names or len(set(names)) != len(names)
-                or not set(names) <= {"bench", "rp2350", "spare-probe", "offline"}
+                or not set(names) <= {"bench", "rp2350", "spare-probe", "pizero", "offline"}
                 or ("offline" in names and len(names) != 1)):
             raise SystemExit(f"Check resources for {self.title}")
         return [] if names == ["offline"] else names

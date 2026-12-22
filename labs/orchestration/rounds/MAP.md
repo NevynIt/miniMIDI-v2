@@ -115,6 +115,9 @@ flowchart LR
     R134["R134 · mmedia"]
     R135["R135 · apc-emulator"]
     R136["R136 · apc-emulator"]
+    R137["R137 · stack-boot"]
+    R138["R138 · object-store"]
+    R139["R139 · mmedia"]
     R49["R49 · probe-hub"]
     R50["R50 · usb-descriptors"]
     R51["R51 · usb-descriptors"]
@@ -318,6 +321,11 @@ flowchart LR
     R105 --> R136
     R134 --> R136
     R135 --> R136
+    R88 --> R137
+    R95 --> R137
+    R137 --> R138
+    R138 --> R139
+    R134 --> R139
     R50 --> R51
     R49 --> R52
     R50 --> R52
@@ -468,6 +476,9 @@ flowchart LR
     R134 --> R32
     R135 --> R32
     R136 --> R32
+    R137 --> R32
+    R138 --> R32
+    R139 --> R32
 ```
 
 | Round | Requires | Helpful | Required by | Also helps |
@@ -484,8 +495,8 @@ flowchart LR
 | R10 Patch separate browser tabs together | — | R09 | R11 R21 R89 | R20 |
 | R11 Extend the same ports beyond one browser | R10 | R09 R19 | R89 R32 | R29 |
 | R12 Play a SoundFont and a Decent Sampler preset as instruments | — | R13 R16 | R14 R134 R76 | R07 R17 R25 R27 R46 R103 R135 |
-| R13 Find out how many simultaneous reads the card sustains | — | R26 | R14 R15 R17 R103 | R12 R28 R34 |
-| R14 Play a palette larger than RAM from SD | R12 R13 | R05 R15 R28 | R134 R32 | R29 |
+| R13 Find out how many simultaneous reads the card sustains | — | R26 | R14 R15 R17 R103 | R12 R28 R34 R137 R138 |
+| R14 Play a palette larger than RAM from SD | R12 R13 | R05 R15 R28 | R134 R32 | R29 R137 R139 |
 | R15 Turn SD into a tape machine | R13 | R02 R05 | R32 | R14 |
 | R16 Price the VM, native kernels and memory placement | — | R02 R26 | R17 R64 | R12 R18 R22 R28 R35 R36 |
 | R17 Load a native instrument from the card | R13 R16 | R12 R18 | R35 R132 R32 | R36 |
@@ -503,7 +514,7 @@ flowchart LR
 | R29 Play one complete concert without a browser | R02 R08 R18 | R11 R14 R23 R24 | R32 | R37 |
 | R30 Recheck the four acoustic paths in a quiet room | R01 | — | R32 | — |
 | R31 Switch APC surface pages while playing | R09 | — | R68 R66 R32 | — |
-| R33 Compare a real USB-only RP2350 with the RP2040 | — | R22 R02 | R32 | R36 R50 R80 |
+| R33 Compare a real USB-only RP2350 with the RP2040 | — | R22 R02 | R32 | R36 R137 R50 R80 |
 | R34 Serve Studio from external storage and measure the flash saved | — | R13 R19 R08 | R114 R79 R32 | R90 |
 | R35 Share native instrument pieces in a 64-page SRAM pool | R17 | R16 R28 | R36 R132 R32 | — |
 | R36 Time the shared instrument pool on a physical RP2350 | R35 | R16 R17 R33 | R132 R32 | R50 |
@@ -531,7 +542,7 @@ flowchart LR
 | R85 Try Files and page changes on the real APC without an OLED | R66 R68 | R20 R45 R78 | R32 | R94 R96 R101 R102 R106 R113 R61 |
 | R86 Swap Lua surfaces while the music keeps playing | R07 R43 | R69 R68 | R107 R118 R32 | R93 R94 |
 | R87 Play a stock board from a MIDI keyboard with no setup | R06 R64 R79 | R75 R77 | R100 R32 | — |
-| R88 Fit a selectable one-synth USB profile beside Studio | R08 R43 R80 | R19 R84 | R114 R127 R32 | — |
+| R88 Fit a selectable one-synth USB profile beside Studio | R08 R43 R80 | R19 R84 | R114 R127 R137 R32 | — |
 | R89 Change the patchbay view without changing the music | R10 R11 | R06 R75 | R116 R32 | — |
 | R90 Carry an instrument and its editors in one folder | R46 | R34 R68 R76 | R115 R132 R32 | R91 R94 R98 |
 | R91 Save a complete performance and restore just the song | R46 R65 | R47 R90 | R132 R32 | R103 R114 |
@@ -539,7 +550,7 @@ flowchart LR
 | R93 Compare a routing snapshot with an ordered Lua macro | R06 R07 R43 | R86 R75 R84 | R118 R129 R32 | R107 |
 | R94 Control one instrument from three independent surfaces | R68 R78 | R85 R86 R90 | R101 R110 R116 R135 R32 | R99 R115 R118 |
 | R74 Build and rehearse the four-port probe offline | — | — | R95 R32 | R49 |
-| R95 Check each fitted R9 peripheral separately, speaker first | R74 | R01 R45 | R102 R103 R104 R105 R109 R110 R112 R113 R121 R122 R123 R124 R131 R133 R136 R32 | R111 |
+| R95 Check each fitted R9 peripheral separately, speaker first | R74 | R01 R45 | R102 R103 R104 R105 R109 R110 R112 R113 R121 R122 R123 R124 R131 R133 R136 R137 R32 | R111 |
 | R96 Give APC Live a session-aware host on Alpha | R79 | R45 R85 | R101 R102 R32 | R100 R110 |
 | R97 Make the one speaker a bounded mono output | R02 | R20 | R101 R109 R32 | R110 R120 |
 | R98 Make a small original NIGHT 8 sample bank | R46 | R78 R90 | R99 R103 R115 R32 | R105 R110 R134 |
@@ -547,7 +558,7 @@ flowchart LR
 | R100 Keep the backing band playing when the keyboard leaves | R77 R87 | R96 R99 | R32 | R101 R110 R117 |
 | R101 Build one portable APC Live instrument before adding extras | R96 R97 R94 | R100 R99 R85 | R105 R108 R32 | R102 R110 R113 R132 |
 | R102 Send a simulated performance through the real black hub | R95 R96 | R101 R85 R45 | R112 R32 | R105 R110 R133 R136 |
-| R103 Load the concert bank from Alpha’s real microSD | R95 R98 R13 | R12 R91 | R32 | R105 R110 R112 R114 R121 R133 R136 |
+| R103 Load the concert bank from Alpha’s real microSD | R95 R98 R13 | R12 R91 | R32 | R105 R110 R112 R114 R121 R133 R136 R138 |
 | R104 Let compute-only Delta compose the next bar | R95 R41 | R44 R23 | R123 R126 R32 | R105 R108 R109 R110 R119 R125 |
 | R105 Put the first playable concert on the panel | R95 R101 | R102 R98 R99 R103 R104 R106 R113 | R124 R133 R135 R136 R32 | R109 R110 |
 | R106 Record and play an eight-bar concert rehearsal | R83 R47 | R92 R85 | R108 R125 R32 | R105 R107 R110 R126 |
@@ -578,9 +589,12 @@ flowchart LR
 | R131 Recheck the affected paths after a wiring change | R95 | — | R32 | — |
 | R132 Play a library of native instruments larger than the live pool | R17 R18 R35 R36 R90 R91 R99 | R76 R101 | R133 R32 | — |
 | R133 Change native instruments on Alpha during a performance | R95 R105 R132 | R103 R102 R112 | R32 | R110 |
-| R134 Turn a USB library into playable SoundFont and Decent Sampler presets | R12 R14 R46 R76 | R98 R113 | R136 R32 | R110 |
+| R134 Turn a USB library into playable SoundFont and Decent Sampler presets | R12 R14 R46 R76 | R98 R113 | R136 R139 R32 | R110 |
 | R135 Browse and play USB instruments from the APC and OLED | R94 R105 R113 | R12 R76 R107 | R136 R32 | R110 |
-| R136 Play both sample formats live from the real USB stick | R95 R105 R134 R135 | R103 R102 R112 | R32 | R110 R111 |
+| R136 Play both sample formats live from the real USB stick | R95 R105 R134 R135 | R103 R102 R112 | R32 | R110 R111 R139 |
+| R137 Build a recoverable USB instrument for RP2040-PiZero | R88 R95 | R13 R14 R33 | R138 R32 | — |
+| R138 Check USB recovery and read the PiZero’s own microSD | R137 | R13 R103 | R139 R32 | — |
+| R139 Stream a sampled instrument from PiZero over one USB cable | R138 R134 | R14 R136 | R32 | — |
 | R49 Qualify four matching ports on a spare probe | — | R74 | R52 | — |
 | R50 Test WeAct native USB, PIO host, jumper and recovery | — | R33 R36 | R51 R52 R57 | — |
 | R51 Swap roles on a separate rig. Native host, PIO MIDI and serial | R50 | — | R32 | — |
@@ -607,4 +621,4 @@ flowchart LR
 | R65 Rehearse Save As and boot selection on disposable files | R46 | — | R91 R78 R32 | R54 |
 | R66 Try Files and the 40-pad keyboard in the emulator | R31 | — | R85 R68 R32 | R61 |
 | R80 Give Jill a playable WeAct RP2350B Studio with USB serial and UART updates | R08 | R33 R43 R73 | R88 R32 | — |
-| R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 | — | — | — |
+| R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 | — | — | — |

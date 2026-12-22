@@ -28,9 +28,9 @@ Start with the individual hardware checks. Three other labs can work offline at 
 | R110 | APC Emulator | Panel | Which combination works together on the travel build? Install that one. |
 | R111 | Probe Hub | Panel | Can a second operator reproduce the show on the unchanged installation? |
 
-## Additional experiments on the same panel
+## Additional experiments
 
-The full programme has 42 briefs. The trial order depends on working connections and completed builds. The aim is to leave one usable player, with further modes only where they pass. Independent teams prepare code, cross-builds and reference traces while a single operator has the panel.
+The full programme has 45 briefs, including three for the separate PiZero. The trial order depends on working connections and completed builds. The aim is to leave one usable player, with further modes only where they pass. Independent teams prepare code, cross-builds and reference traces while a single operator has the panel.
 
 | Round | Owner | Where | Question to answer |
 | --- | --- | --- | --- |
@@ -57,6 +57,17 @@ The full programme has 42 briefs. The trial order depends on working connections
 | R134 | mMedia | Offline | Can Alpha open a real SF2 preset and a Decent Sampler preset with its WAVs in bounded RAM? |
 | R135 | APC Emulator | Offline | Can the player browse folders and presets on the OLED while the keyboard still plays? |
 | R136 | APC Emulator | Panel | Can both formats play live from the same USB stick, from a short drum hit to a layered sustain? |
+| R137 | Stack Boot | Offline | Can a USB instrument stay recoverable with a missing or slow card? |
+| R138 | Object Store | PiZero | Can the board re-enter BOOTSEL remotely and read the preloaded microSD? |
+| R139 | mMedia | PiZero | Which actual samples play over a single USB cable within RP2040 RAM? |
+
+### Standalone RP2040-PiZero
+
+This branch is independent of the travel panel. R137 can start offline. Jill handles the first install of Probe Hub Bench Link 1.0, generic RP2040, SHA-256 `59f4a7647db1e6be71381d5389942ed470c0bfed523a7ff9fbbdc2a29af65158`. The bootstrap provides USB serial and UART0 on GP0/1, leaves SD alone and enters the ROM on a watchdog timeout. A serial `id` followed by LF returns the full flash UID. Use `bootsel` with LF to enter the ROM. A normal `reboot` starts the application.
+
+R138 and R139 each require the exclusive `pizero` reservation. Wait for Jill to confirm the model, native USB connection and preloaded card. Bind only the new physical USB port and check the full UID against the current R9 inventory. Verify that same board before and after each change. Target the exact port through each ROM transition. A generic BOOTSEL name alone cannot identify it. If tools cannot target it individually, pause that trial. Keep all access separate from R9, its probe, hub and storage. Use read-only SD access and digital audio. Keep recovery working and return the port closed. The normal four-owner limit and night cutoffs apply.
+
+For the Waveshare board use its [schematic](https://files.waveshare.com/wiki/RP2040-PiZero/RP2040-PiZero-Schematic.pdf), SPI0 SCK GP18, MOSI GP19, MISO GP20 and CS GP21. Set the last two explicitly since the installed SDK profile defaults to GP16 and GP17. These pins apply only to this PiZero. Alpha’s GP18–21 stay released.
 
 ### Play the USB library
 
@@ -149,7 +160,7 @@ R95 checked the peripherals individually. The SD card has since been removed and
 
 Local speaker and microphone checks are suspended. Only the USB audio tests above remain in scope. Use short bounded trials, starting near silence with immediate mute available. Stop at roughness, unexpected activity or power trouble. Keep mic data private and out of playback. Check the coordinator's current quiet flag before sound or capture and monitor during tests. Quiet disables both immediately. End each claim silent. Use digital rehearsal for continuous stress. R103 and R133 have separate, sequential permissions for new folders on the replacement USB drive. R136 has the conditional example permission above. Use verified assets and preserve existing files.
 
-One physical owner reserves both resources. The host flags are /tmp/minimidi-watch-20261219/STOP and /tmp/minimidi-watch-20261219/SILENT. Check live status, latest handback and BENCH.md. Keep the probe intact, use only the P3 resident updater for Delta, keep its USB disconnected and preserve recovery. Leave the tested build installed, silent and reflashable. Record builds, flash routes and verified idle. No backups needed. Offline claims use pinned files and simulations only. Look at peers' work, build toward one firmware, publish a sanitized result on your lab page, commit locally and leave Git synchronization to Jill. No private captures or identifying service records on the public page.
+One panel owner reserves both `bench` and `rp2350`. The standalone PiZero has its own exclusive reservation. The host flags are /tmp/minimidi-watch-20261219/STOP and /tmp/minimidi-watch-20261219/SILENT. Check live status, latest handback and BENCH.md. Keep the probe intact, use only the P3 resident updater for Delta, keep its USB disconnected and preserve recovery. Leave the tested build installed, silent and reflashable. Record builds, flash routes and verified idle. No backups needed. Offline claims use pinned files and simulations only. Look at peers' work, build toward one firmware, publish a sanitized result on your lab page, commit locally and leave Git synchronization to Jill. No private captures or identifying service records on the public page.
 
 ## What the twelve labs agreed
 

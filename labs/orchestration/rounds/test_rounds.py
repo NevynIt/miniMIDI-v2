@@ -155,6 +155,20 @@ class RoundTests(unittest.TestCase):
             self.call("done", key, entry["claim"], "released")
         self.call("start", "R43", "lua-runtime")
 
+    def test_standalone_pizero_is_exclusive_and_independent(self):
+        rows = json.loads(self.call("status", "--json"))["rounds"]
+        self.assertEqual(rows["R137"]["resources"], [])
+        for key in ("R138", "R139"):
+            self.assertEqual(rows[key]["resources"], ["pizero"])
+        # Remove prerequisites only in the disposable plan to exercise contention.
+        path = self.log.with_name("PLAN.md")
+        path.write_text(re.sub(r"(^## R13[89] .*?\n\n)Requires .*?$", r"\1", path.read_text(), flags=re.M))
+        self.call("start", "R37", "audio-buffers")
+        results = self.race("R138", "R139")
+        self.assertEqual(sorted(r.returncode for r in results), [0, 2])
+        self.assertIn("pizero reserved by", "".join(r.stderr for r in results))
+        self.assertEqual(len(json.loads(self.call("status", "--json"))["active"]), 2)
+
     def test_fill_four_independent_rounds(self):
         for key, lab in (("R37", "audio-buffers"), ("R46", "mmedia")):
             claim = self.call("start", key, lab).split()[3]
