@@ -1,0 +1,181 @@
+R122 wired R9. One Linux host, two native links, client API median/p99/max in ms.
+48 kHz stereo S16_LE. PCM period/buffer 96/768. ADC, DAC and local audio unused.
+
+801 straight midi full
+A blocks 8000 MIDI accepted/sent 24 27 max us service/age/copy/fifo/usb 140 151 9 2 421 DMA spread/backlog words 1 6 elapsed us 7999001
+C blocks 8000 MIDI accepted/sent 24 27 max us service/age/copy/fifo/usb 250 285 13 2 592 DMA spread/backlog words 0 17 elapsed us 7999120
+A→C 24 MIDI events ms 4.001/4.275/4.275
+C→A 24 MIDI events ms 3.643/4.616/4.616
+
+802 straight midi cut
+A blocks 8000 MIDI accepted/sent 24 9 max us service/age/copy/fifo/usb 141 144 9 2 421 DMA spread/backlog words 1 2 elapsed us 7998999
+C blocks 8000 MIDI accepted/sent 6 9 max us service/age/copy/fifo/usb 252 255 13 2 600 DMA spread/backlog words 1 3 elapsed us 7999117
+A→C 6 MIDI events ms 4.002/4.252/4.252
+C→A 6 MIDI events ms 3.508/3.759/3.759 pedal + notes retired, peer continued · sustain to all-sound-off 365.51 ms
+A sent after C cut 18 messages
+
+803 straight A full
+A blocks 8000 MIDI accepted/sent 24 27 max us service/age/copy/fifo/usb 149 151 9 10 421 DMA spread/backlog words 1 2 elapsed us 7998996
+  USB frames out/in 383928 383856 packets 7998 7998 feedback 16.16 3144946 3151391
+  play low/high 144 264 47/49 1 25
+  record low/high 97 192 47/49 1 0
+C blocks 8000 MIDI accepted/sent 24 27 max us service/age/copy/fifo/usb 388 394 13 29 593 DMA spread/backlog words 0 4 elapsed us 7999120
+  USB frames out/in 383832 383760 packets 7996 7996 feedback 16.16 3145573 3151391
+  play low/high 144 217 47/49 1 25
+  record low/high 144 192 47/49 0 0
+REJECTED · three pending safety messages before first strike on C
+
+804 straight C full
+A blocks 8000 MIDI accepted/sent 24 27 max us service/age/copy/fifo/usb 149 157 9 10 422 DMA spread/backlog words 1 5 elapsed us 7998998
+  USB frames out/in 383976 383904 packets 7999 7999 feedback 16.16 3144946 3151391
+  play low/high 144 264 47/49 1 25
+  record low/high 97 192 47/49 1 0
+C blocks 8000 MIDI accepted/sent 24 27 max us service/age/copy/fifo/usb 335 380 13 29 593 DMA spread/backlog words 1 34 elapsed us 7999119
+  USB frames out/in 383832 383760 packets 7996 7996 feedback 16.16 3145573 3151391
+  play low/high 144 217 47/49 1 25
+  record low/high 144 192 47/49 0 0
+A→C 24 MIDI events ms 4.268/4.830/4.830 · PCM exact silence
+C→A 24 MIDI events ms 4.045/5.191/5.191 · PCM 385080/383904 frames, 48 codes, offset 576, mismatches 0 ms 38.254/38.580/38.580
+
+805 straight both full
+A blocks 8000 MIDI accepted/sent 24 27 max us service/age/copy/fifo/usb 148 159 9 10 421 DMA spread/backlog words 1 6 elapsed us 7998996
+  USB frames out/in 383976 383904 packets 7999 7999 feedback 16.16 3144946 3151391
+  play low/high 144 264 47/49 1 25
+  record low/high 97 192 47/49 1 0
+C blocks 8000 MIDI accepted/sent 24 27 max us service/age/copy/fifo/usb 336 394 13 29 592 DMA spread/backlog words 1 36 elapsed us 7999122
+  USB frames out/in 383832 383760 packets 7996 7996 feedback 16.16 3145573 3151391
+  play low/high 144 217 47/49 1 25
+  record low/high 144 192 47/49 0 0
+A→C 24 MIDI events ms 4.420/4.873/4.873 · PCM 385176/383760 frames, 48 codes, offset 480, mismatches 0 ms 37.989/38.569/38.569
+C→A 24 MIDI events ms 3.751/4.943/4.943 · PCM 385080/383904 frames, 48 codes, offset 576, mismatches 0 ms 38.278/38.736/38.736
+
+806 swap both full
+A blocks 8000 MIDI accepted/sent 24 27 max us service/age/copy/fifo/usb 152 163 9 10 422 DMA spread/backlog words 1 6 elapsed us 7999000
+  USB frames out/in 383928 383856 packets 7998 7998 feedback 16.16 3144946 3151391
+  play low/high 144 264 47/49 1 25
+  record low/high 97 192 47/49 1 0
+C blocks 8000 MIDI accepted/sent 24 27 max us service/age/copy/fifo/usb 390 418 13 29 595 DMA spread/backlog words 0 16 elapsed us 7999124
+  USB frames out/in 383832 383760 packets 7996 7996 feedback 16.16 3144975 3151391
+  play low/high 144 264 47/49 1 25
+  record low/high 144 192 47/49 0 0
+A→C 24 MIDI events ms 4.002/4.729/4.729 · PCM 385128/383808 frames, 48 codes, offset 528, mismatches 0 ms 38.000/38.741/38.741
+C→A 24 MIDI events ms 3.724/4.455/4.455 · PCM 385080/383856 frames, 48 codes, offset 528, mismatches 0 ms 38.270/38.556/38.556
+
+807 left both full
+A blocks 8000 MIDI accepted/sent 24 27 max us service/age/copy/fifo/usb 201 207 9 10 421 DMA spread/backlog words 1 2 elapsed us 7998996
+  USB frames out/in 383928 383856 packets 7998 7998 feedback 16.16 3142008 3155033
+  play low/high 96 234 47/49 119 143
+  record low/high 144 240 47/49 0 0
+C blocks 8000 MIDI accepted/sent 24 27 max us service/age/copy/fifo/usb 384 429 13 29 593 DMA spread/backlog words 22 28 elapsed us 7999115
+  USB frames out/in 383842 383760 packets 7996 7996 feedback 16.16 3142111 3162112
+  play low/high 96 232 47/49 207 241
+  record low/high 144 240 47/49 0 0
+A→C 24 MIDI events ms 3.994/4.277/4.277 · PCM 385176/383808 frames, 48 codes, offset 528, mismatches 0 ms 37.950/38.467/38.467
+C→A 24 MIDI events ms 3.981/4.862/4.862 · PCM 385091/383856 frames, 48 codes, offset 528, mismatches 0 ms 38.355/38.736/38.736
+
+808 right both full
+A blocks 8000 MIDI accepted/sent 24 27 max us service/age/copy/fifo/usb 150 174 9 10 421 DMA spread/backlog words 1 11 elapsed us 7998998
+  USB frames out/in 383928 383856 packets 7998 7998 feedback 16.16 3144946 3151391
+  play low/high 144 264 47/49 1 25
+  record low/high 97 192 47/49 1 0
+C blocks 8000 MIDI accepted/sent 24 27 max us service/age/copy/fifo/usb 329 349 13 29 592 DMA spread/backlog words 0 12 elapsed us 7999117
+  USB frames out/in 383880 383760 packets 7997 7996 feedback 16.16 3145573 3151391
+  play low/high 144 217 47/49 1 25
+  record low/high 144 192 47/49 0 0
+A→C 24 MIDI events ms 4.001/4.529/4.529 · PCM 385128/383760 frames, 48 codes, offset 528, mismatches 0 ms 38.005/38.677/38.677
+C→A 24 MIDI events ms 3.737/4.723/4.723 · PCM 385080/383856 frames, 48 codes, offset 528, mismatches 0 ms 38.204/38.525/38.525
+
+809 mix both full
+A blocks 8000 MIDI accepted/sent 24 27 max us service/age/copy/fifo/usb 154 157 9 10 422 DMA spread/backlog words 1 2 elapsed us 7998997
+  USB frames out/in 383976 383904 packets 7999 7999 feedback 16.16 3144946 3151391
+  play low/high 144 264 47/49 1 25
+  record low/high 97 192 47/49 1 0
+C blocks 8000 MIDI accepted/sent 24 27 max us service/age/copy/fifo/usb 335 359 13 29 592 DMA spread/backlog words 1 23 elapsed us 7999120
+  USB frames out/in 383832 383760 packets 7996 7996 feedback 16.16 3145573 3151391
+  play low/high 144 217 47/49 1 25
+  record low/high 144 192 47/49 0 0
+A→C 24 MIDI events ms 4.241/4.802/4.802 · PCM 385176/383760 frames, 48 codes, offset 480, mismatches 0 ms 37.986/38.743/38.743
+C→A 24 MIDI events ms 4.188/5.019/5.019 · PCM 385032/383904 frames, 48 codes, offset 576, mismatches 0 ms 38.245/38.741/38.741
+
+810 straight both long
+A blocks 40000 MIDI accepted/sent 120 123 max us service/age/copy/fifo/usb 149 165 9 10 424 DMA spread/backlog words 1 8 elapsed us 39999000
+  USB frames out/in 1919976 1919904 packets 39999 39999 feedback 16.16 3144946 3151391
+  play low/high 144 264 47/49 9 33
+  record low/high 97 192 47/49 1 0
+C blocks 40000 MIDI accepted/sent 120 123 max us service/age/copy/fifo/usb 334 385 13 29 597 DMA spread/backlog words 1 38 elapsed us 39999582
+  USB frames out/in 1919832 1919760 packets 39996 39996 feedback 16.16 3145573 3151391
+  play low/high 144 217 47/49 9 33
+  record low/high 144 192 47/49 0 0
+A→C 120 MIDI events ms 4.402/5.261/5.277 · PCM 1921128/1919808 frames, 304 codes, offset 480, mismatches 0 ms 38.002/38.688/38.780
+C→A 120 MIDI events ms 4.003/5.023/5.071 · PCM 1921080/1919856 frames, 304 codes, offset 576, mismatches 0 ms 38.267/38.718/38.777
+
+811 onset both full
+A blocks 8000 MIDI accepted/sent 96 99 max us service/age/copy/fifo/usb 156 162 9 10 421 DMA spread/backlog words 1 5 elapsed us 7998998
+  USB frames out/in 383928 383856 packets 7998 7998 feedback 16.16 3144946 3151391
+  play low/high 144 264 47/49 1 25
+  record low/high 97 192 47/49 1 0
+C blocks 8000 MIDI accepted/sent 96 99 max us service/age/copy/fifo/usb 393 410 13 29 593 DMA spread/backlog words 0 12 elapsed us 7999117
+  USB frames out/in 383880 383808 packets 7997 7997 feedback 16.16 3144946 3151391
+  play low/high 144 264 47/49 1 25
+  record low/high 144 192 47/49 0 0
+A→C 96 MIDI events ms 4.000/4.739/4.739 · PCM 385128/383760 frames, 48 codes, offset 528, mismatches 0 ms 37.993/38.864/38.864 · rim minus click frames min/median/max -262/-256/-243 · MIDI minus PCM submit ms 23.162/23.355/23.355
+C→A 96 MIDI events ms 4.462/4.812/4.812 · PCM 385080/383856 frames, 48 codes, offset 528, mismatches 0 ms 38.272/38.531/38.531 · rim minus click frames min/median/max -247/-223/-199 · MIDI minus PCM submit ms 23.660/24.132/24.132
+A sent · right minus left frames -261 -256 -256 -256 -247 -258 -260 -260 -256 -255 -253 -249 -262 -248 -261 -247 -260 -261 -256 -260 -261 -259 -260 -248 -260 -256 -259 -248 -258 -246 -258 -257 -255 -257 -251 -256 -256 -256 -256 -256 -255 -248 -254 -255 -243 -254 -253 -253
+C sent · right minus left frames -223 -199 -223 -247 -223 -223 -245 -246 -199 -223 -199 -223 -243 -223 -223 -223 -223 -213 -244 -199 -223 -199 -243 -223 -223 -223 -218 -223 -242 -223 -199 -222 -199 -223 -222 -221 -221 -213 -221 -199 -242 -199 -223 -223 -223 -223 -214 -223
+
+812 left both full
+A blocks 8000 MIDI accepted/sent 24 27 max us service/age/copy/fifo/usb 150 166 9 10 421 DMA spread/backlog words 1 8 elapsed us 7999000
+  USB frames out/in 383976 383904 packets 7999 7999 feedback 16.16 3144946 3151391
+  play low/high 144 264 47/49 1 25
+  record low/high 97 192 47/49 1 0
+C blocks 8000 MIDI accepted/sent 24 27 max us service/age/copy/fifo/usb 330 395 13 29 593 DMA spread/backlog words 22 26 elapsed us 7999143
+  USB frames out/in 383832 383760 packets 7996 7996 feedback 16.16 3145573 3151391
+  play low/high 144 217 47/49 1 25
+  record low/high 144 192 47/49 0 0
+A→C 24 MIDI events ms 4.375/4.858/4.858 · PCM 385176/383760 frames, 48 codes, offset 480, mismatches 0 ms 38.014/38.666/38.666
+C→A 24 MIDI events ms 3.655/4.742/4.742 · PCM 385032/383904 frames, 48 codes, offset 576, mismatches 0 ms 38.353/38.730/38.730
+
+813 straight midi cut
+A blocks 8000 MIDI accepted/sent 24 9 max us service/age/copy/fifo/usb 140 146 9 2 421 DMA spread/backlog words 1 4 elapsed us 7999001
+C blocks 8000 MIDI accepted/sent 6 9 max us service/age/copy/fifo/usb 250 256 13 2 592 DMA spread/backlog words 0 3 elapsed us 7999117
+A→C 6 MIDI events ms 4.253/4.273/4.273
+C→A 6 MIDI events ms 3.748/3.843/3.843 pedal + notes retired, peer continued · sustain to all-sound-off 365.749 ms
+A sent after C cut 18 messages
+
+814 straight A full
+A blocks 8000 MIDI accepted/sent 24 27 max us service/age/copy/fifo/usb 148 157 9 10 421 DMA spread/backlog words 1 5 elapsed us 7998998
+  USB frames out/in 383976 383904 packets 7999 7999 feedback 16.16 3144946 3151391
+  play low/high 144 264 47/49 1 25
+  record low/high 97 192 47/49 1 0
+C blocks 8000 MIDI accepted/sent 24 27 max us service/age/copy/fifo/usb 334 391 13 29 592 DMA spread/backlog words 1 27 elapsed us 7999114
+  USB frames out/in 383832 383760 packets 7996 7996 feedback 16.16 3145573 3151391
+  play low/high 144 217 47/49 1 25
+  record low/high 144 192 47/49 0 0
+A→C 24 MIDI events ms 4.269/4.881/4.881 · PCM 385176/383760 frames, 48 codes, offset 480, mismatches 0 ms 37.925/38.494/38.494
+C→A 24 MIDI events ms 4.008/5.134/5.134 · PCM exact silence
+
+815 left both full
+A blocks 8000 MIDI accepted/sent 24 27 max us service/age/copy/fifo/usb 151 174 9 10 421 DMA spread/backlog words 1 11 elapsed us 7998998
+  USB frames out/in 383976 383904 packets 7999 7999 feedback 16.16 3144946 3151391
+  play low/high 144 264 47/49 1 25
+  record low/high 97 192 47/49 1 0
+C blocks 8000 MIDI accepted/sent 24 27 max us service/age/copy/fifo/usb 327 382 13 29 601 DMA spread/backlog words 1 37 elapsed us 7999113
+  USB frames out/in 383832 383760 packets 7996 7996 feedback 16.16 3145573 3151391
+  play low/high 144 217 47/49 1 25
+  record low/high 144 192 47/49 0 0
+A→C 24 MIDI events ms 4.091/5.001/5.001 · PCM 385176/383760 frames, 48 codes, offset 480, mismatches 0 ms 38.002/38.649/38.649
+C→A 24 MIDI events ms 4.000/5.006/5.006 · PCM 385080/383904 frames, 48 codes, offset 576, mismatches 0 ms 38.215/38.544/38.544
+
+816 onset both full
+A blocks 8000 MIDI accepted/sent 96 99 max us service/age/copy/fifo/usb 156 159 9 10 422 DMA spread/backlog words 1 2 elapsed us 7998998
+  USB frames out/in 383928 383856 packets 7998 7998 feedback 16.16 3144946 3151391
+  play low/high 144 264 47/49 1 25
+  record low/high 97 192 47/49 1 0
+C blocks 8000 MIDI accepted/sent 96 99 max us service/age/copy/fifo/usb 397 401 13 29 593 DMA spread/backlog words 0 3 elapsed us 7999121
+  USB frames out/in 383843 383760 packets 7996 7996 feedback 16.16 3141213 3162112
+  play low/high 96 235 47/49 265 300
+  record low/high 192 240 47/49 0 0
+A→C 96 MIDI events ms 4.012/4.556/4.556 · PCM 385128/383760 frames, 48 codes, offset 576, mismatches 0 ms 39.001/39.590/39.590 · rim minus click frames min/median/max -266/-258/-234 · MIDI minus PCM submit ms 23.174/23.470/23.470
+C→A 96 MIDI events ms 4.000/5.000/5.000 · PCM 385044/383856 frames, 48 codes, offset 480, mismatches 0 ms 37.346/37.740/37.740 · rim minus click frames min/median/max -214/-200/-175 · MIDI minus PCM submit ms 23.420/23.737/23.737
+A sent · right minus left frames -259 -265 -258 -259 -260 -265 -266 -258 -263 -259 -265 -249 -261 -258 -248 -248 -247 -247 -247 -248 -247 -266 -247 -247 -247 -258 -246 -255 -263 -246 -259 -245 -254 -259 -254 -259 -256 -259 -261 -244 -244 -264 -234 -258 -260 -250 -261 -261
+C sent · right minus left frames -209 -211 -214 -202 -203 -202 -204 -202 -203 -201 -206 -207 -200 -200 -200 -205 -200 -200 -200 -200 -204 -199 -199 -209 -199 -202 -199 -198 -207 -198 -208 -199 -199 -198 -197 -207 -197 -197 -200 -175 -197 -205 -200 -204 -175 -199 -205 -198

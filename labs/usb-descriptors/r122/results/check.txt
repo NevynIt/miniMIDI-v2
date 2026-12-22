@@ -1,0 +1,14 @@
+Safety suffix filter · rejected strikes, note offs, pedal down, partial, wrong channel and duplicate
+16 native takes rechecked from private logs and PCM
+MODEL straight midi full · no shared timestamps
+A→C 24 MIDI events
+C→A 24 MIDI events
+MODEL straight both long · no shared timestamps
+A→C 120 MIDI events · PCM 1920000/1920000 frames, 304 codes, offset 480, mismatches 0
+C→A 120 MIDI events · PCM 1920000/1920000 frames, 304 codes, offset 480, mismatches 0
+MODEL onset both full · no shared timestamps
+A→C 96 MIDI events · PCM 384000/384000 frames, 48 codes, offset 480, mismatches 0 · rim minus click frames min/median/max -144/-144/-144 · MIDI minus PCM submit ms 0.000/0.000/0.000
+C→A 96 MIDI events · PCM 384000/384000 frames, 48 codes, offset 480, mismatches 0 · rim minus click frames min/median/max -144/-144/-144 · MIDI minus PCM submit ms 0.000/0.000/0.000
+R127 live static page · native/WASM match all ten stereo clips and two 40 s trials. Keys, gate and width 1366/780/390/320 passed. No audio context or board API.
+R143 live · 24,000 stereo frames identical to virtual IN, delayed attacks aligned, gate and reset passed.
+R122 · all 192 measured onset gaps match the muted preview, keyboard alignment and four layouts passed.

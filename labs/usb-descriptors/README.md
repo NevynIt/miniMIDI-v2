@@ -4,7 +4,7 @@
 
 [**Try the musical previews**](https://ai.dweomyr.it/minimidi/usb-descriptors/) · Choose **Enable sound**, then play a preview or interact with the instruments. **Mute sound** cuts the browser output and leaves your edits alone. [Audio sources and web checks](web/SOUND.md)
 
-**[R143 · Line up the beat](https://ai.dweomyr.it/minimidi/usb-descriptors/#hub)** · Delay the rim against the click from a simulated USB return. [Paired rehearsal and private R122 kit](r143/README.md).
+**[R122 · Line up the beat](https://ai.dweomyr.it/minimidi/usb-descriptors/?take=811#hub)** · Try 192 measured click and rim pairs from two Picos. [Wired results](r122/README.md) · [Two computers](r122/TWO-HOSTS.md) · [R143 rehearsal and kit](r143/README.md).
 
 **[R112 · Eight bars, one hub](https://ai.dweomyr.it/minimidi/usb-descriptors/#hub)** · Hear Delta answer the band and compare four measured USB loads. [Timing and recovery](r112/README.md) · [Player integration](r112/PLAYER.md) · [38 runs](r112/results/runs.csv).
 

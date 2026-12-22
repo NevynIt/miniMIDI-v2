@@ -1517,31 +1517,42 @@ function bridgeWorkbench(m, stopClock) {
   toggle();
 }
 
-// Sparse, signed stereo samples from the first half-second excerpt of take 811.
-// The slider applies an optional delay only after the recorded right-channel return.
+// Generated R143 pulses with the measured R122 onset differences. No live I/O.
 function rimWorkbench(stopClock) {
   const spans = JSON.parse($("r143-clip").textContent);
+  const takes = JSON.parse($("r122-data").textContent);
+  const source = $("r122-source"), beat = $("r122-beat");
+  takes.model = Array(48).fill(-144);
+  const gapAt = j => takes[source.value][(Number(beat.value) - 1 + j) % 48];
+  function median() {
+    const sorted = [...takes[source.value]].sort((a,b) => a - b);
+    return -(sorted[23] + sorted[24]) / 2;
+  }
   const delay = $("r143-delay"), hear = $("r143-hear"), slow = $("r143-slow");
-  const click = spans.find(s => !s[0])[1], rim = spans.find(s => s[0])[1];
   function render() {
-    const shift = +delay.value, gap = rim + shift - click;
+    const shift = +delay.value, gap = gapAt(0) + shift;
+    $("r122-at").textContent = beat.value + " / 48";
+    $("r122-median").textContent = "Median rim lead · " + median() + " frames (" +
+      (median()/48).toFixed(2) + " ms) at 48 kHz · " + (source.value === "model" ? "Simulated" : "Measured on R9");
     $("r143-value").textContent = shift + " frames";
     delay.setAttribute("aria-valuetext", shift + " frames, " + (shift / 48).toFixed(2) + " milliseconds");
     $("r143-result").textContent = gap ?
       "Rim " + (Math.abs(gap) / 48).toFixed(2) + " ms " + (gap < 0 ? "early" : "late") : "Aligned · 0 frames";
     for (const [ch, id] of ["r143-left", "r143-right"].entries()) {
-      const [, start, samples] = spans.find(s => s[0] === ch);
-      const x = 192 + start - click + ch * shift;
+      const samples = spans.find(s => s[0] === ch)[2];
+      const x = 288 + ch * gap;
       const path = samples.map(v => "V" + (-v / 224) + "h1").join("");
       $(id).innerHTML = '<path stroke="currentColor" fill="none" stroke-width="1.7" vector-effect="non-scaling-stroke" d="M0 0H' +
-        x + path + 'V0H384"/>';
+        x + path + 'V0H576"/>';
     }
   }
   function play(speed) {
     stopClock();
     const pcm = new Int16Array(24000 * 2 * speed);
     for (const [ch, at, samples] of spans) {
-      let i = (at + ch * Number(delay.value)) * speed * 2 + ch;
+      // R143 right-channel spans already lead each click by 144 frames.
+      const offset = 144 + gapAt(Math.floor(at / 6000)) + Number(delay.value);
+      let i = (at + ch * offset) * speed * 2 + ch;
       for (const sample of samples) for (let j = 0; j < speed; j++, i += 2) pcm[i] = sample;
     }
     mmSound.pcm(pcm, false, 2);
@@ -1550,6 +1561,12 @@ function rimWorkbench(stopClock) {
   hear.onclick = () => play(1);
   slow.onclick = () => play(8);
   delay.oninput = () => { mmSound.stop(); render(); };
+  beat.oninput = delay.oninput;
+  $("r122-align").onclick = () => { delay.value = median(); delay.oninput(); };
+  source.onchange = () => { beat.value = "1"; delay.value = "0"; delay.oninput(); };
+  if (location.hash === "#hub" && new URLSearchParams(location.search).get("take") === "811") {
+    requestAnimationFrame(() => source.closest("section").scrollIntoView());
+  }
   $("r143-reset").onclick = () => { delay.value = "0"; delay.oninput(); };
   document.addEventListener("mm-sound-change", gate);
   render();

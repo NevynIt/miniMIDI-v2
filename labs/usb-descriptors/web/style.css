@@ -1783,10 +1783,15 @@ header .mast {
   width: 100%;
   height: 50px;
   background: linear-gradient(90deg, transparent calc(50% - .5px), #fff9 50%, transparent calc(50% + 1px)),
-              repeating-linear-gradient(90deg, #ffffff20 0 1px, transparent 1px 12.5%);
+              repeating-linear-gradient(90deg, #ffffff20 0 1px, transparent 1px 8.33333%);
 }
 .r143-scope div { display: flex; justify-content: space-between; color: white; }
 .r143-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .r143-controls label { flex: 1 1 235px; min-width: 0; }
 .r143-controls input { display: block; width: 100%; margin: 6px 0; }
 .rim143 details { font-size: 13px; }
+.r122-choose { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.r122-choose label { flex: 1 1 210px; min-width: 0; }
+.r122-choose input, .r122-choose select { width: 100%; margin-top: 5px; display: block; }
+.r122-choose input { margin-bottom: 10px; }
+.rim143 { scroll-margin-top: 90px; }

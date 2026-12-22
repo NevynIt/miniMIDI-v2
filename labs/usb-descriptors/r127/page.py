@@ -3,6 +3,7 @@ from pathlib import Path
 import sys
 import base64
 import hashlib
+import json
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
@@ -24,7 +25,7 @@ with sync_playwright() as pw:
             route.abort()
     page.route("**/*", static)
     page.add_init_script("""window.AudioContext=class{ constructor() {throw Error("unexpected audio context");} };""")
-    page.goto(url + "#hub", wait_until="networkidle")
+    page.goto(url + "?take=811#hub", wait_until="networkidle")
     get = page.locator
     assert get(".brand").get_attribute("href") == "/minimidi"
     assert get("#hub-view").is_visible() and not get("#connect").is_visible()
@@ -48,6 +49,14 @@ with sync_playwright() as pw:
       return results;
     }""")
     assert got == reference, (got,reference)
+    offsets = {}
+    for line in (root/"r122/results/native.txt").read_text().splitlines():
+        if line.startswith(("811 ", "816 ")):
+            take = line[:3]
+        if "sent · right minus left frames" in line:
+            offsets[take+line[0]] = list(map(int,line.split("frames ")[1].split()))
+    assert len(offsets) == 4 and json.loads(get("#r122-data").text_content()) == offsets
+    assert get("#r122-source").input_value() == "811A"
     for width in (1366, 780, 390, 320):
         page.set_viewport_size({"width":width,"height":920})
         for i in range(5):
@@ -60,6 +69,15 @@ with sync_playwright() as pw:
         assert "3,838,992" in get("#r127-result").inner_text()
         assert page.evaluate("document.documentElement.scrollWidth") <= width
         assert get("#r143-hear").is_disabled() and get("#r143-slow").is_disabled()
+        get("#r122-source").select_option("811A")
+        assert "5.44 ms early" in get("#r143-result").inner_text()
+        get("#r122-align").press("Enter")
+        assert get("#r143-delay").input_value() == "256"
+        get("#r122-beat").press("ArrowRight")
+        assert "Aligned" in get("#r143-result").inner_text()
+        assert page.evaluate("document.documentElement.scrollWidth") <= width
+        get(".rim143").screenshot(path=folder / f"r122-{width}.png")
+        get("#r122-source").select_option("model")
         assert "3.00 ms early" in get("#r143-result").inner_text()
         get("#r143-delay").press("End")
         assert "3.00 ms late" in get("#r143-result").inner_text()
@@ -93,6 +111,24 @@ with sync_playwright() as pw:
       const [pcm]=window.rim;
       return [pcm.length,pcm.findIndex((v,i)=>v && i%2===0),pcm.findIndex((v,i)=>v && i%2===1)];
     }""") == [384000,17664,17665]
+    for name,expected in offsets.items():
+        get("#r122-source").select_option(name)
+        actual = page.evaluate("""() => {
+          const gaps=[], beat=document.querySelector("#r122-beat");
+          for(let index=0; index<48; index+=4){
+            beat.value=index+1;
+            beat.dispatchEvent(new Event("input"));
+            document.querySelector("#r143-hear").click();
+            const [pcm]=window.rim;
+            for(let j=0;j<4;j++) {
+              const segment=pcm.subarray(j*12000,(j+1)*12000);
+              const attack=ch=>segment.findIndex((v,i)=>v && i%2===ch)>>1;
+              gaps.push(attack(1)-attack(0));
+            }
+          }
+          return gaps;
+        }""")
+        assert actual == expected
     page.get_by_role("button",name="Mute sound").click()
     assert get("#r127-hear-c").is_disabled()
     assert get("#r143-hear").is_disabled() and get("#r143-slow").is_disabled()
@@ -100,3 +136,4 @@ with sync_playwright() as pw:
     browser.close()
     print("R127 live static page · native/WASM match all ten stereo clips and two 40 s trials. Keys, gate and width 1366/780/390/320 passed. No audio context or board API.")
     print("R143 live · 24,000 stereo frames identical to virtual IN, delayed attacks aligned, gate and reset passed.")
+    print("R122 · all 192 measured onset gaps match the muted preview, keyboard alignment and four layouts passed.")
