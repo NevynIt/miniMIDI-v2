@@ -1,0 +1,37 @@
+<section id="r97" aria-labelledby="speaker-title">
+  <div class="r37-row"><strong class="mono">R97 &nbsp; / &nbsp; APC LIVE · OFFLINE</strong><a href="#r81">Shared wire ↓</a></div>
+  <h2 id="speaker-title">What gets through after Panic?</h2>
+  <p>Play the same band four ways. In the Panic replay, both audio banks are full when the transfer stalls. Shift + Stop cuts the data line. Only a fresh Play brings the band back.</p>
+  <div class="r37-panel">
+    <div class="r37-row">
+      <div id="speaker-cases" class="r37-marks" role="group" aria-label="Speaker replay">
+        <button value="band">Full band</button>
+        <button value="zeros">Written zeros</button>
+        <button value="late">Missed refills</button>
+        <button value="panic">Shift + Stop</button>
+      </div>
+      <span class="mono">MONO · 48 kHz</span>
+    </div>
+    <div id="speaker-chart" role="img">
+      <svg viewBox="0 -100 2000 200" preserveAspectRatio="none" aria-hidden="true">
+        <path id="speaker-wave" fill="none" stroke="#cafa81" stroke-width="1.1"></path>
+      </svg>
+      <div id="speaker-gap"><span class="mono"></span></div>
+      <div id="speaker-head" hidden></div>
+    </div>
+    <div class="axis mono" aria-hidden="true"><span>0</span><span>0.5</span><span>1.0</span><span>1.5</span><span>2 s</span></div>
+    <dl id="speaker-counts">
+      <div><dt>Zero starts</dt><dd id="speaker-primes"></dd></div>
+      <div><dt>Written zeros</dt><dd id="speaker-silence"></dd></div>
+      <div><dt>Missed refills</dt><dd id="speaker-starved"></dd></div>
+      <div><dt>Discarded banks</dt><dd id="speaker-discarded"></dd></div>
+    </dl>
+    <p id="speaker-story" role="status"></p>
+  </div>
+  <details>
+    <summary>How the offline checks work</summary>
+    <p>Each block contains 48 stereo frames after effects. The player averages left and right in 32 bits and limits the result. The speaker gets the same mono sample in both I²S slots. The preview uses a digital ceiling of 8,192 counts.</p>
+    <p>We stopped a simulated transfer at every one of the 48 sample positions while all 128 event slots were full. In all 48 cases the model forced the data line low before queue handling, discarded both banks and cleared late data. A held key, Record and page changes stayed silent.</p>
+    <p>We also decoded the assembled PIO program. Each of 111 empty FIFO frames produced two zero slots. The WeAct firmware linked offline. Physical pin timing, acoustic level and speaker latency remain unmeasured here.</p>
+  </details>
+</section>

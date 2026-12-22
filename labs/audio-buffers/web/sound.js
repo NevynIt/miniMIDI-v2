@@ -103,13 +103,14 @@ const sound = (() => {
     if (!enabledFor(button) || !openAudio()) return;
     stop();
     const pcm = render();
-    const buffer = context.createBuffer(1, pcm.length, rate);
-    buffer.copyToChannel(pcm, 0);
+    const channels = Array.isArray(pcm) && pcm[0] instanceof Float32Array ? pcm : [pcm];
+    const buffer = context.createBuffer(channels.length, channels[0].length, rate);
+    channels.forEach((samples, index) => buffer.copyToChannel(samples, index));
     const source = context.createBufferSource(), gain = context.createGain();
     source.buffer = buffer;
     source.connect(gain).connect(output);
     const start = context.currentTime;
-    const position = () => Math.min(pcm.length, offset + Math.round((context.currentTime - start)*rate));
+    const position = () => Math.min(buffer.length, offset + Math.round((context.currentTime - start)*rate));
     let tick;
     function frame() {
       progress(position());
@@ -119,7 +120,7 @@ const sound = (() => {
       cancelAnimationFrame(tick);
       current = null;
       button.classList.remove('playing');
-      progress?.(ended ? pcm.length : position());
+      progress?.(ended ? buffer.length : position());
       finish?.();
     }
     current = {button, stop() {
@@ -139,7 +140,7 @@ const sound = (() => {
     if (progress) tick = requestAnimationFrame(frame);
   }
 
-  function preview(anchor, title, caption, render) {
+  function preview(anchor, title, caption, render, progress) {
     const row = document.createElement('div'), button = document.createElement('button');
     const hint = document.createElement('span');
     row.className = 'preview';
@@ -152,7 +153,7 @@ const sound = (() => {
     finish();
     button.onclick = () => {
       if (current?.button === button) return stop(button);
-      play(button, render, {finish});
+      play(button, render, {finish, progress});
       if (current?.button === button) button.textContent = 'Stop ' + title;
     };
     row.append(button, hint);

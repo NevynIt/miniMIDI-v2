@@ -1,0 +1,33 @@
+; Derived from labs/probe-hub/experiments/transport.pio at 7abeff1.
+; GP8 low phase changes data, high phase samples. GP9 high on first bit.
+; GP4 only. Y is initialized to 254 once. MSB first, autopull 32.
+.program r9_lead
+.side_set 2
+.wrap_target
+    out pins, 1   side 2
+    mov x, y      side 3
+more:
+    out pins, 1   side 0
+    jmp x-- more  side 1
+.wrap
+
+; GP6 B or GP5 C. No drive until the first frame sync.
+.program r9_follow
+    wait 0 gpio 9
+    wait 1 gpio 9
+    set pindirs, 1
+.wrap_target
+    out pins, 1
+    wait 1 gpio 8
+    wait 0 gpio 8
+.wrap
+
+; One SM per observed wire (including optional self-witness).
+.program r9_listen
+    wait 0 gpio 9
+    wait 1 gpio 9
+.wrap_target
+    wait 1 gpio 8 [2]
+    in pins, 1
+    wait 0 gpio 8
+.wrap

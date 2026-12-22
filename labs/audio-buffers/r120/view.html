@@ -1,0 +1,45 @@
+<section id="r120" aria-labelledby="rack-title">
+  <div class="r37-row"><strong class="mono">R120 &nbsp; / &nbsp; R9 · OFFLINE REHEARSAL</strong><a href="#r97">Speaker replay ↓</a></div>
+  <h2 id="rack-title">Can you hear the downbeat coming?</h2>
+  <p>Alpha plays a hit. Bravo answers an octave higher. Charlie reverses a quarter second of the hit to lead the band back in. Solo a row, then try losing Charlie’s echo.</p>
+  <div class="r37-panel">
+    <div class="r37-row">
+      <div id="rack-faults" class="r37-marks" role="group" aria-label="Transport condition">
+        <button value="0">All connected</button>
+        <button value="1">One late block</button>
+        <button value="2">Echo drops out</button>
+        <button value="3">Charlie restarts</button>
+      </div>
+      <span class="mono">48 kHz · 1 ms blocks</span>
+    </div>
+    <div id="rack-grid" role="group" aria-label="Choose the mix or solo a row">
+      <div class="rack-scale mono" aria-hidden="true"><span>0</span><span>0.5</span><b>Return · 1 s</b><span>1.5</span><span>2 s</span></div>
+      <button value="0"><span>Rack mix<small>A + B + C</small></span><canvas aria-hidden="true"></canvas></button>
+      <button value="1"><span>Alpha · Dry<small>GP4 &nbsp; 2/3</small></span><canvas aria-hidden="true"></canvas></button>
+      <button value="2"><span>Bravo · Octave<small>GP6 &nbsp; 2/3</small></span><canvas aria-hidden="true"></canvas></button>
+      <button value="3"><span>Charlie · Echo<small>GP5 &nbsp; 2/3</small></span><canvas aria-hidden="true"></canvas></button>
+      <button value="4"><span>Charlie · Reverse<small>GP5 &nbsp; 8/9</small></span><canvas aria-hidden="true"></canvas></button>
+      <div class="rack-bridge">
+        <strong>Stereo bridge</strong>
+        <label>Route
+          <select id="rack-route">
+            <option value="0">Straight</option><option value="1">Swap L and R</option>
+            <option value="2">Left only</option><option value="3">Right only</option>
+            <option value="4">Mix to both</option>
+          </select>
+        </label>
+      </div>
+      <button value="5"><span>Alpha → Charlie<small>GP4 &nbsp; 6/7</small></span><canvas aria-hidden="true"></canvas></button>
+      <button value="6"><span>Charlie → Alpha<small>GP5 &nbsp; 6/7</small></span><canvas aria-hidden="true"></canvas></button>
+      <div id="rack-head" hidden></div>
+    </div>
+    <div id="rack-stats" class="mono"><span>Rejected C blocks <b></b></span><span>Missing echo <b></b></span><span>Reverse present <b></b></span></div>
+    <p id="rack-story" role="status">Loading the digital rehearsal…</p>
+  </div>
+  <details>
+    <summary>What the three wires carry</summary>
+    <p>Alpha alone supplies GP8 and GP9 clocks. Each data wire carries 16 slots of 16 bits every 48 kHz frame. A pair holds left and right. Slots 2/3 carry the main parts, 4/5 the send or bypass, 6/7 the independent stereo bridge, and 8/9 the captured hit and its reverse. Slot 15 stays zero. Delta never transmits on these wires.</p>
+    <p>In this two-second arrangement the R97 digital recording supplies the hit. A note or send in block 100 returns at the same sample offset in block 103. Charlie adds 122 ms for an echo exactly one sixteenth later at 120 BPM. The reverse ends at frame 575,999. Each bridge direction carries a different pair of excerpts, outside the rack mix. The upper trace in each row is left.</p>
+    <p>The browser runs the C++ encoder, worker adapters and decoder. In separate offline checks, all three simulated wires passed 120,000 blocks each. Varying USB packets between 47 and 49 frames kept the model in range at offsets through ±600 ppm. R109 above measures the physical R9 link. USB feedback and speaker output remain separate tests.</p>
+  </details>
+</section>

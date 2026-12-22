@@ -1,0 +1,35 @@
+; R97. Adapted from APC Live performance/line.pio at 7abeff1.
+; GP18 BCLK and GP19 WS. One left-justified word per stereo frame.
+; Each bit lasts four instructions including delays. WS changes on the LSB.
+; STATUS = TX level < 1. X is zero. IRQ 4 records an empty FIFO window.
+.program r97_mono
+.side_set 2
+.wrap_target
+    out pins, 1      side 0 [1]  ; left MSB
+    set y, 29        side 1 [1]
+left_bits:
+    out pins, 1      side 0 [1]
+    nop              side 1
+    jmp y-- left_bits side 1
+    out pins, 1      side 2      ; left LSB
+    set y, 29        side 2
+    mov osr, isr     side 3 [1]  ; repeat the same sample
+right_bits:
+    out pins, 1      side 2 [1]
+    nop              side 3
+    jmp y-- right_bits side 3
+    out pins, 1      side 2      ; right bit 31
+    mov y, status    side 2
+    jmp !y filled    side 3
+    irq set 4        side 3
+    out pins, 1      side 0      ; right LSB, no new word
+    mov osr, null    side 0
+    jmp copy         side 1
+filled:
+    nop              side 3
+public prime:
+    out pins, 1      side 0 [1]  ; right LSB, or zero at boot
+    pull noblock     side 1
+copy:
+    mov isr, osr     side 1
+.wrap

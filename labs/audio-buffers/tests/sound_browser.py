@@ -1,6 +1,7 @@
 """Check rendered audio before Chromium's muted output, on the lab and gallery paths."""
 
 from pathlib import Path
+import json
 import runpy
 import socket
 from urllib.parse import urlsplit
@@ -46,6 +47,15 @@ AudioBufferSourceNode.prototype.start = function(...args) {
   meter.starts++;
   meter.clip = {hash, peak, length:pcm.length};
   meter.pcm = pcm;
+  meter.stereo = [];
+  if (this.buffer.numberOfChannels === 2) {
+    for (let ch = 0; ch < 2; ++ch) {
+      let v = 0;
+      for (const x of this.buffer.getChannelData(ch))
+        v = Math.imul(v ^ Math.round(32768 * x), 16777619);
+      meter.stereo.push((v >>> 0).toString(16).padStart(8, "0"));
+    }
+  }
   start.apply(this,args);
 };
 AudioBufferSourceNode.prototype.stop = function(...args) {
@@ -183,11 +193,84 @@ def blocked_storage(page):
     print("Blocked storage and failed saves allow local playback and mute")
 
 
+def speaker(page):
+    runs = json.loads((ROOT / "r97/results/replay.json").read_text())
+    for name in ("panic", "band", "zeros", "late"):
+        row = runs[name]
+        page.locator(f'#speaker-cases [value="{name}"]').press("Enter")
+        assert not page.locator(".playing").count()
+        assert page.locator("#speaker-cases [aria-pressed=true]").get_attribute("value") == name
+        for key in ("primes", "silence", "starved", "discarded"):
+            assert int(page.inner_text("#speaker-" + key)) == row[key]
+        fingerprint = play(page, "#speaker-story-play") & 0xFFFFFFFF
+        assert fingerprint == row["hash"], (name, fingerprint)
+        assert page.evaluate("meter.clip.length === 96000 && meter.clip.peak === 0.25")
+        page.wait_for_selector("#speaker-head:visible")
+    mute(page)
+    assert page.locator("#speaker-head").is_hidden()
+    enable(page)
+    print("All four R97 speaker previews match native 96,000-sample fingerprints")
+
+
+def rack(page):
+    page.wait_for_selector("#rack-story-play")
+    rows = (ROOT / "r120/results/listen.txt").read_text().splitlines()
+    assert page.eval_on_selector_all("#rack-grid canvas", """els =>
+        els.length === 7 && els.every((el,i) =>
+          el.getBoundingClientRect().left > el.parentElement.getBoundingClientRect().left + 100 &&
+          (!i || el.getBoundingClientRect().top > els[i-1].getBoundingClientRect().bottom))
+    """)
+    for row in rows:
+        mode, invalid, missing, reverse, *stems = row.split()
+        page.locator(f'#rack-faults [value="{mode}"]').press("Enter")
+        assert page.locator("#rack-stats b").all_text_contents() == [
+            invalid, missing+" ms", reverse+" ms"
+        ]
+        for n in range(7) if mode == "0" else [0]:
+            page.locator(f'#rack-grid button[value="{n}"]').press("Enter")
+            assert not page.locator(".playing").count()
+            play(page, "#rack-story-play")
+            assert page.evaluate("meter.stereo.join('/')") == stems[n]
+    # Matrix changes stop the playing mix and select the outbound bridge.
+    page.select_option("#rack-route", "1")
+    assert not page.locator(".playing").count()
+    play(page, "#rack-story-play")
+    assert page.evaluate("meter.stereo") == list(reversed(stems[5].split("/")))
+    page.wait_for_selector("#rack-head:visible")
+    mute(page)
+    assert page.locator("#rack-head").is_hidden()
+    enable(page)
+    print("R120 stereo stems, four failure comparisons, swap, mute and seven waveforms OK")
+
+
+def wired(page):
+    fingerprints = set()
+    for trial, times in [
+        (113, [2000, 700, 2000]), (112, [2000, 2000, 700]),
+        (114, [700, 700, 700]), (115, [2000, 2000, 2000])
+    ]:
+        page.locator(f'#wire-tests [value="{trial}"]').press("Enter")
+        assert not page.locator(".playing").count()
+        assert page.locator("#wire-tracks output").all_text_contents() == [
+            f"{n:,} ms" for n in times
+        ]
+        fingerprints.add(play(page, "#wire-story-play"))
+        if trial == 114:
+            assert page.evaluate("meter.pcm.slice(33600).every(x => x === 0)")
+        if trial == 115:
+            assert page.evaluate("meter.stereo.join('/')") == "5402daad/0142b68c"
+    assert len(fingerprints) == 4
+    mute(page)
+    enable(page)
+    print("R109 measured withdrawals, clock stop, restart and mute OK")
+
+
 def bench(page, url):
     page.goto(url + "#r71")
     page.wait_for_selector("#lane-story-play")
+    page.wait_for_selector("#rack-story-play")
     silent_start(page)
-    assert page.locator(".preview button").count() == 12
+    assert page.locator(".preview button").count() == 15
     page.click("#scope-text-play")
     page.click("#play")
     silent_start(page)
@@ -202,6 +285,9 @@ def bench(page, url):
     assert page.inner_text("#play") == "Play"
     page.click("#slot-bits-play")
     assert not page.locator(".playing").count()
+    speaker(page)
+    rack(page)
+    wired(page)
     for name, change in [
         ("slot-bits", '[aria-label="Remove channel from B"]'),
         ("slot-receivers", '#slot-select [value="32"]'),
@@ -226,7 +312,7 @@ def bench(page, url):
     page.click("#sound")
     page.click("#lane-story-play")
     assert not page.locator(".playing").count()
-    print("Muted start, user opt-in, rendered PCM, 12 responsive previews, stops and mute", url)
+    print("Muted start, user opt-in, rendered PCM, 15 responsive previews, stops and mute", url)
 
 
 def tape(page):
@@ -297,6 +383,9 @@ with sync_playwright() as pw:
     page.click(".r15-link")
     page.wait_for_url(HOST + "tape.html")
     tape(page)
+    navigation(page, HOST + "#r109", HOST + "minimidi")
+    navigation(page, HOST + "#r120", HOST + "minimidi")
+    navigation(page, HOST + "#r97", HOST + "minimidi")
     navigation(page, HOST + "#r67", HOST + "minimidi")
     navigation(page, HOST + "tape.html", HOST + "minimidi")
     page.set_viewport_size({"width": 320, "height": 850})

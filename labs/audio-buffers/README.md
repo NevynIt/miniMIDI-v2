@@ -2,6 +2,12 @@
 
 [Listen in Labs](https://ai.dweomyr.it/minimidi/audio-buffers/) · [Pico • RP2040 UF2](artifacts/switchback-pico.uf2) · [Pico 2 • RP2350 Arm UF2](artifacts/switchback-pico2.uf2) · [Measurements and traces](docs/results/README.md)
 
+**R109** · [Stop a board on the wired R9 replay](https://ai.dweomyr.it/minimidi/audio-buffers/?v=R109#r109) · [Measured phase, deadlines and R122/R123 handoff](r109/README.md)
+
+**R120** · [Solo the R9 rack and stereo bridge](https://ai.dweomyr.it/minimidi/audio-buffers/?v=R120#r120) · [Offline results](r120/README.md) · [Fixed slot map](r120/MAP.md) · [R109 fixtures](r120/PANEL.md)
+
+**R97** · [Compare APC Live speaker replays](https://ai.dweomyr.it/minimidi/audio-buffers/?v=R97#r97) · [Mono output, Panic and offline handoff](r97/README.md)
+
 **R81** · [Allocate PCM16 channels on a single wire](https://ai.dweomyr.it/minimidi/audio-buffers/?v=R81A#r81) · [16-bit sync, gap tests and retests](r81/STREAM.md) · [Short captures](r81/README.md)
 
 **R39** · [Step through the three writers on GP4](https://ai.dweomyr.it/minimidi/audio-buffers/?v=R39#r39) · [Release checks, captures and limits](r39/README.md)
@@ -20,7 +26,7 @@
 
 **R02 played a five-second phrase on three physical YD-RP2040 boards.** A scheduled 24 notes. B synthesized them. C sent a direct copy and a mix with a 250 ms repeat. A captured those returns alongside B’s dry sound and sent them to the PC over USB. Both speakers stayed off during these runs.
 
-The workbench and tape comparison remember **Enable sound** or **Mute sound** across Labs on the same site. Playback always waits for Play. Muting cuts sound immediately in open tabs. If the browser blocks storage, the choice applies to the current page. R02 and R37 play rendered audio. The other views turn selected timings, writer assignments, faults and queue misses into short musical phrases. Each Play button explains what its notes represent.
+The workbench and tape comparison remember **Enable sound** or **Mute sound** across Labs on the same site. Playback always waits for Play. Muting cuts sound immediately in open tabs. If the browser blocks storage, the choice applies to the current page. R02, R37, R97 and R120 play rendered audio. The other views turn selected timings, writer assignments, faults and queue misses into short musical phrases. Each Play button explains what its notes represent.
 
 In the listening bench, press **Hear +1 under load**, then **Hear +2 under load**. Select Dry, Bypass or Echo to solo a track. The red marks locate missed transmissions. Click the timeline to seek or use the arrow keys. WAV exports the selected mono track. Playback runs the C++ model in WebAssembly. It reproduces both the clean and damaged USB samples. The measurements below the waveforms come from the physical runs.
 

@@ -1,0 +1,27 @@
+R120 v1 vectors OK, 12288 single-bit corruptions rejected, A100 check=5208c443
+A<>C 5 stereo routes, session split, independent releases, hard zeros, restart, reverse OK
+run=101 blocks=1024 frames/lane=49152 positions=16 ABC=5edc7e19/a5e336d2/73526a22 D=A C-late=0
+run=102 blocks=64 frames/lane=3072 positions=16 ABC=42450f74/41968eaf/46404554 D=A C-late=1
+run=103 blocks=64 frames/lane=3072 positions=16 ABC=7c8a9ba4/9895c447/d440d952 D=A C-late=0
+Native playback, worker dropout, restart and reverse samples match
+run=101 blocks=16000 frames/lane=768000 positions=16 ABC=adc337bc/1a030e1f/0d07a796 D=A C-late=0
+run=102 blocks=64 frames/lane=3072 positions=16 ABC=42450f74/41968eaf/46404554 D=A C-late=1
+run=103 blocks=64 frames/lane=3072 positions=16 ABC=7c8a9ba4/9895c447/d440d952 D=A C-late=0
+run=101 blocks=120000 frames/lane=5760000 positions=16 ABC=e40638ec/eb24f6b1/3462b8ce D=A C-late=0
+run=102 blocks=64 frames/lane=3072 positions=16 ABC=42450f74/41968eaf/46404554 D=A C-late=1
+run=103 blocks=64 frames/lane=3072 positions=16 ABC=7c8a9ba4/9895c447/d440d952 D=A C-late=0
+ppm=+0 ms=120000 polls=120000 play=144..192 capture=192..240 n47/49=0/0,0/0
+fixed48 first FIFO fault at 35002 ms, ppm=-100 ms=120000 polls=119988 play=92..192 capture=192..296 n47/49=0/572,0/568
+fixed48 first FIFO fault at 45000 ms, ppm=+100 ms=120000 polls=120012 play=144..292 capture=89..240 n47/49=524/0,520/0
+fixed48 first FIFO fault at 11668 ms, ppm=-300 ms=120000 polls=119964 play=92..192 capture=192..296 n47/49=0/1724,0/1720
+fixed48 first FIFO fault at 15000 ms, ppm=+300 ms=120000 polls=120036 play=144..292 capture=89..240 n47/49=1676/0,1672/0
+fixed48 first FIFO fault at 5835 ms, ppm=-600 ms=120000 polls=119928 play=92..192 capture=192..296 n47/49=0/3452,0/3448
+fixed48 first FIFO fault at 7500 ms, ppm=+600 ms=120000 polls=120072 play=144..292 capture=89..240 n47/49=3404/0,3400/0
+PIO model 4 images, 96 frames, 240000 cycles, 3 x 24576 bits, FS every 256, +6-cycle follower delay detected
+image            text data    bss  to_end    free    bus   PIO0/1/2
+fixture A       50652    0  44400   52320  471968  40960   0/9/0
+fixture B       36516    0  42472   50472  211672  40960   0/11/0
+fixture C       54100    0  45040   53040  209104  40960   0/11/0
+fixture D       28472    0  17896   25896  236248  16384   0/5/0
+APC link only  480072    0 263460  291860  232428  40960   32/9/22
+R120 WASM matches 56 native channel fingerprints and all 5 bridge matrices

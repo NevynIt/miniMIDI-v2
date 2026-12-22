@@ -1,0 +1,50 @@
+{
+  "band": {
+    "start": 640,
+    "end": 640,
+    "primes": 1,
+    "signal": 1999,
+    "silence": 0,
+    "starved": 0,
+    "discarded": 0,
+    "panics": 0,
+    "peak": 8192,
+    "hash": 2042899847
+  },
+  "zeros": {
+    "start": 640,
+    "end": 840,
+    "primes": 1,
+    "signal": 1799,
+    "silence": 200,
+    "starved": 0,
+    "discarded": 0,
+    "panics": 0,
+    "peak": 8192,
+    "hash": 3164536789
+  },
+  "late": {
+    "start": 640,
+    "end": 840,
+    "primes": 1,
+    "signal": 1799,
+    "silence": 0,
+    "starved": 200,
+    "discarded": 0,
+    "panics": 0,
+    "peak": 8192,
+    "hash": 3164536789
+  },
+  "panic": {
+    "start": 640,
+    "end": 1240,
+    "primes": 2,
+    "signal": 1398,
+    "silence": 0,
+    "starved": 0,
+    "discarded": 2,
+    "panics": 1,
+    "peak": 8192,
+    "hash": 176942872
+  }
+}
