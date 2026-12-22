@@ -1,0 +1,34 @@
+<section id="r109" aria-labelledby="wire-title">
+  <div class="r37-row"><strong class="mono">R109 &nbsp; / &nbsp; WIRED R9 · DIGITAL</strong><a href="#r120">Try the rack ↓</a></div>
+  <h2 id="wire-title">What drops out when a board stops?</h2>
+  <p>Bravo plays an octave. Charlie adds an echo. Each has a separate wire, so either can leave without interrupting the other. Alpha supplies the clocks for all three.</p>
+  <div class="r37-panel">
+    <div class="r37-row">
+      <div id="wire-tests" class="r37-marks" role="group" aria-label="Recorded panel trial">
+        <button value="113">Stop Bravo</button><button value="112">Stop Charlie</button>
+        <button value="114">Stop Alpha</button><button value="115">Restart all</button>
+      </div>
+      <span class="mono">ALPHA RECEIVER · FIRST 2 s</span>
+    </div>
+    <div id="wire-tracks">
+      <div><strong>Alpha · GP4</strong><span><i></i></span><output></output></div>
+      <div><strong>Bravo · GP6</strong><span><i></i></span><output></output></div>
+      <div><strong>Charlie · GP5</strong><span><i></i></span><output></output></div>
+    </div>
+    <p id="wire-story" role="status">Each coloured bar shows how long Alpha accepted the signal.</p>
+  </div>
+  <h3>One tick changed the return</h3>
+  <p>Alpha sometimes misread Charlie while the other receivers agreed. We moved just Alpha’s GP5 read by one processor tick, about 8.33 ns. The table counts rejected 1 ms blocks in the phase tests with the program running in SRAM.</p>
+  <div id="wire-phase">
+    <div>+2 ticks<strong>2,000 / 2,000</strong></div>
+    <div>+3 ticks<strong>2 / 32,000</strong></div>
+    <div>+4 ticks<strong>0 / 206,000</strong></div>
+    <div>+5 ticks<strong>139 / 2,000</strong></div>
+  </div>
+  <details>
+    <summary>What passed on the physical boards?</summary>
+    <p>After reboot, all three boards checked all three wires for two minutes. Each wire carried 5,760,000 frames. There were no rejected blocks, late sends or deadline misses. Delta answered all 3,749 control exchanges on GP2/3. It never drove an audio wire.</p>
+    <p>With the original flash build, Bravo and Charlie took as long as 2,454 and 2,526 µs and missed five sends between them on a cold start. Running the test code in SRAM brought the peak service times to 392 µs on Alpha, 558 µs on Bravo and 619 µs on Charlie in the two-minute trial. Each block allows 1,000 µs.</p>
+    <p>The phase totals combine uninterrupted trials of different lengths. Only the GP5 receiver on Alpha used four ticks after the observed rising edge. This setting applies to this panel at 120 MHz. The fixture carried tagged impulses and MIDI. The music above is a browser reconstruction. No speaker, microphone or USB audio stream was tested.</p>
+  </details>
+</section>

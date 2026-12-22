@@ -1,0 +1,23 @@
+.r109-link {background:#f5d6ef}
+#r109 {border-top:1px solid var(--line);padding:28px 0 42px;scroll-margin-top:12px}
+#r109 a {color:var(--green);font-weight:600;text-underline-offset:4px}
+#r109 h2 {font-size:clamp(34px,4.4vw,56px);line-height:1.04;margin:16px 0 12px;letter-spacing:-.06em}
+#r109>p,#r109 details p {max-width:84ch}
+#wire-tracks {margin:24px 0}
+#wire-tracks div {display:grid;grid-template-columns:125px 1fr 90px;align-items:center;margin:10px 0;gap:12px}
+#wire-tracks span {height:29px;background:#34443f;border-radius:4px;overflow:hidden}
+#wire-tracks i {display:block;height:100%;background:#90d9f9}
+#wire-tracks div:nth-child(2) i {background:#f8c784}
+#wire-tracks div:nth-child(3) i {background:#d0b1fd}
+#wire-tracks output {text-align:right;font:500 14px var(--mono)}
+#wire-story {color:#eff4ed;max-width:90ch}
+#wire-phase {display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:17px 0}
+#wire-phase div {background:#e2e8e2;padding:13px;border-radius:8px;font-size:14px}
+#wire-phase strong {display:block;font:500 clamp(15px,2vw,21px) var(--mono)}
+#wire-phase div:nth-child(3) {background:#245344;color:white}
+@media(max-width:670px) {
+  #wire-phase {grid-template-columns:repeat(2,1fr)}
+  #wire-tracks div {grid-template-columns:92px 1fr 68px;gap:5px;font-size:13px}
+  #wire-tracks output {font-size:12px}
+  #wire-tests {display:grid;grid-template-columns:repeat(2,1fr);width:100%}
+}

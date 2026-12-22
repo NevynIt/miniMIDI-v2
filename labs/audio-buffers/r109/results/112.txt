@@ -1,0 +1,22 @@
+R120 A run=112 state=2 blocks=3000/3000 elapsed=2998999 late=0 flags=0 rejects=0
+time service=391 age=393 copy=11 poll=405 backlog=1 skew=1 missed=0 over750=0
+lane A gp=4 good=3000 bad=0 first=4294967295 seen=0 reason=0 digest=9de67dda
+lane B gp=6 good=3000 bad=0 first=4294967295 seen=0 reason=0 digest=e57d77c0
+lane C gp=5 good=700 bad=2300 first=700 seen=700 reason=2 digest=48b77bad
+load calls=93 ok=93 failures=0 worst=22
+panel phase=4 oe=0
+end A
+R120 B run=112 state=2 blocks=3000/3000 elapsed=2999042 late=0 flags=0 rejects=0
+time service=558 age=558 copy=13 poll=559 backlog=0 skew=0 missed=0 over750=0
+lane A gp=4 good=3000 bad=0 first=4294967295 seen=0 reason=0 digest=9de67dda
+lane B gp=6 good=3000 bad=0 first=4294967295 seen=0 reason=0 digest=e57d77c0
+lane C gp=5 good=700 bad=2300 first=700 seen=700 reason=2 digest=ad140b1e
+panel phase=3 oe=0
+end B
+R120 C run=112 state=3 blocks=700/3000 elapsed=699016 late=0 flags=0 rejects=0
+time service=619 age=621 copy=13 poll=622 backlog=2 skew=0 missed=0 over750=0
+lane A gp=4 good=700 bad=0 first=4294967295 seen=0 reason=0 digest=807476f8
+lane B gp=6 good=700 bad=0 first=4294967295 seen=0 reason=0 digest=36821002
+lane C gp=5 good=700 bad=0 first=4294967295 seen=0 reason=0 digest=cc4f6400
+panel phase=3 oe=0
+end C

@@ -40,6 +40,6 @@
     <summary>What the three wires carry</summary>
     <p>Alpha alone supplies GP8 and GP9 clocks. Each data wire carries 16 slots of 16 bits every 48 kHz frame. A pair holds left and right. Slots 2/3 carry the main parts, 4/5 the send or bypass, 6/7 the independent stereo bridge, and 8/9 the captured hit and its reverse. Slot 15 stays zero. Delta never transmits on these wires.</p>
     <p>In this two-second arrangement the R97 digital recording supplies the hit. A note or send in block 100 returns at the same sample offset in block 103. Charlie adds 122 ms for an echo exactly one sixteenth later at 120 BPM. The reverse ends at frame 575,999. Each bridge direction carries a different pair of excerpts, outside the rack mix. The upper trace in each row is left.</p>
-    <p>The browser runs the C++ encoder, worker adapters and decoder. In separate offline checks, all three simulated wires passed 120,000 blocks each. Varying USB packets between 47 and 49 frames kept the model in range at offsets through ±600 ppm. Physical R9 timing, USB feedback and speaker output still need separate tests.</p>
+    <p>The browser runs the C++ encoder, worker adapters and decoder. In separate offline checks, all three simulated wires passed 120,000 blocks each. Varying USB packets between 47 and 49 frames kept the model in range at offsets through ±600 ppm. R109 above measures the physical R9 link. USB feedback and speaker output remain separate tests.</p>
   </details>
 </section>

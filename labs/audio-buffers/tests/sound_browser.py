@@ -243,12 +243,34 @@ def rack(page):
     print("R120 stereo stems, four failure comparisons, swap, mute and seven waveforms OK")
 
 
+def wired(page):
+    fingerprints = set()
+    for trial, times in [
+        (113, [2000, 700, 2000]), (112, [2000, 2000, 700]),
+        (114, [700, 700, 700]), (115, [2000, 2000, 2000])
+    ]:
+        page.locator(f'#wire-tests [value="{trial}"]').press("Enter")
+        assert not page.locator(".playing").count()
+        assert page.locator("#wire-tracks output").all_text_contents() == [
+            f"{n:,} ms" for n in times
+        ]
+        fingerprints.add(play(page, "#wire-story-play"))
+        if trial == 114:
+            assert page.evaluate("meter.pcm.slice(33600).every(x => x === 0)")
+        if trial == 115:
+            assert page.evaluate("meter.stereo.join('/')") == "5402daad/0142b68c"
+    assert len(fingerprints) == 4
+    mute(page)
+    enable(page)
+    print("R109 measured withdrawals, clock stop, restart and mute OK")
+
+
 def bench(page, url):
     page.goto(url + "#r71")
     page.wait_for_selector("#lane-story-play")
     page.wait_for_selector("#rack-story-play")
     silent_start(page)
-    assert page.locator(".preview button").count() == 14
+    assert page.locator(".preview button").count() == 15
     page.click("#scope-text-play")
     page.click("#play")
     silent_start(page)
@@ -265,6 +287,7 @@ def bench(page, url):
     assert not page.locator(".playing").count()
     speaker(page)
     rack(page)
+    wired(page)
     for name, change in [
         ("slot-bits", '[aria-label="Remove channel from B"]'),
         ("slot-receivers", '#slot-select [value="32"]'),
@@ -289,7 +312,7 @@ def bench(page, url):
     page.click("#sound")
     page.click("#lane-story-play")
     assert not page.locator(".playing").count()
-    print("Muted start, user opt-in, rendered PCM, 14 responsive previews, stops and mute", url)
+    print("Muted start, user opt-in, rendered PCM, 15 responsive previews, stops and mute", url)
 
 
 def tape(page):
@@ -360,6 +383,7 @@ with sync_playwright() as pw:
     page.click(".r15-link")
     page.wait_for_url(HOST + "tape.html")
     tape(page)
+    navigation(page, HOST + "#r109", HOST + "minimidi")
     navigation(page, HOST + "#r120", HOST + "minimidi")
     navigation(page, HOST + "#r97", HOST + "minimidi")
     navigation(page, HOST + "#r67", HOST + "minimidi")

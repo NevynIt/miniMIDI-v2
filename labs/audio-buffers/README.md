@@ -2,6 +2,8 @@
 
 [Listen in Labs](https://ai.dweomyr.it/minimidi/audio-buffers/) · [Pico • RP2040 UF2](artifacts/switchback-pico.uf2) · [Pico 2 • RP2350 Arm UF2](artifacts/switchback-pico2.uf2) · [Measurements and traces](docs/results/README.md)
 
+**R109** · [Stop a board on the wired R9 replay](https://ai.dweomyr.it/minimidi/audio-buffers/?v=R109#r109) · [Measured phase, deadlines and R122/R123 handoff](r109/README.md)
+
 **R120** · [Solo the R9 rack and stereo bridge](https://ai.dweomyr.it/minimidi/audio-buffers/?v=R120#r120) · [Offline results](r120/README.md) · [Fixed slot map](r120/MAP.md) · [R109 fixtures](r120/PANEL.md)
 
 **R97** · [Compare APC Live speaker replays](https://ai.dweomyr.it/minimidi/audio-buffers/?v=R97#r97) · [Mono output, Panic and offline handoff](r97/README.md)

@@ -1,5 +1,10 @@
 # Fixed R9 digital fixture for R109
 
+**R109 update.** For the wired panel use the [measured settings](../r109/README.md).
+The original flash build below missed cold deadlines and GP5 needs a later
+sample on Alpha. The command for the tested variant is
+`R109_PANEL=ON bash r120/arm.sh`.
+
 R120 is **offline**. No R9 timing, USB stream, physical audio or electrical result
 is implied. Read the primary BENCH, R9-NIGHT, latest R95 restrictions, panel
 handback, STOP and SILENT before a separately assigned physical round. R109

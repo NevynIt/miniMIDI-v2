@@ -1,4 +1,4 @@
-async function rackReplay(encoded) {
+async function rackReplay(encoded, takes) {
   const ui = name => document.getElementById('rack-' + name);
   const buttons = Array.from(ui('grid').querySelectorAll('button'));
   const faults = Array.from(ui('faults').querySelectorAll('button'));
@@ -101,4 +101,5 @@ async function rackReplay(encoded) {
     render(mode);
   };
   render(0);
+  wireReplay(m, takes);
 }

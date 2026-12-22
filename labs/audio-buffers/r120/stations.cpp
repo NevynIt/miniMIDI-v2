@@ -93,6 +93,11 @@ int main(int argc, char **argv) {
     t.observe(96, 2, 750);
     t.observe(0, 1, 751);
     assert(t.overTarget == 1 && t.misses == 1 && t.maxAge == 1000 && t.maxSkew == 2);
+    if (argc == 3) {
+        // Score the numbered take from a physical panel log.
+        take(uint32_t(std::strtoul(argv[2], nullptr, 10)), blocks, false);
+        return 0;
+    }
     take(101, blocks, false);
     take(102, 64, true);
     take(103, 64, false);

@@ -9,7 +9,7 @@ header.lab-header {
 .lab-header .brand svg {width:31px;color:#245344}
 .lab-header .division {white-space:nowrap;font-size:15px}
 .lab-header nav {margin-left:auto;display:flex;gap:6px;align-items:center}
-.lab-header nav a.mono {text-align:center;padding:9px 10px;font-size:13px;margin:0;
+.lab-header nav a.mono {text-align:center;padding:9px 8px;font-size:13px;margin:0;
   color:#183e33;font-weight:500;line-height:1.2;border-radius:7px;text-decoration:none}
 .lab-header nav a.mono:hover {text-decoration:underline;text-underline-offset:3px}
 .lab-header nav a[href="#switchback"] {background:#d6e5dc}
@@ -36,17 +36,17 @@ header.lab-header {
 @media(max-width:1130px) {
   .lab-header .division {display:none}
 }
-@media(max-width:974px) {
+@media(max-width:1020px) {
   .lab-header nav {gap:4px}
   .lab-header nav a.mono {padding:9px 7px;font-size:12px}
 }
-@media(max-width:864px) {
+@media(max-width:910px) {
   html {scroll-padding-top:108px}
   header.lab-header {flex-wrap:wrap;gap:8px;padding:8px 0}
   .lab-header .brand {font-size:19px;gap:4px}
   .lab-header .brand svg {width:26px}
   #sound {order:0;min-width:136px;padding-inline:9px;font-size:13px}
-  .lab-header nav {display:grid;grid-template-columns:repeat(11,minmax(0,1fr));width:100%;gap:3px}
+  .lab-header nav {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));width:100%;gap:3px}
   .lab-header nav a.mono {padding:8px 0;font-size:clamp(11px,3vw,13px)}
 }
 @media(max-width:550px) {
@@ -56,5 +56,4 @@ header.lab-header {
   html {scroll-padding-top:146px}
   .lab-header nav {grid-template-columns:repeat(6,minmax(0,1fr))}
   .lab-header nav a.mono {font-size:12px}
-  .lab-header nav a[href="#r120"] {grid-column:span 2}
 }

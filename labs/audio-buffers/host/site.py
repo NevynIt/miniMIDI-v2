@@ -97,10 +97,18 @@ def build():
     mono = gzip.decompress((speaker / "results/bar.s16le.gz").read_bytes())
     phrase = base64.b64encode(mono).decode()
     js += "\n;" + (speaker / "view.js").read_text()
+    sys.path.insert(0, str(ROOT))
+    from r109.check import parse
+    panel = ROOT / "r109"
+    times = {}
+    for trial in range(112, 116):
+        take = parse((panel / f"results/{trial}.txt").read_text())
+        times[trial] = [min(2000, take["A"]["lanes"][k]["good"]) for k in "ABC"]
+    js += "\n;" + (panel / "view.js").read_text()
     rack = ROOT / "r120"
     js += "\n;" + (ROOT / "build/r120/web.js").read_text()
     js += "\n;" + (rack / "view.js").read_text()
-    js += f'\nconst apcPhrase="{phrase}";\nspeakerReplay({runs},apcPhrase);\nrackReplay(apcPhrase);\n'
+    js += f'\nconst apcPhrase="{phrase}";\nspeakerReplay({runs},apcPhrase);\nrackReplay(apcPhrase,{json.dumps(times)});\n'
     (OUT / "app.js").write_text(js)
     html = (WEB / "index.html").read_text()
     html = html.replace("  <!-- HEADER -->", (WEB / "header.html").read_text())
@@ -113,6 +121,7 @@ def build():
     html = html.replace("<!-- R81 -->", (grouped / "view.html").read_text())
     html = html.replace("<!-- R97 -->", (speaker / "view.html").read_text())
     html = html.replace("<!-- R120 -->", (rack / "view.html").read_text())
+    html = html.replace("<!-- R109 -->", (panel / "view.html").read_text())
     # Use the same licensed fonts as Sequencer, including in the offline file.
     css = ""
     for name, weight in (("Space", "300 700"), ("Plex", "500")):
@@ -130,6 +139,7 @@ def build():
     css += (grouped / "view.css").read_text()
     css += (speaker / "view.css").read_text()
     css += (rack / "view.css").read_text()
+    css += (panel / "view.css").read_text()
     css += (WEB / "sound.css").read_text()
     (OUT / "style.css").write_text(css)
     tape = (ROOT / "r15/results/tape.html").read_text()
