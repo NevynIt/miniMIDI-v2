@@ -1,5 +1,7 @@
 # miniMIDI DSP-VM Lab
 
+**[R159 portable rack](r159/README.md)** · Hold a native chord, switch to a VM voice and keep the old release. [C++ example](r159/example.cpp) · [Measured limits](r159/results/check.txt)
+
 **[Open the DSP demos](https://ai.dweomyr.it/minimidi/dsp-vm/demos.html)** · [Listen to Undertow](https://ai.dweomyr.it/minimidi/dsp-vm/undertow.html) · [See the SD streaming limit](https://ai.dweomyr.it/minimidi/dsp-vm/streaming.html)
 
 **[Try Pulse Reed](https://ai.dweomyr.it/minimidi/dsp-vm/pulse.html)** · Hold D minor and tap **K** or **H**. Let the kit change the tone without attacking another note. [R128 measurements](r128/README.md) · [Player preset](r128/HANDOFF.md).
