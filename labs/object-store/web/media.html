@@ -1,0 +1,67 @@
+<section id="mediaView" hidden aria-label="One file API">
+<div class="grid">
+  <div class="display latency138">
+    <div class="cap"><h2><svg aria-hidden="true"><use href="#pulse"/></svg>PiZero reads</h2><span class="badge">Measured SD</span></div>
+    <div class="chart138">
+      <svg id="plot138" viewBox="0 0 640 180" preserveAspectRatio="none" role="img" aria-label="Two measured read passes. Orange bars exceed the time provided by the returned audio.">
+        <path class="ok138"></path><path class="late138"></path><path class="limit138"></path>
+      </svg>
+      <span>40 ms</span><span id="budget138"></span>
+    </div>
+    <div class="bankLegend"><span>Pass 1</span><span id="count138"></span><span>Pass 2</span></div>
+    <div class="bankProof" id="detail138"></div>
+  </div>
+  <aside class="panel setup">
+    <h2>Read comparison</h2>
+    <label>Access pattern<select id="pattern138">
+      <option value="1">512 B sequential</option><option value="2" selected>2 KiB sequential</option>
+      <option value="3">8 KiB sequential</option><option value="4">2 KiB random seeks</option>
+      <option value="5">2 KiB · four cursors</option>
+    </select></label>
+    <fieldset id="pass138"><legend>File position</legend><div class="seg" id="cache138"></div></fieldset>
+    <fieldset><legend>Foreground load</legend><div class="seg" id="load138"></div></fieldset>
+    <p id="explain138" class="hint" role="status"></p>
+  </aside>
+</div>
+<div class="metrics panel" id="metrics138" aria-live="polite"></div>
+<section class="panel detail compare138">
+  <div class="cap"><h2>How much audio fits?</h2></div>
+  <p>One 48 kHz stereo stream uses 288,000 bytes/s at 24 bits. A 2 KiB refill buys 7.11 ms. The PiZero needed a buffer to bridge reads that took over 33 ms.</p>
+  <div class="pair138">
+    <div><b>4 KiB · 0 of 2 complete</b><span>Two underfilled blocks on one run and 3,062 on the other. The slower run lost over half the sample.</span></div>
+    <div><b>16 KiB · 3 of 3 complete</b><span>All 262,144 frames delivered at playback speed. No underruns or late blocks. The stereo checksum matched each time.</span></div>
+  </div>
+  <p class="hint">The foreground renderer now runs during SD waits. In the loaded benchmark that change took missed 1 ms deadlines from 3,501 to zero. The timed stream used a digital sink. No physical audio was involved.</p>
+</section>
+<section class="panel detail compare138">
+  <div class="cap"><h2>One client, two volumes</h2><button class="border" id="logs138"><svg aria-hidden="true"><use href="#download"/></svg>Evidence ZIP</button></div>
+  <table><thead><tr><th>Test</th><th>PiZero SD</th><th>Alpha USB</th></tr></thead>
+  <tbody>
+    <tr><th>Disposable model</th><td>FAT32 passed</td><td>FAT16 passed</td></tr>
+    <tr><th>Physical save</th><td>5.731 s</td><td>Pending R140</td></tr>
+    <tr><th>Read-only verification</th><td>2.215 s</td><td>Pending R140</td></tr>
+    <tr><th>Four-note render</th><td>Matched</td><td>Model only</td></tr>
+  </tbody></table>
+  <p class="hint">The physical save includes generating the sample and preset, syncing and closing both. Both files matched byte for byte after a read-only remount. The installed firmware only reads the card. The earlier USB bank experiment used a different workload.</p>
+  <div class="pair138">
+    <div class="demo138">
+      <h2>Try a disposable save</h2>
+      <p class="hint">Select a simulated drive. The C++ client creates Tide, reopens it and plays the same four notes through the sampler when you choose Play preview.</p>
+      <fieldset><legend>Virtual volume</legend><div class="seg" id="volume138"></div></fieldset>
+      <span id="result138" role="status"></span>
+      <button id="kit138" class="border"><svg aria-hidden="true"><use href="#download"/></svg>Download Tide</button>
+    </div>
+    <div class="code138"><h2>Shared C++ calls</h2>
+      <pre><code>if (!volume.mount(device))
+  return false;
+if (!source.bind(volume))
+  return false;
+auto io = source.io();
+return slot.prepare(reader, io,
+    tide::patch, 0, 1)
+    == r134::Error::ok;</code></pre>
+      <p class="hint">The provider handles sector transfers. Changing volumes expires open handles. The evidence ZIP includes the client, fixture generator and timings in microseconds.</p>
+    </div>
+  </div>
+</section>
+</section>

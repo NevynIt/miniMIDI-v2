@@ -4,6 +4,7 @@ import csv
 import gzip
 import hashlib
 import json
+import io
 from pathlib import Path
 import struct
 import sys
@@ -90,7 +91,7 @@ for name in ('Space', 'Plex'):
     style += '\n/* ' + (fonts / (name + '-LICENSE.txt')).read_text().replace('*/', '* /') + ' */'
 style += '\n' + (root / 'readonly/ff.c').read_text().split('*/', 1)[0] + '*/'
 
-style += Path('saves.css').read_text() + Path('restore.css').read_text() + Path('sound.css').read_text() + Path('drives.css').read_text() + Path('bank.css').read_text()
+style += Path('saves.css').read_text() + Path('restore.css').read_text() + Path('sound.css').read_text() + Path('drives.css').read_text() + Path('bank.css').read_text() + Path('media.css').read_text()
 snapshot = root / 'r91'
 restore = dict(wasm=enc((snapshot/'restore.wasm').read_bytes()),
                card=enc(gzip.compress((snapshot/'day.img').read_bytes(), mtime=0)),
@@ -129,13 +130,31 @@ def usb_bank():
     return dict(kit=enc(archive.read_bytes()), audio=enc(pcm), runs=runs)
 
 
-data = dict(bank=usb_bank(), drives=enc((drive / 'disk.wasm').read_bytes()), launch=launch, afterglow=afterglow, restore=restore, saves=saves, wasm=enc((root / 'player.wasm').read_bytes()), sd=sd, usb=usb, files=files, disks=disks)
+def media_lab():
+    # Allowlist the numeric traces and portable client. No device logs,
+    # operator helpers, card metadata, board images or personal libraries.
+    src=Path('../r138')
+    evidence=io.BytesIO()
+    with zipfile.ZipFile(evidence,'w') as archive:
+        for path in ('results/summary.csv','results/sd.csv','results/baseline.csv','results/paced.csv',
+                     'results/save.csv','results/verify.csv','results/fixtures.txt','report.py','API.md',
+                     'fixture.hpp','storage.hpp','disk.cpp','phrase.hpp','paced.hpp','shield.hpp',
+                     'client.hpp','model.hpp','native.cpp','native.sh','prepare.sh'):
+            info=zipfile.ZipInfo('R138/'+path,(2026,12,22,0,0,0))
+            archive.writestr(info,(src/path).read_bytes(),zipfile.ZIP_DEFLATED)
+    path=root/'r138'
+    return dict(zip=enc(evidence.getvalue()),wasm=enc((path/'media.wasm').read_bytes()),
+                readings=json.loads((path/'readings.json').read_text()))
+
+
+data = dict(media=media_lab(), bank=usb_bank(), drives=enc((drive / 'disk.wasm').read_bytes()), launch=launch, afterglow=afterglow, restore=restore, saves=saves, wasm=enc((root / 'player.wasm').read_bytes()), sd=sd, usb=usb, files=files, disks=disks)
 page = Path('index.html').read_text()
-tokens = dict(BANK=Path('bank.html').read_text(), DRIVES=Path('drives.html').read_text(), RESTORE=Path("restore.html").read_text(), STYLE=style, DATA=json.dumps(data, separators=(',', ':')),
+tokens = dict(MEDIA=Path('media.html').read_text(), BANK=Path('bank.html').read_text(), DRIVES=Path('drives.html').read_text(), RESTORE=Path("restore.html").read_text(), STYLE=style, DATA=json.dumps(data, separators=(',', ':')),
               CARD=Path('card.svg').read_text(), SAVES=Path('saves.html').read_text(),
               SCRIPT=Path('app.js').read_text().replace('/* SAVES */', Path('saves.js').read_text())
               .replace('/* RESTORE */', Path('restore.js').read_text())
               .replace('/* DRIVES */', Path('drives.js').read_text())
+              .replace('/* MEDIA */', Path('media.js').read_text())
               .replace('/* BANK */', Path('bank.js').read_text())
               .replace('/* SOUND */', Path('sound.js').read_text()))
 for key, value in tokens.items():

@@ -33,6 +33,7 @@
 <header><div class="wrap head">
 <a class="brand" href="@HOME@" aria-label="miniMIDI Labs index"><img src="@ICON@" alt=""><strong>miniMIDI</strong><span>Labs</span></a>
 <nav aria-label="Experiments">
+<a href="#media" id="linkMedia"><svg><use href="#file"/></svg>File API</a>
 <a href="#streams" id="linkSD" aria-current="page"><svg><use href="#sd"/></svg>SD streams</a>
 <a href="#bank" id="linkBank"><svg><use href="#pulse"/></svg>USB bank</a>
 <a href="#drives" id="linkDrives"><svg><use href="#disk"/></svg>Two drives</a>
@@ -49,6 +50,7 @@
 <div class="intro">
 <div><h1>Object Store</h1><p id="lead">How many audio streams can one SD card sustain?</p></div>
 <button class="border" id="export" aria-label="Export trace"><svg><use href="#download"/></svg>Export trace</button>
+<button class="border" id="export138" hidden><svg><use href="#download"/></svg>Evidence ZIP</button>
 <button class="border" id="bankZip" hidden><svg><use href="#download"/></svg>NIGHT 8 ZIP</button>
 <button class="border" id="launcherZip" hidden><svg><use href="#download"/></svg>Night keys ZIP</button>
 <button class="border" id="report91" hidden disabled aria-label="Download restore report"><svg><use href="#download"/></svg>Report</button>
@@ -131,6 +133,7 @@
 <p class="hint">Select a file to inspect its contents. To use Studio, extract the kit and open START.HTM locally. This demo never connects to your devices.</p>
 </section>
 </section>
+@MEDIA@
 @BANK@
 @DRIVES@
 @SAVES@
@@ -153,6 +156,15 @@
 <p>Read the last sector of SIMCARD, beyond its test partition. Eject just that disk. The launcher stays visible. Choose No card to restart without an SD reader. The browser runs the C++ block callbacks in WebAssembly on generated data. It cannot reach your drives.</p>
 <h3>Under load</h3>
 <p>Offline, the TinyUSB device stack answered a simulated computer with maximum unit 1. Both disks matched all 1,600 sectors. During a 200 ms virtual read, Live handled 200 MIDI messages with no drops. Panic silenced the next render with a full queue. Physical USB timing and real SD remain untested here.</p>
+</div>
+<div id="aboutMedia" hidden>
+<h3>Measure the whole path</h3>
+<p>The PiZero used 20.83 MHz SPI and FAT32 with 16 KiB clusters. Two runs used the same offsets, one shared 512-byte filesystem window and a single foreground owner. First read starts after a fresh mount. Rewind repeats the same range. The orange bars mark waits longer than the sound in a refill.</p>
+<h3>Read the timing</h3>
+<p>File rate divides returned bytes by time in the file operations. Consumption includes checksum work between reads. Render adds a 48-frame digital job every millisecond. Random and four-cursor tests include seeking. Choose the Evidence ZIP for the raw timings and code. No serial transfer time enters the file timings.</p>
+<h3>Verify a musical save</h3>
+<p>The browser uses disposable sectors to create a stereo 24-bit WAV and a Decent Sampler preset. It reopens them read-only, compares all bytes and generates 76,800 stereo frames with the sampler. Play preview uses that render. No physical drives are accessible here.</p>
+<p>The real save waited for card readiness and checked status. File verification after remount passed. Power loss during a write remains untested on the card. The four-note render checks sound identity separately from the paced buffer trials.</p>
 </div>
 <div id="aboutBank" hidden>
 <h3>Four starts on the black hub</h3>

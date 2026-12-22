@@ -1,6 +1,8 @@
 # Object Store
 
-[Compare USB banks](https://ai.dweomyr.it/minimidi/object-store/#bank) · [Try two read-only drives](https://ai.dweomyr.it/minimidi/object-store/#drives) · [Restore a song](https://ai.dweomyr.it/minimidi/object-store/#restore) · [Try Save As](https://ai.dweomyr.it/minimidi/object-store/#saves) · [Try SD streams](https://ai.dweomyr.it/minimidi/object-store/) · [Open Studio USB](https://ai.dweomyr.it/minimidi/object-store/#studio)
+[Try the file API](https://ai.dweomyr.it/minimidi/object-store/#media) · [Compare USB banks](https://ai.dweomyr.it/minimidi/object-store/#bank) · [Try two read-only drives](https://ai.dweomyr.it/minimidi/object-store/#drives) · [Restore a song](https://ai.dweomyr.it/minimidi/object-store/#restore) · [Try Save As](https://ai.dweomyr.it/minimidi/object-store/#saves) · [Try SD streams](https://ai.dweomyr.it/minimidi/object-store/) · [Open Studio USB](https://ai.dweomyr.it/minimidi/object-store/#studio)
+
+**[R138 · One file API](r138/README.md)** streamed the original Tide sample from PiZero SD at 48 kHz, stereo 24-bit. A 16 KiB buffer passed all three paced runs. Both 4 KiB tests ran dry. Compare 512 B, 2 KiB, 8 KiB and random reads, try the same save on two virtual filesystems, play the stereo sampler result and download Tide or the sanitized evidence. R140 will measure the matching physical USB case.
 
 **[R103 USB bank](r103/README.md)** passed on Alpha. Compare four starts, preview Halo and download the verified R98 kit. Halo alone took 313 ms after drive selection. The full bank took 1.28 s. Both produced the same digital attack without further disk reads. The SD attempt remains on hold. The SD streams replay uses the earlier R13 card.
 
@@ -21,6 +23,7 @@ Playback always waits for **Play preview** or **Replay**. Choose **Enable sound*
 | View | What the preview plays |
 |---|---|
 | USB bank | Four C5 strikes at velocity 127 from R98. Each 11,136-frame render matches the physical Halo PCM checksum. |
+| File API | A fresh virtual FAT32 or FAT16 volume saves and reopens Tide. The R134 sampler renders four stereo notes from the verified 24-bit WAV. |
 | Two drives | Night keys plays the flash launcher’s eight-note phrase on triangle voices. The downloaded keyboard also plays single notes. |
 | SD streams | A plucked arpeggio follows 1,024 measured reads at 64 reads/s, the selected rate and live buffer levels. Empty voices rest. The trace contains no library audio. Replay uses the current read position. |
 | Studio USB | The first 12 seconds of Afterglow, using 354 events from the kit’s own sequencer and browser instruments. The MIDI test slows the transfer’s note pairs by 64× and remains available during drive failures. |
@@ -44,6 +47,8 @@ python3 serve.py
 Open [the local server](http://127.0.0.1:8105/) or copy `build/Object-Store.html` to a computer with a current browser supporting WebAssembly and gzip DecompressionStream. The standalone file works offline. The hosted version serves only the page and its mark on port 8105.
 
 The build uses Git, Make, CMake, Ninja, GCC, Arm GCC, Python 3, Emscripten, the Pico SDK and Probe Hub’s TinyUSB checkout. Override `PICO_SDK_PATH` or `PICO_TINYUSB_PATH` as needed. It extracts R98 from `afd6c8664313` and verifies the Halo render against the four R103 loads. It builds USB Descriptors’ Studio from commit `8919e89` in a temporary directory. Set `STUDIO_DIR` to an existing matching Studio build to skip that step. Both kits must reproduce the [recorded USB response hashes](r34/usb/wire.sha256). The page includes ChaN’s FatFs and the licensed Space Grotesk and IBM Plex Mono fonts from [Sequencer](../sequencer/web/fonts/).
+
+The R138 step builds the pinned R134 sampler and common file client, checks SD and USB model outputs against the same sample and phrase digests and verifies the measured read report. See [R138](r138/API.md) for source pins.
 
 The R65 step also needs Node 22.12+ and local Git commit `a26b3941703a`. It regenerates the clean card, tests interruptions and compares native and WebAssembly results to [the recorded commands](r65/replay.jsonl) before bundling.
 

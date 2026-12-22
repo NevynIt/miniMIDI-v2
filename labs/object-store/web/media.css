@@ -1,0 +1,34 @@
+.latency138{padding-bottom:20px;gap:14px}
+.chart138{position:relative;margin:15px 0 0;height:200px;background:repeating-linear-gradient(#a2b3a71f 0 1px,transparent 1px 25%)}
+#plot138{width:100%;height:100%;stroke:var(--mint);stroke-linecap:butt;overflow:visible}
+#plot138 .late138{stroke:#f89464}
+#plot138 .limit138{stroke:#e0e9df;stroke-dasharray:4 4;stroke-width:1}
+.chart138 span{position:absolute;left:0;top:-20px;color:#cad4ce;font:500 12px var(--mono)}
+#budget138{inset:auto 0 auto auto;color:#fff;background:#1f2726ee;padding:4px 8px;border-radius:4px 4px 0 0}
+#mediaView #explain138{min-height:4.5em;margin:0}
+#mediaView fieldset:disabled{opacity:.55}
+#mediaView .stat{padding-inline:7%}
+#mediaView .stat strong{font-size:clamp(23px,2.4vw,32px)}
+.compare138 p,.pair138 span{line-height:1.55;font-size:15px;color:#545d56}
+.pair138{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:18px}
+.pair138>div{background:#f5f4ee;padding:18px;border-radius:12px}
+.pair138 b,.pair138 span{display:block}
+.pair138 b{font-size:17px;margin-bottom:6px}
+.pair138>div+div b,#result138{color:#176442}
+.pair138 .seg span{display:flex;font-size:14px;color:inherit}
+#mediaView table{width:100%;border-collapse:collapse;text-align:left;table-layout:fixed;font-size:15px}
+#mediaView th,#mediaView td{padding:9px 5px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#mediaView thead{color:#666e66}
+#mediaView .cap{flex-wrap:wrap}
+.demo138{display:grid;align-content:space-between;gap:13px}
+.demo138 .hint,.code138 .hint{margin-top:0}
+.demo138 button{justify-self:start}
+.code138 pre{background:#1b2521;color:#b1ebd0;border-radius:8px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.code138 code{font:500 14px/1.5 var(--mono)}
+@media(min-width:851px){.brand span{display:none}}
+@media(min-width:851px) and (max-width:1210px){nav svg{display:none}nav a{font-size:13px}}
+@media(min-width:851px) and (max-width:1010px){nav{gap:9px}.brand{font-size:19px}}
+@media(max-width:850px){#mediaView .setup{display:flex;gap:15px}#mediaView #explain138{min-height:0}}
+@media(max-width:690px){.pair138{grid-template-columns:minmax(0,1fr);gap:10px}.pair138>div{padding:14px}#mediaView table,.code138 code{font-size:13px}}
+@media(max-width:620px){#export138{margin-top:9px;font-size:12px;padding:10px}.chart138{height:150px}#mediaView .stat strong{font-size:clamp(18px,5.4vw,26px)}#mediaView .stat span{font-size:12px}.latency138 .bankLegend{font-size:11px}}
+@media(max-width:562px){nav{display:grid;grid-template-columns:repeat(12,1fr);height:78px;gap:0}nav a{grid-column:span 3;font-size:clamp(11px,3.3vw,14px)}nav a:nth-child(n+5){grid-column:span 4}html{scroll-padding-top:136px}}
