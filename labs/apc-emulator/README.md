@@ -1,5 +1,7 @@
 # APC Key 25 mk2 for the browser
 
+**R157 · [Play APC Live duet](https://ai.dweomyr.it/minimidi/apc-emulator/shared/)** · [Portable controller and R164 handoff](r157/README.md). The four-row Steps page follows playback. Two independent pages share one performance. Switch scenes, edit a part and disconnect either controller while playing.
+
 **[Play APC Live](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/)** · [Play the four drum velocities](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/?v=13#pads) · [Try octave and velocity brightness](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/?v=13#brightness) · [Try note colours](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/?v=13#notes) · [Try drum colours](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/?v=13#kit) · [Offline web player](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/APC-Live.html) · [Controls and setup](performance/README.md)
 
 **R136 · [USB library on Alpha](https://ai.dweomyr.it/minimidi/apc-emulator/r135/#r136)** · [Play card and measured limits](r136/README.md) · [WeAct UF2](artifacts/APC-Live-R136-weact_r80.uf2). Alpha browsed and played original SoundFont and Decent Sampler instruments directly from USB. The web rehearsal uses the separate R135 examples.

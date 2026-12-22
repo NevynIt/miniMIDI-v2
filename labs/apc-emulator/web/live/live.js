@@ -44,7 +44,7 @@
     "Route a part to an output. X and Y return to Main. Shift + pad selects a cable for FX. Open Mixer to listen without repatching.",
     "Select a connection without changing it. The first three side buttons monitor Main, Cue or Print. Use the knobs to shape the mix.",
     "Launch one pattern or use the right buttons for a scene. Changes land at the next bar. Shift + pad selects silently. Empty slots keep playing.",
-    "Four sixteenths per column. Pick a beat below. Tap a step, or hold it and play a key. The lowest right button opens the longer editor.",
+    "Four steps per column follow playback. When stopped, pick a beat below. Tap a step, or hold it and play a key. The lowest right button opens the longer editor.",
     "Top row picks the kit. The first four right buttons choose a layout. In either layered layout hold the current kit for louder hits.",
     "Choose a part across the top and a sound on row two. The last three rows set tone, attack and release. Device knobs adjust the selected part.",
     "Top row saves to a named slot. Row two loads the full set. Row three restores music and tempo while keeping the current sound and routing.",

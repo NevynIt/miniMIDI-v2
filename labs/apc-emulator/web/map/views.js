@@ -178,7 +178,7 @@
     const descriptions = [
       "Tap a crossing to route a source. Shift + ▲ or ▼ chooses the first or second set of five inputs.",
       "Hold a step and play a note to set its pitch. K1–4 edit pitch, velocity, gate and chance.",
-      "Toggle a step in one of four lanes. The bottom row switches track and beat groups or mutes a lane.",
+      "Toggle a step in one of four lanes. The beat group follows playback. Browse when stopped, switch tracks or mute a lane.",
       "Tap a clip to launch it. Hold Shift for rows 5–8. The bottom row launches a scene across all tracks.",
       "Tap a level in each strip. Mute below. Shift + Pan assigns the encoders. K8 always changes Main.",
       "Toggle left, right, Echo and Room routes per strip. The bottom row mutes a strip.",

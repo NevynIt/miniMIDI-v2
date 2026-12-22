@@ -576,7 +576,7 @@
     <style>
       :host {
         display: block;
-        container-type: inline-size;
+        container: apc-responsive / inline-size;
         color-scheme: dark;
         -webkit-tap-highlight-color: transparent;
       }
@@ -763,7 +763,7 @@
         button:hover .cap, .key:hover { filter: brightness(1.12); }
         .key:not(.black):hover .legend { color: #e13c30; }
       }
-      @container (max-width: 739px) {
+      @container apc-responsive (max-width: 739px) {
         .deck { padding-top: 4cqw; font-size: clamp(8px, 1.7cqw, 12px); }
         .top { grid-template-columns: 1fr; gap: 1.6cqw; }
         .matrix { grid-template: repeat(6, max(9cqw, 37px)) / repeat(8, 1fr) 1.38fr; }

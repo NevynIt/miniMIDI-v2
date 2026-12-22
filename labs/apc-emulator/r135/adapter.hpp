@@ -1,4 +1,5 @@
 #pragma once
+#include "keys.hpp"
 #include <atomic>
 #include <cstdint>
 #include <cstring>
@@ -123,20 +124,6 @@ struct Program {
 // and cancel(). List/Bank/Find fill Page in stable order, publish partial
 // pages via More and finish with Done. One accepted row is already usable.
 // Only a Load receives a Program. A read may span many foreground polls.
-enum class Key : u8 {
-  Open,
-  Close,
-  Move,
-  Page,
-  Bank,
-  Pick,
-  Enter,
-  Back,
-  Builtin,
-  Cancel,
-  Program,
-  Panic
-};
 struct Action {
   u32 generation;
   Key key;
