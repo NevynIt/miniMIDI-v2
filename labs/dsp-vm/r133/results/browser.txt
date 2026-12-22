@@ -1,0 +1,11 @@
+1280px · R133 matched both 768,000-sample takes, switched in place, muted and stopped
+1280px · 128 labels, FM reroute, exact concert hash, opt-in and mute, held chord, keys, rejected object, panic, layout and menu passed · two pool tours passed
+375px · R133 matched both 768,000-sample takes, switched in place, muted and stopped
+375px · 128 labels, FM reroute, exact concert hash, opt-in and mute, held chord, keys, rejected object, panic, layout and menu passed · two pool tours passed
+320px · R133 matched both 768,000-sample takes, switched in place, muted and stopped
+320px · 128 labels, FM reroute, exact concert hash, opt-in and mute, held chord, keys, rejected object, panic, layout and menu passed
+12 index previews passed
+15 studio previews passed
+64 opcode lessons passed
+9 distinct streaming trials passed
+23 pages passed · opt-in, synchronous mute, keyboard and logo navigation

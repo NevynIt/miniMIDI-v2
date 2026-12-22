@@ -23,9 +23,9 @@
   <main inert>
     <div class="intro">
       <div>
-        <small>R132 &nbsp; / &nbsp; Native instruments</small>
+        <small>R132 + R133 &nbsp; / &nbsp; Native instruments</small>
         <h1>Atlas<span>.</span></h1>
-        <p>Hold a chord. Change the sound. The old notes keep their voice.</p>
+        <p>Hold a chord. Change the sound. The old notes keep their voice. <a href="#alpha">Hear the board test ↓</a></p>
       </div>
       <div class="listen">
         <button id="play" class="primary">▶ Play the switch</button>
@@ -83,13 +83,34 @@
         <div id="links" role="group" aria-label="FM connections, from operator 8 to 2"></div>
       </details>
     </section>
+    <section id="alpha" class="shelf" aria-labelledby="pressure">
+      <small>R133 &nbsp; / &nbsp; Alpha · RP2350 · 144 MHz</small>
+      <h2 id="pressure">Same notes. One busy USB stick.</h2>
+      <p>Six organ notes hold while two brass notes answer. Then every new note asks for a different instrument. Compare two sizes of background read. Switch takes mid-phrase to hear the difference.</p>
+      <div class="row">
+        <div class="buttons" role="group" aria-label="Play a measured take">
+          <button id="a16" aria-pressed="false">▶ 16 KiB</button>
+          <button id="a32" aria-pressed="false">▶ 32 KiB</button>
+          <button id="aStop">Stop</button>
+        </div>
+        <button id="aJump">Go to first difference</button>
+      </div>
+      <div id="aGraph" role="img" aria-label="126 instrument changes. All on time at 16 KiB. Ten used the previous sound at 32 KiB.">
+        <div><b>16 KiB</b><div class="ticks" id="aTop"></div><strong>0 late</strong></div>
+        <div><b>32 KiB</b><div class="ticks" id="aBottom"></div><strong>10 late</strong></div>
+      </div>
+      <div class="row" id="aRead"><span id="aNow">16 seconds · 137 notes · 67 evictions</span><span id="aTime">0.00 / 16 s</span></div>
+      <p>Each bar shows how long a switch took. The line marks the next attack at 70 ms. <b>Coral</b> means the old sound played that note. Both takes met every audio deadline.</p>
+      <p class="fine">WASM replays Alpha’s measured switch times and checks the full digital render against the board. The USB audio test sent silence. No physical recording.</p>
+    </section>
+    <script type="application/json" id="aData">R133_TIMES</script>
     <details>
       <summary>What happens inside those 64 pages?</summary>
       <div class="details">
         <p><b>Try it live.</b> Hold D minor, load Neon Brass and play a reply. Fill the pool. Your chord protects Felt Organ. Recall it for a hit. Release the chord, wait for the tail, fill again and recall it for a fresh read.</p>
-        <p><b>Play the switch.</b> The five-second R99 pitched parts use the same timed score as the Alpha test. A D minor chord rings through the first sweep. The second sweep evicts its program. D4 returns after a fresh load.</p>
+        <p><b>Play the switch.</b> The five-second R99 pitched parts use the original R132 score. A D minor chord rings through the first sweep. The second sweep evicts its program. D4 returns after a fresh load.</p>
         <p><b>128 different programs.</b> Seven connections between eight FM operators make each graph. The pictures show actual D4 attacks. All programs share a sine table and envelope, leaving 62 pages for instruments. Reads count verified objects.</p>
-        <p><b>What runs here?</b> WebAssembly reads and links the local test pack as data. Fixed C++ functions play its graphs. Cortex-M33 emulation ran the loaded Arm code and matched all 240,000 concert samples. Physical timing is still open.</p>
+        <p><b>What runs here?</b> WebAssembly reads and links the local test pack as data. Fixed C++ functions play its graphs. Cortex-M33 emulation ran the loaded Arm code and matched all 240,000 concert samples. The separate 16-second R133 test above ran on the physical board.</p>
       </div>
     </details>
     <footer><span>70,788 executable bytes &nbsp; · &nbsp; Fixed16 &nbsp; · &nbsp; 48 kHz</span>

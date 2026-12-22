@@ -1,0 +1,17 @@
+HOST configs=4 addr=1 arrive_us=2252743 cfg=e6f42f3a elapsed_ms=2825
+FAT flags=ffff
+FAT both_equal=1 free_clusters=6314 free_KiB=202048
+IDENTITY pass free=6314 destination_unused=1
+REMOUNT protected=1
+FAT flags=ffff
+FAT both_equal=1 free_clusters=6177 free_KiB=197664
+STAGE result=1 writes=943 verified=943 syncs=137 enabled=0
+END pass=1 lost=0 abort=0 audio_oe=0 sd_oe=0 elapsed_ms=87480
+Verified file readbacks over two passes 270
+Synthetic sector tests, independent of the USB drive
+STAGE result=1 writes=943 verified=943 syncs=137 enabled=0
+STAGE result=0 writes=0 verified=0 syncs=0 enabled=0
+STAGE result=0 writes=0 verified=0 syncs=0 enabled=0
+STAGE result=0 writes=0 verified=0 syncs=0 enabled=0
+STAGE result=0 writes=90 verified=89 syncs=1 enabled=0
+STAGE result=0 writes=0 verified=0 syncs=0 enabled=0

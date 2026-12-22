@@ -108,9 +108,20 @@ for filename, page in pages.items():
                 .replace("R128_SCRIPT", (web/"pulse.js").read_text()))
     if filename == "atlas.html":
         atlas = Path("build-r132")
+        # Ship just the timing of the two measured Alpha performances.
+        r133 = Path("r133/results")
+        changes = list(csv.DictReader((r133 / "changes.csv").read_text().splitlines()))
+        takes = {s["take"]: s for s in csv.DictReader((r133 / "shows.csv").read_text().splitlines())}
+        comparison = []
+        for label in ("mid1", "wide1"):
+            commits = [[int(c[k]) for k in ("tick", "id", "k")] for c in changes
+                       if c["take"] == label and int(c["tick"])]
+            assert len(commits) == 131
+            comparison.append(dict(events=commits, hash=int(takes[label]["hash"], 16)))
         html = (html.replace("R132_STYLE", (web/"style.css").read_text() + (web/"atlas.css").read_text())
                 .replace("R132_WASM", b64encode((atlas/"atlas.wasm").read_bytes()).decode())
                 .replace("R132_VOLUME", b64encode((atlas/"ATLAS.FAT").read_bytes()).decode())
+                .replace("R133_TIMES", json.dumps(comparison, separators=(",", ":")))
                 .replace("R132_SCRIPT", (web/"atlas.js").read_text()))
     if filename == "octave.html":
         license_file = Path("build-r119/labs/mmedia/r98/stage/LICENSE.TXT")

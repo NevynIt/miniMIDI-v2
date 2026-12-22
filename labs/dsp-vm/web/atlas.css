@@ -136,3 +136,28 @@ summary { color:#dbe5ed; cursor:pointer; padding:9px 0 }
   #links { grid-template-columns:repeat(4,1fr) }
   #links b { font-size:12px }
 }
+#alpha { margin-top:20px; scroll-margin-top:78px }
+#alpha h2 { font-size:clamp(22px,3vw,31px); margin:4px 0 10px }
+#alpha p { max-width:76ch; font-size:15px }
+#alpha .row { margin:16px 0 }
+#alpha .buttons { flex-wrap:wrap }
+#alpha button[aria-pressed=true] { border-color:var(--mint); color:var(--mint); background:#192f2b }
+#alpha #a32[aria-pressed=true] { color:#ff9e86; border-color:currentColor; background:#392623 }
+#alpha p b,#aGraph>div+div strong { color:#ff9e86 }
+#alpha .fine { margin-top:8px; font-size:13px }
+#aGraph { border-block:1px solid var(--line); padding-block:8px; font:12px var(--mono) }
+#aGraph>div { display:grid; grid-template-columns:52px 1fr 54px; gap:10px; align-items:center; padding:6px 0 }
+#aGraph strong { color:var(--mint); text-align:right }
+.ticks { --colour:var(--mint); position:relative; height:64px; background:#101518; border-radius:4px }
+.ticks::before { content:''; position:absolute; inset:30% 0 auto; border-top:1px dashed #7b8b92; z-index:1 }
+.ticks i { position:absolute; bottom:0; width:.5%; min-width:1px; background:var(--colour) }
+.ticks i.late { background:#ff8f78 }
+.ticks::after { content:''; position:absolute; top:-2px; bottom:-2px; left:var(--at,0); border-left:2px solid white; z-index:2 }
+#aBottom { --colour:var(--lilac) }
+#aRead { color:var(--dim); font:13px var(--mono) }
+#aTime { color:var(--mint) }
+@media(max-width:540px) {
+  #aGraph>div { grid-template-columns:42px 1fr 46px; gap:5px; font-size:10px }
+  #alpha .buttons { display:flex; gap:6px }
+  #alpha button { font-size:12px; min-width:0; padding:7px }
+}

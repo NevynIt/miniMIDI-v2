@@ -93,7 +93,7 @@
     if(ctx.state==='suspended') ctx.resume().catch(fail)
     return window.labSound.output(ctx)
   }
-  function source(ptr,n,at) {
+  function source(ptr,n,at,offset=0) {
     const output=bus(), node=ctx.createBufferSource()
     const buffer=ctx.createBuffer(1,n,rate), channel=buffer.getChannelData(0)
     const pcm=new Int16Array(engine.memory.buffer,ptr,n)
@@ -105,7 +105,7 @@
       playing.delete(node)
       if(node===show) endShow()
     }
-    node.start(at)
+    node.start(at,offset)
     return node
   }
   // Twenty 48-frame blocks per scheduled chunk. Input is accepted only
@@ -137,6 +137,11 @@
   function endShow() {
     show=null
     cancelAnimationFrame(animation)
+    if(board>=0){
+      resetBoard()
+      status('Ready','The comparison has stopped.')
+      return
+    }
     $('progress').hidden=true
     $('play').textContent='▶ Play the switch'
     paint(snapshot())
@@ -270,7 +275,73 @@
       follow()
     } catch(e){stopAll();fail(e)}
   }
+  // Render the measured switch times only when the player starts the comparison.
+  const actual=JSON.parse($('aData').textContent)
+  const buttons=[$('a16'),$('a32')]
+  let board=-1
+  function resetBoard(){
+    board=-1
+    buttons.forEach(b=>pressed(b,false))
+    $('aTime').textContent='0.00 / 16 s'
+    $('aNow').textContent='16 seconds · 137 notes · 67 evictions'
+    $('aGraph').style.removeProperty('--at')
+  }
+  function followBoard(){
+    if(board<0)return
+    const t=Math.max(0,Math.min(16,ctx.currentTime-started))
+    const ms=Math.floor(t*1000)
+    $('aTime').textContent=t.toFixed(2)+' / 16 s'
+    $('aGraph').style.setProperty('--at',t*6.25+'%')
+    let line=ms<200?'Loading Felt Organ':ms<470?'Six keys held':ms<1180?'Neon Brass answers · 8 voices':
+      ms<2070?'Release · the old voices finish':ms>=14670?'Felt Organ returns · 67 evictions':''
+    if(!line){
+      const id=Math.min(126,Math.floor((ms-2070)/100)+1)
+      const row=actual[board].events[id+3]
+      const late=row[0]>row[2]+70
+      line=pad(id)+' · '+names[id]+(late?' → still '+names[id-1]:' · ready in '+(row[0]-row[2])+' ms')
+    }
+    $('aNow').textContent=line
+    animation=requestAnimationFrame(followBoard)
+  }
+  function hearBoard(which,from){
+    const offset=from ?? (board<0?0:Math.min(15.99,Math.max(0,ctx.currentTime-started)))
+    stopAll()
+    try {
+      bus()
+      const take=actual[which]
+      if(!take.ptr){
+        const data=new Uint32Array(engine.memory.buffer,engine.schedule133(),262)
+        take.events.forEach(([tick,id],i)=>{data[i*2]=tick;data[i*2+1]=id})
+        take.ptr=engine.replay133(take.hash)
+        if(!take.ptr)throw Error('Replay disagrees with the board.')
+      }
+      const at=ctx.currentTime+.012
+      board=which
+      started=at-offset
+      show=source(take.ptr,rate*16,at,offset)
+      pressed(buttons[which],true)
+      status('R133','Replaying Alpha · '+(which?32:16)+' KiB background reads.')
+      followBoard()
+    } catch(e){stopAll();fail(e)}
+  }
+  function traces(){
+    const first=actual[1].events.find(([tick,,k])=>k>=2000 && k<14600 && tick>k+70)
+    for(const [which,take] of actual.entries()){
+      const track=$(which?'aBottom':'aTop')
+      for(const [tick,,k] of take.events){
+        if(k<2000 || k>=14600)continue
+        const bar=track.appendChild(document.createElement('i'))
+        bar.style.left=(k/160)+'%'
+        bar.style.height=(tick-k)+'%'
+        if(tick>k+70)bar.className='late'
+      }
+      buttons[which].onclick=()=>hearBoard(which)
+    }
+    $('aJump').onclick=()=>hearBoard(board<0?1:board,(first[2]-350)/1000)
+    $('aStop').onclick=stopAll
+  }
   function bind() {
+    traces()
     for(let i=0;i<64;i++) pages.push($('pages').appendChild(document.createElement('i')))
     for(let n=8;n>=2;n--){
       const b=$('links').appendChild(document.createElement('button'))
