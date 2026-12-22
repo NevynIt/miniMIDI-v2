@@ -24,7 +24,7 @@ function websocket() {
 const WSS=websocket()
 export const base='/minimidi/virtual-rig/r11/'
 const mime={html:'text/html; charset=utf-8',js:'text/javascript',mjs:'text/javascript',
-            css:'text/css',woff2:'font/woff2',wasm:'application/wasm',txt:'text/plain'}
+            css:'text/css',woff2:'font/woff2',wasm:'application/wasm',mmp:'application/octet-stream',txt:'text/plain'}
 const app=['index.html','surface.mjs','client.mjs','protocol.mjs','midi.mjs','session.mjs',
            'style.css','Space.woff2','Plex.woff2','apc-key-25.js','ports.js','phrase.js',
            'sequencer.js','studio.mjs','listen.mjs','sound.js','sound.css']
@@ -33,6 +33,7 @@ const reference=['index.html','controller.js','sequencer.html','synth.html','syn
 
 export async function listen({port=0, baseline=false, labs=null}={}) {
   const root=labs?'/r11/':base
+  const band=existsSync(new URL('./band.mjs',import.meta.url))?await import('./band.mjs'):null
   const rooms=new Map()
   const single=labs?null:new Room()
   if (single) rooms.set('',single)
@@ -51,6 +52,10 @@ export async function listen({port=0, baseline=false, labs=null}={}) {
   function mount(dir,names) {
     for (const name of names) {
       const file={mime:mime[name.split('.').at(-1)],body:readFileSync(new URL(dir+'/'+name,import.meta.url))}
+      if (band && name==='index.html' && dir==='web') {
+        file.body=Buffer.from(file.body.toString().replace('<div class="network">',
+          '<a class="button" style="margin-bottom:14px;color:var(--mint)" href="crossing.html">Play Crossing · two APCs, one song →</a><div class="network">'))
+      }
       if (labs && name==='index.html') {
         file.body=Buffer.from(file.body.toString().replace('<html lang="en">','<html lang="en" data-hosted>'))
       }
@@ -60,6 +65,7 @@ export async function listen({port=0, baseline=false, labs=null}={}) {
     }
   }
   mount('web',app)
+  if(band) mount('web',band.files)
   if (baseline) mount('r10',reference)
   labs?.mount(files,mime)
   let host
@@ -92,8 +98,11 @@ export async function listen({port=0, baseline=false, labs=null}={}) {
     // local modules and a same-origin WebSocket via the authenticated proxy.
     if (path.startsWith(root)) {
       const local=localHosts.has(req.headers.host)?'ws://'+req.headers.host:''
+      const crossing=path===root+'crossing.html'
+      const wasm=crossing?" 'wasm-unsafe-eval'":""
+      const assets=crossing?"'self' ":""
       const secure=labs?labs.external.replace('https:','wss:'):''
-      headers['Content-Security-Policy']="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src data:; connect-src "+local+" "+secure+"; frame-ancestors 'none'; base-uri 'none'"
+      headers['Content-Security-Policy']="default-src 'none'; script-src 'self'"+wasm+"; worker-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src data:; connect-src "+assets+local+" "+secure+"; frame-ancestors 'none'; base-uri 'none'"
     }
     res.writeHead(200,headers)
     res.end(file.body)
@@ -137,14 +146,17 @@ export async function listen({port=0, baseline=false, labs=null}={}) {
         try { if(!binary) msg=JSON.parse(data.toString()) }
         catch {return ws.close(1007)}
         if (!msg || typeof msg!=='object' || Array.isArray(msg)) return ws.close(1008)
-        if (labs) {
+        if (labs || room?.engine) {
           if (performance.now()-windowStart>1000) {windowStart=performance.now(); cost=0}
           cost+=Math.max(1,Array.isArray(msg.events)?msg.events.length:0)
           if (cost>1024) return ws.close(1008)
-          if (msg.type==='sync' && Object.keys(msg).length===1) return write({type:'clock',time:clock()})
+          if (labs && !room?.engine && msg.type==='sync' && Object.keys(msg).length===1) return write({type:'clock',time:clock()})
         }
         if (peer) return room.handle(peer,msg)
-        if (msg.type==='join' && Object.keys(msg).length===(labs?3:2) &&
+        if (band && msg.type==='crossing' && Object.keys(msg).length===3 && ['A','B'].includes(msg.role)) {
+          room=band.findBand(rooms,msg.room)
+          peer=room?.join(msg.role,write,end)
+        } else if (msg.type==='join' && Object.keys(msg).length===(labs?3:2) &&
             typeof msg.role==='string' && Object.hasOwn(devices,msg.role)) {
           room=findRoom(msg.room)
           peer=room?.join(msg.role,write,end)
@@ -165,7 +177,7 @@ export async function listen({port=0, baseline=false, labs=null}={}) {
   const pulse=setInterval(()=>{
     for (const [id,room] of rooms) {
       room.pulse()
-      if (labs && !room.peers.size) {
+      if (room!==single && !room.peers.size) {
         room.emptySince??=performance.now()
         if (performance.now()-room.emptySince>=60000) {
           room.stop()
