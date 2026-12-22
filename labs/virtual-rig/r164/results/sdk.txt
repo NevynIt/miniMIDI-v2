@@ -1,0 +1,14 @@
+   text	   data	    bss	    dec	    hex	filename
+ 229784	      0	  88228	 318012	  4da3c	build/sdk-pico/link_test.elf
+           FLASH:      229784 B         2 MB     10.96%
+             RAM:       94708 B       256 KB     36.13%
+2003a000 A __StackBottom
+20042000 B __StackTop
+200171f4 N __end__
+   text	   data	    bss	    dec	    hex	filename
+ 221248	      0	  87840	 309088	  4b760	build/sdk-pico2/link_test.elf
+           FLASH:      221252 B         4 MB      5.28%
+             RAM:       95216 B       512 KB     18.16%
+2007a000 A __StackBottom
+20082000 R __StackTop
+200173f0 N __end__

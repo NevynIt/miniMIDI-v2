@@ -1,0 +1,2 @@
+System, steals, disabled FIFO, held single-mode refusal, guarantees, invalid patch, two banks, panel disconnect, Panic, stale media and short save passed
+Player 87400 bytes, 59 events, peak 9297, 505342 project bytes, checkpoints 2 10 3029440286 52 59 9 0 0

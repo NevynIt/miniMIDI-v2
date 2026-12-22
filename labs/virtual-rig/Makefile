@@ -24,6 +24,15 @@ rehearsal:
 patch-views:
 	$(MAKE) -C r89 bundle
 
+.PHONY: crossing check-crossing
+crossing:
+	cd r164 && bash cross.sh wasm && python3 web/bundle.py
+	mkdir -p build/r164
+	cp r164/build/Crossing.html build/r164/
+
+check-crossing:
+	cd r164 && bash check.sh web && python3 web/bundle.py && node web/test.cjs
+
 join:
 	bash r145/build.sh
 	node r145/prove.mjs | diff -u r145/results/fixture.json -
@@ -52,15 +61,15 @@ check-stage: stage
 	node r116/play.test.mjs | diff -u r116/results/play.json -
 	node r116/browser.cjs
 
-serve: assets stack rehearsal patch-views stage replay join
+serve: assets stack rehearsal patch-views stage replay join crossing
 	$(MAKE) -C r11 build
 	node build/r11/hosted.mjs
 
-check-sound: assets stack rehearsal patch-views stage replay join
+check-sound: assets stack rehearsal patch-views stage replay join crossing
 	$(MAKE) -C r11 build
 	node tests/sound.cjs
 
-check-hosted: assets stack rehearsal patch-views stage replay join
+check-hosted: assets stack rehearsal patch-views stage replay join crossing
 	$(MAKE) -C r11 build
 	cd build/r11 && node hosted-test.cjs
 	cd r48 && node browser.cjs --hosted
