@@ -1,0 +1,115 @@
+R103 USB / Alpha RP2350 / 2026-12-21 UTC
+Selected UART and verification lines in test order. RAM only = UF2 blocks and SHA-256.
+
+[inventory0]
+RAM only 279 e6f23e7a010f842ef76a079fe8b01202a594720d38dbc350d5bd1aedf9a65923
+HOST GP16+ GP17- DMA7 PIO0
+ROOT attach=4 remove=0 reset=1/1 frames=7949 setup=86 first_us=216165 last_us=4021193 ok=240 fail=0 last=0 audio_oe=0
+DEVICE a=7 hub=0 port=0 vidpid=2109:2822 class=09
+DEVICE a=1 hub=7 port=1 vidpid=8644:800b class=00
+IF a=1 i=0 alt=0 class=08/06/50 eps=2
+DEVICE a=2 hub=7 port=2 vidpid=001f:0b21 class=00
+DEVICE a=3 hub=7 port=3 vidpid=2e8a:000a class=ef
+EP a=1 i=0.0 addr=82 attr=02 max=64 interval=0
+EP a=1 i=0.0 addr=01 attr=02 max=64 interval=0
+END dev=4 configs=4 mounts=3 states=c ms=8070 reset=1
+
+[scan2]
+RAM only 264 9f6166373524e7518daaf06d03de7bc449c84d78d40629756a67009cec72cfd6
+HOST configs=4 addr=1 arrive_us=2252690 cfg=e6f42f3a elapsed_ms=2824
+DEVICE port=1 8644:800b luns=1 sectors=3915776 size=512
+LBA0 identical=1 sig=aa55 partition=06
+FS result=0 type=2 base=32 fat=34 len=239 fats=2 dir=512 data=544 csize=64 entries=61177
+SAMPLE attempt=1 pass=0 bytes=2048 us=33979
+SAMPLE attempt=1 pass=1 bytes=2048 us=33970
+MATCH format=SF2 reread=1
+SF2 smpl=2048 same=1 us=33985,33997
+SAMPLE attempt=2 pass=0 bytes=2048 us=33972
+SAMPLE attempt=2 pass=1 bytes=2048 us=33977
+MATCH format=SF2 reread=1
+SF2 smpl=2048 same=1 us=33986,33994
+SAMPLE attempt=3 pass=0 bytes=2048 us=33967
+SAMPLE attempt=3 pass=1 bytes=2048 us=33963
+MATCH format=SF2 reread=1
+SF2 smpl=2048 same=1 us=33988,33996
+WALK success=1 matches=3 smpl=3 reads=107 worst_us=33994
+FAT flags=ffff
+FAT both_equal=1 free_clusters=6320 free_KiB=202240
+DONE reads=137 max_us=130002 writes=0
+END pass=1 lost=0 abort=0 audio_oe=0 sd_oe=0 elapsed_ms=8112
+
+[stage1]
+RAM only 580 f3a597e4de53cd201a40abca367793761a550ffadef9c90b5f655ecb0c29b7d6
+HOST configs=0 addr=0 arrive_us=0 cfg=00000000 elapsed_ms=5000
+END pass=0 lost=0 abort=0 audio_oe=0 sd_oe=0 elapsed_ms=5002
+
+[stage2]
+RAM only 580 f3a597e4de53cd201a40abca367793761a550ffadef9c90b5f655ecb0c29b7d6
+HOST configs=4 addr=1 arrive_us=2258096 cfg=e6f42f3a elapsed_ms=2836
+DEVICE port=1 8644:800b luns=1 sectors=3915776 size=512
+LBA0 identical=1 sig=aa55 partition=06
+FS result=0 type=2 base=32 fat=34 len=239 fats=2 dir=512 data=544 csize=64 entries=61177
+FAT flags=ffff
+FAT both_equal=1 free_clusters=6320 free_KiB=202240
+IDENTITY pass free=6320 destination_unused=1
+REREAD size=64648 crc=bf5ab681 equal=1
+REREAD size=11164 crc=788c0307 equal=1
+REREAD size=1064 crc=1b3cf4be equal=1
+REREAD size=100 crc=a5bdd440 equal=1
+REMOUNT protected=1
+REREAD size=64648 crc=bf5ab681 equal=1
+REREAD size=11164 crc=788c0307 equal=1
+REREAD size=1064 crc=1b3cf4be equal=1
+REREAD size=100 crc=a5bdd440 equal=1
+FAT flags=ffff
+FAT both_equal=1 free_clusters=6314 free_KiB=202048
+STAGE result=1 writes=108 verified=108 syncs=5 enabled=0
+END pass=1 lost=0 abort=0 audio_oe=0 sd_oe=0 elapsed_ms=19210
+
+[full1]
+RAM only 252 3c3fc3e6761bfb101d098fe5cb011e55da358a4545edcbaf44037de61fa08687
+HOST configs=4 addr=1 arrive_us=2252156 cfg=e6f42f3a elapsed_ms=2824
+DEVICE port=1 8644:800b luns=1 sectors=3915776 size=512
+LOAD bytes=64648 crc=bf5ab681 result=8 start_to_bank_us=4116154 preload_us=1280026 reads=45 sectors=139 pages=31 worst_us=33992 worst_page_us=33992 arena_struct=67512
+HALO key=72 vel=127 frames24=5568 crc24=02e54042 frames48=11136 crc48=4ba09cca nonzero=11078 peak=8960 block_us=98 reads_during=0 panic=0
+END pass=1 lost=0 abort=0 audio_oe=0 sd_oe=0 elapsed_ms=4177
+
+[halo1]
+RAM only 252 878384925fbd34f5dd92b4a49f58cae6dd5bf72742f511c4658fcd1415bd3959
+HOST configs=4 addr=1 arrive_us=2258156 cfg=e6f42f3a elapsed_ms=2839
+DEVICE port=1 8644:800b luns=1 sectors=3915776 size=512
+LOAD bytes=11164 crc=788c0307 result=8 start_to_bank_us=3163605 preload_us=313479 reads=18 sectors=33 pages=5 worst_us=33991 worst_page_us=33991 arena_struct=14024
+HALO key=72 vel=127 frames24=5568 crc24=02e54042 frames48=11136 crc48=4ba09cca nonzero=11078 peak=8960 block_us=98 reads_during=0 panic=0
+END pass=1 lost=0 abort=0 audio_oe=0 sd_oe=0 elapsed_ms=3225
+
+[full2]
+RAM only 252 3c3fc3e6761bfb101d098fe5cb011e55da358a4545edcbaf44037de61fa08687
+HOST configs=4 addr=1 arrive_us=2252157 cfg=e6f42f3a elapsed_ms=2824
+DEVICE port=1 8644:800b luns=1 sectors=3915776 size=512
+LOAD bytes=64648 crc=bf5ab681 result=8 start_to_bank_us=4116154 preload_us=1280028 reads=45 sectors=139 pages=31 worst_us=33998 worst_page_us=33998 arena_struct=67512
+HALO key=72 vel=127 frames24=5568 crc24=02e54042 frames48=11136 crc48=4ba09cca nonzero=11078 peak=8960 block_us=98 reads_during=0 panic=0
+END pass=1 lost=0 abort=0 audio_oe=0 sd_oe=0 elapsed_ms=4177
+
+[halo2]
+RAM only 252 878384925fbd34f5dd92b4a49f58cae6dd5bf72742f511c4658fcd1415bd3959
+HOST configs=4 addr=1 arrive_us=2252157 cfg=e6f42f3a elapsed_ms=2824
+DEVICE port=1 8644:800b luns=1 sectors=3915776 size=512
+LOAD bytes=11164 crc=788c0307 result=8 start_to_bank_us=3149601 preload_us=313474 reads=18 sectors=33 pages=5 worst_us=33992 worst_page_us=33992 arena_struct=14024
+HALO key=72 vel=127 frames24=5568 crc24=02e54042 frames48=11136 crc48=4ba09cca nonzero=11078 peak=8960 block_us=97 reads_during=0 panic=0
+END pass=1 lost=0 abort=0 audio_oe=0 sd_oe=0 elapsed_ms=3210
+
+[release]
+APC Live R105 host=0 speaker=0 audio_oe=0 sd=0 mk2=0 sim=0 bank=flash playing=0 panic=1 show=0 frame=0 takes=0 master=83 hits=0 render=2025 max_us=356 gaps=0 drops=0 underruns=0 overruns=0 dma_starved=0 peak=0 rails=0
+enabled=0 bound=0 asks=0 accepted=0 on=0 off=0 cancel=0 faults=0 keys=0,0,0,0 turn_frames=0 gates=0 voices=0 late=0 resync=0 usb=0
+P1 20/20 matched, no new errors or overflows
+P4 20/20 matched, no new errors or overflows
+SWD deselected, bridges off, output enables and pulls clear
+OK SELFTEST pins=16 queue=ok state=ok
+OK DIAG slot=1 enabled=0 baud=115207 rx=4560 tx=1874 overflow=0 errors=0
+OK DIAG slot=2 enabled=0 baud=115207 rx=16666 tx=319 overflow=0 errors=1
+OK DIAG slot=3 enabled=0 baud=115200 rx=3309 tx=110 overflow=0 errors=3
+OK DIAG slot=4 enabled=0 baud=115200 rx=4558 tx=1874 overflow=0 errors=0
+OK STATUS slot=0 active=0 epoch=82 queued=0 pending=0
+OK DIAG commands=1445 rejects=0 packets=1141 stale=0 forced=0 faults=0 events=369 usb=1 mounts=1 reset=power_or_run oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3056 loop_us=703
+SWD deselected, bridges off, output enables and pulls clear
+Mon Dec 21 23:58:16 UTC 2026

@@ -16,8 +16,8 @@ The ZIP has a single folder under `miniMIDI/NIGHT8/`. [pack.py](pack.py) checks 
 
 ## How to integrate
 
-1. On core 0 start the single R96 host. Service USB during discovery and preload. In a real build use the approved drive's current inventory, mount session and path. The offline selector accepts only the fictitious f00d:103b on model port 4. The real port and device are unknown. Only one 512-byte-sector LUN is accepted.
-2. Use [reader.hpp](reader.hpp) in one translation unit, the generated expected.hpp, R98 mmb1.hpp and host MSC. The selected profile is fixed at link time. Define HALO_ONLY for the small image. Invoke `usb_bank::boot.load(approvedAddress, service, milliseconds)` once outside callbacks before music starts. Keep polling while waiting. The prototype drains boot events and does not replay them. Check for pending Play commands when integrating the final console.
+1. On core 0 start the single R96 host. Service USB during discovery and preload. In a real build use the approved drive's current inventory, mount session and path. The offline selector accepts only the fictitious f00d:103b on model port 4. The separate [R103 hardware test](../r103/README.md) verified the physical stick on port 1. Only one 512-byte-sector LUN is accepted.
+2. Use [reader.hpp](reader.hpp) in one translation unit, the shared [preload.hpp](../r103/preload.hpp), R98 mmb1.hpp and host MSC. The selected profile is fixed at link time. Define HALO_ONLY for the small image. Invoke `usb_bank::boot.load(approvedAddress, service, milliseconds)` once outside callbacks before music starts. Keep polling while waiting. The prototype drains boot events and does not replay them. Check for pending Play commands when integrating the final console.
 3. The reader opens FatFs read-only, checks the index and exact size, verifies MMB1 metadata, payload CRC, ID count, Halo root and length and whole-file CRC, then unmounts. CRC checks integrity only. One outstanding READ(10) uses a persistent 2 KiB buffer to keep late completions away from the arena. Wait limits are 250 ms per transfer, 192 requests and 2,000 ms total after selection, checked between polls and during validation. No dynamic allocation in the reader. A failed attempt stays failed until restart.
 4. After the player's initialization, bind `panel.m.attacks.bind(usb_bank::boot.published(), player.bank ? &player.flash : nullptr)`. The first pointer stays null on failure. Existing R99 calls that slot “sd” internally. The actual source here is USB. All playing voices point into persistent memory. No sample reads occur during performance.
 
@@ -32,13 +32,13 @@ The native test executes TinyUSB host, VIA hub, MSC bulk-only transport, FatFs, 
 | R105 unchanged | — | — | — | 362,388 B | 161,900 B |
 | R105 + R96 host | — | — | — | 408,916 B | 115,372 B |
 | Host + Halo | 281 ms | 321 ms | 301 ms | 436,520 B | 87,768 B |
-| Host + full bank | 1,173 ms | 1,381 ms | 1,193 ms | 489,992 B | 34,296 B |
+| Host + full bank | 1,173 ms | 1,381 ms | 1,193 ms | 490,008 B | 34,280 B |
 
 The FAT16 cases received 281 and 1,173 MIDI messages during preload and checked 165 and 660 lamp packets. Both continued after a 180 ms stall. Missing drive, wrong device, absent index, truncation, corruption, short data, wrong tag, mid-bank removal, a late completion and total budget exhaustion all kept the flash fallback. No write operation was accepted by the controller. [memory.c](memory.c) only populates separate synthetic FAT32 and exFAT test images in host process memory.
 
 After detaching the modeled drive, C5 at velocity 127 matches R98's isolated 11,136 frames at 48 kHz, CRC32 4ba09cca. A separate R105 software show runs 768,000 stereo frames in 48-frame blocks, with four Delta replies. CRC32 values are cdca5ba3 for flash, 2d32d67c for Halo and 69aa1355 for full. Each had two attack voice steals, zero dropped events, zero held notes at the end and a silent Panic block in the interruption run. Delta's composition and the sampled Halo attack are independent.
 
-**Timing remains the main risk.** R96's host uses PIO0 SM0–2, DMA7 and 120 MHz. R105 measured its 961 µs worst block at 150 MHz. A link fit cannot establish the 1 ms deadline at 120 MHz or with simultaneous audio streaming. Runtime heap usage, sound-card traffic, real hub enumeration and drive timing still require separate observations. Avoid browsing, USB disk forwarding and sample streaming during the set.
+**Timing remains the main risk.** R96's host uses PIO0 SM0–2, DMA7 and 120 MHz. R105 measured its 961 µs worst block at 150 MHz. A link fit cannot establish the 1 ms deadline at 120 MHz or with simultaneous audio streaming. Runtime heap usage and simultaneous sound-card traffic still require separate observations. R103 measured drive reads with its own separate RAM program. Avoid browsing, USB disk forwarding and sample streaming during the set.
 
 ## Reproduce locally
 
