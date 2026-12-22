@@ -47,6 +47,8 @@ sed 's|href="./" style="color:inherit">Back to bench|href="../" style="color:inh
 demo=docs/showcase/demos
 mkdir "$out/stack-boot" "$out/object-store"
 cp labs/virtual-rig/build/{r21/Stack,r48/Rehearsal,r89/Patch-views}.html "$out/virtual-rig/"
+mkdir "$out/virtual-rig/r164"
+cp labs/virtual-rig/r164/build/Crossing.html "$out/virtual-rig/r164/index.html"
 (
     cd labs/stack-boot/r28
     python3 - "$out/stack-boot" <<'PYTHON'

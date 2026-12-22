@@ -22,5 +22,12 @@ export PATH="/usr/local/bin:/usr/bin:$PATH:/opt/emsdk/upstream/emscripten"
 )
 (cd labs/audio-buffers && bash build-web.sh)
 (cd labs/apc-emulator && make surfaces sampled web/r85/trial.js live r101-web)
+(cd labs/apc-emulator && bash r157/build.sh web)
 (cd labs/virtual-rig && make assets stack rehearsal patch-views)
+(
+    cd labs/virtual-rig/r164
+    bash check.sh web
+    python3 web/bundle.py
+    node web/test.cjs
+)
 bash docs/showcase/package.sh
