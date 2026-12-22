@@ -1,0 +1,9 @@
+frame=23999 step=4 beat=1 row=4 detail=4
+frame=24000 step=5 beat=2 row=1 detail=5
+frame=47999 step=8 beat=2 row=4 detail=8
+frame=48000 step=9 beat=3 row=1 detail=9
+frame=191999 step=32 beat=8 row=4 detail=32
+frame=192000 step=1 beat=1 row=1 detail=1
+frame=192000 step=24 beat=6 row=4 detail=24
+frame=192000 step=3 beat=1 row=3 detail=3
+R157 held edits, pairing, page follow, manual bank, refusal OK
