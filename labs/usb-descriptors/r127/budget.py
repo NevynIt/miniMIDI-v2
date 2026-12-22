@@ -1,9 +1,12 @@
 """Read the linked images only. No target access."""
 from pathlib import Path
+import sys
 import struct
 import subprocess
 
 root=Path(__file__).resolve().parents[1] / "build/r127"
+if len(sys.argv) > 1:
+    root = Path(sys.argv[1])
 for role in "AC":
     prefix=root / role / f"r127_{role}"
     symbols={}
@@ -13,6 +16,9 @@ for role in "AC":
             symbols[bits[-1]]=(int(bits[0],16),int(bits[1],16) if len(bits)==4 else None)
     def value(key):
         return symbols[key][0]
+    if len(sys.argv) > 1:
+        assert all(0x20000000 <= value(fn) < 0x20080000 for fn in
+                   ("main", "tud_audio_rx_done_isr", "tud_audio_tx_done_isr"))
     flash=value("__flash_binary_end")-0x10000000
     static=value("__end__")-0x20000000
     stack=value("__StackTop")-value("__StackBottom")

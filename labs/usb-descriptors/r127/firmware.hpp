@@ -105,8 +105,13 @@ static void command(const char* s) {
     }
     if (!strcmp(s, "id")) {
         char line[96];
+#ifdef R143_PANEL
+        snprintf(line, sizeof line, "R143 %c ready=%u busy=%u oe=%x run=%" PRIu32 "\n", letter, ready,
+                 bus.running(), outputs(), port.plan.run);
+#else
         snprintf(line, sizeof line, "R127 %c ready=%u busy=%u run=%" PRIu32 "\n", letter, ready,
                  bus.running(), port.plan.run);
+#endif
         return reply(line);
     }
     if (bus.running()) {

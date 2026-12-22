@@ -1,0 +1,73 @@
+R143 offline · two memory DCDs · virtual time · ms median/p99/max at client API
+PAIRED 801 · straight midi full · USB SOF rate A +0 ppm C +0 ppm
+A→C 24 MIDI events ms 4.200/4.200/4.200
+C→A 24 MIDI events ms 4.200/4.200/4.200
+A midi rx=24 tx=24 loss=0 spills=0 retired=1 resets=1 malformed=0 rejected=0 stale=0 drops=0 badBatch=0 writeFault=0
+C midi rx=24 tx=24 loss=0 spills=0 retired=1 resets=1 malformed=0 rejected=0 stale=0 drops=0 badBatch=0 writeFault=0
+PAIRED 802 · straight midi cut · USB SOF rate A +0 ppm C +0 ppm
+A→C 6 MIDI events ms 4.200/4.200/4.200
+C→A 6 MIDI events ms 4.200/4.200/4.200 pedal + notes retired, peer continued · sustain to all-sound-off 364.2 ms
+A midi rx=24 tx=9 loss=0 spills=0 retired=1 resets=1 malformed=0 rejected=0 stale=0 drops=0 badBatch=0 writeFault=0
+C midi rx=6 tx=9 loss=0 spills=0 retired=1 resets=1 malformed=0 rejected=0 stale=0 drops=0 badBatch=0 writeFault=0
+PAIRED 803 · straight A full · USB SOF rate A +0 ppm C +0 ppm
+A→C 24 MIDI events ms 4.200/4.200/4.200 · PCM 384696/383856 frames, 48 codes, offset 528, mismatches 0 ms 29.000/29.000/29.000
+C→A 24 MIDI events ms 4.200/4.200/4.200 · PCM exact silence
+A · out packets=7999 frames=383976 low=144 high=217 short=1 long=25 faults=0 primes=1 · in packets=7996 frames=383808 low=144 high=192 short=0 long=0 faults=0 primes=1 · usb outFrames=383976 inFrames=383904 outPackets=7999 inPackets=7999 fbMin=3145683 fbMax=3151247
+C · out packets=7999 frames=383976 low=144 high=217 short=1 long=25 faults=0 primes=1 · in packets=7996 frames=383808 low=144 high=192 short=0 long=0 faults=0 primes=1 · usb outFrames=383976 inFrames=383904 outPackets=7999 inPackets=7999 fbMin=3145683 fbMax=3151247
+PAIRED 804 · straight C full · USB SOF rate A +0 ppm C +0 ppm
+A→C 24 MIDI events ms 4.200/4.200/4.200 · PCM exact silence
+C→A 24 MIDI events ms 4.200/4.200/4.200 · PCM 384696/383856 frames, 48 codes, offset 528, mismatches 0 ms 29.000/29.000/29.000
+A · out packets=7999 frames=383976 low=144 high=217 short=1 long=25 faults=0 primes=1 · in packets=7996 frames=383808 low=144 high=192 short=0 long=0 faults=0 primes=1 · usb outFrames=383976 inFrames=383904 outPackets=7999 inPackets=7999 fbMin=3145683 fbMax=3151247
+C · out packets=7999 frames=383976 low=144 high=217 short=1 long=25 faults=0 primes=1 · in packets=7996 frames=383808 low=144 high=192 short=0 long=0 faults=0 primes=1 · usb outFrames=383976 inFrames=383904 outPackets=7999 inPackets=7999 fbMin=3145683 fbMax=3151247
+PAIRED 805 · straight both full · USB SOF rate A +0 ppm C +0 ppm
+A→C 24 MIDI events ms 4.200/4.200/4.200 · PCM 384696/383856 frames, 48 codes, offset 528, mismatches 0 ms 29.000/29.000/29.000
+C→A 24 MIDI events ms 4.200/4.200/4.200 · PCM 384696/383856 frames, 48 codes, offset 528, mismatches 0 ms 29.000/29.000/29.000
+A · out packets=7999 frames=383976 low=144 high=217 short=1 long=25 faults=0 primes=1 · in packets=7996 frames=383808 low=144 high=192 short=0 long=0 faults=0 primes=1 · usb outFrames=383976 inFrames=383904 outPackets=7999 inPackets=7999 fbMin=3145683 fbMax=3151247
+C · out packets=7999 frames=383976 low=144 high=217 short=1 long=25 faults=0 primes=1 · in packets=7996 frames=383808 low=144 high=192 short=0 long=0 faults=0 primes=1 · usb outFrames=383976 inFrames=383904 outPackets=7999 inPackets=7999 fbMin=3145683 fbMax=3151247
+Rejected exchanged stats, fake packet count, inverted feedback, invalid FIFO, late block, slow service and a missing source.
+PAIRED 806 · swap both full · USB SOF rate A +0 ppm C +0 ppm
+A→C 24 MIDI events ms 4.200/4.200/4.200 · PCM 384696/383856 frames, 48 codes, offset 528, mismatches 0 ms 29.000/29.000/29.000
+C→A 24 MIDI events ms 4.200/4.200/4.200 · PCM 384696/383856 frames, 48 codes, offset 528, mismatches 0 ms 29.000/29.000/29.000
+A · out packets=7999 frames=383976 low=144 high=217 short=1 long=25 faults=0 primes=1 · in packets=7996 frames=383808 low=144 high=192 short=0 long=0 faults=0 primes=1 · usb outFrames=383976 inFrames=383904 outPackets=7999 inPackets=7999 fbMin=3145683 fbMax=3151247
+C · out packets=7999 frames=383976 low=144 high=217 short=1 long=25 faults=0 primes=1 · in packets=7996 frames=383808 low=144 high=192 short=0 long=0 faults=0 primes=1 · usb outFrames=383976 inFrames=383904 outPackets=7999 inPackets=7999 fbMin=3145683 fbMax=3151247
+PAIRED 807 · left both full · USB SOF rate A +0 ppm C +0 ppm
+A→C 24 MIDI events ms 4.200/4.200/4.200 · PCM 384696/383856 frames, 48 codes, offset 528, mismatches 0 ms 29.000/29.000/29.000
+C→A 24 MIDI events ms 4.200/4.200/4.200 · PCM 384696/383856 frames, 48 codes, offset 528, mismatches 0 ms 29.000/29.000/29.000
+A · out packets=7999 frames=383976 low=144 high=217 short=1 long=25 faults=0 primes=1 · in packets=7996 frames=383808 low=144 high=192 short=0 long=0 faults=0 primes=1 · usb outFrames=383976 inFrames=383904 outPackets=7999 inPackets=7999 fbMin=3145683 fbMax=3151247
+C · out packets=7999 frames=383976 low=144 high=217 short=1 long=25 faults=0 primes=1 · in packets=7996 frames=383808 low=144 high=192 short=0 long=0 faults=0 primes=1 · usb outFrames=383976 inFrames=383904 outPackets=7999 inPackets=7999 fbMin=3145683 fbMax=3151247
+PAIRED 808 · right both full · USB SOF rate A +0 ppm C +0 ppm
+A→C 24 MIDI events ms 4.200/4.200/4.200 · PCM 384696/383856 frames, 48 codes, offset 528, mismatches 0 ms 29.000/29.000/29.000
+C→A 24 MIDI events ms 4.200/4.200/4.200 · PCM 384696/383856 frames, 48 codes, offset 528, mismatches 0 ms 29.000/29.000/29.000
+A · out packets=7999 frames=383976 low=144 high=217 short=1 long=25 faults=0 primes=1 · in packets=7996 frames=383808 low=144 high=192 short=0 long=0 faults=0 primes=1 · usb outFrames=383976 inFrames=383904 outPackets=7999 inPackets=7999 fbMin=3145683 fbMax=3151247
+C · out packets=7999 frames=383976 low=144 high=217 short=1 long=25 faults=0 primes=1 · in packets=7996 frames=383808 low=144 high=192 short=0 long=0 faults=0 primes=1 · usb outFrames=383976 inFrames=383904 outPackets=7999 inPackets=7999 fbMin=3145683 fbMax=3151247
+PAIRED 809 · mix both full · USB SOF rate A +0 ppm C +0 ppm
+A→C 24 MIDI events ms 4.200/4.200/4.200 · PCM 384696/383856 frames, 48 codes, offset 528, mismatches 0 ms 29.000/29.000/29.000
+C→A 24 MIDI events ms 4.200/4.200/4.200 · PCM 384696/383856 frames, 48 codes, offset 528, mismatches 0 ms 29.000/29.000/29.000
+A · out packets=7999 frames=383976 low=144 high=217 short=1 long=25 faults=0 primes=1 · in packets=7996 frames=383808 low=144 high=192 short=0 long=0 faults=0 primes=1 · usb outFrames=383976 inFrames=383904 outPackets=7999 inPackets=7999 fbMin=3145683 fbMax=3151247
+C · out packets=7999 frames=383976 low=144 high=217 short=1 long=25 faults=0 primes=1 · in packets=7996 frames=383808 low=144 high=192 short=0 long=0 faults=0 primes=1 · usb outFrames=383976 inFrames=383904 outPackets=7999 inPackets=7999 fbMin=3145683 fbMax=3151247
+PAIRED 810 · straight both long · USB SOF rate A +0 ppm C +0 ppm
+A→C 120 MIDI events ms 4.200/4.200/4.200 · PCM 1920696/1919856 frames, 304 codes, offset 528, mismatches 0 ms 29.000/29.000/29.000
+C→A 120 MIDI events ms 4.200/4.200/4.200 · PCM 1920696/1919856 frames, 304 codes, offset 528, mismatches 0 ms 29.000/29.000/29.000
+A · out packets=39999 frames=1919976 low=144 high=217 short=9 long=33 faults=0 primes=1 · in packets=39996 frames=1919808 low=144 high=192 short=0 long=0 faults=0 primes=1 · usb outFrames=1919976 inFrames=1919904 outPackets=39999 inPackets=39999 fbMin=3145683 fbMax=3151247
+C · out packets=39999 frames=1919976 low=144 high=217 short=9 long=33 faults=0 primes=1 · in packets=39996 frames=1919808 low=144 high=192 short=0 long=0 faults=0 primes=1 · usb outFrames=1919976 inFrames=1919904 outPackets=39999 inPackets=39999 fbMin=3145683 fbMax=3151247
+PAIRED 811 · onset both full · USB SOF rate A +0 ppm C +0 ppm
+A→C 96 MIDI events ms 4.200/4.200/4.200 · PCM 384696/383856 frames, 48 codes, offset 528, mismatches 0 ms 29.000/29.000/29.000 · rim minus click frames min/median/max -144/-144/-144 · MIDI minus PCM submit ms 16.000/16.000/16.000
+C→A 96 MIDI events ms 4.200/4.200/4.200 · PCM 384696/383856 frames, 48 codes, offset 528, mismatches 0 ms 29.000/29.000/29.000 · rim minus click frames min/median/max -144/-144/-144 · MIDI minus PCM submit ms 16.000/16.000/16.000
+A · out packets=7999 frames=383976 low=144 high=217 short=1 long=25 faults=0 primes=1 · in packets=7996 frames=383808 low=144 high=192 short=0 long=0 faults=0 primes=1 · usb outFrames=383976 inFrames=383904 outPackets=7999 inPackets=7999 fbMin=3145683 fbMax=3151247
+C · out packets=7999 frames=383976 low=144 high=217 short=1 long=25 faults=0 primes=1 · in packets=7996 frames=383808 low=144 high=192 short=0 long=0 faults=0 primes=1 · usb outFrames=383976 inFrames=383904 outPackets=7999 inPackets=7999 fbMin=3145683 fbMax=3151247
+PAIRED 812 · straight both long · USB SOF rate A +300 ppm C -300 ppm
+A→C 120 MIDI events ms 4.200/4.200/4.200 · PCM 1920696/1919800 frames, 304 codes, offset 528, mismatches 0 ms 30.000/31.000/31.000
+C→A 120 MIDI events ms 4.200/4.200/4.200 · PCM 1920696/1919864 frames, 304 codes, offset 528, mismatches 0 ms 28.000/29.000/29.000
+A · out packets=40011 frames=1919976 low=144 high=264 short=576 long=24 faults=0 primes=1 · in packets=40008 frames=1919816 low=89 high=192 short=568 long=0 faults=0 primes=1 · usb outFrames=1919976 inFrames=1919912 outPackets=40011 inPackets=40011 fbMin=3134953 fbMax=3151247
+C · out packets=39987 frames=1919976 low=120 high=216 short=0 long=600 faults=0 primes=1 · in packets=39984 frames=1919752 low=144 high=296 short=0 long=520 faults=0 primes=1 · usb outFrames=1919976 inFrames=1919848 outPackets=39987 inPackets=39987 fbMin=3145728 fbMax=3156592
+PAIRED 813 · straight both long · USB SOF rate A -300 ppm C +300 ppm
+A→C 120 MIDI events ms 4.200/4.200/4.200 · PCM 1920696/1919864 frames, 304 codes, offset 528, mismatches 0 ms 28.000/29.000/29.000
+C→A 120 MIDI events ms 4.200/4.200/4.200 · PCM 1920696/1919800 frames, 304 codes, offset 528, mismatches 0 ms 30.000/31.000/31.000
+A · out packets=39987 frames=1919976 low=120 high=216 short=0 long=600 faults=0 primes=1 · in packets=39984 frames=1919752 low=144 high=296 short=0 long=520 faults=0 primes=1 · usb outFrames=1919976 inFrames=1919848 outPackets=39987 inPackets=39987 fbMin=3145728 fbMax=3156592
+C · out packets=40011 frames=1919976 low=144 high=264 short=576 long=24 faults=0 primes=1 · in packets=40008 frames=1919816 low=89 high=192 short=568 long=0 faults=0 primes=1 · usb outFrames=1919976 inFrames=1919912 outPackets=40011 inPackets=40011 fbMin=3134953 fbMax=3151247
+PAIRED 814 · straight both long · USB SOF rate A +300 ppm C -300 ppm
+Fixed 48 frames/SOF with feedback ignored rejected for FIFO faults on
+A out packets=40011 frames=1920528 low=144 high=384 short=0 long=0 faults=2 primes=3
+C out packets=39987 frames=1919376 low=0 high=192 short=0 long=0 faults=3 primes=4
+Both clients rejected corrupted block 1900 via early DONE.
+Both clients rejected a nonzero synthetic output enable before arm.

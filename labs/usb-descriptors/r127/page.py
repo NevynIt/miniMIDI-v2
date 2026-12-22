@@ -1,6 +1,8 @@
 """Static GET only. Disable all device, sound and remote access."""
 from pathlib import Path
 import sys
+import base64
+import hashlib
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
@@ -57,6 +59,12 @@ with sync_playwright() as pw:
         page.wait_for_function("document.querySelector('#r127-result').textContent.includes('0 mismatches')")
         assert "3,838,992" in get("#r127-result").inner_text()
         assert page.evaluate("document.documentElement.scrollWidth") <= width
+        assert get("#r143-hear").is_disabled() and get("#r143-slow").is_disabled()
+        assert "3.00 ms early" in get("#r143-result").inner_text()
+        get("#r143-delay").press("End")
+        assert "3.00 ms late" in get("#r143-result").inner_text()
+        get("#r143-reset").press("Enter")
+        get(".rim143").screenshot(path=folder / f"rim-{width}.png")
         get(".bridge127").screenshot(path=folder / f"card-{width}.png")
         get("#r127-correct").select_option("0")
         get("#r127-run").press("Enter")
@@ -68,8 +76,27 @@ with sync_playwright() as pw:
     page.get_by_role("button",name="Enable sound").click()
     get("#r127-hear-c").press("Enter")
     assert page.evaluate("window.preview")==[192000,False,2]
+    # Capture only the argument to the silent spy. Check all 24,000 frames.
+    page.evaluate("window.mmSound.pcm=(pcm,stream,ch)=>{window.rim=[pcm,stream,ch]}")
+    get("#r143-hear").press("Enter")
+    clip = page.evaluate("""() => {
+      const [pcm,stream,ch]=window.rim;
+      if(stream || ch!==2) throw Error("not stereo");
+      return btoa(String.fromCharCode(...new Uint8Array(pcm.buffer)));
+    }""")
+    expected = (root / "r143/results/files.sha256").read_text().split()[0]
+    assert hashlib.sha256(base64.b64decode(clip)).hexdigest() == expected
+    get("#r143-delay").fill("144")
+    assert "Aligned" in get("#r143-result").inner_text()
+    get("#r143-slow").press("Enter")
+    assert page.evaluate("""() => {
+      const [pcm]=window.rim;
+      return [pcm.length,pcm.findIndex((v,i)=>v && i%2===0),pcm.findIndex((v,i)=>v && i%2===1)];
+    }""") == [384000,17664,17665]
     page.get_by_role("button",name="Mute sound").click()
     assert get("#r127-hear-c").is_disabled()
+    assert get("#r143-hear").is_disabled() and get("#r143-slow").is_disabled()
     assert not errors, errors
     browser.close()
     print("R127 live static page · native/WASM match all ten stereo clips and two 40 s trials. Keys, gate and width 1366/780/390/320 passed. No audio context or board API.")
+    print("R143 live · 24,000 stereo frames identical to virtual IN, delayed attacks aligned, gate and reset passed.")

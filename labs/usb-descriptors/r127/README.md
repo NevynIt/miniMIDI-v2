@@ -2,6 +2,8 @@
 
 [Try the stereo bridge](https://ai.dweomyr.it/minimidi/usb-descriptors/#hub) · [R122 operator recipe](R122.md) · [Offline results](results/offline.txt) · [Portable bridge](bridge.hpp)
 
+For the wired panel, use the [R143 handoff](../r143/README.md) with the R109 receiver phase and SRAM execution. This page documents the earlier R127 baseline.
+
 **Offline pass, 21 December 2026.** Both USB desks can trade D4, hold the pedal and send different stereo parts through the R120 model. Kill Charlie's client mid-chord and only its holds retire. In a separate take, the MIDI rim lands **144 frames before** its audio click. These timings belong to the simulation. The two physical USB links, ALSA and panel wiring still need R122 after R109.
 
 ```text

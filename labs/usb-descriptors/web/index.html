@@ -442,6 +442,41 @@
               computers remain untested.</p>
           </details>
         </section>
+        <section class="h79-pane rim143" aria-labelledby="r143-title">
+          <div class="h79-bar">
+            <div>
+              <p class="h79-small">R143　/　Paired firmware · Offline</p>
+              <h2 id="r143-title">Can you line up the beat?</h2>
+            </div>
+            <strong id="r143-result" role="status"></strong>
+          </div>
+          <p>Alpha sent one beat as audio and MIDI. On Charlie’s return the rim landed 3 ms early.
+            Delay the right channel until both attacks meet.</p>
+          <div class="r143-scope" aria-hidden="true">
+            <b>L · Click</b><svg id="r143-left" viewBox="0 -22 384 44" preserveAspectRatio="none"></svg>
+            <b>R · Rim</b><svg id="r143-right" viewBox="0 -22 384 44" preserveAspectRatio="none"></svg>
+            <span></span><div><span>−4 ms</span><span>Beat</span><span>+4 ms</span></div>
+          </div>
+          <div class="r143-controls">
+            <label>Rim delay　<output id="r143-value" for="r143-delay"></output>
+              <input id="r143-delay" type="range" min="0" max="288" value="0" step="1" />
+            </label>
+            <button type="button" id="r143-reset">Reset</button>
+            <button type="button" id="r143-hear" class="primary" disabled>Play 4 beats</button>
+            <button type="button" id="r143-slow" disabled>Hear 8× slower</button>
+          </div>
+          <p class="h79-hint">Take 811 · Four beats from the simulated USB return at 48 kHz. Preview changes stay in this page.</p>
+          <details>
+            <summary>What passed before the panel test?</summary>
+            <p>Two independent clients ran against two TinyUSB device stacks in memory. All 48 click and rim pairs
+              in each direction had the same 144-frame gap. The virtual client queued PCM 16 ms before MIDI.
+              R122 will measure the real USB links and driver buffers.</p>
+            <p>At opposite USB clock rates of ±300 ppm, 304 signed markers arrived each way in 40 seconds.
+              Following feedback kept both streams intact. Ignoring it caused five buffer faults.
+              When Charlie left mid-note, Alpha released sustain and kept playing.</p>
+          </details>
+          <script type="application/json" id="r143-clip">[[0,1104,[4096,4096,-4096,-4096,4096,-4096,4096,-4096,-4096,-4096,-4096,4096,-4096,4096,-4096,-4096,4096,-4096,4096,-4096,4096,4096,-4096,-4096,4096,4096,4096,-4096,-4096,-4096,4096,4096]],[0,7104,[4096,4096,-4096,-4096,-4096,-4096,-4096,4096,-4096,-4096,-4096,4096,4096,4096,4096,4096,4096,4096,4096,4096,-4096,4096,-4096,-4096,-4096,-4096,4096,4096,-4096,-4096,-4096,4096]],[0,13104,[4096,-4096,4096,4096,4096,4096,-4096,4096,-4096,4096,4096,-4096,-4096,4096,4096,4096,-4096,4096,-4096,4096,4096,4096,-4096,4096,-4096,-4096,4096,4096,4096,4096,-4096,-4096]],[0,19104,[-4096,-4096,4096,4096,4096,-4096,4096,4096,4096,4096,4096,-4096,4096,-4096,-4096,-4096,4096,-4096,-4096,-4096,4096,-4096,-4096,-4096,-4096,4096,-4096,4096,4096,-4096,4096,4096]],[1,960,[1840,-1380,690,920,-1035,460,-345,345,230,-115,115,-115]],[1,6960,[1856,-1392,696,928,-1044,464,-348,348,232,-116,116,-116]],[1,12960,[1872,-1404,702,936,-1053,468,-351,351,234,-117,117,-117]],[1,18960,[1888,-1416,708,944,-1062,472,-354,354,236,-118,118,-118]]]</script>
+        </section>
         <section class="h79-pane r96" aria-labelledby="r96-title">
           <div class="h79-bar">
             <div>

@@ -41,24 +41,40 @@ class Trace:
             require(not self.tx and not self.rx, "MIDI run unexpectedly opened audio")
 
     def verify_board(self):
-        if self.kind != "NATIVE":
+        if self.kind == "MODEL":
             return
-        rows = [dict(col.split("=") for col in line.split() if "=" in col)
-                for line in self.stats.splitlines()]
-        require(len(rows) == 5, "incomplete board statistics")
-        for key, want in (("state", 2), ("good", self.blocks), ("blocks", self.blocks), ("run", int(self.run))):
-            require(int(rows[0][key]) == want, f"{self.role} {key} mismatch")
-        for row, keys in zip(rows, ("bad late flags missed over750", "loss malformed rejected stale drops badBatch writeFault",
+        lines = self.stats.splitlines()
+        labels = (f"R127 {self.role}", "midi", "out", "in", "usb")
+        require(len(lines) == len(labels) and all(line.startswith(key+" ") for line, key
+                                                  in zip(lines, labels)), "wrong desk or incomplete statistics")
+        rows = [dict(col.split("=") for col in line.split() if "=" in col) for line in lines]
+        timing, midi, out, capture, usb = rows
+        for key, want in (("state", 2), ("good", self.blocks), ("blocks", self.blocks),
+                          ("total", self.blocks), ("run", int(self.run))):
+            require(int(timing[key]) == want, f"{self.role} {key} mismatch")
+        for row, keys in zip(rows, ("bad late flags missed over750", "loss spills malformed rejected stale drops badBatch writeFault",
                                      "faults", "faults")):
             for key in keys.split():
                 require(int(row[key]) == 0, f"{self.role} board {key}={row[key]}")
-        require(int(rows[0]["copy"]) < 50 and int(rows[0]["age"]) < 1000, "R120 copy/age")
-        if self.source != "midi":
-            for row in rows[2:4]:
-                require(int(row["primes"]) == 1, "unexpected FIFO restart")
-            require(int(rows[4]["fbMin"]) >= 47<<16 and int(rows[4]["fbMax"]) <= 49<<16, "feedback limit")
-            for key in ("outFrames","inFrames"):
-                require(abs(int(rows[4][key])-48*self.blocks) < 12000, "wire frame count")
+        require(int(timing["copy"]) < 50 and int(timing["age"]) < 1000 and
+                int(timing["service"]) <= 750, "R120 copy/age/service")
+        require(int(midi["rx"]) == len(self.by["M"]), "board MIDI count")
+        if self.source == "midi":
+            require(all(int(usb[k]) == 0 for k in ("outPackets","inPackets","outFrames","inFrames")),
+                    "MIDI run had USB audio traffic")
+            return
+        for row in (out, capture):
+            require(int(row["primes"]) == 1, "unexpected FIFO restart")
+            require(0 <= int(row["low"]) <= int(row["high"]) <= 384, "FIFO range")
+            require(int(row["frames"]) == 48*int(row["packets"]) + int(row["long"]) - int(row["short"]),
+                    "FIFO packet accounting")
+        require(47<<16 <= int(usb["fbMin"]) <= int(usb["fbMax"]) <= 49<<16, "feedback limit")
+        for direction in ("out","in"):
+            frames, packets = (int(usb[direction+suffix]) for suffix in ("Frames","Packets"))
+            require(abs(frames-48*self.blocks) < 12000 and 47*(packets-1) <= frames <= 49*packets,
+                    "wire frame count")
+        require(int(out["packets"]) == int(usb["outPackets"]) and
+                int(out["frames"]) == int(usb["outFrames"]), "USB OUT accounting")
 
     def when(self, key, sample):
         a = self.by[key]
@@ -99,6 +115,10 @@ def path(src, dst, same_host):
     onset=src.mode=="onset"
     event_count=2*len(src.by["P"]) if onset else (6 if src.cut else 24*src.blocks//8000)
     require(len(outgoing) == event_count, f"{direction} missing local strikes")
+    if not onset:
+        velocity = 51 if src.role == "A" else 101
+        require([v[:3] for v in outgoing[:2]] == [(144, 62, velocity), (128, 62, velocity)],
+                "wrong D4 identity or release")
     if dst.cut:
         # Last event before closure was sustain down. The surviving board
         # must issue all later MIDI events even though there is no listener.
@@ -121,19 +141,30 @@ def path(src, dst, same_host):
         label += " ms " + report(delta)
     if src.cut:
         label += " pedal + notes retired, peer continued"
+        if same_host:
+            # Sustain goes down at 1890 ms. Cut at 2250. Include lease expiry
+            # (750 ms), wire schedule and 90 ms for client scheduling.
+            elapsed = incoming[-1][3] - outgoing[-1][3]
+            require(0 < elapsed < 1200000, "late sustain cleanup")
+            label += f" · sustain to all-sound-off {elapsed/1000:g} ms"
     if not src.tx:
         return label
     ref = expected(src.tx, "straight" if onset else src.mode)
     received = expected(dst.rx, "left") if onset else dst.rx
-    if not any(ref):
+    if src.source != "both" and src.role != src.source:
+        require(not any(src.tx) and not src.by["P"], "nonzero muted source")
         require(not any(dst.rx), f"{direction} local echo or nonzero muted pair")
         return label+" · PCM exact silence"
+    require(any(ref), f"{direction} missing active source")
     tags = src.by["P"]
     require(len(tags) == (src.blocks-2000)//125, "incomplete score")
     offsets, delays = [], []
     cursor = 0
-    for at, j, _, _ in tags:
+    for index, (at, j, _, _) in enumerate(tags):
+        require(j == index and at == (750 + 125*j + (37 if src.role == "C" else 0))*48,
+                "wrong marker schedule")
         marker = ref[4*at:4*(at+32)]
+        require(len(marker) == 128 and any(marker), "missing marker payload")
         pos = received.find(marker, cursor)
         require(pos >= 0 and pos%4 == 0, f"{direction} missing/wrong marker {j}")
         cursor = pos+128
@@ -175,10 +206,11 @@ def path(src, dst, same_host):
 
 
 def compare(a, c, same_host):
-    require(a.kind in ("MODEL", "NATIVE"), "incomplete capture")
+    require(a.kind in ("MODEL", "PAIRED", "NATIVE"), "incomplete capture")
     require(a.role == "A" and c.role == "C", "incorrect desk roles")
     for field in ("run", "kind", "mode", "source", "ending"):
         require(getattr(a,field) == getattr(c,field), f"different {field}")
+    require(a.source in ("A", "C", "both", "midi"), "wrong source")
     for t in (a, c):
         t.verify_board()
     return [path(a,c,same_host),path(c,a,same_host)]

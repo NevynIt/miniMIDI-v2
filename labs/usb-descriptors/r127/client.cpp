@@ -97,7 +97,9 @@ struct Console {
 struct Audio {
     snd_pcm_t* dev = nullptr;
     unsigned long period = 96, buffer = 768;
-    Audio(const string& name, snd_pcm_stream_t direction) {
+    void start() { check(snd_pcm_start(dev), "PCM start"); }
+    Audio(const string& name, bool tx) {
+        auto direction = tx ? SND_PCM_STREAM_PLAYBACK : SND_PCM_STREAM_CAPTURE;
         check(snd_pcm_open(&dev, name.c_str(), direction, SND_PCM_NONBLOCK), "PCM");
         snd_pcm_hw_params_t* h;
         snd_pcm_hw_params_alloca(&h);
@@ -193,74 +195,8 @@ struct Midi {
     }
 };
 
-void perform(Console& cdc, Trace& tr, const string& hw) {
-    Midi midi(hw);
-    unique_ptr<Audio> tx, rx;
-    if (tr.take.audio()) {
-        tx = make_unique<Audio>(hw, SND_PCM_STREAM_PLAYBACK);
-        rx = make_unique<Audio>(hw, SND_PCM_STREAM_CAPTURE);
-        fprintf(stderr, "%c PCM TX period/buffer %lu/%lu RX %lu/%lu\n", role, tx->period, tx->buffer,
-                rx->period, rx->buffer);
-    }
-    auto& t = tr.take;
-    guard();
-    cdc.send("arm " + to_string(t.run) + " " + to_string(t.duration()) + " " + to_string(mode(t.matrix)) +
-             "\n");
-    if (cdc.wait(500) != "OK arm")
-        throw runtime_error("arm refused");
-    fprintf(stderr, "%c armed\n", role);
-    puts("ARMED");
-    fflush(stdout);
-    int64_t tick = 0, deadline = now() + 15500000, start = 0;
-    for (;;) {
-        guard();
-        auto time = now();
-        if (time > deadline)
-            throw runtime_error("no clock or no completion");
-        if (time >= tick) {
-            cdc.send("tick\n");
-            tick = time + 125000;
-        }
-        auto s = cdc.line();
-        if (s == "GO" && !start) {
-            start = now();
-            deadline = start + (t.duration() + 1000) * 1000LL;
-            if (rx) {
-                for (unsigned q = 0; q < tx->buffer / 48 + 1; q++)
-                    tx->io(tr, true);
-                check(snd_pcm_start(rx->dev), "capture start");
-                check(snd_pcm_start(tx->dev), "playback start");
-            }
-        } else if (s == "DONE") {
-            if (!start || time - start < (t.duration() - 200) * 1000LL)
-                throw runtime_error("early stop");
-            midi.drain(&tr);
-            break;
-        } else if (!s.empty())
-            throw runtime_error("unexpected control " + s);
-        if (start) {
-            auto elapsed = now() - start;
-            if (t.cut() && elapsed >= Cut * 1000)
-                return; // close while held, no explicit off
-            tr.due(elapsed, [&](Msg m) {
-                const auto before = now();
-                midi.send(m);
-                return before;
-            });
-            midi.drain(&tr);
-            if (rx)
-                for (int j = 0; j < 4; ++j) {
-                    tx->io(tr, true);
-                    rx->io(tr, false);
-                }
-        }
-        usleep(200);
-    }
-    tx.reset();
-    rx.reset();
-    tr.stats = cdc.stats();
-    fprintf(stderr, "%s", tr.stats.c_str());
-}
+void idle() { usleep(200); }
+#include "perform.hpp"
 } // namespace
 int main(int argc, char** argv) {
     try {
@@ -273,10 +209,7 @@ int main(int argc, char** argv) {
         if (card.empty() || card.find_first_not_of("0123456789") != string::npos)
             throw runtime_error("card");
         Console cdc(argv[2]);
-        cdc.send("id\n");
-        auto id = cdc.wait(750);
-        if (id.find(string("R127 ") + role + " ready=1 busy=0 run=") != 0)
-            throw runtime_error("role or readiness mismatch");
+        verifyIdle(cdc);
         if (string(argv[4]) == "stats") {
             printf("%s", cdc.stats().c_str());
             return 0;

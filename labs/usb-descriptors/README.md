@@ -4,6 +4,8 @@
 
 [**Try the musical previews**](https://ai.dweomyr.it/minimidi/usb-descriptors/) · Choose **Enable sound**, then play a preview or interact with the instruments. **Mute sound** cuts the browser output and leaves your edits alone. [Audio sources and web checks](web/SOUND.md)
 
+**[R143 · Line up the beat](https://ai.dweomyr.it/minimidi/usb-descriptors/#hub)** · Delay the rim against the click from a simulated USB return. [Paired rehearsal and private R122 kit](r143/README.md).
+
 **[R112 · Eight bars, one hub](https://ai.dweomyr.it/minimidi/usb-descriptors/#hub)** · Hear Delta answer the band and compare four measured USB loads. [Timing and recovery](r112/README.md) · [Player integration](r112/PLAYER.md) · [38 runs](r112/results/runs.csv).
 
 **[R102 · One chord, 55 lights](https://ai.dweomyr.it/minimidi/usb-descriptors/#hub)** · Scrub 1,152 measured MIDI events through the wired black hub. Compare lamp traffic and CPU time, or replay eight bars locally. [Physical results](r102/README.md) · [R112 timing recipe](r102/R112.md).

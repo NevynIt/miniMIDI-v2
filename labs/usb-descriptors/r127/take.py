@@ -56,7 +56,7 @@ def main():
     parser.add_argument("sources", choices=("midi", "A", "C", "both"), nargs="?", default="midi")
     parser.add_argument("--cut", action="store_true", help="close C during held D4 in MIDI-only trial")
     parser.add_argument("--long", action="store_true", help="40-second sustained stereo and MIDI")
-    parser.add_argument("--panel", metavar="PORT", help="separately assigned R122 only, e.g. 5-1 or 7-1")
+    parser.add_argument("--panel", metavar="PORT", help="separately assigned R122 only, rediscover by UID")
     parser.add_argument("--dir", type=Path, default=ROOT / "takes")
     args = parser.parse_intermixed_args()
     require(not os.path.lexists(STOP), "STOP")

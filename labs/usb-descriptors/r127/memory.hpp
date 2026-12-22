@@ -32,8 +32,14 @@ template <Role local> struct Bus {
     unsigned state = 0, end = 0;
     Timing timing{};
     Wire pipeline[Hop]{}, incoming{};
+#ifdef R143_PAIRED
+    bool completed = false;
+#else
     BridgePort far{};
-    bool running() const { return state == 1; }
+#endif
+    bool running() const {
+        return state == 1;
+    }
     void stop() {
         if (running())
             state = 3;
@@ -42,22 +48,35 @@ template <Role local> struct Bus {
         timing = {};
         for (unsigned j = 0; j < Hop; ++j)
             prime(j, pipeline[j]);
+#ifndef R143_PAIRED
         const uint32_t run = pipeline[0].read32(2);
         far.stop();
         assert(far.start(other(local), run, Matrix::Straight));
         far.source.join(nowUs);
+#endif
         state = 1;
         end = length;
         return true;
     }
     template <class Callback> void poll(Callback step) {
         const auto k = timing.blocks;
-        Stereo sample{};
         auto& slot = pipeline[k % Hop];
+#ifdef R143_PAIRED
+        if (!completed)
+            return;
+        completed = false;
+        if (!k)
+            timing.firstUs = nowUs;
+        timing.lastUs = nowUs;
+        step(k, local == Role::C ? &incoming : nullptr, nullptr, local == Role::A ? &incoming : nullptr,
+             &slot);
+#else
+        Stereo sample{};
         assert(far.decode(k, &slot, sample));
         far.encode(k, incoming, {});
         step(k, &incoming, nullptr, &incoming, &slot);
         nowUs += 1000;
+#endif
         if (++timing.blocks == end)
             state = 2;
     }
