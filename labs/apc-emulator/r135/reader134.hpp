@@ -189,8 +189,15 @@ template <class Catalog> struct Reader134 {
     if (copied == unsigned(out.frames) * 2) {
       ++zone;
       copied = 0;
-      if (zone == dest->count)
+      if (zone == dest->count) {
+        // The XML source can change independently of its referenced WAVs.
+        r134::Stamp stamp{};
+        if (!io.stat(io.ctx, inactive.path, stamp))
+          return {q.generation, State::Missing};
+        if (!(stamp == inactive.source))
+          return {q.generation, State::Changed};
         return {q.generation, translate(inactive.verify(io)), 100};
+      }
     }
     return {q.generation, State::More, 100 * total / (dest->used * 2)};
   }

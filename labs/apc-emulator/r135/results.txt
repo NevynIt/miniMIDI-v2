@@ -34,9 +34,9 @@ R105 factory SHOW OLED 2 stereo 2e57a821 flash 109, faults 8
 R134 Ready source 1, 18 reads, 33168 bytes
 R134 Ready source 2, 32 reads, 59939 bytes
 R134 Ready source 3, 59 reads, 103761 bytes
-R134 Ready source 4, 130 reads, 236783 bytes
-R134 Ready source 4, 233 reads, 427459 bytes
-R134 Ready source 4, 258 reads, 475281 bytes
+R134 Ready source 4, 126 reads, 229717 bytes
+R134 Ready source 4, 221 reads, 407387 bytes
+R134 Ready source 4, 243 reads, 450191 bytes
 Loose Wood.dspreset ready, 1 zones, trim 0
 Loose Switch.dspreset ready, 3 zones, trim 0
 Loose Dusk.dspreset ready, 1 zones, trim 1
@@ -51,6 +51,6 @@ Muted Chromium passed · live keyboard and sustain, bank and page, fault and ret
 safe flash 456676 static SRAM 237824 gap 286464 sha256 2e1d77ea19f7ed412c5b1c82cbc0fe0d41d0c9a726f953beff973c04f8b1128b
 r105 flash 428800 static SRAM 362388 gap 161900 sha256 d36c614cc7a43cdfb33454f2ccfc689615622f42d2247d18ee897e6e2878f2a7
 r135 flash 733056 static SRAM 493712 gap 30576 sha256 70a76a4cf9a6af92deb650052ce49587dac1cfc12bcf3f94df20bfb50b00bcd9
-r135-raw flash 733228 static SRAM 485808 gap 38480 sha256 9aff9f8d92a5861e065cddd7efd281144afe6f188b26a95b0d60833de47a51a6
+r135-raw flash 733408 static SRAM 485984 gap 38304 sha256 02f7bd21ffec4b1e07413fe9eb4c8b850c4c55fe2eb6df10fa7f0ec89383075a
 ccc5401147a1a97ab5ae3b343b79059200426116a9ddca1573ac53ba9c37fd34  web/r135/library.js
 1b3c9e94ad4056e28093cab36aa65656aa5be4c2beca608cff24ab1b24cee54c  web/r135/replay.json

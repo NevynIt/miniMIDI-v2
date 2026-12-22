@@ -53,6 +53,7 @@ void ready(unsigned id) {
 struct Loose : Catalog {
   std::map<std::string, std::vector<uint8_t>> files;
   const char *selected = nullptr;
+  unsigned xmlRevision = 0;
   const char *resolve(u32) const { return selected; }
   void open(const char *p) {
     std::ifstream in(std::string("build/r135/R134-Lab/") + p, std::ios::binary);
@@ -65,7 +66,8 @@ struct Loose : Catalog {
               auto &a = *static_cast<Loose *>(c);
               if (!a.files.count(p))
                 return false;
-              s = {u32(a.files.at(p).size()), a.revision};
+              s = {u32(a.files.at(p).size()),
+                   a.revision + (r134::suffix(p, ".dspreset") ? a.xmlRevision : 0)};
               return true;
             },
             [](void *c, const char *p, u32 at, u8 *dst, unsigned n) {
@@ -182,6 +184,13 @@ int main() {
                      "Waves/North.wav", "Waves/South.wav"})
     loose.catalog.open(name);
   assert(load("Wood.dspreset") == State::Done && patch.count == 1);
+  loose.begin({43, Op::Load, {0, 0}, {42, 0, 0, 0, Kind::DS}}, listing, &patch, 0);
+  assert(loose.poll(0).state == State::More);
+  ++loose.catalog.xmlRevision;
+  State changed = State::More;
+  for (unsigned i = 1; i < 200 && changed == State::More; ++i)
+    changed = loose.poll(i * 1000).state;
+  assert(changed == State::Changed);
   assert(load("Switch.dspreset") == State::Done && patch.count == 3);
   static Sound isolated;
   isolated.slots[0].program = patch;

@@ -2,7 +2,7 @@
 
 [Play the library](https://ai.dweomyr.it/minimidi/apc-emulator/r135/) · [MIDI replay](../web/r135/replay.json) · [Results and image hashes](results.txt) · [R105 base](../r105/README.md)
 
-**Offline rehearsal.** APC Live runs the keyboard, transport, mixer and OLED model together. The library uses original lab fixtures. No physical panel, stick, physical audio device, microphone or private display was accessed. The two WeAct images are cross-builds only.
+**Offline rehearsal.** APC Live runs the keyboard, transport, mixer and OLED model together. The library uses original lab fixtures. The tests used no hardware, microphone or private media. The two WeAct images are cross-builds only.
 
 ## One-minute play card
 
@@ -47,7 +47,7 @@ Both build the R105 player (`64061fdd9210`) with `APC_LIBRARY=ON`. R105 itself s
 | Image | Fixture source | Flash bytes | Static SRAM bytes | Bytes from BSS end to heap limit |
 | --- | --- | ---: | ---: | ---: |
 | [R135-mmi](../artifacts/APC-Live-R135-mmi-weact_r80.uf2) | Same indexed fixture as the browser | 733,056 | 493,712 | 30,576 |
-| [R135-raw](../artifacts/APC-Live-R135-raw-weact_r80.uf2) | R134 parses original SF2, XML and loose WAV bytes in memory | 733,228 | 485,808 | 38,480 |
+| [R135-raw](../artifacts/APC-Live-R135-raw-weact_r80.uf2) | R134 parses original SF2, XML and loose WAV bytes in memory | 733,408 | 485,984 | 38,304 |
 
 The linker gap precedes runtime heap use. Both profiles store sample inputs in flash. The indexed profile checks source sizes and CRCs in chunks of at most 2 KiB. It models one completion per 34 ms from R103, or 110 ms in slow mode, without sleeping. A stalled request times out after 1.5 s without progress. The raw reader checks source and WAV stamps again before offering the program. Its parser can make several metadata reads per poll. Neither build streams from storage after note-on.
 
@@ -57,9 +57,9 @@ Both have two fixed mono PCM16 windows and up to eight regions per instrument. T
 
 - [adapter.hpp](adapter.hpp) defines the C++20 protocol. `Browser<Reader>` runs on the foreground owner. Implement `begin(Query, Page&, Program*, now_us)`, `poll(now_us) → Notice` and `cancel()`. List, Bank and Find deliver 32-entry pages with partial `More` and final `Done`. The first four fixture rows appear after 1 ms. An early load interrupts the scan, which resumes on success. A Load alone borrows an inactive Program. Cancel must stop all writes before returning. Progress is 0–100. Timestamps are wrapping 32-bit microseconds.
 - Keep a stable one-to-one token per exact volume-relative path for the mount. Root is zero. Invalidate tokens and outstanding generations on remount. Preset identity includes kind, source, ordinal, Bank and Program. Use the complete path in the catalog. Display hints are bounded to 71 bytes, folder breadcrumbs to 31 and descent to 12 levels. Folder cursor state belongs to this surface.
-- [reader134.hpp](reader134.hpp) binds mMedia `8894d7718588`. Replace [the memory catalog](raw_fixture.hpp) with a read-only mount provider implementing `init`, `resolve(token)`, `io()`, folder `begin/poll/cancel` and `spacingUs()`. Set spacing to zero for actual timed I/O. Provide R134 stat, exact reads of at most 2,048 bytes, revision and cancellation. During metadata and disk waits, pump USB and watchdog from the I/O owner, check the active request and control generation and abort stale operations. A blocking call needs its own timeout. The browser only observes time between polls. Keep the path storage stable throughout a request.
+- [reader134.hpp](reader134.hpp) binds mMedia `e0f16135c36b`. Replace [the memory catalog](raw_fixture.hpp) with a read-only mount provider implementing `init`, `resolve(token)`, `io()`, folder `begin/poll/cancel` and `spacingUs()`. Set spacing to zero for actual timed I/O. Provide R134 stat, exact reads of at most 2,048 bytes, revision and cancellation. During metadata and disk waits, pump USB and watchdog from the I/O owner, check the active request and control generation and abort stale operations. A blocking call needs its own timeout. The browser only observes time between polls. Keep the path storage stable throughout a request.
 - [browser.hpp](browser.hpp) checks the reply generation, identity, ranges and page bounds. [sound.hpp](sound.hpp) accepts a fully prepared offer on the audio owner after MIDI drain at the next block boundary. A second generation check rejects even a ready offer cancelled just before that block. Current and ringing PCM remain immutable. The audio path performs no filesystem reads or screen writes. See [guards.hpp](guards.hpp) for cancellation, queue pressure and retriggers.
-- R136’s first offline comparison can use [direct.cpp](direct.cpp). The direct reader finds Atlas ordinal 231, rejects a revision change, survives loss of the simulated mount and recovers. The loose Switch preset adds its second voice at key 60, velocity 80. Dusk trims and Lantern’s loop is declined by this resident player. To prove long playback later, use a streaming voice backend and measure fresh read bytes beyond the preloaded window. Keep actual paths, screen frames and media local.
+- R136’s first offline comparison can use [direct.cpp](direct.cpp). The direct reader finds Atlas ordinal 231, rejects changes to the SF2 or just the preset XML, survives loss of the simulated mount and recovers. The loose Switch preset adds its second voice at key 60, velocity 80. Dusk trims and Lantern’s loop is declined by this resident player. To prove long playback later, use a streaming voice backend and measure fresh read bytes beyond the preloaded window. Keep actual paths, screen frames and media local.
 
 
 ## Rebuild and replay
@@ -75,7 +75,9 @@ cmp build/r135/direct/apc_live.uf2 artifacts/APC-Live-R135-raw-weact_r80.uf2
 
 `verify.sh` uses the running lab host on port 8103. Override `R135_URL` with its root URL including a trailing slash. It checks every served asset, runs Chromium muted with a null sink, builds both target images, checks the original R105 hash, runs the native tests and sanitizer builds and compares the replay in WebAssembly. For the native replay alone run `bash r135/native.sh`. For the raw parser run `bash r135/direct.sh`. The pinned lab revisions must be present in the shared Git object store.
 
-[prepare.sh](prepare.sh) extracts the R46 NIGHT 8 pack from `a26b3941703a`, the R12 sampler index at R76 `cc62abd4e357` and R134 from `8894d7718588`. It regenerates and verifies both original packs locally. [fixtures.mjs](fixtures.mjs) builds 384 real SoundFont preset headers across three banks, with repeated names and coarse tuning over one shared Reed sample. The folders are aliases for testing path identity. Unsupported.dspreset is a deliberate refusal in the indexed fixture and an actual looped XML preset in the raw test. Original samples and derivatives are covered by the [mMedia MIT notice](../web/r135/LICENSE.txt).
+The Pico SDK embeds the compilation date. [build.sh](build.sh) sets `SOURCE_DATE_EPOCH` to 21 December 2026 UTC for R101 and R105 and 22 December for R135. It refreshes the generated SDK date object so both an incremental build and a fresh checkout can reproduce the archived bytes.
+
+[prepare.sh](prepare.sh) extracts the R46 NIGHT 8 pack from `a26b3941703a`, the R12 sampler index at R76 `cc62abd4e357` and R134 from `e0f16135c36b`. It regenerates and verifies both original packs locally. [fixtures.mjs](fixtures.mjs) builds 384 real SoundFont preset headers across three banks, with repeated names and coarse tuning over one shared Reed sample. The folders are aliases for testing path identity. Unsupported.dspreset is a deliberate refusal in the indexed fixture and an actual looped XML preset in the raw test. Original samples and derivatives are covered by the [mMedia MIT notice](../web/r135/LICENSE.txt).
 
 Replay records are arrays sorted by absolute 48 kHz frame. Apply events in file order before rendering that frame. All timestamps are multiples of 48.
 
