@@ -1,6 +1,6 @@
 # One performance across miniMIDI
 
-[Experiment queue and handoffs](orchestration/rounds/README.md) · [Ordered briefs](orchestration/rounds/PLAN.md) · [Sampled instruments](orchestration/rounds/SAMPLER.md)
+[Shared requirements and build alignment](../docs/one-minimidi.md) · [Experiment queue and handoffs](orchestration/rounds/README.md) · [Ordered briefs](orchestration/rounds/PLAN.md) · [Sampled instruments](orchestration/rounds/SAMPLER.md)
 
 **Shared scope for discussion with Jill · 17 December 2026** · [Play, Patch and Build](orchestration/PLAY.md) · [One graph for the rig](orchestration/GRAPH.md) · [Events, values and audio](orchestration/BUFFERS.md) · [Decision map](orchestration/REVIEW.md#decision-map) · [Glossary](orchestration/GLOSSARY.md)
 

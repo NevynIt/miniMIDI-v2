@@ -35,6 +35,30 @@ A **port** that offers MIDI or audio to the player for routing. A keyboard suppl
 
 A **port** that receives MIDI or audio. A stereo synth can have one MIDI sink and two audio **sources**.
 
+**External MIDI cable**
+
+A MIDI stream at the boundary of the rig. Each cable has its own sixteen numbered MIDI channels.
+
+**Internal MIDI cable**
+
+A single stream of events in the **Patchbay**. It carries no external channel number.
+
+**MIDI channel map**
+
+The connections between channels of an **external MIDI cable** and **internal MIDI cables**. The input map selects streams for the rig. The output map assigns destination channels.
+
+**System connection**
+
+The separately routable part of an **external MIDI cable** for messages without a channel, including Clock, Start, Continue and Stop.
+
+**MIDI Thru**
+
+A direct connection from one **external MIDI cable** to another that preserves all sixteen channel numbers.
+
+**MIDI merge**
+
+Several streams meet at one **sink**. The receiving instrument sees the events in order. If two keyboards play the same note on the same channel, the merged stream carries both attacks without identifying either keyboard. Separate input **ports** keep the streams distinct. See [DSP decision 26](../dsp-vm/docs/adr/0026-preserve-short-midi-messages-for-programs.md).
+
 **Source chain**
 
 An ordered series of processors that shapes a **source** before its signal branches to several destinations. A player can also choose the original signal before the chain.
@@ -45,7 +69,19 @@ An ordered series of processors that shapes the combined signal entering one **s
 
 **Instrument slot**
 
-A place in the rig, such as Synth 2, where the player can use an **instrument**. Each hardware audio slot presents one mono channel, and several slots can present different outputs of one **instrument**.
+A place in the rig, such as Synth 2, with an assigned **instrument** and its own routes. A slot can keep its assignment while the instrument is unloaded. Each hardware audio slot presents one mono channel, and several slots can present different outputs of one **instrument**.
+
+**Fixed polyphony**
+
+An instrument has its own voice limit. At that limit it can replace only one of its own voices.
+
+**Shared polyphony**
+
+Participating instruments can reclaim voice capacity from one another. A new piano note might cut short a pad note.
+
+**Hybrid polyphony**
+
+Each participating instrument has a guaranteed minimum number of voices. The instruments share the remaining capacity.
 
 **Group**
 

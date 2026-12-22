@@ -2,6 +2,8 @@
 
 Follow the [shared experiment ledger](labs/orchestration/rounds/README.md). Only Jill starts or resumes rounds, through the coordinator or directly with a lab. Different rounds can run in parallel, each with one owner. Use `python3 /workspace/miniMIDI-v2/labs/orchestration/rounds/rounds.py` from any Labs checkout. Record the handoff and stop after the requested work. Status and reprioritization start nothing.
 
+For shared behaviour and releases, use [One miniMIDI experience](docs/one-minimidi.md). From a worktree that predates it, read `/workspace/miniMIDI-v2/docs/one-minimidi.md`. Carry affected targets and replay checks into the handoff so the next set of builds stays aligned.
+
 On a `labs/<name>` branch, the experiment lives in `labs/<name>/`. Start with [lab guidance](labs/AGENTS.md), that folder’s `BRIEF.md` and the [lab index](labs/README.md#experiments).
 
 On every hosted lab page, link the top-left miniMIDI symbol and wordmark [back to the Labs index](labs/AGENTS.md#return-to-the-labs-index).

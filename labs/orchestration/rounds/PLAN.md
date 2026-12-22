@@ -10,6 +10,8 @@ R86–R94 are offline comparisons for Jill’s design discussion. Use completed 
 
 Jill authorized the [wired R9 concert and checks](R9-NIGHT.md) for 21–22 December 2026. Start with one peripheral at a time in R95 while R96–R98 run offline. Use the concert order and time reserves for R99–R142. R142 prepares higher octaves in mMedia for a matched hardware polyphony test in R139 and R140. R141 is an optional rehearsal of live audio overdubs using simulated storage boards. R138 and R140 compare one file API on the PiZero microSD and Alpha’s USB stick. R137–R139 test an independent USB RP2040-PiZero with its own microSD. R134–R136 bring the USB SoundFont and Decent Sampler library to the keyboard and OLED. R132 and R133 test a library of native instruments that exceeds the space available for playing them. Jill added a one-cable web studio, dual read-only volumes, a physical quartet and the Alpha–Charlie bridge. R131 is gated on a specific retest. Keep R110 for the final install and R111 for unchanged verification. Evidence here can inform R49–R63 without closing their different requirements or resuming R50.
 
+R156–R171 use the [shared requirements](../../../docs/one-minimidi.md) and [build record](../../../docs/build-record.md). R171 compares the nine builds. R32 remains the separately authorized final physical trial. Keep its brief last when adding rounds and regenerate the dependency map.
+
 ## R01 | probe-hub | M | Hear each speaker through both microphones
 
 Helpful R26 for waveforms and clipping traces.
@@ -1348,18 +1350,6 @@ Resources offline
 
 Jill has the WeAct in hand. Give her a single installable UF2 with the six Studio performances, MIDI, audio, browser controls and Lua. Retain normal USB device mode. Provide deliberate reboot and ROM BOOTSEL requests plus actual firmware upload, verification and activation independently via USB CDC and the reserved UART0 (GP32 TX, GP33 RX, confirm the board mapping). Include the uploader, exact instructions and a simple musical test. Exercise interrupted, invalid and successful installs, recovery and playback offline. Preserve remote recovery and a watchdog. State physical checks outstanding. Deliver files directly to Jill. No board access or R50 resumption. This preview is independent of the final release.
 
-## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
-
-Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146
-
-Resources bench rp2350
-
-Keep R32 last. All twelve owners reviewed the plan and Jill completed the [interview](STANDALONE.md#review-record). Settle any outstanding measured limits with Jill before the final field trial.
-
-Use the candidate qualified by the preceding experiments for [final acceptance and deployment](STANDALONE.md). Install one release built for each identified target. Verify standalone cold start, APC performance and recovery with and without expansion hardware. With the selector open, A runs the full native USB device and hosts the powered hub over PIO. Grounding the selector requests native host. Deliver the tested player guide and document limits. Hold any missing essential evidence.
-
-Confirm the [Lua workflow](R32-B3.md#lua-from-a-plain-terminal) from a plain terminal as a release check. The preceding experiments establish the physical serial paths, SD scripts and independent Panic behaviour.
-
 ## R147 | apc-emulator | M | Route MIDI channels in the Linux travel player
 
 Requires R101 R105
@@ -1510,11 +1500,11 @@ Requires R156 R157 R158 R159 R160 R161
 
 Resources offline
 
-Read primary PARITY.md. Own common integration. Deliver one working portable runtime consuming all six handoffs, including a saved reference project and deterministic input replay usable by every target owner. Resolve real interface mismatches. Verify native, WebAssembly and constrained RP builds. Show full musical behaviour, resource admission and failure recovery. Publish the exact common revision and runnable reuse instructions in the handoff. Include the four-row sequencer page-follow test from PARITY.md in the common replay.
+Read primary PARITY.md. Own common integration. Deliver one working portable runtime consuming all six handoffs, including a saved reference project and deterministic input replay usable by every target owner. Resolve real interface mismatches. Verify native, WebAssembly and constrained RP builds. Show full musical behaviour, resource admission and failure recovery. Publish the exact common revision and runnable reuse instructions in the handoff. Pin the requirements, project and replay baseline from docs/one-minimidi.md for the release record. Include the four-row sequencer page-follow test from PARITY.md in the common replay.
 
 ## R165 | mmedia | L | Ship Waveshare RP2040-PiZero with the common player and HAT
 
-Requires R162 R163 R164
+Requires R149 R162 R163 R164
 
 Resources offline
 
@@ -1566,4 +1556,16 @@ Requires R165 R166 R167 R168 R169 R170
 
 Resources offline
 
-Read primary PARITY.md. Independently validate the nine target artifacts, common project interchange, controls, discovery, recovery, resource reports and musical results. Resolve integration discrepancies with their owners through the ledger. Produce one navigable release index with runnable artifacts, checksums, source revisions, evidence and honest per-target limits. Hold unresolved parity failures for correction. Verify automatic sequencer page following across all relevant surfaces as specified in PARITY.md.
+Read primary PARITY.md. Independently validate the nine target artifacts, common project interchange, controls, discovery, recovery, resource reports and musical results. Resolve integration discrepancies with their owners through the ledger. Produce one navigable release index with runnable artifacts, checksums, source revisions, evidence and honest per-target limits. Use docs/build-record.md to compare all nine rows against the same six reference checks and list stale or missing results explicitly. Hold unresolved parity failures for correction. Verify automatic sequencer page following across all relevant surfaces as specified in PARITY.md.
+
+## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
+
+Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171
+
+Resources bench rp2350
+
+Keep R32 last. All twelve owners reviewed the plan and Jill completed the [interview](STANDALONE.md#review-record). Settle any outstanding measured limits with Jill before the final field trial.
+
+Use the candidate qualified by the preceding experiments for [final acceptance and deployment](STANDALONE.md). Install one release built for each identified target. Verify standalone cold start, APC performance and recovery with and without expansion hardware. With the selector open, A runs the full native USB device and hosts the powered hub over PIO. Grounding the selector requests native host. Deliver the tested player guide and document limits. Hold any missing essential evidence.
+
+Confirm the [Lua workflow](R32-B3.md#lua-from-a-plain-terminal) from a plain terminal as a release check. The preceding experiments establish the physical serial paths, SD scripts and independent Panic behaviour.

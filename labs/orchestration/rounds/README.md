@@ -1,6 +1,6 @@
 # miniMIDI experiment queue
 
-[Nine-build integration · R156–R171](PARITY.md) · [Watchdog handoff](PARITY-WATCH.md)
+[Shared requirements](../../../docs/one-minimidi.md) · [Build record](../../../docs/build-record.md) · [Nine-build integration · R156–R171](PARITY.md) · [Watchdog handoff](PARITY-WATCH.md)
 
 **Only Jill starts or resumes rounds.** She can ask the coordinator or tell a lab directly. Up to four independent rounds can run alongside a fifth reserved exclusively for the standalone RP2040-PiZero. Each has one active claim and one distinct owner. Finish or pause the requested work, report to Jill and stop.
 
@@ -21,6 +21,12 @@ R154 covers standalone Android verification. Longer-term scope · [Android phone
 | Put the sampler first | Reorder complete sections in the primary PLAN.md, preserving IDs and dependencies. Start nothing. |
 | Pause here | Save a checkpoint for the requested round, release any bench assignment and mark that ID held. Clarify the ID if ambiguous. Resume only on Jill's explicit request for that ID. |
 | I want to sleep | Immediately close the audio window. Stop acoustic output and mic capture, verify silence and hand back. Hold an unfinished acoustic trial. |
+
+## Keeping builds aligned
+
+When writing a brief, link the relevant [shared behaviour](../../../docs/one-minimidi.md#shared-requirements) and name the affected targets. Keep the agreed outcome and its [replay check](../../../docs/one-minimidi.md#reference-performance) in the shared reference. Use the existing handoff to identify the tested revision, what changed, and any packages that need rebuilding. A lab result is evidence for its tested revision only.
+
+For a coordinated release, the integration owner pins the common baseline. Target owners supply their rows for one [build record](../../../docs/build-record.md). The reviewer checks that all packages use the baseline and records any divergence for the next set. Coordination and verification stay within Jill’s authorized assignments.
 
 ## Choosing a branch
 

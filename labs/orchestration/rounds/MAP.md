@@ -151,7 +151,6 @@ flowchart LR
     R65["R65 · object-store"]
     R66["R66 · apc-emulator"]
     R80["R80 · usb-descriptors"]
-    R32["R32 · usb-descriptors"]
     R147["R147 · apc-emulator"]
     R148["R148 · dsp-vm"]
     R149["R149 · mmedia"]
@@ -177,6 +176,7 @@ flowchart LR
     R169["R169 · apc-emulator"]
     R170["R170 · android"]
     R171["R171 · patchbay"]
+    R32["R32 · usb-descriptors"]
     R03 --> R04
     R04 --> R05
     R04 --> R06
@@ -436,6 +436,53 @@ flowchart LR
     R46 --> R65
     R31 --> R66
     R08 --> R80
+    R101 --> R147
+    R105 --> R147
+    R64 --> R148
+    R146 --> R149
+    R147 --> R150
+    R87 --> R151
+    R94 --> R152
+    R94 --> R153
+    R153 --> R154
+    R153 --> R155
+    R155 --> R156
+    R152 --> R157
+    R150 --> R157
+    R151 --> R158
+    R148 --> R159
+    R141 --> R160
+    R140 --> R161
+    R142 --> R161
+    R146 --> R162
+    R147 --> R162
+    R158 --> R163
+    R156 --> R164
+    R157 --> R164
+    R158 --> R164
+    R159 --> R164
+    R160 --> R164
+    R161 --> R164
+    R149 --> R165
+    R162 --> R165
+    R163 --> R165
+    R164 --> R165
+    R163 --> R166
+    R164 --> R166
+    R164 --> R167
+    R11 --> R167
+    R164 --> R168
+    R08 --> R168
+    R162 --> R169
+    R164 --> R169
+    R164 --> R170
+    R154 --> R170
+    R165 --> R171
+    R166 --> R171
+    R167 --> R171
+    R168 --> R171
+    R169 --> R171
+    R170 --> R171
     R11 --> R32
     R14 --> R32
     R15 --> R32
@@ -538,52 +585,7 @@ flowchart LR
     R144 --> R32
     R145 --> R32
     R146 --> R32
-    R101 --> R147
-    R105 --> R147
-    R64 --> R148
-    R146 --> R149
-    R147 --> R150
-    R87 --> R151
-    R94 --> R152
-    R94 --> R153
-    R153 --> R154
-    R153 --> R155
-    R155 --> R156
-    R152 --> R157
-    R150 --> R157
-    R151 --> R158
-    R148 --> R159
-    R141 --> R160
-    R140 --> R161
-    R142 --> R161
-    R146 --> R162
-    R147 --> R162
-    R158 --> R163
-    R156 --> R164
-    R157 --> R164
-    R158 --> R164
-    R159 --> R164
-    R160 --> R164
-    R161 --> R164
-    R162 --> R165
-    R163 --> R165
-    R164 --> R165
-    R163 --> R166
-    R164 --> R166
-    R164 --> R167
-    R11 --> R167
-    R164 --> R168
-    R08 --> R168
-    R162 --> R169
-    R164 --> R169
-    R164 --> R170
-    R154 --> R170
-    R165 --> R171
-    R166 --> R171
-    R167 --> R171
-    R168 --> R171
-    R169 --> R171
-    R170 --> R171
+    R171 --> R32
 ```
 
 | Round | Requires | Helpful | Required by | Also helps |
@@ -598,7 +600,7 @@ flowchart LR
 | R08 Give every Studio performance one lifecycle | R07 | R09 R18 | R29 R84 R88 R80 R168 | R25 R34 R46 R115 R146 |
 | R09 Embed an APC Key 25 anywhere | — | R19 | R20 R31 | R08 R10 R11 R21 R115 |
 | R10 Patch separate browser tabs together | — | R09 | R11 R21 R89 | R20 |
-| R11 Extend the same ports beyond one browser | R10 | R09 R19 | R89 R32 R167 | R29 |
+| R11 Extend the same ports beyond one browser | R10 | R09 R19 | R89 R167 R32 | R29 |
 | R12 Play a SoundFont and a Decent Sampler preset as instruments | — | R13 R16 | R14 R134 R76 | R07 R17 R25 R27 R46 R103 R135 |
 | R13 Find out how many simultaneous reads the card sustains | — | R26 | R14 R15 R17 R103 | R12 R28 R34 R137 R138 |
 | R14 Play a palette larger than RAM from SD | R12 R13 | R05 R15 R28 | R134 R32 | R29 R137 R139 |
@@ -646,14 +648,14 @@ flowchart LR
 | R84 Check live Studio settings and playback through a disconnect on A | R08 R43 R47 | R83 R45 | R32 | R88 R93 R63 |
 | R85 Try Files and page changes on the real APC without an OLED | R66 R68 | R20 R45 R78 | R32 | R94 R96 R101 R102 R106 R113 R61 |
 | R86 Swap Lua surfaces while the music keeps playing | R07 R43 | R69 R68 | R107 R118 R32 | R93 R94 |
-| R87 Play a stock board from a MIDI keyboard with no setup | R06 R64 R79 | R75 R77 | R100 R32 R151 | — |
+| R87 Play a stock board from a MIDI keyboard with no setup | R06 R64 R79 | R75 R77 | R100 R151 R32 | — |
 | R88 Fit a selectable one-synth USB profile beside Studio | R08 R43 R80 | R19 R84 | R114 R127 R137 R146 R32 | — |
 | R89 Change the patchbay view without changing the music | R10 R11 | R06 R75 | R116 R32 | — |
 | R90 Carry an instrument and its editors in one folder | R46 | R34 R68 R76 | R115 R132 R32 | R91 R94 R98 |
 | R91 Save a complete performance and restore just the song | R46 R65 | R47 R90 | R132 R32 | R103 R114 |
 | R92 Recover a phrase from a routed MIDI Memory input | R24 R47 | R06 R83 | R125 R32 | R106 |
 | R93 Compare a routing snapshot with an ordered Lua macro | R06 R07 R43 | R86 R75 R84 | R118 R129 R32 | R107 |
-| R94 Control one instrument from three independent surfaces | R68 R78 | R85 R86 R90 | R101 R110 R116 R135 R32 R152 R153 | R99 R115 R118 |
+| R94 Control one instrument from three independent surfaces | R68 R78 | R85 R86 R90 | R101 R110 R116 R135 R152 R153 R32 | R99 R115 R118 |
 | R74 Build and rehearse the four-port probe offline | — | — | R95 R32 | R49 |
 | R95 Check each fitted R9 peripheral separately, speaker first | R74 | R01 R45 | R102 R103 R104 R105 R109 R110 R112 R113 R121 R122 R123 R124 R131 R133 R136 R137 R32 | R111 |
 | R96 Give APC Live a session-aware host on Alpha | R79 | R45 R85 | R101 R102 R32 | R100 R110 |
@@ -661,11 +663,11 @@ flowchart LR
 | R98 Make a small original NIGHT 8 sample bank | R46 | R78 R90 | R99 R103 R115 R32 | R105 R110 R134 |
 | R99 Layer the sampled Reed attack over a living voice | R98 R76 | R94 R82 | R128 R132 R32 | R100 R101 R105 R108 R110 R119 |
 | R100 Keep the backing band playing when the keyboard leaves | R77 R87 | R96 R99 | R32 | R101 R110 R117 |
-| R101 Build one portable APC Live instrument before adding extras | R96 R97 R94 | R100 R99 R85 | R105 R108 R32 R147 | R102 R110 R113 R132 |
+| R101 Build one portable APC Live instrument before adding extras | R96 R97 R94 | R100 R99 R85 | R105 R108 R147 R32 | R102 R110 R113 R132 |
 | R102 Send a simulated performance through the real black hub | R95 R96 | R101 R85 R45 | R112 R32 | R105 R110 R133 R136 |
 | R103 Load the concert bank from Alpha’s real microSD | R95 R98 R13 | R12 R91 | R140 R32 | R105 R110 R112 R114 R121 R133 R136 R138 |
 | R104 Let compute-only Delta compose the next bar | R95 R41 | R44 R23 | R123 R126 R144 R32 | R105 R108 R109 R110 R119 R125 R146 |
-| R105 Put the first playable concert on the panel | R95 R101 | R102 R98 R99 R103 R104 R106 R113 | R124 R133 R135 R136 R32 R147 | R109 R110 |
+| R105 Put the first playable concert on the panel | R95 R101 | R102 R98 R99 R103 R104 R106 R113 | R124 R133 R135 R136 R147 R32 | R109 R110 |
 | R106 Record and play an eight-bar concert rehearsal | R83 R47 | R92 R85 | R108 R125 R32 | R105 R107 R110 R126 |
 | R107 Turn Afterglow into a second playable scene set | R07 R86 | R93 R106 | R129 R32 | R110 R125 R135 R141 |
 | R108 Compare the real player with a repeatable digital rehearsal | R101 R106 | R48 R99 R104 | R32 | R110 R111 |
@@ -700,13 +702,13 @@ flowchart LR
 | R137 Prove remote reflashing and read the PiZero card while Jill is present | R88 R95 | R13 R14 R33 | R138 R32 | — |
 | R138 Use a shared file API to read and save on PiZero microSD | R137 | R13 R65 R103 R134 | R139 R140 R32 | R141 R142 |
 | R139 Play sampled instruments over one USB cable and measure PiZero SD polyphony | R138 R134 R142 | R14 R136 | R146 R32 | R140 |
-| R140 Compare file operations and sustained sampler polyphony on Alpha USB and PiZero SD | R103 R138 R142 | R112 R134 R136 R139 | R32 R161 | R141 |
-| R141 Turn a live performance into tape and play the next instrument | R15 R25 R120 | R117 R107 R138 R140 | R32 R160 | — |
-| R142 Prepare higher octaves so long samples keep playing | R134 | R112 R138 R136 | R139 R140 R32 R161 | R146 |
+| R140 Compare file operations and sustained sampler polyphony on Alpha USB and PiZero SD | R103 R138 R142 | R112 R134 R136 R139 | R161 R32 | R141 |
+| R141 Turn a live performance into tape and play the next instrument | R15 R25 R120 | R117 R107 R138 R140 | R160 R32 | — |
+| R142 Prepare higher octaves so long samples keep playing | R134 | R112 R138 R136 | R139 R140 R161 R32 | R146 |
 | R143 Prepare the two USB clients and board builds for R122 | R120 R127 | — | R32 | R122 |
 | R144 Prepare the quartet and allocation controls for R123 | R104 R117 R119 R120 | — | R32 | R123 |
 | R145 Prepare a browser performance session for R124 | R110 R111 R116 | — | R32 | R124 |
-| R146 Perform from a single Waveshare RP2040-PiZero with the full USB profile and selectable board roles | R88 R120 R139 | R08 R104 R110 R121 R134 R142 | R32 R149 R162 | — |
+| R146 Perform from a single Waveshare RP2040-PiZero with the full USB profile and selectable board roles | R88 R120 R139 | R08 R104 R110 R121 R134 R142 | R149 R162 R32 | — |
 | R49 Qualify four matching ports on a spare probe | — | R74 | R52 | — |
 | R50 Test WeAct native USB, PIO host, jumper and recovery | — | R33 R36 | R51 R52 R57 | — |
 | R51 Swap roles on a separate rig. Native host, PIO MIDI and serial | R50 | — | R32 | — |
@@ -729,14 +731,13 @@ flowchart LR
 | R70 Model compute and codec capacity on the existing data lines | R22 R37 R38 | R28 | R32 | R62 |
 | R62 Measure scaling from one to five compute Zeros | R53 | R70 | R63 | — |
 | R63 Qualify one release across both chips and optional hardware | R44 R56 R58 R59 R60 R62 R61 R48 | R83 R84 | R32 | — |
-| R64 Compare the two starter sine instruments offline | R16 | — | R82 R87 R76 R32 R148 | R55 |
+| R64 Compare the two starter sine instruments offline | R16 | — | R82 R87 R76 R148 R32 | R55 |
 | R65 Rehearse Save As and boot selection on disposable files | R46 | — | R91 R78 R32 | R138 R54 |
 | R66 Try Files and the 40-pad keyboard in the emulator | R31 | — | R85 R68 R32 | R61 |
 | R80 Give Jill a playable WeAct RP2350B Studio with USB serial and UART updates | R08 | R33 R43 R73 | R88 R32 | — |
-| R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 | — | — | — |
 | R147 Route MIDI channels in the Linux travel player | R101 R105 | — | R150 R162 | — |
 | R148 Configure instrument loading and voice sharing | R64 | — | R159 | — |
-| R149 Split keys and pads on the Waveshare travel firmware | R146 | — | — | — |
+| R149 Split keys and pads on the Waveshare travel firmware | R146 | — | R165 | — |
 | R150 Keep APC key gestures with the travel channel split | R147 | — | R157 | — |
 | R151 Verify the two external channel maps and MIDI Thru | R87 | — | R158 | — |
 | R152 Build the P85 Wrap keyboard lab and shared key lights | R94 | — | R157 | — |
@@ -752,10 +753,11 @@ flowchart LR
 | R162 Play and navigate from the Waveshare LCD HAT | R146 R147 | — | R165 R169 | — |
 | R163 Make the four RP boards host and discover external gear | R158 | — | R165 R166 | — |
 | R164 Assemble one portable miniMIDI player and reference performance | R156 R157 R158 R159 R160 R161 | — | R165 R166 R167 R168 R169 R170 | — |
-| R165 Ship Waveshare RP2040-PiZero with the common player and HAT | R162 R163 R164 | — | R171 | — |
+| R165 Ship Waveshare RP2040-PiZero with the common player and HAT | R149 R162 R163 R164 | — | R171 | — |
 | R166 Ship WeAct RP2350B, RP2040-Zero and YD-RP2040 builds | R163 R164 | — | R171 | — |
 | R167 Play the shared performance across the WebSocket MIDI Room | R164 R11 | — | R171 | — |
 | R168 Bring the shared player and surfaces to miniMIDI Studio | R164 R08 | — | R171 | — |
 | R169 Ship the same headless performance on Linux Zero and Zero 2 W | R162 R164 | — | R171 | — |
 | R170 Ship native Android with the full portable performance | R164 R154 | — | R171 | — |
-| R171 Verify the nine releases against one performance | R165 R166 R167 R168 R169 R170 | — | — | — |
+| R171 Verify the nine releases against one performance | R165 R166 R167 R168 R169 R170 | — | R32 | — |
+| R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171 | — | — | — |
