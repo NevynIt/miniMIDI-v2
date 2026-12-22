@@ -32,7 +32,7 @@ function init() {
     '<div class="bankIntro bankRow"><div><div class="tag">R134 &nbsp; / &nbsp; ALPHA READER</div>' +
     '<h2 id="usbTitle">USB sample player</h2>' +
     "<p>Compare the same four instruments in two formats. Change the read time to hear where streaming falls behind.</p></div>" +
-    '<button id="usbDownload">Download loose presets ↓</button></div>' +
+    '<div class="bankChoice"><a class="octLink" href="#r142">Prepare higher octaves →</a><button id="usbDownload">Download loose presets ↓</button></div></div>' +
     '<div class="bankDeck"><div class="bankRow">' +
     '<div id="usbSource" class="bankChoice" role="group" aria-label="Source format"></div>' +
     '<div id="usbDelay" class="bankChoice" role="group" aria-label="Time per read"><span>Time per read</span></div></div>' +
@@ -104,7 +104,7 @@ function init() {
     2,
     (i) => (preset = i),
   );
-  choice("Pitch", ["C3", "C4", "C5"], 1, (i) => (key = 48 + 12 * i));
+  choice("Pitch", ["C3", "C4", "C5", "C6"], 1, (i) => (key = 48 + 12 * i));
   function refresh() {
     halt();
     get("Status").textContent = "";
@@ -168,9 +168,8 @@ function init() {
   refresh();
   return halt;
 }
-function draw(run) {
-  const canvas = get("Wave"),
-    g = canvas.getContext("2d");
+export function draw(run, canvas = get("Wave")) {
+  const g = canvas.getContext("2d");
   const w = canvas.width,
     h = canvas.height,
     axis = h / 2 - 14;

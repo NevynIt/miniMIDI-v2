@@ -4,6 +4,10 @@
 
 Choose **Enable sound** once, then press Play or a key. Demos and labs on the same origin remember the setting and share changes across tabs. **Mute sound** immediately cuts output, clears held notes and cancels pending phrases. Restoring sound never starts playback. If browser storage is blocked, the switch still works in the current page.
 
+**[Prepare higher octaves](https://ai.dweomyr.it/minimidi/mmedia/#r142)** · [R142 findings and reproduction](r142/README.md) · [C++ Prepare and board comparison](r142/BOARDS.md)
+
+Choose Dusk or Tide, review the space needed, then press **Prepare**. Compare the same notes with the compact R134 reader. Download a separate playable preset folder. You can also select a local SoundFont or loose Decent Sampler preset. Processing stays in your browser.
+
 **[Try the USB sample player](https://ai.dweomyr.it/minimidi/mmedia/#r134)** · [R134 reader and Alpha handoff](r134/README.md) · [Digital measurements](r134/results.txt)
 
 Compare four original instruments in SoundFont and Decent Sampler format. Play Dusk at C4, increase the read time from 34 to 68 ms, then drop to C3. The trace shows each refill and gap. The compact Alpha reader runs locally in WebAssembly with generated files.

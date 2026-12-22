@@ -271,6 +271,7 @@ test("the header stays accessible on narrow routes and in both modal players", a
     "#r98",
     "#r115",
     "#r134",
+    "#r142",
     "player",
     "sampler",
   ]) {
@@ -701,4 +702,187 @@ test("R134 download contains only the four generated loose instruments and their
       true,
     );
   }
+});
+
+test("Prepare reopens Dusk, follows the shared sound switch and exposes real cache misses", async ({
+  page,
+}) => {
+  const errors = await monitor(page);
+  await page.goto("/#r134");
+  await page.locator('a[href="#r142"]').press("Enter");
+  await expect(page.locator("#octSpace")).toContainText("272,373 B");
+  await expect(page.locator("#octState0")).toContainText("1,215 missed blocks");
+  await expect(page.locator("#octSave")).toBeDisabled();
+  await page.selectOption("#octBudget", "192");
+  await expect(page.locator("#octAdvice")).toContainText("Over budget");
+  await expect(page.locator("#octMake")).toBeDisabled();
+  await page.selectOption("#octBudget", "512");
+  await page.click("#octMake");
+  await expect(page.locator("#octState1")).toHaveText("No gaps");
+  await expect(page.locator("#octRate1")).toHaveText(
+    "C4 44,100 / C5 44,100 / C6 44,100 B/s",
+  );
+  await page.click("#octPlay0");
+  await expect(page.locator("#octSound")).toContainText("Enable sound");
+  await silent(page);
+  await toggle(page, true);
+  expect(await page.evaluate(() => window.starts.length)).toBe(0);
+  await page.click("#octPlay1");
+  await signal(page);
+  const a = await lastChannels(page);
+  await page.click("#octPlay0");
+  await expect(page.locator("#octCursor1")).toBeHidden();
+  await expect.poll(() => page.evaluate(() => window.starts.length)).toBe(2);
+  expect(await lastChannels(page)).not.toEqual(a);
+  await mute(page);
+  await page.selectOption("#octScore", "1");
+  await expect(page.locator("#octState1")).toHaveText("No gaps");
+  await page.selectOption("#octScore", "2");
+  await expect(page.locator("#octState1")).toContainText("missed blocks");
+  await page.selectOption("#octSpeed", "0");
+  await expect(page.locator("#octState1")).toHaveText("19 missed blocks");
+  await page.selectOption("#octRolling", "7");
+  await expect(page.locator("#octState1")).toHaveText("No gaps");
+  await page.selectOption("#octRolling", "5");
+  await page.selectOption("#octScore", "0");
+  await page.selectOption("#octSpeed", "stall");
+  await expect(page.locator("#octState1")).toHaveText("21 missed blocks");
+  await page.selectOption("#octSpeed", "68");
+  await page.selectOption("#octFormat", "slow");
+  await expect(page.locator("#octSave")).toBeDisabled();
+  await page.click("#octMake");
+  await expect(page.locator("#octState1")).toHaveText("No gaps");
+  await page.selectOption("#octKey", "84");
+  await expect(page.locator("#octState1")).toHaveText("No gaps");
+  await toggle(page, true);
+  await page.click("#octPlay1");
+  await signal(page);
+  await page.locator('#r142 a[href="#r134"]').press("Enter");
+  await silent(page);
+  expect(errors).toEqual([]);
+});
+
+test("R142 local loose PCM24, SoundFont, stereo board hashes and moved export", async ({
+  page,
+}, info) => {
+  const { mkdirSync, writeFileSync, readFileSync } = await import("node:fs");
+  const { unzipSync } = await import("fflate");
+  const { createHash } = await import("node:crypto");
+  const { originals } = await import("../r142/sources.js");
+  const { host, volume } = await import("../r142/host.js");
+  const files = originals();
+  const errors = await monitor(page);
+  const traffic = [];
+  page.on("request", (r) => {
+    if (
+      r.method() !== "GET" ||
+      !["127.0.0.1", ""].includes(new URL(r.url()).hostname)
+    )
+      traffic.push(r.url());
+  });
+  await page.goto("/#r142");
+  await expect(page.locator("#octMake")).toBeEnabled();
+  await page.setInputFiles("#octFile", {
+    name: "Private.sf2",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from(files.get("Light.sf2")),
+  });
+  await expect(page.locator("#octInfo")).toContainText("Wood");
+  await page.fill("#octOrdinal", "3");
+  await page.locator("#octOrdinal").press("Enter");
+  await page.locator("#octOrdinal").blur();
+  await expect(page.locator("#octInfo")).toContainText("Dusk");
+  const dir = info.outputPath("Local");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(dir + "/TIDE.WAV", files.get("TIDE.WAV"));
+  writeFileSync(dir + "/Tide.dspreset", files.get("Tide.dspreset"));
+  await page.setInputFiles("#octFolder", dir);
+  await expect(page.locator("#octInfo")).toContainText("Tide");
+  await page.selectOption("#octFormat", "16");
+  await page.click("#octMake");
+  await expect(page.locator("#octState1")).toContainText("missed blocks");
+  const sha = new Map(
+    readFileSync("r142/sha256.txt", "utf8")
+      .trim()
+      .split("\n")
+      .map((line) => line.split("  ").reverse()),
+  );
+  for (const tier of ["S", "U"]) {
+    if (tier === "U") {
+      await page.selectOption("#octFormat", "small");
+      await page.click("#octMake");
+      await expect(page.locator("#octState1")).toHaveText("No gaps");
+    }
+    const downloading = page.waitForEvent("download");
+    await page.click("#octSave");
+    const file = await downloading;
+    expect(file.suggestedFilename()).toBe("Prepared.zip");
+    const archive = unzipSync(readFileSync(await file.path()));
+    const relocated = new Map();
+    for (const [name, b] of Object.entries(archive)) {
+      expect(name).toMatch(/^Prepared\//);
+      if (!name.endsWith("/"))
+        relocated.set(name.replace(/^Prepared\//, "Moved/Kit/"), b);
+    }
+    expect(relocated.size).toBe(4);
+    let i = 0;
+    for (const level of ["00", "12", "24"]) {
+      const b = relocated.get("Moved/Kit/Waves/Level0" + ++i + ".wav");
+      expect(createHash("sha256").update(b).digest("hex")).toBe(
+        sha.get(tier + level + ".WAV"),
+      );
+    }
+    const api = host(volume(relocated)),
+      x = api.scan("Moved/Kit/Prepared.dspreset");
+    expect(x.zones.map((z) => z.root)).toEqual([60, 72, 84]);
+    expect(api.play(x, { key: 84 }).missing === 0).toBe(tier === "U");
+  }
+  await page.selectOption("#octScore", "6");
+  await page.selectOption("#octCount", "2");
+  await expect(page.locator("#octState1")).toContainText("missed blocks");
+  await page.selectOption("#octScore", "7");
+  await expect(page.locator("#octState1")).toHaveText("No gaps");
+  expect(readFileSync(dir + "/TIDE.WAV").equals(files.get("TIDE.WAV"))).toBe(
+    true,
+  );
+  await silent(page);
+  expect(traffic).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test("R142 refuses unsupported or external mappings and can cancel a conversion", async ({
+  page,
+}, info) => {
+  const { mkdirSync, writeFileSync } = await import("node:fs");
+  const { instruments } = await import("../r134/originals.js");
+  const errors = await monitor(page);
+  await page.goto("/#r142");
+  await expect(page.locator("#octMake")).toBeEnabled();
+  await page.selectOption("#octSource", "2");
+  await page.click("#octMake");
+  await page.click("#octCancel");
+  await expect(page.locator("#octStatus")).toContainText("Cancelled");
+  await expect(page.locator("#octSave")).toBeDisabled();
+  const dir = info.outputPath("Unsupported");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(dir + "/Dusk.wav", instruments()["Waves/Dusk.wav"]);
+  writeFileSync(
+    dir + "/Dusk.dspreset",
+    '<DecentSampler><groups><group><sample path="Dusk.wav" loopCrossfade="7"/></group></groups></DecentSampler>',
+  );
+  await page.setInputFiles("#octFolder", dir);
+  await expect(page.locator("#octStatus")).toContainText(
+    "Mapping needs review",
+  );
+  await expect(page.locator("#octMake")).toBeDisabled();
+  writeFileSync(
+    dir + "/Dusk.dspreset",
+    '<DecentSampler><groups><group><sample path="https://invalid.invalid/a.wav"/></group></groups></DecentSampler>',
+  );
+  await page.setInputFiles("#octFolder", dir);
+  await expect(page.locator("#octStatus")).toContainText("R134");
+  await expect(page.locator("#octSave")).toBeDisabled();
+  await page.selectOption("#octSource", "0");
+  await expect(page.locator("#octMake")).toBeEnabled();
+  expect(errors).toEqual([]);
 });

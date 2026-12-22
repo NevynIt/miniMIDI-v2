@@ -75,11 +75,12 @@ export function convert(read, src, dst, stride) {
   };
   const raw =
     stride === 1 && src.channels === dst.channels && src.bits === dst.bits;
+  const halo = radius + Math.ceil(stride) + 2;
   const start =
     src.loop && !raw
-      ? block(src.begin, Math.min(src.end, src.begin + radius + 2))
+      ? block(src.begin, Math.min(src.end, src.begin + halo))
       : null;
-  const tailAt = Math.max(src.begin, src.end - radius - 2);
+  const tailAt = Math.max(src.begin, src.end - halo);
   const tail = src.loop && !raw ? block(tailAt, src.end) : null;
   let clipped = 0;
   const step = Math.max(1, Math.floor(8192 / Math.max(1, stride)));
@@ -92,15 +93,18 @@ export function convert(read, src, dst, stride) {
       );
       continue;
     }
-    const first = Math.max(0, Math.floor(j * stride) - radius);
+    const first = Math.max(0, Math.floor(j * stride) - halo);
     const page = block(
       first,
-      Math.min(src.frames, Math.ceil(limit * stride) + radius + 1),
+      Math.min(src.frames, Math.ceil(limit * stride) + halo),
     );
     for (let i = j; i < limit; i++) {
-      const pos = i * stride,
-        centre = Math.floor(pos),
-        loop = src.loop && i >= dst.begin && i < dst.end;
+      const loop = src.loop && i >= dst.begin && i < dst.end;
+      const pos = loop
+        ? src.begin +
+          ((i - dst.begin) * (src.end - src.begin)) / (dst.end - dst.begin)
+        : i * stride;
+      const centre = Math.floor(pos);
       const weights =
         stride === 1 ? [1] : phase(Math.round((pos - centre) * phases));
       let left = 0,

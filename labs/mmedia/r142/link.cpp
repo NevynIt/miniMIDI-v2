@@ -1,7 +1,8 @@
-// Disconnected SDK size comparison, built in three configurations. No startup
+// Disconnected SDK size comparison, built in four configurations. No startup
 // write or output device. A board operator owns the medium and the commands.
 #include "audio.hpp"
 #include "card.hpp"
+#include "instrument.hpp"
 using namespace r142;
 static files::Store disk;
 static files::Sampler stream;
@@ -14,6 +15,17 @@ static unsigned volatile command;
 static files::Device *volatile provider;
 #if R142_PREPARE
 static Card card;
+#endif
+#if R142_SELECTED
+// Callback-only sink. Retain the full selected-instrument path in the link.
+struct Sink {
+  bool (*create)(const char *, unsigned);
+  bool (*write)(const uint8_t *, unsigned);
+  bool (*finish)();
+};
+static Sink *volatile destination;
+static Instrument selected;
+static Prepare scratch;
 #endif
 int main() {
   auto *device = provider;
@@ -58,6 +70,20 @@ int main() {
              card.verify(disk, command >> 16));
   if (cmd == 4)
     return !(disk.mount(*device, true) && card.prepare(disk, command >> 16));
+#endif
+#if R142_SELECTED
+  if (cmd == 5) {
+    Sink *sink = destination;
+    if (!sink || !disk.mount(*device) || !stream.bind(disk))
+      return 1;
+    auto io = stream.io();
+    if (reader.load(io, tide::patch, 0, 1, slot.s) != r134::Error::ok ||
+        selected.preview(slot.s, {command, 24, 0, false}) != r134::Error::ok ||
+        !selected.prepare(slot.s, io, scratch, command, *sink,
+                          [&]() { return device->poll(); }))
+      return 1;
+    stream.close();
+  }
 #endif
   disk.detach();
   return 0;

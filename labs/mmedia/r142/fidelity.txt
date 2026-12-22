@@ -1,0 +1,27 @@
+First 4096 interior output frames vs independent sinc. SNR dB, higher is closer.
+sample pitch channel filtered_dB skip_dB
+Dusk.dspreset keep 2 0 87.77 89.76
+Dusk.dspreset keep 4 0 79.72 86.49
+Tide.dspreset keep 2 0 67.03 58.79
+Tide.dspreset keep 2 1 66.91 58.75
+Tide.dspreset keep 4 0 58.56 49.57
+Tide.dspreset keep 4 1 58.82 49.51
+Tide.dspreset 16 2 0 64.57 58.79
+Tide.dspreset 16 2 1 64.50 58.75
+Tide.dspreset 16 4 0 56.08 49.57
+Tide.dspreset 16 4 1 56.16 49.51
+Test.dspreset 16 2 0 79.42 0.00
+Test.dspreset 16 2 1 75.91 0.00
+Test.dspreset 16 4 0 72.71 -0.00
+Test.dspreset 16 4 1 70.69 0.00
+Dusk key first last first_prepared last_prepared level_change_dB pitch_error_cents
+60 4 168001 4 168001 0.000 0.0
+61 3 158572 3 158577 -0.013 -0.1
+72 2 83999 2 84000 -0.012 0.0
+73 2 79285 2 79290 -0.063 -0.1
+84 2 41999 1 42001 -0.061 0.0
+R134 alias test. 15500 Hz component relative to the 1 kHz component, dB.
+key measured_Hz original octave dense nearest
+61 16422 -3.26 -90.73 -12.73 -3.26
+72 17000 -0.00 -89.94 -89.94 -89.94
+84 14000 0.00 -89.77 -89.77 -89.77

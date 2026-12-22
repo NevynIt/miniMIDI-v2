@@ -56,3 +56,30 @@ Use R134 compact with R14, 8 × 2 KiB, 5 rolling pages, voice limit 8, default g
 All numbers are bytes. Flash spans the linked binary including tables and initialized data. Static SRAM spans the RAM vector table to the end of BSS. The common 8 KiB stack reservation is separate. These isolated builds retain a sampler, file service and disconnected provider. The deployed player, actual stack high water, watchdog timing and hardware polyphony require the two operator runs.
 
 [Prepare](prepare.hpp) occupies 5,716 bytes, including two 2 KiB buffers and six filter histories. The 63-tap Q14 FIR uses unity DC gain, 31-frame delay compensation per stage and zero extension at file ends. The extra half octave uses 64 fractional phases. Packed input may straddle any block. Each read is at most 2 KiB, and the final output may be short. Sizes 17, 509, 1536 and 2048 produce identical files. Straight conversion drops the same low byte as R12. [generate.cpp](generate.cpp) checks every channel sample. Tide and Straight match in all 25 dry renders.
+
+## Preparing a selected instrument
+
+Use the matched [Tide adapter](card.hpp) from pin `1b7fba1c9d40` for direct comparison on both boards. [instrument.hpp](instrument.hpp) supplies a second entry point to the same converter for a selected SoundFont program or loose preset. Its I/O interface is independent of the destination filesystem. [selected.cpp](selected.cpp) exercises it without USB, WebAssembly or a browser. For example, after board.sh above, compile the host adapter from labs/mmedia and run it inside the generated reference folder.
+
+    d=/tmp/r142-boards
+    g++ -std=c++17 -Os -DR134_SMALL -DR14 -DR12_PAGES=8 \
+      -I"$d/labs/dsp-vm" -I"$d/labs/mmedia/r134" r142/selected.cpp -o "$d/selected"
+    cd "$d/bank"
+    ../selected Preview Tide.dspreset 0 MyCopy 12 24 2 1 262144
+    ../selected Prepare Tide.dspreset 0 MyCopy 12 24 2 1 262144
+
+The arguments give a relative source, zero-based program, fresh destination, spacing and maximum pitch in semitones, rate halvings, explicit mono flag and byte budget. Use `12 24 0 0 2000000` for full-rate stereo PCM16. Preview has no output files. Prepare reports progress and reopens MyCopy/Prepared.dspreset. On a board use a selected R134 index, the same source session and a separate output sink with authorisation for the new names.
+
+    static r142::Instrument plan;
+    static r142::Prepare scratch;
+    auto e = plan.preview(slot.s, {12, 24, 0, false});
+    // On success show plan.low, plan.high, plan.files and plan.bytes.
+    // On the user's explicit command only, with playback stopped
+    bool ok = e == r134::Error::ok &&
+              plan.prepare(slot.s, io, scratch, budget, sink, service);
+
+The foreground service returns false on cancellation. Report plan.done out of plan.bytes. The sink copies the transient path during create(path, exactBytes), consumes each write(data, count) synchronously and syncs and closes in finish(). Each must return true on complete success only. Prepare rechecks the R134 selection before publication. Grant only the fresh Waves/LevelNN.wav files and Prepared.dspreset. Reopen after remount. The selected-instrument example uses a host folder for the destination. The restricted shared-medium Card adapter stages the matched Tide comparison only. Neither interface gives a hardware write grant.
+
+Exact integer loop positions use [periodic filter history](loop.hpp) and identical stereo positions. The firmware rejects a fractional or unaligned loop instead of changing its duration. It also rejects unhandled reader warnings, excessive output size and more than 23 files or 32 mappings. An unlooped half-octave level follows whole octaves. The shared code handles PCM16 or packed PCM24 sources. Output is always PCM16. Unsupported browser-only formats include preserving 24 bits and non-power-of-two rate reduction.
+
+The fourth linked configuration uses the selected-instrument callbacks with the same writer and sampler in place. Its RP2040 flash/static totals are 58,716 / 55,336 bytes, an increase of **14,512 / 5,936** over the writer. On RP2350B they are 57,088 / 56,564 bytes, an increase of **14,200 / 5,936**. [links.txt](links.txt) includes the four comparisons and GCC direct-call stack estimates from [stack.py](stack.py). From main through the deepest visible Prepare call, the matched adapter uses 768 / 728 bytes and the selected-instrument adapter uses 912 / 920 bytes on RP2040 / RP2350B respectively. These exclude indirect callbacks, library internals without stack data, driver and interrupt frames. Confirm real stack high water with the board owner.

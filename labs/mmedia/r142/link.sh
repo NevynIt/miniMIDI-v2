@@ -15,12 +15,12 @@ for target in pico r9_weact; do
       -DCMAKE_BUILD_TYPE=MinSizeRel -DFETCHCONTENT_FULLY_DISCONNECTED=ON > "$build.configure" 2>&1
   cmake --build "$build" --parallel 5 >"$build.log" 2>&1 || { tail -15 "$build.log"; exit 1; }
   echo "$target"
-  (cd "$build";arm-none-eabi-size player.elf writer.elf enabled.elf)
+  (cd "$build";arm-none-eabi-size player.elf writer.elf enabled.elf selected.elf)
 done
 python3 - "$out" <<'PY'
 import os,subprocess,sys
 for target in ["pico","r9_weact"]:
-    for variant in ["player","writer","enabled"]:
+    for variant in ["player","writer","enabled","selected"]:
         elf=os.path.join(sys.argv[1],target,variant+".elf")
         lines=subprocess.check_output(["arm-none-eabi-nm",elf],text=True).splitlines()
         syms={a[2]:int(a[0],16) for a in map(str.split,lines) if len(a)==3}
@@ -28,3 +28,4 @@ for target in ["pico","r9_weact"]:
         ram=syms["__bss_end__"]-0x20000000
         print(target,variant,"flash",flash,"static",ram)
 PY
+python3 r142/stack.py "$out"

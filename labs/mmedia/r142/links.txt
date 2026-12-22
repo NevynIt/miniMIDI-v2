@@ -1,0 +1,16 @@
+pico player flash 39868 static 49336
+pico writer flash 44204 static 49400
+pico enabled flash 57568 static 55264
+pico selected flash 58716 static 55336
+r9_weact player flash 38768 static 50564
+r9_weact writer flash 42888 static 50628
+r9_weact enabled flash 55996 static 56492
+r9_weact selected flash 57088 static 56564
+pico player main 112 prepare path -
+pico writer main 112 prepare path -
+pico enabled main 112 prepare path 768
+pico selected main 448 prepare path 912
+r9_weact player main 112 prepare path -
+r9_weact writer main 112 prepare path -
+r9_weact enabled main 112 prepare path 728
+r9_weact selected main 448 prepare path 920
