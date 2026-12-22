@@ -1,0 +1,531 @@
+{
+  "revision": "quartet-1",
+  "rate": 48000,
+  "frames": 48,
+  "boots": [
+    301,
+    402,
+    517,
+    616
+  ],
+  "stemOrder": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "Main",
+    "Print"
+  ],
+  "samples": [
+    {
+      "name": "dry",
+      "peakMain": 5063,
+      "inputEvents": 119,
+      "stems": [
+        "1ababc2402a37f24f196271853584c9b7b79e68ddbb482c2636344180383c229",
+        "76ed5c9c326ba62322d464a22d3fcf7b76c7352c6d33badc36ccea7a33325e97",
+        "76ed5c9c326ba62322d464a22d3fcf7b76c7352c6d33badc36ccea7a33325e97",
+        "76ed5c9c326ba62322d464a22d3fcf7b76c7352c6d33badc36ccea7a33325e97",
+        "1ababc2402a37f24f196271853584c9b7b79e68ddbb482c2636344180383c229",
+        "1ababc2402a37f24f196271853584c9b7b79e68ddbb482c2636344180383c229"
+      ]
+    },
+    {
+      "name": "tour",
+      "peakMain": 6065,
+      "inputEvents": 119,
+      "stems": [
+        "1ababc2402a37f24f196271853584c9b7b79e68ddbb482c2636344180383c229",
+        "eef3bdeb6641e58c5ad0b869995b287e6b50f99d027eb1f7b075a69b34d2e953",
+        "bde7cd4d8dccf31cc024fc5c65839696d77431c59617c420611426a70d60f280",
+        "05f02fe385e8e6f4bedad41658e6c87c275962ba0a81286e65fe459237ee27f8",
+        "7a9daabdcc4990353d560662c4b42498753490846e6c3c17075633eaaa3c0eee",
+        "788e5f1ca6763ce9fba76de1d0c412f4d6c1d7cbc7f43b7fcad542b5debfdf61"
+      ]
+    },
+    {
+      "name": "faults",
+      "peakMain": 6247,
+      "inputEvents": 119,
+      "stems": [
+        "1ababc2402a37f24f196271853584c9b7b79e68ddbb482c2636344180383c229",
+        "e915267737f642a4cab8b55b6f29d52610dd9d63a83f6a4eef8e667c6bb30c8a",
+        "9c66d70e719d69c218cf93c63f44af2c27ae64f25fc9303f3459343f96c48944",
+        "e8ff60e554b5a4fa6f88f593060076b40efb6cdcea498bf5b5147fe4f076279d",
+        "c2ec14720d94275152aa4c1ad7762bed90659fb323665b0b447644dc976f591b",
+        "522267eb95592a87ed10f5577083e12902d855cb591bb510bf6a194dc0a0eeea"
+      ]
+    }
+  ],
+  "vectors": [
+    {
+      "fault": 0,
+      "request": "01010100000001000000900100002d0100009201000005020000680200000e06014060506001ea22",
+      "result": "waiting",
+      "states": [
+        {
+          "through": -1,
+          "got": 0,
+          "result": "waiting"
+        },
+        {
+          "through": 99,
+          "got": 1,
+          "result": "waiting"
+        },
+        {
+          "through": 179,
+          "got": 3,
+          "result": "waiting"
+        },
+        {
+          "through": 259,
+          "got": 7,
+          "result": "waiting"
+        },
+        {
+          "through": 339,
+          "got": 15,
+          "result": "ready"
+        }
+      ],
+      "afterBlock400": {
+        "boot": [
+          301,
+          402,
+          517,
+          616
+        ],
+        "live": {
+          "parts": 14,
+          "lr": 6,
+          "fxFrom": 1,
+          "voice": 64,
+          "send": 96,
+          "wet": 80,
+          "answer": 96,
+          "room": 1
+        },
+        "revision": 2,
+        "appliedAt": 400,
+        "appliedId": 1,
+        "request": 1,
+        "target": 400,
+        "eligible": 14,
+        "need": 15,
+        "got": 15,
+        "fault": 0,
+        "result": "applied",
+        "pending": false
+      }
+    },
+    {
+      "fault": 1,
+      "request": "01010100000001000000900100002d0100009201000005020000680200000e06014060506001ea22",
+      "result": "waiting",
+      "states": [
+        {
+          "through": -1,
+          "got": 0,
+          "result": "waiting"
+        },
+        {
+          "through": 179,
+          "got": 2,
+          "result": "waiting"
+        },
+        {
+          "through": 259,
+          "got": 6,
+          "result": "waiting"
+        },
+        {
+          "through": 339,
+          "got": 14,
+          "result": "waiting"
+        }
+      ],
+      "afterBlock400": {
+        "boot": [
+          301,
+          402,
+          517,
+          616
+        ],
+        "live": {
+          "parts": 0,
+          "lr": 9,
+          "fxFrom": 1,
+          "voice": 64,
+          "send": 96,
+          "wet": 80,
+          "answer": 96,
+          "room": 0
+        },
+        "revision": 1,
+        "appliedAt": 0,
+        "appliedId": 0,
+        "request": 1,
+        "target": 400,
+        "eligible": 0,
+        "need": 15,
+        "got": 14,
+        "fault": 1,
+        "result": "missing",
+        "pending": false
+      }
+    },
+    {
+      "fault": 2,
+      "request": "01010100000001000000900100002d0100009201000005020000680200000e06014060506001ea22",
+      "result": "waiting",
+      "states": [
+        {
+          "through": -1,
+          "got": 0,
+          "result": "waiting"
+        },
+        {
+          "through": 99,
+          "got": 1,
+          "result": "waiting"
+        },
+        {
+          "through": 259,
+          "got": 5,
+          "result": "waiting"
+        },
+        {
+          "through": 339,
+          "got": 13,
+          "result": "waiting"
+        }
+      ],
+      "afterBlock400": {
+        "boot": [
+          301,
+          402,
+          517,
+          616
+        ],
+        "live": {
+          "parts": 0,
+          "lr": 9,
+          "fxFrom": 1,
+          "voice": 64,
+          "send": 96,
+          "wet": 80,
+          "answer": 96,
+          "room": 0
+        },
+        "revision": 1,
+        "appliedAt": 0,
+        "appliedId": 0,
+        "request": 1,
+        "target": 400,
+        "eligible": 0,
+        "need": 15,
+        "got": 13,
+        "fault": 2,
+        "result": "missing",
+        "pending": false
+      }
+    },
+    {
+      "fault": 4,
+      "request": "01010100000001000000900100002d0100009201000005020000680200000e06014060506001ea22",
+      "result": "waiting",
+      "states": [
+        {
+          "through": -1,
+          "got": 0,
+          "result": "waiting"
+        },
+        {
+          "through": 99,
+          "got": 1,
+          "result": "waiting"
+        },
+        {
+          "through": 179,
+          "got": 3,
+          "result": "waiting"
+        },
+        {
+          "through": 339,
+          "got": 11,
+          "result": "waiting"
+        }
+      ],
+      "afterBlock400": {
+        "boot": [
+          301,
+          402,
+          517,
+          616
+        ],
+        "live": {
+          "parts": 0,
+          "lr": 9,
+          "fxFrom": 1,
+          "voice": 64,
+          "send": 96,
+          "wet": 80,
+          "answer": 96,
+          "room": 0
+        },
+        "revision": 1,
+        "appliedAt": 0,
+        "appliedId": 0,
+        "request": 1,
+        "target": 400,
+        "eligible": 0,
+        "need": 15,
+        "got": 11,
+        "fault": 4,
+        "result": "missing",
+        "pending": false
+      }
+    },
+    {
+      "fault": 8,
+      "request": "01010100000001000000900100002d0100009201000005020000680200000e06014060506001ea22",
+      "result": "waiting",
+      "states": [
+        {
+          "through": -1,
+          "got": 0,
+          "result": "waiting"
+        },
+        {
+          "through": 99,
+          "got": 1,
+          "result": "waiting"
+        },
+        {
+          "through": 179,
+          "got": 3,
+          "result": "waiting"
+        },
+        {
+          "through": 259,
+          "got": 7,
+          "result": "waiting"
+        }
+      ],
+      "afterBlock400": {
+        "boot": [
+          301,
+          402,
+          517,
+          616
+        ],
+        "live": {
+          "parts": 0,
+          "lr": 9,
+          "fxFrom": 1,
+          "voice": 64,
+          "send": 96,
+          "wet": 80,
+          "answer": 96,
+          "room": 0
+        },
+        "revision": 1,
+        "appliedAt": 0,
+        "appliedId": 0,
+        "request": 1,
+        "target": 400,
+        "eligible": 0,
+        "need": 15,
+        "got": 7,
+        "fault": 8,
+        "result": "missing",
+        "pending": false
+      }
+    },
+    {
+      "fault": 16,
+      "request": "01010100000001000000900100002d0100009201000005020000680200000e06014060506001ea22",
+      "result": "waiting",
+      "states": [
+        {
+          "through": -1,
+          "got": 0,
+          "result": "waiting"
+        },
+        {
+          "through": 99,
+          "got": 1,
+          "result": "waiting"
+        },
+        {
+          "through": 179,
+          "got": 3,
+          "result": "waiting"
+        },
+        {
+          "through": 259,
+          "got": 7,
+          "result": "waiting"
+        },
+        {
+          "through": 339,
+          "got": 15,
+          "result": "ready"
+        }
+      ],
+      "afterBlock400": {
+        "boot": [
+          301,
+          402,
+          518,
+          616
+        ],
+        "live": {
+          "parts": 0,
+          "lr": 9,
+          "fxFrom": 1,
+          "voice": 64,
+          "send": 96,
+          "wet": 80,
+          "answer": 96,
+          "room": 0
+        },
+        "revision": 1,
+        "appliedAt": 0,
+        "appliedId": 0,
+        "request": 1,
+        "target": 400,
+        "eligible": 0,
+        "need": 15,
+        "got": 15,
+        "fault": 4,
+        "result": "reboot",
+        "pending": false
+      }
+    },
+    {
+      "fault": 17,
+      "request": "01010100000001000000900100002d0100009201000005020000680200000e06014060506001ea22",
+      "result": "ram",
+      "states": [
+        {
+          "through": -1,
+          "got": 0,
+          "result": "ram"
+        }
+      ],
+      "afterBlock400": {
+        "boot": [
+          301,
+          402,
+          517,
+          616
+        ],
+        "live": {
+          "parts": 0,
+          "lr": 9,
+          "fxFrom": 1,
+          "voice": 64,
+          "send": 96,
+          "wet": 80,
+          "answer": 96,
+          "room": 0
+        },
+        "revision": 1,
+        "appliedAt": 0,
+        "appliedId": 0,
+        "request": 1,
+        "target": 400,
+        "eligible": 0,
+        "need": 15,
+        "got": 0,
+        "fault": 1,
+        "result": "ram",
+        "pending": false
+      }
+    },
+    {
+      "fault": 18,
+      "request": "01010100000001000000900100002d0100009201000005020000680200000e06044060506001eb61",
+      "result": "feedback",
+      "states": [
+        {
+          "through": -1,
+          "got": 0,
+          "result": "feedback"
+        }
+      ],
+      "afterBlock400": {
+        "boot": [
+          301,
+          402,
+          517,
+          616
+        ],
+        "live": {
+          "parts": 0,
+          "lr": 9,
+          "fxFrom": 1,
+          "voice": 64,
+          "send": 96,
+          "wet": 80,
+          "answer": 96,
+          "room": 0
+        },
+        "revision": 1,
+        "appliedAt": 0,
+        "appliedId": 0,
+        "request": 1,
+        "target": 400,
+        "eligible": 0,
+        "need": 15,
+        "got": 0,
+        "fault": 0,
+        "result": "feedback",
+        "pending": false
+      }
+    },
+    {
+      "fault": 19,
+      "request": "01010100000000000000900100002d0100009201000005020000680200000e06014060506001ac7b",
+      "result": "stale",
+      "states": [
+        {
+          "through": -1,
+          "got": 0,
+          "result": "stale"
+        }
+      ],
+      "afterBlock400": {
+        "boot": [
+          301,
+          402,
+          517,
+          616
+        ],
+        "live": {
+          "parts": 0,
+          "lr": 9,
+          "fxFrom": 1,
+          "voice": 64,
+          "send": 96,
+          "wet": 80,
+          "answer": 96,
+          "room": 0
+        },
+        "revision": 1,
+        "appliedAt": 0,
+        "appliedId": 0,
+        "request": 1,
+        "target": 400,
+        "eligible": 0,
+        "need": 15,
+        "got": 0,
+        "fault": 0,
+        "result": "stale",
+        "pending": false
+      }
+    }
+  ]
+}

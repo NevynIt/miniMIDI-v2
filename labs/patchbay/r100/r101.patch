@@ -1,0 +1,139 @@
+--- a/r101/player.hpp
++++ b/r101/player.hpp
+@@ -2,3 +2,5 @@
+ #include "../performance/panel.hpp"
++#include "r99/mmb1.hpp"
+ #include "embedded.hpp"
++#include "sessions.hpp"
+ #include "r96/host.hpp"
+@@ -45,3 +47,3 @@
+
+-template <class Port> struct Player {
++template <class Port> struct Player : r100::Sessions {
+   r97::Speaker<Port> &sink;
+@@ -50,3 +52,3 @@
+   bool bank = false;
+-  unsigned owner[4]{}, conflicts = 0, rejected = 0;
++  unsigned conflicts = 0, rejected = 0;
+   bool showing = false;
+@@ -59,51 +61,7 @@
+            mmb1::decode(rom, size, flash) == mmb1::Error::ok;
++#ifdef APC_LIVE_SAMPLES
+     p.m.attacks.bind(nullptr, bank ? &flash : nullptr);
+-  }
+-  // Adapted from USB Descriptors R96 live.hpp. One writer per logical port.
+-  // Never claim a sequenced origin when retiring a physical session.
+-  static unsigned port(const Event &e) {
+-    constexpr Byte pc[] = {3, 1, 0, 2};
+-    return e.origin == Origin::Pc      ? pc[e.cable]
+-           : e.origin == Origin::Guest ? 2
+-                                       : e.cable;
+-  }
+-  static bool belongs(unsigned k, int src) {
+-    constexpr int route[] = {0, 3, 1, 2};
+-    return src == route[k] ||
+-           (!k && src >= live::Music::direct && src < live::Music::sources) ||
+-           (k == 1 && src == live::Music::sources);
+-  }
+-  void release(unsigned k) {
+-    auto &m = p.m;
+-    for (int src = 0; src <= m.sources; ++src)
+-      if (belongs(k, src))
+-        m.detachLayer(src, owner[k]);
+-    int keep = 0;
+-    for (int i = 0; i < m.queued; ++i) {
+-      auto &q = m.queue[i];
+-      bool remove = q.event.cable == 1 && k == 1;
+-      if (q.event.cable != 1)
+-        for (int src = 0; src < m.sources; ++src)
+-          if (q.port == m.from[src] && belongs(k, src))
+-            remove = true;
+-      if (!remove)
+-        m.queue[keep++] = q;
+-    }
+-    m.queued = keep;
+-    if (!k) {
+-      memset(p.keyOwner, 0, sizeof p.keyOwner);
+-      p.heldCount = 0;
+-    } else if (k == 1) {
+-      p.shift = p.used = p.armingLine = false;
+-      p.layerPad = p.confirm = p.action = -1;
+-      p.clearStep();
+-      memset(p.pressed, 0, sizeof p.pressed);
+-      memset(p.audition, 0, sizeof p.audition);
+-    }
+-    owner[k] = 0;
+-  }
+-  void retire(Origin, uint32_t id) {
+-    for (unsigned k = 0; k < 4; ++k)
+-      if (owner[k] == id)
+-        release(k);
++#else
++    bank = false;
++#endif
+   }
+@@ -113,11 +71,11 @@
+     showing = false;
+-    p.stop();
+-    p.lost();
+-    memset(owner, 0, sizeof owner);
+-    p.m.panic = true;
+-    p.say("Panic · Play to resume");
++    panic(p);
+     return true;
+   }
+-  void dispatch(const Event &e) {
+-    const unsigned k = port(e);
++  void dispatch(const Event &e, uint32_t current) {
++    const int k = port(e, current);
++    if (k < 0) {
++      ++rejected;
++      return;
++    }
+     r97::Ticket ticket{e.epoch, e.play};
+@@ -136,22 +94,14 @@
+     }
+-    if (owner[k] && owner[k] != e.session) {
+-      if (e.origin != Origin::Apc && e.origin != Origin::Guest) {
+-        ++conflicts;
+-        return;
+-      }
+-      release(k);
+-    }
+-    if (!owner[k]) {
+-      owner[k] = e.session;
+-      for (int src = 0; src <= p.m.sources; ++src)
+-        if (belongs(k, src))
+-          p.m.attackSession[src] = e.session;
+-    }
+-    if (k != 1 && (e.status & 240) == 176 && e.data1 == 123) {
+-      release(k);
++    if (!allowed(k, e)) {
++      ++conflicts;
+       return;
+     }
+-    if (k == 1 && down && e.data1 == 91) {
+-      if (!play || (!sink.armed() && !sink.arm(ticket)))
+-        return;
++    // A Play rejected during abort cannot take the panel from the next player.
++    if (k == 1 && down && e.data1 == 91 &&
++        (!play || (!sink.armed() && !sink.arm(ticket))))
++      return;
++    claim(p, k, e);
++    if (k != 1 && (e.status & 240) == 176 && e.data1 == 123) {
++      release(p, k);
++      return;
+     }
+@@ -168,4 +118,4 @@
+     service();
+-    host.drain([this](Origin o, uint32_t id) { retire(o, id); },
+-               [this](const Event &e) { dispatch(e); }, 64,
++    host.drain([this](Origin o, uint32_t id) { retire(p, o, id); },
++               [this, &host](const Event &e) { dispatch(e, host.session(e.origin)); }, 64,
+                [this] { return p.m.queued < 16; });
+@@ -184,3 +134,5 @@
+     memset(owner, 0, sizeof owner);
++#ifdef APC_LIVE_SAMPLES
+     memset(p.m.attackSession, 0, sizeof p.m.attackSession);
++#endif
+     p.m.song.tempo = 120;

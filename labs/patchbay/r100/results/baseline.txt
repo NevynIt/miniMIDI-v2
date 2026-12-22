@@ -1,0 +1,2 @@
+7abeff1,D4s=2->0,panicAfterRecord=0,playingAfterRecord=1
+R101,D4s=2->1,panic=1,voicesAfterPanic=4,scheduledAfterPanic=4

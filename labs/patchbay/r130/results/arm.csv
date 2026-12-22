@@ -1,0 +1,5 @@
+role,cpu,text,data,bss,largestFrame
+A,cortex-m33,754,0,288,64
+C,cortex-m33,446,0,0,224
+A,cortex-m0plus,818,0,288,72
+C,cortex-m0plus,488,0,0,232

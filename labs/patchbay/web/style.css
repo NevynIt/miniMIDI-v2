@@ -153,6 +153,9 @@ header {
   text-decoration: none;
   color: inherit;
 }
+#reflections,
+#still,
+#quartet,
 #first-keys,
 #release,
 #unison {
@@ -165,9 +168,21 @@ header {
 #release {
   color: var(--mint);
 }
+#reflections {
+  color: #dfef81;
+}
+#still {
+  color: #cebbff;
+}
+#quartet {
+  color: #b7caff;
+}
 #demos {
   gap: 20px;
 }
+#reflections:hover,
+#still:hover,
+#quartet:hover,
 #first-keys:hover,
 #release:hover,
 #unison:hover {
@@ -1270,11 +1285,11 @@ footer a {
   margin-top: 12px;
 }
 
-@media (max-width: 1170px) {
+@media (max-width: 1570px) {
   .bar, #demos {gap: 14px}
   #demos span {display:none}
 }
-@media (max-width: 995px) {
+@media (max-width: 1340px) {
   .bar {
     height: auto;
     padding-block: 9px;
@@ -1297,7 +1312,18 @@ footer a {
     display: none;
   }
 }
-@media (max-width: 390px) {
+@media (max-width: 480px) {
   #demos span {display:none}
   .bar {column-gap:4px}
+}
+@media (max-width: 400px) {
+  #demos {gap: 5px 13px; font-size: 12px}
+}
+@media (max-width: 747px) {
+  #demos {display:flex;flex-wrap:wrap;gap:0 15px}
+  #demos[hidden] {display:none}
+  #demos span {display:none}
+}
+@media (max-width: 595px) {
+  #demos {max-width:300px;margin-inline:auto;gap:0 20px}
 }

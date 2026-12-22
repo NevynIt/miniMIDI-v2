@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room for four · miniMIDI Patchbay</title>
+<link rel="icon" href="data:,">
+<style>@@styles@@</style>
+</head>
+<body>
+<header><nav class="wrap line">
+  <a class="brand line" href="/minimidi" aria-label="miniMIDI Labs">
+    <svg width="26" height="28" viewBox="0 0 34 32" aria-hidden="true"><path fill="currentColor" d="M1 7h6v21H1zM10 3h6v15h-6zM19 11h6v18h-6zM28 3h5v20h-5z"/></svg><span>mini<b>MIDI</b></span>
+  </a><a href="../" id="back" hidden>Patchbay</a><span class="space"></span>
+  <button id="sound" data-sound aria-pressed="false">Enable sound</button>
+  <a id="offline" class="line" href="./index.html" download="Quartet.html" aria-label="Download offline page" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Offline copy</span></a>
+</nav></header>
+<main class="wrap">
+  <div class="intro line">
+    <div><p class="label">Patchbay &nbsp; / &nbsp; R117 &nbsp; · &nbsp; Local simulation</p>
+    <h1>Room for four<span>.</span></h1>
+    <p>Hold one chord. Add an octave, change the room, let the bells answer.</p></div>
+    <div class="line actions">
+      <button id="play" disabled>▶ &nbsp; Play tour</button>
+      <button id="panic" title="Clear every voice and pending edit (Esc)">Panic</button>
+    </div>
+  </div>
+  <p id="error" role="alert" hidden></p>
+  <section class="desk" aria-label="Four-board rehearsal">
+    <div class="transport line">
+      <span class="mode line" id="mode">Ready</span>
+      <span class="mono" id="bar">Bar 1 / 8</span>
+      <div id="progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <span class="mono time">120 BPM</span>
+      <label class="line">Listen to
+        <select id="monitor">
+          <option value="4">Main mix</option><option value="5">Stereo print</option>
+          <option value="0">Alpha only</option><option value="1">Bravo only</option>
+          <option value="2">Charlie only</option><option value="3">Delta only</option>
+        </select>
+      </label>
+    </div>
+    <div class="players" id="cards"></div>
+    <div class="line chord">
+      <span id="keys" class="tag">D4 · Keys</span><span id="clip" class="tag">D4 · Clip</span>
+      <span id="owner">Two players share a pitch.</span><span class="space"></span>
+      <span class="mono" id="revision">Rev 1</span>
+    </div>
+    <div class="mixline">
+      <div class="choices"><span class="label">Change together</span>
+        <div class="line scenes" aria-label="Scenes">
+          <button data-parts="0">Dry</button><button data-parts="2">Double</button>
+          <button data-parts="6">Room</button><button data-parts="14">Quartet</button>
+        </div>
+      </div>
+      <label><span class="label">Charlie’s echo</span>
+        <select id="room"><option value="0">Short · 125 ms</option><option value="1">Long · 187.5 ms</option></select>
+      </label>
+      <label><span class="label">Print cables</span>
+        <span class="line wires"><svg viewBox="0 0 60 32" width="56" height="30" aria-hidden="true">
+        <path d="M7 6H53"/><path d="M7 26 Q26 26 30 16T53 6"/><path d="M7 6 Q26 6 30 16T53 26"/><path d="M7 26H53"/>
+        <circle cx="7" cy="6" r="4"/><circle cx="7" cy="26" r="4"/><circle cx="53" cy="6" r="4"/><circle cx="53" cy="26" r="4"/></svg>
+        <select id="lr"><option value="9">Straight</option><option value="6">Crossed</option><option value="5">Left to both</option><option value="10">Right to both</option><option value="1">Left only</option><option value="8">Right only</option><option value="3">Sum to left</option></select></span>
+      </label>
+    </div>
+    <div class="line receipt">
+      <div class="votes" id="votes" aria-label="Board replies"><i>A</i><i>B</i><i>C</i><i>D</i></div>
+      <p id="message" role="status">Play eight bars or choose a mix. Every affected board must agree.</p>
+    </div>
+  </section>
+  <section class="trial line">
+    <div><h2>Break the agreement</h2>
+      <p>Try a new quartet mix with one fault. The previous mix should hold.</p></div>
+    <div class="line faultControls">
+      <select aria-label="Injected fault" id="fault">
+        <option value="4">Charlie stays silent</option><option value="2">Bravo stays silent</option>
+        <option value="8">Delta stays silent</option><option value="1">Alpha stays silent</option>
+        <option value="16">Charlie reboots</option><option value="17">Out of memory</option>
+        <option value="18">Echo feeds itself</option><option value="19">Stale browser edit</option>
+      </select>
+      <button id="try">Try change</button>
+    </div>
+  </section>
+  <details id="proof">
+    <summary>What passed <span>48,000 blocks · native + browser</span></summary>
+    <div class="facts">
+      <div><h3>One dry track</h3><p>All 768,000 stereo frames of Reed and rhythm matched across the dry, tour and fault takes. Both D4s overlap for four seconds. The clip lets go first.</p></div>
+      <div><h3>Three independent layers</h3><p>Compare the octave, stereo echo and Halo bell in <b>Listen to</b>. Switch Print cables to hear the sides move. Main stays connected.</p></div>
+      <div><h3>One decision per beat</h3><p>A vote can arrive early. A change waits for its target block. An absent vote cancels it. A reboot takes only that player out until a fresh edit.</p></div>
+    </div>
+    <div class="line exports">
+      <button id="faultTour">Play fault take</button>
+      <a id="trace" download="quartet-trace.csv">Events ↓</a>
+      <a id="summary" download="quartet-bars.csv">Bar checks ↓</a>
+      <a id="vectors" download="quartet-routing.json">Test vectors ↓</a>
+      <a id="packets" download="quartet-packets.csv">Wire messages ↓</a>
+    </div>
+    <p class="technical" id="detail"></p>
+  </details>
+  <footer>APC Live · NIGHT 8 samples · 48 kHz stereo &nbsp; / &nbsp; Local C++ render. Simulated workers and links. No hardware connection.</footer>
+</main>
+<script>@@script@@</script>
+</body></html>
