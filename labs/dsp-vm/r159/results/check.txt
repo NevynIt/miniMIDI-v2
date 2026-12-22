@@ -1,0 +1,41 @@
+full VM vs Script 26496 samples + state exact
+full VM vs Hybrid 26496 samples + state exact
+full VM vs Shade 26496 samples + state exact
+pages 2 voices 0 bytes 7648
+fixed, shared, hybrid, single, pedal, FIFO, late release, disable and recovery passed
+six refusals under held notes vs unedited control: 10000 stereo frames exact
+retired Cascade chain including release vs unswapped: 9100 stereo frames exact
+Tines      peak 1975 RMS 981.17 hash 035b4ed2
+Script     peak 1975 RMS 981.17 hash 035b4ed2
+Brass      peak 5602 RMS 2133.13 hash 6faba5ca
+Cascade    peak 4383 RMS 1742.28 hash 166d9818
+Velvet     peak 8366 RMS 2952.47 hash 6e6b6c87
+Kit        peak 2440 RMS 294.39 hash 75ac16d7
+Hybrid     peak 1975 RMS 981.17 hash 035b4ed2
+native vs VM pole impulse exact, insert order absolute delta 308371, custom VM hook passed
+3470 mutated records checked, 2878 accepted and executed
+desktop render 4 voices per 48 frames, median / p99 / max us / checksum
+Tines      1.370 3.510 3.940 a7446380
+Script     4.990 5.130 12.700 a7446380
+Brass      2.570 2.590 4.420 28bdb12b
+Cascade    5.660 6.190 7.940 091c5a18
+Velvet     3.759 3.810 6.670 9d8dbba9
+Kit        1.820 1.840 4.190 972050fc
+Hybrid     2.960 3.000 5.470 a7446380
+player 6864 bytes, page 528, voice 128, peak 4, events 27, trace db7d47f5
+build-r159/ref.pcm: OK
+player 15264 bytes, page 528, voice 128, peak 4, events 27, trace db7d47f5
+stereo 48000 frames, peak 6830 final 50 ms silent
+ASan + UBSan passed
+   text	   data	    bss	    dec	    hex	filename
+  20756	      4	   8160	  28920	   70f8	build-r159/m0.elf
+m0 emulated bytes: player 6864 flash 20760 stack watermark 896 trace 0xdb7d47f5 PCM 4833e3930323775e8f6932ebf2bae0712b9a7593e1dfaceac5aba6254ca7740d
+   text	   data	    bss	    dec	    hex	filename
+  17636	      4	   8160	  25800	   64c8	build-r159/m33.elf
+m33 emulated bytes: player 6864 flash 17640 stack watermark 888 trace 0xdb7d47f5 PCM 4833e3930323775e8f6932ebf2bae0712b9a7593e1dfaceac5aba6254ca7740d
+wasm 25499 bytes, player 6864 block 1 trace db7d47f5 4833e3930323775e8f6932ebf2bae0712b9a7593e1dfaceac5aba6254ca7740d
+wasm 25499 bytes, player 6864 block 32 trace db7d47f5 4833e3930323775e8f6932ebf2bae0712b9a7593e1dfaceac5aba6254ca7740d
+wasm 25499 bytes, player 6864 block 48 trace db7d47f5 4833e3930323775e8f6932ebf2bae0712b9a7593e1dfaceac5aba6254ca7740d
+wasm 25499 bytes, player 6864 block 127 trace db7d47f5 4833e3930323775e8f6932ebf2bae0712b9a7593e1dfaceac5aba6254ca7740d
+wasm 25499 bytes, player 6864 block 256 trace db7d47f5 4833e3930323775e8f6932ebf2bae0712b9a7593e1dfaceac5aba6254ca7740d
+Offline Chromium 134.0.6998.35 trace db7d47f5 exact 192000 bytes
