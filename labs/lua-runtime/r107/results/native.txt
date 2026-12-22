@@ -6,4 +6,5 @@ Afterglow synth  151 attacks  72 melodic pairs  0 break Kit/Bass  0 flash  0 ste
 Stock ROM  155 attacks  97 melodic pairs  0 break Kit/Bass  109 flash  2 steals  peak 14113  max gates 6  PCM 306f6dbc
 Stock ROM after switch  155 attacks  97 melodic pairs  0 break Kit/Bass  109 flash  2 steals  peak 14113  max gates 6  PCM 306f6dbc
 768000 stereo frames exact for hand vs SHOW and unmodified stock vs stock before and after the round trip.
+One player, four full shows, Afterglow twice then Stock then Afterglow, every sample matched.
 Both edited songs survived. Busy, paused, held, pending, recording, armed and Panic guards passed. Silent Stop and fresh Play verified.

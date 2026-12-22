@@ -49,10 +49,17 @@ static unsigned concert(Mode mode, bool flash = true, bool roundtrip = false) {
   assert(m.seq.transport().playing && m.seq.transport().milliBpm == 120000);
   assert(player.showing == (mode == Show || mode == Stock));
   bool trace = mode == Show && flash;
+  const char *wave = !flash          ? "build-r107/synth.pcm"
+                     : trace         ? "build-r107/show.pcm"
+                     : mode == Blank ? "build-r107/blank.pcm"
+                                     : nullptr;
+  auto *raw = wave ? std::fopen(wave, "wb") : nullptr;
+  assert(!wave || raw);
   if (trace) puts("frame,scene,track,step,layer,key,velocity");
   unsigned releases = 0, gates = 0;
   for (unsigned f = 0; f < stop; f += 48) {
     r.render();
+    if (raw) assert(std::fwrite(r.pcm, sizeof r.pcm, 1, raw) == 1);
     if (trace) memcpy(reference + 2 * f, r.pcm, sizeof r.pcm);
     if (mode == Hand) assert(!memcmp(reference + 2 * f, r.pcm, sizeof r.pcm));
     if (mode == Stock) assert(!memcmp(stockPcm + 2 * f, r.pcm, sizeof r.pcm));
@@ -95,18 +102,18 @@ static unsigned concert(Mode mode, bool flash = true, bool roundtrip = false) {
       for (int t : {0, 1})
         assert(m.seq.head(t).enabled && m.seq.head(t).slot == 3 && m.patch.block(m.to[t]).count);
   }
+  if (raw) assert(!std::fclose(raw));
   const unsigned hash = r.hash;
   assert(gates == releases && r.peak && r.peak < 32767);
   assert(!player.rejected && !player.conflicts && !m.drops && !m.patch.stats().dropped);
-  if (mode == Blank)
-    assert(r.gap > 0);
-  else
-    assert(!r.gap);
+  const auto &stats = m.seq.stats();
+  assert(!stats.late && !stats.overflow && !stats.rejected);
+  assert(!m.patch.stats().overruns && !m.patch.stats().stale);
+  assert(r.gap == (mode == Blank ? 38u : 0u));
   if (mode == Show || mode == Hand) {
     assert(r.attacks == 151 && gates == 72 && !m.attacks.steals);
     assert(m.attacks.hits[1] == (flash ? 109u : 0u));
   }
-  if (mode == Blank) assert(r.gap == 38);
   fprintf(stderr,
           "%s %s%s  %u attacks  %u melodic pairs  %u break Kit/Bass  %u flash  %u steals  peak %u  max "
           "gates %u  PCM %08x\n",
@@ -126,6 +133,32 @@ static unsigned concert(Mode mode, bool flash = true, bool roundtrip = false) {
   assert(m.panic && !r.sink.armed());
   checkSilence();
   return hash;
+}
+
+// Keep a single player alive while repeating the score and changing songs.
+static void repeatShows() {
+  r.~Rig();
+  new (&r) Rig();
+  auto stock = r.m.song;
+  unsigned completed = 0;
+  for (Mode run : {Show, Show, Stock, Show}) {
+    if (completed != 1) r.choose(run == Show);
+    if (run == Stock) assert(!memcmp(&stock, &r.m.song, sizeof stock));
+    r.play(run);
+    unsigned before = r.attacks;
+    for (unsigned f = 0; f < stop; f += 48) {
+      r.render();
+      auto *pcm = run == Stock ? stockPcm : reference;
+      assert(!memcmp(pcm + 2 * f, r.pcm, sizeof r.pcm));
+    }
+    assert(r.attacks - before == (run == Stock ? 155u : 151u));
+    r.render();
+    checkSilence();
+    assert(r.player.completed == ++completed && !r.m.drops);
+  }
+  fprintf(
+      stderr,
+      "One player, four full shows, Afterglow twice then Stock then Afterglow, every sample matched.\n");
 }
 
 static void guards() {
@@ -148,6 +181,11 @@ static void guards() {
   r.render();
   assert(!change());
   r.send(0, 128, 62, 0);
+  r.render();
+  r.send(0, 176, 64, 127);
+  r.render();
+  assert(!change());
+  r.send(0, 176, 64, 0);
   r.render();
   r.tap(91);
   assert(!change());
@@ -193,6 +231,7 @@ int main() {
   assert(concert(Stock, true, true) == s && s != h);
   fprintf(stderr, "768000 stereo frames exact for hand vs SHOW and unmodified stock vs stock before and "
                   "after the round trip.\n");
+  repeatShows();
   guards();
   fprintf(stderr, "Both edited songs survived. Busy, paused, held, pending, recording, armed and Panic "
                   "guards passed. Silent Stop and fresh Play verified.\n");

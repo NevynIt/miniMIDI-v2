@@ -16,4 +16,4 @@ if [[ ${1:-} == --link ]]; then exit 0; fi
 mkdir -p "$b/apc-emulator/original"
 cp "$b/apc-emulator/r101/player.hpp" "$b/apc-emulator/original/"
 cp r107/afterglow.hpp "$b/apc-emulator/r101/"
-(cd "$b/apc-emulator"; patch --batch -p1 <../../r107/r105.patch)
+(cd "$b/apc-emulator"; patch --batch --fuzz=0 -p1 <../../r107/r105.patch)

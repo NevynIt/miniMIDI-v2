@@ -1,13 +1,11 @@
 --- a/r101/player.hpp
 +++ b/r101/player.hpp
-@@ -1,6 +1,7 @@
- #pragma once
+@@ -2,4 +2,5 @@
  #include "../performance/panel.hpp"
  #include "embedded.hpp"
 +#include "afterglow.hpp"
  #include "r96/host.hpp"
  #include "r97/speaker.hpp"
-
 @@ -46,6 +47,7 @@
  template <class Port> struct Player {
    r97::Speaker<Port> &sink;
@@ -24,10 +22,7 @@
      bank = size <= mmb1::flash_limit &&
             mmb1::decode(rom, size, flash) == mmb1::Error::ok;
      p.m.attacks.bind(nullptr, bank ? &flash : nullptr);
-@@ -168,6 +171,11 @@
-       start(e.epoch);
-       return;
-     }
+@@ -171,3 +174,8 @@
 +    if (k == 1 && down && e.data1 < 2 && !p.pressed[e.data1] &&
 +        sets.pad(p, e.data1)) {
 +      p.pressed[e.data1] = true;
@@ -36,15 +31,11 @@
      p.event(k, e.status, e.data1, e.data2);
      if (p.m.panic)
        sink.panic();
-@@ -194,6 +202,8 @@
-     p.m.seq.tempo(120000);
-     p.setPage(live::Play);
+@@ -196,2 +204,4 @@
      p.drumMode = 0;
 +    if (sets.active == r107::Set::Afterglow)
 +      r107::prepare(p);
      p.m.seq.play();
-     cursor = 0;
-     showing = true;
 @@ -212,6 +222,13 @@
        finish(true);
        return;
