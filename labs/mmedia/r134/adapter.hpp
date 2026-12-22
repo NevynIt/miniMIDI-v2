@@ -4,8 +4,14 @@
 // One read-only mount, one I/O owner. All paths are relative to its root.
 // Keep both the image and the Player at stable addresses until voices retire.
 namespace r134 {
-constexpr unsigned Path = 1024, Files = 64, Regions = samples::Cache::MaxStarts,
-                   Image = 16384, Chunk = samples::PageBytes;
+constexpr unsigned Path = 1024, Chunk = samples::PageBytes;
+#ifdef R134_SMALL
+constexpr unsigned Files = 24, Regions = 32, Image = 4608, Workspace = 12288,
+                   Pages = 2, Rolling = 4;
+#else
+constexpr unsigned Files = 64, Regions = samples::Cache::MaxStarts,
+                   Image = 16384, Workspace = 24576, Pages = 5, Rolling = 6;
+#endif
 enum class Error : uint8_t {
   ok,
   cancelled,
@@ -67,6 +73,9 @@ struct IO {
   bool (*stat)(void *, const char *, Stamp &);
   bool (*read)(void *, const char *, uint32_t, uint8_t *, unsigned);
   bool (*alive)(void *, uint32_t); // loader cancellation / pump, optional
+  // Optional fast path for immutable media with a validated open handle.
+  bool (*bound)(void *, const char *, Stamp, uint32_t, uint8_t *,
+                unsigned) = nullptr;
   bool current(uint32_t generation) const {
     return !alive || alive(ctx, generation);
   }
@@ -112,6 +121,7 @@ struct Selection {
   Info info;
   uint32_t generation, ordinal;
   unsigned warnings, zones, bytes;
+  bool sealed;
   const samples::Header &header() const {
     return *reinterpret_cast<const samples::Header *>(image);
   }
@@ -125,6 +135,9 @@ struct Selection {
   Error verify(IO io) const {
     if (!bytes)
       return Error::empty;
+    samples::Index index;
+    if (bytes > Image || !index.open(image, bytes) || header().files > Files)
+      return Error::malformed;
     for (unsigned i = 0; i <= header().files; ++i) {
       if (!io.current(generation))
         return Error::cancelled;
@@ -140,8 +153,11 @@ struct Selection {
     if (!bytes || !out || q.file >= header().files || !q.size || q.size > Chunk)
       return false;
     Stamp expected = files[q.file], now;
-    return q.offset <= expected.size && q.size <= expected.size - q.offset &&
-           io.stat(io.ctx, name(q.file), now) && now == expected &&
+    if (q.offset > expected.size || q.size > expected.size - q.offset)
+      return false;
+    if (io.bound)
+      return io.bound(io.ctx, name(q.file), expected, q.offset, out, q.size);
+    return io.stat(io.ctx, name(q.file), now) && now == expected &&
            io.read(io.ctx, name(q.file), q.offset, out, q.size);
   }
 };
@@ -155,14 +171,33 @@ struct Reader {
                  Info &);
   Error load(IO, const char *, unsigned ordinal, uint32_t generation,
              Selection &inactive);
-  alignas(8) uint8_t scratch[24576];
+  // Optional full R12 source fingerprints, for offline preparation /
+  // comparison.
+  Error audit(IO, Selection &inactive);
+  alignas(8) uint8_t scratch[Workspace];
 };
 inline Error prime(IO io, const Selection &s, samples::Player &p,
-                   unsigned rolling = 6) {
+                   unsigned rolling = Rolling) {
   if (rolling < 2 || rolling >= R12_PAGES)
     return Error::limit;
   if (!s.bytes || !p.load(s.image, s.bytes))
     return Error::malformed;
+  // R12 divides the start arena by duration. If the entire instrument
+  // fits by borrowing rolling pages, no sustained refills will be needed.
+  uint64_t rate = 0;
+  for (unsigned i = 0; i < s.zones; ++i) {
+    auto &z = p.index.zones[i];
+    rate += uint64_t(z.rate) * z.stride();
+  }
+  unsigned room = (R12_PAGES - 2) * Chunk;
+  bool fits = true;
+  for (unsigned i = 0; i < s.zones; ++i) {
+    auto &z = p.index.zones[i];
+    if (uint64_t(room) * z.rate / rate < z.frames)
+      fits = false;
+  }
+  if (fits)
+    rolling = 2;
   if (!p.cache.prime(p.index, rolling, [&](samples::Request q, uint8_t *dst) {
         return io.current(s.generation) && s.read(io, q, dst);
       }))

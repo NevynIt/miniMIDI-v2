@@ -1,26 +1,30 @@
 // Minimum loading side. Compile every TU with -DR12_PAGES=16 -DR14.
-// Feed only an idle slot. Never copy a primed Player or touch the live cache
-// on this thread. Publish completion to the render thread with release/acquire.
-#include "reader.hpp"
+#include "audio.hpp"
 #ifdef R134_FATFS
 #include "fatfs.hpp"
 r134::Fat volume;
 r134::Walker walk;
 #endif
 using namespace r134;
-struct Slot {
-  Selection s;
-  samples::Player player;
-};
 static Reader reader;
 Slot slots[2];
+Stage stage;
+
+// One storage owner. Feed only an idle slot, never either of Stage's
+// pointers. Publish completion to the render thread with release/acquire.
 Error prepare(IO io, Slot &idle, const char *path, unsigned preset,
               uint32_t id) {
-  Error e = reader.load(io, path, preset, id, idle.s);
-  return e == Error::ok ? prime(io, idle.s, idle.player) : e;
+  return idle.prepare(reader, io, path, preset, id);
 }
-// Execute on the loader, then enqueue the completed bytes with slot id,
-// generation and request. Audio owner calls cache.supply only if still pending.
+// Called by the audio owner on a successful completion. If rejected, keep
+// the pending selection out of the mix. Recycle stage.retire() when idle.
+bool accept(Slot &candidate, uint32_t wanted) {
+  return stage.activate(candidate, wanted);
+}
+void tick(int16_t *left, int16_t *right) { stage.render48(left, right); }
+// With player.request() on the audio owner, send a copy of cache.request
+// and slot generation to storage. Execute this on the loader, then enqueue
+// the completed bytes. Audio owner calls slot.supply(id,q,bytes) on success.
 bool refill(IO io, const Selection &s, samples::Request q, uint8_t *dst) {
   return s.read(io, q, dst);
 }

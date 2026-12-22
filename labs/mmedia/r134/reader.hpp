@@ -62,7 +62,7 @@ struct Job {
   Error error = Error::ok;
   Stamp source{};
   unsigned count = 0, chars = 0, tick = 0, steps = 0;
-  Page pages[5];
+  Page pages[Pages];
   Range part[parts];
   samples::File files[Files];
   Region regions[Regions];
@@ -331,11 +331,45 @@ inline Error Reader::describe(IO io, const char *path, unsigned ordinal,
 inline Error Reader::load(IO io, const char *path, unsigned ordinal,
                           uint32_t id, Selection &s) {
   s.bytes = s.zones = s.warnings = 0;
+  s.sealed = false;
   auto job = new (scratch) detail::Job(*this, io, path, id, &s);
   unsigned n;
   auto e = job->run(ordinal, &s.info, 1, n);
   if (e != Error::ok)
     s.bytes = 0;
   return e;
+}
+// Full MMI1 integrity is deliberately opt-in. Never hash a large bank in
+// the interactive path. The first pass seals, subsequent passes compare.
+inline Error Reader::audit(IO io, Selection &s) {
+  auto err = s.verify(io);
+  if (err != Error::ok)
+    return err;
+  uint32_t hashes[Files];
+  auto files = reinterpret_cast<samples::File *>(s.image + 32);
+  for (unsigned i = 0; i < s.header().files; ++i) {
+    uint32_t crc = ~0u;
+    for (uint32_t at = 0; at < files[i].size;) {
+      if (!io.current(s.generation))
+        return Error::cancelled;
+      unsigned n = std::min<unsigned>(Chunk, files[i].size - at);
+      if (!s.read(io, {i, unsigned(at), n}, scratch))
+        return Error::io;
+      crc = samples::update(crc, scratch, n);
+      at += n;
+    }
+    hashes[i] = ~crc;
+    if (s.sealed && hashes[i] != files[i].crc)
+      return Error::changed;
+  }
+  err = s.verify(io);
+  if (err == Error::ok && !s.sealed) {
+    for (unsigned i = 0; i < s.header().files; ++i)
+      files[i].crc = hashes[i];
+    reinterpret_cast<samples::Header *>(s.image)->crc =
+        ~samples::update(~0u, s.image + 12, s.bytes - 12);
+    s.sealed = true;
+  }
+  return err;
 }
 } // namespace r134

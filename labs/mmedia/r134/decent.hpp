@@ -59,7 +59,8 @@ struct DS {
       return false;
     Range f = j.part[fmt], d = j.part[data], l = j.part[smpl];
     uint8_t h[60];
-    if (f.size < 16 || !d.size || !j.get(id, f.at, h, std::min<unsigned>(f.size, 40u)))
+    if (f.size < 16 || !d.size ||
+        !j.get(id, f.at, h, std::min<unsigned>(f.size, 40u)))
       return j.fail();
     unsigned kind = u16(h), ch = u16(h + 2), bits = u16(h + 14);
     static constexpr uint8_t pcm[] = {1,   0, 0, 0,   0, 0,  16,  0,
