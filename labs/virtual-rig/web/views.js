@@ -61,7 +61,7 @@ function patchViews() {
 }
 function home(rig, playerPage = false) {
   const room=!playerPage && document.body.hasAttribute('data-midi-room')
-    ? `<a class="stageLink" href="r116/" ${blank}>APC Live ↗</a><a class="replayLink" href="r108/" ${blank}>Eight-bar replay ↗</a><a class="roomLink" href="r11/" ${blank}>MIDI room ↗</a><a class="stackLink" href="r21/" ${blank}>Stack rehearsal ↗</a><a class="rehearsalLink" href="r48/" ${blank}>Frame rehearsal ↗</a>` : ''
+    ? `<a class="stageLink" href="r116/" ${blank}>APC Live ↗</a><a class="joinLink" href="r145/" ${blank}>Join the band ↗</a><a class="replayLink" href="r108/" ${blank}>Eight-bar replay ↗</a><a class="roomLink" href="r11/" ${blank}>MIDI room ↗</a><a class="stackLink" href="r21/" ${blank}>Stack rehearsal ↗</a><a class="rehearsalLink" href="r48/" ${blank}>Frame rehearsal ↗</a>` : ''
   return heading(playerPage ? 'DSP players' : 'Virtual Rig',
     playerPage ? 'Open a player to edit its sound, inputs and sends.' : 'Open each instrument or workbench in its own tab.',
     room ? `<div class="runbox">${room}${patchViews()}${transport}</div>` : transport) +

@@ -71,7 +71,7 @@ export async function listen({port=0, baseline=false, labs=null}={}) {
     const path=pathOf(req.url.split('?')[0])
     const file=files.get(path)
     if (!allowedHost(req.headers.host) || !['GET','HEAD'].includes(req.method)) return res.writeHead(403).end()
-    if (labs && (path==='/r11'||path==='/three'||path==='/r21'||path==='/r48'||path==='/r89'||path==='/r108'||path==='/r116'))
+    if (labs && (path==='/r11'||path==='/three'||path==='/r21'||path==='/r48'||path==='/r89'||path==='/r108'||path==='/r116'||path==='/r145'))
       return res.writeHead(302,{Location:path.slice(1)+'/'+req.url.slice(req.url.split('?')[0].length)}).end()
     if (!labs && path==='/') return res.writeHead(302,{Location:base}).end()
     if (!labs && path==='/minimidi') return res.writeHead(200,{'Content-Type':'text/plain'}).end(
@@ -80,6 +80,8 @@ export async function listen({port=0, baseline=false, labs=null}={}) {
     const headers={'Content-Type':file.mime,'Cache-Control':'no-store','Content-Length':file.body.length,
       'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
       'Permissions-Policy':'microphone=(), camera=(), midi=(), usb=(), serial=(), hid=()'}
+    if (labs && path==='/r145/Join.html')
+      headers['Content-Disposition']='attachment; filename="R110-Join.html"'
     if (labs && path.startsWith('/r116/')) {
       // Only this standalone page can ask for the two native musical links.
       headers['Permissions-Policy']='microphone=(), camera=(), midi=(self), usb=(), serial=(self), hid=()'

@@ -1,0 +1,7 @@
+Join.html 325357 bytes 2e6ac1bccba0d0d94d83dad7657ffd8da2b7fe659df5c6d79e790d3e137678b7
+Saved reply checker · WASM sequence and eight negative tests passed
+Muted Chromium 134.0.6998.35
+Fake Web MIDI with external rev 6 player {"session":21,"run":1,"heldBefore":3,"heldAfter":0,"packetCount":34,"returnAttacks":1,"clockAdvanced":true,"routeUnchanged":true,"permissionDenial":true,"portLoss":true}
+File two destinations, 24 + 24 packets, 3 pedal gates released, same run and route, K8 stale turn blocked, no device requests
+Muted Chromium 134.0.6998.35
+Hosted two destinations, 24 + 24 packets, 3 pedal gates released, same run and route, K8 stale turn blocked, no device requests

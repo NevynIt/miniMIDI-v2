@@ -140,10 +140,10 @@ API const char *inspect() {
   static char out[1024];
   snprintf(
       out, sizeof out,
-      R"({"ms":%u,"playing":%u,"run":%u,"position":%llu,"panic":%u,"show":%u,"page":%u,"master":%u,"published":%u,"held":%u,"down":%u,"keys":%u,"pedal":%u,"notes":%u,"pads":%u,"pc":%u,"attacks":%u,"clips":%u,"conflicts":%u,"drops":%u,"session":%u,"keyOwner":%u,"panelOwner":%u,"route":%u,"peak":%u,"lastPeak":%u,"nz":%u,"hash":%u,"crc":%u,"flash":%u})",
+      R"({"ms":%u,"playing":%u,"run":%u,"position":%llu,"panic":%u,"show":%u,"page":%u,"master":%u,"published":%u,"held":%u,"gates":%u,"down":%u,"keys":%u,"pedal":%u,"notes":%u,"pads":%u,"pc":%u,"attacks":%u,"clips":%u,"conflicts":%u,"drops":%u,"session":%u,"keyOwner":%u,"panelOwner":%u,"route":%u,"peak":%u,"lastPeak":%u,"nz":%u,"hash":%u,"crc":%u,"flash":%u})",
       ticks, unsigned(t.playing), unsigned(t.run),
       (unsigned long long)t.position, unsigned(m.panic), unsigned(p.showing),
-      unsigned(p.p.page), unsigned(m.song.master), travel::master.load(), held,
+      unsigned(p.p.page), unsigned(m.song.master), travel::master.load(), held, travel::delta.held.load(),
       down, keys, unsigned(m.pedal[0] || m.pedal[m.direct + 2]),
       engine.stats.notes, engine.stats.pads, engine.stats.pc, attacks, clips,
       p.conflicts, unsigned(m.drops) + host.count[r96::slot(Origin::Pc)].drops,

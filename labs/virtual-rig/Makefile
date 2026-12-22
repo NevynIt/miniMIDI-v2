@@ -14,7 +14,7 @@ assets: web/lib/audio.wasm web/lib/engine.js
 bundle: assets
 	python3 tools/bundle.py
 
-.PHONY: rehearsal stack patch-views stage check-stage replay check-replay
+.PHONY: rehearsal stack patch-views stage check-stage replay check-replay join check-join
 stack:
 	$(MAKE) -C r21 all
 
@@ -23,6 +23,15 @@ rehearsal:
 
 patch-views:
 	$(MAKE) -C r89 bundle
+
+join:
+	bash r145/build.sh
+	node r145/prove.mjs | diff -u r145/results/fixture.json -
+	python3 r145/bundle.py
+
+check-join: join
+	node r145/review.test.mjs
+	node r145/browser.cjs
 
 replay:
 	bash r108/build.sh
@@ -43,21 +52,22 @@ check-stage: stage
 	node r116/play.test.mjs | diff -u r116/results/play.json -
 	node r116/browser.cjs
 
-serve: assets stack rehearsal patch-views stage replay
+serve: assets stack rehearsal patch-views stage replay join
 	$(MAKE) -C r11 build
 	node build/r11/hosted.mjs
 
-check-sound: assets stack rehearsal patch-views stage replay
+check-sound: assets stack rehearsal patch-views stage replay join
 	$(MAKE) -C r11 build
 	node tests/sound.cjs
 
-check-hosted: assets stack rehearsal patch-views stage replay
+check-hosted: assets stack rehearsal patch-views stage replay join
 	$(MAKE) -C r11 build
 	cd build/r11 && node hosted-test.cjs
 	cd r48 && node browser.cjs --hosted
 	cd r89 && node browser.cjs --hosted
 	node r116/browser.cjs --hosted
 	node r108/browser.cjs --hosted
+	node r145/browser.cjs --hosted
 
 web/lib:
 	mkdir -p $@

@@ -1,4 +1,4 @@
-import {Contacts,requestPorts} from '../r116/midi.mjs'
+import {Contacts} from '../r116/midi.mjs'
 import {score,phraseKeys,note,pedal,encoder} from './player.mjs'
 
 // A deliberately smaller subset than the general R116 APC browser.
@@ -64,14 +64,14 @@ export class Client {
     // Never queue a future MIDI attack in the OS. Abort a suspended page
     // instead of compressing a sequence of late notes into one burst.
     if(this.pending.length && now-this.pending[0][0]>120) {
-      this.release()
+      this.leave()
       this.report('Phrase interrupted. Check the MIDI page before retrying.')
       return
     }
     while(this.pending.length && this.pending[0][0]<=now) {
       const [,port,bytes]=this.pending.shift()
       if(!this.send(port,bytes)) {
-        this.release()
+        this.leave()
         this.report('Phrase stopped. Check the player and MIDI page.')
         return
       }
@@ -81,7 +81,8 @@ export class Client {
     if(!this.link || this.pending.length || this.contacts.held.size) return
     const keys=phraseKeys.slice(0,3)
     const packets=[pedal(true),...keys.map(n=>note(n,88)),...keys.map(n=>note(n,0))]
-    for(const bytes of packets) if(!this.send(0,bytes)) { this.release();return }
+    for(const bytes of packets) if(!this.send(0,bytes)) { this.release();return false }
+    return true
   }
   // Optimistic comparison only for a model where state is observable. No
   // revision token exists on native R110. Never retry a relative turn.
@@ -109,6 +110,8 @@ export async function nativeLink(access,keys,panel,onLoss) {
      !available.includes(keys) || !available.includes(panel))
     throw Error('Choose distinct R110 Keys and Panel outputs.')
   const ports=[keys,panel]
+  if(/^(.+) MIDI 2$/i.test(keys.name) && keys.name.replace(/2$/,'1')===panel.name)
+    throw Error('The numbered MIDI outputs appear reversed. Check the cable mapping.')
   let closed=false
   const changed=()=>{if(!closed && ports.some(p=>p.state!=='connected')) onLoss()}
   function close() {
@@ -123,9 +126,11 @@ export async function nativeLink(access,keys,panel,onLoss) {
     for(const port of ports) await port.open()
     if(ports.some(p=>p.state!=='connected')) throw Error('R110 disconnected during join.')
     for(const port of ports) port.addEventListener('statechange',changed)
-    return {name:'MIDI',close,write(port,bytes) {
-      if(closed || !allowed(port,bytes) || ports[port].state!=='connected') return false
+    return {name:'MIDI',close,sent:[0,0],write(port,bytes) {
+      if(closed || !allowed(port,bytes) || ports[port].state!=='connected') throw Error('Missing output')
       ports[port].send(bytes)
+      this.sent[port]++
+      this.last=bytes.map(b=>b.toString(16).padStart(2,'0')).join(' ')
       return true
     }}
   } catch(e) {close();throw e}
