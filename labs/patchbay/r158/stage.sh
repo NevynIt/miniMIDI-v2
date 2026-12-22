@@ -20,7 +20,7 @@ temp=$(mktemp -d)
 trap 'rm -rf "$temp"' EXIT
 out="$temp/pin"
 mkdir -p "$out/inputs"
-git archive "$revision:labs/patchbay/r158" | tar -xf - -C "$out"
+git -C ../../.. archive "$revision:labs/patchbay/r158" | tar -xf - -C "$out"
 git show "$revision:LICENSE" > "$out/LICENSE"
 printf 'labs/patchbay %s\n' "$revision" > "$out/REVISION"
 python3 -B "$out/inputs.py" "$temp/derived"
