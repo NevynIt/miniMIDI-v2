@@ -1,0 +1,11 @@
+bcm2708-rpi-zero.dtb 6754e5cabb0d70ad2939ac7c51dff5c6e703092cc8a2bdf08c3c2cabfd23267f
+spi0_pins (9, 10, 11)
+spi0_cs_pins (8, 7)
+i2s (18, 19, 20, 21)
+sdhost-gpio48 (48, 49, 50, 51, 52, 53)
+bcm2710-rpi-zero-2-w.dtb 14459de216e3d3a9455d69cc0ef182b27b63b1223a0f84ae7cd9e52092f77524
+spi0_pins (9, 10, 11)
+spi0_cs_pins (8, 7)
+i2s (18, 19, 20, 21)
+sdhost-gpio48 (48, 49, 50, 51, 52, 53)
+screen.py 8e436c3989662648058affad7fb77de49855401a399486c0c110957558631236

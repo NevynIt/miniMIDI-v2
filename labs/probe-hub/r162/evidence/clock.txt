@@ -1,0 +1,9 @@
+R160 frame=27839 step=4 first=1 held=1
+R160 frame=27840 step=5 first=5 held=1
+R160 frame=51839 step=8 first=5 held=1
+R160 frame=51840 step=9 first=9 held=1
+R160 frame=195839 step=32 first=29 held=1
+R160 frame=195840 step=1 first=1 held=1
+R160 frame=195840 step=24 first=21 held=1
+R160 frame=195840 step=3 first=1 held=1
+R160 follow, paired edit on step 4, overview, stopped browse and length refusal passed
