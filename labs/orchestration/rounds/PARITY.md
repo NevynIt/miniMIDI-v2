@@ -8,6 +8,12 @@ One portable performance implementation, one portable project format and the sam
 
 The common reference is an exported performance plus timestamped actions. Use it for every target. Start with no peripherals, discover a keyboard and APC, swap virtual and attached endpoints, play split parts and channel 10 drums, change a patch on one surface and see the other follow, then disconnect with keys held. Use native and VM instruments and effects, a streamed sample, a sequenced phrase, a recorded audio loop and an overdub with a different instrument. Save, restart and reload the project on another build. Include a constrained run, refusal and recovery, release and Panic. Demonstrate meaningful sound with digital evidence and prove routing, applied state, feedback and quiet release. Compare event traces exactly where deterministic, audio with appropriate tolerances. Distinguish built, simulated, emulated and physically verified. Never report emulated timing as device polyphony.
 
+## Sequencer page follow
+
+Jill wants every paged sequencer view to follow playback automatically. In the APC Steps view time runs down the four rows. When playback moves from step 4 to 5, show steps 5–8 with the first row active and the second beat selected. Continue at each page crossing and follow loop wrap and transport jumps using the applied playhead. Use the actual window size on each surface. Leave a fully visible pattern, such as the 32-step view, on screen. Update the time window only, without switching the user's view, changing the selected instrument or moving playback. Preserve manual browsing when stopped and keep held edits and releases paired across boundaries.
+
+R157 owns shared APC behaviour, R160 supplies transport position, and R164 and all target owners carry it into physical controllers, simulated controllers and independently drawn step views. R171 checks visible page, playhead and feedback during forward crossings, wrap, jumps and stopped editing in the common replay.
+
 ## Starting points
 
 - P85 Wrap on labs/p85-wrap c687c5a, including live MIDI mirroring. Original chart /mnt/data/P85-wrap-manual.pdf. APC on labs/apc-emulator ca7af6f, Pocket, performance panel, R101, R135, R150 and shared key lights. Android on labs/android c9a3cf9 with the R154 WebView fixes. Use git show or git archive on a pinned revision to consume another owner's work.

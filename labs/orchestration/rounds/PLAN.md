@@ -1454,7 +1454,7 @@ Requires R152 R150
 
 Resources offline
 
-Read primary PARITY.md. Deliver the common portable APC surface using the current panel and real and simulated APC protocol. Preserve the playable pages, step view, pads, knobs, navigation, layers, key colours and feedback from applied state. Demonstrate page changes, disconnect and control from a second surface without losing the performance. Give the common player the same controller behaviour for a physical device or a screen.
+Read primary PARITY.md. Deliver the common portable APC surface using the current panel and real and simulated APC protocol. Preserve the playable pages, step view, pads, knobs, navigation, layers, key colours and feedback from applied state. Demonstrate page changes, disconnect and control from a second surface without losing the performance. Give the common player the same controller behaviour for a physical device or a screen. Include automatic playhead page following from PARITY.md in the portable player and current web APC views.
 
 ## R158 | patchbay | L | Discover and patch physical and simulated devices through the same graph
 
@@ -1478,7 +1478,7 @@ Requires R141
 
 Resources offline
 
-Read primary PARITY.md. Own reusable timing, sequence, audio tape and overdub support. Play a recorded loop after freeing the original instrument, play another instrument, overdub and recover. Demonstrate transport, sync, persistence, constrained buffers, storage streaming, end-of-loop continuity and clean failure. Hand the common player the tested implementation.
+Read primary PARITY.md. Own reusable timing, sequence, audio tape and overdub support. Play a recorded loop after freeing the original instrument, play another instrument, overdub and recover. Demonstrate transport, sync, persistence, constrained buffers, storage streaming, end-of-loop continuity and clean failure. Hand the common player the tested implementation. Expose the applied transport position for shared sequencer page following in PARITY.md.
 
 ## R161 | object-store | L | Load the same project and samples from any available storage
 
@@ -1510,7 +1510,7 @@ Requires R156 R157 R158 R159 R160 R161
 
 Resources offline
 
-Read primary PARITY.md. Own common integration. Deliver one working portable runtime consuming all six handoffs, including a saved reference project and deterministic input replay usable by every target owner. Resolve real interface mismatches. Verify native, WebAssembly and constrained RP builds. Show full musical behaviour, resource admission and failure recovery. Publish the exact common revision and runnable reuse instructions in the handoff.
+Read primary PARITY.md. Own common integration. Deliver one working portable runtime consuming all six handoffs, including a saved reference project and deterministic input replay usable by every target owner. Resolve real interface mismatches. Verify native, WebAssembly and constrained RP builds. Show full musical behaviour, resource admission and failure recovery. Publish the exact common revision and runnable reuse instructions in the handoff. Include the four-row sequencer page-follow test from PARITY.md in the common replay.
 
 ## R165 | mmedia | L | Ship Waveshare RP2040-PiZero with the common player and HAT
 
@@ -1566,4 +1566,4 @@ Requires R165 R166 R167 R168 R169 R170
 
 Resources offline
 
-Read primary PARITY.md. Independently validate the nine target artifacts, common project interchange, controls, discovery, recovery, resource reports and musical results. Resolve integration discrepancies with their owners through the ledger. Produce one navigable release index with runnable artifacts, checksums, source revisions, evidence and honest per-target limits. Hold unresolved parity failures for correction.
+Read primary PARITY.md. Independently validate the nine target artifacts, common project interchange, controls, discovery, recovery, resource reports and musical results. Resolve integration discrepancies with their owners through the ledger. Produce one navigable release index with runnable artifacts, checksums, source revisions, evidence and honest per-target limits. Hold unresolved parity failures for correction. Verify automatic sequencer page following across all relevant surfaces as specified in PARITY.md.
