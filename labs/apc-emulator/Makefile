@@ -145,3 +145,10 @@ check-sampled: sampled build/r78/native
 .PHONY: check-file-pads
 check-file-pads: surfaces sampled
 	node tests/file-pads.cjs
+
+.PHONY: r101-web
+r101-web:
+	bash r101/web.sh
+ifneq (,$(wildcard $(EMXX)))
+serve: r101-web
+endif

@@ -1,0 +1,15 @@
+bar=1 stereo=4f8af372 hits=19
+bar=2 stereo=8bc647ed hits=37
+bar=3 stereo=d1fa66f7 hits=52
+bar=4 stereo=831ce6b8 hits=67
+bar=5 stereo=dac74c78 hits=73
+bar=6 stereo=8b32d1e7 hits=79
+bar=7 stereo=6445e54f hits=94
+bar=8 stereo=831ce6b8 hits=109
+show=768000 stereo=2e57a821 peak=14113 rails=0 flash=109 drops=0 stopped=1
+mono=e9038ef5 monitorPeak=13972
+R95 gate, stopped factory, no-host show, native Keys + pedal + K8 + detach OK
+DMA stall model, both banks purged, 1000 busy polls, zero prime, stale rearm rejected
+Shift + Record, detach through scripted chord, replay K8, early Stop OK
+modelled mk2 and Sim lamps=165 stale=33 injected full-lane drops=1 panic=2 fresh Play OK
+bad flash bank -> synth OK

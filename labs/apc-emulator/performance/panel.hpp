@@ -17,11 +17,18 @@ enum Page {
   Edit,
   Detail,
   Home,
-  Name
+  Name,
+#ifdef APC_R135
+  Library,
+#endif
 };
 constexpr const char *pages[] = {
     "MIDI",  "Audio", "Mixer",  "Scenes", "Steps",    "Play",  "Voice",
-    "Files", "FX",    "Macros", "Edit",   "32 steps", "Pages", "Name"};
+    "Files", "FX",    "Macros", "Edit",   "32 steps", "Pages", "Name",
+#ifdef APC_R135
+    "Library",
+#endif
+};
 constexpr const char *modes[] = {"Clip Stop", "Solo", "Mute", "Rec Arm",
                                  "Select"};
 constexpr const char *knobs[] = {"Volume", "Pan", "Send X", "Device", "Send Y"};
@@ -46,7 +53,12 @@ struct Rig {
 struct Panel {
   enum Brightness : byte { Uniform, Octave, Velocity };
   Music m;
-  Snapshot files[8]{};
+#ifdef APC_R110
+  static constexpr int saveSlots = 2;
+#else
+  static constexpr int saveSlots = 8;
+#endif
+  Snapshot files[saveSlots]{};
   Rig macros[8]{};
   byte occupied = 0;
   int saveVersion = 0, saveIndex = 0;
@@ -87,6 +99,9 @@ struct Panel {
   void say(const char *s) { snprintf(msg, sizeof msg, "%s", s); }
   bool stepsPage() const { return page == Steps || page == Detail; }
   int keyTarget() const {
+#ifdef APC_R135
+    if (page == Library) return 2;
+#endif
     if (page == Play)
       return 0;
     return stepsPage() || page == Device || page == FX ? t : -1;
@@ -146,8 +161,14 @@ struct Panel {
       say("");
   }
   void setPage(int next) {
+#ifdef APC_R135
+    if (next < 0 || next > Library) return;
+    if (page == Library && next != Library) m.library.gesture(r135::Key::Close);
+    if (page != Library && next == Library) m.library.gesture(r135::Key::Open);
+#else
     if (next < 0 || next > Name)
       return;
+#endif
     armingLine = false;
     clearStep();
     layerPad = confirm = action = -1;
@@ -277,6 +298,15 @@ struct Panel {
       return;
     if (shift)
       used = true;
+#ifdef APC_R135
+    if (page == Library && i < 7) {
+      if (i < 3)
+        m.library.gesture(i == 0 ? r135::Key::Move : i == 1 ? r135::Key::Page
+                                                            : r135::Key::Bank,
+                          delta);
+      return;
+    }
+#endif
     int speed = shift ? 1 : 3;
     auto &s = m.song.strip[bank == 3 ? t : i];
     byte *dest = &m.song.master;
@@ -561,6 +591,7 @@ struct Panel {
   }
   void file(int i) {
     int r = i / 8, c = i % 8;
+    if (page == Files && r <= 2 && c >= saveSlots) return;
     if (page == Name) {
       int len = strlen(name);
       char key = apc::files::layout[coord(i)];
@@ -752,7 +783,22 @@ struct Panel {
       return;
     }
     switch (page) {
+#ifdef APC_R135
+    case Library: {
+      using K = r135::Key;
+      constexpr K bottom[] = {K::Back, K::Page, K::Page, K::Bank,
+                              K::Bank, K::Builtin, K::Cancel, K::Enter};
+      if (i < 32)
+        m.library.gesture(K::Pick, i);
+      else
+        m.library.gesture(bottom[c], c == 1 || c == 3 ? -1 : 1);
+      break;
+    }
+#endif
     case Home:
+#ifdef APC_R135
+      if (i == 12) setPage(Library);
+#endif
       if (i <= Detail)
         setPage(i);
       break;
@@ -898,6 +944,19 @@ struct Panel {
         (cable == 1 || status != 192))
       return;
     if (cable != 1) {
+#ifdef APC_R135
+      if (!cable && page == Library) {
+        auto &b = m.library;
+        if (status == 192) {
+          b.gesture(r135::Key::Program, int(b.bank * 128 + n));
+          return;
+        }
+        if (status == 176 && (n == 0 || n == 32)) {
+          b.bank = n ? ((b.bank & ~127u) | v) : ((b.bank & 127u) | (v << 7));
+          return;
+        }
+      }
+#endif
       if (status == 176 && n == 123) {
         lost();
         return;
@@ -946,6 +1005,14 @@ struct Panel {
         side(n - 82);
     } else if (n >= 64 && n < 72) {
       int c = n - 64;
+#ifdef APC_R135
+      if (page == Library && c < 4) {
+        using K = r135::Key;
+        m.library.gesture(c < 2 ? K::Move : c == 2 ? K::Back : K::Enter,
+                          c == 0 ? -1 : 1);
+        return;
+      }
+#endif
       if (!shift)
         track(c);
       else if (c < 4) {
@@ -997,6 +1064,25 @@ struct Panel {
   }
   int lamp(int i) const {
     auto &s = m.song;
+#ifdef APC_R135
+    if (page == Home && i == 12) return 0x962d;
+    if (page == Library && i < 44) {
+      auto lights = m.library.mail.lamps.load(std::memory_order_relaxed);
+      if (i >= 40) return 0x9001;
+      if (i >= 32) {
+        constexpr int colors[] = {3, 37, 37, 49, 49, 21, 5, 33};
+        if (i == 32 && !(lights & (1u << 28))) return 0x9000;
+        if ((i == 33 || i == 34) && !(lights & (1u << (i-7)))) return 0x9000;
+        if ((i == 35 || i == 36) && !(lights & (1u << 25))) return 0x9000;
+        if (i == 39 && (lights & (1u << 24))) return 0x9e09;
+        return 0x9600 | colors[i-32];
+      }
+      if (unsigned(i) >= (lights & 63)) return 0x9000;
+      bool focused = unsigned(i) == ((lights >> 6) & 63);
+      bool playing = unsigned(i) == ((lights >> 12) & 63);
+      return (focused ? 0x9600 : 0x9100) | (playing ? 21 : focused ? 3 : 41);
+    }
+#endif
     if (i >= 40) {
       int v = 0;
       if (i < 48) {
@@ -1175,7 +1261,8 @@ struct Panel {
     } else if (page == Edit)
       col = i == 0 ? 37 : i == 1 ? 21 : i == 2 ? 5 : i == 39 ? 3 : 0;
     else if (page == Files)
-      col = !r                           ? 37
+      col = c >= saveSlots && r <= 2 ? 0
+            : !r                         ? 37
             : r <= 2 && files[c].name[0] ? (r == 1 ? 21 : 49)
             : i == 39                    ? 3
                                          : 0;
