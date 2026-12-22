@@ -1,0 +1,8 @@
+   text	   data	    bss	    dec	    hex	filename
+   7221	     16	      0	   7237	   1c45	adapter.o
+48k stereo S16 frames=131088 hash=e37c1b71 notes=4 recovery_peak=998 held=0 xruns=0
+Surface=112 State=72 Display=2100
+   text	   data	    bss	    dec	    hex	filename
+   7137	     32	      0	   7169	   1c01	adapter.o
+48k stereo S16 frames=131088 hash=e37c1b71 notes=4 recovery_peak=998 held=0 xruns=0
+Surface=120 State=72 Display=2100

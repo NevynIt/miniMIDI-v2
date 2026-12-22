@@ -1,5 +1,7 @@
 # Pico Debug Hub
 
+[**R162 · LCD HAT player and controls**](r162/README.md) · [Zero header wiring](r162/WIRING.md) · Offline adapters, six display captures and player replay. The RP2040-PiZero needs an isolated adapter.
+
 **[Use the wired R9 bench](../environment/BENCH.md)** · The shared guide has the port map, console checks, Delta updater and handoff commands.
 
 [**R111 · Frozen R9 handoff**](r111/README.md) · [One-page player card](r111/field-card.pdf) · [Live checklist](https://ai.dweomyr.it/minimidi/probe-hub/#r111). Alpha is on APC Live R110 rev 6 in Panic. Use flash or a resident preset for the demo. Two long Decent Sampler tails dropped out. Earlier R113 and R131 entries are historical.

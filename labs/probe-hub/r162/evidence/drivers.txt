@@ -1,0 +1,3 @@
+mode=1 startup, conflict, unavailable, pixels, key, SPI failure and cleanup passed
+mode=2 startup, conflict, unavailable, pixels, key, SPI failure and cleanup passed
+mode=3 startup, conflict, unavailable, pixels, key, SPI failure and cleanup passed
