@@ -1,0 +1,55 @@
+g++ (Debian 12.2.0-14+deb12u1) 12.2.0
+v22.24.0
+0 part 2 90 66 90
+5000 GM 0 90 36 90
+5000 GM 0 80 36 0
+29000 GM 0 90 38 90
+29000 GM 0 80 38 0
+36000 part 2 80 66 0
+Profile roundtrip, refusal, alternate surface, disconnect and reload passed. Profile 3952 B, wire 3867 B max
+Contact and take overflow, rollback, recovery and panic passed
+6000 sixteenth deadlines and 72% gates exact at 137 BPM, 44.1/48/96 kHz
+80,000 seeded mixed actions passed
+Surface 10704 B, event 16 B
+Host workload: 60 s / 1 ms blocks, 4 keys, 5 loops, 3750 strip polls: 4.230 ms total; max 15 events/block, checksum 491900128
+Reference match: 53574 rows including 48840 key views and 957 state snapshots
+ASan + UBSan passed
+Live mirror and optional strip match: 62 Chromium snapshots × 88 keys, pedals, channel and velocity
+emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.64 (a1fe3902bf73a3802eae0357d273d0e37ea79898)
+Native and WebAssembly traces byte-identical
+Native ↔ WASM profile exchange: G major, preset 1 and recorded loop replayed after restart, 202 bytes
+Native and WASM Pocket PCM match: 576000 stereo frames at 48000 Hz, 129 attacks, peak 10369 final 250 ms silent
+Pocket stereo · 12 s · 129 attacks · 2 s peaks [ 6852, 6778, 7542, 7188, 10369, 108 ] · final 250 ms silent
+Original 4 ms poll: 258 matching note events, max attack delta 144 frames, release delta 240 frames. PCM difference RMS 0.003392 FS
+arm-none-eabi-g++ (15:12.2.rel1-1) 12.2.1 20221205
+   text	   data	    bss	    dec	    hex	filename
+  13974	      4	  10696	  24674	   6062	out/cortex-m0plus.o
+  15782	      4	  10696	  26482	   6772	out/cortex-m0plus.elf
+00000000 00000004 b (anonymous namespace)::checksum
+00000008 000029c0 b (anonymous namespace)::surface
+Largest static stack frames, excluding callees
+p85.hpp:729:8:void p85::Surface::arp(int)	192	static
+cost.cpp:12:21:uint32_t exercise(uint64_t, uint8_t*, unsigned int, p85::Profile*)	112	static
+p85.hpp:477:8:void p85::Surface::value(p85::Byte)	64	static
+p85.hpp:511:8:void p85::Surface::program(int)	64	static
+p85.hpp:778:8:void p85::Surface::tick()	64	static
+Undefined imports
+__aeabi_idiv __aeabi_idivmod __aeabi_ldivmod __aeabi_llsl __aeabi_llsr __aeabi_lmul __aeabi_uidiv __aeabi_uidivmod __aeabi_uldivmod __gnu_thumb1_case_uhi __gnu_thumb1_case_uqi memcpy memset
+   text	   data	    bss	    dec	    hex	filename
+  13190	      4	  10696	  23890	   5d52	out/cortex-m33.o
+  14410	      4	  10696	  25110	   6216	out/cortex-m33.elf
+00000000 00000004 b (anonymous namespace)::checksum
+00000008 000029c0 b (anonymous namespace)::surface
+Largest static stack frames, excluding callees
+p85.hpp:729:8:void p85::Surface::arp(int)	192	static
+cost.cpp:12:21:uint32_t exercise(uint64_t, uint8_t*, unsigned int, p85::Profile*)	112	static
+p85.hpp:477:8:void p85::Surface::value(p85::Byte)	72	static
+p85.hpp:511:8:void p85::Surface::program(int)	72	static
+p85.hpp:870:8:void p85::Surface::release(uint16_t, bool)	64	static
+Undefined imports
+__aeabi_ldivmod __aeabi_uldivmod memcpy memset
+84640f9f115e3ac0679b0efef9bc17424aaf77ff2154367649c2720a57d4d04d  ../wrap.js
+7216a2b64b496c8508011fa4d84579ddcbabbbd79ff8599b3596b01a66dc58cd  ../web/index.html
+deefa97c52fc785ce996a76966f6e5c146d584bc7c8023cd2d82ab4948febe85  out/actions.txt
+97bb22c7814a4a73260da3b14cd983bc9412c268ac9c9b42f384a6af454a3b01  out/trace.txt
+0e8affd1c8bbfefd2e6294fd8fbd8eeb3df8620d45415c5c8fa9da736b71833e  out/performance.wav
