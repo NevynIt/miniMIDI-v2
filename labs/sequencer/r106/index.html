@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two bars clear · miniMIDI Sequencer</title>
+<meta name="theme-color" content="#101316"><link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap top">
+  <a class="brand" href="/minimidi" aria-label="miniMIDI Labs index"><svg viewBox="0 0 42 32" width="32" height="28" fill="currentColor" aria-hidden="true"><rect x="2" y="12" width="6" height="18" rx="3"/><rect x="12" y="3" width="6" height="21" rx="3"/><rect x="22" y="9" width="6" height="21" rx="3"/><rect x="32" y="2" width="6" height="16" rx="3"/></svg>miniMIDI</a>
+  <a class="desk" href="./">Sequencer</a>
+  <!-- SOUND -->
+</div></header>
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <div class="kicker"><i></i> APC Live rehearsal <span>120 BPM</span> <span>4/4</span></div>
+      <h1>Two bars clear<span>.</span></h1>
+      <p>Follow a Dm7 chord into a loop. Hear the beat drop out and come back.</p>
+    </div>
+    <svg id="keys" viewBox="0 0 304 96" aria-hidden="true"></svg>
+  </div>
+  <section class="deck" aria-label="Eight-bar performance">
+    <div class="transport">
+      <button id="play" class="primary" type="button" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2L18 10L4 18Z"/></svg><span>Play</span></button>
+      <button id="reset" type="button" aria-label="Back to start" title="Back to start" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h2v14H3zM17 3L6 10l11 7z"/></svg></button>
+      <div class="readout"><span id="time">0.00</span><small> / 16 s</small></div>
+      <label class="picker">Listen to
+        <select id="pass" disabled>
+          <option value="0">Full band</option>
+          <option value="1">Kit + Bass</option>
+          <option value="2">Reed only</option>
+          <option value="3">Echo at the break</option>
+          <option value="4">Echo at the return</option>
+          <option value="5">Panic test</option>
+          <option value="6">Synth fallback</option>
+          <option value="7">Full sample bank</option>
+        </select>
+      </label>
+      <button id="wav" type="button" title="Download the selected 16-second stereo render" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9 2h2v8l3-3 1.4 1.4L10 14 4.6 8.4 6 7l3 3zM3 14v2h14v-2h1v4H2v-4z"/></svg>WAV</button>
+    </div>
+
+    <div class="score">
+      <div class="left">
+        <small>Bars</small>
+        <div>Kit</div><div>Bass</div><div>Pad</div><div>Reed</div><div>Keys</div><div>Mix</div>
+      </div>
+      <div class="roll">
+        <div class="cues" role="group" aria-label="Cue a section of this render">
+          <button type="button" data-f="0"><small>01–02</small>Record</button>
+          <button type="button" data-f="192000"><small>03–04</small>Loop</button>
+          <button type="button" data-f="384000"><small>05–06</small>Break</button>
+          <button type="button" data-f="576000"><small>07–08</small>Return</button>
+        </div>
+        <div class="plot">
+          <svg id="score" viewBox="0 0 1024 260" preserveAspectRatio="none" role="img" aria-label="Kit and Bass rest in bars five and six. Recorded Reed repeats under a four-key live chord in the last bars."></svg>
+          <div id="head"></div>
+          <input type="range" id="position" min="0" max="768000" step="1" value="0" aria-label="Frame in rendered performance" disabled>
+        </div>
+      </div>
+    </div>
+    <div class="strip">
+      <span class="lights"><span id="kit">Kit</span><span id="bass">Bass</span></span>
+      <span id="action">Preparing the player…</span>
+      <span id="frame">0 fr</span>
+    </div>
+  </section>
+  <section class="card" aria-label="Recorded phrase">
+    <div class="caption"><div class="kicker">Reed · Clip E</div><h2>One take, four notes</h2>
+      <p>Each key lands 1 ms behind the grid. The clip brings it back on the step.</p>
+    </div>
+    <div id="cells"></div>
+  </section>
+  <details>
+    <summary>Play it on the APC</summary>
+    <div class="manual">
+      <p>Start from a fresh factory set. Tap Shift alone to pick a page. Count pads from the top left. Use the default Clip Stop mode.</p>
+      <p><b>Prepare Reed E.</b> In Macros choose bottom pad 6 for 120 BPM. In Scenes choose bottom pad 3. Empty clips cannot launch, so add a temporary step in 32 steps with bottom pad 8. Return to Scenes, launch bottom pad 3 and press Stop. In 32 steps tap bottom pad 8 again to erase it. Wait a second. The setup briefly starts the band, so keep its output muted.</p>
+      <ol>
+        <li><b>Record.</b> Choose Voice, then top pad 3. Press Play then Record. Play the four notes at the steps above. Tap Record again on beat 4 of bar 2.</li>
+        <li><b>Loop.</b> Sweep Tone with knob 1. On beat 3 of bar 4 tap Kit and Bass on the track row.</li>
+        <li><b>Break.</b> On beat 3 of bar 6 tap the same two dark buttons.</li>
+        <li><b>Return.</b> Hold D4 F4 A4 C5 just before bar 8. Pedal down, lift the keys, release the pedal and press Stop at the next downbeat.</li>
+      </ol>
+    </div>
+  </details>
+  <details id="grid">
+    <summary>Why play one millisecond late?</summary>
+    <div class="proof">
+      <p>Hit D4 exactly on Play and the live key and the clip both strike. Wait one millisecond and the clip waits for the next loop. Here are four runs of the local player.</p>
+      <table>
+        <thead><tr><th>Key down</th><th>Clip during capture</th><th>First repeat</th></tr></thead>
+        <tbody id="grid-results"></tbody>
+      </table>
+      <p>Half a step lasts 62.5 ms. A key at 62 ms lands on step 1. At 63 ms it lands on step 2 and the clip can still play it in this pass.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Timing, checks and files</summary>
+    <div class="proof">
+      <p>The local APC Live player renders the whole performance in WASM. The bar buttons cue that render. No connected controller, board or SD card is needed.</p>
+      <p id="result"></p>
+      <p>At 48 kHz the rhythm section rests from frame 384,000 through 575,999. Stop cuts the mix at 768,000. The separate Panic test cuts at 672,096 during the held chord. Three previously scheduled note-offs still arrive internally. The output stays silent.</p>
+      <div id="downloads"></div>
+    </div>
+  </details>
+  <footer><span>R106 · Offline digital render</span><span>48 kHz · Stereo · 16 bit</span></footer>
+</main>
+<script src="live.js"></script>
+<script src="page.js"></script>
+</body></html>

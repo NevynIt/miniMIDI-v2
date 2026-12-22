@@ -9,6 +9,12 @@
 
 **Stock boards** · [Download Pico · RP2040](artifacts/sequencer-pico-rp2040.uf2) · [Download Pico 2 · RP2350](artifacts/sequencer-pico2-rp2350.uf2)
 
+**R141 · Tape relay** · [Loop the band and overdub Felt and Glass](https://ai.dweomyr.it/minimidi/sequencer/tape.html) · [Play and verify](r141/README.md)
+
+**R125 · After you** · [Trade takes and edit Delta’s reply](https://ai.dweomyr.it/minimidi/sequencer/after-you.html) · [Play and verify](r125/README.md) · [Editable timing](r125/fixtures/played-grid.json) · [R122 canon](r125/CANON.md)
+
+**R106 · Two bars clear** · [Play the APC Live rehearsal](https://ai.dweomyr.it/minimidi/sequencer/rehearsal.html) · [Player card and results](r106/README.md) · [Portable score](r106/rehearsal.hpp) · [Timed controls](r106/fixtures/score.csv)
+
 **R92 · Memory** · [Patch and recover eight bars](https://ai.dweomyr.it/minimidi/sequencer/memory.html) · [Firmware interface and proof](r92/README.md) · [Editable take](r92/fixtures/memory-1.json) · [Timed MIDI](r92/fixtures/replay.csv)
 
 **R83 · NIGHT 8 on YD A** · [Inspect the first late block](https://ai.dweomyr.it/minimidi/sequencer/r83.html) · [Results and replay](r83/README.md) · [Board timing](r83/results/timing.csv) · [Timed MIDI](r83/results/midi.csv)
@@ -68,7 +74,8 @@ From `labs/sequencer` in the Labs environment, use `make serve`. Open [port 8110
 |---|---|
 | `make native` | C++17 replay tool and tests. Try `printf 'load 1 71\nplay\nadvance 48000\n' \| build/replay`. |
 | `make web` | Emscripten, C++20 and Python build the full workbench and the standalone files `dist/miniMIDI-sequencer.html` and `dist/night-train.html`. |
-| `make sound-check` | Refresh all ten pages from the existing web builds and check the monitor and navigation in muted Chromium. `make refresh-web` only rebuilds the pages. |
+| `make r106` | Compare native and WASM APC Live takes, cross-compile the digital consumer, verify the offline page in muted Chromium and install the demo locally. |
+| `make sound-check` | Refresh all installed pages from the existing web builds and check the monitor and navigation in muted Chromium. `make refresh-web` only rebuilds the pages. |
 | `make performance` | Render one 16-bar loop to `build/night-train.s16` as stereo 48 kHz signed 16-bit PCM. |
 | `make night-train` | Compare native and WebAssembly audio, then exercise the offline controller and browser performance in Chromium. |
 | `make score-page` | Run the Ensemble adapter and UI against the local C++ core. See the [handoff](ensemble/HANDOFF.md) for the reduced build. |

@@ -23,7 +23,7 @@ build/replay: $(ADAPTER) $(HEADERS) $(PROJECT) examples/grooves.hpp | build
 	$(CXX) $(CXXFLAGS) -Iexamples $(ADAPTER) -o $@
 build/engine.js: $(ADAPTER) $(HEADERS) $(PROJECT) examples/grooves.hpp | build
 	em++ $(CXXFLAGS) -Iexamples $(ADAPTER) -O3 --no-entry -sMODULARIZE=1 -sEXPORT_NAME=createSequencer -sFILESYSTEM=0 -sSINGLE_FILE=1 -sENVIRONMENT=web,node -sEXPORTED_RUNTIME_METHODS=ccall -sSTACK_SIZE=524288 -sALLOW_MEMORY_GROWTH=1 -o $@
-web: build/engine.js rehearsal demo-pages $(if $(wildcard build/r47/player.js),r47-bundle) $(if $(wildcard build/r83/metrics.json),r83-bundle) $(if $(wildcard build/r92/memory.js),r92-bundle)
+web: build/engine.js rehearsal demo-pages $(if $(wildcard build/r47/player.js),r47-bundle) $(if $(wildcard build/r83/metrics.json),r83-bundle) $(if $(wildcard build/r92/memory.js),r92-bundle) $(if $(wildcard build/r106/r105/live.js),r106-bundle) $(if $(wildcard build/r125/answer.js),r125-bundle) $(if $(wildcard build/r141/reel.js),r141-bundle)
 	python3 tools/web.py
 # Refresh existing browser builds without touching firmware or native tools.
 .PHONY: demo-pages refresh-web sound-check
@@ -32,7 +32,7 @@ demo-pages: build/engine.js
 	python3 r04/page.py --build
 	$(if $(wildcard build/r24/player.js),python3 r24/page.py --build)
 	$(if $(wildcard build/r25/print.wasm),python3 r25/page.py --build)
-refresh-web: demo-pages
+refresh-web: demo-pages $(if $(wildcard build/r106/r105/live.js),r106-bundle) $(if $(wildcard build/r125/answer.js),r125-bundle) $(if $(wildcard build/r141/reel.js),r141-bundle)
 	python3 r47/page.py --build
 	python3 r83/page.py --build
 	python3 r92/page.py --build
@@ -251,4 +251,54 @@ r92-bundle: build/r92/memory.js
 	python3 r92/page.py --build
 r92: r92-trace r92-arm build/engine.js
 	$(PY_BROWSER) r92/page.py
+	python3 tools/web.py
+
+# R106 · Two bars clear. Pinned Live player, no hardware or sound devices.
+.PHONY: r106-trace r106-sanitize
+r106-trace:
+	bash r106/build.sh
+	node r106/check.cjs
+	bash r106/portable.sh
+r106-sanitize:
+	bash r106/build.sh sanitize
+	node r106/check.cjs --sanitize
+
+.PHONY: r106 r106-bundle
+r106-bundle:
+	python3 r106/page.py --install
+r106: r106-trace build/engine.js
+	python3 r106/page.py
+	$(PY_BROWSER) r106/test_page.py
+	python3 r106/page.py --install
+	python3 tools/web.py
+
+.PHONY: r125 r125-trace r125-sanitize r125-bundle
+r125-trace:
+	bash r125/canon.sh
+	bash r125/build.sh
+	node r125/check.cjs --chords
+r125-sanitize: r125-trace
+	bash r125/build.sh sanitize
+	node r125/check.cjs --sanitize
+r125-bundle: build/r125/canon/0-A.out
+	python3 r125/page.py --install
+build/r125/canon/0-A.out: r125/canon.hpp r125/canon.sh r125/check_canon.py
+	bash r125/canon.sh
+r125: r125-trace build/engine.js
+	python3 r125/page.py
+	$(PY_BROWSER) r125/test_page.py
+	python3 r125/page.py --install
+	python3 tools/web.py
+
+.PHONY: r141 r141-trace r141-sanitize r141-bundle
+r141-trace: build/r25/score.hpp
+	bash r141/build.sh
+r141-sanitize: build/r25/score.hpp
+	bash r141/build.sh sanitize
+r141-bundle:
+	python3 r141/page.py --install
+r141: r141-trace build/engine.js
+	python3 r141/page.py
+	$(PY_BROWSER) r141/test_page.py
+	python3 r141/page.py --install
 	python3 tools/web.py

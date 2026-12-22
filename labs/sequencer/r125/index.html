@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>After you · miniMIDI Sequencer</title>
+<meta name="theme-color" content="#111416"><link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap top">
+  <a class="brand" href="/minimidi" aria-label="miniMIDI Labs index"><svg viewBox="0 0 42 32" width="32" height="28" fill="currentColor" aria-hidden="true"><rect x="2" y="12" width="6" height="18" rx="3"/><rect x="12" y="3" width="6" height="21" rx="3"/><rect x="22" y="9" width="6" height="21" rx="3"/><rect x="32" y="2" width="6" height="16" rx="3"/></svg>miniMIDI</a>
+  <a class="back" href="./">Sequencer</a>
+  <!-- SOUND -->
+</div></header>
+<main class="wrap">
+  <div class="intro">
+    <div><small>APC Live &nbsp; / &nbsp; 120 BPM &nbsp; / &nbsp; 4⁄4</small>
+    <h1>After you<span>.</span></h1>
+    <p>One late F4. Two takes that trade the lead.</p></div>
+    <svg id="echo" viewBox="0 0 300 94" aria-hidden="true"></svg>
+  </div>
+  <div id="loading" role="status">Preparing the eight bars…</div>
+  <div id="instrument" hidden>
+    <section class="deck" aria-label="Listen and compare">
+      <nav id="modes" aria-label="Performances">
+        <button data-pass="7">Trade places</button>
+        <button data-pass="4">As played</button>
+        <button data-pass="5">On grid</button>
+        <button data-pass="2">Live chord</button>
+        <button data-pass="6">Delta reply</button>
+        <button data-pass="8">Stereo canon</button>
+      </nav>
+      <div class="surface">
+        <div class="caption">
+          <div id="legend"></div>
+          <label id="selectDesk" hidden>Hear <select id="desk">
+            <option value="split">A left · C right</option>
+            <option value="A">Alpha stereo</option>
+            <option value="C">Charlie stereo</option>
+          </select></label>
+          <span id="bars"></span>
+        </div>
+        <div class="roll">
+          <svg id="score" role="img"></svg>
+          <div id="head"></div>
+          <input id="position" type="range" min="0" max="192000" step="1" value="0" aria-label="Position in these two bars">
+        </div>
+        <div class="transport">
+          <button type="button" class="play" id="play"><svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><path fill="currentColor"/></svg><span>Play</span></button>
+          <button id="restart" title="Back to the first beat of these bars" aria-label="Restart these bars"><svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18" aria-hidden="true"><path d="M3 3h2v14H3zM17 3 6 10l11 7z"/></svg></button>
+          <button id="loop" aria-pressed="false" title="Repeat these two bars">Loop</button>
+          <div class="time"><span id="clock"></span><span id="length"></span></div>
+          <div id="cues" role="group" aria-label="Cue two bars">
+            <button data-bar="0">1–2</button><button data-bar="2">3–4</button>
+            <button data-bar="4">5–6</button><button data-bar="6">7–8</button>
+          </div>
+          <button id="wav" title="Save this stereo render">↓ WAV</button>
+        </div>
+      </div>
+    </section>
+    <p id="guide" aria-live="polite"></p>
+    <section id="chordPanel" hidden aria-label="Call Delta">
+      <div>
+        <small>Latch up to four keys</small>
+        <div id="keyboard" role="group" aria-label="Keys for the second call"></div>
+      </div>
+      <div class="call">
+        <button id="empty">Clear</button><button id="dm">Dm7</button>
+        <button id="ask">Play chord</button><button id="keep">Keep reply</button>
+      </div>
+      <p id="answerLine" role="status"></p>
+    </section>
+    <div class="tools">
+      <section>
+        <small>Memory &nbsp; / &nbsp; Cell 06</small><h2>How late is F4?</h2>
+        <div id="timing">
+          <button data-pass="0"><b>Original</b><i></i><span>+1 ms</span></button>
+          <button data-pass="1"><b>Hesitation</b><i></i><span>+51 ms</span></button>
+          <button data-pass="5"><b>Grid</b><i></i><span>0 ms</span></button>
+        </div>
+        <p>Tap a row to compare. Both presses end together. The grid holds F4 for about 104 ms.</p>
+      </section>
+      <section>
+        <small>Reed E &nbsp; / &nbsp; Worker muted</small><h2>Make the reply yours</h2>
+        <div id="notes" role="group" aria-label="Select a note in the captured reply"></div>
+        <div class="edits">
+          <button id="lower" title="Lower one semitone" aria-label="Lower one semitone">−</button>
+          <button id="raise" title="Raise one semitone" aria-label="Raise one semitone">+</button>
+          <button id="try">Try B♭5</button>
+          <button id="undo">Restore</button>
+        </div>
+        <p id="editStatus" aria-live="polite"></p>
+      </section>
+    </div>
+    <section class="files" aria-label="Portable takes">
+      <span>Memory takes</span>
+      <button id="pair">↓ Played + grid</button>
+      <button id="reply">↓ Reply</button>
+      <button id="open">Open take</button>
+      <input type="file" id="upload" accept=".json,application/json" hidden>
+      <output id="result"></output>
+    </section>
+    <details>
+      <summary>Look inside the score</summary>
+      <div class="more">
+        <div>
+          <h3>One destination at a time</h3>
+          <p>Keys and Reed E send 42 MIDI messages to Memory. In the chord performance only Delta is patched in. Its eight messages become four editable notes. Shift + Record remains a gesture idea.</p>
+          <p>The take files preserve original frames and IDs. Open a file here to replay its four-note lines. Original and Hesitation always use the rehearsal score.</p>
+          <button id="timings">↓ Timing CSV</button>
+          <button id="duet">↓ Break CSV</button>
+        </div>
+        <div>
+          <h3>Three calls to Delta</h3>
+          <p>The Cmaj7 reply arrives late. Your chord gets an answer after the keys lift. The Gm7 reply fails its checksum. The example score uses Dm7 for your turn.</p>
+          <button id="events">↓ Dm7 score CSV</button>
+        </div>
+        <div>
+          <h3>Two stereo senders</h3>
+          <p>Alpha and Charlie play D4 with distinct releases. The little clicks identify left and right. Each sender’s stereo WAV keeps its signed markers. Split folds each sender to one side.</p>
+          <button id="canon">↓ Notes CSV</button>
+          <button id="matrix">↓ Canon routes CSV</button>
+        </div>
+      </div>
+    </details>
+  </div>
+</main>
+<footer class="wrap"><span>Offline rehearsal · 48 kHz stereo · Simulated keys and Delta</span><a href="rehearsal.html">Two bars clear ↗</a></footer>
+<script src="answer.js"></script>
+<script src="take.js"></script>
+<script src="page.js"></script>
+</body></html>
