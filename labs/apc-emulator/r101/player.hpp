@@ -1,7 +1,9 @@
 #pragma once
 #include "../performance/panel.hpp"
 #include "embedded.hpp"
+#ifndef APC_R110
 #include "r96/host.hpp"
+#endif
 #include "r97/speaker.hpp"
 
 // One Panel and Music owner. Core 0 only touches ingress and the panic latch.
@@ -62,7 +64,11 @@ template <class Port> struct Player {
   // Adapted from USB Descriptors R96 live.hpp. One writer per logical port.
   // Never claim a sequenced origin when retiring a physical session.
   static unsigned port(const Event &e) {
+    #ifdef APC_R110
+    constexpr Byte pc[] = {0, 1, 3, 2};
+#else
     constexpr Byte pc[] = {3, 1, 0, 2};
+#endif
     return e.origin == Origin::Pc      ? pc[e.cable]
            : e.origin == Origin::Guest ? 2
                                        : e.cable;

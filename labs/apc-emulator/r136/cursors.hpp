@@ -103,7 +103,7 @@ struct Cursors {
     source = &slot.s;
     auto e = lib::reader.load(disk::files.io(), name, ord, gen, *source);
     if (e == r134::Error::ok)
-      e = r134::prime(io(), *source, slot.player, source->zones <= 4 ? 24 : 10);
+      e = r134::prime(io(), *source, slot.player, source->zones <= 4 ? R12_PAGES / 2 : std::min(10, R12_PAGES / 3));
     slot.player.lookahead = source->zones <= 4 ? 18 : 8;
     slot.player.headroom = 1;
     streaming = slot.ready = e == r134::Error::ok;

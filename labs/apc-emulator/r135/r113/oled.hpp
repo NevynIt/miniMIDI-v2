@@ -13,7 +13,7 @@
 
 namespace r113 {
 enum class Mode : uint8_t { Stop, Play, Show, Panic };
-enum class Bank : uint8_t { Synth, Flash, SD };
+enum class Bank : uint8_t { Synth, Flash, SD, USB };
 enum class Panel : uint8_t { Off, Sim, Live };
 enum class Delta : uint8_t { Off, Idle, Wait, Link, Lost, Tempo };
 
@@ -127,7 +127,7 @@ struct Row {
         } else if (page <= 4) {
             char scene[3] = {'0', char('0' + (v.scene % 10)), 0};
             text(3, v.scene > 5 ? "MIX" : v.scene ? scene : "--", 2, page - 3);
-            text(66, v.bank == Bank::SD ? "SD" : v.bank == Bank::Flash ? "FLASH" : "SYNTH", 2, page - 3);
+            text(66, v.bank == Bank::USB ? "USB" : v.bank == Bank::SD ? "SD" : v.bank == Bank::Flash ? "FLASH" : "SYNTH", 2, page - 3);
         } else if (page == 5) {
             text(3, "APC");
             text(27, v.apc == Panel::Live ? "ON" : v.apc == Panel::Sim ? "SIM" : "OFF");

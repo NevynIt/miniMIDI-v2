@@ -53,7 +53,12 @@ struct Rig {
 struct Panel {
   enum Brightness : byte { Uniform, Octave, Velocity };
   Music m;
-  Snapshot files[8]{};
+#ifdef APC_R110
+  static constexpr int saveSlots = 2;
+#else
+  static constexpr int saveSlots = 8;
+#endif
+  Snapshot files[saveSlots]{};
   Rig macros[8]{};
   byte occupied = 0;
   int saveVersion = 0, saveIndex = 0;
@@ -586,6 +591,7 @@ struct Panel {
   }
   void file(int i) {
     int r = i / 8, c = i % 8;
+    if (page == Files && r <= 2 && c >= saveSlots) return;
     if (page == Name) {
       int len = strlen(name);
       char key = apc::files::layout[coord(i)];
@@ -1255,7 +1261,8 @@ struct Panel {
     } else if (page == Edit)
       col = i == 0 ? 37 : i == 1 ? 21 : i == 2 ? 5 : i == 39 ? 3 : 0;
     else if (page == Files)
-      col = !r                           ? 37
+      col = c >= saveSlots && r <= 2 ? 0
+            : !r                         ? 37
             : r <= 2 && files[c].name[0] ? (r == 1 ? 21 : 49)
             : i == 39                    ? 3
                                          : 0;

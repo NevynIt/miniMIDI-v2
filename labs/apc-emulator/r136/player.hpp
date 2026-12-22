@@ -222,8 +222,12 @@ struct Engine {
         if (s)
           s->player.stats = {};
     }
+#ifdef APC_R110
+    travel::drain(*this,a);
+#else
     host.drain([&](Origin o, uint32_t) { retire(r96::slot(o)); },
                [&](const r96::Event &e) { input(e); });
+#endif
     if (auto *s = stage.retire())
       for (auto &c : slots)
         if (&c.program.data == s)
@@ -253,8 +257,14 @@ struct Engine {
       c.phase = Phase::Current;
     }
     int16_t l[48], r[48], pcm[96];
-    stage.render48(l, r);
     unsigned gain = master.load();
+#ifdef APC_R110
+    if(!travel::library) {
+      travel::render(l,r);
+      gain=127;
+    } else
+#endif
+    stage.render48(l, r);
     for (int i = 0; i < 48; ++i) {
       if (tone && !stage.current) {
         cycle += unsigned(440.0f * 89478.485f) * samplesPitch(tone - 1) / 65536ull;

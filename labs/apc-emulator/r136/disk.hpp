@@ -2,6 +2,9 @@
 #include <r134/audio.hpp>
 #include <r134/fatfs.hpp>
 namespace disk {
+#ifdef APC_R110
+alignas(4) uint8_t night[11164];
+#endif
 FATFS fs;
 r134::Fat files;
 r134::FatWindow<4> window;
@@ -48,6 +51,7 @@ DRESULT raw(BYTE d, BYTE *dst, LBA_t pos, UINT n) {
   memcpy(dst, packet, 512 * n);
   return RES_OK;
 }
+static uint8_t chunk[2048];
 bool mount() {
   if (drive || !tuh_msc_mounted(1) || topology[7].vid != 0x2109 || topology[7].pid != 0x2822)
     return false;
@@ -73,7 +77,7 @@ bool mount() {
     return false;
   }
   window.bind(fs);
-  static uint8_t bytes[2048];
+  auto &bytes=chunk;
   r134::Stamp stamp{};
   const char *path = "miniMIDI/NIGHT8/HALO.BIN";
   uint32_t c = ~0u;
@@ -87,6 +91,9 @@ bool mount() {
       fail();
       return false;
     }
+#ifdef APC_R110
+    memcpy(night+i,bytes,n);
+#endif
     c = samples::update(c, bytes, n);
   }
   files.close();

@@ -128,6 +128,10 @@ void display() {
     view = {};
     if (engine.panic)
       view.mode = r113::Mode::Panic;
+#ifdef APC_R110
+    else if (!travel::library)
+      view=travel::view.read(host.online(Origin::Apc),host.online(sim));
+#endif
     else {
       auto now = browser.now, shifted = browser.shifted;
       if (still)
@@ -162,6 +166,12 @@ void display() {
 }
 // Top four rows enumerate this page. Bottom row is always navigation.
 Packet lamp(unsigned i) {
+#ifdef APC_R110
+  if(!travel::library && !engine.panic) {
+    unsigned v=travel::lights[i];
+    return v?live::panelPacket(i,v):Packet{0x19,0x90,uint8_t(live::noteAt(i)),0};
+  }
+#endif
   unsigned f = engine.mail.lamps;
   unsigned n = i < 40    ? (4 - i / 8) * 8 + i % 8
                : i < 48  ? 64 + i - 40
@@ -187,6 +197,9 @@ Packet lamp(unsigned i) {
 }
 void service() {
   host.poll();
+#ifdef APC_R110
+  travel::delta.wire.poll(travel::link);
+#endif
   rack::poll();
   watchdog_update();
   if (tud_mounted()) {
@@ -294,6 +307,17 @@ void state() {
 }
 bool control(const char *s) {
   unsigned i, j;
+#ifdef APC_R110
+  if (!strcmp(s,"route")) {
+    char rows[96]{};
+    unsigned at=0;
+    for(unsigned k=0;k<=browser.depth && at+12<sizeof rows;k++)
+      at+=snprintf(rows+at,sizeof rows-at," %lu",browser.path[k].at.row);
+    say("ROWS%s",rows);
+    return true;
+  }
+  if (!travel::library && numbers(s,"load",i,&j))return false;
+#endif
   if (!strcmp(s, "ui"))
     state();
   else if (numbers(s, "still", i) && i < 2) {

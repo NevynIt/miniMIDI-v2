@@ -22,8 +22,21 @@ void stopCard() {
       ++closeFail;
   }
 }
+#ifdef APC_R110
+#include "../r110/output.hpp"
+#endif
 void poll() {
   if (iso.mode) {
+#ifdef APC_R110
+    if (owner) {
+      if (host.session(sourceOf(owner)) != owner || live136::engine.panic)
+        iso.muted = 1;
+      else
+        iso.lease = time_us_32() + 400000;
+      if (!tud_cdc_connected())
+        return;
+    }
+#endif
     uint8_t c;
     if (tud_cdc_peek(&c) && (c == '*' || c == '!')) {
       tud_cdc_read_char();
@@ -48,9 +61,26 @@ bool command(const char *s) {
   else if (!strcmp(s, "mute")) {
     stopCard();
     info();
+#ifdef APC_R110
+  } else if (!strcmp(s, "sim-show") && usb && tud_cdc_connected() &&
+             host.online(sim) && !opened && !travel::playing &&
+             !travel::library && !live136::engine.panic) {
+    // Deliberate operator cue through the resident Bravo session. The
+    // normal local arm path owns and expires the take without CDC traffic.
+    travel::arm = host.session(sim);
+    say("REQUEST sim");
+  } else if (numbers(s, "card", ms) || !strcmp(s, "cardshow")) {
+    bool show = !strcmp(s, "cardshow");
+    if ((show && (travel::library || travel::playing)) ||
+        !begin(show ? 16050 : ms, 0, show)) {
+      say("ERR disabled");
+      return true;
+    }
+#else
   } else if (numbers(s, "card", ms)) {
-    if (ms < 200 || ms > 8000 || opened || closeFail || live136::engine.panic || !card || !hub ||
-        !tud_cdc_connected() || !usb || !tuh_mounted(card) || (profile & 5) != 5) {
+    if (ms < 200 || ms > 8000 || opened || closeFail || live136::engine.panic ||
+        !card || !hub || !tud_cdc_connected() || !usb || !tuh_mounted(card) ||
+        (profile & 5) != 5) {
       say("ERR disabled");
       return true;
     }
@@ -70,6 +100,7 @@ bool command(const char *s) {
     iso.start = 2;
     iso.wait = 40;
     iso.mode = 1;
+#endif
     info();
   } else
     return false;
