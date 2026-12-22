@@ -1,0 +1,72 @@
+# Crossing v1 for Android · R170
+
+Install **Crossing-arm64-v8a.apk** on Android 8 or later with System WebView. The package is `org.minimidi.crossing` version 1.0, locally test signed. It installs alongside Pocket R154. Only install a build whose SHA-256 matches the [comparison](evidence/comparison.txt). Keep volume low. This was played on a muted Android 9 x86_64 emulator. A phone and a physical controller are still to be tested.
+
+## Play without a controller
+
+1. Open **Play**, tap **Enable sound**, hold C4 and watch the mint meter. Tap a slot to target the local keyboard. Use **Activate**, **Unload** or **Only this** explicitly. Three program pages and six synth voices are available. Voice sharing sets the guaranteed minimum and ceiling.
+2. On **P85**, tap **Load split** and **Load kit**. Play the orange and mint keys either side of C4. Enable **Commands** to see Jill's chart. Hold Store and tap a preset. Swipe along the keys to reach the ends. MIDI 48–71 stays playable on the 88-key layout. **Remember** stores a profile by USB vendor and product if assigned, or Local A/B. The project carries its own profile.
+3. On **APC** the second and third routing pads light up. Try the play key below the knobs. Choose Steps and watch the four-row beat change. The 32-step strip stays fixed. Tap a number to seek. Use Library to browse two banks of eight slots. The on-screen APC uses A while connected controllers use B.
+4. **Tape** records MIDI on the APC track. For an audio print choose a duration, tap **New loop**, then play. Once committed, unload the source, activate another part and arm **Overdub**. Stop the loop before **Undo**. **Load streams** enables the Wood hit and Dusk stream on slots 15 and 16. The project supplies these independently of the three synth pages.
+5. On **Files**, Save As writes a private A or B snapshot. Use at boot writes a separate startup snapshot. Recall or open a project to return stopped. Use Export MMP to take a copy elsewhere. Export before uninstalling or changing signing keys. If a file is refused, check the message and restore a complete copy. Crossing v1 restores the factory song. Press Panic, then Resume to clear a performance. Mute sound ends the service.
+
+**Imports.** Pick a local mono/stereo PCM16 WAV, 4–96 kHz, canonical or R142 aligned. Alternatively choose a loose SoundFont or an R161 library MMP with its relative assets. For example, use the included deps/Full.mmp with Dusk.dspreset, Light.sf2 preset 2 or Ready/Prepared.dspreset. This adapter prints a single root at C4, velocity 103, with release at 3.6 s and a 4 s limit. It does not convert an entire multi-zone bank. The new WAV replaces Wood or Dusk in memory. Load streams to hear it. Files and saved projects are capped at 8 MiB each. Preserve the originals.
+
+## MIDI and lifecycle
+
+Enable sound for USB discovery. In **Ports** select the displayed Android ID and assign Keys, P85 or APC B. Match by VID/PID on reconnect. Duplicate models require explicit selection. Unassign before moving a role. USB takes priority over the same virtual input. APC B uses USB outputs 0/1 for keys/panel and input 1 for lights. Keys uses the first USB port for each direction. USB MIDI depends on Android host support and device power.
+
+The Android MIDI service exposes four inputs and sixteen outputs. Connect an external app to Crossing Keys, P85 or the APC B pair. Patchbay output is distinct from APC lights and P85 outputs 2–15. P85 output 2 also mirrors to the assigned piano. In Ports set channel 1 to destinations `1,2` for two slots, or map a slot to output channels. Source 0 maps System. MIDI Thru preserves channels. Adjust six mono links into stereo Main independently. These are the Crossing project's rack, samples and return pairs. No input monitoring is enabled.
+
+Default backgrounding stops sound. For controller play turn on **Keep playing with screen off** in Ports before leaving the activity. A media playback service holds a partial wake lock until mute, task removal or audio focus loss. Stop from the app or the notification if available. On a focus loss enable again manually. No microphone, Internet or broad storage permissions. No startup auto-play.
+
+## Offline build and checks
+
+Use Bash, zip, Python 3, Node 22 with Babel core and preset-env, g++ 12+, JDK 17, SDK 35, build-tools 35 and NDK r27d. Run from this directory. The handoff includes pinned dependencies. In Git, inputs.sh extracts them from local commits and the R161/R164 handoffs. Set PARITY to the directory containing those handoffs. inputs.sha256 checks the same inputs in both cases.
+
+```sh
+export SDK=/mnt/data/android-sdk
+# Override JAVA_HOME, ANDROID_JAR, TOOLS and NDK for other SDK layouts.
+bash build.sh
+bash host.sh
+bash client.sh
+```
+
+build.sh builds both APKs into out/. KEY selects a local test keystore with the Android test password. The default is ~/.minimidi-portable-test.p12. An absent key is generated locally. A new key changes signatures and cannot update an existing installation. No keys ship. The ARM64 and emulator builds use one manifest, DEX, controller, UI, project and C++ source. SDK alignment and signature checks run on both.
+
+Use a disposable, offline, muted x86_64 emulator only for these test commands. The AVD here was API 28, 720×1440, with stock WebView 66. The UI script expects that screen, density 230, English and a fresh app. Its taps are coordinate based. Inspect the screenshots in out/ui.
+
+```sh
+# Start the local AVD in another terminal. No snapshots or audio.
+cd /mnt/data/android-sdk/avdwork
+source setup
+emulator -avd pocket -port 5570 -no-window -accel off -gpu swiftshader_indirect -no-audio -no-snapshot -no-boot-anim -no-metrics -no-skin -read-only -no-sim -feature -Wifi
+```
+
+```sh
+# From the release directory after boot
+export PATH="$SDK/avdwork/platform-tools:$PATH"
+export ADB_SERVER_SOCKET=tcp:localhost:5041 ANDROID_SERIAL=emulator-5570
+adb shell 'svc data disable; settings put system screen_off_timeout 1800000; input keyevent 82; wm density 230'
+bash probe.sh
+python3 verify.py
+adb install -r out/controller.apk
+adb install -r out/Crossing-x86_64.apk
+adb shell am start -W -n org.minimidi.crossing/.Main
+sleep 8
+bash session.sh
+bash lifecycle.sh
+adb emu kill
+```
+
+Probe.java runs through ART app_process and the exact JNI shared object from the x86_64 APK. It exercises the pinned replay in an isolated workspace and then drives the live adapter. exchange.cjs edits the Android project with R164 Node WASM. A new ART process reopens the result. Client.java is a separate Android app used only for the screen-off test. The session script tests the installed UI and service. See the [build record](build-record.md) for the evidence and gaps.
+
+## Implementation
+
+Native code owns rendering, APC and P85 state, scheduling, tape and project validation. The offline WebView is a local control surface. AudioTrack and MIDI callbacks serialize native access on Engine.class. The host timestamps short messages at the next available audio boundary. It retains running status, interleaved realtime bytes and explicit note-off velocity. Android driver timestamps do not schedule sub-block live offsets. Inputs are paired before the shared graph merge. Project swaps validate a candidate with its own immutable image before retiring the live deck. Storage operations can block rendering. Save between takes.
+
+Adapted from Jill's Pocket Android prototype and the R154 WebView fixes at c9a3cf9. The pinned R164 player includes R156 through R161. The APC component preserves its MIT notice and uses the R154 DOM fallback. R161 supplies R134 library readers and the prepared test fixture. Native and controller notices are included in the APK and dependency tree.
+
+For the WAV picker check, put deps/reference/Wood.wav in the disposable emulator's Downloads as R170-Wood.wav. Choose Files → PCM16 WAV → Downloads and tap that file. Enable sound, open Tape, load streams, and hold Wood and Dusk in turn. Use `adb shell dumpsys activity service org.minimidi.crossing/.Audio` to read digital peak and event counters. Mute afterward.
+
+Run `bash bundle.sh /absolute/new/folder` after recording the results and committing. The export contains both signed packages under out/, the controller test APK, JNI comparison outputs, sources, pinned dependencies, screenshots and checksums. Run `sha256sum --quiet -c SHA256SUMS && python3 verify.py` before rebuilding. The signature key stays on the build host.

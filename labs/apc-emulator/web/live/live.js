@@ -230,6 +230,7 @@
   }
   showLabels();
   function paint() {
+    apc.setKeyLights(new Uint8Array(m.HEAP16.buffer, m._keyLights(Number($("#source").value)), 73));
     if (visibleBase !== 48 + apc.octave * 12) {
       visibleBase = 48 + apc.octave * 12;
       keys.forEach((b, i) => {

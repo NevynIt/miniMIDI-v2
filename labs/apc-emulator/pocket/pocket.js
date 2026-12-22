@@ -92,6 +92,10 @@ function frameIn(s,data,usb,underruns){
     }
     if(n===93)$('#rec').classList.toggle('on',!!f[i+2]);
   }
+  if(!previous.length || f.subarray(175).some((v,i)=>v!==previous[175+i])){
+    apc.setKeyLights(f.subarray(175));
+    lightManual();
+  }
   if(f[165]!==previous[165])selectMask(f[165]);
   sliders.forEach((r,i)=>{
     if(!r.drag){r.value=f[167+i];r.nextElementSibling.value=r.value}
@@ -100,10 +104,13 @@ function frameIn(s,data,usb,underruns){
   });
   previous=f;
 }
+let centerWrap;
 function tab(i){
   cancel();view=i;
+  lightManual();
   all('nav button').forEach((b,j)=>b.classList.toggle('current',i===j));
   all('main section').forEach((s,j)=>s.hidden=i!==j);
+  if(i===5)centerWrap();
   $('#manual').hidden=i!==0&&i!==4;
   $('#keylabel').textContent=i===4?'Sample keys':'Keyboard';
 }
@@ -153,7 +160,13 @@ for(let i=0;i<=12;i++){
   if(black){b.className='sharp';b.style.left=(j*12.5-3.85)+'%'}else ++j;
   hold(b,()=>notes([i]));
 }
-function octave(d){oct=Math.max(1,Math.min(7,oct+d));$('#oct').textContent='C'+oct}
+function lightManual(){
+  all('#keys button').forEach((key,i)=>{
+    const n=(oct+1)*12+i;
+    apc.lightKey(key,view===4 ? ['#87ebc6'] : apc.keyColours(n));
+  });
+}
+function octave(d){oct=Math.max(1,Math.min(7,oct+d));$('#oct').textContent='C'+oct;lightManual()}
 $('#plus').onclick=()=>octave(1);$('#minus').onclick=()=>octave(-1);
 for(const [i,name] of parts.entries()){
   let b=button('#voices',name);b.style.setProperty('--c',colors[i]);
@@ -167,6 +180,10 @@ for(const [i,name] of parts.entries()){
   muteBtn.onclick=()=>midi(3,3,i,muteBtn.classList.contains('on')?0:1);
 }
 function selectMask(mask){
+  if(!active){
+    apc.setKeyLights(()=>colors.filter((_,i)=>mask&1<<i));
+    lightManual();
+  }
   const names=parts.filter((_,i)=>mask&1<<i);
   $('#voice').textContent=names.length===1?names[0]:names.length?names.length+' layers':'Unpatched';
   $('#part').textContent=names.length===1?'0'+(parts.indexOf(names[0])+1):'MIDI';
@@ -210,13 +227,13 @@ function sample(name,data){
   try{publish()}catch(e){bank=old;throw e}
   $('#duration').textContent=(data.length/48000).toFixed(2)+' s';
   $('#filename').textContent=name;
-  const c=$('#wave').getContext('2d');
-  c.clearRect(0,0,900,156);c.fillStyle='#87ebc6';
+  let wave='';
   for(let x=0;x<900;x+=4){
     let h=1;
     for(let i=Math.floor(x*data.length/900);i<(x+4)*data.length/900;++i)h=Math.max(h,Math.abs(data[i])/430);
-    c.fillRect(x,78-h,3,2*h);
+    wave+='M'+(x+1.5)+' '+(78-h)+'v'+(2*h);
   }
+  $('#wave path').setAttribute('d',wave);
 }
 sample('Glass pluck',Int16Array.from({length:96000},(_,i)=>{
   let w=i*2*Math.PI*261.626/48000;
@@ -234,4 +251,7 @@ $('#file').onchange=async e=>{
     say(active?'Loaded • Play the sample below.':'Loaded • Enable sound to play.');
   }catch(err){say(err.message)}
 };
+/* WRAP_UI */
+if(location.pathname.includes('/p85-wrap/') || location.hash==='#p85' || document.body.hasAttribute('data-piano'))tab(5);
+window.addEventListener('blur',()=>window.wrapReset && window.wrapReset());
 if(native)Pocket.ready();

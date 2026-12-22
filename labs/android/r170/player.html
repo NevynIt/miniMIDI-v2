@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src data:; script-src 'unsafe-inline';style-src 'unsafe-inline'">
+<title>miniMIDI · Crossing</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:0 12px 30px;background:#10181c;color:#f6f5ee;font:15px/1.45 system-ui,sans-serif;max-width:880px;--mint:#83ecc6;--gold:#ffbf78;--pad:#213036;--line:#35474b}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:8px -2px}
+button,input,select{background:var(--pad);border:1px solid var(--line);border-radius:8px;min-height:43px;color:inherit;padding:6px 9px;margin:2px;font:600 14px system-ui;max-width:100%}
+button{touch-action:manipulation;cursor:pointer}button:active,.on,.primary{background:var(--mint);color:#08231d}button:disabled{opacity:.5}
+input{width:5em}input[type=checkbox]{width:21px;vertical-align:middle}label{color:#c3d6d6;font-size:13px}
+#brand{border:0;background:none;color:white;display:flex;align-items:center;padding:0;font-size:19px;letter-spacing:-.7px}svg{width:27px;fill:var(--mint);margin-right:5px}
+small,.tag{font:600 11px/1.5 monospace;letter-spacing:1px;text-transform:uppercase;color:#b6c8c9}.tag{color:var(--mint);margin-left:7px}
+nav button,.row button{flex:1}nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:#b6c8c9;font-size:13px;padding:4px}nav button.on{background:none;color:var(--mint);border-color:var(--mint)}
+#notice{color:var(--gold);min-height:22px;overflow-wrap:anywhere;font-size:14px}
+#level{height:5px;background:var(--line);border-radius:3px}#level i{display:block;height:100%;background:var(--mint)}
+#panic{color:#ffb1a3}h2{font-size:18px;margin:15px 0 6px}p,summary{font-size:14px;color:#b6c8c9}summary{padding:10px 0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr)}.grid button{padding:4px;font-size:13px}
+#slots .loaded{border-color:var(--mint);color:var(--mint)}#slots .on{background:#324a46;box-shadow:inset 0 -3px var(--gold);color:var(--gold)}
+.keys{height:166px;display:flex;position:relative;margin:10px 0;user-select:none;-webkit-user-select:none}
+.keys button{touch-action:none;flex:1;margin:0 1px;background:#f6f3e8;border:0;padding:125px 0 0;color:#14212a;font-size:12px;box-shadow:inset 0 -6px #bfc2bb;border-radius:5px}
+.keys .sharp{width:8%;height:58%;position:absolute;background:#202529;color:white;padding:0;box-shadow:inset 0 -6px #080f13,0 3px 4px #0006}
+.keys .hit,#strip .hit{background:var(--mint);color:#111}
+#rail{overflow-x:auto;margin:12px -10px;padding:0 10px 8px}#strip{display:flex;align-items:flex-start;width:max-content}
+#strip button{writing-mode:vertical-rl;min-width:37px;max-width:37px;height:176px;margin:0 1px;touch-action:pan-x;background:#f5f2e8;color:#182025;font:600 12px monospace;text-align:end;padding:6px;border-radius:4px;box-shadow:inset 0 9px var(--c)}
+#strip .sharp{min-width:25px;max-width:25px;height:105px;background:#263137;color:white;z-index:1;margin:0 -12.5px}
+#strip .split{border-left:3px solid var(--gold)}
+#strip .hit{background:var(--mint);color:#141b20}
+#steps{display:grid;grid-template-columns:repeat(8,1fr);margin:7px 0}#steps button{min-height:31px;font-size:12px;padding:2px}
+#steps .window{border-color:var(--gold)}#steps .on{color:#182025}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mint);font-size:12px}#bank{width:100%}
+.panel{padding:10px 12px;margin:10px 0;border:1px solid var(--line);border-radius:12px;background:#18262b}
+#readout{font-weight:650;font-size:20px;margin-top:3px}#readout span{color:var(--mint)}
+#foot{border-top:1px solid var(--line);margin-top:16px;padding-top:10px}
+@media(max-width:400px){body{padding:0 8px 25px}.tag{font-size:9px}button{padding:4px 6px;font-size:13px}nav button{font-size:12px}.grid button{font-size:12px}}
+</style></head>
+<body>
+<header><button id="brand"><svg viewBox="0 0 26 26"><rect x="1" y="9" width="4" height="10" rx="2"/><rect x="8" y="2" width="4" height="22" rx="2"/><rect x="15" y="5" width="4" height="16" rx="2"/><rect x="22" y="10" width="4" height="7" rx="2"/></svg>miniMIDI <span class="tag">Crossing</span></button><button id="sound" class="primary">Enable sound</button></header>
+<div id="level"><i></i></div>
+<nav><button class="on">Play</button><button>APC</button><button>P85</button><button>Tape</button><button>Ports</button><button>Files</button></nav>
+<div class="row"><button id="start">▶ Play</button><button id="stop">Stop</button><button id="panic">Panic</button><button id="resume">Resume</button></div>
+<div id="notice" role="status"></div>
+<section>
+<div class="panel"><small id="head"></small><div id="readout"></div></div>
+<div id="manual" class="keys"></div>
+<div class="row"><button id="down">− Octave</button><small id="octave">C4</small><button id="up">+ Octave</button></div>
+<h2>Instrument slots</h2>
+<div id="slots" class="grid"></div>
+<div class="row"><button id="load">Activate</button><button id="unload">Unload</button><button id="solo">Only this</button></div>
+<div class="row"><select id="instrument"></select><button id="apply">Replace sound</button></div>
+<details><summary>Voice sharing</summary><label>Reserve <input type="number" id="min" value="0" min="0" max="6"></label> <label>Limit <input type="number" id="max" value="6" min="0" max="6"></label><button id="limits">Apply</button><p>Reserve zero to share all six voices. Equal values make a fixed allocation.</p></details>
+</section>
+<section hidden>
+<div class="row"><select id="page"></select><small id="position"></small></div>
+<apc-key-25></apc-key-25>
+<div id="steps"></div><p>Tap a step to seek. Gold marks the four-row window. The full view stays in place. Shift opens Pages on the panel.</p>
+</section>
+<section hidden>
+<div class="row"><button id="commands">Commands</button><button id="pedal">Sustain</button><button id="release">Release</button></div>
+<div id="rail"><div id="strip"></div></div>
+<div id="hands"></div>
+<div class="row"><button id="split">Load split</button><button id="kit">Load kit</button><button id="lights">Lights</button></div>
+<p>Swipe along the keys. Enable Commands for the chart. Hold Store and tap a preset to save both hands. The two middle octaves still play on the 88-key layout.</p>
+<h2>Profile</h2>
+<label>Keys <input type="number" id="count" min="25" max="88" value="88"></label>
+<label>Split <input type="number" id="divide" min="1" max="127" value="60"></label>
+<label>Pedals <input type="number" id="pedals" min="0" max="3" value="0"></label>
+<button id="profile">Apply profile</button>
+<div class="row"><select id="profileId"><option value="1">Local A</option><option value="2">Local B</option></select><button id="remember">Remember</button><button id="restore">Recall</button></div>
+<p>A connected P85 uses its USB identity in place of Local A or B. Save the profile with the project. Outputs 2–15 address separate virtual ports. Output 2 also mirrors to a connected P85.</p>
+</section>
+<section hidden>
+<h2>Score</h2><div class="row"><button id="record">Record MIDI</button><button id="seek">Rewind</button></div>
+<p id="score"></p>
+<h2>Audio loop</h2><div class="panel" id="tape"></div>
+<div class="row"><label>Seconds <input id="seconds" type="number" min="1" max="8" value="4"></label><button id="print">New loop</button></div>
+<div class="grid"><button id="loop">Play loop</button><button id="halt">Stop loop</button><button id="dub">Overdub</button><button id="undo">Undo</button></div>
+<p>Start a new loop, then play. Overdub joins at the next wrap. Stop the loop before Undo. Save As keeps the committed takes.</p>
+<h2>Sample players</h2><div class="row"><button id="streams">Load streams</button><button id="free">Unload both</button></div>
+<div class="row"><button id="wood">15 · Wood</button><button id="dusk">16 · Dusk</button></div>
+</section>
+<section hidden>
+<h2>Controller session</h2>
+<label><input type="checkbox" id="background"> Keep playing with screen off</label>
+<p>Enable sound before locking. The playback notification can mute the session. A focus loss stops sound.</p>
+<pre id="usb"></pre>
+<label>ID <input type="number" id="id" min="0" value="0"></label><select id="role"><option value="101">Keys</option><option value="104">P85</option><option value="105">APC B</option><option value="0">Unassign</option></select><button id="assign">Assign USB</button>
+<p>Touch uses APC A. Crossing virtual inputs are Keys, P85, APC B keys and panel. A USB assignment takes that role until removal. APC B feedback goes to its lights output.</p>
+<h2>MIDI patchbay</h2>
+<select id="direction"><option value="21">Input channel → slots</option><option value="22">Slot → output channels</option></select>
+<label>Source <input type="number" id="channel" min="0" max="16" value="1"></label>
+<label>Destinations <input id="mask" value="1" style="width:8em"></label><button id="route">Patch</button>
+<p>Enter destinations 1–16 separated by commas. Leave blank to clear. Source 0 maps System.</p>
+<pre id="mapping"></pre>
+<div class="row"><button id="thru">MIDI Thru</button><button id="noThru">Stop Thru</button></div>
+<h2>Audio → Main</h2><select id="path"><option>Rack L</option><option>Rack R</option><option>Samples L</option><option>Samples R</option><option>Return L</option><option>Return R</option></select>
+<label>Gain % <input type="number" id="gain" value="100" min="0" max="100"></label><button id="mix">Apply</button>
+</section>
+<section hidden>
+<h2>Device projects</h2>
+<div class="row"><select id="store"><option value="1">A</option><option value="2">B</option></select><button id="save">Save As</button><button id="recall">Recall</button></div>
+<div class="row"><button id="factory">Crossing v1</button><button id="boot">Use at boot</button></div>
+<div class="row"><button id="open">Open MMP</button><button id="export">Export MMP</button></div>
+<p>Save As replaces the selected local copy. Use at boot keeps a separate snapshot. Opening a project stops playback. External files stay unchanged.</p>
+<h2>Import a sample</h2>
+<select id="target"><option value="15">15 · Wood</option><option value="16">16 · Dusk</option></select><button id="wave">PCM16 WAV</button>
+<p>Import replaces the selected section in memory. Load streams on Tape to play it. Maximum file and project size 8 MiB each.</p>
+<details><summary>SoundFont and Decent Sampler</summary>
+<label>Section in library MMP <input id="bank" value="Dusk.dspreset"></label>
+<label>Preset <input id="preset" type="number" value="0" min="0"></label>
+<button id="library">Choose SF2 or library MMP</button>
+<p>Print one C4 sample up to four seconds. For a loose SF2 choose a preset number. Decent Sampler needs an R161 library with its referenced samples.</p></details>
+</section>
+<div id="foot"><small id="stats"></small></div>
+<script>/*out/apc.js*/</script><script>/*player.js*/</script></body></html>

@@ -1,0 +1,12 @@
+reference/actions.inc: OK
+reference/Crossing.mmp: OK
+reference/Wood.wav: OK
+reference/Dusk.wav: OK
+Reference result 0 elapsed ms 38
+Player bytes 87400
+Profile identity and independent touch release OK
+Mapped and thru [9586021, 9651557, 8537385, 8602921]
+Live touch peak 782, capacity, P85, follow, maps, stereo, project swap, panic, stream, record, overdub and undo OK
+Light.sf2 peak 1967
+Dusk.dspreset peak 1967
+Ready/Prepared.dspreset peak 1965

@@ -34,6 +34,12 @@ struct Session {
             } else if(status==176 && (n==120||n==123)) quiet();
         } else if(cable==3 && !band.player.showing) {
             auto &p=band.player.p;
+            if(status>=16 && status<24) {
+                const int track=status-16;
+                p.m.focusedKey(track,n,vel,0);
+                if(vel)p.m.capture(track,n,vel);
+            }
+            if(status==24)p.m.input(0,176,64,vel);
             if(status==0 && n<=live::Detail) p.setPage(n);
             if(status==1 && n<8) {
                 p.m.song.midi.wet[0]=1<<n;
@@ -49,6 +55,7 @@ struct Session {
         }
     }
     void info(unsigned char *dst){
+        band.player.p.keyLights(dst+10);
         auto &s=band.player.p.m.song;
         dst[0]=s.midi.wet[0]|s.midi.dry[0];
         dst[1]=0;

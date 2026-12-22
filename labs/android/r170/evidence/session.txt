@@ -1,0 +1,42 @@
+Current WebView Update Service state
+  Fallback logic enabled: true
+  Multiprocess enabled: true
+  Current WebView package (name, version): (com.android.webview, 66.0.3359.158)
+    Device Info: MidiDeviceInfo[mType=2,mInputPortCount=4,mOutputPortCount=16,mProperties=Bundle[{manufacturer=miniMIDI, product=Crossing, name=Crossing, service_info=ServiceInfo{3a7369e org.minimidi.crossing.Virtual}}],mIsPrivate=false Status: null UID: 10068 DeviceConnection count: 0 mServiceConnection: null
+SERVICE org.minimidi.crossing/.Audio d1aee38 pid=3459
+  Client:
+    running=true interactive=true wake=true blocks=241 peak=0 darkBlocks=0 darkPeak=0 darkMidi=0 frame=115680 events=0 underruns=0 playing=0 muted=0 enabledSlots=1
+SERVICE org.minimidi.crossing/.Audio d1aee38 pid=3459
+  Client:
+    running=true interactive=true wake=true blocks=848 peak=782 darkBlocks=0 darkPeak=0 darkMidi=0 frame=407040 events=2 underruns=0 playing=0 muted=0 enabledSlots=1
+Starting: Intent { cmp=org.minimidi.client/.Client }
+Status: ok
+Activity: org.minimidi.client/.Client
+ThisTime: 1851
+TotalTime: 1851
+WaitTime: 2217
+Complete
+12-22 12:30:03.552  3619  3637 I R170    : connected to Crossing virtual ports
+12-22 12:30:06.416  3619  3637 I R170    : interactive=false before notes
+12-22 12:30:10.999  3619  3637 I R170    : interactive=false feedback packets=59 closing held key and pedal
+SERVICE org.minimidi.crossing/.Audio d1aee38 pid=3459
+  Client:
+    running=true interactive=false wake=true blocks=2978 peak=2260 darkBlocks=1048 darkPeak=2260 darkMidi=27 frame=1429440 events=27 underruns=1 playing=0 muted=0 enabledSlots=1
+  mWakefulness=Asleep
+  PARTIAL_WAKE_LOCK              'miniMIDI:Crossing' ACQ=-31s966ms (uid=10068 pid=3459)
+SERVICE org.minimidi.crossing/.Audio d1aee38 pid=3459
+  Client:
+    running=true interactive=true wake=true blocks=3576 peak=2260 darkBlocks=1156 darkPeak=2260 darkMidi=27 frame=1716480 events=27 underruns=1 playing=0 muted=0 enabledSlots=1
+SERVICE org.minimidi.crossing/.Audio d1aee38 pid=3459
+  Client:
+    running=true interactive=true wake=true blocks=4837 peak=2260 darkBlocks=1156 darkPeak=2260 darkMidi=27 frame=2321280 events=29 underruns=8 playing=0 muted=0 enabledSlots=515
+SERVICE org.minimidi.crossing/.Audio d1aee38 pid=3459
+  Client:
+    running=true interactive=true wake=true blocks=6257 peak=2260 darkBlocks=1156 darkPeak=2260 darkMidi=27 frame=3003360 events=45 underruns=13 playing=1 muted=0 enabledSlots=515
+  Native Heap    14740    14648        0        0    35840    31352     4487
+  Dalvik Heap      897      836        0        0     2980     1444     1536
+         Native Heap:    14648
+               TOTAL:    61497       TOTAL SWAP PSS:        0
+No services match: org.minimidi.crossing/.Audio
+Use -h for help.
+Session complete. Inspect captures for touch, routing, transport and recall.

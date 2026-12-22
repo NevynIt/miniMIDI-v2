@@ -4,6 +4,11 @@
 using namespace live;
 static Panel p;
 static int16_t pcm[4096];
+API const uint8_t *keyLights(int cable) {
+  static uint8_t lights[73];
+  p.keyLights(lights, cable);
+  return lights;
+}
 API void init() { p.init(); }
 API void input(int source, int status, int n, int v) {
   p.event(source, status, n, v);

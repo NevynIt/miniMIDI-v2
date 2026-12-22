@@ -1,0 +1,22 @@
+Starting: Intent { cmp=org.minimidi.crossing/.Main }
+Status: ok
+Activity: org.minimidi.crossing/.Main
+ThisTime: 2843
+TotalTime: 2843
+WaitTime: 3773
+Complete
+No services match: org.minimidi.crossing/.Audio
+Use -h for help.
+SERVICE org.minimidi.crossing/.Audio e166079 pid=3901
+  Client:
+    running=true interactive=true wake=true blocks=77 peak=0 darkBlocks=0 darkPeak=0 darkMidi=0 frame=36960 events=0 underruns=0 playing=0 muted=0 enabledSlots=515
+No services match: org.minimidi.crossing/.Audio
+Use -h for help.
+Starting: Intent { cmp=org.minimidi.crossing/.Main }
+Warning: Activity not started, its current task has been brought to the front
+Status: ok
+Activity: org.minimidi.crossing/.Main
+ThisTime: 508
+TotalTime: 508
+WaitTime: 544
+Complete

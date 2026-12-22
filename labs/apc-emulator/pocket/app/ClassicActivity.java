@@ -29,7 +29,7 @@ public final class ClassicActivity extends Activity {
     LinearLayout root;
     boolean foreground, enabled;
     final Button[] pads=new Button[40];
-    final byte[] frame=new byte[175];
+    final byte[] frame=new byte[248];
 
     int dp(int value) { return Math.round(value*getResources().getDisplayMetrics().density); }
     LinearLayout row() {

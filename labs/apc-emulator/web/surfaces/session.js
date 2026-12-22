@@ -2,6 +2,17 @@
 // own read and dispatch instead of importing this or building stock.js.
 (function () {
   "use strict";
+  // Keys can reach Bass, Pluck, Reed, Pad and Kit directly or via Thru.
+  const colours = [41, 13, 21, 53, 5];
+  globalThis.surfaceKeyLights = routes => {
+    const lights = new Uint8Array(73);
+    const live = state => state === 1 || state === 2;
+    const thru = live(routes[0][6]);
+    colours.forEach((colour, i) => {
+      if (live(routes[0][i]) || (thru && live(routes[9][i]))) lights[i] = colour;
+    });
+    return lights;
+  };
   globalThis.createSurfaceSession = async function (factory = createSurfaceEngine) {
     const m = await factory();
     m._init();

@@ -10,10 +10,10 @@ final class Sound extends Thread {
     volatile int status, peak, underruns;
     volatile byte[] sample;
     volatile String failure;
-    private final byte[] lights = new byte[175];
+    private final byte[] lights = new byte[248];
     private boolean ready;
     private synchronized void publish(byte[] frame) {
-        System.arraycopy(frame,0,lights,0,175);
+        System.arraycopy(frame,0,lights,0,248);
         ready=true;
     }
     synchronized boolean copyTo(byte[] frame) {
@@ -34,7 +34,7 @@ final class Sound extends Thread {
                 .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
                 .setBufferSizeInBytes(Math.max(3072,min)).build();
             int[] batch=new int[128];
-            byte[] frame=new byte[175];
+            byte[] frame=new byte[248];
             short[] pcm=new short[384];
             int i=0;
             byte[] current=null;

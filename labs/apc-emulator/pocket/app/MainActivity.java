@@ -17,13 +17,13 @@ public final class MainActivity extends Activity {
     final Handler handler=new Handler(Looper.getMainLooper());
     volatile Sound audio;
     volatile byte[] sample;
-    Usb usb;
+    volatile Usb usb;
     AudioManager manager;
     AudioFocusRequest focus;
     WebView page;
     boolean foreground, wanted;
     ValueCallback<Uri[]> chooser;
-    final byte[] frame=new byte[175];
+    final byte[] frame=new byte[248];
     private boolean leaving;
     private void compact(){
         if(leaving || isFinishing() || isDestroyed())return;
@@ -43,6 +43,10 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void ready(){ handler.removeCallbacks(fallback); }
         @JavascriptInterface public void enable(boolean on) {
             handler.post(()->{ if(leaving)return; wanted=on; if(on) start(); else halt(""); });
+        }
+        @JavascriptInterface public void wrap(boolean on) {
+            Usb current=usb;
+            if(current!=null) current.wrap(on);
         }
         @JavascriptInterface public void event(int word) {
             Sound a=audio;
@@ -73,6 +77,7 @@ public final class MainActivity extends Activity {
         });
         WebSettings s=page.getSettings();
         s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(true);
         s.setBlockNetworkLoads(true);
@@ -137,7 +142,7 @@ public final class MainActivity extends Activity {
         }
         audio=new Sound();
         audio.sample=sample;
-        usb=new Usb(audio,getSystemService(MidiManager.class));
+        usb=new Usb(audio,getSystemService(MidiManager.class),this::js);
         audio.start();
         handler.post(tick);
     }

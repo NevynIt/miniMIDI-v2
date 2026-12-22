@@ -26,7 +26,7 @@ with sync_playwright() as p:
         pg.mouse.move(b['x']+8,b['y']+b['height']-12)
         pg.mouse.down();wait('parseFloat(document.querySelector("#meter i").style.width)>0');pg.mouse.up()
     try:
-        snap('initial');pg.tap('#sound');wait('active&&previous.length===175')
+        snap('initial');pg.tap('#sound');wait('active&&previous.length===248')
         print('Enabled',pg.inner_text('#state'))
         testnote();pg.locator('#voices button').nth(3).tap();wait('previous[165]===8')
         pg.tap('#play');wait('mode===1');snap('play')
@@ -49,7 +49,7 @@ with sync_playwright() as p:
         pg.tap('#demo');wait('mode===2')
         pg.tap('#panic');wait('mode===0')
         pg.tap('#sound');wait('!active')
-        pg.tap('#sound');wait('active&&previous.length===175')
+        pg.tap('#sound');wait('active&&previous.length===248')
         pg.set_viewport_size({'width':844,'height':390})
         pg.tap('nav button:nth-child(2)');snap('wide')
         print('PASS',pg.inner_text('#state'))

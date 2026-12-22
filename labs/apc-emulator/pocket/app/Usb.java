@@ -4,6 +4,8 @@ import android.media.midi.*;
 import android.os.*;
 import java.io.*;
 import java.util.*;
+import java.util.function.Consumer;
+import org.json.JSONObject;
 
 @SuppressWarnings("deprecation")  // Byte-stream APIs shared by API 26 and later.
 final class Usb extends MidiManager.DeviceCallback {
@@ -18,7 +20,13 @@ final class Usb extends MidiManager.DeviceCallback {
     volatile String label="Connect a USB MIDI keyboard";
     volatile int keyBytes, panelBytes, ledPackets;
 
-    Usb(Sound a, MidiManager m) {
+    private final Consumer<String> js;
+    private boolean identified, wrapped;
+    private volatile int route;
+
+    Usb(Sound a, MidiManager m) { this(a,m,null); }
+    Usb(Sound a, MidiManager m, Consumer<String> web) {
+        js=web;
         audio=a;
         manager=m;
         if(m==null) { label="USB MIDI unavailable"; return; }
@@ -64,15 +72,42 @@ final class Usb extends MidiManager.DeviceCallback {
                     if(apc && d.getInfo().getInputPortCount()>=2) lights=d.openInputPort(1);
                     label=(apc?"APC":"USB MIDI")+" • "+(keys==null?"keys unavailable":"keys")
                         +(apc?(panel==null?" • no panel":" • panel")+(lights==null?" • no LEDs":" • LEDs"):"");
+                    if(!apc && keys!=null && js!=null) identify(d.getInfo());
                     if(lights!=null) sendLights(lights,token);
                 } catch(RuntimeException e) { detach(); label="MIDI open failed • reconnect USB"; }
             },ui);
         } catch(RuntimeException e) { label="MIDI unavailable • reconnect USB"; }
     }
+    private void identify(MidiDeviceInfo info) {
+        UsbDevice u=info.getProperties().getParcelable(MidiDeviceInfo.PROPERTY_USB_DEVICE);
+        if(u==null || u.getVendorId()==0) return; // Stay on the default route without a stable ID.
+        String id=String.format(Locale.ROOT,"%04x:%04x",u.getVendorId(),u.getProductId());
+        String name=u.getProductName();
+        if(name==null || name.isEmpty()) name=info.getProperties().getString(MidiDeviceInfo.PROPERTY_NAME,id);
+        synchronized(audio.synth) { identified=true; }
+        js.accept("window.wrapDevice&&window.wrapDevice("+JSONObject.quote(id)+","+JSONObject.quote(name)+")");
+    }
+    void wrap(boolean on) {
+        synchronized(audio.synth) {
+            if(!identified || wrapped==on) return;
+            route++;
+            wrapped=on;
+            audio.synth.offer(Synth.RESET);
+        }
+    }
     private MidiOutputPort listen(MidiDevice d, int index, int token) {
         MidiOutputPort port=d.openOutputPort(index);
         if(port!=null) port.connect(new MidiReceiver() {
-            final Synth.Decoder decoder=new Synth.Decoder(audio.synth,index);
+            final Synth.Decoder decoder=new Synth.Decoder(audio.synth,index) {
+                @Override void emit(int status,int n,int v) {
+                    if(!wrapped) { super.emit(status,n,v); return; }
+                    int epoch=route;
+                    ui.post(()-> {
+                        if(epoch==route && token==generation)
+                            js.accept("window.wrapInput&&window.wrapInput("+status+","+n+","+v+")");
+                    });
+                }
+            };
             public void onSend(byte[] bytes,int offset,int count,long time) {
                 synchronized(audio.synth) {
                     if(token!=generation) return;
@@ -115,8 +150,10 @@ final class Usb extends MidiManager.DeviceCallback {
     private void detach() {
         synchronized(audio.synth) {
             generation++;
+            identified=wrapped=false;
             if(device!=null) audio.synth.offer(Synth.RESET);
         }
+        if(js!=null) js.accept("window.wrapDevice&&window.wrapDevice('','')");
         close(keys); close(panel); close(lights); close(device);
         keys=null; panel=null; lights=null; device=null;
         keyBytes=panelBytes=ledPackets=0;

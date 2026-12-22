@@ -2,7 +2,7 @@
 #include <emscripten/emscripten.h>
 static Session session;
 static int16_t block[384];
-static unsigned char lamps[175];
+static unsigned char lamps[248];
 extern "C" {
 EMSCRIPTEN_KEEPALIVE void sendEvent(unsigned x){session.event(x);}
 EMSCRIPTEN_KEEPALIVE unsigned render(){auto state=session.render(block,lamps); session.info(lamps+165);return state;}

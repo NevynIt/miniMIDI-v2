@@ -1,0 +1,12 @@
+5f90b221afb3938d47abe825fc1fef20d58df5a782cbe21203af6f52541d240f  /sdcard/Download/R170-Wood.wav
+SERVICE org.minimidi.crossing/.Audio a7d1438 pid=3901
+  Client:
+    running=true interactive=true wake=true blocks=1641 peak=0 darkBlocks=0 darkPeak=0 darkMidi=0 frame=787680 events=0 underruns=1 playing=0 muted=0 enabledSlots=515
+SERVICE org.minimidi.crossing/.Audio a7d1438 pid=3901
+  Client:
+    running=true interactive=true wake=true blocks=2327 peak=5241 darkBlocks=0 darkPeak=0 darkMidi=0 frame=1116960 events=2 underruns=1 playing=0 muted=0 enabledSlots=49667
+SERVICE org.minimidi.crossing/.Audio a7d1438 pid=3901
+  Client:
+    running=true interactive=true wake=true blocks=2675 peak=6207 darkBlocks=0 darkPeak=0 darkMidi=0 frame=1283520 events=4 underruns=4 playing=0 muted=0 enabledSlots=49667
+No services match: org.minimidi.crossing/.Audio
+Use -h for help.

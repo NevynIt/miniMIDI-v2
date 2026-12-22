@@ -391,9 +391,43 @@
       }
     }
 
+    // Key lights are a display layer. Never echo them to the APC MIDI port.
+    #guide = null;
+    setKeyLights(guide) {
+      if (guide instanceof Uint8Array) {
+        if (guide.length !== 73) throw new RangeError("Key light table");
+        if (this.#guide instanceof Uint8Array && guide.every((v,i) => v === this.#guide[i])) return;
+        this.#guide = guide.slice();
+      } else this.#guide = guide;
+      this.#paintKeys();
+    }
+    keyColours(n) {
+      if (n < 0 || n > 127) return [];
+      const g = this.#guide;
+      if (typeof g === "function") return g(n);
+      if (!g || g === "pitch") return ["#" + padPalette[[5,9,13,17,21,33,37,41,45,49,53,57][n%12]]];
+      const result = [];
+      for (let i=0; i<8; ++i) if (g[i]) result.push("#" + padPalette[g[i] === 255 ? g[9+n%g[8]] : g[i]]);
+      return result;
+    }
+    lightKey(key, colours) {
+      const signature = colours.join(",");
+      if (key.dataset.lights === signature) return;
+      key.dataset.lights = signature;
+      const stops = colours.map((c,i) => c+" "+(100*i/colours.length)+"%, "+c+" "+(100*(i+1)/colours.length)+"%");
+      key.style.setProperty("--guide", colours.length>1 ? "linear-gradient(90deg,"+stops.join(",")+")" : colours[0] || "transparent");
+      if (colours.length > 1) key.setAttribute("data-layered", "");
+      else key.removeAttribute("data-layered");
+    }
+    #paintKeys() {
+      if (!this.#guide) return;
+      this.#keys.forEach((key,i)=>this.lightKey(key,this.keyColours(48+12*this.octave+i)));
+    }
+
     #transpose(octave) {
       const previous = this.octave;
       this.#octave = Math.min(5, Math.max(-4, octave));
+      this.#paintKeys();
       if (previous !== this.octave) this.#octaveLights(previous !== 0);
       this.shadowRoot.querySelector(".octave").textContent =
         "Oct " + (this.octave > 0 ? "+" : "") + this.octave;
@@ -701,6 +735,18 @@
         color: #eee;
       }
       .black .legend { bottom: 16%; }
+      .key[data-lights]:not([data-lights=""])::before {
+        content:""; position:absolute; pointer-events:none; left:50%; top:71%;
+        transform:translate(-50%,-50%); width:9px; height:9px;
+        width:clamp(6px,1.14cqw,14px); height:clamp(6px,1.14cqw,14px);
+        border-radius:12px; background:var(--guide);
+        box-shadow:0 0 0 1.5px #17191f,0 0 0 2.3px #ffffff90;
+      }
+      .key.black[data-lights]::before { top:49% }
+      .key[data-layered]::before { width:68% !important }
+      .key:is([aria-pressed],[data-score],[data-midi],[data-chord],.sim)::before {
+        transform:translate(-50%,-50%) scale(1.24); box-shadow:0 0 0 2px #161820,0 0 6px 3px #fff;
+      }
       .key[aria-disabled=true] { opacity: .4; cursor: default; }
       button[aria-pressed] .cap, .key[aria-pressed] {
         outline: max(2px, .27cqw) solid #fb6550;

@@ -105,6 +105,7 @@
   let previousFile;
   function paint(view) {
     const { ui: u, state: s, files: f, name } = view;
+    device.setKeyLights(surfaceKeyLights(s.routes));
     const choosing = !!u.selecting,
       online = u.panel && u.keybed;
     const target = u.candidate < 0 ? u.page : u.candidate;

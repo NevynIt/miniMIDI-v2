@@ -4,7 +4,7 @@ class InstrumentProcessor extends AudioWorkletProcessor {
     const e=this.e=new WebAssembly.Instance(module).exports;
     e._initialize();
     this.pcm=new Int16Array(e.memory.buffer,e.pcm(),384);
-    this.lamps=new Uint8Array(e.memory.buffer,e.lights(),175);
+    this.lamps=new Uint8Array(e.memory.buffer,e.lights(),248);
     this.pos=384;this.n=0;this.peak=0;
     this.port.onmessage=({data})=>{
       if(typeof data==='number')e.sendEvent(data);
