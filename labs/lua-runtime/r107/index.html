@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Afterglow · miniMIDI Lua</title>
+  <style><!--style--></style>
+</head>
+<body>
+<header>
+  <a class="brand" aria-label="miniMIDI labs index" href="/minimidi">
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="currentColor"/>
+      <path d="M7 14v4m4-9v14m4-7v4m4-13v18m4-14v10" stroke="#d0f882" stroke-width="2.6"/>
+    </svg>miniMIDI
+  </a>
+  <nav><a href="./">Lua studio</a><a href="#card">Play card</a><a href="#results">Results</a></nav>
+  <!--sound-->
+</header>
+<main>
+  <section class="intro">
+    <div>
+      <span class="over">R107 <i>/</i> APC Live <i>/</i> Factory sets</span>
+      <h1>Afterglow</h1>
+      <p>Hold a Reed note across a scene change. Drop the drums and bass for two bars and let Bell answer.</p>
+    </div>
+    <svg class="art" viewBox="0 0 392 162" aria-hidden="true">
+      <defs>
+        <linearGradient id="sun" x1="0" x2="0" y1="0" y2="1">
+          <stop stop-color="#fba45d"/><stop offset="1" stop-color="#f55c4f"/>
+        </linearGradient>
+        <clipPath id="strip"><path d="M0 0H392V75H0ZM0 78H392V86H0ZM0 90H392V96H0ZM0 101H392V105H0ZM0 111H392V113H0Z"/></clipPath>
+      </defs>
+      <circle cx="238" cy="90" r="85" fill="url(#sun)" clip-path="url(#strip)"/>
+      <g fill="none" stroke="#19504b" stroke-width="3" stroke-linecap="round">
+        <path d="M5 108H103M6 116H55M122 108H144M345 101H384"/>
+        <path d="M20 124h351m-323 8h250m9 0h75m-289 8h106m37 0h99m-174 8h130m-114 8h61"/>
+        <path id="skyline" d="M58 103V68m12 35V91m12 12V74m12 29V51m12 52V81m12 22V61m12 42V93m12 10V83" stroke-width="7"/>
+        <path d="M57 37h18m-9-9v18m279 25h14m-7-7v14" stroke-width="2"/>
+      </g>
+    </svg>
+  </section>
+  <section class="machine" aria-label="APC Live performance">
+    <div class="top">
+      <div class="switch" role="group" aria-label="Factory set">
+        <button id="stock" aria-pressed="false" disabled>Stock</button>
+        <button id="after" aria-pressed="true" disabled>Afterglow</button>
+      </div>
+      <div class="transport">
+        <button id="play" disabled><svg aria-hidden="true" viewBox="0 0 12 12"><path d="M2 0L12 6 2 12Z"/></svg>Play 8 bars</button>
+        <button id="live" disabled>Play live</button>
+        <button id="stop" disabled><svg aria-hidden="true" viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" rx="1"/></svg>Stop</button>
+      </div>
+      <span id="clock">120 BPM · 4/4</span>
+    </div>
+    <div class="scenes" role="group" aria-label="Scenes">
+      <button disabled><b>A</b><span>Call</span><em>Dm</em></button>
+      <button disabled><b>B</b><span>Carry</span><em>C</em></button>
+      <button disabled><b>C</b><span>Answer</span><em>B♭</em></button>
+      <button disabled><b>D</b><span>Return</span><em>A7</em></button>
+    </div>
+    <div id="grid" role="img" aria-label="Two bars of active clips"></div>
+    <div class="bottom">
+      <span id="bar">Bar 1 / 8</span>
+      <span id="notice" role="status">Loading the player…</span>
+      <span id="count">0 attacks</span>
+    </div>
+  </section>
+  <div class="controls">
+    <div id="arrange">
+      <div class="choice">
+        <div>
+          <h2>Bars 5–6 <i>·</i> Kit &amp; Bass</h2>
+          <p id="compare">Clip Stop leaves space for Pad and Bell.</p>
+        </div>
+        <div class="switch" role="group" aria-label="Kit and Bass at bar five">
+          <button id="cut" aria-pressed="true" disabled>Clip Stop</button>
+          <button id="blank" aria-pressed="false" disabled>Blank only</button>
+        </div>
+      </div>
+      <div class="choice">
+        <div>
+          <h2>Instrument sound</h2>
+          <p id="bankText">Reed, Bell and Kit use short sampled attacks.</p>
+        </div>
+        <div class="switch" role="group" aria-label="Instrument sound">
+          <button id="flash" aria-pressed="true" disabled>Samples</button>
+          <button id="synth" aria-pressed="false" disabled>Synth</button>
+        </div>
+      </div>
+    </div>
+    <div id="hands" hidden>
+      <p><strong>Cue A–D above.</strong> Scenes change on the next bar. Hold D4, add pedal, then release the key.</p>
+      <div class="manual">
+        <button id="kit" aria-pressed="false">Stop Kit</button>
+        <button id="bass" aria-pressed="false">Stop Bass</button>
+        <button id="d4" aria-pressed="false">Hold D4</button>
+        <button id="pedal" aria-pressed="false">Sustain</button>
+      </div>
+    </div>
+  </div>
+  <section id="card">
+    <span class="over">Play card <i>/</i> Afterglow</span>
+    <h2>Take the controls</h2>
+    <p>Choose <strong>Play live</strong> to lead the band. Each scene is a two-bar loop. Cue the next one in the second bar of each pair.</p>
+    <ol>
+      <li><b>01–02</b><h3>Call</h3>Start with D minor. In bar two, cue B on beat three and hold D4 on beat four.</li>
+      <li><b>03–04</b><h3>Carry</h3>Add sustain. Release D4, then lift the pedal. In bar four cue C, then stop Kit and Bass.</li>
+      <li><b>05–06</b><h3>Answer</h3>Pad takes the low B♭ while Bell falls from A. Cue D on beat three of bar six.</li>
+      <li><b>07–08</b><h3>Return</h3>The band lands on A7. Stop after bar eight or cue A for another pass.</li>
+    </ol>
+    <details>
+      <summary>On an APC with the second set installed</summary>
+      <p>Stop and release the keys and pedal. Tap Shift for Home. On the bottom row choose pad two for Afterglow or pad one for the original Stock song. Shift + Record plays the eight bars. For hands-on playing use Play, the four scene buttons and the first two Clip Stop buttons. Shift + Stop latches Panic until a fresh Play.</p>
+      <p>The web player runs locally. It never connects to a controller or changes a saved project.</p>
+    </details>
+  </section>
+  <section id="results">
+    <span class="over">Digital rehearsal <i>/</i> 48 kHz stereo</span>
+    <h2>What changed at bar five?</h2>
+    <p>Leaving the two clips blank kept the previous groove going for <strong>38 more attacks</strong>. Two explicit stops cut that number to <strong>zero</strong>. In both runs the band returned on frame 576,000.</p>
+    <p>Lua turns the original score into 141 rows before the build. The APC player carries the song on its own. The original Stock performance and the new Afterglow performance each matched their native reference across all 768,000 stereo frames. Hardware timing and listening remain untested here.</p>
+    <div class="files"><a download="afterglow.hpp" href="<!--headerFile-->">APC header ↓</a><a download="attacks.csv" href="<!--attackFile-->">Expected attacks ↓</a><a download="afterglow-exporter.zip" href="<!--exportFile-->">Lua exporter + score ↓</a></div>
+    <details><summary>Test results and build sizes</summary><pre><!--evidence--></pre></details>
+    <details><summary>Credits</summary><p>miniMIDI Lua Runtime, APC Live, Sequencer, Patchbay and the embedded MMB1 bank. Built from the original Studio Afterglow score and its R07 arrangement.</p><pre><!--license--></pre></details>
+  </section>
+</main>
+<script><!--engine--></script>
+<script><!--app--></script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+Held D4 on two sources, Send X 106, tone 44, draft open at 806400
+Stream closed at frame 812736, 132 blocks advanced while attached. Guest released, local Reed kept.
+Local pedal up at 840000. Two more full passes. Revision 1, 129/129 note pairs, PCM 34bb7373 matches offline replay.

@@ -1,0 +1,25 @@
+Afterglow · miniMIDI APC Live · R107
+
+Rebuild the two files from the extracted directory with Lua 5.4.8.
+
+    lua -E r107/export.lua afterglow.hpp attacks.csv
+    cmp r107/afterglow.hpp afterglow.hpp
+    cmp r107/attacks.csv attacks.csv
+
+The first command writes fresh copies in the current directory. The supplied
+references stay in r107/. The SQC1 input is the original R07 score. Edit
+r107/export.lua to change the factory clips. Each row gives the zero-based
+scene, track and sixteenth, then the MIDI key and velocity. Layered Kit hits
+share a step. Each bar lasts 96,000 frames at 48 kHz and 120 BPM.
+
+The generated C++20 header is for the APC Live owner. It needs the existing
+APC panel and engine. For R105 at 64061fdd9210, copy afterglow.hpp into
+labs/apc-emulator/r101/ and apply r107/r105.patch with patch --fuzz=0 -p1
+from labs/apc-emulator. If including the optional R118 console, apply that
+patch first. Playback needs no Lua, card, network or computer.
+
+From stopped, tap Shift for Home. Bottom pad two selects Afterglow, bottom
+pad one selects Stock. Shift + Record plays eight bars. For a live pass use
+Play. Cue B in bar two, hold D4 under pedal into bar three, then release.
+Cue C in bar four and use both Kit and Bass Clip Stop. Blank clips alone
+leave the groove playing. Cue D in bar six. Stop after bar eight.

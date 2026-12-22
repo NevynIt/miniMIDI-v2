@@ -1,0 +1,9 @@
+Discover {"session":701,"boot":301,"block":0,"revision":1,"id":0,"playing":true,"panic":false,"tracks":8,"length":32,"bpm":120}
+Read {"track":2,"slot":0,"name":"Reed","revision":1,"program":2,"tone":74,"volume":72,"pan":64,"x":72,"y":64,"attack":5,"release":38,"mute":false,"solo":false,"liveSlot":0,"stopped":false}
+Before {"block":3200,"on":4,"off":4,"frame":144000,"key":72,"pcm":"2b4542ae"}
+Pending {"id":1,"base":1,"due":4000,"at":0,"revision":1,"digest":56601,"op":"P","track":2,"field":0,"status":"ready","applied":0,"block":3999}
+Recovered {"id":1,"base":1,"due":4000,"at":4000,"revision":2,"digest":56601,"op":"P","track":2,"field":0,"status":"applied","applied":1,"block":4000}
+Pass 1 {"block":8000,"on":8,"off":8,"frame":336000,"key":69,"pcm":"36d4a538"}
+Pass 2 {"block":12000,"on":12,"off":12,"frame":528000,"key":69,"pcm":"69117d40"}
+Long room {"boots":[301,402,517,616],"parts":4,"lr":9,"room":1,"revision":2,"at":12100,"request":1,"eligible":4,"need":5,"got":5,"fault":0,"status":"applied","token":64645}
+Short room refused {"boots":[301,402,517,616],"parts":4,"lr":9,"room":1,"revision":2,"at":12100,"request":2,"eligible":4,"need":5,"got":1,"fault":4,"status":"missing","token":50559}

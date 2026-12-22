@@ -1,0 +1,57 @@
+--- a/r101/player.hpp
++++ b/r101/player.hpp
+@@ -3,4 +3,5 @@
+ #include "embedded.hpp"
+ #include "afterglow.hpp"
++#include "travel.hpp"
+ #include "r96/host.hpp"
+ #include "r97/speaker.hpp"
+@@ -49,4 +50,5 @@
+   live::Panel p;
+   r107::Selector sets;
++  r129::Travel motion;
+   mmb1::Bank flash{};
+   bool bank = false;
+@@ -59,4 +61,5 @@
+     p.init();
+     sets.init(p);
++    motion.init();
+     bank = size <= mmb1::flash_limit &&
+            mmb1::decode(rom, size, flash) == mmb1::Error::ok;
+@@ -98,4 +101,5 @@
+       p.heldCount = 0;
+     } else if (k == 1) {
++      motion.lost(owner[k]);
+       p.shift = p.used = p.armingLine = false;
+       p.layerPad = p.confirm = p.action = -1;
+@@ -112,4 +116,5 @@
+   }
+   void rewind() {
++    motion.clear();
+ #ifdef APC_R105
+     // lost() already clears the effects buffers. Do that once per Stop.
+@@ -174,7 +179,18 @@
+     if (k == 1 && down && e.data1 < 2 && !p.pressed[e.data1] &&
+         sets.pad(p, e.data1)) {
++      if (p.page == live::Scenes) motion.clear();
+       p.pressed[e.data1] = true;
+       return;
+     }
++    if (k == 1 && sets.active == r107::Set::Afterglow) {
++      if (down && motion.button(p, e.session, e.data1))
++        return;
++      if (down && (e.data1 == 81 || (e.data1 == 91 && p.m.seq.transport().playing)))
++        motion.clear();
++      if (motion.active && (e.status & 240) == 176) {
++        motion.turn(p, e.session, e.status, e.data1, e.data2);
++        return;
++      }
++    }
+     p.event(k, e.status, e.data1, e.data2);
+     if (p.m.panic)
+@@ -217,4 +233,5 @@
+   }
+   void score() {
++    if (motion.active && !showing) motion.before(*this);
+     if (!showing)
+       return;

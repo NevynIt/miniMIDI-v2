@@ -86,3 +86,44 @@ r93-sanitize:
 	cmake --build build-r93/san --target recall -j $(JOBS)
 	ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 build-r93/san/recall > build-r93/san.csv
 	cmp build-r93/san.csv r93/results/trace.csv
+
+.PHONY: r118 r118-check r118-link
+r118:
+	bash r118/build.sh
+	bash r118/web.sh
+	node r118/parity.mjs
+	$(MAKE) web
+r118-check: r118
+	bash r118/faults.sh
+	bash r118/bench.sh
+	bash r118/arm.sh
+	$(PLAYWRIGHT_PYTHON) r118/browser.py
+r118-link:
+	bash r118/link.sh
+
+.PHONY: r107 r107-check r107-link
+r107:
+	bash r107/check.sh
+	bash r107/web.sh
+	node r107/parity.mjs
+	python3 r107/package.py
+r107-check: r107
+	bash r107/sanitize.sh
+	$(PLAYWRIGHT_PYTHON) r107/browser.py
+r107-link:
+	bash r107/link.sh --console
+
+.PHONY: r129 r129-check r129-link
+r129:
+	bash r129/build.sh
+	cmp r129/results/trace.csv build-r129/trace.csv
+	cmp r129/results/report.txt build-r129/report.txt
+	bash r129/web.sh
+	node r129/parity.mjs
+	python3 r129/package.py
+r129-check: r129
+	bash r129/sanitize.sh
+	$(PLAYWRIGHT_PYTHON) r129/close.py
+	$(PLAYWRIGHT_PYTHON) r129/browser.py
+r129-link:
+	bash r129/link.sh --console

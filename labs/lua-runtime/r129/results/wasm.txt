@@ -1,0 +1,2 @@
+229 native/WASM trace rows and 1344000 stereo frames exact. PCM 5bbd9e09
+Live two-bar capture, overwrite, disconnect, sustained D4, slot A and D, reverse, same-step takeover, recall and export passed.

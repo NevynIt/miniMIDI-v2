@@ -1,0 +1,4 @@
+   text	   data	    bss	    dec	    hex	filename
+ 428800	      0	 209668	 638468	  9be04	build-r107/linked/base.elf
+ 434924	      0	 213804	 648728	  9e618	build-r107/linked/apc-emulator/build/r105/ram/apc_live.elf
+R107 + M1 · Stock phrase ready, Home pad 2 at block 3999, stale at 4000, both songs intact.

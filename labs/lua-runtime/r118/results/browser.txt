@@ -1,0 +1,3 @@
+1280 px · local edits, opt-in PCM, immediate mute, failed vote, layout and menu passed
+390 px · local edits, opt-in PCM, immediate mute, failed vote, layout and menu passed
+Mock serial · two sessions, one commit, lost reply, readback and return to local passed
