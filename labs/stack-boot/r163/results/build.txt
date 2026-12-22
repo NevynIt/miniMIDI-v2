@@ -1,0 +1,16 @@
+   text	   data	    bss	    dec	    hex	filename
+ 141524	      0	  67964	 209488	  33250	build/waveshare_rp2040_pizero/io163.elf
+   text	   data	    bss	    dec	    hex	filename
+ 131668	      0	  56972	 188640	  2e0e0	build/r9_weact/io163.elf
+   text	   data	    bss	    dec	    hex	filename
+ 133268	      0	  57616	 190884	  2e9a4	build/waveshare_rp2040_zero/io163.elf
+   text	   data	    bss	    dec	    hex	filename
+ 133260	      0	  57616	 190876	  2e99c	build/yd163/io163.elf
+waveshare_rp2040_pizero static 92348 unallocated 169796 stack banks 8192 B
+RP2040-PiZero-IO163.uf2 141524 bytes 553 pages Ports 14328 c0dcdb3d982f213fde2d88ea68258d30e34767592c3996fecb03607a387ae5b6
+r9_weact static 75596 unallocated 448692 stack banks 8192 B
+WeAct-RP2350B-IO163.uf2 131672 bytes 515 pages Ports 14328 dbfeab99fd33c8cea8709d23f9ca02c73b4d74f1611f68ca2d46a29ec9d2ab52
+waveshare_rp2040_zero static 76048 unallocated 186096 stack banks 8192 B
+RP2040-Zero-IO163.uf2 133268 bytes 521 pages Ports 14328 4851ad6c699f5d0d111a10c21f7e8ae3a87a06a07a31c9b56c71da55ab42b80c
+yd163 static 76048 unallocated 186096 stack banks 8192 B
+YD-RP2040-IO163.uf2 133260 bytes 521 pages Ports 14328 fc9994d168c1eef8bf086ea00265b7bdff1818c77452eaefec235f7b67513978

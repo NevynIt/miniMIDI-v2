@@ -1,0 +1,30 @@
+Linked descriptor 424 B MIDI 4 audio 2 MSC 1
+PiZero HAT interposer model, R146 TDM -> I2S 48+16 frames, cycle, starvation silence, lease loss OK
+RP2040-PiZero 120MHz D+6 UART0 SD18 memory, update bounds, allocation OK
+MIDI native + APC panel + pedal release + address reuse + ambiguous twin + DIN fallback OK
+Storage missing SD, read, fault retirement, USB stale completion, bounds, snapshot RO OK
+Hub APC + MSC + rack + UAC 6 streams 7 pipes 4864 B scratch 306931 ns periodic, RX cable 3, loop refused, APC to TX cable 2, direct fallback OK
+48000 S16 LR monitor frames exact, native 999 packets, host 499 published, ALT failure, reconnect muted, Panic OK
+ROM and watchdog dispatch OK
+Linked descriptor 424 B MIDI 4 audio 2 MSC 1
+WeAct-RP2350B 144MHz D+16 UART32 SD10 memory, update bounds, allocation OK
+MIDI native + APC panel + pedal release + address reuse + ambiguous twin + DIN fallback OK
+Storage missing SD, read, fault retirement, USB stale completion, bounds, snapshot RO OK
+Hub APC + MSC + rack + UAC 6 streams 7 pipes 4864 B scratch 306931 ns periodic, RX cable 3, loop refused, APC to TX cable 2, direct fallback OK
+48000 S16 LR monitor frames exact, native 999 packets, host 499 published, ALT failure, reconnect muted, Panic OK
+ROM and watchdog dispatch OK
+Linked descriptor 424 B MIDI 4 audio 2 MSC 1
+RP2040-Zero 120MHz D+6 UART0 SD10 memory, update bounds, allocation OK
+MIDI native + APC panel + pedal release + address reuse + ambiguous twin + DIN fallback OK
+Storage missing SD, read, fault retirement, USB stale completion, bounds, snapshot RO OK
+Hub APC + MSC + rack + UAC 6 streams 7 pipes 4864 B scratch 306931 ns periodic, RX cable 3, loop refused, APC to TX cable 2, direct fallback OK
+48000 S16 LR monitor frames exact, native 999 packets, host 499 published, ALT failure, reconnect muted, Panic OK
+ROM and watchdog dispatch OK
+Linked descriptor 424 B MIDI 4 audio 2 MSC 1
+YD-RP2040 120MHz D+16 UART0 SD10 memory, update bounds, allocation OK
+MIDI native + APC panel + pedal release + address reuse + ambiguous twin + DIN fallback OK
+Storage missing SD, read, fault retirement, USB stale completion, bounds, snapshot RO OK
+Hub APC + MSC + rack + UAC 6 streams 7 pipes 4864 B scratch 306931 ns periodic, RX cable 3, loop refused, APC to TX cable 2, direct fallback OK
+48000 S16 LR monitor frames exact, native 999 packets, host 499 published, ALT failure, reconnect muted, Panic OK
+ROM and watchdog dispatch OK
+R157 APC burst -> R158 -> R159 -> native sink, peak 1277, 385920 B, 110 lamps, slots 1/10 released, silent tail

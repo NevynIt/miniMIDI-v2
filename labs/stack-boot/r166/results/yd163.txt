@@ -1,0 +1,33 @@
+YD-RP2040 yd163 standalone 1343 pages 343684 raw bytes 95627 MMP1 bytes
+static SRAM 216620 player 86496 rig 21816 takes 40968 stack 32768, gap 20948
+8be2ad83aa60241ae572af360ecc920082fcaeb105bc31de7a3c1f6b39d9c2e2 YD-RP2040-Crossing-v1.uf2
+ARM short tape 1440 frames, source freed, two laps exact, overdub changed, undo exact
+yd163 Unicorn SDK image, constructors, MMP1, quiet, enable, C4, release, mute, stack watermark 9820 note SHA256 4a199f319c5a35e3d701188a12b1ab80e940a5edaeecad50245818ff65b15406
+Native simulated I/O, R164 full test media
+YD-RP2040 host keyboard + APC + piano, native second APC, 301 lamp packets, 1178304 native bytes, stale lease retired, 0 drops
+Player 87400 bytes, 59 events, peak 9297, 505342 project bytes, checkpoints 2 10 3029440286 52 59 9 0 0
+reference/actions.inc: OK
+reference/Crossing.mmp: OK
+reference/Wood.wav: OK
+reference/Dusk.wav: OK
+build/events.bin: OK
+build/take.pcm: OK
+build/After.mmp: OK
+WASM block 1 exact events, stereo and saved project. Player bytes 86496
+WASM block 48 exact events, stereo and saved project. Player bytes 86496
+WASM block 127 exact events, stereo and saved project. Player bytes 86496
+WASM block 256 exact events, stereo and saved project. Player bytes 86496
+WASM block 480 exact events, stereo and saved project. Player bytes 86496
+generation 4 Hybrid, stopped, 9 events, take 2 and parent recovered
+82d58b88ee2561b37da85843e91e55e519cf6a9188693e7ef3e4ba722e493330  After.mmp
+7f4221909c38c52b29cd113e16a18a382d56429bf6afec7c80726da872924230  build/Return.mmp
+f3b17c12d89c74f8b853597d37d84458ec65adff19156650c3eae969822d3545  events.bin
+ea5a3269d34e4f38edc3ef00eacf6364f5ebf917cc2ed788fce35db82197299d  take.pcm
+Native simulated I/O, deployed RAM quotas
+YD-RP2040 120MHz D+16 UART0 SD10 linked USB descriptor MIDI 4 audio 2 MSC 1, missing PSRAM refused, 8 MiB model refused
+native keys -> ch6, host loss leaves native PCM, SD fault, DIN fallback, RAM take + overdub 4800 frames each, oversized refused, 138863 framed export bytes
+silent BOOTSEL and watchdog dispatch passed
+MMP1 checked 136665 bytes
+Short export reopened stopped, playback and undo passed
+5400433dc4e935a6d7ff2506aa1863f459d981fd5c5ace8664cba78ef853d1cf  build/test3/short.mmp
+yd163 alternate SDK image with WASM generation 4, ARM exact 48000-frame overdub then 48000-frame Undo from flash
