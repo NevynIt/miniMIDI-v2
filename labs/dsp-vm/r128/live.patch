@@ -1,0 +1,93 @@
+--- a/r101/r99/player.hpp
++++ b/r101/r99/player.hpp
+@@ -63,7 +63,7 @@
+
+     // Once per output frame AFTER its events. Unity is useful for independent
+     // PCM checks. Live uses mix<2> for 12 dB headroom before the strip inserts.
+-    template <unsigned shift = 0> void mix(int (&dry)[8]) {
++    template <unsigned shift = 0> void mix(int (&dry)[8], int *kit = nullptr) {
+         static_assert(shift <= 15);
+         for (auto &v : voices_) {
+             if (!v.sample)
+@@ -81,7 +81,10 @@
+                 if (!--v.fade)
+                     v.sample = nullptr;
+             }
+-            dry[v.strip] += x / (1 << shift);
++            const int scaled = x / (1 << shift);
++            dry[v.strip] += scaled;
++            if (kit && !v.strip && (v.id == 0 || v.id == 2))
++                kit[v.id / 2] += scaled;
+             v.pos += v.step;
+             if ((v.pos >> 16) >= s.frames)
+                 v.sample = nullptr;
+--- a/performance/music.hpp
++++ b/performance/music.hpp
+@@ -3,6 +3,9 @@
+ #include "kit.hpp"
+ #ifdef APC_LIVE_SAMPLES
+ #include "../r101/r99/player.hpp"
++#ifdef APC_REED_COLOUR
++#include "colour.hpp"
++#endif
+ #endif
+ #include "mini/sequencer.hpp"
+ #include "patchbay/engine.hpp"
+@@ -265,6 +268,9 @@
+   Voice voice[16]{};
+ #ifdef APC_LIVE_SAMPLES
+   r99::Player attacks;
++#ifdef APC_REED_COLOUR
++  r128::Colour colour;
++#endif
+   bool richReed = true;
+   uint32_t attackSession[sources + 1]{};
+   // Call with the retired origin before accepting a new session. The host
+@@ -363,6 +369,9 @@
+   void quiet() {
+ #ifdef APC_LIVE_SAMPLES
+     attacks.panic();
++#ifdef APC_REED_COLOUR
++    colour.clear();
++#endif
+ #endif
+     for (auto &v : voice)
+       v = {};
+@@ -601,6 +610,9 @@
+       }
+ #ifdef APC_LIVE_SAMPLES
+       const byte slot = byte(pick - voice);
++#ifdef APC_REED_COLOUR
++      colour.strike(slot, frames);
++#endif
+       attacks.cancel(slot); // even a synth-only voice can steal a sampled one
+       if (t == 2 || t == 5)
+         attacks.strike({byte(src), attackSession[src]}, t,
+@@ -705,13 +717,25 @@
+           break;
+         }
+         v.filter += (wave - v.filter) * (4 + s.tone) / 160;
+-        dry[v.tr] += v.filter * v.level / 384;
++        int body = v.filter;
++#if defined(APC_LIVE_SAMPLES) && defined(APC_REED_COLOUR)
++        if (v.tr == 2 && s.program == 2 && richReed && colour.engaged())
++          body = colour.body(unsigned(&v - voice), frames, v.phase, v.inc, v.filter);
++#endif
++        dry[v.tr] += body * v.level / 384;
+       }
+       for (int group = 0; group < 8; ++group)
+         if (soundingDrums & (1 << group))
+           dry[0] += drums[group].sample() / 2;
+ #ifdef APC_LIVE_SAMPLES
+-      attacks.mix<2>(dry);
++#ifdef APC_REED_COLOUR
++      if (colour.engaged()) {
++        int kit[2]{};
++        attacks.mix<2>(dry, kit);
++        colour.listen(kit[0], kit[1]);
++      } else
++#endif
++        attacks.mix<2>(dry);
+ #endif
+       int bus[5][2]{};
+       auto &a = song.audio;
