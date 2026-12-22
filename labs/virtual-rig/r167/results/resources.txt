@@ -1,0 +1,7 @@
+v22.24.0 x64 linux
+Live module bytes 141765 fixed linear memory 2097152 check memory 8388608 player struct 86496
+Project bytes [ 95627, 505342 ] staging capacity per bank 600000
+30 s live model, kit + layered keys + P85 + transport, 2 instances exact 1440000 stereo frames, peak 4418 nonzero blocks 1500
+Server render and fingerprint ms per 20 ms block, median / p95 / max 0.194 / 0.272 / 1.212
+Tick JSON bytes per second per seat, no WS framing 2262
+Timeout, rebind, stale ticket rejection and journal cap Panic passed. Example JSON bytes 399979
