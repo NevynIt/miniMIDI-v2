@@ -29,6 +29,10 @@
         </div>
         <a id="reedBack" href="#library" hidden>← Sample library</a>
         <div class="tools">
+          <a href="#r134" id="usbLink">USB samples</a>
+          <a href="#r146" id="piLink">PiZero SD</a>
+          <a id="studioLink" href="#r115">Card studio</a>
+          <a href="#r98" id="bankLink">Concert bank</a>
           <a href="#r90" id="reedLink">Reed editor</a>
           <a href="#compare" id="toggle">Compare SoundFonts</a>
           <button id="folder">
@@ -80,6 +84,76 @@
         </button>
         <button id="reset" hidden>Back to catalog</button>
       </div>
+      <section id="r139" aria-labelledby="piTitle" hidden></section>
+      <section id="r142" aria-labelledby="octTitle" hidden></section>
+      <section id="r134" aria-labelledby="usbTitle" hidden></section>
+      <section id="r115" aria-labelledby="cardTitle" hidden></section>
+      <section id="r98" aria-labelledby="bankTitle" hidden>
+        <div class="bankRow bankIntro">
+          <div>
+            <div class="tag">R98 &nbsp; / &nbsp; APC LIVE</div>
+            <h2 id="bankTitle">NIGHT 8 concert bank</h2>
+            <p>
+              Strike a pad or play the phrase. Switch to flash for shorter
+              attacks without Halo.
+            </p>
+          </div>
+          <button id="bankZip">Download both banks</button>
+        </div>
+        <div class="bankDeck">
+          <div class="bankRow">
+            <div class="bankChoice" role="group" aria-label="Sample source">
+              <button id="bankSD" aria-pressed="true">SD bank</button>
+              <button id="bankFlash" aria-pressed="false">Flash</button>
+            </div>
+            <div
+              class="bankChoice"
+              id="bankVelocity"
+              role="group"
+              aria-label="Pad velocity"
+            >
+              <span>Velocity</span>
+            </div>
+          </div>
+          <div id="bankPads" role="group" aria-label="Play a sample"></div>
+          <div class="bankRow">
+            <button id="bankPlay">▶ Play</button>
+            <progress
+              id="bankProgress"
+              value="0"
+              max="4"
+              aria-label="Phrase position"
+            ></progress>
+            <span>2 bars · 120 BPM</span>
+          </div>
+          <p id="bankStatus" role="status"></p>
+        </div>
+        <div class="bankRow bankData">
+          <p id="bankSize" aria-live="polite"></p>
+          <button id="bankCheck">Check a BANK.BIN</button>
+          <input id="bankUpload" type="file" accept=".bin" hidden />
+        </div>
+        <p id="bankResult" role="status"></p>
+        <details id="bankEvidence">
+          <summary>What the offline tests verified</summary>
+          <p>
+            The C++ reader decoded all 19 samples identically in native and
+            WebAssembly tests. Both builds rejected 21 damaged files. The eight
+            drums got louder at every pad velocity on both banks.
+          </p>
+          <p>
+            Halo is unique to SD. Its 5,568 frames have PCM CRC32
+            <code>02e54042</code>. Both banks hold mono PCM16 at 24 kHz. The
+            preview uses these samples alone at 48 kHz. Board timing and speaker
+            output need separate tests.
+          </p>
+          <p>
+            The ZIP includes a ready-to-stage SD folder, a separate flash image,
+            the checksums in <code>vectors.json</code> and the MIT license. All
+            sounds are original to mMedia. File checks run locally.
+          </p>
+        </details>
+      </section>
       <div id="r90" hidden>
         <div class="reedHeading">
           <div>

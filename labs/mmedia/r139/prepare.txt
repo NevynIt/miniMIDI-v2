@@ -1,0 +1,73 @@
+RP2040 125 MHz, SPI 20.833 MHz. R138 e39b2fb44d33, R142 274649dc384f.
+Deployment pair before playback tuning (16 KiB stack reservation separate)
+                         flash      static RAM (through __bss_end__)
+read-only player         102404     224868
+same player + Prepare    121900     233288
+difference                19496       8420
+Includes the FAT writer, safety checks, conversion and progress. Both
+already contain Card (5864 B, includes Prepare scratch) for verification.
+Single explicit on-board conversion
+TIDE ok=1 keys=36-90 roots=60,66,72,78,84 files=13 bytes=3182183 reserved=3391488 fresh=1 stack=1184
+PROGRESS index=0 read=0 written=0 gap=122
+PROGRESS index=0 read=292864 written=194560 gap=518
+PROGRESS index=0 read=577536 written=385024 gap=518
+PROGRESS index=0 read=845824 written=561152 gap=518
+PROGRESS index=0 read=1118208 written=743424 gap=518
+PROGRESS index=0 read=1406976 written=937984 gap=518
+PROGRESS index=1 read=1675264 written=1081856 gap=549
+PROGRESS index=1 read=1900544 written=1157632 gap=804
+PROGRESS index=1 read=2125824 written=1233408 gap=804
+PROGRESS index=1 read=2351104 written=1307136 gap=804
+PROGRESS index=1 read=2574336 written=1380864 gap=804
+PROGRESS index=1 read=2799616 written=1456640 gap=804
+PROGRESS index=1 read=3028992 written=1534464 gap=804
+PROGRESS index=2 read=3241984 written=1588224 gap=804
+PROGRESS index=2 read=3440640 written=1623040 gap=804
+PROGRESS index=2 read=3639296 written=1655808 gap=901
+PROGRESS index=2 read=3837952 written=1688576 gap=901
+PROGRESS index=2 read=4034560 written=1721344 gap=901
+PROGRESS index=2 read=4233216 written=1754112 gap=901
+PROGRESS index=2 read=4433920 written=1786880 gap=901
+PROGRESS index=2 read=4632576 written=1821696 gap=901
+PROGRESS index=3 read=4806656 written=1877504 gap=1585
+PROGRESS index=3 read=4970496 written=1953280 gap=1585
+PROGRESS index=3 read=5132288 written=2029056 gap=1585
+PROGRESS index=3 read=5292032 written=2104832 gap=1585
+PROGRESS index=3 read=5453824 written=2180608 gap=1585
+PROGRESS index=3 read=5611520 written=2256384 gap=1585
+PROGRESS index=3 read=5775360 written=2334208 gap=1585
+PROGRESS index=3 read=5939200 written=2409984 gap=1585
+PROGRESS index=3 read=6100992 written=2487808 gap=1585
+PROGRESS index=3 read=6264832 written=2563584 gap=1585
+PROGRESS index=4 read=6430720 written=2611280 gap=1585
+PROGRESS index=4 read=6596608 written=2650192 gap=1585
+PROGRESS index=4 read=6764544 written=2689104 gap=1585
+PROGRESS index=4 read=6930432 written=2728016 gap=1585
+PROGRESS index=4 read=7096320 written=2766928 gap=1585
+PROGRESS index=4 read=7262208 written=2805840 gap=1585
+PROGRESS index=4 read=7428096 written=2846800 gap=1585
+PROGRESS index=4 read=7600128 written=2885712 gap=1585
+PROGRESS index=4 read=7768064 written=2924624 gap=1585
+PROGRESS index=5 read=7960576 written=2957944 gap=1585
+PROGRESS index=5 read=8194048 written=2976376 gap=1585
+PROGRESS index=5 read=8427520 written=2996856 gap=1585
+PROGRESS index=5 read=8660992 written=3015288 gap=1585
+PROGRESS index=5 read=8892416 written=3035768 gap=1585
+PROGRESS index=5 read=9129984 written=3054200 gap=1585
+PROGRESS index=5 read=9365504 written=3074680 gap=1585
+PROGRESS index=6 read=9584640 written=3087480 gap=1585
+PROGRESS index=6 read=9803776 written=3095672 gap=1585
+PROGRESS index=6 read=10018816 written=3105912 gap=1585
+PROGRESS index=6 read=10235904 written=3114104 gap=1585
+PROGRESS index=6 read=10452992 written=3122296 gap=1585
+PROGRESS index=6 read=10670080 written=3132536 gap=1585
+PROGRESS index=6 read=10891264 written=3140728 gap=1585
+PROGRESS index=7 read=11100160 written=3149432 gap=1585
+PROGRESS index=7 read=11311104 written=3153528 gap=1585
+PROGRESS index=7 read=11522048 written=3157624 gap=1585
+PROGRESS index=7 read=11730944 written=3161720 gap=1585
+PROGRESS index=7 read=11937792 written=3165816 gap=1585
+PROGRESS index=7 read=12150784 written=3169912 gap=1585
+PROGRESS index=7 read=12361728 written=3174008 gap=1585
+PROGRESS index=7 read=12574720 written=3180152 gap=1585
+BANK ok=1 saved=1 files=13 syncs=14 read=12582912 written=3182183 prepare_us=61156545 verify_us=4502864 audit_us=15219389 progress=62 gap=1585 stack=1700 scratch=5716 card=5864 fence=8264 err=0

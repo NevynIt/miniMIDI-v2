@@ -3,6 +3,11 @@ import "./sampler.css";
 import "./sound.css";
 import { reedView } from "./reed.js";
 import { nightView } from "./night.js";
+import { octaveView } from "./octaves.js";
+import { usbView } from "./usb.js";
+import { piView } from "./pizero.js";
+import { cardView } from "./card.js";
+import { concertView } from "./concert.js";
 import { attachSampler, forgetSet } from "./sampler.js";
 import catalog from "./catalog.json";
 import { scan, walk, accepted, type Item, type Files } from "./scan";
@@ -131,7 +136,8 @@ function render(items: Item[], files?: Files) {
     } else if (tile) {
       const [sheet, x, y] = tile;
       art = element("span", "", "cover tile");
-      art.style.backgroundImage = 'url("./soundfonts-' + sheet + '.png")';
+      if (import.meta.env.MODE === "card") art.dataset.sheet = String(sheet);
+      else art.style.backgroundImage = 'url("./soundfonts-' + sheet + '.png")';
       art.style.backgroundPosition = x + "% " + y + "%";
     }
     frame.append(art);
@@ -234,7 +240,7 @@ function updateView() {
       : "Browse sources for 75 SoundFonts and 12 Decent Sampler packs. Your files stay on this device.";
   }
   demo.hidden = library !== "catalog" || comparisonFiles;
-  nightView(!comparing && location.hash !== "#r90" && !demo.hidden);
+  nightView(!get("library").hidden && !demo.hidden);
   get("reset").hidden = !demo.hidden;
 }
 for (const id of ["midi", "pick"]) {
@@ -258,11 +264,22 @@ function route() {
     ab.update(pair, []);
   }
   const reed = location.hash === "#r90";
-  get("library").hidden = active || reed;
-  document.querySelector<HTMLElement>(".intro")!.hidden = reed;
-  document.querySelector<HTMLElement>(".tools")!.hidden = reed;
-  get("reedBack").hidden = !reed;
+  const concert = location.hash === "#r98";
+  const studio = location.hash === "#r115";
+  const usb = location.hash === "#r134";
+  const octaves = location.hash === "#r142";
+  const pi = ["#r139", "#r146"].includes(location.hash);
+  const detail = pi || reed || concert || studio || usb || octaves;
+  get("library").hidden = active || detail;
+  document.querySelector<HTMLElement>(".intro")!.hidden = detail;
+  document.querySelector<HTMLElement>(".tools")!.hidden = detail;
+  get("reedBack").hidden = !detail;
   reedView(reed);
+  concertView(concert);
+  cardView(studio);
+  usbView(usb);
+  piView(pi);
+  octaveView(octaves);
   const toggle = get("toggle") as HTMLAnchorElement;
   toggle.href = active ? "#library" : "#compare";
   toggle.setAttribute(
@@ -306,7 +323,7 @@ async function load(files: Files, isDemo: boolean, requested: number) {
     const play = requested === soundRevision() && soundEnabled();
     if (location.hash === "#compare") {
       if (play) get("abPlay").click();
-    } else if (location.hash !== "#r90") {
+    } else if (!get("library").hidden) {
       results.querySelector<HTMLButtonElement>(".coverPlay")?.click();
       if (play) get("riff").click();
     }

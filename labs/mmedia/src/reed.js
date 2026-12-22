@@ -76,7 +76,7 @@ function webCopy(unit) {
   const original = document.querySelector("a.brand");
   const home = original.cloneNode(true);
   // A file: copy must still return to the menu of the hosting lab or gallery.
-  home.href = original.href;
+  home.href = import.meta.env.MODE === "card" ? "./START.HTM" : original.href;
   home.id = "home";
   doc.querySelector("a").remove();
   const sound = document.getElementById("sound").cloneNode(true);

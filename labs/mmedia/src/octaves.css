@@ -1,0 +1,305 @@
+.octLink {
+  color: #08675e;
+  font-weight: 650;
+  font-size: 15px;
+  text-underline-offset: 4px;
+  padding: 8px 0;
+}
+#r142 {
+  scroll-margin-top: 155px;
+  padding-top: 28px;
+  --deck: #10373c;
+  font-variant-numeric: tabular-nums;
+}
+#r142 button {
+  cursor: pointer;
+  min-height: 42px;
+}
+#r142 button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.octCard {
+  margin-top: 22px;
+  border: 1px solid #becdc3;
+  border-radius: 20px;
+  background: #fffef9;
+  padding: clamp(14px, 2.1vw, 26px);
+  font-size: 14px;
+}
+.octGrid {
+  display: grid;
+  grid-template-columns: 1.15fr 1.15fr 1.28fr 0.75fr;
+  gap: 14px;
+}
+#r142 label {
+  font-weight: 650;
+  font-size: 13px;
+}
+#r142 select,
+#r142 input[type="number"] {
+  font: 500 14px/1.3 system-ui;
+  background: #fffef9;
+  color: #162f35;
+  border: 1px solid #85a59e;
+  border-radius: 8px;
+  padding: 9px 8px;
+  min-height: 42px;
+  min-width: 0;
+  width: 100%;
+  margin-top: 4px;
+  text-overflow: ellipsis;
+}
+#r142 input#octOrdinal {
+  width: 75px;
+}
+.octGrid label {
+  min-width: 0;
+}
+.octFiles {
+  margin-top: 12px;
+  gap: 10px;
+}
+#octInfo,
+#octCost,
+#octAdvice,
+.octNotes {
+  color: #446065;
+}
+#octInfo {
+  margin-left: auto;
+  overflow-wrap: anywhere;
+}
+.octEstimate {
+  border-top: 1px solid #d5ded7;
+  margin-top: 16px;
+  padding-top: 14px;
+}
+#octSpace {
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+#octCost {
+  margin-top: 3px;
+}
+#r142 .octPrimary {
+  border-color: #08675e;
+  background: #08675e;
+  color: white;
+  min-width: 110px;
+}
+#r142 .octPrimary:hover {
+  background: #154c45;
+}
+#octMap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 7px;
+}
+#octMap span {
+  background: #e2eee8;
+  color: #18554d;
+  border-radius: 5px;
+  font: 600 13px/1.35 monospace;
+  padding: 5px 10px;
+}
+#octMap span:nth-child(3n + 2) {
+  background: #f8ebc7;
+  color: #714319;
+}
+#octMap span:nth-child(3n + 3) {
+  background: #e5e9f4;
+  color: #2e4061;
+}
+#octStatus,
+#octAdvice.octWarn {
+  color: #934322;
+  font-weight: 600;
+}
+#octStatus:empty {
+  display: none;
+}
+#octStatus {
+  margin-top: 6px;
+}
+#r142 .bankDeck {
+  margin-top: 16px;
+}
+#r142 .octPerformance select,
+#r142 .octPerformance input {
+  color: #fffdf6;
+  background: #17454b;
+  border-color: #76a29b;
+}
+.octLanes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin: 21px 0 16px;
+}
+.octLanes h3 {
+  margin: 0 auto 0 0;
+  font-size: 22px;
+}
+#r142 .octLanes button {
+  background: #ffcf64;
+  color: #16323d;
+  font-weight: 650;
+  border: 0;
+  min-width: 90px;
+}
+#r142 .octLanes button:enabled:hover {
+  background: #ffe5a0;
+}
+.octPlot {
+  position: relative;
+  background: #08272e;
+  overflow: hidden;
+  border-radius: 10px;
+  margin: 12px 0;
+}
+.octPlot i {
+  position: absolute;
+  width: 2px;
+  inset: 0 auto 0 0;
+  background: white;
+}
+.octPlot canvas {
+  width: 100%;
+  height: 104px;
+  display: block;
+}
+.octEmpty canvas {
+  opacity: 0.3;
+}
+.octRate {
+  color: #bde8df;
+  font-weight: 600;
+}
+.octData {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 10px 0 0;
+  gap: 9px 8px;
+}
+.octData dt {
+  color: #c3dfda;
+  font-size: 12px;
+}
+.octData dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+#octVerdict {
+  color: #ffe5a0;
+}
+#octSound {
+  color: #ffb6a2;
+}
+.octNotes {
+  font-size: 15px;
+  margin-top: 16px;
+}
+.octNotes p {
+  max-width: 90ch;
+  margin: 7px 0;
+}
+.octNotes summary {
+  cursor: pointer;
+  color: #08675e;
+  margin-top: 10px;
+  font-weight: 650;
+}
+@media (max-width: 940px) {
+  .octGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .octLanes {
+    gap: 16px;
+  }
+  .octLanes h3 {
+    font-size: 19px;
+  }
+  .octData dd {
+    font-size: 13px;
+  }
+  #octInfo {
+    margin-left: 0;
+  }
+}
+@media (max-width: 740px) {
+  .octLanes {
+    grid-template-columns: 1fr;
+  }
+  .octLanes article + article {
+    border-top: 1px solid #537579;
+    padding-top: 18px;
+  }
+  .octGrid {
+    gap: 10px;
+  }
+  .octPlot canvas {
+    height: 84px;
+  }
+  .octEstimate .bankChoice {
+    flex-wrap: wrap;
+  }
+  #octSpace {
+    font-size: 18px;
+  }
+  #usbPitch {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 510px) {
+  .octCard .octGrid {
+    grid-template-columns: 1fr;
+  }
+  #r142 button {
+    padding: 7px 10px;
+  }
+  .octFiles {
+    gap: 6px;
+  }
+  .octLanes h3 {
+    font-size: 18px;
+  }
+  .octLanes .bankRow {
+    gap: 7px;
+  }
+  .octData dd {
+    font-size: 12px;
+  }
+  .octData dt {
+    font-size: 11px;
+  }
+  .octRate {
+    font-size: 12px;
+  }
+}
+#octEvents {
+  color: #bde8df;
+  margin-top: 8px;
+}
+#octStatus:not(.octWarn) {
+  color: #08675e;
+}
+.octCache label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+  margin-top: 8px;
+}
+#r142 .octCache select {
+  background: #17454b;
+  color: #fffdf6;
+  border-color: #76a29b;
+  min-height: 36px;
+  font-size: 13px;
+  width: auto;
+  margin-top: 0;
+  padding: 6px;
+}

@@ -1,5 +1,13 @@
 import { readdirSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { banks } from "./r98/pack.mjs";
+
+// Only these two complete, regenerated MIT banks are release assets. No
+// general binary allow-list and no recorded or rendered preview audio.
+const originals = new Map(
+  banks().map(({ path, data }) => ["./r98/" + path, data]),
+);
 function inspect(dir) {
   for (const f of readdirSync(dir, { withFileTypes: true })) {
     if (
@@ -12,6 +20,21 @@ function inspect(dir) {
     assert(!f.isSymbolicLink(), path);
     if (f.isDirectory()) {
       inspect(path);
+      continue;
+    }
+    // Optional live download. Keep the extension guard for every other ZIP
+    // and reject any bytes outside the checked public release.
+    if (path === "./dist/R115.zip") {
+      const release = JSON.parse(readFileSync("r115/results/checks.json"));
+      const actual = createHash("sha256")
+        .update(readFileSync(path))
+        .digest("hex");
+      assert.equal(actual, release.archiveSha256, path);
+      continue;
+    }
+    if (originals.has(path)) {
+      assert(readFileSync(path).equals(originals.get(path)), path);
+      originals.delete(path);
       continue;
     }
     // R46 contains a sequencer score and an index, never recorded audio.
@@ -31,6 +54,14 @@ function inspect(dir) {
         /^\.\/r90\/((card|controls|replay)\.cpp|(check|compile|card|native|link)\.sh|size\.py|setup\.lua|results\/links\.csv)$/.test(
           path,
         ) ||
+        /^\.\/r146\/((panel|board|bus|host)\.cpp|api\.hpp|link\.pio|board\.cmake|build\.sh|(adapt|studio146)\.py)$/.test(path) ||
+        /^\.\/r139\/((player|check|reference)\.cpp|(check|build|wasm)\.sh|(adapt|results)\.py)$/.test(path) ||
+        /^\.\/r142\/((web|test|card|link|generate|vectors|selected)\.cpp|(bank|card|host|instrument|loop|manifest|play|prepare|score|taps)\.hpp|(board|check|link|wasm)\.sh|stack\.py)$/.test(path) ||
+        /^\.\/r134\/((adapter|fatfs|reader|rehearsal|soundfont|decent|audio)\.hpp|(example|test|web|fat)\.cpp|(check|wasm)\.sh|fat\.py)$/.test(path) ||
+        /^\.\/r115\/(alpha\.cpp|(engines|build)\.sh)$/.test(path) ||
+        /^\.\/r98\/(mmb1\.hpp|(example|check|web)\.cpp|(check|wasm)\.sh)$/.test(
+          path,
+        ) ||
         /\.(js|ts|mjs|json|txt|css|html|md|yml)$|\/LICENSE$|\/\.git(ignore|attributes)$|\/(public|dist)\/soundfonts-[012]\.png$/i.test(
           path,
         ),
@@ -39,6 +70,8 @@ function inspect(dir) {
   }
 }
 inspect(".");
+assert.equal(originals.size, 0, "Missing generated R98 bank");
+assert(readFileSync("r98/stage/LICENSE.TXT").equals(readFileSync("LICENSE")));
 const data = JSON.parse(readFileSync("src/catalog.json"));
 assert.equal(new Set(data.map((d) => d.path)).size, data.length);
 for (const d of data)

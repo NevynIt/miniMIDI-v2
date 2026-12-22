@@ -1,0 +1,479 @@
+{
+  "format": "MMB1",
+  "version": 1,
+  "rate": 24000,
+  "strengths": [
+    32,
+    64,
+    96,
+    127
+  ],
+  "tuningQ7": [
+    128,
+    93,
+    158,
+    112,
+    188,
+    78,
+    144,
+    211
+  ],
+  "crc32_123456789": "cbf43926",
+  "sd": {
+    "path": "stage/BANK.BIN",
+    "bytes": 64648,
+    "limit": 65536,
+    "payloadCRC32": "afc94874",
+    "fileCRC32": "bf5ab681",
+    "sha256": "405e5ba4482cea08e59bae2790c66fe1b57365cff58466c37e56f9b5c1c2c90d",
+    "entries": [
+      {
+        "id": 0,
+        "name": "kick",
+        "root": 36,
+        "offset": 136,
+        "frames": 4224,
+        "pcmCRC32": "cb187e93",
+        "pcm48CRC32": "7582776d",
+        "peaks": [
+          2967,
+          5934,
+          8901,
+          11776
+        ],
+        "strengthCRC32": [
+          "9df9b83b",
+          "6c399ef2",
+          "ad6b154b",
+          "cb187e93"
+        ]
+      },
+      {
+        "id": 1,
+        "name": "snare",
+        "root": 37,
+        "offset": 8584,
+        "frames": 2688,
+        "pcmCRC32": "9dff822b",
+        "pcm48CRC32": "cab66845",
+        "peaks": [
+          2451,
+          4902,
+          7353,
+          9728
+        ],
+        "strengthCRC32": [
+          "4892cde6",
+          "515bb615",
+          "17994794",
+          "9dff822b"
+        ]
+      },
+      {
+        "id": 2,
+        "name": "hat",
+        "root": 38,
+        "offset": 13960,
+        "frames": 1344,
+        "pcmCRC32": "223ca62a",
+        "pcm48CRC32": "a138459b",
+        "peaks": [
+          1677,
+          3354,
+          5031,
+          6656
+        ],
+        "strengthCRC32": [
+          "0e38d984",
+          "95f96948",
+          "684ff7c5",
+          "223ca62a"
+        ]
+      },
+      {
+        "id": 3,
+        "name": "rim",
+        "root": 39,
+        "offset": 16648,
+        "frames": 1728,
+        "pcmCRC32": "589f9c0b",
+        "pcm48CRC32": "5e14c001",
+        "peaks": [
+          2064,
+          4128,
+          6192,
+          8192
+        ],
+        "strengthCRC32": [
+          "10d67209",
+          "46a5286d",
+          "1bc81f4b",
+          "589f9c0b"
+        ]
+      },
+      {
+        "id": 4,
+        "name": "tom",
+        "root": 40,
+        "offset": 20104,
+        "frames": 3456,
+        "pcmCRC32": "cbd580ae",
+        "pcm48CRC32": "8ed46f68",
+        "peaks": [
+          2515,
+          5031,
+          7546,
+          9984
+        ],
+        "strengthCRC32": [
+          "9836df68",
+          "2919505c",
+          "419133e2",
+          "cbd580ae"
+        ]
+      },
+      {
+        "id": 5,
+        "name": "bell",
+        "root": 41,
+        "offset": 27016,
+        "frames": 3168,
+        "pcmCRC32": "68374279",
+        "pcm48CRC32": "91d4b96d",
+        "peaks": [
+          1935,
+          3870,
+          5805,
+          7680
+        ],
+        "strengthCRC32": [
+          "f968e32c",
+          "39809ad8",
+          "878e4a5d",
+          "68374279"
+        ]
+      },
+      {
+        "id": 6,
+        "name": "wood",
+        "root": 42,
+        "offset": 33352,
+        "frames": 1920,
+        "pcmCRC32": "31cc0b4f",
+        "pcm48CRC32": "419253ac",
+        "peaks": [
+          2064,
+          4128,
+          6192,
+          8192
+        ],
+        "strengthCRC32": [
+          "da4f4104",
+          "ba380142",
+          "cbdb68b1",
+          "31cc0b4f"
+        ]
+      },
+      {
+        "id": 7,
+        "name": "crash",
+        "root": 43,
+        "offset": 37192,
+        "frames": 4128,
+        "pcmCRC32": "898392d6",
+        "pcm48CRC32": "a5f4f5fd",
+        "peaks": [
+          1870,
+          3741,
+          5611,
+          7424
+        ],
+        "strengthCRC32": [
+          "1171016f",
+          "e67a593d",
+          "d9ce1bac",
+          "898392d6"
+        ]
+      },
+      {
+        "id": 8,
+        "name": "Reed",
+        "root": 60,
+        "offset": 45448,
+        "frames": 4032,
+        "pcmCRC32": "87a0bd11",
+        "pcm48CRC32": "fd361edc",
+        "peaks": [
+          2322,
+          4644,
+          6966,
+          9216
+        ],
+        "strengthCRC32": [
+          "e49ea8db",
+          "04508b40",
+          "0d068297",
+          "87a0bd11"
+        ]
+      },
+      {
+        "id": 9,
+        "name": "Halo",
+        "root": 72,
+        "offset": 53512,
+        "frames": 5568,
+        "pcmCRC32": "02e54042",
+        "pcm48CRC32": "4ba09cca",
+        "peaks": [
+          2257,
+          4515,
+          6772,
+          8960
+        ],
+        "strengthCRC32": [
+          "69727f35",
+          "7f155911",
+          "92217510",
+          "02e54042"
+        ]
+      }
+    ]
+  },
+  "flash": {
+    "path": "flash/BANK.BIN",
+    "bytes": 16252,
+    "limit": 16384,
+    "payloadCRC32": "332effb1",
+    "fileCRC32": "3cc6d644",
+    "sha256": "b03e4f84fc165064791cc6946de5bc277d5611b9c88c9bb100eafd18693b7363",
+    "entries": [
+      {
+        "id": 0,
+        "name": "kick",
+        "root": 36,
+        "offset": 124,
+        "frames": 1344,
+        "pcmCRC32": "739e379e",
+        "pcm48CRC32": "95bf2fed",
+        "peaks": [
+          2967,
+          5934,
+          8901,
+          11776
+        ],
+        "strengthCRC32": [
+          "bdb3eb70",
+          "14c39eff",
+          "d0a7196d",
+          "739e379e"
+        ]
+      },
+      {
+        "id": 1,
+        "name": "snare",
+        "root": 37,
+        "offset": 2812,
+        "frames": 864,
+        "pcmCRC32": "ebc547fc",
+        "pcm48CRC32": "ac544c75",
+        "peaks": [
+          2451,
+          4902,
+          7353,
+          9728
+        ],
+        "strengthCRC32": [
+          "6fcdc3e2",
+          "54448e22",
+          "a261f17a",
+          "ebc547fc"
+        ]
+      },
+      {
+        "id": 2,
+        "name": "hat",
+        "root": 38,
+        "offset": 4540,
+        "frames": 576,
+        "pcmCRC32": "cf91fb3e",
+        "pcm48CRC32": "463a1e97",
+        "peaks": [
+          1677,
+          3354,
+          5031,
+          6656
+        ],
+        "strengthCRC32": [
+          "0c006ec7",
+          "9f1df2aa",
+          "56aff199",
+          "cf91fb3e"
+        ]
+      },
+      {
+        "id": 3,
+        "name": "rim",
+        "root": 39,
+        "offset": 5692,
+        "frames": 576,
+        "pcmCRC32": "db2c75c0",
+        "pcm48CRC32": "7aed4c93",
+        "peaks": [
+          2064,
+          4128,
+          6192,
+          8192
+        ],
+        "strengthCRC32": [
+          "f82ee2b1",
+          "78f946e6",
+          "3b1fe756",
+          "db2c75c0"
+        ]
+      },
+      {
+        "id": 4,
+        "name": "tom",
+        "root": 40,
+        "offset": 6844,
+        "frames": 960,
+        "pcmCRC32": "cb6f790f",
+        "pcm48CRC32": "dba82522",
+        "peaks": [
+          2515,
+          5031,
+          7546,
+          9984
+        ],
+        "strengthCRC32": [
+          "cc0d97a4",
+          "7d9e4fbb",
+          "b977b05a",
+          "cb6f790f"
+        ]
+      },
+      {
+        "id": 5,
+        "name": "bell",
+        "root": 41,
+        "offset": 8764,
+        "frames": 864,
+        "pcmCRC32": "7d345fa1",
+        "pcm48CRC32": "743efdd3",
+        "peaks": [
+          1935,
+          3870,
+          5805,
+          7680
+        ],
+        "strengthCRC32": [
+          "61e27193",
+          "2a2489d2",
+          "38e81e62",
+          "7d345fa1"
+        ]
+      },
+      {
+        "id": 6,
+        "name": "wood",
+        "root": 42,
+        "offset": 10492,
+        "frames": 576,
+        "pcmCRC32": "8be75f16",
+        "pcm48CRC32": "37340fc0",
+        "peaks": [
+          2064,
+          4128,
+          6192,
+          8192
+        ],
+        "strengthCRC32": [
+          "305266a5",
+          "12497b52",
+          "b18eb071",
+          "8be75f16"
+        ]
+      },
+      {
+        "id": 7,
+        "name": "crash",
+        "root": 43,
+        "offset": 11644,
+        "frames": 960,
+        "pcmCRC32": "096104c0",
+        "pcm48CRC32": "5518ee54",
+        "peaks": [
+          1870,
+          3741,
+          5611,
+          7424
+        ],
+        "strengthCRC32": [
+          "ed7fd2bc",
+          "da881a0a",
+          "f7e3ea8c",
+          "096104c0"
+        ]
+      },
+      {
+        "id": 8,
+        "name": "Reed",
+        "root": 60,
+        "offset": 13564,
+        "frames": 1344,
+        "pcmCRC32": "857c3895",
+        "pcm48CRC32": "db37a8aa",
+        "peaks": [
+          2322,
+          4644,
+          6966,
+          9216
+        ],
+        "strengthCRC32": [
+          "04cafb5c",
+          "7f10a5b9",
+          "bc6b50e9",
+          "857c3895"
+        ]
+      }
+    ]
+  },
+  "examples": {
+    "validHex": "4d4d4231010002003400000010faa817083c000028000000050000000024000032000000010000000080ffff00000100ff7f3412",
+    "expect": {
+      "0": [
+        4660
+      ],
+      "8": [
+        -32768,
+        -1,
+        0,
+        1,
+        32767
+      ]
+    },
+    "errors": {
+      "magic": "magic",
+      "version": "version",
+      "no-entries": "count",
+      "short-table": "count",
+      "many-entries": "count",
+      "total": "size",
+      "bad-crc": "crc",
+      "stale-pcm": "crc",
+      "stale-root": "crc",
+      "duplicate": "id",
+      "unknown": "id",
+      "not-midi": "root",
+      "reserved": "reserved",
+      "inside-table": "offset",
+      "odd": "offset",
+      "huge-offset": "offset",
+      "empty": "frames",
+      "past-end": "frames",
+      "wrap": "frames",
+      "overlap": "overlap",
+      "truncated": "size"
+    }
+  }
+}

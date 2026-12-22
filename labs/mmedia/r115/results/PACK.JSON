@@ -1,0 +1,90 @@
+{
+  "format": "miniMIDI-card-1",
+  "edition": "N8-C5 · 115.01",
+  "folder": "miniMIDI/R115-01",
+  "launcher": "START.HTM",
+  "mmedia": "MMEDIA.HTM",
+  "simulator": "APC.HTM",
+  "alphaRehearsal": "ALPHA.HTM",
+  "dependencies": {
+    "live": "3e51dc1857a76ee8c4a7ca0192a71ab9c0dfe433",
+    "drives": "507a3d9baeccff490bf7af756dfd1278d3427f6d",
+    "bank": "afd6c86643137193e262bf1ee7957ff1668a95de",
+    "originalLiveSha256": "69b2831097496a86d7425b55a9d8408a5cd4d9ecbe6f7f76691e6cdf557e4076",
+    "alphaWasmSha256": "84ab7489dffdd4bca67763b52990ff771a3727898b4b97e3fab8446f27ccfd71",
+    "packageLockSha256": "0dc0d07d9dd16137e944d86e5469697ca9f6edfc5a6c9389961c17c50326a824"
+  },
+  "take": {
+    "notes": [
+      [
+        62,
+        65,
+        69
+      ],
+      [
+        69
+      ],
+      [
+        65
+      ],
+      [
+        72
+      ]
+    ],
+    "rate": 48000,
+    "frames": 96000,
+    "gateMs": 64,
+    "stepMs": 500,
+    "attack": 5,
+    "release": 38,
+    "browserPcm16": [
+      "df012e12"
+    ],
+    "alphaModelPcm16": [
+      "8626e3cc",
+      "58859586"
+    ]
+  },
+  "files": [
+    {
+      "name": "START.HTM",
+      "bytes": 310454,
+      "sha256": "b007da288910fbd78c63c4b74ac4285d0ad86584abf7adebacf3b38b9ba0b122"
+    },
+    {
+      "name": "MMEDIA.HTM",
+      "bytes": 14239712,
+      "sha256": "cc608d392a57cb7f2bfdb4aeee5d1d6b736e4eb8666ed871e1d815fa0da89fe2"
+    },
+    {
+      "name": "APC.HTM",
+      "bytes": 266565,
+      "sha256": "68abfa1715eaa8bc83e0e92fcd6a8e00dc44745ddb15181553aee7a76fbf3680"
+    },
+    {
+      "name": "ALPHA.HTM",
+      "bytes": 263713,
+      "sha256": "58e268776b5d0cd11aada575182ddfeb981a76d097f0991268cc12426ec41e28"
+    },
+    {
+      "name": "BANK.BIN",
+      "bytes": 64648,
+      "sha256": "405e5ba4482cea08e59bae2790c66fe1b57365cff58466c37e56f9b5c1c2c90d"
+    },
+    {
+      "name": "LOCAL.TXT",
+      "bytes": 2332,
+      "sha256": "b9eff720dd0b23c424f79eb389dbae857b7a72446ef87aca0825b420fcfed81f"
+    },
+    {
+      "name": "LICENSE.TXT",
+      "bytes": 1064,
+      "sha256": "01b5df0f130d2ada1af2045131f7538d07d8f4d4cf80b3a286c71e23ff75822a"
+    },
+    {
+      "name": "CREDITS.TXT",
+      "bytes": 43419,
+      "sha256": "36360dd900a4e320776cd6dd2f1e99d37fa83a16740748bbb8d0cd0395b2302b"
+    }
+  ]
+}
