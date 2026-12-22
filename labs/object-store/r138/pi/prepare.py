@@ -32,5 +32,20 @@ s=s[:start]+'''      uint16_t crc = crc16(data,512);
 s=s.replace('  if (!strcmp(s, "sd"))','''  extern bool file_command(const char*,char*,size_t);
   if(file_command(s,out,cap))return true;
   if (!strcmp(s, "sd"))''')
+s=s.replace('bool read_sd(uint32_t lba, uint8_t *data) {',
+  '''bool read_sd_yield(uint32_t lba, uint8_t *data,bool (*poll)(void*),void *context) {''')
+s=s.replace('    uint8_t token;\n    do {\n      token = x(255);',
+  '''    uint8_t token;
+    unsigned polls = 0;
+    do {
+      token = x(255);
+      if (token == 255 && poll && !(++polls & 63) && !poll(context)) {
+        release();
+        return false;
+      }''')
+s+='''\nbool read_sd(uint32_t lba, uint8_t *data) {
+  return read_sd_yield(lba, data, NULL, NULL);
+}\n'''
+assert '++polls' in s
 s+='\n#include "sd_ext.inc"\n'
 (b/'sd.c').write_text(s)

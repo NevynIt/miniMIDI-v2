@@ -4,6 +4,7 @@
 #include "reader.h"
 #include "shield.hpp"
 extern "C" uint32_t sd_speed();
+extern "C" bool read_sd_yield(uint32_t, uint8_t *, bool (*)(void *), void *);
 extern "C" bool sd_id(uint8_t *, uint32_t *);
 #if !FF_FS_READONLY
 extern "C" bool sd_sync();
@@ -64,7 +65,10 @@ struct PiZero : Device {
       if (!poll())
         return fault();
       auto t = us();
-      if (!read_sd(pos + i, p + 512 * i))
+      if (!read_sd_yield(
+              pos + i, p + 512 * i,
+              [](void *ctx) { return static_cast<PiZero *>(ctx)->poll(); },
+              this))
         return fault();
       ++sectorReads;
       maxBlock = std::max(maxBlock, unsigned(us() - t));

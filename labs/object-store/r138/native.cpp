@@ -1,4 +1,5 @@
 #include "client.hpp"
+#include "paced.hpp"
 #include "phrase.hpp"
 #include <array>
 #include <cassert>
@@ -236,6 +237,12 @@ static void trial(bool sd) {
     digest = phrase.crc;
   assert(phrase.crc == digest);
   v.detach();
+  if (sd) {
+    static Paced paced;
+    assert(paced.play(m, 8, v, app.f[0]) && paced.refills == 768 &&
+           paced.crc == 0x5979a188 && !paced.miss && !paced.underruns &&
+           paced.blocks == 5462);
+  }
   Model full;
   full.init(sd, true);
   assert(full.start() && !audit(full, true) && !full.prog &&

@@ -1,5 +1,6 @@
 #include "client.hpp"
 #include "hardware/clocks.h"
+#include "paced.hpp"
 #include "phrase.hpp"
 #include "pico/stdio_usb.h"
 #include "pico/unique_id.h"
@@ -13,6 +14,7 @@ static PiZero card;
 static Client app;
 static Shield guard;
 static Phrase music;
+static Paced pace;
 static bool checked, heard, owner, interrupted;
 static unsigned limit;
 extern "C" bool save_poll() {
@@ -101,7 +103,8 @@ static void report(char *out, size_t cap, bool ok, unsigned kind) {
            "RUN ok=%u kind=%u rows=%u crc=%08x error=%u failures=%u "
            "render_us=%u sectors=%u programmed=%u syncs=%u\n",
            ok, kind, app.count, app.digest, unsigned(app.v.err), app.bad,
-           app.meter.peak, card.sectorReads, card.sectorWrites, unsigned(card.flushes));
+           app.meter.peak, card.sectorReads, card.sectorWrites,
+           unsigned(card.flushes));
 }
 extern "C" bool file_command(const char *s, char *out, size_t cap) {
   unsigned kind, load, index;
@@ -183,6 +186,19 @@ extern "C" bool file_command(const char *s, char *out, size_t cap) {
       load <= 1) {
     bool ok = card.same() && app.run(card, kind, load);
     report(out, cap, ok, kind);
+    if (!ok)
+      finish();
+    return true;
+  }
+  if (sscanf(s, "pace138 %u", &index) == 1 && index >= 2 && index <= 8) {
+    bool ok = card.same() && pace.play(card, index, app.v, app.f[0]);
+    snprintf(out, cap,
+             "PACE ok=%u pages=%u prefill_us=%u elapsed_us=%u refills=%u "
+             "frames=%u blocks=%u crc=%08x underruns=%u silent_frames=%u "
+             "low_bytes=%u missed=%u gap_us=%u worst_read_us=%u buffer=%u\n",
+             ok, index, pace.startup, pace.elapsed, pace.refills, pace.used / 6,
+             pace.blocks, pace.crc, pace.underruns, pace.lost / 6, pace.low,
+             pace.miss, pace.gap, pace.worst, unsigned(sizeof pace));
     if (!ok)
       finish();
     return true;
