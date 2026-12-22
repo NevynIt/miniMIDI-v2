@@ -272,6 +272,7 @@ test("the header stays accessible on narrow routes and in both modal players", a
     "#r115",
     "#r134",
     "#r142",
+    "#r139",
     "player",
     "sampler",
   ]) {
@@ -884,5 +885,39 @@ test("R142 refuses unsupported or external mappings and can cancel a conversion"
   await expect(page.locator("#octSave")).toBeDisabled();
   await page.selectOption("#octSource", "0");
   await expect(page.locator("#octMake")).toBeEnabled();
+  expect(errors).toEqual([]);
+});
+
+test("PiZero results play the generated reference and distinguish failed trials", async ({
+  page,
+}) => {
+  const errors = await monitor(page);
+  await page.goto("/");
+  await page.locator("#piLink").press("Enter");
+  await page.selectOption("#piProfile", "4");
+  await page.getByRole("button", { name: "Tide, 2 notes, missed" }).click();
+  await expect(page.locator("#piStatus")).toContainText("0 of 3 clean");
+  await page.click("#piPlay");
+  await expect(page.locator("#piHint")).toContainText("Enable sound");
+  await silent(page);
+  await toggle(page, true);
+  await page.click("#piPlay");
+  await signal(page);
+  await page.getByRole("button", { name: "Straight, 1 note, clean" }).click();
+  await silent(page);
+  await expect(page.locator("#piNotes")).toHaveText("MIDI 60");
+  await page.click("#piPlay");
+  await signal(page);
+  await mute(page);
+  await expect(page.locator("#piPlay")).toContainText("Play");
+  await page.selectOption("#piProfile", "5");
+  await page.getByRole("button", { name: "Dense, 4 notes, missed" }).click();
+  await expect(page.locator("#piNotes")).toHaveText("MIDI 60 · 72 · 84 · 55");
+  await expect(page.locator("#piNumbers")).not.toContainText("NaN");
+  await page.selectOption("#piProfile", "3");
+  await page.getByRole("button", { name: "Dense, 10 notes, clean" }).click();
+  await expect(page.locator("#piNotes")).toContainText("79 · 84 · 90");
+  await page.locator('#r139 a[href="#r142"]').press("Enter");
+  await expect(page.locator("#octTitle")).toBeVisible();
   expect(errors).toEqual([]);
 });

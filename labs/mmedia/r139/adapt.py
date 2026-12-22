@@ -11,7 +11,7 @@ link.write_text(link.read_text().replace('Save138','Save139').replace('Files138'
 voice = b/'labs/stack-boot/r137/voice.c'
 voice.write_text(voice.read_text().replace('    if (type == 9 && v)', '''
     extern bool play_packet(const uint8_t *);
-    if (play_packet(packet)) continue;
+    if (play_packet(packet)) { if (type==12) break; continue; }
     if (type == 9 && v)'''))
 # R134 can run stock (8) or tuned cache capacity in the same binary.
 adapter = b/'labs/mmedia/r134/adapter.hpp'
@@ -38,3 +38,34 @@ shield = shield.replace('u16(', 'bank16(').replace('u32(', 'bank32(')
 sd = base/'pi/sd.hpp'
 sd.write_text(sd.read_text().replace('#include "shield.hpp"',
     '#include "shield.hpp"\n#include "bankshield.hpp"').replace('Shield *fence','BankShield *fence'))
+# Precompute the exact R12 step for the first zone covering each key. This
+# removes soft-float exponentiation from one-layer attacks, without changing
+# rounding or the choice of key, layer, velocity or stream.
+player = b/'labs/dsp-vm/sampler/player.hpp'
+s = player.read_text()
+a = s.index('            float pitch =')
+z = s.index('            incoming +=',a)
+step = s[a:z].replace('steps[j] = unsigned','return unsigned')
+s = s[:a]+'''            steps[j] = pitchZone[key]==&z ? pitchStep[key] : pitchFor(key,z);
+'''+s[z:]
+s = s.replace('struct Player {','''struct Player {
+    const Region *pitchZone[128]{};
+    unsigned pitchStep[128]{};
+    static unsigned pitchFor(unsigned key, const Region &z) {
+'''+step+'''    }
+    void warm() {
+        memset(pitchZone,0,sizeof pitchZone);
+        for(unsigned i=preset->first;i<preset->first+preset->count;i++) {
+            const auto &z=index.zones[i];
+            for(unsigned k=z.lo;k<=z.hi && k<128;k++)if(!pitchZone[k]){
+                pitchZone[k]=&z;
+                pitchStep[k]=pitchFor(k,z);
+            }
+        }
+    }
+''')
+# Keep the time-critical mixer out of contention with SPI and FAT code in XIP.
+for signature in ('void render(', 'void note(', 'bool request()', 'static bool advance('):
+    assert s.count(signature)==1
+    s=s.replace(signature,'__attribute__((optimize("O3"),section(".time_critical.r139"))) '+signature)
+player.write_text(s)

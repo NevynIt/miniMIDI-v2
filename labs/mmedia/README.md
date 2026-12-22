@@ -4,6 +4,8 @@
 
 Choose **Enable sound** once, then press Play or a key. Demos and labs on the same origin remember the setting and share changes across tabs. **Mute sound** immediately cuts output, clears held notes and cancels pending phrases. Restoring sound never starts playback. If browser storage is blocked, the switch still works in the current page.
 
+**[PiZero SD polyphony](https://ai.dweomyr.it/minimidi/mmedia/#r139)** · [First notes and on-board Prepare](r139/README.md) · [Measured scores](r139/measured.md)
+
 **[Prepare higher octaves](https://ai.dweomyr.it/minimidi/mmedia/#r142)** · [R142 findings and reproduction](r142/README.md) · [C++ Prepare and board comparison](r142/BOARDS.md)
 
 Choose Dusk or Tide, review the space needed, then press **Prepare**. Compare the same notes with the compact R134 reader. Download a separate playable preset folder. You can also select a local SoundFont or loose Decent Sampler preset. Processing stays in your browser.

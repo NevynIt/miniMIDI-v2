@@ -1,7 +1,7 @@
-// One foreground owner. USB and the render clock are serviced even during SD
-// waits.
+// Core 0 owns the sampler and USB. Core 1 reads one page at a time.
 #include "audio.hpp"
 #include "card.hpp"
+#include "pico/multicore.h"
 #include "pico/stdio_usb.h"
 #include "pico/unique_id.h"
 #include "score.hpp"
@@ -24,25 +24,25 @@ bool busy, cancelled, verified, running, scripted, armed;
 unsigned expiry, nextBlock, lastPoll, longestGap, program, requested = 99;
 constexpr unsigned idleLimit = 120000000;
 unsigned now() { return time_us_32(); }
-extern "C" uint32_t __StackTop, __StackBottom;
+extern "C" uint32_t __StackTop[], __StackBottom[];
 constexpr unsigned paint = 0xa537cd62;
 void markStack() {
   uintptr_t sp;
   asm volatile("mov %0, sp" : "=r"(sp));
-  for (volatile uint32_t *p = &__StackBottom + 16; uintptr_t(p) + 128 < sp; ++p)
+  for (volatile uint32_t *p = __StackBottom + 16; uintptr_t(p) + 128 < sp; ++p)
     *p = paint;
 }
 unsigned stackUsed() {
-  auto *p = &__StackBottom + 16;
-  while (p < &__StackTop && *p == paint)
+  volatile uint32_t *p = __StackBottom + 16;
+  while (p < __StackTop && *p == paint)
     ++p;
-  return uintptr_t(&__StackTop) - uintptr_t(p);
+  return uintptr_t(__StackTop) - uintptr_t(p);
 }
 struct Run {
-  unsigned mode, keys, ms, attacks, offs, empty, late, peak, renderUs,
-      maxRender, elapsed, preload, files, positions;
+  unsigned mode, keys, ms, attacks, offs, ioUs, late, peak, renderUs, maxRender,
+      elapsed, preload, files, positions;
   unsigned fetches, bytes, worst, readStart, firstMiss, firstLate, start,
-      silentBlocks;
+      cursors, requestUs, checkedMs, silentBlocks;
   uint32_t crc = ~0u;
 } run;
 uint16_t latency[4096];
@@ -79,6 +79,14 @@ void render() {
     run.files = std::max(run.files, unsigned(__builtin_popcount(mask)));
     run.positions = player.active();
   }
+  // The score uses unique notes and one layer per note. Count concurrent
+  // voices beyond their pinned start, independently of underlying file count.
+  unsigned streaming = 0;
+  for (auto &voice : player.voices)
+    if (voice.z &&
+        voice.pos >= player.cache.starts[voice.z - player.index.zones].limit)
+      ++streaming;
+  run.cursors = std::max(run.cursors, streaming);
   unsigned end = now(), spent = end - t;
   run.renderUs += spent;
   run.maxRender = std::max(run.maxRender, spent);
@@ -97,6 +105,8 @@ bool saving, checked, attempted;
 unsigned progress, nextUpdate;
 #endif
 extern "C" bool save_poll() {
+  if (get_core_num())
+    return true;
   watchdog_update();
   unsigned t = now();
   longestGap = std::max(longestGap, t - lastPoll);
@@ -128,7 +138,9 @@ extern "C" bool save_poll() {
   render();
   return !cancelled;
 }
+void drain();
 void quiet() {
+  drain();
   running = armed = scripted = false;
   requested = 99;
   stage.panic();
@@ -151,7 +163,6 @@ void begin() {
   lastPoll = now();
   longestGap = 0;
   expiry = lastPoll + idleLimit;
-  disk.service = save_poll;
 }
 bool mount() {
   finish();
@@ -250,9 +261,19 @@ bool looseRead(void *, const char *p, uint32_t off, uint8_t *d, unsigned n) {
   return !strcmp(p, "Loose.WAV") &&
          streams[0].pull(library[2], nullptr, off, d, n);
 }
+// Keep the checked WAV handle, just as a regular preset does. Re-stat on
+// every open or epoch change, never twice per refill through a deep path.
+bool looseBound(void *ctx, const char *path, r134::Stamp stamp, uint32_t offset,
+                uint8_t *dst, unsigned n) {
+  if (!strcmp(path, alias))
+    return stamp == r134::Stamp{sizeof xml - 1, vol.epoch} &&
+           looseRead(ctx, path, offset, dst, n);
+  return !strcmp(path, "Loose.WAV") &&
+         streams[0].pull(library[2], &stamp, offset, dst, n);
+}
 r134::IO source(unsigned patch) {
   if (patch == 8)
-    return {nullptr, looseStat, looseRead, nullptr};
+    return {nullptr, looseStat, looseRead, nullptr, looseBound};
   return streams[0].io();
 }
 void browse(char *out, size_t cap) {
@@ -304,7 +325,7 @@ void browse(char *out, size_t cap) {
   if (!ok)
     finish();
 }
-unsigned capacity, rolling;
+unsigned capacity, rolling, sectors, maxSector;
 bool selectPatch(unsigned p, unsigned pages, unsigned rolls) {
   quiet();
   if (!verified || p > 8 || pages > 64 || pages < 4 || rolls < 2 ||
@@ -329,6 +350,7 @@ bool selectPatch(unsigned p, unsigned pages, unsigned rolls) {
                r134::prime(io, slot.s, player, rolls, pages) == r134::Error::ok;
   if (!slot.ready || !stage.activate(slot, 1))
     return false;
+  player.warm();
   program = p;
   capacity = pages;
   rolling = rolls;
@@ -336,27 +358,82 @@ bool selectPatch(unsigned p, unsigned pages, unsigned rolls) {
     player.lookahead = std::min(player.lookahead, 6u);
   run = {};
   run.preload = now() - t;
-  disk.maxBlock = 0;
+  sectors = maxSector = disk.maxBlock = 0;
   run.readStart = disk.sectorReads;
   return true;
 }
+// A single in-flight R134 page. Only the loader may touch the volume
+// between submit and completion. Neither core ever mutates the other's cache.
+alignas(32) uint32_t workerStack[2048];
+enum Status : unsigned { idle, loading, done, failed };
+unsigned state;
+Status status() { return Status(__atomic_load_n(&state, __ATOMIC_ACQUIRE)); }
+void publish(Status x) {
+  __atomic_store_n(&state, unsigned(x), __ATOMIC_RELEASE);
+  __sev();
+}
+samples::Request request;
+unsigned started, driverTime;
+void loader() {
+  for (;;) {
+    if (status() != loading) {
+      __wfe();
+      continue;
+    }
+    unsigned t = now();
+    auto io = program == 8 ? source(8)
+                           : streams[capacity > 8 ? request.file % 5 : 0].io();
+    bool ok = slot.s.read(io, request, page);
+    driverTime = now() - t;
+    publish(ok ? done : failed);
+  }
+}
+unsigned workerUsed() {
+  unsigned i = 16;
+  while (i < 2048 && workerStack[i] == paint)
+    ++i;
+  return (2048 - i) * 4;
+}
+void drain() {
+  while (status() == loading)
+    tight_loop_contents();
+  if (status() != idle) {
+    slot.discard(1, request);
+    publish(idle);
+  }
+}
 bool refill() {
   render();
-  if (!running || !player.active() || !player.request())
+  Status ready = status();
+  if (ready == loading)
     return true;
-  auto q = player.cache.request;
-  auto io =
-      program == 8 ? source(8) : streams[capacity > 8 ? q.file % 5 : 0].io();
-  unsigned t = now();
-  if (!slot.s.read(io, q, page) || !slot.supply(1, q, page))
+  if (ready == failed)
     return false;
-  unsigned us = now() - t;
-  if (run.fetches < 4096)
-    latency[run.fetches] = std::min(65535u, us);
-  run.worst = std::max(run.worst, us);
-  run.bytes += q.size;
-  run.fetches++;
-  render();
+  if (ready == done) {
+    if (!slot.supply(1, request, page))
+      return false;
+    unsigned us = now() - started;
+    if (run.fetches < 4096)
+      latency[run.fetches] = std::min(65535u, us);
+    run.worst = std::max(run.worst, us);
+    run.bytes += request.size;
+    run.ioUs += driverTime;
+    run.fetches++;
+    sectors = disk.sectorReads - run.readStart;
+    maxSector = disk.maxBlock;
+    publish(idle);
+    render();
+  }
+  if (!running || run.checkedMs == run.ms || !player.active())
+    return true;
+  unsigned start = now();
+  if (player.request()) {
+    request = player.cache.request;
+    started = now();
+    publish(loading);
+  } else
+    run.checkedMs = run.ms;
+  run.requestUs += now() - start;
   return true;
 }
 void startClock() {
@@ -369,9 +446,24 @@ void report(char *out, size_t cap, bool ok) {
   unsigned p95 = 0, resident = 0, held = 0;
   for (auto &k : player.keys)
     held += k.down;
-  if (slot.ready)
+  unsigned key = 60, velocity = 72;
+  if (slot.ready && ok) {
     for (unsigned i = 0; i < slot.s.zones; i++)
       resident += slot.resident(i);
+    for (unsigned i = 0; i < slot.s.zones; i++) {
+      auto &z = player.index.zones[i];
+      if (!(z.trigger & 1) && z.position <= 1 && z.high) {
+        key = std::clamp(unsigned(z.root), unsigned(z.lo), unsigned(z.hi));
+        velocity =
+            std::clamp(72u, std::max(1u, unsigned(z.low)), unsigned(z.high));
+        break;
+      }
+    }
+  }
+  unsigned tail = 0;
+  if (ok && slot.ready)
+    for (unsigned i = 0; i < slot.s.zones; i++)
+      tail = std::max(tail, unsigned(player.index.zones[i].release));
   if (scripted && run.fetches && run.fetches <= 4096) {
     auto p = latency + (run.fetches * 95 + 99) / 100 - 1;
     std::nth_element(latency, p, latency + run.fetches);
@@ -383,15 +475,17 @@ void report(char *out, size_t cap, bool ok) {
            "held=%u active=%u steals=%u drop=%u clip=%u starve=%u missing=%u "
            "late=%u firstMiss=%u firstLate=%u zero=%u level=%u crc=%08x "
            "reads=%u bytes=%u sectors=%u p95=%u worst=%u sector=%u render=%u "
-           "max=%u stack=%u resident=%u zones=%u warnings=%u\n",
+           "max=%u stack=%u resident=%u zones=%u warnings=%u io=%u worker=%u "
+           "key=%u velocity=%u tail=%u cursors=%u schedule=%u\n",
            ok, program, capacity, player.cache.count, run.mode, run.keys,
            run.preload, run.ms, run.elapsed, run.attacks, run.offs, s.attacks,
            s.peakVoices, run.files, s.releases, held, player.active(), s.steals,
            s.dropped, s.clipped, s.starved, s.missing, run.late, run.firstMiss,
            run.firstLate, run.silentBlocks, run.peak, unsigned(~run.crc),
-           run.fetches, run.bytes, disk.sectorReads - run.readStart, p95,
-           run.worst, disk.maxBlock, run.renderUs, run.maxRender, stackUsed(),
-           resident, slot.s.zones, slot.s.warnings);
+           run.fetches, run.bytes, sectors, p95, run.worst, maxSector,
+           run.renderUs, run.maxRender, stackUsed(), resident, slot.s.zones,
+           slot.s.warnings, run.ioUs, workerUsed(), key, velocity, tail,
+           run.cursors, run.requestUs);
 }
 void score(unsigned p, unsigned mode, unsigned n, unsigned pages,
            unsigned rolls, char *out, size_t cap) {
@@ -401,11 +495,13 @@ void score(unsigned p, unsigned mode, unsigned n, unsigned pages,
     run.mode = mode;
     run.keys = n;
     startClock();
+    render();
     while (running && ok)
       ok = save_poll() && refill();
     while (ok && int32_t(now() - nextBlock) < 0)
       ok = save_poll();
     run.elapsed = now() - run.start;
+    drain();
   }
   report(out, cap, ok);
   quiet();
@@ -442,10 +538,15 @@ extern "C" bool play_packet(const uint8_t *p) {
 extern "C" void file_idle() {
   static bool painted;
   if (!painted) {
+    disk.service = save_poll;
     markStack();
+    for (auto &x : workerStack)
+      x = paint;
+    multicore_launch_core1_with_stack(loader, workerStack, sizeof workerStack);
     painted = true;
   }
-  if (disk.online && (!stdio_usb_connected() || int32_t(now() - expiry) >= 0)) {
+  if ((armed || verified || (status() == idle && disk.online)) &&
+      (!stdio_usb_connected() || int32_t(now() - expiry) >= 0)) {
     finish();
     return;
   }
@@ -459,7 +560,7 @@ extern "C" void file_idle() {
     }
     armed = true;
   }
-  if (running && !refill())
+  if (!refill())
     finish();
 }
 extern "C" bool file_command(const char *s, char *out, size_t cap) {
@@ -474,6 +575,13 @@ extern "C" bool file_command(const char *s, char *out, size_t cap) {
     return true;
   }
   if (!strcmp(s, "meter")) {
+    if (armed && player.active()) {
+      render();
+      snprintf(out, cap, "LIVE ok=1 patch=%u active=%u releases=%u level=%u\n",
+               program, player.active(), player.stats.releases, run.peak);
+      return true;
+    }
+    running = false;
     report(out, cap, armed);
     return true;
   }

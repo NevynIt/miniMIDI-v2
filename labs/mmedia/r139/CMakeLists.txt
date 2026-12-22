@@ -11,8 +11,8 @@ target_include_directories(play139 PRIVATE . "${INPUT}/labs/object-store/r138" "
 target_compile_options(play139 PRIVATE -Wall -Wextra -Os -fstack-usage)
 target_compile_definitions(play139 PRIVATE USBD_PRODUCT="miniMIDI PiZero" USBD_MANUFACTURER="miniMIDI Labs"
  PICO_STDIO_USB_ENABLE_RESET_VIA_BAUD_RATE=0 PICO_STDIO_USB_STDOUT_TIMEOUT_US=10000 PICO_STDIO_USB_CONNECT_WAIT_TIMEOUT_MS=0
- PICO_STACK_SIZE=0x4000 PICO_USE_STACK_GUARDS=1 R14 R134_SMALL R12_PAGES=64 PREPARE=${PREPARE})
-target_link_libraries(play139 PRIVATE pico_stdlib pico_unique_id hardware_uart hardware_watchdog hardware_spi tinyusb_device)
+ PICO_CORE1_STACK_SIZE=0 PICO_STACK_SIZE=0x4000 PICO_USE_STACK_GUARDS=1 R14 R134_SMALL R12_PAGES=64 PREPARE=${PREPARE})
+target_link_libraries(play139 PRIVATE pico_stdlib pico_multicore pico_unique_id hardware_uart hardware_watchdog hardware_spi tinyusb_device)
 pico_enable_stdio_uart(play139 0)
 pico_enable_stdio_usb(play139 1)
 pico_set_program_version(play139 "1.0")
