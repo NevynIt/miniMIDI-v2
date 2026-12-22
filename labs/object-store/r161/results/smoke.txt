@@ -1,0 +1,18 @@
+MMP1 4 entries 83024 bytes
+Wood.wav key=60 peak=8179 reads=2 bytes=3200 S16LR=46d401b4
+Dusk.wav key=60 peak=9686 reads=38 bytes=77176 S16LR=7ffbbd85
+Dusk.wav key=65 peak=9685 reads=38 bytes=77176 S16LR=226b2771
+Dusk.wav key=72 peak=9683 reads=38 bytes=77176 S16LR=9fd1bda9
+Native file and WASM embedded project match.
+   text	   data	    bss	    dec	    hex	filename
+  88396	      4	   7256	  95656	  175a8	cortex-m0plus.o
+runtime/project.hpp:233:10:mm161::Status mm161::Project::open(mm161::Source, bool)	1584	static
+runtime/mm161.hpp:62:10:mm161::Status mm161::Stream::load(const mm161::Project&, const char*, unsigned int, uint32_t)	600	static
+example.cpp:15:17:uint32_t phrase(const char*, unsigned int)	256	static
+runtime/project.hpp:176:10:mm161::Status mm161::Project::open(mm161::Source, Scratch&, bool)	64	static
+   text	   data	    bss	    dec	    hex	filename
+  88016	      4	   7256	  95276	  1742c	cortex-m33.o
+runtime/project.hpp:233:10:mm161::Status mm161::Project::open(mm161::Source, bool)	1576	static
+runtime/mm161.hpp:62:10:mm161::Status mm161::Stream::load(const mm161::Project&, const char*, unsigned int, uint32_t)	592	static
+example.cpp:15:17:uint32_t phrase(const char*, unsigned int)	256	static
+runtime/project.hpp:176:10:mm161::Status mm161::Project::open(mm161::Source, Scratch&, bool)	72	static
