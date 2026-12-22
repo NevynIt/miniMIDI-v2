@@ -1,0 +1,10 @@
+Captured Headset adapter offered=2 eligible=0
+Captured Studio Zero offered=7 eligible=5
+Captured APC Key 25 offered=3 eligible=3
+Rebuilt USB flash drive offered=1 eligible=1
+Synthetic DIN adapter offered=2 eligible=2
+Synthetic MIDI rack offered=8 eligible=8
+virtual dry events=10 trace=d743dead stereo=0276339d peak=3228 last=40793 quiet=7206
+USB-replay dry events=10 trace=d743dead stereo=0276339d peak=3228 last=40793 quiet=7206
+virtual filtered events=10 trace=d743dead stereo=fdb5be0f peak=3222 last=40770 quiet=7229
+USB-replay filtered events=10 trace=d743dead stereo=fdb5be0f peak=3222 last=40770 quiet=7229

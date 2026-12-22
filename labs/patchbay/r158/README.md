@@ -21,3 +21,38 @@ Load and validate resources outside the graph. Use Player.admit as a pure check 
 `save(g.patch(),bytes,capacity)` returns section length or zero. `load(bytes,length,scratch)` checks PB01, length, CRC32 and structure before `apply`. Maximum 1,526 bytes little endian. Only logical settings persist. Never restore tickets or live notes. Restore before binding on a new target. Four optional `store` entries select port indices. Feed `storage(i)` to `access` on a service turn for exact byte ranges within an already selected object. File ownership, naming and streaming stay with R161. Read-only roles decline writes.
 
 For audio, bind Capture.pull and Playback.push callbacks, interleaved stereo signed PCM16 at the project rate. `render(start,1..48,scratch)` pulls each routed input once, sums up to 32 mono links with signed Q8 gains, applies the destination effect ID to a wide stereo sum, then saturates. `stereo` adds two links. Keep the rack advancing once even if its capture is unpatched. Reuse an already rendered block if needed. Missing capture gives zeros. A failed transfer sets missedIn or missedOut by port and advances time. No automatic retry of stale audio.
+
+## R164 integration and replay
+
+| Entry | Reuse |
+| --- | --- |
+| [rack_adapter.hpp](rack_adapter.hpp) | Include the R159 runtime directory. Construct RackAdapter first, then Graph from its player(). Register one Capture using capture(). Call the adapter's render for each block so an idle or muted rack keeps time. Set its system callback to receive Clock separately. |
+| [concert.cpp](concert.cpp) | Working R159 caller. Build engine.cpp as one C++20 translation unit and the caller as C++17. Replace the private PCM buffer with the target sink. |
+| [usb.hpp](usb.hpp) | Optional R79 C++20 bridge. Mount the descriptor with Hub.attach. Enumerate options via usb::describe. Open one Binding per selected cable or direction. Pass the original lease and packet to complete. Quiesce the transport, close bindings, then detach the Hub epoch. |
+| [performance.cpp](performance.cpp) | R79 discovery, simultaneous MIDI rack leases and R64 rendering, including a changed address and late completion. Replays captured descriptors with synthetic player traffic. No physical devices. |
+
+R159 kit activation needs both rack.enable(10) and the graph slot bit. A disabled bit silences delivery and leaves the assigned page in memory until the host disables it on the rack. Preflight compound changes at a render boundary. The adapter passes the rack's latest refusal status back via last and counts refusals. Display these on the controlling surface. The adapter supports R159 instrument inserts, with no additional playback insert installed. For other effects provide Player.effect and a matching admission callback as in performance.cpp. A rack cursor mismatch stops dispatch. Advance the rack to the input frame before delivering each event.
+
+In the staged folder run `sha256sum -c --quiet SHA256SUMS`, then `./example`, `./concert`, `./performance` or `node performance.js` on a compatible Linux host. The scripts do not open audio devices. For a clean rebuild use GNU Make and GCC with C++17 and C++20.
+
+```sh
+make verify
+make full-sanitize
+make wasm EMS=/opt/emsdk/upstream/emscripten
+make arm
+```
+
+The staged copy has all source inputs. In the lab checkout, `inputs.py` extracts two local Git pins and the concert target reads the exported R159 runtime, overridable via R159. Run `bash stage.sh /path/to/fresh/folder` in the committed checkout for an independent bundle. It checks R159's manifest and exports only the runtime, the small replay dependencies and this handoff. The checked-in lab page includes a summary under the signal log.
+
+## Observations
+
+- [Replay](results/replay.txt) compares every event and both stereo channels for 48,000 frames per pair. Start C4 at frame 0, E4 at 2,400, G4 at 4,800. Sustain at 7,200. Release E4 with velocity zero at 9,600. Disconnect at 14,400, sending the two remaining releases before pedal up. Reopen at a new address. Reject the old lease. C5 on at 26,400, off at 31,200. Ten events, identical within each dry and filtered pair. Native and Node WASM reports match. Filtered audio ends at frame 40,770, dry at 40,793. At the R79 64-byte transport limit the captured headset offered two paths, neither eligible. The Studio Zero capture offered seven with five eligible. No physical throughput claim.
+- [Concert](results/concert.txt) compares every stereo frame after a PB01 save and reload, using virtual input then a DIN byte replay. One split routes low notes up an octave to Tines, high notes to Cascade and pads on channel 10 to Kit. A held patch needs time to drain. A fourth slot exhausts a three-page pool. Both refusals preserve the existing patch. Disconnect at frame 4,813. Panic at 37,211 through 39,718 inclusive, then new playing. Last nonzero frame 46,094. All tests are offline. No private recordings, speakers or USB hardware.
+- [Arm objects](results/arm.txt) cover the portable entry points with GCC 12.2.1, thumb, soft float, Os. Graph 2,960 B plus optional audio scratch 3,652 B, staging project 1,676 B, save buffer 1,526 B and serial decoder 4 B. Object text 9,420 B on M0+ and 8,950 B on M33. Stack entries are individual functions. Transport, player, full linked sizes, execution times and hardware behavior are outside these measurements. The large PCM comparison buffers are test-only.
+- The host and sanitizer runs include R151 maps, unison merging, 16-channel Thru, raw panel separation, all short System lengths, split maps, pedal ordering, alias and indirect loop rejection, capacity, refused edits, stale tickets, backpressure, Panic, audio fan-out and summing, clipping, missed transfers, RAM and temporary files. Every single-byte low-bit flip and every truncation of the maximum PB01 section is rejected.
+
+## Provenance
+
+R151 maps and tests originated in `/mnt/data/minimidi-channels/maps` (original header SHA256 `5cf4688484c5851ccc4936d769301b0048a8d521818bf3f18b369cb0dfcc7a86`). Scoped and widened to 64-bit time. R87 informs the release and discovery workflow. The new graph keeps the project portable without carrying R87's sender tag through the merge, following ADR 0010. Instrument voice allocation remains with the player under ADR 0011.
+
+R79 USB inventory and fixtures come from labs/usb-descriptors 97f1ab776e316d091a9bd4c6cc6e510b682b0180. R64 Soft Keys and the Studio tables come from 178443a1155736b2960c260080ef30865a5a277e. R159 rack comes from labs/dsp-vm 02345b589855a09faf791e63d8e8b2844d91c57b. Retain the accompanying repository license, GridPico license and DSP notices.
