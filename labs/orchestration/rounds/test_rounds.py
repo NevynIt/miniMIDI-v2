@@ -157,8 +157,7 @@ class RoundTests(unittest.TestCase):
 
     def test_standalone_pizero_is_exclusive_and_independent(self):
         rows = json.loads(self.call("status", "--json"))["rounds"]
-        self.assertEqual(rows["R137"]["resources"], [])
-        for key in ("R138", "R139"):
+        for key in ("R137", "R138", "R139"):
             self.assertEqual(rows[key]["resources"], ["pizero"])
         # Remove prerequisites only in the disposable plan to exercise contention.
         path = self.log.with_name("PLAN.md")
@@ -169,21 +168,38 @@ class RoundTests(unittest.TestCase):
         self.assertIn("pizero reserved by", "".join(r.stderr for r in results))
         self.assertEqual(len(json.loads(self.call("status", "--json"))["active"]), 2)
 
-    def test_fill_four_independent_rounds(self):
+    def fill_four_independent_rounds(self):
         for key, lab in (("R37", "audio-buffers"), ("R46", "mmedia")):
             claim = self.call("start", key, lab).split()[3]
             self.call("done", key, claim, "fixture and release")
         for key, lab in (("R38", "probe-hub"), ("R50", "usb-descriptors"),
                          ("R47", "sequencer"), ("R48", "virtual-rig")):
             self.call("start", key, lab, cwd=self.other)
+
+    def test_fill_four_independent_rounds(self):
+        self.fill_four_independent_rounds()
         snapshot = json.loads(self.call("status", "--json"))
-        self.assertEqual(snapshot["limit"], 4)
+        self.assertEqual(snapshot["limit"], 5)
+        self.assertEqual(snapshot["regular_limit"], 4)
         self.assertEqual(set(snapshot["active"]), {"R38", "R50", "R47", "R48"})
         self.assertIn("4 rounds", self.call("start", "R40", "stack-boot", ok=False))
         self.call("done", "R47", snapshot["active"]["R47"]["claim"], "offline")
         self.assertIn("bench reserved", self.call("start", "R40", "stack-boot", ok=False))
         self.call("done", "R38", snapshot["active"]["R38"]["claim"], "released")
         self.call("start", "R40", "stack-boot")
+
+    def test_extra_place_is_only_for_standalone_pizero(self):
+        # Make the isolated trial ready without running its historical prerequisites.
+        path = self.log.with_name("PLAN.md")
+        path.write_text(path.read_text().replace("Requires R88 R95\n", "", 1))
+        self.fill_four_independent_rounds()
+        self.assertIn("4 rounds", self.call("start", "R43", "lua-runtime", ok=False))
+        self.call("start", "R137", "stack-boot", cwd=self.other)
+        snapshot = json.loads(self.call("status", "--json"))
+        self.assertEqual(len(snapshot["active"]), 5)
+        self.assertIn("5 rounds", self.call("start", "R43", "lua-runtime", ok=False))
+        self.call("done", "R38", snapshot["active"]["R38"]["claim"], "released")
+        self.call("start", "R43", "lua-runtime")
 
     def test_race_for_last_slot(self):
         for key, lab in (("R03", "sequencer"), ("R10", "virtual-rig"), ("R12", "dsp-vm")):

@@ -592,8 +592,8 @@ flowchart LR
 | R134 Turn a USB library into playable SoundFont and Decent Sampler presets | R12 R14 R46 R76 | R98 R113 | R136 R139 R32 | R110 |
 | R135 Browse and play USB instruments from the APC and OLED | R94 R105 R113 | R12 R76 R107 | R136 R32 | R110 |
 | R136 Play both sample formats live from the real USB stick | R95 R105 R134 R135 | R103 R102 R112 | R32 | R110 R111 R139 |
-| R137 Build a recoverable USB instrument for RP2040-PiZero | R88 R95 | R13 R14 R33 | R138 R32 | — |
-| R138 Check USB recovery and read the PiZero’s own microSD | R137 | R13 R103 | R139 R32 | — |
+| R137 Prove remote reflashing and read the PiZero card while Jill is present | R88 R95 | R13 R14 R33 | R138 R32 | — |
+| R138 Measure PiZero microSD reads under USB load | R137 | R13 R103 | R139 R32 | — |
 | R139 Stream a sampled instrument from PiZero over one USB cable | R138 R134 | R14 R136 | R32 | — |
 | R49 Qualify four matching ports on a spare probe | — | R74 | R52 | — |
 | R50 Test WeAct native USB, PIO host, jumper and recovery | — | R33 R36 | R51 R52 R57 | — |

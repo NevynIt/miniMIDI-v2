@@ -11,7 +11,8 @@ import uuid
 from typing import NamedTuple
 
 
-MAX_ACTIVE = 4
+REGULAR_LIMIT = 4
+MAX_ACTIVE = REGULAR_LIMIT + 1  # One extra place for the standalone PiZero.
 
 
 class Round(NamedTuple):
@@ -40,6 +41,9 @@ def conflict(plan, active, key):
     task = plan[key]
     if len(active) >= MAX_ACTIVE:
         return f"{MAX_ACTIVE} rounds already active"
+    regular = sum(plan[other].resources != ["pizero"] for other in active)
+    if task.resources != ["pizero"] and regular >= REGULAR_LIMIT:
+        return f"{REGULAR_LIMIT} rounds already active outside the standalone PiZero"
     for other in active:
         current = plan[other]
         if current.owner == task.owner:
@@ -229,7 +233,7 @@ def main():
                 rows[key] = dict(state="active" if status == "start" else status, owner=task.owner,
                                  resources=task.resources, conflict=conflict(plan, active, key)
                                  if status == "ready" else None)
-            print(json.dumps(dict(rounds=rows, active=active, limit=MAX_ACTIVE,
+            print(json.dumps(dict(rounds=rows, active=active, limit=MAX_ACTIVE, regular_limit=REGULAR_LIMIT,
                                   starts=[e["utc"] for e in events if e["action"] == "start"])))
             return
         if args.action == "status":

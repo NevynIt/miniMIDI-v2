@@ -4,7 +4,7 @@ Read the [operating instructions](README.md) and [RP2350 target](TARGET.md) for 
 
 Jill can start independent rounds in parallel through the coordinator or directly with the labs. Use `python3 /workspace/miniMIDI-v2/labs/orchestration/rounds/rounds.py choices` for current options and `choices --after R13` to preview a move. See the [dependency map](MAP.md) for all branches.
 
-Jill approved [R37–R63](R32-B7.html) and delegated their starts to the coordinator. R64–R66 track the [early offline portions](R32-B6.md#what-can-run-before-the-rp2350-is-ready) of the starter synth, save recovery and pad editor. R67 tests TDM handoffs. R68 redesigns the APC interface. R69 and R70 separate the offline work in R43 and R62 from their hardware checks. R71 and R72 cover the offline and physical parts of Jill’s rotating logic analyser study. Aim for three or four independent owners when the work permits. Each listed hardware resource is exclusive for the entire claim. `bench` includes the YDs, probe and connected hubs. `rp2350` is separate until installed, then one owner takes both. `offline` uses no hardware. Jill released the old rig for teardown on 21 December 2026 before R49 and R50. Check [rebuild status](../../environment/BENCH.md) before hardware use. Build toward one firmware, publish each result on its live lab page and record evidence and handback. Assigned firmware may be replaced without a backup. Keep a reboot watchdog and remote serial BOOTSEL on unprobed boards.
+Jill approved [R37–R63](R32-B7.html) and delegated their starts to the coordinator. R64–R66 track the [early offline portions](R32-B6.md#what-can-run-before-the-rp2350-is-ready) of the starter synth, save recovery and pad editor. R67 tests TDM handoffs. R68 redesigns the APC interface. R69 and R70 separate the offline work in R43 and R62 from their hardware checks. R71 and R72 cover the offline and physical parts of Jill’s rotating logic analyser study. Up to four independent owners may run alongside one dedicated standalone PiZero owner. Each listed hardware resource is exclusive for the entire claim. `bench` includes the YDs, probe and connected hubs. `rp2350` is separate until installed, then one owner takes both. `offline` uses no hardware. Jill released the old rig for teardown on 21 December 2026 before R49 and R50. Check [rebuild status](../../environment/BENCH.md) before hardware use. Build toward one firmware, publish each result on its live lab page and record evidence and handback. Assigned firmware may be replaced without a backup. Keep a reboot watchdog and remote serial BOOTSEL on unprobed boards.
 
 R86–R94 are offline comparisons for Jill’s design discussion. Use completed fixtures, a silent digital sink and the existing lab pages. Keep all speakers and microphone capture off. Record evidence, alternatives and limitations for review before R32. Adoption is Jill’s decision.
 
@@ -994,19 +994,19 @@ Follow [the USB sampler plan](R9-NIGHT.md#play-the-usb-library). After exclusive
 
 Browse, select and play both formats on one build. Verify the OLED and live MIDI path, short and long samples, simple and complex instruments, real sample provenance and safe switching under sustain. Compare preload to sustained reads beyond the resident window. Try the R112 sound card alongside MIDI and loading where feasible. If it limits playback, isolate the bottleneck and prove the strongest playable mode digitally. Hand R110 the pinned build, live controls, limits and recovery. Keep private sounds out of published artifacts and return the panel silent.
 
-## R137 | stack-boot | M | Build a recoverable USB instrument for RP2040-PiZero
+## R137 | stack-boot | M | Prove remote reflashing and read the PiZero card while Jill is present
 
 Requires R88 R95
 
 Helpful R13 for card access, R14 for bounded streaming and R33 for recovery practice.
 
-Resources offline
+Resources pizero
 
-Jill will install Probe Hub’s generic RP2040 Bench Link 1.0 herself. Prepare the next reproducible UF2 for the standalone Waveshare RP2040-PiZero. Keep the USB serial id, ping, reboot and bootsel commands and watchdog recovery available throughout, including card faults. Start silent with a playable built-in voice over USB MIDI and digital USB audio or a bounded digital render. Provide a read-only card check, a small directory listing and a bounded file read. Keep these out of the audio loop. Use the [isolated board wiring](R9-NIGHT.md#standalone-rp2040-pizero). Preserve a working serial path even with no card.
+Jill installed Probe Hub Bench Link 1.0 on the separate Waveshare RP2040-PiZero with its preloaded card. First verify id and ping, enter BOOTSEL over serial, reflash and verify a recovery image on that same USB path and confirm the same full board UID. Report this immediately. Then get a quick read-only card response, filesystem listing and real sample bytes. Report separately as soon as the card responds. Use the [standalone board wiring](R9-NIGHT.md#standalone-rp2040-pizero). Preserve USB serial id, ping, reboot, bootsel and watchdog, including on slow or missing media.
 
-Test the build and UF2 offline. Exercise missing, slow and invalid media and document any untested target behavior. Hand Object Store the build, digest, path to recovery, command transcript and portable reader interface. Keep R9 and Delta builds separate.
+After those proofs provide a reproducible RP2040 UF2 with a built-in voice over USB MIDI and digital USB audio or a bounded digital render. Keep card access outside the audio loop. Hand Object Store the build, digest, card commands, reader interface and verified update route. Leave silent, reflashable and released. Keep R9 and Delta builds separate.
 
-## R138 | object-store | M | Check USB recovery and read the PiZero’s own microSD
+## R138 | object-store | M | Measure PiZero microSD reads under USB load
 
 Requires R137
 
@@ -1014,7 +1014,7 @@ Helpful R13 for latency traces and R103 for media identification.
 
 Resources pizero
 
-Wait for Jill’s explicit [standalone board handoff](R9-NIGHT.md#standalone-rp2040-pizero). Use only its confirmed USB path. Verify Bench Link id and ping, prove serial BOOTSEL, install the R137 image, verify the same UID and demonstrate repeatable remote recovery. Check the preloaded card read-only. Report the filesystem, usable formats, cold reads, repeated random reads and latency under USB load. Test the fallback and real digital note path. Leave the board silent in the verified application, serial connected for the next update. Record the exact private port and UID in the handback. Keep the card contents private.
+Start after the [standalone PiZero](R9-NIGHT.md#standalone-rp2040-pizero) has a verified R137 release. Check id and ping against the installed image and full UID on the assigned USB path. Use the proven serial BOOTSEL route for any application change and recheck the same UID on return. Check the preloaded card read-only. Report the filesystem, usable formats, cold reads, repeated random reads and latency under USB load. Test the fallback and real digital note path. Leave the board silent in the verified application with the serial client closed and ready for the next update. Record the exact private port and UID in the handback. Keep the card contents private.
 
 ## R139 | mmedia | M | Stream a sampled instrument from PiZero over one USB cable
 

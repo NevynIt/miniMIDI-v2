@@ -1,6 +1,6 @@
 # R9 concert · 21–22 December 2026
 
-**Deliver by 08:00 Europe/Rome on 22 December.** One playable [APC Live](../../apc-emulator/performance/) on the wired panel. Alpha runs the show, with or without external storage and Delta. Bravo, a USB sound card and the replacement USB stick share the black hub. The SD card has been removed. Keep SD and local I²S disabled. Check for the APC each time. The simulator covers missing hands, with separate evidence for real USB and physical keys. [Bench](../../environment/BENCH.md) · [camera](../../environment/WEBCAM.md#verify-a-visible-output) · [queue](README.md) · [briefs](PLAN.md)
+**Deliver by 08:00 Europe/Rome on 22 December.** One playable [APC Live](../../apc-emulator/performance/) on the wired panel. Alpha runs the show, with or without external storage and Delta. Bravo, a USB sound card and the replacement USB stick share the black hub. Alpha’s SD card has been removed. Keep SD and local I²S disabled on Alpha. Check for the APC each time. The simulator covers missing hands, with separate evidence for real USB and physical keys. [Bench](../../environment/BENCH.md) · [camera](../../environment/WEBCAM.md#verify-a-visible-output) · [queue](README.md) · [briefs](PLAN.md)
 
 ## Tonight's running order
 
@@ -57,15 +57,15 @@ The full programme has 45 briefs, including three for the separate PiZero. The t
 | R134 | mMedia | Offline | Can Alpha open a real SF2 preset and a Decent Sampler preset with its WAVs in bounded RAM? |
 | R135 | APC Emulator | Offline | Can the player browse folders and presets on the OLED while the keyboard still plays? |
 | R136 | APC Emulator | Panel | Can both formats play live from the same USB stick, from a short drum hit to a layered sustain? |
-| R137 | Stack Boot | Offline | Can a USB instrument stay recoverable with a missing or slow card? |
-| R138 | Object Store | PiZero | Can the board re-enter BOOTSEL remotely and read the preloaded microSD? |
+| R137 | Stack Boot | PiZero | Can the board reflash over USB and read a sample from the card while Jill is here? |
+| R138 | Object Store | PiZero | How quickly can the card supply samples while USB is busy? |
 | R139 | mMedia | PiZero | Which actual samples play over a single USB cable within RP2040 RAM? |
 
 ### Standalone RP2040-PiZero
 
-This branch is independent of the travel panel. R137 can start offline. Jill handles the first install of Probe Hub Bench Link 1.0, generic RP2040, SHA-256 `59f4a7647db1e6be71381d5389942ed470c0bfed523a7ff9fbbdc2a29af65158`. The bootstrap provides USB serial and UART0 on GP0/1, leaves SD alone and enters the ROM on a watchdog timeout. A serial `id` followed by LF returns the full flash UID. Use `bootsel` with LF to enter the ROM. A normal `reboot` starts the application.
+This branch is independent of the travel panel. Jill completed the first install of Probe Hub Bench Link 1.0, generic RP2040, SHA-256 `59f4a7647db1e6be71381d5389942ed470c0bfed523a7ff9fbbdc2a29af65158`. The bootstrap provides USB serial and UART0 on GP0/1, leaves SD alone and enters the ROM on a watchdog timeout. A serial `id` followed by LF returns the full flash UID. Use `bootsel` with LF to enter the ROM. A normal `reboot` starts the application.
 
-R138 and R139 each require the exclusive `pizero` reservation. Wait for Jill to confirm the model, native USB connection and preloaded card. Bind only the new physical USB port and check the full UID against the current R9 inventory. Verify that same board before and after each change. Target the exact port through each ROM transition. A generic BOOTSEL name alone cannot identify it. If tools cannot target it individually, pause that trial. Keep all access separate from R9, its probe, hub and storage. Use read-only SD access and digital audio. Keep recovery working and return the port closed. The normal four-owner limit and night cutoffs apply.
+R137, R138 and R139 each require the exclusive `pizero` reservation. Jill confirmed the Waveshare board, native USB connection and preloaded card. Bind only the new physical USB port and check the full UID against the current R9 inventory. Verify that same board before and after each change. Target the exact port through each ROM transition. A generic BOOTSEL name alone cannot identify it. If tools cannot target it individually, pause that trial. Keep all access separate from R9, its probe, hub and storage. Use read-only SD access and digital audio. Keep recovery working and return the port closed. Jill authorized a fifth independent owner exclusively for this board. The night cutoffs apply.
 
 For the Waveshare board use its [schematic](https://files.waveshare.com/wiki/RP2040-PiZero/RP2040-PiZero-Schematic.pdf), SPI0 SCK GP18, MOSI GP19, MISO GP20 and CS GP21. Set the last two explicitly since the installed SDK profile defaults to GP16 and GP17. These pins apply only to this PiZero. Alpha’s GP18–21 stay released.
 
