@@ -1,0 +1,24 @@
+arming B 12314 2800
+arming C 12314 2800
+arming A 12314 2800
+Q 651 1 0 0 0 ok 0 0 0 0 0 0 0 3 0 0 0 0 0 1668139393 5356 5356 0 0 0 1517769829 192570127 3925021922 3909602018 12314
+edit 1 1 14 1 waiting
+Q 1014 2 1 748 1 applied 15 15 14 1 0 0 0 3 1 264 264 0 0 1668139393 6911 5356 6681 1415 0 1517769829 192570127 3925021922 3898581009 12314
+R144 A gen=1517769829 run=12314 running=0 oe=0
+R144 A run=12314 state=2 blocks=2800/2800 elapsed=2799001 late=0 flags=0 rejects=0
+time service=570 age=570 copy=9 poll=758 backlog=1 skew=0 missed=0 over750=0
+gen=1517769829 work=2800 revision=2
+dry=f0338daa bypass=0 soloBlocks=0,0,0,0 soloPeaks=0,0,0,0
+Q 2799 2 1 748 1 panic 15 15 14 1 0 0 0 3 1 2049 2049 0 0 1668139393 7220 5356 6713 1415 2935 1517769829 192570127 3925021922 1531185295 12314
+end A
+R144 B gen=192570127 run=12314 running=0 oe=0
+R144 B run=12314 state=2 blocks=2800/2800 elapsed=2799039 late=0 flags=0 rejects=0
+time service=556 age=556 copy=13 poll=557 backlog=0 skew=0 missed=0 over750=0
+gen=192570127 work=2052 revision=2
+end B
+R144 C gen=3925021922 run=12314 running=0 oe=0
+R144 C run=12314 state=2 blocks=2800/2800 elapsed=2799042 late=0 flags=0 rejects=0
+time service=510 age=513 copy=13 poll=513 backlog=1 skew=0 missed=0 over750=0
+gen=3925021922 work=2052 revision=2
+end C
+D boot=636dc981 jobs=34 bad=0 oe=0

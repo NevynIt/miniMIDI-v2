@@ -175,6 +175,15 @@ int main() {
     assert(!voted(delta(packet, bootD), v));
   }
   puts("384 damaged D cue bits rejected");
+  start();
+  advance(40);
+  control("edit 5 1 14 0"); // reuse previous take's last id
+  advance(200);
+  assert(a.rack.read().revision == 2 && a.rack.read().got == 15);
+  start();
+  for (int i = 0; i < 8; ++i)
+    advance(2000);
+  assert(!a.bad && a.hash == a.dryHash && a.dryHash == 0x8c297529u);
   puts("PASS");
 }
 #endif

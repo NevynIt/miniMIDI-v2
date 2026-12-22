@@ -54,8 +54,18 @@ details{margin-top:22px}summary{cursor:pointer}
 <ol id="audit"></ol></details>
 <details><summary>What is running?</summary>
 <p id="about">Four simulated endpoints run the compiled C++ in this tab for up to two minutes. Alpha plays the APC Live Reed and renders Delta’s answer. Bravo doubles held keys an octave higher. Charlie returns a stereo echo. Delta receives the chord and proposes notes for the next bar. The browser preview uses recent digital samples from the selected monitor. Enable sound and press Play to hear it.</p>
-<p>The checkboxes propose a change. Green cards show the applied parts. Each affected board must agree before the target block. Cut discards a return and its vote at Alpha. Dry only switches the monitor immediately without changing the allocation. The physical quartet still needs a separate panel test.</p>
+<p>The checkboxes propose a change. Green cards show the applied parts. Each affected board must agree before the target block. Cut discards a return and its vote at Alpha. Dry only switches the monitor immediately without changing the allocation.</p>
 </details>
+<section aria-labelledby="measured">
+<h2 id="measured">R123 · When the echo disappeared</h2>
+<p>On the wired R9, Charlie stopped sending echo just under three seconds into a held chord. Bravo kept doubling it. Alpha kept the Reed playing and refused a new room setting because Charlie couldn’t vote.</p>
+<p>Try <strong>Cut Charlie</strong> above to discard its return in the simulation. Change the room and apply. The allocation history shows who agreed. Choose <strong>Dry only</strong> to keep the chord, then restore Charlie, apply again and select <strong>Full mix</strong>.</p>
+<details><summary>What the four boards did</summary>
+<p>In two 16-second runs a muted browser sent edits only to Alpha. Bravo returned the octave and Charlie returned stereo echo. Delta composed eight replies per run over I²C. Alpha rendered those notes and kept playing after the browser closed.</p>
+<p>Across both runs, a separate stop of Charlie’s worker and a dry reference, the dry checksum matched over 768,000 stereo frames per run. Worst block ages were 688 µs on Alpha, 611 µs on Bravo and 600 µs on Charlie against a 1,000 µs deadline. This used a fixed Reed score and a single mixer strip. The original full mixer missed the deadline.</p>
+<p>The panel tests were digital and used scripted chords. The controls here run locally. A preview plays samples computed in this tab.</p>
+</details>
+</section>
 </main>
 <script defer src="r144.js"></script>
 </html>

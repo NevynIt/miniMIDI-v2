@@ -95,6 +95,7 @@ template <class DSP> struct Side : Node {
 };
 #if !defined(R120_ROLE) || R120_ROLE == 0
 struct Leader : Node {
+  U dryHash=0, soloPeak[5]{}, soloCount[5]{}, dryBlocks=0;
   live::Music music;
   mmb1::Bank flash{};
   r119::Alpha mixer;
@@ -129,7 +130,11 @@ struct Leader : Node {
     mixer.reset();
     now = request = mask = solo = answers = attempt = clips = held = 0;
     good[0] = good[1] = 0;
-    hash = 2166136261u;
+    cue = {};
+    dryHash = hash = 2166136261u;
+    dryBlocks=0;
+    memset(soloPeak,0,sizeof soloPeak);
+    memset(soloCount,0,sizeof soloCount);
     pending = bypass = askVote = false;
     client = {};
     song = future = {};
@@ -336,8 +341,15 @@ struct Leader : Node {
         if (value > peak[i])
           peak[i] = value;
       }
-    for (auto sample : monitor.pcm)
+    if (bypass) ++dryBlocks;
+    else ++soloCount[solo];
+    for (auto sample : out.dry.pcm)
+      dryHash = (dryHash ^ uint16_t(sample)) * 16777619u;
+    for (auto sample : monitor.pcm) {
       hash = (hash ^ uint16_t(sample)) * 16777619u;
+      U level = sample < 0 ? -sample : sample;
+      if (!bypass && level > soloPeak[solo]) soloPeak[solo] = level;
+    }
     ++work;
     source(k + Hop, tx);
   }

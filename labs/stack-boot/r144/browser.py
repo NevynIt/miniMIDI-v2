@@ -28,15 +28,18 @@ def drive(page):
     expect(page.locator('#show')).to_contain_text('Dry only')
     page.click('#cut')
     page.click('#mix')
+    expect(page.locator('#show')).to_contain_text('Full mix')
     page.click('#apply')
     expect(page.locator('#show')).to_contain_text('Revision 4')
     page.wait_for_function("document.querySelector('#meter3').innerText.match(/^[1-9]/)")
     for i in range(4):
         page.click(f'#solo{i}')
         expect(page.locator(f'#solo{i}')).to_have_attribute('aria-pressed','true')
+        page.wait_for_timeout(280 if i!=3 else 2800)
     page.wait_for_function("""() => [0,1,2,3].every(i=>
         /peak [1-9]/.test(document.querySelector('#meter'+i).textContent))""",timeout=8500)
     page.click('#mix')
+    expect(page.locator('#show')).to_contain_text('Full mix')
 
 if __name__=='__main__':
     with sync_playwright() as pw:

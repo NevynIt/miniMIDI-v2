@@ -93,6 +93,9 @@ def main():
                 page.wait_for_timeout(100)
         else:
             drive(page)
+            # Drain the final read before closing the Playwright binding.
+            page.evaluate("clearInterval(loop)")
+            page.wait_for_function("() => !inFlight")
             before=checked('state').split()
             check(before[0]=='Q' and int(before[2])==4,'Browser edit not committed')
             page.close()

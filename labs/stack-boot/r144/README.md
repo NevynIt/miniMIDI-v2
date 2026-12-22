@@ -1,7 +1,10 @@
 # R144 · Stage the answering quartet for R123
 
-**Offline only.** A separate R123 assignment and the current primary BENCH
-and R9-NIGHT handbacks govern installation and restoration. Keep this archive
+**R144 was offline.** The [R123 panel report](../r123/README.md) covers the
+later wired test, single-strip Alpha build, timing limits and travel restore.
+The original R144 build recipe is at commit e3ced4dbfe25. Current arm.sh
+builds the verified R123 quartet. Follow current primary BENCH and R9-NIGHT
+handbacks under a separate hardware assignment. Keep this archive
 private. Only the simulator and opt-in digital preview are served on the lab
 page. No USB host, storage, local I²S, amplifier, microphone or playback
 service is part of these images. GP18–21 stay unused.
@@ -48,16 +51,16 @@ do not depend on the browser for timing.
   or main clips. Delta changed boot 616 to 617, missed its old job,
   rebound and returned four notes on a later bar. All 384 single-bit
   corruptions of its allocation request failed. The simulated GP2/3
-  transaction takes 14 blocks. No R144 bus timing has been measured.
+  transaction takes 14 blocks. See R123 for board timing.
 - [Browser checks](results/browser.txt) ran at 360 and 1280 pixels.
   [Independent simulation](results/closed.txt) includes the command log,
   four nonzero stem peaks and advancing transport and mixed-sample hash
   after closing Chromium. This is scripted browser operation.
 - [Image sizes and exact hashes](results/arm.txt) cover all four builds.
   build/R144-private.zip holds the same UF2s, SHA256SUMS and this runbook.
-  No image was installed. Alpha, Bravo and Charlie use SRAM execution at
-  120 MHz and R109's high+4 GP5 receiver on Alpha. The timing result for
-  the transport alone does not qualify this new application.
+  Alpha, Bravo and Charlie use SRAM execution at 120 MHz and R109's high+4
+  GP5 receiver on Alpha. The public simulation keeps the original mixer.
+  The panel build runs the same score on one specialized strip.
 
 ## Endpoint map and R123 commands
 
@@ -107,8 +110,8 @@ do not depend on the browser for timing.
    on A/B/C and halo on D. Capture each boot, timing, work, rejects, late
    publications, flags and deadline misses. Check panel running=0 oe=0,
    the required recovery images and verified idle before physical handback.
-   The future operator must test actual simultaneous load, clock loss,
-   independent returns, generation changes and recovery.
+   See the R123 report for measured load, worker withdrawal and recovery.
+   Mid-take Delta generation change remains a simulation here.
 
 ### State decoding
 

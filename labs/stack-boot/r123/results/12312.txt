@@ -1,0 +1,24 @@
+arming B 12312 16000
+arming C 12312 16000
+arming A 12312 16000
+Q 649 1 0 0 0 ok 0 0 0 0 0 0 0 3 0 0 0 0 0 1668139393 5356 5356 0 0 0 1517769829 192570127 3925021922 1697514264 12312
+dry dry
+Q 1011 1 0 0 0 ok 0 0 0 0 0 0 1 3 0 0 0 0 0 1668139393 5356 5356 0 0 0 1517769829 192570127 3925021922 4134848994 12312
+R144 A gen=1517769829 run=12312 running=0 oe=0
+R144 A run=12312 state=2 blocks=16000/16000 elapsed=15998998 late=0 flags=0 rejects=0
+time service=615 age=615 copy=9 poll=623 backlog=1 skew=0 missed=0 over750=0
+gen=1517769829 work=16000 revision=1
+dry=8c297529 bypass=15349 soloBlocks=0,0,0,0 soloPeaks=0,0,0,0
+Q 15999 1 0 0 0 panic 0 0 0 0 0 0 1 0 0 0 0 0 0 1668139393 8079 8079 0 0 0 1517769829 192570127 3925021922 2351527209 12312
+end A
+R144 B gen=192570127 run=12312 running=0 oe=0
+R144 B run=12312 state=2 blocks=16000/16000 elapsed=15999222 late=0 flags=0 rejects=0
+time service=382 age=382 copy=13 poll=383 backlog=0 skew=0 missed=0 over750=0
+gen=192570127 work=0 revision=1
+end B
+R144 C gen=3925021922 run=12312 running=0 oe=0
+R144 C run=12312 state=2 blocks=16000/16000 elapsed=15999232 late=0 flags=0 rejects=0
+time service=381 age=384 copy=13 poll=384 backlog=1 skew=0 missed=0 over750=0
+gen=3925021922 work=0 revision=1
+end C
+D boot=636dc981 jobs=32 bad=0 oe=0

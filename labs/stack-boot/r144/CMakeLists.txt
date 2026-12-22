@@ -29,6 +29,12 @@ function(panel letter index usb)
     target_link_libraries(${t} PRIVATE pico_stdlib pico_unique_id hardware_dma hardware_pio
                           hardware_uart hardware_watchdog pico_rand)
     if(letter STREQUAL "A")
+        # Only the single-strip build met the measured R123 clock budget.
+        set(reed "${CMAKE_CURRENT_LIST_DIR}/../r123/build")
+        if(NOT EXISTS "${reed}/music.hpp")
+            message(FATAL_ERROR "Generate the R123 Reed specialization via arm.sh")
+        endif()
+        target_include_directories(${t} BEFORE PRIVATE "${reed}")
         target_link_libraries(${t} PRIVATE hardware_i2c)
         set_target_properties(${t} PROPERTIES CXX_STANDARD 20)
         target_sources(${t} PRIVATE "${labs}/patchbay/src/engine.cpp"

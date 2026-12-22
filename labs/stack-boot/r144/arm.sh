@@ -4,6 +4,7 @@ cd "$(dirname "$0")"
 test ! -e /tmp/minimidi-watch-20261219/STOP
 export SOURCE_DATE_EPOCH=1797897600
 export PICO_SDK_PATH=${PICO_SDK_PATH:-/opt/pico-sdk}
+(cd ../r123 && python3 -B lean.py)
 python3 -B panel.py
 python3 -B ../r104/setup.py
 for board in pico r9_weact; do

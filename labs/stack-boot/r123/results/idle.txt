@@ -1,0 +1,20 @@
+R110 rev=6 audio_oe=0 sd_oe=0 mhz=144
+R110 rev=6 audio_oe=0 sd_oe=0 mhz=144
+UI active=0 id=999 ord=0 zones=0 full=0 bytes=0 warn=0 us=0 sectors=0 phase=6 error=0 raw=0 row=0 total=3 depth=0 kind=0 oled=4 faults=0 panic=1 one=0 prefix=00000000
+BAND library=0 page=0 flash=1 verified=1 usb=0 romhits=0 usbhits=0 playing=0 show=0 frame=0 done=0 crc=00000000 held=0 active=0 reject=0 epoch=1
+PANEL mode=4 master=83 scene=8 slot=0 conflict=0 drops=0 stale=0 tx=96 completed=96 busy=0 retry=0
+TREE configs=3 joins=1 sim=23 apc=0 host=1 audio_oe=0 sd_oe=0
+ISO mode=0 alt=0 expired=0 closefail=0 mute=1 frames=0 sof=0 elapsed=0 gap=0/0 misses=0 cost=0 tx=0 z=0 l=0 r=0 music=0 hash=00000000 under=0 dma=0 depth=0 low=0 rx=0 bytes=0 sizes=0/0 bad=0 firstbad=0 empty=0 last=0 small=0 big=0 minPayload=0
+PCM ms=508 notes=0 hits=0 pads=0 pc=0 sim=0 nz=0 stereo=0 peak=0 hash=00000000 first=0 max=35 late=0 active=0 high=0 tail=0 pedal=0 held=0 regions=00000000 last=0 unmapped=0 refused=0 missing=0 starved=0 clipped=0 steals=0 dropped=0 read=0 sectors=0 calls=0 worst=0 failed=0 irq=847 over=0 fail=0
+B up=1 cut=0 mounts=1 unmount=0 running=0 tx=0 txhash=811c9dc5 wait=0 ack=0 wrong=0 max=0 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=6728 full=0 audio_oe=0 completed=0 badmark=0
+D boot=b202e9a5 jobs=0 bad=0 oe=0
+OK SELFTEST pins=16 queue=ok state=ok
+OK DIAG slot=1 enabled=0 baud=115207 rx=306950 tx=20183 overflow=0 errors=4
+OK DIAG slot=2 enabled=0 baud=115207 rx=254880 tx=390 overflow=0 errors=1
+OK DIAG slot=3 enabled=0 baud=115200 rx=8197 tx=82946 overflow=0 errors=9
+OK DIAG slot=4 enabled=0 baud=115200 rx=8224 tx=3374 overflow=0 errors=0
+OK STATUS slot=0 active=0 epoch=406 queued=0 pending=0
+OK DIAG commands=6585 rejects=0 packets=31095 stale=0 forced=0 faults=0 events=2920 usb=1 mounts=1 reset=power_or_run oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3056 loop_us=887
+SWD deselected, bridges off, output enables and pulls clear
+40960 bytes verified in 3.89 s, sha256=9391304ba5550c7a76208738041bf0ab1ba860757d96f051b83c7a5f73890044
+P1 UID + readback 36864
