@@ -7,7 +7,7 @@ dest=${1:-$inputs/R169}
 test ! -e "$dest"
 test -z "$(git status --porcelain -- .)"
 mkdir -p "$dest/inputs"
-git archive HEAD:labs/apc-emulator/r169 | tar -xf - -C "$dest"
+git -C ../../.. archive HEAD:labs/apc-emulator/r169 | tar -xf - -C "$dest"
 git rev-parse HEAD > "$dest/REVISION"
 cp -R "$inputs"/{R162,R164} "$dest/inputs/"
 cp build/crossing-*.tar.gz "$dest/"

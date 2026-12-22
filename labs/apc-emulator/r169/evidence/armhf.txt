@@ -1,0 +1,54 @@
+arm-linux-gnueabihf-g++-12 (Debian 12.2.0-14) 12.2.0
+qemu-arm version 7.2.22 (Debian 1:7.2+dfsg-7+deb12u18+b3)
+   text	   data	    bss	    dec	    hex	filename
+ 157073	   3404	13478104	13638581	 d01bb5	crossing
+ 137122	    652	    252	 138026	  21b2a	player.o
+  Machine:                           ARM
+  Flags:                             0x5000400, Version5 EABI, hard-float ABI
+  Tag_CPU_arch: v6
+  Tag_FP_arch: VFPv2
+  Tag_ABI_VFP_args: VFP registers
+ 0x00000001 (NEEDED)                     Shared library: [libstdc++.so.6]
+ 0x00000001 (NEEDED)                     Shared library: [libm.so.6]
+ 0x00000001 (NEEDED)                     Shared library: [libgcc_s.so.1]
+ 0x00000001 (NEEDED)                     Shared library: [libc.so.6]
+3b5b347ba846eec1dbf9b5d9b5ae4331c351c08818c03927cd406d0373e6113b  crossing
+Player 86496 bytes, 59 events, peak 9297, 505342 project bytes, checkpoints 2 10 3029440286 52 59 9 0 0
+reference/actions.inc: OK
+reference/Crossing.mmp: OK
+reference/Wood.wav: OK
+reference/Dusk.wav: OK
+build/events.bin: OK
+build/take.pcm: OK
+build/After.mmp: OK
+WASM block 1 exact events, stereo and saved project. Player bytes 86496
+WASM block 48 exact events, stereo and saved project. Player bytes 86496
+WASM block 127 exact events, stereo and saved project. Player bytes 86496
+WASM block 256 exact events, stereo and saved project. Player bytes 86496
+WASM block 480 exact events, stereo and saved project. Player bytes 86496
+frame 47999 Steps and Detail 4
+frame 48000 Steps and Detail 5
+frame 71999 Steps and Detail 8
+frame 72000 Steps and Detail 9
+frame 72000 Steps and Detail 32
+frame 77999 Steps and Detail 32
+frame 78000 Steps and Detail 1
+frame 78000 Steps and Detail 24
+frame 78000 Steps and Detail 3
+fourth load error Disable another instrument to free memory
+service exact events.bin 708 f3b17c12d89c74f8b853597d37d84458ec65adff19156650c3eae969822d3545
+service exact take.pcm 1600000 ea5a3269d34e4f38edc3ef00eacf6364f5ebf917cc2ed788fce35db82197299d
+service exact After.mmp 505342 82d58b88ee2561b37da85843e91e55e519cf6a9188693e7ef3e4ba722e493330
+silent default, local audio to ALSA null, six input roles, partial panel writes, stable playback
+running status, held route refused, release on loss, serial rebind, panic, silent PCM recovery
+Save As, failed open retained notes, validated boot, restart, HAT key masks, held edit, follow and Panic
+off-boundary overdub, two-generation save, reload, replay, undo passed
+local control socket, headless startup, load, playback, Panic and shutdown passed
+mode=1 startup, conflict, unavailable, pixels, key, SPI failure and cleanup passed
+mode=2 startup, conflict, unavailable, pixels, key, SPI failure and cleanup passed
+mode=3 startup, conflict, unavailable, pixels, key, SPI failure and cleanup passed
+frame=0 generation=0 enabled=0 slots=1 panic=0 running=0 step=1 first=1 hits=0 rows=0 held=0 take=0 previous=0 hat=0 rejected=0 queued_dub=0
+Staged install, silent start, wrong ABI and overwrite refused, rollback, travel and project sentinels passed
+change ../../arm64/build/LinuxAfter.mmp frame=0 generation=3 enabled=0 slots=49669 panic=0 running=0 step=1 first=1 hits=136 rows=9 held=0 take=2 previous=1 hat=0 rejected=0 queued_dub=0
+verify ../../arm64/build/LinuxReturn.mmp frame=0 generation=4 enabled=0 slots=49669 panic=0 running=0 step=1 first=1 hits=136 rows=9 held=0 take=2 previous=1 hat=0 rejected=0 queued_dub=0
+generation 4 Hybrid, stopped, 9 events, take 2 and parent recovered
