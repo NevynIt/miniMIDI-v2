@@ -4,6 +4,10 @@ import csv, hashlib, json, re, struct, subprocess, zlib
 b=Path("build-r132")
 root=b/"folder"
 assets=root/"Modules"
+expected={"ATLAS.IDX","LICENSE.txt","manifest.json","presets.json","state.json","Modules"}
+expected.update(f"Modules/M{i:03}.ARM" for i in range(130))
+if root.is_symlink() or any(p.is_symlink() or str(p.relative_to(root)) not in expected for p in root.rglob("*")):
+    raise SystemExit("Unexpected entry in generated fixture directory")
 assets.mkdir(parents=True,exist_ok=True)
 o=b/"modules.o"
 data=o.read_bytes()
@@ -72,6 +76,7 @@ with open(b/"objects.csv","w") as f:
     w.writerow(["slot","program","name","path","body_B","relocations","sha256"])
     w.writerows(rows)
 paths=[p for p in sorted(root.rglob('*')) if p.is_file()]
+assert {str(p.relative_to(root)) for p in paths}==expected-{"Modules"}
 # Seed only these exact paths. All files are newly compiled or public.
 (b/"paths.txt").write_text("".join(str(p.relative_to(root))+"\n" for p in paths))
 exe=sum(row[4] for row in rows[1:])

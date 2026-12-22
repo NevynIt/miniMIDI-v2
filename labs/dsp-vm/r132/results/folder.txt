@@ -1,0 +1,12 @@
+Original index
+MINIMIZE=3 FIL=72B read_calls=6825 sectors=6826 cold=34 reply=46 revisit=10 max_selection=46 warm=0 hash=b6cea7ac
+mapped=1660B preflight=1630 sectors MINIMIZE=3 FIL=72B read_calls=775 sectors=775 cold=13 reply=3 revisit=3 max_selection=3 warm=0 hash=b6cea7ac
+Scattered index
+MINIMIZE=3 FIL=72B read_calls=6825 sectors=6826 cold=34 reply=46 revisit=10 max_selection=46 warm=0 hash=b6cea7ac
+mapped=1660B preflight=1630 sectors MINIMIZE=3 FIL=72B read_calls=775 sectors=775 cold=13 reply=3 revisit=3 max_selection=3 warm=0 hash=b6cea7ac
+Original index
+MINIMIZE=2 FIL=72B read_calls=4164 sectors=4165 cold=34 reply=23 revisit=10 max_selection=23 warm=0 hash=b6cea7ac
+mapped=1660B preflight=1630 sectors MINIMIZE=2 FIL=72B read_calls=775 sectors=775 cold=13 reply=3 revisit=3 max_selection=3 warm=0 hash=b6cea7ac
+Scattered index
+MINIMIZE=2 FIL=72B read_calls=4164 sectors=4165 cold=34 reply=23 revisit=10 max_selection=23 warm=0 hash=b6cea7ac
+mapped=1660B preflight=1630 sectors MINIMIZE=2 FIL=72B read_calls=775 sectors=775 cold=13 reply=3 revisit=3 max_selection=3 warm=0 hash=b6cea7ac
