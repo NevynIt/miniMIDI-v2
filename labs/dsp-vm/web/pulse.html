@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pulse Reed · DSP Lab · miniMIDI</title>
+  <style>R128_STYLE</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a href="/minimidi" aria-label="miniMIDI Labs">
+        <svg viewBox="0 0 42 32" width="38" fill="none" stroke="currentColor"
+          stroke-width="3.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 14v4m7-11v18m7-22v26m7-16v22m7-15v8" />
+        </svg>miniMIDI
+      </a>
+      <span>DSP Lab</span>
+    </div>
+    <div class="spacer"></div>
+    <a class="action" href="demos.html">All demos</a>
+  </header>
+  <main inert>
+    <small>R128 &nbsp; / &nbsp; Play one sound with another</small>
+    <h1>Pulse <em>Reed</em></h1>
+    <p class="lead">One held chord. The kick softens it. The hi-hat brings out its upper harmonics.</p>
+    <div class="playbar">
+      <button id="play" class="primary">▶ Hold D minor</button>
+      <button id="score">Play R99 take · 5 s</button>
+      <button id="panic">Panic</button>
+      <div class="spacer"></div>
+      <span id="counter">D4 · F4 · A4</span>
+    </div>
+    <p role="alert" id="error" hidden></p>
+    <section class="display" aria-label="Drum depth over time">
+      <div class="caption"><span id="title">Preview · 2 seconds</span><span id="clock">120 BPM</span></div>
+      <div class="graph">
+        <div class="legends"><b>Kick<br>filter</b><b>Hat<br>partials</b></div>
+        <svg id="plot" role="img" aria-label="Kick and hat depth across two seconds" viewBox="0 0 800 164" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="warm" x2="0" y2="1"><stop stop-color="#ffbf78" stop-opacity=".68"/><stop offset="1" stop-color="#ffbf78" stop-opacity=".06"/></linearGradient>
+            <linearGradient id="cool" x2="0" y2="1"><stop stop-color="#bba7ff" stop-opacity=".68"/><stop offset="1" stop-color="#bba7ff" stop-opacity=".06"/></linearGradient>
+            <pattern id="grid" width="100" height="82" patternUnits="userSpaceOnUse"><path d="M0 0H100M0 0V82" stroke="#526169" fill="none"/></pattern>
+          </defs>
+          <rect width="800" height="164" fill="url(#grid)"/>
+          <path id="low" fill="url(#warm)" stroke="#ffbf78"/>
+          <path id="high" fill="url(#cool)" stroke="#bba7ff"/>
+          <path id="cursor" d="M0 0V164" stroke="#d1ffeb" opacity="0"/>
+        </svg>
+      </div>
+      <div class="displayFoot"><span id="state">Press Hold D minor, then switch colours.</span><span>48 kHz · Fixed16</span></div>
+    </section>
+    <div class="decks">
+      <section>
+        <h2>Colour <span id="writer">Preset</span></h2>
+        <div id="modes" role="group" aria-label="Preset pads">
+          <button data-mode="0">Dry</button><button data-mode="1">Kick</button>
+          <button data-mode="2">Hat</button><button data-mode="3">Both</button>
+        </div>
+        <label for="kickDepth">Kick filter <output id="kickNum">112</output></label>
+        <input id="kickDepth" type="range" min="0" max="127" value="112">
+        <label for="hatDepth">Hat partials <output id="hatNum">112</output></label>
+        <input id="hatDepth" type="range" min="0" max="127" value="112">
+        <button id="peer">Use Delta’s suggestion</button> <span class="note">Simulated · first bar</span>
+      </section>
+      <section>
+        <h2>Drummer <span>Live kit</span></h2>
+        <div class="beats">
+          <button id="beat" aria-pressed="true">Auto beat</button>
+          <button id="hear" aria-pressed="false">Hear drums</button>
+        </div>
+        <div class="pads">
+          <button id="kick"><b>Kick</b><kbd>K</kbd></button>
+          <button id="hat"><b>Hi-hat</b><kbd>H</kbd></button>
+        </div>
+        <label for="strength">Pad velocity <output id="velocity">112</output></label>
+        <input id="strength" type="range" min="1" max="127" value="112">
+        <p>Turn off Auto beat and tap a pad. The drums can move the sound even when you can’t hear them.</p>
+      </section>
+    </div>
+    <details>
+      <summary>What changes in the chord?</summary>
+      <p>The kick’s sampled waveform sweeps a filter on the Reed body. The hat’s level and how quickly its samples change shape the fifth and seventh harmonics. The first 24 ms stay dry. The sampled breath, pitch and envelope stay with each key.</p>
+      <p>Switch presets, move the sliders or ask the simulated Delta for its reading of a two-second kit bar. All three write the same two 7-bit depths. The latest setting stays until you change it.</p>
+      <p><b>Digital check</b> · With a strong hit on a held D4, those upper harmonics fell 6.55 dB with Kick and rose 7.04 dB with Hat. Across the two banks and both performances the overall level changed by less than 0.04 dB. The browser runs the C++ player in WASM with the full R98 kit.</p>
+    </details>
+    <footer><a href="reed.html">Play the original Reed ↗</a><a href="undertow.html">Explore modulation ↗</a></footer>
+    <details><summary>Sample license</summary><pre>R128_LICENSE</pre></details>
+  </main>
+  <script type="application/octet-stream" id="wasm">R128_WASM</script>
+  <script>R128_SCRIPT</script>
+</body>
+</html>

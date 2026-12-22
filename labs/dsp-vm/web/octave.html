@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Octave &amp; Echo · DSP Lab · miniMIDI</title>
+  <style>R119_STYLE</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a href="/minimidi" aria-label="miniMIDI Labs">
+        <svg viewBox="0 0 42 32" width="38" fill="none" stroke="currentColor"
+          stroke-width="3.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 14v4m7-11v18m7-22v26m7-16v22m7-15v8" />
+        </svg>miniMIDI
+      </a>
+      <span>DSP Lab</span>
+    </div>
+    <div class="spacer"></div>
+    <a class="action" href="demos.html">All demos</a>
+  </header>
+  <main inert>
+    <div class="intro">
+      <div>
+        <small>R119 &nbsp; / &nbsp; Three boards in simulation</small>
+        <h1>Octave <i>&amp;</i> Echo</h1>
+        <p>Play the chord. Drop a layer for half a second. Follow what keeps ringing.</p>
+      </div>
+      <div class="spec">D minor · 120 BPM<br>48 kHz stereo · 5 seconds</div>
+    </div>
+
+    <section class="console" aria-label="Three-part mixer">
+      <div class="deck">
+        <div class="controls">
+          <button type="button" class="primary" id="play">▶ Play take</button>
+          <button type="button" id="restart" aria-label="Go to start" title="Go to start">|◀</button>
+          <button type="button" id="loop" aria-pressed="false">Loop</button>
+          <output id="clock" aria-live="off">0.00 s</output>
+        </div>
+        <div class="controls" role="group" aria-label="Dropout from 2.25 to 2.75 seconds" id="faults">
+          <select id="where" aria-label="Where to interrupt the signal">
+            <option value="0">Drop return</option><option value="1">Drop input</option>
+          </select>
+          <div class="segments">
+            <button type="button" data-fault="0" aria-pressed="true">None</button>
+            <button type="button" data-fault="2" aria-pressed="false">Bravo</button>
+            <button type="button" data-fault="4" aria-pressed="false">Charlie</button>
+            <button type="button" data-fault="6" aria-pressed="false">Both</button>
+          </div>
+        </div>
+      </div>
+      <div id="lanes">
+        <div class="lane ruler">
+          <button type="button" id="jump">Jump to chord ↗</button>
+          <div class="scale" aria-hidden="true">
+            <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5 s</span>
+          </div>
+        </div>
+        <div class="lane track" data-part="1">
+          <div class="strip">
+            <div class="title"><b>A</b><h2>Alpha</h2><span>Reed &amp; kit</span></div>
+            <div class="switches">
+              <button type="button" class="solo" aria-pressed="false" aria-label="Solo Alpha">Solo</button>
+              <button type="button" class="mute" aria-pressed="false" aria-label="Mute Alpha">Mute</button>
+              <span>Dry</span>
+            </div>
+          </div>
+          <div class="scope"><canvas aria-label="Local dry waveform"></canvas></div>
+        </div>
+        <div class="lane track" data-part="2">
+          <div class="strip">
+            <div class="title"><b>B</b><h2>Bravo</h2><span>+1 octave</span></div>
+            <div class="switches">
+              <button type="button" class="solo" aria-pressed="false" aria-label="Solo Bravo">Solo</button>
+              <button type="button" class="mute" aria-pressed="false" aria-label="Mute Bravo">Mute</button>
+              <input id="voice" type="range" min="0" max="127" value="64" aria-label="Bravo level">
+              <output for="voice">64</output>
+            </div>
+          </div>
+          <div class="scope"><canvas aria-label="Octave return waveform"></canvas></div>
+        </div>
+        <div class="lane track" data-part="4">
+          <div class="strip">
+            <div class="title"><b>C</b><h2>Charlie</h2><span>Stereo echo</span></div>
+            <div class="switches">
+              <button type="button" class="solo" aria-pressed="false" aria-label="Solo Charlie">Solo</button>
+              <button type="button" class="mute" aria-pressed="false" aria-label="Mute Charlie">Mute</button>
+              <input id="wet" type="range" min="0" max="127" value="80" aria-label="Echo return level">
+              <output for="wet">80</output>
+            </div>
+          </div>
+          <div class="scope"><canvas aria-label="Wet-only echo waveform"></canvas></div>
+        </div>
+        <div class="lane track sum">
+          <div class="strip">
+            <div class="title"><h2>Mix</h2><span id="peak"></span></div>
+            <output id="meter">Rendering…</output>
+          </div>
+          <div class="scope"><canvas aria-label="Combined waveform"></canvas></div>
+        </div>
+        <div class="lane scrub">
+          <label for="seek">Playhead</label>
+          <input type="range" min="0" max="5000" step="1" value="0" id="seek" aria-label="Position in the take">
+        </div>
+      </div>
+      <div class="options">
+        <label>Echo taps
+          <select id="room">
+            <option value="0">125 + 250 ms</option>
+            <option value="1">187.5 + 375 ms</option>
+          </select>
+        </label>
+        <span id="status" role="status">Rendering the three parts…</span>
+        <button type="button" id="reset">Reset mix</button>
+      </div>
+    </section>
+    <p class="caption">Alpha holds its dry sound for <strong>144 frames</strong> to line up with the returns.
+      <span id="explain">Solo and mute affect what you hear. The send keeps feeding Charlie.</span></p>
+
+    <section class="tail" aria-labelledby="tailTitle">
+      <div>
+        <small>Second take &nbsp; / &nbsp; R98 drum library</small>
+        <h2 id="tailTitle">Bring back the tail</h2>
+        <p>Alpha plays the short hit from flash. Charlie sends just the difference. Try each part, then compare the sum with the long recording.</p>
+        <div class="controls">
+          <label>Hit
+            <select id="kit">
+              <option>Kick</option><option>Snare</option><option>Hat</option><option>Rim</option>
+              <option>Tom</option><option>Bell</option><option>Wood</option><option selected>Crash</option>
+            </select>
+          </label>
+          <label>Tuning
+            <select id="tune">
+              <option value="5">Low</option><option value="0">Original</option><option value="4">High</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div>
+        <canvas id="hitWave" aria-label="Selected drum waveform, 350 milliseconds"></canvas>
+        <div class="segments" role="group" aria-label="Play one drum comparison">
+          <button type="button" data-hit="0" aria-pressed="false">Flash</button>
+          <button type="button" data-hit="1" aria-pressed="false">Difference</button>
+          <button type="button" data-hit="2" aria-pressed="true">Restored</button>
+          <button type="button" data-hit="3" aria-pressed="false">Original</button>
+        </div>
+        <output id="check" role="status"></output>
+      </div>
+    </section>
+
+    <details>
+      <summary>How the comparison works</summary>
+      <p>The same C++ code runs here in WebAssembly and links into three board builds.
+        A plays 30 sampled attacks. B doubles nine Reed strikes and uses up to three of four voices.
+        C repeats the send at half level on the same side, then at quarter level on the opposite side.</p>
+      <p>Each tick carries 48 stereo frames. The dropout removes 500 consecutive blocks from 2.25 to 2.75 seconds.
+        Drop a return and the worker keeps playing. Drop its input and it clears its sound.
+        A board restart needs a new approval. The tracks share a timeline, and each has its own vertical scale.</p>
+      <p>The browser reruns the simulated links when you change the fault or the room.
+        All 56 stem checks matched the native C++ results. The drum comparison runs separately, before effects, at velocity 96.
+        In the full test, all 256 combinations of hit, tuning and velocity matched the long recording exactly.</p>
+      <table>
+        <caption>Linked builds · memory in bytes</caption>
+        <thead><tr><th>Board</th><th>Flash</th><th>RAM used</th><th>RAM left</th></tr></thead>
+        <tbody>R119_LINKS</tbody>
+      </table>
+      <p>These builds include the digital transport. Free RAM excludes the heap and stack reserves.
+        The simulation ran for 120,000 blocks with four octave voices and rejected 32 damaged returns.
+        Board timing remains unmeasured.</p>
+      <p>Try <a href="reed.html">Reed Room</a> to play the instrument yourself.</p>
+      <details><summary>Sample license</summary><pre>R119_LICENSE</pre></details>
+    </details>
+  </main>
+  <p id="error" role="alert" hidden></p>
+  <script type="application/octet-stream" id="engine">R119_WASM</script>
+  <script>R119_SCRIPT</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+TREE us=4200680 configs=4 mounts=3 joins=1 lost=0 sim=23 apc=0 guest=0 cables=2/2 arrival=2827170 depart=0 used=9/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+RACK hub=7 drive=1 card=2 profile=15 ready=0 lost=0
+XIP ok=1 us=33849
+MAP ok=1 us=4953032 sectors=1687
+MEM used=319488 stacks=8192 reserved=327680 free=204800 pool=65536 stage=1092 map=1660
+TOUR src=2 step=100 n=6 blocks=1115 hash=3ed40e69 notes=8 late=0 lateTick=0 wrong=0 owners=8 peak=4748 voices=8 drops=0 gap=0 clip=0 first=9629 new=8 back=0 loads=4 hits=2 links=4 eject=0 reload=0 swaps=4 count=6 busy=0 refused=0 fail=1 cancel=0 err=0 max=534 render=533 prep=29 link=27 flip=1 over=0 misses=0 panic=1 tail=0
+MEM used=319488 stacks=8192 reserved=327680 free=204800 pool=65536 stage=1092 map=1660
+KEY held=0 down=0 pedal=0 pad=0 hits=0/0/0/0 knobs=0 unknown=0 retire=0 cleared=0/0/0
+ISO mode=0 alt=0 expired=0 closefail=0 mute=1 frames=0 sof=0 elapsed=0 gap=0/0 misses=0 cost=0 tx=0 z=0 l=0 r=0 music=0 hash=00000000 under=0 dma=0 depth=0 low=0 rx=0 bytes=0 sizes=0/0 bad=0 firstbad=0 empty=0 last=0 small=0 big=0 minPayload=0
+TOUR src=0 step=100 n=6 blocks=16000 hash=49634990 notes=137 late=0 lateTick=0 wrong=0 owners=8 peak=8577 voices=8 drops=0 gap=0 clip=0 first=9628 new=0 back=715228 loads=0 hits=0 links=0 eject=0 reload=0 swaps=0 count=0 busy=0 refused=0 fail=0 cancel=0 err=0 max=131 render=130 prep=9 link=0 flip=0 over=0 misses=0 panic=0 tail=0
+READ size=0 scattered=0 ranges=0 busy=0 reads=0 bytes=0 matched=0 bad=0 errors=0 lost=0 span=0 total=0 min=0 p95lt_ms=1 max=0 first=0 last=0 compare=0
+KEY held=0 down=0 pedal=0 pad=0 hits=0/0/0/0 knobs=0 unknown=0 retire=0 cleared=0/0/0
+B up=0 cut=0 mounts=23 unmount=0 running=0 tx=0 txhash=811c9dc5 wait=0 ack=0 wrong=0 max=0 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=2943 full=8936 audio_oe=0 completed=0 badmark=0
+OK STATUS slot=0 active=0 epoch=197 queued=0 pending=0
+SWD deselected, bridges off, output enables and pulls clear

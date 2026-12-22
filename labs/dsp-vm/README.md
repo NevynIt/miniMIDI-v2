@@ -2,6 +2,14 @@
 
 **[Open the DSP demos](https://ai.dweomyr.it/minimidi/dsp-vm/demos.html)** · [Listen to Undertow](https://ai.dweomyr.it/minimidi/dsp-vm/undertow.html) · [See the SD streaming limit](https://ai.dweomyr.it/minimidi/dsp-vm/streaming.html)
 
+**[Try Pulse Reed](https://ai.dweomyr.it/minimidi/dsp-vm/pulse.html)** · Hold D minor and tap **K** or **H**. Let the kit change the tone without attacking another note. [R128 measurements](r128/README.md) · [Player preset](r128/HANDOFF.md).
+
+**[Play Atlas](https://ai.dweomyr.it/minimidi/dsp-vm/atlas.html)** · Hold D minor, try Neon Brass and fill the pool. Release the chord and fill again to evict Felt Organ. [Compare 16 and 32 KiB reads](https://ai.dweomyr.it/minimidi/dsp-vm/atlas.html#alpha) · [R132 library](r132/README.md) · [R133 hardware results](r133/README.md) · [Player handoff](r133/HANDOFF.md).
+
+**[Try Octave & Echo](https://ai.dweomyr.it/minimidi/dsp-vm/octave.html)** · Play the D minor chord, drop both returns, then try dropping both inputs. [Offline R9 results](r119/README.md) · [Worker callbacks and placement](r119/HANDOFF.md).
+
+**[Play Reed Room](https://ai.dweomyr.it/minimidi/dsp-vm/reed.html)** · Hold **S F H** and strike the eight pads. Switch the simulated bank to flash while a chord rings. [APC Live integration and PCM checks](r99/README.md).
+
 Sound starts off on your first visit. Choose **Enable sound**, then play a preview, a score or a key. Labs on the same site remember your choice and sync open tabs. **Mute sound** cuts browser output immediately. Pages never start playback on their own. If browser storage is blocked, the toggle still works on the current page. Recording and WAV export keep their original levels. Select the miniMIDI logo to return to the Labs index.
 
 Try [One sweep, three controls](https://ai.dweomyr.it/minimidi/dsp-vm/sweep.html). Play **Score**, then **Add knob**. A short phrase follows the plotted colour, feedback and pan. The other views stretch tiny timing differences or compare the final settings after a jump.

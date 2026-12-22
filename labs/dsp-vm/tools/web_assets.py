@@ -100,6 +100,51 @@ for filename, page in pages.items():
         takes = json.loads(Path("r76/results/events.json").read_text())
         take = next(x for x in takes if x["name"] == "handoff")
         html = html.replace("NIGHT_HANDOFF", json.dumps(take, separators=(",", ":")))
+    if filename == "pulse.html":
+        pulse = Path("build-r128")
+        html = (html.replace("R128_STYLE", (web/"style.css").read_text() + (web/"pulse.css").read_text())
+                .replace("R128_WASM", b64encode((pulse/"pulse.wasm").read_bytes()).decode())
+                .replace("R128_LICENSE", (pulse/"labs/mmedia/r98/stage/LICENSE.TXT").read_text())
+                .replace("R128_SCRIPT", (web/"pulse.js").read_text()))
+    if filename == "atlas.html":
+        atlas = Path("build-r132")
+        # Ship just the timing of the two measured Alpha performances.
+        r133 = Path("r133/results")
+        changes = list(csv.DictReader((r133 / "changes.csv").read_text().splitlines()))
+        takes = {s["take"]: s for s in csv.DictReader((r133 / "shows.csv").read_text().splitlines())}
+        comparison = []
+        for label in ("mid1", "wide1"):
+            commits = [[int(c[k]) for k in ("tick", "id", "k")] for c in changes
+                       if c["take"] == label and int(c["tick"])]
+            assert len(commits) == 131
+            comparison.append(dict(events=commits, hash=int(takes[label]["hash"], 16)))
+        html = (html.replace("R132_STYLE", (web/"style.css").read_text() + (web/"atlas.css").read_text())
+                .replace("R132_WASM", b64encode((atlas/"atlas.wasm").read_bytes()).decode())
+                .replace("R132_VOLUME", b64encode((atlas/"ATLAS.FAT").read_bytes()).decode())
+                .replace("R133_TIMES", json.dumps(comparison, separators=(",", ":")))
+                .replace("R132_SCRIPT", (web/"atlas.js").read_text()))
+    if filename == "octave.html":
+        license_file = Path("build-r119/labs/mmedia/r98/stage/LICENSE.TXT")
+        with Path("r119/results/placement.csv").open() as f:
+            links = "".join(
+                f'<tr><th scope="row">{row["board"]} · {row["core"]}</th>'
+                f'<td>{int(row["flash_B"]):,}</td><td>{int(row["main_sram_through_bss_B"]):,}</td>'
+                f'<td>{int(row["after_2KiB_heap_B"]):,}</td></tr>'
+                for row in csv.DictReader(f)
+            )
+        html = (html.replace("R119_STYLE", (web/"style.css").read_text() + (web/"octave.css").read_text())
+                .replace("R119_WASM", b64encode(Path("build-r119/r119.wasm").read_bytes()).decode())
+                .replace("R119_LINKS", links)
+                .replace("R119_LICENSE", license_file.read_text())
+                .replace("R119_SCRIPT", (web/"octave.js").read_text()))
+    if filename == "reed.html":
+        # A single downloadable page, including the actual instrument and the
+        # two public NIGHT 8 images. File previews require no fetch or disk API.
+        html = (html.replace("R99_STYLE", (web/"style.css").read_text() + (web/"reed.css").read_text())
+                .replace("R99_WASM", b64encode(Path("build-r99/r99.wasm").read_bytes()).decode())
+                .replace("R99_LICENSE", Path("build-r99/bank/stage/LICENSE.TXT").read_text())
+                .replace("R99_PROCESSOR", (web/"reed-processor.js").read_text())
+                .replace("R99_SCRIPT", (web/"reed.js").read_text()))
     if filename == "night.html":
         results = Path("r76/results")
         takes = json.loads((results / "events.json").read_text())

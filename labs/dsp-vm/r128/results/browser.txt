@@ -1,0 +1,17 @@
+R99 0 374d01d1 240000 stereo frames
+reed 0 f501204b 192000 stereo frames
+R99 1 6c7d6f4e 240000 stereo frames
+reed 1 c2ec2f02 192000 stereo frames
+R99 2 2c2fba74 240000 stereo frames
+reed 2 41f765b8 192000 stereo frames
+R99 3 44752417 240000 stereo frames
+reed 3 761a6af1 192000 stereo frames
+Held voices: 3, total Reed attacks: 3 across 6 seconds with all three writers
+1280px · 3 held / 3 attacks through pad, slider, simulated Delta, both drum taps, mute, Panic, R99, layout and menu passed
+375px · 3 held / 3 attacks through pad, slider, simulated Delta, both drum taps, mute, Panic, R99, layout and menu passed
+320px · 3 held / 3 attacks through pad, slider, simulated Delta, both drum taps, mute, Panic, R99, layout and menu passed
+12 index previews passed
+15 studio previews passed
+64 opcode lessons passed
+9 distinct streaming trials passed
+23 pages passed · opt-in, synchronous mute, keyboard and logo navigation

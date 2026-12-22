@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reed Room · DSP Lab · miniMIDI</title>
+  <style>R99_STYLE</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a href="/minimidi" aria-label="miniMIDI Labs">
+        <svg viewBox="0 0 42 32" width="38" fill="none" stroke="currentColor"
+          stroke-width="3.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 14v4m7-11v18m7-22v26m7-16v22m7-15v8" />
+        </svg>miniMIDI
+      </a>
+      <span>DSP Lab</span>
+    </div>
+    <div class="spacer"></div>
+    <a class="action" href="demos.html">All demos</a>
+  </header>
+  <main inert>
+    <div class="row heading">
+      <div>
+        <small>R99 &nbsp; / &nbsp; APC LIVE</small>
+        <h1>Reed Room</h1>
+        <p>Hold a chord. Add a bell. Try the same take without the card.</p>
+      </div>
+      <div class="modes" role="group" aria-label="Sample bank">
+        <button data-bank="2" aria-pressed="true">SD bank</button>
+        <button data-bank="1" aria-pressed="false">Flash only</button>
+        <button data-bank="0" aria-pressed="false">Synth only</button>
+      </div>
+    </div>
+    <section class="take" aria-labelledby="score">
+      <div class="row">
+        <h2 id="score">Two bars in D minor</h2>
+        <span class="time">120 BPM · 48 kHz · Stereo</span>
+      </div>
+      <div class="plot">
+        <canvas aria-label="Stereo waveform of the two-bar take. The second bar starts two seconds in."></canvas>
+        <span class="marker">2s · Chord</span>
+        <div id="cursor" hidden></div>
+      </div>
+      <div class="row transport">
+        <button class="primary" id="play">▶ Play take</button>
+        <button id="stop">Stop all</button>
+        <button id="wav">Save WAV</button>
+        <output id="summary"></output>
+      </div>
+      <p class="note" id="detail"></p>
+    </section>
+    <section class="desk" aria-label="Play the instrument">
+      <div class="row">
+        <div class="modes" role="group" aria-label="Keyboard">
+          <button data-strip="2" aria-pressed="true">Reed</button>
+          <button data-strip="5" aria-pressed="false">Halo</button>
+        </div>
+        <label>Reed body
+          <select id="body">
+            <option value="1">Two-operator FM</option>
+            <option value="0">Live triangle</option>
+          </select>
+        </label>
+        <button id="pedal" aria-pressed="false">Sustain <kbd>Space</kbd></button>
+      </div>
+      <div class="sliders">
+        <label>Reed tone <input id="tone" type="range" min="0" max="127" value="86"><output for="tone">86</output></label>
+        <label>Echo send <input id="send" type="range" min="0" max="127" value="74"><output for="send">74</output></label>
+      </div>
+      <div class="pads" id="keys" role="group" aria-label="Notes"></div>
+      <div class="row kit">
+        <h2>NIGHT 8</h2>
+        <div class="modes" role="group" aria-label="Key and pad velocity">
+          <span>Velocity</span>
+          <button data-vel="32" aria-pressed="false">32</button>
+          <button data-vel="64" aria-pressed="false">64</button>
+          <button data-vel="96" aria-pressed="true">96</button>
+          <button data-vel="127" aria-pressed="false">127</button>
+        </div>
+      </div>
+      <div class="pads" id="kit" role="group" aria-label="Drums"></div>
+      <div class="row footing">
+        <span id="sources"></span>
+        <output id="status" role="status">Ready</output>
+      </div>
+    </section>
+    <details>
+      <summary>What’s playing · Audio checks · Credits</summary>
+      <p>This browser runs APC Live’s C++ mixer and the four-slot sample player in WebAssembly.
+        Both banks are bundled here. Choosing SD simulates a successful preload. No card or device is accessed.</p>
+      <p>Reed starts with a short sample over a sustained oscillator. Tone shapes the body.
+        Halo’s sample lives only in the SD bank. Flash keeps the original eight drum roles and a shorter Reed.
+        Changes to the bank affect the next strike. Hold a note to hear its old attack finish.</p>
+      <p>Play the letters and numbers on the pads. Hold Space for sustain. Escape clears sound and tails.
+        Play take and Save WAV use the displayed five-second render, including its one-second tail.</p>
+      <p id="proof"></p>
+      <p><a class="action" href="reed.html" id="offline" download="Reed-Room.html">Save offline instrument</a></p>
+      <p>R98 · mMedia · NIGHT 8 original samples. R99 · DSP-VM · APC Live integration.
+        The actual Alpha still needs a deadline check under USB load.</p>
+      <pre>R99_LICENSE</pre>
+    </details>
+  </main>
+  <p id="error" role="alert" hidden></p>
+  <script id="engine" type="application/octet-stream">R99_WASM</script>
+  <script id="processor" type="text/plain">R99_PROCESSOR</script>
+  <script type="module">R99_SCRIPT</script>
+</body>
+</html>
