@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@digest@@' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'">
+<title>Crossing · miniMIDI Virtual Rig</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Space;src:url(data:font/woff2;base64,@@font@@) format("woff2");font-weight:300 700}
+@@css@@
+</style>
+</head>
+<body>
+<header><nav>
+<a href="/minimidi" aria-label="miniMIDI Labs" class="brand"><svg viewBox="0 0 42 32" width="32" height="28" fill="currentColor"><rect x="2" y="12" width="6" height="18" rx="3"/><rect x="12" y="3" width="6" height="21" rx="3"/><rect x="22" y="9" width="6" height="16" rx="3"/><rect x="32" y="2" width="6" height="27" rx="3"/></svg>miniMIDI</a>
+<a href="../" id="rig">Virtual Rig</a>
+<button data-sound aria-pressed="false" disabled>Enable sound</button>
+</nav></header>
+<main>
+<div class="between"><div><p class="label">REFERENCE PERFORMANCE &nbsp; / &nbsp; R164</p>
+<h1>Crossing</h1></div><div class="status" id="status" role="status">Rendering in WebAssembly…</div></div>
+<p class="intro">Follow a keyboard and drum kit onto tape. Hear the same loop after its instruments unload, then compare the overdub with the original.</p>
+<section>
+<div class="between"><h2 id="chapter">Full performance</h2><output id="stamp">0.00 / 8.33 s</output></div>
+<div class="wave"><canvas id="wave" width="1600" height="204" aria-label="Stereo waveform of the local replay"></canvas><div id="cursor"></div></div>
+<div class="parts" id="parts"></div>
+<div class="between controls"><div><button id="play" class="go" disabled>▶ Play all</button> <button id="stop" disabled>Stop</button></div><p id="event">48 kHz · Stereo PCM16 · 400,000 frames</p></div>
+</section>
+<div class="pair">
+<section>
+<p class="label">APC STEPS &nbsp; / &nbsp; DETAIL</p>
+<div class="between"><h2>One playhead</h2><output id="position"></output></div>
+<p>Choose a step. Both views read the same live sequencer, separate from the tape above.</p>
+<div class="screens"><div><small id="range"></small><div id="short"></div></div><div><small>All 32 steps</small><div id="long"></div></div></div>
+<div id="jumps"></div>
+</section>
+<section>
+<p class="label">LOCAL TEST &nbsp; / &nbsp; NO DEVICES</p>
+<h2>Check the player</h2>
+<p id="checks">Rendering the same project in this tab.</p>
+<div class="row"><label for="chunk">Block size</label><select id="chunk"><option>1</option><option selected>48</option><option>127</option><option>256</option><option>480</option></select><button id="run" disabled>Run again</button></div>
+<div class="downloads"><button id="save" disabled>↓ Project</button><button id="after" disabled>↓ With tape</button><button id="wav" disabled>↓ WAV</button></div>
+<p class="fine">Virtual devices and memory-backed storage. No physical timing or sustained voice count was measured.</p>
+</section>
+</div>
+<p class="fine">R156–R161 · P85 Wrap, APC, Patchbay, DSP, Sequencer and Object Store · WebAssembly · requirements 8cd0528</p>
+</main>
+<script type="module">@@script@@</script>
+</body></html>

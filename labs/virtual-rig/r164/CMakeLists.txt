@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.16)
+project(Crossing LANGUAGES CXX)
+add_subdirectory(runtime)
+if(NOT CMAKE_CROSSCOMPILING)
+  add_executable(check reference/replay.cpp)
+  target_compile_definitions(check PRIVATE HOST)
+  target_link_libraries(check PRIVATE mm164)
+endif()
