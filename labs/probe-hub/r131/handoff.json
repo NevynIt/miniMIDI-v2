@@ -1,0 +1,305 @@
+{
+  "round": "R131",
+  "rig": "wired R9",
+  "date": "2026-12-21",
+  "base": "70a0412859762f747ed94b5c57eeb0b1a0072282",
+  "observed_utc": [
+    "2026-12-21T22:55:57Z",
+    "2026-12-21T23:07:47Z"
+  ],
+  "scope": "Recheck after wiring handback. Only black-hub enumeration and device descriptor discovery cleared. No combined load, cold start, audio stream or APC result.",
+  "keep_disabled_from_reset": [
+    "local_i2s",
+    "sd_spi1"
+  ],
+  "probe": {
+    "uid": "50444668805F701C",
+    "usb_path": "7-1",
+    "profile": "four",
+    "protocol": 2,
+    "build": "1.1-four-3329c2b7dee9",
+    "modified": false
+  },
+  "installed": {
+    "A": {
+      "name": "Alpha",
+      "chip": "RP2350B",
+      "port": "P2",
+      "uid": "A1257247063E2178",
+      "uart_tx_rx": [
+        32,
+        33
+      ],
+      "build": "APC Live R105",
+      "source": "labs/apc-emulator 64061fdd9210",
+      "usb_path": "5-1",
+      "sha256": "d36c614cc7a43cdfb33454f2ccfc689615622f42d2247d18ee897e6e2878f2a7",
+      "recovery": "Native CDC BOOTSEL and RP2350 ROM verification, P2 SWD. P2 UART verified under SRAM diagnostics.",
+      "swd": "pass",
+      "usb_cdc": "pass",
+      "uart": "pass in SRAM",
+      "uf2": "labs/apc-emulator/artifacts/APC-Live-R105-weact_r80.uf2"
+    },
+    "B": {
+      "name": "Bravo",
+      "chip": "RP2040",
+      "port": "P1",
+      "uid": "50447350B0AA9A1C",
+      "uart_tx_rx": [
+        0,
+        1
+      ],
+      "build": "R95net",
+      "recovery": "P1 SWD",
+      "swd": "pass",
+      "uart": "pass",
+      "usb_on_black_hub": "pass"
+    },
+    "C": {
+      "name": "Charlie",
+      "chip": "RP2040",
+      "port": "P4",
+      "uid": "50447350C057631C",
+      "uart_tx_rx": [
+        0,
+        1
+      ],
+      "build": "R95net",
+      "usb_path": "3-1",
+      "sha256": "2d1d5282202b735abb6dec978b15ec31cf4c8e36c2f0e6cee2f6881350ef69c5",
+      "recovery": "Native CDC bootsel and RP2040 ROM verification, P4 SWD",
+      "swd": "pass",
+      "uart": "pass",
+      "usb_cdc": "pass"
+    },
+    "D": {
+      "name": "Delta",
+      "chip": "RP2040",
+      "port": "P3",
+      "uid": "5044466888A8CC1C",
+      "uart_tx_rx": [
+        0,
+        1
+      ],
+      "build": "Halo104",
+      "source": "labs/stack-boot R104, handoff 2108a8d2c362",
+      "layout": "MM-RP2040-V1",
+      "recovery": "P3 resident UART only. Preserve first 64 KiB. USB disconnected.",
+      "resident_update": "pass",
+      "uart": "pass",
+      "swd": "absent",
+      "usb": "absent"
+    }
+  },
+  "host_power": {
+    "status": "unknown",
+    "reported": "Direct external 5 V to black hub",
+    "observed": "Both downstream devices enumerated.",
+    "uncertainty": "No rail voltage, headroom or reverse-current measurement."
+  },
+  "ram_uf2_sha256": {
+    "R95g": "9132cb2cd5d980bdd92b624dd348147cef6eb9a93169ef04021b7554f6145e1d",
+    "trace-v1": "04496cbdb4a487f373e8373f19b1ab425cc68e0f94b28debb43b9a2d762c7beb",
+    "trace": "e6f23e7a010f842ef76a079fe8b01202a594720d38dbc350d5bd1aedf9a65923",
+    "card": "38cbc0d7e6219ced7ecefb9d128bc5bca6c5119e1c0bd1e34c410f41331eb5cd"
+  },
+  "audio_clocks": {
+    "status": "fail",
+    "reported": "Mic 1 disconnected. GP18 BCLK, GP19 WS, GP20 amp DIN, GP21 remaining mic.",
+    "observed": "Four passive windows of 2000 samples. GP19..16 held 0x9. GP19 high under pull-down, GP18 low with weak pull-up.",
+    "uncertainty": "Digital thresholds only. No driver, voltage, short or continuity diagnosis."
+  },
+  "speaker_permission": {
+    "status": "blocked",
+    "authorizes_future_playback": false,
+    "reported": "Conditional on a passing released clock check.",
+    "observed": "No clock clearance, no audio output or mic capture."
+  },
+  "sd_pins": {
+    "status": "fail",
+    "reported": "Reader-end blue/green swap. Jill authorized fixed-map test without renewed physical label trace.",
+    "observed": "CMD0 ff on GPIO, SPI1 at 125 and 300 kHz. GP12 high throughout 8359 selected samples at 12 MHz.",
+    "uncertainty": "Readback at Alpha only. Wiring to printed labels, card power and seating unverified."
+  },
+  "paths": {
+    "zero_data": {
+      "status": "unknown",
+      "observed": "No drive permitted after failed released clock check.",
+      "test": "Gated by GP19 before drive"
+    },
+    "speaker": {
+      "status": "unknown",
+      "observed": "No stimulus.",
+      "test": "Gated by GP19 before drive"
+    },
+    "mic_1": {
+      "status": "absent",
+      "observed": "Previously warm. Kept disconnected.",
+      "test": "Excluded by handback"
+    },
+    "mic_2": {
+      "status": "unknown",
+      "observed": "No clocks or capture.",
+      "test": "Gated by GP19 before capture"
+    },
+    "sd_identification": {
+      "status": "fail",
+      "observed": "No valid CMD0 response.",
+      "test": "CMD0 at fixed documented pins"
+    },
+    "sd_reread": {
+      "status": "unknown",
+      "observed": "No sector access or writes.",
+      "test": "Gated by CMD0"
+    },
+    "black_hub": {
+      "status": "pass",
+      "observed": "2109:2822 in 6 of 7 windows. First attempt missed.",
+      "windows": [
+        {
+          "end_utc": "22:58:17",
+          "image": "R95g",
+          "pio": 1,
+          "devices": 0,
+          "configs": 0,
+          "mounts": 0,
+          "elapsed_ms": 8000
+        },
+        {
+          "end_utc": "23:02:11",
+          "image": "trace-v1",
+          "pio": 0,
+          "devices": 3,
+          "configs": 3,
+          "mounts": 2,
+          "elapsed_ms": 8015,
+          "ok": 163,
+          "failed": 0,
+          "first_setup_us": 216992
+        },
+        {
+          "end_utc": "23:02:48",
+          "image": "trace-v1",
+          "pio": 0,
+          "devices": 3,
+          "configs": 3,
+          "mounts": 2,
+          "elapsed_ms": 8015,
+          "ok": 163,
+          "failed": 0,
+          "first_setup_us": 216906
+        },
+        {
+          "end_utc": "23:04:07",
+          "image": "trace",
+          "pio": 0,
+          "devices": 3,
+          "configs": 3,
+          "mounts": 2,
+          "elapsed_ms": 8052,
+          "ok": 178,
+          "failed": 0,
+          "first_setup_us": 216233,
+          "config_rereads": 2,
+          "bravo_uid_match": true
+        },
+        {
+          "end_utc": "23:04:38",
+          "image": "trace",
+          "pio": 1,
+          "devices": 3,
+          "configs": 3,
+          "mounts": 2,
+          "elapsed_ms": 8052,
+          "ok": 178,
+          "failed": 0,
+          "first_setup_us": 216658,
+          "config_rereads": 2,
+          "bravo_uid_match": true
+        },
+        {
+          "end_utc": "23:04:57",
+          "image": "R95g",
+          "pio": 1,
+          "devices": 3,
+          "configs": 3,
+          "mounts": 2,
+          "elapsed_ms": 8044
+        },
+        {
+          "end_utc": "23:05:49",
+          "image": "trace",
+          "pio": 0,
+          "devices": 3,
+          "configs": 3,
+          "mounts": 2,
+          "elapsed_ms": 8052,
+          "ok": 178,
+          "failed": 0,
+          "first_setup_us": 216162,
+          "config_rereads": 2,
+          "bravo_uid_match": true
+        }
+      ],
+      "test": "Seven independent ~8 s windows, Alpha GP16 D+ GP17 D−, 120 MHz, DMA7"
+    },
+    "bravo_usb": {
+      "status": "pass",
+      "observed": "Port 3 2e8a:000a, CDC control, data and vendor. Three full UID matches.",
+      "test": "Read descriptors, re-read configuration and compare full USB serial against P1"
+    },
+    "usb_sound_card": {
+      "status": "pass",
+      "observed": "Port 2 001f:0b21. Descriptors only. Audio control, stereo OUT 03, mono IN 83 at 48000 Hz 16-bit. HID 82. Both streams idle.",
+      "test": "Read configuration, interfaces, formats and endpoints without starting audio"
+    },
+    "apc": {
+      "status": "unknown",
+      "observed": "No APC descriptor. Physical presence unverified.",
+      "test": "Check device and interface descriptors on the same hub"
+    },
+    "gp22": {
+      "status": "absent",
+      "observed": "Open per plan, untouched.",
+      "test": "No activation planned"
+    }
+  },
+  "release": {
+    "utc": "2026-12-21T23:07:47Z",
+    "bench": "released",
+    "rp2350": "released",
+    "uart_pings": {
+      "P1": 20,
+      "P4": 20
+    },
+    "p3_cumulative_errors": [
+      0,
+      3,
+      3
+    ],
+    "p3_final_id_matches": 20,
+    "overflows": 0,
+    "panic": 1,
+    "playing": 0,
+    "gates": 0,
+    "voices": 0,
+    "usb": 0,
+    "audio_oe": 0,
+    "audio_capture": false,
+    "pio_usb_active": false,
+    "sd_active": false,
+    "slot": 0,
+    "active": 0,
+    "queued": 0,
+    "pending": 0,
+    "bridges": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "oe": "00000000",
+    "pulls": "00000000",
+    "clients": 0
+  }
+}

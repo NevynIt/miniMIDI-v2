@@ -172,7 +172,93 @@ const ProbeSound = (() => {
 <button class="sound-toggle" type="button" aria-pressed="false">Enable sound</button>
 </div></header>
 <main class="wrap">
-<div class="intro"><div><h1>Probe Hub</h1><p id="probe">RP2040-Zero · Checking connection…</p></div>
+<section id="r111" class="panel" aria-labelledby="field-title">
+  <div class="field-head">
+    <div><span class="label">miniMIDI &nbsp; / &nbsp; PROBE HUB &nbsp; / &nbsp; R111 &nbsp; / &nbsp; 22 DEC 2026</span>
+      <h1 id="field-title">APC Live <span>R9 field card</span></h1>
+      <p>Alpha · R110 rev 6 · 144 MHz · Flash band · Left in Panic</p></div>
+    <button id="printR111" type="button">Print field card</button>
+  </div>
+  <div class="field-stop"><strong>Panic</strong><p><b>Hold Shift and press Stop All Clips.</b> Release both. One fresh Play unlocks. A second Play starts the transport. Leave in Panic when finished.</p></div>
+  <div class="field-steps">
+    <div>
+      <h2>01 &nbsp; Start on flash</h2>
+      <p>After a normal reset, wait about five seconds for <b>FLASH</b> and stopped transport. Unlock only if Panic is shown. SIM means Bravo. Only ON means a physical APC.</p>
+      <p>From stopped, hold <b>Shift + Record</b> for the eight-bar digital show. Delta answers in bar 3. Bass and drums drop out for bars 5–6 and return in bar 7. The show stops after bar 8.</p>
+      <p><b>Shift + row 2 pad 6</b> toggles the USB Halo layer while stopped. Check the bank on the OLED. Use flash if the drive fails.</p>
+    </div>
+    <div>
+      <h2>02 &nbsp; Play by hand</h2>
+      <p>Count rows and pads from the top left. Tap and release <b>Shift</b> before each page selection. <b>K8</b> sets master level. <b>Stop All Clips</b> stops the band.</p>
+      <p><b>Top pad 6 · Drums</b> &nbsp; Try row 3 pads 1, 2 then row 2 pads 1, 2 for four louder kicks.</p>
+      <p><b>Top pad 1 · MIDI</b> &nbsp; Hold D4, F4 and A4. Press Sustain, release the keys, then release Sustain.</p>
+      <p><b>Top pad 4 · Scenes</b> &nbsp; Press the second side button. Wait one bar for scene two.</p>
+    </div>
+  </div>
+  <h2>03 &nbsp; Choose a USB sound</h2>
+  <p>Hold <b>Shift + row 2 pad 5</b> to enter or exit the library. Start at the root. Each number is a list position. Select it on the top four rows, then press <b>bottom pad 8</b> to open. Wait for each list and finally <b>READY</b>. Position 11 is row 2 pad 3. Bottom pad 1 goes up. Check names if the drive changed.</p>
+  <div class="field-routes">
+    <div><b>SoundFont 2</b><code>3 → 1 → 1 → 7 → 11 → 1</code><span>Hold C4 for a loop from RAM.</span></div>
+    <div><b>Prepared Loop</b><code>2 → 4</code><span>Full range. Hold C4, E4 and G4 together.</span></div>
+    <div><b>Prepared Small</b><code>2 → 5</code><span>Full range. Try C3, E4 and E5 together.</span></div>
+    <div><b>Decent Sampler</b><code>3 → 1 → 2 → 5 → 1</code><span>Set 48–75 first. Play one C4. Allow the long tail.</span></div>
+  </div>
+  <p><b>K4</b> one click clockwise from full selects 48–75 for the next load. Turn back one click for full range. To switch under Sustain, hold C4 on SoundFont, release the key, load Decent Sampler and play C3. Release Sustain and wait for both tails. Stop cuts them.</p>
+  <p class="field-risk"><b>For a dependable demo, use flash, SoundFont or Prepared Loop.</b> Two of six single-note Decent Sampler trials lost part of the tail. If streaming breaks up, stop, exit the library and choose flash.</p>
+  <h2>04 &nbsp; Know the output path</h2>
+  <p>Ordinary Play and Shift + Record run digitally. On an approved USB card with a real mk2, <b>Shift + row 2 pad 7</b> requests the show with output. <b>Shift + Play</b> requests or closes a 16-second live window. Both physical gestures remain untested. Keep the card jacks empty and the local amp, mics and SD disabled on this rig.</p>
+  <div class="field-proof"><b>Independent check</b><p>Bravo sent 24 events and matched 110 lamp messages. Native MIDI exercised the controls. Alpha sent 16,000 music packets to the empty-jack USB card at 1/128 level, with zero underruns. No real APC, analog listening or independent cold boot was verified.</p></div>
+  <div class="field-builds">Bravo R102B rev 2 &nbsp;·&nbsp; Charlie R95net &nbsp;·&nbsp; Delta Halo104 &nbsp;·&nbsp; Probe 1.1-four-3329c2b7dee9</div>
+  <details class="field-results">
+    <summary>Measured limits and release state</summary>
+    <p>Four eight-bar renders matched the original player’s checksums with the PC client closed. The flash band worked with the USB host and Delta disabled. Delta added four notes, then the USB Halo layer changed only bar three. A normal reset stayed silent.</p>
+    <p>The card queue held at least 12 blocks. The slowest render took 1,176 µs and 26 blocks exceeded 1 ms. Shift + Stop cut a second run after 413 music packets. A fresh key then produced silence.</p>
+    <p>All four single-note tests passed on each of SoundFont, Prepared Loop and Prepared Small. With Decent Sampler two short notes lost 340,234 and 581,352 voice frames. Four later trials passed. The cause remains open.</p>
+    <p>Alpha’s installed bytes matched rev 6. The panel was frozen at 04:43 UTC on 22 December with the USB card closed, Panic latched and probe idle. Earlier reports below describe previous builds.</p>
+  </details>
+</section>
+<section id="r113" class="panel" aria-labelledby="oledTitle">
+  <div class="heading"><span class="label">21 DEC 2026 &nbsp; / &nbsp; R113 &nbsp; / &nbsp; OFFLINE SIMULATION</span>
+    <a href="#r131">Wired R9 findings ↓</a></div>
+  <h1 id="oledTitle">Alpha’s OLED · Reading the player</h1>
+  <p>The R105 player and its new display module sent these four screens to a simulated 128 × 64 OLED. K8 sets the master level. The bar beside it follows the digital peak.</p>
+  <div class="screens">
+    <figure>
+      <img data-oled="show" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQMAAADoGO08AAAABlBMVEUGHCW5//M83eQWAAABl0lEQVR42o3RPUvDQBgA4LckmA4lacQhLlac1CmQpULxGrCj6OKqOLg4iVOK+DGV0m5O7dQ/ILgLlUIHndRfIClFcGoiEWolcN4loUnvgvpy5ODJ+3GXAGYCxtiuTsjCqOcrFDwWPnCnPSHLR8jwKLgcXHYmFDDCRj8AxELBtjKddhsj1zM4GNQcUoJpUwLPrje62yFNZ+A2Gts6xAh53qB2Gx0sgtG9Mz26r0BJoTBOwoAAd30u5I3PA7qXTlevAlAr4i7dVxprYUbenAuhuR6VmG/7Qcn3TQgZU3wJS44hvcd0SiOawoVka8GOPFB6vq7zoGlWALoAuiGkgqXFAGmw2Iqa9gG5PnJ5WNLiEp025UBLgJEKkn0RAdZ1Pw3432DZ8rkLw/fNE1Gu5OknzKsmwHU2WxfFyjIFoNAI4KgMUKiCWrWh+Zj9EsU98lnJ6zhju0yB7VG2ZQJDp16XnuiUf4XgIg6krnP2OqYPCrlc76HrJDJSAP4AwVWkGNQiA/NbTMkCC1qRGRtkJIH0mD16MAX9cvUfqlxEfLo0jT4AAAAASUVORK5CYII=" width="128" height="64" alt="Show, 120 BPM. Scene 1, flash bank, APC off, Delta linked, K8 at 83.">
+      <figcaption><strong>Eight-bar show</strong>Alpha plays its flash bank. Delta answers the phrase. No APC is connected.</figcaption>
+    </figure>
+    <figure>
+      <img data-oled="lost" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQMAAADoGO08AAAABlBMVEUGHCW5//M83eQWAAABkUlEQVR42o3RPUvDQBgA4CsJpkNJGnGIiwUndQpkaaF4DdRZf4Hi6iROKeLHVEq7ObVT/4DQXagUOuik/gJJKYJTc3JCrQTOu0to07ugvhw5eHg/7i6ACAGmxK/N6CJwEBoMsAgfpNuZ0RVC6GAGSIKr7owBgcQZcoAiFHwv0+10CETYkWBUD2gJYU0pPCM8udunTZegF49tHxMIMR7Ve/HBYpjcB/OjhwYoGwymSRhRkK4vhV76PGJ7+WzrmoO5px6wfbO5HWXk3ZUIWjtxift2yEu+byPIuOpLVHIC0nvMpzTjKVJovsV3iIExCG1bBsvyONgKsB0lFTxrASAN1ttx0yGAKIRIhg1rUWKzphJYCXBSQfMvYyC2HaaB/Bs8X79AYPy+e6rqJcSeMG+6ANxksw3VrFYYAAZNDhUKhRowaz5oPWa/VLPIMtxEhspB7FHxdQrjoNHQnljJv0JBUAKtH5y/TtmHQS43eOgHiYwUAH+AggxtAWZRgNWqULImglUUxvKMJNAey0fnU+AvV/8BtGBFJ8DKPpsAAAAASUVORK5CYII=" width="128" height="64" alt="Same show at 120 BPM. Delta is lost.">
+      <figcaption><strong>No Delta reply</strong>LOST means the reply failed. The original phrase keeps playing on Alpha.</figcaption>
+    </figure>
+    <figure>
+      <img data-oled="mix" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQMAAADoGO08AAAABlBMVEUGHCW5//M83eQWAAABpElEQVR42oXRz0vCUBwA8Dcm6kHcFh7WRaFTdXrgRUGaQjvnxWt1C4IgOilB7SSit051af9AUOeoGHiog4f+glIs6OQWC9QQXu/7tmruaX0Ze/Dh++ttiIQCDYlRI93amGjuRAJww/BOzDP6jCda23UBHA6OAc53aAnxQAtDhjY1MiaAxEGvbkPJmJgmwIQMrjegaRAuYew3uKRXv4TFfmFwZ9PVzZFAYSJZjggwDEKPAnd9LpL5jy04CwfLBgNFj5ThXGqueBlyKepBa9UvKb1uspLPCw+EUuTRK9lFs3v8TGn6U7hQ1SNVpafUFnGWYMxDuqoywFkRQ/CweKpGtwFQpzAXBFhAsnAWY83hgbZkJYimO5jtwYM31o9Z4K9uzQP+N1S7ybyM+m9r+7FnvW/QTygryhU6iccbgryXKlJAslJGTQYVCpkaSlJoPcRHQrryQjNKSFBkP0OPANAest+DQdGbYjcaQkYX5/yKcIiOxkHs1j58GsILIJGw7m+CGTOg/Q+ITicASi4EC+u0xAlAKgxqLjSWZVjTPaZXZ1O0P67+BYASSq48Q0zHAAAAAElFTkSuQmCC" width="128" height="64" alt="Play, 112 BPM. Mixed scenes, synth bank, simulated APC, Delta tempo gate, K8 at 80.">
+      <figcaption><strong>Mixed scenes</strong>Tracks are on different rows. A bad bank triggered synth fallback. Delta needs 120 BPM.</figcaption>
+    </figure>
+    <figure>
+      <img data-oled="panic" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQMAAADoGO08AAAABlBMVEUGHCW5//M83eQWAAABBElEQVR42s3RvU7DMBAH8L+awQdLXqCDZRj6EFbyTu0LWM6AlWyIsUPlsbwDslg6sjOxpRsfXYqwZGwXISgDomHo2bLsn3R3so2wF/gBHkVwha997dLmMKi9zPNjDIBidwzhIEDhASnlEKhDruv+Ab5cbgB8PvKf4fffP5Yoq6Yfb5mYPSqwauZAC01WkRUjcDItz7BQJDJQhFI2d/MnVp3dYsuoczjlmrRCToFpgRP+rQZAN2/reewyHQGMpjjeKOXrCi9MFD02vegeQFZPVEsWJq33SEBo6SqDWKaU55hSmgiblbiOTzhRXGlKYGHT9c9jjR1cUgYRuzRrgwt0/Th22Y93LaGQWm/HXaQAAAAASUVORK5CYII=" width="128" height="64" alt="Panic. Release Shift and Stop, then press Play to resume.">
+      <figcaption><strong>Shift + Stop</strong>Panic takes over the screen. Release both buttons and press Play again to resume.</figcaption>
+    </figure>
+  </div>
+  <p class="oledProof"><strong>Panic released a held note within one 48-frame block</strong> even when the display stalled. All eight bars matched R105 with the screen working, missing, stuck or disabled. On a responsive screen polled every 100 µs, the old text cleared within 2.2 ms and the full warning appeared within 164.2 ms across 2,001 trials. A disconnected screen can keep showing old text.</p>
+</section>
+<section id="r95" class="panel" aria-labelledby="r95title">
+  <div class="heading" id="r131"><span class="label">21 DEC 2026 &nbsp; / &nbsp; R131 &nbsp; / &nbsp; SAVED MEASUREMENTS</span>
+    <a href="./wiring-explorer.html">Trace the wiring ↗</a></div>
+  <h1 id="r95title">Wired R9 · The black hub found Bravo and the sound card</h1>
+  <p>After the panel returned, Alpha found both devices on six consecutive attempts. The frame clock still reads high and the card reader gave no reply. Alpha is back in Panic with the R105 player intact.</p>
+  <dl class="r95checks">
+    <div><dt><span>6 of 7</span>Black USB hub</dt><dd>The first check missed. PIO0 succeeded 4 of 4 times and PIO1 succeeded 2 of 3 times. No APC appeared in the device list.</dd></div>
+    <div><dt><span>Port 2</span>USB sound card</dt><dd>Advertises 48 kHz, 16-bit stereo out, mono in and a separate HID interface. Both audio streams stayed closed.</dd></div>
+    <div><dt><span>Port 3</span>Bravo</dt><dd>The USB serial number matched Bravo on the probe. The host read the serial control, data and vendor interface descriptors.</dd></div>
+    <div><dt><span class="issue">Blocked</span>Speaker and mics</dt><dd>GP19 stayed high with a weak pull-down. GP18 stayed low with a weak pull-up. All four audio pins remained inputs. Mic 1 stayed disconnected.</dd></div>
+    <div><dt><span class="issue">No reply</span>microSD</dt><dd>At 300 kHz the command matched at Alpha’s pins, but MISO stayed high for all 8,359 samples while selected. No sector reads or writes.</dd></div>
+    <div><dt><span>Silent</span>Four boards</dt><dd>Three SWD links passed. Delta entered its UART updater and returned to Halo104. All bridges are off and the debugger is deselected.</dd></div>
+  </dl>
+  <details class="r131prior"><summary>Earlier R95 checks</summary><p>All four boards saw seven shared lines change and release at low speed. The OLED lit and cleared. One dim pixel moved from green to blue, then went dark. R95 found no hub devices on either attempt.</p></details>
+  <p class="r95foot">Read-only report · The three-board workbench and older measurements below describe the previous rig.</p>
+</section>
+<div class="intro"><div><h2>Three-board workbench</h2><p id="probe">RP2040-Zero · Checking connection…</p></div>
 <div class="right"><a href="./simulator.html?four">Four-port rehearsal ↗</a><button id="pair"><span class="dot"></span> Pair controls</button><button class="primary" data-op="check">Check all boards</button></div></div>
 <div id="benchView">
 <section id="boards" aria-label="Targets"></section>
@@ -291,7 +377,7 @@ const ProbeSound = (() => {
 <p>Each receiver used two 1,024-frame queues. The bars compare its busiest queue with your chosen capacity. A full queue counts as a loss. This calculation uses saved measurements and leaves the boards untouched.</p>
 <p id="mixedData"></p>
 </section>
-<div class="panel findings"><div class="heading"><h2>Bench notebook</h2><span class="label">19 DEC 2026 &nbsp; / &nbsp; PHYSICAL TESTS</span></div>
+<div class="panel findings"><div class="heading"><h2>Three-board notebook</h2><span class="label">19 DEC 2026 &nbsp; / &nbsp; PHYSICAL TESTS</span></div>
 <div id="entries"></div></div>
 <div class="panel docs"><h2>Bench references</h2><div class="choices"><a href="./wiring-explorer.html">Wiring explorer</a><a href="./bench-map.html">Three-YD wiring</a><a href="./bench-pinout.svg">Pin chart</a><a href="./bench-harness.pdf">Harness PDF</a><a href="./bench-power.pdf">Power sheets</a><a href="./bench-wires.csv">Wire list</a></div></div>
 </section>

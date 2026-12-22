@@ -2,6 +2,14 @@
 
 **[Use the wired R9 bench](../environment/BENCH.md)** · The shared guide has the port map, console checks, Delta updater and handoff commands.
 
+[**R111 · Frozen R9 handoff**](r111/README.md) · [One-page player card](r111/field-card.pdf) · [Live checklist](https://ai.dweomyr.it/minimidi/probe-hub/#r111). Alpha is on APC Live R110 rev 6 in Panic. Use flash or a resident preset for the demo. Two long Decent Sampler tails dropped out. Earlier R113 and R131 entries are historical.
+
+[**R113 · Alpha OLED for APC Live**](r113/README.md) · [See the simulated screens](https://ai.dweomyr.it/minimidi/probe-hub/#r113). Optional GP36/37 status and Panic for the pinned R105 player. The integration was tested offline and leaves the wired rig unchanged.
+
+[**R131 · Wired R9 handoff**](r131/README.md) · The black hub enumerated Bravo and the USB sound card. Keep GP18–21 as inputs and SD disabled from boot. The probe and Charlie changed USB paths. Rediscover by full UID. Alpha retains R105 in Panic and Delta retains Halo104 with its P3 updater.
+
+[Earlier R95 checks](r95/README.md) · Four service links, seven shared lines and both visual outputs passed.
+
 [Wiring explorer](https://ai.dweomyr.it/minimidi/probe-hub/wiring-explorer.html) · [Four-port simulator](https://ai.dweomyr.it/minimidi/probe-hub/simulator.html?four) · [Public browser simulator](https://nevynit.github.io/miniMIDI-v2/probe-hub/)
 
 **USB-only demos for stock boards** — [Download for Pico, RP2040](artifacts/probe-hub-pico.uf2) · [Download for Pico 2, RP2350](artifacts/probe-hub-pico2.uf2)

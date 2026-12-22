@@ -1,9 +1,9 @@
 "use strict";
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const targets=[
-  ['A','Main controller','PC USB · microSD · I²C controller · TDM D0','5044187888936B1C','00','26 / 27','28 / 29','#146c60','#e2f4ed','#c1ddd3'],
-  ['B','Display & LEDs','OLED · RGB strip · black hub device · TDM D1','50447350C057631C','10','3 / 2','0 / 1','#305da8','#e6effc','#c9d9f3'],
-  ['C','USB host','Powered hub · APC Key 25 · USB audio · TDM D2','5044187858B16B0C','01','6 / 7','4 / 5','#944d18','#f9eddf','#ead7bd']
+  ['A','Main controller','PC USB · microSD · I²C controller · TDM D0','00','26 / 27','28 / 29','#146c60','#e2f4ed','#c1ddd3'],
+  ['B','Display & LEDs','OLED · RGB strip · black hub device · TDM D1','10','3 / 2','0 / 1','#305da8','#e6effc','#c9d9f3'],
+  ['C','USB host','Powered hub · APC Key 25 · USB audio · TDM D2','01','6 / 7','4 / 5','#944d18','#f9eddf','#ead7bd']
 ];
 const facts=[
   ['Verified','Three independent targets','All three YD-RP2040 boards reported the expected flash UID over UART and SWD. Their heartbeats advanced independently. Select Details on a board for pins and strap values.'],
@@ -33,9 +33,9 @@ function pcb(color){
   const edge=[...Array(20)].map((_,i)=>'<circle cx="'+(23+i*8)+'" cy="0" r="2.5" stroke="#deb56a" stroke-width="1.75" fill="#132628"/>').join('');
   return '<svg class="pcb" viewBox="0 0 188 85" aria-hidden="true"><rect x="17" y="2" width="170" height="81" rx="6" fill="#16292f"/><g stroke="#45626a" fill="none" stroke-width="1.7"><path d="M37 14H83V33M43 69H99V58M50 46H110L147 13M107 53L131 69H161M148 42H180M140 47V21H121"/></g><g transform="translate(0 9)">'+edge+'</g><g transform="translate(0 76)">'+edge+'</g><rect x="1" y="26" width="37" height="32" rx="3" fill="#bdcacc"/><path stroke="#819499" stroke-width="3" d="M6 28V55M32 28V55"/><rect x="48" y="21" width="17" height="15" rx="2" fill="#eef2ef"/><rect x="52" y="25" width="9" height="7" fill="#48575e"/><rect x="51" y="46" width="22" height="17" fill="#0b181f"/><rect x="86" y="24" width="37" height="37" rx="2" fill="#091a20" stroke="#b3c1bf" stroke-dasharray="2 2" stroke-width="3"/><text x="104.5" y="45" font-size="7" fill="#c6d1cf" text-anchor="middle">RP2040</text><rect x="140" y="35" width="13" height="16" fill="#aeb4b1"/><rect x="160" y="33" width="18" height="18" rx="3" fill="white"/><circle cx="169" cy="42" r="6.5" fill="'+color+'"/><path d="M159 21H176M159 63H176" stroke="#aaadae" stroke-width="7"/></svg>';
 }
-targets.forEach(([role,title,devices,uid,straps,swd,uart,color,paper,grid],idx)=>{
+targets.forEach(([role,title,devices,straps,swd,uart,color,paper,grid],idx)=>{
   const n=idx+1;
-  $('#boards').insertAdjacentHTML('beforeend','<article style="--accent:'+color+';--paper:'+paper+';--grid:'+grid+'"><div class="device"><span class="slot">'+role+'</span><div><div class="eyebrow">SLOT 0'+n+'</div><h2>'+title+'</h2></div>'+pcb(color)+'</div><div class="content"><div class="response"><span class="dot"></span><span>Previously verified</span><small>YD-RP2040</small></div><p>'+devices+'</p><details><summary>Details &amp; pins</summary><dl><dt>Flash UID</dt><dd>'+uid+'</dd><dt>GP27 / GP26</dt><dd>'+straps+'</dd><dt>Zero CLK / IO</dt><dd>'+swd+'</dd><dt>Zero TX / RX</dt><dd>'+uart+'</dd><dt>Target TX / RX</dt><dd>0 / 1</dd><dt>Received / sent</dt><dd class="bytes">—</dd><dt>Errors / overflows</dt><dd class="errors">—</dd><dt>Last attempt</dt><dd class="when">—</dd></dl></details><div class="choices"><button data-op="identify'+n+'" aria-label="Identify '+role+'">Identify</button><button data-op="echo'+n+'" aria-label="Test '+role+' with 10 packets">10 packets</button></div></div></article>');
+  $('#boards').insertAdjacentHTML('beforeend','<article style="--accent:'+color+';--paper:'+paper+';--grid:'+grid+'"><div class="device"><span class="slot">'+role+'</span><div><div class="eyebrow">SLOT 0'+n+'</div><h2>'+title+'</h2></div>'+pcb(color)+'</div><div class="content"><div class="response"><span class="dot"></span><span>Previously verified</span><small>YD-RP2040</small></div><p>'+devices+'</p><details><summary>Details &amp; pins</summary><dl><dt>GP27 / GP26</dt><dd>'+straps+'</dd><dt>Zero CLK / IO</dt><dd>'+swd+'</dd><dt>Zero TX / RX</dt><dd>'+uart+'</dd><dt>Target TX / RX</dt><dd>0 / 1</dd><dt>Received / sent</dt><dd class="bytes">—</dd><dt>Errors / overflows</dt><dd class="errors">—</dd><dt>Last attempt</dt><dd class="when">—</dd></dl></details><div class="choices"><button data-op="identify'+n+'" aria-label="Identify '+role+'">Identify</button><button data-op="echo'+n+'" aria-label="Test '+role+' with 10 packets">10 packets</button></div></div></article>');
 });
 for(const [state,title,desc] of facts){
   const row=document.createElement('div');
@@ -45,16 +45,26 @@ for(const [state,title,desc] of facts){
 function route(){
   const results=location.hash==='#results', timing=location.hash==='#r38';
   const fromTiming=!$('#releaseView').hidden;
+  $('#r111').hidden=timing;
+  $('#r113').hidden=timing;
+  $('#r95').hidden=timing;
   $('#benchView').hidden=results||timing;
   $('#resultsView').hidden=!results;
   $('#releaseView').hidden=!timing;
   $('.intro').hidden=$('#pair').hidden=timing;
   for (const a of all('nav a')) a.removeAttribute('aria-current');
   $('nav a[href="'+(timing?'#r38':results?'#results':'#bench')+'"]').setAttribute('aria-current','page');
-  window.scrollTo(0,0);
+  if(location.hash==='#r131') $('#r95').scrollIntoView();
+  else if(location.hash==='#r113') $('#r113').scrollIntoView();
+  else window.scrollTo(0,0);
   if(fromTiming&&!timing)refresh();
 }
 window.addEventListener('hashchange',route);route();
+$('#printR111').onclick=()=>{
+  document.body.classList.add('print-field');
+  window.addEventListener('afterprint',()=>document.body.classList.remove('print-field'),{once:true});
+  window.print();
+};
 let ws,paired=false,busy=false,active=false,color='G',toastId,clockDelta=0,mode='Read-only',camAllowed=false;
 function log(message,notify=true){
   const entry=document.createElement('p'), t=document.createElement('time');

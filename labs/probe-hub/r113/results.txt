@@ -1,0 +1,21 @@
+First visible 164500 us, 83 transfers, 115330 us wire. Static next 800 ms 0 writes.
+10 s churn: 50 frames, 3513 transfers, 4937910 us wire. Level-only 20 writes.
+Panic at 2001 poll phases: stale hidden within 2200 us, banner within 164200 us.
+Sparse polls up to 2400 us apart: blank after 2500 us, banner after 195600 us.
+NACK: first fault 400 us, 5 releases in 10 s, reattached in Panic.
+No STOP: first fault 4200 us, 5 releases in 10 s, reattached in Panic.
+Reset stuck: first fault 4000 us, 5 releases in 10 s, reattached in Panic.
+FIFO refused: first fault 200 us, 5 releases in 10 s, reattached in Panic.
+Mid-page stall and reconnect: full repaint, stale pixels possible while disconnected.
+Screen object 184 bytes. No screen framebuffer on target.
+Disabled: 16000 blocks, cdca5ba3, 0 frames drawn, 0 transfers, 0 display faults.
+OLED: 16000 blocks, cdca5ba3, 76 frames drawn, 1593 transfers, 0 display faults.
+NACK: 16000 blocks, cdca5ba3, 0 frames drawn, 8 transfers, 8 display faults.
+Stuck: 16000 blocks, cdca5ba3, 0 frames drawn, 8 transfers, 8 display faults.
+Missing Delta: 16000 blocks, 2e57a821, 75 frames drawn, 1553 transfers, 0 display faults.
+Synth fallback, APC SIM/ON, tempo gate, mixed scene, Shift + Stop, held Play refusal, fresh Play OK.
+Panic at frame 204000 retired Halo within one block despite stalled display. Repaint OK.
+All four OLED images on the lab page match simulated display memory.
+r105/ram BIN / static SRAM / gap 428800 362388 161900 UF2 SHA256 d36c614cc7a43cdfb33454f2ccfc689615622f42d2247d18ee897e6e2878f2a7
+r113 BIN / static SRAM / gap 434648 368252 156036 UF2 SHA256 f5d243ee36e3ecab7d4767644e952525483dbb46bb3a187ac23110f90a3d0259
+OLED changes in bytes 5848 5864 -5864

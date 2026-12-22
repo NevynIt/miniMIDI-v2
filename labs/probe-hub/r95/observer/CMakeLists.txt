@@ -1,0 +1,21 @@
+cmake_minimum_required(VERSION 3.19)
+set(PICO_DEFAULT_BOOT_STAGE2 boot2_generic_03h)
+set(PICO_BOARD pico)
+include($ENV{PICO_SDK_PATH}/external/pico_sdk_import.cmake)
+project(r95_observe LANGUAGES C CXX ASM)
+pico_sdk_init()
+include(../../bringup/update/application.cmake)
+foreach(target IN ITEMS observe delta)
+    add_executable(${target} ../../bringup/main.c)
+    target_include_directories(${target} PRIVATE ../shared)
+    target_compile_definitions(${target} PRIVATE MM_LINK_CHECK=1 USBD_PRODUCT="miniMIDI Bench Link"
+        USBD_MANUFACTURER="miniMIDI Labs" PICO_STDIO_USB_ENABLE_RESET_VIA_BAUD_RATE=0
+        PICO_STDIO_USB_STDOUT_TIMEOUT_US=10000 PICO_STDIO_USB_CONNECT_WAIT_TIMEOUT_MS=0
+        PICO_STACK_SIZE=0x2000 PICO_USE_STACK_GUARDS=1)
+    target_link_libraries(${target} PRIVATE pico_stdlib pico_unique_id hardware_uart hardware_watchdog)
+    pico_enable_stdio_uart(${target} 0)
+    pico_enable_stdio_usb(${target} 1)
+    pico_add_extra_outputs(${target})
+endforeach()
+minimidi_uart_application(delta)
+target_compile_definitions(delta PRIVATE MM_APP="R95net")
