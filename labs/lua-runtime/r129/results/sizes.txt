@@ -1,0 +1,7 @@
+   text	   data	    bss	    dec	    hex	filename
+ 429296	      0	 213348	 642644	  9ce54	build-r129/linked/base.elf
+ 429184	      0	 213500	 642684	  9ce7c	build-r129/linked/apc-emulator/build/r105/ram/apc_live.elf
+__flash_binary_end 0x10068cf0 to 0x10068c80 delta -112 bytes
+__bss_end__ 0x200597e4 to 0x2005980c delta 40 bytes
+Linked SRAM from BSS end to heap limit 157684 bytes
+Optional Home integration 156 B. R107 Stock and Afterglow SHOW hashes unchanged. Learn, forward, reverse, K1 takeover, panel loss, motion off and Panic passed.

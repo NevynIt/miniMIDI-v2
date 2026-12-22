@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 test ! -e /tmp/minimidi-watch-20261219/STOP
-b=build-r129
+b=${R129_TARGET:-build-r129}
 mkdir -p "$b"
 pin=b5726c0e83578aa17b03b124619f0724a7a57b75
 git -C ../.. archive "$pin:labs/lua-runtime" r107/{rig.hpp,flags.sh,afterglow.hpp,r105.patch} |tar -C "$b" -xf -

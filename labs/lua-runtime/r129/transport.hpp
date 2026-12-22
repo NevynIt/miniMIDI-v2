@@ -1,5 +1,5 @@
 #pragma once
-#include "knobs.hpp"
+#include <knobs.hpp>
 #include "rig.hpp"
 
 namespace rehearsal {

@@ -27,3 +27,14 @@ From `labs/lua-runtime`, run `bash r129/build.sh`, then `/opt/browser-venv/bin/p
 | 1152000 | Explicit local Tone recall | Both lanes follow the old take for another two bars |
 
 [Trace](results/trace.csv) · [Native checks](results/report.txt) · [Real Chromium closure against a local native process](results/close.txt). The link test uses a loopback HTTP stream and stdin EOF, with a second sustained guest D4. Its observed close frame varies. It runs the native reference again at that exact frame. No physical panel, board, USB transport, microphones or speakers.
+
+## Optional travel binding
+
+For the isolated R105 example use R118 first if desired, then R107. From `labs/apc-emulator` place `gesture.hpp`, `knobs.hpp`, `learned.hpp` and `travel.hpp` in `r101/` and apply [r107.patch](r107.patch) with `patch --fuzz=0 -p1`. The patch is specific to the pinned R107 player. APC owns final controls. The optional mapping uses only Home in Afterglow, outside the Library page. Stock and both original SHOW paths keep the R107 PCM checksums.
+
+1. Stop, tap Shift to open Home, then the second bottom pad for Afterglow. Tap Shift for Home again before each motion command. Each command returns to Scenes with Reed focused.
+2. **Pad 3** (MIDI note 2) arms Learn at the next two-bar start. If stopped, press Play. Turn K1 and K6 over two bars. The next downbeat publishes the complete take. In the second bar cue scene D with the fourth scene button to reuse the motion on the answer.
+3. **Pad 4** recalls forward, **pad 5** recalls reverse. Either also works from stopped with the prepared clip. K1 or K6 takes just that control from automation. **Pad 6** freezes both at their current values. Stop and Panic clear pending work. A lost session cancels its own unfinished take, leaving the last complete clip available in RAM.
+4. The example uses the APC input owner. No new CDC protocol or connection service is installed. A browser sending edits through a different owner must feed the same accepted-write hook and signal session loss. The R118 example increments its revision when motion writes an automated value.
+
+Run `bash r129/link.sh --console` in the Lua lab. [R107 and the optional patch](results/sizes.txt) and [the M1 combination](results/console.txt) link in the digital-only RP2350 profile. Each combination passes a host rehearsal using the patched player's actual dispatch path. The optional controller is 156 bytes. The R107 link's BSS increased 152 bytes after alignment, while code and data layout changed by −112 bytes. Net SRAM end moved 40 bytes. Budget the controller itself, since whole-binary layout changes with the compiler and feature set. No target timing measured.
