@@ -8,7 +8,7 @@ Jill approved [R37–R63](R32-B7.html) and delegated their starts to the coordin
 
 R86–R94 are offline comparisons for Jill’s design discussion. Use completed fixtures, a silent digital sink and the existing lab pages. Keep all speakers and microphone capture off. Record evidence, alternatives and limitations for review before R32. Adoption is Jill’s decision.
 
-Jill authorized the [wired R9 concert and checks](R9-NIGHT.md) for 21–22 December 2026. Start with one peripheral at a time in R95 while R96–R98 run offline. Use the concert order and time reserves for R99–R142. R142 prepares higher octaves locally in mMedia to reduce streaming demand. R141 is an optional rehearsal of live audio overdubs using simulated storage boards. R138 and R140 compare one file API on the PiZero microSD and Alpha’s USB stick. R137–R139 test an independent USB RP2040-PiZero with its own microSD. R134–R136 bring the USB SoundFont and Decent Sampler library to the keyboard and OLED. R132 and R133 test a library of native instruments that exceeds the space available for playing them. Jill added a one-cable web studio, dual read-only volumes, a physical quartet and the Alpha–Charlie bridge. R131 is gated on a specific retest. Keep R110 for the final install and R111 for unchanged verification. Evidence here can inform R49–R63 without closing their different requirements or resuming R50.
+Jill authorized the [wired R9 concert and checks](R9-NIGHT.md) for 21–22 December 2026. Start with one peripheral at a time in R95 while R96–R98 run offline. Use the concert order and time reserves for R99–R142. R142 prepares higher octaves in mMedia for a matched hardware polyphony test in R139 and R140. R141 is an optional rehearsal of live audio overdubs using simulated storage boards. R138 and R140 compare one file API on the PiZero microSD and Alpha’s USB stick. R137–R139 test an independent USB RP2040-PiZero with its own microSD. R134–R136 bring the USB SoundFont and Decent Sampler library to the keyboard and OLED. R132 and R133 test a library of native instruments that exceeds the space available for playing them. Jill added a one-cable web studio, dual read-only volumes, a physical quartet and the Alpha–Charlie bridge. R131 is gated on a specific retest. Keep R110 for the final install and R111 for unchanged verification. Evidence here can inform R49–R63 without closing their different requirements or resuming R50.
 
 ## R01 | probe-hub | M | Hear each speaker through both microphones
 
@@ -1018,19 +1018,21 @@ After the [standalone PiZero](R9-NIGHT.md#standalone-rp2040-pizero) handback ver
 
 Jill permits Object Store to save as much test data as needed in a new, uniquely named folder on this card. Check free space and minimize flash wear. Preserve all existing files. Start with read-only measurements and verify a real 24-bit sample. Test explicit save, sync, close, remount read-only and verify every test byte. Record problems without attempting repairs. Return the board silent and reflashable with the serial client closed. Record the private identity and exact build in the ledger.
 
-## R139 | mmedia | M | Stream a sampled instrument from PiZero over one USB cable
+## R139 | mmedia | L | Play sampled instruments over one USB cable and measure PiZero SD polyphony
 
-Requires R138 R134
+Requires R138 R134 R142
 
 Helpful R14 for the streaming baseline and R136 for comparison with the panel.
 
 Resources pizero
 
-After a verified R138 release, use its shared file API and the live R134 reader on the PiZero’s read-only card, with USB serial recovery and watchdog intact. Select actual SoundFont and Decent Sampler instruments where available. Play short hits and long sustained notes via USB MIDI, measure digital output, read stalls and voice limits, switch instruments, release all notes and check the built-in fallback. Separate demonstrated formats and actual USB audio from simulations and local renders. Leave a silent, remotely recoverable image. Give Jill the image, first-note steps and limits. Keep the panel release independent.
+After a verified R138 release, use its shared file API and the live R134 reader on the PiZero’s card. Keep playback read-only and preserve USB serial recovery and the watchdog. Select actual SoundFont and Decent Sampler instruments where available. Play short hits and long sustained notes via USB MIDI, measure digital output, read stalls and voice limits, switch instruments, release all notes and check the built-in fallback. Separate demonstrated formats and actual USB audio from simulations and local renders. Leave a silent, remotely recoverable image. Give Jill the image, first-note steps and limits. Keep the panel release independent.
 
-## R140 | object-store | M | Run the same file operations on Alpha USB and compare with PiZero SD
+Run [the matched polyphony test](R9-NIGHT.md#prepared-samples-on-both-boards) on the real PiZero. Jill permits staging R142 copies in a new SD folder. Verify them and reopen read-only. Report the highest clean voice count and first failure for PCM24, straight PCM16 and pitch-prepared PCM16 from the card. Include measured refill stalls and a usable preset.
 
-Requires R103 R138
+## R140 | object-store | L | Compare file operations and sustained sampler polyphony on Alpha USB and PiZero SD
+
+Requires R103 R138 R142
 
 Helpful R112 for mixed hub load, R134 for the sampler, R136 for instrument selection and R139 for PiZero playback.
 
@@ -1039,6 +1041,8 @@ Resources bench rp2350
 Follow [the storage comparison](R9-NIGHT.md#one-file-api-for-sd-and-usb). With exclusive R9 access after release, run the same R138 client, fixture, traces and conformance tests on the identified R103 stick via Alpha’s black hub. Switch only the storage provider and board setup. Check real library access first. Jill authorizes Object Store to save as much test data as needed in a new, uniquely named folder on the stick. Check free space and minimize flash wear. Preserve existing files, including all earlier demo folders. R140 has no PiZero access.
 
 Compare the two measured paths side by side, including save and remount verification, per-operation results, stalls, stream headroom, RAM, any differences and what the player should do about them. Share the reusable interface, a reproducible report and sanitized results on the Object Store page. Use targeted USB addressing, keep Alpha SD and local audio disabled and leave the working player intact, silent and released.
+
+Also run [the matched polyphony test](R9-NIGHT.md#prepared-samples-on-both-boards) with Alpha actually rendering the same R142 bank and score from the USB stick. Jill permits a separate new folder for the prepared files. Verify and reopen read-only. Check independent voices under MIDI and lamp traffic. Keep these results separate from storage throughput and compare with R139 when available.
 
 ## R141 | sequencer | M | Turn a live performance into tape and play the next instrument
 
@@ -1056,13 +1060,13 @@ Simulate one storage board and then distribute playback and recording across two
 
 Requires R134
 
-Helpful R112 for USB burst timing, R138 and R140 for storage traces, R136 and R139 for player limits when complete.
+Helpful R112 for USB burst timing, R138 for the shared source and R136 for player limits when complete.
 
 Resources offline
 
 Add optional local preparation to mMedia. Start with [R134’s Dusk comparison](https://ai.dweomyr.it/minimidi/mmedia/#r134). Make anti-aliased copies at higher pitches, like mipmaps, and map each key to a suitable copy. Let the player compare the same phrase and download a separate playable bank or preset folder. Preserve the originals and keep the conversion on the computer.
 
-Follow [the pitch comparison](R9-NIGHT.md#prepare-higher-octaves). Reopen the result through the existing reader and measure bytes added, sustained read rate, missed audio, usable voices and sound quality. Separate savings from pitch preparation and changes to rate, bit depth or channels. Publish the interactive example and reproducible results with original fixtures. Share a small player example early. No board time or writes to Jill’s media.
+Follow [the pitch comparison](R9-NIGHT.md#prepare-higher-octaves). Reopen the result through the existing reader and measure bytes added, sustained read rate, missed audio, usable voices and sound quality. Separate savings from pitch preparation and changes to rate, bit depth or channels. Publish the interactive example and reproducible results with original fixtures. Pin a bank, generation command, checksums and a chord sweep for [both physical players](R9-NIGHT.md#prepared-samples-on-both-boards). Include the PCM24 source, its straight PCM16 equivalent and pitch-prepared PCM16. Try a roughly threefold storage budget. No board time or writes to Jill’s media.
 
 ## R49 | probe-hub | L | Qualify four matching ports on a spare probe
 

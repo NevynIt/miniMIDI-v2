@@ -329,8 +329,10 @@ flowchart LR
     R137 --> R138
     R138 --> R139
     R134 --> R139
+    R142 --> R139
     R103 --> R140
     R138 --> R140
+    R142 --> R140
     R15 --> R141
     R25 --> R141
     R120 --> R141
@@ -606,10 +608,10 @@ flowchart LR
 | R136 Play both sample formats live from the real USB stick | R95 R105 R134 R135 | R103 R102 R112 | R32 | R110 R111 R139 R140 R142 |
 | R137 Prove remote reflashing and read the PiZero card while Jill is present | R88 R95 | R13 R14 R33 | R138 R32 | — |
 | R138 Use a shared file API to read and save on PiZero microSD | R137 | R13 R65 R103 R134 | R139 R140 R32 | R141 R142 |
-| R139 Stream a sampled instrument from PiZero over one USB cable | R138 R134 | R14 R136 | R32 | R140 R142 |
-| R140 Run the same file operations on Alpha USB and compare with PiZero SD | R103 R138 | R112 R134 R136 R139 | R32 | R141 R142 |
+| R139 Play sampled instruments over one USB cable and measure PiZero SD polyphony | R138 R134 R142 | R14 R136 | R32 | R140 |
+| R140 Compare file operations and sustained sampler polyphony on Alpha USB and PiZero SD | R103 R138 R142 | R112 R134 R136 R139 | R32 | R141 |
 | R141 Turn a live performance into tape and play the next instrument | R15 R25 R120 | R117 R107 R138 R140 | R32 | — |
-| R142 Prepare higher octaves so long samples keep playing | R134 | R112 R138 R140 R136 R139 | R32 | — |
+| R142 Prepare higher octaves so long samples keep playing | R134 | R112 R138 R136 | R139 R140 R32 | — |
 | R49 Qualify four matching ports on a spare probe | — | R74 | R52 | — |
 | R50 Test WeAct native USB, PIO host, jumper and recovery | — | R33 R36 | R51 R52 R57 | — |
 | R51 Swap roles on a separate rig. Native host, PIO MIDI and serial | R50 | — | R32 | — |
