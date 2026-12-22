@@ -45,6 +45,7 @@ for(const [state,title,desc] of facts){
 function route(){
   const results=location.hash==='#results', timing=location.hash==='#r38';
   const fromTiming=!$('#releaseView').hidden;
+  $('#r111').hidden=timing;
   $('#r113').hidden=timing;
   $('#r95').hidden=timing;
   $('#benchView').hidden=results||timing;
@@ -54,10 +55,16 @@ function route(){
   for (const a of all('nav a')) a.removeAttribute('aria-current');
   $('nav a[href="'+(timing?'#r38':results?'#results':'#bench')+'"]').setAttribute('aria-current','page');
   if(location.hash==='#r131') $('#r95').scrollIntoView();
+  else if(location.hash==='#r113') $('#r113').scrollIntoView();
   else window.scrollTo(0,0);
   if(fromTiming&&!timing)refresh();
 }
 window.addEventListener('hashchange',route);route();
+$('#printR111').onclick=()=>{
+  document.body.classList.add('print-field');
+  window.addEventListener('afterprint',()=>document.body.classList.remove('print-field'),{once:true});
+  window.print();
+};
 let ws,paired=false,busy=false,active=false,color='G',toastId,clockDelta=0,mode='Read-only',camAllowed=false;
 function log(message,notify=true){
   const entry=document.createElement('p'), t=document.createElement('time');

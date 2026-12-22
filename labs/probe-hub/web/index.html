@@ -172,6 +172,51 @@ const ProbeSound = (() => {
 <button class="sound-toggle" type="button" aria-pressed="false">Enable sound</button>
 </div></header>
 <main class="wrap">
+<section id="r111" class="panel" aria-labelledby="field-title">
+  <div class="field-head">
+    <div><span class="label">miniMIDI &nbsp; / &nbsp; PROBE HUB &nbsp; / &nbsp; R111 &nbsp; / &nbsp; 22 DEC 2026</span>
+      <h1 id="field-title">APC Live <span>R9 field card</span></h1>
+      <p>Alpha · R110 rev 6 · 144 MHz · Flash band · Left in Panic</p></div>
+    <button id="printR111" type="button">Print field card</button>
+  </div>
+  <div class="field-stop"><strong>Panic</strong><p><b>Hold Shift and press Stop All Clips.</b> Release both. One fresh Play unlocks. A second Play starts the transport. Leave in Panic when finished.</p></div>
+  <div class="field-steps">
+    <div>
+      <h2>01 &nbsp; Start on flash</h2>
+      <p>After a normal reset, wait about five seconds for <b>FLASH</b> and stopped transport. Unlock only if Panic is shown. SIM means Bravo. Only ON means a physical APC.</p>
+      <p>From stopped, hold <b>Shift + Record</b> for the eight-bar digital show. Delta answers in bar 3. Bass and drums drop out for bars 5–6 and return in bar 7. The show stops after bar 8.</p>
+      <p><b>Shift + row 2 pad 6</b> toggles the USB Halo layer while stopped. Check the bank on the OLED. Use flash if the drive fails.</p>
+    </div>
+    <div>
+      <h2>02 &nbsp; Play by hand</h2>
+      <p>Count rows and pads from the top left. Tap and release <b>Shift</b> before each page selection. <b>K8</b> sets master level. <b>Stop All Clips</b> stops the band.</p>
+      <p><b>Top pad 6 · Drums</b> &nbsp; Try row 3 pads 1, 2 then row 2 pads 1, 2 for four louder kicks.</p>
+      <p><b>Top pad 1 · MIDI</b> &nbsp; Hold D4, F4 and A4. Press Sustain, release the keys, then release Sustain.</p>
+      <p><b>Top pad 4 · Scenes</b> &nbsp; Press the second side button. Wait one bar for scene two.</p>
+    </div>
+  </div>
+  <h2>03 &nbsp; Choose a USB sound</h2>
+  <p>Hold <b>Shift + row 2 pad 5</b> to enter or exit the library. Start at the root. Each number is a list position. Select it on the top four rows, then press <b>bottom pad 8</b> to open. Wait for each list and finally <b>READY</b>. Position 11 is row 2 pad 3. Bottom pad 1 goes up. Check names if the drive changed.</p>
+  <div class="field-routes">
+    <div><b>SoundFont 2</b><code>3 → 1 → 1 → 7 → 11 → 1</code><span>Hold C4 for a loop from RAM.</span></div>
+    <div><b>Prepared Loop</b><code>2 → 4</code><span>Full range. Hold C4, E4 and G4 together.</span></div>
+    <div><b>Prepared Small</b><code>2 → 5</code><span>Full range. Try C3, E4 and E5 together.</span></div>
+    <div><b>Decent Sampler</b><code>3 → 1 → 2 → 5 → 1</code><span>Set 48–75 first. Play one C4. Allow the long tail.</span></div>
+  </div>
+  <p><b>K4</b> one click clockwise from full selects 48–75 for the next load. Turn back one click for full range. To switch under Sustain, hold C4 on SoundFont, release the key, load Decent Sampler and play C3. Release Sustain and wait for both tails. Stop cuts them.</p>
+  <p class="field-risk"><b>For a dependable demo, use flash, SoundFont or Prepared Loop.</b> Two of six single-note Decent Sampler trials lost part of the tail. If streaming breaks up, stop, exit the library and choose flash.</p>
+  <h2>04 &nbsp; Know the output path</h2>
+  <p>Ordinary Play and Shift + Record run digitally. On an approved USB card with a real mk2, <b>Shift + row 2 pad 7</b> requests the show with output. <b>Shift + Play</b> requests or closes a 16-second live window. Both physical gestures remain untested. Keep the card jacks empty and the local amp, mics and SD disabled on this rig.</p>
+  <div class="field-proof"><b>Independent check</b><p>Bravo sent 24 events and matched 110 lamp messages. Native MIDI exercised the controls. Alpha sent 16,000 music packets to the empty-jack USB card at 1/128 level, with zero underruns. No real APC, analog listening or independent cold boot was verified.</p></div>
+  <div class="field-builds">Bravo R102B rev 2 &nbsp;·&nbsp; Charlie R95net &nbsp;·&nbsp; Delta Halo104 &nbsp;·&nbsp; Probe 1.1-four-3329c2b7dee9</div>
+  <details class="field-results">
+    <summary>Measured limits and release state</summary>
+    <p>Four eight-bar renders matched the original player’s checksums with the PC client closed. The flash band worked with the USB host and Delta disabled. Delta added four notes, then the USB Halo layer changed only bar three. A normal reset stayed silent.</p>
+    <p>The card queue held at least 12 blocks. The slowest render took 1,176 µs and 26 blocks exceeded 1 ms. Shift + Stop cut a second run after 413 music packets. A fresh key then produced silence.</p>
+    <p>All four single-note tests passed on each of SoundFont, Prepared Loop and Prepared Small. With Decent Sampler two short notes lost 340,234 and 581,352 voice frames. Four later trials passed. The cause remains open.</p>
+    <p>Alpha’s installed bytes matched rev 6. The panel was frozen at 04:43 UTC on 22 December with the USB card closed, Panic latched and probe idle. Earlier reports below describe previous builds.</p>
+  </details>
+</section>
 <section id="r113" class="panel" aria-labelledby="oledTitle">
   <div class="heading"><span class="label">21 DEC 2026 &nbsp; / &nbsp; R113 &nbsp; / &nbsp; OFFLINE SIMULATION</span>
     <a href="#r131">Wired R9 findings ↓</a></div>
