@@ -13,6 +13,7 @@
       ["Instrument library", "./r135/", "lab-link"],
       ["Eight bars on Alpha", "./r101/"],
       ["Play Night 8", "./set.html", "night-link"],
+      ["APC Live duet", "./shared/"],
       ["Two APCs", "./pair.html"],
       ["Three surfaces", "./r94/"],
       ["Files under sustain", "./r85.html"],

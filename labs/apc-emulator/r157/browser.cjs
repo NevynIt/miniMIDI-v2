@@ -1,0 +1,57 @@
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+(async()=>{
+  const browser = await chromium.launch({args:["--mute-audio","--disable-audio-input","--disable-audio-output"]});
+  try {
+    const page=await browser.newPage({viewport:{width:1366,height:840}});
+    page.setDefaultTimeout(4500);
+    const errors=[];
+    page.on("pageerror",error=>errors.push(error.message.slice(0,120)));
+    await page.addInitScript(()=>{ window.AudioContext=class extends AudioContext {constructor(opts){super({...opts,sinkId:{type:"none"}})} }; });
+    await page.goto(process.env.APC_URL || "http://127.0.0.1:8103/shared/");
+    await page.waitForSelector("apc-key-25");
+    assert.equal(await page.locator(".brand").getAttribute("href"),"/minimidi");
+    assert.equal(await page.locator("#sound").innerText(),"Enable sound");
+    const apcs=page.locator("apc-key-25"), a=apcs.first(), b=apcs.last();
+    const colours=unit=>unit.evaluate(el=>el.keyColours(60));
+    await page.getByLabel("Page A").selectOption("0");
+    await page.getByLabel("Page B").selectOption("0");
+    assert.equal((await colours(b)).length,1);
+    await a.locator('[data-note="33"]').click();
+    assert.equal((await colours(b)).length,2);
+    assert.deepEqual(await colours(a),await colours(b));
+    await page.click("#sound");
+    assert.equal(await page.locator("#sound").innerText(),"Mute sound");
+    await page.click("#play");
+    await page.waitForFunction(()=>document.querySelector("meter").value>0);
+    await page.getByLabel("Disconnect A").click();
+    assert.match(await page.locator("#transport").innerText(),/Playing/);
+    await b.locator('[data-note="35"]').click();
+    await page.getByLabel("Reconnect A").click();
+    assert.equal((await colours(a)).length,3);
+    assert.deepEqual(await colours(a),await colours(b));
+    await page.click("#panic");
+    await page.waitForTimeout(200);
+    assert.equal(await page.locator("meter").evaluate(x=>x.value),0);
+    await page.click("#sound");
+    assert.equal(await page.locator("#sound").innerText(),"Enable sound");
+    await page.getByLabel("Page A").selectOption("4");
+    await page.getByLabel("Page B").selectOption("11");
+    await page.click("#play");
+    await page.getByText(/^A · .* · Beat 2$/).waitFor();
+    assert.equal(await page.getByLabel("Page B").inputValue(),"11");
+    await page.click("#stop");
+    await page.goto(new URL("../live/",page.url()).href);
+    await page.locator("#views button").filter({hasText:/^Steps$/}).click();
+    const top=page.locator('apc-key-25 [data-note="34"] .caption');
+    await page.click("#play");
+    for (const n of ["1","5","29","1"])
+      await top.filter({hasText:new RegExp("^"+n+"$")}).waitFor({timeout:5500});
+    await page.click("#stop");
+    await page.locator('apc-key-25 [data-note="4"]').click();
+    assert.equal(await top.textContent(),"17");
+    console.log("Duet Beat 2 with second view fixed, Live labels 1, 5, 29, 1, stopped 17.");
+    assert.deepEqual(errors,[]);
+    console.log("Muted browser passed. Two screens, patch, play, detach, rejoin, Panic and sound switch.");
+  } finally { await browser.close(); }
+})().catch(err=>{console.error(err.stack.slice(0,450));process.exitCode=1;});

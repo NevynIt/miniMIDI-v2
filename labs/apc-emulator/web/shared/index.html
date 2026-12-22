@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APC Live duet · miniMIDI</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../example.css">
+<style>
+body { max-width:1680px }
+main { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,550px),1fr)); gap:26px; padding:0; margin:0 }
+header+div, section>div { display:flex; flex-wrap:wrap; align-items:center; gap:9px; margin:20px 0 14px }
+select { font:inherit; color:inherit; background:white; border:1px solid #becbc7; padding:6px; border-radius:6px }
+h2 { margin-right:auto }
+output { color:#006451; font:600 14px var(--mono) }
+meter { width:95px; accent-color:#006451 }
+section { min-width:0; border-top:1px solid #ccd5cf }
+apc-key-25[inert] { opacity:.42 }
+@media (min-width:610px) { apc-key-25 { container-name:apc-landscape } }
+section p { font:14px/1.5 var(--mono); min-height:2em; margin:10px 0 }
+aside { display:block; padding:18px 22px; background:white; border:1px solid #d5d4d1; border-radius:10px; margin:15px 0 }
+aside p + p { margin-top:7px }
+</style>
+<header>
+ <a class="brand" href="/minimidi" aria-label="miniMIDI Labs"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg>miniMIDI</a>
+ <h1>APC Live duet</h1>
+ <a href="../live/">APC Live guide</a>
+ <button id="sound" disabled aria-pressed="false">Enable sound</button>
+</header>
+<div>
+ <button id="play">Play</button><button id="stop">Stop</button><button id="panic">Panic</button>
+ <output id="transport">Loading the band…</output>
+ <meter min="0" max="32768" value="0" aria-label="Digital peak"></meter>
+</div>
+<main></main>
+<template>
+ <section>
+  <div><h2></h2><select></select><button>Disconnect</button></div>
+  <apc-key-25></apc-key-25>
+  <p></p>
+ </section>
+</template>
+<aside>
+ <p><b>Play together.</b> Launch the band with Play. On A, press a button to the right of the grid to change scenes. On B, use the four coloured squares in each drum group to play different strengths.</p>
+ <p><b>Share a patch.</b> Choose MIDI on both. Tap a top-row pad on A to add a voice. Both keyboards show its colour. Disconnect A and keep playing B. Reconnect A to see the current patch.</p>
+ <p><b>Edit a note.</b> Choose 32 steps, select a part in the top row, then hold a step and play a key. Hold Shift and press a step to preview it. In Steps, the four rows follow playback. When stopped, choose a beat along the bottom. Tap Shift alone to choose a page. K8 controls the shared master.</p>
+</aside>
+<script src="../preview.js"></script>
+<script src="../apc-key-25.js"></script>
+<script src="band.js"></script>
+<script src="duet.js"></script>
+</html>

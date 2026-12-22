@@ -19,7 +19,7 @@ def pack(source, stylesheet, fixture, count):
     html = html.replace("./" + fixture, "data:application/json;base64," + replay)
     scripts = []
     for name in re.findall(r'<script defer src="\./(.*?)"></script>', html):
-        js = (web / name).read_text(encoding="utf-8")
+        js = (web / name.split("?")[0]).read_text(encoding="utf-8")
         assert "</script" not in js.lower()
         html = html.replace(f'<script defer src="./{name}"></script>', "")
         scripts.append(f"<script>\n{js}\n</script>")

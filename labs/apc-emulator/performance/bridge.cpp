@@ -58,7 +58,7 @@ API int state(int field, int i) {
                         p.bank,
                         p.t,
                         p.row,
-                        p.beat,
+                        p.visibleBeat(),
                         p.pattern,
                         p.routeType,
                         p.drumMode,

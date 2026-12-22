@@ -24,6 +24,12 @@ serve: $(if $(wildcard $(EMXX)),web/set/night-r78.js) $(if $(and $(wildcard ../s
 
 include r85/browser.mk
 include performance/live.mk
+.PHONY: shared
+shared:
+	EMXX="$(EMXX)" bash r157/build.sh web
+ifneq (,$(wildcard $(EMXX)))
+serve: shared
+endif
 
 standalone:
 	python3 standalone.py

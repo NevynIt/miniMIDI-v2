@@ -1,0 +1,43 @@
+=== native
+Steps 4 to 5, 32 to 1, 24 to 3, held assignment, short release, manual beat and fixed Detail ok
+controls ok, events 286/3, surface 3912, project(8/2) 38304/16128, feedback 293 bytes
+48k stereo PCM16 frames 267072, peaks keys 2310 peer 3361 scene 8445, silence 0, drops 0, hash f77bb483
+=== wasm
+Steps 4 to 5, 32 to 1, 24 to 3, held assignment, short release, manual beat and fixed Detail ok
+controls ok, events 286/3, surface 3824, project(8/2) 38292/16116, feedback 293 bytes
+48k stereo PCM16 frames 267072, peaks keys 2310 peer 3361 scene 8445, silence 0, drops 0, hash f77bb483
+=== arm
+   text	   data	    bss	    dec	    hex	filename
+  17453	  16120	   4237	  37810	   93b2	build/r157/cortex-m0plus.o
+00003944 00000293 B display
+00000000 00000116 B leds
+00000000 00016116 D project
+00000120 00003824 B surface
+   text	   data	    bss	    dec	    hex	filename
+  15859	  16120	   4233	  36212	   8d74	build/r157/cortex-m33.o
+00003940 00000293 B display
+00003824 00000116 B leds
+00000000 00016116 D project
+00000000 00003824 B surface
+=== graph
+R159 stereo peaks 998/890, final voices 0, silent tail
+R158 USB packet replay to screen, slots 1/10 released, stale rejected, 110 lamp sends
+=== compare
+2282 identical 55-lamp and key frames
+4f12e7048f769a2602ab143aec2154e7a15e52c80e4228850e742a38fdf04898  build/r157/current.bin
+live/core.js beats 1 2 3 4 5 6 7 8 1 wrap and stopped browsing ok
+r101/alpha.js beats 1 2 3 4 5 6 7 8 1 wrap and stopped browsing ok
+r135/library.js beats 1 2 3 4 5 6 7 8 1 wrap and stopped browsing ok
+pocket/index.html beats 1 2 3 4 5 6 7 8 1 wrap and stopped browsing ok
+p85-wrap/index.html beats 1 2 3 4 5 6 7 8 1 wrap and stopped browsing ok
+Lanes 8-step banks, wrap, jump and stopped browsing ok
+10 seconds · hash 7ccb3198 · rms 1393.31 · 0 clipped · 192432 bytes owner · 3696 bytes/set
+PASS native and WASM · 480000 stereo frames · 7ccb3198
+WASM 768000 frames flash 2e57a821 final silence OK
+WASM 768000 frames synth 8b590b8b final silence OK
+Native ↔ WASM · replay OLED · 213 MIDI messages · 28 matching light, state and stereo checkpoints · 1202352 frames · f354bdbe
+Native ↔ WASM · absent OLED · 213 MIDI messages · 28 matching light, state and stereo checkpoints · 1202352 frames · f354bdbe
+Native ↔ WASM · stuck OLED · 213 MIDI messages · 28 matching light, state and stereo checkpoints · 1202352 frames · f354bdbe
+PASS octave LEDs ±1..3 and back, centre, rapid reversal, independent instances, no MIDI
+Duet Beat 2 with second view fixed, Live labels 1, 5, 29, 1, stopped 17.
+Muted browser passed. Two screens, patch, play, detach, rejoin, Panic and sound switch.
