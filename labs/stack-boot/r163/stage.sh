@@ -8,7 +8,7 @@ test -f build/config3
 test -z "$(git status --porcelain -- .)"
 mkdir -p "$dir/artifacts"
 dir=$(realpath "$dir")
-git archive HEAD:labs/stack-boot/r163 | tar xf - -C "$dir"
+git -C ../../.. archive HEAD:labs/stack-boot/r163 | tar xf - -C "$dir"
 git show HEAD:LICENSE > "$dir/LICENSE"
 git log -1 --format='labs/stack-boot %H' -- . > "$dir/REVISION"
 bash pack.sh "$dir"
