@@ -1,0 +1,16 @@
+Pico SDK, RP2350B, arm-none-eabi at -Os, SRAM execution images
+mode      __bss_end__    UF2 SHA-256
+audit     (scan only)    16c64dd2f4f63a9ab98d9bd21de7d266aefacd346159d75537228405187c3610
+save      2003622c       fa4173f11cb215d0ba6f15843963738f4ff5ae6db36e0ccb5a9aaa2479ce376e
+files     2003a878       fc9e88da2d22d3a5a3ae4d4b8cd510db7ec6a0bced0502e7d3e84c79433914d4
+prepare   20061540       e947741785c94e1da52fa680b026ff722bfee6746597a9e4942a8909cfcf9536
+player    2005a348       dd3c860a608a63e77e718d11a85be47217b4f50e2c717c176f5ec81a12a9f5a4
+
+Link-only XIP comparison. No flash install. Origins 10000000 and 20000000.
+mode      flash_end   bss_end    flash_B    static_B
+player    10020e10    200409e4    134672     264676
+base      10021d50    20040a24    138576     264740
+prepare   100254e8    200434fc    152808     275708
+
+Same 16 KiB stack reservation. The core 1 stack is inside static RAM.
+Control base retains f_mkdir, f_write, f_sync, disk_write and tuh_msc_write10.
