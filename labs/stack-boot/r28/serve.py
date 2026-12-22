@@ -49,6 +49,10 @@ def serve():
     assets["/r126.html"] = ("text/html", (gaps / "r126.html").read_bytes())
     assets["/gaps.wasm"] = ("application/wasm", (gaps / "results/gaps.wasm").read_bytes())
     assets["/r137.html"] = ("text/html", (root.parents[1] / "r137/r137.html").read_bytes())
+    quartet = root.parents[1] / "r144"
+    for name,mime in [("r144.html","text/html"),("r144.js","text/javascript")]:
+        assets["/"+name]=(mime,(quartet/name).read_bytes())
+    assets["/quartet.wasm"]=("application/wasm",(quartet/"results/quartet.wasm").read_bytes())
     assets["/"] = assets["/index.html"]
     assets["/models.json"] = ("application/json", json.dumps(models()).encode())
 

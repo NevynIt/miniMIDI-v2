@@ -101,6 +101,7 @@
     return out;
   }
   async function render(kind) {
+    if (kind==="quartet") return window.quartetAudio();
     if (kind==="reed137") return [window.pocketPreview()];
     if (kind.startsWith("gap-")) return window.gapPreview(kind);
     if (kind==="halo") return [window.haloPreview()];
