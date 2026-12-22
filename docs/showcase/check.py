@@ -96,6 +96,32 @@ def check_studio(browser, base):
     print("Studio playback, prompts, draft preservation and language preference passed")
 
 
+def check_experiments(page):
+    """Trace a proposal back to its experiment and audition the reply at bar three."""
+    assert page.locator(".tile svg").count() == 37
+    assert page.locator(".opening img").evaluate("img => img.naturalWidth > 0")
+    page.click('.tile[data-entry="R105"]')
+    page.click('#related [data-entry="I1"]')
+    assert "Idea 1" in page.inner_text("#picinfo")
+    page.click("#back")
+    assert "R105" in page.inner_text("#picinfo")
+    page.press("#close", "Escape")
+    page.click("#showideas")
+    assert page.locator(".tile svg").count() == 75
+    page.select_option("#which", "D")
+    assert page.locator(".tile").count() == 2
+    page.click("#showrounds")
+    page.click('[data-cue="2"]')
+    page.click("#listen")
+    page.wait_for_selector('#listen[aria-pressed="true"]')
+    assert "Bell" in page.inner_text("#cue")
+    page.click('[data-take="1"]')
+    assert "alone" in page.inner_text("#cue")
+    page.click("#sound")
+    assert page.locator("#listen").get_attribute("aria-pressed") == "false"
+    assert page.evaluate("localStorage.getItem('minimidi.sound')") == "off"
+
+
 def check(browser, base):
     errors = []
     page = browser.new_page(locale="it-IT")
@@ -160,6 +186,8 @@ def check(browser, base):
             assert "Rejoined" in page.inner_text("#r29-mode")
             page.press("#r29-position", "End")
             assert page.inner_text("#r29-count") == "1,246"
+        if url == base + "apc-emulator/experiments/":
+            check_experiments(page)
         if url == base + "apc-emulator/pair.html":
             assert page.locator("apc-key-25:defined").count() == 2
         if url.startswith(base + "apc-emulator/live/"):
