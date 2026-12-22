@@ -14,6 +14,12 @@ UART 1   ─ native prompt ─ [private Lua] ─┘     ↑            ↑
 
 Sound defaults to off. **Enable sound** and **Mute sound** remember your choice across labs on the same origin. Returning with sound enabled waits for your next interaction. If storage is blocked, the choice applies to the current page. **Mute sound** cuts the output and clears queued sound without closing shells, editing a score or resetting the transport. Hiding or leaving a page cuts its output and keeps your preference. The miniMIDI mark returns to the experiment menu.
 
+## Afterglow
+
+[Play the second APC Live set](/minimidi/lua-runtime/r107.html) · [R107 exporter and evidence](r107/README.md) · [APC header and play card](r107/HANDOFF.md)
+
+A held Reed note crosses the scene change. Try **Clip Stop**, then **Blank only**. The second version keeps 38 extra drum and bass attacks in the break. Select **Stock** to play the original song. Lua exports the music before the build and the player runs independently. Build with `make r107`.
+
 ## Did the edit land?
 
 [Try the Alpha console](/minimidi/lua-runtime/r118.html) · [R118 controls, tests and costs](r118/README.md) · [Firmware handoff](r118/HANDOFF.md)

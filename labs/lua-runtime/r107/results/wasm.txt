@@ -1,0 +1,6 @@
+show 768000 stereo frames exact, 151 attacks, 0 in break, b0e59c9d
+hand 768000 stereo frames exact, 151 attacks, 0 in break, b0e59c9d
+blank 768000 stereo frames exact, 189 attacks, 38 in break, 21525b3b
+stock 768000 stereo frames exact, 155 attacks, 0 in break, 306f6dbc
+synth 768000 stereo frames exact, 151 attacks, 0 in break, ce337df0
+Live B, held D4, pedal, C plus two Clip Stops, D and Stop passed.

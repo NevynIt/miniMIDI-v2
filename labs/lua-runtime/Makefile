@@ -100,3 +100,15 @@ r118-check: r118
 	$(PLAYWRIGHT_PYTHON) r118/browser.py
 r118-link:
 	bash r118/link.sh
+
+.PHONY: r107 r107-check r107-link
+r107:
+	bash r107/check.sh
+	bash r107/web.sh
+	node r107/parity.mjs
+	python3 r107/package.py
+r107-check: r107
+	bash r107/sanitize.sh
+	$(PLAYWRIGHT_PYTHON) r107/browser.py
+r107-link:
+	bash r107/link.sh --console

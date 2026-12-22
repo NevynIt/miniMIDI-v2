@@ -8,5 +8,6 @@ g++ -I"$apc/original" "${flags[@]}" -O2 r107/stock.cpp "${engine[@]}" -o "$b/sto
 "$b/stock" >"$b/stock.pcm"
 g++ "${flags[@]}" -O2 r107/check.cpp "${engine[@]}" -o "$b/check"
 test ! -e /tmp/minimidi-watch-20261219/STOP
-"$b/check" >"$b/actual.csv" 2> >(tee "$b/results.txt" >&2)
+"$b/check" >"$b/actual.csv" 2>"$b/results.txt" || { cat "$b/results.txt" >&2; exit 1; }
+cat "$b/results.txt"
 cmp r107/attacks.csv "$b/actual.csv"
