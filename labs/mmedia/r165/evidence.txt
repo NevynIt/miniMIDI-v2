@@ -1,0 +1,57 @@
+R165 offline release verification, 2026-12-22
+GNU Arm 12.2.1 / Pico SDK bddd20f928ce76142793bef434d4f75f4af6e433
+R164 runtime and reference sources compared against 1b2d4337. Only added reference files in the release were Crossing.wav, After.mmp and Return.mmp.
+Requirements and checklist compared byte-for-byte with 8cd0528.
+bash build.sh
+UF2 3713536 bytes 7253 verified RP2040 pages a499200b8e9040d8038c37b76cca8b76ca3fa996a9835c159664333c05a830f0
+Flash image 1856744 includes factory FAT12 131072 and writable reserve 1466368 unused after final UF2 page 14920448
+RAM static 181804 player 86496 rig 23568 LCD 2108 stack 32768 gap 55764 largest compiled frame 9736
+Embedded Crossing.mmp, aligned erased ranges, recovery symbols and 424-byte native USB descriptor verified.
+SAN=1 bash test.sh (ASan and UBSan native C++, simulated drivers, Node WASM)
+Player 87400 bytes, 59 events, peak 9297, 505342 project bytes, checkpoints 2 10 3029440286 52 59 9 0 0
+reference/actions.inc: OK
+reference/Crossing.mmp: OK
+reference/Wood.wav: OK
+reference/Dusk.wav: OK
+build/events.bin: OK
+build/take.pcm: OK
+build/After.mmp: OK
+WASM block 1 exact events, stereo and saved project. Player bytes 86496
+WASM block 48 exact events, stereo and saved project. Player bytes 86496
+WASM block 127 exact events, stereo and saved project. Player bytes 86496
+WASM block 256 exact events, stereo and saved project. Player bytes 86496
+WASM block 480 exact events, stereo and saved project. Player bytes 86496
+Live ABI: quiet start, failed swap preserved playing key, disconnect, capacity, views, Panic, tape and export passed
+generation 4 Hybrid, stopped, 9 events, take 2 and parent recovered
+Base and follower simulated admission, TDM pair and codec PCM agree. HAT, host and live SD refused.
+Headless, absent expander, FAT12 through SD, import, checksum refusal, card loss and boot rollback passed.
+Native MIDI/PCM, pedal loss, stale ticket, P85, APC host reconnect, 2 x 55 lamps, bounded host audio and Panic passed.
+LCD tiles, local note, follow 5/9, edit across jump, Panic, panel loss, headless recovery, print, dub, save, reopen and undo passed.
+Both simulated recovery calls reached. No hardware.
+Base and follower simulated admission, TDM pair and codec PCM agree. HAT, host and live SD refused.
+Firmware concert command after 500 quiet ticks, native PCM exact through frame 303999, both takes saved.
+Linked descriptor 424 B MIDI 4 audio 2 MSC 1
+PiZero HAT interposer model, R146 TDM -> I2S 48+16 frames, cycle, starvation silence, lease loss OK
+RP2040-PiZero 120MHz D+6 UART0 SD18 memory, update bounds, allocation OK
+MIDI native + APC panel + pedal release + address reuse + ambiguous twin + DIN fallback OK
+Storage missing SD, read, fault retirement, USB stale completion, bounds, snapshot RO OK
+Hub APC + MSC + rack + UAC 6 streams 7 pipes 4864 B scratch 306931 ns periodic, RX cable 3, loop refused, APC to TX cable 2, direct fallback OK
+48000 S16 LR monitor frames exact, native 999 packets, host 499 published, ALT failure, reconnect muted, Panic OK
+ROM and watchdog dispatch OK
+48k stereo S16 frames=131088 hash=e37c1b71 notes=4 recovery_peak=998 held=0 xruns=0
+Surface=120 State=72 Display=2100
+R160 follow, paired edit on step 4, overview, stopped browse and length refusal passed
+mode=1 startup, conflict, unavailable, pixels, key, SPI failure and cleanup passed
+mode=2 startup, conflict, unavailable, pixels, key, SPI failure and cleanup passed
+mode=3 startup, conflict, unavailable, pixels, key, SPI failure and cleanup passed
+f3b17c12d89c74f8b853597d37d84458ec65adff19156650c3eae969822d3545  build/events.bin
+ea5a3269d34e4f38edc3ef00eacf6364f5ebf917cc2ed788fce35db82197299d  build/take.pcm
+82d58b88ee2561b37da85843e91e55e519cf6a9188693e7ef3e4ba722e493330  build/After.mmp
+7f4221909c38c52b29cd113e16a18a382d56429bf6afec7c80726da872924230  build/Return.mmp
+Clean exported build, bash verify.sh
+Packaged and rebuilt UF2 match.
+Unicorn 2.1.4 · python3 -B emulate.py "$WORK" on the verified linked ARM binary
+M0 linked concert: 59 exact events, 304000 exact frames and both takes saved, exact 505342 bytes
+Stack touched 11804 of 32768 bytes, no IRQ load
+M0 stopped reopen, exact 48000-frame overdub and 48000-frame Undo from saved flash
+Reopen stack touched 9796 of 32768 bytes, no IRQ load
