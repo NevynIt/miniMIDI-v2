@@ -1,39 +1,100 @@
 <section id="wrap" hidden>
 <style>
-#wrap .wr{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}
-#wrap label,#wrap p{color:var(--d);font-size:14px}
-#wrap input{accent-color:var(--mint)}
-#wrap input[type=number]{width:5em;background:var(--pad);color:var(--f);border:1px solid var(--line);border-radius:8px;padding:9px 4px;font:inherit}
-#wrap select{max-width:100%}
-#wrap output{color:var(--gold);overflow-wrap:anywhere}
-#wrap .rail{overflow-x:auto;padding:6px 12px 14px;scrollbar-color:var(--d) var(--pad)}
-#wrap .piano{display:flex;align-items:start;min-width:max-content}
-#wrap .piano button{flex:1 0 34px;height:202px;background:#f3f0e5;color:#182025;border-radius:4px;padding:0 0 8px;writing-mode:vertical-rl;text-align:end;font:600 13px monospace;touch-action:pan-x;box-shadow:inset 0 8px var(--lamp,transparent)}
-#wrap .piano .sharp{flex:0 0 24px;margin:0 -12px;background:#202632;color:white;z-index:1;height:114px}
-#wrap .piano button.hit{background:var(--mint);color:#142121}
+#wrap{--amber:#ffbf78;--cyan:#87ebc6;--slate:#25323d;--ink:#12191f}
+#wrap .wr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+#wrap .spread{justify-content:space-between}
+#wrap .hands{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#wrap .hands button{min-width:0;text-align:left;background:linear-gradient(112deg,#1d2931,#172026);padding:12px 16px;color:var(--f);border:1px solid #35404a;border-left:4px solid var(--tone)}
+#wrap .hands button[aria-pressed=true]{border-color:var(--tone)}
+#wrap .hands small{display:block;color:var(--tone);letter-spacing:1.6px}
+#wrap .hands strong{display:block;font-size:clamp(20px,3vw,30px);letter-spacing:-.7px;margin:3px 0}
+#wrap .hands span,#wrap label,#wrap p{color:var(--d);font-size:13px;font-weight:450}
+#wrap input{accent-color:var(--cyan)}
+#wrap input[type=number],#wrap input[type=text]{width:5em;background:var(--pad);color:var(--f);border:1px solid var(--line);border-radius:8px;padding:9px 5px;font:inherit}
+#wrap input[type=text]{width:12em}
+#wrap select,#wrap input,#wrap button{max-width:100%}
+#wrap output{display:block;color:var(--amber);overflow-wrap:anywhere;min-height:22px;font-size:14px}
+#wrap .rail{overflow-x:auto;padding:6px 12px 10px;scrollbar-color:#506270 #192229;scrollbar-width:thin}
+#wrap .piano{display:flex;align-items:start;min-width:max-content;position:relative}
+#wrap .piano button{flex:1 0 42px;height:212px;background:linear-gradient(#c0c6c5,#f7f6ec 53%);color:#182025;border:1px solid #141b22;border-radius:4px 4px 7px 7px;padding:0 0 10px;font:600 13px monospace;touch-action:pan-x;box-shadow:inset 0 9px var(--lamp,transparent),inset 0 -5px #0003;display:flex;justify-content:center;align-items:flex-end;position:relative}
+#wrap .piano span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;pointer-events:none}
+#wrap .piano .sharp{flex:0 0 28px;margin:0 -14px;background:linear-gradient(#101319,#283541);color:white;z-index:1;height:114px}
+#wrap .piano button.hit,#wrap .piano button.flash{background:var(--cyan);color:var(--ink)}
+#wrap .piano button.locked{background:var(--amber);color:var(--ink)}
 #wrap .piano button.split{border-left:3px solid #e28134}
+#wrap .piano button:focus-visible{outline-offset:-3px}
+#wrap .jump button,#wrap .groove button{flex:auto;font-size:13px;padding:6px 8px;min-height:38px;touch-action:manipulation}
+#wrap .jump button{background:transparent;color:var(--d)}
+#wrap .groove{margin-top:8px}
+#wrap .groove button.locked{outline:2px solid var(--amber)}
+#wrap .groove .grouping{display:flex;flex:auto;gap:6px}
+#wrap .groove button{min-width:38px}
+#wrap .groove .rec{background:#ff9284;color:#101419}
+#wrap #wsteps{display:flex;gap:4px;margin:8px 0 12px}
+#wrap #wsteps i{background:#37444e;flex:1;height:6px;border-radius:2px}
+#wrap #wsteps i:nth-child(4n+1){background:#637988}
+#wrap #wsteps i.current{background:var(--cyan)}
+#wrap details{border-top:1px solid var(--line);padding:12px 0}
+#wrap summary{cursor:pointer;font-weight:620;font-size:15px}
+#wrap details p{margin:8px 0;overflow-wrap:anywhere}
+#wrap .monitor{font:13px monospace;color:var(--cyan);overflow-wrap:anywhere}
+#wrap .tools button{padding:9px 10px;font-size:14px}
+#wrap .tools label{margin-left:auto}
+#wrap #wtime{color:var(--cyan);font:600 13px monospace}
+@media(max-width:540px){
+  #wrap .hands button{padding:10px}
+  #wrap .groove .grouping{flex:1 1 100%}
+  #wrap .groove button{min-width:32px}
+  #wrap .hands span{font-size:12px}
+  #wrap .wr{gap:6px}
+  #wrap .tools button{font-size:13px;padding:6px 8px}
+  #wrap .tools label{margin-left:0}
+  #wrap .piano button{height:184px}
+  #wrap .piano .sharp{height:98px}
+  #wrap .piano span{font-size:12px}
+}
 </style>
-<small>P-85 Wrap</small>
-<div class="wr">
+<div class="hands">
+  <button id="wleft"><small></small><strong></strong><span></span></button>
+  <button id="wright"><small></small><strong></strong><span></span></button>
+</div>
+<div class="wr tools">
 <button id="wl">Commands</button>
+<button id="wh" title="Keep the next key down until tapped again">Hold next</button>
 <button id="ws">Sustain</button>
 <button id="wr">Release all</button>
 <label><input name="lights" type="checkbox"> Preview lights</label>
 </div>
-<div class="wr">
-<label>Lower <select name="lower"></select></label>
-<label>Split <input name="split" type="number"></label>
-<label>Upper <select name="upper"></select></label>
-<strong id="wp"></strong>
+<div class="wr jump">
+<button data-jump="0">Presets</button>
+<button data-jump="1">Middle</button>
+<button data-jump="2">Tone</button>
+<button data-jump="3">Rhythm</button>
+<select id="wpage" aria-label="Compact command page" hidden></select>
 </div>
-<div class="wr">
-<label>Lower scale <select id="wlower"></select></label>
-<label>Upper scale <select id="wupper"></select></label>
-</div>
-<p id="wguide"></p>
 <div class="rail"><div class="piano"></div></div>
 <output aria-live="polite"></output>
-<p>Swipe across the keys to scroll. Toggle Commands or hold the modifier pedal. Select Lower or Upper before changing pitch or voice. Hold Store and tap a preset to save both parts.</p>
+<p id="wguide"></p>
+<div class="wr spread"><small>Pulse</small><span id="wtime"></span></div>
+<div id="wsteps" aria-hidden="true"></div>
+<div class="wr groove"><div class="grouping"><button data-cmd="Arp">Arp</button><button data-cmd="Arp 1">1</button><button data-cmd="Arp 2">2</button><button data-cmd="Arp 3">3</button><button data-cmd="Arp 4">4</button></div>
+<div class="grouping"><button data-cmd="Drums">Drums</button><button data-cmd="Beat 1">1</button><button data-cmd="Beat 2">2</button><button data-cmd="Beat 3">3</button><button data-cmd="Beat 4">4</button><button data-cmd="Beat 5">5</button></div>
+<div class="grouping"><button data-cmd="Click">Click</button><button data-cmd="Meter">Meter</button></div></div>
+<details><summary>Voices, split &amp; pulse</summary>
+<div class="wr">
+<label>Lower <select name="lower"></select></label>
+<label>Scale <select id="wlower"></select></label>
+<label>Split <input name="split" type="number"></label>
+<label>Upper <select name="upper"></select></label>
+<label>Scale <select id="wupper"></select></label>
+</div>
+<div class="wr">
+<label>Tempo <input name="tempo" type="number" min="30" max="240"> BPM</label>
+<button id="wrecall">Recall stored pulse</button>
+</div>
+<p>Choose Commands and hold Click for tempos or Meter for signatures. Press several signatures together to layer pulses. Hold Meter and play C6 through F♯6 to toggle beat accents. On shorter keyboards use the lowest four keys, adding Page for accents 5–7. With Click held, tap Meter to store or tap repeatedly to set tempo.</p>
+</details>
+<details><summary>Controller &amp; MIDI ports</summary>
 <div class="wr">
 <button id="wm">Connect MIDI</button>
 <select id="wi" aria-label="MIDI input"></select>
@@ -41,14 +102,29 @@
 </div>
 <p id="wd"></p>
 <div class="wr">
+<label>Profile <input id="wname" type="text" maxlength="48" placeholder="Device default"></label>
+<button id="wprofile">Load or create</button>
+</div>
+<div class="wr">
 <label>Keys <input name="count" type="number" min="25" max="88"></label>
 <label>First MIDI note <input name="first" type="number" min="0"></label>
 <label>Pedals <input name="pedals" type="number" min="0" max="3"></label>
 </div>
 <div class="wr">
-<label>Sustain CC <input name="sustain" type="number" min="0" max="127"></label>
-<label>Modifier CC <input name="modifier" type="number" min="0" max="127"></label>
-<label>Middle CC <input name="middle" type="number" min="0" max="127"></label>
-<label><input name="recordPedal" type="checkbox"> Middle toggles record</label>
+<label>Sustain CC <input name="sustain" type="number" min="0" max="119"></label>
+<label>Modifier CC <input name="modifier" type="number" min="0" max="119"></label>
+<label>Middle CC <input name="middle" type="number" min="0" max="119"></label>
+<label><input name="recordPedal" type="checkbox"> Middle toggles Pocket record</label>
 </div>
+<p>With zero or one pedal, hold the highest key for Commands. Press Lower and Upper together to exit. Profiles save locally. Use a name to carry settings between inputs.</p>
+<div class="wr"><label>Output <select id="wslot"></select></label><select id="wout" aria-label="MIDI destination"></select></div>
+<p>Hold Output and choose 0 for local, 1 for drums or 2–15 for MIDI. Bind each MIDI slot here for this session. Unbound slots only display their messages below.</p>
+<div class="monitor" id="wmonitor">MIDI monitor · waiting</div>
+</details>
+<details><summary>How to play the chart</summary>
+<p>Enable sound and play either side of the orange split. Swipe the keys or jump to a range. Hold the left pedal or latch Commands. On the full keyboard, C3 through B4 keep playing. Choose Lower or Upper to edit that part. With one pointer use Hold next, press a key, then press it again to release.</p>
+<p>Hold Store and tap a preset to save both parts. Tap a preset alone to recall. Hold Output, Channel or Bank and play C6 through D♯7 for values 0–15. Channel zero means channel one. Repeat a high bank digit quickly to add 16. Tap Voice − or + to step, tap rapidly for 16s, or press both to reset. Hold Scale and select C6 through B6.</p>
+<p>Turn on Arp and hold a chord. Tap 1–4 to select a pattern. Drums maps the chart to percussion. Tap 1–5 after Drums to start or stop independent loops. Hold any pattern button for 450 ms, play a phrase, then release to replace it. Recording starts at the first note and wraps at one bar. Release all stops the loops.</p>
+<p>On smaller keyboards use the fifth key to turn pages. Tone includes Scale, with choices on the first five and last seven keys. Routing uses the last eight for digits, plus Page for 8–15. Rhythm has drums, patterns, click and meter. In drums, the first two keys shift the kit range. The last three pages hold eight presets each.</p>
+</details>
 </section>

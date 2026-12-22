@@ -4,6 +4,8 @@ const assert=require('node:assert/strict');
   const browser=await chromium.launch();
   try {
     const page=await browser.newPage();
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
     await page.setContent(require('fs').readFileSync('wrap.html','utf8'));
     await page.addScriptTag({content:`
       const native=false,parts=PianoWrapParts(),colors=parts.map(()=> 'cyan'),events=[];
@@ -28,6 +30,7 @@ const assert=require('node:assert/strict');
     assert.match(result.off,/rgba\(0, 0, 0, 0\)/);
     for(const lamp of [result.on,result.note]) assert.match(lamp,/255, 218, 56/);
     assert.deepEqual(result.events,[[3,18,66,90],[3,18,66,0]]);
+    assert.deepEqual(errors,[]);
     console.log('Headless lamps and simulated MIDI passed');
   } finally {await browser.close()}
 })()
