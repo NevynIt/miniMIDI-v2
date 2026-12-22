@@ -2,6 +2,8 @@
 
 [Try the file API](https://ai.dweomyr.it/minimidi/object-store/#media) · [Compare USB banks](https://ai.dweomyr.it/minimidi/object-store/#bank) · [Try two read-only drives](https://ai.dweomyr.it/minimidi/object-store/#drives) · [Restore a song](https://ai.dweomyr.it/minimidi/object-store/#restore) · [Try Save As](https://ai.dweomyr.it/minimidi/object-store/#saves) · [Try SD streams](https://ai.dweomyr.it/minimidi/object-store/) · [Open Studio USB](https://ai.dweomyr.it/minimidi/object-store/#studio)
 
+**[R161 · Portable projects](r161/README.md)** loads the same samples from files and simulated FAT volumes. Try the C++ player and replay a routing edit through WebAssembly.
+
 **[R121 · Offline studio through Alpha](r121/README.md)** recovered the full R115 kit from a PC-backed synthetic disk. A separate curated disk served the verified USB bank without exposing the stick. Compare the two read traces and four Reed previews on **Two drives**.
 
 **[R140 · Alpha USB and PiZero SD](r140/README.md)** uses the same client, Tide source, prepared scores and digital checks on both systems. Compare stalls by drive and hear the clean reference for a selected performance.
