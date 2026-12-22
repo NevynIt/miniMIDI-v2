@@ -1,4 +1,8 @@
-# miniMIDI Pocket 0.2
+# miniMIDI Pocket 0.3
+
+[Download the signed ARM64 test APK](../web/pocket/miniMIDI-Pocket-P85-R154.apk) · [R154 verification and screenshots](evidence/R154.md) · [Local Pocket preview](http://127.0.0.1:8154/minimidi/apc-emulator/pocket/)
+
+Run `python3 serve.py` from this folder to preview the checked-in release on port 8154. The preview serves the player, APK and a local Labs return page. The shared APC workbench on port 8103 is managed separately. After building WASM and running `python3 pack.py`, use `python3 publish.py` to refresh the browser snapshot with the verified R154 APK. The script checks the APK digest and bundled UI before staging both files in `../web/pocket/`.
 
 [Open Pocket in Labs](https://ai.dweomyr.it/minimidi/apc-emulator/pocket/) or open the single-file miniMIDI-Pocket.html in a modern Chrome browser. Start at low volume and tap **Enable sound**, then hold Dm7, G7, Cmaj7 and Am7 in order. **Band** toggles the backing tracks. **Demo** replaces current edits with the eight-bar show. **Stop** ends playback. **Reset** silences notes and resets the band and edits.
 
