@@ -9,7 +9,7 @@ d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT
 b=$d/handoff
 mkdir -p "$b"/{bin,projects}
-git archive HEAD:labs/object-store/r161 | tar xC "$b"
+git -C ../../.. archive HEAD:labs/object-store/r161 | tar xC "$b"
 git rev-parse HEAD > "$b/REVISION"
 bash inputs.sh "$b/deps"
 bash fat.sh "$b/deps"
