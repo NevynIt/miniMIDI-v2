@@ -50,6 +50,14 @@ def link_home(page, html):
     # The protected workbenches have their own index. Leave their sources intact.
     html = html.replace('href="/minimidi"', f'href="{home}"')
     name = page.as_posix()
+    if name == "object-store/index.html":
+        # The private card ZIP stays on the bench. Pages serves the same player in mMedia.
+        html = html.replace(
+            'href="https://ai.dweomyr.it/minimidi/mmedia/R115.zip" download>Get R115 Studio · 10 MB ZIP',
+            'href="../mmedia/#r115">Open Night Keys in mMedia',
+        ).replace("Play Night Keys offline", "Play Night Keys in the browser").replace(
+            "Unzip the studio and open miniMIDI / R115-01 / START.HTM.", "Open Night Keys in mMedia."
+        )
     if name == "dsp-vm/tide.html":
         return html.replace("$('home').href='/minimidi'", f"$('home').href='{home}'")
     if name == "studio/index.html":

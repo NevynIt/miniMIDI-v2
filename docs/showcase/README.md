@@ -30,7 +30,7 @@ The [demo snapshots](demos/) let the gallery build offline while individual labs
 
 | Demo | Lab revision | Files to refresh, relative to the lab |
 |---|---|---|
-| Object Store | `abd40ee` | Run `bash web/build.sh`, then copy `web/build/index.html`. The two USB kits use synthetic disk images. |
+| Object Store | `fded665` | Run `bash web/build.sh`, then copy `web/build/index.html`. The public Night Keys link opens the mMedia player. The offline card ZIP stays outside Git. |
 
 Stack Boot regenerates its models and two audio previews from the lab sources. Virtual Rig and Sequencer build their standalone pages from source too. Keep the Stack and Afterimage snapshots for the authenticated index.
 
