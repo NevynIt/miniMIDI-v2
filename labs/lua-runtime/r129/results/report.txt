@@ -1,0 +1,12 @@
+Clip 64 B, two banks and control state 148 B, 48 frames/block, 48 kHz, 120 BPM
+32 draft cuts, invalid clip, duplicate and stale edits, missing edge, empty draft, seek and Stop passed.
+R93 applied 4 while peer saw 6. Same-slot no-op and rejected insert added nothing.
+disconnect 288 attacks  128/128 on/off  151 writes  rev 1  peak 8542  MIDI 48a712c6  PCM 5bbd9e09
+discard    288 attacks  128/128 on/off  151 writes  rev 1  peak 8542  MIDI 48a712c6  PCM 5bbd9e09
+prior      288 attacks  128/128 on/off  155 writes  rev 1  peak 8542  MIDI 48a712c6  PCM 62439174
+finished   288 attacks  128/128 on/off   93 writes  rev 2  peak 8542  MIDI 48a712c6  PCM 83a242ed
+forward    288 attacks  128/128 on/off  155 writes  rev 1  peak 8542  MIDI 48a712c6  PCM 7fb76dc3
+no motion  288 attacks  128/128 on/off    0 writes  rev 0  peak 8633  MIDI 48a712c6  PCM 351ffc48
+two hosts  289 attacks  129/129 on/off  151 writes  rev 1  peak 8542  MIDI 6fdc7e23  PCM 613d395c
+A starts D4, D starts A4. Interrupted edit equals explicit discard. Both detached passes match the previous clip sample for sample.
+Two hosts release the guest on session loss and the local Reed on pedal up. Panic held zero for 48000 frames through SHOW.
