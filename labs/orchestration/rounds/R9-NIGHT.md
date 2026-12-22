@@ -30,7 +30,7 @@ Start with the individual hardware checks. Three other labs can work offline at 
 
 ## Additional experiments on the same panel
 
-The full programme has 39 briefs. The trial order depends on working connections and completed builds. The aim is to leave one usable player, with further modes only where they pass. Independent teams prepare code, cross-builds and reference traces while a single operator has the panel.
+The full programme has 42 briefs. The trial order depends on working connections and completed builds. The aim is to leave one usable player, with further modes only where they pass. Independent teams prepare code, cross-builds and reference traces while a single operator has the panel.
 
 | Round | Owner | Where | Question to answer |
 | --- | --- | --- | --- |
@@ -54,6 +54,26 @@ The full programme has 39 briefs. The trial order depends on working connections
 | R131 | Probe Hub | Panel, conditional | After an agreed intervention, which missing physical paths now pass? |
 | R132 | DSP-VM | Offline | Can a chord keep sounding while a new native instrument loads from a much larger catalogue? |
 | R133 | DSP-VM | Panel after R132 | Can Alpha fetch, link and play a new program mid-song, then evict it and return to it later? |
+| R134 | mMedia | Offline | Can Alpha open a real SF2 preset and a Decent Sampler preset with its WAVs in bounded RAM? |
+| R135 | APC Emulator | Offline | Can the player browse folders and presets on the OLED while the keyboard still plays? |
+| R136 | APC Emulator | Panel | Can both formats play live from the same USB stick, from a short drum hit to a layered sustain? |
+
+### Play the USB library
+
+Jill put almost 2 GB of samples on the stick for live use. R103 verified sample reads from three SoundFonts. That initial scan stopped after three matches. Search the library progressively, including nested folders and long filenames. Offer usable entries early, then keep discovering. Keep the original media read-only during playback. Use an existing validated index if available, or create a bounded working index in memory. Keep the library, actual filenames, captures and private display frames out of Git and public pages.
+
+R134 and R135 work independently from finished inputs. Use R12’s sampler and index, R14’s cache and R76’s handover as references. Match by stable relative source and preset identity. The browser requests a folder page, preset and generation. The loader reports progress, playable regions or a specific error for that request. A late reply cannot replace a newer choice. Display source format, local name, bank or preset, loading state and the actual sounding choice. Preserve old voices until released. Load outside rendering and service the USB host while waiting. Show unsupported features and any reduction in layers or sample length.
+
+R136 runs this matrix **separately for SoundFont 2 and Decent Sampler**, using several of Jill’s instruments where available. Select by the actual zones and duration of the samples. A large file alone establishes neither complexity nor duration.
+
+| Sample choice | Simple instrument | Complex instrument |
+| --- | --- | --- |
+| Short | A single percussive sound, rapid repeated strikes and instant stops | A mapped kit or layered attack, soft and hard hits, key boundaries and successive variations |
+| Long | A single sustained sound with a natural tail, held beyond the resident buffer | A layered or stereo instrument, chords, transposition, loop boundaries, sustain pedal and overlapping releases while switching presets |
+
+For each format show a real selection on the OLED, send fresh MIDI notes after loading, verify source reads, region choices and distinct digital audio on Alpha. Compare real APC input if present, Bravo replay and native MIDI separately. Switch SF2 to Decent Sampler and back under sustain. Prove a true long read by measuring new USB bytes after note-on beyond the initial cache. Report full preload, loop reuse, partial playback and continuing disk reads separately. Measure discovery and load times, key-to-first-sample delay, RAM, polyphony, misses and recovery from a simulated unavailable file. Keep a playable subset if streaming saturates. Repeat with MIDI, lamps and available USB audio together. Capture the simplest working route in R110 and confirm it with R111.
+
+Use Jill’s originals first. If a full search finds no complete Decent Sampler preset with its WAVs, Jill permits the R136 operator to add one separate folder with the R134 original example. Verify drive identity, volume and space after handback. Choose an unused directory, preserve existing files, use one writer, sync, close, reread and return to read-only access. Label it as a lab example. A scan timeout, unsupported preset or missing reader is not evidence that the files are absent. A packed bank or standalone WAV does not establish a live Decent Sampler result.
 
 ### One hub under load
 
@@ -73,7 +93,7 @@ Use R17, R35 and R36 for the Arm loader and memory budget, R90 and R91 for store
 
 **Bridge proof.** Tonight Jill chose two native USB links on one lab computer. Two isolated clients, one per device, must exchange notes and different left and right patterns through the panel. Test a straight pair, crossed channels, isolated outputs, a mix and a simultaneous answer. No host software bridge. Real independent computers and their clock domains remain a separate future test.
 
-**Admit by evidence.** The wired panel is the scarce resource. Keep the R105 player and R104 worker available while testing USB. Give R133 the next available slot after the R102 and R112 priority once R132 is ready. Start R133 before 04:15 Rome. R109 precedes R122 and R123. R121, R122 and R123 are the highest-value extended checks. Fold R124 into a short additional pass where possible. Do not spend the whole window trying to mount an absent card or attach an unresponsive USB hub. A failed clock, card or hub still allows independent trials. Record any simulated replacement and retain the strongest installed result.
+**Admit by evidence.** The wired panel is the scarce resource. Keep the R105 player and R104 worker available while testing USB. After R102 and R112, prioritize the ready USB player and native loading trials. Give R136 first choice if both are ready. Start R133 and R136 before 04:15 Rome. R109 precedes R122 and R123. R121, R122 and R123 are the highest-value extended checks. Fold R124 into a short additional pass where possible. Do not spend the whole window trying to mount an absent card or attach an unresponsive USB hub. A failed clock, card or hub still allows independent trials. Record any simulated replacement and retain the strongest installed result.
 
 **Time reserve, Rome.** Stop adding low-priority physical trials by 04:15. Start no new preliminary panel trials after 04:45. Hand the panel back by 05:30. Give R110 priority as soon as the useful inputs are in, and by 05:35 at the latest if available. Aim for independent checks by 06:30 and release by 07:45. The schedule ends at 08:00. Protect at least 5% of the weekly allowance for wrap-up. Switch to the release early if 14% or less remains.
 
@@ -127,7 +147,7 @@ The audio jacks are empty. Test the USB streams as wired. Use separate left and 
 
 R95 checked the peripherals individually. The SD card has since been removed and Mic 1 disconnected. Keep GP18–21 released. The black hub uses the existing direct supply. Stop a branch on contrary evidence. Use the existing configuration. GP22 stays open. Keep the LED strip very dim, one pixel for the check. No full-strip load. Observe actual responses before combining paths. Never infer supply margins or pin continuity just from an enumeration.
 
-Local speaker and microphone checks are suspended. Only the USB audio tests above remain in scope. Use short bounded trials, starting near silence with immediate mute available. Stop at roughness, unexpected activity or power trouble. Keep mic data private and out of playback. Check the coordinator's current quiet flag before sound or capture and monitor during tests. Quiet disables both immediately. End each claim silent. Use digital rehearsal for continuous stress. R103 and R133 have separate, sequential permissions for new folders on the replacement USB drive. Use verified assets and preserve existing files.
+Local speaker and microphone checks are suspended. Only the USB audio tests above remain in scope. Use short bounded trials, starting near silence with immediate mute available. Stop at roughness, unexpected activity or power trouble. Keep mic data private and out of playback. Check the coordinator's current quiet flag before sound or capture and monitor during tests. Quiet disables both immediately. End each claim silent. Use digital rehearsal for continuous stress. R103 and R133 have separate, sequential permissions for new folders on the replacement USB drive. R136 has the conditional example permission above. Use verified assets and preserve existing files.
 
 One physical owner reserves both resources. The host flags are /tmp/minimidi-watch-20261219/STOP and /tmp/minimidi-watch-20261219/SILENT. Check live status, latest handback and BENCH.md. Keep the probe intact, use only the P3 resident updater for Delta, keep its USB disconnected and preserve recovery. Leave the tested build installed, silent and reflashable. Record builds, flash routes and verified idle. No backups needed. Offline claims use pinned files and simulations only. Look at peers' work, build toward one firmware, publish a sanitized result on your lab page, commit locally and leave Git synchronization to Jill. No private captures or identifying service records on the public page.
 

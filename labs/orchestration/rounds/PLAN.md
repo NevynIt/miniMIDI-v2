@@ -8,7 +8,7 @@ Jill approved [R37–R63](R32-B7.html) and delegated their starts to the coordin
 
 R86–R94 are offline comparisons for Jill’s design discussion. Use completed fixtures, a silent digital sink and the existing lab pages. Keep all speakers and microphone capture off. Record evidence, alternatives and limitations for review before R32. Adoption is Jill’s decision.
 
-Jill authorized the [wired R9 concert and checks](R9-NIGHT.md) for 21–22 December 2026. Start with one peripheral at a time in R95 while R96–R98 run offline. Use the concert order and time reserves for R99–R133. R132 and R133 test a library of native instruments that exceeds the space available for playing them. Jill added a one-cable web studio, dual read-only volumes, a physical quartet and the Alpha–Charlie bridge. R131 is gated on a specific retest. Keep R110 for the final install and R111 for unchanged verification. Evidence here can inform R49–R63 without closing their different requirements or resuming R50.
+Jill authorized the [wired R9 concert and checks](R9-NIGHT.md) for 21–22 December 2026. Start with one peripheral at a time in R95 while R96–R98 run offline. Use the concert order and time reserves for R99–R136. R134–R136 bring the USB SoundFont and Decent Sampler library to the keyboard and OLED. R132 and R133 test a library of native instruments that exceeds the space available for playing them. Jill added a one-cable web studio, dual read-only volumes, a physical quartet and the Alpha–Charlie bridge. R131 is gated on a specific retest. Keep R110 for the final install and R111 for unchanged verification. Evidence here can inform R49–R63 without closing their different requirements or resuming R50.
 
 ## R01 | probe-hub | M | Hear each speaker through both microphones
 
@@ -716,21 +716,21 @@ Time permitting before the final install, test GP8/9 clocks from Alpha and uniqu
 
 Requires R95 R94
 
-Helpful R101 R105 for the player, R96 R97 R100 R102 for input and output, R98 R99 R103 for samples, R104 for Delta, R106 R107 R108 for music, R112 for USB sound card audio, R113 for the display and R121 R122 R123 R124 R133 for the proven expansion paths.
+Helpful R101 R105 for the player, R96 R97 R100 R102 for input and output, R98 R99 R103 for samples, R104 for Delta, R106 R107 R108 for music, R112 for USB sound card audio, R113 for the display and R121 R122 R123 R124 R133 for the proven expansion paths and R134 R135 R136 for live USB instruments.
 
 Resources bench rp2350
 
-Final integration after the coordinator reviews the completed handoffs. Follow [R9 tonight](R9-NIGHT.md). Select the best working player, preserve the earlier playable build as a fallback and bypass failed optional branches explicitly. Never install the old preview unchanged. Include the real mk2 mapping, session-aware Panic, the proven audio output, layered instruments, a verified sample source labelled by medium, local fallback, scenes and a real computed Delta answer wherever verified. Prefer verified R112 playback while local I²S is disabled. Stay below the repeated clean mixed load. Use R133 only if the combined build passes, with explicit selection and a built-in voice on startup. Verify the integrated image on Alpha, with and without each optional input, including a deliberate unassisted start and safe stop. Provide one release with exact images, hashes, sources, recovery and a short player card. Leave the selected build installed, silent, reflashable and ready for R111. Report omissions without claiming R32.
+Final integration after the coordinator reviews the completed handoffs. Follow [R9 tonight](R9-NIGHT.md). Select the best working player, preserve the earlier playable build as a fallback and bypass failed optional branches explicitly. Never install the old preview unchanged. Include the real mk2 mapping, session-aware Panic, the proven audio output, layered instruments, a verified sample source labelled by medium, local fallback, scenes and a real computed Delta answer wherever verified. Prioritize the tested R136 selector and playable USB library. Give Jill the exact browse, select, ready, play and return gestures for each working format. Recheck real notes, long releases and switching after a restart. If a separate R136 pass ran out of time, test the pinned R134 and R135 inputs directly during integration where feasible. State which combinations were proved on the installed build. Prefer verified R112 playback while local I²S is disabled. Stay below the repeated clean mixed load. Use R133 only if the combined build passes, with explicit selection and a built-in voice on startup. Verify the integrated image on Alpha, with and without each optional input, including a deliberate unassisted start and safe stop. Provide one release with exact images, hashes, sources, recovery and a short player card. Leave the selected build installed, silent, reflashable and ready for R111. Report omissions without claiming R32.
 
 ## R111 | probe-hub | M | Check the installed travel build without replacing it
 
 Requires R110
 
-Helpful R95 for the original inventory and R108 for independent references.
+Helpful R95 for the original inventory, R108 for independent references and R136 for both USB sampler formats.
 
 Resources bench rp2350
 
-Test what was left installed, with no experiment firmware. Follow [R9 tonight](R9-NIGHT.md). Verify identities, power-on or reset mode, no PC commands or clock dependency for the player, deliberate Play, kit velocities, held Reed, scene change, separate Delta answer, SD source, volume, Panic, fresh restart and final silence. Distinguish a real APC, Bravo replay and injection. Distinguish a reset with PC power from a real power-only cold boot. Check recovery and idle without altering builds. Provide Jill a one-page field checklist and results including unknowns and exact installed versions. Release before departure. Keep the panel frozen thereafter.
+Test what was left installed, with no experiment firmware. Follow [R9 tonight](R9-NIGHT.md). Verify identities, power-on or reset mode, no PC commands or clock dependency for the player, deliberate Play, kit velocities, held Reed, scene change, separate Delta answer, USB instrument source, volume, Panic, fresh restart and final silence. Follow the player card on the unchanged build. For each installed sampler format, browse on the OLED, play a short and a sustained note at two velocities, change sounds and check release. Identify any missing format, control or proof. Distinguish a real APC, Bravo replay and injection. Distinguish a reset with PC power from a real power-only cold boot. Check recovery and idle without altering builds. Provide Jill a one-page field checklist and results including unknowns and exact installed versions. Release before departure. Keep the panel frozen thereafter.
 
 ## R112 | usb-descriptors | M | Measure the USB sound card beside MIDI traffic
 
@@ -959,6 +959,40 @@ Resources bench rp2350
 Follow [R9 tonight](R9-NIGHT.md) after exclusive release. Run R132 on Alpha with the trusted pack as separate stored objects. Jill authorizes one new folder for the R132 pack on the verified R103 USB stick. Follow the [single-writer and reread procedure](R9-NIGHT.md#browse-more-instruments-than-fit-in-ram), preserve every existing file and close the writer before playing. Prefer the actual USB reader. Use a read-only flash store as an independent comparison or fallback. A prelinked voice, a preset flip and a host-fed simulation cannot demonstrate external loading. Verify package bytes against the independent build manifest before activation. Keep the executable test opt-in, with a built-in fallback, Panic and a proven recovery route.
 
 With one unchanged player, hold an old chord, select a new instrument during the piece, play new notes and let both tails finish. Force eviction and return to the first sound. Time real fetch, linking, activation and the first correct sample separately. Repeat with the strongest proven R112 combination, then simulate late or missing media and verify uninterrupted fallback. Report the first failing load, missed deadlines, late notes, peak SRAM, safe polyphony and whether preloading was needed. Distinguish flash and USB results and hand a conservative, optional mode to R110. Keep the travel install independent.
+
+## R134 | mmedia | L | Turn a USB library into playable SoundFont and Decent Sampler presets
+
+Requires R12 R14 R46 R76
+
+Helpful R98 for compact fallback and R113 for display limits.
+
+Resources offline
+
+Build a small portable C++ reader for Alpha using the [USB sampler plan](R9-NIGHT.md#play-the-usb-library). Reuse R12 indexing and the existing sampler. Walk a large file-backed library incrementally, read the selected SF2 preset or loose .dspreset plus its relative WAVs, and prepare playable regions without a browser or a conversion of the whole library. Keep memory bounded by the selection. Support long names, nested folders, repeated names and fragmented reads. Validate formats, boundaries, source changes and missing assets. Report unsupported features per preset.
+
+Test both formats with short hits, long tails, velocity layers and multi-region sustains. Compare region choices, pitch, loops, pedal and releases against the reference. Exercise the measured 34 ms per 2 KiB case and longer delays. Provide a small original loose preset and WAVs as a fallback fixture. Pin the reader, reference tests, memory and timing, build commands and a minimal Alpha example early for APC. Offline fixtures only.
+
+## R135 | apc-emulator | M | Browse and play USB instruments from the APC and OLED
+
+Requires R94 R105 R113
+
+Helpful R12 R76 for playable voices and R107 for other scene controls.
+
+Resources offline
+
+Give APC Live a playable file and preset browser with R113’s nonblocking OLED and the [USB sampler plan](R9-NIGHT.md#play-the-usb-library). Use completed fixtures of both formats. Rehearse a deep folder, long and duplicate names, many presets, Bank and Program, scrolling, cancel, busy, ready, error, retry and return to built-in sounds. Distinguish highlighted from sounding, preserve the current instrument until the new selection is ready, and keep the keyboard, note releases, sustain and Panic working throughout. Test an absent OLED and slow storage. Supply a cross-build, simulated display, MIDI replay, compact reader adapter and exact gestures for R136 and R110. Keep the existing transport and pages usable.
+
+## R136 | apc-emulator | L | Play both sample formats live from the real USB stick
+
+Requires R95 R105 R134 R135
+
+Helpful R103 for the verified drive and reader, R102 for Bravo and R112 for hub capacity.
+
+Resources bench rp2350
+
+Follow [the USB sampler plan](R9-NIGHT.md#play-the-usb-library). After exclusive release use Alpha to discover Jill’s original library on the R103 stick. Check beyond the first three SoundFonts. Prefer her complete Decent Sampler presets. Only if none is present, Jill allows a separate unused folder containing the original R134 example. Preserve all originals and identify any substitute. Use the actual USB files on Alpha, with the PC out of the loading and rendering path.
+
+Browse, select and play both formats on one build. Verify the OLED and live MIDI path, short and long samples, simple and complex instruments, real sample provenance and safe switching under sustain. Compare preload to sustained reads beyond the resident window. Try the R112 sound card alongside MIDI and loading where feasible. If it limits playback, isolate the bottleneck and prove the strongest playable mode digitally. Hand R110 the pinned build, live controls, limits and recovery. Keep private sounds out of published artifacts and return the panel silent.
 
 ## R49 | probe-hub | L | Qualify four matching ports on a spare probe
 
@@ -1200,7 +1234,7 @@ Jill has the WeAct in hand. Give her a single installable UF2 with the six Studi
 
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
-Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133
+Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136
 
 Resources bench rp2350
 
