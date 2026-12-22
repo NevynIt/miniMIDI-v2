@@ -149,6 +149,8 @@ struct Reader {
   // Public entry points are defined in reader.hpp. Use static storage.
   unsigned reads{}, transferred{};
   uint8_t lo = 0, hi = 127; // optional inclusive keyboard window
+  Error page(IO, const char *, unsigned first, uint32_t generation, Info *items,
+             unsigned capacity, unsigned &written);
   Error describe(IO, const char *, unsigned ordinal, uint32_t generation,
                  Info &);
   Error load(IO, const char *, unsigned ordinal, uint32_t generation,

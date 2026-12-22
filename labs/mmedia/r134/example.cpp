@@ -1,7 +1,7 @@
 // Minimum loading side. Compile every TU with -DR12_PAGES=16 -DR14.
 // Feed only an idle slot. Never copy a primed Player or touch the live cache
 // on this thread. Publish completion to the render thread with release/acquire.
-#include "adapter.hpp"
+#include "reader.hpp"
 #ifdef R134_FATFS
 #include "fatfs.hpp"
 r134::Fat volume;
