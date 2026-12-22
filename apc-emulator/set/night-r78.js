@@ -636,8 +636,7 @@ async function openNightCard(engine, show) {
   root.append(css);
   tracks.forEach((b, i) => (b.querySelector(".cap").dataset.index = i + 1));
   css.textContent +=
-    ".key:after{content:'';position:absolute;bottom:2%;left:10%;width:80%;height:4px;background:var(--side);border-radius:8px}.key.demo{box-shadow:inset 0 0 0 4px #21caac}.pad.demo{outline:2px solid white}";
-  const piano = [...root.querySelectorAll(".key")];
+    ".key.demo{box-shadow:inset 0 0 0 4px #21caac}.pad.demo{outline:2px solid white}";
   const engine = NightSet(await createNightSet());
   const persist = await openNightCard(engine, (v) => text($("#cardStatus"), v));
   $("#mount").append(device);
@@ -918,16 +917,7 @@ async function openNightCard(engine, show) {
         "Main",
       ];
       knobs.forEach((el, j) => text(el, showing ? names[j] : "K" + (j + 1)));
-      piano.forEach((btn) =>
-        btn.style.setProperty(
-          "--side",
-          !showing
-            ? "transparent"
-            : 48 + device.octave * 12 + Number(btn.dataset.index) < s.split
-              ? "#2b83ef"
-              : "#ffbd23"
-        )
-      );
+      device.setKeyLights(n => [n < s.split ? "#2b83ef" : "#ffbd23"]);
     }
     pads.forEach(({ b, cap }) =>
       cap.classList.toggle("inverse", s.leds[Number(b.dataset.note) * 3] < 149)

@@ -188,6 +188,7 @@
     put("#hint", help);
   }
   function paint() {
+    apc.setKeyLights(new Uint8Array(m.HEAP16.buffer, m._keyLights(0), 73));
     const panic = !!st(2),
       page = st(0),
       open = page === 14,

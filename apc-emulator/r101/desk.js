@@ -29,6 +29,7 @@
     if (node.textContent !== value) node.textContent = value;
   }
   function paint() {
+    apc.setKeyLights(new Uint8Array(m.HEAP16.buffer, m._keyLights(0), 73));
     const playing = state(0), panic = state(1), show = state(2), cursor = state(3), page = state(6);
     const bar = Math.min(7, Math.floor(cursor / 96000));
     const guide = panic ? ["Panic is latched", "Press Play to restart. Stop before choosing Rehearse again."]

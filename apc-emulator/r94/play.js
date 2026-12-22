@@ -42,6 +42,7 @@
   const numbers = replay.presets.map((p) => [p.heat, p.tone, p.level]);
   const values = (s) => [s.drive, s.tone, s.level];
   const device = $("apc-key-25");
+  device.setKeyLights("pitch");
   const current = (id) => unit.state().peers[id];
   const style = add(device.shadowRoot, "style");
   style.textContent = `

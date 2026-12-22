@@ -1509,6 +1509,23 @@ SOFTWARE.
     <div class="line row"><select id="filter" aria-label="Log port"></select><button id="probe">Send seven events</button><button id="clear">Clear</button><button id="csv">Save CSV</button></div>
     <div id="stats"></div><div id="journal"></div>
   </details>
+  <details class="panel" id="crossing">
+    <summary>R171 · Crossing v1 across nine targets</summary>
+    <p><strong>59 events and 400,000 stereo frames matched</strong> in the offline reference tests. An Android emulator save opened in the Linux ARMv6 player under QEMU. Android’s host engine reopened the instrument edit and recovered the original loop.</p>
+    <p>Steps 4 → 5 and 8 → 9 advanced the four-row view. The overview stayed on all 32 steps. A held edit kept its original note.</p>
+    <p>The expanded simulations could print a one-second loop and overdub it. The shipped RAM limits are 700 ms on WeAct and 100 ms on RP2040-Zero and YD-RP2040. No hardware was tested.</p>
+  </details>
+  <details class="panel" id="parity">
+    <summary>R158 · A keyboard swap, frame by frame</summary>
+    <p>We replayed a held chord through virtual keys and a captured APC Key 25 configuration. Both took the same path through Soft Keys and a switchable filter.</p>
+    <ol>
+      <li><b>0 ms</b> · Roll C, E and G. Press sustain, then lift E.</li>
+      <li><b>300 ms</b> · Unplug. C and G release before the pedal lifts.</li>
+      <li><b>550 ms</b> · Play high C on the reconnected keyboard. The saved channel map still works.</li>
+    </ol>
+    <p><strong>48,000 stereo frames matched</strong> in each comparison, dry and filtered. A separate Tines, Cascade and drum kit replay matched after a save and reload. Panic held silence for 2,508 frames.</p>
+    <p>Offline digital tests at 48 kHz. USB traffic was simulated. No hardware timing was measured.</p>
+  </details>
   <footer>
     <span>miniMIDI &nbsp;/&nbsp; Patchbay</span>
     <a id="night-ferry" hidden href="./artifacts/Night-Ferry.html" target="_blank" rel="noopener">Play Night Ferry ↗</a>

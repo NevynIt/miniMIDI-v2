@@ -21,6 +21,17 @@ else if (typeof define === 'function' && define['amd'])
 // own read and dispatch instead of importing this or building stock.js.
 (function () {
   "use strict";
+  // Keys can reach Bass, Pluck, Reed, Pad and Kit directly or via Thru.
+  const colours = [41, 13, 21, 53, 5];
+  globalThis.surfaceKeyLights = routes => {
+    const lights = new Uint8Array(73);
+    const live = state => state === 1 || state === 2;
+    const thru = live(routes[0][6]);
+    colours.forEach((colour, i) => {
+      if (live(routes[0][i]) || (thru && live(routes[9][i]))) lights[i] = colour;
+    });
+    return lights;
+  };
   globalThis.createSurfaceSession = async function (factory = createSurfaceEngine) {
     const m = await factory();
     m._init();
@@ -596,6 +607,8 @@ globalThis.bindFiles = function ({ device, session, surface, virtual, isVirtual 
     let first = 0, half = 0;
     return { title: "Lanes", draw(ctx) {
       const { state: s } = ctx;
+      // Eight steps across, independent of the four-track bank.
+      if (s.playing) half = s.step >= 8 ? 8 : 0;
       const pads = list(32, i => {
         const t = first+Math.floor(i/8), j = half+i%8, lane = s.tracks[t];
         const note = lane.steps[j], taken = lane.takes[j], playing = s.playing && lane.step === j;
@@ -617,7 +630,7 @@ globalThis.bindFiles = function ({ device, session, surface, virtual, isVirtual 
       const knobs = faders(ctx).slice(0,7);
       knobs.push(ctx.shift ? tempo(ctx) : faders(ctx)[7]);
       return { pads, tracks: trackButtons(ctx), knobs, lead: "Four lanes", sub: half ? "9–16" : "1–8",
-        help: "Tap across four tracks at once. Each row owns eight steps. The first four bottom pads switch tracks and beats.",
+        help: "Tap across four tracks at once. Each row owns eight steps. Playback follows time. Use the bottom row to change tracks or browse beats when stopped.",
         hint: "The last four bottom pads mute visible lanes. Switch back to Steps to tune a note. K8 sets Main. Shift + K8 sets tempo.",
         heading: "Notes per pattern", info: s.tracks.map(t => info(t.name, t.slots[t.slot])) };
     }};
@@ -806,7 +819,7 @@ globalThis.bindFiles = function ({ device, session, surface, virtual, isVirtual 
     const descriptions = [
       "Tap a crossing to route a source. Shift + ▲ or ▼ chooses the first or second set of five inputs.",
       "Hold a step and play a note to set its pitch. K1–4 edit pitch, velocity, gate and chance.",
-      "Toggle a step in one of four lanes. The bottom row switches track and beat groups or mutes a lane.",
+      "Toggle a step in one of four lanes. The beat group follows playback. Browse when stopped, switch tracks or mute a lane.",
       "Tap a clip to launch it. Hold Shift for rows 5–8. The bottom row launches a scene across all tracks.",
       "Tap a level in each strip. Mute below. Shift + Pan assigns the encoders. K8 always changes Main.",
       "Toggle left, right, Echo and Room routes per strip. The bottom row mutes a strip.",
@@ -1836,6 +1849,7 @@ globalThis.bindFiles = function ({ device, session, surface, virtual, isVirtual 
   let previousFile;
   function paint(view) {
     const { ui: u, state: s, files: f, name } = view;
+    device.setKeyLights(surfaceKeyLights(s.routes));
     const choosing = !!u.selecting,
       online = u.panel && u.keybed;
     const target = u.candidate < 0 ? u.page : u.candidate;

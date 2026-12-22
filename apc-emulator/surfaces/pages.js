@@ -221,6 +221,8 @@
     let first = 0, half = 0;
     return { title: "Lanes", draw(ctx) {
       const { state: s } = ctx;
+      // Eight steps across, independent of the four-track bank.
+      if (s.playing) half = s.step >= 8 ? 8 : 0;
       const pads = list(32, i => {
         const t = first+Math.floor(i/8), j = half+i%8, lane = s.tracks[t];
         const note = lane.steps[j], taken = lane.takes[j], playing = s.playing && lane.step === j;
@@ -242,7 +244,7 @@
       const knobs = faders(ctx).slice(0,7);
       knobs.push(ctx.shift ? tempo(ctx) : faders(ctx)[7]);
       return { pads, tracks: trackButtons(ctx), knobs, lead: "Four lanes", sub: half ? "9–16" : "1–8",
-        help: "Tap across four tracks at once. Each row owns eight steps. The first four bottom pads switch tracks and beats.",
+        help: "Tap across four tracks at once. Each row owns eight steps. Playback follows time. Use the bottom row to change tracks or browse beats when stopped.",
         hint: "The last four bottom pads mute visible lanes. Switch back to Steps to tune a note. K8 sets Main. Shift + K8 sets tempo.",
         heading: "Notes per pattern", info: s.tracks.map(t => info(t.name, t.slots[t.slot])) };
     }};
