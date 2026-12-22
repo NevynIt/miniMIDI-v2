@@ -1,0 +1,32 @@
+Offline start in 0.39s
+Edited and reopened light
+Edited and reopened glass
+Edited and reopened train
+Edited and reopened ferry
+Edited and reopened tide
+Edited and reopened afterglow
+bank 0 3
+installed 1 0 0xebfb9e2d
+installed 1 1 0x951889b4
+installed 1 2 0x2ff58109
+bank 1 3
+installed 2 0 0xf53b3006
+installed 2 1 0x6760d7e2
+installed 2 2 0x3a401f92
+bank 2 5
+installed 3 0 0x4cee11b8
+installed 3 1 0x89d0dacf
+installed 3 2 0xc88540b7
+installed 3 3 0xe64b960f
+installed 3 4 0xa7ab707d
+bank 3 4
+installed 4 0 0xad0b795a
+installed 4 1 0xed6294de
+installed 4 2 0x1a0f0834
+installed 4 3 0x95e4f3c0
+project 24286 [804618505, 977280914, 2813030525, 2514809792]
+bank 4 3
+installed 5 0 0x98e6f616
+installed 5 1 0x22141f68
+installed 5 2 0xbf17c0bf
+Studio WASM passed · live console, projects, boot recall and teardown

@@ -54,10 +54,17 @@ def run(site):
             assert page.is_hidden("#plug") and page.is_hidden("#usbLoad")
             assert page.evaluate("grants") == 0
             assert status()["renderMs"] > 0
-            page.click("#listen")
-            page.wait_for_function("!signal.value && !signalR.value")
-            page.click("#listen")
-            page.wait_for_function("signal.value > 0.02 && signalR.value > 0.02")
+            if page.is_visible("#listen"):
+                page.click("#listen")
+                page.wait_for_function("!signal.value && !signalR.value")
+                page.click("#listen")
+                page.wait_for_function("signal.value > 0.02 && signalR.value > 0.02")
+            else:
+                # The portable page gates the output after the stereo meters.
+                for enabled in (True, False):
+                    page.click("#mm-sound")
+                    assert page.evaluate("mmSound.enabled") == enabled
+                    assert page.get_attribute("#mm-sound", "aria-pressed") == str(enabled).lower()
             # Test the actual console and background scheduler before the
             # complete shared bench sequence resets the scene and edits it.
             tab("lua")

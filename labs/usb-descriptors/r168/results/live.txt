@@ -1,0 +1,6 @@
+1 Quiet start, Main 4 6 roles, duplicate refused, Player 86496 bytes
+2,5 Capacity: Disable another instrument to free memory held audio retained, bad open retained, stale ticket refused
+3 Applied Steps and Detail LEDs at 4/5/8/9/32/1/24/3, stopped beat index 6
+4 Live record, free, overdub, reopen and undo preserved all 48000 stereo frames
+6 Missing Dusk.wav retained g3, exact g4 Hybrid export 505342
+14 surface pages, independent Detail, 61 keys, pedal, split, gain and MIDI route persisted. Partial transfer rejected.
