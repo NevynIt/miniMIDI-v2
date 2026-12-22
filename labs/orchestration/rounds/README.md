@@ -1,10 +1,14 @@
 # miniMIDI experiment queue
 
+[Nine-build integration · R156–R171](PARITY.md) · [Watchdog handoff](PARITY-WATCH.md)
+
 **Only Jill starts or resumes rounds.** She can ask the coordinator or tell a lab directly. Up to four independent rounds can run alongside a fifth reserved exclusively for the standalone RP2040-PiZero. Each has one active claim and one distinct owner. Finish or pause the requested work, report to Jill and stop.
 
 **The physical bench remains exclusive.** One owner at a time may use the multi-board bench and one the isolated RP2350. A combined setup reserves both. The [standalone RP2040-PiZero](R9-NIGHT.md#standalone-rp2040-pizero) has its own exclusive `pizero` reservation. Other work can run offline. The primary ledger checks these reservations under the claim lock. Check the [bench handback](../../environment/BENCH.md) before any hardware work.
 
 [Dependency map](MAP.md) · [Target boards](TARGET.md) · [Ordered briefs](PLAN.md) · [Sampler study](SAMPLER.md) · [Bench](../../environment/BENCH.md) · [Ownership](../../ORCHESTRATION.md#proposed-ownership)
+
+R154 covers standalone Android verification. Longer-term scope · [Android phone and APC over one USB cable](ANDROID-PORTABLE.md)
 
 ## What Jill can say
 
