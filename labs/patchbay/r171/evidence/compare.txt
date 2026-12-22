@@ -1,0 +1,18 @@
+Runtime, actions, replay and input media match in all five source bundles.
+Matched rebuilt 4 UF2, 2 Linux packages and Studio HTML to delivery bytes.
+events.bin 708 f3b17c12d89c74f8b853597d37d84458ec65adff19156650c3eae969822d3545
+take.pcm 1600000 ea5a3269d34e4f38edc3ef00eacf6364f5ebf917cc2ed788fce35db82197299d
+After.mmp 505342 82d58b88ee2561b37da85843e91e55e519cf6a9188693e7ef3e4ba722e493330
+Return.mmp 505342 7f4221909c38c52b29cd113e16a18a382d56429bf6afec7c80726da872924230
+All six lap boundaries zero, CRC32 6faba003 / 9e9292f9. Quiet start and Panic, then signal.
+PiZero native exact events, stereo, generation 3 and 4
+WeAct native exact events, stereo, generation 3 and 4
+Zero native exact events, stereo, generation 3 and 4
+YD native exact events, stereo, generation 3 and 4
+Room WASM exact events, stereo, generation 3 and 4
+Studio WASM exact events, stereo, generation 3 and 4
+Linux ARMv6 exact events, stereo, generation 3 and 4
+Linux ARM64 exact events, stereo, generation 3 and 4
+Android JNI exact events, stereo, generation 3 and 4
+Android AVD (supplied) exact events, stereo, generation 3 and 4
+Shipped R166 RAM pairs fit 33600 / 4800 / 4800 frames. Longer write refused. Full flash replay is separate.

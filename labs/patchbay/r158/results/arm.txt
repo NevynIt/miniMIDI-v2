@@ -1,0 +1,21 @@
+12.2.1
+   text	   data	    bss	    dec	    hex	filename
+   9420	   1680	   8144	  19244	   4b2c	../build-r158/cortex-m0plus.o
+00001532 00003652 B buffers
+00000000 00000004 B decoder
+00005184 00002960 B patchbay
+00000004 00001526 B section
+00000000 00001676 D staged
+graph.hpp:515:8:r158::Code r158::Graph::attach(r158::Info, r158::IO, r158::Ticket&)	200	static
+graph.hpp:180:13:r158::Code r158::validate(const Project&, const uint32_t*)	192	static
+graph.hpp:618:8:r158::Code r158::Graph::detach(r158::Ticket, r158::Frame)	152	static
+   text	   data	    bss	    dec	    hex	filename
+   8950	   1680	   8142	  18772	   4954	../build-r158/cortex-m33.o
+00002960 00003652 B buffers
+00008138 00000004 B decoder
+00000000 00002960 B patchbay
+00006612 00001526 B section
+00000000 00001676 D staged
+graph.hpp:515:8:r158::Code r158::Graph::attach(r158::Info, r158::IO, r158::Ticket&)	200	static
+graph.hpp:180:13:r158::Code r158::validate(const Project&, const uint32_t*)	184	static
+graph.hpp:618:8:r158::Code r158::Graph::detach(r158::Ticket, r158::Frame)	160	static
