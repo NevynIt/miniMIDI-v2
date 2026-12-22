@@ -100,8 +100,9 @@ const sound=(()=>{
         $('listenStatus').textContent='Preview unavailable.';
         return;
       }
-      const buffer=ctx.createBuffer(1,samples.length,48000);
+      const buffer=ctx.createBuffer(clip.right?2:1,samples.length,48000);
       buffer.copyToChannel(samples,0);
+      if(clip.right)buffer.copyToChannel(clip.right(),1);
       const source=ctx.createBufferSource();
       source.buffer=buffer;
       source.connect(master);

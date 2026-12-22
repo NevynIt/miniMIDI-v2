@@ -1,0 +1,37 @@
+.units114{padding-bottom:var(--pad);gap:22px}
+.units114list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;position:relative}
+.units114list button{display:grid;align-content:center;justify-content:stretch;grid-template-columns:auto 1fr;gap:12px 16px;justify-items:start;text-align:left;background:#24302e;border-radius:13px;border:1px solid #53615c;padding:22px 18px;font:500 13px var(--mono);color:#c3d1c9}
+.units114list button[aria-pressed=true]{background:#163e30;border-color:var(--mint);color:var(--mint)}
+.units114list button:hover{border-color:white;color:white}
+.units114list button svg{align-self:center;width:40px;height:40px;stroke-width:1.35}
+.units114list strong{display:block;color:white;font:650 clamp(20px,2vw,27px) Space,sans-serif;letter-spacing:-.03em}
+.units114list b{grid-column:2;font-weight:500}
+.bytes114{border-top:1px solid #4b5851;padding-top:18px;color:#c0cac5;font-size:14px}
+.bytes114 strong{font:500 14px var(--mono);color:#fff}
+.bytes114 code{display:block;max-width:100%;margin:12px 0;color:var(--mint);letter-spacing:.03em;font:500 clamp(14px,1.4vw,20px)/1.6 var(--mono)}
+.sectorInput label{display:block}
+#lba114{width:100%;margin:9px 0 2px;background:#faf9f5;border:1px solid var(--line);border-radius:8px;font:500 17px var(--mono);padding:9px 12px;color:var(--ink);cursor:text}
+.buttons114{display:flex;gap:10px;flex-wrap:wrap}
+.buttons114 button{flex:1;padding-inline:12px}
+#message114{font-size:14px;color:#46534a;min-height:2.9em}
+#drivesView .hint{font-size:15px;max-width:87ch}
+@media(min-width:1011px) and (max-width:1320px){nav{gap:16px}.brand span{display:none}.headActions{gap:10px}}
+@media(max-width:970px){.units114list button{padding:16px;gap:8px}.units114list button svg{width:28px;height:28px}}
+@media(max-width:600px){
+ nav{gap:4px}nav a{font-size:clamp(11px,3vw,14px)}
+ .units114list{grid-template-columns:1fr;gap:8px}
+ .units114list button{grid-template-columns:auto 1fr auto;align-items:center;font-size:12px;padding:13px}
+ .units114list b{grid-column:3}
+ .units114list strong{font-size:18px}
+ .units114{gap:15px}
+ #launcherZip{margin-top:9px;font-size:12px;padding-inline:10px}
+ .bytes114 code{font-size:15px;max-width:26ch}
+}
+.trace121{gap:12px;padding-bottom:22px}
+#plot121{width:100%;height:138px;position:relative;background:repeating-linear-gradient(to top,#65736d60 0 1px,transparent 1px 14.286%)}
+#plot121 path{stroke:var(--mint);stroke-width:2;fill:none;vector-effect:non-scaling-stroke}
+#plot121 line{stroke:#ffb25f;stroke-width:2;vector-effect:non-scaling-stroke}
+#peak121{color:#fff;text-decoration:underline;text-underline-offset:4px}
+#proof121{min-height:6em}
+.zip121{color:#12624b;font-weight:650;text-underline-offset:4px}
+#read121{margin:4px 0}

@@ -1,0 +1,22 @@
+cmake_minimum_required(VERSION 3.20)
+project(r114_wire LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 20)
+get_filename_component(b "${CMAKE_BINARY_DIR}/.." ABSOLUTE)
+set(t "${b}/tinyusb-next/src")
+set(l "${b}/source/labs")
+set(seq "${l}/sequencer")
+set(bay "${l}/patchbay")
+set(live "${l}/apc-emulator/performance")
+add_executable(wire wire.cpp ../disk.cpp "${bay}/src/engine.cpp"
+  "${seq}/src/editor.cpp" "${seq}/src/transport.cpp" "${seq}/src/player.cpp" "${seq}/src/record.cpp"
+  "${t}/tusb.c" "${t}/common/tusb_fifo.c" "${t}/device/usbd.c"
+  "${t}/class/audio/audio_device.c" "${t}/class/midi/midi_device.c" "${t}/class/msc/msc_device.c" "${t}/class/cdc/cdc_device.c")
+target_compile_definitions(wire PRIVATE R114_MODEL=1 PATCHBAY_FIXED16=1)
+target_include_directories(wire PRIVATE "${seq}/include" "${bay}/include" "${live}")
+add_executable(partial partial.cpp ../disk.cpp)
+add_executable(card card.cpp ../disk.cpp)
+foreach(target wire partial card)
+  target_include_directories(${target} PRIVATE . .. "${t}" "${b}" "${l}/usb-descriptors")
+  target_compile_options(${target} PRIVATE -UNDEBUG -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer)
+  target_link_options(${target} PRIVATE -no-pie -fsanitize=address,undefined)
+endforeach()

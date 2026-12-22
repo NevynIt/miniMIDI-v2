@@ -1,0 +1,54 @@
+<section id="drivesView" aria-label="Two read-only USB drives" hidden>
+<div class="grid">
+  <div class="display trace121">
+    <div class="cap"><h2><svg aria-hidden="true"><use href="#pulse"/></svg>Copy time</h2><span class="badge">16 KiB per read</span></div>
+    <svg id="plot121" role="img" viewBox="0 0 1024 160" preserveAspectRatio="none"><path/><line y1="0" y2="160"/></svg>
+    <div class="bankLegend"><span>0 MiB</span><span>0 – 70 ms</span><span>16 MiB</span></div>
+    <div class="bankProof"><label for="read121">Read <b id="num121"></b></label><b id="ms121"></b><button class="plain" id="peak121">Slowest read</button></div>
+    <input id="read121" type="range" min="1" max="1024" value="1">
+  </div>
+  <aside class="panel setup">
+    <h2>Second drive</h2>
+    <fieldset><legend>Measured image</legend><div class="seg" id="source121"></div></fieldset>
+    <p id="proof121" class="hint" aria-live="polite"></p>
+    <a class="zip121" href="https://ai.dweomyr.it/minimidi/mmedia/R115.zip" download>Get R115 Studio · 10 MB ZIP</a>
+  </aside>
+</div>
+<div class="metrics panel" id="stats121" aria-live="polite"></div>
+<section class="panel detail">
+  <h2>Play Night Keys offline</h2>
+  <p class="hint">Unzip the studio and open miniMIDI / R115-01 / START.HTM. Play the D minor chord, then set Attack to 127 and Release to 0. Compare Browser and Alpha simulation in the preview menu. Both stereo takes matched Alpha’s digital output.</p>
+  <p class="hint">The small Night keys ZIP contains the independent flash launcher. Try ejecting either disk below in the R114 sector simulator.</p>
+</section>
+<div class="grid">
+  <div class="display units114">
+    <div class="cap"><h2><svg><use href="#usb"/></svg>Alpha USB</h2><span class="badge">Read only</span></div>
+    <div class="units114list" role="group" aria-label="Select a disk">
+      <button id="flash114" aria-pressed="false"><svg><use href="#disk"/></svg><span>Unit 0 · Flash<strong>MMLAUNCH</strong></span><b id="sizeFlash"></b></button>
+      <button id="card114" aria-pressed="true"><svg><use href="#sd"/></svg><span>Unit 1 · Test card<strong id="nameCard">SIMCARD</strong></span><b id="sizeCard"></b></button>
+    </div>
+    <div class="bytes114">
+      <div class="cap"><strong id="where114"></strong><span>First 16 bytes</span></div>
+      <code id="hex114"></code>
+      <p id="sector114"></p>
+    </div>
+  </div>
+  <aside class="panel setup">
+    <div class="cap"><h2>Read a sector</h2><button class="plain" id="reset114"><svg><use href="#icoReset"/></svg>Reset</button></div>
+    <fieldset><legend>Start Alpha with</legend><div class="seg" id="mode114"></div></fieldset>
+    <div class="sectorInput">
+      <label for="lba114">Sector number</label>
+      <input id="lba114" type="number" step="1" min="0" max="831" value="0">
+      <div class="ticks"><button id="first114">First</button><button id="partition114">Partition start</button><button id="last114">Last</button></div>
+    </div>
+    <div class="buttons114"><button class="border" id="write114">Try a write</button><button class="hot" id="eject114">Eject disk</button></div>
+    <p id="message114" role="status"></p>
+  </aside>
+</div>
+<div class="metrics panel" id="results114"></div>
+<section class="panel detail">
+<div class="cap"><h2>Take Night keys with you</h2></div>
+<p class="hint">Download the flash files, unzip MMLAUNCH and open START.HTM. Play the phrase or use A S D F G on your keyboard. It runs offline, even without a card.</p>
+<p class="hint">SIMCARD contains generated test sectors. The final sector shows why exporting a whole card can reveal bytes beyond its filesystem. The R121 USB test kept the stick private.</p>
+</section>
+</section>

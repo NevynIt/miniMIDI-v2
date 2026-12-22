@@ -96,6 +96,73 @@ async function fit(p,width){
     await p.click('#reset');assert.equal(await text('#status'),'Stable');
     assert.equal((await downloads(p,'#export')).toString(),fs.readFileSync('../r13/trace.csv','utf8').split('\n')
       .filter(x=>x.startsWith('source,')||x.startsWith('wav,8,')).join('\n')+'\n');
+    await p.click('#linkMedia');await p.waitForSelector('#mediaView');
+    await p.check('#drive140 [value="1"]');
+    assert.match(await text('#metrics138'),/344,932/);
+    assert.match(await text('#explain138'),/333,102/);
+    await p.check('#drive140 [value="0"]');
+    assert.match(await text('#metrics138'),/559,729/);
+    assert.match(await text('#voices140'),/Alpha USB/);
+    await p.selectOption('#patch140',{index:5});
+    await p.selectOption('#notes140','7');
+    assert.match(await text('#voices140'), /Alpha USB · 3 of 3 passed/);
+    assert.match(await text('#traffic140'), /passed 3 of 3/);
+    await p.selectOption('#notes140','8');
+    assert.match(await text('#voices140'), /Alpha USB · 0 of 3 passed/);
+    await p.selectOption('#mode140',{index:1});
+    assert.match(await text('#voices140'), /Alpha USB · 3 of 3 passed/);
+    await p.selectOption('#mode140',{index:3});
+    assert.equal(await p.isDisabled('#notes140'),true);
+    await p.selectOption('#pages140','8');
+    assert.equal(await p.isDisabled('#cue140'),true);
+    await p.selectOption('#pages140','64');
+    assert.equal(await p.isDisabled('#cue140'),false);
+    await p.check('#cache138 [value="1"]');assert.match(await text('#metrics138'),/559,557/);
+    await p.selectOption('#pattern138','4');
+    assert.match(await text('#explain138'),/280,527/);
+    assert(await p.isDisabled('#cache138 input[value="0"]'));
+    await p.selectOption('#pattern138','5');
+    await p.check('#load138 [value="0"]');assert.match(await text('#metrics138'),/547,011/);
+    await p.selectOption('#pattern138','3');
+    await p.selectOption('#pattern138','1');
+    await p.click('#help');await p.waitForSelector('#aboutMedia:visible');await p.keyboard.press('Escape');
+    for(const w of [...sizes,564,851,1161,1361])await fit(p,w);
+    const tide=await downloads(p,'#kit138');
+    await p.check('#volume138 [value="0"]');
+    assert.match(await text('#result138'),/USB model/);
+    assert.deepEqual(tide,await downloads(p,'#kit138'));
+    fs.writeFileSync(path.join(tmp,'tide.zip'),tide);
+    fs.writeFileSync(path.join(tmp,'logs.zip'),await downloads(p,'#export138'));
+    execFileSync('python3',['-c',`import hashlib,sys,zipfile
+from pathlib import Path
+base=Path(sys.argv[1])
+with zipfile.ZipFile(base/'tide.zip') as z:
+  assert z.testzip() is None
+  assert hashlib.sha256(z.read('Tide/TIDE.WAV')).hexdigest()=='8c99d1bae130bb2fad48110573ff644143e3051c73863d11e30a66dba696c1cb'
+  assert hashlib.sha256(z.read('Tide/Tide.dspreset')).hexdigest()=='a78d20c1176be1aa03a6b85998d96f4dd4dfb4837244c07895957ac5ccf8fef1'
+with zipfile.ZipFile(base/'logs.zip') as z:
+  assert z.testzip() is None
+  for f in z.namelist():
+    assert f.startswith(('r138/','r140/')) and '/pi/' not in f
+    assert z.read(f)==(Path('..')/f).read_bytes()
+  z.extractall(base/'evidence')
+import subprocess
+subprocess.run([sys.executable,'-B',base/'evidence/r140/report.py'],check=True,stdout=subprocess.DEVNULL)
+for name in ['summary.csv','scores.csv']:
+  assert (base/'evidence/r140/results'/name).read_bytes()==(Path('../r140/results')/name).read_bytes()`,tmp]);
+    await p.click('#linkBank');await p.waitForSelector('#bankView');
+    assert.match(await text('#bankMetrics'),/313\.479/);
+    await p.check('#bankTake [value="2"]');
+    assert.match(await text('#bankMetrics'),/313\.474/);
+    await p.check('#bankSize [value="1"]');
+    assert.match(await text('#bankMetrics'),/1280\.028/);
+    await p.check('#bankTake [value="1"]');
+    assert.match(await text('#bankMetrics'),/1280\.026/);
+    for(const w of [...sizes,466,851,1161,1321])await fit(p,w);
+    await p.click('#help');await p.waitForSelector('#aboutBank:visible');await p.keyboard.press('Escape');
+    const kit103=await downloads(p,'#bankZip');
+    assert.equal(require('node:crypto').createHash('sha256').update(kit103).digest('hex'),
+      'ac62309f0e3d6e567235e80166f3b8ad37a7110997cd6d7561bd43f29c6f716e');
     await p.click('#linkUSB');await p.waitForSelector('#files button');
     for(const w of sizes){
       await fit(p,w);
@@ -320,7 +387,13 @@ for version, expected in json.loads(Path('../r65/results.json').read_text())['ma
     await p.waitForURL('https://lab.invalid/minimidi');
     await p.context().setOffline(true);
     await p.goto(pathToFileURL(path.resolve('build/Object-Store.html')).href);
-    await fit(p,390);await p.click('#linkUSB');await p.waitForSelector('#files button');
+    await p.click('#linkMedia');await fit(p,390);
+    assert.deepEqual(tide,await downloads(p,'#kit138'));
+    console.log('Passed R140 voice comparison, R138 matched reads, SD/USB saves, evidence, parity and offline kit.');
+    await p.click('#linkBank');await fit(p,390);
+    assert.deepEqual(await downloads(p,'#bankZip'),kit103);
+    console.log('Passed R103 four measured loads, help, live ZIP and offline ZIP.');
+    await p.click('#linkUSB');await p.waitForSelector('#files button');
     await p.click('#linkSaves');await p.waitForSelector('#preview:enabled');
     await write(0,false);assert.deepEqual(await downloads(p,'#savedZip'),renamed);
     await p.click('#linkRestore');await p.waitForSelector('#accept91:enabled');

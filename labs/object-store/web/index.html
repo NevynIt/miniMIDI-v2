@@ -33,7 +33,10 @@
 <header><div class="wrap head">
 <a class="brand" href="@HOME@" aria-label="miniMIDI Labs index"><img src="@ICON@" alt=""><strong>miniMIDI</strong><span>Labs</span></a>
 <nav aria-label="Experiments">
+<a href="#media" id="linkMedia"><svg><use href="#file"/></svg>File API</a>
 <a href="#streams" id="linkSD" aria-current="page"><svg><use href="#sd"/></svg>SD streams</a>
+<a href="#bank" id="linkBank"><svg><use href="#pulse"/></svg>USB bank</a>
+<a href="#drives" id="linkDrives"><svg><use href="#disk"/></svg>Two drives</a>
 <a href="#studio" id="linkUSB"><svg><use href="#usb"/></svg>Studio USB</a>
 <a href="#saves" id="linkSaves"><svg><use href="#disk"/></svg>Save As</a>
 <a href="#restore" id="linkRestore"><svg><use href="#icoReset"/></svg>Restore</a>
@@ -47,6 +50,9 @@
 <div class="intro">
 <div><h1>Object Store</h1><p id="lead">How many audio streams can one SD card sustain?</p></div>
 <button class="border" id="export" aria-label="Export trace"><svg><use href="#download"/></svg>Export trace</button>
+<button class="border" id="export138" hidden><svg><use href="#download"/></svg>Evidence ZIP</button>
+<button class="border" id="bankZip" hidden><svg><use href="#download"/></svg>NIGHT 8 ZIP</button>
+<button class="border" id="launcherZip" hidden><svg><use href="#download"/></svg>Night keys ZIP</button>
 <button class="border" id="report91" hidden disabled aria-label="Download restore report"><svg><use href="#download"/></svg>Report</button>
 <button class="border" id="savedZip" hidden disabled aria-label="Download saved ZIP"><svg><use href="#download"/></svg>Saved ZIP</button>
 </div>
@@ -98,6 +104,7 @@
 <div class="chart"><canvas id="graph" aria-label="Read times in milliseconds for the whole trace. Use Read position to select a read."></canvas><div id="pointer"></div></div>
 <div class="caption"><span>Read 1</span><strong id="tip"></strong><span>1,024</span></div>
 <div class="summary"><p class="hint" id="insight"></p><button id="challenge" class="border"></button></div>
+<p class="hint" id="r103"><strong>R103 · USB bank passed.</strong> This graph replays the earlier R13 SD card. The replacement card gave no reset reply and was removed. <a href="#bank">See Alpha’s USB results →</a></p>
 </section>
 </section>
 <section id="usbView" aria-label="Studio on USB" hidden>
@@ -126,6 +133,9 @@
 <p class="hint">Select a file to inspect its contents. To use Studio, extract the kit and open START.HTM locally. This demo never connects to your devices.</p>
 </section>
 </section>
+@MEDIA@
+@BANK@
+@DRIVES@
 @SAVES@
 @RESTORE@
 <footer><span><i></i><span id="origin">RP2040 measurements</span></span><span id="footerText">48 kHz stereo · 2 KiB reads</span></footer>
@@ -138,6 +148,31 @@
 <h3>Inside the virtual card</h3>
 <p>The original NIGHT 8 performance comes from mMedia. The same C++ service used in the offline tests writes all 18 files to the inactive folder, checks each file, then writes a 512-byte commit record. A separate pair of records stores the boot name.</p>
 <p>Everything runs in this tab. Play preview uses the NIGHT 8 sampler render at the working mix level. The transport stays stopped. Refreshing the page discards this virtual card. No physical SD card, flash or device connection is involved.</p>
+</div>
+<div id="aboutDrives" hidden>
+<h3>One cable, two disks</h3>
+<p>One USB mass-storage interface serves two logical units. Unit 0 holds the miniature Night keys synth and a recovery guide. Unit 1 is a generated image. Alpha reads the USB bank through the black hub. The computer reads both disks through Alpha’s native USB port. The panel had no SD card.</p>
+<h3>Try both ends</h3>
+<p>Read the last sector of SIMCARD, beyond its test partition. Eject just that disk. The launcher stays visible. Choose No card to restart without an SD reader. The browser runs the C++ block callbacks in WebAssembly on generated data. It cannot reach your drives.</p>
+<h3>Under load</h3>
+<p>Offline, the TinyUSB device stack answered a simulated computer with maximum unit 1. Both disks matched all 1,600 sectors. During a 200 ms virtual read, Live handled 200 MIDI messages with no drops. Panic silenced the next render with a full queue. The upper chart shows real PC read times, including transport and host overhead. Both 16 MiB copies include unused space. Only the first 64 KiB of payload on NIGHTUSB draws on the stick. The two curves describe different ways of supplying data.</p>
+</div>
+<div id="aboutMedia" hidden>
+<h3>Measure the whole path</h3>
+<p>The 125 MHz PiZero used 20.83 MHz SPI and FAT32 with 16 KiB clusters. The 144 MHz Alpha hosted a full-speed USB stick through a hub, using FAT16 with 32 KiB clusters. These are measurements of two complete systems. Two runs used the same offsets, one shared 512-byte filesystem window and a single foreground owner. First read starts after a fresh mount. Rewind repeats the same range. The orange bars mark waits longer than the sound in a refill.</p>
+<h3>Read the timing</h3>
+<p>File rate divides returned bytes by time in the file operations. Consumption includes checksum work between reads. Render adds a 48-frame digital job every millisecond. Random and four-cursor tests include seeking. Choose the Evidence ZIP for the raw timings and code. No serial transfer time enters the file timings.</p>
+<h3>Verify a musical save</h3>
+<p>The browser uses disposable sectors to create a stereo 24-bit WAV and a Decent Sampler preset. It reopens them read-only, compares all bytes and generates 76,800 stereo frames with the sampler. Play preview uses that render. No physical drives are accessible here.</p>
+<p>The real save waited for card readiness and checked status. File verification after remount passed. Power loss during a write remains untested on the card. The four-note render checks sound identity separately from the paced buffer trials.</p>
+</div>
+<div id="aboutBank" hidden>
+<h3>Four starts on the black hub</h3>
+<p>Alpha loaded each file twice in a temporary SRAM program. The hub was already powered. The first interval includes discovery and identification. The second includes mounting the volume, reading the index and bank, checking the file and unmounting. A separate staging attempt saw no devices in five seconds and made no writes. The next start succeeded.</p>
+<h3>Why preload?</h3>
+<p>The slowest 2 KiB transfer took almost 34 ms. A music block lasts 1 ms. Loading first keeps those waits out of the mix. After selection the reader allows two seconds in total and 250 ms per transfer. In simulation missing, late and damaged files left the built-in sounds available.</p>
+<h3>One sample, two files</h3>
+<p>The waveform shows the R98 Halo sample played at its root, key 72, velocity 127. The preview repeats that digital render four times. Both on-board readers produced the same checksum. NIGHT 8 ZIP contains the two R98 banks, license and index. No personal samples or device access are involved.</p>
 </div>
 <div id="aboutSD">
 <h3>Hear the buffers</h3>

@@ -1,0 +1,13 @@
+miniMIDI / Alpha / R114
+MMLAUNCH is a small read-only flash image. Night keys runs in your browser.
+Stop ends its preview. PANIC stops Alpha separately.
+
+Only connect a card to a trusted computer. All sectors of a real card are
+visible, including private and deleted material. SIMCARD is synthetic.
+A missing card leaves MMLAUNCH usable. Decline repair and format prompts.
+
+If the player stalls, send PANIC on Alpha's USB serial console. Send INFO
+or STATS for status. Use one uppercase command per line with LF.
+For maintenance, close files and eject both drives before sending REBOOT.
+BOOTSEL requests the ROM loader. Reconnect after reboot. Use only a build
+approved for the board and keep the external rig's recovery path intact.

@@ -12,7 +12,7 @@ const origin='https://lab.invalid';
 const prefix=origin+'/minimidi/object-store/';
 const gallery=origin+'/gallery/';
 const local=process.argv[2]||'http://127.0.0.1:8105';
-const cases=['streams','studio','saves','restore'];
+const cases=['streams','studio','saves','restore','drives','bank','media'];
 const renders=JSON.parse(fs.readFileSync('../r91/results.json')).trials;
 
 function meter(){
@@ -39,6 +39,7 @@ function meter(){
   proto.start=function(...args){
     log.starts++;
     log.samples=this.buffer.getChannelData(0).slice();
+    log.right=this.buffer.numberOfChannels===2?this.buffer.getChannelData(1).slice():null;
     log.rate=this.buffer.sampleRate;
     return start.apply(this,args);
   };
@@ -155,12 +156,61 @@ function galleryPage(relative){
       await p.goto(prefix+'#'+id);
       await initial();
       await enable();
-      for(const width of [320,375,390,540,640,730,768,850,851,940,1024,1161,1280])await size(width);
-      await play();
+      for(const width of [320,375,390,540,640,730,768,850,851,940,1024,1161,1211,1280,1361,1440,1920])await size(width);
+      if(id==='media'){
+        for(const provider of [1,0]){
+          await p.check('#volume138 [value="'+provider+'"]');
+          await play('b578aaa307b57785e87ef21056df964fe759c52d142b003bc7cfd0c8c586a51a');
+          const stereo=await p.evaluate(async()=>{
+            const {samples,right}=window.testOutput;
+            const both=Int16Array.from({length:2*samples.length},(_,i)=>(i%2?right:samples)[i>>1]*32768);
+            const bytes=await crypto.subtle.digest('SHA-256',both.buffer);
+            return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+          });
+          assert.equal(stereo,'4e76f01840688ff08b5697658991462e467bbf9192ad2baeb9bfc4ef7f852d48');
+        }
+        for(const patch of [0,1,2,3,4,5]){
+          await p.selectOption('#patch140',{index:patch});
+          await p.click('#cue140');
+          const rendered=await play();
+          assert.equal(rendered.frames,192000);
+          await byName('Stop preview').click();
+        }
+      }else if(id==='drives'){
+        const expected=[['df012e12'],['4202e0c8'],['8626e3cc','58859586'],['797cefe1','707ad319']];
+        for(let i=0;i<4;i++){
+          await p.selectOption('#listenPick',String(i+1));
+          const result=await play();
+          assert.equal(result.frames,96000);
+          const hashes=await p.evaluate(()=>{
+            const {samples,right}=window.testOutput;
+            return (right?[samples,right]:[samples]).map(s=>{
+              let v=-1;
+              for(const x of s){
+                v^=(x*32768)&65535;
+                for(let j=0;j<16;j++)v=(v>>>1)^((v&1)?0xedb88320:0);
+              }
+              return ((~v)>>>0).toString(16).padStart(8,'0');
+            });
+          });
+          assert.deepEqual(hashes,expected[i]);
+          await byName('Stop preview').click();
+        }
+        for(const [id,max] of [[1,'48.610 ms'],[0,'67.321 ms']]){
+          await p.check('#source121 [value="'+id+'"]');
+          await p.locator('#read121').press('Home');
+          assert.equal(await p.inputValue('#read121'),'1');
+          await p.click('#peak121');
+          assert.equal(await p.textContent('#ms121'),max);
+        }
+        await p.selectOption('#listenPick','0');
+        await play();
+        console.log('R121 both traces and four R115 PCM checks passed.');
+      }else await play(id==='bank'?'801915ef3a9c7194d3661f2c796f3f0aa8026597496d167b938984111c4363b9':undefined);
       await mute();
       await home(origin+'/minimidi','keyboard');
     }
-    console.log('Direct links, opt-in, immediate mute and keyboard return passed on all four views at 13 widths.');
+    console.log('Direct links, opt-in, immediate mute and keyboard return passed on seven views at 17 widths.');
     // Two independent pages on the same origin. Only the explicit choice is
     // shared. Check the actual key, including invalid values and removal.
     const peer=await context.newPage();

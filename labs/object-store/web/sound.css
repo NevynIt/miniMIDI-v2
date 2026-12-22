@@ -1,4 +1,4 @@
-/* One user-controlled preview transport for all four views. */
+/* One user-controlled preview transport for all views. */
 header{position:sticky;top:0;z-index:5}
 html{scroll-padding-top:82px}
 .headActions{display:flex;align-items:center;gap:21px}

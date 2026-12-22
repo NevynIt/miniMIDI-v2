@@ -1,0 +1,23 @@
+Direct split callbacks 3200/3200, guards intact, invalid slices and partial writes rejected
+CMD17 model, 832 exact sectors, bad CRC, timeout, retry and no response passed, max 33 bytes per poll
+A1 FE 00 00 07 00 01 00 -> 01 on EP0, 10 endpoint directions, absent LUN1 = 02/3A/00
+LUN0 768 x 512 bytes, all sectors exact, 128 seeks, WP + 5 mutations rejected
+LUN1 832 x 512 bytes, all sectors exact, 128 seeks, WP + 5 mutations rejected
+Per-LUN eject, reload, prevent/allow, independent sense, unsupported LUN and cache sync passed
+BOT + deferred reset, bus reset, unplug, wrap timeout, short read, removal, stale completions 5/5 refused
+200 ms virtual SD wait, 200 MIDI events, 198 nonzero blocks, zero drops, INFO and simulated BOOTSEL/REBOOT passed
+PANIC bypassed 128 queued events + 6 PCM blocks, Record blocked, fresh Play and Shift+Stop passed
+exact extracted START.HTM 5641 B
+exact extracted RECOVER.TXT 734 B
+exact extracted VERSION.TXT 156 B
+FAT12 1 volume, 768 sectors, 15 allocated clusters, two matching FATs
+exact extracted START.HTM 273 B
+exact extracted VERSION.TXT 77 B
+FAT12 1 volume, 768 sectors, 2 allocated clusters, two matching FATs
+absent flash 165488 B static SRAM 233532 B heap gap 290756 B UF2 331776 B
+  RP2350 ARM-S payload verified, SHA256 ca7798dafdc6a1d3b6899b57593a9a64a26b7a7a9186ab42b08408690c139c17
+simulated flash 188120 B static SRAM 234068 B heap gap 290220 B UF2 376832 B
+  RP2350 ARM-S payload verified, SHA256 883699d1f659965aa2f327dd40860d8729bb8264acab694bc36114d0dfbc946e
+flash-read.img adcf3bd77e654037cd6d176d036b0b1006256ef964b2f6d9adbe03744406ba69
+sd-read.img ba8ea60dc4455ba193ce8907ce8619469c0429fa52c0b4faa825da25ef6de0d9
+Offline Chromium · flash phrase and keys, opt-in, mute, reload, recovery and synthetic marker passed

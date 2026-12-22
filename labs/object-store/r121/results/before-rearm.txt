@@ -1,0 +1,23 @@
+stat STAT ready=0 midi=0 trees=0 events=0 held=0 pedal=0 pad=0 misses=0 bank=0 overlap=0 writes=0 flash=0 demo=0 errors=0 timeout=0 maxus=0 lost=0 sd_oe=0 audio_oe=0
+Unit 0 b'miniMIDILauncher flash  '
+FLASH adcf3bd77e654037cd6d176d036b0b1006256ef964b2f6d9adbe03744406ba69
+enable STAT ready=1 midi=1 trees=4 events=0 held=0 pedal=0 pad=0 misses=0 bank=32 overlap=0 writes=0 flash=768 demo=0 errors=0 timeout=0 maxus=0 lost=0 sd_oe=0 audio_oe=0
+Unit 1 b'miniMIDITEST IMAGE ONLY '
+WRITE refused 07/27
+fault OK test
+READ fault 03/11
+Pages 1
+Pages 1
+eject/load both OK
+copy 0 0.048
+copy 8192 12.247
+copy 16384 24.434
+copy 24576 36.637
+COPY 16777216 48.758128159097396 74dffb8a76c7c3233a3c7ef7e101366bef89c9e41c7e18e189db335fdeb2b799
+Pages 1024
+B up=1 cut=0 mounts=38 unmount=0 running=0 tx=384 txhash=46a91ac5 wait=0 ack=384 wrong=0 max=2033 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=0 full=0 audio_oe=0 completed=384 badmark=0
+stat STAT ready=1 midi=1 trees=4 events=384 held=0 pedal=0 pad=0 misses=0 bank=32 overlap=0 writes=0 flash=801 demo=32832 errors=1 timeout=0 maxus=31388 lost=0 sd_oe=0 audio_oe=0
+check STAT ready=1 midi=1 trees=4 events=384 held=0 pedal=0 pad=0 misses=0 bank=64 overlap=32 writes=0 flash=801 demo=32832 errors=1 timeout=0 maxus=31388 lost=0 sd_oe=0 audio_oe=0
+BROWSER 8.31 B up=1 cut=0 mounts=38 unmount=0 running=1 tx=96 txhash=b3f2b505 wait=0 ack=0 wrong=96 max=0 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=0 full=0 audio_oe=0 completed=96 badmark=0
+take 127 0 TAKE ok=1 hits=6 drops=0 left=797cefe1 right=707ad319
+BROWSER END B up=1 cut=0 mounts=38 unmount=0 running=0 tx=384 txhash=46a91ac5 wait=0 ack=0 wrong=384 max=0 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=0 full=0 audio_oe=0 completed=384 badmark=0

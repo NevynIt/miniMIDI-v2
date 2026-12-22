@@ -1,0 +1,12 @@
+SD FAT32 size=1573376 preset=180 phrase=d0b8ddb6 pages=377 peak=3908 missed=0 err=0
+PASS no media, FAT mismatch, read-only, save, existing data, collision, paths, stale session, short read, cancel, full, interrupted
+USB FAT16 size=1573376 preset=180 phrase=d0b8ddb6 pages=377 peak=3908 missed=0 err=0
+PASS no media, FAT mismatch, read-only, save, existing data, collision, paths, stale session, short read, cancel, full, interrupted
+kind=0 crc=1a6932fc
+kind=1 crc=ccd86ae6
+kind=2 crc=6fa418a6
+kind=3 crc=6fa418a6
+kind=4 crc=27bcc2cd
+kind=5 crc=0687ba86
+kind=6 crc=3dd9c870
+kind=7 crc=3dd9c870

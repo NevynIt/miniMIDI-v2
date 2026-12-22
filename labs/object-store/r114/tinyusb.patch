@@ -1,0 +1,126 @@
+--- a/src/class/msc/msc_device.c
++++ b/src/class/msc/msc_device.c
+@@ -88,6 +88,20 @@
+ 
+ static mscd_interface_t _mscd_itf;
+ 
++// R114 only. Two read-only LUNs, one outstanding foreground read.
++// Keep delayed callbacks from using a recycled buffer after transport reset.
++extern void r114_msc_reset(bool bus);
++extern bool r114_msc_read_range(uint8_t lun, uint32_t lba, uint16_t count);
++static uint8_t r114_sense[3][3]; // Flash, SD, unsupported LUN
++static uintptr_t r114_ticket;
++static int32_t r114_bytes;
++static void r114_invalidate(bool bus) {
++  ++r114_ticket;
++  _mscd_itf.pending_io = false;
++  tu_memclr(r114_sense, sizeof(r114_sense));
++  r114_msc_reset(bus);
++}
++
+ CFG_TUD_MEM_SECTION static struct {
+   TUD_EPBUF_DEF(buf, CFG_TUD_MSC_EP_BUFSIZE);
+ } _mscd_epbuf;
+@@ -304,7 +318,10 @@
+ // APPLICATION API
+ //--------------------------------------------------------------------+
+ bool tud_msc_set_sense(uint8_t lun, uint8_t sense_key, uint8_t add_sense_code, uint8_t add_sense_qualifier) {
+-  (void) lun;
++  uint8_t *saved = r114_sense[lun < 2 ? lun : 2];
++  saved[0] = sense_key;
++  saved[1] = add_sense_code;
++  saved[2] = add_sense_qualifier;
+   _mscd_itf.sense_key           = sense_key;
+   _mscd_itf.add_sense_code      = add_sense_code;
+   _mscd_itf.add_sense_qualifier = add_sense_qualifier;
+@@ -318,14 +335,19 @@
+ 
+ static void proc_async_io_done(void *bytes_io) {
+   mscd_interface_t *p_msc = &_mscd_itf;
+-  TU_VERIFY(p_msc->pending_io, );
+-  const int32_t nbytes = (int32_t) (intptr_t) bytes_io;
++  TU_VERIFY(p_msc->pending_io && (uintptr_t)bytes_io == r114_ticket, );
++  const int32_t nbytes = r114_bytes;
+   const uint8_t cmd = p_msc->cbw.command[0];
+ 
+   p_msc->pending_io = false;
+   switch (cmd) {
+     case SCSI_CMD_READ_10:
+-      proc_read_io_data(p_msc, nbytes);
++      // A card may leave after the device queued its successful read.
++      if (nbytes > 0 && !tud_msc_test_unit_ready_cb(p_msc->cbw.lun)) {
++        proc_read_io_data(p_msc, TUD_MSC_RET_ERROR);
++      } else {
++        proc_read_io_data(p_msc, nbytes);
++      }
+       break;
+ 
+     case SCSI_CMD_WRITE_10:
+@@ -347,7 +369,8 @@
+   if (bytes_io == 0) {
+     bytes_io = TUD_MSC_RET_ERROR; // 0 is treated as error, no reason to call this with BUSY here
+   }
+-  usbd_defer_func(proc_async_io_done, (void *) (intptr_t) bytes_io, in_isr);
++  r114_bytes = bytes_io;
++  usbd_defer_func(proc_async_io_done, (void *) (++r114_ticket), in_isr);
+   return true;
+ }
+ 
+@@ -364,6 +387,7 @@
+ }
+ 
+ void mscd_reset(uint8_t rhport) {
++  r114_invalidate(true);
+   (void) rhport;
+   tu_memclr(&_mscd_itf, sizeof(mscd_interface_t));
+ }
+@@ -390,6 +414,7 @@
+ }
+ 
+ static void proc_bot_reset(mscd_interface_t* p_msc) {
++  r114_invalidate(false);
+   p_msc->stage       = MSC_STAGE_CMD;
+   p_msc->total_len   = 0;
+   p_msc->xferred_len = 0;
+@@ -509,6 +534,32 @@
+       p_msc->stage = MSC_STAGE_DATA;
+       p_msc->total_len = p_cbw->total_bytes;
+       p_msc->xferred_len = 0;
++
++      // Start clean. Only REQUEST SENSE consumes this LUN's previous error.
++      const uint8_t op = p_cbw->command[0];
++      const uint8_t lun = p_cbw->lun;
++      uint8_t const *saved = r114_sense[lun < 2 ? lun : 2];
++      p_msc->sense_key = op == SCSI_CMD_REQUEST_SENSE ? saved[0] : 0;
++      p_msc->add_sense_code = op == SCSI_CMD_REQUEST_SENSE ? saved[1] : 0;
++      p_msc->add_sense_qualifier = op == SCSI_CMD_REQUEST_SENSE ? saved[2] : 0;
++      if (lun >= 2 && op != SCSI_CMD_REQUEST_SENSE) {
++        tud_msc_set_sense(lun, SCSI_SENSE_ILLEGAL_REQUEST, 0x25, 0);
++        fail_scsi_op(p_msc, MSC_CSW_STATUS_FAILED);
++        break;
++      }
++      if (op == SCSI_CMD_READ_10 || op == SCSI_CMD_WRITE_10) {
++        const uint16_t blocks = rdwr10_get_blockcount(p_cbw);
++        if (p_cbw->cmd_len != 10 || p_cbw->total_bytes != 512u * blocks) {
++          tud_msc_set_sense(lun, SCSI_SENSE_ILLEGAL_REQUEST, 0x24, 0);
++          fail_scsi_op(p_msc, MSC_CSW_STATUS_FAILED);
++          break;
++        }
++        if (op == SCSI_CMD_READ_10 && blocks &&
++            !r114_msc_read_range(lun, rdwr10_get_lba(p_cbw->command), blocks)) {
++          fail_scsi_op(p_msc, MSC_CSW_STATUS_FAILED);
++          break;
++        }
++      }
+ 
+       // Read10 or Write10
+       if ((SCSI_CMD_READ_10 == p_cbw->command[0]) || (SCSI_CMD_WRITE_10 == p_cbw->command[0])) {
+@@ -878,7 +929,7 @@
+       case TUD_MSC_RET_ERROR:
+         // error -> endpoint is stalled & status in CSW set to failed
+         TU_LOG_DRV("  IO read() failed\r\n");
+-        set_sense_medium_not_present(p_msc->cbw.lun);
++        if (!p_msc->sense_key) set_sense_medium_not_present(p_msc->cbw.lun);
+         fail_scsi_op(p_msc, MSC_CSW_STATUS_FAILED);
+         break;
+ 

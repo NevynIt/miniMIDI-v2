@@ -1,0 +1,5 @@
+ELF       Flash  SRAM static  Gap before heap   Reader
+R105     428800      362388           161900        0
+host     462356      408916           115372        0
+halo     475128      436520            87768    14016
+full     475120      490008            34280    67504

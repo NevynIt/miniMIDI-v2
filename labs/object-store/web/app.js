@@ -298,21 +298,50 @@ $('usbReset').onclick=()=>{pick('versions',2);$('fault').value='0';checkDrive()}
 $('getKit').onclick=()=>{if(kit.length===6)save('miniMIDI-Studio-v'+selected('versions')+'.zip',archive(kit),'application/zip')};
 /* SAVES */
 /* RESTORE */
+/* DRIVES */
+/* BANK */
+/* MEDIA */
 function route(){
   stop();
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
+  const media=location.hash==='#media';
   usb=location.hash==='#studio';
+  const drives=location.hash==='#drives', bank=location.hash==='#bank';
   const saves=location.hash==='#saves', restoring=location.hash==='#restore';
-  sound.select(restoring?'restore':saves?'saves':usb?'studio':'streams');
-  for(const [key,visible] of [['Restore',restoring],['SD',!usb&&!saves&&!restoring],['USB',usb],['Saves',saves]]){
+  sound.select(media?'media':bank?'bank':drives?'drives':restoring?'restore':saves?'saves':usb?'studio':'streams');
+  for(const [key,visible] of [['Media',media],['Bank',bank],['Drives',drives],['Restore',restoring],['SD',!usb&&!saves&&!restoring&&!drives&&!bank&&!media],['USB',usb],['Saves',saves]]){
     $(key.toLowerCase()+'View').hidden=$('about'+key).hidden=!visible;
     if(visible)$('link'+key).setAttribute('aria-current','page');
     else $('link'+key).removeAttribute('aria-current');
   }
-  $('export').hidden=saves||restoring;
+  $('export').hidden=saves||restoring||drives||bank||media;
+  $('export138').hidden=!media;
+  $('bankZip').hidden=!bank;
+  $('launcherZip').hidden=!drives;
   $('report91').hidden=!restoring;
   $('savedZip').hidden=!saves;
   $('origin').textContent=saves?'R65 · Offline FAT16 tests':'RP2040 measurements';
+  if(media){
+    $('origin').textContent='R140 · Two boards';
+    $('footerText').textContent='RP2040 · SPI SD / RP2350 · USB host';
+    $('lead').textContent='How many notes can the same instrument play from SD and USB?';
+    openMedia();
+    return;
+  }
+  if(bank){
+    $('origin').textContent='R103 · Alpha RP2350';
+    $('footerText').textContent='Black hub · USB host · FAT16 · 120 MHz';
+    $('lead').textContent='How quickly can Alpha load NIGHT 8 from a USB stick?';
+    openBank();
+    return;
+  }
+  if(drives){
+    $('origin').textContent='R121 · Wired Alpha';
+    $('footerText').textContent='R121 · USB measurements · R114 sector simulator';
+    $('lead').textContent='Copy a studio while Alpha handles MIDI.';
+    openDrives();
+    return;
+  }
   if(restoring){
     $('origin').textContent='R91 · Offline restore';
     $('lead').textContent='Can yesterday’s song play on today’s synth?';

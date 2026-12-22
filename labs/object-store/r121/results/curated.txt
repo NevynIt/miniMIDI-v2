@@ -1,0 +1,18 @@
+stat STAT ready=0 midi=0 trees=0 events=0 held=0 pedal=0 pad=0 misses=0 bank=0 overlap=0 writes=0 flash=0 demo=0 errors=0 timeout=0 maxus=0 lost=0 sd_oe=0 audio_oe=0
+Unit 0 b'miniMIDILauncher flash  '
+FLASH adcf3bd77e654037cd6d176d036b0b1006256ef964b2f6d9adbe03744406ba69
+enable STAT ready=1 midi=1 trees=4 events=0 held=0 pedal=0 pad=0 misses=0 bank=32 overlap=0 writes=0 flash=768 demo=0 errors=0 timeout=0 maxus=0 lost=0 sd_oe=0 audio_oe=0
+Unit 1 b'miniMIDINIGHT USB DEMO  '
+fault OK test
+READ fault 03/11
+eject/load both OK
+BANK passes 13 3.437
+B up=1 cut=0 mounts=36 unmount=0 running=0 tx=192 txhash=ae615145 wait=0 ack=192 wrong=0 max=2338 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=0 full=0 audio_oe=0 completed=192 badmark=0
+stat STAT ready=1 midi=1 trees=4 events=192 held=0 pedal=0 pad=0 misses=0 bank=456 overlap=410 writes=0 flash=782 demo=1728 errors=1 timeout=0 maxus=9147 lost=0 sd_oe=0 audio_oe=0
+copy 0 0.018
+copy 8192 4.622
+copy 16384 9.007
+copy 24576 13.403
+COPY 16777216 17.78197912289761 815853ee8737c6c1cd82f4681d96204d70c9e2ea13a9b4070a080aa90e8f0caf
+check STAT ready=1 midi=1 trees=4 events=192 held=0 pedal=0 pad=0 misses=0 bank=520 overlap=474 writes=0 flash=814 demo=34496 errors=1 timeout=0 maxus=9147 lost=0 sd_oe=0 audio_oe=0
+panic STAT ready=1 midi=1 trees=4 events=192 held=0 pedal=0 pad=0 misses=0 bank=520 overlap=474 writes=0 flash=814 demo=34496 errors=1 timeout=0 maxus=9147 lost=0 sd_oe=0 audio_oe=0
