@@ -1,0 +1,68 @@
+{
+  "show": [
+    "2e57a821",
+    "cdca5ba3"
+  ],
+  "kick": [
+    722,
+    1449,
+    2175,
+    2877
+  ],
+  "k8": [
+    86,
+    83
+  ],
+  "Local": {
+    "packets": 24,
+    "peak": 3913,
+    "nz": 66455,
+    "stereo": "749fd5d1"
+  },
+  "Sim": {
+    "packets": 24,
+    "peak": 3913,
+    "nz": 66455,
+    "stereo": "749fd5d1"
+  },
+  "join": {
+    "run": 1,
+    "positions": [
+      3763200,
+      3924480,
+      11456256
+    ],
+    "held": [
+      3,
+      0
+    ],
+    "clips": [
+      3,
+      6
+    ],
+    "session": 21,
+    "rejoinAttacks": 1
+  },
+  "edit": {
+    "staleWrites": 0,
+    "conflicts": 1,
+    "master": [
+      83,
+      86,
+      83
+    ]
+  },
+  "takeover": {
+    "heldDuringApc": [
+      1,
+      1,
+      0
+    ],
+    "conflicts": 2
+  },
+  "lostCleanup": {
+    "heldAfter1s": 3,
+    "heldAfterUsbDetach": 0
+  },
+  "panicLocked": true
+}

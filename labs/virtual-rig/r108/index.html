@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101215">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@digest@@' 'wasm-unsafe-eval'; font-src data:; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>Eight-bar replay · Virtual Rig · miniMIDI</title>
+  <link rel="icon" href="data:,">
+  <style>@@style@@</style>
+</head>
+<body>
+<header><nav>
+  <a class="brand" href="/minimidi" aria-label="miniMIDI Labs">
+    <svg viewBox="0 0 42 32" width="32" height="28" fill="currentColor" aria-hidden="true">
+      <rect x="2" y="12" width="6" height="18" rx="3"/><rect x="12" y="3" width="6" height="21" rx="3"/><rect x="22" y="9" width="6" height="21" rx="3"/><rect x="32" y="2" width="6" height="16" rx="3"/>
+    </svg>miniMIDI
+  </a>
+  <a id="home" href="../">Virtual Rig</a>
+  <a id="kit" download="R108-board-kit.zip" href="data:application/zip;base64,@@kit@@">Board kit ↓</a>
+  <button data-sound aria-pressed="false" disabled>Enable sound</button>
+</nav></header>
+<main>
+  <div class="title">
+    <div><h1>Eight-bar replay</h1>
+      <p>Play the APC Live score and inspect what reaches each instrument.</p>
+    </div>
+    <a class="match" id="status" href="#evidence" aria-live="polite">Rendering…</a>
+  </div>
+  <div class="settings">
+    <label>Take<select id="take" disabled>
+      <optgroup label="Sounds">
+        <option value="bank">Full sample bank</option>
+        <option value="flash">Flash fallback</option>
+        <option value="synth">Synth only</option>
+      </optgroup>
+      <optgroup label="Interruptions">
+        <option value="panic">Shift + Stop</option>
+        <option value="loss">Reconnect APC</option>
+        <option value="pressure">Queue overflow</option>
+      </optgroup>
+      <optgroup label="Delta">
+        <option value="late">Late answer</option>
+        <option value="answer">On-time answer</option>
+      </optgroup>
+    </select></label>
+    <label>Player<select id="player" disabled>
+      <option value="stock">Original R101</option><option value="sessions">R101 + R100 fix</option>
+    </select></label>
+    <label>Block size<select id="width" disabled>
+      <option value="48">48 frames</option><option value="64">64 diagnostic</option>
+    </select></label>
+  </div>
+  <p id="warning" role="alert" hidden></p>
+  <section class="timeline" aria-label="Performance">
+    <div class="transport">
+      <button id="play" disabled>Play</button>
+      <button id="rewind" aria-label="Return to start" title="Return to start" disabled>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h2v14H3zm14 0L6 10l11 7z"/></svg>
+      </button>
+      <span class="time"><span id="time">00.000</span><span class="duration"> / 16.000 s</span></span>
+      <span id="frame">Frame 0</span>
+      <span class="clock">120 BPM · 48 kHz</span>
+    </div>
+    <div class="desk">
+      <div class="legend" aria-hidden="true"><div>Bar</div><div>Mono</div><div>Kit</div><div>Bass</div><div>Reed</div><div>Pad</div></div>
+      <div class="chart">
+        <div id="bars" role="group" aria-label="Jump to bar"></div>
+        <div id="track">
+          <canvas id="score" aria-label="Mono waveform and MIDI note attacks for Kit, Bass, Reed and Pad"></canvas>
+          <div id="head"></div>
+          <input type="range" min="0" max="768000" step="1" value="0" id="seek" aria-label="Seek by sample frame" disabled>
+        </div>
+      </div>
+    </div>
+    <div class="caption"><span>Record</span><span>Repeat</span><span>Break</span><span>Return</span></div>
+  </section>
+  <div class="story">
+    <div><h2 id="moment">The last chord</h2><p id="explain"></p></div>
+    <button id="jump" disabled>Jump to chord</button>
+  </div>
+  <div class="readouts">
+    <section>
+      <h2>APC lamps <span class="tag" id="lit"></span></h2>
+      <div class="matrix" id="lamps" aria-label="APC lamp positions" role="img"></div>
+      <p class="meta">Panel CRC <span id="panelCRC"></span></p>
+    </section>
+    <section>
+      <h2>Note ownership <span class="tag" id="state"></span></h2>
+      <dl>
+        <div><dt>Live Reed keys held</dt><dd id="keys"></dd></div>
+        <div><dt>Recorded Reed</dt><dd id="clip"></dd></div>
+        <div><dt>Pedal</dt><dd id="pedal"></dd></div>
+        <div><dt>Scheduled releases</dt><dd id="pending"></dd></div>
+        <div><dt>Active samples</dt><dd id="active"></dd></div>
+      </dl>
+      <p class="meta">Held mask <span id="mask"></span></p>
+    </section>
+    <section>
+      <h2>Mixer events <span class="tag" id="total"></span></h2>
+      <div id="events" aria-label="Events around this frame"></div>
+      <p class="hint">Select an event to inspect its frame.</p>
+    </section>
+  </div>
+  <details id="evidence">
+    <summary>Compare with native <span id="summary"></span></summary>
+    <p id="proof"></p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Per-bar checks">
+      <table>
+        <thead><tr><th>Bar</th><th>Bank ID</th><th>Native CRC</th><th>Browser CRC</th><th>Peak</th><th>Events</th><th>Steals</th></tr></thead>
+        <tbody id="results"></tbody>
+      </table>
+    </div>
+    <p id="counters"></p>
+    <p>CRC-32 uses the limited mono samples at 48 kHz. The eight bars exclude the extra half-second silence check. The browser checks stereo, mono, player state and the MIDI and lamp trace against the native run, including that tail.</p>
+  </details>
+  <footer>
+    <p>R108 · APC Live R101 with the R106 score. USB and Delta are simulated. No devices are connected by this page.</p>
+    <a id="download" href="data:application/zip;base64,@@kit@@" download="R108-board-kit.zip">Get the bare-board source and results ↓</a>
+  </footer>
+</main>
+<script type="module">@@script@@</script>
+</body>
+</html>

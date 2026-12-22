@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101215">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@digest@@' 'wasm-unsafe-eval'; font-src data:; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>Join the band · Virtual Rig · miniMIDI</title>
+  <link rel="icon" href="data:,">
+  <style>@@style@@</style>
+</head>
+<body>
+<header><nav>
+  <a class="brand" href="/minimidi" aria-label="miniMIDI Labs">
+    <svg viewBox="0 0 42 32" width="32" height="28" fill="currentColor" aria-hidden="true">
+      <rect x="2" y="12" width="6" height="18" rx="3"/><rect x="12" y="3" width="6" height="21" rx="3"/><rect x="22" y="9" width="6" height="21" rx="3"/><rect x="32" y="2" width="6" height="16" rx="3"/>
+    </svg>miniMIDI
+  </a>
+  <a id="home" href="../">Virtual Rig</a>
+  <a id="save" href="Join.html" download="R110-Join.html">Save offline ↓</a>
+  <button data-sound aria-pressed="false" disabled>Enable sound</button>
+</nav></header>
+<main>
+  <div class="top">
+    <div><h1>Join the band</h1><p>Play the same part here or on a simulated Alpha. Leave while the band keeps time.</p></div>
+    <div class="destination" role="group" aria-label="Send notes to">
+      <button id="local" aria-pressed="false">Local</button>
+      <button id="sim" aria-pressed="false">Join Alpha</button>
+      <button id="leave">Leave</button>
+    </div>
+  </div>
+  <p id="notice" role="status">Loading the R110 player…</p>
+  <div class="grid">
+    <section id="keyboard">
+      <div class="row"><h2>Play a part</h2><span class="pill" id="destination">Offline</span></div>
+      <p>Four kicks, then D4, F4, A4 and C5 on Reed.</p>
+      <button id="restore" hidden>Return model to MIDI</button>
+      <div class="row actions">
+        <button id="phrase" class="primary">Play kit + Reed</button>
+        <button id="chord">Hold Dm</button>
+        <button id="release">Release</button>
+      </div>
+      <div id="notes" role="group" aria-label="Reed keys"></div>
+      <div class="row pedal"><button id="pedal" aria-pressed="false">Sustain</button><span id="contacts">No keys down</span></div>
+      <div class="row master">
+        <div><h3>Master · K8</h3><span id="level"></span></div>
+        <div class="row"><button id="down" aria-label="Turn K8 down">−</button><button id="up" aria-label="Turn K8 up">+</button></div>
+      </div>
+    </section>
+    <section id="sent" hidden>
+      <h2>Native output · Send only</h2>
+      <p>These are sends from this join. Check Alpha separately for applied changes, held notes and digital signal.</p>
+      <dl>
+        <div><dt>Keys · cable 0</dt><dd id="sentKeys"></dd></div>
+        <div><dt>Panel · cable 1</dt><dd id="sentPanel"></dd></div>
+        <div><dt>Last MIDI</dt><dd id="sentLast"></dd></div>
+      </dl>
+      <h3>No native lamp or audio return</h3>
+      <p>Leave the flash band on its MIDI page between trials. Use the independent operator readout to verify each step. A sent message can lose to an APC owner.</p>
+      <p>Release before disconnecting. A browser crash may leave sustain down even if the band is still playing.</p>
+    </section>
+    <section id="monitor">
+      <div class="row"><h2>Alpha model</h2><button id="band">Start band</button></div>
+      <p id="bandHelp">Start the backing here, then join and hold Dm.</p>
+      <div id="pulses" aria-label="Simulated sixteenth notes"></div>
+      <div class="row timeline"><span id="clock"></span><span id="run"></span></div>
+      <div class="scope"><canvas id="wave" aria-label="Alpha model peak history"></canvas><span id="peak"></span></div>
+      <dl>
+        <div><dt>Live keys held</dt><dd id="held">0</dd></div>
+        <div><dt>Pedal</dt><dd id="sustain">Up</dd></div>
+        <div><dt>Master</dt><dd id="master">83</dd></div>
+        <div><dt>Reed attacks</dt><dd id="hits">0</dd></div>
+        <div><dt>Clip attacks</dt><dd id="clips">0</dd></div>
+        <div><dt>Conflicts</dt><dd id="conflicts">0</dd></div>
+      </dl>
+      <p class="meta" id="route"></p>
+    </section>
+  </div>
+  <section id="compare">
+    <div><h2>Two hands on K8</h2>
+      <p>Join Alpha. Stage a turn, move K8 on the simulated APC, then apply. The browser checks the old value first.</p></div>
+    <div class="row edits"><button id="draft">Stage +1</button><button id="other">APC +1</button><button id="apply">Apply</button></div>
+  </section>
+  <details id="trace">
+    <summary>Browser MIDI output <span id="count"></span></summary>
+    <p>Last eight sends. Cable 0 carries keys and sustain. Cable 1 carries panel gestures and relative turns. Sending a message cannot confirm that a player applied it.</p>
+    <ol id="packets"></ol>
+  </details>
+  <details id="operator">
+    <summary>R110 rev 6 · Operator client</summary>
+    <p>Native MIDI is send-only. No lamp return, audio return, strip readback or edit acknowledgements reach this client. Check the player independently. The simulation above runs locally.</p>
+    <p id="offline">Save the offline file for the separately authorized Web MIDI pass. This hosted rehearsal only uses simulated endpoints.</p>
+    <div id="ports" hidden>
+      <p>For a supervised pass only. Verify Alpha separately. Use the flash band, MIDI page, recording off, SHOW off, Panic unlocked and USB card closed. Check for other owners and release Shift. The kit sequence changes pages and returns to MIDI. Do not interrupt it or touch another controller during the phrase.</p>
+      <div class="row setup">
+        <button id="access">Find MIDI outputs</button>
+        <label>Keys · cable 0<select id="keyPort"></select></label>
+        <label>Panel · cable 1<select id="panelPort"></select></label>
+      </div>
+      <label class="confirm"><input type="checkbox" id="confirmed">I verified both R110 cables and the starting state on Alpha.</label>
+      <button id="connect">Join native MIDI</button>
+      <p>Use Release before closing. A crash or cable loss can leave notes held. Verify silence independently and use the operator’s Panic procedure if needed.</p>
+    </div>
+  </details>
+  <footer>R145 · R110 rev 6 · 48 kHz / 48 frames · Flash bank · The model uses a simulated Delta. All device permissions start off.</footer>
+</main>
+<script type="module">@@script@@</script>
+</body>
+</html>

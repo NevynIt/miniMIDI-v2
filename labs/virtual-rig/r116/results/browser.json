@@ -1,0 +1,122 @@
+{
+  "application": "fd450de35fd9e6cd3d9c9b841a5c09a5a9555c00",
+  "bytes": 388860,
+  "sha256": "232d5f679c30a86cd02e117639f8e682bc07762ffc35a51772fc56b7fa4b9fcc",
+  "browser": "Chromium 134.0.6998.35",
+  "outputs": "Muted, silent sink, zero gain. Simulated MIDI and CDC. No physical resources.",
+  "pageTrials": {
+    "cleanFile": {
+      "ready": 28,
+      "localPeak": 0.008802337571978569,
+      "simPeak": 0.00766754150390625,
+      "release": [
+        [
+          "2",
+          176,
+          64,
+          127
+        ],
+        [
+          "2",
+          144,
+          62,
+          96
+        ],
+        [
+          "2",
+          176,
+          64,
+          0
+        ],
+        [
+          "2",
+          128,
+          62,
+          0
+        ]
+      ],
+      "lamps": 55,
+      "serial": "HGIIIIIIIITHGIIIIIIII"
+    },
+    "cleanHosted": {
+      "ready": 36,
+      "localPeak": 0.008802337571978569,
+      "simPeak": 0.00766754150390625,
+      "release": [
+        [
+          "2",
+          176,
+          64,
+          127
+        ],
+        [
+          "2",
+          144,
+          62,
+          96
+        ],
+        [
+          "2",
+          176,
+          64,
+          0
+        ],
+        [
+          "2",
+          128,
+          62,
+          0
+        ]
+      ],
+      "lamps": 55,
+      "serial": "HGIIIIIIIITHGIIIIIIII"
+    },
+    "labPort": {
+      "ready": 29,
+      "localPeak": 0.008802337571978569,
+      "simPeak": 0.1295405626296997,
+      "release": [
+        [
+          "2",
+          176,
+          64,
+          127
+        ],
+        [
+          "2",
+          144,
+          62,
+          96
+        ],
+        [
+          "2",
+          176,
+          64,
+          0
+        ],
+        [
+          "2",
+          128,
+          62,
+          0
+        ]
+      ],
+      "lamps": 55,
+      "serial": "HGIIIIIIIITHGIIIIIIII"
+    }
+  },
+  "r105Links": {
+    "M1": {
+      "flashEndBytes": 430276,
+      "throughBSS": 364324,
+      "toHeapLimit": 159964,
+      "uf2sha256": "faae00e196941547b4eb42d38892eaac996fa6a5d8b9ed9639b254ba35d3d749"
+    },
+    "M1-L": {
+      "flashEndBytes": 436752,
+      "throughBSS": 371048,
+      "toHeapLimit": 153240,
+      "uf2sha256": "e2df72ad9e4fac7a009bcee361a5a34ce14a8b6a325a6af7ec60350df1946aac"
+    }
+  }
+}
