@@ -94,6 +94,9 @@ template <class Port> struct Player {
       memset(p.keyOwner, 0, sizeof p.keyOwner);
       p.heldCount = 0;
     } else if (k == 1) {
+#ifdef APC_R135
+      if (p.page == live::Library) p.m.library.gesture(r135::Key::Cancel);
+#endif
       p.shift = p.used = p.armingLine = false;
       p.layerPad = p.confirm = p.action = -1;
       p.clearStep();
@@ -123,6 +126,9 @@ template <class Port> struct Player {
     rewind();
     memset(owner, 0, sizeof owner);
     p.m.panic = true;
+#ifdef APC_R135
+    p.m.library.gesture(r135::Key::Panic);
+#endif
     p.say("Panic · Play to resume");
     return true;
   }

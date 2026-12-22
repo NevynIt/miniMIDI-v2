@@ -10,6 +10,7 @@
     const menu = document.createElement("nav");
     menu.setAttribute("aria-label", "APC examples");
     for (const [title, href, style] of [
+      ["Instrument library", "./r135/", "lab-link"],
       ["Eight bars on Alpha", "./r101/"],
       ["Play Night 8", "./set.html", "night-link"],
       ["Two APCs", "./pair.html"],

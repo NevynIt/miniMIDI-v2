@@ -14,10 +14,25 @@
 #include "player.hpp"
 #include "profile.h"
 #ifdef APC_R105
+#ifdef APC_R135
+#include "../r135/browser.hpp"
+#include "../r135/fixtures.hpp"
+#ifdef APC_DIRECT_READER
+#include "../r135/raw_fixture.hpp"
+#endif
+#endif
 #include "../r105/answer.hpp"
 #include "../r105/native.hpp"
 #include "../r105/r104/bus.hpp"
+#ifdef APC_R135
+#ifdef APC_DIRECT_READER
+#define APC_BUILD "R135-raw"
+#else
+#define APC_BUILD "R135-mmi"
+#endif
+#else
 #define APC_BUILD "R105"
+#endif
 #else
 #include "r96/pico.hpp"
 #define APC_BUILD "R101"
@@ -60,6 +75,31 @@ enum Request : unsigned { None, Show, Play, Stop, HaloOn, HaloOff };
 #ifdef APC_R105
 r105::Answer answer;
 halo::Bus linkBus;
+#ifdef APC_R135
+#ifdef APC_DIRECT_READER
+r135::Reader134<r135::fixture::Catalog> reader;
+#else
+r135::fixture::Reader reader;
+#endif
+r135::Browser library(panel.m.library, reader);
+r113::PlayerView view;
+r113::Screen screen;
+r113::PicoBus oled;
+void pollLibrary(uint32_t now) {
+  static uint32_t last, drawn;
+  static r113::View current;
+  if (now - last < 100 || !heartbeat.load(std::memory_order_relaxed)) return;
+  last = now;
+  library.poll(now);
+  auto state = view.read(host.online(Origin::Apc),host.online(Origin::Sim));
+  if (now - drawn >= 20000 || state.mode != current.mode) {
+    current=state;
+    drawn=now;
+    library.paint(current);
+  }
+  screen.poll(oled, now, current);
+}
+#endif
 std::atomic<unsigned> lastIn{}, resync{}, late{};
 std::atomic<bool> priming{};
 // Some computers stop requesting IN packets before closing the alternate
@@ -158,6 +198,10 @@ void music() {
 #endif
     int16_t mono[block];
     auto fold = r97::fold48(frame.samples, mono, 32767);
+#ifdef APC_R135
+    view.publish(player, answer, fold.peak,
+                 player.bank ? r113::Bank::Flash : r113::Bank::Synth);
+#endif
     if (fold.peak > maximum)
       peak.store(maximum = fold.peak);
     for (auto v : frame.samples)
@@ -282,6 +326,19 @@ void serial() {
     else if (!strcmp(cmd, "INFO") || !strcmp(cmd, "STATS"))
       info();
 #ifdef APC_R105
+#ifdef APC_R135
+    else if (!strcmp(cmd, "LIBRARY")) {
+      char line[192];
+      auto *it=library.current();
+      snprintf(line,sizeof line,
+          "fixture=1 active=%u bank=%u program=%u row=%u state=%u err=%u progress=%u "
+          "reads=%u oled=%u faults=%u stale=%u\r\n",
+          it ? it->id.source : 0u, it ? it->id.bank : 0u, it ? it->id.program : 0u,
+          unsigned(library.loc().row), unsigned(library.state), unsigned(library.error), library.progress, reader.reads, screen.frames,
+          screen.faults, library.stale);
+      tud_cdc_write_str(line);
+    }
+#endif
     else if (!strcmp(cmd, "HALO"))
       haloInfo();
     else if (!strcmp(cmd, "HALO ON") || !strcmp(cmd, "HALO OFF")) {
@@ -428,6 +485,9 @@ int main() {
   watchdog_enable(4000, true);
 #ifdef APC_R105
   linkBus.begin();
+#ifdef APC_R135
+  reader.init();
+#endif
 #else
   set_sys_clock_khz(120000, true);
 #endif
@@ -480,5 +540,8 @@ int main() {
 #endif
       watchdog_update();
     }
+#ifdef APC_R135
+    pollLibrary(time_us_32());
+#endif
   }
 }

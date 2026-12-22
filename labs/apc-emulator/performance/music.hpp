@@ -1,6 +1,9 @@
 #pragma once
 #include "../r68/drums.hpp"
 #include "kit.hpp"
+#ifdef APC_R135
+#include "../r135/sound.hpp"
+#endif
 #ifdef APC_LIVE_SAMPLES
 #include "../r101/r99/player.hpp"
 #endif
@@ -270,6 +273,9 @@ struct Music {
   uint32_t frames = 0, drops = 0, fullSteps = 0;
   bool pedal[sources]{};
   Voice voice[16]{};
+#ifdef APC_R135
+  r135::Sound library;
+#endif
 #ifdef APC_LIVE_SAMPLES
   r99::Player attacks;
   bool richReed = true;
@@ -279,6 +285,9 @@ struct Music {
   void detachLayer(unsigned src, uint32_t session) {
     if (src > sources || attackSession[src] != session) return;
     attacks.detach({byte(src), session});
+#ifdef APC_R135
+    library.detach(src);
+#endif
     for (auto &v : voice)
       if (v.src == src) v = {};
     if (src < sources) pedal[src] = false;
@@ -368,6 +377,9 @@ struct Music {
     rebuild();
   }
   void quiet() {
+#ifdef APC_R135
+    library.silence();
+#endif
 #ifdef APC_LIVE_SAMPLES
     attacks.panic();
 #endif
@@ -574,6 +586,9 @@ struct Music {
     }
     if ((e.status & 240) == 176 && e.a == 64) {
       pedal[src] = e.b >= 64;
+#ifdef APC_R135
+      if (t == 2 && !pedal[src]) library.off(src, -1, false);
+#endif
       if (!pedal[src])
         for (auto &v : voice)
           if (v.src == src && v.tr == t && !v.down) {
@@ -585,6 +600,9 @@ struct Music {
       return;
     }
     if (e.release()) {
+#ifdef APC_R135
+      if (t == 2) library.off(src, e.a, pedal[src]);
+#endif
       for (auto &v : voice)
         if (v.tr == t && v.key == e.a && v.src == src) {
           v.down = false;
@@ -594,6 +612,11 @@ struct Music {
 #endif
         }
     } else if (e.attack()) {
+#ifdef APC_R135
+      if (t == 2 && (src == direct + 2 || src == 0) &&
+          library.attack(src, e.a, e.b))
+        return;
+#endif
       if (!t) {
         unsigned index = drumIndex(e.a);
         auto sound = drumSound(song.kit, e.a);
@@ -640,6 +663,9 @@ struct Music {
   __attribute__((noinline))
 #endif
   void render(int16_t *out, int count) {
+#ifdef APC_R135
+    library.latch(panic);
+#endif
     begin = seq.transport().frame;
     patch.begin(count);
     for (int i = 0; i < queued; i++) {
@@ -761,6 +787,9 @@ struct Music {
           dry[0] += drums[group].sample() / 2;
 #ifdef APC_LIVE_SAMPLES
       attacks.mix<2>(dry);
+#ifdef APC_R135
+      if (library.mask) dry[2] += library.mix();
+#endif
 #endif
       int bus[5][2]{};
       auto &a = song.audio;

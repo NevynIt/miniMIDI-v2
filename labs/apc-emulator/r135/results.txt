@@ -1,0 +1,56 @@
+Rejected bad pages, mismatched and oversize audio, cancelled ready offer. Timer wrap, pedal retrigger, detach and saturation OK
+R105 factory SHOW OLED 0 stereo 2e57a821 flash 109, faults 0
+R105 factory SHOW OLED 1 stereo 2e57a821 flash 109, faults 8
+R105 factory SHOW OLED 2 stereo 2e57a821 flash 109, faults 8
+   620 ms  Library                 b89510b3        0 bytes  0 voices  Browse
+  1005 ms  Builtin while loading   8ba1906e    22528 bytes  0 voices  Loading
+  1649 ms  SF2 under sustain       301b434c    53448 bytes  1 voices  Ready
+  2046 ms  Halo highlighted        de46cfb8    74075 bytes  1 voices  Loading
+  2456 ms  SF2 and DS together     c7b3304d    93329 bytes  2 voices  Ready
+  2466 ms  Both windows pinned     f36245ba    93329 bytes  2 voices  Waiting for tails
+  2560 ms  Cancel leaves Halo      8dc87e65    97425 bytes  0 voices  Cancelled
+  3537 ms  Stale reply ignored     7ea898cd   150873 bytes  0 voices  Ready
+  3669 ms  Reed C4                 2e3dbe78   150873 bytes  0 voices  Ready
+  4119 ms  Missing WAV             8c9c2015   150873 bytes  0 voices  FILE MISSING
+  5111 ms  Retry Halo C4           0d0851dc   190754 bytes  0 voices  Ready
+  5471 ms  Unsupported format      bd109c4e   190754 bytes  0 voices  UNSUPPORTED
+  5531 ms  Bad checksum            0422c0d3   191401 bytes  0 voices  BAD DATA
+  8372 ms  Pocket eight zones      93e71f38   281486 bytes  0 voices  Ready
+  8375 ms  First four of 384       4375133f   281486 bytes  0 voices  Scanning
+  8993 ms  Scroll bank and page    faca0a86   281486 bytes  0 voices  Browse
+ 10443 ms  Bank 1 program 103      edfc2011   354088 bytes  0 voices  Ready
+ 11923 ms  Last preset 383         88527176   426690 bytes  0 voices  Ready
+ 12458 ms  Long name start         f1462295   426690 bytes  0 voices  Browse
+ 15758 ms  Long name scrolled      b2c1b2be   426690 bytes  0 voices  Browse
+ 16793 ms  Same name different path 3ff447bb   480138 bytes  0 voices  Ready
+ 18425 ms  Timeout with band       1460cdda   480138 bytes  0 voices  TIMEOUT
+ 19580 ms  No OLED slow storage    9fa2ccd5   498717 bytes  3 voices  Loading
+ 21096 ms  Panic one block         4cfbfda3   522067 bytes  0 voices  Cancelled
+ 23416 ms  Panic repaint           c2860427   522067 bytes  0 voices  Cancelled
+ 23806 ms  Built-in restored       04302d63   522067 bytes  0 voices  Ready
+ 24721 ms  Detach releases         7b107671   561948 bytes  0 voices  Cancelled
+ 25049 ms  Silent finish           f354bdbe   561948 bytes  0 voices  Ready
+213 packets, 28 checks, 1202352 frames. C4 peaks 2823 3205, 288 load reads, 1 stale notices, 90 OLED frames, 2 OLED faults, 0 clips, 0 drops, final silence
+R134 Ready source 1, 18 reads, 33168 bytes
+R134 Ready source 2, 32 reads, 59939 bytes
+R134 Ready source 3, 59 reads, 103761 bytes
+R134 Ready source 4, 130 reads, 236783 bytes
+R134 Ready source 4, 233 reads, 427459 bytes
+R134 Ready source 4, 258 reads, 475281 bytes
+Loose Wood.dspreset ready, 1 zones, trim 0
+Loose Switch.dspreset ready, 3 zones, trim 0
+Loose Dusk.dspreset ready, 1 zones, trim 1
+Loose Lantern.dspreset UNSUPPORTED
+Loose Wood.dspreset FILE MISSING
+Direct page, selection, stamp change, cancellation, WAV loss, velocity layers and loop refusal OK
+Native ↔ WASM · replay OLED · 213 MIDI messages · 28 matching light, state and stereo checkpoints · 1202352 frames · f354bdbe
+Native ↔ WASM · absent OLED · 213 MIDI messages · 28 matching light, state and stereo checkpoints · 1202352 frames · f354bdbe
+Native ↔ WASM · stuck OLED · 213 MIDI messages · 28 matching light, state and stereo checkpoints · 1202352 frames · f354bdbe
+Native replay and R134 direct parser passed ASan + UBSan
+Muted Chromium passed · live keyboard and sustain, bank and page, fault and retry, Panic, mute, labels, OLED recovery, 320–1440 px, Labs return
+safe flash 456676 static SRAM 237824 gap 286464 sha256 2e1d77ea19f7ed412c5b1c82cbc0fe0d41d0c9a726f953beff973c04f8b1128b
+r105 flash 428800 static SRAM 362388 gap 161900 sha256 d36c614cc7a43cdfb33454f2ccfc689615622f42d2247d18ee897e6e2878f2a7
+r135 flash 733056 static SRAM 493712 gap 30576 sha256 70a76a4cf9a6af92deb650052ce49587dac1cfc12bcf3f94df20bfb50b00bcd9
+r135-raw flash 733228 static SRAM 485808 gap 38480 sha256 9aff9f8d92a5861e065cddd7efd281144afe6f188b26a95b0d60833de47a51a6
+ccc5401147a1a97ab5ae3b343b79059200426116a9ddca1573ac53ba9c37fd34  web/r135/library.js
+1b3c9e94ad4056e28093cab36aa65656aa5be4c2beca608cff24ab1b24cee54c  web/r135/replay.json

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>APC Live · Instrument library</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../example.css">
+  <link rel="stylesheet" href="library.css?v=135.1">
+  <script defer src="../preview.js"></script>
+  <script defer src="../apc-key-25.js"></script>
+  <script defer src="library.js?v=135.1"></script>
+  <script defer src="desk.js?v=135.1"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/minimidi" aria-label="miniMIDI Labs">
+      <svg width="25" height="25" viewBox="0 0 26 26" aria-hidden="true">
+        <path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/>
+      </svg>miniMIDI
+    </a>
+    <h1>APC Live <span>· Instrument library</span></h1>
+    <a href="../r101/">Eight bars on Alpha</a>
+    <button id="sound" type="button" aria-pressed="false" disabled>Enable sound</button>
+  </header>
+  <main>
+    <section class="player" aria-label="Play APC Live">
+      <div class="transport">
+        <button id="play" data-tap="91">▶ Play band</button>
+        <button id="stop" data-tap="81">■ Stop</button>
+        <span id="beat">Stopped</span>
+        <span id="master"></span>
+        <button id="chord">Play chord</button>
+        <button id="pedal" aria-pressed="false">Sustain</button>
+        <button id="panic">Panic</button>
+      </div>
+      <section id="strip" aria-label="Keyboard source">
+        <div>
+          <div class="eyebrow"><span class="dot"></span>Live on keys</div>
+          <h2 id="live">Built-in Reed</h2>
+          <p id="mapping">Original keys · layered Reed</p>
+        </div>
+        <div id="levels" aria-label="Stereo level"><div></div><div></div></div>
+        <div class="selection">
+          <div class="eyebrow">Highlighted</div>
+          <h2 id="pick">Reading the library…</h2>
+          <p id="status" role="status">Starting the digital player</p>
+        </div>
+        <progress id="progress" value="0" max="100" aria-label="Load progress"></progress>
+      </section>
+      <apc-key-25 tabindex="0" data-blind></apc-key-25>
+      <div class="hints">
+        <button id="focus">Enable keyboard</button>
+        <span><kbd>Q</kbd> Middle C</span><span><kbd>W</kbd> D4</span>
+        <span><kbd>[</kbd> <kbd>]</kbd> Octave</span>
+        <span><kbd>Esc</kbd> Release</span>
+        <label><input id="labels" type="checkbox" checked> Pad labels</label>
+      </div>
+      <div class="pages" aria-label="APC page shortcuts">
+        <span>Pages</span><button data-page="28">Library</button>
+        <button data-page="35">Scenes</button><button data-page="37">Kit</button>
+        <button data-page="38">Voice</button><button data-page="27">32 steps</button>
+        <button data-page="39">Files</button>
+      </div>
+    </section>
+    <aside aria-label="Instrument browser">
+      <section class="screen">
+        <div class="eyebrow"><span>OLED · 128 × 64</span><span id="wire">SIMULATED</span></div>
+        <canvas id="oled" role="img" aria-label="Simulated OLED" width="128" height="64"></canvas>
+      </section>
+      <section class="browse">
+        <div class="row"><button id="up" data-tap="0" aria-label="Parent folder">←</button><h2 id="folder">Library</h2><span id="counter"></span></div>
+        <div id="items" role="group" aria-label="Highlight an item"></div>
+        <div class="row paging" id="paging" hidden>
+          <button data-tap="1" aria-label="Previous page">‹ Page</button>
+          <button data-tap="3" aria-label="Previous bank">‹ Bank</button>
+          <button data-tap="4" aria-label="Next bank">Bank ›</button>
+          <button data-tap="2" aria-label="Next page">Page ›</button>
+        </div>
+        <div class="actions">
+          <button id="enter" data-tap="7" disabled>Open bank</button>
+          <button id="cancel" data-tap="6">Cancel</button>
+          <button id="stock" data-tap="5">Built-in</button>
+        </div>
+        <form id="program" aria-label="MIDI Bank Select and Program Change" hidden>
+          <label>Bank <input id="bank" type="number" min="0" max="16383" required value="1"></label>
+          <label>Program <input id="patch" type="number" min="0" max="127" required value="103"></label>
+          <button>Send MIDI</button>
+        </form>
+        <p id="hint">Select a row, then press Open or Load.</p>
+      </section>
+    </aside>
+  </main>
+  <section id="guide" aria-labelledby="tips">
+    <div><h2 id="tips">Change sounds mid-phrase</h2>
+      <p>Enable sound. Open <strong>Reed.sf2</strong> and load Reed. Go back, highlight <strong>Halo</strong> and play a chord just as you load it. Play again when it’s ready. The first notes keep their original sound.</p>
+    </div>
+    <div><h2>Find a bank</h2>
+      <p>Open <strong>Night Atlas</strong> for 384 presets on one Reed sample. Try Bank 1, Program 103 with <strong>Send MIDI</strong>. K1 scrolls, K2 moves 32 rows, K3 changes banks and K8 stays master. Tap Shift, then row 2 column 5 to return here.</p>
+    </div>
+    <div><h2>Test the fallback</h2>
+      <p>Make the next read fail or slow it down while the band plays. Retry with Load. Shift + Stop latches Panic. Release both, then press Play.</p>
+      <div class="faults">
+        <label><input type="checkbox" id="slow"> Slow reads</label>
+        <label><input type="checkbox" id="missing"> Fail next load</label>
+        <label><input type="checkbox" id="absent"> No OLED</label>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <span>R135 · Simulated USB library · <span id="bytes">0 bytes</span> · <span id="voices">0 sample voices</span></span>
+    <span><a href="replay.json" download>Download the MIDI replay</a> · <a href="LICENSE.txt">R46 sample license</a></span>
+  </footer>
+</body>
+</html>
