@@ -8,7 +8,7 @@ test ! -e "$out"
 git diff --exit-code HEAD -- .
 sha256sum --quiet -c results/baseline.sha256
 mkdir -p "$out/bin" "$out/reference"
-git archive HEAD:labs/virtual-rig/r164 | tar -xf - -C "$out"
+git -C "$(git rev-parse --show-toplevel)" archive HEAD:labs/virtual-rig/r164 | tar -xf - -C "$out"
 git rev-parse HEAD > "$out/REVISION"
 cp build/{check,check.wasm,player.wasm,Crossing.html} "$out/bin/"
 cp build/{After.mmp,Return.mmp,Crossing.wav} "$out/reference/"
