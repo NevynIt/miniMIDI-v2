@@ -1,0 +1,10 @@
+const fs=require('node:fs'),assert=require('node:assert/strict')
+const wasm=new WebAssembly.Instance(new WebAssembly.Module(fs.readFileSync('deps/check.wasm'))).exports
+wasm._initialize()
+const dir=process.argv[2]+'/',data=fs.readFileSync(dir+'After.mmp')
+const mem=Buffer.from(wasm.memory.buffer)
+data.copy(mem,wasm.input())
+const length=wasm.change(data.length)
+assert(length)
+fs.writeFileSync(dir+'Return.mmp',mem.subarray(wasm.result(),wasm.result()+length))
+console.log('Node WASM changed Android generation 3 to Hybrid, generation 4, bytes',length)

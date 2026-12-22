@@ -1,0 +1,31 @@
+out/probe.jar: 1 file pushed, 0 skipped. 50.5 MB/s (3953 bytes in 0.000s)
+out/lib/x86_64/libcrossing.so: 1 file pushed, 0 skipped. 2784.5 MB/s (643184 bytes in 0.000s)
+deps/reference/Crossing.mmp: 1 file pushed, 0 skipped. 2369.4 MB/s (95627 bytes in 0.000s)
+deps/reference/Wood.wav: 1 file pushed, 0 skipped. 259.3 MB/s (3244 bytes in 0.000s)
+deps/Full.mmp: 1 file pushed, 0 skipped. 201.7 MB/s (3307139 bytes in 0.016s)
+5 files pushed, 0 skipped. 82.6 MB/s (4053147 bytes in 0.047s)
+Reference result 0 elapsed ms 272
+Player bytes 87400
+Profile identity and independent touch release OK
+Mapped and thru [9586021, 9651557, 8537385, 8602921]
+Live touch peak 782, capacity, P85, follow, maps, stereo, project swap, panic, stream, record, overdub and undo OK
+Light.sf2 peak 1967
+Dusk.dspreset peak 1967
+Ready/Prepared.dspreset peak 1965
+/data/local/tmp/crossing.cvjlttlw/events.bin: 1 file pulled, 0 skipped. 0.3 MB/s (708 bytes in 0.002s)
+/data/local/tmp/crossing.cvjlttlw/take.pcm: 1 file pulled, 0 skipped. 82.5 MB/s (1600000 bytes in 0.018s)
+/data/local/tmp/crossing.cvjlttlw/After.mmp: 1 file pulled, 0 skipped. 110.5 MB/s (505342 bytes in 0.004s)
+/data/local/tmp/crossing.cvjlttlw/Live.mmp: 1 file pulled, 0 skipped. 116.4 MB/s (505305 bytes in 0.004s)
+events.bin: OK
+take.pcm: OK
+After.mmp: OK
+Node WASM changed Android generation 3 to Hybrid, generation 4, bytes 505342
+out/android/Return.mmp: 1 file pushed, 0 skipped. 5195.6 MB/s (505342 bytes in 0.000s)
+WASM return generation 4, stopped, nine events, tape and undo OK
+/data/local/tmp/crossing.cvjlttlw/Reopened.mmp: 1 file pulled, 0 skipped. 97.6 MB/s (300542 bytes in 0.003s)
+82d58b88ee2561b37da85843e91e55e519cf6a9188693e7ef3e4ba722e493330  out/android/After.mmp
+c0c463e7f39f71407ff33ae6a341115b0aa5cbd2437da696209a06b30eb893e3  out/android/Live.mmp
+8985cdaedef4515246cc764a27f9a9e9e2c2a8bd7f06f75b78575d6b9cb58b9d  out/android/Reopened.mmp
+7f4221909c38c52b29cd113e16a18a382d56429bf6afec7c80726da872924230  out/android/Return.mmp
+f3b17c12d89c74f8b853597d37d84458ec65adff19156650c3eae969822d3545  out/android/events.bin
+ea5a3269d34e4f38edc3ef00eacf6364f5ebf917cc2ed788fce35db82197299d  out/android/take.pcm
