@@ -1,0 +1,21 @@
+[recovery2]
+mask 1 OK mask=1
+open 3 7500 OPEN ok=0 reason=2 alt=0
+iso ISO mode=0 alt=0 expired=0 closefail=0 mute=1 frames=400 sof=400 elapsed=399000 gap=999/1001 misses=0 cost=227 tx=400 z=400 l=0 r=0 music=0 hash=811c9dc5 under=0 dma=0 depth=0 low=16 rx=400 bytes=38400 sizes=96/96 bad=0 firstbad=0 empty=0 last=0 small=0 big=0 minPayload=96
+mask 0 OK mask=0
+open 3 7500 OPEN ok=1 reason=0 alt=3
+iso ISO mode=0 alt=0 expired=0 closefail=0 mute=1 frames=401 sof=401 elapsed=400000 gap=999/1001 misses=0 cost=228 tx=401 z=401 l=0 r=0 music=0 hash=811c9dc5 under=0 dma=0 depth=0 low=16 rx=401 bytes=38496 sizes=96/96 bad=0 firstbad=0 empty=0 last=0 small=0 big=0 minPayload=96
+open 3 7500 OPEN ok=1 reason=0 alt=3
+iso ISO mode=3 alt=3 expired=0 closefail=0 mute=0 frames=4357 sof=4357 elapsed=4356000 gap=998/1001 misses=0 cost=248 tx=4357 z=143 l=191552 r=190404 music=4214 hash=f5fdea86 under=0 dma=0 depth=16 low=15 rx=4357 bytes=418272 sizes=96/96 bad=0 firstbad=0 empty=0 last=0 small=0 big=0 minPayload=96
+panic ISO mode=3 alt=3 expired=0 closefail=0 mute=1 frames=4362 sof=4362 elapsed=4361000 gap=998/1001 misses=0 cost=248 tx=4362 z=143 l=191774 r=190614 music=4219 hash=36231c5f under=0 dma=0 depth=16 low=15 rx=4362 bytes=418752 sizes=96/96 bad=0 firstbad=0 empty=0 last=0 small=0 big=0 minPayload=96
+Panic round trip us 3972
+iso ISO mode=3 alt=3 expired=0 closefail=0 mute=1 frames=4506 sof=4506 elapsed=4505000 gap=998/1001 misses=0 cost=248 tx=4506 z=287 l=191774 r=190614 music=4219 hash=36231c5f under=0 dma=0 depth=16 low=15 rx=4506 bytes=432576 sizes=96/96 bad=0 firstbad=0 empty=0 last=0 small=0 big=0 minPayload=96
+score SCORE busy=0 n=4235 crc=89e811c0 bars=4f8af372/8bc647ed/00000000/00000000/00000000/00000000/00000000/00000000 peak=110 energy=6253152 compute=2993935 max=1076 over=2 asked=1 got=1 faults=0 keys=4a4d514a on=1 off=1 turn=672 drops=0 gates=0 voices=0
+reads READ size=32768 scattered=1 ranges=63 busy=0 reads=64 bytes=2097152 matched=2097152 bad=0 errors=0 lost=0 span=4286718 total=4215907 min=65683 p95lt_ms=66 max=65994 first=65683 last=65747 compare=375
+iso ISO mode=3 alt=3 expired=0 closefail=0 mute=1 frames=5432 sof=5432 elapsed=5431000 gap=998/1001 misses=0 cost=248 tx=5432 z=1213 l=191774 r=190614 music=4219 hash=36231c5f under=0 dma=0 depth=16 low=15 rx=5432 bytes=521472 sizes=96/96 bad=0 firstbad=0 empty=0 last=0 small=0 big=0 minPayload=96
+reads READ size=32768 scattered=1 ranges=63 busy=0 reads=64 bytes=2097152 matched=2097152 bad=0 errors=0 lost=0 span=4286718 total=4215907 min=65683 p95lt_ms=66 max=65994 first=65683 last=65747 compare=375
+close ISO mode=0 alt=0 expired=0 closefail=0 mute=1 frames=5435 sof=5435 elapsed=5434000 gap=998/1001 misses=0 cost=248 tx=5435 z=1216 l=191774 r=190614 music=4219 hash=36231c5f under=0 dma=0 depth=16 low=15 rx=5435 bytes=521760 sizes=96/96 bad=0 firstbad=0 empty=0 last=0 small=0 big=0 minPayload=96
+stat A session=23 keys=112 panel=80 rx=192 hash=ae615145 ack=192 miss=0 tx=39847 done=39847 pictures=721 lamps=568579ab busy=0 drops=0 stale=0 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=192 badmark=0
+keys KEY held=0 down=0 pedal=0 pad=0 hits=8/8/8/8 knobs=16 unknown=0 retire=0 cleared=0/0/0
+B up=1 cut=0 mounts=7 unmount=0 running=0 tx=192 txhash=ae615145 wait=0 ack=192 wrong=0 max=3707 lamps=39655 pictures=721 partial=0 bad=0 hash=568579ab first=1971 full=7954 audio_oe=0 completed=192 badmark=0
+tree TREE us=205265181 configs=4 mounts=3 joins=1 lost=0 sim=23 apc=0 guest=0 cables=2/2 arrival=2827166 depart=0 used=9/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0

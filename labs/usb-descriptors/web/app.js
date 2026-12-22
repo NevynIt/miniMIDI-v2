@@ -969,7 +969,36 @@ try {
 
 // R79 · All inventory, admission, clock and completion state comes from C++.
 function hubWorkbench(module) {
+  const stopReplay = measured102(module, stop);
+  const stopSong = measured112(stop);
+  bridgeWorkbench(module, stop);
+  rimWorkbench(stop);
   const request = module.cwrap("hubRun", "string", ["string", "number", "number", "number", "string"]);
+  const rehearse = module.cwrap("r96Replay", "string", ["number"]);
+  for (const [mode, id] of ["r96-pull", "r96-flood"].entries()) {
+    const button = $(id);
+    button.disabled = false;
+    button.onclick = () => {
+      stop();
+      const run = JSON.parse(rehearse(mode));
+      const notes = $("r96-notes");
+      notes.replaceChildren();
+      if (!run.notes || run.old === run.fresh || run.retired !== 1 || run.apcRx || run.streams) {
+        $("r96-result").textContent = "The simulator could not isolate the new session.";
+        return;
+      }
+      const names = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+      for (const midi of run.notes) {
+        const key = document.createElement("b");
+        key.textContent = names[midi % 12] + (Math.floor(midi / 12) - 1);
+        notes.append(key);
+      }
+      $("r96-result").textContent =
+        (run.drops ? "Queue full. A missed key release ended the old session." : "Reconnected. The old session ended.") +
+        ` Blocked ${run.stale} stale ${run.stale === 1 ? "note" : "notes"}. Repainted ${run.repaint}/55 lamps after ${run.busy} retry.`;
+      mmSound.score(run.notes.map((key, i) => [key, [0, 0.30, 0.45, 0.60][i], i ? 0.11 : 0.12, 0.08, "triangle"]));
+    };
+  }
   const scenes = [
     "Four devices discovered. Select a socket to open a stream or plug in different gear.",
     "Five streams active. Start the clock, then unplug the headset. Watch Studio keep counting.",
@@ -1068,6 +1097,8 @@ function hubWorkbench(module) {
     }).join("");
   }
   function stop() {
+    stopReplay();
+    stopSong();
     clearInterval(timer);
     timer = null;
     $("h79-play").textContent = "▶ Run clock";
@@ -1149,6 +1180,8 @@ function hubWorkbench(module) {
   $("h79-step").onclick = () => action("advance", 250);
   $("h79-play").onclick = () => {
     if (timer) return stop();
+    stopReplay();
+    stopSong();
     timer = setInterval(() => action("advance", 250), 250);
     $("h79-play").textContent = "Ⅱ Pause";
     $("h79-play").setAttribute("aria-pressed", "true");
@@ -1401,3 +1434,344 @@ function sessionTrace() {
   buttons[1].click();
 }
 sessionTrace();
+
+// R127 · Reference samples cross the pinned R120 slots inside the WASM model.
+function bridgeWorkbench(m, stopClock) {
+  const stress = m.cwrap("r127Run", "string", ["number", "number", "number"]);
+  const mode = $("r127-mode"), ppm = $("r127-ppm"), feedback = $("r127-correct");
+  const button = $("r127-run"), result = $("r127-result");
+  const tracks = $$(".r127-track");
+  const listen = [$("r127-hear-a"), $("r127-hear-c")];
+  const clips = [];
+  let generation = 0;
+  function paint() {
+    for (const [j, id] of ["r127-ac", "r127-ca"].entries()) {
+      const ptr = m._r127Play(mode.selectedIndex, j) / 2;
+      if (!ptr) throw Error("No stereo return");
+      const samples = clips[j] = m.HEAP16.slice(ptr, ptr + 192000);
+      const points = [];
+      for (let ch = 0; ch < 2; ch++) {
+        const y = ch * 32 + 15;
+        points.push('<text x="0" y="' + (y + 4) + '" font-size="12">' + "LR"[ch] + "</text>");
+        for (let x = 0; x < 128; x++) {
+          let peak = 0;
+          for (let f = 750 * x; f < 750 * (x + 1); f++) peak = Math.max(peak, Math.abs(samples[2*f+ch]));
+          const height = Math.max(1, peak / 210);
+          points.push('<rect x="' + (18 + 3*x) + '" y="' + (y - height/2) + '" width="2" height="' + height + '"/>');
+        }
+      }
+      $(id).innerHTML = '<svg aria-hidden="true" viewBox="0 0 402 62" preserveAspectRatio="none" fill="currentColor">' + points.join("") + "</svg>";
+    }
+  }
+  function toggle() { listen.forEach(b => b.disabled = !mmSound.enabled); }
+  listen.forEach((b, j) => b.onclick = () => {
+    stopClock();
+    mmSound.pcm(clips[j], false, 2);
+  });
+  document.addEventListener("mm-sound-change", toggle);
+  function reset() {
+    generation++;
+    button.disabled = false;
+    button.textContent = "Run 40 seconds";
+    tracks.forEach((t, i) => {
+      t.firstChild.style.cssText = "width:0";
+      $("r127-fill-" + "ac"[i]).textContent = (i ? "Charlie" : "Alpha") + " playback buffer";
+    });
+  }
+  for (const select of [mode, ppm, feedback]) select.onchange = () => {
+    mmSound.stop();
+    reset();
+    if (select === mode) paint();
+    result.textContent = "Run the bridge to check the new settings.";
+  };
+  button.onclick = () => {
+    stopClock();
+    const ticket = ++generation;
+    button.disabled = true;
+    result.textContent = "Comparing signed stereo frames in both directions…";
+    function step(first) {
+      if (ticket !== generation) return;
+      const stats = JSON.parse(stress(first ? mode.selectedIndex : -1, +ppm.value, +feedback.value));
+      button.textContent = Math.ceil(stats.ms / 1000) + " / 40 s";
+      for (const [i, desk] of [stats.a, stats.c].entries()) {
+        const [low, high] = desk.out;
+        const t = tracks[i];
+        t.classList.toggle("bad", !!desk.fault);
+        t.firstChild.style.marginLeft = low / 3.84 + "%";
+        t.firstChild.style.width = (high - low) / 3.84 + "%";
+        $("r127-fill-" + "ac"[i]).textContent = low + "–" + high + " / 384 frames";
+      }
+      const fault = stats.a.fault || stats.c.fault;
+      if (!fault && stats.ms < 40000) return requestAnimationFrame(() => step(false));
+      button.disabled = false;
+      button.textContent = "Run 40 seconds";
+      result.textContent = fault ?
+        (stats.a.fault ? "Alpha" : "Charlie") + " lost continuity after " + (fault / 1000).toFixed(3) + " s. Follow feedback and replay." :
+        "40 s · " + number(stats.a.frames + stats.c.frames) + " frames compared · " + stats.errors + " mismatches · " +
+        number(stats.a.changes + stats.c.changes) + " adjusted USB packets.";
+    }
+    requestAnimationFrame(() => step(true));
+  };
+  reset();
+  paint();
+  toggle();
+}
+
+// Generated R143 pulses with the measured R122 onset differences. No live I/O.
+function rimWorkbench(stopClock) {
+  const spans = JSON.parse($("r143-clip").textContent);
+  const takes = JSON.parse($("r122-data").textContent);
+  const source = $("r122-source"), beat = $("r122-beat");
+  takes.model = Array(48).fill(-144);
+  const gapAt = j => takes[source.value][(Number(beat.value) - 1 + j) % 48];
+  function median() {
+    const sorted = [...takes[source.value]].sort((a,b) => a - b);
+    return -(sorted[23] + sorted[24]) / 2;
+  }
+  const delay = $("r143-delay"), hear = $("r143-hear"), slow = $("r143-slow");
+  function render() {
+    const shift = +delay.value, gap = gapAt(0) + shift;
+    $("r122-at").textContent = beat.value + " / 48";
+    $("r122-median").textContent = "Median rim lead · " + median() + " frames (" +
+      (median()/48).toFixed(2) + " ms) at 48 kHz · " + (source.value === "model" ? "Simulated" : "Measured on R9");
+    $("r143-value").textContent = shift + " frames";
+    delay.setAttribute("aria-valuetext", shift + " frames, " + (shift / 48).toFixed(2) + " milliseconds");
+    $("r143-result").textContent = gap ?
+      "Rim " + (Math.abs(gap) / 48).toFixed(2) + " ms " + (gap < 0 ? "early" : "late") : "Aligned · 0 frames";
+    for (const [ch, id] of ["r143-left", "r143-right"].entries()) {
+      const samples = spans.find(s => s[0] === ch)[2];
+      const x = 288 + ch * gap;
+      const path = samples.map(v => "V" + (-v / 224) + "h1").join("");
+      $(id).innerHTML = '<path stroke="currentColor" fill="none" stroke-width="1.7" vector-effect="non-scaling-stroke" d="M0 0H' +
+        x + path + 'V0H576"/>';
+    }
+  }
+  function play(speed) {
+    stopClock();
+    const pcm = new Int16Array(24000 * 2 * speed);
+    for (const [ch, at, samples] of spans) {
+      // R143 right-channel spans already lead each click by 144 frames.
+      const offset = 144 + gapAt(Math.floor(at / 6000)) + Number(delay.value);
+      let i = (at + ch * offset) * speed * 2 + ch;
+      for (const sample of samples) for (let j = 0; j < speed; j++, i += 2) pcm[i] = sample;
+    }
+    mmSound.pcm(pcm, false, 2);
+  }
+  function gate() { hear.disabled = slow.disabled = !mmSound.enabled; }
+  hear.onclick = () => play(1);
+  slow.onclick = () => play(8);
+  delay.oninput = () => { mmSound.stop(); render(); };
+  beat.oninput = delay.oninput;
+  $("r122-align").onclick = () => { delay.value = median(); delay.oninput(); };
+  source.onchange = () => { beat.value = "1"; delay.value = "0"; delay.oninput(); };
+  if (location.hash === "#hub" && new URLSearchParams(location.search).get("take") === "811") {
+    requestAnimationFrame(() => source.closest("section").scrollIntoView());
+  }
+  $("r143-reset").onclick = () => { delay.value = "0"; delay.oninput(); };
+  document.addEventListener("mm-sound-change", gate);
+  render();
+  gate();
+}
+
+// R102 · Follow one recorded USB transaction at a time. Both timing marks
+// on the graph use Bravo's clock. Playback follows Alpha's receipt times.
+function measured102(module, stopClock) {
+  const request = module.cwrap("r102Trace", "string", ["number", "number"]);
+  const mode = $("r102-mode"), take = $("r102-take"), play = $("r102-play");
+  const seek = $("r102-seek"), graph = $("r102-bars"), pad = $("r102-pad");
+  const ms = us => (us / 1000).toFixed(3) + " ms";
+  const names = {62: "D4", 65: "F4", 69: "A4", 74: "D5"};
+  let events, frame = 0, bar = -1;
+  pad.innerHTML = sequence(40, () => "<i></i>");
+  function select(index) {
+    const current = Math.floor(index / 24);
+    if (bar !== current) {
+      bar = current;
+      $("r102-bar").textContent = "Bar " + (bar + 1) + " of 8";
+      graph.innerHTML = sequence(24, i => {
+        const [,, transfer, reply] = events[24 * bar + i];
+        return '<i data-packet="' + (24 * bar + i) + '" title="' + ms(transfer) + ' · ' + ms(reply) +
+          '"><b style="height:' + reply / 40 + '%"><em style="height:' + (100 * transfer / reply) + '%"></em></b></i>';
+      });
+    }
+    const [,, transfer, reply, service, dispatch, cable, status, key, value, held, pedal, kick, lamp] = events[index];
+    const control = status === 176, on = status === 144;
+    const label = cable ? (control ? "K8 · " + value : on ? "Kick · " + kick : "Pad released")
+      : control ? "Pedal " + (pedal ? "down" : "up") : names[key] + (on ? " · " + value : " released");
+    const route = cable ? "Cable 1 · Panel" : "Cable 0 · Keys";
+    $("r102-cable").textContent = route;
+    $("r102-action").textContent = label;
+    $("r102-state").textContent = held + " held · " + (pedal ? "sustain" : "pedal up");
+    $("r102-time").textContent = ms(reply) + " return";
+    $("r102-position").textContent = index + 1 + " / 192";
+    $("r102-detail").textContent = "Packet " + (index + 1) + " took " + ms(transfer) +
+      " to complete at Bravo. On Alpha the MIDI callback followed the host transfer by " + service +
+      " µs. Dispatch took another " + dispatch + " µs. The matching reply reached lamp " + lamp +
+      " at " + ms(reply) + " from submission. Each board timed its own intervals.";
+    seek.value = index;
+    seek.setAttribute("aria-valuetext", (index + 1) + " of 192, " + route + ", " + label +
+      ", transfer " + ms(transfer) + ", return " + ms(reply));
+    graph.querySelector(".now")?.classList.remove("now");
+    graph.children[index % 24].classList.add("now");
+    pad.querySelector(".on")?.classList.remove("on");
+    pad.children[(4 - Math.floor(lamp / 8)) * 8 + lamp % 8].classList.add("on");
+  }
+  function stop() {
+    if (frame) {
+      cancelAnimationFrame(frame);
+      mmSound.stop();
+    }
+    frame = 0;
+    play.textContent = "Replay 8 bars";
+  }
+  function change() {
+    stop();
+    const data = JSON.parse(request(+mode.value, take.selectedIndex));
+    if (data.events?.length !== 192) {
+      $("r102-caption").textContent = "The saved MIDI take did not match the score.";
+      for (const control of [mode, take, seek, play]) control.disabled = true;
+      return;
+    }
+    events = data.events;
+    $("r102-in").textContent = ms(data.in95);
+    $("r102-out").textContent = ms(data.rt95);
+    $("r102-worst").textContent = ms(data.rtMax);
+    $("r102-lights").textContent = number(data.lights);
+    $("r102-irq").textContent = (100 * data.irq / data.window).toFixed(2) + "%";
+    $("r102-peak").textContent = data.peak + " µs";
+    $("r102-caption").textContent = number(data.packets) + " replies over 3 takes · 0 lost · " +
+      number(data.pictures) + " full repaints in this take";
+    for (const control of [mode, take, seek, play]) control.disabled = false;
+    bar = -1;
+    select(+seek.value);
+  }
+  function notes() {
+    const rows = [], pending = new Map();
+    for (const [us,,,,,, cable, status, key, value,, pedal, kick] of events) {
+      const t = us / 1e6;
+      if (kick) {
+        rows.push([35, t, .135, .0011 * kick, "sine", 0], [52, t, .038, .0005 * kick, "triangle", 0]);
+      } else if (!cable && status === 144) {
+        pending.set(key, {key, t, value, down: true});
+      } else if (!cable) {
+        if (status === 128) pending.get(key).down = false;
+        if (!pedal) for (const n of pending.values()) if (!n.down) {
+          rows.push([n.key, n.t, t - n.t, .00072 * n.value, "triangle", (n.key - 68) / 18]);
+          pending.delete(n.key);
+        }
+      }
+    }
+    return rows;
+  }
+  play.onclick = () => {
+    if (frame) return stop();
+    stopClock();
+    if (mmSound.enabled) mmSound.score(notes());
+    play.textContent = "Stop replay";
+    const start = performance.now();
+    let index = 0;
+    select(0);
+    function tick(now) {
+      const us = (now - start) * 1000;
+      const previous = index;
+      while (index < 191 && events[index+1][0] <= us) ++index;
+      if (index !== previous) select(index);
+      if (us >= 16000000) return stop();
+      frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+  };
+  graph.onclick = event => {
+    const col = event.target.closest("[data-packet]");
+    if (col) { stop(); select(+col.dataset.packet); }
+  };
+  seek.oninput = () => { stop(); select(+seek.value); };
+  mode.onchange = take.onchange = change;
+  const tip = () => $("r102-tip").textContent = mmSound.enabled
+    ? "Sound on · Browser preview from the MIDI trace" : "Enable sound for a local preview.";
+  document.addEventListener("mm-sound-change", tip);
+  tip();
+  change();
+  return stop;
+}
+
+// R112. Matched takes from r112/results/runs.csv. The envelope comes from
+// 250 ms peak windows of the CRC-checked local score, before MP3 encoding.
+function measured112(stopClock) {
+  const cases = [
+    [30.46, 63.55, 344, 892, 71060, 0, "Preloading left the most time for the rest of the player."],
+    [34.82, 63.57, 397, 947, 71005, 974848, "One bulk packet per frame. A 2 KiB read took about 34 ms."],
+    [62.43, 63.47, 874, 878, 71005, 5525504, "Burst reads cut 2 KiB from 34 ms to 6 ms. The busiest USB frame had 126 µs left."],
+    [77.46, 63.41, 871, 553, 120065, 7929856, "Scattered 32 KiB reads shared the hub with 2,183 full repaints. All 192 MIDI replies arrived."],
+  ];
+  const peaks = [
+    7027,6458,4694,4191,8848,6209,8770,4307,14113,11039,9216,8898,10912,9408,10727,9539,
+    8014,6449,4699,4817,7390,7841,8019,5369,7615,5244,4079,4239,6723,5697,5860,5118,
+    4326,5318,4699,2652,5227,5023,2937,4150,4276,5348,4079,2763,5078,5697,3520,5118,
+    7177,6449,4699,4193,7364,6209,8019,4307,7615,5244,4079,4239,6723,5697,5860,5118,
+  ];
+  const mode = $("r112-mode"), play = $("r112-play"), cue = $("r112-solo"), wave = $("r112-wave");
+  const meters = $$(".r112-track i");
+  wave.innerHTML = peaks.map(v => '<i style="height:' + Math.round(100*v/14113) + '%"></i>').join("");
+  let animation = 0, last = -1;
+  function paint() {
+    const [usb, dsp, peak, note, lamps, bytes, why] = cases[mode.selectedIndex];
+    $("r112-usb").textContent = usb + "%";
+    $("r112-dsp").textContent = dsp + "%";
+    meters[0].style.width = usb + "%";
+    meters[1].style.width = dsp + "%";
+    $("r112-peak").textContent = peak + " / 1,000 µs";
+    $("r112-note").textContent = (note / 1000).toFixed(3) + " ms";
+    $("r112-lamps").textContent = number(lamps);
+    $("r112-bytes").textContent = number(bytes / 1024) + " KiB";
+    $("r112-why").textContent = why;
+  }
+  function stop() {
+    if (animation) {
+      cancelAnimationFrame(animation);
+      mmSound.stop();
+    }
+    animation = 0;
+    last = -1;
+    wave.querySelector(".now")?.classList.remove("now");
+    $("r112-bar").textContent = "8 bars · 120 BPM";
+    play.textContent = "Replay 8 bars";
+  }
+  function start(offset) {
+    stopClock();
+    const startTime = performance.now();
+    let elapsed = () => (performance.now() - startTime) / 1000;
+    const duration = offset ? 2 : 16;
+    if (mmSound.enabled) mmSound.clip("audio/r112.mp3", {
+      offset, duration, started: (ctx, at) => { elapsed = () => Math.max(0, ctx.currentTime - at); }
+    });
+    play.textContent = "Stop replay";
+    function tick() {
+      const t = elapsed();
+      if (t >= duration) return stop();
+      const position = Math.floor((offset + t) * 4);
+      if (position !== last) {
+        wave.children[last]?.classList.remove("now");
+        wave.children[position].classList.add("now");
+        last = position;
+        const bar = Math.floor(position / 8) + 1;
+        $("r112-bar").textContent = "Bar " + bar + " · " +
+          (bar === 3 ? "Delta answers" : bar === 5 || bar === 6 ? "Break" : "Band");
+      }
+      animation = requestAnimationFrame(tick);
+    }
+    tick();
+  }
+  function tip() {
+    $("r112-tip").textContent = mmSound.enabled ? "Local stereo render · Delta enters at 4.125 s." :
+      "Silent replay · Enable sound for the matching stereo render.";
+  }
+  mode.onchange = paint;
+  play.onclick = () => animation ? stop() : start(0);
+  cue.onclick = () => start(4);
+  document.addEventListener("mm-sound-change", tip);
+  play.disabled = cue.disabled = mode.disabled = false;
+  paint();
+  tip();
+  return stop;
+}

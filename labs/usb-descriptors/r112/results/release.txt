@@ -1,0 +1,33 @@
+[pre-release]
+TREE us=313692777 configs=4 mounts=3 joins=1 lost=0 sim=23 apc=0 guest=0 cables=2/2 arrival=2827166 depart=0 used=9/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+RACK hub=7 drive=1 card=2 profile=15 rate=3 crc=5dfb5da1 masked=0 ready=1 addr=2
+LOAD us=26503513 frames=26504 irq=3030193 max=187 over=0 gap=1002 good=9326 fail=0 calls=2987050 poll=195 service=4772 missed=4 delay=43
+ISO mode=0 alt=0 expired=0 closefail=0 mute=1 frames=16274 sof=16274 elapsed=16273000 gap=998/1002 misses=0 cost=88 tx=0 z=0 l=0 r=0 music=0 hash=811c9dc5 under=0 dma=0 depth=0 low=16 rx=16274 bytes=1562304 sizes=96/96 bad=0 firstbad=0 empty=0 last=0 small=0 big=0 minPayload=96
+READ size=32768 scattered=1 ranges=63 busy=0 reads=75 bytes=2457600 matched=2457600 bad=0 errors=0 lost=0 span=5023526 total=4936052 min=65483 p95lt_ms=66 max=65984 first=65483 last=65810 compare=373
+
+[handback]
+Tue Dec 22 01:22:07 UTC 2026
+LINK 1.0 chip=RP2350B uid=[matched] via=usb tx=32 rx=33 ms=325066 build=R112A rev=1 variant=on audio_oe=0 sd_oe=0 host=1
+LINK 1.0 chip=RP2040 uid=[matched] via=uart tx=0 rx=1 ms=3206302 build=R102B rev=2 run=0 audio_oe=0
+B up=1 cut=0 mounts=7 unmount=0 running=0 tx=0 txhash=811c9dc5 wait=0 ack=0 wrong=0 max=0 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=1971 full=7954 audio_oe=0 completed=0 badmark=0
+APC Live R105 host=0 speaker=0 audio_oe=0 sd=0 mk2=0 sim=0 bank=flash playing=0 panic=1 show=0 frame=0 takes=0 master=83 hits=0 render=813 max_us=355 gaps=0 drops=0 underruns=0 overruns=0 dma_starved=0 peak=0 rails=0
+enabled=0 bound=0 asks=0 accepted=0 on=0 off=0 cancel=0 faults=0 keys=0,0,0,0 turn_frames=0 gates=0 voices=0 late=0 resync=0 usb=0
+APC Live R105 host=0 speaker=0 audio_oe=0 sd=0 mk2=0 sim=0 bank=flash playing=0 panic=1 show=0 frame=0 takes=0 master=83 hits=0 render=2048 max_us=355 gaps=0 drops=0 underruns=0 overruns=0 dma_starved=0 peak=0 rails=0
+enabled=0 bound=0 asks=0 accepted=0 on=0 off=0 cancel=0 faults=0 keys=0,0,0,0 turn_frames=0 gates=0 voices=0 late=0 resync=0 usb=0
+LINK 1.0 chip=RP2040 uid=[matched] via=uart tx=0 rx=1 ms=3208915 build=R102B rev=2 run=0 audio_oe=0
+B up=0 cut=0 mounts=7 unmount=0 running=0 tx=0 txhash=811c9dc5 wait=0 ack=0 wrong=0 max=0 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=1971 full=7954 audio_oe=0 completed=0 badmark=0
+P1 LINK 1.0 chip=RP2040 uid=[matched] via=uart tx=0 rx=1 ms=3209218 build=R102B rev=2 run=0 audio_oe=0
+P4 LINK 1.0 chip=RP2040 uid=[matched] via=uart tx=0 rx=1 ms=8091332 build=R95net
+P1 20/20 matched, no new errors or overflows
+P4 20/20 matched, no new errors or overflows
+SWD deselected, bridges off, output enables and pulls clear
+LINK 1.0 chip=RP2040 uid=[matched] via=uart tx=0 rx=1 ms=8098027 mode=app build=Halo104 layout=MM-RP2040-V1
+OK SELFTEST pins=16 queue=ok state=ok
+OK DIAG slot=1 enabled=0 baud=115207 rx=245118 tx=16196 overflow=0 errors=3
+OK DIAG slot=2 enabled=0 baud=115207 rx=16666 tx=319 overflow=0 errors=1
+OK DIAG slot=3 enabled=0 baud=115200 rx=3769 tx=126 overflow=0 errors=3
+OK DIAG slot=4 enabled=0 baud=115200 rx=8138 tx=3370 overflow=0 errors=0
+OK STATUS slot=0 active=0 epoch=162 queued=0 pending=0
+OK DIAG commands=2678 rejects=0 packets=10545 stale=0 forced=0 faults=0 events=1344 usb=1 mounts=1 reset=power_or_run oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3056 loop_us=886
+SWD deselected, bridges off, output enables and pulls clear
+Tue Dec 22 01:22:11 UTC 2026

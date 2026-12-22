@@ -262,13 +262,15 @@
       if (epoch === token) fail(e);
     }
   }
-  function pcm(samples, stream = false) {
+  function pcm(samples, stream = false, channels = 1) {
     if (!audible || !samples.length) return;
     if (!stream) stop();
     const c = context();
-    const b = c.createBuffer(1, samples.length, 48000),
-      data = b.getChannelData(0);
-    for (let i = 0; i < data.length; ++i) data[i] = samples[i] / 32768;
+    const b = c.createBuffer(channels, samples.length / channels, 48000);
+    for (let ch = 0; ch < channels; ch++) {
+      const data = b.getChannelData(ch);
+      for (let i = 0; i < data.length; ++i) data[i] = samples[channels * i + ch] / 32768;
+    }
     const node = c.createBufferSource();
     node.buffer = b;
     if (next < c.currentTime || next > c.currentTime + 0.17) next = c.currentTime + 0.045;

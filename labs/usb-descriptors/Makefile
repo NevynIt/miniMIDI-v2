@@ -48,9 +48,16 @@ build/r79:
 build/r79/captures.inc: r79/fixtures.py build/profile ../probe-hub/docs/results/native.log ../object-store/r34/discovery.txt | build/r79
 	python3 $< >$@.tmp && mv $@.tmp $@
 
-build/model.js: $(MODEL) src/profile.hpp r79/replay.cpp $(REPLAY) | build
-	$(EMXX) $(MODEL) r79/replay.cpp -Ibuild/r79 -std=c++20 -Oz --no-entry -sMODULARIZE=1 -sEXPORT_NAME=UsbModel \
-	  -sEXPORTED_FUNCTIONS=_profile,_hubRun -sEXPORTED_RUNTIME_METHODS=cwrap -sENVIRONMENT=web,node -sSINGLE_FILE=1 -o build/model-new.js
+build/r127/r120/adapter.hpp: r127/pin.sh | build
+	bash r127/pin.sh
+
+build/r102/timings.inc: r102/results/timings.json r102/analyze.py | build
+	mkdir -p build/r102
+	python3 -B r102/analyze.py --header $@.tmp && mv $@.tmp $@
+
+build/model.js: r102/web.cpp r102/phrase.hpp build/r102/timings.inc r127/web.cpp r127/bridge.hpp r127/model.hpp build/r127/r120/adapter.hpp $(MODEL) src/profile.hpp r79/replay.cpp $(REPLAY) r96/host.hpp r96/fixture.hpp r96/replay.cpp | build
+	$(EMXX) $(MODEL) r79/replay.cpp r96/replay.cpp r102/web.cpp r127/web.cpp -Ibuild/r102 -Ibuild/r127/r120 -Ibuild/r79 -std=c++20 -Oz --no-entry -sMODULARIZE=1 -sEXPORT_NAME=UsbModel \
+	  -sEXPORTED_FUNCTIONS=_profile,_hubRun,_r96Replay,_r102Trace,_r127Run,_r127Play -sEXPORTED_RUNTIME_METHODS=cwrap,HEAP16 -sENVIRONMENT=web,node -sSINGLE_FILE=1 -o build/model-new.js
 	mv build/model-new.js $@
 
 build/r79/replay: r79/replay.cpp $(REPLAY)

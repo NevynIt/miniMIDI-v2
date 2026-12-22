@@ -1,0 +1,75 @@
+[smoke0]
+OPEN ok=1 reason=0 alt=1
+ISO mode=1 alt=1 expired=0 closefail=0 mute=0 frames=516 sof=516 elapsed=515001 gap=999/1001 misses=0 cost=141 tx=516 z=516 l=0 r=0 music=0 hash=811c9dc5 under=0 dma=0 depth=0 low=16 rx=0 bytes=0 sizes=1000/0 bad=0 firstbad=0 empty=0
+OK alt=0
+LOAD us=527509 frames=528 irq=88115 max=181 over=0 gap=1001 good=10 fail=0 calls=46050 poll=190 service=5120 missed=8 delay=0
+OPEN ok=1 reason=0 alt=1
+OK play=1 start=125
+ISO mode=1 alt=1 expired=0 closefail=0 mute=0 frames=516 sof=516 elapsed=515000 gap=999/1001 misses=0 cost=144 tx=516 z=416 l=2400 r=2400 music=0 hash=3b27916f under=0 dma=0 depth=0 low=16 rx=0 bytes=0 sizes=1000/0 bad=0 firstbad=0 empty=0
+OK alt=0
+LOAD us=526847 frames=527 irq=88379 max=183 over=0 gap=1001 good=10 fail=0 calls=46033 poll=189 service=4315 missed=6 delay=0
+OPEN ok=1 reason=0 alt=2
+ISO mode=2 alt=2 expired=0 closefail=0 mute=0 frames=516 sof=516 elapsed=515000 gap=999/1001 misses=0 cost=89 tx=0 z=0 l=0 r=0 music=0 hash=811c9dc5 under=0 dma=0 depth=0 low=16 rx=516 bytes=49056 sizes=0/96 bad=0 firstbad=0 empty=5
+OK alt=0
+LOAD us=527062 frames=527 irq=58672 max=129 over=0 gap=1001 good=10 fail=0 calls=49234 poll=130 service=4589 missed=7 delay=0
+OPEN ok=1 reason=0 alt=3
+ISO mode=3 alt=3 expired=0 closefail=0 mute=0 frames=516 sof=516 elapsed=515000 gap=999/1001 misses=0 cost=230 tx=516 z=516 l=0 r=0 music=0 hash=811c9dc5 under=0 dma=0 depth=0 low=16 rx=516 bytes=49536 sizes=96/96 bad=0 firstbad=0 empty=0
+OK alt=0
+LOAD us=538144 frames=538 irq=134480 max=270 over=0 gap=1001 good=20 fail=0 calls=41210 poll=278 service=10048 missed=18 delay=0
+
+[smoke144]
+OPEN ok=1 reason=0 alt=1
+ISO mode=1 alt=1 expired=0 closefail=0 mute=0 frames=516 sof=516 elapsed=515001 gap=999/1001 misses=0 cost=140 tx=516 z=516 l=0 r=0 music=0 hash=811c9dc5 under=0 dma=0 depth=0 low=16 rx=0 bytes=0 sizes=1000/0 bad=0 firstbad=0 empty=0 last=0 small=0 big=0 minPayload=1000
+OK alt=0
+LOAD us=528821 frames=529 irq=85995 max=176 over=0 gap=1001 good=10 fail=0 calls=56054 poll=183 service=4895 missed=7 delay=0
+OPEN ok=1 reason=0 alt=1
+OK play=1 start=125
+ISO mode=1 alt=1 expired=0 closefail=0 mute=0 frames=516 sof=516 elapsed=515001 gap=999/1001 misses=0 cost=142 tx=516 z=416 l=2400 r=2400 music=0 hash=3b27916f under=0 dma=0 depth=0 low=16 rx=0 bytes=0 sizes=1000/0 bad=0 firstbad=0 empty=0 last=0 small=0 big=0 minPayload=1000
+OK alt=0
+LOAD us=528775 frames=528 irq=86223 max=176 over=0 gap=1001 good=10 fail=0 calls=56125 poll=182 service=4691 missed=6 delay=0
+OPEN ok=1 reason=0 alt=2
+ISO mode=2 alt=2 expired=0 closefail=0 mute=0 frames=516 sof=516 elapsed=515000 gap=999/1001 misses=0 cost=88 tx=0 z=0 l=0 r=0 music=0 hash=811c9dc5 under=0 dma=0 depth=0 low=16 rx=516 bytes=49152 sizes=0/96 bad=0 firstbad=0 empty=4 last=4 small=0 big=0 minPayload=96
+OK alt=0
+LOAD us=527437 frames=528 irq=56335 max=124 over=0 gap=1001 good=10 fail=0 calls=59696 poll=124 service=5085 missed=8 delay=0
+OPEN ok=1 reason=0 alt=3
+ISO mode=3 alt=3 expired=0 closefail=0 mute=0 frames=515 sof=515 elapsed=514000 gap=999/1001 misses=0 cost=227 tx=515 z=515 l=0 r=0 music=0 hash=811c9dc5 under=0 dma=0 depth=0 low=16 rx=515 bytes=49440 sizes=96/96 bad=0 firstbad=0 empty=0 last=0 small=0 big=0 minPayload=96
+OK alt=0
+LOAD us=537323 frames=537 irq=131416 max=263 over=0 gap=1001 good=20 fail=0 calls=50047 poll=270 service=9812 missed=18 delay=0
+
+[smoke-off]
+OPEN ok=1 reason=0 alt=1
+ISO mode=1 alt=1 expired=0 closefail=0 mute=0 frames=516 sof=516 elapsed=515000 gap=999/1001 misses=0 cost=140 tx=516 z=516 l=0 r=0 music=0 hash=811c9dc5 under=0 dma=0 depth=0 low=16 rx=0 bytes=0 sizes=1000/0 bad=0 firstbad=0 empty=0 last=0 small=0 big=0 minPayload=1000
+OK alt=0
+LOAD us=527520 frames=528 irq=90459 max=184 over=0 gap=1001 good=10 fail=0 calls=54757 poll=192 service=5148 missed=8 delay=0
+OPEN ok=1 reason=0 alt=1
+OK play=1 start=125
+ISO mode=1 alt=1 expired=0 closefail=0 mute=0 frames=516 sof=516 elapsed=515000 gap=999/1001 misses=0 cost=142 tx=516 z=416 l=2400 r=2400 music=0 hash=3b27916f under=0 dma=0 depth=0 low=16 rx=0 bytes=0 sizes=1000/0 bad=0 firstbad=0 empty=0 last=0 small=0 big=0 minPayload=1000
+OK alt=0
+LOAD us=526779 frames=527 irq=90630 max=187 over=0 gap=1001 good=10 fail=0 calls=54669 poll=193 service=4896 missed=7 delay=0
+OPEN ok=1 reason=0 alt=2
+ISO mode=2 alt=2 expired=0 closefail=0 mute=0 frames=515 sof=515 elapsed=513999 gap=999/1001 misses=0 cost=88 tx=0 z=0 l=0 r=0 music=0 hash=811c9dc5 under=0 dma=0 depth=0 low=16 rx=515 bytes=48960 sizes=0/96 bad=0 firstbad=0 empty=5 last=5 small=0 big=0 minPayload=96
+OK alt=0
+LOAD us=526806 frames=527 irq=60639 max=133 over=0 gap=1001 good=10 fail=0 calls=58559 poll=132 service=4599 missed=7 delay=0
+OPEN ok=1 reason=0 alt=3
+ISO mode=3 alt=3 expired=0 closefail=0 mute=0 frames=515 sof=515 elapsed=514000 gap=999/1001 misses=0 cost=227 tx=515 z=515 l=0 r=0 music=0 hash=811c9dc5 under=0 dma=0 depth=0 low=16 rx=515 bytes=49440 sizes=96/96 bad=0 firstbad=0 empty=0 last=0 small=0 big=0 minPayload=96
+OK alt=0
+LOAD us=536811 frames=537 irq=135969 max=272 over=0 gap=1001 good=20 fail=0 calls=48969 poll=281 service=9580 missed=17 delay=0
+
+[smoke-on]
+OPEN ok=1 reason=0 alt=1
+ISO mode=1 alt=1 expired=0 closefail=0 mute=0 frames=517 sof=517 elapsed=516000 gap=999/1001 misses=0 cost=140 tx=517 z=517 l=0 r=0 music=0 hash=811c9dc5 under=0 dma=0 depth=0 low=16 rx=0 bytes=0 sizes=1000/0 bad=0 firstbad=0 empty=0 last=0 small=0 big=0 minPayload=1000
+OK alt=0
+LOAD us=528810 frames=529 irq=97490 max=198 over=0 gap=1001 good=10 fail=0 calls=54048 poll=205 service=4762 missed=6 delay=0
+OPEN ok=1 reason=0 alt=1
+OK play=1 start=126
+ISO mode=1 alt=1 expired=0 closefail=0 mute=0 frames=517 sof=517 elapsed=516000 gap=999/1001 misses=0 cost=142 tx=517 z=417 l=2400 r=2400 music=0 hash=3b27916f under=0 dma=0 depth=0 low=16 rx=0 bytes=0 sizes=1000/0 bad=0 firstbad=0 empty=0 last=0 small=0 big=0 minPayload=1000
+OK alt=0
+LOAD us=530614 frames=531 irq=98066 max=198 over=0 gap=1001 good=10 fail=0 calls=54255 poll=204 service=4519 missed=6 delay=0
+OPEN ok=1 reason=0 alt=2
+ISO mode=2 alt=2 expired=0 closefail=0 mute=0 frames=517 sof=517 elapsed=516000 gap=999/1001 misses=0 cost=88 tx=0 z=0 l=0 r=0 music=0 hash=811c9dc5 under=0 dma=0 depth=0 low=16 rx=517 bytes=49344 sizes=0/96 bad=0 firstbad=0 empty=3 last=3 small=0 big=0 minPayload=96
+OK alt=0
+LOAD us=528977 frames=529 irq=68014 max=146 over=0 gap=1001 good=10 fail=0 calls=57856 poll=152 service=4946 missed=7 delay=0
+OPEN ok=1 reason=0 alt=3
+ISO mode=3 alt=3 expired=0 closefail=0 mute=0 frames=516 sof=516 elapsed=515000 gap=999/1001 misses=0 cost=227 tx=516 z=516 l=0 r=0 music=0 hash=811c9dc5 under=0 dma=0 depth=0 low=16 rx=516 bytes=49536 sizes=96/96 bad=0 firstbad=0 empty=0 last=0 small=0 big=0 minPayload=96
+OK alt=0
+LOAD us=538420 frames=538 irq=140666 max=285 over=0 gap=1001 good=20 fail=0 calls=48524 poll=291 service=9809 missed=16 delay=0

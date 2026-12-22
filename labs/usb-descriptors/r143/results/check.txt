@@ -1,0 +1,19 @@
+R120 a651c54991da · signed wire fixture matched all 3072 bytes
+120000 ms per matrix, 287975040 frames verified in total. 5 opposing period cases x 5 matrices x 2 directions, paired PCM16, zero forbidden samples, errors or discontinuities
+Portable ASan/UBSan · 25 short paired cases passed
+Mock sysfs · two unique CDC/MIDI/PCM paths. Rejected role swap, path, serial, device number and descriptor mismatches.
+Rejected missing all-sound-off on client loss.
+Rejected one-bit leakage, one-frame slip, local echo, missing release, duplicate strike and mixed runs.
+Rejected a damaged rim in the right capture channel.
+A verified UF2 payload + descriptors. Flash 55996 B, static span 107256 B, bus 40960 B, port 4308 B, stack reserve 4096 B, largest app frame 584 B, heap gap 417032 B.
+C verified UF2 payload + descriptors. Flash 62060 B, static span 116172 B, bus 40960 B, port 4308 B, stack reserve 4096 B, largest app frame 632 B, heap gap 145972 B.
+PAIRED 814 · straight both long · USB SOF rate A +300 ppm C -300 ppm
+Fixed 48 frames/SOF with feedback ignored rejected for FIFO faults on
+A out packets=40011 frames=1920528 low=144 high=384 short=0 long=0 faults=2 primes=3
+C out packets=39987 frames=1919376 low=0 high=192 short=0 long=0 faults=3 primes=4
+Both clients rejected corrupted block 1900 via early DONE.
+Both clients rejected a nonzero synthetic output enable before arm.
+clip.pcm: OK
+R122.tar.gz: OK
+R127 live static page · native/WASM match all ten stereo clips and two 40 s trials. Keys, gate and width 1366/780/390/320 passed. No audio context or board API.
+R143 live · 24,000 stereo frames identical to virtual IN, delayed attacks aligned, gate and reset passed.

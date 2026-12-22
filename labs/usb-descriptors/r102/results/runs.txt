@@ -1,0 +1,42 @@
+Six timed eight-bar passes. Each trace starts with empty counters.
+LINK 1.0 chip=RP2350B uid=[omitted] via=usb tx=32 rx=33 ms=16992 build=R102A rev=2 audio_oe=0 sd_oe=0 host=1
+LINK 1.0 chip=RP2040 uid=[omitted] via=uart tx=0 rx=1 ms=59974 build=R102B rev=2 run=0 audio_oe=0
+Take 8 1 0
+LOAD us=16142762 frames=16143 irq=458800 max=62 over=0 gap=1000 good=384 fail=0 calls=3030300 poll=71 service=76 missed=0 delay=5
+A session=23 keys=112 panel=80 rx=192 hash=ae615145 ack=192 miss=0 tx=192 done=192 pictures=0 lamps=811c9dc5 busy=0 drops=0 stale=0 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=192 badmark=0
+KEY held=0 down=0 pedal=0 pad=0 hits=8/8/8/8 knobs=16 unknown=0 retire=0 cleared=0/0/0
+B up=1 cut=0 mounts=1 unmount=0 running=0 tx=192 txhash=ae615145 wait=0 ack=192 wrong=0 max=2044 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=2751 full=8661 audio_oe=0 completed=192 badmark=0
+Take 8 1 12
+LOAD us=16144332 frames=16145 irq=823877 max=81 over=0 gap=1000 good=9339 fail=0 calls=2831966 poll=141 service=147 missed=0 delay=5
+A session=23 keys=112 panel=80 rx=192 hash=ae615145 ack=192 miss=0 tx=70592 done=70592 pictures=1280 lamps=4d2e1fc5 busy=0 drops=0 stale=0 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=192 badmark=0
+KEY held=0 down=0 pedal=0 pad=0 hits=8/8/8/8 knobs=16 unknown=0 retire=0 cleared=0/0/0
+B up=1 cut=0 mounts=1 unmount=0 running=0 tx=192 txhash=ae615145 wait=0 ack=192 wrong=0 max=2844 lamps=70400 pictures=1280 partial=0 bad=0 hash=4d2e1fc5 first=2751 full=8661 audio_oe=0 completed=192 badmark=0
+Take 8 1 12
+LOAD us=16143289 frames=16144 irq=823539 max=81 over=0 gap=1000 good=9325 fail=0 calls=2831965 poll=141 service=147 missed=0 delay=5
+A session=23 keys=112 panel=80 rx=192 hash=ae615145 ack=192 miss=0 tx=70537 done=70537 pictures=1279 lamps=7ac6afc6 busy=0 drops=0 stale=0 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=192 badmark=0
+KEY held=0 down=0 pedal=0 pad=0 hits=8/8/8/8 knobs=16 unknown=0 retire=0 cleared=0/0/0
+B up=1 cut=0 mounts=1 unmount=0 running=0 tx=192 txhash=ae615145 wait=0 ack=192 wrong=0 max=3020 lamps=70345 pictures=1279 partial=0 bad=0 hash=7ac6afc6 first=2751 full=8661 audio_oe=0 completed=192 badmark=0
+Take 8 1 0
+LOAD us=16142946 frames=16143 irq=458803 max=51 over=0 gap=1000 good=384 fail=0 calls=3030331 poll=61 service=76 missed=0 delay=5
+A session=23 keys=112 panel=80 rx=192 hash=ae615145 ack=192 miss=0 tx=192 done=192 pictures=0 lamps=811c9dc5 busy=0 drops=0 stale=0 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=192 badmark=0
+KEY held=0 down=0 pedal=0 pad=0 hits=8/8/8/8 knobs=16 unknown=0 retire=0 cleared=0/0/0
+B up=1 cut=0 mounts=1 unmount=0 running=0 tx=192 txhash=ae615145 wait=0 ack=192 wrong=0 max=2048 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=2751 full=8661 audio_oe=0 completed=192 badmark=0
+Take 8 1 0
+LOAD us=16143535 frames=16143 irq=458769 max=62 over=0 gap=1000 good=384 fail=0 calls=3030447 poll=68 service=76 missed=0 delay=5
+A session=23 keys=112 panel=80 rx=192 hash=ae615145 ack=192 miss=0 tx=192 done=192 pictures=0 lamps=811c9dc5 busy=0 drops=0 stale=0 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=192 badmark=0
+KEY held=0 down=0 pedal=0 pad=0 hits=8/8/8/8 knobs=16 unknown=0 retire=0 cleared=0/0/0
+B up=1 cut=0 mounts=1 unmount=0 running=0 tx=192 txhash=ae615145 wait=0 ack=192 wrong=0 max=2045 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=2751 full=8661 audio_oe=0 completed=192 badmark=0
+Take 8 1 12
+LOAD us=16144006 frames=16144 irq=823723 max=81 over=0 gap=1000 good=9331 fail=0 calls=2831951 poll=140 service=147 missed=0 delay=5
+A session=23 keys=112 panel=80 rx=192 hash=ae615145 ack=192 miss=0 tx=70592 done=70592 pictures=1280 lamps=b3334bc5 busy=0 drops=0 stale=0 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=192 badmark=0
+KEY held=0 down=0 pedal=0 pad=0 hits=8/8/8/8 knobs=16 unknown=0 retire=0 cleared=0/0/0
+B up=1 cut=0 mounts=1 unmount=0 running=0 tx=192 txhash=ae615145 wait=0 ack=192 wrong=0 max=2962 lamps=70400 pictures=1280 partial=0 bad=0 hash=b3334bc5 first=2751 full=8661 audio_oe=0 completed=192 badmark=0
+
+Additional eight bars in two seconds, outside baseline.
+LINK 1.0 chip=RP2350B uid=[omitted] via=usb tx=32 rx=33 ms=160928 build=R102A rev=2 audio_oe=0 sd_oe=0 host=1
+LINK 1.0 chip=RP2040 uid=[omitted] via=uart tx=0 rx=1 ms=8996 build=R102B rev=2 run=0 audio_oe=0
+Take 8 8 12
+LOAD us=2143619 frames=2144 irq=113388 max=89 over=0 gap=1000 good=1516 fail=0 calls=374412 poll=144 service=150 missed=0 delay=5
+A session=167 keys=112 panel=80 rx=192 hash=ae615145 ack=192 miss=0 tx=9432 done=9432 pictures=168 lamps=defced55 busy=0 drops=0 stale=0 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=192 badmark=0
+KEY held=0 down=0 pedal=0 pad=0 hits=8/8/8/8 knobs=16 unknown=0 retire=5 cleared=0/0/0
+B up=1 cut=0 mounts=1 unmount=0 running=0 tx=192 txhash=ae615145 wait=0 ack=192 wrong=0 max=3984 lamps=9240 pictures=168 partial=0 bad=0 hash=defced55 first=1760 full=7659 audio_oe=0 completed=192 badmark=0

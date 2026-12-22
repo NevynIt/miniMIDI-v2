@@ -1,0 +1,63 @@
+[boot-base1]
+alpha 191488 bytes 445cd98f8dfd52358a64d256cc4b5940c66664b60be1d711cfdba1456d6737c0
+TREE us=5000586 configs=4 mounts=3 joins=1 lost=0 sim=23 apc=0 guest=0 cables=2/2 arrival=2827184 depart=0 used=9/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+POOL 7:80/64 7:81/1 1:00/64 1:82/64 1:01/64 2:80/64 3:80/64 3:01/64 3:81/64
+NODE a=7 hub=0 port=0 speed=0 vid=2109 pid=2822 len=25 at=256150 mount=0 i0.0=09/00/00 e81=3/1/255
+NODE a=1 hub=7 port=1 speed=0 vid=8644 pid=800b len=32 at=2242149 mount=2252178 i0.0=08/06/50 e82=2/64/0 e01=2/64/0
+NODE a=2 hub=7 port=2 speed=0 vid=001f pid=0b21 len=218 at=2535152 mount=2537183 i0.0=01/01/00 i1.0=01/02/00 i1.1=01/02/00 e03=1/384/1 i2.0=01/02/00 i2.1=01/02/00 e83=1/208/1 i3.0=03/00/00 e82=3/16/1
+NODE a=3 hub=7 port=3 speed=0 vid=f00d pid=0096 len=133 at=2825148 mount=2827190 i0.0=01/01/00 i1.0=01/03/00 e01=2/64/0 e81=2/64/0
+RACK hub=7 drive=1 card=2 profile=15 rate=3 crc=5dfb5da1 masked=0 ready=0 addr=0
+LOAD us=5005930 frames=5005 irq=133683 max=83 over=0 gap=1001 good=234 fail=0 calls=593965 poll=349 service=353 missed=0 delay=0
+
+[pre-base1]
+BANK ok=1 result=8 crc=bf5ab681 sectors=139 mapped=126 reads=45 us=1280995 max=34000 page=34000
+RACK hub=7 drive=1 card=2 profile=15 rate=3 crc=5dfb5da1 masked=0 ready=1 addr=0
+TREE us=6484658 configs=4 mounts=3 joins=1 lost=0 sim=23 apc=0 guest=0 cables=2/2 arrival=2827184 depart=0 used=9/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+
+[boot144]
+alpha 191488 bytes 2dac51b03286ca5b6554cd9b252e894e795ad5dabdc06b816e146f6028b029a8
+TREE us=5000550 configs=4 mounts=3 joins=1 lost=0 sim=23 apc=0 guest=0 cables=2/2 arrival=2827159 depart=0 used=9/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+POOL 7:80/64 7:81/1 1:00/64 1:82/64 1:01/64 2:80/64 3:80/64 3:01/64 3:81/64
+NODE a=7 hub=0 port=0 speed=0 vid=2109 pid=2822 len=25 at=256122 mount=0 i0.0=09/00/00 e81=3/1/255
+NODE a=1 hub=7 port=1 speed=0 vid=8644 pid=800b len=32 at=2242125 mount=2252155 i0.0=08/06/50 e82=2/64/0 e01=2/64/0
+NODE a=2 hub=7 port=2 speed=0 vid=001f pid=0b21 len=218 at=2535125 mount=2537155 i0.0=01/01/00 i1.0=01/02/00 i1.1=01/02/00 e03=1/384/1 i2.0=01/02/00 i2.1=01/02/00 e83=1/208/1 i3.0=03/00/00 e82=3/16/1
+NODE a=3 hub=7 port=3 speed=0 vid=f00d pid=0096 len=133 at=2825125 mount=2827163 i0.0=01/01/00 i1.0=01/03/00 e01=2/64/0 e81=2/64/0
+RACK hub=7 drive=1 card=2 profile=15 rate=3 crc=5dfb5da1 masked=0 ready=0 addr=0
+LOAD us=5005500 frames=5005 irq=120079 max=76 over=0 gap=1001 good=234 fail=0 calls=715654 poll=327 service=330 missed=0 delay=0
+
+[pre144]
+BANK ok=1 result=8 crc=bf5ab681 sectors=139 mapped=126 reads=45 us=1267550 max=33995 page=33995
+RACK hub=7 drive=1 card=2 profile=15 rate=3 crc=5dfb5da1 masked=0 ready=1 addr=0
+TREE us=6474398 configs=4 mounts=3 joins=1 lost=0 sim=23 apc=0 guest=0 cables=2/2 arrival=2827159 depart=0 used=9/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+
+[boot-off]
+alpha 194816 bytes f4e01ea6e2b24b7a6890b76186554c05da1209b267063e040a07602e740e362d
+TREE us=5000587 configs=4 mounts=3 joins=1 lost=0 sim=23 apc=0 guest=0 cables=2/2 arrival=2827166 depart=0 used=9/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+POOL 7:80/64 7:81/1 1:00/64 1:82/64 1:01/64 2:80/64 3:80/64 3:01/64 3:81/64
+NODE a=7 hub=0 port=0 speed=0 vid=2109 pid=2822 len=25 at=256132 mount=0 i0.0=09/00/00 e81=3/1/255
+NODE a=1 hub=7 port=1 speed=0 vid=8644 pid=800b len=32 at=2242133 mount=2252166 i0.0=08/06/50 e82=2/64/0 e01=2/64/0
+NODE a=2 hub=7 port=2 speed=0 vid=001f pid=0b21 len=218 at=2535137 mount=2537163 i0.0=01/01/00 i1.0=01/02/00 i1.1=01/02/00 e03=1/384/1 i2.0=01/02/00 i2.1=01/02/00 e83=1/208/1 i3.0=03/00/00 e82=3/16/1
+NODE a=3 hub=7 port=3 speed=0 vid=f00d pid=0096 len=133 at=2825135 mount=2827170 i0.0=01/01/00 i1.0=01/03/00 e01=2/64/0 e81=2/64/0
+RACK hub=7 drive=1 card=2 profile=15 rate=3 crc=5dfb5da1 masked=0 ready=0 addr=0
+LOAD us=5005042 frames=5005 irq=159873 max=86 over=0 gap=1001 good=234 fail=0 calls=703610 poll=293 service=296 missed=0 delay=0
+
+[pre-off]
+BANK ok=1 result=8 crc=bf5ab681 sectors=139 mapped=126 reads=45 us=1268130 max=33994 page=33994
+RACK hub=7 drive=1 card=2 profile=15 rate=3 crc=5dfb5da1 masked=0 ready=1 addr=0
+TREE us=6467710 configs=4 mounts=3 joins=1 lost=0 sim=23 apc=0 guest=0 cables=2/2 arrival=2827166 depart=0 used=9/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+
+[boot-on]
+alpha 194816 bytes 660538eda79889a397d1013eb71aad8d18caf9708aa411251e73a951870a0645
+TREE us=5000510 configs=4 mounts=3 joins=1 lost=0 sim=23 apc=0 guest=0 cables=2/2 arrival=2827166 depart=0 used=9/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+POOL 7:80/64 7:81/1 1:00/64 1:82/64 1:01/64 2:80/64 3:80/64 3:01/64 3:81/64
+NODE a=7 hub=0 port=0 speed=0 vid=2109 pid=2822 len=25 at=256132 mount=0 i0.0=09/00/00 e81=3/1/255
+NODE a=1 hub=7 port=1 speed=0 vid=8644 pid=800b len=32 at=2242133 mount=2252166 i0.0=08/06/50 e82=2/64/0 e01=2/64/0
+NODE a=2 hub=7 port=2 speed=0 vid=001f pid=0b21 len=218 at=2535132 mount=2537164 i0.0=01/01/00 i1.0=01/02/00 i1.1=01/02/00 e03=1/384/1 i2.0=01/02/00 i2.1=01/02/00 e83=1/208/1 i3.0=03/00/00 e82=3/16/1
+NODE a=3 hub=7 port=3 speed=0 vid=f00d pid=0096 len=133 at=2825135 mount=2827171 i0.0=01/01/00 i1.0=01/03/00 e01=2/64/0 e81=2/64/0
+RACK hub=7 drive=1 card=2 profile=15 rate=3 crc=5dfb5da1 masked=0 ready=0 addr=0
+LOAD us=5005072 frames=5005 irq=191779 max=99 over=0 gap=1001 good=234 fail=0 calls=699267 poll=337 service=340 missed=0 delay=0
+
+[pre-on]
+BANK ok=1 result=8 crc=bf5ab681 sectors=139 mapped=126 reads=45 us=296043 max=5999 page=5999
+RACK hub=7 drive=1 card=2 profile=15 rate=3 crc=5dfb5da1 masked=0 ready=1 addr=0
+TREE us=5483618 configs=4 mounts=3 joins=1 lost=0 sim=23 apc=0 guest=0 cables=2/2 arrival=2827166 depart=0 used=9/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0

@@ -4,6 +4,16 @@
 
 [**Try the musical previews**](https://ai.dweomyr.it/minimidi/usb-descriptors/) · Choose **Enable sound**, then play a preview or interact with the instruments. **Mute sound** cuts the browser output and leaves your edits alone. [Audio sources and web checks](web/SOUND.md)
 
+**[R122 · Line up the beat](https://ai.dweomyr.it/minimidi/usb-descriptors/?take=811#hub)** · Try 192 measured click and rim pairs from two Picos. [Wired results](r122/README.md) · [Two computers](r122/TWO-HOSTS.md) · [R143 rehearsal and kit](r143/README.md).
+
+**[R112 · Eight bars, one hub](https://ai.dweomyr.it/minimidi/usb-descriptors/#hub)** · Hear Delta answer the band and compare four measured USB loads. [Timing and recovery](r112/README.md) · [Player integration](r112/PLAYER.md) · [38 runs](r112/results/runs.csv).
+
+**[R102 · One chord, 55 lights](https://ai.dweomyr.it/minimidi/usb-descriptors/#hub)** · Scrub 1,152 measured MIDI events through the wired black hub. Compare lamp traffic and CPU time, or replay eight bars locally. [Physical results](r102/README.md) · [R112 timing recipe](r102/R112.md).
+
+**[R127 · Two players, one pulse](https://ai.dweomyr.it/minimidi/usb-descriptors/#hub)** · Swap stereo lanes and hear the return. Run 40 simulated seconds with and without USB clock feedback. [Models, two native clients and the R122 recipe](r127/README.md).
+
+**[R96 · Pull the keys mid-note](https://ai.dweomyr.it/minimidi/usb-descriptors/#hub)** · Reconnect a two-cable APC simulator or overflow its input queue. Watch which notes survive and how all 55 lamps return. [Alpha host adapter and offline results](r96/README.md).
+
 **[R88 · Studio + Solo](https://ai.dweomyr.it/minimidi/usb-descriptors/#solo)** · [Pico UF2](artifacts/miniMIDI-Studio-Solo-pico.uf2) · [Pico 2 UF2](artifacts/miniMIDI-Studio-Solo-pico2.uf2) · [Build sizes and recovery](r88/README.md)
 
 Try the WASM keyboard online. For the firmware preview, hold BOOTSEL while connecting USB and copy the matching UF2. Open **STUDIO → START.HTM**, connect, save your work and choose **Switch to Solo**. After reboot, open **SOLO → START.HTM** for four voices, one mono recording channel and serial Lua. Tested offline. Physical USB and reboot checks are pending.

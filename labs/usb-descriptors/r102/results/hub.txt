@@ -1,0 +1,92 @@
+1. Pilot v1. One hub and three children. No physical APC.
+LINK 1.0 chip=RP2350B uid=[omitted] via=usb tx=32 rx=33 ms=6090 build=R102A audio_oe=0 sd_oe=0 host=0
+LINK 1.0 chip=RP2040 uid=[omitted] via=uart tx=0 rx=1 ms=48683 build=R102B run=0 audio_oe=0
+OK host=1
+TREE us=600524 configs=1 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=2/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=1602155 configs=1 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=2/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=2903154 configs=4 mounts=3 joins=1 lost=0 sim=23 apc=0 guest=0 cables=2/2 arrival=2825168 depart=0 used=7/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=4404501 configs=4 mounts=3 joins=1 lost=0 sim=23 apc=0 guest=0 cables=2/2 arrival=2825168 depart=0 used=7/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+NODE a=1 hub=7 port=1 speed=0 vid=8644 pid=800b len=32 at=2242132 mount=2244148 i0.0=08/06/50 e82=2/64/0 e01=2/64/0
+NODE a=2 hub=7 port=2 speed=0 vid=001f pid=0b21 len=218 at=2533135 mount=2535166 i0.0=01/01/00 i1.0=01/02/00 i1.1=01/02/00 e03=1/384/1 i2.0=01/02/00 i2.1=01/02/00 e83=1/208/1 i3.0=03/00/00 e82=3/16/1
+NODE a=3 hub=7 port=3 speed=0 vid=f00d pid=0096 len=133 at=2823134 mount=2825173 i0.0=01/01/00 i1.0=01/03/00 e01=2/64/0 e81=2/64/0
+NODE a=7 hub=0 port=0 speed=0 vid=2109 pid=2822 len=25 at=256133 mount=0 i0.0=09/00/00 e81=3/1/255
+POOL 7:80/64 7:81/1 1:80/64 2:80/64 3:80/64 3:01/64 3:81/64
+A session=23 keys=0 panel=0 rx=0 hash=811c9dc5 ack=0 miss=0 tx=55 done=55 pictures=1 lamps=0ee4d44b busy=0 drops=0 stale=0 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0
+KEY held=0 down=0 pedal=0 pad=0 hits=0/0/0/0 knobs=0 unknown=0 retire=0 cleared=0/0/0
+LOAD us=4410255 frames=4410 irq=113662 max=80 over=0 gap=1000 good=226 fail=0 calls=888966 poll=170 service=172 missed=0 delay=0
+B up=1 cut=0 mounts=1 unmount=0 running=0 tx=0 txhash=811c9dc5 wait=0 ack=0 wrong=0 max=0 lamps=55 pictures=1 partial=0 bad=0 hash=0ee4d44b first=1761 full=7660 audio_oe=0
+
+2. Final v2. First attempt timed out. No replay.
+LINK 1.0 chip=RP2350B uid=[omitted] via=usb tx=32 rx=33 ms=776 build=R102A rev=2 audio_oe=0 sd_oe=0 host=0
+LINK 1.0 chip=RP2040 uid=[omitted] via=uart tx=0 rx=1 ms=22072 build=R102B rev=2 run=0 audio_oe=0
+TREE us=500860 configs=0 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=1/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=1002571 configs=0 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=1/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=1504068 configs=0 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=1/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=2005772 configs=0 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=1/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=2507084 configs=0 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=1/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=3008667 configs=0 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=1/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=3510354 configs=0 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=1/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=4011562 configs=0 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=1/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=4513729 configs=0 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=1/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=5015013 configs=0 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=1/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=5516402 configs=0 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=1/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=6017861 configs=0 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=1/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=6519224 configs=0 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=1/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=7020311 configs=0 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=1/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=7521645 configs=0 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=1/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=8022986 configs=0 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=1/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=8024233 configs=0 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=1/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+POOL 7:00/64
+A session=0 keys=0 panel=0 rx=0 hash=811c9dc5 ack=0 miss=0 tx=0 done=0 pictures=0 lamps=811c9dc5 busy=0 drops=0 stale=0 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=0 badmark=0
+B up=0 cut=0 mounts=0 unmount=0 running=0 tx=0 txhash=811c9dc5 wait=0 ack=0 wrong=0 max=0 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=0 full=0 audio_oe=0 completed=0 badmark=0
+KEY held=0 down=0 pedal=0 pad=0 hits=0/0/0/0 knobs=0 unknown=0 retire=0 cleared=0/0/0
+LOAD us=8044592 frames=8044 irq=126904 max=42 over=0 gap=1003 good=4 fail=5 calls=1530530 poll=104 service=136 missed=0 delay=0
+
+3. Final v2. Fresh RAM boot, baseline window.
+LINK 1.0 chip=RP2350B uid=[omitted] via=usb tx=32 rx=33 ms=834 build=R102A rev=2 audio_oe=0 sd_oe=0 host=0
+LINK 1.0 chip=RP2040 uid=[omitted] via=uart tx=0 rx=1 ms=43818 build=R102B rev=2 run=0 audio_oe=0
+TREE us=500610 configs=1 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=2/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=1002236 configs=1 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=2/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=1503596 configs=1 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=2/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=2005449 configs=1 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=2/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=2506979 configs=2 mounts=1 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=4/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=3008366 configs=4 mounts=3 joins=1 lost=0 sim=23 apc=0 guest=0 cables=2/2 arrival=2825169 depart=0 used=7/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=3709317 configs=4 mounts=3 joins=1 lost=0 sim=23 apc=0 guest=0 cables=2/2 arrival=2825169 depart=0 used=7/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+NODE a=1 hub=7 port=1 speed=0 vid=8644 pid=800b len=32 at=2242134 mount=2244149 i0.0=08/06/50 e82=2/64/0 e01=2/64/0
+NODE a=2 hub=7 port=2 speed=0 vid=001f pid=0b21 len=218 at=2533133 mount=2535163 i0.0=01/01/00 i1.0=01/02/00 i1.1=01/02/00 e03=1/384/1 i2.0=01/02/00 i2.1=01/02/00 e83=1/208/1 i3.0=03/00/00 e82=3/16/1
+NODE a=3 hub=7 port=3 speed=0 vid=f00d pid=0096 len=133 at=2823132 mount=2825174 i0.0=01/01/00 i1.0=01/03/00 e01=2/64/0 e81=2/64/0
+NODE a=7 hub=0 port=0 speed=0 vid=2109 pid=2822 len=25 at=256133 mount=0 i0.0=09/00/00 e81=3/1/255
+POOL 7:80/64 7:81/1 1:80/64 2:80/64 3:80/64 3:01/64 3:81/64
+A session=23 keys=0 panel=0 rx=0 hash=811c9dc5 ack=0 miss=0 tx=55 done=55 pictures=1 lamps=0ee4d44b busy=0 drops=0 stale=0 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=0 badmark=0
+B up=1 cut=0 mounts=1 unmount=0 running=0 tx=0 txhash=811c9dc5 wait=0 ack=0 wrong=0 max=0 lamps=55 pictures=1 partial=0 bad=0 hash=0ee4d44b first=2751 full=8661 audio_oe=0 completed=0 badmark=0
+KEY held=0 down=0 pedal=0 pad=0 hits=0/0/0/0 knobs=0 unknown=0 retire=0 cleared=0/0/0
+LOAD us=3732547 frames=3732 irq=94745 max=78 over=0 gap=1000 good=226 fail=0 calls=767059 poll=209 service=211 missed=0 delay=0
+
+4. Final v2. Fresh RAM boot, check after Bravo reboot.
+LINK 1.0 chip=RP2350B uid=[omitted] via=usb tx=32 rx=33 ms=774 build=R102A rev=2 audio_oe=0 sd_oe=0 host=0
+LINK 1.0 chip=RP2040 uid=[omitted] via=uart tx=0 rx=1 ms=24115 build=R102B rev=2 run=0 audio_oe=0
+TREE us=501217 configs=1 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=2/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=1003533 configs=1 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=2/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=1505501 configs=1 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=2/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=2007525 configs=1 mounts=0 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=2/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=2509957 configs=2 mounts=1 joins=0 lost=0 sim=0 apc=0 guest=0 cables=0/0 arrival=0 depart=0 used=4/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=3011170 configs=4 mounts=3 joins=1 lost=0 sim=23 apc=0 guest=0 cables=2/2 arrival=2825166 depart=0 used=7/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+TREE us=3712900 configs=4 mounts=3 joins=1 lost=0 sim=23 apc=0 guest=0 cables=2/2 arrival=2825166 depart=0 used=7/32 sm=1110 dma7=1 sd_oe=0 audio_oe=0
+NODE a=1 hub=7 port=1 speed=0 vid=8644 pid=800b len=32 at=2242130 mount=2244149 i0.0=08/06/50 e82=2/64/0 e01=2/64/0
+NODE a=2 hub=7 port=2 speed=0 vid=001f pid=0b21 len=218 at=2533133 mount=2535163 i0.0=01/01/00 i1.0=01/02/00 i1.1=01/02/00 e03=1/384/1 i2.0=01/02/00 i2.1=01/02/00 e83=1/208/1 i3.0=03/00/00 e82=3/16/1
+NODE a=3 hub=7 port=3 speed=0 vid=f00d pid=0096 len=133 at=2823134 mount=2825171 i0.0=01/01/00 i1.0=01/03/00 e01=2/64/0 e81=2/64/0
+NODE a=7 hub=0 port=0 speed=0 vid=2109 pid=2822 len=25 at=256130 mount=0 i0.0=09/00/00 e81=3/1/255
+POOL 7:80/64 7:81/1 1:80/64 2:80/64 3:80/64 3:01/64 3:81/64
+A session=23 keys=0 panel=0 rx=0 hash=811c9dc5 ack=0 miss=0 tx=55 done=55 pictures=1 lamps=0ee4d44b busy=0 drops=0 stale=0 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=0 badmark=0
+B up=1 cut=0 mounts=2 unmount=0 running=0 tx=0 txhash=811c9dc5 wait=0 ack=0 wrong=0 max=0 lamps=55 pictures=1 partial=0 bad=0 hash=0ee4d44b first=1990 full=7949 audio_oe=0 completed=0 badmark=0
+KEY held=0 down=0 pedal=0 pad=0 hits=0/0/0/0 knobs=0 unknown=0 retire=0 cleared=0/0/0
+LOAD us=3737356 frames=3737 irq=94693 max=81 over=0 gap=1000 good=226 fail=0 calls=767859 poll=170 service=172 missed=0 delay=0
+
+Final check at normal tempo.
+LINK 1.0 chip=RP2350B uid=[omitted] via=usb tx=32 rx=33 ms=5001 build=R102A rev=2 audio_oe=0 sd_oe=0 host=1
+LINK 1.0 chip=RP2040 uid=[omitted] via=uart tx=0 rx=1 ms=28343 build=R102B rev=2 run=0 audio_oe=0
+Take 1 1 12
+LOAD us=2142740 frames=2143 irq=108564 max=81 over=0 gap=1000 good=1222 fail=0 calls=376176 poll=141 service=147 missed=0 delay=5
+A session=23 keys=14 panel=10 rx=24 hash=0e8b0223 ack=24 miss=0 tx=9264 done=9264 pictures=168 lamps=defced55 busy=0 drops=0 stale=0 rejected=0 other=0 paused=0 paint=0 audio_oe=0 sd_oe=0 completed=24 badmark=0
+KEY held=0 down=0 pedal=0 pad=0 hits=1/1/1/1 knobs=2 unknown=0 retire=0 cleared=0/0/0
+B up=1 cut=0 mounts=2 unmount=0 running=0 tx=24 txhash=0e8b0223 wait=0 ack=24 wrong=0 max=2724 lamps=9240 pictures=168 partial=0 bad=0 hash=defced55 first=1990 full=7949 audio_oe=0 completed=24 badmark=0

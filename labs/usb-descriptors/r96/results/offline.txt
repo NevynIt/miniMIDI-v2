@@ -1,0 +1,15 @@
+Gates • off + failed PIO each kept 1000 native polls. Model • Bravo CDC + R79 audio → mk2 → absent → Sim. Zero audio opens.
+FIFO • five origins ordered across time wrap. Native, guest, Sim and Replay stay separate. Wrong cables, malformed events and lamp targets rejected.
+128/128 queued • retire with zero dequeue budget. 32 stale blocked, 96 other events intact. Guest overflow renewed Guest only.
+Live lamps • all 55 exact Panel packets twice, including off. Two stalls retried. 8 writes/tick, 7 writable ticks per repaint.
+APC Live • overlapping D4 from Keys, Guest, PC and Seq. PC down → APC pull with pedal → fresh D4 → guest pull. Seq survives. Panic silent until Play.
+Two desktop threads • 200000 interleaved APC-shaped and guest packets, exact order.
+{"notes":[62,69,72,74],"gestures":3,"old":23,"fresh":55,"retired":1,"stale":1,"drops":0,"busy":1,"repaint":55,"apcRx":0,"streams":0}
+{"notes":[62,69,72,74],"gestures":3,"old":23,"fresh":39,"retired":1,"stale":32,"drops":1,"busy":1,"repaint":55,"apcRx":0,"streams":0}
+TinyUSB memory HCD • 6 configs, Bravo and audio idle, mk2 → Sim → mk2. 18 dual-cable events, 165 lamp packets under TX stalls.
+Desktop • 16000 × 48 frames, 16258 Sim packets, 120464 lamp writes, 942 stalls, 0 queue or music drops, peak 10960.
+Modelled USB service desktop wall time in us, median 0.100, p99 0.380, max 22.119.
+Live dispatch and render desktop wall time in us, median 4.550, p99 7.110, max 66.588.
+R97 header • Shift + Stop reached the clamp despite a full APC lane. Old guest ticket stale. Exactly one trusted fresh Play.
+R96 live • native and WebAssembly match both scenarios. Muted keyboard replay at 1366, 780, 390 and 320 px. Static GETs only.
+R79 static lab passed. Six trace downloads, custom device, APC ownership, overload retry, hotplug and 17 widths.

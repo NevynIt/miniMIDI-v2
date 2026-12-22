@@ -277,6 +277,250 @@
           Real WeAct boot, sound, wiring and recovery still need a board check.</p>
       </section>
       <section id="hub-view" aria-labelledby="hub-title" hidden>
+        <section class="h79-pane r112" aria-labelledby="r112-title">
+          <div class="h79-bar">
+            <div>
+              <p class="h79-small">R112　/　R9 · RP2350B · 144 MHz</p>
+              <h2 id="r112-title">Eight bars, one hub</h2>
+            </div>
+            <label class="r112-pick">Read strategy
+              <select id="r112-mode" disabled>
+                <option>Preloaded · no reads</option>
+                <option>2 KiB · burst off</option>
+                <option selected>2 KiB · burst on</option>
+                <option>32 KiB · fast lights</option>
+              </select>
+            </label>
+          </div>
+          <p>Bravo sent keys and pads while Alpha played its own score over USB. Delta answered in bar three.</p>
+          <div class="r112-stage">
+            <div class="r112-song">
+              <div class="r112-line"><span id="r112-bar">8 bars · 120 BPM</span><span id="r112-cue">D5　A5　F5　D5</span></div>
+              <div id="r112-wave" aria-hidden="true"></div>
+              <div class="r112-buttons">
+                <button id="r112-play" class="primary" type="button" disabled>Replay 8 bars</button>
+                <button id="r112-solo" type="button" disabled>Jump to Delta</button>
+              </div>
+            </div>
+            <div class="r112-budget">
+              <div class="r112-line"><span>USB frame work</span><b id="r112-usb"></b></div>
+              <div class="r112-track"><i></i></div>
+              <div class="r112-line"><span>Render + encode</span><b id="r112-dsp"></b></div>
+              <div class="r112-track"><i></i></div>
+              <div class="r112-line"><span>Peak USB frame</span><b id="r112-peak"></b></div>
+            </div>
+          </div>
+          <div class="r112-stats">
+            <div><small>Note transfer · p95</small><b id="r112-note">—</b></div>
+            <div><small>Lamp messages</small><b id="r112-lamps">—</b></div>
+            <div><small>Verified reads</small><b id="r112-bytes">—</b></div>
+            <div><small>Music packets sent</small><b>16,000</b></div>
+            <div><small>Underruns</small><b>0</b></div>
+          </div>
+          <p id="r112-why" role="status"></p>
+          <p id="r112-tip"></p>
+          <details>
+            <summary>What did the boards prove?</summary>
+            <p>Each selection shows a measured run. Bravo emulated an APC over two MIDI cables. All 192 messages got a reply. The note figure covers 95% of key presses from submission to USB completion on Bravo.</p>
+            <p>Alpha sent 48 stereo frames per millisecond and counted mono packets privately. Eight bar checksums matched the software score. USB playback has no receipt from the card. Both jacks were empty.</p>
+            <p>The upper meter shows the average time core 0 spent in the USB frame routine. The lower meter measures core 1 rendering and encoding. Two blocks exceeded 1 ms in each run. A 16-block queue kept playback continuous.</p>
+            <p>In a separate test, Panic silenced the next USB frame while Delta was playing. Restarting worked without a replug. The audio here comes from the matching local score, independent of the boards.</p>
+          </details>
+        </section>
+        <section class="h79-pane r102" aria-labelledby="r102-title">
+          <div class="h79-bar">
+            <div>
+              <p class="h79-small">R102　/　Measured on wired R9</p>
+              <h2 id="r102-title">One chord, 55 lights</h2>
+            </div>
+            <div class="r102-controls">
+              <select id="r102-mode" aria-label="Lamp traffic" disabled>
+                <option value="1">Full repaints</option>
+                <option value="0">Replies only</option>
+              </select>
+              <select id="r102-take" aria-label="Recorded performance" disabled>
+                <option>Take 1</option><option>Take 2</option><option>Take 3</option>
+              </select>
+              <button id="r102-play" class="primary" type="button" disabled>Replay 8 bars</button>
+            </div>
+          </div>
+          <p class="r102-route"><b>Bravo</b> sent keys, pedal and pads to <b>Alpha</b> through the black hub. Alpha sent a lamp message back for every event.</p>
+          <div class="r102-stage">
+            <div class="r102-trace">
+              <div class="r102-head">
+                <span id="r102-bar">Bar 1 of 8</span>
+                <span class="r102-legend"><i></i>MIDI transfer <i></i>Round trip</span>
+              </div>
+              <div class="r102-bars" id="r102-bars" aria-hidden="true"></div>
+              <div class="r102-seek">
+                <input id="r102-seek" aria-label="Inspect MIDI event" type="range" min="0" max="191" step="1" value="0" disabled>
+                <span id="r102-position">1 / 192</span>
+              </div>
+            </div>
+            <div class="r102-return">
+              <div id="r102-pad" aria-hidden="true"></div>
+              <div class="r102-message">
+                <small id="r102-cable">Cable 1 · Pads</small>
+                <b id="r102-action">Kick · 32</b>
+                <span id="r102-state">8 bars · 16 seconds</span>
+                <span id="r102-time">Waiting for the trace</span>
+              </div>
+            </div>
+          </div>
+          <div class="r102-numbers">
+            <div><small>MIDI transfer · p95</small><b id="r102-in">—</b></div>
+            <div><small>Round trip · p95</small><b id="r102-out">—</b></div>
+            <div><small>Worst round trip</small><b id="r102-worst">—</b></div>
+            <div><small>Extra lamp messages</small><b id="r102-lights">—</b></div>
+            <div><small>USB frame work · avg</small><b id="r102-irq">—</b></div>
+            <div><small>Frame work · peak</small><b id="r102-peak">—</b></div>
+          </div>
+          <div class="r102-caption">
+            <span id="r102-caption" role="status">Three takes per setting. The stick and sound card stayed idle.</span>
+            <span id="r102-tip">Enable sound for a local preview.</span>
+          </div>
+          <details>
+            <summary>What travelled through the hub?</summary>
+            <p>Bravo simulated an APC using two MIDI cables on one USB link. The grid marks the reply address for each event. No physical APC appeared. The sounds here are a browser preview of the measured performance. The boards stayed silent.</p>
+            <p>Each column is one packet in the current bar. The green portion measures submission to USB IN completion on Bravo. The full height ends when Bravo receives the matching light. The figures below the graph pool 576 packets per setting. 95% finished within the p95 time.</p>
+            <p>USB frame work measures the share of Alpha’s first core spent inside the PIO host frame routine at 120 MHz. The peak is the longest call in a 1,000 µs frame. The foreground task and any synth work fall outside this measurement.</p>
+            <p id="r102-detail"></p>
+            <p>Three of four starts found the hub. A fresh start recovered the miss. During a separate pull-up disconnect, Alpha cleared three held notes, sustain and a pad. It ignored a queued note and restored all 55 lights on rejoin.</p>
+          </details>
+        </section>
+        <section class="h79-pane bridge127" aria-labelledby="r127-title">
+          <div class="h79-bar">
+            <div>
+              <p class="h79-small">R127　/　Two USB links · Offline simulation</p>
+              <h2 id="r127-title">Two players, one pulse</h2>
+            </div>
+            <div class="r127-facts">MIDI ⇄ Stereo　·　48 kHz / 16 bit</div>
+          </div>
+          <div class="r127-setup">
+            <label>Stereo route
+              <select id="r127-mode">
+                <option>Straight</option><option>Swap L / R</option><option>Left only</option>
+                <option>Right only</option><option>Mix to both</option>
+              </select>
+            </label>
+            <label>USB intervals · A / C
+              <select id="r127-ppm">
+                <option value="300">+300 / −300 ppm</option><option value="100">+100 / −100 ppm</option>
+                <option value="0">Matched</option><option value="-100">−100 / +100 ppm</option>
+                <option value="-300">−300 / +300 ppm</option>
+              </select>
+            </label>
+            <label>USB playback
+              <select id="r127-correct"><option value="1">Follow feedback</option><option value="0">Ignore feedback</option></select>
+            </label>
+            <button type="button" class="primary" id="r127-run" disabled>Run 40 seconds</button>
+          </div>
+          <div class="r127-duo">
+            <div class="r127-desk">
+              <div><b>Alpha → Charlie</b><span>GP4</span></div>
+              <div class="r127-wave" id="r127-ac"></div>
+              <div><button id="r127-hear-a" type="button" disabled>Preview Charlie</button><small id="r127-fill-a">Alpha playback buffer</small></div>
+              <div class="r127-track"><i></i></div>
+            </div>
+            <div class="r127-desk">
+              <div><b>Charlie → Alpha</b><span>GP5</span></div>
+              <div class="r127-wave" id="r127-ca"></div>
+              <div><button id="r127-hear-c" type="button" disabled>Preview Alpha</button><small id="r127-fill-c">Charlie playback buffer</small></div>
+              <div class="r127-track"><i></i></div>
+            </div>
+          </div>
+          <p role="status" id="r127-result">Run the bridge, then ignore feedback. Enable sound to preview either route.</p>
+          <details>
+            <summary>What the bridge measures</summary>
+            <p>Two independent USB clients share one computer. Alpha sets the wire clock. Each 1 ms block carries
+              48 stereo frames on slots 6/7 and computer MIDI on slot 11. The model varies each USB interval
+              in opposite directions, measured in parts per million (ppm), and checks each signed sample. The bars show the range of buffer fill.</p>
+            <p>Enable sound to hear the alternating notes through the selected route. This separate two-second
+              audition uses the same WebAssembly transport. The stress test stays silent.</p>
+            <p>The numerical stress test above runs in WebAssembly. Compare the measured USB timing below.</p>
+          </details>
+        </section>
+        <section class="h79-pane rim143" aria-labelledby="r143-title">
+          <div class="h79-bar">
+            <div>
+              <p class="h79-small">R122　/　Wired R9 · Two USB links</p>
+              <h2 id="r143-title">Can you line up the beat?</h2>
+            </div>
+            <strong id="r143-result" role="status"></strong>
+          </div>
+          <p>Two Picos traded music for 40 seconds on one PC. All <b>608 stereo markers</b> and
+            <b>240 MIDI messages</b> arrived. But which hit first?</p>
+          <div class="r122-choose">
+            <label>Timing source
+              <select id="r122-source">
+                <option value="811A">811 · Alpha → Charlie</option>
+                <option value="811C">811 · Charlie → Alpha</option>
+                <option value="816A">816 · Alpha → Charlie</option>
+                <option value="816C">816 · Charlie → Alpha</option>
+                <option value="model">R143 · Simulation</option>
+              </select>
+            </label>
+            <label>Beat　<output for="r122-beat" id="r122-at"></output>
+              <input id="r122-beat" type="range" min="1" max="48" step="1" value="1" />
+            </label>
+            <button type="button" id="r122-align">Match median</button>
+          </div>
+          <div class="r143-scope" aria-hidden="true">
+            <b>L · Click</b><svg id="r143-left" viewBox="0 -22 576 44" preserveAspectRatio="none"></svg>
+            <b>R · Rim</b><svg id="r143-right" viewBox="0 -22 576 44" preserveAspectRatio="none"></svg>
+            <span></span><div><span>−6 ms</span><span>Beat</span><span>+6 ms</span></div>
+          </div>
+          <div class="r143-controls">
+            <label>Rim delay　<output id="r143-value" for="r143-delay"></output>
+              <input id="r143-delay" type="range" min="0" max="288" value="0" step="1" />
+            </label>
+            <button type="button" id="r143-reset">Reset</button>
+            <button type="button" id="r143-hear" class="primary" disabled>Play 4 beats</button>
+            <button type="button" id="r143-slow" disabled>Hear 8× slower</button>
+          </div>
+          <p class="h79-hint" id="r122-median"></p>
+          <p class="h79-hint">Delay the MIDI rim to meet the audio click. Preview uses generated sounds with the
+            selected timing. Changes stay in your browser.</p>
+          <details>
+            <summary>What crossed the wires?</summary>
+            <p>One Linux client per board. MIDI and stereo travelled over native USB and the panel’s digital
+              lines. In take 810, median MIDI delay was 4.40 / 4.00 ms and stereo delay was 38.00 / 38.27 ms
+              from the client calls, Alpha first. Both stereo buffers held 768 frames each.</p>
+            <p>In takes 811 and 816 the client queued each click about 23–24 ms before sending the matching
+              MIDI note. We compared the two attacks inside the same recorded stereo stream. The rim starts
+              on the first triggered sample. Physical speakers and independent computers remain untested.</p>
+            <p>Straight, swapped, isolated, left, right and mixed audio matched exactly. Charlie’s disconnect
+              released sustain and Alpha continued. One reconnect carried three old safety messages.
+              Two left-only runs exceeded the DMA counter spread target without losing audio.</p>
+            <p>R143 ran two TinyUSB stacks in memory. All simulated rims arrived 144 frames early.
+              Its 40-second clock test passed with feedback and reported five buffer faults without it.</p>
+          </details>
+          <script type="application/json" id="r122-data">{"811A":[-261,-256,-256,-256,-247,-258,-260,-260,-256,-255,-253,-249,-262,-248,-261,-247,-260,-261,-256,-260,-261,-259,-260,-248,-260,-256,-259,-248,-258,-246,-258,-257,-255,-257,-251,-256,-256,-256,-256,-256,-255,-248,-254,-255,-243,-254,-253,-253],"811C":[-223,-199,-223,-247,-223,-223,-245,-246,-199,-223,-199,-223,-243,-223,-223,-223,-223,-213,-244,-199,-223,-199,-243,-223,-223,-223,-218,-223,-242,-223,-199,-222,-199,-223,-222,-221,-221,-213,-221,-199,-242,-199,-223,-223,-223,-223,-214,-223],"816A":[-259,-265,-258,-259,-260,-265,-266,-258,-263,-259,-265,-249,-261,-258,-248,-248,-247,-247,-247,-248,-247,-266,-247,-247,-247,-258,-246,-255,-263,-246,-259,-245,-254,-259,-254,-259,-256,-259,-261,-244,-244,-264,-234,-258,-260,-250,-261,-261],"816C":[-209,-211,-214,-202,-203,-202,-204,-202,-203,-201,-206,-207,-200,-200,-200,-205,-200,-200,-200,-200,-204,-199,-199,-209,-199,-202,-199,-198,-207,-198,-208,-199,-199,-198,-197,-207,-197,-197,-200,-175,-197,-205,-200,-204,-175,-199,-205,-198]}</script>
+          <script type="application/json" id="r143-clip">[[0,1104,[4096,4096,-4096,-4096,4096,-4096,4096,-4096,-4096,-4096,-4096,4096,-4096,4096,-4096,-4096,4096,-4096,4096,-4096,4096,4096,-4096,-4096,4096,4096,4096,-4096,-4096,-4096,4096,4096]],[0,7104,[4096,4096,-4096,-4096,-4096,-4096,-4096,4096,-4096,-4096,-4096,4096,4096,4096,4096,4096,4096,4096,4096,4096,-4096,4096,-4096,-4096,-4096,-4096,4096,4096,-4096,-4096,-4096,4096]],[0,13104,[4096,-4096,4096,4096,4096,4096,-4096,4096,-4096,4096,4096,-4096,-4096,4096,4096,4096,-4096,4096,-4096,4096,4096,4096,-4096,4096,-4096,-4096,4096,4096,4096,4096,-4096,-4096]],[0,19104,[-4096,-4096,4096,4096,4096,-4096,4096,4096,4096,4096,4096,-4096,4096,-4096,-4096,-4096,4096,-4096,-4096,-4096,4096,-4096,-4096,-4096,-4096,4096,-4096,4096,4096,-4096,4096,4096]],[1,960,[1840,-1380,690,920,-1035,460,-345,345,230,-115,115,-115]],[1,6960,[1856,-1392,696,928,-1044,464,-348,348,232,-116,116,-116]],[1,12960,[1872,-1404,702,936,-1053,468,-351,351,234,-117,117,-117]],[1,18960,[1888,-1416,708,944,-1062,472,-354,354,236,-118,118,-118]]]</script>
+        </section>
+        <section class="h79-pane r96" aria-labelledby="r96-title">
+          <div class="h79-bar">
+            <div>
+              <p class="h79-small">R96　/　APC Live · Alpha host in WebAssembly</p>
+              <h2 id="r96-title">Pull the keys mid-note</h2>
+            </div>
+            <div class="r96-actions">
+              <button id="r96-pull" class="primary" disabled>Replay reconnect</button>
+              <button id="r96-flood" disabled>Overflow the queue</button>
+            </div>
+          </div>
+          <div class="r96-row">
+            <div><b>Black hub</b> <span>Bravo · serial</span> <span>Sound card · idle</span> <span>APC simulator · 2 cables</span></div>
+            <div id="r96-notes" aria-label="Delivered notes"></div>
+          </div>
+          <p id="r96-result" role="status">Hold D with the pedal, then interrupt the controller. Can the old note sneak back in?</p>
+          <details>
+            <summary>What passed offline?</summary>
+            <p>The host adapter runs here with simulated USB packets. Cable 0 carries keys and sustain. Cable 1 carries pads, knobs and lamp replies. One lamp write is deliberately blocked. Enable sound to preview the notes that get through.</p>
+            <p>In the desktop test, the sequencer held its D while three other sources disconnected. With all 128 slots full, 32 old events were discarded and the other 96 stayed in order.</p>
+            <p>The TinyUSB drivers exchanged 18 input packets and 165 lamp replies through a virtual hub. Both WeAct RP2350B builds linked. Physical discovery, key presses and USB timing still need a bench test.</p>
+          </details>
+        </section>
         <div class="h79-rig">
           <div class="h79-bar">
             <div>

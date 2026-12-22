@@ -1,0 +1,22 @@
+Repaint interval 0 ms. Events 576 extra lights 0
+scheduling median/p95/max us 5 10 15
+USB IN complete median/p95/max us 511 967 1025
+host service median/p95/max us 21 23 24
+dispatch median/p95/max us 5 5 5
+lamp RTT median/p95/max us 1535 1990 2048
+144 key attacks only, USB IN median/p95/max us 452 930 1022
+Key attacks only, lamp RTT median/p95/max us 1475 1953 2044
+PIO frame mean share 2.842%
+Max frame, poll, gap between polls (us) 62 71 76
+HCD failures, missed ticks, cost over 1 ms 0 0 0
+Repaint interval 12 ms. Events 576 extra lights 211145
+scheduling median/p95/max us 5 11 63
+USB IN complete median/p95/max us 543 984 1061
+host service median/p95/max us 23 63 68
+dispatch median/p95/max us 5 5 5
+lamp RTT median/p95/max us 1564 2235 3020
+144 key attacks only, USB IN median/p95/max us 543 953 1061
+Key attacks only, lamp RTT median/p95/max us 1587 2537 2962
+PIO frame mean share 5.102%
+Max frame, poll, gap between polls (us) 81 141 147
+HCD failures, missed ticks, cost over 1 ms 0 0 0

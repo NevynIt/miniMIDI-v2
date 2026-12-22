@@ -1,0 +1,43 @@
+Initial probe self-test.
+OK SELFTEST pins=16 queue=ok state=ok
+OK DIAG slot=1 enabled=0 baud=115207 rx=4560 tx=1874 overflow=0 errors=0
+OK DIAG slot=2 enabled=0 baud=115207 rx=16666 tx=319 overflow=0 errors=1
+OK DIAG slot=3 enabled=0 baud=115200 rx=3309 tx=110 overflow=0 errors=3
+OK DIAG slot=4 enabled=0 baud=115200 rx=4558 tx=1874 overflow=0 errors=0
+OK STATUS slot=0 active=0 epoch=83 queued=0 pending=0
+OK DIAG commands=1470 rejects=0 packets=1141 stale=0 forced=0 faults=0 events=370 usb=1 mounts=1 reset=power_or_run oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3056 loop_us=703
+SWD deselected, bridges off, output enables and pulls clear
+
+Assigned Bravo rev 2 install. P1 SWD.
+APC Live R105 host=0 speaker=0 audio_oe=0 sd=0 mk2=0 sim=0 bank=flash playing=0 panic=1 show=0 frame=0 takes=0 master=83 hits=0 render=64199 max_us=355 gaps=0 drops=0 underruns=0 overruns=0 dma_starved=0 peak=0 rails=0
+enabled=0 bound=0 asks=0 accepted=0 on=0 off=0 cancel=0 faults=0 keys=0,0,0,0 turn_frames=0 gates=0 voices=0 late=0 resync=0 usb=0
+LINK 1.0 chip=RP2040 uid=[omitted] via=uart tx=0 rx=1 ms=241349 build=R102B run=0 audio_oe=0
+P1 SWD 20002927 CPU 410cc601 UID matched, ms [241566, 241612]
+P1 UID matched. B revision 2 verified 36864 bytes
+P1 released, probe idle
+LINK 1.0 chip=RP2040 uid=[omitted] via=uart tx=0 rx=1 ms=1176 build=R102B rev=2 run=0 audio_oe=0
+B up=0 cut=0 mounts=0 unmount=0 running=0 tx=0 txhash=811c9dc5 wait=0 ack=0 wrong=0 max=0 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=0 full=0 audio_oe=0 completed=0 badmark=0
+P1 SWD 20002927 CPU 410cc601 UID matched, ms [1398, 1447]
+P1 released, probe idle
+
+Final status and release. P1/P4 pings and P3 status checked separately.
+APC Live R105 host=0 speaker=0 audio_oe=0 sd=0 mk2=0 sim=0 bank=flash playing=0 panic=1 show=0 frame=0 takes=0 master=83 hits=0 render=13106 max_us=356 gaps=0 drops=0 underruns=0 overruns=0 dma_starved=0 peak=0 rails=0
+enabled=0 bound=0 asks=0 accepted=0 on=0 off=0 cancel=0 faults=0 keys=0,0,0,0 turn_frames=0 gates=0 voices=0 late=0 resync=0 usb=0
+LINK 1.0 chip=RP2040 uid=[omitted] via=uart tx=0 rx=1 ms=44401 build=R102B rev=2 run=0 audio_oe=0
+B up=0 cut=0 mounts=2 unmount=0 running=0 tx=24 txhash=0e8b0223 wait=0 ack=24 wrong=0 max=2724 lamps=9240 pictures=168 partial=0 bad=0 hash=defced55 first=1990 full=7949 audio_oe=0 completed=24 badmark=0
+B up=0 cut=0 mounts=2 unmount=0 running=0 tx=0 txhash=811c9dc5 wait=0 ack=0 wrong=0 max=0 lamps=0 pictures=0 partial=0 bad=0 hash=811c9dc5 first=1990 full=7949 audio_oe=0 completed=0 badmark=0
+P1 LINK 1.0 chip=RP2040 uid=[omitted] via=uart tx=0 rx=1 ms=44734 build=R102B rev=2 run=0 audio_oe=0
+P4 LINK 1.0 chip=RP2040 uid=[omitted] via=uart tx=0 rx=1 ms=4926846 build=R95net
+P1 20/20 matched, no new errors or overflows
+P4 20/20 matched, no new errors or overflows
+SWD deselected, bridges off, output enables and pulls clear
+LINK 1.0 chip=RP2040 uid=[omitted] via=uart tx=0 rx=1 ms=4933647 mode=app build=Halo104 layout=MM-RP2040-V1
+OK SELFTEST pins=16 queue=ok state=ok
+OK DIAG slot=1 enabled=0 baud=115207 rx=63015 tx=5710 overflow=0 errors=3
+OK DIAG slot=2 enabled=0 baud=115207 rx=16666 tx=319 overflow=0 errors=1
+OK DIAG slot=3 enabled=0 baud=115200 rx=3539 tx=118 overflow=0 errors=3
+OK DIAG slot=4 enabled=0 baud=115200 rx=6348 tx=2622 overflow=0 errors=0
+OK STATUS slot=0 active=0 epoch=128 queued=0 pending=0
+OK DIAG commands=2102 rejects=0 packets=10545 stale=0 forced=0 faults=0 events=1276 usb=1 mounts=1 reset=power_or_run oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3056 loop_us=886
+SWD deselected, bridges off, output enables and pulls clear
+Tue Dec 22 00:29:26 UTC 2026

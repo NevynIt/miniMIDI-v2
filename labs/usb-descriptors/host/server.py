@@ -26,7 +26,7 @@ FILES = {
     "/duet.wav": "artifacts/duet.wav",
     **EXAMPLES,
     **{"/audio/" + name: "web/audio/" + name for name in (
-        "afterglow.mp3", "glass.wav", "solo.wav", *(f"set{i}.mp3" for i in range(6))
+        "afterglow.mp3", "r112.mp3", "glass.wav", "solo.wav", *(f"set{i}.mp3" for i in range(6))
     )},
     "/covers.js": "studio/covers.js",
     "/solo.js": "web/solo.js",
