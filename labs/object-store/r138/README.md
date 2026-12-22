@@ -11,13 +11,13 @@ The Waveshare RP2040-PiZero ran at 125 MHz. Its native full-speed USB carried se
 | Test | PiZero SD | Alpha on the black hub |
 |---|---|---|
 | Common C++ client on disposable images | FAT32 passed | FAT16 passed |
-| Physical discovery, final read session | 8.750 ms | Pending R140 |
-| Physical save through last close | 5.731203 s | Pending R140 |
-| Physical read-only verification through last close | 2.215462 s | Pending R140 |
-| R134 phrase from the files | CRC32 d0b8ddb6 | Same CRC in model only |
-| Physical paced stereo | 3/3 complete at 16 KiB | Pending R140 |
+| Physical discovery, final read session | 8.750 ms | 2,252.605 ms to MSC mount |
+| Physical save through last close | 5.731203 s | 27.688143 s |
+| Physical read-only verification through last close | 2.215462 s | 4.060058 s |
+| R134 phrase from the files | CRC32 d0b8ddb6 | Same CRC on Alpha |
+| Physical paced stereo | 3/3 complete at 16 KiB | 3/3 complete at 16 KiB |
 
-The R103 USB experiment used a smaller bank, different client and board. Its times are excluded. Compare complete storage paths in R140. Keep the fixture, exact offsets, matched renderer and cache unchanged. Check USB flush support on that volume separately.
+The R103 USB experiment used a smaller bank, different client and board. Its times are excluded. See [R140](../r140/README.md) for the corresponding USB measurements, flush limits and polyphony tests.
 
 ### Read traces
 

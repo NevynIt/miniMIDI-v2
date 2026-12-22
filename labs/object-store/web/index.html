@@ -159,7 +159,7 @@
 </div>
 <div id="aboutMedia" hidden>
 <h3>Measure the whole path</h3>
-<p>The PiZero used 20.83 MHz SPI and FAT32 with 16 KiB clusters. Two runs used the same offsets, one shared 512-byte filesystem window and a single foreground owner. First read starts after a fresh mount. Rewind repeats the same range. The orange bars mark waits longer than the sound in a refill.</p>
+<p>The 125 MHz PiZero used 20.83 MHz SPI and FAT32 with 16 KiB clusters. The 144 MHz Alpha hosted a full-speed USB stick through a hub, using FAT16 with 32 KiB clusters. These are measurements of two complete systems. Two runs used the same offsets, one shared 512-byte filesystem window and a single foreground owner. First read starts after a fresh mount. Rewind repeats the same range. The orange bars mark waits longer than the sound in a refill.</p>
 <h3>Read the timing</h3>
 <p>File rate divides returned bytes by time in the file operations. Consumption includes checksum work between reads. Render adds a 48-frame digital job every millisecond. Random and four-cursor tests include seeking. Choose the Evidence ZIP for the raw timings and code. No serial transfer time enters the file timings.</p>
 <h3>Verify a musical save</h3>

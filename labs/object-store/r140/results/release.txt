@@ -1,0 +1,14 @@
+2026-12-22 03:21:29 UTC • R140 handback
+Only R9 Alpha targeted, SRAM. Verified exact identity in CDC, ROM and CDC.
+Alpha R133A rev=3 mhz=144 audio_oe=0 sd_oe=0 host=0
+Panic mode=0 alt=0 mute=1 frames=0 tail=0
+Bravo R102B cut=0 running=0 tx=0 ack=0 lamps=0 audio_oe=0
+Probe slot=0 active=0 queued=0 pending=0 oe=00000000 pulls=00000000
+SWD deselected, bridges off. No firmware or probe writes.
+
+Extra R140 library-only build, private preset and key remain on board.
+UF2 SHA-256 f8e5d520b99bc81edc4df94b8107372f180cc18ef3e95c01ea155629395440fa
+READY protected=1 writes=0
+LIBRARY sf=1
+PRIVATE ok=1 attacks=1 peak=1 nonzero=1 bytes=224054 starve=0 late=0 held=0 active=0
+END pass=1 lost=0 abort=0 audio_oe=0 sd_oe=0 elapsed_ms=21702

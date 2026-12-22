@@ -133,6 +133,12 @@ def usb_bank():
 def media_lab():
     # Allowlist the numeric traces and portable client. No device logs,
     # operator helpers, card metadata, board images or personal libraries.
+    import importlib.util
+    spec=importlib.util.spec_from_file_location('compare',Path('../r140/report.py'))
+    compare=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(compare)
+    traces=compare.files()
+    scores=compare.scores()
     src=Path('../r138')
     evidence=io.BytesIO()
     with zipfile.ZipFile(evidence,'w') as archive:
@@ -140,10 +146,17 @@ def media_lab():
                      'results/save.csv','results/verify.csv','results/fixtures.txt','report.py','API.md',
                      'fixture.hpp','storage.hpp','disk.cpp','phrase.hpp','paced.hpp','shield.hpp',
                      'client.hpp','model.hpp','native.cpp','native.sh','prepare.sh'):
-            info=zipfile.ZipInfo('R138/'+path,(2026,12,22,0,0,0))
+            info=zipfile.ZipInfo('r138/'+path,(2026,12,22,0,0,0))
             archive.writestr(info,(src/path).read_bytes(),zipfile.ZIP_DEFLATED)
+        for name in ('summary.csv','usb.csv','save.csv','verify.csv','paced.csv','vectors.txt','crc.txt',
+                     'usb-scores.csv','sd-scores.csv','scores.csv','prepare.txt','hub.csv','link.txt'):
+            info=zipfile.ZipInfo('r140/results/'+name,(2026,12,22,0,0,0))
+            archive.writestr(info,(compare.results/name).read_bytes(),zipfile.ZIP_DEFLATED)
+        archive.writestr(zipfile.ZipInfo('r140/report.py',(2026,12,22,0,0,0)),
+                         Path('../r140/report.py').read_bytes(),zipfile.ZIP_DEFLATED)
     path=root/'r138'
     return dict(zip=enc(evidence.getvalue()),wasm=enc((path/'media.wasm').read_bytes()),
+                usb=traces,scores=scores,reference=enc((root/'r140/score.wasm').read_bytes()),
                 readings=json.loads((path/'readings.json').read_text()))
 
 

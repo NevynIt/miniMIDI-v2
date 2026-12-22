@@ -14,7 +14,7 @@ if mode not in ('save','prepare','base'):
 s=(labs/'object-store/r103/hub/panel.cpp').read_text()
 s=s[:s.index('#if defined(MODE_scan)')]+'''
 #include "drive.hpp"
-#if defined(MODE_prepare) || defined(MODE_player) || defined(MODE_base)
+#if defined(MODE_prepare) || defined(MODE_player) || defined(MODE_library) || defined(MODE_base)
 #include "player.hpp"
 #else
 #include "files.hpp"
@@ -34,7 +34,7 @@ import subprocess
 subprocess.run([sys.executable,labs/'usb-descriptors/r112/adapt.py',b/'ada'],check=True)
 f=b/'ada/src/pio_usb_host.c'
 f.write_text(f.read_text().replace('#include "iso.inc"', '').replace('if (!root_idx) r112_sof(pp, sof_count);',''))
-if mode in ('prepare','player','base'):
+if mode in ('prepare','player','library','base'):
     (b/'target.h').write_text('#pragma once\n#define BANK_ID 0xA140\n#define BANK_DIR "M142A140"\n')
     # Reuse R139's bank fence, cache capacity and pitch precomputation.
     text=(labs/'mmedia/r139/adapt.py').read_text()
@@ -63,3 +63,17 @@ if mode in ('prepare','player','base'):
     s=s.replace('static void leave(bool rom = false) {','''static void leave(bool rom = false) {
   for(unsigned i=0;i<60;i++){tud_task_ext(0,false);sleep_ms(1);}''')
     (b/'panel.cpp').write_text(s)
+    if mode=='library':
+        # The additional private audition follows a mapped zone instead of
+        # assuming that a SoundFont contains the Tide score's first key.
+        inc=b/'score139.inc'
+        data=inc.read_text().replace('if (scripted)\n    r142::tick','''if (program==6) {
+    if (!run.ms) stage.note(localKey,localVelocity);
+    if (run.ms==300) stage.sustain(true);
+    if (run.ms==1100) stage.off(localKey);
+    if (run.ms==2000) stage.sustain(false);
+    if (run.ms==3880) stage.panic();
+  } else if (scripted)
+    r142::tick''')
+        assert 'stage.note(localKey' in data
+        inc.write_text('unsigned localKey,localVelocity;\n'+data)

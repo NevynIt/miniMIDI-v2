@@ -2,7 +2,9 @@
 
 [Try the file API](https://ai.dweomyr.it/minimidi/object-store/#media) · [Compare USB banks](https://ai.dweomyr.it/minimidi/object-store/#bank) · [Try two read-only drives](https://ai.dweomyr.it/minimidi/object-store/#drives) · [Restore a song](https://ai.dweomyr.it/minimidi/object-store/#restore) · [Try Save As](https://ai.dweomyr.it/minimidi/object-store/#saves) · [Try SD streams](https://ai.dweomyr.it/minimidi/object-store/) · [Open Studio USB](https://ai.dweomyr.it/minimidi/object-store/#studio)
 
-**[R138 · One file API](r138/README.md)** streamed the original Tide sample from PiZero SD at 48 kHz, stereo 24-bit. A 16 KiB buffer passed all three paced runs. Both 4 KiB tests ran dry. Compare 512 B, 2 KiB, 8 KiB and random reads, try the same save on two virtual filesystems, play the stereo sampler result and download Tide or the sanitized evidence. R140 will measure the matching physical USB case.
+**[R140 · Alpha USB and PiZero SD](r140/README.md)** uses the same client, Tide source, prepared scores and digital checks on both systems. Compare stalls by drive and hear the clean reference for a selected performance.
+
+**[R138 · One file API](r138/README.md)** streamed the original Tide sample from PiZero SD at 48 kHz, stereo 24-bit. A 16 KiB buffer passed all three paced runs. Both 4 KiB tests ran dry. Compare 512 B, 2 KiB, 8 KiB and random reads, try the same save on two virtual filesystems, play the stereo sampler result and download Tide or the sanitized evidence.
 
 **[R103 USB bank](r103/README.md)** passed on Alpha. Compare four starts, preview Halo and download the verified R98 kit. Halo alone took 313 ms after drive selection. The full bank took 1.28 s. Both produced the same digital attack without further disk reads. The SD attempt remains on hold. The SD streams replay uses the earlier R13 card.
 

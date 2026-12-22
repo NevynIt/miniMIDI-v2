@@ -169,6 +169,13 @@ function galleryPage(relative){
           });
           assert.equal(stereo,'4e76f01840688ff08b5697658991462e467bbf9192ad2baeb9bfc4ef7f852d48');
         }
+        for(const patch of [0,1,2,3,4,5]){
+          await p.selectOption('#patch140',{index:patch});
+          await p.click('#cue140');
+          const rendered=await play();
+          assert.equal(rendered.frames,192000);
+          await byName('Stop preview').click();
+        }
       }else await play(id==='bank'?'801915ef3a9c7194d3661f2c796f3f0aa8026597496d167b938984111c4363b9':undefined);
       await mute();
       await home(origin+'/minimidi','keyboard');

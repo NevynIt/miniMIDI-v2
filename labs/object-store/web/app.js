@@ -322,9 +322,9 @@ function route(){
   $('savedZip').hidden=!saves;
   $('origin').textContent=saves?'R65 · Offline FAT16 tests':'RP2040 measurements';
   if(media){
-    $('origin').textContent='R138 · PiZero RP2040';
-    $('footerText').textContent='SPI0 · 20.83 MHz · FAT32 · 16 KiB clusters';
-    $('lead').textContent='Can a microSD card keep up with a 24-bit stereo sample?';
+    $('origin').textContent='R140 · Two boards';
+    $('footerText').textContent='RP2040 · SPI SD / RP2350 · USB host';
+    $('lead').textContent='How many notes can the same instrument play from SD and USB?';
     openMedia();
     return;
   }

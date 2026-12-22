@@ -97,7 +97,26 @@ async function fit(p,width){
     assert.equal((await downloads(p,'#export')).toString(),fs.readFileSync('../r13/trace.csv','utf8').split('\n')
       .filter(x=>x.startsWith('source,')||x.startsWith('wav,8,')).join('\n')+'\n');
     await p.click('#linkMedia');await p.waitForSelector('#mediaView');
+    await p.check('#drive140 [value="1"]');
+    assert.match(await text('#metrics138'),/344,932/);
+    assert.match(await text('#explain138'),/333,102/);
+    await p.check('#drive140 [value="0"]');
     assert.match(await text('#metrics138'),/559,729/);
+    assert.match(await text('#voices140'),/Alpha USB/);
+    await p.selectOption('#patch140',{index:5});
+    await p.selectOption('#notes140','7');
+    assert.match(await text('#voices140'), /Alpha USB · 3 of 3 passed/);
+    assert.match(await text('#traffic140'), /passed 3 of 3/);
+    await p.selectOption('#notes140','8');
+    assert.match(await text('#voices140'), /Alpha USB · 0 of 3 passed/);
+    await p.selectOption('#mode140',{index:1});
+    assert.match(await text('#voices140'), /Alpha USB · 3 of 3 passed/);
+    await p.selectOption('#mode140',{index:3});
+    assert.equal(await p.isDisabled('#notes140'),true);
+    await p.selectOption('#pages140','8');
+    assert.equal(await p.isDisabled('#cue140'),true);
+    await p.selectOption('#pages140','64');
+    assert.equal(await p.isDisabled('#cue140'),false);
     await p.check('#cache138 [value="1"]');assert.match(await text('#metrics138'),/559,557/);
     await p.selectOption('#pattern138','4');
     assert.match(await text('#explain138'),/280,527/);
@@ -124,8 +143,13 @@ with zipfile.ZipFile(base/'tide.zip') as z:
 with zipfile.ZipFile(base/'logs.zip') as z:
   assert z.testzip() is None
   for f in z.namelist():
-    assert f.startswith('R138/') and '/pi/' not in f
-    assert z.read(f)==(Path('../r138')/f[5:]).read_bytes()`,tmp]);
+    assert f.startswith(('r138/','r140/')) and '/pi/' not in f
+    assert z.read(f)==(Path('..')/f).read_bytes()
+  z.extractall(base/'evidence')
+import subprocess
+subprocess.run([sys.executable,'-B',base/'evidence/r140/report.py'],check=True,stdout=subprocess.DEVNULL)
+for name in ['summary.csv','scores.csv']:
+  assert (base/'evidence/r140/results'/name).read_bytes()==(Path('../r140/results')/name).read_bytes()`,tmp]);
     await p.click('#linkBank');await p.waitForSelector('#bankView');
     assert.match(await text('#bankMetrics'),/313\.479/);
     await p.check('#bankTake [value="2"]');
@@ -365,7 +389,7 @@ for version, expected in json.loads(Path('../r65/results.json').read_text())['ma
     await p.goto(pathToFileURL(path.resolve('build/Object-Store.html')).href);
     await p.click('#linkMedia');await fit(p,390);
     assert.deepEqual(tide,await downloads(p,'#kit138'));
-    console.log('Passed R138 measured reads, SD/USB saves, evidence, parity and offline kit.');
+    console.log('Passed R140 voice comparison, R138 matched reads, SD/USB saves, evidence, parity and offline kit.');
     await p.click('#linkBank');await fit(p,390);
     assert.deepEqual(await downloads(p,'#bankZip'),kit103);
     console.log('Passed R103 four measured loads, help, live ZIP and offline ZIP.');

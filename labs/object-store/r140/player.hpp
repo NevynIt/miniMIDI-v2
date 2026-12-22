@@ -41,6 +41,22 @@ static bool score(unsigned p, unsigned mode, unsigned n, unsigned pages,
   if (p > 6 || mode > 3 || n < 1 || n > 8 || (pages != 8 && pages != 64) ||
       !selectPatch(p, pages, pages == 8 ? 5 : 16))
     return false;
+#ifdef MODE_library
+  if (p == 6) {
+    localVelocity = 0;
+    for (unsigned i = 0; i < slot.s.zones; i++) {
+      const auto &z = player.index.zones[i];
+      if (!(z.trigger & 1) && z.position <= 1 && z.high) {
+        localKey = std::clamp(unsigned(z.root), unsigned(z.lo), unsigned(z.hi));
+        localVelocity =
+            std::clamp(72u, std::max(1u, unsigned(z.low)), unsigned(z.high));
+        break;
+      }
+    }
+    if (!localVelocity)
+      return false;
+  }
+#endif
   scripted = true;
   run.mode = mode;
   run.keys = n;
@@ -66,12 +82,15 @@ static bool score(unsigned p, unsigned mode, unsigned n, unsigned pages,
     *end = 0;
   if (p < 6)
     say("%s mixed=%u irq=%u high=%u", out, mixed, dt, peakCost);
-  else
+  else {
+    unsigned held = 0;
+    for (auto &k : player.keys)
+      held += k.down;
     say("PRIVATE ok=%u attacks=%u peak=%u nonzero=%u bytes=%u starve=%u "
         "late=%u held=%u active=%u",
         ok, player.stats.attacks, player.stats.peakVoices, !!run.peak,
-        run.bytes, player.stats.starved, run.late, player.active(),
-        player.active());
+        run.bytes, player.stats.starved, run.late, held, player.active());
+  }
   quiet();
   return ok;
 }

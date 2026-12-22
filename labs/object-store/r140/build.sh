@@ -6,7 +6,7 @@ stop=/tmp/minimidi-watch-20261219/STOP
 [[ ! -e $stop && ! -L $stop ]]
 export PICO_SDK_PATH=${PICO_SDK_PATH:-/opt/pico-sdk} SOURCE_DATE_EPOCH=1797897600
 mode=$2
-case "$mode" in audit|save|files|prepare|player|base) ;; *) exit 2;; esac
+case "$mode" in audit|save|files|prepare|player|library|base) ;; *) exit 2;; esac
 b=$(realpath -m "$1/$mode")
 mkdir -p "$b"/{tiny,ada}
 cache=${PROBE_CACHE:-/workspace/labs/probe-hub/labs/probe-hub/build}
@@ -19,7 +19,7 @@ for spec in 'e39b2fb44d33 labs/object-store/r138 labs/object-store/r103' 'e8289f
 done
 git show e39b2fb44d33:labs/object-store/r138/prepare.sh | cmp - ../r138/prepare.sh
 bash ../r138/prepare.sh "$b"
-case "$mode" in prepare|player|base)
+case "$mode" in prepare|player|library|base)
  git -C ../../.. archive 274649dc384f labs/mmedia/{r134,r142} labs/dsp-vm/sampler |tar xC "$b";;
 esac
 git show fc39c392808d:labs/probe-hub/r95/usb.hpp |sed '/^\/\/ No downstream/,$d;s/miniMIDI R95/miniMIDI R140/' > "$b/cdc.hpp"
@@ -33,5 +33,5 @@ kind=${3:-no_flash}
  grep -E 'error:|failed|overflowed|undefined reference|Error' "$b/$kind.log" |tail -15; exit 1; }
 arm-none-eabi-size "$b/$kind/usb140.elf"
 arm-none-eabi-nm "$b/$kind/usb140.elf" > "$b/$kind.syms"
-case "$mode" in files|player|audit) ! grep -Eq ' (tuh_msc_write10|f_write|disk_write)$' "$b/$kind.syms" || exit 1;; esac
+case "$mode" in files|player|library|audit) ! grep -Eq ' (tuh_msc_write10|f_write|disk_write)$' "$b/$kind.syms" || exit 1;; esac
 sha256sum "$b/$kind/usb140.uf2"

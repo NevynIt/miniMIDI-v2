@@ -1,7 +1,7 @@
 <section id="mediaView" hidden aria-label="One file API">
 <div class="grid">
   <div class="display latency138">
-    <div class="cap"><h2><svg aria-hidden="true"><use href="#pulse"/></svg>PiZero reads</h2><span class="badge">Measured SD</span></div>
+    <div class="cap"><h2><svg aria-hidden="true"><use href="#pulse"/></svg><span id="board140">PiZero reads</span></h2><span class="badge" id="link140">Measured SD</span></div>
     <div class="chart138">
       <svg id="plot138" viewBox="0 0 640 180" preserveAspectRatio="none" role="img" aria-label="Two measured read passes. Orange bars exceed the time provided by the returned audio.">
         <path class="ok138"></path><path class="late138"></path><path class="limit138"></path>
@@ -13,6 +13,7 @@
   </div>
   <aside class="panel setup">
     <h2>Read comparison</h2>
+    <fieldset><legend>Measured drive</legend><div class="seg" id="drive140"></div></fieldset>
     <label>Access pattern<select id="pattern138">
       <option value="1">512 B sequential</option><option value="2" selected>2 KiB sequential</option>
       <option value="3">8 KiB sequential</option><option value="4">2 KiB random seeks</option>
@@ -25,11 +26,46 @@
 </div>
 <div class="metrics panel" id="metrics138" aria-live="polite"></div>
 <section class="panel detail compare138">
+  <div class="cap"><h2>Play the same chord</h2><span class="badge">48 kHz · 4 seconds</span></div>
+  <p>Prepare turned Tide into five playable presets on each board. Compare a chord on both drives, then use the preview above to hear its reference render. The preview uses generated samples and skips drive delays.</p>
+  <div class="pair138 take140">
+    <div><b>Seven notes from USB</b><span>Small passed three times with MIDI and lamps on the same hub. Five voices read beyond their starts. Eight simultaneous notes starved. Spacing attacks by 73 ms let all eight play.</span></div>
+    <div><b>Four stereo notes from SD</b><span>Dense passed three times on SD. The USB version sustained one. Both results use a 128 KiB cache and simultaneous attacks.</span></div>
+  </div>
+  <div class="score140">
+    <label>Instrument<select id="patch140">
+      <option>Tide · 24-bit stereo</option><option>Straight · 16-bit stereo</option>
+      <option>Octaves · 3 roots</option><option selected>Dense · 5 roots</option>
+      <option>Loop · resident</option><option>Small · 12 kHz mono</option>
+    </select></label>
+    <label>Performance<select id="mode140">
+      <option>Chord</option><option>Staggered · 73 ms</option><option>Shared sample</option><option>Ten split keys</option>
+    </select></label>
+    <label>Cache<select id="pages140"><option value="8">16 KiB</option><option value="64" selected>128 KiB</option></select></label>
+    <label>Notes<select id="notes140"></select></label>
+  </div>
+  <div id="voices140" class="pair138" aria-live="polite"></div>
+  <p class="hint" id="traffic140"></p>
+  <p class="hint" id="explain140"></p>
+  <button class="border" id="cue140">Select chord for preview</button>
+  <p class="hint">For live USB playing, start with five Small notes or a resident Loop. In 18 four-second hub trials Bravo received all 3,456 replies and 198,000 lamp messages. All 192 Alpha trials and 184 PiZero trials used digital audio in RAM. Alpha also played a private SoundFont note cleanly. The resident player remains installed.</p>
+  <p class="hint">A pass requires the reference checksum, all intended voices, timely blocks, no starvation or clipping, and silence after Panic. Compare three passes at the limit. One passing take is provisional.</p>
+  <table><thead><tr><th>Prepare</th><th>PiZero SD</th><th>Alpha USB</th></tr></thead>
+  <tbody>
+    <tr><th>Convert and sync</th><td>61.157 s</td><td>124.285 s</td></tr>
+    <tr><th>Protected reread</th><td>4.503 s</td><td>14.108 s</td></tr>
+    <tr><th>Extra flash</th><td>19,496 B</td><td>18,136 B</td></tr>
+    <tr><th>Extra static RAM</th><td>8,420 B</td><td>11,032 B</td></tr>
+    <tr><th>Observed peak</th><td>234,988 B</td><td>400,256 B</td></tr>
+  </tbody></table>
+  <p class="hint">Each board read 12,582,912 bytes and saved 3,182,183 bytes in 13 files. The extra space includes the guarded writer. Alpha ran from SRAM, so its peak includes executable code. Flash numbers come from separate linked builds.</p>
+</section>
+<section class="panel detail compare138">
   <div class="cap"><h2>How much audio fits?</h2></div>
-  <p>One 48 kHz stereo stream uses 288,000 bytes/s at 24 bits. A 2 KiB refill buys 7.11 ms. The PiZero needed a buffer to bridge reads that took over 33 ms.</p>
+  <p>One 48 kHz stereo stream uses 288,000 bytes/s at 24 bits. A 2 KiB refill buys 7.11 ms. One stream passed on each drive with 16 KiB of read-ahead. Loaded sequential reads including checksums reached 520,933 B/s on SD and 333,102 B/s on USB.</p>
   <div class="pair138">
-    <div><b>4 KiB · 0 of 2 complete</b><span>Two underfilled blocks on one run and 3,062 on the other. The slower run lost over half the sample.</span></div>
-    <div><b>16 KiB · 3 of 3 complete</b><span>All 262,144 frames delivered at playback speed. No underruns or late blocks. The stereo checksum matched each time.</span></div>
+    <div><b>4 KiB · Both boards ran dry</b><span>Underfilled blocks across two runs ranged from 2 to 3,062 on SD and 66 to 68 on USB.</span></div>
+    <div><b>16 KiB · 3 of 3 on each board</b><span>All 262,144 frames delivered at playback speed. No underruns or late blocks. The stereo checksum matched each time.</span></div>
   </div>
   <p class="hint">The foreground renderer now runs during SD waits. In the loaded benchmark that change took missed 1 ms deadlines from 3,501 to zero. The timed stream used a digital sink. No physical audio was involved.</p>
 </section>
@@ -38,11 +74,11 @@
   <table><thead><tr><th>Test</th><th>PiZero SD</th><th>Alpha USB</th></tr></thead>
   <tbody>
     <tr><th>Disposable model</th><td>FAT32 passed</td><td>FAT16 passed</td></tr>
-    <tr><th>Physical save</th><td>5.731 s</td><td>Pending R140</td></tr>
-    <tr><th>Read-only verification</th><td>2.215 s</td><td>Pending R140</td></tr>
-    <tr><th>Four-note render</th><td>Matched</td><td>Model only</td></tr>
+    <tr><th>Physical save</th><td>5.731 s</td><td>27.688 s</td></tr>
+    <tr><th>Read-only verification</th><td>2.215 s</td><td>4.060 s</td></tr>
+    <tr><th>Four-note render</th><td>Matched</td><td>Matched</td></tr>
   </tbody></table>
-  <p class="hint">The physical save includes generating the sample and preset, syncing and closing both. Both files matched byte for byte after a read-only remount. The installed firmware only reads the card. The earlier USB bank experiment used a different workload.</p>
+  <p class="hint">The physical save includes generating the sample and preset, syncing and closing both. Both files matched byte for byte after a read-only remount. All 3,244 read operations matched by offset and length. Both four-note renders produced the same checksum. USB sync checked command completion and drive readiness. Power loss during a save remains untested.</p>
   <div class="pair138">
     <div class="demo138">
       <h2>Try a disposable save</h2>
