@@ -160,7 +160,9 @@ def check(browser, base):
     page.locator("header .home").click()
     assert page.url == base
     pages = italian | {urljoin(base, name) for name in (
-        "patchbay/Patchbay.html", "sequencer/miniMIDI-sequencer.html"
+        "patchbay/Patchbay.html", "sequencer/miniMIDI-sequencer.html",
+        "apc-emulator/pocket/", "apc-emulator/r101/", "apc-emulator/r135/",
+        "stack-boot/r104.html", "stack-boot/r126.html", "stack-boot/r137.html", "stack-boot/r144.html",
     )}
     for url in sorted(pages):
         assert url.startswith(base), url
@@ -205,6 +207,13 @@ def check(browser, base):
                 download = page.request.get(urljoin(url, page.get_attribute("#offline", "href")))
                 assert download.ok and b"LivePanel" in download.body()
                 download.dispose()
+        if url == base + "apc-emulator/r101/":
+            page.wait_for_selector("#play:enabled")
+        if url == base + "stack-boot/r126.html":
+            page.wait_for_selector("#tap:enabled")
+        if url == base + "stack-boot/r144.html":
+            page.wait_for_selector("#start:enabled")
+            assert page.inner_text("#start") == "Start rehearsal"
         if url == base + "stack-boot/":
             page.wait_for_selector("[data-board=B]:enabled")
             page.select_option("#tail", "1")

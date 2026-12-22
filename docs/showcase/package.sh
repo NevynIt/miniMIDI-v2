@@ -52,6 +52,7 @@ cp labs/virtual-rig/build/{r21/Stack,r48/Rehearsal,r89/Patch-views}.html "$out/v
     python3 - "$out/stack-boot" <<'PYTHON'
 import gzip, json, sys
 from pathlib import Path
+from runpy import run_path
 from serve import models, sampler
 
 dest = Path(sys.argv[1])
@@ -60,8 +61,20 @@ assert len(model["cases"]) == 24
 (dest / "models.json").write_text(json.dumps(model))
 (dest / "sampler.pcm").write_bytes(sampler())
 (dest / "switchback.pcm").write_bytes(gzip.decompress(Path("web/switchback.pcm.gz").read_bytes()))
+# Match the browser-only projection served by Stack Boot. Do not copy raw bench traces.
+halo = Path("../r104")
+bars = run_path(str(halo / "verify.py"))["project"]()
+template = (halo / "r104.html").read_text()
+assert "/*take*/[]" in template
+(dest / "r104.html").write_text(template.replace("/*take*/[]", json.dumps(bars)))
 PYTHON
+    cp ../r126/{r126.html,results/gaps.wasm} ../r137/r137.html \
+        ../r144/{r144.html,r144.js,results/quartet.wasm} "$out/stack-boot/"
     cp web/{index.html,style.css,app.js,sound.js} ../r{40,41,44}/r*.{html,js} "$out/stack-boot/"
+    # Pages runs only the local WASM rehearsal, even if a bridge is injected.
+    sed -i -e 's/^const local=typeof window.alphaCommand.*$/const local=true;/' \
+        -e '/if(!local)return window.alphaCommand(line);/d' "$out/stack-boot/r144.js"
+    ! grep -q 'alphaCommand' "$out/stack-boot/r144.js" || exit 1
     mkdir -p "$out/stack-boot/"{results,full/results}
     cp ../r40/results/cases.json ../r41/results/times.json ../r44/results/r44.json "$out/stack-boot/results/"
     cp ../r41/full/results/times.json "$out/stack-boot/full/results/"
