@@ -118,6 +118,8 @@ flowchart LR
     R137["R137 · stack-boot"]
     R138["R138 · object-store"]
     R139["R139 · mmedia"]
+    R140["R140 · object-store"]
+    R141["R141 · sequencer"]
     R49["R49 · probe-hub"]
     R50["R50 · usb-descriptors"]
     R51["R51 · usb-descriptors"]
@@ -326,6 +328,11 @@ flowchart LR
     R137 --> R138
     R138 --> R139
     R134 --> R139
+    R103 --> R140
+    R138 --> R140
+    R15 --> R141
+    R25 --> R141
+    R120 --> R141
     R50 --> R51
     R49 --> R52
     R50 --> R52
@@ -479,6 +486,8 @@ flowchart LR
     R137 --> R32
     R138 --> R32
     R139 --> R32
+    R140 --> R32
+    R141 --> R32
 ```
 
 | Round | Requires | Helpful | Required by | Also helps |
@@ -497,7 +506,7 @@ flowchart LR
 | R12 Play a SoundFont and a Decent Sampler preset as instruments | — | R13 R16 | R14 R134 R76 | R07 R17 R25 R27 R46 R103 R135 |
 | R13 Find out how many simultaneous reads the card sustains | — | R26 | R14 R15 R17 R103 | R12 R28 R34 R137 R138 |
 | R14 Play a palette larger than RAM from SD | R12 R13 | R05 R15 R28 | R134 R32 | R29 R137 R139 |
-| R15 Turn SD into a tape machine | R13 | R02 R05 | R32 | R14 |
+| R15 Turn SD into a tape machine | R13 | R02 R05 | R141 R32 | R14 |
 | R16 Price the VM, native kernels and memory placement | — | R02 R26 | R17 R64 | R12 R18 R22 R28 R35 R36 |
 | R17 Load a native instrument from the card | R13 R16 | R12 R18 | R35 R132 R32 | R36 |
 | R18 Edit a running instrument or effect | — | R04 R16 | R29 R132 | R08 R17 R28 |
@@ -507,7 +516,7 @@ flowchart LR
 | R22 Spread one instrument over several boards | R02 | R05 R16 R28 | R119 R70 R32 | R33 |
 | R23 Lose an effect and keep playing | R02 | R06 R28 | R32 | R21 R29 R104 |
 | R24 Keep the last eight bars | — | R03 R05 | R25 R92 | R04 R29 |
-| R25 Render a take away from the rig | R24 | R12 R08 | R32 | — |
+| R25 Render a take away from the rig | R24 | R12 R08 | R141 R32 | — |
 | R26 Inspect any signal along a route | — | — | R32 | R01 R02 R03 R05 R13 R16 |
 | R27 Play one instrument with another | R05 | R01 R12 | R128 R32 | — |
 | R28 Show why a patch fits | — | R13 R16 R18 | R117 R119 R32 | R14 R22 R23 R35 R70 |
@@ -558,24 +567,24 @@ flowchart LR
 | R100 Keep the backing band playing when the keyboard leaves | R77 R87 | R96 R99 | R32 | R101 R110 R117 |
 | R101 Build one portable APC Live instrument before adding extras | R96 R97 R94 | R100 R99 R85 | R105 R108 R32 | R102 R110 R113 R132 |
 | R102 Send a simulated performance through the real black hub | R95 R96 | R101 R85 R45 | R112 R32 | R105 R110 R133 R136 |
-| R103 Load the concert bank from Alpha’s real microSD | R95 R98 R13 | R12 R91 | R32 | R105 R110 R112 R114 R121 R133 R136 R138 |
+| R103 Load the concert bank from Alpha’s real microSD | R95 R98 R13 | R12 R91 | R140 R32 | R105 R110 R112 R114 R121 R133 R136 R138 |
 | R104 Let compute-only Delta compose the next bar | R95 R41 | R44 R23 | R123 R126 R32 | R105 R108 R109 R110 R119 R125 |
 | R105 Put the first playable concert on the panel | R95 R101 | R102 R98 R99 R103 R104 R106 R113 | R124 R133 R135 R136 R32 | R109 R110 |
 | R106 Record and play an eight-bar concert rehearsal | R83 R47 | R92 R85 | R108 R125 R32 | R105 R107 R110 R126 |
-| R107 Turn Afterglow into a second playable scene set | R07 R86 | R93 R106 | R129 R32 | R110 R125 R135 |
+| R107 Turn Afterglow into a second playable scene set | R07 R86 | R93 R106 | R129 R32 | R110 R125 R135 R141 |
 | R108 Compare the real player with a repeatable digital rehearsal | R101 R106 | R48 R99 R104 | R32 | R110 R111 |
 | R109 Check the three fixed audio lanes on the rebuilt stack | R95 R02 R97 R120 | R104 R105 | R122 R123 R32 | — |
 | R110 Install the best verified standalone performance for travel | R95 R94 | R101 R105 R96 R97 R100 R102 R98 R99 R103 R104 R106 R107 R108 R112 R113 R121 R122 R123 R124 R133 R134 R135 R136 | R111 R32 | — |
 | R111 Check the installed travel build without replacing it | R110 | R95 R108 R136 | R32 | — |
-| R112 Measure the USB sound card beside MIDI traffic | R95 R102 | R19 R45 R103 | R32 | R110 R133 R136 |
+| R112 Measure the USB sound card beside MIDI traffic | R95 R102 | R19 R45 R103 | R32 | R110 R133 R136 R140 |
 | R113 Show the player what is ready without a laptop | R95 | R85 R101 | R135 R32 | R105 R110 R134 |
 | R114 Expose two independent read-only drives on Alpha | R34 R88 | R91 R103 | R121 R32 | — |
 | R115 Carry a playable offline studio on the card | R90 R98 | R09 R08 R94 | R121 R32 | R116 |
 | R116 Play locally, follow Alpha or edit from one browser | R89 R94 | R115 R117 R118 | R124 R32 | R121 R123 |
-| R117 Move instruments and effects while a chord rings | R75 R77 R28 | R100 R119 | R123 R130 R32 | R116 R118 R119 R122 R127 |
+| R117 Move instruments and effects while a chord rings | R75 R77 R28 | R100 R119 | R123 R130 R32 | R116 R118 R119 R122 R127 R141 |
 | R118 Give the browser a live musical console over Alpha USB | R43 R86 R93 | R94 R117 | R32 | R116 R123 R124 R129 |
 | R119 Give Bravo a voice and Charlie a room | R22 R28 | R99 R117 R104 | R123 R32 | R117 R120 R130 |
-| R120 Prepare one inter-board transport for the rack and the bridge | R02 R37 R81 | R97 R119 R127 | R109 R32 | R126 R127 |
+| R120 Prepare one inter-board transport for the rack and the bridge | R02 R37 R81 | R97 R119 R127 | R109 R141 R32 | R126 R127 |
 | R121 Open the actual SD studio through Alpha’s two read-only drives | R95 R114 R115 | R103 R116 | R32 | R110 R124 |
 | R122 Exchange stereo and MIDI through Alpha and Charlie | R95 R109 R127 | R117 R125 | R32 | R110 |
 | R123 Run a browser-directed quartet on the physical boards | R95 R104 R109 R117 R119 | R116 R118 R126 | R32 | R110 R124 |
@@ -589,12 +598,14 @@ flowchart LR
 | R131 Recheck the affected paths after a wiring change | R95 | — | R32 | — |
 | R132 Play a library of native instruments larger than the live pool | R17 R18 R35 R36 R90 R91 R99 | R76 R101 | R133 R32 | — |
 | R133 Change native instruments on Alpha during a performance | R95 R105 R132 | R103 R102 R112 | R32 | R110 |
-| R134 Turn a USB library into playable SoundFont and Decent Sampler presets | R12 R14 R46 R76 | R98 R113 | R136 R139 R32 | R110 |
+| R134 Turn a USB library into playable SoundFont and Decent Sampler presets | R12 R14 R46 R76 | R98 R113 | R136 R139 R32 | R110 R138 R140 |
 | R135 Browse and play USB instruments from the APC and OLED | R94 R105 R113 | R12 R76 R107 | R136 R32 | R110 |
-| R136 Play both sample formats live from the real USB stick | R95 R105 R134 R135 | R103 R102 R112 | R32 | R110 R111 R139 |
+| R136 Play both sample formats live from the real USB stick | R95 R105 R134 R135 | R103 R102 R112 | R32 | R110 R111 R139 R140 |
 | R137 Prove remote reflashing and read the PiZero card while Jill is present | R88 R95 | R13 R14 R33 | R138 R32 | — |
-| R138 Measure PiZero microSD reads under USB load | R137 | R13 R103 | R139 R32 | — |
-| R139 Stream a sampled instrument from PiZero over one USB cable | R138 R134 | R14 R136 | R32 | — |
+| R138 Use a shared file API to read and save on PiZero microSD | R137 | R13 R65 R103 R134 | R139 R140 R32 | R141 |
+| R139 Stream a sampled instrument from PiZero over one USB cable | R138 R134 | R14 R136 | R32 | R140 |
+| R140 Run the same file operations on Alpha USB and compare with PiZero SD | R103 R138 | R112 R134 R136 R139 | R32 | R141 |
+| R141 Turn a live performance into tape and play the next instrument | R15 R25 R120 | R117 R107 R138 R140 | R32 | — |
 | R49 Qualify four matching ports on a spare probe | — | R74 | R52 | — |
 | R50 Test WeAct native USB, PIO host, jumper and recovery | — | R33 R36 | R51 R52 R57 | — |
 | R51 Swap roles on a separate rig. Native host, PIO MIDI and serial | R50 | — | R32 | — |
@@ -618,7 +629,7 @@ flowchart LR
 | R62 Measure scaling from one to five compute Zeros | R53 | R70 | R63 | — |
 | R63 Qualify one release across both chips and optional hardware | R44 R56 R58 R59 R60 R62 R61 R48 | R83 R84 | R32 | — |
 | R64 Compare the two starter sine instruments offline | R16 | — | R82 R87 R76 R32 | R55 |
-| R65 Rehearse Save As and boot selection on disposable files | R46 | — | R91 R78 R32 | R54 |
+| R65 Rehearse Save As and boot selection on disposable files | R46 | — | R91 R78 R32 | R138 R54 |
 | R66 Try Files and the 40-pad keyboard in the emulator | R31 | — | R85 R68 R32 | R61 |
 | R80 Give Jill a playable WeAct RP2350B Studio with USB serial and UART updates | R08 | R33 R43 R73 | R88 R32 | — |
-| R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 | — | — | — |
+| R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 | — | — | — |

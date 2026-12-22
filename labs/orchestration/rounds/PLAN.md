@@ -8,7 +8,7 @@ Jill approved [R37–R63](R32-B7.html) and delegated their starts to the coordin
 
 R86–R94 are offline comparisons for Jill’s design discussion. Use completed fixtures, a silent digital sink and the existing lab pages. Keep all speakers and microphone capture off. Record evidence, alternatives and limitations for review before R32. Adoption is Jill’s decision.
 
-Jill authorized the [wired R9 concert and checks](R9-NIGHT.md) for 21–22 December 2026. Start with one peripheral at a time in R95 while R96–R98 run offline. Use the concert order and time reserves for R99–R139. R137–R139 test an independent USB RP2040-PiZero with its own microSD. R134–R136 bring the USB SoundFont and Decent Sampler library to the keyboard and OLED. R132 and R133 test a library of native instruments that exceeds the space available for playing them. Jill added a one-cable web studio, dual read-only volumes, a physical quartet and the Alpha–Charlie bridge. R131 is gated on a specific retest. Keep R110 for the final install and R111 for unchanged verification. Evidence here can inform R49–R63 without closing their different requirements or resuming R50.
+Jill authorized the [wired R9 concert and checks](R9-NIGHT.md) for 21–22 December 2026. Start with one peripheral at a time in R95 while R96–R98 run offline. Use the concert order and time reserves for R99–R141. R141 is an optional rehearsal of live audio overdubs using simulated storage boards. R138 and R140 compare one file API on the PiZero microSD and Alpha’s USB stick. R137–R139 test an independent USB RP2040-PiZero with its own microSD. R134–R136 bring the USB SoundFont and Decent Sampler library to the keyboard and OLED. R132 and R133 test a library of native instruments that exceeds the space available for playing them. Jill added a one-cable web studio, dual read-only volumes, a physical quartet and the Alpha–Charlie bridge. R131 is gated on a specific retest. Keep R110 for the final install and R111 for unchanged verification. Evidence here can inform R49–R63 without closing their different requirements or resuming R50.
 
 ## R01 | probe-hub | M | Hear each speaker through both microphones
 
@@ -742,7 +742,7 @@ Resources bench rp2350
 
 Use the USB sound card on Alpha’s PIO host as the candidate audio path while the local I²S pins stay released. Recheck the hub and profiles from R131. Repeat the R102 performance with MIDI alone, stereo output, mono input and full duplex where supported. The jacks are empty. Start with digital silence. Test the actual eight bars, separate left and right, and Delta’s reply at the USB endpoint. Verify input and output packet counts against elapsed frames with sustained traffic and repeated stream restarts. Check packet timing, drift, drops, underruns, MIDI latency, missed notes and lamps, CPU, PIO and DMA headroom across repeated passes. Exercise Panic under load, stream close, restart, a missing card and recovery without replugging. If a mode fails, isolate the first failing layer, try a bounded alternative and retain each working direction.
 
-Push the same hub to its first repeatable limit. With the verified R103 stick, measure single devices, pairs, then stereo out plus mono in, Bravo MIDI and 55 lamp updates, and sustained read-only sample traffic together. Increase sequential and scattered read bursts and then MIDI and lamp rates separately. Recheck the last clean step and first failure. Measure delivered bytes, matching data, p95 and worst note delay, missing releases, 1 ms misses and recovery. Slow or suspend reads first and prove the music and Panic still work. Separate discovery, resource exhaustion and transfer failures. See [the load test](R9-NIGHT.md#one-hub-under-load).
+Push the same hub to its first repeatable limit. With the verified R103 stick, measure single devices, pairs, then stereo out plus mono in, Bravo MIDI and 55 lamp updates, and sustained read-only sample traffic together. Include the storage-only 2 KiB case with completed byte counts and timings for R140. Increase sequential and scattered read bursts and then MIDI and lamp rates separately. Recheck the last clean step and first failure. Measure delivered bytes, matching data, p95 and worst note delay, missing releases, 1 ms misses and recovery. Slow or suspend reads first and prove the music and Panic still work. Separate discovery, resource exhaustion and transfer failures. See [the load test](R9-NIGHT.md#one-hub-under-load).
 
 Follow [R9 tonight](R9-NIGHT.md) for sound and capture limits. Keep input private and out of playback. Separate USB transfers from evidence at the analog jacks. Supply APC a pinned example for R110 with its timing budget, a silent startup and a clean fallback to native USB. Reinstate any displaced playable build and verify release.
 
@@ -1006,15 +1006,17 @@ Jill installed Probe Hub Bench Link 1.0 on the separate Waveshare RP2040-PiZero 
 
 After those proofs provide a reproducible RP2040 UF2 with a built-in voice over USB MIDI and digital USB audio or a bounded digital render. Keep card access outside the audio loop. Hand Object Store the build, digest, card commands, reader interface and verified update route. Leave silent, reflashable and released. Keep R9 and Delta builds separate.
 
-## R138 | object-store | M | Measure PiZero microSD reads under USB load
+## R138 | object-store | L | Use a shared file API to read and save on PiZero microSD
 
 Requires R137
 
-Helpful R13 for latency traces and R103 for media identification.
+Helpful R13 for latency traces, R65 for saves, R103 for the USB implementation and R134 for the sampler interface.
 
 Resources pizero
 
-Start after the [standalone PiZero](R9-NIGHT.md#standalone-rp2040-pizero) has a verified R137 release. Check id and ping against the installed image and full UID on the assigned USB path. Use the proven serial BOOTSEL route for any application change and recheck the same UID on return. Check the preloaded card read-only. Report the filesystem, usable formats, cold reads, repeated random reads and latency under USB load. Test the fallback and real digital note path. Leave the board silent in the verified application with the serial client closed and ready for the next update. Record the exact private port and UID in the handback. Keep the card contents private.
+After the [standalone PiZero](R9-NIGHT.md#standalone-rp2040-pizero) handback verify the R137 application, port and full UID. Prove the SD half of [the storage comparison](R9-NIGHT.md#one-file-api-for-sd-and-usb). Build one portable file service, adapter for the sampler and repeatable benchmark that R140 can use unchanged. Test both backends offline, then measure on the actual PiZero. Publish a pinned API, fixture generator, tests and sanitized timings early for R139 and R140. Keep the built-in voice and USB serial BOOTSEL with watchdog working.
+
+Jill permits Object Store to save as much test data as needed in a new, uniquely named folder on this card. Check free space and minimize flash wear. Preserve all existing files. Start with read-only measurements and verify a real 24-bit sample. Test explicit save, sync, close, remount read-only and verify every test byte. Record problems without attempting repairs. Return the board silent and reflashable with the serial client closed. Record the private identity and exact build in the ledger.
 
 ## R139 | mmedia | M | Stream a sampled instrument from PiZero over one USB cable
 
@@ -1024,7 +1026,31 @@ Helpful R14 for the streaming baseline and R136 for comparison with the panel.
 
 Resources pizero
 
-After a verified R138 release, run the live R134 reader on the PiZero’s read-only card, with USB serial recovery and watchdog intact. Select actual SoundFont and Decent Sampler instruments where available. Play short hits and long sustained notes via USB MIDI, measure digital output, read stalls and voice limits, switch instruments, release all notes and check the built-in fallback. Separate demonstrated formats and actual USB audio from simulations and local renders. Leave a silent, remotely recoverable image. Give Jill the image, first-note steps and limits. Keep the panel release independent.
+After a verified R138 release, use its shared file API and the live R134 reader on the PiZero’s read-only card, with USB serial recovery and watchdog intact. Select actual SoundFont and Decent Sampler instruments where available. Play short hits and long sustained notes via USB MIDI, measure digital output, read stalls and voice limits, switch instruments, release all notes and check the built-in fallback. Separate demonstrated formats and actual USB audio from simulations and local renders. Leave a silent, remotely recoverable image. Give Jill the image, first-note steps and limits. Keep the panel release independent.
+
+## R140 | object-store | M | Run the same file operations on Alpha USB and compare with PiZero SD
+
+Requires R103 R138
+
+Helpful R112 for mixed hub load, R134 for the sampler, R136 for instrument selection and R139 for PiZero playback.
+
+Resources bench rp2350
+
+Follow [the storage comparison](R9-NIGHT.md#one-file-api-for-sd-and-usb). With exclusive R9 access after release, run the same R138 client, fixture, traces and conformance tests on the identified R103 stick via Alpha’s black hub. Switch only the storage provider and board setup. Check real library access first. Jill authorizes Object Store to save as much test data as needed in a new, uniquely named folder on the stick. Check free space and minimize flash wear. Preserve existing files, including all earlier demo folders. R140 has no PiZero access.
+
+Compare the two measured paths side by side, including save and remount verification, per-operation results, stalls, stream headroom, RAM, any differences and what the player should do about them. Share the reusable interface, a reproducible report and sanitized results on the Object Store page. Use targeted USB addressing, keep Alpha SD and local audio disabled and leave the working player intact, silent and released.
+
+## R141 | sequencer | M | Turn a live performance into tape and play the next instrument
+
+Requires R15 R25 R120
+
+Helpful R117 for resource changes, R107 for a performance, R138 and R140 for timing traces when available.
+
+Resources offline
+
+Low priority. Use miniMIDI’s own live digital render, R15’s tape engine and the existing transport. Record a phrase, loop its actual stereo audio and free the original instruments. Spend that capacity on a different live instrument, overdub and repeat with a third sound. Prove playback still matches when the original score and voices are unloaded. Let the player hear the layers, undo the last pass and stop safely. See [the tape rehearsal](R9-NIGHT.md#live-audio-overdubs).
+
+Simulate one storage board and then distribute playback and recording across two or more boards. Bound RAM and queues. Show alignment, resource reuse, peak levels, stalls and what happens to the last good loop on failure. Use disposable simulated media only and publish a playable, opt-in example on the Sequencer page.
 
 ## R49 | probe-hub | L | Qualify four matching ports on a spare probe
 
@@ -1266,7 +1292,7 @@ Jill has the WeAct in hand. Give her a single installable UF2 with the six Studi
 
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
-Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139
+Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141
 
 Resources bench rp2350
 
