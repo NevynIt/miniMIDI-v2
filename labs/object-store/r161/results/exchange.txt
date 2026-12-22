@@ -1,0 +1,3 @@
+MMP1 native -> WASM -> native 905880 B, PB01 channel 3 slot 1 -> 10, 11 sections byte-exact. Both players restored R160 overdub 667e7f02 and undo 03c13e3f.
+e6e5b15084912a8da0fbcfa19576455676600d2cd63a595af359a5cf85e36af5  Relay.mmp
+60c464196b06d3e26ed6c215d182d802a811cd3b27249430060170eaa3b87d05  Return.mmp

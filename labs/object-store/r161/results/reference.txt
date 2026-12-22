@@ -1,0 +1,4 @@
+Wood.wav key=60 peak=8179 reads=2 bytes=3200 S16LR=46d401b4
+Dusk.wav key=60 peak=9686 reads=38 bytes=77176 S16LR=7ffbbd85
+Dusk.wav key=65 peak=9685 reads=38 bytes=77176 S16LR=226b2771
+Dusk.wav key=72 peak=9683 reads=38 bytes=77176 S16LR=9fd1bda9

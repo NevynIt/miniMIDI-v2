@@ -1,0 +1,56 @@
+Keys 48–84, 137317 B, 3 WAVs, 3 regions.
+Preparing 0 / 137317 B
+Ready viaSF/Prepared.dspreset (137317 B)
+Keys 48–84, 137317 B, 3 WAVs, 3 regions.
+Preparing 0 / 137317 B
+Ready viaDS/Prepared.dspreset (137317 B)
+Keys 36–90, 1049374 B, 1 WAVs, 1 regions.
+Preparing 0 / 1049374 B
+Preparing 262144 / 1049374 B
+Preparing 524288 / 1049374 B
+Preparing 786432 / 1049374 B
+Preparing 1048576 / 1049374 B
+Ready Bank/Prepared.dspreset (1049374 B)
+MMP1 14 entries 3307139 bytes
+host B Project=1016 Stream=6280 Builder=1072 R134 Reader=12304 Slot=31696 Stage=280
+Light.sf2 0 key=60 peak=3222 pages=0 S16LR=ea7feba0
+Wood.dspreset 0 key=60 peak=3222 pages=0 S16LR=ea7feba0
+Light.sf2 2 key=60 peak=3824 pages=74 S16LR=f8372130
+Dusk.dspreset 0 key=60 peak=3824 pages=73 S16LR=f8372130
+Ready/Prepared.dspreset 0 key=60 peak=3821 pages=38 S16LR=f1b07fd9
+Ready/Prepared.dspreset 0 key=72 peak=3810 pages=19 S16LR=1c905f85
+Ready/Prepared.dspreset 0 key=84 peak=3761 pages=9 S16LR=f8112a4c
+Tide.dspreset 0 key=60 peak=3834 pages=688 S16LR=8360786c
+Stereo/Prepared.dspreset 0 key=60 peak=3834 pages=345 S16LR=8360786c
+Tide direct S16LR=78881be1 reads=512 bytes=1048576
+Light.sf2 0 key=60 peak=3222 pages=0 S16LR=ea7feba0
+Wood.dspreset 0 key=60 peak=3222 pages=0 S16LR=ea7feba0
+Light.sf2 2 key=60 peak=3824 pages=74 S16LR=f8372130
+Dusk.dspreset 0 key=60 peak=3824 pages=73 S16LR=f8372130
+Ready/Prepared.dspreset 0 key=60 peak=3821 pages=38 S16LR=f1b07fd9
+Ready/Prepared.dspreset 0 key=72 peak=3810 pages=19 S16LR=1c905f85
+Ready/Prepared.dspreset 0 key=84 peak=3761 pages=9 S16LR=f8112a4c
+Tide.dspreset 0 key=60 peak=3834 pages=688 S16LR=8360786c
+Stereo/Prepared.dspreset 0 key=60 peak=3834 pages=345 S16LR=8360786c
+Tide direct S16LR=78881be1 reads=512 bytes=1048576
+FAT16: short read, detach, remount, Save As, independent boot, reload, export passed, sector calls read=21261 write=6924
+Light.sf2 0 key=60 peak=3222 pages=0 S16LR=ea7feba0
+Wood.dspreset 0 key=60 peak=3222 pages=0 S16LR=ea7feba0
+Light.sf2 2 key=60 peak=3824 pages=74 S16LR=f8372130
+Dusk.dspreset 0 key=60 peak=3824 pages=73 S16LR=f8372130
+Ready/Prepared.dspreset 0 key=60 peak=3821 pages=38 S16LR=f1b07fd9
+Ready/Prepared.dspreset 0 key=72 peak=3810 pages=19 S16LR=1c905f85
+Ready/Prepared.dspreset 0 key=84 peak=3761 pages=9 S16LR=f8112a4c
+Tide.dspreset 0 key=60 peak=3834 pages=688 S16LR=8360786c
+Stereo/Prepared.dspreset 0 key=60 peak=3834 pages=345 S16LR=8360786c
+Tide direct S16LR=78881be1 reads=512 bytes=1048576
+FAT32: short read, detach, remount, Save As, independent boot, reload, export passed, sector calls read=21713 write=7049
+Event 3 before Save As key=65 S16LR=226b2771, after boot and export key=67 S16LR=2a9451b6
+File -> FAT16 / FAT32 -> file: identical edited project and digital render.
+memory cuts=166 recovered old=165 complete new=1
+file cuts=166 recovered old=165 complete new=1
+CRC, truncation, bounds, stale handles, refused load and note, deadline miss, release, Panic and retry passed
+a07f5e09e91b86c5a1d7a45f3d951741f57a1690bb4073ad7835b4987d3ecf29  Night.mmp
+f13f96d777152acd40c588c5dd9c198f9871356bf474225ea8818c4868c03b2e  Full.mmp
+b0c84cdd6a78eefc61998b9afbb0a1153b2b0a4197bae332f1517a16d9ee01aa  USB.mmp
+b0c84cdd6a78eefc61998b9afbb0a1153b2b0a4197bae332f1517a16d9ee01aa  SD.mmp
