@@ -20,7 +20,8 @@ const server=http.createServer((req,res)=>{
     page.setDefaultTimeout(5000);
     await page.addInitScript(()=>{
       window.sent=[];
-      const input={id:'Keys A',name:'Test keys',state:'connected'};
+      const input={id:'Keys A',name:'Test keys',state:'connected',
+        async open(){this.opened=true;},async close(){this.opened=false;}};
       const other={id:'Keys B',name:'Other keys',state:'connected'};
       const output={id:'out',name:'Test out',state:'connected',send:m=>sent.push(m)};
       window.mock={inputs:new Map([[input.id,input],[other.id,other]]),outputs:new Map([['out',output]])};
@@ -83,9 +84,39 @@ const server=http.createServer((req,res)=>{
     await until(()=>peak()>0.002);
     await click('#wr');
     await until(()=>peak()<0.0002);
-    await click('#wrap details:nth-of-type(2) summary');
     await click('#wm');await page.selectOption('#wi','Keys A');
+    assert.ok(await page.isVisible('#wmirror'));
+    assert.equal(await page.evaluate(()=>mock.inputs.get('Keys A').opened),true);
+    const mini=n=>'#wscope [data-note="'+n+'"]';
+    const state=sel=>page.getAttribute(sel,'data-midi');
+    assert.equal(await page.locator('#wscope rect').count(),88);
+    await page.evaluate(()=>{inject(144,21,88);inject(145,21,63);inject(145,108,99);});
+    assert.equal(await state(mini(21)),'held');
+    assert.equal(await state(mini(108)),'held');
+    assert.equal(await state(key(108)),'held');
+    assert.match(await text('#wplayed'),/A0.*C8/);
+    assert.match(await text('#wstrike'),/Ch 2 · Vel 99/);
+    await until(()=>peak()>0.002);
+    await page.evaluate(()=>{inject(128,21,0);inject(145,108,0);});
+    assert.equal(await state(mini(21)),'held');
+    assert.equal(await state(mini(108)),null);
+    await page.evaluate(()=>{inject(177,64,127);inject(129,21,0);});
+    assert.equal(await state(mini(21)),'sustain');
+    assert.equal(await state(key(21)),'sustain');
+    await page.evaluate(()=>inject(177,64,0));
+    assert.equal(await state(mini(21)),null);
+    await until(()=>peak()<0.0002);
     await click('[name=enabled]');
+    await page.evaluate(()=>{inject(176,67,127);inject(144,60,101);});
+    assert.equal(await state(mini(60)),'held');
+    assert.equal(await page.getAttribute('#wl','aria-pressed'),'false');
+    assert.equal(await page.locator('#wmodifier.on').count(),1);
+    await page.waitForTimeout(140);
+    assert.ok(await page.evaluate(()=>peak()<0.0002));
+    assert.deepEqual(await page.evaluate(()=>sent),[]);
+    await click('[name=enabled]');
+    assert.equal(await state(mini(60)),null);
+    await click('#wrap details:nth-of-type(2) summary');
     await page.selectOption('#wout','out');
     await page.evaluate(()=>{
       inject(176,67,127);
@@ -94,7 +125,10 @@ const server=http.createServer((req,res)=>{
     });
     await page.selectOption('#wi','Keys B');
     assert.deepEqual(await page.evaluate(()=>sent.slice(-4)),[[144,48,100],[176,64,127],[128,48,0],[176,64,0]]);
-    assert.equal(await page.isChecked('[name=enabled]'),false);
+    assert.equal(await page.evaluate(()=>mock.inputs.get('Keys A').opened),false);
+    assert.equal(await state(mini(48)),null);
+    assert.equal(await page.isChecked('[name=enabled]'),true);
+    await click('[name=enabled]');
     await number('count',25);await number('first',48);await number('pedals',0);
     assert.equal(await page.locator('.piano button').count(),25);
     await page.selectOption('#wi','Keys A');
@@ -105,9 +139,33 @@ const server=http.createServer((req,res)=>{
     await page.evaluate(()=>{inject(144,48,90);mock.inputs.get('Keys A').state='disconnected';mock.onstatechange();});
     assert.deepEqual(await page.evaluate(()=>sent.slice(-2)),[[144,48,90],[128,48,0]]);
     await page.selectOption('#wi','Keys B');
+    assert.equal(await page.isChecked('[name=enabled]'),false);
+    assert.equal(await page.locator('#wscope rect').count(),25);
     assert.equal(await page.locator('.piano button').count(),25);
     await page.fill('#wname','Studio');await click('#wprofile');
-    await number('count',49);await page.reload();
+    await number('count',49);
+    await click('#wm');
+    assert.ok(await page.isHidden('#wmirror'));
+    await click('#wm'); // The only remaining input is selected automatically.
+    await until(()=>document.querySelector('#wi').value==='Keys B');
+    assert.ok(await page.isVisible('#wmirror'));
+    // A slow input must never take over after a new selection.
+    await page.evaluate(()=>{
+      const a=mock.inputs.get('Keys A');
+      a.state='connected';
+      a.open=()=>new Promise(resolve=>window.completeOpen=resolve);
+      mock.onstatechange();
+    });
+    await page.selectOption('#wi','Keys A');
+    await page.selectOption('#wi','Keys B');
+    await page.evaluate(()=>completeOpen());
+    assert.equal(await page.inputValue('#wi'),'Keys B');
+    assert.equal(await page.evaluate(()=>mock.inputs.get('Keys A').onmidimessage),null);
+    await page.evaluate(()=>mock.inputs.get('Keys A').open=async()=>{throw Error('busy')});
+    await page.selectOption('#wi','Keys A');
+    assert.match(await text('#wmstatus'),/Could not open/);
+    assert.ok(await page.isHidden('#wmirror'));
+    await page.reload();
     await click('#wrap details:nth-of-type(2) summary');
     await page.fill('#wname','Studio');await click('#wprofile');
     assert.equal(await page.locator('.piano button').count(),49);

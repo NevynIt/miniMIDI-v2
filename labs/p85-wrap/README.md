@@ -27,7 +27,11 @@ The full keyboard defaults to MIDI 21–108. Positions follow the same offsets i
 
 ## Controllers and outputs
 
-Under **Controller & MIDI ports**, connect Web MIDI, select an input and opt in with **Wrap this input**. Edit the key count, lowest MIDI note, split and pedal CCs. Defaults are sustain 64, modifier 67 and optional Pocket record 66. With zero or one pedal, hold the highest key for 450 ms to latch Commands. A short tap plays on release. Press Lower and Upper together to exit. Profiles save locally by Pocket USB vendor/product ID or Web MIDI input ID. Use a named profile for a changing browser ID or touch setup. A blank name returns to device settings.
+Choose **Connect MIDI** at the top of the P85 tab in Chrome or Edge over HTTPS or localhost. Allow MIDI access. A single input connects automatically. With several inputs, choose the keyboard from the list. Only bind an output if you want to send MIDI.
+
+The small keyboard shows the entire configured range even when the larger touch keyboard is scrolled. Green shows held keys, amber shows notes retained by sustain. The readout shows the last key, channel, velocity and pedals. Turn off **Play through Wrap** to mirror the physical input silently in the browser. Enable it and choose **Enable sound** to play Pocket. **Disconnect MIDI** clears active notes and output bindings.
+
+Under **Controller & MIDI ports**, set the key count, lowest MIDI note and pedal CCs. Set the split under **Voices, split & pulse**. Defaults are sustain 64, modifier 67 and optional Pocket record 66. With zero or one pedal, hold the highest key for 450 ms to latch Commands. A short tap plays on release. Press Lower and Upper together to exit. Profiles save locally by Pocket USB vendor/product ID or Web MIDI input ID. Use a named profile for a changing browser ID or touch setup. A blank name returns to device settings.
 
 On 25–87 keys, the fifth key cycles Tone, Routing & arp, Rhythm and three preset pages. The first five and last eight positions carry controls, leaving at least 24 musical keys from 37 keys up. Scale uses the first five and last seven choices. Numeric entry uses the last eight plus Page for 8–15. With Meter held use the first four accents, adding Page for 5–7. In drum mode the first two keys shift the GM range. Labels and ticks work without lights. Optional simulated lights show voice colours, orange commands, gold selections or altered notes, and red recording.
 
@@ -53,4 +57,4 @@ The model tests use a virtual clock for chart data, all 64 key counts, pedal com
 
 ## Labs publication
 
-The APC Labs menu links to `/minimidi/apc-emulator/p85-wrap/`. The existing APC server on port 8103 serves the standalone page from `web/p85-wrap/index.html`. Release `bf8629f` on `labs/apc-emulator` publishes the exact R155 file from `b63f4ba`. Chromium followed the menu link on the running origin, found 88 keys, measured Beat 1 audio and stopped playback. The external sign-in flow was outside this check.
+The APC Labs menu links to `/minimidi/apc-emulator/p85-wrap/`. The existing APC server on port 8103 serves the standalone page from `web/p85-wrap/index.html`. The page is a copy of the dedicated player built in this checkout. Chromium followed the menu link on the running origin, found 88 keys, measured Beat 1 audio and stopped playback. The external sign-in flow was outside this check.

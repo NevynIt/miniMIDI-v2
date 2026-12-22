@@ -9,7 +9,7 @@
   const pressed=(e,on)=>e.setAttribute('aria-pressed',String(!!on));
   const noteName=n=>'C C♯ D D♯ E F F♯ G G♯ A A♯ B'.split(' ')[n%12]+(Math.floor(n/12)-1);
   const routes=new Map(), locked=new Map();
-  let p,wrap,key,access,port,deviceId,deviceName,hold=false,dirty=false;
+  let p,wrap,key,access,port,opening,deviceId,deviceName,hold=false,dirty=false;
 
   for (const select of [fields.lower,fields.upper])
     parts.forEach((name,i)=>select.add(new Option(name,i)));
@@ -156,12 +156,97 @@
     if (b && (status&240)!==176)
       b.classList.toggle('hit',[...wrap.held.values()].some(x=>x.n===n));
   }
-  window.wrapInput=(s,n,v)=>{ if (p.enabled) play(s,n,v,0); };
+  // Monitor input contacts, independently of transposition, touch and the
+  // sequencer. Nothing in this layer synthesizes a second MIDI message.
+  const contacts=new Map(), overview=new Map(), downPedals=new Set();
+  const pedals=['sustain','modifier','middle'];
+  const status=text=>q('#wmstatus').textContent=text;
+  function drawKeyboard() {
+    const svg=q('#wscope');
+    svg.textContent='';
+    overview.clear();
+    let x=0;
+    for (const b of piano.children) {
+      const sharp=b.classList.contains('sharp');
+      const rect=document.createElementNS(svg.namespaceURI,'rect');
+      const n=+b.value;
+      rect.setAttribute('data-note',n);
+      rect.setAttribute('x',sharp?x-3:x);
+      rect.setAttribute('width',sharp?6:9.5);
+      rect.setAttribute('height',sharp?29:48);
+      if (sharp) rect.classList.add('sharp');
+      else x+=10;
+      overview.set(n,rect);
+    }
+    for (const sharp of [false,true]) for (const rect of overview.values())
+      if (rect.classList.contains('sharp')===sharp) svg.appendChild(rect);
+    svg.setAttribute('viewBox','-3 0 '+(x+6)+' 48');
+    pedals.forEach((name,i)=>q('#w'+name).hidden=i>=p.pedals);
+    clearMirror();
+  }
+  function reflect(notes) {
+    const states=new Map();
+    for (const contact of contacts.values()) {
+      if (states.get(contact.n)!=='held') states.set(contact.n,contact.state);
+    }
+    for (const n of notes) {
+      for (const el of [overview.get(n),piano.children[n-p.first]]) {
+        if (!el) continue;
+        if (states.has(n)) el.setAttribute('data-midi',states.get(n));
+        else el.removeAttribute('data-midi');
+      }
+    }
+    const names=[...states.keys()].sort((a,b)=>a-b).map(noteName);
+    q('#wplayed').textContent=names.join('  ') || 'Ready for MIDI';
+  }
+  function clearMirror() {
+    const notes=new Set([...contacts.values()].map(x=>x.n));
+    contacts.clear();
+    downPedals.clear();
+    reflect(notes);
+    q('#wstrike').textContent='';
+    for (const name of pedals) q('#w'+name).classList.remove('on');
+  }
+  window.wrapInput=(s,n,v)=>{
+    if (document.hidden || (native && !p.enabled)) return;
+    const kind=s&240, ch=s&15, id=ch*128+n;
+    if (![128,144,176].includes(kind) || n==null || v==null) return;
+    if (kind===176 && (n===120 || n===123)) return window.wrapReset();
+    if (p.enabled) play(s,n,v,0);
+    if (kind===176) {
+      const pedal=pedals.find((name,i)=>i<p.pedals && p[name]===n);
+      if (!pedal) return;
+      if (v>=64) downPedals.add(pedal);
+      else downPedals.delete(pedal);
+      q('#w'+pedal).classList.toggle('on',v>=64);
+      if (pedal==='sustain' && v<64) {
+        const released=new Set();
+        for (const [k,c] of contacts) if (c.state==='sustain') {
+          released.add(c.n);
+          contacts.delete(k);
+        }
+        reflect(released);
+      }
+      return;
+    }
+    if (kind===144 && v>0) {
+      const press=p.enabled && wrap.held.get(id);
+      contacts.set(id,{n,state:'held',command:!!(press && press.label)});
+      q('#wstrike').textContent=noteName(n)+' · Ch '+(ch+1)+' · Vel '+v+
+        (overview.has(n)?'':' · Outside range');
+    } else {
+      const contact=contacts.get(id);
+      if (contact && !contact.command && downPedals.has('sustain')) contact.state='sustain';
+      else contacts.delete(id);
+    }
+    reflect([n]);
+  };
   window.wrapReset=()=>{
     hold=false;
     pressed(q('#wh'),false);
     locked.clear();
     wrap.reset();
+    clearMirror();
     for (const b of qa('.hit,.locked,.current,.flash')) b.classList.remove('hit','locked','current','flash');
     show('Released · play the split or turn on Commands.');
     save();
@@ -250,18 +335,22 @@
       bind(b,(down,id)=>play(down?144:128,n,down?102:0,id));
       piano.append(b);
     }
+    drawKeyboard();
     paint();
     requestAnimationFrame(()=>jump(1));
   }
 
   function route() {
     if (native) Pocket.wrap(!!deviceId && !!p.enabled);
-    if (port) port.onmidimessage=p.enabled?e=>window.wrapInput(...e.data):null;
+    q('#wplay').hidden=!deviceId;
+    q('#wmirror').hidden=!deviceId || (native && !p.enabled);
+    if (deviceId) status(native ? deviceName : p.enabled?'Live MIDI':'Mirror only');
+    else status(access?'Select a MIDI input':'Play on screen or connect a keyboard.');
   }
   function loadProfile(name) {
     if (wrap) window.wrapReset();
     key='p85.v1.'+(name?'name.'+name:deviceId?(native?'usb.':'web.')+deviceId:'touch');
-    p={first:21,count:88,pedals:2,sustain:64,modifier:67,middle:66,enabled:false,lights:false,recordPedal:false};
+    p={first:21,count:88,pedals:2,sustain:64,modifier:67,middle:66,enabled:!!port,lights:false,recordPedal:false};
     try { Object.assign(p,JSON.parse(localStorage.getItem(key))); } catch {}
     fields.enabled.disabled=!deviceId;
     q('#wd').textContent=deviceId?deviceName+' · '+deviceId:'Touch keyboard · settings saved locally';
@@ -290,15 +379,51 @@
       e.value=before;
       show('Choose different pedal CCs.');
     }
-    if(['first','count'].includes(e.name)) {wrap.page=0; layout();}
+    if(['first','count','pedals'].includes(e.name)) {wrap.page=0; layout();}
     else paint();
     if(e.name==='enabled') route();
     save();
   };
-  inputs.onchange=()=>{
-    if(port) port.onmidimessage=null;
-    port=access.inputs.get(inputs.value);
-    window.wrapDevice(port && port.id,port && port.name);
+  function detach() {
+    opening=null;
+    const old=port;
+    port=null;
+    if (old) {
+      old.onmidimessage=null;
+      if (old.close) old.close().catch(()=>{});
+    }
+    if (deviceId) window.wrapDevice();
+  }
+  inputs.onchange=async()=>{
+    const next=access.inputs.get(inputs.value);
+    detach();
+    if (!next) return;
+    const request={device:next};
+    opening=request;
+    status('Opening keyboard…');
+    try {
+      if (next.open) await next.open();
+    } catch {
+      if (opening===request) {
+        opening=null;
+        inputs.value='';
+        status('Could not open this input. Choose another keyboard or reconnect it.');
+      }
+      return;
+    }
+    if (opening!==request || next.state!=='connected') {
+      if (opening===request) {
+        opening=null;
+        inputs.value='';
+        status('Keyboard disconnected');
+      }
+      if (next!==port && (!opening || opening.device!==next) && next.close) next.close().catch(()=>{});
+      return;
+    }
+    opening=null;
+    port=next;
+    window.wrapDevice(next.id,next.name || next.id);
+    next.onmidimessage=e=>{if(port===next) window.wrapInput(...e.data);};
   };
   slots.onchange=()=>{
     const dest=routes.get(+slots.value);
@@ -313,15 +438,26 @@
     else routes.delete(+slots.value);
     paint();
   };
-  function scan() {
+  function scan(suggest=false) {
     inputs.textContent=outputs.textContent='';
     inputs.add(new Option('Touch only',''));
     outputs.add(new Option('Monitor only',''));
     if (!access) return;
-    for(const device of access.inputs.values())
-      if(device.state==='connected') inputs.add(new Option(device.name,device.id));
-    if(port && port.state==='connected') inputs.value=port.id;
-    else if(port) inputs.onchange();
+    const devices=[...access.inputs.values()].filter(d=>d.state==='connected');
+    for (const device of devices) {
+      const name=device.name || device.id;
+      const duplicate=devices.some(d=>d!==device && d.name===name);
+      inputs.add(new Option(duplicate?name+' · '+device.id:name,device.id));
+    }
+    const current=opening?opening.device:port;
+    if (current && devices.includes(current)) inputs.value=current.id;
+    else if (current) {
+      detach();
+      status('Keyboard disconnected · notes released');
+    } else if (suggest && devices.length===1) {
+      inputs.value=devices[0].id;
+      inputs.onchange();
+    } else status(devices.length?'Choose your keyboard':'Waiting for a MIDI keyboard…');
     for(const [slot,dest] of routes) if(dest.state!=='connected') {
       window.wrapReset();
       routes.delete(slot);
@@ -331,17 +467,36 @@
     for(const dest of access.outputs.values())
       if(dest.state==='connected') outputs.add(new Option(dest.name,dest.id));
     slots.onchange();
-    if(inputs.length===1) show('No MIDI inputs connected');
   }
   q('#wm').onclick=async()=>{
-    try {
-      access=await navigator.requestMIDIAccess();
-      access.onstatechange=scan;
+    if (access) {
+      access.onstatechange=null;
+      access=null;
+      window.wrapReset();
+      detach();
+      routes.clear();
+      inputs.hidden=true;
+      q('#wm').textContent='Connect MIDI';
       scan();
-      q('#wm').hidden=true;
-    } catch { show('Web MIDI unavailable or permission denied. Touch still works.'); }
+      paint();
+      status('MIDI disconnected');
+      return;
+    }
+    if (!navigator.requestMIDIAccess) {
+      status('Web MIDI needs Chrome or Edge over HTTPS or localhost.');
+      return;
+    }
+    q('#wm').disabled=true;
+    try {
+      access=await navigator.requestMIDIAccess({sysex:false});
+      access.onstatechange=()=>scan();
+      inputs.hidden=false;
+      q('#wm').textContent='Disconnect MIDI';
+      scan(true);
+    } catch { status('MIDI unavailable. Check site permissions and try again.'); }
+    finally { q('#wm').disabled=false; }
   };
-  inputs.hidden=q('#wm').hidden=native;
+  q('#wm').hidden=native;
   scan();
   window.wrapDevice();
   setInterval(()=>{if(wrap.held.size || wrap.next!==null || wrap.click || wrap.running.size || wrap.taps.size) wrap.advance();},10);

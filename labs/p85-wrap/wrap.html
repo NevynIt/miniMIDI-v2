@@ -40,6 +40,20 @@
 #wrap .monitor{font:13px monospace;color:var(--cyan);overflow-wrap:anywhere}
 #wrap .tools button{padding:9px 10px;font-size:14px}
 #wrap .tools label{margin-left:auto}
+#wrap .midi{margin:0 0 10px}
+#wrap .midi select{min-width:0;flex:1 1 155px}
+#wrap #wm{color:var(--cyan);border-color:#41655e}
+#wrap #wmstatus{flex:1 1 170px;overflow-wrap:anywhere}
+#wrap #wplay:not([hidden])+#wmstatus{flex:0 1 auto;color:var(--cyan);margin-left:auto}
+#wrap #wmirror{margin-bottom:12px}
+#wrap #wscope{display:block;width:100%;height:48px;fill:#d7e1df;background:#11181c;border-radius:4px}
+#wrap #wscope .sharp{fill:#151d26}
+#wrap #wscope [data-midi=held],#wrap .piano button[data-midi=held]{fill:#24e5ab;background:#24e5ab;color:#10271f}
+#wrap #wscope [data-midi=sustain],#wrap .piano button[data-midi=sustain]{fill:var(--amber);background:var(--amber);color:#32220c}
+#wrap .readings{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font:600 12px monospace;color:var(--d);margin:7px 0}
+#wrap #wplayed{flex:auto;color:var(--cyan)}
+#wrap .readings i{font:inherit;border:1px solid var(--line);border-radius:5px;padding:3px 6px}
+#wrap .readings i.on{background:var(--amber);color:var(--ink)}
 #wrap #wtime{color:var(--cyan);font:600 13px monospace}
 @media(max-width:540px){
   #wrap .hands button{padding:10px}
@@ -54,6 +68,18 @@
   #wrap .piano span{font-size:12px}
 }
 </style>
+<div class="wr midi">
+<button id="wm">Connect MIDI</button>
+<select id="wi" aria-label="MIDI keyboard" hidden></select>
+<label id="wplay" hidden><input name="enabled" type="checkbox"> Play through Wrap</label>
+<p id="wmstatus" role="status"></p>
+</div>
+<div id="wmirror" hidden>
+<svg id="wscope" role="img" aria-label="Live MIDI keyboard" preserveAspectRatio="none"></svg>
+<div class="readings"><span id="wplayed"></span><span id="wstrike"></span>
+<i id="wsustain">Sustain</i><i id="wmodifier">Commands</i><i id="wmiddle">Middle</i>
+</div>
+</div>
 <div class="hands">
   <button id="wleft"><small></small><strong></strong><span></span></button>
   <button id="wright"><small></small><strong></strong><span></span></button>
@@ -95,12 +121,8 @@
 <p>Choose Commands and hold Click for tempos or Meter for signatures. Press several signatures together to layer pulses. Hold Meter and play C6 through F♯6 to toggle beat accents. On shorter keyboards use the lowest four keys, adding Page for accents 5–7. With Click held, tap Meter to store or tap repeatedly to set tempo.</p>
 </details>
 <details><summary>Controller &amp; MIDI ports</summary>
-<div class="wr">
-<button id="wm">Connect MIDI</button>
-<select id="wi" aria-label="MIDI input"></select>
-<label><input name="enabled" type="checkbox"> Wrap this input</label>
-</div>
 <p id="wd"></p>
+<p>Connect MIDI above the keyboard. Green keys are held and amber keys are sustained. In the browser, turn off Play through Wrap to watch the input silently. Set Keys and First MIDI note to match your instrument.</p>
 <div class="wr">
 <label>Profile <input id="wname" type="text" maxlength="48" placeholder="Device default"></label>
 <button id="wprofile">Load or create</button>
