@@ -1,0 +1,346 @@
+<div id="crossing" class="view" hidden>
+  <style>
+    #crossing {
+      max-width: 1220px;
+      margin: 18px auto 70px;
+      color: #123534;
+      font:
+        15px/1.45 system-ui,
+        sans-serif;
+    }
+    #crossing * {
+      box-sizing: border-box;
+    }
+    #crossing .xbox {
+      background: white;
+      border: 1px solid #d5dfd9;
+      padding: 18px;
+      border-radius: 20px;
+      margin: 12px 0;
+      min-width: 0;
+    }
+    #crossing .xhero {
+      background: #123534;
+      color: #faf9f2;
+      border: none;
+      padding: 22px;
+    }
+    #crossing h1,
+    #crossing h2,
+    #crossing p {
+      margin: 0 0 8px;
+      line-height: 1.28;
+    }
+    #crossing h1 {
+      font-size: clamp(28px, 4vw, 48px);
+      letter-spacing: -0.05em;
+    }
+    #crossing h2 {
+      font-size: 21px;
+      letter-spacing: -0.04em;
+    }
+    #crossing small,
+    #crossing output {
+      display: block;
+      font:
+        600 12px/1.6 ui-monospace,
+        monospace;
+    }
+    #crossing .xhero small,
+    #crossing .xhero output {
+      color: #c8fa72;
+    }
+    #crossing .xrow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      margin: 8px 0;
+    }
+    #crossing .xsplit {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 395px), 1fr));
+      gap: 0 14px;
+    }
+    #crossing label {
+      display: grid;
+      font-size: 12px;
+      font-weight: 650;
+      gap: 4px;
+      max-width: 100%;
+    }
+    #crossing :is(select, button, input) {
+      font: 650 13px/1.2 system-ui;
+      background: #f3f5ef;
+      color: #123534;
+      border: 1px solid #d0dad6;
+      border-radius: 10px;
+      padding: 10px;
+      max-width: 100%;
+      min-width: 0;
+      cursor: pointer;
+    }
+    #crossing input[type="number"] {
+      width: 75px;
+    }
+    #crossing button:hover {
+      border-color: #1b856d;
+      box-shadow: 0 0 0 1px #1b856d;
+    }
+    #crossing button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    #crossing button:is(.xgo, [aria-pressed="true"]) {
+      background: #c9fa78;
+    }
+    #crossing button.xred {
+      background: #ffdfca;
+      color: #a52a00;
+    }
+    #crossing :focus-visible {
+      outline: 3px solid #6288f9;
+      outline-offset: 2px;
+    }
+    #crossing .xgrid {
+      display: grid;
+      gap: 5px;
+      grid-template-columns: repeat(8, 1fr);
+      margin: 10px 0;
+    }
+    #crossing .xgrid button {
+      font-size: 12px;
+      line-height: 1.4;
+      padding: 6px 0;
+    }
+    #crossing .xgrid button[aria-current="true"] {
+      outline: 2px solid #14796f;
+    }
+    #crossing .xpads button {
+      padding: 0;
+      height: 35px;
+      border: none;
+      touch-action: none;
+    }
+    #crossing #x-slots button {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #crossing #x-keys {
+      display: flex;
+      gap: 2px;
+      margin: 14px 0 5px;
+    }
+    #crossing #x-keys button {
+      flex: 1;
+      height: 86px;
+      padding: 0;
+      touch-action: none;
+      display: grid;
+      align-content: end;
+      padding-bottom: 6px;
+      border-radius: 5px;
+    }
+    #crossing #x-keys button.xsharp {
+      background: #163334;
+      color: white;
+      height: 58px;
+    }
+    #crossing :is(#x-keys, .xpads) button:active {
+      background: #ffb08d !important;
+    }
+    #crossing #x-lights {
+      display: flex;
+      gap: 1px;
+      height: 12px;
+    }
+    #crossing .xnotes {
+      display: flex;
+      gap: 1px;
+      height: 7px;
+    }
+    #crossing .xnotes i {
+      flex: 1;
+    }
+    #crossing #x-lights i {
+      flex: 1;
+      border-radius: 2px;
+    }
+    #crossing summary {
+      cursor: pointer;
+      font-weight: 750;
+    }
+    #crossing #x-msg {
+      background: #ffffff;
+      color: #123534;
+      border-radius: 8px;
+      margin-top: 8px;
+      padding: 5px 10px;
+      position: sticky;
+      top: 6px;
+      z-index: 2;
+      border: 1px solid #c1d9cb;
+    }
+    #crossing #x-msg[data-bad="true"] {
+      background: #ffe5cf;
+      color: #922900;
+    }
+    #crossing #x-head {
+      display: flex;
+      gap: 2px;
+    }
+    #crossing #x-head button {
+      flex: 1;
+      padding: 8px 0;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+    #crossing #x-head button:nth-child(4n) {
+      margin-right: 4px;
+    }
+    #crossing #x-head button[data-window="true"] {
+      background: #b4dffa;
+    }
+    #crossing #x-head button[aria-current="true"] {
+      background: #123534;
+      color: #c9fa78;
+    }
+    @media (max-width: 720px) {
+      #crossing #x-slots {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      #crossing #x-head button {
+        font-size: 0;
+        height: 30px;
+      }
+      #crossing .xbox {
+        padding: 12px;
+      }
+    }
+  </style>
+  <section class="xbox xhero">
+    <small>STUDIO　/　CROSSING v1　 ·　 48 kHz　 ·　 FIXED16</small>
+    <h1>Two hands. One song.</h1>
+    <p>Enable sound and play the keys. Or run the reference and hear the take.</p>
+    <div class="xrow">
+      <label
+        >Player<select id="x-target">
+          <option value="local">This browser</option>
+          <option value="device" disabled>Connect or simulate above</option>
+        </select></label
+      >
+      <button id="x-reset">Load Crossing</button><button id="x-open">Open .mmp</button
+      ><input id="x-file" type="file" accept=".mmp" hidden /> <button id="x-save">Save as</button
+      ><button id="x-boot">Use at browser start</button><button id="x-clear">Clear startup</button>
+    </div>
+    <div class="xrow">
+      <button id="x-check" class="xgo">Run reference</button><button id="x-hear" disabled>Hear 8.33 s</button
+      ><button id="x-after" disabled>Open overdub</button> <button id="x-panic" class="xred">Panic</button
+      ><button id="x-resume">Resume</button>
+    </div>
+    <output id="x-checks"
+      >Compare all 59 deliveries, stereo frames and the saved take on the selected player.</output
+    >
+    <div id="x-laps" class="xrow"></div>
+    <small
+      >Loading replaces this player's unsaved Crossing edits. Perform and the four editors keep their own .MMS
+      projects.</small
+    >
+  </section>
+  <details id="x-board-box" class="xbox">
+    <summary>Crossing board · separate USB remote</summary>
+    <p>
+      For PiZero, WeAct, RP2040-Zero or YD running Crossing v1. This panel acts on the board. The keys and
+      editors above and below stay on their selected player.
+    </p>
+    <button id="x-board">Choose board</button>
+    <div id="x-board-controls" hidden>
+      <div class="xrow">
+        <button id="x-board-status">Read state</button>
+        <button id="x-board-patch">Send selected slot + program</button>
+        <button id="x-board-enable">Enable board audio</button>
+        <button id="x-board-play">Play</button><button id="x-board-stop">Stop</button>
+        <button id="x-board-panic" class="xred">Panic</button><button id="x-board-resume">Resume</button>
+        <button id="x-board-mute">Silence</button><button id="x-board-read">Download</button>
+      </div>
+      <small
+        >Board audio is independent of browser mute. Stop, release and silence before downloading or
+        disconnecting. PiZero reads its stored slot. Resume on PiZero enables the engine.</small
+      >
+    </div>
+    <output id="x-board-log" style="overflow-wrap: anywhere"></output>
+  </details>
+  <output id="x-msg" role="status">Starting quietly…</output>
+  <div class="xbox">
+    <h2>Play the split</h2>
+    <div class="xrow">
+      <label
+        >Keys<select id="x-role">
+          <option value="101">MIDI keyboard</option>
+          <option value="104">P85 Wrap</option>
+          <option value="102">APC A</option>
+          <option value="105">APC B</option>
+        </select></label
+      >
+      <label>Channel<select id="x-channel"></select></label>
+      <label>Velocity<input type="range" min="1" max="127" value="101" id="x-velocity" /></label>
+      <button id="x-band">Add Cascade + Kit</button><button id="x-sustain">Sustain</button>
+    </div>
+    <div id="x-lights" aria-label="Piano feedback"></div>
+    <div id="x-keys"></div>
+    <small id="x-profile"></small>
+    <details>
+      <summary>Piano setup &amp; live MIDI</summary>
+      <div class="xrow">
+        <label>First note<input id="x-first" type="number" /></label
+        ><label>Keys<input id="x-count" type="number" /></label
+        ><label>Pedals<input id="x-pedals" type="number" /></label
+        ><label>Split<input id="x-split" type="number" /></label><button id="x-apply">Apply piano</button
+        ><button id="x-devices">Choose MIDI inputs</button>
+      </div>
+      <div class="xrow" id="x-ports"></div>
+      <small>Assign each port once. Unplug retires held notes. Use On screen to release an assignment.</small>
+    </details>
+  </div>
+  <div class="xbox">
+    <h2>Sixteen slots</h2>
+    <output id="x-budget"></output>
+    <div class="xgrid" id="x-slots"></div>
+    <div class="xrow">
+      <label>Program<select id="x-program"></select></label>
+      <button id="x-load">Load program</button><button id="x-enable">Activate</button
+      ><button id="x-free">Unload</button> <label>Min voices<input id="x-min" type="number" /></label
+      ><label>Limit<input id="x-max" type="number" /></label><button id="x-limit">Set voices</button>
+    </div>
+    <details>
+      <summary>MIDI routing &amp; audio gains</summary>
+      <div class="xrow">
+        <label>Keyboard channel<select id="x-source"></select></label><span>→</span
+        ><button id="x-route"></button> <label>Audio path<select id="x-path"></select></label
+        ><label>Gain / 256<input id="x-gain" type="number" /></label><button id="x-mix">Apply gain</button>
+      </div>
+    </details>
+  </div>
+  <div class="xbox">
+    <h2>Follow the beat</h2>
+    <div id="x-head"></div>
+    <div class="xrow">
+      <button id="x-play" class="xgo">Play</button><label>Track<select id="x-track"></select></label
+      ><button id="x-record">Overdub notes</button><output id="x-song"></output>
+    </div>
+    <small
+      >Jump with the strip. Steps follows four rows at a time. Detail holds 32 steps. Hold a pad through a
+      beat to keep editing its original step.</small
+    >
+    <div class="xsplit" id="x-panels"></div>
+  </div>
+  <div class="xbox">
+    <h2>Print to tape</h2>
+    <div class="xrow">
+      <button id="x-wood">Wood · 15</button><button id="x-dusk">Dusk · 16</button
+      ><button id="x-print">Record 1 s</button><button id="x-dub">Overdub</button
+      ><button id="x-tape">Play take</button><button id="x-undo">Undo take</button>
+    </div>
+    <output id="x-takes"></output>
+  </div>
+</div>

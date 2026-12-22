@@ -1,0 +1,14 @@
+134.0.6998.35
+Quiet start Ready · Generation 2 · Transport stopped P85 · 88 keys from 21 · 0 pedals · Split at 60
+Local ✓ 59 MIDI events　 ✓ 400,000 stereo frames　 ✓ Generation 3 · Native SHA-256 match
+generation 4 Hybrid, stopped, 9 events, take 2 and parent recovered
+C4 on screen, opt-in stereo and paired keyboard/pointer releases passed
+Local boot, missing sample, capacity, navigation, Panic and MIDI unplug passed
+Simulated Pico worker ✓ 59 MIDI events　 ✓ 400,000 stereo frames　 ✓ Generation 3 · Native SHA-256 match
+generation 4 Hybrid, stopped, 9 events, take 2 and parent recovered
+Simulated Web Serial ✓ 59 MIDI events　 ✓ 400,000 stereo frames　 ✓ Generation 3 · Native SHA-256 match
+generation 4 Hybrid, stopped, 9 events, take 2 and parent recovered
+Wire {'frames': 1836, 'max': 704, 'bytes': 3537397, 'legacy': False}
+R165 simulated board MMP1 readback exact
+R166 simulated board MMP1 readback exact
+Disconnected · Browser project restored

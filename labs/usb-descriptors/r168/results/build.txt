@@ -1,0 +1,23 @@
+Crossing.mmp 95627 bytes
+Player 87400 bytes, 59 events, peak 9297, 505342 project bytes, checkpoints 2 10 3029440286 52 59 9 0 0
+System, steals, disabled FIFO, held single-mode refusal, guarantees, invalid patch, two banks, panel disconnect, Panic, stale media and short save passed
+Player 87400 bytes, 59 events, peak 9297, 505342 project bytes, checkpoints 2 10 3029440286 52 59 9 0 0
+Player 87400 bytes, 59 events, peak 9297, 505342 project bytes, checkpoints 2 10 3029440286 52 59 9 0 0
+Player 87400 bytes, 59 events, peak 9297, 505342 project bytes, checkpoints 2 10 3029440286 52 59 9 0 0
+Player 87400 bytes, 59 events, peak 9297, 505342 project bytes, checkpoints 2 10 3029440286 52 59 9 0 0
+Player 87400 bytes, 59 events, peak 9297, 505342 project bytes, checkpoints 2 10 3029440286 52 59 9 0 0
+WASM block 1 exact events, stereo and saved project. Player bytes 86496
+WASM block 48 exact events, stereo and saved project. Player bytes 86496
+WASM block 127 exact events, stereo and saved project. Player bytes 86496
+WASM block 256 exact events, stereo and saved project. Player bytes 86496
+WASM block 480 exact events, stereo and saved project. Player bytes 86496
+Live ABI: quiet start, failed swap preserved playing key, disconnect, capacity, views, Panic, tape and export passed
+generation 4 Hybrid, stopped, 9 events, take 2 and parent recovered
+MMP1 native 3 to WASM 4, 10 sections byte-identical including PB01, SQP1, T160 and both takes
+lap 96000 CRC32 6faba003 last / first LR (0, 0, 0, 0)
+lap 144000 CRC32 6faba003 last / first LR (0, 0, 0, 0)
+lap 192000 CRC32 9e9292f9 last / first LR (0, 0, 0, 0)
+lap 240000 CRC32 9e9292f9 last / first LR (0, 0, 0, 0)
+lap 304000 CRC32 9e9292f9 last / first LR (0, 0, 0, 0)
+lap 352000 CRC32 6faba003 last / first LR (0, 0, 0, 0)
+artifacts/miniMIDI-Studio.html 2248443
