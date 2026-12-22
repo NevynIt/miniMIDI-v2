@@ -1,0 +1,11 @@
+.section .rodata.media,"a"
+.balign 4
+.global crossing_mmp, crossing_end, scratch
+.global snapshot
+snapshot:
+.incbin "@ROOT@/snapshot.img"
+.set crossing_mmp, snapshot+2560
+.set crossing_end, crossing_mmp+@FACTORY_SIZE@
+.balign 4096
+scratch:
+.space 409600 + 2 * 524288 + 8192, 0xff
