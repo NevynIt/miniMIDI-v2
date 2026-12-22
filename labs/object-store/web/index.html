@@ -34,6 +34,7 @@
 <a class="brand" href="@HOME@" aria-label="miniMIDI Labs index"><img src="@ICON@" alt=""><strong>miniMIDI</strong><span>Labs</span></a>
 <nav aria-label="Experiments">
 <a href="#streams" id="linkSD" aria-current="page"><svg><use href="#sd"/></svg>SD streams</a>
+<a href="#bank" id="linkBank"><svg><use href="#pulse"/></svg>USB bank</a>
 <a href="#drives" id="linkDrives"><svg><use href="#disk"/></svg>Two drives</a>
 <a href="#studio" id="linkUSB"><svg><use href="#usb"/></svg>Studio USB</a>
 <a href="#saves" id="linkSaves"><svg><use href="#disk"/></svg>Save As</a>
@@ -48,6 +49,7 @@
 <div class="intro">
 <div><h1>Object Store</h1><p id="lead">How many audio streams can one SD card sustain?</p></div>
 <button class="border" id="export" aria-label="Export trace"><svg><use href="#download"/></svg>Export trace</button>
+<button class="border" id="bankZip" hidden><svg><use href="#download"/></svg>NIGHT 8 ZIP</button>
 <button class="border" id="launcherZip" hidden><svg><use href="#download"/></svg>Night keys ZIP</button>
 <button class="border" id="report91" hidden disabled aria-label="Download restore report"><svg><use href="#download"/></svg>Report</button>
 <button class="border" id="savedZip" hidden disabled aria-label="Download saved ZIP"><svg><use href="#download"/></svg>Saved ZIP</button>
@@ -100,7 +102,7 @@
 <div class="chart"><canvas id="graph" aria-label="Read times in milliseconds for the whole trace. Use Read position to select a read."></canvas><div id="pointer"></div></div>
 <div class="caption"><span>Read 1</span><strong id="tip"></strong><span>1,024</span></div>
 <div class="summary"><p class="hint" id="insight"></p><button id="challenge" class="border"></button></div>
-<p class="hint" id="r103"><strong>R103 · Replacement card on hold.</strong> Alpha received no SD reset reply at 125 or 300 kHz. No files were read or written. The graph replays the earlier R13 card.</p>
+<p class="hint" id="r103"><strong>R103 · USB bank passed.</strong> This graph replays the earlier R13 SD card. The replacement card gave no reset reply and was removed. <a href="#bank">See Alpha’s USB results →</a></p>
 </section>
 </section>
 <section id="usbView" aria-label="Studio on USB" hidden>
@@ -129,6 +131,7 @@
 <p class="hint">Select a file to inspect its contents. To use Studio, extract the kit and open START.HTM locally. This demo never connects to your devices.</p>
 </section>
 </section>
+@BANK@
 @DRIVES@
 @SAVES@
 @RESTORE@
@@ -150,6 +153,14 @@
 <p>Read the last sector of SIMCARD, beyond its test partition. Eject just that disk. The launcher stays visible. Choose No card to restart without an SD reader. The browser runs the C++ block callbacks in WebAssembly on generated data. It cannot reach your drives.</p>
 <h3>Under load</h3>
 <p>Offline, the TinyUSB device stack answered a simulated computer with maximum unit 1. Both disks matched all 1,600 sectors. During a 200 ms virtual read, Live handled 200 MIDI messages with no drops. Panic silenced the next render with a full queue. Physical USB timing and real SD remain untested here.</p>
+</div>
+<div id="aboutBank" hidden>
+<h3>Four starts on the black hub</h3>
+<p>Alpha loaded each file twice in a temporary SRAM program. The hub was already powered. The first interval includes discovery and identification. The second includes mounting the volume, reading the index and bank, checking the file and unmounting. A separate staging attempt saw no devices in five seconds and made no writes. The next start succeeded.</p>
+<h3>Why preload?</h3>
+<p>The slowest 2 KiB transfer took almost 34 ms. A music block lasts 1 ms. Loading first keeps those waits out of the mix. After selection the reader allows two seconds in total and 250 ms per transfer. In simulation missing, late and damaged files left the built-in sounds available.</p>
+<h3>One sample, two files</h3>
+<p>The waveform shows the R98 Halo sample played at its root, key 72, velocity 127. The preview repeats that digital render four times. Both on-board readers produced the same checksum. NIGHT 8 ZIP contains the two R98 banks, license and index. No personal samples or device access are involved.</p>
 </div>
 <div id="aboutSD">
 <h3>Hear the buffers</h3>

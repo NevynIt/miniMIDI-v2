@@ -299,23 +299,32 @@ $('getKit').onclick=()=>{if(kit.length===6)save('miniMIDI-Studio-v'+selected('ve
 /* SAVES */
 /* RESTORE */
 /* DRIVES */
+/* BANK */
 function route(){
   stop();
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
   usb=location.hash==='#studio';
-  const drives=location.hash==='#drives';
+  const drives=location.hash==='#drives', bank=location.hash==='#bank';
   const saves=location.hash==='#saves', restoring=location.hash==='#restore';
-  sound.select(drives?'drives':restoring?'restore':saves?'saves':usb?'studio':'streams');
-  for(const [key,visible] of [['Drives',drives],['Restore',restoring],['SD',!usb&&!saves&&!restoring&&!drives],['USB',usb],['Saves',saves]]){
+  sound.select(bank?'bank':drives?'drives':restoring?'restore':saves?'saves':usb?'studio':'streams');
+  for(const [key,visible] of [['Bank',bank],['Drives',drives],['Restore',restoring],['SD',!usb&&!saves&&!restoring&&!drives&&!bank],['USB',usb],['Saves',saves]]){
     $(key.toLowerCase()+'View').hidden=$('about'+key).hidden=!visible;
     if(visible)$('link'+key).setAttribute('aria-current','page');
     else $('link'+key).removeAttribute('aria-current');
   }
-  $('export').hidden=saves||restoring||drives;
+  $('export').hidden=saves||restoring||drives||bank;
+  $('bankZip').hidden=!bank;
   $('launcherZip').hidden=!drives;
   $('report91').hidden=!restoring;
   $('savedZip').hidden=!saves;
   $('origin').textContent=saves?'R65 · Offline FAT16 tests':'RP2040 measurements';
+  if(bank){
+    $('origin').textContent='R103 · Alpha RP2350';
+    $('footerText').textContent='Black hub · USB host · FAT16 · 120 MHz';
+    $('lead').textContent='How quickly can Alpha load NIGHT 8 from a USB stick?';
+    openBank();
+    return;
+  }
   if(drives){
     $('origin').textContent='R114 · Offline USB tests';
     $('footerText').textContent='Live · RP2350 build · Synthetic media';

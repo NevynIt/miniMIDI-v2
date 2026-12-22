@@ -12,7 +12,7 @@ const origin='https://lab.invalid';
 const prefix=origin+'/minimidi/object-store/';
 const gallery=origin+'/gallery/';
 const local=process.argv[2]||'http://127.0.0.1:8105';
-const cases=['streams','studio','saves','restore'];
+const cases=['streams','studio','saves','restore','drives','bank'];
 const renders=JSON.parse(fs.readFileSync('../r91/results.json')).trials;
 
 function meter(){
@@ -156,11 +156,11 @@ function galleryPage(relative){
       await initial();
       await enable();
       for(const width of [320,375,390,540,640,730,768,850,851,940,1024,1161,1280])await size(width);
-      await play();
+      await play(id==='bank'?'801915ef3a9c7194d3661f2c796f3f0aa8026597496d167b938984111c4363b9':undefined);
       await mute();
       await home(origin+'/minimidi','keyboard');
     }
-    console.log('Direct links, opt-in, immediate mute and keyboard return passed on all four views at 13 widths.');
+    console.log('Direct links, opt-in, immediate mute and keyboard return passed on six views at 13 widths.');
     // Two independent pages on the same origin. Only the explicit choice is
     // shared. Check the actual key, including invalid values and removal.
     const peer=await context.newPage();

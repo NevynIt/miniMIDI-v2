@@ -1,0 +1,20 @@
+#r103 a{text-decoration:underline;text-underline-offset:3px}
+#bankView .display{gap:14px;padding-bottom:20px}
+#bankWave{width:100%;height:clamp(115px,13vw,174px);position:relative;stroke:var(--mint);stroke-width:1.55}
+.bankLegend,.bankProof,#bankKey{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.bankLegend,.bankScale{font:500 13px var(--mono);color:#bfcdc5}
+.bankScale{color:var(--soft)}
+.bankProof{border-top:1px solid #49534e;padding-top:16px;font-size:14px;color:#c0cac5}
+.bankProof b{font:500 15px var(--mono);color:var(--mint);margin-left:4px}
+#bankFile{font:500 14px var(--mono)}
+#bankChoice{margin-top:7px;min-height:4.5em}
+.bankTrack{display:flex;overflow:hidden;height:22px;border-radius:6px;background:#ededdf;gap:0}
+.bankTrack i,#bankKey span:before{background:#277759}
+.bankTrack b,#bankKey span+span:before{background:#fa692f}
+#bankKey{justify-content:flex-start;gap:8px 26px;font-size:14px;margin-top:12px;font-variant-numeric:tabular-nums}
+#bankKey span:before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:2px}
+@media(min-width:851px){nav{gap:clamp(9px,1vw,18px)}nav a{font-size:14px;gap:5px}}
+@media(min-width:851px) and (max-width:1160px){nav svg,#help span{display:none}.brand span{display:none}}
+@media(max-width:850px){#bankView .setup{display:flex;gap:14px}#bankChoice{min-height:0}}
+@media(max-width:620px){#bankZip{margin-top:10px;font-size:13px;padding:10px}#bankView .stat strong{font-size:clamp(19px,5.4vw,27px)}#bankView .stat{padding-inline:8%}.bankLegend,.bankScale{font-size:11px}}
+@media(max-width:465px){nav{display:grid;grid-template-columns:repeat(3,1fr);height:78px;gap:0}nav a{font-size:13px}html{scroll-padding-top:136px}}

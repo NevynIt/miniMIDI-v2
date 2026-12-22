@@ -9,6 +9,7 @@ import struct
 import sys
 import subprocess
 import zlib
+import zipfile
 
 root = Path(sys.argv[1])
 
@@ -89,7 +90,7 @@ for name in ('Space', 'Plex'):
     style += '\n/* ' + (fonts / (name + '-LICENSE.txt')).read_text().replace('*/', '* /') + ' */'
 style += '\n' + (root / 'readonly/ff.c').read_text().split('*/', 1)[0] + '*/'
 
-style += Path('saves.css').read_text() + Path('restore.css').read_text() + Path('sound.css').read_text() + Path('drives.css').read_text()
+style += Path('saves.css').read_text() + Path('restore.css').read_text() + Path('sound.css').read_text() + Path('drives.css').read_text() + Path('bank.css').read_text()
 snapshot = root / 'r91'
 restore = dict(wasm=enc((snapshot/'restore.wasm').read_bytes()),
                card=enc(gzip.compress((snapshot/'day.img').read_bytes(), mtime=0)),
@@ -102,13 +103,40 @@ saves = dict(wasm=enc((lab / 'saves.wasm').read_bytes()),
 drive = root / 'r114'
 launch = [dict(name=p.name, payload=enc(p.read_bytes()), crc=zlib.crc32(p.read_bytes()))
           for p in sorted((drive / 'flash').iterdir())]
-data = dict(drives=enc((drive / 'disk.wasm').read_bytes()), launch=launch, afterglow=afterglow, restore=restore, saves=saves, wasm=enc((root / 'player.wasm').read_bytes()), sd=sd, usb=usb, files=files, disks=disks)
+# Only the MIT R98 release and numeric measurements enter this view.
+def usb_bank():
+    archive = root / 'r103/NIGHT8-USB.zip'
+    with zipfile.ZipFile(archive) as kit:
+        files = {name: kit.read('miniMIDI/NIGHT8/' + name) for name in ('HALO.BIN', 'BANK.BIN')}
+    # Recreate R99's 24 to 48 kHz interpolation at the root and velocity 127.
+    samples = struct.unpack('<5568h', files['HALO.BIN'][28:])
+    pcm = b''.join(struct.pack('<hh', a, int((a+b)/2)) for a,b in zip(samples, samples[1:] + (0,)))
+    assert zlib.crc32(pcm) == 0x4ba09cca
+    logs = Path('../r103/results/usb.txt').read_text().splitlines()
+    def fields(line):
+        return dict(pair.split('=') for pair in line.split()[1:])
+    runs = []
+    for i, line in enumerate(logs):
+        if line.startswith('LOAD '):
+            load, proof, end = map(fields, logs[i:i+3])
+            assert end['pass'] == '1' and load['result'] == '8' and proof['reads_during'] == '0'
+            assert proof['crc48'] == '4ba09cca' and proof['panic'] == '0'
+            name, = [name for name,raw in files.items() if zlib.crc32(raw) == int(load['crc'],16)]
+            assert len(files[name]) == int(load['bytes'])
+            runs.append(dict(name=name, **{k:int(load[k]) for k in (
+                'bytes','start_to_bank_us','preload_us','reads','worst_us','arena_struct')}))
+    assert all(sum(r['name'] == name for r in runs) == 2 for name in files)
+    return dict(kit=enc(archive.read_bytes()), audio=enc(pcm), runs=runs)
+
+
+data = dict(bank=usb_bank(), drives=enc((drive / 'disk.wasm').read_bytes()), launch=launch, afterglow=afterglow, restore=restore, saves=saves, wasm=enc((root / 'player.wasm').read_bytes()), sd=sd, usb=usb, files=files, disks=disks)
 page = Path('index.html').read_text()
-tokens = dict(DRIVES=Path('drives.html').read_text(), RESTORE=Path("restore.html").read_text(), STYLE=style, DATA=json.dumps(data, separators=(',', ':')),
+tokens = dict(BANK=Path('bank.html').read_text(), DRIVES=Path('drives.html').read_text(), RESTORE=Path("restore.html").read_text(), STYLE=style, DATA=json.dumps(data, separators=(',', ':')),
               CARD=Path('card.svg').read_text(), SAVES=Path('saves.html').read_text(),
               SCRIPT=Path('app.js').read_text().replace('/* SAVES */', Path('saves.js').read_text())
               .replace('/* RESTORE */', Path('restore.js').read_text())
               .replace('/* DRIVES */', Path('drives.js').read_text())
+              .replace('/* BANK */', Path('bank.js').read_text())
               .replace('/* SOUND */', Path('sound.js').read_text()))
 for key, value in tokens.items():
     page = page.replace('@' + key + '@', value)

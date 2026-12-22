@@ -37,4 +37,8 @@ bash ../r91/test.sh "$tmp"
 cmp "$tmp/r91/results.json" ../r91/results.json
 [[ ! -e "$stop" && ! -L "$stop" ]] || exit 97
 bash ../r114/web.sh "$tmp"
+mkdir -p "$tmp/r103/source"
+git -C ../../.. archive afd6c8664313 labs/mmedia/r98/stage | tar -xf - -C "$tmp/r103/source"
+python3 ../usb-bank/pack.py "$tmp/r103" "$PICO_SDK_PATH"
+[[ ! -e "$stop" && ! -L "$stop" ]] || exit 97
 python3 build.py "$tmp"

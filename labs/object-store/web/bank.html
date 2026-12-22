@@ -1,0 +1,27 @@
+<section id="bankView" hidden aria-label="NIGHT 8 USB bank">
+  <div class="grid">
+    <div class="display">
+      <div class="cap"><h2><svg aria-hidden="true"><use href="#pulse"/></svg>Halo · C5</h2><span class="badge">PCM matched</span></div>
+      <svg id="bankWave" viewBox="0 0 696 160" preserveAspectRatio="none" role="img" aria-label="Halo attack at 48 kHz, duration 232 milliseconds"><path/></svg>
+      <div class="bankLegend"><span>0 ms</span><span>11,136 frames</span><span>232 ms</span></div>
+      <div class="bankProof"><span>CRC32 <b>4ba09cca</b></span><span>Disk reads during render <b>0</b></span></div>
+    </div>
+    <aside class="panel setup">
+      <h2>Load from USB</h2>
+      <fieldset><legend>Sample bank</legend><div class="seg" id="bankSize"></div></fieldset>
+      <fieldset><legend>Measured start</legend><div class="seg" id="bankTake"></div></fieldset>
+      <div aria-live="polite">
+        <code id="bankFile"></code>
+        <p id="bankChoice" class="hint"></p>
+      </div>
+    </aside>
+  </div>
+  <div class="metrics panel" id="bankMetrics" aria-live="polite"></div>
+  <section class="panel detail">
+    <div class="cap"><h2>Time to bank ready</h2><span class="bankScale">0 – 4.2 s</span></div>
+    <div class="bankTrack" aria-hidden="true"><i></i><b></b></div>
+    <div id="bankKey"></div>
+    <p class="hint"><strong>Load before playing.</strong> A single 2 KiB read can take 34 music blocks. Alpha held the verified sample in SRAM and rendered it without returning to the drive. The sound card stayed idle. Simultaneous audio and MIDI still need a hardware test.</p>
+    <p class="hint">These measurements come from a temporary program. Installed R105 still uses flash. The ZIP contains the four public files staged in <code>miniMIDI/NIGHT8/</code>.</p>
+  </section>
+</section>

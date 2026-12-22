@@ -96,6 +96,19 @@ async function fit(p,width){
     await p.click('#reset');assert.equal(await text('#status'),'Stable');
     assert.equal((await downloads(p,'#export')).toString(),fs.readFileSync('../r13/trace.csv','utf8').split('\n')
       .filter(x=>x.startsWith('source,')||x.startsWith('wav,8,')).join('\n')+'\n');
+    await p.click('#linkBank');await p.waitForSelector('#bankView');
+    assert.match(await text('#bankMetrics'),/313\.479/);
+    await p.check('#bankTake [value="2"]');
+    assert.match(await text('#bankMetrics'),/313\.474/);
+    await p.check('#bankSize [value="1"]');
+    assert.match(await text('#bankMetrics'),/1280\.028/);
+    await p.check('#bankTake [value="1"]');
+    assert.match(await text('#bankMetrics'),/1280\.026/);
+    for(const w of [...sizes,466,851,1161,1321])await fit(p,w);
+    await p.click('#help');await p.waitForSelector('#aboutBank:visible');await p.keyboard.press('Escape');
+    const kit103=await downloads(p,'#bankZip');
+    assert.equal(require('node:crypto').createHash('sha256').update(kit103).digest('hex'),
+      'ac62309f0e3d6e567235e80166f3b8ad37a7110997cd6d7561bd43f29c6f716e');
     await p.click('#linkUSB');await p.waitForSelector('#files button');
     for(const w of sizes){
       await fit(p,w);
@@ -320,7 +333,10 @@ for version, expected in json.loads(Path('../r65/results.json').read_text())['ma
     await p.waitForURL('https://lab.invalid/minimidi');
     await p.context().setOffline(true);
     await p.goto(pathToFileURL(path.resolve('build/Object-Store.html')).href);
-    await fit(p,390);await p.click('#linkUSB');await p.waitForSelector('#files button');
+    await p.click('#linkBank');await fit(p,390);
+    assert.deepEqual(await downloads(p,'#bankZip'),kit103);
+    console.log('Passed R103 four measured loads, help, live ZIP and offline ZIP.');
+    await p.click('#linkUSB');await p.waitForSelector('#files button');
     await p.click('#linkSaves');await p.waitForSelector('#preview:enabled');
     await write(0,false);assert.deepEqual(await downloads(p,'#savedZip'),renamed);
     await p.click('#linkRestore');await p.waitForSelector('#accept91:enabled');
