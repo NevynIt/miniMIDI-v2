@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Teach the band · Afterglow · miniMIDI Lua</title>
+  <style><!--style--></style>
+</head>
+<body>
+<header>
+  <a class="brand" aria-label="miniMIDI labs index" href="/minimidi">
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="currentColor"/>
+      <path d="M7 14v4m4-9v14m4-7v4m4-13v18m4-14v10" stroke="#d0f882" stroke-width="2.6"/>
+    </svg>miniMIDI
+  </a>
+  <nav><a href="./">Lua studio</a><a href="r107.html">Afterglow</a><a href="#results">Results</a></nav>
+  <!--sound-->
+</header>
+<main>
+  <section class="intro">
+    <span class="over">R129 <i>/</i> Afterglow <i>/</i> Automation</span>
+    <h1>Teach the band</h1>
+    <p>Shape two bars of Reed. Let a new melody follow those moves, then take one knob back.</p>
+  </section>
+  <section class="deck" aria-label="Two-bar player">
+    <div class="top">
+      <div class="row">
+        <button id="play" disabled>▶ &nbsp;Play 28 s</button>
+        <button id="stop" disabled>■ &nbsp;Stop</button>
+      </div>
+      <span id="clock">120 BPM · 4/4</span>
+      <div class="row">
+        <button id="learn" disabled>● &nbsp;Record 2 bars</button>
+        <button id="loopA" disabled>Loop A</button>
+        <button id="loopD" disabled>Loop D</button>
+      </div>
+    </div>
+    <div class="display">
+      <div class="labels">
+        <span id="step">01 / 32</span>
+        <div class="tone"><span>K1 · Tone</span><strong id="tone">20</strong><small id="toneMode"></small></div>
+        <div class="send"><span>K6 · Send X</span><strong id="send">12</strong><small id="sendMode"></small></div>
+        <div><span id="phrase">Reed A</span><small id="first">D4</small></div>
+      </div>
+      <svg id="chart" role="img" aria-label="Two bars of tone, send and Reed notes" viewBox="0 0 960 292" preserveAspectRatio="none">
+        <defs>
+          <pattern id="grid" width="120" height="292" patternUnits="userSpaceOnUse">
+            <path d="M0 0V292" stroke="#7ea69b" stroke-width="2"/>
+            <path d="M30 0V292 M60 0V292 M90 0V292" stroke="#36564e"/>
+          </pattern>
+        </defs>
+        <rect width="960" height="292" fill="url(#grid)"/>
+        <path d="M480 0V292M0 114H960M0 228H960" stroke="#62887d" fill="none"/>
+        <g id="curves"></g>
+        <g id="notes"></g>
+        <g id="actual" stroke-width="3" fill="#0e302f">
+          <circle id="actual0" r="7" stroke="#d0f882"/>
+          <circle id="actual1" r="7" stroke="#ffaf74"/>
+        </g>
+        <rect id="cursor" x="0" width="30" height="292" fill="#ffffec" opacity=".13"/>
+        <path id="needle" d="M0 0V292" stroke="white" stroke-width="2" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <div class="beats" aria-hidden="true"><b>Bar 1</b><span>2</span><span>3</span><span>4</span><b>Bar 2</b><span>2</span><span>3</span><span>4</span></div>
+    </div>
+    <div class="status">
+      <span id="bank">64-byte clip</span><span id="direction">Forward</span>
+      <span id="link">Editor connected</span><span id="pedal">Pedal up</span>
+    </div>
+  </section>
+  <section class="guide">
+    <div class="heading"><h2 id="title">Follow the take</h2><span id="time">00.0 / 28 s</span></div>
+    <p id="notice" role="status">Loading Afterglow…</p>
+    <div id="cues" role="group" aria-label="Pause at a moment in the guided take"></div>
+  </section>
+  <section id="hands" hidden>
+    <div class="sliders">
+      <div>
+        <label for="k1">K1 · Tone</label>
+        <div class="row">
+          <button id="dec1" aria-label="Decrease Tone">−</button>
+          <input type="range" min="0" max="127" id="k1">
+          <button id="inc1" aria-label="Increase Tone">+</button>
+        </div>
+      </div>
+      <div>
+        <label for="k6">K6 · Send X</label>
+        <div class="row">
+          <button id="dec6" aria-label="Decrease Send X">−</button>
+          <input type="range" min="0" max="127" id="k6">
+          <button id="inc6" aria-label="Increase Send X">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <button id="reverse" aria-pressed="false">Reverse</button>
+      <button id="recall">Recall both</button>
+      <button id="hold" aria-pressed="false">Sustain D4</button>
+      <button id="detach">Disconnect editor</button>
+      <button id="guide">Back to guide</button>
+    </div>
+  </section>
+  <section id="try">
+    <span class="over">Your take <i>/</i> 4 seconds</span>
+    <div class="instructions">
+      <div><h3>01 &nbsp; Draw a swell</h3><p>Choose <strong>Record 2 bars</strong>. Move Tone up and Send X down. Each dot stores the last change in one sixteenth. The new take loops over D.</p></div>
+      <div><h3>02 &nbsp; Take over</h3><p>Try <strong>Reverse</strong>, then nudge K1. Tone stays in your hand while Send continues. <strong>Recall both</strong> hands control back at the next recorded dot.</p></div>
+      <div><h3>03 &nbsp; Pull the plug</h3><p>Record again, move a knob, choose <strong>Sustain D4</strong> and disconnect before bar two ends. Hear your previous loop return. Release the pedal when you like.</p></div>
+    </div>
+    <div class="row">
+      <button id="save" disabled>Download clip · 64 B</button><button id="reset" disabled>Reset to example</button>
+      <span id="file">Example clip</span>
+    </div>
+    <p>Only completed takes with at least one change replace this tab’s clip. Download it before you leave. The guide always uses the example.</p>
+  </section>
+  <section id="results">
+    <span class="over">R129 <i>/</i> Digital rehearsal</span>
+    <h2>What survived the disconnect?</h2>
+    <p>The editor left mid-take with Tone at <strong>44</strong> and Send X at <strong>106</strong>. Both held until the earlier take moved Send to <strong>123</strong>. The local D4 kept ringing until pedal up. Two more passes matched the previous loop sample for sample.</p>
+    <p>This page simulates link loss in the Afterglow player. In a separate test, closing a real browser tab released its own D4 while a native player kept the local D4 under sustain. Lua had already exited. No board or physical audio was used.</p>
+    <div class="row">
+      <a href="<!--trace-->" download="afterglow-motion.csv">229-row trace ↓</a>
+      <a href="<!--header-->" download="learned.hpp">Example C++ clip ↓</a>
+      <a href="<!--kit-->" download="afterglow-motion.zip">APC adapter &amp; play card ↓</a>
+    </div>
+    <details><summary>Test results and build sizes</summary><pre><!--evidence--></pre></details>
+    <details><summary>Clip format and limits</summary><p>First 32 bytes for Tone, next 32 for Send X. Each value is 0–127 or 255 to skip. The two lanes follow the sequencer at 120 BPM. Empty steps keep the live value. A reversed pass visits steps in reverse order and leaves the notes in place. The controller uses 148 bytes including both clip banks. The optional APC Home controls bring that to 156 bytes. Board timing remains unmeasured.</p></details>
+    <details><summary>License</summary><pre><!--license--></pre></details>
+  </section>
+</main>
+<script><!--engine--></script>
+<script><!--app--></script>
+</body>
+</html>

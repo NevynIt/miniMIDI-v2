@@ -14,6 +14,12 @@ UART 1   ─ native prompt ─ [private Lua] ─┘     ↑            ↑
 
 Sound defaults to off. **Enable sound** and **Mute sound** remember your choice across labs on the same origin. Returning with sound enabled waits for your next interaction. If storage is blocked, the choice applies to the current page. **Mute sound** cuts the output and clears queued sound without closing shells, editing a score or resetting the transport. Hiding or leaving a page cuts its output and keeps your preference. The miniMIDI mark returns to the experiment menu.
 
+## Teach the band
+
+[Play the two-bar gesture](/minimidi/lua-runtime/r129.html) · [R129 results and reproduction](r129/README.md) · [APC controls and handoff](r129/HANDOFF.md)
+
+Record Tone and Send X over Afterglow A. Let D answer with different notes, reverse both curves and reclaim just K1. Try **Disconnect** in the guide to inspect a sustained D4 and the surviving take. The gesture is 64 bytes. Lua exits before playback. Build with `make r129`.
+
 ## Afterglow
 
 [Play the second APC Live set](/minimidi/lua-runtime/r107.html) · [R107 exporter and evidence](r107/README.md) · [APC header and play card](r107/HANDOFF.md)

@@ -112,3 +112,18 @@ r107-check: r107
 	$(PLAYWRIGHT_PYTHON) r107/browser.py
 r107-link:
 	bash r107/link.sh --console
+
+.PHONY: r129 r129-check r129-link
+r129:
+	bash r129/build.sh
+	cmp r129/results/trace.csv build-r129/trace.csv
+	cmp r129/results/report.txt build-r129/report.txt
+	bash r129/web.sh
+	node r129/parity.mjs
+	python3 r129/package.py
+r129-check: r129
+	bash r129/sanitize.sh
+	$(PLAYWRIGHT_PYTHON) r129/close.py
+	$(PLAYWRIGHT_PYTHON) r129/browser.py
+r129-link:
+	bash r129/link.sh --console
