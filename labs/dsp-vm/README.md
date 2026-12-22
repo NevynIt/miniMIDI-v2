@@ -2,6 +2,8 @@
 
 **[Open the DSP demos](https://ai.dweomyr.it/minimidi/dsp-vm/demos.html)** · [Listen to Undertow](https://ai.dweomyr.it/minimidi/dsp-vm/undertow.html) · [See the SD streaming limit](https://ai.dweomyr.it/minimidi/dsp-vm/streaming.html)
 
+**[Play Atlas](https://ai.dweomyr.it/minimidi/dsp-vm/atlas.html)** · Hold D minor, try Neon Brass and fill the pool. Release the chord and fill again to evict Felt Organ. [R132 results](r132/README.md) · [Alpha build and reader](r132/HANDOFF.md).
+
 **[Try Octave & Echo](https://ai.dweomyr.it/minimidi/dsp-vm/octave.html)** · Play the D minor chord, drop both returns, then try dropping both inputs. [Offline R9 results](r119/README.md) · [Worker callbacks and placement](r119/HANDOFF.md).
 
 **[Play Reed Room](https://ai.dweomyr.it/minimidi/dsp-vm/reed.html)** · Hold **S F H** and strike the eight pads. Switch the simulated bank to flash while a chord rings. [APC Live integration and PCM checks](r99/README.md).

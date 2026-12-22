@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atlas · DSP Lab · miniMIDI</title>
+  <style>R132_STYLE</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a href="/minimidi" aria-label="miniMIDI Labs">
+        <svg viewBox="0 0 42 32" width="38" fill="none" stroke="currentColor"
+          stroke-width="3.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 14v4m7-11v18m7-22v26m7-16v22m7-15v8" />
+        </svg>miniMIDI
+      </a>
+      <span>DSP Lab</span>
+    </div>
+    <div class="spacer"></div>
+    <a class="action" href="demos.html">All demos</a>
+  </header>
+  <main inert>
+    <div class="intro">
+      <div>
+        <small>R132 &nbsp; / &nbsp; Native instruments</small>
+        <h1>Atlas<span>.</span></h1>
+        <p>Hold a chord. Change the sound. The old notes keep their voice.</p>
+      </div>
+      <div class="listen">
+        <button id="play" class="primary">▶ Play the switch</button>
+        <button id="panic" title="Stop every voice and cancel loading">Panic</button>
+      </div>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <div id="progress" hidden><div id="needle"></div></div>
+    <div class="desk">
+      <section class="voice" aria-label="Play an instrument">
+        <div class="row cap"><small id="number"></small><span id="algorithm"></span></div>
+        <div class="face">
+          <h2 id="name">Loading Atlas</h2>
+          <svg id="scope" viewBox="0 0 168 52" aria-label="First eight milliseconds of D4" role="img"></svg>
+        </div>
+        <div class="buttons">
+          <button id="hold" aria-pressed="false">Hold D minor</button>
+          <button id="swap">Try Neon Brass</button>
+          <button id="answer">Answer A5</button>
+        </div>
+        <div id="keys" role="group" aria-label="Play with the A to K keys"></div>
+        <div id="ownership" aria-label="Sounding voices"></div>
+      </section>
+      <section class="memory" aria-label="SRAM map">
+        <div class="row cap"><small>Live memory</small><span id="size">64 × 1 KiB</span></div>
+        <div id="pages" aria-hidden="true"></div>
+        <div class="scale">
+          <span class="shared">Shared</span><span class="selected">Current</span>
+          <span class="held">Earlier notes</span><span class="cached">Cached</span>
+        </div>
+        <div class="stats">
+          <div><b id="voices">0</b>voices</div>
+          <div><b id="loads">0</b>reads</div>
+          <div><b id="hits">0</b>hits</div>
+          <div><b id="evictions">0</b>evictions</div>
+        </div>
+        <div class="buttons">
+          <button id="tour" aria-pressed="false">Fill the pool</button>
+          <button id="return">Recall first</button>
+          <button id="bad">Fail a read</button>
+        </div>
+      </section>
+    </div>
+    <div class="readout"><span id="badge">Ready</span><span role="status" id="message">Choose a sound below or play A–K.</span></div>
+    <section class="shelf" aria-labelledby="library">
+      <div class="row">
+        <h2 id="library">Sound library</h2>
+        <span>16 banks &nbsp; × &nbsp; 8 FM programs</span>
+      </div>
+      <div id="banks" role="group" aria-label="Choose a bank"></div>
+      <div id="sounds" role="group" aria-label="Load and preview an instrument"></div>
+      <details class="wiring">
+        <summary>Flip an FM connection <span>7 switches · 128 routings</span></summary>
+        <p>Each operator can play into the mix or modulate the next operator. Tap a switch to load the compiled sound for that combination. Operator 1 always plays into the mix.</p>
+        <div id="links" role="group" aria-label="FM connections, from operator 8 to 2"></div>
+      </details>
+    </section>
+    <details>
+      <summary>What happens inside those 64 pages?</summary>
+      <div class="details">
+        <p><b>Try it live.</b> Hold D minor, load Neon Brass and play a reply. Fill the pool. Your chord protects Felt Organ. Recall it for a hit. Release the chord, wait for the tail, fill again and recall it for a fresh read.</p>
+        <p><b>Play the switch.</b> The five-second R99 pitched parts use the same timed score as the Alpha test. A D minor chord rings through the first sweep. The second sweep evicts its program. D4 returns after a fresh load.</p>
+        <p><b>128 different programs.</b> Seven connections between eight FM operators make each graph. The pictures show actual D4 attacks. All programs share a sine table and envelope, leaving 62 pages for instruments. Reads count verified objects.</p>
+        <p><b>What runs here?</b> WebAssembly reads and links the local test pack as data. Fixed C++ functions play its graphs. Cortex-M33 emulation ran the loaded Arm code and matched all 240,000 concert samples. Physical timing is still open.</p>
+      </div>
+    </details>
+    <footer><span>70,788 executable bytes &nbsp; · &nbsp; Fixed16 &nbsp; · &nbsp; 48 kHz</span>
+      <a href="pool.html">Explore the memory pool ↗</a></footer>
+  </main>
+  <script type="application/octet-stream" id="engine">R132_WASM</script>
+  <script type="application/octet-stream" id="disk">R132_VOLUME</script>
+  <script>R132_SCRIPT</script>
+</body>
+</html>

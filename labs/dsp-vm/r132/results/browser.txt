@@ -1,0 +1,12 @@
+catalogue 49152 samples exact in shipped WebAssembly
+concert 240000 samples exact in shipped WebAssembly
+128/128 manual WASM attacks match, changed volume refused, no host imports
+1280px · 128 labels, FM reroute, exact concert hash, opt-in and mute, held chord, keys, rejected object, panic, layout and menu passed · two pool tours passed
+375px · 128 labels, FM reroute, exact concert hash, opt-in and mute, held chord, keys, rejected object, panic, layout and menu passed · two pool tours passed
+320px · 128 labels, FM reroute, exact concert hash, opt-in and mute, held chord, keys, rejected object, panic, layout and menu passed
+Shared preference, tab sync, pageshow, no autoplay and blocked storage passed
+12 index previews passed
+15 studio previews passed
+64 opcode lessons passed
+9 distinct streaming trials passed
+22 pages passed · opt-in, synchronous mute, keyboard and logo navigation

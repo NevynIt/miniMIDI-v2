@@ -100,6 +100,12 @@ for filename, page in pages.items():
         takes = json.loads(Path("r76/results/events.json").read_text())
         take = next(x for x in takes if x["name"] == "handoff")
         html = html.replace("NIGHT_HANDOFF", json.dumps(take, separators=(",", ":")))
+    if filename == "atlas.html":
+        atlas = Path("build-r132")
+        html = (html.replace("R132_STYLE", (web/"style.css").read_text() + (web/"atlas.css").read_text())
+                .replace("R132_WASM", b64encode((atlas/"atlas.wasm").read_bytes()).decode())
+                .replace("R132_VOLUME", b64encode((atlas/"ATLAS.FAT").read_bytes()).decode())
+                .replace("R132_SCRIPT", (web/"atlas.js").read_text()))
     if filename == "octave.html":
         license_file = Path("build-r119/labs/mmedia/r98/stage/LICENSE.TXT")
         with Path("r119/results/placement.csv").open() as f:
