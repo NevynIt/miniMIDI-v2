@@ -5,7 +5,7 @@ ARG PICO_SDK_VERSION=2.1.1
 ARG CODEX_VERSION=latest
 ARG PLAYWRIGHT_VERSION=1.51.0
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates git curl wget sudo bash tini procps file jq unzip zip rsync util-linux \
+    ca-certificates git openssh-client curl wget sudo bash tini procps file jq unzip zip rsync util-linux \
     build-essential clang clang-format clang-tidy gdb cmake ninja-build pkg-config \
     gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib \
     python3 python3-pip python3-venv python3-setuptools \
