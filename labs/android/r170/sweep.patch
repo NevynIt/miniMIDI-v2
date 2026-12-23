@@ -1,0 +1,27 @@
+--- a/apc-key-25.js
++++ b/apc-key-25.js
+@@ -232,2 +232,3 @@
+           if (knob && !knob.moved && type === "pointerup") this.#turn(knob.el, 1);
++          this.#sweeps.delete(e.pointerId);
+           this.#release(e.pointerId);
+@@ -490,2 +491,4 @@
++    #sweeps = new Set();
+     releaseAll() {
++      this.#sweeps.clear();
+       for (const input of this.#inputs.keys()) this.#release(input);
+@@ -510,2 +513,3 @@
+       } else {
++        if(el.matches(".pad"))this.#sweeps.add(e.pointerId);
+         this.#press(e.pointerId, el);
+@@ -515,2 +519,11 @@
+     #pointerMove(e) {
++      if(this.#sweeps.has(e.pointerId)){
++        const hit=this.shadowRoot.elementFromPoint(e.clientX,e.clientY);
++        const pad=hit && hit.closest(".pad");
++        if(pad!==this.#inputs.get(e.pointerId)){
++          this.#release(e.pointerId);
++          if(pad)this.#press(e.pointerId,pad);
++        }
++        return;
++      }
+       const drag = this.#drags.get(e.pointerId);

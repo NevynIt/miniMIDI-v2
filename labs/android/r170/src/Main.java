@@ -99,7 +99,7 @@ public final class Main extends Activity {
             }
             @Override
             public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
-                Audio.enable(Main.this, false);
+                Engine.cmd(27, 0, 0, 0);
                 setContentView(new android.widget.TextView(Main.this));
                 page = null;
                 view.destroy();
@@ -118,14 +118,14 @@ public final class Main extends Activity {
         }
     }
     private final class Controls {
-        private final int[] state = new int[320];
+        private final int[] state = new int[344];
         private final byte[] lamps = new byte[293];
         @JavascriptInterface
         public String snapshot() {
             Engine.view(state, lamps, 0);
             return "[" + Arrays.toString(state) + ",\"" + Base64.encodeToString(lamps, Base64.NO_WRAP)
                 + "\"," + Audio.peak + "," + Audio.underruns + "," + JSONObject.quote(Audio.notice) + ","
-                + JSONObject.quote(Audio.endpoints()) + "," + Audio.background + "]";
+                + JSONObject.quote(Audio.endpoints()) + "," + Audio.muted + "]";
         }
         @JavascriptInterface
         public void sound(boolean on) {
@@ -135,8 +135,18 @@ public final class Main extends Activity {
             });
         }
         @JavascriptInterface
-        public void background(boolean on) {
-            Audio.background = on;
+        public void mute(boolean on) {
+            if (Audio.live != null)
+                Audio.muted = on;
+        }
+        @JavascriptInterface
+        public void landscape(boolean on) {
+            ui.post(() -> {
+                setRequestedOrientation(on ? 6 : -1);
+                getWindow().getDecorView().setSystemUiVisibility(on ?
+                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
+                    View.SYSTEM_UI_FLAG_FULLSCREEN : 0);
+            });
         }
         @JavascriptInterface
         public void profile(int index, boolean save) {
@@ -295,12 +305,6 @@ public final class Main extends Activity {
             page.onPause();
         }
         super.onPause();
-    }
-    @Override
-    protected void onStop() {
-        if (!Audio.background && !isChangingConfigurations())
-            Audio.enable(this, false);
-        super.onStop();
     }
     @Override
     protected void onDestroy() {

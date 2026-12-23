@@ -32,6 +32,7 @@ struct Deck {
   unsigned events = 0;
   int cable = 0, note = 0, velocity = 0;
   bool dub = false;
+  int source = -1, destination = -1;
   // Touch ownership ends before merging. Release local contacts on pause
   // even if Android suspends WebView before its pointer-cancel callback.
   Byte held[16][128]{}, wrapped[128]{};
@@ -201,7 +202,26 @@ bool action(int op, int a, int b, int c) {
   if (op >= 101 && op <= 106) {
     if (a < 128 || a > 255 || unsigned(b) > 127 || unsigned(c) > 127)
       return false;
-    return graph(p.receive(d.ticket[op - 101], a, b, c)) && p.good();
+    auto &panel = p.a.panel;
+    int action = panel.action, token = -1;
+    if (op == 103 && a == 144 && c && b < 40 && action >= 0) {
+      int i = live::coord(b);
+      if (panel.page == live::Scenes)
+        token = 4096 + i % 8 * 256 + i / 8 * 32;
+      else if (panel.isStep(i)) {
+        auto cell = panel.stepTarget(i);
+        token = cell.track * 256 + cell.slot * 32 + cell.index;
+      }
+    }
+    bool ok = graph(p.receive(d.ticket[op - 101], a, b, c)) && p.good();
+    if (ok && token >= 0 && panel.action < 0) {
+      if (!action) {
+        d.source = token;
+        d.destination = -1;
+      } else if (action == 1)
+        d.destination = token;
+    }
+    return ok;
   }
   switch (op) {
   case 0:
@@ -224,6 +244,8 @@ bool action(int op, int a, int b, int c) {
     return p.resume();
   case 3:
     if (p.graph.muted())
+      return false;
+    if (a == 2 && !rack(p.activate(10)))
       return false;
     if (a)
       p.song.play();
@@ -352,6 +374,32 @@ bool action(int op, int a, int b, int c) {
     }
     return graph(p.graph.apply(patch));
   }
+  case 28: { // The same strip transaction used by the APC, including rollback.
+    if (unsigned(a) >= 8 || unsigned(b) > 127 || unsigned(c) > 1)
+      return false;
+    auto &set = p.set;
+    auto &state = static_cast<apc::State &>(set);
+    set.before = state;
+    auto &strip = set.song.strip[a];
+    if (c)
+      strip.mute = !!b;
+    else
+      strip.volume = b;
+    if (auto reason = set.apply(set.context, p.frame(), set.before, state)) {
+      state = set.before;
+      error(reason);
+      return false;
+    }
+    return true;
+  }
+  case 29: {
+    auto &panel = p.a.panel;
+    if (unsigned(a) > 1 || (!panel.stepsPage() && panel.page != live::Scenes))
+      return false;
+    panel.action = a;
+    panel.confirm = -1;
+    return true;
+  }
   case 25:
     if (p.song.transport().recorder >= 0) {
       p.song.endTake();
@@ -456,7 +504,7 @@ JNI(view) void NAME(view)(JNIEnv *e, jclass, jintArray out, jbyteArray lamps, ji
   auto &s = k.state();
   auto &g = p.graph.patch();
   auto &t = p.tape;
-  int v[320] = {int(p.frame()),
+  int v[344] = {int(p.frame()),
                 p.enabled,
                 p.graph.muted(),
                 g.enabled,
@@ -524,7 +572,23 @@ JNI(view) void NAME(view)(JNIEnv *e, jclass, jintArray out, jbyteArray lamps, ji
     for (int i = 0; i < 16; i++)
       v[304 + i] = g.port[oi].out.channels[i];
   }
-  e->SetIntArrayRegion(out, 0, 320, v);
+  for (int i = 0; i < 8; ++i) {
+    auto &strip = p.set.song.strip[i];
+    v[320+i] = strip.volume;
+    v[328] |= strip.mute << i;
+    auto &x = p.set.song.strip[panel.bank == 3 ? panel.t : i];
+    int params[] = {x.tone,x.attack,x.release,x.volume,x.pan,x.x,x.y};
+    v[329+i] = i == 7 ? p.set.song.master : panel.bank == 3 ? params[i] :
+        panel.bank == 0 ? x.volume : panel.bank == 1 ? x.pan : panel.bank == 2 ? x.x : x.y;
+  }
+  v[337] = panel.bank;
+  v[338] = panel.action;
+  v[339] = panel.confirm;
+  v[340] = panel.copyKind;
+  v[341] = panel.pattern;
+  v[342] = d.source;
+  v[343] = d.destination;
+  e->SetIntArrayRegion(out, 0, e->GetArrayLength(out) >= 344 ? 344 : 320, v);
 }
 // The unmodified reference driver is linked alongside the live player.
 JNI(replay) jint NAME(replay)(JNIEnv *e, jclass, jbyteArray data) {

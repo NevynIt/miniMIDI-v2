@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>miniMIDI Crossing 1.1 • Android quick guide</title>
+<style>body{font:1.1rem/1.5 system-ui,sans-serif;max-width:40em;margin:auto;padding:1em}h1,h2{line-height:1.2}li{margin-bottom:.55em}</style>
+<main><h1>miniMIDI Crossing 1.1</h1>
+<p>Offline guide for Android 8 or later, ARM64 with System WebView. Start with low media volume.</p>
+<h2>Install without losing work</h2>
+<p>In Crossing 1.0, save the current song and export a copy first. Download the APK, then open it in Files. If Android asks, allow installs from that app, return and tap Update or Install. You can turn the permission off afterwards. There is no remote install prompt.</p>
+<p>The same local signature updates Crossing in place. If Android reports a signing conflict, keep the old installation. Pocket stays separate. Its temporary slots and keyboard settings do not migrate. Keep the original WAVs. Use Files to import supported copies.</p>
+<h2>Play a chord with a beat</h2>
+<ol><li>Tap <b>Enable sound</b>. On Play, hold C or Dm7. Release to stop. Tap <b>Kit + Play</b> to activate slot 10 and play the current song. The factory project has a four-hit beat.</li>
+<li>To change the lead, select slot 1, choose Brass below the slots and tap <b>Replace sound</b>. Tap a different slot and <b>Activate</b> to add it. Three program pages and six voices are shared. If full, unload an unused part before retrying.</li>
+<li>Open <b>Track mixer</b> and reduce slot 10 to 45. Mute that row to hear the lead alone. The header Mute silences all speaker output. The song and MIDI keep running.</li></ol>
+<h2>Edit a pattern</h2>
+<p>Stop playback. On APC choose <b>32 steps</b> and turn on Labels. Tap S1 on the top row. Tap a blank numbered pad to add a note. Tap Copy, touch that step, tap Paste and touch the destination twice. The status shows slot, pattern and step. Use Scenes for whole patterns. The separate numbers below the keyboard seek instead of editing.</p>
+<p>In Steps the top four rows follow the beat. The bottom row browses beats when stopped. Drag a dial up or down. Fullscreen shows the landscape APC. Tap Exit to return. Record starts a MIDI take on the selected track. End take before saving.</p>
+<h2>Play a sample or record a loop</h2>
+<p>On Play choose Samples, then Load streams. Hold Wood or Dusk. To play a melody, select slot 15 or 16 on Play. To replace a sound, use Files, pick a destination and choose PCM16 WAV. Load streams again. Use standard mono or stereo PCM16, 4–96 kHz. Files and complete projects are limited to 8 MiB each. Convert Pocket 24-bit material to a separate PCM16 copy first.</p>
+<p>On Tape set two seconds, tap New loop and play a chord. Once looping, tap Overdub to add notes on the next pass. Stop loop before Undo.</p>
+<h2>Save and recover</h2>
+<p>Files → Save As replaces private A or B. Recall opens it stopped. Export MMP makes a portable copy for Open MMP. Use at boot sets a separate startup snapshot. Crossing v1 reloads the factory project. Save before opening anything else.</p>
+<p>The APC Files page uses one temporary slot. Its first column saves, loads the set or loads music. For Macros, capture a mix on row two and recall from the same column on row one. Repeat capture to replace. These snapshots are temporary.</p>
+<p>For a split, use P85 → Load split, then play on either side of C4. Assign MIDI roles in Ports. Panic releases notes. Tap Resume to play again.</p>
+<p>Locking or leaving the app keeps the live session running. <b>Ports → End session</b> stops the service. Stop only halts the sequence. A process kill or reboot loses unsaved edits. Reopen a saved project to recover.</p></main></html>

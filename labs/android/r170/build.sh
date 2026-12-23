@@ -9,7 +9,8 @@ mkdir -p out/{dex,java} assets
 cp deps/reference/Crossing.mmp assets/
 cp deps/app/assets/NDK-libcxx.txt assets/
 cat deps/runtime/vendor/*/LICENSE deps/runtime/vendor/r157/GRIDPICO-LICENSE deps/runtime/vendor/r159/NOTICE.md deps/mmedia/LICENSE deps/reference/LICENSE.txt >assets/NOTICE.txt
-(cd deps; NODE_PATH=/opt/emsdk/upstream/emscripten/node_modules:${NODE_PATH:-} node controller.cjs) >out/apc.js
+cp deps/{controller.cjs,apc-key-25.js} out/
+(cd out; patch -s -p1 <../sweep.patch; NODE_PATH=/opt/emsdk/upstream/emscripten/node_modules:${NODE_PATH:-} node controller.cjs) >out/apc.js
 python3 - <<'PY'
 from pathlib import Path
 html=Path('player.html').read_text()

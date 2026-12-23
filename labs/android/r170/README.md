@@ -1,6 +1,6 @@
-# Crossing v1 for Android · R170
+# miniMIDI Crossing 1.1 for Android · R172
 
-Install **Crossing-arm64-v8a.apk** on Android 8 or later with System WebView. The package is `org.minimidi.crossing` version 1.0, locally test signed. It installs alongside Pocket R154. Only install a build whose SHA-256 matches the [comparison](evidence/comparison.txt). Keep volume low. This was played on a muted Android 9 x86_64 emulator. A phone and a physical controller are still to be tested.
+See the [offline quick guide](Manual.html) for installation, compatibility and examples. The signed ARM64 release updates org.minimidi.crossing version 1.0 with the same key. Pocket remains separate. Only the Crossing player ships. The R170 build record and comparison describe the earlier baseline.
 
 ## Play without a controller
 
@@ -8,7 +8,7 @@ Install **Crossing-arm64-v8a.apk** on Android 8 or later with System WebView. Th
 2. On **P85**, tap **Load split** and **Load kit**. Play the orange and mint keys either side of C4. Enable **Commands** to see Jill's chart. Hold Store and tap a preset. Swipe along the keys to reach the ends. MIDI 48–71 stays playable on the 88-key layout. **Remember** stores a profile by USB vendor and product if assigned, or Local A/B. The project carries its own profile.
 3. On **APC** the second and third routing pads light up. Try the play key below the knobs. Choose Steps and watch the four-row beat change. The 32-step strip stays fixed. Tap a number to seek. Use Library to browse two banks of eight slots. The on-screen APC uses A while connected controllers use B.
 4. **Tape** records MIDI on the APC track. For an audio print choose a duration, tap **New loop**, then play. Once committed, unload the source, activate another part and arm **Overdub**. Stop the loop before **Undo**. **Load streams** enables the Wood hit and Dusk stream on slots 15 and 16. The project supplies these independently of the three synth pages.
-5. On **Files**, Save As writes a private A or B snapshot. Use at boot writes a separate startup snapshot. Recall or open a project to return stopped. Use Export MMP to take a copy elsewhere. Export before uninstalling or changing signing keys. If a file is refused, check the message and restore a complete copy. Crossing v1 restores the factory song. Press Panic, then Resume to clear a performance. Mute sound ends the service.
+5. On **Files**, Save As writes a private A or B snapshot. Use at boot writes a separate startup snapshot. Recall or open a project to return stopped. Use Export MMP to take a copy elsewhere. Export before uninstalling or changing signing keys. If a file is refused, check the message and restore a complete copy. Crossing v1 restores the factory song. Press Panic, then Resume to clear a performance. Mute silences the output while transport and MIDI continue.
 
 **Imports.** Pick a local mono/stereo PCM16 WAV, 4–96 kHz, canonical or R142 aligned. Alternatively choose a loose SoundFont or an R161 library MMP with its relative assets. For example, use the included deps/Full.mmp with Dusk.dspreset, Light.sf2 preset 2 or Ready/Prepared.dspreset. This adapter prints a single root at C4, velocity 103, with release at 3.6 s and a 4 s limit. It does not convert an entire multi-zone bank. The new WAV replaces Wood or Dusk in memory. Load streams to hear it. Files and saved projects are capped at 8 MiB each. Preserve the originals.
 
@@ -18,7 +18,7 @@ Enable sound for USB discovery. In **Ports** select the displayed Android ID and
 
 The Android MIDI service exposes four inputs and sixteen outputs. Connect an external app to Crossing Keys, P85 or the APC B pair. Patchbay output is distinct from APC lights and P85 outputs 2–15. P85 output 2 also mirrors to the assigned piano. In Ports set channel 1 to destinations `1,2` for two slots, or map a slot to output channels. Source 0 maps System. MIDI Thru preserves channels. Adjust six mono links into stereo Main independently. These are the Crossing project's rack, samples and return pairs. No input monitoring is enabled.
 
-Default backgrounding stops sound. For controller play turn on **Keep playing with screen off** in Ports before leaving the activity. A media playback service holds a partial wake lock until mute, task removal or audio focus loss. Stop from the app or the notification if available. On a focus loss enable again manually. No microphone, Internet or broad storage permissions. No startup auto-play.
+Enable sound starts a foreground playback service with a partial wake lock. Ports → End session or the notification ends playback. Focus loss silences output. Returning to a running service keeps edits. A fresh process loads Boot or the factory project stopped.
 
 ## Offline build and checks
 
@@ -54,12 +54,14 @@ adb install -r out/controller.apk
 adb install -r out/Crossing-x86_64.apk
 adb shell am start -W -n org.minimidi.crossing/.Main
 sleep 8
-bash session.sh
-bash lifecycle.sh
+# R170 session.sh and lifecycle.sh are historical coordinate replays.
+# For R172 use the guide to change slot 1 to Brass, adjust level and add a step.
+# Start Kit + Play. Mute, lock, background, recreate and unmute. Compare dumps.
+adb shell dumpsys activity service org.minimidi.crossing/.Audio
 adb emu kill
 ```
 
-Probe.java runs through ART app_process and the exact JNI shared object from the x86_64 APK. It exercises the pinned replay in an isolated workspace and then drives the live adapter. exchange.cjs edits the Android project with R164 Node WASM. A new ART process reopens the result. Client.java is a separate Android app used only for the screen-off test. The session script tests the installed UI and service. See the [build record](build-record.md) for the evidence and gaps.
+Probe.java runs through ART app_process and the exact JNI shared object from the x86_64 APK. It exercises the pinned replay in an isolated workspace and then drives the live adapter. exchange.cjs edits the Android project with R164 Node WASM. A new ART process reopens the result. Client.java is a separate Android app used only for the screen-off test. The R170 coordinate scripts predate the new controls and mute behaviour. See the [build record](build-record.md) for the evidence and gaps.
 
 ## Implementation
 

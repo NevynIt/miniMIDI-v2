@@ -32,6 +32,11 @@ nav button,.row button{flex:1}nav button{background:none;border:0;border-bottom:
 #readout{font-weight:650;font-size:20px;margin-top:3px}#readout span{color:var(--mint)}
 #foot{border-top:1px solid var(--line);margin-top:16px;padding-top:10px}
 @media(max-width:400px){body{padding:0 8px 25px}.tag{font-size:9px}button{padding:4px 6px;font-size:13px}nav button{font-size:12px}.grid button{font-size:12px}}
+.full #deck{position:fixed;top:0;left:0;width:100vw;height:100vh;overflow:hidden;background:#10181c;z-index:5}
+.full #wide{position:fixed;right:0;bottom:0;z-index:6}
+apc-key-25{display:block;transform-origin:top left}
+#channels input{width:32%}#channels span{font-size:12px;width:30%}
+#chords button{touch-action:none;-webkit-user-select:none;user-select:none}
 </style></head>
 <body>
 <header><button id="brand"><svg viewBox="0 0 26 26"><rect x="1" y="9" width="4" height="10" rx="2"/><rect x="8" y="2" width="4" height="22" rx="2"/><rect x="15" y="5" width="4" height="16" rx="2"/><rect x="22" y="10" width="4" height="7" rx="2"/></svg>miniMIDI <span class="tag">Crossing</span></button><button id="sound" class="primary">Enable sound</button></header>
@@ -43,7 +48,7 @@ nav button,.row button{flex:1}nav button{background:none;border:0;border-bottom:
 <div class="panel"><small id="head"></small><div id="readout"></div></div>
 <div id="manual" class="keys"></div>
 <div class="row"><button id="down">− Octave</button><small id="octave">C4</small><button id="up">+ Octave</button></div>
-<h2>Instrument slots</h2>
+<div class="grid" id="chords"></div><div class="row"><button id="backing">Kit + Play</button><button id="levels">Track mixer</button><button id="samples">Samples</button></div><h2>Instrument slots</h2>
 <div id="slots" class="grid"></div>
 <div class="row"><button id="load">Activate</button><button id="unload">Unload</button><button id="solo">Only this</button></div>
 <div class="row"><select id="instrument"></select><button id="apply">Replace sound</button></div>
@@ -51,7 +56,10 @@ nav button,.row button{flex:1}nav button{background:none;border:0;border-bottom:
 </section>
 <section hidden>
 <div class="row"><select id="page"></select><small id="position"></small></div>
-<apc-key-25></apc-key-25>
+<div><button id="labels">Labels</button><button id="wide">Fullscreen</button><button id="rec">Record</button><button id="levelsAPC">Mixer</button></div>
+<div id="edits" hidden><button id="copy">Copy</button><button id="paste">Paste</button><span id="where" role="status"></span></div>
+<div id="deck"><apc-key-25></apc-key-25></div>
+<p id="help"></p>
 <div id="steps"></div><p>Tap a step to seek. Gold marks the four-row window. The full view stays in place. Shift opens Pages on the panel.</p>
 </section>
 <section hidden>
@@ -80,8 +88,8 @@ nav button,.row button{flex:1}nav button{background:none;border:0;border-bottom:
 </section>
 <section hidden>
 <h2>Controller session</h2>
-<label><input type="checkbox" id="background"> Keep playing with screen off</label>
-<p>Enable sound before locking. The playback notification can mute the session. A focus loss stops sound.</p>
+<button id="end">End session</button>
+<p>Enable sound before locking. Playback and MIDI continue in the background. End session stops the service.</p>
 <pre id="usb"></pre>
 <label>ID <input type="number" id="id" min="0" value="0"></label><select id="role"><option value="101">Keys</option><option value="104">P85</option><option value="105">APC B</option><option value="0">Unassign</option></select><button id="assign">Assign USB</button>
 <p>Touch uses APC A. Crossing virtual inputs are Keys, P85, APC B keys and panel. A USB assignment takes that role until removal. APC B feedback goes to its lights output.</p>
@@ -110,5 +118,6 @@ nav button,.row button{flex:1}nav button{background:none;border:0;border-bottom:
 <button id="library">Choose SF2 or library MMP</button>
 <p>Print one C4 sample up to four seconds. For a loose SF2 choose a preset number. Decent Sampler needs an R161 library with its referenced samples.</p></details>
 </section>
+<details id="mixer"><summary>Track mixer</summary><p>APC slots • 0–127. Activate unloaded parts on Play.</p><div id="channels"></div></details>
 <div id="foot"><small id="stats"></small></div>
 <script>/*out/apc.js*/</script><script>/*player.js*/</script></body></html>
