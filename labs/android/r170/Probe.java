@@ -84,7 +84,7 @@ public class Probe {
         call(12, 1, 60, 0);
         call(10, 10, -1, 0);
         call(10, 2, -1, 0);
-        require(!cmd(10, 3, -1, 0) && state()[3] == 515);
+        require(cmd(10, 3, -1, 0) && state()[3] == 519);
         call(13, 48, 100, 0);
         require(state()[32] == 2);
         call(13, 48, 0, 0);

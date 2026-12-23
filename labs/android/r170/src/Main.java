@@ -25,6 +25,16 @@ public final class Main extends Activity {
     private File local(String name) {
         return new File(getFilesDir(), name + ".mmp");
     }
+    private static final String[] songs={"Glass-Harbour","Moon-Kite","Red-Line","Drum-Room"};
+    private boolean song(int index) throws IOException {
+        if(index<0||index>=songs.length)return false;
+        byte[] image=Engine.read(getAssets().open(songs[index]+".mmp"));
+        synchronized(Engine.class){
+            if(!install(image,0,null,0)||!Engine.cmd(31,0,0,0))return false;
+            Audio.notice=songs[index].replace('-', ' ')+" · press Play";
+            return true;
+        }
+    }
     private byte[] builtIn() throws IOException {
         return Engine.read(getAssets().open("Crossing.mmp"));
     }
@@ -66,7 +76,7 @@ public final class Main extends Activity {
         super.onCreate(b);
         if (!initialized) {
             try {
-                if (!install(builtIn(), 0, null, 0))
+                if (!Engine.bank(Engine.read(getAssets().open("Pocket.pcm"))) || !song(0))
                     throw new IOException("Factory project invalid");
                 initialized = true;
                 if (local("Boot").exists() && !install(read("Boot"), 0, null, 0))
@@ -117,7 +127,13 @@ public final class Main extends Activity {
             finish();
         }
     }
+    // View selection belongs to this process, never to the saved song.
+    private static volatile String selection = "";
     private final class Controls {
+        @JavascriptInterface
+        public String selected() { return selection; }
+        @JavascriptInterface
+        public void select(String current) { selection = current; }
         private final int[] state = new int[344];
         private final byte[] lamps = new byte[293];
         @JavascriptInterface
@@ -253,13 +269,20 @@ public final class Main extends Activity {
         files.execute(() -> {
             try {
                 String slot = destination == 1 ? "A" : "B";
-                if (op == 4) {
+                if (op == 6) {
+                    if(!song(destination))Audio.notice="Song unavailable";
+                } else if (op == 4) {
                     InputStream in = getContentResolver().openInputStream(uri);
                     if (in == null)
                         throw new IOException("No input");
-                    if (install(Engine.read(in), destination, bank, preset))
-                        Audio.notice =
-                            destination == 0 ? "Opened stopped" : "Imported · enable streams to play";
+                    if (install(Engine.read(in), destination, bank, preset)) {
+                        if(destination==0)Audio.notice="Opened stopped";
+                        else {
+                            int mask=Engine.state()[13] | (1 << (destination-15));
+                            if(Engine.cmd(4,mask,0,0))Audio.notice="Imported · play slot "+destination;
+                            else Audio.notice="Imported · release held keys and load streams";
+                        }
+                    }
                 } else if (op == 5) {
                     try (OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
                         if (out == null)

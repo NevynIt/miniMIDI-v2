@@ -37,6 +37,14 @@ nav button,.row button{flex:1}nav button{background:none;border:0;border-bottom:
 apc-key-25{display:block;transform-origin:top left}
 #channels input{width:32%}#channels span{font-size:12px;width:30%}
 #chords button{touch-action:none;-webkit-user-select:none;user-select:none}
+#hits button,#padGrid button{touch-action:none;user-select:none;-webkit-user-select:none}
+#hits button{height:76px;font-size:16px}
+#banks,#padGrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+#banks button,#padGrid button{padding:1px;font-size:11px;overflow-wrap:anywhere}
+#padGrid button{min-height:54px}
+#hits .hit,#padGrid .hit{box-shadow:inset 0 0 0 3px white;background:#23604d}
+[hidden]{display:none!important}
+#song{flex:2}
 </style></head>
 <body>
 <header><button id="brand"><svg viewBox="0 0 26 26"><rect x="1" y="9" width="4" height="10" rx="2"/><rect x="8" y="2" width="4" height="22" rx="2"/><rect x="15" y="5" width="4" height="16" rx="2"/><rect x="22" y="10" width="4" height="7" rx="2"/></svg>miniMIDI <span class="tag">Crossing</span></button><button id="sound" class="primary">Enable sound</button></header>
@@ -45,20 +53,22 @@ apc-key-25{display:block;transform-origin:top left}
 <div class="row"><button id="start">▶ Play</button><button id="stop">Stop</button><button id="panic">Panic</button><button id="resume">Resume</button></div>
 <div id="notice" role="status"></div>
 <section>
+<div class="row"><button id="drumView">Drums</button><button id="backing">Kit + Play</button><button id="levels">Mixer</button><button id="samples">Samples</button></div>
 <div class="panel"><small id="head"></small><div id="readout"></div></div>
-<div id="manual" class="keys"></div>
+<div id="drums" hidden><div id="hits" class="grid"></div><small>Kit bank</small><div id="banks"></div><button id="drumRec">Record drums</button></div>
+<div id="keyboard"><div id="manual" class="keys"></div>
 <div class="row"><button id="down">− Octave</button><small id="octave">C4</small><button id="up">+ Octave</button></div>
-<div class="grid" id="chords"></div><div class="row"><button id="backing">Kit + Play</button><button id="levels">Track mixer</button><button id="samples">Samples</button></div><h2>Instrument slots</h2>
+<div class="grid" id="chords"></div></div>
+<div class="row"><select id="song" aria-label="Built-in song"><option>Glass Harbour · 104</option><option>Moon Kite · 86</option><option>Red Line · 132</option><option>Drum Room · 98</option></select><button id="songLoad">Open song</button></div><h2>Instrument slots</h2>
 <div id="slots" class="grid"></div>
 <div class="row"><button id="load">Activate</button><button id="unload">Unload</button><button id="solo">Only this</button></div>
 <div class="row"><select id="instrument"></select><button id="apply">Replace sound</button></div>
-<details><summary>Voice sharing</summary><label>Reserve <input type="number" id="min" value="0" min="0" max="6"></label> <label>Limit <input type="number" id="max" value="6" min="0" max="6"></label><button id="limits">Apply</button><p>Reserve zero to share all six voices. Equal values make a fixed allocation.</p></details>
 </section>
 <section hidden>
 <div class="row"><select id="page"></select><small id="position"></small></div>
-<div><button id="labels">Labels</button><button id="wide">Fullscreen</button><button id="rec">Record</button><button id="levelsAPC">Mixer</button></div>
+<div><button id="gridView">Grid</button><button id="labels">Labels</button><button id="wide">Fullscreen</button><button id="rec">Record</button><button id="levelsAPC">Mixer</button></div>
 <div id="edits" hidden><button id="copy">Copy</button><button id="paste">Paste</button><span id="where" role="status"></span></div>
-<div id="deck"><apc-key-25></apc-key-25></div>
+<div id="padGrid" hidden></div><div id="deck"><apc-key-25></apc-key-25></div>
 <p id="help"></p>
 <div id="steps"></div><p>Tap a step to seek. Gold marks the four-row window. The full view stays in place. Shift opens Pages on the panel.</p>
 </section>
@@ -80,7 +90,7 @@ apc-key-25{display:block;transform-origin:top left}
 <h2>Score</h2><div class="row"><button id="record">Record MIDI</button><button id="seek">Rewind</button></div>
 <p id="score"></p>
 <h2>Audio loop</h2><div class="panel" id="tape"></div>
-<div class="row"><label>Seconds <input id="seconds" type="number" min="1" max="8" value="4"></label><button id="print">New loop</button></div>
+<div class="row"><label>Seconds <input id="seconds" type="number" min="1" value="4"></label><button id="print">New loop</button></div>
 <div class="grid"><button id="loop">Play loop</button><button id="halt">Stop loop</button><button id="dub">Overdub</button><button id="undo">Undo</button></div>
 <p>Start a new loop, then play. Overdub joins at the next wrap. Stop the loop before Undo. Save As keeps the committed takes.</p>
 <h2>Sample players</h2><div class="row"><button id="streams">Load streams</button><button id="free">Unload both</button></div>
@@ -110,8 +120,8 @@ apc-key-25{display:block;transform-origin:top left}
 <div class="row"><button id="open">Open MMP</button><button id="export">Export MMP</button></div>
 <p>Save As replaces the selected local copy. Use at boot keeps a separate snapshot. Opening a project stops playback. External files stay unchanged.</p>
 <h2>Import a sample</h2>
-<select id="target"><option value="15">15 · Wood</option><option value="16">16 · Dusk</option></select><button id="wave">PCM16 WAV</button>
-<p>Import replaces the selected section in memory. Load streams on Tape to play it. Maximum file and project size 8 MiB each.</p>
+<select id="target"><option value="15">15 · Wood</option><option value="16">16 · Dusk</option></select><button id="wave">PCM WAV</button>
+<p>Import replaces the selected section in memory. Choose mono or stereo 16/24-bit PCM, 4–192 kHz. Play the imported sample on slot 15 or 16.</p>
 <details><summary>SoundFont and Decent Sampler</summary>
 <label>Section in library MMP <input id="bank" value="Dusk.dspreset"></label>
 <label>Preset <input id="preset" type="number" value="0" min="0"></label>

@@ -7,6 +7,7 @@ final class Engine {
     static {
         System.loadLibrary("crossing");
     }
+    static synchronized native boolean bank(byte[] pcm);
     static synchronized native boolean open(byte[] data, int slot, String bank, int preset);
     static synchronized native byte[] save();
     static synchronized native byte[] profile(long id);
@@ -23,8 +24,6 @@ final class Engine {
         try (InputStream s = input; ByteArrayOutputStream d = new ByteArrayOutputStream()) {
             byte[] buf = new byte[32768];
             for (int n; (n = s.read(buf)) != -1;) {
-                if (d.size() + n > 8388608)
-                    throw new IOException("File exceeds 8 MiB");
                 d.write(buf, 0, n);
             }
             return d.toByteArray();

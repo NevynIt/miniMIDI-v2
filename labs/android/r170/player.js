@@ -1,7 +1,7 @@
 'use strict';
 const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
 const apc=$('apc-key-25'),pad=$('#strip'),api=window.Crossing;
-const sounds=['Tines','Script','Brass','Cascade','Velvet','Kit','Hybrid','Custom'];
+const sounds=['Tines','Script','Brass','Cascade','Velvet','Kit','Hybrid','Custom','Bass','Reed','Pad','Lead','Bell','Pluck','Organ','Glass'];
 const labels=['','Lower','Store','Upper','Preset','Output','Channel','Bank low','Bank high','Voice −','Voice +','Reset pitch','−12','+12','−1','+1','Scale','Value','Arp','Phrase','Drums','Beat','Click','Meter','Tempo','Time','Accent','Page','Kit −','Kit +','Drum','Silent'];
 const names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 const held=new Map();
@@ -29,6 +29,7 @@ function hold(b,press){
   b.onclick=e=>{if(!e.detail)press()()}
 }
 function releaseTouches(){
+  for(const touch of Array.from(fingers.values()))touch.release();
   for(const key of Array.from(held.keys()))key.onpointerup();
   apc.releaseAll()
 }
@@ -48,7 +49,7 @@ let muted=false;
 click('sound',()=>state[1]?api.mute(!muted):api.sound(true));
 click('end',()=>{releaseTouches();api.sound(false)});
 click('rec',()=>send(25,state[11]));
-click('backing',()=>send(3,2));
+click('backing',()=>{kitReady();send(3,2)});
 for(const id of ['levels','levelsAPC'])click(id,()=>{
   $('#mixer').open=true;$('#mixer').scrollIntoView();
 });
@@ -57,6 +58,7 @@ click('start',()=>send(3,1));click('stop',()=>send(3,0));
 click('panic',()=>{releaseTouches();send(1)});click('resume',()=>send(2));
 const contacts=new Map();
 function local(s,n){
+  if(!(state[3]&(1<<s-1)))send(10,s,-1);
   const id=s*128+n;
   if(!contacts.has(id))send(12,s,n,101);
   contacts.set(id,(contacts.get(id)||0)+1);
@@ -74,21 +76,30 @@ for(let i=0;i<=12;i++){
   hold(b,()=>local(slot,(oct+1)*12+i))
 }
 click('down',()=>oct=Math.max(0,oct-1));click('up',()=>oct=Math.min(8,oct+1));
-for(let i=1;i<=16;i++)button('#slots',i,()=>{slot=i;updateLimits()});
-function updateLimits(){
-  $('#min').value=state[271+slot];$('#max').value=state[287+slot];
-  if(state[255+slot]<7)$('#instrument').value=state[255+slot]
+for(let i=1;i<=16;i++)button('#slots',i,()=>{
+  choose(i);
+  if(i===10&&state[265]===5)showDrums(true);
+  else if(!$('#drums').hidden)showDrums(false);
+});
+function syncInstrument(){
+  if(state[255+slot]!==7)$('#instrument').value=state[255+slot]
 }
-sounds.slice(0,7).forEach((s,i)=>$('#instrument').add(new Option(s,i)));
+sounds.forEach((s,i)=>{if(i!==7)$('#instrument').add(new Option(s,i))});
 click('load',()=>send(10,slot,-1));click('unload',()=>send(10,slot,-2));
-click('apply',()=>send(10,slot,$('#instrument').value));click('solo',()=>send(10,slot,-1,1));
-click('limits',()=>send(11,slot,$('#min').value,$('#max').value));
+click('apply',()=>{
+  releaseTouches();
+  if(slot===10&&+$('#instrument').value!==5&&!$('#drums').hidden){
+    $('#drums').hidden=true;$('#keyboard').hidden=false;text($('#drumView'),'Drums')
+  }
+  send(10,slot,$('#instrument').value);
+});click('solo',()=>send(10,slot,-1,1));
+
 'MIDI|Audio|Mixer|Scenes|Steps|Play|Device|Files|FX|Macros|Edit|32 steps|Pages|Name|Library'.split('|').forEach((s,i)=>$('#page').add(new Option(s,i)));
 $('#page').onchange=e=>send(19,0,e.target.value);
 apc.addEventListener('midioutput',e=>send(102+e.detail.cable,...e.detail.bytes));
 for(let i=0;i<32;i++)button('#steps',i+1,()=>send(6,i));
 click('commands',()=>send(14,!state[24]));click('pedal',()=>send(15,!state[25]));
-click('lights',()=>send(16,!state[38]));click('kit',()=>send(10,10,-1));
+click('lights',()=>send(16,!state[38]));click('kit',kitReady);
 click('release',()=>{releaseTouches();send(18)});
 click('split',()=>{send(10,1,-1);send(10,2,-1)});
 click('remember',()=>api.profile(+$('#profileId').value,true));
@@ -145,6 +156,85 @@ function piano(s){
   text($('#hands'),(s[26]?'Upper':'Lower')+' selected · programs '+s[39]+' / '+s[40]+' · split '+note(s[22])+(s[28]?' · Click':'')+(s[29]?' · Drums':''));
   hit($('#commands'),s[24]);hit($('#pedal'),s[25]);hit($('#lights'),s[38])
 }
+const drumNames=['Kick','Tick','Snare','Clap','Low','Tom','Hat','Air'];
+const fingers=new Map();
+function sweep(parent,start){
+  const root=$(parent);
+  function release(id){
+    const touch=fingers.get(id);
+    fingers.delete(id);
+    if(!touch)return;
+    if(touch.end)touch.end();
+    if(touch.el && !Array.from(fingers.values()).some(t=>t.el===touch.el))touch.el.classList.remove('hit');
+  }
+  function move(e,el){
+    const id=e.pointerId,old=fingers.get(id);
+    if(old&&old.el===el)return;
+    release(id);
+    const touch={el,release:()=>release(id)};
+    fingers.set(id,touch);
+    if(!el)return;
+    el.classList.add('hit');
+    touch.end=start(+el.dataset.index);
+  }
+  root.onpointerdown=e=>{
+    const el=e.target.closest('button');
+    if(!el||e.button!==0)return;
+    e.preventDefault();root.setPointerCapture(e.pointerId);move(e,el)
+  };
+  root.onpointermove=e=>{
+    if(!fingers.has(e.pointerId))return;
+    const hit=document.elementFromPoint(e.clientX,e.clientY);
+    move(e,hit&&root.contains(hit)?hit.closest('button'):null);
+  };
+  root.onpointerup=root.onpointercancel=root.onlostpointercapture=e=>release(e.pointerId);
+  root.oncontextmenu=e=>e.preventDefault();
+  Array.from(root.children).forEach((el,i)=>{
+    el.dataset.index=i;
+    el.onclick=e=>{if(!e.detail)start(i)()};
+  });
+}
+function choose(i){
+  slot=i;
+  if(!(state[3]&(1<<i-1)))send(10,i,-1);
+  syncInstrument();
+}
+function kitReady(){
+  if(state[265]!==5)send(10,10,5);
+  else if(!(state[3]&512))send(10,10,-1);
+}
+function showDrums(on){
+  releaseTouches();
+  $('#drums').hidden=!on;
+  $('#keyboard').hidden=on;
+  text($('#drumView'),on?'Keyboard':'Drums');
+  if(!on&&slot===10)choose(1);
+  if(on){kitReady();slot=10;syncInstrument()}
+}
+click('drumView',()=>showDrums($('#drums').hidden));
+for(let i=0;i<8;i++)button('#banks',i+1,()=>send(30,i));
+for(const name of drumNames)button('#hits',name);
+sweep('#hits',i=>{kitReady();return local(10,36+i)});
+click('drumRec',()=>send(25,0));
+click('songLoad',()=>{
+  if(confirm('Open this song? Unsaved edits in the current project will be lost.')){
+    showDrums(false);slot=1;file(6,$('#song').selectedIndex)
+  }
+});
+function gridMode(on){
+  releaseTouches();
+  $('#deck').hidden=on;$('#padGrid').hidden=!on;
+  $('#wide').hidden=on;$('#labels').hidden=on;
+  text($('#gridView'),on?'APC':'Grid');
+  last='';panelKey='';
+}
+click('gridView',()=>gridMode($('#padGrid').hidden));
+for(let i=0;i<40;i++)button('#padGrid',i+1);
+sweep('#padGrid',i=>{
+  const n=(4-(i>>3))*8+i%8;
+  send(103,144,n,127);return ()=>send(103,128,n,0)
+});
+
 const tracks=[10,2,1,3,4,5,6,7];
 for(const [name,keys] of [['Dm7',[2,5,9,12]],['G7',[-5,-1,2,5]],['Cmaj7',[0,4,7,11]],['Am7',[-3,0,4,7]]]){
   hold(button('#chords',name),()=>{
@@ -167,7 +257,9 @@ const channels=tracks.map((id,i)=>{
   }
 });
 function fit(){
-  apc.style.transform=document.body.classList.contains('full')?'scale('+Math.min(1,(innerHeight-49)/apc.offsetHeight)+')':'';
+  const scale=Math.min(1,(innerHeight-48)/apc.offsetHeight);
+  apc.style.transform=document.body.classList.contains('full')?
+    'translateX('+Math.max(0,(innerWidth-apc.offsetWidth*scale)/2)+'px) scale('+scale+')':'';
 }
 window.addEventListener('resize',fit);
 click('wide',()=>{
@@ -204,12 +296,13 @@ function padName(s,i){
 }
 let panelKey='';
 function controls(s){
-  const key=[showLabels,s[8],s[10],s[11],s[12],s.slice(329)].join();
+  const key=[showLabels,s[45],s[8],s[10],s[11],s[12],s.slice(329)].join();
   if(key===panelKey)return;
   panelKey=key;
   const root=apc.shadowRoot;
   root.querySelectorAll('.pad .cap').forEach((el,i)=>{
     const label=padName(s,i);
+    text($('#padGrid').children[i],label);
     text(el,showLabels?label:'');
     el.style.color='#111';el.style.textShadow='0 0 2px white';
     el.parentElement.setAttribute('aria-label',label||'Unused');
@@ -235,18 +328,38 @@ function controls(s){
     11:'Top row selects a slot. Four rows below edit steps 1–32.'
   })[s[10]]||'Drag knobs vertically. Shift opens Pages.');
 }
+let selected=api.selected();
 function paint(){
   if(document.hidden)return;
   const [s,lamps,peak,underruns,msg,usb,silent]=JSON.parse(api.snapshot());
   const first=!state.length;state=s;
-  if(first)updateLimits();
+  if(first||+$('#instrument').dataset.applied!==s[255+slot]){
+    syncInstrument();$('#instrument').dataset.applied=s[255+slot]
+  }
+  if(view===0&&!$('#drums').hidden){
+    Array.from($('#banks').children).forEach((b,i)=>hit(b,s[45]===i));
+    text($('#drumRec'),s[30]>=0?'End take':'Record drums');
+  }
+  if(first && selected){
+    const previous=JSON.parse(selected);
+    slot=previous.slot;oct=previous.oct;
+    tab(previous.view);
+    if(previous.drums){
+      $('#drums').hidden=false;$('#keyboard').hidden=true;text($('#drumView'),'Keyboard');
+    }
+    if(previous.grid)gridMode(true);
+    if(previous.labels)$('#labels').click();
+    syncInstrument();
+  }
+  const screen=JSON.stringify({view,slot,oct,labels:showLabels,grid:!$('#padGrid').hidden,drums:!$('#drums').hidden});
+  if(screen!==selected){api.select(screen);selected=screen}
   muted=silent;
   text($('#sound'),s[1]?(muted?'Unmute':'Mute'):'Enable sound');
   if($('#mixer').open)channels.forEach(update=>update(s));
   text($('#rec'),s[30]>=0?'End take':'Record');
   $('#level i').style.width=Math.min(100,peak/120)+'%';
   text($('#notice'),msg);hit($('#start'),s[6]);hit($('#resume'),s[2]);
-  text($('#stats'),'48 kHz stereo · '+s[5]+'/6 voices · '+s[4]+'/3 pages · '+underruns+' underruns');
+  text($('#stats'),'48 kHz stereo · '+s[5]+' voices · '+s[4]+' instruments · '+underruns+' underruns');
   if(view===0){
     text($('#octave'),'C'+oct);
     text($('#head'),'Slot '+slot+' · '+((s[3]&(1<<slot-1))?'Active':'Unloaded')+' · Generation '+s[19]);
@@ -261,6 +374,11 @@ function paint(){
     if(last!==lamps){
       const f=Uint8Array.from(atob(lamps),c=>c.charCodeAt(0));
       for(let i=0;i<220;i+=4)apc.receive(apc.ports.feedback,[f[i+1],f[i+2],f[i+3]]);
+      Array.from($('#padGrid').children).forEach((el,i)=>{
+        const led=apc.led((4-(i>>3))*8+i%8);
+        el.style.background=led&&led.color?led.color:'';
+        el.style.color=led&&led.color?'#111':'';
+      });
       apc.setKeyLights(f.subarray(220));last=lamps
     }
     controls(s);$('#page').value=s[10];

@@ -1,16 +1,16 @@
-# miniMIDI Crossing 1.1 for Android · R172
+# miniMIDI Crossing 1.2 for Android · R173
 
-See the [offline quick guide](Manual.html) for installation, compatibility and examples. The signed ARM64 release updates org.minimidi.crossing version 1.0 with the same key. Pocket remains separate. Only the Crossing player ships. The R170 build record and comparison describe the earlier baseline.
+See the [offline quick guide](Manual.html) for installation, compatibility and examples. The signed ARM64 release updates org.minimidi.crossing versions 1.0 and 1.1 with the same key. Pocket remains separate. Only the Crossing player ships. The R170 build record and comparison describe the earlier baseline.
 
 ## Play without a controller
 
-1. Open **Play**, tap **Enable sound**, hold C4 and watch the mint meter. Tap a slot to target the local keyboard. Use **Activate**, **Unload** or **Only this** explicitly. Three program pages and six synth voices are available. Voice sharing sets the guaranteed minimum and ceiling.
+1. Open **Play**, tap **Enable sound**, hold C4 and watch the mint meter. Tap a slot to target the local keyboard. Use **Activate**, **Unload** or **Only this** explicitly. Choose Drums for eight banks of eight pads. Open song loads one of four arrangements. Voices grow on demand across the 16 project slots.
 2. On **P85**, tap **Load split** and **Load kit**. Play the orange and mint keys either side of C4. Enable **Commands** to see Jill's chart. Hold Store and tap a preset. Swipe along the keys to reach the ends. MIDI 48–71 stays playable on the 88-key layout. **Remember** stores a profile by USB vendor and product if assigned, or Local A/B. The project carries its own profile.
 3. On **APC** the second and third routing pads light up. Try the play key below the knobs. Choose Steps and watch the four-row beat change. The 32-step strip stays fixed. Tap a number to seek. Use Library to browse two banks of eight slots. The on-screen APC uses A while connected controllers use B.
-4. **Tape** records MIDI on the APC track. For an audio print choose a duration, tap **New loop**, then play. Once committed, unload the source, activate another part and arm **Overdub**. Stop the loop before **Undo**. **Load streams** enables the Wood hit and Dusk stream on slots 15 and 16. The project supplies these independently of the three synth pages.
+4. **Tape** records MIDI on the APC track. For an audio print choose a duration, tap **New loop**, then play. Once committed, unload the source, activate another part and arm **Overdub**. Stop the loop before **Undo**. **Load streams** enables the Wood hit and Dusk stream on slots 15 and 16. The project supplies these alongside the synth parts.
 5. On **Files**, Save As writes a private A or B snapshot. Use at boot writes a separate startup snapshot. Recall or open a project to return stopped. Use Export MMP to take a copy elsewhere. Export before uninstalling or changing signing keys. If a file is refused, check the message and restore a complete copy. Crossing v1 restores the factory song. Press Panic, then Resume to clear a performance. Mute silences the output while transport and MIDI continue.
 
-**Imports.** Pick a local mono/stereo PCM16 WAV, 4–96 kHz, canonical or R142 aligned. Alternatively choose a loose SoundFont or an R161 library MMP with its relative assets. For example, use the included deps/Full.mmp with Dusk.dspreset, Light.sf2 preset 2 or Ready/Prepared.dspreset. This adapter prints a single root at C4, velocity 103, with release at 3.6 s and a 4 s limit. It does not convert an entire multi-zone bank. The new WAV replaces Wood or Dusk in memory. Load streams to hear it. Files and saved projects are capped at 8 MiB each. Preserve the originals.
+**Imports.** Pick a local mono/stereo PCM16 or PCM24 WAV, 4–192 kHz, canonical or R142 aligned. Alternatively choose a loose SoundFont or an R161 library MMP with its relative assets. For example, use the included deps/Full.mmp with Dusk.dspreset, Light.sf2 preset 2 or Ready/Prepared.dspreset. This adapter prints a single root at C4, velocity 103, with release at 3.6 s and a 4 s limit. It does not convert an entire multi-zone bank. The new WAV replaces Wood or Dusk in memory. Load streams to hear it. Large files require enough memory for decoding and project copies. Preserve the originals.
 
 ## MIDI and lifecycle
 
@@ -72,3 +72,8 @@ Adapted from Jill's Pocket Android prototype and the R154 WebView fixes at c9a3c
 For the WAV picker check, put deps/reference/Wood.wav in the disposable emulator's Downloads as R170-Wood.wav. Choose Files → PCM16 WAV → Downloads and tap that file. Enable sound, open Tape, load streams, and hold Wood and Dusk in turn. Use `adb shell dumpsys activity service org.minimidi.crossing/.Audio` to read digital peak and event counters. Mute afterward.
 
 Run `bash bundle.sh /absolute/new/folder` after recording the results and committing. The export contains both signed packages under out/, the controller test APK, JNI comparison outputs, sources, pinned dependencies, screenshots and checksums. Run `sha256sum --quiet -c SHA256SUMS && python3 verify.py` before rebuilding. The signature key stays on the build host.
+
+
+## Android 1.2 checks
+
+Run `bash host.sh` and `bash mobile-test.sh` here. The first checks the Crossing reference replay. The second exercises the bundled bank, arrangements, larger recordings and dynamic voices. The Android build applies mobile-runtime.py to the shared player locally. The bundled Pocket tones use pitched C4 recordings. Older players can substitute other sounds or reject larger projects. Back up originals. Android memory, processing time and MMP field sizes still apply.
