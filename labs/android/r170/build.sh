@@ -8,15 +8,15 @@ umask 077
 export TZ=UTC
 mkdir -p out/{dex,java} assets
 cp deps/reference/Crossing.mmp assets/
-cp content/*.mmp assets/
+cp content/*.mmp content/GM/*.sf2 content/GM/GPL-2.txt assets/
 python3 bank.py
 cp deps/app/assets/NDK-libcxx.txt assets/
-cat deps/runtime/vendor/*/LICENSE deps/runtime/vendor/r157/GRIDPICO-LICENSE deps/runtime/vendor/r159/NOTICE.md deps/mmedia/LICENSE deps/reference/LICENSE.txt content/LICENSE.txt >assets/NOTICE.txt
+cat deps/runtime/vendor/*/LICENSE deps/runtime/vendor/r157/GRIDPICO-LICENSE deps/runtime/vendor/r159/NOTICE.md deps/mmedia/LICENSE deps/reference/LICENSE.txt content/LICENSE.txt content/GM/NOTICE.txt >assets/NOTICE.txt
 cp deps/{controller.cjs,apc-key-25.js} out/
 (cd out; patch -s -p1 <../sweep.patch; NODE_PATH=/opt/emsdk/upstream/emscripten/node_modules:${NODE_PATH:-} node controller.cjs) >out/apc.js
 python3 - <<'PY'
 from pathlib import Path
-html=Path('player.html').read_text()
+html=Path('player.html').read_text().replace('<!--gm-->',Path('out/gm.html').read_text())
 for f in ['out/apc.js','player.js','deps/legacy.js']:
     html=html.replace('/*'+f+'*/',Path(f).read_text().replace("  $('#zoom').hidden=true;",""))
 Path('assets/index.html').write_text(html)

@@ -6,6 +6,13 @@
 #include <vector>
 
 namespace mm159 {
+#include "gm.hpp"
+inline std::vector<short> gmPcm;
+inline int programGM(const Patch &p) {
+  auto tag=p.voice.literal[0];
+  return p.voice.kind==FM2 && !memcmp(tag,"TGM",3) && uint8_t(tag[3])<136
+      ? int(uint8_t(tag[3])) : -1;
+}
 inline std::vector<short> bank[72];
 // Device mix survives rack and project replacement. Zero attenuation is unity.
 inline int attenuation[64]{};
@@ -29,6 +36,27 @@ class MobileRack {
     int sample = -1;
     double pos = 0, increment = 1;
     int filtered = 0;
+    const Zone *zone = nullptr;
+    double level=0, gain=1, decay=1, sustain=1, fade=1;
+    bool kitNote=false;
+    bool soundfont(int64_t &mix) {
+      auto &z=*zone;
+      if ((z.mode==1 || (z.mode==3 && !released)) && pos>=z.until)
+        pos=z.loop+std::fmod(pos-z.loop,z.until-z.loop);
+      if (pos>=z.end) return true;
+      int i=int(pos);
+      double x=gmPcm[i];
+      if (i+1<z.end) x+=(gmPcm[i+1]-x)*(pos-i);
+      pos+=increment;
+      if (released && !kitNote) {
+        level*=fade;
+        if(level<0.0001)return true;
+      } else if(age<unsigned(z.attack)) level=double(age+1)/z.attack;
+      else if(age>=unsigned(z.attack+z.hold)) level=std::max(sustain,level*decay);
+      ++age;
+      mix+=int(x*gain*level);
+      return false;
+    }
   };
   struct Page {
     Patch patch;
@@ -150,8 +178,12 @@ public:
             if (n.down && n.key == a && (!old || old->serial > n.serial))
               old = &n;
       if (old) {
-        old->down = false;
-        old->released = !pedal[s];
+        // Each layer of one SF2 attack shares its serial.
+        for(auto &p:pages) if(p.slot==s)
+          for(auto &n:p.notes) if(n.serial==old->serial){
+            n.down=false;
+            n.released=!pedal[s];
+          }
       }
       return Status::ok;
     }
@@ -164,6 +196,23 @@ public:
       n.key = a;
       n.velocity = b;
       n.serial = ++serial;
+      int gm=programGM(p);
+      if(gm>=0 && !gmPcm.empty()){
+        for(int j=firstZone[gm];j<firstZone[gm+1];++j){
+          auto &z=zones[j];
+          if(int(a)<z.low || int(a)>z.high)continue;
+          n.zone=&z;
+          n.pos=z.start;
+          n.kitNote=gm>=128 && !z.mode;
+          n.increment=z.rate/48000.0*std::exp2(((int(a)-z.root)*z.scale+z.tune)/1200.0);
+          n.gain=b/160.0*std::pow(10.,-z.loss/200.);
+          n.sustain=std::pow(10.,-z.sustain/200.);
+          n.decay=std::pow(1.e-5,1.0/z.decay);
+          n.fade=std::pow(1.e-5,1.0/z.release);
+          page->notes.push_back(n);
+        }
+        return Status::ok;
+      }
       int timbre = pocket(p);
       if (p.voice.kind == Drum && !bank[0].empty()) {
         // Preserve the familiar MIDI kick, snare and closed hat keys.
@@ -219,6 +268,7 @@ public:
         auto &p = page.patch;
         auto end =
             std::remove_if(page.notes.begin(), page.notes.end(), [&](Note &n) {
+              if(n.zone)return n.soundfont(mix);
               int tone;
               if (n.sample >= 0) {
                 auto &pcm = bank[n.sample];
@@ -239,7 +289,11 @@ public:
                   tone = int(tone * (1 - fade) + pcm[i - 91200] * fade);
                 }
                 if (n.sample < 64)
-                  tone = tone * (100 - attenuation[n.sample]) / 100;
+                  {
+                    // Match trims to the displayed MIDI pad order.
+                    constexpr int pad[]={0,2,6,3,4,5,1,7};
+                    tone=tone*(100-attenuation[(n.sample&~7)+pad[n.sample%8]])/100;
+                  }
                 n.pos += n.increment;
                 if (n.sample >= 64) {
                   n.filtered += (tone - n.filtered) * (p.colour + 1) / 128;

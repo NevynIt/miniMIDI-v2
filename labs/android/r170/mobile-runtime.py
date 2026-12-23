@@ -4,6 +4,7 @@ import shutil
 base=Path('out/runtime')
 shutil.copytree('deps/runtime',base,dirs_exist_ok=True)
 shutil.copy('mobile.hpp',base)
+import gm  # generate the pinned SF2 index
 p=base/'player.hpp'
 s=p.read_text().replace('#include "vendor/r159/rack.hpp"','#include "mobile.hpp"').replace('mm159::Rack<Voices, Pages> rack;', 'mm159::MobileRack rack;').replace('uint16_t waiting[2][128]{}, owner[2][128]{};', '''struct Hit {
     unsigned slot, key;

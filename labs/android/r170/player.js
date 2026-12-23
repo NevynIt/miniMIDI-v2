@@ -95,6 +95,7 @@ for(let i=1;i<=16;i++)button('#slots',i,()=>{
 function syncInstrument(){
   if(state[255+slot]!==7)$('#instrument').value=state[255+slot]
 }
+for(const option of $('#gm').options)sounds.push(option.text);
 sounds.forEach((s,i)=>{if(i!==7)$('#instrument').add(new Option(s,i))});
 click('load',()=>send(10,slot,-1));click('unload',()=>send(10,slot,-2));
 click('apply',()=>{
@@ -253,9 +254,7 @@ Array.from($('#song').options).forEach((o,i)=>{
   library[i+1]={label:['Glass','Moon','Red','Room'][i],load};
 });
 for(let i=1;i<=16;i++)$('#targetSlot').add(new Option(i,i));
-sounds.forEach((name,i)=>{
-  if(i===7)return;
-  const load=()=>{
+function loadSound(i){
     releaseTouches();
     slot=+$('#targetSlot').value;
     if(!$('#drums').hidden && (slot!==10||i!==5))showDrums(false);
@@ -263,7 +262,15 @@ sounds.forEach((name,i)=>{
     send(10,slot,i);
     $('#instrument').value=i;
     if(view===5){tab(0);if(i===5&&slot===10)showDrums(true)}
-  };
+}
+click('loadGM',()=>{
+  const i=+$('#gm').value;
+  loadSound(i);
+  if(i>=144)oct=2;
+});
+sounds.slice(0,16).forEach((name,i)=>{
+  if(i===7)return;
+  const load=()=>loadSound(i);
   button('#patches',name,load);
   library[9+Math.floor(i/7)*8+i%7]={label:name.slice(0,5),load};
 });

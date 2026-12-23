@@ -29,6 +29,10 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  await click('nav button:nth-child(6)');
  assert.equal(await page.locator('#patches button').count(),15);
  assert.equal(await page.locator('#songs button').count(),4);
+ assert.equal(await page.locator('#gm option').count(),136);
+ await page.selectOption('#gm','151');await click('#loadGM');
+ assert.ok((await take()).some(a=>a[0]===10&&a[1]===1&&a[2]===151));
+ await click('nav button:nth-child(6)');
  await page.selectOption('#targetSlot','3');
  await click('#patches button:text-is("Organ")');
  assert.ok((await take()).some(a=>a[0]===10&&a[1]===3&&a[2]===14));

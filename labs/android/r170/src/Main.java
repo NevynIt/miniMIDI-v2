@@ -77,7 +77,8 @@ public final class Main extends Activity {
         SharedPreferences mix = getSharedPreferences("drums", 0);
         if (!initialized) {
             try {
-                if (!Engine.bank(Engine.read(getAssets().open("Pocket.pcm"))) || !song(0))
+                if (!Engine.font(Engine.read(getAssets().open("TimGM6mb.sf2"))) ||
+                    !Engine.bank(Engine.read(getAssets().open("Pocket.pcm"))) || !song(0))
                     throw new IOException("Factory project invalid");
                 for (int i = 0; i < 64; ++i)
                     Engine.cmd(32, i, mix.getInt("pad" + i, 100), 0);

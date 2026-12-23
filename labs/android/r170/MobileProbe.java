@@ -6,6 +6,7 @@ import java.nio.*;
 
 public final class MobileProbe {
     public static void main(String[] args) throws Exception {
+        require(font(file("TimGM6mb.sf2")));
         require(bank(file("Pocket.pcm")));
         short[] pcm = new short[960];
         for(String name : new String[]{"Glass-Harbour","Moon-Kite","Red-Line","Drum-Room"}) {
@@ -70,6 +71,13 @@ public final class MobileProbe {
         for(int bank=0;bank<8;bank++){
             call(30,bank,0,0);
             for(int key=36;key<44;key++){
+                int pad=bank*8+key-36;
+                call(32,pad,0,0);
+                call(12,10,key,110);
+                require(render(pcm)==0);
+                call(12,10,key,0);
+                peak(130);
+                call(32,pad,100,0);
                 call(12,10,key,110);
                 int high=render(pcm);
                 hits.add(Arrays.hashCode(pcm));
@@ -122,5 +130,19 @@ public final class MobileProbe {
         call(12,15,60,0);
         require(open(save(),0,null,0));
         System.out.println("24-bit stereo 192 kHz, 10368044-byte WAV import, playback and save OK");
+        require(open(file("Glass-Harbour.mmp"),0,null,0));
+        call(0,1,0,0);
+        for(int i=0;i<136;i++){
+            call(10,1,16+i,0);
+            require(state()[256]==16+i);
+            int key=i<128?60:36;
+            call(12,1,key,110);
+            int high=peak(45);
+            call(12,1,key,0);
+            if(high==0) throw new AssertionError("Silent program "+i);
+            call(1,0,0,0);call(2,0,0,0);
+        }
+        require(open(save(),0,null,0) && state()[256]==151);
+        System.out.println("128 GM programs + 8 kits rendered, final kit reopened");
     }
 }

@@ -1,6 +1,6 @@
-# miniMIDI Crossing 1.3 for Android · R174
+# miniMIDI Crossing 1.4 for Android · R175
 
-See the [offline quick guide](Manual.html) for installation, compatibility and examples. The signed ARM64 release updates org.minimidi.crossing versions 1.0 through 1.2 with the same key. Pocket remains separate. Only the Crossing player ships. The R170 build record and comparison describe the earlier baseline.
+See the [offline quick guide](Manual.html) for installation, compatibility and examples. The signed ARM64 release updates org.minimidi.crossing versions 1.0 through 1.3 with the same key. Pocket remains separate. Only the Crossing player ships. The R170 build record and comparison describe the earlier baseline.
 
 ## Play without a controller
 
@@ -74,8 +74,16 @@ For the WAV picker check, put deps/reference/Wood.wav in the disposable emulator
 Run `bash bundle.sh /absolute/new/folder` after recording the results and committing. The export contains both signed packages under out/, the controller test APK, JNI comparison outputs, sources, pinned dependencies, screenshots and checksums. Run `sha256sum --quiet -c SHA256SUMS && python3 verify.py` before rebuilding. The signature key stays on the build host.
 
 
-## Android 1.3 checks
+## Android 1.4 checks
 
 Run `bash host.sh` and `bash mobile-test.sh` here. The first checks the Crossing reference replay. The second exercises the bundled bank, arrangements, larger recordings and dynamic voices. The Android build applies mobile-runtime.py to the shared player locally. The bundled Pocket tones use pitched C4 recordings. Older players can substitute other sounds or reject larger projects. Back up originals. Android memory, processing time and MMP field sizes still apply.
 
 After building, run `CHROME=/path/to/chrome node touch-test.cjs` with playwright-core available. It drives the bundled keyboard, P85, Files, touch APC, Grid and service controls against a mock Android bridge. The phone saves drum levels independently of projects. Repeat the shared Crossing replay with unity levels. External APC B keeps its existing file commands.
+
+## Drum calibration and General MIDI
+
+Run `python3 bank.py` after the build to reproduce out/drum-power.csv. Peak covers each full sample. RMS uses the first 200 ms, in dB relative to full scale. HP250 is RMS after two cascaded 250 Hz high-pass stages, a proxy for lost bass on small speakers. These measurements precede the rack and user trims. Reset each bank at low listening volume before comparing. The new processing adds short pitched harmonics to the low drums, targets different energies by pad and softens peaks.
+
+Files loads TimGM6mb.sf2 directly from the APK. gm.py indexes this exact bank at build time. The mobile rack plays its key zones, layers, loops, pitch and volume envelopes with the existing slot mixer. It omits SF2 modulators, filters, exclusive classes and send effects. External SoundFont imports retain the previous C4 adapter. New GM patches carry a TGM preset tag and older players may substitute a fallback. Replay with original Crossing content for comparison, then run mobile-test.sh for all kit trims and all 136 presets.
+
+The unmodified SoundFont is from [Debian timgm6mb-soundfont 1.3-5](https://deb.debian.org/debian/pool/main/t/timgm6mb-soundfont/timgm6mb-soundfont_1.3-5_all.deb). Package SHA256 is 034abdfb296d9353433513dad5dbdcab46425ee6008fc02fe7039b46e75edc54. See content/GM for attribution, the editable SF2 and GPL v2 text.

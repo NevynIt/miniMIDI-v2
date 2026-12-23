@@ -288,6 +288,12 @@ bool action(int op, int a, int b, int c) {
     if(a>=15 && b>=0 && (p.settings.streams & (1<<(a-15)))) {
       if(!p.streams(p.settings.streams & ~(1<<(a-15))))return false;
     }
+    if (b>=16 && b<152 && !mm159::gmPcm.empty()) {
+      auto patch=mm159::instrument(0);
+      memcpy(patch.voice.literal[0],"TGM",3);
+      patch.voice.literal[0][3]=b-16;
+      return rack(p.activate(a,&patch,c));
+    }
     if (b>=8 && b<16) {
       auto patch=mm159::instrument(b-8);
       return rack(p.activate(a,&patch,c));
@@ -456,6 +462,12 @@ bool action(int op, int a, int b, int c) {
   return false;
 }
 } // namespace
+JNI(font) jboolean NAME(font)(JNIEnv *e,jclass,jbyteArray data) {
+  if(e->GetArrayLength(data)<mm159::sfOffset+mm159::sfBytes)return false;
+  mm159::gmPcm.resize(mm159::sfBytes/2);
+  e->GetByteArrayRegion(data,mm159::sfOffset,mm159::sfBytes,(jbyte*)mm159::gmPcm.data());
+  return !e->ExceptionCheck();
+}
 JNI(bank) jboolean NAME(bank)(JNIEnv *e,jclass,jbyteArray data) {
   size_t size=e->GetArrayLength(data), at=0;
   Bytes b(size);
@@ -619,7 +631,8 @@ JNI(view) void NAME(view)(JNIEnv *e, jclass, jintArray out, jbyteArray lamps, ji
       if (!memcmp(&s.patch.voice, &mm159::stock(Sound(j))->voice, sizeof s.patch.voice) &&
           !memcmp(s.patch.insert, mm159::stock(Sound(j))->insert, sizeof s.patch.insert))
         v[256 + i] = j;
-    if(int tone=mm159::pocket(s.patch);tone>=0)v[256+i]=8+tone;
+    if(int gm=mm159::programGM(s.patch);gm>=0)v[256+i]=16+gm;
+    else if(int tone=mm159::pocket(s.patch);tone>=0)v[256+i]=8+tone;
     else if(s.patch.voice.kind==mm159::Drum)v[256+i]=5;
 
     v[272 + i] = s.minimum;

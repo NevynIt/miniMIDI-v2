@@ -7,6 +7,7 @@ final class Engine {
     static {
         System.loadLibrary("crossing");
     }
+    static synchronized native boolean font(byte[] sf2);
     static synchronized native boolean bank(byte[] pcm);
     static synchronized native boolean open(byte[] data, int slot, String bank, int preset);
     static synchronized native byte[] save();
