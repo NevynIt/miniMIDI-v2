@@ -1558,13 +1558,15 @@ Resources offline
 
 Read primary PARITY.md. Independently validate the nine target artifacts, common project interchange, controls, discovery, recovery, resource reports and musical results. Resolve integration discrepancies with their owners through the ledger. Produce one navigable release index with runnable artifacts, checksums, source revisions, evidence and honest per-target limits. Use docs/build-record.md to compare all nine rows against the same six reference checks and list stale or missing results explicitly. Hold unresolved parity failures for correction. Verify automatic sequencer page following across all relevant surfaces as specified in PARITY.md.
 
-## R172 | android | M | Keep Pocket playing and make the APC usable on a phone
+## R172 | android | L | Consolidate Pocket and Crossing into one Android app
 
-Requires R154
+Requires R154 R170
 
 Resources offline
 
-Jill requests the smallest functional Android patch. Start from miniMIDI Pocket (labs/apc-emulator/pocket in the Android worktree). Preserve existing work and upgrade compatibility. Leave the other releases alone. Use the primary docs/one-minimidi.md checks 1, 2, 3 and 5. Keep the playing session and MIDI alive through screen lock, background and activity recreation, with an explicit service stop. Mute only changes audible output. Exercise an edited sequence, changed preset and controls across these transitions. Distinguish process death from returning to a live session.
+Jill redirected this same claim to one Android release. Use Crossing R170 as the shared player, project format and Android service. Bring Pocket’s useful controls and in-progress fixes into that app. Keep the old packages as references. Maintain only one engine, session and APK line. No parallel Pocket release. Protect existing installs and saved work. Explain which installation updates in place and how to move any supported files. Keep the other platforms unchanged.
+
+Keep quick play, chords and backing, accessible track mixing and sample playing alongside Crossing’s APC, P85, routing, native and VM parts, tape and project workflows. Use the same state and controls across views. Record any Pocket capability that still differs, including WAV compatibility, at the first usable checkpoint. Use the primary docs/one-minimidi.md checks 1–6, with focused tests of changed paths and project compatibility. Keep the playing session and MIDI alive through screen lock, background and activity recreation, with an explicit service stop. Mute only changes audible output. Exercise an edited sequence, changed preset and controls across these transitions. Distinguish process death from returning to a live session.
 
 Keep the existing APC. Provide optional meaningful labels with visible dial values and motion, pad sweeps with reliable release, and APC-only landscape fullscreen with an exit. Make sequence copy and paste direct with clear source and destination. Make Mixer changes understandable and audible, keep essential controls accessible from the pads view and clarify file actions and macros. Include a short accessible offline manual with worked examples. Prefer small fixes and existing controls. No cosmetic redesign, extra features or other platform rollouts.
 
