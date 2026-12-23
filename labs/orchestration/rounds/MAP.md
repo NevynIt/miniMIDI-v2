@@ -176,6 +176,7 @@ flowchart LR
     R169["R169 · apc-emulator"]
     R170["R170 · android"]
     R171["R171 · patchbay"]
+    R172["R172 · android"]
     R32["R32 · usb-descriptors"]
     R03 --> R04
     R04 --> R05
@@ -483,6 +484,7 @@ flowchart LR
     R168 --> R171
     R169 --> R171
     R170 --> R171
+    R154 --> R172
     R11 --> R32
     R14 --> R32
     R15 --> R32
@@ -742,7 +744,7 @@ flowchart LR
 | R151 Verify the two external channel maps and MIDI Thru | R87 | — | R158 | — |
 | R152 Build the P85 Wrap keyboard lab and shared key lights | R94 | — | R157 | — |
 | R153 Play the piano through pedal gestures and recall a controller profile | R94 | — | R154 R155 | — |
-| R154 Verify standalone Pocket and APC on Android | R153 | — | R170 | — |
+| R154 Verify standalone Pocket and APC on Android | R153 | — | R170 R172 | — |
 | R155 Complete the P85 Wrap performance interface | R153 | — | R156 | — |
 | R156 Take the complete P85 performance surface onto the portable player | R155 | — | R164 | — |
 | R157 Share the current APC controls and feedback on every player | R152 R150 | — | R164 | — |
@@ -760,4 +762,5 @@ flowchart LR
 | R169 Ship the same headless performance on Linux Zero and Zero 2 W | R162 R164 | — | R171 | — |
 | R170 Ship native Android with the full portable performance | R164 R154 | — | R171 | — |
 | R171 Verify the nine releases against one performance | R165 R166 R167 R168 R169 R170 | — | R32 | — |
+| R172 Keep Pocket playing and make the APC usable on a phone | R154 | — | — | — |
 | R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171 | — | — | — |

@@ -62,7 +62,7 @@ Keep a small redistributable project, its assets and timestamped actions togethe
 
 | Check | Action | Evidence |
 |---|---|---|
-| 1 · Start | Open with no peripherals. Enable sound and play a built-in part. Attach a keyboard and APC or their simulated counterparts. | Quiet start, audible signal in the digital output, distinct ports and unchanged existing routes. |
+| 1 · Start | Open with no peripherals. Enable sound and play a built-in part. Edit a sequence and preset, then mute and unmute during playback. Attach a keyboard and APC or their simulated counterparts. | Quiet start, audible signal in the digital output, distinct ports and unchanged existing routes. Mute silences output while transport advances and edits survive. |
 | 2 · Play | Activate the kit. Send channel 1 keys and channel 10 pads. Play both halves of a piano split. Change one patch from another surface. | Correct destinations, matching feedback and independent navigation. Check layered key colours and a controller with no pedals. |
 | 3 · Follow | Run steps 4 → 5 and 8 → 9, jump, wrap and stop. Hold an edit across a boundary. Repeat in the 32-step view. | Correct page, active row, beat and edit target. Stopped browsing works. |
 | 4 · Render | Combine native and VM parts and effects, a sequenced phrase, a short hit and a streamed sample. Record a loop, unload its source and overdub a second sound. | Compare events, rendered audio, loop boundaries and playback after freeing the original voices. |

@@ -1558,6 +1558,18 @@ Resources offline
 
 Read primary PARITY.md. Independently validate the nine target artifacts, common project interchange, controls, discovery, recovery, resource reports and musical results. Resolve integration discrepancies with their owners through the ledger. Produce one navigable release index with runnable artifacts, checksums, source revisions, evidence and honest per-target limits. Use docs/build-record.md to compare all nine rows against the same six reference checks and list stale or missing results explicitly. Hold unresolved parity failures for correction. Verify automatic sequencer page following across all relevant surfaces as specified in PARITY.md.
 
+## R172 | android | M | Keep Pocket playing and make the APC usable on a phone
+
+Requires R154
+
+Resources offline
+
+Jill requests the smallest functional Android patch. Start from miniMIDI Pocket (labs/apc-emulator/pocket in the Android worktree). Preserve existing work and upgrade compatibility. Leave the other releases alone. Use the primary docs/one-minimidi.md checks 1, 2, 3 and 5. Keep the playing session and MIDI alive through screen lock, background and activity recreation, with an explicit service stop. Mute only changes audible output. Exercise an edited sequence, changed preset and controls across these transitions. Distinguish process death from returning to a live session.
+
+Keep the existing APC. Provide optional meaningful labels with visible dial values and motion, pad sweeps with reliable release, and APC-only landscape fullscreen with an exit. Make sequence copy and paste direct with clear source and destination. Make Mixer changes understandable and audible, keep essential controls accessible from the pads view and clarify file actions and macros. Include a short accessible offline manual with worked examples. Prefer small fixes and existing controls. No cosmetic redesign, extra features or other platform rollouts.
+
+Hand back a locally signed ARM64 APK, manual, tested revision, focused muted checks and remaining gaps. No physical devices, push or external publication. Stop at a usable checkpoint and report any outstanding requests to Jill before further work.
+
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
 Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171
