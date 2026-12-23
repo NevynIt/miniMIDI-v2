@@ -312,6 +312,10 @@ bool action(int op, int a, int b, int c) {
     auto glass=mm159::instrument(7);
     return rack(p.activate(8,&glass));
   }
+  case 32:
+    if (unsigned(a) >= 64 || unsigned(b) > 100) return false;
+    mm159::attenuation[a] = 100 - b;
+    return true;
   case 30: // Select the playable drum bank without editing the sequence.
     if(unsigned(a)>7)return false;
     p.set.song.kit=a;

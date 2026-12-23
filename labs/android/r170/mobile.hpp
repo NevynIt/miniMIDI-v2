@@ -7,6 +7,8 @@
 
 namespace mm159 {
 inline std::vector<short> bank[72];
+// Device mix survives rack and project replacement. Zero attenuation is unity.
+inline int attenuation[64]{};
 inline int pocket(const Patch &p) {
   auto tag = p.voice.literal[0];
   return p.voice.kind == FM2 && !memcmp(tag, "PKT", 3) && tag[3] < 8 ? tag[3]
@@ -236,6 +238,8 @@ public:
                   double fade = (n.pos - 139200) / 4800;
                   tone = int(tone * (1 - fade) + pcm[i - 91200] * fade);
                 }
+                if (n.sample < 64)
+                  tone = tone * (100 - attenuation[n.sample]) / 100;
                 n.pos += n.increment;
                 if (n.sample >= 64) {
                   n.filtered += (tone - n.filtered) * (p.colour + 1) / 128;

@@ -47,6 +47,25 @@ public final class MobileProbe {
         require(open(save(),0,null,0)&&state()[36]==144);
         call(0,1,0,0);
         System.out.println("Overdub across chain and reopen beyond 128 rows OK");
+        call(30,0,0,0);
+        int[] levels = new int[4];
+        int[] gains = {100,50,0,100};
+        for (int i=0;i<4;i++) {
+            call(32,0,gains[i],0);
+            call(12,10,36,110);
+            levels[i]=render(pcm);
+            call(12,10,36,0);
+            peak(150);
+            if(i==2){
+                call(12,10,37,110);
+                require(render(pcm)>0);
+                call(12,10,37,0);
+                peak(150);
+            }
+        }
+        System.out.println("Kick peaks at 100/50/0/100% "+Arrays.toString(levels));
+        require(levels[0]>0 && levels[1]<levels[0] && levels[1]>0 &&
+                levels[2]==0 && levels[3]==levels[0]);
         Set<Integer> hits=new HashSet<>();
         for(int bank=0;bank<8;bank++){
             call(30,bank,0,0);

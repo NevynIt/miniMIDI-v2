@@ -1,14 +1,15 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>miniMIDI Crossing 1.2 • Android manual</title>
+<title>miniMIDI Crossing 1.3 • Android manual</title>
 <style>body{font:1.1rem/1.48 system-ui,sans-serif;max-width:40em;margin:auto;padding:1em}h1,h2{line-height:1.2}li{margin-bottom:.55em}a,b{color:#006956}img{width:100%;height:auto}figure{margin:0}</style>
-<main><h1>miniMIDI<br>Crossing 1.2</h1>
+<main><h1>miniMIDI<br>Crossing 1.3</h1>
 <p>Android • Offline player and recorder</p>
 <h2 id="start">Start with the drums</h2>
 <ol><li>Start at low media volume. Tap <b>Enable sound</b>, then <b>Drums</b> on the Play tab.</li>
 <li>Tap Kick, Hat, Snare, Hat. Try sliding across a row. Each new pad starts a hit. A drum rings out after you lift your finger.</li>
 <li>Choose a bank from <b>1–8</b>. Each gives you eight sounds. The bank also changes the kit used by the song.</li></ol>
-<figure><img src="guide/kit173.png" alt="Play tab showing Kick, Tick, Snare, Clap, Low, Tom, Hat and Air above the eight bank buttons."></figure>
+<figure><img src="guide/kit.png" alt="Play tab showing Kick, Tick, Snare, Clap, Low, Tom, Hat and Air above the eight bank buttons."></figure>
+<p>Open <b>Drum levels</b> below Record drums. Drag a slider from silent (0%) to full (100%). All 64 levels stay on this phone across songs and restarts. <b>Reset this bank</b> restores its eight sounds.</p>
 <p>Press <b>Record drums</b>, play a beat, then tap <b>End take</b>. The sequence starts if stopped. Tap <b>Keyboard</b> to return to the lead.</p>
 <h2 id="songs">Play a built-in song</h2>
 <p>On the Play tab, tap the song name below the chord buttons or drum pads. Pick a song, tap <b>Open song</b> and confirm. Save any edits first. Press <b>▶ Play</b> above the instruments.</p>
@@ -16,8 +17,8 @@
 <p>Each arrangement runs for 16 bars before repeating. The three melodic songs use slot 1 for the lead, 2 for bass and 10 for drums. <b>Kit + Play</b> starts the current song with a kit available.</p>
 <p>The first launch opens Glass Harbour unless you previously saved a startup project. <a href="#files">Save and restore your work</a>.</p>
 <h2 id="parts">Choose instruments</h2>
-<p>Tap a numbered slot to play it. Selection activates a loaded sound automatically. Hold a chord or play the keys. Use the octave buttons to move up or down.</p>
-<figure><img src="guide/play173.png" alt="Play view with Reed selected, chord pads and a grid of instrument slots."></figure>
+<p>Tap a numbered slot to play it. Selection activates a loaded sound automatically. Hold a chord or slide across the keys. Use the lower half for white notes or cross the black keys above. Lift to release. Use the octave buttons to move up or down.</p>
+<figure><img src="guide/play.png" alt="Play view with Reed selected, chord pads and a song selector."></figure>
 <p>The new songs include Reed, Bass, Pad, Lead, Bell, Pluck, Organ, Glass and Kit. The melodic Pocket sounds use recordings pitched from C4. Glass is a one-shot. The other seven sustain while held.</p>
 <p>To change the lead, select slot 1, choose Brass in the selector below the slots, then tap <b>Replace sound</b>. <b>Only this</b> unloads other synth parts. To bring one back, tap its slot.</p>
 <h2 id="grid">Edit, copy and paste</h2>
@@ -40,17 +41,20 @@
 <p>Import replaces the selected sample in memory. It stops playback and leaves your original file alone. Play C4 to hear the original pitch. Use <b>Save As</b> or <b>Export MMP</b> to keep the result.</p>
 <p>Two sample positions can play multiple notes each. Streams share slots 15 and 16 with synths. Replacing a stream with a synth switches that slot back. SoundFont and Decent Sampler import renders one C4 sound from the selected preset.</p>
 <h2 id="midi">Connect MIDI and P85</h2>
+<p>For glissandos on P85, tap <b>Swipe to play</b>. Tap <b>Swipe to scroll</b> to move along the keyboard again. The Play keyboard always lets you slide.</p>
 <p>To try the split without hardware, open <b>P85</b> and tap <b>Load split</b>. Play to the left and right of C4. Use Load kit for drums. Set the key count, pedal count and split point, then tap Apply profile.</p>
 <p><b>Remember</b> saves a profile for the assigned USB device or the selected local profile. Recall restores it. A saved project also carries its piano profile.</p>
 <p>For a USB controller, enable sound, open <b>Ports</b>, enter the displayed Android ID and choose Keys, P85 or APC B. Tap Assign USB. The touch APC uses A. Unassign before moving a role. USB takes priority over a virtual connection for the same role.</p>
 <p>For a layer, choose <b>Input channel → slots</b>, enter source 1 and destinations <b>1,2</b>, then tap Patch. Play the connected keyboard. Both parts should respond. Patch destination 1 alone to return to one part.</p>
 <h2 id="files">Save and recover</h2>
+<p>Open <b>Files</b> to load any of four songs. Save first. To replace just one part, select a slot and tap one of the 15 instruments. Try Kit in slot 10 or Organ in slot 1.</p>
 <p>In the main <b>Files</b> tab, choose A or B. <b>Save As</b> replaces the selected private copy. <b>Recall</b> opens it stopped. <b>Use at boot</b> takes a separate snapshot. <b>Crossing v1</b> opens the older factory project.</p>
 <p><b>Export MMP</b> creates a portable file. Use <b>Open MMP</b> to reopen it. Keep the original when updating. Older players may lack the Android sounds or the capacity to load an expanded project.</p>
-<p>The Files page inside APC has one temporary slot. Its first column saves, loads the set or loads music. For lasting storage use the main Files tab.</p>
-<p>Screen lock and switching apps keep the live service running. <b>Ports → End session</b> stops it. A process kill or restart loses unsaved edits. Save before closing the app or pushing the phone hard.</p>
+<p>On the touch <b>APC</b>, choose <b>Files → Grid</b>. Top pads 2–5 open Glass Harbour, Moon Kite, Red Line or Drum Room. Confirm and press Play. Named pads below load instruments into the slot chosen in Files (initially 1). The first column saves or recalls temporary work. External APC B retains the original controls.</p>
+<p>Screen lock and switching apps keep the live service running. Tap <b>Stop service</b> at the top to end background playback and MIDI. Enable sound restarts it. A process kill or restart loses unsaved edits. Save before closing the app or pushing the phone hard.</p>
 <h2 id="install">Install and troubleshoot</h2>
 <p>Use Android 8 or later on ARM64 with System WebView. Export current work before updating. Open the APK from Android Files, allow installs from that source if prompted and tap <b>Update</b> or <b>Install</b>. No remote prompt is sent.</p>
-<p>Crossing 1.2 uses the same package and signing key as Crossing 1.0 and 1.1. Keep the old installation if Android reports a signing conflict. Pocket stays separate and its private settings do not migrate.</p>
+<p>Crossing 1.3 uses the same package and signing key as Crossing 1.0, 1.1 and 1.2. Keep the old installation if Android reports a signing conflict. Pocket stays separate and its private settings do not migrate.</p>
+<p>Android hides the system bars during play. Swipe inward from the top or bottom edge to show them briefly. Dismiss Android’s first fullscreen tip if it appears.</p>
 <p><b>No sound?</b> Check media volume and the phone’s output device. Tap Enable sound or Unmute. After Panic tap Resume. Check the track mute and gain, then try <a href="#start">Drums</a>. After audio focus loss, close the other audio app and restart the session if necessary.</p>
 <p><b>Audio breaking up?</b> Save, unload unused parts or stop loops. Voice allocation grows with demand. Android can run out of CPU or memory. Crossing still uses 16 slot addresses and the MMP project format.</p></main></html>

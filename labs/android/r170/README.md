@@ -1,6 +1,6 @@
-# miniMIDI Crossing 1.2 for Android · R173
+# miniMIDI Crossing 1.3 for Android · R174
 
-See the [offline quick guide](Manual.html) for installation, compatibility and examples. The signed ARM64 release updates org.minimidi.crossing versions 1.0 and 1.1 with the same key. Pocket remains separate. Only the Crossing player ships. The R170 build record and comparison describe the earlier baseline.
+See the [offline quick guide](Manual.html) for installation, compatibility and examples. The signed ARM64 release updates org.minimidi.crossing versions 1.0 through 1.2 with the same key. Pocket remains separate. Only the Crossing player ships. The R170 build record and comparison describe the earlier baseline.
 
 ## Play without a controller
 
@@ -74,6 +74,8 @@ For the WAV picker check, put deps/reference/Wood.wav in the disposable emulator
 Run `bash bundle.sh /absolute/new/folder` after recording the results and committing. The export contains both signed packages under out/, the controller test APK, JNI comparison outputs, sources, pinned dependencies, screenshots and checksums. Run `sha256sum --quiet -c SHA256SUMS && python3 verify.py` before rebuilding. The signature key stays on the build host.
 
 
-## Android 1.2 checks
+## Android 1.3 checks
 
 Run `bash host.sh` and `bash mobile-test.sh` here. The first checks the Crossing reference replay. The second exercises the bundled bank, arrangements, larger recordings and dynamic voices. The Android build applies mobile-runtime.py to the shared player locally. The bundled Pocket tones use pitched C4 recordings. Older players can substitute other sounds or reject larger projects. Back up originals. Android memory, processing time and MMP field sizes still apply.
+
+After building, run `CHROME=/path/to/chrome node touch-test.cjs` with playwright-core available. It drives the bundled keyboard, P85, Files, touch APC, Grid and service controls against a mock Android bridge. The phone saves drum levels independently of projects. Repeat the shared Crossing replay with unity levels. External APC B keeps its existing file commands.

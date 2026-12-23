@@ -74,10 +74,13 @@ public final class Main extends Activity {
     @Override
     public void onCreate(Bundle b) {
         super.onCreate(b);
+        SharedPreferences mix = getSharedPreferences("drums", 0);
         if (!initialized) {
             try {
                 if (!Engine.bank(Engine.read(getAssets().open("Pocket.pcm"))) || !song(0))
                     throw new IOException("Factory project invalid");
+                for (int i = 0; i < 64; ++i)
+                    Engine.cmd(32, i, mix.getInt("pad" + i, 100), 0);
                 initialized = true;
                 if (local("Boot").exists() && !install(read("Boot"), 0, null, 0))
                     Audio.notice = "Boot failed · Crossing restored · " + Audio.notice;
@@ -144,6 +147,10 @@ public final class Main extends Activity {
                 + JSONObject.quote(Audio.endpoints()) + "," + Audio.muted + "]";
         }
         @JavascriptInterface
+        public int drumLevel(int pad) {
+            return getSharedPreferences("drums", 0).getInt("pad" + pad, 100);
+        }
+        @JavascriptInterface
         public void sound(boolean on) {
             ui.post(() -> {
                 if (!on || visible)
@@ -159,9 +166,7 @@ public final class Main extends Activity {
         public void landscape(boolean on) {
             ui.post(() -> {
                 setRequestedOrientation(on ? 6 : -1);
-                getWindow().getDecorView().setSystemUiVisibility(on ?
-                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
-                    View.SYSTEM_UI_FLAG_FULLSCREEN : 0);
+                immersive();
             });
         }
         @JavascriptInterface
@@ -212,6 +217,8 @@ public final class Main extends Activity {
             synchronized (Engine.class) {
                 if (!Engine.cmd(op, a, b, c))
                     Audio.notice = Engine.message();
+                else if (op == 32)
+                    getSharedPreferences("drums", 0).edit().putInt("pad" + a, b).apply();
                 else if (op < 100 && op != 12 && op != 13)
                     Audio.notice = "Applied";
             }
@@ -312,10 +319,30 @@ public final class Main extends Activity {
             }
         });
     }
+    private void immersive() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller != null) {
+                controller.setSystemBarsBehavior(
+                    WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                controller.hide(WindowInsets.Type.systemBars());
+            }
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
+                View.SYSTEM_UI_FLAG_FULLSCREEN);
+        }
+    }
+    @Override
+    public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (focused) immersive();
+    }
     @Override
     protected void onResume() {
         super.onResume();
         visible = true;
+        immersive();
         if (page != null)
             page.onResume();
     }

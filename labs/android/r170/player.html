@@ -45,9 +45,13 @@ apc-key-25{display:block;transform-origin:top left}
 #hits .hit,#padGrid .hit{box-shadow:inset 0 0 0 3px white;background:#23604d}
 [hidden]{display:none!important}
 #song{flex:2}
+#strip.glide button{touch-action:none}
+#drumMix input{flex:1}
+#drumMix output{min-width:4em;text-align:right}
+@media(max-width:420px){header.running .tag{display:none}}
 </style></head>
 <body>
-<header><button id="brand"><svg viewBox="0 0 26 26"><rect x="1" y="9" width="4" height="10" rx="2"/><rect x="8" y="2" width="4" height="22" rx="2"/><rect x="15" y="5" width="4" height="16" rx="2"/><rect x="22" y="10" width="4" height="7" rx="2"/></svg>miniMIDI <span class="tag">Crossing</span></button><button id="sound" class="primary">Enable sound</button></header>
+<header><button id="brand"><svg viewBox="0 0 26 26"><rect x="1" y="9" width="4" height="10" rx="2"/><rect x="8" y="2" width="4" height="22" rx="2"/><rect x="15" y="5" width="4" height="16" rx="2"/><rect x="22" y="10" width="4" height="7" rx="2"/></svg>miniMIDI <span class="tag">Crossing</span></button><button hidden id="shutdown">Stop service</button><button id="sound" class="primary">Enable sound</button></header>
 <div id="level"><i></i></div>
 <nav><button class="on">Play</button><button>APC</button><button>P85</button><button>Tape</button><button>Ports</button><button>Files</button></nav>
 <div class="row"><button id="start">▶ Play</button><button id="stop">Stop</button><button id="panic">Panic</button><button id="resume">Resume</button></div>
@@ -55,7 +59,7 @@ apc-key-25{display:block;transform-origin:top left}
 <section>
 <div class="row"><button id="drumView">Drums</button><button id="backing">Kit + Play</button><button id="levels">Mixer</button><button id="samples">Samples</button></div>
 <div class="panel"><small id="head"></small><div id="readout"></div></div>
-<div id="drums" hidden><div id="hits" class="grid"></div><small>Kit bank</small><div id="banks"></div><button id="drumRec">Record drums</button></div>
+<div id="drums" hidden><div id="hits" class="grid"></div><small>Kit bank</small><div id="banks"></div><button id="drumRec">Record drums</button><details id="drumMix"><summary>Drum levels</summary><small>Saved on this phone across songs</small><div id="trims"></div><button id="unity">Reset this bank</button></details></div>
 <div id="keyboard"><div id="manual" class="keys"></div>
 <div class="row"><button id="down">− Octave</button><small id="octave">C4</small><button id="up">+ Octave</button></div>
 <div class="grid" id="chords"></div></div>
@@ -74,7 +78,7 @@ apc-key-25{display:block;transform-origin:top left}
 </section>
 <section hidden>
 <div class="row"><button id="commands">Commands</button><button id="pedal">Sustain</button><button id="release">Release</button></div>
-<div id="rail"><div id="strip"></div></div>
+<button id="glide">Swipe to play</button><div id="rail"><div id="strip"></div></div>
 <div id="hands"></div>
 <div class="row"><button id="split">Load split</button><button id="kit">Load kit</button><button id="lights">Lights</button></div>
 <p>Swipe along the keys. Enable Commands for the chart. Hold Store and tap a preset to save both hands. The two middle octaves still play on the 88-key layout.</p>
@@ -114,6 +118,9 @@ apc-key-25{display:block;transform-origin:top left}
 <label>Gain % <input type="number" id="gain" value="100" min="0" max="100"></label><button id="mix">Apply</button>
 </section>
 <section hidden>
+<h2>Built-in songs</h2><div id="songs" class="grid"></div>
+<h2>Built-in instruments</h2><label>Replace sound in slot <select id="targetSlot"></select></label>
+<div id="patches" class="grid"></div><p>Tap an instrument to replace the sound in the selected slot. APC Files uses this slot too.</p>
 <h2>Device projects</h2>
 <div class="row"><select id="store"><option value="1">A</option><option value="2">B</option></select><button id="save">Save As</button><button id="recall">Recall</button></div>
 <div class="row"><button id="factory">Crossing v1</button><button id="boot">Use at boot</button></div>
