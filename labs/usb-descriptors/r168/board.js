@@ -114,6 +114,17 @@ function crossingBoard($, slot, program) {
       }
     };
   }
+  const terminal = document.createElement("button");
+  terminal.textContent = "Serial terminal";
+  terminal.type = "button";
+  $("board").after(terminal);
+  terminal.onclick = async () => {
+    try {
+      if (port) throw Error("Disconnect the board remote first");
+      if (!navigator.serial) throw Error("Use Chrome or Edge with Web Serial");
+      await window.openMidiTerminal(await navigator.serial.requestPort());
+    } catch(e) { output(e.message); }
+  };
   bind("board", async () => {
     if (port) {
       await close();
@@ -122,6 +133,13 @@ function crossingBoard($, slot, program) {
     }
     if (!navigator.serial) throw Error("Use Chrome or Edge with Web Serial");
     port = await navigator.serial.requestPort();
+    const info = port.getInfo?.();
+    if (info && info.usbVendorId !== 0xf00d && info.usbVendorId !== 0xcafe) {
+      const other = port;
+      port = null;
+      await window.openMidiTerminal(other);
+      return;
+    }
     await port.open({ baudRate: 115200, bufferSize: 16384 });
     await port.setSignals({ dataTerminalReady: true });
     reader = port.readable.getReader();
@@ -130,7 +148,7 @@ function crossingBoard($, slot, program) {
     if (/^R165 active=[012] /.test(id)) {
       kind = 165;
       active = +id.match(/active=(\d)/)[1];
-    } else if (/^[\w -]+ [0-9a-f]{16} Crossing v1$/i.test(id)) kind = 166;
+    } else if (/^[\w -]+ [0-9a-f]{16} (?:Crossing v1|Live 1\.5 UAC2 MIDI Lua|Native Lua \/ PIO host|Crossing Keys Lua)$/i.test(id)) kind = 166;
     else throw Error("Expected a Crossing board. Use Connect Pico for Studio firmware.");
     $("board").textContent = "Disconnect board";
     $("board-controls").hidden = false;

@@ -20,7 +20,7 @@ static int scan(lua_State *l){
  char buf[480];
  int n=snprintf(buf,sizeof buf,"phase=%d keys=%d apc=%d card=%d iso=%u rx=%u notes=%u last=%02x %02x %02x cable=%u refused=%u errors=%lu peak=%u",
  int(::head.phase),!!rig.roles[0].generation,!!rig.roles[1].generation,!!rig.io.devices.get(usbOut),unsigned(iso.mode),r163::rxCount,r163::noteCount,r163::lastMsg[1],r163::lastMsg[2],r163::lastMsg[3],r163::lastMsg[0]>>4,rig.refused,(unsigned long)rig.io.errors,rig.peak);
-#ifdef NATIVE_PHONE
+#if defined(NATIVE_PHONE) || defined(TEST_SHELL)
  n+=snprintf(buf+n,sizeof buf-n," tx=%u underruns=%u",iso.tx,iso.underruns);
 #endif
  for(unsigned i=1;i<=CFG_TUH_DEVICE_MAX && n+55<int(sizeof buf);i++){
@@ -49,3 +49,55 @@ static const char *run(const char *code){
  lua_close(l);return reply;
 }
 }
+#if defined(NATIVE_PHONE) || defined(TEST_SHELL)
+namespace phone {
+static lua_State *shell;
+static void leave(){
+ if(shell)lua_close(shell);
+ shell=nullptr;
+}
+static void append(const char *text){
+ size_t n=strlen(reply);
+ snprintf(reply+n,sizeof(reply)-n,"%s",text);
+}
+static int show(lua_State *l){
+ for(int j=1;j<=lua_gettop(l);j++){
+   if(j>1)append("\t");
+   const char *s=lua_tostring(l,j);
+   append(s?s:lua_isboolean(l,j)?(lua_toboolean(l,j)?"true":"false"):luaL_typename(l,j));
+ }
+ append("\r\n");return 0;
+}
+static int setup(lua_State *l){
+ lua_register(l,"note",note);lua_register(l,"state",status);
+ lua_register(l,"scan",scan);lua_register(l,"print",show);return 0;
+}
+static const char *interactive(const char *line){
+ if(!shell){
+   used=0;shell=lua_newstate(alloc,nullptr);
+   if(!shell)return "Lua memory";
+   lua_pushcfunction(shell,setup);
+   if(lua_pcall(shell,0,0,0)){leave();return "Lua memory";}
+   return "Lua 5.4 | print, note, state, scan | exit to return";
+ }
+ if(!strcmp(line,"exit") || !strcmp(line,".exit")){leave();return "ready";}
+ if(!strcmp(line,"panic") || !strcmp(line,"mute"))return action(line);
+ reply[0]=0;
+ char expr[256];
+ if(*line=='='){snprintf(expr,sizeof expr,"return %s",line+1);line=expr;}
+ lua_settop(shell,0);
+ lua_sethook(shell,limit,LUA_MASKCOUNT,2000);
+ int rc=luaL_loadbufferx(shell,line,strlen(line),"cdc","t");
+ if(!rc)rc=lua_pcall(shell,0,LUA_MULTRET,0);
+ if(rc){auto s=lua_tostring(shell,-1);append(s?s:"Lua error");}
+ else if(lua_gettop(shell)){
+   int n=lua_gettop(shell);
+   lua_pushcfunction(shell,show);lua_insert(shell,1);
+   if(lua_pcall(shell,n,0,0))append("Lua result error");
+ }
+ lua_settop(shell,0);
+ size_t n=strlen(reply);if(n>=2 && reply[n-2]=='\r')reply[n-2]=0;
+ return reply;
+}
+}
+#endif

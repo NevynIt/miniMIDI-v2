@@ -135,3 +135,51 @@ edit('console.hpp','    if(!strcmp(s,"mirror on"))','''    if(sscanf(s,"gm %u %u
     }
     if(!strcmp(s,"mirror on"))''')
 edit(rp,'if (inputAlt && !receivePCM)','if (inputAlt && (!receivePCM || !iso.mode))')
+# Bidirectional raw USB MIDI alongside the local player.
+edit(b/'rp.hpp','bool mirror=false, silent=false;', '''unsigned toHub{},toComputer{},bridgeDropped{},destinations{};
+  bool mirror=true,forward=true,silent=false;''')
+edit(rp,'void Ports::poll(Frame f) {',Path('../../bridge.inc').read_text()+'\nvoid Ports::poll(Frame f) {')
+edit(rp,'  Byte data[4];\n  for (unsigned i = 0; i < 64 && connected', '''  if(host && connected)findOutputs(*this);
+  Byte data[4];
+  for (unsigned i = 0; i < 64 && connected''')
+edit(rp,'    Byte c = data[0] >> 4;', '''    Byte c = data[0] >> 4;
+    if(host && forward && c<2)bridgeOut(*this,data);''')
+edit(rp,'      ++rxCount;', '''      ++rxCount;
+      if(connected && mirror){
+        Byte copy[4];memcpy(copy,data,4);
+        unsigned cable=data[0]>>4;
+        for(unsigned dest=0;dest<2;dest++){
+          if(paths[dest].idx==i && paths[dest].cable==cable){cable=dest;break;}
+        }
+        copy[0]=Byte(((cable<2?cable:0)<<4)|(data[0]&15));
+        if(tud_midi_packet_write(copy))++toComputer;else ++bridgeDropped;
+      }''')
+edit(rp,'        if(connected && mirror && r.choice.key==101 && !tud_midi_packet_write(data))++errors;','')
+edit('console.hpp','    if(!strcmp(s,"mirror on"))','''    if(!strcmp(s,"bridge on")){io.forward=io.mirror=true;return ok;}
+    if(!strcmp(s,"bridge off")){io.forward=io.mirror=false;return ok;}
+    if(!strcmp(s,"bridge")){
+      snprintf(reply,sizeof reply,"toPC=%d toHub=%d outputMask=%u sentPC=%u sentHub=%u dropped=%u",
+       io.mirror,io.forward,io.destinations,io.toComputer,io.toHub,io.bridgeDropped);
+      return reply;
+    }
+    if(!strcmp(s,"mirror on"))''')
+edit('main.cpp','if(!strcmp(s,"scan"))','''if(phone::shell || !strcmp(s,"lua")){
+    reply=phone::interactive(s);
+    tud_cdc_write_str(reply);
+    tud_cdc_write_str(phone::shell?"\\r\\nlua> ":"\\r\\n");
+    tud_cdc_write_flush();return;
+  }
+  if(!strcmp(s,"scan"))''')
+edit('main.cpp','    if (tud_cdc_available()) {','''    if(!tud_mounted() && phone::shell){phone::leave();pos=0;}
+    if (tud_cdc_available()) {''')
+edit('main.cpp','scan | audio | keys','lua | bridge on/off | scan | audio | keys')
+# Live monitor mute deliberately leaves the engine clock running. Permit
+# Studio's read-only export after mute while retaining all other idle checks.
+edit('main.cpp','if (player.enabled || player.tape.active()', 'if ((player.enabled && !rig.quiet) || player.tape.active()')
+edit('main.cpp','if(!tud_mounted() && phone::shell){phone::leave();pos=0;}', '''static bool previousDtr=false;
+    const bool dtr=tud_cdc_connected();
+    if(!tud_mounted() || (previousDtr && !dtr)){
+      if(phone::shell)phone::leave();
+      pos=0;
+    }
+    previousDtr=dtr;''')

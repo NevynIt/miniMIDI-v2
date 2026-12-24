@@ -7,6 +7,7 @@ static Rig r(p);
 static Auto h;
 static auto &rig=r;static auto &head=h;
 static const char* action(const char*){return "state";}
+#define TEST_SHELL
 #include "phone.hpp"
 int main(int argc,char **argv){
  bool apc=argc==1;
@@ -30,6 +31,12 @@ int main(int argc,char **argv){
  };
  tick();assert(!peak);
  if(argc==3){
+  phone::interactive("lua");phone::interactive("v=21");
+  assert(!strcmp(phone::interactive("print(v*2)"),"42"));
+  assert(strstr(phone::interactive("while true do end"),"limit"));
+  assert(!strcmp(phone::interactive("=v+2"),"23"));
+  phone::interactive("exit");assert(!phone::shell);
+  puts("Persistent Lua globals, print, instruction limit recovery and exit passed");
   assert(!strcmp(phone::run("return 2+3"),"5"));
   assert(strstr(phone::run("while true do end"),"limit"));
   assert(!strcmp(phone::run("return note(1,60,55)"),"ok"));
