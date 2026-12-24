@@ -1,0 +1,21 @@
+set -eo pipefail
+cd build/work
+mkdir -p build/format
+cp build/rp/{ff.c,ff.h,diskio.h,ffconf.h} build/format
+sed -i 's/^#define FF_USE_MKFS.*/#define FF_USE_MKFS 1/' build/format/ffconf.h
+gcc -O2 -c build/format/ff.c -o build/fat.o
+c=inputs/common
+u=$c/runtime
+inc=(-DCROSSING_SMALL -DMM179_PAGES=2 -std=c++20 -O2 -Wall -Wextra -I. -Ibuild/rp -Ibuild/rp/build/inputs -Ibuild/rp/build/inputs/r112 -I$u -I$u/vendor/r160 -I$c/reference -DR163_BOARD=1)
+g++ "${inc[@]}" -r -nostdlib "$u"/*.cpp "$u"/vendor/r159/engine.cpp "$u"/vendor/r160/src/*.cpp -o build/player.o
+g++ "${inc[@]}" -Ibuild/format ../../hub.cpp build/player.o build/fat.o -o build/hub
+g++ "${inc[@]}" -Ibuild/format ../../solo.cpp build/player.o build/fat.o -o build/solo
+build/solo
+for i in {1..16};do build/solo $i;done
+build/hub
+for i in {1..16};do build/hub $i;done
+g++ "${inc[@]}" ../../queue.cpp -o build/queue
+build/queue
+bash emu.sh ws177
+cd ../..
+python3 audit.py
