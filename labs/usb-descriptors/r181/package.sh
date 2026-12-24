@@ -5,7 +5,8 @@ d=${2:-/mnt/data/Crossing-1.5/R181}
 (cd "$a"; sha256sum --quiet -c SHA256SUMS)
 (cd "$d"; sha256sum --quiet -c "$OLDPWD/r181/evidence/files.txt")
 mkdir -p "$d"/{source/{artifacts,r168},evidence}
-cp -R "$a" "$d/source/R178"
+mkdir -p "$d/source/R178"
+cp -R "$a/." "$d/source/R178/"
 cp -R r181 "$d/source/"
 cp r168/{board.js,boards-test.js,view.html} "$d/source/r168/"
 cp artifacts/{miniMIDI-Studio.html,NOTICES.txt} "$d/source/artifacts/"
