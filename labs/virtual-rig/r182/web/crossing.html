@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crossing · MIDI room · miniMIDI</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="sound.css">
+  <link rel="stylesheet" href="crossing.css">
+  <script src="panel.js"></script>
+  <script type="module" src="crossing.mjs"></script>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <a class="brand" href="/minimidi" aria-label="miniMIDI Labs">
+      <svg viewBox="0 0 42 32" width="36" height="32" fill="currentColor" aria-hidden="true">
+        <rect x="2" y="12" width="6" height="18" rx="3"/><rect x="12" y="3" width="6" height="21" rx="3"/><rect x="22" y="9" width="6" height="16" rx="3"/><rect x="32" y="2" width="6" height="16" rx="3"/>
+      </svg>miniMIDI
+    </a>
+    <a class="division" href="./">MIDI room</a>
+    <span class="safe" id="monitor">Local audio off</span>
+    <button id="listen" data-sound aria-pressed="false" disabled>Enable sound</button>
+    <button id="panic" disabled>Panic</button>
+  </div></header>
+  <main class="wrap">
+    <div class="headline">
+      <div><h1>Crossing 1.5</h1><p id="subtitle">Two players · one shared performance</p></div>
+      <div class="actions">
+        <a id="open" class="button" target="_blank" rel="noopener">Open seat B ↗</a>
+        <button id="copy">Copy invite</button>
+      </div>
+    </div>
+    <div class="network">
+      <div id="status" role="status">Loading player…</div>
+      <div class="members"><span id="a">A · MIDI</span><span id="b">B · P85</span></div>
+      <button id="connection" disabled>Leave room</button>
+    </div>
+    <p id="notice" role="status"></p>
+    <div class="desk" id="work" inert>
+      <section>
+        <div class="heading"><h2 id="myPanel">Your APC</h2><span id="keys"></span></div>
+        <div class="buttons" id="pages" aria-label="My APC shortcuts"></div>
+        <apc-key-25 id="apc"></apc-key-25>
+        <div id="padGrid" hidden></div>
+        <div class="heading"><h2 id="other">MIDI</h2><span>Simulated inputs</span></div>
+        <div class="buttons" id="notes">
+          <select id="channel" aria-label="MIDI channel"></select>
+          <button id="low">C3</button><button id="high">G4</button>
+          <select id="pitch" aria-label="Note to play"></select>
+          <button id="strike">Hold note</button>
+          <button id="kick">Kit · C2</button><button id="pedal" aria-pressed="false">Sustain</button>
+          <button id="system">System start</button>
+        </div>
+        <p id="tip"></p>
+      </section>
+      <div class="rail">
+        <section>
+          <div class="heading"><h2>Transport</h2><span id="position"></span></div>
+          <div id="steps" aria-label="Jump to step"></div>
+          <div class="buttons">
+            <button id="play" class="main">Play</button>
+            <button id="tape">Play tape</button>
+            <button id="stopTape">Stop tape</button>
+          </div>
+          <label>Loop seconds <input id="seconds" type="number" min="1" max="10" value="1"></label>
+          <div class="buttons"><button id="recordLoop">Print</button><button id="dub">Overdub</button><button id="undo">Undo</button></div>
+          <p id="take"></p>
+          <p id="follow"></p>
+        </section>
+        <section>
+          <div class="heading"><h2>Instruments</h2><span id="capacity"></span></div>
+          <div id="slots" aria-label="Select a slot"></div>
+          <div class="buttons">
+            <select id="program" aria-label="Sound"></select>
+            <button id="load">Activate</button>
+            <button id="free">Unload</button>
+          </div>
+          <p id="rack"></p>
+          <div class="buttons">
+            <button id="down" aria-label="Master down">−</button>
+            <span id="master"></span>
+            <button id="up" aria-label="Master up">+</button>
+            <button id="samples">Wood + Dusk</button>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div class="below" id="arrangement" inert>
+      <section><h2>Arrangement</h2>
+      <p>Stop playback to edit. Enter up to eight scenes from A to E.</p>
+      <div class="buttons"><select id="scene" aria-label="Scene"></select>
+      <input id="length" type="number" min="1" max="32" value="8" aria-label="Steps"><button id="resize">Set length</button>
+      <input id="chain" value="AEA" maxlength="8" size="8" aria-label="Scene order"><button id="order">Set order</button></div>
+      <p id="applied"></p>
+      <div class="buttons" id="clipboard"><button id="copyStep">Copy</button><button id="paste">Paste</button></div>
+      </section>
+      <section><h2>Mixer and drums</h2>
+      <div class="buttons"><select id="strip" aria-label="Track"></select><input id="volume" type="range" min="0" max="127" aria-label="Volume">
+      <select id="kit" aria-label="Drum kit"></select><select id="drum" aria-label="Pad"></select><input id="trim" type="range" min="0" max="100" aria-label="Drum level"></div>
+      <p id="mix"></p><p>Drum trims stay in this session. Choose Kit in slot 10 to play them.</p></section>
+    </div>
+    <div class="below">
+      <section>
+        <div class="heading"><h2>Project</h2><span id="project"></span></div>
+        <div class="buttons">
+          <button id="save" disabled>Save As</button>
+          <button id="keep">Keep locally</button><button id="recover">Recover privately</button><button id="private">Open privately…</button>
+          <input type="file" id="file" accept=".mmp" hidden>
+        </div>
+        <p>Keep locally replaces this browser’s recovery copy. Save As downloads a separate MMP1 file. Unfinished takes are excluded. Opening a valid file leaves the room. No files are uploaded and your boot choice stays unchanged.</p>
+        <div id="presets">
+          <p id="replace">Replace the shared project and stop both players. Save your changes first.</p>
+          <div class="buttons">
+            <button id="reset">Reload Crossing</button>
+            <span id="songs"></span><button id="after">Load overdub</button>
+          </div>
+        </div>
+      </section>
+      <section>
+        <div class="heading"><h2>Reference performance</h2><span>8.33 s · 48 kHz</span></div>
+        <div class="buttons">
+          <button id="run" disabled>Cue both players</button>
+          <button id="preview" disabled>Preview</button>
+          <button id="print" disabled>Save print</button>
+          <button id="edit" disabled>Save Hybrid edit</button>
+        </div>
+        <p id="checks" role="status">A can cue the six tests on both clients. Each renders separately in silence. Preview plays only here.</p>
+        <p id="results"></p>
+      </section>
+    </div>
+    <details>
+      <summary>Playing together and local permissions</summary>
+      <p>Share the invite privately. A has MIDI channels 1–16 and System. B has an 88-key P85 split at C4 with no pedals. Both have separate APC key, panel and feedback ports. Activate slots 2 and 10 for the lower piano and kit. Try Voice, then row 2 column 3 for Brass. K8 on the mix page changes master. Slot and page choices are local. Applied edits and transport are shared.</p>
+      <p>Try Steps on A and 32 steps on B. In Steps hold the third pad on row 4, let playback cross a beat and use a key to edit the original step. The numbered grid above seeks for both players. Stop to browse beats on the bottom APC row.</p>
+      <p>All controllers are simulated. Main L and R render in each browser. Allow sound here to hear both players. Panic clears both, then Resume allows new notes. Leave for a private rehearsal or rejoin to follow the room again. The server keeps an empty room for one minute. After 30 minutes or 16,000 gestures, save and reload before inviting a new player.</p>
+    </details>
+  </main>
+</body>
+</html>

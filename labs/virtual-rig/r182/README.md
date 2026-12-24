@@ -1,0 +1,21 @@
+# Crossing 1.5 · two-player MIDI Room
+
+Extract the archive. From the R182 directory run `node room/server.mjs` with Node 22. Open the printed Session URL and select **Play Crossing**. Open seat B in another tab or copy its invitation into another browser profile on the same machine. The included WebSocket server binds to loopback. Keep the link private. Ctrl+C ends the server and loses unsaved rooms. No external service, install, controller or device permission required.
+
+## Try it
+
+1. Enable sound locally and hold G4. Each person activates their own monitor. The sound preference is shared across tabs in the same profile. Mute cuts the monitor while MIDI, tape, editing and transport continue. Panic clears both performers. Press Resume before playing again.
+2. A has MIDI channels and System start. B has the pedal-free P85 split at C4. Both have independent APC keys, panels and feedback. Select a slot, choose a sound and Activate. Try slot 2 for the lower split and Kit on 10. Choose the kit and pad before trimming. K8 controls master. The applied program, volume, trim, scene and tape status appear on both screens. Slot choice, Grid, fullscreen and APC navigation are local.
+3. On A choose Steps. On B choose 32 steps. Play and follow the window. Hold a step while a beat changes and use a key to edit the original step. Use Copy or Paste on A in Steps or Scenes and confirm on the APC. Stop before changing scene lengths or order. Try eight steps for A and sixteen for E, then AAEEA. Files with Grid shows song and program shortcuts. Only A replaces shared songs. Choosing a song replaces current edits, so save first.
+4. On a fresh Crossing choose 1–10 seconds and Print. Play a note. Once the loop repeats, unload its source. Activate a different sound. Overdub queues for the next wrap. Play during Printing, then stop the tape before Undo. A project with a tape can be overdubbed. Reload Crossing for a fresh print. Cue both players runs a separate digital reference pass. Preview is local.
+5. Save As downloads the current MMP1 project. Keep locally explicitly replaces the origin’s IndexedDB recovery copy. Recover privately leaves the room and opens that checkpoint stopped, including committed takes. Save before leaving, rejoining, resetting or stopping the server. In-progress takes, unsaved edits and session trims are outside recovery. Open privately accepts a local file up to 8 MiB. No project bytes, file names, microphone data or audio travel over the socket. Rejoin rebuilds the room from its ordered control history. Empty rooms expire after about one minute.
+
+## Checks and rebuilding
+
+Verify the delivered directory with `sha256sum --quiet -c SHA256SUMS`. Run `bash verify.sh` for the offline browser and model checks. Tests require Linux x86-64, Node 22, local Playwright 1.51 and Chromium 134. They redirect the audio destination and mute browser audio. The live room uses the exact R178 WASM and local bank files. The older Linux check binary is only a backwards compatibility reader for the Hybrid reference edit.
+
+In a scratch copy, `bash verify.sh exchange` additionally regenerates Room.mmp and AndroidRoom.mmp with the Android JNI host, then verifies the return in the browser. Requires Python 3, C++20 and JDK 17 with JAVA_HOME set. The room print depends on gesture timing. Compare recovered state and audible digital energy for this take. Compare the independent reference events and PCM byte for byte.
+
+From labs/virtual-rig run `bash r182/export.sh /absolute/fresh/path` using the pinned R167 and R178 handoffs. build.py assembles R11 with R167 input files and the R182 overlay. The original controller receives the Android sweep patch extended to keys. The synchronous WASM loader targets the exact export mapping in the pinned binary. Rebuilding the player with a different Emscripten version may change it. Regenerate in a scratch directory with `bash build.sh android web` and compare android/out/player.wasm before replacement. The asset manifest is an input check. Never substitute another bank with the same name.
+
+Keep the accompanying original Android source, assets, runtime, GridPico and third-party notices. TimGM6mb.sf2 is separate GPL-2 content. Its editable original, notice and GPL text are included. See build-record.md for evidence and untested boundaries.
