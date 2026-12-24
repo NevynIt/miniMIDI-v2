@@ -71,6 +71,14 @@ Keep a small redistributable project, its assets and timestamped actions togethe
 
 Compare deterministic events exactly. For audio, state the sample rate, channel layout, comparison method and justified tolerance. Measure latency and sustained polyphony on real hardware before claiming them. A simulated endpoint can validate routing without proving its physical driver.
 
+## Android 1.5 carryover
+
+Use [Crossing 1.5](../labs/orchestration/rounds/CROSSING-15.md) as the next release reference. Keep one musical implementation. Match the behaviour through the controls available on each target. Report any gaps against the following additions to the six checks.
+
+- **Start and recover (1, 5)**. Mute preserves playback, MIDI and edits. Leaving a screen preserves the session. Reopen the last recoverable song stopped, including its mix and selected sounds. Distinguish ending playback, ending the service where applicable, and resetting the song. Document unsaved or unfinished takes.
+- **Play and follow (2, 3)**. Try chords, backing, built-in songs and mixed instrument choices from Files and APC. Check pad and key sweeps, dial feedback, labels, fullscreen and Grid on touch surfaces, plus copy, paste, mixer, macros and a short manual. Edit scenes A–E, lengths 1–32 and chains of up to eight entries. Check AEA with 8/16-step boundaries, AAEEA across restart and four-row page following.
+- **Render and exchange (4, 6)**. Verify the kit, per-drum trims and balance, programs and effects, resource-based voice admission, continuous takes and portable reopen. Exercise the 128 GM presets and eight kits with the same bank internally or on storage. Distinguish unavailable assets from substitutions, preserve original files and test an Android project round trip.
+
 ## Preparing a release
 
 1. **When a change is agreed**, update this document and its replay expectation together. Identify the affected controls, data and adapters. A platform experiment can stay local until the behaviour is adopted.
