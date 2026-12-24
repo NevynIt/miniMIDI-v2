@@ -1,0 +1,26 @@
+[Unit]
+Description=miniMIDI Crossing 1.5 headless player
+After=local-fs.target minimidi.service minimidi-crossing.service
+Conflicts=minimidi.service minimidi-crossing.service
+
+[Service]
+Type=simple
+KillMode=mixed
+ExecStart=/usr/bin/python3 -I -B /opt/minimidi-crossing15/crossing.py --serve $HAT
+DynamicUser=yes
+SupplementaryGroups=audio
+StateDirectory=minimidi-crossing15
+StateDirectoryMode=0700
+RuntimeDirectory=minimidi-crossing15
+RuntimeDirectoryMode=0700
+UMask=0077
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+RestrictAddressFamilies=AF_UNIX
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
