@@ -35,12 +35,18 @@ static int note(lua_State *l){
  if(v)rig.ensure(s);
  lua_pushstring(l,rig.p.play(s,v?144:128,k,v)?"ok":"refused");return 1;
 }
+static int panel(lua_State *l){lua_pushstring(l,action("panel"));return 1;}
+static int patch(lua_State *l){
+ char line[24]="patch";
+ if(lua_gettop(l))snprintf(line,sizeof line,"patch %d",int(luaL_checkinteger(l,1)));
+ lua_pushstring(l,action(line));return 1;
+}
 static int status(lua_State *l){lua_pushstring(l,action("state"));return 1;}
 static const char *run(const char *code){
  used=0;
  lua_State *l=lua_newstate(alloc,nullptr);
  if(!l)return "Lua memory";
- lua_register(l,"note",note);lua_register(l,"scan",scan);lua_register(l,"state",status);
+ lua_register(l,"panel",panel);lua_register(l,"patch",patch);lua_register(l,"note",note);lua_register(l,"scan",scan);lua_register(l,"state",status);
  lua_sethook(l,limit,LUA_MASKCOUNT,2000);
  int rc=luaL_loadbufferx(l,code,strlen(code),"phone","t");
  if(!rc)rc=lua_pcall(l,0,1,0);
@@ -69,7 +75,7 @@ static int show(lua_State *l){
  append("\r\n");return 0;
 }
 static int setup(lua_State *l){
- lua_register(l,"note",note);lua_register(l,"state",status);
+ lua_register(l,"panel",panel);lua_register(l,"patch",patch);lua_register(l,"note",note);lua_register(l,"state",status);
  lua_register(l,"scan",scan);lua_register(l,"print",show);return 0;
 }
 static const char *interactive(const char *line){
@@ -78,7 +84,7 @@ static const char *interactive(const char *line){
    if(!shell)return "Lua memory";
    lua_pushcfunction(shell,setup);
    if(lua_pcall(shell,0,0,0)){leave();return "Lua memory";}
-   return "Lua 5.4 | print, note, state, scan | exit to return";
+   return "Lua 5.4 | print, note, state, scan, panel, patch | exit to return";
  }
  if(!strcmp(line,"exit") || !strcmp(line,".exit")){leave();return "ready";}
  if(!strcmp(line,"panic") || !strcmp(line,"mute"))return action(line);

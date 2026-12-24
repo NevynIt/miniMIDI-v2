@@ -19,6 +19,7 @@ if [[ ${FULL:-} == 1 ]]; then build/hub bank; fi
 if [[ ${FULL:-} == 1 ]]; then g++ "${inc[@]}" ../../effect.cpp build/player.o -o build/effect; build/effect; fi
 if [[ ${FULL:-} == 1 ]]; then g++ "${inc[@]}" -Ibuild/format ../../duplex.cpp build/player.o build/fat.o -o build/duplex; build/duplex; fi
 if [[ ${FULL:-} == 1 ]]; then g++ "${inc[@]}" -Ibuild/format ../../bridge-test.cpp build/player.o build/fat.o -o build/bridge-test; build/bridge-test; fi
+if [[ ${FULL:-} == 1 ]]; then g++ "${inc[@]}" -Ibuild/format ../../panel-test.cpp build/player.o build/fat.o -o build/panel; build/panel; fi
 for i in {1..16};do build/hub $i;done
 g++ "${inc[@]}" ../../queue.cpp -o build/queue
 build/queue

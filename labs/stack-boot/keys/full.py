@@ -183,3 +183,106 @@ edit('main.cpp','if(!tud_mounted() && phone::shell){phone::leave();pos=0;}', '''
       pos=0;
     }
     previousDtr=dtr;''')
+# Keep the ISR's flash working set separate from the audio inner loops.
+runtime=Path('inputs/common/runtime')
+mobile=runtime/'mobile.hpp'
+edit(mobile,'  void render(Sample *lr','  __attribute__((section(".time_critical.rack"))) void render(Sample *lr')
+edit(mobile,'    double pos =','    uint64_t phase=0, step=1ull<<32;\n    double pos =')
+edit(mobile,'n.increment = std::exp2((int(a) - 60) / 12.0);','n.step = uint64_t(4294967296.0 * std::exp2((int(a) - 60) / 12.0));')
+span(mobile,'                if (loop && n.pos','                if (n.sample < 64)', '''                if (loop && n.phase >= (144000ull<<32))
+                  n.phase -= 91200ull<<32;
+                unsigned i = n.phase>>32;
+                if(i>=pcm.size())return true;
+                short pair[2]{};
+                unsigned count=1+bool(uint32_t(n.phase) && i+1<pcm.size());
+                if(!pcm.media.get(pcm.offset+2*i,2*count,pair)) {
+                  crossing::fault=true;
+                  return true;
+                }
+                tone=pair[0];
+                if(count==2)tone+=int((int64_t(pair[1]-tone)*uint32_t(n.phase))/4294967296ll);
+                if(loop && i>=139200){
+                  int fade=int(i-139200);
+                  tone=(tone*(4800-fade)+pcm[i-91200]*fade)/4800;
+                }
+''')
+edit(mobile,'n.pos += n.increment;', 'n.phase += n.step;')
+edit(mobile,'          x = detail::process','          if(p.insert[k].kind) x = detail::process')
+# Iterate the sounding pages once per block rather than scanning idle slots at 48 kHz.
+edit(mobile,'''    for (unsigned frame = 0; frame < frames; frame++) {
+      int64_t left = 0, right = 0;
+      for (auto &page : pages) {''','''    int32_t sum[96]{};
+    if(frames>48){render(lr,48);render(lr+96,frames-48);return;}
+    for(auto &page:pages){
+      for(unsigned frame=0;frame<frames;++frame){''')
+edit(mobile,'if (page.notes.empty() && !page.tail)\n          continue;', 'if (page.notes.empty() && !page.tail) break;')
+edit(mobile,'left += (amp','sum[frame*2] += (amp')
+edit(mobile,'right += (amp','sum[frame*2+1] += (amp')
+edit(mobile,'''      *lr++ = clip(left);
+      *lr++ = clip(right);
+    }''','''    }
+    for(unsigned i=0;i<frames*2;i++)lr[i]=clip(sum[i]);''')
+# Force a complete lamp sweep after startup and on request. Bound each burst.
+edit('rig.hpp','  bool painted[2]{};', '''  bool painted[2]{};
+  unsigned cursor[2]{},blocked{},panelRx{},lit{},lampTx{};''')
+edit('rig.hpp','if(k==103&&e.a==91','if(k==103)++r.panelRx;\n                if(k==103&&e.a==91')
+edit('rig.hpp','  bool paint(unsigned view)', '  bool paint(unsigned view,unsigned budget=55)')
+edit('rig.hpp','    for (unsigned i = 0; i < 55; i++) {','''    if(!view){lit=0;for(auto &lamp:image.lamps)lit+=lamp[3]!=0;}
+    for (unsigned i = cursor[view]; i < 55; i++) {''')
+edit('rig.hpp','v[3]}) != Code::Ok)\n        return false;', '''v[3]}) != Code::Ok){
+        cursor[view]=i;if(!view)++blocked;return false;
+      }
+      if(!view)++lampTx;''')
+edit('rig.hpp','      ++paints;\n    }','''      ++paints;
+      if(!--budget && i<54){cursor[view]=i+1;return true;}
+    }
+    cursor[view]=0;''')
+edit('rig.hpp','      painted[k == 106] = false;', '      {painted[k == 106] = false;cursor[k==106]=0;}')
+edit('main.cpp','      rig.paint(0);','''      static unsigned refresh=0;
+      if(rig.roles[2].generation && ++refresh==200){
+        refresh=0;rig.painted[0]=false;rig.cursor[0]=0;
+      }
+      rig.paint(0,8);''')
+edit('main.cpp',' + 1200;', ' + (rig.cursor[0]?240:1200);')
+edit('main.cpp','scan | audio | keys','panel | repaint | patch [slot] | scan | audio | keys')
+edit('console.hpp','    if (!strcmp(s, "state"))',Path('../../panel.inc').read_text()+'    if (!strcmp(s, "state"))')
+edit('main.cpp','panel | repaint','panel | lamps | home | repaint')
+edit('main.cpp','rig.paint(0,8);','if(player.frame()>=rig.testUntil)rig.paint(0,8);')
+edit('rig.hpp','  unsigned cursor','  Frame testUntil{};\n  unsigned cursor')
+edit('rig.hpp','if(k==103)++r.panelRx;', 'if(k==103){++r.panelRx;r.blink=5;}')
+edit('rig.hpp','      auto rc = p.attach(k, t, wire.view(physical).info.path);','''      auto rc = p.attach(k, t, wire.view(physical).info.path);
+      if(k==103 && rc==Code::Ok){p.a.panel.setPage(live::Home);testUntil=0;}''')
+edit(b/'rp.hpp','  Discovery devices;', '''  unsigned apcBytes{},rawPanel{},knob{},delta{};
+  bool apcPad();
+  Discovery devices;''')
+edit(rp,'static Cable nativeMidi','''static Byte panelIndex=none;
+extern "C" void tuh_midi_tx_cb(uint8_t idx,uint32_t bytes){
+  if(owner && idx==panelIndex)owner->apcBytes+=bytes;
+}
+static Cable nativeMidi''')
+edit(rp,'    c = {Byte(idx), o.cable};','''    c = {Byte(idx), o.cable};
+    if(r.choice.key==103)panelIndex=Byte(idx);''')
+edit(rp,'void Ports::poll(Frame f) {','''bool Ports::apcPad(){
+  for(auto &r:routes)if(r.epoch && r.choice.key==103){
+    auto idx=hostMidi[&r-routes].index;
+    if(idx>=CFG_TUH_MIDI || !tuh_midi_mounted(idx))return false;
+    Byte msg[]={0x19,0x96,0,21};
+    bool a=tuh_midi_packet_write(idx,msg);
+    msg[2]=7;
+    bool b=tuh_midi_packet_write(idx,msg);
+    tuh_midi_write_flush(idx);
+    return a && b;
+  }
+  return false;
+}
+void Ports::poll(Frame f) {''')
+edit(rp,'      ++rxCount;', '''      ++rxCount;
+      if(i==panelIndex && data[0]>>4==1){
+        ++rawPanel;
+        if(data[1]==176 && data[2]>=48 && data[2]<=55){knob=data[2]-47;delta=data[3];}
+      }''')
+edit(engine,'Sample synth(State &s,','__attribute__((section(".time_critical.synth"))) Sample synth(State &s,')
+edit(engine,'  if (u.kind != Drum)\n    return native(u.kind)->group(0, r);','''  if(u.kind==FM2)return voice<2>(0,r);
+  if (u.kind != Drum)
+    return native(u.kind)->group(0, r);''')
+edit(engine.parent/'r159-native.inc','static constexpr uint32_t table[]','static constexpr uint32_t table[] __attribute__((section(".time_critical.fmwave")))')
