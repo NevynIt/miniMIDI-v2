@@ -52,6 +52,7 @@ final class Ports extends MidiManager.DeviceCallback {
                 return;
             if (!Engine.cmd(role, status, a, b))
                 Audio.notice = Engine.message();
+            else if (role == 106 || role == 104) Recovery.edit();
             audio.midi();
         }
         @Override

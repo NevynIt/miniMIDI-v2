@@ -14,7 +14,7 @@ import org.json.JSONObject;
 
 public final class Main extends Activity {
     private static boolean initialized;
-    private static final ExecutorService files = Executors.newSingleThreadExecutor();
+    private static final ExecutorService files = Recovery.files;
     private WebView page;
     private volatile boolean visible;
     private boolean busy;
@@ -37,6 +37,9 @@ public final class Main extends Activity {
     }
     private byte[] builtIn() throws IOException {
         return Engine.read(getAssets().open("Crossing.mmp"));
+    }
+    private boolean saved(String name) {
+        return local(name).exists() || new File(local(name).getPath()+".bak").exists();
     }
     private byte[] read(String name) throws IOException {
         return Engine.read(new AtomicFile(local(name)).openRead());
@@ -61,6 +64,7 @@ public final class Main extends Activity {
                 Audio.notice = Engine.message();
                 return false;
             }
+            Recovery.edit();
             Ports.epoch++;
             Ports.refresh++;
             Audio.flush.incrementAndGet();
@@ -83,12 +87,23 @@ public final class Main extends Activity {
                 for (int i = 0; i < 64; ++i)
                     Engine.cmd(32, i, mix.getInt("pad" + i, 100), 0);
                 initialized = true;
-                if (local("Boot").exists() && !install(read("Boot"), 0, null, 0))
-                    Audio.notice = "Boot failed · Crossing restored · " + Audio.notice;
+                boolean restored = false;
+                if (saved("Current")) {
+                    try {
+                        restored = install(read("Current"), 0, null, 0);
+                    } catch (IOException ignored) { }
+                    if (restored) {
+                        Recovery.status = "Autosaved";
+                        Audio.notice = "Current song restored · press Play";
+                    } else Recovery.status = "Recovery failed · check saved copies";
+                }
+                if (!restored && saved("Boot"))
+                    Audio.notice = install(read("Boot"),0,null,0) ? "Boot snapshot restored" : "Boot failed";
             } catch (IOException e) {
                 Audio.notice = "Storage unavailable · " + e.getMessage();
             }
         }
+        if (initialized) Recovery.init(local("Current"));
         page = new WebView(this);
         page.setBackgroundColor(0xff10181c);
         page.setOnApplyWindowInsetsListener((v, i) -> {
@@ -138,14 +153,14 @@ public final class Main extends Activity {
         public String selected() { return selection; }
         @JavascriptInterface
         public void select(String current) { selection = current; }
-        private final int[] state = new int[344];
+        private final int[] state = new int[352];
         private final byte[] lamps = new byte[293];
         @JavascriptInterface
         public String snapshot() {
             Engine.view(state, lamps, 0);
             return "[" + Arrays.toString(state) + ",\"" + Base64.encodeToString(lamps, Base64.NO_WRAP)
                 + "\"," + Audio.peak + "," + Audio.underruns + "," + JSONObject.quote(Audio.notice) + ","
-                + JSONObject.quote(Audio.endpoints()) + "," + Audio.muted + "]";
+                + JSONObject.quote(Audio.endpoints()) + "," + Audio.muted + "," + JSONObject.quote(Recovery.status) + "]";
         }
         @JavascriptInterface
         public int drumLevel(int pad) {
@@ -188,6 +203,7 @@ public final class Main extends Activity {
                     Audio.notice = id > 0 && id < 3 ? "Saved local profile" : "Remembered USB profile";
                 } else {
                     String value = prefs.getString(key, null);
+                    Recovery.edit();
                     Audio.notice = value != null && Engine.restore(Base64.decode(value, 0), id)
                         ? "Recalled profile"
                         : "No matching profile";
@@ -205,6 +221,7 @@ public final class Main extends Activity {
             if (!visible && (op == 12 || op == 13 || op == 102 || op == 103))
                 return;
             if (op == 1) {
+                Recovery.edit();
                 Audio.panic();
                 Audio.notice = "Panic · press Resume";
                 return;
@@ -220,8 +237,11 @@ public final class Main extends Activity {
                     Audio.notice = Engine.message();
                 else if (op == 32)
                     getSharedPreferences("drums", 0).edit().putInt("pad" + a, b).apply();
-                else if (op < 100 && op != 12 && op != 13)
-                    Audio.notice = "Applied";
+                else {
+                    if (op != 12 && op != 19 && op != 27 && op != 33 && op != 102)
+                        Recovery.edit();
+                    if (op < 100 && op != 12 && op != 13) Audio.notice = "Applied";
+                }
             }
         }
         @JavascriptInterface
@@ -277,7 +297,9 @@ public final class Main extends Activity {
         files.execute(() -> {
             try {
                 String slot = destination == 1 ? "A" : "B";
-                if (op == 6) {
+                if (op == 7) {
+                    if (install(read("Boot"),0,null,0)) Audio.notice = "Boot snapshot opened";
+                } else if (op == 6) {
                     if(!song(destination))Audio.notice="Song unavailable";
                 } else if (op == 4) {
                     InputStream in = getContentResolver().openInputStream(uri);
@@ -350,6 +372,7 @@ public final class Main extends Activity {
     @Override
     protected void onPause() {
         visible = false;
+        Recovery.flush();
         Engine.cmd(27, 0, 0, 0);
         if (page != null) {
             page.evaluateJavascript("window.releaseTouches && releaseTouches()", null);

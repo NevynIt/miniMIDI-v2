@@ -318,6 +318,42 @@ bool action(int op, int a, int b, int c) {
     auto glass=mm159::instrument(7);
     return rack(p.activate(8,&glass));
   }
+  case 33: // Select a clip without launching it or breaking its chain.
+  case 34: // Packed base-eight scene indices, earliest first.
+  case 35: {
+    if(p.song.transport().playing || p.song.transport().recorder>=0){
+      error("Stop playback and finish recording first");return false;
+    }
+    if(op==33){
+      if(unsigned(a)>=8 || unsigned(b)>=5)return false;
+      auto &panel=p.a.panel;
+      panel.setPage(11);
+      panel.focus(a);
+      panel.pattern=b;
+      return true;
+    }
+    if(op==34){
+      int order[mini::maxChain]{};
+      if(b<1 || b>mini::maxChain)return false;
+      for(int i=0;i<b;i++){
+        order[i]=(a>>(3*i))&7;
+        if(order[i]>=5)return false;
+      }
+      p.song.stop();
+      for(int tr=0;tr<8;tr++)p.song.chain(tr,order,b);
+    }else{
+      if(unsigned(a)>=5 || b<1 || b>32)return false;
+      for(int tr=0;tr<8;tr++)if(p.song.pattern({tr,a}).freeFrames){
+        error("Free-time pattern cannot be resized");return false;
+      }
+      for(int tr=0;tr<8;tr++){
+        auto pat=p.song.pattern({tr,a});
+        pat.length=b*mini::step;
+        if(!p.song.pattern({tr,a},pat))return false;
+      }
+    }
+    return p.heads();
+  }
   case 32:
     if (unsigned(a) >= 64 || unsigned(b) > 100) return false;
     mm159::attenuation[a] = 100 - b;
@@ -573,7 +609,7 @@ JNI(view) void NAME(view)(JNIEnv *e, jclass, jintArray out, jbyteArray lamps, ji
   auto &s = k.state();
   auto &g = p.graph.patch();
   auto &t = p.tape;
-  int v[344] = {int(p.frame()),
+  int v[352] = {int(p.frame()),
                 p.enabled,
                 p.graph.muted(),
                 g.enabled,
@@ -664,7 +700,21 @@ JNI(view) void NAME(view)(JNIEnv *e, jclass, jintArray out, jbyteArray lamps, ji
   v[341] = panel.pattern;
   v[342] = d.source;
   v[343] = d.destination;
-  e->SetIntArrayRegion(out, 0, e->GetArrayLength(out) >= 344 ? 344 : 320, v);
+  auto first=p.song.head(0);
+  v[344]=first.count;
+  for(int i=0;i<first.count;i++)v[345]|=first.chain[i]<<(3*i);
+  for(int tr=0;tr<8;tr++){
+    auto head=p.song.head(tr);
+    if(head.count!=first.count || !std::equal(head.chain,head.chain+head.count,first.chain))
+      v[344]=-1;
+    for(int j=0;j<5;j++){
+      auto len=p.song.pattern({tr,j}).length;
+      if(!tr)v[346+j]=len/mini::step;
+      if(v[346+j]*mini::step!=len)v[346+j]=-1;
+    }
+  }
+  v[351]=first.slot;
+  e->SetIntArrayRegion(out,0,std::min(352,int(e->GetArrayLength(out))),v);
 }
 // The unmodified reference driver is linked alongside the live player.
 JNI(replay) jint NAME(replay)(JNIEnv *e, jclass, jbyteArray data) {

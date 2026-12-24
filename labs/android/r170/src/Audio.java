@@ -187,6 +187,7 @@ public final class Audio extends Service {
         if (ports != null)
             ports.close();
         Engine.cmd(0, 0, 0, 0);
+        Recovery.flush();
         if (writer != null)
             try {
                 writer.join(600);

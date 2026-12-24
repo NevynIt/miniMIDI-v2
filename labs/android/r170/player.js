@@ -136,6 +136,7 @@ click('route',()=>{
 click('thru',()=>send(23,0,1));click('noThru',()=>send(23));
 click('mix',()=>send(24,$('#path').selectedIndex,Math.round(+$('#gain').value*2.56)));
 function file(op,dest=0,bank='',preset=0){releaseTouches();api.file(op,+dest,bank,+preset)}
+click('bootOpen',()=>file(7));
 click('factory',()=>file(0));click('save',()=>file(1,$('#store').value));
 click('recall',()=>file(2,$('#store').value));click('boot',()=>file(3));
 click('open',()=>file(4));click('export',()=>file(5));
@@ -263,6 +264,11 @@ function loadSound(i){
     $('#instrument').value=i;
     if(view===5){tab(0);if(i===5&&slot===10)showDrums(true)}
 }
+for(const [i,name] of [[0,'Tines'],[16,'Piano'],[2,'Brass'],[40,'Nylon guitar'],[3,'Cascade'],[56,'Violin'],[6,'Hybrid'],[64,'Strings'],[8,'Bass'],[32,'Organ'],[5,'Kit'],[144,'GM drums']]){
+  button('#picks',name+' · '+(i>=16?'GM':i===8||i===5?'PCM':'Synth'),()=>{
+    loadSound(i);if(i===144)oct=2;
+  });
+}
 click('loadGM',()=>{
   const i=+$('#gm').value;
   loadSound(i);
@@ -304,6 +310,35 @@ sweep('#padGrid',i=>{
 });
 
 const tracks=[10,2,1,3,4,5,6,7];
+const letters='ABCDE';
+for(let i=0;i<5;i++)$('#scenePick').add(new Option(letters[i],i));
+tracks.forEach((id,i)=>$('#partPick').add(new Option(id,i)));
+function showLength(){
+  const n=state[346+Number($('#scenePick').value)];
+  $('#duration').value=n>0?n:'';
+}
+$('#scenePick').onchange=showLength;
+function orderText(s){
+  return Array.from({length:Math.max(0,s[344])},(_,i)=>letters[(s[345]>>(3*i))&7]).join('');
+}
+$('#arrange').ontoggle=()=>{
+  if($('#arrange').open){showLength();$('#order').value=orderText(state)}
+};
+click('editPart',()=>{
+  if(state[6])return alert('Stop playback first');
+  send(33,$('#partPick').value,$('#scenePick').value);
+  $('#arrange').open=false;gridMode(true);
+});
+click('resizeScene',()=>{
+  const n=Number($('#duration').value);
+  if(!Number.isInteger(n)||n<1||n>32)return alert('Use 1–32 steps');
+  send(35,$('#scenePick').value,n);
+});
+click('setChain',()=>{
+  const order=$('#order').value.toUpperCase().replace(/[ ,–-]/g,'');
+  if(!/^[A-E]{1,8}$/.test(order))return alert('Use 1–8 letters A–E');
+  send(34,Array.from(order).reduce((n,c,i)=>n|(letters.indexOf(c)<<(3*i)),0),order.length);
+});
 for(const [name,keys] of [['Dm7',[2,5,9,12]],['G7',[-5,-1,2,5]],['Cmaj7',[0,4,7,11]],['Am7',[-3,0,4,7]]]){
   hold(button('#chords',name),()=>{
     const ends=keys.map(n=>local(slot,12*(oct+1)+n));
@@ -399,7 +434,8 @@ function controls(s){
 let selected=api.selected();
 function paint(){
   if(document.hidden)return;
-  const [s,lamps,peak,underruns,msg,usb,silent]=JSON.parse(api.snapshot());
+  const [s,lamps,peak,underruns,msg,usb,silent,recovery]=JSON.parse(api.snapshot());
+  text($('#autosave'),recovery||'');
   const first=!state.length;state=s;
   if(first||+$('#instrument').dataset.applied!==s[255+slot]){
     syncInstrument();$('#instrument').dataset.applied=s[255+slot]
@@ -453,7 +489,9 @@ function paint(){
       apc.setKeyLights(f.subarray(220));last=lamps
     }
     controls(s);$('#page').value=s[10];
-    text($('#position'),'Step '+(s[7]+1)+' · Beat '+(s[9]+1)+' · Slot '+s[12]);
+    text($('#orderNow'),'Chain · '+(orderText(s)||(s[344]<0?'Mixed tracks':'None'))+
+      '   |   '+Array.from(letters,(c,i)=>c+' '+(s[346+i]>0?s[346+i]:'mixed')).join(' · '));
+    text($('#position'),'Step '+(s[7]+1)+' · Beat '+(s[9]+1)+' · Slot '+(s[10]===14?s[12]:tracks[s[11]])+' · '+letters[s[341]]);
     all('#steps button').forEach((b,i)=>{hit(b,i===s[7]);b.classList.toggle('window',i>=s[8]&&i<s[8]+4)})
   }
   if(view===2)piano(s);

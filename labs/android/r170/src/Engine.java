@@ -31,7 +31,7 @@ final class Engine {
         }
     }
     static synchronized int[] state() {
-        int[] v = new int[344];
+        int[] v = new int[352];
         view(v, new byte[293], 0);
         return v;
     }

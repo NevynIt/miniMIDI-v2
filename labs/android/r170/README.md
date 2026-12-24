@@ -1,6 +1,6 @@
-# miniMIDI Crossing 1.4 for Android · R175
+# miniMIDI Crossing 1.5 for Android · R176
 
-See the [offline quick guide](Manual.html) for installation, compatibility and examples. The signed ARM64 release updates org.minimidi.crossing versions 1.0 through 1.3 with the same key. Pocket remains separate. Only the Crossing player ships. The R170 build record and comparison describe the earlier baseline.
+See the [offline quick guide](Manual.html) for installation, compatibility and examples. The signed ARM64 release updates org.minimidi.crossing versions 1.0 through 1.4 with the same key. Pocket remains separate. Only the Crossing player ships. The R170 build record and comparison describe the earlier baseline.
 
 ## Play without a controller
 
@@ -8,7 +8,7 @@ See the [offline quick guide](Manual.html) for installation, compatibility and e
 2. On **P85**, tap **Load split** and **Load kit**. Play the orange and mint keys either side of C4. Enable **Commands** to see Jill's chart. Hold Store and tap a preset. Swipe along the keys to reach the ends. MIDI 48–71 stays playable on the 88-key layout. **Remember** stores a profile by USB vendor and product if assigned, or Local A/B. The project carries its own profile.
 3. On **APC** the second and third routing pads light up. Try the play key below the knobs. Choose Steps and watch the four-row beat change. The 32-step strip stays fixed. Tap a number to seek. Use Library to browse two banks of eight slots. The on-screen APC uses A while connected controllers use B.
 4. **Tape** records MIDI on the APC track. For an audio print choose a duration, tap **New loop**, then play. Once committed, unload the source, activate another part and arm **Overdub**. Stop the loop before **Undo**. **Load streams** enables the Wood hit and Dusk stream on slots 15 and 16. The project supplies these alongside the synth parts.
-5. On **Files**, Save As writes a private A or B snapshot. Use at boot writes a separate startup snapshot. Recall or open a project to return stopped. Use Export MMP to take a copy elsewhere. Export before uninstalling or changing signing keys. If a file is refused, check the message and restore a complete copy. Crossing v1 restores the factory song. Press Panic, then Resume to clear a performance. Mute silences the output while transport and MIDI continue.
+5. On **Files**, Save As writes a private A or B snapshot. Save boot writes a separate fallback snapshot. Open boot recalls it. Recall or open a project to return stopped. Use Export MMP to take a copy elsewhere. Export before uninstalling or changing signing keys. If a file is refused, check the message and restore a complete copy. Crossing v1 restores the factory song. Press Panic, then Resume to clear a performance. Mute silences the output while transport and MIDI continue.
 
 **Imports.** Pick a local mono/stereo PCM16 or PCM24 WAV, 4–192 kHz, canonical or R142 aligned. Alternatively choose a loose SoundFont or an R161 library MMP with its relative assets. For example, use the included deps/Full.mmp with Dusk.dspreset, Light.sf2 preset 2 or Ready/Prepared.dspreset. This adapter prints a single root at C4, velocity 103, with release at 3.6 s and a 4 s limit. It does not convert an entire multi-zone bank. The new WAV replaces Wood or Dusk in memory. Load streams to hear it. Large files require enough memory for decoding and project copies. Preserve the originals.
 
@@ -18,7 +18,7 @@ Enable sound for USB discovery. In **Ports** select the displayed Android ID and
 
 The Android MIDI service exposes four inputs and sixteen outputs. Connect an external app to Crossing Keys, P85 or the APC B pair. Patchbay output is distinct from APC lights and P85 outputs 2–15. P85 output 2 also mirrors to the assigned piano. In Ports set channel 1 to destinations `1,2` for two slots, or map a slot to output channels. Source 0 maps System. MIDI Thru preserves channels. Adjust six mono links into stereo Main independently. These are the Crossing project's rack, samples and return pairs. No input monitoring is enabled.
 
-Enable sound starts a foreground playback service with a partial wake lock. Ports → End session or the notification ends playback. Focus loss silences output. Returning to a running service keeps edits. A fresh process loads Boot or the factory project stopped.
+Enable sound starts a foreground playback service with a partial wake lock. Ports → End session or the notification ends playback. Focus loss silences output. Returning to a running service keeps edits. A fresh process restores Current stopped, then falls back to Boot or the factory project.
 
 ## Offline build and checks
 
@@ -87,3 +87,9 @@ Run `python3 bank.py` after the build to reproduce out/drum-power.csv. Peak cove
 Files loads TimGM6mb.sf2 directly from the APK. gm.py indexes this exact bank at build time. The mobile rack plays its key zones, layers, loops, pitch and volume envelopes with the existing slot mixer. It omits SF2 modulators, filters, exclusive classes and send effects. External SoundFont imports retain the previous C4 adapter. New GM patches carry a TGM preset tag and older players may substitute a fallback. Replay with original Crossing content for comparison, then run mobile-test.sh for all kit trims and all 136 presets.
 
 The unmodified SoundFont is from [Debian timgm6mb-soundfont 1.3-5](https://deb.debian.org/debian/pool/main/t/timgm6mb-soundfont/timgm6mb-soundfont_1.3-5_all.deb). Package SHA256 is 034abdfb296d9353433513dad5dbdcab46425ee6008fc02fe7039b46e75edc54. See content/GM for attribution, the editable SF2 and GPL v2 text.
+
+## 1.5 recovery and arrangement
+
+Current.mmp is an atomic private snapshot. A single worker batches edits and flushes pending work on pause. It retries while recording prevents serialization. The snapshot takes the engine lock during serialization, so large projects may interrupt playback. Files shows save status. Keep A, B, Boot and exported files as independent versions.
+
+APC → Arrange scenes edits A–E without launching clips. Apply chain writes the same order to the eight SQP1 tracks. Set scene length changes all eight patterns in one row. R160 supports eight chain entries and R157 exposes five rows and 32 step cells. Other surfaces should replay the AEA and shortened pattern test in MobileProbe before adopting these controls.

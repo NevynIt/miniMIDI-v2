@@ -7,7 +7,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  page.on('pageerror',e=>errors.push(e.message));
  page.setDefaultTimeout(3000);
  await page.addInitScript(()=>{
-   const s=new Array(350).fill(0);
+   const s=new Array(352).fill(0);
    s[1]=1;s[3]=16383;s[20]=21;s[21]=88;s[22]=60;s[265]=5;
    window.calls=[];
    window.Crossing={snapshot:()=>JSON.stringify([s,'',0,0,'','',false]),select(){},selected:()=>'',drumLevel:()=>100,
@@ -28,6 +28,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  assert.deepEqual(notes.filter(a=>!a[3]).map(a=>a[2]),notes.filter(a=>a[3]).map(a=>a[2]));
  await click('nav button:nth-child(6)');
  assert.equal(await page.locator('#patches button').count(),15);
+ assert.equal(await page.locator('#picks button').count(),12);
  assert.equal(await page.locator('#songs button').count(),4);
  assert.equal(await page.locator('#gm option').count(),136);
  await page.selectOption('#gm','151');await click('#loadGM');
@@ -37,6 +38,16 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  await click('#patches button:text-is("Organ")');
  assert.ok((await take()).some(a=>a[0]===10&&a[1]===3&&a[2]===14));
  await click('nav button:nth-child(2)');
+ await click('#arrange summary');
+ await page.selectOption('#scenePick','4');
+ await page.fill('#duration','16');await click('#resizeScene');
+ await page.fill('#order','AEA');await click('#setChain');
+ await page.selectOption('#partPick',{label:'1'});await click('#editPart');
+ const edits=await take();
+ for(const [op,a,b] of [[35,4,16],[34,32,3],[33,2,4]])
+   assert.ok(edits.some(x=>x[0]===op&&x[1]===a&&x[2]===b));
+ await click('#gridView');
+ console.log('Arrange scenes E, slot 1, 16 steps, AEA passed');
  await page.selectOption('#page','7');await page.waitForTimeout(200);
  await page.locator('apc-key-25 .pad').nth(9).click();
  await page.waitForTimeout(100);

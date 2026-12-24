@@ -143,6 +143,22 @@ public final class MobileProbe {
             call(1,0,0,0);call(2,0,0,0);
         }
         require(open(save(),0,null,0) && state()[256]==151);
+        call(33,2,4,0);
+        require(state()[341]==4 && state()[10]==11);
+        int before=state()[36];
+        call(103,144,24,127);peak(4);call(103,128,24,0);
+        require(state()[36]==before+1);
+        call(35,0,8,0);
+        call(35,4,16,0);
+        call(34,4<<3,3,0);
+        require(open(save(),0,null,0));
+        int[] restored=state();
+        require(restored[36]==before+1 && restored[344]==3 && restored[345]==32 && restored[346]==8 && restored[350]==16);
+        call(0,1,0,0);call(3,1,0,0);
+        require(!cmd(35,0,1,0));
+        peak(145);require(state()[351]==4);
+        call(3,0,0,0);
+        System.out.println("A E A chain and 8/16 step lengths reopened and advanced to E");
         System.out.println("128 GM programs + 8 kits rendered, final kit reopened");
     }
 }
