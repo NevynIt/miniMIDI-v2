@@ -16,6 +16,7 @@ int main(int argc,char **argv){
  assert(p.open(mm161::Source::bytes(song.data(),song.size())));
  sounds();
  assert(r.start() && r.io.enable(Host)==Code::Ok);
+ if(getenv("SWAP"))assert(fake::dp==12 && fake::dma==7);
  sim::mount(1,1,apc?2:4);
  for(int i=0;i<160;i++)h.step(r);
  assert(h.phase==NoAudio);

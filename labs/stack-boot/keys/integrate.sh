@@ -24,3 +24,4 @@ s/if (io.drive.pending)/if (io.drive.pending || (!stick::loaded \&\& cycles<50))
 sed -i 's/unsigned choose=0/Frame offset{}; unsigned choose=0/;s/io.poll(p.frame())/io.poll(offset+p.frame())/;s/wire.render(f,/wire.render(offset+f,/;s/io.now = p.frame()/io.now = offset+p.frame()/;s/wire.feedback(t, {p.frame()/wire.feedback(t, {offset+p.frame()/;s/wire.panic(p.frame())/wire.panic(offset+p.frame())/;s/wire.resume(p.frame())/wire.resume(offset+p.frame())/' rig.hpp
 sed -i 's/player.frame() >= paintAt/rig.offset+player.frame() >= paintAt/;s/paintAt = player.frame()/paintAt = rig.offset+player.frame()/' main.cpp
 python3 ../../keys.py
+if [[ ${SWAP:-} == 1 ]]; then python3 ../../swap.py; fi

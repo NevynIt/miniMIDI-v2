@@ -20,6 +20,9 @@ static int scan(lua_State *l){
  char buf[480];
  int n=snprintf(buf,sizeof buf,"phase=%d keys=%d apc=%d card=%d iso=%u rx=%u notes=%u last=%02x %02x %02x cable=%u refused=%u errors=%lu peak=%u",
  int(::head.phase),!!rig.roles[0].generation,!!rig.roles[1].generation,!!rig.io.devices.get(usbOut),unsigned(iso.mode),r163::rxCount,r163::noteCount,r163::lastMsg[1],r163::lastMsg[2],r163::lastMsg[3],r163::lastMsg[0]>>4,rig.refused,(unsigned long)rig.io.errors,rig.peak);
+#ifdef NATIVE_PHONE
+ n+=snprintf(buf+n,sizeof buf-n," tx=%u underruns=%u",iso.tx,iso.underruns);
+#endif
  for(unsigned i=1;i<=CFG_TUH_DEVICE_MAX && n+55<int(sizeof buf);i++){
    auto &d=r163::seen[i];if(d.vid)n+=snprintf(buf+n,sizeof buf,"\r\nUSB%u %04x:%04x mounted=%d parse=%u",i,d.vid,d.pid,r163::mounted[i],d.rc);
  }

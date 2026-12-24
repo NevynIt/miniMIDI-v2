@@ -2,9 +2,16 @@ from pathlib import Path
 import struct,hashlib,subprocess
 b=Path('build/work/fw')
 sym={v[-1]:int(v[0],16) for line in subprocess.check_output(['arm-none-eabi-nm',b/'crossing.elf'],text=True).splitlines() if len(v:=line.split())==3}
-for n in 'hcd_init dcd_init pio_usb_device_init pio_usb_device_task hub_set_config tuh_midi_packet_read_n tuh_msc_read10 audio_iso ws_slot watchdog_enable rom_reset_usb_boot'.split():
+import os
+swap=bool(os.getenv('SWAP'))
+for n in 'hcd_init dcd_init hub_set_config tuh_midi_packet_read_n tuh_msc_read10 watchdog_enable rom_reset_usb_boot'.split():
  assert n in sym,n
-assert 'pio_usb_host_frame' not in sym and 'read_sd' not in sym
+assert 'read_sd' not in sym
+if swap:
+ assert all(n in sym for n in ('dcd_rp2040_irq','pio_usb_host_frame','pio_usb_host_init','publish','sof_timer'))
+ assert not any(n in sym for n in ('pio_usb_device_init','audio_iso','ws_slot'))
+else:
+ assert 'pio_usb_device_init' in sym and 'audio_iso' in sym
 raw=(b/'crossing.bin').read_bytes()
 off=sym['_ZL6config']-0x10000000
 n=struct.unpack_from('<H',raw,off+2)[0]
@@ -31,7 +38,7 @@ for j in range(pages):
  assert struct.unpack_from('<I',block,508)[0]==0xab16f30
  data+=block[32:288]
 assert data[:len(raw)]==raw and 0<=len(data)-len(raw)<256
-out=Path('build/WS34641-Lua-CDC.uf2' if solo else 'build/WS34641-Lua.uf2')
+out=Path('build/WS34641-Native-Lua.uf2' if swap else 'build/WS34641-Lua-CDC.uf2' if solo else 'build/WS34641-Lua.uf2')
 out.write_bytes(uf)
-print('RP2350 ARM',pages,'pages',len(raw),'flash bytes, SRAM static',sym['__end__']-0x20000000,'gap',sym['__StackBottom']-sym['__end__'],'stack',sym['__StackTop']-sym['__StackBottom'],'PIO descriptor',n,'B')
+print('RP2350 ARM',pages,'pages',len(raw),'flash bytes, SRAM static',sym['__end__']-0x20000000,'gap',sym['__StackBottom']-sym['__end__'],'stack',sym['__StackTop']-sym['__StackBottom'],'device descriptor set',n,'B')
 print(hashlib.sha256(uf).hexdigest(),out.name)
