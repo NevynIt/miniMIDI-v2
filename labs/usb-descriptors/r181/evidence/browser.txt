@@ -1,0 +1,13 @@
+Arrange scenes E, slot 1, 16 steps, AEA passed
+P85 swipe matched presses and releases 13
+Fullscreen true
+Chord, backing, mute continuity, macro dial, labels, copy and paste controls, MIDI detach and reconnect, 55 feedback packets
+Pinned Android JNI reopened WASM AAEEA with Violin, saved Viola
+Studio AAEEA with Violin → Android JNI Viola → Studio. Last song, trim, rejected corrupt file and independent boot OK
+R165 active=0 boot=0 enabled=0 slots=0001
+Simulated R165 Web Serial download verified in fresh 1.5 WASM
+WeAct-RP2350B MMP2 frame=0 enabled=0 pc=0 held=0 slots=0001
+Simulated R166 Web Serial download verified in fresh 1.5 WASM
+Missing project Dusk.wav
+Applied windows 4/5/8/9/32/1/24/3; record, unload, loop, dub and undo passed
+Studio 1.5 packaged UI passed 13 chromatic presses and releases, Files 4 songs and 15 instruments, Organ on slot 3, APC Tines on slot 3, grid Moon Kite, stop service
