@@ -1,4 +1,5 @@
 #include "sim.hpp"
+#include "console.hpp"
 #include <auto.hpp>
 #include <fstream>
 using namespace crossing;
@@ -55,6 +56,23 @@ int main(int argc,char **argv) {
   h.step(r);
   for(unsigned i=0;i<55;i++)h.step(r);
   assert(stick::loaded);
+  if(argc==2 && !strcmp(argv[1],"bank")){
+    Console c(r);
+    for(int id=1;id<=144;id++){
+      char line[48];
+      snprintf(line,sizeof line,id<=136?"gm 1 %d":"pocket 1 %d",id<=136?id:id-136);
+      assert(!strcmp(c.command(line),"OK"));
+      int key=id>=129 && id<=136 ? 36 : 60;
+      r.peak=0;
+      assert(p.play(1,144,key,105));
+      for(unsigned j=0;j<450 && !r.peak;j++)tick(1);
+      assert(!crossing::fault && r.peak);
+      assert(p.play(1,128,key,0));
+      p.panic();assert(p.resume());p.enabled=true;
+    }
+    puts("Board profile opened 128 GM presets, 8 GM kits and 8 Pocket instruments through console and FAT image. All rendered nonzero PCM.");
+    return 0;
+  }
   if(argc>1){
     unsigned ch=atoi(argv[1])-1;
     assert(h.phase==Ready && iso.mode);

@@ -1,0 +1,56 @@
+APC channel 1 peak 527 refused 0 enabled 1 held 0
+phase=3 keys=1 apc=0 card=1 iso=1 rx=0 notes=0 last=00 00 00 cable=0 refused=0 errors=0 peak=426
+USB1 f00d:1001 mounted=1 parse=0
+USB2 001f:0b21 mounted=1 parse=0
+MIDI channel 1 peak 744 refused 0 enabled 1 held 0
+MIDI channel 2 peak 1933 refused 0 enabled 3 held 0
+MIDI channel 3 peak 1997 refused 0 enabled 5 held 0
+MIDI channel 4 peak 1988 refused 0 enabled 9 held 0
+MIDI channel 5 peak 2110 refused 0 enabled 11 held 0
+MIDI channel 6 peak 3242 refused 0 enabled 21 held 0
+MIDI channel 7 peak 744 refused 0 enabled 41 held 0
+MIDI channel 8 peak 744 refused 0 enabled 81 held 0
+MIDI channel 9 peak 744 refused 0 enabled 101 held 0
+MIDI channel 10 peak 2513 refused 0 enabled 201 held 0
+MIDI channel 11 peak 1663 refused 0 enabled 401 held 0
+MIDI channel 12 peak 2110 refused 0 enabled 801 held 0
+MIDI channel 13 peak 3242 refused 0 enabled 1001 held 0
+MIDI channel 14 peak 744 refused 0 enabled 2001 held 0
+MIDI channel 15 peak 1933 refused 0 enabled 4001 held 0
+MIDI channel 16 peak 1997 refused 0 enabled 8001 held 0
+native host alone, LED no APC and errors passed. 4 nodes 6 pipes 4608 B scratch 306931 ns periodic
+Fresh mount recovered version 4, Android export opened stopped
+Two R179 commits passed
+APC five songs and latest generation 4 stopped
+Keyboard drum after APC detach peak 2618
+host APC + simulated piano + MSC read + audio, PIO MIDI, 110 lamp packets, 57 stereo packets, peak 2618, media loss muted, Panic, resume, reconnect passed
+Board profile opened 128 GM presets, 8 GM kits and 8 Pocket instruments through console and FAT image. All rendered nonzero PCM.
+Stereo return matches generic VM exactly on 200000 changing samples and controls
+UAC out=1 in=1 pcRead=27 pcSent=39 short=0 peak=2652 clip=0 maxUs=0 slow=0 late=0 drops=0
+Native MIDI drums to stereo capture without hub, mirrored USB keyboard, simultaneous playback and synth, no loopback, mute and close passed
+No APC + CROSS15 + MIDI 1 peak 775 refused 0
+No APC + CROSS15 + MIDI 2 peak 2013 refused 0
+No APC + CROSS15 + MIDI 3 peak 2080 refused 0
+No APC + CROSS15 + MIDI 4 peak 2071 refused 0
+No APC + CROSS15 + MIDI 5 peak 2198 refused 0
+No APC + CROSS15 + MIDI 6 peak 3377 refused 0
+No APC + CROSS15 + MIDI 7 peak 775 refused 0
+No APC + CROSS15 + MIDI 8 peak 775 refused 0
+No APC + CROSS15 + MIDI 9 peak 775 refused 0
+No APC + CROSS15 + MIDI 10 peak 2618 refused 0
+No APC + CROSS15 + MIDI 11 peak 1732 refused 0
+No APC + CROSS15 + MIDI 12 peak 2198 refused 0
+No APC + CROSS15 + MIDI 13 peak 3377 refused 0
+No APC + CROSS15 + MIDI 14 peak 775 refused 0
+No APC + CROSS15 + MIDI 15 peak 2013 refused 0
+No APC + CROSS15 + MIDI 16 peak 2080 refused 0
+Native ISO scheduler 20000 frames of 192 B, busy retry, duplicate SOF, wraps, gap recovery passed
+ARM short tape 1440 frames, source freed, two laps exact, overdub changed, undo exact
+fw Unicorn SDK image, constructors, MMP1, quiet, enable, C4, release, mute, stack watermark 10224 note SHA256 4a199f319c5a35e3d701188a12b1ab80e940a5edaeecad50245818ff65b15406
+RP2350 ARM 7823 pages 2002516 flash bytes, SRAM static 464560 gap 35152 stack 32768 device descriptor set 401 B
+224dda3b3bd7b19d27bfee0fb0ac47b3e64a37c6ed34be266898110eabfbaeb5 WS34641-Live.uf2
+PIO ISO simulation passed 30000 SOFs, 4 silent prefill, 1 underrun, 29995 stereo frames of 48 samples, endpoint 2, stop
+0 voices 18944 M33 emulated instructions per ms, USB excluded
+1 voices 30802 M33 emulated instructions per ms, USB excluded
+3 voices 45028 M33 emulated instructions per ms, USB excluded
+6 voices 66832 M33 emulated instructions per ms, USB excluded

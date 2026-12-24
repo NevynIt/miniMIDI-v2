@@ -15,6 +15,9 @@ build/solo
 build/solo 1 lua
 for i in {1..16};do build/solo $i;done
 build/hub
+if [[ ${FULL:-} == 1 ]]; then build/hub bank; fi
+if [[ ${FULL:-} == 1 ]]; then g++ "${inc[@]}" ../../effect.cpp build/player.o -o build/effect; build/effect; fi
+if [[ ${FULL:-} == 1 ]]; then g++ "${inc[@]}" -Ibuild/format ../../duplex.cpp build/player.o build/fat.o -o build/duplex; build/duplex; fi
 for i in {1..16};do build/hub $i;done
 g++ "${inc[@]}" ../../queue.cpp -o build/queue
 build/queue

@@ -25,3 +25,4 @@ sed -i 's/unsigned choose=0/Frame offset{}; unsigned choose=0/;s/io.poll(p.frame
 sed -i 's/player.frame() >= paintAt/rig.offset+player.frame() >= paintAt/;s/paintAt = player.frame()/paintAt = rig.offset+player.frame()/' main.cpp
 python3 ../../keys.py
 if [[ ${SWAP:-} == 1 ]]; then python3 ../../swap.py; fi
+if [[ ${FULL:-} == 1 ]]; then python3 ../../full.py; fi

@@ -18,8 +18,12 @@ n=struct.unpack_from('<H',raw,off+2)[0]
 cfg=raw[off:off+n]
 import os
 solo=bool(os.getenv("CDC_ONLY"))
-assert cfg[4]==(2 if solo else 4)
-assert bytes([9,4,0,0,1,2,2,0]) in cfg and bytes([10,0,0]) in cfg
+full=bool(os.getenv("FULL"))
+assert cfg[4]==(7 if full else 2 if solo else 4)
+assert bytes([9,4,3 if full else 0,0,1,2,2,0]) in cfg and bytes([10,0,0]) in cfg
+if full:
+ assert all(k in sym for k in ("audiod_open","cdcd_open","midid_open","tud_audio_n_read","tud_audio_n_write","tud_audio_get_req_entity_cb"))
+ for ep in (1,129):assert bytes([7,5,ep,13,192,0,1]) in cfg
 i=0
 while i<n:
  assert cfg[i]>=2
@@ -38,7 +42,7 @@ for j in range(pages):
  assert struct.unpack_from('<I',block,508)[0]==0xab16f30
  data+=block[32:288]
 assert data[:len(raw)]==raw and 0<=len(data)-len(raw)<256
-out=Path('build/WS34641-Native-Lua.uf2' if swap else 'build/WS34641-Lua-CDC.uf2' if solo else 'build/WS34641-Lua.uf2')
+out=Path('build/WS34641-Live.uf2' if full else 'build/WS34641-Native-Lua.uf2' if swap else 'build/WS34641-Lua-CDC.uf2' if solo else 'build/WS34641-Lua.uf2')
 out.write_bytes(uf)
 print('RP2350 ARM',pages,'pages',len(raw),'flash bytes, SRAM static',sym['__end__']-0x20000000,'gap',sym['__StackBottom']-sym['__end__'],'stack',sym['__StackTop']-sym['__StackBottom'],'device descriptor set',n,'B')
 print(hashlib.sha256(uf).hexdigest(),out.name)
