@@ -1,4 +1,7 @@
 APC channel 1 peak 527 refused 0 enabled 1 held 0
+phase=3 keys=1 apc=0 card=1 iso=1 rx=0 notes=0 last=00 00 00 cable=0 refused=0 errors=0 peak=426
+USB1 f00d:1001 mounted=1 parse=0
+USB2 001f:0b21 mounted=1 parse=0
 MIDI channel 1 peak 744 refused 0 enabled 1 held 0
 MIDI channel 2 peak 1933 refused 0 enabled 3 held 0
 MIDI channel 3 peak 1997 refused 0 enabled 5 held 0
@@ -40,5 +43,7 @@ No APC + CROSS15 + MIDI 16 peak 2080 refused 0
 Native ISO scheduler 20000 frames of 192 B, busy retry, duplicate SOF, wraps, gap recovery passed
 ARM short tape 1440 frames, source freed, two laps exact, overdub changed, undo exact
 fw Unicorn SDK image, constructors, MMP1, quiet, enable, C4, release, mute, stack watermark 10108 note SHA256 4a199f319c5a35e3d701188a12b1ab80e940a5edaeecad50245818ff65b15406
-RP2350 ARM 7403 pages 1895048 flash bytes, SRAM static 447580 gap 52132 stack 32768 PIO descriptor 199 B
-e38799dd2202c2aff5893e7ff06c459abe1b70c0cacec48cc3bd7bbae270b0b1 WS34641-APC-Keys.uf2
+RP2350 ARM 7645 pages 1957012 flash bytes, SRAM static 451052 gap 48660 stack 32768 PIO descriptor 199 B
+b559563dee13c2e548e8aec4705a313a6ddd3c859bd928e4c84e2fae99556dcf WS34641-Lua.uf2
+RP2350 ARM 7643 pages 1956508 flash bytes, SRAM static 451052 gap 48660 stack 32768 PIO descriptor 75 B
+cdd07b5bb0fa3bab5a7fecab96d4e81ee09be9236f2198cbdc9c3eedd08421ac WS34641-Lua-CDC.uf2

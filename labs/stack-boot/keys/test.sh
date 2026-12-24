@@ -9,8 +9,10 @@ u=$c/runtime
 inc=(-DCROSSING_SMALL -DMM179_PAGES=2 -std=c++20 -O2 -Wall -Wextra -I. -Ibuild/rp -Ibuild/rp/build/inputs -Ibuild/rp/build/inputs/r112 -I$u -I$u/vendor/r160 -I$c/reference -DR163_BOARD=1)
 g++ "${inc[@]}" -r -nostdlib "$u"/*.cpp "$u"/vendor/r159/engine.cpp "$u"/vendor/r160/src/*.cpp -o build/player.o
 g++ "${inc[@]}" -Ibuild/format ../../hub.cpp build/player.o build/fat.o -o build/hub
-g++ "${inc[@]}" -Ibuild/format ../../solo.cpp build/player.o build/fat.o -o build/solo
+gcc -O2 -r -nostdlib $(grep -oE "[^ ]+/luasrc/[a-z]+.c" CMakeLists.txt) -o build/lua.o
+g++ "${inc[@]}" -Ibuild/format -Iluasrc ../../solo.cpp build/lua.o build/player.o build/fat.o -o build/solo
 build/solo
+build/solo 1 lua
 for i in {1..16};do build/solo $i;done
 build/hub
 for i in {1..16};do build/hub $i;done

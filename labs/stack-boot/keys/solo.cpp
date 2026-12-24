@@ -5,6 +5,9 @@ using namespace crossing;
 static Engine p;
 static Rig r(p);
 static Auto h;
+static auto &rig=r;static auto &head=h;
+static const char* action(const char*){return "state";}
+#include "phone.hpp"
 int main(int argc,char **argv){
  bool apc=argc==1;
  unsigned ch=apc?0:atoi(argv[1])-1;
@@ -25,10 +28,18 @@ int main(int argc,char **argv){
    for(auto x:fake::last)peak=std::max(peak,abs(int(x)));
  };
  tick();assert(!peak);
+ if(argc==3){
+  assert(!strcmp(phone::run("return 2+3"),"5"));
+  assert(strstr(phone::run("while true do end"),"limit"));
+  assert(!strcmp(phone::run("return note(1,60,55)"),"ok"));
+  for(int j=0;j<20;j++){tick();} assert(peak);
+  assert(!strcmp(phone::run("return note(1,60,0)"),"ok"));
+  puts(phone::run("return scan()"));return 0;
+ }
  Byte note=ch==9?36:60;
- fake::rx[0]={{9,Byte(144+ch),note,96}};
+ fake::rx[0]={{Byte(apc?9:25),Byte(144+ch),note,96}};
  for(int i=0;i<100;i++)tick();
- fake::rx[0]={{8,Byte(128+ch),note,0}};
+ fake::rx[0]={{Byte(apc?8:24),Byte(128+ch),note,0}};
  tick();
  printf("%s channel %u peak %d refused %u enabled %x held %u\n",apc?"APC":"MIDI",ch+1,peak,r.refused,p.graph.patch().enabled,p.graph.held());
  return !peak || !r.blink || p.graph.held();
