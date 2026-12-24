@@ -7,6 +7,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  p.setDefaultTimeout(5000);
  p.on('pageerror',err=>console.log('Page error',err.message));
  await p.addInitScript(()=>{
+   window.audioStarts=0;
+   window.AudioContext=new Proxy(AudioContext,{construct(t,args){audioStarts++;return new t(...args)}});
    window.tx=[]; window.vid=0xf00d;window.closedPorts=0;
    Object.defineProperty(navigator,'serial',{value:{requestPort:async(...args)=>{
      if(args.length)throw Error('port filter');
@@ -20,7 +22,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
        }})};
    }}})
  });
- await p.goto(process.env.STUDIO_URL ? process.env.STUDIO_URL+(name==='Studio'?'':name+'.html') : 'file://'+process.cwd()+'/build/Studio-Live/'+name+'.html');
+ await p.goto(process.env.STUDIO_URL ? process.env.STUDIO_URL+(name==='Classic'?'':name+'.html') : 'file://'+process.cwd()+'/build/Studio-Live/'+name+'.html');
  if(name=='Studio'){
    await p.waitForFunction(()=>document.querySelector('#x-board')?.onclick);
    await p.locator('nav').getByText('Ports',{exact:true}).click();
@@ -30,6 +32,19 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    await p.locator('#x-board').click();
    await p.waitForFunction(()=>closedPorts==1);
    console.log(name,'Live remote',await p.evaluate(()=>tx));
+ }else{
+   for(const width of [390,1280]){
+     await p.setViewportSize({width,height:800});
+     for(const id of ['#plug','#simulate'])await p.locator(id).click({trial:true});
+   }
+   await p.locator('#plug').click();
+   await p.getByText('Test C4 on Pico').click();
+   await p.waitForFunction(()=>tx.length>=4);
+   assert.deepEqual(await p.evaluate(()=>tx),['id','state','lua return note(1,60,55)','lua return note(1,60,0)']);
+   assert.equal(await p.evaluate(()=>audioStarts),0);
+   await p.locator('dialog').getByText('Disconnect',{exact:true}).click();
+   await p.waitForFunction(()=>closedPorts==1);
+   console.log('Connect and simulate visible, hardware note and release, zero browser audio contexts');
  }
  await p.evaluate(n=>{window.vid=0x1234;window.tx=[];document.querySelector(n=='Studio'?'#x-board':'#plug').click()},name);
  await p.waitForSelector('dialog[open]');

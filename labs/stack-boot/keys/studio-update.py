@@ -21,6 +21,7 @@ for name,base in [('Studio.html',src/'Studio.html'),('Classic.html',src/'Classic
   else:part=piece(board,a,z)
   s=span(s,a,z,part)
  if name=='Classic.html':
+  s=s.replace('Play sample','Browser preview').replace('Studio 1.5 ↗','Browser player ↗').replace('▶ Simulate Pico','▶ Simulate Pico (browser)')
   z='      await port.open({ baudRate: 115200 });'
   s=span(s,'      port = await navigator.serial.requestPort({',z,piece(control,'      port = await navigator.serial.requestPort();',z))
  s=s.replace('function crossingBoard($, slot, program) {',terminal+'\nfunction crossingBoard($, slot, program) {')

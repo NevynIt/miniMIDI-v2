@@ -20,7 +20,7 @@ if (/^#(synth|sequencer|patchbay|lua|crossing|projects|home)$/.test(location.has
         f.write(data)
     Path(f.name).replace(dest/name)
 server=lab/'host/server.py'
-s=server.read_text()
+s=server.read_text().replace('"/studio/": "build/studio-live/Studio.html"', '"/studio/": "build/studio-live/Classic.html"')
 key='        path = FILES.get(urlparse(self.path).path)'
 if 'build/studio-live/Studio.html' not in s:
     assert s.count(key)==1
@@ -28,7 +28,7 @@ if 'build/studio-live/Studio.html' not in s:
         path = FILES.get(route)
         # Keep the original packed desk as fallback for unstaged checkouts.
         live = {
-            "/studio/": "build/studio-live/Studio.html",
+            "/studio/": "build/studio-live/Classic.html",
             "/studio/Studio.html": "build/studio-live/Studio.html",
             "/studio/Guide.html": "build/studio-live/Guide.html",
             "/studio/Classic.html": "build/studio-live/Classic.html",
@@ -36,4 +36,4 @@ if 'build/studio-live/Studio.html' not in s:
         }.get(route)
         if live and (ROOT / live).is_file():
             path = live''')
-    server.write_text(s)
+if s != server.read_text(): server.write_text(s)
