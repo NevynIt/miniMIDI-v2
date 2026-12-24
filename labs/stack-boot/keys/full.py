@@ -286,3 +286,54 @@ edit(engine,'  if (u.kind != Drum)\n    return native(u.kind)->group(0, r);','''
   if (u.kind != Drum)
     return native(u.kind)->group(0, r);''')
 edit(engine.parent/'r159-native.inc','static constexpr uint32_t table[]','static constexpr uint32_t table[] __attribute__((section(".time_critical.fmwave")))')
+# The Key 25 mk2 has one physical MIDI interface. Own both logical cables
+# through the keybed's mounted TinyUSB index, even without a Panel option.
+edit(b/'auto.hpp','o.kind == Kind::Panel ? 103','o.kind == Kind::Panel ? 0')
+edit(b/'rp.hpp','  bool apcPad();','  bool apcPad();\n  bool apcSend(Byte status,Byte note,Byte velocity);')
+edit(rp,'if(r.choice.key==103)panelIndex=Byte(idx);','''if(r.choice.key==102 && node.vid==0x09e8 && node.pid==0x004e)panelIndex=Byte(idx);''')
+span(rp,'bool Ports::apcPad()', 'void Ports::poll(Frame f)', '''static Byte apcIndex(Ports &io){
+  for(auto &r:io.routes)if(r.epoch && r.choice.key==102 &&
+      r.choice.vid==0x09e8 && r.choice.pid==0x004e){
+    auto idx=hostMidi[&r-io.routes].index;
+    if(idx<CFG_TUH_MIDI && tuh_midi_mounted(idx))return idx;
+  }
+  return none;
+}
+bool Ports::apcSend(Byte status,Byte note,Byte velocity){
+  auto idx=apcIndex(*this);
+  Byte msg[]={0x19,status,note,velocity};
+  return idx!=none && tuh_midi_packet_write(idx,msg);
+}
+bool Ports::apcPad(){
+  return apcSend(0x96,0,21) && apcSend(0x96,7,21);
+}
+''')
+edit(rp,'if(i==panelIndex && data[0]>>4==1)', 'if(data[0]>>4==1 && i==apcIndex(*this))')
+edit(rp,'      if(connected && mirror){','''      if((data[0]>>4)==1 && i==apcIndex(*this) &&
+         (data[0]&15)==(data[1]>>4) && (data[1]==128 || data[1]==144 || data[1]==176)){
+        auto ticket=devices.graph.view(103).ticket;
+        if(!ticket.generation || devices.graph.receive(ticket,{f,data[1],data[2],data[3]})!=Code::Ok)++errors;
+      }
+      if(connected && mirror){''')
+edit(rp,'if(host && connected)findOutputs(*this);','''if(host && connected){
+    findOutputs(*this);
+    auto idx=apcIndex(*this);
+    if(idx!=none) {paths[1]={idx,1};destinations|=2;}
+  }''')
+edit('rig.hpp','    auto physical = k;', '''    if(k==102){
+      auto ticket=wire.view(103).ticket;
+      if(c==Change::Attach && !ticket.generation){
+        IO sink{};
+        sink.user=&io;
+        sink.send=[](void *ctx,const Event &e){
+          return static_cast<Ports*>(ctx)->apcSend(e.status,e.a,e.b);
+        };
+        if(wire.attach({103,Panel|MidiOut,Path::UsbHost},sink,ticket)==Code::Ok)
+          change(103,Change::Attach);
+        else ++refused;
+      }else if(c==Change::Detach && ticket.generation){
+        if(wire.detach(ticket,offset+p.frame())!=Code::Ok)++refused;
+        change(103,Change::Detach);
+      }
+    }
+    auto physical = k;''')
