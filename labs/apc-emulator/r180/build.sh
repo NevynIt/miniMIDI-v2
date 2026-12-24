@@ -26,6 +26,7 @@ source "$src/link.sh"
 "$target-readelf" -A crossing |grep Tag_CPU_arch: || true
 python3 -u -B "$src/test.py" "${qemu[@]}" ./crossing
 source "$src/exchange.sh"
+python3 -B "$src/capacity.py" "${qemu[@]}" ./crossing
 source "$src/package.sh"
 ) |tee "$src/build/$arch.txt"; done
 cd "$src/build"
