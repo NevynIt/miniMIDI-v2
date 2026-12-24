@@ -1,0 +1,56 @@
+reference/actions.inc: OK
+reference/Crossing.mmp: OK
+reference/Wood.wav: OK
+reference/Dusk.wav: OK
+Reference result 0 elapsed ms 39
+Player bytes 2045192
+APC copy, confirmed paste, track volume and mute OK
+Profile identity and independent touch release OK
+Mapped and thru [9586021, 9651557, 8537385, 8602921]
+Live touch peak 1314, capacity, P85, follow, maps, stereo, project swap, panic, stream, record, overdub and undo OK
+Light.sf2 peak 1967
+Dusk.dspreset peak 1967
+Ready/Prepared.dspreset peak 1965
+Glass-Harbour rows 108 peak 5682 events 752
+Moon-Kite rows 111 peak 6039 events 635
+Red-Line rows 108 peak 5568 events 953
+Drum-Room rows 48 peak 3599 events 314
+Overdub across chain and reopen beyond 128 rows OK
+Kick peaks at 100/50/0/100% [3299, 1649, 0, 3299]
+64 distinct drum attacks
+16 active parts, 64 simultaneous voices
+Panic, twelve stream notes, ten-second tape and reopen passed
+24-bit stereo 192 kHz, 10368044-byte WAV import, playback and save OK
+A E A chain and 8/16 step lengths reopened and advanced to E
+128 GM programs + 8 kits rendered, final kit reopened
+reference/actions.inc: OK
+reference/Crossing.mmp: OK
+reference/Wood.wav: OK
+reference/Dusk.wav: OK
+reference/actions.inc: OK
+reference/Crossing.mmp: OK
+reference/Wood.wav: OK
+reference/Dusk.wav: OK
+   text	   data	    bss	    dec	    hex	filename
+ 254617	      8	   3970	 258595	  3f223	out/player-m33.o
+WASM / Android exact events.bin 708
+WASM / Android exact take.pcm 1600000
+WASM / Android exact After.mmp 505342
+136 GM programs and kits sounded
+Four songs, mixed kit, mute through AEA, AAEEA with Violin reopened stopped
+WASM return generation 4, stopped, nine events, tape and undo OK
+Pinned Android JNI reopened WASM AAEEA with Violin, saved Viola
+WASM / Android exact events.bin 708
+WASM / Android exact take.pcm 1600000
+WASM / Android exact After.mmp 505342
+136 GM programs and kits sounded
+Four songs, mixed kit, mute through AEA, AAEEA with Violin reopened stopped
+Native / Android exact take.pcm 1600000
+Native / Android exact events.bin 708
+Native / Android exact After.mmp 505342
+Native recovered Android Viola, AAEEA stopped then sounded, Player bytes 2045192
+Player 80120 bytes, project max request 2048, GM max request 2, 201 tape writes incl failure. Prior take retained.
+R179 read-only pack, five projects, Pocket, GM violin, kit 8. Medium 7584 bytes
+Arrange scenes E, slot 1, 16 steps, AEA passed
+P85 swipe matched presses and releases 13
+Chromium WASM (file picker and service mocked) passed 13 chromatic presses and releases, Files 4 songs and 15 instruments, Organ on slot 3, APC Tines on slot 3, grid Moon Kite, stop service

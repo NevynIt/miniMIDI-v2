@@ -1,0 +1,109 @@
+ labs/android/r170/AndroidManifest.xml        |   4 +-
+ labs/android/r170/Manual.html                |  78 ++++++
+ labs/android/r170/MobileProbe.java           | 164 +++++++++++
+ labs/android/r170/Probe.java                 |  24 +-
+ labs/android/r170/README.md                  |  43 ++-
+ labs/android/r170/balance.py                 |  34 +++
+ labs/android/r170/bank.py                    |  15 +
+ labs/android/r170/build-record.md            |  38 +++
+ labs/android/r170/build.sh                   |  10 +-
+ labs/android/r170/content/Drum-Room.mmp      | Bin 0 -> 96551 bytes
+ labs/android/r170/content/GM/GPL-2.txt       | 339 +++++++++++++++++++++++
+ labs/android/r170/content/GM/NOTICE.txt      |  28 ++
+ labs/android/r170/content/GM/TimGM6mb.sf2    | Bin 0 -> 5969788 bytes
+ labs/android/r170/content/Glass-Harbour.mmp  | Bin 0 -> 97811 bytes
+ labs/android/r170/content/Kit/Kit-36.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-37.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-38.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-39.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-40.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-41.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-42.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-43.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-44.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-45.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-46.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-47.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-48.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-49.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-50.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-51.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-52.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-53.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-54.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-55.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-56.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-57.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-58.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-59.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-60.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-61.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-62.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-63.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-64.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-65.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-66.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-67.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-68.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-69.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-70.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-71.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-72.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-73.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-74.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-75.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-76.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-77.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-78.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-79.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-80.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-81.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-82.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-83.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-84.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-85.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-86.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-87.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-88.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-89.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-90.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-91.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-92.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-93.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-94.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-95.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-96.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-97.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-98.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/Kit/Kit-99.wav     | Bin 0 -> 115244 bytes
+ labs/android/r170/content/LICENSE.txt        |  21 ++
+ labs/android/r170/content/Moon-Kite.mmp      | Bin 0 -> 97874 bytes
+ labs/android/r170/content/Red-Line.mmp       | Bin 0 -> 97811 bytes
+ labs/android/r170/content/Tones/Bass-C4.wav  | Bin 0 -> 345644 bytes
+ labs/android/r170/content/Tones/Bell-C4.wav  | Bin 0 -> 345644 bytes
+ labs/android/r170/content/Tones/Glass-C4.wav | Bin 0 -> 192044 bytes
+ labs/android/r170/content/Tones/Lead-C4.wav  | Bin 0 -> 345644 bytes
+ labs/android/r170/content/Tones/Organ-C4.wav | Bin 0 -> 345644 bytes
+ labs/android/r170/content/Tones/Pad-C4.wav   | Bin 0 -> 345644 bytes
+ labs/android/r170/content/Tones/Pluck-C4.wav | Bin 0 -> 345644 bytes
+ labs/android/r170/content/Tones/Reed-C4.wav  | Bin 0 -> 345644 bytes
+ labs/android/r170/gm.py                      |  55 ++++
+ labs/android/r170/guide/kit.png              | Bin 0 -> 99923 bytes
+ labs/android/r170/guide/play.png             | Bin 0 -> 93262 bytes
+ labs/android/r170/host.sh                    |   5 +-
+ labs/android/r170/mobile-runtime.py          |  98 +++++++
+ labs/android/r170/mobile-test.sh             |  10 +
+ labs/android/r170/mobile.hpp                 | 346 +++++++++++++++++++++++
+ labs/android/r170/native.sh                  |   6 +-
+ labs/android/r170/player.html                |  61 +++-
+ labs/android/r170/player.js                  | 398 +++++++++++++++++++++++++--
+ labs/android/r170/src/Audio.java             |  29 +-
+ labs/android/r170/src/Engine.java            |   6 +-
+ labs/android/r170/src/Main.java              | 120 ++++++--
+ labs/android/r170/src/Ports.java             |   1 +
+ labs/android/r170/src/Recovery.java          |  70 +++++
+ labs/android/r170/src/engine.cpp             | 256 ++++++++++++++---
+ labs/android/r170/src/wave.hpp               |  69 +++++
+ labs/android/r170/sweep.patch                |  27 ++
+ labs/android/r170/touch-test.cjs             |  75 +++++
+ 108 files changed, 2307 insertions(+), 123 deletions(-)
