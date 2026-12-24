@@ -20,7 +20,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
        }})};
    }}})
  });
- await p.goto('file://'+process.cwd()+'/build/Studio-Live/'+name+'.html');
+ await p.goto(process.env.STUDIO_URL ? process.env.STUDIO_URL+(name==='Studio'?'':name+'.html') : 'file://'+process.cwd()+'/build/Studio-Live/'+name+'.html');
  if(name=='Studio'){
    await p.waitForFunction(()=>document.querySelector('#x-board')?.onclick);
    await p.locator('nav').getByText('Ports',{exact:true}).click();
