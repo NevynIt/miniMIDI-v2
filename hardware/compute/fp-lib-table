@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "ComputeDraft")(type "KiCad")(uri "${KIPRJMOD}/ComputeDraft.pretty")(options "")(descr "A0 candidate footprints; verify before fabrication"))
+)

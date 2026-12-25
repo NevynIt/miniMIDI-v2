@@ -1,0 +1,1 @@
+(footprint "M2_NPTH" (layer "F.Cu") (property "Reference" "REF**" (at 0 -2) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.15)))) (pad "" np_thru_hole circle (at 0 0) (size 2.2 2.2) (drill 2.2) (layers "*.Cu" "*.Mask")))

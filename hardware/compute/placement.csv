@@ -1,0 +1,33 @@
+Ref,Value,X_mm_top_view,Y_mm_top_view,Side,Assembly,Note
+J100,Stack A/B 1x14,5,8.49,B,Hand,"Processing A3 pin centers, candidate lands"
+J101,Stack A/B 1x14,62,8.49,B,Hand,"Processing A3 pin centers, candidate lands"
+J102,Stack A/B 1x14,65,41.51,F,Hand,"Processing A3 pin centers, candidate lands"
+J103,Stack A/B 1x14,8,41.51,F,Hand,"Processing A3 pin centers, candidate lands"
+H1,M2 / 2.2 mm NPTH,5,3,F,Mechanical,
+H2,M2 / 2.2 mm NPTH,65,3,F,Mechanical,
+H3,M2 / 2.2 mm NPTH,5,47,F,Mechanical,
+H4,M2 / 2.2 mm NPTH,65,47,F,Mechanical,
+U1,RP2350A,19,10.5,F,SMT,
+U10,W25Q128JVSIQ 16 MiB,18,7.0,B,Hand required,Paste omitted; local QMI only
+U11,QSPI socket: NOR / PSRAM / DNP,27.5,7.0,B,Hand / DNP,Paste omitted; local QMI only
+Y1,12 MHz ABM8-272-T3,12.5,15.5,F,SMT,
+L1,3.3uH AOTA-B201610S3R3-101-T,23.5,16.0,F,SMT,Polarity dot +1V1 per Processing A3; verify actual land map
+U2,RP2350A,44,10.5,F,SMT / worker 1 optional,
+U12,QSPI socket: NOR / PSRAM / DNP,43,7.0,B,Hand / DNP,Paste omitted; local QMI only
+U13,QSPI socket: NOR / PSRAM / DNP,52.5,7.0,B,Hand / DNP,Paste omitted; local QMI only
+Y2,12 MHz ABM8-272-T3,37.5,15.5,F,SMT,
+L2,3.3uH AOTA-B201610S3R3-101-T,48.5,16.0,F,SMT,Polarity dot +1V1 per Processing A3; verify actual land map
+U3,RP2350A,19,39.5,F,SMT / worker 2 optional,
+U14,QSPI socket: NOR / PSRAM / DNP,18,36.0,B,Hand / DNP,Paste omitted; local QMI only
+U15,QSPI socket: NOR / PSRAM / DNP,27.5,36.0,B,Hand / DNP,Paste omitted; local QMI only
+Y3,12 MHz ABM8-272-T3,12.5,44.5,F,SMT,
+L3,3.3uH AOTA-B201610S3R3-101-T,23.5,45.0,F,SMT,Polarity dot +1V1 per Processing A3; verify actual land map
+U4,RP2350A,44,39.5,F,SMT / worker 3 optional,
+U16,QSPI socket: NOR / PSRAM / DNP,43,36.0,B,Hand / DNP,Paste omitted; local QMI only
+U17,QSPI socket: NOR / PSRAM / DNP,52.5,36.0,B,Hand / DNP,Paste omitted; local QMI only
+Y4,12 MHz ABM8-272-T3,37.5,44.5,F,SMT,
+L4,3.3uH AOTA-B201610S3R3-101-T,48.5,45.0,F,SMT,Polarity dot +1V1 per Processing A3; verify actual land map
+U100,TCA9546ADR,16,25,F,SMT,
+U101,AT24C02C-SSHM-T,24,25,F,SMT,
+U103,AP63203WU-7 3V3 2A candidate,48,25,F,SMT,Placement reserve only; power circuit not netlisted
+L100,Buck inductor candidate,53,25,F,SMT,Placement reserve only; dimension and inductance TBD

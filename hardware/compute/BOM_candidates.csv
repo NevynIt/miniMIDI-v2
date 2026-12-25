@@ -1,0 +1,15 @@
+Part,MPN,LCSC,Qty_full,Qty_initial,Assembly,Observed_USD,Availability_observation,Note
+MCU,RP2350A,C42411118,4,2,Front SMT,1.33,LCSC 7594; JLC 8442,7x7 QFN60; 2026-12-25
+Coordinator NOR,W25Q128JVSIQ,C97521,1,1,Rear hand,,Lookup incomplete; reference Processing A3,16 MiB 208 mil
+Worker NOR,W25Q16JVSNIQ,C2456211,0-6,0,Rear hand,1.2029,Available in Solder catalog,2 MiB 150 mil; optional and footprint candidate
+Worker PSRAM,APS6404L-3SQR-SN,C5333729,0-7,0,Rear hand,3.966,Out of stock in observed catalog,8 MiB 150 mil; mutually exclusive with NOR in each site
+3V3 buck,AP63203WU-7,C780769,1,1,Front SMT,1.4485,Out of stock in observed catalog,2 A candidate; exact support circuit and power limit TBD
+Core buck inductor,AOTA-B201610S3R3-101-T,C42411119,4,2,Front SMT,,Not rechecked,3.3uH polarity per Processing A3
+Crystal,ABM8-272-T3,C20625731,4,2,Front SMT,,Not rechecked,12 MHz; existing design
+Discovery mux,TCA9546ADR,C2653349,1,1,Front SMT,,Not rechecked,Existing height select
+Descriptor EEPROM,AT24C02C-SSHM-T,C6203,1,1,Front SMT,,Not rechecked,Existing discovery
+Reset/IRQ MOSFET,BSS138,C5224260,4,2,Front SMT,,Not rechecked,Existing reference part; per worker reset and shared IRQ
+Local inrush protection,TPS2553DBVR,C55266,1,1,Front SMT,,Not rechecked,Current limit setpoint TBD
+Stack connectors,Processing A3 exact part,,4,4,Hand,,Not rechecked,Reuse footprints not candidate lands
+Memory bypass,1uF X7R 0805,,8,1,Front or rear hand,,Not sourced,One close to each populated memory; optional 100nF
+Other passives,Existing 0603/0805 reference parts,,TBD,TBD,Front SMT,,Not sourced,See connection draft; final BOM after schematic
