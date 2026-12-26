@@ -6,6 +6,10 @@ Start with the **[Consolidated Firmware Architecture](architecture/README.md)** 
 
 This is the intended architecture, not a claim that the existing firmware already implements every contract. The earlier briefs and experiments below remain historical context and implementation evidence.
 
+## Capability inventory and platform coverage
+
+The **[firmware capability inventory](inventory/README.md)** maps physical and virtual HAL endpoints, all board/host profiles, portable/native modules, their configurations, dependencies and prior evidence. It is the basis for the subsequent PC-first development plan, not an ordered roadmap or a completed-driver claim.
+
 ## Existing briefs, experiments and hardware guides
 
 The [initial module briefs](module-briefs.md) give each firmware module and computer tool an owned directory, interface, first implementation slice and acceptance fixture.

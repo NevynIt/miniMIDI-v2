@@ -80,6 +80,10 @@ This is a logical diagram. A given processor need not include every module, inte
 
 The HTML explorer is self-contained and offline-capable: download it and open it in a browser. GitHub's repository viewer displays HTML source rather than running it. It may also be served by an existing HTTPS/static site; this documentation does not enable or modify GitHub Pages. It performs no device access, compilation, firmware update or audio playback.
 
+## Capability inventory
+
+Continue with the [HAL and native module inventory](../inventory/README.md) for the full endpoint/platform matrix, functional module catalogue, dependency fixtures and evidence crosswalk. It deliberately separates the architecture from the later prioritized development plan.
+
 ## Architectural decisions
 
 | Decision | Consolidated position |
