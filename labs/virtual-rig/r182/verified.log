@@ -1,0 +1,23 @@
+Routing, capacity, retirement, application, returns and Web MIDI port tests passed
+Room renderer 128 GM presets and 8 kits, bounded command validation passed
+64 drum trims silent at 0 and active at 100
+Glass-Harbour.mmp 166 nonzero fingerprints / 200, ms mean / max per 20ms block 0.184 0.421
+Moon-Kite.mmp 124 nonzero fingerprints / 200, ms mean / max per 20ms block 0.164 0.328
+Red-Line.mmp 171 nonzero fingerprints / 200, ms mean / max per 20ms block 0.209 0.492
+Drum-Room.mmp 96 nonzero fingerprints / 200, ms mean / max per 20ms block 0.148 0.163
+linear bytes 67108864 player 2044232 input bytes 16945092
+Node v22.24.0 two Chromium 134.0.6998.35 processes loopback output disconnected
+1 quiet start, built-in G4 peak 0.022918701171875 distinct seats, duplicate refused, foreign port, project and sound commands denied
+2 A ch 10, B P85 C3 + G4, master 83 → 86, Brass on B, A layered keys, B digital peak 0.062652587890625 mute with storage denied
+3 B saved A’s key 71 at step 4, both APC lamps checked. System start, socket transport 4 → 5, 8 → 9 and jump 32 → 1, Steps hold and 32-step observer, stopped browse
+4 two replay receipts, blocks 480 / 127, 59 events, 400000 stereo frames, print SHA-256 82d58b88ee2561b37da85843e91e55e519cf6a9188693e7ef3e4ba722e493330
+Matching live block fingerprints across both clients 113
+5 fourth program accepted, free and retry, socket loss under sustain, silent tail, rejoin and shared patch, Panic, stale epoch and recovery
+APC pad and key sweeps paired, local fullscreen toggled
+APC Grid Files applied Tines and restored Violin
+Live print, unload, overdub, reconnect looping, undo, AAEEA, trims, level, private stopped recovery, Moon-Kite mute passed
+Room.mmp generation 4 Hybrid, stopped, 9 events, take 2 and parent recovered
+Return.mmp generation 4 Hybrid, stopped, 9 events, take 2 and parent recovered
+6 refused missing Dusk, native → private browser edit → native 505342 bytes, SHA-256 7f4221909c38c52b29cd113e16a18a382d56429bf6afec7c80726da872924230
+Pinned Android return reopened in browser with AAEEA, Viola and original take
+Margins 320–1280, Labs keyboard link, local mute, no device APIs. PASS
