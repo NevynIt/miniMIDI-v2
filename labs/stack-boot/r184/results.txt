@@ -1,0 +1,17 @@
+native host alone, LED no APC and errors passed. 4 nodes 6 pipes 4608 B scratch 306931 ns periodic
+Fresh mount recovered version 4, Android export opened stopped
+Two R179 commits passed
+APC five songs and latest generation 4 stopped
+host APC + simulated piano + MSC read + audio, PIO MIDI, 110 lamp packets, 41 stereo packets, peak 1731, media loss muted, Panic, resume, reconnect passed
+ARM short tape 1440 frames, source freed, two laps exact, overdub changed, undo exact
+fw Unicorn SDK image, constructors, MMP1, quiet, enable, C4, release, mute, stack watermark 10108 note SHA256 4a199f319c5a35e3d701188a12b1ab80e940a5edaeecad50245818ff65b15406
+RP2350 ARM 1896 pages 485376 flash bytes, SRAM static 447580 gap 52132 stack 32768 PIO descriptor 199 B
+922a4872dfe5533404e90abeb85720a64af2ed5b52b816a2e1c322d9338cf386 WS34641-R184.uf2
+Native / Android exact take.pcm 1600000
+Native / Android exact events.bin 708
+Native / Android exact After.mmp 505342
+Native recovered Android Viola, AAEEA stopped then sounded, Player bytes 2045192
+Voice 13 refused, previous 12 retained, Panic resumed
+Player 80120 bytes, project max request 2048, GM max request 2, 201 tape writes incl failure. Prior take retained.
+R179 read-only pack, five projects, Pocket, GM violin, kit 8. Medium 7584 bytes
+All 136 external GM choices sounded in compact profile

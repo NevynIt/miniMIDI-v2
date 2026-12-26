@@ -202,9 +202,12 @@ window.Ensemble = (() => {
     $("simulate").disabled = $("plug").disabled = true;
     let port;
     try {
-      port = await navigator.serial.requestPort({
-        filters: [{ usbVendorId: 0xcafe, usbProductId: 0x4052 }],
-      });
+      port = await navigator.serial.requestPort();
+      const info = port.getInfo?.();
+      if (info && (info.usbVendorId !== 0xcafe || info.usbProductId !== 0x4052)) {
+        await window.openMidiTerminal(port);
+        return;
+      }
       await port.open({ baudRate: 115200 });
       await port.setSignals({ dataTerminalReady: true });
       const c = (session = {

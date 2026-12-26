@@ -1,0 +1,23 @@
+Waveshare-34641 host keyboard + APC + piano, PIO second APC, 301 lamp packets, 0 PIO audio bytes (MIDI only), stale lease retired, 0 drops
+Player 87400 bytes, 59 events, peak 9297, 505342 project bytes, checkpoints 2 10 3029440286 52 59 9 0 0
+reference/actions.inc: OK
+reference/Crossing.mmp: OK
+reference/Wood.wav: OK
+reference/Dusk.wav: OK
+build/events.bin: OK
+build/take.pcm: OK
+build/After.mmp: OK
+WASM block 1 exact events, stereo and saved project. Player bytes 86496
+WASM block 48 exact events, stereo and saved project. Player bytes 86496
+WASM block 127 exact events, stereo and saved project. Player bytes 86496
+WASM block 256 exact events, stereo and saved project. Player bytes 86496
+WASM block 480 exact events, stereo and saved project. Player bytes 86496
+generation 4 Hybrid, stopped, 9 events, take 2 and parent recovered
+native host alone, LED no APC and errors passed. 4 nodes 6 pipes 4608 B scratch 306931 ns periodic
+Synthetic FAT Save As twice, two CRC checked files 95627 B each
+host APC + simulated piano + MSC read + audio, PIO MIDI, 110 lamp packets, 41 stereo packets, peak 1731, stale read rejected, Panic, resume, reconnect passed
+Native ISO scheduler 20000 frames of 192 B, busy retry, duplicate SOF, wraps, starvation mute passed
+ARM short tape 1440 frames, source freed, two laps exact, overdub changed, undo exact
+fw Unicorn SDK image, constructors, MMP1, quiet, enable, C4, release, mute, stack watermark 9820 note SHA256 4a199f319c5a35e3d701188a12b1ab80e940a5edaeecad50245818ff65b15406
+RP2350 ARM 1293 pages 330828 flash bytes, SRAM static 443520 gap 56192 stack 32768 PIO descriptor 199 B
+5eafa763c8d1d9a18c55242af5efcc381f0bf3ddb62c34fd112f1893c9d561d4 WS34641-R177.uf2

@@ -61,7 +61,7 @@ views = []
 for tab in list(tabs)[1:]:
     fragment = (parts / (tab + ".html")).read_text()
     views.append(f'<div class="view" id="{tab}" hidden>\n{fragment}\n</div>')
-page = (root / "stage.html").read_text().replace("/*CONTROL*/", (root / "console.js").read_text())
+page = (root / "stage.html").read_text().replace("/*CONTROL*/", (root / "terminal.js").read_text() + "\n" + (root / "console.js").read_text())
 page = page.replace("/*SIMULATOR*/", (sim / "connect.js").read_text())
 page = page.replace("PACKED_WORKER", packed)
 page = page.replace("WORKLET_SOURCE", json.dumps((sim / "output.js").read_text()))
