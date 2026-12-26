@@ -15,7 +15,9 @@ public final class Audio extends Service {
                                                      .build();
     private static final String CHANNEL = "crossing.player";
     static volatile Audio live;
-    static volatile boolean background;
+    static volatile boolean muted;
+    private volatile boolean interrupted;
+    private volatile int output;
     static volatile String notice = "Ready";
     static volatile int peak, underruns;
     static final AtomicInteger flush = new AtomicInteger();
@@ -54,7 +56,7 @@ public final class Audio extends Service {
     }
     @Override
     public int onStartCommand(Intent intent, int flags, int id) {
-        if (intent == null || "mute".equals(intent.getAction())) {
+        if (intent == null || "end".equals(intent.getAction())) {
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -64,9 +66,9 @@ public final class Audio extends Service {
         nm.createNotificationChannel(
             new NotificationChannel(CHANNEL, "Instrument", NotificationManager.IMPORTANCE_LOW));
         PendingIntent stop = PendingIntent.getService(
-            this, 0, new Intent(this, Audio.class).setAction("mute"), PendingIntent.FLAG_IMMUTABLE);
+            this, 0, new Intent(this, Audio.class).setAction("end"), PendingIntent.FLAG_IMMUTABLE);
         PendingIntent show = PendingIntent.getActivity(
-            this, 0, new Intent(this, Main.class), PendingIntent.FLAG_IMMUTABLE);
+            this, 0, new Intent(this, Main.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE);
         startForeground(1,
             new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.icon)
@@ -74,15 +76,13 @@ public final class Audio extends Service {
                 .setContentText("Native instrument active")
                 .setContentIntent(show)
                 .setOngoing(true)
-                .addAction(new Notification.Action.Builder(null, "Mute", stop).build())
+                .addAction(new Notification.Action.Builder(null, "End session", stop).build())
                 .build());
         focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
                     .setAudioAttributes(ATTRS)
                     .setOnAudioFocusChangeListener(change -> {
-                        if (change < 0) {
-                            notice = "Audio focus lost · enable to resume";
-                            stopSelf();
-                        }
+                        interrupted = change < 0;
+                        notice = interrupted ? "Audio focus lost · output silent" : "Audio focus restored";
                     })
                     .build();
         if (getSystemService(AudioManager.class).requestAudioFocus(focus)
@@ -135,6 +135,12 @@ public final class Audio extends Service {
                 int level = Engine.render(pcm);
                 if (level < 0)
                     throw new IllegalStateException();
+                if (muted || interrupted)
+                    java.util.Arrays.fill(pcm, (short) 0);
+                int writtenPeak = 0;
+                for (short sample : pcm)
+                    writtenPeak = Math.max(writtenPeak, Math.abs((int) sample));
+                output = writtenPeak;
                 blocks++;
                 high = Math.max(high, level);
                 peak = Math.max(level, peak * 91 / 100);
@@ -170,15 +176,18 @@ public final class Audio extends Service {
             + " wake=" + (wake != null && wake.isHeld()) + " blocks=" + blocks + " peak=" + high
             + " darkBlocks=" + darkBlocks + " darkPeak=" + darkPeak + " darkMidi=" + darkEvents
             + " frame=" + s[0] + " events=" + s[31] + " underruns=" + underruns + " playing=" + s[6]
-            + " muted=" + s[2] + " enabledSlots=" + s[3]);
+            + " panic=" + s[2] + " enabledSlots=" + s[3] + " muted=" + muted + " output=" + output
+            + " rows=" + s[36] + " preset=" + s[256] + " volume=" + s[322] + " step=" + s[7]);
     }
     @Override
     public void onDestroy() {
         live = null;
+        muted = false;
         running = false;
         if (ports != null)
             ports.close();
         Engine.cmd(0, 0, 0, 0);
+        Recovery.flush();
         if (writer != null)
             try {
                 writer.join(600);

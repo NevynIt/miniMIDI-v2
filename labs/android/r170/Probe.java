@@ -55,6 +55,28 @@ public class Probe {
         System.out.println("Player bytes " + state()[41]);
         require(state()[3] == 1 && state()[1] == 0 && peak(1) == 0);
         call(0, 1, 0, 0);
+        call(3, 2, 0, 0);
+        require(peak(150) > 0 && state()[3] == 513);
+        require(open(source, 0, null, 0));
+        call(0, 1, 0, 0);
+        call(28, 2, 94, 0);
+        require(state()[322] == 94);
+        call(28, 2, 1, 1);
+        call(12, 1, 60, 101);
+        require(peak(10) == 0);
+        call(12, 1, 60, 0);
+        call(28, 2, 0, 1);
+        call(19, 0, 11, 0);
+        for (int n : new int[]{24, 25, 25}) {
+            if (n == 24)
+                call(29, 0, 0, 0);
+            if (n == 25 && state()[338] < 0)
+                call(29, 1, 0, 0);
+            call(103, 144, n, 127);
+            call(103, 128, n, 0);
+        }
+        require(state()[342] == 512 && state()[343] == 513);
+        System.out.println("APC copy, confirmed paste, track volume and mute OK");
         call(12, 1, 60, 101);
         int p = peak(6);
         require(p > 0);
@@ -62,7 +84,7 @@ public class Probe {
         call(12, 1, 60, 0);
         call(10, 10, -1, 0);
         call(10, 2, -1, 0);
-        require(!cmd(10, 3, -1, 0) && state()[3] == 515);
+        require(cmd(10, 3, -1, 0) && state()[3] == 519);
         call(13, 48, 100, 0);
         require(state()[32] == 2);
         call(13, 48, 0, 0);

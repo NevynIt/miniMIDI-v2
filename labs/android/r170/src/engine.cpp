@@ -1,5 +1,7 @@
 // R170 owns Android I/O only. All live calls are serialized on Engine.class.
 #include "player.hpp"
+#include "vendor/r160/score.hpp"
+#include "wave.hpp"
 #include <algorithm>
 #include <cstring>
 #include <jni.h>
@@ -16,22 +18,23 @@ short *audio();
 }
 extern bool prepareBank(const Byte *, unsigned, const char *, unsigned, std::vector<Byte> &);
 namespace {
-constexpr unsigned Max = 8 * 1024 * 1024;
-constexpr unsigned TapePages = 800;
+constexpr unsigned Max = INT32_MAX; // Java byte array representation
+constexpr unsigned TapePages = Max / 2048;
 constexpr unsigned Send = 121;
 using Bytes = std::vector<Byte>;
 struct Deck {
   struct Take {
     unsigned id = 0;
-    Byte data[TapePages][2048];
+    std::vector<std::array<Byte,2048>> data;
   } take[3];
   Bytes image;
   Ticket ticket[6]{};
   unsigned serial = 0;
-  int queue[512]{}, used = 0;
+  std::vector<int> queue;
   unsigned events = 0;
   int cable = 0, note = 0, velocity = 0;
   bool dub = false;
+  int source = -1, destination = -1;
   // Touch ownership ends before merging. Release local contacts on pause
   // even if Android suspends WebView before its pointer-cancel callback.
   Byte held[16][128]{}, wrapped[128]{};
@@ -60,22 +63,20 @@ struct Deck {
   }
   static bool post(void *ctx, const Event &e) {
     auto &d = *static_cast<Deck *>(ctx);
-    if (d.used == 512)
-      return false;
-    d.queue[d.used++] = e.status << 16 | e.a << 8 | e.b;
+    d.queue.push_back(e.status << 16 | e.a << 8 | e.b);
     return true;
   }
   static void external(void *ctx, const p85::Event &e) {
     auto &d = *static_cast<Deck *>(ctx);
     if (post(ctx, {e.frame, e.status, e.data1, e.data2}))
-      d.queue[d.used - 1] |= int(e.target) << 24;
+      d.queue.back() |= int(e.target) << 24;
   }
   static bool sync(void *, unsigned) { return true; } // RAM until Save As
   static bool read(void *ctx, unsigned id, unsigned page, Byte *bytes) {
     auto &d = *static_cast<Deck *>(ctx);
     for (auto &t : d.take)
-      if (t.id == id && page < TapePages) {
-        memcpy(bytes, t.data[page], 2048);
+      if (t.id == id && page < t.data.size()) {
+        memcpy(bytes, t.data[page].data(), 2048);
         return true;
       }
     return false;
@@ -86,13 +87,15 @@ struct Deck {
       return false;
     for (auto &t : d.take)
       if (t.id == id) {
-        memcpy(t.data[page], bytes, 2048);
+        if(page>=t.data.size())t.data.resize(page+1);
+        memcpy(t.data[page].data(), bytes, 2048);
         return true;
       }
     for (auto &t : d.take)
       if (!page && (!t.id || (t.id != d.p.tape.take() && t.id != d.p.tape.previous()))) {
         t.id = id;
-        memcpy(t.data[page], bytes, 2048);
+        if(page>=t.data.size())t.data.resize(page+1);
+        memcpy(t.data[page].data(), bytes, 2048);
         return true;
       }
     return false;
@@ -127,11 +130,15 @@ jbyteArray bytes(JNIEnv *env, const void *ptr, unsigned n) {
   return out;
 }
 unsigned save(Bytes &b) {
-  b.resize(Max);
   auto &p = deck->p;
-  auto n = p.save(mm161::Sink::bytes(b.data(), Max), p.project.version() + 1);
+  // Copy retained media, the two committed takes and serialized project state.
+  uint64_t need=deck->image.size()+4096ull*((p.tape.frames()+479ull)/480)+
+      sizeof(Player)+sizeof(live::Snapshot)+studio::score_io::maxBytes+65536;
+  if(need>Max){error("Project exceeds Android byte array size");return 0;}
+  b.resize(need);
+  auto n = p.save(mm161::Sink::bytes(b.data(), b.size()), p.project.version() + 1);
   if (!n)
-    error(p.error ? p.error : "Save exceeds 8 MiB");
+    error(p.error ? p.error : "Project could not be saved");
   b.resize(n);
   return n;
 }
@@ -156,8 +163,9 @@ bool sample(Bytes &wav, int slot) {
   if (project.open(prior.data(), prior.size()) != mm161::Status::ok)
     return false;
   const char *target = assets[slot - 15];
-  Bytes next(Max);
-  mm161::Builder b(next.data(), Max, project.version() + 1);
+  if(prior.size()+uint64_t(wav.size())>Max)return false;
+  Bytes next(prior.size()+wav.size());
+  mm161::Builder b(next.data(), next.size(), project.version() + 1);
   for (unsigned i = 0; i < project.count(); i++) {
     auto name = project.at(i)->name;
     if (strcmp(name, target) && !b.copy(project, name))
@@ -201,7 +209,26 @@ bool action(int op, int a, int b, int c) {
   if (op >= 101 && op <= 106) {
     if (a < 128 || a > 255 || unsigned(b) > 127 || unsigned(c) > 127)
       return false;
-    return graph(p.receive(d.ticket[op - 101], a, b, c)) && p.good();
+    auto &panel = p.a.panel;
+    int action = panel.action, token = -1;
+    if (op == 103 && a == 144 && c && b < 40 && action >= 0) {
+      int i = live::coord(b);
+      if (panel.page == live::Scenes)
+        token = 4096 + i % 8 * 256 + i / 8 * 32;
+      else if (panel.isStep(i)) {
+        auto cell = panel.stepTarget(i);
+        token = cell.track * 256 + cell.slot * 32 + cell.index;
+      }
+    }
+    bool ok = graph(p.receive(d.ticket[op - 101], a, b, c)) && p.good();
+    if (ok && token >= 0 && panel.action < 0) {
+      if (!action) {
+        d.source = token;
+        d.destination = -1;
+      } else if (action == 1)
+        d.destination = token;
+    }
+    return ok;
   }
   switch (op) {
   case 0:
@@ -209,7 +236,7 @@ bool action(int op, int a, int b, int c) {
       d.dub = false;
       d.release();
       p.panic();
-      d.used = 0;
+      d.queue.clear();
     } else if (p.graph.muted() && !p.resume())
       return false;
     p.enabled = a;
@@ -218,12 +245,14 @@ bool action(int op, int a, int b, int c) {
     d.dub = false;
     d.release();
     p.panic();
-    d.used = 0;
+    d.queue.clear();
     return true;
   case 2:
     return p.resume();
   case 3:
     if (p.graph.muted())
+      return false;
+    if (a == 2 && !rack(p.activate(10)))
       return false;
     if (a)
       p.song.play();
@@ -231,7 +260,10 @@ bool action(int op, int a, int b, int c) {
       p.song.stop();
     return true;
   case 4:
-    return unsigned(a) <= 3 && p.streams(a);
+    if(unsigned(a)>3)return false;
+    for(int i=0;i<2;++i)
+      if((a&(1<<i)) && p.rack.applied(15+i) && !rack(p.disable(15+i)))return false;
+    return p.streams(a);
   case 5:
     if (!a) {
       d.dub = false;
@@ -242,7 +274,7 @@ bool action(int op, int a, int b, int c) {
   case 6:
     return unsigned(a) < 32 && bool(p.song.seek(a * mini::step));
   case 7:
-    return !t.active() && a > 0 && a <= 8 && tape(t.record(d.next(), 48000 * a));
+    return !t.active() && a > 0 && unsigned(a) <= INT32_MAX / 48000 && tape(t.record(d.next(), 48000 * a));
   case 8:
     if (!t.active() || t.pending() || !t.take())
       return false;
@@ -253,10 +285,83 @@ bool action(int op, int a, int b, int c) {
   case 10:
     if (a < 1 || a > 16)
       return false;
+    if(a>=15 && b>=0 && (p.settings.streams & (1<<(a-15)))) {
+      if(!p.streams(p.settings.streams & ~(1<<(a-15))))return false;
+    }
+    if (b>=16 && b<152 && !mm159::gmPcm.empty()) {
+      auto patch=mm159::instrument(0);
+      memcpy(patch.voice.literal[0],"TGM",3);
+      patch.voice.literal[0][3]=b-16;
+      return rack(p.activate(a,&patch,c));
+    }
+    if (b>=8 && b<16) {
+      auto patch=mm159::instrument(b-8);
+      return rack(p.activate(a,&patch,c));
+    }
     return rack(b == -2           ? p.disable(a)
                 : b == -1         ? p.activate(a, nullptr, c)
                 : unsigned(b) < 7 ? p.program(a, Sound(b), c)
                                   : Status::invalid);
+  case 31: { // New built-in arrangements only. Never change an opened project.
+    for(unsigned i=0;i<8;i++){
+      unsigned slot=columns[i];
+      if(i==0){
+        if(!rack(p.program(slot,Sound::Kit)))return false;
+      }else{
+        auto patch=mm159::instrument(i-1);
+        if(!rack(p.activate(slot,&patch)))return false;
+      }
+    }
+    if(!rack(p.program(9,Sound::Brass)) || !rack(p.program(11,Sound::Script)) ||
+       !rack(p.program(12,Sound::Hybrid)) || !rack(p.program(13,Sound::Velvet)) ||
+       !rack(p.program(14,Sound::Cascade)))return false;
+    auto glass=mm159::instrument(7);
+    return rack(p.activate(8,&glass));
+  }
+  case 33: // Select a clip without launching it or breaking its chain.
+  case 34: // Packed base-eight scene indices, earliest first.
+  case 35: {
+    if(p.song.transport().playing || p.song.transport().recorder>=0){
+      error("Stop playback and finish recording first");return false;
+    }
+    if(op==33){
+      if(unsigned(a)>=8 || unsigned(b)>=5)return false;
+      auto &panel=p.a.panel;
+      panel.setPage(11);
+      panel.focus(a);
+      panel.pattern=b;
+      return true;
+    }
+    if(op==34){
+      int order[mini::maxChain]{};
+      if(b<1 || b>mini::maxChain)return false;
+      for(int i=0;i<b;i++){
+        order[i]=(a>>(3*i))&7;
+        if(order[i]>=5)return false;
+      }
+      p.song.stop();
+      for(int tr=0;tr<8;tr++)p.song.chain(tr,order,b);
+    }else{
+      if(unsigned(a)>=5 || b<1 || b>32)return false;
+      for(int tr=0;tr<8;tr++)if(p.song.pattern({tr,a}).freeFrames){
+        error("Free-time pattern cannot be resized");return false;
+      }
+      for(int tr=0;tr<8;tr++){
+        auto pat=p.song.pattern({tr,a});
+        pat.length=b*mini::step;
+        if(!p.song.pattern({tr,a},pat))return false;
+      }
+    }
+    return p.heads();
+  }
+  case 32:
+    if (unsigned(a) >= 64 || unsigned(b) > 100) return false;
+    mm159::attenuation[a] = 100 - b;
+    return true;
+  case 30: // Select the playable drum bank without editing the sequence.
+    if(unsigned(a)>7)return false;
+    p.set.song.kit=a;
+    return true;
   case 11:
     return a >= 1 && a <= 16 && unsigned(b) <= 6 && unsigned(c) <= 6 && rack(p.configure(a, b, c));
   case 12:
@@ -352,12 +457,40 @@ bool action(int op, int a, int b, int c) {
     }
     return graph(p.graph.apply(patch));
   }
+  case 28: { // The same strip transaction used by the APC, including rollback.
+    if (unsigned(a) >= 8 || unsigned(b) > 127 || unsigned(c) > 1)
+      return false;
+    auto &set = p.set;
+    auto &state = static_cast<apc::State &>(set);
+    set.before = state;
+    auto &strip = set.song.strip[a];
+    if (c)
+      strip.mute = !!b;
+    else
+      strip.volume = b;
+    if (auto reason = set.apply(set.context, p.frame(), set.before, state)) {
+      state = set.before;
+      error(reason);
+      return false;
+    }
+    return true;
+  }
+  case 29: {
+    auto &panel = p.a.panel;
+    if (unsigned(a) > 1 || (!panel.stepsPage() && panel.page != live::Scenes))
+      return false;
+    panel.action = a;
+    panel.confirm = -1;
+    return true;
+  }
   case 25:
     if (p.song.transport().recorder >= 0) {
       p.song.endTake();
       return true;
     }
-    return unsigned(a) < 8 && bool(p.song.overdub(a));
+    if(unsigned(a)>=8||p.graph.muted())return false;
+    if(!p.song.transport().playing)p.song.play();
+    return bool(p.song.overdub(a));
   case 26:
     return unsigned(a) < 2 && unsigned(b) < 128 && unsigned(c) < 128 &&
            k.control(p.frame(), {a ? p85::Action::Beat : p85::Action::Phrase, b}, c != 0);
@@ -365,12 +498,33 @@ bool action(int op, int a, int b, int c) {
   return false;
 }
 } // namespace
+JNI(font) jboolean NAME(font)(JNIEnv *e,jclass,jbyteArray data) {
+  if(e->GetArrayLength(data)<mm159::sfOffset+mm159::sfBytes)return false;
+  mm159::gmPcm.resize(mm159::sfBytes/2);
+  e->GetByteArrayRegion(data,mm159::sfOffset,mm159::sfBytes,(jbyte*)mm159::gmPcm.data());
+  return !e->ExceptionCheck();
+}
+JNI(bank) jboolean NAME(bank)(JNIEnv *e,jclass,jbyteArray data) {
+  size_t size=e->GetArrayLength(data), at=0;
+  Bytes b(size);
+  e->GetByteArrayRegion(data,0,size,(jbyte*)b.data());
+  for(auto &pcm:mm159::bank){
+    if(at+4>size)return false;
+    uint32_t count;
+    memcpy(&count,b.data()+at,4);at+=4;
+    if(!count || count>(size-at)/2)return false;
+    pcm.resize(count);
+    memcpy(pcm.data(),b.data()+at,2*count);
+    at+=2*count;
+  }
+  return at==size;
+}
 JNI(open) jboolean NAME(open)(JNIEnv *e, jclass, jbyteArray data, jint slot, jstring lib, jint preset) {
   if (!data)
     return false;
   unsigned n = e->GetArrayLength(data);
   if (!n || n > Max) {
-    error("Select a file up to 8 MiB");
+    error("Select a nonempty file");
     return false;
   }
   Bytes buffer(n);
@@ -390,8 +544,8 @@ JNI(open) jboolean NAME(open)(JNIEnv *e, jclass, jbyteArray data, jint slot, jst
     }
     buffer.swap(wave);
   }
-  if (!sample(buffer, slot)) {
-    error("Check PCM16 WAV, project space and recording status");
+  if (!normalizeWave(buffer) || !sample(buffer, slot)) {
+    error("Check PCM16 or PCM24 WAV, project space and recording status");
     return false;
   }
   return true;
@@ -435,10 +589,9 @@ JNI(drain) jint NAME(drain)(JNIEnv *e, jclass, jintArray out) {
   if (!deck)
     return 0;
   auto &d = *deck;
-  int n = std::min(d.used, e->GetArrayLength(out));
-  e->SetIntArrayRegion(out, 0, n, d.queue);
-  d.used -= n;
-  memmove(d.queue, d.queue + n, d.used * sizeof(int));
+  int n = std::min(int(d.queue.size()), e->GetArrayLength(out));
+  if(n)e->SetIntArrayRegion(out, 0, n, d.queue.data());
+  d.queue.erase(d.queue.begin(),d.queue.begin()+n);
   return n;
 }
 JNI(view) void NAME(view)(JNIEnv *e, jclass, jintArray out, jbyteArray lamps, jint which) {
@@ -456,7 +609,7 @@ JNI(view) void NAME(view)(JNIEnv *e, jclass, jintArray out, jbyteArray lamps, ji
   auto &s = k.state();
   auto &g = p.graph.patch();
   auto &t = p.tape;
-  int v[320] = {int(p.frame()),
+  int v[352] = {int(p.frame()),
                 p.enabled,
                 p.graph.muted(),
                 g.enabled,
@@ -511,11 +664,18 @@ JNI(view) void NAME(view)(JNIEnv *e, jclass, jintArray out, jbyteArray lamps, ji
     auto &s = p.settings.slot[i];
     v[256 + i] = 7;
     for (int j = 0; j < 7; j++)
-      if (!memcmp(&s.patch.voice, &mm159::stock(Sound(j))->voice, sizeof s.patch.voice))
+      if (!memcmp(&s.patch.voice, &mm159::stock(Sound(j))->voice, sizeof s.patch.voice) &&
+          !memcmp(s.patch.insert, mm159::stock(Sound(j))->insert, sizeof s.patch.insert))
         v[256 + i] = j;
+    if(int gm=mm159::programGM(s.patch);gm>=0)v[256+i]=16+gm;
+    else if(int tone=mm159::pocket(s.patch);tone>=0)v[256+i]=8+tone;
+    else if(s.patch.voice.kind==mm159::Drum)v[256+i]=5;
+
     v[272 + i] = s.minimum;
     v[288 + i] = s.limit;
   }
+  v[45] = p.set.song.kit;
+  v[46] = panel.visibleBeat();
   v[42] = g.port[g.find(Keys)].in.system;
   v[43] = g.port[g.find(Keys)].thru != 0;
   auto oi = g.find(Send);
@@ -524,7 +684,37 @@ JNI(view) void NAME(view)(JNIEnv *e, jclass, jintArray out, jbyteArray lamps, ji
     for (int i = 0; i < 16; i++)
       v[304 + i] = g.port[oi].out.channels[i];
   }
-  e->SetIntArrayRegion(out, 0, 320, v);
+  for (int i = 0; i < 8; ++i) {
+    auto &strip = p.set.song.strip[i];
+    v[320+i] = strip.volume;
+    v[328] |= strip.mute << i;
+    auto &x = p.set.song.strip[panel.bank == 3 ? panel.t : i];
+    int params[] = {x.tone,x.attack,x.release,x.volume,x.pan,x.x,x.y};
+    v[329+i] = i == 7 ? p.set.song.master : panel.bank == 3 ? params[i] :
+        panel.bank == 0 ? x.volume : panel.bank == 1 ? x.pan : panel.bank == 2 ? x.x : x.y;
+  }
+  v[337] = panel.bank;
+  v[338] = panel.action;
+  v[339] = panel.confirm;
+  v[340] = panel.copyKind;
+  v[341] = panel.pattern;
+  v[342] = d.source;
+  v[343] = d.destination;
+  auto first=p.song.head(0);
+  v[344]=first.count;
+  for(int i=0;i<first.count;i++)v[345]|=first.chain[i]<<(3*i);
+  for(int tr=0;tr<8;tr++){
+    auto head=p.song.head(tr);
+    if(head.count!=first.count || !std::equal(head.chain,head.chain+head.count,first.chain))
+      v[344]=-1;
+    for(int j=0;j<5;j++){
+      auto len=p.song.pattern({tr,j}).length;
+      if(!tr)v[346+j]=len/mini::step;
+      if(v[346+j]*mini::step!=len)v[346+j]=-1;
+    }
+  }
+  v[351]=first.slot;
+  e->SetIntArrayRegion(out,0,std::min(352,int(e->GetArrayLength(out))),v);
 }
 // The unmodified reference driver is linked alongside the live player.
 JNI(replay) jint NAME(replay)(JNIEnv *e, jclass, jbyteArray data) {

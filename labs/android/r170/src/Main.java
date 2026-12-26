@@ -14,7 +14,7 @@ import org.json.JSONObject;
 
 public final class Main extends Activity {
     private static boolean initialized;
-    private static final ExecutorService files = Executors.newSingleThreadExecutor();
+    private static final ExecutorService files = Recovery.files;
     private WebView page;
     private volatile boolean visible;
     private boolean busy;
@@ -25,8 +25,21 @@ public final class Main extends Activity {
     private File local(String name) {
         return new File(getFilesDir(), name + ".mmp");
     }
+    private static final String[] songs={"Glass-Harbour","Moon-Kite","Red-Line","Drum-Room"};
+    private boolean song(int index) throws IOException {
+        if(index<0||index>=songs.length)return false;
+        byte[] image=Engine.read(getAssets().open(songs[index]+".mmp"));
+        synchronized(Engine.class){
+            if(!install(image,0,null,0)||!Engine.cmd(31,0,0,0))return false;
+            Audio.notice=songs[index].replace('-', ' ')+" · press Play";
+            return true;
+        }
+    }
     private byte[] builtIn() throws IOException {
         return Engine.read(getAssets().open("Crossing.mmp"));
+    }
+    private boolean saved(String name) {
+        return local(name).exists() || new File(local(name).getPath()+".bak").exists();
     }
     private byte[] read(String name) throws IOException {
         return Engine.read(new AtomicFile(local(name)).openRead());
@@ -51,6 +64,7 @@ public final class Main extends Activity {
                 Audio.notice = Engine.message();
                 return false;
             }
+            Recovery.edit();
             Ports.epoch++;
             Ports.refresh++;
             Audio.flush.incrementAndGet();
@@ -64,17 +78,32 @@ public final class Main extends Activity {
     @Override
     public void onCreate(Bundle b) {
         super.onCreate(b);
+        SharedPreferences mix = getSharedPreferences("drums", 0);
         if (!initialized) {
             try {
-                if (!install(builtIn(), 0, null, 0))
+                if (!Engine.font(Engine.read(getAssets().open("TimGM6mb.sf2"))) ||
+                    !Engine.bank(Engine.read(getAssets().open("Pocket.pcm"))) || !song(0))
                     throw new IOException("Factory project invalid");
+                for (int i = 0; i < 64; ++i)
+                    Engine.cmd(32, i, mix.getInt("pad" + i, 100), 0);
                 initialized = true;
-                if (local("Boot").exists() && !install(read("Boot"), 0, null, 0))
-                    Audio.notice = "Boot failed · Crossing restored · " + Audio.notice;
+                boolean restored = false;
+                if (saved("Current")) {
+                    try {
+                        restored = install(read("Current"), 0, null, 0);
+                    } catch (IOException ignored) { }
+                    if (restored) {
+                        Recovery.status = "Autosaved";
+                        Audio.notice = "Current song restored · press Play";
+                    } else Recovery.status = "Recovery failed · check saved copies";
+                }
+                if (!restored && saved("Boot"))
+                    Audio.notice = install(read("Boot"),0,null,0) ? "Boot snapshot restored" : "Boot failed";
             } catch (IOException e) {
                 Audio.notice = "Storage unavailable · " + e.getMessage();
             }
         }
+        if (initialized) Recovery.init(local("Current"));
         page = new WebView(this);
         page.setBackgroundColor(0xff10181c);
         page.setOnApplyWindowInsetsListener((v, i) -> {
@@ -99,7 +128,7 @@ public final class Main extends Activity {
             }
             @Override
             public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
-                Audio.enable(Main.this, false);
+                Engine.cmd(27, 0, 0, 0);
                 setContentView(new android.widget.TextView(Main.this));
                 page = null;
                 view.destroy();
@@ -117,15 +146,25 @@ public final class Main extends Activity {
             finish();
         }
     }
+    // View selection belongs to this process, never to the saved song.
+    private static volatile String selection = "";
     private final class Controls {
-        private final int[] state = new int[320];
+        @JavascriptInterface
+        public String selected() { return selection; }
+        @JavascriptInterface
+        public void select(String current) { selection = current; }
+        private final int[] state = new int[352];
         private final byte[] lamps = new byte[293];
         @JavascriptInterface
         public String snapshot() {
             Engine.view(state, lamps, 0);
             return "[" + Arrays.toString(state) + ",\"" + Base64.encodeToString(lamps, Base64.NO_WRAP)
                 + "\"," + Audio.peak + "," + Audio.underruns + "," + JSONObject.quote(Audio.notice) + ","
-                + JSONObject.quote(Audio.endpoints()) + "," + Audio.background + "]";
+                + JSONObject.quote(Audio.endpoints()) + "," + Audio.muted + "," + JSONObject.quote(Recovery.status) + "]";
+        }
+        @JavascriptInterface
+        public int drumLevel(int pad) {
+            return getSharedPreferences("drums", 0).getInt("pad" + pad, 100);
         }
         @JavascriptInterface
         public void sound(boolean on) {
@@ -135,8 +174,16 @@ public final class Main extends Activity {
             });
         }
         @JavascriptInterface
-        public void background(boolean on) {
-            Audio.background = on;
+        public void mute(boolean on) {
+            if (Audio.live != null)
+                Audio.muted = on;
+        }
+        @JavascriptInterface
+        public void landscape(boolean on) {
+            ui.post(() -> {
+                setRequestedOrientation(on ? 6 : -1);
+                immersive();
+            });
         }
         @JavascriptInterface
         public void profile(int index, boolean save) {
@@ -156,6 +203,7 @@ public final class Main extends Activity {
                     Audio.notice = id > 0 && id < 3 ? "Saved local profile" : "Remembered USB profile";
                 } else {
                     String value = prefs.getString(key, null);
+                    Recovery.edit();
                     Audio.notice = value != null && Engine.restore(Base64.decode(value, 0), id)
                         ? "Recalled profile"
                         : "No matching profile";
@@ -173,6 +221,7 @@ public final class Main extends Activity {
             if (!visible && (op == 12 || op == 13 || op == 102 || op == 103))
                 return;
             if (op == 1) {
+                Recovery.edit();
                 Audio.panic();
                 Audio.notice = "Panic · press Resume";
                 return;
@@ -186,8 +235,13 @@ public final class Main extends Activity {
             synchronized (Engine.class) {
                 if (!Engine.cmd(op, a, b, c))
                     Audio.notice = Engine.message();
-                else if (op < 100 && op != 12 && op != 13)
-                    Audio.notice = "Applied";
+                else if (op == 32)
+                    getSharedPreferences("drums", 0).edit().putInt("pad" + a, b).apply();
+                else {
+                    if (op != 12 && op != 19 && op != 27 && op != 33 && op != 102)
+                        Recovery.edit();
+                    if (op < 100 && op != 12 && op != 13) Audio.notice = "Applied";
+                }
             }
         }
         @JavascriptInterface
@@ -243,13 +297,22 @@ public final class Main extends Activity {
         files.execute(() -> {
             try {
                 String slot = destination == 1 ? "A" : "B";
-                if (op == 4) {
+                if (op == 7) {
+                    if (install(read("Boot"),0,null,0)) Audio.notice = "Boot snapshot opened";
+                } else if (op == 6) {
+                    if(!song(destination))Audio.notice="Song unavailable";
+                } else if (op == 4) {
                     InputStream in = getContentResolver().openInputStream(uri);
                     if (in == null)
                         throw new IOException("No input");
-                    if (install(Engine.read(in), destination, bank, preset))
-                        Audio.notice =
-                            destination == 0 ? "Opened stopped" : "Imported · enable streams to play";
+                    if (install(Engine.read(in), destination, bank, preset)) {
+                        if(destination==0)Audio.notice="Opened stopped";
+                        else {
+                            int mask=Engine.state()[13] | (1 << (destination-15));
+                            if(Engine.cmd(4,mask,0,0))Audio.notice="Imported · play slot "+destination;
+                            else Audio.notice="Imported · release held keys and load streams";
+                        }
+                    }
                 } else if (op == 5) {
                     try (OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
                         if (out == null)
@@ -279,28 +342,43 @@ public final class Main extends Activity {
             }
         });
     }
+    private void immersive() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller != null) {
+                controller.setSystemBarsBehavior(
+                    WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                controller.hide(WindowInsets.Type.systemBars());
+            }
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
+                View.SYSTEM_UI_FLAG_FULLSCREEN);
+        }
+    }
+    @Override
+    public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (focused) immersive();
+    }
     @Override
     protected void onResume() {
         super.onResume();
         visible = true;
+        immersive();
         if (page != null)
             page.onResume();
     }
     @Override
     protected void onPause() {
         visible = false;
+        Recovery.flush();
         Engine.cmd(27, 0, 0, 0);
         if (page != null) {
             page.evaluateJavascript("window.releaseTouches && releaseTouches()", null);
             page.onPause();
         }
         super.onPause();
-    }
-    @Override
-    protected void onStop() {
-        if (!Audio.background && !isChangingConfigurations())
-            Audio.enable(this, false);
-        super.onStop();
     }
     @Override
     protected void onDestroy() {

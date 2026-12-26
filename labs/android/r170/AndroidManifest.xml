@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.minimidi.crossing" android:versionCode="1" android:versionName="1.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.minimidi.crossing" android:versionCode="6" android:versionName="1.5">
  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
@@ -9,7 +9,7 @@
   <activity android:name=".Main" android:exported="true" android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|keyboard|navigation">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
   </activity>
-  <service android:name=".Audio" android:exported="false" android:stopWithTask="true" android:foregroundServiceType="mediaPlayback"/>
+  <service android:name=".Audio" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="mediaPlayback"/>
   <service android:name=".Virtual" android:permission="android.permission.BIND_MIDI_DEVICE_SERVICE" android:exported="true">
    <intent-filter><action android:name="android.media.midi.MidiDeviceService"/></intent-filter>
    <meta-data android:name="android.media.midi.MidiDeviceService" android:resource="@xml/ports"/>
