@@ -1,0 +1,56 @@
+reference/actions.inc: OK
+reference/Crossing.mmp: OK
+reference/Wood.wav: OK
+reference/Dusk.wav: OK
+Reference result 0 elapsed ms 43
+Player bytes 2045192
+APC copy, confirmed paste, track volume and mute OK
+Profile identity and independent touch release OK
+Mapped and thru [9586021, 9651557, 8537385, 8602921]
+Live touch peak 1314, capacity, P85, follow, maps, stereo, project swap, panic, stream, record, overdub and undo OK
+Light.sf2 peak 1967
+Dusk.dspreset peak 1967
+Ready/Prepared.dspreset peak 1965
+Glass-Harbour rows 108 peak 5682 events 752
+Moon-Kite rows 111 peak 6039 events 635
+Red-Line rows 108 peak 5568 events 953
+Drum-Room rows 48 peak 3599 events 314
+Overdub across chain and reopen beyond 128 rows OK
+Kick peaks at 100/50/0/100% [3299, 1649, 0, 3299]
+64 distinct drum attacks
+16 active parts, 64 simultaneous voices
+Panic, twelve stream notes, ten-second tape and reopen passed
+24-bit stereo 192 kHz, 10368044-byte WAV import, playback and save OK
+A E A chain and 8/16 step lengths reopened and advanced to E
+128 GM programs + 8 kits rendered, final kit reopened
+WASM / Android exact events.bin 708
+WASM / Android exact take.pcm 1600000
+WASM / Android exact After.mmp 505342
+136 GM programs and kits sounded
+A–E lengths 1–32, 8-entry chain persisted, 33 and 9 refused
+Four songs, mixed kit, mute through AEA, AAEEA with Violin reopened stopped
+Native / Android exact take.pcm 1600000
+Native / Android exact events.bin 708
+Native / Android exact After.mmp 505342
+Native recovered Android Viola, AAEEA stopped then sounded, Player bytes 2045192
+WASM return generation 4, stopped, nine events, tape and undo OK
+Arrange scenes E, slot 1, 16 steps, AEA passed
+P85 swipe matched presses and releases 13
+Fullscreen true
+Chord, backing, mute continuity, macro dial, labels, copy and paste controls, MIDI detach and reconnect, 55 feedback packets
+Pinned Android JNI reopened WASM AAEEA with Violin, saved Viola
+Studio AAEEA with Violin → Android JNI Viola → Studio. Last song, trim, rejected corrupt file and independent boot OK
+R165 active=0 boot=0 enabled=0 slots=0001
+Simulated R165 Web Serial download verified in fresh 1.5 WASM
+WeAct-RP2350B MMP2 frame=0 enabled=0 pc=0 held=0 slots=0001
+Simulated R166 Web Serial download verified in fresh 1.5 WASM
+Missing project Dusk.wav
+Applied windows 4/5/8/9/32/1/24/3; record, unload, loop, dub and undo passed
+Studio 1.5 packaged UI passed 13 chromatic presses and releases, Files 4 songs and 15 instruments, Organ on slot 3, APC Tines on slot 3, grid Moon Kite, stop service
+fabbe901dbe1360c9927c73481b34f1796826b7de627dbe88ed944017d3eee00  Studio.html
+97ab7b3e8e7ce7b4460aca8423562d10961051f395241a369ce5f5c3f3dfbcfc  Classic.html
+abe5a8f2fec94512ed004f2591d9175157fe169467191e2fa5cbf95ad7813464  Guide.html
+a760584fa49da90f9e842411e29971612bfae771d91a08e5c9a82f260985f655  AAEEA.mmp
+7f3800d4415992fdd89199538bc827cf41b1bf1bdee01cb43765ddbf2e6cd023  Android.mmp
+bad10d9bb40924064e549c820bcb7d11bc68f188f03d087fde542f09273acc57  Crossing.mmp
+PASS

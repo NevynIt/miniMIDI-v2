@@ -1,0 +1,12 @@
+AAEEA.mmp enabled=0 playing=0 count=5 chain=2304 lengths=8,16 patch=56 tape=0
+Android.mmp enabled=0 playing=0 count=5 chain=2304 lengths=8,16 patch=57 tape=0
+AAEEA.mmp enabled=0 playing=0 count=5 chain=2304 lengths=8,16 patch=56 tape=0
+Android.mmp enabled=0 playing=0 count=5 chain=2304 lengths=8,16 patch=57 tape=0
+AAEEA.mmp enabled=0 playing=0 count=5 chain=2304 lengths=8,16 patch=56 tape=0
+Android.mmp enabled=0 playing=0 count=5 chain=2304 lengths=8,16 patch=57 tape=0
+AndroidRoom.mmp enabled=0 playing=0 count=5 chain=2304 lengths=8,16 patch=57 tape=1
+ea5a3269d34e4f38edc3ef00eacf6364f5ebf917cc2ed788fce35db82197299d  android/out/host/take.pcm
+f3b17c12d89c74f8b853597d37d84458ec65adff19156650c3eae969822d3545  android/out/host/events.bin
+82d58b88ee2561b37da85843e91e55e519cf6a9188693e7ef3e4ba722e493330  android/out/host/After.mmp
+497e0c435056f79230162a3de8b17b635d5661fcf836252a1a15df12b09c29c5  R184/CROSS15.BIN
+Android gold, two Linux engines, JNI harnesses, media and five bundled projects exact
