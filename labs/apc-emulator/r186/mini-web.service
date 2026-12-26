@@ -1,0 +1,19 @@
+[Unit]
+Description=miniMIDI musical buttons only
+After=minimidi-crossing15.service
+Wants=minimidi-crossing15.service
+StartLimitIntervalSec=0
+[Service]
+User=minimidi-crossing15
+DynamicUser=yes
+ExecStart=/usr/bin/python3 -I -B /opt/minimidi-crossing15/web.py
+Restart=always
+RestartSec=4
+PrivateDevices=yes
+ProtectHome=true
+ProtectSystem=strict
+NoNewPrivileges=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET
+[Install]
+WantedBy=multi-user.target

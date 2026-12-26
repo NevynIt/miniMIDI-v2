@@ -1,0 +1,12 @@
+[Unit]
+Description=miniMIDI Italy local AP and DHCP
+After=NetworkManager.service systemd-rfkill.service
+Wants=NetworkManager.service
+StartLimitIntervalSec=0
+[Service]
+ExecStart=/usr/bin/python3 -I -B /opt/minimidi-crossing15/radio.py
+RuntimeDirectory=minimidi-radio
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=multi-user.target

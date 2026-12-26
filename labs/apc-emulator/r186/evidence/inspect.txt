@@ -1,0 +1,29 @@
+miniMIDI-Zero-IT-1.5.img.xz: OK
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+rootfs: 74674/138992 files (0.1% non-contiguous), 465138/555008 blocks
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 3A: Optimizing directories
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+
+rootfs: ***** FILE SYSTEM WAS MODIFIED *****
+rootfs: 74674/138992 files (0.1% non-contiguous), 465214/555008 blocks
+resize2fs 1.47.0 (5-Feb-2023)
+Resizing the filesystem on larger to 786432 (4k) blocks.
+The filesystem on larger is now 786432 (4k) blocks long.
+
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+rootfs: 74674/196224 files (0.1% non-contiguous), 468805/786432 blocks

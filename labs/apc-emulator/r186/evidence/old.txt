@@ -1,0 +1,10 @@
+Original XZ verifies and expands exactly to zero-work/image.img 8cdb1b3ad98bd8a82f8bcd9373f4d344845232ffa234da3c40a8da35a78eeb7f
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+rootfs: 74660/138992 files (0.1% non-contiguous), 467932/555008 blocks
+Work root identical to shipped root: True
+Verified directly against shipped root. HAT auto excludes both W models. IT present. Radio starts blocked in NM and rfkill. Old service attempts recovery.
