@@ -1,0 +1,44 @@
+{
+  "_status": "Illustrative semantic plan with synthetic addresses; not a device command stream or loadable firmware",
+  "plan_id": "example.single-sine",
+  "target": {
+    "processor": "rp2350-arm",
+    "engine_abi": "illustrative-v1",
+    "board_profile": "example-only",
+    "memory_profile": "example-64k-data-16k-code",
+    "catalog_identity": "example-catalog-generation-1"
+  },
+  "memory": {
+    "sram_shared": {"base": "0x20010000", "size_bytes": 65536, "block_bytes": 64},
+    "native_pool": {"base": "0x20030000", "size_bytes": 16384, "unit_bytes": 2048},
+    "note": "These regions do not account for the complete processor memory map; kernel, HAL, stacks and other reservations must also be planned"
+  },
+  "modules": [
+    {
+      "package_id": "example.sine@1.0.0",
+      "base": "0x20030000",
+      "allocation_units": 1,
+      "resident_bytes": 1808,
+      "binding_model": "direct-linked",
+      "bindings": {
+        "mm_wave": {"arena": "sram_shared", "block_id": 32, "size_bytes": 512, "address": "0x20010800"},
+        "mm_modulation": {"arena": "sram_shared", "block_id": 25, "size_bytes": 64, "address": "0x20010640"},
+        "mm_output": {"arena": "sram_shared", "block_id": 8, "size_bytes": 64, "address": "0x20010200"}
+      }
+    }
+  ],
+  "loading_operations": [
+    {"op": "copy_range", "source": "linked-image:example.sine", "destination": "0x20030000", "size_bytes": 1408},
+    {"op": "zero_range", "destination": "0x20030580", "size_bytes": 400},
+    {"op": "copy_range", "source": "asset:shared-sine-256", "destination": "0x20010800", "size_bytes": 512},
+    {"op": "initialize", "module": "example.sine"},
+    {"op": "connect", "module": "example.sine"},
+    {"op": "start_at_frame", "epoch": "chosen-at-load", "frame": 3200}
+  ],
+  "schedule": {"frames_per_block": 32, "ordered_jobs": ["example.sine"]},
+  "runtime_policy": {
+    "planner_present_on_mcu": false,
+    "lua_required_to_load": false,
+    "code_replacement_while_active": false
+  }
+}

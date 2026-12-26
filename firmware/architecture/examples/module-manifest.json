@@ -1,0 +1,58 @@
+{
+  "_status": "Illustrative semantic manifest, not an implemented binary schema or executable package",
+  "module_id": "example.sine",
+  "version": "1.0.0",
+  "target": {
+    "architecture": "arm-cortex-m33",
+    "instruction_set": "thumb",
+    "calling_convention": "aapcs32-softfp",
+    "engine_abi": "illustrative-v1",
+    "binding_model": "direct-linked"
+  },
+  "resident_layout": {
+    "allocation_unit_bytes": 2048,
+    "sections": [
+      {"name": ".text", "offset": 0, "size_bytes": 1024, "alignment": 4, "initialization": "copy"},
+      {"name": ".rodata", "offset": 1024, "size_bytes": 256, "alignment": 4, "initialization": "copy"},
+      {"name": ".data", "offset": 1280, "size_bytes": 128, "alignment": 4, "initialization": "copy"},
+      {"name": ".bss", "offset": 1408, "size_bytes": 400, "alignment": 4, "initialization": "zero"}
+    ],
+    "resident_bytes_before_unit_rounding": 1808,
+    "copied_payload_bytes": 1408,
+    "allocation_units": 1,
+    "separately_budgeted": ["caller stack", "shared wavetable", "audio regions"]
+  },
+  "requires": [
+    {"capability": "engine.lifecycle", "abi": "illustrative-v1"}
+  ],
+  "imports": [
+    {"symbol": "mm_wave", "kind": "resource-address"},
+    {"symbol": "mm_modulation", "kind": "resource-address"},
+    {"symbol": "mm_output", "kind": "resource-address"}
+  ],
+  "resources": [
+    {"name": "mm_wave", "format": "pcm16-mono-table", "size_bytes": 512, "access": "read", "preferred_memory": "sram"},
+    {"name": "mm_modulation", "format": "pcm16-mono-block", "size_bytes": 64, "access": "read"},
+    {"name": "mm_output", "format": "pcm16-mono-block", "size_bytes": 64, "access": "write"}
+  ],
+  "entries": {
+    "init": {"section": ".text", "offset": 0},
+    "process": {"section": ".text", "offset": 128},
+    "shutdown": {"section": ".text", "offset": 768}
+  },
+  "entry_address_rule": "Offsets identify code locations; target-specific callable-address encoding is applied by the linker",
+  "illustrative_relocation": {
+    "section": ".text",
+    "offset": 960,
+    "type": "R_ARM_ABS32",
+    "symbol": "mm_wave",
+    "addend": 0,
+    "note": "Illustrates an address literal, not a verified instruction stream"
+  },
+  "performance_contract": {
+    "baseline_sample_rate": 48000,
+    "frames_per_block": 32,
+    "code_and_bindings_fixed_while_active": true,
+    "numerical_equivalence": "best-effort"
+  }
+}
