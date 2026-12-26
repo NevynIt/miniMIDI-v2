@@ -1676,6 +1676,18 @@ Resources offline
 
 Read primary [Crossing 1.5](CROSSING-15.md). Independently verify all nine updated targets against Android R176, including the new board. Provide a navigable offline index, downloads, evidence, compatibility, remaining gaps and a release decision.
 
+## R186 | apc-emulator | L | Recover the Linux Zero image and boot straight into headless play
+
+Requires R180
+
+Resources offline
+
+Jill reports power but no Wi-Fi or Waveshare LCD on the 22 December card. Investigate the original /mnt/data/miniMIDI-Zero-IT.img.xz and /mnt/data/zero-work without touching physical devices or exposing private data. Separate demonstrated faults from hypotheses. Deliver one user-flashable tested .img.xz with checksum, build recipe and short first-boot and fault guide. Target Pi Zero 2 W first, also original Zero W and non-W Zero ARMv6 with compatible userspace. Verify boot firmware, kernels, DTBs, root and first-boot expansion, service enablement and dependencies, radio firmware and Italy region. Boot independent of network, display and USB availability. Provide early visible progress and accessible diagnostic evidence. Support the actual Waveshare 1.3 inch ST7789 240x240 HAT and controls on fitted boards.
+
+Start a passwordless 2.4 GHz miniMIDI hotspot on W models by default without a saved network or internet. Supply DHCP and a working local browser player at a stable address. Keep privileged administration, credentials, SSH and arbitrary execution off the open network. Preserve protected setup and existing useful functions where safe. Non-W must play standalone with HAT and document connectivity options. No personal secrets or keys in the image.
+
+Use the current Linux R180 packages as starting point. Audit and carry over applicable latest Android and RP2350 fixes through labs/android 121a2e1 and labs/stack-boot/keys d929ff4 and any newer changes. Include APC mk2 panel binding, Pages at start, feedback pacing, keyboard coexistence and audio fixes. Verify the shared docs/one-minimidi.md checks 1–6, restart, APC and audio without a browser. Check the actual final extracted image and boot under emulation where feasible, including repeat boots and offline setup. Clearly distinguish mocks, image inspection and physical unknowns. Keep prior files intact, commit locally and stage under /mnt/data/R186 with evidence and release notes. No pushes, hardware, additional agents or other target rebuilds. Record receipt and handoff, close done or hold and stop.
+
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
 Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171 R185
