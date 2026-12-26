@@ -1,0 +1,23 @@
+[Unit]
+Description=miniMIDI Zero independent LCD
+After=local-fs.target
+Before=minimidi-crossing15.service mini-radio.service mini-web.service
+ConditionPathExists=!/boot/firmware/NOHAT.TXT
+StartLimitIntervalSec=0
+[Service]
+User=minimidi-crossing15
+DynamicUser=yes
+SupplementaryGroups=gpio spi
+RuntimeDirectory=mini-lcd
+RuntimeDirectoryMode=0700
+UMask=0077
+ProtectSystem=strict
+ProtectHome=true
+NoNewPrivileges=true
+RestrictAddressFamilies=AF_UNIX
+ExecStart=/opt/minimidi-crossing15/lcd
+ExecStartPost=/bin/sh -c 'for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do test -e /run/mini-lcd/ready && break; sleep 0.1; done; exit 0'
+Restart=always
+RestartSec=2
+[Install]
+WantedBy=multi-user.target

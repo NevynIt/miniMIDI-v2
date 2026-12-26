@@ -56,6 +56,6 @@ assert not list((guest/'etc/ssh').glob('ssh_host*'))
 assert not list((guest/'etc/ssl/private').iterdir())
 assert all(line.split(':')[1].startswith(('*','!')) for line in (guest/'etc/shadow').read_text().splitlines())
 assert (guest/'etc/machine-id').read_text().strip()=='uninitialized'
-for name in ['mini-web','mini-progress','mini-radio','minimidi-crossing15']:
+for name in ['mini-lcd','mini-web','mini-progress','mini-radio','minimidi-crossing15']:
     assert (guest/'etc/systemd/system'/f'{name}.service').read_bytes()==(P(sys.argv[1])/f'{name}.service').read_bytes()
 print('Firmware targets present. No saved station, preinstalled host key, machine ID or unlocked password.')

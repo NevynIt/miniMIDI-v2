@@ -32,10 +32,10 @@ directory(app)
 root=P('build/app')
 for path in sorted(root.rglob('*')):
     name=str(path.relative_to(root))
-    if name.startswith('pack/') or name=='pack' or name in ('crossing','crossing.py','banks.sha256','LICENSE','GRIDPICO-LICENSE') or name.endswith('.wav'):
+    if name.startswith('pack/') or name=='pack' or name in ('lcd','crossing','crossing.py','banks.sha256','LICENSE','GRIDPICO-LICENSE') or name.endswith('.wav'):
         dest=app+'/'+name
         if path.is_dir():directory(dest)
-        else:put(path,dest,name=='crossing')
+        else:put(path,dest,name in ('lcd','crossing'))
 for name in ['radio.py','progress.sh','web.py','play.html']:
     put(name,app+'/'+name)
 units='/etc/systemd/system/'

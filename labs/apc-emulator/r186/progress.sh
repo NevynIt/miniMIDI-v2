@@ -11,9 +11,10 @@ while sleep 8; do
     ip=no
     ip -4 addr show |grep -q 'inet 10.42.0.1/' && ip=yes
     {
-        echo "Linux started. Player ${state:-waiting} (1 means display driver opened)"
+        echo "Linux started. Player ${state:-waiting} (1 means splash sent and player connected)"
+        echo "LCD $(cat /run/mini-lcd/stage 2>/dev/null || echo inactive)"
         echo "AP address $ip   http://10.42.0.1:8080/"
-        for unit in minimidi-crossing15 mini-radio mini-web NetworkManager; do
+        for unit in mini-lcd minimidi-crossing15 mini-radio mini-web NetworkManager; do
             echo "$unit $(systemctl is-active "$unit.service")"
         done
         echo "Root KiB $(df -k / |awk 'NR==2{print $2}')"

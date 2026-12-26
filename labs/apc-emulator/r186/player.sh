@@ -11,6 +11,7 @@ tar -xzf /mnt/data/Crossing-1.5/R180/crossing15-armhf.tar.gz --strip-components=
 sha256sum --quiet -c SHA256SUMS
 sha256sum --quiet -c banks.sha256
 cp "$src/crossing.py" .
+"${cc[@]}" "$src/lcd.cpp" -o lcd
 "${cc[@]}" -r "$base"/runtime/*.cpp "$base/runtime/vendor/r159/engine.cpp" "$base"/runtime/vendor/r160/src/*.cpp -o ../player.o
 "${cc[@]}" -I"$base" "$src/engine.cpp" ../player.o -o crossing
 "${cc[@]}" -I"$base" -DHOST "$base/replay.cpp" ../player.o -o ../replay

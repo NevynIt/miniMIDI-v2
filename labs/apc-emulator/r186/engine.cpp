@@ -1,12 +1,14 @@
 // Include the pinned control translation unit once. HAT edits need its active
 // deck.
 #include "control.cpp"
-#include "linux_hat.hpp"
+#include "lcd_link.hpp"
+#include "gpio.hpp"
 #include <cstdio>
 namespace {
 constexpr unsigned cap = 32u << 20;
 Player &livePlayer() { return deck->p; }
-hat::Panel<hat::Linux> panel;
+lcd::Buttons buttons;
+int panelStatus;
 unsigned lane = 2;
 bool wantScreen;
 unsigned retry;
@@ -135,10 +137,15 @@ void dispatch(const char *line) {
   bool ok = false;
   info.clear();
   if (is("render", 1) && a == 480) {
-    if (wantScreen && panel.state != hat::Result::Ready && retry++ % 200 == 0)
-      panel.start(hat::Mode::LinuxStock);
-    if (panel.state == hat::Result::Ready)
-      panel.tick(surface, p.frame(), p.frame() / 48, state());
+    if (wantScreen) {
+      hat::Byte keys = 0;
+      bool available = buttons.read(keys, retry % 200 == 0);
+      if (!available || !surface.sample(p.frame(), keys, state()))
+        surface.lost(p.frame());
+      if (retry++ % 5 == 0)
+        panelStatus = lcd::publish({surface.screen(state()), available}) &&
+                      access(lcd::ready, F_OK) == 0 ? 1 : 3;
+    }
     auto data = render();
     printf("%d %d %d\n", !muted, p.graph.muted(),
            int(info.empty()) | (edited ? 2 : 0));
@@ -161,7 +168,7 @@ void dispatch(const char *line) {
           "chain=%d length=%d program=%d voices=%d hat=%d held=%u\n",
           !muted, v[3], v[2], v[6], v[0], v[7] + 1,
           surface.screen(state()).first + 1, v[36], v[14], v[37], v[16], v[18],
-          v[351], v[345], v[344], v[256], v[5], int(panel.state),
+          v[351], v[345], v[344], v[256], v[5], panelStatus,
           p.graph.held());
     return;
   }
@@ -217,5 +224,5 @@ int main(int argc, char **argv) {
     dispatch(line);
     fflush(stdout);
   }
-  panel.stop(surface, livePlayer().frame());
+  surface.lost(livePlayer().frame());
 }
