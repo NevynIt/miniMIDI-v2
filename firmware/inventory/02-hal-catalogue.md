@@ -2,6 +2,10 @@
 
 [Inventory](README.md) · [Platforms](01-platforms.md) · [Module catalogue](03-module-catalogue.md) · [Evidence register](05-evidence.md)
 
+## Engine-visible classification
+
+The agreed [five HAL device families](06-hal-device-families.md) group these 65 detailed capabilities by the protocol visible in shared memory, not by their physical transport. They are the controlling high-level interface refinement. The group headings below remain useful for locating driver and hardware evidence. No mandatory per-message MIDI timestamp is required at the Engine boundary; external adapters and diagnostic fixtures may retain timing information internally. All device-facing exchanges are asynchronous.
+
 ## Interface contract
 
 A HAL capability is an implementation of a logical endpoint or a platform mechanism, not a requirement for every board to physically contain it. It advertises identity, capabilities, current availability and configuration. It exposes prepared data, events and service requests through the shared arena contracts. DMA/OS/browser callbacks publish completion or input records; they do not call arbitrary engine C++ code. A thin ABI wrapper may submit a request. Physical media access and blocking OS calls belong outside audio processing.
@@ -99,7 +103,7 @@ P/F/B/D/N status is defined in [the overview](README.md#reading-the-status-corre
 | ID and capability | Common function / interface | Configuration fields | Previous evidence |
 | --- | --- | --- | --- |
 | **H23 · USB host controller, hubs, attach/detach** | discover interface/class/cables, send/receive, mount/retire generation | native or PIO root, pins, USB speed, VBUS, hub depth/ports, endpoint count, class enable, budgets | P/B · [Evidence](05-evidence.md#usbhost) |
-| **H24 · USB MIDI host** | ordered short MIDI and supported SysEx, cable endpoints, send feedback | VID/PID/serial/path, port/cable, direction, channel scope, timestamp, protocol/queue | P/F · [Evidence](05-evidence.md#usbhost) |
+| **H24 · USB MIDI host** | ordered short MIDI and supported SysEx, cable endpoints, send feedback | VID/PID/serial/path, port/cable, direction, channel scope, delivery window, protocol/queue | P/F · [Evidence](05-evidence.md#usbhost) |
 | **H25 · USB MIDI device** | host-facing named bidirectional MIDI endpoints | profile/cable count, labels, endpoint sizes, direction, SysEx support | P · [Evidence](05-evidence.md#usbdev) |
 | **H26 · USB composite descriptors and role switching** | configure selected composite profile, enumeration/reset/suspend/resume | class combinations MIDI/audio/CDC/MSC/HID if selected, VID/PID, descriptors, endpoint budget, power, speed/role | P/B · [Evidence](05-evidence.md#usbdev) |
 | **H27 · USB CDC device and host serial adapters** | byte stream, DTR/open/close, line coding, command transport | endpoint/port, baud where relevant, buffer, DTR, framing, timeouts, roles | P · [Evidence](05-evidence.md#probe) |
@@ -158,11 +162,11 @@ P/F/B/D/N status is defined in [the overview](README.md#reading-the-status-corre
 | **H42 · Rotary encoders and push buttons** | quadrature count/delta and button edges | A/B pins, direction, detents, debounce, count mode, polling/PIO, acceleration handled separately | D · [Evidence](05-evidence.md#v1) |
 | **H43 · Analog X/Y joystick, potentiometers and pedals** | raw axis/ADC values, button state, pedal digital/continuous | ADC pins, min/center/max, dead zone, invert, rate, calibration, pull | D · [Evidence](05-evidence.md#v1) |
 | **H44 · Digital 5-way joystick/D-pad (HAT or discrete)** | independent up/down/left/right/press events | contact pins/expander, orientation, debounce, repeat, simultaneous directions | F/D · [Evidence](05-evidence.md#hat) |
-| **H45 · OLED display (I²C SSD1306-class)** | submit pixels/text frame via framebuffer or bounded draw service | controller/geometry, I²C path/address, orientation, contrast, refresh, reset, DMA if supported | P/F/D · [Evidence](05-evidence.md#surface) |
-| **H46 · SPI LCD TFT / ST7789 HAT** | submit RGB565 frame/dirty rectangles, backlight control | 240×240 HAT profile, SPI bus/pins, CS/DC/RST/BL, orientation/offset, refresh, framebuffer/tile budget | F/B/D · [Evidence](05-evidence.md#hat) |
-| **H47 · RGB addressable strip / 8×8 matrix / key lights sink** | submit pixel frame, brightness, completion; independent instances | type WS2812 family, GPIO, length, geometry, order, RGB mapping, refresh, chain, brightness/power budget | P/D · [Evidence](05-evidence.md#surface) |
+| **H45 · OLED display (I²C SSD1306-class)** | consume a configured monochrome pixel surface | controller/geometry, I²C path/address, orientation, contrast, refresh, reset, DMA if supported | P/F/D · [Evidence](05-evidence.md#surface) |
+| **H46 · SPI LCD TFT / ST7789 HAT** | consume a configured RGB565 pixel surface/window, backlight control | 240×240 HAT profile, SPI bus/pins, CS/DC/RST/BL, orientation/offset, refresh, framebuffer/tile budget | F/B/D · [Evidence](05-evidence.md#hat) |
+| **H47 · RGB addressable strip / 8×8 matrix / key lights sink** | consume configured RGB pixel surfaces; brightness, completion, independent instances | type WS2812 family, GPIO, length, geometry, order, RGB mapping, refresh, chain, brightness/power budget | P/D · [Evidence](05-evidence.md#surface) |
 | **H48 · Onboard status LED / PWM LED / onboard RGB** | set status color/pattern, on/off or brightness | pin/model, polarity, GPIO/PWM/WS2812, refresh, brightness | P/B · [Evidence](05-evidence.md#probe) |
-| **H49 · APC Key 25 / mk2 physical controller transport** | separate keybed/panel MIDI endpoints, send lamp feedback to correct output | model, cable/interface identities, VID/PID/serial/path, RGB/palette/SysEx capabilities, controller count | P/F · [Evidence](05-evidence.md#apc) |
+| **H49 · APC Key 25 / mk2 physical controller transport** | separate keybed/panel MIDI endpoints; dedicated APC feedback adapter encodes MIDI output, not pixels | model, cable/interface identities, VID/PID/serial/path, RGB/palette/SysEx capabilities, controller count | P/F · [Evidence](05-evidence.md#apc) |
 | **H50 · MIDI keyboard, 25–88 keys / pedals, P85 transport** | notes, velocity, sustain/other pedal CC, program/bank, feedback if available | device/port, channel, key range, pedals 0–3, MIDI capabilities, profile identity | P/F · [Evidence](05-evidence.md#p85) |
 | **H51 · Browser/PC/Android graphical or touch surface** | input events and display/feedback sink, local view lifecycle | viewport/orientation, focus/capture, key/pointer/touch mapping, client ID, display refresh | F · [Evidence](05-evidence.md#browser) |
 | **H52 · Video/display expansion (HDMI/DVI or other OS screen)** | optional framebuffer/display sink; no baseline dedicated video driver | actual controller, pins/mode/resolution, framebuffer budget, conflicts | D/N · [Evidence](05-evidence.md#hat) |
@@ -188,13 +192,13 @@ P/F/B/D/N status is defined in [the overview](README.md#reading-the-status-corre
 
 | ID and capability | Common function / interface | Configuration fields | Previous evidence |
 | --- | --- | --- | --- |
-| **H53 · DIN/TRS serial MIDI** | timestamped MIDI byte streams, independent ports, TX/RX | 31,250 baud MIDI, physical UART/PIO, Type A TRS electrical profile, RX/TX port IDs, running status/SysEx | D/P · [Evidence](05-evidence.md#boards) |
+| **H53 · DIN/TRS serial MIDI** | ordered MIDI byte streams, independent ports, TX/RX | 31,250 baud MIDI, physical UART/PIO, Type A TRS electrical profile, RX/TX port IDs, running status/SysEx | D/P · [Evidence](05-evidence.md#boards) |
 | **H54 · CV input and calibrated CV output** | DC scalar read/write, timestamped samples, conversion units | ADC/DAC model and SPI, gain/offset, range, sample/update rate, channel, calibration, voltage mode | D · [Evidence](05-evidence.md#cv) |
 | **H55 · Gate, trigger, clock input/output** | timestamped edges, scheduled gate/pulse output, external clock capture | pin, threshold/hysteresis, polarity, pulse width, role gate/clock, level/idle state | D · [Evidence](05-evidence.md#cv) |
-| **H56 · BLE MIDI / wireless controller (WARBL2)** | advertise/discover/connect, MIDI packets and lifecycle, timestamp conversion | BLE central/peripheral role, service UUID, device binding, connection params, pairing, queues | D/N · [Evidence](05-evidence.md#wireless) |
+| **H56 · BLE MIDI / wireless controller (WARBL2)** | advertise/discover/connect, MIDI packets and lifecycle, delivery-window adaptation | BLE central/peripheral role, service UUID, device binding, connection params, pairing, queues | D/N · [Evidence](05-evidence.md#wireless) |
 | **H57 · Wi-Fi / Ethernet / network interface** | link state, address and connection lifecycle; byte/datagram transport | enabled, interface, SSID/security via platform, address/DHCP, route, ports, network profile | D/P · [Evidence](05-evidence.md#network) |
 | **H58 · WebSocket / local IPC / virtual MIDI Room transport** | send/receive timestamped records, connection generation, reconnect | URL/origin/session, link identity, framing, TLS when applicable, queue/rate, local-only vs network | F/P · [Evidence](05-evidence.md#network) |
-| **H59 · RTP-MIDI / OS-presented network MIDI** | ordered MIDI endpoints + lifecycle; OS session transport | peer/session, local interface, route, timestamp mapping, reconnect, explicit scope | P/F · [Evidence](05-evidence.md#network) |
+| **H59 · RTP-MIDI / OS-presented network MIDI** | ordered MIDI endpoints + lifecycle; OS session transport | peer/session, local interface, route, delivery-window adaptation, reconnect, explicit scope | P/F · [Evidence](05-evidence.md#network) |
 | **H60 · Stack I²C mux / descriptor EEPROM / discovery** | scan selected path, read identity, presence and module IRQ hints | root bus/address/channel, height addresses, EEPROM format/version/WP, slot IDs, orientation, reset | D/F · [Evidence](05-evidence.md#stack) |
 | **H61 · Stack reset, ADC bus arm, output enable and module IRQ** | set/reset/arm selected lines, readiness, IRQ events | pin, active level, shared vs per-node, writer gate, safe startup state, reset delay, slot path | D/P · [Evidence](05-evidence.md#stack) |
 | **H62 · Board/node provisioning and firmware transport** | stage image range, install/start result, recovery service | target ID, image/profile, ranges, transport USB/UART/I²C/TDM, boot mode, checksum | P/F/D · [Evidence](05-evidence.md#stack) |

@@ -37,7 +37,9 @@ A logical reference is an arena/region identity plus an offset or named resource
 
 ## Static regions and circular tracks
 
-A static region is useful for wavetable data, parameters, registers or a command queue. It does not rotate because an audio clock advanced. A circular track represents a moving window of audio or ordered MIDI events. Both use the same underlying allocation infrastructure, but their semantics are deliberately different.
+A static region is useful for wavetable data, parameters, registers, pixel surfaces or a command queue. It does not rotate because an audio clock advanced. A circular track represents a moving window of audio or ordered MIDI events. Both use the same underlying allocation infrastructure, but their semantics are deliberately different.
+
+**MIDI endpoint refinement:** the basic HAL-to-Engine and Engine-to-HAL MIDI messages do not require individual timestamps. Time is implicit in the shared delivery window/cycle, and messages preserve order. Sequencer scheduling, recorded musical positions and explicitly scheduled future windows may still use the common timeline. Historical timestamped fixtures and external transport details are not normative endpoint fields. See [the five HAL families](../inventory/06-hal-device-families.md).
 
 The existing design already supports rings larger than two blocks and writable past, present and future. [Track-window ADR](sources.md#r-rings), [writable-ring ADR](sources.md#r-writable-rings) and [the v1 implementation](sources.md#r-original) are the basis. We are retaining that model, not replacing it with a conventional ping-pong buffer.
 
@@ -89,7 +91,7 @@ flowchart LR
   T[TDM frame sync, or local HAL clock] --> C[Audio frame counter and epoch]
   C --> B[32-frame processing windows]
   B --> J[Prepared local job order]
-  C --> M[Module event timestamps]
+  C --> M[Event windows and scheduled musical time]
   M --> Q[Sequencer musical clock]
   B --> I[USB / I2S / TDM adapter boundaries]
 ```

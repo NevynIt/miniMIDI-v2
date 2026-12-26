@@ -11,6 +11,11 @@ Start here, then read the catalogue for the work you need:
 | [03 · Portable module catalogue](03-module-catalogue.md) | Resident mechanisms, standard/native modules, musical functions, surfaces, storage services and computer tools. |
 | [04 · Dependency and test map](04-dependencies.md) | Contract boundaries, PC-first conformance fixtures, cross-platform development handoffs. No development order is imposed. |
 | [05 · Evidence and coverage register](05-evidence.md) | Pinned repositories, previous lab/board/module coverage and direct evidence links; gaps are explicit. |
+| [06 · The five HAL device families](06-hal-device-families.md) | Agreed Engine-visible device protocols and asynchronous shared-memory model; takes precedence over earlier interface sketches. |
+
+## Five HAL device families
+
+The agreed Engine-facing classification is **MIDI I/O, Audio I/O, Control I/O, Pixel Output and Storage I/O**. All exchange data asynchronously through designated shared-memory buffers. MIDI uses ordered messages without a mandatory per-event timestamp; pixel surfaces share a memory model, while APC feedback uses its MIDI path. See [06 · The five HAL device families](06-hal-device-families.md) for the controlling refinement. Platform and transport/deployment mechanisms are separate supporting infrastructure.
 
 ## Three boundaries, one performance
 

@@ -84,6 +84,8 @@ The HTML explorer is self-contained and offline-capable: download it and open it
 
 Continue with the [HAL and native module inventory](../inventory/README.md) for the full endpoint/platform matrix, functional module catalogue, dependency fixtures and evidence crosswalk. It deliberately separates the architecture from the later prioritized development plan.
 
+The [five HAL device families](../inventory/06-hal-device-families.md) refine the Engine-visible protocol boundary: MIDI I/O, Audio I/O, Control I/O, Pixel Output and Storage I/O. Each uses asynchronous shared-memory exchange. The baseline MIDI record has no mandatory individual timestamp; timing is implicit in its exchange window. This later refinement controls over earlier interface sketches, without removing musical scheduling or diagnostic time information.
+
 ## Architectural decisions
 
 | Decision | Consolidated position |

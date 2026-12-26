@@ -56,8 +56,8 @@ The graph is a contract dependency view, not a mandatory call path. The hot DSP 
 | --- | --- | --- |
 | Target and profile | ISA/ABI, board capabilities, memory map/attributes, GPIO/PIO/DMA and transport resources, real/virtual identity | Workbench, HAL, loader |
 | Shared memory | 64-byte units, named region handles, static/ring semantics, alignment, frame labels, visibility and lifetime | HAL, DSP, mixer, recorder, service worker |
-| Time | absolute audio frame/epoch, stable block reference, event time/order, musical clock distinct from USB/OS timing | Scheduler, transport, USB/TDM, sequencer, DSP |
-| Events and ports | endpoint/cable IDs, connection generation, direction, short MIDI, HID normalized axes/buttons/contacts, typed controls and mono PCM | HAL, Patchbay, surface modules, MSP |
+| Time | absolute audio frame/epoch, stable block reference, implicit MIDI delivery window and order (no mandatory per-event timestamp), musical scheduling distinct from USB/OS timing | Scheduler, transport, USB/TDM, sequencer, DSP |
+| Events and ports | endpoint/cable IDs, connection generation, direction, ordered MIDI, normalized control axes/buttons/contacts, mono PCM and pixel surfaces; see [five device families](06-hal-device-families.md) | HAL, Patchbay, surface modules, MSP |
 | Services | requests/completions, source and destination ranges, storage handle, valid/ready range, stop/retire, publication | HAL storage, stream, recorder, loader |
 | Modules | target-specific ABI, sections/relocations, direct/context bindings, state and lifecycle, resource requirements, imports/exports | Module packer, linker, kernel, engine |
 | Applied state | typed control requests, applied result, session revision, independent view projection and feedback | UI surfaces, Lua, engine, network |
