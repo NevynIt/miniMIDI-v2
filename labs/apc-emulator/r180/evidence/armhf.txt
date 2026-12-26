@@ -1,0 +1,27 @@
+Player 2044232 bytes, 59 events, peak 9297, 505342 project bytes, checkpoints 2 10 3029440286 52 59 9 0 0
+f3b17c12d89c74f8b853597d37d84458ec65adff19156650c3eae969822d3545  events.bin
+ea5a3269d34e4f38edc3ef00eacf6364f5ebf917cc2ed788fce35db82197299d  take.pcm
+82d58b88ee2561b37da85843e91e55e519cf6a9188693e7ef3e4ba722e493330  After.mmp
+generation 4 Hybrid, stopped, 9 events, take 2 and parent recovered
+   text	   data	    bss	    dec	    hex	filename
+ 316956	   3500	   4108	 324564	  4f3d4	crossing
+enabled=0 slots=1 panic=0 running=0 frame=0 step=1 first=1 rows=4 take=0 previous=0 pending=0 queued_dub=0 scene=0 chain=0 length=0 program=0 voices=0 hat=0 held=0
+  Machine:                           ARM
+  Tag_CPU_arch: v6
+silent default, local audio to ALSA null, six input roles, partial panel writes, stable playback
+APC Shift Record monitor toggle passed
+HAT enable, note, edit, play, follow, wrap and panic
+macro recalled volume 80, Steps copy and double-confirmed paste
+APC A Files four arrangements, Brass pick, backing, 128 GM programs + eight kits sounded
+16 parts, 64 concurrent voices and isolated drum trim
+ten-second print, queued overdub, portable save, reload, undo
+A-E lengths, eight-entry order, mute during AEA, AAEEA Violin mix restored stopped
+local control socket, headless startup, load, playback, Panic and shutdown passed
+Pinned Android JNI reopened WASM AAEEA with Violin, saved Viola
+Android JNI Viola returned, mix 85, AAEEA 8/16 stopped and playable
+522a1a45aeb87f682dde631b0d4adf8fcb200d5094c7f13f8d283996eb3fcf51  AAEEA.mmp
+00ef183bac4cff4b9f75ddcdbbffead3fa234f57a810f3816515ae6e9cee459a  Android.mmp
+ddcdc7573f870c6479bc5288064ae52fffcd7deeecda39c6d6c675640bc61a3b  crossing
+enabled=0 slots=1 panic=0 running=0 frame=0 step=1 first=1 rows=4 take=0 previous=0 pending=0 queued_dub=0 scene=0 chain=0 length=0 program=0 voices=0 hat=0 held=0
+Staged install, silent start, wrong ABI and overwrite refused, rollback, travel and project sentinels passed
+61-second print refused, note intact, unload, ten-second retry, unfinished save refused, Panic silent
