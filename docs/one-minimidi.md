@@ -62,7 +62,7 @@ Keep a small redistributable project, its assets and timestamped actions togethe
 
 | Check | Action | Evidence |
 |---|---|---|
-| 1 · Start | Open with no peripherals. Enable sound and play a built-in part. Attach a keyboard and APC or their simulated counterparts. | Quiet start, audible signal in the digital output, distinct ports and unchanged existing routes. |
+| 1 · Start | Open with no peripherals. Enable sound and play a built-in part. Edit a sequence and preset, then mute and unmute during playback. Attach a keyboard and APC or their simulated counterparts. | Quiet start, audible signal in the digital output, distinct ports and unchanged existing routes. Mute silences output while transport advances and edits survive. |
 | 2 · Play | Activate the kit. Send channel 1 keys and channel 10 pads. Play both halves of a piano split. Change one patch from another surface. | Correct destinations, matching feedback and independent navigation. Check layered key colours and a controller with no pedals. |
 | 3 · Follow | Run steps 4 → 5 and 8 → 9, jump, wrap and stop. Hold an edit across a boundary. Repeat in the 32-step view. | Correct page, active row, beat and edit target. Stopped browsing works. |
 | 4 · Render | Combine native and VM parts and effects, a sequenced phrase, a short hit and a streamed sample. Record a loop, unload its source and overdub a second sound. | Compare events, rendered audio, loop boundaries and playback after freeing the original voices. |
@@ -70,6 +70,14 @@ Keep a small redistributable project, its assets and timestamped actions togethe
 | 6 · Exchange | Save, restart and load the same project on a different target. Try missing media, restore it, then round-trip the edit. | Same routes, assignments, settings, musical events and recordings. A missing resource is visible. Boot choice remains independent. |
 
 Compare deterministic events exactly. For audio, state the sample rate, channel layout, comparison method and justified tolerance. Measure latency and sustained polyphony on real hardware before claiming them. A simulated endpoint can validate routing without proving its physical driver.
+
+## Android 1.5 carryover
+
+Use [Crossing 1.5](../labs/orchestration/rounds/CROSSING-15.md) as the next release reference. Keep one musical implementation. Match the behaviour through the controls available on each target. Report any gaps against the following additions to the six checks.
+
+- **Start and recover (1, 5)**. Mute preserves playback, MIDI and edits. Leaving a screen preserves the session. Reopen the last recoverable song stopped, including its mix and selected sounds. Distinguish ending playback, ending the service where applicable, and resetting the song. Document unsaved or unfinished takes.
+- **Play and follow (2, 3)**. Try chords, backing, built-in songs and mixed instrument choices from Files and APC. Check pad and key sweeps, dial feedback, labels, fullscreen and Grid on touch surfaces, plus copy, paste, mixer, macros and a short manual. Edit scenes A–E, lengths 1–32 and chains of up to eight entries. Check AEA with 8/16-step boundaries, AAEEA across restart and four-row page following.
+- **Render and exchange (4, 6)**. Verify the kit, per-drum trims and balance, programs and effects, resource-based voice admission, continuous takes and portable reopen. Exercise the 128 GM presets and eight kits with the same bank internally or on storage. Distinguish unavailable assets from substitutions, preserve original files and test an Android project round trip.
 
 ## Preparing a release
 

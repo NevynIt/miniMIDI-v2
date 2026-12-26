@@ -176,6 +176,20 @@ flowchart LR
     R169["R169 · apc-emulator"]
     R170["R170 · android"]
     R171["R171 · patchbay"]
+    R172["R172 · android"]
+    R173["R173 · android"]
+    R174["R174 · android"]
+    R175["R175 · android"]
+    R176["R176 · android"]
+    R177["R177 · stack-boot"]
+    R178["R178 · virtual-rig"]
+    R179["R179 · mmedia"]
+    R180["R180 · apc-emulator"]
+    R181["R181 · usb-descriptors"]
+    R182["R182 · virtual-rig"]
+    R183["R183 · mmedia"]
+    R184["R184 · stack-boot"]
+    R185["R185 · patchbay"]
     R32["R32 · usb-descriptors"]
     R03 --> R04
     R04 --> R05
@@ -483,6 +497,35 @@ flowchart LR
     R168 --> R171
     R169 --> R171
     R170 --> R171
+    R154 --> R172
+    R170 --> R172
+    R172 --> R173
+    R173 --> R174
+    R174 --> R175
+    R175 --> R176
+    R166 --> R177
+    R176 --> R177
+    R171 --> R178
+    R176 --> R178
+    R165 --> R179
+    R166 --> R179
+    R176 --> R179
+    R169 --> R180
+    R178 --> R180
+    R168 --> R181
+    R178 --> R181
+    R167 --> R182
+    R178 --> R182
+    R178 --> R183
+    R179 --> R183
+    R177 --> R184
+    R178 --> R184
+    R179 --> R184
+    R180 --> R185
+    R181 --> R185
+    R182 --> R185
+    R183 --> R185
+    R184 --> R185
     R11 --> R32
     R14 --> R32
     R15 --> R32
@@ -742,7 +785,7 @@ flowchart LR
 | R151 Verify the two external channel maps and MIDI Thru | R87 | — | R158 | — |
 | R152 Build the P85 Wrap keyboard lab and shared key lights | R94 | — | R157 | — |
 | R153 Play the piano through pedal gestures and recall a controller profile | R94 | — | R154 R155 | — |
-| R154 Verify standalone Pocket and APC on Android | R153 | — | R170 | — |
+| R154 Verify standalone Pocket and APC on Android | R153 | — | R170 R172 | — |
 | R155 Complete the P85 Wrap performance interface | R153 | — | R156 | — |
 | R156 Take the complete P85 performance surface onto the portable player | R155 | — | R164 | — |
 | R157 Share the current APC controls and feedback on every player | R152 R150 | — | R164 | — |
@@ -753,11 +796,25 @@ flowchart LR
 | R162 Play and navigate from the Waveshare LCD HAT | R146 R147 | — | R165 R169 | — |
 | R163 Make the four RP boards host and discover external gear | R158 | — | R165 R166 | — |
 | R164 Assemble one portable miniMIDI player and reference performance | R156 R157 R158 R159 R160 R161 | — | R165 R166 R167 R168 R169 R170 | — |
-| R165 Ship Waveshare RP2040-PiZero with the common player and HAT | R149 R162 R163 R164 | — | R171 | — |
-| R166 Ship WeAct RP2350B, RP2040-Zero and YD-RP2040 builds | R163 R164 | — | R171 | — |
-| R167 Play the shared performance across the WebSocket MIDI Room | R164 R11 | — | R171 | — |
-| R168 Bring the shared player and surfaces to miniMIDI Studio | R164 R08 | — | R171 | — |
-| R169 Ship the same headless performance on Linux Zero and Zero 2 W | R162 R164 | — | R171 | — |
-| R170 Ship native Android with the full portable performance | R164 R154 | — | R171 | — |
-| R171 Verify the nine releases against one performance | R165 R166 R167 R168 R169 R170 | — | R32 | — |
+| R165 Ship Waveshare RP2040-PiZero with the common player and HAT | R149 R162 R163 R164 | — | R171 R179 | — |
+| R166 Ship WeAct RP2350B, RP2040-Zero and YD-RP2040 builds | R163 R164 | — | R171 R177 R179 | — |
+| R167 Play the shared performance across the WebSocket MIDI Room | R164 R11 | — | R171 R182 | — |
+| R168 Bring the shared player and surfaces to miniMIDI Studio | R164 R08 | — | R171 R181 | — |
+| R169 Ship the same headless performance on Linux Zero and Zero 2 W | R162 R164 | — | R171 R180 | — |
+| R170 Ship native Android with the full portable performance | R164 R154 | — | R171 R172 | — |
+| R171 Verify the nine releases against one performance | R165 R166 R167 R168 R169 R170 | — | R178 R32 | — |
+| R172 Consolidate Pocket and Crossing into one Android app | R154 R170 | — | R173 | — |
+| R173 Bring Pocket instruments, drums and songs into one Android release | R172 | — | R174 | — |
+| R174 Edit drum levels, stop service and load built-ins from Files and APC | R173 | — | R175 | — |
+| R175 Balance mobile drums and bundle full General MIDI SoundFont | R174 | — | R176 | — |
+| R176 Restore current song and mix instrument choices in Files | R175 | — | R177 R178 R179 | — |
+| R177 Run a headless Waveshare RP2350-USB-C with the red hub | R166 R176 | — | R184 | — |
+| R178 Extract the portable Crossing 1.5 player and replay | R171 R176 | — | R180 R181 R182 R183 R184 | — |
+| R179 Prepare constrained media and writable takes for Crossing 1.5 | R165 R166 R176 | — | R183 R184 | — |
+| R180 Refresh Linux Zero and Zero 2 W from Android 1.5 | R169 R178 | — | R185 | — |
+| R181 Refresh Studio from Android 1.5 | R168 R178 | — | R185 | — |
+| R182 Refresh WebSocket MIDI Room from Android 1.5 | R167 R178 | — | R185 | — |
+| R183 Refresh the four existing RP releases from Android 1.5 | R178 R179 | — | R185 | — |
+| R184 Finish the Waveshare headless Crossing 1.5 release | R177 R178 R179 | — | R185 | — |
+| R185 Compare ten Crossing 1.5 targets with the Android reference | R180 R181 R182 R183 R184 | — | — | — |
 | R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171 | — | — | — |

@@ -1558,6 +1558,124 @@ Resources offline
 
 Read primary PARITY.md. Independently validate the nine target artifacts, common project interchange, controls, discovery, recovery, resource reports and musical results. Resolve integration discrepancies with their owners through the ledger. Produce one navigable release index with runnable artifacts, checksums, source revisions, evidence and honest per-target limits. Use docs/build-record.md to compare all nine rows against the same six reference checks and list stale or missing results explicitly. Hold unresolved parity failures for correction. Verify automatic sequencer page following across all relevant surfaces as specified in PARITY.md.
 
+## R172 | android | L | Consolidate Pocket and Crossing into one Android app
+
+Requires R154 R170
+
+Resources offline
+
+Jill redirected this same claim to one Android release. Use Crossing R170 as the shared player, project format and Android service. Bring Pocket’s useful controls and in-progress fixes into that app. Keep the old packages as references. Maintain only one engine, session and APK line. No parallel Pocket release. Protect existing installs and saved work. Explain which installation updates in place and how to move any supported files. Keep the other platforms unchanged.
+
+Keep quick play, chords and backing, accessible track mixing and sample playing alongside Crossing’s APC, P85, routing, native and VM parts, tape and project workflows. Use the same state and controls across views. Record any Pocket capability that still differs, including WAV compatibility, at the first usable checkpoint. Use the primary docs/one-minimidi.md checks 1–6, with focused tests of changed paths and project compatibility. Keep the playing session and MIDI alive through screen lock, background and activity recreation, with an explicit service stop. Mute only changes audible output. Exercise an edited sequence, changed preset and controls across these transitions. Distinguish process death from returning to a live session.
+
+Keep the existing APC. Provide optional meaningful labels with visible dial values and motion, pad sweeps with reliable release, and APC-only landscape fullscreen with an exit. Make sequence copy and paste direct with clear source and destination. Make Mixer changes understandable and audible, keep essential controls accessible from the pads view and clarify file actions and macros. Include a short accessible offline manual with worked examples. Prefer small fixes and existing controls. No cosmetic redesign, extra features or other platform rollouts.
+
+Hand back a locally signed ARM64 APK, manual, tested revision, focused muted checks and remaining gaps. No physical devices, push or external publication. Stop at a usable checkpoint and report any outstanding requests to Jill before further work.
+
+## R173 | android | L | Bring Pocket instruments, drums and songs into one Android release
+
+Requires R172
+
+Resources offline
+
+Jill directly requests a single Crossing successor with Pocket playing power, the full kit, instruments, songs, grid and session fixes. Remove arbitrary mobile performance caps. Preserve installs and saves, run muted software checks against [One miniMIDI](../../../docs/one-minimidi.md) and deliver the signed APK and linked PDF locally. Android only.
+
+## R174 | android | S | Edit drum levels, stop service and load built-ins from Files and APC
+
+Requires R173
+
+Resources offline
+
+Jill directly requests per-drum relative levels, accessible background service shutdown and built-in songs and instruments in Files for APC testing.
+
+## R175 | android | S | Balance mobile drums and bundle full General MIDI SoundFont
+
+Requires R174
+
+Resources offline
+
+Jill requests amplitude and power checks, phone kick correction and a bundled General MIDI SF2.
+
+## R176 | android | S | Restore current song and mix instrument choices in Files
+
+Requires R175
+
+Resources offline
+
+Jill requests restart continuity, mixed Files presets and scene, chain and length instructions.
+
+## R177 | stack-boot | L | Run a headless Waveshare RP2350-USB-C with the red hub
+
+Requires R166 R176
+
+Resources offline
+
+Read primary [Crossing 1.5](CROSSING-15.md). Own the dedicated board. Deliver the standalone board firmware, concurrent USB paths, reserved SD pins, status LED and guide described in the Waveshare section. Start immediately on existing player interfaces. R184 integrates the shared 1.5 handoff.
+
+## R178 | virtual-rig | L | Extract the portable Crossing 1.5 player and replay
+
+Requires R171 R176
+
+Resources offline
+
+Read primary [Crossing 1.5](CROSSING-15.md). Make the Android improvements reusable across native, WASM and constrained targets. Deliver one pinned implementation, compatible projects, assets, controls, resource profiles and executable parity fixtures. Expose bounded external storage hooks. Coordinate through the ledger with R179.
+
+## R179 | mmedia | L | Prepare constrained media and writable takes for Crossing 1.5
+
+Requires R165 R166 R176
+
+Resources offline
+
+Read primary [Crossing 1.5](CROSSING-15.md). Provide reusable external GM/sample storage, project and tape support within RP budgets. Test SD and USB-backed paths with simulated I/O, including one-second print plus overdub, failed writes and restart without rebuilding. Hand off a compatible pack and adapters to R178, R183 and R184.
+
+## R180 | apc-emulator | L | Refresh Linux Zero and Zero 2 W from Android 1.5
+
+Requires R169 R178
+
+Resources offline
+
+Read primary [Crossing 1.5](CROSSING-15.md). Ship both Linux packages with common controls and content, headless APC and HAT workflows, service continuity, restart and QEMU checks.
+
+## R181 | usb-descriptors | L | Refresh Studio from Android 1.5
+
+Requires R168 R178
+
+Resources offline
+
+Read primary [Crossing 1.5](CROSSING-15.md). Deliver the standalone Studio and connected views, testing browser play, touch, Files and exchange with the new reference.
+
+## R182 | virtual-rig | L | Refresh WebSocket MIDI Room from Android 1.5
+
+Requires R167 R178
+
+Resources offline
+
+Read primary [Crossing 1.5](CROSSING-15.md). Deliver the room with two browser clients. Include live tape operations, local views, permission boundaries, reconnect, shared edits and recovery.
+
+## R183 | mmedia | L | Refresh the four existing RP releases from Android 1.5
+
+Requires R178 R179
+
+Resources offline
+
+Read primary [Crossing 1.5](CROSSING-15.md). Deliver standalone UF2s for Waveshare RP2040-PiZero with isolated HAT option, WeAct RP2350B, RP2040-Zero and YD-RP2040. Preserve target recovery and role differences. Verify writable takes, restart and content at actual target budgets. Never target Delta.
+
+## R184 | stack-boot | L | Finish the Waveshare headless Crossing 1.5 release
+
+Requires R177 R178 R179
+
+Resources offline
+
+Read primary [Crossing 1.5](CROSSING-15.md). Deliver the single updated Waveshare RP2350-USB-C UF2 with the common player, media, LED and APC workflows. Recheck the entire headless board brief, including concurrent USB and effective performance limits.
+
+## R185 | patchbay | L | Compare ten Crossing 1.5 targets with the Android reference
+
+Requires R180 R181 R182 R183 R184
+
+Resources offline
+
+Read primary [Crossing 1.5](CROSSING-15.md). Independently verify all nine updated targets against Android R176, including the new board. Provide a navigable offline index, downloads, evidence, compatibility, remaining gaps and a release decision.
+
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
 Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171
