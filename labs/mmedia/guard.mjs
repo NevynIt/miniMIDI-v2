@@ -54,6 +54,7 @@ function inspect(dir) {
         /^\.\/r90\/((card|controls|replay)\.cpp|(check|compile|card|native|link)\.sh|size\.py|setup\.lua|results\/links\.csv)$/.test(
           path,
         ) ||
+        /^\.\/r179\/((blocks|driver|medium)\.hpp|footprint\.cpp|(live|test)\.inc|(inject|pack)\.py|(run|stage|verify)\.sh|Exchange179\.java)$/.test(path) ||
         /^\.\/r165\/((check|main)\.cpp|(card|concert|console|media|rig)\.hpp|media\.S\.in|(build|prepare|stage|test|verify)\.sh|(audit|emulate|instrument|snapshot)\.py)$/.test(path) ||
         /^\.\/r146\/((panel|board|bus|host)\.cpp|api\.hpp|link\.pio|board\.cmake|build\.sh|(adapt|studio146)\.py)$/.test(path) ||
         /^\.\/r139\/((player|check|reference)\.cpp|(check|build|wasm)\.sh|(adapt|results)\.py)$/.test(path) ||

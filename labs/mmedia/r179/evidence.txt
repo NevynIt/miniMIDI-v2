@@ -1,0 +1,65 @@
+reference/actions.inc: OK
+reference/Crossing.mmp: OK
+reference/Wood.wav: OK
+reference/Dusk.wav: OK
+Reference result 0 elapsed ms 39
+Player bytes 2045192
+APC copy, confirmed paste, track volume and mute OK
+Profile identity and independent touch release OK
+Mapped and thru [9586021, 9651557, 8537385, 8602921]
+Live touch peak 1314, capacity, P85, follow, maps, stereo, project swap, panic, stream, record, overdub and undo OK
+Light.sf2 peak 1967
+Dusk.dspreset peak 1967
+Ready/Prepared.dspreset peak 1965
+Glass-Harbour rows 108 peak 5682 events 752
+Moon-Kite rows 111 peak 6039 events 635
+Red-Line rows 108 peak 5568 events 953
+Drum-Room rows 48 peak 3599 events 314
+Overdub across chain and reopen beyond 128 rows OK
+Kick peaks at 100/50/0/100% [3299, 1649, 0, 3299]
+64 distinct drum attacks
+16 active parts, 64 simultaneous voices
+Panic, twelve stream notes, ten-second tape and reopen passed
+24-bit stereo 192 kHz, 10368044-byte WAV import, playback and save OK
+A E A chain and 8/16 step lengths reopened and advanced to E
+128 GM programs + 8 kits rendered, final kit reopened
+Pack 16449536 immutable bytes, header CRC 0x42154211
+497e0c435056f79230162a3de8b17b635d5661fcf836252a1a15df12b09c29c5  CROSS15.BIN
+cc470e6004f8bf44ca3fba073b91d4761b4f8e4bb4c3d8703f2734e2be4d9fb7  assets/Pocket.pcm
+c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854  content/GM/TimGM6mb.sf2
+factory SD six checks exact 59 events 400000 frames 505342 saved bytes, simulated slow USB cost 0 ms
+torn save, flush failure, corrupt latest, stale session, lost media, sample CRC, failed tape write recovered
+factory MSC six checks exact 59 events 400000 frames 505342 saved bytes, simulated slow USB cost 112021 ms
+torn save, flush failure, corrupt latest, stale session, lost media, sample CRC, failed tape write recovered
+5 songs, 136 GM and 8 Pocket tones, 505 read calls
+Pocket SD six checks exact 59 events 400000 frames 505342 saved bytes, simulated slow USB cost 0 ms
+torn save, flush failure, corrupt latest, stale session, lost media, sample CRC, failed tape write recovered
+R178 live mute, 11s refused, 1s print+overdub, restart, exact Undo. Slow USB service model 0/0 us
+5 songs, 136 GM and 8 Pocket tones, 505 read calls
+Pocket MSC six checks exact 59 events 400000 frames 505342 saved bytes, simulated slow USB cost 126624 ms
+torn save, flush failure, corrupt latest, stale session, lost media, sample CRC, failed tape write recovered
+R178 live mute, 11s refused, 1s print+overdub, restart, exact Undo. Slow USB service model 3434000/6766000 us
+Medium 17776 Blocks 552 Player 80120
+RP return generation 4, stopped, nine events, tape and undo OK
+Android JNI -> RP -> Android JNI AAEEA, 8/16 and Violin -> Viola stopped OK
+cortex-m0plus object probe, bytes in hex
+00013538 00000214 B device
+0001374c 0000453c B medium
+00000000 00013538 B player
+medium.hpp:143:8:bool mm179::Medium::valid(mm179::U, mm179::U)	2608	static
+cortex-m33 object probe, bytes in hex
+00000000 00000214 B device
+0001374c 0000453c B medium
+00000214 00013538 B player
+medium.hpp:143:8:bool mm179::Medium::valid(mm179::U, mm179::U)	2608	static
+R179 read-only pack, five projects, Pocket, GM violin, kit 8. Medium 17776 bytes
+All 136 external GM choices sounded in compact profile
+f3b17c12d89c74f8b853597d37d84458ec65adff19156650c3eae969822d3545  out/host/events.bin
+ea5a3269d34e4f38edc3ef00eacf6364f5ebf917cc2ed788fce35db82197299d  out/host/take.pcm
+82d58b88ee2561b37da85843e91e55e519cf6a9188693e7ef3e4ba722e493330  out/host/After.mmp
+f67595dcc47efaceede383287dfe66b15b4430eced246e35033b1d25a3b4daf0  out/host/bank-After.mmp
+f3b17c12d89c74f8b853597d37d84458ec65adff19156650c3eae969822d3545  out/host/bank-events.bin
+ade3de59ebbb91bfbb9372c505444be782b8d6a94dca6064524e4da04ed42dba  out/host/bank-take.pcm
+8fb265e9b7c7a51efaa41b1084059b1a1bfda15fc94ffe46dae77cc96d43eff9  out/host/Return.mmp
+3c6c96144750753e3d4eff62384cb19df64d27d272c49a7842d591688a75df06  out/host/Chain.mmp
+ac513413f630828d73d39a83201d7146fc97a9b26e963d81f9b1d65e52d464e2  out/host/ChainBack.mmp
