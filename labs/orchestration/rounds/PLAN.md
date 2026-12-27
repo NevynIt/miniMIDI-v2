@@ -1782,7 +1782,7 @@ Requires R198
 
 Resources offline
 
-Read primary [Circuit programme](CIRCUIT.md). Independently replay all Packs and six paths. Test malformed media, transport, 32-frame deadlines and resource bounds. Deliver local index, working examples, compatibility matrix and minimal future hardware exchange protocol. Separate device proof from hypotheses. No public release.
+Read primary [Circuit programme](CIRCUIT.md). Independently replay all Packs and six paths. Test malformed media, transport, 32-frame deadlines and resource bounds. Deliver local index, working examples, compatibility matrix and minimal future hardware exchange protocol. Separate device proof from hypotheses. Publish the hosted Labs showcase per Circuit Web demos. No push.
 
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
