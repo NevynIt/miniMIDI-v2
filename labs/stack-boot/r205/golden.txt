@@ -1,0 +1,29 @@
+COMMISSION no profile|1,0,0,123,1
+RP2040 SRAM=270336 PSRAM=0 UART=1 SD=0 v1 frames=32|1,0,0,123,1
+https://ai.dweomyr.it/minimidi/stack-boot/r205.html|1,0,0,123,1
+REFUSED no resident SD interface|1,0,0,123,1
+READY stopped|3,42,1,123,1
+READY stopped|3,42,1,123,1
+INVALID profile|3,42,1,123,1
+READY stopped|3,42,1,123,1
+RECOVERY serial|4,0,0,1231,1
+READY stopped|3,1,0,1231,1
+COMMISSION no profile|1,0,0,123,1
+READY stopped|3,7,0,123,1
+RP2350 SRAM=532480 PSRAM=0 UART=1 SD=0 v1 frames=32|3,7,0,123,1
+INVALID profile|2,0,0,123,1
+INVALID profile|2,0,0,123,1
+INVALID profile|2,0,0,123,1
+INVALID profile|2,0,0,123,1
+ERR range|2,0,0,123,1
+READY stopped|3,255,1,123,1
+RECOVERY ROM|4,0,0,12314,0
+-|4,0,0,12314,0
+RECOVERY serial|4,0,0,12,1
+READY stopped|3,1,0,12,1
+RECOVERY ROM|4,0,0,124,0
+RECOVERY ROM|4,0,0,124,0
+COMMISSION no profile|1,0,0,123,1
+ERR line|1,0,0,123,1
+COMMISSION no profile|1,0,0,123,1
+READY stopped|3,1,0,123,1

@@ -1,0 +1,29 @@
+@1 0
+caps
+url
+sd
+set 1 1 42 1
+status
+set 1 2 7 0
+status
+recover
+set 1 1 1 0
+@1 0
+@2 1
+caps
+@2 2
+status
+set 2 2 7 1
+set 1 2 0 0
+set 1 2 256 0
+set 1 2 255 1
+rom
+status
+@2 3
+set 1 2 1 0
+@2 4
+@3 0
+@1 0
+set 1 1 1 0                                     rom
+status
+set 1 1 1 0
