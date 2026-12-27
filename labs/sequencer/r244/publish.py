@@ -1,0 +1,9 @@
+from pathlib import Path
+import base64, sys
+src=Path(__file__).resolve().parent
+sys.path.insert(0,str(src.parent/'tools'))
+from sound_header import with_sound
+wasm=base64.b64encode((src/'build/history.wasm').read_bytes()).decode()
+out=src.parent/'dist/keep'
+out.mkdir(parents=True,exist_ok=True)
+(out/'index.html').write_text(with_sound((src/'page.html').read_text()).replace('WASM64',wasm))

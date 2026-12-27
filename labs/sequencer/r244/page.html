@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keep eight · miniMIDI</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:min(94%,880px);font:16px/1.5 system-ui;background:#111417;color:#fff4e6}
+header,.controls,a{display:flex;align-items:center;gap:12px}header{justify-content:space-between;padding:18px 0;border-bottom:1px solid #485052}
+a{color:inherit;text-decoration:none}strong{font-size:21px}svg,small,#status{color:#74e5be}
+small{letter-spacing:.13em}main{margin:6vh auto}h1{font-size:clamp(36px,7vw,72px);line-height:1.04;margin:14px 0;letter-spacing:-.05em}
+p,details{color:#bec6ca;max-width:70ch}button,select{cursor:pointer;background:#232b30;color:inherit;padding:12px;border:1px solid #55616a;border-radius:10px;font:inherit;max-width:100%}
+button:disabled{opacity:.5}#play{color:#111417;background:#ffb36b;font-weight:bold}.controls{flex-wrap:wrap;margin:24px 0}
+section{padding:20px;background:#1a2024;border-radius:16px}output{display:block;font:clamp(16px,5.6vw,48px) monospace}
+#bits{display:grid;grid-template-columns:repeat(32,1fr);gap:3px;margin:12px 0}i{height:34px;background:#37434a;border-radius:2px}i.on{background:#ffb36b}i:nth-child(8n){margin-right:2px}
+table{width:100%;text-align:left;font:clamp(11px,2.4vw,16px)/2 monospace;margin:22px 0;border-collapse:collapse}
+th,td{border-bottom:1px solid #37434a}th{color:#bec6ca}td:last-child{color:#74e5be}summary{cursor:pointer}
+@media(max-width:550px){section{padding:12px}td:nth-child(2),th:nth-child(2){display:none}}
+</style>
+<header><a href="/minimidi"><svg aria-hidden="true" viewBox="0 0 42 32" width="32" fill="currentColor"><path stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M5 15v12M15 6v16M25 12v15M35 3v15"/></svg><strong>miniMIDI</strong></a><a href="../">Sequencer ↗</a><!-- SOUND --></header>
+<style>
+main{margin:4vh auto}.controls{margin:16px 0}.lane{position:relative;height:32px;margin:6px 0;background:#303940;border-radius:4px}
+.lane b{position:absolute;height:100%;width:4px;background:#ffb36b}.lane:nth-child(2) b{background:#a9acf9}.lane:nth-child(3) b{background:#74e5be}
+#lanes{position:relative;padding-right:4px}#head{position:absolute;top:0;bottom:0;background:white;width:2px}
+#log{max-height:300px;overflow:auto}table{margin:0}tr.active{background:#334447}
+@media(max-width:550px){header a:nth-child(2){display:none}header{gap:4px}.controls{gap:6px}button{padding:9px}}
+</style>
+<style>
+#lanes{height:154px;background:#101519;overflow:hidden;margin:16px 0}
+#lanes b{position:absolute;height:6px;border-radius:4px;background:#ffb36b}
+#lanes b.pad{background:#a9acf9}#lanes span{position:absolute;height:100%;border-left:1px solid #49545a;padding-left:4px;color:#bec6ca}
+</style>
+<main><small>R244 / MIDI MEMORY</small>
+<h1>Keep the last eight</h1>
+<p>Forgot to hit Record? Rescue a duet from the rolling buffer. Switch to three beats halfway through, or flood the input and see which take survives.</p>
+<div class="controls"><select id="path" aria-label="Capture scenario"><option>4/4 · 125 BPM</option><option>4/4 → 3/4 · 125 → 100 BPM</option><option>Flood with 160 CCs</option><option>Ask too early</option><option>Hold too many notes</option></select>
+<button id="play">Play take</button><button id="stop">Stop</button></div>
+<section><small id="status" role="status"></small><output id="voice"></output>
+<div id="lanes" aria-label="Note onsets by pitch and bar"></div>
+<span style="color:#ffb36b">● Keys</span>　<span style="color:#a9acf9">● Pads</span>　<span id="pos"></span></section>
+<p id="info"></p>
+<div id="log" tabindex="0" aria-label="Recovered take"><table><thead><tr><th>Frame</th><th>Source</th><th>Event</th><th>Data</th></tr></thead><tbody></tbody></table></div>
+<details><summary>Inside the take</summary><p>WebAssembly runs the R244 capture and Keep 8 code on the routed R92 duet, with R228 transport and R207 storage. Time is measured in frames at 48 kHz. The preview gives each recovered strike a short pluck. Opening notes are metadata and never retrigger. Both control and release events remain in the table.</p></details></main>
+<script>
+const $=id=>document.getElementById(id);
+const engine=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('WASM64'),x=>x.charCodeAt(0)))).exports;
+let trace, lengthFrames, pcm, startTime, node, raf, playing=false;
+function load(){
+ stop();
+ const n=engine.replay($('path').selectedIndex);
+ $('status').textContent=n<0?['','Missing bars','History overwritten','Opening unknown'][-n]+' · previous take kept':'8 complete bars · 48 kHz';
+ if(n<0)return;
+ lengthFrames=engine.field(8,5);
+ $('voice').textContent=n+' events · '+(lengthFrames/48000).toFixed(2)+' s';
+ $('info').textContent='At the cut · '+engine.field(0,6)+' notes already sounding, '+engine.field(0,7)+' sustained by pedal. Program '+engine.field(0,8)+'. The new D lands at frame zero.';
+ trace=Array.from({length:n},(_,i)=>Array.from({length:5},(_,k)=>engine.field(i,k)));
+ const lane=$('lanes');
+ lane.innerHTML='<div id="head"></div>';
+ const pct=f=>100*f/lengthFrames+'%';
+ for(let i=0;i<8;i++){
+ const bar=document.createElement('span');bar.textContent=i+1;bar.style.left=pct(engine.field(i,5));lane.append(bar);
+ }
+ pcm=new Float32Array(lengthFrames);
+ document.querySelector('tbody').innerHTML=trace.map(([f,s,k,a,b])=>{
+ const hit=k===144&&b;
+ if(hit){
+ const dot=document.createElement('b');dot.className=s?'pad':'';dot.style.left=pct(f);dot.style.top=(132-(a-36)*2.6)+'px';dot.style.width='1.5%';lane.append(dot);
+ const w=2*Math.PI*440*2**((a-69)/12)/48000;
+ for(let j=0;j<17500&&j+f<pcm.length;j++)pcm[j+f]+=b/600*Math.exp(-j/3200)*Math.min(j/90,1)*(Math.sin(w*j)+0.25*Math.sin((s?2:3)*w*j));
+ }
+ return '<tr><td>'+f+'</td><td>'+(s?'Pads':'Keys')+'</td><td>'+(hit?'On':k===192?'Program':k===176?'CC':'Off')+'</td><td>'+a+' · '+b+'</td></tr>';
+ }).join('');
+ paint(0);
+}
+function paint(f){$('head').style.left=100*f/lengthFrames+'%';$('pos').textContent='Frame '+f}
+function cut(){if(node){node.stop();node.disconnect();node=null}}
+function frame(){return Math.floor((performance.now()-startTime)*48)}
+function listen(){
+ cut();if(!playing||!LabSound.listening)return;
+ const c=LabSound.context(),buf=c.createBuffer(1,pcm.length,48000);
+ buf.copyToChannel(pcm,0);node=c.createBufferSource();node.buffer=buf;
+ node.connect(LabSound.output);node.start(0,Math.min(frame(),pcm.length-1)/48000);
+}
+function stop(){playing=false;cut();cancelAnimationFrame(raf);$('play').disabled=false}
+function animate(){const f=frame();paint(Math.min(f,lengthFrames-1));if(f>=lengthFrames)stop();else raf=requestAnimationFrame(animate)}
+$('play').onclick=()=>{startTime=performance.now();playing=true;$('play').disabled=true;listen();animate()};
+$('stop').onclick=stop;$('path').onchange=load;
+LabSound.onMonitor(listen);window.addEventListener('pagehide',stop);load();
+</script></html>

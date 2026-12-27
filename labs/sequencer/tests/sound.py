@@ -236,6 +236,8 @@ with sync_playwright() as pw:
                 expected.add('edit/index.html')
             if (dist / 'sram/index.html').is_file():
                 expected.add('sram/index.html')
+            if (dist / "keep/index.html").is_file():
+                expected.add("keep/index.html")
             if (dist / 'player/index.html').is_file():
                 expected.add('player/index.html')
             if (dist / 'transport/index.html').is_file():
