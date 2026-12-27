@@ -1,0 +1,74 @@
+PASS native and WASM 124 scenarios
+ac63ee03c3703dc474a3eca323343e282314e584aca2537728fa8767e718d128  golden.csv
+66c2cb6c3b0dc1c1a9b2569606009ba9513ed03882b574524df48e28b4febbf0  replay.wasm
+PASS failed flush preserves bank B, write fault blocks reuse, exhausted handle slot skipped
+PASS 8 handles, 4 transfers, reverse collect, stale generations, range, overlap, sequential replace, old reader pin, abandoned writer, guards
+PASS 400 PB polls and callable ranges with file lane withheld, exact completion, detach, late ACK. Host volume 832 B
+PASS C++ R161 Night.mmp 83024 bytes, 41 writes + flush + 82 reads, old/new exact, revision 2 key 67
+arm-none-eabi-gcc (15:12.2.rel1-1) 12.2.1 20221205
+00000000 00000828 B volume_bytes
+<vf_init>: memset
+<vf_stat>: vf_range
+<submit>: vf_range
+<submit>: st_flush
+<submit>: st_submit
+<vf_cancel>: st_cancel
+<vf_collect>: st_poll
+<vf_collect>: st_retire
+   text	   data	    bss	    dec	    hex	filename
+   1972	      0	      0	   1972	    7b4	cortex-m0plus.o
+         U memset
+         U st_cancel
+         U st_flush
+         U st_poll
+         U st_retire
+         U st_submit
+vfs264.c:26:17:lookup	20	static
+vfs264.c:36:13:online	0	static
+vfs264.c:5:17:valid.part.0	12	static
+vfs264.c:39:6:vf_init	24	static
+vfs264.c:45:6:vf_define	48	static
+vfs264.c:76:11:vf_open	32	static
+vfs264.c:116:11:vf_close	24	static
+vfs264.c:129:11:vf_range	40	static
+vfs264.c:125:11:vf_stat	48	static
+vfs264.c:145:18:submit	80	static
+vfs264.c:175:11:vf_read	48	static
+vfs264.c:179:11:vf_write	48	static
+vfs264.c:183:11:vf_replace	48	static
+vfs264.c:193:11:vf_cancel	32	static
+vfs264.c:197:11:vf_collect	64	static
+d9b2fd0dc300ee59ac50467208c0878e8a9ad21cc6e72608375318496cc0257a  cortex-m0plus.o
+00000000 00000828 B volume_bytes
+<vf_init>: memset
+<vf_stat>: vf_range
+<submit>: vf_range
+<submit>: st_flush
+<submit>: st_submit
+<vf_cancel>: st_cancel
+<vf_collect>: st_poll
+<vf_collect>: st_retire
+   text	   data	    bss	    dec	    hex	filename
+   1776	      0	      0	   1776	    6f0	cortex-m33.o
+         U memset
+         U st_cancel
+         U st_flush
+         U st_poll
+         U st_retire
+         U st_submit
+vfs264.c:26:17:lookup	20	static
+vfs264.c:36:13:online	0	static
+vfs264.c:5:17:valid.part.0	8	static
+vfs264.c:39:6:vf_init	24	static
+vfs264.c:45:6:vf_define	40	static
+vfs264.c:76:11:vf_open	24	static
+vfs264.c:116:11:vf_close	16	static
+vfs264.c:129:11:vf_range	40	static
+vfs264.c:125:11:vf_stat	48	static
+vfs264.c:145:18:submit	96	static
+vfs264.c:175:11:vf_read	48	static
+vfs264.c:179:11:vf_write	48	static
+vfs264.c:183:11:vf_replace	48	static
+vfs264.c:193:11:vf_cancel	32	static
+vfs264.c:197:11:vf_collect	64	static
+f6751c81992c0e24d1a574335ccd8a0fa2032b7ff4e0dc122d069c079c08fda6  cortex-m33.o
