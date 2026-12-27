@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One kernel, eight voices · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{max-width:870px;margin:auto;padding:4vw;background:#091320;color:#f0f5ff;font:17px/1.5 system-ui}header,section,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}a,small,output{color:#71efce}header a{text-decoration:none;font-weight:bold}article{margin:3em 0}h1{font-size:clamp(36px,6vw,67px);line-height:1.04;letter-spacing:-.05em;margin:.3em 0}button,select{background:#1b3148;border:1px solid #536775;color:inherit;border-radius:10px;padding:10px;cursor:pointer;font:inherit}#play{background:#71efce;color:#091320;font-weight:bold}p{color:#cbdaeb}canvas,input{width:100%;accent-color:#71efce}canvas{height:166px;background:#102338;border-radius:12px;margin-top:1em}aside{padding:1em;border-left:3px solid #eabb65;background:#122235;margin:1.4em 0}nav{justify-content:start;gap:15px}
+</style>
+<header><a href="/minimidi" target="_top">◈ miniMIDI</a><button id="mute">Enable sound</button></header>
+<article><small>V02　/　VOICE MANAGER　/　OFFLINE STUDY</small>
+<h1>One kernel,<br>eight voices.</h1>
+<p>Choose a chord size. At 400 ms a high note takes the oldest slot. The old key lifts at 550 ms. Listen for the replacement holding until 800 ms.</p>
+<section><label>Voices <select id="count"><option>1</option><option selected>3</option><option>8</option></select></label>
+<label>Calls <select id="mode"><option value="0">Separate</option><option value="1">Batched</option></select></label><button id="play">Play</button><button id="stop">Stop</button></section>
+<canvas id="chart" width="1440" height="320" aria-label="Voice slots over three seconds. Mint held, amber release, white cursor."></canvas>
+<label>Inspect block <input type="range" id="cursor" min="0" max="4499" value="825"></label>
+<output id="readout"></output>
+<aside><label>Arm model <select id="cpu"><option value="cortex-m33">M33</option><option value="cortex-m0plus">M0+</option></select></label><p id="cost"></p>Held block from the benchmark. Emulated instructions include calls and mix. Allocation runs separately. Board timing remains open.</aside>
+<p>Both paths play identical PCM. Each slot keeps eight bytes of FM state. All slots share a 1,536-byte table. This page runs the C++ jobs in WebAssembly and follows their actual slot history.</p>
+<nav><a href="README.md">Findings</a><a href="CHECKS.md">Replay</a><a href="coverage.csv">Inventory</a><a href="voice.hpp">Voice API</a><a href="voice.cpp">Kernel</a><a href="listen.cpp">Score</a><a href="counts.txt">Counts</a><a href="bench.cpp">Benchmark</a><a href="replay.cpp">Reference</a><a href="shapes.cpp">Clients</a><a href="run.sh">Build</a><a href="inputs.py">Inputs</a><a href="measure.py">Measurement</a><a href="pins">Digests</a><a href="ram.ld">Layout</a><a href="verify.cjs">Parity</a><a href="page.in">Template</a><a href="golden.sha256">Golden hashes</a></nav>
+</article>
+<script>
+const $=id=>document.getElementById(id)
+const api=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('MODULE'),c=>c.charCodeAt(0)))).exports
+api._initialize()
+const rows=COUNTS
+let context,source,gain,start,enabled=false,samples,slots,n,raf
+function cost(){
+ const width=+$('mode').value?n:1
+ const r=rows.find(x=>x[0]===$('cpu').value&&+x[1]===n&&+x[2]===width)
+ $('cost').textContent=r[10]+' instructions · '+r[8]+' PB call(s) · '+r[5]+' job bytes'
+}
+function draw(){
+ const i=+$('cursor').value,c=$('chart').getContext('2d')
+ c.clearRect(0,0,1440,320)
+ for(let j=0;j<n;j++){
+ for(let x=0;x<1440;x++){
+ const a=slots[Math.floor(x*4500/1440)*8+j]
+ if(!a)continue
+ c.fillStyle=a&128?'#eabb65':(a&127)>72?'#65bfff':'#71efce'
+ c.fillRect(x,j*320/n+3,1,320/n-6)
+ }}
+ c.fillStyle='white';c.fillRect(i*1436/4499,0,4,320)
+ const note=k=>!k?'–':(k&127)+(k&128?'↓':'')
+ $('readout').value='Block '+i+' · MIDI '+Array.from(slots.slice(i*8,i*8+n),note).join(' · ')
+}
+function stop(){
+ cancelAnimationFrame(raf)
+ if(source){source.onended=null;source.stop();source.disconnect();source=null}
+}
+function render(){
+ stop();n=+$('count').value
+ const ptr=api.render(n,+$('mode').value)
+ if(!ptr)throw Error('Rejected render')
+ samples=Float32Array.from(new Int16Array(api.memory.buffer,ptr,144000),x=>x/131072)
+ slots=new Uint8Array(api.memory.buffer,api.history(),36000)
+ draw();cost()
+}
+function sound(v){
+ enabled=v
+ if(!v)stop()
+ $('mute').textContent=v?'Mute sound':'Enable sound'
+ $('play').disabled=!v
+}
+function restore(){try{sound(localStorage.getItem('minimidi.sound')==='on')}catch{sound(enabled)}}
+$('mute').onclick=()=>{sound(!enabled);try{localStorage.setItem('minimidi.sound',enabled?'on':'off')}catch{}}
+$('play').onclick=()=>{
+ stop();context??=new AudioContext();context.resume()
+ if(!gain){gain=context.createGain();gain.connect(context.destination)}
+ source=context.createBufferSource()
+ source.buffer=context.createBuffer(1,144000,48000)
+ source.buffer.copyToChannel(samples,0)
+ source.connect(gain);source.onended=stop;start=context.currentTime;source.start()
+ function tick(){if(source){$('cursor').value=Math.floor((context.currentTime-start)*1500);draw();raf=requestAnimationFrame(tick)}}
+ tick()
+}
+$('cursor').oninput=()=>{stop();draw()}
+$('stop').onclick=stop;$('cpu').onchange=cost
+$('count').onchange=$('mode').onchange=render
+addEventListener('pageshow',restore);addEventListener('storage',restore);addEventListener('pagehide',stop)
+restore();render()
+</script></html>
