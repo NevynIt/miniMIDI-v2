@@ -1,0 +1,37 @@
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+bytes window=400 batch=552 cue=12 event=16
+PASS R47 scene once at 368640 during freewheel
+PASS four exact traces (R04 projection and Night shift), 32 deliveries, overflow refusal, Stop, loop crossing, seek, 44.1 kHz, invalid/empty/busy lease checks
+bytes window=400 batch=552 cue=12 event=16
+PASS R47 scene once at 368640 during freewheel
+c08ff11ddf2cb2f0411a656fc1214f98310ea72b35a5b70dc6df33a069d1fa91  build/player.wasm
+arm-none-eabi-gcc (15:12.2.rel1-1) 12.2.1 20221205
+   text	   data	    bss	    dec	    hex	filename
+   1004	      0	      0	   1004	    3ec	build/cortex-m0plus.o
+player.c:21:12:range	40	static
+player.c:38:5:p06_play	168	static
+         U __aeabi_idiv
+         U __aeabi_ldivmod
+         U __aeabi_lmul
+         U __aeabi_uidiv
+         U __aeabi_uldivmod
+         U memcpy
+         U mm_output
+   text	   data	    bss	    dec	    hex	filename
+   2104	      0	      0	   2104	    838	build/cortex-m0plus.elf
+32ae79378a4b118c7b3a0f555d0dcc373fbb5936ec1cc9e47aabc84f4fb693d6  build/cortex-m0plus.bin
+   text	   data	    bss	    dec	    hex	filename
+    916	      0	      0	    916	    394	build/cortex-m33.o
+player.c:21:12:range	24	static
+player.c:38:5:p06_play	168	static
+         U __aeabi_ldivmod
+         U __aeabi_uldivmod
+         U mm_output
+   text	   data	    bss	    dec	    hex	filename
+   1744	      0	      0	   1744	    6d0	build/cortex-m33.elf
+18bc507979fb8d0557ced247f910f82aea36e8dd551afd8f81795c9be199449a  build/cortex-m33.bin
+PASS menu, served bytes, four routes, null sink opt-in, mute, stop and width 320
+PASS menu, served bytes, four routes, null sink opt-in, mute, stop and width 1280
