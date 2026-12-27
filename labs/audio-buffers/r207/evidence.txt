@@ -1,0 +1,35 @@
+SHA256SUMS: OK
+PASS 5715 windows, every sample and both neighbours
+PASS R204 PB, exclusion, shared reads, history edit, independent peer progress
+PASS C++ concurrent reader across 10000 publications
+PASS native and WASM
+   text	   data	    bss	    dec	    hex	filename
+    512	      0	      0	    512	    200	cortex-m0plus.o
+         U __atomic_compare_exchange_4
+         U __atomic_fetch_sub_4
+         U memset
+memory.c:5:6:mm_init	16	static
+memory.c:15:10:mm_reserve	8	static
+memory.c:24:6:mm_bind	24	static
+memory.c:37:6:mm_reader	32	static
+memory.c:46:6:mm_release	8	static
+memory.c:51:6:mm_writer	32	static
+memory.c:57:6:mm_publish	0	static
+memory.c:63:16:mm_input	0	static
+memory.c:64:10:mm_output	0	static
+memory.c:65:6:mm_advance	48	static
+e0f441c5704798b0284d8567402e37c7eb3431ecc21310e473ced9d8bf686050  cortex-m0plus.o
+   text	   data	    bss	    dec	    hex	filename
+    482	      0	      0	    482	    1e2	cortex-m33.o
+         U memset
+memory.c:5:6:mm_init	12	static
+memory.c:15:10:mm_reserve	8	static
+memory.c:24:6:mm_bind	24	static
+memory.c:37:6:mm_reader	12	static
+memory.c:46:6:mm_release	0	static
+memory.c:51:6:mm_writer	8	static
+memory.c:57:6:mm_publish	0	static
+memory.c:63:16:mm_input	0	static
+memory.c:64:10:mm_output	0	static
+memory.c:65:6:mm_advance	40	static
+715fa3953b06929e67440fcf00f1ea86d679363e77b57fc4ebf88b65d3dceb06  cortex-m33.o

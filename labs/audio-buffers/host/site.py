@@ -109,6 +109,9 @@ def build():
     js += "\n;" + (ROOT / "build/r120/web.js").read_text()
     js += "\n;" + (rack / "view.js").read_text()
     js += f'\nconst apcPhrase="{phrase}";\nspeakerReplay({runs},apcPhrase);\nrackReplay(apcPhrase,{json.dumps(times)});\n'
+    memory = ROOT / "r207"
+    trace = list(csv.reader((memory / "golden.csv").read_text().splitlines()))
+    js += "\n;" + (memory / "view.js").read_text() + f"({json.dumps(trace)});\n"
     (OUT / "app.js").write_text(js)
     html = (WEB / "index.html").read_text()
     html = html.replace("  <!-- HEADER -->", (WEB / "header.html").read_text())
@@ -121,6 +124,7 @@ def build():
     html = html.replace("<!-- R81 -->", (grouped / "view.html").read_text())
     html = html.replace("<!-- R97 -->", (speaker / "view.html").read_text())
     html = html.replace("<!-- R120 -->", (rack / "view.html").read_text())
+    html = html.replace("<!-- R207 -->", (memory / "view.html").read_text())
     html = html.replace("<!-- R109 -->", (panel / "view.html").read_text())
     # Use the same licensed fonts as Sequencer, including in the offline file.
     css = ""
@@ -139,6 +143,7 @@ def build():
     css += (grouped / "view.css").read_text()
     css += (speaker / "view.css").read_text()
     css += (rack / "view.css").read_text()
+    css += (memory / "view.css").read_text()
     css += (panel / "view.css").read_text()
     css += (WEB / "sound.css").read_text()
     (OUT / "style.css").write_text(css)
