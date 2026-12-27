@@ -6,6 +6,8 @@ Use [RP2350 and 8 MiB PSRAM](orchestration/rounds/TARGET.md) as the expanded har
 
 For a [queued follow-up](orchestration/rounds/README.md), the selected round defines this session's scope and acceptance checks. Read the underlying lab brief for context. Jill can start rounds directly with each lab or through the coordinator. Different IDs can run in parallel. Use the primary helper at `/workspace/miniMIDI-v2/labs/orchestration/rounds/rounds.py` to claim your round once or verify the coordinator's claim. Share evidence and stop after reporting. The full lab deliverables below apply to full lab assignments.
 
+**Contract Design stages:** when assigned a CD design stage, follow [the contract-design workflow](contract-design/WORKFLOW.md) and exact stage brief. These are design-only assignments, not full lab builds: do not create production implementations, UF2s, hardware tests or extra servers. Final documented C++ headers, small compile-checked examples, independent reviews and read-only hosted documentation are the deliverables. Subsequent validation rounds have their own scope.
+
 **Complete the whole experiment in `BRIEF.md`, building on Jill's original work.** A small demo is progress, not the deliverable.
 
 - **Reuse first.** Read the original code and notes; retain useful implementations, concepts and terminology. Explain substantial replacements and preserve attribution/licenses.

@@ -8,6 +8,8 @@ The [shared requirements](../docs/one-minimidi.md) describe how these modules wo
 
 **Modular firmware research:** [Coordinator handoff and 81 proposed rounds](firmware-rounds/README.md). Covers the 57 development units, dependency ordering, reusable handoffs and separate HAL/timing qualification. Planning only; follow the shared queue's authorization and claim rules.
 
+**Contract Design Labs:** [Coordinator handoff and two-pass review programme](contract-design/README.md). Twelve sequential contract designs with three persistent roles, followed by eight focused validation experiments. The earlier prototypes are evidence, not the final ABI. Registration and dispatch use the shared queue.
+
 These experiments build on the original miniMIDI code and turn unfinished ideas into reusable modules.
 
 ```text

@@ -10,6 +10,8 @@
 
 **Modular firmware research programme:** [Coordinator handoff](../../firmware-rounds/README.md) and its 81 proposed rounds. Reconcile with the live queue before registering new R IDs; this link does not start or register any round.
 
+**Contract Design campaign:** [Coordinator handoff](../../contract-design/README.md), [workflow](../../contract-design/WORKFLOW.md) and [round graph](../../contract-design/rounds.json). Import collision-free stage IDs with the preview helper; verify accepted handoffs before dispatch. The existing ledger remains authoritative. No registration or start is implied by this link.
+
 R154 covers standalone Android verification. Longer-term scope · [Android phone and APC over one USB cable](ANDROID-PORTABLE.md)
 
 ## What Jill can say

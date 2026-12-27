@@ -1,0 +1,2091 @@
+{
+  "schema": "minimidi.contract-design/1",
+  "baseline": "3a51b7210ce367162545fa09c0f0e715133535c8",
+  "evidence_snapshot": "b24cc980418aaf04cda4b92ff6c2e797a6c0dfd2",
+  "status": "Proposed campaign; register against the current primary Labs plan and obtain authorization before dispatch",
+  "counts": {
+    "contracts": 12,
+    "design_assignments": 84,
+    "validation_rounds": 8,
+    "assignments": 92
+  },
+  "roles": [
+    "contract-architect",
+    "planner-reviewer",
+    "runtime-reviewer"
+  ],
+  "tasks": [
+    {
+      "id": "D01-draft",
+      "contract": "D01",
+      "stage": "draft",
+      "owner": "contract-architect",
+      "size": "L",
+      "resources": [
+        "offline"
+      ],
+      "title": "Draft and research: Shared Memory & Circular Buffers",
+      "requires": [],
+      "helpful": [],
+      "artifact": "contracts/D01/v1",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "analysis.md",
+        "examples.cpp"
+      ],
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+    },
+    {
+      "id": "D01-planner-1",
+      "contract": "D01",
+      "stage": "planner-1",
+      "owner": "planner-reviewer",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Planner review 1: Shared Memory & Circular Buffers",
+      "requires": [
+        "D01-draft"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D01/reviews/planner-1",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Propose deletions or a smaller equivalent contract first. Do not read the sibling review before submitting. Provide specific edits and use cases; no code implementation."
+    },
+    {
+      "id": "D01-runtime-1",
+      "contract": "D01",
+      "stage": "runtime-1",
+      "owner": "runtime-reviewer",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Runtime review 1: Shared Memory & Circular Buffers",
+      "requires": [
+        "D01-draft"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D01/reviews/runtime-1",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting."
+    },
+    {
+      "id": "D01-refine",
+      "contract": "D01",
+      "stage": "refine",
+      "owner": "contract-architect",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Refine after both first reviews: Shared Memory & Circular Buffers",
+      "requires": [
+        "D01-planner-1",
+        "D01-runtime-1"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D01/v2",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "responses.md",
+        "examples.cpp"
+      ],
+      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently. No implementation."
+    },
+    {
+      "id": "D01-planner-2",
+      "contract": "D01",
+      "stage": "planner-2",
+      "owner": "planner-reviewer",
+      "size": "S",
+      "resources": [
+        "offline"
+      ],
+      "title": "Planner review 2: Shared Memory & Circular Buffers",
+      "requires": [
+        "D01-refine"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D01/reviews/planner-2",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting."
+    },
+    {
+      "id": "D01-runtime-2",
+      "contract": "D01",
+      "stage": "runtime-2",
+      "owner": "runtime-reviewer",
+      "size": "S",
+      "resources": [
+        "offline"
+      ],
+      "title": "Runtime review 2: Shared Memory & Circular Buffers",
+      "requires": [
+        "D01-refine"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D01/reviews/runtime-2",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting."
+    },
+    {
+      "id": "D01-final",
+      "contract": "D01",
+      "stage": "final",
+      "owner": "contract-architect",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Finalize and publish: Shared Memory & Circular Buffers",
+      "requires": [
+        "D01-planner-2",
+        "D01-runtime-2"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D01/final",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "examples.cpp",
+        "DECISIONS.md",
+        "CHECKS.md",
+        "index.html"
+      ],
+      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware."
+    },
+    {
+      "id": "D02-draft",
+      "contract": "D02",
+      "stage": "draft",
+      "owner": "contract-architect",
+      "size": "L",
+      "resources": [
+        "offline"
+      ],
+      "title": "Draft and research: MIDI Events & Communication Streams",
+      "requires": [
+        "D01-final"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D02/v1",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "analysis.md",
+        "examples.cpp"
+      ],
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+    },
+    {
+      "id": "D02-planner-1",
+      "contract": "D02",
+      "stage": "planner-1",
+      "owner": "planner-reviewer",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Planner review 1: MIDI Events & Communication Streams",
+      "requires": [
+        "D02-draft"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D02/reviews/planner-1",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Propose deletions or a smaller equivalent contract first. Do not read the sibling review before submitting. Provide specific edits and use cases; no code implementation."
+    },
+    {
+      "id": "D02-runtime-1",
+      "contract": "D02",
+      "stage": "runtime-1",
+      "owner": "runtime-reviewer",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Runtime review 1: MIDI Events & Communication Streams",
+      "requires": [
+        "D02-draft"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D02/reviews/runtime-1",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting."
+    },
+    {
+      "id": "D02-refine",
+      "contract": "D02",
+      "stage": "refine",
+      "owner": "contract-architect",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Refine after both first reviews: MIDI Events & Communication Streams",
+      "requires": [
+        "D02-planner-1",
+        "D02-runtime-1"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D02/v2",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "responses.md",
+        "examples.cpp"
+      ],
+      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently. No implementation."
+    },
+    {
+      "id": "D02-planner-2",
+      "contract": "D02",
+      "stage": "planner-2",
+      "owner": "planner-reviewer",
+      "size": "S",
+      "resources": [
+        "offline"
+      ],
+      "title": "Planner review 2: MIDI Events & Communication Streams",
+      "requires": [
+        "D02-refine"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D02/reviews/planner-2",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting."
+    },
+    {
+      "id": "D02-runtime-2",
+      "contract": "D02",
+      "stage": "runtime-2",
+      "owner": "runtime-reviewer",
+      "size": "S",
+      "resources": [
+        "offline"
+      ],
+      "title": "Runtime review 2: MIDI Events & Communication Streams",
+      "requires": [
+        "D02-refine"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D02/reviews/runtime-2",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting."
+    },
+    {
+      "id": "D02-final",
+      "contract": "D02",
+      "stage": "final",
+      "owner": "contract-architect",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Finalize and publish: MIDI Events & Communication Streams",
+      "requires": [
+        "D02-planner-2",
+        "D02-runtime-2"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D02/final",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "examples.cpp",
+        "DECISIONS.md",
+        "CHECKS.md",
+        "index.html"
+      ],
+      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware."
+    },
+    {
+      "id": "D03-draft",
+      "contract": "D03",
+      "stage": "draft",
+      "owner": "contract-architect",
+      "size": "L",
+      "resources": [
+        "offline"
+      ],
+      "title": "Draft and research: Processing ABI, Instances & Voices",
+      "requires": [
+        "D02-final",
+        "D01-final"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D03/v1",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "analysis.md",
+        "examples.cpp"
+      ],
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+    },
+    {
+      "id": "D03-planner-1",
+      "contract": "D03",
+      "stage": "planner-1",
+      "owner": "planner-reviewer",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Planner review 1: Processing ABI, Instances & Voices",
+      "requires": [
+        "D03-draft"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D03/reviews/planner-1",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Propose deletions or a smaller equivalent contract first. Do not read the sibling review before submitting. Provide specific edits and use cases; no code implementation."
+    },
+    {
+      "id": "D03-runtime-1",
+      "contract": "D03",
+      "stage": "runtime-1",
+      "owner": "runtime-reviewer",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Runtime review 1: Processing ABI, Instances & Voices",
+      "requires": [
+        "D03-draft"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D03/reviews/runtime-1",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting."
+    },
+    {
+      "id": "D03-refine",
+      "contract": "D03",
+      "stage": "refine",
+      "owner": "contract-architect",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Refine after both first reviews: Processing ABI, Instances & Voices",
+      "requires": [
+        "D03-planner-1",
+        "D03-runtime-1"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D03/v2",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "responses.md",
+        "examples.cpp"
+      ],
+      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently. No implementation."
+    },
+    {
+      "id": "D03-planner-2",
+      "contract": "D03",
+      "stage": "planner-2",
+      "owner": "planner-reviewer",
+      "size": "S",
+      "resources": [
+        "offline"
+      ],
+      "title": "Planner review 2: Processing ABI, Instances & Voices",
+      "requires": [
+        "D03-refine"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D03/reviews/planner-2",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting."
+    },
+    {
+      "id": "D03-runtime-2",
+      "contract": "D03",
+      "stage": "runtime-2",
+      "owner": "runtime-reviewer",
+      "size": "S",
+      "resources": [
+        "offline"
+      ],
+      "title": "Runtime review 2: Processing ABI, Instances & Voices",
+      "requires": [
+        "D03-refine"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D03/reviews/runtime-2",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting."
+    },
+    {
+      "id": "D03-final",
+      "contract": "D03",
+      "stage": "final",
+      "owner": "contract-architect",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Finalize and publish: Processing ABI, Instances & Voices",
+      "requires": [
+        "D03-planner-2",
+        "D03-runtime-2"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D03/final",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "examples.cpp",
+        "DECISIONS.md",
+        "CHECKS.md",
+        "index.html"
+      ],
+      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware."
+    },
+    {
+      "id": "D04-draft",
+      "contract": "D04",
+      "stage": "draft",
+      "owner": "contract-architect",
+      "size": "L",
+      "resources": [
+        "offline"
+      ],
+      "title": "Draft and research: Callable Libraries",
+      "requires": [
+        "D03-final",
+        "D01-final"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D04/v1",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "analysis.md",
+        "examples.cpp"
+      ],
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+    },
+    {
+      "id": "D04-planner-1",
+      "contract": "D04",
+      "stage": "planner-1",
+      "owner": "planner-reviewer",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Planner review 1: Callable Libraries",
+      "requires": [
+        "D04-draft"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D04/reviews/planner-1",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Propose deletions or a smaller equivalent contract first. Do not read the sibling review before submitting. Provide specific edits and use cases; no code implementation."
+    },
+    {
+      "id": "D04-runtime-1",
+      "contract": "D04",
+      "stage": "runtime-1",
+      "owner": "runtime-reviewer",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Runtime review 1: Callable Libraries",
+      "requires": [
+        "D04-draft"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D04/reviews/runtime-1",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting."
+    },
+    {
+      "id": "D04-refine",
+      "contract": "D04",
+      "stage": "refine",
+      "owner": "contract-architect",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Refine after both first reviews: Callable Libraries",
+      "requires": [
+        "D04-planner-1",
+        "D04-runtime-1"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D04/v2",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "responses.md",
+        "examples.cpp"
+      ],
+      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently. No implementation."
+    },
+    {
+      "id": "D04-planner-2",
+      "contract": "D04",
+      "stage": "planner-2",
+      "owner": "planner-reviewer",
+      "size": "S",
+      "resources": [
+        "offline"
+      ],
+      "title": "Planner review 2: Callable Libraries",
+      "requires": [
+        "D04-refine"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D04/reviews/planner-2",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting."
+    },
+    {
+      "id": "D04-runtime-2",
+      "contract": "D04",
+      "stage": "runtime-2",
+      "owner": "runtime-reviewer",
+      "size": "S",
+      "resources": [
+        "offline"
+      ],
+      "title": "Runtime review 2: Callable Libraries",
+      "requires": [
+        "D04-refine"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D04/reviews/runtime-2",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting."
+    },
+    {
+      "id": "D04-final",
+      "contract": "D04",
+      "stage": "final",
+      "owner": "contract-architect",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Finalize and publish: Callable Libraries",
+      "requires": [
+        "D04-planner-2",
+        "D04-runtime-2"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D04/final",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "examples.cpp",
+        "DECISIONS.md",
+        "CHECKS.md",
+        "index.html"
+      ],
+      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware."
+    },
+    {
+      "id": "D05-draft",
+      "contract": "D05",
+      "stage": "draft",
+      "owner": "contract-architect",
+      "size": "L",
+      "resources": [
+        "offline"
+      ],
+      "title": "Draft and research: HAL, DMA & Asynchronous Operations",
+      "requires": [
+        "D04-final",
+        "D01-final"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D05/v1",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "analysis.md",
+        "examples.cpp"
+      ],
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+    },
+    {
+      "id": "D05-planner-1",
+      "contract": "D05",
+      "stage": "planner-1",
+      "owner": "planner-reviewer",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Planner review 1: HAL, DMA & Asynchronous Operations",
+      "requires": [
+        "D05-draft"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D05/reviews/planner-1",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Propose deletions or a smaller equivalent contract first. Do not read the sibling review before submitting. Provide specific edits and use cases; no code implementation."
+    },
+    {
+      "id": "D05-runtime-1",
+      "contract": "D05",
+      "stage": "runtime-1",
+      "owner": "runtime-reviewer",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Runtime review 1: HAL, DMA & Asynchronous Operations",
+      "requires": [
+        "D05-draft"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D05/reviews/runtime-1",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting."
+    },
+    {
+      "id": "D05-refine",
+      "contract": "D05",
+      "stage": "refine",
+      "owner": "contract-architect",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Refine after both first reviews: HAL, DMA & Asynchronous Operations",
+      "requires": [
+        "D05-planner-1",
+        "D05-runtime-1"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D05/v2",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "responses.md",
+        "examples.cpp"
+      ],
+      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently. No implementation."
+    },
+    {
+      "id": "D05-planner-2",
+      "contract": "D05",
+      "stage": "planner-2",
+      "owner": "planner-reviewer",
+      "size": "S",
+      "resources": [
+        "offline"
+      ],
+      "title": "Planner review 2: HAL, DMA & Asynchronous Operations",
+      "requires": [
+        "D05-refine"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D05/reviews/planner-2",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting."
+    },
+    {
+      "id": "D05-runtime-2",
+      "contract": "D05",
+      "stage": "runtime-2",
+      "owner": "runtime-reviewer",
+      "size": "S",
+      "resources": [
+        "offline"
+      ],
+      "title": "Runtime review 2: HAL, DMA & Asynchronous Operations",
+      "requires": [
+        "D05-refine"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D05/reviews/runtime-2",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting."
+    },
+    {
+      "id": "D05-final",
+      "contract": "D05",
+      "stage": "final",
+      "owner": "contract-architect",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Finalize and publish: HAL, DMA & Asynchronous Operations",
+      "requires": [
+        "D05-planner-2",
+        "D05-runtime-2"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D05/final",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "examples.cpp",
+        "DECISIONS.md",
+        "CHECKS.md",
+        "index.html"
+      ],
+      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware."
+    },
+    {
+      "id": "D06-draft",
+      "contract": "D06",
+      "stage": "draft",
+      "owner": "contract-architect",
+      "size": "L",
+      "resources": [
+        "offline"
+      ],
+      "title": "Draft and research: Scheduler, Core Allocation & Timing",
+      "requires": [
+        "D05-final",
+        "D03-final",
+        "D04-final"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D06/v1",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "analysis.md",
+        "examples.cpp"
+      ],
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+    },
+    {
+      "id": "D06-planner-1",
+      "contract": "D06",
+      "stage": "planner-1",
+      "owner": "planner-reviewer",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Planner review 1: Scheduler, Core Allocation & Timing",
+      "requires": [
+        "D06-draft"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D06/reviews/planner-1",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Propose deletions or a smaller equivalent contract first. Do not read the sibling review before submitting. Provide specific edits and use cases; no code implementation."
+    },
+    {
+      "id": "D06-runtime-1",
+      "contract": "D06",
+      "stage": "runtime-1",
+      "owner": "runtime-reviewer",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Runtime review 1: Scheduler, Core Allocation & Timing",
+      "requires": [
+        "D06-draft"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D06/reviews/runtime-1",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting."
+    },
+    {
+      "id": "D06-refine",
+      "contract": "D06",
+      "stage": "refine",
+      "owner": "contract-architect",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Refine after both first reviews: Scheduler, Core Allocation & Timing",
+      "requires": [
+        "D06-planner-1",
+        "D06-runtime-1"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D06/v2",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "responses.md",
+        "examples.cpp"
+      ],
+      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently. No implementation."
+    },
+    {
+      "id": "D06-planner-2",
+      "contract": "D06",
+      "stage": "planner-2",
+      "owner": "planner-reviewer",
+      "size": "S",
+      "resources": [
+        "offline"
+      ],
+      "title": "Planner review 2: Scheduler, Core Allocation & Timing",
+      "requires": [
+        "D06-refine"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D06/reviews/planner-2",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting."
+    },
+    {
+      "id": "D06-runtime-2",
+      "contract": "D06",
+      "stage": "runtime-2",
+      "owner": "runtime-reviewer",
+      "size": "S",
+      "resources": [
+        "offline"
+      ],
+      "title": "Runtime review 2: Scheduler, Core Allocation & Timing",
+      "requires": [
+        "D06-refine"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D06/reviews/runtime-2",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting."
+    },
+    {
+      "id": "D06-final",
+      "contract": "D06",
+      "stage": "final",
+      "owner": "contract-architect",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Finalize and publish: Scheduler, Core Allocation & Timing",
+      "requires": [
+        "D06-planner-2",
+        "D06-runtime-2"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D06/final",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "examples.cpp",
+        "DECISIONS.md",
+        "CHECKS.md",
+        "index.html"
+      ],
+      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware."
+    },
+    {
+      "id": "D07-draft",
+      "contract": "D07",
+      "stage": "draft",
+      "owner": "contract-architect",
+      "size": "L",
+      "resources": [
+        "offline"
+      ],
+      "title": "Draft and research: Streaming & Storage",
+      "requires": [
+        "D06-final",
+        "D05-final"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D07/v1",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "analysis.md",
+        "examples.cpp"
+      ],
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+    },
+    {
+      "id": "D07-planner-1",
+      "contract": "D07",
+      "stage": "planner-1",
+      "owner": "planner-reviewer",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Planner review 1: Streaming & Storage",
+      "requires": [
+        "D07-draft"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D07/reviews/planner-1",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Propose deletions or a smaller equivalent contract first. Do not read the sibling review before submitting. Provide specific edits and use cases; no code implementation."
+    },
+    {
+      "id": "D07-runtime-1",
+      "contract": "D07",
+      "stage": "runtime-1",
+      "owner": "runtime-reviewer",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Runtime review 1: Streaming & Storage",
+      "requires": [
+        "D07-draft"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D07/reviews/runtime-1",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting."
+    },
+    {
+      "id": "D07-refine",
+      "contract": "D07",
+      "stage": "refine",
+      "owner": "contract-architect",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Refine after both first reviews: Streaming & Storage",
+      "requires": [
+        "D07-planner-1",
+        "D07-runtime-1"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D07/v2",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "responses.md",
+        "examples.cpp"
+      ],
+      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently. No implementation."
+    },
+    {
+      "id": "D07-planner-2",
+      "contract": "D07",
+      "stage": "planner-2",
+      "owner": "planner-reviewer",
+      "size": "S",
+      "resources": [
+        "offline"
+      ],
+      "title": "Planner review 2: Streaming & Storage",
+      "requires": [
+        "D07-refine"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D07/reviews/planner-2",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting."
+    },
+    {
+      "id": "D07-runtime-2",
+      "contract": "D07",
+      "stage": "runtime-2",
+      "owner": "runtime-reviewer",
+      "size": "S",
+      "resources": [
+        "offline"
+      ],
+      "title": "Runtime review 2: Streaming & Storage",
+      "requires": [
+        "D07-refine"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D07/reviews/runtime-2",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting."
+    },
+    {
+      "id": "D07-final",
+      "contract": "D07",
+      "stage": "final",
+      "owner": "contract-architect",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Finalize and publish: Streaming & Storage",
+      "requires": [
+        "D07-planner-2",
+        "D07-runtime-2"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D07/final",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "examples.cpp",
+        "DECISIONS.md",
+        "CHECKS.md",
+        "index.html"
+      ],
+      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware."
+    },
+    {
+      "id": "D08-draft",
+      "contract": "D08",
+      "stage": "draft",
+      "owner": "contract-architect",
+      "size": "L",
+      "resources": [
+        "offline"
+      ],
+      "title": "Draft and research: Interaction & Shared State",
+      "requires": [
+        "D07-final",
+        "D02-final",
+        "D04-final",
+        "D06-final"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D08/v1",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "analysis.md",
+        "examples.cpp"
+      ],
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+    },
+    {
+      "id": "D08-planner-1",
+      "contract": "D08",
+      "stage": "planner-1",
+      "owner": "planner-reviewer",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Planner review 1: Interaction & Shared State",
+      "requires": [
+        "D08-draft"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D08/reviews/planner-1",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Propose deletions or a smaller equivalent contract first. Do not read the sibling review before submitting. Provide specific edits and use cases; no code implementation."
+    },
+    {
+      "id": "D08-runtime-1",
+      "contract": "D08",
+      "stage": "runtime-1",
+      "owner": "runtime-reviewer",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Runtime review 1: Interaction & Shared State",
+      "requires": [
+        "D08-draft"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D08/reviews/runtime-1",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting."
+    },
+    {
+      "id": "D08-refine",
+      "contract": "D08",
+      "stage": "refine",
+      "owner": "contract-architect",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Refine after both first reviews: Interaction & Shared State",
+      "requires": [
+        "D08-planner-1",
+        "D08-runtime-1"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D08/v2",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "responses.md",
+        "examples.cpp"
+      ],
+      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently. No implementation."
+    },
+    {
+      "id": "D08-planner-2",
+      "contract": "D08",
+      "stage": "planner-2",
+      "owner": "planner-reviewer",
+      "size": "S",
+      "resources": [
+        "offline"
+      ],
+      "title": "Planner review 2: Interaction & Shared State",
+      "requires": [
+        "D08-refine"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D08/reviews/planner-2",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting."
+    },
+    {
+      "id": "D08-runtime-2",
+      "contract": "D08",
+      "stage": "runtime-2",
+      "owner": "runtime-reviewer",
+      "size": "S",
+      "resources": [
+        "offline"
+      ],
+      "title": "Runtime review 2: Interaction & Shared State",
+      "requires": [
+        "D08-refine"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D08/reviews/runtime-2",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting."
+    },
+    {
+      "id": "D08-final",
+      "contract": "D08",
+      "stage": "final",
+      "owner": "contract-architect",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Finalize and publish: Interaction & Shared State",
+      "requires": [
+        "D08-planner-2",
+        "D08-runtime-2"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D08/final",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "examples.cpp",
+        "DECISIONS.md",
+        "CHECKS.md",
+        "index.html"
+      ],
+      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware."
+    },
+    {
+      "id": "D09-draft",
+      "contract": "D09",
+      "stage": "draft",
+      "owner": "contract-architect",
+      "size": "L",
+      "resources": [
+        "offline"
+      ],
+      "title": "Draft and research: Preemptible Lua Runtime",
+      "requires": [
+        "D08-final",
+        "D04-final",
+        "D05-final",
+        "D06-final"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D09/v1",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "analysis.md",
+        "examples.cpp"
+      ],
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+    },
+    {
+      "id": "D09-planner-1",
+      "contract": "D09",
+      "stage": "planner-1",
+      "owner": "planner-reviewer",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Planner review 1: Preemptible Lua Runtime",
+      "requires": [
+        "D09-draft"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D09/reviews/planner-1",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Propose deletions or a smaller equivalent contract first. Do not read the sibling review before submitting. Provide specific edits and use cases; no code implementation."
+    },
+    {
+      "id": "D09-runtime-1",
+      "contract": "D09",
+      "stage": "runtime-1",
+      "owner": "runtime-reviewer",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Runtime review 1: Preemptible Lua Runtime",
+      "requires": [
+        "D09-draft"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D09/reviews/runtime-1",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting."
+    },
+    {
+      "id": "D09-refine",
+      "contract": "D09",
+      "stage": "refine",
+      "owner": "contract-architect",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Refine after both first reviews: Preemptible Lua Runtime",
+      "requires": [
+        "D09-planner-1",
+        "D09-runtime-1"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D09/v2",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "responses.md",
+        "examples.cpp"
+      ],
+      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently. No implementation."
+    },
+    {
+      "id": "D09-planner-2",
+      "contract": "D09",
+      "stage": "planner-2",
+      "owner": "planner-reviewer",
+      "size": "S",
+      "resources": [
+        "offline"
+      ],
+      "title": "Planner review 2: Preemptible Lua Runtime",
+      "requires": [
+        "D09-refine"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D09/reviews/planner-2",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting."
+    },
+    {
+      "id": "D09-runtime-2",
+      "contract": "D09",
+      "stage": "runtime-2",
+      "owner": "runtime-reviewer",
+      "size": "S",
+      "resources": [
+        "offline"
+      ],
+      "title": "Runtime review 2: Preemptible Lua Runtime",
+      "requires": [
+        "D09-refine"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D09/reviews/runtime-2",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting."
+    },
+    {
+      "id": "D09-final",
+      "contract": "D09",
+      "stage": "final",
+      "owner": "contract-architect",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Finalize and publish: Preemptible Lua Runtime",
+      "requires": [
+        "D09-planner-2",
+        "D09-runtime-2"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D09/final",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "examples.cpp",
+        "DECISIONS.md",
+        "CHECKS.md",
+        "index.html"
+      ],
+      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware."
+    },
+    {
+      "id": "D10-draft",
+      "contract": "D10",
+      "stage": "draft",
+      "owner": "contract-architect",
+      "size": "L",
+      "resources": [
+        "offline"
+      ],
+      "title": "Draft and research: Native Linking & Module Packaging",
+      "requires": [
+        "D09-final",
+        "D03-final",
+        "D04-final",
+        "D06-final"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D10/v1",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "analysis.md",
+        "examples.cpp"
+      ],
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+    },
+    {
+      "id": "D10-planner-1",
+      "contract": "D10",
+      "stage": "planner-1",
+      "owner": "planner-reviewer",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Planner review 1: Native Linking & Module Packaging",
+      "requires": [
+        "D10-draft"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D10/reviews/planner-1",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Propose deletions or a smaller equivalent contract first. Do not read the sibling review before submitting. Provide specific edits and use cases; no code implementation."
+    },
+    {
+      "id": "D10-runtime-1",
+      "contract": "D10",
+      "stage": "runtime-1",
+      "owner": "runtime-reviewer",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Runtime review 1: Native Linking & Module Packaging",
+      "requires": [
+        "D10-draft"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D10/reviews/runtime-1",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting."
+    },
+    {
+      "id": "D10-refine",
+      "contract": "D10",
+      "stage": "refine",
+      "owner": "contract-architect",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Refine after both first reviews: Native Linking & Module Packaging",
+      "requires": [
+        "D10-planner-1",
+        "D10-runtime-1"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D10/v2",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "responses.md",
+        "examples.cpp"
+      ],
+      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently. No implementation."
+    },
+    {
+      "id": "D10-planner-2",
+      "contract": "D10",
+      "stage": "planner-2",
+      "owner": "planner-reviewer",
+      "size": "S",
+      "resources": [
+        "offline"
+      ],
+      "title": "Planner review 2: Native Linking & Module Packaging",
+      "requires": [
+        "D10-refine"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D10/reviews/planner-2",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting."
+    },
+    {
+      "id": "D10-runtime-2",
+      "contract": "D10",
+      "stage": "runtime-2",
+      "owner": "runtime-reviewer",
+      "size": "S",
+      "resources": [
+        "offline"
+      ],
+      "title": "Runtime review 2: Native Linking & Module Packaging",
+      "requires": [
+        "D10-refine"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D10/reviews/runtime-2",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting."
+    },
+    {
+      "id": "D10-final",
+      "contract": "D10",
+      "stage": "final",
+      "owner": "contract-architect",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Finalize and publish: Native Linking & Module Packaging",
+      "requires": [
+        "D10-planner-2",
+        "D10-runtime-2"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D10/final",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "examples.cpp",
+        "DECISIONS.md",
+        "CHECKS.md",
+        "index.html"
+      ],
+      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware."
+    },
+    {
+      "id": "D11-draft",
+      "contract": "D11",
+      "stage": "draft",
+      "owner": "contract-architect",
+      "size": "L",
+      "resources": [
+        "offline"
+      ],
+      "title": "Draft and research: Browser Configuration & Validation",
+      "requires": [
+        "D10-final",
+        "D06-final",
+        "D07-final",
+        "D08-final"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D11/v1",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "analysis.md",
+        "examples.cpp"
+      ],
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+    },
+    {
+      "id": "D11-planner-1",
+      "contract": "D11",
+      "stage": "planner-1",
+      "owner": "planner-reviewer",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Planner review 1: Browser Configuration & Validation",
+      "requires": [
+        "D11-draft"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D11/reviews/planner-1",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Propose deletions or a smaller equivalent contract first. Do not read the sibling review before submitting. Provide specific edits and use cases; no code implementation."
+    },
+    {
+      "id": "D11-runtime-1",
+      "contract": "D11",
+      "stage": "runtime-1",
+      "owner": "runtime-reviewer",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Runtime review 1: Browser Configuration & Validation",
+      "requires": [
+        "D11-draft"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D11/reviews/runtime-1",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting."
+    },
+    {
+      "id": "D11-refine",
+      "contract": "D11",
+      "stage": "refine",
+      "owner": "contract-architect",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Refine after both first reviews: Browser Configuration & Validation",
+      "requires": [
+        "D11-planner-1",
+        "D11-runtime-1"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D11/v2",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "responses.md",
+        "examples.cpp"
+      ],
+      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently. No implementation."
+    },
+    {
+      "id": "D11-planner-2",
+      "contract": "D11",
+      "stage": "planner-2",
+      "owner": "planner-reviewer",
+      "size": "S",
+      "resources": [
+        "offline"
+      ],
+      "title": "Planner review 2: Browser Configuration & Validation",
+      "requires": [
+        "D11-refine"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D11/reviews/planner-2",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting."
+    },
+    {
+      "id": "D11-runtime-2",
+      "contract": "D11",
+      "stage": "runtime-2",
+      "owner": "runtime-reviewer",
+      "size": "S",
+      "resources": [
+        "offline"
+      ],
+      "title": "Runtime review 2: Browser Configuration & Validation",
+      "requires": [
+        "D11-refine"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D11/reviews/runtime-2",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting."
+    },
+    {
+      "id": "D11-final",
+      "contract": "D11",
+      "stage": "final",
+      "owner": "contract-architect",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Finalize and publish: Browser Configuration & Validation",
+      "requires": [
+        "D11-planner-2",
+        "D11-runtime-2"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D11/final",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "examples.cpp",
+        "DECISIONS.md",
+        "CHECKS.md",
+        "index.html"
+      ],
+      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware."
+    },
+    {
+      "id": "D12-draft",
+      "contract": "D12",
+      "stage": "draft",
+      "owner": "contract-architect",
+      "size": "L",
+      "resources": [
+        "offline"
+      ],
+      "title": "Draft and research: Distributed Processing & Deployment",
+      "requires": [
+        "D11-final",
+        "D05-final",
+        "D06-final",
+        "D10-final"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D12/v1",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "analysis.md",
+        "examples.cpp"
+      ],
+      "brief": "Read the current architecture and all applicable existing experiments, source and traces. Identify every relevant use case across the 57 units, review prior assumptions and contradictions, and make a focused external research comparison using credible primary sources where accessible. Record the use-case coverage, citations, revision/license and limitations; miniMIDI decisions take precedence. Propose the simplest header, annotated examples, rationale and explicit exclusions. No production implementation."
+    },
+    {
+      "id": "D12-planner-1",
+      "contract": "D12",
+      "stage": "planner-1",
+      "owner": "planner-reviewer",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Planner review 1: Distributed Processing & Deployment",
+      "requires": [
+        "D12-draft"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D12/reviews/planner-1",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Independently review the exact pinned draft and research. Challenge variant count, field count, configuration/dependency burden, uniformity across providers and offline admission. Propose deletions or a smaller equivalent contract first. Do not read the sibling review before submitting. Provide specific edits and use cases; no code implementation."
+    },
+    {
+      "id": "D12-runtime-1",
+      "contract": "D12",
+      "stage": "runtime-1",
+      "owner": "runtime-reviewer",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Runtime review 1: Distributed Processing & Deployment",
+      "requires": [
+        "D12-draft"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D12/reviews/runtime-1",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Independently review the same pinned draft and research. Challenge calls, instructions, memory, copies, indirection, waiting, synchronization, IRQ/DMA and transitive workload. Prefer direct simple paths. Propose deletions and concrete cheaper alternatives with evidence or clearly labeled estimates. Do not read the sibling review before submitting."
+    },
+    {
+      "id": "D12-refine",
+      "contract": "D12",
+      "stage": "refine",
+      "owner": "contract-architect",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Refine after both first reviews: Distributed Processing & Deployment",
+      "requires": [
+        "D12-planner-1",
+        "D12-runtime-1"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D12/v2",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "responses.md",
+        "examples.cpp"
+      ],
+      "brief": "Read both pinned first reviews. Resolve every material issue, explicitly trade off planner simplicity vs runtime overhead, remove unnecessary elements, and publish revised header, examples and a response to each point. Do not re-open established architecture silently. No implementation."
+    },
+    {
+      "id": "D12-planner-2",
+      "contract": "D12",
+      "stage": "planner-2",
+      "owner": "planner-reviewer",
+      "size": "S",
+      "resources": [
+        "offline"
+      ],
+      "title": "Planner review 2: Distributed Processing & Deployment",
+      "requires": [
+        "D12-refine"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D12/reviews/planner-2",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Review the exact refined version independently, including prior response; check addressed planner issues, uniformity, actual use cases and no newly introduced variants. Give approve or block for material issues. Minor editorial advice is not a block. Do not read the sibling second review before submitting."
+    },
+    {
+      "id": "D12-runtime-2",
+      "contract": "D12",
+      "stage": "runtime-2",
+      "owner": "runtime-reviewer",
+      "size": "S",
+      "resources": [
+        "offline"
+      ],
+      "title": "Runtime review 2: Distributed Processing & Deployment",
+      "requires": [
+        "D12-refine"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D12/reviews/runtime-2",
+      "files": [
+        "review.md"
+      ],
+      "brief": "Review the same refined version independently; check addressed runtime issues, actual work per entry, placement, synchronization and bounded response assumptions. Give approve or block for material issues. Do not read the sibling second review before submitting."
+    },
+    {
+      "id": "D12-final",
+      "contract": "D12",
+      "stage": "final",
+      "owner": "contract-architect",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Finalize and publish: Distributed Processing & Deployment",
+      "requires": [
+        "D12-planner-2",
+        "D12-runtime-2"
+      ],
+      "helpful": [],
+      "artifact": "contracts/D12/final",
+      "files": [
+        "contract.hpp",
+        "README.md",
+        "examples.cpp",
+        "DECISIONS.md",
+        "CHECKS.md",
+        "index.html"
+      ],
+      "brief": "Consume both second reviews. Finalize only after both approve; resolve editorial comments without materially changing the reviewed API or semantics. If a substantial issue remains or final change needs another review, stop for Jill rather than silently freezing. Publish final C++ header, explanations, examples, decisions, compile checks and visual documentation. Pin all handoffs. No production firmware."
+    },
+    {
+      "id": "V01",
+      "contract": null,
+      "stage": "experiment",
+      "owner": "audio-buffers",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Direct shared windows without mandatory leases",
+      "requires": [
+        "D12-final",
+        "D01-final",
+        "D06-final"
+      ],
+      "helpful": [],
+      "artifact": "experiments/V01",
+      "files": [
+        "README.md",
+        "CHECKS.md"
+      ],
+      "brief": "Compare ordinary pointer/index arithmetic with the R207 lease prototype using the original writable-history semantics. Show same-core ordered read/write, independent cursors, clear-on-recycle, planned cross-core/DMA publication. Reuse original v1/v2 fixtures, verify golden traces, compare copies/atomics, code size and linked helper cost. Use host/native/WASM and target builds. No bench access in this round."
+    },
+    {
+      "id": "V02",
+      "contract": null,
+      "stage": "experiment",
+      "owner": "dsp-vm",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "One native voice kernel, multiple contexts",
+      "requires": [
+        "D12-final",
+        "D02-final",
+        "D03-final",
+        "D10-final"
+      ],
+      "helpful": [],
+      "artifact": "experiments/V02",
+      "files": [
+        "README.md",
+        "CHECKS.md"
+      ],
+      "brief": "Implement a representative monophonic kernel and run it with one, three and a larger admitted number of distinct voice states using one copy of code/tables; compare individual PB dispatch and a batched Voice Manager. Match expected release/steal and PCM, report actual code, per-voice state and instruction counts, include call overhead. Reuse R213/R229/R249; do not extrapolate cycle guarantees from counts."
+    },
+    {
+      "id": "V03",
+      "contract": null,
+      "stage": "experiment",
+      "owner": "sequencer",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "One MIDI window across the processing chain",
+      "requires": [
+        "D12-final",
+        "D01-final",
+        "D02-final",
+        "D03-final",
+        "V01",
+        "V02"
+      ],
+      "helpful": [],
+      "artifact": "experiments/V03",
+      "files": [
+        "README.md",
+        "CHECKS.md"
+      ],
+      "brief": "Adapt a minimal sequencer, split/merge and voice adapter to the agreed format. Exercise full window, order, retrigger/releases, fanout, bounded capacity and overflow without arbitrary per-module message caps. Demonstrate no conversion between compatible providers; compare original traces. Publish small adapters and golden fixtures, not a complete player."
+    },
+    {
+      "id": "V04",
+      "contract": null,
+      "stage": "experiment",
+      "owner": "object-store",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Whole-range asynchronous DMA streaming",
+      "requires": [
+        "D12-final",
+        "D01-final",
+        "D04-final",
+        "D05-final",
+        "D07-final",
+        "V01"
+      ],
+      "helpful": [],
+      "artifact": "experiments/V04",
+      "files": [
+        "README.md",
+        "CHECKS.md"
+      ],
+      "brief": "Replace the R269 per-cell copying model with a bounded submit of a useful batch/range (e.g. 2 KiB) and separate HAL completion using an actual target DMA adapter build where supported. The PC/WASM backend must model independent progress, not fake 19 RR calls. Report CPU submissions, bytes per completion, buffer occupancy, service cadence, sustained read/drain and injected stalls. Reuse R215/R238/R269. Cross-build and audit the adapter; physical DMA timing belongs to V07 under assignment. No claim of physical SD/DMA timing from simulation."
+    },
+    {
+      "id": "V05",
+      "contract": null,
+      "stage": "experiment",
+      "owner": "object-store",
+      "size": "M",
+      "resources": [
+        "bench"
+      ],
+      "title": "SD SPI versus native SD 4-bit",
+      "requires": [
+        "D12-final",
+        "D05-final",
+        "D07-final",
+        "V04"
+      ],
+      "helpful": [],
+      "artifact": "experiments/V05",
+      "files": [
+        "README.md",
+        "CHECKS.md"
+      ],
+      "brief": "On separately authorized, positively identified compatible hardware, compare SPI clock settings and native 4-bit SD over PIO/DMA or suitable native controller. Confirm six signals, wiring, card speed and existing connector/pin constraints; use safe verified fixtures, read-only first. Measure sustained multi-sector bandwidth, CPU occupancy, latency tails and refill behavior; distinguish card pauses from bus transfer time. No wiring changes, writes or flash without explicit permission. If no compatible fixture, deliver offline review/build and hold physical acceptance. Coordinator may choose the actual supported reservation before registration."
+    },
+    {
+      "id": "V06",
+      "contract": null,
+      "stage": "experiment",
+      "owner": "lua-runtime",
+      "size": "M",
+      "resources": [
+        "bench",
+        "rp2350"
+      ],
+      "title": "Suspend and resume Lua only",
+      "requires": [
+        "D12-final",
+        "D04-final",
+        "D06-final",
+        "D08-final",
+        "D09-final"
+      ],
+      "helpful": [],
+      "artifact": "experiments/V06",
+      "files": [
+        "README.md",
+        "CHECKS.md"
+      ],
+      "brief": "Implement the smallest D09 prototype with private state/stack and asynchronous command boundary. Compare count-hook vs elapsed-time preemption, resume continuity across native calls/GC/long work and verify PB deadlines. Begin with offline replay, target build and fault injection; physical preemption, IRQ/context/stack measurements only on assigned equipment. No general RTOS, no preemption of other modules. Keep offline Lua fallback; hold strict claims if unsafe or unbounded."
+    },
+    {
+      "id": "V07",
+      "contract": null,
+      "stage": "experiment",
+      "owner": "audio-buffers",
+      "size": "M",
+      "resources": [
+        "bench",
+        "rp2350"
+      ],
+      "title": "Two-core scheduling and SRAM/DMA placement",
+      "requires": [
+        "D12-final",
+        "D01-final",
+        "D05-final",
+        "D06-final",
+        "D07-final",
+        "D11-final",
+        "V01",
+        "V04"
+      ],
+      "helpful": [],
+      "artifact": "experiments/V07",
+      "files": [
+        "README.md",
+        "CHECKS.md"
+      ],
+      "brief": "Use a small composition with real PB jobs and actual DMA range transfers. Compare same/different bank placement and priorities, measure PB, IRQ, total transfer completion and end-to-end service cadence under bounded traffic. Include returning overrun deferral and safe fault detection; use linked ELF maps and real clock/profile. Reuse R271/R275/R284 (never broken pilots). Verify sustained streaming on the assigned memory path, not unapproved media; report observed maxima and remaining WCET assumptions separately."
+    },
+    {
+      "id": "V08",
+      "contract": null,
+      "stage": "experiment",
+      "owner": "virtual-rig",
+      "size": "M",
+      "resources": [
+        "offline"
+      ],
+      "title": "Minimal composition using finalized contracts",
+      "requires": [
+        "D12-final",
+        "D01-final",
+        "D02-final",
+        "D03-final",
+        "D04-final",
+        "D05-final",
+        "D06-final",
+        "D07-final",
+        "D08-final",
+        "D10-final",
+        "D11-final",
+        "V01",
+        "V02",
+        "V03",
+        "V04"
+      ],
+      "helpful": [
+        "V05",
+        "V06",
+        "V07"
+      ],
+      "artifact": "experiments/V08",
+      "files": [
+        "README.md",
+        "CHECKS.md"
+      ],
+      "brief": "Compose a small PC/WASM slice: shared windows, MIDI source, one voice kernel with multiple contexts, callable routing, RR interaction, asynchronous prefetch and prepared offline plan. Add a second virtual node with explicit lead and optional prepared deployment. Verify exact trace parity, simple manifests, no unnecessary copies, no dropped admitted PB jobs, clear faults and clean teardown. Optional V05/V06/V07 evidence can inform a later physical deployment; never gate the offline slice on missing hardware or Lua. No full firmware/release."
+    }
+  ]
+}
