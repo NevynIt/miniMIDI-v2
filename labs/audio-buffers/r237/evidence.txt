@@ -1,0 +1,44 @@
+R204/SHA256SUMS: OK
+R206/SHA256SUMS: OK
+R207/SHA256SUMS: OK
+R219/SHA256SUMS: OK
+PASS native
+PASS WASM
+   text	   data	    bss	    dec	    hex	filename
+   1584	      0	      0	   1584	    630	cortex-m0plus.o
+         U memset
+         U mm_advance
+         U mm_input
+         U mm_output
+         U mm_publish
+         U mm_reader
+         U mm_release
+         U mm_writer
+link.c:14:17:get	32	static
+link.c:20:13:valid	0	static
+link.c:8:13:put	32	static
+link.c:28:6:e06_encode	64	static
+link.c:55:6:e06_init	24	static
+link.c:61:6:e06_begin	24	static
+link.c:75:12:e06_receive	104	static
+link.c:113:12:e06_take	48	static
+ea4757d1655605cd6e20cd8ab86aa345f931e0307943829032324c182902c170  cortex-m0plus.o
+   text	   data	    bss	    dec	    hex	filename
+   1466	      0	      0	   1466	    5ba	cortex-m33.o
+         U memset
+         U mm_advance
+         U mm_input
+         U mm_output
+         U mm_publish
+         U mm_reader
+         U mm_release
+         U mm_writer
+link.c:14:17:get	20	static
+link.c:20:13:valid	0	static
+link.c:8:13:put	20	static
+link.c:28:6:e06_encode	56	static
+link.c:55:6:e06_init	24	static
+link.c:61:6:e06_begin	24	static
+link.c:75:12:e06_receive	104	static
+link.c:113:12:e06_take	40	static
+9d4b87c182316486d0460255b288dce048b2b27a5763d79ef603d27e20ac5738  cortex-m33.o

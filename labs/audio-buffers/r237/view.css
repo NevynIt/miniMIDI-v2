@@ -1,0 +1,8 @@
+#r237 {margin:3rem 0;background:var(--ink);color:var(--paper);padding:clamp(16px,3vw,34px);border-radius:18px}
+#r237 small {display:block;margin:12px 0;color:#bfd6ca;font:13px var(--mono)}
+#r237 .cases,#r237 .takes {display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+#r237 button {background:var(--paper);color:var(--ink);padding:10px}
+#r237 button:hover {background:var(--lime)}
+#r237 input {width:100%;display:block;accent-color:var(--lime)}
+#r237 .takes div {flex:1 1 270px;background:#324740;padding:16px;border-radius:12px;font:14px/1.7 var(--mono)}
+#r237 strong {color:var(--lime)}
