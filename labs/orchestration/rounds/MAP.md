@@ -204,6 +204,10 @@ flowchart LR
     R197["R197 · object-store"]
     R198["R198 · usb-descriptors"]
     R199["R199 · virtual-rig"]
+    R200["R200 · usb-descriptors"]
+    R201["R201 · virtual-rig"]
+    R202["R202 · mmedia"]
+    R203["R203 · apc-emulator"]
     R32["R32 · usb-descriptors"]
     R03 --> R04
     R04 --> R05
@@ -561,6 +565,10 @@ flowchart LR
     R195 --> R198
     R197 --> R198
     R198 --> R199
+    R199 --> R200
+    R199 --> R201
+    R199 --> R202
+    R199 --> R203
     R11 --> R32
     R14 --> R32
     R15 --> R32
@@ -665,6 +673,11 @@ flowchart LR
     R146 --> R32
     R171 --> R32
     R185 --> R32
+    R186 --> R32
+    R200 --> R32
+    R201 --> R32
+    R202 --> R32
+    R203 --> R32
 ```
 
 | Round | Requires | Helpful | Required by | Also helps |
@@ -853,7 +866,7 @@ flowchart LR
 | R183 Refresh the four existing RP releases from Android 1.5 | R178 R179 | — | R185 | — |
 | R184 Finish the Waveshare headless Crossing 1.5 release | R177 R178 R179 | — | R185 | — |
 | R185 Compare ten Crossing 1.5 targets with the Android reference | R180 R181 R182 R183 R184 | — | R32 | — |
-| R186 Recover the Linux Zero image and boot straight into headless play | R180 | — | — | — |
+| R186 Recover the Linux Zero image and boot straight into headless play | R180 | — | R32 | — |
 | R187 Preserve both SD Pack trees | — | — | R191 R193 R195 | — |
 | R188 Read and edit Tracks sessions | — | — | R191 R192 R196 | — |
 | R189 Read and edit Rhythm sessions | — | — | R191 R192 R193 R196 | — |
@@ -866,5 +879,9 @@ flowchart LR
 | R196 Compare mixer and effect behaviour | R188 R189 | — | R197 | — |
 | R197 Exchange projects across all six directions | R191 R192 R193 R194 R196 | — | R198 | — |
 | R198 Play and edit in three Studio modes | R195 R197 | — | R199 | — |
-| R199 Audit interoperability and publish a local review index | R198 | — | — | — |
-| R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171 R185 | — | — | — |
+| R199 Audit interoperability and publish a local review index | R198 | — | R200 R201 R202 R203 | — |
+| R200 Correct Circuit Studio sample retriggers | R199 | — | R32 | — |
+| R201 Clarify Circuit showcase imports | R199 | — | R32 | — |
+| R202 Open original Circuit ZIPs in Recorder | R199 | — | R32 | — |
+| R203 Open original Circuit ZIPs in Circuit Duet | R199 | — | R32 | — |
+| R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171 R185 R186 R200 R201 R202 R203 | — | — | — |

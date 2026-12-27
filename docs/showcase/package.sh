@@ -31,6 +31,7 @@ cp labs/virtual-rig/docs/GRIDPICO-LICENSE "$out/virtual-rig/GRIDPICO-LICENSE.txt
 mkdir -p "$out/mmedia/assets"
 cp labs/mmedia/artifacts/index.html labs/mmedia/public/{credits.txt,soundfonts-[012].png} "$out/mmedia/"
 cp labs/mmedia/artifacts/assets/{index-*.js,index-*.css,worker-*.js,spessasynth_processor.min-*.js} "$out/mmedia/assets/"
+cp labs/mmedia/artifacts/assets/recorder.html "$out/mmedia/assets/"
 
 # Studio bundles its companion files as blob URLs. The USB profile server stays private.
 mkdir "$out/studio"
