@@ -7,8 +7,10 @@
 <header><a href="/minimidi"><svg viewBox="0 0 42 32" width="36" fill="currentColor" aria-hidden="true"><rect x="2" y="12" width="6" height="18" rx="3"/><rect x="12" y="3" width="6" height="21" rx="3"/><rect x="22" y="9" width="6" height="21" rx="3"/><rect x="32" y="2" width="6" height="16" rx="3"/></svg>miniMIDI</a><button data-sound>Enable sound</button></header>
 <h1>Pattern proof</h1>
 <p>Play the first lane of a Circuit session through miniMIDI. Tap a step to hear it alone. Compare a single edit and keep the original.</p>
-<section><button id="demo">Glass stairs</button><label class="pick">Open NCS, CPB or ZIP<input type="file" id="file" accept=".zip,.ncs,.cpb"></label><label class="pick">Open Pack folder<input type="file" id="folder" webkitdirectory multiple></label></section>
+<p>Choose one Tracks or Rhythm ZIP, one NCS project or one Tracks CPB bank. Folders list NCS and CPB files. Only projects play here. <a href="/minimidi/virtual-rig/r199/patch.html">Hear Tracks presets</a> or <a href="/minimidi/usb-descriptors/circuit/">open both ZIPs in hosted Studio</a> for the latest sample retrigger updates. WAV, SYX and MMP files are unsupported here.</p>
+<section><button id="demo">Glass stairs</button><label class="pick">Open one ZIP, NCS or CPB<input type="file" id="file" accept=".zip,.ncs,.cpb"></label><label class="pick">Open unzipped Pack folder<input type="file" id="folder" webkitdirectory multiple></label></section>
 <small>Files stay in this tab. Up to 64 MiB input, 128 MiB expanded and 4096 entries. Folder mode reads sessions and banks only.</small>
+<div id="importState" role="status"></div>
 <select aria-label="Session or bank" id="choice"></select>
 <article>
 <strong id="title"></strong><div id="grid"></div>

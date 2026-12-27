@@ -144,6 +144,8 @@ function reset(){
   return ++version
 }
 function demo(){
+  $('importState').textContent='Built-in example'
+  $('choice').disabled=false
   reset()
   archive=files=null
   $('choice').replaceChildren(new Option('Glass stairs · original example'))
@@ -234,9 +236,13 @@ async function open(e){
   const rev=reset()
   const list=Array.from(e.target.files)
   e.target.value=''
-  $('choice').replaceChildren()
+  const picker=$('choice'), state=$('importState')
+  picker.disabled=true
+  picker.replaceChildren(new Option('Loading…'))
+  state.textContent='Loading projects and banks…'
   files=archive=null
   try{
+    if(e.target.id==='file')check(list.length===1 && /[.](zip|ncs|cpb)$/i.test(list[0].name),'Choose one ZIP, NCS project or Tracks CPB bank.')
     check(list.length<=4096&&list.reduce((s,f)=>s+f.size,0)<=64*1024*1024,'Input exceeds limits')
     let items=Object.create(null),pin=null
     if(list.length===1&&/\.zip$/i.test(list[0].name)){
@@ -251,9 +257,17 @@ async function open(e){
     if(rev!==version)return
     files=items
     archive=pin
-    $('choice').replaceChildren(...paths.map(n=>new Option(n,n)))
+    const projects=paths.filter(n=>/[.]ncs$/i.test(n)).length
+    state.textContent=projects+' project'+(projects===1?'':'s')+' · '+(paths.length-projects)+' preset bank'+(paths.length-projects===1?'':'s')
+    picker.replaceChildren(...paths.map(n=>new Option((/[.]ncs$/i.test(n)?'Project · ':'Bank · ')+n,n)))
+    picker.disabled=false
     await choose()
-  }catch(err){if(rev===version)warn(err.message)}
+  }catch(err){
+    if(rev!==version)return
+    state.textContent='Could not open selection'
+    picker.replaceChildren(new Option('No files loaded'))
+    warn(err.message)
+  }
 }
 $('file').onchange=$('folder').onchange=open
 $('save').onclick=()=>{

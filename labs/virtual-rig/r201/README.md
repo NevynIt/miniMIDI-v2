@@ -1,0 +1,9 @@
+# R201 · Circuit imports
+
+[Listening desk](https://ai.dweomyr.it/minimidi/virtual-rig/r199/) · [Pattern proof](https://ai.dweomyr.it/minimidi/virtual-rig/r191/) · [Tracks presets](https://ai.dweomyr.it/minimidi/virtual-rig/r199/patch.html) · [Hosted Studio](https://ai.dweomyr.it/minimidi/usb-descriptors/circuit/)
+
+Select one official archive in either project picker. Expect 31 projects and 32 banks for Tracks, 16 projects and zero banks for Rhythm. Choose a project to play. Choose Hear presets for one Tracks ZIP or CPB. Rhythm contains samples and gives guidance to Studio. Studio alone accepts both ZIPs together here. The hosted link follows Studio's current retrigger implementation. R201 checks importing, with no independent timing claim. The offline gallery retains the prior R198 Studio snapshot.
+
+Rebuild from the lab with python3 r199/build.py using the staged R191–199 dependencies. Copy the generated r191 and r199 directories into the existing hosted build before startup. For portable use extract Circuit-desk.zip and run python3 -m http.server 8199 --bind 127.0.0.1 there. Visit http://127.0.0.1:8199/. Hosted links and vendor downloads require network.
+
+From /mnt/data/Circuit/R201 run node imports.cjs, node desk.cjs and node studio.cjs with Playwright Chromium and official archives under /tmp/minimidi-circuit. From ../R191 run node test.cjs http://127.0.0.1:8106/minimidi/virtual-rig/. See imports.txt, desk.txt, studio.txt and replay.txt. Tests used muted software and local service origins, without authenticated edge access. All eight links responded. Verified visible pickers at 375 px, loading and malformed ZIP handling, standalone NCS and CPB, folder, 245 preset options across 32 banks, Studio counts 31/16/47 and five existing edit round trips. No vendor files included.
