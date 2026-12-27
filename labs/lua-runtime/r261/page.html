@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lua lets go · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f4ec;color:#113938;font:16px/1.5 system-ui;margin:auto;padding:0 5% 48px;max-width:1060px}
+header,.brand,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;padding:18px 0;border-bottom:1px solid #bbc9c1}
+a{color:inherit;text-underline-offset:4px}.brand{font-weight:900;text-decoration:none;font-size:21px;letter-spacing:-1px}
+h1{font-size:clamp(38px,7vw,72px);line-height:1;letter-spacing:-.06em;margin:8px 0}h2{font-size:20px;margin:6px 0}
+small{display:block;font: bold 13px monospace;letter-spacing:.07em;margin-top:30px}
+section{background:#103634;color:#f6f4ec;border-radius:18px;padding:20px;margin:20px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+b{display:block;font: bold clamp(24px,5vw,47px) monospace;color:#d0f882}
+button{color:#103634;background:white;border:1px solid #b5c4ba;border-radius:8px;padding:10px 12px;font:bold 14px system-ui;cursor:pointer}
+button:hover{border-color:#103634;box-shadow:0 0 0 1px}button.primary{background:#d0f882}button:focus-visible,a:focus-visible{outline:3px solid #e86c36}
+input{width:100%;accent-color:#d0f882;min-height:32px}
+#status{color:#ffbf88;font-weight:bold}
+article{border-top:1px solid #b5c4ba;padding:14px 0}
+pre{overflow:auto;background:white;border-radius:10px;padding:14px;font:14px/1.7 monospace;max-height:300px}
+select{font:inherit;padding:9px;max-width:100%;border-radius:8px}code{color:#ffbf88;overflow-wrap:anywhere}button:disabled{opacity:.55}#notes{display:flex;gap:3px;margin:12px 0;height:36px;align-items:end}#notes i{background:#436863;flex:1;border-radius:3px}#notes .played{background:#d0f882}.stats{font-size:14px}#license{white-space:pre-wrap}
+</style>
+<header><a class="brand" href="/minimidi" aria-label="miniMIDI labs index"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M7 14v4m4-9v14m4-7v4m4-13v18m4-14v10" stroke="#d0f882" stroke-width="2.6"/></svg>miniMIDI</a><a href="./">Lua studio</a></header>
+<main><small>R261 / FW-I11 · SILENT TRACE</small>
+<h1>Lua lets go</h1>
+<p>Choose a script and step through its real Lua trace. Watch Send X change only when the owner applies it. After Lua exits, the prepared Afterglow bass line continues.</p>
+<div class="row"><label for="scenario">Test</label><select id="scenario">
+<option>Native action</option><option>Infinite loop</option><option>Heap pressure</option><option>Slow native call</option><option>Full queue + retry</option><option>Performance lock</option><option>Unplug while waiting</option><option>Pause after compile</option><option>Blocked reply</option><option>Peer edit wins</option>
+</select><button id="run" class="primary" disabled>Run again</button></div>
+<section>
+<code id="source">Loading Lua…</code>
+<p id="status" role="status"></p>
+<div class="stats"><div>Lua<b id="vm"></b></div><div>Send X<b id="send"></b></div><div>Slice<b id="slice"></b></div></div>
+<div id="notes" aria-hidden="true"></div>
+<div id="music"></div>
+<input type="range" id="cursor" min="0" max="1" value="0" aria-label="Trace row">
+<div class="row"><button id="back">Previous</button><button id="next" class="primary">Next step</button><button id="end">Finish</button></div>
+</section>
+<h2 id="reply"></h2><p id="details"></p>
+<pre id="trace"></pre>
+<article><h2>Why offline only?</h2>
+<p>Each resume has a 128-instruction hook. Eight resumes end a runaway. Lua gets 32 KiB of requested heap per command. Parsing, allocation, emergency collection and teardown have no verified time ceiling. Performance mode refuses interpreter work. Switch back to offline mode to continue.</p>
+<p>The fixture runs the C adapter and Lua 5.4.8 in WebAssembly. A simulated console sends one frame at a time. The 32 bars on the display represent note attacks across two eight-bar passes. This tests note timing and releases, with no audio output or devices.</p>
+<p>miniMIDI · R07 Afterglow, R209 communication, R215 queue and R240 actions. <a href="r260.html">Try fixed controls without Lua</a></p>
+<details><summary>Licenses</summary><pre id="license">LICENSE_TEXT</pre></details></article></main>
+<script>ENGINE_TEXT</script>
+<script>
+(async()=>{
+ const $=id=>document.getElementById(id),m=await Console261();
+ const labels=["Idle","Loaded","Yield","Waiting","Done","Limit","Memory","Denied","Busy","Error","TX busy","Sent","Locked","Stale"];
+ Object.assign(labels,{20:"Feedback",21:"Other / late",22:"Unplugged",23:"Detached",24:"Pass one",25:"Pass two"});
+ const help=["The action caps 123 at 100. Only the matching reply resumes Lua.","Seven yields, then a limit on the eighth resume.","The growing string hits the allocator cap. The command closes.","The slow binding is refused before any blocking work.","Four peer jobs fill the queue. The client reads BUSY, drains and explicitly retries.","The performance lock leaves RX untouched. An offline turn loads the command.","Disconnect retires the ticket. Late work cannot move Send X.","The lock freezes a loaded VM before its first resume. The next offline turn resumes it.","A full TX ring keeps one reply. Draining frees room without rerunning Lua.","The peer sets 88 first. The stale request cannot overwrite it."];
+ let rows=[];
+ function draw(){
+ const i=+$("cursor").value,[f,s,t,v,p,x,r,n,k]=rows[i];
+ $("status").textContent=labels[s]+" · frame "+f+(p?" · pending":"");
+ $("vm").textContent=v?"On":"Off";$("send").textContent=x;$("slice").textContent=t+" / 8";
+ $("music").textContent=n+" / 64 note events · "+(k?"held MIDI "+k:"released");
+ Array.from($("notes").children).forEach((el,j)=>el.classList.toggle("played",j*2<n));
+ $("back").disabled=!i;$("next").disabled=$("end").disabled=i===rows.length-1;
+ $("trace").textContent="  Frame    Stage         Turn  VM   Pending  Send  Rev  Events\n"+rows.map(([f,s,t,v,p,x,r,n],j)=>(i===j?"→ ":"  ")+[f,labels[s],t,v,p,x,r,n].map((a,b)=>String(a).padEnd([9,14,6,5,9,6,5,3][b])).join("")).join("\n");
+ }
+ function run(){
+ const id=$("scenario").selectedIndex,N=m._demo261(id);
+ rows=Array.from({length:N},(_,i)=>Array.from({length:9},(_,j)=>m._metric261(i,j)));
+ $("source").textContent=m.UTF8ToString(m._source261(id));
+ $("reply").textContent="Final reply · "+(m.UTF8ToString(m._reply261())||"link closed");
+ $("details").textContent=help[id]+" Peak Lua heap "+m._peak261()+" bytes. Final live heap 0 bytes. Note hash "+(m._hash261()>>>0).toString(16)+".";
+ $("cursor").max=N-1;$("cursor").value=0;draw();
+ }
+ $("notes").innerHTML=Array.from({length:32},(_,i)=>'<i style="height:'+(i%2?34:20)+'px"></i>').join("");
+ $("run").disabled=false;$("scenario").onchange=$("run").onclick=run;
+ $("cursor").oninput=draw;
+ for(const [id,d] of [["next",1],["back",-1],["end",100]])$(id).onclick=()=>{$("cursor").value=+$("cursor").value+d;draw()};
+ run();
+})().catch(e=>{document.getElementById("status").textContent="Trace failed";console.error(e)});
+</script></html>

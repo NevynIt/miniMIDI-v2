@@ -1,0 +1,69 @@
+R204/SHA256SUMS: OK
+R207/SHA256SUMS: OK
+R209/SHA256SUMS: OK
+R215/SHA256SUMS: OK
+R240/SHA256SUMS: OK
+PASS same-session recovery after runaway and syntax error, link reset invalidates queued action
+case 0 peak 5656 bytes, released 0 live
+case 1 peak 5716 bytes, released 0 live
+case 2 peak 30307 bytes, released 0 live
+case 3 peak 5748 bytes, released 0 live
+case 4 peak 5656 bytes, released 0 live
+case 5 peak 5548 bytes, released 0 live
+case 6 peak 5656 bytes, released 0 live
+case 7 peak 5656 bytes, released 0 live
+case 8 peak 5548 bytes, released 0 live
+case 9 peak 5656 bytes, released 0 live
+host adapter 184 bytes
+PASS ten native and WASM cases
+PASS same-session recovery after runaway and syntax error, link reset invalidates queued action
+case 0 peak 5656 bytes, released 0 live
+case 1 peak 5716 bytes, released 0 live
+case 2 peak 30307 bytes, released 0 live
+case 3 peak 5748 bytes, released 0 live
+case 4 peak 5656 bytes, released 0 live
+case 5 peak 5548 bytes, released 0 live
+case 6 peak 5656 bytes, released 0 live
+case 7 peak 5656 bytes, released 0 live
+case 8 peak 5548 bytes, released 0 live
+case 9 peak 5656 bytes, released 0 live
+host adapter 184 bytes
+PASS sanitizers
+   text	   data	    bss	    dec	    hex	filename
+   1340	      0	      0	   1340	    53c	build/cortex-m0plus/console261.o
+  14898	      0	      0	  14898	   3a32	build/cortex-m0plus/lvm.o
+  62837	      0	      0	  62837	   f575	build/cortex-m0plus.o
+console261.c:30:13:slice	8	static
+console261.c:61:12:setup	8	static
+console261.c:34:12:refuse	16	static
+console261.c:8:14:limited	32	static
+console261.c:102:19:finish	24	static
+console261.c:38:12:resume_send	16	static
+console261.c:45:12:send_value	112	static
+console261.c:73:6:i11_attach	96	static
+console261.c:81:6:i11_detach	8	static
+console261.c:88:6:i11_feedback	16	static
+console261.c:117:12:i11_step	112	static
+__aeabi_d2lz __aeabi_dadd __aeabi_dcmpeq __aeabi_dcmpge __aeabi_dcmpgt __aeabi_dcmple __aeabi_dcmplt __aeabi_ddiv __aeabi_dmul __aeabi_dsub __aeabi_i2d __aeabi_idiv __aeabi_idivmod __aeabi_l2d __aeabi_ldivmod __aeabi_llsl __aeabi_llsr __aeabi_lmul __aeabi_uidiv __aeabi_uidivmod __aeabi_uldivmod __errno __gnu_thumb1_case_shi __gnu_thumb1_case_sqi __gnu_thumb1_case_uhi __gnu_thumb1_case_uqi _impure_ptr abort abs action_disconnect action_read action_submit fclose fflush floor fmod fopen fprintf fread free freopen frexp getc ldexp localeconv longjmp mc_get_bytes mc_put_bytes memcmp memcpy memset pow realloc setjmp snprintf strchr strcmp strcoll strcpy strerror strlen strncmp strpbrk strspn strstr strtod time
+2e3cd895238341e0694a0f4103ae736c03548d54bc8082427fce87d8dd977519  build/cortex-m0plus.o
+9ac4cd77832acb38f68f5aa7756433a407d4b80c4926eee4ab3838ab1a266639  build/cortex-m0plus.a
+   text	   data	    bss	    dec	    hex	filename
+   1348	      0	      0	   1348	    544	build/cortex-m33/console261.o
+  14464	      0	      0	  14464	   3880	build/cortex-m33/lvm.o
+  61889	      0	      0	  61889	   f1c1	build/cortex-m33.o
+console261.c:30:13:slice	0	static
+console261.c:61:12:setup	8	static
+console261.c:34:12:refuse	16	static
+console261.c:8:14:limited	24	static
+console261.c:102:19:finish	24	static
+console261.c:38:12:resume_send	16	static
+console261.c:45:12:send_value	96	static
+console261.c:73:6:i11_attach	96	static
+console261.c:81:6:i11_detach	8	static
+console261.c:88:6:i11_feedback	12	static
+console261.c:117:12:i11_step	96	static
+__aeabi_d2lz __aeabi_dadd __aeabi_dcmpeq __aeabi_dcmpge __aeabi_dcmpgt __aeabi_dcmple __aeabi_dcmplt __aeabi_ddiv __aeabi_dmul __aeabi_dsub __aeabi_i2d __aeabi_l2d __aeabi_ldivmod __aeabi_uldivmod __errno _impure_ptr abort abs action_disconnect action_read action_submit fclose fflush floor fmod fopen fprintf fread free freopen frexp getc ldexp localeconv longjmp mc_get_bytes mc_put_bytes memcmp memcpy memset pow realloc setjmp snprintf strchr strcmp strcoll strcpy strerror strlen strncmp strpbrk strspn strstr strtod time
+46f745f94a7f128bf07b08a4fef63b6e041f847282db149a3a8a95eb2233a9b2  build/cortex-m33.o
+24702905ea202c9b3c467f1bbd5900f0ce5ec0d19b5d3eda7edadd9b2a16b650  build/cortex-m33.a
+6353906d8848f4936576082fb8f2da13fe0ded2ab14be02feb8c5a4afaed69ee  build/console.js
+a8305b82d2d41bff7dbe43b0d466f55ce741a902f6ca531ed697509b79eefc37  golden.csv
