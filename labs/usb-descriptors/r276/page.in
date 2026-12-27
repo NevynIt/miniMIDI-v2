@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>USB under load · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{max-width:1020px;margin:auto;padding:3vw;background:#f4f3ec;color:#112e36;font:16px/1.5 system-ui}a{color:#00635d}header,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header a{font-size:21px;font-weight:850;margin-right:auto;text-decoration:none}h1{font-size:clamp(35px,6vw,65px);letter-spacing:-.06em;line-height:1;margin:40px 0 15px}p{margin:8px 0 16px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}.cards div{border-radius:16px;padding:14px;background:white}b{display:block;font-size:clamp(22px,3vw,34px);letter-spacing:-.04em}section{margin:16px 0;background:#112e36;color:white;border-radius:20px;padding:20px}button,select{background:#234952;color:white;border:1px solid #65909a;border-radius:10px;cursor:pointer;font:600 14px system-ui;padding:10px;max-width:100%}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid orange}#peak{background:#c9fa70;color:#0a312c}#chart{display:flex;align-items:end;height:167px;gap:1px;cursor:pointer;border-bottom:1px solid #9ab8bc;margin-top:22px}i{flex:1;background:#60d7c6;min-height:2px}i.selected{background:#ffbf78;box-shadow:0 0 0 1px #ffbf78}input{width:100%;accent-color:#ffbf78}.scale{display:flex;justify-content:space-between;font:13px monospace;color:#c7dddd}#values{font:15px/1.7 monospace;white-space:pre-line}#stamp{font-size:21px;color:#c9fa70;margin-top:14px}aside{background:#ffe5cb;padding:14px;border-radius:14px}small{display:block;margin:14px 0}
+</style>
+<header><a href="/minimidi">∿ miniMIDI</a>R276 · Alpha / RP2350B</header>
+<h1>USB under load</h1>
+<p>Four MIDI cables, a serial echo and a read-only RAM disk shared Core 0 with a digital synth. Explore the 20-second capture before and after the USB disconnect.</p>
+<div class="cards"><div><b>21.23%</b>USB · mixed bins</div><div><b>125.03 µs</b>slowest block</div><div><b>0 / 30,000</b>late finishes</div></div>
+<section>
+<nav><select id="metric" aria-label="Trace metric"><option value="cpu">USB CPU · %</option><option value="span">Block finish · µs</option><option value="late">Start delay · µs</option><option value="gap">Service gap · µs</option><option value="taskMax">Task peak · µs</option><option value="irqMax">IRQ peak · µs</option></select><button id="peak">Find peak</button><button id="detach">Disconnect</button><button id="next">Second mount</button></nav>
+<div id="chart" aria-hidden="true"></div><div class="scale"><span>0 s</span><span>10 s</span><span>20 s</span></div>
+<input type="range" min="0" max="99" id="bin" aria-label="200 millisecond interval">
+<div id="stamp" role="status"></div><div id="values"></div>
+<small>Click a bar or use the slider. Charts scale to the selected metric’s maximum. CPU is measured IRQ and task time. Timing bars show the highest value per interval.</small>
+</section>
+<aside>One trial halted during an explicit MSC reset and clear-halt sequence. The completed run used normal enumeration twice. Reset recovery and strict timing remain unqualified.</aside>
+<p>103,744 MIDI messages, 415,104 serial bytes and 4,006 verified 2 KiB reads. Counts in the graph include operating system disk probes. The 50 mixed intervals include partial starts and stops. Core 1 was halted. No USB audio, microphones or speaker. Digital blocks ran at 48 kHz, 32 frames every 666.67 µs.</p>
+<small>miniMIDI Labs · NevynIt · R209 queues, R271 Pulse, R275 debugger method and <a href="https://github.com/hathach/tinyusb/tree/86ad6e56c1700e85f1c5678607a762cfe3aa2f47">TinyUSB</a>. <a href="profile.json">Measured profile</a> · <a href="../">USB lab</a></small>
+<script>
+const [rows,profile]=TRACE_DATA;
+const $=id=>document.getElementById(id),cpu=x=>x.irqCycles+x.taskCycles, pct=x=>(x/288000).toFixed(2)+'%',us=x=>(x/144).toFixed(2)+' µs';
+const metric=()=>$('metric').value,amount=x=>metric()==='cpu'?cpu(x):x[metric()];
+const bars=rows.map((x,i)=>{const el=document.createElement('i');$('chart').append(el);el.onclick=()=>show(i);return el});
+function show(i){
+ $('bin').value=i;const r=rows[i],max=Math.max(...rows.map(amount));
+ bars.forEach((b,j)=>{b.style.height=(100*amount(rows[j])/max)+'%';b.classList.toggle('selected',j===i)});
+ $('stamp').textContent=(i/5).toFixed(1)+'–'+((i+1)/5).toFixed(1)+' s · '+(metric()==='cpu'?pct(cpu(r)):us(amount(r)))+(r.mounts?' · mounted':i>=47&&i<50?' · disconnected':'');
+ $('values').textContent=[
+ 'USB '+pct(cpu(r))+'  /  IRQ '+pct(r.irqCycles)+'  /  Task '+pct(r.taskCycles),
+ r.irq+' interrupts · '+r.tasks+' services · gap '+us(r.gap),
+ r.midi+' MIDI · '+r.cdc+' serial bytes · '+(r.msc/1024)+' KiB read',
+ r.pb+' blocks · start delay '+us(r.late)+' · finish '+us(r.span)+' · '+r.miss+' misses'].join('\n')
+}
+$('bin').oninput=e=>show(+e.target.value);
+$('metric').onchange=$('peak').onclick=()=>show(rows.map(amount).indexOf(Math.max(...rows.map(amount))));
+$('next').onclick=()=>show(rows.findIndex((x,i)=>i>=50&&x.mounts));
+$('detach').onclick=()=>show(48);$('peak').click()
+</script></html>

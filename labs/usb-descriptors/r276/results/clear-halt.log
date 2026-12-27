@@ -1,0 +1,32 @@
+P 2 DP 0x4c013477
+AP 0x34770008
+0x20004927 0x411fd210
+serial match True
+DHCSR 0x1100000 watchdog 0x47262599
+0x20000378 True
+0x20000ea4 True
+0x20009434 True
+0x2000fd04 True
+mode 4 dma 0x80 reset 0x0
+approved 868866b6f0bac8da3e57bb2c92464993fe3dd429dd852e44e51b5a147bf9d111 14837
+halt 2.1062068049795926 0x20020254
+Interfaces [[0, 2, [129]], [1, 10, [2, 130]], [2, 8, [3, 131]], [3, 1, []], [4, 1, [4, 132]]]
+Traceback (most recent call last):
+  File "/workspace/labs/usb-descriptors/labs/usb-descriptors/r276/client.py", line 90, in <module>
+    result=load(dev,4.8)
+           ^^^^^^^^^^^^^
+  File "/workspace/labs/usb-descriptors/labs/usb-descriptors/r276/client.py", line 30, in load
+    for ep in (3,131):dev.clear_halt(ep)
+                      ^^^^^^^^^^^^^^^^^^
+  File "/workspace/labs/probe-hub/labs/probe-hub/build/pytools/usb/core.py", line 969, in clear_halt
+    self._ctx.backend.clear_halt(self._ctx.handle, ep)
+  File "/workspace/labs/probe-hub/labs/probe-hub/build/pytools/usb/backend/libusb1.py", line 911, in clear_halt
+    _check(self.lib.libusb_clear_halt(dev_handle.handle, ep))
+  File "/workspace/labs/probe-hub/labs/probe-hub/build/pytools/usb/backend/libusb1.py", line 604, in _check
+    raise USBError(_strerror(ret), ret, _libusb_errno[ret])
+usb.core.USBError: [Errno None] Other error
+
+{'error': 'Traceback (most recent call last):\n  File "/workspace/labs/usb-descriptors/labs/usb-descriptors/r276/client.py", line 75, in session\n    proc.check_returncode()\n  File "/usr/lib/python3.11/subprocess.py", line 502, in check_returncode\n    raise CalledProcessError(self.returncode, self.args, self.stdout,\nsubprocess.CalledProcessError: Command \'[\'/usr/bin/python3\', \'-B\', \'/workspace/labs/usb-descriptors/labs/usb-descriptors/r276/client.py\']\' returned non-zero exit status 1.\n'}
+restored context and both SRAM windows
+resumed
+idle

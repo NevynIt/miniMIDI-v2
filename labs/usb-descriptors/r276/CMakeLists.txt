@@ -1,0 +1,10 @@
+cmake_minimum_required(VERSION 3.19)
+set(PICO_BOARD pico2)
+include($ENV{PICO_SDK_PATH}/external/pico_sdk_import.cmake)
+project(q03 LANGUAGES C CXX ASM)
+pico_sdk_init()
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+# Only generate include paths and CPU defines. No startup or boot stage linked.
+add_executable(headers main.c)
+target_link_libraries(headers PRIVATE pico_stdlib tinyusb_device)
+pico_set_binary_type(headers no_flash)

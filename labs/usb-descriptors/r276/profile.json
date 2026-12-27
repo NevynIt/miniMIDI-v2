@@ -1,0 +1,139 @@
+{
+  "schema": "miniMIDI.usb-device/1",
+  "round": "R276",
+  "strict": false,
+  "iso": false,
+  "mhz": 144,
+  "frames": 32,
+  "rate": 48000,
+  "deadline": 96000,
+  "device": "A1257247063E2178",
+  "binary": "868866b6f0bac8da3e57bb2c92464993fe3dd429dd852e44e51b5a147bf9d111",
+  "trace": "208202521c2c3ce2dbba5b03ad38e78c0eef385e2236a690bb8eddc0e1f1e5b5",
+  "host": "b808bd3af3a18ab44d77bfb39cbc8634ca643f7cd15425ebabcd1c3404964b2c",
+  "status": "measured mixed pass; explicit MSC reset and clear-halt recovery failed in a separate trial",
+  "totals": {
+    "pb": 30000,
+    "miss": 0,
+    "bad": 0,
+    "errors": 0,
+    "midi": 103744,
+    "cdc": 415104,
+    "msc": 8271872,
+    "irq": 127909,
+    "tasks": 226165,
+    "mounts": 2
+  },
+  "cycles": {
+    "irqMax": {
+      "min": 0,
+      "median": 1436.0,
+      "max": 1438,
+      "spread": 1438
+    },
+    "taskMax": {
+      "min": 168,
+      "median": 9720.0,
+      "max": 16793,
+      "spread": 16625
+    },
+    "gap": {
+      "min": 15991,
+      "median": 16623.5,
+      "max": 19268,
+      "spread": 3277
+    },
+    "pbMax": {
+      "min": 1492,
+      "median": 2981.5,
+      "max": 3475,
+      "spread": 1983
+    },
+    "late": {
+      "min": 79,
+      "median": 3306.5,
+      "max": 15466,
+      "spread": 15387
+    },
+    "span": {
+      "min": 1966,
+      "median": 5938.0,
+      "max": 18004,
+      "spread": 16038
+    }
+  },
+  "cpuAll": {
+    "bins": 100,
+    "irqPercent": 3.8292819444444444,
+    "taskPercent": 7.711778923611111,
+    "combinedPercent": 11.541060868055556
+  },
+  "cpuMixed": {
+    "bins": 50,
+    "irqPercent": 7.446172847222222,
+    "taskPercent": 13.783130416666667,
+    "combinedPercent": 21.229303263888887
+  },
+  "cpuBusiest": {
+    "bins": 1,
+    "irqPercent": 7.791524305555556,
+    "taskPercent": 14.414940972222222,
+    "combinedPercent": 22.206465277777777
+  },
+  "sessions": [
+    {
+      "address": 89,
+      "cdc": {
+        "transactions": 3250,
+        "verified": 208000,
+        "zlp": 3249,
+        "minUs": 197.194,
+        "medianUs": 421.348,
+        "maxUs": 1308.112
+      },
+      "msc": {
+        "transactions": 2003,
+        "verified": 4102144,
+        "zlp": 0,
+        "minUs": 2177.357,
+        "medianUs": 2384.101,
+        "maxUs": 3599.527
+      },
+      "midi": {
+        "transactions": 3248,
+        "verified": 51968,
+        "zlp": 0,
+        "minUs": 243.243,
+        "medianUs": 418.863,
+        "maxUs": 1357.671
+      }
+    },
+    {
+      "address": 90,
+      "cdc": {
+        "transactions": 3236,
+        "verified": 207104,
+        "zlp": 3235,
+        "minUs": 197.884,
+        "medianUs": 426.497,
+        "maxUs": 1582.474
+      },
+      "msc": {
+        "transactions": 2003,
+        "verified": 4102144,
+        "zlp": 0,
+        "minUs": 2193.127,
+        "medianUs": 2384.282,
+        "maxUs": 3504.43
+      },
+      "midi": {
+        "transactions": 3236,
+        "verified": 51776,
+        "zlp": 0,
+        "minUs": 243.923,
+        "medianUs": 424.103,
+        "maxUs": 1559.045
+      }
+    }
+  ]
+}
