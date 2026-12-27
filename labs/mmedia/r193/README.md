@@ -2,7 +2,7 @@
 
 [Open on Labs](https://ai.dweomyr.it/minimidi/mmedia/assets/recorder.html) or open the portable Recorder.html. The authenticated route redirects anonymous requests to Cloudflare Access. The running Labs origin on port 8107 served the exact snapshot and passed muted Chromium through the mMedia link. No login, physical MIDI or device test.
 
-Select A or B, choose a slice, set pitch and filter, enable sound and press Play. Stop cuts the current take. Mute also disarms playback and persists across Labs. Connect MIDI is optional and receives notes on any channel, cycling slices from C. The four slice choices and Play simulate these gestures. No MIDI output. Load a standalone Circuit WAV or choose an extracted Pack folder and then a numbered PCM file. Each choice replaces the selected slot in memory only. Save new WAV downloads a two-second rendered mono take. Local originals and browser files never go to a server. Pack ZIP handling and native tree export are desktop functions.
+Select A or B, choose a slice, set pitch and filter, enable sound and press Play. Stop cuts the current take. Mute also disarms playback and persists across Labs. Connect MIDI is optional and receives notes on any channel, cycling slices from C. The four slice choices and Play simulate these gestures. No MIDI output. Load a standalone Circuit WAV or choose an original Tracks or Rhythm ZIP or extracted Pack folder and then a numbered PCM file. Each choice replaces the selected slot in memory only. Save new WAV downloads a two-second rendered mono take. Local originals and browser files never go to a server. Native tree export remains a desktop function. See [R202](../r202/README.md) for ZIP limits.
 
 ## Desktop workflow
 
