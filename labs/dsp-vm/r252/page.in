@@ -1,0 +1,48 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Pulse audit · miniMIDI</title>
+<style>
+body{background:#101820;color:#eef6fa;font:16px/1.5 system-ui;max-width:740px;margin:5vh auto;padding:16px}
+a,b{color:#70edca}select,button{font:inherit;padding:8px;background:#70edca;border:0;border-radius:8px;max-width:100%}
+section{padding:16px;background:#192934;border-radius:16px;margin:16px 0}
+canvas,input{width:100%;accent-color:#70edca}small{color:#ffd198}pre{overflow:auto}
+</style>
+<a href="/minimidi">▥ miniMIDI</a>　 DSP Lab / R252
+<h1>Inside one Pulse block</h1>
+<label>Captured Arm image<br><select id=which></select></label>
+<section><b id=result></b><p id=stats></p>
+<canvas id=plot width=700 height=130></canvas>
+<small>Instruction stream · mint reads · orange writes</small>
+<input type=range aria-label="Instruction" id=cursor min=0 value=0>
+<output id=value></output><pre id=access></pre>
+<button id=next>Next write</button> <button id=last>Last instruction</button></section>
+<p>Choose a trace to recheck its loop, call and instruction limits locally. The cursor follows the longest observed 32-frame job. Counts are emulator observations. Hardware deadlines remain unqualified.</p>
+<small>R234 Pulse · Unicorn 2.1.4 · M0 model for M0+ · M33 branch single-step workaround</small>
+<p><a href="link234.html">Follow the output cable →</a></p>
+<script>
+const runs=TRACE_DATA,$=id=>document.getElementById(id),hex=x=>'0x'+x.toString(16)
+let t
+function replay(){
+ const {trace,meta:m}=runs[$('which').value]
+ t=trace
+ let pass=t.pcs.length===m.observed&&m.observed<=m.instruction_cap
+ for(const [a,b,n] of [...m.cuts,...m.calls.map(x=>[...x,1])]){
+ const count=t.pcs.filter((x,i)=>x===a&&t.pcs[i+1]===b).length
+ pass=pass&&(n===1?count===1:count<=n)
+ }
+ $('result').textContent=(pass?'Passed':'Failed')+' · '+m.observed+' observed / '+m.instruction_cap+' instruction cap'
+ $('stats').textContent=m.executed+' of '+m.reachable+' PCs seen across '+m.counts.length+' cases · '+t.stack+' B peak-trace stack'
+ $('cursor').max=t.pcs.length-1;$('cursor').value=0;draw()
+}
+function draw(){
+ const i=+$('cursor').value,g=$('plot').getContext('2d'),scale=700/t.pcs.length
+ g.clearRect(0,0,700,130)
+ for(const [j,kind] of t.memory){g.fillStyle=kind==='R'?'#70edca':'#ffb470';g.fillRect(j*scale,kind==='R'?8:68,1,54)}
+ g.fillStyle='white';g.fillRect(i*scale,0,2,130)
+ $('value').textContent='Step '+i+' · PC '+hex(t.pcs[i])
+ $('access').textContent=t.memory.filter(r=>r[0]===i).map(([,op,a,n,k])=>op+' '+hex(a)+' '+n+' B '+k).join('\n')||'No data access'
+}
+for(let key of Object.keys(runs))$('which').add(new Option(key))
+$('which').onchange=replay;$('cursor').oninput=draw
+$('next').onclick=()=>{$('cursor').value=t.memory.find(x=>x[0]>+$('cursor').value&&x[1]==='W')?.[0]??0;draw()}
+$('last').onclick=()=>{$('cursor').value=t.pcs.length-1;draw()}
+replay()
+</script></html>
