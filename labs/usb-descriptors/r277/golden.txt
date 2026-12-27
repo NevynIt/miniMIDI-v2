@@ -1,0 +1,4 @@
+C replay · session 1 → 2 · stale packet refused · old queue empty · new packet accepted
+C replay · session 2 → 3 · stale packet refused · old queue empty · new packet accepted
+C replay · session 3 → 4 · stale packet refused · old queue empty · new packet accepted
+PASS guards, queue 4 x 16, 3 reconnects, 17 read maxima, timeout, short, STALL injection, 1152 ordered packets, 143285 stereo blocks, host=1352 B native
