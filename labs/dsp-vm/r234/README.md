@@ -1,0 +1,19 @@
+# R234 · Offline binding for Pulse
+
+[Scrub actual Arm traces](https://ai.dweomyr.it/minimidi/dsp-vm/link234.html). At frame 64 the block destination changes from A to B while the release continues. Direct mode retains A. Switching direct mode to B requires a new literal. The browser shows captured Unicorn output, with no synthetic waveform or audio device.
+
+## Consumer contract
+
+Run bash check.sh in this folder with Python 3, Unicorn 2.1.4 and Arm GNU 12.2.1. Set PYTHONPATH if needed. R213 defaults to /mnt/data/Firmware/R213, verified against its SHA256SUMS, revision 5da3a0b6a82b13512d4db3f404324a6fb714a1c7 and pinned pulse.json digest. R204 v1 ABI through R213. Plan 603a5a2, architecture 3a51b72. No memory allocator or configuration service required. For hosted checks use node browser.cjs http://CONTAINER_IP:8101 with Playwright.
+
+Import linker.py or the staged out/cortex-m33-context-20001000.json and corresponding ELF. Call link(package_bytes, 'cortex-m33', 'context', 0x20001000, size=2048). Alternatives are cortex-m0plus and direct. The returned miniMIDI.LINK/1 dictionary accepts only the reviewed R213 package. Link twice for separate placements. Supply a reserved aligned SRAM arena. The tested host port adapter uses port.S encodings pinned in linker.py and independently reassembled for ELF comparison.
+
+1. Validate identity, available arena, bounds and exclusive ownership before deployment. Load each copy record's hex at its absolute address. Relocations are already applied. Zero each zero record's byte count including state, both 128-byte sinks and any table. Apply bind records as little-endian writes. Alignment holes are unused.
+2. Call lifecycle init213 with state in r0. Publish after initialization. For port234 pass state in r0, pointer to R204 fw_block in r1 and table address in r2 for context (zero for direct). Function symbols already include the Thumb bit. The wrapper snapshots the pointer once and copies 32 signed int32 samples after a successful PB return of 32. For unwrapped R204 ABI use pulse213 and read state.pcm. Stop via stop213(state), clear downstream sinks separately.
+3. At a quiescent block boundary apply bind(image,'B') as one aligned 32-bit store. Only A and B are allowed. The caller owns synchronization. No code change. Direct rejects binding edits. Both modes retain fixed internal code and provider placements. This is a RAM data-port contract, without position-independent code or hot provider swaps.
+
+## Evidence and bounds
+
+Eight images, two placements 0x20001000 and 0x20018000. Every initialized byte and global symbol matched independent GNU ld output including ABS32 and Thumb BL. Each arm run matched 128 R213 golden samples and left the other sink untouched. Four additional direct B builds passed. Exact capacity accepted and one byte short rejected. Bad hash, alignment, BL reach, missing and duplicate symbols, unknown ports and dependency cycles refused. Two small assembly doubles import each other's Thumb pointers without recursive execution. Both pointers match ELF. Explicit startup dependencies are sorted separately and cyclic startup is refused.
+
+792 B M0+ and 780 B M33 include both sinks, one instance, code, literal pool, R35 envelope, data and alignment. Context replaces the direct literal with a four-byte SRAM cell. State 140 B. One voice, four ordered events, 32 frames at 48 kHz. One envelope call plus 32 bounded wrapper copies, no heap or queues. Wrapper saves 16 B above R213 PB 144 B and envelope 20/16 B compiler estimates. Reserve additional stack for caller, alignment and interrupts. Emulator maps 8 KiB including synthetic caller window at base+2048 and stack from base+8192. M0+ instructions run on the M0 model. No real clock, physical timing, WCET, instruction audit, loader or concurrency qualification. Strict use remains disabled. No generic player change. Future MCU consumers replay checks 2, 4 and 5 including boundary switching and refusal.

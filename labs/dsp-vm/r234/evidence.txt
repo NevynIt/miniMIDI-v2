@@ -1,0 +1,11 @@
+cortex-m0plus-direct-20001000 792 AAAA ELF + 128 PCM exact
+cortex-m0plus-direct-20018000 792 AAAA ELF + 128 PCM exact
+cortex-m0plus-context-20001000 792 AABB ELF + 128 PCM exact
+cortex-m0plus-context-20018000 792 AABB ELF + 128 PCM exact
+cortex-m33-direct-20001000 780 AAAA ELF + 128 PCM exact
+cortex-m33-direct-20018000 780 AAAA ELF + 128 PCM exact
+cortex-m33-context-20001000 780 AABB ELF + 128 PCM exact
+cortex-m33-context-20018000 780 AABB ELF + 128 PCM exact
+two-way Thumb pointers 7047c046098001207047c04601800120 ELF exact, init cycle refused
+360 passed
+1280 passed
