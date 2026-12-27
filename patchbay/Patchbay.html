@@ -1407,6 +1407,7 @@ SOFTWARE.
   <button id="panic" title="Silence the rig and hold until Resume (Esc)">Panic</button>
 </div></header>
 <main class="wrap">
+  <p hidden id="night-bus"><a style="color:inherit" href="./r196/"><strong>Night Bus ↗</strong> · Try your Circuit mix on a two-bar riff</a></p>
   <div class="strip">
     <div class="line presets">
       <span class="over">Scene</span><select id="scene" aria-label="Load scene"></select>
@@ -1939,6 +1940,7 @@ const all = (q) => document.querySelectorAll(q)
 if (location.protocol !== 'file:') {
   $('night-ferry').hidden = false
   $('demos').hidden = false
+  $('night-bus').hidden = false
 }
 const paths = {
   play: 'M6 4v16l13-8z',
