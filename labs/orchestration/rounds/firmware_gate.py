@@ -19,8 +19,8 @@ def check(task, events, accepted):
 
 def main(action, rid, *args):
     task = read_plan(root / "PLAN.md")[rid]
-    if not task.title.startswith("FW-") or task.resources != []:
-        raise SystemExit("Only offline firmware rounds")
+    if not task.title.startswith("FW-") or task.resources != [] and not (rid in ['R271', 'R281', 'R280', 'R275', 'R276', 'R284'] and task.resources == ["bench", "rp2350"]):
+        raise SystemExit("Outside authorized firmware scope")
     events = {}
     for line in (root / ".runs.jsonl").read_text().splitlines():
         event = json.loads(line)

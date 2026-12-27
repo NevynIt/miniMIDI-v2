@@ -122,13 +122,13 @@ class RoundTests(unittest.TestCase):
         for x in rows:
             task = plan[ids[x["id"]]]
             self.assertEqual(x["ledger_id"], ids[x["id"]])
-            self.assertEqual(x["reservation"], x["bench"].split()[0])
+            self.assertEqual(x["reservation"], "bench rp2350" if x["ledger_id"] in ['R271', 'R281', 'R280', 'R275', 'R276', 'R284'] else x["bench"].split()[0])
             self.assertTrue(task.title.startswith(x["id"] + " — "))
             self.assertEqual((task.owner, task.size), (x["owner"], x["size"]))
             self.assertEqual(task.needs, [ids[k] for k in x["requires"]])
             self.assertEqual(task.helpful, [ids[k] for k in x["helpful"]])
             self.assertEqual(task.resources, [] if x["bench"] == "offline"
-                             else [x["bench"].split()[0]])
+                             else x["reservation"].split())
             if not task.resources:
                 self.assertFalse(any(plan[k].resources for k in task.needs))
 

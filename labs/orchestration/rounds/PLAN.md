@@ -2606,9 +2606,9 @@ Requires R252
 
 Helpful R208 R218
 
-Resources rp2350
+Resources bench rp2350
 
-[FW-Q01](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q01) · [Reuse, hosted demo and handoff](FIRMWARE.md). Separate hardware authorization required. Physical microbenchmark harness and target timing profile with opcode/path costs, clock and placement record.
+[FW-Q01](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q01) · [Reuse, hosted demo and handoff](FIRMWARE.md). RAM-only per FIRMWARE.md. Physical microbenchmark harness and target timing profile with opcode/path costs, clock and placement record.
 
 Acceptance · Compare actual linked instruction counts and elapsed cycles for ALU/branch/load-store/helpers and worst bounded workload; record observed maxima/assumptions, no WCET proof from samples alone.
 
@@ -2654,9 +2654,9 @@ Requires R271 R207
 
 Helpful R214 R218
 
-Resources rp2350
+Resources bench rp2350
 
-[FW-Q02](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q02) · [Reuse, hosted demo and handoff](FIRMWARE.md). Separate hardware authorization required. Controlled traffic generator, bank/priority/placement matrix and conservative allowance candidates.
+[FW-Q02](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q02) · [Reuse, hosted demo and handoff](FIRMWARE.md). RAM-only per FIRMWARE.md. Controlled traffic generator, bank/priority/placement matrix and conservative allowance candidates.
 
 Acceptance · Same PB workload under idle and declared worst traffic combinations; report residual jitter/misses and safe tested envelope; flash/PSRAM paths as separate comparison, not PB admission.
 
@@ -2666,9 +2666,9 @@ Requires R209 R271
 
 Helpful R219 R275 R218
 
-Resources rp2350
+Resources bench rp2350
 
-[FW-Q03](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q03) · [Reuse, hosted demo and handoff](FIRMWARE.md). Separate hardware authorization required. Representative composite device (4 bidirectional MIDI, CDC, MSC; separately selected audio variant), IRQ/task service traces.
+[FW-Q03](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q03) · [Reuse, hosted demo and handoff](FIRMWARE.md). RAM-only per FIRMWARE.md. Representative composite device (4 bidirectional MIDI, CDC, MSC; separately selected audio variant), IRQ/task service traces.
 
 Acceptance · Enumerate and exchange bounded streams, detach/reattach, active MSC/CDC stress; if audio selected test isochronous lead separately; record actual CPU/service cost with digital PB sink.
 
@@ -2714,9 +2714,9 @@ Requires R237 R271
 
 Helpful R275 R278
 
-Resources bench
+Resources bench rp2350
 
-[FW-Q08](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q08) · [Reuse, hosted demo and handoff](FIRMWARE.md). Separate hardware authorization required. Actual TDM lane/clock/IRQ/DMA driver trace and local window mapping profile.
+[FW-Q08](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q08) · [Reuse, hosted demo and handoff](FIRMWARE.md). RAM-only per FIRMWARE.md. Actual TDM lane/clock/IRQ/DMA driver trace and local window mapping profile.
 
 Acceptance · Digital PCM/MIDI/value markers preserve intended frame and ordering; lead and mixed traffic measured; lost/late events diagnosed; no remote shared pointer.
 
@@ -2726,9 +2726,9 @@ Requires R254 R236 R205
 
 Helpful R280 R275
 
-Resources bench
+Resources bench rp2350
 
-[FW-Q09](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q09) · [Reuse, hosted demo and handoff](FIRMWARE.md). Separate hardware authorization required. Measured controller-to-worker halt/load/verify/start procedure and reusable driver fixture.
+[FW-Q09](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-q09) · [Reuse, hosted demo and handoff](FIRMWARE.md). RAM-only per FIRMWARE.md. Measured controller-to-worker halt/load/verify/start procedure and reusable driver fixture.
 
 Acceptance · First prove one worker, then three if fitted/assigned; correct SRAM image, start/ready, failed worker isolation; actual wiring/boot and update route recorded.
 
@@ -2762,9 +2762,9 @@ Requires R282 R271 R275 R276
 
 Helpful R277 R278 R279 R280 R281
 
-Resources rp2350
+Resources bench rp2350
 
-[FW-G03](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-g03) · [Reuse, hosted demo and handoff](FIRMWARE.md). Separate hardware authorization required. Pinned linked image, actual timing report, digital output trace, core/IRQ/DMA profile and negative admission examples.
+[FW-G03](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.md#fw-g03) · [Reuse, hosted demo and handoff](FIRMWARE.md). RAM-only per FIRMWARE.md. Pinned linked image, actual timing report, digital output trace, core/IRQ/DMA profile and negative admission examples.
 
 Acceptance · Measure worst declared voice/event load, PB and RR/IRQ/service interference, forced returning overrun and fault trace; strict admission only with justified upper bounds, otherwise unqualified; no claim of universal firmware timing.
 

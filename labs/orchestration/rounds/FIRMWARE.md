@@ -1,6 +1,10 @@
 # Firmware research queue
 
-[Source plan](../../firmware-rounds/README.md) at 603a5a2, architecture unchanged since 3a51b72. [Live briefs](PLAN.md) and [dependency map](MAP.md). All 81 registered independently, 71 offline. The ten equipment reservations apply only after separate authorization. Q07 selects the standalone PiZero. Check actual availability at assignment. Jill authorized continuous offline execution through completion. Keep up to four distinct regular owners busy on Astra low. Use the existing scheduler and verified notes. No broad builds, pushes or physical reservations. Reconsider readiness after every handoff. Prioritize R207, R213, R212 and R209 after R204, then scheduler, asynchronous queues, linker, audit, loader and an early playable path. Skip blocked branches while independent work remains. Stop at FIRMWARE-STOP or when no eligible offline work can advance. Record any unresolved provider gaps.
+[Source plan](../../firmware-rounds/README.md) at 603a5a2, architecture unchanged since 3a51b72. [Live briefs](PLAN.md) and [dependency map](MAP.md). All 81 registered independently, 71 offline. Six equipment reservations now authorized below. Four remain deferred. Q07 selects the standalone PiZero. Check actual availability at assignment. Jill authorized continuous offline execution through completion. Keep up to four distinct regular owners busy on Astra low. Use the existing scheduler and verified notes. No broad builds, pushes or unlisted physical reservations. Reconsider readiness after every handoff. Prioritize R207, R213, R212 and R209 after R204, then scheduler, asynchronous queues, linker, audit, loader and an early playable path. Skip blocked branches while independent work remains. Stop at FIRMWARE-STOP or when no eligible work can advance. Record any unresolved provider gaps.
+
+## RAM-only bench scope
+
+Jill authorized R271 first, then R281, R280, R275, R276 and R284 when ready. One exclusive owner, both reservations, inside four total. Read current BENCH.md and previous handback before access. Verify probe and A/C by UID and SWD topology before driving anything. R271 establish both routes and benchmark both where available. R281 distinguish probe loading from autonomous worker boot. R280 verify actual TDM wiring before enabling one clock master. Record elapsed time, jitter, maxima, duration, failures and safe release. Use silent digital data only. Explicit SRAM-only image and debugger writes, no flash erase/program, backup, restore, probe changes, B/D, SD, USB host, microphones or speaker. Stop on uncertainty and report evidence. Keep independent offline work moving. Before each subsequent bench dispatch check R271 handback and latest release.
 
 ## Coordinator dispatch
 
@@ -90,17 +94,17 @@ Follow the [standard handoff](../../firmware-rounds/miniMIDI_v2_lab_rounds_plan.
 | FW-P23 | R268 | virtual-rig | offline | R10/R11, R167, R182 |
 | FW-P24 | R269 | object-store | offline | R138, R140, R161; prefetch experiments |
 | FW-T03-TIME | R270 | virtual-rig | offline | R16, R35; timing chapter and existing timing explorer |
-| FW-Q01 | R271 | probe-hub | rp2350 | R16, R33, R35; target profile |
+| FW-Q01 | R271 | probe-hub | bench rp2350 | R16, R33, R35; target profile |
 | FW-I10 | R272 | mmedia | offline | R134, R136, R179; mMedia · R201–203 format labels and import errors |
 | FW-L08 | R273 | object-store | offline | R161, R179, R182; common project formats · R176 restore, R187 lossless trees, R197 loss previews |
 | FW-T04 | R274 | virtual-rig | offline | R21, R164, R178, R181; architecture explorer · R185 replay, R199–203 local file controls |
-| FW-Q02 | R275 | audio-buffers | rp2350 | R16 placement matrix; R02/R122 transport; RP2350 bus profile |
-| FW-Q03 | R276 | usb-descriptors | rp2350 | R84, R122, R143; USB composite specs |
+| FW-Q02 | R275 | audio-buffers | bench rp2350 | R16 placement matrix; R02/R122 transport; RP2350 bus profile |
+| FW-Q03 | R276 | usb-descriptors | bench rp2350 | R84, R122, R143; USB composite specs |
 | FW-Q04 | R277 | usb-descriptors | bench | R102, R112, R184 offline candidate · R177, R184, R185 simulated hub |
 | FW-Q05 | R278 | audio-buffers | bench | R02, R122; codec design evidence |
 | FW-Q07 | R279 | object-store | pizero | R138, R140, R103, R161 · R179, R185 stall gaps |
-| FW-Q08 | R280 | audio-buffers | bench | R02, R109, R120, R122 |
-| FW-Q09 | R281 | stack-boot | bench | R123/R126, probe-hub SWD evidence; compute-board design |
+| FW-Q08 | R280 | audio-buffers | bench rp2350 | R02, R109, R120, R122 |
+| FW-Q09 | R281 | stack-boot | bench rp2350 | R123/R126, probe-hub SWD evidence; compute-board design |
 | FW-G01 | R282 | virtual-rig | offline | R21, R164, R178; current architecture · R185 reference replay, R200 sampler regression |
 | FW-G02 | R283 | virtual-rig | offline | R21, R143, R123, R126 · R185 simulated hub only |
-| FW-G03 | R284 | probe-hub | rp2350 | R16, R33, R122, R159; timing contract · R185 timing gaps |
+| FW-G03 | R284 | probe-hub | bench rp2350 | R16, R33, R122, R159; timing contract · R185 timing gaps |
