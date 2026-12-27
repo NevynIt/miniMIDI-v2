@@ -191,6 +191,19 @@ flowchart LR
     R184["R184 · stack-boot"]
     R185["R185 · patchbay"]
     R186["R186 · apc-emulator"]
+    R187["R187 · object-store"]
+    R188["R188 · sequencer"]
+    R189["R189 · mmedia"]
+    R190["R190 · dsp-vm"]
+    R191["R191 · virtual-rig"]
+    R192["R192 · sequencer"]
+    R193["R193 · mmedia"]
+    R194["R194 · dsp-vm"]
+    R195["R195 · apc-emulator"]
+    R196["R196 · patchbay"]
+    R197["R197 · object-store"]
+    R198["R198 · usb-descriptors"]
+    R199["R199 · virtual-rig"]
     R32["R32 · usb-descriptors"]
     R03 --> R04
     R04 --> R05
@@ -528,6 +541,26 @@ flowchart LR
     R183 --> R185
     R184 --> R185
     R180 --> R186
+    R187 --> R191
+    R188 --> R191
+    R189 --> R191
+    R190 --> R191
+    R188 --> R192
+    R189 --> R192
+    R187 --> R193
+    R189 --> R193
+    R190 --> R194
+    R187 --> R195
+    R188 --> R196
+    R189 --> R196
+    R191 --> R197
+    R192 --> R197
+    R193 --> R197
+    R194 --> R197
+    R196 --> R197
+    R195 --> R198
+    R197 --> R198
+    R198 --> R199
     R11 --> R32
     R14 --> R32
     R15 --> R32
@@ -821,4 +854,17 @@ flowchart LR
 | R184 Finish the Waveshare headless Crossing 1.5 release | R177 R178 R179 | — | R185 | — |
 | R185 Compare ten Crossing 1.5 targets with the Android reference | R180 R181 R182 R183 R184 | — | R32 | — |
 | R186 Recover the Linux Zero image and boot straight into headless play | R180 | — | — | — |
+| R187 Preserve both SD Pack trees | — | — | R191 R193 R195 | — |
+| R188 Read and edit Tracks sessions | — | — | R191 R192 R196 | — |
+| R189 Read and edit Rhythm sessions | — | — | R191 R192 R193 R196 | — |
+| R190 Map Tracks patch banks | — | — | R191 R194 | — |
+| R191 Prove native Pack edits and audition a pattern | R187 R188 R189 R190 | — | R197 | — |
+| R192 Play both profiles on the shared sequencer | R188 R189 | — | R197 | — |
+| R193 Play native samples and prepare portable kits | R187 R189 | — | R197 | — |
+| R194 Render representative Tracks patches | R190 | — | R197 | — |
+| R195 Use Circuit as controller and sequencer | R187 | — | R198 | — |
+| R196 Compare mixer and effect behaviour | R188 R189 | — | R197 | — |
+| R197 Exchange projects across all six directions | R191 R192 R193 R194 R196 | — | R198 | — |
+| R198 Play and edit in three Studio modes | R195 R197 | — | R199 | — |
+| R199 Audit interoperability and publish a local review index | R198 | — | — | — |
 | R32 Play the whole rig from the APC without a computer | R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171 R185 | — | — | — |
