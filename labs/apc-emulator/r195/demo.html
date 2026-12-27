@@ -1,0 +1,110 @@
+<!doctype html>
+<meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Circuit duet · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{max-width:920px;margin:auto;padding:3vw;background:#f6f5ee;color:#192f34;font:16px/1.5 system-ui}
+header,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+a{color:#085a56;font-weight:800;text-decoration:none}svg{vertical-align:middle;color:#e54927}
+section{padding:20px;margin:14px 0;border-radius:16px;background:white;border:1px solid #d5dad6}
+h1{font-size:clamp(28px,5vw,46px);margin:26px 0 0;letter-spacing:-.04em}h2{font-size:18px;margin:0}
+button,select{max-width:100%;font:inherit;font-weight:600;background:white;color:inherit;padding:9px 14px;border:1px solid #98a7a5;border-radius:8px;cursor:pointer}
+#play{background:#ffbc74;border-color:transparent}#seq{background:#16353a;color:white}#seq button,#seq select{color:#173338}
+#grid{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin:20px 0}
+#grid button{background:#325258;color:#d4e4e6;padding:10px 0;border:0}
+#grid .hit{background:#83dfcf;color:#193234}
+#grid .now{outline:3px solid #ffbc74}
+label{display:grid;grid-template-columns:72px 1fr 40px;gap:10px;margin:10px 0;align-items:center}
+input{min-width:0;width:100%;accent-color:#087568}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+#log{background:#e2eee7;padding:12px;border-radius:8px;min-height:84px}
+small{font-weight:600;letter-spacing:.04em}
+</style>
+<header><a class=brand href="/minimidi"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg> miniMIDI</a><button id=sound>Enable sound</button></header>
+<h1>Circuit leads. Reed plays.</h1>
+<p>Choose a simulated instrument and press Play. Edit the phrase on Circuit, then turn APC K1 to send a change back. Use the simulator or opt into local files and MIDI below.</p>
+<section id=seq>
+<div class=bar><h2>01 &nbsp; External sequencer</h2><div><select id=model aria-label="Circuit model"><option>Tracks</option><option>Rhythm</option></select> <select id=port aria-label="Simulated port"><option>USB</option><option>DIN</option></select></div></div>
+<div id=grid></div>
+<div class=bar><div><button id=play>▶ Play</button> <button id=stop>Stop</button></div><small id=head></small></div>
+<p id=route></p>
+<label>Drive<input id=knob type=range max=127><output id=value></output></label>
+<small>Tap a step to add or remove a note. These are simulator controls, not remote Circuit LEDs.</small>
+</section>
+<section>
+<div class=bar><h2>02 &nbsp; miniMIDI · Reed</h2><button id=panic>Panic</button></div>
+<p id=state></p>
+<div class=bar><div><button id=down>APC K1 −</button> <button id=up>APC K1 +</button></div><button id=preset>Browser · Brass</button></div>
+<p id=target></p><div id=bank></div><pre id=log>No simulated return messages yet.</pre>
+<small>Only applied local changes go out. Incoming Circuit edits stay local.</small>
+</section>
+/*EXTRA*/
+<details><summary>Credits and licenses</summary><pre>/*NOTICES*/
+/*TOOLS*/</pre></details>
+<script>/*PREVIEW*/</script><script>/*SESSION*/</script>
+<script type=module>
+/*LINK*/
+/*READER*/
+const $=id=>document.getElementById(id);
+/*CONTROLS*/
+const engine=await openReed(Uint8Array.from(atob('WASM64'),c=>c.charCodeAt(0)));
+const monitor=ApcPreview(),host=reed(engine);
+let link,pattern,next,sink,lines=[];
+const grid=Array.from({length:16},(_,i)=>{
+ const pad=document.createElement('button');pad.textContent=i+1;$('grid').append(pad);
+ pad.onclick=()=>{pattern.notes[i]=pattern.notes[i]!==null?null:[60,63,67,70][i%4];draw()};
+ return pad;
+});
+function draw(){
+ const s=engine.state();
+ grid.forEach((pad,i)=>{
+   pad.className=(pattern.notes[i]!==null?'hit ':'')+(link.running&&link.step===i+1?'now':'');
+   pad.setAttribute('aria-pressed',!!pattern.notes[i]);
+   pad.title=pattern.notes[i]!==null?'MIDI '+pattern.notes[i]:'Rest';
+ });
+ $('head').textContent=(link.running?'Step '+link.step:'Stopped')+' · 120 BPM · '+s.gates+' gates';
+ $('state').textContent='APC and browser · Drive '+s.drive+'   /   Tone '+s.tone+'   /   Level '+s.level;
+ $('knob').value=s.drive;$('value').value=s.drive;
+ $('bank').textContent='Simulated receiver   ·   '+sink.values.map(x=>x??'—').join('   /   ');
+ $('log').textContent=lines.join('\n')||'No simulated return messages yet.';
+}
+function attach(){
+ detach();link?.disconnect();lines=[];
+ $('result').textContent='Original example ready.';
+ sink=receiver($('model').value,$('port').value);
+ link=new Circuit($('model').value,$('port').value,host,m=>{
+   sink.accept({...m,port:$('port').value});
+   lines.unshift(m.port+' → ch '+(m.bytes[0]-175)+'   CC '+m.bytes[1]+'   value '+m.bytes[2]);lines.length=Math.min(3,lines.length)
+ });
+ pattern=new Pattern(link);
+ const r=link.route;
+ $('route').textContent=link.model+' → Reed · Ch '+r.input+' notes and CC '+r.cc[0];
+ $('target').textContent='Return → '+(link.model==='Tracks'?'Synth 1 macros':'Part 2 parameters')+' · Ch '+r.target+' · CC '+r.out.join(', ');
+ draw();
+}
+$('model').onchange=attach;
+$('port').onchange=()=>{
+ const {notes,velocity}=pattern,caption=$('result').textContent;
+ attach();pattern.notes=notes;pattern.velocity=velocity;$('result').textContent=caption;draw()
+};
+$('knob').oninput=e=>{pattern.send([175+link.route.input,link.route.cc[0],+e.target.value],performance.now());draw()};
+for(const [id,v] of [['up',1],['down',127],['preset',0]])$(id).onclick=()=>{
+ link.local(()=>v?engine.send(0,1,176,48,v):engine.send(2,3,2),performance.now());draw()
+};
+$('play').onclick=()=>{const t=performance.now();pattern.play(t);next=t+2000/96;draw()};
+function stop(){detach();pattern.stop(performance.now());draw()}
+$('stop').onclick=stop;
+$('panic').onclick=()=>{stop();engine.send(0,10);monitor.clear();draw()};
+attach();
+addEventListener('pagehide',stop);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+const advance=monitor.stream(n=>engine.render(n));
+setInterval(()=>{
+ const t=performance.now();
+ if(link.running){
+   link.watchdog(t);
+   while(!live&&link.running&&t>=next){pattern.pulse(next);next+=2000/96}
+   if(!link.running||link.step!==lastStep||link.ticks%6===4){draw();lastStep=link.step}
+ }
+ advance()
+},8);
+let lastStep=0;
+</script>
