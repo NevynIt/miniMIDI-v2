@@ -1,0 +1,105 @@
+P 4 DP 0xbc12477
+AP 0x4770031
+0x20002927 0x410cc601
+serial match True
+DHCSR 0x1000000 watchdog 0x474c4b40
+pads 4 [210, 210, 210, 210] restored core
+idle
+P 2 DP 0x4c013477
+AP 0x34770008
+0x20004927 0x411fd210
+serial match True
+DHCSR 0x1100000 watchdog 0x4726259f
+pads 2 [150, 150, 150, 150] restored core
+idle
+P 4 DP 0xbc12477
+AP 0x4770031
+0x20002927 0x410cc601
+serial match True
+DHCSR 0x1000000 watchdog 0x474c4b40
+idle
+test None [0, 0, 0, 0]
+P 2 DP 0x4c013477
+AP 0x34770008
+0x20004927 0x411fd210
+serial match True
+DHCSR 0x1100000 watchdog 0x472625a0
+pads 2 [152, 150, 150, 150] restored core
+idle
+P 4 DP 0xbc12477
+AP 0x4770031
+0x20002927 0x410cc601
+serial match True
+DHCSR 0x1000000 watchdog 0x474c4b40
+idle
+test 4 [1, 0, 0, 0]
+P 2 DP 0x4c013477
+AP 0x34770008
+0x20004927 0x411fd210
+serial match True
+DHCSR 0x1100000 watchdog 0x4726259e
+pads 2 [150, 152, 150, 150] restored core
+idle
+P 4 DP 0xbc12477
+AP 0x4770031
+0x20002927 0x410cc601
+serial match True
+DHCSR 0x1000000 watchdog 0x474c4b40
+idle
+test 5 [0, 1, 0, 0]
+P 2 DP 0x4c013477
+AP 0x34770008
+0x20004927 0x411fd210
+serial match True
+DHCSR 0x1100000 watchdog 0x4726259a
+pads 2 [150, 150, 152, 150] restored core
+idle
+P 4 DP 0xbc12477
+AP 0x4770031
+0x20002927 0x410cc601
+serial match True
+DHCSR 0x1000000 watchdog 0x474c4b40
+idle
+test 8 [0, 0, 1, 0]
+P 2 DP 0x4c013477
+AP 0x34770008
+0x20004927 0x411fd210
+serial match True
+DHCSR 0x1100000 watchdog 0x4726259e
+pads 2 [150, 150, 150, 152] restored core
+idle
+P 4 DP 0xbc12477
+AP 0x4770031
+0x20002927 0x410cc601
+serial match True
+DHCSR 0x1000000 watchdog 0x474c4b40
+idle
+test 9 [0, 0, 0, 1]
+P 2 DP 0x4c013477
+AP 0x34770008
+0x20004927 0x411fd210
+serial match True
+DHCSR 0x1100000 watchdog 0x4726259e
+pads 2 [150, 150, 150, 150] restored core
+idle
+P 4 DP 0xbc12477
+AP 0x4770031
+0x20002927 0x410cc601
+serial match True
+DHCSR 0x1000000 watchdog 0x474c4b40
+idle
+test None [0, 0, 0, 0]
+P 2 DP 0x4c013477
+AP 0x34770008
+0x20004927 0x411fd210
+serial match True
+DHCSR 0x1100000 watchdog 0x4726259f
+pads 2 [278, 278, 278, 278] restored core
+idle
+P 4 DP 0xbc12477
+AP 0x4770031
+0x20002927 0x410cc601
+serial match True
+DHCSR 0x1000000 watchdog 0x474c4b40
+pads 4 [86, 86, 86, 86] restored core
+idle

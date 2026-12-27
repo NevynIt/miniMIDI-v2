@@ -1,0 +1,51 @@
+R110 rev=6 uid=A1257247063E2178 audio_oe=0 sd_oe=0 mhz=144
+BAND library=0 page=0 flash=1 verified=0 usb=0 romhits=109 usbhits=0 playing=0 show=0 frame=768000 done=1 crc=2e57a821 held=0 active=0 reject=0 epoch=0
+ISO mode=0 alt=0 expired=0 closefail=0 mute=1 frames=0 sof=0 elapsed=0 gap=0/0 misses=0 cost=0 tx=0 z=0 l=0 r=0 music=0 hash=00000000 under=0 dma=0 depth=0 low=0 rx=0 bytes=0 sizes=0/0 bad=0 firstbad=0 empty=0 last=0 small=0 big=0 minPayload=0
+
+LINK 1.0 chip=RP2040 uid=50447350C057631C via=usb tx=0 rx=1 ms=460576274 build=R95net
+pong r278 50447350C057631C usb
+
+P 2 DP 0x4c013477
+AP 0x34770008
+0x20004927 0x411fd210
+serial match True
+DHCSR 0x1100000 watchdog 0x4726259a
+idle
+P 4 DP 0xbc12477
+AP 0x4770031
+0x20002927 0x410cc601
+serial match True
+DHCSR 0x1000000 watchdog 0x474c4b40
+idle
+P 4 DP 0xbc12477
+AP 0x4770031
+0x20002927 0x410cc601
+serial match True
+DHCSR 0x1000000 watchdog 0x474c4b40
+copy+verify 4 0.18300090078264475
+released 4 1139761.531810668
+idle
+P 2 DP 0x4c013477
+AP 0x34770008
+0x20004927 0x411fd210
+serial match True
+DHCSR 0x1100000 watchdog 0x4726259f
+copy+verify 2 0.186338473809883
+released 2 1139762.090305036
+idle
+P 4 DP 0xbc12477
+AP 0x4770031
+0x20002927 0x410cc601
+serial match True
+DHCSR 0x1000000 watchdog 0x474c4b40
+4 (4660, 32768, 0, 0, 0, 682656, 62, 1984, 0, 2031389, 1, 0) 64
+restored 4 1139763.547334869
+idle
+P 2 DP 0x4c013477
+AP 0x34770008
+0x20004927 0x411fd210
+serial match True
+DHCSR 0x5100000 watchdog 0x470ca99a
+2 (4660, 32768, 0, 0, 0, 682667, 34, 1046, 16777216, 934669, 1, 1) 68
+restored 2 1139764.127204702
+idle

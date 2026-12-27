@@ -1,0 +1,39 @@
+R110 rev=6 uid=A1257247063E2178 audio_oe=0 sd_oe=0 mhz=144
+BAND library=0 page=0 flash=1 verified=0 usb=0 romhits=0 usbhits=0 playing=0 show=0 frame=0 done=0 crc=00000000 held=0 active=0 reject=0 epoch=0
+SCAN mounted=0 busy=0 complete=0 err=0 skip=0 total=0 dirs=0 depth=0 longest=0 sf=0 ds=0 wav=0 packed=0 kept=0 over=0 pool=0 us=0 io=0 sectors=0 worst=0 errors=0 smallest=4294967295
+
+LINK 1.0 chip=RP2040 uid=50447350C057631C via=usb tx=0 rx=1 ms=456584771 build=R95net
+pong r280 50447350C057631C usb
+
+P 4 DP 0xbc12477
+AP 0x4770031
+0x20002927 0x410cc601
+serial match True
+DHCSR 0x1000000 watchdog 0x474c4b40
+copy+verify 4 0.18162460811436176
+released 4 1135767.131349858
+idle
+P 2 DP 0x4c013477
+AP 0x34770008
+0x20004927 0x411fd210
+serial match True
+DHCSR 0x5100000 watchdog 0x4726259b
+copy+verify 2 0.184737698873505
+released 2 1135767.686718961
+idle
+P 4 DP 0xbc12477
+AP 0x4770031
+0x20002927 0x410cc601
+serial match True
+DHCSR 0x1000000 watchdog 0x474c4b40
+4 (4660, 32768, 0, 0, 0, 682678, 16670, 358008, 0, 20130, 24, 0) 276
+restored 4 1135769.140068825
+idle
+P 2 DP 0x4c013477
+AP 0x34770008
+0x20004927 0x411fd210
+serial match True
+DHCSR 0x5100000 watchdog 0x470cc1ca
+2 (4660, 32768, 0, 0, 0, 682667, 1356512674, 2746756711, 16777216, 0, 0, 1) 68
+restored 2 1135769.711869266
+idle

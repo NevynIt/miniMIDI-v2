@@ -1,0 +1,8 @@
+#r280 {background:#162923;color:var(--paper);border-radius:18px;padding:clamp(16px,3vw,34px);margin:3rem 0}
+#r280 small {display:block;font:13px/1.5 var(--mono);color:#bfdbcb;margin:12px 0}
+#r280 .choices {display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:18px 0}
+#r280 select,#r280 button {font:inherit;background:var(--paper);color:var(--ink);border-radius:8px;max-width:100%;padding:8px}
+#r280 button:first-child {background:var(--lime)}
+#r280 svg {display:block;width:100%;background:#10201a;border-radius:12px;margin:12px 0}
+#r280 details {color:inherit;margin:18px 0}
+#r280 details p {margin:12px 0}

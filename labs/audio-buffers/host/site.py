@@ -109,6 +109,24 @@ def build():
     js += "\n;" + (ROOT / "build/r120/web.js").read_text()
     js += "\n;" + (rack / "view.js").read_text()
     js += f'\nconst apcPhrase="{phrase}";\nspeakerReplay({runs},apcPhrase);\nrackReplay(apcPhrase,{json.dumps(times)});\n'
+    endpoint = ROOT / "r219"
+    rows = list(csv.reader((endpoint / "golden.csv").read_text().splitlines()))
+    js += "\n;" + (endpoint / "view.js").read_text() + f"({json.dumps(rows)});\n"
+    loopback = ROOT / "r278"
+    stereo = [json.loads((loopback / f"lead{i}.json").read_text()) for i in (1,2)]
+    js += "\n;" + (loopback / "view.js").read_text() + f"({json.dumps(stereo)});\n"
+    interference = ROOT / "r275"
+    samples275 = [json.loads(p.read_text()) for p in sorted(interference.glob("m??.json"))]
+    js += "\n;" + (interference / "view.js").read_text() + f"({json.dumps(samples275)});\n"
+    physical = ROOT / "r280"
+    captures = [json.loads((physical / f"main{i}.json").read_text()) for i in range(1,5)]
+    js += "\n;" + (physical / "view.js").read_text() + f"({json.dumps(captures)});\n"
+    link_demo = ROOT / "r237"
+    rows = list(csv.reader((link_demo / "golden.csv").read_text().splitlines()))
+    js += "\n;" + (link_demo / "view.js").read_text() + f"({json.dumps(rows)});\n"
+    memory = ROOT / "r207"
+    trace = list(csv.reader((memory / "golden.csv").read_text().splitlines()))
+    js += "\n;" + (memory / "view.js").read_text() + f"({json.dumps(trace)});\n"
     (OUT / "app.js").write_text(js)
     html = (WEB / "index.html").read_text()
     html = html.replace("  <!-- HEADER -->", (WEB / "header.html").read_text())
@@ -121,6 +139,12 @@ def build():
     html = html.replace("<!-- R81 -->", (grouped / "view.html").read_text())
     html = html.replace("<!-- R97 -->", (speaker / "view.html").read_text())
     html = html.replace("<!-- R120 -->", (rack / "view.html").read_text())
+    html = html.replace("<!-- R278 -->", (loopback / "view.html").read_text())
+    html = html.replace("<!-- R275 -->", (interference / "view.html").read_text())
+    html = html.replace("<!-- R280 -->", (physical / "view.html").read_text())
+    html = html.replace("<!-- R237 -->", (link_demo / "view.html").read_text())
+    html = html.replace("<!-- R219 -->", (endpoint / "view.html").read_text())
+    html = html.replace("<!-- R207 -->", (memory / "view.html").read_text())
     html = html.replace("<!-- R109 -->", (panel / "view.html").read_text())
     # Use the same licensed fonts as Sequencer, including in the offline file.
     css = ""
@@ -139,6 +163,12 @@ def build():
     css += (grouped / "view.css").read_text()
     css += (speaker / "view.css").read_text()
     css += (rack / "view.css").read_text()
+    css += (loopback / "view.css").read_text()
+    css += (interference / "view.css").read_text()
+    css += (physical / "view.css").read_text()
+    css += (link_demo / "view.css").read_text()
+    css += (endpoint / "view.css").read_text()
+    css += (memory / "view.css").read_text()
     css += (panel / "view.css").read_text()
     css += (WEB / "sound.css").read_text()
     (OUT / "style.css").write_text(css)

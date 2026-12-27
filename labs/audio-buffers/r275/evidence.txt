@@ -1,0 +1,34 @@
+R204/SHA256SUMS: OK
+R207/SHA256SUMS: OK
+R271/SHA256SUMS: OK
+200806c0 T __bss_end__
+200806c0 T __bss_start
+200806c0 T __bss_start__
+200806c0 T __data_start
+200806c0 T __end__
+200806c0 T _bss_end__
+200806c0 T _edata
+200806c0 T _end
+00080000 B _stack
+2007f400 T finish
+2007f43e T irq
+2007f402 T peer
+2007f484 T start
+704 build/load.bin
+ffc2e76b75203c6d0f454436ea87ae78f3704093c24371d86f17390fef28191a  build/load.bin
+07b9bef9309b7fd7d794c7ff1ef18e231936f609fda68fc1222edee3fd65d735  m00.json
+d80709ef8143418cb493ce6db56398c4266227508b881c8cf489fcccdfd0fb13  m01.json
+0974a933db7b1c7f3d6c69e1efc9cbc996d9911be5d0b0a07d43c6b7f1e993bc  m02.json
+e46361ba61bba587f372afb87c0f558a85b676450616007a431463e76693c096  m03.json
+4eca6453bb0de72c2fc73e54df66e418743bbff0264cdda6887e65973a189158  m10.json
+6e8192a9f89625eb7632fddae9c3f95c6f2e55d2975c200dd9db39c84140eff3  m11.json
+79b03eb20ca28a3ea4d80957e278a9171cacd8bd4d3982eb967ce7652877952e  m12.json
+e848ebd26881e1586f31cdb36db14aa58ee7475539d6f1d5e50cbb6d9a1f7994  m13.json
+P 2 intervals 384 first pass [0, 64, 64, 64, 64, 1309]
+Base scratch before placement parameters bfa1ffd7e1d42b56c895ce6035e59bd42f9f135df700f5c47da656e13a55423e
+pb {'peer': True, 'bank': 5, 'mode': 3, 'irqPending': 0, 'pbMin': 2008, 'pbMax': 2043, 'spanMin': 9986, 'spanMax': 9998, 'misses': 0} max within-cell spread 41 {'peer': True, 'bank': 4, 'mode': 2, 'irqPending': 0, 'pbMin': 1917, 'pbMax': 1958, 'spanMin': 15084, 'spanMax': 15088, 'misses': 0}
+span {'peer': True, 'bank': 4, 'mode': 5, 'irqPending': 32, 'pbMin': 1507, 'pbMax': 1509, 'spanMin': 17248, 'spanMax': 17262, 'misses': 0} max within-cell spread 21 {'peer': True, 'bank': 7, 'mode': 5, 'irqPending': 32, 'pbMin': 1508, 'pbMax': 1512, 'spanMin': 10315, 'spanMax': 10336, 'misses': 0}
+host ns 9505927 20997987
+IRQ outstanding 160 misses 0
+PASS malformed traces rejected
+PASS R207 expected Pulse sink +2 wrap (offline)

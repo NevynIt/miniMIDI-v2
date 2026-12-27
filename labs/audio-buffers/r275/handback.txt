@@ -1,0 +1,55 @@
+P 2 DP 0x4c013477
+AP 0x34770008
+0x20004927 0x411fd210
+serial match True
+DHCSR 0x1100000 watchdog 0x4726259f
+4 0x0 0x1f
+5 0x0 0x1f
+6 0x0 0x1f
+8 0x0 0x1f
+9 0x0 0x1f
+VTOR 0x20000000
+idle
+P 4 DP 0xbc12477
+AP 0x4770031
+0x20002927 0x410cc601
+serial match True
+DHCSR 0x1000000 watchdog 0x474c4b40
+4 0x0 0x1f
+5 0x0 0x1f
+6 0x0 0x1f
+8 0x0 0x1f
+9 0x0 0x1f
+VTOR 0x20000000
+idle
+P 2 DP 0x4c013477
+AP 0x34770008
+0x20004927 0x411fd210
+serial match True
+DHCSR 0x1100000 watchdog 0x4726259d
+core 0
+DMA ['0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x80', '0x0', '0x0', '0x0', '0x0']
+bus 0x0 0x1
+NVIC ['0x400c', '0x0', '0x400000', '0x20000000', '0x0', '0x0']
+peer dhcsr,dfsr,vtor 0x1100000 0x0 0x20000000
+idle
+R110 rev=6 uid=A1257247063E2178 audio_oe=0 sd_oe=0 mhz=144
+BAND library=0 page=0 flash=1 verified=0 usb=0 romhits=0 usbhits=0 playing=0 show=0 frame=0 done=0 crc=00000000 held=0 active=0 reject=0 epoch=0
+ISO mode=0 alt=0 expired=0 closefail=0 mute=1 frames=0 sof=0 elapsed=0 gap=0/0 misses=0 cost=0 tx=0 z=0 l=0 r=0 music=0 hash=00000000 under=0 dma=0 depth=0 low=0 rx=0 bytes=0 sizes=0/0 bad=0 firstbad=0 empty=0 last=0 small=0 big=0 minPayload=0
+
+LINK 1.0 chip=RP2040 uid=50447350C057631C via=usb tx=0 rx=1 ms=457032372 build=R95net
+pong r280 50447350C057631C usb
+
+50444668805F701C profile=four proto=2 build=1.1-four-3329c2b7dee9
+OK SELFTEST pins=16 queue=ok state=ok
+OK PINS slot=1 swclk=2 swdio=3 tx=0 rx=1 run=255 run_enabled=0 uart=uart0
+OK DIAG slot=1 enabled=0 baud=115207 rx=307863 tx=20221 overflow=0 errors=4
+OK PINS slot=2 swclk=6 swdio=7 tx=4 rx=5 run=255 run_enabled=0 uart=uart1
+OK DIAG slot=2 enabled=0 baud=115207 rx=254880 tx=390 overflow=0 errors=1
+OK PINS slot=3 swclk=11 swdio=12 tx=9 rx=10 run=255 run_enabled=0 uart=pio
+OK DIAG slot=3 enabled=0 baud=115200 rx=8197 tx=82946 overflow=0 errors=9
+OK PINS slot=4 swclk=28 swdio=29 tx=26 rx=27 run=255 run_enabled=0 uart=pio
+OK DIAG slot=4 enabled=0 baud=115200 rx=8384 tx=10631 overflow=0 errors=0
+OK STATUS slot=0 active=0 epoch=764 queued=0 pending=0
+OK DIAG commands=8918 rejects=0 packets=102809 stale=0 forced=0 faults=0 events=3521 usb=1 mounts=1 reset=power_or_run oe=00000000 pulls=00000000 pio0=0 pio1=0 dma=0 stack_free=3056 loop_us=889
+SWD deselected, bridges off, output enables and pulls clear

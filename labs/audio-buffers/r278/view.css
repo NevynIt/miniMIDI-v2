@@ -1,0 +1,6 @@
+#r278 {background:#132822;color:#f6f4ea;padding:clamp(16px,3vw,34px);border-radius:18px;margin:3rem 0}
+#r278 small {display:block;font:13px var(--mono);color:#bfdbcb;margin:12px 0}
+#r278 label {display:block;margin:16px 0}
+#r278 svg {display:block;width:100%;background:#091a16}
+#r278 input {display:block;width:100%;accent-color:var(--lime)}
+#r278 select {font:inherit;border-radius:6px;padding:5px}
