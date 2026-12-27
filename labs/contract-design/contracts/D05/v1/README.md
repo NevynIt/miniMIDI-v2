@@ -1,0 +1,42 @@
+# D05 · HAL windows and asynchronous ranges
+
+[Header](contract.hpp) · [Executable checks](acceptance.md) · [Evidence and coverage](analysis.md)
+
+Use the prepared buffer for the protocol. Pass one descriptor to move a whole range. Let the adapter drive hardware. No driver base class, automatic scheduler slot or per-cell progress call.
+
+## Build and bind
+
+Include `contract.hpp` in C++17. Keep [D01](../../D01/final/contract.hpp) and [D04R](../../D04R/final/contract.hpp) in the sibling folders at [these pins](handoff.json). Include [D02](../../D02/final/contract.hpp) explicitly for communication or detachable endpoint pairs. Its transitive pin is 29dfd601b3bfb0fe36403539b1da50f6165921b1. Use minimidi::hal and calls::Status within minimidi. No processing, application or SDK dependency.
+
+Prepare one logical binding per function and direction. Record stable identity and session, adapter and format, rate, channel map, capacities, generation, owner, accessible memory, alignment, lead and deadlines. Assign core, bus, pins, IRQ, DMA and PIO resources and check conflicts before admission. A composite device can provide several functions. A browser or OS adapter consumes the same logical representation.
+
+Serialize all owner calls, including reads. A device, worker or IRQ receives a reserved range and a copied ticket through a separate synchronized handoff. Never concurrently mutate the C++ owner object. Publish after writes and before consumption with appropriate synchronization in both directions. The adapter owns cache maintenance, barriers, interrupt acknowledgement and any physical staging. A local pointer or ticket cannot cross a wire.
+
+## Five families
+
+| Family | Bind | Exchange |
+|---|---|---|
+| Communication Streams | D02 Endpoint with MidiWindow or ByteStream | Engine reads rx and writes tx. Attach once, resolve the session per turn |
+| Audio I/O | D01 Track of Pcm per planar channel | Receive for exclusive input, borrow for immutable output, complete after retirement |
+| Control I/O | Controls of prepared capacity N per direction | Append in frame order, read by index below size, clear after the last reader |
+| Pixel Output | Pixels with width, height, format and optional stride | Render an image or tile with put, freeze bytes and submit via Output |
+| Storage I/O | Input, Output or typed Lane | Submit a bounded object range, dispatch once and collect later |
+
+**Streams.** Publish each short MIDI direction once per 32-frame interval even when empty. Preserve identity and order. Basic arrivals use offset zero. Retain D02 offsets for scheduled events. Budget 51 events per window including releases. The independent 64-byte queues persist between turns. Respect whole-write refusal. USB packets, SysEx framing and transport pacing stay in the adapter. APC lights and MIDI pedals stay MIDI. End views and reconcile held notes before detach.
+
+**Audio.** Each window holds 32 signed PCM16 samples. Prepare disjoint capture and playback tracks for overlap. D01 allows one outstanding transfer per track. Agree absolute block, epoch, local rate and output lead before use. Verify readiness for all channels together at the boundary. A readable slot alone cannot establish that the producer met its deadline. On a miss report the gap and choose separate silence or suppress consumption. Never replay stale audio or advance into a live reservation. Failed receive completion clears the slot. Account for packet adaptation, drift and physical cadence outside PB.
+
+**Controls.** One ordered batch per direction per interval. Kind::axis uses x from 0 to 65535. Touch, move and lift use both coordinates in that range and stable contact IDs. Delta uses signed counts in x. Button and gate use 0 or 1. Microvolts uses calibrated signed x. Unused y is zero. IDs are local 16-bit values. Offsets 0–31 preserve ties. Check original widths, supported kinds and IDs before narrowing. Invalid values or backward offsets return invalid, full returns busy, both unchanged. Reserve release space before accepting downs. Preserve held state across clear. Stop admission on loss, reconcile contacts and release gates using reserved capacity before session reuse. Calibration, debounce and physical limits belong to adapters.
+
+**Pixels.** Use Format::mono (MSB first, nonblack on), rgb565 (little endian) or rgb (R,G,B bytes). Stride includes padding. Coordinates outside the tile return false. Bind destination origin and wire packing separately. Freeze the whole submitted array including initialized padding until terminal collection. Render into a disjoint buffer during refresh. Mono pages, GRB strips and serpentine matrices can be mapped on output. A 240 × 240 RGB565 image takes 115200 bytes, an eight-row tile 3840. No forced whole-frame copy.
+
+## One transfer
+
+1. Construct Input with a writable byte array and object extent in bytes. Output takes a read-only source. Lane of int16_t or const int16_t accepts native PCM16 arrays. Pin one array and one object generation per lane. The local range starts at element zero. End all readers before resubmitting. For overlapping transfers bind independent nonaliasing lanes.
+2. Call submit(offset, bytes, ticket). Check accepted before using the ticket. Offset is object-relative. Reject zero length, fractional elements, capacity overflow and intervals outside the object. A valid second offer returns busy even with an unread completion. D04R serial exhaustion returns exhausted. Refusals preserve the ticket and old publication. Acceptance revokes prior views.
+3. Reserve downstream space before start(request, echo). Idle leaves outputs untouched. On ok dispatch the pointer, byte count and offset as one operation. Keep owner and echo tickets distinct. HAL can chain physical segments internally. For mapped memory use direct qualified views where appropriate.
+4. Only after confirmed quiescence and memory visibility call finish(echo, actualBytes) or fail(echo). A mismatched count posts failure with no usable prefix. The ok return acknowledges posting. Duplicate or wrong tickets return stale. On launch refusal fail the active item without starting device access.
+5. Call poll(ticket, scratch) on a later owner turn. Only ok exposes a read-only pointer and exact byte count. Pending, stale and failed clear scratch. Success and failure consume the ticket. Keep storage pinned through all downstream readers. A write acknowledgement does not imply durable flush. D01 reservations still require independent complete.
+6. On removal stop admission. Start queued items without launch and fail them. Abort active work externally and confirm retirement before failure. Drain results, late callbacks and all retained references before replacing a spent session. Timeout alone grants no reuse. Quarantine partial writes and preserve the prior active generation. Never spin in PB.
+
+The [probe](acceptance.md) uses one 2048-byte request, independent audio and MIDI turns and a short display transfer followed by retry. It tests portable transitions only. Consumer libraries own musical examples and scene policy.

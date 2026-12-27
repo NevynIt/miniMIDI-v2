@@ -1,0 +1,9 @@
+{
+  "stage": "D05-refine",
+  "outcome": "ready",
+  "inputs": {
+    "D05-planner-1": "6cbf13576df7496e4f36f2cb046033f7aadba191",
+    "D05-runtime-1": "a7dd7bb026bcdae60b060b397d7624f936b2baf3",
+    "D05-consumer-1": "1714c1f0ca4893eab4123cc124099b2d4e54e8d0"
+  }
+}
