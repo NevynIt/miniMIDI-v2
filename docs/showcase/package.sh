@@ -23,7 +23,10 @@ done
 cp -R labs/virtual-rig/web "$out/virtual-rig"
 # The dependency explorer and dispatch information stay on authenticated Labs.
 mkdir "$out/apc-emulator"
-tar --exclude='./firmware' -C labs/apc-emulator/web -cf - . | tar -C "$out/apc-emulator" -xf -
+tar --exclude='./firmware' --exclude='./contracts' -C labs/apc-emulator/web -cf - . | tar -C "$out/apc-emulator" -xf -
+cp -R labs/contract-design/web "$out/contracts"
+# Preserve links and direct downloads from the previous gallery layout.
+cp -R "$out/contracts" "$out/apc-emulator/contracts"
 sed -i '/href="\.\/firmware\//d' "$out/apc-emulator/index.html"
 cp labs/apc-emulator/GRIDPICO-LICENSE "$out/apc-emulator/GRIDPICO-LICENSE.txt"
 cp labs/virtual-rig/docs/GRIDPICO-LICENSE "$out/virtual-rig/GRIDPICO-LICENSE.txt"

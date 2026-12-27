@@ -16,3 +16,19 @@ Keep D01 and D02 approved. R470 audits D03 first. D03R and D04R are separately v
 Use four permanent Astra low seats and follow [workflow](WORKFLOW.md), [plan](PLAN.md), [five tests](USABILITY.md) and [deliverables](TEMPLATE.md). The Architect owns the generic API. The Consumer Engineer owns examples. Planner and Runtime reviewers assess the API independently. See the [published contracts](https://ai.dweomyr.it/minimidi/apc-emulator/contracts/).
 
 Run register.py --output NEW_DIRECTORY for a read-only registration preview and python3 -m unittest test_registration from this folder. Existing IDs and evidence are permanent.
+
+## Contracts home
+
+The [standalone site](web/) is the source for the gallery's top-level `contracts/` section. Only approved public files go there. Keep prior versions available for compiled consumers. The deployment mirror still uses the existing authenticated static server on port 8103. The gallery also packages old paths for bookmarks and direct downloads.
+
+For the authenticated host, add a **Contracts** link to `/minimidi/contracts/` in the Labs index and install the following route inside the existing authenticated site, before its generic Labs handler. Keep the existing access policy and old route. This reuses the static server without requiring a new workbench port.
+
+```caddyfile
+redir /minimidi/contracts /minimidi/contracts/ 308
+handle_path /minimidi/contracts/* {
+    rewrite * /contracts{uri}
+    reverse_proxy 127.0.0.1:8103
+}
+```
+
+Use the same upstream address as the existing APC route if Caddy runs in another network namespace. Verify a signed-in request for the index, a nested demo and its header before switching the authenticated links.
