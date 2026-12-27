@@ -20,9 +20,11 @@ sed -i 's|https://ai.dweomyr.it/minimidi|https://nevynit.github.io/miniMIDI-v2/|
 for asset in core.js APC-Live.html; do
     test -s "labs/apc-emulator/web/live/$asset" || { echo "Run make -C labs/apc-emulator live first" >&2; exit 1; }
 done
-for lab in apc-emulator virtual-rig; do
-    cp -R "labs/$lab/web" "$out/$lab"
-done
+cp -R labs/virtual-rig/web "$out/virtual-rig"
+# The dependency explorer and dispatch information stay on authenticated Labs.
+mkdir "$out/apc-emulator"
+tar --exclude='./firmware' -C labs/apc-emulator/web -cf - . | tar -C "$out/apc-emulator" -xf -
+sed -i '/href="\.\/firmware\//d' "$out/apc-emulator/index.html"
 cp labs/apc-emulator/GRIDPICO-LICENSE "$out/apc-emulator/GRIDPICO-LICENSE.txt"
 cp labs/virtual-rig/docs/GRIDPICO-LICENSE "$out/virtual-rig/GRIDPICO-LICENSE.txt"
 
@@ -31,7 +33,7 @@ cp labs/virtual-rig/docs/GRIDPICO-LICENSE "$out/virtual-rig/GRIDPICO-LICENSE.txt
 mkdir -p "$out/mmedia/assets"
 cp labs/mmedia/artifacts/index.html labs/mmedia/public/{credits.txt,soundfonts-[012].png} "$out/mmedia/"
 cp labs/mmedia/artifacts/assets/{index-*.js,index-*.css,worker-*.js,spessasynth_processor.min-*.js} "$out/mmedia/assets/"
-cp labs/mmedia/artifacts/assets/recorder.html "$out/mmedia/assets/"
+cp labs/mmedia/artifacts/assets/{recorder,media241,catalog263,library272}.html "$out/mmedia/assets/"
 
 # Studio bundles its companion files as blob URLs. The USB profile server stays private.
 mkdir "$out/studio"
@@ -78,6 +80,17 @@ PYTHON
     sed -i -e 's/^const local=typeof window.alphaCommand.*$/const local=true;/' \
         -e '/if(!local)return window.alphaCommand(line);/d' "$out/stack-boot/r144.js"
     ! grep -q 'alphaCommand' "$out/stack-boot/r144.js" || exit 1
+    # Browser simulations and their reviewed, read-only replay data.
+    stack="$out/stack-boot"
+    cp ../r205/{r205.html,boot205.wasm,boot205.c} ../r212/{r212.html,compiler.mjs} \
+        ../r216/{r216.html,bios216.wasm} ../r217/{r217.html,tree217.wasm} \
+        ../r253/{r253.html,allocator.mjs,images.mjs} \
+        ../r{236,254,255,281}/r*.html "$stack/"
+    cp ../r216/bios.c "$stack/bios216.c"
+    cp ../r236/golden.json "$stack/trace236.json"
+    for round in 254 255 281; do
+        cp "../r$round/trace.json" "$stack/trace$round.json"
+    done
     mkdir -p "$out/stack-boot/"{results,full/results}
     cp ../r40/results/cases.json ../r41/results/times.json ../r44/results/r44.json "$out/stack-boot/results/"
     cp ../r41/full/results/times.json "$out/stack-boot/full/results/"
