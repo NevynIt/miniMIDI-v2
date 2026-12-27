@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night Bus · miniMIDI Patchbay</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:0 5% 3rem;background:#101721;color:#ebf3ff;font:16px/1.5 system-ui;max-width:1120px}
+header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;padding:18px 0;border-bottom:1px solid #334453}
+a,output,b{color:#74f1cd}header a{display:flex;align-items:center;gap:6px;color:white;text-decoration:none;font-size:20px}
+h1{font-size:clamp(44px,7vw,72px);line-height:1;margin:24px 0 8px;letter-spacing:-.05em}
+p,small,footer{color:#b6c8da}p{margin:8px 0 16px}
+button,input,select{font:inherit;max-width:100%;accent-color:#74f1cd}button,select,::file-selector-button{background:#26374b;color:white;border:1px solid #4a637b;border-radius:9px;padding:9px 13px;cursor:pointer}
+button:hover,button[aria-pressed=true],#play{background:#74f1cd;color:#102537}
+section,details{margin:16px 0;padding:18px;background:#192433;border-radius:15px}
+canvas{width:100%;height:100px;display:block;margin:12px 0}
+#pads{display:grid;grid-template-columns:repeat(16,1fr);gap:4px}#pads button{padding:9px 0;font:14px monospace}#pads [aria-pressed=true]{background:#ffbb70}
+#pads button.now{outline:2px solid white;outline-offset:1px}
+#strips{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin:18px 0}
+input[type=range]{width:100%;display:block}output{float:right;font-variant-numeric:tabular-nums}
+summary{cursor:pointer;font-weight:bold}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#ffcc90}
+footer{font-size:14px}#msg{overflow-wrap:anywhere}button:disabled{opacity:.5}
+@media(max-width:620px){#pads{grid-template-columns:repeat(8,1fr)}section,details{padding:12px}#strips{grid-template-columns:1fr 1fr}}
+</style>
+<header><a href="/minimidi" aria-label="miniMIDI Labs"><svg viewBox="0 0 34 32" width="32" height="32" aria-hidden="true"><path fill="currentColor" d="M1 7h6v21H1zM10 3h6v15h-6zM19 11h6v18h-6zM28 3h5v20h-5z"/></svg><span>mini<b>MIDI</b></span></a>
+<button data-sound aria-pressed="false">Enable sound</button></header>
+<main>
+<h1>Night Bus</h1>
+<p>Patchbay / Circuit mixer study &nbsp; · &nbsp; 120 BPM &nbsp; · &nbsp; 48 kHz</p>
+<div class="row"><button id="play">Play loop</button><button id="stop">Stop</button>
+<button id="dry" aria-pressed="false">Bypass FX</button><button id="auto" aria-pressed="true">Pan ride</button>
+<button id="reset">Original mix</button></div>
+<section>
+<div class="row"><b id="meter">Stereo</b><small>Mint L · Amber R &nbsp; / &nbsp; tap steps to rewrite the riff</small></div>
+<canvas width="1200" height="160" aria-label="Left and right peaks of the current render"></canvas>
+<div id="pads"></div>
+<div id="strips"></div>
+<div class="row"><label>Grid FX sketch <select id="grid"><option>Off</option><option>Chop</option><option>Repeat</option></select></label>
+<small>Hits the last quarter of each bar. Kick stays dry.</small></div>
+</section>
+<details open><summary>Try a local mix</summary>
+<p>Use a lane’s level, pan and two sends on this original riff. Tracks follows unofficial maps. Rhythm is inferred. Grid records are inspection only. No sample or patch files needed. Nothing uploaded or saved.</p>
+<div class="row"><label>Sessions, Grid FX or Pack ZIP<br><input id="files" type="file" multiple accept=".ncs,.ncg,.zip"></label>
+<label>Pack folder<br><input id="folder" type="file" webkitdirectory multiple></label></div>
+<p id="msg" role="status">Local only · 64 MiB per ZIP · 512 sessions or grids · 8,192 entries</p>
+<div class="row"><select hidden id="session" aria-label="File"></select><select hidden id="lane" aria-label="Lane"></select>
+<button hidden id="apply">Try lane</button><button hidden id="swap">Try reversed sends</button></div>
+<button id="locks" hidden aria-pressed="false">Ride first-block sends</button><pre id="info"></pre>
+</details>
+<details><summary>What’s being compared?</summary>
+<p>The same 32-frame rack renders the graph and sound. Pan ride moves ±40 around your setting. Duck follows the kick. Bypass keeps level and pan, cuts new sends and hides the decaying returns. Every four-second render starts clean. Changing the mix rebuilds the loop at the current position.</p>
+<p>The two Grid gestures are original approximations. A 112-byte NCG has no signature here. Its IDs stay raw. Tracks Synth 1 can audition tentative send automation. We spread 192 positions over four seconds and hold the last change across blank positions. Native timing remains unknown. Patch audio stays local to the instrument. No listening comparison or device verification.</p>
+<p id="notices"></p><pre>@@LICENSE@@</pre></details>
+</main>
+<footer>Original score and Grid sketches · miniMIDI Patchbay R196. Studio mixer and room adapted from miniMIDI (NevynIt, MIT). R188 and R189 supplied session layouts.
+<a href="https://github.com/namirsab/circuit-tracks-tools/blob/f064cee7fd9ba755ed768b152a7734ef7e9b114a/docs/ncs-format.md">Unofficial Tracks map</a> and <a href="https://github.com/namirsab/circuit-tracks-tools/blob/f064cee7fd9ba755ed768b152a7734ef7e9b114a/webapp/js/audio/engine.js">Web Tracks duck envelope</a> adapted from Namir Sayed-Ahmad Baraza, f064cee7, MIT. Notices above.
+Novation factory test inputs · <a href="https://support.novationmusic.com/hc/en-gb/article_attachments/7043146414738">Tracks</a> / <a href="https://support.novationmusic.com/hc/en-gb/article_attachments/4402780979986">Rhythm</a>. Vendor rights reserved. No Pack content included.</footer>
+<script>
+@@JS@@
+</script></html>

@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night Bus · miniMIDI Patchbay</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:0 5% 3rem;background:#101721;color:#ebf3ff;font:16px/1.5 system-ui;max-width:1120px}
+header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;padding:18px 0;border-bottom:1px solid #334453}
+a,output,b{color:#74f1cd}header a{display:flex;align-items:center;gap:6px;color:white;text-decoration:none;font-size:20px}
+h1{font-size:clamp(44px,7vw,72px);line-height:1;margin:24px 0 8px;letter-spacing:-.05em}
+p,small,footer{color:#b6c8da}p{margin:8px 0 16px}
+button,input,select{font:inherit;max-width:100%;accent-color:#74f1cd}button,select,::file-selector-button{background:#26374b;color:white;border:1px solid #4a637b;border-radius:9px;padding:9px 13px;cursor:pointer}
+button:hover,button[aria-pressed=true],#play{background:#74f1cd;color:#102537}
+section,details{margin:16px 0;padding:18px;background:#192433;border-radius:15px}
+canvas{width:100%;height:100px;display:block;margin:12px 0}
+#pads{display:grid;grid-template-columns:repeat(16,1fr);gap:4px}#pads button{padding:9px 0;font:14px monospace}#pads [aria-pressed=true]{background:#ffbb70}
+#pads button.now{outline:2px solid white;outline-offset:1px}
+#strips{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin:18px 0}
+input[type=range]{width:100%;display:block}output{float:right;font-variant-numeric:tabular-nums}
+summary{cursor:pointer;font-weight:bold}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#ffcc90}
+footer{font-size:14px}#msg{overflow-wrap:anywhere}button:disabled{opacity:.5}
+@media(max-width:620px){#pads{grid-template-columns:repeat(8,1fr)}section,details{padding:12px}#strips{grid-template-columns:1fr 1fr}}
+</style>
+<header><a href="/minimidi" aria-label="miniMIDI Labs"><svg viewBox="0 0 34 32" width="32" height="32" aria-hidden="true"><path fill="currentColor" d="M1 7h6v21H1zM10 3h6v15h-6zM19 11h6v18h-6zM28 3h5v20h-5z"/></svg><span>mini<b>MIDI</b></span></a>
+<button data-sound aria-pressed="false">Enable sound</button></header>
+<main>
+<h1>Night Bus</h1>
+<p>Patchbay / Circuit mixer study &nbsp; · &nbsp; 120 BPM &nbsp; · &nbsp; 48 kHz</p>
+<div class="row"><button id="play">Play loop</button><button id="stop">Stop</button>
+<button id="dry" aria-pressed="false">Bypass FX</button><button id="auto" aria-pressed="true">Pan ride</button>
+<button id="reset">Original mix</button></div>
+<section>
+<div class="row"><b id="meter">Stereo</b><small>Mint L · Amber R &nbsp; / &nbsp; tap steps to rewrite the riff</small></div>
+<canvas width="1200" height="160" aria-label="Left and right peaks of the current render"></canvas>
+<div id="pads"></div>
+<div id="strips"></div>
+<div class="row"><label>Grid FX sketch <select id="grid"><option>Off</option><option>Chop</option><option>Repeat</option></select></label>
+<small>Hits the last quarter of each bar. Kick stays dry.</small></div>
+</section>
+<details open><summary>Try a local mix</summary>
+<p>Use a lane’s level, pan and two sends on this original riff. Tracks follows unofficial maps. Rhythm is inferred. Grid records are inspection only. No sample or patch files needed. Nothing uploaded or saved.</p>
+<div class="row"><label>Sessions, Grid FX or Pack ZIP<br><input id="files" type="file" multiple accept=".ncs,.ncg,.zip"></label>
+<label>Pack folder<br><input id="folder" type="file" webkitdirectory multiple></label></div>
+<p id="msg" role="status">Local only · 64 MiB per ZIP · 512 sessions or grids · 8,192 entries</p>
+<div class="row"><select hidden id="session" aria-label="File"></select><select hidden id="lane" aria-label="Lane"></select>
+<button hidden id="apply">Try lane</button><button hidden id="swap">Try reversed sends</button></div>
+<button id="locks" hidden aria-pressed="false">Ride first-block sends</button><pre id="info"></pre>
+</details>
+<details><summary>What’s being compared?</summary>
+<p>The same 32-frame rack renders the graph and sound. Pan ride moves ±40 around your setting. Duck follows the kick. Bypass keeps level and pan, cuts new sends and hides the decaying returns. Every four-second render starts clean. Changing the mix rebuilds the loop at the current position.</p>
+<p>The two Grid gestures are original approximations. A 112-byte NCG has no signature here. Its IDs stay raw. Tracks Synth 1 can audition tentative send automation. We spread 192 positions over four seconds and hold the last change across blank positions. Native timing remains unknown. Patch audio stays local to the instrument. No listening comparison or device verification.</p>
+<p id="notices"></p><pre>MIT License
+
+Copyright (c) 2026 NevynIt
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+MIT License
+
+Copyright (c) 2026 Namir Sayed-Ahmad Baraza
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre></details>
+</main>
+<footer>Original score and Grid sketches · miniMIDI Patchbay R196. Studio mixer and room adapted from miniMIDI (NevynIt, MIT). R188 and R189 supplied session layouts.
+<a href="https://github.com/namirsab/circuit-tracks-tools/blob/f064cee7fd9ba755ed768b152a7734ef7e9b114a/docs/ncs-format.md">Unofficial Tracks map</a> and <a href="https://github.com/namirsab/circuit-tracks-tools/blob/f064cee7fd9ba755ed768b152a7734ef7e9b114a/webapp/js/audio/engine.js">Web Tracks duck envelope</a> adapted from Namir Sayed-Ahmad Baraza, f064cee7, MIT. Notices above.
+Novation factory test inputs · <a href="https://support.novationmusic.com/hc/en-gb/article_attachments/7043146414738">Tracks</a> / <a href="https://support.novationmusic.com/hc/en-gb/article_attachments/4402780979986">Rhythm</a>. Vendor rights reserved. No Pack content included.</footer>
+<script>
+// The preference is shared across Labs. Each page opens its own output only
+// on a user gesture, independently of performance state, drafts and export.
+function createMonitor({ start, stop, error } = {}) {
+  const button = document.querySelector('header [data-sound]')
+  const key = 'minimidi.sound'
+  const scheduled = new Set()
+  let preferred = false, unsaved = false
+  let audio, gate, enabled = false, starting = false, change = 0
+
+  function preference(on) {
+    preferred = on
+    if (!on) mute()
+    button.setAttribute('aria-pressed', String(on))
+    button.textContent = on ? 'Mute sound' : 'Enable sound'
+  }
+  function restore() {
+    if (unsaved) return
+    let value
+    try {
+      value = localStorage.getItem(key)
+    } catch {
+      // Keep the current page's choice when storage is blocked.
+      return
+    }
+    preference(value === 'on')
+  }
+  function context() {
+    if (!audio) {
+      audio = new AudioContext({ sampleRate: 48000, latencyHint: 'interactive' })
+      gate = audio.createGain()
+      gate.gain.value = 0
+      gate.connect(audio.destination)
+    }
+    return audio
+  }
+  function clear() {
+    for (const source of scheduled) {
+      source.stop()
+      source.disconnect()
+    }
+    scheduled.clear()
+  }
+  function mute() {
+    ++change
+    enabled = starting = false
+    if (gate) gate.gain.value = 0
+    clear()
+    stop?.()
+  }
+  async function enable() {
+    if (!preferred || enabled || starting) return
+    const id = ++change
+    starting = true
+    try {
+      const ac = context()
+      if (ac.state !== 'running') await ac.resume()
+      if (id !== change) return
+      starting = false
+      enabled = true
+      gate.gain.value = 1
+      await start?.()
+    } catch (e) {
+      if (id !== change) return
+      preference(false)
+      error?.('Could not enable sound. ' + e.message)
+    }
+  }
+  // PCM comes from each page's own render at the engine rate. Never play a
+  // stale block after mute, even if its scheduled start is still in the future.
+  function play(pcm, when = 0, offset = 0) {
+    if (!enabled || offset >= pcm.length / 48000) return
+    const buffer = audio.createBuffer(1, pcm.length, 48000)
+    const samples = buffer.getChannelData(0)
+    for (let i = 0; i < pcm.length; i++) samples[i] = pcm[i] / 32768
+    const source = audio.createBufferSource()
+    source.buffer = buffer
+    source.connect(gate)
+    source.onended = () => scheduled.delete(source)
+    scheduled.add(source)
+    source.start(when, offset)
+  }
+  button.onclick = () => {
+    preference(!preferred)
+    try {
+      localStorage.setItem(key, preferred ? 'on' : 'off')
+      unsaved = false
+    } catch {
+      unsaved = true
+    }
+    if (preferred) enable()
+  }
+  function interact(event) {
+    if (!preferred || enabled || !event.isTrusted) return
+    if (event.type === 'keydown') {
+      if (event.ctrlKey || event.altKey || event.metaKey || event.repeat) return
+      if (event.key.length !== 1 && event.key !== 'Enter') return
+    }
+    if (event.type !== 'keydown' || event.key === 'Enter' || event.key === ' ') {
+      if (event.target.closest?.('[data-sound],a')) return
+    }
+    enable()
+  }
+  // Capture before the first note or Play handler, including keyboard shortcuts.
+  for (const type of ['pointerdown', 'keydown', 'click'])
+    window.addEventListener(type, interact, true)
+  window.addEventListener('storage', event => {
+    if (event.key !== key && event.key !== null) return
+    try {
+      if (event.storageArea && event.storageArea !== localStorage) return
+    } catch { return }
+    unsaved = false
+    preference(event.key === key && event.newValue === 'on')
+  })
+  restore()
+  window.addEventListener('pageshow', restore)
+  window.addEventListener('pagehide', mute)
+  return {
+    context, play, clear, mute,
+    get output() { return gate },
+    get enabled() { return enabled },
+    get time() { return audio?.currentTime || 0 }
+  }
+}
+
+// Read selected members only. Names are display strings, never paths to write.
+function archive(bytes) {
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.length)
+  const u=i=>view.getUint32(i,true), s=i=>view.getUint16(i,true)
+  const check=x=>{if(!x)throw Error('Damaged, encrypted or unsupported ZIP')}
+  let end=bytes.length-22
+  while(end>=Math.max(0,bytes.length-65557)&&u(end)!==0x06054b50)end--
+  check(end>=0&&u(end)===0x06054b50&&!u(end+4)&&s(end+10)<=8192)
+  const entries=[]
+  let pos=u(end+16)
+  for(let n=0;n<s(end+10);n++){
+    check(u(pos)===0x02014b50)
+    const name=new TextDecoder().decode(bytes.subarray(pos+46,pos+46+s(pos+28)))
+    const size=u(pos+24), count=u(pos+20), crc=u(pos+16), start=u(pos+42), method=s(pos+10), flags=s(pos+8)
+    pos+=46+s(pos+28)+s(pos+30)+s(pos+32)
+    check(pos<=end)
+    if(name.split("/").pop().startsWith("._")||!/\.nc[sg]$/i.test(name))continue
+    entries.push({name,read:async()=>{
+      check(!(flags&1)&&[0,8].includes(method)&&count<=200000&&size<=169092&&u(start)===0x04034b50)
+      const off=start+30+s(start+26)+s(start+28)
+      check(off+count<=u(end+16))
+      let stream=new Blob([bytes.subarray(off,off+count)]).stream()
+      if(method)stream=stream.pipeThrough(new DecompressionStream('deflate-raw'))
+      const out=new Uint8Array(size), reader=stream.getReader()
+      let i=0,h=-1
+      while(true){
+        const {value,done}=await reader.read()
+        if(done)break
+        if(i+value.length>size){await reader.cancel();check(false)}
+        out.set(value,i); i+=value.length
+        for(const x of value){
+          h^=x
+          for(let k=0;k<8;k++)h=(h>>>1)^((h&1)?0xedb88320:0)
+        }
+      }
+      check(i===size&&(~h>>>0)===crc)
+      return out
+    }})
+  }
+  return entries
+}
+if(typeof module!=='undefined') module.exports=archive
+
+// Offsets are file-relative. See TOOLS-LICENSE for the Tracks mapping.
+function inspect(b,name) {
+  const magic=String.fromCharCode(...b.slice(0,4))
+  const tracks=magic==='USER', fields=[]
+  const raw=(offset,length)=>Array.from(b.subarray(offset,offset+length))
+  if (/\.ncg$/i.test(name)) {
+    if(b.length!==112) throw Error('Expected 112 bytes in the Grid FX probe')
+    return {kind:'Grid candidate',fields:Array.from({length:16},(_,i)=>
+      ({offset:7*i,length:7,raw:raw(7*i,7),confidence:'structural only'}))}
+  }
+  if(!/\.ncs$/i.test(name)||(!tracks&&magic!=='RUSE')||
+     b.length!==(tracks?160780:169092)||new DataView(b.buffer,b.byteOffset).getUint32(4,true)!==b.length)
+    throw Error('Unfamiliar session or wrong length')
+  function add(label,offset,length=1,confidence=tracks?'unofficial':'inferred') {
+    const item={label,offset,length,raw:raw(offset,length),confidence}
+    fields.push(item)
+    return item.raw[0]
+  }
+  const lanes=[]
+  for(let i=0;i<8;i++){
+    const j=i<2?i:i-4, drum=tracks&&i>=2&&i<=5
+    const base=167190+i*41,d=0x26fbc+(i-2)*11
+    const label=tracks?['Synth 1','Synth 2','Drum 1','Drum 2','Drum 3','Drum 4','MIDI 1','MIDI 2'][i]:'Lane '+(i+1)
+    const offsets=tracks?[drum?d+1:0x2701c+j,drum?d+6:0x27020+j,0x26fe8+i,0x26ff8+i]:[base+26,base+27,base+28,base+29]
+    const values=offsets.map((o,k)=>add(label+' '+(tracks?['level','pan','room','echo']:['level','pan','A','B'])[k],o))
+    if(drum) add(label+' alternate pair',d+8,2,'conflicting')
+    else add(label+' sidechain?',tracks?0x27008+5*j:base+32,5)
+    lanes.push({label,offsets,values})
+  }
+  add('room?',tracks?0x26ff0:167518,3)
+  add('delay?',tracks?0x27000:167526,6)
+  add('bypass?',tracks?0x27007:167533)
+  if(tracks) for(let k=0;k<4;k++)
+    add('first block '+['room','echo','level','pan'][k],1676+(8+k)*192,192,'tentative')
+  return {kind:tracks?'Tracks':'Rhythm',fields,lanes}
+}
+// Host preview only. Never authorize a native write from a hypothesis.
+function preview(bytes,name,lane,control,value) {
+  const field=inspect(bytes,name).lanes?.[lane]?.offsets[control]
+  if(!Number.isInteger(field)||bytes[field]>127||!Number.isInteger(value)||value<0||value>127)
+    throw Error('Unsupported edit')
+  const copy=new Uint8Array(bytes)
+  copy[field]=value
+  return {copy,offset:field,length:1,old:bytes[field],value}
+}
+if(typeof module!=='undefined') module.exports={inspect,preview}
+
+const $=id=>document.getElementById(id)
+const rack=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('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'),c=>c.charCodeAt(0)))).exports
+rack._initialize()
+const rows=new Int16Array(rack.memory.buffer,rack.buffer(),480)
+const N=192000, step=12000
+const voice=new Int16Array(N), kick=new Int16Array(N)
+const notes=[50,57,62,65,64,57,53,60,46,53,60,65,48,55,64,67]
+const rhythm='1011011010110101'
+for(let n=0;n<N;n++){
+  const t=n%step/48000, u=n%24000/48000
+  const p=2*Math.PI*440*2**((notes[Math.floor(n/step)]-69)/12)*t
+  voice[n]=(Math.sin(p)+.45*Math.sin(2*p)+.22*Math.sin(3*p))*7500*Math.exp(-21*t)*Math.min(1,t*500)
+  kick[n]=9900*Math.sin(2*Math.PI*(52*u+2.6*(1-Math.exp(-45*u))))*Math.exp(-15*u)
+}
+const knobs=['Level','Pan','Room','Echo','Duck'],defaults=[85,64,70,88,100]
+const params=knobs.map((k,i)=>{
+  const label=document.createElement('label')
+  label.innerHTML=k+'<output></output><input type="range" min="0" max="127" value="'+defaults[i]+'">'
+  $('strips').append(label)
+  const input=label.querySelector('input')
+  input.oninput=render
+  return input
+})
+function toggle(el,on){el.setAttribute('aria-pressed',String(on))}
+function active(el){return el.getAttribute('aria-pressed')==='true'}
+const pads=notes.map((n,i)=>{
+  const pad=document.createElement('button')
+  pad.textContent=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'][n%12]
+  pad.setAttribute('aria-label','Step '+(i+1)+' '+pad.textContent)
+  pad.onclick=()=>{toggle(pad,!active(pad));render()}
+  $('pads').append(pad)
+  return pad
+})
+for(const el of [$('auto'),$('dry')])el.onclick=()=>{toggle(el,!active(el));render()}
+$('grid').onchange=render
+let playing=false,start=0,node=null
+const channels=[new Float32Array(N),new Float32Array(N)]
+function silence(){if(node){node.stop();node.disconnect();node=null}}
+const monitor=createMonitor({start:listen,stop:silence,error:s=>$('msg').textContent=s})
+function pos(){return ((performance.now()-start)/1000)%4}
+function listen(){
+  silence()
+  if(!playing||!monitor.enabled)return
+  const ac=monitor.context(),buffer=ac.createBuffer(2,N,48000)
+  channels.forEach((v,i)=>buffer.copyToChannel(v,i))
+  node=ac.createBufferSource()
+  node.buffer=buffer
+  node.loop=true
+  node.connect(monitor.output)
+  node.start(0,pos())
+}
+let ride=null
+function setRide(on){
+  toggle($('locks'),on)
+  ride=on?current.fields.slice(-4,-2).map(f=>f.raw):null
+}
+$('locks').onclick=()=>{
+  const on=!ride
+  setRide(on)
+  apply(false,on)
+}
+function render(){
+  const [level,pan,room,echo,duck]=params.map(x=>+x.value)
+  params.forEach(x=>x.previousSibling.value=x.value)
+  const auto=active($('auto')), dry=+active($('dry')),grid=$('grid').selectedIndex
+  const enabled=pads.map(active)
+  let sendA=room,sendB=echo
+  rack.clearRack()
+  for(let base=0;base<N;base+=32){
+    for(let i=0;i<32;i++){
+      const n=base+i,o=i*15
+      rows[o]=enabled[Math.floor(n/step)]?voice[n]:0
+      rows[o+1]=+(n%24000===0)
+      rows[o+2]=level
+      rows[o+3]=auto?Math.max(0,Math.min(127,pan+Math.round(40*Math.sin(n*Math.PI/48000)))):pan
+      if(ride && n%1000===0){
+        const index=n/1000
+        if(ride[0][index]<=127)sendA=ride[0][index]
+        if(ride[1][index]<=127)sendB=ride[1][index]
+      }
+      rows[o+4]=sendB;rows[o+5]=sendA;rows[o+6]=duck
+      rows[o+7]=n%96000>=72000?grid:0
+      rows[o+8]=dry;rows[o+9]=5;rows[o+10]=40;rows[o+11]=52;rows[o+12]=72
+    }
+    rack.process()
+    for(let i=0;i<32;i++)for(let c=0;c<2;c++)
+      channels[c][base+i]=(rows[i*15+13+c]+kick[base+i])/49152
+  }
+  const ctx=document.querySelector('canvas').getContext('2d')
+  ctx.clearRect(0,0,1200,160)
+  let peak=0
+  channels.forEach((v,c)=>{
+    ctx.fillStyle=c?'#ffbb70':'#74f1cd'
+    for(let i=0;i<N;i+=480){
+      let m=0
+      for(let j=i;j<i+480;j++)m=Math.max(m,Math.abs(v[j]))
+      peak=Math.max(peak,m)
+      ctx.fillRect(i/160,c?82:78,2,(c?1:-1)*Math.min(77,1+m*160))
+    }
+  })
+  $('meter').textContent='Peak '+(20*Math.log10(peak)).toFixed(1)+' dBFS'
+  listen()
+}
+function cursor(){
+  const index=playing?Math.floor(pos()*4):-1
+  pads.forEach((p,i)=>p.classList.toggle('now',index===i))
+  if(playing)requestAnimationFrame(cursor)
+}
+$('play').onclick=()=>{if(!playing){playing=true;start=performance.now();cursor();listen()}}
+$('stop').onclick=()=>{playing=false;silence();cursor()}
+window.addEventListener('pagehide',$('stop').onclick)
+$('reset').onclick=()=>{
+  setRide(false)
+  params.forEach((p,i)=>p.value=defaults[i])
+  pads.forEach((p,i)=>toggle(p,rhythm[i]==='1'))
+  toggle($('auto'),true);toggle($('dry'),false);$('grid').selectedIndex=0;render()
+}
+$('reset').onclick()
+let entries=[], current, token=0
+const session=$('session'),lane=$('lane'),msg=$('msg'),info=$('info')
+function blank(){
+  if(ride){setRide(false);render()}
+  $('locks').hidden=true
+  current=null
+  info.textContent=''
+  lane.hidden=$('apply').hidden=$('swap').hidden=true
+}
+function show(){
+  if(ride){setRide(false);render()}
+  const l=current.lanes[lane.selectedIndex]
+  const related=current.fields.filter(f=>f.label.startsWith(l.label+' ')||['room?','delay?','bypass?'].includes(f.label))
+  info.textContent=current.kind+' · candidate bytes from zero\n'+related.map(f=>f.label+' @'+f.offset+'   '+f.raw.join(' ')).join('\n')
+  const first=current.kind==='Tracks' && lane.selectedIndex===0
+  const hits=first?current.fields.slice(-4,-2).flatMap(f=>f.raw).filter(x=>x<=127).length:0
+  $('locks').hidden=!hits||l.values.some(x=>x>127)
+  if(first)info.textContent+='\nFirst block · '+hits+' candidate send changes'
+  $('apply').disabled=$('swap').disabled=l.values.some(x=>x>127)
+  if($('apply').disabled)info.textContent+='\nOutside 7-bit range. Preview unavailable.'
+}
+lane.onchange=show
+function apply(reverse,keep=false){
+  if(!keep)setRide(false)
+  const values=current.lanes[lane.selectedIndex].values.slice()
+  if(reverse)[values[2],values[3]]=[values[3],values[2]]
+  values.forEach((v,i)=>params[i].value=v)
+  toggle($('auto'),false);toggle($('dry'),false);render()
+  msg.textContent=(ride?'Send ride · ':'Mix copied · ')+(reverse?'A → echo, B → room':'first send → room, second → echo')+' · Duck and Grid stay local'
+}
+$('apply').onclick=()=>apply(false)
+$('swap').onclick=()=>apply(true)
+session.onchange=async()=>{
+  const id=++token
+  blank()
+  try{
+    const e=entries[session.selectedIndex], bytes=await e.read()
+    if(id!==token)return
+    current=inspect(bytes,e.name)
+    msg.textContent=entries.length+' available · '+current.kind
+    if(!current.lanes){
+      info.textContent='Unverified 7-byte groups. Try Chop or Repeat manually.\n'+current.fields.map(f=>'@'+f.offset+'   '+f.raw.join(' ')).join('\n')
+      return
+    }
+    lane.replaceChildren(...current.lanes.map(l=>new Option(l.label)))
+    lane.hidden=$('apply').hidden=false
+    $('swap').hidden=current.kind!=='Rhythm'
+    show()
+  }catch(e){if(id===token)msg.textContent=e.message}
+}
+$('files').onchange=$('folder').onchange=async function(){
+  const id=++token
+  session.hidden=true;blank()
+  const list=[],files=Array.from(this.files)
+  this.value=''
+  try{
+    if(files.length>8192)throw Error('Too many files')
+    for(const f of files){
+      if(f.name.startsWith('._'))continue
+      if(/\.zip$/i.test(f.name)){
+        if(f.size>64*1024*1024||files.length!==1)throw Error('Choose one ZIP up to 64 MiB')
+        list.push(...archive(new Uint8Array(await f.arrayBuffer())))
+      }else if(/\.nc[sg]$/i.test(f.name))list.push({name:f.webkitRelativePath||f.name,read:async()=>{
+        if(f.size>169092)throw Error('Oversized file')
+        return new Uint8Array(await f.arrayBuffer())
+      }})
+    }
+    if(id!==token)return
+    if(!list.length||list.length>512)throw Error('Choose 1–512 .ncs or .ncg files')
+    entries=list
+    session.replaceChildren(...list.map(x=>new Option(x.name)))
+    session.hidden=false
+    await session.onchange()
+  }catch(e){if(id===token)msg.textContent=e.message}
+}
+
+</script></html>
