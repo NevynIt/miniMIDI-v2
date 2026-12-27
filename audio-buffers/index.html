@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Switchback · miniMIDI Audio Buffers</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=02170bb5821a033e">
+<link rel="stylesheet" href="style.css?v=e14002607046f5d3">
 </head>
 <body>
 <header class="lab-header">
@@ -39,7 +39,7 @@
 </header>
 <main id="switchback">
   <section class="intro">
-    <div><h1>Switchback</h1>
+    <div><h1>Switchback</h1><a href="#r278">R278 · Stereo return ↓</a><br><a href="#r275">R275 · SRAM traffic ↓</a><br><a href="#r280">R280 · Hear Charlie ↓</a><br><a href="#r237">R237 · Virtual TDM ↓</a><br><a href="#r219">R219 · Stereo dropouts ↓</a><br><a href="#r207">R207 · Follow a sample through the ring ↓</a>
       <p>R02 · A sends the notes. B plays them. C adds a quarter-second echo. <br>A sends the result back over USB.</p>
     </div>
     <div class="controls">
@@ -106,6 +106,92 @@
       <p>Playback uses the same C++ instrument, rings and TDM messages in WebAssembly. The long jobs replay the measured send decisions. All four channels, including timing markers, matched the corresponding captures byte for byte in offline checks. The browser plays only the selected audio track.</p>
     </details>
   </section>
+  <section id="r278">
+<small>R278 / PHYSICAL STEREO LOOPBACK · 48 kHz</small>
+<h2>When does the first frame come back?</h2>
+<p>Alpha sends a counter on the left and a different ramp on the right. Charlie delays both. Compare the first eight blocks captured by Alpha’s DMA.</p>
+<label>Return delay <select><option>32 frames</option><option>64 frames</option></select></label>
+<svg viewBox="0 0 768 132" role="img" aria-label="Left counter above, right ramp below. Each channel has its own vertical scale."></svg>
+<label>Receive frame <input type="range" min="0" max="255" value="32"></label>
+<p role="status"></p><p class="timing"></p>
+<small>Audio Buffers · GP4 out, GP5 back · 32,768 frames per take · No mismatches · Silent digital markers</small>
+</section>
+
+  <section id="r275">
+<small>R275 &nbsp; / &nbsp; ALPHA · RP2350 · 144 MHz</small>
+<h2>Who finishes first?</h2>
+<p>Give the synth priority and it can finish sooner while DMA takes longer. Compare the same 32-frame Pulse call under different loads. Each column is one measured trial.</p>
+<div class="loads">
+<label>Other core<select><option>Halted</option><option selected>Busy</option></select></label>
+<label>DMA destination<select><option>Bank 4</option><option>Bank 5</option><option>Bank 6</option><option>Bank 7</option></select></label>
+<label>Bus priority<select><option>Equal</option><option selected>Core 0</option><option>DMA</option></select></label>
+<label><input type="checkbox" checked> Bulk DMA</label>
+<label><input type="checkbox" checked> DMA interrupt</label>
+</div>
+<svg viewBox="0 0 640 150" role="img" aria-label="32 measurements. Green shows the synth call, blue shows elapsed time through completion."></svg>
+<p role="status"></p>
+<label>Trial <input aria-label="Trial" type="range" min="1" max="32" value="1"></label>
+<p class="sample"></p>
+<small>Audio Buffers · Physical SysTick trace · Scale 0–18,000 cycles · 96,000 cycles per block</small>
+<details><summary>What is included?</summary><p>The green interval covers the synth call. Blue starts before transfer setup and ends once the call and all requested transfers and handlers have finished. The intervals overlap. The IRQ counter reports how often the handler had yet to finish at the post-call check.</p><p>Bulk DMA repeatedly reads bank 4 and writes the selected bank. The busy peer also targets bank 4. The interrupt uses a separate 256-word transfer. All 2,048 calls returned the expected samples. The observed peaks apply only to this fixture.</p></details>
+</section>
+
+  <section id="r280">
+<small>R280 &nbsp; / &nbsp; PHYSICAL CAPTURE · ALPHA → CHARLIE → ALPHA</small>
+<h2>Two instruments, one worker</h2>
+<p>The probe started Charlie’s receiver in SRAM. Alpha then sent two versions of Pulse over TDM. Charlie returned the sound on a separate wire. The return block starts 35 frames after each command. The first nonzero samples arrive at frames 51 and 41.</p>
+<div class="choices"><label>Instrument <select><option>Pulse · step 1</option><option>Pulse · step 3</option></select></label>
+<label>Capture <select><option>Attack · velocity 99</option><option>Retrigger · velocity 64</option><option>Note off</option><option>Panic</option></select></label></div>
+<svg viewBox="0 0 768 160" role="img" aria-label="256 PCM samples captured by Alpha"><path d="M0 80H768" stroke="#688078"/><polyline fill="none" stroke="#cafa81" stroke-width="2"/></svg>
+<p role="status"></p>
+<div class="choices"><button type="button">Play captured loop</button><button type="button">Stop</button></div>
+<p>Playback repeats a 256-sample excerpt for one second with a short fade. Note off and Panic start with silence. The last 32 Panic samples begin the next attack.</p>
+<details><summary>Compare loading paths and failures</summary>
+<p>R281 measured 85.62–86.47 ms for the probe’s first SWD load and 56.27–58.69 ms to reload. Here the probe first copied and checked Charlie’s 4 KiB scratch image. With the receiver running, Alpha transferred each 792-byte instrument in 16.5 ms. The frame grant followed at 16.67 ms. Replacement muted the voice while frame tags continued.</p>
+<p>The fault run rejected a bad checksum, an incomplete transfer at deadline and an old epoch. Retry reached the first grant at 80.67 ms. All four clean takes lasted about 683 ms each. These measurements cover a reduced 32-bit lane and a polling loop with interrupts masked.</p></details>
+<small>Audio Buffers · R120 TDM timing, R271 probe routes, Stack Boot R281 receiver and DSP-VM Pulse · 48 kHz</small>
+</section>
+
+  <section id="r237">
+  <small>R237 &nbsp; / &nbsp; VIRTUAL TDM · 32 FRAMES</small>
+  <h2>Does a late note move the music?</h2>
+  <p>Each packet carries mono PCM, two MIDI messages and a pair of values. The sender gives them two blocks of lead. Select a target to compare clean delivery with a receiver running early or late.</p>
+  <div class="cases"><button>Early · 6</button><button>On deadline · 9</button><button>Late · 12</button><button>Recovery · 13</button></div>
+  <label>Target block <output></output><input type="range" min="0" max="17" value="12" aria-label="Target block"></label>
+  <div class="takes"></div>
+  <p role="status"></p>
+  <small>Audio Buffers · Native and WASM replay · Relative blocks at 48 kHz · PCM sample 0, first MIDI note and first bank value shown</small>
+</section>
+
+  <section id="r219">
+  <small>R219 &nbsp; / &nbsp; DIGITAL AUDIO · 48 kHz</small>
+  <h2>Which channel drops out?</h2>
+  <p>A ramp travels on the left and a single impulse on the right. Each column holds 32 frames. Select a step to inspect the output.</p>
+  <label>Replay <select>
+    <option>Same block</option>
+    <option>Two blocks ahead</option>
+    <option selected>Two ahead with missed writes</option>
+  </select></label>
+  <div class="blocks"></div>
+  <p role="status"></p>
+  <p class="cause"></p>
+  <small>Audio Buffers · Native and WASM trace · Synthetic DMA · Grey primes the lane, coral marks an underrun. Cell numbers wrap every eight blocks.</small>
+</section>
+
+  <section id="r207">
+  <small>R207 &nbsp; / &nbsp; FW-E02-MEM &nbsp; · &nbsp; DIGITAL REPLAY</small>
+  <h2>When does a sample disappear?</h2>
+  <p>Follow cell 1. Its marker starts three blocks ahead. Step past the edit and watch which cell clears as the clock wraps.</p>
+  <div class="cells"></div>
+  <div class="steps">
+    <button type="button">Previous</button>
+    <label>Block <output></output><input type="range" min="6" max="15" value="6" aria-label="Block number"></label>
+    <button type="button">Next</button>
+  </div>
+  <p role="status"></p>
+  <small>Audio Buffers · Native C and WASM replay of trace.c · Sample 31 in each 64-byte mono block · 4 past / 1 now / 3 ahead</small>
+</section>
+
   <section id="r109" aria-labelledby="wire-title">
   <div class="r37-row"><strong class="mono">R109 &nbsp; / &nbsp; WIRED R9 · DIGITAL</strong><a href="#r120">Try the rack ↓</a></div>
   <h2 id="wire-title">What drops out when a board stops?</h2>
@@ -599,6 +685,6 @@
   <a class="tape-link" href="tape.html">R15 · Compare two tape loops at the five-minute wrap →</a>
 </main>
 <script src="engine.js?v=acea5e24592bdae8"></script>
-<script src="app.js?v=3bf0e51a1ba259b9"></script>
+<script src="app.js?v=081880b518ea8e95"></script>
 </body>
 </html>

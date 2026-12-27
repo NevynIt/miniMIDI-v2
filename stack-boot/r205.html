@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First boot · miniMIDI</title>
+<style>
+body{background:#101b25;color:#eff4ed;font:17px/1.5 system-ui;margin:auto;max-width:900px;padding:4vw}a,h2{color:#83e9cb}a{margin-right:1em}h1{font-size:clamp(2rem,6vw,4rem);line-height:1;margin-bottom:.3em}
+button,select,input{font:inherit;background:#a2eed5;color:#14222c;padding:.48em;border:none;border-radius:6px;margin:3px;cursor:pointer}input{background:#fff;cursor:text;max-width:85%}
+output{color:#ffd191;font-size:1.12em}pre{padding:1em;background:#08121b;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:10px;height:13em;overflow:auto}
+</style>
+<a href="../">∿ miniMIDI</a><a href="./">Stack Boot</a> R205 · FW-E01
+<h1>First boot without storage</h1>
+<p>Choose a simulated reset. Recover a damaged profile over serial, then reset again to see what survives. This runs the C bootstrap in WebAssembly with fake ROM and peripherals.</p>
+<label>Board <select><option>RP2040</option><option>RP2350</option></select></label>
+<label>Reset <select><option>No profile</option><option>Valid header</option><option>Bad header</option><option>Forced recovery</option><option>Serial unavailable</option></select></label>
+<p><output aria-live="polite"></output></p>
+<button>Reset</button><button>Commission</button><button>caps</button><button>sd</button><button>recover</button><button>rom</button>
+<pre role="log"></pre>
+<form><input aria-label="Serial command" value="status"><button>Send</button></form>
+<p>Use <code>set 1 1 42 0</code> for version 1, board 1 (Pico), plan 42 and driver profile 0. Pico 2 uses board 2. Try <code>url</code> or <code>status</code>. Ready means stopped. The plan ID is volatile.</p>
+Stack Boot · R204 Probe Hub contract · R23, R40 and R44 recovery work · <a href="boot205.c">C source</a>
+<script type="module">
+const api=(await WebAssembly.instantiate(await (await fetch('boot205.wasm')).arrayBuffer())).instance.exports
+const [board,mode]=document.querySelectorAll('select'),log=document.querySelector('pre')
+function show(command,p){
+ const bytes=new Uint8Array(api.memory.buffer)
+ const reply=p?new TextDecoder().decode(bytes.subarray(p,bytes.indexOf(0,p))):'Serial closed · reset to continue'
+ const stages=['','Quiet','Serial','Resident header','ROM']
+ const flow=String(api.field(3)>>>0).split('').map(x=>stages[x]).join(' → ')
+ log.textContent=(log.textContent+'› '+command+'\n'+reply+'\n').slice(-4000)
+ log.scrollTop=log.scrollHeight
+ document.querySelector('output').textContent=['Reset','Commission','Invalid','Ready · stopped','Recovery'][api.field(0)]+' · Plan '+api.field(1)+' · '+flow
+}
+function reset(){log.textContent='';show('reset',api.reset(board.selectedIndex+1,mode.selectedIndex))}
+function send(s){
+ let p=0
+ for(const c of new TextEncoder().encode(s+'\n'))p=api.feed(c)||p
+ show(s,p)
+}
+board.onchange=mode.onchange=reset
+document.querySelectorAll('body > button').forEach((b,i)=>b.onclick=i?()=>send(i===1?'set 1 '+(board.selectedIndex+1)+' 42 0':b.textContent):reset)
+document.querySelector('form').onsubmit=e=>{e.preventDefault();send(document.querySelector('input').value)}
+reset()
+</script></html>

@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIOS handoff · miniMIDI</title>
+<style>
+body{background:#101b25;color:#eff4ed;font:17px/1.5 system-ui;margin:auto;max-width:900px;padding:4vw}a,h2{color:#83e9cb}a{margin-right:1em}h1{font-size:clamp(2rem,6vw,4rem);line-height:1;margin-bottom:.3em}
+button{font:inherit;background:#a2eed5;color:#14222c;padding:.45em;border:none;border-radius:6px;margin:3px;cursor:pointer}
+output{color:#ffd191}section,pre{background:#08121b;padding:1em;border-radius:10px;overflow-wrap:anywhere;white-space:pre-wrap}pre{height:10em;overflow:auto}canvas{image-rendering:pixelated;width:75%;max-width:320px}i{display:inline-block;width:28px;height:28px;border-radius:50%;border:1px solid #fff;margin-left:12px}
+</style>
+<a href="../">∿ miniMIDI</a><a href="./">Stack Boot</a> R216 · FW-E03
+<h1>Pass control to the player</h1>
+<p>Choose Plan 1, Plan 2 or Diagnostics. Press to confirm. Hand off during a partial display update, then try late controls. Only a new simulated boot resets ownership.</p>
+<button data-a="0">Cold boot</button><button data-a="1">Bad profile</button><button data-a="2">Serial only</button>
+<section><canvas width="32" height="8" aria-label="Simulated OLED"></canvas><i></i>
+<output></output></section>
+<button data-a="4">Previous</button><button data-a="3">Next</button><button data-a="5">Press</button><button data-a="16">Disconnect</button>
+<p>Serial <button data-a="11">Status</button><button data-a="12">Next item</button><button data-a="13">Select</button><button data-a="14">Caps</button></p>
+<button data-a="7">One tick</button><button data-a="8">Finish display</button><button data-a="9">Hand off</button><button data-a="10">Retry BIOS</button>
+<pre role="log"></pre>
+<p>Live C fixture in WebAssembly. The mock player overwrites the released allocation. The OLED and RGB show the last output, including any interrupted frame. No audio or physical devices.</p>
+Stack Boot R205 · Probe Hub R210 controls · APC Emulator R211 pixels · <a href="bios216.c">Source</a>
+<script type="module">
+const api=(await WebAssembly.instantiate(await (await fetch('bios216.wasm')).arrayBuffer())).instance.exports
+const f=api.field,ctx=document.querySelector('canvas').getContext('2d'),log=document.querySelector('pre')
+function run(a,label){
+ if(a<3)log.textContent=''
+ const p=api.step(a),bytes=new Uint8Array(api.memory.buffer)
+ const reply=new TextDecoder().decode(bytes.subarray(p,bytes.indexOf(0,p)))
+ if(a===5)api.step(6)
+ if(a<3||a===3||a===4||a===12)api.step(a<3?8:7)
+ for(let x=0;x<32;x++)for(let y=0;y<8;y++){
+ ctx.fillStyle=f(16+x)&(1<<y)?'#82efdf':'#142634'
+ ctx.fillRect(x,y,1,1)}
+ document.querySelector('i').style.background='#'+f(9).toString(16).padStart(6,'0')
+ document.querySelector('output').textContent='\n'+['Plan 1','Plan 2','Diagnostics','Retired'][f(1)]+' · Selected '+(f(2)||'none')+'\nBIOS work '+f(8)+' B · Releases '+f(3)+' · Ticks '+f(4)+' · OLED '+f(5)+'/256 in progress\n'+reply
+ log.textContent=(label+' → '+reply+' · '+(f(7)?'FAULT':'guard OK')+'\n'+log.textContent).slice(0,3200)
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>run(+b.dataset.a,b.textContent))
+run(0,'Cold boot')
+</script></html>

@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile compiler · Stack Boot</title>
+<style>
+body{background:#101b25;color:#eff4ed;font:17px/1.5 system-ui;margin:auto;max-width:1100px;padding:4vw}a,h2{color:#83e9cb}a{margin-right:1em}h1{font-size:clamp(2rem,6vw,4rem);line-height:1;margin-bottom:.3em}
+button{font:inherit;background:#a2eed5;color:#14222c;padding:.45em .8em;border:none;border-radius:6px;margin:3px;cursor:pointer}
+textarea,pre{box-sizing:border-box;width:100%;font:15px/1.5 monospace;background:#071119;color:#def4fc;border:1px solid #476075;border-radius:8px;padding:14px;overflow-wrap:anywhere;white-space:pre-wrap}textarea{height:32em}section{min-width:0}output{color:#ffd191}@media(min-width:740px){main{display:grid;grid-template-columns:1fr 1fr;gap:2em}}
+</style>
+<a href="../">∿ miniMIDI</a><a href="./">Stack Boot</a> R212 · FW-T01
+<h1>Check a board profile</h1>
+<p>Edit the declaration to watch the compiler check each request. Memory is in bytes. Counts describe available hardware. Placement and timing are separate checks.</p>
+<button>RP2040</button><button>RP2350</button><button>Model +8 MiB</button><button>Try missing RAM</button>
+<main><section><h2><label for="src">Source</label></h2><textarea id="src" spellcheck="false"></textarea></section>
+<section><h2>Compiler trace</h2><pre id="log"></pre><output></output><details><summary>Canonical JSON</summary><pre id="canonical"></pre></details></section></main>
+<p>Stack Boot · R23 and R28 resource models · Probe Hub R204 clock v1 · <a href="compiler.mjs">Compiler source</a></p>
+<script type="module">
+import {compile,example} from './compiler.mjs'
+const src=document.querySelector('textarea'),out=document.querySelector('output'),dst=document.querySelector('#canonical')
+function run(){
+ const lines=[]
+ dst.textContent=''
+ try{
+ const text=compile(src.value,x=>lines.push(x))
+ if(compile(text)!==text)throw Error('Round trip mismatch')
+ dst.textContent=text
+ out.textContent='Valid · round trip byte-identical'
+ }catch(e){out.textContent=e.message}
+ document.querySelector('#log').textContent=lines.join('\n')
+}
+src.oninput=run
+document.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{
+ const obj=example(i?'RP2350':'RP2040',i===2)
+ if(i>=2)obj.performance.entries[1].needs.psram=8192
+ src.value=JSON.stringify(obj,null,2);run()
+})
+document.querySelector('button').click()
+</script></html>

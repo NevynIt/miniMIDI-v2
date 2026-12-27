@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion study · miniMIDI</title>
+<style>
+body{background:#0b141f;color:#edf6ff;font:17px system-ui;max-width:800px;margin:auto;padding:5vw}
+header,section,label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+a,small,output{color:#7ef0ce}a{text-decoration:none;font-weight:bold}
+h1{font-size:clamp(42px,8vw,82px);margin:10px 0;letter-spacing:-.05em}
+button,select{color:inherit;background:#20374c;border:1px solid #47708f;padding:12px;border-radius:12px;cursor:pointer}
+canvas{width:100%;height:180px;background:#102537;border-radius:14px}
+input{accent-color:#7ef0ce;flex:1;min-width:40px}label{margin:18px 0}output{min-width:34px}
+article{margin-top:50px}p{line-height:1.55;color:#c4d5e8}
+</style>
+<header><a href="../">▥ miniMIDI</a><button id="sound">Enable sound</button></header>
+<article><small>R227　 /　 FIXED16　 /　 48 kHz</small><h1>Motion study</h1>
+<p>Give a sustained fifth a pulse. Switch to the follower to let a synthetic drum shape the same notes.</p>
+<section><strong>One second · A + E</strong><button id="play">Play tone</button></section>
+<div id="knobs">
+<label>Source<select id="src"><option value="0">Sine</option><option value="1" selected>Pulse</option><option value="2">Envelope</option><option value="3">Drum follower</option></select></label>
+<label>Output<select id="hold"><option value="0">Every sample</option><option value="1">Hold 32</option></select></label>
+<label>Curve<select id="curve"><option value="0">Linear</option><option value="1">Signed square</option></select></label>
+<label>Speed<input id="hz" type="range" min="1" max="32" value="5"><output id="speed"></output></label>
+<label>Slew step<input id="slew" type="range" min="5" max="500" value="40"><output id="delta"></output></label>
+</div>
+<canvas id="wave" width="1600" height="360" aria-label="One second of modulation with a yellow block cursor"></canvas>
+<label>Block<input type="range" id="block" min="0" max="1499" value="0"><output id="index"></output></label>
+<strong id="trace"></strong>
+<canvas id="zoom" width="800" height="130" style="height:100px;margin-top:12px" aria-label="32 modulation samples in selected block"></canvas>
+<p id="range"></p>
+<p>Try Hold 32 at block zero. The first value lasts the entire block. The internal phase advances either way. The gate follows the raw source. The CC74 preview reads the first mapped value of each block.</p>
+<p>R227 · Fixed16 C modulation in WebAssembly with R208 sine table. The drum and MIDI destination are simulated.</p>
+<a href="demos.html">← DSP Lab</a></article>
+<script type="module">
+const $=id=>document.getElementById(id)
+const api=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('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'),c=>c.charCodeAt(0)))).exports
+api._initialize()
+let motion,samples,ctx,source,on=false
+function stop(){if(source){source.stop();source.disconnect();source=null}$('play').textContent='Play tone'}
+function enable(v){on=v;if(!v)stop();$('sound').textContent=v?'Mute sound':'Enable sound';$('play').disabled=!v}
+const key='minimidi.sound'
+function restore(){try{enable(localStorage.getItem(key)==='on')}catch{enable(on)}}
+restore()
+addEventListener('pageshow',restore)
+addEventListener('pagehide',stop)
+addEventListener('storage',e=>{if(!e.key||e.key===key)restore()})
+$('sound').onclick=()=>{enable(!on);try{localStorage.setItem(key,on?'on':'off')}catch{}}
+$('play').onclick=()=>{
+ if(source)return stop()
+ ctx??=new AudioContext();ctx.resume()
+ const s=source=ctx.createBufferSource(),b=ctx.createBuffer(1,48000,48000)
+ b.copyToChannel(Float32Array.from(samples,x=>x/131072),0);s.buffer=b;s.connect(ctx.destination)
+ s.onended=()=>{if(source===s)stop()};s.start();$('play').textContent='Stop'
+}
+function draw(){
+ const i=+$('block').value,m=api.memory.buffer
+ $('index').value=i
+ const [phase,gate,cc]=new Uint32Array(m,api.history()+12*i,3)
+ $('trace').textContent='End phase '+(phase/2**32).toFixed(4)+' · gate '+gate+' · CC74 '+cc
+ const z=$('zoom').getContext('2d'),a=motion.slice(i*32,i*32+32)
+ const lo=Math.min(...a),hi=Math.max(...a)
+ $('range').textContent='Block range · '+lo+' to '+hi+' Q15'
+ z.clearRect(0,0,800,130);z.fillStyle='#ffcb62'
+ a.forEach((v,j)=>z.fillRect(j*25,130,22,-12-(v-lo)*110/Math.max(1,hi-lo)))
+ const c=$('wave').getContext('2d')
+ c.clearRect(0,0,1600,360);c.fillStyle='#7ef0ce'
+ for(let x=0;x<1600;x++){
+ const a=motion.subarray(x*30,x*30+30),lo=Math.min(...a)/100,hi=Math.max(...a)/100
+ c.fillRect(x,340-hi,1,1+Math.max(2,hi-lo))}
+ c.fillStyle='#ffcb62';c.fillRect(i*1596/1499,0,4,360)
+}
+function render(){
+ stop()
+ const hz=+$('hz').value,step=+$('slew').value
+ $('speed').textContent=hz+' Hz';$('delta').textContent=step
+ const ptr=api.render(+$('src').value,hz,+$('hold').value,+$('curve').value,step)
+ if(!ptr)throw Error('Rejected settings')
+ motion=new Int16Array(api.memory.buffer,api.values(),48000)
+ samples=new Int16Array(api.memory.buffer,ptr,48000).slice();draw()
+}
+$('knobs').oninput=render
+$('block').oninput=draw;render()
+</script></html>

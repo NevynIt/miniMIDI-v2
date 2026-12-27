@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three workers · miniMIDI</title>
+<style>
+body{background:#101b25;color:#eff4ed;font:17px/1.5 system-ui;margin:auto;max-width:900px;padding:4vw}a,h2{color:#83e9cb}a{margin-right:1em}h1{font-size:clamp(2rem,6vw,4rem);line-height:1;margin-bottom:.3em}
+button,select{font:inherit;background:#a2eed5;color:#14222c;padding:.45em;border:none;border-radius:6px;margin:3px;cursor:pointer}
+input{width:100%;accent-color:#83e9cb}output{color:#ffd191}article{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:1em 0}section,pre{background:#08121b;padding:1em;border-radius:10px;overflow-wrap:anywhere;white-space:pre-wrap}section{padding:8px;min-width:0;font-size:clamp(14px,3vw,18px)}.live{border-top:4px solid #83e9cb}.invalid{border-top:4px solid #ff945d}
+</style>
+<a href="../">∿ miniMIDI</a><a href="./">Stack Boot</a> R254 · FW-E05
+<h1>Take one worker offline</h1>
+<p>Explore recorded Cortex-M33 runs. Each worker has its own RAM. A failed worker loses its ticket. Watch the others play through the fault, then see the replacement join at frame 96.</p>
+<label>Worker <select><option>1</option><option selected>2</option><option>3</option></select></label>
+<label>Fault <select><option value="cold">Cold boot</option><option>halt</option><option>reset</option><option>copy</option><option selected>verify</option><option>stage</option><option>init</option><option>start</option></select></label>
+<article></article>
+<output aria-live="polite"></output>
+<input type="range" aria-label="Trace step" min="0">
+<button>Previous</button><button>Fault</button><button>Next</button><button>Rejoin</button>
+<pre></pre>
+<p>SWD counts simulated control operations. Runtime blocks use a separate local input fixture. Invalid means dispatch is blocked. A failed halt cannot confirm physical silence.</p>
+Stack Boot R205, R217, R236 · DSP-VM Pulse · Audio Buffers R207 · Probe Hub R204 · <a href="trace254.json">All traces</a>
+<script type="module">
+const data=await (await fetch('trace254.json')).json()
+const [node,fault]=document.querySelectorAll('select'),slider=document.querySelector('input')
+let rows,failed
+function draw(){
+ const i=+slider.value,r=rows[i]
+ document.querySelector('article').replaceChildren(...r.state.map((s,j)=>{
+ const card=document.createElement('section');card.className=s
+ card.textContent='N'+(j+1)+' · '+s+'\nTicket '+(r.generations[j]||'—')+'\nSWD '+r.swd[j]
+ return card}))
+ const line=x=>'N'+x.slot+' · '+x.op+' '+x.detail
+ document.querySelector('output').textContent=(i+1)+' / '+rows.length+' · '+line(r)
+ document.querySelector('pre').textContent=rows.slice(Math.max(0,i-5),i+1).map(line).join('\n')
+}
+function reset(){
+ rows=data[node.value+'-'+fault.value]
+ failed=rows.findIndex(x=>x.op==='invalid'&&x.detail!=='withdraw')
+ slider.max=rows.length-1;slider.value=failed;draw()
+}
+node.onchange=fault.onchange=reset;slider.oninput=draw
+document.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{slider.value=[+slider.value-1,failed,+slider.value+1,rows.length-1][i];draw()})
+reset()
+</script></html>

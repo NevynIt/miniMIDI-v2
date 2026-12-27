@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stack identities · miniMIDI</title>
+<style>
+body{background:#101b25;color:#eff4ed;font:17px/1.5 system-ui;margin:auto;max-width:980px;padding:4vw}a,h2{color:#83e9cb}a{margin-right:1em}h1{font-size:clamp(2rem,6vw,4rem);line-height:1;margin-bottom:.3em}
+button{font:inherit;background:#a2eed5;color:#14222c;padding:.45em .8em;border:none;border-radius:6px;margin:3px;cursor:pointer}
+section,pre{background:#071119;color:#def4fc;border:1px solid #476075;border-radius:10px;padding:14px;white-space:pre-wrap}pre{height:16em;overflow:auto}article{display:grid;gap:12px}output{color:#ffd191}@media(min-width:700px){article{grid-template-columns:1fr auto 1fr}}
+</style>
+<a href="../">∿ miniMIDI</a><a href="./">Stack Boot</a> R217 · FW-E04
+<h1>Two identical controllers</h1>
+<p>Both synthetic peers report 1209:0217. Remove board 1, reconnect it and try the old session. The empty slot leaves board 3 reachable. Each badge shows endpoint ID / generation.</p>
+<article><section><b>Board 1</b><p></p><button>Remove board</button><button>Attach board</button><button>Remove USB</button><button>Attach USB</button></section>
+<section>2 · Spacer</section>
+<section><b>Board 3</b><p></p><button>Remove board</button><button>Attach board</button><button>Remove USB</button><button>Attach USB</button></section></article>
+<h2>Replay a delayed operation</h2>
+<button>Old USB 1 message</button><button>Old USB 1 detach</button><button>Replay scenario</button>
+<p><output aria-live="polite"></output></p><pre></pre>
+Stack Boot · C11 registry running in WebAssembly · R204 Probe Hub · R209 USB Descriptors
+<script type=module>
+const mod=await WebAssembly.compile(await (await fetch('tree217.wasm')).arrayBuffer())
+const buttons=document.querySelectorAll('button'),log=document.querySelector('pre')
+let api
+function act(a){
+ const code=api.step(a),f=api.field,edits=[]
+ for(let i=0;i<f(0);i++)edits.push((f(1)?'+':'−')+f(5+i*2)+'/'+f(6+i*2))
+ for(const [i,p] of document.querySelectorAll('section p').entries()){
+ const bit=1<<(10*i)
+ p.textContent=f(3)&bit?('Online · '+(f(2)&(bit*2)?'MIDI + CDC':'USB absent')):'Empty'
+ }
+ const line=['Attach 1','USB 1 in','Remove 1','USB 1 out','Attach 3','USB 3 in','Remove 3','USB 3 out','Old message','Old detach'][a]+' · '+['OK','Invalid','Stale refused','Busy','Exhausted'][code]+' '+edits.join(' ')
+ document.querySelector('output').textContent=line
+ log.textContent=(line+'\n'+log.textContent).slice(0,4000)
+}
+function start(){api=new WebAssembly.Instance(mod).exports;log.textContent='';[0,1,4,5].forEach(act)}
+start()
+;[2,0,3,1,6,4,7,5,8,9].forEach((a,i)=>buttons[i].onclick=()=>act(a))
+buttons[10].onclick=()=>{start();[2,0,1,8,9].forEach(act)}
+</script></html>

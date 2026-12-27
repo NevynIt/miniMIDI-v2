@@ -798,6 +798,61 @@ details p {margin:10px 0}
   #rack-route {font-size:12px;margin:0}
   .rack-bridge strong {font-size:13px}
 }
+#r278 {background:#132822;color:#f6f4ea;padding:clamp(16px,3vw,34px);border-radius:18px;margin:3rem 0}
+#r278 small {display:block;font:13px var(--mono);color:#bfdbcb;margin:12px 0}
+#r278 label {display:block;margin:16px 0}
+#r278 svg {display:block;width:100%;background:#091a16}
+#r278 input {display:block;width:100%;accent-color:var(--lime)}
+#r278 select {font:inherit;border-radius:6px;padding:5px}
+#r275 {padding:clamp(16px,3vw,34px);margin:3rem 0;background:#142b25;color:#fafaf2;border-radius:20px}
+#r275 small {display:block;font:13px/1.5 var(--mono);color:#bfdbcb;margin:12px 0}
+#r275 .loads {display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:20px 0}
+#r275 select {display:block;font:inherit;color:var(--ink);background:var(--paper);border-radius:8px;padding:6px}
+#r275 input {accent-color:#cafa81}
+#r275 input[type=range] {width:75%;vertical-align:middle;margin:16px}
+#r275 svg {width:100%;display:block;background:#0b1c19;margin:14px 0}
+#r275 details {color:inherit}
+#r280 {background:#162923;color:var(--paper);border-radius:18px;padding:clamp(16px,3vw,34px);margin:3rem 0}
+#r280 small {display:block;font:13px/1.5 var(--mono);color:#bfdbcb;margin:12px 0}
+#r280 .choices {display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:18px 0}
+#r280 select,#r280 button {font:inherit;background:var(--paper);color:var(--ink);border-radius:8px;max-width:100%;padding:8px}
+#r280 button:first-child {background:var(--lime)}
+#r280 svg {display:block;width:100%;background:#10201a;border-radius:12px;margin:12px 0}
+#r280 details {color:inherit;margin:18px 0}
+#r280 details p {margin:12px 0}
+#r237 {margin:3rem 0;background:var(--ink);color:var(--paper);padding:clamp(16px,3vw,34px);border-radius:18px}
+#r237 small {display:block;margin:12px 0;color:#bfd6ca;font:13px var(--mono)}
+#r237 .cases,#r237 .takes {display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+#r237 button {background:var(--paper);color:var(--ink);padding:10px}
+#r237 button:hover {background:var(--lime)}
+#r237 input {width:100%;display:block;accent-color:var(--lime)}
+#r237 .takes div {flex:1 1 270px;background:#324740;padding:16px;border-radius:12px;font:14px/1.7 var(--mono)}
+#r237 strong {color:var(--lime)}
+#r219 {margin:3rem 0;padding:clamp(12px,3vw,32px);border:1px solid #9faea5;border-radius:18px}
+#r219 small {font:13px var(--mono);color:var(--green)}
+#r219 select {font:inherit;max-width:100%;margin:16px 0;padding:6px;border-radius:6px}
+#r219 .blocks {display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin:6px 0 20px}
+#r219 button {display:grid;padding:4px 1px;gap:3px;font:13px var(--mono);color:white;background:var(--ink);justify-content:stretch}
+#r219 button[aria-pressed=true] {outline:3px solid #b44222;outline-offset:1px}
+#r219 span {background:var(--lime);padding:4px 0;color:var(--ink);border-radius:4px}
+#r219 [data-code="1"] {background:#d5d9d4}
+#r219 [data-code="2"] {background:var(--red)}
+#r219 .cause {margin:8px 0 14px}
+@media(max-width:800px){#r219 .blocks{grid-template-columns:repeat(10,1fr);row-gap:10px}}
+#r207 {margin:3rem 0;padding:clamp(14px,3vw,32px);border-radius:18px;background:var(--ink);color:var(--paper)}
+#r207 small {display:block;font:13px/1.5 var(--mono);color:#c1d6ce;margin-top:12px}
+#r207 h2 {margin:8px 0}
+#r207 .cells {display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:20px 0;font:13px var(--mono)}
+#r207 .cells div {background:#324740;text-align:center;padding:12px 0;border-radius:8px}
+#r207 .cells strong {display:block;margin:10px 0;font-size:clamp(13px,2vw,20px)}
+#r207 .cells [data-offset="0"] {background:var(--lime);color:var(--ink)}
+#r207 .cells [data-offset="3"] {outline:2px solid var(--red)}
+#r207 .steps {display:flex;align-items:center;gap:12px;margin-bottom:16px}
+#r207 label {flex:1;min-width:0}
+#r207 input {display:block;width:100%;accent-color:var(--lime)}
+#r207 button {background:var(--paper);color:var(--ink);padding:10px}
+#r207 button:disabled {opacity:.55}
+@media(max-width:720px){#r207 .cells {grid-template-columns:repeat(4,1fr)}}
 .r109-link {background:#f5d6ef}
 #r109 {border-top:1px solid var(--line);padding:28px 0 42px;scroll-margin-top:12px}
 #r109 a {color:var(--green);font-weight:600;text-underline-offset:4px}

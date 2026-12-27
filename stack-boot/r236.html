@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prepared image · miniMIDI</title>
+<style>
+body{background:#101b25;color:#eff4ed;font:17px/1.5 system-ui;margin:auto;max-width:780px;padding:4vw}a,h2{color:#83e9cb}a{margin-right:1em}h1{font-size:clamp(2rem,6vw,4rem);line-height:1;margin-bottom:.3em}
+select,button{font:inherit;background:#a2eed5;color:#14222c;padding:.45em;border:none;border-radius:6px;margin:3px;cursor:pointer;max-width:100%}
+input{width:100%;accent-color:#83e9cb}output{color:#ffd191;font-size:1.25em}li{padding:.2em .6em;border-left:3px solid #476075}li.active{background:#234952;border-color:#83e9cb}
+</style>
+<a href="../">∿ miniMIDI</a><a href="./">Stack Boot</a> R236 · FW-E02-LOAD
+<h1>Follow a prepared image</h1>
+<p>Scrub eight recorded Arm runs. The first two attempts deliberately fail. At frame 64 the context port switches to B. Direct wiring stays on A.</p>
+<label>Target, binding and SRAM base <select></select></label>
+<p><output aria-live="polite"></output></p>
+<input aria-label="Trace step" type="range" min="0" max="12" value="10">
+<button>Previous</button><button>Next</button>
+<ol></ol>
+<p>Unicorn replay · Stack Boot loader · Audio Buffers R207 arena · DSP-VM R234 images and R213 samples · Probe Hub R204 clock. Peaks are digital samples. No hardware timing.</p>
+<a href="trace236.json">Trace JSON</a>
+<script type="module">
+const data=await (await fetch('trace236.json')).json()
+const sel=document.querySelector('select'),step=document.querySelector('input'),list=document.querySelector('ol')
+for(const key of Object.keys(data))sel.add(new Option(key,key))
+function render(){
+ const rows=data[sel.value]
+ document.querySelector('output').textContent=rows[step.value]
+ list.replaceChildren(...rows.map((row,i)=>{
+ const li=document.createElement('li');li.textContent=row
+ if(i===+step.value)li.className='active'
+ return li}))
+}
+sel.onchange=step.oninput=render
+document.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{step.value=+step.value+(i?1:-1);render()})
+render()
+</script></html>

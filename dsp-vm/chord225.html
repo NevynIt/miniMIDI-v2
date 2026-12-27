@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chord relay · miniMIDI</title>
+<style>
+body{background:#0b141f;color:#edf6ff;font:17px system-ui;max-width:800px;margin:auto;padding:5vw}
+header,section,label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+a,small,output{color:#7ef0ce}a{text-decoration:none;font-weight:bold}
+h1{font-size:clamp(42px,8vw,82px);margin:10px 0;letter-spacing:-.05em}
+button,select{color:inherit;background:#20374c;border:1px solid #47708f;padding:12px;border-radius:12px;cursor:pointer}
+pre{background:#102537;border-radius:14px;padding:12px;line-height:1.55;font-size:clamp(12px,3vw,16px)}
+input{accent-color:#7ef0ce;flex:1;min-width:40px}label{margin:18px 0}output{min-width:34px}
+article{margin-top:50px}p{line-height:1.55;color:#c4d5e8}
+</style>
+<header><a href="../">▥ miniMIDI</a><button id="sound">Enable sound</button></header>
+<article><small>R225　 /　 MIDI　 /　 48 kHz</small><h1>Chord relay</h1>
+<p>Two players, one split. The first sends C♯4, then the second adds a low C. Transpose, snap down to C major and stack intervals. The split uses the original key.</p>
+<section><strong>Four windows</strong><button id="play">Play phrase</button></section>
+<div id="knobs">
+<label>Harmony<select id="extra"><option value="0">Single</option><option value="1">Major third</option><option value="2" selected>Major triad</option></select></label>
+<label>Shift<input id="shift" type="range" min="-12" max="12" value="0"><output id="semi"></output></label>
+<label>Split key<input id="split" type="range" min="40" max="72" value="60"><output id="note"></output></label>
+</div>
+<pre id="trace" aria-live="polite"></pre>
+<p>At 500 ms the settings reset before a zero-velocity Note On arrives. The original chord still lifts. At 750 ms the second player releases with velocity 54. CC1 becomes inverted CC74 on both outputs.</p>
+<p>R225 · Live C transform in WebAssembly. A browser synth plays the resulting notes. Times label whole windows.</p>
+<a href="demos.html">← DSP Lab</a></article>
+<script type="module">
+const $=id=>document.getElementById(id)
+const api=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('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'),c=>c.charCodeAt(0)))).exports
+api._initialize()
+let ctx,source,on=false
+function stop(){if(source){source.stop();source.disconnect();source=null}$('play').textContent='Play phrase'}
+function enable(v){on=v;if(!v)stop();$('sound').textContent=v?'Mute sound':'Enable sound';$('play').disabled=!v}
+const key='minimidi.sound'
+function restore(){try{enable(localStorage.getItem(key)==='on')}catch{enable(on)}}
+restore()
+addEventListener('pageshow',restore)
+addEventListener('pagehide',stop)
+addEventListener('storage',e=>{if(!e.key||e.key===key)restore()})
+$('sound').onclick=()=>{enable(!on);try{localStorage.setItem(key,on?'on':'off')}catch{}}
+$('play').onclick=()=>{
+ if(source)return stop()
+ ctx??=new AudioContext();ctx.resume()
+ const buf=ctx.createBuffer(1,48000,48000),pcm=buf.getChannelData(0)
+ const held=new Map()
+ for(const [t,d,c,status,k,v] of rows){
+   const id=d*128+k,kind=status&240
+   if(kind===144){
+     if(!held.has(id))held.set(id,[])
+     held.get(id).push([t*12000,v])
+   }else if(kind===128){
+     const [a,vol]=held.get(id).shift(),end=t*12000
+     const f=440*2**((k-69)/12)*2*Math.PI/48000
+     for(let i=a;i<end+2400;i++){
+       const env=Math.min(1,(i-a)/250,(end+2400-i)/2400)
+       pcm[i]+=vol/1600*env*(Math.sin(f*(i-a))+d*.22*Math.sin(2*f*(i-a)))
+     }
+   }
+ }
+ const s=source=ctx.createBufferSource();s.buffer=buf;s.connect(ctx.destination)
+ s.onended=()=>{if(source===s)stop()};s.start();$('play').textContent='Stop'
+}
+let rows
+function render(){
+ stop();rows=[]
+ const shift=+$('shift').value,split=+$('split').value
+ $('semi').textContent=shift;$('note').textContent=split
+ const ptr=api.render(61,shift+12,+$('extra').value,split)
+ if(!ptr)throw Error('Rejected rule')
+ const data=new Uint8Array(api.memory.buffer,ptr,660)
+ for(let t=0;t<4;t++)for(let j=1;j<=data[t*165];j++){
+   const p=t*165+j*5
+   rows.push([t,...data.slice(p,p+5)])
+ }
+ $('trace').textContent='  ms   Out   Event  Key  Value\n'+rows.map(([t,d,c,s,k,v])=>
+ String(t*250).padStart(4)+'    '+(d?'B':'A')+'    '+({144:'ON ',128:'OFF',176:'CC '})[s&240]+'    '+k+'    '+v).join('\n')
+}
+$('knobs').oninput=render;render()
+</script></html>

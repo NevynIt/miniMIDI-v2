@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last touch · miniMIDI</title>
+<style>
+body{background:#0b141f;color:#edf6ff;font:17px system-ui;max-width:800px;margin:auto;padding:5vw}
+header,section,label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+a,small,output{color:#7ef0ce}a{text-decoration:none;font-weight:bold}
+h1{font-size:clamp(42px,8vw,82px);margin:10px 0;letter-spacing:-.05em}
+button,select{color:inherit;background:#20374c;border:1px solid #47708f;padding:12px;border-radius:12px;cursor:pointer}
+pre{background:#102537;border-radius:14px;padding:12px;line-height:1.55;font-size:clamp(11px,3vw,16px)}
+input{accent-color:#7ef0ce;flex:1;min-width:40px}label{margin:18px 0}output{min-width:34px}
+article{margin-top:50px}p{line-height:1.55;color:#c4d5e8}
+</style>
+<header><a href="../">▥ miniMIDI</a><button id="sound">Enable sound</button></header>
+<article><small>R224　 /　 VALUES　 /　 48 kHz</small><h1>Last touch</h1>
+<p>A score, a knob and CC74 write in the same frame. Swap the last two. The knob sets all three controls. CC74 changes only colour.</p>
+<section><strong>Five snapshots</strong><button id="play">Play snapshots</button></section>
+<div id="knobs">
+<label>Last writer<select id="order"><option value="0">CC74</option><option value="1">Knob</option></select></label>
+<label>Knob<input id="knob" type="range" min="0" max="127" value="112"><output id="k"></output></label>
+<label>CC74<input id="cc" type="range" min="0" max="127" value="32"><output id="c"></output></label>
+<label>First transfer<select id="partial"><option value="0">Complete</option><option value="1">Omit pan</option></select></label>
+</div>
+<pre id="trace" aria-live="polite"></pre>
+<p id="status"></p>
+<p>The last two rows show a simulated second board. Try omitting pan. The whole update waits for a complete retry. A duplicate revision has no effect.</p>
+<p>R224 · C bank in WebAssembly, using R05 sweep values. Units are hundredths of a percent. The preview stretches each snapshot to one beat so you can hear colour, echo feedback and stereo pan.</p>
+<a href="demos.html">← DSP Lab</a></article>
+<script type="module">
+const $=id=>document.getElementById(id)
+const api=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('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'),c=>c.charCodeAt(0)))).exports
+api._initialize()
+let ctx,source,on=false
+function stop(){if(source){source.stop();source.disconnect();source=null}$('play').textContent='Play snapshots'}
+function enable(v){on=v;if(!v)stop();$('sound').textContent=v?'Mute sound':'Enable sound';$('play').disabled=!v}
+const key='minimidi.sound'
+function restore(){try{enable(localStorage.getItem(key)==='on')}catch{enable(on)}}
+restore()
+addEventListener('pageshow',restore)
+addEventListener('pagehide',stop)
+addEventListener('storage',e=>{if(!e.key||e.key===key)restore()})
+$('sound').onclick=()=>{enable(!on);try{localStorage.setItem(key,on?'on':'off')}catch{}}
+$('play').onclick=()=>{
+ if(source)return stop()
+ ctx??=new AudioContext();ctx.resume()
+ const buf=ctx.createBuffer(2,96000,48000)
+ rows.forEach(([, ,colour,feedback,pan],i)=>{
+  for(let ch=0;ch<2;ch++){
+   const pcm=buf.getChannelData(ch),gain=.13*Math.sqrt((10000+(ch?pan:-pan))/20000)
+   for(let j=0;j<19200;j++){
+    const a=2*Math.PI*330*j/48000,at=i*19200+j
+    const pluck=gain*Math.sin(a+colour/1600*Math.sin(2*a))*Math.min(1,j/100)*Math.exp(-j/2000)
+    pcm[at]=pluck+(j>=4800?pcm[at-4800]*feedback/10000:0)
+    if(j>=18960)pcm[at]*=(19200-j)/240
+   }
+  }
+ })
+ const s=source=ctx.createBufferSource();s.buffer=buf;s.connect(ctx.destination)
+ s.onended=()=>{if(source===s)stop()};s.start();$('play').textContent='Stop'
+}
+let rows
+function render(){
+ stop()
+ const knob=+$('knob').value,cc=+$('cc').value
+ $('k').textContent=knob;$('c').textContent=cc
+ const ptr=api.render(knob,cc,+$('order').value,+$('partial').value)
+ if(!ptr)throw Error('Rejected controls')
+ rows=Array.from({length:5},(_,i)=>Array.from(new Int32Array(api.memory.buffer,ptr+24*i,6)))
+ $('trace').textContent='Source    Rev  Colour  Echo    Pan\n'+rows.map(([rev,w,a,b,c],i)=>
+ (i===4?'Retry':i===3?'Peer':['Init','Score','Knob','CC74'][w]).padEnd(10)+rev+String(a).padStart(9)+String(b).padStart(6)+String(c).padStart(7)).join('\n')
+ $('status').textContent=rows[3][5]?'Incomplete · peer kept revision 1. Retry applied.':'Complete · peer applied revision 2. Duplicate ignored.'
+}
+$('knobs').oninput=render;render()
+</script></html>

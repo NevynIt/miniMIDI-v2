@@ -1,0 +1,87 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>XY controls · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{max-width:980px;margin:auto;padding:22px;background:#f6f5ee;color:#153732;font:16px/1.5 system-ui}
+header,section,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+a{color:#036458}.brand{font-weight:bold;font-size:20px;text-decoration:none;color:inherit}svg{vertical-align:middle}
+header{border-bottom:1px solid #becac6;padding-bottom:14px}h1{font-size:clamp(30px,5vw,56px);letter-spacing:-.05em;line-height:1;margin-bottom:12px}
+button,select{cursor:pointer;background:white;font:inherit;color:inherit;border:1px solid #9faeaa;border-radius:8px;padding:8px 12px}
+[aria-pressed=true]{background:#006656;color:white}section{justify-content:start;margin:20px 0}
+article{background:#102927;color:#e5fff9;border-radius:16px;padding:20px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:22px}#pad{position:relative;touch-action:none;cursor:crosshair;aspect-ratio:1.35;overflow:hidden;border-radius:10px;background:linear-gradient(90deg,transparent 49.8%,#618780 50%,transparent 50.2%),linear-gradient(transparent 49.8%,#618780 50%,transparent 50.2%),#1d4543}
+#dot{position:absolute;height:22px;width:22px;transform:translate(-50%,-50%);border-radius:50%;background:#ffbf61;box-shadow:0 0 15px #ffa54980}
+#values{font:600 19px monospace;color:#ffcf80}pre{height:180px;overflow:auto;background:#102927;padding:14px;color:#a6f5da;border-radius:10px;font:14px/1.6 monospace;white-space:pre-wrap}
+input[type=range]{width:100%;accent-color:#006656}small{display:block;margin:20px 0}h2{font-size:17px}
+@media(max-width:720px){main{grid-template-columns:100%}}
+</style>
+<header><a class=brand href="../../" aria-label="miniMIDI Labs"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path stroke="#ec4134" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg> miniMIDI</a><a href="../">APC lab</a><button id=sound>Enable sound</button></header>
+<h1>From movement to MIDI</h1>
+<p>Drag the pad, then let go. Compare a spring return with Hold. Press the computer’s C key to hear the note with sound enabled. The axes send CC only.</p>
+<main><article>
+<h2>Touchpad · X 74 / Y 01</h2>
+<div id=pad aria-label="XY touchpad"><i id=dot></i></div>
+<section><output id=values>Loading…</output><label><input id=hold type=checkbox> Hold</label></section>
+<p>Mouse · relative counts</p>
+<button id=left>−8 X</button> <button id=right>+8 X</button>
+</article><div>
+<h2>Gamepad · absolute axes</h2>
+<label>Horizontal <input id=x type=range min=0 max=65535 value=32768></label>
+<label>Vertical · inverted <input id=y type=range min=0 max=65535 value=32768></label>
+<section><button id=key aria-pressed=false>Latch C4</button><button id=reset>Disconnect &amp; rejoin</button></section>
+<h2>Frame · input events → MIDI hex</h2>
+<pre id=log tabindex=0></pre><output id=status></output></div></main>
+<small>Hold changes restart the virtual session. Each axis ignores ±2048 counts at centre. Disconnect resets both axes and releases C4. No USB access. FW-I05 · R210 controls · R224 values · R207 memory · R204 clock · NevynIt <a href="./LICENSE">MIT license</a></small>
+<script src="../preview.js"></script>
+<script type=module>
+const $=id=>document.getElementById(id),preview=ApcPreview(),voice=preview.instrument()
+async function run(){
+ const {instance:{exports:w}}=await WebAssembly.instantiate(await (await fetch('./mapper.wasm')).arrayBuffer())
+ const get=w.readout,pad=$('pad'),lines=[]
+ let pointer=null,down=false
+ function draw(){
+  $('values').textContent='X '+get(0)+' · Y '+get(1)
+  $('dot').style.left=get(0)*100/127+'%'
+  $('dot').style.top=(127-get(1))*100/127+'%'
+  $('key').setAttribute('aria-pressed',!!get(2))
+  $('status').textContent='Session '+get(10)+' · revision '+get(3)
+ }
+ function input(k,id=0,x=0,y=0,touch=0){
+  if(!w.send(k,id,x,y,touch))throw Error('Report refused')
+  const messages=[]
+  for(let i=0;i<get(5);i++){
+   const m=get(i+6), bytes=[m>>16,m>>8&255,m&255]
+   voice.midi({cable:0,bytes})
+   messages.push(bytes.map(x=>x.toString(16).padStart(2,'0')).join(' '))
+  }
+  lines.unshift(get(9)+' · '+get(4)+' → '+(messages.join(' / ')||'unchanged'))
+  lines.length=Math.min(12,lines.length)
+  $('log').textContent=lines.join('\n');$('log').scrollTop=0;draw()
+ }
+ function reconnect(){
+  pointer=null;down=false
+  if(get(10))input(8)
+  if(!w.start(+$('hold').checked))throw Error('Session failed')
+  $('x').value=$('y').value=32768;draw()
+ }
+ function move(e){
+  if(e.pointerId!==pointer)return
+  const r=pad.getBoundingClientRect(),axis=v=>Math.round(65535*Math.max(0,Math.min(1,v)))
+  input(5,0,axis((e.clientX-r.left)/r.width),axis((e.clientY-r.top)/r.height),1)
+ }
+ pad.onpointerdown=e=>{if(pointer===null){pointer=e.pointerId;pad.setPointerCapture(pointer);move(e)}}
+ pad.onpointermove=move
+ pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{
+  if(e.pointerId===pointer){pointer=null;input(5)}
+ }
+ $('x').oninput=e=>input(4,0,+e.target.value)
+ $('y').oninput=e=>input(4,1,+e.target.value)
+ $('left').onclick=()=>input(3,0,-8)
+ $('right').onclick=()=>input(3,0,8)
+ $('key').onclick=()=>input(1,0,+!get(2))
+ window.onkeydown=e=>{if(e.code==='KeyC'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey){down=true;input(1,0,1)}}
+ window.onkeyup=e=>{if(down&&e.code==='KeyC'){down=false;input(1)}}
+ $('reset').onclick=$('hold').onchange=window.onblur=window.onpagehide=reconnect
+ reconnect()
+}
+run().catch(e=>$('status').textContent=e.message)
+</script></html>

@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switch performances · miniMIDI</title>
+<style>
+body{background:#101b25;color:#eff4ed;font:17px/1.5 system-ui;margin:auto;max-width:900px;padding:4vw}a,h2{color:#83e9cb}a{margin-right:1em}h1{font-size:clamp(2rem,6vw,4rem);line-height:1;margin-bottom:.3em}
+button{font:inherit;background:#a2eed5;color:#14222c;padding:.45em;border:none;border-radius:6px;margin:3px;cursor:pointer}
+input{width:100%;accent-color:#83e9cb}output{color:#ffd191;font-size:1.15em}pre{padding:1em;background:#08121b;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:10px}
+</style>
+<a href="../">∿ miniMIDI</a><a href="./">Stack Boot</a> R255 · FW-E09
+<h1>One address, two plans</h1>
+<p>Scrub the recorded Cortex-M33 run. Context and Direct both occupy 0x20001000. Selecting the next plan leaves the current performance live until stop. Watch the port code hash change at load.</p>
+<button>Live load refusal</button><button>Stop</button><button>Load Direct</button><button>Stale epoch</button><button>First Direct block</button>
+<p><output aria-live="polite"></output></p>
+<input aria-label="Trace step" type="range" min="0" max="38" value="13">
+<button>Previous</button><button>Next</button>
+<pre></pre>
+<p>Writes count emulator stores to the image arena, including state and sinks. The replay checks executable ranges separately. Peaks are digital samples. Timer ticks are synthetic.</p>
+Stack Boot R236 · Virtual Rig R214 · DSP-VM R234 and R213 · Audio Buffers R207 · Probe Hub R204 · <a href="trace255.json">Raw trace</a>
+<script type="module">
+const data=await (await fetch('trace255.json')).json()
+const slider=document.querySelector('input'),buttons=document.querySelectorAll('button')
+function draw(){
+ const i=+slider.value,r=data[i],names=['—','Context','Direct','Wrong CPU']
+ const [op,id,e,f]=r.command
+ const action=['Select '+(names[id]||id),'Stop','Load','Init','Ready','Start','Dispatch'][op]
+ const result=['OK','Missing plan','Wrong plan','Wrong phase','Stale or stopped','Invalid tick'][r.status]
+ document.querySelector('output').textContent=(i+1)+' / '+data.length+' · '+action+(op>=5?' E'+e+' frame '+f:'')+' · '+result
+ document.querySelector('pre').textContent=[
+ 'Phase      '+['Empty','Bound','Initialized','Ready','Live','Stopped'][r.phase],
+ 'Loaded     '+names[r.loaded],
+ 'Pending    '+names[r.pending],
+ 'Epoch      '+r.epoch,
+ 'Scheduler  '+(r.phase===4?'next frame '+r.next:'closed'),
+ 'Port hash  '+r.port,
+ 'Writes     '+r.writes,
+ 'Block peak '+(r.peak??'—')].join('\n')
+}
+slider.oninput=draw
+buttons.forEach((b,i)=>b.onclick=()=>{slider.value=i<5?[13,17,19,22,26][i]:+slider.value+(i===5?-1:1);draw()})
+draw()
+</script></html>

@@ -1,0 +1,69 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>Key lights · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{max-width:980px;margin:auto;padding:22px;background:#f6f5ee;color:#153732;font:16px/1.5 system-ui}
+header,section,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+a{color:#036458}.brand{font-weight:bold;font-size:20px;text-decoration:none;color:inherit}svg{vertical-align:middle}
+header{border-bottom:1px solid #becac6;padding-bottom:14px}h1{font-size:clamp(30px,5vw,56px);letter-spacing:-.05em;line-height:1;margin-bottom:12px}
+button,select{cursor:pointer;background:white;font:inherit;color:inherit;border:1px solid #9faeaa;border-radius:8px;padding:8px 12px}
+[aria-pressed=true]{background:#006656;color:white}section{justify-content:start;margin:20px 0}
+article{background:#102927;color:#e5fff9;border-radius:16px;padding:20px}
+h2{font-size:16px;font-weight:500;display:flex;justify-content:space-between;gap:10px}
+.grid{display:grid;gap:2px}.grid i{background:#38504d;border-radius:3px;height:40px}
+#strip{gap:1px}#strip i{height:26px}.row>div{flex:1;min-width:215px}.row i{height:auto;aspect-ratio:1}
+pre{height:150px;overflow:auto;background:#081c1b;padding:12px;color:#99ebce}small{display:block;margin:18px 0}
+</style>
+<header><a class=brand href="../../" aria-label="miniMIDI Labs"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path stroke="#ec4134" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg> miniMIDI</a><a href="../">APC lab</a></header>
+<main><h1>One key, two octaves</h1>
+<p>Transpose +12 with Sustain down. Release the key and watch the higher note stay lit until you lift the pedal.</p>
+<section><select id=pitch aria-label="Physical key"></select>
+<button id=press>1 · Press key</button><button id=release>2 · Release key</button><button id=up>3 · Lift pedal</button></section>
+<article>
+<h2>Physical · 25 keys <span id=physical></span></h2><div class=grid id=keys></div>
+<h2>Sounding · 88 keys <span id=sounding></span></h2><div class=grid id=strip></div>
+<section><label><input type=checkbox id=reverse> Reverse 88 keys</label><label><input type=checkbox id=layer> Show second layer in blue</label></section>
+<div class=row>
+<div><h2>8 × 8 · GRB snake</h2><div class=grid id=grid></div></div>
+<div><h2>APC · MIDI pads</h2><div class=grid id=pads></div></div>
+<div><h2>USB MIDI · cable 1</h2><pre tabindex=0 id=log></pre><output id=status>Loading renderer…</output></div>
+</div></article>
+<p>The log shows changes only. The first draw sends all 55 lamps. Each line contains a packet header, Note On, lamp number and palette index in hex. Changing the strip direction alone sends nothing.</p>
+<small>FW-I04 · Silent software replay · R211 pixels and R209 MIDI · NevynIt · R09 Akai MK2 palette via GridPico · <a href="./LICENSE">MIT license</a> · <a href="./GRIDPICO-LICENSE">GridPico notice</a></small></main>
+<script type=module>
+const $=id=>document.getElementById(id), notes='C C♯ D D♯ E F F♯ G G♯ A A♯ B'.split(' ')
+notes.forEach((n,i)=>$('pitch').add(new Option(n+'4',60+i)))
+const buttons=['press','release','up']
+function cells(id,n,w){
+ const el=$(id);el.style.gridTemplateColumns='repeat('+w+',1fr)'
+ return Array.from({length:n},()=>el.appendChild(document.createElement('i')))
+}
+const pixels=[cells('keys',25,25),cells('strip',88,88),cells('grid',64,8)], pads=cells('pads',40,8)
+let stage=0
+try{
+ const {instance:{exports:w}}=await WebAssembly.instantiate(await (await fetch('./lights.wasm')).arrayBuffer())
+ w.start()
+ function draw(){
+ const key=+$('pitch').value, rev=$('reverse').checked
+ if(!w.show(stage,key,+rev,+$('layer').checked))throw Error('Invalid view')
+ buttons.forEach((id,i)=>$(id).setAttribute('aria-pressed',i===stage))
+ $('physical').textContent=stage?'Off':notes[key-60]+'4 · '+(key-47)
+ $('sounding').textContent=stage===2?'Off':notes[key-60]+'5 · '+(rev?97-key:key-8)
+ pixels.forEach((row,i)=>row.forEach((el,j)=>{
+ const c=w.color(i,j);el.style.background=c?'#'+c.toString(16).padStart(6,'0'):''
+ }))
+ const log=[]
+ for(let n;n=w.refresh();){
+ if(n>8||log.length>=55)throw Error('Feedback failure')
+ for(let j=0;j<n;j++){
+ const m=w.lamp(j), pad=(m>>8)&255
+ log.push(m.toString(16).padStart(8,'0').match(/../g).join(' '))
+ if(pad<40)pads[32-8*Math.floor(pad/8)+pad%8].style.background=(m&255)?'#'+w.rgb(m&255).toString(16).padStart(6,'0'):''
+ }
+ }
+ $('log').textContent=log.join('\n')||'No changes'
+ $('status').textContent=log.length+' packets'
+ }
+ buttons.forEach((id,i)=>$(id).onclick=()=>{stage=i;draw()})
+ document.onchange=draw;draw()
+}catch(e){$('status').textContent=e.message;throw e}
+</script></html>

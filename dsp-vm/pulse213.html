@@ -1,0 +1,350 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Pulse • miniMIDI</title>
+<style>
+body{background:#101820;color:#eef6fa;font:16px/1.5 system-ui;max-width:760px;margin:4vh auto;padding:16px}
+a,output,b{color:#70edca} select,button{padding:10px;font:inherit;background:#70edca;border:0;border-radius:8px}
+section{padding:16px;background:#1a2934;border-radius:14px;margin:16px 0}
+canvas,input{width:100%;accent-color:#70edca}td{padding:4px;font:14px monospace}small{color:#ffcb86}
+</style>
+<a href="../">▥ miniMIDI</a>　 DSP Lab / R213
+<h1>One pulse, two chips</h1>
+<label>Inspect an Arm object <select id=cpu><option value=cortex-m0plus>Cortex-M0+</option><option value=cortex-m33>Cortex-M33</option></select></label>
+<section><b id=sizes></b><p id=ram></p>
+<table><caption>Relocations within .text</caption><tbody id=rel></tbody></table></section>
+<h2>Attack → release</h2>
+<p>Drag through four blocks. The note ends at frame 64. The envelope keeps ringing.</p>
+<section><canvas id=plot width=720 height=176></canvas>
+<input type=range aria-label="Frame" min=0 max=127 value=64 id=cursor>
+<output id=value></output></section>
+<button id=replay>Run WASM again</button> <span id=result></span>
+<p><small>Silent trace · 48 kHz · 32 frames per block</small></p>
+The selector shows cross-compiled object metadata. The waveform runs the same C++ source in WebAssembly. Arm timing and placement remain unqualified. Built from the R204 runner and R35 envelope.
+<script>
+const pkg={
+  "abi": "AAPCS32-soft-Thumb-LE",
+  "binding": "offline-REL",
+  "format": "miniMIDI.T02/1",
+  "fw": 1,
+  "lifecycle": {
+    "init": "init213",
+    "pb": "pulse213",
+    "stop": "stop213"
+  },
+  "limits": {
+    "calls": 1,
+    "events": 4,
+    "frames": 32,
+    "heap": 0,
+    "qualified": false,
+    "voices": 1
+  },
+  "module": "pulse213",
+  "requires": {
+    "envelope": "R35/1"
+  },
+  "state": {
+    "align": 4,
+    "bytes": 140
+  },
+  "variants": {
+    "cortex-m0plus": {
+      "envelope": {
+        "exports": {
+          "envelope": {
+            "bytes": 70,
+            "offset": 0,
+            "section": ".entry.amp",
+            "thumb": true
+          }
+        },
+        "imports": [],
+        "object_sha256": "7e11176a1c5f8f4cf6e6ce41d94b29abc5faa8a4153fe441417bb1ccf25ea636",
+        "relocations": [],
+        "sections": {
+          ".entry.amp": {
+            "align": 2,
+            "bytes": 70,
+            "flags": 6,
+            "hex": "80238268f0b51b0115009c4644688035c7682368002f11d02033634501d980231b0100268f5f23607b431768db12fb1808c202319542ebd12020f0bd1f007e1eb741db1bede7"
+          }
+        }
+      },
+      "isa": "v6S-M",
+      "voice": {
+        "exports": {
+          "blocks213": {
+            "bytes": 4,
+            "offset": 0,
+            "section": ".bss",
+            "thumb": false
+          },
+          "init213": {
+            "bytes": 20,
+            "offset": 24,
+            "section": ".text",
+            "thumb": true
+          },
+          "pulse213": {
+            "bytes": 224,
+            "offset": 44,
+            "section": ".text",
+            "thumb": true
+          },
+          "step213": {
+            "bytes": 4,
+            "offset": 0,
+            "section": ".data",
+            "thumb": false
+          },
+          "stop213": {
+            "bytes": 24,
+            "offset": 0,
+            "section": ".text",
+            "thumb": true
+          },
+          "wave213": {
+            "bytes": 16,
+            "offset": 0,
+            "section": ".rodata",
+            "thumb": false
+          }
+        },
+        "imports": [
+          "envelope"
+        ],
+        "object_sha256": "17268b25aed406721c048d7292a9eb36acda8b0f314c2ef5de849070db79304a",
+        "relocations": [
+          {
+            "addend": -4,
+            "offset": 32,
+            "section": ".text",
+            "symbol": "stop213",
+            "type": "R_ARM_THM_CALL"
+          },
+          {
+            "addend": 0,
+            "offset": 40,
+            "section": ".text",
+            "symbol": ".bss",
+            "type": "R_ARM_ABS32"
+          },
+          {
+            "addend": -4,
+            "offset": 238,
+            "section": ".text",
+            "symbol": "envelope",
+            "type": "R_ARM_THM_CALL"
+          },
+          {
+            "addend": 0,
+            "offset": 256,
+            "section": ".text",
+            "symbol": ".data",
+            "type": "R_ARM_ABS32"
+          },
+          {
+            "addend": 0,
+            "offset": 260,
+            "section": ".text",
+            "symbol": ".rodata",
+            "type": "R_ARM_ABS32"
+          },
+          {
+            "addend": 0,
+            "offset": 264,
+            "section": ".text",
+            "symbol": ".bss",
+            "type": "R_ARM_ABS32"
+          }
+        ],
+        "sections": {
+          ".bss": {
+            "align": 4,
+            "bytes": 4,
+            "flags": 3,
+            "hex": null
+          },
+          ".data": {
+            "align": 4,
+            "bytes": 4,
+            "flags": 3,
+            "hex": "01000000"
+          },
+          ".rodata": {
+            "align": 2,
+            "bytes": 16,
+            "flags": 2,
+            "hex": "0000b80b7017b80b000048f490e848f4"
+          },
+          ".text": {
+            "align": 4,
+            "bytes": 268,
+            "flags": 6,
+            "hex": "002302008360436003600c328c30824200d1704708c2fae7002210b5024b1a60fff7feff10bdc04600000000f0b503009fb000285dd0081e5bd0ca680020202a57d14c69042c54d8844202d00a6982424fd02b4a1e0012680c3603921a68029604920eaa01921a008c3205920022049f150010e00869844603206843604486780078b4460f26b043902834d16046461eb04198600135ac42ecd80020944200d3a01a7d0612186d0f16486d00285a019d28800020029d01c5039802953f1801980230019005988542d2d1039a049952015218190004c11a000c329b6809920a4a0a931368089101330ea907a81360fff7feff1fb0f0bd8028ccd10020c9e7c046000000000000000000000000"
+          }
+        }
+      }
+    },
+    "cortex-m33": {
+      "envelope": {
+        "exports": {
+          "envelope": {
+            "bytes": 64,
+            "offset": 0,
+            "section": ".entry.amp",
+            "thumb": true
+          }
+        },
+        "imports": [],
+        "object_sha256": "581adafca7f59b51a0754c7675e8147009fa16549af94888a92f0aa2fcab1c5c",
+        "relocations": [],
+        "sections": {
+          ".entry.amp": {
+            "align": 2,
+            "bytes": 64,
+            "flags": 6,
+            "hex": "70b5d0e901640239221f7c34c568336895b12033b3f5006f28bf4ff4006331f9025f33605d4352f8043f03ebe52394421360ebd1202070bd002bf0d0013beee7"
+          }
+        }
+      },
+      "isa": "v8-M.mainline",
+      "voice": {
+        "exports": {
+          "blocks213": {
+            "bytes": 4,
+            "offset": 0,
+            "section": ".bss",
+            "thumb": false
+          },
+          "init213": {
+            "bytes": 18,
+            "offset": 26,
+            "section": ".text",
+            "thumb": true
+          },
+          "pulse213": {
+            "bytes": 220,
+            "offset": 44,
+            "section": ".text",
+            "thumb": true
+          },
+          "step213": {
+            "bytes": 4,
+            "offset": 0,
+            "section": ".data",
+            "thumb": false
+          },
+          "stop213": {
+            "bytes": 26,
+            "offset": 0,
+            "section": ".text",
+            "thumb": true
+          },
+          "wave213": {
+            "bytes": 16,
+            "offset": 0,
+            "section": ".rodata",
+            "thumb": false
+          }
+        },
+        "imports": [
+          "envelope"
+        ],
+        "object_sha256": "9714180540003b37ab48d499009b8ee46b3c5d13e2e1fbaa62752373aee84922",
+        "relocations": [
+          {
+            "addend": -4,
+            "offset": 34,
+            "section": ".text",
+            "symbol": "stop213",
+            "type": "R_ARM_THM_CALL"
+          },
+          {
+            "addend": 0,
+            "offset": 40,
+            "section": ".text",
+            "symbol": ".bss",
+            "type": "R_ARM_ABS32"
+          },
+          {
+            "addend": -4,
+            "offset": 228,
+            "section": ".text",
+            "symbol": "envelope",
+            "type": "R_ARM_THM_CALL"
+          },
+          {
+            "addend": 0,
+            "offset": 252,
+            "section": ".text",
+            "symbol": ".data",
+            "type": "R_ARM_ABS32"
+          },
+          {
+            "addend": 0,
+            "offset": 256,
+            "section": ".text",
+            "symbol": ".rodata",
+            "type": "R_ARM_ABS32"
+          },
+          {
+            "addend": 0,
+            "offset": 260,
+            "section": ".text",
+            "symbol": ".bss",
+            "type": "R_ARM_ABS32"
+          }
+        ],
+        "sections": {
+          ".bss": {
+            "align": 4,
+            "bytes": 4,
+            "flags": 3,
+            "hex": null
+          },
+          ".data": {
+            "align": 4,
+            "bytes": 4,
+            "flags": 3,
+            "hex": "01000000"
+          },
+          ".rodata": {
+            "align": 2,
+            "bytes": 16,
+            "flags": 2,
+            "hex": "0000b80b7017b80b000048f490e848f4"
+          },
+          ".text": {
+            "align": 4,
+            "bytes": 264,
+            "flags": 6,
+            "hex": "00220346c0e9012243f80c2b8c30834200d1704743f8042bf9e7002208b5024b1a60fff7feff08bd000000002de9f04f03469bb000285fd000295dd0ca68202a5ad14c69042c57d814b1086900284bd02a4a1d46d2f800900aaa0192002255f8086b9246b44603f1880b104614e0d1f81080d1f810e000eb4007b8441ef8077098f8028007f0f007902f30d1b8f1000718bf01279f6001308442e8d8a01a944238bf0020164f0244ccf3021037f81000019f45f804af27f8020b5d450197cc44d3d11a4606eb491642f8046b049203f10c0205929b680b4a069313680aa9013303a81360fff7feff1bb0bde8f08f802f08bfc3f808a0cee70020f5e7000000000000000000000000"
+          }
+        }
+      }
+    }
+  }
+}
+,expected=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 796, 843, 890, 937, 984, 1031, 1078, 1125, 1171, 1218, 1265, 1312, 1359, 1406, 1453, 1500, 3093, 3187, 3281, 3375, 3468, 3562, 3656, 3750, 3843, 3937, 4031, 4125, 4218, 4312, 4406, 4500, 2296, 2343, 2390, 2437, 2484, 2531, 2578, 2625, 2671, 2718, 2765, 2812, 2859, 2906, 2953, 3000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -2976, -2974, -2973, -2971, -2970, -2968, -2967, -2965, -2964, -2962, -2961, -2959, -2958, -2957, -2955, -2954, -5904, -5901, -5898, -5895, -5892, -5889, -5886, -5883, -5880, -5877, -5875, -5872, -5869, -5866, -5863, -5860, -2929, -2927, -2926, -2924, -2923, -2921, -2920, -2918, -2917, -2916, -2914, -2913, -2911, -2910, -2908, -2907],$=id=>document.getElementById(id)
+const api=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('AGFzbQEAAAABGAVgAn9/AX9gAABgAAF/YAN/f38AYAF/AAMKCQECAAAAAwEEAgQFAXABBQUFBgEBggKCAgYIAX8BQYCQBAsHeAYGbWVtb3J5AgAGcmVwbGF5AAEZX19pbmRpcmVjdF9mdW5jdGlvbl90YWJsZQEAC19pbml0aWFsaXplAAAZX2Vtc2NyaXB0ZW5fc3RhY2tfcmVzdG9yZQAHHGVtc2NyaXB0ZW5fc3RhY2tfZ2V0X2N1cnJlbnQACAkKAQBBAQsEBAIDAArpGQkCAAvlDgIGfwF+IwBBgARrIgEkAEHgDkEANgIAIAFBoAopAgA3A/gDIAFBmAopAgA3A/ADQfAPQQA2AgAQBiABQTBqIQQCQANAIAFBGGpBgAhBmAIQBSABIAZCBYY3AyAgAUEBNgIoIAEgBqciBUF/c0EBcTYCLCAEIAVBA3RBcHEiAEGgCGopAwA3AwggBCAAQZgIaikDADcDACMAQeAAayIAJAAgACABQfADajYCWCAAQeQONgJUIAAgAUEYajYCUCAAIAFBsAJqNgJMAkACQCAAKAJYKAIAQQFGBEAgACgCUCgCAEEBRg0BCyAAQQE2AlwMAQsCQAJAIAAoAlgoAgRFDQAgACgCWCgCCEUNACAAKAJYKAIMRQ0AIAAoAlAoAgRFDQAgACgCUCkDCEIfg0IAUg0AIAAoAlAoAhBFDQAgACgCUCgCEEEESw0AIAAoAlApAwhCfyAAKAJQKAIQQQV0rX1YDQELIABBAjYCXAwBCyAAKAJQKAIUQRBLBEAgAEEENgJcDAELIABBADYCSCAAQQA2AkQDQCAAKAJEIAAoAlAoAhRJBEAgACAAKAJQQRhqIAAoAkRBBHRqNgJAAkAgACgCQCkDACAAKAJQKQMIWgRAIAAoAkApAwAgACgCUCkDCCAAKAJQKAIQQQV0rXxUDQELIABBAjYCXAwDCwJAIAAoAkRFDQAgACgCQCkDACAAKAJQIAAoAkRBBHRqKQMIWg0AIABBAzYCXAwDCyAAKAJAKQMAIAAoAlApAwh9QgWIpyAAQcgAamoiAy0AAEEBaiECIAMgAjoAACACQf8BcUEESwRAIABBBDYCXAwDCyAAIAAoAkBBCGoiAy0AAjoAPiAAIAMvAAA7ATwCQAJAIAAtADxBgAFJDQAgAC0APEHwAU8NACAALQA9Qf8ASw0AIAAtAD5B/wBLDQAgAC0APEEEdkEMRwRAIAAtADxBBHZBDUcNAgsgAC0APkUNAQsgAEEFNgJcDAMLIAAgACgCREEBajYCRAwBCwsgAEEANgI4IABBADYCNANAIAAoAjQgACgCUCgCEEkEQCAAIAAoAkwgACgCNEEwbGo2AjAgACAAKAJQKQMIIAAoAjRBBXStfDcDCCAAIAAoAlAoAgQ2AhAgAEEgNgIUIAAgAEEkajYCGCAAIAAoAjQgAEHIAGpqLQAANgIcIAAoAjAgACkDCDcDACAAKAIwIAAoAhA2AgggACgCMEEgNgIMIAAoAjAgACgCHDYCECAAQQA2AgQDQCAAKAIEQQRJBEAgACgCMEEgaiAAKAIEQQJ0akEANgIAIAAoAgQgACgCHEkEQCAAKAJQQRhqIQIgACAAKAI4IgNBAWo2AjggACADQQR0IAJqNgIAIABBJGogACgCBEEDbGogACgCAC0ACDoAACAAQSRqIAAoAgRBA2xqIAAoAgAtAAk6AAEgAEEkaiAAKAIEQQNsaiAAKAIALQAKOgACIAAoAjBBIGogACgCBEECdGogAEEkaiAAKAIEQQNsai0AAiAAKAIAKQMAIAAoAjApAwB9p0EYdCAAQSRqIAAoAgRBA2xqLQAAQRB0ciAAQSRqIAAoAgRBA2xqLQABQQh0cnI2AgALIAAgACgCBEEBajYCBAwBCwsgACgCVCAAQQhqIAAoAlgoAgQRAAAhAiAAKAIwIAI2AhQgACgCVCAAKAIwKAIUIAAoAlgoAgwRAAAhAiAAKAIwIAI2AhggACgCVCAAQQhqIAAoAlgoAggRAAAhAiAAKAIwIAI2AhwgACAAKAI0QQFqNgI0DAELCyAAQQA2AlwLIAAoAlwhAiAAQeAAaiQAIAINASABKALEAkEgRw0BIAEoAsgCQSBHDQEgBkIBfCIGIAE1AswCUg0BIAVBB3RB4ApqQfAOQYABEAUgBkIEUg0AC0HoDigCAEHAD0cNAEHkDigCAEGAAUcNACABQa8KKQAANwAPIAFBqAopAAA3AwggAUEFNgIsIAFCgPeCgIAENwMgIAFCgAE3AxggASABQQhqNgIoQeQOIAFBGGoQBA0AQeQOKAIAQYABRw0AIAFBBDYCLEHkDiABQRhqEARBIEcNAEHsDigCAA0AIAFBHzYCJEHkDiABQRhqEAQNAEHkDigCAEGgAUcNABAGQeQOKAIADQBB6A4oAgANAEHsDigCAA0AQfAOKAIADQBB9A4oAgANAEH4DigCAA0AQfwOKAIADQBBgA8oAgANAEGEDygCAA0AQYgPKAIADQBBjA8oAgANAEGQDygCAA0AQZQPKAIADQBBmA8oAgANAEGcDygCAA0AQaAPKAIADQBBpA8oAgANAEGoDygCAA0AQawPKAIADQBBsA8oAgANAEG0DygCAA0AQbgPKAIADQBBvA8oAgANAEHADygCAA0AQcQPKAIADQBByA8oAgANAEHMDygCAA0AQdAPKAIADQBB1A8oAgANAEHYDygCAA0AQdwPKAIADQBB4A8oAgANAEHkDygCAA0AQegPKAIADQBB7A8oAgANACABQYAEaiQAQeAKDwsACxUAQeAOQeAOKAIAQQFqIgA2AgAgAAsEACABC/cEAQt/IwBB4ABrIgUkAAJAIABFDQAgAUUNACABKAIMQSBHDQAgASgCFCIDQQRLDQAgAwRAIAEoAhBFDQELIABBDGohCkHQCigCACEMIAAoAgAhBwNAIAIgASgCFCIGSQRAIAJBAWohAyABKAIQIQsCQCAGIAJrQQFxRQ0AIAJBA2whCEEAIQQgAyECAkACQCAIIAtqIggtAABB8AFxQYABaw4RAQICAgICAgICAgICAgICAgACCyAILQACQQBHIQQLIAAgBDYCCAsgAyAGRwRAA0BBACEEAkACQAJAIAsgAkEDbGoiAy0AAEHwAXFBgAFrDhEBAgICAgICAgICAgICAgICAAILIAMtAAJBAEchBAsgACAENgIIC0EAIQQCQAJAAkAgAy0AA0HwAXFBgAFrDhEBAgICAgICAgICAgICAgICAAILIAMtAAVBAEchBAsgACAENgIICyACQQJqIgIgBkcNAAsLIAYhAgsgBUEgaiAJQQF0aiAHQQN2QQ5xQcAKai8BADsBACAAIAcgDGoiBzYCACAKIAlBAnRqQQA2AgAgCUEBaiIJQSBHDQALIAUgCjYCDCAFIABBBGo2AgggACgCCCECQfAPQfAPKAIAQQFqNgIAIAUgAjYCECAFQSBqIQRBACEBIAVBBGoiAygCCCEHIAMoAgQhBgNAIAYoAgAhACAGAn8gAygCDARAQYAQIABBIGoiACAAQYAQTxsMAQsgAEEBayICQQAgACACTxsLIgA2AgAgByABQQJ0aiICIAIoAgAgACAEIAFBAXRqLgEAbEELdWo2AgAgAUEBaiIBQSBHDQALQSAhAgsgBUHgAGokACACC+QDAQJ/IAAgAmohAwJAAkACQCAAIAFzQQNxRQRAIABBA3FFDQEgAkEATA0BIAAhAgNAIAIgAS0AADoAACABQQFqIQEgAkEBaiICQQNxRQ0DIAIgA0kNAAsMAgsCQCADQQRJDQAgA0EEayIEIABJDQAgACECA0AgAiABLQAAOgAAIAIgAS0AAToAASACIAEtAAI6AAIgAiABLQADOgADIAFBBGohASACQQRqIgIgBE0NAAsMAwsgACECDAILIAAhAgsgA0F8cSEEAkAgA0HAAEkNACACIARBQGoiAEsNAANAIAIgASgCADYCACACIAEoAgQ2AgQgAiABKAIINgIIIAIgASgCDDYCDCACIAEoAhA2AhAgAiABKAIUNgIUIAIgASgCGDYCGCACIAEoAhw2AhwgAiABKAIgNgIgIAIgASgCJDYCJCACIAEoAig2AiggAiABKAIsNgIsIAIgASgCMDYCMCACIAEoAjQ2AjQgAiABKAI4NgI4IAIgASgCPDYCPCABQUBrIQEgAkFAayICIABNDQALCyACIARPDQADQCACIAEoAgA2AgAgAUEEaiEBIAJBBGoiAiAESQ0ACwsgAiADSQRAA0AgAiABLQAAOgAAIAFBAWohASACQQFqIgIgA0cNAAsLC/YBAQJ/QeQOQQA6AABB7w9BADoAAEHmDkEAOgAAQeUOQQA6AABB7Q9BADoAAEHuD0EAOgAAQecOQQA6AABB7A9BADoAAEHkDkEANgIAQewPQQA2AgBB7A5BADYCAEHoDkEANgIAQegPQQA2AgBB5A9BADYCAEH8DkEANgIAQfgOQQA2AgBB9A5BADYCAEHwDkEANgIAQeAPQQA2AgBB3A9BADYCAEHYD0EANgIAQdQPQQA2AgBB8AAiAUEgTwRAQYAPIQADQCAAQgA3AxggAEIANwMQIABCADcDCCAAQgA3AwAgAEEgaiEAIAFBIGsiAUEfSw0ACwsLBgAgACQACwQAIwALC2wGAEGACAsGAQAAAIC7AEGQCAsFBAAAAAIAQaAICxKQPFoAAAAAAEAAAAAAAAAAgDwAQZgKCxsBAAAAAQAAAAIAAAADAAAAkDJkgDIAkDJkkDIAQcIKCw64C3AXuAsAAEj0kOhI9ABB0AoLAQE='),c=>c.charCodeAt(0)))).exports
+api._initialize()
+function show(){
+ const {voice:v,envelope:e}=pkg.variants[$('cpu').value],s=v.sections
+ $('sizes').textContent=s['.text'].bytes+' B voice + '+e.sections['.entry.amp'].bytes+' B envelope code'
+ $('ram').textContent=s['.rodata'].bytes+' B constants · '+s['.data'].bytes+' B initialized · '+s['.bss'].bytes+' B zeroed · '+pkg.state.bytes+' B caller state'
+ $('rel').innerHTML=v.relocations.map(r=>'<tr><td>+'+r.offset+'</td><td>'+r.type.slice(6)+'</td><td>'+r.symbol+'</td></tr>').join('')
+}
+let pcm
+function draw(){
+ const n=+$('cursor').value,g=$('plot').getContext('2d')
+ g.clearRect(0,0,720,176)
+ pcm.forEach((v,i)=>{g.fillStyle=i<64?'#70edca':'#ffcb86';g.fillRect(5+i*5.55,88,4,-v/80)})
+ g.fillStyle='white';g.fillRect(6+n*5.55,0,2,176)
+ $('value').textContent='Frame '+n+' · block '+(n>>5)+' + '+(n%32)+' · PCM '+pcm[n]
+}
+function run(){
+ pcm=new Int32Array(api.memory.buffer,api.replay(),128)
+ $('result').textContent=pcm.every((x,i)=>x===expected[i])?'128 / 128 exact':'Mismatch'
+ draw()
+}
+$('cpu').onchange=show;$('cursor').oninput=draw;$('replay').onclick=run;show();run()
+</script></html>
