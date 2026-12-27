@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>mMedia • Audition library</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      max-width: 880px;
+      margin: auto;
+      padding: 4vw;
+      color: #f1f5ed;
+      background: #101820;
+      font: 17px/1.5 system-ui;
+    }
+    a {
+      color: #8fe5cc;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    h1 {
+      font-size: clamp(34px, 6vw, 58px);
+      letter-spacing: -0.05em;
+      margin: 20px 0 0;
+    }
+    section,
+    header,
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    article {
+      flex: 1 1 232px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #1a2936;
+      margin: 8px 0;
+      border-top: 4px solid #ffc479;
+    }
+    article + article {
+      border-color: #8fe5cc;
+    }
+    strong {
+      font-size: 21px;
+      display: block;
+    }
+    button,
+    select,
+    input {
+      max-width: 100%;
+      border: 0;
+      border-radius: 6px;
+      padding: 9px;
+      font: inherit;
+      background: #8fe5cc;
+      color: #101820;
+      cursor: pointer;
+      margin: 3px 0;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    #items {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+    }
+    #items button,
+    #missing,
+    #cancel,
+    #stop {
+      background: #324759;
+      color: #fff;
+      text-align: left;
+    }
+    #items button[aria-pressed="true"] {
+      outline: 2px solid #ffc479;
+    }
+    input[type="search"] {
+      background: white;
+      cursor: text;
+    }
+    output {
+      color: #ffc479;
+      display: block;
+      margin: 10px 0;
+      overflow-wrap: anywhere;
+    }
+    small {
+      color: #b6cad2;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #ffc479;
+    }
+    canvas {
+      width: 100%;
+      background: #1a2936;
+      border-radius: 8px;
+    }
+  </style>
+  <header>
+    <a href="/minimidi"
+      ><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26">
+        <path
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"
+          d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"
+        />
+      </svg>
+      miniMIDI</a
+    ><button id="sound">Enable sound</button>
+  </header>
+  <h1>Audition library</h1>
+  <p>
+    Choose a program, prepare its parts and preview it before you apply. Wood
+    SF2 starts ready to try.
+  </p>
+  <nav>
+    <label
+      >Find
+      <input
+        type="search"
+        maxlength="12"
+        placeholder="Wood or Pulse"
+        id="query"
+        size="13" /></label
+    ><button id="prev">Previous</button><span id="page"></span
+    ><button id="next">Next</button>
+  </nav>
+  <div id="items"></div>
+  <section>
+    <article>
+      Candidate<strong id="candidate"></strong><small id="parts"></small>
+      <div>
+        <button id="prepare">Prepare</button>
+        <button id="missing">Missing file</button>
+        <button id="cancel">Cancel</button>
+      </div>
+      <button id="preview">Preview candidate</button>
+      <button id="apply">Apply</button>
+    </article>
+    <article>
+      Applied<strong id="active"></strong><small id="revision"></small>
+      <div><button id="listen">Play applied</button></div>
+    </article>
+  </section>
+  <label
+    >Note
+    <select id="note">
+      <option value="50">D3</option>
+      <option value="60" selected>C4</option>
+      <option value="67">G4</option>
+      <option value="72">C5</option>
+    </select></label
+  >
+  <button id="stop">Stop</button>
+  <output id="message"></output>
+  <canvas
+    width="840"
+    height="90"
+    aria-label="Last digital audition waveform"
+  ></canvas>
+  <details>
+    <summary>Replay verified transitions</summary>
+    <label
+      >Through step <span id="count"></span
+      ><input id="seek" type="range" min="1" max="30" value="6"
+    /></label>
+    <p>
+      Step 17 loses a sample, 24 rejects a stale edit and 25 applies the retry.
+      Moving the slider resets this session and silently replays the C code.
+    </p>
+  </details>
+  <p>
+    <small
+      >miniMIDI mMedia R272 · NevynIt MIT. R263 sample catalog, R240 applied
+      actions and R247 playback. Wood SF2 and loose DS use the same original
+      R134 sound. Stereo ramp is a 32-frame test click. Pulse entries are
+      metadata only. File delivery and failure are simulated with pinned R241
+      fixtures. No hardware required.</small
+    >
+  </p>
+  <script src="data.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const { items, trace, wasm } = libraryData;
+    const vm = new WebAssembly.Instance(
+      new WebAssembly.Module(
+        Uint8Array.from(atob(wasm), (x) => x.charCodeAt(0)),
+      ),
+    ).exports;
+    vm._initialize();
+    const field = vm.state272,
+      act = vm.act272;
+    const title = (id) => items.find((x) => x.id === id)?.name || "None";
+    const status = [
+      "OK",
+      "Invalid selection",
+      "Missing asset",
+      "Prepare first",
+      "Stale request",
+      "Content changed",
+      "Module preview unavailable",
+      "Refused",
+    ];
+    let enabled = false,
+      ctx,
+      node,
+      serial = 0;
+    function stop() {
+      serial++;
+      node?.stop();
+      node = null;
+    }
+    function sync(on) {
+      enabled = on;
+      if (!enabled) stop();
+      $("sound").textContent = enabled ? "Mute sound" : "Enable sound";
+      $("sound").setAttribute("aria-pressed", enabled);
+    }
+    function restore() {
+      try {
+        sync(localStorage.getItem("minimidi.sound") === "on");
+      } catch {
+        sync(enabled);
+      }
+    }
+    restore();
+    addEventListener("pageshow", restore);
+    addEventListener("pagehide", stop);
+    addEventListener("storage", (e) => {
+      if (!e.key || e.key === "minimidi.sound") restore();
+    });
+    $("sound").onclick = () => {
+      sync(!enabled);
+      try {
+        localStorage.setItem("minimidi.sound", enabled ? "on" : "off");
+      } catch {}
+    };
+    function draw(message) {
+      const n = field(0),
+        pg = field(1),
+        selected = field(2),
+        ready = selected && field(3) === field(4);
+      $("page").textContent = n
+        ? pg + 1 + " / " + Math.ceil(n / 3)
+        : "No matches";
+      $("prev").disabled = !pg;
+      $("next").disabled = (pg + 1) * 3 >= n;
+      $("items").replaceChildren();
+      for (let j = 0; j < 3; j++) {
+        const id = field(9 + j),
+          entry = items.find((x) => x.id === id);
+        if (!entry) continue;
+        const b = document.createElement("button");
+        b.textContent = entry.bank + " / " + entry.program + " · " + entry.name;
+        b.setAttribute("aria-pressed", selected === id);
+        b.onclick = () => run(3, id);
+        $("items").append(b);
+      }
+      $("candidate").textContent = title(selected);
+      $("parts").textContent = selected
+        ? field(3) + " / " + field(4) + " parts" + (ready ? " · ready" : "")
+        : "Choose a program";
+      $("active").textContent = title(field(5));
+      $("revision").textContent = "Revision " + field(6);
+      $("prepare").disabled = $("missing").disabled = !selected || !!ready;
+      $("cancel").disabled = !selected;
+      $("apply").disabled = $("preview").disabled = !ready;
+      $("listen").disabled = !field(5);
+      $("message").textContent = message;
+    }
+    function run(op, v = 0) {
+      stop();
+      let result = act(op, v);
+      $("count").textContent = "manual";
+      draw(
+        result
+          ? status[result]
+          : [
+              "Reset",
+              "Filtered",
+              "Page changed",
+              "Selected",
+              "Prepared",
+              "Missing",
+              "Cancelled",
+              "Applied",
+            ][op],
+      );
+    }
+    $("query").oninput = () => {
+      const q = $("query").value;
+      if (/[^ -~]/.test(q)) {
+        draw("Use ASCII text");
+        return;
+      }
+      new Uint8Array(vm.memory.buffer, vm.query272(), 12).set(
+        new TextEncoder().encode(q),
+      );
+      run(1, q.length);
+    };
+    $("prev").onclick = () => run(2, field(1) - 1);
+    $("next").onclick = () => run(2, field(1) + 1);
+    $("prepare").onclick = () => {
+      for (let j = 0; j < 4 && field(3) < field(4); j++) run(4);
+    };
+    $("missing").onclick = () => run(5);
+    $("cancel").onclick = () => run(6);
+    $("apply").onclick = () => run(7, field(6));
+    $("stop").onclick = () => {
+      stop();
+      $("message").textContent = "Stopped";
+    };
+    async function play(which) {
+      stop();
+      const token = serial,
+        result = act(which, +$("note").value);
+      if (result) {
+        draw(status[result]);
+        return;
+      }
+      const pcm = new Int16Array(vm.memory.buffer, vm.audio272(), 24000);
+      const g = document.querySelector("canvas").getContext("2d");
+      g.clearRect(0, 0, 840, 90);
+      g.fillStyle = "#8fe5cc";
+      let peak = 0;
+      for (let x = 0; x < 840; x++) {
+        const a = pcm.subarray(
+            Math.floor((x * pcm.length) / 840),
+            Math.floor(((x + 1) * pcm.length) / 840),
+          ),
+          lo = Math.min(...a),
+          hi = Math.max(...a);
+        peak = Math.max(peak, -lo, hi);
+        g.fillRect(x, 45 - hi / 120, 1, 1 + (hi - lo) / 120);
+      }
+      draw(title(field(8)) + " · peak " + peak + (enabled ? "" : " · muted"));
+      if (!enabled) return;
+      ctx ??= new AudioContext();
+      await ctx.resume();
+      if (token !== serial || !enabled) return;
+      const b = ctx.createBuffer(1, 24000, 48000),
+        a = b.getChannelData(0);
+      for (let i = 0; i < a.length; i++) a[i] = pcm[i] / 32768;
+      node = ctx.createBufferSource();
+      node.buffer = b;
+      node.connect(ctx.destination);
+      node.start();
+    }
+    $("preview").onclick = () => play(8);
+    $("listen").onclick = () => play(9);
+    function replay(n) {
+      stop();
+      $("query").value = "";
+      new Uint8Array(vm.memory.buffer, vm.query272(), 4).set(
+        new TextEncoder().encode("WoOd"),
+      );
+      let result;
+      for (const [op, arg, expected, ...fields] of trace.slice(0, n)) {
+        result = act(op, arg);
+        if (result !== expected || fields.some((x, i) => field(i) !== x))
+          throw Error("Trace mismatch");
+        if (op === 1) $("query").value = arg ? "WoOd" : "";
+      }
+      $("count").textContent = n + " / 30 matched";
+      draw("Step " + n + " · " + status[result]);
+    }
+    $("seek").oninput = (e) => replay(+e.target.value);
+    replay(6);
+    $("query").value = "";
+    run(1, 0);
+    draw("Wood SF2 ready · preview or apply");
+  </script>
+</html>
