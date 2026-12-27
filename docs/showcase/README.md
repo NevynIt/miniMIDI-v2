@@ -24,6 +24,10 @@ The [Glasshouse editor](../../labs/sequencer/r04/README.md) bundles the Sequence
 
 The [R9 wiring explorer](../../labs/probe-hub/wiring/README.md) at `probe-hub/wiring-explorer.html` opens the recorded four-board panel. The older `probe-hub/wiring.html` still covers the three-YD harness. The gallery builds the explorer directly from the reviewed wiring model, SVG drawings and editor sources. Visitors’ changes stay in their browsers.
 
+[Crossing 1.5 Studio](https://nevynit.github.io/miniMIDI-v2/crossing-1.5/) uses the reviewed R181 browser build. Its [offline bundle with source and notices](demos/crossing-1.5/Studio-1.5.zip) has SHA-256 `d85705f47ce05483234b6e2d0962b051978bbcf5c71a110ad862fa55d605f466`. The online copy links to the existing bilingual Studio for Classic projects. The [R185 review](../../labs/patchbay/r185/README.md) records browser replay and hardware limits.
+
+The [firmware architecture explorer](https://nevynit.github.io/miniMIDI-v2/firmware-architecture/) reads from the [checked-in design](../../firmware/architecture/explorer.html). Its supporting Markdown links open on GitHub.
+
 ### Browser snapshots
 
 The [demo snapshots](demos/) let the gallery build offline while individual labs work on their next experiments. Refresh these from tested lab builds. Keep the original Labs home links in the snapshots. The Pages build rewrites them for the public gallery.

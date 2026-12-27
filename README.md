@@ -12,6 +12,10 @@ In **Studio**, turn your volume down, choose **Enable sound** and press **Simula
 
 [**One miniMIDI experience**](docs/one-minimidi.md) describes what should stay the same when you move a performance between a board, browser, Linux Pi and Android. See [how builds are compared](docs/one-minimidi.md#reference-performance).
 
+**Crossing 1.5 Studio** runs in your browser with General MIDI instruments, scene editing and stereo tape. The offline bundle includes the player, guide, source and notices. [Open Studio](https://nevynit.github.io/miniMIDI-v2/crossing-1.5/) · [Download the bundle](https://github.com/NevynIt/miniMIDI-v2/raw/refs/heads/main/docs/showcase/demos/crossing-1.5/Studio-1.5.zip)
+
+Explore the module loader, shared memory and audio timing in the [firmware architecture explorer](https://nevynit.github.io/miniMIDI-v2/firmware-architecture/).
+
 Choose **Enable sound** once to listen across the demos. **Mute sound** silences the other Labs tabs too.
 
 [**Play APC Live**](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/) with the virtual keys or connect an APC Key 25 mk2. Try [four drum velocities](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/#pads), [edit a 32-step phrase](https://nevynit.github.io/miniMIDI-v2/apc-emulator/live/#brightness) or [read the controls and board guide](labs/apc-emulator/performance/README.md).
