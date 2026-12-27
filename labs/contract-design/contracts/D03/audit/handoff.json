@@ -1,0 +1,10 @@
+{
+  "stage":"D03-audit",
+  "outcome":"ready",
+  "inputs":{
+    "D01-final":"1849d20afadfa6b5a44754b4488567036c44d024",
+    "D02-final":"29dfd601b3bfb0fe36403539b1da50f6165921b1",
+    "D03-final":"0620a6f305562ab0af654d2689dea2aded1c5a2c",
+    "D04-final":"13ef941f50d5c3601c42f372e410c6282d2c9d72"
+  }
+}
