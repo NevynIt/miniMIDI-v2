@@ -1,0 +1,62 @@
+36 conversion pairs, 65536 RGB565 values, tile edges, isolation, refusals and recovery passed. view/job/sink 24/32/112 bytes
+0 1040 438cddc2119e4389a648593263f8be95b7ef99b133e4789a66220360b90626dd
+1 75 e99e6610297cc2acce2c12df02f3417bd919099168760a823f34495f7ce013a9
+2 208 17ecbf540a447b3206c4bf84f6b2419959ec4270e95485373ba001aa536134ab
+3 115200 315e23f7701c1475f63883113c9528bdb7d5183b77759ebd7c6e27a3cf65c82a
+36 conversion pairs, 65536 RGB565 values, tile edges, isolation, refusals and recovery passed. view/job/sink 24/32/112 bytes
+R204 PC and WASM traces match. Both completions match native frame bytes.
+gcc (Debian 12.2.0-14+deb12u1) 12.2.0
+   text	   data	    bss	    dec	    hex	filename
+   2018	      0	      0	   2018	    7e2	build/native.o
+pixel.c:21:17:address	8	static
+pixel.c:35:17:read_rgb	8	static
+pixel.c:47:13:write_rgb	24	static
+pixel.c:3:11:px_check	8	static
+pixel.c:66:11:px_get	40	static
+pixel.c:77:11:px_put	32	static
+pixel.c:86:11:px_init	32	static
+pixel.c:116:11:px_submit	16	static
+pixel.c:136:11:px_service	80	static
+pixel.c:165:6:px_cancel	8	static
+08424d1191736a720cf86a545f6a19f12bbbc0005932bc991943f66be68aa8fc  build/native.o
+arm-none-eabi-gcc (15:12.2.rel1-1) 12.2.1 20221205
+   text	   data	    bss	    dec	    hex	filename
+   1196	      0	      0	   1196	    4ac	build/cortex-m0plus.o
+         U __aeabi_idiv
+         U __aeabi_lmul
+         U __aeabi_uidiv
+         U __aeabi_uidivmod
+         U __gnu_thumb1_case_uqi
+         U memset
+pixel.c:21:17:address	8	static
+pixel.c:35:17:read_rgb	24	static
+pixel.c:47:13:write_rgb	40	static
+pixel.c:3:11:px_check	16	static
+pixel.c:66:11:px_get	32	static
+pixel.c:77:11:px_put	40	static
+pixel.c:86:11:px_init	56	static
+pixel.c:116:11:px_submit	16	static
+pixel.c:136:11:px_service	48	static
+pixel.c:165:6:px_cancel	8	static
+7b1291e16e3a8d8073de10796ede335b251ba56e7611b9ecfbf1b052454bc6b9  build/cortex-m0plus.o
+arm-none-eabi-gcc (15:12.2.rel1-1) 12.2.1 20221205
+   text	   data	    bss	    dec	    hex	filename
+   1162	      0	      0	   1162	    48a	build/cortex-m33.o
+         U memset
+pixel.c:21:17:address	0	static
+pixel.c:35:17:read_rgb	16	static
+pixel.c:47:13:write_rgb	32	static
+pixel.c:3:11:px_check	16	static
+pixel.c:66:11:px_get	24	static
+pixel.c:77:11:px_put	32	static
+pixel.c:86:11:px_init	56	static
+pixel.c:116:11:px_submit	24	static
+pixel.c:136:11:px_service	56	static
+pixel.c:165:6:px_cancel	8	static
+64b7235c6f5c631419b39d7706eef77bc9f4c83033c69273648efc0428add6e0  build/cortex-m33.o
+dce700a9bae0bc468a990dcd5440ebf850d47e1055990dc08e21eb37c63b584f  build/pixel.wasm
+9271eacb6df5d055cb37c941486e17382c60ca8c5864480429dea85475e497ec  build/run
+Minimal consumer and Arm 20/28/100-byte view/job/sink layout passed
+360 px: all 4 decoded canvases, service clocks, queue replacement, invalid stride, brightness and MIDI passed
+1280 px: all 4 decoded canvases, service clocks, queue replacement, invalid stride, brightness and MIDI passed
+    <a class="live-link" href="./pixels/">Pixel output</a>
