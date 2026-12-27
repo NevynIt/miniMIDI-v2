@@ -1,0 +1,9 @@
+{
+  "stage": "D04R-refine",
+  "outcome": "ready",
+  "inputs": {
+    "D04R-planner-1": "e16bad76272556dd2889018cf9b6aeac422fbd5e",
+    "D04R-runtime-1": "cc1f23597c57c3053d6c1df10f89e20ee218819a",
+    "D04R-consumer-1": "974fea86eac44be8877a9ebcf992eaf11a18d214"
+  }
+}
