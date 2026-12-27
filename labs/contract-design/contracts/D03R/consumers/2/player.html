@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice stealing · miniMIDI</title>
+<style>
+body{background:#10222b;color:#effaf8;font:16px/1.5 system-ui;margin:auto;padding:16px;max-width:38rem}
+a{color:#75edcd;font-weight:bold;text-decoration:none}
+h1{font-size:1.55rem;margin:10px 0}
+button,select{font:inherit;border:1px solid #70919b;border-radius:8px;padding:9px;color:inherit;background:#203944}
+#play,button[aria-pressed=true]{background:#75edcd;color:#10222b}
+button:disabled{opacity:.55}
+progress{display:block;width:100%;accent-color:#75edcd;margin:12px 0}
+p{margin:8px 0} output{color:#ffd793}
+</style>
+<a href="/minimidi" target="_top" aria-label="miniMIDI Labs index">◈ miniMIDI</a>
+<h1>Which notes survive?</h1>
+<p>Each pulse strikes three notes, low to high. With one slot the last note takes over. Switch to three to hear the chord.</p>
+<label>Voice slots <select id="slots"><option>1</option><option selected>3</option></select></label>
+<progress aria-label="Loop position" max="2" value="0"></progress>
+<button id="play">Play</button>
+<button id="stop" disabled>Stop</button>
+<button id="mute" aria-pressed="false">Mute</button>
+<output>Stopped</output>
+<p>Listen for the top line as the harmony changes. The C++ player turns MIDI events into 32-frame blocks. Web Audio loops two seconds of that sound at 48 kHz.</p>
+<script>
+const bytes=Uint8Array.from(atob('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'), c=>c.charCodeAt(0))
+const wasm=new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports
+wasm._initialize()
+const get=s=>document.querySelector(s)
+const play=get('#play'), halt=get('#stop'), mute=get('#mute'), slots=get('select')
+const bar=get('progress'), statusText=get('output')
+let ctx, gain, source, start, frame, muted=false
+function tick(){
+ const t=(ctx.currentTime-start)%2
+ bar.value=t
+ statusText.value=(muted?'Muted':'Pulse')+' '+(1+Math.floor(t*2))+' / 4'
+ frame=requestAnimationFrame(tick)
+}
+function stopLoop(){
+ cancelAnimationFrame(frame)
+ if(source){source.stop();source.disconnect();source=null}
+ bar.value=0
+ statusText.value='Stopped'
+ halt.disabled=true
+ play.disabled=false
+}
+function run(){
+ stopLoop()
+ const ptr=wasm.render(+slots.value)
+ if(!ptr){statusText.value='Render failed';return}
+ const buffer=ctx.createBuffer(1,96000,48000)
+ buffer.copyToChannel(new Float32Array(wasm.memory.buffer,ptr,96000),0)
+ source=ctx.createBufferSource()
+ source.buffer=buffer
+ source.loop=true
+ source.connect(gain)
+ start=ctx.currentTime
+ source.start(start)
+ play.disabled=true
+ halt.disabled=false
+ tick()
+}
+play.onclick=async()=>{
+ play.disabled=true
+ try{
+ if(!ctx){
+ ctx=new AudioContext()
+ gain=ctx.createGain()
+ gain.connect(ctx.destination)
+ }
+ await ctx.resume()
+ gain.gain.value=muted?0:1
+ run()
+ }catch{stopLoop();statusText.value='Audio unavailable'}
+}
+halt.onclick=stopLoop
+mute.onclick=()=>{
+ muted=!muted
+ mute.setAttribute('aria-pressed',String(muted))
+ mute.textContent=muted?'Unmute':'Mute'
+ if(gain) gain.gain.value=muted?0:1
+}
+slots.onchange=()=>{if(source) run()}
+</script></html>
