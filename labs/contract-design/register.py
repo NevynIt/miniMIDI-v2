@@ -24,7 +24,7 @@ def tasks():
     data = json.loads((HERE / "rounds.json").read_text())
     assert data["schema"] == "minimidi.contract-design/1"
     result = data["tasks"]
-    if len(result) != 92 or len({t["id"] for t in result}) != 92:
+    if len(result) != 93 or len({t["id"] for t in result}) != 93:
         raise ValueError("Unexpected stage count or duplicate IDs")
     seen = set()
     for t in result:

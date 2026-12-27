@@ -32,6 +32,8 @@ flowchart TD
   G --> N[Next contract]
 ```
 
+D01 has a separate offline listening page publication after final acceptance. Verify playback before D02. Later contracts include applicable demos in their final publication.
+
 Seven independently claimed assignments per contract, one owner per ledger round. D01 finishes before D02 starts, and so on through D12. Additional technical dependencies are explicit. Within each review pass both reviewers receive the same immutable proposal commit, work in parallel if slots permit, and do not read each other's review until both reports are submitted. For pass 2 both can read the prior reviews and the Architect's response, but not the other new report. The coordinator releases a stage only when the predecessors' artifacts are verified and accepted. It can defer one parallel reviewer if their seat is unavailable; never bypass the join. Do not start the next contract during reviews.
 
 ### Architect's first pass: research before proposing

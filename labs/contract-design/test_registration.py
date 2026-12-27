@@ -18,7 +18,7 @@ class Registration(unittest.TestCase):
             old = read_plan(p)
             candidate, parsed, mapping = make_candidate(p)
             self.assertEqual(p.read_bytes(), source)
-            self.assertEqual(len(mapping), 92)
+            self.assertEqual(len(mapping), 93)
             self.assertEqual(list(parsed)[-1], "R32")
             for rid, prior in old.items():
                 self.assertEqual(parsed[rid], prior)
@@ -46,6 +46,8 @@ class Registration(unittest.TestCase):
     def test_order_and_review_gate(self):
         ts = tasks()
         lookup = {t["id"]: t for t in ts}
+        self.assertEqual(lookup["D01-listen"]["requires"], ["D01-final"])
+        self.assertIn("D01-listen", lookup["D02-draft"]["requires"])
         for n in range(1, 13):
             d = f"D{n:02}"
             self.assertEqual(lookup[d+"-refine"]["requires"], [d+"-planner-1", d+"-runtime-1"])

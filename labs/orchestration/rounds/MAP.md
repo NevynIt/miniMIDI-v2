@@ -388,6 +388,7 @@ flowchart LR
     R381["R381 · planner-reviewer"]
     R382["R382 · runtime-reviewer"]
     R383["R383 · contract-architect"]
+    R469["R469 · contract-architect"]
     R384["R384 · contract-architect"]
     R385["R385 · planner-reviewer"]
     R386["R386 · runtime-reviewer"]
@@ -1193,7 +1194,9 @@ flowchart LR
     R380 --> R382
     R381 --> R383
     R382 --> R383
+    R383 --> R469
     R383 --> R384
+    R469 --> R384
     R384 --> R385
     R384 --> R386
     R385 --> R387
@@ -1853,8 +1856,9 @@ flowchart LR
 | R380 API-D01-refine — Refine after both first reviews: Shared Memory & Circular Buffers | R378 R379 | — | R381 R382 | — |
 | R381 API-D01-planner-2 — Planner review 2: Shared Memory & Circular Buffers | R380 | — | R383 | — |
 | R382 API-D01-runtime-2 — Runtime review 2: Shared Memory & Circular Buffers | R380 | — | R383 | — |
-| R383 API-D01-final — Finalize and publish: Shared Memory & Circular Buffers | R381 R382 | — | R384 R391 R398 R405 R461 R463 R464 R467 R468 | — |
-| R384 API-D02-draft — Draft and research: MIDI Events & Communication Streams | R383 | — | R385 R386 | — |
+| R383 API-D01-final — Finalize and publish: Shared Memory & Circular Buffers | R381 R382 | — | R469 R384 R391 R398 R405 R461 R463 R464 R467 R468 | — |
+| R469 API-D01-listen — Playable publication for Shared Memory & Circular Buffers | R383 | — | R384 | — |
+| R384 API-D02-draft — Draft and research: MIDI Events & Communication Streams | R383 R469 | — | R385 R386 | — |
 | R385 API-D02-planner-1 — Planner review 1: MIDI Events & Communication Streams | R384 | — | R387 | — |
 | R386 API-D02-runtime-1 — Runtime review 1: MIDI Events & Communication Streams | R384 | — | R387 | — |
 | R387 API-D02-refine — Refine after both first reviews: MIDI Events & Communication Streams | R385 R386 | — | R388 R389 | — |

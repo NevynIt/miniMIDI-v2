@@ -53,7 +53,7 @@ def allowed_outcomes(stage):
         return {"approve", "changes"}
     if stage in ("planner-2", "runtime-2"):
         return {"approve", "block"}
-    if stage == "final":
+    if stage in ("final", "publication"):
         return {"approved"}
     if stage == "experiment":
         return {"pass", "negative", "partial"}

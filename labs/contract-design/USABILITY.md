@@ -26,3 +26,5 @@ Prepare one eight-slot, 32-frame audio track with two readers. Schedule a future
 ## Publication
 
 Lead with the musical task, a compact wiring diagram, a runnable client excerpt and its observed output. Provide the exact header and example as readable source and relative downloads, build instructions and dependency links. State the cost, unsupported cases and evidence limits. Keep the approved Labs return link and mobile checks.
+
+For musical examples, visitors must be able to hear the result directly on the page. Provide user-initiated Play, Stop and Mute, a meaningful control and synchronized feedback. Use the actual C++ contract via WASM, explain the audio path and verify nonzero audio, mute and stop. Embed assets for offline use. A numerical trace alone is insufficient. Where sound has no useful role, demonstrate the behavior interactively and explain why.

@@ -8,7 +8,7 @@
 | --- | --- |
 | Design D01–D12 | 12 contracts in strict order; one Architect and two independent reviewers, two review passes |
 | Validation V01–V08 | Eight focused experiments against the finalized contracts, not a complete firmware |
-| Total | 84 design assignments + 8 validation assignments = 92 ledger rounds |
+| Total | 84 design assignments + one D01 playback publication + 8 validation assignments = 93 ledger rounds |
 
 [Detailed plan](PLAN.md) · [Workflow, roles and handoffs](WORKFLOW.md) · [Machine-readable round graph](rounds.json) · [Registration helper](register.py) · [Evidence gate](gate.py) · [Contract deliverable template](TEMPLATE.md)
 

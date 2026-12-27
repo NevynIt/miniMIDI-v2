@@ -3960,9 +3960,17 @@ Consume both second reviews. Finalize only after both approve; resolve editorial
 
 Deliver under labs/contract-design/contracts/D01/final: contract.hpp, README.md, examples.cpp, DECISIONS.md, CHECKS.md, index.html and handoff.json. Follow the accepted predecessor pins and stage-specific gate. Do not start a later stage yourself. Physical work, if applicable, needs separate equipment authorization.
 
-## R384 | contract-architect | L | API-D02-draft — Draft and research: MIDI Events & Communication Streams
+## R469 | contract-architect | M | API-D01-listen — Playable publication for Shared Memory & Circular Buffers
 
 Requires R383
+
+Resources offline
+
+D01 publication only. Create the playable edition of the approved D01 page under contracts/D01/listen, using the immutable D01-final input. Copy contract.hpp and examples.cpp byte-for-byte, preserve documentation, embedded sources, relative downloads, and all linked supporting documents. Add an audible rhythmic loop using the actual approved Track and Pcm C++ compiled to WASM. Show two readers with adjustable delay and an audible history change. Include Play, Stop, Mute, synchronized position, no autoplay, conservative gain. Embed WASM and JS in index.html for offline use. Provide downloadable listen.cpp and build instructions. Verify real nonzero PCM, mute, stop, interaction and mobile layout in Chromium. Stage on the existing /workspace/labs/apc-emulator/labs/apc-emulator/web/contracts/D01/ host at port 8103, keep return link. Record evidence in PLAYBACK.md. handoff outcome approved. No API changes, no new review cycle.
+
+## R384 | contract-architect | L | API-D02-draft — Draft and research: MIDI Events & Communication Streams
+
+Requires R383 R469
 
 Resources offline
 
