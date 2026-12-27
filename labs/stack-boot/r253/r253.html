@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resource allocation · miniMIDI</title>
+<style>
+body{background:#101b25;color:#eff4ed;font:17px/1.5 system-ui;margin:auto;max-width:980px;padding:4vw}a,h2{color:#83e9cb}a{margin-right:1em}h1{font-size:clamp(2rem,6vw,4rem);line-height:1;margin-bottom:.3em}
+select,button{font:inherit;background:#a2eed5;color:#14222c;padding:.45em;border:none;border-radius:6px;margin:3px;cursor:pointer;max-width:100%}
+label{display:block;margin-bottom:1em}output{color:#ffd191;font-size:1.15em}pre{padding:1em;background:#08121b;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:10px}section{min-width:0}@media(min-width:730px){main{display:grid;grid-template-columns:1fr 1fr;gap:2em}}
+</style>
+<a href="/minimidi">∿ miniMIDI</a><a href="./">Stack Boot</a> R253 · FW-T03
+<h1>Where does Pulse fit?</h1>
+<p>Reserve more SRAM to move the same Pulse package. Try a conflict to see which owners need the same hardware.</p>
+<main><section><label>Board <select><option>RP2040</option><option>RP2350</option><option>RP2350 + 8 MiB model</option></select></label>
+<label>Bootstrap reserve <select><option value="4096">4 KiB</option><option value="65536">64 KiB</option><option value="131072">128 KiB</option></select></label>
+<label>Request <select><option>Normal</option><option>GPIO conflict</option><option>PIO conflict</option><option>DMA conflict</option><option>Memory overlap</option><option>Missing provider</option></select></label>
+<output aria-live="polite"></output>
+<p>Each range includes its start and excludes its end. Memory uses byte offsets. PIO uses four state machines per block. Timing remains unqualified.</p></section>
+<section><h2>Allocation trace</h2><pre></pre></section></main>
+<details><summary>Per-node plan</summary><pre></pre></details>
+<p>Stack Boot R212 compiler and R253 allocator · DSP-VM R234 linked images · Synthetic board reservations · <a href="allocator.mjs">Source</a></p>
+<script type="module">
+import {allocate,fixture} from './allocator.mjs'
+const [board,size,issue]=document.querySelectorAll('select'),[log,plan]=document.querySelectorAll('pre'),out=document.querySelector('output')
+function run(){
+ const x=fixture(board.selectedIndex?'RP2350':'RP2040',+size.value,board.selectedIndex===2),p=x.providers
+ switch(issue.selectedIndex){
+ case 1:p.panel.fixed.gpio=[2,5];break
+ case 2:p.panel.fixed.pioSM=[0];break
+ case 3:p.voice.fixed.dma=[0];break
+ case 4:p.bus.fixed.sram=0;break
+ case 5:delete p.bus
+ }
+ const rows=[]
+ plan.textContent=''
+ try{
+ const result=allocate([x],s=>rows.push(s))
+ plan.textContent=JSON.stringify(result,null,2)
+ out.textContent='Fits · Pulse at 0x'+result.nodes[0].image.base.toString(16)
+ }catch(e){out.textContent='Refused · '+e.message}
+ log.textContent=rows.join('\n')||'Dependency closure failed'
+}
+document.onchange=run;run()
+</script></html>

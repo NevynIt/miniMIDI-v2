@@ -1,0 +1,7 @@
+29 golden.txt
+4cc399f044cd41d4c2cb75cade6c0676e77965a38fd1b7e74585e3a9b53d3e9d  boot205.wasm
+   text	   data	    bss	    dec	    hex	filename
+   8508	      0	   1212	   9720	   25f8	build/pico/commission.elf
+   text	   data	    bss	    dec	    hex	filename
+   8520	      0	    824	   9344	   2480	build/pico2/commission.elf
+Served index, both boards, all five reset cases, commissioning, ROM fallback and Labs link passed

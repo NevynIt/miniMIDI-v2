@@ -1,0 +1,29 @@
+40 nodes, 32 duplicate peers, cascade, stale parent, wrap refusal OK. Tree 804 bytes, batch 108 bytes
+   text	   data	    bss	    dec	    hex	filename
+    480	      0	      0	    480	    1e0	build/cortex-m0plus.o
+registry.c:2:10:mr_id	0	static
+registry.c:7:16:mr_get	24	static
+registry.c:13:10:mr_match	32	static
+registry.c:22:11:mr_add	40	static
+registry.c:52:11:mr_remove	32	static
+   text	   data	    bss	    dec	    hex	filename
+    480	      0	      0	    480	    1e0	build/cortex-m33.o
+registry.c:2:10:mr_id	0	static
+registry.c:7:16:mr_get	16	static
+registry.c:13:10:mr_match	20	static
+registry.c:22:11:mr_add	40	static
+registry.c:52:11:mr_remove	32	static
+Native and WASM match golden.csv
+Old detach · Stale refused 
+Old message · Stale refused 
+USB 1 in · OK +2/6
+Attach 1 · OK +1/5
+Remove 1 · OK −2/2 −1/1
+USB 3 in · OK +12/4
+Attach 3 · OK +11/3
+USB 1 in · OK +2/2
+Attach 1 · OK +1/1
+
+725380b11e5a512fc0693fe36e5a7876ceb781ce64b05473c1164b598759c217  build/cortex-m0plus.o
+6e5744231d20ea9c4528ccb2b7c3284f2431f6dfea967f519f40222690e15b48  build/cortex-m33.o
+84818844c03b8c10540389e54ea84c820965ac658b67bc89a5b7539edfbcf7e4  tree217.wasm

@@ -1,0 +1,30 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+;(async()=>{
+ const b=await chromium.launch({args:['--mute-audio','--no-sandbox']})
+ try{
+ const p=await b.newPage({viewport:{width:390,height:820}})
+ p.setDefaultTimeout(3000)
+ p.on('pageerror',e=>console.error(e.message))
+ await p.goto(process.argv[2]||'http://127.0.0.1:8102/')
+ await p.locator('a[href="r205.html"]').click()
+ await p.waitForFunction(()=>document.querySelector('output')?.textContent.includes('Commission'))
+ const cmd=name=>p.getByRole('button',{name,exact:true}).click()
+ const status=async re=>assert.match(await p.locator('output').textContent(),re)
+ const mode=index=>p.locator('select').nth(1).selectOption({index})
+ for(let i=0;i<2;i++){
+  await p.locator('select').first().selectOption({index:i})
+  await mode(0);await cmd('caps')
+  assert((await p.locator('pre').textContent()).includes(i?'RP2350':'RP2040'))
+  await mode(2);await status(/Invalid/)
+  await cmd('sd');await cmd('Commission');await status(/Ready · stopped · Plan 42/)
+  await cmd('Reset');await status(/Invalid/)
+  await mode(1);await status(/Plan 7/)
+  await mode(3);await status(/Recovery/)
+  await p.fill('input','set 1 '+(i+1)+' 55 0');await cmd('Send');await status(/Plan 55/)
+  await mode(4);await status(/Quiet → Serial → ROM/)
+  await cmd('Commission');assert.match(await p.locator('pre').textContent(),/Serial closed/)
+ }
+ assert.equal(await p.locator('a').first().getAttribute('href'),'/minimidi')
+ console.log('Served index, both boards, all five reset cases, commissioning, ROM fallback and Labs link passed')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

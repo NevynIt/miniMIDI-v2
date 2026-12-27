@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "board": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "model": {
+              "const": "RP2040"
+            },
+            "sram": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 270336
+            },
+            "psram": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 0
+            },
+            "gpio": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 30
+            },
+            "dma": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12
+            },
+            "pioSM": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8
+            }
+          },
+          "required": [
+            "model",
+            "sram",
+            "psram",
+            "gpio",
+            "dma",
+            "pioSM"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "model": {
+              "const": "RP2350"
+            },
+            "sram": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 532480
+            },
+            "psram": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8388608
+            },
+            "gpio": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 30
+            },
+            "dma": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16
+            },
+            "pioSM": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12
+            }
+          },
+          "required": [
+            "model",
+            "sram",
+            "psram",
+            "gpio",
+            "dma",
+            "pioSM"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "performance": {
+      "type": "object",
+      "properties": {
+        "rate": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "frames": {
+          "const": 32
+        },
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$"
+              },
+              "kind": {
+                "enum": [
+                  "PB",
+                  "RR",
+                  "Callable"
+                ]
+              },
+              "needs": {
+                "type": "object",
+                "properties": {
+                  "sram": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 532480
+                  },
+                  "psram": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 8388608
+                  },
+                  "gpio": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 30
+                  },
+                  "dma": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 16
+                  },
+                  "pioSM": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 12
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "needs"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "rate",
+        "frames",
+        "entries"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "board",
+    "performance"
+  ],
+  "additionalProperties": false
+}

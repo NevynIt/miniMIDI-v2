@@ -1,0 +1,9 @@
+   text	   data	    bss	    dec	    hex	filename
+   1148	      0	      0	   1148	    47c	build/cortex-m0plus.elf
+   text	   data	    bss	    dec	    hex	filename
+    824	      0	      0	    824	    338	build/cortex-m33.elf
+487c076b4db3f35c4c8e96ca4badc57c42f958bad905bdd39cffb3e82c7e801b  build/cortex-m0plus.bin
+98ccdcb0881f8b07e1c288dd9c530a71e12283b67297d95cff12dd7d5665c13c  build/cortex-m33.bin
+68803851cffd42c77119dc1f56ad3b111b776cd5ef8ab35146a863ae5fc6aeba  build/plan.bin
+87c077f64b13c1ea70d263304960a25a983ba59d7328fef7ce6692788f8682e7  build/trace.json
+Served index, all eight trace selections, step buttons and Labs link passed

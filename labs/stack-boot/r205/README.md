@@ -1,0 +1,15 @@
+# R205 · FW-E01 · Stack Boot
+
+Can a cold board accept a first profile with no SD, player or installed plan? Functional pass. [Try the resident serial interface](https://ai.dweomyr.it/minimidi/stack-boot/r205.html). The same C parser runs in the browser with fake callbacks. No Web Serial or live USB. Ready means the owner can inspect a volatile commissioning record while stopped.
+
+## Import for FW-E03, FW-E05 and FW-Q09
+
+Compile boot205.c with boot205.h and R204/include/fw.h (1ce55d19b1374744b0a157f0f4a245b5cda60c47). One serialized owner supplies a b205 and four synchronous callbacks with valid context. See stock.c and fake.c. Call b205_boot with board 1 (Pico) or 2 (Pico 2) and a forced recovery flag. First quiet outputs, then initialize the resident serial path. Unknown boards or serial failure enter ROM recovery. Forced recovery skips the header. Otherwise resident returns NULL or a borrowed native b205_profile, not an on-disk struct. Missing and malformed headers leave serial available. No SD reader, driver download, clock, runtime linker, scheduler or synthesis dependency.
+
+Call b205_byte once per byte. Non-null replies are static strings. ASCII CR or LF terminates up to 47 printable bytes. Overlong or binary input discards through terminator. Commands are status, caps, url, recover, rom, sd and set VERSION BOARD PLAN DRIVER. Version 1, detected board, nonzero plan ID 1–255 and driver selector 0–1 only. The profile uses magic 0x4d4d3031 and FW_FRAMES 32. Driver selectors are opaque data for the next owner. Neither grants SD access. Invalid edits retain a valid record. Recover clears it. Reset discards volatile changes. ROM fallback is terminal until restart. This is structural commissioning only. The installer and loader must separately verify actual images and board resources.
+
+## Replay
+
+Run bash check.sh and node browser.cjs. Use GCC, Arm GNU 12.2, CMake/Ninja, Emscripten upstream clang, Node 22 and Playwright. Defaults R204=/mnt/data/Firmware/R204 and PICO_SDK_PATH=/opt/pico-sdk (bddd20f928ce76142793bef434d4f75f4af6e433). Browser check uses existing local origin port 8102. actions.txt reset rows use @board scenario, scenarios 0–4 missing, valid, bad magic, forced, serial failure. golden.txt contains reply, state, plan, driver, latest nine HAL calls (1 quiet, 2 serial, 3 resident, 4 ROM) and serial availability. Native ASan/UBSan and WASM must agree exactly. See evidence.txt. Only stock pico and pico2 MinSizeRel UART ELFs are linked, with SDK default pins, no USB stdio or media. Symbol audit and source list check player independence. Stock cold-start quiet assumes untouched reset peripherals. A warm handoff needs a board-specific mute implementation. No target execution, flash, WCET, physical reset or serial qualification.
+
+Baseline 603a5a2, architecture 3a51b72. R23 safe release, R40/R44 resident recovery, R184 media isolation and R186 offline recovery informed the boundaries. No earlier physical results transferred. Stage REVISION and SHA256SUMS pin the handoff.

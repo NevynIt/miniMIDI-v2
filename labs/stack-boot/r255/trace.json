@@ -1,0 +1,665 @@
+[
+  {
+    "command": [
+      0,
+      99,
+      0,
+      0
+    ],
+    "status": 1,
+    "phase": 0,
+    "loaded": 0,
+    "pending": 0,
+    "epoch": 0,
+    "next": 0,
+    "port": "empty",
+    "peak": null,
+    "writes": 0
+  },
+  {
+    "command": [
+      0,
+      3,
+      0,
+      0
+    ],
+    "status": 2,
+    "phase": 0,
+    "loaded": 0,
+    "pending": 0,
+    "epoch": 0,
+    "next": 0,
+    "port": "empty",
+    "peak": null,
+    "writes": 0
+  },
+  {
+    "command": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "status": 0,
+    "phase": 0,
+    "loaded": 0,
+    "pending": 1,
+    "epoch": 0,
+    "next": 0,
+    "port": "empty",
+    "peak": null,
+    "writes": 0
+  },
+  {
+    "command": [
+      2,
+      0,
+      0,
+      0
+    ],
+    "status": 0,
+    "phase": 1,
+    "loaded": 1,
+    "pending": 0,
+    "epoch": 0,
+    "next": 0,
+    "port": "3d46b28e1d4a",
+    "peak": null,
+    "writes": 1197
+  },
+  {
+    "command": [
+      5,
+      0,
+      1,
+      0
+    ],
+    "status": 3,
+    "phase": 1,
+    "loaded": 1,
+    "pending": 0,
+    "epoch": 0,
+    "next": 0,
+    "port": "3d46b28e1d4a",
+    "peak": null,
+    "writes": 0
+  },
+  {
+    "command": [
+      3,
+      0,
+      0,
+      0
+    ],
+    "status": 0,
+    "phase": 2,
+    "loaded": 1,
+    "pending": 0,
+    "epoch": 0,
+    "next": 0,
+    "port": "3d46b28e1d4a",
+    "peak": null,
+    "writes": 36
+  },
+  {
+    "command": [
+      4,
+      0,
+      0,
+      0
+    ],
+    "status": 0,
+    "phase": 3,
+    "loaded": 1,
+    "pending": 0,
+    "epoch": 0,
+    "next": 0,
+    "port": "3d46b28e1d4a",
+    "peak": null,
+    "writes": 0
+  },
+  {
+    "command": [
+      5,
+      0,
+      1,
+      0
+    ],
+    "status": 0,
+    "phase": 4,
+    "loaded": 1,
+    "pending": 0,
+    "epoch": 1,
+    "next": 0,
+    "port": "3d46b28e1d4a",
+    "peak": null,
+    "writes": 0
+  },
+  {
+    "command": [
+      6,
+      0,
+      1,
+      0
+    ],
+    "status": 0,
+    "phase": 4,
+    "loaded": 1,
+    "pending": 0,
+    "epoch": 1,
+    "next": 32,
+    "port": "3d46b28e1d4a",
+    "peak": 1500,
+    "writes": 131
+  },
+  {
+    "command": [
+      0,
+      2,
+      0,
+      0
+    ],
+    "status": 0,
+    "phase": 4,
+    "loaded": 1,
+    "pending": 2,
+    "epoch": 1,
+    "next": 32,
+    "port": "3d46b28e1d4a",
+    "peak": null,
+    "writes": 0
+  },
+  {
+    "command": [
+      0,
+      99,
+      0,
+      0
+    ],
+    "status": 1,
+    "phase": 4,
+    "loaded": 1,
+    "pending": 0,
+    "epoch": 1,
+    "next": 32,
+    "port": "3d46b28e1d4a",
+    "peak": null,
+    "writes": 0
+  },
+  {
+    "command": [
+      0,
+      3,
+      0,
+      0
+    ],
+    "status": 2,
+    "phase": 4,
+    "loaded": 1,
+    "pending": 0,
+    "epoch": 1,
+    "next": 32,
+    "port": "3d46b28e1d4a",
+    "peak": null,
+    "writes": 0
+  },
+  {
+    "command": [
+      0,
+      2,
+      0,
+      0
+    ],
+    "status": 0,
+    "phase": 4,
+    "loaded": 1,
+    "pending": 2,
+    "epoch": 1,
+    "next": 32,
+    "port": "3d46b28e1d4a",
+    "peak": null,
+    "writes": 0
+  },
+  {
+    "command": [
+      2,
+      0,
+      0,
+      0
+    ],
+    "status": 3,
+    "phase": 4,
+    "loaded": 1,
+    "pending": 2,
+    "epoch": 1,
+    "next": 32,
+    "port": "3d46b28e1d4a",
+    "peak": null,
+    "writes": 0
+  },
+  {
+    "command": [
+      6,
+      0,
+      1,
+      32
+    ],
+    "status": 0,
+    "phase": 4,
+    "loaded": 1,
+    "pending": 2,
+    "epoch": 1,
+    "next": 64,
+    "port": "3d46b28e1d4a",
+    "peak": 4500,
+    "writes": 130
+  },
+  {
+    "command": [
+      6,
+      0,
+      1,
+      64
+    ],
+    "status": 0,
+    "phase": 4,
+    "loaded": 1,
+    "pending": 2,
+    "epoch": 1,
+    "next": 96,
+    "port": "3d46b28e1d4a",
+    "peak": 2976,
+    "writes": 131
+  },
+  {
+    "command": [
+      6,
+      0,
+      1,
+      96
+    ],
+    "status": 0,
+    "phase": 4,
+    "loaded": 1,
+    "pending": 2,
+    "epoch": 1,
+    "next": 128,
+    "port": "3d46b28e1d4a",
+    "peak": 5904,
+    "writes": 130
+  },
+  {
+    "command": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "status": 0,
+    "phase": 5,
+    "loaded": 1,
+    "pending": 2,
+    "epoch": 1,
+    "next": 128,
+    "port": "3d46b28e1d4a",
+    "peak": null,
+    "writes": 291
+  },
+  {
+    "command": [
+      6,
+      0,
+      1,
+      128
+    ],
+    "status": 4,
+    "phase": 5,
+    "loaded": 1,
+    "pending": 2,
+    "epoch": 1,
+    "next": 128,
+    "port": "3d46b28e1d4a",
+    "peak": null,
+    "writes": 0
+  },
+  {
+    "command": [
+      2,
+      0,
+      0,
+      0
+    ],
+    "status": 0,
+    "phase": 1,
+    "loaded": 2,
+    "pending": 0,
+    "epoch": 1,
+    "next": 128,
+    "port": "ae59833afd29",
+    "peak": null,
+    "writes": 1196
+  },
+  {
+    "command": [
+      3,
+      0,
+      0,
+      0
+    ],
+    "status": 0,
+    "phase": 2,
+    "loaded": 2,
+    "pending": 0,
+    "epoch": 1,
+    "next": 128,
+    "port": "ae59833afd29",
+    "peak": null,
+    "writes": 36
+  },
+  {
+    "command": [
+      4,
+      0,
+      0,
+      0
+    ],
+    "status": 0,
+    "phase": 3,
+    "loaded": 2,
+    "pending": 0,
+    "epoch": 1,
+    "next": 128,
+    "port": "ae59833afd29",
+    "peak": null,
+    "writes": 0
+  },
+  {
+    "command": [
+      5,
+      0,
+      1,
+      0
+    ],
+    "status": 4,
+    "phase": 3,
+    "loaded": 2,
+    "pending": 0,
+    "epoch": 1,
+    "next": 128,
+    "port": "ae59833afd29",
+    "peak": null,
+    "writes": 0
+  },
+  {
+    "command": [
+      5,
+      0,
+      2,
+      1
+    ],
+    "status": 5,
+    "phase": 3,
+    "loaded": 2,
+    "pending": 0,
+    "epoch": 1,
+    "next": 128,
+    "port": "ae59833afd29",
+    "peak": null,
+    "writes": 0
+  },
+  {
+    "command": [
+      5,
+      0,
+      2,
+      0
+    ],
+    "status": 0,
+    "phase": 4,
+    "loaded": 2,
+    "pending": 0,
+    "epoch": 2,
+    "next": 0,
+    "port": "ae59833afd29",
+    "peak": null,
+    "writes": 0
+  },
+  {
+    "command": [
+      6,
+      0,
+      1,
+      0
+    ],
+    "status": 4,
+    "phase": 4,
+    "loaded": 2,
+    "pending": 0,
+    "epoch": 2,
+    "next": 0,
+    "port": "ae59833afd29",
+    "peak": null,
+    "writes": 0
+  },
+  {
+    "command": [
+      6,
+      0,
+      2,
+      0
+    ],
+    "status": 0,
+    "phase": 4,
+    "loaded": 2,
+    "pending": 0,
+    "epoch": 2,
+    "next": 32,
+    "port": "ae59833afd29",
+    "peak": 1500,
+    "writes": 131
+  },
+  {
+    "command": [
+      6,
+      0,
+      2,
+      32
+    ],
+    "status": 0,
+    "phase": 4,
+    "loaded": 2,
+    "pending": 0,
+    "epoch": 2,
+    "next": 64,
+    "port": "ae59833afd29",
+    "peak": 4500,
+    "writes": 130
+  },
+  {
+    "command": [
+      6,
+      0,
+      2,
+      64
+    ],
+    "status": 0,
+    "phase": 4,
+    "loaded": 2,
+    "pending": 0,
+    "epoch": 2,
+    "next": 96,
+    "port": "ae59833afd29",
+    "peak": 2976,
+    "writes": 131
+  },
+  {
+    "command": [
+      6,
+      0,
+      2,
+      96
+    ],
+    "status": 0,
+    "phase": 4,
+    "loaded": 2,
+    "pending": 0,
+    "epoch": 2,
+    "next": 128,
+    "port": "ae59833afd29",
+    "peak": 5904,
+    "writes": 130
+  },
+  {
+    "command": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "status": 0,
+    "phase": 5,
+    "loaded": 2,
+    "pending": 0,
+    "epoch": 2,
+    "next": 128,
+    "port": "ae59833afd29",
+    "peak": null,
+    "writes": 291
+  },
+  {
+    "command": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "status": 0,
+    "phase": 5,
+    "loaded": 2,
+    "pending": 1,
+    "epoch": 2,
+    "next": 128,
+    "port": "ae59833afd29",
+    "peak": null,
+    "writes": 0
+  },
+  {
+    "command": [
+      2,
+      0,
+      0,
+      0
+    ],
+    "status": 0,
+    "phase": 1,
+    "loaded": 1,
+    "pending": 0,
+    "epoch": 2,
+    "next": 128,
+    "port": "3d46b28e1d4a",
+    "peak": null,
+    "writes": 1197
+  },
+  {
+    "command": [
+      3,
+      0,
+      0,
+      0
+    ],
+    "status": 0,
+    "phase": 2,
+    "loaded": 1,
+    "pending": 0,
+    "epoch": 2,
+    "next": 128,
+    "port": "3d46b28e1d4a",
+    "peak": null,
+    "writes": 36
+  },
+  {
+    "command": [
+      4,
+      0,
+      0,
+      0
+    ],
+    "status": 0,
+    "phase": 3,
+    "loaded": 1,
+    "pending": 0,
+    "epoch": 2,
+    "next": 128,
+    "port": "3d46b28e1d4a",
+    "peak": null,
+    "writes": 0
+  },
+  {
+    "command": [
+      5,
+      0,
+      3,
+      128
+    ],
+    "status": 0,
+    "phase": 4,
+    "loaded": 1,
+    "pending": 0,
+    "epoch": 3,
+    "next": 128,
+    "port": "3d46b28e1d4a",
+    "peak": null,
+    "writes": 0
+  },
+  {
+    "command": [
+      6,
+      0,
+      3,
+      96
+    ],
+    "status": 4,
+    "phase": 4,
+    "loaded": 1,
+    "pending": 0,
+    "epoch": 3,
+    "next": 128,
+    "port": "3d46b28e1d4a",
+    "peak": null,
+    "writes": 0
+  },
+  {
+    "command": [
+      6,
+      0,
+      3,
+      128
+    ],
+    "status": 0,
+    "phase": 4,
+    "loaded": 1,
+    "pending": 0,
+    "epoch": 3,
+    "next": 160,
+    "port": "3d46b28e1d4a",
+    "peak": 1500,
+    "writes": 131
+  },
+  {
+    "command": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "status": 0,
+    "phase": 5,
+    "loaded": 1,
+    "pending": 0,
+    "epoch": 3,
+    "next": 160,
+    "port": "3d46b28e1d4a",
+    "peak": null,
+    "writes": 291
+  }
+]

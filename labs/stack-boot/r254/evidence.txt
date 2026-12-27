@@ -1,0 +1,5 @@
+   text	   data	    bss	    dec	    hex	filename
+    780	      0	      0	    780	    30c	build/stage.elf
+c68cda51d1f6cdfe51090fd515bdf123bb42f579eb4cfb42694bee6a0665a5fb  build/stage.bin
+24 scenarios 1134 trace rows
+Served index, 24 fault and recovery selections, step buttons and Labs link passed

@@ -1,0 +1,6 @@
+   text	   data	    bss	    dec	    hex	filename
+   6552	      0	    816	   7368	   1cc8	build/demo.elf
+39 transitions, 9 golden blocks, manager bytes 640
+10bd88b1cfb06ee8121196d3a9e76bb37aa2a0749f78c3346e34960a88f0235e  build/demo.bin
+3d5a175d9c909f6672b39a64c0a47c99709bf862db463bfb867f9b32a88bc0ec  build/trace.json
+Served index, all 39 trace steps, seven buttons and Labs link passed

@@ -1,0 +1,26 @@
+Work 1320 bytes, guard 16 bytes
+43 golden.txt
+5a34d4045108e69233782dea734fe57bd12e8b16910002833bdc36cbaf4be1c6  bios216.wasm
+   text	   data	    bss	    dec	    hex	filename
+   1216	      0	      0	   1216	    4c0	build/cortex-m0plus.o
+bios.c:72:12:eq	8	static
+bios.c:3:13:draw	72	static
+bios.c:39:20:send	16	static
+bios.c:44:20:menu.part.0	32	static
+bios.c:22:5:bios_begin	32	static
+bios.c:57:13:bios_input	40	static
+bios.c:79:13:bios_line	16	static
+bios.c:93:5:bios_tick	8	static
+bios.c:103:5:bios_handoff	32	static
+   text	   data	    bss	    dec	    hex	filename
+   1192	      0	      0	   1192	    4a8	build/cortex-m33.o
+bios.c:72:12:eq	0	static
+bios.c:3:13:draw	56	static
+bios.c:39:20:send	16	static
+bios.c:44:20:menu.part.0	32	static
+bios.c:22:5:bios_begin	32	static
+bios.c:57:13:bios_input	40	static
+bios.c:79:13:bios_line	16	static
+bios.c:93:5:bios_tick	8	static
+bios.c:103:5:bios_handoff	24	static
+Served index, partial OLED, release, late calls, diagnostics, disconnect, serial fallback and Labs link passed

@@ -53,6 +53,25 @@ def serve():
     for name,mime in [("r144.html","text/html"),("r144.js","text/javascript")]:
         assets["/"+name]=(mime,(quartet/name).read_bytes())
     assets["/quartet.wasm"]=("application/wasm",(quartet/"results/quartet.wasm").read_bytes())
+    assets["/bios216.c"]=("text/plain",(root.parents[1]/"r216/bios.c").read_bytes())
+    for name,mime in [("r216.html","text/html"),("bios216.wasm","application/wasm")]:
+        assets["/"+name]=(mime,(root.parents[1]/"r216"/name).read_bytes())
+    assets["/r281.html"]=("text/html",(root.parents[1]/"r281/r281.html").read_bytes())
+    assets["/trace281.json"]=("application/json",(root.parents[1]/"r281/trace.json").read_bytes())
+    assets["/r254.html"]=("text/html",(root.parents[1]/"r254/r254.html").read_bytes())
+    assets["/trace254.json"]=("application/json",(root.parents[1]/"r254/trace.json").read_bytes())
+    for name,mime in [("r205.html","text/html"),("boot205.wasm","application/wasm"),("boot205.c","text/plain")]:
+        assets["/"+name]=(mime,(root.parents[1]/"r205"/name).read_bytes())
+    assets["/r255.html"]=("text/html",(root.parents[1]/"r255/r255.html").read_bytes())
+    assets["/trace255.json"]=("application/json",(root.parents[1]/"r255/trace.json").read_bytes())
+    for name,mime in [("r253.html","text/html"),("allocator.mjs","text/javascript"),("images.mjs","text/javascript")]:
+        assets["/"+name]=(mime,(root.parents[1]/"r253"/name).read_bytes())
+    assets["/r236.html"]=("text/html",(root.parents[1]/"r236/r236.html").read_bytes())
+    assets["/trace236.json"]=("application/json",(root.parents[1]/"r236/golden.json").read_bytes())
+    for name,mime in [("r217.html","text/html"),("tree217.wasm","application/wasm")]:
+        assets["/"+name]=(mime,(root.parents[1]/"r217"/name).read_bytes())
+    for name,mime in [("r212.html","text/html"),("compiler.mjs","text/javascript")]:
+        assets["/"+name]=(mime,(root.parents[1]/"r212"/name).read_bytes())
     assets["/"] = assets["/index.html"]
     assets["/models.json"] = ("application/json", json.dumps(models()).encode())
 
