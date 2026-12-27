@@ -1784,6 +1784,38 @@ Resources offline
 
 Read primary [Circuit programme](CIRCUIT.md). Independently replay all Packs and six paths. Test malformed media, transport, 32-frame deadlines and resource bounds. Deliver local index, working examples, compatibility matrix and minimal future hardware exchange protocol. Separate device proof from hypotheses. Verify all 47 projects in the browser listening test and publish the hosted Labs showcase per Circuit Web demos. No push.
 
+## R200 | usb-descriptors | M | Correct Circuit Studio sample retriggers
+
+Requires R199
+
+Resources offline
+
+Fix R198 hosted Studio and portable build. Both profiles use one voice per sample track. Next hit cuts the previous tail at the exact trigger, including flips, repeated loops and microsteps. Keep other tracks and synth polyphony independent. Prove with overlapping long samples and rerender both official ZIPs, report audible approximation limits. Label supported imports including both ZIPs, show loading and clear errors. Follow [shared behaviour](../../../docs/one-minimidi.md) and Circuit Web demos. Verify visible controls in muted browser with real local official archives, preserve existing formats, report URL, revision and replay evidence. No hardware or push.
+
+## R201 | virtual-rig | M | Clarify Circuit showcase imports
+
+Requires R199
+
+Resources offline
+
+Update hosted R199 and R191. Show accepted inputs beside each demo link and local picker, single versus multiple ZIPs, preset vs project, unsupported formats and loading. Keep R199 Tracks preset ZIP and CPB working, explain Rhythm. Link hosted Studio for latest retrigger fix. Follow [shared behaviour](../../../docs/one-minimidi.md) and Circuit Web demos. Verify visible controls in muted browser with real local official archives, preserve existing formats, report URL, revision and replay evidence. No hardware or push.
+
+## R202 | mmedia | M | Open original Circuit ZIPs in Recorder
+
+Requires R199
+
+Resources offline
+
+Add both original Circuit ZIP formats to R193 sample selection alongside current WAV and folder inputs. Clearly label choices, progress and errors. Follow [shared behaviour](../../../docs/one-minimidi.md) and Circuit Web demos. Verify visible controls in muted browser with real local official archives, preserve existing formats, report URL, revision and replay evidence. No hardware or push.
+
+## R203 | apc-emulator | M | Open original Circuit ZIPs in Circuit Duet
+
+Requires R199
+
+Resources offline
+
+Add both original Circuit ZIP formats to R195 alongside existing files/folders. Clearly label choices, progress and errors. Provide refreshed portable companion for Studio owner. Follow [shared behaviour](../../../docs/one-minimidi.md) and Circuit Web demos. Verify visible controls in muted browser with real local official archives, preserve existing formats, report URL, revision and replay evidence. No hardware or push.
+
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
 Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171 R185
