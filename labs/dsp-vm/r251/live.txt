@@ -1,0 +1,2 @@
+360 http://172.28.0.2:8101/level251.html In 31634 → out 20000 · gain reduction 19.0% at block end
+1280 http://172.28.0.2:8101/level251.html In 31634 → out 20000 · gain reduction 19.0% at block end

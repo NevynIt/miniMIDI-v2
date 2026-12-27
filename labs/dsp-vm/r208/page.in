@@ -1,0 +1,43 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>One bit · miniMIDI</title>
+<style>
+body{background:#101820;color:#eef6fa;font:16px/1.5 system-ui;max-width:740px;margin:5vh auto;padding:16px}
+a,b,output{color:#70edca}button{font:inherit;padding:8px;background:#70edca;border:0;border-radius:8px}
+section{padding:16px;background:#192934;border-radius:16px;margin:16px 0}
+canvas,input{width:100%;accent-color:#70edca}small{color:#ffd198}
+</style>
+<a href="/minimidi">▥ miniMIDI</a>　 DSP Lab / R208
+<h1>One bit apart</h1>
+<p>Fixed multiply rounds a half up. Float conversion rounds a half away from zero. Try a negative half, then push both operands to the limit.</p>
+<section>
+<label>A <input id=a type=range min=-32768 max=32767 value=-1></label>
+<label>B <input id=b type=range min=-32768 max=32767 value=16384></label>
+<button id=half>Negative half</button> <button id=full>Overflow</button>
+<p id=math></p><output id=result></output></section>
+<h2>Inside the Atlas table</h2>
+<canvas id=plot width=720 height=160></canvas>
+<label>Phase<input id=phase type=range min=0 max=65535 value=16384></label>
+<p id=lookup></p><small>Silent WASM trace · 256 signed base and delta pairs · R159 / R132</small>
+<p id=test></p>
+<script>
+const $=id=>document.getElementById(id)
+const api=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('MODULE'),c=>c.charCodeAt(0)))).exports
+api._initialize()
+function draw(){
+ const a=+$('a').value,b=+$('b').value
+ $('math').textContent=a+' × '+b+' / 32768 = '+a*b/32768
+ $('result').textContent='Q15 multiply '+api.mul208(a,b)+' · float → Q15 '+api.encode208(api.gain208(api.decode208(a),api.decode208(b)))
+ const p=+$('phase').value,g=$('plot').getContext('2d')
+ g.clearRect(0,0,720,160)
+ g.fillStyle='#70edca'
+ for(let i=0;i<720;i++)g.fillRect(i,80,1,-api.osc208(i*4294967296/720)/420)
+ g.fillStyle='#ffd198';g.fillRect(p*720/65536,0,2,160)
+ $('lookup').textContent='Cell '+(p>>8)+' · weight '+(p%256)+'/256 · raw '+api.osc208(p*65536)
+}
+for(const id of ['a','b','phase'])$(id).oninput=draw
+$('half').onclick=()=>{$('a').value=-1;$('b').value=16384;draw()}
+$('full').onclick=()=>{$('a').value=$('b').value=-32768;draw()}
+draw()
+let n=0
+for(let x=-32768;x<=32767;x++)n+=api.encode208(api.decode208(x))===x
+$('test').textContent=n+' / 65536 integer → float → integer round trips matched here.'
+</script></html>

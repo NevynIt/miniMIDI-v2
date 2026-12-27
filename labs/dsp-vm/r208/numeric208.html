@@ -1,0 +1,43 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>One bit · miniMIDI</title>
+<style>
+body{background:#101820;color:#eef6fa;font:16px/1.5 system-ui;max-width:740px;margin:5vh auto;padding:16px}
+a,b,output{color:#70edca}button{font:inherit;padding:8px;background:#70edca;border:0;border-radius:8px}
+section{padding:16px;background:#192934;border-radius:16px;margin:16px 0}
+canvas,input{width:100%;accent-color:#70edca}small{color:#ffd198}
+</style>
+<a href="/minimidi">▥ miniMIDI</a>　 DSP Lab / R208
+<h1>One bit apart</h1>
+<p>Fixed multiply rounds a half up. Float conversion rounds a half away from zero. Try a negative half, then push both operands to the limit.</p>
+<section>
+<label>A <input id=a type=range min=-32768 max=32767 value=-1></label>
+<label>B <input id=b type=range min=-32768 max=32767 value=16384></label>
+<button id=half>Negative half</button> <button id=full>Overflow</button>
+<p id=math></p><output id=result></output></section>
+<h2>Inside the Atlas table</h2>
+<canvas id=plot width=720 height=160></canvas>
+<label>Phase<input id=phase type=range min=0 max=65535 value=16384></label>
+<p id=lookup></p><small>Silent WASM trace · 256 signed base and delta pairs · R159 / R132</small>
+<p id=test></p>
+<script>
+const $=id=>document.getElementById(id)
+const api=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('AGFzbQEAAAABJwhgAn9/AX9gAX8Bf2AAAGABfwF9YAF9AX9gAn19AX1gAX8AYAABfwMMCwIBAAAAAQMEBQYHBAUBcAECAgUGAQGCAoICBggBfwFBgJAECwe+AQ0GbWVtb3J5AgAGc2F0MjA4AAEGYWRkMjA4AAIGc3ViMjA4AAMGbXVsMjA4AAQGb3NjMjA4AAUJZGVjb2RlMjA4AAYJZW5jb2RlMjA4AAcHZ2FpbjIwOAAIC19pbml0aWFsaXplAAAZX19pbmRpcmVjdF9mdW5jdGlvbl90YWJsZQEAGV9lbXNjcmlwdGVuX3N0YWNrX3Jlc3RvcmUACRxlbXNjcmlwdGVuX3N0YWNrX2dldF9jdXJyZW50AAoJBwEAQQELAQAK/QMLAwABCx4AQf//AUGAgH4gACAAQYCAfkwbIgAgAEH//wFOGwslAEGAgH5B//8BIADBIAHBaiIAIABB//8BThsiACAAQYCAfkwbCyUAQYCAfkH//wEgAMEgAcFrIgAgAEH//wFOGyIAIABBgIB+TBsLPQBB//8BAn8gAcEgAMFsIgBBgIB/TgRAIABBgIABakEPdgwBC0H//34gAGtBD3ZBf3MLIgAgAEH//wFOGwtuAQF/An8gAEEJdkH//wFxIABBFnZB/AdxQYAIaigCACIBQRB1bCIAQYCAf04EQCAAQYCAAWpBD3YMAQtB//9+IABrQQ92QX9zCyEAQf//AUGAgH4gACABwWoiACAAQYCAfkwbIgAgAEH//wFOGwsMACAAwbJDAAAAOJQLigEBAX9B//8BQYCAfgJ/An1DAAAAACAAIABcDQAaQwAAAEcgAEMAAIA/Xg0AGkMAAIC/IAAgAEMAAIC/XRtDAAAAR5QLIgCLQwAAAE9dBEAgAKgMAQtBgICAgHgLIgEgACABspMiAEMAAAA/YGogAEMAAAC/X2siASABQYCAfkwbIgEgAUH//wFOGws6ACAAIAGUIgEgAVwEQEMAAAAADwtDAACAPyEAQwAAgD9DAACAvyABIAFDAACAv10bIAFDAACAP14bCwYAIAAkAAsEACMACwuGCAEAQYIIC/4H1ALUAtMCpwXTAnoI0QJLC88CGg7NAucQywKyE8cCeRbFAj4ZwAL+G7wCuh63AnEhsgIjJKwCzyanAnYpoAIWLJkCry6SAkExiwLMM4ICTjZ6Asg4cgI6O2gCoj1eAgBAVQJVQksCoERAAuBGNQIVSSoCP0seAl1NEgJvTwYCdVH6AW9T7QFcVd8BO1fSAQ1ZxAHRWrcBiFyoATBemQHJX4sBVGF7Ac9ibQE8ZF0BmWVNAeZmPgEkaC0BUWkdAW5qDQF7a/wAd2zsAGNt2gA9bsoAB2+4AL9vqABncJYA/XCEAIFxcwD0cWEAVXJQAKVyPgDjci0AEHMaACpzCQAzc/f/KnPm/xBz0//jcsL/pXKw/1Vyn//0cY3/gXF8//1wav9ncFj/v29I/wdvNv89bib/Y20U/3dsBP97a/P+bmrj/lFp0/4kaML+5maz/pllo/48ZJP+z2KF/lRhdf7JX2f+MF5Y/ohcSf7RWjz+DVku/jtXIf5cVRP+b1MG/nVR+v1vT+79XU3i/T9L1v0VScv94EbA/aBEtf1VQqv9AECi/aI9mP06O479yDiG/U42fv3MM3X9QTFu/a8uZ/0WLGD9dilZ/c8mVP0jJE79cSFJ/boeRP3+G0D9Phk7/XkWOf2yEzX95xAz/RoOMf1LCy/9eggt/acFLf3UAiz9AAAs/Sz9Lf1Z+i39hvcv/bX0Mf3m8TP9Ge81/U7sOf2H6Tv9wuZA/QLkRP1G4Un9j95O/d3bVP0x2Vn9itZg/erTZ/1R0W79v851/TTMfv2yyYb9OMeO/cbEmP1ewqL9AMCr/au9tf1gu8D9ILnL/eu21v3BtOL9o7Lu/ZGw+v2Lrgb+kawT/qSqIf7FqC7+86Y8/i+lSf54o1j+0KFn/jegdf6snoX+MZ2T/sSbo/5nmrP+GpnC/tyX0/6vluP+kpXz/oWUBP+JkxT/nZIm/8ORNv/5kEj/QZBY/5mPav8Dj3z/f46N/wyOn/+rjbD/W43C/x2N0//wjOb/1oz3/82MCQDWjBoA8IwtAB2NPgBbjVAAq41hAAyOcwB/joQAA4+WAJmPqABBkLgA+ZDKAMOR2gCdkuwAiZP8AIWUDQGSlR0Br5YtAdyXPgEamU0BZ5pdAcSbbQExnXsBrJ6LATegmQHQoagBeKO3AS+lxAHzptIBxajfAaSq7QGRrPoBi64GApGwEgKjsh4CwbQqAuu2NQIguUACYLtLAqu9VQIAwF4CXsJoAsbEcgI4x3oCssmCAjTMiwK/zpICUdGZAurToAKK1qcCMdmsAt3bsgKP3rcCRuG8AgLkwALC5sUCh+nHAk7sywIZ780C5vHPArX00QKG99MCWfrTAiz91AI='),c=>c.charCodeAt(0)))).exports
+api._initialize()
+function draw(){
+ const a=+$('a').value,b=+$('b').value
+ $('math').textContent=a+' × '+b+' / 32768 = '+a*b/32768
+ $('result').textContent='Q15 multiply '+api.mul208(a,b)+' · float → Q15 '+api.encode208(api.gain208(api.decode208(a),api.decode208(b)))
+ const p=+$('phase').value,g=$('plot').getContext('2d')
+ g.clearRect(0,0,720,160)
+ g.fillStyle='#70edca'
+ for(let i=0;i<720;i++)g.fillRect(i,80,1,-api.osc208(i*4294967296/720)/420)
+ g.fillStyle='#ffd198';g.fillRect(p*720/65536,0,2,160)
+ $('lookup').textContent='Cell '+(p>>8)+' · weight '+(p%256)+'/256 · raw '+api.osc208(p*65536)
+}
+for(const id of ['a','b','phase'])$(id).oninput=draw
+$('half').onclick=()=>{$('a').value=-1;$('b').value=16384;draw()}
+$('full').onclick=()=>{$('a').value=$('b').value=-32768;draw()}
+draw()
+let n=0
+for(let x=-32768;x<=32767;x++)n+=api.encode208(api.decode208(x))===x
+$('test').textContent=n+' / 65536 integer → float → integer round trips matched here.'
+</script></html>

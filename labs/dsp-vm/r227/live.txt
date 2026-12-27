@@ -1,0 +1,2 @@
+360 http://172.28.0.2:8101/motion227.html End phase 0.3267 · gate 0 · CC74 10
+1280 http://172.28.0.2:8101/motion227.html End phase 0.3267 · gate 0 · CC74 10

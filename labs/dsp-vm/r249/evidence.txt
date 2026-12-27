@@ -1,0 +1,29 @@
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+   text	   data	    bss	    dec	    hex	filename
+    868	      0	      0	    868	    364	out/cortex-m0plus-rack.o
+rack.c:4:6:activate249	16	static
+rack.c:66:10:play249	184	static
+rack.c:98:10:pb249	8	static
+   text	   data	    bss	    dec	    hex	filename
+    332	      0	      0	    332	    14c	out/cortex-m0plus-keys.o
+/mnt/data/Firmware/R208/numeric208.h:30:23:mm208_lookup	0	static
+keys.c:2:6:fm249	48	static
+   text	   data	    bss	    dec	    hex	filename
+    780	      0	      0	    780	    30c	out/cortex-m33-rack.o
+rack.c:4:6:activate249	12	static
+rack.c:66:10:play249	184	static
+rack.c:98:10:pb249	0	static
+   text	   data	    bss	    dec	    hex	filename
+    316	      0	      0	    316	    13c	out/cortex-m33-keys.o
+/mnt/data/Firmware/R208/numeric208.h:30:23:mm208_lookup	0	static
+keys.c:2:6:fm249	48	static
+144000 PCM and 4500 block records identical
+out/reference.pcm: OK
+4c7b0235bb1fb4c671d302840c62020b2bc593332ffca13713fb8a660aab4e18  out/cortex-m0plus-keys.o
+fd90da9f77037c44d84bb3e186b3483aac499e261c67517fdc3cf2cd75d8ee46  out/cortex-m0plus-rack.o
+3e53bf5c6964a7df8fcfcc932c22396cd1021536070eb75b891ed56b875af08b  out/cortex-m33-keys.o
+15daaa86e8152d22180aad469d89d9af3918b579922f364b46df18f0405e076e  out/cortex-m33-rack.o
+8051c1d59426f492c8323aad6c6849d4d7362a7e4931e67ef136c5ac8da2cdbf  out/synth.wasm

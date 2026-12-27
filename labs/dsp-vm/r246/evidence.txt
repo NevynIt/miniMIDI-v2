@@ -1,0 +1,35 @@
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+   text	   data	    bss	    dec	    hex	filename
+    942	      0	      0	    942	    3ae	out/cortex-m0plus.o
+additive.c:27:10:pb246	80	static
+   text	   data	    bss	    dec	    hex	filename
+    848	      0	      0	    848	    350	out/cortex-m33.o
+additive.c:27:10:pb246	64	static
+profile 0 Hz 375.0 Q15 peaks 1828.77 914.46 457.2 228.62 114.34 57.2 28.55 14.41 residual 0.168
+profile 0 Hz 187.5 Q15 peaks 1828.77 914.45 457.23 228.6 114.34 57.2 28.55 14.32 residual 0.122
+profile 1 Hz 375.0 Q15 peaks 685.77 1885.95 57.26 57.21 971.64 57.17 57.2 57.1 residual 0.136
+profile 1 Hz 187.5 Q15 peaks 685.8 57.18 971.55 1885.93 971.53 57.22 57.16 57.19 residual 0.15
+profile 2 Hz 375.0 Q15 peaks 2514.58 57.13 971.51 57.12 57.24 57.12 57.18 57.13 residual 0.132
+profile 2 Hz 187.5 Q15 peaks 1600.17 1885.95 971.64 57.09 514.39 971.54 514.3 57.17 residual 0.135
+Unicorn 2.1.4
+cortex-m0plus 0 0 66199 instruction callbacks, PCM/state OK
+cortex-m0plus 0 1 64816 instruction callbacks, PCM/state OK
+cortex-m0plus 1 0 67021 instruction callbacks, PCM/state OK
+cortex-m0plus 1 1 65342 instruction callbacks, PCM/state OK
+cortex-m0plus 2 0 67038 instruction callbacks, PCM/state OK
+cortex-m0plus 2 1 65651 instruction callbacks, PCM/state OK
+cortex-m33 0 0 36415 instruction callbacks, PCM/state OK
+cortex-m33 0 1 35725 instruction callbacks, PCM/state OK
+cortex-m33 1 0 36929 instruction callbacks, PCM/state OK
+cortex-m33 1 1 36091 instruction callbacks, PCM/state OK
+cortex-m33 2 0 36938 instruction callbacks, PCM/state OK
+cortex-m33 2 1 36246 instruction callbacks, PCM/state OK
+144000 PCM and 4500 block records identical
+out/reference.pcm: OK
+out/spectrum.pcm: OK
+c0b39c015e0d39e277497a8796be12be43f2d63c37a7790dfbffee6e5f18136b  out/cortex-m0plus.o
+eda2275c64d1dfd071d4981e3b22139020a29e3a298849518837266c148854e7  out/cortex-m33.o
+f8c77b17ae1f02ab5f6496eebddc59a5bef5ffe8803a8540da46b64a8644bdec  out/synth.wasm

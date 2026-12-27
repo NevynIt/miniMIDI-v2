@@ -1,0 +1,72 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Touch into tone · miniMIDI</title>
+<style>
+body{background:#0b141f;color:#edf6ff;font:17px system-ui;max-width:800px;margin:auto;padding:5vw}
+header,section,label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+a,small,output{color:#7ef0ce}a{text-decoration:none;font-weight:bold}
+h1{font-size:clamp(42px,8vw,82px);margin:10px 0;letter-spacing:-.05em}
+button,select{color:inherit;background:#20374c;border:1px solid #47708f;padding:12px;border-radius:12px;cursor:pointer}
+canvas{width:100%;height:180px;background:#102537;border-radius:14px}
+input{accent-color:#7ef0ce;flex:1;min-width:40px}label{margin:18px 0}output{min-width:34px}
+article{margin-top:50px}p{line-height:1.55;color:#c4d5e8}
+</style>
+<header><a href="/minimidi">▥ miniMIDI</a><button id="sound">Enable sound</button></header>
+<article><small>R267　 /　 FIXED16　 /　 48 kHz</small><h1>Touch into tone</h1>
+<p>A MIDI rhythm opens and closes an audio gate. Every 32 samples the module sends its peak back out as CC74. Change the input gain and watch both outputs move.</p>
+<section><strong>One second · 48 kHz</strong><button id="play">Play phrase</button></section>
+<div id="knobs">
+<label>MIDI pattern<select id="mode"><option value="0">Pulse</option><option value="1">Broken</option></select></label>
+<label>Audio input<select id="change"><option value="0">Triangle</option><option value="1">Saw</option></select></label>
+<label>Gain<input id="gain" type="range" min="0" max="256" value="192"><output id="pct"></output></label>
+</div>
+<canvas id="wave" width="1600" height="360" aria-label="Output waveform with a yellow block cursor"></canvas>
+<label>Block<input type="range" id="block" min="0" max="1499" value="0"><output id="index"></output></label>
+<strong id="trace"></strong>
+<p>Scrub to block 187. Switch from Pulse to Broken and the second hit disappears. The yellow line follows your selected block.</p>
+<p>R267 · Original C module compiled to WebAssembly ahead of time. The example uses simulated MIDI and PCM. Arm builds were checked separately in emulation.</p>
+<a href="demos.html">← DSP Lab</a></article>
+<script type="module">
+const $=id=>document.getElementById(id)
+const api=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('MODULE'),c=>c.charCodeAt(0)))).exports
+api._initialize()
+let samples,ctx,source,on=false
+function stop(){if(source){source.stop();source.disconnect();source=null}$('play').textContent='Play phrase'}
+function enable(v){on=v;if(!v)stop();$('sound').textContent=v?'Mute sound':'Enable sound';$('play').disabled=!v}
+const key='minimidi.sound'
+function restore(){try{enable(localStorage.getItem(key)==='on')}catch{enable(on)}}
+restore()
+addEventListener('pageshow',restore)
+addEventListener('pagehide',stop)
+addEventListener('storage',e=>{if(!e.key||e.key===key)restore()})
+$('sound').onclick=()=>{enable(!on);try{localStorage.setItem(key,on?'on':'off')}catch{}}
+$('play').onclick=()=>{
+ if(source)return stop()
+ ctx??=new AudioContext();ctx.resume()
+ const s=source=ctx.createBufferSource(),b=ctx.createBuffer(1,48000,48000)
+ b.copyToChannel(Float32Array.from(samples,(x,i)=>x/131072*Math.min(1,(47999-i)/240)),0);s.buffer=b;s.connect(ctx.destination)
+ s.onended=()=>{if(source===s)stop()};s.start();$('play').textContent='Stop'
+}
+function draw(){
+ const i=+$('block').value,m=api.memory.buffer
+ $('index').value=i
+ const [v,g,z,cc]=new Uint16Array(m,api.history()+8*i,4)
+ $('trace').textContent='Velocity '+v+' · gain '+g+'/256 · peak '+z+' → CC74 '+cc
+ const c=$('wave').getContext('2d')
+ c.clearRect(0,0,1600,360)
+ c.fillStyle='#7ef0ce'
+ for(let x=0;x<1600;x++){
+ const a=samples.subarray(x*30,x*30+30),lo=Math.min(...a)/182,hi=Math.max(...a)/182
+ c.fillRect(x,180-hi,1,1+hi-lo)}
+ c.fillStyle='#ffcb62';c.fillRect(i*1596/1499,0,4,360)
+}
+function render(){
+ stop()
+ const gain=+$('gain').value
+ $('pct').textContent=Math.round(gain/2.56)+'%'
+ const ptr=api.render(+$('mode').value,gain,+$('change').value)
+ if(!ptr)throw Error('Rejected rate')
+ samples=new Int16Array(api.memory.buffer,ptr,48000).slice();draw()
+}
+$('knobs').oninput=render
+$('block').oninput=draw;render()
+</script></html>

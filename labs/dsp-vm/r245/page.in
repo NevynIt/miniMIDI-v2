@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phase garden · miniMIDI</title>
+<style>
+body{background:#0b141f;color:#edf6ff;font:17px system-ui;max-width:800px;margin:auto;padding:5vw}
+header,section,label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+a,small,output{color:#7ef0ce}a{text-decoration:none;font-weight:bold}
+h1{font-size:clamp(42px,8vw,82px);margin:10px 0;letter-spacing:-.05em}
+button,select{color:inherit;background:#20374c;border:1px solid #47708f;padding:12px;border-radius:12px;cursor:pointer}
+canvas{width:100%;height:180px;background:#102537;border-radius:14px}
+input{accent-color:#7ef0ce;flex:1;min-width:40px}label{margin:18px 0}output{min-width:34px}
+article{margin-top:50px}p{line-height:1.55;color:#c4d5e8}
+</style>
+<header><a href="/minimidi">▥ miniMIDI</a><button id="sound">Enable sound</button></header>
+<article><small>R245　 /　 FIXED16　 /　 48 kHz</small><h1>Phase garden</h1>
+<p>One chord, three paths through the operators. Start with two, then try the long chain and three pairs at the same depth.</p>
+<section><strong>D · A · F · E</strong><button id="play">Play chord</button></section>
+<div id="knobs">
+<label>Algorithm<select id="graph"><option value="0">Two operators</option><option value="1">Six in series</option><option value="2">Three pairs</option></select></label>
+<label>Depth<input id="depth" type="range" min="0" max="127" value="80"><output id="d"></output></label>
+<label>Feedback<input id="feedback" type="range" min="0" max="127" value="32"><output id="fb"></output></label>
+</div>
+<small id="path"></small>
+<canvas id="wave" width="1600" height="360" aria-label="One second of rendered audio with a yellow block cursor"></canvas>
+<label>Block<input type="range" id="block" min="0" max="1499" value="820"><output id="index"></output></label>
+<strong id="trace"></strong>
+<p>Scrub to block 1050 for release. Levels show the first voice at the end of the selected 32-sample block.</p>
+<strong>Arm trace · four simultaneous attacks</strong>
+<p id="counts"></p>
+<p>Fixed reference at depth 80 and feedback 32. Unicorn instruction callbacks for one block, independent of slider changes. These counts do not measure clock cycles.</p>
+<p>R245 WebAssembly · Atlas ratios, R208 table and R229 envelopes.</p>
+<a href="demos.html">← DSP Lab</a></article>
+<script type="module">
+const $=id=>document.getElementById(id)
+const api=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('MODULE'),c=>c.charCodeAt(0)))).exports
+api._initialize()
+let samples,ctx,source,on=false
+function stop(){if(source){source.stop();source.disconnect();source=null}$('play').textContent='Play chord'}
+function enable(v){on=v;if(!v)stop();$('sound').textContent=v?'Mute sound':'Enable sound';$('play').disabled=!v}
+const key='minimidi.sound'
+function restore(){try{enable(localStorage.getItem(key)==='on')}catch{enable(on)}}
+restore()
+addEventListener('pageshow',restore)
+addEventListener('pagehide',stop)
+addEventListener('storage',e=>{if(!e.key||e.key===key)restore()})
+$('sound').onclick=()=>{enable(!on);try{localStorage.setItem(key,on?'on':'off')}catch{}}
+$('play').onclick=()=>{
+ if(source)return stop()
+ ctx??=new AudioContext();ctx.resume()
+ const s=source=ctx.createBufferSource(),b=ctx.createBuffer(1,48000,48000)
+ b.copyToChannel(Float32Array.from(samples,x=>x/131072),0);s.buffer=b;s.connect(ctx.destination)
+ s.onended=()=>{if(source===s)stop()};s.start();$('play').textContent='Stop'
+}
+function draw(){
+ const i=+$('block').value,m=api.memory.buffer
+ $('index').value=i
+ const [phase,amp,mod,voices]=new Uint32Array(m,api.history()+16*i,4)
+ $('trace').textContent=voices+' voices · level '+amp+' · mod '+mod+' · phase '+(phase/4294967296).toFixed(4)
+ const c=$('wave').getContext('2d')
+ c.clearRect(0,0,1600,360);c.fillStyle='#7ef0ce'
+ for(let x=0;x<1600;x++){
+ const a=samples.subarray(x*30,x*30+30),lo=Math.min(...a)/182,hi=Math.max(...a)/182
+ c.fillRect(x,180-hi,1,1+hi-lo)}
+ c.fillStyle='#ffcb62';c.fillRect(i*1596/1499,0,4,360)
+}
+function render(){
+ stop()
+ const g=+$('graph').value,d=+$('depth').value,fb=+$('feedback').value
+ $('d').textContent=d;$('fb').textContent=fb
+ $('path').textContent=['2 → 1','7 → 4 → 5 → 3 → 2 → 1','7 → 4　+　5 → 3　+　2 → 1'][g]+'　· frequency ratios'
+ $('counts').textContent='M0+ '+COUNTS[0][g]+'　/　M33 '+COUNTS[1][g]
+ samples=new Int16Array(api.memory.buffer,api.render(g,d,fb),48000).slice();draw()
+}
+const COUNTS=ARMCOUNTS
+$('knobs').oninput=render
+$('block').oninput=draw;render()
+</script></html>

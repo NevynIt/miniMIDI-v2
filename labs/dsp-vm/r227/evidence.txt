@@ -1,0 +1,36 @@
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+out/cortex-m0plus.o  :
+section           size   addr
+.text              572      0
+.data                0      0
+.bss                 0      0
+.comment            39      0
+.ARM.attributes     44      0
+Total              655
+
+
+mod.c:6:6:reset227	0	static
+mod.c:11:9:curve227	0	static
+mod.c:14:9:slew227	0	static
+mod.c:20:10:pb227	56	static
+out/cortex-m33.o  :
+section           size   addr
+.text              532      0
+.data                0      0
+.bss                 0      0
+.comment            39      0
+.ARM.attributes     52      0
+Total              623
+
+
+mod.c:6:6:reset227	0	static
+mod.c:11:9:curve227	0	static
+mod.c:14:9:slew227	0	static
+mod.c:20:10:pb227	56	static
+384000 PCM and modulation pairs, 12000 state records identical
+out/reference.pcm: OK
+21280847f4f842a77dd86deac129ee5e0fa62fc241799313550570f6ff458f16  out/cortex-m0plus.o
+2f0d11691f80453b1a8f92f7e76c3bbb6c9b45122c3ba357637ecedc3ac79e69  out/cortex-m33.o
+ea38536379dc235bcc4199892fb41a601eee81f7134cc6a1b73cdcd869d52f4c  out/synth.wasm

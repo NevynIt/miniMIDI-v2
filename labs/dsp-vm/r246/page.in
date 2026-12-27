@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vowel bloom · miniMIDI</title>
+<style>
+body{background:#0b141f;color:#edf6ff;font:17px system-ui;max-width:800px;margin:auto;padding:5vw}
+header,section,label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+a,small,output{color:#7ef0ce}a{text-decoration:none;font-weight:bold}
+h1{font-size:clamp(42px,8vw,82px);margin:10px 0;letter-spacing:-.05em}
+button,select{color:inherit;background:#20374c;border:1px solid #47708f;padding:12px;border-radius:12px;cursor:pointer}
+canvas{width:100%;height:180px;background:#102537;border-radius:14px}
+input{accent-color:#7ef0ce;flex:1;min-width:40px}label{margin:18px 0}output{min-width:34px}
+article{margin-top:50px}p{line-height:1.55;color:#c4d5e8}
+</style>
+<header><a href="/minimidi">▥ miniMIDI</a><button id="sound">Enable sound</button></header>
+<article><small>R246　 /　 FIXED16　 /　 48 kHz</small><h1>Vowel bloom</h1>
+<p>First a single note, then a major chord. Choose Open and lower the key from 66 to 54. Watch the strongest bar move from harmonic 2 to 4 as the resonance stays near 750 Hz.</p>
+<section><strong>Solo → chord</strong><button id="play">Play chord</button></section>
+<div id="knobs">
+<label>Profile<select id="graph"><option value="0">Harmonic</option><option value="1" selected>Open</option><option value="2">Round</option></select></label>
+<label>Partials<input id="partials" type="range" min="1" max="8" value="8"><output id="d"></output></label>
+<label>MIDI key<input id="note" type="range" min="36" max="115" value="66"><output id="fb"></output></label>
+</div>
+<small id="path"></small>
+<canvas id="bars" width="800" height="180" aria-label="Measured levels of eight harmonics in the solo"></canvas>
+<canvas id="wave" width="1600" height="360" aria-label="One second of rendered audio with a yellow block cursor"></canvas>
+<label>Block<input type="range" id="block" min="0" max="1499" value="820"><output id="index"></output></label>
+<strong id="trace"></strong>
+<p>Scrub to block 1250 for release. Levels show the first voice at the end of the selected 32-sample block.</p>
+<strong>Arm trace · four simultaneous attacks</strong>
+<p id="counts"></p>
+<p>Fixed reference at eight partials per voice. Unicorn instruction callbacks for one block, independent of slider changes. These counts do not measure clock cycles.</p>
+<p>R246 WebAssembly · integer harmonics, R208 table and R229 envelopes.</p>
+<a href="demos.html">← DSP Lab</a></article>
+<script type="module">
+const $=id=>document.getElementById(id)
+const api=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('MODULE'),c=>c.charCodeAt(0)))).exports
+api._initialize()
+let samples,ctx,source,on=false
+function stop(){if(source){source.stop();source.disconnect();source=null}$('play').textContent='Play chord'}
+function enable(v){on=v;if(!v)stop();$('sound').textContent=v?'Mute sound':'Enable sound';$('play').disabled=!v}
+const key='minimidi.sound'
+function restore(){try{enable(localStorage.getItem(key)==='on')}catch{enable(on)}}
+restore()
+addEventListener('pageshow',restore)
+addEventListener('pagehide',stop)
+addEventListener('storage',e=>{if(!e.key||e.key===key)restore()})
+$('sound').onclick=()=>{enable(!on);try{localStorage.setItem(key,on?'on':'off')}catch{}}
+$('play').onclick=()=>{
+ if(source)return stop()
+ ctx??=new AudioContext();ctx.resume()
+ const s=source=ctx.createBufferSource(),b=ctx.createBuffer(1,48000,48000)
+ b.copyToChannel(Float32Array.from(samples,x=>x/131072),0);s.buffer=b;s.connect(ctx.destination)
+ s.onended=()=>{if(source===s)stop()};s.start();$('play').textContent='Stop'
+}
+function draw(){
+ const i=+$('block').value,m=api.memory.buffer
+ $('index').value=i
+ const [phase,amp,partials,voices]=new Uint32Array(m,api.history()+16*i,4)
+ $('trace').textContent=voices+' voices · level '+amp+' · partials '+partials+' · phase '+(phase/4294967296).toFixed(4)
+ const c=$('wave').getContext('2d')
+ c.clearRect(0,0,1600,360);c.fillStyle='#7ef0ce'
+ for(let x=0;x<1600;x++){
+ const a=samples.subarray(x*30,x*30+30),lo=Math.min(...a)/182,hi=Math.max(...a)/182
+ c.fillRect(x,180-hi,1,1+hi-lo)}
+ c.fillStyle='#ffcb62';c.fillRect(i*1596/1499,0,4,360)
+}
+function render(){
+ stop()
+ const g=+$('graph').value,d=+$('partials').value,fb=+$('note').value
+ $('d').textContent=d;$('fb').textContent=fb
+ $('counts').textContent='M0+ '+COUNTS[0][g]+'　/　M33 '+COUNTS[1][g]
+ samples=new Int16Array(api.memory.buffer,api.render(g,d,fb),48000).slice();draw()
+ const hz=440*2**((fb-69)/12)
+ const levels=Array.from({length:8},(_,k)=>{
+  const w=2*Math.PI*hz*(k+1)/48000
+  if(w>=Math.PI)return 0
+  let a=0,b=0
+  for(let i=0;i<8192;i++){
+   const x=samples[i+512]*(1-Math.cos(2*Math.PI*i/8192))
+   a+=x*Math.sin(w*i);b+=x*Math.cos(w*i)
+  }
+  return Math.hypot(a,b)/4096
+ })
+ const peak=levels.indexOf(Math.max(...levels))
+ $('path').textContent='Solo peak · harmonic '+(peak+1)+' · '+Math.round(hz*(peak+1))+' Hz'
+ const c=$('bars').getContext('2d')
+ c.clearRect(0,0,800,180);c.font='22px system-ui';c.textAlign='center'
+ levels.forEach((v,i)=>{
+  c.fillStyle=i===peak?'#ffcb62':'#7ef0ce'
+  c.fillRect(i*100+16,146,68,-Math.min(135,v/24))
+  c.fillText(i+1,i*100+50,170)
+ })
+}
+const COUNTS=ARMCOUNTS
+$('knobs').oninput=render
+$('block').oninput=draw;render()
+</script></html>

@@ -1,0 +1,2 @@
+360 http://172.28.0.2:8101/cv233.html MIDI 127 → 4.583 V → off · DAC 60416 · gate 0 · trigger 0 · clock 0
+1280 http://172.28.0.2:8101/cv233.html MIDI 127 → 4.583 V → off · DAC 60416 · gate 0 · trigger 0 · clock 0

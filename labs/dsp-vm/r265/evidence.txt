@@ -1,0 +1,34 @@
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+   text	   data	    bss	    dec	    hex	filename
+    732	      0	      0	    732	    2dc	out/cortex-m0plus.o
+         U bind250
+         U mm_reserve
+         U pb250
+room.c:6:6:prepare265	16	static
+room.c:37:10:pb265	112	static
+   text	   data	    bss	    dec	    hex	filename
+   1696	      0	  15424	  17120	   42e0	out/cortex-m0plus.elf
+   text	   data	    bss	    dec	    hex	filename
+    684	      0	      0	    684	    2ac	out/cortex-m33.o
+         U bind250
+         U mm_reserve
+         U pb250
+room.c:6:6:prepare265	16	static
+room.c:37:10:pb265	112	static
+   text	   data	    bss	    dec	    hex	filename
+   1576	      0	  15424	  17000	   4268	out/cortex-m33.elf
+feedback 0 last nonzero 6432 energy per half-second 67108760 0 0 0 0 0 0 0
+feedback 24576 last nonzero 40714 energy per half-second 105413882 11086 0 0 0 0 0 0
+feedback 30000 last nonzero 104691 energy per half-second 163113497 3689842 196249 9564 141 0 0 0
+cortex-m0plus 2.1.4 12470 data accesses in SRAM only, wrapped room PCM matches
+cortex-m33 2.1.4 10751 data accesses in SRAM only, wrapped room PCM matches
+Native/WASM matched 576000 samples and 18000 blocks, retained tail exact
+out/reference.pcm: OK
+7c48988190b13e7255a093a0a63a0afb54972970f8f759b9bdbb66ba7565cad4  out/cortex-m0plus.o
+2101f190d7dab02a32d39d48fc8076ab19fe1970e2d099d0a6966bd2c716a3ec  out/cortex-m33.o
+9e42b87ce8b18c0f1736e0c5f30883e8f5627f40e646c6ba2a1570d89e5cba4d  out/synth.wasm

@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second wind · miniMIDI</title>
+<style>
+body{background:#0b141f;color:#edf6ff;font:17px system-ui;max-width:800px;margin:auto;padding:5vw}
+header,section,label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+a,small,output{color:#7ef0ce}a{text-decoration:none;font-weight:bold}
+h1{font-size:clamp(42px,8vw,82px);margin:10px 0;letter-spacing:-.05em}
+button,select{color:inherit;background:#20374c;border:1px solid #47708f;padding:12px;border-radius:12px;cursor:pointer}
+canvas{width:100%;height:180px;background:#102537;border-radius:14px}
+input{accent-color:#7ef0ce;flex:1;min-width:40px}label{margin:18px 0}output{min-width:34px}
+article{margin-top:50px}p{line-height:1.55;color:#c4d5e8}
+</style>
+<header><a href="/minimidi">▥ miniMIDI</a><button id="sound">Enable sound</button></header>
+<article><small>R250　 /　 FIXED16　 /　 48 kHz</small><h1>Second wind</h1>
+<p>Three plucks, then half a second of space. Double the delay while the notes are ringing and watch where the echoes land.</p>
+<section><strong>One second · 48 kHz</strong><button id="play">Play phrase</button></section>
+<div id="knobs">
+<label>Effect<select id="mode"><option value="0">Echo</option><option value="1">Chorus</option><option value="2">Flanger</option></select></label>
+<label>At 400 ms<select id="change"><option value="1">Double delay</option><option value="0">Keep steady</option></select></label>
+<label>Feedback<input id="gain" type="range" min="0" max="95" value="60"><output id="pct"></output></label>
+</div>
+<canvas id="wave" width="1600" height="360" aria-label="One second of rendered audio with a yellow block cursor"></canvas>
+<label>Block<input type="range" id="block" min="0" max="1499" value="600"><output id="index"></output></label>
+<strong id="trace"></strong>
+<p>Step from block 599 to 600. The old and new taps crossfade over 32 samples. The ring keeps its history. Its write head wraps at blocks 512 and 1024.</p>
+<p>R250 · Fixed16 C in WebAssembly using R207 memory and R230 interpolation. Each replay starts empty. The preview ends after one second.</p>
+<a href="demos.html">← DSP Lab</a></article>
+<script type="module">
+const $=id=>document.getElementById(id)
+const api=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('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'),c=>c.charCodeAt(0)))).exports
+api._initialize()
+let samples,ctx,source,on=false
+function stop(){if(source){source.stop();source.disconnect();source=null}$('play').textContent='Play phrase'}
+function enable(v){on=v;if(!v)stop();$('sound').textContent=v?'Mute sound':'Enable sound';$('play').disabled=!v}
+const key='minimidi.sound'
+function restore(){try{enable(localStorage.getItem(key)==='on')}catch{enable(on)}}
+restore()
+addEventListener('pageshow',restore)
+addEventListener('pagehide',stop)
+addEventListener('storage',e=>{if(!e.key||e.key===key)restore()})
+$('sound').onclick=()=>{enable(!on);try{localStorage.setItem(key,on?'on':'off')}catch{}}
+$('play').onclick=()=>{
+ if(source)return stop()
+ ctx??=new AudioContext();ctx.resume()
+ const s=source=ctx.createBufferSource(),b=ctx.createBuffer(1,48000,48000)
+ b.copyToChannel(Float32Array.from(samples,(x,i)=>x/131072*Math.min(1,(47999-i)/240)),0);s.buffer=b;s.connect(ctx.destination)
+ s.onended=()=>{if(source===s)stop()};s.start();$('play').textContent='Stop'
+}
+function draw(){
+ const i=+$('block').value,m=api.memory.buffer
+ $('index').value=i
+ const [head,phase,base]=new Uint32Array(m,api.history()+12*i,3)
+ $('trace').textContent='Head '+head+' · base '+(base/48).toFixed(2)+' ms · phase '+(phase/2**32).toFixed(3)
+ const c=$('wave').getContext('2d')
+ c.clearRect(0,0,1600,360);c.fillStyle='#7ef0ce'
+ for(let x=0;x<1600;x++){
+ const a=samples.subarray(x*30,x*30+30),lo=Math.min(...a)/182,hi=Math.max(...a)/182
+ c.fillRect(x,180-hi,1,1+hi-lo)}
+ c.fillStyle='#ffcb62';c.fillRect(i*1596/1499,0,4,360)
+}
+function render(){
+ stop()
+ const gain=+$('gain').value
+ $('pct').textContent=gain+'%'
+ const ptr=api.render(+$('mode').value,gain,+$('change').value)
+ if(!ptr)throw Error('Rejected rate')
+ samples=new Int16Array(api.memory.buffer,ptr,48000).slice();draw()
+}
+$('knobs').oninput=render
+$('block').oninput=draw;render()
+</script></html>

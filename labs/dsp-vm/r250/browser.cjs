@@ -1,0 +1,30 @@
+const {chromium}=require('playwright'),assert=require('assert')
+;(async()=>{
+ const b=await chromium.launch({args:['--mute-audio','--no-sandbox','--disable-audio-output']})
+ try{
+ for(const width of [360,1280]){
+ const p=await b.newPage({viewport:{width,height:820}})
+ p.setDefaultTimeout(4000)
+ p.on('pageerror',console.error)
+ await p.goto((process.argv[2]||'http://172.28.0.2:8101/')+'demos.html')
+ await p.click('a[href="echo250.html"]')
+ await p.waitForSelector('#knobs input')
+ assert(await p.isDisabled('#play'))
+ assert.equal(await p.getAttribute('header a','href'),'/minimidi')
+ assert((await p.textContent('#trace')).includes('Head 2816 · base 300.00 ms'))
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+ await p.click('#sound');await p.click('#play');await p.click('#sound')
+ assert(await p.isDisabled('#play'))
+ await p.selectOption('#change','0')
+ assert((await p.textContent('#trace')).includes('150.00 ms'))
+ await p.fill('#block','512')
+ assert((await p.textContent('#trace')).includes('Head 0 ·'))
+ await p.selectOption('#mode','1')
+ assert((await p.textContent('#trace')).includes('12.29 ms'))
+ await p.selectOption('#mode','2')
+ await p.fill('#gain','95')
+ assert((await p.textContent('#trace')).includes('0.21 ms'))
+ console.log(width,p.url(),await p.textContent('#trace'))
+ }
+ }finally{await b.close()}
+})()

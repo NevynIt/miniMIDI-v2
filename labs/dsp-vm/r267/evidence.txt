@@ -1,0 +1,48 @@
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+mixed.c:5:10:mix_pb267	16	static
+scale.c:2:10:scale267	16	static
+   text	   data	    bss	    dec	    hex	filename
+    196	      0	      0	    196	     c4	out/cortex-m0plus-20001000.elf
+   text	   data	    bss	    dec	    hex	filename
+    196	      0	      0	    196	     c4	out/cortex-m0plus-20018000.elf
+mixed.c:5:10:mix_pb267	16	static
+scale.c:2:10:scale267	12	static
+   text	   data	    bss	    dec	    hex	filename
+    184	      0	      0	    184	     b8	out/cortex-m33-20001000.elf
+   text	   data	    bss	    dec	    hex	filename
+    184	      0	      0	    184	     b8	out/cortex-m33-20018000.elf
+out/cortex-m0plus-20001000.bin: OK
+out/cortex-m0plus-20018000.bin: OK
+out/cortex-m33-20001000.bin: OK
+out/cortex-m33-20018000.bin: OK
+cortex-m0plus 0x20001000 BL 0x20001064 to 0x20001094 16 matches, max 584 cap 2944
+cortex-m0plus 0x20018000 BL 0x20018064 to 0x20018094 16 matches, max 584 cap 2944
+cortex-m33 0x20001000 BL 0x2000105e to 0x20001088 16 matches, max 440 cap 2368
+cortex-m33 0x20018000 BL 0x2001805e to 0x20018088 16 matches, max 440 cap 2368
+Native/WASM matched 192000 samples and 6000 block traces
+out/reference.pcm: OK
+out/cortex-m0plus-20001000.bin: OK
+out/cortex-m0plus-20018000.bin: OK
+out/cortex-m0plus-mixed.o.bin: OK
+out/cortex-m0plus-scale.o.bin: OK
+out/cortex-m33-20001000.bin: OK
+out/cortex-m33-20018000.bin: OK
+out/cortex-m33-mixed.o.bin: OK
+out/cortex-m33-scale.o.bin: OK
+12.2.1
+e4e781c0c9e790a3b2caeb3c62163b77e667f801bbdecc6624924572f1ee35c6  out/cortex-m0plus-20001000.bin
+e4e781c0c9e790a3b2caeb3c62163b77e667f801bbdecc6624924572f1ee35c6  out/cortex-m0plus-20018000.bin
+43e02a145ee2b19ac9560ce183c91d4377b9d047c747d4f0a8c504e090679e48  out/cortex-m0plus-mixed.o.bin
+a50bc3ad47055bdf885b2e4944b572a5d7b9846fceb560dd88f790c59ad77aae  out/cortex-m0plus-scale.o.bin
+05044a094159b90e3498cd477fc16c1ffb47c426610555371f8c16d3019016f7  out/cortex-m33-20001000.bin
+05044a094159b90e3498cd477fc16c1ffb47c426610555371f8c16d3019016f7  out/cortex-m33-20018000.bin
+075222bfebf63262f76ec1c6c0afba52b82fd31555e41d45bc6692499ec4528d  out/cortex-m33-mixed.o.bin
+a125c971880cb7dd84a930b40046959fb686addfa7d910b122ee384384104e95  out/cortex-m33-scale.o.bin
+90063abd76761d1d17652229866604e3e418246f15b0c6b3ab3f42fcb4c0f524  out/cortex-m0plus-mixed.o
+9b2eae23f66f9ea1464e9cda48441b42392a56e2abcdcc40a00ca3defede0b2f  out/cortex-m0plus-scale.o
+7014bd2350665668aa3e005eadf375e4cda69bd270cc7e3b5320a40e9f07c60e  out/cortex-m33-mixed.o
+9eaa681c3263067d7697ff6fbaefc5e44a8cf0e81e3f38ebab74bac1b9e2e49e  out/cortex-m33-scale.o
+cdad6d7afea066292768108680f504ebc65b9a108013da321eac01c62e84e1b9  out/synth.wasm

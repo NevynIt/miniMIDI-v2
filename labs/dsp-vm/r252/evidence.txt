@@ -1,0 +1,14 @@
+cortex-m0plus-context-20001000 1818 5280 152 152 180
+cortex-m0plus-context-20018000 1818 5280 152 152 180
+cortex-m0plus-direct-20001000 1818 5280 152 152 180
+cortex-m0plus-direct-20018000 1818 5280 152 152 180
+cortex-m33-context-20001000 1308 4236 119 122 176
+cortex-m33-context-20018000 1308 4236 119 122 176
+cortex-m33-direct-20001000 1308 4236 119 122 176
+cortex-m33-direct-20018000 1308 4236 119 122 176
+b rejected unbounded cycle
+bl rejected recursion
+blx rejected unknown target
+workload rejected event cap
+watchdog rejected instruction cap
+flash rejected outside declared SRAM

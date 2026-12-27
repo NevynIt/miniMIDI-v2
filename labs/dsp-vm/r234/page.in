@@ -1,0 +1,38 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Pulse router · miniMIDI</title>
+<style>
+body{background:#101820;color:#eef6fa;font:16px/1.5 system-ui;max-width:740px;margin:5vh auto;padding:15px}
+a,b{color:#70edca}select{font:inherit;padding:8px;background:#70edca;border:0;border-radius:8px;margin-bottom:8px}
+section{padding:16px;background:#192934;border-radius:16px;margin:16px 0}
+canvas,input{width:100%;accent-color:#70edca}small{color:#ffd198}pre{overflow:auto}
+</style>
+<a href="/minimidi">▥ miniMIDI</a>　 DSP Lab / R234
+<h1>Move the cable mid-note</h1>
+<p>Scrub across frame 64. Context mode changes one SRAM pointer. Direct mode keeps the original destination.</p>
+<select id=cpu aria-label="CPU"><option value=cortex-m0plus>M0+</option><option value=cortex-m33>M33</option></select>
+<select id=mode aria-label="Binding"><option value=context>Context</option><option value=direct>Direct</option></select>
+<select id=base aria-label="Placement"><option>20001000</option><option>20018000</option></select>
+<section><b id=dest></b><canvas width=640 height=200 id=scope></canvas>
+<input type=range aria-label="Frame" min=0 max=127 value=64 id=cursor>
+<output id=value></output></section>
+<small>Emulated Arm · 48 kHz · four 32-frame blocks · silent</small>
+<h2>Linked addresses</h2><pre id=map></pre>
+<p>Each row shows a relocation site, symbol and encoded bytes. The two placements use the same R213 package. All payloads matched GNU ld. No hardware timing claim.</p>
+<a href="pulse213.html">Inspect the original module →</a>
+<script>
+const runs=TRACE_DATA,$=id=>document.getElementById(id),hex=n=>'0x'+n.toString(16)
+function draw(){
+ const {image:i,trace:t}=runs[[$('cpu').value,$('mode').value,$('base').value].join('-')]
+ const f=+$('cursor').value,row=t[f>>5],g=$('scope').getContext('2d')
+ $('dest').textContent='Output '+row.port+' · '+hex(i.ports[row.port])+' · '+i.bytes+' B'
+ $('value').textContent='Frame '+f+' · PCM '+row.pcm[f%32]
+ g.clearRect(0,0,640,200)
+ for(let j=0;j<128;j++){
+ let r=t[j>>5],a=r.port==='A'
+ g.fillStyle=a?'#70edca':'#ffd198';g.fillRect(j*5,a?50:150,4,-r.pcm[j%32]/140)
+ }
+ g.fillStyle='white';g.fillText('A',4,15);g.fillText('B',4,115);g.fillRect(5*f,0,2,200)
+ $('map').textContent=i.relocations.map(r=>hex(r.site)+'  '+r.symbol.padEnd(10)+' '+r.patched).join('\n')
+}
+for(let id of ['cpu','mode','base','cursor'])$(id).oninput=draw
+draw()
+</script></html>

@@ -1,0 +1,28 @@
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+   text	   data	    bss	    dec	    hex	filename
+   1068	      0	      0	   1068	    42c	out/cortex-m0plus-kit.o
+         U pb230
+/mnt/data/Firmware/R208/numeric208.h:23:23:mm208_mul	0	static
+/mnt/data/Firmware/R208/numeric208.h:30:23:mm208_lookup	0	static
+kit.c:10:6:reset248	0	static
+kit.c:70:10:pb248	312	static
+   text	   data	    bss	    dec	    hex	filename
+   1096	      0	      0	   1096	    448	out/cortex-m33-kit.o
+         U pb230
+/mnt/data/Firmware/R208/numeric208.h:23:23:mm208_mul	0	static
+/mnt/data/Firmware/R208/numeric208.h:30:23:mm208_lookup	0	static
+kit.c:10:6:reset248	0	static
+kit.c:70:10:pb248	320	static
+lane 0 peak 8529 energy 251634845873
+lane 1 peak 10345 energy 48973031891
+lane 2 peak 4449 energy 3620446981
+lane 3 peak 6841 energy 89292880747
+144000 PCM samples and 4500 block records identical
+out/reference.pcm: OK
+d2c8876f4e2f839768d7d647fb66d1f54e8b0545e4e57165063b04f53838ed80  out/cortex-m0plus-kit.o
+300599392a0498ada101e7bbeb407608af0bcdeee520290c6d89755a5efc0de3  out/cortex-m33-kit.o
+72b84c4e027be0daf04679edb3e7473a92191fd8fab685a1db937b6772e195d9  out/synth.wasm

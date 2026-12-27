@@ -1,0 +1,51 @@
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+out/cortex-m0plus.o  :
+section           size   addr
+.text              552      0
+.data                0      0
+.bss                 0      0
+.comment            39      0
+.ARM.attributes     44      0
+Total              635
+
+
+pcm.c:6:9:unpack230	0	static
+pcm.c:11:6:pack230	0	static
+pcm.c:17:9:linear230	0	static
+pcm.c:23:16:at	32	static
+pcm.c:32:10:pb230	56	static
+   text	   data	    bss	    dec	    hex	filename
+     78	      0	      0	     78	     4e	out/cortex-m0plus-rate.o
+         U __aeabi_ldivmod
+         U __aeabi_lmul
+         U __aeabi_uldivmod
+ratio.c:2:10:ratio230	16	static
+out/cortex-m33.o  :
+section           size   addr
+.text              524      0
+.data                0      0
+.bss                 0      0
+.comment            39      0
+.ARM.attributes     52      0
+Total              615
+
+
+pcm.c:6:9:unpack230	0	static
+pcm.c:11:6:pack230	0	static
+pcm.c:17:9:linear230	0	static
+pcm.c:23:16:at	24	static
+pcm.c:32:10:pb230	56	static
+   text	   data	    bss	    dec	    hex	filename
+     56	      0	      0	     56	     38	out/cortex-m33-rate.o
+         U __aeabi_ldivmod
+         U __aeabi_uldivmod
+ratio.c:2:10:ratio230	8	static
+144000 PCM samples and 4500 block cursors match
+out/reference.pcm: OK
+0ed77abe9d5aa5fe864a5f3c849c1362ca387a741b27c8260fb1a3628354b2fe  out/cortex-m0plus-rate.o
+6860b4d0e1af8aaa12b8869a3f8f8e37842816064af9334e0253e8e6b937a6b4  out/cortex-m0plus.o
+e97b984064d7c61d05617afc6302fa6028e77ec53000fe35caa8cc116c959909  out/cortex-m33-rate.o
+3603083e2cd59265591911e7664efa962287c7aed05382be6023d9f0f8a84d94  out/cortex-m33.o
+daf774cb10459bae02186f38a7dff2e557f361f46a1b72c982bd4e5ca903ef37  out/synth.wasm

@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pressure points · miniMIDI</title>
+<style>
+body{background:#0b141f;color:#edf6ff;font:17px system-ui;max-width:800px;margin:auto;padding:5vw}
+header,section,label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+a,small,output{color:#7ef0ce}a{text-decoration:none;font-weight:bold}
+h1{font-size:clamp(42px,8vw,82px);margin:10px 0;letter-spacing:-.05em}
+button,select{color:inherit;background:#20374c;border:1px solid #47708f;padding:12px;border-radius:12px;cursor:pointer}
+canvas{width:100%;height:180px;background:#102537;border-radius:14px}
+input{accent-color:#7ef0ce;flex:1;min-width:40px}label{margin:18px 0}output{min-width:34px}
+article{margin-top:50px}p{line-height:1.55;color:#c4d5e8}
+</style>
+<header><a href="/minimidi">▥ miniMIDI</a><button id="sound">Enable sound</button></header>
+<article><small>R251　 /　 FIXED16　 /　 48 kHz</small><h1>Pressure points</h1>
+<p>One riff, five ways to reshape it. Start with the compressor and compare the loudest plucks with the dry signal.</p>
+<section><strong>Two seconds · 48 kHz</strong><button id="play">Play phrase</button></section>
+<div id="knobs">
+<label>Effect<select id="mode"><option value="1">Tremolo</option><option value="2">Ring modulation</option><option value="3">Signed square</option><option value="4">Drive ×4</option><option value="5" selected>Compressor</option></select></label>
+<label>Listen<select id="change"><option value="0">Processed</option><option value="1">Dry</option></select></label>
+<label>Input<input id="gain" type="range" min="0" max="100" value="100"><output id="pct"></output></label>
+</div>
+<canvas id="wave" width="1600" height="360" aria-label="Two seconds of rendered audio with a yellow block cursor"></canvas>
+<label>Block<input type="range" id="block" min="0" max="2999" value="0"><output id="index"></output></label>
+<strong id="trace"></strong>
+<p>Scrub the yellow cursor through each attack. The trace always compares input and processed peaks, even when you listen dry. The compressor caps peaks at 20,000.</p>
+<p>R251 · Original triangle riff at 48 kHz. Fixed16 C in WebAssembly uses R208 arithmetic and R227 shaping and slew. Peak units are PCM counts.</p>
+<a href="demos.html">← DSP Lab</a></article>
+<script type="module">
+const $=id=>document.getElementById(id)
+const api=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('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'),c=>c.charCodeAt(0)))).exports
+api._initialize()
+let samples,ctx,source,on=false
+function stop(){if(source){source.stop();source.disconnect();source=null}$('play').textContent='Play phrase'}
+function enable(v){on=v;if(!v)stop();$('sound').textContent=v?'Mute sound':'Enable sound';$('play').disabled=!v}
+const key='minimidi.sound'
+function restore(){try{enable(localStorage.getItem(key)==='on')}catch{enable(on)}}
+restore()
+addEventListener('pageshow',restore)
+addEventListener('pagehide',stop)
+addEventListener('storage',e=>{if(!e.key||e.key===key)restore()})
+$('sound').onclick=()=>{enable(!on);try{localStorage.setItem(key,on?'on':'off')}catch{}}
+$('play').onclick=()=>{
+ if(source)return stop()
+ ctx??=new AudioContext();ctx.resume()
+ const s=source=ctx.createBufferSource(),b=ctx.createBuffer(1,96000,48000)
+ b.copyToChannel(Float32Array.from(samples,(x,i)=>x/131072*Math.min(1,(95999-i)/240)),0);s.buffer=b;s.connect(ctx.destination)
+ s.onended=()=>{if(source===s)stop()};s.start();$('play').textContent='Stop'
+}
+function draw(){
+ const i=+$('block').value,m=api.memory.buffer
+ $('index').value=i
+ const [a,z,r]=new Int32Array(m,api.history()+12*i,3)
+ $('trace').textContent='In '+a+' → out '+z+($('mode').value==='5'?' · gain reduction '+(r/327.68).toFixed(1)+'% at block end':'')
+ const c=$('wave').getContext('2d')
+ c.clearRect(0,0,1600,360);c.fillStyle='#7ef0ce'
+ for(let x=0;x<1600;x++){
+ const a=samples.subarray(x*60,x*60+60),lo=Math.min(...a)/182,hi=Math.max(...a)/182
+ c.fillRect(x,180-hi,1,1+hi-lo)}
+ c.fillStyle='#ffcb62';c.fillRect(i*1596/2999,0,4,360)
+}
+function render(){
+ stop()
+ const gain=+$('gain').value
+ $('pct').textContent=gain+'%'
+ const ptr=api.render(+$('mode').value,gain,+$('change').value)
+ if(!ptr)throw Error('Rejected rate')
+ samples=new Int16Array(api.memory.buffer,ptr,96000).slice();draw()
+}
+$('knobs').oninput=render
+$('block').oninput=draw;render()
+</script></html>

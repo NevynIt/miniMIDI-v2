@@ -1,0 +1,32 @@
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+   text	   data	    bss	    dec	    hex	filename
+    942	      0	      0	    942	    3ae	out/cortex-m0plus.o
+/mnt/data/Firmware/R208/numeric208.h:30:23:mm208_lookup	0	static
+fm.c:5:16:op	8	static
+fm.c:34:10:pb245	88	static
+   text	   data	    bss	    dec	    hex	filename
+    882	      0	      0	    882	    372	out/cortex-m33.o
+/mnt/data/Firmware/R208/numeric208.h:30:23:mm208_lookup	0	static
+fm.c:5:16:op	4	static
+fm.c:34:10:pb245	88	static
+Independent reference 192 samples OK, Unicorn 2.1.4
+cortex-m0plus 0 0 22354 instruction callbacks, PCM/state OK
+cortex-m0plus 0 1 22039 instruction callbacks, PCM/state OK
+cortex-m0plus 1 0 46172 instruction callbacks, PCM/state OK
+cortex-m0plus 1 1 45491 instruction callbacks, PCM/state OK
+cortex-m0plus 2 0 43208 instruction callbacks, PCM/state OK
+cortex-m0plus 2 1 42781 instruction callbacks, PCM/state OK
+cortex-m33 0 0 15090 instruction callbacks, PCM/state OK
+cortex-m33 0 1 14948 instruction callbacks, PCM/state OK
+cortex-m33 1 0 31744 instruction callbacks, PCM/state OK
+cortex-m33 1 1 31404 instruction callbacks, PCM/state OK
+cortex-m33 2 0 29168 instruction callbacks, PCM/state OK
+cortex-m33 2 1 28989 instruction callbacks, PCM/state OK
+144000 PCM and 4500 envelope/phase/voice rows identical
+out/reference.pcm: OK
+b94d177c9337d4334c9f645baaa19ec13f27ff8723ebec321d96a41f51d521c3  out/cortex-m0plus.o
+057d53e0ead9dc1a261bde7f9f4bcb8c5b3b9532f9a91878ea149f714d8529fd  out/cortex-m33.o
+82a268ffbcab6751752d527200192fbb95d66be2f516054970c3ce54727ae122  out/synth.wasm

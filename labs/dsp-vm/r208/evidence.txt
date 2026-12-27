@@ -1,0 +1,60 @@
+SHA256SUMS: OK
+out/cortex-m0plus-FIXED.o  :
+section           size   addr
+.text              208      0
+.data                0      0
+.bss                 0      0
+.rodata           1024      0
+.comment            39      0
+.ARM.attributes     44      0
+Total             1315
+
+
+out/cortex-m0plus-FLOAT.o  :
+section           size   addr
+.text              224      0
+.data                0      0
+.bss                 0      0
+.comment            39      0
+.ARM.attributes     44      0
+Total              307
+
+
+         U __aeabi_f2iz
+         U __aeabi_fcmpeq
+         U __aeabi_fcmpge
+         U __aeabi_fcmpgt
+         U __aeabi_fcmple
+         U __aeabi_fcmplt
+         U __aeabi_fmul
+         U __aeabi_fsub
+         U __aeabi_i2f
+out/cortex-m33-FIXED.o  :
+section           size   addr
+.text              132      0
+.data                0      0
+.bss                 0      0
+.rodata           1024      0
+.comment            39      0
+.ARM.attributes     58      0
+Total             1253
+
+
+out/cortex-m33-FLOAT.o  :
+section           size   addr
+.text              216      0
+.data                0      0
+.bss                 0      0
+.comment            39      0
+.ARM.attributes     58      0
+Total              313
+
+
+2377 reference vectors + 65536 Q15 round trips + special values + 4 reference hashes passed
+WASM exact
+72554adee9a059d44a46c8a57592da73582963413646e930b52016e6a208fc1c  out/cortex-m0plus-FIXED.o
+63f7a246fde8b4a3786825205a2d048cc46c741f752c41bf3790810f8ec72410  out/cortex-m0plus-FLOAT.o
+9f1ad48b3a0a222b40dcfd3921a77e61371da12ca0d679f0cd8b7cb980cb27e5  out/cortex-m33-FIXED.o
+80b2bd5c0f43e24d93fc48c2083e1bb248983407a3e22a67c9352856e8240aa8  out/cortex-m33-FLOAT.o
+603b7ac8c4d4d0671fba13be3db7fafa13c9e4becc04b3f2961abb496f69b4db  out/num.wasm
+a3aacef46eafb3673818f5d941531c95e0d2b033448803ce4102e974975d18a3  wave.inc

@@ -1,0 +1,29 @@
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+   text	   data	    bss	    dec	    hex	filename
+   1252	      0	      0	   1252	    4e4	out/cortex-m0plus-bank.o
+         U pb230
+bank.c:6:13:drop	8	static
+bank.c:87:10:pb247	320	static
+   text	   data	    bss	    dec	    hex	filename
+    480	      0	      0	    480	    1e0	out/cortex-m0plus-prepare.o
+         U ratio230
+prepare.c:5:6:prepare247	32	static
+   text	   data	    bss	    dec	    hex	filename
+   1204	      0	      0	   1204	    4b4	out/cortex-m33-bank.o
+         U pb230
+bank.c:6:13:drop	8	static
+bank.c:87:10:pb247	320	static
+   text	   data	    bss	    dec	    hex	filename
+    468	      0	      0	    468	    1d4	out/cortex-m33-prepare.o
+         U ratio230
+prepare.c:5:6:prepare247	24	static
+192000 PCM samples and 6000 block records identical
+out/reference.pcm: OK
+83deade63ab26c9ff9090d6548604724113cab906483abff0402af76d7ce7260  out/cortex-m0plus-bank.o
+8578dd99f61970acff3064d6c5790dab72bae7f34fe3ecc3fe07db571ef704d6  out/cortex-m0plus-prepare.o
+d12468dd0339c4907832d57c98f60f7322c8763255bf371438c52182b844184c  out/cortex-m33-bank.o
+e968273f15ce564afedb15043f88285627167d860ddc6f09f996614e600bfbd8  out/cortex-m33-prepare.o
+6f24ef5b24bbcfab0927d14fa6e4e68e5d0a245389e63b905d89df4e83883e73  out/synth.wasm

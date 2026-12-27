@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vowel bloom · miniMIDI</title>
+<style>
+body{background:#0b141f;color:#edf6ff;font:17px system-ui;max-width:800px;margin:auto;padding:5vw}
+header,section,label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+a,small,output{color:#7ef0ce}a{text-decoration:none;font-weight:bold}
+h1{font-size:clamp(42px,8vw,82px);margin:10px 0;letter-spacing:-.05em}
+button,select{color:inherit;background:#20374c;border:1px solid #47708f;padding:12px;border-radius:12px;cursor:pointer}
+canvas{width:100%;height:180px;background:#102537;border-radius:14px}
+input{accent-color:#7ef0ce;flex:1;min-width:40px}label{margin:18px 0}output{min-width:34px}
+article{margin-top:50px}p{line-height:1.55;color:#c4d5e8}
+</style>
+<header><a href="/minimidi">▥ miniMIDI</a><button id="sound">Enable sound</button></header>
+<article><small>R246　 /　 FIXED16　 /　 48 kHz</small><h1>Vowel bloom</h1>
+<p>First a single note, then a major chord. Choose Open and lower the key from 66 to 54. Watch the strongest bar move from harmonic 2 to 4 as the resonance stays near 750 Hz.</p>
+<section><strong>Solo → chord</strong><button id="play">Play chord</button></section>
+<div id="knobs">
+<label>Profile<select id="graph"><option value="0">Harmonic</option><option value="1" selected>Open</option><option value="2">Round</option></select></label>
+<label>Partials<input id="partials" type="range" min="1" max="8" value="8"><output id="d"></output></label>
+<label>MIDI key<input id="note" type="range" min="36" max="115" value="66"><output id="fb"></output></label>
+</div>
+<small id="path"></small>
+<canvas id="bars" width="800" height="180" aria-label="Measured levels of eight harmonics in the solo"></canvas>
+<canvas id="wave" width="1600" height="360" aria-label="One second of rendered audio with a yellow block cursor"></canvas>
+<label>Block<input type="range" id="block" min="0" max="1499" value="820"><output id="index"></output></label>
+<strong id="trace"></strong>
+<p>Scrub to block 1250 for release. Levels show the first voice at the end of the selected 32-sample block.</p>
+<strong>Arm trace · four simultaneous attacks</strong>
+<p id="counts"></p>
+<p>Fixed reference at eight partials per voice. Unicorn instruction callbacks for one block, independent of slider changes. These counts do not measure clock cycles.</p>
+<p>R246 WebAssembly · integer harmonics, R208 table and R229 envelopes.</p>
+<a href="demos.html">← DSP Lab</a></article>
+<script type="module">
+const $=id=>document.getElementById(id)
+const api=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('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AAsLAkAgAi0ARkUNACACQQA6AEkgAigCMCIBQQBIDQBBASEIIAJBAToASSACQYDAACABIANrIAMgAWsgASADSxsiAEEMdmtBAXZBACAAQf///w9NG0GAGEGA2AAgASAEayAEIAFrIAEgBEsbIgBBDHZrIABB////D0sbajsBNCAJQQFGDQAgAkE0aiEKIAEhAEEBIQUDQCABQYCAgIB4IABrTw0BIAogBUEBdGpBgMAAIAAgAWoiACADayADIABrIAAgA0sbIgdBDHZrQQF2QQAgB0H///8PTRtBgAJBgMIAIAAgBGsgBCAAayAAIARLGyIHQQx2ayAHQf///w9LG2o7AQAgAiAIQQFqIgg6AEkgBUEBaiIFIAlHDQALCwJAIAItAGZFDQAgAkEAOgBpIAIoAlAiAUEASA0AQQEhCCACQQE6AGkgAkGAwAAgASADayADIAFrIAEgA0sbIgBBDHZrQQF2QQAgAEH///8PTRtBgBhBgNgAIAEgBGsgBCABayABIARLGyIAQQx2ayAAQf///w9LG2o7AVQgCUEBRg0AIAJB1ABqIQogASEAQQEhBQNAIAFBgICAgHggAGtPDQEgCiAFQQF0akGAwAAgACABaiIAIANrIAMgAGsgACADSxsiB0EMdmtBAXZBACAHQf///w9NG0GAAkGAwgAgACAEayAEIABrIAAgBEsbIgdBDHZrIAdB////D0sbajsBACACIAhBAWoiCDoAaSAFQQFqIgUgCUcNAAsLIAItAIYBRQ0BIAJBADoAiQEgAigCcCIBQQBIDQFBASEIIAJBAToAiQEgAkGAwAAgASADayADIAFrIAEgA0sbIgBBDHZrQQF2QQAgAEH///8PTRtBgBhBgNgAIAEgBGsgBCABayABIARLGyIAQQx2ayAAQf///w9LG2o7AXQgCUEBRg0BIAJB9ABqIQogASEAQQEhBQNAIAFBgICAgHggAGtPDQIgCiAFQQF0akGAwAAgACABaiIAIANrIAMgAGsgACADSxsiB0EMdmtBAXZBACAHQf///w9NG0GAAkGAwgAgACAEayAEIABrIAAgBEsbIgdBDHZrIAdB////D0sbajsBACACIAhBAWoiCDoAiQEgBUEBaiIFIAlHDQALDAELAkAgAEUNAEEAIQUgAkEAOgApIAJBFGohASACKAIQIQBBACEEQQAhAwNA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'),c=>c.charCodeAt(0)))).exports
+api._initialize()
+let samples,ctx,source,on=false
+function stop(){if(source){source.stop();source.disconnect();source=null}$('play').textContent='Play chord'}
+function enable(v){on=v;if(!v)stop();$('sound').textContent=v?'Mute sound':'Enable sound';$('play').disabled=!v}
+const key='minimidi.sound'
+function restore(){try{enable(localStorage.getItem(key)==='on')}catch{enable(on)}}
+restore()
+addEventListener('pageshow',restore)
+addEventListener('pagehide',stop)
+addEventListener('storage',e=>{if(!e.key||e.key===key)restore()})
+$('sound').onclick=()=>{enable(!on);try{localStorage.setItem(key,on?'on':'off')}catch{}}
+$('play').onclick=()=>{
+ if(source)return stop()
+ ctx??=new AudioContext();ctx.resume()
+ const s=source=ctx.createBufferSource(),b=ctx.createBuffer(1,48000,48000)
+ b.copyToChannel(Float32Array.from(samples,x=>x/131072),0);s.buffer=b;s.connect(ctx.destination)
+ s.onended=()=>{if(source===s)stop()};s.start();$('play').textContent='Stop'
+}
+function draw(){
+ const i=+$('block').value,m=api.memory.buffer
+ $('index').value=i
+ const [phase,amp,partials,voices]=new Uint32Array(m,api.history()+16*i,4)
+ $('trace').textContent=voices+' voices · level '+amp+' · partials '+partials+' · phase '+(phase/4294967296).toFixed(4)
+ const c=$('wave').getContext('2d')
+ c.clearRect(0,0,1600,360);c.fillStyle='#7ef0ce'
+ for(let x=0;x<1600;x++){
+ const a=samples.subarray(x*30,x*30+30),lo=Math.min(...a)/182,hi=Math.max(...a)/182
+ c.fillRect(x,180-hi,1,1+hi-lo)}
+ c.fillStyle='#ffcb62';c.fillRect(i*1596/1499,0,4,360)
+}
+function render(){
+ stop()
+ const g=+$('graph').value,d=+$('partials').value,fb=+$('note').value
+ $('d').textContent=d;$('fb').textContent=fb
+ $('counts').textContent='M0+ '+COUNTS[0][g]+'　/　M33 '+COUNTS[1][g]
+ samples=new Int16Array(api.memory.buffer,api.render(g,d,fb),48000).slice();draw()
+ const hz=440*2**((fb-69)/12)
+ const levels=Array.from({length:8},(_,k)=>{
+  const w=2*Math.PI*hz*(k+1)/48000
+  if(w>=Math.PI)return 0
+  let a=0,b=0
+  for(let i=0;i<8192;i++){
+   const x=samples[i+512]*(1-Math.cos(2*Math.PI*i/8192))
+   a+=x*Math.sin(w*i);b+=x*Math.cos(w*i)
+  }
+  return Math.hypot(a,b)/4096
+ })
+ const peak=levels.indexOf(Math.max(...levels))
+ $('path').textContent='Solo peak · harmonic '+(peak+1)+' · '+Math.round(hz*(peak+1))+' Hz'
+ const c=$('bars').getContext('2d')
+ c.clearRect(0,0,800,180);c.font='22px system-ui';c.textAlign='center'
+ levels.forEach((v,i)=>{
+  c.fillStyle=i===peak?'#ffcb62':'#7ef0ce'
+  c.fillRect(i*100+16,146,68,-Math.min(135,v/24))
+  c.fillText(i+1,i*100+50,170)
+ })
+}
+const COUNTS=[[66199, 67021, 67038], [36415, 36929, 36938]]
+$('knobs').oninput=render
+$('block').oninput=draw;render()
+</script></html>
