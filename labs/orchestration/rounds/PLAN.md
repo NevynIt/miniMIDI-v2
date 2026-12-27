@@ -1676,6 +1676,146 @@ Resources offline
 
 Read primary [Crossing 1.5](CROSSING-15.md). Independently verify all nine updated targets against Android R176, including the new board. Provide a navigable offline index, downloads, evidence, compatibility, remaining gaps and a release decision.
 
+## R186 | apc-emulator | L | Recover the Linux Zero image and boot straight into headless play
+
+Requires R180
+
+Resources offline
+
+Jill reports power but no Wi-Fi or Waveshare LCD on the 22 December card. Investigate the original /mnt/data/miniMIDI-Zero-IT.img.xz and /mnt/data/zero-work without touching physical devices or exposing private data. Separate demonstrated faults from hypotheses. Deliver one user-flashable tested .img.xz with checksum, build recipe and short first-boot and fault guide. Target Pi Zero 2 W first, also original Zero W and non-W Zero ARMv6 with compatible userspace. Verify boot firmware, kernels, DTBs, root and first-boot expansion, service enablement and dependencies, radio firmware and Italy region. Boot independent of network, display and USB availability. Provide early visible progress and accessible diagnostic evidence. Support the actual Waveshare 1.3 inch ST7789 240x240 HAT and controls on fitted boards.
+
+Start a passwordless 2.4 GHz miniMIDI hotspot on W models by default without a saved network or internet. Supply DHCP and a working local browser player at a stable address. Keep privileged administration, credentials, SSH and arbitrary execution off the open network. Preserve protected setup and existing useful functions where safe. Non-W must play standalone with HAT and document connectivity options. No personal secrets or keys in the image.
+
+Use the current Linux R180 packages as starting point. Audit and carry over applicable latest Android and RP2350 fixes through labs/android 121a2e1 and labs/stack-boot/keys d929ff4 and any newer changes. Include APC mk2 panel binding, Pages at start, feedback pacing, keyboard coexistence and audio fixes. Verify the shared docs/one-minimidi.md checks 1–6, restart, APC and audio without a browser. Check the actual final extracted image and boot under emulation where feasible, including repeat boots and offline setup. Clearly distinguish mocks, image inspection and physical unknowns. Keep prior files intact, commit locally and stage under /mnt/data/R186 with evidence and release notes. No pushes, hardware, additional agents or other target rebuilds. Record receipt and handoff, close done or hold and stop.
+
+## R187 | object-store | L | Preserve both SD Pack trees
+
+Resources offline
+
+Read primary [Circuit programme](CIRCUIT.md). Inventory paths, naming, slots, capacities, firmware variants, .ncm, .ncg and samples. Independently count projects, banks and PCM parameters, separate Mac metadata. Deliver safe desktop Pack reader and fresh-tree writer, hashes, byte round trips for all files and targeted sample replacement with unrelated data preserved.
+
+## R188 | sequencer | L | Read and edit Tracks sessions
+
+Resources offline
+
+Read primary [Circuit programme](CIRCUIT.md). Review and reuse circuit-tracks-tools and NCS spec after checking license. Test 31 × 160780 and nonzero alleged padding. Map sequence fields and uncertainties. Implement desktop reader and writer, all-file byte replay plus targeted musical edits and diff evidence.
+
+## R189 | mmedia | L | Read and edit Rhythm sessions
+
+Resources offline
+
+Read primary [Circuit programme](CIRCUIT.md). Test 16 × 169092, proposed shared 740-byte prefix and 2600-byte pattern against both corpora. Investigate slots, flips, timing, patterns and Grid FX references. Deliver independent desktop reader and writer, lossless replay and targeted edits or documented unknowns.
+
+## R190 | dsp-vm | L | Map Tracks patch banks
+
+Resources offline
+
+Read primary [Circuit programme](CIRCUIT.md). Test 340-byte presets at 512-byte strides, short tails and sparse banks. Preserve gaps, verify every bank and targeted edits. Map voice parameters, macros and uncertainties for synth work.
+
+## R191 | virtual-rig | L | Prove native Pack edits and audition a pattern
+
+Requires R187 R188 R189 R190
+
+Resources offline
+
+Read primary [Circuit programme](CIRCUIT.md). Integrate all adapters. Browser open and audition one real pattern from each local Pack early. Save fresh native trees, reparse and compare edits and all unrelated bytes. Show evidence and unresolved fields. Provide a one-change fixture and diff tool for later device or Components comparisons.
+
+## R192 | sequencer | L | Play both profiles on the shared sequencer
+
+Requires R188 R189
+
+Resources offline
+
+Read primary [Circuit programme](CIRCUIT.md). Implement constrained Tracks and Rhythm profiles, imported pattern editing, scenes, chains, automation, microtiming, probability, gate, velocity, direction and transport. Compare timestamped traces with documented expectations and any available device traces. Preserve unrestricted mode.
+
+## R193 | mmedia | L | Play native samples and prepare portable kits
+
+Requires R187 R189
+
+Resources offline
+
+Read primary [Circuit programme](CIRCUIT.md). Implement slot flips, pitch, start, length, envelopes, reverse, loops, slices, choke, filtering, distortion, recording and fresh saves. Compare streaming and preload. Preserve SF2, Decent and prepared kits. Demonstrate rendering to native slots with loss preview.
+
+## R194 | dsp-vm | L | Render representative Tracks patches
+
+Requires R190
+
+Resources offline
+
+Read primary [Circuit programme](CIRCUIT.md). Reuse native and VM synthesis. Cover oscillator, filter, envelopes, LFO, mod matrix, macros and voice behaviour progressively. Offer audition and parameter coverage with reproducible renders and optional recording comparisons.
+
+## R195 | apc-emulator | L | Use Circuit as controller and sequencer
+
+Requires R187
+
+Resources offline
+
+Read primary [Circuit programme](CIRCUIT.md). Use both official programmer guides. Map USB and DIN, notes, CC, NRPN, SysEx, programs, projects, clock ownership, feedback and actual LED limits. Demonstrate simulated bidirectional control and external sequence ownership through existing surfaces, no echo or stuck notes. Provide opt-in physical test instructions only.
+
+## R196 | patchbay | L | Compare mixer and effect behaviour
+
+Requires R188 R189
+
+Resources offline
+
+Read primary [Circuit programme](CIRCUIT.md). Reuse level, pan, delay, reverb, sidechain and Grid FX processors. Test automation and bypass, impulses, semantics and resource costs. Distinguish inferred mappings from audible equivalence.
+
+## R197 | object-store | L | Exchange projects across all six directions
+
+Requires R191 R192 R193 R194 R196
+
+Resources offline
+
+Read primary [Circuit programme](CIRCUIT.md). Build conversion between each pair of Tracks, Rhythm and miniMIDI both ways. Preserve original bytes and assets. Preview unsupported data and offer rendering or explicit simplification. Exercise Night Train, Glass Tide, Night Ferry and NIGHT 8 where available. Show native return diffs.
+
+## R198 | usb-descriptors | L | Play and edit in three Studio modes
+
+Requires R195 R197
+
+Resources offline
+
+Read primary [Circuit programme](CIRCUIT.md). Integrate a local Studio demo with virtual Tracks and Rhythm surfaces and unrestricted miniMIDI. Demonstrate native open, play, edit, fresh save and return via conversion. Expose controller adapter with simulator and explicit opt-in device workflow. Include clear loss preview and manual. Deliver the Circuit browser listening test for both full ZIPs per CIRCUIT.md.
+
+## R199 | virtual-rig | L | Audit interoperability and publish a local review index
+
+Requires R198
+
+Resources offline
+
+Read primary [Circuit programme](CIRCUIT.md). Independently replay all Packs and six paths. Test malformed media, transport, 32-frame deadlines and resource bounds. Deliver local index, working examples, compatibility matrix and minimal future hardware exchange protocol. Separate device proof from hypotheses. Verify all 47 projects in the browser listening test and publish the hosted Labs showcase per Circuit Web demos. No push.
+
+## R200 | usb-descriptors | M | Correct Circuit Studio sample retriggers
+
+Requires R199
+
+Resources offline
+
+Fix R198 hosted Studio and portable build. Both profiles use one voice per sample track. Next hit cuts the previous tail at the exact trigger, including flips, repeated loops and microsteps. Keep other tracks and synth polyphony independent. Prove with overlapping long samples and rerender both official ZIPs, report audible approximation limits. Label supported imports including both ZIPs, show loading and clear errors. Follow [shared behaviour](../../../docs/one-minimidi.md) and Circuit Web demos. Verify visible controls in muted browser with real local official archives, preserve existing formats, report URL, revision and replay evidence. No hardware or push.
+
+## R201 | virtual-rig | M | Clarify Circuit showcase imports
+
+Requires R199
+
+Resources offline
+
+Update hosted R199 and R191. Show accepted inputs beside each demo link and local picker, single versus multiple ZIPs, preset vs project, unsupported formats and loading. Keep R199 Tracks preset ZIP and CPB working, explain Rhythm. Link hosted Studio for latest retrigger fix. Follow [shared behaviour](../../../docs/one-minimidi.md) and Circuit Web demos. Verify visible controls in muted browser with real local official archives, preserve existing formats, report URL, revision and replay evidence. No hardware or push.
+
+## R202 | mmedia | M | Open original Circuit ZIPs in Recorder
+
+Requires R199
+
+Resources offline
+
+Add both original Circuit ZIP formats to R193 sample selection alongside current WAV and folder inputs. Clearly label choices, progress and errors. Follow [shared behaviour](../../../docs/one-minimidi.md) and Circuit Web demos. Verify visible controls in muted browser with real local official archives, preserve existing formats, report URL, revision and replay evidence. No hardware or push.
+
+## R203 | apc-emulator | M | Open original Circuit ZIPs in Circuit Duet
+
+Requires R199
+
+Resources offline
+
+Add both original Circuit ZIP formats to R195 alongside existing files/folders. Clearly label choices, progress and errors. Provide refreshed portable companion for Studio owner. Follow [shared behaviour](../../../docs/one-minimidi.md) and Circuit Web demos. Verify visible controls in muted browser with real local official archives, preserve existing formats, report URL, revision and replay evidence. No hardware or push.
+
 ## R32 | usb-descriptors | L | Play the whole rig from the APC without a computer
 
 Requires R11 R14 R15 R17 R19 R20 R21 R22 R23 R25 R26 R27 R28 R29 R30 R31 R33 R34 R35 R36 R39 R45 R51 R63 R64 R65 R66 R69 R70 R74 R75 R76 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R91 R92 R93 R94 R95 R96 R97 R98 R99 R100 R101 R102 R103 R104 R105 R106 R107 R108 R109 R110 R111 R112 R113 R114 R115 R116 R117 R118 R119 R120 R121 R122 R123 R124 R125 R126 R127 R128 R129 R130 R131 R132 R133 R134 R135 R136 R137 R138 R139 R140 R141 R142 R143 R144 R145 R146 R171 R185
