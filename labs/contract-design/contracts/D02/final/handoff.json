@@ -1,0 +1,9 @@
+{
+  "stage": "D02-final",
+  "outcome": "approved",
+  "inputs": {
+    "D02-planner-2": "9a64315df929a474e89486ca062cdd25a98d9660",
+    "D02-runtime-2": "8e0e297d96ed13b9ff2abbdb15e4f7250e53cac9"
+  },
+  "url": "https://ai.dweomyr.it/minimidi/apc-emulator/contracts/D02/"
+}
