@@ -9,9 +9,9 @@ export PATH="/usr/local/bin:/usr/bin:$PATH:/opt/emsdk/upstream/emscripten"
     cd labs/sequencer
     make -j2 build/r24/player.js build/r25/print.wasm build/r92/memory.js
     make r83-trace
-    make web
     bash r192/build.sh
     python3 r192/bundle.py
+    make web
 )
 (cd labs/patchbay && bash tools/web.sh)
 (
