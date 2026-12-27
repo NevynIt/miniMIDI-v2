@@ -35,6 +35,12 @@ export async function serveLabs({port=8106,bind='0.0.0.0',origin=external}={}) {
         if (round==='r116') files.set('/r116/STAGE.HTM',page)
         if (round==='r21') files.set('/Stack.html',page)
       }
+      const packetLab=new URL('../r268/index.html',import.meta.url)
+      if (existsSync(packetLab)) {
+        const file={mime:mime.html,body:readFileSync(packetLab)}
+        files.set('/r268/',file)
+        files.set('/r268/index.html',file)
+      }
       const sessionViews=new URL('../r258/index.html',import.meta.url)
       if (existsSync(sessionViews)) {
         const file={mime:mime.html,body:readFileSync(sessionViews)}
@@ -95,6 +101,8 @@ export async function serveLabs({port=8106,bind='0.0.0.0',origin=external}={}) {
       }
       for (const name of assets) {
         let body=readFileSync(new URL('../../web/'+name,import.meta.url))
+        if (name==='index.html' && existsSync(packetLab))
+          body=Buffer.from(body.toString().replace('</nav>','<a href="r268/">Packet lab</a></nav>'))
         if (name==='index.html' && existsSync(sessionViews))
           body=Buffer.from(body.toString().replace('</nav>','<a href="r258/">Session views</a></nav>'))
         if (name==='index.html' && existsSync(recovery))
