@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live edits · miniMIDI</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:min(94%,880px);font:16px/1.5 system-ui;background:#111417;color:#fff4e6}
+header,.controls,a{display:flex;align-items:center;gap:12px}header{justify-content:space-between;padding:18px 0;border-bottom:1px solid #485052}
+a{color:inherit;text-decoration:none}strong{font-size:21px}svg,small,#status{color:#74e5be}
+small{letter-spacing:.13em}main{margin:6vh auto}h1{font-size:clamp(36px,7vw,72px);line-height:1.04;margin:14px 0;letter-spacing:-.05em}
+p,details{color:#bec6ca;max-width:70ch}button,select{cursor:pointer;background:#232b30;color:inherit;padding:12px;border:1px solid #55616a;border-radius:10px;font:inherit;max-width:100%}
+button:disabled{opacity:.5}#play{color:#111417;background:#ffb36b;font-weight:bold}.controls{flex-wrap:wrap;margin:24px 0}
+section{padding:20px;background:#1a2024;border-radius:16px}output{display:block;font:clamp(16px,5.6vw,48px) monospace}
+#bits{display:grid;grid-template-columns:repeat(32,1fr);gap:3px;margin:12px 0}i{height:34px;background:#37434a;border-radius:2px}i.on{background:#ffb36b}i:nth-child(8n){margin-right:2px}
+table{width:100%;text-align:left;font:clamp(11px,2.4vw,16px)/2 monospace;margin:22px 0;border-collapse:collapse}
+th,td{border-bottom:1px solid #37434a}th{color:#bec6ca}td:last-child{color:#74e5be}summary{cursor:pointer}
+@media(max-width:550px){section{padding:12px}td:nth-child(2),th:nth-child(2){display:none}}
+</style>
+<header><a href="/minimidi"><svg aria-hidden="true" viewBox="0 0 42 32" width="32" fill="currentColor"><path stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M5 15v12M15 6v16M25 12v15M35 3v15"/></svg><strong>miniMIDI</strong></a><a href="../">Sequencer ↗</a><!-- SOUND --></header>
+<style>
+.controls{margin:14px 0;gap:8px}main{margin:4vh 0}button{padding:10px}
+#roll{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;margin:18px 0}
+#roll span{height:80px;background:#303940;display:flex;align-items:end;justify-content:center}
+#roll span:nth-child(4n+1){border-left:2px solid #838c91}#roll .now{outline:2px solid white}
+b{background:#ffb36b;width:100%}#roll span:nth-child(n+9) b{background:#afa4ff}
+output{font-size:clamp(20px,4vw,36px)}#work{color:#ffb36b}
+@media(max-width:550px){header a:nth-child(2){display:none}header{gap:4px}button{font-size:14px}}
+</style>
+<main><small>R262 / LIVE EDITS · 120 BPM</small>
+<h1>Change the reply.</h1>
+<p>Play the loop. Flip the phrases or add a late snare. The current bar finishes before the edit takes over.</p>
+<div class="controls"><button id="play">▶ Play</button><button id="stop">■ Stop</button><button id="next">Next bar</button><button id="reset">Reset</button></div>
+<section><small id="status"></small><output id="scenes"></output><div id="roll"></div>
+<div role="status" id="work"></div></section>
+<div class="controls"><button id="swap">Flip A/B</button><button id="pitch">Octave A</button><button id="pad">Add pad +17 frames</button><button id="undo">Undo</button></div>
+<label><input id="hold" type="checkbox"> Pause preparation after one slice</label>
+<button id="finish">Finish edit</button>
+<p>Try holding an edit for several bars. Finish it when ready. When stopped, use Next bar to advance the trace.</p>
+<table><thead><tr><th>Frame</th><th>Tick</th><th>Event</th><th>Source</th></tr></thead><tbody></tbody></table>
+<details><summary>What drives this?</summary><p>Each bar runs 3,000 real 32-frame calls in WebAssembly. Frames in the table are relative to the bar. The editor works on a separate copy. Its queue publishes only a completed window. Preparation here is stepped on one browser thread. Sound is a synthetic preview of the delivered MIDI.</p>
+<p>miniMIDI labs · NevynIt, MIT. R262 with Probe Hub R204, Sequencer R206/R228/R243, Audio Buffers R207 and Object Store R215. Original phrase based on Night shift. The pad is a simulated routed hit 17 frames behind step five of A.</p></details></main>
+<script>
+const $=id=>document.getElementById(id);
+const e=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('WASM64'),x=>x.charCodeAt(0)))).exports;
+let trace,pcm,node,playing=false,raf,start,bar,pending,ready;
+const roll=$('roll'),rows=document.querySelector('tbody');
+function cuts(){if(node){node.stop();node.disconnect();node=null}}
+function listen(){
+ cuts();if(!playing||!LabSound.listening)return;
+ const c=LabSound.context(),buf=c.createBuffer(1,96000,48000);
+ buf.copyToChannel(pcm,0);node=c.createBufferSource();node.buffer=buf;
+ node.connect(LabSound.output);node.start(0,Math.max(0,Math.min(1.999,(performance.now()-start)/1000)));
+}
+function state(){
+ $('work').textContent=!pending?'Ready for edits':ready?'Edit ready · next bar':'Edit held · playing revision '+e.revision();
+ for(const id of ['pitch','pad','swap'])$(id).disabled=pending;
+ $('undo').disabled=pending||!e.undoable();
+ $('finish').disabled=!pending||ready;
+ $('pad').textContent=trace.length===8?'Add pad +17 frames':'Remove pad';
+ $('play').disabled=playing;$('next').disabled=playing;
+}
+function render(){
+ const n=e.render();if(n<0)throw Error('Rejected render '+n);
+ if(ready)pending=ready=false;
+ trace=Array.from({length:n},(_,i)=>Array.from({length:5},(_,k)=>e.field(i,k)));
+ $('status').textContent='Bar '+(++bar)+' · Revision '+e.revision()+' · '+n+' events';
+ $('scenes').textContent=trace.filter(r=>!r[2]).map(r=>r[4]===1?'Phrase A':'Phrase B').join(' → ');
+ rows.replaceChildren();roll.replaceChildren(...Array.from({length:16},()=>document.createElement('span')));
+ pcm=new Float32Array(96000);
+ for(const [f,t,k,d,v] of trace){
+ const row=rows.insertRow(),note=(v>>8)&127,drum=d===2;
+ for(const x of [f,t,k?(drum?'Pad ':'Note ')+note:'Scene '+v,d])row.insertCell().textContent=x;
+ if(!k)continue;
+ const b=document.createElement('b');b.style.height=(drum?18:22+(note-48)*3)+'px';
+ if(drum)b.style.background='#74e5be';
+ roll.children[Math.floor(f/6000)].append(b);
+ let seed=71;
+ for(let j=0;j<12500&&f+j<96000;j++){
+ const phase=2*Math.PI*440*2**((note-69)/12)*j/48000;
+ seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+ const tone=drum?(seed/2147483648-1):Math.sin(phase)+.23*Math.sin(phase*2);
+ pcm[f+j]+=tone*(v&127)/530*Math.min(1,j/30)*Math.exp(-j/(drum?1100:3200));
+ }
+ }
+ state();listen();
+}
+function finish(){
+ for(let i=0;i<3&&!ready;i++){const r=e.slice();if(r!==0&&r!==5)throw Error(r);ready=r===0}
+ state();
+}
+function edit(id){
+ if(e.edit(id))throw Error('Edit refused');
+ pending=true;ready=e.slice()===0;
+ if(!$('hold').checked)finish();else state();
+}
+function animate(){
+ const now=performance.now();
+ if(now-start>=2000){start=now;render()}
+ roll.querySelector('.now')?.classList.remove('now');
+ roll.children[Math.floor((now-start)/125)].classList.add('now');
+ raf=requestAnimationFrame(animate);
+}
+function stop(){playing=false;cuts();cancelAnimationFrame(raf);state()}
+function reset(){if(trace)stop();bar=0;pending=ready=false;if(e.init())throw Error('Boot failed');render()}
+$('play').onclick=()=>{playing=true;start=performance.now();state();listen();animate()};
+$('stop').onclick=stop;$('next').onclick=render;$('reset').onclick=reset;
+$('finish').onclick=finish;
+['undo','pitch','swap','pad'].forEach((id,i)=>$(id).onclick=()=>edit(i));
+LabSound.onMonitor(listen);window.addEventListener('pagehide',stop);reset();
+</script></html>

@@ -1,0 +1,68 @@
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+PASS 68 exact R92 events, 1000 concurrent reads, due/undo, cancel, overflow, R04 ties and 97-call bound. Host bytes editor=10792 worker=48 score=3120
+PASS native and WASM golden: held bar, flip, undo, pad +17 and octave
+PASS 68 exact R92 events, 1000 concurrent reads, due/undo, cancel, overflow, R04 ties and 97-call bound. Host bytes editor=10792 worker=48 score=3120
+2241c6ba11b8cc7633f949028d2d3e7c58591d51dff8b5876a09fcd9a2cb523d  build/edit.wasm
+6bd9969281124a96ca19e68346955f46f2a0bac09714bf1fbe4a5ae41a461e7d  build/export.csv
+arm-none-eabi-gcc (15:12.2.rel1-1) 12.2.1 20221205
+   text	   data	    bss	    dec	    hex	filename
+   1508	      0	      0	   1508	    5e4	build/cortex-m0plus.o
+edit.c:3:12:legal	8	static
+edit.c:86:12:finish	16	static
+edit.c:12:5:l04_put	24	static
+edit.c:23:5:l04_record	80	static
+edit.c:29:5:l04_remove	24	static
+edit.c:39:5:l04_export	8	static
+edit.c:45:5:l04_init	16	static
+edit.c:53:17:l04_current	0	static
+edit.c:57:5:l04_submit	72	static
+edit.c:81:5:l04_cancel	8	static
+edit.c:106:5:l04_step	80	static
+edit.c:147:5:l04_apply	48	static
+         U aq_cancel
+         U aq_cancelled
+         U aq_finish
+         U aq_init
+         U aq_poll
+         U aq_retire
+         U aq_submit_span
+         U aq_take
+         U memcpy
+1aee30e2bdfc26cac1547154fbf15aa702c65a91738b5533b7020c15413a82a7  build/cortex-m0plus.bin
+00003168 00010744 B editor
+00000000 00003120 B score
+00003120 00000044 B worker
+   text	   data	    bss	    dec	    hex	filename
+   1422	      0	      0	   1422	    58e	build/cortex-m33.o
+edit.c:3:12:legal	0	static
+edit.c:86:12:finish	8	static
+edit.c:12:5:l04_put	24	static
+edit.c:23:5:l04_record	80	static
+edit.c:29:5:l04_remove	20	static
+edit.c:39:5:l04_export	12	static
+edit.c:45:5:l04_init	24	static
+edit.c:53:17:l04_current	0	static
+edit.c:57:5:l04_submit	72	static
+edit.c:81:5:l04_cancel	8	static
+edit.c:106:5:l04_step	72	static
+edit.c:147:5:l04_apply	40	static
+         U aq_cancel
+         U aq_cancelled
+         U aq_finish
+         U aq_init
+         U aq_poll
+         U aq_retire
+         U aq_submit_span
+         U aq_take
+         U memcpy
+d338dd6b28db072d12d50fa963b7f7c872257c14d3c16886e929950d5018bfb2  build/cortex-m33.bin
+00003168 00010744 B editor
+00000000 00003120 B score
+00003120 00000044 B worker
+PASS served menu, delayed swap, pad, pitch, undo, null sink opt-in and mute 320
+PASS served menu, delayed swap, pad, pitch, undo, null sink opt-in and mute 1280
