@@ -1,0 +1,945 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>D03 · Processing jobs &amp; voices · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:60rem;padding:1rem clamp(1rem,5vw,3rem) 4rem;background:#0c1620;color:#d4e2eb;font:17px/1.6 system-ui;overflow-wrap:anywhere}
+header,nav{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #345064;padding-bottom:1rem}header a:first-child{font-weight:800;text-decoration:none}svg{vertical-align:middle;margin-right:.5rem}a,summary,b,code{color:#86ebd2}a:focus-visible,summary:focus-visible,pre:focus-visible{outline:3px solid #ffc777}h1,h2{color:#fff;line-height:1.13;letter-spacing:-.035em}h1{font-size:clamp(2rem,6vw,3.8rem);max-width:19ch;margin:.4em 0}h2{margin-top:2rem}small{display:block;color:#ffce85;margin-top:2rem;font-weight:650}nav a{padding:.55rem .85rem;background:#86ebd2;color:#092127;border-radius:.4rem;font-weight:700;text-decoration:none}
+figure{margin:1.6rem 0}section{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;text-align:center;font:600 clamp(.85rem,3vw,1.2rem)/2.5 monospace;margin:.45rem 0}span{background:#203649;border-radius:.25rem}i{font-style:normal;color:#a6bac9}strong{background:#ffcf83;color:#102334;border-radius:.25rem}em{font-style:normal;outline:2px solid #86ebd2;border-radius:.25rem}figcaption{font-size:.92rem;color:#c0d3e2}pre{background:#06101a;border-left:3px solid #4f978e;color:#e5f3fd;padding:1rem;overflow:auto;font:14px/1.55 monospace;tab-size:4}summary{cursor:pointer;padding:1rem 0;font-weight:700}details{border-top:1px solid #345064;margin-top:1rem}p{max-width:76ch}li{margin:1em 0}
+#player{background:#122535;padding:clamp(.8rem,3vw,1.6rem);border:1px solid #375469;border-radius:1rem;margin:1.6rem 0}
+#player p{font-size:.95rem;color:#c5d6e3}.line{display:flex;align-items:center;justify-content:space-between;gap:.45rem;flex-wrap:wrap}
+.controls{justify-content:flex-start;margin-bottom:1.3rem}button{border:1px solid #67889c;border-radius:.5rem;padding:.55rem .8rem;font:bold 1rem system-ui;min-height:44px;background:#1a3447;color:white;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}#play,button[aria-pressed=true]{color:#102334;background:#ffd089;border-color:transparent}
+input{accent-color:#70e8cf}button:focus-visible,input:focus-visible{outline:3px solid white;outline-offset:3px}
+#voices{width:100%;margin:0;height:40px}.edit{display:flex;align-items:center;gap:.5rem;margin-bottom:1.1rem;cursor:pointer;min-height:44px}.edit input{flex:none;width:20px;height:20px}
+.strip{display:grid;grid-template-columns:repeat(16,1fr);gap:clamp(2px,.55vw,6px);margin:.4rem 0 1rem}
+.strip div{height:2.2rem;background:#081926;border-radius:4px}.strip div:nth-child(4n+1){border-top:3px solid #859eae}
+#dry{--tone:#ffd089}#wet{--tone:#86ebd2}.strip .note{background:color-mix(in srgb,var(--tone) 35%,#102334)}
+.strip .active{outline:2px solid var(--tone);outline-offset:-2px}.strip .active.note{background:var(--tone)}
+#now,#amount{color:#ffd089}#then{color:#86ebd2}output{font-variant-numeric:tabular-nums}
+#player .line:first-child{font-size:.94rem}#state{color:#ffce85}
+</style>
+<header><a href="/minimidi" aria-label="miniMIDI Labs"><svg width="25" height="25" viewBox="0 0 26 26" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg>miniMIDI</a><a href="../">All contracts</a></header>
+<main><small>D03 · PROCESSING JOBS &amp; VOICES</small>
+<h1>Hear a chord become a solo</h1>
+<p>Approved C++17 contract · Host tested · Hardware timing unqualified</p><article id="player" aria-label="Listen to two MIDI ports">
+<div class="line"><b>Rolled chords · 125 BPM</b><output id="state" role="status">Stopped</output></div>
+<p>C, E and G enter one at a time. Turn off the melody and slide from three voices to one. Each new note now steals the previous voice.</p>
+<div class="line controls">
+<button id="play">▶ Play</button><button id="stop" disabled>■ Stop</button>
+<button id="mute" aria-pressed="false">Mute</button>
+</div>
+<div class="line"><label for="voices">Chord voices</label><output id="amount" for="voices"></output></div>
+<input type="range" min="1" max="3" value="3" id="voices">
+<label class="edit"><input type="checkbox" id="edit" checked> Include the melody on port 2</label>
+<div class="line"><b>1 · Chords</b><output id="now"></output></div><div class="strip" id="dry" aria-hidden="true"></div>
+<div class="line"><b>2 · Melody</b><output id="then"></output></div><div class="strip" id="wet" aria-hidden="true"></div>
+<p>Each cell is one sixteenth note. Filled cells mark sound, dark cells mark rests. Both ports follow the same playhead.</p>
+<a download href="listen.cpp">↓ listen.cpp</a> · <a href="CHECKS.md">Build and playback checks</a>
+</article>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const play=$('play'), stop=$('stop'), mute=$('mute'), voices=$('voices'), edit=$('edit');
+const bytes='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';
+const wasm=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob(bytes),c=>c.charCodeAt(0)))).exports;
+wasm._initialize();
+const rate=48000, step=5760, frames=step*16;
+let ctx, master, voice, epoch, animation, muted=false;
+const strips=[$('dry'),$('wet')];
+for(const row of strips) for(let i=0;i<16;i++) row.append(document.createElement('div'));
+function render(){
+  const ptr=wasm.render(+voices.value,+edit.checked);
+  if(!ptr) throw Error('Job failed');
+  const pcm=new Int16Array(wasm.memory.buffer,ptr,2*frames);
+  const mix=new Float32Array(frames);
+  for(let i=0;i<frames;i++) mix[i]=(pcm[i]+pcm[i+frames])/32768;
+  for(let i=0;i<16;i++){
+
+    strips.forEach((row,r)=>row.children[i].classList.toggle("note",pcm.subarray(r*frames+i*step,r*frames+(i+1)*step).some(x=>x!==0)));
+  }
+  $('amount').textContent=['','1 · solo','2 · pair','3 · trio'][voices.value];
+  return mix;
+}
+let samples=render();
+function position(){
+  const current=voice?Math.floor(Math.max(0,ctx.currentTime-epoch)*rate/step)%16:-1;
+  const echo=current;
+  [current,echo].forEach((pos,r)=>{
+    for(let i=0;i<16;i++) strips[r].children[i].classList.toggle('active',i===pos);
+    $(r?'then':'now').textContent=pos<0?'—':(pos+1)+' / 16';
+  });
+  if(voice) animation=requestAnimationFrame(position);
+}
+function fadeOut(){
+  const t=ctx.currentTime;
+  voice.gain.gain.cancelAndHoldAtTime(t);
+  voice.gain.gain.linearRampToValueAtTime(0,t+.008);
+  voice.source.stop(t+.009);
+  voice=null;
+}
+function start(){
+  const buffer=ctx.createBuffer(1,frames,rate);
+  buffer.copyToChannel(samples,0);
+  const source=ctx.createBufferSource(), gain=ctx.createGain();
+  source.buffer=buffer;
+  source.loop=true;
+  source.connect(gain).connect(master);
+  if(voice) fadeOut();
+  else epoch=ctx.currentTime;
+  const t=ctx.currentTime;
+  gain.gain.setValueAtTime(0,t);
+  gain.gain.linearRampToValueAtTime(1,t+.008);
+  source.start(t,(t-epoch)%buffer.duration);
+  voice={source,gain};
+  cancelAnimationFrame(animation);
+  position();
+}
+function update(){
+  samples=render();
+  if(voice) start();
+}
+voices.oninput=edit.onchange=update;
+mute.onclick=()=>{
+  muted=!muted;
+  mute.setAttribute('aria-pressed',String(muted));
+  mute.textContent=muted?'Unmute':'Mute';
+  if(master) master.gain.setTargetAtTime(muted?0:.32,ctx.currentTime,.004);
+  if(voice) $('state').textContent=muted?'Muted':'Playing';
+};
+play.onclick=async()=>{
+  play.disabled=true;
+  try{
+    if(!ctx){
+      ctx=new AudioContext();
+      master=ctx.createGain();
+      master.connect(ctx.destination);
+    }
+    await ctx.resume();
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.value=muted?0:.32;
+    start();
+    stop.disabled=false;
+    $('state').textContent=muted?'Muted':'Playing';
+  }catch(error){
+    $('state').textContent='Audio unavailable';
+    play.disabled=false;
+  }
+};
+stop.onclick=()=>{
+  fadeOut();
+  cancelAnimationFrame(animation);
+  position();
+  $('state').textContent='Stopped';
+  stop.disabled=true;
+  play.disabled=false;
+};
+position();
+})();
+</script>
+<nav><a download href="contract.hpp">↓ D03 header</a><a download href="examples.cpp">↓ examples.cpp</a><a download="contract.hpp" href="../D01/contract.hpp">↓ D01 dependency</a><a download="contract.hpp" href="../D02/contract.hpp">↓ D02 dependency</a></nav>
+<p>Keep the three headers in separate folders. <a href="../D01/">Read D01</a> · <a href="../D02/">Read D02</a> · <a href="#build">Build the player</a></p><p>Play C, E and G together. Release E and strike B on the same frame. The release tail gives up its slot first. In the solo case, steal a repeated C and check that the first key-up spares the replacement.</p><pre tabindex="0">D02 keys → LimitVelocity → Synth&lt;3&gt; ──┐
+D02 hits → Sampler&lt;4&gt; ────────────────┴→ Mixer → Gain → D01 PCM
+MIDI clock → ClockLamp PB → one pending indicator → RR → serial TX</pre><p><a href="contract.hpp">Header</a> · <a href="examples.cpp">Executable</a> · <a href="DECISIONS.md">Decisions</a> · <a href="CHECKS.md">Checks and playback build</a></p><h2>Run</h2><p>In this directory use GCC 12.2.0 and C++17. Keep these paths under the same contracts root. No SDK or linked library beyond the standard toolchain is required.</p><ul><li><a href="../D02/contract.hpp">D02-final</a> at 29dfd601b3bfb0fe36403539b1da50f6165921b1 includes D01.</li><li><a href="../D01/contract.hpp">D01-final</a> at 1849d20afadfa6b5a44754b4488567036c44d024 supplies Block, Track and Pcm. No other design dependencies.</li></ul><pre tabindex="0">c++ -std=c++17 -Wall -Wextra -Werror examples.cpp -o demo
+./demo
+</pre><p>Observed on x86-64, exit zero</p><pre tabindex="0">solo 4096 stolen 2048 pedal 2048 tail 1024 end 0
+trio 6144 velocity 63
+matched 32 frames; mono 288 trio 312 table 320 bytes
+Tracks retrigger 1100 flip 2100 CC 1100 missing 100 choke 2100 bus 3622
+Rhythm retrigger 1100 flip 2100 CC 1100 missing 100 choke 2100 bus 3622
+fault frame 30 3232 delayed 0 MIDI 0
+lamp 1 fixed half 0 float half -1
+</pre><h2>Wire one job</h2><p>Use namespaces minimidi and minimidi::processing. This is the solo connection in main, with the prepared square-wave table and CHECK assertion supplied there.</p><pre tabindex="0">const Instrument patch{&amp;table,1,0};
+Job&lt;Synth&lt;1&gt;&gt; solo;
+MidiWindow keys{};
+Pcm mono{};
+CHECK(solo.prepare(patch)==ok);
+CHECK(keys.append(1,{0x90,c,127},2)==sent);
+CHECK(solo.pb(0,{&amp;keys,&amp;mono})==ok);
+</pre><ul><li><b>Build.</b> Choose a processor and its fixed workload. Job&lt;P&gt;::work reports 32 frames, sample rate, voice or lane count, audio and MIDI window arities, maximum input events and hasRR. Bind the exact processor, arithmetic profile and rate offline. Reject a mismatch with the prepared tables. All examples and tuned use 48 kHz. A MIDI input is a whole D02 window, up to 51 ordered events, even when only one voice is available. The manager consumes events once. No per-voice message buffers.</li><li><b>Prepare while stopped.</b> Supply a live, exclusively owned Job per instance. prepare copies the small Setup and initializes private state. Pin pointed-to tables and clips through stop. ClockLamp holds a dedicated serialized TX stream. Check asset lengths, target ABI, actual placement, aliases, helper closure and budgets offline. Wrong port types and zero voice counts fail compilation. A null table, invalid channel or second live prepare returns invalid.</li><li><b>Per block.</b> Run each admitted job once in declared order on its assigned core. Resolve pointers from a coherent D01 binding snapshot once per port. Supply the absolute block and a fresh Ports view including current parameters. No retained port pointers. An empty MIDI window is valid. Finish downstream readers before recycling storage. Use synchronized handoffs and confirmed retirement for other cores or DMA. The caller owns monotonicity and any deliberate input/output lead.</li><li><b>Service.</b> When hasRR is true one RR call grants one bounded step. Otherwise a live job returns idle. The lamp toggles on F8 and offers only its latest indicator. Full TX leaves it pending. No background waiting. This coalescing applies only to the light, never to notes. PB and RR share one owner and cannot overlap.</li><li><b>Retire.</b> Quiesce before stop and before freeing pinned data. stop deactivates the job and forgets the setup. State storage remains until reset. Never access retired assets, even on assignment or destruction. A later successful prepare resets state. Disconnect or Panic requires the owner to silence affected outputs and retire queued events as well.</li></ul><p>Results are ok (0), idle (1, no service progress), invalid (2, bad binding or arguments), stopped (3) and fault (4). Publish PB output only on ok. An empty successful block may contain silence or a continuing tail. An invalid call changes neither state nor storage, so old bytes can remain. Fault may leave partial output and disables PB and RR.</p><p><b>Owner recovery.</b> On any unsuccessful PB call, before publication, transfer or clock advance, call discard on each exclusive destination using the owner&#x27;s valid binding. This zeros PCM or resets MIDI count. Alternatively suppress every dependent use through retirement, including delayed reads. Admit in-place output only at the original&#x27;s last use. Reserve a separate destination when the original must survive. Report faults, reconcile held notes and queued releases, quiesce, stop and prepare afresh. Never replay a partial block. No rollback of other jobs. A deadline miss is a separate scheduler decision.</p><h2>Worked paths</h2><p><b>Solo and chord.</b> The helper note&lt;Pitch::C,4&gt;() yields MIDI 60. frequency and tuned prepare an equal-tempered 48 kHz table at compile time in the example. Place the resulting const data in SRAM on MCU playback builds. The demonstrator uses a coarse 16-bit phase and a 32-sample square wave. Velocity sets integer level. Release reduces level by 32 per frame after rendering, ending in at most four frames. These are observable probe choices, not a prescribed synth sound.</p><p>One manager owns one prepared port and zero-based MIDI channel. Prefer free, then earliest release, then oldest held or sustained. Cut a stolen voice immediately. FIFO ordinals count even stolen attacks. The second C starts at frame 6, the stale off at 7 does not kill it, sustain holds through frame 15 and the tail ends by 18. The client also forces a 65536th unmatched strike on one key. This faults instead of wrapping. At frame 31 the test observes the partial future block, then calls discard before advancing. Every sample is zero both at current time and one block into history. A rejected velocity limit leaves 51 stale entries until discard. D02 release protection remains mandatory upstream. For direct voice control or different policies use another processor with the same job boundary.</p><p>The MIDI-only velocity limiter caps positive attacks, preserves offsets and passes all 51 entries including the last release. Separate output required. Three voices share the exact same table. A future D01 slot becomes current without a copy. Three separately dispatched solo jobs and two mixers match all 32 samples for this nonsaturating chord. The terminal E release, B attack and stale E release also test the batch in the next block. Only the comparison fixture pre-separates notes into three inputs.</p><p><b>Samples and automation.</b> The two synthetic profiles use different local ports. A MIDI channel selects a lane, the key selects an immutable mono clip. A positive hit restarts the head, replaces the previous clip even when missing, and cuts matching nonzero choke groups. A null zero-length or out-of-bank clip means deliberate silence. A declared nonempty clip with no data fails preparation. One-shots ignore releases. CC7 sets lane gain from its frame onward, zero mutes and 127 is unity. The probe ignores strike strength beyond distinguishing a hit from release. The other lane contributes 100 throughout. At frame 12 a flip changes the clip, 13 is a stale off, 14 halves the sample, 16 cuts to silence and 24 closes the other hat. The independent synth remains polyphonic. Keep old sample generations live until every reader and transfer retires. Longer clips than 65535 frames require another implementation or staging.</p><p><b>Audio only.</b> Mixer adds two planar PCM16 inputs with saturation. Gain processes one lane in place or into a distinct output. Both permit exact whole-window aliasing, no partial overlap. The first combined sample 7244 becomes 3622. The amplifier uses a per-block Q1.15 parameter. Sample-accurate changes use timed events as in the sampler. No master normalization is implied.</p><h2>Native boundary and costs</h2><p>For a fixed provider use a concrete alias and emit MINIMIDI_JOB_V1(trio, Trio) once in a C++ translation unit. The loader or typed host supplies a constructed Job and live matching Setup and Ports objects. A C scheduler can pass these opaque pointers directly. Bind by version, target calling convention, processor type, profile and exact schema. The exported symbols for this example have the following C declarations after including stdint.h.</p><pre tabindex="0">uint32_t trio_prepare(void *, const void *);
+uint32_t trio_pb(void *, uint64_t block, const void *);
+uint32_t trio_rr(void *);
+void trio_stop(void *);
+</pre><p>No C++ objects passed by value, virtual dispatch, exception propagation, global registry or per-sample callbacks. The facade checks null pointers, not arbitrary memory or mismatched types. Use Job directly for static wiring. The example uses the C symbols for the group and direct typed calls elsewhere. A provider implements Setup, Ports, work, valid, process and optionally step. Value-initialize Setup and Processor. Setup must support copy assignment and Processor must accept assignment from a fresh value. Make calls nonthrowing and serialize lifecycle with PB and RR. Both entry paths follow the same rules. Providers return ok, invalid before mutation or fault. Only RR can also return idle. Job supplies stopped. Give each processor a bounded implementation and an audited profile. Variable frame counts, generated ELF bindings, loaders, schedulers and production DSP are excluded.</p><p>Measured Arm layouts here are 4 bytes per mono kernel state, 10 per managed slot including that state, 260 per ledger, 280 per solo Job, 300 per trio Job and 320 per shared table. A four-lane sample Job uses 44 bytes before its bank. The trio pays one PB dispatch and up to 96 slot visits for audio. Three solo jobs pay three dispatches, three ledgers and separate routing, plus two mixer calls in this comparison. Both still execute the actual voices. Individual mixing can clip earlier. See <a href="DECISIONS.md">decisions</a> for admission bounds and <a href="CHECKS.md">checks</a> for measured results.</p><h2>Hear voice stealing</h2><p>Play the embedded bar at 125 BPM. Disable the melody and compare three voices with one. C, E and G overlap in the trio. In solo mode each attack takes the same slot. Each beat ends with all three releases. A minor, F and G follow C. The second port has its own solo job and reads the same D02 window. Both use a shared sine table. The separate <a href="listen.cpp">listening client</a> uses the approved synth with longer notes than the console fixture.</p><p>The page renders 2880 blocks into two PCM16 planes at 48 kHz through C++ compiled to WASM. JavaScript combines the planes and Web Audio loops the buffer at 0.32 master gain. Changes rebuild the bar and crossfade for 8 ms at the same position. Highlights follow the audio clock. Mute keeps time and Stop resets the playhead. The HTML embeds the code and sound generation for offline listening. No production transport, external assets or hardware.
+</p><details><summary>contract.hpp</summary><a download href="contract.hpp">Download contract.hpp</a><pre tabindex="0" id="contract.hpp">#pragma once
+#include &quot;../../D02/final/contract.hpp&quot;
+
+namespace minimidi {
+namespace processing {
+using Sample = std::int16_t;
+using Count = std::uint16_t;
+enum class Result : std::uint32_t { ok=0, idle=1, invalid=2, stopped=3, fault=4 };
+
+// Owner recovery for each exclusive failed PB destination, before any
+// reader, transfer or clock advance. Does not discharge note obligations.
+inline void discard(Pcm&amp; output) noexcept { output=Pcm{}; }
+inline void discard(MidiWindow&amp; output) noexcept { output.clear(); }
+
+// Offline dimensions per job. One MIDI port here means one D02 window,
+// potentially carrying many local route IDs. Count every selected job.
+struct Work {
+    static constexpr unsigned frames=32;
+    Count voices, audioIn, audioOut, midiIn, midiOut;
+    bool hasRR; // exactly one bounded step per granted turn when true
+    unsigned rate=48000; // selected build profile, frames per second
+    constexpr unsigned maxEvents() const { return midiIn * MidiWindow::capacity; }
+};
+
+// Provider contract for typed and native calls. Serialize PB, RR and lifecycle.
+// Setup is value-initializable and copy-assignable. Keep it small. Processor
+// is value-initializable and assignable from a fresh value. prepare checks
+// static valid(config), copies Setup and resets state while stopped. Pin
+// referenced assets through stop. Never touch retired assets from old state.
+// Supply constexpr Work work, process(setup,block,ports) and, if hasRR,
+// step(setup). No throws. PB returns ok (including silence), invalid before
+// any mutation, or fault after a possible partial update. RR may also return
+// idle for no progress. Job returns stopped when inactive.
+template&lt;class Processor&gt;
+class Job {
+public:
+    using Setup = typename Processor::Setup;
+    using Ports = typename Processor::Ports;
+    static constexpr Work work = Processor::work;
+    Job() = default;
+    Job(const Job&amp;) = delete;
+    Job&amp; operator=(const Job&amp;) = delete;
+
+    [[nodiscard]] Result prepare(const Setup&amp; config) noexcept {
+        if (active || !Processor::valid(config)) return Result::invalid;
+        setup=config;
+        state=Processor{};
+        active=true;
+        return Result::ok;
+    }
+    // Owner supplies one coherent block in order. Ports expire on return.
+    // No rollback: on any non-ok PB result discard each exclusively owned
+    // output before further use, including delayed taps, or suppress every
+    // use through retirement. Never replay a faulted block. Clean up note
+    // ownership and prepare afresh. Use separate storage if originals must
+    // survive. In-place requires the last use of the original input.
+    [[nodiscard]] Result pb(Block block, const Ports&amp; ports) noexcept {
+        if (!active) return Result::stopped;
+        if (block&gt;last_block) return Result::invalid;
+        const auto result=state.process(setup,block,ports);
+        if (result==Result::fault) active=false;
+        return result;
+    }
+    [[nodiscard]] Result rr() noexcept {
+        if (!active) return Result::stopped;
+        if constexpr (work.hasRR) {
+            const auto result=state.step(setup);
+            if (result==Result::fault) active=false;
+            return result;
+        }
+        return Result::idle;
+    }
+    // Quiesce first. Clears Setup, retains state storage until reset.
+    // Resources may retire after stop. No reset/destructor may access them.
+    void stop() noexcept { active=false; setup={}; }
+private:
+    Setup setup{};
+    Processor state{};
+    bool active=false;
+};
+
+// Native v1. The loader supplies an aligned live Job and matching schemas.
+// Non-null pointers of the wrong type are outside this trusted ABI.
+extern &quot;C&quot; {
+    typedef std::uint32_t Prepare(void*,const void*);
+    typedef std::uint32_t Process(void*,std::uint64_t,const void*);
+    typedef std::uint32_t Service(void*);
+    typedef void Stop(void*);
+}
+
+// Emit once in a provider translation unit, passing a concrete Job alias.
+// Separate symbols avoid a selector or extra dispatch on the PB path.
+#define MINIMIDI_JOB_V1(name, Type) \
+extern &quot;C&quot; std::uint32_t name##_prepare(void* j,const void* s) { \
+    if (!j || !s) return std::uint32_t(minimidi::processing::Result::invalid); \
+    return std::uint32_t(static_cast&lt;Type*&gt;(j)-&gt;prepare(*static_cast&lt;const Type::Setup*&gt;(s))); \
+} \
+extern &quot;C&quot; std::uint32_t name##_pb(void* j,std::uint64_t b,const void* p) { \
+    if (!j || !p) return std::uint32_t(minimidi::processing::Result::invalid); \
+    return std::uint32_t(static_cast&lt;Type*&gt;(j)-&gt;pb(b,*static_cast&lt;const Type::Ports*&gt;(p))); \
+} \
+extern &quot;C&quot; std::uint32_t name##_rr(void* j) { \
+    if (!j) return std::uint32_t(minimidi::processing::Result::invalid); \
+    return std::uint32_t(static_cast&lt;Type*&gt;(j)-&gt;rr()); \
+} \
+extern &quot;C&quot; void name##_stop(void* j) { if (j) static_cast&lt;Type*&gt;(j)-&gt;stop(); }
+
+// Portable contract probes below. All process one window, without drivers.
+struct Empty {};
+struct Stateless {
+    using Setup = Empty;
+    static constexpr bool valid(Empty) { return true; }
+};
+struct MidiAudio { const MidiWindow* events; Pcm* output; };
+
+namespace detail {
+inline Sample clip(std::int32_t x) {
+    return x&gt;32767 ? 32767 : x&lt; -32768 ? -32768 : Sample(x);
+}
+
+// Apply every tied action in order before its frame. No per-voice event lists.
+template&lt;class Action, class Render&gt;
+Result timeline(const MidiAudio&amp; ports, Action action, Render render) {
+    if (!ports.events || !ports.output) return Result::invalid;
+    Count frame=0;
+    for (Count i=0;i&lt;ports.events-&gt;size();++i) {
+        const auto&amp; e=(*ports.events)[i];
+        while (frame&lt;e.offset) ports.output-&gt;sample[frame++]=render();
+        if (!action(e)) return Result::fault;
+    }
+    while (frame&lt;32) ports.output-&gt;sample[frame++]=render();
+    return Result::ok;
+}
+}
+
+// One shared wavetable and prepared phase increments (one turn = 65536).
+// Constant evaluation keeps concert pitch calculations off the playback path.
+// Equal temperament, A4 = 440 Hz. Use only MIDI keys 0..127.
+constexpr double frequency(Byte key) {
+    double hz=440.0;
+    constexpr double ratio=1.0594630943592953;
+    while (key&lt;69) { hz/=ratio; ++key; }
+    while (key&gt;69) { hz*=ratio; --key; }
+    return hz;
+}
+struct Tables { Pcm wave; Count increment[128]; };
+// Match this 48 kHz table to the selected rate during preparation.
+constexpr Tables tuned(Pcm wave) {
+    Tables result{wave,{}};
+    for (Count i=0;i&lt;128;++i)
+        result.increment[i]=Count(frequency(Byte(i))*65536.0/48000.0+0.5);
+    return result;
+}
+struct Instrument { const Tables* tables; Byte port, channel; }; // channel 0..15
+
+// The mono kernel has no allocator, clock lookup or MIDI parsing.
+struct Voice {
+    Count phase;
+    Byte level;
+    Sample next(const Tables&amp; t, Byte key) {
+        const Sample x=t.wave.sample[phase&gt;&gt;11];
+        phase=Count(phase+t.increment[key]);
+        return Sample((std::int32_t(x)*level)/128);
+    }
+};
+
+// Optional manager for one prepared (port, channel). FIFO pairing survives
+// stealing. The lowest rank in each priority class wins.
+namespace detail {
+class Manager {
+public:
+    enum class Mode : Byte { free, held, pedal, tail };
+    struct Slot {
+        Voice voice;
+        Count position, rank;
+        Byte key;
+        Mode mode;
+    };
+    struct Ledger { Count pending[128]{}; Count used=0; bool sustain=false; };
+    struct Pool {
+        Slot* data;
+        Count size;
+        Slot* begin() const { return data; }
+        Slot* end() const { return data+size; }
+    };
+    Manager(Pool bank,Ledger&amp; owner) : slots(bank), ledger(owner) {}
+private:
+    Pool slots;
+    Ledger&amp; ledger;
+
+    // Dense ranks avoid wrapping age counters. Re-rank only on transitions.
+    void remove(Slot&amp; s) {
+        if (s.mode==Mode::free) return;
+        for (auto&amp; v:slots)
+            if (v.mode!=Mode::free &amp;&amp; v.rank&gt;s.rank) --v.rank;
+        s.mode=Mode::free;
+        --ledger.used;
+    }
+    void release(Slot&amp; s) {
+        remove(s);
+        s.rank=ledger.used++;
+        s.mode=Mode::tail;
+    }
+    Slot&amp; choose() {
+        Slot* best=slots.begin();
+        for (auto&amp; v:slots) {
+            if (v.mode==Mode::free) return v;
+            const bool tail=v.mode==Mode::tail;
+            const bool bestTail=best-&gt;mode==Mode::tail;
+            if ((tail &amp;&amp; !bestTail) || (tail==bestTail &amp;&amp; v.rank&lt;best-&gt;rank)) best=&amp;v;
+        }
+        return *best;
+    }
+    bool event(const Instrument&amp; config,const Event&amp; e) {
+        const auto m=e.message;
+        if (e.port!=config.port || (m.status&amp;15)!=config.channel) return true;
+        const auto kind=m.status&gt;&gt;4;
+        if (kind==11 &amp;&amp; m.a==64) {
+            ledger.sustain=m.b&gt;=64;
+            if (!ledger.sustain) for (auto&amp; s:slots) if (s.mode==Mode::pedal) release(s);
+        } else if (m.release()) {
+            if (ledger.pending[m.a]) --ledger.pending[m.a];
+            for (auto&amp; s:slots)
+                if (s.mode==Mode::held &amp;&amp; s.key==m.a &amp;&amp; --s.position==0) {
+                    if (ledger.sustain) s.mode=Mode::pedal;
+                    else release(s);
+                }
+        } else if (kind==9) {
+            if (ledger.pending[m.a]==UINT16_MAX) return false;
+            Slot&amp; s=choose();
+            remove(s);
+            s={Voice{0,Byte(m.b+1)},++ledger.pending[m.a],ledger.used++,m.a,Mode::held};
+        }
+        return true;
+    }
+    Sample render(const Tables&amp; t) {
+        std::int32_t sum=0;
+        for (auto&amp; s:slots) if (s.mode!=Mode::free) {
+            sum+=s.voice.next(t,s.key);
+            if (s.mode==Mode::tail) {
+                if (s.voice.level&lt;=32) remove(s);
+                else s.voice.level-=32;
+            }
+        }
+        return detail::clip(sum);
+    }
+public:
+    Result run(const Instrument&amp; s,const MidiAudio&amp; ports) {
+        return timeline(ports,[&amp;](const Event&amp; e){return event(s,e);},
+                        [&amp;]{return render(*s.tables);});
+    }
+};
+} // namespace detail
+
+template&lt;Count N&gt;
+class Synth {
+    static_assert(N&gt;0);
+    detail::Manager::Slot slots[N]{};
+    detail::Manager::Ledger ledger{};
+public:
+    using Setup=Instrument;
+    using Ports=MidiAudio;
+    static constexpr Work work{N,0,1,1,0,false};
+    static bool valid(const Setup&amp; s) { return s.tables &amp;&amp; s.channel&lt;16; }
+    Result process(const Setup&amp; s,Block,const Ports&amp; ports) {
+        return detail::Manager({slots,N},ledger).run(s,ports);
+    }
+};
+
+// Prepared one-shots. Key selects a clip, MIDI channel selects a lane.
+// Empty clip = deliberate silence. A nonzero group cuts matching lanes.
+// The kit and every referenced PCM span must remain immutable and live.
+struct Clip { const Sample* data; Count frames; Byte group; };
+struct Kit { const Clip* clips; Count count; Byte port; };
+template&lt;Count Lanes&gt;
+class Sampler {
+    static_assert(Lanes&gt;0 &amp;&amp; Lanes&lt;=16);
+    struct Head { const Sample* data; Count left; Byte group; Byte level=127; };
+    Head heads[Lanes]{};
+public:
+    using Setup=Kit;
+    using Ports=MidiAudio;
+    static constexpr Work work{Lanes,0,1,1,0,false};
+    static bool valid(const Kit&amp; k) {
+        if (!k.clips || !k.count || k.count&gt;128) return false;
+        for (Count i=0;i&lt;k.count;++i)
+            if (k.clips[i].frames &amp;&amp; !k.clips[i].data) return false;
+        return true;
+    }
+    Result process(const Kit&amp; k,Block,const Ports&amp; ports) {
+        return detail::timeline(ports,[&amp;](const Event&amp; e){
+            const auto m=e.message;
+            const unsigned lane=m.status&amp;15;
+            if (e.port!=k.port || lane&gt;=Lanes) return true;
+            auto&amp; h=heads[lane];
+            if ((m.status&gt;&gt;4)==11 &amp;&amp; m.a==7) h.level=m.b;
+            if ((m.status&gt;&gt;4)==9 &amp;&amp; m.b) {
+                const Clip c=m.a&lt;k.count ? k.clips[m.a] : Clip{};
+                if (c.group) for (auto&amp; other:heads)
+                    if (other.group==c.group) other.left=0;
+                h={c.data,c.frames,c.group,h.level};
+            }
+            return true; // one-shots ignore all note releases
+        },[&amp;]{
+            std::int32_t sum=0;
+            for (auto&amp; h:heads) if (h.left) {
+                const auto x=*h.data++;
+                --h.left;
+                if (h.level) sum+=std::int32_t(x)*(h.level+1)/128;
+            }
+            return detail::clip(sum);
+        });
+    }
+};
+
+// MIDI only. Cap attack velocity while preserving zero releases and raw controllers.
+// Output must be separate from input.
+struct LimitVelocity : Stateless {
+    struct Ports { const MidiWindow* input; MidiWindow* output; Byte ceiling; };
+    static constexpr Work work{0,0,0,1,1,false};
+    Result process(Setup,Block,const Ports&amp; p) {
+        if (!p.input || !p.output || p.input==p.output || !p.ceiling || p.ceiling&gt;127)
+            return Result::invalid;
+        p.output-&gt;clear();
+        for (Count i=0;i&lt;p.input-&gt;size();++i) {
+            const auto&amp; e=(*p.input)[i];
+            auto m=e.message;
+            if ((m.status&gt;&gt;4)==9 &amp;&amp; m.b&gt;p.ceiling) m.b=p.ceiling;
+            if (p.output-&gt;append(e.port,m,e.offset)!=Delivery::ok) return Result::fault;
+        }
+        return Result::ok;
+    }
+};
+
+// Output may exactly alias either complete input after its last other use.
+struct Mixer : Stateless {
+    struct Ports { const Pcm* a; const Pcm* b; Pcm* output; };
+    static constexpr Work work{0,2,1,0,0,false};
+    Result process(Setup,Block,const Ports&amp; p) {
+        if (!p.a || !p.b || !p.output) return Result::invalid;
+        for (Count i=0;i&lt;32;++i)
+            p.output-&gt;sample[i]=detail::clip(std::int32_t(p.a-&gt;sample[i])+p.b-&gt;sample[i]);
+        return Result::ok;
+    }
+};
+
+// Compile-time calculation profile. Ports stay PCM16 and Q1.15.
+struct Fixed16 {
+    static Sample scale(Sample x,Sample gain) {
+        const std::int32_t n=std::int32_t(x)*gain+16384;
+        return detail::clip(n&gt;=0 ? n/32768 : -1-((-1-n)/32768));
+    }
+};
+template&lt;class Real&gt;
+struct Floating {
+    static_assert(std::is_same_v&lt;Real,float&gt; || std::is_same_v&lt;Real,double&gt;);
+    static Sample scale(Sample x,Sample gain) {
+        const Real n=Real(x)*Real(gain)/Real(32768);
+        return detail::clip(std::int32_t(n&lt;0 ? n-Real(0.5) : n+Real(0.5)));
+    }
+};
+// Gain supports exact in-place processing or a separate whole window.
+struct Insert { const Pcm* input; Pcm* output; Sample gain; };
+template&lt;class Math=Fixed16&gt;
+struct Gain : Stateless {
+    using Ports=Insert;
+    static constexpr Work work{0,1,1,0,0,false};
+    Result process(Setup,Block,const Ports&amp; p) {
+        if (!p.input || !p.output) return Result::invalid;
+        for (Count i=0;i&lt;32;++i) p.output-&gt;sample[i]=Math::scale(p.input-&gt;sample[i],p.gain);
+        return Result::ok;
+    }
+};
+
+// Non-audio PB observes clock pulses. RR offers one coalesced indicator byte.
+// The owner pins a dedicated serialized TX stream through stop.
+struct ClockLamp {
+    struct Setup { ByteStream* tx; };
+    struct Ports { const MidiWindow* input; };
+    static constexpr Work work{0,0,0,1,0,true};
+    static bool valid(Setup s) { return s.tx; }
+    Byte light{};
+    bool dirty{};
+    Result process(Setup,Block,const Ports&amp; p) {
+        if (!p.input) return Result::invalid;
+        for (Count i=0;i&lt;p.input-&gt;size();++i)
+            if ((*p.input)[i].message.status==0xf8) { light^=1; dirty=true; }
+        return Result::ok;
+    }
+    Result step(Setup s) {
+        if (!dirty || !s.tx-&gt;write(&amp;light,1)) return Result::idle;
+        dirty=false;
+        return Result::ok;
+    }
+};
+} // namespace processing
+} // namespace minimidi
+</pre></details><details><summary>examples.cpp</summary><a download href="examples.cpp">Download examples.cpp</a><pre tabindex="0" id="examples.cpp">#include &quot;contract.hpp&quot;
+#include &lt;cstdio&gt;
+
+using namespace minimidi;
+using namespace minimidi::processing;
+using Trio = Job&lt;Synth&lt;3&gt;&gt;;
+MINIMIDI_JOB_V1(trio, Trio)
+
+#ifdef D03_REAL
+using Level = Gain&lt;Floating&lt;D03_REAL&gt;&gt;;
+#else
+using Level = Gain&lt;&gt;;
+#endif
+
+#define CHECK(test) do { if (!(test)) { std::printf(&quot;failed line %d\n&quot;,__LINE__); return 1; } } while (false)
+
+int main() {
+    constexpr auto ok=Result::ok;
+    constexpr auto sent=Delivery::ok;
+    constexpr Byte c=note&lt;Pitch::C,4&gt;(), e=note&lt;Pitch::E,4&gt;(), g=note&lt;Pitch::G,4&gt;();
+    static_assert(Trio::work.frames==32 &amp;&amp; Trio::work.maxEvents()==51);
+    // Prepared square wave. One 16-bit phase turn per period at 48 kHz.
+    static constexpr Tables table=tuned({{
+        4096,4096,4096,4096,4096,4096,4096,4096,
+        4096,4096,4096,4096,4096,4096,4096,4096,
+        -4096,-4096,-4096,-4096,-4096,-4096,-4096,-4096,
+        -4096,-4096,-4096,-4096,-4096,-4096,-4096,-4096}});
+    static_assert(frequency(note&lt;Pitch::A,4&gt;())==440 &amp;&amp; table.increment[c]==357);
+    const Instrument patch{&amp;table,1,0};
+
+    Job&lt;Synth&lt;1&gt;&gt; solo;
+    MidiWindow keys{};
+    Pcm mono{};
+    CHECK(solo.pb(0,{&amp;keys,&amp;mono})==Result::stopped);
+    CHECK(solo.prepare({nullptr,1,0})==Result::invalid);
+    CHECK(solo.prepare(patch)==ok &amp;&amp; solo.prepare(patch)==Result::invalid);
+    CHECK(keys.append(1,{0x90,c,127},2)==sent);
+    CHECK(keys.append(1,{0x90,c,63},6)==sent); // steals the first C
+    CHECK(keys.append(1,{0x80,c,0},7)==sent);  // belongs to the stolen C
+    CHECK(keys.append(1,{0xb0,64,127},10)==sent);
+    CHECK(keys.append(1,{0x90,c,0},11)==sent);
+    CHECK(keys.append(1,{0xb0,64,0},16)==sent);
+    CHECK(solo.pb(0,{&amp;keys,nullptr})==Result::invalid);
+    CHECK(solo.pb(0,{&amp;keys,&amp;mono})==ok);
+    CHECK(!mono.sample[1] &amp;&amp; mono.sample[2]==4096 &amp;&amp; mono.sample[6]==2048);
+    CHECK(mono.sample[15]==2048 &amp;&amp; mono.sample[17]==1024 &amp;&amp; !mono.sample[18]);
+    std::printf(&quot;solo %d stolen %d pedal %d tail %d end %d\n&quot;,mono.sample[2],
+        mono.sample[6],mono.sample[15],mono.sample[17],mono.sample[18]);
+    solo.stop();
+    CHECK(solo.pb(1,{&amp;keys,&amp;mono})==Result::stopped);
+
+    // One transformation, then a group of three sharing the same table as solo.
+    Job&lt;LimitVelocity&gt; limit;
+    CHECK(limit.prepare({})==ok);
+    keys.clear();
+    CHECK(keys.append(1,{0x90,c,120})==sent);
+    CHECK(keys.append(1,{0x90,e,120})==sent);
+    CHECK(keys.append(1,{0x90,g,120})==sent);
+    MidiWindow chord{};
+    CHECK(limit.pb(0,{&amp;keys,&amp;keys,63})==Result::invalid);
+    CHECK(limit.pb(0,{&amp;keys,&amp;chord,63})==ok &amp;&amp; chord.size()==3);
+    CHECK(chord[1].message.b==63 &amp;&amp; keys[1].message.b==120);
+
+    alignas(64) Pcm cells[4];
+    Track&lt;Pcm,4,1&gt; track;
+    CHECK(track.prepare(cells));
+    auto* out=track.edit(1);
+    CHECK(out);
+    Trio trio;
+    Prepare* init=trio_prepare;
+    Process* process=trio_pb;
+    Service* service=trio_rr;
+    Stop* stop=trio_stop;
+    CHECK(init(&amp;trio,&amp;patch)==0 &amp;&amp; process(&amp;trio,0,nullptr)==2);
+    const MidiAudio ports{&amp;chord,out};
+    CHECK(process(&amp;trio,0,&amp;ports)==0 &amp;&amp; service(&amp;trio)==1);
+    CHECK(track.advance(1));
+    auto piano=track.read();
+    CHECK(piano &amp;&amp; piano-&gt;sample[0]==6144);
+    std::printf(&quot;trio %d velocity %u\n&quot;,piano-&gt;sample[0],unsigned(chord[0].message.b));
+
+    // Compare three independently wired mono jobs against the same chord.
+    Job&lt;Synth&lt;1&gt;&gt; individual[3];
+    Pcm stems[3]{}, pair{}, separate{};
+    for (Byte i=0;i&lt;3;++i) {
+        MidiWindow noteInput{};
+        CHECK(noteInput.append(1,chord[i].message)==sent);
+        CHECK(individual[i].prepare(patch)==ok);
+        CHECK(individual[i].pb(0,{&amp;noteInput,&amp;stems[i]})==ok);
+    }
+    Job&lt;Mixer&gt; combine, master;
+    CHECK(combine.prepare({})==ok);
+    CHECK(combine.pb(0,{&amp;stems[0],&amp;stems[1],&amp;pair})==ok);
+    CHECK(master.prepare({})==ok &amp;&amp; master.pb(0,{&amp;pair,&amp;stems[2],&amp;separate})==ok);
+    for (Count i=0;i&lt;32;++i) CHECK(separate.sample[i]==piano-&gt;sample[i]);
+    std::printf(&quot;matched 32 frames; mono %zu trio %zu table %zu bytes\n&quot;,
+                sizeof(solo),sizeof(trio),sizeof(table));
+
+    // First release creates a tail. Reuse it before stealing either held key.
+    MidiWindow change{};
+    CHECK(change.append(1,{0x80,e,0})==sent);
+    CHECK(change.append(1,{0x90,71,127})==sent);
+    CHECK(change.append(1,{0x80,e,0},1)==sent);
+    Pcm other{};
+    CHECK(trio.pb(1,{&amp;change,&amp;other})==ok &amp;&amp; other.sample[0]==8192);
+    CHECK(other.sample[31]==4096); // C and G continue out of phase
+    stop(&amp;trio);
+    const MidiAudio stoppedPorts{&amp;change,&amp;other};
+    CHECK(process(&amp;trio,2,&amp;stoppedPorts)==3);
+
+    // Independent synth and one-shots. The two profiles share the same kernel.
+    Sample low[64], high[64], sustained[64];
+    for (Count i=0;i&lt;64;++i) {
+        low[i]=Sample(1000+i);
+        high[i]=2000;
+        sustained[i]=100;
+    }
+    Clip clips[47]{};
+    clips[36]={low,64,0};
+    clips[38]={high,64,0};
+    clips[40]={sustained,64,0};
+    clips[42]={high,64,1};
+    clips[46]={low,64,1};
+    for (Byte port=2;port&lt;=3;++port) {
+        Job&lt;Sampler&lt;4&gt;&gt; kit;
+        CHECK(kit.prepare({clips,47,port})==ok);
+        MidiWindow hits{};
+        CHECK(hits.append(port,{0x90,36,100})==sent);
+        CHECK(hits.append(port,{0x91,40,100})==sent);
+        CHECK(hits.append(port,{0x90,36,100},6)==sent);
+        CHECK(hits.append(port,{0x90,38,100},12)==sent);
+        CHECK(hits.append(port,{0x80,36,0},13)==sent);
+        CHECK(hits.append(port,{0xb0,7,63},14)==sent); // lane A half gain
+        CHECK(hits.append(port,{0x90,37,100},16)==sent); // missing flip
+        CHECK(hits.append(port,{0x92,46,100},20)==sent);
+        CHECK(hits.append(port,{0x93,42,100},24)==sent); // closed hat chokes open
+        Pcm drums{},bus{};
+        CHECK(kit.pb(1,{&amp;hits,&amp;drums})==ok);
+        CHECK(drums.sample[5]==1105 &amp;&amp; drums.sample[6]==1100);
+        CHECK(drums.sample[13]==2100 &amp;&amp; drums.sample[14]==1100);
+        CHECK(drums.sample[16]==100 &amp;&amp; drums.sample[23]==1103 &amp;&amp; drums.sample[24]==2100);
+        Job&lt;Mixer&gt; sum;
+        Job&lt;Level&gt; insert;
+        CHECK(sum.prepare({})==ok &amp;&amp; insert.prepare({})==ok);
+        const auto* heldChord=track.read();
+        CHECK(heldChord &amp;&amp; sum.pb(1,{heldChord,&amp;drums,&amp;bus})==ok &amp;&amp; bus.sample[0]==7244);
+        CHECK(insert.pb(1,{&amp;bus,&amp;bus,16384})==ok &amp;&amp; bus.sample[0]==3622);
+        CHECK(heldChord-&gt;sample[0]==6144 &amp;&amp; heldChord-&gt;sample[24]==6144);
+        std::printf(&quot;%s retrigger %d flip %d CC %d missing %d choke %d bus %d\n&quot;,
+            port==2?&quot;Tracks&quot;:&quot;Rhythm&quot;,drums.sample[6],drums.sample[13],
+            drums.sample[14],drums.sample[16],drums.sample[24],bus.sample[0]);
+    }
+
+    // All D02 places, including the last release, pass through unchanged in time.
+    keys.clear();
+    for (Byte i=0;i&lt;50;++i) CHECK(keys.append(1,{0xb0,1,i})==sent);
+    CHECK(keys.append(1,{0x90,c,0},31)==sent);
+    CHECK(limit.pb(1,{&amp;keys,&amp;chord,63})==ok &amp;&amp; chord.size()==51);
+    CHECK(chord[50].message.release() &amp;&amp; chord[50].offset==31);
+
+    // Invalid must precede mutation. The old MIDI contents remain until the
+    // owner clears the failed destination, even though no events were added.
+    const auto rejected=limit.pb(2,{&amp;keys,&amp;chord,0});
+    CHECK(rejected==Result::invalid &amp;&amp; chord.size()==51 &amp;&amp; keys.size()==51);
+    if (rejected!=ok) discard(chord);
+    CHECK(chord.size()==0);
+    MidiWindow silence{};
+    CHECK(limit.pb(3,{&amp;silence,&amp;chord,63})==ok &amp;&amp; chord.size()==0);
+
+    // Exhaust the FIFO ledger, then fault after 31 samples of direct output.
+    CHECK(solo.prepare(patch)==ok);
+    MidiWindow repeated{};
+    for (Byte i=0;i&lt;51;++i) CHECK(repeated.append(1,{0x90,c,100})==sent);
+    for (Count i=0;i&lt;1285;++i) CHECK(solo.pb(i,{&amp;repeated,&amp;mono})==ok);
+    alignas(64) Pcm delayed[4];
+    Track&lt;Pcm,4,1&gt; send;
+    CHECK(send.prepare(delayed,1285));
+    auto* future=send.edit(1);
+    CHECK(future);
+    future-&gt;sample[31]=-1; // prior contents
+    MidiWindow late{};
+    CHECK(late.append(1,{0x90,c,100},31)==sent);
+    const auto failed=solo.pb(1285,{&amp;late,future});
+    CHECK(failed==Result::fault &amp;&amp; solo.rr()==Result::stopped);
+    // Inspect only as the exclusive owner, before another tap can run.
+    const int partial=future-&gt;sample[30];
+    CHECK(partial==3232 &amp;&amp; future-&gt;sample[31]==-1);
+    if (failed!=ok) discard(*future);
+    CHECK(send.advance(1286));
+    const auto* current=send.read();
+    CHECK(current);
+    for (Sample x:current-&gt;sample) CHECK(x==0);
+    CHECK(send.advance(1287));
+    const auto* history=send.read(-1);
+    CHECK(history);
+    for (Sample x:history-&gt;sample) CHECK(x==0);
+    std::printf(&quot;fault frame 30 %d delayed %d MIDI %u\n&quot;,
+                partial,history-&gt;sample[30],chord.size());
+    CHECK(solo.pb(1286,{&amp;repeated,&amp;mono})==Result::stopped);
+    solo.stop();
+    CHECK(solo.prepare(patch)==ok &amp;&amp; solo.pb(1287,{&amp;silence,&amp;mono})==ok);
+    CHECK(!mono.sample[0] &amp;&amp; !mono.sample[31]);
+
+    // One bounded RR attempt. Full serial output leaves the light pending.
+    ByteStream tx;
+    Job&lt;ClockLamp&gt; lamp;
+    static_assert(decltype(lamp)::work.hasRR &amp;&amp; !Trio::work.hasRR);
+    CHECK(lamp.prepare({&amp;tx})==ok &amp;&amp; lamp.rr()==Result::idle);
+    Byte buf[64]{};
+    CHECK(tx.write(buf,64));
+    MidiWindow sync{};
+    CHECK(sync.append(1,{0xf8,0,0},31)==sent);
+    CHECK(lamp.pb(0,{&amp;sync})==ok &amp;&amp; lamp.rr()==Result::idle);
+    CHECK(tx.read(buf,64) &amp;&amp; lamp.rr()==ok &amp;&amp; tx.read(buf,1) &amp;&amp; buf[0]==1);
+    CHECK(lamp.rr()==Result::idle);
+    CHECK(Fixed16::scale(-1,16384)==0 &amp;&amp; Floating&lt;float&gt;::scale(-1,16384)==-1);
+    std::printf(&quot;lamp %u fixed half %d float half %d\n&quot;,unsigned(buf[0]),
+        Fixed16::scale(-1,16384),Floating&lt;float&gt;::scale(-1,16384));
+}
+</pre></details><details><summary>listen.cpp</summary><a download href="listen.cpp">Download listen.cpp</a><pre tabindex="0" id="listen.cpp">#include &quot;contract.hpp&quot;
+using namespace minimidi;
+using namespace minimidi::processing;
+
+namespace {
+constexpr unsigned step=5760, frames=16*step;
+Sample planes[2*frames];
+constexpr Tables wave=tuned({{
+    0,999,1959,2845,3620,4257,4730,5022,
+    5120,5022,4730,4257,3620,2845,1959,999,
+    0,-999,-1959,-2845,-3620,-4257,-4730,-5022,
+    -5120,-5022,-4730,-4257,-3620,-2845,-1959,-999}});
+constexpr Byte chords[][3]={{60,64,67},{57,60,64},{53,57,60},{55,59,62}};
+constexpr Byte melody[]={76,79,72,76,69,72,74,71};
+
+template&lt;unsigned N&gt;
+Sample* bar(bool lead) {
+    Job&lt;Synth&lt;N&gt;&gt; keys;
+    Job&lt;Synth&lt;1&gt;&gt; solo;
+    if (keys.prepare({&amp;wave,1,0})!=Result::ok ||
+        solo.prepare({&amp;wave,2,0})!=Result::ok) return nullptr;
+
+    for (unsigned frame=0;frame&lt;frames;frame+=32) {
+        const unsigned tick=frame/step;
+        const auto&amp; notes=chords[tick/4];
+        MidiWindow events{};
+        // Roll three notes, then lift all keys before the next beat.
+        if (frame%step==0 &amp;&amp; tick%4&lt;3 &amp;&amp;
+            events.append(1,{0x90,notes[tick%4],96})!=Delivery::ok) return nullptr;
+        if ((frame+32)%(4*step)==0)
+            for (Byte key:notes)
+                if (events.append(1,{0x80,key,0},24)!=Delivery::ok) return nullptr;
+        if (lead &amp;&amp; frame%(2*step)==0 &amp;&amp;
+            events.append(2,{0x90,melody[tick/2],58})!=Delivery::ok) return nullptr;
+        if (lead &amp;&amp; (frame+32)%(2*step)==step &amp;&amp;
+            events.append(2,{0x80,melody[tick/2],0},24)!=Delivery::ok) return nullptr;
+
+        Pcm chord{}, line{};
+        if (keys.pb(frame/32,{&amp;events,&amp;chord})!=Result::ok ||
+            solo.pb(frame/32,{&amp;events,&amp;line})!=Result::ok) return nullptr;
+        for (unsigned i=0;i&lt;32;++i) {
+            planes[frame+i]=chord.sample[i];
+            planes[frames+frame+i]=line.sample[i];
+        }
+    }
+    keys.stop();
+    solo.stop();
+    return planes;
+}
+}
+extern &quot;C&quot; Sample* render(unsigned voices,unsigned lead) {
+    if (lead&gt;1) return nullptr;
+    switch (voices) {
+        case 1:return bar&lt;1&gt;(lead);
+        case 2:return bar&lt;2&gt;(lead);
+        case 3:return bar&lt;3&gt;(lead);
+        default:return nullptr;
+    }
+}
+</pre></details><details><summary>README.md</summary><a download href="README.md">Download README.md</a><pre tabindex="0" id="README.md"># D03 · Play a chord with one voice kernel
+
+Play C, E and G together. Release E and strike B on the same frame. The release tail gives up its slot first. In the solo case, steal a repeated C and check that the first key-up spares the replacement.
+
+    D02 keys → LimitVelocity → Synth&lt;3&gt; ──┐
+    D02 hits → Sampler&lt;4&gt; ────────────────┴→ Mixer → Gain → D01 PCM
+    MIDI clock → ClockLamp PB → one pending indicator → RR → serial TX
+
+[Header](contract.hpp) · [Executable](examples.cpp) · [Decisions](DECISIONS.md) · [Checks and playback build](CHECKS.md)
+
+## Run
+
+In this directory use GCC 12.2.0 and C++17. Keep these paths under the same contracts root. No SDK or linked library beyond the standard toolchain is required.
+
+* [D02-final](../../D02/final/contract.hpp) at 29dfd601b3bfb0fe36403539b1da50f6165921b1 includes D01.
+* [D01-final](../../D01/final/contract.hpp) at 1849d20afadfa6b5a44754b4488567036c44d024 supplies Block, Track and Pcm. No other design dependencies.
+
+```sh
+c++ -std=c++17 -Wall -Wextra -Werror examples.cpp -o demo
+./demo
+```
+
+Observed on x86-64, exit zero
+
+```text
+solo 4096 stolen 2048 pedal 2048 tail 1024 end 0
+trio 6144 velocity 63
+matched 32 frames; mono 288 trio 312 table 320 bytes
+Tracks retrigger 1100 flip 2100 CC 1100 missing 100 choke 2100 bus 3622
+Rhythm retrigger 1100 flip 2100 CC 1100 missing 100 choke 2100 bus 3622
+fault frame 30 3232 delayed 0 MIDI 0
+lamp 1 fixed half 0 float half -1
+```
+
+## Wire one job
+
+Use namespaces minimidi and minimidi::processing. This is the solo connection in main, with the prepared square-wave table and CHECK assertion supplied there.
+
+```cpp
+const Instrument patch{&amp;table,1,0};
+Job&lt;Synth&lt;1&gt;&gt; solo;
+MidiWindow keys{};
+Pcm mono{};
+CHECK(solo.prepare(patch)==ok);
+CHECK(keys.append(1,{0x90,c,127},2)==sent);
+CHECK(solo.pb(0,{&amp;keys,&amp;mono})==ok);
+```
+
+* **Build.** Choose a processor and its fixed workload. Job&lt;P&gt;::work reports 32 frames, sample rate, voice or lane count, audio and MIDI window arities, maximum input events and hasRR. Bind the exact processor, arithmetic profile and rate offline. Reject a mismatch with the prepared tables. All examples and tuned use 48 kHz. A MIDI input is a whole D02 window, up to 51 ordered events, even when only one voice is available. The manager consumes events once. No per-voice message buffers.
+* **Prepare while stopped.** Supply a live, exclusively owned Job per instance. prepare copies the small Setup and initializes private state. Pin pointed-to tables and clips through stop. ClockLamp holds a dedicated serialized TX stream. Check asset lengths, target ABI, actual placement, aliases, helper closure and budgets offline. Wrong port types and zero voice counts fail compilation. A null table, invalid channel or second live prepare returns invalid.
+* **Per block.** Run each admitted job once in declared order on its assigned core. Resolve pointers from a coherent D01 binding snapshot once per port. Supply the absolute block and a fresh Ports view including current parameters. No retained port pointers. An empty MIDI window is valid. Finish downstream readers before recycling storage. Use synchronized handoffs and confirmed retirement for other cores or DMA. The caller owns monotonicity and any deliberate input/output lead.
+* **Service.** When hasRR is true one RR call grants one bounded step. Otherwise a live job returns idle. The lamp toggles on F8 and offers only its latest indicator. Full TX leaves it pending. No background waiting. This coalescing applies only to the light, never to notes. PB and RR share one owner and cannot overlap.
+* **Retire.** Quiesce before stop and before freeing pinned data. stop deactivates the job and forgets the setup. State storage remains until reset. Never access retired assets, even on assignment or destruction. A later successful prepare resets state. Disconnect or Panic requires the owner to silence affected outputs and retire queued events as well.
+
+Results are ok (0), idle (1, no service progress), invalid (2, bad binding or arguments), stopped (3) and fault (4). Publish PB output only on ok. An empty successful block may contain silence or a continuing tail. An invalid call changes neither state nor storage, so old bytes can remain. Fault may leave partial output and disables PB and RR.
+
+**Owner recovery.** On any unsuccessful PB call, before publication, transfer or clock advance, call discard on each exclusive destination using the owner&#x27;s valid binding. This zeros PCM or resets MIDI count. Alternatively suppress every dependent use through retirement, including delayed reads. Admit in-place output only at the original&#x27;s last use. Reserve a separate destination when the original must survive. Report faults, reconcile held notes and queued releases, quiesce, stop and prepare afresh. Never replay a partial block. No rollback of other jobs. A deadline miss is a separate scheduler decision.
+
+## Worked paths
+
+**Solo and chord.** The helper note&lt;Pitch::C,4&gt;() yields MIDI 60. frequency and tuned prepare an equal-tempered 48 kHz table at compile time in the example. Place the resulting const data in SRAM on MCU playback builds. The demonstrator uses a coarse 16-bit phase and a 32-sample square wave. Velocity sets integer level. Release reduces level by 32 per frame after rendering, ending in at most four frames. These are observable probe choices, not a prescribed synth sound.
+
+One manager owns one prepared port and zero-based MIDI channel. Prefer free, then earliest release, then oldest held or sustained. Cut a stolen voice immediately. FIFO ordinals count even stolen attacks. The second C starts at frame 6, the stale off at 7 does not kill it, sustain holds through frame 15 and the tail ends by 18. The client also forces a 65536th unmatched strike on one key. This faults instead of wrapping. At frame 31 the test observes the partial future block, then calls discard before advancing. Every sample is zero both at current time and one block into history. A rejected velocity limit leaves 51 stale entries until discard. D02 release protection remains mandatory upstream. For direct voice control or different policies use another processor with the same job boundary.
+
+The MIDI-only velocity limiter caps positive attacks, preserves offsets and passes all 51 entries including the last release. Separate output required. Three voices share the exact same table. A future D01 slot becomes current without a copy. Three separately dispatched solo jobs and two mixers match all 32 samples for this nonsaturating chord. The terminal E release, B attack and stale E release also test the batch in the next block. Only the comparison fixture pre-separates notes into three inputs.
+
+**Samples and automation.** The two synthetic profiles use different local ports. A MIDI channel selects a lane, the key selects an immutable mono clip. A positive hit restarts the head, replaces the previous clip even when missing, and cuts matching nonzero choke groups. A null zero-length or out-of-bank clip means deliberate silence. A declared nonempty clip with no data fails preparation. One-shots ignore releases. CC7 sets lane gain from its frame onward, zero mutes and 127 is unity. The probe ignores strike strength beyond distinguishing a hit from release. The other lane contributes 100 throughout. At frame 12 a flip changes the clip, 13 is a stale off, 14 halves the sample, 16 cuts to silence and 24 closes the other hat. The independent synth remains polyphonic. Keep old sample generations live until every reader and transfer retires. Longer clips than 65535 frames require another implementation or staging.
+
+**Audio only.** Mixer adds two planar PCM16 inputs with saturation. Gain processes one lane in place or into a distinct output. Both permit exact whole-window aliasing, no partial overlap. The first combined sample 7244 becomes 3622. The amplifier uses a per-block Q1.15 parameter. Sample-accurate changes use timed events as in the sampler. No master normalization is implied.
+
+## Native boundary and costs
+
+For a fixed provider use a concrete alias and emit MINIMIDI_JOB_V1(trio, Trio) once in a C++ translation unit. The loader or typed host supplies a constructed Job and live matching Setup and Ports objects. A C scheduler can pass these opaque pointers directly. Bind by version, target calling convention, processor type, profile and exact schema. The exported symbols for this example have the following C declarations after including stdint.h.
+
+```c
+uint32_t trio_prepare(void *, const void *);
+uint32_t trio_pb(void *, uint64_t block, const void *);
+uint32_t trio_rr(void *);
+void trio_stop(void *);
+```
+
+No C++ objects passed by value, virtual dispatch, exception propagation, global registry or per-sample callbacks. The facade checks null pointers, not arbitrary memory or mismatched types. Use Job directly for static wiring. The example uses the C symbols for the group and direct typed calls elsewhere. A provider implements Setup, Ports, work, valid, process and optionally step. Value-initialize Setup and Processor. Setup must support copy assignment and Processor must accept assignment from a fresh value. Make calls nonthrowing and serialize lifecycle with PB and RR. Both entry paths follow the same rules. Providers return ok, invalid before mutation or fault. Only RR can also return idle. Job supplies stopped. Give each processor a bounded implementation and an audited profile. Variable frame counts, generated ELF bindings, loaders, schedulers and production DSP are excluded.
+
+Measured Arm layouts here are 4 bytes per mono kernel state, 10 per managed slot including that state, 260 per ledger, 280 per solo Job, 300 per trio Job and 320 per shared table. A four-lane sample Job uses 44 bytes before its bank. The trio pays one PB dispatch and up to 96 slot visits for audio. Three solo jobs pay three dispatches, three ledgers and separate routing, plus two mixer calls in this comparison. Both still execute the actual voices. Individual mixing can clip earlier. See [decisions](DECISIONS.md) for admission bounds and [checks](CHECKS.md) for measured results.
+
+## Hear voice stealing
+
+Play the embedded bar at 125 BPM. Disable the melody and compare three voices with one. C, E and G overlap in the trio. In solo mode each attack takes the same slot. Each beat ends with all three releases. A minor, F and G follow C. The second port has its own solo job and reads the same D02 window. Both use a shared sine table. The separate [listening client](listen.cpp) uses the approved synth with longer notes than the console fixture.
+
+The page renders 2880 blocks into two PCM16 planes at 48 kHz through C++ compiled to WASM. JavaScript combines the planes and Web Audio loops the buffer at 0.32 master gain. Changes rebuild the bar and crossfade for 8 ms at the same position. Highlights follow the audio clock. Mute keeps time and Stop resets the playhead. The HTML embeds the code and sound generation for offline listening. No production transport, external assets or hardware.
+</pre></details><details><summary>DECISIONS.md</summary><a download href="DECISIONS.md">Download DECISIONS.md</a><ul><li>Draft 0b3c2bcbce21f22eaf976d13cffb15686d3ae8d3 includes research in D03/v1/analysis.md. D01 and D02 final pins are in README.md.</li><li>Planner f413d307a4d2d982c5a22230a61a710efb0f2529 requested explicit recovery and lifecycle rules. Runtime 96924cda8184aad0ba777126f98143361e7ff0ae approved with optional cost refinements.</li><li>Refinement 920eb177d50a33d562777ef9ecd171c3bf7ea913 specifies exclusive discard or suppression through retirement and replaces a step count with hasRR. Success writes directly. Failure costs one 64-byte clear or a MIDI count reset per destination when using discard. Keep note cleanup separate.</li><li>Planner e364969c21a0785716a9fa9206b350b39c9e7c35 and runtime 4296b48f4cbb61597d8123f9cace4024244fbabd both approved that revision. Final header and console example are identical to the reviewed bytes. Playback is a separate consumer.</li></ul><h2>Admission</h2><p>Bind schema, 48 kHz rate, work dimensions, arithmetic and image during planning. This avoids dynamic negotiation and per-voice dispatch. Keep FIFO accounting in the manager so stolen notes still consume their releases. Separate jobs allow independent routing at the cost of more state and calls. Three Arm solos consume 840 bytes before mixing versus 300 for the trio. Three stems and two sums write 320 PCM bytes versus 64. Charge layers, partials and routing separately.</p><p>For N voices and E events the manager scans at most (E+32)N slots plus (2N+E)N rank visits. Initial occupants and attacks bound thefts and completions. Initial pedal holds and releases bound tail transitions. This gives 420 visits for three voices and 51 events, excluding calls and arithmetic. Pedal lift can still be quadratic. Measure before adding a newest-rank shortcut. Budget up to 51 checked appends for the limiter and 32L clip reads plus 51L choke checks for L lanes.</p><h2>Timing clarification</h2><p>The inner frame comparison in timeline fails once per processed event, up to 51 times, and succeeds at most 31 times altogether. The final fill completes the 32 frames. This corrects the draft comparison count in D03/v2/TIMING.md. Keep D02 offsets. Removing them saves no 64-byte allocation cell at 48 or 51 events and would move both Circuit hits at 3000 and 7000 forward by 24 frames.
+</p></details><details id="build"><summary>CHECKS.md</summary><a download href="CHECKS.md">Download CHECKS.md</a><p><a href="https://ai.dweomyr.it/minimidi/apc-emulator/contracts/D03/">Hosted D03</a> · reviewed revision 920eb177d50a33d562777ef9ecd171c3bf7ea913</p><p>Place the D01 and D02 headers in D01/final and D02/final respectively. Use their exact README pins. Put contract.hpp, examples.cpp and listen.cpp in D03/final under the same parent and run there. Each header keeps its original filename. No device SDK is needed for desktop playback generation.</p><pre tabindex="0">c++ -std=c++17 -Wall -Wextra -Werror examples.cpp -o demo
+./demo
+em++ -std=c++17 -Wall -Wextra -Werror -O2 examples.cpp -sENVIRONMENT=node -o demo.js
+node demo.js
+em++ -std=c++17 -Wall -Wextra -Werror -O3 listen.cpp --no-entry -sSTANDALONE_WASM -sEXPORTED_FUNCTIONS=_render -o listen.wasm
+</pre><p>GCC 12.2.0 on x86-64, Emscripten 3.1.64 and Node 22.24.0 returned zero. To rebuild the embedded audio, replace the quoted base64 payload of const bytes in index.html with the single-line base64 encoding of listen.wasm. The page initializes the standalone module and calls render with voice count and melody enable. Each of the two consecutive planes has 92160 signed 16-bit samples.</p><h2>Native results</h2><pre tabindex="0">solo 4096 stolen 2048 pedal 2048 tail 1024 end 0
+trio 6144 velocity 63
+matched 32 frames; mono 288 trio 312 table 320 bytes
+Tracks retrigger 1100 flip 2100 CC 1100 missing 100 choke 2100 bus 3622
+Rhythm retrigger 1100 flip 2100 CC 1100 missing 100 choke 2100 bus 3622
+fault frame 30 3232 delayed 0 MIDI 0
+lamp 1 fixed half 0 float half -1
+</pre><p>WASM matched except for job sizes 280 and 300. Repeated the native build with -O2 -fsanitize=undefined -fno-sanitize-recover=all for default fixed gain, -DD03_REAL=float and -DD03_REAL=double. Output matched. This switch changes gain arithmetic only. Choose and audit a profile per build. Both independent C++17 clients passed with their pinned includes. Planner saw 51 retained events, zero after discard, 51 source events and silent history. Runtime saw fault 4, prefix 4096, history 0 and restart 0/8192.</p><p>Arm GCC 12.2.1 object checks used the following command for cortex-m0plus and cortex-m33. Repeated M33 with -mfpu=fpv5-sp-d16 -mfloat-abi=hard -DD03_REAL=float.</p><pre tabindex="0">arm-none-eabi-g++ -std=c++17 -mthumb -mcpu=cortex-m0plus -Wall -Wextra -Werror -fno-exceptions -fno-rtti -Os -c examples.cpp
+arm-none-eabi-nm -u examples.o
+arm-none-eabi-nm -S examples.o
+</pre><p>trio_pb bodies occupied 26/24/24 bytes respectively, excluding callees. Undefined symbols were memcpy, memset and printf. Keep playback code, linked helpers, tables, clips, state and stack in internal SRAM on MCU. Check stopped reset temporaries and separately budget synchronization, interrupts, contention, overrun and DMA retirement.</p><h2>Listening and publication</h2><p>Embedded WASM returned positive chord peaks 3880, 7760 and 11640 for one through three voices. The melody peaked at 2360. Disabling it zeroed its plane while preserving the chord. Invalid voice counts zero and four and melody flag two returned null.</p><p>Chromium 134.0.6998.35 ran the offline file and the static route on port 8103 at 320, 390 and 1280 CSS pixels. Play required a click. A Web Audio analyser at the master output measured a peak near 0.127 on the first offline pass. Both position indicators advanced. Selecting solo and disabling the melody changed the display and retained nonzero audio. Mute and Stop each measured zero after settling. Unmute and restart restored sound. Stop reset position. All source panels opened without document overflow. Compared served HTML and six public files with local bytes, checked embedded source and followed relative downloads for the three headers and both C++ clients. The Labs brand returns to /minimidi.</p><h2>Limits</h2><p>Browser checks measure the graph before the physical speaker. No hardware deadline, concurrent service or device equivalence claim. Repeat fault isolation, stealing and rounding across desktop, WASM, Pi Zero, mobile and both MCU families in V02/V03. Tracks and Rhythm use synthetic fixtures and a previously rendered chord. V08 still needs sustained independent polyphony with repeated R200 flips through frame 24000, missing hits, stale releases, choke, automation and compensated remote replay. Neither file conversion nor restricted export is implemented.</p><h2>SHA-256</h2><pre tabindex="0">97ecb3b8f07149097ad0064f1da5ee4bf91e3321c31d7e015a9c74bff9c8e56e  contract.hpp
+e51e3e7373e1f71f5c2aaafbbd7f60bc458d4291212218a3cfaa9b7a9e7f128d  examples.cpp
+eb0c6930c17bd357e9031246dc48972a218529e5590dc33e19d74b932e8d574e  listen.wasm
+</pre></details><footer><small>Reviewed revision 920eb177d50a33d562777ef9ecd171c3bf7ea913</small></footer></main></html>
