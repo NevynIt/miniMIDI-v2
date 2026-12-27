@@ -6,6 +6,8 @@ Press **Simulate Pico** in Studio to play without hardware. The [public gallery]
 
 The [shared requirements](../docs/one-minimidi.md) describe how these modules work together across platforms.
 
+**Modular firmware research:** [Coordinator handoff and 81 proposed rounds](firmware-rounds/README.md). Covers the 57 development units, dependency ordering, reusable handoffs and separate HAL/timing qualification. Planning only; follow the shared queue's authorization and claim rules.
+
 These experiments build on the original miniMIDI code and turn unfinished ideas into reusable modules.
 
 ```text

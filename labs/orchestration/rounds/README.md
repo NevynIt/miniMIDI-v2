@@ -8,6 +8,8 @@
 
 [Dependency map](MAP.md) · [Target boards](TARGET.md) · [Ordered briefs](PLAN.md) · [Sampler study](SAMPLER.md) · [Bench](../../environment/BENCH.md) · [Ownership](../../ORCHESTRATION.md#proposed-ownership)
 
+**Modular firmware research programme:** [Coordinator handoff](../../firmware-rounds/README.md) and its 81 proposed rounds. Reconcile with the live queue before registering new R IDs; this link does not start or register any round.
+
 R154 covers standalone Android verification. Longer-term scope · [Android phone and APC over one USB cable](ANDROID-PORTABLE.md)
 
 ## What Jill can say
