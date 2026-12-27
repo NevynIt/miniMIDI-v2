@@ -1,0 +1,31 @@
+SHA256SUMS: OK
+SHA256SUMS: OK
+SHA256SUMS: OK
+out/cortex-m0plus.o  :
+section           size   addr
+.text             1404      0
+.data                0      0
+.bss                 0      0
+.comment            39      0
+.ARM.attributes     44      0
+Total             1487
+
+
+transform.c:12:18:release	40	static
+transform.c:132:10:pb225	80	static
+out/cortex-m33.o  :
+section           size   addr
+.text             1304      0
+.data                0      0
+.bss                 0      0
+.comment            39      0
+.ARM.attributes     52      0
+Total             1395
+
+
+transform.c:12:18:release	36	static
+transform.c:132:10:pb225	80	static
+30 native/WASM ordered messages match
+68f26baa90b9848fcde0ac022caf2436cb3d5eaf4c6c5fbd56616a883c204b59  out/cortex-m0plus.o
+3234e83da41fe27328e9ebc0096a3b60fdf2e23f9fd67a02a656be25fd47f125  out/cortex-m33.o
+41317d9dbfcb707774c80b65c995fea68fc96a2de41c8200de1d480c45a4b4bd  out/synth.wasm

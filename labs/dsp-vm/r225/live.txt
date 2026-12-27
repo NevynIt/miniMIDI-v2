@@ -1,0 +1,14 @@
+360 http://172.28.0.2:8101/chord225.html   ms   Out   Event  Key  Value
+   0    A    ON     72    96
+   0    A    CC     74    88
+   0    B    CC     74    88
+ 250    A    ON     60    88
+ 500    A    OFF    72    0
+ 750    A    OFF    60    54
+1280 http://172.28.0.2:8101/chord225.html   ms   Out   Event  Key  Value
+   0    A    ON     72    96
+   0    A    CC     74    88
+   0    B    CC     74    88
+ 250    A    ON     60    88
+ 500    A    OFF    72    0
+ 750    A    OFF    60    54
