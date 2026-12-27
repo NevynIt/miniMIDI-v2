@@ -245,7 +245,7 @@
       <h1 id="title">Circuit Studio</h1>
       <div class="row">
         <label class="file primary"
-          >Open both ZIPs or NCS<input
+          >Open Tracks or Rhythm · ZIP / NCS<input
             id="files"
             type="file"
             multiple
@@ -259,7 +259,7 @@
         ><small>Local only · up to 64 MiB input</small>
       </div>
       <p>
-        Choose both archives together, still zipped. From Novation ·
+        Open either Pack ZIP, both ZIPs together, a .ncs session or a Pack folder. Standalone sessions lack samples. From Novation ·
         <a
           href="https://support.novationmusic.com/hc/en-gb/article_attachments/7043146414738"
           >Tracks ZIP ↓</a
@@ -270,7 +270,7 @@
           >Rhythm ZIP ↓</a
         >
       </p>
-      <small id="warnings"></small
+      <div id="importState" role="status"></div><small id="warnings"></small
       ><select aria-label="Project" id="project"></select>
       <div class="row">
         <button id="all" class="primary">▶ Play all</button
@@ -1342,6 +1342,7 @@ function renderScene(project, scene) {
   const stats = {
     hits: 0,
     waves: 0,
+    cuts: 0,
     missing: 0,
     midi: 0,
     rejected: 0,
@@ -1363,6 +1364,22 @@ function renderScene(project, scene) {
       notes = [],
       rh = song.rhythm,
       drum = rh || (t >= 2 && t < 6);
+    // Defer this track's last sample until its exclusive end is known.
+    // Keep it across pattern and loop boundaries, never across tracks.
+    let pending;
+    function finishSample(until) {
+      if (!pending) return;
+      const { at, w, speed, gain } = pending;
+      pending = null;
+      const length = Math.floor(w.length / speed);
+      const end = Math.min(until - at, length);
+      if (until < duration && end < length) stats.cuts++;
+      for (let n = 0; n < end; n++) {
+        const x = n * speed,
+          a = Math.floor(x);
+        pcm[at + n] += gain * (w[a] + ((w[a + 1] ?? 0) - w[a]) * (x - a));
+      }
+    }
     let p = 0,
       j = 0;
     for (let base = 0; base < duration; base += plan.frames) {
@@ -1386,6 +1403,7 @@ function renderScene(project, scene) {
           continue;
         }
         stats.hits++;
+        finishSample(at);
         const step = song.tracks[t].patterns[p].steps[j],
           flip = step.notes[0]?.sample;
         const def = bytes[rh ? 167190 + t * 41 : 0x26fbc + (t - 2) * 11];
@@ -1398,15 +1416,10 @@ function renderScene(project, scene) {
         }
         stats.waves++;
         const speed = rh ? 2 ** (Math.max(-36, Math.min(36, k - 72)) / 12) : 1;
-        const end = Math.min(duration - at, Math.floor(w.length / speed));
-        const gain = v / 127 / 32768;
-        for (let n = 0; n < end; n++) {
-          const x = n * speed,
-            a = Math.floor(x);
-          pcm[at + n] += gain * (w[a] + ((w[a + 1] ?? 0) - w[a]) * (x - a));
-        }
+        pending = { at, w, speed, gain: v / 127 / 32768 };
       }
     }
+    finishSample(duration);
     if (notes.length)
       synth(
         pcm,
@@ -1539,7 +1552,16 @@ async function openFiles(input) {
   input.value = "";
   if (!files.length) return;
   const token = ++loading;
-  stop("Reading local projects…");
+  const state = $("importState");
+  const progress = (text) => {
+    if (token === loading) state.textContent = text;
+  };
+  progress("Loading local projects…");
+  $("warnings").textContent = "";
+  let current = "";
+  await new Promise((resolve) =>
+    requestAnimationFrame(() => setTimeout(resolve, 0)),
+  );
   try {
     requireFit(
       files.length <= 8192 && files.reduce((s, f) => s + f.size, 0) <= 64 * MiB,
@@ -1549,18 +1571,29 @@ async function openFiles(input) {
       tree = Object.create(null),
       out = [],
       bad = [];
-    for (const f of files) {
+    for (const [i, f] of files.entries()) {
+      if (token !== loading) return;
+      current = f.name;
+      progress("Loading " + (i + 1) + " / " + files.length + " · " + current);
+      requireFit(
+        input.id === "folder" || /\.(zip|ncs)$/i.test(current),
+        "Choose a Pack ZIP, NCS session or Pack folder.",
+      );
       const path = f.webkitRelativePath || f.name,
         raw = new Uint8Array(await f.arrayBuffer());
-      if (input.id === "files" && /\.zip$/i.test(path))
+      if (input.id === "files" && /\.zip$/i.test(path)) {
+        const before = out.length;
         projects(await unzip(raw, budget), raw, out, bad);
-      else {
+        if (before === out.length)
+          bad.push(current + " has no supported .ncs sessions");
+      } else {
         safe(tree, path);
         tree[path] = raw;
         budget.left -= raw.length;
         requireFit(budget.left >= 0, "Expanded limit");
       }
     }
+    current = "";
     projects(tree, null, out, bad);
     requireFit(out.length, bad.join(" · ") || "No supported NCS found");
     if (token !== loading) return;
@@ -1580,9 +1613,17 @@ async function openFiles(input) {
       ? "Skipped · " + bad.join(" · ")
       : "";
     select(0, false);
+    progress("");
     say(queue.length + " projects ready · local only");
   } catch (e) {
-    if (token === loading) say("Open failed · " + e.message);
+    if (token !== loading) return;
+    const message =
+      "Open failed · " +
+      (current ? current + " · " : "") +
+      (e instanceof RangeError ? "Truncated or damaged file" : e.message) +
+      ". Check the file or try another Pack. Previous selection kept.";
+    progress(source ? message : "");
+    if (!source) say(message);
   }
 }
 for (const id of ["files", "folder"])
@@ -1658,7 +1699,7 @@ function details() {
       (song.rhythm
         ? "Estimated defaults and pitch (72 = unity), one-shots"
         : "Embedded patches · up to six voices each · external MIDI silent") +
-      " · approximate mono mix, no automation or FX. Missing sounds skipped. Scene tails cut."
+      " · One voice per sample track. Each hit cuts its previous tail. Approximate mono mix, no automation or FX. Missing sounds skipped. Scene tails cut."
     : "Free sketch · eight pitched lanes, original Copper patch · save JSON sketch only.";
   if (bytes && song.rhythm) {
     const uncertain = song.tracks.flatMap((track, i) =>
@@ -1993,6 +2034,8 @@ function start(all = false, solo = false, n = 0) {
       " notes · " +
       stats.waves +
       " samples · " +
+      stats.cuts +
+      " tail cuts · " +
       stats.missing +
       " missing · " +
       stats.midi +

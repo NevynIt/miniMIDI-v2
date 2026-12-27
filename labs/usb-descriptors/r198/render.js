@@ -70,6 +70,7 @@ function renderScene(project, scene) {
   const stats = {
     hits: 0,
     waves: 0,
+    cuts: 0,
     missing: 0,
     midi: 0,
     rejected: 0,
@@ -91,6 +92,22 @@ function renderScene(project, scene) {
       notes = [],
       rh = song.rhythm,
       drum = rh || (t >= 2 && t < 6);
+    // Defer this track's last sample until its exclusive end is known.
+    // Keep it across pattern and loop boundaries, never across tracks.
+    let pending;
+    function finishSample(until) {
+      if (!pending) return;
+      const { at, w, speed, gain } = pending;
+      pending = null;
+      const length = Math.floor(w.length / speed);
+      const end = Math.min(until - at, length);
+      if (until < duration && end < length) stats.cuts++;
+      for (let n = 0; n < end; n++) {
+        const x = n * speed,
+          a = Math.floor(x);
+        pcm[at + n] += gain * (w[a] + ((w[a + 1] ?? 0) - w[a]) * (x - a));
+      }
+    }
     let p = 0,
       j = 0;
     for (let base = 0; base < duration; base += plan.frames) {
@@ -114,6 +131,7 @@ function renderScene(project, scene) {
           continue;
         }
         stats.hits++;
+        finishSample(at);
         const step = song.tracks[t].patterns[p].steps[j],
           flip = step.notes[0]?.sample;
         const def = bytes[rh ? 167190 + t * 41 : 0x26fbc + (t - 2) * 11];
@@ -126,15 +144,10 @@ function renderScene(project, scene) {
         }
         stats.waves++;
         const speed = rh ? 2 ** (Math.max(-36, Math.min(36, k - 72)) / 12) : 1;
-        const end = Math.min(duration - at, Math.floor(w.length / speed));
-        const gain = v / 127 / 32768;
-        for (let n = 0; n < end; n++) {
-          const x = n * speed,
-            a = Math.floor(x);
-          pcm[at + n] += gain * (w[a] + ((w[a + 1] ?? 0) - w[a]) * (x - a));
-        }
+        pending = { at, w, speed, gain: v / 127 / 32768 };
       }
     }
+    finishSample(duration);
     if (notes.length)
       synth(
         pcm,

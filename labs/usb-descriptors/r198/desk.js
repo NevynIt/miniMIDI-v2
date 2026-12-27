@@ -110,7 +110,16 @@ async function openFiles(input) {
   input.value = "";
   if (!files.length) return;
   const token = ++loading;
-  stop("Reading local projects…");
+  const state = $("importState");
+  const progress = (text) => {
+    if (token === loading) state.textContent = text;
+  };
+  progress("Loading local projects…");
+  $("warnings").textContent = "";
+  let current = "";
+  await new Promise((resolve) =>
+    requestAnimationFrame(() => setTimeout(resolve, 0)),
+  );
   try {
     requireFit(
       files.length <= 8192 && files.reduce((s, f) => s + f.size, 0) <= 64 * MiB,
@@ -120,18 +129,29 @@ async function openFiles(input) {
       tree = Object.create(null),
       out = [],
       bad = [];
-    for (const f of files) {
+    for (const [i, f] of files.entries()) {
+      if (token !== loading) return;
+      current = f.name;
+      progress("Loading " + (i + 1) + " / " + files.length + " · " + current);
+      requireFit(
+        input.id === "folder" || /\.(zip|ncs)$/i.test(current),
+        "Choose a Pack ZIP, NCS session or Pack folder.",
+      );
       const path = f.webkitRelativePath || f.name,
         raw = new Uint8Array(await f.arrayBuffer());
-      if (input.id === "files" && /\.zip$/i.test(path))
+      if (input.id === "files" && /\.zip$/i.test(path)) {
+        const before = out.length;
         projects(await unzip(raw, budget), raw, out, bad);
-      else {
+        if (before === out.length)
+          bad.push(current + " has no supported .ncs sessions");
+      } else {
         safe(tree, path);
         tree[path] = raw;
         budget.left -= raw.length;
         requireFit(budget.left >= 0, "Expanded limit");
       }
     }
+    current = "";
     projects(tree, null, out, bad);
     requireFit(out.length, bad.join(" · ") || "No supported NCS found");
     if (token !== loading) return;
@@ -151,9 +171,17 @@ async function openFiles(input) {
       ? "Skipped · " + bad.join(" · ")
       : "";
     select(0, false);
+    progress("");
     say(queue.length + " projects ready · local only");
   } catch (e) {
-    if (token === loading) say("Open failed · " + e.message);
+    if (token !== loading) return;
+    const message =
+      "Open failed · " +
+      (current ? current + " · " : "") +
+      (e instanceof RangeError ? "Truncated or damaged file" : e.message) +
+      ". Check the file or try another Pack. Previous selection kept.";
+    progress(source ? message : "");
+    if (!source) say(message);
   }
 }
 for (const id of ["files", "folder"])
@@ -229,7 +257,7 @@ function details() {
       (song.rhythm
         ? "Estimated defaults and pitch (72 = unity), one-shots"
         : "Embedded patches · up to six voices each · external MIDI silent") +
-      " · approximate mono mix, no automation or FX. Missing sounds skipped. Scene tails cut."
+      " · One voice per sample track. Each hit cuts its previous tail. Approximate mono mix, no automation or FX. Missing sounds skipped. Scene tails cut."
     : "Free sketch · eight pitched lanes, original Copper patch · save JSON sketch only.";
   if (bytes && song.rhythm) {
     const uncertain = song.tracks.flatMap((track, i) =>
@@ -564,6 +592,8 @@ function start(all = false, solo = false, n = 0) {
       " notes · " +
       stats.waves +
       " samples · " +
+      stats.cuts +
+      " tail cuts · " +
       stats.missing +
       " missing · " +
       stats.midi +

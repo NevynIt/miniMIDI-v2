@@ -245,7 +245,7 @@
       <h1 id="title">Circuit Studio</h1>
       <div class="row">
         <label class="file primary"
-          >Open both ZIPs or NCS<input
+          >Open Tracks or Rhythm · ZIP / NCS<input
             id="files"
             type="file"
             multiple
@@ -259,7 +259,7 @@
         ><small>Local only · up to 64 MiB input</small>
       </div>
       <p>
-        Choose both archives together, still zipped. From Novation ·
+        Open either Pack ZIP, both ZIPs together, a .ncs session or a Pack folder. Standalone sessions lack samples. From Novation ·
         <a
           href="https://support.novationmusic.com/hc/en-gb/article_attachments/7043146414738"
           >Tracks ZIP ↓</a
@@ -270,7 +270,7 @@
           >Rhythm ZIP ↓</a
         >
       </p>
-      <small id="warnings"></small
+      <div id="importState" role="status"></div><small id="warnings"></small
       ><select aria-label="Project" id="project"></select>
       <div class="row">
         <button id="all" class="primary">▶ Play all</button
