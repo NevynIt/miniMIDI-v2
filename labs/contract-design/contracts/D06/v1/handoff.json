@@ -1,0 +1,9 @@
+{
+  "stage": "D06-draft",
+  "outcome": "ready",
+  "inputs": {
+    "D05-final": "1bc8258189cd4e65068630f8813f5276ddeab685",
+    "D03R-final": "cdcf44caa919773c02e4480f445d1b9b5e8014ed",
+    "D04R-final": "921ae0ce9ee519f2e130042d43241aa90c8d2fc8"
+  }
+}
