@@ -1,7 +1,7 @@
 {
   "title": "miniMIDI v2 — modular firmware research rounds",
   "source_commit": "3a51b7210ce367162545fa09c0f0e715133535c8",
-  "status": "Registered R204–R284. Offline programme authorized. Live claims and outcomes are held in the primary Labs ledger.",
+  "status": "Registered R204–R284. All 81 rounds authorized. Physical verification depends on connected equipment. Live claims and outcomes are held in the primary Labs ledger.",
   "counts": {
     "Unit": 57,
     "Foundation split": 7,
@@ -2455,7 +2455,7 @@
       "type": "Physical qualification",
       "source": "https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md",
       "ledger_id": "R271",
-      "reservation": "rp2350"
+      "reservation": "bench rp2350"
     },
     {
       "id": "FW-I10",
@@ -2596,7 +2596,7 @@
       "type": "Physical qualification",
       "source": "https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md",
       "ledger_id": "R275",
-      "reservation": "rp2350"
+      "reservation": "bench rp2350"
     },
     {
       "id": "FW-Q03",
@@ -2629,7 +2629,7 @@
       "type": "Physical qualification",
       "source": "https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md",
       "ledger_id": "R276",
-      "reservation": "rp2350"
+      "reservation": "bench rp2350"
     },
     {
       "id": "FW-Q04",
@@ -2753,7 +2753,7 @@
       "type": "Physical qualification",
       "source": "https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md",
       "ledger_id": "R280",
-      "reservation": "bench"
+      "reservation": "bench rp2350"
     },
     {
       "id": "FW-Q09",
@@ -2785,7 +2785,7 @@
       "type": "Physical qualification",
       "source": "https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/architecture/08-module-execution-and-timing.md",
       "ledger_id": "R281",
-      "reservation": "bench"
+      "reservation": "bench rp2350"
     },
     {
       "id": "FW-G01",
@@ -2892,7 +2892,7 @@
       "type": "Integration gate",
       "source": "https://github.com/NevynIt/miniMIDI-v2/blob/3a51b7210ce367162545fa09c0f0e715133535c8/firmware/inventory/07-binary-module-plan.md",
       "ledger_id": "R284",
-      "reservation": "rp2350"
+      "reservation": "bench rp2350"
     }
   ],
   "notes": [

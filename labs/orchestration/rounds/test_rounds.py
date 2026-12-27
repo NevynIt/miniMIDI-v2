@@ -91,6 +91,24 @@ class RoundTests(unittest.TestCase):
             plan.write_text(original.replace("Helpful R26 for an independent event trace.", bad))
             self.call("status", ok=False)
 
+    def test_firmware_evidence(self):
+        from firmware_gate import check
+        from rounds import read_plan
+        plan = read_plan(Path(__file__).with_name("PLAN.md"))
+        for task in plan.values():
+            if not task.title.startswith("FW-"):
+                continue
+            events = {k: dict(action="done", claim=k) for k in task.needs}
+            accepted = {k: dict(claim=k, commit="abc", evidence="trace") for k in task.needs}
+            check(task, events, accepted)
+            for k in task.needs:
+                with self.assertRaises(SystemExit):
+                    check(task, events, {i:v for i,v in accepted.items() if i != k})
+                with self.assertRaises(SystemExit):
+                    check(task, events, {**accepted, k:dict(accepted[k], claim="old")})
+                with self.assertRaises(SystemExit):
+                    check(task, {**events, k:dict(events[k], action="hold")}, accepted)
+
     def test_firmware_queue(self):
         from rounds import read_plan
         here = Path(__file__).resolve().parent
@@ -104,13 +122,13 @@ class RoundTests(unittest.TestCase):
         for x in rows:
             task = plan[ids[x["id"]]]
             self.assertEqual(x["ledger_id"], ids[x["id"]])
-            self.assertEqual(x["reservation"], x["bench"].split()[0])
+            self.assertEqual(x["reservation"], "bench rp2350" if x["ledger_id"] in ['R271', 'R281', 'R280', 'R275', 'R276', 'R284'] else x["bench"].split()[0])
             self.assertTrue(task.title.startswith(x["id"] + " — "))
             self.assertEqual((task.owner, task.size), (x["owner"], x["size"]))
             self.assertEqual(task.needs, [ids[k] for k in x["requires"]])
             self.assertEqual(task.helpful, [ids[k] for k in x["helpful"]])
             self.assertEqual(task.resources, [] if x["bench"] == "offline"
-                             else [x["bench"].split()[0]])
+                             else x["reservation"].split())
             if not task.resources:
                 self.assertFalse(any(plan[k].resources for k in task.needs))
 
