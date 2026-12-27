@@ -80,6 +80,12 @@ For every contract, simplicity and low runtime overhead are acceptance criteria,
 
 **Scope limit.** No common service framework merely for symmetry. Reject unbounded calls on a live hard-real-time path; explain what belongs to maintenance.
 
+### D03 coverage audit during D05 research
+
+The Architect should use the [module inventory](../../firmware/inventory/07-binary-module-plan.md) to check D03 against each of the 24 processing units and all 46 capabilities. Include processing roles found in the other 33 units or newer Labs. Account for exclusions. Record a searchable crosswalk in D05 v1 analysis and carry it into the published explanation. For each unit identify its ports, state and lifetime, block work, background work, bounds, representative source and verdict. Distinguish direct support, composition, another contract’s responsibility and demonstrated gaps. Separate tested cases from inspection.
+
+Reuse existing clients. Run small C++ consumers against approved D03 for uncovered processing shapes, especially sources, sinks, mixed MIDI/audio, large external history and background-only work. Check native, VM and Lua boundaries without assuming a working backend. Keep synth support. Prefer shared patterns over module specializations. Escalate only concrete missing operations with a failing use case, smallest shared fix and cost. No D03 edits without Jill’s approval.
+
 ## D05 · HAL, DMA & Asynchronous Operations
 
 **Goal:** The five device-facing contracts with efficient block/descriptor exchange and minimal CPU involvement.
@@ -209,6 +215,8 @@ Compare ordinary pointer/index arithmetic with the R207 lease prototype using th
 **Suggested owner:** `dsp-vm` · **Resources:** `offline` · **Inputs:** D12 finalized; D02, D03, D10.
 
 Implement a representative monophonic kernel and run it with one, three and a larger admitted number of distinct voice states using one copy of code/tables; compare individual PB dispatch and a batched Voice Manager. Match expected release/steal and PCM, report actual code, per-voice state and instruction counts, include call overhead. Reuse R213/R229/R249; do not extrapolate cycle guarantees from counts.
+
+Independently replay the D03 coverage audit above against the final contracts. Check inventory completeness, exercise remaining distinct processing shapes with runnable clients and publish the crosswalk with evidence and outstanding gaps.
 
 **Close with:** reusable source and exact import path, pinned final contract versions and provider revisions, reproducible checks, actual results and resource/qualification limits. Publish a static or implementation-backed lab view where useful. A negative outcome may complete the investigation, but does not approve an unusable provider for a dependent round.
 
