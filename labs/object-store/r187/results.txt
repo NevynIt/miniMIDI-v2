@@ -1,0 +1,32 @@
+{"path": "Rhythm/00_Test/PCM/127_Hit.wav", "before": "28ef45fbfc52544cfcce9290796e5fe624999de5d4b59617ba27f234f24d3d2e", "after": "887b3a7044e38dcf1804f2c2b165cd23068a8db2650cb063099228921888f0eb", "allowed": [44, 8236], "frames": 4096}
+{"path": "Rhythm/00_Test/PCM/127_Hit.wav", "before": "28ef45fbfc52544cfcce9290796e5fe624999de5d4b59617ba27f234f24d3d2e", "after": "887b3a7044e38dcf1804f2c2b165cd23068a8db2650cb063099228921888f0eb", "allowed": [44, 8236], "frames": 4096}
+Verified 8313e8293703cd85ad832db19c4ba73e33171dde7ecc4c6d40c94a4738d266dc
+Synthetic preview, consent, unknown, empty folder, bad WAV, slots, spans, paths, links, truncation and overwrite passed
+Rhythm.zip a46c9a995d7cfa00d6589975f5169cbcc45c1d46d91417082c0c55ce879f0a99 9 directories 150 files Counter({'wav': 128, 'ncs': 16, 'mac': 4, 'ncg': 1, 'ncm': 1})
+Rhythm/00_Circuit Rhythm Factory Pack v1.0
+ncs 16 Counter({169092: 16}) first 5255534584940200
+wav 128 10652165 first 524946461e830000
+ncm 1 Counter({2: 1}) first 0018
+ncg 1 Counter({112: 1}) first 0007000000000000
+only Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/127_Break 4.wav [44,256044) 37a31a44b431192811808190e90b097f8572fb32432be9961ec83d053de79a49 -> 22c2b85858dd93a1a28bb4bdd1feb3dc597d95e8e7b25bcf44ca21ffa90eae8c
+verified seconds 0.317, process peak KiB 153796
+Tracks.zip 2b58c7c4e4b1190a2c30ad9205143390ed671bae8fadd1ad0f6907b6d545e898 23 directories 364 files Counter({'wav': 192, 'mac': 106, 'cpb': 32, 'ncs': 31, 'ncm': 3})
+Tracks/00_Circuit Tracks Factory Pack
+ncs 16 Counter({160780: 16}) first 555345520c740200
+cpb 16 Counter({3924: 16}) first 52616e646f6d2044
+wav 64 2266153 first 5249464626770100
+ncm 1 Counter({2: 1}) first 0000
+only Tracks/00_Circuit Tracks Factory Pack/PCM/63_AmMelD1.wav [44,508044) 70cd083937d8492282dc0135a8ccc1eee9f865d78757f7ecf687e0d10593dfa3 -> 10c4bec213848f98a30c0b6b4debea2e272c9c6ccd427278dbcb210e4b398f18
+Tracks/01_DLR  Sofa Sound
+ncs 7 Counter({160780: 7}) first 555345520c740200
+cpb 6 Counter({3924: 5, 1876: 1}) first 4163696420312020
+wav 64 1420994 first 5249464602a10000
+ncm 1 Counter({2: 1}) first 0001
+only Tracks/01_DLR  Sofa Sound/PCM/63_DLR Circuit Nad Hat 4.wav [44,9644) 477b09acdf9920b48b82523a32276052b9e86d454a30a7dd967f04302939ed4a -> 225f5978a90d8b0ae88d6a83bac2b57968430fc4e3efbe07faf3a46078752d3f
+Tracks/02_Shadow Child
+ncs 8 Counter({160780: 8}) first 555345520c740200
+cpb 10 Counter({3924: 9, 340: 1}) first 3574687320486974
+wav 64 1536468 first 524946464eb10000
+ncm 1 Counter({2: 1}) first 0000
+only Tracks/02_Shadow Child/PCM/63_Blip.wav [44,9068) ee950eb01efa713b39aa3292f0f6a81a2185be71a0f766b7b32ab5e1e3c06287 -> b5c7af9701f96f70e94f3e484e897be9f7f67aa6d94693c4d2d0d901ad0e862b
+verified seconds 0.342, process peak KiB 163928

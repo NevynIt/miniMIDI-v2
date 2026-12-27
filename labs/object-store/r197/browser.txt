@@ -1,0 +1,13 @@
+Night Crossing · miniMIDI 11 → 11 notes · 112 BPM · Probe.ncs
+11 notes · 112 BPM · digital peak 1422
+Tracks Rhythm 10 notes · 112 BPM · digital peak 1123
+Tracks miniMIDI 11 notes · 112 BPM · digital peak 1422
+Rhythm Tracks 10 notes · 112 BPM · digital peak 1123
+Rhythm miniMIDI 10 notes · 112 BPM · digital peak 1123
+miniMIDI Tracks 11 notes · 112 BPM · digital peak 1422
+miniMIDI Rhythm 10 notes · 112 BPM · digital peak 1123
+Tracks 1 changed bytes
+747   67   48
+Rhythm 1 changed bytes
+743   96   48
+Folder, destination template, malformed input, render, exact original ZIP and return edits verified

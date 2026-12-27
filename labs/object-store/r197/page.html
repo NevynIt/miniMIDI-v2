@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Night Crossing · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:980px;background:#101722;color:#edf6fb;font:16px/1.5 system-ui;padding:20px}header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}a{color:#7de3ca}header a{margin-right:auto;text-decoration:none;font-size:21px;font-weight:bold}button,select,input{font:inherit;color:inherit;background:#253349;border:1px solid #536984;border-radius:8px;padding:9px;max-width:100%}button{cursor:pointer}button:disabled{opacity:.55}button:hover{border-color:white}section,details{padding:18px;border:1px solid #39485e;border-radius:16px;margin:16px 0;background:#172233}h1{font-size:clamp(34px,6vw,60px);letter-spacing:-.05em;line-height:1;margin-bottom:10px}h2{font-size:18px;margin-top:0}#grid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:18px 0}#grid button{height:64px;padding:0;font:600 16px monospace}#grid .hit,#save{background:#77e1ca;color:#101722}#grid .active{background:#ffbf69;color:#101722;outline:2px solid white}#warn,#loss{color:#ffd090}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:230px;overflow:auto}summary{cursor:pointer}small{color:#b4c7da}label{display:block;margin:10px 0}#stats{font-variant-numeric:tabular-nums}
+</style>
+<header><a href="/minimidi" aria-label="miniMIDI Labs index">▥ miniMIDI</a><button data-sound>Enable sound</button><button id="stop">Stop</button></header>
+<h1>Night Crossing</h1>
+<p>Carry a phrase between two Circuits and miniMIDI. Tap a step to hear it through Tines. Try Tracks → Rhythm and watch the chord on step five.</p>
+<section><h2>01　Choose the source</h2>
+<div class=row><select id=from aria-label="Source"><option>miniMIDI</option><option>Tracks</option><option>Rhythm</option></select> → <select id=to aria-label="Destination"><option>Tracks</option><option>Rhythm</option><option>miniMIDI</option></select><button id=reset>Reset example</button></div>
+<label>Local source · NCS, ZIP or Exchange MMP1 <input type=file id=file></label>
+<label>Or a Pack folder <input type=file webkitdirectory multiple id=folder></label>
+<select id=choice aria-label="Session"></select>
+<p><small>Local only · 64 MiB total, up to 8192 entries. Standalone sessions lack their Pack assets. No uploads.</small></p>
+</section>
+<section><h2>02　Compare the first pattern</h2>
+<div class=row><button id=before>Play source</button><button id=after>Play result</button><button id=edit>Change first velocity</button><button id=undo>Undo edit</button></div>
+<div id=grid></div><div id=stats aria-live=polite></div>
+<label>Optional destination template · matching .ncs <input type=file id=base></label>
+<p id=loss></p><details><summary>Byte changes · offset, before, after</summary><pre id=diff></pre></details>
+<p id=warn role=status></p>
+<label><input type=checkbox id=accept> I accept this preview. Rendering instead flattens the source phrase to mono Tines at 48 kHz, including a quarter-second tail.</label>
+<div class=row><button disabled id=save>Save new copy</button><button disabled id=bounce>Render Tines WAV</button><button disabled id=original>Recover original</button></div>
+</section>
+<details><summary>How to return a project · evidence and credits</summary>
+<p>Save a native session to miniMIDI. Reopen that MMP1, choose its original instrument and inspect the zero-byte diff. Change velocity for a one-byte return. For cross-model transfers supply a session from the destination Pack. Place the new NCS only in a copy of that Pack at the same path. Unverified on devices.</p>
+<p>Original example and exchange code © NevynIt 2026. Adapted <a href="../virtual-rig/r191/">R191</a> 6221fb26 pattern reader, monitor and R164 1b2d4337 Tines WASM. ZIP reader adapted from <a href="../patchbay/r196/">R196</a>. MIT. Tracks layout from <a href="https://github.com/namirsab/circuit-tracks-tools/tree/f064cee7fd9ba755ed768b152a7734ef7e9b114a">Namir Sayed-Ahmad Baraza</a>, f064cee7, MIT. Folder packing via <a href="https://github.com/101arrowz/fflate">Arjun Barrett’s fflate 0.8.3</a>, MIT. Novation <a href="https://support.novationmusic.com/hc/en-gb/articles/360019663719">Tracks</a> and <a href="https://support.novationmusic.com/hc/en-gb/articles/4402771846930">Rhythm</a> formats. No vendor material included.</p><pre>@LICENSE@</pre></details>
+<script>@ZIP@</script><script>(()=>{const module=new WebAssembly.Module(Uint8Array.from(atob('@PLAYER@'),c=>c.charCodeAt(0)))
+@CODE@
+})()</script></html>
