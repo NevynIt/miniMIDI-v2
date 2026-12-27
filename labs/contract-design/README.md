@@ -19,7 +19,7 @@ Run register.py --output NEW_DIRECTORY for a read-only registration preview and 
 
 ## Contracts home
 
-The [standalone site](web/) is the source for [Contracts in Labs](https://ai.dweomyr.it/minimidi/contracts/). Publish reviewed pages and their source downloads here. Keep prior versions available for compiled consumers.
+The [standalone site](web/) is the source for [Contracts in Labs](https://ai.dweomyr.it/minimidi/contracts/). Publish reviewed pages and their source downloads here. Keep prior versions available for compiled consumers. The catalogue checks the deployed directories on each visit. Add the approved page and downloads in its D01–D12 directory or use the ID with an R suffix for a replacement. The catalogue prefers a deployed replacement and keeps a placeholder for each unpublished contract.
 
 The authenticated Labs homepage links directly to Contracts. Caddy serves a deployed copy of this directory from `/config/minimidi-index/contracts`. For an update, stage the tracked `labs/contract-design/web/` files from the reviewed commit, verify the nested pages, and install the complete tree in the Caddy volume. The existing Labs identity policy applies to the whole subtree, including source downloads. The APC Emulator has no Contracts navigation or route.
 
