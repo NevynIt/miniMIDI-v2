@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Storage in flight · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{background:#101923;color:#f1f3ef;font:17px/1.5 system-ui;max-width:950px;padding:24px;margin:auto}a{color:#8ce7d1}header{display:flex;justify-content:space-between}header a{font-size:20px;text-decoration:none;font-weight:bold}h1{font-size:clamp(34px,6vw,58px);letter-spacing:-.05em;margin-bottom:0}section{border:1px solid #485568;border-radius:14px;padding:16px;margin:18px 0;background:#192739}button,select{font:inherit;background:#24354a;border:1px solid #65758b;color:inherit;padding:8px;border-radius:7px;cursor:pointer}input{accent-color:#8ce7d1;vertical-align:middle}label{display:inline-block;margin:5px 12px 5px 0}#line{display:flex;gap:3px;margin:20px 0}#line button{padding:0;flex:1;min-width:0;height:65px;font:14px monospace}#line [aria-pressed=true]{outline:3px solid white;outline-offset:1px}#line .stage{background:#f9c478;color:#1b2232}#line .ready{background:#8ce7d1;color:#101923}#line .error{background:#b44e64}strong{color:#8ce7d1}small{color:#bfced9}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}dd{margin:0;color:#8ce7d1;font:bold 17px monospace}dt{font-size:14px}#detail{min-height:3em}summary{cursor:pointer}
+</style>
+<body><header><a href="/minimidi" aria-label="miniMIDI Labs index">▥ miniMIDI</a><small>Object Store · R238</small></header>
+<h1>Storage in flight</h1>
+<p>Follow a 2 KiB transfer starting at byte 509. Pause on the final staged byte, then advance one turn to see what the audio callback can use.</p>
+<section>
+<label>Transfer <select id=mode><option>Stream in · PSRAM</option><option>Stream out + flush</option><option>Remove after 512 B</option><option>Fault after 512 B</option><option>Flash → SRAM</option></select></label>
+<label>Injected delay <select id=delay><option value=0>None</option><option value=9>5.986 ms</option><option value=12 selected>7.980 ms</option><option value=17>10.795 ms</option><option value=60>40 ms</option></select></label>
+<div id=meters><label>Worker staging <progress max=2048 id=staged></progress></label>
+<label>Published range <progress max=2048 id=ready></progress></label></div>
+<label style="display:block">Service turn <input style="width:100%" type=range id=scrub min=0></label>
+<button id=back>← Previous</button> <button id=next>Next →</button> <button id=end>Last turn</button>
+<div aria-live=polite><p><strong id=stamp></strong></p><dl id=fields></dl><div id=detail></div></div></section>
+<details><summary>What the trace measures</summary><p>Live C11 HAL replay in WebAssembly. One step per 32 frames at 48 kHz. A step takes a job, defers, moves up to 64 bytes or posts a completion. Staging is private. A write completion releases the source for retirement. Flush is a separate FIFO barrier. This memory model cannot establish physical durability.</p>
+<p>The three middle delays replay durations of R140 USB reads rounded up to service turns. They add a simulated gap before copying. The final delay is synthetic. These are models, with no live device access or hardware timing claim.</p>
+<p>© NevynIt 2026 MIT · Object Store R238 and <a href="?async">R215 queue</a>, Audio Buffers R207, Probe Hub R204 and <a href="./#media">R140 storage traces</a>.</p></details>
+<script>
+(()=>{
+const $=id=>document.getElementById(id)
+const x=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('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'),c=>c.charCodeAt(0)))).exports
+const actions=['Idle','Take','Delay','Copy','Post','Pending','Publish','Fail']
+const statuses=['Accepted','Busy','Error','Ready','Cancelled','Failed']
+let rows
+function show(i){
+ $('scrub').value=i
+ const [f,a,n,s,r,flush,last]=rows[i]
+ $('stamp').textContent='Turn '+i+' of '+(rows.length-1)+' · frame '+f+' · '+(f/48).toFixed(2)+' ms'
+ $('staged').value=n;$('ready').value=r
+ $('fields').replaceChildren()
+ for(const [key,val] of Object.entries({Worker:actions[a],Staged:n+' B',Poll:statuses[s],Published:r+' B',Flush:statuses[flush]||'—'})){
+  const box=document.createElement('div')
+  for(const [tag,v] of [['dt',key],['dd',val]]){
+    const el=document.createElement(tag);el.textContent=v;box.append(el)
+  }
+  $('fields').append(box)
+ }
+ $('detail').textContent=s===5?'Transfer rejected. Discard partial staging.':
+ r?'Bytes [509, 2557) acknowledged. Last byte '+last+'. '+(flush===1?'Drain still pending.':flush===3?'Flush acknowledged.':''):
+ n===2048?'All bytes staged. Poll still returns no range.':'Only the worker may touch the buffer.'
+ $('back').disabled=i===0;$('next').disabled=i===rows.length-1
+}
+function replay(){
+ const mode=$('mode').selectedIndex
+ const n=x.replay(Number($('delay').value),mode)
+ if(n<1)throw Error('Replay failed')
+ rows=Array.from({length:n},(_,k)=>Array.from(new Int32Array(x.memory.buffer,+x.rows+k*28,7)))
+ $('scrub').max=n-1
+ show(n-(mode===1?4:2))
+}
+$('delay').onchange=$('mode').onchange=replay
+$('scrub').oninput=()=>show(+$('scrub').value)
+$('next').onclick=()=>show(+$('scrub').value+1)
+$('back').onclick=()=>show(+$('scrub').value-1)
+$('end').onclick=()=>show(rows.length-1)
+replay()
+})()
+</script></body></html>

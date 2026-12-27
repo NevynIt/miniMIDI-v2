@@ -1,0 +1,87 @@
+PASS native and WASM 25 scenarios
+87753b2a1224311b2fd5f992f17fc812de8cb8e0ed2d3f9975a55beeb836668a  golden.csv
+4cdd4ccb9e7f12991fed2623d79952282a8255cc5c2bfb56da3659c781b8f3d6  replay.wasm
+PASS kind 0 exact reads/streams, permissions, session change, neighbour guards
+PASS kind 1 exact reads/streams, permissions, session change, neighbour guards
+PASS kind 2 exact reads/streams, permissions, session change, neighbour guards
+PASS kind 3 exact reads/streams, permissions, session change, neighbour guards
+PASS cancelled prefix remains private to candidate, poisoned drain, failed flush
+PASS PB 400x32 frames with file worker withheld, late ACK quarantine, short read, retry, cancellation. Host store 344 stream 12
+PASS C++ worker 1000 exact Wood.wav passes / 2000 spans
+arm-none-eabi-gcc (15:12.2.rel1-1) 12.2.1 20221205
+00000000 00000268 B store_bytes
+<finish>: aq_finish
+<st_init>: memset
+<st_init>: aq_init
+<st_submit>: aq_submit_span
+<st_next>: st_submit
+<st_flush>: aq_submit
+<st_flush>: .rodata
+<st_poll>: aq_poll
+<st_retire>: aq_retire
+<st_cancel>: aq_cancel
+<st_step>: aq_take
+<st_step>: aq_cancelled
+   text	   data	    bss	    dec	    hex	filename
+   1176	      0	      0	   1176	    498	cortex-m0plus.o
+         U aq_cancel
+         U aq_cancelled
+         U aq_finish
+         U aq_init
+         U aq_poll
+         U aq_retire
+         U aq_submit
+         U aq_submit_span
+         U aq_take
+         U memset
+storage238.c:106:18:finish	16	static
+storage238.c:8:6:st_init	16	static
+storage238.c:14:6:st_mount	32	static
+storage238.c:33:6:st_remove	0	static
+storage238.c:39:11:st_submit	64	static
+storage238.c:57:11:st_next	40	static
+storage238.c:67:11:st_flush	48	static
+storage238.c:76:11:st_poll	24	static
+storage238.c:93:11:st_retire	24	static
+storage238.c:103:11:st_cancel	16	static
+storage238.c:114:11:st_step	40	static
+storage238.c:160:6:st_worker	24	static
+8bbddecf35bd18868e9a10b49053b5dc849b44fe559bee488cae57447cea1f4a  cortex-m0plus.o
+00000000 00000268 B store_bytes
+<finish>: aq_finish
+<st_init>: memset
+<st_init>: aq_init
+<st_submit>: aq_submit_span
+<st_next>: st_submit
+<st_flush>: aq_submit
+<st_flush>: .rodata
+<st_poll>: aq_poll
+<st_retire>: aq_retire
+<st_cancel>: aq_cancel
+<st_step>: aq_take
+<st_step>: aq_cancelled
+   text	   data	    bss	    dec	    hex	filename
+   1116	      0	      0	   1116	    45c	cortex-m33.o
+         U aq_cancel
+         U aq_cancelled
+         U aq_finish
+         U aq_init
+         U aq_poll
+         U aq_retire
+         U aq_submit
+         U aq_submit_span
+         U aq_take
+         U memset
+storage238.c:106:18:finish	16	static
+storage238.c:8:6:st_init	16	static
+storage238.c:14:6:st_mount	20	static
+storage238.c:33:6:st_remove	0	static
+storage238.c:39:11:st_submit	64	static
+storage238.c:57:11:st_next	32	static
+storage238.c:67:11:st_flush	48	static
+storage238.c:76:11:st_poll	24	static
+storage238.c:93:11:st_retire	24	static
+storage238.c:103:11:st_cancel	8	static
+storage238.c:114:11:st_step	24	static
+storage238.c:160:6:st_worker	24	static
+2e02ec9e6c048bdb78d317778e6a56dbb41fa5dd050f98d704a96f776b306a25  cortex-m33.o
