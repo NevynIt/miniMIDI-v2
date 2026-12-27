@@ -1,9 +1,0 @@
-{
-  "stage": "D04-final",
-  "outcome": "approved",
-  "inputs": {
-    "D04-planner-2": "42a217d836e1e248107356650e8dfb924f18236a",
-    "D04-runtime-2": "2f6269c8ec976369ab3aaf22556211d2e42cc7c0"
-  },
-  "url": "https://ai.dweomyr.it/minimidi/apc-emulator/contracts/D04/"
-}

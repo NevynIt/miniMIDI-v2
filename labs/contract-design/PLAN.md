@@ -1,6 +1,20 @@
 # Contract design and validation plan
 
+**Required for every stage** — [Usable C++ API and executable acceptance tests](USABILITY.md). This governs design and review.
+
 [Coordinator entry](README.md) · [Workflow and roles](WORKFLOW.md) · [Machine-readable stage graph](rounds.json)
+
+## Circuit compatibility
+
+Circuit Tracks and Circuit Rhythm are alternative file formats and functional profiles of one miniMIDI engine. miniMIDI decisions take precedence over external implementations and inferred device behavior. Keep the unrestricted profile intact. Parse, convert, resolve assets and prepare bounded work outside real-time processing. Preserve original bytes, assets and unknown fields. Before restricted export report unsupported, approximated and discarded features and require an explicit choice before writing a separate copy.
+
+### Required scenarios
+
+Use R187–R203 as evidence. D01 covers pinned sample lifetime through replacement. D02 covers ordered microtiming across blocks, scene and pattern chains and seeded probability. D03 covers sample flips, retriggering, stale releases, choke groups and automation with independent polyphonic synths. D04 distinguishes prepared hits, deliberate absence, late delivery and saturation. Preserve the existing V08 replay.
+
+### Remaining design evidence
+
+D05–D07 check readiness, lead time, burst limits and storage lifetime across scene changes. D08–D09 check edit visibility and automation without depending on scripts for deadlines. D10–D11 check shared packaging, profile constraints, opaque retention and pre-save loss reports. D12 checks ordered remote delivery and lead across boundaries. Reuse existing facilities throughout. No additional runtime tags, modules or contracts are justified by a format name.
 
 **Current campaign design — 27 December 2026.** The 81 research rounds R204–R284 are evidence and reusable source, not a frozen production interface. This plan has 12 strictly ordered contracts, seven assignments each (84 design stages), then eight experimental validation rounds. All design work is offline. No production firmware or physical bench work is authorized by this document.
 
@@ -22,7 +36,7 @@ For every contract, simplicity and low runtime overhead are acceptance criteria,
 
 **Starting evidence.** R204, R206, R207, R219, R223, R237, R275, R278, R280; v1 slot arithmetic; original v2 track and cooperative playback ADRs.
 
-**Scope limit.** Do not implement an allocator, lock manager or ring library. A header can show a constexpr index expression. Ring sizes and bank placement are planner choices.
+**Scope limit.** Provide working typed track views and operations for the D01 executable scenario. Exclude general allocators and lock managers. Ring sizes and bank placement are planner choices.
 
 ## D02 · MIDI Events & Communication Streams
 
@@ -243,6 +257,10 @@ Use a small composition with real PB jobs and actual DMA range transfers. Compar
 **Suggested owner:** `virtual-rig` · **Resources:** `offline` · **Inputs:** D12 finalized; D01, D02, D03, D04, D05, D06, D07, D08, D10, D11, D12; V01, V02, V03, V04.
 
 Compose a small PC/WASM slice: shared windows, MIDI source, one voice kernel with multiple contexts, callable routing, RR interaction, asynchronous prefetch and prepared offline plan. Add a second virtual node with explicit lead and optional prepared deployment. Verify exact trace parity, simple manifests, no unnecessary copies, no dropped admitted PB jobs, clear faults and clean teardown. Optional V05/V06/V07 evidence can inform a later physical deployment; never gate the offline slice on missing hardware or Lua. No full firmware/release.
+
+**Required Circuit replay.** Run the same PC/WASM composition under Tracks and Rhythm using rights-safe synthetic fixtures and existing readers where supported. Reuse R200 at 48 kHz and 120 BPM. Lane A hits at frames 0, 3000 and 7000 (flip), repeated 12000 frames later. Lane B holds for 24000 frames. Compare exact cut frames and PCM against the reference, repeat with the flipped slot missing (cut to silence), and verify stale releases spare replacements and independent lanes. Keep Tracks synth chords polyphonic.
+
+Add a separate chained-pattern scene transition with microtiming across frames 31/32, fixed probability draws covering play and skip, automation and an explicit choke pair. Compare ordered actions, control values and audio across local and prepared remote schedules after declared lead compensation. Record bounds, missed jobs and teardown. Check byte-identical untouched round trip, one scoped edit preserving unknown bytes and a restrictive export preview with cancellation leaving originals untouched. Report unsupported mappings explicitly. Separate format evidence, simulated behavior, sound and untested device equivalence.
 
 **Close with:** reusable source and exact import path, pinned final contract versions and provider revisions, reproducible checks, actual results and resource/qualification limits. Publish a static or implementation-backed lab view where useful. A negative outcome may complete the investigation, but does not approve an unusable provider for a dependent round.
 

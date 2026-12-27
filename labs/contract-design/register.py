@@ -15,7 +15,7 @@ ROUND_DIR = HERE.parent / "orchestration" / "rounds"
 sys.path.insert(0, str(ROUND_DIR))
 from rounds import read_plan, dependency_map
 
-PREFIX = "CD-"
+PREFIX = "API-"
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
