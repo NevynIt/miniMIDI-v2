@@ -1,0 +1,15 @@
+Tracks usb:7 96 clocks, 16 steps + wrap, 11 attacks, 0 gates, PCM 7ce08d69ad93661ac3ee7ae7940021a471a6f3e2e502c4c52b7304fb977092c4
+Tracks din:2 96 clocks, 16 steps + wrap, 11 attacks, 0 gates, PCM 7ce08d69ad93661ac3ee7ae7940021a471a6f3e2e502c4c52b7304fb977092c4
+Rhythm usb:7 96 clocks, 16 steps + wrap, 11 attacks, 0 gates, PCM 7ce08d69ad93661ac3ee7ae7940021a471a6f3e2e502c4c52b7304fb977092c4
+Rhythm din:2 96 clocks, 16 steps + wrap, 11 attacks, 0 gates, PCM 7ce08d69ad93661ac3ee7ae7940021a471a6f3e2e502c4c52b7304fb977092c4
+Pass. Wall ms 32 RSS high water KiB 59332
+Tracks/02_Shadow Child/Patches/09_PATCHBANK.cpb 4a9c602a53248089e84c2f78948cd4c49d58cb2463ff6913b73c6e617884a5c1 offset 0 length 340 max byte 127 prefix 53696e65
+Tracks 364 files match R187 8231675 2b58c7c4e4b1190a2c30ad9205143390ed671bae8fadd1ad0f6907b6d545e898
+Rhythm 150 files match R187 18658712 a46c9a995d7cfa00d6589975f5169cbcc45c1d46d91417082c0c55ce879f0a99
+Tracks 992 first halves, 1354 projected hits, unchanged bytes
+Rhythm 1024 first halves, 2664 projected hits, unchanged bytes
+Offline muted Chromium 390 px, Tracks USB and Rhythm DIN, sound opt-in/mute, step 5, edit, return, preset, stop and Panic passed
+http://172.28.0.2:8103/circuit/ hosted folder, no upload, optional mock MIDI input, disconnect, shared sound and keyboard return passed
+    <a class="live-link" href="./circuit/">Circuit duet</a>
+40aa22deee911a6a285eb8f3608d6daef0019aeb9080da1787b779d3003d1b70  ../web/circuit/index.html
+9f5b132783bcc1d06815644d9caaca2078e36fc56f638c3a9d2504517a17fafb  ../web/r94/engine.wasm

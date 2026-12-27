@@ -1,0 +1,9 @@
+[Unit]
+Description=miniMIDI boot card diagnostics
+After=local-fs.target
+[Service]
+ExecStart=/bin/sh /opt/minimidi-crossing15/progress.sh
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=multi-user.target

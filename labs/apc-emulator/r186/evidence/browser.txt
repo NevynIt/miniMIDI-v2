@@ -1,0 +1,7 @@
+Single mk2 entry mapped to both jacks. Pages, key-first audio and explicit mute before browser.
+http://127.0.0.1:44853/ 200
+http://127.0.0.1:44853/enable 200
+http://127.0.0.1:44853/60 200
+http://127.0.0.1:44853/mute 200
+http://127.0.0.1:44853/72.wav 200
+Muted Chromium HTTP → local socket → QEMU: thirteen buttons, C4 PCM, mute, C5 WAV, non-musical request refused

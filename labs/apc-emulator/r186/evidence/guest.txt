@@ -1,0 +1,71 @@
+MBR FAT/root and fstab agree e709b662 IT SPI initramfs resize
+start.elf 3023104 32f990801e7765bae6fe5cb940ba5eeff02dd0dac8dc5474db5b3fd345281790
+fixup.dat 7381 7853f2b51e4489f8b3ce6f9c52fd0afdda38c7383961524e0883d34afcb4827b
+bootcode.bin 52624 4245ec23b58158dc3e55f3e065eb4ecc0c0705d76c8db506e9f824941feee32e
+kernel.img 7887608 018d3637cf9ee1650aa1353b558dbda519c97c4638ad01003b3178420f119c65
+kernel7.img 8207704 ca536eeccf8b650f1cc0f039965a996f394d48d536c777eb86a48983a2a1a968
+kernel8.img 10266822 893b8a6de21c16d7e1031df0083a62b35804f5b9e7a0c44d60a5a8898fb1fecd
+bcm2708-rpi-zero.dtb 30026 6754e5cabb0d70ad2939ac7c51dff5c6e703092cc8a2bdf08c3c2cabfd23267f
+bcm2708-rpi-zero-w.dtb 31893 053f895c297c6be3a385d7a04ab70914f932678becae5d6f5b2a8070bbc999a3
+bcm2710-rpi-zero-2-w.dtb 33728 14459de216e3d3a9455d69cc0ef182b27b63b1223a0f84ae7cd9e52092f77524
+6.18.65+rpt-rpi-v6 initramfs resize + disk ID update, modules OK
+6.18.65+rpt-rpi-v7 initramfs resize + disk ID update, modules OK
+6.18.65+rpt-rpi-v8 initramfs resize + disk ID update, modules OK
+43436s has CLM DATA marker, no separate blob
+Firmware targets present. No saved station, preinstalled host key, machine ID or unlocked password.
+/proc/ is not mounted. This is not a supported mode of operation. Please fix
+your invocation environment to mount /proc/ and /sys/ properly. Proceeding anyway.
+Your mileage may vary.
+enabled
+enabled
+enabled
+enabled
+masked
+masked
+enabled
+enabled
+[connection]
+id=miniMIDI
+uuid=bd4766d6-3a4b-47aa-b6d2-56d12abc1860
+type=wifi
+autoconnect-retries=0
+
+[wifi]
+ap-isolation=1
+band=bg
+channel=6
+mode=ap
+powersave=2
+ssid=miniMIDI
+
+[ipv4]
+address1=10.42.0.1/24
+method=manual
+never-default=true
+
+[ipv6]
+method=disabled
+
+[proxy]
+key-mgmt=wpa-psk
+dnsmasq: syntax check OK.
+Guest root and Python 3.13 on QEMU arm1176
+silent default, local audio to ALSA null, six input roles, partial panel writes, stable playback
+APC Shift Record monitor toggle passed
+HAT enable, note, edit, play, follow, wrap and panic
+macro recalled volume 80, Steps copy and double-confirmed paste
+APC A Files four arrangements, Brass pick, backing, 128 GM programs + eight kits sounded
+16 parts, 64 concurrent voices and isolated drum trim
+ten-second print, queued overdub, portable save, reload, undo
+A-E lengths, eight-entry order, mute during AEA, AAEEA Violin mix restored stopped
+local control socket, headless startup, load, playback, Panic and shutdown passed
+Guest root and Python 3.13 on QEMU max
+silent default, local audio to ALSA null, six input roles, partial panel writes, stable playback
+APC Shift Record monitor toggle passed
+HAT enable, note, edit, play, follow, wrap and panic
+macro recalled volume 80, Steps copy and double-confirmed paste
+APC A Files four arrangements, Brass pick, backing, 128 GM programs + eight kits sounded
+16 parts, 64 concurrent voices and isolated drum trim
+ten-second print, queued overdub, portable save, reload, undo
+A-E lengths, eight-entry order, mute during AEA, AAEEA Violin mix restored stopped
+local control socket, headless startup, load, playback, Panic and shutdown passed

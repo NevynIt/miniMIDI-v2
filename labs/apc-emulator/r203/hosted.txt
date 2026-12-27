@@ -1,0 +1,102 @@
+31 projects · 3 Packs · Tracks · 00_Circuit Tracks Factory Pack (16) / Tracks · 01_DLR  Sofa Sound (7) / Tracks · 02_Shadow Child (8) Select a project or patch and preview it.
+0 Tracks · block 0 · 3 hits · Hello Tracks — 00_SESSION.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.258087158203125
+16 projects · 1 Packs · Rhythm · 00_Circuit Rhythm Factory Pack v1.0 (16) Select a project or patch and preview it.
+0 Rhythm · block 0 · 2 hits · DN 1 — 00_DN 1.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.197845458984375
+47 projects · 4 Packs · Tracks · 00_Circuit Tracks Factory Pack (16) / Tracks · 01_DLR  Sofa Sound (7) / Tracks · 02_Shadow Child (8) / Rhythm · 00_Circuit Rhythm Factory Pack v1.0 (16) Select a project or patch and preview it.
+0 Tracks · block 0 · 3 hits · Hello Tracks — 00_SESSION.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.258087158203125
+1 Tracks · block 0 · 8 hits · Solar Dome — 01_SESSION.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.25677490234375
+2 Tracks · block 0 · 12 hits · Perfume Disco — 02_SESSION.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.251434326171875
+3 Tracks · block 0 · 4 hits · Blank Weevil — 03_SESSION.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.25567626953125
+4 Tracks · block 0 · 3 hits · Sassy Phonon — 04_SESSION.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.241607666015625
+5 Tracks · block 0 · 8 hits · Department Store — 05_SESSION.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.21160888671875
+6 Tracks · block 0 · 4 hits · Post Cable — 06_SESSION.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.260162353515625
+7 Tracks · block 0 · 7 hits · Archived Fax — 07_SESSION.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.2279052734375
+8 Tracks · block 0 · 3 hits · Winter Margin — 08_SESSION.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.208099365234375
+9 Tracks · block 0 · 13 hits · Retro Medium — 09_SESSION.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.16912841796875
+10 Tracks · block 0 · 5 hits · Subtle Crystal — 10_SESSION.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.21563720703125
+11 Tracks · block 0 · 9 hits · Woke Code — 11_SESSION.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.16827392578125
+12 Tracks · block 0 · 3 hits · Tidy Orbit — 12_SESSION.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.22650146484375
+13 Tracks · block 0 · 1 hits · Phantom Vacuum — 13_SESSION.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.15966796875
+14 Tracks · block 0 · 7 hits · Low Swarm — 14_SESSION.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.17626953125
+15 Tracks · block 0 · 4 hits · Rolled Spectrum — 15_SESSION.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.197845458984375
+16 Tracks · block 0 · 3 hits · Bristol — 00_Bristol.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.140838623046875
+17 Tracks · block 0 · 1 hits · Twisted — 01_Twisted.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.111663818359375
+18 Tracks · block 0 · 1 hits · Blips — 02_Blips.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.26171875
+19 Tracks · block 0 · 1 hits · Sludge — 03_Sludge.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.2657470703125
+20 Tracks · block 0 · 2 hits · Funk — 04_Funk.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.26513671875
+21 Tracks · block 0 · 5 hits · Take it Back — 05_Take it Back.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.266693115234375
+22 Tracks · block 0 · 1 hits · Deep — 06_Deep.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.160430908203125
+23 Tracks · block 0 · 15 hits · Shadow Child 1 — 00_Shadow Child 1.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.259765625
+24 Tracks · block 0 · 1 hits · Shadow Child 2 — 01_Shadow Child 2.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.205810546875
+25 Tracks · block 0 · 6 hits · Shadow Child 3 — 02_Shadow Child 3.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.26171875
+26 Tracks · block 0 · 6 hits · Shadow Child 4 — 03_Shadow Child 4.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.26171875
+27 Tracks · block 0 · 11 hits · Shadow Child 5 — 04_Shadow Child 5.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.2657470703125
+28 Tracks · block 0 · 9 hits · Shadow Child 6 — 05_Shadow Child 6.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.2657470703125
+29 Tracks · block 0 · 7 hits · Shadow Child 7 — 06_Shadow Child 7.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.2099609375
+30 Tracks · block 0 · 5 hits · Shadow Child 8 — 07_Shadow Child 8.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.26171875
+31 Rhythm · block 0 · 2 hits · DN 1 — 00_DN 1.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.197845458984375
+32 Rhythm · block 0 · 1 hits · HEIST — 01_HEIST.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.197845458984375
+33 Rhythm · block 0 · 14 hits · RMR 1 — 02_RMR 1.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.26171875
+34 Rhythm · block 0 · 4 hits · RMR 2 — 03_RMR 2.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.197845458984375
+35 Rhythm · block 0 · 4 hits · RMR 3 — 04_RMR 3.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.26171875
+36 Rhythm · block 0 · 4 hits · RMR 4 — 05_RMR 4.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.26171875
+37 Rhythm · block 4 · 1 hits · TAETRO 1 — 06_TAETRO 1.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.247314453125
+38 Rhythm · block 0 · 4 hits · HD 1 — 07_HD 1.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.197845458984375
+39 Rhythm · block 0 · 4 hits · DN 2 — 08_DN 2.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.26171875
+40 Rhythm · block 0 · 7 hits · TS — 09_TS.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.197845458984375
+41 Rhythm · block 0 · 5 hits · RMR 5 — 10_RMR 5.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.26171875
+42 Rhythm · block 0 · 11 hits · RMR 6 — 11_RMR 6.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.230804443359375
+43 Rhythm · block 0 · 5 hits · RMR 7 — 12_RMR 7.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.224639892578125
+44 Rhythm · block 0 · 7 hits · RMR 8 — 13_RMR 8.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.26171875
+45 Rhythm · block 2 · 3 hits · TAETRO 2 — 14_TAETRO 2.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.197845458984375
+46 Rhythm · block 0 · 3 hits · HD 2 — 15_HD 2.ncs. Press Play. The original is unchanged.
+Muted playback peak 0.197845458984375
+PASS http://172.28.0.2:8103/circuit/ ZIP progress, Pack counts, preview, muted Play/Stop, CRC/size/truncation/no projects, CPB/SYX, zero uploads

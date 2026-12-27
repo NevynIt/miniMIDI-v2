@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>miniMIDI · Zero</title>
+<style>body{background:#10232b;color:#edf6ed;max-width:680px;margin:6vh auto;padding:16px;font:18px/1.5 system-ui}h1{letter-spacing:-.05em}button{background:#96f4d3;border:0;border-radius:8px;color:#10232b;padding:12px;font:bold 16px system-ui;margin:4px}section{display:grid;grid-template-columns:repeat(4,1fr)}section button{height:74px;background:ivory}button.dark{background:#355464;color:white}button:active{background:orange}output{color:#ffdc95}</style>
+<h1>miniMIDI · Zero</h1><p>Connect USB audio to the Pi. Enable sound and tap a key. Everyone on this local network shares the instrument.</p>
+<label><input id="phone" type="checkbox"> Preview Tines on this phone instead of sending notes to the Pi</label><nav></nav><h2>Slot 1</h2><section></section><p><output role=status>Ready</output></p>
+<script>
+function add(parent,k,label){
+ const b=document.createElement('button');b.textContent=label
+ if(label.includes('♯'))b.className='dark'
+ b.onclick=async()=>{if(typeof k==="number" && document.querySelector("#phone").checked){await new Audio("/"+k+".wav").play();return}let text='Player unavailable'
+ try{const r=await fetch('/'+k,{method:'POST',headers:{'X-Music':'1'}});text=r.ok?label:'Check USB audio and player'}catch{}
+ document.querySelector('output').textContent=text}
+ document.querySelector(parent).append(b)
+}
+for(const k of ['enable','mute','play','stop','panic'])add('nav',k,k==='enable'?'Enable sound':k==='mute'?'Mute sound':k.toUpperCase())
+'C C♯ D D♯ E F F♯ G G♯ A A♯ B C'.split(' ').forEach((n,i)=>add('section',60+i,n+(i===12?5:4)))
+</script></html>

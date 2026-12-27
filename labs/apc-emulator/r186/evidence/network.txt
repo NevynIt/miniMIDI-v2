@@ -1,0 +1,2 @@
+Unit entrypoints, network-independent player and administration masks verified
+Mock AP delayed radio, open and private starts, lease process, address loss teardown and invalid private refusal passed
