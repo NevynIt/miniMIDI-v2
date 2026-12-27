@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relay · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{max-width:780px;padding:4vw;margin:auto;background:#111720;color:#eef6fa;font:17px/1.5 system-ui}a{color:#8ee7d3}header a{text-decoration:none;font-weight:bold;font-size:22px}main{margin:8vh auto}h1{font-size:clamp(42px,8vw,76px);margin:0;letter-spacing:-.05em}p{color:#becdd6}small{color:#fdb479;letter-spacing:.13em}section{display:flex;flex-wrap:wrap;gap:8px}button,select{font:inherit;background:#253142;color:inherit;padding:12px;border:0;border-radius:10px;cursor:pointer}#play{background:#96efd7;color:#162227}canvas{width:100%;margin:24px 0 0;background:#202936;border-radius:12px}output{display:block;color:#96efd7;font:16px monospace;margin:12px 0}footer{margin-top:30px}
+</style>
+<header><a href="/minimidi"><svg aria-hidden="true" width="32" height="24" viewBox="0 0 42 32"><path stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M5 15v12M15 6v16M25 12v15M35 3v15"/></svg> miniMIDI</a></header>
+<main><small>V03　/　MIDI RELAY</small><h1>One window, two voices</h1>
+<p>Follow the orange keys and the mint bass. Solo a part to hear how the voices read the same merged events.</p>
+<section><select id="part" aria-label="Listen to"><option value="3">Duet</option><option value="1">Keys</option><option value="2">Bass</option></select><button id="play">Play</button><button id="stop">Stop</button><button id="mute">Mute</button></section>
+<canvas width="900" height="250" aria-label="Eight bars of note strikes"></canvas><output></output>
+<p>68 events through a 51-slot window refreshed every 32 frames. At bar five the bass changes program, sends a control and strikes a note on the same frame. The trace preserves all three. The two triangle voices respond to notes and sustain only.</p>
+<details><summary>How it works</summary><p>The embedded C++ WebAssembly uses D02 and D03R. Each filtered branch writes a window. Merge puts keys first on ties. Both voices borrow the result. Playback uses a 48 kHz preview of the R92 take from its first event, without recreating earlier notes. Offline experiment, no hardware timing claim.</p></details>
+<footer><a href="adapters.hpp" download>Adapters</a> · <a href="golden.csv" download>Event trace</a></footer></main>
+<script>
+const engine=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('MODULE'),c=>c.charCodeAt(0)))).exports
+const events=EVENTS, find=s=>document.querySelector(s),ctx=find('canvas').getContext('2d')
+let ac,gain,node,start,raf,muted=false,peak=0
+function draw(f){
+ ctx.clearRect(0,0,900,250)
+ ctx.fillStyle='#455363'
+ for(let i=1;i<8;i++)ctx.fillRect(i*112.5,0,1,250)
+ let count=0
+ for(const [at,id,p,s,a,b] of events){
+ if(at<=f)count++
+ if(s!==144||!b)continue
+ ctx.globalAlpha=(+find('#part').value&(1<<p))?1:.15
+ ctx.fillStyle=p?'#96efd7':'#fdb479'
+ ctx.fillRect(Math.min(894,at/737280*900),215-(a-36)*5,6,12)
+ }
+ ctx.globalAlpha=1;ctx.fillStyle='white';ctx.fillRect(f/737280*898,0,2,250)
+ find('output').textContent='Bar '+(1+Math.floor(f/92160))+' · '+count+' / 68 events'
+}
+function stop(){if(node){node.onended=null;node.stop();node.disconnect();node=null}cancelAnimationFrame(raf);draw(0)}
+function animate(){draw(Math.min(737279,Math.floor((ac.currentTime-start)*48000)));raf=requestAnimationFrame(animate)}
+function play(){
+ stop()
+ if(!ac){ac=new AudioContext();gain=ac.createGain();gain.connect(ac.destination)}
+ ac.resume();gain.gain.value=muted?0:1
+ const ptr=engine.render(+find('#part').value)
+ if(!ptr)throw Error('Replay failed')
+ const raw=new Int16Array(engine.memory.buffer,ptr,737280),buf=ac.createBuffer(1,raw.length,48000)
+ const data=buf.getChannelData(0);peak=0
+ for(let i=0;i<raw.length;i++){data[i]=raw[i]/32768;peak=Math.max(peak,Math.abs(data[i]))}
+ node=ac.createBufferSource();node.buffer=buf;node.connect(gain);node.onended=stop;start=ac.currentTime;node.start();animate()
+}
+find('#play').onclick=play;find('#stop').onclick=stop
+find('#mute').onclick=e=>{muted=!muted;if(gain)gain.gain.value=muted?0:1;e.target.textContent=muted?'Unmute':'Mute'}
+find('#part').onchange=()=>node?play():draw(0)
+window.addEventListener('pagehide',stop);draw(0)
+</script></html>

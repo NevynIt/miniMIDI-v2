@@ -1,0 +1,12 @@
+{
+  "stage": "V03",
+  "inputs": {
+    "D12-final": "432bf4afa75a3716f0289ee4262e57f021e44139",
+    "D01-final": "1849d20afadfa6b5a44754b4488567036c44d024",
+    "D02-final": "29dfd601b3bfb0fe36403539b1da50f6165921b1",
+    "D03R-final": "cdcf44caa919773c02e4480f445d1b9b5e8014ed",
+    "V01": "dbc008d517f3a6ca67900d1df772456626fe5aa3",
+    "V02": "dad0ca1c02fd42c6576477d1c62e8965f7e66e1c"
+  },
+  "outcome": "pass"
+}
