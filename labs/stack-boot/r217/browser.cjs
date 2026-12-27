@@ -1,0 +1,21 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+;(async()=>{
+ const b=await chromium.launch({args:['--mute-audio','--no-sandbox']})
+ try{
+ const p=await b.newPage({viewport:{width:390,height:820}})
+ p.setDefaultTimeout(5000)
+ await p.goto(process.argv[2]||'http://127.0.0.1:8102/')
+ await p.locator('a[href="r217.html"]').click()
+ await p.waitForFunction(()=>document.querySelector('pre')?.textContent.includes('+12/4'))
+ const buttons=p.locator('button')
+ await buttons.nth(0).click()
+ assert.match(await p.locator('output').textContent(),/−2\/2 −1\/1/)
+ assert.match(await p.locator('section p').last().textContent(),/MIDI/)
+ for(const i of [1,3,8,9,10])await buttons.nth(i).click()
+ const trace=await p.locator('pre').textContent()
+ assert.match(trace,/\+2\/6/)
+ assert.equal(trace.match(/Stale refused/g).length,2)
+ assert.equal(await p.locator('a').first().getAttribute('href'),'/minimidi')
+ console.log(trace)
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})
