@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Load Charlie · Stack Boot</title>
+<style>
+body{background:#101820;color:#eef6fa;font:17px/1.5 system-ui;max-width:760px;margin:4vh auto;padding:0 5%}a,h2{color:#67e7cc}a{font-weight:bold}nav{display:flex;justify-content:space-between}h1{font-size:clamp(2rem,6vw,4rem);line-height:1.04;margin-bottom:0}select,button{padding:.6em;border:1px solid #67e7cc;border-radius:.5em;background:#172832;color:white;font:inherit;margin:.25em}section{margin:1em 0;padding:1em;background:#20313e;border-radius:1em}h2{margin:0}#bars{display:flex;height:110px;align-items:center;gap:3px}i{flex:1;background:#67e7cc}small{color:#b4cfdf}output{display:block;font-variant-numeric:tabular-nums}
+</style>
+<nav><a href="/minimidi">∿ miniMIDI</a><a href="./">Stack Boot</a></nav>
+<main><h1>Load Charlie from RAM</h1>
+<p>Inspect a real RP2040 capture. Compare the probe’s SWD writes with sending Pulse over its 115200 baud UART. Pick Recovery to see what happened when bytes went missing.</p>
+<label>Route <select id="path"><option>SWD</option><option>UART</option><option>Recovery</option></select></label>
+<label>Run <select id="trial"><option>1</option><option>2</option><option>3</option></select></label>
+<div id="steps"></div>
+<section aria-live="polite"><h2 id="title"></h2><output id="summary"></output>
+<div id="bars" aria-hidden="true"></div><small id="caption"></small>
+<p id="timing"></p><small id="gap"></small></section>
+<p>Three runs per route. SWD reached the first block in 85.6–86.5 ms. UART took 118.2–119.7 ms. Both exclude the debugger halt and scratch save. Reload keeps the 568-byte bootstrap in place.</p>
+<small>R281 · Probe controlled, silent RAM renders only. Each start uses debugger registers and a synthetic frame grant. No live PCM or direct Alpha boot tested. <a href="trace281.json">Raw timing and samples</a></small></main>
+<script>
+const el=id=>document.getElementById(id),ms=n=>(n/1e6).toFixed(2)+' ms'
+fetch('trace281.json').then(r=>r.json()).then(data=>{
+ function choose(){
+  const runs=data[el('path').value],trial=el('trial')
+  trial.disabled=runs.length===1
+  if(trial.disabled)trial.value=1
+  const rows=runs[trial.value-1]
+  el('steps').replaceChildren()
+  rows.forEach((r,i)=>{
+   const b=document.createElement('button')
+   b.textContent=r.fault|| (runs.length===1?'Retry '+(i+1)/2:i?'Replace':'Cold load')
+   el('steps').append(b)
+   b.onclick=()=>{
+    for(const x of el('steps').children)x.setAttribute('aria-pressed',String(x===b))
+    el('title').textContent=(r.fault?'Muted · '+r.fault:'Ready · Pulse ×'+(1+r.variant*2))+' · '+ms(r.elapsed)
+    el('summary').textContent=r.swd+' B SWD + '+r.uart+' B UART · epoch '+r.epoch
+    el('bars').replaceChildren(...r.pcm.map(v=>{
+     const x=document.createElement('i');x.style.height=Math.max(1,Math.abs(v)/30)+'px';x.style.transform='translateY('+(-v/60)+'px)';x.title=v;return x
+    }))
+    el('caption').textContent=r.fault?'No block released. Retry with a fresh epoch.':'32 samples · peak '+Math.max(...r.pcm.map(Math.abs))+' · matched software replay'
+    el('timing').textContent=['copy','verify','setup','execute'].map(k=>k+' '+ms(r[k])).join(' / ')+' · execute includes UART receive, CRC and render.'
+    el('gap').textContent=i?(r.gap?'Between stops including readback '+ms(r.gap):'Between-stop timing unavailable for run 1'):'Additional halt and save '+ms(r.halt+r.save)
+   }
+   if(!i)b.click()
+  })
+ }
+ el('path').onchange=el('trial').onchange=choose;choose()
+})
+</script></html>
