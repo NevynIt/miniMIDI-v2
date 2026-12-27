@@ -211,4 +211,5 @@ for filename, page in pages.items():
     temp = dist / (filename + ".tmp")
     temp.write_text(html)
     temp.replace(dist / filename)
+(dist / "tracks.html").write_bytes(Path("r194/index.html").read_bytes())
 print("Published", version)
