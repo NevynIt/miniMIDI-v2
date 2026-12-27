@@ -1,0 +1,20 @@
+# R274 · Pulse workbench
+
+[Open on Labs](https://ai.dweomyr.it/minimidi/virtual-rig/r274/) or open index.html offline. Can one browser edit an allocated graph, refuse impossible plans and export an exact portable replay? Yes for the two pinned Pulse configurations.
+
+Select Alpha or Delta. Switch Pulse from A to B at frame 64 or keep A. Compare all four columns. Change panel GPIO 2 to 4. Pin 5 conflicts with bus. Core 0 RR needs at least 23000 cycles. Core 1 PB needs 53000 to 80000. Invalid edits clear the old output and disable export and preview. Enable sound and preview explicitly for a one-second repetition of the digital fixture. Stop and Mute sound are independent. Audio starts silent without an existing preference. No devices needed.
+
+## Import for FW-G01
+
+Run `bash check.sh` here with staged siblings under /mnt/data/Firmware (or BASE), Node 22, Python 3, GCC/G++ and /opt/emsdk. The script verifies pins before building only the bridge, planner and two selected images. `node browser.cjs` requires Playwright Chromium and the existing 8106 service. It compares all four downloads on the hosted origin and offline file, tests rejection and recovery, mobile layout and sound controls with a disconnected null sink. See evidence.txt and browser.txt. Mount build/index.html as build/r274/index.html with this revision's r11 modules. Labs requires its normal access controls. Verification used the local serving origin and container address.
+
+Import `prepare` from build/provider.mjs. Call `prepare({target:0,route:1,pb:60000,rr:30000,pin:2})`. Target 0 is Alpha and 1 is Delta. Route 0 keeps A and 1 switches to B. Treat exceptions as refusal. build/01.json is the default export. Run `node verify.mjs build/01.json` or pass a browser download. This checks exact JSON including LF by regenerating from the trusted provider and compares all bindings, decisions, bytes and samples. It never loads supplied code. A modified strict decision is rejected. This is reproducibility checking, not authentication.
+
+miniMIDI.WORKBENCH/1 contains the edit, compiled board profile, allocation, timing inputs and decision, image236 and four destination-tagged PCM rows. image236.data is Base64 for the exact 1140-byte little-endian R236 plan, with SHA-256 and linked source digest. Both routes use the same initial binding. Apply operation.route236 only at the declared quiescent frame 64 before block three. Retain the operation with the plan. No flashable release or hardware admission.
+
+## Evidence and bounds
+
+- R212 76a8d8e7 compiler matches R253 30307e95. R270 abce1275 consumes the pinned timing inputs and checks the chosen linked image and synthetic budgets. Pin changes preserve the Pulse code and timing assumptions. Panel and bus are declaration doubles. No hardware IRQ, GPIO execution, WCET or physical validation. Strict remains false.
+- R234 0f82d7eb context images at 0x20001000 and 0x20018000 use R236 3967d374 encode.py, loader.c HOST236 and R207 86442b88 memory.c. Compiler artifacts and dependencies are pinned by manifest digest in pins. The host loader prepares and transitions through stop. HOST236 skips Arm branches. bridge.cpp runs R213 5da3a0b6 Pulse and R35 envelope from source and copies through the loader's actual table as port234 does. The portable voice owns separate state. The browser does not emulate instructions.
+- R204 1ce55d19 blocks run 32 frames at 48 kHz, one voice, one synchronous envelope per block, two fixed sample loops, no queue or dynamic allocation inside playback. Note on 60 velocity 90 at frame 0, release at 64. One event maximum per block. The WASM instance uses 131072 bytes including a 32-cell arena. Host-side plan assembly allocates outside the block. Four native/WASM comparisons match every destination and all 128 oracle samples. Peaks 1500, 4500, 2976 and 5904 also match R236's recorded Arm emulator AABB trace. No new Arm runs or cycle claims.
+- Shared checks cover local start, routing, rendering and plan exchange on these software fixtures only. MIT notices in LICENSE and producer directories. Shared sound controls from Virtual Rig web/three/sound.js.

@@ -1,0 +1,14 @@
+hosted 0 0 exact export
+hosted 0 1 exact export
+hosted 1 0 exact export
+hosted 1 1 exact export
+Rejected · core 1 period exceeded
+Rejected · core 0 RR reservation exceeded
+Rejected · gpio overlap at 5 · panel / bus
+offline 0 0 exact export
+offline 0 1 exact export
+offline 1 0 exact export
+offline 1 1 exact export
+Rejected · core 1 period exceeded
+Rejected · core 0 RR reservation exceeded
+Rejected · gpio overlap at 5 · panel / bus
