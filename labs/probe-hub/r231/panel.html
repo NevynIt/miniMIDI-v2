@@ -1,0 +1,67 @@
+<section id="r231" class="panel" aria-labelledby="meter-title">
+<style>
+#r231{margin:22px 0;padding:clamp(16px,3vw,30px);border-top:4px solid var(--teal);scroll-margin-top:85px}
+#r231 h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.03em;margin:8px 0}
+#r231 button,#r231 select{padding:10px;margin:3px 0;min-height:42px}
+#r231 select{background:white;color:#133743;border-radius:8px;border:1px solid #9db8b5}
+#r231 input{width:100%;accent-color:var(--teal)}
+#r231 .meter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:16px;margin:16px 0}
+#r231 figure{margin:0;padding:14px;background:#102e36;color:#b5ffdf;border-radius:12px;min-width:0}
+#r231 canvas{display:block;width:100%;height:145px;margin:10px 0}
+#r231 figcaption,#r231 output{font:13px/1.6 var(--mono);display:block}
+#r231 output{color:#ffd47c}
+</style>
+<span class="label">R231 &nbsp; / &nbsp; FW-P18 &nbsp; / &nbsp; SIGNAL ANALYSIS</span>
+<h2 id="meter-title">Meter now, analyse between blocks</h2>
+<p>Inspect a frozen 128-sample window. Each processing block measures 32 samples. A separate service computes one frequency bin in eight turns. No audio leaves the browser.</p>
+<label>Test source <select id="meter-src"><option>Impulse</option><option selected>Rising sweep</option><option>3 kHz tone</option><option>Alternating rails</option><option>Silence</option><option>Negative full scale</option></select></label>
+<div class="meter-grid">
+<figure><figcaption>PCM16 · selected block in amber</figcaption><canvas width="640" height="250" aria-label="Captured input samples"></canvas>
+<output id="meter-level"></output><label>Block <input type="range" min="1" max="4" value="2" id="meter-block"></label></figure>
+<figure><figcaption>Spectrum · DC to 24 kHz · relative magnitude</figcaption><canvas width="640" height="250" aria-label="Completed frequency bins"></canvas>
+<output id="meter-progress"></output><label>Inspect bin <input type="range" min="0" max="64" value="8" id="meter-bin"></label></figure>
+</div>
+<div id="meter-ops"><button>Restart analysis</button> <button>One slice</button> <button>Eight slices</button> <button>Finish</button> <button>Process another block</button></div>
+<p role="status" id="meter-live"></p>
+<small>Probe Hub · R207 PCM cells and R208 fixed-point table. Silent WebAssembly replay at 48 kHz. Spectrum power is uncalibrated. Each graph scales to the largest completed bin.</small>
+<script>
+(()=>{
+ const w=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('METER_WASM'),c=>c.charCodeAt(0)))).exports;
+ const e=id=>document.getElementById('meter-'+id),plots=document.querySelectorAll('#r231 canvas');
+ const levels=[],read=()=>[0,1,2].map(w.readout);
+ let live=0;
+ function draw(){
+  const b=+e('block').value-1,k=+e('bin').value,n=w.readout(4),part=w.readout(5);
+  const a=plots[0].getContext('2d'),s=plots[1].getContext('2d');
+  for(const ctx of [a,s])ctx.clearRect(0,0,640,250);
+  a.fillStyle='#567278';a.fillRect(0,124,640,2);
+  a.fillStyle='#f9c56522';a.fillRect(160*b,0,160,250);
+  for(let i=0;i<128;i++){
+    a.fillStyle=(i>>5)===b?'#ffcd72':'#69dfc8';
+    const y=122*w.sample(i)/32768;
+    a.fillRect(i*5,125,4,-y||1);
+  }
+  const v=Array.from({length:n},(_,i)=>Math.sqrt(w.power(i)>>>0)),max=Math.max(1,...v);
+  for(let i=0;i<n;i++){
+   s.fillStyle=i===k?'#ffcd72':'#69dfc8';s.fillRect(i*640/65,249,8,-Math.max(2,245*v[i]/max));
+  }
+  const [peak,rms,rails]=levels[b];
+  e('level').textContent='Block '+(b+1)+' · Peak '+peak+' · RMS '+rms+' · Rails '+rails;
+  e('progress').textContent=n+' / 65 bins · '+(n*8+part/16)+' / 520 turns · '+k*375+' Hz · '+(k<n?'Power '+(w.power(k)>>>0):'Pending');
+  e('live').textContent=live?'Extra blocks metered '+live+' · Latest peak '+w.readout(0)+' · RMS '+w.readout(1)+' · Original window retained.':'Process another block to update the live meter without replacing the window.';
+ }
+ function run(count){for(let i=0;i<count&&w.readout(4)<65;i++)w.work();draw()}
+ function reset(finish){
+  if(!w.start(e('src').selectedIndex))throw Error('meter init');
+  live=0;
+  for(let i=0;i<4;i++){w.block();levels[i]=read()}
+  run(finish?520:0);
+ }
+ e('block').oninput=e('bin').oninput=draw;
+ e('src').onchange=()=>reset(true);
+ const ops=[()=>reset(false),()=>run(1),()=>run(8),()=>run(520),()=>{w.block();live++;draw()}];
+ [...e('ops').children].forEach((btn,i)=>btn.onclick=ops[i]);
+ reset(true);
+})();
+</script>
+</section>

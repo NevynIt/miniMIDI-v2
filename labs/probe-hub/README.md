@@ -1,5 +1,7 @@
 # Pico Debug Hub
 
+[**R231 · Meter a live block against a frozen spectrum**](https://ai.dweomyr.it/minimidi/probe-hub/#r231) · [Provider, golden vectors and limits](r231/README.md)
+
 [**R259 · Edit a moving pattern on the LCD HAT**](https://ai.dweomyr.it/minimidi/probe-hub/#r259) · [Controller, rendering and golden frames](r259/README.md)
 
 [**R222 · Try the OLED player**](https://ai.dweomyr.it/minimidi/probe-hub/#r222) · [Renderer, packing and golden frames](r222/README.md)
