@@ -12,7 +12,7 @@ Throughout the campaign apply the [Circuit compatibility assessment](PLAN.md#cir
 2. Three isolated seats read the same pinned header in parallel. Planner Reviewer checks uniform admission, dependency closure and state. Runtime Reviewer checks bounded execution, layout and failure semantics. Consumer Engineer independently develops examples and challenges extensibility under USABILITY.md. No reading same-pass peers or editing their outputs.
 3. Architect resolves all three findings in responses.md, including rejected specializations, and updates the header and five answers.
 4. Repeat all three independent checks on the exact revision. Record approve or block. A material block stops publication for Jill. No silent third pass.
-5. Architect assembles the reviewed header, independent consumer files and explanations per TEMPLATE.md. Coordinator verifies executable evidence, publication, mobile and index before the next design. Never copy application code into the contract.
+5. Architect assembles the reviewed header, independent consumer files and explanations per TEMPLATE.md. Coordinator verifies executable evidence, local publication, mobile and index before the next design. Authenticated deployment runs independently through Jill’s regular sync. Never copy application code into the contract.
 
 ### Architect's first pass: research before proposing
 
