@@ -1,0 +1,81 @@
+<section id="r204" class="panel" aria-labelledby="trace-title">
+<style>
+#r204{margin:22px 0;padding:clamp(14px,3vw,28px);border-top:4px solid var(--teal)}
+#r204 h2{font-size:clamp(23px,3vw,32px);letter-spacing:-.9px;margin:6px 0}
+#r204 .t-grid{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,2.4fr);gap:22px;margin-top:20px}
+#r204 label,#r204 .t-title{display:block;font:600 12px var(--mono);letter-spacing:.04em}
+#r204 select{font:inherit;background:white;color:var(--ink);border:1px solid #a6babb;padding:9px;width:100%;border-radius:8px;margin:8px 0 15px}
+#r204 input{width:100%;accent-color:var(--teal);margin:10px 0}
+#r204 .t-actions{display:flex;flex-wrap:wrap;gap:6px}
+#r204 .t-console{background:#102a31;border-radius:10px;padding:17px;color:#dcf4f4;min-height:218px}
+#r204 .t-console p{color:#c4d6db}
+#r204 .t-console strong{color:#76e5c4}
+#r204 .t-console[data-match="false"] strong{color:#ffd799}
+#r204 .t-row{border-top:1px solid #37545a;padding-top:10px;margin-top:10px;font:12px/1.6 var(--mono);overflow-wrap:anywhere}
+#r204 .t-cells{display:grid;grid-template-columns:repeat(32,1fr);gap:2px;margin:6px 0}
+#r204 .t-cells i{display:block;height:13px;border-radius:2px;background:#325059}
+#r204 .t-cells i:nth-child(4n+1){background:#526e78}
+#r204 .t-cells i.hit{background:#64e5bd}
+#r204 .t-cells i.pair{background:#ffcf74}
+#r204 .t-log{color:#93b4bd}
+#r204 .t-note{margin-top:13px;max-width:95ch}
+@media(max-width:760px){#r204 .t-grid{grid-template-columns:1fr;gap:14px}#r204 .t-console{padding:12px}}
+</style>
+<span class="label">FIRMWARE LAB &nbsp; / &nbsp; R204 &nbsp; / &nbsp; FW-T05</span>
+<h2 id="trace-title">Where does frame 32 land?</h2>
+<p>Move CC1 across the boundary. Each strip covers 32 frames at 48 kHz. Mint marks one message, gold marks two in delivery order.</p>
+<div class="t-grid"><div>
+<label for="t-case">INPUT FIXTURE</label>
+<select id="t-case">
+<option>Block boundary</option><option>R26 · Switchback CC</option><option>R159 · Layered attacks</option>
+<option>R178 · Note on</option><option>R178 · Note off</option>
+<option>Fault · Reversed time</option><option>Fault · Batch full</option><option>Fault · Past end</option>
+</select>
+<div id="t-scrub"><label for="t-frame">CC1 FRAME &nbsp; <output id="t-value">31</output></label>
+<input id="t-frame" type="range" min="1" max="32" value="31">
+</div>
+<div class="t-actions"><button type="button" class="primary" id="t-step">Move to 32</button><button type="button" id="t-reset">Replay golden</button></div>
+<p class="t-note">The golden trace is the saved PC result. A different input can produce a valid, different trace.</p>
+</div>
+<div class="t-console" aria-live="polite" id="t-out">Loading the C runner…</div></div>
+<p class="t-note">PB folds 32 frames and the ordered batch into a number. CALL transforms that number. RR shows work left after one turn. These are test entries running in WebAssembly. They produce no audio and measure no hardware timing.</p>
+<p class="t-note">Adapted from Probe Hub R26, DSP-VM R159 and Virtual Rig R178 · miniMIDI · MIT</p>
+<script>
+(async()=>{
+ const get=id=>document.getElementById('t-'+id),out=get('out'),pick=get('case'),slider=get('frame');
+ try{
+ const {instance:{exports:api}}=await WebAssembly.instantiate(Uint8Array.from(atob('@@WASM@@'),c=>c.charCodeAt(0)));
+ const golden=@@GOLD@@;
+ const reason=['','Version mismatch','Frame 64 lies outside [0, 64).','Frame 31 follows frame 32.','Five messages exceed the four-message limit.','Invalid MIDI data'];
+ const hex=(n,width=2)=>n.toString(16).padStart(width,'0').toUpperCase();
+ function run(){
+   const id=pick.selectedIndex, frame=+slider.value,code=api.replay(id,frame);
+   get('scrub').hidden=get('step').hidden=id!==0;
+   get('value').value=frame;
+   get('step').textContent=frame===32?'Back to 31':'Move to 32';
+   const actual=Array.from({length:api.blocks()||1},(_,i)=>[id,code,i,...Array.from({length:12},(_,k)=>api.field(i,k)>>>0)]);
+   const match=JSON.stringify(actual)===JSON.stringify(golden.filter(row=>row[0]===id));
+   out.dataset.match=match;
+   let html='<strong>'+(match?'Golden match':'Trace changed')+'</strong> &nbsp; '+(code?'Rejected · no module calls':api.blocks()+' blocks · '+api.blocks()*3+' calls');
+   if(code)html+='<p class="t-note">'+reason[code]+'</p>';
+   else for(const row of actual){
+     const [,,,hi,lo,rate,n,count,pb,call,rr,...events]=row,start=hi*4294967296+lo;
+     const bins=Array(n).fill(0);
+     const log=events.slice(0,count).map(x=>{
+       const offset=x>>>24;bins[offset]++;
+       return '+'+offset+' ['+hex(x&0xffffff,6).match(/../g).join(' ')+']';
+     });
+     html+='<div class="t-row">Frames '+start+'–'+(start+n-1)+' &nbsp; '+(log.join(' · ')||'No messages')+
+       '<div class="t-cells" aria-hidden="true">'+bins.map(k=>'<i class="'+(k>1?'pair':k?'hit':'')+'"></i>').join('')+
+       '</div><span class="t-log">PB '+hex(pb,8)+' · CALL '+hex(call,8)+' · RR '+rr+'</span></div>';
+   }
+   out.innerHTML=html;
+ }
+ pick.onchange=slider.oninput=run;
+ get('step').onclick=()=>{slider.value=slider.value==='32'?31:32;run()};
+ get('reset').onclick=()=>{slider.value=31;run()};
+ run();
+ }catch(e){out.textContent='Trace unavailable. This demo needs WebAssembly.';console.error(e)}
+})();
+</script>
+</section>

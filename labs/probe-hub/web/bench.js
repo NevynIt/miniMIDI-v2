@@ -46,6 +46,7 @@ function route(){
   const results=location.hash==='#results', timing=location.hash==='#r38';
   const fromTiming=!$('#releaseView').hidden;
   $('#r111').hidden=timing;
+  $('#r204').hidden=timing||results;
   $('#r113').hidden=timing;
   $('#r95').hidden=timing;
   $('#benchView').hidden=results||timing;
@@ -56,6 +57,7 @@ function route(){
   $('nav a[href="'+(timing?'#r38':results?'#results':'#bench')+'"]').setAttribute('aria-current','page');
   if(location.hash==='#r131') $('#r95').scrollIntoView();
   else if(location.hash==='#r113') $('#r113').scrollIntoView();
+  else if(location.hash==='#r111') $('#r111').scrollIntoView();
   else window.scrollTo(0,0);
   if(fromTiming&&!timing)refresh();
 }

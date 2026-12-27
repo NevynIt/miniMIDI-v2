@@ -1,5 +1,7 @@
 # Pico Debug Hub
 
+[**R204 · Try the 32-frame trace**](https://ai.dweomyr.it/minimidi/probe-hub/#r204) · [FW-T05 contract and PC replay](r204/README.md)
+
 [**R162 · LCD HAT player and controls**](r162/README.md) · [Zero header wiring](r162/WIRING.md) · Offline adapters, six display captures and player replay. The RP2040-PiZero needs an isolated adapter.
 
 **[Use the wired R9 bench](../environment/BENCH.md)** · The shared guide has the port map, console checks, Delta updater and handoff commands.
