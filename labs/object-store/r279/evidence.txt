@@ -1,0 +1,14 @@
+sd paced missed blocks [2, 0, 3062, 0, 0] score clean 121 / 184 worst us 39112
+sd-1-read peak_us 33617 R269 isolated KiB 5 first KiB 12 16KiB (low B, lost frames) (4654, 0)
+sd-1-mixed peak_us 37881 R269 isolated KiB 6 first KiB 228 16KiB (low B, lost frames) (0, 35862)
+sd-1-40ms peak_us 42071 R269 isolated KiB 6 first KiB 22 16KiB (low B, lost frames) (0, 687)
+sd-2-read peak_us 2883 R269 isolated KiB 2 first KiB 4 16KiB (low B, lost frames) (13505, 0)
+sd-2-mixed peak_us 37887 R269 isolated KiB 6 first KiB 92 16KiB (low B, lost frames) (0, 12766)
+sd-2-40ms peak_us 42072 R269 isolated KiB 6 first KiB 14 16KiB (low B, lost frames) (2219, 0)
+usb paced missed blocks [68, 0, 66, 0, 0] score clean 130 / 192 worst us 22997
+usb-1-read peak_us 10990 R269 isolated KiB 3 first KiB 6 16KiB (low B, lost frames) (11170, 0)
+usb-1-mixed peak_us 154993 R269 isolated KiB 17 first KiB 1182 16KiB (low B, lost frames) (0, 198741)
+usb-1-40ms peak_us 46001 R269 isolated KiB 6 first KiB 16 16KiB (low B, lost frames) (832, 0)
+usb-2-read peak_us 10994 R269 isolated KiB 3 first KiB 6 16KiB (low B, lost frames) (11169, 0)
+usb-2-mixed peak_us 154996 R269 isolated KiB 17 first KiB 1182 16KiB (low B, lost frames) (0, 198741)
+usb-2-40ms peak_us 46005 R269 isolated KiB 6 first KiB 16 16KiB (low B, lost frames) (831, 0)
