@@ -1,0 +1,40 @@
+# D01 evidence and choices · 27 December 2026
+
+Agreed baseline at 3a51b7210ce367162545fa09c0f0e715133535c8, especially firmware/architecture chapters 02 and 08, firmware/inventory 06 and 07. Primary checkout d85cdb6eaa0b27cf4d5b2d2939855b4fc3325461. Unit IDs below cover the complete 90-capability partition in 07-binary-module-plan.md. Evidence references use the numbered Firmware exports and their REVISION files, or named Git revisions. The last column is proposal. No previous contract dependency or imported implementation.
+
+| Units and use | Observations and limits | Proposed boundary and alternative |
+|---|---|---|
+| E02 clock, arena, jobs, async | R204 runner, R206 clock.c and golden.csv reject frame overflow. R207 86442b88 memory.c counts readers against exclusive writes. golden.csv keeps 12000 through 9, −6000 at 10 and zero at 14 | Freeze one frame-derived block per call, bound jumps by capacity. Replace whole-track exclusion with cooperative order and a transfer check on the affected slot |
+| E01 E03 E04 E05 E09 boot, discovery, deployment | R205/216/217/236/254/255 recovery and stale session boundaries, R281 SRAM startup | Static reserved regions, stopped rebinding after drain. Never persist pointers across deployment |
+| E06 remote exchange | R237 103e53d1 link.c and golden.csv carry epoch, channel, lead across 32-bit wrap. R280 94c52eb1 windows.c reconstructs FIFO offset, 64 captured windows replay locally on a reduced lane | Replicate into local memory by intended interval. Validate epoch and deadline before submission. A ticket identifies ownership only |
+| E07 E08 diagnostics and math | R208/218 fixed kernels and logs, R271/284 finite workloads | Immutable coefficients and bounded log scratch. Keep diagnostics off sample path |
+| P01 P02 P05 P06 P07 P22 L04 routing, echo, sync, cues, record, CV | R225/228/233/242–244/262 ordered events and retained bars. Eight bars have variable frame length | Typed empty-on-reset event windows, independent musical cursor and archival storage. Leave count, overflow, release and microtiming to D02 |
+| P03 P04 L01 L02 mix, effects wiring, modulation | R223 57e0a81d binding.c and golden.csv show cut can strand releases. R224–227 state, gain and motion | Publish complete bindings/banks at boundaries. Ordered overwrite or explicit mix. Use stream for intra-block changes, scalar for latest state |
+| P08–P13 voices, kits, layers | R229/245–249 missing layers and independent voice pools, R263 selection | Share immutable SRAM samples and tables, private phase and scratch per voice. Pin prior generation through last use instead of copying per note |
+| P14–P18 delay, spatial, dynamics, resampling, analysis | R230/231 and R250/251/265/266 exercise differing read rates, prior windows and state | Independent history offsets and owned scratch. Split interpolation across valid windows. Preserve private feedback state beyond track horizon |
+| P19 P20 interpreted and native mixed ports | R234/252/267 binding and workload limits | Bind typed ports per block and private contexts. Validate interpreter bounds separately |
+| P21 P24 capture, overdub and prefetch | R232 tape owns captured data. R269 stream269.c and evidence.txt hold cursor over four empty blocks. R279 SD-1 mixed 16 KiB lost 35862 frames | Copy for durable takes or stage whole ranges outside PB. Neither arbitrary cache size nor 19 service turns guarantees readiness |
+| P23 I06 L03 network and applied state | R240/258/268/277 stale sessions, disconnect | Static queues and versioned snapshots, no remote access to live arrays |
+| I01–I05 I07–I09 I11 controllers, displays, learn and scripts | R209–211/220–222/235/239/256–261 endpoint and surface fixtures. R235 input held | Stable controls, pixels and byte queues with explicit retirement. Script suspension cannot retain a job view |
+| I10 L05–L08 browse, catalog, codecs, storage and save | R215 aq_retire, R238, R241, R263/264/272/273 distinguish copied, published and pinned revisions | Stage immutable assets and transactional copies outside playback. Keep request lifetime separate from slot validity |
+| T01–T05 author, link, plan, simulate and verify | R204/212–214/234/253/270/274/282/283 host planning, late job and worker recovery | Validate actual bank and image budgets, replay same clock and failure traces. Simulation cannot certify cycles |
+
+## Where earlier rules diverge
+
+[Original DSP](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/mod_DSP.h) divides microseconds then masks. [USB audio](https://github.com/NevynIt/miniMIDI/blob/0554c951f9e52ea1ed30e5dffdb40c7ba37192d5/src/mod_USB_Audio.cpp) uses relative +2 and separate cursors. Retain independent positions, use shared frame time. Audio Buffers ADRs 0002/0004/0005/0006/0007/0011 and DSP-VM 0010 explain fixed rings, writable past, cooperative patch order, timed MIDI and preserved wire numbering. Keep powers of two without freezing four sizes or allowing invalid offsets to alias. No per-message HAL timestamp requirement.
+
+Audio HAL R219 fdc65945 audio.c bounds lead by a readiness bitmap. Its stereo traces isolate misses. R278 074febf1 service.c and evidence.txt place first return at frames 32 and 64 over two digital runs. Neither establishes universal lead or acoustic latency. R275 06699f0b same-bank prioritized synth peaked at 1509 cycles while setup through IRQ reached 17262. R284 mixed normal span reached 10250 cycles with forced deferral tested separately. Strict timing remains open. A job returning cannot prove DMA retirement.
+
+For MCU RP2040/RP2350 budget all PB code, state, history, helpers and tables in internal SRAM. Flash immutable and PSRAM bulk access require staging for PB. Linux/Pi, desktop, mobile and browser/WASM resolve their own pointers. Replay on each with exact integer epochs, local order, delayed publication and catch-up. Communication, control, pixel and storage HAL use static ranges where rotation has no meaning. D05 handles batches, D06 admission, D07 watermarks and D12 transport. One outstanding window is a simplifying draft limit. Overlapping DMA on one ring would require planned disjoint transfers or a wider boundary, to check in V01. No claim of production throughput.
+
+## Circuit lifetime
+
+R187–203 Pack/session preservation, preview, mapping and exchange concern preparation. Keep unknown fields and source bytes intact, require explicit loss decisions before separate restricted export. R200 548fea90b640be10541122ae0ebaa1854c3aaf4f labs/usb-descriptors/r198/render.js and r200/README.md supersede overlapping sample tails. For Tracks drums and Rhythm retain each source until its last actual read even when the musical cut is earlier than completion. Never overwrite another lane or Tracks synth chord. Unrestricted voices remain independent. V08 should repeat both profiles at 48 kHz, 120 BPM, A at 0/3000/7000 repeated +12000, B through 24000, missing flip cuts to silence, stale releases spare replacements. D01 exercises storage only. It does not distinguish deliberate silence from lateness or implement that replay.
+
+## External comparison
+
+Consulted 2026-12-27 for concepts only. No third-party code or license dependency.
+
+* [PortAudio v19.7.0 ring header](https://github.com/PortAudio/portaudio/blob/v19.7.0/src/common/pa_ringbuffer.h) uses caller storage and power-of-two indexing under its permissive header license. A single consuming FIFO cursor would lose independent editable history.
+* [C++ working draft, data races](https://eel.is/c++draft/intro.races) explains conflicting unordered accesses. Use synchronized publication both ways. Wall-clock lead alone supplies no happens-before relation. Living reference, no newer language feature required.
+* [Pico SDK DMA hardware API](https://www.raspberrypi.com/documentation/pico-sdk/hardware.html) documents possible spurious completion around abort on RP2040. HAL must drain and disambiguate interrupts before reuse. Ticket comparison rejects stale software messages but cannot stop a physical write.
