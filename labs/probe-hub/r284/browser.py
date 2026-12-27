@@ -17,14 +17,18 @@ with sync_playwright() as pw:
         p.locator("#r284 summary").click()
         assert d["pilot"]["pc"] in p.inner_text("#gate-fault")
         assert p.locator("#r284").evaluate("e=>e.scrollWidth<=e.clientWidth")
-        for i, r in enumerate(d["trace"]):
+        for name in ['idle','peer','mixed']:
+          p.select_option('#gate-load',name)
+          rows=json.loads(Path(name+'.json').read_text())['rows']
+          for i, r in enumerate(d["trace"]):
             p.eval_on_selector(
                 "#gate-slider",
                 "(e,n)=>{e.value=n;e.dispatchEvent(new Event('input'))}",
                 i,
             )
+            assert str(rows[i][3])+" / 96000" in p.inner_text("#gate-read")
             assert format(r["hash"], "x") in p.inner_text("#gate-read")
             assert ("deferred" in p.inner_text("#gate-read")) == r["deferred"]
             assert p.locator("#gate-data rect").count() == 32
-        print(width, "pilot and 32 emulated blocks verified")
+        print(width, "pilot and 96 measured blocks verified")
     browser.close()

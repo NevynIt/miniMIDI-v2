@@ -14,3 +14,7 @@
 856 build/load.bin
 {'pc': '0x2007f174', 'overwrites': [['0x2007f308', '0x107'], ['0x2007f30c', '0x146'], ['0x2007f310', '0x186']], 'sha256': '0323a86e0d1b6817ae6ea71b18f4a026ba84ad04fabf0e19f7fc895239b6cc9a'}
 Corrected idle simulation 944b0d1d5504110667c9f4a0a57fc10c67f08f4d785361eeac94eaa0f4705e40 32 blocks, 1024 verified words, RR skipped at 16, recovered at 17. Physical unqualified.
+Return and five failure branches passed
+idle normal maxima late PB RR span IRQ 16 2363 291 2721 0 forced [12, 60008, 0, 60074, 0, 2552148677, 0, 1] peer 0
+peer normal maxima late PB RR span IRQ 17 2542 306 2920 0 forced [12, 60012, 0, 60086, 0, 2552148677, 0, 1] peer 77472
+mixed normal maxima late PB RR span IRQ 17 2945 313 10250 114 forced [12, 60013, 0, 60099, 110, 2552148677, 0, 1] peer 76035

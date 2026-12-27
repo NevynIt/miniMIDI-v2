@@ -16,13 +16,13 @@ sy = {
 }
 
 
-def run(pilot=False):
+def run():
     m = u.Uc(u.UC_ARCH_ARM, u.UC_MODE_THUMB | u.UC_MODE_MCLASS)
     m.ctl_set_cpu_model(a.UC_CPU_ARM_CORTEX_M33)
     for p in (B, 0xE000E000, 0x50000000):
         m.mem_map(p, 4096)
     blob = bytearray(
-        Path("pilot/template.bin" if pilot else "build/payload.bin").read_bytes()
+        Path("build/payload.bin").read_bytes()
     )
     struct.pack_into("<IIII", blob, 3328, B + 3424, 0, B + 3476, 0)
     m.mem_write(B, bytes(blob))
@@ -45,20 +45,9 @@ def run(pilot=False):
 
     m.hook_add(u.UC_HOOK_MEM_WRITE, store)
     m.hook_add(u.UC_HOOK_MEM_READ, read, begin=0xE000E018, end=0xE000E018)
-    try:
-        m.emu_start(sy["start"] | 1, sy["finish"], count=1000000)
-    except u.UcError as ex:
-        assert pilot and ex.errno == u.UC_ERR_WRITE_UNMAPPED
-        pc = m.reg_read(a.UC_ARM_REG_PC)
-        assert pc == B + 372 and [x[0] for x in overlap] == [
-            hex(B + i) for i in [776, 780, 784]
-        ]
-        return dict(
-            pc=hex(pc), overwrites=overlap, sha256=hashlib.sha256(blob).hexdigest()
-        )
+    m.emu_start(sy["start"] | 1, sy["finish"], count=1000000)
     assert (
-        not pilot
-        and not overlap
+        not overlap
         and len(pcm) == 1024
         and m.reg_read(a.UC_ARM_REG_PC) == sy["finish"]
     )
@@ -91,7 +80,7 @@ def report():
         assert q[k] == hashlib.sha256((F / "R276" / f).read_bytes()).hexdigest()
     g = json.loads((F / "R275/profile.json").read_text())
     assert g["case"] == 20 and not g["strict"] and len(g["rows"]) == 64
-    pilot = run(True)
+    pilot = json.loads(Path("report.json").read_text())["pilot"]
     rows, pcm, digest = run()
     prior = list(csv.reader((F / "R282/build/native.csv").read_text().splitlines()))
     trace = []

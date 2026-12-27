@@ -1,6 +1,6 @@
 # Pico Debug Hub
 
-[**R284 · Alpha on hold**](https://ai.dweomyr.it/minimidi/probe-hub/#r284) · [Fault, offline repair and recovery checkpoint](r284/README.md)
+[**R284 · Alpha timing replay**](https://ai.dweomyr.it/minimidi/probe-hub/#r284) · [Measured interference and silent recovery](r284/README.md)
 
 [**R231 · Meter a live block against a frozen spectrum**](https://ai.dweomyr.it/minimidi/probe-hub/#r231) · [Provider, golden vectors and limits](r231/README.md)
 

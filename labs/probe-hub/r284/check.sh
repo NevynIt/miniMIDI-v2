@@ -8,3 +8,5 @@ python3 -B image.py
 cmp corrected.bin build/payload.bin
 python3 -B simulate.py
 cmp report.json build/report.json
+python3 -B safety.py
+python3 -B verify.py idle peer mixed

@@ -2,12 +2,14 @@ from pathlib import Path
 
 import json
 
+data=json.loads(Path("report.json").read_text())
+data["runs"]={name:json.loads(Path(name+".json").read_text())["rows"] for name in ("idle","peer","mixed")}
 panel = (
     Path("panel.html")
     .read_text()
     .replace(
         "TRACE284",
-        json.dumps(json.loads(Path("report.json").read_text()), separators=(",", ":")),
+        json.dumps(data, separators=(",", ":")),
     )
 )
 page = Path("../web/index.html")
