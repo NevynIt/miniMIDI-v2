@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Range transfers · miniMIDI V04</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f5ee;color:#153a32;font:17px/1.5 system-ui;margin:auto;max-width:950px;padding:4vw}header,form,footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}a{color:#14624f;font-weight:700}header a{text-decoration:none}h1{font-size:clamp(2rem,6vw,4rem);line-height:1.04;letter-spacing:-.05em}select{display:block;font:inherit;padding:.45em;background:white;color:inherit;border:1px solid;border-radius:6px}section{margin:24px 0;background:#103831;color:white;padding:5%;border-radius:18px}strong{font-size:1.6em;color:#ffcc77}canvas{width:100%;height:160px}footer{justify-content:start}small{font-size:.87em}
+</style>
+<header><a href="/minimidi">▥ miniMIDI</a><a href="../">Contracts</a></header>
+<h1>Can the next page arrive in time?</h1>
+<p>V04 · Offline model with the approved storage window. Move 256 KiB in 2 KiB transfers. Each tick consumes or produces 64 bytes. Try a slower service interval, then add a page.</p>
+<form>
+<label>Direction<select id=s><option value=0>Read</option><option value=1>Drain</option></select></label>
+<label>Buffer<select id=p><option value=2>4 KiB</option><option value=3>6 KiB</option></select></label>
+<label>Extra stall<select id=g><option value=0>None</option><option selected value=60>40 ms</option><option value=120>80 ms</option></select></label>
+<label>Service every<select id=c><option>1</option><option selected>8</option><option>40</option></select> ticks</label>
+</form>
+<section><strong id=count aria-live=polite></strong><p id=legend></p>
+<canvas width=960 height=200 aria-label="Credit over the first 480 processing ticks"></canvas>
+<small>First 480 processing ticks · amber marks a missed deadline</small><p id=stats></p></section>
+<p>The device advances separately for six ticks per range. Transfer eight gets the extra stall. A missed tick retries the same data so every run checks all bytes. Real-time playback would need silence or a recording failure policy. This is a byte integrity test with no audio or hardware timing.</p>
+<footer><a href="README.md">Findings</a><a href="CHECKS.md">Checks</a><a href="range.hpp">Range port</a><a href="dma.cpp">DMA</a><a href="sim.cpp">Simulator</a><a href="golden.csv">Results</a><a href="source.zip">Replay kit</a></footer>
+<script>
+const x=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('@WASM@'),c=>c.charCodeAt(0)))).exports
+const get=k=>document.getElementById(k)
+function draw(){
+ const [s,p,g,c]=['s','p','g','c'].map(k=>+get(k).value)
+ if(!x.replay(s,p,g,c))throw Error('Replay failed')
+ const a=new Uint32Array(x.memory.buffer,x.output(),489)
+ get('count').textContent=a[5]+' missed ticks'
+ get('legend').textContent=(s?'Writable credit':'Ready data')+' · '+a[3]*64+' to '+a[4]*64+' bytes'
+ get('stats').textContent=a[0]+' CPU submissions · '+a[1]+' completions · '+a[2]/a[1]+' B each · '+a[6]+' collection attempts · '+a[7]+' total ticks'
+ const ctx=document.querySelector('canvas').getContext('2d')
+ ctx.clearRect(0,0,960,200)
+ for(let i=0;i<480;i++){
+ const n=a[i+9], h=n?n*200/(32*p):10
+ ctx.fillStyle=n?'#76dfbc':'#ffcc77';ctx.fillRect(2*i,200-h,2,h)
+ }
+}
+document.onchange=draw;draw()
+</script></html>
