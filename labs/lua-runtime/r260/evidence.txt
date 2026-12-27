@@ -1,0 +1,43 @@
+R204/SHA256SUMS: OK
+R207/SHA256SUMS: OK
+R210/SHA256SUMS: OK
+R215/SHA256SUMS: OK
+R224/SHA256SUMS: OK
+R240/SHA256SUMS: OK
+PASS pickup, peer, recall, units, range, schema, stale session/order, capacity, busy, stale revision, refusal, ordered feedback, disconnect. Host mapping 28 macro 56 bytes
+PASS native and WASM golden trace
+   text	   data	    bss	    dec	    hex	filename
+   1236	      0	      0	   1236	    4d4	build/cortex-m0plus.o
+         U __aeabi_uidiv
+         U action_read
+         U action_submit
+         U get224
+         U memcpy
+         U memset
+         U set224
+mapping.c:4:13:axis	0	static
+mapping.c:8:13:valid.isra	32	static
+mapping.c:15:15:recall260	56	static
+mapping.c:24:15:learn260	48	static
+mapping.c:32:15:move260	88	static
+mapping.c:62:6:start260	80	static
+mapping.c:77:15:submit260	96	static
+mapping.c:95:6:feedback260	20	static
+   text	   data	    bss	    dec	    hex	filename
+   1154	      0	      0	   1154	    482	build/cortex-m33.o
+         U action_read
+         U action_submit
+         U get224
+         U memset
+         U set224
+mapping.c:4:13:axis	0	static
+mapping.c:8:13:valid.isra	32	static
+mapping.c:15:15:recall260	56	static
+mapping.c:24:15:learn260	32	static
+mapping.c:32:15:move260	80	static
+mapping.c:62:6:start260	72	static
+mapping.c:77:15:submit260	72	static
+mapping.c:95:6:feedback260	16	static
+eafb3d93a9b218cfcd5302ef0f4341335a3b4f594155c3d2ce42b70979502ad7  build/map.wasm
+30871a359e34929e0bbe673e22ef68065346a84f8258fddf6c08120e55c7842a  build/cortex-m0plus.o
+f1dba51bd4a6d36688f1ed81f0f4ebdee2665ed63a0a9a2172948de250bbe599  build/cortex-m33.o

@@ -179,6 +179,10 @@ if (root / "build-r129/motion.js").exists():
     runpy.run_path(str(root / "r129/package.py"), run_name="__main__")
     links.insert(0, '<a href="r129.html" style="color:var(--mint)">R129 · Teach the band ↗</a>')
 
+if (root / "r260/build/r260.html").exists():
+    shutil.copyfile(root / "r260/build/r260.html", root / "dist/r260.html")
+    links.insert(0, '<a href="r260.html" style="color:var(--mint)">R260 · Catch the knob ↗</a>')
+
 bar = ""
 if links:
     bar = (

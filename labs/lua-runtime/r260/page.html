@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catch the knob · miniMIDI</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f4ec;color:#113938;font:16px/1.5 system-ui;margin:auto;padding:0 5% 48px;max-width:1060px}
+header,.brand,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;padding:18px 0;border-bottom:1px solid #bbc9c1}
+a{color:inherit;text-underline-offset:4px}.brand{font-weight:900;text-decoration:none;font-size:21px;letter-spacing:-1px}
+h1{font-size:clamp(38px,7vw,72px);line-height:1;letter-spacing:-.06em;margin:8px 0}h2{font-size:20px;margin:6px 0}
+small{display:block;font: bold 13px monospace;letter-spacing:.07em;margin-top:30px}
+section{background:#103634;color:#f6f4ec;border-radius:18px;padding:20px;margin:20px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+b{display:block;font: bold clamp(24px,5vw,47px) monospace;color:#d0f882}
+button{color:#103634;background:white;border:1px solid #b5c4ba;border-radius:8px;padding:10px 12px;font:bold 14px system-ui;cursor:pointer}
+button:hover{border-color:#103634;box-shadow:0 0 0 1px}button.primary{background:#d0f882}button:focus-visible,a:focus-visible{outline:3px solid #e86c36}
+input{width:100%;accent-color:#d0f882;min-height:32px}
+#status{color:#ffbf88;font-weight:bold}
+article{border-top:1px solid #b5c4ba;padding:14px 0}
+pre{overflow:auto;background:white;border-radius:10px;padding:14px;font:14px/1.7 monospace;max-height:300px}
+</style>
+<header><a class="brand" href="/minimidi" aria-label="miniMIDI labs index"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M7 14v4m4-9v14m4-7v4m4-13v18m4-14v10" stroke="#d0f882" stroke-width="2.6"/></svg>miniMIDI</a><a href="./">Lua studio</a></header>
+<main><small>R260 / FW-I09 · SILENT CONTROL TRACE</small>
+<h1>Catch the knob</h1>
+<p>Learn the slider, then cross 41. Tone waits for your hand. Move again to take control. Recall the binding or try a second editor.</p>
+<section><div class="stats"><div>Tone<b id="tone">41</b></div><div>Send X<b id="send">12</b></div><div>Gate<b id="gate">Off</b></div></div>
+<p id="status" role="status">Loading the C provider…</p>
+<label for="axis">Knob · <span id="raw">20</span> &nbsp; / &nbsp; range 20–120</label>
+<input id="axis" type="range" min="0" max="140" value="20">
+<div class="row"><button id="learn" class="primary">Learn</button><button id="recall">Recall</button><button id="peer">Peer sets 60</button><button id="reset">Reset</button></div></section>
+<article><h2>One action at a time</h2>
+<p>Send 123 → gate on → Send 57 → gate off. Queue an action, then apply one. The receiver caps Send at 100. Try a refused gate to see where playback stops.</p>
+<div class="row"><button id="start">Arm four</button><button id="fail">Arm bad gate</button><button id="queue" class="primary">Queue next</button><button id="step" class="primary">Apply one</button></div></article>
+<article><h2>Replay the checks</h2>
+<p>Each replay resets the fixture. The latest frame appears first. The peer race puts a second client ahead of the macro in the queue.</p>
+<div class="row"><button id="good">Pickup + macro</button><button id="bad">Refusal</button><button id="race">Peer race</button></div>
+<pre id="log"></pre></article>
+<p>Actual C provider compiled to WebAssembly · 32 frames per turn at 48 kHz · simulated controls and reducers. No audio or hardware. Reuses Probe Hub R210, DSP-VM R224, Virtual Rig R240 and Lua R118/R129 conventions. miniMIDI · MIT.</p></main>
+<script>
+const el=id=>document.getElementById(id);
+const m=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob("WASM_BYTES"),c=>c.charCodeAt(0)))).exports;
+const names=["Invalid input","Waiting for pickup","Seeking","Following","Applied","Out of order","Armed","Busy","","","Idle","Queued","Applied","Unchanged","Stale","Duplicate","Offline","Unknown","Refused","Busy","Exhausted","Error"];
+let rows=[];
+function act(op,x=0){
+ if(op===8){rows=[];el("axis").value=20}
+ if(op<=1)el("axis").value=x;
+ const code=op===8?m.reset():m.run(op,x);
+ const [frame,tone,picked,rev,id,value,send,gate,index,pending,version]=Array.from({length:11},(_,i)=>m.field(i));
+ el("raw").textContent=el("axis").value;
+ el("tone").textContent=tone;el("send").textContent=send;el("gate").textContent=gate?"On":"Off";
+ const status=op===8?"Ready":names[code];
+ const action=op===7?"Peer 88":(op===5||op===6)&&code!==10&&id?(id===1?"Send ":"Gate ")+value:["Learn","Knob "+x,"Recall","Peer 60","Arm","Queue","Apply","Peer","Reset"][op];
+ el("status").textContent=action+" · "+status+" · "+index+"/4 complete"+(pending?" · pending":"");
+ rows.unshift([frame,action,status,tone,send,gate,index,version].map((s,i)=>String(s).padEnd([7,12,20,6,6,6,6,3][i])).join(""));
+ rows.length=Math.min(40,rows.length);
+ el("log").textContent="Frame  Input       Result              Tone  Send  Gate  Done  Rev\n"+rows.join("\n");
+}
+el("axis").oninput=e=>act(1,+e.target.value);
+for(const [id,op,x] of [["learn",0],["recall",2],["peer",3,60],["reset",8],["start",4],["fail",4,1],["queue",5],["step",6]])el(id).onclick=()=>act(op,op===0?+el("axis").value:x);
+const cases=`TRACE_INPUT`.split("\n").map(line=>line.split(" ").map(Number));
+for(const [id,start,end] of [["good",0,21],["bad",21,28],["race",28,35]])el(id).onclick=()=>cases.slice(start,end).forEach(([op,x])=>act(op,x));
+act(8);
+</script></html>
