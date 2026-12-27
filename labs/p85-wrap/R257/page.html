@@ -1,0 +1,39 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>P85 · MIDI trace</title>
+<style>
+body{background:#121822;color:#ecf0f7;font:16px/1.5 system-ui;margin:4vh auto;width:min(92%,780px)}a{color:#82ebce;text-decoration:none;font-weight:bold}header{display:flex;justify-content:space-between}svg{width:26px;vertical-align:middle;fill:currentColor}h1{letter-spacing:-.04em;margin-bottom:0}p{color:#b4c1d5}button,select{background:#273549;color:white;padding:10px;border:none;border-radius:6px;font:inherit;margin:4px}button:hover{background:#395672;cursor:pointer}input{width:100%;accent-color:#7beacc}output{display:block;color:#86f1cb;min-height:3em}pre{padding:14px;background:#1a2534;border-radius:10px;font:clamp(11px,3vw,16px)/1.8 monospace;overflow:auto}b{color:#ffcb78}
+</style>
+<header><a href="/minimidi" aria-label="miniMIDI Labs index"><svg viewBox="0 0 26 26"><path d="M0 8h4v13H0zM7 2h4v21H7zM14 6h4v15h-4zM21 3h4v15h-4z"/></svg> miniMIDI</a><a href="./">P85 player ↗</a></header>
+<h1>Two keyboards, one split</h1>
+<p>Both cables play middle C. Follow cable 0 through Jill’s P85 commands, then step through disconnect while the action queue is full. Cable 1 keeps its own note until the final row.</p>
+<label>Keys <select id=k></select></label> <label>Pedals <select id=p><option>0<option>1<option>2<option selected>3</select></label>
+<button id=arp>Arp</button><button id=kit>Kit</button><button id=busy>Disconnect</button>
+<input type=range id=s min=0 value=0 aria-label="Trace row">
+<button id=prev>←</button><button id=next>→</button> <span id=count></span>
+<pre id=rows>Running WebAssembly…</pre><output id=state></output>
+<p>Part and Kit show destination, note and velocity. MIDI shows status and two data bytes. Applied shows revision, packed state and result. Frames run at 48 kHz.</p>
+<p>FW-I02 · Silent WebAssembly replay of R156 with R209 USB packets and R240 actions. Simulated peers and event sink.</p>
+<script>/*module*/</script>
+<script>
+const data=[];let trace=[];
+for(let i=25;i<=88;i++)k.add(new Option(i,i,false,i===88))
+function draw(){
+ const i=+s.value, seen=trace.slice(0,i+1), held=[new Set(),new Set()];let v=0;
+ for(const [f,c,e,x,y,z] of seen){
+ if(e==='Part')held[c][+z?'add':'delete'](y);
+ if(e==='Applied')v=+y;
+ }
+ count.textContent=(i+1)+' / '+trace.length;
+ rows.innerHTML=' Frame   Cable  Event    Data\n'+trace.map(([f,c,e,...a],j)=>{
+ const line=' '+f.padEnd(8)+c+'      '+e.padEnd(9)+a.join(' ');
+ return j===i?'<b>'+line+'</b>':line
+ }).slice(Math.max(0,i-5),i+4).join('\n');
+ state.textContent='Held notes · '+held.map((x,j)=>'Cable '+j+' ['+[...x].join(', ')+']').join('   ·   ')+'   /   '+(v?'Split '+(v&127)+['Commands','Sustain','Drums','Lower arp','Upper arp','Preset saved'].map((l,j)=>v&(256<<j)?' · '+l:'').join(''):'Offline');
+}
+function pick(){trace=data.filter(a=>a[0]===k.value&&a[1]===p.value).map(a=>a.slice(2));s.max=trace.length-1;s.value=8;draw()}
+Replay({print:l=>data.push(l.split(','))}).then(()=>{
+k.onchange=p.onchange=pick;s.oninput=draw;
+prev.onclick=()=>{s.stepDown();draw()};next.onclick=()=>{s.stepUp();draw()};
+for(const [btn,event] of [[arp,'Pulse'],[kit,'Kit'],[busy,'Busy']])btn.onclick=()=>{s.value=trace.findIndex(a=>a[2]===event);draw()};
+pick()
+})
+</script></html>

@@ -1,0 +1,32 @@
+R204/SHA256SUMS: OK
+R207/SHA256SUMS: OK
+R209/SHA256SUMS: OK
+R215/SHA256SUMS: OK
+R240/SHA256SUMS: OK
+364df0ab7571d6b55d9dcfc43018d2da32c3eeb46958c2d5705fc3d5e7fdf21e  out/native.csv
+364df0ab7571d6b55d9dcfc43018d2da32c3eeb46958c2d5705fc3d5e7fdf21e  out/wasm.csv
+   text	   data	    bss	    dec	    hex	filename
+  17205	      4	      0	  17209	   4339	out/cortex-m0plus.o
+ 0000 e0290000                             .)..
+replay.cpp:31:6:void run(int, int)	28824	static
+../portable/p85.hpp:729:8:void p85::Surface::arp(int)	192	static
+replay.cpp:65:15:run(int, int)::<lambda(int, int, int, int)>	176	static
+i02.hpp:64:17:action_status i02::Keyboard::publish(action_hub&, action_peer, uint32_t, uint32_t&) const	120	static
+   text	   data	    bss	    dec	    hex	filename
+  15833	      4	      0	  15837	   3ddd	out/cortex-m33.o
+ 0000 e0290000                             .)..
+replay.cpp:31:6:void run(int, int)	28832	static
+../portable/p85.hpp:729:8:void p85::Surface::arp(int)	192	static
+replay.cpp:65:15:run(int, int)::<lambda(int, int, int, int)>	176	static
+i02.hpp:64:17:action_status i02::Keyboard::publish(action_hub&, action_peer, uint32_t, uint32_t&) const	112	static
+cde2a62de6780f1dcde670f1e7d1bd697ae6bdf8ef5021281329e090f2207f92  out/cortex-m0plus.o
+372632ab9ac05318cd0656da96d3ade6d10327040dd9ccba4578e9490e4e891e  out/cortex-m33.o
+4cf09cb3e3827ed334e95dd051bae517c9b899c2c712e7b1d490937b11c0d962  out/native-action.c.o
+60a4860b19b5d58fb15aeb572c3a7121060274113550c8f0e9e1333bea5ece08  out/native-async215.c.o
+743ea5af272d37a054e0221d71677a6686c3f53a2f7c54640320db16701879d7  out/native-comm.c.o
+33b75b82735de4f20c9a45b27e4cff0db93841025a16631444c6b12fe4d9a47f  out/native-memory.c.o
+4753fb4d0871ec5f9aba2c523c20e0702682bcf21970e534be910e65d4d13702  out/wasm-action.c.o
+4bd3bf5ff4e76cdf6515059437f2d525f836b812cd8dbaae9d9e20833c1dbefd  out/wasm-async215.c.o
+f3d0840e567702e34fc3fbf42c64b1eda3ebbe7e3edcb6541ada5934cbba4f6d  out/wasm-comm.c.o
+536f3ce99abb8fc0a15edde588ed90c20b93b678c8258558281ee91fde5d17a4  out/wasm-memory.c.o
+648127941727d3f34e919cf92a00bfbf4c6cc927626ee40d115e799af45285af  out/demo.js
