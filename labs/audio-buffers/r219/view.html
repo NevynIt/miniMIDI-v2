@@ -1,0 +1,14 @@
+<section id="r219">
+  <small>R219 &nbsp; / &nbsp; DIGITAL AUDIO · 48 kHz</small>
+  <h2>Which channel drops out?</h2>
+  <p>A ramp travels on the left and a single impulse on the right. Each column holds 32 frames. Select a step to inspect the output.</p>
+  <label>Replay <select>
+    <option>Same block</option>
+    <option>Two blocks ahead</option>
+    <option selected>Two ahead with missed writes</option>
+  </select></label>
+  <div class="blocks"></div>
+  <p role="status"></p>
+  <p class="cause"></p>
+  <small>Audio Buffers · Native and WASM trace · Synthetic DMA · Grey primes the lane, coral marks an underrun. Cell numbers wrap every eight blocks.</small>
+</section>
