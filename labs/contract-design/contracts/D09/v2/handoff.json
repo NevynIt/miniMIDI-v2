@@ -1,0 +1,9 @@
+{
+  "stage":"D09-refine",
+  "outcome":"ready",
+  "inputs":{
+    "D09-planner-1":"b403f994fd3159a0ff1e13ec03c073b1fea90e2e",
+    "D09-runtime-1":"0c40b6611fb67e357ba8a0a40968d609f1728cea",
+    "D09-consumer-1":"d6057480f1f4d38503c714b09f3c33c7d94ce7fb"
+  }
+}
