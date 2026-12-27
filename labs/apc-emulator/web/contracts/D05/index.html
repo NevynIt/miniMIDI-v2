@@ -1,0 +1,210 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D05 · HAL, DMA and asynchronous operations | miniMIDI Labs</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:1rem;max-width:52rem;background:#0c1620;color:#eaf4fb;font:17px/1.58 system-ui;overflow-wrap:anywhere}
+a,b,small{color:#7fe4cf}a:focus-visible,pre:focus{outline:3px solid #ffc777}header a{text-decoration:none;font-weight:800}svg{vertical-align:middle;margin-right:.45rem}
+header{border-bottom:1px solid #304658;padding-bottom:1rem;margin-bottom:2rem}h1{font-size:clamp(2rem,7vw,3.4rem);line-height:1.04;letter-spacing:-.04em;margin:.5rem 0 1.4rem}h2{line-height:1.2;margin-top:2rem}p{color:#c3d6e5}nav{display:flex;flex-wrap:wrap;gap:1rem}pre{overflow:auto;background:#061019;padding:1em;font:15px/1.55 monospace;border-left:3px solid #7fe4cf}table{width:100%;border-collapse:collapse;font-size:.91em}td,th{text-align:left;vertical-align:top;padding:.45em;border-bottom:1px solid #304658}th{color:#7fe4cf}
+figure{margin:2rem 0}figcaption{font-size:.92rem;color:#b4cadb}
+.flow{border-left:3px solid #7fe4cf;background:#152838;padding:.8rem;margin:.5rem 0}
+.bar{display:flex;gap:3px;text-align:center;font-weight:700;color:#061019}
+.bar span{padding:.75rem 0;background:#7fe4cf;flex:16}.bar span:last-child{background:#ffc777;flex:15}
+table{table-layout:fixed}td,th{padding:.35rem} @media(max-width:520px){table{font-size:.82rem}th:first-child{width:24%}} </style><header><a href="/minimidi" aria-label="miniMIDI Labs"><svg width="25" height="25" viewBox="0 0 26 26" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 10v6m5-12v18m6-20v22m6-17v12m5-9v6"/></svg>miniMIDI</a> / Labs</header><main><small>D05 · APPROVED DESIGN · C++17</small><h1>HAL, DMA and asynchronous operations</h1>
+<nav><a href="../">Contracts</a><a href="#circuit">Circuit profiles</a><a href="#header">Header</a><a href="#examples">Examples</a><a href="contract.hpp" download>Download contract.hpp</a></nav><p>Required inputs are <a href="../D01/">D01</a> at 52edc411c59def4a91b763007897953d77e2560d and <a href="../D04/">D04</a> at cbd4b3b67ae3bc0db20ff60829594bb924eb77c0. <a href="../D02/">D02</a> at 1a80c02b69613bf41a805a4de5fdd9778e3bf30b supplies the existing communications format through D04’s ancestry. No changes to approved contracts.</p><p>Five families share memory and ownership rules. Only Control needs a new public record. The selected binding supplies applicable endpoint, session, direction, format, clock and resource facts once. A maintenance barrier needs no periodic clock. HAL owns physical adaptation. A composite device may expose several independent endpoints.</p><figure><figcaption>Concurrent work during a storage read into exclusive inactive SRAM</figcaption><div class="flow"><b>Core 0 service</b><br>submit → device / DMA → IRQ → validate → collect</div><div class="flow"><b>Core 1 PB</b><br>render ready A → render A → acquire ready B at cutoff</div><div class="flow"><b>Display service</b><br>submit tile → independent completion and retirement</div></figure><h2>Storage · 2 KiB exact read</h2><p>Example assumptions are one 48 kHz mono stream, two disjoint aligned 2048-byte SRAM buffers and one request cell. A contains ready audio. B is disposable. Core 0 owns submission, collection and device service. Core 1 reads only published PCM. The plan reserves the board’s bus, transfer channel set, pacing source, interrupt lane, priority and staging independently of audio service. Actual IDs are deployment facts.</p><p>The pinned object holds packed mono signed two’s-complement PCM16, little-endian, in chronological order. Each direct page is a live 64-byte-aligned array wrapper containing 32 mono lanes. Admit a representation write only with matching native layout, alignment, coherent isolation and DMA reachability. Bytes FE FF mean −2. Opposite native order would give −257. On mismatch use separate byte staging, decode 1024 samples into live typed storage and retire staging after the last read. Charge 2048 extra bytes plus 2048 bytes read and 2048 written before block 32. Never cast a byte page to lanes.</p><ol><li>At block 0 request bytes [4096,6144) from a pinned 8192-byte object. Check offset ≤ size and length ≤ size − offset, destination extent, permissions, granularity and coherent isolation. For a 512-byte logical sector this spans sectors 8–11. Reserve completion capacity. One pending return grants B. A second request against the full queue returns busy without taking its buffer. Retry only on a later admitted turn.</li><li>HAL acquires the descriptor and starts one range. A 32-bit transfer engine could use 512 beats on an eligible path. Hardware needing several segments uses a bounded prepared chain or explicitly budgeted service. No application turn per 64 bytes. PB continues from A. At block 4 a single observation may still return pending.</li><li>On the compatible direct path suppose the device finishes by block 12. The IRQ records completion and defers bounded work. HAL confirms final peripheral status, last DMA access, exact extent and required synchronization before publishing a terminal result. At block 13 the matching collect returns done with 2048 bytes. The device loan ends. Check session, asset revision and target interval, then publish B with release ordering. PB acquires it for block 32. Keep A pinned until every reader returns ownership. Reading storage early never advances the audio clock.</li><li>Alternative trace: removal after 512 bytes. Invalidate admission and suppress delivery. Keep B inaccessible even if a timeout fires. After confirmed quiescence collect failed with removal reason and 512 bytes of progress, zero usable bytes. Restore empty before reuse or stop and re-prime. Drain old session 7 even after invalidation. Its ticket cannot retire session 8. Without a retirement proof quarantine B and fault conflicting work. A late successful completion after cancellation must also drain once without starting stale audio.</li></ol><p>Quiesce chained transfers and late IRQs before reuse. Budget a 2048-byte clear on failure or stop and re-prime. Store and Screen use distinct ticket types even when both issue (7,0,1). Each remains bound to its owner and queue. A dedicated cell can use lifetime alone if stale references cannot exist.</p><p>Only exact successful reads publish here. A write reports known progress or explicit uncertainty before reuse. Reconcile partial effects before retry. A separate barrier establishes durability when supported. A coupled grant stays private until D04 commit. An already transmitted byte cannot be recalled.</p><h2>Audio and communications · no shared wait</h2><p>At t=100 a filter reads completed mono block 99 (slot 3 of eight) and prepares 102 (slot 6). Choose H=4, F=3. If 99 is missing, report the gap and use a separate zero lane. Do not touch the live RX range. A stereo pair shares the intended interval and publication when bound as a group. Unrelated lanes continue. If TX misses its fetch cutoff, the adapter needs an independent fallback ready in time or the profile fails admission. The nominal TX lead is 1⅓ ms before producer and FIFO demands. Bound callback bursts and clock drift. Freeze grants through the first conflicting edit under D01.</p><p>The MIDI adapter still closes its D02 window at the configured cut. Ten Note Ons occupy 40 event bytes, with no sample timestamps at HAL. The next interval can be empty. Ordered releases and separate CDC RX and TX cursors continue even if storage is busy. Charge worst packet parsing and detach recovery. USB packets and callback periods may split or span blocks. TDM preserves source interval into receiver-local memory. Neither transport defines an extra family.</p><h2>Pixel output · one dirty tile</h2><p>Bind a 240 × 240 RGB565 surface, top left origin, native 16-bit pixel words with HAL wire byte order. A tightly packed 16 × 8 tile at (32,16) has stride 32 bytes and extent 256 bytes. Validate geometry before the grant. For an embedded tile with parent stride 480, the covered byte span is 7 × 480 + 32 = 3392 bytes. Reserve the coherent rows and any touched padding. Use bounded row transfers or staging, never treat the parent rectangle as tightly packed.</p><p>The 3392-byte span carries only eight 32-byte rows. Without hardware stride, budget eight row submissions and completions or pack 256 bytes. Never send the gaps. Allow one writer per overlapping sink rectangle through the device effect milestone. Parallel transfers need disjoint targets or proved effect ordering. Disjoint sources alone do not suffice.</p><p>On pending freeze the source. On busy retain dirtiness and retry later. Collect done only after the declared sink transfer completes. That does not establish visible scanout. Repaint from the latest image after partial failure or cancellation and confirmed quiescence. A superseding frame may replace an unsubmitted local draft. Every accepted grant still retires. OLED page packing, strips and matrices use prepared geometry. APC feedback travels via MIDI.</p><h2>Control I/O · normalized reports</h2><p>One aligned batch at the selected effective block carries a count and ordered records. Bind channel numbers to immutable meanings per session. The example admits five normal records and reserves two release positions in the same array. One four-byte count plus seven records costs 88 bytes, rounded to 128. Every reader accepts up to seven. Validate the entire report against remaining normal room before changing held state. At offset 5 button 0 goes down and encoder 1 moves −2 detents. Axis 2 clips high at 6. Contact 3 begins at (120,800) at 7. CV 4 reports −500000 µV at 8. HAL owns calibration. For an absolute axis use inclusive limits, clip then floor linear scaling to 0…65535. For CV apply the bound calibration revision, including polarity. Never label uncalibrated ADC counts as voltage.</p><p>If a sixth report overflows at 9, reject it whole. Append synthetic releases for 0 and 3 at 9 after any accepted ties, preserving last contact position. Publish the seven-record batch once. Deliver terminal loss once via session status after those records. Size the tail for simultaneous held state across intervals, even a button pressed in an earlier batch. At or after closure leave the published five untouched and reserve the next eligible batch for the two releases at offset zero. Bound delivery through shutdown, retain the old session until drained and prevent overtaking. Charge five channel checks if scanning this whole input map, seven reader visits and terminal notification plus rejected raw work. Drop old-session reports, invalidate continuous readings and require fresh state. Do not center an axis by invention. On a separate output a gate rises then falls at offset 12. Preserve both in order. Admit a physical sink only if it can meet the declared edge spacing and timing. A sampled boolean alone cannot represent that sequence.</p><p>A valid empty output batch holds level. A missed batch does not. Suppose a rise at frame 31 loses its scheduled fall when the next batch misses cutoff. Close grants immediately, cancel revocable queued edges and independently drive toward safe low. If an irrevocable high can still fire at 33, the final confirmed low must follow it, for example by frame 34. This illustrative two-frame deadline from frame 32 requires a proven queue bound, drain and hardware confirmation. Reject strict use without that guarantee. Report unreachable if the device disappears. Never wait for the control consumer to drain before starting safety work.</p><h2 id="circuit">Admission and Circuit profiles</h2><p>At 48 kHz the 32-frame period is 666⅔ µs. A 2 KiB mono buffer covers 32 periods (21⅓ ms), stereo interleaved covers 16. The example needs 96000 payload bytes/s plus overhead. Admit worst delay from request eligibility through queueing, device, publication, observation and handoff before the first fetch, plus retirement before reuse. Sustained service must cover drain. At 150 MHz each core has 100000 cycles per block for all work. Charge each bounded call, IRQ, deferred work, cache operations and interference once. Two pages occupy 4096 bytes but only one supplies ready lead during refill. The archived R279 gap of 39112 µs would consume 58.668 blocks, requiring 59 ready blocks before margins. This stress comparison cannot bound a new provider. Prove repeated refill and return of the previous page through its last reader before reuse. A wire FIFO can need service sooner than a PB deadline. No fixed latency follows from the trace. Preload, use an admitted miss policy or reject.</p><p>Circuit Tracks and Rhythm use the same prepared ranges. At 120 BPM the R200 fixture hits lane A at 0, 3000 and 7000 frames, repeated 12000 later. At block 218 offset 24 apply automation and the flip before the final eight samples. A validated empty slot cuts to silence. A failed lookup or full queue cannot install an empty map. A late range causes a reported miss and safe silence, never a stale attack. Keep B alive through 24000 frames and Tracks chords polyphonic. Protect replacements from late releases.</p><p>For a scene boundary pin outgoing tails and incoming assets through their last readers. Before committing, bound simultaneous fills, release and choke bursts, control ties and both scenes’ SRAM. If two independent fills require one cell at once, serialize ahead with proven lead or reject the coupled transition. A 31/32 microstep may need both typed ranges ready before consecutive fetches, including decode time. At 7000 the old hit supplies 24 frames in block 218, then the replacement or silence supplies eight. Keep seeded decisions, file parsing, preservation and restricted export outside HAL. The unrestricted profile stays intact.</p><h2>Checks and limits</h2><p>Syntax and assertions passed with the pinned sibling headers, GCC 12.2, Clang 14 and Arm GNU 12.2.1.</p><pre tabindex="0">c++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only examples.cpp
+clang++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only examples.cpp
+arm-none-eabi-g++ -mcpu=cortex-m0plus -mthumb -std=c++17 -Wall -Wextra -Werror -fsyntax-only examples.cpp
+arm-none-eabi-g++ -mcpu=cortex-m33 -mthumb -std=c++17 -Wall -Wextra -Werror -fsyntax-only examples.cpp</pre><p>No driver, hardware wiring, register map, queue implementation, storage policy engine or provider execution. DMA, native four-bit SD, PC/WASM parity, SRAM fit and physical deadlines remain unqualified.</p><p>Approved source revision <code>9415cceb8a933ab47547b7fe53e781862e72c3ff</code></p><h2 id="header">contract.hpp</h2><pre tabindex="0"><code>#pragma once
+#include &lt;cstdint&gt;
+
+namespace minimidi::d05 {
+// D05 source contract. Bind applicable D01 extent, owner,
+// cadence, cutoff and loss policy. Derive PB length and MIDI capacity.
+// Replaceable endpoints use stable IDs and fresh sessions shared where
+// detach is joint. HAL owns electrical format, pacing, IRQ, PIO,
+// DMA, cache work, staging and device completion. No wire ABI here.
+// Prepare cores, clocks, pins, buses, channel/IRQ priorities, descriptors,
+// addressability, alignment, memory banks and finite work offline. Reject
+// conflicts or unproved strict deadlines. MCU PB path in internal SRAM.
+//
+// Communication: D02 short MIDI windows and separate byte rings unchanged.
+// Keep RX/TX progress independent. Bound raw ingress even on invalid data.
+// Audio: D01 mono signed PCM16 tracks, 32 frames per block per lane.
+// Bind aligned lane groups, completed RX and writable future TX by epoch
+// and intended absolute interval. Convert packet sizes/formats in HAL.
+// Publish each complete group once. On miss report gap, use declared safe
+// fallback (independent silence on output), never relabel stale samples.
+//
+// Control: per-session ordered batch, prepared capacity, uint32 count and
+// contiguous prefix. D01 lifetime. One aligned 32-frame interval per batch,
+// offsets 0..31 nondecreasing, ties in report order. Each channel binds
+// one kind, unit, calibration and direction. No musical interpretation.
+// x: button/gate 0 up or 1 down, signed relative counts or detents,
+// absolute axis 0..65535, calibrated CV in signed microvolts. Contacts
+// use x,y in 0..65535 with active flag (first active down, then moves,
+// inactive up at last position). y otherwise zero. Flags: bit 0 contact
+// active, bit 1 clipped, bit 2 synthetic, others zero. Same values for
+// supported outputs. HAL applies declared limits and safe idle on loss.
+struct Control {
+    std::int32_t x, y;
+    std::uint16_t channel;
+    std::uint8_t offset, flags;
+};
+static_assert(sizeof(Control) == 12);
+// Publish complete batch under D01. Check count &lt;= capacity before access.
+// Validate channels, offsets, flags, ranges and room before accepting a
+// report. Empty count valid. Preserve edges and deltas. Fold active-low
+// wiring in HAL. Absolute axes clip then floor linear scaling from bound
+// inclusive limits. Bind contact IDs to channels until release. Reject
+// uncalibrated voltage bindings. Keep continuous validity per session.
+// Input: one count, normal limit plus reserved tail for every possible
+// held release across batches. All readers admit the total. Check whole
+// reports against normal room before any state change. On overflow or
+// detach close ingress. In the open batch append synthetic releases after
+// the accepted prefix at the effective loss offset, after accepted ties,
+// in channel order with last contact positions. At or after closure use
+// offset zero of the next eligible batch before any new input. Never
+// amend published data. Publish once with terminal session status ordered
+// after releases. Invalidate continuous state at loss. Keep old-session
+// drain ownership through retirement even on shutdown. Bound raw work,
+// scans, delivery and drain. Reprime only after cleanup. Reject unbounded
+// recovery or insufficient reserved storage.
+//
+// Output: valid empty holds levels, emits no edges or deltas. Missing at
+// cutoff or session loss triggers HAL safe idle independent of input drain.
+// Stop grants, suppress revocable edges, account for irrevocable effects
+// before final idle. Prevent stale reassertion. Bound queue depth, drain,
+// idle and confirmation. Report unreachable if confirmation impossible.
+// Reject strict paths lacking edge timing or idle guarantees.
+//
+// Pixels: bind surface geometry, byte stride, packing, channel order and
+// origin offline. Validate row extent and destination bounds without wrap.
+// Submit whole surface or bounded tile to its sink.
+// Freeze source through retirement. Never silently replace dirty tiles.
+// Serialize overlapping sink writes through ordered device effects.
+// Never send stride padding. On partial failure report and repaint from
+// the current image after quiescence.
+// Storage: typed read, write, copy or barrier against prepared resources.
+// Validate permissions, byte offsets and lengths without overflow, both
+// endpoints, overlap, geometry and lifetime. Direct loads where qualified.
+// Exact bytes do not establish typed readiness. For direct PCM prove
+// live typed arrays, compatible signed encoding, packing, channel and
+// byte order, extent, alignment, visibility and disposable RX at setup.
+// Otherwise decode into live typed storage before publishing. Charge
+// staging through last read and conversion before demand or reject.
+// Separate transfer from persistence. Flash installation outside live PB.
+//
+// Physical wire deadlines hold independently of PB and RR scheduling.
+// Deferred storage and pixel work uses D04 submit/collect exactly. No
+// ticket per audio sample, control or MIDI event. Pair deferred identity
+// with issuing queue and owner. Pinned unique lifetime may suffice.
+// Submit one useful range
+// or bounded prepared chain. Return pending on grant, busy or invalid
+// without mutation. D04 coupled commit applies. Run DMA autonomously
+// where supported. Otherwise admit bounded independent service chunks.
+// Collect on later eligible service: pending retains, invalid touches
+// nothing. Done/failed retire once after last device and CPU use. Report
+// exact extent or explicit uncertainty, reason and effects before reuse.
+// Only validated done data may become ready under D01. For exact reads
+// short is failed. No blind replay. IRQ alone proves neither safe reuse
+// nor wire delivery. Bind the required completion milestone per operation.
+//
+// Protect coherent ranges including cache lines. Order publication and
+// reverse completion per D01. Stage if direct RX is not disposable.
+// On cancellation/removal stop grants, suppress obsolete delivery, keep
+// a drain owner and isolate ranges through confirmed quiescence. Recover
+// failed RX before exposure. Quarantine if retirement cannot be proved.
+// Budget CPU submission, bounded IRQ/deferred service and collection,
+// device stalls, bus contention, wire lead and first conflicting reuse.
+// Never wait or spin in live calls. No fixed latency from queue depth.
+} // namespace minimidi::d05
+</code></pre><h2 id="examples">examples.cpp</h2><pre tabindex="0"><code>#include &quot;contract.hpp&quot;
+#include &quot;../../D01/final/contract.hpp&quot;
+#include &quot;../../D02/final/contract.hpp&quot;
+#include &quot;../../D04/final/contract.hpp&quot;
+using namespace minimidi;
+using U = std::uint32_t;
+
+using Lane = std::int16_t[32];
+struct alignas(64) Page { Lane lanes[32]; }; // live mono samples
+static_assert(alignof(Page)==64 &amp;&amp; sizeof(Page)==2048);
+using Tile = std::uint16_t[8][16];
+static_assert(sizeof(Page)==32*sizeof(Lane) &amp;&amp; sizeof(Tile)==256);
+
+// Example D04 provider signatures. One prepared object and sink per
+// binding. Each ticket belongs to the issuing queue, never a global handle.
+struct Store;
+struct Screen;
+struct ReadTicket { U session, slot, generation; };
+struct PaintTicket { U session, slot, generation; };
+struct Report { U reason, bytes; }; // UINT32_MAX means unknown here
+extern &quot;C&quot; {
+    U read_exact(Store*, U offset, Page*, ReadTicket*) noexcept;
+    U collect_read(Store*, ReadTicket, Report*) noexcept;
+    U paint(Screen*, const Tile*, PaintTicket*) noexcept; // fixed origin
+    U collect_paint(Screen*, PaintTicket, Report*) noexcept;
+}
+
+// Separate turns. Destination is caller-owned disposable static storage.
+// On pending keep ticket and storage. No collection loop inside PB.
+U start(Store&amp; s, Page&amp; inactive, ReadTicket&amp; t) {
+    return read_exact(&amp;s,4096,&amp;inactive,&amp;t);
+}
+U observe(Store&amp; s, ReadTicket t, Report&amp; result) {
+    return collect_read(&amp;s,t,&amp;result);
+}
+U display(Screen&amp; s, const Tile&amp; fixed_tile, PaintTicket&amp; t) {
+    return paint(&amp;s,&amp;fixed_tile,&amp;t);
+}
+U display_turn(Screen&amp; s, PaintTicket t, Report&amp; r) {
+    return collect_paint(&amp;s,t,&amp;r);
+}
+// Expected statuses for a single occupied cell and a second submission.
+constexpr U submit[]{d04::pending,d04::busy};
+constexpr U collect[]{d04::pending,d04::done};
+constexpr Report success{0,2048}, removed{1,512};
+static_assert(submit[1]==d04::busy &amp;&amp; collect[1]==d04::done);
+static_assert(success.bytes==sizeof(Page) &amp;&amp; removed.bytes&lt;sizeof(Page));
+constexpr ReadTicket old{7,0,1}, rebound{8,0,1};
+static_assert(old.session!=rebound.session);
+
+// PB at t=100. Timing, ownership and lane readiness already established.
+// MIDI is independent of audio. No storage or display checks here.
+void process(const Lane&amp;, Lane&amp;);
+void route(const d02::Window&amp;);
+void tick(Lane (&amp;rx)[8], Lane (&amp;tx)[8], const d02::Window&amp; midi) {
+    process(rx[d01::slot(100,-1,7)],tx[d01::slot(100,2,7)]);
+    route(midi);
+}
+static_assert(d01::slot(100,-1,7)==3 &amp;&amp; d01::slot(100,2,7)==6);
+
+// Input channels 0 button, 1 detents, 2 axis, 3 touch, 4 calibrated CV.
+// Preserve both gate edges on output even at one offset.
+constexpr d05::Control input[]{
+    {1,0,0,5,0}, {-2,0,1,5,0}, {65535,0,2,6,2},
+    {120,800,3,7,1}, {-500000,0,4,8,0}
+};
+// Unpublished prefix, then reserved recovery tail under ONE count.
+struct Batch { U count; d05::Control records[7]; };
+constexpr Batch closed{7,{input[0],input[1],input[2],input[3],input[4],
+                          {0,0,0,9,4},{120,800,3,9,4}}};
+static_assert(sizeof(Batch)==88 &amp;&amp; closed.count==7);
+// Alternative: loss at closure. Held state from the previous batch.
+constexpr Batch following{2,{{0,0,0,0,4},{120,800,3,0,4}}};
+static_assert(following.records[1].offset==0);
+constexpr d05::Control gate[]{{1,0,0,12,0},{0,0,0,12,0}};
+static_assert(input[1].x==-2 &amp;&amp; closed.records[6].y==input[3].y);
+static_assert(gate[0].offset==gate[1].offset &amp;&amp; gate[0].x!=gate[1].x);
+static_assert(7000/32==218 &amp;&amp; 7000%32==24);
+
+// PCM16 little-endian bytes FE FF encode -2. Opposite native order
+// would interpret these same bytes as -257. Decode before publication.
+static_assert(0xfffe - 65536 == -2 &amp;&amp; 0xfeff - 65536 == -257);
+static_assert(sizeof(Page)/sizeof(std::int16_t)==1024);
+static_assert(removed.bytes &lt; sizeof(Page)); // failed exact RX, no PCM
+
+// Independent output trace: rise at 31, missing next batch. A previously
+// armed irrevocable high must finish before the final idle low.
+constexpr d05::Control rise{1,0,0,31,0};
+constexpr U last_armed_frame=33, confirmed_idle_frame=34;
+static_assert(rise.offset==31 &amp;&amp; last_armed_frame&lt;confirmed_idle_frame);
+static_assert(7*480+32==3392 &amp;&amp; 8*32==sizeof(Tile));
+</code></pre></main></html>
