@@ -15,5 +15,7 @@ fi
 cp -R web/. dist/
 mkdir -p dist/r196
 cp r196/index.html dist/r196/
+mkdir -p dist/r223
+cp r223/index.html dist/r223/
 if [ -d artifacts ]; then cp -R artifacts dist/; fi
 python3 tools/standalone.py
