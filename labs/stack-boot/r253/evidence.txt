@@ -1,0 +1,17 @@
+RP2040 4096 20001000 792
+RP2040 65536 20018000 792
+RP2350 4096 20001000 780
+RP2350 65536 20018000 780
+Refused gpio overlap at 5 · panel / bus
+Refused pioSM overlap at 0 · panel / bus
+Refused dma overlap at 0 · voice / bus
+Refused sram overlap at 4160 · voice / bus
+Refused missing provider bus
+Refused dependency cycle voice
+Refused no compatible linked SRAM placement
+Refused performance.entries[1].needs.psram: resource absent
+Refused voice exhausted dma
+Refused panel invalid gpio range
+Refused bus invalid sram range
+Exact fit, one byte short, automatic GPIO, expanded PSRAM, closure and independent nodes passed
+Served index, six Node/browser plans, six refusals, stale plan clearing and Labs link passed

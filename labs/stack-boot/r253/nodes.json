@@ -1,0 +1,191 @@
+[
+  {
+    "id": "Alpha",
+    "profile": {
+      "schema": 1,
+      "board": {
+        "model": "RP2040",
+        "sram": 270336,
+        "psram": 0,
+        "gpio": 30,
+        "dma": 12,
+        "pioSM": 8
+      },
+      "performance": {
+        "rate": 48000,
+        "frames": 32,
+        "entries": [
+          {
+            "id": "voice",
+            "kind": "PB",
+            "needs": {
+              "sram": 2048,
+              "dma": 1
+            }
+          },
+          {
+            "id": "panel",
+            "kind": "RR",
+            "needs": {
+              "gpio": 2,
+              "pioSM": 1
+            }
+          },
+          {
+            "id": "bus",
+            "kind": "Callable",
+            "needs": {
+              "gpio": 1,
+              "pioSM": 1,
+              "dma": 1,
+              "sram": 512
+            }
+          }
+        ]
+      }
+    },
+    "roots": [
+      "voice"
+    ],
+    "reserve": 4096,
+    "providers": {
+      "voice": {
+        "core": 1,
+        "requires": [
+          "panel",
+          "bus"
+        ],
+        "fixed": {
+          "dma": [
+            1
+          ]
+        }
+      },
+      "panel": {
+        "core": 0,
+        "requires": [
+          "bus"
+        ],
+        "fixed": {
+          "gpio": [
+            2,
+            3
+          ],
+          "pioSM": [
+            1
+          ]
+        }
+      },
+      "bus": {
+        "core": 0,
+        "requires": [],
+        "fixed": {
+          "gpio": [
+            5
+          ],
+          "pioSM": [
+            0
+          ],
+          "dma": [
+            0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "Delta",
+    "profile": {
+      "schema": 1,
+      "board": {
+        "model": "RP2350",
+        "sram": 532480,
+        "psram": 8388608,
+        "gpio": 30,
+        "dma": 16,
+        "pioSM": 12
+      },
+      "performance": {
+        "rate": 48000,
+        "frames": 32,
+        "entries": [
+          {
+            "id": "voice",
+            "kind": "PB",
+            "needs": {
+              "sram": 2048,
+              "dma": 1
+            }
+          },
+          {
+            "id": "panel",
+            "kind": "RR",
+            "needs": {
+              "gpio": 2,
+              "pioSM": 1,
+              "psram": 8192
+            }
+          },
+          {
+            "id": "bus",
+            "kind": "Callable",
+            "needs": {
+              "gpio": 1,
+              "pioSM": 1,
+              "dma": 1,
+              "sram": 512
+            }
+          }
+        ]
+      }
+    },
+    "roots": [
+      "voice"
+    ],
+    "reserve": 65536,
+    "providers": {
+      "voice": {
+        "core": 1,
+        "requires": [
+          "panel",
+          "bus"
+        ],
+        "fixed": {
+          "dma": [
+            1
+          ]
+        }
+      },
+      "panel": {
+        "core": 0,
+        "requires": [
+          "bus"
+        ],
+        "fixed": {
+          "gpio": [
+            2,
+            3
+          ],
+          "pioSM": [
+            1
+          ]
+        }
+      },
+      "bus": {
+        "core": 0,
+        "requires": [],
+        "fixed": {
+          "gpio": [
+            5
+          ],
+          "pioSM": [
+            0
+          ],
+          "dma": [
+            0
+          ]
+        }
+      }
+    }
+  }
+]

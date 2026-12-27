@@ -1,0 +1,375 @@
+{
+  "format": "miniMIDI.ALLOC/1",
+  "nodes": [
+    {
+      "id": "Alpha",
+      "board": {
+        "model": "RP2040",
+        "sram": 270336,
+        "psram": 0,
+        "gpio": 30,
+        "dma": 12,
+        "pioSM": 8
+      },
+      "cpu": "cortex-m0plus",
+      "rate": 48000,
+      "frames": 32,
+      "entries": [
+        {
+          "id": "bus",
+          "kind": "Callable",
+          "needs": {
+            "sram": 512,
+            "gpio": 1,
+            "dma": 1,
+            "pioSM": 1
+          },
+          "core": 0,
+          "requires": [],
+          "placement": {
+            "gpio": [
+              5
+            ],
+            "pioSM": [
+              0
+            ],
+            "dma": [
+              0
+            ],
+            "sram": 6144
+          }
+        },
+        {
+          "id": "panel",
+          "kind": "RR",
+          "needs": {
+            "gpio": 2,
+            "pioSM": 1
+          },
+          "core": 0,
+          "requires": [
+            "bus"
+          ],
+          "placement": {
+            "gpio": [
+              2,
+              3
+            ],
+            "pioSM": [
+              1
+            ]
+          }
+        },
+        {
+          "id": "voice",
+          "kind": "PB",
+          "needs": {
+            "sram": 2048,
+            "dma": 1
+          },
+          "core": 1,
+          "requires": [
+            "panel",
+            "bus"
+          ],
+          "placement": {
+            "dma": [
+              1
+            ],
+            "sram": 4096
+          }
+        }
+      ],
+      "regions": {
+        "sram": [
+          {
+            "start": 0,
+            "end": 4096,
+            "owner": "bootstrap"
+          },
+          {
+            "start": 4096,
+            "end": 6144,
+            "owner": "voice"
+          },
+          {
+            "start": 6144,
+            "end": 6656,
+            "owner": "bus"
+          }
+        ],
+        "psram": [],
+        "gpio": [
+          {
+            "start": 5,
+            "end": 6,
+            "owner": "bus"
+          },
+          {
+            "start": 2,
+            "end": 3,
+            "owner": "panel"
+          },
+          {
+            "start": 3,
+            "end": 4,
+            "owner": "panel"
+          }
+        ],
+        "dma": [
+          {
+            "start": 0,
+            "end": 1,
+            "owner": "bus"
+          },
+          {
+            "start": 1,
+            "end": 2,
+            "owner": "voice"
+          }
+        ],
+        "pioSM": [
+          {
+            "start": 0,
+            "end": 1,
+            "owner": "bus"
+          },
+          {
+            "start": 1,
+            "end": 2,
+            "owner": "panel"
+          }
+        ]
+      },
+      "image": {
+        "path": "R234/out/cortex-m0plus-context-20001000.json",
+        "sha256": "5bee3fb56ed49fdfe67ec29eac1737726735e8bd32eea297fb63bc075fef1009",
+        "cpu": "cortex-m0plus",
+        "source": "7bcdd2db84f3343bfcd218162df9d0d105132d91420e2827fa5997e402883846",
+        "base": 536875008,
+        "bytes": 792,
+        "symbols": {
+          ".text": 536875008,
+          ".entry.amp": 536875276,
+          ".rodata": 536875346,
+          ".data": 536875364,
+          ".bss": 536875368,
+          ".port": 536875372,
+          "state": 536875400,
+          "A": 536875540,
+          "B": 536875668,
+          "table": 536875796,
+          "port234": 536875373,
+          "blocks213": 536875368,
+          "init213": 536875033,
+          "pulse213": 536875053,
+          "step213": 536875364,
+          "stop213": 536875009,
+          "wave213": 536875346,
+          "envelope": 536875277
+        },
+        "bind": [
+          {
+            "address": 536875796,
+            "hex": "14120020"
+          }
+        ],
+        "lifecycle": [
+          "init213"
+        ],
+        "pb": "port234",
+        "stop": "stop213"
+      },
+      "qualified": false
+    },
+    {
+      "id": "Delta",
+      "board": {
+        "model": "RP2350",
+        "sram": 532480,
+        "psram": 8388608,
+        "gpio": 30,
+        "dma": 16,
+        "pioSM": 12
+      },
+      "cpu": "cortex-m33",
+      "rate": 48000,
+      "frames": 32,
+      "entries": [
+        {
+          "id": "bus",
+          "kind": "Callable",
+          "needs": {
+            "sram": 512,
+            "gpio": 1,
+            "dma": 1,
+            "pioSM": 1
+          },
+          "core": 0,
+          "requires": [],
+          "placement": {
+            "gpio": [
+              5
+            ],
+            "pioSM": [
+              0
+            ],
+            "dma": [
+              0
+            ],
+            "sram": 65536
+          }
+        },
+        {
+          "id": "panel",
+          "kind": "RR",
+          "needs": {
+            "psram": 8192,
+            "gpio": 2,
+            "pioSM": 1
+          },
+          "core": 0,
+          "requires": [
+            "bus"
+          ],
+          "placement": {
+            "gpio": [
+              2,
+              3
+            ],
+            "pioSM": [
+              1
+            ],
+            "psram": 0
+          }
+        },
+        {
+          "id": "voice",
+          "kind": "PB",
+          "needs": {
+            "sram": 2048,
+            "dma": 1
+          },
+          "core": 1,
+          "requires": [
+            "panel",
+            "bus"
+          ],
+          "placement": {
+            "dma": [
+              1
+            ],
+            "sram": 98304
+          }
+        }
+      ],
+      "regions": {
+        "sram": [
+          {
+            "start": 0,
+            "end": 65536,
+            "owner": "bootstrap"
+          },
+          {
+            "start": 98304,
+            "end": 100352,
+            "owner": "voice"
+          },
+          {
+            "start": 65536,
+            "end": 66048,
+            "owner": "bus"
+          }
+        ],
+        "psram": [
+          {
+            "start": 0,
+            "end": 8192,
+            "owner": "panel"
+          }
+        ],
+        "gpio": [
+          {
+            "start": 5,
+            "end": 6,
+            "owner": "bus"
+          },
+          {
+            "start": 2,
+            "end": 3,
+            "owner": "panel"
+          },
+          {
+            "start": 3,
+            "end": 4,
+            "owner": "panel"
+          }
+        ],
+        "dma": [
+          {
+            "start": 0,
+            "end": 1,
+            "owner": "bus"
+          },
+          {
+            "start": 1,
+            "end": 2,
+            "owner": "voice"
+          }
+        ],
+        "pioSM": [
+          {
+            "start": 0,
+            "end": 1,
+            "owner": "bus"
+          },
+          {
+            "start": 1,
+            "end": 2,
+            "owner": "panel"
+          }
+        ]
+      },
+      "image": {
+        "path": "R234/out/cortex-m33-context-20018000.json",
+        "sha256": "1901cf07c6e7a6f0b895e634e5f26877f5a251ebcc3eaa94b2e878548fea2047",
+        "cpu": "cortex-m33",
+        "source": "7bcdd2db84f3343bfcd218162df9d0d105132d91420e2827fa5997e402883846",
+        "base": 536969216,
+        "bytes": 780,
+        "symbols": {
+          ".text": 536969216,
+          ".entry.amp": 536969480,
+          ".rodata": 536969544,
+          ".data": 536969560,
+          ".bss": 536969564,
+          ".port": 536969568,
+          "state": 536969596,
+          "A": 536969736,
+          "B": 536969864,
+          "table": 536969992,
+          "port234": 536969569,
+          "blocks213": 536969564,
+          "init213": 536969243,
+          "pulse213": 536969261,
+          "step213": 536969560,
+          "stop213": 536969217,
+          "wave213": 536969544,
+          "envelope": 536969481
+        },
+        "bind": [
+          {
+            "address": 536969992,
+            "hex": "08820120"
+          }
+        ],
+        "lifecycle": [
+          "init213"
+        ],
+        "pb": "port234",
+        "stop": "stop213"
+      },
+      "qualified": false
+    }
+  ]
+}
