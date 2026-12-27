@@ -1,0 +1,8 @@
+{
+  "stage":"D04-refine",
+  "outcome":"ready",
+  "inputs":{
+    "D04-planner-1":"851476cea7b3db58be65424875685a74e123b7ae",
+    "D04-runtime-1":"54de7a891d93d1d661805bcdb9ba493cda96cc49"
+  }
+}
