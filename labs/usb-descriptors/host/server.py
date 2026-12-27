@@ -19,6 +19,10 @@ from run import ROOT, run
 from studio import AUDIO, PCM, midi, route, voice
 
 FILES = {
+    "/circuit/": "r198/site/index.html",
+    "/circuit/index.html": "r198/site/index.html",
+    "/circuit/controller.html": "r198/site/controller.html",
+    "/circuit/exchange.html": "r198/site/exchange.html",
     "/": "web/index.html",
     "/sound.js": "web/sound.js",
     "/music.js": "web/music.js",
