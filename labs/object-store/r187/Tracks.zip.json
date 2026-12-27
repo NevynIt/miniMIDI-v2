@@ -1,0 +1,3020 @@
+[
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/.DS_Store",
+    "kind": "mac",
+    "size": 12292,
+    "sha256": "3a2b1f3b11d49084460fde005e84b62cc3cbacbb7686b76452bae18d2f67d222"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/00_HouseKickA3.wav",
+    "kind": "wav",
+    "size": 96046,
+    "sha256": "1aeccc5ee4d1e3be2260f3f6876ffef5032f1ca1afafd9db422678976e46b6fd",
+    "slot": 0,
+    "frames": 48001,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/01_HouseKickB1.wav",
+    "kind": "wav",
+    "size": 22648,
+    "sha256": "89b4eb8424c866dee64677f35397d82a2930c0cd9f0caca077485fee813b9187",
+    "slot": 1,
+    "frames": 11302,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/02_HouseSnareA3.wav",
+    "kind": "wav",
+    "size": 28336,
+    "sha256": "168eb9013a32b3dc9e7da64b891c743bcca65e29a98c85b82b31b01912c185bd",
+    "slot": 2,
+    "frames": 14146,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/03_HouseSnareB3.wav",
+    "kind": "wav",
+    "size": 27936,
+    "sha256": "89b89e2f4d8e4a62fb98a5e3ed785048e47714e50d9a346ad9e1bc22acdafc6a",
+    "slot": 3,
+    "frames": 13946,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/04_HouseHHA3.wav",
+    "kind": "wav",
+    "size": 18780,
+    "sha256": "365b3ad2cca829c39d98d64829fb3df0842a4edcdbd066895d0bc29925e0edf6",
+    "slot": 4,
+    "frames": 9368,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/05_HouseHHB1.wav",
+    "kind": "wav",
+    "size": 18994,
+    "sha256": "2a5fca8ef067cd43e1117d957fc4227b4b4d988d6531e12ff9092314a56db971",
+    "slot": 5,
+    "frames": 9475,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/06_HouseOHHA1.wav",
+    "kind": "wav",
+    "size": 52096,
+    "sha256": "ed734c85ff97b967ad8881fd79b5b387ef4d56fa9f58b602a1665a2fff79ad69",
+    "slot": 6,
+    "frames": 26026,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/07_HouseOHHB2.wav",
+    "kind": "wav",
+    "size": 83652,
+    "sha256": "ce3102634aedb94383d342ec047bb463d4c17c3dfd89df306a4b26baefa1cf86",
+    "slot": 7,
+    "frames": 41804,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/08_HousePercA1.wav",
+    "kind": "wav",
+    "size": 35774,
+    "sha256": "8c2343e18642e6fa7814e980ce18c8fb27fe460d2b938d9c90cbb1af3f92fc6a",
+    "slot": 8,
+    "frames": 17865,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/09_HousePercB3.wav",
+    "kind": "wav",
+    "size": 21202,
+    "sha256": "5c9a3a96ea7e3ac430db19224b981073802c1a34cce70977a007d4ae7951c58d",
+    "slot": 9,
+    "frames": 10579,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/10_HousePercC3.wav",
+    "kind": "wav",
+    "size": 19098,
+    "sha256": "be9f551bb99fd02dab8fc6ea1f19e1f88bd6ae3d1d97cc8d583ebb54cc70de0d",
+    "slot": 10,
+    "frames": 9527,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/11_HouseClapD1.wav",
+    "kind": "wav",
+    "size": 30180,
+    "sha256": "df88ecf971a51b09d6a8749b61d9f3ce32fa2af861fe0c9e681576e734c72fc1",
+    "slot": 11,
+    "frames": 15068,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/12_HouseBassA2.wav",
+    "kind": "wav",
+    "size": 71932,
+    "sha256": "17cfa2360dd109d47a19837a78eb352046aca5a36fdc96c0a7041b231576049e",
+    "slot": 12,
+    "frames": 35944,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/13_HouseMelB2.wav",
+    "kind": "wav",
+    "size": 69146,
+    "sha256": "b6723071b117633421f834db631db9e761763840708acf9032d7da91f3a25a97",
+    "slot": 13,
+    "frames": 34551,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/14_HouseMelC2.wav",
+    "kind": "wav",
+    "size": 67502,
+    "sha256": "52e4f19e9fe9c35c512f714d0dcf16ddbdf20560fd15110910ad0d4ad0f37d09",
+    "slot": 14,
+    "frames": 33729,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/15_HouseMelcD1.wav",
+    "kind": "wav",
+    "size": 65922,
+    "sha256": "275e37eb15fac9f04c360d1a855e8c94d69f2f1f58bf27235f4eb11017be9606",
+    "slot": 15,
+    "frames": 32939,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/16_TechnoKickA3.wav",
+    "kind": "wav",
+    "size": 68526,
+    "sha256": "6a80d441d40f47014625a65be16020d0733c7273a97a18a8f705cac3f475f8f9",
+    "slot": 16,
+    "frames": 34241,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/17_TechnoKickB2.wav",
+    "kind": "wav",
+    "size": 26642,
+    "sha256": "70d1df4299d366425d28c767eef8f12145ca49d64478bd13b59a13caabef2f6f",
+    "slot": 17,
+    "frames": 13299,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/18_TechnoSnareA3.wav",
+    "kind": "wav",
+    "size": 36124,
+    "sha256": "ca06754048de431b84ea1265545ab3d623bbe472f2900a728601a367968d702d",
+    "slot": 18,
+    "frames": 18040,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/19_TechnoSnareB1.wav",
+    "kind": "wav",
+    "size": 23198,
+    "sha256": "50ac923d6d09185e03d441007951dbd2793062e67abed67e5be6b9cf96384a52",
+    "slot": 19,
+    "frames": 11577,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/20_TechnoHHA3.wav",
+    "kind": "wav",
+    "size": 19556,
+    "sha256": "80a0ed6b5c6188214eb825e57e56bf3b0f0de4b308c6cb3c7b908484d6e87e06",
+    "slot": 20,
+    "frames": 9756,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/21_TechnoHHB1.wav",
+    "kind": "wav",
+    "size": 20330,
+    "sha256": "03d11cf8b18fdb384563429c1865fc059d4141d16027335a69e27e5f6312058d",
+    "slot": 21,
+    "frames": 10143,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/22_TechnoOHHA2.wav",
+    "kind": "wav",
+    "size": 33502,
+    "sha256": "69382c51cccb6f7f9ced35b076f585bd65d91244a9370d391730135a2191d7c4",
+    "slot": 22,
+    "frames": 16729,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/23_TechnoOHHB1.wav",
+    "kind": "wav",
+    "size": 56330,
+    "sha256": "c145d542ddb4d3a2ca93a902bcf84d18ffea88b78de268a04ad2c5de2d59e585",
+    "slot": 23,
+    "frames": 28143,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/24_TechnoClapA3.wav",
+    "kind": "wav",
+    "size": 70606,
+    "sha256": "c31a7898e5beea275d9b434e13c5e5c1719dbefb975004acb2ec1539b46327b8",
+    "slot": 24,
+    "frames": 35281,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/25_TechnoPercB2.wav",
+    "kind": "wav",
+    "size": 52602,
+    "sha256": "5c22dfde2c1b6d2a5147d0c12afe0ea69e0429442df1a15486915df92f2cd8d5",
+    "slot": 25,
+    "frames": 26279,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/26_TechnoPercD2.wav",
+    "kind": "wav",
+    "size": 48730,
+    "sha256": "ea2472550e4770e6e5923385907869415554af33a522f0e561019f93c0fc16f3",
+    "slot": 26,
+    "frames": 24343,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/27_TechnoPercD3.wav",
+    "kind": "wav",
+    "size": 65074,
+    "sha256": "d1cca8fefd06748115f74c1a9a95ef01dd043fa3d3f81376d57da689717c6a5d",
+    "slot": 27,
+    "frames": 32515,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/28_TechnoMelA1.wav",
+    "kind": "wav",
+    "size": 59698,
+    "sha256": "b58b263ead10ec686ccf0daec77b2cf13ae1c66df5f3924a7bc1a4949d6d716a",
+    "slot": 28,
+    "frames": 29827,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/29_TechnoMelB1.wav",
+    "kind": "wav",
+    "size": 51382,
+    "sha256": "ba6e75e8284e9bbe1dc3768c3490b006efa7ba9e7bab2f48e2938b9bb10df0d1",
+    "slot": 29,
+    "frames": 25669,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/30_TechnoMelC1.wav",
+    "kind": "wav",
+    "size": 401872,
+    "sha256": "327feedc3c5beac6b24f297a43f583fa3ef99966a0431dd89874565a39470ab0",
+    "slot": 30,
+    "frames": 200914,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/31_TechnoMelD2.wav",
+    "kind": "wav",
+    "size": 123482,
+    "sha256": "9d979127722b69a88324164f909a8edc3f6d21ddba7375f56c1c28248ffe2b1a",
+    "slot": 31,
+    "frames": 61719,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/32_SWKickA3.wav",
+    "kind": "wav",
+    "size": 29316,
+    "sha256": "e77555aae9fc5c693728c7d93d3a8fece833d0ed42811de661a8e64677a31be8",
+    "slot": 32,
+    "frames": 14636,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/33_SWKickB1.wav",
+    "kind": "wav",
+    "size": 47996,
+    "sha256": "8b385a01ee59f28bb140ba1a8be782a719590c03df5eda97cc2bc2c36c1e1b7f",
+    "slot": 33,
+    "frames": 23976,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/34_SWSnareA3.wav",
+    "kind": "wav",
+    "size": 29024,
+    "sha256": "41ca3f274c3e0530e8284eca7bd700179305b9cbb588d3ccbd2808d938ce29e5",
+    "slot": 34,
+    "frames": 14490,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/35_SWSnareB1.wav",
+    "kind": "wav",
+    "size": 51312,
+    "sha256": "6f0c6bd9ff8e2616775e721cd61d3425e3cb1067c71a2fa75f4c5bc20d85e194",
+    "slot": 35,
+    "frames": 25634,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/36_SWHHA1.wav",
+    "kind": "wav",
+    "size": 22504,
+    "sha256": "3c5b4e2034c66322d8b7c7320333393166a068496e6255c1c5d19cff76259d67",
+    "slot": 36,
+    "frames": 11230,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/37_SWHHB3wav.wav",
+    "kind": "wav",
+    "size": 13520,
+    "sha256": "5f810bd0970087f5450d602c5b8e55b126ba24e71a995785d9163618eceef0a4",
+    "slot": 37,
+    "frames": 6738,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/38_SWOHHA1.wav",
+    "kind": "wav",
+    "size": 44076,
+    "sha256": "0bba50161040bd654593d1d35b12dc761f32219e3f7ed386a47790af3a6bb220",
+    "slot": 38,
+    "frames": 22016,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/39_SW0HHB2.wav",
+    "kind": "wav",
+    "size": 194002,
+    "sha256": "9a92e03ff3fc4ac8006f6e9d24ddfa78e49e554b161715ab925bf72d90318b55",
+    "slot": 39,
+    "frames": 96979,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/40_SWPercA1.wav",
+    "kind": "wav",
+    "size": 22338,
+    "sha256": "171b156197c074e0260bed2d2f8170cc25a0a1945309fd06488c222bce057ca5",
+    "slot": 40,
+    "frames": 11147,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/41_SWPercB3.wav",
+    "kind": "wav",
+    "size": 27930,
+    "sha256": "e1c9e7d3eb3e9eeff48545d90af72cb292ab17491672a9839ed43db58d52af2c",
+    "slot": 41,
+    "frames": 13943,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/42_SWPercC3.wav",
+    "kind": "wav",
+    "size": 44836,
+    "sha256": "d6c4291a8cfdf6886e5e077aeb7bcfdc4e39f7a4841639e9bd0206bd553e8ed6",
+    "slot": 42,
+    "frames": 22396,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/43_SWPercD3.wav",
+    "kind": "wav",
+    "size": 30834,
+    "sha256": "af0e4147cd0f1a763632572c7714810a5cda66d0eaa19f017fdc386aa5758fc0",
+    "slot": 43,
+    "frames": 15395,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/44_SWMelA1.wav",
+    "kind": "wav",
+    "size": 71410,
+    "sha256": "c50ae363e303e38148c0a1dd6e96f75cc5080028fa637a2fd2953cf1aac0a7e1",
+    "slot": 44,
+    "frames": 35683,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/45_SWMelB1.wav",
+    "kind": "wav",
+    "size": 29786,
+    "sha256": "475be9ce84e4e70964ccdf656245a956829a692265254bf3f86349ae3459b707",
+    "slot": 45,
+    "frames": 14871,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/46_SWMelC1.wav",
+    "kind": "wav",
+    "size": 117908,
+    "sha256": "c2aaf9bc6409ca5fc4d3c9efae116da434920ea96d74d1ea2bc77dfc5ea0bea2",
+    "slot": 46,
+    "frames": 58932,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/47_SWMelD1.wav",
+    "kind": "wav",
+    "size": 222234,
+    "sha256": "84ccadd5d9286a421f2abf77047a82fc1549177cd0c5666715fb479cd435c378",
+    "slot": 47,
+    "frames": 111095,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/48_AmKickA1wav.wav",
+    "kind": "wav",
+    "size": 41344,
+    "sha256": "fd0cbe7b2246c7ad9729b599867084d6edea12be97df6e291d4c156a65864e74",
+    "slot": 48,
+    "frames": 20650,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/49_AmKickB1.wav",
+    "kind": "wav",
+    "size": 39868,
+    "sha256": "0af8dc7e5a3cf28e618f4142eb8a0c66fb56e1e33a0a16ca35d2ea3fe41914b8",
+    "slot": 49,
+    "frames": 19912,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/50_AmSnareA1.wav",
+    "kind": "wav",
+    "size": 24026,
+    "sha256": "6db830f49269f4b31708b408a1d7f712f80b9d5dbd706703050e4a186098b836",
+    "slot": 50,
+    "frames": 11991,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/51_AmSnareB1.wav",
+    "kind": "wav",
+    "size": 23622,
+    "sha256": "d9277aa0dd4322db4ab15c46973b375ffac70e7205a3ae96cdcf4eb412866ef6",
+    "slot": 51,
+    "frames": 11789,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/52_AmHHA1.wav",
+    "kind": "wav",
+    "size": 24566,
+    "sha256": "f8edc94609d9e9588fd5b5b27c48a2a2874eead20e3d29b26e1bcbc4f553eb25",
+    "slot": 52,
+    "frames": 12261,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/53_AMHHB2.wav",
+    "kind": "wav",
+    "size": 15044,
+    "sha256": "ad46f69ad9c776982fb631637e9768b7a5c384b858b3a31443107bfb8f42cdd4",
+    "slot": 53,
+    "frames": 7500,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/54_AmOHHA2.wav",
+    "kind": "wav",
+    "size": 36268,
+    "sha256": "b6997cce4be4340840edd7cdc24eefdc6aa1ffce35638798b0a355a236836bfb",
+    "slot": 54,
+    "frames": 18112,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/55_AmOHHB1.wav",
+    "kind": "wav",
+    "size": 58572,
+    "sha256": "7a50eed489784952112a0a912b4ff711dc1a03c36e211932e2617585c2a7116a",
+    "slot": 55,
+    "frames": 29264,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/56_AmPercA1.wav",
+    "kind": "wav",
+    "size": 24096,
+    "sha256": "2939b76816f80df8411d4bd2ff4df9abd9ce1a5f4693a7a0a34ea680c648751f",
+    "slot": 56,
+    "frames": 12026,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/57_AmPercB2.wav",
+    "kind": "wav",
+    "size": 17266,
+    "sha256": "10f2c8565a6604805eb1512ffbba47291de59e2400e12dce169fa864bcf31498",
+    "slot": 57,
+    "frames": 8611,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/58_AmPercC2.wav",
+    "kind": "wav",
+    "size": 50060,
+    "sha256": "928cab92fdaa16c62fe4ee3e9a0f0c81c3c285f858960d914652349f85384c35",
+    "slot": 58,
+    "frames": 25008,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/59_AmPercD2.wav",
+    "kind": "wav",
+    "size": 102030,
+    "sha256": "4e938adb8f88d2170472c5521abc0b988c0740e24d1fe21a5803a37a36d6cfc5",
+    "slot": 59,
+    "frames": 50993,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/60_AmMelA3.wav",
+    "kind": "wav",
+    "size": 200106,
+    "sha256": "ce30da893b3cd7cb489e0180634350a61ef9625e76bff2a09b6157dc8601eae2",
+    "slot": 60,
+    "frames": 100031,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/61_AmMelB3.wav",
+    "kind": "wav",
+    "size": 304320,
+    "sha256": "74173c6354f54104d9782a8f6a0bc403301d68259af01ba98f1a441334602c01",
+    "slot": 61,
+    "frames": 152138,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/62_AmMelC1.wav",
+    "kind": "wav",
+    "size": 179966,
+    "sha256": "b383edc347f8812d2c94e44903389004e2caccf4ce5c46efe8d61c4b5a0e8775",
+    "slot": 62,
+    "frames": 89961,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/PCM/63_AmMelD1.wav",
+    "kind": "wav",
+    "size": 508044,
+    "sha256": "70cd083937d8492282dc0135a8ccc1eee9f865d78757f7ecf687e0d10593dfa3",
+    "slot": 63,
+    "frames": 254000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Patches/00_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "955027fb1f473d6b8fdaa38a726ba33ff17ae50796eb0c02327cae5dc29e1c5d",
+    "slot": 0
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Patches/01_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "44f3a2e33e8f54f6a4f160e9f9495ae329fd1a09652db3e4c2acb82a352fb02b",
+    "slot": 1
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Patches/02_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "e0b40200262822aaabe32479a3874c5796c0d715abeb26bc25a1042509936bba",
+    "slot": 2
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Patches/03_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "c72d03b7d650789afed70d7ae2706f3f7d5fcd20871c87c3c52c73ce8d6aae1a",
+    "slot": 3
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Patches/04_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "dd1af9f94c74dcae75184e67badbd8b54879369352780e978b4e2df602a74786",
+    "slot": 4
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Patches/05_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "4ce1a32820b108c98690459a5c37daad8273105c10ee37cd4128d198e166339c",
+    "slot": 5
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Patches/06_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "438e52c944224cb4f7e0aa035adc299fb4b0c9436aa8065b44502a15163bbbb5",
+    "slot": 6
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Patches/07_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "0532a399746a3c351ddeffe16917cd31bf820d5270b1a18c1cba5446edf7fda3",
+    "slot": 7
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Patches/08_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "abed2217249eff89c39162c44c8834268803bbad3319df51c1f6f5461c418d3d",
+    "slot": 8
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Patches/09_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "d77283254000728969d960c89917578759005e44cd07788894a456a88e009137",
+    "slot": 9
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Patches/10_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "d365eefadb719219e0e58e50a41bdee715aaf5826ee41ef90b72e516440655da",
+    "slot": 10
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Patches/11_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "8a5455c5f650c71ae504d56678758d6327299d59102f22401fc1cae027d5a30d",
+    "slot": 11
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Patches/12_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "87f1b5a48aac709511d4b26ca0bd93a3921b4625c787806496f11d7d536a4212",
+    "slot": 12
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Patches/13_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "3f5d4aa0ba1d2fe4362226881e1f2767741418903d467cd68eea5f3794fbfc98",
+    "slot": 13
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Patches/14_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "411484ff2507fe2db57785690dbfd8ea46caf713ee60181accc390de508e5254",
+    "slot": 14
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Patches/15_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "7fee5b2262be35914af9ab1b9fb4b9b1f766e32f84c0b7087537f88ca5d2fb0b",
+    "slot": 15
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Sessions/00_SESSION.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "d3e1d3fe5939cc3a791c46c8185d8f0ad412a7617e97369ead5088d177d7dc84",
+    "slot": 0
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Sessions/01_SESSION.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "64642b9f808b4365ea48ef04977286f1d521d954840aee4aee13f85f356f1781",
+    "slot": 1
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Sessions/02_SESSION.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "cdd5146b7d51c9906eb14b19f65df95b952d5fc293ebc8eb401a3f9edef5948f",
+    "slot": 2
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Sessions/03_SESSION.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "d32820746aecbcaf62ee9320e45d0f205c5f5e1821e47e1b8e5c3ddc474b0a54",
+    "slot": 3
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Sessions/04_SESSION.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "dc15fc47130fbbe4bce01470ade0894a3df39f768dcf7375e62efeb921f84884",
+    "slot": 4
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Sessions/05_SESSION.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "53d56d68989531b133ecb6d74ccc05acb41e018a755d785ebf3de8262b14ee02",
+    "slot": 5
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Sessions/06_SESSION.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "5b1f1ef5f36e26d9dcf80ca775d48ad99e8079338a9752773c6a217e72a19054",
+    "slot": 6
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Sessions/07_SESSION.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "8c781f0d2545df050046a877481d4ba9af238dc549be0d2c48b189e06025279d",
+    "slot": 7
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Sessions/08_SESSION.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "ab11df92c52bddf6cae8c987dd44d5523fa8bd6b20f4ff9aa6885f30973e75e5",
+    "slot": 8
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Sessions/09_SESSION.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "1cd0af702e43d08041d874415c936a9f35aee31a9b6595349839adc431a03c04",
+    "slot": 9
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Sessions/10_SESSION.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "30ff15e911b806d6a74de1109a4945de0d55b255d8944f82b579f2821bdf977c",
+    "slot": 10
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Sessions/11_SESSION.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "8b1be4cf49b2e4fe9ac333f8888a342a722a7d2f9a5ed9a96aa254101fa15f97",
+    "slot": 11
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Sessions/12_SESSION.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "db1df63afb10809dd4fdaf6d6ec1edbfe7e17c9b627c43ba6473daf76f0331a5",
+    "slot": 12
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Sessions/13_SESSION.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "0fba3f2802f167afa7b8c9216aada418b0dbf94f322cb35ca7a89a80a945cf8c",
+    "slot": 13
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Sessions/14_SESSION.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "ccba533cae298b26d174f26766df7556a25ae1af96a3a1da1d848f50d69e5dda",
+    "slot": 14
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/Sessions/15_SESSION.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "1b9c81b6d304d617f986d453c9ab0ea89977c375ee0841b084d879d6b2523854",
+    "slot": 15
+  },
+  {
+    "path": "Tracks/00_Circuit Tracks Factory Pack/meta/00_META.ncm",
+    "kind": "ncm",
+    "size": 2,
+    "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+    "slot": 0
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/00_DLR Circuit Tight Kick.wav",
+    "kind": "wav",
+    "size": 41226,
+    "sha256": "2d144348942cb731107797ee6531ead728c94d407ed15f6f12fc8466f7475408",
+    "slot": 0,
+    "frames": 20591,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/01_DLR Circuit Tight Kick.wav",
+    "kind": "wav",
+    "size": 34696,
+    "sha256": "b1691af853d7a898865b48f1d2ac73efd3c429664ebd0f261d5a684689b907d5",
+    "slot": 1,
+    "frames": 17326,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/02_DLR Circuit Tight Snare.wav",
+    "kind": "wav",
+    "size": 19244,
+    "sha256": "60b00180e933994803d02b261f7ea0aeddd29705e61a2ac8709328b500ab95ee",
+    "slot": 2,
+    "frames": 9600,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/03_DLR Circuit Tight Snare.wav",
+    "kind": "wav",
+    "size": 21912,
+    "sha256": "1c1295744592445396e9fe92cd4e46ef6e4bc2ad7cd7374af6b053cd24f9c5a8",
+    "slot": 3,
+    "frames": 10934,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/04_DLR Circuit Tight Hat 1.wav",
+    "kind": "wav",
+    "size": 22706,
+    "sha256": "877105b52b08c87b6d4440270e7c469ccad7be47705b65e725eee576e8365685",
+    "slot": 4,
+    "frames": 11331,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/05_DLR Circuit Tight Hat 2.wav",
+    "kind": "wav",
+    "size": 13348,
+    "sha256": "3ce7c02d9058d66b22eaad5b4a4a4ca32d4e92d93b6e5afb9ac394a7e3443767",
+    "slot": 5,
+    "frames": 6652,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/06_DLR Circuit Open Hat 1.wav",
+    "kind": "wav",
+    "size": 247514,
+    "sha256": "5d2ead86bb4c42bea8c212e072af4f38c83245edf0be479e28e8b33a351d8dfb",
+    "slot": 6,
+    "frames": 123735,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/07_DLR Circuit Open Hat 2.wav",
+    "kind": "wav",
+    "size": 115244,
+    "sha256": "b970afd459262a82f421b4f7340e4a3baf32a6c7c39cfdf15a10b6d56b3735a3",
+    "slot": 7,
+    "frames": 57600,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/08_DLR Circuit Tight Perc.wav",
+    "kind": "wav",
+    "size": 25180,
+    "sha256": "8819bd9c10d93c328f78a87165c95b26cf5a9d41b568ba8b3bd177ca528b5398",
+    "slot": 8,
+    "frames": 12568,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/09_DLR Circuit Tight Perc.wav",
+    "kind": "wav",
+    "size": 24846,
+    "sha256": "d3ee43ddb35015ae35316d79bb46c6f5e412675632595af0a9992d2ce20e9c39",
+    "slot": 9,
+    "frames": 12401,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/10_DLR Circuit Tight Perc.wav",
+    "kind": "wav",
+    "size": 42826,
+    "sha256": "a7433d51091d0f5d56d83624f5b9766c2624d276c6746391c6947f2774637243",
+    "slot": 10,
+    "frames": 21391,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/11_DLR Circuit Tight Perc.wav",
+    "kind": "wav",
+    "size": 52510,
+    "sha256": "72adb2175329782654cd30e6cdc3e267286eaffc745df86ec1db9b75e4531421",
+    "slot": 11,
+    "frames": 26233,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/12_DLR Circuit Tight Perc.wav",
+    "kind": "wav",
+    "size": 66812,
+    "sha256": "7f6e13c33e1ca18393d25bd408c62ce68017dd7d4a8b983896e253829f3af1ae",
+    "slot": 12,
+    "frames": 33384,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/13_DLR Circuit Tight Perc.wav",
+    "kind": "wav",
+    "size": 24888,
+    "sha256": "18683e8ef2985b8b69f9c61400ddfdcbde3d588bf21c01d388cccabe4f663e7c",
+    "slot": 13,
+    "frames": 12422,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/14_DLR Circuit Tight Snare.wav",
+    "kind": "wav",
+    "size": 66990,
+    "sha256": "67a7b98d9b0a4f4b98810d1d85b180ea06dbfe7b862ef0a6c09c1f939a3d9d44",
+    "slot": 14,
+    "frames": 33473,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/15_DLR Circuit Tight Snare.wav",
+    "kind": "wav",
+    "size": 19174,
+    "sha256": "59311041f5dcfbe8b7c4f16a93b39b5aec04848af091ac18d23b488d00d7bbd3",
+    "slot": 15,
+    "frames": 9565,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/16_DLR Circuit Real Kick 2.wav",
+    "kind": "wav",
+    "size": 16440,
+    "sha256": "be4af3a6708894d3f67bbb752ed2a685f8e0ad8293eb3e6995377b01fdc60e1e",
+    "slot": 16,
+    "frames": 8198,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/17_DLR Circuit Real Kick 3.wav",
+    "kind": "wav",
+    "size": 49256,
+    "sha256": "256be8a74d25430a1797212dbdd54008bebc0471cfd89365aacc236790b1e91c",
+    "slot": 17,
+    "frames": 24606,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/18_DLR Circuit Real Snare.wav",
+    "kind": "wav",
+    "size": 33062,
+    "sha256": "0f4765b0f1a270eb0b7c392cbdeed0421baca6b0ab3c117a68bbccf223d21a9b",
+    "slot": 18,
+    "frames": 16509,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/19_DLR Circuit Real Snare.wav",
+    "kind": "wav",
+    "size": 28844,
+    "sha256": "d4b03a7141d1377d95765fa4fd2bbdb915ab9e8a6ec9f501d228a5daf9c16241",
+    "slot": 19,
+    "frames": 14400,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/20_DLR Circuit Real Hat 5.wav",
+    "kind": "wav",
+    "size": 8230,
+    "sha256": "f9a082874b38db7bb0ec4fa97f6b8b0f116a3b9ab26b307d7dcf3155bb2c6bbe",
+    "slot": 20,
+    "frames": 4093,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/21_DLR Circuit Real Hat 2.wav",
+    "kind": "wav",
+    "size": 22020,
+    "sha256": "0bd5efd6c00839497869cbbc34c461ca3dbd655c88157ca58494ebced404c8c4",
+    "slot": 21,
+    "frames": 10988,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/22_DLR Circuit Real Hat 3.wav",
+    "kind": "wav",
+    "size": 33506,
+    "sha256": "cf18269f94ce0c18fdf645e0afcb36899e5598b19e54c649e2000692d9a8e53a",
+    "slot": 22,
+    "frames": 16731,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/23_DLR Circuit Real Hat 1.wav",
+    "kind": "wav",
+    "size": 16808,
+    "sha256": "da6e683a339377eba4106241e307bb7adf792de65cd9f683f486392ff57b745a",
+    "slot": 23,
+    "frames": 8382,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/24_DLR Circuit Real Perc 1.wav",
+    "kind": "wav",
+    "size": 8258,
+    "sha256": "5d27441ac732c8b5c2b80583c8bce38927a86ce7814d8edd522b345000a93fc6",
+    "slot": 24,
+    "frames": 4107,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/25_DLR Circuit Real Perc 3.wav",
+    "kind": "wav",
+    "size": 7052,
+    "sha256": "2c621839a46e432a42a1fa069192b5f367c0a377f0768f4a376db5cac6c313e7",
+    "slot": 25,
+    "frames": 3504,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/26_DLR Circuit Real Perc 4.wav",
+    "kind": "wav",
+    "size": 81416,
+    "sha256": "b97c935ecfcd77ae43fb3942dd56722144770ce64553f36f6a3aa2d540259057",
+    "slot": 26,
+    "frames": 40686,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/27_DLR Circuit Real Perc 5.wav",
+    "kind": "wav",
+    "size": 9860,
+    "sha256": "c02585b282bbde042d25d3834d21499f54c537b32c26c1ad9ae7ee1df3fcf430",
+    "slot": 27,
+    "frames": 4908,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/28_DLR Circuit Real Perc 6.wav",
+    "kind": "wav",
+    "size": 6562,
+    "sha256": "4c9828812db8624b5cf559e8b5bf2eae0710d05d70bca7aa0f298ef91d35c081",
+    "slot": 28,
+    "frames": 3259,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/29_DLR Circuit Tight Perc.wav",
+    "kind": "wav",
+    "size": 11378,
+    "sha256": "b44c18c7116ddc7cf7c5e9e1b86ab18cff903a47d53ff8dcf3195c7f4b365cd3",
+    "slot": 29,
+    "frames": 5667,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/30_DLR Circuit Tight Perc.wav",
+    "kind": "wav",
+    "size": 5278,
+    "sha256": "b7226a32057a5cbf073078ca0c4add494ed6ba469db78f45ed99e44b13b41b4f",
+    "slot": 30,
+    "frames": 2617,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/31_DLR Circuit Tight Hat 3.wav",
+    "kind": "wav",
+    "size": 16618,
+    "sha256": "6bc91685d08812d35847ee68e68e7cfbda2936b203a93098cb081ed51124139f",
+    "slot": 31,
+    "frames": 8287,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/32_DLR Circuit Soft Kick 1.wav",
+    "kind": "wav",
+    "size": 42560,
+    "sha256": "f4712a90e8bca986ddd374e6327efdc803c127ecf19f57a9a78027c24b4a5fe0",
+    "slot": 32,
+    "frames": 21258,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/33_DLR Circuit Soft Kick 2.wav",
+    "kind": "wav",
+    "size": 35592,
+    "sha256": "0062fae72517ee8b24cfdafdc74acc0559a6afcb2838679dd890cf13881ecfb4",
+    "slot": 33,
+    "frames": 17774,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/34_DLR Circuit Soft Snare.wav",
+    "kind": "wav",
+    "size": 43244,
+    "sha256": "60919b3474567af3e2037f66a8474c1198d1d6f3942c24dc4e2e8885a89c2a5f",
+    "slot": 34,
+    "frames": 21600,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/35_DLR Circuit Soft Snare.wav",
+    "kind": "wav",
+    "size": 51988,
+    "sha256": "2727e90b1145d31276c6e064b2a2a8b2457f6b63862df6bf31b2c45175c82858",
+    "slot": 35,
+    "frames": 25972,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/36_DLR Circuit Soft Hat 1.wav",
+    "kind": "wav",
+    "size": 26124,
+    "sha256": "a8c81c7d7bd9b32c21353c8b9dd95e1d5ad8f02fedec9cb0441037c4c06f19b8",
+    "slot": 36,
+    "frames": 13040,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/37_DLR Circuit Soft Hat 2.wav",
+    "kind": "wav",
+    "size": 48564,
+    "sha256": "58f8e42eb96b99baea3c03ffeabdc2a30e5d790ecca99af290a2f2be7c23b175",
+    "slot": 37,
+    "frames": 24260,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/38_DLR Circuit Soft Hat 3.wav",
+    "kind": "wav",
+    "size": 65968,
+    "sha256": "ef795b06354ad56bc0a142d90588e537974914b6d2cc6b1ba767fd29b2fe8047",
+    "slot": 38,
+    "frames": 32962,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/39_DLR Circuit Soft Open H.wav",
+    "kind": "wav",
+    "size": 132624,
+    "sha256": "06fba4f9f50891b897edf7e069165cdc59ce31bc8628c2fc4d6aea78410ce0e8",
+    "slot": 39,
+    "frames": 66290,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/40_DLR Circuit Soft Open H.wav",
+    "kind": "wav",
+    "size": 100766,
+    "sha256": "4087e57ff12c63d96ce995c3826c48eb55ad15310affb087ff186f64fbecef0d",
+    "slot": 40,
+    "frames": 50361,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/41_DLR Circuit Soft Perc 1.wav",
+    "kind": "wav",
+    "size": 43650,
+    "sha256": "bdb6ad5c928b2eb3682b3ef2f1eb10ec7b8ce3f5fda63f5485114a8e357a930d",
+    "slot": 41,
+    "frames": 21803,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/42_DLR Circuit Soft Perc 2.wav",
+    "kind": "wav",
+    "size": 62444,
+    "sha256": "c07d7e25b373b08250fd612381d940db359fa9beceda4cd0e17ffe75f347bed2",
+    "slot": 42,
+    "frames": 31200,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/43_DLR Circuit Soft Perc 3.wav",
+    "kind": "wav",
+    "size": 65354,
+    "sha256": "b23244077a5c01204dbaa237bc5cd7259feb417837ecb62d7968031f0d15d439",
+    "slot": 43,
+    "frames": 32655,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/44_DLR Circuit Soft Perc 4.wav",
+    "kind": "wav",
+    "size": 64244,
+    "sha256": "065773c14d86df2843171c635fc983c509de42f6c2d70e742f239fe45b9d6b09",
+    "slot": 44,
+    "frames": 32100,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/45_DLR Circuit Soft Cym 1.wav",
+    "kind": "wav",
+    "size": 66188,
+    "sha256": "e313c48074fd0e867029a7b55f0066340d8b2a7a6cc26122a4561e2aa30e148c",
+    "slot": 45,
+    "frames": 33072,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/46_DLR Circuit Soft Cym 2.wav",
+    "kind": "wav",
+    "size": 84996,
+    "sha256": "87b8a8dcffcd4f37d64d9a7a10e7ebfe51689ebbaff47586e82ce027c6734118",
+    "slot": 46,
+    "frames": 42476,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/47_DLR Circuit Soft Cym 3.wav",
+    "kind": "wav",
+    "size": 79960,
+    "sha256": "1bdaf15bf25a3ed5328158037001da434e1afcecf8a11362883d31765720ec95",
+    "slot": 47,
+    "frames": 39958,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/48_DLR Circuit Nad Kick 1.wav",
+    "kind": "wav",
+    "size": 61964,
+    "sha256": "021af5b590b421749b8381d3fba36528069017b03e62d338a1a370475fd24335",
+    "slot": 48,
+    "frames": 30960,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/49_DLR Circuit Nad Kick 2.wav",
+    "kind": "wav",
+    "size": 49664,
+    "sha256": "1b7ada61f128cae856b173a6a3fa28b7c6bf9c735f89773270434ce0323b11bd",
+    "slot": 49,
+    "frames": 24810,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/50_DLR Circuit Nad Snare 1.wav",
+    "kind": "wav",
+    "size": 64544,
+    "sha256": "b147db709b32e6e8f5a7d0d598b43695a3b085a4d2f43752aa6b36023d81067e",
+    "slot": 50,
+    "frames": 32250,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/51_DLR Circuit Nad Snare 2.wav",
+    "kind": "wav",
+    "size": 64964,
+    "sha256": "482fd29ca52a0f66926366433a99c725eb51b52c155e84cffaaa820efc572fc3",
+    "slot": 51,
+    "frames": 32460,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/52_DLR Circuit Nad Hat 1.wav",
+    "kind": "wav",
+    "size": 32132,
+    "sha256": "f151f0b306cd2be2c1399f8ea7d64cd0300573386a461359082034d2261dc5ee",
+    "slot": 52,
+    "frames": 16044,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/53_DLR Circuit Nad Hat 3.wav",
+    "kind": "wav",
+    "size": 16714,
+    "sha256": "bc30c570a7b93ef8c0103209dfc8b502d808195de4ebc583276fab81103a267d",
+    "slot": 53,
+    "frames": 8335,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/54_DLR Circuit Nad Hat 2.wav",
+    "kind": "wav",
+    "size": 33226,
+    "sha256": "aa3f688fb27a0b9f9ba8c19f2081fbff686252f70684b54a9c1eff7456216962",
+    "slot": 54,
+    "frames": 16591,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/55_DLR Circuit Nad Open Ha.wav",
+    "kind": "wav",
+    "size": 65384,
+    "sha256": "b1846b81429f22aa2a4a5cc28ad59f33237366575eaf6893d1f1256e61893f4c",
+    "slot": 55,
+    "frames": 32670,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/56_DLR Circuit Nad Hat 5.wav",
+    "kind": "wav",
+    "size": 16500,
+    "sha256": "d3c5305f2da128e8569dbd4e0185d0a0c73aef89f206062dcfb2035abb354910",
+    "slot": 56,
+    "frames": 8228,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/57_DLR Circuit Nad Hat 6.wav",
+    "kind": "wav",
+    "size": 16534,
+    "sha256": "6332d2d8aaaf37ee15747168b34a28e3ebf63ade3c411e5e22f4f3911d013f4a",
+    "slot": 57,
+    "frames": 8245,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/58_DLR Circuit Nad Hat 7.wav",
+    "kind": "wav",
+    "size": 26692,
+    "sha256": "fda7ba74f1692426eb952ce8c7290797f8e7aca258503114c7032eff5277858c",
+    "slot": 58,
+    "frames": 13324,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/59_DLR Circuit Nad Perc 1.wav",
+    "kind": "wav",
+    "size": 32532,
+    "sha256": "2bd289ca7327161dc2e557b90c99ca5c9a404e044c2d1d79420916fb1ea6cf80",
+    "slot": 59,
+    "frames": 16244,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/60_DLR Circuit Nad Perc 2.wav",
+    "kind": "wav",
+    "size": 55218,
+    "sha256": "71ae9eac7a8183fc2630718ae2e7bb9cad05c8f6f8ba7474e5229f9f19f5d5c0",
+    "slot": 60,
+    "frames": 27587,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/61_DLR Circuit Nad Ride 1.wav",
+    "kind": "wav",
+    "size": 64624,
+    "sha256": "795771338bd39cbf644e55430ffe1015b4b07f9b03c58557d3d306c1e7c8cdbb",
+    "slot": 61,
+    "frames": 32290,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/62_DLR Circuit Nad Ride 2.wav",
+    "kind": "wav",
+    "size": 26498,
+    "sha256": "e80dcb76baf9e952f60328173f89dc872ab8c974ffed9e3d52cd36bf5662c95c",
+    "slot": 62,
+    "frames": 13227,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/PCM/63_DLR Circuit Nad Hat 4.wav",
+    "kind": "wav",
+    "size": 9644,
+    "sha256": "477b09acdf9920b48b82523a32276052b9e86d454a30a7dd967f04302939ed4a",
+    "slot": 63,
+    "frames": 4800,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/Patches/00_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "d59d8c7627b289aaffa0f03cafe720ef2cd1a2cee21326fa932b0100a54998b6",
+    "slot": 0
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/Patches/01_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "ed2218e49e246486137fbf8b9110df651cfca9c0992285180171ed9deafccbe6",
+    "slot": 1
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/Patches/02_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "e3ff91efbe8ab816a34cb16651021675d7181381791a845821cfe2304916c7a0",
+    "slot": 2
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/Patches/03_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "787796b5c14a5aa5077c2dc4c2ac84fda1169235047ec79d7f062792f3595754",
+    "slot": 3
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/Patches/04_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "dcb6df756879b3bf165137f24906db5b78c31a6fb0b1ad06be4fcfd701826a16",
+    "slot": 4
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/Patches/05_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 1876,
+    "sha256": "d05e0ac6b709a5858326afd697e66f2dc9bb909174a4e290b69ba57427b7ace2",
+    "slot": 5
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/Sessions/00_Bristol.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "5898219a7fb92f99cedcdd8c5231441848f6f9cbc984ca325afea34f0d99b07c",
+    "slot": 0
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/Sessions/01_Twisted.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "5931d10e3a62558c8642056376f9ffc124374f1fa1cbbfbe8fae4abd25126f82",
+    "slot": 1
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/Sessions/02_Blips.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "6ad01acbe1988c9406ed4bcaf3436e1929ae0b99add8b69f001bca8be84ba64f",
+    "slot": 2
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/Sessions/03_Sludge.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "9e524135fd1d8e45a162688fafba1d834f056b9843a28eb2ed48dd06c228e350",
+    "slot": 3
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/Sessions/04_Funk.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "2ad8e17a4a48248838c5a557969c04c10ae66349fbbd6c724ad6af2a270717f4",
+    "slot": 4
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/Sessions/05_Take it Back.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "02407b10f861df86182c8b156eed06d94a277e91b967c44637b9573d29fa3cfe",
+    "slot": 5
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/Sessions/06_Deep.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "ba830d1fcb0b6db3b0d3371e9992d7b8f79139c582e44f3d44dfb1c50dc8886b",
+    "slot": 6
+  },
+  {
+    "path": "Tracks/01_DLR  Sofa Sound/meta/00_META.ncm",
+    "kind": "ncm",
+    "size": 2,
+    "sha256": "b413f47d13ee2fe6c845b2ee141af81de858df4ec549a58b7970bb96645bc8d2",
+    "slot": 0
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/00_Kick 1.wav",
+    "kind": "wav",
+    "size": 45398,
+    "sha256": "d80767437af817a44348630c05e0cafaea5f39703cf3f20ffd61127ff00b7f4a",
+    "slot": 0,
+    "frames": 22677,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/01_Kick 2.wav",
+    "kind": "wav",
+    "size": 23760,
+    "sha256": "28294d1901d9870bdb71fa3f2efae2ddbac315a41e265b745f73438282eb17e8",
+    "slot": 1,
+    "frames": 11858,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/02_Kick 3.wav",
+    "kind": "wav",
+    "size": 68074,
+    "sha256": "296ad4ae621375329e2bcb792e6b355ea14a15c68ed1bc50ed25b911b3b81c01",
+    "slot": 2,
+    "frames": 34015,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/03_Kick 4.wav",
+    "kind": "wav",
+    "size": 26500,
+    "sha256": "014f4a4a372e88308289ffbc4b7076b2d572c5e016e6ca3a45e284025df86e67",
+    "slot": 3,
+    "frames": 13228,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/04_Hat Closed 1.wav",
+    "kind": "wav",
+    "size": 14784,
+    "sha256": "9c2c9b32aa52ad0e81d432029ac51097b9a8aec2d01244ee64aa95130a602e85",
+    "slot": 4,
+    "frames": 7370,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/05_Hat Open 3.wav",
+    "kind": "wav",
+    "size": 33256,
+    "sha256": "97baa7908c50c2664137be7800801beae8ab56ee163f4a10e4f8e2b59cde75fd",
+    "slot": 5,
+    "frames": 16606,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/06_Hat Closed 3.wav",
+    "kind": "wav",
+    "size": 5100,
+    "sha256": "8f92ef698425f8cc8b46167ac8db040695cb0cfee4ed2aa947003c20bf1f9e2f",
+    "slot": 6,
+    "frames": 2528,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/07_Hat open 5.wav",
+    "kind": "wav",
+    "size": 45398,
+    "sha256": "8e3ca92af1b153f48fd8f6a7758b207c7661706ad7f19d96cb7b535186a97c9c",
+    "slot": 7,
+    "frames": 22677,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/08_Snare 1.wav",
+    "kind": "wav",
+    "size": 34816,
+    "sha256": "aba51e9a1d1477b35dc167d80d8fa2de6c738748dfc7ee5468af5627c22e31f1",
+    "slot": 8,
+    "frames": 17386,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/09_Snare 2.wav",
+    "kind": "wav",
+    "size": 10580,
+    "sha256": "cd7ecee0ff819887ad72996d9009703a3477f9fa8e6c9e91d877abb440be23b0",
+    "slot": 9,
+    "frames": 5268,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/10_Snare 5.wav",
+    "kind": "wav",
+    "size": 35178,
+    "sha256": "c8c7f6c9e6bb734b423dad07d9d4bb0913dc81d51dc974abcb2b8c26a843fb02",
+    "slot": 10,
+    "frames": 17567,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/11_Tamb loop.wav",
+    "kind": "wav",
+    "size": 45054,
+    "sha256": "6efec0af7f52fb2798c20d88b8b38ff21f301269057bdd69e62f44af1fd5349d",
+    "slot": 11,
+    "frames": 22505,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/12_Snap.wav",
+    "kind": "wav",
+    "size": 8218,
+    "sha256": "aab457e49606af39ede1bfcf36ad1c5ad9d8df278a3199445a8ec699441ad93b",
+    "slot": 12,
+    "frames": 4087,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/13_Ride.wav",
+    "kind": "wav",
+    "size": 75708,
+    "sha256": "75a7e33d971a844be7651a1bcfbbdc6b397e0c7df0f674459213435eae51571b",
+    "slot": 13,
+    "frames": 37832,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/14_reverse cym.wav",
+    "kind": "wav",
+    "size": 115320,
+    "sha256": "8abde31b26e774ad917b0e4c43766b0cfd921f9fcdcec51549f85b31068b8d47",
+    "slot": 14,
+    "frames": 57638,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/15_Crash 1.wav",
+    "kind": "wav",
+    "size": 160248,
+    "sha256": "ae3582f6f479b692eb43dc66ca19b7a80de56f7259280e9335644b8fca21cc12",
+    "slot": 15,
+    "frames": 80102,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/16_Clap 1.wav",
+    "kind": "wav",
+    "size": 16392,
+    "sha256": "9035f90eefbb7a3ce65e2212e5ce5647b52f85aacb1d8e66da99a1e083d72020",
+    "slot": 16,
+    "frames": 8174,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/17_Clap 2.wav",
+    "kind": "wav",
+    "size": 83192,
+    "sha256": "9084a3356d5445e993542520a589ded8bb0b4566b5543d54b8f4103dae4904f7",
+    "slot": 17,
+    "frames": 41574,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/18_Perc 1.wav",
+    "kind": "wav",
+    "size": 34816,
+    "sha256": "97e5e489cca211e5b8b7ca4901e2184db85a9521beb00d211fc044e6cd4bef5f",
+    "slot": 18,
+    "frames": 17386,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/19_Rim 1.wav",
+    "kind": "wav",
+    "size": 15946,
+    "sha256": "e6fd3294ede0bd348f58ed47dfbad846ad845c6255b1f75ee7a9669b6b3ddcfa",
+    "slot": 19,
+    "frames": 7951,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/20_Shaker 1.wav",
+    "kind": "wav",
+    "size": 11382,
+    "sha256": "b85d8470bfa5a3ba6831d4f777fb1cdee4c51029d3cf3174677dcd80d8f1180a",
+    "slot": 20,
+    "frames": 5669,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/21_Shaker 2.wav",
+    "kind": "wav",
+    "size": 12866,
+    "sha256": "7e438f2c801dc53c14a2037be452c33fd3a8088b46b320c2de3ab91675d2c76a",
+    "slot": 21,
+    "frames": 6411,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/22_Tom 1.wav",
+    "kind": "wav",
+    "size": 34058,
+    "sha256": "ed850e10dae3311cd5282b6427f7cfb5ec1f729adccc229f1b54b75dd20b2001",
+    "slot": 22,
+    "frames": 17007,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/23_Tom 2.wav",
+    "kind": "wav",
+    "size": 34058,
+    "sha256": "9f48431c2a6bb121507291a7f75a3881b29f043cddc5a1f2b4b21bf674980442",
+    "slot": 23,
+    "frames": 17007,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/24_Perc Clanger.wav",
+    "kind": "wav",
+    "size": 44832,
+    "sha256": "3704670db32e2a60a8693d38e8973dc611e9f6565ea89192bf7dedc7f9c8ca44",
+    "slot": 24,
+    "frames": 22394,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/25_Stab 1.wav",
+    "kind": "wav",
+    "size": 22108,
+    "sha256": "6276057e94bbf828681353fe9c2d5653dc6d09b3a6687d6293bae39e593ee80b",
+    "slot": 25,
+    "frames": 11032,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/26_Stab 2.wav",
+    "kind": "wav",
+    "size": 25226,
+    "sha256": "b1218a44e9a75f3f526d4cc2adc6a48f2e8850795b3aeb328458a5ea30894f0e",
+    "slot": 26,
+    "frames": 12591,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/27_Stab 3.wav",
+    "kind": "wav",
+    "size": 33628,
+    "sha256": "8c4e9cd343bf5326a13cf0aabfd80f087d9d51db30dff472f901c64f4048039a",
+    "slot": 27,
+    "frames": 16792,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/28_Stab 4.wav",
+    "kind": "wav",
+    "size": 56738,
+    "sha256": "7bf98c90cd42156f4934097964cd972396f4f50f292e55f246608d5c5391dfd0",
+    "slot": 28,
+    "frames": 28347,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/29_Stab 5.wav",
+    "kind": "wav",
+    "size": 211698,
+    "sha256": "26bf6fccc62c2fa8eedc41f9ea81277baf7fb796fc2c4f5a53f07ae5db710f29",
+    "slot": 29,
+    "frames": 105827,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/30_Stab 6.wav",
+    "kind": "wav",
+    "size": 49650,
+    "sha256": "ede5a1229a7a1afb9501ca5c908d19407e202f52380b7550b025289f93348ac2",
+    "slot": 30,
+    "frames": 24803,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/31_FX game.wav",
+    "kind": "wav",
+    "size": 13440,
+    "sha256": "e5b80988dab1d69b7690cc6aa1d22a51f85ed87663c43d467d3fbcdade45be44",
+    "slot": 31,
+    "frames": 6698,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/32_Kick 5.wav",
+    "kind": "wav",
+    "size": 36420,
+    "sha256": "613631331bdc9594514329957bee188d3d4e7e0db72b22045f26814cc5747b5b",
+    "slot": 32,
+    "frames": 18188,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/33_Kick 6.wav",
+    "kind": "wav",
+    "size": 82296,
+    "sha256": "9215aeb55ac9fc71a68d750217adf4d9eb1eb250eb13d7dccccbfe43ad4d3667",
+    "slot": 33,
+    "frames": 41126,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/34_Kick 7.wav",
+    "kind": "wav",
+    "size": 45398,
+    "sha256": "e3191346c86d2518f6f38b8c1977465a2ecadfdf7a5caaef023250d0bb4d7af8",
+    "slot": 34,
+    "frames": 22677,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/35_Kick 8.wav",
+    "kind": "wav",
+    "size": 32972,
+    "sha256": "0f64dc06e0723a98bfae66aac66458408648fd2593f0b1751f1035621262d203",
+    "slot": 35,
+    "frames": 16464,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/36_Hat Closed 2.wav",
+    "kind": "wav",
+    "size": 7604,
+    "sha256": "56005e4498f4d100088b72e35bd7c064354daf4e21b4297395072cbb4aa85a0c",
+    "slot": 36,
+    "frames": 3780,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/37_Hat open 1.wav",
+    "kind": "wav",
+    "size": 63116,
+    "sha256": "5ff925322d5280e9909ff3e6910ec250d771d49eb65e111651f796aa552298fe",
+    "slot": 37,
+    "frames": 31536,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/38_Hat Closed 4.wav",
+    "kind": "wav",
+    "size": 22890,
+    "sha256": "cbb33a4827309f72a48de50da5f8dfdafa3dfc5d3796794357d27a316e897e23",
+    "slot": 38,
+    "frames": 11423,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/39_Hat open 2.wav",
+    "kind": "wav",
+    "size": 14784,
+    "sha256": "e0effa7df644d2b9992ed18bf927f05127a848fa5f532fa1387a7e39a527388c",
+    "slot": 39,
+    "frames": 7370,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/40_Snare 3.wav",
+    "kind": "wav",
+    "size": 34862,
+    "sha256": "917c84fb3ee9392bd18028bf9cf1d5ba7f04f6e78fbb1fbe5c27d4ce741f7e7d",
+    "slot": 40,
+    "frames": 17409,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/41_Snare 4.wav",
+    "kind": "wav",
+    "size": 22544,
+    "sha256": "b6205f5bd86a4bfd3efe8f601f1c97a7974793afee0b8d1fd55449dbb7acccff",
+    "slot": 41,
+    "frames": 11250,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/42_Rim 2.wav",
+    "kind": "wav",
+    "size": 7812,
+    "sha256": "cac5578b2e76258ac1b87b224ae018e217213081441efbcb6b92d0ca4fdac7c4",
+    "slot": 42,
+    "frames": 3884,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/43_Clap 3.wav",
+    "kind": "wav",
+    "size": 83192,
+    "sha256": "925a08284c944684f3f4aa56a5426e2bc21d307cbe1773328055b57c2ba904e7",
+    "slot": 43,
+    "frames": 41574,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/44_Clap 4.wav",
+    "kind": "wav",
+    "size": 22722,
+    "sha256": "68a0f2d6da1b352c5219c65c2d4cfa845b76288ab067fea35347ed339e750d4c",
+    "slot": 44,
+    "frames": 11339,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/45_Hat Closed 5.wav",
+    "kind": "wav",
+    "size": 9020,
+    "sha256": "1d04d8c60ece32a4c517e85f43e59ce4fe3ffc76acef3bd7056cb8679d173454",
+    "slot": 45,
+    "frames": 4488,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/46_Hat open 4.wav",
+    "kind": "wav",
+    "size": 33114,
+    "sha256": "25fac6cb23816db06ae0007fc55285a2cdc3d0c966936b5297a09c516f4c24b1",
+    "slot": 46,
+    "frames": 16535,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/47_Crash 2.wav",
+    "kind": "wav",
+    "size": 215478,
+    "sha256": "d28bc94d60d37f2eda766b8bc68ed7d1e689434395a7afa41e0134b93f53f181",
+    "slot": 47,
+    "frames": 107717,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/48_Shaker 3.wav",
+    "kind": "wav",
+    "size": 3346,
+    "sha256": "b5090b94c43241c6643fe2585f055448814f4d4266ba71d7f170fe727bf53175",
+    "slot": 48,
+    "frames": 1651,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/49_Tom 3.wav",
+    "kind": "wav",
+    "size": 34058,
+    "sha256": "81944da9817fb67e6919471da132aad790c31b9ce6b9c9a8993afde722cbb3f4",
+    "slot": 49,
+    "frames": 17007,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/50_Tom 4.wav",
+    "kind": "wav",
+    "size": 47856,
+    "sha256": "5b49dac7b474aa6993ce54480b784be1907abfddeac406279c57d834009e288c",
+    "slot": 50,
+    "frames": 23906,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/51_Bass 1.wav",
+    "kind": "wav",
+    "size": 25416,
+    "sha256": "a3a3380fbd1b7da9f8f26fe1270871cc61770072efd3fc77dc1943c58479e6ba",
+    "slot": 51,
+    "frames": 12686,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/52_Bass 2.wav",
+    "kind": "wav",
+    "size": 185902,
+    "sha256": "bd638aabca9410181ddb938429f7e6c36213537efc782332484a6f5fd2ef6717",
+    "slot": 52,
+    "frames": 92929,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/53_Vox 1.wav",
+    "kind": "wav",
+    "size": 53858,
+    "sha256": "e6441ebac69f7871d052dd300f19a587d8c5d9b16389abe7713f327fc66e3c72",
+    "slot": 53,
+    "frames": 26907,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/54_Vox 2.wav",
+    "kind": "wav",
+    "size": 9352,
+    "sha256": "916f929cf49cc560819d15d306b99b770231e2b5b17c641efe48708572edc15a",
+    "slot": 54,
+    "frames": 4654,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/55_Vox 3.wav",
+    "kind": "wav",
+    "size": 16532,
+    "sha256": "5688a56ffc8cf848c1fba0cce5a8c0c34b160edd341102095f60e70b014cab67",
+    "slot": 55,
+    "frames": 8244,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/56_Stab 7.wav",
+    "kind": "wav",
+    "size": 21870,
+    "sha256": "f54352310ed1b8f3ed38e261b4853f51441827d13c84385a04760721eae63bfb",
+    "slot": 56,
+    "frames": 10913,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/57_Stab 8.wav",
+    "kind": "wav",
+    "size": 114468,
+    "sha256": "9333a0c7fefeb868da28dfb2abb6407ba62826ee4175ff2b8a95c78fd3e38058",
+    "slot": 57,
+    "frames": 57212,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/58_Stab 9.wav",
+    "kind": "wav",
+    "size": 21580,
+    "sha256": "e68bd27dca601b19e1b132f704411733c6e46263958e2ca253dea0fea972fc80",
+    "slot": 58,
+    "frames": 10768,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/59_Stab 10.wav",
+    "kind": "wav",
+    "size": 45092,
+    "sha256": "73a4f1cd72beacbbf8db972cfe5797efbde6347abcccaa67430f6f6baed3bcc0",
+    "slot": 59,
+    "frames": 22524,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/60_Stab 11.wav",
+    "kind": "wav",
+    "size": 152218,
+    "sha256": "1d0193e3d4d9128c804f66947b5268938491326b6d57f32a10410982b405deb2",
+    "slot": 60,
+    "frames": 76087,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/61_Stab 12.wav",
+    "kind": "wav",
+    "size": 117542,
+    "sha256": "b2da6e579ca0968f87fbe1effc426336da6aff075e7bd62be6e6fee3e1c7ef6f",
+    "slot": 61,
+    "frames": 58749,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/62_Stab 13.wav",
+    "kind": "wav",
+    "size": 35948,
+    "sha256": "191f8b0b2280dfc242e7c8bde65a90aa6ab8f30f92da71261cf8c0d293415a52",
+    "slot": 62,
+    "frames": 17952,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/PCM/63_Blip.wav",
+    "kind": "wav",
+    "size": 9068,
+    "sha256": "ee950eb01efa713b39aa3292f0f6a81a2185be71a0f766b7b32ab5e1e3c06287",
+    "slot": 63,
+    "frames": 4512,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Tracks/02_Shadow Child/Patches/00_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "5079faecaa6124d3dc2bffa30534939bd52e7d287626c687e2c0c09c17baac52",
+    "slot": 0
+  },
+  {
+    "path": "Tracks/02_Shadow Child/Patches/01_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "dae27970045c5dca8d958441990cef0ccea27dd2bca0f36e17299f1ca27ef5ea",
+    "slot": 1
+  },
+  {
+    "path": "Tracks/02_Shadow Child/Patches/02_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "7c7785068f19261b0ff7991fddd0eb8e34f3509aafaa29c187176f55df361893",
+    "slot": 2
+  },
+  {
+    "path": "Tracks/02_Shadow Child/Patches/03_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "25be1c5199347f8b4ffb19a2f2dd6c81b7b6c6e8f150f53323fa245f0449a1fe",
+    "slot": 3
+  },
+  {
+    "path": "Tracks/02_Shadow Child/Patches/04_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "407bf84f73327ee2ed6d8a90f8415e00e500eb9d3c68baba904699345236b6c6",
+    "slot": 4
+  },
+  {
+    "path": "Tracks/02_Shadow Child/Patches/05_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "9179df560a4693f6570b9a5bbb2a910505786be2d13edcaab254f20707344670",
+    "slot": 5
+  },
+  {
+    "path": "Tracks/02_Shadow Child/Patches/06_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "0cdc76c2e7eb2c70767be69fd265ac8d444b1818e8540956fd59a3df407c8a56",
+    "slot": 6
+  },
+  {
+    "path": "Tracks/02_Shadow Child/Patches/07_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "fabb488dae657e6f16d38b0eacea52912d97af0902d330791302ebf2e45ab572",
+    "slot": 7
+  },
+  {
+    "path": "Tracks/02_Shadow Child/Patches/08_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 3924,
+    "sha256": "cea150337a7849c4a029baf87e0d7348cd7720e4fbe86e5d418be8af52937ded",
+    "slot": 8
+  },
+  {
+    "path": "Tracks/02_Shadow Child/Patches/09_PATCHBANK.cpb",
+    "kind": "cpb",
+    "size": 340,
+    "sha256": "4a9c602a53248089e84c2f78948cd4c49d58cb2463ff6913b73c6e617884a5c1",
+    "slot": 9
+  },
+  {
+    "path": "Tracks/02_Shadow Child/Sessions/00_Shadow Child 1.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "eab470eff6d5a0c523682e29eccf777b8616c1390ce14b799deb8935afae5821",
+    "slot": 0
+  },
+  {
+    "path": "Tracks/02_Shadow Child/Sessions/01_Shadow Child 2.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "2f27d43e900e067993c92635b98eb37426a6c036b16a7d1a569536a3065ef6f3",
+    "slot": 1
+  },
+  {
+    "path": "Tracks/02_Shadow Child/Sessions/02_Shadow Child 3.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "ab69d6dc369aaf25aaca8162afbc2de967b799ada34a2486aac0dcbdc480d38f",
+    "slot": 2
+  },
+  {
+    "path": "Tracks/02_Shadow Child/Sessions/03_Shadow Child 4.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "bb07be1f59600b278b0d0d5d72155790fa0b6f3b1dfa1cf1b120f1524c9273e9",
+    "slot": 3
+  },
+  {
+    "path": "Tracks/02_Shadow Child/Sessions/04_Shadow Child 5.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "baa5ab56a356a0676bda3fcd94f52dab25f134014184a45200e8be08d8d3e08b",
+    "slot": 4
+  },
+  {
+    "path": "Tracks/02_Shadow Child/Sessions/05_Shadow Child 6.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "30352ece1ce54e76271362af9fa27f070d7a054a350f63baa6a3db6d280f8426",
+    "slot": 5
+  },
+  {
+    "path": "Tracks/02_Shadow Child/Sessions/06_Shadow Child 7.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "328b8b4dcfd21d946a15d2df78ec7339b9d103b182f57b0717202167cacd2fb3",
+    "slot": 6
+  },
+  {
+    "path": "Tracks/02_Shadow Child/Sessions/07_Shadow Child 8.ncs",
+    "kind": "ncs",
+    "size": 160780,
+    "sha256": "bf272dd2886792334c8267f6ec7a0dfbea8eab7493ac24bf71135a47842424b0",
+    "slot": 7
+  },
+  {
+    "path": "Tracks/02_Shadow Child/meta/00_META.ncm",
+    "kind": "ncm",
+    "size": 2,
+    "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+    "slot": 0
+  },
+  {
+    "path": "__MACOSX/Tracks/._00_Circuit Tracks Factory Pack",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/._01_DLR  Sofa Sound",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/._02_Shadow Child",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/._.DS_Store",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "cdb2d8f54dafff38756c87ccf2bd09451311e93b39b237e5bdefa15b293639ab"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/._PCM",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/._Patches",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/._Sessions",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/._meta",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._00_HouseKickA3.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._01_HouseKickB1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._02_HouseSnareA3.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._03_HouseSnareB3.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._04_HouseHHA3.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._05_HouseHHB1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._06_HouseOHHA1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._07_HouseOHHB2.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._08_HousePercA1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._09_HousePercB3.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._10_HousePercC3.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._11_HouseClapD1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._12_HouseBassA2.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._13_HouseMelB2.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._14_HouseMelC2.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._15_HouseMelcD1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._16_TechnoKickA3.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._17_TechnoKickB2.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._18_TechnoSnareA3.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._19_TechnoSnareB1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._20_TechnoHHA3.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._21_TechnoHHB1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._22_TechnoOHHA2.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._23_TechnoOHHB1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._24_TechnoClapA3.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._25_TechnoPercB2.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._26_TechnoPercD2.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._27_TechnoPercD3.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._28_TechnoMelA1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._29_TechnoMelB1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._30_TechnoMelC1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._31_TechnoMelD2.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._32_SWKickA3.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._33_SWKickB1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._34_SWSnareA3.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._35_SWSnareB1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._36_SWHHA1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._37_SWHHB3wav.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._38_SWOHHA1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._39_SW0HHB2.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._40_SWPercA1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._41_SWPercB3.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._42_SWPercC3.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._43_SWPercD3.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._44_SWMelA1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._45_SWMelB1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._46_SWMelC1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._47_SWMelD1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._48_AmKickA1wav.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._49_AmKickB1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._50_AmSnareA1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._51_AmSnareB1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._52_AmHHA1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._53_AMHHB2.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._54_AmOHHA2.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._55_AmOHHB1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._56_AmPercA1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._57_AmPercB2.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._58_AmPercC2.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._59_AmPercD2.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._60_AmMelA3.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._61_AmMelB3.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._62_AmMelC1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/PCM/._63_AmMelD1.wav",
+    "kind": "mac",
+    "size": 311,
+    "sha256": "5a57ab164433c3ae183703dd38043377d10fe853753ab5554b895f8a628cd78a"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Patches/._00_PATCHBANK.cpb",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Patches/._01_PATCHBANK.cpb",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Patches/._02_PATCHBANK.cpb",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Patches/._03_PATCHBANK.cpb",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Patches/._04_PATCHBANK.cpb",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Patches/._05_PATCHBANK.cpb",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Patches/._06_PATCHBANK.cpb",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Patches/._07_PATCHBANK.cpb",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Patches/._08_PATCHBANK.cpb",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Patches/._09_PATCHBANK.cpb",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Patches/._10_PATCHBANK.cpb",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Patches/._11_PATCHBANK.cpb",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Patches/._12_PATCHBANK.cpb",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Patches/._13_PATCHBANK.cpb",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Patches/._14_PATCHBANK.cpb",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Patches/._15_PATCHBANK.cpb",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Sessions/._00_SESSION.ncs",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Sessions/._01_SESSION.ncs",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Sessions/._02_SESSION.ncs",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Sessions/._03_SESSION.ncs",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Sessions/._04_SESSION.ncs",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Sessions/._05_SESSION.ncs",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Sessions/._06_SESSION.ncs",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Sessions/._07_SESSION.ncs",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Sessions/._08_SESSION.ncs",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Sessions/._09_SESSION.ncs",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Sessions/._10_SESSION.ncs",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Sessions/._11_SESSION.ncs",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Sessions/._12_SESSION.ncs",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Sessions/._13_SESSION.ncs",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Sessions/._14_SESSION.ncs",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/Sessions/._15_SESSION.ncs",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  },
+  {
+    "path": "__MACOSX/Tracks/00_Circuit Tracks Factory Pack/meta/._00_META.ncm",
+    "kind": "mac",
+    "size": 211,
+    "sha256": "9663fbfb30d2dcd107630a9650b0956201d3b81ce1b13ca2eff37bb9c6e721c1"
+  }
+]

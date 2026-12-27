@@ -1,0 +1,1432 @@
+[
+  {
+    "path": "Rhythm/.DS_Store",
+    "kind": "mac",
+    "size": 6148,
+    "sha256": "bb733d545e9c40eab3ed01582324dd473b6fda924f523ec2bab5373ec5e41705"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/.DS_Store",
+    "kind": "mac",
+    "size": 6148,
+    "sha256": "66bbb65dce39a5a85d8a4114f4b9eb1cafabcfcdf302c6709bd7279d009080ff"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/GridFx/00_GRIDFX.ncg",
+    "kind": "ncg",
+    "size": 112,
+    "sha256": "e6c430bbcf44357505885ab3f973f93bb48704ce6c791d7a92b4b8805531e70a",
+    "slot": 0
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/00_Lo-Fi Kick 1.wav",
+    "kind": "wav",
+    "size": 33574,
+    "sha256": "a943f6ec78bf7f071435c132b74e3adab857ebef19bf9a63111bf1049d93269c",
+    "slot": 0,
+    "frames": 16765,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/01_Lo-Fi Kick 2.wav",
+    "kind": "wav",
+    "size": 26142,
+    "sha256": "bf56455714f697c7042f6d9362aab13524fdb2784dd62816e53357e8d8b1a4d1",
+    "slot": 1,
+    "frames": 13049,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/02_Lo-Fi Snare 1.wav",
+    "kind": "wav",
+    "size": 27936,
+    "sha256": "41fe0910144a047b5c0f60c592a2e47f3ba846f2ef6dfe860c78a7f846aef01e",
+    "slot": 2,
+    "frames": 13946,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/03_Lo-Fi Snare 2.wav",
+    "kind": "wav",
+    "size": 19754,
+    "sha256": "480cadd1afce66cf75d7b1e48cd19735652766ac1a133d7b8ab25ff77ea46a59",
+    "slot": 3,
+    "frames": 9855,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/04_Lo-Fi Closed Hat 1.wav",
+    "kind": "wav",
+    "size": 20218,
+    "sha256": "226aeec06b627d2d3129ceb3f802a805afe219b741ebcd5684bdf01187c08287",
+    "slot": 4,
+    "frames": 10087,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/05_Lo-Fi Closed Hat 2.wav",
+    "kind": "wav",
+    "size": 33294,
+    "sha256": "615f474ede83fa0e90d789dbfbe1d820168383a9af7d2d056cc36b8ac9109610",
+    "slot": 5,
+    "frames": 16625,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/06_Lo-Fi Open Hat 1.wav",
+    "kind": "wav",
+    "size": 44078,
+    "sha256": "199b7140985888e5a315ebdd753537cf2eb5444fccd99e8d46b9d5677422a268",
+    "slot": 6,
+    "frames": 22017,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/07_Lo-Fi Open Hat 2.wav",
+    "kind": "wav",
+    "size": 66694,
+    "sha256": "53c081905a3d0aad561016d8c6e77de0011566b278d0923f586fcce86c6b3fbb",
+    "slot": 7,
+    "frames": 33325,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/08_Lo-Fi Clap.wav",
+    "kind": "wav",
+    "size": 24044,
+    "sha256": "91cb2e85d9bec5de28b5297b4ddaac4f1389bb7678ce716b020602d9eb0e7864",
+    "slot": 8,
+    "frames": 12000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/09_Lo-Fi Tom High.wav",
+    "kind": "wav",
+    "size": 25610,
+    "sha256": "54d95f635b6f65c351c071bebcb8d07ade0d7262bc0a3bcc6395913fd07e2278",
+    "slot": 9,
+    "frames": 12783,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/100_Praise Major.wav",
+    "kind": "wav",
+    "size": 244844,
+    "sha256": "2509beb029128629aced12768f263edb81033c63ad84b3fd4467a42ee2456264",
+    "slot": 100,
+    "frames": 122400,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/101_Wah Minor.wav",
+    "kind": "wav",
+    "size": 244844,
+    "sha256": "fd6a904b0fd832d72ee80bfd2f4507e7c79563e06e02eebcb4c9d0d706ae52f2",
+    "slot": 101,
+    "frames": 122400,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/102_New Field.wav",
+    "kind": "wav",
+    "size": 420046,
+    "sha256": "68004fd418658a8ac2b6871261d3ceb8b164c10f3626e027330bf1454c6c760d",
+    "slot": 102,
+    "frames": 210001,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/103_Discovery.wav",
+    "kind": "wav",
+    "size": 312044,
+    "sha256": "2c3816c779ebaefebec6df6c66fa013d7a364c441a3ee6f2567d004806bcf015",
+    "slot": 103,
+    "frames": 156000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/104_Pop Up.wav",
+    "kind": "wav",
+    "size": 134096,
+    "sha256": "c977f1fb0766753e473ab3afb98600fd2b477376c059a032ae74ef4366de0092",
+    "slot": 104,
+    "frames": 67026,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/105_Soft Chord.wav",
+    "kind": "wav",
+    "size": 288044,
+    "sha256": "f12905a7b1b8e24e57f4ccc15a5c1204dd95d128fa5972d7ea3d3cfe22dfb974",
+    "slot": 105,
+    "frames": 144000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/106_Drive Thru Guitar.wav",
+    "kind": "wav",
+    "size": 1024044,
+    "sha256": "c563dcdf1d0822a8c2f7482f6f48509a8ceb2b5cf419dd38fde16f746df13007",
+    "slot": 106,
+    "frames": 512000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/107_Journey Chords.wav",
+    "kind": "wav",
+    "size": 542164,
+    "sha256": "cbc8cb150c6ee90d7ab326924b544fb2d083077d261b447c417ca3303eeb8294",
+    "slot": 107,
+    "frames": 271060,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/108_Level Up.wav",
+    "kind": "wav",
+    "size": 352044,
+    "sha256": "bbb4487f57df171cb81b6d866774818ef0eb18a1ae3a652cc8bdbc5ae4074a55",
+    "slot": 108,
+    "frames": 176000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/109_Woozy Chord.wav",
+    "kind": "wav",
+    "size": 480046,
+    "sha256": "3c53cd1c0ac45cc03b14a4921cd011124018967605cedc3a46d9910323dcfd60",
+    "slot": 109,
+    "frames": 240001,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/10_Lo-Fi Tom Mid.wav",
+    "kind": "wav",
+    "size": 49348,
+    "sha256": "fa5e65a787259282e5166935d1ef9660511850c245415feffa30872900e5dce3",
+    "slot": 10,
+    "frames": 24652,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/110_Farf Wide 5th.wav",
+    "kind": "wav",
+    "size": 241244,
+    "sha256": "6cf57c647e1cdb2ef04ac5618a3b83b3d18b38147af2c84817ecd7d91e95e589",
+    "slot": 110,
+    "frames": 120600,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/111_Hey.wav",
+    "kind": "wav",
+    "size": 96044,
+    "sha256": "7d5a6cacf3f93521af76571153b6dd578844af65610dc899b857f14066f19219",
+    "slot": 111,
+    "frames": 48000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/112_Old Piano.wav",
+    "kind": "wav",
+    "size": 542164,
+    "sha256": "ffd5c6419cdc1bde2d24ce286326dbb98e0b552fd14f085ac4559eb5ec5b7fa1",
+    "slot": 112,
+    "frames": 271060,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/113_Piano Amp.wav",
+    "kind": "wav",
+    "size": 512044,
+    "sha256": "f26308b8f791e7c6878c3a14a2e729ce9279cc64d7ad29eb069485c0c20923a7",
+    "slot": 113,
+    "frames": 256000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/114_TAETRO Mellow Guitar.wav",
+    "kind": "wav",
+    "size": 512046,
+    "sha256": "6073daddc2289d58eeb353719da251412405ccdb1528dd4a863e04821c7a5ee1",
+    "slot": 114,
+    "frames": 256001,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/115_Warping Road.wav",
+    "kind": "wav",
+    "size": 512044,
+    "sha256": "f70cfd40c8a7d8719071dbc3ce99f0854cca89f17e59336a51970ea1c94cd437",
+    "slot": 115,
+    "frames": 256000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/116_Waterfall Acoustic.wav",
+    "kind": "wav",
+    "size": 542164,
+    "sha256": "fe6b788f75ceff70659cb739894e8a8b98b34c7c4dfac51a43abe3c75016428e",
+    "slot": 116,
+    "frames": 271060,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/117_Reverse Guitar.wav",
+    "kind": "wav",
+    "size": 542164,
+    "sha256": "c8584ed57259f49462c801c91e258dcdab10dbad9a570e1363b583a45f54330f",
+    "slot": 117,
+    "frames": 271060,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/118_TAETRO Warble High.wav",
+    "kind": "wav",
+    "size": 512044,
+    "sha256": "e0b3314ed593e0361aa986a594b16084f10cf52a71adeea56b0660465c62c154",
+    "slot": 118,
+    "frames": 256000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/119_Voyage Arp.wav",
+    "kind": "wav",
+    "size": 512044,
+    "sha256": "e83ab0ee09b6ce2404627b28fa68f2c1c80e36b2dc65db27f0670d7865b1e628",
+    "slot": 119,
+    "frames": 256000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/11_Lo-Fi Perc.wav",
+    "kind": "wav",
+    "size": 30354,
+    "sha256": "587baceb12fe1fd1dd4ae6110fc0f9cde727847d00e1bddf2f4b78d55e3a34f4",
+    "slot": 11,
+    "frames": 15155,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/120_Who Goes There.wav",
+    "kind": "wav",
+    "size": 542162,
+    "sha256": "d67bab11f80ee5767db8e65b37fd3e5cfc862aef99ec51e6a93df429afc55dc8",
+    "slot": 120,
+    "frames": 271059,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/121_Shapeshift.wav",
+    "kind": "wav",
+    "size": 542162,
+    "sha256": "a4f05091a449f11d66d599add7f43ee22cec02be304b99eedd7f68e0cfcbf1ad",
+    "slot": 121,
+    "frames": 271059,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/122_Toying.wav",
+    "kind": "wav",
+    "size": 512044,
+    "sha256": "a60d87d4e061721ba35760dea623f47c1931ca625a336e0cdbac19fdcaedfb5a",
+    "slot": 122,
+    "frames": 256000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/123_Slice Me.wav",
+    "kind": "wav",
+    "size": 512044,
+    "sha256": "5f4e51c6bf5b4dbf1d1103e28b16b2f4b2271dc543d84faaf7a0b7a3b08b1975",
+    "slot": 123,
+    "frames": 256000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/124_Break 1.wav",
+    "kind": "wav",
+    "size": 256044,
+    "sha256": "ea121602132301299ae7306174ad5993a2dd0e88ae440d5f1ac054fe49a31390",
+    "slot": 124,
+    "frames": 128000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/125_Break 2.wav",
+    "kind": "wav",
+    "size": 256044,
+    "sha256": "15b8facecf360e3ddee242d9275b9bbe2d607ffb512663c420fcc9cd4de48289",
+    "slot": 125,
+    "frames": 128000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/126_Break 3.wav",
+    "kind": "wav",
+    "size": 256044,
+    "sha256": "27f7e0474b7be90b9168003139fec90eb19aaaff85547475de67f3eb3bfcbc16",
+    "slot": 126,
+    "frames": 128000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/127_Break 4.wav",
+    "kind": "wav",
+    "size": 256044,
+    "sha256": "37a31a44b431192811808190e90b097f8572fb32432be9961ec83d053de79a49",
+    "slot": 127,
+    "frames": 128000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/12_Lo-Fi Cowbell.wav",
+    "kind": "wav",
+    "size": 83108,
+    "sha256": "3825a12f2d13b38498ca73b8f3afbfbed4e6d0e37acc1692ba234deb95423ccc",
+    "slot": 12,
+    "frames": 41532,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/13_Lo-Fi Bass.wav",
+    "kind": "wav",
+    "size": 144044,
+    "sha256": "7397c44e48c6f1aa73b8c8c785fa32d449c39ed6993c14dabaecb76565bd1618",
+    "slot": 13,
+    "frames": 72000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/14_Lo-Fi Taetro Piasmooth.wav",
+    "kind": "wav",
+    "size": 264044,
+    "sha256": "33aa3becc9eb3184f0177a176d62def7c24dd7220fe8cb23dacb82b6721c05f5",
+    "slot": 14,
+    "frames": 132000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/15_Lo-Fi 5th Piano.wav",
+    "kind": "wav",
+    "size": 230444,
+    "sha256": "5b962177830fc55466d9ead794c9218543b3a5c4006e2d7fd30151620c9b1a27",
+    "slot": 15,
+    "frames": 115200,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/16_Trap DECAP Fosho Kick.wav",
+    "kind": "wav",
+    "size": 48044,
+    "sha256": "94cb891dafcb66c4d3eaa50207da1dc6f1b71a4ab1d5892c6490cbe5bcbc75f3",
+    "slot": 16,
+    "frames": 24000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/17_Trap DECAP MGAKNCK Kick.wav",
+    "kind": "wav",
+    "size": 72044,
+    "sha256": "bb97d561809a5b2e17b2ed231e05c68081b2817b34e607178af65cc968fab40b",
+    "slot": 17,
+    "frames": 36000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/18_Trap DECAP New Snare.wav",
+    "kind": "wav",
+    "size": 48044,
+    "sha256": "08f23974d55d4f39791f3a2bbd0b60f511bba34072af39bf3d39d715731a49fc",
+    "slot": 18,
+    "frames": 24000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/19_Trap DECAP Oscar Snare.wav",
+    "kind": "wav",
+    "size": 12044,
+    "sha256": "244ed2e4b75509b429034fd4df309ce2fc2653814253792d8f2c5ec6c1d025b6",
+    "slot": 19,
+    "frames": 6000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/20_Trap DECAP Closed Hat.wav",
+    "kind": "wav",
+    "size": 12044,
+    "sha256": "6f7c2326cdd434c95f8999c68d0fbea16227d6190f923d75cab99b4f278cd6fd",
+    "slot": 20,
+    "frames": 6000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/21_Trap DECAP Snap Hat.wav",
+    "kind": "wav",
+    "size": 12044,
+    "sha256": "fcf3dbea81cbfbac3965293485eab64b5029f9d4b5675788412056737111a894",
+    "slot": 21,
+    "frames": 6000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/22_Trap DECAP Open Hat 1.wav",
+    "kind": "wav",
+    "size": 69656,
+    "sha256": "27a6c1b144fbb36bcdad72efda5b9309d1bd87b20d97595a239bb43fbdd7438f",
+    "slot": 22,
+    "frames": 34806,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/23_Trap DECAP Open Hat 2.wav",
+    "kind": "wav",
+    "size": 41188,
+    "sha256": "7c6f51644a7f330c64df26a215a0904898bd6248c31bd4a3165a3ca85857ff15",
+    "slot": 23,
+    "frames": 20572,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/24_Trap DECAP Glass.wav",
+    "kind": "wav",
+    "size": 42046,
+    "sha256": "3dc962b047ed16e1b4707dad58b0491899798b5b60223586dc272bc6176e9c72",
+    "slot": 24,
+    "frames": 21001,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/25_Trap DECAP Clap.wav",
+    "kind": "wav",
+    "size": 12044,
+    "sha256": "9c914ab67ab691878ceab96704afbd3a86cf7dd131311290c91e4a84e1725d18",
+    "slot": 25,
+    "frames": 6000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/26_Trap DECAP AAH.wav",
+    "kind": "wav",
+    "size": 24044,
+    "sha256": "5464494b1baf14bd91cda0b3d14945c9f788bd0e13a35152d74e671d043052fc",
+    "slot": 26,
+    "frames": 12000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/27_Trap DECAP Crash.wav",
+    "kind": "wav",
+    "size": 142544,
+    "sha256": "56222cb1c578af121191d8ed6c1c77f074a902aa71b37f2ba8e250bcf0f7137d",
+    "slot": 27,
+    "frames": 71250,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/28_Trap Ringy Sub.wav",
+    "kind": "wav",
+    "size": 127104,
+    "sha256": "159a4b5937e3ff4304b7eb07096bc69fa549d0222a1e2fd84c8205964d9be56d",
+    "slot": 28,
+    "frames": 63530,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/29_Trap Knew 808.wav",
+    "kind": "wav",
+    "size": 237222,
+    "sha256": "814e1040f9db0d8837b86c42be6b2b96b9306288d2747c9fc56e828eefb4fca6",
+    "slot": 29,
+    "frames": 118589,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/30_Trap Chunk 808.wav",
+    "kind": "wav",
+    "size": 134622,
+    "sha256": "b440d37491932551ecd9dcf311af67a69f111216039a8646f441893a0fd783b2",
+    "slot": 30,
+    "frames": 67289,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/31_Trap Celeste.wav",
+    "kind": "wav",
+    "size": 144044,
+    "sha256": "cb1795878259df9c95b6cc1431fcd8ed8ad646c6bdf48e4d89ef0260337d3131",
+    "slot": 31,
+    "frames": 72000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/32_Tech Kick 1.wav",
+    "kind": "wav",
+    "size": 48432,
+    "sha256": "e5e35091877e52cf6e4b9c7f8b348eeaf69e95d039e12f380baf03483bc7de5d",
+    "slot": 32,
+    "frames": 24194,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/33_Tech Kick 2.wav",
+    "kind": "wav",
+    "size": 36070,
+    "sha256": "6c3d46bab2ab3e7af3c06468085ec6dd871e2d76f6b4b1768628d425fed263c9",
+    "slot": 33,
+    "frames": 18013,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/34_Tech Snare 1.wav",
+    "kind": "wav",
+    "size": 25456,
+    "sha256": "72d1729d5e3b25699c17607ed3ed989308a8f92fec4827c756d3518e7a82bab3",
+    "slot": 34,
+    "frames": 12706,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/35_Tech Snare 2.wav",
+    "kind": "wav",
+    "size": 29692,
+    "sha256": "d10576752dbc865af84ea59f13f06690f8f8871bb59996fc2ef8d706f7b77b6b",
+    "slot": 35,
+    "frames": 14824,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/36_Tech Closed Hat 1.wav",
+    "kind": "wav",
+    "size": 16986,
+    "sha256": "577b6e934abfc18d2576038f2c79044ff05ef42c320a0e8e103a2d561bbc70dd",
+    "slot": 36,
+    "frames": 8471,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/37_Tech Closed Hat 2.wav",
+    "kind": "wav",
+    "size": 16986,
+    "sha256": "da5bf08ee429cf4b7b47739b740bf228ba3ef87ceaabf230700a851d418db215",
+    "slot": 37,
+    "frames": 8471,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/38_Tech Open Hat 1.wav",
+    "kind": "wav",
+    "size": 46376,
+    "sha256": "b5032fdb8e8640bde1087c51f4d9639820722c54ecaa3819e5969a619127aabf",
+    "slot": 38,
+    "frames": 23166,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/39_Tech Open Hat 2.wav",
+    "kind": "wav",
+    "size": 134522,
+    "sha256": "c5d5b9ea0a3b1ec066a84509b3cebedfeabdc5b431ec7785cef70c53a9977ddf",
+    "slot": 39,
+    "frames": 67239,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/40_Tech Perc.wav",
+    "kind": "wav",
+    "size": 115472,
+    "sha256": "276811cd39804eeead10580fb6367a58094a429071e7e9a17fcf08f619e2103c",
+    "slot": 40,
+    "frames": 57714,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/41_Tech Perc 2.wav",
+    "kind": "wav",
+    "size": 30100,
+    "sha256": "fcf595cc3f43875329b430f831a73631af823341ba1ef2af02a3a8ea7d1c0876",
+    "slot": 41,
+    "frames": 15028,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/42_Tech Cold Breeze.wav",
+    "kind": "wav",
+    "size": 83320,
+    "sha256": "207ed70da66ab153f8f435bccc27e177a725ea2d7ef5687317879d626a4dd814",
+    "slot": 42,
+    "frames": 41638,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/43_Tech Soul Fringe.wav",
+    "kind": "wav",
+    "size": 125008,
+    "sha256": "51a60b10e89d0cbcda3596fdfa75750c645c4e19fef32c79fc1a64dbac338537",
+    "slot": 43,
+    "frames": 62482,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/44_Tech Steamy Drip.wav",
+    "kind": "wav",
+    "size": 68096,
+    "sha256": "8a0d22bf56137c484759fd426b9e65eb2feaa47e3b1b542ae41a247bcec52cf6",
+    "slot": 44,
+    "frames": 34026,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/45_Tech Acid.wav",
+    "kind": "wav",
+    "size": 87794,
+    "sha256": "8aec49ecfdceee043327d37aea6a6f6743f7dd3a7dd6c45b66b8f64b7977f996",
+    "slot": 45,
+    "frames": 43875,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/46_Tech Who's There.wav",
+    "kind": "wav",
+    "size": 135574,
+    "sha256": "659777b389c20a6ba685ac0813c89a6eb4650bd6788ced9dc1198c06597a4cd4",
+    "slot": 46,
+    "frames": 67765,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/47_Tech EP1 Sus2v2.wav",
+    "kind": "wav",
+    "size": 273644,
+    "sha256": "43f8074f87ff131cb0569dbb78b577c6dad0593af4590f5e8b5e10be852e9a53",
+    "slot": 47,
+    "frames": 136800,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/48_House Kick 1.wav",
+    "kind": "wav",
+    "size": 59708,
+    "sha256": "34154425994f264c850b8dbe459268167ba22174fa7b00261f79768928f802b6",
+    "slot": 48,
+    "frames": 29832,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/49_House Kick 2.wav",
+    "kind": "wav",
+    "size": 43110,
+    "sha256": "5c4474585958ef802e871c48f1dae349a2a7f846d4f8579a5bd0d2dd73995b4f",
+    "slot": 49,
+    "frames": 21533,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/50_House Snare 1.wav",
+    "kind": "wav",
+    "size": 26100,
+    "sha256": "d09dc21f556d6dcfdf77dfd3f67282495ab21288fff07435d17526d548f8c764",
+    "slot": 50,
+    "frames": 13028,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/51_House Snare 2.wav",
+    "kind": "wav",
+    "size": 25456,
+    "sha256": "d609bd8367e93a2b950c6ae7e0df7a86136b157b9ac7019a418e7e27c732d37a",
+    "slot": 51,
+    "frames": 12706,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/52_House Closed Hat 1.wav",
+    "kind": "wav",
+    "size": 28850,
+    "sha256": "8737e45906264012bf88a2db433cf3ba3439c43a59643832666722d038210e7a",
+    "slot": 52,
+    "frames": 14403,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/53_House Closed Hat 2.wav",
+    "kind": "wav",
+    "size": 26996,
+    "sha256": "acde68f08d881e24247e864a9ccacb387f647dfcb39a40fd01591dcb70a780de",
+    "slot": 53,
+    "frames": 13476,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/54_House Open Hat 2.wav",
+    "kind": "wav",
+    "size": 41414,
+    "sha256": "38d4f1cd762f6ae5356ebc892058c4a1f86eaf275f34ba934391ac4f80380fd5",
+    "slot": 54,
+    "frames": 20685,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/55_House Open Hat 2.wav",
+    "kind": "wav",
+    "size": 35186,
+    "sha256": "ba81f8d526ed905cb5eac8d51f318d25cf9f89470d54d14f5339ec4882226ac1",
+    "slot": 55,
+    "frames": 17571,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/56_House Clap.wav",
+    "kind": "wav",
+    "size": 27444,
+    "sha256": "665faaa6d1cba0ed90fff204c229fa4df6378f5049e4c33d9917b479ecb15a84",
+    "slot": 56,
+    "frames": 13700,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/57_House Beep.wav",
+    "kind": "wav",
+    "size": 20724,
+    "sha256": "0e323bcd81d04f061b5a1d7ac2f340bb86cb744d335371a883b805c122e7e234",
+    "slot": 57,
+    "frames": 10340,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/58_House Soft Perc.wav",
+    "kind": "wav",
+    "size": 26830,
+    "sha256": "05cd7538c788127150e81fd1d437ac70d99e2d369c56ff1573e8787b3a17fa15",
+    "slot": 58,
+    "frames": 13393,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/59_House Snap.wav",
+    "kind": "wav",
+    "size": 16986,
+    "sha256": "04c6451c6b7563249d8135d8af6c4f5f61c3e543a95e03a9874ab4e96d5ad042",
+    "slot": 59,
+    "frames": 8471,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/60_House A Seed.wav",
+    "kind": "wav",
+    "size": 96044,
+    "sha256": "f913bbae362d03466fa988048c433b21eceacdbd8a86b5a36ddbaa9dad4596d1",
+    "slot": 60,
+    "frames": 48000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/61_House Synth Lead.wav",
+    "kind": "wav",
+    "size": 384044,
+    "sha256": "dcdceb434a701c587db1c6efcd71b3e034a850b9fc1db46c6342e3f79661fecb",
+    "slot": 61,
+    "frames": 192000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/62_House Big Chord.wav",
+    "kind": "wav",
+    "size": 234044,
+    "sha256": "6ebb1c3ea38d473020c4d2bed5026c745296c7d4b66c8ba865e63191b8044e81",
+    "slot": 62,
+    "frames": 117000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/63_House Brass Oct.wav",
+    "kind": "wav",
+    "size": 201644,
+    "sha256": "2c42c0a94a8bfad7098b72dbbeb69ad3e1a9095ba80dbdecf64d821523d4a037",
+    "slot": 63,
+    "frames": 100800,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/64_Future Kick 1.wav",
+    "kind": "wav",
+    "size": 33928,
+    "sha256": "8a6f0c9510fc56ef8ea2ba4431abd067d799c645942b79dbeab26a0375004bcc",
+    "slot": 64,
+    "frames": 16942,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/65_Future Kick 2.wav",
+    "kind": "wav",
+    "size": 41378,
+    "sha256": "39b7194c7f55d20755bb906ff8d60664e47acbff77fc9d83e9b0a9213590ae3d",
+    "slot": 65,
+    "frames": 20667,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/66_Future Snare 1.wav",
+    "kind": "wav",
+    "size": 16430,
+    "sha256": "f692ea9a4e4c277c52c25484f672b0d3e5a53d87788fae7dfe31eca6fa624ab9",
+    "slot": 66,
+    "frames": 8193,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/67_Future Snare 2.wav",
+    "kind": "wav",
+    "size": 16986,
+    "sha256": "c370844647bdfcc0a438e7c660d506a0100252a679c1135c5c522c778e3dde50",
+    "slot": 67,
+    "frames": 8471,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/68_Future Closed Hat 1.wav",
+    "kind": "wav",
+    "size": 12044,
+    "sha256": "3d126f7e21f6626af464e771a562f94ba4d37bee4da691b9be9e8c6d098ae739",
+    "slot": 68,
+    "frames": 6000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/69_Future Closed Hat 2.wav",
+    "kind": "wav",
+    "size": 19104,
+    "sha256": "64538c830c6dd071d89df00fb303bbbabc02dff34d2579eb59fec037b0cf16fa",
+    "slot": 69,
+    "frames": 9530,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/70_Future Open Hat 1.wav",
+    "kind": "wav",
+    "size": 25456,
+    "sha256": "5ad2ffc6efe6a101bb0459b1c1917de2c7e64f31bcbb6cdf3788ada6277b475c",
+    "slot": 70,
+    "frames": 12706,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/71_Future Open Hat 2.wav",
+    "kind": "wav",
+    "size": 33928,
+    "sha256": "8abf883517e2f273872e14c64837c389268ce31b550221b1e33c89d8304b5e39",
+    "slot": 71,
+    "frames": 16942,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/72_Future Ride.wav",
+    "kind": "wav",
+    "size": 406634,
+    "sha256": "a20b56d46777254fdd3fa4a4b978e4807b263c99153a77b2703f3076a1a45b71",
+    "slot": 72,
+    "frames": 203295,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/73_Future Tom Mid.wav",
+    "kind": "wav",
+    "size": 118634,
+    "sha256": "d6ec9fefd3be7182029153c0b494068f505ad53870f27d4c9acd4bb5bf18cecd",
+    "slot": 73,
+    "frames": 59295,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/74_Future Clap.wav",
+    "kind": "wav",
+    "size": 15488,
+    "sha256": "afc28d5a6164d609a98db47cb3aa7444df579efa00d984b0c9c682d209402702",
+    "slot": 74,
+    "frames": 7722,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/75_Future Rimshot.wav",
+    "kind": "wav",
+    "size": 12044,
+    "sha256": "8f5de23174e27f9d667326d606c4b21aa5bcadc82cdffadaf6cef55aee492fef",
+    "slot": 75,
+    "frames": 6000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/76_Future Bass.wav",
+    "kind": "wav",
+    "size": 101692,
+    "sha256": "afff9554e33e45b71f75638bf82469bcd25bbaec594092c4de2af30b0642ffc2",
+    "slot": 76,
+    "frames": 50824,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/77_Future Swell.wav",
+    "kind": "wav",
+    "size": 542162,
+    "sha256": "45b6c07c481da90c88dae47b5a1eb73184a95c81b694f44ee9c94165bd3ba5eb",
+    "slot": 77,
+    "frames": 271059,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/78_Future Mail.wav",
+    "kind": "wav",
+    "size": 135576,
+    "sha256": "4f7be8b8c33ca43d45f7aa6a4d17d5849508707d0319bd4f2ee89d18dcf6a5c3",
+    "slot": 78,
+    "frames": 67766,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/79_Future FM Major.wav",
+    "kind": "wav",
+    "size": 259244,
+    "sha256": "dc32fa922710965288ee782f4cd0e79f94fdca4c9dcdc27cfe84bf62ccec7fa7",
+    "slot": 79,
+    "frames": 129600,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/80_Dance Kick.wav",
+    "kind": "wav",
+    "size": 48044,
+    "sha256": "345dfb192f826802a6e484a3104ef6c53ecf7782ff738ed332d5f8d0442a1e0b",
+    "slot": 80,
+    "frames": 24000,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/81_Dance Kick.wav",
+    "kind": "wav",
+    "size": 20464,
+    "sha256": "1ddab3d6037a35e9d7a6f977a906edc9bed1025b4ecf46813ad29465852e4ebb",
+    "slot": 81,
+    "frames": 10210,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/82_Dance Snare.wav",
+    "kind": "wav",
+    "size": 41924,
+    "sha256": "f8972e0f49151d231b279615075cb0c90d859d77cec2f75af5b7070aaafcb1c9",
+    "slot": 82,
+    "frames": 20940,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/83_Dance Snare.wav",
+    "kind": "wav",
+    "size": 14562,
+    "sha256": "42a8068e09a07b022cef633c7ab8cbd6343fd9e01b59cc7132b128aa4cc48e18",
+    "slot": 83,
+    "frames": 7259,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/84_Dance Closed Hat 1.wav",
+    "kind": "wav",
+    "size": 30626,
+    "sha256": "d94418d500132bc4b7b9e3282828e191084c909b4c3e99a107834b1b854cc987",
+    "slot": 84,
+    "frames": 15291,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/85_Dance Closed Hat 2.wav",
+    "kind": "wav",
+    "size": 23054,
+    "sha256": "69e6018d0493257dbbfffd085e4e4eb7850d68469b394108a624dac07c38026b",
+    "slot": 85,
+    "frames": 11505,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/86_Dance Open Hat 1.wav",
+    "kind": "wav",
+    "size": 52098,
+    "sha256": "04d331381fea579fbe0f2e930aa621fe06bad92094cb41ee7528d4984960d379",
+    "slot": 86,
+    "frames": 26027,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/87_Dance Open Hat 1.wav",
+    "kind": "wav",
+    "size": 38444,
+    "sha256": "68e0ee33c5d3ad0749f63e66550cb8138cb3eb424d02c103815e9b3758bf0acc",
+    "slot": 87,
+    "frames": 19200,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/88_Dance Clap.wav",
+    "kind": "wav",
+    "size": 30182,
+    "sha256": "df6614678036c8ec740e1c6bd7f19336d55891ed3dd1ad7d53d1c5e2461b71c6",
+    "slot": 88,
+    "frames": 15069,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/89_Dance Perc 1.wav",
+    "kind": "wav",
+    "size": 14818,
+    "sha256": "7c82ca4f535006fb1d300e4d75ca326b84029e8ab755bc83d392d8af8facf66c",
+    "slot": 89,
+    "frames": 7387,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/90_Dance Tom.wav",
+    "kind": "wav",
+    "size": 49094,
+    "sha256": "f4dcee288f97eb3aadac1ca18501ec41363637f7f55d2086c315881ed861b1b6",
+    "slot": 90,
+    "frames": 24525,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/91_Dance Perc 2.wav",
+    "kind": "wav",
+    "size": 12858,
+    "sha256": "d9437ad384757da88ebcfb0dba458edd0360a0e2d4b05d58f0e77e14ae442f9e",
+    "slot": 91,
+    "frames": 6407,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/92_Dance Bass Guitar.wav",
+    "kind": "wav",
+    "size": 237308,
+    "sha256": "272695ada933a89fbcc14d9a15dccf15928183407c15689b268f85721c26fd3f",
+    "slot": 92,
+    "frames": 118632,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/93_Dance Strings.wav",
+    "kind": "wav",
+    "size": 557442,
+    "sha256": "554a6499ac36eae50072f1bd4ae65495af72f82362d3723256d117c8499afa8b",
+    "slot": 93,
+    "frames": 278699,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/94_Dance Piano.wav",
+    "kind": "wav",
+    "size": 421524,
+    "sha256": "fa1e878d70fcd592d7f434382a6ec4111b317489fdb034bf8692d81def9efe32",
+    "slot": 94,
+    "frames": 210740,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/95_Dance Road.wav",
+    "kind": "wav",
+    "size": 348434,
+    "sha256": "70aaa159ed06fe9bdbd71787cfd758daed669e6a7a5b4f440159fd9648aa3b87",
+    "slot": 95,
+    "frames": 174195,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/96_MelloFlute Sus4.wav",
+    "kind": "wav",
+    "size": 248444,
+    "sha256": "607b43d34bc1b8089bfa1da00fcc9e8b5085077ec256699ede30cd446423a0ee",
+    "slot": 96,
+    "frames": 124200,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/97_Rough Bass.wav",
+    "kind": "wav",
+    "size": 144046,
+    "sha256": "fafd3bacbe4dba001040337cf8ebfa3e751cef81a67acf8e10839cffdcbfb662",
+    "slot": 97,
+    "frames": 72001,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/98_Pro_Sus2v2.wav",
+    "kind": "wav",
+    "size": 266444,
+    "sha256": "91aa191e8d8113f867a920ae7bcb1a750e91ba321d8777c554fde705bf0f86f9",
+    "slot": 98,
+    "frames": 133200,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/PCM/99_Notify.wav",
+    "kind": "wav",
+    "size": 351046,
+    "sha256": "726b978bd53a64a1e3ccc4b2a67d21ad755f51a04047d0e43c6ef47add5d46f5",
+    "slot": 99,
+    "frames": 175501,
+    "offset": 44,
+    "format": "s16le mono 48000"
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/Sessions/00_DN 1.ncs",
+    "kind": "ncs",
+    "size": 169092,
+    "sha256": "d1d897f3d21585caf501143771465c96abcae15e67b823eacb7011c5947aaa9e",
+    "slot": 0
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/Sessions/01_HEIST.ncs",
+    "kind": "ncs",
+    "size": 169092,
+    "sha256": "ebea85cc982e23cdb3ff9deb960c92754dfc6a059f3d8b02695bcd3cbd2b3cf3",
+    "slot": 1
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/Sessions/02_RMR 1.ncs",
+    "kind": "ncs",
+    "size": 169092,
+    "sha256": "49dfcb682e6283faf59e4171f643a2b46b1890776d3f135207a705ed979f0132",
+    "slot": 2
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/Sessions/03_RMR 2.ncs",
+    "kind": "ncs",
+    "size": 169092,
+    "sha256": "35ed9efd317be29b23e9161ea40dd24bd35e8a7fc0673e258f2ad6e7d25033ad",
+    "slot": 3
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/Sessions/04_RMR 3.ncs",
+    "kind": "ncs",
+    "size": 169092,
+    "sha256": "c930f6b0669395e8853ff9490e7ee38b5f8249a399c038bdc63504c43d643a59",
+    "slot": 4
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/Sessions/05_RMR 4.ncs",
+    "kind": "ncs",
+    "size": 169092,
+    "sha256": "439bf9bdc441e9473805fd24b46d1ba189f456c53743e5a963af681681cb2911",
+    "slot": 5
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/Sessions/06_TAETRO 1.ncs",
+    "kind": "ncs",
+    "size": 169092,
+    "sha256": "ccb1c492a0bb6d8f6729845a20bd68ae2c10a642c63b83b6ac88810dff64ea76",
+    "slot": 6
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/Sessions/07_HD 1.ncs",
+    "kind": "ncs",
+    "size": 169092,
+    "sha256": "7e490af15d2b0ba78c272efb86c18b6ae3d9f3b5055a6e2b5d78a746789dd6a6",
+    "slot": 7
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/Sessions/08_DN 2.ncs",
+    "kind": "ncs",
+    "size": 169092,
+    "sha256": "48d0d962f013fa15470881d321bcb8ac66702f626a50cf9fe21e7221408a9f49",
+    "slot": 8
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/Sessions/09_TS.ncs",
+    "kind": "ncs",
+    "size": 169092,
+    "sha256": "68579bf9f60f5d61a35366064aab4e989fb9961f5121da46320250df51c19c1f",
+    "slot": 9
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/Sessions/10_RMR 5.ncs",
+    "kind": "ncs",
+    "size": 169092,
+    "sha256": "52d2dec427e9bde241de7fc1b94649c47e761bf6e6b1341d378d5bebe1177ed4",
+    "slot": 10
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/Sessions/11_RMR 6.ncs",
+    "kind": "ncs",
+    "size": 169092,
+    "sha256": "69cb957e04afb588fa6294d3c97cbeb944d34ad02c68d59bddd9f17e76b3c11a",
+    "slot": 11
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/Sessions/12_RMR 7.ncs",
+    "kind": "ncs",
+    "size": 169092,
+    "sha256": "761926762d32fdc987c774eb7f12b08465bf6260cf8e6488f7aef00ca2990341",
+    "slot": 12
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/Sessions/13_RMR 8.ncs",
+    "kind": "ncs",
+    "size": 169092,
+    "sha256": "c58c9a8a624e4726ba3c47b2938a2fcb1f48d4a30c698b088c56bacadc58f405",
+    "slot": 13
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/Sessions/14_TAETRO 2.ncs",
+    "kind": "ncs",
+    "size": 169092,
+    "sha256": "022eb33c6821e73ca204ef229acc7a24ffc55e0e44d82b9e513c4b233f429067",
+    "slot": 14
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/Sessions/15_HD 2.ncs",
+    "kind": "ncs",
+    "size": 169092,
+    "sha256": "383e94b1ea18a5aef16f9403fe068c798712863fa01c83be9714375d4452d84b",
+    "slot": 15
+  },
+  {
+    "path": "Rhythm/00_Circuit Rhythm Factory Pack v1.0/meta/00_META.ncm",
+    "kind": "ncm",
+    "size": 2,
+    "sha256": "b5609376c87f00c645433e48648cb02e6a3f83467f2c827194de5d58f971c8f0",
+    "slot": 0
+  },
+  {
+    "path": "__MACOSX/Rhythm/._.DS_Store",
+    "kind": "mac",
+    "size": 120,
+    "sha256": "2f380f4a3d05a8d90c2106f50da75064e9ce57a598599dc5404f8f69a0223aa9"
+  },
+  {
+    "path": "__MACOSX/Rhythm/00_Circuit Rhythm Factory Pack v1.0/._.DS_Store",
+    "kind": "mac",
+    "size": 120,
+    "sha256": "2f380f4a3d05a8d90c2106f50da75064e9ce57a598599dc5404f8f69a0223aa9"
+  }
+]
