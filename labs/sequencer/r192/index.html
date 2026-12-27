@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night shift · miniMIDI Sequencer</title>
+<meta name="theme-color" content="#111416"><link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap top">
+  <a class="brand" href="/minimidi" aria-label="miniMIDI Labs index"><svg viewBox="0 0 42 32" width="32" height="28" fill="currentColor" aria-hidden="true"><rect x="2" y="12" width="6" height="18" rx="3"/><rect x="12" y="3" width="6" height="21" rx="3"/><rect x="22" y="9" width="6" height="21" rx="3"/><rect x="32" y="2" width="6" height="16" rx="3"/></svg>miniMIDI</a>
+  <a class="back" href="./">Sequencer</a>
+  <!-- SOUND -->
+</div></header>
+<main class="wrap">
+<div class="intro"><div><small>Circuit lab / 48 kHz</small><h1>Night shift<span>.</span></h1>
+<p>Two grooveboxes. One sequencer. Try a reverse bass line against the drums.</p></div></div>
+<div class="bar"><button id="tracks">Tracks example</button><button id="rhythm">Rhythm example</button>
+<label class="file">Open NCS or ZIP<input id="file" type="file" accept=".ncs,.zip"></label>
+<label class="file">Pack folder<input id="folder" type="file" webkitdirectory></label>
+<select id="files" aria-label="Session" hidden></select></div>
+<p id="info" role="status"></p>
+<section>
+<div class="bar"><button id="play">▶ Play</button><button id="stop">■ Stop</button>
+<label>Tempo <input id="tempo" type="number" min="40" max="240"></label>
+<select id="mode" aria-label="Arrangement"></select>
+<button id="bank"></button><button id="solo" aria-pressed="false">Solo</button><button id="undo">Undo edit</button></div>
+<label>Selected lane · chain <input id="chain" size="16" maxlength="24"></label>
+<div id="grid"></div>
+<div class="bar"><strong id="focus"></strong><button id="toggle">Add hit</button>
+<label>Direction <select id="dir"><option>Forward</option><option>Reverse</option><option>Bounce</option><option>Shuffle</option></select></label>
+<label>Rate <select id="rate"></select></label></div>
+<div class="bar" id="edit"></div>
+<output id="report"></output>
+</section>
+<p>Preview only · original files stay untouched. Changes restart the preview. In Saved chains or a scene, enter pattern numbers separated by spaces. Stopped edits target the first pattern. Select a step to edit its first note or hit. Probability 7 always plays. Tone previews the first automation lane as brightness.</p>
+<details><summary>What’s simulated and where the data comes from</summary>
+<p>Local files only, up to 64 MiB per ZIP, 128 sessions. No sample or patch loading. Synthetic sounds, raw pitch capped at 127, ties reduced to gate, sample flips ignored. Rhythm lane order, scenes, timing and automation are hypotheses. No device verification. Patterns repeat with the same seeded decisions. No native export here.</p>
+<p>miniMIDI Sequencer · NevynIt, MIT · R188 Tracks and R189 Rhythm adapters adapted to JavaScript. Layout research from <a href="https://github.com/namirsab/circuit-tracks-tools/blob/f064cee7fd9ba755ed768b152a7734ef7e9b114a/docs/ncs-format.md">Namir Sayed-Ahmad Baraza’s Circuit Tracks Tools and NCS notes</a>, f064cee7, MIT. Novation factory archives for local tests only, firmware unknown, no vendor content included. <a href="https://support.novationmusic.com/hc/en-gb/article_attachments/7043146414738">Tracks</a> · <a href="https://support.novationmusic.com/hc/en-gb/article_attachments/4402780979986">Rhythm</a>.</p><pre>NOTICES</pre></details>
+</main><script src="profile.js"></script><script src="page.js"></script></body></html>

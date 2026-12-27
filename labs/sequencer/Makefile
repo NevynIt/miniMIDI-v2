@@ -302,3 +302,10 @@ r141: r141-trace build/engine.js
 	$(PY_BROWSER) r141/test_page.py
 	python3 r141/page.py --install
 	python3 tools/web.py
+
+.PHONY: r192
+r192: build/engine.js
+	bash r192/build.sh
+	python3 r192/bundle.py
+	$(PY_BROWSER) r192/browser.py
+	python3 tools/web.py

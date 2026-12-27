@@ -1,0 +1,18 @@
+Tracks
+bytes 405296
+Note-on frames at 120 BPM 0,18000,36000,60000,72000,96000,114000,132000,156000,168000
+Tracks chain, window, gate, CC, micro, probability, direction OK
+Note-on frames at 120 BPM 0,18000,36000,60000,72000,96000,114000,132000,156000,168000
+Rhythm chain, window, gate, CC, micro, probability, direction OK
+1984 patterns 6496 attacks
+2848 saved lane chains including scene assignments {}
+Tracks distinct MIDI/drum scene, mask 33 at frames 0 and 5000 OK
+Rhythm
+bytes 405296
+Note-on frames at 120 BPM 0,18000,36000,60000,72000,96000,114000,132000,156000,168000
+Tracks chain, window, gate, CC, micro, probability, direction OK
+Note-on frames at 120 BPM 0,18000,36000,60000,72000,96000,114000,132000,156000,168000
+Rhythm chain, window, gate, CC, micro, probability, direction OK
+1024 patterns 4669 attacks
+1368 saved lane chains including scene assignments {}
+Tracks distinct MIDI/drum scene, mask 33 at frames 0 and 5000 OK

@@ -20,6 +20,8 @@ actions = {
 }
 if (dist / 'rehearsal.html').is_file():
     actions['rehearsal.html'] = '#play'
+if (dist / 'circuit.html').is_file():
+    actions['circuit.html'] = '#play'
 if (dist / 'tape.html').is_file():
     actions['tape.html'] = '#play'
 if (dist / 'after-you.html').is_file():
