@@ -1,5 +1,7 @@
 # Contract deliverable template
 
+**Required for every stage** — [Usable C++ API and executable acceptance tests](USABILITY.md). This governs design and review.
+
 [Workflow](WORKFLOW.md) · [Plan](PLAN.md)
 
 The Architect owns one self-contained final directory per D01–D12. This template is guidance, **not an approved C++ ABI or a new firmware module**. The design agent chooses the actual names/layout after research and reviews. Keep examples small; no production implementation.
@@ -7,31 +9,17 @@ The Architect owns one self-contained final directory per D01–D12. This templa
 ```text
 labs/contract-design/contracts/Dxx/
   v1/contract.hpp, README.md, analysis.md, examples.cpp, handoff.json
-  reviews/planner-1/review.md, handoff.json
-  reviews/runtime-1/review.md, handoff.json
+  reviews/planner-1/review.md, client.cpp, handoff.json
+  reviews/runtime-1/review.md, client.cpp, handoff.json
   v2/contract.hpp, README.md, responses.md, examples.cpp, handoff.json
-  reviews/planner-2/review.md, handoff.json
-  reviews/runtime-2/review.md, handoff.json
+  reviews/planner-2/review.md, client.cpp, handoff.json
+  reviews/runtime-2/review.md, client.cpp, handoff.json
   final/contract.hpp, README.md, examples.cpp, DECISIONS.md, CHECKS.md, index.html, handoff.json
 ```
 
 ## contract.hpp: the primary artifact
 
-A normal C++ header, suitable for reading directly. Explain the contract at the declaration it governs, not only in a separate report. Include purpose, affected users/modules, units, ownership and lifetime, required alignment/placement if relevant, permitted contexts, workload/timing bounds or prerequisites, call order, output visibility, error/unsupported behavior, and what is deliberately not provided. Only use versioning/layout assertions where needed. Keep includes narrow and distinguish source-level C++ from the native C-callable ABI. No virtual class hierarchy, automatic ownership framework, per-sample guard or general metadata schema without a concrete use case. Provide plain structs, functions and constexpr expressions when sufficient. Source-level examples can compile without linking implementation functions.
-
-Illustrative structure (not mandated types or function names):
-
-```cpp
-#pragma once
-#include <cstdint>
-
-// Purpose: state which use cases this contract covers.
-// State the shared assumptions and units in a short comment.
-// Declare only the necessary types and entry points.
-// At each declaration: when called, inputs/outputs, lifetime,
-// bounded work, visibility and meaningful failure semantics.
-// Show an example in examples.cpp. No production implementation.
-```
+Provide the real public API and working portable operations specified in [USABILITY.md](USABILITY.md). Explain purpose and units beside the relevant declarations. Use clear types and concise names. Put extended rationale in the README.
 
 ## README.md: readable design
 
@@ -47,7 +35,7 @@ First research pass: map actual use cases and relevant experiments, sources with
 
 ## examples.cpp and CHECKS.md
 
-Use small compileable snippets with dummy data and only necessary contract dependencies. Show the real intended call shape, not an imaginary alternate API. Compile with the selected project C++ dialect (e.g. `c++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only examples.cpp` when compatible). Record actual command, compiler/version, result and dependency pins. Check target ABI-relevant layouts with static assertions or cross-compilation where needed. No claim of timing qualification, executable provider or hardware pass from header checks. If a target/toolchain is unavailable, state the gap. Final gate needs actual checks and both reviewer approvals.
+Run the executable tests from USABILITY.md. Include compiler versions, exact dependencies, build and execution commands, output, costs and qualification limits.
 
 ## Browser publication
 

@@ -37,7 +37,7 @@ class Registration(unittest.TestCase):
                          "Resources offline\n\n## R32 | test | S | Final\n\nResources offline\n")
             _, _, mapping = make_candidate(p)
             self.assertEqual(mapping["D01-draft"], "R1000")
-            p.write_text("# Plan\n\n## R999 | contract-architect | L | CD-D01-draft — "
+            p.write_text("# Plan\n\n## R999 | contract-architect | L | API-D01-draft — "
                          "Draft and research: Shared Memory & Circular Buffers\n\n"
                          "Resources offline\n\n## R32 | test | S | Final\n\nResources offline\n")
             with self.assertRaises(ValueError):
